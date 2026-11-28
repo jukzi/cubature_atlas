@@ -1,6 +1,6 @@
 {
  "id": "CA-C3-43-3677-PI-MPC",
- "file": "../scratch/cube43-review.3l0qnV/CA-C3-43-3677-PI-MPC.json",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-43-3677-PI-MPC.json",
  "domain": "cube",
  "degree": 43,
  "points": 3677,
