@@ -1,0 +1,29 @@
+name: Temporary solver source transfer
+on:
+  push:
+    branches: [ai/source-workspace-transfer]
+permissions:
+  contents: read
+jobs:
+  export-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export exact source revisions
+        run: |
+          mkdir -p export/{main,stratum,validation,dense}
+          while read -r name sha; do
+            git fetch --no-tags --depth=1 origin "$sha"
+            git show "$sha:code/cubature_generic.py" > "export/$name/cubature_generic.py"
+            git hash-object "export/$name/cubature_generic.py"
+          done <<'EOF'
+          main 3ebe035f5438ec70f424927be1fee467a384a8d1
+          stratum 6cd8a5d891ddd5a84b5f4eb5d827ddb6025a5997
+          validation fac9742a5f7d80e555a9f5ca9539c07e23ba56dc
+          dense 5b80fe4cd6c4b2b665b0b1ea66023391eaa9d442
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cubature-source-revisions
+          path: export/
+          retention-days: 1
