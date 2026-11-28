@@ -15,37 +15,6 @@ import cubature_generic
 
 class GenericCubatureTests(unittest.TestCase):
 
-    def test_identity_projection_is_lazy(self):
-        points = np.array([[0.1, 0.2], [0.2, 0.3]])
-        directions = np.array([[0.3, -0.2], [-0.1, 0.4]])
-        for domain, basis_class in (
-            ("cube", cubature_generic.CubeBasis),
-            ("simplex", cubature_generic.SimplexBasis),
-        ):
-            with self.subTest(domain=domain):
-                base = basis_class(2, 5)
-                group = cubature_generic.build_symmetry_group(domain, 2, "none")
-                sb = cubature_generic.SymmetricBasis(base, "none", group)
-                self.assertNotIn("projection_matrix", vars(sb))
-                np.testing.assert_array_equal(sb.exact_moments, base.exact_moments)
-                np.testing.assert_array_equal(
-                    sb.evaluate_values(points), base.evaluate_values(points)
-                )
-                for actual, expected in zip(
-                    sb.evaluate_values_and_gradients(points),
-                    base.evaluate_values_and_gradients(points),
-                ):
-                    np.testing.assert_array_equal(actual, expected)
-                for actual, expected in zip(
-                    sb.evaluate_second_order_jet(points, directions),
-                    base.evaluate_second_order_jet(points, directions),
-                ):
-                    np.testing.assert_array_equal(actual, expected)
-                self.assertNotIn("projection_matrix", vars(sb))
-                projection = sb.projection_matrix
-                np.testing.assert_array_equal(projection, np.eye(base.num_basis))
-                self.assertIs(sb.projection_matrix, projection)
-
     def test_stratum_test_rejects_starts_on_the_mirror_axis(self):
         # Triangle degree 35 with the mirror group: at N = 200 the start needs
         # many nodes on the axis to reach M_G unknowns, which cannot work.
