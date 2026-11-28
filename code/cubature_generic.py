@@ -4312,17 +4312,18 @@ def _point_in_affine_subspace(point, origin, basis, tol=1e-7):
 def _orbit_lies_in_stratum(orbit, stratum, group_transforms):
     """True if some group image of the orbit's fixed subspace lies in the stratum."""
     origin, basis = stratum
-    probe_points = [orbit.representative_point()]
-    if orbit.spatial_dof > 0:
-        direction = np.linspace(0.3, 0.7, orbit.spatial_dof)
-        probe_points.append(probe_points[0] + 0.01 * (orbit.subspace_basis @ direction))
+    # A higher-dimensional affine space cannot be contained in this stratum.
+    if orbit.spatial_dof > basis.shape[1]:
+        return False
     for transform in group_transforms:
-        if all(
-            _point_in_affine_subspace(
-                transform.linear @ point + transform.translation, origin, basis
-            )
-            for point in probe_points
-        ):
+        mapped_origin = transform.linear @ orbit.subspace_origin + transform.translation
+        if not _point_in_affine_subspace(mapped_origin, origin, basis):
+            continue
+        # Test every tangent direction, not just one linear combination.
+        # The columns of basis are orthonormal (from the stabilizer SVD).
+        directions = transform.linear @ orbit.subspace_basis
+        normal = directions - basis @ (basis.T @ directions)
+        if np.all(np.linalg.norm(normal, axis=0) < 1e-7):
             return True
     return False
 
