@@ -47,6 +47,7 @@ special cases:
 
 import argparse
 from dataclasses import dataclass
+from functools import cached_property
 import itertools
 import json
 import math
@@ -1256,7 +1257,8 @@ class SymmetricBasis:
         self._value_cache = []
 
         if self.group_order == 1:
-            self.projection_matrix = np.eye(base_basis.num_basis, dtype=float)
+            # Evaluation bypasses the projection for the identity group. Do not
+            # allocate an M-by-M identity unless a caller explicitly requests it.
             self.num_basis = base_basis.num_basis
             self.exact_moments = base_basis.exact_moments.copy()
             return
@@ -1265,6 +1267,15 @@ class SymmetricBasis:
             self._init_cube_combinatorial(base_basis, group_transforms)
         else:
             self._init_simplex_degree_blocks(base_basis, group_transforms)
+
+    @cached_property
+    def projection_matrix(self):
+        """Dense projection; materialize the identity only on explicit access.
+
+        Nontrivial symmetry initializers set this attribute directly, so their
+        existing projection representation and evaluation are unchanged.
+        """
+        return np.eye(self.base_basis.num_basis, dtype=float)
 
     def _init_cube_combinatorial(self, base_basis, group_transforms):
         """Build exact sparse invariant basis on [-1, 1]^d from signed permutations."""
