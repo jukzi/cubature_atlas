@@ -88,6 +88,12 @@ def is_inside(boundary_distance):
 # list (main sets it), so that starts can later be compared with the rules.
 STARTS_RECORD = None
 
+# When this is a dict, the start builders note how they reached the node count
+# (lattice size before filling or corner removal, orbit ranks chosen from the
+# candidate pool); code/favorable_pairs.py uses it to find the (degree,
+# symmetry) pairs whose start needs no correction.
+START_CORRECTIONS = None
+
 # How stage A treats the weights: "joint" = Levenberg-Marquardt on nodes and
 # square roots of the weights together; "varpro" (default) = first a variable
 # projection stage V (weights eliminated by linear least squares, LM only on
@@ -1782,6 +1788,11 @@ def select_orbits_for_point_count(candidate_orbits, target_points, min_unknowns)
             selected.append(candidate_pool[orbit_idx])
             current_state = parent_pointers[orbit_idx][current_state]
     selected.reverse()
+    if START_CORRECTIONS is not None:
+        selected_ids = set(id(orbit) for orbit in selected)
+        START_CORRECTIONS["selected_ranks"] = [
+            rank for rank, orbit in enumerate(candidate_pool) if id(orbit) in selected_ids
+        ]
     return selected
 
 
@@ -2283,32 +2294,14 @@ def _square_shell_rotation(points, angle):
     return out
 
 
-def build_square_angle_lattice_start(target_points, group_transforms, min_unknowns, orbit_size=4):
-    """C4, C2 or unsymmetric start on the square from a rotated lattice in angle coordinates theta = arccos(-x).
+def square_angle_lattice_points(target_points, orbit_size):
+    """Points of the rotated angle lattice for N nodes, before any point is added or removed.
 
-    A polynomial of degree n becomes a cosine polynomial in theta with spectrum
-    |k_1| + |k_2| <= n; the 45-degree rotated square (checkerboard) lattice
-    h * (a, b), a + b even, is the matching lattice. It is used with
-    h = pi / sqrt(2 N), centred on the square (a point at the centre if N is
-    odd), and rotated by alpha = 2 delta / pi, where delta is the boundary
-    distance of the unrotated lattice (the rotation moves one end of every
-    outer row by about delta towards the boundary). Surplus points are removed
-    as whole orbits (orbit_size = 4 for C4, 2 for C2, 1 without symmetry,
-    where the lattice is also shifted by a quarter point spacing) nearest to the corners
-    (the centre first if the surplus is odd); missing points are added as whole
-    orbits (the centre first if the deficit is odd): with C4 on the line between
-    the outermost and the second outermost shell, with C2 on the line through the
-    centre, without symmetry into the largest gaps.
-    Returns None if the counts do not fit.
+    Returns theta (one row per point, in [0, pi]^2) of the checkerboard lattice with
+    spacing h = pi / sqrt(2 N), rotated along concentric squares by alpha = 2 delta / pi
+    (and shifted without symmetry), see build_square_angle_lattice_start. If the
+    number of rows equals N, the start needs neither filling nor corner removal.
     """
-    if orbit_size > 1 and target_points % orbit_size not in (0, 1):
-        return None
-    if orbit_size == 1:
-        unknowns = 3 * target_points
-    else:
-        unknowns = 3 * (target_points // orbit_size) + (target_points % orbit_size)
-    if unknowns < min_unknowns:
-        return None
     spacing = math.pi / math.sqrt(2.0 * target_points)
     centre_point = (target_points % 2) == 1
     reach = int(math.ceil(math.pi / spacing)) + 3
@@ -2341,6 +2334,40 @@ def build_square_angle_lattice_start(target_points, group_transforms, min_unknow
     delta = float(np.min(np.minimum(unrotated, math.pi - unrotated)))
     alpha = 2.0 * delta / math.pi
     theta = points_inside(alpha)
+    return theta
+
+
+def build_square_angle_lattice_start(target_points, group_transforms, min_unknowns, orbit_size=4):
+    """C4, C2 or unsymmetric start on the square from a rotated lattice in angle coordinates theta = arccos(-x).
+
+    A polynomial of degree n becomes a cosine polynomial in theta with spectrum
+    |k_1| + |k_2| <= n; the 45-degree rotated square (checkerboard) lattice
+    h * (a, b), a + b even, is the matching lattice. It is used with
+    h = pi / sqrt(2 N), centred on the square (a point at the centre if N is
+    odd), and rotated by alpha = 2 delta / pi, where delta is the boundary
+    distance of the unrotated lattice (the rotation moves one end of every
+    outer row by about delta towards the boundary). Surplus points are removed
+    as whole orbits (orbit_size = 4 for C4, 2 for C2, 1 without symmetry,
+    where the lattice is also shifted by a quarter point spacing) nearest to the corners
+    (the centre first if the surplus is odd); missing points are added as whole
+    orbits (the centre first if the deficit is odd): with C4 on the line between
+    the outermost and the second outermost shell, with C2 on the line through the
+    centre, without symmetry into the largest gaps.
+    Returns None if the counts do not fit.
+    """
+    if orbit_size > 1 and target_points % orbit_size not in (0, 1):
+        return None
+    if orbit_size == 1:
+        unknowns = 3 * target_points
+    else:
+        unknowns = 3 * (target_points // orbit_size) + (target_points % orbit_size)
+    if unknowns < min_unknowns:
+        return None
+    theta = square_angle_lattice_points(target_points, orbit_size)
+    if START_CORRECTIONS is not None:
+        START_CORRECTIONS["path"] = "square_angle_lattice"
+        START_CORRECTIONS["lattice_points"] = len(theta)
+    spacing = math.pi / math.sqrt(2.0 * target_points)
     surplus = len(theta) - target_points
     if surplus < 0:
         # missing orbits: C4 on the line between the two outermost shells, C2 on
@@ -2590,6 +2617,17 @@ def build_cube_equilibrium_start(
             )
         )
 
+    if START_CORRECTIONS is not None:
+        START_CORRECTIONS["path"] = "cube_lattice_pool"
+        if norm_order > 0.0:
+            START_CORRECTIONS["candidate_radii"] = [
+                float(np.sum(np.abs(orb.initial_point) ** norm_order) ** (1.0 / norm_order))
+                for orb in candidate_orbits
+            ]
+        else:
+            START_CORRECTIONS["candidate_radii"] = [
+                round(float(np.max(np.abs(orb.initial_point))), 9) for orb in candidate_orbits
+            ]
     selected = select_orbits_for_point_count(
         candidate_orbits, target_points, min_unknowns
     )
@@ -2922,6 +2960,11 @@ def build_simplex_equilibrium_start(
     else:
         candidate_orbits.extend(auxiliary_orbits)
 
+    if START_CORRECTIONS is not None:
+        START_CORRECTIONS["path"] = "simplex_lattice_pool"
+        START_CORRECTIONS["primary_level"] = primary_level
+        START_CORRECTIONS["primary_orbits"] = len(primary_orbits)
+        START_CORRECTIONS["primary_points"] = int(sum(orb.size for orb in primary_orbits))
     selected = select_orbits_for_point_count(
         candidate_orbits, target_points, min_unknowns
     )
@@ -4419,6 +4462,144 @@ def stratum_unknowns_suffice(sym_basis, orbits):
     return True
 
 
+# Start ladders of solve_for_symmetry; step 0 is the default (single) start.
+# Cube: (inset, rot_deg, norm_order, riesz_steps, riesz_excess, wall_strength, extra_dof, halton_gen)
+CUBE_START_LADDER = [
+    (0.30, 6.0, 12.0, 0, 2.0, 1.0, 0, False),
+    (0.45, 8.0, 12.0, 0, 2.0, 1.0, 0, False),
+    (1.00, 5.0, 0.0, 0, 2.0, 1.0, 0, False),
+    (1.20, 7.5, 0.0, 0, 2.0, 1.0, 0, False),
+    (0.25, 4.0, 0.0, 80, 2.0, 1.0, 0, False),
+    (0.55, 11.0, 8.0, 100, 2.0, 1.2, 0, True),
+    (0.25, 4.0, 0.0, 0, 2.0, 1.0, 2, False),
+    (0.40, 11.0, 8.0, 100, 3.0, 0.8, 0, True),
+    (0.35, 7.0, 12.0, 80, 1.5, 1.5, 1, False),
+    (0.45, 5.0, 10.0, 100, 2.0, 1.4, 2, True),
+    (0.30, 13.0, 0.0, 100, 2.5, 1.0, 2, False),
+    (0.50, 10.0, 12.0, 100, 2.0, 1.8, 0, True),
+]
+# Simplex: (inset, chiral_twist, unused, riesz_steps, riesz_excess, wall_strength, extra_dof, halton_gen)
+SIMPLEX_START_LADDER = [
+    (0.50, 0.06, 0.0, 0, 2.0, 1.0, 0, False),
+    (1.10, 0.12, 0.0, 0, 2.0, 1.0, 0, False),
+    (0.60, 0.08, 0.0, 60, 2.0, 1.0, 0, False),
+    (0.50, 0.05, 0.0, 80, 3.0, 1.3, 0, False),
+    (0.60, 0.08, 0.0, 100, 2.0, 1.0, 0, True),
+    (0.80, 0.14, 0.0, 100, 3.0, 0.7, 0, True),
+    (0.50, 0.05, 0.0, 100, 1.5, 1.4, 0, True),
+    (1.80, 0.04, 0.0, 0, 2.0, 1.0, 0, False),
+    (0.70, 0.10, 0.0, 100, 2.0, 1.0, 0, True),
+    (0.90, 0.16, 0.0, 100, 2.5, 1.4, 0, True),
+    (0.40, 0.20, 0.0, 100, 3.0, 0.7, 1, True),
+    (0.60, 0.18, 0.0, 100, 2.0, 1.6, 2, True),
+]
+
+
+def is_low_order_cloud_group(base_basis, symmetry_name):
+    """True for the groups whose ladder alternates Riesz crystals and Halton clouds."""
+    return base_basis.dimension >= 2 and symmetry_name in ("none", "central", "mirror")
+
+
+def build_ladder_start(
+    base_basis, symmetry_name, group_transforms, sym_basis, num_points, step_idx, halton_step_counter=0
+):
+    """Start orbits of ladder step step_idx (step 0: the default start of --single-start).
+
+    Returns (orbits or None, updated halton_step_counter).
+    """
+    lattice_ladder = CUBE_START_LADDER if base_basis.domain == "cube" else SIMPLEX_START_LADDER
+    is_low_order_cloud = is_low_order_cloud_group(base_basis, symmetry_name)
+    (
+        inset,
+        twist_or_angle,
+        norm_order,
+        riesz_steps,
+        riesz_excess,
+        wall_strength,
+        extra_dof,
+        halton_gen,
+    ) = lattice_ladder[step_idx % len(lattice_ladder)]
+    use_lattice_central = False
+    if step_idx >= len(lattice_ladder):
+        # Later rounds repeat the table with fresh Halton generic orbits.
+        halton_gen = True
+    if is_low_order_cloud:
+        # Alternate G-equivariant Riesz crystals (even steps) and raw Halton
+        # clouds (odd steps); both sweep consecutive skips 0, 1, 2, ...
+        riesz_idx = step_idx // 2
+        halton_skip = riesz_idx * max(num_points, 19)
+        riesz_excess = (2.0, 3.0, 1.5, 2.5)[riesz_idx % 4]
+        wall_strength = (1.0, 1.4, 0.7, 1.8)[riesz_idx % 4]
+        if step_idx % 2 == 0:
+            riesz_steps = 100
+            if riesz_idx < 4:
+                inset = 0.80
+                extra_fixed_pairs = 0
+            else:
+                extra_fixed_pairs = ((riesz_idx - 4) // 2) % 4 + 1
+        else:
+            inset = (0.30, 0.45, 0.25, 0.55)[riesz_idx % 4]
+            riesz_steps = 0
+            extra_fixed_pairs = (riesz_idx // 4) % 4
+        min_unk_target = sym_basis.num_basis
+        halton_gen = False
+        if (
+            base_basis.domain == "cube"
+            and symmetry_name == "central"
+            and base_basis.dimension >= 3
+            and step_idx in (0, 2, 4, 6)
+        ):
+            use_lattice_central = True
+            riesz_steps = 60 if step_idx >= 4 else 0
+    else:
+        extra_fixed_pairs = 0
+        min_unk_target = sym_basis.num_basis + extra_dof
+        if halton_gen:
+            halton_skip = halton_step_counter * max(num_points, 19)
+            halton_step_counter += 1
+        else:
+            halton_skip = 0
+
+    if base_basis.domain == "cube":
+        orbits = build_cube_equilibrium_start(
+            base_basis.dimension,
+            base_basis.degree,
+            num_points,
+            symmetry_name,
+            group_transforms,
+            boundary_inset=inset,
+            rotation_degrees=twist_or_angle,
+            norm_order=norm_order,
+            min_unknowns=min_unk_target,
+            halton_skip=halton_skip,
+            riesz_steps=riesz_steps,
+            riesz_excess=riesz_excess,
+            wall_strength=wall_strength,
+            extra_fixed_pairs=extra_fixed_pairs,
+            use_lattice_for_central=use_lattice_central,
+            halton_generic=halton_gen,
+            angle_lattice=(step_idx == 0),
+        )
+    else:
+        orbits = build_simplex_equilibrium_start(
+            base_basis.dimension,
+            base_basis.degree,
+            num_points,
+            symmetry_name,
+            group_transforms,
+            boundary_inset=inset,
+            chiral_twist=twist_or_angle,
+            min_unknowns=min_unk_target,
+            halton_skip=halton_skip,
+            riesz_steps=riesz_steps,
+            riesz_excess=riesz_excess,
+            wall_strength=wall_strength,
+            extra_fixed_pairs=extra_fixed_pairs,
+            halton_generic=halton_gen,
+        )
+
+    return orbits, halton_step_counter
+
 def solve_for_symmetry(
     base_basis,
     symmetry_name,
@@ -4457,47 +4638,8 @@ def solve_for_symmetry(
         f"(|G|={sym_basis.group_order}, M_G={sym_basis.num_basis}, N={num_points})"
     )
 
-    # Deterministic generic mini-ladder (no per-configuration special cases).
-    # Easy cases converge on step 0-1 (pure lattice starts); harder cases engage
-    # Halton-seeded G-equivariant Riesz crystals and alternative orbit DOF counts.
-    if base_basis.domain == "cube":
-        # (inset, rot_deg, norm_order, riesz_steps, riesz_excess, wall_strength, extra_dof, halton_gen)
-        lattice_ladder = [
-            (0.30, 6.0, 12.0, 0, 2.0, 1.0, 0, False),
-            (0.45, 8.0, 12.0, 0, 2.0, 1.0, 0, False),
-            (1.00, 5.0, 0.0, 0, 2.0, 1.0, 0, False),
-            (1.20, 7.5, 0.0, 0, 2.0, 1.0, 0, False),
-            (0.25, 4.0, 0.0, 80, 2.0, 1.0, 0, False),
-            (0.55, 11.0, 8.0, 100, 2.0, 1.2, 0, True),
-            (0.25, 4.0, 0.0, 0, 2.0, 1.0, 2, False),
-            (0.40, 11.0, 8.0, 100, 3.0, 0.8, 0, True),
-            (0.35, 7.0, 12.0, 80, 1.5, 1.5, 1, False),
-            (0.45, 5.0, 10.0, 100, 2.0, 1.4, 2, True),
-            (0.30, 13.0, 0.0, 100, 2.5, 1.0, 2, False),
-            (0.50, 10.0, 12.0, 100, 2.0, 1.8, 0, True),
-        ]
-    else:
-        # (inset, chiral_twist, unused, riesz_steps, riesz_excess, wall_strength, extra_dof, halton_gen)
-        lattice_ladder = [
-            (0.50, 0.06, 0.0, 0, 2.0, 1.0, 0, False),
-            (1.10, 0.12, 0.0, 0, 2.0, 1.0, 0, False),
-            (0.60, 0.08, 0.0, 60, 2.0, 1.0, 0, False),
-            (0.50, 0.05, 0.0, 80, 3.0, 1.3, 0, False),
-            (0.60, 0.08, 0.0, 100, 2.0, 1.0, 0, True),
-            (0.80, 0.14, 0.0, 100, 3.0, 0.7, 0, True),
-            (0.50, 0.05, 0.0, 100, 1.5, 1.4, 0, True),
-            (1.80, 0.04, 0.0, 0, 2.0, 1.0, 0, False),
-            (0.70, 0.10, 0.0, 100, 2.0, 1.0, 0, True),
-            (0.90, 0.16, 0.0, 100, 2.5, 1.4, 0, True),
-            (0.40, 0.20, 0.0, 100, 3.0, 0.7, 1, True),
-            (0.60, 0.18, 0.0, 100, 2.0, 1.6, 2, True),
-        ]
-
-    is_low_order_cloud = base_basis.dimension >= 2 and symmetry_name in (
-        "none",
-        "central",
-        "mirror",
-    )
+    lattice_ladder = CUBE_START_LADDER if base_basis.domain == "cube" else SIMPLEX_START_LADDER
+    is_low_order_cloud = is_low_order_cloud_group(base_basis, symmetry_name)
     if is_low_order_cloud:
         num_ladder_steps = 16
     elif base_basis.dimension == 1:
@@ -4516,94 +4658,15 @@ def solve_for_symmetry(
     halton_step_counter = 0
     num_rejected_starts = 0
     for step_idx in range(first_step, num_ladder_steps):
-        (
-            inset,
-            twist_or_angle,
-            norm_order,
-            riesz_steps,
-            riesz_excess,
-            wall_strength,
-            extra_dof,
-            halton_gen,
-        ) = lattice_ladder[step_idx % len(lattice_ladder)]
-        use_lattice_central = False
-        if step_idx >= len(lattice_ladder):
-            # Later rounds repeat the table with fresh Halton generic orbits.
-            halton_gen = True
-        if is_low_order_cloud:
-            # Alternate G-equivariant Riesz crystals (even steps) and raw Halton
-            # clouds (odd steps); both sweep consecutive skips 0, 1, 2, ...
-            riesz_idx = step_idx // 2
-            halton_skip = riesz_idx * max(num_points, 19)
-            riesz_excess = (2.0, 3.0, 1.5, 2.5)[riesz_idx % 4]
-            wall_strength = (1.0, 1.4, 0.7, 1.8)[riesz_idx % 4]
-            if step_idx % 2 == 0:
-                riesz_steps = 100
-                if riesz_idx < 4:
-                    inset = 0.80
-                    extra_fixed_pairs = 0
-                else:
-                    extra_fixed_pairs = ((riesz_idx - 4) // 2) % 4 + 1
-            else:
-                inset = (0.30, 0.45, 0.25, 0.55)[riesz_idx % 4]
-                riesz_steps = 0
-                extra_fixed_pairs = (riesz_idx // 4) % 4
-            min_unk_target = sym_basis.num_basis
-            halton_gen = False
-            if (
-                base_basis.domain == "cube"
-                and symmetry_name == "central"
-                and base_basis.dimension >= 3
-                and step_idx in (0, 2, 4, 6)
-            ):
-                use_lattice_central = True
-                riesz_steps = 60 if step_idx >= 4 else 0
-        else:
-            extra_fixed_pairs = 0
-            min_unk_target = sym_basis.num_basis + extra_dof
-            if halton_gen:
-                halton_skip = halton_step_counter * max(num_points, 19)
-                halton_step_counter += 1
-            else:
-                halton_skip = 0
-
-        if base_basis.domain == "cube":
-            orbits = build_cube_equilibrium_start(
-                base_basis.dimension,
-                base_basis.degree,
-                num_points,
-                symmetry_name,
-                group_transforms,
-                boundary_inset=inset,
-                rotation_degrees=twist_or_angle,
-                norm_order=norm_order,
-                min_unknowns=min_unk_target,
-                halton_skip=halton_skip,
-                riesz_steps=riesz_steps,
-                riesz_excess=riesz_excess,
-                wall_strength=wall_strength,
-                extra_fixed_pairs=extra_fixed_pairs,
-                use_lattice_for_central=use_lattice_central,
-                halton_generic=halton_gen,
-                angle_lattice=(step_idx == 0),
-            )
-        else:
-            orbits = build_simplex_equilibrium_start(
-                base_basis.dimension,
-                base_basis.degree,
-                num_points,
-                symmetry_name,
-                group_transforms,
-                boundary_inset=inset,
-                chiral_twist=twist_or_angle,
-                min_unknowns=min_unk_target,
-                halton_skip=halton_skip,
-                riesz_steps=riesz_steps,
-                riesz_excess=riesz_excess,
-                wall_strength=wall_strength,
-                extra_fixed_pairs=extra_fixed_pairs,
-                halton_generic=halton_gen,
-            )
+        orbits, halton_step_counter = build_ladder_start(
+            base_basis,
+            symmetry_name,
+            group_transforms,
+            sym_basis,
+            num_points,
+            step_idx,
+            halton_step_counter,
+        )
 
         if orbits is None:
             if step_idx == 0:
@@ -4918,15 +4981,13 @@ def expected_point_count(sym_basis):
     return int(math.ceil(sym_basis.group_order * sym_basis.num_basis / float(dimension + 1)))
 
 
-def solve_single_start(base_basis, symmetries, max_extra_points):
-    """One targeted start per symmetry group, no ladder of starts.
+def plan_single_start(base_basis, symmetries, max_extra_points):
+    """Node count N_G of the single start for every applicable symmetry group G.
 
-    Every applicable group G gets the node count N_G = the smallest N >= max(
-    lower bound, |G| M_G / (d + 1)) (C4 and C2 on the square: min(that, Z)) whose default
-    orbit start exists and passes
-    the stratum test. The groups are tried by increasing N_G (larger group
-    first on ties), one start each (ladder step 0); the first PI rule ends the
-    search. PO rules are kept as a fallback.
+    N_G is the smallest N >= max(lower bound, |G| M_G / (d + 1)) (C4 and C2 on
+    the square: min(that, Z)) whose default orbit start exists and passes the
+    stratum test. Returns (N_G, -|G|, symmetry name, prepared) sorted by
+    increasing N_G (larger group first on ties).
     """
     dimension = base_basis.dimension
     dof_target_z = counting_value(base_basis.domain, dimension, base_basis.degree)
@@ -4961,6 +5022,17 @@ def solve_single_start(base_basis, symmetries, max_extra_points):
             continue
         plan.append((num_points, -sym_basis.group_order, symmetry_name, prepared))
     plan.sort(key=lambda item: (item[0], item[1]))
+    return plan
+
+
+def solve_single_start(base_basis, symmetries, max_extra_points):
+    """One targeted start per symmetry group, no ladder of starts.
+
+    The groups are tried in the order of plan_single_start, one start each
+    (ladder step 0); the first PI rule ends the search. PO rules are kept as
+    a fallback.
+    """
+    plan = plan_single_start(base_basis, symmetries, max_extra_points)
     log_message(
         "Single-start plan: "
         + ", ".join(f"{name} N={n}" for n, _, name, _ in plan)
