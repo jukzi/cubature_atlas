@@ -3558,8 +3558,15 @@ def solve_geodesic_levenberg_marquardt(
     weight_norm_direction=False,
     local_minimum_stop=False,
     info=None,
+    step_tolerance=None,
+    step_window=10,
 ):
     """Analytic geodesic-accelerated Cholesky LM with delayed gratification and bold uphill.
+
+    With step_tolerance the run also stops early when step_window accepted
+    steps in a row moved the variables by less than step_tolerance relative
+    to their norm while the moment residual is still above 1e-9 (the run is
+    stuck; used by the random-start comparison, off by default).
 
     Stopping criteria and logged residuals strictly use the pure moment residual
     (never including the boundary penalty). With weight_norm_direction each step
@@ -3597,6 +3604,7 @@ def solve_geodesic_levenberg_marquardt(
     prev_step = None
     allow_bold_uphill = True
     snapped_back = False
+    small_step_count = 0
     geodesic_active = (
         (moment_norm < geodesic_threshold) if geodesic_threshold > 0.0 else True
     )
@@ -3778,6 +3786,13 @@ def solve_geodesic_levenberg_marquardt(
                 )
                 total_cost = 0.5 * (moment_norm * moment_norm) + penalty_cost
                 prev_step = trial_step
+                if step_tolerance is not None:
+                    params_norm = max(float(np.linalg.norm(params)), 1e-300)
+                    relative_step = float(np.linalg.norm(trial_step)) / params_norm
+                    if relative_step < step_tolerance:
+                        small_step_count += 1
+                    else:
+                        small_step_count = 0
 
                 if total_cost < best_total_cost:
                     best_total_cost = total_cost
@@ -3799,6 +3814,10 @@ def solve_geodesic_levenberg_marquardt(
                 f"bdist={boundary_dist:+.3e} lam={damping:.1e} geo={int(geodesic_active)}"
             )
         if moment_norm < 1e-13 and (penalty_weight <= 0.0 or boundary_dist > 0.0):
+            break
+        if step_tolerance is not None and small_step_count >= step_window and moment_norm > 1e-9:
+            if verbose:
+                log_message(f"{phase_label} early stop at it={iteration}: variables no longer change")
             break
 
         stagnated = not step_accepted
@@ -4126,7 +4145,7 @@ def _pull_and_polish_interior(sym_basis, orbits, start_params, start_bdist, verb
     return None
 
 
-def _stage_a(sym_basis, orbits, stage_a_params, label, verbose, local_minimum_stop=True):
+def _stage_a(sym_basis, orbits, stage_a_params, label, verbose, local_minimum_stop=True, step_tolerance=None):
     """Stage A from stage_a_params: penalised geodesic LM, then pull and polish.
 
     local_minimum_stop is off when A starts from the result of stage V: V ends
@@ -4152,6 +4171,7 @@ def _stage_a(sym_basis, orbits, stage_a_params, label, verbose, local_minimum_st
         weight_norm_direction=True,
         local_minimum_stop=local_minimum_stop,
         info=wall_info,
+        step_tolerance=step_tolerance,
     )
     log_message(
         f"  {label}: res={wall_res:.2e} bdist={wall_bdist:+.2e}"
@@ -4192,7 +4212,7 @@ def _stage_a(sym_basis, orbits, stage_a_params, label, verbose, local_minimum_st
     return None
 
 
-def solve_from_single_start(sym_basis, orbits, verbose=False):
+def solve_from_single_start(sym_basis, orbits, verbose=False, step_tolerance=None):
     """Run PI-preferred / PO-fallback solve on one orbit initialization.
 
     Stage A: geodesic LM from the interior start with the boundary penalty
@@ -4231,6 +4251,7 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
         stage_a_label,
         verbose,
         local_minimum_stop=stage_a_params is initial_params,
+        step_tolerance=step_tolerance,
     )
     if outcome is not None:
         return outcome
@@ -4254,6 +4275,7 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
         weight_norm_direction=True,
         local_minimum_stop=True,
         info=free_info,
+        step_tolerance=step_tolerance,
     )
     if free_res < 1e-9:
         free_res, free_params = polish_minimum_norm_gauss_newton(
@@ -4663,6 +4685,7 @@ def solve_for_symmetry(
     prepared=None,
     rounds=(1, 1),
     max_starts=None,
+    start_hook=None,
 ):
     """Run deterministic mini-ladder (plus optional seeded jitter) for one symmetry group.
 
@@ -4673,6 +4696,9 @@ def solve_for_symmetry(
     prepare_symmetry, so repeated calls for several N reuse the basis.
     ``rounds`` = (first, last) selects the passes over the start ladder; every
     pass after the first uses fresh Halton starts.
+    ``start_hook(sym_basis, orbits)``, if given, receives the first valid
+    start instead of the solver and its return value is returned (used by
+    the random-start comparison to take over the orbit types).
     """
     if prepared is None:
         prepared = prepare_symmetry(base_basis, symmetry_name)
@@ -4733,6 +4759,8 @@ def solve_for_symmetry(
         if not stratum_unknowns_suffice(sym_basis, orbits):
             num_rejected_starts += 1
             continue
+        if start_hook is not None:
+            return start_hook(sym_basis, orbits)
         if first_valid_orbits is None:
             first_valid_orbits = orbits
         total_unknowns = sum(orb.num_unknowns for orb in orbits)
@@ -5042,6 +5070,32 @@ def plan_single_start(base_basis, symmetries, max_extra_points):
     stratum test. Returns (N_G, -|G|, symmetry name, prepared) sorted by
     increasing N_G (larger group first on ties).
     """
+    plan = single_start_plan(base_basis, symmetries, max_extra_points)
+    best_po = None
+    best_po_symmetry = None
+    for num_points, _, symmetry_name, prepared in plan:
+        outcome = solve_for_symmetry(
+            base_basis,
+            symmetry_name,
+            num_points,
+            seed=None,
+            verbose=False,
+            prepared=prepared,
+            max_starts=1,
+        )
+        if outcome is None:
+            continue
+        solution = outcome[0]
+        if solution.quality == "PI":
+            return solution, symmetry_name, best_po, best_po_symmetry
+        if _better_po(solution, best_po):
+            best_po = solution
+            best_po_symmetry = symmetry_name
+    return None, None, best_po, best_po_symmetry
+
+
+def single_start_plan(base_basis, symmetries, max_extra_points):
+    """List of (N_G, -|G|, symmetry name, prepared) sorted as --single-start tries them."""
     dimension = base_basis.dimension
     dof_target_z = counting_value(base_basis.domain, dimension, base_basis.degree)
     lower_bound = point_count_lower_bound(base_basis.domain, dimension, base_basis.degree)
@@ -5090,10 +5144,204 @@ def solve_single_start(base_basis, symmetries, max_extra_points):
         "Single-start plan: "
         + ", ".join(f"{name} N={n}" for n, _, name, _ in plan)
     )
+    return plan
+
+
+# ---------------------------------------------------------------------------
+# Random starts in angle space (comparison algorithm, --random-seeds)
+# ---------------------------------------------------------------------------
+
+# Fixed order of the symmetry names; the index enters the random stream so
+# that every (seed, symmetry, N) has its own reproducible start.
+SYMMETRY_NAMES = ("none", "central", "mirror", "chiral", "demi", "full")
+
+
+def angle_space_spacing(domain, dimension, num_points):
+    """Mean node spacing h = (volume of the angle space / N)^(1/d).
+
+    Cube: angle space [0, pi]^d (x_i = cos theta_i), volume pi^d.
+    Simplex: positive part of the unit sphere S^d (u_i = y_i^2), area
+    |S^d| / 2^(d + 1).
+    """
+    if domain == "cube":
+        volume = math.pi ** dimension
+    else:
+        sphere_area = 2.0 * math.pi ** ((dimension + 1) / 2.0) / math.gamma((dimension + 1) / 2.0)
+        volume = sphere_area / 2.0 ** (dimension + 1)
+    return (volume / float(num_points)) ** (1.0 / dimension)
+
+
+def _random_cube_point(basis, dimension, margin, rng):
+    """Uniform point in angle space on the fixed subspace span(basis), at least margin from the faces.
+
+    With phi = theta - pi/2 the relations x_i = +-x_j and x_i = 0 of a fixed
+    subspace of the hyperoctahedral group hold for phi as well (x = sin phi
+    is odd and monotone), so the subspace is span(basis) in phi too and a
+    uniform phi on it gives a uniform point in angle space.
+    """
+    num_free = basis.shape[1]
+    if num_free == 0:
+        return np.zeros(dimension, dtype=float)
+    limit = 0.5 * math.pi - margin
+    if limit <= 0.0:
+        return None
+    radius = math.sqrt(dimension) * limit
+    for _ in range(400):
+        coords = rng.uniform(-radius, radius, size=(256, num_free))
+        phi = coords @ basis.T
+        inside = np.all(np.abs(phi) <= limit, axis=1)
+        if np.any(inside):
+            return np.sin(phi[int(np.argmax(inside))])
+    return None
+
+
+def _barycentric_classes(origin, basis, dimension):
+    """Index classes of barycentric coordinates that are equal on the fixed subspace."""
+    probes = []
+    for scale in (0.011, -0.007):
+        direction = scale * np.sqrt(np.arange(2, basis.shape[1] + 2, dtype=float))
+        point = origin + basis @ direction if basis.shape[1] > 0 else origin
+        probes.append(np.concatenate([[1.0 - float(np.sum(point))], point]))
+    classes = []
+    for index in range(dimension + 1):
+        for members in classes:
+            if all(abs(bary[index] - bary[members[0]]) < 1e-9 for bary in probes):
+                members.append(index)
+                break
+        else:
+            classes.append([index])
+    return classes
+
+
+def _random_simplex_point(origin, basis, dimension, margin, rng):
+    """Uniform point in angle space (positive sphere, u_i = y_i^2) on the fixed subspace.
+
+    The fixed subspace of a permutation stabilizer is given by classes of
+    equal barycentric coordinates; on the sphere y = sum_c (b_c / sqrt|c|) 1_c
+    with b uniform on the positive part of S^(k-1). Accepted if the angular
+    distance arcsin(y_i) to every face is at least margin.
+    """
+    classes = _barycentric_classes(origin, basis, dimension)
+    if len(classes) != basis.shape[1] + 1:
+        return None
+    sizes = np.array([len(members) for members in classes], dtype=float)
+    lower = math.sin(margin)
+    for _ in range(400):
+        gauss = np.abs(rng.standard_normal(size=(256, len(classes))))
+        gauss /= np.linalg.norm(gauss, axis=1, keepdims=True)
+        class_y = gauss / np.sqrt(sizes)[None, :]
+        inside = np.all(class_y >= lower, axis=1)
+        if np.any(inside):
+            chosen = class_y[int(np.argmax(inside))]
+            bary = np.empty(dimension + 1, dtype=float)
+            for value, members in zip(chosen, classes):
+                bary[members] = value * value
+            return bary[1:].copy()
+    return None
+
+
+def build_random_angle_start(base_basis, group_transforms, template_orbits, num_points, rng):
+    """Random start with the orbit types of the default start.
+
+    Every orbit of the template keeps its type (size and fixed subspace); its
+    representative is drawn uniformly in angle space on that subspace, at
+    least half the mean node spacing h of the angle space from the boundary.
+    Returns (orbits, margin) or (None, margin) if no admissible point exists.
+    """
+    domain = base_basis.domain
+    dimension = base_basis.dimension
+    margin = 0.5 * angle_space_spacing(domain, dimension, num_points)
+    wanted = sorted((orb.size, orb.spatial_dof) for orb in template_orbits)
+    for _ in range(20):
+        points = []
+        for orb in template_orbits:
+            if domain == "cube":
+                point = _random_cube_point(orb.subspace_basis, dimension, margin, rng)
+            else:
+                point = _random_simplex_point(
+                    orb.subspace_origin, orb.subspace_basis, dimension, margin, rng
+                )
+            if point is None:
+                return None, margin
+            points.append(point)
+        points = np.asarray(points, dtype=float)
+        if domain == "cube":
+            orbits = _initialize_cube_orbits_from_points(points, group_transforms)
+        else:
+            orbits = _initialize_simplex_orbits_from_points(points, group_transforms)
+        if sorted((orb.size, orb.spatial_dof) for orb in orbits) == wanted:
+            return orbits, margin
+    return None, margin
+
+
+def parse_seed_list(text):
+    """Parse '0-19' or '3,5,8' or a mix like '0-4,9' into a list of ints."""
+    seeds = []
+    for part in text.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part[1:]:
+            first, last = part.split("-", 1)
+            seeds.extend(range(int(first), int(last) + 1))
+        else:
+            seeds.append(int(part))
+    return seeds
+
+
+def solve_random_starts(base_basis, symmetries, max_extra_points, seeds, step_tolerance):
+    """Random-start comparison: the --single-start plan, one random start per seed.
+
+    For every (symmetry, N) of the single-start plan each seed that has not
+    succeeded yet gets one start drawn by build_random_angle_start from its
+    own generator default_rng([seed, domain, d, n, symmetry index, N]); the orbit types are
+    those of the default start. The first plan entry with a PI rule for any
+    seed ends the search; all seeds of that entry are run, so the hit rate
+    per entry is known. Returns (solution, symmetry, po, po_symmetry,
+    winning seed, po seed).
+    """
+    plan = single_start_plan(base_basis, symmetries, max_extra_points)
     best_po = None
     best_po_symmetry = None
+    best_po_seed = None
+    domain_index = 0 if base_basis.domain == "cube" else 1
     for num_points, _, symmetry_name, prepared in plan:
-        outcome = solve_for_symmetry(
+        symmetry_index = SYMMETRY_NAMES.index(symmetry_name)
+
+        def run_seeds(sym_basis, template_orbits):
+            results = []
+            for seed in seeds:
+                seed_start = time.time()
+                rng = np.random.default_rng(
+                    [seed, domain_index, base_basis.dimension, base_basis.degree, symmetry_index, num_points]
+                )
+                orbits, margin = build_random_angle_start(
+                    base_basis, sym_basis.group_transforms, template_orbits, num_points, rng
+                )
+                if orbits is None:
+                    log_message(
+                        f"RANDOM symmetry={symmetry_name} N={num_points} seed={seed}: "
+                        f"no admissible start (margin {margin:.3f})"
+                    )
+                    results.append((seed, None))
+                    continue
+                entry = _record_start(sym_basis, symmetry_name, num_points, 0, orbits)
+                if entry is not None:
+                    entry["seed"] = int(seed)
+                    entry["angle_margin"] = float(margin)
+                solution = solve_from_single_start(
+                    sym_basis, orbits, verbose=False, step_tolerance=step_tolerance
+                )
+                _record_result(entry, sym_basis, solution)
+                quality = "none" if solution is None else solution.quality
+                log_message(
+                    f"RANDOM symmetry={symmetry_name} N={num_points} seed={seed}: "
+                    f"{quality} ({time.time() - seed_start:.2f}s)"
+                )
+                results.append((seed, solution))
+            return results
+
+        results = solve_for_symmetry(
             base_basis,
             symmetry_name,
             num_points,
@@ -5101,16 +5349,29 @@ def solve_single_start(base_basis, symmetries, max_extra_points):
             verbose=False,
             prepared=prepared,
             max_starts=1,
+            start_hook=run_seeds,
         )
-        if outcome is None:
+        if results is None:
             continue
-        solution = outcome[0]
-        if solution.quality == "PI":
-            return solution, symmetry_name, best_po, best_po_symmetry
-        if _better_po(solution, best_po):
-            best_po = solution
-            best_po_symmetry = symmetry_name
-    return None, None, best_po, best_po_symmetry
+        pi_hits = [
+            (seed, solution)
+            for seed, solution in results
+            if solution is not None and solution.quality == "PI"
+        ]
+        log_message(
+            f"RANDOM-SUMMARY symmetry={symmetry_name} N={num_points} "
+            f"PI={len(pi_hits)}/{len(seeds)} seeds={[seed for seed, _ in pi_hits]}"
+        )
+        if pi_hits:
+            # Among the hits keep the rule whose nodes lie farthest inside.
+            winning_seed, winning = max(pi_hits, key=lambda item: item[1].boundary_distance)
+            return winning, symmetry_name, best_po, best_po_symmetry, winning_seed, best_po_seed
+        for seed, solution in results:
+            if solution is not None and _better_po(solution, best_po):
+                best_po = solution
+                best_po_symmetry = symmetry_name
+                best_po_seed = seed
+    return None, None, best_po, best_po_symmetry, None, best_po_seed
 
 
 def default_starts_path(out, domain, dimension, degree):
@@ -5181,6 +5442,20 @@ def main():
         "smallest feasible N >= Z",
     )
     parser.add_argument(
+        "--random-seeds",
+        default=None,
+        help="comparison algorithm: the --single-start plan with one random start "
+        "per seed (uniform in angle space, orbit types of the default start, "
+        "boundary margin half the mean node spacing), e.g. 0-19 or 3,7",
+    )
+    parser.add_argument(
+        "--random-step-tol",
+        type=float,
+        default=1e-6,
+        help="with --random-seeds: stop an LM run after 10 accepted steps in a row "
+        "with relative step norm below this (default: 1e-6)",
+    )
+    parser.add_argument(
         "--starts-out",
         default=None,
         help="JSON file for every tried start and its result (default: "
@@ -5224,7 +5499,25 @@ def main():
         else [args.symmetry]
     )
     STARTS_RECORD = []
-    if args.points > 0:
+    random_seeds = None
+    if args.random_seeds is not None:
+        if args.points > 0:
+            raise ValueError("--random-seeds uses the automatic N of --single-start, not --points")
+        random_seeds = parse_seed_list(args.random_seeds)
+    winning_seed = None
+    po_seed = None
+    if random_seeds is not None:
+        (
+            best_solution,
+            best_symmetry,
+            best_po_solution,
+            best_po_symmetry,
+            winning_seed,
+            po_seed,
+        ) = solve_random_starts(
+            base_basis, symmetries, args.max_extra_points, random_seeds, args.random_step_tol
+        )
+    elif args.points > 0:
         best_solution, best_symmetry, best_po_solution, best_po_symmetry = (
             solve_fixed_point_count(base_basis, symmetries, args.points, args.seed)
         )
@@ -5246,6 +5539,7 @@ def main():
         best_solution = best_po_solution
         best_symmetry = best_po_symmetry
         best_po_solution = None
+        winning_seed = po_seed
 
     write_starts_file(args, base_basis, dof_target_z)
     elapsed = time.time() - start_time
@@ -5253,12 +5547,14 @@ def main():
         log_message(f"No solution found in {elapsed:.2f}s")
         sys.exit(1)
 
-    write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed)
+    write_rule_and_log(
+        args, base_basis, best_solution, best_symmetry, elapsed, random_seed=winning_seed
+    )
     if best_po_solution is not None and len(best_po_solution.weights) < len(
         best_solution.weights
     ):
         write_rule_and_log(
-            args, base_basis, best_po_solution, best_po_symmetry, elapsed
+            args, base_basis, best_po_solution, best_po_symmetry, elapsed, random_seed=po_seed
         )
 
 
@@ -5284,8 +5580,12 @@ def write_starts_file(args, base_basis, dof_target_z):
     log_message(f"wrote {len(STARTS_RECORD)} tried starts to {path}")
 
 
-def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed):
-    """Write one rule in atlas format and log the result line."""
+def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed, random_seed=None):
+    """Write one rule in atlas format and log the result line.
+
+    random_seed is the seed of the random start that gave the rule
+    (--random-seeds); the reproduce command then names only this seed.
+    """
     command_args = [
         "--dim",
         str(args.dim),
@@ -5310,6 +5610,12 @@ def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed):
             command_args.append("--single-start")
     # Always explicit: rules written before --weights existed used "joint".
     command_args.extend(["--weights", args.weights])
+    stored_seed = args.seed
+    if args.random_seeds is not None and random_seed is not None:
+        command_args.extend(["--random-seeds", str(random_seed)])
+        if args.random_step_tol != 1e-6:
+            command_args.extend(["--random-step-tol", repr(args.random_step_tol)])
+        stored_seed = int(random_seed)
     if args.seed is not None:
         command_args.extend(["--seed", str(args.seed)])
     reproduce_command = "python code/cubature_generic.py " + shlex.join(command_args)
@@ -5322,7 +5628,7 @@ def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed):
         best_solution,
         best_symmetry,
         reproduce_command,
-        seed=args.seed,
+        seed=stored_seed,
     )
     if output_path is None:
         log_message(
