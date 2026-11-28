@@ -88,11 +88,11 @@ def is_inside(boundary_distance):
 # list (main sets it), so that starts can later be compared with the rules.
 STARTS_RECORD = None
 
-# How stage A treats the weights: "joint" (default) = Levenberg-Marquardt on
-# nodes and square roots of the weights together; "varpro" = first a variable
+# How stage A treats the weights: "joint" = Levenberg-Marquardt on nodes and
+# square roots of the weights together; "varpro" (default) = first a variable
 # projection stage V (weights eliminated by linear least squares, LM only on
 # the nodes), then the joint stage from its result. Set by --weights.
-WEIGHT_MODE = "joint"
+WEIGHT_MODE = "varpro"
 # Stage A starts from the result of stage V only if V reached this moment
 # residual; a V run that stalls further away leads A astray (tetrahedron).
 VARPRO_HANDOFF_RESIDUAL = 1e-2
@@ -4707,9 +4707,9 @@ def main():
     parser.add_argument(
         "--weights",
         choices=("joint", "varpro"),
-        default="joint",
-        help="stage A: joint LM on nodes and weights (default), or variable "
-        "projection first (weights by least squares, LM on the nodes only)",
+        default="varpro",
+        help="stage A: variable projection first (weights by least squares, "
+        "LM on the nodes only; default), or joint LM on nodes and weights only",
     )
     args = parser.parse_args()
     WEIGHT_MODE = args.weights
@@ -4821,8 +4821,8 @@ def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed):
             command_args.extend(["--max-extra-points", str(args.max_extra_points)])
         if args.single_start:
             command_args.append("--single-start")
-    if args.weights != "joint":
-        command_args.extend(["--weights", args.weights])
+    # Always explicit: rules written before --weights existed used "joint".
+    command_args.extend(["--weights", args.weights])
     if args.seed is not None:
         command_args.extend(["--seed", str(args.seed)])
     reproduce_command = "python code/cubature_generic.py " + shlex.join(command_args)
