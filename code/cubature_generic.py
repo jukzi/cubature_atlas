@@ -1249,6 +1249,7 @@ class SymmetricBasis:
         self._active_indices = None
         self._use_sparse = False
         self._sparse_proj = None
+        self._dense_projection = None
         # Projected basis values of the last few point sets (key: the bytes of
         # the points). The LM solver evaluates the values at a trial point and,
         # if the step is accepted, values and gradients at the same point, then
@@ -1256,7 +1257,6 @@ class SymmetricBasis:
         self._value_cache = []
 
         if self.group_order == 1:
-            self.projection_matrix = np.eye(base_basis.num_basis, dtype=float)
             self.num_basis = base_basis.num_basis
             self.exact_moments = base_basis.exact_moments.copy()
             return
@@ -1323,7 +1323,6 @@ class SymmetricBasis:
             dtype=float,
         )
         self.num_basis = row_count
-        self.projection_matrix = full_sparse.toarray()
         self.exact_moments = full_sparse @ base_basis.exact_moments
 
         active_cols = np.flatnonzero(np.diff(full_sparse.tocsc().indptr) > 0)
@@ -1332,6 +1331,7 @@ class SymmetricBasis:
             self._sparse_proj = full_sparse[:, active_cols].tocsr()
         else:
             self._sparse_proj = full_sparse
+        self._full_sparse_proj = full_sparse
         self._use_sparse = True
 
     def _init_simplex_degree_blocks(self, base_basis, group_transforms):
@@ -1390,12 +1390,22 @@ class SymmetricBasis:
             dtype=float,
         )
         self.num_basis = row_cursor
-        self.projection_matrix = full_sparse.toarray()
         self.exact_moments = full_sparse @ base_basis.exact_moments
+        self._full_sparse_proj = full_sparse
         density = full_sparse.nnz / float(max(1, row_cursor * base_basis.num_basis))
         if density < 0.35:
             self._sparse_proj = full_sparse
             self._use_sparse = True
+
+    @property
+    def projection_matrix(self):
+        """Materialize the full dense projection only when explicitly needed."""
+        if self._dense_projection is None:
+            if self.group_order == 1:
+                self._dense_projection = np.eye(self.num_basis, dtype=float)
+            else:
+                self._dense_projection = self._full_sparse_proj.toarray()
+        return self._dense_projection
 
     def _project(self, matrix):
         if self._use_sparse:
@@ -1431,8 +1441,11 @@ class SymmetricBasis:
         self._value_cache.insert(0, (points.shape, points.tobytes(), values))
         del self._value_cache[4:]
 
-    def evaluate_values_and_gradients(self, points):
+    def evaluate_values_and_gradients(self, points, *, copy=True):
+        """Evaluate the basis; with copy=False, identity results may borrow workspace."""
         if self.group_order == 1:
+            if not copy and self.domain == "cube":
+                return self.base_basis._evaluate_values_and_gradients_buffered(points)
             return self.base_basis.evaluate_values_and_gradients(points)
         eval_fn = getattr(
             self.base_basis,
@@ -3027,6 +3040,9 @@ class OrbitLayout:
             self.groups.append(
                 (dof, np.asarray(indices, dtype=np.intp), np.stack(bases), columns)
             )
+        self.spatial_columns = np.setdiff1d(
+            np.arange(self.num_unknowns), self.weight_columns
+        )
 
 
 _ORBIT_LAYOUT_CACHE = []
@@ -3088,28 +3104,46 @@ def assemble_orbit_jacobian(orbits, basis_values, basis_grads, spatial_scale, we
 
     The spatial columns of orbit i are spatial_scale[i] * grad^T U_i (U_i the
     basis of its fixed subspace), its weight column is weight_scale[i] times
-    the basis values at the representative.
+    the basis values at the representative. Pass None for weight_scale to
+    assemble only the spatial columns, in their original order.
     """
     layout = orbit_layout(orbits)
     num_rows = basis_values.shape[0]
-    jacobian = np.empty((num_rows, layout.num_unknowns), dtype=float)
+    if weight_scale is None:
+        jacobian = np.empty((num_rows, len(layout.spatial_columns)), order="F")
+    else:
+        jacobian = np.empty((num_rows, layout.num_unknowns), dtype=float)
     dimension = basis_grads.shape[0]
+    # Target at most one million floats per gathered gradient block. Each orbit
+    # still uses the same multiply and accumulation order.
+    chunk = max(1, (1 << 20) // max(1, num_rows * dimension))
     for dof, indices, bases, columns in layout.groups:
-        if dof == 1:
-            # Same rounding as the per-orbit product grad^T @ basis.
-            block = basis_grads[0][:, indices] * bases[:, 0, 0][None, :]
-            for axis in range(1, dimension):
-                block += basis_grads[axis][:, indices] * bases[:, axis, 0][None, :]
-            block *= spatial_scale[indices][None, :]
-            jacobian[:, columns[:, 0]] = block
-            continue
-        # (k, rows, d) @ (k, d, dof): rounds like the per-orbit grad^T @ basis
-        grads = np.ascontiguousarray(basis_grads[:, :, indices].transpose(2, 1, 0))
-        block = np.matmul(grads, bases)
-        block *= spatial_scale[indices][:, None, None]
-        # one scatter of all (orbit, col) columns: jacobian[:, columns[i, c]] = block[i, :, c]
-        jacobian[:, columns] = block.transpose(1, 0, 2)
-    jacobian[:, layout.weight_columns] = basis_values * weight_scale[None, :]
+        if weight_scale is None:
+            columns = columns - np.searchsorted(layout.weight_columns, columns)
+        for start in range(0, len(indices), chunk):
+            batch = slice(start, start + chunk)
+            batch_indices = indices[batch]
+            batch_bases = bases[batch]
+            scales = spatial_scale[batch_indices]
+            if dof == 1:
+                block = basis_grads[0][:, batch_indices] * batch_bases[:, 0, 0]
+                for axis in range(1, dimension):
+                    block += basis_grads[axis][:, batch_indices] * batch_bases[:, axis, 0]
+                block *= scales
+                jacobian[:, columns[batch, 0]] = block
+            else:
+                grads = np.ascontiguousarray(
+                    basis_grads[:, :, batch_indices].transpose(2, 1, 0)
+                )
+                block = np.matmul(grads, batch_bases)
+                block *= scales[:, None, None]
+                jacobian[:, columns[batch]] = block.transpose(1, 0, 2)
+    if weight_scale is not None:
+        for start in range(0, layout.num_orbits, chunk):
+            batch = slice(start, start + chunk)
+            jacobian[:, layout.weight_columns[batch]] = (
+                basis_values[:, batch] * weight_scale[batch]
+            )
     return jacobian
 
 
@@ -3128,7 +3162,7 @@ def evaluate_residual_and_jacobian(sym_basis, orbits, param_vector):
         decode_orbit_representatives(orbits, param_vector)
     )
     basis_values, basis_grads = sym_basis.evaluate_values_and_gradients(
-        representatives
+        representatives, copy=False
     )
     total_orbit_weights = orbit_sizes * orbit_weights
     residual = basis_values @ total_orbit_weights - sym_basis.exact_moments
@@ -3258,7 +3292,7 @@ def polish_minimum_norm_gauss_newton(
             decode_orbit_representatives(orbits, params)
         )
         basis_values, basis_grads = sym_basis.evaluate_values_and_gradients(
-            representatives
+            representatives, copy=False
         )
         total_orbit_weights = orbit_sizes * orbit_weights
 
@@ -3731,7 +3765,7 @@ def evaluate_variable_projection(sym_basis, orbits, param_vector):
         orbits, param_vector
     )
     basis_values, basis_grads = sym_basis.evaluate_values_and_gradients(
-        representatives
+        representatives, copy=False
     )
     design = basis_values * orbit_sizes[None, :]
     q_factor, r_factor, pivots = qr(
@@ -3747,20 +3781,20 @@ def evaluate_variable_projection(sym_basis, orbits, param_vector):
     weights = np.zeros(layout.num_orbits, dtype=float)
     weights[pivots[:rank]] = coefficients
     residual = design @ weights - sym_basis.exact_moments
-    full_jacobian = assemble_orbit_jacobian(
-        orbits, basis_values, basis_grads, orbit_sizes * weights, orbit_sizes
+    del design
+    spatial_jacobian = assemble_orbit_jacobian(
+        orbits, basis_values, basis_grads, orbit_sizes * weights, None
     )
-    spatial_columns = np.setdiff1d(
-        np.arange(layout.num_unknowns), layout.weight_columns
-    )
-    spatial_jacobian = full_jacobian[:, spatial_columns]
+    del basis_values, basis_grads
     projected = q_rank.T @ spatial_jacobian
-    jacobian = spatial_jacobian - q_rank @ projected
-    sensitivity = np.zeros((layout.num_orbits, len(spatial_columns)), dtype=float)
+    jacobian = q_rank @ projected
+    np.subtract(spatial_jacobian, jacobian, out=jacobian)
+    del spatial_jacobian, q_rank, q_factor
+    sensitivity = np.zeros((layout.num_orbits, len(layout.spatial_columns)), dtype=float)
     sensitivity[pivots[:rank]] = -solve_triangular(
         r_rank, projected, lower=False, check_finite=False
     )
-    return residual, jacobian, weights, sensitivity, spatial_columns, representatives
+    return residual, jacobian, weights, sensitivity, layout.spatial_columns, representatives
 
 
 def params_with_weights(orbits, param_vector, weights, floor):
@@ -3837,7 +3871,6 @@ def solve_variable_projection_lm(
 
     state = _evaluate(params)
     full_to_spatial[state["cols"]] = np.arange(len(state["cols"]))
-    best = (state["cost"], params.copy(), state)
     damping = initial_damping
     history = []
     steps_taken = 0
@@ -3852,6 +3885,7 @@ def solve_variable_projection_lm(
         jac = state["jac"]
         normal = lower_gram_matrix(jac)
         gradient = jac.T @ state["rows"]
+        del jac
         if state["pen_grad"] is not None:
             gradient = gradient + state["pen_grad"][state["cols"]]
             for blk_off, blk_dof, hess_block in state["pen_blocks"]:
@@ -3866,9 +3900,11 @@ def solve_variable_projection_lm(
             try:
                 factor = cho_factor(damped, lower=True, overwrite_a=True, check_finite=False)
             except np.linalg.LinAlgError:
+                del damped
                 damping = min(damping * 5.0, 1e10)
                 continue
             step = cho_solve(factor, -gradient, check_finite=False)
+            del factor, damped
             trial = params.copy()
             trial[state["cols"]] += step
             trial_reps, _, _, _ = decode_orbit_representatives(orbits, trial)
@@ -3882,13 +3918,15 @@ def solve_variable_projection_lm(
             if math.isfinite(trial_state["cost"]) and trial_state["cost"] < state["cost"]:
                 params = trial
                 state = trial_state
+                del trial_state
                 damping = max(damping / 3.0, 1e-13)
                 accepted = True
                 break
+            del trial_state
             damping = min(damping * 5.0, 1e10)
-        if state["cost"] < best[0]:
-            best = (state["cost"], params.copy(), state)
-        history.append(best[2]["moment_norm"])
+        del normal
+        # Every accepted step strictly lowers the cost, so state is the best.
+        history.append(state["moment_norm"])
         if verbose and (iteration <= 5 or iteration % 10 == 0):
             log_message(
                 f"VP it={iteration:3d} mom_res={state['moment_norm']:.3e} "
@@ -3902,11 +3940,10 @@ def solve_variable_projection_lm(
                 break
             if history[-1] > 0.998 * prev and history[-1] > 1e-10:
                 break
-    _, best_params, best_state = best
-    weights = best_state["weights"]
+    weights = state["weights"]
     floor = 1e-6 * float(np.sum(layout.sizes * np.abs(weights))) / total_nodes
-    out_params = params_with_weights(orbits, best_params, weights, floor)
-    return best_state["moment_norm"], best_state["bdist"], steps_taken, out_params, best_state["min_weight"]
+    out_params = params_with_weights(orbits, params, weights, floor)
+    return state["moment_norm"], state["bdist"], steps_taken, out_params, state["min_weight"]
 
 
 def _build_solution_if_positive(
