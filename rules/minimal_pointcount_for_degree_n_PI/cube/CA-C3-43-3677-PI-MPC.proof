@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-43-3677-PI-MPC",
+ "file": "../scratch/cube43-review.3l0qnV/CA-C3-43-3677-PI-MPC.json",
+ "domain": "cube",
+ "degree": 43,
+ "points": 3677,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "38594f0879a9d283",
+ "stored": {
+  "res_bound": 1.475275414308324e-14,
+  "res_ok": true,
+  "margin_exact": 0.0001292744661248,
+  "minw_exact": 7.259268844306001e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.2034658293496194e-12,
+  "kratio": 0.7103817708960026,
+  "mode": "sym6",
+  "equations": 2451,
+  "unknowns": 2459,
+  "dist": 9.93162102853735e-11,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 142.9,
+ "ok_stored": true,
+ "ok_exist": true
+}
