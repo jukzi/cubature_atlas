@@ -4030,8 +4030,13 @@ def _pull_and_polish_interior(sym_basis, orbits, start_params, start_bdist, verb
     return None
 
 
-def _stage_a(sym_basis, orbits, stage_a_params, label, verbose):
-    """Stage A from stage_a_params: penalised geodesic LM, then pull and polish."""
+def _stage_a(sym_basis, orbits, stage_a_params, label, verbose, local_minimum_stop=True):
+    """Stage A from stage_a_params: penalised geodesic LM, then pull and polish.
+
+    local_minimum_stop is off when A starts from the result of stage V: V ends
+    at a stationary point of the projected problem, where q is small and r
+    stands still for a few steps although A still leaves it and converges.
+    """
     boundary_pi_fallback = None
     wall_info = {}
     # Stage A: smooth sliding-wall geodesic LM (zero penalty inside, rank-1 face wall outside)
@@ -4049,7 +4054,7 @@ def _stage_a(sym_basis, orbits, stage_a_params, label, verbose):
         phase_label="PI",
         verbose=verbose,
         weight_norm_direction=True,
-        local_minimum_stop=True,
+        local_minimum_stop=local_minimum_stop,
         info=wall_info,
     )
     log_message(
@@ -4123,7 +4128,14 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
         if vp_res < VARPRO_HANDOFF_RESIDUAL:
             stage_a_params = vp_params
             stage_a_label = "A after V"
-    outcome = _stage_a(sym_basis, orbits, stage_a_params, stage_a_label, verbose)
+    outcome = _stage_a(
+        sym_basis,
+        orbits,
+        stage_a_params,
+        stage_a_label,
+        verbose,
+        local_minimum_stop=stage_a_params is initial_params,
+    )
     if outcome is not None:
         return outcome
     boundary_pi_fallback = None
