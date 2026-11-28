@@ -3366,6 +3366,52 @@ def weight_square_null_direction(orbits, params, jacobian, gram=None):
     return -projected / size
 
 
+LOCAL_MIN_WINDOW = 10
+LOCAL_MIN_Q = 1e-3
+
+
+def relative_moment_gradient_below(
+    jacobian, moment_gradient, normal_matrix, moment_norm, power_steps=15
+):
+    """True if q = |J^T r| / (sigma_max(J) |r|) < LOCAL_MIN_Q.
+
+    The column norms of J bound sigma_max: max_j |J e_j| <= sigma_max <=
+    |J|_F, both read from the diagonal of J^T J. Only when the two bounds do
+    not decide, sigma_max is estimated by a deterministic power iteration from
+    the vector of ones; it can only underestimate sigma_max, which makes q
+    larger and the local minimum test more cautious.
+    """
+    gradient_norm = float(np.linalg.norm(moment_gradient))
+    column_sq = np.diag(normal_matrix)
+    sigma_low = math.sqrt(float(np.max(column_sq)))
+    sigma_high = math.sqrt(float(np.sum(column_sq)))
+    if gradient_norm >= LOCAL_MIN_Q * sigma_high * moment_norm:
+        return False
+    if gradient_norm < LOCAL_MIN_Q * sigma_low * moment_norm:
+        return True
+    vector = np.ones(jacobian.shape[1])
+    sigma_sq = 0.0
+    for _ in range(power_steps):
+        image = jacobian.T @ (jacobian @ vector)
+        image_norm = float(np.linalg.norm(image))
+        if image_norm == 0.0:
+            break
+        sigma_sq = image_norm / float(np.linalg.norm(vector))
+        vector = image / image_norm
+    sigma_est = max(math.sqrt(sigma_sq), sigma_low)
+    return gradient_norm < LOCAL_MIN_Q * sigma_est * moment_norm
+
+
+def local_minimum_detected(history):
+    """True if the last LOCAL_MIN_WINDOW + 1 entries (r, q < LOCAL_MIN_Q) show a local minimum."""
+    if len(history) <= LOCAL_MIN_WINDOW:
+        return False
+    window = history[-(LOCAL_MIN_WINDOW + 1):]
+    if window[-1][0] <= 0.99 * window[0][0]:
+        return False
+    return all(below for _, below in window)
+
+
 def solve_geodesic_levenberg_marquardt(
     sym_basis,
     orbits,
@@ -3380,6 +3426,8 @@ def solve_geodesic_levenberg_marquardt(
     phase_label="P1",
     verbose=False,
     weight_norm_direction=False,
+    local_minimum_stop=False,
+    info=None,
 ):
     """Analytic geodesic-accelerated Cholesky LM with delayed gratification and bold uphill.
 
@@ -3388,6 +3436,14 @@ def solve_geodesic_levenberg_marquardt(
     first tries an added descent direction of sum(w^2) projected onto the null
     space of the moment Jacobian: it does not change the moments to first order
     and does not enter the cost or the reported residual.
+
+    With local_minimum_stop the run ends early when it sits in a local minimum
+    of the moment residual: over the last LOCAL_MIN_WINDOW iterations the
+    residual r fell by less than 1 % and the relative moment gradient
+    q = |J^T r| / (sigma_max(J) |r|) stayed below LOCAL_MIN_Q. At a regular
+    root r lies in the range of J and q is not small; q -> 0 with r > 0 means
+    that r lies in the left null space of J, so no step reduces r to first
+    order. info["local_minimum"] is set to True then.
     """
     params = initial_params.copy()
     residual, jacobian, representatives = evaluate_residual_and_jacobian(
@@ -3414,6 +3470,9 @@ def solve_geodesic_levenberg_marquardt(
     geodesic_active = (
         (moment_norm < geodesic_threshold) if geodesic_threshold > 0.0 else True
     )
+    local_min_history = []
+    if info is not None:
+        info["local_minimum"] = False
 
     def _eval_trial_step(candidate_step):
         cand_step = candidate_step
@@ -3461,6 +3520,24 @@ def solve_geodesic_levenberg_marquardt(
                 orbits, params, jacobian, gram=normal_matrix
             )
         gradient = jacobian.T @ residual
+        if local_minimum_stop and moment_norm > 1e-10:
+            local_min_history.append(
+                (
+                    moment_norm,
+                    relative_moment_gradient_below(
+                        jacobian, gradient, normal_matrix, moment_norm
+                    ),
+                )
+            )
+            if local_minimum_detected(local_min_history):
+                if info is not None:
+                    info["local_minimum"] = True
+                if verbose:
+                    log_message(
+                        f"{phase_label} it={iteration:3d} local minimum: "
+                        f"mom_res={moment_norm:.3e}"
+                    )
+                break
         if penalty_grad is not None:
             gradient = gradient + penalty_grad
             for blk_off, blk_dof, hess_block in penalty_hessian_blocks:
@@ -3919,6 +3996,7 @@ def _pull_and_polish_interior(sym_basis, orbits, start_params, start_bdist, verb
 def _stage_a(sym_basis, orbits, stage_a_params, label, verbose):
     """Stage A from stage_a_params: penalised geodesic LM, then pull and polish."""
     boundary_pi_fallback = None
+    wall_info = {}
     # Stage A: smooth sliding-wall geodesic LM (zero penalty inside, rank-1 face wall outside)
     wall_res, wall_bdist, _, wall_params = solve_geodesic_levenberg_marquardt(
         sym_basis,
@@ -3934,8 +4012,13 @@ def _stage_a(sym_basis, orbits, stage_a_params, label, verbose):
         phase_label="PI",
         verbose=verbose,
         weight_norm_direction=True,
+        local_minimum_stop=True,
+        info=wall_info,
     )
-    log_message(f"  {label}: res={wall_res:.2e} bdist={wall_bdist:+.2e}")
+    log_message(
+        f"  {label}: res={wall_res:.2e} bdist={wall_bdist:+.2e}"
+        + (" (local minimum)" if wall_info["local_minimum"] else "")
+    )
     if wall_res < 1e-9 and is_inside(wall_bdist):
         wall_res, wall_params = polish_minimum_norm_gauss_newton(
             sym_basis,
@@ -3957,7 +4040,7 @@ def _stage_a(sym_basis, orbits, stage_a_params, label, verbose):
             # Boundary-grazing PI (valid per Atlas convention); still try to pull
             # deeper inside for easier rigorous certification, keeping this as fallback.
             boundary_pi_fallback = solution
-    if wall_res < 1e-4:
+    if wall_res < 1e-4 and not wall_info["local_minimum"]:
         pulled_solution = _pull_and_polish_interior(
             sym_basis, orbits, wall_params, wall_bdist, verbose
         )
@@ -4007,6 +4090,7 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
     if outcome is not None:
         return outcome
     boundary_pi_fallback = None
+    free_info = {}
 
     # Stage B / Phase 1: free fold-free geodesic LM from the start (allowed to step outside)
     free_res, free_bdist, _, free_params = solve_geodesic_levenberg_marquardt(
@@ -4023,6 +4107,8 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
         phase_label="P1",
         verbose=verbose,
         weight_norm_direction=True,
+        local_minimum_stop=True,
+        info=free_info,
     )
     if free_res < 1e-9:
         free_res, free_params = polish_minimum_norm_gauss_newton(
@@ -4030,7 +4116,10 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
         )
         free_reps, _, _, _ = decode_orbit_representatives(orbits, free_params)
         free_bdist = sym_basis.base_basis.boundary_distance(free_reps)
-    log_message(f"  B: res={free_res:.2e} bdist={free_bdist:+.2e}")
+    log_message(
+        f"  B: res={free_res:.2e} bdist={free_bdist:+.2e}"
+        + (" (local minimum)" if free_info["local_minimum"] else "")
+    )
 
     po_fallback = None
     if free_res < 1e-12:
@@ -4048,7 +4137,7 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
                 po_fallback = solution
 
     # Stage B / Phase 2 & 3: pull inside with the exponential penalty + pure interior polish
-    if free_res < 1e-4:
+    if free_res < 1e-4 and not free_info["local_minimum"]:
         pulled_solution = _pull_and_polish_interior(
             sym_basis, orbits, free_params, free_bdist, verbose
         )
