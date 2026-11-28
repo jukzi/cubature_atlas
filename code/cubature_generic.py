@@ -596,41 +596,55 @@ class SimplexBasis:
         # stacked table belongs to axis stacked_axis[s] and has the Jacobi
         # parameter stacked_alpha[s]. One recurrence then runs for all axes
         # (every number is computed by the same operations as with one table
-        # per axis, only with fewer, larger array operations).
-        self.stacked_offsets = []
-        offset = 0
+        # per axis, only with fewer, larger array operations). A slot is only
+        # needed up to the largest exponent any basis function uses with it
+        # (on the triangle alpha = 2 k_1 + 1 needs degrees <= n - k_1), so the
+        # slots are ordered by that bound, largest first, and degree k runs
+        # over the first stacked_count[k] slots only.
+        slot_axis = []
+        slot_local = []
+        slot_max_exp = []
         for axis in range(dimension):
-            self.stacked_offsets.append(offset)
-            offset += len(self.unique_alphas_by_axis[axis])
-        num_stacked = offset
+            num_alphas = len(self.unique_alphas_by_axis[axis])
+            max_exp = np.zeros(num_alphas, dtype=np.intp)
+            np.maximum.at(
+                max_exp, self.alpha_slot_by_axis[axis], self.multi_index_array[:, axis]
+            )
+            slot_axis.extend([axis] * num_alphas)
+            slot_local.extend(range(num_alphas))
+            slot_max_exp.extend(int(val) for val in max_exp)
+        slot_max_exp = np.asarray(slot_max_exp, dtype=np.intp)
+        order = np.argsort(-slot_max_exp, kind="stable")
+        position = np.empty(len(order), dtype=np.intp)
+        position[order] = np.arange(len(order), dtype=np.intp)
+        num_stacked = len(order)
         self.num_stacked = num_stacked
-        self.stacked_axis = np.concatenate(
-            [
-                np.full(len(self.unique_alphas_by_axis[axis]), axis, dtype=np.intp)
-                for axis in range(dimension)
-            ]
-        )
-        self.stacked_alpha = np.concatenate(
-            [table[0] for table in self.jacobi_tables_by_axis]
-        )
-        # coefficient rows of the degrees 2..n, shape (n - 1, slots, 1)
-        self.stacked_shift = np.concatenate(
-            [table[1] for table in self.jacobi_tables_by_axis], axis=1
-        )[2:, :, None]
-        self.stacked_tail = np.concatenate(
-            [table[2] for table in self.jacobi_tables_by_axis], axis=1
-        )[2:, :, None]
-        self.stacked_prev = np.concatenate(
-            [table[3] for table in self.jacobi_tables_by_axis], axis=1
-        )[2:, :, None]
+        self.stacked_axis = np.asarray(slot_axis, dtype=np.intp)[order]
+        sorted_max_exp = slot_max_exp[order]
+        self.stacked_count = [
+            int(np.sum(sorted_max_exp >= deg)) for deg in range(degree + 1)
+        ]
+
+        def stack(column):
+            return np.concatenate(
+                [table[column] for table in self.jacobi_tables_by_axis], axis=-1
+            )[..., order]
+
+        self.stacked_alpha = stack(0)
+        # coefficient rows of the degrees 0..n, shape (n + 1, slots, 1)
+        self.stacked_shift = stack(1)[:, :, None]
+        self.stacked_tail = stack(2)[:, :, None]
+        self.stacked_prev = stack(3)[:, :, None]
         self.stacked_dlinear_dcoord = 2.0 * self.stacked_shift
         self.stacked_dlinear_dtail = self.stacked_tail - self.stacked_shift
         # Row of basis function i in the flattened stacked table
         # (degree, slot, point) -> (degree * num_stacked + slot, point)
+        offsets = np.cumsum(
+            [0] + [len(self.unique_alphas_by_axis[axis]) for axis in range(dimension)]
+        )
         self.jacobi_rows_by_axis = [
             self.multi_index_array[:, axis].astype(np.intp) * num_stacked
-            + self.stacked_offsets[axis]
-            + self.alpha_slot_by_axis[axis]
+            + position[offsets[axis] + self.alpha_slot_by_axis[axis]]
             for axis in range(dimension)
         ]
 
@@ -651,24 +665,19 @@ class SimplexBasis:
             tail_sums[axis] = barycentric[axis] + tail_sums[axis + 1]
         return barycentric, tail_sums
 
-    def _stacked_linear_factors(self, coord, tail_sum):
-        """Per-degree factors of the stacked recurrence, all degrees at once.
-
-        coord and tail_sum hold one row per stacked slot. Returns
-        linear_factor[k] = c_shift * (2 coord - tail) + c_tail * tail and
-        prev_tail[k] = c_prev * tail^2 for the degrees k + 2, and tail^2.
-        """
-        shifted_coord = 2.0 * coord - tail_sum
-        tail_squared = tail_sum * tail_sum
-        linear_factor = self.stacked_shift * shifted_coord[None, :, :]
-        linear_factor += self.stacked_tail * tail_sum[None, :, :]
-        prev_tail = self.stacked_prev * tail_squared[None, :, :]
-        return linear_factor, prev_tail, tail_squared
+    def _linear_factor(self, deg, count, shifted, tail, out, scratch):
+        """out = c_shift * shifted + c_tail * tail on the first count slots."""
+        np.multiply(self.stacked_shift[deg, :count], shifted[:count], out=out)
+        np.multiply(self.stacked_tail[deg, :count], tail[:count], out=scratch)
+        out += scratch
+        return out
 
     def _stacked_jacobi_values(self, barycentric, tail_sums):
         """Homogeneous Jacobi values of all axes and alphas: (n + 1, slots, points).
 
-        values[k] = linear_factor * values[k - 1] - (c_prev * tail^2) * values[k - 2]
+        values[k] = (c_shift (2 coord - tail) + c_tail tail) * values[k - 1]
+                    - (c_prev * tail^2) * values[k - 2]
+        Entries beyond the degree bound of a slot are left unset (never read).
         """
         coord = barycentric.take(self.stacked_axis, axis=0)
         tail_sum = tail_sums.take(self.stacked_axis, axis=0)
@@ -679,12 +688,22 @@ class SimplexBasis:
             values[1] = (self.stacked_alpha[:, None] + 2.0) * coord - tail_sum
         if max_deg < 2:
             return values
-        linear_factor, prev_tail, _ = self._stacked_linear_factors(coord, tail_sum)
-        scratch = np.empty(coord.shape, dtype=float)
+        shifted_coord = 2.0 * coord - tail_sum
+        tail_squared = tail_sum * tail_sum
+        linear_buffer = np.empty(coord.shape, dtype=float)
+        scratch_buffer = np.empty(coord.shape, dtype=float)
         for deg in range(2, max_deg + 1):
-            out = values[deg]
-            np.multiply(linear_factor[deg - 2], values[deg - 1], out=out)
-            np.multiply(prev_tail[deg - 2], values[deg - 2], out=scratch)
+            count = self.stacked_count[deg]
+            if count == 0:
+                break
+            scratch = scratch_buffer[:count]
+            lin = self._linear_factor(
+                deg, count, shifted_coord, tail_sum, linear_buffer[:count], scratch
+            )
+            out = values[deg, :count]
+            np.multiply(lin, values[deg - 1, :count], out=out)
+            np.multiply(self.stacked_prev[deg, :count], tail_squared[:count], out=scratch)
+            scratch *= values[deg - 2, :count]
             out -= scratch
         return values
 
@@ -712,34 +731,43 @@ class SimplexBasis:
             dtail[1] = -1.0
         if max_deg < 2:
             return values, dcoord, dtail
-        linear_factor, prev_tail, tail_squared = self._stacked_linear_factors(
-            coord, tail_sum
-        )
+        shifted_coord = 2.0 * coord - tail_sum
+        tail_squared = tail_sum * tail_sum
         two_tail = 2.0 * tail_sum
-        scratch = np.empty(coord.shape, dtype=float)
-        inner = np.empty(coord.shape, dtype=float)
+        linear_buffer = np.empty(coord.shape, dtype=float)
+        prev_buffer = np.empty(coord.shape, dtype=float)
+        scratch_buffer = np.empty(coord.shape, dtype=float)
+        inner_buffer = np.empty(coord.shape, dtype=float)
         for deg in range(2, max_deg + 1):
-            k = deg - 2
-            lin = linear_factor[k]
-            prev_val = values[deg - 1]
-            out = values[deg]
+            count = self.stacked_count[deg]
+            if count == 0:
+                break
+            scratch = scratch_buffer[:count]
+            inner = inner_buffer[:count]
+            lin = self._linear_factor(
+                deg, count, shifted_coord, tail_sum, linear_buffer[:count], scratch
+            )
+            prev_tail = prev_buffer[:count]
+            np.multiply(self.stacked_prev[deg, :count], tail_squared[:count], out=prev_tail)
+            prev_val = values[deg - 1, :count]
+            out = values[deg, :count]
             np.multiply(lin, prev_val, out=out)
-            np.multiply(prev_tail[k], values[deg - 2], out=scratch)
+            np.multiply(prev_tail, values[deg - 2, :count], out=scratch)
             out -= scratch
-            out = dcoord[deg]
-            np.multiply(self.stacked_dlinear_dcoord[k], prev_val, out=out)
-            np.multiply(lin, dcoord[deg - 1], out=scratch)
+            out = dcoord[deg, :count]
+            np.multiply(self.stacked_dlinear_dcoord[deg, :count], prev_val, out=out)
+            np.multiply(lin, dcoord[deg - 1, :count], out=scratch)
             out += scratch
-            np.multiply(prev_tail[k], dcoord[deg - 2], out=scratch)
+            np.multiply(prev_tail, dcoord[deg - 2, :count], out=scratch)
             out -= scratch
-            out = dtail[deg]
-            np.multiply(self.stacked_dlinear_dtail[k], prev_val, out=out)
-            np.multiply(lin, dtail[deg - 1], out=scratch)
+            out = dtail[deg, :count]
+            np.multiply(self.stacked_dlinear_dtail[deg, :count], prev_val, out=out)
+            np.multiply(lin, dtail[deg - 1, :count], out=scratch)
             out += scratch
-            np.multiply(two_tail, values[deg - 2], out=inner)
-            np.multiply(tail_squared, dtail[deg - 2], out=scratch)
+            np.multiply(two_tail[:count], values[deg - 2, :count], out=inner)
+            np.multiply(tail_squared[:count], dtail[deg - 2, :count], out=scratch)
             inner += scratch
-            np.multiply(self.stacked_prev[k], inner, out=scratch)
+            np.multiply(self.stacked_prev[deg, :count], inner, out=scratch)
             out -= scratch
         return values, dcoord, dtail
 
@@ -774,50 +802,61 @@ class SimplexBasis:
             second_deriv[1] = 0.0
         if max_deg < 2:
             return values, first_deriv, second_deriv
-        linear_factor, prev_tail, tail_squared = self._stacked_linear_factors(
-            coord, tail_sum
-        )
+        shifted_coord = 2.0 * coord - tail_sum
         shifted_coord_dir = 2.0 * coord_dir - tail_sum_dir
-        linear_factor_dir = self.stacked_shift * shifted_coord_dir[None, :, :]
-        linear_factor_dir += self.stacked_tail * tail_sum_dir[None, :, :]
-        two_linear_factor_dir = 2.0 * linear_factor_dir
+        tail_squared = tail_sum * tail_sum
         tail_squared_first_deriv = 2.0 * tail_sum * tail_sum_dir
         two_tail_squared_first_deriv = 2.0 * tail_squared_first_deriv
         tail_squared_second_deriv = 2.0 * tail_sum_dir * tail_sum_dir
-        scratch = np.empty(coord.shape, dtype=float)
-        inner = np.empty(coord.shape, dtype=float)
+        linear_buffer = np.empty(coord.shape, dtype=float)
+        linear_dir_buffer = np.empty(coord.shape, dtype=float)
+        scratch_buffer = np.empty(coord.shape, dtype=float)
+        inner_buffer = np.empty(coord.shape, dtype=float)
         for deg in range(2, max_deg + 1):
-            k = deg - 2
-            lin = linear_factor[k]
-            prev_val = values[deg - 1]
-            prev2_val = values[deg - 2]
-            prev_first = first_deriv[deg - 1]
-            prev2_first = first_deriv[deg - 2]
-            c_prev = self.stacked_prev[k]
+            count = self.stacked_count[deg]
+            if count == 0:
+                break
+            scratch = scratch_buffer[:count]
+            inner = inner_buffer[:count]
+            lin = self._linear_factor(
+                deg, count, shifted_coord, tail_sum, linear_buffer[:count], scratch
+            )
+            lin_dir = self._linear_factor(
+                deg, count, shifted_coord_dir, tail_sum_dir, linear_dir_buffer[:count], scratch
+            )
+            c_prev = self.stacked_prev[deg, :count]
+            prev_val = values[deg - 1, :count]
+            prev2_val = values[deg - 2, :count]
+            prev_first = first_deriv[deg - 1, :count]
+            prev2_first = first_deriv[deg - 2, :count]
+            tsq = tail_squared[:count]
+            tsq_first = tail_squared_first_deriv[:count]
 
-            out = values[deg]
+            out = values[deg, :count]
             np.multiply(lin, prev_val, out=out)
-            np.multiply(prev_tail[k], prev2_val, out=scratch)
+            np.multiply(c_prev, tsq, out=scratch)
+            scratch *= prev2_val
             out -= scratch
 
-            out = first_deriv[deg]
-            np.multiply(linear_factor_dir[k], prev_val, out=out)
+            out = first_deriv[deg, :count]
+            np.multiply(lin_dir, prev_val, out=out)
             np.multiply(lin, prev_first, out=scratch)
             out += scratch
-            np.multiply(tail_squared_first_deriv, prev2_val, out=inner)
-            np.multiply(tail_squared, prev2_first, out=scratch)
+            np.multiply(tsq_first, prev2_val, out=inner)
+            np.multiply(tsq, prev2_first, out=scratch)
             inner += scratch
             np.multiply(c_prev, inner, out=scratch)
             out -= scratch
 
-            out = second_deriv[deg]
-            np.multiply(two_linear_factor_dir[k], prev_first, out=out)
-            np.multiply(lin, second_deriv[deg - 1], out=scratch)
+            out = second_deriv[deg, :count]
+            np.multiply(2.0, lin_dir, out=out)
+            out *= prev_first
+            np.multiply(lin, second_deriv[deg - 1, :count], out=scratch)
             out += scratch
-            np.multiply(tail_squared_second_deriv, prev2_val, out=inner)
-            np.multiply(two_tail_squared_first_deriv, prev2_first, out=scratch)
+            np.multiply(tail_squared_second_deriv[:count], prev2_val, out=inner)
+            np.multiply(two_tail_squared_first_deriv[:count], prev2_first, out=scratch)
             inner += scratch
-            np.multiply(tail_squared, second_deriv[deg - 2], out=scratch)
+            np.multiply(tsq, second_deriv[deg - 2, :count], out=scratch)
             inner += scratch
             np.multiply(c_prev, inner, out=scratch)
             out -= scratch
