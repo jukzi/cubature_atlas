@@ -643,7 +643,7 @@ class SearchSetup:
                 return False
         return True
 
-    def structures(self, num_points, tolerance, line_scale, plane_scale, window="both"):
+    def structures(self, num_points, tolerance, line_scale, plane_scale, window="both", order="bound"):
         """Admissible orbit structures with exactly N nodes, closest to the bound first.
 
         window "both": |k - expected| <= tolerance for lines and planes (the
@@ -688,6 +688,9 @@ class SearchSetup:
                 if not self.structure_ok(counts):
                     return
                 score = sum((k - c) ** 2 for k, c in zip(combo, centre))
+                if order == "unknowns":
+                    # Most unknowns (fewest nodes on symmetry strata) first.
+                    score = -sum(counts[t.name] * t.unknowns for t in self.types) + 1e-6 * score
                 found.append((score, counts))
                 return
             orbit_type = lower[position]
@@ -764,13 +767,13 @@ def search_degree_group(domain, degree, group_name, group_index, args, out_handl
     best_po = None
     tried = 0
     for num_points in range(n_low, n_high + 1):
-        if best_pi is not None:
+        if best_pi is not None or time.time() - started > args.time_limit:
             break
         if best_po is not None and args.stop_at_po:
             break
-        structures = setup.structures(num_points, args.tolerance, args.line_scale, args.plane_scale, args.window)
+        structures = setup.structures(num_points, args.tolerance, args.line_scale, args.plane_scale, args.window, args.order)
         for s_index, counts in enumerate(structures[: args.max_structures]):
-            if best_pi is not None:
+            if best_pi is not None or time.time() - started > args.time_limit:
                 break
             for start in range(args.starts):
                 seed_list = [args.seed, degree, group_index, num_points, s_index, start]
@@ -821,6 +824,9 @@ def main():
     parser.add_argument("--max-structures", type=int, default=12, help="structures tried per N")
     parser.add_argument("--max-points", type=int, default=None, help="largest N (default: best atlas PI N)")
     parser.add_argument("--window", choices=("both", "upper"), default="both", help="two-sided bound or upper bound only")
+    parser.add_argument("--order", choices=("bound", "unknowns"), default="bound",
+                        help="structures per N: closest to the bound first, or most unknowns first")
+    parser.add_argument("--time-limit", type=float, default=1e9, help="seconds per (degree, group)")
     parser.add_argument("--max-factor", type=float, default=1.2, help="largest N = factor * best atlas PI N")
     parser.add_argument("--line-scale", type=float, default=1.0, help="factor on the expected line counts")
     parser.add_argument("--plane-scale", type=float, default=1.0, help="factor on the expected plane counts")
