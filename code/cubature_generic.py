@@ -3936,7 +3936,8 @@ def _build_solution_if_positive(
     if not monomial_err <= RES_TOL:
         return None
     boundary_distance = base.boundary_distance(nodes)
-    quality = "PI" if is_inside(boundary_distance) else "PO"
+    if quality != ("PI" if is_inside(boundary_distance) else "PO"):
+        return None
     return CubatureSolution(
         quality=quality,
         moment_residual=moment_residual,
