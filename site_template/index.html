@@ -1196,9 +1196,9 @@ function figureLegendreTicks(n){
   // outermost root. Continue the same dyadic hierarchy there instead
   // of forcing a major tick at each endpoint.
   var endpointRank=Math.ceil((N+1)/2);
-  var endpointHeight=out.length+2<=budget?figureTickHeight(endpointRank,half):0;
+  var endpointHeight=figureTickHeight(endpointRank,half),endpointAlpha=out.length+2<=budget?1:.5;
   var high=figureLegendrePhase(1,N).toFixed(3);
-  out.push({x:-1,height:endpointHeight,label:'−'+high},{x:1,height:endpointHeight,label:high});
+  out.push({x:-1,height:endpointHeight,alpha:endpointAlpha,label:'−'+high},{x:1,height:endpointHeight,alpha:endpointAlpha,label:high});
   return figureLegendreTickCache[n]=out.sort(function(a,b){return a.x-b.x;});
 }
 /* All domains use x in [-1,1]. On a simplex x=2*lambda_i-1;
@@ -1207,14 +1207,14 @@ function figureScaleTicks(kind,n){
   if(kind==='legendre')return figureLegendreTicks(n);
   var fn=kind==='cart'?function(x){return x;}:kind==='angle'?Math.asin:
     function(x){return figureTaylor(x,n);};
-  // Use the entire dyadic interval budget for regular scales.
-  // Endpoints are boundary marks, not additional interior subdivisions.
-  var high=fn(1),out=[],half=Math.min(32,figureTickBudget(n)/2);
+  // Keep the entire 64-interval ruler visible at every degree.
+  // Only the active dyadic levels are opaque; finer levels are faded.
+  var high=fn(1),out=[],half=32,activeHalf=Math.min(half,figureTickBudget(n)/2),stride=half/activeHalf;
   for(var j=-half;j<=half;j++){
     var x=j===-half?-1:j===0?0:j===half?1:figureScaleInverse(fn,high*j/half,-1,1);
     var label=Math.abs(j)!==half?'':kind==='cart'?(j<0?'−1':'1'):
       kind==='angle'?(j<0?'−π/2':'π/2'):((j<0?-1:1)*high).toFixed(3).replace(/^-/,'−');
-    out.push({x:x,height:figureTickHeight(j,half),label:label});
+    out.push({x:x,height:figureTickHeight(j,half),alpha:j%stride===0?1:.5,label:label});
   }
   return out;
 }
@@ -1298,13 +1298,22 @@ function figureTicks(ctx,dom,proj,foreground){
       nx=normal[0];ny=normal[1];
     }else if(i>=axes.length){nx=-nx;ny=-ny;}
     var ticks=figureScaleTicks(kind,st.n);
-    ctx.beginPath();
-    if(dim>1&&!outer&&!drawn[ai]){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);drawn[ai]=true;}
-    ticks.forEach(function(t){
-      var q=proj(figureAxisPoint(axis,t.x));
-      if(t.height===0)return;
-      ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*t.height,q.y+ny*t.height);
-    });ctx.stroke();
+    if(dim>1&&!outer&&!drawn[ai]){
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();drawn[ai]=true;
+    }
+    ctx.save();
+    var alpha=ctx.globalAlpha;
+    [.5,1].forEach(function(opacity){
+      ctx.globalAlpha=alpha*opacity;
+      ctx.beginPath();
+      ticks.forEach(function(t){
+        if(t.height<=0||(t.alpha==null?1:t.alpha)!==opacity)return;
+        var q=proj(figureAxisPoint(axis,t.x));
+        ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*t.height,q.y+ny*t.height);
+      });
+      ctx.stroke();
+    });
+    ctx.restore();
     var title=figureAxisTitle(kind,st.n,d,axis);
     var tx=b.x+dx/len*9+nx*28,ty=b.y+dy/len*9+ny*28;
     ctx.textAlign='center';

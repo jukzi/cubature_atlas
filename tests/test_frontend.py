@@ -54,17 +54,19 @@ for(const kind of ['cart','angle','taylor']){
   const fn=kind==='cart'?x=>x:kind==='angle'?Math.asin:x=>figureTaylor(x,80);
   const high=fn(1);
   for(const tick of ticks.slice(1,-1)){
-    const half=figureTickBudget(80)/2,index=Math.round(fn(tick.x)/high*half);
+    const half=32,index=Math.round(fn(tick.x)/high*half);
     near(fn(tick.x),high*index/half);
     near(tick.height,figureTickHeight(index,half));
   }
   near(fn(ticks.find(t=>t.height===20&&t.x>0).x),high/2);
 }
 for(const [ticks,fn] of [[c,x=>x],[a,Math.asin],[t,x=>figureTaylor(x,5)]]){
-  if(ticks.length!==5||ticks.some(t=>t.height<=0))throw Error('degree 5 regular scale requires four intervals');
+  if(ticks.length!==65||ticks.some(t=>t.height<=0))throw Error('all regular ticks must remain visible');
+  const active=ticks.filter(t=>t.alpha===1);
+  if(active.length!==5||ticks.filter(t=>t.alpha===.5).length!==60)throw Error('degree 5 opacity levels');
   for(let i=0;i<5;i++){
-    near(fn(ticks[i].x),fn(1)*(i-2)/2);
-    near(ticks[i].height,[24,20,24,20,24][i]);
+    near(fn(active[i].x),fn(1)*(i-2)/2);
+    near(active[i].height,[24,20,24,20,24][i]);
   }
 }
 if(a[0].label!=='−π/2'||a[a.length-1].label!=='π/2'||!a.some(t=>t.x===0&&t.height===24))throw Error('labels');
@@ -96,18 +98,22 @@ for(let N=1;N<=100;N++){
   near(figureLegendrePhase(1,N)-figureLegendrePhase(roots[N-1],N),delta);
   const boundaryRank=Math.ceil((N+1)/2);
   const boundaryLevel=Math.log2(half)-Math.min(Math.log2(half),Math.log2(boundaryRank&-boundaryRank));
-  const boundaryHeight=ticks.length<=cap?24-4*boundaryLevel:0;
+  const boundaryHeight=24-4*boundaryLevel;
+  near(ticks[0].alpha,ticks.length<=cap?1:.5);
+  near(ticks[ticks.length-1].alpha,ticks[0].alpha);
   near(ticks[0].height,boundaryHeight);
   near(ticks[ticks.length-1].height,boundaryHeight);
   for(const kind of ['cart','angle','taylor','legendre']){
     const marks=figureScaleTicks(kind,2*N-1);
-    const count=marks.filter(t=>t.height>0).length;
+    const count=marks.filter(t=>t.height>0&&(t.alpha==null||t.alpha===1)).length;
     const cap=Math.pow(2,1+Math.floor(Math.log2(N)));
-    if(kind==='legendre'?count>cap:count!==Math.min(64,cap)+1)throw Error('tick budget '+kind+' N='+N+' '+count);
+    if(kind==='legendre'?count>cap:count!==Math.min(64,cap)+1)throw Error('opaque tick budget '+kind+' N='+N+' '+count);
+    if(kind!=='legendre'&&(marks.length!==65||marks.some(t=>t.height<=0||![.5,1].includes(t.alpha))))throw Error('regular tick visibility');
     if(!marks[0].label||!marks[marks.length-1].label)throw Error('missing endpoint label');
     for(let i=0;i<marks.length;i++){
       near(marks[i].x,-marks[marks.length-1-i].x);
       near(marks[i].height,marks[marks.length-1-i].height);
+      if(marks[i].alpha!==marks[marks.length-1-i].alpha)throw Error('asymmetric opacity');
     }
   }
   if(N%2===0){
@@ -125,6 +131,13 @@ for(let N=1;N<=100;N++){
     const u=figureLegendrePhase(-1+2*i/2000,N);
     if(!(u>prev))throw Error('nonmonotone N='+N);
     prev=u;
+  }
+}
+for(const kind of ['cart','angle']){
+  const low=figureScaleTicks(kind,5),high=figureScaleTicks(kind,80);
+  for(let i=0;i<low.length;i++){
+    near(low[i].x,high[i].x);near(low[i].height,high[i].height);
+    near(high[i].alpha,1);
   }
 }
 const ticks38=figureScaleTicks('legendre',38);
