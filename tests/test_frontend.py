@@ -48,6 +48,10 @@ near(figureTaylor(0.5, 4), figureTaylor(0.5, 3));
 near(figureTaylor(0.5, 5), 0.5+0.125/6+3*Math.pow(0.5,5)/40);
 near(figureTaylor(-1, 5), -figureTaylor(1, 5));
 const c=figureScaleTicks('cart',5), a=figureScaleTicks('angle',5), t=figureScaleTicks('taylor',5);
+for(const [i,h] of [[0,20],[32,16],[16,12],[8,8],[4,4],[2,4],[1,4]])near(figureTickHeight(i,64),h);
+for(const ticks of [c,a,t]){
+  for(let i=0;i<ticks.length;i++)near(ticks[i].height,figureTickHeight(i-64,64));
+}
 near(c[96].x,0.5); near(a[96].x,Math.SQRT1_2);
 near(Math.asin(a[96].x),Math.PI/4);
 near(figureTaylor(t[96].x,5),figureTaylor(1,5)/2);
@@ -62,7 +66,7 @@ for(let N=1;N<=100;N++){
   const ticks=figureScaleTicks('legendre',2*N-1,0);
   for(let i=0;i<N;i++){
     near(figureLegendrePhase(roots[i],N),(i-(N-1)/2)*delta);
-    if(!ticks.some(t=>t.height===8&&Math.abs(t.x-roots[i])<1e-12))throw Error('missing node tick N='+N);
+    if(!ticks.some(t=>t.height===20&&Math.abs(t.x-roots[i])<1e-12))throw Error('missing node tick N='+N);
   }
   let prev=-Infinity;
   for(let i=0;i<=2000;i++){
@@ -100,7 +104,9 @@ for(const perspective of [false,true])for(let i=0;i<24;i++)for(let j=0;j<=12;j++
 for(const dim of [2,3]){
   const c=Array(dim).fill(1/(dim+1)),verts=[Array(dim).fill(0),...c.map((_,i)=>c.map((_,j)=>i===j?1:0))];
   const d={dim,c,verts,box:false},axes=figureAxes(dim===2?'triangle':'tetra',d);
-  if(axes.length!==4||axes.slice(0,3).some(a=>a.outer)||!axes[3].outer)throw Error('simplex phase must be the only outer scale');
+  if(axes.length!==4||axes.some(a=>!a.outer))throw Error('all simplex scales must be outer');
+  for(const a of axes){if(!verts.includes(a.a)||!verts.includes(a.b)||a.a===a.b)throw Error('not a simplex edge');}
+  if(dim===2&&!(axes[3].offset>=50))throw Error('triangle fourth scale must be separated');
   const edge=axes[3];
   for(let k=0;k<=64;k++){
     const t=k/64,p=edge.a.map((v,i)=>v+t*(edge.b[i]-v));
@@ -109,7 +115,9 @@ for(const dim of [2,3]){
 }
 for(const dim of [2,3]){
   const phase=figureScaleTicks('legendre',16,dim);
-  if(!phase.some(t=>Math.abs(t.x-1/(dim+1))<1e-12))throw Error('phase centroid');
+  if(phase.some(t=>Math.abs(t.x-1/(dim+1))<1e-12))throw Error('artificial phase centroid tick');
+  const N=figureLegendreOrder(16),sub=Math.pow(2,Math.max(1,Math.floor(Math.log2(128/(N+1))))),step=Math.PI/(N+.5)/sub;
+  for(const t of phase.slice(1,-1)){const j=figureLegendrePhase(Math.sqrt(t.x),N)/step;if(Math.abs(j-Math.round(j))>1e-8)throw Error('off-lattice phase tick');near(t.height,figureTickHeight(Math.round(j),sub));}
   if(phase[0].x!==0||phase[phase.length-1].x!==1)throw Error('phase endpoints');
 }
 for(const dim of [2,3]){

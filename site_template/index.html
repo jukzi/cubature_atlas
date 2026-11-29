@@ -1168,6 +1168,12 @@ function figureLegendrePhase(x,N){
 }
 /* Phase ticks subdivide the exact node spacing dyadically, rather than
    dividing the boundary-to-boundary distance into equal pieces. */
+/* Four pixels per dyadic refinement; keep the fine ticks visible. */
+function figureTickHeight(index,sub){
+  var level=0;
+  while(index%sub!==0&&sub>1){sub/=2;level++;}
+  return Math.max(4,20-4*level);
+}
 var figureLegendreTickCache={};
 function figureLegendreTicks(n,dim){
   var key=n+':'+(dim||0);
@@ -1178,14 +1184,14 @@ function figureLegendreTicks(n,dim){
   var sub=Math.pow(2,Math.max(1,Math.floor(Math.log2(128/(N+1))))),step=delta/sub;
   var offset=N%2?0:sub/2,out=[];
   function label(v){return (v-zero).toFixed(3).replace(/^-/,'−');}
-  out.push({x:lo,height:8,label:label(low)});
+  out.push({x:lo,height:20,label:label(low)});
   for(var j=Math.ceil(low/step-offset);j+offset<high/step-1e-10;j++){
     var target=(j+offset)*step;
-    if(target<=low+1e-10||Math.abs(target-zero)<1e-10)continue;
-    var k=Math.abs(j)%sub;
-    out.push({x:figureScaleInverse(fn,target,lo,1),height:k===0?8:k%(sub/2)===0?5:2,label:''});
+    if(target<=low+1e-10)continue;
+    out.push({x:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(j,sub),label:''});
   }
-  out.push({x:center,height:8,label:''},{x:1,height:8,label:label(high)});
+  // The centroid is not an extra tick; it appears only on the phase lattice.
+  out.push({x:1,height:20,label:label(high)});
   return figureLegendreTickCache[key]=out.sort(function(a,b){return a.x-b.x;});
 }
 function figureScaleTicks(kind,n,dim){
@@ -1200,7 +1206,7 @@ function figureScaleTicks(kind,n,dim){
   for(var j=-64;j<=64;j++){
     var target=zero+(j<0?zero-low:high-zero)*j/64;
     var x=j===-64?lo:j===0?center:j===64?hi:figureScaleInverse(fn,target,lo,hi);
-    var k=Math.abs(j),h=k%32===0?8:k%16===0?6:k%8===0?4:k%4===0?3:2;
+    var h=figureTickHeight(j,64);
     out.push({x:x,height:h,label:Math.abs(j)===64?(kind==='cart'?(j<0?'−1':'1'):kind==='angle'&&!simplex?(j<0?'−π/2':'π/2'):((j<0?low:high)-zero).toFixed(3).replace(/^-/,'−')):''});
   }
   return out;
@@ -1234,14 +1240,21 @@ function figureAxes(dom,d){
     {a:[1,-1,-1],b:[1,1,-1],outer:true,coord:1},
     {a:[1,-1,-1],b:[1,-1,1],outer:true,coord:2}
   ];
-  var axes=figureCenterAxes(d);
-  if(!d.box){
-    // Use the edge terminating at the last vertex; its barycentric
-    // coordinate runs from 0 to 1 without changing the phase scale.
-    axes=axes.slice(0,3);
-    axes.push({a:d.verts[1].slice(),b:d.verts[d.verts.length-1].slice(),outer:true});
-  }
-  return axes;
+  // A triangle has only three edges: draw the fourth ruler parallel
+  // to the Taylor edge, separated in screen space to keep both readable.
+  if(dom==='triangle')return [
+    {a:d.verts[0],b:d.verts[1],outer:true},
+    {a:d.verts[0],b:d.verts[2],outer:true},
+    {a:d.verts[2],b:d.verts[1],outer:true},
+    {a:d.verts[1],b:d.verts[2],outer:true,offset:56}
+  ];
+  if(dom==='tetra')return [
+    {a:d.verts[0],b:d.verts[1],outer:true},
+    {a:d.verts[0],b:d.verts[2],outer:true},
+    {a:d.verts[1],b:d.verts[3],outer:true},
+    {a:d.verts[2],b:d.verts[3],outer:true}
+  ];
+  return figureCenterAxes(d);
 }
 function figureSimplexTicks(kind,n,dim){return figureScaleTicks(kind,n,dim);}
 function figureTicks(ctx,dom,proj){
@@ -1261,12 +1274,16 @@ function figureTicks(ctx,dom,proj){
       var t=d.box?(x+1)/2:x;
       return axis.a.map(function(v,k){return v+t*(axis.b[k]-v);});
     }
+    var offset=axis.offset||0;
+    if(offset){a={x:a.x+nx*offset,y:a.y+ny*offset};b={x:b.x+nx*offset,y:b.y+ny*offset};}
     var ticks=figureScaleTicks(kind,st.n,d.box?0:dim),last=null;
     ctx.beginPath();
+    if(offset){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
     if(dim>1&&!outer&&!drawn[ai]){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);drawn[ai]=true;}
     ticks.forEach(function(t){
       var q=proj(point(t.x));
-      if(last&&Math.hypot(q.x-last.x,q.y-last.y)<1&&t.height===2)return;
+      if(offset){q.x+=nx*offset;q.y+=ny*offset;}
+      if(last&&Math.hypot(q.x-last.x,q.y-last.y)<1&&t.height===4)return;
       last=q;ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*t.height,q.y+ny*t.height);
     });ctx.stroke();
     var N=figureLegendreOrder(st.n),order=2*Math.ceil(st.n/2)-1;
@@ -1276,7 +1293,7 @@ function figureTicks(ctx,dom,proj){
     // The centered simplex Cartesian coordinate is normalized on each side
     // of the centroid; its positive endpoint is +1.
     if(!d.box&&kind==='cart')title='x (centered λ)';
-    var tx=b.x+dx/len*9+nx*11,ty=b.y+dy/len*9+ny*11;
+    var tx=b.x+dx/len*9+nx*24,ty=b.y+dy/len*9+ny*24;
     ctx.textAlign='center';
     function endpointText(value,x,y){
       var w=ctx.measureText(value).width/2,cw=ctx.canvas.clientWidth,ch=ctx.canvas.clientHeight;
@@ -1284,14 +1301,14 @@ function figureTicks(ctx,dom,proj){
     }
     var label=ticks[ticks.length-1].label;
     endpointText(label,tx,ty);
-    endpointText(ticks[0].label,a.x-dx/len*9+nx*11,a.y-dy/len*9+ny*11);
+    endpointText(ticks[0].label,a.x-dx/len*9+nx*24,a.y-dy/len*9+ny*24);
     if(outer){
       // Place the function name one third along the projected edge, outside the body.
       // Keep lettering parallel to the edge and upright when the view rotates.
       var angle=Math.atan2(dy,dx);
       if(angle>HPI)angle-=Math.PI;else if(angle<-HPI)angle+=Math.PI;
       ctx.save();
-      ctx.translate(a.x+dx/3+nx*26,a.y+dy/3+ny*26);
+      ctx.translate(a.x+dx/3+nx*33,a.y+dy/3+ny*33);
       ctx.rotate(angle);
       ctx.fillText(title,0,0);
       ctx.restore();
@@ -1302,7 +1319,7 @@ function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRa
   if(!cw)return;
   if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(chh*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,chh);
-  var dim=d.dim,is3=dim===3,yw=dim===2?st.yaw2:st.yaw,pt=dim===2?st.pitch2:st.pitch,cy=Math.cos(yw),sy=Math.sin(yw),cp=Math.cos(pt),sp=Math.sin(pt),scale=Math.min(cw,chh)*(st.dom==='cube'?.23:(is3?.30:(st.dom==='square'?.30:(dim===2?.37:.34))));
+  var dim=d.dim,is3=dim===3,yw=dim===2?st.yaw2:st.yaw,pt=dim===2?st.pitch2:st.pitch,cy=Math.cos(yw),sy=Math.sin(yw),cp=Math.cos(pt),sp=Math.sin(pt),scale=Math.min(cw,chh)*(st.dom==='triangle'?.24:(is3?.23:(st.dom==='square'?.27:.34)));
   function proj(p){var p0=trigPt(st.dom,p);if(dim===1)return {x:cw/2+p0[0]*scale*1.1,y:chh/2,z:0,k:1};var x=(p0[0]-d.c[0])*d.s,y=(p0[1]-d.c[1])*d.s,z=is3?(p0[2]-d.c[2])*d.s:0;
     if(shpOn(st.dom)){var q3=shp(st.dom,x,y,z);x=q3[0];y=q3[1];z=q3[2];}
     if(dim===2){z=-y;y=p[2]||0;}
