@@ -46,6 +46,7 @@ import os
 import subprocess
 import sys
 import time
+from copy import copy
 from fractions import Fraction
 from itertools import permutations
 from itertools import product
@@ -61,6 +62,8 @@ U = 2.0 ** -53
 TINY = 2.0 ** -1000
 # Points per block in the basis enclosure (memory: the temporaries grow with block size x number of basis functions).
 POINT_BLOCK = int(os.environ.get("VR_POINT_BLOCK", "128"))
+# Limit the two dense product arrays used for stored-number residuals.
+STORED_PAIR_LIMIT = int(os.environ.get("VR_STORED_PAIR_LIMIT", "250000000"))
 # Rows per block in the matrix products of the Krawczyk test (memory: a few arrays of block size x number of equations).
 ROW_BLOCK = int(os.environ.get("VR_ROW_BLOCK", "512"))
 # Largest system (equations x unknowns) the existence proof is attempted for.
@@ -771,6 +774,7 @@ class Param:
 
     def __init__(self, dom, mode, u0, widx, cidx, csgn, cconst, idx, cons=None, bary=None):
         self.cons = cons or []
+        self.exact_pair_limit = None
         self.bary = bary
         self.dom = dom
         self.mode = mode
@@ -1404,6 +1408,18 @@ def phi_enclosure(par, tabs, want_grad):
 
 def residual(par, n, u, ru, exact):
     """Enclosure (mid, rad) of F(u') = sum_p w_p phi(x_p) - integral, for all u' in u +- ru."""
+    if par.mode == "stored" and not par.cons:
+        rows = max(1, STORED_PAIR_LIMIT // len(par.const))
+        if len(par.idx) > rows:
+            # Split by moments so each math.fsum still sees every node in its original order.
+            mid = np.empty(len(par.idx))
+            rad = np.empty_like(mid)
+            block = copy(par)
+            for start in range(0, len(par.idx), rows):
+                part = slice(start, start + rows)
+                block.idx = par.idx[part]
+                mid[part], rad[part] = residual(block, n, u, ru, exact[part])
+            return mid, rad
     w0, wr, c0, cr = par.points(u, ru)
     wlo = dn(w0 - wr)
     whi = up(w0 + wr)
@@ -1448,6 +1464,7 @@ def residual(par, n, u, ru, exact):
 
 # Largest number of (basis function, point) pairs for which the residual at the centre is summed exactly.
 EXACT_PAIRS = int(os.environ.get("VR_EXACT_PAIRS", "4000000"))
+CUBE_EXACT_RETRY_PAIRS = 50_000_000
 
 
 def exact_centre_residual(par, n, u, exact):
@@ -1621,7 +1638,8 @@ def exact_centre_residual_simplex(par, n, u):
 
 def exact_centre_applies(par):
     if par.dom in BOX:
-        return not par.cons and len(par.idx) * par.const.shape[0] <= EXACT_PAIRS
+        limit = EXACT_PAIRS if par.exact_pair_limit is None else par.exact_pair_limit
+        return not par.cons and len(par.idx) * par.const.shape[0] <= limit
     return par.mode != "stored" and len(par.idx) * par.const.shape[0] <= EXACT_PAIRS
 
 
@@ -1965,8 +1983,17 @@ def prove(dom, n, X, W, Xq, zero_tol):
             tried.append(res)
             continue
         exact = exact_integrals(dom, par.idx)
+        initial_centre = par.u0
         shift = refine(par, n, exact)
         k = krawczyk(par, n, exact)
+        pairs = len(par.idx) * len(par.const)
+        if (dom == "cube" and gsize > 1 and not par.cons and not k["proved"]
+                and "kratio" in k and EXACT_PAIRS < pairs <= CUBE_EXACT_RETRY_PAIRS):
+            # Retry the same enclosure test with exact residuals during refinement and at the centre.
+            par.u0 = initial_centre
+            par.exact_pair_limit = CUBE_EXACT_RETRY_PAIRS
+            shift = refine(par, n, exact)
+            k = krawczyk(par, n, exact)
         k["mode"] = mode
         k["equations"] = M
         k["unknowns"] = q
