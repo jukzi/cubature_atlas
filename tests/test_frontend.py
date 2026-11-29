@@ -48,7 +48,7 @@ near(figureTaylor(0.5, 4), figureTaylor(0.5, 3));
 near(figureTaylor(0.5, 5), 0.5+0.125/6+3*Math.pow(0.5,5)/40);
 near(figureTaylor(-1, 5), -figureTaylor(1, 5));
 const c=figureScaleTicks('cart',5), a=figureScaleTicks('angle',5), t=figureScaleTicks('taylor',5);
-for(const [i,h] of [[0,20],[32,16],[16,12],[8,8],[4,4],[2,4],[1,4]])near(figureTickHeight(i,64),h);
+for(const [i,h] of [[0,24],[32,20],[16,16],[8,12],[4,8],[2,4],[1,0]])near(figureTickHeight(i,64),h);
 for(const ticks of [c,a,t]){
   for(let i=0;i<ticks.length;i++)near(ticks[i].height,figureTickHeight(i-64,64));
 }
@@ -66,7 +66,7 @@ for(let N=1;N<=100;N++){
   const ticks=figureScaleTicks('legendre',2*N-1,0);
   for(let i=0;i<N;i++){
     near(figureLegendrePhase(roots[i],N),(i-(N-1)/2)*delta);
-    if(!ticks.some(t=>t.height===20&&Math.abs(t.x-roots[i])<1e-12))throw Error('missing node tick N='+N);
+    if(!ticks.some(t=>t.height===24&&Math.abs(t.x-roots[i])<1e-12))throw Error('missing node tick N='+N);
   }
   let prev=-Infinity;
   for(let i=0;i<=2000;i++){
