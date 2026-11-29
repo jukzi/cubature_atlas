@@ -1139,21 +1139,30 @@ function figureTaylor(x,n){
   for(var k=0;2*k+1<=n;k++){sum+=c*p/(2*k+1);c*=(2*k+1)/(2*k+2);p*=x*x;}
   return sum;
 }
-function figureScaleTicks(kind,n){
-  var out=[];
-  for(var j=0;j<=64;j++){
-    var s=(j-32)/32,x=kind==='cart'?s:Math.sin(HPI*s),label='';
-    if(j%16===0){
-      if(kind==='cart')label=['−1','−0.5','0','0.5','1'][j/16];
-      else if(kind==='angle')label=['−π/2','−π/4','0','π/4','π/2'][j/16];
-      else label=figureTaylor(x,n).toFixed(3).replace(/^-0\.000$/,'0').replace(/\.?0+$/,'').replace(/^-/,'−');
-    }
-    out.push({x:x,label:label,height:j%16===0?8:j%8===0?6:j%4===0?4:2});
+/* Invert a monotone scale so ticks are uniform in that scale, not just
+   relabeled angular ticks. Endpoints are always the actual domain boundary. */
+function figureScaleInverse(fn,target,lo,hi){
+  for(var k=0;k<48;k++){var m=(lo+hi)/2;if(fn(m)<target)lo=m;else hi=m;}
+  return (lo+hi)/2;
+}
+function figureScaleTicks(kind,n,dim){
+  var simplex=dim>0,lo=simplex?0:-1,center=simplex?1/(dim+1):0,hi=1;
+  var fn=kind==='cart'?function(x){return x;}:kind==='angle'?
+    function(x){return Math.asin(simplex?Math.sqrt(x):x);}:
+    function(x){return figureTaylor(simplex?Math.sqrt(x):x,n);};
+  var zero=fn(center),low=fn(lo),high=fn(hi),out=[];
+  // 64 subdivisions on each side of the origin. On a simplex the two
+  // halves have different lengths in the genuine spherical coordinate.
+  for(var j=-64;j<=64;j++){
+    var target=zero+(j<0?zero-low:high-zero)*j/64;
+    var x=j===-64?lo:j===0?center:j===64?hi:figureScaleInverse(fn,target,lo,hi);
+    var k=Math.abs(j),h=k%32===0?8:k%16===0?6:k%8===0?4:k%4===0?3:2;
+    out.push({x:x,height:h,label:j===64?(kind==='cart'?'1':kind==='angle'&&!simplex?'π/2':(high-zero).toFixed(3)):''});
   }
   return out;
 }
-/* Central reference axes. For simplices, use vertex-to-opposite-face
-   medians in normalized barycentric coordinates, not boundary edges. */
+/* Central reference axes; simplex medians run from opposite-face center
+   through the centroid to a vertex. */
 function figureCenterAxes(d){
   if(d.dim===1)return [{a:[-1],b:[1]}];
   if(d.box)return d.c.map(function(_,i){
@@ -1164,57 +1173,39 @@ function figureCenterAxes(d){
     return {a:a,b:v.slice()};
   });
 }
-/* Along a simplex median the positive-sphere search coordinate is
-   q = (sin u, cos u / sqrt(d), ..., cos u / sqrt(d)), up to permutation.
-   Its arc length is exactly u = asin(sqrt(lambda)), from 0 to pi/2. */
-function figureSimplexTicks(kind,n){
-  var out=[];
-  for(var j=0;j<=32;j++){
-    var t=j/32,u=HPI*t,lambda=kind==='cart'?t:Math.pow(Math.sin(u),2),label='';
-    if(j%8===0){
-      if(kind==='cart')label=['0','0.25','0.5','0.75','1'][j/8];
-      else if(kind==='angle')label=['0','π/8','π/4','3π/8','π/2'][j/8];
-      else label=figureTaylor(Math.sqrt(lambda),n).toFixed(3).replace(/\.?0+$/,'');
-    }
-    out.push({x:lambda,label:label,height:j%8===0?8:j%4===0?6:j%2===0?4:2});
-  }
-  return out;
-}
+function figureSimplexTicks(kind,n,dim){return figureScaleTicks(kind,n,dim);}
 function figureTicks(ctx,dom,proj){
-  var d=DOM[dom],dim=d.dim,axes=figureCenterAxes(d),labels=[];
-  ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  var kinds=['cart','angle','taylor'];
-  // In 2D the third scale shares the first central axis; in 3D each
-  // scale has its own central direction. The 1D line has ticks on both sides.
+  var d=DOM[dom],dim=d.dim,axes=figureCenterAxes(d),drawn={};
+  ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
+  var kinds=dim===1?['angle','taylor']:['cart','angle','taylor'];
   kinds.forEach(function(kind,i){
-    var axis=axes[i%axes.length],a=proj(axis.a),b=proj(axis.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    var ai=i%axes.length,axis=axes[ai],a=proj(axis.a),b=proj(axis.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
     if(len<20)return;
-    var nx=-dy/len,ny=dx/len,offset=0;
-    if(dim===1){nx=0;ny=i===1?-1:1;offset=i===0?0:i===2?24:0;}
+    var nx=-dy/len,ny=dx/len;
+    if(dim===1){nx=0;ny=kind==='angle'?-1:1;}
     else if(i>=axes.length){nx=-nx;ny=-ny;}
     function point(x){
-      if(d.box)return axis.a.map(function(v,k){return v+(x+1)/2*(axis.b[k]-v);});
-      // x is the actual barycentric coordinate lambda of the selected vertex.
-      return axis.a.map(function(v,k){return v+x*(axis.b[k]-v);});
+      var t=d.box?(x+1)/2:x;
+      return axis.a.map(function(v,k){return v+t*(axis.b[k]-v);});
     }
-    var ticks=d.box?figureScaleTicks(kind,st.n):figureSimplexTicks(kind,st.n),last=null;
+    var ticks=figureScaleTicks(kind,st.n,d.box?0:dim),last=null;
     ctx.beginPath();
-    if(dim>1){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
-    if(offset){ctx.moveTo(a.x+nx*offset,a.y+ny*offset);ctx.lineTo(b.x+nx*offset,b.y+ny*offset);}
+    if(dim>1&&!drawn[ai]){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);drawn[ai]=true;}
     ticks.forEach(function(t){
       var q=proj(point(t.x));
-      if(last&&Math.hypot(q.x-last.x,q.y-last.y)<2&&t.height===2)return;
-      last=q;ctx.moveTo(q.x+nx*offset,q.y+ny*offset);ctx.lineTo(q.x+nx*(offset+t.height),q.y+ny*(offset+t.height));
+      if(last&&Math.hypot(q.x-last.x,q.y-last.y)<1&&t.height===2)return;
+      last=q;ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*t.height,q.y+ny*t.height);
     });ctx.stroke();
-    ticks.forEach(function(t){
-      if(!t.label)return;
-      var q=proj(point(t.x)),x=q.x+nx*(offset+15),y=q.y+ny*(offset+15),w=ctx.measureText(t.label).width;
-      if(labels.some(function(l){return Math.abs(l.x-x)<(l.w+w)/2+3&&Math.abs(l.y-y)<12;}))return;
-      labels.push({x:x,y:y,w:w});ctx.fillText(t.label,x,y);
-    });
-    var title=d.box?(kind==='cart'?'x':kind==='angle'?'u = arcsin(x)':'T'+st.n+'(x)'):(kind==='cart'?'λ':kind==='angle'?'u = arcsin √λ':'T'+st.n+'(√λ)');
-    var mid=proj(point(d.box?0:1/(dim+1)));
-    ctx.fillText(title,mid.x+nx*(offset+29),mid.y+ny*(offset+29));
+    var title=d.box?(kind==='cart'?'x':kind==='angle'?'arcsin(x)':'T'+st.n+'(x)'):
+      (kind==='cart'?'x = λ − λ₀':kind==='angle'?'arcsin √λ − u₀':'T'+st.n+'(√λ) − T'+st.n+'(√λ₀)');
+    // The centered simplex Cartesian coordinate is normalized on each side
+    // of the centroid; its positive endpoint is +1.
+    if(!d.box&&kind==='cart')title='x (centered λ)';
+    var tx=b.x+dx/len*9+nx*11,ty=b.y+dy/len*9+ny*11;
+    ctx.textAlign=dx>=0?'left':'right';
+    var label=ticks[ticks.length-1].label;
+    ctx.fillText(label,tx,ty);
+    ctx.fillText(title,tx+nx*14,ty+ny*14);
   });
   ctx.restore();}
 function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRatio||1,2)*zq(cv),cw=cv.clientWidth,chh=cv.clientHeight;
