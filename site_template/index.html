@@ -1174,6 +1174,25 @@ function figureTickHeight(index,sub){
   while(index%sub!==0&&sub>1){sub/=2;level++;}
   return 24-4*level;
 }
+/* Strictly next power of two above the Gauss-Legendre node count.
+   Count all drawn marks, including the endpoints. Keep endpoint values
+   even when their marks do not fit. Select whole symmetric height levels
+   rather than arbitrarily deleting individual ticks. */
+function figureTickBudget(n){
+  return Math.pow(2,1+Math.floor(Math.log2(figureLegendreOrder(n))));
+}
+function figureLimitTicks(ticks,n){
+  var budget=figureTickBudget(n),selected=new Set();
+  ticks.forEach(function(t){if(t.required&&t.height>0)selected.add(t);});
+  for(var h=24;h>0;h-=4){
+    var level=ticks.filter(function(t){return t.height===h&&!selected.has(t);});
+    if(selected.size+level.length>budget)break;
+    level.forEach(function(t){selected.add(t);});
+  }
+  return ticks.filter(function(t){return selected.has(t)||t.label;}).map(function(t){
+    return {x:t.x,height:selected.has(t)?t.height:0,label:t.label};
+  });
+}
 var figureLegendreTickCache={};
 function figureLegendreTicks(n){
   var key=n;
@@ -1194,11 +1213,11 @@ function figureLegendreTicks(n){
     // relative to the nearest root. In particular, even N has one
     // central major tick and two shorter neighboring root ticks.
     var index=j+offset;
-    out.push({x:index===0?0:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(index,64),label:''});
+    out.push({x:index===0?0:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(index,64),label:'',required:index===0||j%sub===0});
   }
   // The exact phase-zero tick is included by the lattice above.
   out.push({x:1,height:24,label:label(high)});
-  return figureLegendreTickCache[key]=out.sort(function(a,b){return a.x-b.x;});
+  return figureLegendreTickCache[key]=figureLimitTicks(out.sort(function(a,b){return a.x-b.x;}),n);
 }
 /* All domains use x in [-1,1]. On a simplex x=2*lambda_i-1;
    the projection converts that coordinate back to the physical edge. */
@@ -1211,9 +1230,9 @@ function figureScaleTicks(kind,n){
     var x=j===-64?-1:j===0?0:j===64?1:figureScaleInverse(fn,high*j/64,-1,1);
     var label=Math.abs(j)!==64?'':kind==='cart'?(j<0?'−1':'1'):
       kind==='angle'?(j<0?'−π/2':'π/2'):((j<0?-1:1)*high).toFixed(3).replace(/^-/,'−');
-    out.push({x:x,height:figureTickHeight(j,64),label:label});
+    out.push({x:x,height:figureTickHeight(j,64),label:label,required:j===0});
   }
-  return out;
+  return figureLimitTicks(out,n);
 }
 /* Central reference axes; simplex medians run from opposite-face center
    through the centroid to a vertex. */
