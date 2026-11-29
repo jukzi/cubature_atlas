@@ -12,7 +12,7 @@ special cases:
   2nd-order Taylor-jet arithmetic (O(num_basis * num_points) cost, zero
   finite-difference loss).
 - Generic finite symmetry engine (exact combinatorial Reynolds projection for
-  cubes, degree-block Reynolds+SVD for simplices, sparse invariant projection,
+  cubes, degree-block Reynolds+SVD for simplices, dense invariant blocks,
   and stabilizer fixed-subspace orbit parameterization) supporting none,
   central, mirror, chiral, demi, and full symmetry groups in arbitrary
   dimension d.
@@ -47,6 +47,7 @@ special cases:
 
 import argparse
 from dataclasses import dataclass
+from functools import cached_property
 import itertools
 import json
 import math
@@ -61,7 +62,6 @@ for _blas_env_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREAD
     os.environ.setdefault(_blas_env_var, "1")
 
 import numpy as np
-from scipy import sparse
 from scipy.linalg import cho_factor, cho_solve, qr, solve_triangular
 from scipy.linalg.blas import dsyrk
 from scipy.spatial import cKDTree
@@ -1238,10 +1238,10 @@ class SymmetricBasis:
 
     For cubes, every group element is a signed coordinate permutation so the
     Reynolds projection acts combinatorially on multi-indices in O(|G| * M)
-    with zero SVD overhead and ultra-sparse rows.
+    with zero SVD overhead and disjoint dense orbit blocks.
     For simplices, isometric symmetries preserve each total-degree orthogonal
     block P_k \\cap P_{k-1}^perp, so Reynolds + SVD runs block-by-block per
-    total degree and stores a sparse block-diagonal projection matrix.
+    total degree and stores only the dense diagonal blocks.
     """
 
     def __init__(self, base_basis, symmetry_name, group_transforms):
@@ -1253,9 +1253,9 @@ class SymmetricBasis:
         self.group_transforms = group_transforms
         self.group_order = len(group_transforms)
         self._active_indices = None
-        self._use_sparse = False
-        self._sparse_proj = None
-        self._dense_projection = None
+        self._projection_blocks = []
+        self._cube_coefficients = None
+        self._cube_blocks = []
         # Projected basis values of the last few point sets (key: the bytes of
         # the points). The LM solver evaluates the values at a trial point and,
         # if the step is accepted, values and gradients at the same point, then
@@ -1273,7 +1273,7 @@ class SymmetricBasis:
             self._init_simplex_degree_blocks(base_basis, group_transforms)
 
     def _init_cube_combinatorial(self, base_basis, group_transforms):
-        """Build exact sparse invariant basis on [-1, 1]^d from signed permutations."""
+        """Build exact invariant basis on [-1, 1]^d from signed permutations."""
         dimension = base_basis.dimension
         index_lookup = {mi: idx for idx, mi in enumerate(base_basis.multi_indices)}
 
@@ -1323,22 +1323,24 @@ class SymmetricBasis:
                 vals.append(coeff / norm)
             row_count += 1
 
-        full_sparse = sparse.csr_matrix(
-            (vals, (rows, cols)),
-            shape=(row_count, base_basis.num_basis),
-            dtype=float,
-        )
         self.num_basis = row_count
-        self.exact_moments = full_sparse @ base_basis.exact_moments
-
-        active_cols = np.flatnonzero(np.diff(full_sparse.tocsc().indptr) > 0)
-        if len(active_cols) < base_basis.num_basis:
-            self._active_indices = active_cols
-            self._sparse_proj = full_sparse[:, active_cols].tocsr()
-        else:
-            self._sparse_proj = full_sparse
-        self._full_sparse_proj = full_sparse
-        self._use_sparse = True
+        # The supports of distinct invariant rows are disjoint. Pack each
+        # one-row dense block contiguously, in ascending original column order.
+        # Every active basis function is evaluated exactly once.
+        rows = np.asarray(rows, dtype=np.intp)
+        cols = np.asarray(cols, dtype=np.intp)
+        counts = np.bincount(rows, minlength=row_count)
+        order = np.lexsort((cols, rows, counts[rows]))
+        self._active_indices = cols[order]
+        self._cube_coefficients = np.asarray(vals, dtype=float)[order]
+        start = 0
+        for width in np.unique(counts):
+            target_rows = np.flatnonzero(counts == width)
+            end = start + len(target_rows) * width
+            coeffs = self._cube_coefficients[start:end].reshape(-1, width)
+            self._cube_blocks.append((target_rows, slice(start, end), coeffs))
+            start = end
+        self.exact_moments = self._project(base_basis.exact_moments[self._active_indices])
 
     def _init_simplex_degree_blocks(self, base_basis, group_transforms):
         """Build degree-block orthonormal invariant basis on Delta^d via Reynolds + SVD."""
@@ -1365,9 +1367,6 @@ class SymmetricBasis:
             reynolds_avg += base_basis.evaluate_values(transformed)
         reynolds_avg /= float(self.group_order)
 
-        row_indices = []
-        col_indices = []
-        data_values = []
         row_cursor = 0
         for block_cols in blocks:
             if not block_cols:
@@ -1380,43 +1379,45 @@ class SymmetricBasis:
                 continue
             rank_tol = 1e-10 * float(singular_values[0])
             block_rank = int(np.sum(singular_values > rank_tol))
-            block_basis = left_singular[:, :block_rank].T
-            for local_row in range(block_rank):
-                vec = block_basis[local_row]
-                for local_col, val in enumerate(vec):
-                    if abs(val) > 1e-13:
-                        row_indices.append(row_cursor)
-                        col_indices.append(block_cols[local_col])
-                        data_values.append(float(val))
-                row_cursor += 1
+            block_basis = left_singular[:, :block_rank].T.copy(order="C")
+            block_basis[np.abs(block_basis) <= 1e-13] = 0.0
+            self._projection_blocks.append((
+                slice(row_cursor, row_cursor + block_rank),
+                np.asarray(block_cols, dtype=np.intp),
+                block_basis,
+            ))
+            row_cursor += block_rank
 
-        full_sparse = sparse.csr_matrix(
-            (data_values, (row_indices, col_indices)),
-            shape=(row_cursor, base_basis.num_basis),
-            dtype=float,
-        )
         self.num_basis = row_cursor
-        self.exact_moments = full_sparse @ base_basis.exact_moments
-        self._full_sparse_proj = full_sparse
-        density = full_sparse.nnz / float(max(1, row_cursor * base_basis.num_basis))
-        if density < 0.35:
-            self._sparse_proj = full_sparse
-            self._use_sparse = True
+        self.exact_moments = self._project(base_basis.exact_moments)
 
-    @property
+    @cached_property
     def projection_matrix(self):
-        """Materialize the full dense projection only when explicitly needed."""
-        if self._dense_projection is None:
-            if self.group_order == 1:
-                self._dense_projection = np.eye(self.num_basis, dtype=float)
-            else:
-                self._dense_projection = self._full_sparse_proj.toarray()
-        return self._dense_projection
+        """Full dense matrix for inspection; normal evaluation uses only blocks."""
+        if self.group_order == 1:
+            return np.eye(self.num_basis, dtype=float)
+        result = np.zeros((self.num_basis, self.base_basis.num_basis), dtype=float)
+        if self._cube_coefficients is not None:
+            for rows, selected, coeffs in self._cube_blocks:
+                result[rows[:, None], self._active_indices[selected].reshape(coeffs.shape)] = coeffs
+        else:
+            for rows, cols, block in self._projection_blocks:
+                result[rows, cols] = block
+        return result
 
     def _project(self, matrix):
-        if self._use_sparse:
-            return self._sparse_proj @ matrix
-        return self.projection_matrix @ matrix
+        if self._cube_coefficients is not None:
+            # Contract equal-width dense orbit blocks together, without
+            # materializing a full coefficient-times-basis temporary.
+            result = np.empty((self.num_basis,) + matrix.shape[1:], dtype=float)
+            for rows, selected, coeffs in self._cube_blocks:
+                values = matrix[selected].reshape(coeffs.shape + matrix.shape[1:])
+                result[rows] = np.einsum("ij,ij...->i...", coeffs, values)
+            return result
+        result = np.empty((self.num_basis,) + matrix.shape[1:], dtype=float)
+        for rows, cols, block in self._projection_blocks:
+            result[rows] = block @ matrix[cols]
+        return result
 
     def evaluate_values(self, points):
         if self.group_order == 1:
