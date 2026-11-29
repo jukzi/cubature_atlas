@@ -79,16 +79,18 @@ for(let N=1;N<=100;N++){
   for(let i=0;i<N;i++){
     near(figureLegendrePhase(roots[i],N),(i-(N-1)/2)*delta);
     const tick=ticks.find(t=>Math.abs(t.x-roots[i])<1e-12);
-    const sub=Math.pow(2,Math.max(N%2?1:2,Math.floor(Math.log2(128/(N+1)))));
-    const rootIndex=i-(N-1)/2;
-    if(!tick||tick.height!==figureTickHeight(rootIndex*sub,64)||tick.height<=0)throw Error('missing or incorrectly graded node tick N='+N);
+    const rank=Math.ceil(Math.abs(i-(N-1)/2)),half=Math.min(32,figureTickBudget(2*N-1)/2);
+    const level=rank===0?0:Math.log2(half)-Math.min(Math.log2(half),Math.log2(rank&-rank));
+    if(!tick||tick.height!==24-4*level||tick.height<=0)throw Error('missing or incorrectly graded node tick N='+N);
   }
-  const sub=Math.pow(2,Math.max(N%2?1:2,Math.floor(Math.log2(128/(N+1)))));
   const middle=ticks.filter(t=>t.x===0);
   if(middle.length!==1||middle[0].height!==24)throw Error('missing unique central major tick N='+N);
+  if(ticks.length!==N+2+(N%2===0?1:0))throw Error('unexpected extra phase ticks');
+  const cap=figureTickBudget(2*N-1);
+  const half=Math.min(32,cap/2);
   for(const tick of ticks.slice(1,-1)){
-    const index=Math.round(figureLegendrePhase(tick.x,N)/delta*sub);
-    near(tick.height,figureTickHeight(index,64));
+    const rank=Math.ceil(Math.abs(ticks.indexOf(tick)-(ticks.length-1)/2));
+    near(tick.height,figureTickHeight(rank,half));
   }
   for(const kind of ['cart','angle','taylor','legendre']){
     const marks=figureScaleTicks(kind,2*N-1);
@@ -118,6 +120,9 @@ for(let N=1;N<=100;N++){
     prev=u;
   }
 }
+const ticks38=figureScaleTicks('legendre',38);
+const positive38=ticks38.filter(t=>t.x>0&&t.x<1).map(t=>t.height);
+if(positive38.join(',')!=='8,12,8,16,8,12,8,20,8,12')throw Error('degree 38 tick hierarchy');
 const ticks66=figureScaleTicks('legendre',66);
 const middle66=ticks66.findIndex(t=>t.x===0);
 if(middle66<0||ticks66[middle66].height!==24||

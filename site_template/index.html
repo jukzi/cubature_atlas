@@ -1174,50 +1174,28 @@ function figureTickHeight(index,sub){
   while(index%sub!==0&&sub>1){sub/=2;level++;}
   return 24-4*level;
 }
-/* Strictly next power of two above the Gauss-Legendre node count.
-   Count all drawn marks, including the endpoints. Keep endpoint values
-   even when their marks do not fit. Select whole symmetric height levels
-   rather than arbitrarily deleting individual ticks. */
+/* Strictly next power of two above the Gauss-Legendre node count. */
 function figureTickBudget(n){
   return Math.pow(2,1+Math.floor(Math.log2(figureLegendreOrder(n))));
 }
-function figureLimitTicks(ticks,n){
-  var budget=figureTickBudget(n),selected=new Set();
-  ticks.forEach(function(t){if(t.required&&t.height>0)selected.add(t);});
-  for(var h=24;h>0;h-=4){
-    var level=ticks.filter(function(t){return t.height===h&&!selected.has(t);});
-    if(selected.size+level.length>budget)break;
-    level.forEach(function(t){selected.add(t);});
-  }
-  return ticks.filter(function(t){return selected.has(t)||t.label;}).map(function(t){
-    return {x:t.x,height:selected.has(t)?t.height:0,label:t.label};
-  });
-}
 var figureLegendreTickCache={};
 function figureLegendreTicks(n){
-  var key=n;
-  if(figureLegendreTickCache[key])return figureLegendreTickCache[key];
-  var N=figureLegendreOrder(n),lo=-1;
-  var fn=function(x){return figureLegendrePhase(x,N);};
-  var low=fn(lo),high=fn(1),delta=Math.PI/(N+.5);
-  // With even N the roots lie halfway between integer phase steps.
-  // Use at least four subdivisions to retain visible root ticks.
-  var sub=Math.pow(2,Math.max(N%2?1:2,Math.floor(Math.log2(128/(N+1))))),step=delta/sub;
-  var offset=N%2?0:sub/2,out=[];
-  function label(v){return v.toFixed(3).replace(/^-/,'−');}
-  out.push({x:lo,height:24,label:label(low)});
-  for(var j=Math.ceil(low/step-offset);j+offset<high/step-1e-10;j++){
-    var target=(j+offset)*step;
-    if(target<=low+1e-10)continue;
-    // Grade the signed phase lattice relative to phase zero, not
-    // relative to the nearest root. In particular, even N has one
-    // central major tick and two shorter neighboring root ticks.
-    var index=j+offset;
-    out.push({x:index===0?0:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(index,64),label:'',required:index===0||j%sub===0});
+  if(figureLegendreTickCache[n])return figureLegendreTickCache[n];
+  var N=figureLegendreOrder(n),budget=figureTickBudget(n),half=Math.min(32,budget/2);
+  // Root ticks are equally spaced in phase. Grade the visible root
+  // ranks outward from zero, not the indices of an oversampled lattice.
+  // Even orders have two half-step neighbors of zero; assign them
+  // rank one, with a single 24px tick at zero for either parity.
+  var roots=gl(N).x,out=[{x:0,height:24,label:''}];
+  for(var i=0;i<N;i++){
+    var rank=Math.ceil(Math.abs(i-(N-1)/2));
+    if(rank===0)continue;
+    out.push({x:roots[i],height:figureTickHeight(rank,half),label:''});
   }
-  // The exact phase-zero tick is included by the lattice above.
-  out.push({x:1,height:24,label:label(high)});
-  return figureLegendreTickCache[key]=figureLimitTicks(out.sort(function(a,b){return a.x-b.x;}),n);
+  var endpointHeight=out.length+2<=budget?24:0;
+  var high=figureLegendrePhase(1,N).toFixed(3);
+  out.push({x:-1,height:endpointHeight,label:'−'+high},{x:1,height:endpointHeight,label:high});
+  return figureLegendreTickCache[n]=out.sort(function(a,b){return a.x-b.x;});
 }
 /* All domains use x in [-1,1]. On a simplex x=2*lambda_i-1;
    the projection converts that coordinate back to the physical edge. */
@@ -1300,12 +1278,14 @@ function figureEdgeNormal(a,b,c,inward){
   if((nx*(mx-c.x)+ny*(my-c.y)<0)!==!!inward){nx=-nx;ny=-ny;}
   return [nx,ny];
 }
-function figureTicks(ctx,dom,proj){
+function figureTicks(ctx,dom,proj,foreground){
   var d=DOM[dom],dim=d.dim,axes=figureAxes(dom,d),drawn={};
   ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
   var kinds=dim===1?['angle','taylor']:['cart','angle','taylor','legendre'];
   kinds.forEach(function(kind,i){
-    var ai=i%axes.length,axis=axes[ai],outer=!!axis.outer,a=proj(axis.a),b=proj(axis.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    var ai=i%axes.length,axis=axes[ai];
+    if(!!axis.inward!==!!foreground)return;
+    var outer=!!axis.outer,a=proj(axis.a),b=proj(axis.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
     if(len<20)return;
     var nx=-dy/len,ny=dx/len;
     if(dim===1){nx=0;ny=kind==='angle'?-1:1;}
@@ -1362,6 +1342,7 @@ function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRa
     ctx.stroke();figureTicks(ctx,st.dom,proj);}
   if(!r||!r.pts){cv._pts=[];cv._hq=null;clearHover();
     if(r&&!r.pts){ctx.save();ctx.font='500 13px system-ui,sans-serif';ctx.fillStyle=cssv('--muted');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t(PTS_ST[st.dom]==='err'?'loadPtsErr':'loadingPts'),cw/2,chh/2);ctx.restore();}
+    if(st.edge&&st.dom==='triangle')figureTicks(ctx,st.dom,proj,true);
     drawTrigTag(ctx,st.dom,chh);return;}
   var hi=hov.i>=0&&hov.i<r.pts.length?hov.i:-1,orb=null,inOrb=null;
   if(hi<0&&hov.i>=0)clearHover();
@@ -1424,6 +1405,7 @@ function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRa
     ctx.beginPath();ctx.arc(hq.x,hq.y,hr0,0,6.2832);ctx.strokeStyle=representatives[hi]?outC:'rgb(192,192,192)';ctx.lineWidth=2.6;ctx.stroke();
     ctx.restore();
     renderTip(r,st.dom,hi,orb);placeTip(hq);}
+  if(st.edge&&st.dom==='triangle')figureTicks(ctx,st.dom,proj,true);
   drawTrigTag(ctx,st.dom,chh);}
 function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
   if(dm==='triangle')return x>=-e&&y>=-e&&1-x-y>=-e;
