@@ -1168,7 +1168,10 @@ function figureLegendrePhase(x,N){
 }
 /* Phase ticks subdivide the exact node spacing dyadically, rather than
    dividing the boundary-to-boundary distance into equal pieces. */
+var figureLegendreTickCache={};
 function figureLegendreTicks(n,dim){
+  var key=n+':'+(dim||0);
+  if(figureLegendreTickCache[key])return figureLegendreTickCache[key];
   var N=figureLegendreOrder(n),simplex=dim>0,lo=simplex?0:-1,center=simplex?1/(dim+1):0;
   var fn=function(x){return figureLegendrePhase(simplex?Math.sqrt(x):x,N);};
   var low=fn(lo),high=fn(1),zero=fn(center),delta=Math.PI/(N+.5);
@@ -1183,7 +1186,7 @@ function figureLegendreTicks(n,dim){
     out.push({x:figureScaleInverse(fn,target,lo,1),height:k===0?8:k%(sub/2)===0?5:2,label:''});
   }
   out.push({x:center,height:8,label:''},{x:1,height:8,label:label(high)});
-  return out.sort(function(a,b){return a.x-b.x;});
+  return figureLegendreTickCache[key]=out.sort(function(a,b){return a.x-b.x;});
 }
 function figureScaleTicks(kind,n,dim){
   if(kind==='legendre')return figureLegendreTicks(n,dim);
