@@ -1164,6 +1164,22 @@ function figureCenterAxes(d){
     return {a:a,b:v.slice()};
   });
 }
+/* Along a simplex median the positive-sphere search coordinate is
+   q = (sin u, cos u / sqrt(d), ..., cos u / sqrt(d)), up to permutation.
+   Its arc length is exactly u = asin(sqrt(lambda)), from 0 to pi/2. */
+function figureSimplexTicks(kind,n){
+  var out=[];
+  for(var j=0;j<=32;j++){
+    var t=j/32,u=HPI*t,lambda=kind==='cart'?t:Math.pow(Math.sin(u),2),label='';
+    if(j%8===0){
+      if(kind==='cart')label=['0','0.25','0.5','0.75','1'][j/8];
+      else if(kind==='angle')label=['0','π/8','π/4','3π/8','π/2'][j/8];
+      else label=figureTaylor(Math.sqrt(lambda),n).toFixed(3).replace(/\.?0+$/,'');
+    }
+    out.push({x:lambda,label:label,height:j%8===0?8:j%4===0?6:j%2===0?4:2});
+  }
+  return out;
+}
 function figureTicks(ctx,dom,proj){
   var d=DOM[dom],dim=d.dim,axes=figureCenterAxes(d),labels=[];
   ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -1178,12 +1194,10 @@ function figureTicks(ctx,dom,proj){
     else if(i>=axes.length){nx=-nx;ny=-ny;}
     function point(x){
       if(d.box)return axis.a.map(function(v,k){return v+(x+1)/2*(axis.b[k]-v);});
-      // Parameterize the median by the selected vertex's barycentric
-      // coordinate, with the centroid at signed coordinate zero.
-      var t=x<0?(x+1)/(dim+1):(1+dim*x)/(dim+1);
-      return axis.a.map(function(v,k){return v+t*(axis.b[k]-v);});
+      // x is the actual barycentric coordinate lambda of the selected vertex.
+      return axis.a.map(function(v,k){return v+x*(axis.b[k]-v);});
     }
-    var ticks=figureScaleTicks(kind,st.n),last=null;
+    var ticks=d.box?figureScaleTicks(kind,st.n):figureSimplexTicks(kind,st.n),last=null;
     ctx.beginPath();
     if(dim>1){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
     if(offset){ctx.moveTo(a.x+nx*offset,a.y+ny*offset);ctx.lineTo(b.x+nx*offset,b.y+ny*offset);}
@@ -1198,8 +1212,8 @@ function figureTicks(ctx,dom,proj){
       if(labels.some(function(l){return Math.abs(l.x-x)<(l.w+w)/2+3&&Math.abs(l.y-y)<12;}))return;
       labels.push({x:x,y:y,w:w});ctx.fillText(t.label,x,y);
     });
-    var title=kind==='cart'?'x':kind==='angle'?'u = arcsin(x)':'T'+st.n+'(x)';
-    var mid=proj(point(0));
+    var title=d.box?(kind==='cart'?'x':kind==='angle'?'u = arcsin(x)':'T'+st.n+'(x)'):(kind==='cart'?'λ':kind==='angle'?'u = arcsin √λ':'T'+st.n+'(√λ)');
+    var mid=proj(point(d.box?0:1/(dim+1)));
     ctx.fillText(title,mid.x+nx*(offset+29),mid.y+ny*(offset+29));
   });
   ctx.restore();}
