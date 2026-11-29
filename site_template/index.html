@@ -1188,7 +1188,11 @@ function figureLegendreTicks(n){
   for(var j=Math.ceil(low/step-offset);j+offset<high/step-1e-10;j++){
     var target=(j+offset)*step;
     if(target<=low+1e-10)continue;
-    out.push({x:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(j,sub),label:''});
+    // Grade the entire phase lattice, not each individual root interval.
+    // For even N reflect the two half-lattices about the origin so that
+    // the two innermost roots have the same major tick.
+    var index=N%2?Math.abs(j):Math.min(Math.abs(j),Math.abs(j+sub));
+    out.push({x:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(index,64),label:''});
   }
   // The origin is a tick only if it lies on the phase lattice.
   out.push({x:1,height:24,label:label(high)});
@@ -1255,13 +1259,16 @@ function figureAxisPoint(axis,x){
   var t=(x+1)/2;
   return axis.a.map(function(v,k){return v+t*(axis.b[k]-v);});
 }
+function figureSubscript(n){
+  return String(n).replace(/[0-9]/g,function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c];});
+}
 function figureAxisTitle(kind,n,d,axis){
   var coord=d.box?(['x','y','z'][axis.a.findIndex(function(v,k){return v!==axis.b[k];})]||'x'):
     '2λ'+'₀₁₂₃'[axis.bary]+'−1';
   return kind==='cart'?(d.box?coord:'x = '+coord):
     kind==='angle'?'arcsin('+coord+')':
-    kind==='taylor'?'Taylor('+(2*Math.ceil(n/2)-1)+', '+coord+')':
-    'LegendrePhase('+figureLegendreOrder(n)+', '+coord+')';
+    kind==='taylor'?'arcsinTaylor'+figureSubscript(2*Math.ceil(n/2)-1)+'('+coord+')':
+    'LegendrePhase'+figureSubscript(figureLegendreOrder(n))+'('+coord+')';
 }
 /* Unit normal on the requested side of a projected boundary edge. */
 function figureEdgeNormal(a,b,c,inward){

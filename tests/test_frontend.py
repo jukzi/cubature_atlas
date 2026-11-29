@@ -66,7 +66,14 @@ for(let N=1;N<=100;N++){
   const ticks=figureScaleTicks('legendre',2*N-1);
   for(let i=0;i<N;i++){
     near(figureLegendrePhase(roots[i],N),(i-(N-1)/2)*delta);
-    if(!ticks.some(t=>t.height===24&&Math.abs(t.x-roots[i])<1e-12))throw Error('missing node tick N='+N);
+    const tick=ticks.find(t=>Math.abs(t.x-roots[i])<1e-12);
+    const sub=Math.pow(2,Math.max(1,Math.floor(Math.log2(128/(N+1)))));
+    const rootIndex=N%2?Math.abs(i-(N-1)/2):Math.min(Math.abs(i-N/2),Math.abs(i-N/2+1));
+    if(!tick||tick.height!==figureTickHeight(rootIndex*sub,64)||tick.height<=0)throw Error('missing or incorrectly graded node tick N='+N);
+  }
+  for(let i=0;i<ticks.length;i++){
+    near(ticks[i].x,-ticks[ticks.length-1-i].x);
+    near(ticks[i].height,ticks[ticks.length-1-i].height);
   }
   let prev=-Infinity;
   for(let i=0;i<=2000;i++){
@@ -75,6 +82,14 @@ for(let N=1;N<=100;N++){
     prev=u;
   }
 }
+const ticks80=figureScaleTicks('legendre',80);
+const heights80=new Set(ticks80.map(t=>t.height));
+for(const h of [0,4,8,12,16,20,24])if(!heights80.has(h))throw Error('missing dyadic height '+h+' at degree 80');
+const roots80=gl(41).x;
+const major80=roots80.map(x=>ticks80.find(t=>Math.abs(t.x-x)<1e-12).height);
+if(new Set(major80).size<5)throw Error('root ticks are not hierarchically graded at degree 80');
+const axis1={a:[-1],b:[1]};
+if(figureAxisTitle('taylor',80,{box:true},axis1)!=='arcsinTaylor₇₉(x)'||figureAxisTitle('legendre',80,{box:true},axis1)!=='LegendrePhase₄₁(x)')throw Error('subscript axis title');
 const squareAxes=figureAxes('square',{dim:2,box:true,c:[0,0]});
 if(squareAxes.length!==4)throw Error('four square edges');
 for(let i=0;i<4;i++){
@@ -131,7 +146,7 @@ for(const dim of [2,3]){
     near(bary(mid),0.5);
     if(kind==='legendre'){
       for(const root of gl(17).x){
-        const tick=figureScaleTicks(kind,33).find(t=>t.height===24&&Math.abs(t.x-root)<1e-12);
+        const tick=figureScaleTicks(kind,33).find(t=>t.height>0&&Math.abs(t.x-root)<1e-12);
         if(!tick)throw Error('missing simplex Gauss node tick');
         near(bary(figureAxisPoint(axis,tick.x)),(root+1)/2);
       }
