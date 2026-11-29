@@ -1145,7 +1145,48 @@ function figureScaleInverse(fn,target,lo,hi){
   for(var k=0;k<48;k++){var m=(lo+hi)/2;if(fn(m)<target)lo=m;else hi=m;}
   return (lo+hi)/2;
 }
+/* Centered, normalized continuous phase of P_N + (2i/pi) Q_N.
+   Sign variations in the Legendre recurrence count roots to the right of x
+   (Sturm property), so unwrapping does not depend on sampling density.
+   See Bremer & Rokhlin (2017), https://arxiv.org/abs/1701.03958. */
+function figureLegendreOrder(n){return Math.ceil((n+1)/2);}
+function figureLegendrePhase(x,N){
+  if(x===0)return 0;
+  if(x<0)return -figureLegendrePhase(-x,N);
+  if(x>=1)return HPI*(N+1)/(N+.5);
+  var p0=1,p1=x,q0=Math.atanh(x),q1=x*q0-1;
+  var sign=1,variations=0;
+  for(var k=1;k<=N;k++){
+    if(p1!==0){var next=Math.sign(p1);if(next!==sign)variations++;sign=next;}
+    if(k<N){var p=((2*k+1)*x*p1-k*p0)/(k+1),q=((2*k+1)*x*q1-k*q0)/(k+1);
+      p0=p1;p1=p;q0=q1;q1=q;}
+  }
+  var odd=N%2,center=odd?(N%4===1?-HPI:HPI):(N%4===0?0:Math.PI);
+  var raw=Math.atan2(2*q1/Math.PI,p1)-center;
+  var crossed=Math.floor(N/2)-variations,ref=(crossed+(odd?.5:0))*Math.PI;
+  return (raw+2*Math.PI*Math.round((ref-raw)/(2*Math.PI)))/(N+.5);
+}
+/* Phase ticks subdivide the exact node spacing dyadically, rather than
+   dividing the boundary-to-boundary distance into equal pieces. */
+function figureLegendreTicks(n,dim){
+  var N=figureLegendreOrder(n),simplex=dim>0,lo=simplex?0:-1,center=simplex?1/(dim+1):0;
+  var fn=function(x){return figureLegendrePhase(simplex?Math.sqrt(x):x,N);};
+  var low=fn(lo),high=fn(1),zero=fn(center),delta=Math.PI/(N+.5);
+  var sub=Math.pow(2,Math.max(1,Math.floor(Math.log2(128/(N+1))))),step=delta/sub;
+  var offset=N%2?0:sub/2,out=[];
+  function label(v){return (v-zero).toFixed(3).replace(/^-/,'−');}
+  out.push({x:lo,height:8,label:label(low)});
+  for(var j=Math.ceil(low/step-offset);j+offset<high/step-1e-10;j++){
+    var target=(j+offset)*step;
+    if(target<=low+1e-10||Math.abs(target-zero)<1e-10)continue;
+    var k=Math.abs(j)%sub;
+    out.push({x:figureScaleInverse(fn,target,lo,1),height:k===0?8:k%(sub/2)===0?5:2,label:''});
+  }
+  out.push({x:center,height:8,label:''},{x:1,height:8,label:label(high)});
+  return out.sort(function(a,b){return a.x-b.x;});
+}
 function figureScaleTicks(kind,n,dim){
+  if(kind==='legendre')return figureLegendreTicks(n,dim);
   var simplex=dim>0,lo=simplex?0:-1,center=simplex?1/(dim+1):0,hi=1;
   var fn=kind==='cart'?function(x){return x;}:kind==='angle'?
     function(x){return Math.asin(simplex?Math.sqrt(x):x);}:
@@ -1177,7 +1218,7 @@ function figureSimplexTicks(kind,n,dim){return figureScaleTicks(kind,n,dim);}
 function figureTicks(ctx,dom,proj){
   var d=DOM[dom],dim=d.dim,axes=figureCenterAxes(d),drawn={};
   ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
-  var kinds=dim===1?['angle','taylor']:['cart','angle','taylor'];
+  var kinds=dim===1?['angle','taylor']:['cart','angle','taylor','legendre'];
   kinds.forEach(function(kind,i){
     var ai=i%axes.length,axis=axes[ai],a=proj(axis.a),b=proj(axis.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
     if(len<20)return;
@@ -1196,8 +1237,9 @@ function figureTicks(ctx,dom,proj){
       if(last&&Math.hypot(q.x-last.x,q.y-last.y)<1&&t.height===2)return;
       last=q;ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*t.height,q.y+ny*t.height);
     });ctx.stroke();
-    var title=d.box?(kind==='cart'?'x':kind==='angle'?'arcsin(x)':'T'+st.n+'(x)'):
-      (kind==='cart'?'x = λ − λ₀':kind==='angle'?'arcsin √λ − u₀':'T'+st.n+'(√λ) − T'+st.n+'(√λ₀)');
+    var N=figureLegendreOrder(st.n),order=2*Math.ceil(st.n/2)-1;
+    var title=d.box?(kind==='cart'?'x':kind==='angle'?'arcsin(x)':kind==='taylor'?'Taylor('+order+', x)':'LegendrePhase('+N+', x)'):
+      (kind==='cart'?'x = λ − λ₀':kind==='angle'?'arcsin √λ − u₀':kind==='taylor'?'Taylor('+order+', √λ) − u₀':'LegendrePhase('+N+', √λ) − u₀');
     // The centered simplex Cartesian coordinate is normalized on each side
     // of the centroid; its positive endpoint is +1.
     if(!d.box&&kind==='cart')title='x (centered λ)';
