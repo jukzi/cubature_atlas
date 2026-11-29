@@ -83,19 +83,28 @@ if(new Set(squareAxes.map(a=>JSON.stringify(a))).size!==4)throw Error('duplicate
 const cube={dim:3,box:true,c:[0,0,0],
   verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
   edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]};
+const fixed=JSON.stringify(figureAxes('cube',cube));
 for(const perspective of [false,true])for(let i=0;i<24;i++)for(let j=0;j<=12;j++){
   const yaw=i*Math.PI/12,pitch=j*Math.PI/12-Math.PI/2;
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const proj=p=>{const x=p[0],y=p[1],z=p[2],x1=cy*x+sy*z,z1=-sy*x+cy*z,y1=cp*y-sp*z1,z2=sp*y+cp*z1,k=perspective?1/(1-z2*.18):1;return {x:400+100*x1*k,y:400-100*y1*k};};
   const axes=figureAxes('cube',cube,proj);
-  if(axes.length!==4)throw Error('cube silhouette must have four distinct axes: '+i+','+j+' '+axes.length);
-  if(new Set(axes.map(a=>JSON.stringify([a.a,a.b]))).size!==4)throw Error('duplicate cube edges');
+  if(JSON.stringify(axes)!==fixed)throw Error('cube axis identity changes with camera');
+  if(axes.length!==4||new Set(axes.map(a=>JSON.stringify([a.a,a.b]))).size!==4)throw Error('four distinct cube edges');
   for(const a of axes){
     const changed=a.a.map((v,k)=>v!==a.b[k]).filter(Boolean).length;
-    if(changed!==1||a.a[a.coord]!==-1||a.b[a.coord]!==1)throw Error('not a positive-oriented cube edge');
-    const p=proj(a.a),q=proj(a.b),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
-    const sides=cube.verts.map(v=>{const r=proj(v);return (dx*(r.y-p.y)-dy*(r.x-p.x))/len;});
-    if(Math.min(...sides)<-1e-6&&Math.max(...sides)>1e-6)throw Error('axis crosses cube interior');
+    if(!a.outer||changed!==1||a.a[a.coord]!==-1||a.b[a.coord]!==1)throw Error('not a positive-oriented cube edge');
+    for(let k=0;k<3;k++)if(k!==a.coord)near(Math.abs(a.a[k]),1);
+  }
+}
+for(const dim of [2,3]){
+  const c=Array(dim).fill(1/(dim+1)),verts=[Array(dim).fill(0),...c.map((_,i)=>c.map((_,j)=>i===j?1:0))];
+  const d={dim,c,verts,box:false},axes=figureAxes(dim===2?'triangle':'tetra',d);
+  if(axes.length!==4||axes.slice(0,3).some(a=>a.outer)||!axes[3].outer)throw Error('simplex phase must be the only outer scale');
+  const edge=axes[3];
+  for(let k=0;k<=64;k++){
+    const t=k/64,p=edge.a.map((v,i)=>v+t*(edge.b[i]-v));
+    near(p[dim-1],t);near(p.reduce((a,b)=>a+b,0),1);
   }
 }
 for(const dim of [2,3]){
