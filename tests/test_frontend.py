@@ -54,11 +54,18 @@ for(const kind of ['cart','angle','taylor']){
   const fn=kind==='cart'?x=>x:kind==='angle'?Math.asin:x=>figureTaylor(x,80);
   const high=fn(1);
   for(const tick of ticks.slice(1,-1)){
-    const index=Math.round(fn(tick.x)/high*64);
-    near(fn(tick.x),high*index/64);
-    near(tick.height,figureTickHeight(index,64));
+    const half=figureTickBudget(80)/2,index=Math.round(fn(tick.x)/high*half);
+    near(fn(tick.x),high*index/half);
+    near(tick.height,figureTickHeight(index,half));
   }
   near(fn(ticks.find(t=>t.height===20&&t.x>0).x),high/2);
+}
+for(const [ticks,fn] of [[c,x=>x],[a,Math.asin],[t,x=>figureTaylor(x,5)]]){
+  if(ticks.length!==5||ticks.some(t=>t.height<=0))throw Error('degree 5 regular scale requires four intervals');
+  for(let i=0;i<5;i++){
+    near(fn(ticks[i].x),fn(1)*(i-2)/2);
+    near(ticks[i].height,[24,20,24,20,24][i]);
+  }
 }
 if(a[0].label!=='−π/2'||a[a.length-1].label!=='π/2'||!a.some(t=>t.x===0&&t.height===24))throw Error('labels');
 if(!(figureTaylor(1,5)<HPI)) throw Error('Taylor endpoint must not be normalized');
@@ -87,7 +94,7 @@ for(let N=1;N<=100;N++){
     const marks=figureScaleTicks(kind,2*N-1);
     const count=marks.filter(t=>t.height>0).length;
     const cap=Math.pow(2,1+Math.floor(Math.log2(N)));
-    if(count>cap)throw Error('tick budget '+kind+' N='+N+' '+count+' > '+cap);
+    if(kind==='legendre'?count>cap:count!==Math.min(64,cap)+1)throw Error('tick budget '+kind+' N='+N+' '+count);
     if(!marks[0].label||!marks[marks.length-1].label)throw Error('missing endpoint label');
     for(let i=0;i<marks.length;i++){
       near(marks[i].x,-marks[marks.length-1-i].x);

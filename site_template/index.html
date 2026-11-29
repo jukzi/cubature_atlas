@@ -1225,14 +1225,16 @@ function figureScaleTicks(kind,n){
   if(kind==='legendre')return figureLegendreTicks(n);
   var fn=kind==='cart'?function(x){return x;}:kind==='angle'?Math.asin:
     function(x){return figureTaylor(x,n);};
-  var high=fn(1),out=[];
-  for(var j=-64;j<=64;j++){
-    var x=j===-64?-1:j===0?0:j===64?1:figureScaleInverse(fn,high*j/64,-1,1);
-    var label=Math.abs(j)!==64?'':kind==='cart'?(j<0?'−1':'1'):
+  // Use the entire dyadic interval budget for regular scales.
+  // Endpoints are boundary marks, not additional interior subdivisions.
+  var high=fn(1),out=[],half=Math.min(32,figureTickBudget(n)/2);
+  for(var j=-half;j<=half;j++){
+    var x=j===-half?-1:j===0?0:j===half?1:figureScaleInverse(fn,high*j/half,-1,1);
+    var label=Math.abs(j)!==half?'':kind==='cart'?(j<0?'−1':'1'):
       kind==='angle'?(j<0?'−π/2':'π/2'):((j<0?-1:1)*high).toFixed(3).replace(/^-/,'−');
-    out.push({x:x,height:figureTickHeight(j,64),label:label,required:j===0});
+    out.push({x:x,height:figureTickHeight(j,half),label:label});
   }
-  return figureLimitTicks(out,n);
+  return out;
 }
 /* Central reference axes; simplex medians run from opposite-face center
    through the centroid to a vertex. */
