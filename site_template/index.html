@@ -1133,35 +1133,71 @@ function figureRepresentatives(r,dom){
   orb.orbits.forEach(function(mem){var best=mem[0];
     mem.forEach(function(i){for(var a=0;a<dim;a++){var diff=r.pts[i][a]-r.pts[best][a];if(Math.abs(diff)<=1e-10)continue;if(diff>0)best=i;break;}});
     keep[best]=1;});orb.representatives=keep;figureRepCache.set(r.pts,orb);return keep;}
-/* Draw dyadic divisions in reference coordinates, then project each division.
-   Along a simplex edge t is the barycentric coordinate of its end vertex.
-   The displayed scale is s=2t-1, or 2 asin(s) in angle mode (radians). */
+/* Figure 1 uses the actual search angle, not its normalized screen coordinate.
+   Simplex edges use x=2 lambda-1, which has the same arcsine map on an edge. */
+function figureTaylor(x,n){
+  var sum=0,c=1,p=x;
+  for(var k=0;2*k+1<=n;k++){sum+=c*p/(2*k+1);c*=(2*k+1)/(2*k+2);p*=x*x;}
+  return sum;
+}
+function figureScaleTicks(kind,n){
+  var out=[];
+  for(var j=0;j<=64;j++){
+    var s=(j-32)/32,x=kind==='cart'?s:Math.sin(HPI*s),label='';
+    if(j%16===0){
+      if(kind==='cart')label=['−1','−0.5','0','0.5','1'][j/16];
+      else if(kind==='angle')label=['−π/2','−π/4','0','π/4','π/2'][j/16];
+      else label=figureTaylor(x,n).toFixed(3).replace(/^-0\.000$/,'0').replace(/\.?0+$/,'').replace(/^-/,'−');
+    }
+    out.push({x:x,label:label,height:j%16===0?8:j%8===0?6:j%4===0?4:2});
+  }
+  return out;
+}
 function figureTicks(ctx,dom,proj){
   var d=DOM[dom],dim=d.dim,V=d.verts,P=V.map(proj),center=proj(d.c),edges=[];
   if(dim===1)edges=[[0,1]];
   else{
     var all=dim===2?V.map(function(v,i){return [i,(i+1)%V.length];}):d.edges;
-    var anchor=d.box?V.findIndex(function(v){return v.every(function(x){return x===1;});}):1;
-    all.forEach(function(e){var a=P[e[0]],b=P[e[1]],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<35)return;
-      // Only outline edges: ticks must be outside the projected domain, even in 3D.
+    all.forEach(function(e){
+      var a=P[e[0]],b=P[e[1]],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<35)return;
       var pos=false,neg=false;P.forEach(function(q){var cross=(dx*(q.y-a.y)-dy*(q.x-a.x))/len;if(cross>.5)pos=true;if(cross<-.5)neg=true;});if(pos&&neg)return;
       var axis=d.box?V[e[0]].findIndex(function(x,i){return x!==V[e[1]][i];}):-1;
-      var distance=Math.min(Math.hypot(a.x-P[anchor].x,a.y-P[anchor].y),Math.hypot(b.x-P[anchor].x,b.y-P[anchor].y));
-      edges.push({e:e,axis:axis,dist:distance});});
-    edges.sort(function(a,b){return a.dist-b.dist||a.e[0]-b.e[0]||a.e[1]-b.e[1];});
-    edges=edges.slice(0,1).map(function(x){var e=x.e;return d.box?(V[e[0]][x.axis]<V[e[1]][x.axis]?e:[e[1],e[0]]):(e[0]===anchor?[e[1],e[0]]:e);});
+      if(d.box&&V[e[0]][axis]>V[e[1]][axis])e=[e[1],e[0]];
+      edges.push({e:e,len:len});
+    });
+    edges.sort(function(a,b){return b.len-a.len||a.e[0]-b.e[0]||a.e[1]-b.e[1];});
+    edges=edges.map(function(o){return o.e;});
   }
+  if(!edges.length)return;
   ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  var angle=trigOn(dom),labels=[];
-  edges.forEach(function(e){var a=P[e[0]],b=P[e[1]],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<35)return;
-    var nx=-dy/len,ny=dx/len;
-    if(dim===1){nx=0;ny=1;}else if(nx*(center.x-(a.x+b.x)/2)+ny*(center.y-(a.y+b.y)/2)>0){nx=-nx;ny=-ny;}
-    ctx.beginPath();for(var j=1;j<64;j++){var t0=j/64,p=V[e[0]].map(function(v,i){return v+t0*(V[e[1]][i]-v);}),q=proj(p),h=2,k=j;while(k%2===0){h+=2;k/=2;}
-      ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*h,q.y+ny*h);}ctx.stroke();
-    [[a,angle?'−π':'−1',1],[b,angle?'π':'1',-1]].forEach(function(item){var x=item[0].x+nx*13+item[2]*dx/len*7,y=item[0].y+ny*13+item[2]*dy/len*7;
-      if(labels.some(function(q){return Math.abs(q[0]-x)<16&&Math.abs(q[1]-y)<11;}))return;labels.push([x,y]);ctx.fillText(item[1],x,y);});});
-  // The angle scale is twice the existing box angle; simplex edge coordinates are signed barycentric coordinates.
-  if(ctx.canvas&&(!d.box||angle)){ctx.textAlign='left';ctx.fillStyle=cssv('--muted');ctx.fillText(angle?(d.box?'s = 2 arcsin(xᵢ)':'s = 4 arcsin √λ − π'):'s = 2λ − 1',10,ctx.canvas.clientHeight-(angle?27:12));}
+  var labels=[];
+  ['cart','angle','taylor'].forEach(function(kind,i){
+    var e=edges[i%edges.length],a=P[e[0]],b=P[e[1]],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    if(len<35)return;
+    var nx=-dy/len,ny=dx/len,offset=0;
+    if(dim===1){nx=0;ny=i===0?1:-1;offset=i===2?32:0;}
+    else{
+      if(nx*(center.x-(a.x+b.x)/2)+ny*(center.y-(a.y+b.y)/2)>0){nx=-nx;ny=-ny;}
+      offset=32*Math.floor(i/edges.length);
+    }
+    var ticks=figureScaleTicks(kind,st.n),last=null;
+    ctx.beginPath();
+    if(offset){ctx.moveTo(a.x+nx*offset,a.y+ny*offset);ctx.lineTo(b.x+nx*offset,b.y+ny*offset);}
+    ticks.forEach(function(t){
+      var p=V[e[0]].map(function(v,k){return v+(t.x+1)/2*(V[e[1]][k]-v);}),q=proj(p);
+      if(last&&Math.hypot(q.x-last.x,q.y-last.y)<2&&t.height===2)return;
+      last=q;ctx.moveTo(q.x+nx*offset,q.y+ny*offset);ctx.lineTo(q.x+nx*(offset+t.height),q.y+ny*(offset+t.height));
+    });ctx.stroke();
+    ticks.forEach(function(t){
+      if(!t.label)return;
+      var p=V[e[0]].map(function(v,k){return v+(t.x+1)/2*(V[e[1]][k]-v);}),q=proj(p);
+      var x=q.x+nx*(offset+15),y=q.y+ny*(offset+15),w=ctx.measureText(t.label).width;
+      if(labels.some(function(l){return Math.abs(l.x-x)<(l.w+w)/2+3&&Math.abs(l.y-y)<12;}))return;
+      labels.push({x:x,y:y,w:w});ctx.fillText(t.label,x,y);
+    });
+    var title=kind==='cart'?(d.box?'x':'2λ−1'):kind==='angle'?'u = arcsin(x)':'T'+st.n+'(x)';
+    ctx.fillText(title,(a.x+b.x)/2+nx*(offset+29),(a.y+b.y)/2+ny*(offset+29));
+  });
   ctx.restore();}
 function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRatio||1,2)*zq(cv),cw=cv.clientWidth,chh=cv.clientHeight;
   if(!cw)return;
