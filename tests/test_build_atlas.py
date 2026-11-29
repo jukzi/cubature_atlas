@@ -61,6 +61,13 @@ class BuildAtlasTests(unittest.TestCase):
         self.assertEqual(r_full["pts"], [[0.0, 0.0, 4.0]])
         self.assertNotIn("ptsBase", full["links"])
 
+    def test_rule_links_point_to_exact_github_revision(self):
+        r = {"family": "test_pi", "domain": "square", "id": "CA-C2-01-1-PI-T"}
+        with patch.dict(os.environ, {"GITHUB_SHA": "abc123"}):
+            expected = build_atlas.REPO_URL + "/blob/abc123/rules/test_pi/square/CA-C2-01-1-PI-T.json"
+            self.assertEqual(build_atlas.rule_url(r), expected)
+            self.assertEqual(build_atlas.rule_url(r, "de"), expected)
+
     def test_blas_threads_forced_to_one(self):
         for var in build_atlas.BLAS_THREAD_VARS:
             self.assertEqual(os.environ.get(var), "1", f"{var} should be forced to 1")

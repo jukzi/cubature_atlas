@@ -12,6 +12,10 @@ MARKER = "<!-- atlas-live-preview -->"
 LIMIT = 1_000_000_000
 
 
+class SiteSizeLimit(ValueError):
+    pass
+
+
 def api(endpoint, *args):
     return json.loads(subprocess.check_output(["gh", "api", endpoint, *args]))
 
@@ -40,9 +44,8 @@ def artifact_for(branch, name, event, sha=None):
     return None
 
 
-def extract(artifact, dest, remaining):
+def extract(artifact, dest, remaining, preview=False):
     """Reject paths, symlinks and oversized archives before writing any file."""
-    dest.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryFile() as archive:
         subprocess.run(["gh", "api", repo_path() + "/actions/artifacts/" +
                         str(artifact["id"]) + "/zip"], stdout=archive, check=True)
@@ -50,6 +53,7 @@ def extract(artifact, dest, remaining):
         with zipfile.ZipFile(archive) as z:
             seen = set()
             total = 0
+            selected = []
             for info in z.infolist():
                 p = PurePosixPath(info.filename)
                 mode = info.external_attr >> 16
@@ -58,11 +62,34 @@ def extract(artifact, dest, remaining):
                         stat.S_ISLNK(mode) or p in seen):
                     raise ValueError("Unsafe artifact path: " + info.filename)
                 seen.add(p)
+                if preview and not (info.filename in ("index.html", "de/index.html", "404.html",
+                        "rules/index.html", "de/rules/index.html", ".nojekyll") or
+                        (len(p.parts) == 2 and p.parts[0] == "data" and p.name.startswith("pts-") and p.suffix == ".json")):
+                    continue
+                selected.append(info)
                 total += info.file_size
                 if total > remaining:
-                    raise ValueError("Combined Pages site exceeds the 1 GB size limit")
-            z.extractall(dest)
+                    raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
+            dest.mkdir(parents=True, exist_ok=True)
+            z.extractall(dest, selected)
     return total
+
+
+def repair_preview_links(dest, sha):
+    """Keep legacy artifacts navigable after stripping redundant files."""
+    import re
+    source = "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/blob/" + sha + "/rules/"
+    for name in ("index.html", "de/index.html", "rules/index.html", "de/rules/index.html"):
+        path = dest / name
+        if not path.exists():
+            continue
+        html = path.read_text(encoding="utf8")
+        html = re.sub(r'(?:"url"\s*:\s*"|href=")(?:de/)?rules/([a-z0-9_]+/(?:interval|triangle|square|tetra|cube)/CA-[A-Za-z0-9-]+)\.html"', lambda m: m.group(0).split("rules/", 1)[0].removesuffix("de/") + source + m.group(1) + '.json"', html)
+        if name.endswith("rules/index.html"):
+            html = re.sub(r'href="([a-z0-9_]+/(?:interval|triangle|square|tetra|cube)/CA-[A-Za-z0-9-]+)\.html"', lambda m: 'href="' + source + m.group(1) + '.json"', html)
+        html = html.replace(' · <a href="'+ "'+ATLAS.links.zip+'" +'">'+ "'+t('linkZip')+'" +'</a>', '')
+        html = html.replace(' · <a href="'+ "'+ATLAS.links.data+'" +'">'+ "'+t('linkData')+'" +'</a>', '')
+        path.write_text(html, encoding="utf8")
 
 
 def assemble(dest, manifest):
@@ -75,7 +102,9 @@ def assemble(dest, manifest):
     artifact, run = max(candidates, key=lambda pair: pair[1]["created_at"])
     remaining = LIMIT - extract(artifact, dest, LIMIT)
     result = []
-    for pr in pages(repo_path() + "/pulls?state=open&per_page=100"):
+    prs = pages(repo_path() + "/pulls?state=open&per_page=100")
+    # Prefer recently updated PRs, but never let a preview block the main site.
+    for pr in sorted(prs, key=lambda p: p["updated_at"], reverse=True):
         head = pr["head"]
         if (head.get("repo") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
             continue
@@ -85,8 +114,15 @@ def assemble(dest, manifest):
             continue
         artifact, run = found
         n = pr["number"]
-        remaining -= extract(artifact, dest / "pr-preview" / ("pr-%d" % n), remaining)
-        result.append({"number": n, "sha": head["sha"], "run": run["html_url"]})
+        entry = {"number": n, "sha": head["sha"], "run": run["html_url"]}
+        try:
+            remaining -= extract(artifact, dest / "pr-preview" / ("pr-%d" % n), remaining, preview=True)
+        except SiteSizeLimit:
+            print("::warning::PR %d preview omitted: insufficient Pages space" % n)
+            entry["omitted"] = True
+        if not entry.get("omitted"):
+            repair_preview_links(dest / "pr-preview" / ("pr-%d" % n), head["sha"])
+        result.append(entry)
     manifest.write_text(json.dumps(result), encoding="utf8")
     print("Combined site bytes:", LIMIT - remaining)
 
@@ -100,7 +136,11 @@ def comment(manifest):
         if current["state"] != "open" or current["head"]["sha"] != p["sha"]:
             continue
         url = root + "/pr-preview/pr-%d/" % n
-        body = MARKER + "\n[Live preview](" + url + ") for commit `" + p["sha"][:7] + "` · [Build](" + p["run"] + ")"
+        if p.get("omitted"):
+            body = MARKER + "\nLive preview unavailable: GitHub Pages size limit."
+        else:
+            body = MARKER + "\n[Live preview](" + url + ")"
+        body += " for commit `" + p["sha"][:7] + "` · [Build](" + p["run"] + ")"
         old = next((c for c in pages(endpoint + "?per_page=100")
                     if c["user"]["login"] == "github-actions[bot]" and MARKER in c["body"]), None)
         if old:
