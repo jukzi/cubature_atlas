@@ -1217,56 +1217,39 @@ function figureCenterAxes(d){
     return {a:a,b:v.slice()};
   });
 }
-/* Separable box coordinates can be drawn on any parallel line. In the
-   square, give each of the four scales its own boundary edge. */
-function figureAxes(dom,d,proj){
+/* Fixed geometric axes: the scale identity must not depend on camera
+   angle. Cube edges are chosen to be on the initial view's silhouette.
+   On a simplex the boundary phase uses the barycentric coordinate of
+   the positive endpoint, just as on its corresponding median. */
+function figureAxes(dom,d){
   if(dom==='square')return [
-    {a:[-1,-1],b:[1,-1]}, // Cartesian x, bottom
-    {a:[1,-1],b:[1,1]},   // arcsin(y), right
-    {a:[-1,1],b:[1,1]},   // Taylor(x), top
-    {a:[-1,-1],b:[-1,1]}  // LegendrePhase(y), left
+    {a:[-1,-1],b:[1,-1],outer:true},
+    {a:[1,-1],b:[1,1],outer:true},
+    {a:[-1,1],b:[1,1],outer:true},
+    {a:[-1,-1],b:[-1,1],outer:true}
   ];
-  if(dom==='cube')return figureCubeAxes(d,proj);
-  return figureCenterAxes(d);
-}
-/* Choose four distinct silhouette edges of the projected cube. Each
-   candidate is a supporting line of the projected vertices; hence no
-   tick or title needs to be drawn through the interior. */
-function figureCubeAxes(d,proj){
-  var center=proj(d.c),points=d.verts.map(proj),candidates=[];
-  d.edges.forEach(function(e){
-    var a=d.verts[e[0]],b=d.verts[e[1]],k=a.findIndex(function(v,i){return v!==b[i];});
-    if(a[k]>b[k]){var tmp=a;a=b;b=tmp;}
-    var p=proj(a),q=proj(b),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
-    if(len<1e-6)return;
-    var sides=points.map(function(v){return (dx*(v.y-p.y)-dy*(v.x-p.x))/len;});
-    if(Math.min.apply(null,sides)<-1e-6&&Math.max.apply(null,sides)>1e-6)return;
-    var mx=(p.x+q.x)/2,my=(p.y+q.y)/2;
-    if(candidates.some(function(v){return Math.hypot(mx-v.mx,my-v.my)<1e-6;}))return;
-    candidates.push({a:a,b:b,coord:k,mx:mx,my:my,len:len,angle:Math.atan2(my-center.y,mx-center.x)});
-  });
-  candidates.sort(function(a,b){return a.angle-b.angle;});
-  if(candidates.length<=4)return candidates;
-  // Maximize angular separation, prefer all visible coordinate directions,
-  // and avoid very short, foreshortened edges where possible.
-  var best=null,score=-Infinity,maxLen=Math.max.apply(null,candidates.map(function(v){return v.len;}));
-  for(var i=0;i<candidates.length-3;i++)for(var j=i+1;j<candidates.length-2;j++)
-    for(var k=j+1;k<candidates.length-1;k++)for(var l=k+1;l<candidates.length;l++){
-      var set=[candidates[i],candidates[j],candidates[k],candidates[l]],gap=2*Math.PI;
-      for(var m=0;m<4;m++)gap=Math.min(gap,(set[(m+1)%4].angle-set[m].angle+2*Math.PI)%(2*Math.PI));
-      var dirs=new Set(set.map(function(v){return v.coord;})).size;
-      var value=gap+.25*dirs+.5*Math.min.apply(null,set.map(function(v){return v.len/maxLen;}));
-      if(value>score){score=value;best=set;}
-    }
-  return best;
+  if(dom==='cube')return [
+    {a:[-1,-1,1],b:[-1,1,1],outer:true,coord:1},
+    {a:[-1,1,-1],b:[1,1,-1],outer:true,coord:0},
+    {a:[1,-1,-1],b:[1,1,-1],outer:true,coord:1},
+    {a:[1,-1,-1],b:[1,-1,1],outer:true,coord:2}
+  ];
+  var axes=figureCenterAxes(d);
+  if(!d.box){
+    // Use the edge terminating at the last vertex; its barycentric
+    // coordinate runs from 0 to 1 without changing the phase scale.
+    axes=axes.slice(0,3);
+    axes.push({a:d.verts[1].slice(),b:d.verts[d.verts.length-1].slice(),outer:true});
+  }
+  return axes;
 }
 function figureSimplexTicks(kind,n,dim){return figureScaleTicks(kind,n,dim);}
 function figureTicks(ctx,dom,proj){
-  var d=DOM[dom],dim=d.dim,axes=figureAxes(dom,d,proj),drawn={},outer=dom==='square'||dom==='cube';
+  var d=DOM[dom],dim=d.dim,axes=figureAxes(dom,d),drawn={};
   ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
   var kinds=dim===1?['angle','taylor']:['cart','angle','taylor','legendre'];
   kinds.forEach(function(kind,i){
-    var ai=i%axes.length,axis=axes[ai],a=proj(axis.a),b=proj(axis.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    var ai=i%axes.length,axis=axes[ai],outer=!!axis.outer,a=proj(axis.a),b=proj(axis.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
     if(len<20)return;
     var nx=-dy/len,ny=dx/len;
     if(dim===1){nx=0;ny=kind==='angle'?-1:1;}
@@ -1303,12 +1286,12 @@ function figureTicks(ctx,dom,proj){
     endpointText(label,tx,ty);
     endpointText(ticks[0].label,a.x-dx/len*9+nx*11,a.y-dy/len*9+ny*11);
     if(outer){
-      // Center the function name on the projected edge, outside the body.
+      // Place the function name one third along the projected edge, outside the body.
       // Keep lettering parallel to the edge and upright when the view rotates.
       var angle=Math.atan2(dy,dx);
       if(angle>HPI)angle-=Math.PI;else if(angle<-HPI)angle+=Math.PI;
       ctx.save();
-      ctx.translate((a.x+b.x)/2+nx*26,(a.y+b.y)/2+ny*26);
+      ctx.translate(a.x+dx/3+nx*26,a.y+dy/3+ny*26);
       ctx.rotate(angle);
       ctx.fillText(title,0,0);
       ctx.restore();
