@@ -224,7 +224,7 @@
   "rpDegree": "Degree",
   "rpPoints": "Number of nodes",
   "rpQuality": "Quality",
-  "rpResidual": "Max. moment residual (build check)",
+  "rpResidual": "Rigorous residual upper bound (orthogonal polynomial basis)",
   "rpMinW": "Smallest weight",
   "rpMargin": "Distance to domain boundary (negative = outside)",
   "rpCert": "Numerical Newton–Kantorovich check (floating point, not a proof)",
