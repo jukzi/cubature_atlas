@@ -1239,12 +1239,12 @@ function figureAxes(dom,d){
     {a:[1,-1,-1],b:[1,-1,1],outer:true,coord:2}
   ];
   // Three barycentric components on a triangle, four on a tetrahedron.
-  // The triangle's fourth ruler repeats lambda_2 on a parallel line.
-  function simplexEdge(i,j,offset){
-    return {a:d.verts[i],b:d.verts[j],outer:true,bary:j,offset:offset||0};
+  // The triangle's fourth ruler shares the arcsin edge, facing inward.
+  function simplexEdge(i,j,inward){
+    return {a:d.verts[i],b:d.verts[j],outer:true,bary:j,inward:!!inward};
   }
   if(dom==='triangle')return [
-    simplexEdge(0,1),simplexEdge(1,2),simplexEdge(2,0),simplexEdge(1,2,56)
+    simplexEdge(0,1),simplexEdge(1,2),simplexEdge(2,0),simplexEdge(1,2,true)
   ];
   if(dom==='tetra')return [
     simplexEdge(0,1),simplexEdge(0,2),simplexEdge(3,0),simplexEdge(2,3)
@@ -1263,6 +1263,13 @@ function figureAxisTitle(kind,n,d,axis){
     kind==='taylor'?'Taylor('+(2*Math.ceil(n/2)-1)+', '+coord+')':
     'LegendrePhase('+figureLegendreOrder(n)+', '+coord+')';
 }
+/* Unit normal on the requested side of a projected boundary edge. */
+function figureEdgeNormal(a,b,c,inward){
+  var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+  var mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  if((nx*(mx-c.x)+ny*(my-c.y)<0)!==!!inward){nx=-nx;ny=-ny;}
+  return [nx,ny];
+}
 function figureTicks(ctx,dom,proj){
   var d=DOM[dom],dim=d.dim,axes=figureAxes(dom,d),drawn={};
   ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
@@ -1273,18 +1280,14 @@ function figureTicks(ctx,dom,proj){
     var nx=-dy/len,ny=dx/len;
     if(dim===1){nx=0;ny=kind==='angle'?-1:1;}
     else if(outer){
-      var c=proj(d.c),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-      if(nx*(mx-c.x)+ny*(my-c.y)<0){nx=-nx;ny=-ny;}
+      var normal=figureEdgeNormal(a,b,proj(d.c),axis.inward);
+      nx=normal[0];ny=normal[1];
     }else if(i>=axes.length){nx=-nx;ny=-ny;}
-    var offset=axis.offset||0;
-    if(offset){a={x:a.x+nx*offset,y:a.y+ny*offset};b={x:b.x+nx*offset,y:b.y+ny*offset};}
     var ticks=figureScaleTicks(kind,st.n);
     ctx.beginPath();
-    if(offset){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
     if(dim>1&&!outer&&!drawn[ai]){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);drawn[ai]=true;}
     ticks.forEach(function(t){
       var q=proj(figureAxisPoint(axis,t.x));
-      if(offset){q.x+=nx*offset;q.y+=ny*offset;}
       if(t.height===0)return;
       ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*t.height,q.y+ny*t.height);
     });ctx.stroke();
@@ -1299,7 +1302,7 @@ function figureTicks(ctx,dom,proj){
     endpointText(label,tx,ty);
     endpointText(ticks[0].label,a.x-dx/len*9+nx*28,a.y-dy/len*9+ny*28);
     if(outer){
-      // Place the function name one third along the projected edge, outside the body.
+      // Place the function name one third along the projected edge, on the tick side.
       // Keep lettering parallel to the edge and upright when the view rotates.
       var angle=Math.atan2(dy,dx);
       if(angle>HPI)angle-=Math.PI;else if(angle<-HPI)angle+=Math.PI;
