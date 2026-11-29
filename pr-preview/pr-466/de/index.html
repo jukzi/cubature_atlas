@@ -234,7 +234,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
         <button class="btn" id="b-persp" aria-pressed="true" data-i="perspBtn"></button>
         <button class="btn" id="b-trig" aria-pressed="false" data-i="trigBtn"></button>
         <button class="btn" id="b-auto" aria-pressed="true" data-i="rotate"></button>
-        <button class="btn" id="b-equi" aria-pressed="false" data-i="equiBtn"></button>
+        <button class="btn" id="b-equi" aria-pressed="true" data-i="equiBtn"></button>
       </div>
       <p class="sub" id="dancenote" style="margin:0;font-size:13px"></p>
     </div>
@@ -489,7 +489,7 @@ function docHTML(){var de=LANG==='de',h=[];
 var REFS=ATLAS.refs;
 
 /* ---------- Zustand ---------- */
-var st={dom:'interval',n:2,mode:'abs',hide:{},yaw:-.7,pitch:.45,auto:true,size:true,edge:true,cells:true,dance:true,persp:true,pack:false,equi:false,trig:false,yaw2:0,pitch2:Math.PI/2,fn:'cos',src:'gauss'};
+var st={dom:'interval',n:2,mode:'abs',hide:{},yaw:-.7,pitch:.45,auto:true,size:true,edge:true,cells:true,dance:true,persp:true,pack:false,equi:true,trig:false,yaw2:0,pitch2:Math.PI/2,fn:'cos',src:'gauss'};
 function fmt(x){return x.toLocaleString(LANG==='de'?'de-DE':'en-US',{useGrouping:false});}
 function dec(x,k){var s=x.toFixed(k);return LANG==='de'?s.replace('.',','):s;}
 function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));return dec(x/Math.pow(10,e),1)+'·10<sup>'+String(e).replace('-','−')+'</sup>';}
@@ -581,11 +581,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')hpopClose();
 function asymMark(dom,z){var k=null;if(z==null)return '';if(dom==='triangle'&&z%3===2)k='asymTri';else if(dom==='square'&&z%4>=2)k='asymSq';
   return k?'<sup class="oq asym" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('asymBtn'))+'" data-tip="'+escA(t(k))+'">asym</sup>':'';}
 /* Table 1, columns N_PO, N_PI and N_Lit: the symmetry group of the rule as a superscript behind the number (s = [name, order], computed by tools/build_atlas.py); same popup as the other symbols */
-function symSup(s,refs){if(!s)return '';
+function symSup(s,refs){if(!s)return '<sup class="symx" title="'+escA(t('grpBtn')+': ?')+'">?</sup>';
+  if(s[1]===1)return '';
   var tip=t('grpTip').replace('{g}',s[0]).replace('{o}',s[1]);
   if(refs&&refs.length)tip+=' '+refs.map(function(x){return '['+x+']';}).join(' ');
   return '<sup class="oq symx" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('grpBtn'))+'" data-tip="'+escA(tip)+'">'+s[0]+'</sup>';}
-function litSymSup(c,i){return c.sym[i]?symSup(c.sym[i],c.symRefs[i]):'<sup class="symx" title="'+escA(t('grpBtn')+': ?')+'">?</sup>';}
+function litSymSup(c,i){return symSup(c.sym[i],c.symRefs[i]);}
 function poSym(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n];return o?o.sym:(p?p.sym:null);}
 function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.dom==='interval',FK=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return x.k;}),FH=FK.map(function(k){return [k,k];});
   var po=d.cols.filter(function(c){return c.k==='out';})[0],lit=d.cols.filter(function(c){return c.k==='lit';})[0];
