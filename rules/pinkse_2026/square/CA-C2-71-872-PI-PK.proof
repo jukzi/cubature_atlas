@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-71-872-PI-PK",
+ "file": "rules/pinkse_2026/square/CA-C2-71-872-PI-PK.json",
+ "domain": "square",
+ "degree": 71,
+ "points": 872,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "b02fc7712d952023",
+ "stored": {
+  "res_bound": 4.0952237549018387e-14,
+  "res_ok": true,
+  "margin_exact": 0.0001858086702176,
+  "minw_exact": 5.678386729973068e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.284049440615221e-16,
+  "kratio": 0.6666854358914839,
+  "mode": "sym2",
+  "equations": 1296,
+  "unknowns": 1308,
+  "dist": 1.0741845069505221e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 35.11,
+ "ok_stored": true,
+ "ok_exist": true
+}

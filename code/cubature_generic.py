@@ -62,7 +62,7 @@ for _blas_env_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREAD
 
 import numpy as np
 from scipy import sparse
-from scipy.linalg import cho_factor, cho_solve
+from scipy.linalg import cho_factor, cho_solve, qr, solve_triangular
 from scipy.linalg.blas import dsyrk
 from scipy.spatial import cKDTree
 from scipy.special import betaincinv
@@ -87,6 +87,15 @@ def is_inside(boundary_distance):
 # Every start tried by solve_for_symmetry is appended here when it is a
 # list (main sets it), so that starts can later be compared with the rules.
 STARTS_RECORD = None
+
+# How stage A treats the weights: "joint" = Levenberg-Marquardt on nodes and
+# square roots of the weights together; "varpro" (default) = first a variable
+# projection stage V (weights eliminated by linear least squares, LM only on
+# the nodes), then the joint stage from its result. Set by --weights.
+WEIGHT_MODE = "varpro"
+# Stage A starts from the result of stage V only if V reached this moment
+# residual; a V run that stalls further away leads A astray (tetrahedron).
+VARPRO_HANDOFF_RESIDUAL = 1e-2
 
 
 def _record_start(sym_basis, symmetry_name, num_points, step_idx, orbits):
@@ -491,6 +500,14 @@ class CubeBasis:
         """Minimum distance to boundary (> 0 strictly interior, <= 0 on/outside)."""
         return float(1.0 - np.abs(points).max())
 
+    def boundary_penalty_vanishes(self, points, target_margin):
+        """True if no node is beyond a face moved inward by target_margin.
+
+        Then every outside distance in boundary_exponential_penalty is 0 and
+        all its values are exactly 0.
+        """
+        return bool(float(np.max(np.abs(points) - (1.0 - target_margin))) <= 0.0)
+
     def boundary_exponential_penalty(self, points, target_margin, tau):
         """Return (values, gradients, exact_hessians) of sum over faces exp(a / tau) - 1 - a / tau, a = |x_j| - (1 - margin) > 0."""
         outside = np.maximum(0.0, np.abs(points) - (1.0 - target_margin))
@@ -584,6 +601,62 @@ class SimplexBasis:
                 (alpha_vec, coeff_shifted, coeff_tail, coeff_prev)
             )
 
+        # All per-axis recurrence tables stacked into one: slot s of the
+        # stacked table belongs to axis stacked_axis[s] and has the Jacobi
+        # parameter stacked_alpha[s]. One recurrence then runs for all axes
+        # (every number is computed by the same operations as with one table
+        # per axis, only with fewer, larger array operations). A slot is only
+        # needed up to the largest exponent any basis function uses with it
+        # (on the triangle alpha = 2 k_1 + 1 needs degrees <= n - k_1), so the
+        # slots are ordered by that bound, largest first, and degree k runs
+        # over the first stacked_count[k] slots only.
+        slot_axis = []
+        slot_local = []
+        slot_max_exp = []
+        for axis in range(dimension):
+            num_alphas = len(self.unique_alphas_by_axis[axis])
+            max_exp = np.zeros(num_alphas, dtype=np.intp)
+            np.maximum.at(
+                max_exp, self.alpha_slot_by_axis[axis], self.multi_index_array[:, axis]
+            )
+            slot_axis.extend([axis] * num_alphas)
+            slot_local.extend(range(num_alphas))
+            slot_max_exp.extend(int(val) for val in max_exp)
+        slot_max_exp = np.asarray(slot_max_exp, dtype=np.intp)
+        order = np.argsort(-slot_max_exp, kind="stable")
+        position = np.empty(len(order), dtype=np.intp)
+        position[order] = np.arange(len(order), dtype=np.intp)
+        num_stacked = len(order)
+        self.num_stacked = num_stacked
+        self.stacked_axis = np.asarray(slot_axis, dtype=np.intp)[order]
+        sorted_max_exp = slot_max_exp[order]
+        self.stacked_count = [
+            int(np.sum(sorted_max_exp >= deg)) for deg in range(degree + 1)
+        ]
+
+        def stack(column):
+            return np.concatenate(
+                [table[column] for table in self.jacobi_tables_by_axis], axis=-1
+            )[..., order]
+
+        self.stacked_alpha = stack(0)
+        # coefficient rows of the degrees 0..n, shape (n + 1, slots, 1)
+        self.stacked_shift = stack(1)[:, :, None]
+        self.stacked_tail = stack(2)[:, :, None]
+        self.stacked_prev = stack(3)[:, :, None]
+        self.stacked_dlinear_dcoord = 2.0 * self.stacked_shift
+        self.stacked_dlinear_dtail = self.stacked_tail - self.stacked_shift
+        # Row of basis function i in the flattened stacked table
+        # (degree, slot, point) -> (degree * num_stacked + slot, point)
+        offsets = np.cumsum(
+            [0] + [len(self.unique_alphas_by_axis[axis]) for axis in range(dimension)]
+        )
+        self.jacobi_rows_by_axis = [
+            self.multi_index_array[:, axis].astype(np.intp) * num_stacked
+            + position[offsets[axis] + self.alpha_slot_by_axis[axis]]
+            for axis in range(dimension)
+        ]
+
         self.exact_moments = np.zeros(self.num_basis, dtype=float)
         self.exact_moments[0] = 1.0
 
@@ -601,156 +674,213 @@ class SimplexBasis:
             tail_sums[axis] = barycentric[axis] + tail_sums[axis + 1]
         return barycentric, tail_sums
 
-    def _axis_jacobi_values(self, axis, coord, tail_sum):
-        """Vectorized evaluation of homogeneous Jacobi polynomials for all alphas on axis."""
-        alpha_vec, coeff_shifted, coeff_tail, coeff_prev = (
-            self.jacobi_tables_by_axis[axis]
-        )
+    def _linear_factor(self, deg, count, shifted, tail, out, scratch):
+        """out = c_shift * shifted + c_tail * tail on the first count slots."""
+        np.multiply(self.stacked_shift[deg, :count], shifted[:count], out=out)
+        np.multiply(self.stacked_tail[deg, :count], tail[:count], out=scratch)
+        out += scratch
+        return out
+
+    def _stacked_jacobi_values(self, barycentric, tail_sums):
+        """Homogeneous Jacobi values of all axes and alphas: (n + 1, slots, points).
+
+        values[k] = (c_shift (2 coord - tail) + c_tail tail) * values[k - 1]
+                    - (c_prev * tail^2) * values[k - 2]
+        Entries beyond the degree bound of a slot are left unset (never read).
+        """
+        coord = barycentric.take(self.stacked_axis, axis=0)
+        tail_sum = tail_sums.take(self.stacked_axis, axis=0)
         max_deg = self.degree
-        num_alphas = len(alpha_vec)
-        num_points = len(coord)
-        values = np.empty((max_deg + 1, num_alphas, num_points), dtype=float)
+        values = np.empty((max_deg + 1,) + coord.shape, dtype=float)
         values[0] = 1.0
         if max_deg >= 1:
-            values[1] = (alpha_vec[:, None] + 2.0) * coord[None, :] - tail_sum[None, :]
-
-        tail_squared = (tail_sum * tail_sum)[None, :]
-        shifted_coord = (2.0 * coord - tail_sum)[None, :]
-        tail_row = tail_sum[None, :]
+            values[1] = (self.stacked_alpha[:, None] + 2.0) * coord - tail_sum
+        if max_deg < 2:
+            return values
+        shifted_coord = 2.0 * coord - tail_sum
+        tail_squared = tail_sum * tail_sum
+        linear_buffer = np.empty(coord.shape, dtype=float)
+        scratch_buffer = np.empty(coord.shape, dtype=float)
         for deg in range(2, max_deg + 1):
-            linear_factor = (
-                coeff_shifted[deg][:, None] * shifted_coord
-                + coeff_tail[deg][:, None] * tail_row
+            count = self.stacked_count[deg]
+            if count == 0:
+                break
+            scratch = scratch_buffer[:count]
+            lin = self._linear_factor(
+                deg, count, shifted_coord, tail_sum, linear_buffer[:count], scratch
             )
-            values[deg] = (
-                linear_factor * values[deg - 1]
-                - coeff_prev[deg][:, None] * tail_squared * values[deg - 2]
-            )
+            out = values[deg, :count]
+            np.multiply(lin, values[deg - 1, :count], out=out)
+            np.multiply(self.stacked_prev[deg, :count], tail_squared[:count], out=scratch)
+            scratch *= values[deg - 2, :count]
+            out -= scratch
         return values
 
-    def _axis_jacobi_values_and_partials(self, axis, coord, tail_sum):
-        """Single-pass evaluation of (value, d/dcoord, d/dtail_sum) for all alphas on axis."""
-        alpha_vec, coeff_shifted, coeff_tail, coeff_prev = (
-            self.jacobi_tables_by_axis[axis]
-        )
-        max_deg = self.degree
-        num_alphas = len(alpha_vec)
-        num_points = len(coord)
-        values = np.empty((max_deg + 1, num_alphas, num_points), dtype=float)
-        dcoord = np.empty((max_deg + 1, num_alphas, num_points), dtype=float)
-        dtail = np.empty((max_deg + 1, num_alphas, num_points), dtype=float)
+    def _stacked_jacobi_values_and_partials(self, barycentric, tail_sums):
+        """Stacked (value, d/dcoord, d/dtail_sum) tables, each (n + 1, slots, points).
 
+        dcoord[k] = (dlin_dcoord * v[k-1] + lin * dcoord[k-1]) - (c_prev * tail^2) * dcoord[k-2]
+        dtail[k] = (dlin_dtail * v[k-1] + lin * dtail[k-1])
+                   - c_prev * ((2 tail) * v[k-2] + tail^2 * dtail[k-2])
+        """
+        coord = barycentric.take(self.stacked_axis, axis=0)
+        tail_sum = tail_sums.take(self.stacked_axis, axis=0)
+        max_deg = self.degree
+        shape = (max_deg + 1,) + coord.shape
+        values = np.empty(shape, dtype=float)
+        dcoord = np.empty(shape, dtype=float)
+        dtail = np.empty(shape, dtype=float)
         values[0] = 1.0
         dcoord[0] = 0.0
         dtail[0] = 0.0
         if max_deg >= 1:
-            values[1] = (alpha_vec[:, None] + 2.0) * coord[None, :] - tail_sum[None, :]
-            dcoord[1] = alpha_vec[:, None] + 2.0
+            alpha_col = self.stacked_alpha[:, None] + 2.0
+            values[1] = alpha_col * coord - tail_sum
+            dcoord[1] = alpha_col
             dtail[1] = -1.0
-
-        tail_squared = (tail_sum * tail_sum)[None, :]
-        two_tail = (2.0 * tail_sum)[None, :]
-        shifted_coord = (2.0 * coord - tail_sum)[None, :]
-        tail_row = tail_sum[None, :]
+        if max_deg < 2:
+            return values, dcoord, dtail
+        shifted_coord = 2.0 * coord - tail_sum
+        tail_squared = tail_sum * tail_sum
+        two_tail = 2.0 * tail_sum
+        linear_buffer = np.empty(coord.shape, dtype=float)
+        prev_buffer = np.empty(coord.shape, dtype=float)
+        scratch_buffer = np.empty(coord.shape, dtype=float)
+        inner_buffer = np.empty(coord.shape, dtype=float)
         for deg in range(2, max_deg + 1):
-            c_shift = coeff_shifted[deg][:, None]
-            c_tail = coeff_tail[deg][:, None]
-            c_prev = coeff_prev[deg][:, None]
-            linear_factor = c_shift * shifted_coord + c_tail * tail_row
-            dlinear_dcoord = 2.0 * c_shift
-            dlinear_dtail = c_tail - c_shift
-            prev_val = values[deg - 1]
-            prev2_val = values[deg - 2]
-            values[deg] = linear_factor * prev_val - c_prev * tail_squared * prev2_val
-            dcoord[deg] = (
-                dlinear_dcoord * prev_val
-                + linear_factor * dcoord[deg - 1]
-                - c_prev * tail_squared * dcoord[deg - 2]
+            count = self.stacked_count[deg]
+            if count == 0:
+                break
+            scratch = scratch_buffer[:count]
+            inner = inner_buffer[:count]
+            lin = self._linear_factor(
+                deg, count, shifted_coord, tail_sum, linear_buffer[:count], scratch
             )
-            dtail[deg] = (
-                dlinear_dtail * prev_val
-                + linear_factor * dtail[deg - 1]
-                - c_prev * (two_tail * prev2_val + tail_squared * dtail[deg - 2])
-            )
+            prev_tail = prev_buffer[:count]
+            np.multiply(self.stacked_prev[deg, :count], tail_squared[:count], out=prev_tail)
+            prev_val = values[deg - 1, :count]
+            out = values[deg, :count]
+            np.multiply(lin, prev_val, out=out)
+            np.multiply(prev_tail, values[deg - 2, :count], out=scratch)
+            out -= scratch
+            out = dcoord[deg, :count]
+            np.multiply(self.stacked_dlinear_dcoord[deg, :count], prev_val, out=out)
+            np.multiply(lin, dcoord[deg - 1, :count], out=scratch)
+            out += scratch
+            np.multiply(prev_tail, dcoord[deg - 2, :count], out=scratch)
+            out -= scratch
+            out = dtail[deg, :count]
+            np.multiply(self.stacked_dlinear_dtail[deg, :count], prev_val, out=out)
+            np.multiply(lin, dtail[deg - 1, :count], out=scratch)
+            out += scratch
+            np.multiply(two_tail[:count], values[deg - 2, :count], out=inner)
+            np.multiply(tail_squared[:count], dtail[deg - 2, :count], out=scratch)
+            inner += scratch
+            np.multiply(self.stacked_prev[deg, :count], inner, out=scratch)
+            out -= scratch
         return values, dcoord, dtail
 
-    def _axis_jacobi_second_order_jet(
-        self, axis, coord, coord_dir, tail_sum, tail_sum_dir
+    def _stacked_jacobi_second_order_jet(
+        self, barycentric, barycentric_dir, tail_sums, tail_sums_dir
     ):
-        """Vectorized 2nd-order Taylor jet (f, f', f'') for all alphas on axis."""
-        alpha_vec, coeff_shifted, coeff_tail, coeff_prev = (
-            self.jacobi_tables_by_axis[axis]
-        )
-        max_deg = self.degree
-        num_alphas = len(alpha_vec)
-        num_points = len(coord)
-        values = np.empty((max_deg + 1, num_alphas, num_points), dtype=float)
-        first_deriv = np.empty((max_deg + 1, num_alphas, num_points), dtype=float)
-        second_deriv = np.empty((max_deg + 1, num_alphas, num_points), dtype=float)
+        """Stacked 2nd-order Taylor jet (f, f', f'') tables along a direction.
 
+        first[k] = (lin' * v[k-1] + lin * f[k-1])
+                   - c_prev * ((tail^2)' * v[k-2] + tail^2 * f[k-2])
+        second[k] = ((2 lin') * f[k-1] + lin * s[k-1])
+                    - c_prev * (((tail^2)'' * v[k-2] + (2 (tail^2)') * f[k-2])
+                                + tail^2 * s[k-2])
+        with (tail^2)' = (2 tail) * tail', (tail^2)'' = (2 tail') * tail'.
+        """
+        coord = barycentric.take(self.stacked_axis, axis=0)
+        coord_dir = barycentric_dir.take(self.stacked_axis, axis=0)
+        tail_sum = tail_sums.take(self.stacked_axis, axis=0)
+        tail_sum_dir = tail_sums_dir.take(self.stacked_axis, axis=0)
+        max_deg = self.degree
+        shape = (max_deg + 1,) + coord.shape
+        values = np.empty(shape, dtype=float)
+        first_deriv = np.empty(shape, dtype=float)
+        second_deriv = np.empty(shape, dtype=float)
         values[0] = 1.0
         first_deriv[0] = 0.0
         second_deriv[0] = 0.0
         if max_deg >= 1:
-            alpha_col = alpha_vec[:, None] + 2.0
-            values[1] = alpha_col * coord[None, :] - tail_sum[None, :]
-            first_deriv[1] = alpha_col * coord_dir[None, :] - tail_sum_dir[None, :]
+            alpha_col = self.stacked_alpha[:, None] + 2.0
+            values[1] = alpha_col * coord - tail_sum
+            first_deriv[1] = alpha_col * coord_dir - tail_sum_dir
             second_deriv[1] = 0.0
-
-        tail_squared = (tail_sum * tail_sum)[None, :]
-        tail_squared_first_deriv = (2.0 * tail_sum * tail_sum_dir)[None, :]
-        tail_squared_second_deriv = (2.0 * tail_sum_dir * tail_sum_dir)[None, :]
-        shifted_coord = (2.0 * coord - tail_sum)[None, :]
-        shifted_coord_dir = (2.0 * coord_dir - tail_sum_dir)[None, :]
-        tail_row = tail_sum[None, :]
-        tail_dir_row = tail_sum_dir[None, :]
-
+        if max_deg < 2:
+            return values, first_deriv, second_deriv
+        shifted_coord = 2.0 * coord - tail_sum
+        shifted_coord_dir = 2.0 * coord_dir - tail_sum_dir
+        tail_squared = tail_sum * tail_sum
+        tail_squared_first_deriv = 2.0 * tail_sum * tail_sum_dir
+        two_tail_squared_first_deriv = 2.0 * tail_squared_first_deriv
+        tail_squared_second_deriv = 2.0 * tail_sum_dir * tail_sum_dir
+        linear_buffer = np.empty(coord.shape, dtype=float)
+        linear_dir_buffer = np.empty(coord.shape, dtype=float)
+        scratch_buffer = np.empty(coord.shape, dtype=float)
+        inner_buffer = np.empty(coord.shape, dtype=float)
         for deg in range(2, max_deg + 1):
-            c_shift = coeff_shifted[deg][:, None]
-            c_tail = coeff_tail[deg][:, None]
-            c_prev = coeff_prev[deg][:, None]
-            linear_factor = c_shift * shifted_coord + c_tail * tail_row
-            linear_factor_dir = c_shift * shifted_coord_dir + c_tail * tail_dir_row
+            count = self.stacked_count[deg]
+            if count == 0:
+                break
+            scratch = scratch_buffer[:count]
+            inner = inner_buffer[:count]
+            lin = self._linear_factor(
+                deg, count, shifted_coord, tail_sum, linear_buffer[:count], scratch
+            )
+            lin_dir = self._linear_factor(
+                deg, count, shifted_coord_dir, tail_sum_dir, linear_dir_buffer[:count], scratch
+            )
+            c_prev = self.stacked_prev[deg, :count]
+            prev_val = values[deg - 1, :count]
+            prev2_val = values[deg - 2, :count]
+            prev_first = first_deriv[deg - 1, :count]
+            prev2_first = first_deriv[deg - 2, :count]
+            tsq = tail_squared[:count]
+            tsq_first = tail_squared_first_deriv[:count]
 
-            values[deg] = (
-                linear_factor * values[deg - 1]
-                - c_prev * tail_squared * values[deg - 2]
-            )
-            first_deriv[deg] = (
-                linear_factor_dir * values[deg - 1]
-                + linear_factor * first_deriv[deg - 1]
-                - c_prev
-                * (
-                    tail_squared_first_deriv * values[deg - 2]
-                    + tail_squared * first_deriv[deg - 2]
-                )
-            )
-            second_deriv[deg] = (
-                2.0 * linear_factor_dir * first_deriv[deg - 1]
-                + linear_factor * second_deriv[deg - 1]
-                - c_prev
-                * (
-                    tail_squared_second_deriv * values[deg - 2]
-                    + 2.0 * tail_squared_first_deriv * first_deriv[deg - 2]
-                    + tail_squared * second_deriv[deg - 2]
-                )
-            )
+            out = values[deg, :count]
+            np.multiply(lin, prev_val, out=out)
+            np.multiply(c_prev, tsq, out=scratch)
+            scratch *= prev2_val
+            out -= scratch
+
+            out = first_deriv[deg, :count]
+            np.multiply(lin_dir, prev_val, out=out)
+            np.multiply(lin, prev_first, out=scratch)
+            out += scratch
+            np.multiply(tsq_first, prev2_val, out=inner)
+            np.multiply(tsq, prev2_first, out=scratch)
+            inner += scratch
+            np.multiply(c_prev, inner, out=scratch)
+            out -= scratch
+
+            out = second_deriv[deg, :count]
+            np.multiply(2.0, lin_dir, out=out)
+            out *= prev_first
+            np.multiply(lin, second_deriv[deg - 1, :count], out=scratch)
+            out += scratch
+            np.multiply(tail_squared_second_deriv[:count], prev2_val, out=inner)
+            np.multiply(two_tail_squared_first_deriv[:count], prev2_first, out=scratch)
+            inner += scratch
+            np.multiply(tsq, second_deriv[deg - 2, :count], out=scratch)
+            inner += scratch
+            np.multiply(c_prev, inner, out=scratch)
+            out -= scratch
         return values, first_deriv, second_deriv
 
     def evaluate_values(self, points):
         """Evaluate all Dubiner basis polynomials at points."""
         num_points = len(points)
         barycentric, tail_sums = self._barycentric_and_tail_sums(points)
+        table = self._stacked_jacobi_values(barycentric, tail_sums).reshape(-1, num_points)
         values = np.repeat(
             self.normalization_factors[:, None], num_points, axis=1
         )
         for axis in range(self.dimension):
-            table = self._axis_jacobi_values(
-                axis, barycentric[axis], tail_sums[axis]
-            )
-            values *= table[
-                self.multi_index_array[:, axis], self.alpha_slot_by_axis[axis]
-            ]
+            values *= table.take(self.jacobi_rows_by_axis[axis], axis=0)
         return values
 
     def evaluate_values_and_gradients(self, points):
@@ -763,15 +893,17 @@ class SimplexBasis:
         factor_values_by_axis = []
         factor_dcoord_by_axis = []
         factor_dtail_by_axis = []
+        val_tab, dcoord_tab, dtail_tab = self._stacked_jacobi_values_and_partials(
+            barycentric, tail_sums
+        )
+        val_tab = val_tab.reshape(-1, num_points)
+        dcoord_tab = dcoord_tab.reshape(-1, num_points)
+        dtail_tab = dtail_tab.reshape(-1, num_points)
         for axis in range(self.dimension):
-            slots = self.alpha_slot_by_axis[axis]
-            exponents = self.multi_index_array[:, axis]
-            val_tab, dcoord_tab, dtail_tab = self._axis_jacobi_values_and_partials(
-                axis, barycentric[axis], tail_sums[axis]
-            )
-            factor_values_by_axis.append(val_tab[exponents, slots])
-            factor_dcoord_by_axis.append(dcoord_tab[exponents, slots])
-            factor_dtail_by_axis.append(dtail_tab[exponents, slots])
+            rows = self.jacobi_rows_by_axis[axis]
+            factor_values_by_axis.append(val_tab.take(rows, axis=0))
+            factor_dcoord_by_axis.append(dcoord_tab.take(rows, axis=0))
+            factor_dtail_by_axis.append(dtail_tab.take(rows, axis=0))
 
         values = np.repeat(
             self.normalization_factors[:, None], num_points, axis=1
@@ -851,42 +983,65 @@ class SimplexBasis:
                 barycentric_dir[axis] + tail_sums_dir[axis + 1]
             )
 
-        prod_val = np.repeat(
-            self.normalization_factors[:, None], num_points, axis=1
+        # Product rule over the axes, starting from val = normalization and
+        # first = second = 0:
+        #   val <- val * f
+        #   first <- val * f' + first * f
+        #   second <- (val * f'' + (2 * first) * f') + second * f
+        # The buffers are updated in place in exactly this order, so every
+        # number rounds as in the plain expressions. The zero terms of the
+        # first axis are left out (same values; only the sign of an exact
+        # zero can differ).
+        norm_col = self.normalization_factors[:, None]
+        prod_val = None
+        prod_first = None
+        prod_second = None
+        scratch = None
+        val_tab, first_tab, second_tab = self._stacked_jacobi_second_order_jet(
+            barycentric, barycentric_dir, tail_sums, tail_sums_dir
         )
-        prod_first = np.zeros((self.num_basis, num_points), dtype=float)
-        prod_second = np.zeros((self.num_basis, num_points), dtype=float)
-
+        val_tab = val_tab.reshape(-1, num_points)
+        first_tab = first_tab.reshape(-1, num_points)
+        second_tab = second_tab.reshape(-1, num_points)
         for axis in range(self.dimension):
-            slots = self.alpha_slot_by_axis[axis]
-            exponents = self.multi_index_array[:, axis]
-            val_tab, first_tab, second_tab = self._axis_jacobi_second_order_jet(
-                axis,
-                barycentric[axis],
-                barycentric_dir[axis],
-                tail_sums[axis],
-                tail_sums_dir[axis],
-            )
-            factor_val = val_tab[exponents, slots]
-            factor_first = first_tab[exponents, slots]
-            factor_second = second_tab[exponents, slots]
-
-            next_val = prod_val * factor_val
-            next_first = prod_val * factor_first + prod_first * factor_val
-            next_second = (
-                prod_val * factor_second
-                + 2.0 * prod_first * factor_first
-                + prod_second * factor_val
-            )
-            prod_val = next_val
-            prod_first = next_first
-            prod_second = next_second
+            rows = self.jacobi_rows_by_axis[axis]
+            factor_val = val_tab.take(rows, axis=0)
+            factor_first = first_tab.take(rows, axis=0)
+            factor_second = second_tab.take(rows, axis=0)
+            if prod_val is None:
+                prod_val = norm_col * factor_val
+                prod_first = norm_col * factor_first
+                prod_second = norm_col * factor_second
+                scratch = np.empty_like(prod_val)
+                continue
+            factor_second *= prod_val
+            np.multiply(2.0, prod_first, out=scratch)
+            scratch *= factor_first
+            factor_second += scratch
+            np.multiply(prod_second, factor_val, out=scratch)
+            factor_second += scratch
+            factor_first *= prod_val
+            np.multiply(prod_first, factor_val, out=scratch)
+            factor_first += scratch
+            prod_val *= factor_val
+            prod_first = factor_first
+            prod_second = factor_second
         return prod_val, prod_first, prod_second
 
     def boundary_distance(self, points):
         """Minimum barycentric coordinate (> 0 strictly interior, <= 0 on/outside)."""
         first_bary = 1.0 - np.sum(points, axis=1)
         return float(min(float(first_bary.min()), float(points.min())))
+
+    def boundary_penalty_vanishes(self, points, target_margin):
+        """True if no barycentric coordinate is below target_margin.
+
+        Then every outside distance in boundary_exponential_penalty is 0 and
+        all its values are exactly 0.
+        """
+        if float(np.max(np.sum(points, axis=1) - (1.0 - target_margin))) > 0.0:
+            return False
+        return bool(float(np.max(target_margin - points)) <= 0.0)
 
     def boundary_exponential_penalty(self, points, target_margin, tau):
         """Return (values, gradients, exact_hessians) of sum over faces exp(a / tau) - 1 - a / tau, a = margin - u_j > 0 for the barycentric coordinates u_j."""
@@ -1094,9 +1249,14 @@ class SymmetricBasis:
         self._active_indices = None
         self._use_sparse = False
         self._sparse_proj = None
+        self._dense_projection = None
+        # Projected basis values of the last few point sets (key: the bytes of
+        # the points). The LM solver evaluates the values at a trial point and,
+        # if the step is accepted, values and gradients at the same point, then
+        # the second-order jet there; the projection of the values is done once.
+        self._value_cache = []
 
         if self.group_order == 1:
-            self.projection_matrix = np.eye(base_basis.num_basis, dtype=float)
             self.num_basis = base_basis.num_basis
             self.exact_moments = base_basis.exact_moments.copy()
             return
@@ -1163,7 +1323,6 @@ class SymmetricBasis:
             dtype=float,
         )
         self.num_basis = row_count
-        self.projection_matrix = full_sparse.toarray()
         self.exact_moments = full_sparse @ base_basis.exact_moments
 
         active_cols = np.flatnonzero(np.diff(full_sparse.tocsc().indptr) > 0)
@@ -1172,6 +1331,7 @@ class SymmetricBasis:
             self._sparse_proj = full_sparse[:, active_cols].tocsr()
         else:
             self._sparse_proj = full_sparse
+        self._full_sparse_proj = full_sparse
         self._use_sparse = True
 
     def _init_simplex_degree_blocks(self, base_basis, group_transforms):
@@ -1230,12 +1390,22 @@ class SymmetricBasis:
             dtype=float,
         )
         self.num_basis = row_cursor
-        self.projection_matrix = full_sparse.toarray()
         self.exact_moments = full_sparse @ base_basis.exact_moments
+        self._full_sparse_proj = full_sparse
         density = full_sparse.nnz / float(max(1, row_cursor * base_basis.num_basis))
         if density < 0.35:
             self._sparse_proj = full_sparse
             self._use_sparse = True
+
+    @property
+    def projection_matrix(self):
+        """Materialize the full dense projection only when explicitly needed."""
+        if self._dense_projection is None:
+            if self.group_order == 1:
+                self._dense_projection = np.eye(self.num_basis, dtype=float)
+            else:
+                self._dense_projection = self._full_sparse_proj.toarray()
+        return self._dense_projection
 
     def _project(self, matrix):
         if self._use_sparse:
@@ -1249,11 +1419,33 @@ class SymmetricBasis:
             self.base_basis, "_evaluate_values_buffered", self.base_basis.evaluate_values
         )
         if self._active_indices is not None:
-            return self._project(eval_fn(points, active_indices=self._active_indices))
-        return self._project(eval_fn(points))
+            values = self._project(eval_fn(points, active_indices=self._active_indices))
+        else:
+            values = self._project(eval_fn(points))
+        self._store_values(points, values)
+        return values
 
-    def evaluate_values_and_gradients(self, points):
+    def _cached_values(self, points):
+        """Projected values at exactly these points if still cached, else None.
+
+        A deterministic function of the points, so a cached array equals a
+        fresh evaluation bit for bit. Callers must not modify it.
+        """
+        key = points.tobytes()
+        for cached_shape, cached_key, cached_values in self._value_cache:
+            if cached_shape == points.shape and cached_key == key:
+                return cached_values
+        return None
+
+    def _store_values(self, points, values):
+        self._value_cache.insert(0, (points.shape, points.tobytes(), values))
+        del self._value_cache[4:]
+
+    def evaluate_values_and_gradients(self, points, *, copy=True):
+        """Evaluate the basis; with copy=False, identity results may borrow workspace."""
         if self.group_order == 1:
+            if not copy and self.domain == "cube":
+                return self.base_basis._evaluate_values_and_gradients_buffered(points)
             return self.base_basis.evaluate_values_and_gradients(points)
         eval_fn = getattr(
             self.base_basis,
@@ -1264,7 +1456,10 @@ class SymmetricBasis:
             base_vals, base_grads = eval_fn(points, active_indices=self._active_indices)
         else:
             base_vals, base_grads = eval_fn(points)
-        values = self._project(base_vals)
+        values = self._cached_values(points)
+        if values is None:
+            values = self._project(base_vals)
+            self._store_values(points, values)
         gradients = np.empty((self.dimension, self.num_basis, len(points)), dtype=float)
         for axis in range(self.dimension):
             gradients[axis] = self._project(base_grads[axis])
@@ -1283,8 +1478,15 @@ class SymmetricBasis:
             base_val, base_first, base_second = (
                 self.base_basis.evaluate_second_order_jet(points, directions)
             )
+        # On the simplex the value part of the jet is computed exactly like
+        # the basis values (same recurrence and product order), so a cached
+        # projection of the values can stand in for it. (The Legendre jet of
+        # the cube rounds its values differently.)
+        values = self._cached_values(points) if self.domain == "simplex" else None
+        if values is None:
+            values = self._project(base_val)
         return (
-            self._project(base_val),
+            values,
             self._project(base_first),
             self._project(base_second),
         )
@@ -1368,6 +1570,24 @@ def _group_images(point, group_transforms):
 
 
 _STACKED_TRANSFORMS = []
+
+
+def unique_row_indices(rows):
+    """First index of every distinct row, in lexicographic order of the rows.
+
+    The same indices as np.unique(rows, axis=0, return_index=True)[1] (a
+    stable sort of the rows compared column by column, then the first row of
+    every run of equal rows), but with np.lexsort instead of a sort of
+    structured records, which is much faster.
+    """
+    if len(rows) == 0:
+        return np.zeros(0, dtype=np.intp)
+    order = np.lexsort(rows.T[::-1])
+    sorted_rows = rows[order]
+    first = np.empty(len(rows), dtype=bool)
+    first[0] = True
+    np.any(sorted_rows[1:] != sorted_rows[:-1], axis=1, out=first[1:])
+    return order[first]
 
 
 def _stacked_transforms(group_transforms):
@@ -1907,10 +2127,19 @@ def _fill_square_gaps(theta, deficit, orbit_size, grid=161):
     off_centre = np.hypot(candidates[:, 0] - centre[0], candidates[:, 1] - centre[1]) > 1e-9
     candidates = candidates[off_centre]
     wall = 2.0 * np.min(np.minimum(candidates, math.pi - candidates), axis=1)
+    # Distance of every candidate to the nearest point so far, updated with
+    # the points of each new orbit only (the minimum is exact, so the result
+    # is the same as recomputing it from all points).
+    nearest = np.full(len(candidates), np.inf)
+    num_seen = 0
     for _ in range(deficit // orbit_size):
-        current = np.array(points)
-        distance = np.sqrt(((candidates[:, None, :] - current[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
-        distance = np.minimum(distance, wall)
+        added = np.array(points[num_seen:])
+        num_seen = len(points)
+        nearest = np.minimum(
+            nearest,
+            np.sqrt(((candidates[:, None, :] - added[None, :, :]) ** 2).sum(axis=2)).min(axis=1),
+        )
+        distance = np.minimum(nearest, wall)
         best = candidates[int(np.argmax(distance))]
         dx = best[0] - centre[0]
         dy = best[1] - centre[1]
@@ -2332,9 +2561,7 @@ def build_cube_equilibrium_start(
             raw_points @ transform.linear.T + transform.translation[None, :]
         )
     raw_points = np.vstack(closed_clouds)
-    _, unique_indices = np.unique(
-        np.round(raw_points, decimals=6), axis=0, return_index=True
-    )
+    unique_indices = unique_row_indices(np.round(raw_points, decimals=6))
     raw_points = raw_points[unique_indices]
 
     if norm_order > 0.0:
@@ -2646,9 +2873,7 @@ def build_simplex_equilibrium_start(
                 cloud @ transform.linear.T + transform.translation[None, :]
             )
         full_cloud = np.vstack(closed_clouds)
-        _, unique_indices = np.unique(
-            np.round(full_cloud, decimals=5), axis=0, return_index=True
-        )
+        unique_indices = unique_row_indices(np.round(full_cloud, decimals=5))
         full_cloud = full_cloud[unique_indices]
         orbs = cluster_points_into_orbits(full_cloud, group_transforms, tol=1e-4)
         orbs.sort(key=lambda orb: centroid_distance(orb.initial_point))
@@ -2815,6 +3040,9 @@ class OrbitLayout:
             self.groups.append(
                 (dof, np.asarray(indices, dtype=np.intp), np.stack(bases), columns)
             )
+        self.spatial_columns = np.setdiff1d(
+            np.arange(self.num_unknowns), self.weight_columns
+        )
 
 
 _ORBIT_LAYOUT_CACHE = []
@@ -2840,9 +3068,23 @@ def orbit_layout(orbits):
     return layout
 
 
+_DECODE_CACHE = []
+
+
 def decode_orbit_representatives(orbits, param_vector):
-    """Decode flat parameter vector into (representatives, weights, weight_sqrts, sizes)."""
+    """Decode flat parameter vector into (representatives, weights, weight_sqrts, sizes).
+
+    The LM solver decodes the same trial vector several times (boundary
+    distance, moment residual, boundary penalty); the last few results are
+    kept (key: the orbit layout and the bytes of the vector). The decoding is
+    a deterministic function of these, so a cached result equals a fresh one
+    bit for bit. Callers must not modify the returned arrays.
+    """
     layout = orbit_layout(orbits)
+    key = param_vector.tobytes()
+    for cached_layout, cached_key, cached_result in _DECODE_CACHE:
+        if cached_layout is layout and cached_key == key:
+            return cached_result
     representatives = layout.origins.copy()
     for dof, indices, bases, columns in layout.groups:
         coords = param_vector[columns]
@@ -2851,7 +3093,10 @@ def decode_orbit_representatives(orbits, param_vector):
         representatives[indices] += shift
     weight_sqrts = param_vector[layout.weight_columns].astype(float)
     orbit_weights = weight_sqrts * weight_sqrts
-    return representatives, orbit_weights, weight_sqrts, layout.sizes.copy()
+    result = (representatives, orbit_weights, weight_sqrts, layout.sizes.copy())
+    _DECODE_CACHE.insert(0, (layout, key, result))
+    del _DECODE_CACHE[4:]
+    return result
 
 
 def assemble_orbit_jacobian(orbits, basis_values, basis_grads, spatial_scale, weight_scale):
@@ -2859,28 +3104,46 @@ def assemble_orbit_jacobian(orbits, basis_values, basis_grads, spatial_scale, we
 
     The spatial columns of orbit i are spatial_scale[i] * grad^T U_i (U_i the
     basis of its fixed subspace), its weight column is weight_scale[i] times
-    the basis values at the representative.
+    the basis values at the representative. Pass None for weight_scale to
+    assemble only the spatial columns, in their original order.
     """
     layout = orbit_layout(orbits)
     num_rows = basis_values.shape[0]
-    jacobian = np.empty((num_rows, layout.num_unknowns), dtype=float)
+    if weight_scale is None:
+        jacobian = np.empty((num_rows, len(layout.spatial_columns)), order="F")
+    else:
+        jacobian = np.empty((num_rows, layout.num_unknowns), dtype=float)
     dimension = basis_grads.shape[0]
+    # Target at most one million floats per gathered gradient block. Each orbit
+    # still uses the same multiply and accumulation order.
+    chunk = max(1, (1 << 20) // max(1, num_rows * dimension))
     for dof, indices, bases, columns in layout.groups:
-        if dof == 1:
-            # Same rounding as the per-orbit product grad^T @ basis.
-            block = basis_grads[0][:, indices] * bases[:, 0, 0][None, :]
-            for axis in range(1, dimension):
-                block += basis_grads[axis][:, indices] * bases[:, axis, 0][None, :]
-            block *= spatial_scale[indices][None, :]
-            jacobian[:, columns[:, 0]] = block
-            continue
-        # (k, rows, d) @ (k, d, dof): rounds like the per-orbit grad^T @ basis
-        grads = np.ascontiguousarray(basis_grads[:, :, indices].transpose(2, 1, 0))
-        block = np.matmul(grads, bases)
-        block *= spatial_scale[indices][:, None, None]
-        for col in range(dof):
-            jacobian[:, columns[:, col]] = block[:, :, col].T
-    jacobian[:, layout.weight_columns] = basis_values * weight_scale[None, :]
+        if weight_scale is None:
+            columns = columns - np.searchsorted(layout.weight_columns, columns)
+        for start in range(0, len(indices), chunk):
+            batch = slice(start, start + chunk)
+            batch_indices = indices[batch]
+            batch_bases = bases[batch]
+            scales = spatial_scale[batch_indices]
+            if dof == 1:
+                block = basis_grads[0][:, batch_indices] * batch_bases[:, 0, 0]
+                for axis in range(1, dimension):
+                    block += basis_grads[axis][:, batch_indices] * batch_bases[:, axis, 0]
+                block *= scales
+                jacobian[:, columns[batch, 0]] = block
+            else:
+                grads = np.ascontiguousarray(
+                    basis_grads[:, :, batch_indices].transpose(2, 1, 0)
+                )
+                block = np.matmul(grads, batch_bases)
+                block *= scales[:, None, None]
+                jacobian[:, columns[batch]] = block.transpose(1, 0, 2)
+    if weight_scale is not None:
+        for start in range(0, layout.num_orbits, chunk):
+            batch = slice(start, start + chunk)
+            jacobian[:, layout.weight_columns[batch]] = (
+                basis_values[:, batch] * weight_scale[batch]
+            )
     return jacobian
 
 
@@ -2899,7 +3162,7 @@ def evaluate_residual_and_jacobian(sym_basis, orbits, param_vector):
         decode_orbit_representatives(orbits, param_vector)
     )
     basis_values, basis_grads = sym_basis.evaluate_values_and_gradients(
-        representatives
+        representatives, copy=False
     )
     total_orbit_weights = orbit_sizes * orbit_weights
     residual = basis_values @ total_orbit_weights - sym_basis.exact_moments
@@ -2974,6 +3237,10 @@ def evaluate_boundary_penalty(
     representatives, _, _, orbit_sizes = decode_orbit_representatives(
         orbits, param_vector
     )
+    if sym_basis.base_basis.boundary_penalty_vanishes(representatives, target_margin):
+        # every node is inside by the margin: all penalty values are exactly 0
+        zeros = np.zeros(len(param_vector), dtype=float)
+        return 0.0, zeros, []
     tau = 1.0 / float((sym_basis.degree + 1) ** 2)
     values, rep_grads, rep_hessians = (
         sym_basis.base_basis.boundary_exponential_penalty(representatives, target_margin, tau)
@@ -3025,7 +3292,7 @@ def polish_minimum_norm_gauss_newton(
             decode_orbit_representatives(orbits, params)
         )
         basis_values, basis_grads = sym_basis.evaluate_values_and_gradients(
-            representatives
+            representatives, copy=False
         )
         total_orbit_weights = orbit_sizes * orbit_weights
 
@@ -3133,6 +3400,52 @@ def weight_square_null_direction(orbits, params, jacobian, gram=None):
     return -projected / size
 
 
+LOCAL_MIN_WINDOW = 10
+LOCAL_MIN_Q = 1e-3
+
+
+def relative_moment_gradient_below(
+    jacobian, moment_gradient, normal_matrix, moment_norm, power_steps=15
+):
+    """True if q = |J^T r| / (sigma_max(J) |r|) < LOCAL_MIN_Q.
+
+    The column norms of J bound sigma_max: max_j |J e_j| <= sigma_max <=
+    |J|_F, both read from the diagonal of J^T J. Only when the two bounds do
+    not decide, sigma_max is estimated by a deterministic power iteration from
+    the vector of ones; it can only underestimate sigma_max, which makes q
+    larger and the local minimum test more cautious.
+    """
+    gradient_norm = float(np.linalg.norm(moment_gradient))
+    column_sq = np.diag(normal_matrix)
+    sigma_low = math.sqrt(float(np.max(column_sq)))
+    sigma_high = math.sqrt(float(np.sum(column_sq)))
+    if gradient_norm >= LOCAL_MIN_Q * sigma_high * moment_norm:
+        return False
+    if gradient_norm < LOCAL_MIN_Q * sigma_low * moment_norm:
+        return True
+    vector = np.ones(jacobian.shape[1])
+    sigma_sq = 0.0
+    for _ in range(power_steps):
+        image = jacobian.T @ (jacobian @ vector)
+        image_norm = float(np.linalg.norm(image))
+        if image_norm == 0.0:
+            break
+        sigma_sq = image_norm / float(np.linalg.norm(vector))
+        vector = image / image_norm
+    sigma_est = max(math.sqrt(sigma_sq), sigma_low)
+    return gradient_norm < LOCAL_MIN_Q * sigma_est * moment_norm
+
+
+def local_minimum_detected(history):
+    """True if the last LOCAL_MIN_WINDOW + 1 entries (r, q < LOCAL_MIN_Q) show a local minimum."""
+    if len(history) <= LOCAL_MIN_WINDOW:
+        return False
+    window = history[-(LOCAL_MIN_WINDOW + 1):]
+    if window[-1][0] <= 0.99 * window[0][0]:
+        return False
+    return all(below for _, below in window)
+
+
 def solve_geodesic_levenberg_marquardt(
     sym_basis,
     orbits,
@@ -3147,6 +3460,8 @@ def solve_geodesic_levenberg_marquardt(
     phase_label="P1",
     verbose=False,
     weight_norm_direction=False,
+    local_minimum_stop=False,
+    info=None,
 ):
     """Analytic geodesic-accelerated Cholesky LM with delayed gratification and bold uphill.
 
@@ -3155,6 +3470,14 @@ def solve_geodesic_levenberg_marquardt(
     first tries an added descent direction of sum(w^2) projected onto the null
     space of the moment Jacobian: it does not change the moments to first order
     and does not enter the cost or the reported residual.
+
+    With local_minimum_stop the run ends early when it sits in a local minimum
+    of the moment residual: over the last LOCAL_MIN_WINDOW iterations the
+    residual r fell by less than 1 % and the relative moment gradient
+    q = |J^T r| / (sigma_max(J) |r|) stayed below LOCAL_MIN_Q. At a regular
+    root r lies in the range of J and q is not small; q -> 0 with r > 0 means
+    that r lies in the left null space of J, so no step reduces r to first
+    order. info["local_minimum"] is set to True then.
     """
     params = initial_params.copy()
     residual, jacobian, representatives = evaluate_residual_and_jacobian(
@@ -3181,6 +3504,9 @@ def solve_geodesic_levenberg_marquardt(
     geodesic_active = (
         (moment_norm < geodesic_threshold) if geodesic_threshold > 0.0 else True
     )
+    local_min_history = []
+    if info is not None:
+        info["local_minimum"] = False
 
     def _eval_trial_step(candidate_step):
         cand_step = candidate_step
@@ -3228,6 +3554,24 @@ def solve_geodesic_levenberg_marquardt(
                 orbits, params, jacobian, gram=normal_matrix
             )
         gradient = jacobian.T @ residual
+        if local_minimum_stop and moment_norm > 1e-10:
+            local_min_history.append(
+                (
+                    moment_norm,
+                    relative_moment_gradient_below(
+                        jacobian, gradient, normal_matrix, moment_norm
+                    ),
+                )
+            )
+            if local_minimum_detected(local_min_history):
+                if info is not None:
+                    info["local_minimum"] = True
+                if verbose:
+                    log_message(
+                        f"{phase_label} it={iteration:3d} local minimum: "
+                        f"mom_res={moment_norm:.3e}"
+                    )
+                break
         if penalty_grad is not None:
             gradient = gradient + penalty_grad
             for blk_off, blk_dof, hess_block in penalty_hessian_blocks:
@@ -3405,6 +3749,203 @@ def solve_geodesic_levenberg_marquardt(
     return best_moment_norm, best_boundary_dist, steps_taken, best_params
 
 
+def evaluate_variable_projection(sym_basis, orbits, param_vector):
+    """Weights by linear least squares at fixed nodes, projected residual and Jacobian.
+
+    At fixed nodes the moments are linear in the node weights: A w = b with
+    A[:, i] = size_i * phi(x_i). The weights are the basic least-squares
+    solution (QR with column pivoting, numerical rank), the residual is
+    r = A w - b = -(I - Q Q^T) b, and the Jacobian with respect to the spatial
+    unknowns is Kaufman's approximation (I - Q Q^T) dA/dx w (Golub and Pereyra,
+    1973; Kaufman, 1975). Also returns the sensitivity -A^+ dA/dx w of the
+    weights. The weight entries of param_vector are ignored.
+    """
+    layout = orbit_layout(orbits)
+    representatives, _, _, orbit_sizes = decode_orbit_representatives(
+        orbits, param_vector
+    )
+    basis_values, basis_grads = sym_basis.evaluate_values_and_gradients(
+        representatives, copy=False
+    )
+    design = basis_values * orbit_sizes[None, :]
+    q_factor, r_factor, pivots = qr(
+        design, mode="economic", pivoting=True, check_finite=False
+    )
+    diag = np.abs(np.diag(r_factor))
+    rank = int(np.sum(diag > 1e-12 * (float(diag[0]) + 1e-300)))
+    q_rank = q_factor[:, :rank]
+    r_rank = r_factor[:rank, :rank]
+    coefficients = solve_triangular(
+        r_rank, q_rank.T @ sym_basis.exact_moments, lower=False, check_finite=False
+    )
+    weights = np.zeros(layout.num_orbits, dtype=float)
+    weights[pivots[:rank]] = coefficients
+    residual = design @ weights - sym_basis.exact_moments
+    del design
+    spatial_jacobian = assemble_orbit_jacobian(
+        orbits, basis_values, basis_grads, orbit_sizes * weights, None
+    )
+    del basis_values, basis_grads
+    projected = q_rank.T @ spatial_jacobian
+    jacobian = q_rank @ projected
+    np.subtract(spatial_jacobian, jacobian, out=jacobian)
+    del spatial_jacobian, q_rank, q_factor
+    sensitivity = np.zeros((layout.num_orbits, len(layout.spatial_columns)), dtype=float)
+    sensitivity[pivots[:rank]] = -solve_triangular(
+        r_rank, projected, lower=False, check_finite=False
+    )
+    return residual, jacobian, weights, sensitivity, layout.spatial_columns, representatives
+
+
+def params_with_weights(orbits, param_vector, weights, floor):
+    """Copy of param_vector whose weight entries are sqrt(max(w, floor))."""
+    layout = orbit_layout(orbits)
+    params = param_vector.copy()
+    params[layout.weight_columns] = np.sqrt(np.maximum(weights, floor))
+    return params
+
+
+def solve_variable_projection_lm(
+    sym_basis,
+    orbits,
+    initial_params,
+    max_steps=250,
+    stagnation_window=30,
+    initial_damping=0.25,
+    penalty_margin=0.0,
+    penalty_weight=25.0,
+    negative_weight_penalty=1.0,
+    verbose=False,
+):
+    """Levenberg-Marquardt on the node coordinates only (variable projection).
+
+    The weights follow the nodes as the least-squares solution of the linear
+    moment system (see evaluate_variable_projection). The cost is
+    0.5 |r|^2 + boundary penalty + 0.5 c^2 sum min(w_i / w_ref, 0)^2 with
+    w_ref the mean node weight, so that negative weights are pushed back to 0
+    (c = negative_weight_penalty, 0 switches it off). Returns the best moment
+    residual, boundary distance, steps, and the parameter vector with the
+    weight entries set to sqrt(max(w, small floor)).
+    """
+    layout = orbit_layout(orbits)
+    total_nodes = float(np.sum(layout.sizes))
+    params = initial_params.copy()
+    full_to_spatial = np.full(layout.num_unknowns, -1, dtype=np.intp)
+
+    def _evaluate(trial):
+        residual, jacobian, weights, sensitivity, spatial_columns, reps = (
+            evaluate_variable_projection(sym_basis, orbits, trial)
+        )
+        trial_with_w = params_with_weights(orbits, trial, weights, 0.0)
+        penalty_cost, penalty_grad, penalty_blocks = evaluate_boundary_penalty(
+            sym_basis, orbits, trial_with_w, penalty_margin, penalty_weight
+        )
+        node_sum = float(np.sum(layout.sizes * weights))
+        weight_ref = abs(node_sum) / total_nodes + 1e-300
+        negative = np.minimum(weights, 0.0) / weight_ref
+        rows = residual
+        rows_jacobian = jacobian
+        if negative_weight_penalty > 0.0 and float(negative.min()) < 0.0:
+            active = negative < 0.0
+            # Every node of an orbit counts: scale by sqrt(size)
+            row_scale = negative_weight_penalty * np.sqrt(layout.sizes[active])
+            rows = np.concatenate([residual, row_scale * negative[active]])
+            rows_jacobian = np.vstack(
+                [jacobian, (row_scale / weight_ref)[:, None] * sensitivity[active]]
+            )
+        moment_norm = float(np.linalg.norm(residual))
+        cost = 0.5 * float(np.dot(rows, rows)) + penalty_cost
+        bdist = sym_basis.base_basis.boundary_distance(reps)
+        return {
+            "rows": rows,
+            "jac": rows_jacobian,
+            "weights": weights,
+            "cols": spatial_columns,
+            "pen_grad": penalty_grad,
+            "pen_blocks": penalty_blocks,
+            "moment_norm": moment_norm,
+            "cost": cost,
+            "bdist": bdist,
+            "min_weight": float(weights.min()),
+        }
+
+    state = _evaluate(params)
+    full_to_spatial[state["cols"]] = np.arange(len(state["cols"]))
+    damping = initial_damping
+    history = []
+    steps_taken = 0
+    for iteration in range(1, max_steps + 1):
+        steps_taken = iteration
+        if (
+            state["moment_norm"] < 1e-13
+            and state["bdist"] > 0.0
+            and state["min_weight"] > 0.0
+        ):
+            break
+        jac = state["jac"]
+        normal = lower_gram_matrix(jac)
+        gradient = jac.T @ state["rows"]
+        del jac
+        if state["pen_grad"] is not None:
+            gradient = gradient + state["pen_grad"][state["cols"]]
+            for blk_off, blk_dof, hess_block in state["pen_blocks"]:
+                start = full_to_spatial[blk_off]
+                normal[start : start + blk_dof, start : start + blk_dof] += hess_block
+        raw_diag = np.diag(normal).copy()
+        diag_scale = np.maximum(raw_diag, 0.0) + 1e-12 * (float(np.max(raw_diag)) + 1e-300)
+        accepted = False
+        for _ in range(12):
+            damped = normal.copy(order="F")
+            damped[np.diag_indices_from(damped)] += damping * diag_scale
+            try:
+                factor = cho_factor(damped, lower=True, overwrite_a=True, check_finite=False)
+            except np.linalg.LinAlgError:
+                del damped
+                damping = min(damping * 5.0, 1e10)
+                continue
+            step = cho_solve(factor, -gradient, check_finite=False)
+            del factor, damped
+            trial = params.copy()
+            trial[state["cols"]] += step
+            trial_reps, _, _, _ = decode_orbit_representatives(orbits, trial)
+            if not np.all(np.isfinite(trial_reps)):
+                damping = min(damping * 5.0, 1e10)
+                continue
+            if sym_basis.base_basis.boundary_distance(trial_reps) < -0.35:
+                damping = min(damping * 5.0, 1e10)
+                continue
+            trial_state = _evaluate(trial)
+            if math.isfinite(trial_state["cost"]) and trial_state["cost"] < state["cost"]:
+                params = trial
+                state = trial_state
+                del trial_state
+                damping = max(damping / 3.0, 1e-13)
+                accepted = True
+                break
+            del trial_state
+            damping = min(damping * 5.0, 1e10)
+        del normal
+        # Every accepted step strictly lowers the cost, so state is the best.
+        history.append(state["moment_norm"])
+        if verbose and (iteration <= 5 or iteration % 10 == 0):
+            log_message(
+                f"VP it={iteration:3d} mom_res={state['moment_norm']:.3e} "
+                f"bdist={state['bdist']:+.3e} min_w={state['min_weight']:+.2e} lam={damping:.1e}"
+            )
+        if not accepted:
+            break
+        if len(history) >= stagnation_window:
+            prev = history[-stagnation_window]
+            if history[-1] > 0.99 * prev and damping > 1e-2:
+                break
+            if history[-1] > 0.998 * prev and history[-1] > 1e-10:
+                break
+    weights = state["weights"]
+    floor = 1e-6 * float(np.sum(layout.sizes * np.abs(weights))) / total_nodes
+    out_params = params_with_weights(orbits, params, weights, floor)
+    return state["moment_norm"], state["bdist"], steps_taken, out_params, state["min_weight"]
+
+
 def _build_solution_if_positive(
     sym_basis, orbits, params, moment_residual, boundary_distance, quality
 ):
@@ -3489,27 +4030,20 @@ def _pull_and_polish_interior(sym_basis, orbits, start_params, start_bdist, verb
     return None
 
 
-def solve_from_single_start(sym_basis, orbits, verbose=False):
-    """Run PI-preferred / PO-fallback solve on one orbit initialization.
+def _stage_a(sym_basis, orbits, stage_a_params, label, verbose, local_minimum_stop=True):
+    """Stage A from stage_a_params: penalised geodesic LM, then pull and polish.
 
-    Stage A: geodesic LM from the interior start with the boundary penalty
-    (zero cost inside, exponential growth outside, see evaluate_boundary_penalty),
-    so nodes glide along faces instead of slamming into a hard wall or escaping
-    into a deep PO basin. If A ends near a rule with nodes on or just beyond the
-    boundary: pull inside with the same penalty at a small margin, then
-    penalty-free interior polish and minimum-norm Gauss-Newton.
-    Stage B (if A did not reach PI): free geodesic LM from the same start
-    without penalty (a converged PO rule is kept as fallback), then the same
-    pull and polish.
+    local_minimum_stop is off when A starts from the result of stage V: V ends
+    at a stationary point of the projected problem, where q is small and r
+    stands still for a few steps although A still leaves it and converges.
     """
-    initial_params = pack_orbit_parameters(orbits)
     boundary_pi_fallback = None
-
+    wall_info = {}
     # Stage A: smooth sliding-wall geodesic LM (zero penalty inside, rank-1 face wall outside)
     wall_res, wall_bdist, _, wall_params = solve_geodesic_levenberg_marquardt(
         sym_basis,
         orbits,
-        initial_params,
+        stage_a_params,
         max_steps=250,
         stagnation_window=30,
         initial_damping=0.25,
@@ -3520,8 +4054,13 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
         phase_label="PI",
         verbose=verbose,
         weight_norm_direction=True,
+        local_minimum_stop=local_minimum_stop,
+        info=wall_info,
     )
-    log_message(f"  A: res={wall_res:.2e} bdist={wall_bdist:+.2e}")
+    log_message(
+        f"  {label}: res={wall_res:.2e} bdist={wall_bdist:+.2e}"
+        + (" (local minimum)" if wall_info["local_minimum"] else "")
+    )
     if wall_res < 1e-9 and is_inside(wall_bdist):
         wall_res, wall_params = polish_minimum_norm_gauss_newton(
             sym_basis,
@@ -3538,21 +4077,69 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
         )
         if solution is not None:
             if wall_bdist > 1e-6:
-                log_message("  result: PI from A")
+                log_message(f"  result: PI from {label}")
                 return solution
             # Boundary-grazing PI (valid per Atlas convention); still try to pull
             # deeper inside for easier rigorous certification, keeping this as fallback.
             boundary_pi_fallback = solution
-    if wall_res < 1e-4:
+    if wall_res < 1e-4 and not wall_info["local_minimum"]:
         pulled_solution = _pull_and_polish_interior(
             sym_basis, orbits, wall_params, wall_bdist, verbose
         )
         if pulled_solution is not None:
-            log_message("  result: PI from A after P2/P3")
+            log_message(f"  result: PI from {label} after P2/P3")
             return pulled_solution
     if boundary_pi_fallback is not None:
-        log_message("  result: PI from A with nodes on the boundary (P2/P3 did not move them inside)")
+        log_message(f"  result: PI from {label} with nodes on the boundary (P2/P3 did not move them inside)")
         return boundary_pi_fallback
+
+    return None
+
+
+def solve_from_single_start(sym_basis, orbits, verbose=False):
+    """Run PI-preferred / PO-fallback solve on one orbit initialization.
+
+    Stage A: geodesic LM from the interior start with the boundary penalty
+    (zero cost inside, exponential growth outside, see evaluate_boundary_penalty),
+    so nodes glide along faces instead of slamming into a hard wall or escaping
+    into a deep PO basin. If A ends near a rule with nodes on or just beyond the
+    boundary: pull inside with the same penalty at a small margin, then
+    penalty-free interior polish and minimum-norm Gauss-Newton.
+    With --weights varpro a stage V (solve_variable_projection_lm) runs first,
+    and A starts from its result when V reached VARPRO_HANDOFF_RESIDUAL.
+    Stage B (if A did not reach PI): free geodesic LM from the same start
+    without penalty (a converged PO rule is kept as fallback), then the same
+    pull and polish.
+    """
+    initial_params = pack_orbit_parameters(orbits)
+    boundary_pi_fallback = None
+
+    stage_a_params = initial_params
+    stage_a_label = "A"
+    if WEIGHT_MODE == "varpro":
+        # Stage V: nodes only, weights by least squares. A continues from its
+        # result if V came close to a rule, else from the start as usual.
+        vp_res, vp_bdist, vp_steps, vp_params, vp_min_w = solve_variable_projection_lm(
+            sym_basis, orbits, initial_params, verbose=verbose
+        )
+        log_message(
+            f"  V: res={vp_res:.2e} bdist={vp_bdist:+.2e} min_w={vp_min_w:+.2e} steps={vp_steps}"
+        )
+        if vp_res < VARPRO_HANDOFF_RESIDUAL:
+            stage_a_params = vp_params
+            stage_a_label = "A after V"
+    outcome = _stage_a(
+        sym_basis,
+        orbits,
+        stage_a_params,
+        stage_a_label,
+        verbose,
+        local_minimum_stop=stage_a_params is initial_params,
+    )
+    if outcome is not None:
+        return outcome
+    boundary_pi_fallback = None
+    free_info = {}
 
     # Stage B / Phase 1: free fold-free geodesic LM from the start (allowed to step outside)
     free_res, free_bdist, _, free_params = solve_geodesic_levenberg_marquardt(
@@ -3569,6 +4156,8 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
         phase_label="P1",
         verbose=verbose,
         weight_norm_direction=True,
+        local_minimum_stop=True,
+        info=free_info,
     )
     if free_res < 1e-9:
         free_res, free_params = polish_minimum_norm_gauss_newton(
@@ -3576,7 +4165,10 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
         )
         free_reps, _, _, _ = decode_orbit_representatives(orbits, free_params)
         free_bdist = sym_basis.base_basis.boundary_distance(free_reps)
-    log_message(f"  B: res={free_res:.2e} bdist={free_bdist:+.2e}")
+    log_message(
+        f"  B: res={free_res:.2e} bdist={free_bdist:+.2e}"
+        + (" (local minimum)" if free_info["local_minimum"] else "")
+    )
 
     po_fallback = None
     if free_res < 1e-12:
@@ -3594,7 +4186,7 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
                 po_fallback = solution
 
     # Stage B / Phase 2 & 3: pull inside with the exponential penalty + pure interior polish
-    if free_res < 1e-4:
+    if free_res < 1e-4 and not free_info["local_minimum"]:
         pulled_solution = _pull_and_polish_interior(
             sym_basis, orbits, free_params, free_bdist, verbose
         )
@@ -4171,6 +4763,12 @@ def save_atlas_rule_json(
             f"Generic deterministic equilibrium-start solver (domain={domain}, dim={dimension}, "
             f"symmetry={symmetry_name}) with fold-free geodesic-accelerated Cholesky LM, "
             f"smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage"
+            + (
+                "; stage V first: variable projection (weights by linear least "
+                "squares, LM on the nodes only)"
+                if WEIGHT_MODE == "varpro"
+                else ""
+            )
         ),
         "author": "Antigravity (AI-assisted)",
         "reproduce": {
@@ -4403,6 +5001,7 @@ def default_starts_path(out, domain, dimension, degree):
 
 def main():
     global STARTS_RECORD
+    global WEIGHT_MODE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--dim", type=int, default=2, help="spatial dimension d >= 1 (default: 2)"
@@ -4467,7 +5066,15 @@ def main():
         default=None,
         help="output JSON file or existing directory (default: <rule id>.json in the current directory)",
     )
+    parser.add_argument(
+        "--weights",
+        choices=("joint", "varpro"),
+        default="varpro",
+        help="stage A: variable projection first (weights by least squares, "
+        "LM on the nodes only; default), or joint LM on nodes and weights only",
+    )
     args = parser.parse_args()
+    WEIGHT_MODE = args.weights
     if args.dim < 1:
         raise ValueError("dim must be >= 1")
     if args.degree < 1:
@@ -4576,6 +5183,8 @@ def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed):
             command_args.extend(["--max-extra-points", str(args.max_extra_points)])
         if args.single_start:
             command_args.append("--single-start")
+    # Always explicit: rules written before --weights existed used "joint".
+    command_args.extend(["--weights", args.weights])
     if args.seed is not None:
         command_args.extend(["--seed", str(args.seed)])
     reproduce_command = "python code/cubature_generic.py " + shlex.join(command_args)

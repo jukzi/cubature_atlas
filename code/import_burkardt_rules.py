@@ -2,6 +2,9 @@
 Source files (data tables of published rules, one Fortran subroutine per degree, 16 digits):
   square_os: Omelyan, Solovyan (2006), Tables 2-5, rotationally symmetric square rules of the degrees 15, 17, 19, 21 (generators with 32 digits, embedded in this program).
   triangle_xg: Xiao, Gimbutas (2010), fully symmetric triangle rules of the degrees 0 to 50 (file triangle_symq_rule.f90, barycentric nodes a, b, c and weights w).
+  triangle_wk: Worku, Hicken, Zingg (2024), fully symmetric triangle rules (directory pi_quadrature_data/high_precision/tri/expanded of SummationByParts.jl).
+  square_dw: Diallo, Worku (2026), fully symmetric square rules (directory data/published-results/sqr/expanded_hp of SymmetricPositiveInteriorCubatures.jl, 80 digits).
+  square_pk: Pinkse (2026), centrally symmetric square rules (file rules.bin of quadriceps-py, binary64).
 The numbers are read from the printed arrays; nothing is recomputed or tuned. The nodes (b, c) are the Cartesian coordinates on the atlas triangle (0,0), (1,0), (0,1); the weights are scaled to the sum 1/2.
 The program stops with an error if the node count differs from the count in reference_data/literature_counts.json, if the moment error is larger than 1e-12, if a weight is not positive or if a node lies outside the domain.
 Usage: python code/import_burkardt_rules.py --source triangle_xg --file <triangle_symq_rule.f90> --degrees 32 33 35 [--root .]
@@ -58,7 +61,8 @@ def literature_count(root, domain, key, degree):
         data = json.load(fh)["domains"][domain]
     for entry in data:
         if entry["k"] == key:
-            return entry["arr"][degree - 1]
+            arr = entry["arr"]
+            return arr[degree - 1] if degree <= len(arr) else None
     return None
 
 
@@ -267,6 +271,78 @@ def tetra_wk(path, degree):
     return X, w / scale, inside, scale
 
 
+def triangle_wk(path, degree):
+    """Worku-Hicken-Zingg triangle rule: file tri_q<degree>_n<N>_ext.dat in the directory `path`; three header lines, then one block per node
+    (x, y, w on separate lines, blank line between blocks) on the triangle with the vertices (-1,-1), (1,-1), (-1,1); mapped by x -> (x+1)/2, weights divided by 4."""
+    names = [n for n in os.listdir(path) if n.startswith("tri_q%d_n" % degree) and n.endswith("_ext.dat")]
+    if len(names) != 1:
+        raise SystemExit("degree %d: expected one file, found %s" % (degree, names))
+    with open(os.path.join(path, names[0]), encoding="utf-8") as fh:
+        lines = [t.strip() for t in fh.read().splitlines()]
+    numbers = [float(t) for t in lines[3:] if t]
+    t = np.array(numbers).reshape(-1, 3)
+    X = (t[:, :2] + 1.0) / 2.0
+    w = t[:, 2] / 4.0
+    inside = float(min(X.min(), (1.0 - X.sum(axis=1)).min()))
+    scale = float(w.sum()) / 0.5
+    return X, w / scale, inside, scale
+
+
+def square_dw(path, degree):
+    """Diallo-Worku square rule: file (degree,nodes)=(<degree>,<N>).csv in the directory `path` (data/published-results/sqr/expanded_hp of the authors' repository:
+    a header line, then one line x,y,w per node with 80 digits) on [-1,1]^2 with the weights summing to 4; the decimal strings are rounded to double precision."""
+    names = [n for n in os.listdir(path) if n.startswith("(degree,nodes)=(%d," % degree) and n.endswith(".csv")]
+    if len(names) != 1:
+        raise SystemExit("degree %d: expected one file, found %s" % (degree, names))
+    rows = []
+    with open(os.path.join(path, names[0]), encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip() or line.startswith("x"):
+                continue
+            rows.append([float(t) for t in line.split(",")])
+    t = np.array(rows)
+    X = t[:, :2]
+    w = t[:, 2]
+    inside = float(1.0 - np.abs(X).max())
+    scale = float(w.sum()) / 4.0
+    return X, w / scale, inside, scale
+
+
+def quadriceps_bin(path, dim, degree):
+    """Rule (family Le, dimension `dim`, degree) of the file rules.bin of Pinkse's packages (format QUADRICEPS1: one ASCII header line,
+    an index of 8 little-endian int64 per rule, then row-major little-endian float64 blocks x1..xd, w on [0,1]^d with the weights summing to 1)."""
+    import struct
+    with open(path, "rb") as fh:
+        header = fh.readline()
+        tok = header.split()
+        if not tok or tok[0] != b"QUADRICEPS1":
+            raise SystemExit("%s: not a QUADRICEPS1 file" % path)
+        kv = dict(t.split(b"=", 1) for t in tok[1:] if b"=" in t)
+        if (kv[b"fmt"], kv[b"endian"], kv[b"float"], kv[b"index_fields"]) != (b"1", b"little", b"binary64", b"8"):
+            raise SystemExit("%s: unsupported variant %r" % (path, header))
+        cells = int(kv[b"cells"])
+        raw = fh.read(cells * 64)
+        for i in range(cells):
+            fam, d, p, q, n, off, nb, sid = struct.unpack_from("<8q", raw, 64 * i)
+            if fam == 1 and d == dim and p == degree:
+                if nb != n * (d + 1) * 8:
+                    raise SystemExit("%s: block size %d for %d nodes" % (path, nb, n))
+                fh.seek(off)
+                t = np.frombuffer(fh.read(nb), dtype="<f8").reshape(n, d + 1).astype(float)
+                return t
+    raise SystemExit("%s: no rule of family Le, dimension %d, degree %d" % (path, dim, degree))
+
+
+def square_pk(path, degree):
+    """Pinkse square rule from rules.bin (see quadriceps_bin), mapped by x -> 2x - 1, weights times 4."""
+    t = quadriceps_bin(path, 2, degree)
+    X = 2.0 * t[:, :2] - 1.0
+    w = 4.0 * t[:, 2]
+    inside = float(1.0 - np.abs(X).max())
+    scale = float(w.sum()) / 4.0
+    return X, w / scale, inside, scale
+
+
 def cube_pk(path, degree):
     """Pinkse rule: file legendre_d3_p<degree>_q<q>_n<N>.csv in the directory `path` (header lines starting with #, then a line x1,x2,x3,w and one line per node)
     on the unit cube with the weights summing to 1; mapped by x -> 2x - 1, weights times 8."""
@@ -419,6 +495,42 @@ SOURCES = {
         "author": "Worku–Hicken–Zingg",
         "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra. J. Comput. Appl. Math. 472 (2026) 116782, arXiv:2409.02027; data: github.com/OptimalDesignLab/SummationByParts.jl, pi_quadrature_data/high_precision (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (x -> (x+1)/2, weights divided by 2^d) and rounded to double precision.",
     },
+    "triangle_wk": {
+        "retrieved": "2026-11-28",
+        "family": "worku_hicken_zingg_2024",
+        "tag": "WHZ",
+        "domain": "triangle",
+        "letter": "T2",
+        "key": "wk",
+        "reader": triangle_wk,
+        "symmetry": "full",
+        "author": "Worku–Hicken–Zingg",
+        "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra. J. Comput. Appl. Math. 472 (2026) 116782, arXiv:2409.02027; data: github.com/OptimalDesignLab/SummationByParts.jl, pi_quadrature_data/high_precision (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (x -> (x+1)/2, weights divided by 2^d) and rounded to double precision.",
+    },
+    "square_dw": {
+        "retrieved": "2026-11-28",
+        "family": "diallo_worku_2026",
+        "tag": "DW",
+        "domain": "square",
+        "letter": "C2",
+        "key": "sym",
+        "reader": square_dw,
+        "symmetry": "full",
+        "author": "Diallo–Worku",
+        "source": "M. Diallo, Z. A. Worku: High-order symmetric positive interior quadrature rules on two and three dimensional domains. arXiv:2601.14488 (2026); data: github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl, data/published-results (MIT license), high-precision files rounded to double precision.",
+    },
+    "square_pk": {
+        "retrieved": "2026-11-28",
+        "family": "pinkse_2026",
+        "tag": "PK",
+        "domain": "square",
+        "letter": "C2",
+        "key": "pk",
+        "reader": square_pk,
+        "symmetry": "auto",
+        "author": "Pinkse",
+        "source": "J. Pinkse: Positive weight Hermite and Legendre quadrature rules. arXiv:2609.26840 (2026); data: the file rules.bin of the package quadriceps-py (github.com/NittanyLion/quadriceps-py, the same file as in Quadriceps.jl and in the Zenodo snapshot doi:10.5281/zenodo.22883240), double precision as published, transformed from the unit square to [-1,1]^2 (weights times 4).",
+    },
     "square_os": {
         "family": "omelyan_solovyan_2006",
         "tag": "OS",
@@ -483,6 +595,9 @@ DATA = {
     "triangle_xg_rot": "github.com/zgimbutas/triasymq (version 1.11, commit 332f5f4), file tables/triarotq/data_post.m, block nmax = {degree}",
     "tetra_wk": "github.com/OptimalDesignLab/SummationByParts.jl (branch master), file pi_quadrature_data/high_precision/tet/expanded/tet_q{degree}_n<N>_ext.dat",
     "cube_pk": "Zenodo doi:10.5281/zenodo.22881864, archive le.zip, file le/rules/legendre_d3_p{degree}_q<q>_n<N>.csv",
+    "triangle_wk": "github.com/OptimalDesignLab/SummationByParts.jl (branch master, commit 9d2a6e7), file pi_quadrature_data/high_precision/tri/expanded/tri_q{degree}_n<N>_ext.dat",
+    "square_dw": "github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl (branch master, commit 354d5f2), file data/published-results/sqr/expanded_hp/(degree,nodes)=({degree},<N>).csv",
+    "square_pk": "github.com/NittanyLion/quadriceps-py (branch main, commit 2b5203a), file src/quadriceps/data/rules.bin, family Le, d = 2, p = {degree}",
     "square_os": "the tables 2 to 5 of the paper (doi:10.1016/j.cam.2005.04.005, page of the publisher, open archive)",
 }
 for _t, _dom, _letter, _sym in XG_TABLES:
@@ -491,7 +606,7 @@ for _t, _dom, _letter, _sym in XG_TABLES:
 
 def source_text(cfg, name, degree):
     """Citation, data file and retrieval date of a rule."""
-    return "%s Data file: %s. Retrieved %s." % (cfg["source"], DATA[name].replace("{degree}", "%02d" % degree if "subroutine" in DATA[name] else str(degree)), RETRIEVED)
+    return "%s Data file: %s. Retrieved %s." % (cfg["source"], DATA[name].replace("{degree}", "%02d" % degree if "subroutine" in DATA[name] else str(degree)), cfg.get("retrieved", RETRIEVED))
 
 
 def build_rule(cfg, degree, root, subs, max_p, name):
@@ -550,7 +665,7 @@ def main():
     ap.add_argument("--max-p", type=int, default=4000, help="no numerical_check for rules with more unknowns than this (the check is slow)")
     args = ap.parse_args()
     cfg = SOURCES[args.source]
-    subs = None if not args.file else (args.file if os.path.isdir(args.file) else read_subroutines(args.file))
+    subs = None if not args.file else (args.file if os.path.isdir(args.file) or args.file.endswith(".bin") else read_subroutines(args.file))
     for degree in args.degrees:
         path = write_rule(args.root, build_rule(cfg, degree, args.root, subs, args.max_p, args.source))
         print("  wrote", path, flush=True)

@@ -1272,7 +1272,7 @@ def refine_residual(par, n, u, exact):
     times the norm of the inverse Jacobian; for an ill-conditioned rule that leaves a Newton step which is too
     large for the Krawczyk test. With the exact residual the centre converges to the nearest floats."""
     if exact_centre_applies(par):
-        return exact_centre_residual(par, n, u, exact)[0]
+        return centre_residual(par, n, u, exact)[0]
     return float_residual(par, n, u)
 
 
@@ -1508,14 +1508,129 @@ def exact_centre_residual(par, n, u, exact):
     return to_midrad(np.array(lo), np.array(hi))
 
 
+def homog_jacobi_raw(alpha, a, s, N):
+    """Integer recurrence of homog_jacobi_int for A = a / 2^E, S = s / 2^E (a, s integers, E fixed by the caller):
+    returns G (list of N + 1 integers) and K such that H_m = S^m P_m^(alpha,0)(A / S) = G[m] / (2 K[m] 2^(m E))."""
+    G = [2, (alpha + 2) * a + alpha * s]
+    K = [1, 1]
+    for m in range(1, N):
+        a1 = 2 * (m + 1) * (m + alpha + 1) * (2 * m + alpha)
+        a2 = (2 * m + alpha + 1) * alpha * alpha
+        a3 = (2 * m + alpha) * (2 * m + alpha + 1) * (2 * m + alpha + 2)
+        a4 = 2 * (m + alpha) * m * (2 * m + alpha + 2)
+        c = a4 * (2 * (m) * (m + alpha) * (2 * m + alpha - 2) if m >= 2 else 1)
+        G.append((a2 * s + a3 * a) * G[m] - c * s * s * G[m - 1])
+        K.append(K[m] * a1)
+    return G[:N + 1], K[:N + 1]
+
+
+def exact_centre_residual_simplex(par, n, u):
+    """Enclosure (mid, rad) of F(u) at the single point u on the triangle or tetrahedron, from exact integer arithmetic.
+
+    The PKD basis is a product of homogeneous Jacobi factors whose integer recurrences (homog_jacobi_raw) are exact
+    for dyadic coordinates; with one binary exponent E for all points the denominator of a basis function is the same
+    at every node, so the weighted sum over the nodes is one exact integer sum. Only the final conversion to a float
+    interval rounds. The interval residual of residual() rounds every basis value (about 1e-16 relative), and this
+    rounding (amplified by the inverse Jacobian) set the smallest possible Krawczyk box; at high degree the remainder
+    bounds over that box were too wide for the test."""
+    dom = par.dom
+    d = DIM[dom]
+    npts = par.const.shape[0]
+    wq = [Fraction(float(u[k])) for k in par.widx]
+    cq = []
+    for p_ in range(npts):
+        row = []
+        for c in range(d):
+            v = Fraction(float(par.const[p_, c]))
+            for t in range(par.kidx.shape[2]):
+                k = int(par.kidx[p_, c, t])
+                if k >= 0:
+                    v += Fraction(float(par.coef[p_, c, t])) * Fraction(float(u[k]))
+            row.append(v)
+        cq.append(row)
+    E = 0
+    for row in cq:
+        for v in row:
+            E = max(E, v.denominator.bit_length() - 1)
+    one = 1 << E
+    Ew = 0
+    for v in wq:
+        Ew = max(Ew, v.denominator.bit_length() - 1)
+    wi = [int(v * (1 << Ew)) for v in wq]
+    xi = [[int(v * one) for v in row] for row in cq]
+    idx = par.idx
+    num = {}
+    if dom == "triangle":
+        # phi_(i,j) = H_i^(0)(A, S) H_j^(2i+1)(t, 1), A = 2x + y - 1, S = 1 - y, t = 2y - 1
+        tot = [0] * len(idx)
+        Kq = None
+        Kr = {}
+        for p_ in range(npts):
+            x, y = xi[p_]
+            Gq, Kq = homog_jacobi_raw(0, 2 * x + y - one, one - y, n)
+            rr = {}
+            for k, a in enumerate(idx):
+                i, j = a
+                if i not in rr:
+                    rr[i], Kr[i] = homog_jacobi_raw(2 * i + 1, 2 * y - one, one, n - i)
+                tot[k] += wi[p_] * Gq[i] * rr[i][j]
+        for k, a in enumerate(idx):
+            i, j = a
+            num[k] = Fraction(tot[k], 4 * Kq[i] * Kr[i][j] << (E * (i + j) + Ew))
+    else:
+        # phi_(i,j,k) = H_i^(0)(A1, S1) H_j^(2i+1)(A2, S2) H_k^(2i+2j+2)(t, 1)
+        tot = [0] * len(idx)
+        Kq = None
+        Kh = {}
+        Kr = {}
+        for p_ in range(npts):
+            x, y, z = xi[p_]
+            Gq, Kq = homog_jacobi_raw(0, 2 * x + y + z - one, one - y - z, n)
+            hh = {}
+            rr = {}
+            for kk, a in enumerate(idx):
+                i, j, k = a
+                if i not in hh:
+                    hh[i], Kh[i] = homog_jacobi_raw(2 * i + 1, 2 * y + z - one, one - z, n - i)
+                m = i + j
+                if m not in rr:
+                    rr[m], Kr[m] = homog_jacobi_raw(2 * m + 2, 2 * z - one, one, n - m)
+                tot[kk] += wi[p_] * Gq[i] * hh[i][j] * rr[m][k]
+        for kk, a in enumerate(idx):
+            i, j, k = a
+            num[kk] = Fraction(tot[kk], 8 * Kq[i] * Kh[i][j] * Kr[i + j][k] << (E * (i + j + k) + Ew))
+    lo = []
+    hi = []
+    for k, a in enumerate(idx):
+        q = num[k] - (VOL[dom] if sum(a) == 0 else 0)
+        lo.append(frac_lo(q))
+        hi.append(frac_hi(q))
+    fm, fr = to_midrad(np.array(lo), np.array(hi))
+    if par.cons:
+        cm = []
+        crr = []
+        for row in par.cons:
+            q = sum(c * Fraction(float(u[k])) for k, c in row) - 1
+            m0, r0 = to_midrad(np.array([frac_lo(q)]), np.array([frac_hi(q)]))
+            cm.append(float(m0[0]))
+            crr.append(float(r0[0]))
+        fm = np.concatenate([fm, cm])
+        fr = np.concatenate([fr, crr])
+    return fm, fr
+
+
 def exact_centre_applies(par):
-    return par.dom in BOX and not par.cons and len(par.idx) * par.const.shape[0] <= EXACT_PAIRS
+    if par.dom in BOX:
+        return not par.cons and len(par.idx) * par.const.shape[0] <= EXACT_PAIRS
+    return par.mode != "stored" and len(par.idx) * par.const.shape[0] <= EXACT_PAIRS
 
 
 def centre_residual(par, n, u, exact):
-    """Enclosure of F at the centre: exact summation on boxes (if not too large), otherwise interval arithmetic."""
+    """Enclosure of F at the centre: exact summation (if not too large), otherwise interval arithmetic."""
     if exact_centre_applies(par):
-        return exact_centre_residual(par, n, u, exact)
+        if par.dom in BOX:
+            return exact_centre_residual(par, n, u, exact)
+        return exact_centre_residual_simplex(par, n, u)
     return residual(par, n, u, np.zeros(len(u)), exact)
 
 
