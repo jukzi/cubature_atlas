@@ -49,13 +49,18 @@ near(figureTaylor(0.5, 5), 0.5+0.125/6+3*Math.pow(0.5,5)/40);
 near(figureTaylor(-1, 5), -figureTaylor(1, 5));
 const c=figureScaleTicks('cart',5), a=figureScaleTicks('angle',5), t=figureScaleTicks('taylor',5);
 for(const [i,h] of [[0,24],[32,20],[16,16],[8,12],[4,8],[2,4],[1,0]])near(figureTickHeight(i,64),h);
-for(const ticks of [c,a,t]){
-  for(let i=0;i<ticks.length;i++)near(ticks[i].height,figureTickHeight(i-64,64));
+for(const kind of ['cart','angle','taylor']){
+  const ticks=figureScaleTicks(kind,80);
+  const fn=kind==='cart'?x=>x:kind==='angle'?Math.asin:x=>figureTaylor(x,80);
+  const high=fn(1);
+  for(const tick of ticks.slice(1,-1)){
+    const index=Math.round(fn(tick.x)/high*64);
+    near(fn(tick.x),high*index/64);
+    near(tick.height,figureTickHeight(index,64));
+  }
+  near(fn(ticks.find(t=>t.height===20&&t.x>0).x),high/2);
 }
-near(c[96].x,0.5); near(a[96].x,Math.SQRT1_2);
-near(Math.asin(a[96].x),Math.PI/4);
-near(figureTaylor(t[96].x,5),figureTaylor(1,5)/2);
-if(a.length!==129||a[0].label!=='−π/2'||a[128].label!=='π/2'||a[64].label!=='') throw Error('labels');
+if(a[0].label!=='−π/2'||a[a.length-1].label!=='π/2'||!a.some(t=>t.x===0&&t.height===24))throw Error('labels');
 if(!(figureTaylor(1,5)<HPI)) throw Error('Taylor endpoint must not be normalized');
 if(figureLegendreOrder(16)!==9||figureLegendreOrder(33)!==17)throw Error('Legendre order');
 for(let N=1;N<=100;N++){
@@ -74,9 +79,20 @@ for(let N=1;N<=100;N++){
   const sub=Math.pow(2,Math.max(N%2?1:2,Math.floor(Math.log2(128/(N+1)))));
   const middle=ticks.filter(t=>t.x===0);
   if(middle.length!==1||middle[0].height!==24)throw Error('missing unique central major tick N='+N);
-  const mid=(ticks.length-1)/2;
-  for(let i=1;i<ticks.length-1;i++){
-    near(ticks[i].height,figureTickHeight(i-mid,64));
+  for(const tick of ticks.slice(1,-1)){
+    const index=Math.round(figureLegendrePhase(tick.x,N)/delta*sub);
+    near(tick.height,figureTickHeight(index,64));
+  }
+  for(const kind of ['cart','angle','taylor','legendre']){
+    const marks=figureScaleTicks(kind,2*N-1);
+    const count=marks.filter(t=>t.height>0).length;
+    const cap=Math.pow(2,1+Math.floor(Math.log2(N)));
+    if(count>cap)throw Error('tick budget '+kind+' N='+N+' '+count+' > '+cap);
+    if(!marks[0].label||!marks[marks.length-1].label)throw Error('missing endpoint label');
+    for(let i=0;i<marks.length;i++){
+      near(marks[i].x,-marks[marks.length-1-i].x);
+      near(marks[i].height,marks[marks.length-1-i].height);
+    }
   }
   if(N%2===0){
     for(const root of roots.slice(N/2-1,N/2+1)){
@@ -101,7 +117,7 @@ if(middle66<0||ticks66[middle66].height!==24||
    ticks66[middle66-1].height>=24||ticks66[middle66+1].height>=24)throw Error('degree 66 double central tick');
 const ticks80=figureScaleTicks('legendre',80);
 const heights80=new Set(ticks80.map(t=>t.height));
-for(const h of [0,4,8,12,16,20,24])if(!heights80.has(h))throw Error('missing dyadic height '+h+' at degree 80');
+if(ticks80.filter(t=>t.height>0).length>64)throw Error('degree 80 tick budget');
 const roots80=gl(41).x;
 const major80=roots80.map(x=>ticks80.find(t=>Math.abs(t.x-x)<1e-12).height);
 if(new Set(major80).size<5)throw Error('root ticks are not hierarchically graded at degree 80');
