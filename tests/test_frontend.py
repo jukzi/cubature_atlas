@@ -52,6 +52,21 @@ near(Math.asin(a[48].x),Math.PI/4);
 near(t[48].x,a[48].x);
 if(a[0].label!=='−π/2'||a[64].label!=='π/2'||t[32].label!=='0') throw Error('labels');
 if(!(figureTaylor(1,5)<HPI)) throw Error('Taylor endpoint must not be normalized');
+const sa=figureSimplexTicks('angle',5), sc=figureSimplexTicks('cart',5), st=figureSimplexTicks('taylor',5);
+near(sa[8].x,Math.pow(Math.sin(Math.PI/8),2));
+near(sa[16].x,0.5); near(sc[8].x,0.25);
+near(st[8].x,sa[8].x);
+if(sa[0].label!=='0'||sa[32].label!=='π/2') throw Error('simplex angle labels');
+for(const dim of [2,3]){
+  const c=Array(dim).fill(1/(dim+1));
+  const verts=[Array(dim).fill(0),...c.map((_,i)=>c.map((_,j)=>i===j?1:0))];
+  for(const axis of figureCenterAxes({dim,c,verts,box:false})){
+    for(let i=0;i<dim;i++) near(axis.a[i]+(axis.b[i]-axis.a[i])/(dim+1),c[i]);
+  }
+  const q=u=>[Math.sin(u),...Array(dim).fill(Math.cos(u)/Math.sqrt(dim))];
+  const a=q(Math.PI/8), b=q(Math.PI/4);
+  near(Math.acos(a.reduce((sum,v,i)=>sum+v*b[i],0)),Math.PI/8);
+}
 """
         proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
