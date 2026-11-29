@@ -1134,6 +1134,10 @@ function figureRepresentatives(r,dom){
     mem.forEach(function(i){for(var a=0;a<dim;a++){var diff=r.pts[i][a]-r.pts[best][a];if(Math.abs(diff)<=1e-10)continue;if(diff>0)best=i;break;}});
     keep[best]=1;});orb.representatives=keep;figureRepCache.set(r.pts,orb);return keep;}
 /* Figure 1 uses the actual centered box search angle, not its normalized screen coordinate. */
+/* Match the number of nonzero arcsin Taylor terms to the Gauss-Legendre
+   node count: a polynomial of degree 2N-1, including the next odd term
+   for even integration degrees. */
+function figureTaylorDegree(n){return 2*figureLegendreOrder(n)-1;}
 function figureTaylor(x,n){
   var sum=0,c=1,p=x;
   for(var k=0;2*k+1<=n;k++){sum+=c*p/(2*k+1);c*=(2*k+1)/(2*k+2);p*=x*x;}
@@ -1206,7 +1210,7 @@ function figureLegendreTicks(n){
 function figureScaleTicks(kind,n){
   if(kind==='legendre')return figureLegendreTicks(n);
   var fn=kind==='cart'?function(x){return x;}:kind==='angle'?Math.asin:
-    function(x){return figureTaylor(x,n);};
+    function(x){return figureTaylor(x,figureTaylorDegree(n));};
   // Keep the entire 64-interval ruler visible at every degree.
   // Only the active dyadic levels are opaque; finer levels are faded.
   var high=fn(1),out=[],half=32,activeHalf=Math.min(half,figureTickBudget(n)/2),stride=half/activeHalf;
@@ -1272,7 +1276,7 @@ function figureAxisTitle(kind,n,d,axis){
     '2λ'+'₀₁₂₃'[axis.bary]+'−1';
   return kind==='cart'?(d.box?coord:'x = '+coord):
     kind==='angle'?'arcsin('+coord+')':
-    kind==='taylor'?'arcsinTaylor'+figureSubscript(2*Math.ceil(n/2)-1)+'('+coord+')':
+    kind==='taylor'?'arcsinTaylor'+figureSubscript(figureTaylorDegree(n))+'('+coord+')':
     'LegendrePhase'+figureSubscript(figureLegendreOrder(n))+'('+coord+')';
 }
 /* Unit normal on the requested side of a projected boundary edge. */
