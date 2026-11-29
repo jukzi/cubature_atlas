@@ -254,7 +254,7 @@ def load_families():
 
 def _load_and_check_rule(task):
     """Worker-safe rule loader and verifier: returns (rule_dict_or_None, error_messages)."""
-    fam_id, fam_tag, fam_quality, dom, fn, path, do_check = task
+    fam_id, fam_tag, fam_quality, dom, fn, path, do_check, *cached = task
     where = rel(path)
     try:
         with open(path, encoding="utf8") as fh:
@@ -264,9 +264,16 @@ def _load_and_check_rule(task):
         return None, ["%s: cannot read JSON (%s)" % (where, e)]
     r["_path"] = path
     r["_sha"] = content_sha(raw)
+    r["_cache_sha"] = hashlib.sha256(raw.encode("utf8")).hexdigest()
     errs = []
     if do_check:
-        errs = _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn)
+        entry = cached[0] if cached else None
+        residual = None
+        if isinstance(entry, dict) and entry.get("sha") == r["_cache_sha"]:
+            value = entry.get("res")
+            if isinstance(value, (int, float)) and math.isfinite(value) and 0 <= value <= RES_TOL:
+                residual = value
+        errs = _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, residual=residual)
     return r, errs
 
 
@@ -291,7 +298,7 @@ def load_rules(fam, only=None):
                 fam["rules"].append(r)
 
 
-def load_all_rules(fams, only=None, jobs=None):
+def load_all_rules(fams, only=None, jobs=None, residual_cache=None):
     """Load and verify all rules across families, optionally in parallel using single-threaded spawned workers."""
     tasks = []
     for fi, fam in enumerate(fams):
@@ -308,7 +315,8 @@ def load_all_rules(fams, only=None, jobs=None):
                     continue
                 path = os.path.join(ddir, fn)
                 do_check = only is None or os.path.abspath(path) in only
-                tasks.append((fi, (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn, path, do_check)))
+                tasks.append((fi, (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn, path, do_check,
+                                   (residual_cache or {}).get(rel(path)))))
     checked_count = sum(1 for _, t in tasks if t[6])
     if jobs is None or jobs <= 0:
         jobs = min(os.cpu_count() or 1, 8)
@@ -340,7 +348,7 @@ def content_sha(text):
     return hashlib.sha256(blob.encode("utf8")).hexdigest()[:16]
 
 
-def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn):
+def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, residual=None):
     errs = []
     where = rel(r["_path"])
     rid = r.get("id", "")
@@ -376,7 +384,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn):
         errs.append("%s: points=%s but %d nodes stored" % (where, r.get("points"), len(W)))
     if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or m.group(5) != fam_tag:
         errs.append("%s: id does not agree with domain/degree/points/family tag" % where)
-    res = moment_residual(dom, n, X, W)
+    res = moment_residual(dom, n, X, W) if residual is None else residual
     marg = margin(dom, X)
     minw = float(W.min())
     q = quality(minw, marg)
@@ -988,6 +996,33 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc):
 
 # ---------------------------------------------------------------- main
 
+def residual_cache_signature():
+    with open(__file__, "rb") as fh:
+        return {"code": hashlib.sha256(fh.read()).hexdigest(), "numpy": np.__version__,
+                "python": list(sys.version_info[:3])}
+
+
+def read_residual_cache(path):
+    if not path:
+        return {}
+    try:
+        with open(path, encoding="utf8") as fh:
+            data = json.load(fh)
+        if data.get("signature") == residual_cache_signature() and isinstance(data.get("rules"), dict):
+            return data["rules"]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return {}
+
+
+def write_residual_cache(path, fams):
+    rules = {rel(r["_path"]): {"sha": r["_cache_sha"], "res": r["_res"]}
+             for f in fams for r in f["rules"]}
+    with open(path + ".tmp", "w", encoding="utf8") as fh:
+        json.dump({"signature": residual_cache_signature(), "rules": rules}, fh, sort_keys=True)
+    os.replace(path + ".tmp", path)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="verify only, do not build the site")
@@ -998,7 +1033,10 @@ def main():
     ap.add_argument("--sync-hashes", action="store_true", help="record the current English texts as source of the German ones")
     ap.add_argument("-j", "--jobs", type=int, default=0,
                     help="number of single-threaded worker processes for rule verification (0 = auto, 1 = sequential)")
+    ap.add_argument("--residual-cache", help="reuse previously verified residuals for rendering; a full --check ignores and refreshes the cache")
     args = ap.parse_args()
+    if args.residual_cache and args.changed:
+        ap.error("--residual-cache requires all rules")
     if args.sync_hashes:
         sync_hashes()
         return
@@ -1009,7 +1047,8 @@ def main():
         only = changed_rule_paths(args.base)
         args.check = True
     fams = load_families()
-    load_all_rules(fams, only, jobs=args.jobs)
+    cache = {} if args.check else read_residual_cache(args.residual_cache)
+    load_all_rules(fams, only, jobs=args.jobs, residual_cache=cache)
     check_unique(fams)
     attach_interval_proofs(fams, only)
     check_references()
@@ -1026,10 +1065,13 @@ def main():
             print("ERROR:", e)
         print("%d error(s) in %d rules" % (len(errors), total))
         sys.exit(1)
+    if args.check and args.residual_cache:
+        write_residual_cache(args.residual_cache, fams)
     if only is not None:
         print("OK: %d changed rule file(s) checked; the other %d rules were not checked here (the check in CI verifies all rules)" % (len(only), total - len(only)))
     else:
-        print("OK: %d families, %d rules verified" % (len(fams), total))
+        print("OK: %d families, %d rules %s" % (len(fams), total,
+              "loaded (cached residuals permitted)" if cache else "verified"))
     if not args.check:
         n = build_site(fams, en, de, doc_en, doc_de, stale_doc)
         print("site/ built: %d pages in the sitemap" % n)
