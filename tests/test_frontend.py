@@ -106,7 +106,16 @@ for(const dim of [2,3]){
   const d={dim,c,verts,box:false},axes=figureAxes(dim===2?'triangle':'tetra',d);
   if(axes.length!==4||axes.some(a=>!a.outer))throw Error('all simplex scales must be outer');
   for(const a of axes){if(!verts.includes(a.a)||!verts.includes(a.b)||a.a===a.b)throw Error('not a simplex edge');}
-  if(dim===2&&!(axes[3].offset>=50))throw Error('triangle fourth scale must be separated');
+  if(dim===2){
+    if(axes[3].a!==axes[1].a||axes[3].b!==axes[1].b||axes[3].bary!==axes[1].bary||!axes[3].inward||axes[1].inward)throw Error('phase must share arcsin edge facing inward');
+    for(let i=0;i<24;i++){
+      const angle=i*Math.PI/12,proj=p=>({x:100*(p[0]*Math.cos(angle)-p[1]*Math.sin(angle)),y:100*(p[0]*Math.sin(angle)+p[1]*Math.cos(angle))});
+      const a=proj(axes[1].a),b=proj(axes[1].b),center=proj(c);
+      const n=figureEdgeNormal(a,b,center,false),m=figureEdgeNormal(a,b,center,true);
+      near(n[0],-m[0]);near(n[1],-m[1]);near(Math.hypot(...n),1);
+      if(m[0]*(center.x-(a.x+b.x)/2)+m[1]*(center.y-(a.y+b.y)/2)<=0)throw Error('phase ticks must face triangle interior');
+    }
+  }else if(axes.some(a=>a.inward))throw Error('tetra scales must face outward');
   if(new Set(axes.map(a=>a.bary)).size!==dim+1)throw Error('missing barycentric component');
   for(const [i,axis] of axes.entries()){
     if(verts[axis.bary]!==axis.b)throw Error('wrong barycentric component');
