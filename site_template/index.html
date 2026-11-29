@@ -1192,7 +1192,11 @@ function figureLegendreTicks(n){
     if(rank===0)continue;
     out.push({x:roots[i],height:figureTickHeight(rank,half),label:''});
   }
-  var endpointHeight=out.length+2<=budget?24:0;
+  // In phase, the boundary is exactly one root spacing beyond the
+  // outermost root. Continue the same dyadic hierarchy there instead
+  // of forcing a major tick at each endpoint.
+  var endpointRank=Math.ceil((N+1)/2);
+  var endpointHeight=out.length+2<=budget?figureTickHeight(endpointRank,half):0;
   var high=figureLegendrePhase(1,N).toFixed(3);
   out.push({x:-1,height:endpointHeight,label:'−'+high},{x:1,height:endpointHeight,label:high});
   return figureLegendreTickCache[n]=out.sort(function(a,b){return a.x-b.x;});

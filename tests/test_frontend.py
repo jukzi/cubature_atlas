@@ -92,6 +92,13 @@ for(let N=1;N<=100;N++){
     const rank=Math.ceil(Math.abs(ticks.indexOf(tick)-(ticks.length-1)/2));
     near(tick.height,figureTickHeight(rank,half));
   }
+  // The endpoint phase is exactly one node spacing beyond the last root.
+  near(figureLegendrePhase(1,N)-figureLegendrePhase(roots[N-1],N),delta);
+  const boundaryRank=Math.ceil((N+1)/2);
+  const boundaryLevel=Math.log2(half)-Math.min(Math.log2(half),Math.log2(boundaryRank&-boundaryRank));
+  const boundaryHeight=ticks.length<=cap?24-4*boundaryLevel:0;
+  near(ticks[0].height,boundaryHeight);
+  near(ticks[ticks.length-1].height,boundaryHeight);
   for(const kind of ['cart','angle','taylor','legendre']){
     const marks=figureScaleTicks(kind,2*N-1);
     const count=marks.filter(t=>t.height>0).length;
@@ -127,6 +134,8 @@ const ticks66=figureScaleTicks('legendre',66);
 const middle66=ticks66.findIndex(t=>t.x===0);
 if(middle66<0||ticks66[middle66].height!==24||
    ticks66[middle66-1].height>=24||ticks66[middle66+1].height>=24)throw Error('degree 66 double central tick');
+const ticks84=figureScaleTicks('legendre',84);
+if(ticks84[0].height!==8||ticks84[ticks84.length-1].height!==8)throw Error('degree 84 boundary tick hierarchy');
 const ticks80=figureScaleTicks('legendre',80);
 const heights80=new Set(ticks80.map(t=>t.height));
 if(ticks80.filter(t=>t.height>0).length>64)throw Error('degree 80 tick budget');
