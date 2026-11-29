@@ -1175,39 +1175,37 @@ function figureTickHeight(index,sub){
   return 24-4*level;
 }
 var figureLegendreTickCache={};
-function figureLegendreTicks(n,dim){
-  var key=n+':'+(dim||0);
+function figureLegendreTicks(n){
+  var key=n;
   if(figureLegendreTickCache[key])return figureLegendreTickCache[key];
-  var N=figureLegendreOrder(n),simplex=dim>0,lo=simplex?0:-1,center=simplex?1/(dim+1):0;
-  var fn=function(x){return figureLegendrePhase(simplex?Math.sqrt(x):x,N);};
-  var low=fn(lo),high=fn(1),zero=fn(center),delta=Math.PI/(N+.5);
+  var N=figureLegendreOrder(n),lo=-1;
+  var fn=function(x){return figureLegendrePhase(x,N);};
+  var low=fn(lo),high=fn(1),delta=Math.PI/(N+.5);
   var sub=Math.pow(2,Math.max(1,Math.floor(Math.log2(128/(N+1))))),step=delta/sub;
   var offset=N%2?0:sub/2,out=[];
-  function label(v){return (v-zero).toFixed(3).replace(/^-/,'−');}
+  function label(v){return v.toFixed(3).replace(/^-/,'−');}
   out.push({x:lo,height:24,label:label(low)});
   for(var j=Math.ceil(low/step-offset);j+offset<high/step-1e-10;j++){
     var target=(j+offset)*step;
     if(target<=low+1e-10)continue;
     out.push({x:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(j,sub),label:''});
   }
-  // The centroid is not an extra tick; it appears only on the phase lattice.
+  // The origin is a tick only if it lies on the phase lattice.
   out.push({x:1,height:24,label:label(high)});
   return figureLegendreTickCache[key]=out.sort(function(a,b){return a.x-b.x;});
 }
-function figureScaleTicks(kind,n,dim){
-  if(kind==='legendre')return figureLegendreTicks(n,dim);
-  var simplex=dim>0,lo=simplex?0:-1,center=simplex?1/(dim+1):0,hi=1;
-  var fn=kind==='cart'?function(x){return x;}:kind==='angle'?
-    function(x){return Math.asin(simplex?Math.sqrt(x):x);}:
-    function(x){return figureTaylor(simplex?Math.sqrt(x):x,n);};
-  var zero=fn(center),low=fn(lo),high=fn(hi),out=[];
-  // 64 subdivisions on each side of the origin. On a simplex the two
-  // halves have different lengths in the genuine spherical coordinate.
+/* All domains use x in [-1,1]. On a simplex x=2*lambda_i-1;
+   the projection converts that coordinate back to the physical edge. */
+function figureScaleTicks(kind,n){
+  if(kind==='legendre')return figureLegendreTicks(n);
+  var fn=kind==='cart'?function(x){return x;}:kind==='angle'?Math.asin:
+    function(x){return figureTaylor(x,n);};
+  var high=fn(1),out=[];
   for(var j=-64;j<=64;j++){
-    var target=zero+(j<0?zero-low:high-zero)*j/64;
-    var x=j===-64?lo:j===0?center:j===64?hi:figureScaleInverse(fn,target,lo,hi);
-    var h=figureTickHeight(j,64);
-    out.push({x:x,height:h,label:Math.abs(j)===64?(kind==='cart'?(j<0?'−1':'1'):kind==='angle'&&!simplex?(j<0?'−π/2':'π/2'):((j<0?low:high)-zero).toFixed(3).replace(/^-/,'−')):''});
+    var x=j===-64?-1:j===0?0:j===64?1:figureScaleInverse(fn,high*j/64,-1,1);
+    var label=Math.abs(j)!==64?'':kind==='cart'?(j<0?'−1':'1'):
+      kind==='angle'?(j<0?'−π/2':'π/2'):((j<0?-1:1)*high).toFixed(3).replace(/^-/,'−');
+    out.push({x:x,height:figureTickHeight(j,64),label:label});
   }
   return out;
 }
@@ -1225,8 +1223,8 @@ function figureCenterAxes(d){
 }
 /* Fixed geometric axes: the scale identity must not depend on camera
    angle. Cube edges are chosen to be on the initial view's silhouette.
-   On a simplex the boundary phase uses the barycentric coordinate of
-   the positive endpoint, just as on its corresponding median. */
+   On simplex edges every scale uses x=2*lambda_i-1, where i is the
+   vertex at the positive endpoint. */
 function figureAxes(dom,d){
   if(dom==='square')return [
     {a:[-1,-1],b:[1,-1],outer:true},
@@ -1240,23 +1238,31 @@ function figureAxes(dom,d){
     {a:[1,-1,-1],b:[1,1,-1],outer:true,coord:1},
     {a:[1,-1,-1],b:[1,-1,1],outer:true,coord:2}
   ];
-  // A triangle has only three edges: draw the fourth ruler parallel
-  // to the Taylor edge, separated in screen space to keep both readable.
+  // Three barycentric components on a triangle, four on a tetrahedron.
+  // The triangle's fourth ruler repeats lambda_2 on a parallel line.
+  function simplexEdge(i,j,offset){
+    return {a:d.verts[i],b:d.verts[j],outer:true,bary:j,offset:offset||0};
+  }
   if(dom==='triangle')return [
-    {a:d.verts[0],b:d.verts[1],outer:true},
-    {a:d.verts[0],b:d.verts[2],outer:true},
-    {a:d.verts[2],b:d.verts[1],outer:true},
-    {a:d.verts[1],b:d.verts[2],outer:true,offset:56}
+    simplexEdge(0,1),simplexEdge(1,2),simplexEdge(2,0),simplexEdge(1,2,56)
   ];
   if(dom==='tetra')return [
-    {a:d.verts[0],b:d.verts[1],outer:true},
-    {a:d.verts[0],b:d.verts[2],outer:true},
-    {a:d.verts[1],b:d.verts[3],outer:true},
-    {a:d.verts[2],b:d.verts[3],outer:true}
+    simplexEdge(0,1),simplexEdge(0,2),simplexEdge(3,0),simplexEdge(2,3)
   ];
   return figureCenterAxes(d);
 }
-function figureSimplexTicks(kind,n,dim){return figureScaleTicks(kind,n,dim);}
+function figureAxisPoint(axis,x){
+  var t=(x+1)/2;
+  return axis.a.map(function(v,k){return v+t*(axis.b[k]-v);});
+}
+function figureAxisTitle(kind,n,d,axis){
+  var coord=d.box?(['x','y','z'][axis.a.findIndex(function(v,k){return v!==axis.b[k];})]||'x'):
+    '2λ'+'₀₁₂₃'[axis.bary]+'−1';
+  return kind==='cart'?(d.box?coord:'x = '+coord):
+    kind==='angle'?'arcsin('+coord+')':
+    kind==='taylor'?'Taylor('+(2*Math.ceil(n/2)-1)+', '+coord+')':
+    'LegendrePhase('+figureLegendreOrder(n)+', '+coord+')';
+}
 function figureTicks(ctx,dom,proj){
   var d=DOM[dom],dim=d.dim,axes=figureAxes(dom,d),drawn={};
   ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
@@ -1270,29 +1276,19 @@ function figureTicks(ctx,dom,proj){
       var c=proj(d.c),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
       if(nx*(mx-c.x)+ny*(my-c.y)<0){nx=-nx;ny=-ny;}
     }else if(i>=axes.length){nx=-nx;ny=-ny;}
-    function point(x){
-      var t=d.box?(x+1)/2:x;
-      return axis.a.map(function(v,k){return v+t*(axis.b[k]-v);});
-    }
     var offset=axis.offset||0;
     if(offset){a={x:a.x+nx*offset,y:a.y+ny*offset};b={x:b.x+nx*offset,y:b.y+ny*offset};}
-    var ticks=figureScaleTicks(kind,st.n,d.box?0:dim);
+    var ticks=figureScaleTicks(kind,st.n);
     ctx.beginPath();
     if(offset){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
     if(dim>1&&!outer&&!drawn[ai]){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);drawn[ai]=true;}
     ticks.forEach(function(t){
-      var q=proj(point(t.x));
+      var q=proj(figureAxisPoint(axis,t.x));
       if(offset){q.x+=nx*offset;q.y+=ny*offset;}
       if(t.height===0)return;
       ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*t.height,q.y+ny*t.height);
     });ctx.stroke();
-    var N=figureLegendreOrder(st.n),order=2*Math.ceil(st.n/2)-1;
-    var coord=['x','y','z'][axis.a.findIndex(function(v,k){return v!==axis.b[k];})]||'x';
-    var title=d.box?(kind==='cart'?coord:kind==='angle'?'arcsin('+coord+')':kind==='taylor'?'Taylor('+order+', '+coord+')':'LegendrePhase('+N+', '+coord+')'):
-      (kind==='cart'?'x = λ − λ₀':kind==='angle'?'arcsin √λ − u₀':kind==='taylor'?'Taylor('+order+', √λ) − u₀':'LegendrePhase('+N+', √λ) − u₀');
-    // The centered simplex Cartesian coordinate is normalized on each side
-    // of the centroid; its positive endpoint is +1.
-    if(!d.box&&kind==='cart')title='x (centered λ)';
+    var title=figureAxisTitle(kind,st.n,d,axis);
     var tx=b.x+dx/len*9+nx*28,ty=b.y+dy/len*9+ny*28;
     ctx.textAlign='center';
     function endpointText(value,x,y){
