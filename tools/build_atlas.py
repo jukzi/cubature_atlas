@@ -3,6 +3,7 @@
 Usage:
     python tools/build_atlas.py --check              # verify only (used on pull requests)
     python tools/build_atlas.py                      # verify and build site/
+    python tools/build_atlas.py --site-only          # build from stored proofs without numerical verification
     python tools/build_atlas.py --base origin/main --changed   # before a commit: check only the rules this change adds or modifies
     python tools/build_atlas.py --strict             # stale translations are errors, not warnings
     python tools/build_atlas.py --sync-hashes        # after updating German texts: mark them as current
@@ -254,7 +255,7 @@ def load_families():
 
 def _load_and_check_rule(task):
     """Worker-safe rule loader and verifier: returns (rule_dict_or_None, error_messages)."""
-    fam_id, fam_tag, fam_quality, dom, fn, path, do_check, *cached = task
+    fam_id, fam_tag, fam_quality, dom, fn, path, do_check = task
     where = rel(path)
     try:
         with open(path, encoding="utf8") as fh:
@@ -264,16 +265,9 @@ def _load_and_check_rule(task):
         return None, ["%s: cannot read JSON (%s)" % (where, e)]
     r["_path"] = path
     r["_sha"] = content_sha(raw)
-    r["_cache_sha"] = hashlib.sha256(raw.encode("utf8")).hexdigest()
     errs = []
     if do_check:
-        entry = cached[0] if cached else None
-        residual = None
-        if isinstance(entry, dict) and entry.get("sha") == r["_cache_sha"]:
-            value = entry.get("res")
-            if isinstance(value, (int, float)) and math.isfinite(value) and 0 <= value <= RES_TOL:
-                residual = value
-        errs = _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, residual=residual)
+        errs = _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn)
     return r, errs
 
 
@@ -298,7 +292,7 @@ def load_rules(fam, only=None):
                 fam["rules"].append(r)
 
 
-def load_all_rules(fams, only=None, jobs=None, residual_cache=None):
+def load_all_rules(fams, only=None, jobs=None):
     """Load and verify all rules across families, optionally in parallel using single-threaded spawned workers."""
     tasks = []
     for fi, fam in enumerate(fams):
@@ -315,8 +309,7 @@ def load_all_rules(fams, only=None, jobs=None, residual_cache=None):
                     continue
                 path = os.path.join(ddir, fn)
                 do_check = only is None or os.path.abspath(path) in only
-                tasks.append((fi, (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn, path, do_check,
-                                   (residual_cache or {}).get(rel(path)))))
+                tasks.append((fi, (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn, path, do_check)))
     checked_count = sum(1 for _, t in tasks if t[6])
     if jobs is None or jobs <= 0:
         jobs = min(os.cpu_count() or 1, 8)
@@ -348,7 +341,7 @@ def content_sha(text):
     return hashlib.sha256(blob.encode("utf8")).hexdigest()[:16]
 
 
-def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, residual=None):
+def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn):
     errs = []
     where = rel(r["_path"])
     rid = r.get("id", "")
@@ -384,7 +377,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, residual=None):
         errs.append("%s: points=%s but %d nodes stored" % (where, r.get("points"), len(W)))
     if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or m.group(5) != fam_tag:
         errs.append("%s: id does not agree with domain/degree/points/family tag" % where)
-    res = moment_residual(dom, n, X, W) if residual is None else residual
+    res = moment_residual(dom, n, X, W)
     marg = margin(dom, X)
     minw = float(W.min())
     q = quality(minw, marg)
@@ -412,7 +405,7 @@ def check_rule(fam, dom, r, fn):
         err(msg)
 
 
-def attach_interval_proofs(fams, only=None):
+def attach_interval_proofs(fams, only=None, for_site=False):
     """Result of tools/verify_rigorous.py for rule files that are unchanged since; the proof of a rule is the
     file next to it with the extension .proof instead of .json."""
     for f in fams:
@@ -423,6 +416,16 @@ def attach_interval_proofs(fams, only=None):
             e = load_json(pp) if os.path.exists(pp) else None
             if e and e.get("sha") == r["_sha"]:
                 ex = e["exist"]
+                if for_site:
+                    stored = e.get("stored", {})
+                    for key in ("res_bound", "minw_exact", "margin_exact"):
+                        value = stored.get(key)
+                        if not isinstance(value, (int, float)) or not math.isfinite(value):
+                            err("%s: missing or invalid proof field %s" % (rel(r["_path"]), key))
+                    r["_proof_res"] = stored.get("res_bound")
+                    r["_minw"] = stored.get("minw_exact")
+                    r["_margin"] = stored.get("margin_exact")
+                    r["_q"] = r.get("quality")
                 r["_iv"] = {"ok": bool(e.get("ok_stored") and e.get("ok_exist")), "d": ex.get("dist"),
                             "q": ex.get("quality_proved"), "m": ex.get("mode")}
             else:
@@ -731,7 +734,6 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
                 "n": r["points"],
                 "q": r["_q"],
                 "origin": r.get("origin", ""),
-                "err": r["_res"],
                 "cert": r.get("numerical_check"),
                 "iv": r.get("_iv"),
                 "url": rule_url(r, lang),
@@ -854,7 +856,7 @@ def rule_page(r, fam, best, lang, t):
        t["rpFamily"], html.escape(fam["name"][lang]), fam["id"],
        t["rpDomain"], html.escape(dname), SYM[r["domain"]],
        t["rpDegree"], r["degree"], t["rpPoints"], r["points"], t["rpQuality"], r["_q"],
-       t["rpResidual"], r["_res"], t["rpMinW"], r["_minw"], t["rpMargin"], r["_margin"],
+       t["rpResidual"], r["_proof_res"], t["rpMinW"], r["_minw"], t["rpMargin"], r["_margin"],
        t["rpCert"], ctext, t["rpIv"], html.escape(iv_text(r.get("_iv"), t)), t["rpOrigin"], html.escape(r.get("method", r.get("source", ""))),
        up, rule_url(r, "en", ".json"), t["rpDownload"],
        t["rpCite"], html.escape(cite), t["rpNodes"], "\n".join(rows))
@@ -996,36 +998,10 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc):
 
 # ---------------------------------------------------------------- main
 
-def residual_cache_signature():
-    with open(__file__, "rb") as fh:
-        return {"code": hashlib.sha256(fh.read()).hexdigest(), "numpy": np.__version__,
-                "python": list(sys.version_info[:3])}
-
-
-def read_residual_cache(path):
-    if not path:
-        return {}
-    try:
-        with open(path, encoding="utf8") as fh:
-            data = json.load(fh)
-        if data.get("signature") == residual_cache_signature() and isinstance(data.get("rules"), dict):
-            return data["rules"]
-    except (OSError, ValueError, AttributeError):
-        pass
-    return {}
-
-
-def write_residual_cache(path, fams):
-    rules = {rel(r["_path"]): {"sha": r["_cache_sha"], "res": r["_res"]}
-             for f in fams for r in f["rules"]}
-    with open(path + ".tmp", "w", encoding="utf8") as fh:
-        json.dump({"signature": residual_cache_signature(), "rules": rules}, fh, sort_keys=True)
-    os.replace(path + ".tmp", path)
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="verify only, do not build the site")
+    ap.add_argument("--site-only", action="store_true", help="build from matching stored interval proofs without recomputing rule moments")
     ap.add_argument("--base", help="git revision to compare with (with --changed: check only the rules this change adds or modifies)")
     ap.add_argument("--strict", action="store_true", help="treat stale translations as errors")
     ap.add_argument("--changed", action="store_true",
@@ -1033,10 +1009,9 @@ def main():
     ap.add_argument("--sync-hashes", action="store_true", help="record the current English texts as source of the German ones")
     ap.add_argument("-j", "--jobs", type=int, default=0,
                     help="number of single-threaded worker processes for rule verification (0 = auto, 1 = sequential)")
-    ap.add_argument("--residual-cache", help="reuse previously verified residuals for rendering; a full --check ignores and refreshes the cache")
     args = ap.parse_args()
-    if args.residual_cache and args.changed:
-        ap.error("--residual-cache requires all rules")
+    if args.site_only and (args.check or args.changed):
+        ap.error("--site-only cannot be combined with --check or --changed")
     if args.sync_hashes:
         sync_hashes()
         return
@@ -1047,17 +1022,19 @@ def main():
         only = changed_rule_paths(args.base)
         args.check = True
     fams = load_families()
-    cache = {} if args.check else read_residual_cache(args.residual_cache)
-    load_all_rules(fams, only, jobs=args.jobs, residual_cache=cache)
+    load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs)
     check_unique(fams)
-    attach_interval_proofs(fams, only)
+    attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
     en, de, doc_en, doc_de, stale_doc = check_i18n(args.strict)
     total =sum(len(f["rules"]) for f in fams)
     for f in fams:
         doms = sorted({r["domain"] for r in f["rules"]}, key=DOMAINS.index)
-        worst = max([r.get("_res", 0.0) for r in f["rules"]] or [0.0])
-        print("%-40s %-10s %4d rules  %s  max residual %.1e" % (f["id"], f["role"], len(f["rules"]), ",".join(doms), worst))
+        if args.site_only:
+            print("%-40s %-10s %4d rules  %s" % (f["id"], f["role"], len(f["rules"]), ",".join(doms)))
+        else:
+            worst = max([r.get("_res", 0.0) for r in f["rules"]] or [0.0])
+            print("%-40s %-10s %4d rules  %s  max residual %.1e" % (f["id"], f["role"], len(f["rules"]), ",".join(doms), worst))
     for w in warnings:
         print("WARNING:", w)
     if errors:
@@ -1065,13 +1042,12 @@ def main():
             print("ERROR:", e)
         print("%d error(s) in %d rules" % (len(errors), total))
         sys.exit(1)
-    if args.check and args.residual_cache:
-        write_residual_cache(args.residual_cache, fams)
     if only is not None:
         print("OK: %d changed rule file(s) checked; the other %d rules were not checked here (the check in CI verifies all rules)" % (len(only), total - len(only)))
+    elif args.site_only:
+        print("OK: %d families, %d rules loaded from matching stored proofs" % (len(fams), total))
     else:
-        print("OK: %d families, %d rules %s" % (len(fams), total,
-              "loaded (cached residuals permitted)" if cache else "verified"))
+        print("OK: %d families, %d rules verified" % (len(fams), total))
     if not args.check:
         n = build_site(fams, en, de, doc_en, doc_de, stale_doc)
         print("site/ built: %d pages in the sitemap" % n)
