@@ -12,6 +12,10 @@ MARKER = "<!-- atlas-live-preview -->"
 LIMIT = 1_000_000_000
 
 
+class SiteSizeLimit(ValueError):
+    pass
+
+
 def api(endpoint, *args):
     return json.loads(subprocess.check_output(["gh", "api", endpoint, *args]))
 
@@ -42,7 +46,6 @@ def artifact_for(branch, name, event, sha=None):
 
 def extract(artifact, dest, remaining):
     """Reject paths, symlinks and oversized archives before writing any file."""
-    dest.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryFile() as archive:
         subprocess.run(["gh", "api", repo_path() + "/actions/artifacts/" +
                         str(artifact["id"]) + "/zip"], stdout=archive, check=True)
@@ -60,7 +63,8 @@ def extract(artifact, dest, remaining):
                 seen.add(p)
                 total += info.file_size
                 if total > remaining:
-                    raise ValueError("Combined Pages site exceeds the 1 GB size limit")
+                    raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
+            dest.mkdir(parents=True, exist_ok=True)
             z.extractall(dest)
     return total
 
@@ -75,7 +79,9 @@ def assemble(dest, manifest):
     artifact, run = max(candidates, key=lambda pair: pair[1]["created_at"])
     remaining = LIMIT - extract(artifact, dest, LIMIT)
     result = []
-    for pr in pages(repo_path() + "/pulls?state=open&per_page=100"):
+    prs = pages(repo_path() + "/pulls?state=open&per_page=100")
+    # Prefer recently updated PRs, but never let a preview block the main site.
+    for pr in sorted(prs, key=lambda p: p["updated_at"], reverse=True):
         head = pr["head"]
         if (head.get("repo") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
             continue
@@ -85,8 +91,14 @@ def assemble(dest, manifest):
             continue
         artifact, run = found
         n = pr["number"]
-        remaining -= extract(artifact, dest / "pr-preview" / ("pr-%d" % n), remaining)
-        result.append({"number": n, "sha": head["sha"], "run": run["html_url"]})
+        entry = {"number": n, "sha": head["sha"], "run": run["html_url"],
+                 "artifact": run["html_url"] + "/artifacts/" + str(artifact["id"])}
+        try:
+            remaining -= extract(artifact, dest / "pr-preview" / ("pr-%d" % n), remaining)
+        except SiteSizeLimit:
+            print("::warning::PR %d preview omitted: insufficient Pages space" % n)
+            entry["omitted"] = True
+        result.append(entry)
     manifest.write_text(json.dumps(result), encoding="utf8")
     print("Combined site bytes:", LIMIT - remaining)
 
@@ -100,7 +112,11 @@ def comment(manifest):
         if current["state"] != "open" or current["head"]["sha"] != p["sha"]:
             continue
         url = root + "/pr-preview/pr-%d/" % n
-        body = MARKER + "\n[Live preview](" + url + ") for commit `" + p["sha"][:7] + "` · [Build](" + p["run"] + ")"
+        if p.get("omitted"):
+            body = MARKER + "\nLive preview omitted: GitHub Pages size limit. [Download preview ZIP](" + p["artifact"] + ")"
+        else:
+            body = MARKER + "\n[Live preview](" + url + ")"
+        body += " for commit `" + p["sha"][:7] + "` · [Build](" + p["run"] + ")"
         old = next((c for c in pages(endpoint + "?per_page=100")
                     if c["user"]["login"] == "github-actions[bot]" and MARKER in c["body"]), None)
         if old:
