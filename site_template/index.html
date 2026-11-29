@@ -1157,7 +1157,7 @@ function figureScaleTicks(kind,n,dim){
     var target=zero+(j<0?zero-low:high-zero)*j/64;
     var x=j===-64?lo:j===0?center:j===64?hi:figureScaleInverse(fn,target,lo,hi);
     var k=Math.abs(j),h=k%32===0?8:k%16===0?6:k%8===0?4:k%4===0?3:2;
-    out.push({x:x,height:h,label:j===64?(kind==='cart'?'1':kind==='angle'&&!simplex?'π/2':(high-zero).toFixed(3)):''});
+    out.push({x:x,height:h,label:Math.abs(j)===64?(kind==='cart'?(j<0?'−1':'1'):kind==='angle'&&!simplex?(j<0?'−π/2':'π/2'):((j<0?low:high)-zero).toFixed(3).replace(/^-/,'−')):''});
   }
   return out;
 }
@@ -1209,6 +1209,7 @@ function figureTicks(ctx,dom,proj){
     }
     var label=ticks[ticks.length-1].label;
     endpointText(label,tx,ty);
+    endpointText(ticks[0].label,a.x-dx/len*9+nx*11,a.y-dy/len*9+ny*11);
     endpointText(title,tx+nx*14,ty+ny*14);
   });
   ctx.restore();}
