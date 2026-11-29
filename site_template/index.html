@@ -1374,7 +1374,7 @@ function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRa
     if(!representatives[q.i])c=gray;
     q.r=st.pack?nnr[q.i]*q.k:rad;
     if(q.i===hi)hq=q;
-    var dimF=(hi>=0&&!inOrb[q.i])?.22:1;
+    var dimF=((hi>=0&&!inOrb[q.i])?.22:1)*(representatives[q.i]?1:.35);
     if(st.pack){packBall(ctx,q,q.r,c,dimF);return;}
     var rgb='rgb('+c.map(Math.round).join(',')+')';
     if(dim>=2&&!inDomain(st.dom,r.pts[q.i])){ctx.save();ctx.setLineDash([3,4]);ctx.lineWidth=1.2;ctx.strokeStyle=cssv('--ink');ctx.globalAlpha=.75*dimF;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(ctr.x,ctr.y);ctx.stroke();ctx.restore();}
