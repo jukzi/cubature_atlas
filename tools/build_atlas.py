@@ -701,9 +701,14 @@ def rule_symmetry(r):
 
 # ---------------------------------------------------------------- site
 
-def rule_url(r, lang="en", ext=".html"):
-    pre = "" if lang == "en" else "de/"
-    return "%srules/%s/%s/%s%s" % (pre, r["family"], r["domain"], r["id"], ext)
+def rule_url(r, lang="en"):
+    """Link to the exact source JSON instead of generating a rule detail page."""
+    ref = os.environ.get("GITHUB_SHA") or "main"
+    return "%s/blob/%s/rules/%s/%s/%s.json" % (
+        REPO_URL, urllib.parse.quote(ref, safe=""),
+        urllib.parse.quote(r["family"], safe=""),
+        urllib.parse.quote(r["domain"], safe=""),
+        urllib.parse.quote(r["id"], safe=""))
 
 
 def domain_pts(fams):
@@ -789,80 +794,6 @@ pre{background:#F6F8FA;border:1px solid #D2D9DF;border-radius:8px;padding:12px;o
 h1{font-weight:500}.ai{font:13px ui-monospace,Menlo,monospace;background:#E4E9ED;border-left:3px solid #0B6E8E;padding:8px 12px}"""
 
 
-def rule_page(r, fam, best, lang, t):
-    up = "../../../" if lang == "en" else "../../../../"
-    d = DIM[r["domain"]]
-    names = ["x", "y", "z"][:d] + ["w"]
-    rows = ["  #  " + "  ".join("%22s" % s for s in names)]
-    for i, (p, w) in enumerate(zip(r["nodes"], r["weights"])):
-        rows.append("%4d " % (i + 1) + "  ".join("%22.15e" % v for v in list(p) + [w]))
-    kind = "PI" if r["_q"] == "PI" else "PO"
-    b = best.get((r["domain"], r["degree"], kind))
-    if b and b[1] == r["id"]:
-        bestline = "<p><b>%s</b></p>" % t["rpBest"]
-    elif b:
-        br = BYID.get(b[1])
-        bestline = '<p>%s <a href="%s%s">%s</a> (%d)</p>' % (t["rpSuper"], up, rule_url(br, lang), b[1], b[0])
-    else:
-        bestline = ""
-    cert = r.get("numerical_check")
-    if cert:
-        ctext = "h = %.2e, radius = %.2e, %s" % (cert.get("h", float("nan")), cert.get("rad", float("nan")),
-                                                 t["rpYes"] if cert.get("cert") else t["rpNo"])
-    else:
-        ctext = "–"
-    dname = t.get("dom_" + r["domain"], r["domain"])
-    if fam["role"] == "literature":
-        lic = html.escape(t["rpLicLit"])
-    else:
-        lic = '<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">%s</a>' % html.escape(t["linkLicense"])
-    cite = "Jörg Kubitz: Cubature Atlas. Zenodo. https://doi.org/%s, rule %s (%s, %s, degree %d, %d nodes), %s%s" % (
-        CONCEPT_DOI, r["id"], fam["name"]["en"], r["domain"], r["degree"], r["points"], BASE_URL, rule_url(r, "en"))
-    title = "%s – %s %s, %s %d, %d %s" % (r["id"], t["title"], dname, t["rpDegree"], r["degree"], r["points"], t["nodes"])
-    alt_en = BASE_URL + rule_url(r, "en")
-    alt_de = BASE_URL + rule_url(r, "de")
-    body = """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%s</title><meta name="description" content="%s">
-<link rel="alternate" hreflang="en" href="%s"><link rel="alternate" hreflang="de" href="%s">
-<style>%s</style></head><body>
-<p><a href="%s">%s</a> · <a href="%srules/index.html">%s</a></p>
-<h1>%s</h1>
-<p class="ai">%s</p>
-%s
-<p>%s</p>
-<table>
-<tr><th>%s</th><td>%s<br><small>rules/%s/</small></td></tr>
-<tr><th>%s</th><td>%s (%s)</td></tr>
-<tr><th>%s</th><td>%d</td></tr>
-<tr><th>%s</th><td>%d</td></tr>
-<tr><th>%s</th><td>%s</td></tr>
-<tr><th>%s</th><td>%.2e</td></tr>
-<tr><th>%s</th><td>%.6e</td></tr>
-<tr><th>%s</th><td>%.3e</td></tr>
-<tr><th>%s</th><td>%s</td></tr>
-<tr><th>%s</th><td>%s</td></tr>
-<tr><th>%s</th><td>%s</td></tr>
-</table>
-<p><a href="%s%s">%s</a></p>
-<h2>%s</h2>
-<pre>%s</pre>
-<h2>%s</h2>
-<pre>%s</pre>
-</body></html>
-""" % (lang, html.escape(title), html.escape(fam["description"][lang][:150]), alt_en, alt_de, RULE_CSS,
-       up + ("" if lang == "en" else "de/"), t["rpBack"], up + ("" if lang == "en" else "de/"), t["rpIndex"],
-       html.escape(r["id"]), html.escape(t["ai"]), bestline,
-       lic,
-       t["rpFamily"], html.escape(fam["name"][lang]), fam["id"],
-       t["rpDomain"], html.escape(dname), SYM[r["domain"]],
-       t["rpDegree"], r["degree"], t["rpPoints"], r["points"], t["rpQuality"], r["_q"],
-       t["rpResidual"], r["_proof_res"], t["rpMinW"], r["_minw"], t["rpMargin"], r["_margin"],
-       t["rpCert"], ctext, t["rpIv"], html.escape(iv_text(r.get("_iv"), t)), t["rpOrigin"], html.escape(r.get("method", r.get("source", ""))),
-       up, rule_url(r, "en", ".json"), t["rpDownload"],
-       t["rpCite"], html.escape(cite), t["rpNodes"], "\n".join(rows))
-    return body
-
-
 def index_page(fams, lang, t):
     up = "../" if lang == "en" else "../../"
     parts = []
@@ -870,16 +801,13 @@ def index_page(fams, lang, t):
         parts.append("<h2>%s</h2><p>%s<br><small>rules/%s/</small></p><ul>" % (
             html.escape(f["name"][lang]), html.escape(f["description"][lang]), f["id"]))
         for r in sorted(f["rules"], key=lambda x: (DOMAINS.index(x["domain"]), x["degree"], x["points"])):
-            parts.append('<li><a href="%s/%s/%s.html">%s</a> – %s, %s %d, %d %s</li>' % (
-                f["id"], r["domain"], r["id"], r["id"], html.escape(t.get("dom_" + r["domain"], r["domain"])),
+            parts.append('<li><a href="%s">%s</a> – %s, %s %d, %d %s</li>' % (
+                html.escape(rule_url(r, lang), quote=True), html.escape(r["id"]), html.escape(t.get("dom_" + r["domain"], r["domain"])),
                 t["rpDegree"], r["degree"], r["points"], t["nodes"]))
         parts.append("</ul>")
     return """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%s – %s</title><style>%s</style></head><body><p><a href="%s">%s</a></p><h1>%s</h1>%s</body></html>
 """ % (lang, t["rpIndex"], t["title"], RULE_CSS, up + ("" if lang == "en" else "de/"), t["rpBack"], t["rpIndex"], "".join(parts))
-
-
-BYID = {}
 
 
 def render_404(fams):
@@ -900,6 +828,8 @@ def render_404(fams):
         '<title>Cubature Atlas</title><style>%s</style><script>\n'
         '(function(){\n'
         'var SRC=%s;\n'
+        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:de\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'if(old){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+old[1]+"/"+old[2]+"/"+old[3]+".json");return;}\n'
         'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)(de\\/)?(interval|triangle|square|tetra|cube)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
         'if(!m)return;\n'
         'var base=m[1]+(m[2]||""),dom=m[3],sc=m[4],n=m[5];\n'
@@ -935,10 +865,6 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc):
     if os.path.isdir(static_dir):
         for name in sorted(os.listdir(static_dir)):
             shutil.copy(os.path.join(static_dir, name), os.path.join(SITE, name))
-    best = best_known(fams)
-    for f in fams:
-        for r in f["rules"]:
-            BYID[r["id"]] = r
     maxn = MIN_MAXN
     pts_chunks, pts_hashes = domain_pts(fams)
     os.makedirs(os.path.join(SITE, "data"))
@@ -964,19 +890,6 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc):
         with open(os.path.join(base, "rules", "index.html"), "w", encoding="utf8") as fh:
             fh.write(index_page(fams, lang, t))
         urls.append(BASE_URL + ("" if lang == "en" else "de/") + "rules/index.html")
-        for f in fams:
-            for r in f["rules"]:
-                p = os.path.join(SITE, rule_url(r, lang))
-                os.makedirs(os.path.dirname(p), exist_ok=True)
-                with open(p, "w", encoding="utf8") as fh:
-                    fh.write(rule_page(r, f, best, lang, t))
-                urls.append(BASE_URL + rule_url(r, lang))
-                if lang == "en":
-                    shutil.copy(r["_path"], os.path.join(SITE, rule_url(r, "en", ".json")))
-    for f in fams:
-        dst = os.path.join(SITE, "rules", f["id"], "family.json")
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copy(os.path.join(RULES, f["id"], "family.json"), dst)
     os.makedirs(os.path.join(SITE, "downloads"))
     with zipfile.ZipFile(os.path.join(SITE, "downloads", "cubature_atlas_rules.zip"), "w", zipfile.ZIP_DEFLATED) as z:
         for f in fams:
