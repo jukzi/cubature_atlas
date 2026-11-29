@@ -3,6 +3,8 @@
 import os
 import sys
 import unittest
+import tempfile
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -62,6 +64,35 @@ class BuildAtlasTests(unittest.TestCase):
     def test_blas_threads_forced_to_one(self):
         for var in build_atlas.BLAS_THREAD_VARS:
             self.assertEqual(os.environ.get(var), "1", f"{var} should be forced to 1")
+
+    def test_residual_cache_is_only_used_for_matching_rule_data(self):
+        fams = build_atlas.load_families()
+        fam = next(f for f in fams if any(
+            os.path.isdir(os.path.join(build_atlas.RULES, f["id"], dom))
+            for dom in build_atlas.DOMAINS))
+        fdir = os.path.join(build_atlas.RULES, fam["id"])
+        dom, fn = next((dom, fn) for dom in build_atlas.DOMAINS
+                       if os.path.isdir(os.path.join(fdir, dom))
+                       for fn in sorted(os.listdir(os.path.join(fdir, dom)))
+                       if fn.endswith(".json"))
+        task = (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn,
+                os.path.join(fdir, dom, fn), True)
+        r, errs = build_atlas._load_and_check_rule(task)
+        self.assertEqual(errs, [])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "residuals.json")
+            build_atlas.write_residual_cache(path, [{"rules": [r]}])
+            cache = build_atlas.read_residual_cache(path)
+            entry = cache[build_atlas.rel(r["_path"])]
+            with patch.object(build_atlas, "moment_residual", side_effect=AssertionError("unexpected recomputation")):
+                cached, errs = build_atlas._load_and_check_rule(task + (entry,))
+                self.assertEqual(errs, [])
+                self.assertEqual(cached["_res"], r["_res"])
+            with patch.object(build_atlas, "moment_residual", return_value=r["_res"]) as calc:
+                build_atlas._load_and_check_rule(task + (dict(entry, sha="stale"),))
+                calc.assert_called_once()
+            with patch.object(build_atlas, "residual_cache_signature", return_value={}):
+                self.assertEqual(build_atlas.read_residual_cache(path), {})
 
     def test_parallel_and_sequential_rule_checking_agree(self):
         fams1 = build_atlas.load_families()
