@@ -1168,11 +1168,11 @@ function figureLegendrePhase(x,N){
 }
 /* Phase ticks subdivide the exact node spacing dyadically, rather than
    dividing the boundary-to-boundary distance into equal pieces. */
-/* Four pixels per dyadic refinement; keep the fine ticks visible. */
+/* Start at 24 pixels and subtract four per dyadic refinement. */
 function figureTickHeight(index,sub){
   var level=0;
   while(index%sub!==0&&sub>1){sub/=2;level++;}
-  return Math.max(4,20-4*level);
+  return 24-4*level;
 }
 var figureLegendreTickCache={};
 function figureLegendreTicks(n,dim){
@@ -1184,14 +1184,14 @@ function figureLegendreTicks(n,dim){
   var sub=Math.pow(2,Math.max(1,Math.floor(Math.log2(128/(N+1))))),step=delta/sub;
   var offset=N%2?0:sub/2,out=[];
   function label(v){return (v-zero).toFixed(3).replace(/^-/,'−');}
-  out.push({x:lo,height:20,label:label(low)});
+  out.push({x:lo,height:24,label:label(low)});
   for(var j=Math.ceil(low/step-offset);j+offset<high/step-1e-10;j++){
     var target=(j+offset)*step;
     if(target<=low+1e-10)continue;
     out.push({x:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(j,sub),label:''});
   }
   // The centroid is not an extra tick; it appears only on the phase lattice.
-  out.push({x:1,height:20,label:label(high)});
+  out.push({x:1,height:24,label:label(high)});
   return figureLegendreTickCache[key]=out.sort(function(a,b){return a.x-b.x;});
 }
 function figureScaleTicks(kind,n,dim){
@@ -1276,15 +1276,15 @@ function figureTicks(ctx,dom,proj){
     }
     var offset=axis.offset||0;
     if(offset){a={x:a.x+nx*offset,y:a.y+ny*offset};b={x:b.x+nx*offset,y:b.y+ny*offset};}
-    var ticks=figureScaleTicks(kind,st.n,d.box?0:dim),last=null;
+    var ticks=figureScaleTicks(kind,st.n,d.box?0:dim);
     ctx.beginPath();
     if(offset){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
     if(dim>1&&!outer&&!drawn[ai]){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);drawn[ai]=true;}
     ticks.forEach(function(t){
       var q=proj(point(t.x));
       if(offset){q.x+=nx*offset;q.y+=ny*offset;}
-      if(last&&Math.hypot(q.x-last.x,q.y-last.y)<1&&t.height===4)return;
-      last=q;ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*t.height,q.y+ny*t.height);
+      if(t.height===0)return;
+      ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+nx*t.height,q.y+ny*t.height);
     });ctx.stroke();
     var N=figureLegendreOrder(st.n),order=2*Math.ceil(st.n/2)-1;
     var coord=['x','y','z'][axis.a.findIndex(function(v,k){return v!==axis.b[k];})]||'x';
@@ -1293,7 +1293,7 @@ function figureTicks(ctx,dom,proj){
     // The centered simplex Cartesian coordinate is normalized on each side
     // of the centroid; its positive endpoint is +1.
     if(!d.box&&kind==='cart')title='x (centered λ)';
-    var tx=b.x+dx/len*9+nx*24,ty=b.y+dy/len*9+ny*24;
+    var tx=b.x+dx/len*9+nx*28,ty=b.y+dy/len*9+ny*28;
     ctx.textAlign='center';
     function endpointText(value,x,y){
       var w=ctx.measureText(value).width/2,cw=ctx.canvas.clientWidth,ch=ctx.canvas.clientHeight;
@@ -1301,14 +1301,14 @@ function figureTicks(ctx,dom,proj){
     }
     var label=ticks[ticks.length-1].label;
     endpointText(label,tx,ty);
-    endpointText(ticks[0].label,a.x-dx/len*9+nx*24,a.y-dy/len*9+ny*24);
+    endpointText(ticks[0].label,a.x-dx/len*9+nx*28,a.y-dy/len*9+ny*28);
     if(outer){
       // Place the function name one third along the projected edge, outside the body.
       // Keep lettering parallel to the edge and upright when the view rotates.
       var angle=Math.atan2(dy,dx);
       if(angle>HPI)angle-=Math.PI;else if(angle<-HPI)angle+=Math.PI;
       ctx.save();
-      ctx.translate(a.x+dx/3+nx*33,a.y+dy/3+ny*33);
+      ctx.translate(a.x+dx/3+nx*37,a.y+dy/3+ny*37);
       ctx.rotate(angle);
       ctx.fillText(title,0,0);
       ctx.restore();
