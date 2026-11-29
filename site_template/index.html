@@ -1133,8 +1133,7 @@ function figureRepresentatives(r,dom){
   orb.orbits.forEach(function(mem){var best=mem[0];
     mem.forEach(function(i){for(var a=0;a<dim;a++){var diff=r.pts[i][a]-r.pts[best][a];if(Math.abs(diff)<=1e-10)continue;if(diff>0)best=i;break;}});
     keep[best]=1;});orb.representatives=keep;figureRepCache.set(r.pts,orb);return keep;}
-/* Figure 1 uses the actual search angle, not its normalized screen coordinate.
-   Simplex edges use x=2 lambda-1, which has the same arcsine map on an edge. */
+/* Figure 1 uses the actual centered box search angle, not its normalized screen coordinate. */
 function figureTaylor(x,n){
   var sum=0,c=1,p=x;
   for(var k=0;2*k+1<=n;k++){sum+=c*p/(2*k+1);c*=(2*k+1)/(2*k+2);p*=x*x;}
@@ -1153,50 +1152,55 @@ function figureScaleTicks(kind,n){
   }
   return out;
 }
+/* Central reference axes. For simplices, use vertex-to-opposite-face
+   medians in normalized barycentric coordinates, not boundary edges. */
+function figureCenterAxes(d){
+  if(d.dim===1)return [{a:[-1],b:[1]}];
+  if(d.box)return d.c.map(function(_,i){
+    var a=d.c.slice(),b=d.c.slice();a[i]=-1;b[i]=1;return {a:a,b:b};
+  });
+  return d.verts.map(function(v){
+    var a=v.map(function(x,k){return ((d.dim+1)*d.c[k]-x)/d.dim;});
+    return {a:a,b:v.slice()};
+  });
+}
 function figureTicks(ctx,dom,proj){
-  var d=DOM[dom],dim=d.dim,V=d.verts,P=V.map(proj),center=proj(d.c),edges=[];
-  if(dim===1)edges=[[0,1]];
-  else{
-    var all=dim===2?V.map(function(v,i){return [i,(i+1)%V.length];}):d.edges;
-    all.forEach(function(e){
-      var a=P[e[0]],b=P[e[1]],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<35)return;
-      var pos=false,neg=false;P.forEach(function(q){var cross=(dx*(q.y-a.y)-dy*(q.x-a.x))/len;if(cross>.5)pos=true;if(cross<-.5)neg=true;});if(pos&&neg)return;
-      var axis=d.box?V[e[0]].findIndex(function(x,i){return x!==V[e[1]][i];}):-1;
-      if(d.box&&V[e[0]][axis]>V[e[1]][axis])e=[e[1],e[0]];
-      edges.push({e:e,len:len});
-    });
-    edges.sort(function(a,b){return b.len-a.len||a.e[0]-b.e[0]||a.e[1]-b.e[1];});
-    edges=edges.map(function(o){return o.e;});
-  }
-  if(!edges.length)return;
+  var d=DOM[dom],dim=d.dim,axes=figureCenterAxes(d),labels=[];
   ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  var labels=[];
-  ['cart','angle','taylor'].forEach(function(kind,i){
-    var e=edges[i%edges.length],a=P[e[0]],b=P[e[1]],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-    if(len<35)return;
+  var kinds=['cart','angle','taylor'];
+  // In 2D the third scale shares the first central axis; in 3D each
+  // scale has its own central direction. The 1D line has ticks on both sides.
+  kinds.forEach(function(kind,i){
+    var axis=axes[i%axes.length],a=proj(axis.a),b=proj(axis.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    if(len<20)return;
     var nx=-dy/len,ny=dx/len,offset=0;
-    if(dim===1){nx=0;ny=i===0?1:-1;offset=i===2?32:0;}
-    else{
-      if(nx*(center.x-(a.x+b.x)/2)+ny*(center.y-(a.y+b.y)/2)>0){nx=-nx;ny=-ny;}
-      offset=32*Math.floor(i/edges.length);
+    if(dim===1){nx=0;ny=i===1?-1:1;offset=i===0?0:i===2?24:0;}
+    else if(i>=axes.length){nx=-nx;ny=-ny;}
+    function point(x){
+      if(d.box)return axis.a.map(function(v,k){return v+(x+1)/2*(axis.b[k]-v);});
+      // Parameterize the median by the selected vertex's barycentric
+      // coordinate, with the centroid at signed coordinate zero.
+      var t=x<0?(x+1)/(dim+1):(1+dim*x)/(dim+1);
+      return axis.a.map(function(v,k){return v+t*(axis.b[k]-v);});
     }
     var ticks=figureScaleTicks(kind,st.n),last=null;
     ctx.beginPath();
+    if(dim>1){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
     if(offset){ctx.moveTo(a.x+nx*offset,a.y+ny*offset);ctx.lineTo(b.x+nx*offset,b.y+ny*offset);}
     ticks.forEach(function(t){
-      var p=V[e[0]].map(function(v,k){return v+(t.x+1)/2*(V[e[1]][k]-v);}),q=proj(p);
+      var q=proj(point(t.x));
       if(last&&Math.hypot(q.x-last.x,q.y-last.y)<2&&t.height===2)return;
       last=q;ctx.moveTo(q.x+nx*offset,q.y+ny*offset);ctx.lineTo(q.x+nx*(offset+t.height),q.y+ny*(offset+t.height));
     });ctx.stroke();
     ticks.forEach(function(t){
       if(!t.label)return;
-      var p=V[e[0]].map(function(v,k){return v+(t.x+1)/2*(V[e[1]][k]-v);}),q=proj(p);
-      var x=q.x+nx*(offset+15),y=q.y+ny*(offset+15),w=ctx.measureText(t.label).width;
+      var q=proj(point(t.x)),x=q.x+nx*(offset+15),y=q.y+ny*(offset+15),w=ctx.measureText(t.label).width;
       if(labels.some(function(l){return Math.abs(l.x-x)<(l.w+w)/2+3&&Math.abs(l.y-y)<12;}))return;
       labels.push({x:x,y:y,w:w});ctx.fillText(t.label,x,y);
     });
-    var title=kind==='cart'?(d.box?'x':'2λ−1'):kind==='angle'?'u = arcsin(x)':'T'+st.n+'(x)';
-    ctx.fillText(title,(a.x+b.x)/2+nx*(offset+29),(a.y+b.y)/2+ny*(offset+29));
+    var title=kind==='cart'?'x':kind==='angle'?'u = arcsin(x)':'T'+st.n+'(x)';
+    var mid=proj(point(0));
+    ctx.fillText(title,mid.x+nx*(offset+29),mid.y+ny*(offset+29));
   });
   ctx.restore();}
 function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRatio||1,2)*zq(cv),cw=cv.clientWidth,chh=cv.clientHeight;
