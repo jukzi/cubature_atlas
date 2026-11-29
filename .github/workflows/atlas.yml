@@ -1,6 +1,6 @@
 name: Cubature Atlas
 
-# Build and upload first. The completed run triggers the publisher and full verification independently.
+# Build and upload from stored proofs. Full verification runs independently.
 # A separate trusted publisher deploys the current main and open PR artifacts.
 
 on:
@@ -22,15 +22,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install numpy
-      - name: Restore previously verified residuals
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/atlas-residuals.json
-          key: atlas-residuals-v1-${{ runner.os }}-${{ hashFiles('tools/build_atlas.py') }}-${{ hashFiles('rules/**/*.json') }}
-          restore-keys: |
-            atlas-residuals-v1-${{ runner.os }}-${{ hashFiles('tools/build_atlas.py') }}-
       - name: Build website
-        run: python tools/build_atlas.py --residual-cache "${{ runner.temp }}/atlas-residuals.json"
+        run: python tools/build_atlas.py --site-only
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
         with:
