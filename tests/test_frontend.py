@@ -71,6 +71,15 @@ for(let N=1;N<=100;N++){
     prev=u;
   }
 }
+const squareAxes=figureAxes('square',{dim:2,box:true,c:[0,0]});
+if(squareAxes.length!==4)throw Error('four square edges');
+for(let i=0;i<4;i++){
+  const axis=squareAxes[i],k=i%2,fixed=1-k;
+  near(axis.a[k],-1);near(axis.b[k],1);
+  near(axis.a[fixed],axis.b[fixed]);
+  near(Math.abs(axis.a[fixed]),1);
+}
+if(new Set(squareAxes.map(a=>JSON.stringify(a))).size!==4)throw Error('duplicate square edges');
 for(const dim of [2,3]){
   const phase=figureScaleTicks('legendre',16,dim);
   if(!phase.some(t=>Math.abs(t.x-1/(dim+1))<1e-12))throw Error('phase centroid');
