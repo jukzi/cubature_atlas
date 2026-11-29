@@ -63,7 +63,7 @@ for(let N=1;N<=100;N++){
   near(figureLegendrePhase(0,N),0);
   near(figureLegendrePhase(1,N),HPI*(N+1)/(N+.5));
   near(figureLegendrePhase(-1,N),-HPI*(N+1)/(N+.5));
-  const ticks=figureScaleTicks('legendre',2*N-1,0);
+  const ticks=figureScaleTicks('legendre',2*N-1);
   for(let i=0;i<N;i++){
     near(figureLegendrePhase(roots[i],N),(i-(N-1)/2)*delta);
     if(!ticks.some(t=>t.height===24&&Math.abs(t.x-roots[i])<1e-12))throw Error('missing node tick N='+N);
@@ -107,26 +107,27 @@ for(const dim of [2,3]){
   if(axes.length!==4||axes.some(a=>!a.outer))throw Error('all simplex scales must be outer');
   for(const a of axes){if(!verts.includes(a.a)||!verts.includes(a.b)||a.a===a.b)throw Error('not a simplex edge');}
   if(dim===2&&!(axes[3].offset>=50))throw Error('triangle fourth scale must be separated');
-  const edge=axes[3];
-  for(let k=0;k<=64;k++){
-    const t=k/64,p=edge.a.map((v,i)=>v+t*(edge.b[i]-v));
-    near(p[dim-1],t);near(p.reduce((a,b)=>a+b,0),1);
+  if(new Set(axes.map(a=>a.bary)).size!==dim+1)throw Error('missing barycentric component');
+  for(const [i,axis] of axes.entries()){
+    if(verts[axis.bary]!==axis.b)throw Error('wrong barycentric component');
+    const kind=['cart','angle','taylor','legendre'][i],title=figureAxisTitle(kind,33,d,axis);
+    if(!title.includes('2λ'+'₀₁₂₃'[axis.bary]+'−1'))throw Error('wrong axis label');
+    const bary=p=>axis.bary===0?1-p.reduce((a,b)=>a+b,0):p[axis.bary-1];
+    for(const t of figureScaleTicks(kind,33)){
+      const p=figureAxisPoint(axis,t.x);
+      near(2*bary(p)-1,t.x);
+      if(p.some(v=>v<0)||p.reduce((a,b)=>a+b,0)>1+1e-12)throw Error('tick outside simplex');
+    }
+    const mid=figureAxisPoint(axis,0);
+    near(bary(mid),0.5);
+    if(kind==='legendre'){
+      for(const root of gl(17).x){
+        const tick=figureScaleTicks(kind,33).find(t=>t.height===24&&Math.abs(t.x-root)<1e-12);
+        if(!tick)throw Error('missing simplex Gauss node tick');
+        near(bary(figureAxisPoint(axis,tick.x)),(root+1)/2);
+      }
+    }
   }
-}
-for(const dim of [2,3]){
-  const phase=figureScaleTicks('legendre',16,dim);
-  if(phase.some(t=>Math.abs(t.x-1/(dim+1))<1e-12))throw Error('artificial phase centroid tick');
-  const N=figureLegendreOrder(16),sub=Math.pow(2,Math.max(1,Math.floor(Math.log2(128/(N+1))))),step=Math.PI/(N+.5)/sub;
-  for(const t of phase.slice(1,-1)){const j=figureLegendrePhase(Math.sqrt(t.x),N)/step;if(Math.abs(j-Math.round(j))>1e-8)throw Error('off-lattice phase tick');near(t.height,figureTickHeight(Math.round(j),sub));}
-  if(phase[0].x!==0||phase[phase.length-1].x!==1)throw Error('phase endpoints');
-}
-for(const dim of [2,3]){
-  const sa=figureSimplexTicks('angle',5,dim), sc=figureSimplexTicks('cart',5,dim), st=figureSimplexTicks('taylor',5,dim);
-  const mid=1/(dim+1), u0=Math.asin(Math.sqrt(mid)), t0=figureTaylor(Math.sqrt(mid),5);
-  near(sa[64].x,mid); near(sc[64].x,mid); near(st[64].x,mid);
-  near(Math.asin(Math.sqrt(sa[96].x)),(u0+HPI)/2);
-  near(figureTaylor(Math.sqrt(st[96].x),5),(t0+figureTaylor(1,5))/2);
-  if(sa[0].label!==(-u0).toFixed(3).replace(/^-/,'−')||sa[64].label!==''||sc[128].label!=='1'||sc[0].label!=='−1') throw Error('simplex labels');
 }
 for(const dim of [2,3]){
   const c=Array(dim).fill(1/(dim+1));
