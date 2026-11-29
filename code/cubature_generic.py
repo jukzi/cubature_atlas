@@ -4919,13 +4919,15 @@ def _better_po(candidate, current):
     return candidate.boundary_distance > current.boundary_distance
 
 
-def solve_fixed_point_count(base_basis, symmetries, num_points, seed):
+def solve_fixed_point_count(base_basis, symmetries, num_points, seed, single_start=False):
     """Try the symmetries in order at a fixed N; stop at the first PI rule."""
     best_po = None
     best_po_symmetry = None
     for symmetry_name in symmetries:
         outcome = solve_for_symmetry(
-            base_basis, symmetry_name, num_points, seed=seed, verbose=False
+            base_basis, symmetry_name, num_points,
+            seed=None if single_start else seed,
+            max_starts=1 if single_start else None,
         )
         if outcome is None:
             continue
@@ -5177,8 +5179,8 @@ def main():
     parser.add_argument(
         "--single-start",
         action="store_true",
-        help="automatic N only: no ladder; one targeted start per symmetry at the "
-        "smallest feasible N >= Z",
+        help="one deterministic start per symmetry at --points, or at the "
+        "smallest feasible point count from the automatic estimate",
     )
     parser.add_argument(
         "--starts-out",
@@ -5226,7 +5228,9 @@ def main():
     STARTS_RECORD = []
     if args.points > 0:
         best_solution, best_symmetry, best_po_solution, best_po_symmetry = (
-            solve_fixed_point_count(base_basis, symmetries, args.points, args.seed)
+            solve_fixed_point_count(
+                base_basis, symmetries, args.points, args.seed, single_start=args.single_start
+            )
         )
     elif args.single_start:
         best_solution, best_symmetry, best_po_solution, best_po_symmetry = (
@@ -5295,9 +5299,8 @@ def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed):
         args.domain,
     ]
     if args.points > 0:
-        command_args.extend(
-            ["--symmetry", best_symmetry, "--points", str(len(best_solution.weights))]
-        )
+        points = args.points if args.single_start else len(best_solution.weights)
+        command_args.extend(["--symmetry", best_symmetry, "--points", str(points)])
     else:
         # The ladder (and its refinement rounds) found the rule: repeat the same run.
         if args.symmetry != "auto":
@@ -5306,12 +5309,13 @@ def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed):
             command_args.extend(["--start-rounds", str(args.start_rounds)])
         if args.max_extra_points is not None:
             command_args.extend(["--max-extra-points", str(args.max_extra_points)])
-        if args.single_start:
-            command_args.append("--single-start")
+    if args.single_start:
+        command_args.append("--single-start")
+    seed = None if args.single_start else args.seed
     # Always explicit: rules written before --weights existed used "joint".
     command_args.extend(["--weights", args.weights])
-    if args.seed is not None:
-        command_args.extend(["--seed", str(args.seed)])
+    if seed is not None:
+        command_args.extend(["--seed", str(seed)])
     reproduce_command = "python code/cubature_generic.py " + shlex.join(command_args)
 
     output_path, rule_id, monomial_err = save_atlas_rule_json(
@@ -5322,7 +5326,7 @@ def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed):
         best_solution,
         best_symmetry,
         reproduce_command,
-        seed=args.seed,
+        seed=seed,
     )
     if output_path is None:
         log_message(
