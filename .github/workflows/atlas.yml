@@ -161,7 +161,9 @@ jobs:
         with:
           name: site-main
           path: site
-      - name: Deploy to the gh-pages branch (keeping pr-preview/)
+      - name: Deploy to the gh-pages branch (keeping open PR previews)
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -173,13 +175,33 @@ jobs:
           }
           trap cleanup EXIT
 
+          prune_closed_previews() {
+            local open_prs preview_dir folder
+            if ! open_prs=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" --jq '.[].number'); then
+              echo "::warning::Could not list open pull requests; keeping all previews."
+              return 0
+            fi
+            for preview_dir in "$work"/pr-preview/pr-*; do
+              [[ -d "$preview_dir" ]] || continue
+              folder="${preview_dir##*/}"
+              if [[ "$folder" =~ ^pr-([0-9]+)$ ]] && ! grep -Fxq -- "${BASH_REMATCH[1]}" <<< "$open_prs"; then
+                echo "Removing closed PR preview: $folder"
+                rm -rf -- "$preview_dir"
+              fi
+            done
+          }
+
           for attempt in 1 2 3 4; do
             cleanup
             git fetch --no-tags --depth=1 origin gh-pages
             git worktree add --detach "$work" FETCH_HEAD
             find "$work" -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'pr-preview' -exec rm -rf -- {} +
             cp -a site/. "$work/"
+            # upload-artifact excludes hidden files by default; restore the marker here.
+            touch "$work/.nojekyll"
+            prune_closed_previews
             git -C "$work" add -A
+            git -C "$work" add -f -- .nojekyll
             if git -C "$work" diff --cached --quiet; then
               echo "No site changes to deploy."
               exit 0
