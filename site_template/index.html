@@ -228,7 +228,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
         <button class="btn" id="b-persp" aria-pressed="true" data-i="perspBtn"></button>
         <button class="btn" id="b-trig" aria-pressed="false" data-i="trigBtn"></button>
         <button class="btn" id="b-auto" aria-pressed="true" data-i="rotate"></button>
-        <button class="btn" id="b-equi" aria-pressed="false" data-i="equiBtn"></button>
+        <button class="btn" id="b-equi" aria-pressed="true" data-i="equiBtn"></button>
       </div>
       <p class="sub" id="dancenote" style="margin:0;font-size:13px"></p>
     </div>
@@ -392,32 +392,42 @@ var DOM={
 };
 Object.keys(OUT).forEach(function(k){DOM[k].cols.unshift({k:'out',a:'e-out',refs:[],arr:OUT[k].slice()});});
 Object.keys(DOM).forEach(function(k){DOM[k].cols.forEach(function(c){while(c.arr.length<MAXN)c.arr.push(null);});});
-['square','cube'].forEach(function(dm){var c=DOM[dm].cols.filter(function(x){return x.k==='sym';})[0];
-  for(var n=21;n<=MAXN;n++){var b=null;LIT[dm].forEach(function(r){if(r.deg>=n&&(b==null||r.n<b))b=r.n;});c.arr[n-1]=b;}});
 Object.keys(DOM).forEach(function(k){var m=0;for(var n=1;n<=MAXN;n++){var r=DATA[k][n];if(r&&r.src!=='gauss')m=n;else if(r){delete DATA[k][n];}}DOM[k].maxn=m;});
-/* full symmetry group and central symmetry of each domain, named as tools/build_atlas.py (group_name) names them */
-var FULLSYM={triangle:['S3',6],square:['D4',8],tetra:['S4',24],cube:['Oh',48]},CENTSYM={square:['C2',2],cube:['Ci',2]};
-var SRCREF=ATLAS_SRCREF,EXTRA=['st','mo','ch','os','ta','cb','wk','js','du'];
-Object.keys(DOM).forEach(function(k){var cs=DOM[k].cols,xg=cs.filter(function(c){return c.k==='xg';})[0],sy=cs.filter(function(c){return c.k==='sym';})[0],pk=cs.filter(function(c){return c.k==='pk';})[0],fs=cs.filter(function(c){return c.k==='fs';})[0];
-  if(!xg&&!sy&&!pk)return;var arr=[],src=[],sya=[];
-  for(var n=1;n<=MAXN;n++){var xv=xg?xg.arr[n-1]:null,sv=sy?sy.arr[n-1]:null,pv=pk?pk.arr[n-1]:null,fv=fs?fs.arr[n-1]:null,v=null,rf=[];
-    var more=cs.filter(function(c){return EXTRA.indexOf(c.k)>=0;});
-    [xv,sv,pv,fv].concat(more.map(function(c){return c.arr[n-1];})).forEach(function(a){if(a!=null&&(v==null||a<v))v=a;});
-    more.forEach(function(c){if(c.arr[n-1]!=null&&c.arr[n-1]===v){c.refs.forEach(function(x){if(rf.indexOf(x)<0)rf.push(x);});}});
-    if(xv!=null&&xv===v){rf=rf.concat(xg.refs.slice(0,1));}
-    if(sv!=null&&sv===v){var lr=litRule(k,n),r2=(lr&&lr.n===sv&&SRCREF[lr.src])?SRCREF[lr.src]:sy.refs;r2.forEach(function(x){if(rf.indexOf(x)<0)rf.push(x);});}
-    if(pv!=null&&pv===v){pk.refs.forEach(function(x){if(rf.indexOf(x)<0)rf.push(x);});}
-    if(fv!=null&&fv===v){fs.refs.forEach(function(x){if(rf.indexOf(x)<0)rf.push(x);});}
-    /* several sources reach the same count: credit only the earliest publication(s) */
-    var yr=function(x){var e=ATLAS.refs.filter(function(q){return q.n===x;})[0];return e?parseInt(e.y,10):9999;};
-    var ym=Math.min.apply(null,rf.map(yr));
-    rf=rf.filter(function(x){return yr(x)===ym;});
-    /* symmetry of the literature count: a stored rule with this count, else the source k=sym (fully symmetric) or k=pk (centrally symmetric); the largest known group wins */
-    var sg=null,lr2=litRule(k,n);if(v!=null){if(lr2&&lr2.n===v&&lr2.sym)sg=lr2.sym;
-      if(sv!=null&&sv===v&&FULLSYM[k]&&(!sg||sg[1]<FULLSYM[k][1]))sg=FULLSYM[k];
-      if(pv!=null&&pv===v&&CENTSYM[k]&&(!sg||sg[1]<CENTSYM[k][1]))sg=CENTSYM[k];}
-    arr.push(v);src.push(rf);sya.push(sg);}
-  DOM[k].cols=cs.filter(function(c){return c.k!=='xg'&&c.k!=='sym'&&c.k!=='pk'&&c.k!=='fs'&&EXTRA.indexOf(c.k)<0;});DOM[k].cols.push({k:'lit',a:'e-lit',refs:[],arr:arr,src:src,sym:sya});
+/* One selection for the literature count, its symmetry and the displayed rule.
+   Static counts are evidence for the published count, not substitutes for stored nodes.
+   On a tie, credit the earliest publication(s) of the count as before; the symmetry
+   and viewer refer to the same stored rule, with its own source identified separately. */
+function selectLiterature(n,columns,rules,sourceRefs,refs){
+  var candidates=[];
+  columns.forEach(function(c){var v=c.arr[n-1];if(v!=null)candidates.push({n:v,refs:c.refs||[],sym:(c.groups&&c.groups[n])||c.group||null,rule:null});});
+  rules.forEach(function(r){if(r.deg>=n)candidates.push({n:r.n,refs:sourceRefs[r.src]||[],sym:r.sym||null,rule:r});});
+  if(!candidates.length)return {n:null,refs:[],sym:null,symRefs:[],rule:null};
+  var v=Math.min.apply(null,candidates.map(function(c){return c.n;}));
+  var tied=candidates.filter(function(c){return c.n===v;});
+  var yr=function(x){var e=refs.find(function(q){return q.n===x;});return e?parseInt(e.y,10)||9999:9999;};
+  var rf=Array.from(new Set(tied.flatMap(function(c){return c.refs;})));
+  var ym=Math.min.apply(null,rf.map(yr));
+  rf=rf.filter(function(x){return yr(x)===ym;}).sort(function(a,b){return a-b;});
+  var year=function(c){return Math.min.apply(null,c.refs.map(yr));};
+  var order=function(c){return c.sym?c.sym[1]:0;};
+  var stored=tied.filter(function(c){return c.rule;});
+  var chosen;
+  if(stored.length){
+    stored.sort(function(a,b){return year(a)-year(b)||order(b)-order(a)||a.rule.deg-b.rule.deg||a.rule.id.localeCompare(b.rule.id);});
+    chosen=stored[0];
+  }else{
+    tied.sort(function(a,b){return order(b)-order(a)||year(a)-year(b);});
+    chosen=tied[0];
+  }
+  return {n:v,refs:rf,sym:chosen.sym,symRefs:chosen.sym?chosen.refs:[],rule:chosen.rule};
+}
+Object.keys(DOM).forEach(function(k){var cs=DOM[k].cols,columns=cs.filter(function(c){return c.k!=='out';}),rules=LIT[k]||[];
+  if(!columns.length&&!rules.length)return;
+  var arr=[],src=[],sya=[],symRefs=[],selected=[];
+  for(var n=1;n<=MAXN;n++){var b=selectLiterature(n,columns,rules,ATLAS_SRCREF,ATLAS.refs);
+    arr.push(b.n);src.push(b.refs);sya.push(b.sym);symRefs.push(b.symRefs);selected.push(b.rule);}
+  DOM[k].cols=cs.filter(function(c){return c.k==='out';});
+  DOM[k].cols.push({k:'lit',a:'e-lit',refs:[],arr:arr,src:src,sym:sya,symRefs:symRefs,rules:selected});
   /* the table also covers the degrees for which only a published rule is known (no N_PI yet) */
   var lm=0;arr.forEach(function(v,i){if(v!=null)lm=i+1;});DOM[k].maxpi=DOM[k].maxn;if(lm>DOM[k].maxn)DOM[k].maxn=lm;});
 function MX(dom){return DOM[dom||st.dom].maxn;}
@@ -473,7 +483,7 @@ function docHTML(){var de=LANG==='de',h=[];
 var REFS=ATLAS.refs;
 
 /* ---------- Zustand ---------- */
-var st={dom:'interval',n:2,mode:'abs',hide:{},yaw:-.7,pitch:.45,auto:true,size:true,edge:true,cells:true,dance:true,persp:true,pack:false,equi:false,trig:false,yaw2:0,pitch2:Math.PI/2,fn:'cos',src:'gauss'};
+var st={dom:'interval',n:2,mode:'abs',hide:{},yaw:-.7,pitch:.45,auto:true,size:true,edge:true,cells:true,dance:true,persp:true,pack:false,equi:true,trig:false,yaw2:0,pitch2:Math.PI/2,fn:'cos',src:'gauss'};
 function fmt(x){return x.toLocaleString(LANG==='de'?'de-DE':'en-US',{useGrouping:false});}
 function dec(x,k){var s=x.toFixed(k);return LANG==='de'?s.replace('.',','):s;}
 function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));return dec(x/Math.pow(10,e),1)+'·10<sup>'+String(e).replace('-','−')+'</sup>';}
@@ -565,8 +575,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')hpopClose();
 function asymMark(dom,z){var k=null;if(z==null)return '';if(dom==='triangle'&&z%3===2)k='asymTri';else if(dom==='square'&&z%4>=2)k='asymSq';
   return k?'<sup class="oq asym" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('asymBtn'))+'" data-tip="'+escA(t(k))+'">asym</sup>':'';}
 /* Table 1, columns N_PO, N_PI and N_Lit: the symmetry group of the rule as a superscript behind the number (s = [name, order], computed by tools/build_atlas.py); same popup as the other symbols */
-function symSup(s){if(!s)return '';
-  return '<sup class="oq symx" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('grpBtn'))+'" data-tip="'+escA(t('grpTip').replace('{g}',s[0]).replace('{o}',s[1]))+'">'+s[0]+'</sup>';}
+function symSup(s,refs){if(!s)return '<sup class="symx" title="'+escA(t('grpBtn')+': ?')+'">?</sup>';
+  if(s[1]===1)return '';
+  var tip=t('grpTip').replace('{g}',s[0]).replace('{o}',s[1]);
+  if(refs&&refs.length)tip+=' '+refs.map(function(x){return '['+x+']';}).join(' ');
+  return '<sup class="oq symx" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('grpBtn'))+'" data-tip="'+escA(tip)+'">'+s[0]+'</sup>';}
+function litSymSup(c,i){return symSup(c.sym[i],c.symRefs[i]);}
 function poSym(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n];return o?o.sym:(p?p.sym:null);}
 function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.dom==='interval',FK=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return x.k;}),FH=FK.map(function(k){return [k,k];});
   var po=d.cols.filter(function(c){return c.k==='out';})[0],lit=d.cols.filter(function(c){return c.k==='lit';})[0];
@@ -591,7 +605,7 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
     else if(f[i]==null){cells+='<td class="found dim">–</td>';}
     else{var mk=optStar(f[i],d.low[i],n)+flag(st.dom,n)+oqMark(st.dom,n)+methMark(st.dom,n);cells+='<td class="found">'+TR('found')+isoMark(st.dom,n,'PI')+fmt(f[i])+symSup(DATA[st.dom][n]&&DATA[st.dom][n].sym)+(mk?'<span class="mk">'+mk+'</span>':'')+'</td>';}
     if(!iv){cells+='<td class="'+(dl==null?'dim':(dl<=0?'delta-ok':'delta-up'))+'">'+dtxt+'</td>';
-      if(lit)cells+='<td class="dim litn">'+(lit.arr[i]==null?'–':TR('lit')+fmt(lit.arr[i])+symSup(lit.sym&&lit.sym[i])+'<span class="mk">'+optStar(lit.arr[i],d.low[i],n)+'<span class="ml">'+cite.apply(null,lit.src[i])+'</span></span>')+'</td>';
+      if(lit)cells+='<td class="dim litn">'+(lit.arr[i]==null?'–':TR('lit')+fmt(lit.arr[i])+litSymSup(lit,i)+'<span class="mk">'+optStar(lit.arr[i],d.low[i],n)+'<span class="ml">'+cite.apply(null,lit.src[i])+'</span></span>')+'</td>';
       FK.forEach(function(k){var sv=seriesOf(st.dom,k)[i];cells+='<td class="dim">'+(sv==null?'–':fmt(sv)+starCell(sv,d.low[i],n))+'</td>';});cells+='<td class="dim">'+fmt(d.gauss[i])+starCell(d.gauss[i],d.low[i],n)+'</td>';}
     tr.innerHTML=cells;(function(nn){tr.onclick=function(){setDeg(nn);};})(n);tb.appendChild(tr);}
   if(!iv){var ci=-1,pos=0;heads.forEach(function(h){if(h[1]===st.src)ci=pos;pos+=1;});if(ci>=0){var wd=1;Array.prototype.forEach.call(tb.rows,function(row){for(var q=0;q<wd;q++)if(row.cells[ci+q])row.cells[ci+q].classList.add('selcol');});}}
@@ -663,8 +677,7 @@ function pad(x){return (x<0?'-':' ')+Math.abs(x).toFixed(15);}
 var SRCN=ATLAS_SRCN;
 /* the literature rule shown for degree n: only if its node count equals the literature count of Table 1; a published count without stored points shows no points */
 function litCount(dom,n){var c=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0];return c?c.arr[n-1]:null;}
-function litShown(dom,n){var r=litRule(dom,n),c=litCount(dom,n);return (c!=null&&(!r||r.n>c))?null:r;}
-function litRule(dom,n){var b=null;(LIT[dom]||[]).forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n))b=r;});return b;}
+function litShown(dom,n){var c=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0];return c?c.rules[n-1]||null:null;}
 var grc={};
 function gaussRule(dom,n){var m=Math.ceil((n+1)/2),key=dom+'|'+m;if(grc[key])return grc[key];var d=DOM[dom].dim,L=GJ.L[m],P=[],i,j,k,u,wu;
   if(isBox(dom)||d===1){var x=L[0],w=L[1];
