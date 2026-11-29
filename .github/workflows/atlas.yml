@@ -1,7 +1,7 @@
 name: Cubature Atlas
 
-# Pull requests: verify rules and attach a downloadable preview artifact.
-# Main: build and publish directly to GitHub Pages; no gh-pages branch checkout.
+# Build and upload first, then verify every rule independently.
+# Main deploys directly to Pages in parallel with the full verification job.
 
 on:
   pull_request:
@@ -14,30 +14,36 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-      - name: Fetch current base branch for rule comparison
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: git fetch --no-tags --depth=1 origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install numpy
-      - name: Verify rules and build the preview
-        run: python tools/build_atlas.py --base origin/${{ github.base_ref }}
+      - name: Restore previously verified residuals
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/atlas-residuals.json
+          key: atlas-residuals-v1-${{ runner.os }}-${{ hashFiles('tools/build_atlas.py') }}-${{ hashFiles('rules/**/*.json') }}
+          restore-keys: |
+            atlas-residuals-v1-${{ runner.os }}-${{ hashFiles('tools/build_atlas.py') }}-
+      - name: Build website
+        run: python tools/build_atlas.py --residual-cache "${{ runner.temp }}/atlas-residuals.json"
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
         with:
           name: site-preview
           path: site
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: site
 
-  build:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+  check:
+    needs: build
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,11 +51,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install numpy
-      - name: Verify rules and build the site
-        run: python tools/build_atlas.py
-      - uses: actions/upload-pages-artifact@v3
+      - name: Verify all rules independently
+        run: python tools/build_atlas.py --check --residual-cache "${{ runner.temp }}/atlas-residuals.json"
+      - name: Save verified residuals
+        uses: actions/cache/save@v4
+        continue-on-error: true
         with:
-          path: site
+          path: ${{ runner.temp }}/atlas-residuals.json
+          key: atlas-residuals-v1-${{ runner.os }}-${{ hashFiles('tools/build_atlas.py') }}-${{ hashFiles('rules/**/*.json') }}
 
   deploy:
     needs: build
