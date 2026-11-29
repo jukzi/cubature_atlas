@@ -36,7 +36,7 @@ class FrontendTests(unittest.TestCase):
             self.skipTest("node not installed")
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
-        helpers = tpl[tpl.index("function figureTaylor("):tpl.index("function figureTicks(")]
+        helpers = tpl[tpl.index("function figureTaylorDegree("):tpl.index("function figureTicks(")]
         gl = tpl[tpl.index("function gl(m)"):tpl.index("/* ---------- Gebiete", tpl.index("function gl(m)"))]
         harness = """
 const HPI = Math.PI / 2;
@@ -51,7 +51,7 @@ const c=figureScaleTicks('cart',5), a=figureScaleTicks('angle',5), t=figureScale
 for(const [i,h] of [[0,24],[32,20],[16,16],[8,12],[4,8],[2,4],[1,0]])near(figureTickHeight(i,64),h);
 for(const kind of ['cart','angle','taylor']){
   const ticks=figureScaleTicks(kind,80);
-  const fn=kind==='cart'?x=>x:kind==='angle'?Math.asin:x=>figureTaylor(x,80);
+  const fn=kind==='cart'?x=>x:kind==='angle'?Math.asin:x=>figureTaylor(x,81);
   const high=fn(1);
   for(const tick of ticks.slice(1,-1)){
     const half=32,index=Math.round(fn(tick.x)/high*half);
@@ -71,6 +71,18 @@ for(const [ticks,fn] of [[c,x=>x],[a,Math.asin],[t,x=>figureTaylor(x,5)]]){
 }
 if(a[0].label!=='−π/2'||a[a.length-1].label!=='π/2'||!a.some(t=>t.x===0&&t.height===24))throw Error('labels');
 if(!(figureTaylor(1,5)<HPI)) throw Error('Taylor endpoint must not be normalized');
+for(let n=1;n<=199;n++){
+  const degree=figureTaylorDegree(n),N=figureLegendreOrder(n);
+  if(degree!==2*N-1||degree!==(n%2?n:n+1))throw Error('Taylor degree N='+N);
+  if(n%2===0&&!(figureTaylor(1,degree)>figureTaylor(1,n)))throw Error('missing extra Taylor term');
+  if(n%2===0){
+    const even=figureScaleTicks('taylor',n),odd=figureScaleTicks('taylor',n+1);
+    if(JSON.stringify(even)!==JSON.stringify(odd))throw Error('paired degrees must have identical Taylor scales');
+  }
+  const ticks=figureScaleTicks('taylor',n);
+  const endpoint=figureTaylor(1,degree);
+  if(ticks[ticks.length-1].label!==endpoint.toFixed(3))throw Error('Taylor endpoint degree');
+}
 if(figureLegendreOrder(16)!==9||figureLegendreOrder(33)!==17)throw Error('Legendre order');
 for(let N=1;N<=100;N++){
   const roots=gl(N).x, delta=Math.PI/(N+.5);
@@ -156,7 +168,7 @@ const roots80=gl(41).x;
 const major80=roots80.map(x=>ticks80.find(t=>Math.abs(t.x-x)<1e-12).height);
 if(new Set(major80).size<5)throw Error('root ticks are not hierarchically graded at degree 80');
 const axis1={a:[-1],b:[1]};
-if(figureAxisTitle('taylor',80,{box:true},axis1)!=='arcsinTaylor₇₉(x)'||figureAxisTitle('legendre',80,{box:true},axis1)!=='LegendrePhase₄₁(x)')throw Error('subscript axis title');
+if(figureAxisTitle('taylor',80,{box:true},axis1)!=='arcsinTaylor₈₁(x)'||figureAxisTitle('legendre',80,{box:true},axis1)!=='LegendrePhase₄₁(x)')throw Error('subscript axis title');
 const squareAxes=figureAxes('square',{dim:2,box:true,c:[0,0]});
 if(squareAxes.length!==4)throw Error('four square edges');
 for(let i=0;i<4;i++){
