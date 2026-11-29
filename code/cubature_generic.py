@@ -5289,7 +5289,26 @@ def parse_seed_list(text):
     return seeds
 
 
-def solve_random_starts(base_basis, symmetries, max_extra_points, seeds, step_tolerance):
+def fixed_point_count_plan(base_basis, symmetries, num_points):
+    """Plan for --random-seeds with --points: every group whose default start has N nodes, larger group first."""
+    plan = []
+    for symmetry_name in symmetries:
+        prepared = prepare_symmetry(base_basis, symmetry_name)
+        if prepared is None:
+            continue
+        if not start_is_feasible(prepared[1], num_points):
+            continue
+        plan.append((num_points, -prepared[1].group_order, symmetry_name, prepared))
+    plan.sort(key=lambda item: item[1])
+    log_message(
+        "Fixed-N plan: " + ", ".join(f"{name} N={n}" for n, _, name, _ in plan)
+    )
+    return plan
+
+
+def solve_random_starts(
+    base_basis, symmetries, max_extra_points, seeds, step_tolerance, num_points_fixed=0
+):
     """Random-start comparison: the --single-start plan, one random start per seed.
 
     For every (symmetry, N) of the single-start plan each seed that has not
@@ -5298,9 +5317,14 @@ def solve_random_starts(base_basis, symmetries, max_extra_points, seeds, step_to
     those of the default start. The first plan entry with a PI rule for any
     seed ends the search; all seeds of that entry are run, so the hit rate
     per entry is known. Returns (solution, symmetry, po, po_symmetry,
-    winning seed, po seed).
+    winning seed, po seed). With num_points_fixed > 0 the plan is every group
+    whose default start has exactly that many nodes (targeted search below a
+    known node count).
     """
-    plan = single_start_plan(base_basis, symmetries, max_extra_points)
+    if num_points_fixed > 0:
+        plan = fixed_point_count_plan(base_basis, symmetries, num_points_fixed)
+    else:
+        plan = single_start_plan(base_basis, symmetries, max_extra_points)
     best_po = None
     best_po_symmetry = None
     best_po_seed = None
@@ -5446,7 +5470,8 @@ def main():
         default=None,
         help="comparison algorithm: the --single-start plan with one random start "
         "per seed (uniform in angle space, orbit types of the default start, "
-        "boundary margin half the mean node spacing), e.g. 0-19 or 3,7",
+        "boundary margin half the mean node spacing), e.g. 0-19 or 3,7; with "
+        "--points N every group whose default start has N nodes is tried instead",
     )
     parser.add_argument(
         "--random-step-tol",
@@ -5501,8 +5526,6 @@ def main():
     STARTS_RECORD = []
     random_seeds = None
     if args.random_seeds is not None:
-        if args.points > 0:
-            raise ValueError("--random-seeds uses the automatic N of --single-start, not --points")
         random_seeds = parse_seed_list(args.random_seeds)
     winning_seed = None
     po_seed = None
@@ -5515,7 +5538,12 @@ def main():
             winning_seed,
             po_seed,
         ) = solve_random_starts(
-            base_basis, symmetries, args.max_extra_points, random_seeds, args.random_step_tol
+            base_basis,
+            symmetries,
+            args.max_extra_points,
+            random_seeds,
+            args.random_step_tol,
+            num_points_fixed=args.points,
         )
     elif args.points > 0:
         best_solution, best_symmetry, best_po_solution, best_po_symmetry = (
