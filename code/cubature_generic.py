@@ -1732,6 +1732,15 @@ def select_orbits_for_point_count(candidate_orbits, target_points, min_unknowns)
             type_counts[key] = type_counts.get(key, 0) + 1
         elif len(candidate_pool) >= max(target_points + 64, 160):
             break
+    # A gap-free prefix of the pool with exactly target_points points and enough
+    # unknowns is the unique optimum (every other subset with the same point count
+    # swaps inner orbits for outer ones of higher rank), so it is returned without
+    # the DP; the same holds without the centre when the centre is the only orbit
+    # of odd size and the target is even.
+    prefix = _exact_prefix_selection(candidate_pool, target_points, min_unknowns)
+    if prefix is not None:
+        _record_selected_ranks(candidate_pool, prefix)
+        return prefix
     # State: pareto_by_count[point_count] = {capped_unknowns: min_rank_cost}
     pareto_by_count = {0: {0: 0.0}}
     parent_pointers = []
@@ -1788,12 +1797,47 @@ def select_orbits_for_point_count(candidate_orbits, target_points, min_unknowns)
             selected.append(candidate_pool[orbit_idx])
             current_state = parent_pointers[orbit_idx][current_state]
     selected.reverse()
-    if START_CORRECTIONS is not None:
-        selected_ids = set(id(orbit) for orbit in selected)
-        START_CORRECTIONS["selected_ranks"] = [
-            rank for rank, orbit in enumerate(candidate_pool) if id(orbit) in selected_ids
-        ]
+    _record_selected_ranks(candidate_pool, selected)
     return selected
+
+
+def _record_selected_ranks(candidate_pool, selected):
+    """Note the pool ranks of the chosen orbits in START_CORRECTIONS (if it is set)."""
+    if START_CORRECTIONS is None:
+        return
+    selected_ids = set(id(orbit) for orbit in selected)
+    START_CORRECTIONS["selected_ranks"] = [
+        rank for rank, orbit in enumerate(candidate_pool) if id(orbit) in selected_ids
+    ]
+
+
+def _exact_prefix_selection(candidate_pool, target_points, min_unknowns):
+    """The innermost orbits of the pool if they give exactly target_points nodes, else None.
+
+    Tried on the whole pool and, if the first orbit is the only one of odd size and
+    target_points is even (such a target excludes it), on the pool without it.
+    """
+    starts = [0]
+    if (
+        candidate_pool
+        and candidate_pool[0].size % 2 == 1
+        and target_points % 2 == 0
+        and all(orbit.size % 2 == 0 for orbit in candidate_pool[1:])
+    ):
+        starts = [1]
+    for first in starts:
+        points = 0
+        unknowns = 0
+        for index in range(first, len(candidate_pool)):
+            points += candidate_pool[index].size
+            unknowns += candidate_pool[index].num_unknowns
+            if points == target_points:
+                if unknowns >= min_unknowns:
+                    return list(candidate_pool[first:index + 1])
+                return None
+            if points > target_points:
+                return None
+    return None
 
 
 def rotation_around_main_diagonal(dimension, angle_degrees):
@@ -2628,6 +2672,10 @@ def build_cube_equilibrium_start(
             START_CORRECTIONS["candidate_radii"] = [
                 round(float(np.max(np.abs(orb.initial_point))), 9) for orb in candidate_orbits
             ]
+        START_CORRECTIONS["candidate_sizes"] = [int(orb.size) for orb in candidate_orbits]
+        START_CORRECTIONS["candidate_unknowns"] = [int(orb.num_unknowns) for orb in candidate_orbits]
+        if START_CORRECTIONS.get("pool_only"):
+            return None
     selected = select_orbits_for_point_count(
         candidate_orbits, target_points, min_unknowns
     )
@@ -2965,6 +3013,11 @@ def build_simplex_equilibrium_start(
         START_CORRECTIONS["primary_level"] = primary_level
         START_CORRECTIONS["primary_orbits"] = len(primary_orbits)
         START_CORRECTIONS["primary_points"] = int(sum(orb.size for orb in primary_orbits))
+        START_CORRECTIONS["primary_unknowns"] = int(sum(orb.num_unknowns for orb in primary_orbits))
+        START_CORRECTIONS["candidate_sizes"] = [int(orb.size) for orb in candidate_orbits]
+        START_CORRECTIONS["candidate_unknowns"] = [int(orb.num_unknowns) for orb in candidate_orbits]
+        if START_CORRECTIONS.get("pool_only"):
+            return None
     selected = select_orbits_for_point_count(
         candidate_orbits, target_points, min_unknowns
     )

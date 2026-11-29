@@ -45,11 +45,14 @@ import os
 import shlex
 import sys
 import time
+import types
 
 for _blas_env_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_blas_env_var, "1")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import numpy as np  # noqa: E402
 
 import cubature_generic as cg  # noqa: E402
 
@@ -64,6 +67,73 @@ def make_base_basis(domain, dimension, degree):
     if domain == "cube":
         return cg.CubeBasis(dimension, degree)
     return cg.SimplexBasis(dimension, degree)
+
+
+def _cycle_series(cycles, degree):
+    """Power series up to t^degree of prod over cycles (length l, sign s) of 1 / (1 - s t^l)."""
+    series = [0] * (degree + 1)
+    series[0] = 1
+    for length, sign in cycles:
+        # multiply by 1 / (1 - sign t^length): a[k] += sign * a[k - length]
+        for k in range(length, degree + 1):
+            series[k] += sign * series[k - length]
+    return series
+
+
+def invariant_count(domain, dimension, degree, group_transforms):
+    """M_G, the number of G-invariant polynomials of degree <= n, by Molien's formula.
+
+    Cube: every g is a signed permutation, det(I - t g) = prod over its cycles of
+    (1 - s t^l) with s the product of the signs in the cycle; M_G is the mean over g
+    of the sum of the coefficients up to t^n. Simplex: g permutes the d + 1
+    barycentric coordinates, P_n is isomorphic (as a G-module) to the homogeneous
+    polynomials of degree n in them, and M_G is the mean coefficient of t^n of
+    prod over the cycles of 1 / (1 - t^l). Exact integers, no basis needed.
+    """
+    total = 0
+    for transform in group_transforms:
+        if domain == "cube":
+            linear = np.rint(transform.linear).astype(int)
+            image = [int(np.flatnonzero(linear[:, column])[0]) for column in range(dimension)]
+            sign = [int(linear[image[column], column]) for column in range(dimension)]
+            seen = [False] * dimension
+            cycles = []
+            for start in range(dimension):
+                if seen[start]:
+                    continue
+                length = 0
+                product = 1
+                position = start
+                while not seen[position]:
+                    seen[position] = True
+                    product *= sign[position]
+                    position = image[position]
+                    length += 1
+                cycles.append((length, product))
+            series = _cycle_series(cycles, degree)
+            total += sum(series)
+        else:
+            vertices = [np.zeros(dimension)] + [np.eye(dimension)[axis] for axis in range(dimension)]
+            perm = []
+            for vertex in vertices:
+                moved = transform.linear @ vertex + transform.translation
+                perm.append(int(np.argmin([np.abs(moved - other).max() for other in vertices])))
+            seen = [False] * (dimension + 1)
+            cycles = []
+            for start in range(dimension + 1):
+                if seen[start]:
+                    continue
+                length = 0
+                position = start
+                while not seen[position]:
+                    seen[position] = True
+                    position = perm[position]
+                    length += 1
+                cycles.append((length, 1))
+            total += _cycle_series(cycles, degree)[degree]
+    if total % len(group_transforms) != 0:
+        raise ValueError("Molien count is not an integer")
+    return total // len(group_transforms)
 
 
 def classify_start(record, num_points):
@@ -168,6 +238,183 @@ def enumerate_degree(task):
     return pairs
 
 
+def _prefix_count_fits(record, num_points, min_unknowns):
+    """True if the innermost orbits of the recorded pool give exactly num_points nodes.
+
+    Cube pool: a gap-free prefix (without the centre for an even count, as in the
+    orbit selection) ending at a complete shell, with at least min_unknowns
+    unknowns. Simplex pool: the whole primary lattice.
+    """
+    if record.get("path") == "simplex_lattice_pool":
+        return (
+            record["primary_points"] == num_points
+            and record["primary_unknowns"] >= min_unknowns
+        )
+    sizes = record["candidate_sizes"]
+    unknowns = record["candidate_unknowns"]
+    radii = record["candidate_radii"]
+    first = 0
+    if sizes and sizes[0] % 2 == 1 and num_points % 2 == 0 and all(size % 2 == 0 for size in sizes[1:]):
+        first = 1
+    points = 0
+    unknown_sum = 0
+    for index in range(first, len(sizes)):
+        points += sizes[index]
+        unknown_sum += unknowns[index]
+        if points == num_points:
+            if unknown_sum < min_unknowns:
+                return False
+            if index + 1 < len(radii):
+                return radii[index + 1] > radii[index] + SHELL_GAP * max(1.0, abs(radii[index]))
+            return True
+        if points > num_points:
+            return False
+    return False
+
+
+def _max_unknowns_by_count(record, max_points):
+    """Largest number of unknowns of a subset of the pool with exactly c points, c = 0..max_points.
+
+    Bounded knapsack over the orbit types (size, unknowns) of the recorded pool
+    (binary splitting of the multiplicities); -1 marks counts that cannot be met.
+    """
+    counts = {}
+    for size, unknowns in zip(record["candidate_sizes"], record["candidate_unknowns"]):
+        counts[(size, unknowns)] = counts.get((size, unknowns), 0) + 1
+    best = np.full(max_points + 1, -1, dtype=np.int64)
+    best[0] = 0
+    for (size, unknowns), count in sorted(counts.items()):
+        multiplicity = 1
+        while count > 0:
+            take = min(multiplicity, count)
+            count -= take
+            multiplicity *= 2
+            step = size * take
+            if step > max_points:
+                continue
+            shifted = np.full(max_points + 1, -1, dtype=np.int64)
+            source = best[: max_points + 1 - step]
+            shifted[step:] = np.where(source >= 0, source + unknowns * take, -1)
+            best = np.maximum(best, shifted)
+    return best
+
+
+def fast_enumerate_degree(task):
+    """Like enumerate_degree, but without the basis and without the orbit selection DP.
+
+    M_G comes from Molien's formula and N is the counting estimate max(lower
+    bound, ceil(|G| M_G / (d + 1))) itself (on the square C4, C2, C1 at most Z,
+    as in plan_single_start); the start is built only if its candidate pool has
+    a gap-free set of innermost orbits with exactly N nodes, so the result is the
+    same as enumerate_degree whenever N_G equals this estimate (N_G is larger
+    only if the estimate has no start at all).
+    """
+    domain, dimension, degree = task
+    cg.log_message = lambda message: None
+    z_value = cg.counting_value(domain, dimension, degree)
+    lower_bound = cg.point_count_lower_bound(domain, dimension, degree)
+    base_basis = types.SimpleNamespace(domain=domain, dimension=dimension, degree=degree)
+    pairs = []
+    for symmetry_name in cg.get_symmetry_schedule(domain, dimension, degree):
+        group_transforms = cg.build_symmetry_group(domain, dimension, symmetry_name)
+        if group_transforms is None:
+            continue
+        num_basis = invariant_count(domain, dimension, degree, group_transforms)
+        group_order = len(group_transforms)
+        num_points = max(lower_bound, -(-group_order * num_basis // (dimension + 1)))
+        if domain == "cube" and dimension == 2 and symmetry_name in ("chiral", "central", "none"):
+            num_points = max(lower_bound, min(num_points, z_value))
+        sym_basis = types.SimpleNamespace(
+            base_basis=base_basis,
+            num_basis=num_basis,
+            group_transforms=group_transforms,
+            group_order=group_order,
+            symmetry_name=symmetry_name,
+        )
+        halton_start = cg.is_low_order_cloud_group(base_basis, symmetry_name) and not (
+            (domain == "cube" and dimension == 2 and symmetry_name in ("central", "none"))
+            or (domain == "cube" and dimension >= 3 and symmetry_name == "central")
+        )
+        if halton_start:
+            pairs.append(
+                {
+                    "degree": degree,
+                    "symmetry": symmetry_name,
+                    "group_order": int(group_order),
+                    "M_G": int(num_basis),
+                    "N": int(num_points),
+                    "Z": int(z_value),
+                    "start": "halton",
+                    "favorable": None,
+                    "note": "no lattice start",
+                    "fast": True,
+                }
+            )
+            continue
+        cg.START_CORRECTIONS = {"pool_only": True}
+        orbits, _ = cg.build_ladder_start(
+            base_basis, symmetry_name, group_transforms, sym_basis, num_points, 0
+        )
+        record = cg.START_CORRECTIONS
+        cg.START_CORRECTIONS = None
+        path = record.get("path")
+        if path in ("cube_lattice_pool", "simplex_lattice_pool"):
+            # the first N >= estimate for which the pool can carry M_G unknowns
+            # (necessary for a start; plan_single_start would skip the others)
+            window = max(8, z_value // 4)
+            reachable = _max_unknowns_by_count(record, num_points + window)
+            candidate = num_points
+            while candidate <= num_points + window and reachable[candidate] < num_basis:
+                candidate += 1
+            if candidate <= num_points + window and candidate != num_points:
+                num_points = candidate
+                cg.START_CORRECTIONS = {"pool_only": True}
+                cg.build_ladder_start(
+                    base_basis, symmetry_name, group_transforms, sym_basis, num_points, 0
+                )
+                record = cg.START_CORRECTIONS
+                cg.START_CORRECTIONS = None
+        if path in ("cube_lattice_pool", "simplex_lattice_pool"):
+            favorable = False
+            note = "no gap-free innermost orbit set with N nodes"
+            if path == "cube_lattice_pool" and sum(record["candidate_sizes"]) < num_points:
+                note = "lattice pool has fewer than N points"
+            if path == "simplex_lattice_pool" and record["primary_points"] < num_points:
+                note = "primary lattice has fewer than N points"
+            if _prefix_count_fits(record, num_points, num_basis):
+                cg.START_CORRECTIONS = {}
+                orbits, _ = cg.build_ladder_start(
+                    base_basis, symmetry_name, group_transforms, sym_basis, num_points, 0
+                )
+                record = cg.START_CORRECTIONS
+                cg.START_CORRECTIONS = None
+                if orbits is None:
+                    note = "no default start"
+                else:
+                    favorable, path, note = classify_start(record, num_points)
+                    if favorable and not cg.stratum_unknowns_suffice(sym_basis, orbits):
+                        favorable, note = False, note + ", stratum test fails"
+        elif path == "square_angle_lattice":
+            favorable, path, note = classify_start(record, num_points)
+        else:
+            favorable, path, note = None, "halton", "no lattice start"
+        pairs.append(
+            {
+                "degree": degree,
+                "symmetry": symmetry_name,
+                "group_order": int(group_order),
+                "M_G": int(num_basis),
+                "N": int(num_points),
+                "Z": int(z_value),
+                "start": path,
+                "favorable": favorable,
+                "note": note,
+                "fast": True,
+            }
+        )
+    return pairs
+
+
 def solve_pair(task):
     """Solve one pair from its single default start; returns the result record."""
     domain, dimension, degree, symmetry_name, num_points = task
@@ -222,6 +469,12 @@ def main():
         help="solve only pairs up to this degree (default: --max-degree)",
     )
     parser.add_argument("--jobs", type=int, default=1, help="parallel processes (default: 1)")
+    parser.add_argument(
+        "--fast",
+        action="store_true",
+        help="M_G by Molien's formula and N = counting estimate, no orbit selection DP "
+        "unless the pool fits (for high degrees, see fast_enumerate_degree)",
+    )
     parser.add_argument("--out", required=True, help="JSON file with all pairs and results")
     args = parser.parse_args()
 
@@ -230,7 +483,11 @@ def main():
     degrees = range(args.min_degree, args.max_degree + 1)
     tasks = [(args.domain, args.dim, degree) for degree in degrees]
     with multiprocessing.Pool(max(1, args.jobs)) as pool:
-        pairs = [pair for block in pool.map(enumerate_degree, tasks, chunksize=1) for pair in block]
+        enumerate_function = fast_enumerate_degree if args.fast else enumerate_degree
+        pairs = []
+        for block in pool.imap(enumerate_function, tasks, chunksize=1):
+            pairs.extend(block)
+            print(f"degree {block[0]['degree'] if block else '?'} enumerated", flush=True)
     enumerate_seconds = time.time() - started
     print(f"{len(pairs)} pairs enumerated in {enumerate_seconds:.1f} s", flush=True)
 
