@@ -1,7 +1,7 @@
 name: Cubature Atlas
 
-# Pull requests: verify rules and attach a downloadable preview artifact.
-# Main: build and publish directly to GitHub Pages; no gh-pages branch checkout.
+# Build and upload from stored proofs. Full verification runs independently.
+# A separate trusted publisher deploys the current main and open PR artifacts.
 
 on:
   pull_request:
@@ -14,57 +14,26 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-      - name: Fetch current base branch for rule comparison
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: git fetch --no-tags --depth=1 origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install numpy
-      - name: Verify rules and build the preview
-        run: python tools/build_atlas.py --base origin/${{ github.base_ref }}
+      - name: Build website
+        run: python tools/build_atlas.py --site-only
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
         with:
           name: site-preview
           path: site
-
-  build:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          python-version: "3.12"
-      - run: pip install numpy
-      - name: Verify rules and build the site
-        run: python tools/build_atlas.py
-      - uses: actions/upload-pages-artifact@v3
-        with:
+          name: site-main
           path: site
+          retention-days: 90
 
-  deploy:
-    needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    permissions:
-      pages: write
-      id-token: write
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4

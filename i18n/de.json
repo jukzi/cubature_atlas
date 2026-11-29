@@ -479,7 +479,7 @@
   "rpDegree": "Grad",
   "rpPoints": "Knotenzahl",
   "rpQuality": "Qualität",
-  "rpResidual": "Max. Momentenfehler (Build-Prüfung)",
+  "rpResidual": "Rigorose Residuenschranke (orthogonale Polynombasis)",
   "rpMinW": "Kleinstes Gewicht",
   "rpMargin": "Abstand zum Gebietsrand (negativ = außen)",
   "rpCert": "Numerische Newton-Kantorovich-Prüfung (Gleitkomma, kein Beweis)",

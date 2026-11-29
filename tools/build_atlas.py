@@ -3,6 +3,7 @@
 Usage:
     python tools/build_atlas.py --check              # verify only (used on pull requests)
     python tools/build_atlas.py                      # verify and build site/
+    python tools/build_atlas.py --site-only          # build from stored proofs without numerical verification
     python tools/build_atlas.py --base origin/main --changed   # before a commit: check only the rules this change adds or modifies
     python tools/build_atlas.py --strict             # stale translations are errors, not warnings
     python tools/build_atlas.py --sync-hashes        # after updating German texts: mark them as current
@@ -404,7 +405,7 @@ def check_rule(fam, dom, r, fn):
         err(msg)
 
 
-def attach_interval_proofs(fams, only=None):
+def attach_interval_proofs(fams, only=None, for_site=False):
     """Result of tools/verify_rigorous.py for rule files that are unchanged since; the proof of a rule is the
     file next to it with the extension .proof instead of .json."""
     for f in fams:
@@ -415,6 +416,16 @@ def attach_interval_proofs(fams, only=None):
             e = load_json(pp) if os.path.exists(pp) else None
             if e and e.get("sha") == r["_sha"]:
                 ex = e["exist"]
+                if for_site:
+                    stored = e.get("stored", {})
+                    for key in ("res_bound", "minw_exact", "margin_exact"):
+                        value = stored.get(key)
+                        if not isinstance(value, (int, float)) or not math.isfinite(value):
+                            err("%s: missing or invalid proof field %s" % (rel(r["_path"]), key))
+                    r["_proof_res"] = stored.get("res_bound")
+                    r["_minw"] = stored.get("minw_exact")
+                    r["_margin"] = stored.get("margin_exact")
+                    r["_q"] = r.get("quality")
                 r["_iv"] = {"ok": bool(e.get("ok_stored") and e.get("ok_exist")), "d": ex.get("dist"),
                             "q": ex.get("quality_proved"), "m": ex.get("mode")}
             else:
@@ -723,7 +734,6 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
                 "n": r["points"],
                 "q": r["_q"],
                 "origin": r.get("origin", ""),
-                "err": r["_res"],
                 "cert": r.get("numerical_check"),
                 "iv": r.get("_iv"),
                 "url": rule_url(r, lang),
@@ -846,7 +856,7 @@ def rule_page(r, fam, best, lang, t):
        t["rpFamily"], html.escape(fam["name"][lang]), fam["id"],
        t["rpDomain"], html.escape(dname), SYM[r["domain"]],
        t["rpDegree"], r["degree"], t["rpPoints"], r["points"], t["rpQuality"], r["_q"],
-       t["rpResidual"], r["_res"], t["rpMinW"], r["_minw"], t["rpMargin"], r["_margin"],
+       t["rpResidual"], r["_proof_res"], t["rpMinW"], r["_minw"], t["rpMargin"], r["_margin"],
        t["rpCert"], ctext, t["rpIv"], html.escape(iv_text(r.get("_iv"), t)), t["rpOrigin"], html.escape(r.get("method", r.get("source", ""))),
        up, rule_url(r, "en", ".json"), t["rpDownload"],
        t["rpCite"], html.escape(cite), t["rpNodes"], "\n".join(rows))
@@ -991,6 +1001,7 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="verify only, do not build the site")
+    ap.add_argument("--site-only", action="store_true", help="build from matching stored interval proofs without recomputing rule moments")
     ap.add_argument("--base", help="git revision to compare with (with --changed: check only the rules this change adds or modifies)")
     ap.add_argument("--strict", action="store_true", help="treat stale translations as errors")
     ap.add_argument("--changed", action="store_true",
@@ -999,6 +1010,8 @@ def main():
     ap.add_argument("-j", "--jobs", type=int, default=0,
                     help="number of single-threaded worker processes for rule verification (0 = auto, 1 = sequential)")
     args = ap.parse_args()
+    if args.site_only and (args.check or args.changed):
+        ap.error("--site-only cannot be combined with --check or --changed")
     if args.sync_hashes:
         sync_hashes()
         return
@@ -1009,16 +1022,19 @@ def main():
         only = changed_rule_paths(args.base)
         args.check = True
     fams = load_families()
-    load_all_rules(fams, only, jobs=args.jobs)
+    load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs)
     check_unique(fams)
-    attach_interval_proofs(fams, only)
+    attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
     en, de, doc_en, doc_de, stale_doc = check_i18n(args.strict)
     total =sum(len(f["rules"]) for f in fams)
     for f in fams:
         doms = sorted({r["domain"] for r in f["rules"]}, key=DOMAINS.index)
-        worst = max([r.get("_res", 0.0) for r in f["rules"]] or [0.0])
-        print("%-40s %-10s %4d rules  %s  max residual %.1e" % (f["id"], f["role"], len(f["rules"]), ",".join(doms), worst))
+        if args.site_only:
+            print("%-40s %-10s %4d rules  %s" % (f["id"], f["role"], len(f["rules"]), ",".join(doms)))
+        else:
+            worst = max([r.get("_res", 0.0) for r in f["rules"]] or [0.0])
+            print("%-40s %-10s %4d rules  %s  max residual %.1e" % (f["id"], f["role"], len(f["rules"]), ",".join(doms), worst))
     for w in warnings:
         print("WARNING:", w)
     if errors:
@@ -1028,6 +1044,8 @@ def main():
         sys.exit(1)
     if only is not None:
         print("OK: %d changed rule file(s) checked; the other %d rules were not checked here (the check in CI verifies all rules)" % (len(only), total - len(only)))
+    elif args.site_only:
+        print("OK: %d families, %d rules loaded from matching stored proofs" % (len(fams), total))
     else:
         print("OK: %d families, %d rules verified" % (len(fams), total))
     if not args.check:
