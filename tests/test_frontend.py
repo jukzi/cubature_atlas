@@ -30,6 +30,32 @@ class FrontendTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"Script #{idx} syntax error:\n{proc.stderr}")
 
+    def test_figure_search_angle_scales(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        helpers = tpl[tpl.index("function figureTaylor("):tpl.index("function figureTicks(")]
+        harness = """
+const HPI = Math.PI / 2;
+""" + helpers + """
+function near(a,b) { if (Math.abs(a-b)>1e-12) throw Error(a+' != '+b); }
+near(figureTaylor(0.5, 1), 0.5);
+near(figureTaylor(0.5, 3), 0.5+0.125/6);
+near(figureTaylor(0.5, 4), figureTaylor(0.5, 3));
+near(figureTaylor(0.5, 5), 0.5+0.125/6+3*Math.pow(0.5,5)/40);
+near(figureTaylor(-1, 5), -figureTaylor(1, 5));
+const c=figureScaleTicks('cart',5), a=figureScaleTicks('angle',5), t=figureScaleTicks('taylor',5);
+near(c[48].x,0.5); near(a[48].x,Math.SQRT1_2);
+near(Math.asin(a[48].x),Math.PI/4);
+near(t[48].x,a[48].x);
+if(a[0].label!=='−π/2'||a[64].label!=='π/2'||t[32].label!=='0') throw Error('labels');
+if(!(figureTaylor(1,5)<HPI)) throw Error('Taylor endpoint must not be normalized');
+"""
+        proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
     def test_template_data_i_keys_exist_in_en_and_de(self):
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
