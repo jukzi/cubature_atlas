@@ -1,7 +1,7 @@
 name: Cubature Atlas
 
-# Build and upload first, then verify every rule independently.
-# Main deploys directly to Pages in parallel with the full verification job.
+# Build and upload first. The completed run triggers the publisher and full verification independently.
+# A separate trusted publisher deploys the current main and open PR artifacts.
 
 on:
   pull_request:
@@ -36,44 +36,11 @@ jobs:
         with:
           name: site-preview
           path: site
-      - uses: actions/upload-pages-artifact@v3
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
+          name: site-main
           path: site
+          retention-days: 90
 
-  check:
-    needs: build
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install numpy
-      - name: Verify all rules independently
-        run: python tools/build_atlas.py --check --residual-cache "${{ runner.temp }}/atlas-residuals.json"
-      - name: Save verified residuals
-        uses: actions/cache/save@v4
-        continue-on-error: true
-        with:
-          path: ${{ runner.temp }}/atlas-residuals.json
-          key: atlas-residuals-v1-${{ runner.os }}-${{ hashFiles('tools/build_atlas.py') }}-${{ hashFiles('rules/**/*.json') }}
-
-  deploy:
-    needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    permissions:
-      pages: write
-      id-token: write
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
