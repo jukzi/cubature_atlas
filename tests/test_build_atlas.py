@@ -42,7 +42,7 @@ class BuildAtlasTests(unittest.TestCase):
             "short": {"en": "T", "de": "T"},
             "rules": [{
                 "id": "CA-C2-01-1-PI-MPC", "family": "test_pi", "domain": "square",
-                "degree": 1, "points": 1, "_q": "PI", "_res": 0.0,
+                "degree": 1, "points": 1, "_q": "PI",
                 "nodes": [[0.0, 0.0]], "weights": [4.0],
             }],
         }]
@@ -65,34 +65,29 @@ class BuildAtlasTests(unittest.TestCase):
         for var in build_atlas.BLAS_THREAD_VARS:
             self.assertEqual(os.environ.get(var), "1", f"{var} should be forced to 1")
 
-    def test_residual_cache_is_only_used_for_matching_rule_data(self):
-        fams = build_atlas.load_families()
-        fam = next(f for f in fams if any(
-            os.path.isdir(os.path.join(build_atlas.RULES, f["id"], dom))
-            for dom in build_atlas.DOMAINS))
-        fdir = os.path.join(build_atlas.RULES, fam["id"])
-        dom, fn = next((dom, fn) for dom in build_atlas.DOMAINS
-                       if os.path.isdir(os.path.join(fdir, dom))
-                       for fn in sorted(os.listdir(os.path.join(fdir, dom)))
-                       if fn.endswith(".json"))
-        task = (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn,
-                os.path.join(fdir, dom, fn), True)
-        r, errs = build_atlas._load_and_check_rule(task)
-        self.assertEqual(errs, [])
+    def test_site_metrics_come_from_matching_proof_without_recomputation(self):
+        import json
         with tempfile.TemporaryDirectory() as tmp:
-            path = os.path.join(tmp, "residuals.json")
-            build_atlas.write_residual_cache(path, [{"rules": [r]}])
-            cache = build_atlas.read_residual_cache(path)
-            entry = cache[build_atlas.rel(r["_path"])]
-            with patch.object(build_atlas, "moment_residual", side_effect=AssertionError("unexpected recomputation")):
-                cached, errs = build_atlas._load_and_check_rule(task + (entry,))
+            path = os.path.join(tmp, "rule.json")
+            raw = json.dumps({"domain": "interval", "degree": 1, "quality": "PI",
+                              "nodes": [[0]], "weights": [2]})
+            with open(path, "w", encoding="utf8") as fh:
+                fh.write(raw)
+            proof = {"sha": build_atlas.content_sha(raw), "ok_stored": True, "ok_exist": True,
+                     "stored": {"res_bound": 2e-15, "margin_exact": 1.0, "minw_exact": 2.0},
+                     "exist": {"quality_proved": "PI", "dist": 0.0, "mode": "full"}}
+            with open(os.path.splitext(path)[0] + ".proof", "w", encoding="utf8") as fh:
+                json.dump(proof, fh)
+            with patch.object(build_atlas, "moment_residual", side_effect=AssertionError("recomputed")), \
+                 patch.object(build_atlas, "margin", side_effect=AssertionError("recomputed")):
+                r, errs = build_atlas._load_and_check_rule(("f", "T", "PI", "interval", "rule.json", path, False))
                 self.assertEqual(errs, [])
-                self.assertEqual(cached["_res"], r["_res"])
-            with patch.object(build_atlas, "moment_residual", return_value=r["_res"]) as calc:
-                build_atlas._load_and_check_rule(task + (dict(entry, sha="stale"),))
-                calc.assert_called_once()
-            with patch.object(build_atlas, "residual_cache_signature", return_value={}):
-                self.assertEqual(build_atlas.read_residual_cache(path), {})
+                build_atlas.attach_interval_proofs([{"rules": [r]}], for_site=True)
+            self.assertEqual(r["_proof_res"], 2e-15)
+            self.assertEqual(r["_margin"], 1.0)
+            self.assertEqual(r["_minw"], 2.0)
+            self.assertEqual(r["_q"], "PI")
+            self.assertNotIn("_res", r)
 
     def test_parallel_and_sequential_rule_checking_agree(self):
         fams1 = build_atlas.load_families()
