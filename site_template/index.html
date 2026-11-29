@@ -1181,20 +1181,22 @@ function figureLegendreTicks(n){
   var N=figureLegendreOrder(n),lo=-1;
   var fn=function(x){return figureLegendrePhase(x,N);};
   var low=fn(lo),high=fn(1),delta=Math.PI/(N+.5);
-  var sub=Math.pow(2,Math.max(1,Math.floor(Math.log2(128/(N+1))))),step=delta/sub;
+  // With even N the roots lie halfway between integer phase steps.
+  // Use at least four subdivisions to retain visible root ticks.
+  var sub=Math.pow(2,Math.max(N%2?1:2,Math.floor(Math.log2(128/(N+1))))),step=delta/sub;
   var offset=N%2?0:sub/2,out=[];
   function label(v){return v.toFixed(3).replace(/^-/,'−');}
   out.push({x:lo,height:24,label:label(low)});
   for(var j=Math.ceil(low/step-offset);j+offset<high/step-1e-10;j++){
     var target=(j+offset)*step;
     if(target<=low+1e-10)continue;
-    // Grade the entire phase lattice, not each individual root interval.
-    // For even N reflect the two half-lattices about the origin so that
-    // the two innermost roots have the same major tick.
-    var index=N%2?Math.abs(j):Math.min(Math.abs(j),Math.abs(j+sub));
-    out.push({x:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(index,64),label:''});
+    // Grade the signed phase lattice relative to phase zero, not
+    // relative to the nearest root. In particular, even N has one
+    // central major tick and two shorter neighboring root ticks.
+    var index=j+offset;
+    out.push({x:index===0?0:figureScaleInverse(fn,target,lo,1),height:figureTickHeight(index,64),label:''});
   }
-  // The origin is a tick only if it lies on the phase lattice.
+  // The exact phase-zero tick is included by the lattice above.
   out.push({x:1,height:24,label:label(high)});
   return figureLegendreTickCache[key]=out.sort(function(a,b){return a.x-b.x;});
 }

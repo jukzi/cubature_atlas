@@ -67,9 +67,22 @@ for(let N=1;N<=100;N++){
   for(let i=0;i<N;i++){
     near(figureLegendrePhase(roots[i],N),(i-(N-1)/2)*delta);
     const tick=ticks.find(t=>Math.abs(t.x-roots[i])<1e-12);
-    const sub=Math.pow(2,Math.max(1,Math.floor(Math.log2(128/(N+1)))));
-    const rootIndex=N%2?Math.abs(i-(N-1)/2):Math.min(Math.abs(i-N/2),Math.abs(i-N/2+1));
+    const sub=Math.pow(2,Math.max(N%2?1:2,Math.floor(Math.log2(128/(N+1)))));
+    const rootIndex=i-(N-1)/2;
     if(!tick||tick.height!==figureTickHeight(rootIndex*sub,64)||tick.height<=0)throw Error('missing or incorrectly graded node tick N='+N);
+  }
+  const sub=Math.pow(2,Math.max(N%2?1:2,Math.floor(Math.log2(128/(N+1)))));
+  const middle=ticks.filter(t=>t.x===0);
+  if(middle.length!==1||middle[0].height!==24)throw Error('missing unique central major tick N='+N);
+  const mid=(ticks.length-1)/2;
+  for(let i=1;i<ticks.length-1;i++){
+    near(ticks[i].height,figureTickHeight(i-mid,64));
+  }
+  if(N%2===0){
+    for(const root of roots.slice(N/2-1,N/2+1)){
+      const tick=ticks.find(t=>Math.abs(t.x-root)<1e-12);
+      if(!tick||tick.height>=24)throw Error('double central major tick N='+N);
+    }
   }
   for(let i=0;i<ticks.length;i++){
     near(ticks[i].x,-ticks[ticks.length-1-i].x);
@@ -82,6 +95,10 @@ for(let N=1;N<=100;N++){
     prev=u;
   }
 }
+const ticks66=figureScaleTicks('legendre',66);
+const middle66=ticks66.findIndex(t=>t.x===0);
+if(middle66<0||ticks66[middle66].height!==24||
+   ticks66[middle66-1].height>=24||ticks66[middle66+1].height>=24)throw Error('degree 66 double central tick');
 const ticks80=figureScaleTicks('legendre',80);
 const heights80=new Set(ticks80.map(t=>t.height));
 for(const h of [0,4,8,12,16,20,24])if(!heights80.has(h))throw Error('missing dyadic height '+h+' at degree 80');
