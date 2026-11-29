@@ -37,9 +37,10 @@ class FrontendTests(unittest.TestCase):
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
         helpers = tpl[tpl.index("function figureTaylor("):tpl.index("function figureTicks(")]
+        gl = tpl[tpl.index("function gl(m)"):tpl.index("/* ---------- Gebiete", tpl.index("function gl(m)"))]
         harness = """
 const HPI = Math.PI / 2;
-""" + helpers + """
+""" + helpers + gl + """
 function near(a,b) { if (Math.abs(a-b)>1e-12) throw Error(a+' != '+b); }
 near(figureTaylor(0.5, 1), 0.5);
 near(figureTaylor(0.5, 3), 0.5+0.125/6);
@@ -52,6 +53,29 @@ near(Math.asin(a[96].x),Math.PI/4);
 near(figureTaylor(t[96].x,5),figureTaylor(1,5)/2);
 if(a.length!==129||a[0].label!=='−π/2'||a[128].label!=='π/2'||a[64].label!=='') throw Error('labels');
 if(!(figureTaylor(1,5)<HPI)) throw Error('Taylor endpoint must not be normalized');
+if(figureLegendreOrder(16)!==9||figureLegendreOrder(33)!==17)throw Error('Legendre order');
+for(let N=1;N<=100;N++){
+  const roots=gl(N).x, delta=Math.PI/(N+.5);
+  near(figureLegendrePhase(0,N),0);
+  near(figureLegendrePhase(1,N),HPI*(N+1)/(N+.5));
+  near(figureLegendrePhase(-1,N),-HPI*(N+1)/(N+.5));
+  const ticks=figureScaleTicks('legendre',2*N-1,0);
+  for(let i=0;i<N;i++){
+    near(figureLegendrePhase(roots[i],N),(i-(N-1)/2)*delta);
+    if(!ticks.some(t=>t.height===8&&Math.abs(t.x-roots[i])<1e-12))throw Error('missing node tick N='+N);
+  }
+  let prev=-Infinity;
+  for(let i=0;i<=2000;i++){
+    const u=figureLegendrePhase(-1+2*i/2000,N);
+    if(!(u>prev))throw Error('nonmonotone N='+N);
+    prev=u;
+  }
+}
+for(const dim of [2,3]){
+  const phase=figureScaleTicks('legendre',16,dim);
+  if(!phase.some(t=>Math.abs(t.x-1/(dim+1))<1e-12))throw Error('phase centroid');
+  if(phase[0].x!==0||phase[phase.length-1].x!==1)throw Error('phase endpoints');
+}
 for(const dim of [2,3]){
   const sa=figureSimplexTicks('angle',5,dim), sc=figureSimplexTicks('cart',5,dim), st=figureSimplexTicks('taylor',5,dim);
   const mid=1/(dim+1), u0=Math.asin(Math.sqrt(mid)), t0=figureTaylor(Math.sqrt(mid),5);
