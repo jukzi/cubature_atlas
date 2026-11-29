@@ -165,6 +165,12 @@ Caratheodory–Tchakaloff subsampling, the idea behind the non-negative least sq
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper discusses Caratheodory-Tchakaloff subsampling, implemented by linear or quadratic programming, to compress multivariate discrete measures and to compress polynomial least squares problems.
 
+### J. Bremer, V. Rokhlin: On the nonoscillatory phase function for Legendre's differential equation. J. Comput. Phys. 350 (2017) 326–342. <https://doi.org/10.1016/j.jcp.2017.08.041> (arXiv: <https://arxiv.org/abs/1701.03958>).
+
+Used in `site_template/index.html`: the LegendrePhase scale in Figure 1 uses the centered continuous phase of the Legendre functions of the first and second kinds, normalized by $N+1/2$. Consecutive Gauss–Legendre nodes are separated by exactly $\pi/(N+1/2)$ in this coordinate. The atlas evaluates the phase by recurrence and sign variations. On simplex edges the composition with the square root of a barycentric coordinate is an illustrative reference scale, not a result about multidimensional cubature nodes. The phase is not used by the search solver.
+
+Summary in our own words: the authors represent a complex Legendre solution using an oscillatory factor and an integral of nonoscillatory functions, establish the existence of a smooth phase, and derive and numerically test asymptotic expansions for the Legendre functions and phase derivative.
+
 ### J. Jaśkowiec, N. Sukumar: High-order cubature rules for tetrahedra. Int. J. Numer. Methods Eng. 121 (2020) 2418–2436. <https://doi.org/10.1002/nme.6313>
 
 Non-symmetric tetrahedron rules, degrees 2 to 20. Its node counts are in the column N_Lit of the tetrahedron; the 20 rules (degree 19 twice) are stored in the family `jaskowiec_sukumar_2020_nonsym`.
@@ -308,6 +314,12 @@ Summary in our own words, the publisher's abstract is not reproduced: the paper 
 Batched Cholesky factorisation on GPUs for many small systems; possibly relevant to the minimum-norm step of the search, which factorises one matrix per candidate.
 
 > Solving a large number of relatively small linear systems has recently drawn more attention in the HPC community, due to the importance of such computational workloads in many scientific applications, including sparse multifrontal solvers. Modern hardware accelerators and their architecture require a set of optimization techniques that are very different from the ones used in solving one relatively large matrix. In order to impose concurrency on such throughput-oriented architectures, a common practice is to batch the solution of these matrices as one task offloaded to the underlying hardware, rather than solving them individually.This paper presents a high performance batched Cholesky factorization on large sets of relatively small matrices using Graphics Processing Units (GPUs), and addresses both fixed and variable size batched problems. We investigate various algorithm designs and optimization techniques, and show that it is essential to combine kernel design with performance tuning in order to achieve the best possible performance. We compare our approaches against state-of-the-art CPU solutions as well as GPU-based solutions using existing libraries, and show that, on a K40c GPU for example, our kernels are more than 2 faster.
+
+### J. Bremer, H. Yang: Fast algorithms for Jacobi expansions via nonoscillatory phase functions. IMA J. Numer. Anal. 40 (2020) 2019–2051 (arXiv:1803.03889, 2018). <https://doi.org/10.1093/imanum/drz016> (arXiv: <https://arxiv.org/abs/1803.03889>).
+
+A possible extension of the LegendrePhase reference scale to Jacobi-weighted coordinates on simplices; not implemented or tested. The paper's algorithms primarily address parameters $\alpha,\beta\in(-1/2,1/2)$, so their applicability to the simplex weights needs separate examination.
+
+Summary in our own words: the authors exploit a slowly varying phase associated with Jacobi's equation to accelerate polynomial evaluation, forward and inverse transforms, and Gaussian quadrature construction; numerical experiments assess the algorithms.
 
 ### P. Breiding, K. Rose, S. Timme: Certifying zeros of polynomial systems using interval arithmetic. arXiv:2011.05000 (2020). <https://arxiv.org/abs/2011.05000>
 
