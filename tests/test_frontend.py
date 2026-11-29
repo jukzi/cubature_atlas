@@ -66,6 +66,8 @@ const cases = [
   ["/cubature_atlas/interval/lob/5/", "", "", "/cubature_atlas/?dom=interval&src=lob&n=5"],
   ["/cubature_atlas/tetra/invalid_src/8/", "", "", null],
   ["/cubature_atlas/rules/foo/square/", "", "", null],
+  ["/cubature_atlas/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
+  ["/cubature_atlas/de/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
   ["/cubature_atlas/not-a-domain/", "", "", null],
 ];
 for (const [pathname, search, hash, expected] of cases) {
