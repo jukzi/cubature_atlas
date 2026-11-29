@@ -204,6 +204,7 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-24-716-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-24-730-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-24-743-PI-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-25-773-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-25-774-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-25-780-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-25-798-PI-MPC.html</loc></url>
@@ -220,6 +221,7 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-28-1133-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-28-1145-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-28-1177-PI-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-29-1179-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-29-1180-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-29-1189-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-29-1193-PI-MPC.html</loc></url>
@@ -227,9 +229,11 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-30-1310-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-30-1324-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-30-1410-PI-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-31-1427-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-31-1428-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-31-1431-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-32-1648-PI-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-33-1708-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-33-1711-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-34-1920-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-35-2025-PI-MPC.html</loc></url>
@@ -610,6 +614,8 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-25-774-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-28-1141-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-29-1181-PO-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-33-1709-PO-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-35-2024-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PO/square/CA-C2-08-15-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PO/square/CA-C2-28-145-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/minimal_pointcount_for_degree_n_PO/tetra/CA-T3-04-10-PO-MPC.html</loc></url>
@@ -786,10 +792,19 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-67-808-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-68-829-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-69-865-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-70-868-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-71-913-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-72-931-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-73-936-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-74-1000-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-75-1024-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-76-1033-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-77-1081-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-78-1099-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-79-1117-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-81-1174-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-82-1323-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/rules/worku_hicken_zingg_2024/triangle/CA-T2-84-1387-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/xiao_gimbutas_2010/cube/CA-C3-05-13-PI-XG.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/xiao_gimbutas_2010/cube/CA-C3-09-48-PI-XG.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/rules/xiao_gimbutas_2010/cube/CA-C3-09-50-PI-XG.html</loc></url>
@@ -1089,6 +1104,7 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-24-716-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-24-730-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-24-743-PI-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-25-773-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-25-774-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-25-780-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-25-798-PI-MPC.html</loc></url>
@@ -1105,6 +1121,7 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-28-1133-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-28-1145-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-28-1177-PI-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-29-1179-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-29-1180-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-29-1189-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-29-1193-PI-MPC.html</loc></url>
@@ -1112,9 +1129,11 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-30-1310-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-30-1324-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-30-1410-PI-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-31-1427-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-31-1428-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-31-1431-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-32-1648-PI-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-33-1708-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-33-1711-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-34-1920-PI-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-35-2025-PI-MPC.html</loc></url>
@@ -1495,6 +1514,8 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-25-774-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-28-1141-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-29-1181-PO-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-33-1709-PO-MPC.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-35-2024-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PO/square/CA-C2-08-15-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PO/square/CA-C2-28-145-PO-MPC.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/minimal_pointcount_for_degree_n_PO/tetra/CA-T3-04-10-PO-MPC.html</loc></url>
@@ -1671,10 +1692,19 @@
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-67-808-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-68-829-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-69-865-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-70-868-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-71-913-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-72-931-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-73-936-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-74-1000-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-75-1024-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-76-1033-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-77-1081-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-78-1099-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-79-1117-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-81-1174-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-82-1323-PI-WHZ.html</loc></url>
+  <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/worku_hicken_zingg_2024/triangle/CA-T2-84-1387-PI-WHZ.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/xiao_gimbutas_2010/cube/CA-C3-05-13-PI-XG.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/xiao_gimbutas_2010/cube/CA-C3-09-48-PI-XG.html</loc></url>
   <url><loc>https://jukzi.github.io/cubature_atlas/de/rules/xiao_gimbutas_2010/cube/CA-C3-09-50-PI-XG.html</loc></url>
