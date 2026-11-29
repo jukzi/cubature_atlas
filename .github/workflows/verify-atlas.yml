@@ -1,0 +1,29 @@
+name: Verify atlas rules
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - name: Verify all rules independently
+        run: python tools/build_atlas.py --check --residual-cache "${{ runner.temp }}/atlas-residuals.json"
+      - name: Save verified residuals
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/atlas-residuals.json
+          key: atlas-residuals-v1-${{ runner.os }}-${{ hashFiles('tools/build_atlas.py') }}-${{ hashFiles('rules/**/*.json') }}
