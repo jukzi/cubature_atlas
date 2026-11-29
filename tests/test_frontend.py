@@ -47,16 +47,19 @@ near(figureTaylor(0.5, 4), figureTaylor(0.5, 3));
 near(figureTaylor(0.5, 5), 0.5+0.125/6+3*Math.pow(0.5,5)/40);
 near(figureTaylor(-1, 5), -figureTaylor(1, 5));
 const c=figureScaleTicks('cart',5), a=figureScaleTicks('angle',5), t=figureScaleTicks('taylor',5);
-near(c[48].x,0.5); near(a[48].x,Math.SQRT1_2);
-near(Math.asin(a[48].x),Math.PI/4);
-near(t[48].x,a[48].x);
-if(a[0].label!=='−π/2'||a[64].label!=='π/2'||t[32].label!=='0') throw Error('labels');
+near(c[96].x,0.5); near(a[96].x,Math.SQRT1_2);
+near(Math.asin(a[96].x),Math.PI/4);
+near(figureTaylor(t[96].x,5),figureTaylor(1,5)/2);
+if(a.length!==129||a[0].label!==''||a[128].label!=='π/2'||a[64].label!=='') throw Error('labels');
 if(!(figureTaylor(1,5)<HPI)) throw Error('Taylor endpoint must not be normalized');
-const sa=figureSimplexTicks('angle',5), sc=figureSimplexTicks('cart',5), st=figureSimplexTicks('taylor',5);
-near(sa[8].x,Math.pow(Math.sin(Math.PI/8),2));
-near(sa[16].x,0.5); near(sc[8].x,0.25);
-near(st[8].x,sa[8].x);
-if(sa[0].label!=='0'||sa[32].label!=='π/2') throw Error('simplex angle labels');
+for(const dim of [2,3]){
+  const sa=figureSimplexTicks('angle',5,dim), sc=figureSimplexTicks('cart',5,dim), st=figureSimplexTicks('taylor',5,dim);
+  const mid=1/(dim+1), u0=Math.asin(Math.sqrt(mid)), t0=figureTaylor(Math.sqrt(mid),5);
+  near(sa[64].x,mid); near(sc[64].x,mid); near(st[64].x,mid);
+  near(Math.asin(Math.sqrt(sa[96].x)),(u0+HPI)/2);
+  near(figureTaylor(Math.sqrt(st[96].x),5),(t0+figureTaylor(1,5))/2);
+  if(sa[0].label!==''||sa[64].label!==''||sc[128].label!=='1') throw Error('simplex labels');
+}
 for(const dim of [2,3]){
   const c=Array(dim).fill(1/(dim+1));
   const verts=[Array(dim).fill(0),...c.map((_,i)=>c.map((_,j)=>i===j?1:0))];
