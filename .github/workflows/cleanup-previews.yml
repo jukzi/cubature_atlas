@@ -1,37 +1,51 @@
-name: Remove legacy Pages previews
+name: Publish atlas and live previews
 
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/cleanup-previews.yml']
+  workflow_run:
+    workflows: ["Cubature Atlas"]
+    types: [completed]
+  pull_request_target:
+    types: [closed]
   workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
-  contents: write
+  contents: read
+  actions: read
+  pull-requests: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: clean-stale-pr-previews
+  group: github-pages
   cancel-in-progress: false
 
 jobs:
-  cleanup:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out the legacy Pages branch
-        uses: actions/checkout@v4
+      # Always run trusted main-branch code, never PR code in this privileged workflow.
+      - uses: actions/checkout@v4
         with:
-          ref: gh-pages
-          fetch-depth: 1
-      - name: Remove all legacy PR previews
-        shell: bash
-        run: |
-          set -euo pipefail
-          git rm -r --ignore-unmatch -- pr-preview
-          if git diff --cached --quiet; then
-            echo "No legacy previews found."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Remove legacy PR previews after direct Pages migration"
-          git push origin HEAD:gh-pages
+          ref: main
+          persist-credentials: false
+      - name: Assemble main site and open same-repository previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/assemble_pages.py "${{ runner.temp }}/pages" "${{ runner.temp }}/previews.json"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages
+      - name: Publish site and previews together
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Update live preview links in pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python tools/assemble_pages.py --comment "${{ runner.temp }}/previews.json"
