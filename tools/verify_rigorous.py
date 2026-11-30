@@ -1153,6 +1153,40 @@ def choose_equations_pivoted(cols, idx, dim):
     return [idx[j] for j in sorted(chosen)]
 
 
+def choose_triangle_equations_by_degree(G, n, seed=1):
+    """Choose symmetrised PKD equations independently at each total degree.
+
+    Barycentric permutations preserve the orthogonal degree blocks. Exact invariant counts
+    give each block's rank. The floating-point choice proposes indices for the rigorous test.
+    """
+    rng = np.random.default_rng(seed)
+    lam = rng.dirichlet(np.full(3, 0.5), size=3 * (n + 1) + 20)
+    idx = full_indices(2, n)
+    cols = np.zeros((len(lam), len(idx)))
+    for sg in G:
+        cols += pkd_float("triangle", n, idx, lam[:, [sg[1], sg[2]]])
+    degrees = np.array([sum(a) for a in idx])
+    selected = []
+    previous_dim = 0
+    for degree in range(n + 1):
+        dim = count_invariants(G, 2, degree)
+        rank = dim - previous_dim
+        previous_dim = dim
+        if rank == 0:
+            continue
+        block_indices = np.flatnonzero(degrees == degree)
+        block = cols[:, block_indices]
+        norms = np.linalg.norm(block, axis=0)
+        dead = norms < 1e-9 * norms.max()
+        block[:, dead] = 0
+        norms[dead] = 1
+        chosen = choose_equations_pivoted(block / norms, [idx[j] for j in block_indices], rank)
+        if chosen is None:
+            return None
+        selected.extend(chosen)
+    return sorted(selected)
+
+
 def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
     """Symmetry-reduced parametrisation for the simplex: G = permutations of the barycentric
     coordinates that map the stored rule onto itself. Unknowns per orbit: a weight and one barycentric
@@ -1176,6 +1210,8 @@ def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
         return None
     dim = count_invariants(G, d, n)
     idx = choose_equations(G, d, n, dim)
+    if idx is None and dom == "triangle":
+        idx = choose_triangle_equations_by_degree(G, n)
     if idx is None:
         return None
     u0 = []
