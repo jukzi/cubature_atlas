@@ -113,7 +113,7 @@
   "figF": "Figure F: Quadrature efficiency",
   "effNote": "Efficiency is the node-count estimate of Worku, Hicken & Zingg {ref} divided by the actual node count.",
   "effNoteOther": "Following the ratio in {ref}, efficiency here is the atlas counting value Z divided by the actual node count.",
-  "effRange": "Each family shows its fewest nodes at each stored degree. Values below 50% are outside the plot and remain available in the tooltip.",
+  "effRange": "Each family shows its fewest nodes among rules exact to at least the selected degree. Values below 50% are outside the plot and remain available in the tooltip.",
   "effReference": "100% reference · Nodes {n}",
   "effHover": "{eff} · Nodes {n}",
   "figFor": "for",

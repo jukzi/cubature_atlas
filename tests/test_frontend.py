@@ -30,6 +30,28 @@ class FrontendTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"Script #{idx} syntax error:\n{proc.stderr}")
 
+    def test_efficiency_counts_use_smallest_rule_exact_to_requested_degree(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        helper = tpl[tpl.index("function efficiencyCounts("):tpl.index("function chartLabel(")]
+        harness = """
+const st = {dom: 'square'};
+const MX = () => 6;
+const EFF_FAMILIES = {test: {rules: {square: [
+  {deg: 3, n: 9}, {deg: 5, n: 8}, {deg: 5, n: 10}
+]}}};
+""" + helper + """
+const result = efficiencyCounts('test');
+if (JSON.stringify(result) !== JSON.stringify([8, 8, 8, 8, 8, null])) {
+  throw Error(JSON.stringify(result));
+}
+"""
+        proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
     def test_figure_search_angle_scales(self):
         node = shutil.which("node")
         if not node:

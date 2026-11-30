@@ -666,10 +666,11 @@ function efficiencyMean(k){var sum=0,count=0;
   });
   return count?sum/count:0;
 }
-function efficiencyCounts(k){var counts=[];
+function efficiencyCounts(k){var counts=new Array(MX()).fill(null);
   EFF_FAMILIES[k].rules[st.dom].forEach(function(r){
-    var i=r.deg-1;
-    if(counts[i]==null||r.n<counts[i])counts[i]=r.n;
+    for(var n=1;n<=Math.min(r.deg,counts.length);n++){
+      if(counts[n-1]==null||r.n<counts[n-1])counts[n-1]=r.n;
+    }
   });
   return counts;
 }
