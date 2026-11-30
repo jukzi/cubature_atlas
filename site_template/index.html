@@ -455,11 +455,11 @@ function symD(s,x,y,r){var q=r*1.25;
   if(s==='cross')return 'M'+(x-r)+' '+(y-r)+' L'+(x+r)+' '+(y+r)+' M'+(x+r)+' '+(y-r)+' L'+(x-r)+' '+(y+r);
   if(s==='plus')return 'M'+(x-q)+' '+y+' L'+(x+q)+' '+y+' M'+x+' '+(y-q)+' L'+x+' '+(y+q);
   return null;}
-function symEl(par,key,x,y,r,hollow){var s=SERSYM[key],c='var('+(key==='noise'?'--s-abz':SERCOL[key])+')';
+function symEl(par,key,x,y,r,hollow){r*=0.5;var s=SERSYM[key],c='var('+(key==='noise'?'--s-abz':SERCOL[key])+')';
   if(s==='ring'||s==='box'){hollow=true;s=s==='ring'?'circle':'square';}
-  if(s==='circle')return el('circle',{cx:x,cy:y,r:r,fill:hollow?'var(--surface)':c,stroke:c,'stroke-width':1.5},par);
-  if(s==='cross'||s==='plus')return el('path',{d:symD(s,x,y,r),fill:'none',stroke:c,'stroke-width':1.8},par);
-  return el('path',{d:symD(s,x,y,r),fill:hollow?'var(--surface)':c,stroke:c,'stroke-width':1.2},par);}
+  if(s==='circle')return el('circle',{cx:x,cy:y,r:r,fill:hollow?'var(--surface)':c,stroke:c,'stroke-width':0.75},par);
+  if(s==='cross'||s==='plus')return el('path',{d:symD(s,x,y,r),fill:'none',stroke:c,'stroke-width':0.9},par);
+  return el('path',{d:symD(s,x,y,r),fill:hollow?'var(--surface)':c,stroke:c,'stroke-width':0.6},par);}
 function legSvg(key,color,w,dash){var c='var('+color+')',h='<svg viewBox="0 0 30 12"><line x1="0" y1="6" x2="30" y2="6" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>',s=SERSYM[key],tmp=document.createElementNS('http://www.w3.org/2000/svg','svg');
   [15].forEach(function(x){symEl(tmp,key,x,6,3,false);});h+=tmp.innerHTML;return h+'</svg>';}
 function legEntries(svg,entries,x,y0,anchorEnd){var tmp=[],mw=0;
@@ -652,6 +652,8 @@ ATLAS.families.forEach(function(f,i){
   SERCOL[k]=color;
   SERSYM[k]=style[2];
   SERSTY[k]=[2,style[3]];
+  var series=f.role==='pi'?'found':f.role==='po'?'out':f.role==='own'?'f:'+f.id:null;
+  if(series){SERCOL[series]=color;SERSYM[series]=style[2];SERSTY[series]=[2,style[3]];}
 });
 function efficiencyKeys(){if(st.dom==='interval')return [];return Object.keys(EFF_FAMILIES).filter(function(k){
   return (EFF_FAMILIES[k].rules[st.dom]||[]).length;
