@@ -110,6 +110,8 @@
   "figC": "Figure C: Example approximation",
   "figD": "Figure D: Example error over degree",
   "figE": "Figure E: Example error over nodes",
+  "figF": "Figure F: Quadrature efficiency",
+  "effNote": "Efficiency is the estimated minimum node count divided by the rule’s node count at each degree. Rules with fewer nodes than the symmetry-based estimate score above 100%.",
   "figFor": "for",
   "srcFound": "Numerical search PI",
   "srcLitB": "Literature",
