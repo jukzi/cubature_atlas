@@ -93,6 +93,8 @@ STARTS_RECORD = None
 # projection stage V (weights eliminated by linear least squares, LM only on
 # the nodes), then the joint stage from its result. Set by --weights.
 WEIGHT_MODE = "varpro"
+# --frequency-start: smooth coarse-to-fine deformation of every start before stage V/A.
+FREQUENCY_START = False
 # Stage A starts from the result of stage V only if V reached this moment
 # residual; a V run that stalls further away leads A astray (tetrahedron).
 VARPRO_HANDOFF_RESIDUAL = 1e-2
@@ -4116,6 +4118,178 @@ def _stage_a(sym_basis, orbits, stage_a_params, label, verbose, local_minimum_st
     return None
 
 
+def _raw_deformation_fields(domain, points, max_frequency):
+    """Polynomial vector fields of degree <= max_frequency, tangent to every face.
+
+    Returns shape (num_points, d, num_fields). Cube: e_i (1 - x_i^2) T_a(x) with
+    Chebyshev products T_a; in angle coordinates x = cos(theta) these are the
+    sine modes of theta_i. Simplex: replicator fields du_m = u_m (delta_mk - u_k) p_a(x)
+    on the barycentric coordinates u_0 = 1 - sum x, u_m = x_m; they keep sum u = 1
+    and vanish in the normal direction on every face.
+    """
+    num_points, dimension = points.shape
+    multi_indices = generate_multi_indices(dimension, max_frequency)
+    if domain == "cube":
+        arg = points
+    else:
+        arg = 2.0 * points - 1.0
+    # Chebyshev values T_k(arg) for k <= max_frequency, shape (K + 1, n, d)
+    cheb = np.empty((max_frequency + 1, num_points, dimension), dtype=float)
+    cheb[0] = 1.0
+    if max_frequency >= 1:
+        cheb[1] = arg
+    for k in range(2, max_frequency + 1):
+        cheb[k] = 2.0 * arg * cheb[k - 1] - cheb[k - 2]
+    poly = np.empty((num_points, len(multi_indices)), dtype=float)
+    for col, alpha in enumerate(multi_indices):
+        values = cheb[alpha[0], :, 0].copy()
+        for axis in range(1, dimension):
+            values *= cheb[alpha[axis], :, axis]
+        poly[:, col] = values
+    fields = []
+    if domain == "cube":
+        for axis in range(dimension):
+            block = np.zeros((num_points, dimension, len(multi_indices)), dtype=float)
+            block[:, axis, :] = (1.0 - points[:, axis] ** 2)[:, None] * poly
+            fields.append(block)
+    else:
+        bary = np.concatenate([1.0 - np.sum(points, axis=1)[:, None], points], axis=1)
+        for k in range(dimension + 1):
+            # du_m = u_m (delta_mk - u_k) p, cartesian components m = 1..d
+            factor = -bary[:, 1:] * bary[:, k][:, None]
+            if k >= 1:
+                factor[:, k - 1] += bary[:, k]
+            fields.append(factor[:, :, None] * poly[:, None, :])
+    return np.concatenate(fields, axis=2)
+
+
+def deformation_parameter_map(sym_basis, orbits, params, max_frequency):
+    """Columns: orthonormal spatial parameter directions of smooth symmetric fields.
+
+    Every raw field f is made equivariant by the group average
+    d(x) = 1/|G| sum_g L_g^-1 f(g x), so all nodes of an orbit move with the same
+    smooth field d; the representative of orbit j moves by U_j^T d(x_j). The
+    returned matrix has one row per parameter (weight rows zero) and orthonormal
+    columns spanning these moves.
+    """
+    representatives, _, _, _ = decode_orbit_representatives(orbits, params)
+    linears, translations = _stacked_transforms(sym_basis.group_transforms)
+    domain = sym_basis.base_basis.domain
+    num_orbits, dimension = representatives.shape
+    averaged = None
+    for linear, translation in zip(linears, translations):
+        images = representatives @ linear.T + translation[None, :]
+        raw = _raw_deformation_fields(domain, images, max_frequency)
+        pulled = np.einsum("ij,njk->nik", np.linalg.inv(linear), raw)
+        averaged = pulled if averaged is None else averaged + pulled
+    averaged /= float(len(linears))
+    layout = orbit_layout(orbits)
+    rows = np.zeros((layout.num_unknowns, averaged.shape[2]), dtype=float)
+    offset = 0
+    for idx, orbit in enumerate(orbits):
+        dof = orbit.spatial_dof
+        if dof > 0:
+            rows[offset : offset + dof] = orbit.subspace_basis.T @ averaged[idx]
+        offset += dof + 1
+    left, singular, _ = np.linalg.svd(rows, full_matrices=False)
+    if singular.size == 0 or singular[0] <= 0.0:
+        return rows[:, :0]
+    rank = int(np.sum(singular > 1e-9 * singular[0]))
+    return left[:, :rank]
+
+
+def solve_reduced_levenberg_marquardt(
+    sym_basis, orbits, params, direction_map, max_steps, penalty_weight=25.0
+):
+    """LM for params + direction_map @ c with the boundary penalty (margin 0).
+
+    The weights stay free unknowns, the positions move only along the
+    columns of direction_map. Returns (moment norm, params).
+    """
+    layout = orbit_layout(orbits)
+    weight_map = np.zeros((layout.num_unknowns, layout.num_orbits), dtype=float)
+    weight_map[layout.weight_columns, np.arange(layout.num_orbits)] = 1.0
+    full_map = np.concatenate([direction_map, weight_map], axis=1)
+
+    def evaluate(current):
+        residual, jacobian, _ = evaluate_residual_and_jacobian(sym_basis, orbits, current)
+        cost = 0.5 * float(residual @ residual)
+        gradient = jacobian.T @ residual
+        normal = lower_gram_matrix(jacobian)
+        normal = np.tril(normal) + np.tril(normal, -1).T
+        pen_cost, pen_grad, pen_blocks = evaluate_boundary_penalty(
+            sym_basis, orbits, current, 0.0, penalty_weight
+        )
+        if pen_grad is not None:
+            gradient = gradient + pen_grad
+            for blk_off, blk_dof, hess_block in pen_blocks:
+                normal[blk_off : blk_off + blk_dof, blk_off : blk_off + blk_dof] += hess_block
+        cost += pen_cost
+        reduced_normal = full_map.T @ normal @ full_map
+        reduced_gradient = full_map.T @ gradient
+        return cost, float(np.linalg.norm(residual)), reduced_gradient, reduced_normal
+
+    def total_cost(current):
+        residual = evaluate_moment_residual(sym_basis, orbits, current)
+        pen_cost, _, _ = evaluate_boundary_penalty(
+            sym_basis, orbits, current, 0.0, penalty_weight
+        )
+        return 0.5 * float(residual @ residual) + pen_cost
+
+    STAG_TOL = 0.995
+    cost, moment_norm, gradient, normal = evaluate(params)
+    damping = 0.25
+    diag_indices = np.arange(normal.shape[0])
+    for _ in range(max_steps):
+        diag_scale = np.maximum(np.diag(normal), 0.0) + 1e-12 * (float(np.max(np.diag(normal))) + 1e-300)
+        accepted = False
+        for _ in range(12):
+            damped = normal.copy()
+            damped[diag_indices, diag_indices] += damping * diag_scale
+            try:
+                factor = cho_factor(damped, lower=True, check_finite=False)
+            except np.linalg.LinAlgError:
+                damping = min(damping * 5.0, 1e10)
+                continue
+            step = cho_solve(factor, -gradient, check_finite=False)
+            trial = params + full_map @ step
+            trial_cost = total_cost(trial)
+            if math.isfinite(trial_cost) and trial_cost < cost:
+                params = trial
+                damping = max(damping / 3.0, 1e-13)
+                accepted = True
+                break
+            damping = min(damping * 5.0, 1e10)
+        if not accepted:
+            break
+        previous_cost = cost
+        cost, moment_norm, gradient, normal = evaluate(params)
+        if cost > STAG_TOL * previous_cost and damping > 1e-6:
+            break
+    return moment_norm, params
+
+
+def frequency_continuation(sym_basis, orbits, params):
+    """Coarse-to-fine deformation of the start (--frequency-start): smooth fields of growing degree.
+
+    Levels K = 1, 2, 4, ..., 64; each level moves the nodes only by symmetric
+    polynomial fields of degree <= K (all weights free), 30 reduced LM steps,
+    and the ladder stops when the fields span all spatial unknowns.
+    """
+    layout = orbit_layout(orbits)
+    spatial_unknowns = layout.num_unknowns - layout.num_orbits
+    for max_frequency in (1, 2, 4, 8, 16, 32, 64):
+        direction_map = deformation_parameter_map(sym_basis, orbits, params, max_frequency)
+        rank = direction_map.shape[1]
+        if rank >= spatial_unknowns:
+            break
+        res, params = solve_reduced_levenberg_marquardt(
+            sym_basis, orbits, params, direction_map, 30
+        )
+        log_message(f"  F K={max_frequency} rank={rank}/{spatial_unknowns} res={res:.2e}")
+    return params
+
+
 def solve_from_single_start(sym_basis, orbits, verbose=False, step_tolerance=None):
     """Run PI-preferred / PO-fallback solve on one orbit initialization.
 
@@ -4134,13 +4308,16 @@ def solve_from_single_start(sym_basis, orbits, verbose=False, step_tolerance=Non
     initial_params = pack_orbit_parameters(orbits)
     boundary_pi_fallback = None
 
-    stage_a_params = initial_params
+    smooth_params = initial_params
+    if FREQUENCY_START:
+        smooth_params = frequency_continuation(sym_basis, orbits, initial_params)
+    stage_a_params = smooth_params
     stage_a_label = "A"
     if WEIGHT_MODE == "varpro":
         # Stage V: nodes only, weights by least squares. A continues from its
         # result if V came close to a rule, else from the start as usual.
         vp_res, vp_bdist, vp_steps, vp_params, vp_min_w = solve_variable_projection_lm(
-            sym_basis, orbits, initial_params, verbose=verbose
+            sym_basis, orbits, smooth_params, verbose=verbose
         )
         log_message(
             f"  V: res={vp_res:.2e} bdist={vp_bdist:+.2e} min_w={vp_min_w:+.2e} steps={vp_steps}"
@@ -4154,7 +4331,7 @@ def solve_from_single_start(sym_basis, orbits, verbose=False, step_tolerance=Non
         stage_a_params,
         stage_a_label,
         verbose,
-        local_minimum_stop=stage_a_params is initial_params,
+        local_minimum_stop=stage_a_params is smooth_params,
         step_tolerance=step_tolerance,
     )
     if outcome is not None:
@@ -5287,6 +5464,7 @@ def default_starts_path(out, domain, dimension, degree):
 def main():
     global STARTS_RECORD
     global WEIGHT_MODE
+    global FREQUENCY_START
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--dim", type=int, default=2, help="spatial dimension d >= 1 (default: 2)"
@@ -5349,6 +5527,12 @@ def main():
         "--points N every group whose default start has N nodes is tried instead",
     )
     parser.add_argument(
+        "--frequency-start",
+        action="store_true",
+        help="before stage V/A move the nodes only along smooth symmetric fields "
+        "tangent to the boundary, polynomial degree K = 1, 2, 4, ... (30 LM steps each)",
+    )
+    parser.add_argument(
         "--random-step-tol",
         type=float,
         default=1e-6,
@@ -5375,6 +5559,7 @@ def main():
     )
     args = parser.parse_args()
     WEIGHT_MODE = args.weights
+    FREQUENCY_START = args.frequency_start
     if args.dim < 1:
         raise ValueError("dim must be >= 1")
     if args.degree < 1:
@@ -5513,6 +5698,8 @@ def write_rule_and_log(args, base_basis, best_solution, best_symmetry, elapsed, 
             command_args.append("--single-start")
     # Always explicit: rules written before --weights existed used "joint".
     command_args.extend(["--weights", args.weights])
+    if args.frequency_start:
+        command_args.append("--frequency-start")
     stored_seed = args.seed
     if args.random_seeds is not None and random_seed is not None:
         command_args.extend(["--random-seeds", str(random_seed)])
