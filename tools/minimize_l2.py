@@ -9,6 +9,8 @@ space of the Jacobian of the moment equations (singular value decomposition, so 
 back onto the solution manifold by Gauss-Newton steps, and the result is made exactly symmetric by averaging over the symmetry group of the rule (the subgroup of the symmetries of the domain that maps the
 nodes and weights of the rule onto themselves).  A step is accepted only if the residual stays below 1e-13, f falls and, for a PI rule, every node stays inside.  When the nodes come within 1e-4 of a larger
 symmetry group during the descent, they are made exactly symmetric and the descent goes on (the minimum often has more symmetry than the start).
+Systems larger than --gram-limit with a nontrivial symmetry group are solved in the symmetric subspace (an orthonormal basis of the unknowns that the group keeps fixed): the steps are the same in exact arithmetic,
+but the matrix to factorise has only as many columns as the rule has symmetric unknowns (cube, degree 49, 5372 nodes: 3590 instead of 21488; with the full-space LSMR solves the program did not finish in 100 minutes).
 Usage: python tools/minimize_l2.py <rule.json> [--write] [--lambda 0.05] [--tau 0.1] [--allow-closer] [--max-vars 2500] [--max-iter 1000]
 Without --write the result is only reported.  With --write the nodes, the weights and residual_reported of the rule file are replaced and a sentence is added to its method text; the interval proof has to be
 made again afterwards (python tools/verify_rigorous.py --strict --save <rule.json>).
@@ -171,10 +173,88 @@ class Linear:
         return -lsmr(self.op, r, atol=1e-14, btol=1e-14, conlim=1e10, maxiter=self.lsmr_iter)[0]
 
 
+def symmetric_basis(group, n, d):
+    """orthonormal basis (sparse, (n d + n) x k) of the symmetric subspace of the unknowns (node coordinates, then v): the range of the averaging over the group, which is an orthogonal projector
+    because every symmetry acts on the unknowns by a signed or plain permutation of the coordinates together with a permutation of the nodes"""
+    from scipy.sparse import csc_matrix
+    mats = [np.asarray(f(np.eye(d)), float) for f, idx in group]
+    parent = list(range(n))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for f, idx in group:
+        for j in range(n):
+            a = find(j)
+            b = find(int(idx[j]))
+            if a != b:
+                parent[a] = b
+    orbits = {}
+    for j in range(n):
+        orbits.setdefault(find(j), []).append(j)
+    rows = []
+    cols = []
+    vals = []
+    k = 0
+    for members in orbits.values():
+        rep = members[0]
+        pos = {j: t for t, j in enumerate(members)}
+        block = np.zeros((len(members) * d, d))
+        for M, (f, idx) in zip(mats, group):
+            t = pos[int(idx[rep])]
+            block[t * d:(t + 1) * d, :] += M.T
+        block /= len(group)
+        Q, R = np.linalg.qr(block)
+        keep = np.abs(np.diag(R)) > 1e-10
+        for c in np.nonzero(keep)[0]:
+            for t, j in enumerate(members):
+                for e in range(d):
+                    if abs(Q[t * d + e, c]) > 1e-15:
+                        rows.append(j * d + e)
+                        cols.append(k)
+                        vals.append(Q[t * d + e, c])
+            k += 1
+        for j in members:
+            rows.append(n * d + j)
+            cols.append(k)
+            vals.append(1.0 / np.sqrt(len(members)))
+        k += 1
+    return csc_matrix((vals, (rows, cols)), shape=(n * d + n, k))
+
+
+class Reduced:
+    """the projection and the minimum norm corrections of Linear, computed in the symmetric subspace spanned by the orthonormal columns of P: the same steps as in the full space
+    (the minimum norm solution and the projection of a symmetric vector are symmetric), but the matrix to factorise has only as many columns as the rule has symmetric unknowns"""
+
+    def __init__(self, J, P, dense_limit, gram_limit, lsmr_iter):
+        self.P = P
+        self.lin = Linear(np.asarray((P.T @ J.T).T), dense_limit, gram_limit, lsmr_iter)
+
+    def project(self, g):
+        return self.P @ self.lin.project(self.P.T @ g)
+
+    def solve(self, r):
+        return self.P @ self.lin.solve(r)
+
+
 def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, time_limit=1800.0, dense_limit=600, gram_limit=12000, lsmr_iter=3000):
     B = C.Basis(domain, degree, check_ortho=False)
     n, d = X.shape
     group = rule_group(domain, X, W)
+    m = len(B.idx)
+    # systems too large for the Cholesky factorisation in the full space are solved in the symmetric subspace (smaller rules keep the full-space steps)
+    reduce = len(group) > 1 and min(m, n * d + n) > gram_limit
+    bases = {}
+
+    def linear(J, group):
+        if not reduce:
+            return Linear(J, dense_limit, gram_limit, lsmr_iter)
+        key = len(group)
+        if key not in bases:
+            bases[key] = symmetric_basis(group, n, d)
+        return Reduced(J, bases[key], dense_limit, gram_limit, lsmr_iter)
     v = np.sqrt(W)
     s0 = float(np.sum(W ** 2))
 
@@ -200,7 +280,7 @@ def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, tim
             if time.time() - t0 > time_limit:
                 break
             iters = it + 1
-            lin = Linear(jac(X, v), dense_limit, gram_limit, lsmr_iter)
+            lin = linear(jac(X, v), group)
             gx = lam * penalty(domain, X, tau)[1]
             g = np.concatenate([gx.reshape(-1), 4 * v ** 3 / s0])
             direction = -lin.project(g)
@@ -248,7 +328,7 @@ def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, tim
         Xs, Ws = symmetrize(X, v ** 2, bigger)
         vs = np.sqrt(np.clip(Ws, 0.0, None))
         for _ in range(8):
-            dq = Linear(jac(Xs, vs), dense_limit, gram_limit, lsmr_iter).solve(res(Xs, vs))
+            dq = linear(jac(Xs, vs), bigger).solve(res(Xs, vs))
             Xs = Xs + dq[:n * d].reshape(n, d)
             vs = vs + dq[n * d:]
             Xs, Ws = symmetrize(Xs, vs ** 2, bigger)
