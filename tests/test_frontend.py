@@ -52,6 +52,43 @@ if (JSON.stringify(result) !== JSON.stringify([8, 8, 8, 8, 8, null])) {
         proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
+    def test_figure_a_cells_use_angle_space_in_cartesian_view(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        helpers = (
+            tpl[tpl.index("function polyClip("):tpl.index("var GREEN")]
+            + tpl[tpl.index("function clipFace3("):tpl.index("function dancePoly3(")]
+        )
+        harness = """
+const st = {dom: 'square', trig: false, equi: true};
+const square = {box: true, dim: 2, verts: [[-1,-1],[1,-1],[1,1],[-1,1]]};
+const DOM = {square, cube: {box: true, dim: 3}};
+const isBox = dom => DOM[dom].box;
+const lastCol = p => p[p.length-1];
+""" + helpers + """
+for (const [dom, makeCells, pts] of [
+  ['square', r => cells2(r, square, true), [[-0.8,0,1.3],[0.2,0,2.7]]],
+  ['cube', r => cells3(r, 'cube', true), [[-0.8,0,0,4],[0.2,0,0,4]]],
+]) {
+  st.dom = dom;
+  st.trig = false;
+  const cartesian = makeCells({pts, n: pts.length});
+  st.trig = true;
+  const angular = makeCells({pts, n: pts.length});
+  if (JSON.stringify(cartesian) !== JSON.stringify(angular)) throw Error(dom);
+  if (dom === 'cube') {
+    const expected = Math.sin((Math.asin(-0.8) + Math.asin(0.2))/2);
+    const boundary = Math.max(...cartesian[0].faces.flatMap(face => face.v.map(p => p[0])));
+    if (Math.abs(boundary - expected) > 1e-12) throw Error('cube bisector: ' + boundary);
+  }
+}
+"""
+        proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
     def test_figure_search_angle_scales(self):
         node = shutil.which("node")
         if not node:
