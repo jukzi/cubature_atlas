@@ -15,7 +15,7 @@
     "seed": null,
     "command": "python code/cubature_generic.py --dim 2 --degree 78 --domain simplex --symmetry chiral --start-rounds 1 --max-extra-points 15 --weights varpro"
   },
-  "status": "numerical",
+  "status": "proven",
   "residual_reported": 2.220446049250313e-16,
   "nodes": [
     [
