@@ -1111,13 +1111,16 @@ function drawOctTicks(c,proj,n,fg){var d=DOM.triangle,ctr=proj(d.c),i,k;
   function normal(pa,pb){var a=proj(pa),b=proj(pb),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;if(nx*(a.x-ctr.x)+ny*(a.y-ctr.y)<0){nx=-nx;ny=-ny;}return [nx,ny];}
   function edgePt(e,t){var V=d.verts,a=V[e],b=V[(e+1)%3];return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];}
   function tick(pt,nrm,len,off){var q=proj(pt);c.moveTo(q.x+nrm[0]*(off||0),q.y+nrm[1]*(off||0));c.lineTo(q.x+nrm[0]*((off||0)+len),q.y+nrm[1]*((off||0)+len));}
-  if(fg){/* circles about the two bottom corners through the Gauss-Legendre nodes of the bottom edge (lambda_1 = t_k):
-       about vertex 0 the curve lambda_0 = 1 - t_k, about vertex 1 the curve lambda_1 = t_k (on the sphere: circles of radius phi_k resp. pi/2 - phi_k), drawn over the nodes */
-    var m=Math.ceil((n+1)/2),g=glNodes(m);c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;c.globalAlpha=.6;c.beginPath();
-    for(i=0;i<m;i++){var tt=(g.x[i]+1)/2;
-      for(k=0;k<=48;k++){var u=k/48,q0=proj([tt*u,tt*(1-u)]);if(k===0)c.moveTo(q0.x,q0.y);else c.lineTo(q0.x,q0.y);}
-      for(k=0;k<=48;k++){var u1=k/48,q1=proj([tt,(1-tt)*(1-u1)]);if(k===0)c.moveTo(q1.x,q1.y);else c.lineTo(q1.x,q1.y);}}
-    c.stroke();c.restore();return;}
+  if(fg){/* circles about all three corners through the Gauss-Legendre nodes t_k of an edge: the curves lambda_v = t_k
+       (on the sphere: circles of radius arccos sqrt(t_k) about vertex v, length proportional to sqrt(1 - t_k));
+       the opacity falls with the length of the circle from 1 for the largest to 0.2 for the smallest, drawn over the nodes */
+    var m=Math.ceil((n+1)/2),g=glNodes(m),lmax=0,lmin=1,v;
+    for(i=0;i<m;i++){var ln=Math.sqrt(1-(g.x[i]+1)/2);lmax=Math.max(lmax,ln);lmin=Math.min(lmin,ln);}
+    c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
+    for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,len=Math.sqrt(1-cc);c.globalAlpha=lmax>lmin?.2+.8*(len-lmin)/(lmax-lmin):1;c.beginPath();
+      for(v=0;v<3;v++)for(k=0;k<=48;k++){var u=k/48,pt=v===0?[(1-cc)*u,(1-cc)*(1-u)]:(v===1?[cc,(1-cc)*(1-u)]:[(1-cc)*u,cc]),q0=proj(pt);if(k===0)c.moveTo(q0.x,q0.y);else c.lineTo(q0.x,q0.y);}
+      c.stroke();}
+    c.restore();return;}
   c.save();c.lineWidth=1;c.font='11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
   /* edge angle phi on the bottom edge */
   var muted=cssv('--muted'),ink=cssv('--ink');c.strokeStyle=muted;c.beginPath();
@@ -1131,8 +1134,7 @@ function drawOctTicks(c,proj,n,fg){var d=DOM.triangle,ctr=proj(d.c),i,k;
   for(k=1;k*h<HPI-1e-9;k++){var sd=Math.sin(k*h),l2=sd*sd,a=proj(line(Math.max(0,l2-1e-4))),b=proj(line(Math.min(1,l2+1e-4))),dx=b.x-a.x,dy=b.y-a.y,ll=Math.hypot(dx,dy)||1,q2=proj(line(l2)),L=k%5===0?6:3.5;
     c.moveTo(q2.x-dy/ll*L,q2.y+dx/ll*L);c.lineTo(q2.x+dy/ll*L,q2.y-dx/ll*L);}
   c.stroke();c.restore();}
-/* Ticks of the half-circle view of the interval: theta = arccos x (the arc length) every pi/12, finer every pi/48, labelled 0, pi/2, pi;
-   inside the arc the m = ceil((n+1)/2) Gauss-Legendre nodes of degree n. */
+/* Ticks of the half-circle view of the interval: theta = arccos x (the arc length) every pi/12, finer every pi/48, labelled 0, pi/2, pi. */
 /* Half circle view: purple vertical lines join each node on the interval (diameter) to its point x = cos(theta) on the arc. */
 function drawArcLinks(c,proj,pts){var a=proj([-1]),b=proj([1]),i;c.save();c.strokeStyle=cssv('--s-gauss');c.fillStyle=cssv('--s-gauss');c.lineWidth=1;c.globalAlpha=.7;c.beginPath();
   for(i=0;i<pts.length;i++){var x=pts[i][0],q=proj([x]),bx=a.x+(x+1)/2*(b.x-a.x),by=a.y+(x+1)/2*(b.y-a.y);c.moveTo(bx,by);c.lineTo(q.x,q.y);}
@@ -1144,9 +1146,7 @@ function drawArcTicks(c,proj,n){var ctr=proj([0]),k,i;ctr={x:ctr.x,y:ctr.y+(proj
   c.stroke();c.fillStyle=cssv('--ink');c.font='11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
   [[0,'0'],[.5,'π/2'],[1,'π']].forEach(function(lb){var q=proj([Math.cos(lb[0]*Math.PI)]),nv=nrm(q);c.fillText(lb[1],q.x+nv[0]*22,q.y+nv[1]*22);});
   var qt=proj([0]);c.fillText(t('octTheta'),qt.x,qt.y-40);
-  var m=Math.ceil((n+1)/2),g=glNodes(m);c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.8;c.beginPath();
-  for(i=0;i<m;i++){var qg=proj([g.x[i]]),ng=nrm(qg);c.moveTo(qg.x,qg.y);c.lineTo(qg.x-ng[0]*8,qg.y-ng[1]*8);}
-  c.stroke();c.restore();}
+  c.restore();}
 function cells2(r,d){var O=octOn(st.dom),E=shpOn(st.dom)&&!O,T=trigOn(st.dom)&&!O;if(r._cells&&r._cells.n===r.n&&r._cells.e===E&&r._cells.t===T&&r._cells.o===O)return r._cells.c;
   var N=r.pts.length,P=r.pts.map(function(p){if(O)return octPt(p);var q=T?trigPt(st.dom,p):p;return E?shp(st.dom,q[0],q[1],0):q;}),VV=O?octBoundary(96):(E?d.verts.map(function(v){return shp(st.dom,v[0],v[1],0);}):d.verts),dt=E?shpDet(st.dom):1,w=r.pts.map(function(p){var aw=Math.abs(lastCol(p));return (O?octWeight(p,aw):(T?trigWeight(st.dom,p,aw):aw))*dt;}),h=new Float64Array(N),i,it,K=Math.min(N-1,18);
   if(O){var octA=polyArea(VV),swo=w.reduce(function(a,b){return a+b;},0);if(swo>0)for(i=0;i<N;i++)w[i]*=octA/swo;}
