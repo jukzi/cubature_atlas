@@ -1113,11 +1113,11 @@ function drawOctTicks(c,proj,n,fg){var d=DOM.triangle,ctr=proj(d.c),i,k;
   function tick(pt,nrm,len,off){var q=proj(pt);c.moveTo(q.x+nrm[0]*(off||0),q.y+nrm[1]*(off||0));c.lineTo(q.x+nrm[0]*((off||0)+len),q.y+nrm[1]*((off||0)+len));}
   if(fg){/* circles about all three corners through the Gauss-Legendre nodes t_k of an edge: the curves lambda_v = t_k
        (on the sphere: circles of radius arccos sqrt(t_k) about vertex v, length proportional to sqrt(1 - t_k));
-       the opacity falls with the length of the circle from 1 for the largest to 0.2 for the smallest, drawn over the nodes */
+       the opacity is 0.2^sqrt(f), f = 0 for the largest and 1 for the smallest circle by length, so it falls fast near the largest, drawn over the nodes */
     var m=Math.ceil((n+1)/2),g=glNodes(m),lmax=0,lmin=1,v;
     for(i=0;i<m;i++){var ln=Math.sqrt(1-(g.x[i]+1)/2);lmax=Math.max(lmax,ln);lmin=Math.min(lmin,ln);}
     c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
-    for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,len=Math.sqrt(1-cc);c.globalAlpha=lmax>lmin?.2+.8*(len-lmin)/(lmax-lmin):1;c.beginPath();
+    for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,len=Math.sqrt(1-cc);c.globalAlpha=lmax>lmin?Math.pow(.2,Math.sqrt((lmax-len)/(lmax-lmin))):1;c.beginPath();
       for(v=0;v<3;v++)for(k=0;k<=48;k++){var u=k/48,pt=v===0?[(1-cc)*u,(1-cc)*(1-u)]:(v===1?[cc,(1-cc)*(1-u)]:[(1-cc)*u,cc]),q0=proj(pt);if(k===0)c.moveTo(q0.x,q0.y);else c.lineTo(q0.x,q0.y);}
       c.stroke();}
     c.restore();return;}
