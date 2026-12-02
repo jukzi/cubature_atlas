@@ -1051,7 +1051,7 @@ function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;var d=DOM[dom].
     var dl=hi-lo,ci=dl>1e-15?Math.abs(aSimp(hi)-aSimp(lo))/dl:1;if(ci<1e-12)ci=1e-12;
     prod*=ci;sumac+=Math.abs(av[k])/ci;}
   return aw*prod*sumac/Math.pow(Math.abs(tot),d+1);}
-function drawTrigTag(c,dom,chh,oct){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?'octTag':(DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);c.restore();}
+function drawTrigTag(c,dom,chh,oct){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?'octTag':(DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);if(oct&&st.edge){var m=Math.ceil(((viewRule()||{}).deg||st.n)/2+.5);c.fillStyle=cssv('--s-gauss');c.fillText(t('octTicks').replace('{m}',m),10,chh-24);}c.restore();}
 /* Octant view of the triangle in Figure A (button "Octant", triangle only):
    barycentric lambda -> s = (sqrt lambda_0, sqrt lambda_1, sqrt lambda_2), a point of the octant of the unit sphere,
    shown flat by the equal-area Lambert azimuthal projection about c = (1, 1, 1)/sqrt 3 (edges become circular arcs).
@@ -1079,6 +1079,32 @@ function octWeight(p,aw){var l=octLam(p),f=OCTF/DOM.triangle.s,r0=Math.sqrt(Math
   for(k=0;k<3;k++){var lo=Math.max(0,Math.min(1,l[k]-r0)),hi=Math.max(0,Math.min(1,l[k]+r0));if(hi-lo<1e-15){var v=Math.max(l[k],1e-12);jac/=Math.sqrt(v);}else jac*=2*(Math.sqrt(hi)-Math.sqrt(lo))/(hi-lo);}
   return aw*f*f*jac;}
 function octBoundary(m){var out=[],e,i,V=[[0,0],[1,0],[0,1]];for(e=0;e<3;e++){var a=V[e],b=V[(e+1)%3];for(i=0;i<m;i++){var t=i/m;out.push(octPt([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]));}}return out;}
+/* Ticks of the octant view (with "Domain edge"):
+   - bottom edge (lambda_2 = 0, from vertex 0 to vertex 1): the edge angle phi with lambda_1 = sin^2 phi, phi in [0, pi/2], which is the arc length on the sphere
+     (2 phi is the angle of the axis arcsin(2 lambda - 1) of the standard view); major ticks every pi/12, minor every pi/48;
+   - all three edges: the m = ceil((n+1)/2) Gauss-Legendre nodes of degree n, the natural one-dimensional rule to compare the first row of nodes with;
+   - the centre line from the midpoint of the bottom edge to vertex 2: D = arcsin sqrt(lambda_2), again the arc length, ticks at D = k h with h = pi/(n+2). */
+function drawOctTicks(c,proj,n){var d=DOM.triangle,ctr=proj(d.c),i,k;
+  function normal(pa,pb){var a=proj(pa),b=proj(pb),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;if(nx*(a.x-ctr.x)+ny*(a.y-ctr.y)<0){nx=-nx;ny=-ny;}return [nx,ny];}
+  function edgePt(e,t){var V=d.verts,a=V[e],b=V[(e+1)%3];return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];}
+  function tick(pt,nrm,len,off){var q=proj(pt);c.moveTo(q.x+nrm[0]*(off||0),q.y+nrm[1]*(off||0));c.lineTo(q.x+nrm[0]*((off||0)+len),q.y+nrm[1]*((off||0)+len));}
+  c.save();c.lineWidth=1;c.font='11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  /* edge angle phi on the bottom edge */
+  var muted=cssv('--muted'),ink=cssv('--ink');c.strokeStyle=muted;c.beginPath();
+  for(k=0;k<=24;k++){var ph=k*Math.PI/48,sn=Math.sin(ph),pt=[sn*sn,0],eps=1e-4,nr=normal([Math.max(0,sn*sn-eps),0],[Math.min(1,sn*sn+eps),0]);tick(pt,nr,k%4===0?9:4);}
+  c.stroke();c.fillStyle=ink;
+  [[0,'0'],[12,'π/4'],[24,'π/2']].forEach(function(lb){var ph=lb[0]*Math.PI/48,sn=Math.sin(ph),l1=sn*sn,nr=normal([Math.max(0,l1-1e-4),0],[Math.min(1,l1+1e-4),0]),q=proj([l1,0]);c.fillText(lb[1],q.x+nr[0]*26,q.y+nr[1]*26);});
+  var qm=proj([.5,0]),nm=normal([.5-1e-4,0],[.5+1e-4,0]);c.fillText(t("octPhi"),qm.x+nm[0]*42,qm.y+nm[1]*42);
+  /* Gauss-Legendre nodes on all three edges */
+  var m=Math.ceil((n+1)/2),g=glNodes(m);c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.6;c.beginPath();
+  for(var e=0;e<3;e++)for(i=0;i<m;i++){var tt=(g.x[i]+1)/2,nr2=normal(edgePt(e,Math.max(0,tt-1e-4)),edgePt(e,Math.min(1,tt+1e-4)));tick(edgePt(e,tt),nr2,7,e===0?10:2);}
+  c.stroke();
+  /* distance D = arcsin sqrt(lambda_2) on the centre line to vertex 2 */
+  var h=Math.PI/(n+2),line=function(l2){return [(1-l2)/2,l2];};c.strokeStyle=muted;c.lineWidth=.8;c.globalAlpha=.7;c.setLineDash([2,4]);c.beginPath();
+  for(i=0;i<=40;i++){var qq=proj(line(i/40));if(i===0)c.moveTo(qq.x,qq.y);else c.lineTo(qq.x,qq.y);}c.stroke();c.setLineDash([]);c.globalAlpha=1;c.lineWidth=1.2;c.beginPath();
+  for(k=1;k*h<HPI-1e-9;k++){var sd=Math.sin(k*h),l2=sd*sd,a=proj(line(Math.max(0,l2-1e-4))),b=proj(line(Math.min(1,l2+1e-4))),dx=b.x-a.x,dy=b.y-a.y,ll=Math.hypot(dx,dy)||1,q2=proj(line(l2)),L=k%5===0?6:3.5;
+    c.moveTo(q2.x-dy/ll*L,q2.y+dx/ll*L);c.lineTo(q2.x+dy/ll*L,q2.y-dx/ll*L);}
+  c.stroke();c.restore();}
 function cells2(r,d){var O=octOn(st.dom),E=shpOn(st.dom)&&!O,T=trigOn(st.dom)&&!O;if(r._cells&&r._cells.n===r.n&&r._cells.e===E&&r._cells.t===T&&r._cells.o===O)return r._cells.c;
   var N=r.pts.length,P=r.pts.map(function(p){if(O)return octPt(p);var q=T?trigPt(st.dom,p):p;return E?shp(st.dom,q[0],q[1],0):q;}),VV=O?octBoundary(96):(E?d.verts.map(function(v){return shp(st.dom,v[0],v[1],0);}):d.verts),dt=E?shpDet(st.dom):1,w=r.pts.map(function(p){var aw=Math.abs(lastCol(p));return (O?octWeight(p,aw):(T?trigWeight(st.dom,p,aw):aw))*dt;}),h=new Float64Array(N),i,it,K=Math.min(N-1,18);
   if(O){var octA=polyArea(VV),swo=w.reduce(function(a,b){return a+b;},0);if(swo>0)for(i=0;i<N;i++)w[i]*=octA/swo;}
@@ -1488,7 +1514,7 @@ function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRa
     else if(O){for(var oe=0;oe<3;oe++){var va=d.verts[oe],vb=d.verts[(oe+1)%3];for(var oi=0;oi<=64;oi++){var ot=oi/64,oq=proj([va[0]+ot*(vb[0]-va[0]),va[1]+ot*(vb[1]-va[1])]);if(oe===0&&oi===0)ctx.moveTo(oq.x,oq.y);else ctx.lineTo(oq.x,oq.y);}}ctx.closePath();}
     else if(!is3){d.verts.forEach(function(v,i){var q=proj(v);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();}
     else d.edges.forEach(function(e){var a=proj(d.verts[e[0]]),b=proj(d.verts[e[1]]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);});
-    ctx.stroke();if(!O)figureTicks(ctx,st.dom,proj);}
+    ctx.stroke();if(!O)figureTicks(ctx,st.dom,proj);else drawOctTicks(ctx,proj,(r&&r.deg)||st.n);}
   if(!r||!r.pts){cv._pts=[];cv._hq=null;clearHover();
     if(r&&!r.pts){ctx.save();ctx.font='500 13px system-ui,sans-serif';ctx.fillStyle=cssv('--muted');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t(PTS_ST[st.dom]==='err'?'loadPtsErr':'loadingPts'),cw/2,chh/2);ctx.restore();}
     if(st.edge&&st.dom==='triangle'&&!O)figureTicks(ctx,st.dom,proj,true);
