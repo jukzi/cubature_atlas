@@ -17,6 +17,7 @@
   "command": "python code/tri_search.py --mode shell --rot 0.5 --degree 48 --nodes 412 --noise 0.05 --seed 1201 --max_found 1 --tries 100000000 --max_found 1 --out tri_sol.jsonl"
  },
  "numerical_check": {"N": 412, "M": 1225, "p": 1236, "res": 2.228137532487609e-15, "sigma": 0.02569817062196341, "h": 3.2010843108203973e-06, "rad": 2.598997958956817e-14, "cert": true, "inside": false},
+ "symmetry": "chiral",
  "nodes": [
   [
    0.019930292763562212,

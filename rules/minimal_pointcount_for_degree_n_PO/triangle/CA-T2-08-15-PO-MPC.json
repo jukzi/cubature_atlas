@@ -14,6 +14,7 @@
   "locked": false,
   "residual_reported": 8.862248464491435e-16,
   "numerical_check": {"N": 15, "M": 45, "p": 45, "res": 8.862248464491435e-16, "sigma": 0.0011885940385692312, "h": Infinity, "rad": Infinity, "cert": false, "inside": false},
+  "symmetry": "chiral",
   "nodes": [
     [0.34579201116827046, -2.9689602327375533],
     [3.6231682215692826, 0.34579201116827046],

@@ -26,6 +26,7 @@
     "seed": [1172359, 1172242, 1172135, 1172023, 1171950],
     "command": "python code/reproduce_degree9_19_improved.py --out /tmp/CA-T2-09-19-PI-MPC-a.json"
   },
+  "symmetry": "full",
   "nodes": [
     [0.0447295133944528, 0.0447295133944528],
     [0.3333333333333333, 0.3333333333333333],
