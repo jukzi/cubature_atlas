@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-40-300-PI-AG",
+ "file": "rules/angular_grid/triangle/CA-T2-40-300-PI-AG.json",
+ "domain": "triangle",
+ "degree": 40,
+ "points": 300,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "df98703dd73cbc2e",
+ "stored": {
+  "res_bound": 1.836444589054864e-14,
+  "res_ok": true,
+  "margin_exact": 1.2319129237e-05,
+  "minw_exact": 5.476671718200323e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6788374222269966e-16,
+  "kratio": 0.6666666681452047,
+  "mode": "full",
+  "equations": 861,
+  "unknowns": 900,
+  "dist": 1.863643834708085e-12,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 18.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
