@@ -17,6 +17,7 @@
   "command": "python code/tri_search.py --mode shell --rot 0.7 --near '24,23,21,18,15,13,11,10,8,2;25,22,20,18,17,16,13,11,8,6,3,1;24,21,19,17,16,15,12,10,7,5,2,1' --near_prob 0.6 --starts_per_pattern 6 --degree 50 --nodes 442 --noise 0.06 --seed 2202 --max_found 1 --tries 100000000 --max_found 1 --out tri_sol.jsonl"
  },
  "numerical_check": {"N": 442, "M": 1326, "p": 1326, "res": 6.721618439151189e-15, "sigma": 0.008075475291700041, "h": 0.00022052844217700625, "rad": 1.0578957237030211e-13, "cert": true, "inside": true},
+ "symmetry": "chiral",
  "nodes": [
   [
    0.03212985103412899,
