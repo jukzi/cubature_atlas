@@ -11,7 +11,7 @@
   "method": "Generic deterministic equilibrium-start solver (domain=simplex, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; stage V first: variable projection (weights by linear least squares, LM on the nodes only); the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
   "author": "Antigravity (AI-assisted)",
   "reproduce": {"script": "code/cubature_generic.py", "seed": null, "command": "python code/cubature_generic.py --dim 2 --degree 74 --domain simplex --symmetry chiral --start-rounds 1 --max-extra-points 15 --weights varpro"},
-  "status": "numerical",
+  "status": "proven",
   "residual_reported": 6.8849141882448935e-15,
   "nodes": [
     [0.09597995362692412, 0.17956003366299442],
