@@ -1500,7 +1500,8 @@ def residual(par, n, u, ru, exact):
 
 # Largest number of (basis function, point) pairs for which the residual at the centre is summed exactly.
 EXACT_PAIRS = int(os.environ.get("VR_EXACT_PAIRS", "4000000"))
-CUBE_EXACT_RETRY_PAIRS = 50_000_000
+# Box domains: retry a failed Krawczyk test of a symmetric rule with exact summation up to this many pairs.
+BOX_EXACT_RETRY_PAIRS = 50_000_000
 
 
 def exact_centre_residual(par, n, u, exact):
@@ -2023,11 +2024,11 @@ def prove(dom, n, X, W, Xq, zero_tol):
         shift = refine(par, n, exact)
         k = krawczyk(par, n, exact)
         pairs = len(par.idx) * len(par.const)
-        if (dom == "cube" and gsize > 1 and not par.cons and not k["proved"]
-                and "kratio" in k and EXACT_PAIRS < pairs <= CUBE_EXACT_RETRY_PAIRS):
+        if (dom in BOX and gsize > 1 and not par.cons and not k["proved"]
+                and "kratio" in k and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS):
             # Retry the same enclosure test with exact residuals during refinement and at the centre.
             par.u0 = initial_centre
-            par.exact_pair_limit = CUBE_EXACT_RETRY_PAIRS
+            par.exact_pair_limit = BOX_EXACT_RETRY_PAIRS
             shift = refine(par, n, exact)
             k = krawczyk(par, n, exact)
         k["mode"] = mode
