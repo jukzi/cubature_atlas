@@ -261,11 +261,13 @@ def dyadic(q):
     return q.numerator, E
 
 
-def homog_jacobi_int(alpha, A, S, N):
+def homog_jacobi_int(alpha, A, S, N, s_partials=True):
     """H_m = S^m P_m^(alpha,0)(A / S) and its partials up to order 2 in A and S, m = 0..N, for dyadic A and S.
 
     Exact integer recurrences with a common denominator, then one correctly rounded division per value
-    (Python int / int is correctly rounded). Returns 6 lists of floats: H, HA, HS, HAA, HAS, HSS."""
+    (Python int / int is correctly rounded). Returns 6 lists of floats: H, HA, HS, HAA, HAS, HSS.
+    With s_partials=False the partials in S are skipped (HS, HAS, HSS are None); H, HA and HAA
+    come from the same recurrences and are the same floats."""
     an, ea = dyadic(A)
     sn, es = dyadic(S)
     E = max(ea, es)
@@ -288,13 +290,17 @@ def homog_jacobi_int(alpha, A, S, N):
         ss = s * s
         G.append(lin * G[m] - c * ss * G[m - 1])
         GA.append(a3 * G[m] + lin * GA[m] - c * ss * GA[m - 1])
-        GS.append(a2 * G[m] + lin * GS[m] - c * (2 * s * G[m - 1] + ss * GS[m - 1]))
         GAA.append(2 * a3 * GA[m] + lin * GAA[m] - c * ss * GAA[m - 1])
-        GAS.append(a3 * GS[m] + a2 * GA[m] + lin * GAS[m] - c * (2 * s * GA[m - 1] + ss * GAS[m - 1]))
-        GSS.append(2 * a2 * GS[m] + lin * GSS[m] - c * (2 * G[m - 1] + 4 * s * GS[m - 1] + ss * GSS[m - 1]))
+        if s_partials:
+            GS.append(a2 * G[m] + lin * GS[m] - c * (2 * s * G[m - 1] + ss * GS[m - 1]))
+            GAS.append(a3 * GS[m] + a2 * GA[m] + lin * GAS[m] - c * (2 * s * GA[m - 1] + ss * GAS[m - 1]))
+            GSS.append(2 * a2 * GS[m] + lin * GSS[m] - c * (2 * G[m - 1] + 4 * s * GS[m - 1] + ss * GSS[m - 1]))
         K.append(K[m] * a1)
     out = []
     for Gx, order in ((G, 0), (GA, 1), (GS, 1), (GAA, 2), (GAS, 2), (GSS, 2)):
+        if not s_partials and Gx is not G and Gx is not GA and Gx is not GAA:
+            out.append(None)
+            continue
         vals = []
         for m in range(N + 1):
             e = (m - order) * E
@@ -309,70 +315,87 @@ def homog_jacobi_int(alpha, A, S, N):
     return out
 
 
+# Number of worker processes for the exact factor tables (set by --jobs; 1 = no pool).
+JOBS = 1
+# The pool pays off only above this many points.
+POOL_MIN_POINTS = 64
+
+
 def _pkd_factor_tables(dom, n, idx, maps, c0):
     npt = c0.shape[0]
-    cols = []
-    for p in range(npt):
-        x = [Fraction(float(v)) for v in c0[p]]
-        cache = {}
-
-        def hj(alpha, A, S, N):
-            key = (alpha, N)
-            if key not in cache:
-                cache[key] = homog_jacobi_int(alpha, A, S, N)
-            return cache[key]
-
-        if dom == "triangle":
-            A = 2 * x[0] + x[1] - 1
-            S = 1 - x[1]
-            t = 2 * x[1] - 1
-            q, qA, qS, qAA, qAS, qSS = homog_jacobi_int(0, A, S, n)
-            rv = []
-            rd = []
-            r2 = []
-            for a in idx:
-                H, HA, HS, HAA, HAS, HSS = hj(2 * a[0] + 1, t, Fraction(1), n - a[0])
-                rv.append(H[a[1]])
-                rd.append(2 * HA[a[1]])
-                r2.append(4 * HAA[a[1]])
-            cols.append(dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS, rv=rv, rd=rd, r2=r2))
-        else:
-            A1 = 2 * x[0] + x[1] + x[2] - 1
-            S1 = 1 - x[1] - x[2]
-            A2 = 2 * x[1] + x[2] - 1
-            S2 = 1 - x[2]
-            t = 2 * x[2] - 1
-            q, qA, qS, qAA, qAS, qSS = homog_jacobi_int(0, A1, S1, n)
-            hv = []
-            hA = []
-            hS = []
-            hAA = []
-            hAS = []
-            hSS = []
-            for i, j in maps["ij"]:
-                H, HA, HS, HAA, HAS, HSS = hj(2 * i + 1, A2, S2, n - i)
-                hv.append(H[j])
-                hA.append(HA[j])
-                hS.append(HS[j])
-                hAA.append(HAA[j])
-                hAS.append(HAS[j])
-                hSS.append(HSS[j])
-            cache.clear()
-            rv = []
-            rd = []
-            r2 = []
-            for m, k in maps["mk"]:
-                H, HA, HS, HAA, HAS, HSS = hj(2 * m + 2, t, Fraction(1), n - m)
-                rv.append(H[k])
-                rd.append(2 * HA[k])
-                r2.append(4 * HAA[k])
-            cols.append(dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS, hv=hv, hA=hA, hS=hS, hAA=hAA, hAS=hAS, hSS=hSS, rv=rv, rd=rd, r2=r2))
+    rows = [tuple(float(v) for v in c0[p]) for p in range(npt)]
+    if JOBS > 1 and npt >= POOL_MIN_POINTS:
+        import concurrent.futures
+        chunk = max(1, npt // (4 * JOBS))
+        with concurrent.futures.ProcessPoolExecutor(max_workers=JOBS) as pool:
+            cols = list(pool.map(_pkd_factor_column, [(dom, n, idx, maps, r) for r in rows], chunksize=chunk))
+    else:
+        cols = [_pkd_factor_column((dom, n, idx, maps, r)) for r in rows]
     tabs = {}
     for key in cols[0]:
         f = np.array([cols[p][key] for p in range(npt)], dtype=float).T
         # every value is a correctly rounded float (the factors 2 and 4 are exact), so one step outward encloses it
         tabs[key] = (dn(f), up(f))
     return tabs
+
+
+def _pkd_factor_column(job):
+    """Exact factor values of one point (a worker job; pure function of its arguments)."""
+    dom, n, idx, maps, row = job
+    x = [Fraction(v) for v in row]
+    cache = {}
+
+    def hj(alpha, A, S, N, s_partials=True):
+        key = (alpha, N, s_partials)
+        if key not in cache:
+            cache[key] = homog_jacobi_int(alpha, A, S, N, s_partials)
+        return cache[key]
+
+    if dom == "triangle":
+        A = 2 * x[0] + x[1] - 1
+        S = 1 - x[1]
+        t = 2 * x[1] - 1
+        q, qA, qS, qAA, qAS, qSS = homog_jacobi_int(0, A, S, n)
+        rv = []
+        rd = []
+        r2 = []
+        for a in idx:
+            H, HA, HS, HAA, HAS, HSS = hj(2 * a[0] + 1, t, Fraction(1), n - a[0], False)
+            rv.append(H[a[1]])
+            rd.append(2 * HA[a[1]])
+            r2.append(4 * HAA[a[1]])
+        return dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS, rv=rv, rd=rd, r2=r2)
+    else:
+        A1 = 2 * x[0] + x[1] + x[2] - 1
+        S1 = 1 - x[1] - x[2]
+        A2 = 2 * x[1] + x[2] - 1
+        S2 = 1 - x[2]
+        t = 2 * x[2] - 1
+        q, qA, qS, qAA, qAS, qSS = homog_jacobi_int(0, A1, S1, n)
+        hv = []
+        hA = []
+        hS = []
+        hAA = []
+        hAS = []
+        hSS = []
+        for i, j in maps["ij"]:
+            H, HA, HS, HAA, HAS, HSS = hj(2 * i + 1, A2, S2, n - i)
+            hv.append(H[j])
+            hA.append(HA[j])
+            hS.append(HS[j])
+            hAA.append(HAA[j])
+            hAS.append(HAS[j])
+            hSS.append(HSS[j])
+        cache.clear()
+        rv = []
+        rd = []
+        r2 = []
+        for m, k in maps["mk"]:
+            H, HA, HS, HAA, HAS, HSS = hj(2 * m + 2, t, Fraction(1), n - m, False)
+            rv.append(H[k])
+            rd.append(2 * HA[k])
+            r2.append(4 * HAA[k])
+        return dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS, hv=hv, hA=hA, hS=hS, hAA=hAA, hAS=hAS, hSS=hSS, rv=rv, rd=rd, r2=r2)
 
 
 def iv_add(a, b):
@@ -1578,6 +1601,46 @@ def homog_jacobi_raw(alpha, a, s, N):
     return G[:N + 1], K[:N + 1]
 
 
+def _exact_centre_sums(job):
+    """Exact integer sums over a chunk of nodes for exact_centre_residual_simplex (a worker job).
+
+    Returns the list of sums (one per basis function) and the denominators K of the Jacobi factors
+    (they depend only on alpha and the degree, not on the node)."""
+    dom, n, idx, xi, wi, one = job
+    tot = [0] * len(idx)
+    Kq = None
+    if dom == "triangle":
+        # phi_(i,j) = H_i^(0)(A, S) H_j^(2i+1)(t, 1), A = 2x + y - 1, S = 1 - y, t = 2y - 1
+        Kr = {}
+        for p_ in range(len(xi)):
+            x, y = xi[p_]
+            Gq, Kq = homog_jacobi_raw(0, 2 * x + y - one, one - y, n)
+            rr = {}
+            for k, a in enumerate(idx):
+                i, j = a
+                if i not in rr:
+                    rr[i], Kr[i] = homog_jacobi_raw(2 * i + 1, 2 * y - one, one, n - i)
+                tot[k] += wi[p_] * Gq[i] * rr[i][j]
+        return tot, Kq, Kr
+    # phi_(i,j,k) = H_i^(0)(A1, S1) H_j^(2i+1)(A2, S2) H_k^(2i+2j+2)(t, 1)
+    Kh = {}
+    Kr = {}
+    for p_ in range(len(xi)):
+        x, y, z = xi[p_]
+        Gq, Kq = homog_jacobi_raw(0, 2 * x + y + z - one, one - y - z, n)
+        hh = {}
+        rr = {}
+        for kk, a in enumerate(idx):
+            i, j, k = a
+            if i not in hh:
+                hh[i], Kh[i] = homog_jacobi_raw(2 * i + 1, 2 * y + z - one, one - z, n - i)
+            m = i + j
+            if m not in rr:
+                rr[m], Kr[m] = homog_jacobi_raw(2 * m + 2, 2 * z - one, one, n - m)
+            tot[kk] += wi[p_] * Gq[i] * hh[i][j] * rr[m][k]
+    return tot, Kq, Kh, Kr
+
+
 def exact_centre_residual_simplex(par, n, u):
     """Enclosure (mid, rad) of F(u) at the single point u on the triangle or tetrahedron, from exact integer arithmetic.
 
@@ -1614,42 +1677,33 @@ def exact_centre_residual_simplex(par, n, u):
     xi = [[int(v * one) for v in row] for row in cq]
     idx = par.idx
     num = {}
+    # the weighted sums are exact integers, so splitting the nodes into chunks (worker processes) gives the same sums
+    chunk = 1 + npts // max(1, JOBS)
+    jobs = [(dom, n, idx, xi[c0:c0 + chunk], wi[c0:c0 + chunk], one) for c0 in range(0, npts, chunk)]
+    if JOBS > 1 and npts >= POOL_MIN_POINTS and len(jobs) > 1:
+        import concurrent.futures
+        with concurrent.futures.ProcessPoolExecutor(max_workers=JOBS) as pool:
+            parts = list(pool.map(_exact_centre_sums, jobs))
+    else:
+        parts = [_exact_centre_sums(job) for job in jobs]
+    tot = [0] * len(idx)
+    for part in parts:
+        for k in range(len(idx)):
+            tot[k] += part[0][k]
+    Kq = parts[0][1]
     if dom == "triangle":
-        # phi_(i,j) = H_i^(0)(A, S) H_j^(2i+1)(t, 1), A = 2x + y - 1, S = 1 - y, t = 2y - 1
-        tot = [0] * len(idx)
-        Kq = None
         Kr = {}
-        for p_ in range(npts):
-            x, y = xi[p_]
-            Gq, Kq = homog_jacobi_raw(0, 2 * x + y - one, one - y, n)
-            rr = {}
-            for k, a in enumerate(idx):
-                i, j = a
-                if i not in rr:
-                    rr[i], Kr[i] = homog_jacobi_raw(2 * i + 1, 2 * y - one, one, n - i)
-                tot[k] += wi[p_] * Gq[i] * rr[i][j]
+        for part in parts:
+            Kr.update(part[2])
         for k, a in enumerate(idx):
             i, j = a
             num[k] = Fraction(tot[k], 4 * Kq[i] * Kr[i][j] << (E * (i + j) + Ew))
     else:
-        # phi_(i,j,k) = H_i^(0)(A1, S1) H_j^(2i+1)(A2, S2) H_k^(2i+2j+2)(t, 1)
-        tot = [0] * len(idx)
-        Kq = None
         Kh = {}
         Kr = {}
-        for p_ in range(npts):
-            x, y, z = xi[p_]
-            Gq, Kq = homog_jacobi_raw(0, 2 * x + y + z - one, one - y - z, n)
-            hh = {}
-            rr = {}
-            for kk, a in enumerate(idx):
-                i, j, k = a
-                if i not in hh:
-                    hh[i], Kh[i] = homog_jacobi_raw(2 * i + 1, 2 * y + z - one, one - z, n - i)
-                m = i + j
-                if m not in rr:
-                    rr[m], Kr[m] = homog_jacobi_raw(2 * m + 2, 2 * z - one, one, n - m)
-                tot[kk] += wi[p_] * Gq[i] * hh[i][j] * rr[m][k]
+        for part in parts:
+            Kh.update(part[2])
+            Kr.update(part[3])
         for kk, a in enumerate(idx):
             i, j, k = a
             num[kk] = Fraction(tot[kk], 8 * Kq[i] * Kh[i][j] * Kr[i + j][k] << (E * (i + j + k) + Ew))
@@ -2168,8 +2222,11 @@ def main():
     ap.add_argument("--save", action="store_true", help="write the result of every checked rule to its proof file, next to the rule file (same name, extension .proof)")
     ap.add_argument("--missing", action="store_true", help="only rule files without a successful proof of exactly their numbers next to them")
     ap.add_argument("--update", action="store_true", help="like --save, but only for rules whose result changed (a different file hash or verdict); run times and last digits of distances do not count")
+    ap.add_argument("--jobs", type=int, default=1, help="worker processes for the exact factor tables of large rules (same results, only faster); 0 = all cores")
     ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     args = ap.parse_args()
+    global JOBS
+    JOBS = args.jobs if args.jobs > 0 else (os.cpu_count() or 1)
     if args.files:
         files = [os.path.abspath(f) for f in args.files]
     elif args.changed:
