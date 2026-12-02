@@ -275,7 +275,7 @@
   "octBtn": "Octant",
   "octTag": "s = √λ on the sphere octant, Lambert equal-area projection",
   "octPhi": "φ = arcsin √λ₁ (edge angle)",
-  "octTicks": "purple: Gauss–Legendre, {m} nodes per edge; dashed: D = arcsin √λ₂, ticks every π/(n+2)",
+  "octTicks": "purple: Gauss–Legendre, {m} nodes on the bottom edge; dashed: D = arcsin √λ₂, ticks every π/(n+2)",
   "tipNode": "Node #{i}",
   "tipOrbit": "Orbit: {k}",
   "tipOut": "outside",

@@ -1051,7 +1051,7 @@ function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;var d=DOM[dom].
     var dl=hi-lo,ci=dl>1e-15?Math.abs(aSimp(hi)-aSimp(lo))/dl:1;if(ci<1e-12)ci=1e-12;
     prod*=ci;sumac+=Math.abs(av[k])/ci;}
   return aw*prod*sumac/Math.pow(Math.abs(tot),d+1);}
-function drawTrigTag(c,dom,chh,oct){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?'octTag':(DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);if(oct&&st.edge){var m=Math.ceil(((viewRule()||{}).deg||st.n)/2+.5);c.fillStyle=cssv('--s-gauss');c.fillText(t('octTicks').replace('{m}',m),10,chh-24);}c.restore();}
+function drawTrigTag(c,dom,chh,oct){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?'octTag':(DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);if(oct&&st.edge){var m=Math.ceil(((viewRule()||{}).deg||st.n)/2+.5);c.fillStyle=cssv('--s-gauss');var tl=t('octTicks').replace('{m}',m).split('; ');for(var li=0;li<tl.length;li++)c.fillText(tl[li],10,chh-24-16*(tl.length-1-li));}c.restore();}
 /* Octant view of the triangle in Figure A (button "Octant", triangle only):
    barycentric lambda -> s = (sqrt lambda_0, sqrt lambda_1, sqrt lambda_2), a point of the octant of the unit sphere,
    shown flat by the equal-area Lambert azimuthal projection about c = (1, 1, 1)/sqrt 3 (edges become circular arcs).
@@ -1082,12 +1082,16 @@ function octBoundary(m){var out=[],e,i,V=[[0,0],[1,0],[0,1]];for(e=0;e<3;e++){va
 /* Ticks of the octant view (with "Domain edge"):
    - bottom edge (lambda_2 = 0, from vertex 0 to vertex 1): the edge angle phi with lambda_1 = sin^2 phi, phi in [0, pi/2], which is the arc length on the sphere
      (2 phi is the angle of the axis arcsin(2 lambda - 1) of the standard view); major ticks every pi/12, minor every pi/48;
-   - all three edges: the m = ceil((n+1)/2) Gauss-Legendre nodes of degree n, the natural one-dimensional rule to compare the first row of nodes with;
+   - bottom edge, inward: the m = ceil((n+1)/2) Gauss-Legendre nodes of degree n, the natural one-dimensional rule to compare the first row of nodes with;
    - the centre line from the midpoint of the bottom edge to vertex 2: D = arcsin sqrt(lambda_2), again the arc length, ticks at D = k h with h = pi/(n+2). */
-function drawOctTicks(c,proj,n){var d=DOM.triangle,ctr=proj(d.c),i,k;
+function drawOctTicks(c,proj,n,fg){var d=DOM.triangle,ctr=proj(d.c),i,k;
   function normal(pa,pb){var a=proj(pa),b=proj(pb),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;if(nx*(a.x-ctr.x)+ny*(a.y-ctr.y)<0){nx=-nx;ny=-ny;}return [nx,ny];}
   function edgePt(e,t){var V=d.verts,a=V[e],b=V[(e+1)%3];return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];}
   function tick(pt,nrm,len,off){var q=proj(pt);c.moveTo(q.x+nrm[0]*(off||0),q.y+nrm[1]*(off||0));c.lineTo(q.x+nrm[0]*((off||0)+len),q.y+nrm[1]*((off||0)+len));}
+  if(fg){/* Gauss-Legendre nodes on the bottom edge, inward, drawn over the nodes */
+    var m=Math.ceil((n+1)/2),g=glNodes(m);c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.8;c.beginPath();
+    for(i=0;i<m;i++){var tt=(g.x[i]+1)/2,nr2=normal(edgePt(0,Math.max(0,tt-1e-4)),edgePt(0,Math.min(1,tt+1e-4)));tick(edgePt(0,tt),[-nr2[0],-nr2[1]],8);}
+    c.stroke();c.restore();return;}
   c.save();c.lineWidth=1;c.font='11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
   /* edge angle phi on the bottom edge */
   var muted=cssv('--muted'),ink=cssv('--ink');c.strokeStyle=muted;c.beginPath();
@@ -1095,10 +1099,6 @@ function drawOctTicks(c,proj,n){var d=DOM.triangle,ctr=proj(d.c),i,k;
   c.stroke();c.fillStyle=ink;
   [[0,'0'],[12,'π/4'],[24,'π/2']].forEach(function(lb){var ph=lb[0]*Math.PI/48,sn=Math.sin(ph),l1=sn*sn,nr=normal([Math.max(0,l1-1e-4),0],[Math.min(1,l1+1e-4),0]),q=proj([l1,0]);c.fillText(lb[1],q.x+nr[0]*26,q.y+nr[1]*26);});
   var qm=proj([.5,0]),nm=normal([.5-1e-4,0],[.5+1e-4,0]);c.fillText(t("octPhi"),qm.x+nm[0]*42,qm.y+nm[1]*42);
-  /* Gauss-Legendre nodes on all three edges */
-  var m=Math.ceil((n+1)/2),g=glNodes(m);c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.6;c.beginPath();
-  for(var e=0;e<3;e++)for(i=0;i<m;i++){var tt=(g.x[i]+1)/2,nr2=normal(edgePt(e,Math.max(0,tt-1e-4)),edgePt(e,Math.min(1,tt+1e-4)));tick(edgePt(e,tt),nr2,7,e===0?10:2);}
-  c.stroke();
   /* distance D = arcsin sqrt(lambda_2) on the centre line to vertex 2 */
   var h=Math.PI/(n+2),line=function(l2){return [(1-l2)/2,l2];};c.strokeStyle=muted;c.lineWidth=.8;c.globalAlpha=.7;c.setLineDash([2,4]);c.beginPath();
   for(i=0;i<=40;i++){var qq=proj(line(i/40));if(i===0)c.moveTo(qq.x,qq.y);else c.lineTo(qq.x,qq.y);}c.stroke();c.setLineDash([]);c.globalAlpha=1;c.lineWidth=1.2;c.beginPath();
@@ -1581,6 +1581,7 @@ function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRa
     ctx.restore();
     renderTip(r,st.dom,hi,orb);placeTip(hq);}
   if(st.edge&&st.dom==='triangle'&&!O)figureTicks(ctx,st.dom,proj,true);
+  if(st.edge&&O)drawOctTicks(ctx,proj,r.deg||st.n,true);
   drawTrigTag(ctx,st.dom,chh,O);}
 function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
   if(dm==='triangle')return x>=-e&&y>=-e&&1-x-y>=-e;
