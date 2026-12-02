@@ -1,0 +1,14 @@
+{
+  "id": "angular_grid",
+  "tag": "AG",
+  "role": "own",
+  "quality": "PI",
+  "name": {"en": "Normalized barycentric angle grid", "de": "Gitter in normierten baryzentrischen Winkeln"},
+  "short": {"en": "Angle grid", "de": "Winkelgitter"},
+  "description": {
+    "en": "Numerical triangle rules initialized on a shifted grid in normalized arcsine coordinates and refined by moment matching.",
+    "de": "Numerische Dreiecksregeln mit Startpunkten auf einem verschobenen Gitter in normierten Arkussinuskoordinaten und anschließender Anpassung an die Momentgleichungen."
+  },
+  "references": [],
+  "author": "OpenAI Codex (AI-generated)"
+}

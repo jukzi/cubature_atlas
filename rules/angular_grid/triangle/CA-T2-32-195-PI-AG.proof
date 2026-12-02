@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-32-195-PI-AG",
+ "file": "rules/angular_grid/triangle/CA-T2-32-195-PI-AG.json",
+ "domain": "triangle",
+ "degree": 32,
+ "points": 195,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "09661a650766ca8b",
+ "stored": {
+  "res_bound": 1.0732015861929243e-14,
+  "res_ok": true,
+  "margin_exact": 8.550349673546556e-07,
+  "minw_exact": 3.977883325709174e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4715681012644843e-16,
+  "kratio": 0.6666666673544133,
+  "mode": "full",
+  "equations": 561,
+  "unknowns": 585,
+  "dist": 1.9544113754053147e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 11.35,
+ "ok_stored": true,
+ "ok_exist": true
+}

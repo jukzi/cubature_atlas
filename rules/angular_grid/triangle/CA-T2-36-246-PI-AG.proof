@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-36-246-PI-AG",
+ "file": "rules/angular_grid/triangle/CA-T2-36-246-PI-AG.json",
+ "domain": "triangle",
+ "degree": 36,
+ "points": 246,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "8920c5de358f15c9",
+ "stored": {
+  "res_bound": 1.4460835366700007e-14,
+  "res_ok": true,
+  "margin_exact": 3.447650641989387e-05,
+  "minw_exact": 2.3847787727826152e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.838494052993338e-16,
+  "kratio": 0.6666666678919606,
+  "mode": "full",
+  "equations": 703,
+  "unknowns": 738,
+  "dist": 2.3589745502732158e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 11.76,
+ "ok_stored": true,
+ "ok_exist": true
+}
