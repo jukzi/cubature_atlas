@@ -13,6 +13,7 @@
   "residual_reported": 7.685004820373289e-15,
   "reproduce": {"script": "code/tri_search.py", "seed": 1301, "command": "python code/tri_search.py --mode shell --rot 0.5 --degree 48 --nodes 411 --noise 0.05 --seed 1301 --max_found 1 --tries 100000000 --max_found 1 --out tri_sol.jsonl"},
   "numerical_check": {"N": 411, "M": 1225, "p": 1233, "res": 7.685004820373289e-15, "sigma": 0.0072900666406515565, "h": 4.8173084900330826e-05, "rad": 6.606029621960648e-14, "cert": true, "inside": true},
+  "symmetry": "chiral",
   "nodes": [
     [0.0022257295507712325, 0.002252472217621975],
     [0.0035404079719984667, 0.020628740069340977],

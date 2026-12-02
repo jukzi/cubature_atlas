@@ -29,6 +29,7 @@
     "cert": true,
     "inside": false
   },
+  "symmetry": "none",
   "nodes": [
     [
       0.14645680741168443,
