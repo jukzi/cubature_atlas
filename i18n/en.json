@@ -272,6 +272,8 @@
   "trigTag2": "x = sin u, y = sin v,  u, v ∈ [−π/2, π/2]",
   "trigTag3": "x = sin u, y = sin v, z = sin w,  u, v, w ∈ [−π/2, π/2]",
   "trigTagS": "θ = arcsin √λ,  u = θ / Σθ",
+  "octBtn": "Octant",
+  "octTag": "s = √λ on the sphere octant, Lambert equal-area projection",
   "tipNode": "Node #{i}",
   "tipOrbit": "Orbit: {k}",
   "tipOut": "outside",
