@@ -1107,6 +1107,19 @@ function octBoundary(m){var out=[],e,i,V=[[0,0],[1,0],[0,1]];for(e=0;e<3;e++){va
      (2 phi is the angle of the axis arcsin(2 lambda - 1) of the standard view); major ticks every pi/12, minor every pi/48;
    - bottom edge, inward: the m = ceil((n+1)/2) Gauss-Legendre nodes of degree n, the natural one-dimensional rule to compare the first row of nodes with;
    - the centre line from the midpoint of the bottom edge to vertex 2: D = arcsin sqrt(lambda_2), again the arc length, ticks at D = k h with h = pi/(n+2). */
+/* Tetrahedron in angle coordinates: on each of the 4 faces the circles about its 3 corners through the Gauss-Legendre
+   nodes t_k of an edge (lambda_v = t_k, lambda_f = 0), faded with decreasing length like in the octant of the triangle. */
+function drawTetCircles(c,proj,n){var V=DOM.tetra.verts,m=Math.ceil((n+1)/2),g=glNodes(m),lmax=0,lmin=1,i,f,v,k;
+  for(i=0;i<m;i++){var ln=Math.sqrt(1-(g.x[i]+1)/2);lmax=Math.max(lmax,ln);lmin=Math.min(lmin,ln);}
+  function pt(l){var x=[0,0,0];for(var j=0;j<4;j++)for(var a=0;a<3;a++)x[a]+=l[j]*V[j][a];return x;}
+  /* faces turned away from the viewer (face centre behind the centroid) are drawn at a third of the opacity */
+  var zc=proj(pt([.25,.25,.25,.25])).z,front=[];for(f=0;f<4;f++){var lf=[1/3,1/3,1/3,1/3];lf[f]=0;front.push(proj(pt(lf)).z>=zc);}
+  c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1;
+  for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,len=Math.sqrt(1-cc),al=lmax>lmin?Math.pow(.2,Math.sqrt((lmax-len)/(lmax-lmin))):1;
+    for(f=0;f<4;f++){c.globalAlpha=al*(front[f]?.9:.3);c.beginPath();for(v=0;v<4;v++){if(v===f)continue;var o=[0,1,2,3].filter(function(j){return j!==f&&j!==v;});
+      for(k=0;k<=32;k++){var u=k/32,l=[0,0,0,0];l[v]=cc;l[o[0]]=(1-cc)*u;l[o[1]]=(1-cc)*(1-u);var q=proj(pt(l));if(k===0)c.moveTo(q.x,q.y);else c.lineTo(q.x,q.y);}}
+    c.stroke();}}
+  c.restore();}
 function drawOctTicks(c,proj,n,fg){var d=DOM.triangle,ctr=proj(d.c),i,k;
   function normal(pa,pb){var a=proj(pa),b=proj(pb),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;if(nx*(a.x-ctr.x)+ny*(a.y-ctr.y)<0){nx=-nx;ny=-ny;}return [nx,ny];}
   function edgePt(e,t){var V=d.verts,a=V[e],b=V[(e+1)%3];return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];}
@@ -1636,6 +1649,7 @@ function draw(){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRa
     renderTip(r,st.dom,hi,orb);placeTip(hq);}
   if(st.edge&&st.dom==='triangle'&&!O)figureTicks(ctx,st.dom,proj,true);
   if(st.edge&&O&&dim===2)drawOctTicks(ctx,proj,r.deg||st.n,true);
+  if(st.edge&&O&&dim===3)drawTetCircles(ctx,proj,r.deg||st.n);
   drawTrigTag(ctx,st.dom,chh,O);}
 function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
   if(dm==='triangle')return x>=-e&&y>=-e&&1-x-y>=-e;
