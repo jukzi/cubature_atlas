@@ -12,6 +12,7 @@
   "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",
   "status": "proven",
   "residual_reported": 1.828656158078228e-14,
+  "symmetry": "chiral",
   "nodes": [
     [0.0035752608035880423, 0.0030030015789173814],
     [0.9934217376174946, 0.0035752608035880423],
