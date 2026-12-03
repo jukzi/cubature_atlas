@@ -21,7 +21,7 @@ on:
 jobs:
   proofs:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 360
     permissions:
       contents: read
     steps:
