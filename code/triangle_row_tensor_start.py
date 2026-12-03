@@ -18,8 +18,19 @@ random numbers.
 
 The target is N = Z + extra, rounded up to a count C3 can reach (N mod 3 in {0, 1}).
 
+Seam at the edge midpoints (--seam-free): on every edge the rows of the two vertex
+kites meet in the middle. They join without a seam only for c = (n - 1) / (2 j)
+(one point in the middle, or a gap of exactly c). For odd n the seam-free grid with
+c near 0.955 has about Z + 2 nodes, so c = 0.96 works. For even n, Z + 2 falls
+between two seam-free grids (c near 0.966 lacks 2 to 12 orbits, c near 0.945 has 7 to
+21 too many), and c = 0.96 leaves a gap of about half a spacing in the middle of each
+edge. With --seam-free the seam-free c nearest to 0.96 is used; missing orbits are
+added one by one at the kite point farthest from all nodes (they land on the kite
+borders), surplus orbits are removed at the vertices.
+
 Usage:
     python code/triangle_row_tensor_start.py --degree 79 --extra 3 --out rules/minimal_pointcount_for_degree_n_PI/triangle
+    python code/triangle_row_tensor_start.py --degree 90 --extra 2 --seam-free --out rules/minimal_pointcount_for_degree_n_PI/triangle
 """
 import argparse
 import json
@@ -57,21 +68,89 @@ def kite_representatives(degree, spacing, first_row=0.75):
     return np.array(points)
 
 
-def build_start(degree, extra, max_spacing=0.96):
-    """Return (Z, N, spacing, centroid, removed, sphere representatives)."""
+def seam_free_spacing(degree, gaps):
+    """Spacing c that makes the first edge row uniform: (n - 1) / 2 = c * gaps.
+
+    On an edge D_j + D_k = (n + 2) / 2 in units of h. The two vertex kites put the
+    first and the last point of the edge row at 0.75 h from the vertices, so the row
+    spans (n - 1) / 2. With this c the two grids meet in the middle of the edge
+    either in one point or with a gap of exactly c; any other c leaves a seam
+    (a gap between 0 and c, or between c and 2c) in the middle of every edge.
+    """
+    return (degree - 1) / (2.0 * gaps)
+
+
+def c3_images(reps):
+    """Return all C3 images (cyclic shifts) of the sphere points reps."""
+    return np.concatenate([reps, np.roll(reps, 1, axis=1), np.roll(reps, 2, axis=1)])
+
+
+def farthest_orbits(degree, reps, centroid, count, first_row=0.75):
+    """Add count C3 orbits greedily at the kite point farthest from all nodes.
+
+    Candidates: a fine grid in the kite of vertex 3 (angles D1, D2 in steps of h / 20)
+    at least first_row * h from every edge. Distance: geodesic angle on the sphere
+    to every node and its C3 images, plus the centroid if it is a node.
+    """
+    h = math.pi / (degree + 2)
+    grid = np.arange(first_row * h, math.pi / 4 + 1e-9, h / 20.0)
+    cand = []
+    for p in grid:
+        for q in grid:
+            s1 = math.sin(p)
+            s2 = math.sin(q)
+            rest = 1.0 - s1 * s1 - s2 * s2
+            if rest <= 0.0:
+                continue
+            s3 = math.sqrt(rest)
+            if s3 >= max(s1, s2) - 1e-12 and math.asin(min(s3, 1.0)) >= first_row * h:
+                cand.append((s1, s2, s3))
+    cand = np.array(cand)
+    nodes = c3_images(reps)
+    if centroid:
+        nodes = np.vstack([nodes, np.full((1, 3), math.sqrt(1.0 / 3.0))])
+    dist = np.arccos(np.clip(cand @ nodes.T, -1.0, 1.0)).min(axis=1)
+    added = []
+    for _ in range(count):
+        best = int(np.argmax(dist))
+        point = cand[best]
+        added.append(point)
+        images = c3_images(point[None, :])
+        dist = np.minimum(dist, np.arccos(np.clip(cand @ images.T, -1.0, 1.0)).min(axis=1))
+    if not added:
+        return reps
+    return np.vstack([reps, np.array(added)])
+
+
+def build_start(degree, extra, max_spacing=0.96, seam_free=False):
+    """Return (Z, N, spacing, centroid, removed, sphere representatives).
+
+    removed < 0 means that -removed orbits were added by farthest-point filling.
+    """
     z = cg.counting_value("simplex", 2, degree)
     target = z + extra
     if target % 3 == 2:
         target = target + 1
     orbits_needed = target // 3
     centroid = target % 3
-    spacing = max_spacing
-    reps = kite_representatives(degree, spacing)
-    step = 0
-    while len(reps) < orbits_needed:
-        step = step + 1
-        spacing = max_spacing - 0.001 * step
+    if seam_free:
+        # the seam-free spacing (n - 1) / (2 j) nearest to max_spacing; missing orbits
+        # are filled at the farthest kite points, surplus orbits removed at the vertices
+        gaps = int(round((degree - 1) / (2.0 * max_spacing)))
+        spacing = seam_free_spacing(degree, gaps)
         reps = kite_representatives(degree, spacing)
+        if len(reps) < orbits_needed:
+            missing = orbits_needed - len(reps)
+            reps = farthest_orbits(degree, reps, centroid, missing)
+            return z, target, spacing, centroid, -missing, reps
+    else:
+        spacing = max_spacing
+        reps = kite_representatives(degree, spacing)
+        step = 0
+        while len(reps) < orbits_needed:
+            step = step + 1
+            spacing = max_spacing - 0.001 * step
+            reps = kite_representatives(degree, spacing)
     removed = len(reps) - orbits_needed
     order = np.argsort(-reps[:, 2], kind="stable")
     keep = np.sort(order[removed:])
@@ -83,10 +162,18 @@ def main():
     parser.add_argument("--degree", type=int, required=True)
     parser.add_argument("--extra", type=int, default=3, help="target N = Z + extra (rounded up to a C3 count)")
     parser.add_argument("--out", default=None, help="output JSON file or directory")
+    parser.add_argument(
+        "--seam-free",
+        action="store_true",
+        help="spacing (n - 1) / (2 j) nearest to --max-spacing, missing orbits at the farthest kite points",
+    )
+    parser.add_argument("--max-spacing", type=float, default=0.96, help="largest row spacing c in units of h")
     args = parser.parse_args()
 
     degree = args.degree
-    z, target, spacing, centroid, removed, reps = build_start(degree, args.extra)
+    z, target, spacing, centroid, removed, reps = build_start(
+        degree, args.extra, max_spacing=args.max_spacing, seam_free=args.seam_free
+    )
     bary = reps * reps
     points = [row[1:] for row in bary]
     if centroid:
@@ -105,9 +192,12 @@ def main():
     if solution is None:
         cg.log_message(f"no rule ({elapsed:.1f}s)")
         return 1
-    command = "python code/triangle_row_tensor_start.py " + shlex.join(
-        ["--degree", str(degree), "--extra", str(args.extra)]
-    )
+    command_args = ["--degree", str(degree), "--extra", str(args.extra)]
+    if args.seam_free:
+        command_args.append("--seam-free")
+    if args.max_spacing != 0.96:
+        command_args.extend(["--max-spacing", str(args.max_spacing)])
+    command = "python code/triangle_row_tensor_start.py " + shlex.join(command_args)
     output_path, rule_id, monomial_err = cg.save_atlas_rule_json(
         args.out, "simplex", 2, degree, solution, "chiral", command
     )
