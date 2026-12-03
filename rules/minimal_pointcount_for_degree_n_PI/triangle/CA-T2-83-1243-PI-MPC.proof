@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-83-1243-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-83-1243-PI-MPC.json",
+ "domain": "triangle",
+ "degree": 83,
+ "points": 1243,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "17729853994c397a",
+ "stored": {
+  "res_bound": 7.602284804537381e-14,
+  "res_ok": true,
+  "margin_exact": 2.592779434163e-05,
+  "minw_exact": 2.160190498308193e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.501716211265412e-16,
+  "kratio": 0.6666666966614705,
+  "mode": "sym3",
+  "equations": 1605,
+  "unknowns": 1658,
+  "dist": 1.0530767281957037e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 101.83,
+ "ok_stored": true,
+ "ok_exist": true
+}
