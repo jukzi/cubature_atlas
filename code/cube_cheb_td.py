@@ -314,13 +314,24 @@ def expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, has_centre, wc):
     weights = []
     def add_orbit(rep, w, expected_sz):
         pts = []
+        counts = []
         for m in TD_MATS:
             q = m @ rep
-            if not any(np.linalg.norm(q - p) < 1e-9 for p in pts):
+            hit = -1
+            for k, p in enumerate(pts):
+                if np.linalg.norm(q - p) < 1e-9:
+                    hit = k
+                    break
+            if hit < 0:
                 pts.append(q)
-        for p in pts:
+                counts.append(1)
+            else:
+                counts[hit] += 1
+        # Total multiplicity across TD_MATS is 24; each orbit has total weight expected_sz * w
+        scale = float(expected_sz) / 24.0
+        for p, cnt in zip(pts, counts):
             nodes.append(p)
-            weights.append(float(w))
+            weights.append(float(w) * scale * cnt)
     for i in range(xg.size):
         add_orbit(np.array([xg[i], yg[i], zg[i]]), wg[i], 24)
     for i in range(xa.size):
@@ -782,7 +793,7 @@ def main():
         if mx < 1.0 - 1e-7:
             _, res, it3, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = solve_td_plain(
                 B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
-                steps=50, win=20, lam0=1e-4, geo_tau=0.0, xmax=1.0 - 1e-8,
+                steps=50, win=20, lam0=1e-1, geo_tau=0.0, xmax=1.0 - 1e-8,
             )
             used += it3
             nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
