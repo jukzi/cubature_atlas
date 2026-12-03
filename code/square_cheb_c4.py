@@ -42,6 +42,8 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np
 from scipy.linalg import cho_factor
 from scipy.linalg import cho_solve
+from scipy.linalg import solve
+from scipy.linalg import svd
 
 
 def legendre_values(n, x):
@@ -430,6 +432,131 @@ def monomial_residual(n, nodes, weights):
     return max_err
 
 
+def trace_fold_c4(B, x, y, w, has_centre, wc, max_steps=400):
+    """Trace F(q) = t * u in pseudo-arclength through a fold of a square C4 system."""
+    k = len(x)
+    sx0 = np.arcsin(np.clip(x, -0.999999, 0.999999))
+    sy0 = np.arcsin(np.clip(y, -0.999999, 0.999999))
+    v0 = np.sqrt(np.maximum(w, 1e-14))
+    if has_centre:
+        q0 = np.concatenate([sx0, sy0, v0, [math.sqrt(max(wc, 1e-14))]])
+        v_origin = B.eval_values(np.array([0.0]), np.array([0.0]))[:, 0]
+    else:
+        q0 = np.concatenate([sx0, sy0, v0])
+        v_origin = None
+
+    def eval_r(vec):
+        sx = vec[:k]
+        sy = vec[k:2 * k]
+        v = vec[2 * k:3 * k]
+        V = B.eval_values(np.sin(sx), np.sin(sy))
+        r = 4.0 * (V @ (v * v)) - B.rhs
+        if has_centre:
+            r = r + v_origin * (vec[3 * k] ** 2)
+        return r
+
+    def eval_rj(vec):
+        sx = vec[:k]
+        sy = vec[k:2 * k]
+        v = vec[2 * k:3 * k]
+        xv = np.sin(sx)
+        yv = np.sin(sy)
+        cx = np.cos(sx)
+        cy = np.cos(sy)
+        wv = v * v
+        V, Vx, Vy = B.eval_and_grad(xv, yv)
+        r = 4.0 * (V @ wv) - B.rhs
+        Jsx = Vx * (4.0 * wv * cx)[None, :]
+        Jsy = Vy * (4.0 * wv * cy)[None, :]
+        Jv = V * (8.0 * v)[None, :]
+        if has_centre:
+            vc = vec[3 * k]
+            r = r + v_origin * (vc * vc)
+            J = np.hstack([Jsx, Jsy, Jv, (v_origin * (2.0 * vc))[:, None]])
+        else:
+            J = np.hstack([Jsx, Jsy, Jv])
+        return r, J
+
+    r0, J0 = eval_rj(q0)
+    t_init = float(np.linalg.norm(r0))
+    if t_init < 1e-13:
+        return x, y, w, wc, t_init
+    u = r0 / t_init
+    scale = 1.0 / np.maximum(np.linalg.norm(J0, axis=0), 1e-10)
+    _, _, vt = svd(J0 * scale, full_matrices=False, check_finite=False)
+    nvar = len(q0)
+    aug = np.empty((nvar + 1, nvar + 1))
+
+    for sign in (-1.0, 1.0):
+        tangent = np.r_[sign * vt[-1], 0.0]
+        q = q0.copy()
+        t = t_init
+        stride = 0.02
+        for _ in range(max_steps):
+            anchor = np.r_[q / scale, t] + stride * tangent
+            trial = anchor.copy()
+            ok = False
+            corr = 0
+            for corr in range(7):
+                pts = trial[:-1] * scale
+                r, J = eval_rj(pts)
+                rhs = np.r_[r - u * trial[-1], float(np.dot(trial - anchor, tangent))]
+                if float(np.linalg.norm(rhs)) < 1e-11:
+                    ok = True
+                    break
+                aug[:-1, :-1] = J * scale
+                aug[:-1, -1] = -u
+                aug[-1] = tangent
+                try:
+                    delta = solve(aug, -rhs, check_finite=False)
+                except np.linalg.LinAlgError:
+                    break
+                if float(np.linalg.norm(delta)) > 2.0 * stride:
+                    break
+                trial = trial + delta
+            if not ok:
+                stride *= 0.5
+                if stride < 1e-4:
+                    break
+                continue
+            pts = trial[:-1] * scale
+            new_t = float(trial[-1])
+            if t * new_t <= 0.0 or abs(new_t) < 1e-10:
+                guess = (abs(new_t) * q + abs(t) * pts) / (abs(new_t) + abs(t) + 1e-30)
+                for _ in range(15):
+                    rg, Jg = eval_rj(guess)
+                    if float(np.linalg.norm(rg)) < 1e-14:
+                        break
+                    sc = 1.0 / np.maximum(np.linalg.norm(Jg, axis=0), 1e-12)
+                    try:
+                        dq = solve(Jg * sc, -rg, check_finite=False) * sc
+                    except np.linalg.LinAlgError:
+                        break
+                    guess = guess + dq
+                final_res = float(np.linalg.norm(eval_r(guess)))
+                if final_res < 1e-12:
+                    xs = np.sin(guess[:k])
+                    ys = np.sin(guess[k:2 * k])
+                    ws = guess[2 * k:3 * k] ** 2
+                    wcs = float(guess[3 * k] ** 2) if has_centre else 0.0
+                    return xs, ys, ws, wcs, final_res
+                break
+            q = pts
+            t = new_t
+            rhs_t = np.zeros(nvar + 1)
+            rhs_t[-1] = 1.0
+            aug[:-1, :-1] = J * scale
+            aug[:-1, -1] = -u
+            aug[-1] = tangent
+            try:
+                tangent = solve(aug, rhs_t, check_finite=False)
+            except np.linalg.LinAlgError:
+                break
+            tangent = tangent / float(np.linalg.norm(tangent))
+            stride = min(0.25, stride * (1.3 if corr < 4 else 0.8))
+    return x, y, w, wc, t_init
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--degree", type=int, required=True, help="odd polynomial degree n")
@@ -442,6 +569,7 @@ def main():
     ap.add_argument("--alpha", type=float, default=0.75, help="geodesic acceleration ratio cap |a|/|v|")
     ap.add_argument("--bold", type=int, default=2, help="Transtrum uphill boldness exponent (0 to disable)")
     ap.add_argument("--geo-tau", type=float, default=1e-3, help="residual threshold to activate geodesic phase (0 for immediate)")
+    ap.add_argument("--fold", action="store_true", help="if a square system stalls below 1e-4, trace F(q) = t*u through the fold")
     ap.add_argument("--out", required=True, help="output atlas JSON path")
     a = ap.parse_args()
     if a.degree % 2 == 0:
@@ -469,6 +597,10 @@ def main():
         bold=a.bold,
         geo_tau=a.geo_tau,
     )
+    used_fold = False
+    if a.fold and 1e-12 <= res < 1e-4 and (3 * k + int(has_centre)) == B.M:
+        x, y, w, wc, res = trace_fold_c4(B, x, y, w, has_centre, wc)
+        used_fold = res < 1e-12
     nodes, weights = expand_c4(x, y, w, has_centre, wc)
     merr = monomial_residual(a.degree, nodes, weights)
     min_w = float(weights.min())
@@ -498,6 +630,8 @@ def main():
             args.extend(["--bold", str(a.bold)])
         if a.geo_tau != 1e-3:
             args.extend(["--geo-tau", f"{a.geo_tau:.17g}"])
+    if a.fold:
+        args.append("--fold")
     args.extend(["--out", a.out])
     cmd = "python code/square_cheb_c4.py " + shlex.join(args)
     solver_desc = (
@@ -505,6 +639,8 @@ def main():
         if use_geo
         else "Marquardt-scaled Levenberg-Marquardt"
     )
+    if used_fold:
+        solver_desc = solver_desc + " and pseudo-arclength fold continuation"
     record = {
         "id": rule_id,
         "family": "minimal_pointcount_for_degree_n_PI",
