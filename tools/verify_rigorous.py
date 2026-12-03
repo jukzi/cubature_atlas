@@ -1407,6 +1407,9 @@ def refine(par, n, exact, steps=4):
     best = float(np.max(np.abs(fm)))
     for _ in range(steps):
         un = u - solve(fm)
+        if np.array_equal(un, u):
+            # the step is below the float resolution of every unknown: converged, no residual needed
+            break
         fn, frn = resid(un)
         val = float(np.max(np.abs(fn)))
         if not np.isfinite(val) or val >= best:
@@ -1585,15 +1588,45 @@ def exact_centre_residual(par, n, u, exact):
     wi = [int(v * one) for v in wq]
     xi = [[int(v * one) for v in row] for row in cq]
     idx = [tuple(int(k) for k in a) for a in par.idx]
-    # the weighted sums are exact integers, so splitting the nodes into chunks (worker processes) gives the same sums
-    chunk = 1 + npts // max(1, JOBS)
-    jobs = [(n, E, idx, xi[c0:c0 + chunk], wi[c0:c0 + chunk]) for c0 in range(0, npts, chunk)]
+    # Nodes with the same weight and the same absolute coordinates up to order (an orbit of a symmetric rule)
+    # share their Legendre values: x_c = s_c r_pi(c) with signs s_c and a permutation pi of the sorted absolute
+    # values r, and Q_k(-x) = (-1)^k Q_k(x) holds exactly for the integer recurrence. So
+    # w Q_a(x) = w (prod_c s_c^a_c) prod_c Q_a_c(r_pi(c)), and the sign sums of all nodes with the same pi are
+    # added first (small integers, often 0). The sum is the same exact integer, with fewer big products.
+    groups = {}
+    for p_ in range(npts):
+        r = tuple(sorted((abs(v) for v in xi[p_]), reverse=True))
+        free = list(range(d))
+        pi = []
+        mask = 0
+        for c in range(d):
+            v = xi[p_][c]
+            j = next(j for j in free if r[j] == abs(v))
+            free.remove(j)
+            pi.append(j)
+            if v < 0:
+                mask |= 1 << c
+        g = groups.setdefault((wi[p_], r), {})
+        key = tuple(pi)
+        g.setdefault(key, {})
+        g[key][mask] = g[key].get(mask, 0) + 1
+    glist = [(w, r, perms) for (w, r), perms in groups.items()]
+    # the weighted sums are exact integers, so splitting the orbits into chunks (worker processes) gives the same sums
+    if sum(len(perms) for w, r, perms in glist) > 0.75 * npts:
+        # (almost) no symmetry: the plain sum over the nodes has less overhead
+        worker = _exact_box_sums_plain
+        chunk = 1 + npts // max(1, JOBS)
+        jobs = [(n, E, idx, xi[c0:c0 + chunk], wi[c0:c0 + chunk]) for c0 in range(0, npts, chunk)]
+    else:
+        worker = _exact_box_sums
+        chunk = 1 + len(glist) // max(1, JOBS)
+        jobs = [(n, E, idx, glist[c0:c0 + chunk]) for c0 in range(0, len(glist), chunk)]
     if JOBS > 1 and npts >= POOL_MIN_POINTS and len(jobs) > 1:
         import concurrent.futures
         with concurrent.futures.ProcessPoolExecutor(max_workers=JOBS) as pool:
-            parts = list(pool.map(_exact_box_sums, jobs))
+            parts = list(pool.map(worker, jobs))
     else:
-        parts = [_exact_box_sums(job) for job in jobs]
+        parts = [worker(job) for job in jobs]
     fact = [math.factorial(k) for k in range(n + 1)]
     lo = []
     hi = []
@@ -1610,7 +1643,7 @@ def exact_centre_residual(par, n, u, exact):
     return to_midrad(np.array(lo), np.array(hi))
 
 
-def _exact_box_sums(job):
+def _exact_box_sums_plain(job):
     """Exact integer sums sum_p w_p Q_a1(x_p1) ... Q_ad(x_pd) over a chunk of nodes for exact_centre_residual
     (a worker job; pure function of its arguments)."""
     n, E, idx, xi, wi = job
@@ -1634,6 +1667,44 @@ def _exact_box_sums(job):
                 term *= tabs[c][p_][a[c]]
             t += term
         tot.append(t)
+    return tot
+
+
+def _exact_box_sums(job):
+    """Exact integer sums sum_p w_p Q_a1(x_p1) ... Q_ad(x_pd) over a chunk of orbits for exact_centre_residual
+    (a worker job; pure function of its arguments). glist: (weight, sorted absolute coordinates, {pi: {sign mask: count}})."""
+    n, E, idx, glist = job
+    d = len(idx[0]) if idx else 0
+    tot = [0] * len(idx)
+    odd = [sum(1 << c for c in range(d) if a[c] % 2) for a in idx]
+    qcache = {}
+    for w, r, perms in glist:
+        tabs = []
+        for x in r:
+            if x not in qcache:
+                Q = [1, x]
+                for k in range(1, n):
+                    Q.append((2 * k + 1) * x * Q[k] - ((k * k * Q[k - 1]) << (2 * E)))
+                qcache[x] = Q
+            tabs.append(qcache[x])
+        # sign sum of every permutation for each parity pattern of the index (2^d small integers)
+        items = []
+        for pi, masks in perms.items():
+            sgv = [sum(-cnt if bin(mask & om).count("1") % 2 else cnt for mask, cnt in masks.items()) for om in range(1 << d)]
+            items.append(([tabs[pi[c]] for c in range(d)], sgv))
+        for kk, a in enumerate(idx):
+            om = odd[kk]
+            t = 0
+            for tb, sgv in items:
+                sg = sgv[om]
+                if sg == 0:
+                    continue
+                term = sg * tb[0][a[0]]
+                for c in range(1, d):
+                    term *= tb[c][a[c]]
+                t += term
+            if t:
+                tot[kk] += w * t
     return tot
 
 
@@ -1913,12 +1984,13 @@ def abs_matvec(C, v):
     return out
 
 
-def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4)):
+def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4), rerun=True):
     """Krawczyk test (see _krawczyk). If it fails with the preconditioner kept from refine(), it is repeated
-    once with the Jacobian computed at the centre, so the reuse never changes a verdict."""
+    once with the Jacobian computed at the centre, so the reuse never changes a verdict (rerun=False: not
+    repeated, for a first pass that is followed by a better one anyway)."""
     reused = par.j_pre is not None
     k = _krawczyk(par, n, exact, tries)
-    if reused and not k["proved"]:
+    if reused and rerun and not k["proved"]:
         par.j_pre = None
         k = _krawczyk(par, n, exact, tries)
     return k
@@ -2165,10 +2237,12 @@ def prove(dom, n, X, W, Xq, zero_tol):
         exact = exact_integrals(dom, par.idx)
         initial_centre = par.u0
         shift = refine(par, n, exact)
-        k = krawczyk(par, n, exact)
         pairs = len(par.idx) * len(par.const)
-        if (dom in BOX and gsize > 1 and not par.cons and not k["proved"]
-                and "kratio" in k and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS):
+        retry = dom in BOX and gsize > 1 and not par.cons and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS
+        # With the exact retry available, the first pass tries only the first box size: every proof so far
+        # succeeded there, and each further size costs a Jacobian enclosure over the box.
+        k = krawczyk(par, n, exact, tries=(1.5,), rerun=False) if retry else krawczyk(par, n, exact)
+        if retry and not k["proved"] and "kratio" in k:
             # Retry the same enclosure test with exact residuals during refinement and at the centre.
             # The refinement goes on from the centre of the first pass (that saves exact residuals, which
             # dominate the run time here); the shift is measured from the initial centre.
