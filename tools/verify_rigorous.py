@@ -64,6 +64,8 @@ TINY = 2.0 ** -1000
 POINT_BLOCK = int(os.environ.get("VR_POINT_BLOCK", "128"))
 # Limit the two dense product arrays used for stored-number residuals.
 STORED_PAIR_LIMIT = int(os.environ.get("VR_STORED_PAIR_LIMIT", "250000000"))
+# Stored-number check with matrix products (stored_residual) instead of exact summation per basis function.
+STORED_FAST = os.environ.get("VR_STORED_FAST", "1") == "1"
 # Rows per block in the matrix products of the Krawczyk test (memory: a few arrays of block size x number of equations).
 ROW_BLOCK = int(os.environ.get("VR_ROW_BLOCK", "512"))
 # Largest system (equations x unknowns) the existence proof is attempted for.
@@ -147,18 +149,65 @@ def to_midrad(lo, hi):
 _pt_cache = {}
 
 
+def ratio_lo_hi(num, den):
+    """Largest float <= num / den and smallest float >= num / den (integers, den > 0); same as frac_lo, frac_hi.
+
+    Python's int / int is correctly rounded; one exact integer comparison decides the side."""
+    h = num / den
+    hn, hd = h.as_integer_ratio()
+    cmp = hn * den - num * hd
+    if cmp == 0:
+        return h, h
+    if cmp > 0:
+        return float(dn(h)), h
+    return h, float(up(h))
+
+
 def legendre_point(q, n):
-    """Exact P_k(q) and P_k'(q) for k = 0..n at a rational q, enclosed by floats: arrays (lo, hi) of shape (2, n+1)."""
+    """Exact P_k(q) and P_k'(q) for k = 0..n at a rational q, enclosed by floats: arrays (lo, hi) of shape (2, n+1).
+
+    q is a float (a dyadic rational): with x = q 2^E an integer, Q_k = k! 2^(kE) P_k(q) satisfies the integer
+    recurrence Q_(k+1) = (2k+1) x Q_k - k^2 2^(2E) Q_(k-1), and its derivative in x, Q'_k = k! 2^((k-1)E) P_k'(q),
+    Q'_(k+1) = (2k+1) Q_k + (2k+1) x Q'_k - k^2 2^(2E) Q'_(k-1). One correctly rounded integer division per value
+    (no fractions, no gcd). P_k(-q) = (-1)^k P_k(q) and P_k'(-q) = (-1)^(k+1) P_k'(q): one table per |q|."""
     key = (q, n)
     if key in _pt_cache:
         return _pt_cache[key]
-    P = [Fraction(1), q]
-    D = [Fraction(0), Fraction(1)]
-    for k in range(1, n):
-        P.append(((2 * k + 1) * q * P[k] - k * P[k - 1]) / (k + 1))
-        D.append(D[k - 1] + (2 * k + 1) * P[k])
-    lo = np.array([[frac_lo(v) for v in P[:n + 1]], [frac_lo(v) for v in D[:n + 1]]])
-    hi = np.array([[frac_hi(v) for v in P[:n + 1]], [frac_hi(v) for v in D[:n + 1]]])
+    qa = abs(q)
+    akey = (qa, n)
+    if akey not in _pt_cache:
+        num, den = qa.numerator, qa.denominator
+        E = den.bit_length() - 1
+        if den != 1 << E:
+            raise ValueError("not dyadic")
+        x = num
+        sh = 2 * E
+        Q = [1, x]
+        D = [0, 1]
+        for k in range(1, n):
+            c = k * k
+            Q.append((2 * k + 1) * x * Q[k] - ((c * Q[k - 1]) << sh))
+            D.append((2 * k + 1) * Q[k] + (2 * k + 1) * x * D[k] - ((c * D[k - 1]) << sh))
+        lo = np.empty((2, n + 1))
+        hi = np.empty((2, n + 1))
+        f = 1
+        for k in range(n + 1):
+            if k > 0:
+                f *= k
+            lo[0, k], hi[0, k] = ratio_lo_hi(Q[k], f << (k * E))
+            if k == 0:
+                lo[1, k] = hi[1, k] = 0.0
+            else:
+                # P_k' = Q'_k / (k! 2^((k-1)E))
+                lo[1, k], hi[1, k] = ratio_lo_hi(D[k], f << ((k - 1) * E))
+        _pt_cache[akey] = (lo, hi)
+    lo, hi = _pt_cache[akey]
+    if q < 0:
+        sg = np.array([[(-1) ** k for k in range(n + 1)], [(-1) ** (k + 1) for k in range(n + 1)]], dtype=float)
+        # negation is exact; the bounds swap where the sign is negative
+        nlo = np.where(sg > 0, lo, -hi)
+        nhi = np.where(sg > 0, hi, -lo)
+        lo, hi = nlo, nhi
     _pt_cache[key] = (lo, hi)
     return lo, hi
 
@@ -798,6 +847,10 @@ class Param:
     def __init__(self, dom, mode, u0, widx, cidx, csgn, cconst, idx, cons=None, bary=None):
         self.cons = cons or []
         self.exact_pair_limit = None
+        # box rules: the centre residual in double-word arithmetic (dw_centre_residual_box); dw_failed is set
+        # if it was out of range, force_exact switches it off for the retry with exact sums
+        self.dw_failed = False
+        self.force_exact = False
         # set by refine() for krawczyk(): the midpoint Jacobian at the starting centre (only a preconditioner)
         # and the enclosure of F at the refined centre (u, mid, rad), so neither is computed twice
         self.j_pre = None
@@ -1396,7 +1449,7 @@ def refine(par, n, exact, steps=4):
     solve = min_norm_solver(Jm)
     par.j_pre = Jm
     del Jm
-    use_exact = exact_centre_applies(par)
+    use_exact = dw_applies(par) or exact_centre_applies(par)
 
     def resid(v):
         if use_exact:
@@ -1495,8 +1548,78 @@ def phi_enclosure(par, tabs, want_grad):
     return (flo, fhi), grads
 
 
+def stored_residual(par, n, u, ru, exact):
+    """Enclosure (mid, rad) of F for the stored numbers (Legendre products, all basis functions up to degree n),
+    with the sums over the nodes as float matrix products.
+
+    The values phi_a(x_p) are enclosed by midpoint and radius from the rigorous per-coordinate enclosures of
+    coord_tables(); the weighted sums use matrix-vector products, whose rounding error is at most
+    gamma(k) |B| |w| for k terms in any order of summation (blocked or multithreaded BLAS included). The radius
+    is therefore about 1e-13 (relative to sum |w phi|) instead of about 1e-16 with exact summation, which is far
+    below the tolerance RES_TOL of the stored numbers. Same quantity as residual(), only the sums differ."""
+    d = DIM[par.dom]
+    w0, wr, c0, cr = par.points(u, ru)
+    npts = c0.shape[0]
+    tabs = basis_tables(par, n, c0, cr)
+    # per coordinate: midpoint and radius of P_k over the node boxes, shape (n + 1, points)
+    tm = []
+    tr = []
+    for c in range(d):
+        m, r = to_midrad(tabs[c][0], tabs[c][1])
+        tm.append(m)
+        tr.append(r)
+    A = np.array(par.idx, dtype=int)
+    M = len(A)
+    fm = np.empty(M)
+    fr = np.empty(M)
+    rows = max(1, int(4_000_000 // max(1, npts)))
+    # The sums over the nodes in nb blocks of bs nodes (bs ~ sqrt(points)): each block sum and then the sum of the
+    # block sums is a sum of at most bs resp. nb terms in some order, so the rounding error is at most
+    # (gamma(bs) + gamma(nb) (1 + gamma(bs))) sum |B w| instead of gamma(points) sum |B w|.
+    bs = max(1, int(math.ceil(math.sqrt(npts))))
+    nb = -(-npts // bs)
+    pad = nb * bs - npts
+    w0 = np.concatenate([w0, np.zeros(pad)])
+    wr = np.concatenate([wr, np.zeros(pad)])
+    wa = np.abs(w0)
+    gk = gamma(bs + 2) + gamma(nb + 2) * (1 + gamma(bs + 2))
+    gs = gamma(npts + 2)
+
+    def blocked(B, v):
+        Bp = np.concatenate([B, np.zeros((B.shape[0], pad))], axis=1) if pad else B
+        return np.einsum("rnb,nb->rn", Bp.reshape(B.shape[0], nb, bs), v.reshape(nb, bs)).sum(axis=1)
+
+    for b0 in range(0, M, rows):
+        Ab = A[b0:b0 + rows]
+        Bm = tm[0][Ab[:, 0]]
+        Ba = np.abs(Bm) + tr[0][Ab[:, 0]]
+        for c in range(1, d):
+            Bm = Bm * tm[c][Ab[:, c]]
+            Ba = Ba * (np.abs(tm[c][Ab[:, c]]) + tr[c][Ab[:, c]])
+        # |phi - Bm| <= (prod (|m_c| + r_c) - prod |m_c|) + gamma(d) prod |m_c|, and prod |m_c| >= |Bm| (1 - gamma(d));
+        # so |phi - Bm| <= Ba - |Bm| (1 - gamma(d))^2 <= Ba - |Bm| (1 - 3 gamma(d + 2)), where Ba is the product
+        # of (|m_c| + r_c) computed in floats and rounded up by the factor 1 + gamma(d + 2) and one step
+        Ba = up(Ba * (1 + gamma(d + 2)))
+        Br = up(Ba - dn(np.abs(Bm) * (1 - 3 * gamma(d + 2))))
+        s = blocked(Bm, w0)
+        # rounding of the products Bm w0 and their sums, radii of the values and of the weights; the sums of
+        # nonnegative terms below are themselves rounded by at most the factor 1 + gamma(points + 2)
+        absum = np.abs(Bm) @ wa[:npts]
+        rad = gk * absum + Br @ (wa[:npts] + wr[:npts]) + np.abs(Bm) @ wr[:npts]
+        fm[b0:b0 + len(Ab)] = s
+        fr[b0:b0 + len(Ab)] = up(rad * (1 + 2 * gs) + M * TINY)
+    elo = np.array([frac_lo(q) for q in exact])
+    ehi = np.array([frac_hi(q) for q in exact])
+    em, er = to_midrad(elo, ehi)
+    out = fm - em
+    rad = up(fr + er + up(np.abs(out) * 2 * U) + TINY)
+    return out, rad
+
+
 def residual(par, n, u, ru, exact):
     """Enclosure (mid, rad) of F(u') = sum_p w_p phi(x_p) - integral, for all u' in u +- ru."""
+    if par.mode == "stored" and not par.cons and STORED_FAST:
+        return stored_residual(par, n, u, ru, exact)
     if par.mode == "stored" and not par.cons:
         rows = max(1, STORED_PAIR_LIMIT // len(par.const))
         if len(par.idx) > rows:
@@ -1555,6 +1678,233 @@ def residual(par, n, u, ru, exact):
 EXACT_PAIRS = int(os.environ.get("VR_EXACT_PAIRS", "4000000"))
 # Box domains: retry a failed Krawczyk test of a symmetric rule with exact summation up to this many pairs.
 BOX_EXACT_RETRY_PAIRS = 50_000_000
+
+
+# ---------------------------------------------------------------- double-word residual at the centre
+#
+# A double word is a pair of floats (h, l) with the value h + l (about 32 digits). Every value here is a triple
+# (h, l, E) of numpy arrays: E is a rigorous bound of |true value - (h + l)|. The operations use only error-free
+# transformations (two_sum, two_prod: exact results, no conditions besides no overflow and no underflow) and a few
+# ordinary float operations whose rounding is bounded with the standard model |fl(x op y) - x op y| <= U |x op y|
+# and, for a sum of m exact floats computed left to right, |error| <= gamma(m - 1) sum |x_i| (Higham, Accuracy and
+# Stability of Numerical Algorithms, 2nd ed., section 4.2). Underflow adds at most a few units of 2^-1074 per
+# operation, covered by TINY. The bounds E are sums and products of nonnegative floats; each formula has fewer than
+# 2^12 operations, so multiplying by DW_SAFE = 1 + 2^-40 and one step up encloses its exact value.
+# Used for the residual of box rules at the centre (dw_centre_residual_box): the Legendre values come from exact
+# integer recurrences and are rounded to double words; only the products and sums over the nodes are double-word
+# operations. (A double-word recurrence itself is no good: bounding its error by absolute values grows like
+# (1 + sqrt 2)^k.) Same purpose as the exact integer sums, an enclosure of F at the centre far narrower than one
+# rounding of F, but numpy operations instead of Python integers with thousands of bits.
+
+DW_SAFE = 1.0 + 2.0 ** -40
+# Values larger than this are refused (two_prod splits need |x| < 2^996; products of factors must not overflow).
+DW_MAX = 2.0 ** 300
+
+
+def two_sum(a, b):
+    """s + e = a + b exactly, s = fl(a + b) (Knuth)."""
+    s = a + b
+    bb = s - a
+    e = (a - (s - bb)) + (b - bb)
+    return s, e
+
+
+def _split(a):
+    c = 134217729.0 * a
+    hi = c - (c - a)
+    return hi, a - hi
+
+
+def two_prod(a, b):
+    """p + e = a * b exactly (if no underflow), p = fl(a * b) (Dekker, Veltkamp splitting; no FMA needed)."""
+    p = a * b
+    ah, al = _split(a)
+    bh, bl = _split(b)
+    e = ((ah * bh - p) + ah * bl + al * bh) + al * bl
+    return p, e
+
+
+def dw_bound(x):
+    """Rigorous upper bound of a nonnegative error formula computed in floats."""
+    return up(x * DW_SAFE + TINY)
+
+
+def dw_const(x):
+    x = np.asarray(x, dtype=float)
+    return x, np.zeros_like(x), np.zeros_like(x)
+
+
+def dw_add(a, b):
+    ah, al, ea = a
+    bh, bl, eb = b
+    s, e = two_sum(ah, bh)
+    t = (al + bl) + e
+    h, l = two_sum(s, t)
+    # t = al + bl + e + delta with |delta| <= gamma(2) (|al| + |bl| + |e|); h + l = s + t exactly
+    err = ea + eb + gamma(2) * (np.abs(al) + np.abs(bl) + np.abs(e))
+    return h, l, dw_bound(err)
+
+
+def dw_mul(a, b):
+    ah, al, ea = a
+    bh, bl, eb = b
+    p, e = two_prod(ah, bh)
+    t1 = ah * bl
+    t2 = al * bh
+    t3 = al * bl
+    c = (t1 + t2) + t3
+    d = e + c
+    h, l = two_sum(p, d)
+    # c = ah bl + al bh + al bl + delta1, |delta1| <= gamma(3) (|ah bl| + |al bh| + |al bl|) (+ underflow);
+    # d = e + c + delta2, |delta2| <= U (|e| + |c|); h + l = p + d exactly, p + e = ah bh exactly
+    aa = np.abs(ah) + np.abs(al)
+    ab = np.abs(bh) + np.abs(bl)
+    op = gamma(3) * (np.abs(ah) * np.abs(bl) + np.abs(al) * np.abs(bh) + np.abs(al) * np.abs(bl)) + U * (np.abs(e) + np.abs(c)) + 8 * TINY
+    err = aa * eb + ab * ea + ea * eb + op
+    return h, l, dw_bound(err)
+
+
+def dw_mulf(a, f):
+    """Double word times an exact float (array or scalar)."""
+    ah, al, ea = a
+    f = np.asarray(f, dtype=float)
+    p, e = two_prod(ah, f)
+    t = al * f
+    d = e + t
+    h, l = two_sum(p, d)
+    af = np.abs(f)
+    op = U * np.abs(al) * af + U * (np.abs(e) + np.abs(t)) + 4 * TINY
+    return h, l, dw_bound(af * ea + op)
+
+
+def dw_sum_last(a):
+    """Sum over the last axis by pairwise double-word additions."""
+    h, l, e = a
+    while h.shape[-1] > 1:
+        m = h.shape[-1]
+        if m % 2:
+            z = np.zeros(h.shape[:-1] + (1,))
+            h = np.concatenate([h, z], axis=-1)
+            l = np.concatenate([l, z], axis=-1)
+            e = np.concatenate([e, z], axis=-1)
+            m += 1
+        h, l, e = dw_add((h[..., :m // 2], l[..., :m // 2], e[..., :m // 2]), (h[..., m // 2:], l[..., m // 2:], e[..., m // 2:]))
+    return h[..., 0], l[..., 0], e[..., 0]
+
+
+def dw_ok(*vals):
+    """All parts finite and well below overflow (the error-free transformations need that)."""
+    for v in vals:
+        for part in v:
+            if not np.all(np.isfinite(part)) or np.any(np.abs(part) > DW_MAX):
+                return False
+    return True
+
+
+def dw_from_ratio(num, den):
+    """The rational num / den (integers, den > 0) as a double word (h, l) with a rigorous bound of |q - h - l|.
+
+    Python's int / int is correctly rounded, so h and l are the nearest floats of q and of the remainder."""
+    h = num / den
+    hn, hd = h.as_integer_ratio()
+    rem_den = den * hd
+    rem_num = num * hd - hn * den
+    l = rem_num / rem_den
+    # |remainder - l| <= U |remainder| <= 2 U |l| (+ underflow)
+    return h, l, float(up(2 * U * abs(l) + TINY))
+
+
+def dw_centre_residual_box(par, n, u, exact):
+    """Enclosure (mid, rad) of F(u) on a box domain: exact Legendre values at the nodes, rounded to double
+    words (relative error about 1e-32), then the weighted sums over the nodes in double-word arithmetic with
+    rigorous error bounds (vectorised over basis functions and nodes). Returns None if out of range.
+
+    The Legendre values come from the exact integer recurrence of exact_centre_residual, once per distinct
+    absolute coordinate (P_k(-x) = (-1)^k P_k(x)). Rounding them to double words keeps the enclosure about as
+    narrow as the exact sum (both far below one rounding of F); the expensive part of the exact sum, the products
+    of integers with thousands of bits for every basis function and node, is replaced by numpy operations."""
+    d = DIM[par.dom]
+    npts = par.const.shape[0]
+    w = u[par.widx].astype(float)
+    cq = exact_coords(par, u)
+    vals = sorted(set(abs(v) for row in cq for v in row))
+    pos = {v: i for i, v in enumerate(vals)}
+    E = 0
+    for v in vals:
+        E = max(E, v.denominator.bit_length() - 1)
+    one = 1 << E
+    fact = [math.factorial(k) for k in range(n + 1)]
+    th = np.empty((len(vals), n + 1))
+    tl = np.empty((len(vals), n + 1))
+    te = np.empty((len(vals), n + 1))
+    for i, v in enumerate(vals):
+        x = int(v * one)
+        Q = [1, x]
+        for k in range(1, n):
+            Q.append((2 * k + 1) * x * Q[k] - ((k * k * Q[k - 1]) << (2 * E)))
+        for k in range(n + 1):
+            th[i, k], tl[i, k], te[i, k] = dw_from_ratio(Q[k], fact[k] << (k * E))
+    # per coordinate: row of the table and the sign (-1)^k for negative coordinates
+    rowi = np.array([[pos[abs(v)] for v in row] for row in cq])
+    neg = np.array([[v < 0 for v in row] for row in cq])
+    A = np.array(par.idx, dtype=int)
+    if not dw_ok((th, tl, te), dw_const(w)):
+        return None
+    rows = max(1, int(DW_BLOCK // max(1, npts)))
+    lo = []
+    hi = []
+    for b0 in range(0, len(A), rows):
+        Ab = A[b0:b0 + rows]
+        prod = None
+        for c in range(d):
+            ri = rowi[:, c][None, :]
+            k = Ab[:, c][:, None]
+            sg = np.where(neg[:, c][None, :] & (k % 2 == 1), -1.0, 1.0)
+            f = (th[ri, k] * sg, tl[ri, k] * sg, te[ri, k])
+            prod = dw_mulf(f, w[None, :]) if prod is None else dw_mul(prod, f)
+        S = dw_sum_last(prod)
+        for r in range(len(Ab)):
+            mid = Fraction(float(S[0][r])) + Fraction(float(S[1][r]))
+            rad = Fraction(float(S[2][r]))
+            ex = exact[b0 + r]
+            lo.append(frac_lo(mid - rad - ex))
+            hi.append(frac_hi(mid + rad - ex))
+    return append_cons(par, u, *to_midrad(np.array(lo), np.array(hi)))
+
+
+def append_cons(par, u, fm, fr):
+    """Append the exact enclosures of the linear equations par.cons to (fm, fr)."""
+    if not par.cons:
+        return fm, fr
+    cm = []
+    crr = []
+    for row in par.cons:
+        qq = sum(c * Fraction(float(u[k])) for k, c in row) - 1
+        m0, r0 = to_midrad(np.array([frac_lo(qq)]), np.array([frac_hi(qq)]))
+        cm.append(float(m0[0]))
+        crr.append(float(r0[0]))
+    return np.concatenate([fm, cm]), np.concatenate([fr, crr])
+
+
+# Elements (basis functions x points) per block of the double-word residual (memory: about 40 arrays of this size).
+DW_BLOCK = int(os.environ.get("VR_DW_BLOCK", "400000"))
+
+
+def exact_coords(par, u):
+    """The node coordinates const + sum coef u[k] as exact fractions: list over points of lists over c."""
+    d = DIM[par.dom]
+    cq = []
+    for p_ in range(par.const.shape[0]):
+        row = []
+        for c in range(d):
+            v = Fraction(float(par.const[p_, c]))
+            for t in range(par.kidx.shape[2]):
+                k = int(par.kidx[p_, c, t])
+                if k >= 0:
+                    v += Fraction(float(par.coef[p_, c, t])) * Fraction(float(u[k]))
+            row.append(v)
+        cq.append(row)
+    return cq
 
 
 def exact_centre_residual(par, n, u, exact):
@@ -1857,8 +2207,18 @@ def exact_centre_applies(par):
     return par.mode != "stored" and len(par.idx) * par.const.shape[0] <= EXACT_PAIRS
 
 
+def dw_applies(par):
+    return par.dom in BOX and par.mode != "stored" and not par.force_exact and not par.dw_failed
+
+
 def centre_residual(par, n, u, exact):
-    """Enclosure of F at the centre: exact summation (if not too large), otherwise interval arithmetic."""
+    """Enclosure of F at the centre: double words (box rules), exact summation (if not too large), otherwise
+    interval arithmetic."""
+    if dw_applies(par):
+        r = dw_centre_residual_box(par, n, u, exact)
+        if r is not None:
+            return r
+        par.dw_failed = True
     if exact_centre_applies(par):
         if par.dom in BOX:
             return exact_centre_residual(par, n, u, exact)
@@ -2238,7 +2598,9 @@ def prove(dom, n, X, W, Xq, zero_tol):
         initial_centre = par.u0
         shift = refine(par, n, exact)
         pairs = len(par.idx) * len(par.const)
-        retry = dom in BOX and gsize > 1 and not par.cons and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS
+        # the retry with exact sums is only needed if the first pass used the interval residual
+        retry = (dom in BOX and gsize > 1 and not par.cons and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS
+                 and not dw_applies(par))
         # With the exact retry available, the first pass tries only the first box size: every proof so far
         # succeeded there, and each further size costs a Jacobian enclosure over the box.
         k = krawczyk(par, n, exact, tries=(1.5,), rerun=False) if retry else krawczyk(par, n, exact)
@@ -2247,6 +2609,7 @@ def prove(dom, n, X, W, Xq, zero_tol):
             # The refinement goes on from the centre of the first pass (that saves exact residuals, which
             # dominate the run time here); the shift is measured from the initial centre.
             par.exact_pair_limit = BOX_EXACT_RETRY_PAIRS
+            par.force_exact = True
             refine(par, n, exact)
             shift = float(up(np.max(np.abs(par.u0 - initial_centre)) * (1 + 1e-6) + 1e-300))
             k = krawczyk(par, n, exact)
