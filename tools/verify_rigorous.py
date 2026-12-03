@@ -798,6 +798,10 @@ class Param:
     def __init__(self, dom, mode, u0, widx, cidx, csgn, cconst, idx, cons=None, bary=None):
         self.cons = cons or []
         self.exact_pair_limit = None
+        # set by refine() for krawczyk(): the midpoint Jacobian at the starting centre (only a preconditioner)
+        # and the enclosure of F at the refined centre (u, mid, rad), so neither is computed twice
+        self.j_pre = None
+        self.centre_enc = None
         self.bary = bary
         self.dom = dom
         self.mode = mode
@@ -1176,25 +1180,32 @@ def choose_equations_pivoted(cols, idx, dim):
     return [idx[j] for j in sorted(chosen)]
 
 
-def choose_triangle_equations_by_degree(G, n, seed=1):
+def choose_equations_by_degree(G, d, n, seed=1):
     """Choose symmetrised PKD equations independently at each total degree.
 
-    Barycentric permutations preserve the orthogonal degree blocks. Exact invariant counts
-    give each block's rank. The floating-point choice proposes indices for the rigorous test.
-    """
-    rng = np.random.default_rng(seed)
-    lam = rng.dirichlet(np.full(3, 0.5), size=3 * (n + 1) + 20)
-    idx = full_indices(2, n)
-    cols = np.zeros((len(lam), len(idx)))
-    for sg in G:
-        cols += pkd_float("triangle", n, idx, lam[:, [sg[1], sg[2]]])
+    The polynomials of exact degree k that are orthogonal to all lower degrees form a space that every
+    symmetry of the simplex maps onto itself, so the symmetrised PKD functions of degree k span the
+    invariants of that block. Exact invariant counts give each block's rank. The floating-point choice only
+    proposes indices for the rigorous test (its soundness does not depend on the choice), and each block is
+    small (at most n + 1 functions on the triangle, (n + 1)(n + 2) / 2 on the tetrahedron), whereas one greedy
+    choice over all functions costs (equations)^2 x (functions) x (sample points)."""
+    dom = "triangle" if d == 2 else "tetra"
+    idx = full_indices(d, n)
     degrees = np.array([sum(a) for a in idx])
-    selected = []
+    ranks = []
     previous_dim = 0
     for degree in range(n + 1):
-        dim = count_invariants(G, 2, degree)
-        rank = dim - previous_dim
+        dim = count_invariants(G, d, degree)
+        ranks.append(dim - previous_dim)
         previous_dim = dim
+    rng = np.random.default_rng(seed)
+    lam = rng.dirichlet(np.full(d + 1, 0.5), size=3 * max(ranks) + 20)
+    cols = np.zeros((len(lam), len(idx)))
+    for sg in G:
+        cols += pkd_float(dom, n, idx, lam[:, [sg[c] for c in range(1, d + 1)]])
+    selected = []
+    for degree in range(n + 1):
+        rank = ranks[degree]
         if rank == 0:
             continue
         block_indices = np.flatnonzero(degrees == degree)
@@ -1232,9 +1243,9 @@ def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
     if len(G) <= 1:
         return None
     dim = count_invariants(G, d, n)
-    idx = choose_equations(G, d, n, dim)
-    if idx is None and dom == "triangle":
-        idx = choose_triangle_equations_by_degree(G, n)
+    idx = choose_equations_by_degree(G, d, n)
+    if idx is None:
+        idx = choose_equations(G, d, n, dim)
     if idx is None:
         return None
     u0 = []
@@ -1328,17 +1339,6 @@ def float_residual(par, n, u):
     return F
 
 
-def refine_residual(par, n, u, exact):
-    """Residual used to improve the centre: the exact one where it is available, otherwise floating point.
-
-    With a floating-point residual the centre can only be improved down to the rounding noise of the residual
-    times the norm of the inverse Jacobian; for an ill-conditioned rule that leaves a Newton step which is too
-    large for the Krawczyk test. With the exact residual the centre converges to the nearest floats."""
-    if exact_centre_applies(par):
-        return centre_residual(par, n, u, exact)[0]
-    return float_residual(par, n, u)
-
-
 def householder_apply(h, tau, E):
     """Q E for the QR factorisation in the raw form of numpy (h, tau): Q = H_0 H_1 ... H_{K-1},
     H_i = I - tau_i v_i v_i^T, v_i = (0, ..., 0, 1, h[i, i+1:]). E is changed in place and returned.
@@ -1376,25 +1376,43 @@ def min_norm_solver(J):
 
 
 def refine(par, n, exact, steps=4):
-    """Chord-Newton steps (minimum norm) on the centre (not part of the proof); returns the shift."""
+    """Chord-Newton steps (minimum norm) on the centre (not part of the proof); returns the shift.
+
+    The residual is the exact one where it is available, otherwise floating point. With a floating-point residual
+    the centre can only be improved down to the rounding noise of the residual times the norm of the inverse
+    Jacobian; for an ill-conditioned rule that leaves a Newton step which is too large for the Krawczyk test.
+    With the exact residual the centre converges to the nearest floats.
+
+    Keeps the Jacobian (par.j_pre) and, if the exact centre residual is used, its enclosure at the final
+    centre (par.centre_enc) for krawczyk(), which would otherwise compute both again."""
     u = par.u0.copy()
     Jm, Jr = jacobian(par, n, u, np.zeros(len(u)))
     del Jr
     solve = min_norm_solver(Jm)
+    par.j_pre = Jm
     del Jm
-    fm = refine_residual(par, n, u, exact)
+    use_exact = exact_centre_applies(par)
+
+    def resid(v):
+        if use_exact:
+            return centre_residual(par, n, v, exact)
+        return float_residual(par, n, v), None
+
+    fm, fr = resid(u)
     best = float(np.max(np.abs(fm)))
     for _ in range(steps):
         un = u - solve(fm)
-        fn = refine_residual(par, n, un, exact)
+        fn, frn = resid(un)
         val = float(np.max(np.abs(fn)))
         if not np.isfinite(val) or val >= best:
             break
         u = un
         fm = fn
+        fr = frn
         best = val
     shift = float(up(np.max(np.abs(u - par.u0)) * (1 + 1e-6) + 1e-300))
     par.u0 = u
+    par.centre_enc = (u.copy(), fm, fr) if fr is not None else None
     return shift
 
 
@@ -1556,26 +1574,24 @@ def exact_centre_residual(par, n, u, exact):
             E = max(E, v.denominator.bit_length() - 1)
     one = 1 << E
     wi = [int(v * one) for v in wq]
-    tabs = []
-    for c in range(d):
-        col = []
-        for p_ in range(npts):
-            x = int(cq[p_][c] * one)
-            Q = [1, x]
-            for k in range(1, n):
-                Q.append((2 * k + 1) * x * Q[k] - ((k * k * Q[k - 1]) << (2 * E)))
-            col.append(Q)
-        tabs.append(col)
+    xi = [[int(v * one) for v in row] for row in cq]
+    idx = [tuple(int(k) for k in a) for a in par.idx]
+    # the weighted sums are exact integers, so splitting the nodes into chunks (worker processes) gives the same sums
+    chunk = 1 + npts // max(1, JOBS)
+    jobs = [(n, E, idx, xi[c0:c0 + chunk], wi[c0:c0 + chunk]) for c0 in range(0, npts, chunk)]
+    if JOBS > 1 and npts >= POOL_MIN_POINTS and len(jobs) > 1:
+        import concurrent.futures
+        with concurrent.futures.ProcessPoolExecutor(max_workers=JOBS) as pool:
+            parts = list(pool.map(_exact_box_sums, jobs))
+    else:
+        parts = [_exact_box_sums(job) for job in jobs]
     fact = [math.factorial(k) for k in range(n + 1)]
     lo = []
     hi = []
-    for a, ex in zip(par.idx, exact):
+    for kk, (a, ex) in enumerate(zip(par.idx, exact)):
         tot = 0
-        for p_ in range(npts):
-            term = wi[p_]
-            for c in range(d):
-                term *= tabs[c][p_][a[c]]
-            tot += term
+        for part in parts:
+            tot += part[kk]
         den = 1 << (E * (1 + sum(a)))
         for k in a:
             den *= fact[k]
@@ -1583,6 +1599,33 @@ def exact_centre_residual(par, n, u, exact):
         lo.append(frac_lo(q))
         hi.append(frac_hi(q))
     return to_midrad(np.array(lo), np.array(hi))
+
+
+def _exact_box_sums(job):
+    """Exact integer sums sum_p w_p Q_a1(x_p1) ... Q_ad(x_pd) over a chunk of nodes for exact_centre_residual
+    (a worker job; pure function of its arguments)."""
+    n, E, idx, xi, wi = job
+    d = len(idx[0]) if idx else 0
+    tabs = []
+    for c in range(d):
+        col = []
+        for row in xi:
+            x = row[c]
+            Q = [1, x]
+            for k in range(1, n):
+                Q.append((2 * k + 1) * x * Q[k] - ((k * k * Q[k - 1]) << (2 * E)))
+            col.append(Q)
+        tabs.append(col)
+    tot = []
+    for a in idx:
+        t = 0
+        for p_ in range(len(wi)):
+            term = wi[p_]
+            for c in range(d):
+                term *= tabs[c][p_][a[c]]
+            t += term
+        tot.append(t)
+    return tot
 
 
 def homog_jacobi_raw(alpha, a, s, N):
@@ -1743,6 +1786,21 @@ def centre_residual(par, n, u, exact):
     return residual(par, n, u, np.zeros(len(u)), exact)
 
 
+def add_cols(J, cols, vals):
+    """J[:, cols] += vals where cols may repeat (all columns of vals with the same index are added).
+
+    Same as np.add.at(J.T, cols, vals.T), which is slow for 2-d arrays: the columns are sorted, the columns
+    of one index summed with np.add.reduceat, and every column of J is updated once. Only the order of the
+    float additions differs; the rounding bound of jacobian() (gamma(k) for k terms) holds for every order."""
+    cols = np.asarray(cols)
+    if cols.size == 0:
+        return
+    order = np.argsort(cols, kind="stable")
+    cs = cols[order]
+    starts = np.flatnonzero(np.concatenate(([True], cs[1:] != cs[:-1])))
+    J[:, cs[starts]] += np.add.reduceat(vals[:, order], starts, axis=1)
+
+
 def jacobian(par, n, u, ru):
     """Enclosure (mid, rad) of dF/du over the box u +- ru: shape (equations, unknowns).
 
@@ -1764,9 +1822,9 @@ def jacobian(par, n, u, ru):
         (flo, fhi), grads = basis_enclosure_block(par, n, c0[s:e], cr[s:e], True)
         m, r = to_midrad(flo, fhi)
         del flo, fhi
-        np.add.at(Jm.T, par.widx[s:e], m.T)
-        np.add.at(Jabs.T, par.widx[s:e], np.abs(m).T)
-        np.add.at(Jr.T, par.widx[s:e], r.T)
+        add_cols(Jm, par.widx[s:e], m)
+        add_cols(Jabs, par.widx[s:e], np.abs(m))
+        add_cols(Jr, par.widx[s:e], r)
         np.add.at(cnt, par.widx[s:e], 1)
         for c in range(d):
             glo, ghi = grads[c]
@@ -1778,9 +1836,9 @@ def jacobian(par, n, u, ru):
                 tlo, thi = iv_mul(glo, ghi, (sg * wlo[s:e])[None, :], (sg * whi[s:e])[None, :])
                 m, r = to_midrad(tlo[:, free], thi[:, free])
                 cols = par.kidx[s:e, c, t][free]
-                np.add.at(Jm.T, cols, m.T)
-                np.add.at(Jabs.T, cols, np.abs(m).T)
-                np.add.at(Jr.T, cols, r.T)
+                add_cols(Jm, cols, m)
+                add_cols(Jabs, cols, np.abs(m))
+                add_cols(Jr, cols, r)
                 np.add.at(cnt, cols, 1)
         del grads, m, r
     # Jr = up(Jr * (1 + gamma(k + 2)) + gamma(k) * Jabs * (1 + gamma(k + 2)) + k * TINY), in place
@@ -1858,9 +1916,20 @@ def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4)):
     if q < M:
         return dict(proved=False, reason="more equations (%d) than unknowns (%d)" % (M, q))
     zero = np.zeros(q)
-    Fm, Fr = centre_residual(par, n, u0, exact)
-    J0m, J0r = jacobian(par, n, u0, zero)
-    del J0r
+    enc = par.centre_enc
+    if enc is not None and np.array_equal(enc[0], u0):
+        # the same enclosure that centre_residual() would return, kept from refine()
+        Fm, Fr = enc[1], enc[2]
+    else:
+        Fm, Fr = centre_residual(par, n, u0, exact)
+    # The preconditioner C only has to be an approximate inverse: the Krawczyk test is rigorous for every
+    # float matrix C. The Jacobian at the centre before refine() (it moved by about 1e-14) serves as well.
+    if par.j_pre is not None and par.j_pre.shape == (M, q):
+        J0m = par.j_pre
+        par.j_pre = None
+    else:
+        J0m, J0r = jacobian(par, n, u0, zero)
+        del J0r
     # Scale the unknowns so that all Jacobian columns have comparable size: the Krawczyk box is a cube
     # in the scaled variables. A node with a tiny weight then gets a correspondingly wider box for its
     # coordinates, which hardly influence the moments. Powers of two keep the scaling exact.
@@ -2081,9 +2150,11 @@ def prove(dom, n, X, W, Xq, zero_tol):
         if (dom in BOX and gsize > 1 and not par.cons and not k["proved"]
                 and "kratio" in k and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS):
             # Retry the same enclosure test with exact residuals during refinement and at the centre.
-            par.u0 = initial_centre
+            # The refinement goes on from the centre of the first pass (that saves exact residuals, which
+            # dominate the run time here); the shift is measured from the initial centre.
             par.exact_pair_limit = BOX_EXACT_RETRY_PAIRS
-            shift = refine(par, n, exact)
+            refine(par, n, exact)
+            shift = float(up(np.max(np.abs(par.u0 - initial_centre)) * (1 + 1e-6) + 1e-300))
             k = krawczyk(par, n, exact)
         k["mode"] = mode
         k["equations"] = M
@@ -2116,17 +2187,33 @@ def check_rule(path):
     out["stored"] = stored_check(dom, n, Xq, Wq)
     X = [[float(v) for v in p] for p in Xq]
     W = [float(v) for v in Wq]
-    res = prove(dom, n, X, W, Xq, 0.0)
     q = r.get("quality") or ""
-    if res.get("proved") and q[1:] == "I" and not res.get("inside"):
-        # nodes within 1e-12 of the boundary: retry with them placed exactly on the boundary
+
+    def snapped_proof():
+        # nodes within 1e-12 of the boundary placed exactly on the boundary
         Xs, moved = snap(dom, X)
-        if moved > 0:
-            Xsq = [[Fraction(v) for v in p] for p in Xs]
-            res2 = prove(dom, n, Xs, W, Xsq, 1e-12)
-            if res2.get("proved") and res2.get("inside"):
-                res2["dist"] = float(up(res2["dist"] + moved))
-                res2["snapped"] = moved
+        if moved <= 0:
+            return None
+        Xsq = [[Fraction(v) for v in p] for p in Xs]
+        res2 = prove(dom, n, Xs, W, Xsq, 1e-12)
+        if res2.get("proved") and res2.get("inside"):
+            res2["dist"] = float(up(res2["dist"] + moved))
+            res2["snapped"] = moved
+            return res2
+        return None
+
+    res = None
+    tried_snap = False
+    if q[1:] == "I" and out["stored"]["margin_exact"] < 0:
+        # A stored node lies outside (by rounding, within 1e-12): the box around the stored numbers cannot be
+        # proven inside, so the proof with the nodes on the boundary comes first instead of second.
+        tried_snap = True
+        res = snapped_proof()
+    if res is None:
+        res = prove(dom, n, X, W, Xq, 0.0)
+        if res.get("proved") and q[1:] == "I" and not res.get("inside") and not tried_snap:
+            res2 = snapped_proof()
+            if res2 is not None:
                 res = res2
     out["exist"] = res
     out["seconds"] = round(time.time() - t0, 2)

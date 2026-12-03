@@ -36,14 +36,14 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           if git diff --quiet origin/${{ github.base_ref }} -- tools/verify_rigorous.py; then
-            python tools/verify_rigorous.py --changed origin/${{ github.base_ref }} --strict --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
+            python tools/verify_rigorous.py --jobs 0 --changed origin/${{ github.base_ref }} --strict --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
           else
-            python tools/verify_rigorous.py --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
+            python tools/verify_rigorous.py --jobs 0 --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
           fi
       - name: All rules
         if: github.event_name != 'pull_request'
         run: |
-          python tools/verify_rigorous.py --report interval_proofs.json --update --summary "$GITHUB_STEP_SUMMARY"
+          python tools/verify_rigorous.py --jobs 0 --report interval_proofs.json --update --summary "$GITHUB_STEP_SUMMARY"
           git ls-files --modified --others --exclude-standard rules | grep "\.proof$" > changed_proofs.txt || true
           if [ -s changed_proofs.txt ]; then tar czf proofs.tgz -T changed_proofs.txt; fi
       - uses: actions/upload-artifact@v4
