@@ -1375,6 +1375,11 @@ def min_norm_solver(J):
     return lambda f: np.linalg.lstsq(J, f, rcond=None)[0]
 
 
+# refine(): the Jacobian at the starting centre is reused as the preconditioner of krawczyk() only if the centre
+# moved by at most this much (a worse preconditioner is still rigorous, but the test may fail).
+PRECOND_SHIFT = 1e-12
+
+
 def refine(par, n, exact, steps=4):
     """Chord-Newton steps (minimum norm) on the centre (not part of the proof); returns the shift.
 
@@ -1411,6 +1416,10 @@ def refine(par, n, exact, steps=4):
         fr = frn
         best = val
     shift = float(up(np.max(np.abs(u - par.u0)) * (1 + 1e-6) + 1e-300))
+    if shift > PRECOND_SHIFT:
+        # the centre moved too far for the old Jacobian to be a good preconditioner (e.g. square 113/2244 moves
+        # by 8e-9): krawczyk() computes it again at the new centre
+        par.j_pre = None
     par.u0 = u
     par.centre_enc = (u.copy(), fm, fr) if fr is not None else None
     return shift
@@ -1905,6 +1914,17 @@ def abs_matvec(C, v):
 
 
 def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4)):
+    """Krawczyk test (see _krawczyk). If it fails with the preconditioner kept from refine(), it is repeated
+    once with the Jacobian computed at the centre, so the reuse never changes a verdict."""
+    reused = par.j_pre is not None
+    k = _krawczyk(par, n, exact, tries)
+    if reused and not k["proved"]:
+        par.j_pre = None
+        k = _krawczyk(par, n, exact, tries)
+    return k
+
+
+def _krawczyk(par, n, exact, tries):
     """Try to prove a zero of F near u0. Returns a dict with the result.
 
     Memory: besides the Jacobian enclosure (two arrays equations x unknowns) only the approximate inverse C and
