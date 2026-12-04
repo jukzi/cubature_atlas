@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-83-1194-PI-MPC",
+ "file": "../../../tmp/claude-0/-home-user/d03a3ec2-6c0e-5073-afa6-a9dcb7e80aba/scratchpad/g100/alt_F_83_3/CA-T2-83-1194-PI-MPC.json",
+ "domain": "triangle",
+ "degree": 83,
+ "points": 1194,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "0f72269da8e08e00",
+ "stored": {
+  "res_bound": 7.044586635278106e-14,
+  "res_ok": true,
+  "margin_exact": 3.5360971666221e-05,
+  "minw_exact": 1.311590259249418e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.288739428949412e-16,
+  "kratio": 0.6666672016543522,
+  "mode": "sym3",
+  "equations": 1588,
+  "unknowns": 1592,
+  "dist": 6.790805737537642e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 285.1,
+ "ok_stored": true,
+ "ok_exist": true
+}
