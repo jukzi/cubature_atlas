@@ -29,7 +29,7 @@ In one dimension the answer has been known since Gauss. On triangles, squares, t
 
 ## What makes this atlas different
 
-**Complete.** All 5 domains × degrees 1–30 (150 core cells, shown in the charts below) are filled, and the atlas continues to higher degrees: 783 proven rules in total.
+**Huge.** All 4 domains with hundreds of rules.
 
 **Proven, not just computed.** Floating-point searches can be wrong in the last digits, or worse. Here every rule is checked with interval arithmetic: the proof shows that an *exact* rule, with positive weights and with its nodes where the file says they are, exists within about 10<sup>-10</sup> of the stored numbers (`tools/verify_rigorous.py`). A rule without such a proof is not accepted.
 
