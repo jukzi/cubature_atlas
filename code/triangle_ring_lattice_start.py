@@ -88,7 +88,8 @@ def lattice_points(spacing, centred, cut, rows="parallel"):
     return pts
 
 
-def build_start(degree, extra=0, first_row=0.75, ring_spacing=0.96, inner_fraction=0.6, rows="parallel"):
+def build_start(degree, extra=0, first_row=0.75, ring_spacing=0.96, inner_fraction=0.6, rows="parallel",
+                ring_counts="length"):
     """Return (Z, N, centroid, kept ring distances, orbits per ring, lattice size, spacing g / h,
     sphere points: one representative per ring orbit, then all lattice points)."""
     z = cg.counting_value("simplex", 2, degree)
@@ -109,6 +110,33 @@ def build_start(degree, extra=0, first_row=0.75, ring_spacing=0.96, inner_fracti
         raise ValueError(f"lattice holds {len(inner)} points, too many for N = {target}")
     lengths = [trs.ring_side_length(d) for d in dists]
     counts = trs.apportion(ring_orbits, lengths)
+    if ring_counts == "six":
+        # outermost ring as in the length model, then 2 orbits (6 points) fewer on each ring inward;
+        # the lattice takes the rest: its spacing is the one closest to the density value whose
+        # lattice holds exactly the remaining points (search over spacing factors 0.80 ... 1.25)
+        counts = np.array([int(counts[0]) - 2 * k for k in range(len(dists))], dtype=int)
+        if counts.min() < 1:
+            raise ValueError(f"constant step 6 leaves a ring without points: {3 * counts}")
+        want = target - 3 * int(counts.sum())
+        base = spacing
+        best = None
+        for step in range(0, 46):
+            for sign in (1, -1):
+                factor = 1.0 + sign * 0.01 * step
+                if factor < 0.8 or factor > 1.25:
+                    continue
+                trial = lattice_points(base * factor, centroid == 1, cut, rows)
+                if best is None or abs(len(trial) - want) < abs(len(best[1]) - want):
+                    best = (base * factor, trial)
+                if len(trial) == want:
+                    break
+            if len(best[1]) == want:
+                break
+        spacing, inner = best
+        # what the lattice cannot take goes to the innermost ring
+        counts[-1] = counts[-1] + (want - len(inner)) // 3
+        if counts[-1] < 1:
+            raise ValueError("innermost ring left without points")
     reps = []
     for d, m in zip(dists, counts):
         reps.extend(trs.ring_points(d, int(m)))
@@ -123,6 +151,8 @@ def main():
     parser.add_argument("--spacing", type=float, default=0.96, help="ring spacing in units of h")
     parser.add_argument("--inner-fraction", type=float, default=0.6,
                         help="keep rings up to this fraction of the centroid distance; lattice inside")
+    parser.add_argument("--ring-counts", default="length", choices=["length", "six"],
+                        help="points per ring: in proportion to the ring length, or 6 fewer on each ring inward")
     parser.add_argument("--rows", default="parallel", choices=["parallel", "perpendicular"],
                         help="lattice rows parallel or perpendicular to the edges")
     parser.add_argument("--out", default=None, help="output JSON file or directory for the rule")
@@ -132,7 +162,7 @@ def main():
 
     degree = args.degree
     z, target, centroid, dists, counts, inner_count, g_h, reps, inner = build_start(
-        degree, args.extra, args.first_row, args.spacing, args.inner_fraction, args.rows
+        degree, args.extra, args.first_row, args.spacing, args.inner_fraction, args.rows, args.ring_counts
     )
     base_basis = cg.SimplexBasis(2, degree)
     group_transforms, sym_basis = cg.prepare_symmetry(base_basis, "chiral")
@@ -167,6 +197,7 @@ def main():
          "--first-row", str(args.first_row), "--spacing", str(args.spacing),
          "--inner-fraction", str(args.inner_fraction)]
         + (["--rows", args.rows] if args.rows != "parallel" else [])
+        + (["--ring-counts", args.ring_counts] if args.ring_counts != "length" else [])
     )
     all_nodes = []
     for lam in reps * reps:
