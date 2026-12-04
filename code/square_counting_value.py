@@ -14,6 +14,7 @@ pair and refit in the centrally symmetric subspace.
 import argparse
 import json
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -31,6 +32,21 @@ SOURCES = {
     42: ('minimal_pointcount_for_degree_n_PI', 'CA-C2-42-317-PI-MPC', 111),
 }
 
+
+
+# Source rules removed from the atlas (a rule of the same degree with fewer nodes exists)
+# are read from the last commit that contained them.
+SOURCE_COMMIT = "e3b8647ff118bf985278fe6b605f500f7efa771a"
+
+
+def read_rule_text(path):
+    """Text of a rule file; from git history at SOURCE_COMMIT if it was removed."""
+    path = Path(path)
+    if path.exists():
+        return path.read_text(encoding="utf-8")
+    root = Path(__file__).resolve().parents[1]
+    relative = path.resolve().relative_to(root).as_posix()
+    return subprocess.run(["git", "show", SOURCE_COMMIT + ":" + relative], cwd=root, check=True, capture_output=True, text=True).stdout
 
 def fit(problem, q, count, steps=400):
     """Scaled LM; accept a curvature correction only when it improves the trial."""
@@ -218,7 +234,7 @@ def main():
     args = parser.parse_args()
     degree = args.degree
     family, source_id, default_node = SOURCES[degree]
-    source = json.loads((ROOT / 'rules' / family / 'square' / (source_id + '.json')).read_text())
+    source = json.loads(read_rule_text(ROOT / 'rules' / family / 'square' / (source_id + '.json')))
     points, weights = np.array(source['nodes']), np.array(source['weights'])
     node = args.node if args.node is not None else default_node
     target = ((degree + 1) * (degree + 2) // 2 + 2) // 3

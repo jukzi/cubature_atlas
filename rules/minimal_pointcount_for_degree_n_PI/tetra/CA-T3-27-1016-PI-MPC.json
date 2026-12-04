@@ -13,7 +13,7 @@
   "reproduce": {
     "script": "code/tetra_orbit_chain.py",
     "seed": 27401,
-    "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 27 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-27-1019-PI-MPC.json --group c3 --seed 27401 --order yield --max-steps 6 --tries 6 --iterations 50 --l2 --out t27_c3"
+    "command": "git checkout e3b8647ff118bf985278fe6b605f500f7efa771a -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-27-1019-PI-MPC.json && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 27 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-27-1019-PI-MPC.json --group c3 --seed 27401 --order yield --max-steps 6 --tries 6 --iterations 50 --l2 --out t27_c3"
   },
   "status": "proven",
   "residual_reported": 3.33e-16,

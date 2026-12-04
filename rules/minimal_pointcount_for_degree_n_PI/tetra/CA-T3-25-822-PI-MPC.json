@@ -16,7 +16,7 @@
       25301,
       25401
     ],
-    "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 25 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-25-832-PI-MPC.json --group s3 --seed 25301 --order yield --max-steps 15 --tries 12 --iterations 60 --seconds 150 --l2 --out t25_s3 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 25 t25_s3/tetra-d25-n826-s25301-l2.npy --group c3 --seed 25401 --order yield --max-steps 6 --tries 8 --iterations 60 --seconds 180 --l2 --out t25_c3"
+    "command": "git checkout e3b8647ff118bf985278fe6b605f500f7efa771a -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-25-832-PI-MPC.json && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 25 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-25-832-PI-MPC.json --group s3 --seed 25301 --order yield --max-steps 15 --tries 12 --iterations 60 --seconds 150 --l2 --out t25_s3 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 25 t25_s3/tetra-d25-n826-s25301-l2.npy --group c3 --seed 25401 --order yield --max-steps 6 --tries 8 --iterations 60 --seconds 180 --l2 --out t25_c3"
   },
   "status": "proven",
   "residual_reported": 1.67e-16,

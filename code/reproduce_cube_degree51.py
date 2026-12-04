@@ -1,6 +1,7 @@
 """Extend the atlas degree-49 cube rule to degree 51 with octahedral symmetry."""
 import argparse
 import json
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -16,6 +17,21 @@ SOURCE = Path(__file__).resolve().parents[1] / (
 )
 
 
+
+# Source rules removed from the atlas (a rule of the same degree with fewer nodes exists)
+# are read from the last commit that contained them.
+SOURCE_COMMIT = "e3b8647ff118bf985278fe6b605f500f7efa771a"
+
+
+def read_rule_text(path):
+    """Text of a rule file; from git history at SOURCE_COMMIT if it was removed."""
+    path = Path(path)
+    if path.exists():
+        return path.read_text(encoding="utf-8")
+    root = Path(__file__).resolve().parents[1]
+    relative = path.resolve().relative_to(root).as_posix()
+    return subprocess.run(["git", "show", SOURCE_COMMIT + ":" + relative], cwd=root, check=True, capture_output=True, text=True).stdout
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, required=True)
@@ -26,7 +42,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.start is None:
-        raw = json.loads(SOURCE.read_text(encoding="utf-8"))
+        raw = json.loads(read_rule_text(SOURCE))
         with TemporaryDirectory() as directory:
             path = Path(directory) / "source.txt"
             np.savetxt(path, np.column_stack((raw["nodes"], raw["weights"])), fmt="%.17e")

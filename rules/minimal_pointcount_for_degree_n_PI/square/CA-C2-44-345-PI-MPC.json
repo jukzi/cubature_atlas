@@ -12,7 +12,7 @@
   "reproduce": {
     "script": "code/square_soft_mode_search.py",
     "seed": 134188,
-    "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/square_soft_mode_search.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-44-346-PI-MPC.json 134188 188 --out square_out"
+    "command": "git checkout e3b8647ff118bf985278fe6b605f500f7efa771a -- rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-44-346-PI-MPC.json && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/square_soft_mode_search.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-44-346-PI-MPC.json 134188 188 --out square_out"
   },
   "status": "proven",
   "residual_reported": 1.917477375e-14,
