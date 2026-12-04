@@ -855,6 +855,8 @@ class Param:
         # and the enclosure of F at the refined centre (u, mid, rad), so neither is computed twice
         self.j_pre = None
         self.centre_enc = None
+        # low part of a double-word centre u0 + u_lo (simplex, exact residual), see refine_low()
+        self.u_lo = None
         self.bary = bary
         self.dom = dom
         self.mode = mode
@@ -1479,6 +1481,47 @@ def refine(par, n, exact, steps=4):
     par.u0 = u
     par.centre_enc = (u.copy(), fm, fr) if fr is not None else None
     return shift
+
+
+def refine_low(par, n, steps=3):
+    """Double-word centre on the triangle and tetrahedron: chord-Newton steps on a low part u_lo, with the exact
+    residual at u0 + u_lo (a dyadic rational). Not part of the proof.
+
+    refine() can only bring the centre to the nearest floats; the exact residual there is about 1e-16, and the
+    Newton step C F that sets the smallest Krawczyk box is that times the norm of the inverse Jacobian. Rules
+    with nodes close to an edge have large second derivatives, and the box that the step requires is then too
+    wide for the contraction (max |K|/r of 1e14 and more). With u0 + u_lo the residual drops to about 1e-30,
+    and the box can be tiny. krawczyk() encloses the Jacobian over u0 +- (|u_lo| + r), so it stays in floats."""
+    u = par.u0
+    Jm, Jr = jacobian(par, n, u, np.zeros(len(u)))
+    del Jr
+    solve = min_norm_solver(Jm)
+    par.j_pre = Jm
+    del Jm
+    lo = np.zeros(len(u))
+    fm, fr = exact_centre_residual_simplex(par, n, u, lo)
+    best = float(np.max(np.abs(fm)))
+    for _ in range(steps):
+        ln = lo - solve(fm)
+        fn, frn = exact_centre_residual_simplex(par, n, u, ln)
+        val = float(np.max(np.abs(fn)))
+        if not np.isfinite(val) or val >= best:
+            break
+        lo = ln
+        fm = fn
+        fr = frn
+        best = val
+    # Renormalise: the low part can be as large as the Newton step (1e-12), and the Jacobian enclosure over
+    # u0 +- |u_lo| would then be too wide. hi = fl(u0 + u_lo) and lo = u0 + u_lo - hi exactly (two_sum), so the
+    # centre is the same dyadic rational and |lo| is below one unit in the last place of hi.
+    hi, lo = two_sum(u, lo)
+    moved = float(up(np.max(np.abs(hi - u)) * (1 + 1e-6) + 1e-300))
+    if moved > PRECOND_SHIFT:
+        par.j_pre = None
+    par.u0 = hi
+    par.u_lo = lo
+    par.centre_enc = (hi.copy(), fm, fr)
+    return moved
 
 
 # ---------------------------------------------------------------- residual and Jacobian enclosures
@@ -2114,7 +2157,7 @@ def _exact_centre_sums(job):
     return tot, Kq, Kh, Kr
 
 
-def exact_centre_residual_simplex(par, n, u):
+def exact_centre_residual_simplex(par, n, u, ulo=None):
     """Enclosure (mid, rad) of F(u) at the single point u on the triangle or tetrahedron, from exact integer arithmetic.
 
     The PKD basis is a product of homogeneous Jacobi factors whose integer recurrences (homog_jacobi_raw) are exact
@@ -2126,7 +2169,12 @@ def exact_centre_residual_simplex(par, n, u):
     dom = par.dom
     d = DIM[dom]
     npts = par.const.shape[0]
-    wq = [Fraction(float(u[k])) for k in par.widx]
+    if ulo is None:
+        uq = [Fraction(float(v)) for v in u]
+    else:
+        # double-word centre: u + ulo is still a dyadic rational, so the sums stay exact
+        uq = [Fraction(float(v)) + Fraction(float(w)) for v, w in zip(u, ulo)]
+    wq = [uq[k] for k in par.widx]
     cq = []
     for p_ in range(npts):
         row = []
@@ -2135,7 +2183,7 @@ def exact_centre_residual_simplex(par, n, u):
             for t in range(par.kidx.shape[2]):
                 k = int(par.kidx[p_, c, t])
                 if k >= 0:
-                    v += Fraction(float(par.coef[p_, c, t])) * Fraction(float(u[k]))
+                    v += Fraction(float(par.coef[p_, c, t])) * uq[k]
             row.append(v)
         cq.append(row)
     E = 0
@@ -2191,7 +2239,7 @@ def exact_centre_residual_simplex(par, n, u):
         cm = []
         crr = []
         for row in par.cons:
-            q = sum(c * Fraction(float(u[k])) for k, c in row) - 1
+            q = sum(c * uq[k] for k, c in row) - 1
             m0, r0 = to_midrad(np.array([frac_lo(q)]), np.array([frac_hi(q)]))
             cm.append(float(m0[0]))
             crr.append(float(r0[0]))
@@ -2417,12 +2465,15 @@ def _krawczyk(par, n, exact, tries):
     CGr = up(CGr + up(abs_matvec(C, Fr) * (1 + gamma(M + 2)) + M * TINY))
     # size of the Newton step including its enclosure error; the box must be larger than that
     delta = float(np.max(np.abs(CGm) + CGr))
+    # with a double-word centre u0 + u_lo the box around it lies in u0 +- (|u_lo| + ru)
+    lo_abs = np.zeros(q) if par.u_lo is None else up(np.abs(par.u_lo))
     last = None
     for f in tries:
         r = max(f * delta, 1e-300)
         rz = np.full(M, r)
         ru = np.zeros(q)
         ru[sel] = vs * rz
+        ru = up(ru + lo_abs)
         Jm, Jr = jacobian(par, n, u0, ru)
         Am = Jm[:, sel]
         del Jm
@@ -2613,6 +2664,12 @@ def prove(dom, n, X, W, Xq, zero_tol):
             refine(par, n, exact)
             shift = float(up(np.max(np.abs(par.u0 - initial_centre)) * (1 + 1e-6) + 1e-300))
             k = krawczyk(par, n, exact)
+        if not k["proved"] and "kratio" in k and dom not in BOX and exact_centre_applies(par):
+            # retry around a double-word centre (refine_low); the proven rule then lies within |u_lo| + r of u0
+            shift = float(up(shift + refine_low(par, n)))
+            k = krawczyk(par, n, exact)
+            if k["proved"]:
+                mode = mode + "+dw-centre"
         k["mode"] = mode
         k["equations"] = M
         k["unknowns"] = q
