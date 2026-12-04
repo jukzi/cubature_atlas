@@ -235,6 +235,73 @@ def build_start(degree, extra=0, first_row=0.75, spacing=0.96):
     return z, target, centroid, dists, counts, np.array(reps)
 
 
+def hex_patch(boundary, orbits, centroid, spacing0):
+    """C3 orbit representatives of a triangular lattice around the centroid, inside min_i D_i > boundary.
+
+    The lattice lies in the tangent plane of the sphere at the centroid (gnomonic map back to the sphere);
+    it is centred on a lattice point if the centroid is a node, otherwise on the middle of a lattice
+    triangle, so that it is C3 symmetric in both cases. The spacing starts at spacing0 and is lowered in
+    steps of 0.1 % until the patch holds the orbits; surplus orbits are removed farthest from the centroid."""
+    if orbits <= 0:
+        return []
+    s0 = np.ones(3) / math.sqrt(3.0)
+    e1 = np.array([1.0, -1.0, 0.0]) / math.sqrt(2.0)
+    e2 = np.cross(s0, e1)
+    shift = np.zeros(2) if centroid else np.array([0.5, 0.5 / math.sqrt(3.0)])
+    spacing = spacing0
+    for _ in range(2000):
+        reps = []
+        radius = math.pi / 2.0
+        kmax = int(radius / spacing) + 2
+        for i in range(-kmax, kmax + 1):
+            for j in range(-kmax, kmax + 1):
+                xy = (np.array([i + 0.5 * j, j * math.sqrt(3.0) / 2.0]) + shift) * spacing
+                if np.hypot(xy[0], xy[1]) < 1e-12:
+                    continue
+                q = s0 + xy[0] * e1 + xy[1] * e2
+                q = q / np.linalg.norm(q)
+                if np.min(q) <= 0.0 or np.min(np.arcsin(q)) <= boundary:
+                    continue
+                k = int(np.argmax(q))
+                rep = np.roll(q, 2 - k)
+                images = [np.roll(rep, t) for t in range(3)]
+                if all(min(np.linalg.norm(im - o) for im in images) > 1e-9 for o in reps):
+                    reps.append(rep)
+        if len(reps) >= orbits:
+            reps = np.array(reps)
+            dist = np.arccos(np.clip(reps @ s0, -1.0, 1.0))
+            order = np.argsort(dist, kind="stable")
+            return [reps[i] for i in sorted(order[:orbits])]
+        spacing = spacing * 0.999
+    raise ValueError("hexagonal patch: not enough orbits")
+
+
+def build_start_hex(degree, extra=0, first_row=0.75, spacing=0.96, fraction=0.6):
+    """Like build_start, but only the rings with d < fraction * D_centroid stay rings; the orbits that the
+    apportionment gives to the inner rings go into a triangular lattice around the centroid (hex_patch)."""
+    z = cg.counting_value("simplex", 2, degree)
+    target = z + extra
+    if target % 3 == 2:
+        target = target + 1
+    centroid = target % 3
+    orbits_total = target // 3
+    h = math.pi / (degree + 2)
+    dists = ring_distances(degree, first_row, spacing)
+    lengths = [ring_side_length(d) for d in dists]
+    counts = apportion(orbits_total, lengths)
+    outer = [k for k, d in enumerate(dists) if d < fraction * CENTROID_DISTANCE]
+    reps = []
+    for k in outer:
+        reps.extend(ring_points(dists[k], int(counts[k])))
+    inner_orbits = int(sum(counts[k] for k in range(len(dists)) if k not in outer))
+    last = dists[outer[-1]] if outer else 0.0
+    boundary = last + 0.5 * spacing * h
+    lattice = h * math.sqrt(2.0 * math.sqrt(3.0) / math.pi)
+    reps.extend(hex_patch(boundary, inner_orbits, centroid, lattice))
+    shown = [int(counts[k]) for k in outer] + [inner_orbits]
+    return z, target, centroid, [dists[k] for k in outer], np.array(shown), np.array(reps)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--degree", type=int, required=True)
@@ -243,15 +310,29 @@ def main():
                         help="chiral (C3, N rounded up to a C3 count), central (C2 mirror) or none (N = Z + extra)")
     parser.add_argument("--first-row", type=float, default=0.75, help="distance of ring 0 in units of h")
     parser.add_argument("--spacing", type=float, default=0.96, help="ring spacing in units of h")
+    parser.add_argument("--hex-centre", type=float, default=None,
+                        help="keep only the rings with d < this fraction of the centroid distance, "
+                             "the rest as a triangular lattice around the centroid")
+    parser.add_argument("--fitted", action="store_true",
+                        help="first row and ring spacing from the fit to the atlas rules of degree 20-103 (2026-12-04): "
+                             "first row 0.735 - 1.78 / (n + 2), spacing sqrt(3 / pi) - 0.70 / (n + 2)")
     parser.add_argument("--out", default=None, help="output JSON file or directory for the rule")
     parser.add_argument("--start-out", default=None, help="write the start (barycentric nodes) and the result here")
     parser.add_argument("--no-solve", action="store_true", help="only build and write the start")
     args = parser.parse_args()
+    if args.fitted:
+        args.first_row = round(0.735 - 1.78 / (args.degree + 2), 6)
+        args.spacing = round(math.sqrt(3.0 / math.pi) - 0.70 / (args.degree + 2), 6)
 
     degree = args.degree
     symmetry = args.symmetry
     if symmetry == "chiral":
-        z, target, centroid, dists, counts, reps = build_start(degree, args.extra, args.first_row, args.spacing)
+        if args.hex_centre is None:
+            z, target, centroid, dists, counts, reps = build_start(degree, args.extra, args.first_row, args.spacing)
+        else:
+            z, target, centroid, dists, counts, reps = build_start_hex(
+                degree, args.extra, args.first_row, args.spacing, args.hex_centre
+            )
         bary = reps * reps
         points = [row[1:] for row in bary]
         if centroid:
@@ -283,6 +364,7 @@ def main():
     command = "python code/triangle_ring_start.py " + shlex.join(
         ["--degree", str(degree), "--extra", str(args.extra)]
         + (["--symmetry", symmetry] if symmetry != "chiral" else [])
+        + (["--hex-centre", str(args.hex_centre)] if args.hex_centre is not None else [])
         + ["--first-row", str(args.first_row),
          "--spacing", str(args.spacing)]
     )

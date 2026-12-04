@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-64-715-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-64-715-PI-MPC.json",
+ "domain": "triangle",
+ "degree": 64,
+ "points": 715,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "af75ff9a9901fd43",
+ "stored": {
+  "res_bound": 4.421909379307163e-14,
+  "res_ok": true,
+  "margin_exact": 0.0010324226787416617,
+  "minw_exact": 8.477618529115117e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.677533241070678e-28,
+  "kratio": 0.6667072806087415,
+  "mode": "sym3+dw-centre",
+  "equations": 954,
+  "unknowns": 954,
+  "dist": 3.8593056932191554e-12,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 239.55,
+ "ok_stored": true,
+ "ok_exist": true
+}
