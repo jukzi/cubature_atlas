@@ -30,7 +30,7 @@ class FrontendTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"Script #{idx} syntax error:\n{proc.stderr}")
 
-    def test_efficiency_counts_use_smallest_rule_exact_to_requested_degree(self):
+    def test_efficiency_counts_use_smallest_rule_of_exactly_that_degree(self):
         node = shutil.which("node")
         if not node:
             self.skipTest("node not installed")
@@ -45,7 +45,7 @@ const EFF_FAMILIES = {test: {rules: {square: [
 ]}}};
 """ + helper + """
 const result = efficiencyCounts('test');
-if (JSON.stringify(result) !== JSON.stringify([8, 8, 8, 8, 8, null])) {
+if (JSON.stringify(result) !== JSON.stringify([null, null, 9, null, 8, null])) {
   throw Error(JSON.stringify(result));
 }
 """
