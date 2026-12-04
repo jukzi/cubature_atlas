@@ -2489,7 +2489,6 @@ def _krawczyk(par, n, exact, tries):
         vr = up((Ar @ rz) * g + M * TINY)
         del Ar
         row = np.empty(M)
-        widths = np.empty(M)
         for s in range(0, M, ROW_BLOCK):
             e = min(s + ROW_BLOCK, M)
             Cb = C[s:e]
@@ -2507,19 +2506,12 @@ def _krawczyk(par, n, exact, tries):
             # width of the Jacobian over the box
             wid = up((aCb @ vr) * g + M * TINY)
             row[s:e] = up(up(up(b + sub) + prod) + wid)
-            widths[s:e] = wid
             del Bm, aCb
         del Am
         K = up(up(np.abs(CGm) + CGr) + row)
         last = float(np.max(K) / r)
         if np.all(K < r):
             return dict(proved=True, r=r, ru=ru, kratio=last)
-        # The width term alone already reaches r in some row. It is |C| (Ar rz) with rz = r, and the radius Ar
-        # of the Jacobian enclosure does not shrink when the box grows (the Taylor forms have nonnegative
-        # coefficients in the box radii), so wid / r does not shrink either: every larger box fails as well.
-        if np.any(widths >= r):
-            return dict(proved=False, reason="Krawczyk test not satisfied (max |K|/r = %.3g, Jacobian width over the box too large)" % last,
-                        kratio=last, width_bound=True)
     return dict(proved=False, reason="Krawczyk test not satisfied (max |K|/r = %.3g)" % last, kratio=last)
 
 
@@ -2662,14 +2654,7 @@ def prove(dom, n, X, W, Xq, zero_tol):
                  and not dw_applies(par))
         # With the exact retry available, the first pass tries only the first box size: every proof so far
         # succeeded there, and each further size costs a Jacobian enclosure over the box.
-        # On the simplex a failed pass is followed by the pass around a double-word centre below, which takes the
-        # Jacobian at the centre as preconditioner; the repetition with that Jacobian around the float centre is
-        # then only needed if the double-word pass fails as well.
-        dw_next = dom not in BOX and exact_centre_applies(par)
-        if retry:
-            k = krawczyk(par, n, exact, tries=(1.5,), rerun=False)
-        else:
-            k = krawczyk(par, n, exact, rerun=not dw_next)
+        k = krawczyk(par, n, exact, tries=(1.5,), rerun=False) if retry else krawczyk(par, n, exact)
         if retry and not k["proved"] and "kratio" in k:
             # Retry the same enclosure test with exact residuals during refinement and at the centre.
             # The refinement goes on from the centre of the first pass (that saves exact residuals, which
@@ -2679,18 +2664,12 @@ def prove(dom, n, X, W, Xq, zero_tol):
             refine(par, n, exact)
             shift = float(up(np.max(np.abs(par.u0 - initial_centre)) * (1 + 1e-6) + 1e-300))
             k = krawczyk(par, n, exact)
-        if not k["proved"] and "kratio" in k and dw_next:
+        if not k["proved"] and "kratio" in k and dom not in BOX and exact_centre_applies(par):
             # retry around a double-word centre (refine_low); the proven rule then lies within |u_lo| + r of u0
-            float_centre = (par.u0, par.u_lo, par.centre_enc, shift)
             shift = float(up(shift + refine_low(par, n)))
             k = krawczyk(par, n, exact)
             if k["proved"]:
                 mode = mode + "+dw-centre"
-            else:
-                # the repetition of the first pass with the Jacobian at the float centre as preconditioner
-                par.u0, par.u_lo, par.centre_enc, shift = float_centre
-                par.j_pre = None
-                k = krawczyk(par, n, exact)
         k["mode"] = mode
         k["equations"] = M
         k["unknowns"] = q
