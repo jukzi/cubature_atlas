@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24037245.svg)](https://doi.org/10.5281/zenodo.24037245)
 
-**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects the answers for the interval, triangle, square, tetrahedron and cube — complete for every degree from 1 to 30 and extended far beyond: 383 rules of its own up to degree 117 (square), 103 (triangle), 75 (cube) and 47 (tetrahedron), plus 400 published rules for comparison. Every rule has positive weights, and **every rule comes with a computer-assisted proof**.
+**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects the answers for triangle, square, tetrahedron and cube for many degrees. Every rule comes with a computer-assisted proof.
 
 **→ Explore it on the website: <https://jukzi.github.io/cubature_atlas/>** (interactive viewer, tables, charts, downloads)
 
