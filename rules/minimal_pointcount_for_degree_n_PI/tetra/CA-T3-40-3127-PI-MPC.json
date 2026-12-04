@@ -17,7 +17,7 @@
       40002,
       40003
     ],
-    "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 40 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-40-3799-PI-MPC.json --group s4 --seed 40001 --order yield --max-steps 44 --tries 10 --iterations 60 --seconds 3600 --out tetra40_s1 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 40 tetra40_s1/tetra-d40-n3387-s40001.npy --group s4 --seed 40002 --order yield --max-steps 10 --tries 10 --iterations 60 --seconds 3600 --l2 --out tetra40_s2 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 40 tetra40_s2/tetra-d40-n3257-s40002-l2.npy --group s4 --seed 40003 --order linear --max-steps 50 --tries 10 --iterations 60 --seconds 3600 --l2 --out tetra40_s3"
+    "command": "git checkout e3b8647ff118bf985278fe6b605f500f7efa771a -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-40-3799-PI-MPC.json && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 40 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-40-3799-PI-MPC.json --group s4 --seed 40001 --order yield --max-steps 44 --tries 10 --iterations 60 --seconds 3600 --out tetra40_s1 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 40 tetra40_s1/tetra-d40-n3387-s40001.npy --group s4 --seed 40002 --order yield --max-steps 10 --tries 10 --iterations 60 --seconds 3600 --l2 --out tetra40_s2 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_orbit_chain.py 40 tetra40_s2/tetra-d40-n3257-s40002-l2.npy --group s4 --seed 40003 --order linear --max-steps 50 --tries 10 --iterations 60 --seconds 3600 --l2 --out tetra40_s3"
   },
   "nodes": [
     [

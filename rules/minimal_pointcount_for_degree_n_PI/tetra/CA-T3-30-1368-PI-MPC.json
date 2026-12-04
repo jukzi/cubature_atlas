@@ -8225,6 +8225,6 @@
  "reproduce": {
   "script": "code/sym_elim.py",
   "seed": 6303,
-  "command": "mkdir -p out30 && python3 -c \"import json,numpy as np;r=json.load(open('rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-30-1369-PI-MPC.json'));np.save('out30/start.npy',np.c_[np.array(r['nodes']),np.array(r['weights'])])\" && cd code && MI=40 NCAND=8 EXTTOL=1e-5 EXTIT=150 python3 sym_elim.py c1 30 2400 6303 ../out30/start.npy --out ../out30"
+  "command": "git checkout e3b8647ff118bf985278fe6b605f500f7efa771a -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-30-1369-PI-MPC.json && mkdir -p out30 && python3 -c \"import json,numpy as np;r=json.load(open('rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-30-1369-PI-MPC.json'));np.save('out30/start.npy',np.c_[np.array(r['nodes']),np.array(r['weights'])])\" && cd code && MI=40 NCAND=8 EXTTOL=1e-5 EXTIT=150 python3 sym_elim.py c1 30 2400 6303 ../out30/start.npy --out ../out30"
  }
 }
