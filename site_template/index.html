@@ -168,7 +168,7 @@ summary{padding:12px 16px;cursor:pointer;font-weight:600}
 .plist{padding:0 16px 16px}
 pre{margin:8px 0 0;max-height:360px;overflow:auto;font:400 12.5px/1.5 var(--f-mono);background:var(--code-bg);border:1px solid var(--soft);padding:12px;border-radius:8px;tab-size:4}
 pre.pts{white-space:pre}
-.exsurf{max-width:640px;margin:0 auto 16px}.exsel{margin-top:8px}sup.dag{color:var(--s-sym);cursor:help;margin-left:2px}td .mk{display:inline-block;width:0;overflow:visible;white-space:nowrap;text-align:left;font-weight:400}td .oq,.sbtn .oq{display:inline-block;margin-left:3px;cursor:pointer;font-size:11px;line-height:1;color:var(--accent)}td .oq.star,.sbtn .oq.star{color:#e0a100;font-size:12px}#tbl td:last-child,#tbl th:last-child{padding-right:22px}td .oq:focus-visible,.sbtn .oq:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:3px}
+.exsurf{max-width:640px;margin:0 auto 16px}.exsel{margin-top:8px}sup.dag{color:var(--s-sym);cursor:help;margin-left:2px}td .mk{display:inline-block;width:0;overflow:visible;white-space:nowrap;text-align:left;font-weight:400}td .oq,.sbtn .oq{display:inline-block;margin-left:3px;cursor:pointer;font-size:11px;line-height:1;color:var(--accent)}td .oq.star,.sbtn .oq.star{color:#e0a100;font-size:12px}#tbl td:last-child,#tbl th:last-child{padding-right:22px}#tbl td a.rl{color:inherit;text-decoration:none}#tbl td a.rl:hover,#tbl td a.rl:focus-visible{text-decoration:underline}td .oq:focus-visible,.sbtn .oq:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:3px}
 .viewer,.exfig{position:relative}.figtag{position:absolute;top:8px;left:8px;font:600 11px var(--f-mono);letter-spacing:.06em;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:2px 7px;z-index:2;pointer-events:none}.figtag.fi{position:static;display:inline-block;margin-bottom:8px}
 .exgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
 .fnbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -330,9 +330,9 @@ function famRule(k,dom,n){var x=famOf(k),b=null;if(!x)return null;(x.f.rules[dom
   ATLAS.families.slice().sort(function(a,b){return ORDER[a.role]-ORDER[b.role];}).forEach(function(f){var R=f.rules||{};
     if(f.role==='pi'){Object.keys(R).forEach(function(d){for(var n=1;n<=MAXN;n++){var b=null;
       R[d].forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n||(r.n===b.n&&r.deg===n&&b.deg!==n)))b=r;});
-      if(b){DATA[d][n]={n:b.n,src:b.origin==='gauss_legendre'?'found':b.origin,pts:b.pts,id:b.id,url:b.url,iv:b.iv,method:b.method,sym:b.sym};if(b.cert&&b.deg===n)CERT[d][n]=b.cert;}}});}
+      if(b){DATA[d][n]={n:b.n,src:b.origin==='gauss_legendre'?'found':b.origin,pts:b.pts,id:b.id,url:b.url,iv:b.iv,method:b.method,sym:b.sym,rdeg:b.deg};if(b.cert&&b.deg===n)CERT[d][n]=b.cert;}}});}
     else if(f.role==='po'){Object.keys(R).forEach(function(d){OUTR[d]={};for(var n=1;n<=MAXN;n++){var b=null;
-        R[d].forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n))b=r;});var pi=DATA[d]&&DATA[d][n];if(b&&(!pi||b.n<pi.n)){OUTR[d][n]={n:b.n,pts:b.pts,deg:n,id:b.id,url:b.url,po:true,sym:b.sym};if(b.cert&&b.deg===n){OUTC[d]=OUTC[d]||{};OUTC[d][n]=b.cert;}}}});
+        R[d].forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n))b=r;});var pi=DATA[d]&&DATA[d][n];if(b&&(!pi||b.n<pi.n)){OUTR[d][n]={n:b.n,pts:b.pts,deg:n,rdeg:b.deg,id:b.id,url:b.url,po:true,sym:b.sym};if(b.cert&&b.deg===n){OUTC[d]=OUTC[d]||{};OUTC[d][n]=b.cert;}}}});
       var S=f.searched_degrees||{},doms={};Object.keys(S).concat(Object.keys(R)).forEach(function(d){doms[d]=1;});
       Object.keys(doms).forEach(function(d){OUT[d]=[];for(var n=1;n<=MAXN;n++){var v=null,o=OUTR[d]&&OUTR[d][n],pi=DATA[d]&&DATA[d][n];
         if(o)v=o.n;else if(S[d]&&n>=S[d][0]&&n<=S[d][1]&&pi)v=pi.n;OUT[d].push(v);}});}
@@ -595,6 +595,13 @@ function symSup(s,refs){if(!s)return '<sup class="symx" title="'+escA(t('grpBtn'
   return '<sup class="oq symx" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('grpBtn'))+'" data-tip="'+escA(tip)+'">'+s[0]+'</sup>';}
 function litSymSup(c,i){return symSup(c.sym[i],c.symRefs[i]);}
 function poSym(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n];return o?o.sym:(p?p.sym:null);}
+/* Table 1 shows a node count only where a rule of exactly that degree gives it: a count taken over from a rule of higher degree (which also
+   integrates degree n exactly) leaves the cell empty. A shown count links to its rule file (new tab). Static literature counts without stored
+   points have no degree, they are the smallest count of degree >= n, so there the count counts as taken over when the next degree has the same. */
+function rlink(v,url){return url?'<a class="rl" href="'+escA(url)+'" target="_blank" rel="noopener">'+fmt(v)+'</a>':fmt(v);}
+function poOwn(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n],r=o||p;return r&&r.rdeg===n?r:null;}
+function litOwn(lit,i){var r=lit.rules[i],v=lit.arr[i];if(v==null)return {show:false};if(r)return {show:r.deg===i+1,url:r.url};return {show:!(i+1<lit.arr.length&&lit.arr[i+1]===v)};}
+function famCell(k,dom,n,low){var fr=famRule(k,dom,n);if(!fr)return '–';if(fr.deg!==n)return '';return rlink(fr.n,fr.url)+starCell(fr.n,low,n);}
 function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.dom==='interval',FK=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return x.k;}),FH=FK.map(function(k){return [k,k];});
   var po=d.cols.filter(function(c){return c.k==='out';})[0],lit=d.cols.filter(function(c){return c.k==='lit';})[0];
   var heads=[['colN',null]];
@@ -607,20 +614,21 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
   document.querySelectorAll('#tbl th.pick').forEach(function(th){th.onclick=function(e){if(e.target.closest&&e.target.closest('a'))return;st.src=th.getAttribute('data-src');viewer();table();drawEx();exChart();};});
   $('#tcap1').textContent=t('tabW')+' 1: '+t('tab1')+' – '+d.lab[LANG];  var tb=$('#tbl tbody');tb.innerHTML='';$('#tbl').style.width=iv?'auto':'';$('#tbl').style.minWidth=iv?'260px':'';
   for(var n=1;n<=MX();n++){var i=n-1,tr=document.createElement('tr');tr.className='sel-row';tr.setAttribute('aria-selected',n===st.n);
-    var dl=f[i]==null?null:f[i]-d.abz[i];var dtxt=dl==null?'–':(dl>0?'+'+dl:(dl===0?'0':String(dl).replace('-','−')));
+    var piOwn=f[i]!=null&&!iv&&DATA[st.dom][n].rdeg===n,dl=f[i]==null?null:f[i]-d.abz[i];var dtxt=dl==null?'–':(dl>0?'+'+dl:(dl===0?'0':String(dl).replace('-','−')));
     var cells='<td>'+n+'</td>';
     /* trophy: the fewest nodes of the row among N_Lit, N_PI and N_PO; on a tie the first of these wins */
     var tt0=trophyOf(i),tw=tt0.tw,tv=tt0.tv;
     /* smiley: in front of the trophy when the rule with the fewest nodes has at most the counting value Z nodes */
     var TR=function(k){return trHtml(k,i,tt0);};
-    if(!iv){cells+='<td class="dim">'+fmt(d.low[i])+'</td><td class="dim">'+asymMark(st.dom,d.abz[i])+fmt(d.abz[i])+'</td>';if(po)cells+='<td class="dim">'+(po.arr[i]==null?'–':TR('out')+isoMark(st.dom,n,'PO')+fmt(po.arr[i])+symSup(poSym(st.dom,n))+starCell(po.arr[i],d.low[i],n))+'</td>';}
-    if(iv){['gauss','lob','cc','nc'].concat(FK).forEach(function(k){var sv=seriesOf('interval',k)[i];cells+='<td class="'+(st.src===k?'selcol':'')+'">'+(sv==null?'–':fmt(sv)+starCell(sv,d.low[i],n))+'</td>';});}
+    if(!iv){cells+='<td class="dim">'+fmt(d.low[i])+'</td><td class="dim">'+asymMark(st.dom,d.abz[i])+fmt(d.abz[i])+'</td>';if(po){var pr=poOwn(st.dom,n);cells+='<td class="dim">'+(po.arr[i]==null?'–':(!pr?'':TR('out')+isoMark(st.dom,n,'PO')+rlink(po.arr[i],pr.url)+symSup(poSym(st.dom,n))+starCell(po.arr[i],d.low[i],n)))+'</td>';}}
+    if(iv){['gauss','lob','cc','nc'].concat(FK).forEach(function(k){var sv=seriesOf('interval',k)[i];cells+='<td class="'+(st.src===k?'selcol':'')+'">'+(isF(k)?famCell(k,'interval',n,d.low[i]):(sv==null?'–':fmt(sv)+starCell(sv,d.low[i],n)))+'</td>';});}
     else if(f[i]==null){cells+='<td class="found dim">–</td>';}
-    else{var mk=optStar(f[i],d.low[i],n)+flag(st.dom,n)+oqMark(st.dom,n)+methMark(st.dom,n);cells+='<td class="found">'+TR('found')+isoMark(st.dom,n,'PI')+fmt(f[i])+symSup(DATA[st.dom][n]&&DATA[st.dom][n].sym)+(mk?'<span class="mk">'+mk+'</span>':'')+'</td>';}
-    if(!iv){cells+='<td class="'+(dl==null?'dim':(dl<=0?'delta-ok':'delta-up'))+'">'+dtxt+'</td>';
-      if(lit)cells+='<td class="dim litn">'+(lit.arr[i]==null?'–':TR('lit')+fmt(lit.arr[i])+litSymSup(lit,i)+'<span class="mk">'+optStar(lit.arr[i],d.low[i],n)+'<span class="ml">'+cite.apply(null,lit.src[i])+'</span></span>')+'</td>';
-      FK.forEach(function(k){var sv=seriesOf(st.dom,k)[i];cells+='<td class="dim">'+(sv==null?'–':fmt(sv)+starCell(sv,d.low[i],n))+'</td>';});cells+='<td class="dim">'+fmt(d.gauss[i])+starCell(d.gauss[i],d.low[i],n)+'</td>';}
-    tr.innerHTML=cells;(function(nn){tr.onclick=function(){setDeg(nn);};})(n);tb.appendChild(tr);}
+    else if(DATA[st.dom][n].rdeg!==n){cells+='<td class="found dim"></td>';}
+    else{var mk=optStar(f[i],d.low[i],n)+flag(st.dom,n)+oqMark(st.dom,n)+methMark(st.dom,n);cells+='<td class="found">'+TR('found')+isoMark(st.dom,n,'PI')+rlink(f[i],DATA[st.dom][n].url)+symSup(DATA[st.dom][n]&&DATA[st.dom][n].sym)+(mk?'<span class="mk">'+mk+'</span>':'')+'</td>';}
+    if(!iv){cells+='<td class="'+(dl==null||!piOwn?'dim':(dl<=0?'delta-ok':'delta-up'))+'">'+(dl!=null&&!piOwn?'':dtxt)+'</td>';
+      if(lit){var lo=litOwn(lit,i);cells+='<td class="dim litn">'+(lit.arr[i]==null?'–':!lo.show?'':TR('lit')+rlink(lit.arr[i],lo.url)+litSymSup(lit,i)+'<span class="mk">'+optStar(lit.arr[i],d.low[i],n)+'<span class="ml">'+cite.apply(null,lit.src[i])+'</span></span>')+'</td>';}
+      FK.forEach(function(k){cells+='<td class="dim">'+famCell(k,st.dom,n,d.low[i])+'</td>';});cells+='<td class="dim">'+fmt(d.gauss[i])+starCell(d.gauss[i],d.low[i],n)+'</td>';}
+    tr.innerHTML=cells;(function(nn){tr.onclick=function(e){if(e.target.closest&&e.target.closest('a'))return;setDeg(nn);};})(n);tb.appendChild(tr);}
   if(!iv){var ci=-1,pos=0;heads.forEach(function(h){if(h[1]===st.src)ci=pos;pos+=1;});if(ci>=0){var wd=1;Array.prototype.forEach.call(tb.rows,function(row){for(var q=0;q<wd;q++)if(row.cells[ci+q])row.cells[ci+q].classList.add('selcol');});}}
   /* literature column: citations sit in a zero-width span right of the number; reserve their width as padding */
   var lw=0;document.querySelectorAll('#tbl td.litn .mk').forEach(function(m){var w=0;Array.prototype.forEach.call(m.children,function(c){w+=c.getBoundingClientRect().width+4;});lw=Math.max(lw,w);});
