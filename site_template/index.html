@@ -114,6 +114,11 @@ canvas.cv{width:100%;aspect-ratio:1/1;max-height:640px;display:block;background:
 .slider{display:flex;flex-direction:column;gap:6px}
 .slider output{font:500 40px/1 var(--f-display)}
 input[type=range]{width:100%;accent-color:var(--accent)}
+.degstep{display:grid;grid-template-columns:auto auto minmax(3ch,1fr) auto auto;align-items:center;gap:6px}
+.degstep>output,.degstep>b{text-align:center;font-variant-numeric:tabular-nums}
+.degstep .btn{padding:4px 0;min-width:3.2em;font-family:var(--f-mono)}
+.degstep .btn:disabled{opacity:.35;cursor:default}
+.degstep.sm .btn{font-size:13px;padding:2px 0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .figbox{position:relative}
 .figbox.zoomed{overflow:hidden}
@@ -216,7 +221,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
     <div class="ntip" id="ntip" role="status" aria-live="polite"></div></div>
     <div class="ctl">
       <div class="btns" id="srcbtns"></div>
-      <div class="slider"><label for="deg" class="eyebrow" data-i="degree"></label><output id="degout" for="deg">9</output>
+      <div class="slider"><label for="deg" class="eyebrow" data-i="degree"></label><div class="degstep"><button type="button" class="btn" data-step="-2" aria-label="-2">−2</button><button type="button" class="btn" data-step="-1" aria-label="-1">−1</button><output id="degout" for="deg">9</output><button type="button" class="btn" data-step="1" aria-label="+1">+1</button><button type="button" class="btn" data-step="2" aria-label="+2">+2</button></div>
         <input type="range" id="deg" min="1" max="30" value="9"></div>
       <div class="facts" id="rfacts" style="grid-template-columns:repeat(4,1fr);margin:0"></div>
       <div><svg id="whist" class="whist" viewBox="0 0 300 80" role="img" aria-label="Weights"></svg>
@@ -277,7 +282,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <div class="btns" style="margin-top:8px"><button class="btn" id="b-exauto" aria-pressed="true" data-i="rotate"></button></div><p class="sub" id="excap" style="margin:8px 0 0;font-size:13px"></p></div>
     <div class="panel">
       <div class="figtag fi" data-i="figD"></div>
-      <div class="slider" style="margin-bottom:8px"><label for="deg2" class="eyebrow" data-i="degree"></label> <b id="deg2out" style="font:600 15px var(--f-mono);margin-left:8px"></b>
+      <div class="slider" style="margin-bottom:8px"><label for="deg2" class="eyebrow" data-i="degree"></label><div class="degstep sm"><button type="button" class="btn" data-step="-2" aria-label="-2">−2</button><button type="button" class="btn" data-step="-1" aria-label="-1">−1</button><b id="deg2out" style="font:600 15px var(--f-mono)"></b><button type="button" class="btn" data-step="1" aria-label="+1">+1</button><button type="button" class="btn" data-step="2" aria-label="+2">+2</button></div>
         <input type="range" id="deg2" min="1" max="30" value="9"></div>
       <div class="figbox" id="fbD" data-fig="figD"><span class="fslabel"></span><svg id="exchart" class="ch" viewBox="0 0 560 360" role="img"></svg><div class="ctip" id="ctipD"></div></div>
       <div class="btns" style="margin:4px 0 8px"><button class="btn" id="b-sub" aria-pressed="true" data-i="subBtn"></button></div>
@@ -894,7 +899,7 @@ function renderPtxt(){var r=viewRule(),d=DOM[st.dom];if(!r){$('#ptxt').textConte
   $('#ptxt').textContent=formatRule(r,d,expFmt);
   ptxtDirty=false;}
 $('#plist').addEventListener('toggle',function(){if(this.open&&ptxtDirty)renderPtxt();});
-function viewer(){clearHover();srcButtons();figTitles();var r=viewRule(),d=DOM[st.dom];if(r&&r.url&&r.id){var ra=document.createElement('a');ra.href=r.url;ra.textContent=r.id;$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=st.n;$('#deg').value=st.n;$('#deg2').value=st.n;$('#deg2out').textContent=st.n;
+function viewer(){degSteps();clearHover();srcButtons();figTitles();var r=viewRule(),d=DOM[st.dom];if(r&&r.url&&r.id){var ra=document.createElement('a');ra.href=r.url;ra.textContent=r.id;$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=st.n;$('#deg').value=st.n;$('#deg2').value=st.n;$('#deg2out').textContent=st.n;
   if(!r){$('#dancenote').textContent='';$('#rfacts').innerHTML=rowFacts(null);$('#whist').innerHTML='';$('#ptxt').textContent='';ptxtDirty=false;if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;return;}
   $('#dancenote').textContent=t(d.dim===1?'danceNote1':(d.dim===3?'danceNote3':'danceNote')).replace('{n}',r.deg||st.n).replace('{N}',r.n);$('#degout').textContent=st.n;$('#deg').value=st.n;$('#deg2').value=st.n;$('#deg2out').textContent=st.n;
   $('#rfacts').innerHTML=rowFacts(r);
@@ -1698,6 +1703,9 @@ function toggle(id,key){var b=$(id);b.onclick=function(){st[key]=!st[key];b.setA
 toggle('#b-dance','dance');$('#b-dance').addEventListener('click',function(){$('#dancenote').style.display=st.dance?'':'none';});toggle('#b-auto','auto');toggle('#b-size','size');toggle('#b-edge','edge');toggle('#b-cells','cells');toggle('#b-persp','persp');toggle('#b-pack','pack');toggle('#b-equi','equi');$('#b-equi').addEventListener('click',function(){if(visC)drawEx();else dirtyC=true;});toggle('#b-trig','trig');
 $('#b-trig').addEventListener('click',function(){if(visC)drawEx();else dirtyC=true;});
 function setDeg(n){st.n=n;viewer();tableSelect();chart();exChart(true);}
+function degClamp(n){return Math.max(1,Math.min(MX(),n));}
+function degSteps(){document.querySelectorAll('.degstep button[data-step]').forEach(function(b){b.disabled=degClamp(st.n+(+b.dataset.step))===st.n;});}
+document.querySelectorAll('.degstep button[data-step]').forEach(function(b){b.onclick=function(){var n=degClamp(st.n+(+b.dataset.step));if(n!==st.n)setDeg(n);};});
 $('#deg').oninput=function(){setDeg(+this.value);};$('#deg2').oninput=function(){setDeg(+this.value);};
 Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'),function(i){i.onchange=function(){st.mode=i.value;chart();};});
 function copyFrom(src,msgEl){var txt=src.textContent,done=function(ok){if(msgEl)msgEl.textContent=ok?t('copied'):t('copyFail');};
