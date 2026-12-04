@@ -127,7 +127,7 @@
   "tab2": "Proofs",
   "srcGaussL": "Gauss–Legendre",
   "srcOutB": "Numerical search PO",
-  "srcInfoOut": "PO: positive weights, nodes may lie outside the domain. Found by the numerical search of this page; where the search found nothing smaller than PI, this is the PI rule.",
+  "srcInfoOut": "PO: positive weights, nodes may lie outside the domain. Found by the numerical search of this page; shown only where it has fewer nodes than the PI rule.",
   "srcInfoOutNone": "No PO search has been run for degree {n} yet.",
   "symTip": "Fully symmetric rule (Oh/Td); the interval proof uses the symmetry-reduced system",
   "srcSymC": "Fully symmetric rule (Oh/Td), not yet proven",

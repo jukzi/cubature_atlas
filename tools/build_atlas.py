@@ -749,7 +749,7 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
                 entry["pts"] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
             rules.setdefault(r["domain"], []).append(entry)
         out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references") if k in f} |
-                     {"quality": f.get("quality"), "searched_degrees": f.get("searched_degrees", {}), "rules": rules})
+                     {"quality": f.get("quality"), "rules": rules})
     pre = "" if lang == "en" else "../"
     links = {"repo": REPO_URL, "data": pre + "data/atlas.json",
              "zip": pre + "downloads/cubature_atlas_rules.zip"}
