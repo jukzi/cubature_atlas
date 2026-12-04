@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24037245.svg)](https://doi.org/10.5281/zenodo.24037245)
 
-**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects the answers for the interval, triangle, square, tetrahedron and cube — complete for every degree from 1 to 30 and continuously extended to higher degrees. Every rule has positive weights, and **every rule comes with a computer-assisted proof**.
+**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects the answers for the interval, triangle, square, tetrahedron and cube — complete for every degree from 1 to 30 and extended far beyond: 383 rules of its own up to degree 117 (square), 103 (triangle), 75 (cube) and 47 (tetrahedron), plus 400 published rules for comparison. Every rule has positive weights, and **every rule comes with a computer-assisted proof**.
 
 **→ Explore it on the website: <https://jukzi.github.io/cubature_atlas/>** (interactive viewer, tables, charts, downloads)
 
@@ -29,11 +29,11 @@ In one dimension the answer has been known since Gauss. On triangles, squares, t
 
 ## What makes this atlas different
 
-**Complete.** All 5 domains × degrees 1–30 (150 core cells, shown in the charts below) are filled, and the atlas continues to higher degrees with hundreds of proven rules in total.
+**Complete.** All 5 domains × degrees 1–30 (150 core cells, shown in the charts below) are filled, and the atlas continues to higher degrees: 783 proven rules in total.
 
 **Proven, not just computed.** Floating-point searches can be wrong in the last digits, or worse. Here every rule is checked with interval arithmetic: the proof shows that an *exact* rule, with positive weights and with its nodes where the file says they are, exists within about 10<sup>-10</sup> of the stored numbers (`tools/verify_rigorous.py`). A rule without such a proof is not accepted.
 
-**Smaller than the published rules, and never larger.** In 100 of the 150 cells there is a published rule to compare with (Xiao–Gimbutas, and the fully symmetric rules of Witherden–Vincent, Jaśkowiec–Sukumar and Diallo–Worku). The atlas matches it everywhere and **needs fewer nodes in 78 of these cells**: for example, degree 20 on the tetrahedron takes 446 nodes instead of 552.
+**Mostly smaller than the published rules.** In 120 of the 150 cells there is a published rule to compare with (Xiao–Gimbutas, Chuluunbaatar et al., and the fully symmetric rules of Witherden–Vincent, Jaśkowiec–Sukumar and Diallo–Worku). The atlas **needs fewer nodes in 54 of these cells** and the same number in 63; in three cells (tetrahedron degrees 17, 19 and 20) the rules of Chuluunbaatar et al. are smaller. For example, degree 20 on the cube takes 440 nodes instead of 476.
 
 **Often provably optimal.** In **54 cells** the number of nodes equals a proven lower bound, so no rule with positive weights can do better.
 
@@ -53,10 +53,10 @@ A natural yardstick is the **counting value Z**: the number of equations divided
 
 | Degree 20 | Atlas | best published | tensor-product Gauss |
 |---|---:|---:|---:|
-| Triangle | 78 | 79 | 121 |
-| Square | 77 | 81 | 121 |
-| Tetrahedron | 446 | 552 | 1331 |
-| Cube | 440 | 495 | 1331 |
+| Triangle | 78 | 78 | 121 |
+| Square | 77 | 78 | 121 |
+| Tetrahedron | 445 | 441 | 1331 |
+| Cube | 440 | 476 | 1331 |
 
 ### Sometimes the best rule steps outside
 
