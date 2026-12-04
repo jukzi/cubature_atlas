@@ -96,6 +96,116 @@ def ring_points(d, orbits):
     return pts
 
 
+def ring_points_full(d, count):
+    """All sphere points of one ring: count points equally spaced in arc length around the whole ring,
+    the first at the ring corner next to vertex 2 (s_1 = s_3 = sin d). That corner lies on the mirror
+    axis lambda_1 = lambda_3 of the symmetry "central", so the set is mirror symmetric."""
+    t = math.tan(d)
+    phi0 = math.asin(min(t, 1.0 / math.sqrt(2.0)))
+    width = math.pi / 2.0 - 2.0 * phi0
+    pts = []
+    for j in range(count):
+        pos = 3.0 * j / count
+        side = int(math.floor(pos + 1e-12))
+        if side > 2:
+            side = 2
+        u = pos - side
+        phi = phi0 + width * u
+        base = np.array([math.sin(d), math.cos(d) * math.cos(phi), math.cos(d) * math.sin(phi)])
+        pts.append(np.roll(base, side))
+    return pts
+
+
+def build_start_points(degree, extra=0, first_row=0.75, spacing=0.96):
+    """Start for the symmetries central (C2) and none: exactly N = Z + extra nodes.
+
+    The centroid is taken if N = 1 mod 3 (as for C3); the other N nodes are shared out among the rings
+    in proportion to the ring length (largest remainder), equally spaced on each ring.
+    Return (Z, N, centroid, ring distances, nodes per ring, barycentric nodes)."""
+    z = cg.counting_value("simplex", 2, degree)
+    target = z + extra
+    centroid = 1 if target % 3 == 1 else 0
+    dists = ring_distances(degree, first_row, spacing)
+    lengths = [ring_side_length(d) for d in dists]
+    counts = apportion(target - centroid, lengths)
+    bary = []
+    for d, m in zip(dists, counts):
+        for p in ring_points_full(d, int(m)):
+            bary.append(p * p)
+    if centroid:
+        bary.append(np.array([1.0, 1.0, 1.0]) / 3.0)
+    return z, target, centroid, dists, counts, np.array(bary)
+
+
+def axis_point(theta):
+    """Barycentric point on the mirror axis lambda_1 = lambda_3 at angle theta (0: edge midpoint, pi/2: vertex 2)."""
+    s = np.array([math.cos(theta) / math.sqrt(2.0), math.sin(theta), math.cos(theta) / math.sqrt(2.0)])
+    return s * s
+
+
+def build_start_central(degree, num_equations, extra=0, first_row=0.75, spacing=0.96):
+    """Start for the mirror symmetry central (lambda_1 <-> lambda_3) with exactly N = Z + extra nodes.
+
+    A pair of mirror images has 3 unknowns, a node on the axis 2. N nodes with a nodes on the axis
+    have 3 N / 2 + a / 2 unknowns, so at N = Z the rule needs a >= 2 M_G - 3 N axis nodes (about n / 2).
+    Rings as for C3, each with an even count, so both points where it crosses the axis are nodes
+    (if a is smaller, the innermost rings get an odd count and keep only the crossing at the corner);
+    the centroid if needed for the parity; the remaining axis nodes go one by one into the middle of
+    the largest gap between axis nodes (in the angle along the axis). The pairs are shared out among the
+    rings in proportion to the ring length (largest remainder).
+    Return (Z, N, centroid, ring distances, nodes per ring, barycentric nodes)."""
+    z = cg.counting_value("simplex", 2, degree)
+    target = z + extra
+    axis = max(0, 2 * num_equations - 3 * target)
+    if (target - axis) % 2 == 1:
+        axis = axis + 1
+    dists = ring_distances(degree, first_row, spacing)
+    rings = len(dists)
+    centroid = 1 if (axis - 2 * rings) % 2 == 1 else 0
+    free = axis - 2 * rings - centroid
+    odd = 0
+    if free < 0:
+        odd = -free
+        free = 0
+    lengths = [ring_side_length(d) for d in dists]
+    pairs_total = (target - axis) // 2
+    # each ring already holds its axis crossings; the pairs are the other nodes
+    pairs = apportion(pairs_total, lengths)
+    counts = []
+    bary = []
+    thetas = []
+    for k, (d, p) in enumerate(zip(dists, pairs)):
+        keep_far = k < rings - odd
+        m = 2 * int(p) + (2 if keep_far else 1)
+        counts.append(m)
+        for q in ring_points_full(d, m):
+            bary.append(q * q)
+        thetas.append(math.acos(min(1.0, math.sqrt(2.0) * math.sin(d))))
+        if keep_far:
+            thetas.append(d)
+    if centroid:
+        bary.append(np.array([1.0, 1.0, 1.0]) / 3.0)
+        thetas.append(math.asin(1.0 / math.sqrt(3.0)))
+    for _ in range(free):
+        grid = sorted([0.0] + thetas + [math.pi / 2.0])
+        gaps = np.diff(grid)
+        j = int(np.argmax(gaps))
+        theta = 0.5 * (grid[j] + grid[j + 1])
+        thetas.append(theta)
+        bary.append(axis_point(theta))
+    return z, target, centroid, dists, counts, np.array(bary)
+
+
+def representatives(bary, symmetry):
+    """One start point (lambda_2, lambda_3) per orbit of the symmetry central (lambda_1 <-> lambda_3) or none."""
+    out = []
+    for lam in bary:
+        if symmetry == "central" and lam[0] < lam[2] - 1e-12:
+            continue
+        out.append(np.array([lam[1], lam[2]]))
+    return out
+
+
 def start_nodes(bary, centroid):
     """All start nodes (lambda_2, lambda_3), the C3 images of every representative."""
     out = []
@@ -129,6 +239,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--degree", type=int, required=True)
     parser.add_argument("--extra", type=int, default=0, help="target N = Z + extra (rounded up to a C3 count)")
+    parser.add_argument("--symmetry", default="chiral", choices=["chiral", "central", "none"],
+                        help="chiral (C3, N rounded up to a C3 count), central (C2 mirror) or none (N = Z + extra)")
     parser.add_argument("--first-row", type=float, default=0.75, help="distance of ring 0 in units of h")
     parser.add_argument("--spacing", type=float, default=0.96, help="ring spacing in units of h")
     parser.add_argument("--out", default=None, help="output JSON file or directory for the rule")
@@ -137,22 +249,41 @@ def main():
     args = parser.parse_args()
 
     degree = args.degree
-    z, target, centroid, dists, counts, reps = build_start(degree, args.extra, args.first_row, args.spacing)
-    bary = reps * reps
-    points = [row[1:] for row in bary]
-    if centroid:
-        points.append(np.array([1.0 / 3.0, 1.0 / 3.0]))
+    symmetry = args.symmetry
+    if symmetry == "chiral":
+        z, target, centroid, dists, counts, reps = build_start(degree, args.extra, args.first_row, args.spacing)
+        bary = reps * reps
+        points = [row[1:] for row in bary]
+        if centroid:
+            points.append(np.array([1.0 / 3.0, 1.0 / 3.0]))
+        ring_text = " ".join(str(3 * int(m)) for m in counts)
+        all_nodes = start_nodes(bary, centroid)
+    elif symmetry == "central":
+        base_basis = cg.SimplexBasis(2, degree)
+        _, central_basis = cg.prepare_symmetry(base_basis, "central")
+        z, target, centroid, dists, counts, bary = build_start_central(
+            degree, central_basis.num_basis, args.extra, args.first_row, args.spacing
+        )
+        points = representatives(bary, symmetry)
+        ring_text = " ".join(str(int(m)) for m in counts)
+        all_nodes = [[float(lam[1]), float(lam[2])] for lam in bary]
+    else:
+        z, target, centroid, dists, counts, bary = build_start_points(degree, args.extra, args.first_row, args.spacing)
+        points = representatives(bary, symmetry)
+        ring_text = " ".join(str(int(m)) for m in counts)
+        all_nodes = [[float(lam[1]), float(lam[2])] for lam in bary]
     base_basis = cg.SimplexBasis(2, degree)
-    group_transforms, sym_basis = cg.prepare_symmetry(base_basis, "chiral")
+    group_transforms, sym_basis = cg.prepare_symmetry(base_basis, symmetry)
     orbits = cg._initialize_simplex_orbits_from_points(points, group_transforms)
     num_points = sum(orb.size for orb in orbits)
-    ring_text = " ".join(str(3 * int(m)) for m in counts)
     cg.log_message(
-        f"degree {degree} Z={z} N={num_points} rings={len(dists)} points per ring: {ring_text}"
+        f"degree {degree} symmetry {symmetry} Z={z} N={num_points} rings={len(dists)} points per ring: {ring_text}"
         f" centroid={centroid} M_G={sym_basis.num_basis}"
     )
     command = "python code/triangle_ring_start.py " + shlex.join(
-        ["--degree", str(degree), "--extra", str(args.extra), "--first-row", str(args.first_row),
+        ["--degree", str(degree), "--extra", str(args.extra)]
+        + (["--symmetry", symmetry] if symmetry != "chiral" else [])
+        + ["--first-row", str(args.first_row),
          "--spacing", str(args.spacing)]
     )
     record = {
@@ -160,10 +291,11 @@ def main():
         "Z": z,
         "N": num_points,
         "ring_distances_h": [d / (math.pi / (degree + 2)) for d in dists],
-        "points_per_ring": [3 * int(m) for m in counts],
+        "points_per_ring": ring_text.split(),
+        "symmetry": symmetry,
         "centroid": centroid,
         "command": command,
-        "start_nodes": start_nodes(bary, centroid),
+        "start_nodes": all_nodes,
     }
     if args.no_solve:
         if args.start_out:
@@ -185,7 +317,7 @@ def main():
         cg.log_message(f"no rule ({elapsed:.1f}s)")
         return 1
     output_path, rule_id, monomial_err = cg.save_atlas_rule_json(
-        args.out, "simplex", 2, degree, solution, "chiral", command
+        args.out, "simplex", 2, degree, solution, symmetry, command
     )
     if output_path is None:
         cg.log_message(f"REJECTED {rule_id}: residual {monomial_err:.2e} ({elapsed:.1f}s)")
@@ -195,7 +327,7 @@ def main():
     rule["method"] = (
         "Start of nested triangles in square-root barycentric angle space (rings at distance "
         "(0.75 + 0.96 k) pi / (n + 2) from the boundary, orbits shared out in proportion to the "
-        "ring length, equally spaced on each ring), one C3 solve with code/cubature_generic.py "
+        "ring length, equally spaced on each ring), one solve with code/cubature_generic.py "
         "(variable projection, geodesic LM, boundary penalty)"
     )
     rule["reproduce"]["script"] = "code/triangle_ring_start.py"
