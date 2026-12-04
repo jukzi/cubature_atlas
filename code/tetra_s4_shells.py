@@ -283,7 +283,7 @@ def main():
     bary = np.column_stack([1.0 - pts.sum(axis=1), pts])
     min_w = float(np.min(wts))
     min_b = float(np.min(bary))
-    monom_err = float(po_elim.check_exact("tetra", args.degree, pts, wts))
+    monom_err = float(po_elim.monomial_error("tetra", args.degree, pts, wts))
     print(
         f"verified numerically: N={len(pts)} res={res_norm:.3e} monom={monom_err:.3e} "
         f"min_w={min_w:.3e} min_bary={min_b:.3e} total={perf_counter() - t0:.2f}s",
