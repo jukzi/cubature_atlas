@@ -64,7 +64,7 @@ def eval_res_jac(basis, x, y, w, centre, wc):
     return r, J
 
 
-def rank_orbits(basis, x, y, w, centre, wc):
+def rank_orbits(basis, x, y, w, centre, wc, min_margin=1e-4):
     """Rank removable orbits by linearized nullspace elimination cost."""
     k = len(x)
     _, J = eval_res_jac(basis, x, y, w, centre, wc)
@@ -85,8 +85,13 @@ def rank_orbits(basis, x, y, w, centre, wc):
         return []
 
     state = np.r_[x, y, w, wc] if centre else np.r_[x, y, w]
+    max_c = 1.0 - min_margin
     candidates = []
-    indices = list(range(k)) + ([-1] if centre else [])
+    indices = []
+    if 3 * (k - 1) + int(centre) >= basis.M:
+        indices.extend(range(k))
+    if centre and 3 * k >= basis.M:
+        indices.append(-1)
     for idx in indices:
         wpos = (3 * k) if idx == -1 else (2 * k + idx)
         axis = null[wpos]
@@ -99,8 +104,8 @@ def rank_orbits(basis, x, y, w, centre, wc):
         tx = trial[:k]
         ty = trial[k:2 * k]
         tw = trial[2 * k:3 * k]
-        viol[:k] = np.maximum(np.abs(tx) - 0.9999, 0.0) / sx
-        viol[k:2 * k] = np.maximum(np.abs(ty) - 0.9999, 0.0) / sy
+        viol[:k] = np.maximum(np.abs(tx) - max_c, 0.0) / sx
+        viol[k:2 * k] = np.maximum(np.abs(ty) - max_c, 0.0) / sy
         viol[2 * k:3 * k] = np.maximum(-tw, 0.0) / np.maximum(w, 1e-12)
         if idx >= 0:
             viol[idx] = 0.0
@@ -120,7 +125,7 @@ def rank_orbits(basis, x, y, w, centre, wc):
     return candidates
 
 
-def continue_weight_to_zero(basis, x, y, w, centre, wc, idx):
+def continue_weight_to_zero(basis, x, y, w, centre, wc, idx, min_margin=5e-5):
     """Continue the weight of orbit idx (or -1 for centre) smoothly toward zero."""
     k = len(x)
     state = np.r_[x, y, w, wc] if centre else np.r_[x, y, w]
@@ -129,7 +134,9 @@ def continue_weight_to_zero(basis, x, y, w, centre, wc, idx):
     free = np.arange(len(state)) != wpos
     frac = 1.0
     stride = 0.25
-    while frac > 0.0 and stride >= 0.01:
+    cur_margin = 1.0 - max(float(np.max(np.abs(x))), float(np.max(np.abs(y))))
+    max_c = 1.0 - min(min_margin, 0.5 * cur_margin)
+    while frac > 0.0 and stride >= 0.002:
         nxt = max(0.0, frac - stride)
         trial = state.copy()
         trial[wpos] = nxt * w0
@@ -166,8 +173,8 @@ def continue_weight_to_zero(basis, x, y, w, centre, wc, idx):
                 if idx >= 0:
                     keep_mask[idx] = False
                 inside_ok = (
-                    np.max(np.abs(cx[keep_mask])) < 1.0
-                    and np.max(np.abs(cy[keep_mask])) < 1.0
+                    np.max(np.abs(cx[keep_mask])) < max_c
+                    and np.max(np.abs(cy[keep_mask])) < max_c
                     and np.min(cw[keep_mask]) > 0.0
                     and (not centre or idx == -1 or cwc > 0.0)
                 )
@@ -196,7 +203,9 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--max-steps", type=int, default=20)
     ap.add_argument("--trials", type=int, default=6)
-    ap.add_argument("--lm-iter", type=int, default=120)
+    ap.add_argument("--lm-iter", type=int, default=300)
+    ap.add_argument("--min-margin", type=float, default=5e-5)
+    ap.add_argument("--time-limit", type=float, default=500.0)
     args = ap.parse_args()
 
     rule = json.loads(args.source.read_text(encoding="utf-8"))
@@ -212,7 +221,10 @@ def main():
 
     improved = False
     for step in range(1, args.max_steps + 1):
-        cands = rank_orbits(basis, x, y, w, centre, wc)
+        if time.perf_counter() - t0 > args.time_limit:
+            print("Time limit reached.", flush=True)
+            break
+        cands = rank_orbits(basis, x, y, w, centre, wc, args.min_margin)
         if not cands:
             print("No nullspace remaining.", flush=True)
             break
@@ -223,7 +235,11 @@ def main():
         )
         found = False
         for t_i, (_, idx) in enumerate(cands[:args.trials], 1):
-            frac, st = continue_weight_to_zero(basis, x, y, w, centre, wc, idx)
+            if time.perf_counter() - t0 > args.time_limit:
+                break
+            frac, st = continue_weight_to_zero(
+                basis, x, y, w, centre, wc, idx, args.min_margin
+            )
             k = len(x)
             if frac <= 0.25:
                 tx = st[:k]
@@ -243,10 +259,11 @@ def main():
                     ncentre = centre
                     nwc = twc
                 _, res, _, rx, ry, rw, rwc = sq.solve_c4_lm(
-                    basis, nx, ny, nw, ncentre, nwc, args.lm_iter, 35, 0.01
+                    basis, nx, ny, nw, ncentre, nwc, args.lm_iter, 80, 1e-6
                 )
                 nodes, wts = sq.expand_c4(rx, ry, rw, ncentre, rwc)
-                if res < 1e-12 and wts.min() > 0 and np.abs(nodes).max() < 1.0:
+                margin = 1.0 - float(np.abs(nodes).max())
+                if res < 1e-12 and wts.min() > 0 and margin > 0:
                     x = rx
                     y = ry
                     w = rw
@@ -256,7 +273,7 @@ def main():
                     found = True
                     npts = len(nodes)
                     print(
-                        f"  -> SUCCESS trial {t_i} idx={idx} (cont frac={frac:.3f}) "
+                        f"  -> SUCCESS trial {t_i} idx={idx} (cont frac={frac:.4f}, margin={margin:.2e}) "
                         f"-> N={npts}, res={res:.2e}, elapsed={time.perf_counter() - t0:.1f}s",
                         flush=True,
                     )
@@ -291,12 +308,12 @@ def main():
                     )
                     break
                 print(
-                    f"  trial {t_i} idx={idx} cont frac={frac:.3f}, polish res={res:.2e}",
+                    f"  trial {t_i} idx={idx} cont frac={frac:.4f}, polish res={res:.2e}, margin={margin:.2e}",
                     flush=True,
                 )
             else:
                 print(
-                    f"  trial {t_i} idx={idx} cont stalled at frac={frac:.3f}",
+                    f"  trial {t_i} idx={idx} cont stalled at frac={frac:.4f}",
                     flush=True,
                 )
         if not found:
