@@ -30,6 +30,43 @@ class FrontendTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"Script #{idx} syntax error:\n{proc.stderr}")
 
+    def test_best_stored_rule_respects_degree_and_support(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        helper = tpl[tpl.index("function bestStoredRule("):tpl.index("function viewRule(")]
+        harness = """
+const assert = require('node:assert/strict');
+const rule = (id, deg, n, q) => ({id, deg, n, q, url: id + '.html'});
+const atlas = {name: {en: 'Atlas'}, rules: {tetra: [
+  rule('own',20,445,'PI'), rule('outside',20,430,'PO'),
+  rule('insufficient',19,383,'PI'), rule('negative',20,420,'NI')
+]}};
+const published = rule('published',21,441,'PI');
+const literature = {name: {en: 'Literature'}, rules: {tetra: [
+  published, rule('externalTie',22,441,'PO'),
+  {id:'countOnly',deg:21,n:400,q:'PI'}
+]}};
+const ATLAS = {families: [atlas, literature]};
+""" + helper + """
+const inside = bestStoredRule('tetra',20,false);
+assert.equal(inside.id,'published');
+assert.equal(inside.deg,21);
+assert.equal(inside.family,literature);
+assert.equal(inside.po,false);
+assert.equal(bestStoredRule('tetra',20,true).id,'outside');
+assert.equal(bestStoredRule('tetra',21,true).id,'published');
+assert.equal(bestStoredRule('tetra',22,true).po,true);
+assert.equal(bestStoredRule('tetra',22,false),null);
+assert.equal(bestStoredRule('square',20,true),null);
+published.pts = [[1,2,3,4]];
+assert.equal(bestStoredRule('tetra',20,false).pts,published.pts);
+"""
+        proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
     def test_efficiency_counts_use_smallest_rule_of_exactly_that_degree(self):
         node = shutil.which("node")
         if not node:
@@ -297,6 +334,8 @@ for(const dim of [2,3]){
 const script = process.argv[1];
 const cases = [
   ["/cubature_atlas/tetra/npi/8/", "", "", "/cubature_atlas/?dom=tetra&src=found&n=8"],
+  ["/cubature_atlas/de/tetra/bestpi/20/", "", "", "/cubature_atlas/de/?dom=tetra&src=bestpi&n=20"],
+  ["/cubature_atlas/square/bestpo/8/", "", "", "/cubature_atlas/?dom=square&src=bestpo&n=8"],
   ["/cubature_atlas/de/square/npo/12/", "?mode=rel", "#tbl", "/cubature_atlas/de/?dom=square&src=out&n=12&mode=rel#tbl"],
   ["/cubature_atlas/pr-preview/pr-412/cube/npi/53/", "", "", "/cubature_atlas/pr-preview/pr-412/?dom=cube&src=found&n=53"],
   ["/cubature_atlas/pr-preview/pr-412/de/triangle/xiao_gimbutas_2010/10/", "", "", "/cubature_atlas/pr-preview/pr-412/de/?dom=triangle&src=f%3Axiao_gimbutas_2010&n=10"],

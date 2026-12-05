@@ -48,6 +48,8 @@ Allowing nodes **outside** the domain (quality *PO*) can save nodes. The degree-
 
 ## Use a rule
 
+In the viewer for a square, triangle, cube or tetrahedron, set the minimum degree and choose **Fewest nodes · inside** or **Fewest nodes · outside allowed**. The viewer selects from stored rules with positive weights, including literature rules, and shows the selected rule’s source and exactness degree.
+
 Every rule is a small JSON file with nodes and weights; the website offers each one as a download (and all of them as a ZIP).
 
 ```python

@@ -813,7 +813,8 @@ def index_page(fams, lang, t):
 def render_404(fams):
     """Build a single 404.html router that redirects deep application paths (<dom>/<src>/<n>/ and de/<dom>/<src>/<n>/)
     to the index page with query parameters, replacing thousands of static redirect stub files."""
-    codes = {"npi": "found", "npo": "out", "lit": "lit", "gauss": "gauss"}
+    codes = {"npi": "found", "npo": "out", "lit": "lit", "gauss": "gauss",
+             "bestpi": "bestpi", "bestpo": "bestpo"}
     srcs = {}
     for dom in DOMAINS:
         m = {"gauss": "gauss", "lob": "lob", "cc": "cc", "nc": "nc"} if dom == "interval" else dict(codes)
