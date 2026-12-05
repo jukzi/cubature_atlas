@@ -3,15 +3,12 @@
 H(y, t) = (1 - t) * gamma * G(y) + t * F(y),  G_i(y) = y_i^2 - 1,  2^10 = 1024 start points y_i = +-1.
 Predictor (Euler) - corrector (Newton) with adaptive step; paths that blow up go to infinity.
 Prints the number of finite solutions, of real ones, and the real solutions' node data."""
-import os
-import sys
 import itertools
+
 import numpy as np
 
-sys.argv = ["flat_ext_square8.py", os.devnull]
-ns = {}
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "flat_ext_square8.py")).read(), ns)
-eqs = ns["equations"]
+from flat_ext_square8 import equations as eqs
+
 n = 10
 # F_k(y) = c_k + b_k . y + y^T Q_k y (Q symmetric)
 c = np.zeros(n)

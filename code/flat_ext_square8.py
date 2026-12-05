@@ -11,11 +11,10 @@ degree-5 monomials a, b:
 where L agrees with the integral over the square up to degree 8. Eliminating the degree-10 moments (all pairs
 a, b with the same sum a + b must give the same value) leaves 10 quadratic equations in the 10 unknowns.
 
-Numerically (many random starts) the system has exactly 8 real solutions; they are the images of the PO rule
-CA-C2-08-15-PO under the 8 symmetries of the square, and that rule has a node at |x| = 1.21 outside the square.
-If msolve confirms that there are no further real solutions, then
-  - the degree-8 rule with 15 nodes is unique up to symmetry, and
-  - no PI rule with 15 nodes exists, so N_PI(8) = 16 is minimal.
+Numerical searches find the eight images of the PO rule CA-C2-08-15-PO-MPC under the
+symmetries of the square, each with a node outside. Those searches do not establish completeness.
+Use check_square8_boxes.py to test the full real isolation from msolve against the closed-square
+support conditions. If every box is excluded, the certified 16-node PI rule is minimal.
 
 This program builds the equations exactly (rational arithmetic, pure Python), checks them at the numerical
 solution, and writes them in the input format of msolve (first line: variables, second line: 0 for the
@@ -123,7 +122,6 @@ for s in sorted(groups):
         f = {m: v for m, v in f.items() if v != 0}
         if f:
             equations.append(f)
-print("equations:", len(equations), "unknowns: 10")
 
 
 def evaluate(f, y):
@@ -137,13 +135,6 @@ def evaluate(f, y):
     return tot
 
 
-# Check at the moments of a rule file (degree-9 moments of the rule), if given.
-if len(sys.argv) > 2:
-    r = json.load(open(sys.argv[2]))
-    y = [sum(w * x ** a * yy ** (9 - a) for (x, yy), w in zip(r["nodes"], r["weights"])) for a in range(10)]
-    print("max |equation| at the moments of", r["id"], ":", max(abs(evaluate(f, y)) for f in equations))
-
-
 def to_msolve(f):
     # polynomial as text for msolve, integer coefficients after clearing denominators
     den = 1
@@ -152,14 +143,31 @@ def to_msolve(f):
     terms = []
     for m, c in sorted(f.items()):
         k = int(c * den)
-        mon = "*".join("y%d" % i for i in m)
+        # msolve requires powers: it parses y1*y1 as y1.
+        powers = []
+        for i, factors in itertools.groupby(m):
+            power = len(list(factors))
+            powers.append(f"y{i}" if power == 1 else f"y{i}^{power}")
+        mon = "*".join(powers)
         terms.append(("%d*%s" % (k, mon)) if mon else ("%d" % k))
     return "+".join(terms).replace("+-", "-")
 
 
-out = sys.argv[1] if len(sys.argv) > 1 else "square8.ms"
-with open(out, "w") as fh:
-    fh.write(",".join("y%d" % i for i in range(10)) + "\n")
-    fh.write("0\n")
-    fh.write(",\n".join(to_msolve(f) for f in equations) + "\n")
-print("written", out)
+def main():
+    print("equations:", len(equations), "unknowns: 10")
+    # Check at the moments of a rule file (degree-9 moments of the rule), if given.
+    if len(sys.argv) > 2:
+        r = json.load(open(sys.argv[2], encoding="utf-8"))
+        y = [sum(w * x ** a * yy ** (9 - a) for (x, yy), w in zip(r["nodes"], r["weights"])) for a in range(10)]
+        print("max |equation| at the moments of", r["id"], ":", max(abs(evaluate(f, y)) for f in equations))
+
+    out = sys.argv[1] if len(sys.argv) > 1 else "square8.ms"
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(",".join("y%d" % i for i in range(10)) + "\n")
+        fh.write("0\n")
+        fh.write(",\n".join(to_msolve(f) for f in equations) + "\n")
+    print("written", out)
+
+
+if __name__ == "__main__":
+    main()
