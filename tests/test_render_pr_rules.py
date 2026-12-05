@@ -69,6 +69,9 @@ class RenderPrRulesTests(unittest.TestCase):
             saved = json.loads((out / "manifest.json").read_text(encoding="utf8"))
             self.assertEqual(saved["total"], 5)
             for item in saved["rules"]:
+                expected_prefix = Path(item["path"]).name
+                self.assertEqual(item["light"], expected_prefix + "_light.png")
+                self.assertEqual(item["dark"], expected_prefix + "_dark.png")
                 self.assertTrue((out / item["light"]).is_file())
                 self.assertTrue((out / item["dark"]).is_file())
                 self.assertGreater((out / item["light"]).stat().st_size, 1000)
@@ -77,6 +80,18 @@ class RenderPrRulesTests(unittest.TestCase):
             empty = rpr.render_rules([], out, repo_root=ROOT)
             self.assertEqual(empty["total"], 0)
             self.assertFalse((out / "manifest.json").exists())
+
+    def test_minimum_marker_size_at_least_one_pixel(self):
+        one_px_pt2 = (72.0 / rpr.DPI) ** 2
+        nodes = [[0.0, 0.0], [0.5, 0.5], [-0.999999, 0.999999]]
+        weights = [3.999999, 1e-18, 0.0]
+        sizes = rpr.marker_sizes("square", nodes, weights)
+        self.assertTrue(all(float(s) >= one_px_pt2 for s in sizes))
+
+        many_nodes = [[0.0, 0.0, 0.0]] * 5000
+        many_weights = [1.0] + [1e-15] * 4999
+        many_sizes = rpr.marker_sizes("cube", many_nodes, many_weights)
+        self.assertTrue(all(float(s) >= one_px_pt2 for s in many_sizes))
 
 
 if __name__ == "__main__":
