@@ -4,7 +4,6 @@
   "workspaceRule": "View",
   "workspaceExamples": "Examples",
   "workspaceHelp": "Explanations",
-  "ruleBrowser": "Stored rules",
   "ruleAngle": "Angle view",
   "ruleCartesian": "Cartesian view",
   "eyebrow": "Numerical integration · Cubature rules",
@@ -297,6 +296,5 @@
   "themeDark": "Switch to dark theme",
   "themeLight": "Switch to light theme",
   "workspaceLanguage": "Language",
-  "ruleOption": "Degree {d} · {n} nodes · {q} · {s}",
   "ruleDetails": "Rule details"
 }
