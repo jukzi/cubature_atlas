@@ -180,6 +180,11 @@ def format_rule_block(rule, img_base, version):
     ])
 
 
+def preview_url(root, number, sha):
+    # Pages can still serve the cached index at the unversioned URL after a deploy.
+    return root + "/pr-preview/pr-%d/?v=%s" % (number, sha[:12])
+
+
 def format_rule_images_comment(p, root):
     """Build the Markdown body for the PR rule-images comment."""
     info = p.get("rule_images")
@@ -194,7 +199,7 @@ def format_rule_images_comment(p, root):
         RULE_IMAGES_MARKER,
         "### Proposed cubature rules (angle coordinates, regular domain)",
         "",
-        "Commit `" + p["sha"][:7] + "` · [Live preview](" + url + ") · [Build](" + p["run"] + ")",
+        "Commit `" + p["sha"][:7] + "` · [Live preview](" + preview_url(root, n, p["sha"]) + ") · [Build](" + p["run"] + ")",
     ]
     shown = rules[:INLINE_RULE_LIMIT]
     extra = rules[INLINE_RULE_LIMIT:]
@@ -278,7 +283,7 @@ def comment(manifest):
         current = api(repo_path() + "/pulls/%d" % n)
         if current["state"] != "open" or current["head"]["sha"] != p["sha"]:
             continue
-        url = root + "/pr-preview/pr-%d/" % n
+        url = preview_url(root, n, p["sha"])
         if p.get("omitted"):
             body = MARKER + "\nLive preview unavailable: GitHub Pages size limit."
         else:
