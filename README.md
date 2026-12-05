@@ -65,7 +65,7 @@ A natural yardstick is the **counting value Z**: the number of equations divided
   <img align="right" width="230" src="assets/readme_outside_light.png" alt="The degree-8 square rule with 15 nodes; one node lies just outside the square.">
 </picture>
 
-Allowing nodes **outside** the domain (quality *PO*) saves nodes in 40 cells. The degree-8 square rule on the right needs only 15 nodes, but one of them sits just outside the square. With all nodes inside, the best known rule has 16 nodes. These rules are useful whenever the integrand is defined beyond the domain, and they are kept in their own family.
+Allowing nodes **outside** the domain (quality *PO*) saves nodes in 40 cells. The degree-8 square rule on the right needs only 15 nodes, but one of them sits just outside the square. With all nodes in the closed square, 16 nodes are necessary and sufficient. The [exact lower-bound computation](code/check_square8_boxes.py) uses the degree-9 moment equations to exclude every 15-node candidate. These rules are useful whenever the integrand is defined beyond the domain, and they are kept in their own family.
 
 <br clear="right">
 
@@ -86,11 +86,10 @@ Domains: interval [−1,1], triangle (0,0),(1,0),(0,1), square [−1,1]<sup>2</s
 
 ## Open questions
 
-The atlas marks the places where the truth is not known yet. Three examples:
+The atlas marks the places where the truth is not known yet. Two examples:
 
 - **Triangle, degree 9:** is 19 nodes minimal? The proven lower bound is 17.
 - **Cube, degree 6:** are 22 nodes inside (21 with nodes outside) minimal? The lower bound is 20.
-- **Square, degree 8:** a 15-node rule inside the square would be optimal. Numerically, the only 15-node rules are the one shown above and its mirror images, with a node outside; an exact proof is still missing.
 
 Ideas, better rules and proofs are welcome.
 
