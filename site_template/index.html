@@ -218,7 +218,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .workspace-nav button:focus-visible{outline-offset:-3px}
 [data-workspace]{padding-top:20px}
 .rule-workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
-.rule-controls{padding:12px;display:grid;gap:10px;align-self:start;min-width:0}
+.rule-controls{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:stretch;min-width:0}
+.rule-controls .facts{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.rule-controls #srcinfo{margin:0}
+.rule-controls #vbtns{margin-top:auto}
 .rule-inspector{grid-column:span 2;min-width:0}
 .rule-inspector .viewer{grid-template-columns:minmax(0,1fr)}
 .rule-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
@@ -267,27 +270,12 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <canvas id="cv-alt" class="cv" width="800" height="800" data-i-label="ruleAngle"></canvas>
     </div>
     </div>
-    <div class="ctl">
-      <div class="facts" id="rfacts" style="grid-template-columns:repeat(4,1fr);margin:0"></div>
-      <p class="sub" id="srcinfo"></p>
-      <div class="btns" id="vbtns">
-        <button class="btn" id="b-size" aria-pressed="true" data-i="sizeW"></button>
-        <button class="btn" id="b-pack" aria-pressed="false" data-i="packBtn"></button>
-        <button class="btn" id="b-edge" aria-pressed="true" data-i="edge"></button>
-        <button class="btn" id="b-cells" aria-pressed="true" data-i="cellsBtn"></button>
-        <button class="btn" id="b-dance" aria-pressed="true" data-i="danceBtn"></button>
-        <button class="btn" id="b-persp" aria-pressed="true" data-i="perspBtn"></button>
-        <button class="btn" id="b-auto" aria-pressed="true" data-i="rotate"></button>
-        <button class="btn" id="b-equi" aria-pressed="true" data-i="equiBtn"></button>
-      </div>
-
-    </div>
   </div>
-
   </div>
   <aside class="panel rule-controls">
     <div class="slider"><label for="deg" class="eyebrow" data-i="degree"></label><div class="degstep"><button type="button" class="btn" data-step="-2" aria-label="-2">−2</button><button type="button" class="btn" data-step="-1" aria-label="-1">−1</button><output id="degout" for="deg">9</output><button type="button" class="btn" data-step="1" aria-label="+1">+1</button><button type="button" class="btn" data-step="2" aria-label="+2">+2</button></div>
         <input type="range" id="deg" min="1" max="30" value="9"></div>
+    <div class="facts" id="rfacts"></div>
     <svg id="whist" class="whist" viewBox="0 0 300 80" role="img" data-i-label="weight"></svg>
     <details id="plist"><summary data-i="plist"></summary>
     <div class="plist"><div class="btns" style="align-items:center">
@@ -301,6 +289,17 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <button class="btn" id="b-dl" data-i="dlList"></button>
       <span id="copied" class="sub" style="margin:0;align-self:center"></span></div>
     <pre id="ptxt" class="pts"></pre></div></details>
+    <p class="sub" id="srcinfo"></p>
+    <div class="btns" id="vbtns">
+      <button class="btn" id="b-size" aria-pressed="true" data-i="sizeW"></button>
+      <button class="btn" id="b-pack" aria-pressed="false" data-i="packBtn"></button>
+      <button class="btn" id="b-edge" aria-pressed="true" data-i="edge"></button>
+      <button class="btn" id="b-cells" aria-pressed="true" data-i="cellsBtn"></button>
+      <button class="btn" id="b-dance" aria-pressed="true" data-i="danceBtn"></button>
+      <button class="btn" id="b-persp" aria-pressed="true" data-i="perspBtn"></button>
+      <button class="btn" id="b-auto" aria-pressed="true" data-i="rotate"></button>
+      <button class="btn" id="b-equi" aria-pressed="true" data-i="equiBtn"></button>
+    </div>
   </aside>
   </div>
 </section>
