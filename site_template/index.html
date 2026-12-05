@@ -1748,10 +1748,9 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
   var zz=zoomCtx(ctx,cv,dpr);
   var dim=d.dim,is3=dim===3,RM=dim===2?st.R2:st.R,scale=1,cx=0,cy=0;
   var O=octOn(st.dom);
-  if(O&&dim===2)RM=mmul(rotX(-.45),RM);
   var M0=RM[0],M1=RM[1],M2=RM[2];
   function proj(p){
-    /* octant view (triangle): the point s on the sphere of radius OCTF (pushed outward by the animation height p[2]), seen along (1,1,1) and tilted, rotatable by dragging;
+    /* octant view (triangle): R2 initially looks along (1,1,1), giving the three edges equal perspective; dragging rotates the sphere.
        half-circle view (interval): x = cos theta on a half circle */
     if(O&&dim===1){var th=octTheta(p[0]);return {x:cx+OCT1*Math.cos(th)*scale,y:cy+OCT1*scale*.5-OCT1*Math.sin(th)*scale,z:0,k:1};}
     if(O&&dim===3){var tq=tetPt(p),xt=tq[0],yt=tq[2],zt=-tq[1],x1t=M0[0]*xt+M0[1]*yt+M0[2]*zt,y1t=M1[0]*xt+M1[1]*yt+M1[2]*zt,z2t=M2[0]*xt+M2[1]*yt+M2[2]*zt,kt=st.persp?1/(1-z2t*.18):1;
