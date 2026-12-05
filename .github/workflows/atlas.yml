@@ -18,12 +18,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install numpy
+      - run: pip install numpy matplotlib
       - name: Build website
         run: python tools/build_atlas.py --site-only
+      - name: Render new or changed rules (pull request)
+        if: github.event_name == 'pull_request'
+        run: python tools/render_pr_rules.py --base "origin/${{ github.base_ref }}" --out site/rule-images
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
         with:

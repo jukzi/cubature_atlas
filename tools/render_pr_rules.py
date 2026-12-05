@@ -1,0 +1,497 @@
+"""Render PNG previews of new or changed cubature rules in angle coordinates on the regular domain.
+
+Intended for pull requests: finds added or modified rule JSON files against a git base ref
+(or takes explicit rule files), renders light and dark PNGs for each rule, and writes a
+manifest.json into the output directory so assemble_pages.py can publish them and post or
+update a pull-request comment.
+
+Needs numpy and matplotlib.
+Usage:
+    python tools/render_pr_rules.py --base origin/main --out site/rule-images
+    python tools/render_pr_rules.py --out /tmp/rule-images rules/.../CA-T2-20-78-PI-MPC.json
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+from pathlib import PurePosixPath
+import re
+import subprocess
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon
+from matplotlib.patches import Rectangle
+
+HPI = math.pi / 2.0
+SQ3 = math.sqrt(3.0)
+SQ23 = math.sqrt(2.0 / 3.0)
+DOMAINS = ("interval", "triangle", "square", "tetra", "cube")
+DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
+LABEL = {
+    "interval": "Interval",
+    "triangle": "Triangle",
+    "square": "Square",
+    "tetra": "Tetrahedron",
+    "cube": "Cube",
+}
+DIM = {
+    "interval": 1,
+    "triangle": 2,
+    "square": 2,
+    "tetra": 3,
+    "cube": 3,
+}
+BOX = {"interval", "square", "cube"}
+# Colors match tools/make_readme_figures.py for light and dark GitHub themes.
+THEMES = {
+    "light": {
+        "bg": "#fcfcfb",
+        "ink": "#0b0b0b",
+        "ink2": "#52514e",
+        "dom": "#9e9d97",
+        "dom_back": "#cfcec8",
+        "atlas": "#2a78d6",
+        "po": "#1baf7a",
+        "neg": "#d93b3b",
+    },
+    "dark": {
+        "bg": "#0d1117",
+        "ink": "#f0efec",
+        "ink2": "#c3c2b7",
+        "dom": "#6e737c",
+        "dom_back": "#3c414a",
+        "atlas": "#3987e5",
+        "po": "#199e70",
+        "neg": "#f05a5a",
+    },
+}
+SAFE_ID_RE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def asin1(x):
+    """Angle coordinate on [-1, 1], scaled to [-1, 1] and extended smoothly via acosh."""
+    if -1.0 <= x <= 1.0:
+        return math.asin(x) / HPI
+    ax = abs(x)
+    val = 1.0 + math.log(ax + math.sqrt(ax * ax - 1.0)) / HPI
+    return -val if x < 0.0 else val
+
+
+def a_simp(lam):
+    """Simplex barycentric angle arcsin(sqrt(lam)), extended smoothly outside [0, 1]."""
+    if lam < 0.0:
+        s = math.sqrt(-lam)
+        return -math.log(s + math.sqrt(1.0 - lam))
+    if lam > 1.0:
+        r = math.sqrt(lam)
+        return HPI + math.log(r + math.sqrt(lam - 1.0))
+    return math.asin(math.sqrt(lam))
+
+
+def angle_point(domain, p):
+    """Map a physical node p into angle coordinates (matches site_template/index.html trigPt)."""
+    if domain in BOX:
+        return [asin1(float(v)) for v in p]
+    d = DIM[domain]
+    lam0 = 1.0 - sum(float(v) for v in p[:d])
+    angles = [a_simp(lam0)]
+    for k in range(d):
+        angles.append(a_simp(float(p[k])))
+    total = sum(angles)
+    if not (abs(total) > 1e-12):
+        return [float(v) for v in p[:d]]
+    return [angles[k + 1] / total for k in range(d)]
+
+
+def regular_point(domain, p):
+    """Map reference simplex coordinates to the regular equilateral triangle or tetrahedron."""
+    if domain == "triangle":
+        x = float(p[0])
+        y = float(p[1])
+        return [x + 0.5 * y, y * SQ3 / 2.0]
+    if domain == "tetra":
+        x = float(p[0])
+        y = float(p[1])
+        z = float(p[2])
+        return [x + 0.5 * y + 0.5 * z, y * SQ3 / 2.0 + z * SQ3 / 6.0, z * SQ23]
+    return [float(v) for v in p]
+
+
+def regular_det(domain):
+    """Volume scaling factor of regular_point."""
+    if domain == "triangle":
+        return SQ3 / 2.0
+    if domain == "tetra":
+        return (SQ3 / 2.0) * SQ23
+    return 1.0
+
+
+def trig_weight(domain, p, aw):
+    """Cell-averaged Jacobian-scaled weight in angle coordinates (matches site_template/index.html)."""
+    if not (aw > 0.0):
+        return 0.0
+    d = DIM[domain]
+    if d == 1:
+        r0 = aw / 2.0
+    elif d == 2:
+        r0 = math.sqrt(aw / math.pi)
+    else:
+        r0 = (3.0 * aw / (4.0 * math.pi)) ** (1.0 / 3.0)
+    if domain in BOX:
+        jac = 1.0
+        for k in range(d):
+            xk = float(p[k])
+            if abs(xk) <= 1.0:
+                a = max(-1.0, xk - r0)
+                b = min(1.0, xk + r0)
+                if d == 1:
+                    if xk - r0 < -1.0:
+                        b = min(1.0, -1.0 + aw)
+                    elif xk + r0 > 1.0:
+                        a = max(-1.0, 1.0 - aw)
+            else:
+                a = xk - r0
+                b = xk + r0
+            du = asin1(b) - asin1(a)
+            dx = b - a
+            if du > 1e-15:
+                jac *= dx / du
+            else:
+                jac *= HPI * math.sqrt(max(1e-12, abs(1.0 - xk * xk)))
+        return aw / jac
+    lam = [1.0 - sum(float(v) for v in p[:d])]
+    for k in range(d):
+        lam.append(float(p[k]))
+    av = [a_simp(v) for v in lam]
+    tot = sum(av)
+    if not (abs(tot) > 1e-12):
+        return aw
+    prod = 1.0
+    sumac = 0.0
+    for k in range(d + 1):
+        v = lam[k]
+        if 0.0 <= v <= 1.0:
+            lo = max(0.0, v - r0)
+            hi = min(1.0, v + r0)
+            if hi - lo < 1e-15:
+                hi = min(1.0, lo + max(r0, 1e-9))
+        else:
+            lo = v - r0
+            hi = v + r0
+        dl = hi - lo
+        ci = abs(a_simp(hi) - a_simp(lo)) / dl if dl > 1e-15 else 1.0
+        if ci < 1e-12:
+            ci = 1e-12
+        prod *= ci
+        sumac += abs(av[k]) / ci
+    return (aw * prod * sumac / (abs(tot) ** (d + 1))) * regular_det(domain)
+
+
+def in_domain(domain, p, tol=1e-12):
+    """Return True if the physical node p lies in the closed reference domain."""
+    if domain == "interval":
+        return abs(float(p[0])) <= 1.0 + tol
+    if domain == "square":
+        return abs(float(p[0])) <= 1.0 + tol and abs(float(p[1])) <= 1.0 + tol
+    if domain == "cube":
+        return abs(float(p[0])) <= 1.0 + tol and abs(float(p[1])) <= 1.0 + tol and abs(float(p[2])) <= 1.0 + tol
+    if domain == "triangle":
+        x = float(p[0])
+        y = float(p[1])
+        return x >= -tol and y >= -tol and 1.0 - x - y >= -tol
+    if domain == "tetra":
+        x = float(p[0])
+        y = float(p[1])
+        z = float(p[2])
+        return x >= -tol and y >= -tol and z >= -tol and 1.0 - x - y - z >= -tol
+    return True
+
+
+def project_3d(pts, center, yaw=0.58, pitch=0.34):
+    """Orthographic 3D projection returning (x2d, y2d, depth) for points centered around center."""
+    arr = np.asarray(pts, dtype=float) - np.asarray(center, dtype=float)
+    cy = math.cos(yaw)
+    sy = math.sin(yaw)
+    cp = math.cos(pitch)
+    sp = math.sin(pitch)
+    # Map (X, Y, Z) with Z vertical onto screen (sx, sy) and depth sz (larger = closer).
+    x = arr[:, 0]
+    y = arr[:, 2]
+    z = -arr[:, 1]
+    x1 = cy * x + sy * z
+    z1 = -sy * x + cy * z
+    y1 = cp * y - sp * z1
+    z2 = sp * y + cp * z1
+    return np.column_stack((x1, y1)), z2
+
+
+def marker_sizes(domain, nodes, weights):
+    """Compute scatter marker areas proportional to Jacobian-scaled weights."""
+    n = len(weights)
+    scaled = np.array([trig_weight(domain, p, abs(float(w))) for p, w in zip(nodes, weights)], dtype=float)
+    mean_w = float(np.mean(scaled)) if n > 0 else 1.0
+    if not (mean_w > 0.0):
+        mean_w = 1.0
+    rel = scaled / mean_w
+    if domain == "interval":
+        base = max(18.0, min(180.0, 900.0 / max(n, 1) ** 0.75))
+    elif DIM[domain] == 2:
+        base = max(6.0, min(220.0, 2200.0 / max(n, 1) ** 0.82))
+    else:
+        base = max(4.5, min(160.0, 1600.0 / max(n, 1) ** 0.72))
+    return np.maximum(base * rel, 4.0)
+
+
+def draw_rule(ax, rule, theme):
+    """Draw a single cubature rule in angle coordinates on the regular domain."""
+    dom = rule["domain"]
+    weights = np.asarray(rule["weights"], dtype=float)
+    nodes = np.asarray(rule["nodes"], dtype=float).reshape(len(weights), DIM[dom])
+    transformed = np.array([regular_point(dom, angle_point(dom, p)) for p in nodes], dtype=float)
+    sizes = marker_sizes(dom, nodes, weights)
+    inside = np.array([in_domain(dom, p) for p in nodes], dtype=bool)
+    negative = weights < 0.0
+
+    ax.set_facecolor(theme["bg"])
+
+    if dom == "interval":
+        ax.plot([-1.0, 1.0], [0.0, 0.0], color=theme["dom"], linewidth=1.8, zorder=1)
+        for tick, lbl in ((-1.0, "−π/2"), (0.0, "0"), (1.0, "π/2")):
+            ax.plot([tick, tick], [-0.045, 0.045], color=theme["dom"], linewidth=1.2, zorder=1)
+            ax.text(tick, -0.095, lbl, color=theme["ink2"], fontsize=8.5, ha="center", va="top")
+        q = np.column_stack((transformed[:, 0], np.zeros(len(weights))))
+        pad_x = max(0.14, float(np.max(np.abs(transformed[:, 0]))) - 0.92)
+        ax.set_xlim(-1.0 - pad_x, 1.0 + pad_x)
+        ax.set_ylim(-0.24, 0.24)
+        centroid = np.array([0.0, 0.0])
+    elif dom == "triangle":
+        verts = np.array([[0.0, 0.0], [1.0, 0.0], [0.5, SQ3 / 2.0]], dtype=float)
+        ax.add_patch(Polygon(verts, closed=True, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
+        q = transformed
+        centroid = np.mean(verts, axis=0)
+        all_xy = np.vstack((verts, q)) if len(q) else verts
+        span = max(float(np.ptp(all_xy[:, 0])), float(np.ptp(all_xy[:, 1])), 1.0)
+        pad = 0.08 * span
+        ax.set_xlim(float(np.min(all_xy[:, 0])) - pad, float(np.max(all_xy[:, 0])) + pad)
+        ax.set_ylim(float(np.min(all_xy[:, 1])) - pad, float(np.max(all_xy[:, 1])) + pad)
+    elif dom == "square":
+        ax.add_patch(Rectangle((-1.0, -1.0), 2.0, 2.0, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
+        q = transformed
+        centroid = np.array([0.0, 0.0])
+        verts = np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]], dtype=float)
+        all_xy = np.vstack((verts, q)) if len(q) else verts
+        span = max(float(np.ptp(all_xy[:, 0])), float(np.ptp(all_xy[:, 1])), 2.0)
+        pad = 0.08 * span
+        ax.set_xlim(float(np.min(all_xy[:, 0])) - pad, float(np.max(all_xy[:, 0])) + pad)
+        ax.set_ylim(float(np.min(all_xy[:, 1])) - pad, float(np.max(all_xy[:, 1])) + pad)
+    else:
+        if dom == "tetra":
+            verts = np.array(
+                [
+                    [0.0, 0.0, 0.0],
+                    [1.0, 0.0, 0.0],
+                    [0.5, SQ3 / 2.0, 0.0],
+                    [0.5, SQ3 / 6.0, SQ23],
+                ],
+                dtype=float,
+            )
+            edges = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+        else:
+            verts = np.array([[x, y, z] for x in (-1.0, 1.0) for y in (-1.0, 1.0) for z in (-1.0, 1.0)], dtype=float)
+            edges = [(i, j) for i in range(8) for j in range(i + 1, 8) if np.sum(np.abs(verts[i] - verts[j])) == 2.0]
+        center3 = np.mean(verts, axis=0)
+        pv, dv = project_3d(verts, center3)
+        q, dq = project_3d(transformed, center3)
+        median_d = float(np.median(dv))
+        for i, j in edges:
+            edge_d = 0.5 * (dv[i] + dv[j])
+            ecolor = theme["dom"] if edge_d >= median_d else theme["dom_back"]
+            lw = 1.2 if edge_d >= median_d else 0.9
+            ax.plot(pv[[i, j], 0], pv[[i, j], 1], color=ecolor, linewidth=lw, zorder=1)
+        order = np.argsort(dq)
+        q = q[order]
+        sizes = sizes[order]
+        inside = inside[order]
+        negative = negative[order]
+        centroid = np.array([0.0, 0.0])
+        all_xy = np.vstack((pv, q)) if len(q) else pv
+        span = max(float(np.ptp(all_xy[:, 0])), float(np.ptp(all_xy[:, 1])), 1.0)
+        pad = 0.09 * span
+        ax.set_xlim(float(np.min(all_xy[:, 0])) - pad, float(np.max(all_xy[:, 0])) + pad)
+        ax.set_ylim(float(np.min(all_xy[:, 1])) - pad, float(np.max(all_xy[:, 1])) + pad)
+
+    colors = []
+    for is_in, is_neg in zip(inside, negative):
+        if is_neg:
+            colors.append(theme["neg"])
+        elif not is_in:
+            colors.append(theme["po"])
+        else:
+            colors.append(theme["atlas"])
+
+    for (x, y), is_in in zip(q, inside):
+        if not is_in and dom != "interval":
+            ax.plot([x, centroid[0]], [y, centroid[1]], color=theme["po"], linewidth=0.9, linestyle=(0, (3, 3)), alpha=0.75, zorder=2)
+
+    ax.scatter(q[:, 0], q[:, 1], s=sizes, c=colors, alpha=0.86, edgecolors=theme["bg"], linewidths=0.55, zorder=3)
+
+    out_mask = ~inside
+    if np.any(out_mask):
+        ax.scatter(
+            q[out_mask, 0],
+            q[out_mask, 1],
+            s=np.maximum(sizes[out_mask] * 2.1, 70.0),
+            facecolors="none",
+            edgecolors=theme["po"],
+            linewidths=1.3,
+            zorder=4,
+        )
+
+    if dom != "interval":
+        ax.set_aspect("equal")
+    ax.axis("off")
+
+
+def render_rule(rule, out_dir):
+    """Render light and dark PNGs for one rule and return its manifest entry."""
+    rule_id = str(rule["id"])
+    stem = SAFE_ID_RE.sub("_", rule_id)
+    dom = rule["domain"]
+    deg = int(rule["degree"])
+    pts = int(rule["points"])
+    qual = str(rule["quality"])
+    subtitle = "%s · degree %d · %d nodes · %s" % (LABEL[dom], deg, pts, qual)
+    coord_note = "angle coordinates · regular domain"
+    figsize = (5.4, 2.5) if dom == "interval" else (4.6, 4.9)
+
+    files = {}
+    for theme_name, theme in THEMES.items():
+        fig, ax = plt.subplots(figsize=figsize, facecolor=theme["bg"])
+        draw_rule(ax, rule, theme)
+        fig.suptitle(rule_id, color=theme["ink"], fontsize=11.5, fontweight="bold", y=0.975)
+        ax.set_title(subtitle, color=theme["ink2"], fontsize=9.5, pad=6)
+        fig.text(0.5, 0.02, coord_note, ha="center", color=theme["ink2"], fontsize=8.5)
+        if dom == "interval":
+            fig.subplots_adjust(left=0.04, right=0.96, top=0.73, bottom=0.14)
+        else:
+            fig.subplots_adjust(left=0.03, right=0.97, top=0.86, bottom=0.06)
+        filename = "%s_%s.png" % (stem, theme_name)
+        fig.savefig(out_dir / filename, dpi=150, facecolor=theme["bg"])
+        plt.close(fig)
+        files[theme_name] = filename
+
+    return {
+        "id": rule_id,
+        "domain": dom,
+        "degree": deg,
+        "points": pts,
+        "quality": qual,
+        "light": files["light"],
+        "dark": files["dark"],
+    }
+
+
+def is_rule_path(rel_path):
+    """Return True for paths of the form rules/<family>/<domain>/<id>.json."""
+    p = PurePosixPath(rel_path)
+    if len(p.parts) != 4:
+        return False
+    if p.parts[0] != "rules":
+        return False
+    if p.parts[2] not in DOMAIN_ORDER:
+        return False
+    if p.suffix != ".json" or p.name == "family.json":
+        return False
+    return True
+
+
+def changed_rule_files(base_ref, repo_root):
+    """Return added or modified rule JSON paths relative to repo_root against base_ref."""
+    out = subprocess.check_output(
+        ["git", "diff", "--name-only", "--diff-filter=AMR", base_ref + "...HEAD", "--", "rules"],
+        cwd=repo_root,
+        text=True,
+    )
+    paths = []
+    for line in out.splitlines():
+        rel = line.strip()
+        if not rel or not is_rule_path(rel):
+            continue
+        full = repo_root / rel
+        if full.is_file():
+            paths.append(full)
+    return paths
+
+
+def load_rule(path):
+    """Load and validate minimal fields of a rule JSON file."""
+    data = json.loads(path.read_text(encoding="utf8"))
+    if data.get("domain") not in DOMAIN_ORDER:
+        raise ValueError("Unsupported domain in %s: %r" % (path, data.get("domain")))
+    if "nodes" not in data or "weights" not in data or "id" not in data:
+        raise ValueError("Missing required rule fields in %s" % path)
+    return data
+
+
+def render_rules(paths, out_dir, max_rules=40, repo_root=None):
+    """Render all given rule files to out_dir and write manifest.json."""
+    loaded = []
+    for path in paths:
+        rule = load_rule(path)
+        rel = str(path.relative_to(repo_root).as_posix()) if repo_root and path.is_relative_to(repo_root) else path.name
+        loaded.append((rule, rel))
+    loaded.sort(key=lambda item: (DOMAIN_ORDER[item[0]["domain"]], int(item[0]["degree"]), int(item[0]["points"]), str(item[0]["id"])))
+
+    total = len(loaded)
+    if total == 0:
+        manifest_path = out_dir / "manifest.json"
+        if manifest_path.exists():
+            manifest_path.unlink()
+        return {"total": 0, "omitted": 0, "rules": []}
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    selected = loaded[:max_rules] if max_rules > 0 else loaded
+    omitted = total - len(selected)
+    entries = []
+    for rule, rel in selected:
+        entry = render_rule(rule, out_dir)
+        entry["path"] = rel
+        entries.append(entry)
+
+    manifest = {
+        "total": total,
+        "omitted": omitted,
+        "rules": entries,
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf8")
+    return manifest
+
+
+def main():
+    """CLI entry point."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--base", help="Git base ref to diff against (e.g. origin/main).")
+    parser.add_argument("--out", type=Path, required=True, help="Output directory for PNGs and manifest.json.")
+    parser.add_argument("--max-rules", type=int, default=40, help="Maximum number of rules to render (0 for unlimited).")
+    parser.add_argument("files", nargs="*", type=Path, help="Explicit rule JSON files to render.")
+    args = parser.parse_args()
+
+    repo_root = Path(__file__).resolve().parents[1]
+    if args.files:
+        paths = [p.resolve() for p in args.files]
+    elif args.base:
+        paths = changed_rule_files(args.base, repo_root)
+    else:
+        parser.error("Provide either --base or explicit rule JSON files.")
+
+    manifest = render_rules(paths, args.out, max_rules=args.max_rules, repo_root=repo_root)
+    if manifest["total"] == 0:
+        print("No new or changed rules to render.")
+    else:
+        print("Rendered %d of %d rule(s) to %s" % (len(manifest["rules"]), manifest["total"], args.out))
+
+
+if __name__ == "__main__":
+    main()
