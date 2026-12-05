@@ -1721,6 +1721,10 @@ def residual(par, n, u, ru, exact):
 EXACT_PAIRS = int(os.environ.get("VR_EXACT_PAIRS", "4000000"))
 # Box domains: retry a failed Krawczyk test of a symmetric rule with exact summation up to this many pairs.
 BOX_EXACT_RETRY_PAIRS = 50_000_000
+# Triangle and tetrahedron: the pass around a double-word centre sums the residual exactly up to this many pairs
+# (the float pass before it keeps EXACT_PAIRS). Without the exact sum the centre residual of rules of degree 110
+# and more is only enclosed by intervals, and the double-word centre cannot help.
+SIMPLEX_DW_PAIRS = 50_000_000
 
 
 # ---------------------------------------------------------------- double-word residual at the centre
@@ -2252,7 +2256,8 @@ def exact_centre_applies(par):
     if par.dom in BOX:
         limit = EXACT_PAIRS if par.exact_pair_limit is None else par.exact_pair_limit
         return not par.cons and len(par.idx) * par.const.shape[0] <= limit
-    return par.mode != "stored" and len(par.idx) * par.const.shape[0] <= EXACT_PAIRS
+    limit = EXACT_PAIRS if par.exact_pair_limit is None else par.exact_pair_limit
+    return par.mode != "stored" and len(par.idx) * par.const.shape[0] <= limit
 
 
 def dw_applies(par):
@@ -2665,7 +2670,7 @@ def prove(dom, n, X, W, Xq, zero_tol):
         # On the simplex a failed pass is followed by the pass around a double-word centre below, which takes the
         # Jacobian at the centre as preconditioner; the repetition with that Jacobian around the float centre is
         # then only needed if the double-word pass fails as well.
-        dw_next = dom not in BOX and exact_centre_applies(par)
+        dw_next = dom not in BOX and par.mode != "stored" and pairs <= SIMPLEX_DW_PAIRS
         if retry:
             k = krawczyk(par, n, exact, tries=(1.5,), rerun=False)
         else:
@@ -2682,6 +2687,7 @@ def prove(dom, n, X, W, Xq, zero_tol):
         if not k["proved"] and "kratio" in k and dw_next:
             # retry around a double-word centre (refine_low); the proven rule then lies within |u_lo| + r of u0
             float_centre = (par.u0, par.u_lo, par.centre_enc, shift)
+            par.exact_pair_limit = SIMPLEX_DW_PAIRS
             shift = float(up(shift + refine_low(par, n)))
             k = krawczyk(par, n, exact)
             if k["proved"]:
@@ -2689,6 +2695,7 @@ def prove(dom, n, X, W, Xq, zero_tol):
             else:
                 # the repetition of the first pass with the Jacobian at the float centre as preconditioner
                 par.u0, par.u_lo, par.centre_enc, shift = float_centre
+                par.exact_pair_limit = None
                 par.j_pre = None
                 k = krawczyk(par, n, exact)
         k["mode"] = mode
