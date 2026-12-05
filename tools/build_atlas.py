@@ -850,7 +850,7 @@ def write_404(fams):
         fh.write(render_404(fams))
 
 
-def build_site(fams, en, de, doc_en, doc_de, stale_doc):
+def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -878,7 +878,7 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc):
         os.makedirs(target, exist_ok=True)
         with open(os.path.join(target, "index.html"), "w", encoding="utf8") as fh:
             fh.write(page_html(template, data, lang, en, de))
-        if lang == "en":
+        if lang == "en" and not preview:
             full = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True)
             with open(os.path.join(SITE, "data", "atlas.json"), "w", encoding="utf8") as fh:
                 json.dump({k: full[k] for k in ("families", "refs", "litcounts")}, fh, ensure_ascii=False)
@@ -890,12 +890,14 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc):
         with open(os.path.join(base, "rules", "index.html"), "w", encoding="utf8") as fh:
             fh.write(index_page(fams, lang, t))
         urls.append(BASE_URL + ("" if lang == "en" else "de/") + "rules/index.html")
-    os.makedirs(os.path.join(SITE, "downloads"))
-    with zipfile.ZipFile(os.path.join(SITE, "downloads", "cubature_atlas_rules.zip"), "w", zipfile.ZIP_DEFLATED) as z:
-        for f in fams:
-            z.write(os.path.join(RULES, f["id"], "family.json"), "rules/%s/family.json" % f["id"])
-            for r in f["rules"]:
-                z.write(r["_path"], rel(r["_path"]))
+    # The preview publisher only keeps the viewer, point chunks and rule index.
+    if not preview:
+        os.makedirs(os.path.join(SITE, "downloads"))
+        with zipfile.ZipFile(os.path.join(SITE, "downloads", "cubature_atlas_rules.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+            for f in fams:
+                z.write(os.path.join(RULES, f["id"], "family.json"), "rules/%s/family.json" % f["id"])
+                for r in f["rules"]:
+                    z.write(r["_path"], rel(r["_path"]))
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf8") as fh:
         fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
@@ -915,6 +917,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="verify only, do not build the site")
     ap.add_argument("--site-only", action="store_true", help="build from matching stored interval proofs without recomputing rule moments")
+    ap.add_argument("--preview", action="store_true", help="omit bulk downloads discarded by the PR preview publisher")
     ap.add_argument("--base", help="git revision to compare with (with --changed: check only the rules this change adds or modifies)")
     ap.add_argument("--strict", action="store_true", help="treat stale translations as errors")
     ap.add_argument("--changed", action="store_true",
@@ -925,6 +928,8 @@ def main():
     args = ap.parse_args()
     if args.site_only and (args.check or args.changed):
         ap.error("--site-only cannot be combined with --check or --changed")
+    if args.preview and not args.site_only:
+        ap.error("--preview requires --site-only")
     if args.sync_hashes:
         sync_hashes()
         return
@@ -962,7 +967,7 @@ def main():
     else:
         print("OK: %d families, %d rules verified" % (len(fams), total))
     if not args.check:
-        n = build_site(fams, en, de, doc_en, doc_de, stale_doc)
+        n = build_site(fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview)
         print("site/ built: %d pages in the sitemap" % n)
 
 
