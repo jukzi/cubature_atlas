@@ -21,6 +21,7 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 | `tools/verify_rigorous.py`, `.github/workflows/rigorous.yml` | Rigorous check with interval arithmetic: stored numbers and existence of an exact rule (Krawczyk test) |
 | `rules/<family>/<domain>/<id>.proof` | Result of the rigorous check of one rule, next to the rule file (same name, extension `.proof`) |
 | `tools/make_readme_gif.py`, `tools/make_readme_figures.py`, `assets/` | Figures of the README: figure A of the built page as an animated GIF (Playwright, Pillow), and the static charts computed from the rule files (matplotlib) |
+| `tools/render_pr_rules.py`, `tools/assemble_pages.py` | Renders new or changed PR rules in angle coordinates on the regular domain (light and dark PNGs) and posts/replaces the rule pictures in a PR comment alongside the live preview |
 | `tools/auto_search.py`, `.github/workflows/auto_search.yml` | Scheduled automatic search for smaller cube rules; opens a pull request when it finds one |
 | `tools/auto_cannonball.py`, `.github/workflows/auto_cannonball.yml` | Automatic search for smaller tetrahedron rules from a cannonball start, started by hand; opens a pull request when it finds one |
 
