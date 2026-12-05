@@ -290,14 +290,18 @@ def pkd_index_maps(dom, idx):
 _tab_cache = {}
 
 
-def pkd_factor_tables(dom, n, idx, maps, c0):
+def pkd_factor_tables(dom, n, idx, maps, c0, cq=None):
     """Exact factor values (and partial derivatives) at the box centres, enclosed by floats (cached).
 
-    Every table is a pair (lo, hi) of arrays with one column per point."""
-    key = (dom, n, tuple(idx), c0.tobytes())
+    The centres are the float rows of c0, or the dyadic rationals cq (list over points of lists of Fractions)
+    if given. Every table is a pair (lo, hi) of arrays with one column per point."""
+    if cq is None:
+        key = (dom, n, tuple(idx), c0.tobytes())
+    else:
+        key = (dom, n, tuple(idx), tuple(tuple(r) for r in cq))
     if key not in _tab_cache:
         _tab_cache.clear()
-        _tab_cache[key] = _pkd_factor_tables(dom, n, idx, maps, c0)
+        _tab_cache[key] = _pkd_factor_tables(dom, n, idx, maps, c0, cq)
     return _tab_cache[key]
 
 
@@ -403,9 +407,12 @@ JOBS = 1
 POOL_MIN_POINTS = 64
 
 
-def _pkd_factor_tables(dom, n, idx, maps, c0):
+def _pkd_factor_tables(dom, n, idx, maps, c0, cq=None):
     npt = c0.shape[0]
-    rows = [tuple(float(v) for v in c0[p]) for p in range(npt)]
+    if cq is None:
+        rows = [tuple(float(v) for v in c0[p]) for p in range(npt)]
+    else:
+        rows = [tuple(cq[p]) for p in range(npt)]
     # The last factor depends only on the last coordinate (t = 2 z - 1, or 2 y - 1 in the triangle), and in the
     # bulk of the check it is the most expensive part. Nodes of a symmetric rule repeat these coordinates, so every
     # distinct value is computed once and shared (the same exact numbers as computing it per node).
@@ -606,16 +613,21 @@ def factor_box_bounds(H, rows, ga, gs, cr):
     return F0, Pc, P1, P2, Pch, Pchh
 
 
-def pkd_remainders(dom, n, idx, maps, c0, cr):
+def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
     """Rigorous bounds of the second-order Taylor remainders over the boxes, per basis function and point:
-    R2 >= |D^2 psi[h, h]| and R3[c] >= |d/dx_c D^2 psi[h, h]| for all |h_e| <= cr_e and all points of the box."""
+    R2 >= |D^2 psi[h, h]| and R3[c] >= |d/dx_c D^2 psi[h, h]| for all |h_e| <= cr_e and all points of the box.
+
+    The derivatives are enclosed over the boxes c0 +- crb (crb = cr if not given); crb >= cr lets the box
+    contain a centre that is not the float c0 (a double-word centre), while the steps h stay bounded by cr."""
     d = DIM[dom]
+    if crb is None:
+        crb = cr
     unit = (np.ones(c0.shape[0]), np.ones(c0.shape[0]))
     facs = []
     if dom == "triangle":
-        A = iv_lin(c0, cr, (2, 1), -1)
-        S = iv_lin(c0, cr, (0, -1), 1)
-        T = iv_lin(c0, cr, (0, 2), -1)
+        A = iv_lin(c0, crb, (2, 1), -1)
+        S = iv_lin(c0, crb, (0, -1), 1)
+        T = iv_lin(c0, crb, (0, 2), -1)
         Hq = homog_jacobi_box(0, A, S, n)
         facs.append(factor_box_bounds(Hq, [a[0] for a in idx], (2, 1), (0, -1), cr))
         cache = {}
@@ -627,11 +639,11 @@ def pkd_remainders(dom, n, idx, maps, c0, cr):
         parts = [factor_box_bounds(cache[a[0]], [a[1]], (0, 2), (0, 0), cr) for a in idx]
         facs.append(tuple(np.concatenate([pt[k] for pt in parts]) if not isinstance(parts[0][k], list) else [np.concatenate([pt[k][c] for pt in parts]) for c in range(d)] for k in range(6)))
     else:
-        A1 = iv_lin(c0, cr, (2, 1, 1), -1)
-        S1 = iv_lin(c0, cr, (0, -1, -1), 1)
-        A2 = iv_lin(c0, cr, (0, 2, 1), -1)
-        S2 = iv_lin(c0, cr, (0, 0, -1), 1)
-        T = iv_lin(c0, cr, (0, 0, 2), -1)
+        A1 = iv_lin(c0, crb, (2, 1, 1), -1)
+        S1 = iv_lin(c0, crb, (0, -1, -1), 1)
+        A2 = iv_lin(c0, crb, (0, 2, 1), -1)
+        S2 = iv_lin(c0, crb, (0, 0, -1), 1)
+        T = iv_lin(c0, crb, (0, 0, 2), -1)
         Hq = homog_jacobi_box(0, A1, S1, n)
         facs.append(factor_box_bounds(Hq, [a[0] for a in idx], (2, 1, 1), (0, -1, -1), cr))
         ch = {}
@@ -701,13 +713,17 @@ def pkd_remainders(dom, n, idx, maps, c0, cr):
     return up(R2 * (1 + 64 * U)), R3
 
 
-def pkd_enclosure(par, n, c0, cr, want_grad):
-    """Enclosures of the PKD basis (rows) at the points (columns) and of their gradients over the boxes."""
+def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
+    """Enclosures of the PKD basis (rows) at the points (columns) and of their gradients over the boxes.
+
+    The boxes are c0 +- cr, or, with cq (exact dyadic centres, Fractions) and crb, cq +- cr: the Taylor forms
+    are then taken at cq, and the third derivatives in the remainder are enclosed over c0 +- crb, which must
+    contain cq +- cr."""
     dom = par.dom
     d = DIM[dom]
     idx = par.idx
     maps = pkd_index_maps(dom, idx)
-    tabs = pkd_factor_tables(dom, n, idx, maps, c0)
+    tabs = pkd_factor_tables(dom, n, idx, maps, c0, cq)
     qi = maps["i"]
     q = iv_take(tabs["q"], qi)
     qA = iv_take(tabs["qA"], qi)
@@ -767,7 +783,7 @@ def pkd_enclosure(par, n, c0, cr, want_grad):
         for c in range(d):
             gc = np.maximum(np.abs(g[c][0]), np.abs(g[c][1]))
             w1 = w1 + gc * cr[:, c][None, :]
-        R2, R3 = pkd_remainders(dom, n, idx, maps, c0, cr)
+        R2, R3 = pkd_remainders(dom, n, idx, maps, c0, cr, crb)
         w1 = up((w1 + 0.5 * R2) * (1 + 16 * U))
         val = (dn(val[0] - w1), up(val[1] + w1))
         ng = []
@@ -1535,7 +1551,9 @@ def refine_low(par, n, steps=3):
     Newton step C F that sets the smallest Krawczyk box is that times the norm of the inverse Jacobian. Rules
     with nodes close to an edge have large second derivatives, and the box that the step requires is then too
     wide for the contraction (max |K|/r of 1e14 and more). With u0 + u_lo the residual drops to about 1e-30,
-    and the box can be tiny. krawczyk() encloses the Jacobian over u0 +- (|u_lo| + r), so it stays in floats."""
+    and the box can be tiny. krawczyk() encloses the Jacobian around the exact centre u0 + u_lo with radius r
+    (jacobian(dw_centre=True)): over u0 +- (|u_lo| + r) its width |C| |J''| |u_lo| alone exceeds 1 at degree 115
+    and above (max |K|/r ~ 500 with |u_lo| ~ 5e-17)."""
     u = par.u0
     Jm, Jr = jacobian(par, n, u, np.zeros(len(u)))
     del Jr
@@ -1606,10 +1624,10 @@ def basis_enclosure(par, n, c0, cr, want_grad):
     return val, grads
 
 
-def basis_enclosure_block(par, n, c0, cr, want_grad):
-    """Basis enclosure for one block of points."""
+def basis_enclosure_block(par, n, c0, cr, want_grad, cq=None, crb=None):
+    """Basis enclosure for one block of points (cq, crb: exact centres, see pkd_enclosure; simplex only)."""
     if par.dom not in BOX and par.mode != "stored":
-        return pkd_enclosure(par, n, c0, cr, want_grad)
+        return pkd_enclosure(par, n, c0, cr, want_grad, cq, crb)
     return phi_enclosure(par, basis_tables(par, n, c0, cr), want_grad)
 
 
@@ -2349,13 +2367,46 @@ def add_cols(J, cols, vals):
     J[:, cs[starts]] += np.add.reduceat(vals[:, order], starts, axis=1)
 
 
-def jacobian(par, n, u, ru):
+def dw_centre_coords(par, u, ru, c0, cr):
+    """Exact coordinates of the double-word centre u + par.u_lo, and box radii around the float c0 that contain
+    the boxes of radius cr around them: (cq, crb)."""
+    uq = [Fraction(float(v)) + Fraction(float(w)) for v, w in zip(u, par.u_lo)]
+    d = DIM[par.dom]
+    cq = []
+    off = np.zeros_like(c0)
+    for p_ in range(par.const.shape[0]):
+        row = []
+        for c in range(d):
+            v = Fraction(float(par.const[p_, c]))
+            for t in range(par.kidx.shape[2]):
+                k = int(par.kidx[p_, c, t])
+                if k >= 0:
+                    v += Fraction(float(par.coef[p_, c, t])) * uq[k]
+            row.append(v)
+            # float() of a Fraction is correctly rounded, one step up bounds the distance
+            off[p_, c] = float(abs(v - Fraction(float(c0[p_, c]))))
+        cq.append(row)
+    crb = up(cr + up(off))
+    crb = up(crb * (1 + 4 * U))
+    return cq, crb
+
+
+def jacobian(par, n, u, ru, dw_centre=False):
     """Enclosure (mid, rad) of dF/du over the box u +- ru: shape (equations, unknowns).
+
+    With dw_centre (simplex, par.u_lo set) the box is u + u_lo +- ru around the double-word centre: the Taylor forms
+    of the basis are taken at its exact coordinates, so the enclosure is not widened by |u_lo| (only the third
+    derivatives are enclosed over u +- (|u_lo| + ru), and the weights over w +- (|w_lo| + wr)).
 
     The basis enclosure is computed per block of points and added to the result at once, so the enclosures of
     values and gradients (several arrays of equations x points) never exist for all points together."""
     d = DIM[par.dom]
     w0, wr, c0, cr = par.points(u, ru)
+    cq = None
+    crb = None
+    if dw_centre:
+        cq, crb = dw_centre_coords(par, u, ru, c0, cr)
+        wr = up(wr + up(np.abs(par.u_lo[par.widx])))
     q = len(u)
     M = len(par.idx)
     Jm = np.zeros((M, q))
@@ -2367,7 +2418,10 @@ def jacobian(par, n, u, ru):
     npts = c0.shape[0]
     for s in range(0, npts, POINT_BLOCK):
         e = min(s + POINT_BLOCK, npts)
-        (flo, fhi), grads = basis_enclosure_block(par, n, c0[s:e], cr[s:e], True)
+        if dw_centre:
+            (flo, fhi), grads = basis_enclosure_block(par, n, c0[s:e], cr[s:e], True, cq[s:e], crb[s:e])
+        else:
+            (flo, fhi), grads = basis_enclosure_block(par, n, c0[s:e], cr[s:e], True)
         m, r = to_midrad(flo, fhi)
         del flo, fhi
         add_cols(Jm, par.widx[s:e], m)
@@ -2525,16 +2579,21 @@ def _krawczyk(par, n, exact, tries):
     CGr = up(CGr + up(abs_matvec(C, Fr) * (1 + gamma(M + 2)) + M * TINY))
     # size of the Newton step including its enclosure error; the box must be larger than that
     delta = float(np.max(np.abs(CGm) + CGr))
-    # with a double-word centre u0 + u_lo the box around it lies in u0 +- (|u_lo| + ru)
+    # with a double-word centre u0 + u_lo the box around it lies in u0 +- (|u_lo| + ru); on the simplex the
+    # Jacobian is enclosed around the exact centre (jacobian(dw_centre=True)), elsewhere over u0 +- (|u_lo| + ru)
     lo_abs = np.zeros(q) if par.u_lo is None else up(np.abs(par.u_lo))
+    dwj = par.u_lo is not None and par.dom not in BOX
     last = None
     for f in tries:
         r = max(f * delta, 1e-300)
         rz = np.full(M, r)
         ru = np.zeros(q)
         ru[sel] = vs * rz
+        if dwj:
+            Jm, Jr = jacobian(par, n, u0, ru, dw_centre=True)
         ru = up(ru + lo_abs)
-        Jm, Jr = jacobian(par, n, u0, ru)
+        if not dwj:
+            Jm, Jr = jacobian(par, n, u0, ru)
         Am = Jm[:, sel]
         del Jm
         Am *= vs
