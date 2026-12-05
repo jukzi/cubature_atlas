@@ -1,14 +1,12 @@
 {
   "workspaceLabel": "Atlas workspace",
   "workspaceOverview": "Overview",
-  "workspaceRule": "Rule viewer",
-  "workspaceStats": "Statistics",
-  "workspaceExamples": "Worked examples",
+  "workspaceRule": "View",
+  "workspaceExamples": "Examples",
   "workspaceHelp": "Explanations",
-  "ruleFilter": "Filter by rule ID, degree or source",
+  "ruleFilter": "Filter by degree, quality or source",
   "ruleBrowser": "Stored rules",
   "ruleEmpty": "No matching rules.",
-  "ruleDual": "Side by side",
   "ruleAngle": "Angle view",
   "ruleCartesian": "Cartesian view",
   "eyebrow": "Numerical integration · Cubature rules",
@@ -299,5 +297,8 @@
   "loadPtsErr": "Could not load node data — click to retry.",
   "dlList": "Download",
   "themeDark": "Switch to dark theme",
-  "themeLight": "Switch to light theme"
+  "themeLight": "Switch to light theme",
+  "workspaceLanguage": "Language",
+  "ruleOption": "Degree {d} · {n} nodes · {q} · {s}",
+  "ruleDetails": "Rule details"
 }
