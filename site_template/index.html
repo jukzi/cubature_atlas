@@ -162,7 +162,8 @@ svg.ch .hv{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;pointer-event
 .figbox:fullscreen canvas.cv{max-height:none;border:0}
 .btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 14px var(--f-body);padding:8px 12px;border-radius:8px;cursor:pointer}
 .sbtn{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;min-height:62px;text-align:left;line-height:1.25;min-width:0}.sbtn .sl{overflow-wrap:anywhere}.sbtn .bcnt{margin-top:auto;align-self:flex-end;text-align:right;font:400 13px var(--f-mono);opacity:.65;white-space:nowrap}.sbtn .bcnt .mk{margin-left:2px}
-#srcbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-bottom:12px}#srcbtns .ff{grid-column-start:1}
+#srcbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;margin-bottom:12px}
+#srcbtns .ff{grid-column-start:1}
 .btn.warn{border-color:var(--bad);color:var(--bad)}.btn.warn[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
 .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .whist{display:block;width:100%;height:auto}
@@ -216,14 +217,15 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .workspace-nav button[aria-selected="true"]{border-color:var(--accent);color:var(--ink);background:var(--surface)}
 .workspace-nav button:focus-visible{outline-offset:-3px}
 [data-workspace]{padding-top:20px}
-.rule-workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,22vw,360px);gap:14px;align-items:start}
+.rule-workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .rule-controls{padding:12px;display:grid;gap:10px;align-self:start;min-width:0}
-.rule-inspector{min-width:0}
+.rule-inspector{grid-column:span 2;min-width:0}
 .rule-inspector .viewer{grid-template-columns:minmax(0,1fr)}
-.rule-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
-.rule-view-label{margin:0 0 4px;color:var(--muted);font:500 12px var(--f-mono)}
+.rule-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+.rule-views canvas.cv{max-height:66.666dvh}
 @media(max-width:820px){
-  .rule-workspace{grid-template-columns:minmax(0,1fr)}
+  .rule-workspace{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rule-controls{grid-column:span 2}
   .workspace-nav button{padding-inline:10px}
   .app-menu .lang span{display:none}
 }
@@ -251,17 +253,19 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 </header>
 <main>
 <section id="betrachter" role="tabpanel" aria-labelledby="tab-rule" data-workspace="rule" hidden>
-  <div class="btns" id="srcbtns"></div>
   <div class="rule-workspace">
   <div class="rule-inspector">
+  <div class="btns" id="srcbtns"></div>
   <div class="viewer">
     <div class="rule-views" id="rule-views">
-    <div><p class="rule-view-label" data-i="ruleCartesian"></p>
     <div class="figbox" id="fbA">
+    <span class="figtag" data-i="ruleCartesian"></span>
     <canvas id="cv" class="cv" width="800" height="800" data-i-label="ruleCartesian"></canvas>
-    <div class="ntip" id="ntip" role="status" aria-live="polite"></div></div></div>
-    <div><p class="rule-view-label" data-i="ruleAngle"></p>
-      <div class="figbox" id="fbAngle"><canvas id="cv-alt" class="cv" width="800" height="800" data-i-label="ruleAngle"></canvas></div></div>
+    <div class="ntip" id="ntip" role="status" aria-live="polite"></div></div>
+    <div class="figbox" id="fbAngle">
+      <span class="figtag" data-i="ruleAngle"></span>
+      <canvas id="cv-alt" class="cv" width="800" height="800" data-i-label="ruleAngle"></canvas>
+    </div>
     </div>
     <div class="ctl">
       <div class="facts" id="rfacts" style="grid-template-columns:repeat(4,1fr);margin:0"></div>
