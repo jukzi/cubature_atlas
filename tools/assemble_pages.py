@@ -107,6 +107,33 @@ def repair_preview_links(dest, sha):
         path.write_text(html, encoding="utf8")
 
 
+# This entry point stays identical across deployments. Even a cached copy
+# requests the current viewer on each navigation.
+PREVIEW_ENTRY = """<!doctype html>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Cubature Atlas preview</title>
+<script>
+const preview = new URL("preview.html", location.href);
+preview.search = location.search;
+preview.searchParams.set("_preview", Date.now());
+preview.hash = location.hash;
+location.replace(preview.href);
+</script>
+</head><body><noscript><a href="preview.html">Open the atlas preview</a></noscript></body></html>
+"""
+
+
+def write_preview_entries(dest):
+    """Keep the rendered viewer beside a stable redirect in each language."""
+    size = 0
+    for target in (dest, dest / "de"):
+        index = target / "index.html"
+        if index.is_file():
+            index.replace(target / "preview.html")
+            size += index.write_bytes(PREVIEW_ENTRY.encode("utf8"))
+    return size
+
+
 def load_rule_images_manifest(pr_dir):
     """Load and validate rule-images/manifest.json from an extracted PR preview."""
     img_dir = pr_dir / "rule-images"
@@ -180,11 +207,6 @@ def format_rule_block(rule, img_base, version):
     ])
 
 
-def preview_url(root, number, sha):
-    # Pages can still serve the cached index at the unversioned URL after a deploy.
-    return root + "/pr-preview/pr-%d/?v=%s" % (number, sha[:12])
-
-
 def format_rule_images_comment(p, root):
     """Build the Markdown body for the PR rule-images comment."""
     info = p.get("rule_images")
@@ -199,7 +221,7 @@ def format_rule_images_comment(p, root):
         RULE_IMAGES_MARKER,
         "### Proposed cubature rules (angle coordinates, regular domain)",
         "",
-        "Commit `" + p["sha"][:7] + "` · [Live preview](" + preview_url(root, n, p["sha"]) + ") · [Build](" + p["run"] + ")",
+        "Commit `" + p["sha"][:7] + "` · [Live preview](" + url + ") · [Build](" + p["run"] + ")",
     ]
     shown = rules[:INLINE_RULE_LIMIT]
     extra = rules[INLINE_RULE_LIMIT:]
@@ -246,12 +268,15 @@ def assemble(dest, manifest):
         entry = {"number": n, "sha": head["sha"], "run": run["html_url"]}
         pr_dir = dest / "pr-preview" / ("pr-%d" % n)
         try:
-            remaining -= extract(artifact, pr_dir, remaining, preview=True)
+            # Reserve space for both language entry points.
+            budget = remaining - 2 * len(PREVIEW_ENTRY.encode("utf8"))
+            remaining -= extract(artifact, pr_dir, budget, preview=True)
         except SiteSizeLimit:
             print("::warning::PR %d preview omitted: insufficient Pages space" % n)
             entry["omitted"] = True
         if not entry.get("omitted"):
             repair_preview_links(pr_dir, head["sha"])
+            remaining -= write_preview_entries(pr_dir)
             rule_images = load_rule_images_manifest(pr_dir)
             if rule_images:
                 entry["rule_images"] = rule_images
@@ -283,7 +308,7 @@ def comment(manifest):
         current = api(repo_path() + "/pulls/%d" % n)
         if current["state"] != "open" or current["head"]["sha"] != p["sha"]:
             continue
-        url = preview_url(root, n, p["sha"])
+        url = root + "/pr-preview/pr-%d/" % n
         if p.get("omitted"):
             body = MARKER + "\nLive preview unavailable: GitHub Pages size limit."
         else:

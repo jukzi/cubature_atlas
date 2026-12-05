@@ -1,6 +1,9 @@
 """Regression tests for the Pages size budget."""
 import io
 import os
+import re
+import shutil
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -52,6 +55,44 @@ class PagesTests(unittest.TestCase):
             self.assertEqual(seen, [0, 2, 1])
             self.assertFalse(result[0].get("omitted", False))
             self.assertTrue(result[1]["omitted"])
+
+    def test_preview_entries_preserve_both_viewers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            (dest / "de").mkdir()
+            (dest / "index.html").write_text("English viewer")
+            (dest / "de" / "index.html").write_text("German viewer")
+            size = p.write_preview_entries(dest)
+            self.assertEqual(size, 2 * len(p.PREVIEW_ENTRY.encode("utf8")))
+            self.assertEqual((dest / "preview.html").read_text(), "English viewer")
+            self.assertEqual((dest / "de" / "preview.html").read_text(), "German viewer")
+            self.assertEqual((dest / "index.html").read_text(), p.PREVIEW_ENTRY)
+            self.assertEqual((dest / "de" / "index.html").read_text(), p.PREVIEW_ENTRY)
+
+    def test_cached_entry_fetches_fresh_viewer_and_carries_state(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        script = re.search(r"<script>(.*?)</script>", p.PREVIEW_ENTRY, re.S).group(1)
+        harness = """
+const assert = require('node:assert/strict');
+const run = new Function('location', 'Date', process.argv[1]);
+for (const language of ['', 'de/']) {
+    const root = 'https://owner.github.io/repo/pr-preview/pr-42/' + language;
+    for (const now of [100, 200]) {
+        run({
+            href: root + '?tab=rule&_preview=50#axes',
+            search: '?tab=rule&_preview=50',
+            hash: '#axes',
+            replace(url) {
+                assert.equal(url, root + 'preview.html?tab=rule&_preview=' + now + '#axes');
+            },
+        }, {now: () => now});
+    }
+}
+"""
+        result = subprocess.run([node, "-e", harness, script], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_extract_keeps_rule_images_only(self):
         buf = io.BytesIO()
@@ -149,10 +190,10 @@ class PagesTests(unittest.TestCase):
                 p.comment(manifest)
             posts = [c for c in calls if "-X" in c[1] and "POST" in c[1]]
             self.assertEqual(len(posts), 2)
-            versioned_preview = "https://example.github.io/atlas/pr-preview/pr-42/?v=aaaaaaa11111"
-            self.assertIn("[Live preview](" + versioned_preview + ")", posts[0][1][-1])
+            stable_preview = "https://example.github.io/atlas/pr-preview/pr-42/"
+            self.assertIn("[Live preview](" + stable_preview + ")", posts[0][1][-1])
             img_post_body = posts[1][1][-1]
-            self.assertIn("[Live preview](" + versioned_preview + ")", img_post_body)
+            self.assertIn("[Live preview](" + stable_preview + ")", img_post_body)
             self.assertIn(p.RULE_IMAGES_MARKER, img_post_body)
             self.assertIn("CA-T2-03-4-PI-MPC_light.png?v=aaaaaaa11111", img_post_body)
             self.assertIn("CA-T2-03-4-PI-MPC_dark.png?v=aaaaaaa11111", img_post_body)
@@ -182,7 +223,7 @@ class PagesTests(unittest.TestCase):
             self.assertEqual(len(patches), 2)
             self.assertEqual(patches[1][0], "repos/owner/repo/issues/comments/11")
             for _, args in patches:
-                self.assertIn("[Live preview](https://example.github.io/atlas/pr-preview/pr-42/?v=bbbbbbb22222)", args[-1])
+                self.assertIn("[Live preview](https://example.github.io/atlas/pr-preview/pr-42/)", args[-1])
             self.assertIn("?v=bbbbbbb22222", patches[1][1][-1])
 
             # 3. PR updated with no remaining proposed rules -> DELETE rule images comment.
