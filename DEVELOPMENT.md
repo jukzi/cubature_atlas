@@ -20,7 +20,7 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 | `tools/build_atlas.py` | Verifier and site generator (Python 3.9+, numpy) |
 | `tools/verify_rigorous.py`, `.github/workflows/rigorous.yml` | Rigorous check with interval arithmetic: stored numbers and existence of an exact rule (Krawczyk test) |
 | `rules/<family>/<domain>/<id>.proof` | Result of the rigorous check of one rule, next to the rule file (same name, extension `.proof`) |
-| `tools/make_readme_gif.py`, `tools/make_readme_figures.py`, `assets/` | Figures of the README: figure A of the built page as an animated GIF (Playwright, Pillow), and the static charts computed from the rule files (matplotlib) |
+| `tools/make_readme_gif.py`, `tools/make_readme_figures.py`, `assets/` | Figures of the README: figure A of the built page as an animated GIF (Playwright, Pillow), and illustrations of fixed rule examples (matplotlib) |
 | `tools/render_pr_rules.py`, `tools/assemble_pages.py` | Renders new or changed PR rules in angle coordinates on the regular domain (light and dark PNGs) and posts/replaces the rule pictures in a PR comment alongside the live preview |
 | `tools/auto_search.py`, `.github/workflows/auto_search.yml` | Scheduled automatic search for smaller cube rules; opens a pull request when it finds one |
 | `tools/auto_cannonball.py`, `.github/workflows/auto_cannonball.yml` | Automatic search for smaller tetrahedron rules from a cannonball start, started by hand; opens a pull request when it finds one |
@@ -108,6 +108,8 @@ with the domain symbols `C1` interval [−1,1], `T2` triangle (0,0),(1,0),(0,1),
 "Best known" is not stored. The build and the page compute it: for each domain and degree, the rule with the fewest nodes among all rules of at least that degree.
 
 ## Verification and build
+
+The website is the current overview. The Cubature Atlas GitHub Actions workflow rebuilds its comparisons from the rule files and literature counts. Run `python tools/state_table.py` for the current search inventory from your checkout. Keep README examples tied to specific rules and link to the generated website for live comparisons.
 
 ```bash
 pip install numpy
