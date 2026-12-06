@@ -212,6 +212,9 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .app-header{padding:0;gap:0}
 .app-menu{display:flex;align-items:center;gap:8px;min-width:0;border-bottom:1px solid var(--line)}
 .app-menu .workspace-nav{flex:1;min-width:0;margin:0;border:0}
+.app-brand{display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
+.app-brand h1{font-size:clamp(16px,2.4vw,27px);line-height:1}
+.app-brand a{font-size:13px;font-weight:600}
 .app-menu .topctl{flex:none}
 .app-menu .lang button{display:flex;align-items:center;gap:4px;padding:5px 7px}
 .app-menu .lang svg{width:17px;height:12px}
@@ -241,6 +244,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   .rule-controls{grid-column:span 2}
   .workspace-nav button{padding-inline:10px}
   .app-menu .lang span{display:none}
+  .app-brand{gap:5px}
 }
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -254,6 +258,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <button type="button" role="tab" id="tab-examples" aria-controls="beispiele" data-workspace-tab="examples" data-i="workspaceExamples"></button>
       <button type="button" role="tab" id="tab-help" aria-controls="doku" data-workspace-tab="help" data-i="workspaceHelp"></button>
     </nav>
+    <div class="app-brand">
+      <h1 id="h1">Cubature <em>Atlas</em></h1>
+      <a id="repo-link" href="https://github.com/jukzi/cubature_atlas">GitHub</a>
+    </div>
     <div class="topctl">
       <div class="lang" role="group" data-i-label="workspaceLanguage">
         <button id="l-de" aria-label="Deutsch" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#171717"/><path d="M0 5.33h24V16H0z" fill="#d00"/><path d="M0 10.67h24V16H0z" fill="#ffce00"/></svg><span>DE</span></button>
@@ -373,7 +381,6 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 </section>
 
 <section id="doku" role="tabpanel" aria-labelledby="tab-help" data-workspace="help" hidden>
-  <h1 id="h1">Cubature <em>Atlas</em></h1>
   <p class="lede" data-i="lede"></p>
   <p class="aibadge" data-i="ai"></p>
   <p class="sub" id="links"></p>
@@ -2736,7 +2743,7 @@ var thmSun='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wi
 var thmMoon='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z"/></svg>';
 function updTheme(){var b=$('#b-theme');if(!b)return;var dk=isDark();b.innerHTML=dk?thmSun:thmMoon;var lbl=t(dk?'themeLight':'themeDark');b.title=lbl;b.setAttribute('aria-label',lbl);}
 var bTheme=$('#b-theme');if(bTheme)bTheme.onclick=function(){var nxt=isDark()?'light':'dark';document.documentElement.dataset.theme=nxt;try{localStorage.setItem('atlasTheme',nxt);}catch(_){}updTheme();};
-function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTitle');$('#h1').innerHTML=t('titleHtml');$('#links').innerHTML='<a href="https://doi.org/10.5281/zenodo.24037245">'+t('linkDoi')+'</a> · <a href="'+ATLAS.links.repo+'">'+t('linkRepo')+'</a> · <a href="rules/index.html">'+t('rpIndex')+'</a> · <a href="'+ATLAS.links.data+'">'+t('linkData')+'</a> · <a href="'+ATLAS.links.zip+'">'+t('linkZip')+'</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">'+t('linkLicense')+'</a>';
+function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTitle');$('#h1').innerHTML=t('titleHtml');$('#repo-link').href=ATLAS.links.repo;$('#links').innerHTML='<a href="https://doi.org/10.5281/zenodo.24037245">'+t('linkDoi')+'</a> · <a href="rules/index.html">'+t('rpIndex')+'</a> · <a href="'+ATLAS.links.data+'">'+t('linkData')+'</a> · <a href="'+ATLAS.links.zip+'">'+t('linkZip')+'</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">'+t('linkLicense')+'</a>';
   Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(e){var k=e.getAttribute('data-i');if(typeof t(k)==='string'){if(t(k).indexOf('<sup>')>=0)e.innerHTML=t(k);else e.textContent=t(k);}});
   $('#l-de').setAttribute('aria-pressed',LANG==='de');$('#l-en').setAttribute('aria-pressed',LANG==='en');
   updTheme();
