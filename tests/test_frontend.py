@@ -189,8 +189,7 @@ if(ticks80.filter(t=>t.height>0).length>64)throw Error('degree 80 tick budget');
 const roots80=gl(41).x;
 const major80=roots80.map(x=>ticks80.find(t=>Math.abs(t.x-x)<1e-12).height);
 if(new Set(major80).size<5)throw Error('root ticks are not hierarchically graded at degree 80');
-const axis1={a:[-1],b:[1]};
-if(figureAxisTitle('taylor',80,{box:true},axis1)!=='arcsinTaylor₈₁(x)'||figureAxisTitle('legendre',80,{box:true},axis1)!=='LegendrePhase₄₁(x)')throw Error('subscript axis title');
+if(figureAxisTitle('taylor',80,'x')!=='arcsinTaylor₈₁(x)'||figureAxisTitle('legendre',80,'x')!=='LegendrePhase₄₁(x)')throw Error('subscript axis title');
 const squareAxes=figureAxes('square',{dim:2,box:true,c:[0,0]});
 if(squareAxes.length!==4)throw Error('four square edges');
 for(let i=0;i<4;i++){
@@ -220,49 +219,14 @@ for(const perspective of [false,true])for(let i=0;i<24;i++)for(let j=0;j<=12;j++
 for(const dim of [2,3]){
   const c=Array(dim).fill(1/(dim+1)),verts=[Array(dim).fill(0),...c.map((_,i)=>c.map((_,j)=>i===j?1:0))];
   const d={dim,c,verts,box:false},axes=figureAxes(dim===2?'triangle':'tetra',d);
-  if(axes.length!==4||axes.some(a=>!a.outer))throw Error('all simplex scales must be outer');
-  for(const a of axes){if(!verts.includes(a.a)||!verts.includes(a.b)||a.a===a.b)throw Error('not a simplex edge');}
-  if(dim===2){
-    if(axes[3].a!==axes[1].a||axes[3].b!==axes[1].b||axes[3].bary!==axes[1].bary||!axes[3].inward||axes[1].inward)throw Error('phase must share arcsin edge facing inward');
-    for(let i=0;i<24;i++){
-      const angle=i*Math.PI/12,proj=p=>({x:100*(p[0]*Math.cos(angle)-p[1]*Math.sin(angle)),y:100*(p[0]*Math.sin(angle)+p[1]*Math.cos(angle))});
-      const a=proj(axes[1].a),b=proj(axes[1].b),center=proj(c);
-      const n=figureEdgeNormal(a,b,center,false),m=figureEdgeNormal(a,b,center,true);
-      near(n[0],-m[0]);near(n[1],-m[1]);near(Math.hypot(...n),1);
-      if(m[0]*(center.x-(a.x+b.x)/2)+m[1]*(center.y-(a.y+b.y)/2)<=0)throw Error('phase ticks must face triangle interior');
-    }
-  }else if(axes.some(a=>a.inward))throw Error('tetra scales must face outward');
-  if(new Set(axes.map(a=>a.bary)).size!==dim+1)throw Error('missing barycentric component');
+  if(axes.length!==dim)throw Error('one axis per Cartesian coordinate');
   for(const [i,axis] of axes.entries()){
-    if(verts[axis.bary]!==axis.b)throw Error('wrong barycentric component');
-    const kind=['cart','angle','taylor','legendre'][i],title=figureAxisTitle(kind,33,d,axis);
-    if(!title.includes('2λ'+'₀₁₂₃'[axis.bary]+'−1'))throw Error('wrong axis label');
-    const bary=p=>axis.bary===0?1-p.reduce((a,b)=>a+b,0):p[axis.bary-1];
-    for(const t of figureScaleTicks(kind,33)){
-      const p=figureAxisPoint(axis,t.x);
-      near(2*bary(p)-1,t.x);
-      if(p.some(v=>v<0)||p.reduce((a,b)=>a+b,0)>1+1e-12)throw Error('tick outside simplex');
-    }
-    const mid=figureAxisPoint(axis,0);
-    near(bary(mid),0.5);
-    if(kind==='legendre'){
-      for(const root of gl(17).x){
-        const tick=figureScaleTicks(kind,33).find(t=>t.height>0&&Math.abs(t.x-root)<1e-12);
-        if(!tick)throw Error('missing simplex Gauss node tick');
-        near(bary(figureAxisPoint(axis,tick.x)),(root+1)/2);
-      }
+    if(!axis.outer||axis.a!==verts[0]||axis.b!==verts[i+1])throw Error('wrong Cartesian edge');
+    for(const tick of figureScaleTicks('cart',33)){
+      const p=figureAxisPoint(axis,tick.x);
+      for(let j=0;j<dim;j++)near(p[j],j===i?(tick.x+1)/2:0);
     }
   }
-}
-for(const dim of [2,3]){
-  const c=Array(dim).fill(1/(dim+1));
-  const verts=[Array(dim).fill(0),...c.map((_,i)=>c.map((_,j)=>i===j?1:0))];
-  for(const axis of figureCenterAxes({dim,c,verts,box:false})){
-    for(let i=0;i<dim;i++) near(axis.a[i]+(axis.b[i]-axis.a[i])/(dim+1),c[i]);
-  }
-  const q=u=>[Math.sin(u),...Array(dim).fill(Math.cos(u)/Math.sqrt(dim))];
-  const a=q(Math.PI/8), b=q(Math.PI/4);
-  near(Math.acos(a.reduce((sum,v,i)=>sum+v*b[i],0)),Math.PI/8);
 }
 """
         proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
