@@ -1287,7 +1287,7 @@ function drawTetCircles(c,proj,n){var V=DOM.tetra.verts,m=Math.ceil((n+1)/2),g=g
   function pt(l){var x=[0,0,0];for(var j=0;j<4;j++)for(var a=0;a<3;a++)x[a]+=l[j]*V[j][a];return x;}
   /* faces turned away from the viewer (face centre behind the centroid) are drawn at a third of the opacity */
   var zc=proj(pt([.25,.25,.25,.25])).z,front=[];for(f=0;f<4;f++){var lf=[1/3,1/3,1/3,1/3];lf[f]=0;front.push(proj(pt(lf)).z>=zc);}
-  c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1;
+  c.save();c.setLineDash([5,4]);c.strokeStyle=cssv('--s-gauss');c.lineWidth=1;
   for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,len=Math.sqrt(1-cc),al=lmax>lmin?Math.pow(.2,Math.sqrt((lmax-len)/(lmax-lmin))):1;
     for(f=0;f<4;f++){c.globalAlpha=al*(front[f]?.9:.3);c.beginPath();for(v=0;v<4;v++){if(v===f)continue;var o=[0,1,2,3].filter(function(j){return j!==f&&j!==v;});
       for(k=0;k<=32;k++){var u=k/32,l=[0,0,0,0];l[f]=lf0;l[v]=cc*(1-lf0);l[o[0]]=(1-cc)*(1-lf0)*u;l[o[1]]=(1-cc)*(1-lf0)*(1-u);var q=proj(pt(l));if(k===0)c.moveTo(q.x,q.y);else c.lineTo(q.x,q.y);}}
@@ -1300,7 +1300,7 @@ function drawTriangleGuides(c,proj,n){
      the opacity is 0.2^sqrt(f), f = 0 for the largest and 1 for the smallest circle by length, so it falls fast near the largest, drawn over the nodes */
   var m=Math.ceil((n+1)/2),g=glNodes(m),lmax=0,lmin=1,v;
   for(i=0;i<m;i++){var ln=Math.sqrt(1-(g.x[i]+1)/2);lmax=Math.max(lmax,ln);lmin=Math.min(lmin,ln);}
-  c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
+  c.save();c.setLineDash([5,4]);c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
   for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,len=Math.sqrt(1-cc);c.globalAlpha=lmax>lmin?Math.pow(.2,Math.sqrt((lmax-len)/(lmax-lmin))):1;c.beginPath();
     for(v=0;v<3;v++)for(k=0;k<=48;k++){var u=k/48,pt=v===0?[(1-cc)*u,(1-cc)*(1-u)]:(v===1?[cc,(1-cc)*(1-u)]:[(1-cc)*u,cc]),q0=proj(pt);if(k===0)c.moveTo(q0.x,q0.y);else c.lineTo(q0.x,q0.y);}
     c.stroke();}
