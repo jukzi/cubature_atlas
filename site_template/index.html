@@ -1567,7 +1567,12 @@ function ruleOrbits(r,dom){if(r._orb&&r._orb.dom===dom&&r._orb.n===r.n)return r.
     for(var hi2=0;hi2<H.length;hi2++){var j=findMatch(H[hi2](pts[i]),pts[i][dim]);if(j>=0&&oid[j]<0){oid[j]=id;mem.push(j);}}
     orbits.push(mem);}
   var planes=reflectionPlanes(H,dim);
-  var onMirror=pts.map(function(p){return planes.some(function(plane){return Math.abs(mirrorDistance(plane,p))<1e-6;});});
+  var center=DOM[dom].c;
+  // The domain center lies on every domain mirror, even for an asymmetric rule.
+  var onMirror=pts.map(function(p){
+    return Math.hypot.apply(null,center.map(function(v,i){return p[i]-v;}))<1e-6||
+      planes.some(function(plane){return Math.abs(mirrorDistance(plane,p))<1e-6;});
+  });
   return r._orb={dom:dom,n:r.n,onMirror:onMirror,mirrorSides:mirrorSides(dom,planes),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[0]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
 var hov={i:-1,pin:false,canvas:null},ntip=$('#ntip');
 function clearHover(){hov.i=-1;hov.pin=false;hov.canvas=null;if(ntip){ntip.style.display='none';ntip._k='';}}
