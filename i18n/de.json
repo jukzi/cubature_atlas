@@ -275,7 +275,8 @@
     "themeLight": "90df188797227db1",
     "workspaceLanguage": "1fa24b4905737a8d",
     "ruleDetails": "c2031a64e7c5013f",
-    "gaussGuides": "2ad841ea63c948f7"
+    "gaussGuides": "2ad841ea63c948f7",
+    "effNoteInterval": "bed87334dec56d24"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -575,5 +576,6 @@
   "themeLight": "Zum hellen Design wechseln",
   "workspaceLanguage": "Sprache",
   "ruleDetails": "Regeldetails",
-  "gaussGuides": "Gauß-Hilfslinien"
+  "gaussGuides": "Gauß-Hilfslinien",
+  "effNoteInterval": "Die Effizienz im Intervall ist die optimale Gauß–Legendre-Knotenzahl geteilt durch die Knotenzahl der gezeigten Formel beim gewählten Grad."
 }

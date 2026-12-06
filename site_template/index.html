@@ -178,7 +178,7 @@ pre.pts{white-space:pre}
 .viewer,.exfig{position:relative}.figtag{position:absolute;top:8px;left:8px;font:600 11px var(--f-mono);letter-spacing:.06em;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:2px 7px;z-index:2;pointer-events:none}.figtag.fi{position:static;display:inline-block;margin-bottom:8px}
 .workspace-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .workspace-stack{display:grid;gap:12px;min-width:0}
-.workspace-stack #efficiency,.workspace-stack .exsel{margin-top:0}
+.overview-charts #efficiency,.workspace-stack .exsel{margin-top:0}
 .workspace-stack #exNH{margin:0}
 .workspace-columns .figbox:not(:fullscreen) canvas.cv{max-height:66.666dvh}
 .workspace-columns .figbox:not(:fullscreen) svg.ch{width:min(100%,calc(66.666dvh * var(--chart-ratio)));margin-inline:auto}
@@ -210,12 +210,12 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 /* Workspace navigation and rule browser */
 #doku .kw{margin:10px 0 20px}
 .app-header{padding:0;gap:0}
-.app-menu{display:flex;align-items:center;gap:8px;min-width:0;border-bottom:1px solid var(--line)}
-.app-menu .workspace-nav{flex:1;min-width:0;margin:0;border:0}
+.app-menu{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;min-width:0;border-bottom:1px solid var(--line)}
+.app-menu .workspace-nav{min-width:0;margin:0;border:0}
 .app-brand{display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
 .app-brand h1{font-size:clamp(16px,2.4vw,27px);line-height:1}
 .app-brand a{font-size:13px;font-weight:600}
-.app-menu .topctl{flex:none}
+.app-menu .topctl{justify-self:end}
 .app-menu .lang button{display:flex;align-items:center;gap:4px;padding:5px 7px}
 .app-menu .lang svg{width:17px;height:12px}
 .rule-controls .slider{margin:0}
@@ -223,7 +223,16 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .rule-controls .plist{padding:0 6px 6px}
 .rule-controls .fmtbar{display:flex;flex-wrap:wrap}
 .rule-controls .pts{max-height:240px}
-#uebersicht{scroll-margin-top:12px}
+#uebersicht{scroll-margin-top:12px;min-width:0}
+#uebersicht .tablewrap{margin:0}
+#tcap1{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);font:500 13px var(--f-mono);color:var(--muted)}
+.overview-charts{display:grid;height:66.666dvh;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.overview-charts .panel{display:flex;flex-direction:column;min-height:0;padding:8px}
+.overview-charts .figbox,.overview-chart-area{display:flex;flex:1;flex-direction:column;min-height:0}
+.overview-charts .legend{max-height:2.6em;overflow:auto;margin-bottom:4px}
+.overview-chart-area{container-type:size}
+.workspace-columns .overview-charts .figbox:not(:fullscreen) svg.ch{width:min(100%,calc(100cqh * var(--chart-ratio)))}
+.overview-chart-note{margin-top:8px}
 .workspace-nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:16px;scrollbar-width:thin}
 .workspace-nav button{flex:none;padding:10px 15px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:600 15px var(--f-body);cursor:pointer}
 .workspace-nav button[aria-selected="true"]{border-color:var(--accent);color:var(--ink);background:var(--surface)}
@@ -245,8 +254,17 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   .workspace-nav button{padding-inline:10px}
   .app-menu .lang span{display:none}
   .app-brand{gap:5px}
+  .app-menu .topctl{gap:4px}
+  .app-menu .lang button{padding-inline:4px}
+  .app-menu .thm{width:28px}
 }
 
+@media(max-width:360px){
+  .app-brand h1{font-size:14px}
+  .app-brand a{font-size:11px}
+  .app-menu .lang svg{width:14px}
+  .app-menu .thm{width:24px}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <div class="wrap">
@@ -324,28 +342,31 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 </section>
 
 <section id="statistik" role="tabpanel" aria-labelledby="tab-stats" data-workspace="stats" hidden>
-  <h2 data-i="workspaceOverview"></h2>
   <div class="workspace-columns">
   <div id="uebersicht">
-  <h3 id="h-dom"></h3>
-  <p class="sub" id="dom-sub"></p>
-  <div class="facts" id="facts"></div>
-  <div class="figtag fi" id="tcap1" style="margin-top:18px"></div>
-  <div class="tablewrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
-  <p class="sub" id="srcnote" style="font-size:13px;margin-top:8px"></p>
+    <div class="tablewrap"><table id="tbl"><caption id="tcap1"></caption><thead></thead><tbody></tbody></table></div>
+    <p class="sub" id="srcnote" style="font-size:13px;margin-top:8px"></p>
   </div>
-  <div class="workspace-stack">
-  <div class="panel" id="efficiency" hidden>
-    <div class="figtag fi" data-i="figF"></div>
-    <div class="figbox" id="fbF" data-fig="figF"><span class="fslabel"></span><div class="legend" id="legendF"></div>
-    <svg id="chartF" class="ch" viewBox="0 0 900 420" role="img"></svg><div class="ctip" id="ctipF"></div></div>
-    <p class="sub"><span id="effNote"></span> <span data-i="effRange"></span></p>
-  </div>
-  <div class="panel">
-    <div class="figtag fi" data-i="figB"></div>
-    <div class="figbox" id="fbB" data-fig="figB"><span class="fslabel"></span><div class="legend" id="legend"></div>
-    <svg id="chart" class="ch" viewBox="0 0 900 420" role="img"></svg><div class="ctip" id="ctipB"></div></div>
-  </div>
+  <div>
+    <div class="overview-charts">
+      <div class="panel" id="efficiency">
+        <div class="figtag fi" data-i="figF"></div>
+        <div class="figbox" id="fbF" data-fig="figF">
+          <span class="fslabel"></span><div class="legend" id="legendF"></div>
+          <div class="overview-chart-area"><svg id="chartF" class="ch" viewBox="0 0 900 420" role="img"></svg></div>
+          <div class="ctip" id="ctipF"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="figtag fi" data-i="figB"></div>
+        <div class="figbox" id="fbB" data-fig="figB">
+          <span class="fslabel"></span><div class="legend" id="legend"></div>
+          <div class="overview-chart-area"><svg id="chart" class="ch" viewBox="0 0 900 420" role="img"></svg></div>
+          <div class="ctip" id="ctipB"></div>
+        </div>
+      </div>
+    </div>
+    <p class="sub overview-chart-note"><span id="effNote"></span> <span id="eff-range" data-i="effRange"></span></p>
   </div>
   </div>
 </section>
@@ -608,7 +629,6 @@ function buildTabs(){var tb=$('#tabbar');tb.innerHTML='';GROUPS.forEach(function
   wrap.appendChild(row);tb.appendChild(wrap);});}
 
 /* ---------- Fakten, Tabelle, Diagramm ---------- */
-function facts(){$('#facts').innerHTML='';$('#dom-sub').textContent='';$('#h-dom').textContent=t('ovH')+DOM[st.dom].lab[LANG];}
 function flag(dom,n){var r=DATA[dom][n];var mk=function(sym,k){return '<sup class="dag oq" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t(k))+'" data-tip="'+escA(t(k))+'">'+sym+'</sup>';};if(r&&r.src==='sym')return mk('‡','symTip');return r&&r.src&&r.src!=='found'&&r.src!=='search'?mk('†',r.src==='search'?'srcTipS':'srcTip'):'';}
 var HSYM={n:'n',found:'N<sub>PI</sub>',abz:'Z',delta:'Δ',low:'L',gauss:'N<sub>G</sub>',lit:'N<sub>Lit</sub>',out:'N<sub>PO</sub>',lob:'N<sub>GL</sub>',cc:'N<sub>CC</sub>',nc:'N<sub>NC</sub>'};
 FAMX.forEach(function(x){HSYM[x.k]='N<sub>'+x.f.tag+'</sub>';});
@@ -751,7 +771,7 @@ ATLAS.families.forEach(function(f,i){
   var series=f.role==='pi'?'found':f.role==='po'?'out':f.role==='own'?'f:'+f.id:null;
   if(series){SERCOL[series]=color;SERSYM[series]=style[2];SERSTY[series]=[2,style[3]];}
 });
-function efficiencyKeys(){if(st.dom==='interval')return [];return Object.keys(EFF_FAMILIES).filter(function(k){
+function efficiencyKeys(){if(st.dom==='interval')return allKeys(st.dom);return Object.keys(EFF_FAMILIES).filter(function(k){
   return (EFF_FAMILIES[k].rules[st.dom]||[]).length;
 }).sort(function(a,b){return efficiencyMean(b)-efficiencyMean(a);});}
 function efficiencyMean(k){var sum=0,count=0;
@@ -762,7 +782,8 @@ function efficiencyMean(k){var sum=0,count=0;
   });
   return count?sum/count:0;
 }
-function efficiencyCounts(k){var counts=new Array(MX()).fill(null);
+function efficiencyCounts(k){if(st.dom==='interval')return seriesOf(st.dom,k);
+  var counts=new Array(MX()).fill(null);
   EFF_FAMILIES[k].rules[st.dom].forEach(function(r){
     // Only the degree of the rule itself; no values carried over from higher degrees.
     if(r.deg<1||r.deg>counts.length)return;
@@ -811,11 +832,11 @@ function efficiencyEstimate(dom,q){
 function chart(){
   if(workspace!=='stats')return;
   renderNodeChart(false);
-  $('#efficiency').hidden=st.dom==='interval';
-  if(st.dom==='interval')return;
   var ref=REFS.find(function(r){return r.u==='https://doi.org/10.1016/j.cam.2025.116782';});
   var source=ref?cite(ref.n):'';
-  $('#effNote').innerHTML=t(isEfficiencySimplex()?'effNote':'effNoteOther').replace('{ref}',source);
+  var interval=st.dom==='interval';
+  $('#effNote').innerHTML=t(interval?'effNoteInterval':(isEfficiencySimplex()?'effNote':'effNoteOther')).replace('{ref}',source);
+  $('#eff-range').hidden=interval;
   renderNodeChart(true);
 }
 function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF':'#fbB'),tip=$(eff?'#ctipF':'#ctipB');svg.innerHTML='';if(tip)tip.style.display='none';svg.setAttribute('aria-label',t(eff?'figF':'chartLbl'));var W=900,H=420,m={l:58,r:20,t:14,b:40},pw=W-m.l-m.r,ph=H-m.t-m.b,d=DOM[st.dom],rel=!eff&&st.mode==='rel',data=[];
@@ -2752,7 +2773,7 @@ function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTi
   $('#doc').innerHTML=docHTML();$('#refs').innerHTML=refsHTML();}
 function setLang(l){LANG=l;applyLang();refresh();}
 $('#l-de').onclick=function(){setLang('de');};$('#l-en').onclick=function(){setLang('en');};
-function refresh(){if(st.n>MX())st.n=MX();$('#deg').max=MX();$('#deg2').max=MX();ensurePts(st.dom);buildTabs();legend();facts();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=st.dom!=='triangle'&&st.dom!=='tetra';$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';}
+function refresh(){if(st.n>MX())st.n=MX();$('#deg').max=MX();$('#deg2').max=MX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=st.dom!=='triangle'&&st.dom!=='tetra';$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';}
 window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

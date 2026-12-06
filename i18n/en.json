@@ -297,5 +297,6 @@
   "themeLight": "Switch to light theme",
   "workspaceLanguage": "Language",
   "ruleDetails": "Rule details",
-  "gaussGuides": "Gauss guides"
+  "gaussGuides": "Gauss guides",
+  "effNoteInterval": "Interval efficiency is the optimal Gauss–Legendre node count divided by the node count of the displayed formula at the requested degree."
 }
