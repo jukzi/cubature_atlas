@@ -252,6 +252,8 @@
   "rpSuper": "Not the best known rule; best known:",
   "rpYes": "yes",
   "rpNo": "no",
+  "dataTableTitle": "Table 2: All rules",
+  "dataTableDescription": "List of all known cubature rules from literature sorted by polynomial degree.",
   "rpIndex": "All rules",
   "dom_interval": "Interval",
   "dom_triangle": "Triangle",
