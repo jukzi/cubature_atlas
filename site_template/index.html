@@ -246,10 +246,13 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .workspace-nav button{flex:none;padding:10px 15px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:600 15px var(--f-body);cursor:pointer}
 .workspace-nav button[aria-selected="true"]{border-color:var(--accent);color:var(--ink);background:var(--surface)}
 .workspace-nav button:focus-visible{outline-offset:-3px}
-#all-rules{margin-top:12px;overflow-wrap:anywhere}
-#all-rules details{padding:10px 0;border-bottom:1px solid var(--line)}
-#all-rules summary{cursor:pointer;font-weight:600}
-#all-rules p{margin-block:8px}
+#all-rules{margin-top:12px}
+#all-rules table{min-width:0}
+#all-rules th,#all-rules td{text-align:left;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+#all-rules th[scope="rowgroup"]{width:1%;font-weight:600;color:var(--ink);background:var(--soft)}
+#all-rules th[scope="row"]{width:28%;text-transform:none;letter-spacing:normal}
+#all-rules tbody+tbody tr:first-child>*{border-top:1px solid var(--line)}
+#all-rules .data-rule+.data-rule{margin-top:4px}
 [data-workspace]{padding-top:20px}
 .rule-workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .rule-controls{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:stretch;min-width:0}
@@ -286,8 +289,8 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <button type="button" role="tab" id="tab-rule" aria-controls="betrachter" data-workspace-tab="rule" data-i="workspaceRule"></button>
       <button type="button" role="tab" id="tab-stats" aria-controls="statistik" data-workspace-tab="stats" data-i="workspaceOverview"></button>
       <button type="button" role="tab" id="tab-examples" aria-controls="beispiele" data-workspace-tab="examples" data-i="workspaceExamples"></button>
-      <button type="button" role="tab" id="tab-data" aria-controls="atlas-data" data-workspace-tab="data" data-i="workspaceData"></button>
       <button type="button" role="tab" id="tab-help" aria-controls="doku" data-workspace-tab="help" data-i="workspaceHelp"></button>
+      <button type="button" role="tab" id="tab-data" aria-controls="atlas-data" data-workspace-tab="data" data-i="workspaceData"></button>
     </nav>
     <div class="app-brand">
       <h1 id="h1">Cubature <em>Atlas</em></h1>
@@ -420,7 +423,14 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 
 <section id="atlas-data" role="tabpanel" aria-labelledby="tab-data" data-workspace="data" hidden>
   <h2 data-i="rpIndex"></h2>
-  <div id="all-rules"></div>
+  <div id="data-domains" class="workspace-nav" role="tablist" data-i-label="rpDomain"></div>
+  <div id="data-domain-panel" role="tabpanel">
+    <div id="all-rules" class="tablewrap">
+      <table>
+        <thead><tr><th scope="col" data-i="rpDegree"></th><th scope="col" data-i="rpFamily"></th><th scope="col" data-i="rpIndex"></th></tr></thead>
+      </table>
+    </div>
+  </div>
 </section>
 <section id="doku" role="tabpanel" aria-labelledby="tab-help" data-workspace="help" hidden>
   <p class="lede" data-i="lede"></p>
@@ -1007,33 +1017,65 @@ Object.keys(ruleCatalog).forEach(function(dom){
 function storedSelection(){
   return st.rule?(ruleCatalog[st.dom]||[]).find(function(item){return item.rule.id===st.rule;})||null:null;
 }
+var dataDomain=null;
+var dataTabs=Object.keys(DOM).map(function(dom){
+  var tab=document.createElement('button');
+  tab.type='button';
+  tab.id='data-domain-'+dom;
+  tab.dataset.domain=dom;
+  tab.dataset.i='dom_'+dom;
+  tab.setAttribute('role','tab');
+  tab.setAttribute('aria-controls','data-domain-panel');
+  tab.onclick=function(){dataDomain=dom;renderRuleIndex();};
+  $('#data-domains').append(tab);
+  return tab;
+});
 function renderRuleIndex(){
-  var index=$('#all-rules');
-  if(index.dataset.lang===LANG)return;
-  var expanded=new Set(Array.from(index.querySelectorAll('details[open]'),function(group){return group.dataset.family;}));
-  index.replaceChildren();
-  ATLAS.families.forEach(function(family){
-    var group=document.createElement('details');
-    group.dataset.family=family.id;
-    group.open=expanded.has(family.id);
-    var heading=document.createElement('summary');
-    heading.textContent=family.name[LANG];
-    var description=document.createElement('p');
-    description.textContent=family.description[LANG];
-    var list=document.createElement('ul');
-    Object.keys(DOM).forEach(function(dom){
-      (family.rules[dom]||[]).forEach(function(rule){
-        var item=document.createElement('li'),link=document.createElement('a');
+  if(!dataDomain)dataDomain=st.dom;
+  dataTabs.forEach(function(tab){
+    var active=tab.dataset.domain===dataDomain;
+    tab.setAttribute('aria-selected',active);
+    tab.tabIndex=active?0:-1;
+  });
+  var panel=$('#data-domain-panel'),table=$('#all-rules table'),key=dataDomain+'|'+LANG;
+  panel.setAttribute('aria-labelledby','data-domain-'+dataDomain);
+  if(table.dataset.rendered===key)return;
+  Array.from(table.tBodies).forEach(function(body){body.remove();});
+  var degrees=new Map();
+  (ruleCatalog[dataDomain]||[]).forEach(function(entry){
+    var degree=entry.rule.deg;
+    if(!degrees.has(degree))degrees.set(degree,new Map());
+    var families=degrees.get(degree);
+    if(!families.has(entry.family))families.set(entry.family,[]);
+    families.get(entry.family).push(entry.rule);
+  });
+  Array.from(degrees.keys()).sort(function(a,b){return a-b;}).forEach(function(degree){
+    var body=table.createTBody(),families=degrees.get(degree);
+    families.forEach(function(rules,family){
+      var row=body.insertRow();
+      if(body.rows.length===1){
+        var degreeHeading=document.createElement('th');
+        degreeHeading.scope='rowgroup';
+        degreeHeading.rowSpan=families.size;
+        degreeHeading.textContent=fmt(degree);
+        row.append(degreeHeading);
+      }
+      var familyHeading=document.createElement('th');
+      familyHeading.scope='row';
+      familyHeading.textContent=family.name[LANG];
+      row.append(familyHeading);
+      var cell=row.insertCell();
+      rules.forEach(function(rule){
+        var item=document.createElement('div'),link=document.createElement('a');
+        item.className='data-rule';
         link.href=rule.url;
         link.textContent=rule.id;
-        item.append(link,' – '+DOM[dom].lab[LANG]+', '+t('rpDegree')+' '+rule.deg+', '+rule.n+' '+t('nodes'));
-        list.append(item);
+        item.append(link,' · '+fmt(rule.n)+' '+t('nodes'));
+        cell.append(item);
       });
     });
-    group.append(heading,description,list);
-    index.append(group);
   });
-  index.dataset.lang=LANG;
+  table.dataset.rendered=key;
 }
 function showWorkspace(key){
   if(!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
@@ -1055,14 +1097,18 @@ function showWorkspace(key){
     drawEx();exChart();
   }
 }
-workspaceTabs.forEach(function(b,i){
-  b.onclick=function(){showWorkspace(b.dataset.workspaceTab);};
-  b.onkeydown=function(e){
-    var next={ArrowLeft:(i+workspaceTabs.length-1)%workspaceTabs.length,ArrowRight:(i+1)%workspaceTabs.length,Home:0,End:workspaceTabs.length-1}[e.key];
-    if(next===undefined)return;
-    e.preventDefault();workspaceTabs[next].click();workspaceTabs[next].focus();
-  };
-});
+function bindTabKeys(tabs){
+  tabs.forEach(function(tab,i){
+    tab.onkeydown=function(e){
+      var n=tabs.length,next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+      if(next===undefined)return;
+      e.preventDefault();tabs[next].click();tabs[next].focus();
+    };
+  });
+}
+workspaceTabs.forEach(function(b){b.onclick=function(){showWorkspace(b.dataset.workspaceTab);};});
+bindTabKeys(workspaceTabs);
+bindTabKeys(dataTabs);
 function viewRule(){var stored=storedSelection();if(stored)return stored.rule;var d=DATA[st.dom][st.n];normSrc();if(isF(st.src))return famRule(st.src,st.dom,st.n);if(st.src==='out')return poRule(st.dom,st.n);if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0){if(DOM[st.dom].dim!==1)st.src='found';else return interpRule(st.src,st.n);}if(st.src==='lit'){return litShown(st.dom,st.n);}if(st.src==='gauss'&&GJ)return gaussRule(st.dom,st.n);return d;}
 function srcButtons(){var b=$('#srcbtns'),FIRSTF=0;b.innerHTML='';var FBT=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return [x.k,null];});if(isF(st.src)&&!famHas(st.src,st.dom))st.src=DOM[st.dom].dim===1?'gauss':'found';if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0&&DOM[st.dom].dim!==1)st.src='found';var lit=litShown(st.dom,st.n),po=OUT[st.dom]?poRule(st.dom,st.n):null;
   (DOM[st.dom].dim===1?[['gauss','srcGaussL'],['lob','srcLobB'],['cc','srcCcB'],['nc','srcNcB']].concat(FBT):(OUT[st.dom]?[['out','srcOutB']]:[]).concat([['found','srcFound'],['lit','srcLitB'],['gauss','srcGaussB']]).concat(FBT)).forEach(function(o){var x=document.createElement('div');x.className='btn sbtn'+(isF(o[0])&&!FIRSTF?' ff':'');if(isF(o[0])&&!FIRSTF)FIRSTF=1;x.setAttribute('role','button');x.tabIndex=0;var sl=document.createElement('span');sl.className='sl';sl.textContent=o[1]?t(o[1]):famShort(o[0]);x.appendChild(sl);var cn=srcCnt(o[0]);if(cn){var sp=document.createElement('span');sp.className='bcnt';sp.innerHTML=cn;x.appendChild(sp);}x.setAttribute('aria-pressed',!st.rule&&st.src===o[0]);if((o[0]==='lit'&&!lit)||(o[0]==='out'&&!po)||(isF(o[0])&&!famRule(o[0],st.dom,st.n)))x.classList.add('warn');var go=function(){st.rule=null;st.src=o[0];viewer();if(DOM[st.dom].dim===1)table();drawEx();exChart();};x.onclick=go;x.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('.oq'))){e.preventDefault();go();}};b.appendChild(x);});
