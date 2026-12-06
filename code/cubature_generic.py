@@ -4053,7 +4053,23 @@ def _build_solution_if_positive(
     # the full size, so the expanded rule would not be exact.
     if len(weights) != sum(orbit.size for orbit in solved_orbits):
         return None
-    if float(weights.min()) <= 0.0:
+    if not (
+        np.all(np.isfinite(nodes))
+        and np.all(np.isfinite(weights))
+        and math.isfinite(moment_residual)
+        and float(weights.min()) > 0.0
+    ):
+        return None
+    base = sym_basis.base_basis
+    # Validate the expanded rule before ending the search, not just at export.
+    # This also catches errors outside the numerically reduced invariant basis.
+    monomial_err = compute_monomial_residual(
+        base.domain, base.dimension, base.degree, nodes, weights * base.volume
+    )
+    if not monomial_err <= RES_TOL:
+        return None
+    boundary_distance = base.boundary_distance(nodes)
+    if quality != ("PI" if is_inside(boundary_distance) else "PO"):
         return None
     return CubatureSolution(
         quality=quality,
@@ -4312,6 +4328,8 @@ def compute_monomial_residual(domain, dimension, degree, nodes, scaled_weights):
         if domain == "cube"
         else (1.0 / float(math.factorial(dimension)))
     )
+    if not (np.all(np.isfinite(nodes)) and np.all(np.isfinite(scaled_weights))):
+        return float("inf")
     all_exponents = generate_multi_indices(dimension, degree)
 
     coord_powers = []
@@ -4346,6 +4364,8 @@ def compute_monomial_residual(domain, dimension, degree, nodes, scaled_weights):
             )
 
         error = abs(numerical_integral - exact_integral) / volume
+        if not math.isfinite(error):
+            return float("inf")
         if error > max_error:
             max_error = error
     return max_error
