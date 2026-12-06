@@ -249,9 +249,8 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 #all-rules{margin-top:12px}
 #all-rules table{min-width:0}
 #all-rules th,#all-rules td{text-align:left;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
-#all-rules th[scope="rowgroup"]{width:1%;font-weight:600;color:var(--ink);background:var(--soft)}
-#all-rules th[scope="row"]{width:28%;text-transform:none;letter-spacing:normal}
-#all-rules tbody+tbody tr:first-child>*{border-top:1px solid var(--line)}
+#all-rules thead th{min-width:10rem;text-transform:none;letter-spacing:normal}
+#all-rules tr>:first-child{position:sticky;left:0;min-width:0;width:1%;font-weight:600;color:var(--ink);background:var(--soft)}
 #all-rules .data-rule+.data-rule{margin-top:4px}
 [data-workspace]{padding-top:20px}
 .rule-workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
@@ -427,7 +426,8 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   <div id="data-domain-panel" role="tabpanel">
     <div id="all-rules" class="tablewrap">
       <table>
-        <thead><tr><th scope="col" data-i="rpDegree"></th><th scope="col" data-i="rpFamily"></th><th scope="col" data-i="rpIndex"></th></tr></thead>
+        <thead></thead>
+        <tbody></tbody>
       </table>
     </div>
   </div>
@@ -1040,32 +1040,35 @@ function renderRuleIndex(){
   var panel=$('#data-domain-panel'),table=$('#all-rules table'),key=dataDomain+'|'+LANG;
   panel.setAttribute('aria-labelledby','data-domain-'+dataDomain);
   if(table.dataset.rendered===key)return;
-  Array.from(table.tBodies).forEach(function(body){body.remove();});
+  table.tHead.replaceChildren();
+  var body=table.tBodies[0],header=table.tHead.insertRow();
+  body.replaceChildren();
+  var families=ATLAS.families.filter(function(family){
+    return family.rules[dataDomain]&&family.rules[dataDomain].length;
+  });
+  [t('rpDegree')].concat(families.map(function(family){return family.name[LANG];})).forEach(function(label){
+    var heading=document.createElement('th');
+    heading.scope='col';
+    heading.textContent=label;
+    header.append(heading);
+  });
   var degrees=new Map();
   (ruleCatalog[dataDomain]||[]).forEach(function(entry){
     var degree=entry.rule.deg;
     if(!degrees.has(degree))degrees.set(degree,new Map());
-    var families=degrees.get(degree);
-    if(!families.has(entry.family))families.set(entry.family,[]);
-    families.get(entry.family).push(entry.rule);
+    var byFamily=degrees.get(degree);
+    if(!byFamily.has(entry.family))byFamily.set(entry.family,[]);
+    byFamily.get(entry.family).push(entry.rule);
   });
   Array.from(degrees.keys()).sort(function(a,b){return a-b;}).forEach(function(degree){
-    var body=table.createTBody(),families=degrees.get(degree);
-    families.forEach(function(rules,family){
-      var row=body.insertRow();
-      if(body.rows.length===1){
-        var degreeHeading=document.createElement('th');
-        degreeHeading.scope='rowgroup';
-        degreeHeading.rowSpan=families.size;
-        degreeHeading.textContent=fmt(degree);
-        row.append(degreeHeading);
-      }
-      var familyHeading=document.createElement('th');
-      familyHeading.scope='row';
-      familyHeading.textContent=family.name[LANG];
-      row.append(familyHeading);
+    var row=body.insertRow(),byFamily=degrees.get(degree);
+    var degreeHeading=document.createElement('th');
+    degreeHeading.scope='row';
+    degreeHeading.textContent=fmt(degree);
+    row.append(degreeHeading);
+    families.forEach(function(family){
       var cell=row.insertCell();
-      rules.forEach(function(rule){
+      (byFamily.get(family)||[]).forEach(function(rule){
         var item=document.createElement('div'),link=document.createElement('a');
         item.className='data-rule';
         link.href=rule.url;
