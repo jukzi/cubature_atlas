@@ -801,7 +801,7 @@ def index_page(fams, lang, t):
         parts.append("<h2>%s</h2><p>%s<br><small>rules/%s/</small></p><ul>" % (
             html.escape(f["name"][lang]), html.escape(f["description"][lang]), f["id"]))
         for r in sorted(f["rules"], key=lambda x: (DOMAINS.index(x["domain"]), x["degree"], x["points"])):
-            parts.append('<li><a href="%s">%s</a> – %s, %s %d, %d %s</li>' % (
+            parts.append('<li><a target="_blank" rel="noopener" href="%s">%s</a> – %s, %s %d, %d %s</li>' % (
                 html.escape(rule_url(r, lang), quote=True), html.escape(r["id"]), html.escape(t.get("dom_" + r["domain"], r["domain"])),
                 t["rpDegree"], r["degree"], r["points"], t["nodes"]))
         parts.append("</ul>")
