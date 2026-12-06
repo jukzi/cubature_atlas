@@ -1094,6 +1094,12 @@ function renderRuleIndex(){
       comment.textContent=note;
       heading.append(comment);
     }
+    var folderLine=document.createElement('small'),folder=document.createElement('a');
+    folder.href=ATLAS.links.repo+'/tree/main/rules/'+encodeURIComponent(family.id)+'/'+encodeURIComponent(dataDomain);
+    folder.textContent=t('dataFolder');
+    folder.setAttribute('aria-label',t('dataFolder')+' · '+family.name[LANG]);
+    folderLine.append(folder);
+    heading.append(folderLine);
     header.append(heading);
   });
   var degrees=new Map();
