@@ -246,6 +246,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .workspace-nav button{flex:none;padding:10px 15px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:600 15px var(--f-body);cursor:pointer}
 .workspace-nav button[aria-selected="true"]{border-color:var(--accent);color:var(--ink);background:var(--surface)}
 .workspace-nav button:focus-visible{outline-offset:-3px}
+#all-rules{margin-top:12px;overflow-wrap:anywhere}
+#all-rules details{padding:10px 0;border-bottom:1px solid var(--line)}
+#all-rules summary{cursor:pointer;font-weight:600}
+#all-rules p{margin-block:8px}
 [data-workspace]{padding-top:20px}
 .rule-workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .rule-controls{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:stretch;min-width:0}
@@ -282,6 +286,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <button type="button" role="tab" id="tab-rule" aria-controls="betrachter" data-workspace-tab="rule" data-i="workspaceRule"></button>
       <button type="button" role="tab" id="tab-stats" aria-controls="statistik" data-workspace-tab="stats" data-i="workspaceOverview"></button>
       <button type="button" role="tab" id="tab-examples" aria-controls="beispiele" data-workspace-tab="examples" data-i="workspaceExamples"></button>
+      <button type="button" role="tab" id="tab-data" aria-controls="atlas-data" data-workspace-tab="data" data-i="workspaceData"></button>
       <button type="button" role="tab" id="tab-help" aria-controls="doku" data-workspace-tab="help" data-i="workspaceHelp"></button>
     </nav>
     <div class="app-brand">
@@ -413,6 +418,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   </div>
 </section>
 
+<section id="atlas-data" role="tabpanel" aria-labelledby="tab-data" data-workspace="data" hidden>
+  <h2 data-i="rpIndex"></h2>
+  <div id="all-rules"></div>
+</section>
 <section id="doku" role="tabpanel" aria-labelledby="tab-help" data-workspace="help" hidden>
   <p class="lede" data-i="lede"></p>
   <p class="aibadge" data-i="ai"></p>
@@ -993,10 +1002,38 @@ Object.keys(ruleCatalog).forEach(function(dom){
 function storedSelection(){
   return st.rule?(ruleCatalog[st.dom]||[]).find(function(item){return item.rule.id===st.rule;})||null:null;
 }
+function renderRuleIndex(){
+  var index=$('#all-rules');
+  if(index.dataset.lang===LANG)return;
+  var expanded=new Set(Array.from(index.querySelectorAll('details[open]'),function(group){return group.dataset.family;}));
+  index.replaceChildren();
+  ATLAS.families.forEach(function(family){
+    var group=document.createElement('details');
+    group.dataset.family=family.id;
+    group.open=expanded.has(family.id);
+    var heading=document.createElement('summary');
+    heading.textContent=family.name[LANG];
+    var description=document.createElement('p');
+    description.textContent=family.description[LANG];
+    var list=document.createElement('ul');
+    Object.keys(DOM).forEach(function(dom){
+      (family.rules[dom]||[]).forEach(function(rule){
+        var item=document.createElement('li'),link=document.createElement('a');
+        link.href=rule.url;
+        link.textContent=rule.id;
+        item.append(link,' – '+DOM[dom].lab[LANG]+', '+t('rpDegree')+' '+rule.deg+', '+rule.n+' '+t('nodes'));
+        list.append(item);
+      });
+    });
+    group.append(heading,description,list);
+    index.append(group);
+  });
+  index.dataset.lang=LANG;
+}
 function showWorkspace(key){
   if(!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
   workspace=key;
-  $('#tabbar').hidden=key==='help';
+  $('#tabbar').hidden=key==='help'||key==='data';
   workspaceTabs.forEach(function(b){
     var active=b.dataset.workspaceTab===key;
     b.setAttribute('aria-selected',active);
@@ -1007,6 +1044,7 @@ function showWorkspace(key){
     $('.rule-inspector .viewer').before($('#srcbtns'));
     draw();
   }else if(key==='stats')chart();
+  else if(key==='data')renderRuleIndex();
   else if(key==='examples'){
     $('#beispiele .exfig').before($('#srcbtns'));
     drawEx();exChart();
@@ -2825,14 +2863,14 @@ var thmSun='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wi
 var thmMoon='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z"/></svg>';
 function updTheme(){var b=$('#b-theme');if(!b)return;var dk=isDark();b.innerHTML=dk?thmSun:thmMoon;var lbl=t(dk?'themeLight':'themeDark');b.title=lbl;b.setAttribute('aria-label',lbl);}
 var bTheme=$('#b-theme');if(bTheme)bTheme.onclick=function(){var nxt=isDark()?'light':'dark';document.documentElement.dataset.theme=nxt;try{localStorage.setItem('atlasTheme',nxt);}catch(_){}updTheme();};
-function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTitle');$('#h1').innerHTML=t('titleHtml');$('#repo-link').href=ATLAS.links.repo;$('#links').innerHTML='<a href="https://doi.org/10.5281/zenodo.24037245">'+t('linkDoi')+'</a> · <a href="rules/index.html">'+t('rpIndex')+'</a> · <a href="'+ATLAS.links.data+'">'+t('linkData')+'</a> · <a href="'+ATLAS.links.zip+'">'+t('linkZip')+'</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">'+t('linkLicense')+'</a>';
+function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTitle');$('#h1').innerHTML=t('titleHtml');$('#repo-link').href=ATLAS.links.repo;$('#links').innerHTML='<a href="https://doi.org/10.5281/zenodo.24037245">'+t('linkDoi')+'</a> · <a href="'+ATLAS.links.data+'">'+t('linkData')+'</a> · <a href="'+ATLAS.links.zip+'">'+t('linkZip')+'</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">'+t('linkLicense')+'</a>';
   Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(e){var k=e.getAttribute('data-i');if(typeof t(k)==='string'){if(t(k).indexOf('<sup>')>=0)e.innerHTML=t(k);else e.textContent=t(k);}});
   $('#l-de').setAttribute('aria-pressed',LANG==='de');$('#l-en').setAttribute('aria-pressed',LANG==='en');
   updTheme();
   document.querySelectorAll('[data-i-label]').forEach(function(e){e.setAttribute('aria-label',t(e.dataset.iLabel));if(e.classList.contains('zrb'))e.title=t(e.dataset.iLabel);});
   $('#kw').innerHTML=t('kw').map(function(x){return '<span>'+x+'</span>';}).join('');
   $('#doc').innerHTML=docHTML();$('#refs').innerHTML=refsHTML();}
-function setLang(l){LANG=l;applyLang();refresh();}
+function setLang(l){LANG=l;applyLang();refresh();if(workspace==='data')renderRuleIndex();}
 $('#l-de').onclick=function(){setLang('de');};$('#l-en').onclick=function(){setLang('en');};
 function refresh(){if(st.n>MX())st.n=MX();$('#deg').max=MX();$('#deg2').max=MX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=st.dom!=='triangle'&&st.dom!=='tetra';$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';}
 window.addEventListener('resize',function(){draw();drawEx();});
