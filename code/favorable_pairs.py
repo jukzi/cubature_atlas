@@ -172,6 +172,8 @@ def classify_start(record, num_points):
             f"level {record['primary_level']} has {record['primary_points']} points, "
             f"{len(ranks)} of its/other orbits used"
         )
+    if path == "simplex_concentric_shells":
+        return None, path, "selects from multiple lattice levels"
     return None, "halton", "no lattice start"
 
 
@@ -394,7 +396,7 @@ def fast_enumerate_degree(task):
                     favorable, path, note = classify_start(record, num_points)
                     if favorable and not cg.stratum_unknowns_suffice(sym_basis, orbits):
                         favorable, note = False, note + ", stratum test fails"
-        elif path == "square_angle_lattice":
+        elif path in ("square_angle_lattice", "simplex_concentric_shells"):
             favorable, path, note = classify_start(record, num_points)
         else:
             favorable, path, note = None, "halton", "no lattice start"
