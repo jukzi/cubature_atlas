@@ -1725,8 +1725,7 @@ function figureLegendreTicks(n){
   out.push({x:-1,height:endpointHeight,alpha:endpointAlpha,label:'−'+high},{x:1,height:endpointHeight,alpha:endpointAlpha,label:high});
   return figureLegendreTickCache[n]=out.sort(function(a,b){return a.x-b.x;});
 }
-/* All domains use x in [-1,1]. On a simplex x=2*lambda_i-1;
-   the projection converts that coordinate back to the physical edge. */
+/* Tick positions use a normalized parameter in [-1,1] along each edge. */
 function figureScaleTicks(kind,n){
   if(kind==='legendre')return figureLegendreTicks(n);
   var fn=kind==='cart'?function(x){return x;}:kind==='angle'?Math.asin:
@@ -1742,22 +1741,7 @@ function figureScaleTicks(kind,n){
   }
   return out;
 }
-/* Central reference axes; simplex medians run from opposite-face center
-   through the centroid to a vertex. */
-function figureCenterAxes(d){
-  if(d.dim===1)return [{a:[-1],b:[1]}];
-  if(d.box)return d.c.map(function(_,i){
-    var a=d.c.slice(),b=d.c.slice();a[i]=-1;b[i]=1;return {a:a,b:b};
-  });
-  return d.verts.map(function(v){
-    var a=v.map(function(x,k){return ((d.dim+1)*d.c[k]-x)/d.dim;});
-    return {a:a,b:v.slice()};
-  });
-}
-/* Fixed geometric axes: the scale identity must not depend on camera
-   angle. Cube edges are chosen to be on the initial view's silhouette.
-   On simplex edges every scale uses x=2*lambda_i-1, where i is the
-   vertex at the positive endpoint. */
+/* Cube edges are chosen to be on the initial view's silhouette. */
 function figureAxes(dom,d){
   if(dom==='square')return [
     {a:[-1,-1],b:[1,-1],outer:true},
@@ -1771,18 +1755,8 @@ function figureAxes(dom,d){
     {a:[1,-1,-1],b:[1,1,-1],outer:true,coord:1},
     {a:[1,-1,-1],b:[1,-1,1],outer:true,coord:2}
   ];
-  // Three barycentric components on a triangle, four on a tetrahedron.
-  // The triangle's fourth ruler shares the arcsin edge, facing inward.
-  function simplexEdge(i,j,inward){
-    return {a:d.verts[i],b:d.verts[j],outer:true,bary:j,inward:!!inward};
-  }
-  if(dom==='triangle')return [
-    simplexEdge(0,1),simplexEdge(1,2),simplexEdge(2,0),simplexEdge(1,2,true)
-  ];
-  if(dom==='tetra')return [
-    simplexEdge(0,1),simplexEdge(0,2),simplexEdge(3,0),simplexEdge(2,3)
-  ];
-  return figureCenterAxes(d);
+  if(d.dim===1)return [{a:[-1],b:[1]}];
+  return d.verts.slice(1).map(function(v){return {a:d.verts[0],b:v,outer:true};});
 }
 function figureAxisPoint(axis,x){
   var t=(x+1)/2;
@@ -1791,10 +1765,8 @@ function figureAxisPoint(axis,x){
 function figureSubscript(n){
   return String(n).replace(/[0-9]/g,function(c){return '₀₁₂₃₄₅₆₇₈₉'[+c];});
 }
-function figureAxisTitle(kind,n,d,axis){
-  var coord=d.box?(['x','y','z'][axis.a.findIndex(function(v,k){return v!==axis.b[k];})]||'x'):
-    '2λ'+'₀₁₂₃'[axis.bary]+'−1';
-  return kind==='cart'?(d.box?coord:'x = '+coord):
+function figureAxisTitle(kind,n,coord){
+  return kind==='cart'?coord:
     kind==='angle'?'arcsin('+coord+')':
     kind==='taylor'?'arcsinTaylor'+figureSubscript(figureTaylorDegree(n))+'('+coord+')':
     'LegendrePhase'+figureSubscript(figureLegendreOrder(n))+'('+coord+')';
@@ -1806,13 +1778,13 @@ function figureEdgeNormal(a,b,c,inward){
   if((nx*(mx-c.x)+ny*(my-c.y)<0)!==!!inward){nx=-nx;ny=-ny;}
   return [nx,ny];
 }
-function figureTicks(ctx,dom,proj,foreground){
+function figureTicks(ctx,dom,proj){
   var d=DOM[dom],dim=d.dim,axes=figureAxes(dom,d),drawn={};
   ctx.save();ctx.strokeStyle=cssv('--muted');ctx.fillStyle=cssv('--ink');ctx.lineWidth=1;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
-  var kinds=dim===1?['angle','taylor']:['cart','angle','taylor','legendre'];
+  var cartesian=!trigOn(dom);
+  var kinds=cartesian?axes.map(function(){return 'cart';}):['cart','angle','taylor','legendre'];
   kinds.forEach(function(kind,i){
     var ai=i%axes.length,axis=axes[ai];
-    if(!!axis.inward!==!!foreground)return;
     var outer=!!axis.outer,a=proj(axis.a),b=proj(axis.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
     if(len<20)return;
     var nx=-dy/len,ny=dx/len;
@@ -1838,7 +1810,8 @@ function figureTicks(ctx,dom,proj,foreground){
       ctx.stroke();
     });
     ctx.restore();
-    var title=figureAxisTitle(kind,st.n,d,axis);
+    var coord=['x','y','z'][axis.a.findIndex(function(v,k){return v!==axis.b[k];})];
+    var title=figureAxisTitle(kind,st.n,coord);
     var tx=b.x+dx/len*9+nx*28,ty=b.y+dy/len*9+ny*28;
     ctx.textAlign='center';
     function endpointText(value,x,y){
@@ -1847,7 +1820,7 @@ function figureTicks(ctx,dom,proj,foreground){
     }
     var label=ticks[ticks.length-1].label;
     endpointText(label,tx,ty);
-    endpointText(ticks[0].label,a.x-dx/len*9+nx*28,a.y-dy/len*9+ny*28);
+    endpointText(cartesian&&!d.box?'0':ticks[0].label,a.x-dx/len*9+nx*28,a.y-dy/len*9+ny*28);
     if(outer){
       // Place the function name one third along the projected edge, on the tick side.
       // Keep lettering parallel to the edge and upright when the view rotates.
@@ -1964,7 +1937,6 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     ctx.stroke();if(!O)figureTicks(ctx,st.dom,proj);else if(dim===3){}else if(dim===1){drawArcTicks(ctx,proj,(r&&r.deg)||st.n);if(r&&r.pts)drawArcLinks(ctx,proj,r.pts);}else drawOctTicks(ctx,proj,(r&&r.deg)||st.n);}
   if(!r||!r.pts){cv._pts=[];cv._hq=null;clearHover();
     if(r&&!r.pts){ctx.save();ctx.font='500 13px system-ui,sans-serif';ctx.fillStyle=cssv('--muted');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t(PTS_ST[st.dom]==='err'?'loadPtsErr':'loadingPts'),cw/2,chh/2);ctx.restore();}
-    if(st.edge&&st.dom==='triangle'&&!O)figureTicks(ctx,st.dom,proj,true);
     drawTrigTag(ctx,st.dom,chh,O);return;}
   var hi=hov.i>=0&&hov.i<r.pts.length?hov.i:-1,orb=null,inOrb=null;
   if(hi<0&&hov.i>=0)clearHover();
@@ -2031,7 +2003,6 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     ctx.beginPath();ctx.arc(hq.x,hq.y,hr0,0,6.2832);ctx.strokeStyle=onMirror[hi]?'rgb(120,120,120)':(representatives[hi]?outC:'rgb(192,192,192)');ctx.lineWidth=2.6;ctx.stroke();
     ctx.restore();
     if(hov.canvas===cv){renderTip(r,st.dom,hi,orb);placeTip(hq,cv);}}
-  if(st.edge&&st.dom==='triangle'&&!O)figureTicks(ctx,st.dom,proj,true);
   if(st.guides&&st.dom==='triangle')drawTriangleGuides(ctx,proj,r.deg||st.n);
   if(st.guides&&st.dom==='tetra')drawTetCircles(ctx,proj,r.deg||st.n);
   drawTrigTag(ctx,st.dom,chh,O);}
