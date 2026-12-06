@@ -1080,6 +1080,7 @@ function renderRuleIndex(){
   degreeColumn.scope='col';
   degreeColumn.textContent=t('rpDegree');
   header.append(degreeColumn);
+  var domainNames=Object.values(DOM).map(function(domain){return domain.lab[LANG].toLowerCase();});
   families.forEach(function(entry){
     var family=entry.family,name=entry.atlasName||family.name[LANG],parts=name.match(/^(.*?)\s*\(([^()]*)\)$/);
     var heading=document.createElement('th'),title=document.createElement(entry.ref?'a':'span');
@@ -1093,7 +1094,11 @@ function renderRuleIndex(){
       year.textContent=entry.year;
       heading.append(year);
     }
-    var note=parts&&parts[2].split(',').map(function(text){return text.trim();}).filter(function(text){return !/^(literature|literatur)$/i.test(text);}).join(', ');
+    var note=parts&&parts[2].split(',').map(function(text){return text.trim();}).filter(function(text){
+      var words=text.toLowerCase();
+      return !/^(literature|literatur)$/.test(words)&&
+        !words.split(/\s+(?:and|und)\s+/).every(function(word){return domainNames.includes(word);});
+    }).join(', ');
     if(note){
       var comment=document.createElement('small');
       comment.textContent=note;
