@@ -296,5 +296,6 @@
   "themeDark": "Switch to dark theme",
   "themeLight": "Switch to light theme",
   "workspaceLanguage": "Language",
-  "ruleDetails": "Rule details"
+  "ruleDetails": "Rule details",
+  "gaussGuides": "Gauss guides"
 }

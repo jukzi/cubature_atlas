@@ -113,9 +113,9 @@ canvas.cv{width:100%;aspect-ratio:1/1;max-height:640px;display:block;background:
 .slider{display:flex;flex-direction:column;gap:6px}
 .slider output{font:500 40px/1 var(--f-display)}
 input[type=range]{width:100%;accent-color:var(--accent)}
-.degstep{display:grid;grid-template-columns:auto auto minmax(3ch,1fr) auto auto;align-items:center;gap:6px}
+.degstep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(3ch,1.3fr) repeat(3,minmax(0,1fr));align-items:center;gap:4px}
 .degstep>output,.degstep>b{text-align:center;font-variant-numeric:tabular-nums}
-.degstep .btn{padding:4px 0;min-width:3.2em;font-family:var(--f-mono)}
+.degstep .btn{padding:4px 0;min-width:0;font-family:var(--f-mono)}
 .degstep .btn:disabled{opacity:.35;cursor:default}
 .degstep.sm .btn{font-size:13px;padding:2px 0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -219,7 +219,8 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 [data-workspace]{padding-top:20px}
 .rule-workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .rule-controls{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:stretch;min-width:0}
-.rule-controls .facts{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.rule-controls .facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0}
+.rule-controls .fact{padding:8px 4px;overflow-wrap:anywhere}
 .rule-controls #srcinfo{margin:0}
 .rule-controls #vbtns{margin-top:auto}
 .rule-inspector{grid-column:span 2;min-width:0}
@@ -273,7 +274,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   </div>
   </div>
   <aside class="panel rule-controls">
-    <div class="slider"><label for="deg" class="eyebrow" data-i="degree"></label><div class="degstep"><button type="button" class="btn" data-step="-2" aria-label="-2">−2</button><button type="button" class="btn" data-step="-1" aria-label="-1">−1</button><output id="degout" for="deg">9</output><button type="button" class="btn" data-step="1" aria-label="+1">+1</button><button type="button" class="btn" data-step="2" aria-label="+2">+2</button></div>
+    <div class="slider"><label for="deg" class="eyebrow" data-i="degree"></label><div class="degstep"><button type="button" class="btn" data-step="-3" aria-label="-3">−3</button><button type="button" class="btn" data-step="-2" aria-label="-2">−2</button><button type="button" class="btn" data-step="-1" aria-label="-1">−1</button><output id="degout" for="deg">9</output><button type="button" class="btn" data-step="1" aria-label="+1">+1</button><button type="button" class="btn" data-step="2" aria-label="+2">+2</button><button type="button" class="btn" data-step="3" aria-label="+3">+3</button></div>
         <input type="range" id="deg" min="1" max="30" value="9"></div>
     <div class="facts" id="rfacts"></div>
     <svg id="whist" class="whist" viewBox="0 0 300 80" role="img" data-i-label="weight"></svg>
@@ -294,6 +295,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <button class="btn" id="b-size" aria-pressed="true" data-i="sizeW"></button>
       <button class="btn" id="b-pack" aria-pressed="false" data-i="packBtn"></button>
       <button class="btn" id="b-edge" aria-pressed="true" data-i="edge"></button>
+      <button class="btn" id="b-guides" aria-pressed="true" data-i="gaussGuides" hidden></button>
       <button class="btn" id="b-cells" aria-pressed="true" data-i="cellsBtn"></button>
       <button class="btn" id="b-dance" aria-pressed="true" data-i="danceBtn"></button>
       <button class="btn" id="b-persp" aria-pressed="true" data-i="perspBtn"></button>
@@ -335,7 +337,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <div class="btns" style="margin-top:8px"><button class="btn" id="b-exauto" aria-pressed="true" data-i="rotate"></button></div><p class="sub" id="excap" style="margin:8px 0 0;font-size:13px"></p></div>
     <div class="panel">
       <div class="figtag fi" data-i="figD"></div>
-      <div class="slider" style="margin-bottom:8px"><label for="deg2" class="eyebrow" data-i="degree"></label><div class="degstep sm"><button type="button" class="btn" data-step="-2" aria-label="-2">−2</button><button type="button" class="btn" data-step="-1" aria-label="-1">−1</button><b id="deg2out" style="font:600 15px var(--f-mono)"></b><button type="button" class="btn" data-step="1" aria-label="+1">+1</button><button type="button" class="btn" data-step="2" aria-label="+2">+2</button></div>
+      <div class="slider" style="margin-bottom:8px"><label for="deg2" class="eyebrow" data-i="degree"></label><div class="degstep sm"><button type="button" class="btn" data-step="-3" aria-label="-3">−3</button><button type="button" class="btn" data-step="-2" aria-label="-2">−2</button><button type="button" class="btn" data-step="-1" aria-label="-1">−1</button><b id="deg2out" style="font:600 15px var(--f-mono)"></b><button type="button" class="btn" data-step="1" aria-label="+1">+1</button><button type="button" class="btn" data-step="2" aria-label="+2">+2</button><button type="button" class="btn" data-step="3" aria-label="+3">+3</button></div>
         <input type="range" id="deg2" min="1" max="30" value="9"></div>
       <div class="figbox" id="fbD" data-fig="figD"><span class="fslabel"></span><svg id="exchart" class="ch" viewBox="0 0 560 360" role="img"></svg><div class="ctip" id="ctipD"></div></div>
       <div class="btns" style="margin:4px 0 8px"><button class="btn" id="b-sub" aria-pressed="true" data-i="subBtn"></button></div>
@@ -558,7 +560,7 @@ function docHTML(){var de=LANG==='de',h=[];
 var REFS=ATLAS.refs;
 
 /* ---------- Zustand ---------- */
-var st={dom:'interval',n:2,mode:'abs',hide:{},R:rotYP(-.7,.45),auto:true,size:true,edge:true,cells:true,dance:true,persp:true,pack:false,equi:true,trig:false,R2:rotYP(0,Math.PI/2),fn:'cos',src:'gauss'};
+var st={dom:'interval',n:2,mode:'abs',hide:{},R:rotYP(-.7,.45),auto:true,size:true,edge:true,guides:true,cells:true,dance:true,persp:true,pack:false,equi:true,trig:false,R2:rotYP(0,Math.PI/2),fn:'cos',src:'gauss'};
 function fmt(x){return x.toLocaleString(LANG==='de'?'de-DE':'en-US',{useGrouping:false});}
 function dec(x,k){var s=x.toFixed(k);return LANG==='de'?s.replace('.',','):s;}
 function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));return dec(x/Math.pow(10,e),1)+'·10<sup>'+String(e).replace('-','−')+'</sup>';}
@@ -1166,7 +1168,7 @@ function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;var d=DOM[dom].
     var dl=hi-lo,ci=dl>1e-15?Math.abs(aSimp(hi)-aSimp(lo))/dl:1;if(ci<1e-12)ci=1e-12;
     prod*=ci;sumac+=Math.abs(av[k])/ci;}
   return aw*prod*sumac/Math.pow(Math.abs(tot),d+1);}
-function drawTrigTag(c,dom,chh,oct){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?(DOM[dom].dim===1?'octTag1':(DOM[dom].dim===3?'octTag3':'octTag')):(DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);if(oct&&st.edge&&DOM[dom].dim<3){var m=Math.ceil(((viewRule()||{}).deg||st.n)/2+.5);c.fillStyle=cssv('--s-gauss');var tl=t(DOM[dom].dim===1?'octTicks1':'octTicks').replace('{m}',m).split('; ');for(var li=0;li<tl.length;li++)c.fillText(tl[li],10,chh-24-16*(tl.length-1-li));}c.restore();}
+function drawTrigTag(c,dom,chh,oct){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?(DOM[dom].dim===1?'octTag1':(DOM[dom].dim===3?'octTag3':'octTag')):(DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);if(oct&&DOM[dom].dim<3&&(DOM[dom].dim===1?st.edge:st.guides)){var m=Math.ceil(((viewRule()||{}).deg||st.n)/2+.5);c.fillStyle=cssv('--s-gauss');var tl=t(DOM[dom].dim===1?'octTicks1':'octTicks').replace('{m}',m).split('; ');for(var li=0;li<tl.length;li++)c.fillText(tl[li],10,chh-24-16*(tl.length-1-li));}c.restore();}
 /* Octant view of the triangle in Figure A (button "Octant", triangle only):
    barycentric lambda -> s = (sqrt lambda_0, sqrt lambda_1, sqrt lambda_2), a point of the octant of the unit sphere,
    shown flat by the equal-area Lambert azimuthal projection about c = (1, 1, 1)/sqrt 3 (edges become circular arcs).
@@ -1237,20 +1239,22 @@ function drawTetCircles(c,proj,n){var V=DOM.tetra.verts,m=Math.ceil((n+1)/2),g=g
       for(k=0;k<=32;k++){var u=k/32,l=[0,0,0,0];l[f]=lf0;l[v]=cc*(1-lf0);l[o[0]]=(1-cc)*(1-lf0)*u;l[o[1]]=(1-cc)*(1-lf0)*(1-u);var q=proj(pt(l));if(k===0)c.moveTo(q.x,q.y);else c.lineTo(q.x,q.y);}}
     c.stroke();}}
   c.restore();}
-function drawOctTicks(c,proj,n,fg){var d=DOM.triangle,ctr=proj(d.c),i,k;
+function drawTriangleGuides(c,proj,n){
+  var i,k;
+  /* circles about all three corners through the Gauss-Legendre nodes t_k of an edge: the curves lambda_v = t_k
+     (on the sphere: circles of radius arccos sqrt(t_k) about vertex v, length proportional to sqrt(1 - t_k));
+     the opacity is 0.2^sqrt(f), f = 0 for the largest and 1 for the smallest circle by length, so it falls fast near the largest, drawn over the nodes */
+  var m=Math.ceil((n+1)/2),g=glNodes(m),lmax=0,lmin=1,v;
+  for(i=0;i<m;i++){var ln=Math.sqrt(1-(g.x[i]+1)/2);lmax=Math.max(lmax,ln);lmin=Math.min(lmin,ln);}
+  c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
+  for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,len=Math.sqrt(1-cc);c.globalAlpha=lmax>lmin?Math.pow(.2,Math.sqrt((lmax-len)/(lmax-lmin))):1;c.beginPath();
+    for(v=0;v<3;v++)for(k=0;k<=48;k++){var u=k/48,pt=v===0?[(1-cc)*u,(1-cc)*(1-u)]:(v===1?[cc,(1-cc)*(1-u)]:[(1-cc)*u,cc]),q0=proj(pt);if(k===0)c.moveTo(q0.x,q0.y);else c.lineTo(q0.x,q0.y);}
+    c.stroke();}
+  c.restore();}
+function drawOctTicks(c,proj,n){var d=DOM.triangle,ctr=proj(d.c),i,k;
   function normal(pa,pb){var a=proj(pa),b=proj(pb),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;if(nx*(a.x-ctr.x)+ny*(a.y-ctr.y)<0){nx=-nx;ny=-ny;}return [nx,ny];}
   function edgePt(e,t){var V=d.verts,a=V[e],b=V[(e+1)%3];return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];}
   function tick(pt,nrm,len,off){var q=proj(pt);c.moveTo(q.x+nrm[0]*(off||0),q.y+nrm[1]*(off||0));c.lineTo(q.x+nrm[0]*((off||0)+len),q.y+nrm[1]*((off||0)+len));}
-  if(fg){/* circles about all three corners through the Gauss-Legendre nodes t_k of an edge: the curves lambda_v = t_k
-       (on the sphere: circles of radius arccos sqrt(t_k) about vertex v, length proportional to sqrt(1 - t_k));
-       the opacity is 0.2^sqrt(f), f = 0 for the largest and 1 for the smallest circle by length, so it falls fast near the largest, drawn over the nodes */
-    var m=Math.ceil((n+1)/2),g=glNodes(m),lmax=0,lmin=1,v;
-    for(i=0;i<m;i++){var ln=Math.sqrt(1-(g.x[i]+1)/2);lmax=Math.max(lmax,ln);lmin=Math.min(lmin,ln);}
-    c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
-    for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,len=Math.sqrt(1-cc);c.globalAlpha=lmax>lmin?Math.pow(.2,Math.sqrt((lmax-len)/(lmax-lmin))):1;c.beginPath();
-      for(v=0;v<3;v++)for(k=0;k<=48;k++){var u=k/48,pt=v===0?[(1-cc)*u,(1-cc)*(1-u)]:(v===1?[cc,(1-cc)*(1-u)]:[(1-cc)*u,cc]),q0=proj(pt);if(k===0)c.moveTo(q0.x,q0.y);else c.lineTo(q0.x,q0.y);}
-      c.stroke();}
-    c.restore();return;}
   c.save();c.lineWidth=1;c.font='11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
   /* edge angle phi on the bottom edge */
   var muted=cssv('--muted'),ink=cssv('--ink');c.strokeStyle=muted;c.beginPath();
@@ -1420,6 +1424,79 @@ function groupName(dom,H){var n=H.length;if(n<=1)return '';
     if(n===2){var inv2=H.some(function(g){var q=g([1,2,3]);return Math.abs(q[0]+1)<1e-6&&Math.abs(q[1]+2)<1e-6&&Math.abs(q[2]+3)<1e-6;});return inv2?'C2':'G2';}
     return 'G'+n;}
   return 'G'+n;}
+// A reflection has an affine fixed set of codimension one. Other group
+// operations (including rotations around an axis) do not define mirror sides.
+function reflectionPlanes(group,dim){
+  var zero=Array(dim).fill(0);
+  return group.map(function(g){
+    var offset=g(zero),columns=zero.map(function(_,j){
+      var e=zero.slice();e[j]=1;
+      return g(e).map(function(v,i){return v-offset[i]-e[i];});
+    });
+    var rows=zero.map(function(_,i){return columns.map(function(col){return col[i];});});
+    var pivot=rows.findIndex(function(row){return Math.hypot.apply(null,row)>1e-10;});
+    if(pivot<0)return null;
+    var row=rows[pivot],axis=row.findIndex(function(v){return Math.abs(v)>1e-10;});
+    if(rows.some(function(r,i){
+      var factor=r[axis]/row[axis];
+      return r.some(function(v,j){return Math.abs(v-factor*row[j])>1e-10;})||
+        Math.abs(offset[i]-factor*offset[pivot])>1e-10;
+    }))return null;
+    var length=Math.hypot.apply(null,row);
+    return {normal:row.map(function(v){return v/length;}),offset:offset[pivot]/length};
+  }).filter(Boolean);
+}
+function mirrorDistance(plane,p){
+  return plane.normal.reduce(function(sum,v,i){return sum+v*p[i];},plane.offset);
+}
+function dot3(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross3(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function mirrorSides(dom,planes){
+  var d=DOM[dom];
+  return planes.map(function(plane){
+    var points=[];
+    function add(p){
+      if(!points.some(function(q){return p.every(function(v,i){return Math.abs(v-q[i])<1e-10;});}))points.push(p);
+    }
+    d.edges.forEach(function(e){
+      var a=d.verts[e[0]],b=d.verts[e[1]],da=mirrorDistance(plane,a),db=mirrorDistance(plane,b);
+      if(Math.abs(da)<1e-10)add(a);
+      if(Math.abs(db)<1e-10)add(b);
+      if(da*db<-1e-20)add(a.map(function(v,i){return v+(b[i]-v)*da/(da-db);}));
+    });
+    if(points.length>2){
+      var center=plane.normal.map(function(_,i){return points.reduce(function(sum,p){return sum+p[i];},0)/points.length;});
+      var u=points[0].map(function(v,i){return v-center[i];});
+      var v=cross3(plane.normal,u);
+      function angle(p){
+        var q=p.map(function(x,i){return x-center[i];});
+        return Math.atan2(dot3(q,v),dot3(q,u));
+      }
+      points.sort(function(a,b){return angle(a)-angle(b);});
+      points.push(points[0]);
+    }
+    return points;
+  }).filter(function(points){return points.length>1;});
+}
+function drawMirrorSides(ctx,project,sides,angular){
+  ctx.save();
+  ctx.strokeStyle=cssv('--edge');
+  ctx.globalAlpha=.6;
+  ctx.lineWidth=1;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath();
+  sides.forEach(function(side){
+    var first=project(side[0]);ctx.moveTo(first.x,first.y);
+    for(var i=1;i<side.length;i++){
+      var a=side[i-1],b=side[i],steps=angular?24:1;
+      for(var j=1;j<=steps;j++){
+        var t=j/steps,q=project(a.map(function(v,k){return v*(1-t)+b[k]*t;}));
+        ctx.lineTo(q.x,q.y);
+      }
+    }
+  });
+  ctx.stroke();ctx.restore();
+}
 function ruleOrbits(r,dom){if(r._orb&&r._orb.dom===dom&&r._orb.n===r.n)return r._orb;
   var pts=r.pts,N=pts.length,dim=DOM[dom].dim,ord=new Array(N),ws=new Float64Array(N),i;
   for(i=0;i<N;i++)ord[i]=i;
@@ -1435,7 +1512,9 @@ function ruleOrbits(r,dom){if(r._orb&&r._orb.dom===dom&&r._orb.n===r.n)return r.
   for(i=0;i<N;i++){if(oid[i]>=0)continue;var id=orbits.length,mem=[i];oid[i]=id;
     for(var hi2=0;hi2<H.length;hi2++){var j=findMatch(H[hi2](pts[i]),pts[i][dim]);if(j>=0&&oid[j]<0){oid[j]=id;mem.push(j);}}
     orbits.push(mem);}
-  return r._orb={dom:dom,n:r.n,name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[0]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
+  var planes=reflectionPlanes(H,dim);
+  var onMirror=pts.map(function(p){return planes.some(function(plane){return Math.abs(mirrorDistance(plane,p))<1e-6;});});
+  return r._orb={dom:dom,n:r.n,onMirror:onMirror,mirrorSides:mirrorSides(dom,planes),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[0]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
 var hov={i:-1,pin:false,canvas:null},ntip=$('#ntip');
 function clearHover(){hov.i=-1;hov.pin=false;hov.canvas=null;if(ntip){ntip.style.display='none';ntip._k='';}}
 function fmtCoord(v){if(Math.abs(v)<1e-13)v=0;return dec(v,9).replace('-','−');}
@@ -1711,19 +1790,19 @@ function angleBoundary(dom){
         samples.push(a.map(function(v,k){return v*(1-t)+b[k]*t;}));
       }
     });
-  }else{
-    // Sample all faces of the projected spherical tetrahedron, in angle coordinates.
-    for(var face=0;face<4;face++){
-      for(var i=0;i<=12;i++)for(var j=0;j<=12-i;j++){
-        var l=[i*i,j*j,(12-i-j)*(12-i-j)],sum=l[0]+l[1]+l[2];
-        l.splice(face,0,0);
-        samples.push(l.slice(1).map(function(v){return v/sum;}));
-      }
-    }
   }
   return angleBoundaryCache[dom]=samples;
 }
 var exteriorCache=new WeakMap();
+function exteriorNodes(dom,r){
+  if(!r||!r.pts)return [];
+  var exterior=exteriorCache.get(r.pts);
+  if(!exterior){
+    exterior=r.pts.filter(function(p){return !inDomain(dom,p);});
+    exteriorCache.set(r.pts,exterior);
+  }
+  return exterior;
+}
 function ruleViewBounds(dom,angular,project,r){
   var bounds=[Infinity,Infinity,-Infinity,-Infinity];
   function extend(p){
@@ -1732,29 +1811,30 @@ function ruleViewBounds(dom,angular,project,r){
     bounds[2]=Math.max(bounds[2],q.x);bounds[3]=Math.max(bounds[3],q.y);
   }
   (angular?angleBoundary(dom):DOM[dom].verts).forEach(extend);
-  if(r&&r.pts){
-    var exterior=exteriorCache.get(r.pts);
-    if(!exterior){
-      exterior=r.pts.filter(function(p){return !inDomain(dom,p);});
-      exteriorCache.set(r.pts,exterior);
-    }
-    exterior.forEach(function(p){extend(p.slice(0,DOM[dom].dim));});
-  }
+  exteriorNodes(dom,r).forEach(function(p){extend(p.slice(0,DOM[dom].dim));});
   return bounds;
+}
+function ruleViewPoint3(dom,p,angular){
+  if(angular){var t=tetPt(p);return [t[0],t[2],-t[1]];}
+  var d=DOM[dom],q=trigPt(dom,p);
+  return shp(dom,(q[0]-d.c[0])*d.s,(q[1]-d.c[1])*d.s,(q[2]-d.c[2])*d.s);
 }
 function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRatio||1,2),cw=cv.clientWidth,chh=cv.clientHeight;
   if(!cw)return;
   if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(chh*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);}
   var zz=zoomCtx(ctx,cv,dpr);
-  var dim=d.dim,is3=dim===3,RM=dim===2?st.R2:st.R,scale=1,cx=0,cy=0;
+  var dim=d.dim,is3=dim===3,RM=dim===2?st.R2:st.R,scale=1,cx=0,cy=0,depth=0;
   var O=octOn(st.dom);
   var M0=RM[0],M1=RM[1],M2=RM[2];
   function proj(p){
     /* octant view (triangle): R2 initially looks along (1,1,1), giving the three edges equal perspective; dragging rotates the sphere.
        half-circle view (interval): x = cos theta on a half circle */
     if(O&&dim===1){var th=octTheta(p[0]);return {x:cx+OCT1*Math.cos(th)*scale,y:cy+OCT1*scale*.5-OCT1*Math.sin(th)*scale,z:0,k:1};}
-    if(O&&dim===3){var tq=tetPt(p),xt=tq[0],yt=tq[2],zt=-tq[1],x1t=M0[0]*xt+M0[1]*yt+M0[2]*zt,y1t=M1[0]*xt+M1[1]*yt+M1[2]*zt,z2t=M2[0]*xt+M2[1]*yt+M2[2]*zt,kt=st.persp?1/(1-z2t*.18):1;
-      return {x:cx+x1t*scale*kt,y:cy-y1t*scale*kt,z:z2t,k:kt};}
+    if(is3){
+      var q=ruleViewPoint3(st.dom,p,O);
+      var x3=dot3(M0,q),y3=dot3(M1,q),z3=dot3(M2,q),k3=1/(1-z3*depth);
+      return {x:cx+x3*scale*k3,y:cy-y3*scale*k3,z:z3,k:k3};
+    }
     if(O){var sv=octS(p),rr=OCTF*(1+.3*(p[2]||0)),ea=0,eb=0,ec=0,kk;for(kk=0;kk<3;kk++){ea+=sv[kk]*OCTE[0][kk];eb+=sv[kk]*OCTE[1][kk];ec+=sv[kk];}
       var xo=rr*ea,yo=rr*eb,zo=rr*ec/Math.sqrt(3)-OCTF*.8,zq=-yo,x1o=M0[0]*xo+M0[1]*zo+M0[2]*zq,y1o=M1[0]*xo+M1[1]*zo+M1[2]*zq,z2o=M2[0]*xo+M2[1]*zo+M2[2]*zq,ko=st.persp?1/(1-z2o*.18):1;
       return {x:cx+x1o*scale*ko,y:cy-y1o*scale*ko,z:z2o,k:ko};}
@@ -1763,12 +1843,24 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     if(dim===2){z=-y;y=p[2]||0;}
     if(dim===1)return {x:cx+x*scale,y:cy-y*scale,z:0,k:1};
     var x1=M0[0]*x+M0[1]*y+M0[2]*z,y1=M1[0]*x+M1[1]*y+M1[2]*z,z2=M2[0]*x+M2[1]*y+M2[2]*z,k=st.persp?1/(1-z2*.18):1;return {x:cx+x1*scale*k,y:cy-y1*scale*k,z:z2,k:k};}
-  var bounds=ruleViewBounds(st.dom,O,proj,r);
   var pad=Math.min(30,Math.min(cw,chh)*.11);
-  scale=Math.min((cw-2*pad)/Math.max(bounds[2]-bounds[0],1e-6),
-                 (chh-2*pad)/Math.max(bounds[3]-bounds[1],1e-6));
-  cx=(cw-scale*(bounds[0]+bounds[2]))/2;
-  cy=(chh-scale*(bounds[1]+bounds[3]))/2;
+  if(is3){
+    // Rotation preserves a bounding sphere. With perspective, its projected
+    // radius is R/sqrt(1-(depth*R)^2), independent of the rotation.
+    var radius=0;
+    d.verts.concat(exteriorNodes(st.dom,r)).forEach(function(p){
+      radius=Math.max(radius,Math.hypot.apply(null,ruleViewPoint3(st.dom,p,O)));
+    });
+    depth=st.persp?Math.min(.18,.8/radius):0;
+    scale=(Math.min(cw,chh)/2-pad)*Math.sqrt(1-(depth*radius)**2)/radius;
+    cx=cw/2;cy=chh/2;
+  }else{
+    var bounds=ruleViewBounds(st.dom,O,proj,r);
+    scale=Math.min((cw-2*pad)/Math.max(bounds[2]-bounds[0],1e-6),
+                   (chh-2*pad)/Math.max(bounds[3]-bounds[1],1e-6));
+    cx=(cw-scale*(bounds[0]+bounds[2]))/2;
+    cy=(chh-scale*(bounds[1]+bounds[3]))/2;
+  }
   var edge=cssv('--edge'),w0=parse(cssv('--w0')),w1=parse(cssv('--w1')),surf=cssv('--surface');
   if(st.edge){ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.beginPath();
     if(dim===1&&O){for(var oi1=0;oi1<=96;oi1++){var q1=proj([Math.cos(Math.PI*(1-oi1/96))]);if(oi1===0)ctx.moveTo(q1.x,q1.y);else ctx.lineTo(q1.x,q1.y);}var dA=proj([-1]),dB=proj([1]);ctx.moveTo(dA.x,dA.y);ctx.lineTo(dB.x,dB.y);}
@@ -1784,13 +1876,14 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     drawTrigTag(ctx,st.dom,chh,O);return;}
   var hi=hov.i>=0&&hov.i<r.pts.length?hov.i:-1,orb=null,inOrb=null;
   if(hi<0&&hov.i>=0)clearHover();
-  var representatives=figureRepresentatives(r,st.dom),gray=[192,192,192];
+  var representatives=figureRepresentatives(r,st.dom),gray=[192,192,192],mirrorGray=[120,120,120],onMirror=r._orb.onMirror;
+  if(st.edge)drawMirrorSides(ctx,proj,r._orb.mirrorSides,st.trig);
   if(hi>=0){orb=ruleOrbits(r,st.dom);var mems=orb.orbits[orb.oid[hi]];inOrb={};for(var oi=0;oi<mems.length;oi++)inOrb[mems[oi]]=1;}
   var d1=null;
   if(dim===1&&st.dance&&!O){ctx.save();ctx.strokeStyle=cssv('--s-out');ctx.lineWidth=2;ctx.globalAlpha=.9;d1=drawDance1(ctx,r,proj,st.tm||0,chh*.22);ctx.restore();}
   if(dim===2&&!st.pack&&st.cells){var cl2=cells2(r,d),neg2=cssv('--bad'),wm2=Math.max.apply(null,r.pts.map(function(p){return Math.abs(lastCol(p));}));ctx.save();
-    cl2.forEach(function(poly,k){if(poly.length<3)return;var w=lastCol(r.pts[k]),c=(representatives[k]?lerpc(w0,w1,Math.abs(w)/wm2):gray).map(Math.round).join(','),dimC=(hi>=0&&!inOrb[k])?.35:1;ctx.beginPath();poly.forEach(function(v,m){var q=proj(v);if(m===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();
-      ctx.fillStyle=w<0&&representatives[k]?neg2:'rgba('+c+',1)';ctx.globalAlpha=(w<0?.3:.22)*dimC;ctx.fill();ctx.globalAlpha=.55*dimC;ctx.strokeStyle=w<0&&representatives[k]?neg2:'rgba('+c+',1)';ctx.lineWidth=1;ctx.stroke();});
+    cl2.forEach(function(poly,k){if(poly.length<3)return;var w=lastCol(r.pts[k]),c=(onMirror[k]?mirrorGray:(representatives[k]?lerpc(w0,w1,Math.abs(w)/wm2):gray)).map(Math.round).join(','),dimC=(hi>=0&&!inOrb[k])?.35:1;ctx.beginPath();poly.forEach(function(v,m){var q=proj(v);if(m===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();
+      ctx.fillStyle=w<0&&representatives[k]&&!onMirror[k]?neg2:'rgba('+c+',1)';ctx.globalAlpha=(w<0?.3:.22)*dimC;ctx.fill();ctx.globalAlpha=.55*dimC;ctx.strokeStyle=w<0&&representatives[k]&&!onMirror[k]?neg2:'rgba('+c+',1)';ctx.lineWidth=1;ctx.stroke();});
     if(hi>=0){var accC=cssv('--accent');ctx.strokeStyle=accC;ctx.lineWidth=1.8;ctx.globalAlpha=.9;
       cl2.forEach(function(poly,k){if(!inOrb[k]||poly.length<3)return;ctx.beginPath();poly.forEach(function(v,m){var q=proj(v);if(m===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();ctx.strokeStyle=representatives[k]?accC:'rgb(192,192,192)';ctx.stroke();});}
     ctx.restore();}
@@ -1819,17 +1912,17 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     var trueSize=st.size&&!st.pack;
     if(trueSize){var aw=O?(dim===1?octWeight1(r.pts[q.i][0],Math.abs(q.w))*OCT1/1.1:(dim===3?tetWeight(r.pts[q.i],Math.abs(q.w)):octWeight(r.pts[q.i],Math.abs(q.w)))):(trigOn(st.dom)?trigWeight(st.dom,r.pts[q.i],Math.abs(q.w)):Math.abs(q.w))*shpDet(st.dom),R=dim===1?aw/2:(dim===2?Math.sqrt(aw/Math.PI):Math.cbrt(3*aw/(4*Math.PI)));rad=Math.max(.8,R*(dim===1?1.1:d.s)*scale*q.k);}
     else{rad=Math.max(1.6,Math.min(rad,base*2.4));if(dim===1&&d1)rad=Math.min(rad,9);rad/=zz;}
-    if(!representatives[q.i])c=gray;
+    if(onMirror[q.i])c=mirrorGray;else if(!representatives[q.i])c=gray;
     q.r=st.pack?nnr[q.i]*q.k:rad;
     if(q.i===hi)hq=q;
-    var dimF=((hi>=0&&!inOrb[q.i])?.22:1)*(representatives[q.i]?1:.35);
+    var dimF=((hi>=0&&!inOrb[q.i])?.22:1)*(onMirror[q.i]||representatives[q.i]?1:.35);
     if(st.pack){packBall(ctx,q,q.r,c,dimF);return;}
     var rgb='rgb('+c.map(Math.round).join(',')+')';
     if(dim>=2&&!inDomain(st.dom,r.pts[q.i])){ctx.save();ctx.setLineDash([3,4]);ctx.lineWidth=1.2;ctx.strokeStyle=cssv('--ink');ctx.globalAlpha=.75*dimF;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(ctr.x,ctr.y);ctx.stroke();ctx.restore();}
-    if(trueSize&&dim===3){packBall(ctx,q,rad,c,.55*dimF);ctx.save();ctx.globalAlpha=dimF;ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=cssv('--ink');ctx.fill();ctx.restore();return;}
+    if(trueSize&&dim===3){packBall(ctx,q,rad,c,.55*dimF);ctx.save();ctx.globalAlpha=dimF;ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=onMirror[q.i]?'rgb(120,120,120)':cssv('--ink');ctx.fill();ctx.restore();return;}
     ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);
     if(trueSize){ctx.globalAlpha=.4*dimF;ctx.fillStyle=rgb;ctx.fill();ctx.globalAlpha=.9*dimF;ctx.lineWidth=1;ctx.strokeStyle=rgb;ctx.stroke();ctx.globalAlpha=dimF;
-      ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=cssv('--ink');ctx.fill();ctx.globalAlpha=1;}
+      ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=onMirror[q.i]?'rgb(120,120,120)':cssv('--ink');ctx.fill();ctx.globalAlpha=1;}
     else{ctx.globalAlpha=dimF;ctx.fillStyle=rgb;ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=surf;ctx.stroke();ctx.globalAlpha=1;}});
   cv._pts=items;cv._hq=hq;
   if(hi>=0&&hq){
@@ -1837,15 +1930,15 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     ctx.save();
     items.forEach(function(q){if(!inOrb[q.i]||q.i===hi)return;var hr=Math.max(q.r+2.5/zz,5.5/zz);
       ctx.beginPath();ctx.arc(q.x,q.y,hr,0,6.2832);ctx.strokeStyle=surf;ctx.lineWidth=3.6;ctx.stroke();
-      ctx.beginPath();ctx.arc(q.x,q.y,hr,0,6.2832);ctx.strokeStyle=representatives[q.i]?acc:'rgb(192,192,192)';ctx.lineWidth=2.1;ctx.stroke();});
+      ctx.beginPath();ctx.arc(q.x,q.y,hr,0,6.2832);ctx.strokeStyle=onMirror[q.i]?'rgb(120,120,120)':(representatives[q.i]?acc:'rgb(192,192,192)');ctx.lineWidth=2.1;ctx.stroke();});
     var hr0=Math.max(hq.r+3.5/zz,6.8/zz);
     ctx.beginPath();ctx.arc(hq.x,hq.y,hr0,0,6.2832);ctx.strokeStyle=surf;ctx.lineWidth=4.6;ctx.stroke();
-    ctx.beginPath();ctx.arc(hq.x,hq.y,hr0,0,6.2832);ctx.strokeStyle=representatives[hi]?outC:'rgb(192,192,192)';ctx.lineWidth=2.6;ctx.stroke();
+    ctx.beginPath();ctx.arc(hq.x,hq.y,hr0,0,6.2832);ctx.strokeStyle=onMirror[hi]?'rgb(120,120,120)':(representatives[hi]?outC:'rgb(192,192,192)');ctx.lineWidth=2.6;ctx.stroke();
     ctx.restore();
     if(hov.canvas===cv){renderTip(r,st.dom,hi,orb);placeTip(hq,cv);}}
   if(st.edge&&st.dom==='triangle'&&!O)figureTicks(ctx,st.dom,proj,true);
-  if(st.edge&&O&&dim===2)drawOctTicks(ctx,proj,r.deg||st.n,true);
-  if(st.edge&&O&&dim===3)drawTetCircles(ctx,proj,r.deg||st.n);
+  if(st.guides&&st.dom==='triangle')drawTriangleGuides(ctx,proj,r.deg||st.n);
+  if(st.guides&&st.dom==='tetra')drawTetCircles(ctx,proj,r.deg||st.n);
   drawTrigTag(ctx,st.dom,chh,O);}
 function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
   if(dm==='triangle')return x>=-e&&y>=-e&&1-x-y>=-e;
@@ -1886,7 +1979,7 @@ bindRulePointers(cvAlt);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&hov.pin){clearHover();draw();}});
 function toggle(id,key){var b=$(id);b.onclick=function(){st[key]=!st[key];b.setAttribute('aria-pressed',st[key]);
     var other=key==='size'?'pack':(key==='pack'?'size':null);if(other&&st[key]){st[other]=false;$('#b-'+other).setAttribute('aria-pressed',false);}draw();};}
-toggle('#b-dance','dance');toggle('#b-auto','auto');toggle('#b-size','size');toggle('#b-edge','edge');toggle('#b-cells','cells');toggle('#b-persp','persp');toggle('#b-pack','pack');toggle('#b-equi','equi');$('#b-equi').addEventListener('click',function(){if(visC)drawEx();else dirtyC=true;});
+toggle('#b-dance','dance');toggle('#b-auto','auto');toggle('#b-size','size');toggle('#b-edge','edge');toggle('#b-guides','guides');toggle('#b-cells','cells');toggle('#b-persp','persp');toggle('#b-pack','pack');toggle('#b-equi','equi');$('#b-equi').addEventListener('click',function(){if(visC)drawEx();else dirtyC=true;});
 function setDeg(n){st.rule=null;st.n=n;viewer();tableSelect();chart();exChart(true);}
 function degClamp(n){return Math.max(1,Math.min(MX(),n));}
 function degSteps(){document.querySelectorAll('.degstep button[data-step]').forEach(function(b){b.disabled=degClamp(st.n+(+b.dataset.step))===st.n;});}
@@ -2634,7 +2727,7 @@ function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTi
   $('#doc').innerHTML=docHTML();$('#refs').innerHTML=refsHTML();}
 function setLang(l){LANG=l;applyLang();refresh();}
 $('#l-de').onclick=function(){setLang('de');};$('#l-en').onclick=function(){setLang('en');};
-function refresh(){if(st.n>MX())st.n=MX();$('#deg').max=MX();$('#deg2').max=MX();ensurePts(st.dom);buildTabs();legend();facts();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';}
+function refresh(){if(st.n>MX())st.n=MX();$('#deg').max=MX();$('#deg2').max=MX();ensurePts(st.dom);buildTabs();legend();facts();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=st.dom!=='triangle'&&st.dom!=='tetra';$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';}
 window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -2645,7 +2738,7 @@ window.__selftest=function(){var out=[];['interval','triangle','square','tetra',
    The pages behind these paths are small stubs (tools/build_atlas.py) that send the browser to this page with the
    settings in the query string; this page then writes the path again. */
 var URLROOT=document.baseURI,URLEN=LANG==='en'?URLROOT:new URL('../',URLROOT).href,URLDE=LANG==='de'?URLROOT:URLROOT+'de/';
-var URLTOG=['size','edge','dance','persp','pack','auto','equi'],URLDEF={dom:st.dom,n:st.n,mode:st.mode,fn:st.fn,lang:LANG,exauto:exV.auto,drill:DRILL.on,tog:{}};
+var URLTOG=['size','edge','guides','dance','persp','pack','auto','equi'],URLDEF={dom:st.dom,n:st.n,mode:st.mode,fn:st.fn,lang:LANG,exauto:exV.auto,drill:DRILL.on,tog:{}};
 URLTOG.forEach(function(k){URLDEF.tog[k]=st[k];});
 function urlDefSrc(dom){return DOM[dom].dim===1?'gauss':'found';}
 function srcCode(k){return k==='found'?'npi':(k==='out'?'npo':(isF(k)?k.slice(2):k));}

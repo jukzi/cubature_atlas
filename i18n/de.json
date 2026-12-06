@@ -274,7 +274,8 @@
     "themeDark": "8bc3a33a834ca344",
     "themeLight": "90df188797227db1",
     "workspaceLanguage": "1fa24b4905737a8d",
-    "ruleDetails": "c2031a64e7c5013f"
+    "ruleDetails": "c2031a64e7c5013f",
+    "gaussGuides": "2ad841ea63c948f7"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -573,5 +574,6 @@
   "themeDark": "Zum dunklen Design wechseln",
   "themeLight": "Zum hellen Design wechseln",
   "workspaceLanguage": "Sprache",
-  "ruleDetails": "Regeldetails"
+  "ruleDetails": "Regeldetails",
+  "gaussGuides": "Gauß-Hilfslinien"
 }
