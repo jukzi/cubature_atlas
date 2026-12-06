@@ -59,7 +59,7 @@ h1 em{color:var(--accent)}
 .tab{appearance:none;border:1px solid var(--line);border-bottom:0;background:var(--soft);color:var(--muted);font:600 15px var(--f-body);padding:10px 16px 9px;border-radius:9px 9px 0 0;cursor:pointer;margin-bottom:-1px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .tab small{font:400 11px var(--f-mono);color:var(--muted);text-align:left;overflow-wrap:anywhere}
 .tab:hover{color:var(--ink)}
-.tab[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 3px 0 var(--accent);border-color:var(--line);border-bottom:1px solid var(--surface);padding-top:11px}
+.tab[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 3px 0 var(--accent);border-color:var(--line);border-bottom:1px solid var(--surface);padding-top:11px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 section{padding-block:36px 8px;scroll-margin-top:12px}
 h2{font:400 clamp(30px,4.5vw,44px)/1.05 var(--f-display);margin:0 0 6px}
@@ -304,6 +304,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
     </div>
   </div>
   <div class="tabbar" id="tabbar" role="group"></div>
+  <div class="tabbar" id="data-domains" role="tablist" data-i-label="rpDomain" hidden></div>
 </header>
 <main>
 <section id="betrachter" role="tabpanel" aria-labelledby="tab-rule" data-workspace="rule" hidden>
@@ -422,7 +423,6 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 
 <section id="atlas-data" role="tabpanel" aria-labelledby="tab-data" data-workspace="data" hidden>
   <h2 data-i="rpIndex"></h2>
-  <div id="data-domains" class="workspace-nav" role="tablist" data-i-label="rpDomain"></div>
   <div id="data-domain-panel" role="tabpanel">
     <div id="all-rules" class="tablewrap">
       <table>
@@ -654,12 +654,37 @@ function colLabel(k){return t('col'+k.charAt(0).toUpperCase()+k.slice(1));}
 var ANCH={found:'e-found',abz:'e-abz',low:'e-low',gauss:'e-gauss',xg:'e-xg',sym:'e-sym',lit:'e-lit',out:'e-out'};
 
 /* ---------- Reiter ---------- */
-function buildTabs(){var tb=$('#tabbar');tb.innerHTML='';GROUPS.forEach(function(g){var wrap=document.createElement('div');wrap.className='tgroup';
-  var lab=document.createElement('div');lab.className='eyebrow';lab.textContent=g[0];wrap.appendChild(lab);
-  var row=document.createElement('div');row.className='tabs';
-  g[1].forEach(function(k){var b=document.createElement('button');b.className='tab';b.setAttribute('aria-pressed',k===st.dom);
-    b.innerHTML=DOM[k].lab[LANG]+'<small>'+DOM[k].range+'</small>';b.onclick=function(){st.dom=k;st.rule=null;st.src=DOM[k].dim===1?'gauss':'found';refresh();};row.appendChild(b);});
-  wrap.appendChild(row);tb.appendChild(wrap);});}
+function buildDomainBar(bar,configure){
+  bar.replaceChildren();
+  var buttons=[];
+  GROUPS.forEach(function(group){
+    var wrap=document.createElement('div'),label=document.createElement('div'),row=document.createElement('div');
+    wrap.className='tgroup';
+    label.className='eyebrow';
+    label.textContent=group[0];
+    row.className='tabs';
+    group[1].forEach(function(dom){
+      var button=document.createElement('button'),name=document.createElement('span'),range=document.createElement('small');
+      button.type='button';
+      button.className='tab';
+      name.textContent=DOM[dom].lab[LANG];
+      range.textContent=DOM[dom].range;
+      button.append(name,range);
+      configure(button,dom,name);
+      row.append(button);
+      buttons.push(button);
+    });
+    wrap.append(label,row);
+    bar.append(wrap);
+  });
+  return buttons;
+}
+function buildTabs(){
+  buildDomainBar($('#tabbar'),function(button,dom){
+    button.setAttribute('aria-pressed',dom===st.dom);
+    button.onclick=function(){st.dom=dom;st.rule=null;st.src=DOM[dom].dim===1?'gauss':'found';refresh();};
+  });
+}
 
 /* ---------- Fakten, Tabelle, Diagramm ---------- */
 function flag(dom,n){var r=DATA[dom][n];var mk=function(sym,k){return '<sup class="dag oq" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t(k))+'" data-tip="'+escA(t(k))+'">'+sym+'</sup>';};if(r&&r.src==='sym')return mk('‡','symTip');return r&&r.src&&r.src!=='found'&&r.src!=='search'?mk('†',r.src==='search'?'srcTipS':'srcTip'):'';}
@@ -1018,17 +1043,13 @@ function storedSelection(){
   return st.rule?(ruleCatalog[st.dom]||[]).find(function(item){return item.rule.id===st.rule;})||null:null;
 }
 var dataDomain=null;
-var dataTabs=Object.keys(DOM).map(function(dom){
-  var tab=document.createElement('button');
-  tab.type='button';
+var dataTabs=buildDomainBar($('#data-domains'),function(tab,dom,name){
   tab.id='data-domain-'+dom;
   tab.dataset.domain=dom;
-  tab.dataset.i='dom_'+dom;
+  name.dataset.i='dom_'+dom;
   tab.setAttribute('role','tab');
   tab.setAttribute('aria-controls','data-domain-panel');
   tab.onclick=function(){dataDomain=dom;renderRuleIndex();};
-  $('#data-domains').append(tab);
-  return tab;
 });
 function renderRuleIndex(){
   if(!dataDomain)dataDomain=st.dom;
@@ -1084,6 +1105,7 @@ function showWorkspace(key){
   if(!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
   workspace=key;
   $('#tabbar').hidden=key==='help'||key==='data';
+  $('#data-domains').hidden=key!=='data';
   workspaceTabs.forEach(function(b){
     var active=b.dataset.workspaceTab===key;
     b.setAttribute('aria-selected',active);
