@@ -423,10 +423,11 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 </section>
 
 <section id="atlas-data" role="tabpanel" aria-labelledby="tab-data" data-workspace="data" hidden>
-  <h2 data-i="rpIndex"></h2>
+  <h2 id="data-table-title" data-i="dataTableTitle"></h2>
+  <p class="sub" id="data-table-description" data-i="dataTableDescription"></p>
   <div id="data-domain-panel" role="tabpanel">
     <div id="all-rules" class="tablewrap">
-      <table>
+      <table aria-labelledby="data-table-title" aria-describedby="data-table-description">
         <thead></thead>
         <tbody></tbody>
       </table>
