@@ -228,10 +228,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 #tcap1{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);font:500 13px var(--f-mono);color:var(--muted)}
 .overview-charts{display:grid;height:66.666dvh;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
 .overview-charts .panel{display:flex;flex-direction:column;min-height:0;padding:8px}
-.overview-charts .figbox,.overview-chart-area{display:flex;flex:1;flex-direction:column;min-height:0}
-.overview-charts .legend{max-height:2.6em;overflow:auto;margin-bottom:4px}
-.overview-chart-area{container-type:size}
-.workspace-columns .overview-charts .figbox:not(:fullscreen) svg.ch{width:min(100%,calc(100cqh * var(--chart-ratio)))}
+.overview-charts .figbox{flex:1;min-height:0}
+.overview-charts .figbox:fullscreen{padding:8px}
+.workspace-columns .overview-charts .figbox svg.ch{width:100%;height:100%}
+.overview-charts .figbox>.legend{position:absolute;top:44px;right:8px;max-width:45%;max-height:40%;overflow:auto;margin:0;padding:4px 6px;gap:4px 10px;background:var(--surface);border:1px solid var(--line);border-radius:4px}
 .overview-chart-note{margin-top:8px}
 .workspace-nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:16px;scrollbar-width:thin}
 .workspace-nav button{flex:none;padding:10px 15px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:600 15px var(--f-body);cursor:pointer}
@@ -349,18 +349,18 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   <div>
     <div class="overview-charts">
       <div class="panel" id="efficiency">
-        <div class="figtag fi" data-i="figF"></div>
-        <div class="figbox" id="fbF" data-fig="figF">
-          <span class="fslabel"></span><div class="legend" id="legendF"></div>
-          <div class="overview-chart-area"><svg id="chartF" class="ch" viewBox="0 0 900 420" role="img"></svg></div>
+        <div class="figbox" id="fbF">
+          <div class="figtag" data-i="figF"></div>
+          <div class="legend" id="legendF"></div>
+          <svg id="chartF" class="ch" viewBox="0 0 900 420" role="img"></svg>
           <div class="ctip" id="ctipF"></div>
         </div>
       </div>
       <div class="panel">
-        <div class="figtag fi" data-i="figB"></div>
-        <div class="figbox" id="fbB" data-fig="figB">
-          <span class="fslabel"></span><div class="legend" id="legend"></div>
-          <div class="overview-chart-area"><svg id="chart" class="ch" viewBox="0 0 900 420" role="img"></svg></div>
+        <div class="figbox" id="fbB">
+          <div class="figtag" data-i="figB"></div>
+          <div class="legend" id="legend"></div>
+          <svg id="chart" class="ch" viewBox="0 0 900 420" role="img"></svg>
           <div class="ctip" id="ctipB"></div>
         </div>
       </div>
@@ -2727,7 +2727,7 @@ function drillStart(){if(!DRILL.raf&&DRILL.on&&!document.hidden){DRILL.last=0;DR
     f.classList.add('has-fs');
     btns.push([b,f]);});
   var upd=function(){
-    /* The label of figures B, D and E sits outside the box; copy its text in for full screen. */
+    /* The label of figures D and E sits outside the box; copy its text in for full screen. */
     var c=cur();
     if(c&&c.dataset.fig){var src=c.parentNode.querySelector('[data-i='+c.dataset.fig+']');c.querySelector('.fslabel').textContent=src?src.textContent:'';}
     btns.forEach(function(p){
