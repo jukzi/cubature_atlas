@@ -1073,14 +1073,15 @@ function renderRuleIndex(){
     return family.rules[dataDomain]&&family.rules[dataDomain].length;
   }).map(function(family){
     var ref=REFS.find(function(r){return r.n===(family.references||[])[0];});
-    return {family:family,ref:ref,year:ref?parseInt(ref.y,10)||0:0};
+    var atlasName={pi:'Atlas PI',po:'Atlas PO'}[family.role];
+    return {family:family,ref:ref,atlasName:atlasName,year:atlasName?2026:ref?parseInt(ref.y,10)||0:0};
   }).sort(function(a,b){return b.year-a.year;});
   var degreeColumn=document.createElement('th');
   degreeColumn.scope='col';
   degreeColumn.textContent=t('rpDegree');
   header.append(degreeColumn);
   families.forEach(function(entry){
-    var family=entry.family,name=family.name[LANG],parts=name.match(/^(.*?)\s*\(([^()]*)\)$/);
+    var family=entry.family,name=entry.atlasName||family.name[LANG],parts=name.match(/^(.*?)\s*\(([^()]*)\)$/);
     var heading=document.createElement('th'),title=document.createElement(entry.ref?'a':'span');
     heading.scope='col';
     var author=parts?parts[1]:name,yearSuffix=' '+entry.year;
@@ -1102,7 +1103,7 @@ function renderRuleIndex(){
     folder.href=ATLAS.links.repo+'/tree/main/rules/'+encodeURIComponent(family.id)+'/'+encodeURIComponent(dataDomain);
     markExternalLink(folder);
     folder.textContent=t('dataFolder');
-    folder.setAttribute('aria-label',t('dataFolder')+' · '+family.name[LANG]);
+    folder.setAttribute('aria-label',t('dataFolder')+' · '+name);
     folderLine.append(folder);
     heading.append(folderLine);
     header.append(heading);
