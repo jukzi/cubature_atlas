@@ -73,6 +73,7 @@ def extract(artifact, dest, remaining, preview=False):
             seen = set()
             total = 0
             selected = []
+            names = set(z.namelist())
             for info in z.infolist():
                 p = PurePosixPath(info.filename)
                 mode = info.external_attr >> 16
@@ -81,10 +82,11 @@ def extract(artifact, dest, remaining, preview=False):
                         stat.S_ISLNK(mode) or p in seen):
                     raise ValueError("Unsafe artifact path: " + info.filename)
                 seen.add(p)
-                is_data = len(p.parts) == 2 and p.parts[0] == "data" and p.name.startswith("pts-") and p.suffix == ".json"
+                is_data = (len(p.parts) == 2 and p.parts[0] == "data" and p.name.startswith("pts-") and
+                           (p.name.endswith(".json.gz") or (p.suffix == ".json" and info.filename + ".gz" not in names)))
                 is_rule_image = len(p.parts) == 2 and p.parts[0] == "rule-images" and (p.name == "manifest.json" or p.suffix == ".png")
                 if preview and not (info.filename in ("index.html", "de/index.html", "404.html",
-                        "rules/index.html", "de/rules/index.html", ".nojekyll") or is_data or is_rule_image):
+                        "rules/index.html", "de/rules/index.html", ".nojekyll", "pako_inflate.min.js", "pako-LICENSE.txt") or is_data or is_rule_image):
                     continue
                 selected.append(info)
                 total += info.file_size
