@@ -2288,12 +2288,12 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     if(q.i===hi)hq=q;
     var inH=hb===null||weightHistBin(q.w)===hb;
     var dimF=(!inH?.1:1)*((hi>=0&&!inOrb[q.i])?.22:1)*(onMirror[q.i]||representatives[q.i]?1:(hb!==null&&inH?1:.35));
-    if(st.pack){if(onMirror[q.i]){ctx.save();ctx.globalAlpha=dimF;ctx.fillStyle='rgb(120,120,120)';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.2832);ctx.fill();ctx.restore();}else packBall(ctx,q,q.r,c,dimF);return;}
+    if(st.pack){if(onMirror[q.i]){ctx.save();ctx.globalAlpha=.55*dimF;ctx.fillStyle='rgb(120,120,120)';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.2832);ctx.fill();ctx.restore();}else packBall(ctx,q,q.r,c,dimF);return;}
     var rgb='rgb('+c.map(Math.round).join(',')+')';
     if(dim>=2&&!inDomain(st.dom,r.pts[q.i])){ctx.save();ctx.setLineDash([3,4]);ctx.lineWidth=1.2;ctx.strokeStyle=inkC;ctx.globalAlpha=.75*dimF;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(ctr.x,ctr.y);ctx.stroke();ctx.restore();}
-    if(trueSize&&dim===3){if(onMirror[q.i]){ctx.save();ctx.globalAlpha=dimF;ctx.fillStyle=rgb;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.restore();}else packBall(ctx,q,rad,c,(representatives[q.i]?1:.55)*dimF);ctx.save();ctx.globalAlpha=dimF;ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=onMirror[q.i]?'rgb(120,120,120)':(representatives[q.i]?rgb:inkC);ctx.fill();ctx.restore();return;}
+    if(trueSize&&dim===3){if(onMirror[q.i]){ctx.save();ctx.globalAlpha=.55*dimF;ctx.fillStyle=rgb;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.restore();}else packBall(ctx,q,rad,c,(representatives[q.i]?1:.55)*dimF);ctx.save();ctx.globalAlpha=dimF;ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=onMirror[q.i]?'rgb(120,120,120)':(representatives[q.i]?rgb:inkC);ctx.fill();ctx.restore();return;}
     ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);
-    if(trueSize){ctx.globalAlpha=(onMirror[q.i]?1:.4)*dimF;ctx.fillStyle=rgb;ctx.fill();ctx.globalAlpha=.9*dimF;ctx.lineWidth=1;ctx.strokeStyle=rgb;ctx.stroke();ctx.globalAlpha=dimF;
+    if(trueSize){ctx.globalAlpha=(onMirror[q.i]?.55:.4)*dimF;ctx.fillStyle=rgb;ctx.fill();ctx.globalAlpha=.9*dimF;ctx.lineWidth=1;ctx.strokeStyle=rgb;ctx.stroke();ctx.globalAlpha=dimF;
       ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=onMirror[q.i]?'rgb(120,120,120)':(representatives[q.i]?rgb:inkC);ctx.fill();ctx.globalAlpha=1;}
     else{ctx.globalAlpha=dimF;ctx.fillStyle=rgb;ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=surf;ctx.stroke();ctx.globalAlpha=1;}});
   cv._pts=items;cv._hq=hq;
