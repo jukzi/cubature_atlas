@@ -29,5 +29,9 @@
  },
  "seconds": 0.15,
  "ok_stored": true,
- "ok_exist": true
+ "ok_exist": true,
+ "numerical_symmetry": {
+  "name": "Td",
+  "order": 24
+ }
 }

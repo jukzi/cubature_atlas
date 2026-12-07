@@ -52,6 +52,7 @@ from itertools import permutations
 from itertools import product
 
 import numpy as np
+from atlas_symmetry import rule_symmetry
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3}
@@ -2843,6 +2844,8 @@ def check_rule(path):
     out["stored"] = stored_check(dom, n, Xq, Wq)
     X = [[float(v) for v in p] for p in Xq]
     W = [float(v) for v in Wq]
+    sym_name, sym_order = rule_symmetry({"domain": dom, "nodes": X, "weights": W})
+    out["numerical_symmetry"] = {"name": sym_name, "order": sym_order}
     q = r.get("quality") or ""
 
     def snapped_proof():
@@ -3007,7 +3010,8 @@ def main():
         for res in results:
             if args.update:
                 old = load_proof(os.path.join(ROOT, res["file"]))
-                if old is not None and report_key([old]) == report_key([res]):
+                if (old is not None and report_key([old]) == report_key([res]) and
+                        old.get("numerical_symmetry") == res.get("numerical_symmetry")):
                     continue
             save_proof(res)
             written += 1
