@@ -331,6 +331,34 @@ if (api.figureScaleTicks("taylor", 50) !== api.figureScaleTicks("taylor", 50)) {
         proc = subprocess.run([node, "-e", harness, code, rule_path], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"Dual-canvas cache test failed:\n{proc.stderr}")
 
+    def test_weight_histogram_bin_and_toggle(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        code = tpl[tpl.index("var histBin=null;"):tpl.index("function weightHist(")]
+        harness = """
+const code = process.argv[1];
+let draws = 0;
+const api = new Function("$", "draw", code + "\\nreturn {weightHistBin, toggleHistBin, get: () => histBin};")(
+  () => null, () => { draws += 1; }
+);
+if (api.weightHistBin(-0.1) !== -1 || api.weightHistBin(0) !== -1) throw new Error("negative/zero bin");
+if (api.weightHistBin(1e-9) !== 0) throw new Error("lower clamp");
+if (api.weightHistBin(1e-6) !== 0) throw new Error("1e-6 bin");
+if (api.weightHistBin(1e-3) !== 12) throw new Error("1e-3 bin");
+if (api.weightHistBin(1.0) !== 23 || api.weightHistBin(5.0) !== 23) throw new Error("upper clamp");
+api.toggleHistBin(12);
+if (api.get() !== 12 || draws !== 1) throw new Error("select bin");
+api.toggleHistBin(12);
+if (api.get() !== null || draws !== 2) throw new Error("deselect bin");
+api.toggleHistBin(-1);
+if (api.get() !== -1 || draws !== 3) throw new Error("select neg bin");
+"""
+        proc = subprocess.run([node, "-e", harness, code], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, f"Histogram bin test failed:\n{proc.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()
