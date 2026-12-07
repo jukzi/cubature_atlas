@@ -352,7 +352,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <button class="btn" id="b-size" aria-pressed="true" data-i="sizeW"></button>
       <button class="btn" id="b-pack" aria-pressed="false" data-i="packBtn"></button>
       <button class="btn" id="b-edge" aria-pressed="true" data-i="edge"></button>
-      <button class="btn" id="b-sym" aria-pressed="true" data-i="symBtn"></button>
+      <button class="btn" id="b-sym" aria-pressed="false" data-i="symBtn"></button>
       <button class="btn" id="b-guides" aria-pressed="true" data-i="gaussGuides" hidden></button>
       <button class="btn" id="b-cells" aria-pressed="true" data-i="cellsBtn"></button>
       <button class="btn" id="b-dance" aria-pressed="true" data-i="danceBtn"></button>
@@ -646,7 +646,7 @@ function docHTML(){var de=LANG==='de',h=[];
 var REFS=ATLAS.refs;
 
 /* ---------- Zustand ---------- */
-var st={dom:'interval',n:2,mode:'abs',hide:{},R:rotYP(-.7,.45),auto:true,size:true,edge:true,sym:true,guides:true,cells:true,dance:true,persp:true,pack:false,equi:true,trig:false,R2:rotYP(0,Math.PI/2),fn:'cos',src:'gauss'};
+var st={dom:'interval',n:2,mode:'abs',hide:{},R:rotYP(-.7,.45),auto:true,size:true,edge:true,sym:false,guides:true,cells:true,dance:true,persp:true,pack:false,equi:true,trig:false,R2:rotYP(0,Math.PI/2),fn:'cos',src:'gauss'};
 function fmt(x){return x.toLocaleString(LANG==='de'?'de-DE':'en-US',{useGrouping:false});}
 function dec(x,k){var s=x.toFixed(k);return LANG==='de'?s.replace('.',','):s;}
 function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));return dec(x/Math.pow(10,e),1)+'·10<sup>'+String(e).replace('-','−')+'</sup>';}
@@ -1799,9 +1799,9 @@ function drawMirrorSides(ctx,project,sides,angular){
   });
   ctx.stroke();ctx.restore();
 }
-function symDomainEdges(dom,group){
-  if(!group||group.length<=1)return [];
-  var d=DOM[dom],dim=d.dim,zero=Array(dim).fill(0),planes=[],i,j,k;
+function symDomainPlanes(dom,group){
+  var dim=DOM[dom].dim,zero=Array(dim).fill(0),planes=[],j;
+  if(!group)return planes;
   group.forEach(function(g){
     var g0=g(zero);
     for(var a=0;a<dim;a++){
@@ -1817,6 +1817,18 @@ function symDomainEdges(dom,group){
       if(Math.abs(off)>1e-10)break;
     }
   });
+  return planes;
+}
+function inSymDomain(dom,p,planes){
+  if(dom==='interval'&&Math.abs(p[0])>1+1e-10)return false;
+  return inDomain(dom,p)&&planes.every(function(hp){
+    return hp.slice(0,-1).reduce(function(sum,v,i){return sum+v*p[i];},0)<=hp[hp.length-1]+1e-10;
+  });
+}
+function symDomainEdges(dom,group,planes){
+  if(!group||group.length<=1)return [];
+  var d=DOM[dom],dim=d.dim,i,k;
+  planes=planes||symDomainPlanes(dom,group);
   if(dim===1){
     var lo=-1,hi=1;
     planes.forEach(function(hp){if(hp[0]>1e-10)hi=Math.min(hi,hp[1]/hp[0]);else if(hp[0]<-1e-10)lo=Math.max(lo,hp[1]/hp[0]);});
@@ -1884,13 +1896,12 @@ function ruleOrbits(r,dom){if(r._orb&&r._orb.dom===dom&&r._orb.n===r.n)return r.
     for(var hi2=0;hi2<H.length;hi2++){var j=findMatch(H[hi2](pts[i]),pts[i][dim]);if(j>=0&&oid[j]<0){oid[j]=id;mem.push(j);}}
     orbits.push(mem);}
   var planes=reflectionPlanes(H,dim);
-  var center=DOM[dom].c;
-  // The domain center lies on every domain mirror, even for an asymmetric rule.
+  // Only actual reflections in the rule symmetry group can fix a point.
   var onMirror=pts.map(function(p){
-    return Math.hypot.apply(null,center.map(function(v,i){return p[i]-v;}))<1e-6||
-      planes.some(function(plane){return Math.abs(mirrorDistance(plane,p))<1e-6;});
+    return planes.some(function(plane){return Math.abs(mirrorDistance(plane,p))<1e-8;});
   });
-  return r._orb={dom:dom,n:r.n,onMirror:onMirror,mirrorSides:mirrorSides(dom,planes),symEdges:symDomainEdges(dom,H),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[0]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
+  var symPlanes=symDomainPlanes(dom,H);
+  return r._orb={dom:dom,n:r.n,onMirror:onMirror,symPlanes:symPlanes,mirrorSides:mirrorSides(dom,planes),symEdges:symDomainEdges(dom,H,symPlanes),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[0]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
 var hov={i:-1,pin:false,canvas:null},ntip=$('#ntip');
 function clearHover(){hov.i=-1;hov.pin=false;hov.canvas=null;if(ntip){ntip.style.display='none';ntip._k='';}updateHistSelection();}
 function fmtCoord(v){if(Math.abs(v)<1e-13)v=0;return dec(v,9).replace('-','−');}
@@ -2228,6 +2239,8 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
   var hi=hov.i>=0&&hov.i<r.pts.length?hov.i:-1,orb=null,inOrb=null;
   if(hi<0&&hov.i>=0)clearHover();
   var representatives=figureRepresentatives(r,st.dom),gray=[192,192,192],mirrorGray=[120,120,120],onMirror=r._orb.onMirror;
+  var visible=r.pts.map(function(p){return !st.sym||inSymDomain(st.dom,p,r._orb.symPlanes);});
+  if(hi>=0&&!visible[hi]){clearHover();hi=-1;}
   if(st.edge)drawMirrorSides(ctx,proj,r._orb.mirrorSides,st.trig);
   if(st.sym)drawSymDomain(ctx,proj,r._orb.symEdges,st.trig);
   if(hi>=0){orb=ruleOrbits(r,st.dom);var mems=orb.orbits[orb.oid[hi]];inOrb={};for(var oi=0;oi<mems.length;oi++)inOrb[mems[oi]]=1;}
@@ -2235,10 +2248,10 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
   if(dim===1&&st.dance&&!O){ctx.save();ctx.strokeStyle=cssv('--s-out');ctx.lineWidth=2;ctx.globalAlpha=.9;d1=drawDance1(ctx,r,proj,st.tm||0,chh*.22);ctx.restore();}
   var hb=activeHistBin();
   if(dim===2&&!st.pack&&st.cells){var cl2=cells2(r,d),neg2=cssv('--bad'),wm2=Math.max.apply(null,r.pts.map(function(p){return Math.abs(lastCol(p));}));ctx.save();
-    cl2.forEach(function(poly,k){if(poly.length<3)return;var w=lastCol(r.pts[k]),inH=hb===null||weightHistBin(w)===hb,c=(onMirror[k]?mirrorGray:(representatives[k]?lerpc(w0,w1,Math.abs(w)/wm2):gray)).map(Math.round).join(','),dimC=(!inH?.1:1)*((hi>=0&&!inOrb[k])?.35:1);ctx.beginPath();poly.forEach(function(v,m){var q=proj(v);if(m===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();
+    cl2.forEach(function(poly,k){if(!visible[k]||poly.length<3)return;var w=lastCol(r.pts[k]),inH=hb===null||weightHistBin(w)===hb,c=(onMirror[k]?mirrorGray:(representatives[k]?lerpc(w0,w1,Math.abs(w)/wm2):gray)).map(Math.round).join(','),dimC=(!inH?.1:1)*((hi>=0&&!inOrb[k])?.35:1);ctx.beginPath();poly.forEach(function(v,m){var q=proj(v);if(m===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();
       ctx.fillStyle=w<0&&representatives[k]&&!onMirror[k]?neg2:'rgba('+c+',1)';ctx.globalAlpha=(w<0?.3:.22)*dimC;ctx.fill();ctx.globalAlpha=.55*dimC;ctx.strokeStyle=w<0&&representatives[k]&&!onMirror[k]?neg2:'rgba('+c+',1)';ctx.lineWidth=1;ctx.stroke();});
     if(hi>=0){var accC=cssv('--accent');ctx.strokeStyle=accC;ctx.lineWidth=1.8;ctx.globalAlpha=.9;
-      cl2.forEach(function(poly,k){if(!inOrb[k]||poly.length<3)return;ctx.beginPath();poly.forEach(function(v,m){var q=proj(v);if(m===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();ctx.strokeStyle=representatives[k]?accC:'rgb(192,192,192)';ctx.stroke();});}
+      cl2.forEach(function(poly,k){if(!visible[k]||!inOrb[k]||poly.length<3)return;ctx.beginPath();poly.forEach(function(v,m){var q=proj(v);if(m===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();ctx.strokeStyle=representatives[k]?accC:'rgb(192,192,192)';ctx.stroke();});}
     ctx.restore();}
   if(dim===3&&st.dance&&st.cells&&!st.pack&&!st.size&&!O){var cl3d=cells3(r,st.dom),dv3=dancePoly3(r,st.tm||0);drawCells3(ctx,cl3d,dv3,proj,st.R,cssv('--ink'));}
   var dv2=null,Hh=.55;
@@ -2249,6 +2262,7 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     var hasNW=r.pts.some(function(p){return lastCol(p)<0;}),isT=trigOn(st.dom);
     ctx.save();ord.forEach(function(k){var p=r.pts[k],w=lastCol(p),aw=Math.abs(w),u0=isT?asin1(Math.max(-1,Math.min(1,cum))):cum,u1=isT?asin1(Math.max(-1,Math.min(1,cum+aw))):cum+aw,bw0=hasNW?(isT?trigWeight(st.dom,p,aw):aw):(u1-u0),ux=isT?asin1(p[0]):p[0],bw=bw0*sc;
       var x0=hasNW?a0.x+(ux+1)*sc-bw/2:a0.x+(u0+1)*sc,ev=d1.ev(p[0]),yv=a0.y-ev*H1,c=ev*w<0?RED:GREEN;cum+=aw;
+      if(!visible[k])return;
       ctx.globalAlpha=(hb!==null&&weightHistBin(w)!==hb)?.1:1;
       ctx.fillStyle='rgba('+c+',.30)';ctx.fillRect(x0,Math.min(a0.y,yv),bw,Math.abs(yv-a0.y));ctx.strokeStyle=w<0?'rgba('+NEGD+',.95)':'rgba('+c+',.5)';ctx.lineWidth=w<0?2:1;ctx.strokeRect(x0,Math.min(a0.y,yv),bw,Math.abs(yv-a0.y));
       });ctx.restore();
@@ -2258,7 +2272,7 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     ctx.fillStyle='rgba('+GREEN+',.55)';ctx.fillRect(lx,ly+38,26,12);ctx.fillStyle=ink;ctx.fillText(t('legBar'),lx+34,ly+44);
     ctx.beginPath();ctx.arc(lx+13,ly+66,6,0,6.2832);ctx.fillStyle=cssv('--w0');ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=ink;ctx.fillText(t('legPts').replace('{N}',r.n),lx+34,ly+66);ctx.restore();}
   var ws=r.pts.map(lastCol),wmin=Math.min.apply(null,ws),wmax=Math.max.apply(null,ws),wavg=ws.reduce(function(a,b){return a+b;},0)/ws.length;
-  var items=r.pts.map(function(p,i){var q=dim===2?proj([p[0],p[1],dv2?dv2[i]*Hh:0]):proj(p);q.w=ws[i];q.i=i;if(d1)q.y-=d1.ev(p[0])*H1;return q;});items.sort(function(a,b){return a.z-b.z;});
+  var items=r.pts.map(function(p,i){var q=dim===2?proj([p[0],p[1],dv2?dv2[i]*Hh:0]):proj(p);q.w=ws[i];q.i=i;if(d1)q.y-=d1.ev(p[0])*H1;return q;}).filter(function(q){return visible[q.i];});items.sort(function(a,b){return a.z-b.z;});
   var nnr=st.pack?nnRadii(r,d,dim).map(function(v){return v*scale*(dim===1?1.1:1);}):null;
   var base=Math.max(2.2,Math.min(cw,chh)/(dim===1?24:(is3?Math.pow(r.n,1/3)*26:Math.sqrt(r.n)*13)));
   var ctr=proj(dim===2?[d.c[0],d.c[1],0]:d.c),hq=null,inkC=cssv('--ink');

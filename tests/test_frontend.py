@@ -373,7 +373,8 @@ if (api.nodeHistBin() !== -1) throw new Error("nodeHistBin negative");
             self.skipTest("node not installed")
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
-        code = tpl[tpl.index("function polyClip("):tpl.index("function ruleOrbits(")]
+        code = tpl[tpl.index("function polyClip("):tpl.index("var hov={")]
+        code += "\n" + tpl[tpl.index("function inDomain("):tpl.index("var last=0,drag=")]
         harness = """
 const code = process.argv[1];
 const DOM = {
@@ -383,7 +384,7 @@ const DOM = {
   tetra: {dim:3, box:false, c:[.25,.25,.25], verts:[[0,0,0],[1,0,0],[0,1,0],[0,0,1]], edges:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]},
   cube: {dim:3, box:true, c:[0,0,0], verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}
 };
-const api = new Function("DOM", "isBox", "st", code + "\\nreturn {domGroup, symDomainEdges};")(
+const api = new Function("DOM", "isBox", "st", code + "\\nreturn {domGroup, symDomainEdges, symDomainPlanes, inSymDomain, ruleOrbits};")(
   DOM, d => DOM[d].box, {equi:false, trig:false}
 );
 // Asymmetric group -> no edges.
@@ -405,6 +406,28 @@ if (api.symDomainEdges("square", api.domGroup("square")).length !== 3) throw new
 if (api.symDomainEdges("cube", api.domGroup("cube")).length !== 6) throw new Error("cube Oh");
 // Tetra S4 -> 6 edges (1/24 tetrahedron).
 if (api.symDomainEdges("tetra", api.domGroup("tetra")).length !== 6) throw new Error("tetra S4");
+const tetraGroup = api.domGroup("tetra"), planes = api.symDomainPlanes("tetra", tetraGroup);
+if (!api.inSymDomain("tetra", [.4,.3,.2], planes)) throw new Error("interior excluded");
+if (api.inSymDomain("tetra", [.2,.4,.3], planes)) throw new Error("outside retained");
+if (!api.inSymDomain("tetra", [.4,.4,.1], planes)) throw new Error("boundary excluded");
+if (api.inSymDomain("tetra", [.6,.4,.1], planes)) throw new Error("outside tetra retained");
+const makeRule = pts => ({n:pts.length, pts:pts.map(p=>[...p,1])});
+const unique = pts => pts.filter((p,i)=>pts.findIndex(q=>p.every((v,k)=>Math.abs(v-q[k])<1e-10))===i);
+const generic = [0,.2,.3];
+const fixed = [0,.2,.2];
+let r = makeRule(unique([...tetraGroup.map(g=>g(generic)), ...tetraGroup.map(g=>g(fixed))]));
+let orb = api.ruleOrbits(r, "tetra");
+if (orb.onMirror[0]) throw new Error("domain boundary is not a reflection plane");
+const fixedIdx = r.pts.findIndex(p=>p.slice(0,3).every((v,k)=>Math.abs(v-fixed[k])<1e-10));
+if (!orb.onMirror[fixedIdx]) throw new Error("reflection fixed point not marked");
+const a4 = tetraGroup.filter(g=>{
+  const o=g([0,0,0]), a=g([1,0,0]).map((v,i)=>v-o[i]), b=g([0,1,0]).map((v,i)=>v-o[i]), c=g([0,0,1]).map((v,i)=>v-o[i]);
+  return a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])>0;
+});
+r=makeRule(unique([[.25,.25,.25],...a4.map(g=>g([.1,.2,.3]))]));
+orb=api.ruleOrbits(r,"tetra");
+if (orb.order!==12 || orb.onMirror[0]) throw new Error("rotation-only center is not a reflection fixed point");
+
 """
         proc = subprocess.run([node, "-e", harness, code], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"symDomainEdges test failed:\n{proc.stderr}")
