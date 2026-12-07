@@ -375,6 +375,7 @@ if (api.nodeHistBin() !== -1) throw new Error("nodeHistBin negative");
             tpl = fh.read()
         code = tpl[tpl.index("function polyClip("):tpl.index("var hov={")]
         code += "\n" + tpl[tpl.index("function inDomain("):tpl.index("var last=0,drag=")]
+        code += "\n" + tpl[tpl.index("var figureRepCache="):tpl.index("/* Figure 1 uses the actual centered box search angle")]
         harness = """
 const code = process.argv[1];
 const DOM = {
@@ -384,7 +385,7 @@ const DOM = {
   tetra: {dim:3, box:false, c:[.25,.25,.25], verts:[[0,0,0],[1,0,0],[0,1,0],[0,0,1]], edges:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]},
   cube: {dim:3, box:true, c:[0,0,0], verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}
 };
-const api = new Function("DOM", "isBox", "st", code + "\\nreturn {domGroup, symDomainEdges, symDomainPlanes, inSymDomain, ruleOrbits};")(
+const api = new Function("DOM", "isBox", "st", code + "\\nreturn {domGroup, symDomainEdges, symDomainPlanes, inSymDomain, ruleOrbits, figureRepresentatives, figureMirrorMarkers};")(
   DOM, d => DOM[d].box, {equi:false, trig:false}
 );
 // Asymmetric group -> no edges.
@@ -407,6 +408,15 @@ if (api.symDomainEdges("cube", api.domGroup("cube")).length !== 6) throw new Err
 // Tetra S4 -> 6 edges (1/24 tetrahedron).
 if (api.symDomainEdges("tetra", api.domGroup("tetra")).length !== 6) throw new Error("tetra S4");
 const tetraGroup = api.domGroup("tetra"), planes = api.symDomainPlanes("tetra", tetraGroup);
+// Degree 2: four nodes in one S4 orbit, all fixed by some reflection.
+// Its representative must still be colored by weight, never mirror gray.
+const a = (5 + 3 * Math.sqrt(5)) / 20, b = (5 - Math.sqrt(5)) / 20;
+const deg2 = {n:4, pts:[[a,b,b,1], [b,a,b,1], [b,b,a,1], [b,b,b,1]]};
+const representatives = api.figureRepresentatives(deg2, "tetra");
+const mirrorMarkers = api.figureMirrorMarkers(representatives, deg2._orb.onMirror);
+if (representatives.reduce((s,v)=>s+v,0)!==1 || !representatives[0]) throw new Error("wrong degree-2 representative");
+if (!deg2._orb.onMirror.every(Boolean) || mirrorMarkers[0] || mirrorMarkers.slice(1).some(v=>!v)) throw new Error("degree-2 representative must retain its weight color");
+
 if (!api.inSymDomain("tetra", [.4,.3,.2], planes)) throw new Error("interior excluded");
 if (api.inSymDomain("tetra", [.2,.4,.3], planes)) throw new Error("outside retained");
 if (!api.inSymDomain("tetra", [.4,.4,.1], planes)) throw new Error("boundary excluded");
