@@ -67,7 +67,7 @@ def extract(artifact, dest, remaining, preview=False):
     with tempfile.TemporaryFile() as archive:
         subprocess.run(["gh", "api", repo_path() + "/actions/artifacts/" +
                         str(artifact["id"]) + "/zip"], stdout=archive, check=True)
-        print("Downloaded artifact %s (%.1f s); checking and extracting" % (artifact["id"], time.monotonic() - started), flush=True)
+        print("Downloaded artifact %s: %d bytes (%.1f s); checking and extracting" % (artifact["id"], archive.tell(), time.monotonic() - started), flush=True)
         archive.seek(0)
         with zipfile.ZipFile(archive) as z:
             seen = set()
@@ -92,6 +92,10 @@ def extract(artifact, dest, remaining, preview=False):
                     raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
             dest.mkdir(parents=True, exist_ok=True)
             z.extractall(dest, selected)
+            for info in selected:
+                if not info.is_dir():
+                    print("  Artifact %s file %s: %d bytes uncompressed, %d bytes in ZIP" %
+                          (artifact["id"], json.dumps(info.filename, ensure_ascii=True), info.file_size, info.compress_size), flush=True)
     print("Extracted artifact %s: %d bytes (%.1f s total)" % (artifact["id"], total, time.monotonic() - started), flush=True)
     return total
 
