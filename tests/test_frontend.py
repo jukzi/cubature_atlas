@@ -337,12 +337,14 @@ if (api.figureScaleTicks("taylor", 50) !== api.figureScaleTicks("taylor", 50)) {
             self.skipTest("node not installed")
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
-        code = tpl[tpl.index("var histBin=null;"):tpl.index("function weightHist(")]
+        code = tpl[tpl.index("var histBin=null"):tpl.index("function weightHist(")]
         harness = """
 const code = process.argv[1];
 let draws = 0;
-const api = new Function("$", "draw", code + "\\nreturn {weightHistBin, toggleHistBin, get: () => histBin};")(
-  () => null, () => { draws += 1; }
+const hov = {i: -1};
+const rule = {pts: [[0, 0, 1e-3], [1, 0, -0.1]]};
+const api = new Function("$", "draw", "hov", "viewRule", "lastCol", code + "\\nreturn {weightHistBin, toggleHistBin, activeHistBin, nodeHistBin, setHover: v => { histHover = v; }, get: () => histBin};")(
+  () => null, () => { draws += 1; }, hov, () => rule, p => p[p.length - 1]
 );
 if (api.weightHistBin(-0.1) !== -1 || api.weightHistBin(0) !== -1) throw new Error("negative/zero bin");
 if (api.weightHistBin(1e-9) !== 0) throw new Error("lower clamp");
@@ -350,14 +352,62 @@ if (api.weightHistBin(1e-6) !== 0) throw new Error("1e-6 bin");
 if (api.weightHistBin(1e-3) !== 12) throw new Error("1e-3 bin");
 if (api.weightHistBin(1.0) !== 23 || api.weightHistBin(5.0) !== 23) throw new Error("upper clamp");
 api.toggleHistBin(12);
-if (api.get() !== 12 || draws !== 1) throw new Error("select bin");
+if (api.get() !== 12 || api.activeHistBin() !== 12 || draws !== 1) throw new Error("select bin");
+api.setHover(5);
+if (api.activeHistBin() !== 5) throw new Error("hover overrides pinned bin");
+api.setHover(null);
+if (api.activeHistBin() !== 12) throw new Error("leave restores pinned bin");
 api.toggleHistBin(12);
-if (api.get() !== null || draws !== 2) throw new Error("deselect bin");
-api.toggleHistBin(-1);
-if (api.get() !== -1 || draws !== 3) throw new Error("select neg bin");
+if (api.get() !== null || api.activeHistBin() !== null || draws !== 2) throw new Error("deselect bin");
+hov.i = 0;
+if (api.nodeHistBin() !== 12) throw new Error("nodeHistBin positive");
+hov.i = 1;
+if (api.nodeHistBin() !== -1) throw new Error("nodeHistBin negative");
 """
         proc = subprocess.run([node, "-e", harness, code], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"Histogram bin test failed:\n{proc.stderr}")
+
+    def test_sym_domain_edges(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        code = tpl[tpl.index("function polyClip("):tpl.index("function ruleOrbits(")]
+        harness = """
+const code = process.argv[1];
+const DOM = {
+  interval: {dim:1, box:true, c:[0], verts:[[-1],[1]], edges:[]},
+  triangle: {dim:2, box:false, c:[1/3,1/3], verts:[[0,0],[1,0],[0,1]], edges:[[0,1],[1,2],[2,0]]},
+  square: {dim:2, box:true, c:[0,0], verts:[[-1,-1],[1,-1],[1,1],[-1,1]], edges:[[0,1],[1,2],[2,3],[3,0]]},
+  tetra: {dim:3, box:false, c:[.25,.25,.25], verts:[[0,0,0],[1,0,0],[0,1,0],[0,0,1]], edges:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]},
+  cube: {dim:3, box:true, c:[0,0,0], verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}
+};
+const api = new Function("DOM", "isBox", "st", code + "\\nreturn {domGroup, symDomainEdges};")(
+  DOM, d => DOM[d].box, {equi:false, trig:false}
+);
+// Asymmetric group -> no edges.
+if (api.symDomainEdges("triangle", [p => p]).length !== 0) throw new Error("asymmetric should have 0 edges");
+// Interval C2 -> 1 segment [0, 1].
+const ie = api.symDomainEdges("interval", api.domGroup("interval"));
+if (ie.length !== 1 || Math.abs(ie[0][0][0]) > 1e-9 || Math.abs(ie[0][1][0] - 1) > 1e-9) throw new Error("interval C2");
+// Triangle S3 -> 3 edges (1/6 triangle).
+if (api.symDomainEdges("triangle", api.domGroup("triangle")).length !== 3) throw new Error("triangle S3");
+// Triangle C3 (even permutations only) -> 4 edges (1/3 quad).
+const c3 = api.domGroup("triangle").filter(g => {
+  const a = g([1, 0]), b = g([0, 1]), o = g([0, 0]);
+  return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]) > 0;
+});
+if (c3.length !== 3 || api.symDomainEdges("triangle", c3).length !== 4) throw new Error("triangle C3");
+// Square D4 -> 3 edges (1/8 triangle).
+if (api.symDomainEdges("square", api.domGroup("square")).length !== 3) throw new Error("square D4");
+// Cube Oh -> 6 edges (1/48 tetrahedron).
+if (api.symDomainEdges("cube", api.domGroup("cube")).length !== 6) throw new Error("cube Oh");
+// Tetra S4 -> 6 edges (1/24 tetrahedron).
+if (api.symDomainEdges("tetra", api.domGroup("tetra")).length !== 6) throw new Error("tetra S4");
+"""
+        proc = subprocess.run([node, "-e", harness, code], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, f"symDomainEdges test failed:\n{proc.stderr}")
 
 
 if __name__ == "__main__":
