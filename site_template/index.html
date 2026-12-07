@@ -509,8 +509,7 @@ function ensurePts(dom){
     if(!res.ok)throw new Error(res.status);
     // Fetch transparently decodes HTTP Content-Encoding before exposing the body.
     if((res.headers.get('content-encoding')||'').toLowerCase().includes('gzip'))return res.json();
-    if(window.DecompressionStream&&res.body)return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json();
-    return plain(); // Older browsers can use an uncompressed chunk if available.
+    return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json();
   });}
   compressed()
     .then(function(map){hydratePts(dom,map);if(st.dom===dom){viewer();exChart();}})
