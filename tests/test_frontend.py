@@ -385,7 +385,7 @@ const DOM = {
   tetra: {dim:3, box:false, c:[.25,.25,.25], verts:[[0,0,0],[1,0,0],[0,1,0],[0,0,1]], edges:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]},
   cube: {dim:3, box:true, c:[0,0,0], verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}
 };
-const api = new Function("DOM", "isBox", "st", code + "\\nreturn {domGroup, symDomainEdges, symDomainPlanes, inSymDomain, ruleOrbits, figureRepresentatives, figureMirrorMarkers};")(
+const api = new Function("DOM", "isBox", "st", code + "\\nreturn {domGroup, symDomainEdges, symDomainPlanes, inSymDomain, ruleOrbits, figureRepresentatives};")(
   DOM, d => DOM[d].box, {equi:false, trig:false}
 );
 // Asymmetric group -> no edges.
@@ -413,9 +413,8 @@ const tetraGroup = api.domGroup("tetra"), planes = api.symDomainPlanes("tetra", 
 const a = (5 + 3 * Math.sqrt(5)) / 20, b = (5 - Math.sqrt(5)) / 20;
 const deg2 = {n:4, pts:[[a,b,b,1], [b,a,b,1], [b,b,a,1], [b,b,b,1]]};
 const representatives = api.figureRepresentatives(deg2, "tetra");
-const mirrorMarkers = api.figureMirrorMarkers(representatives, deg2._orb.onMirror);
 if (representatives.reduce((s,v)=>s+v,0)!==1 || !representatives[0]) throw new Error("wrong degree-2 representative");
-if (!deg2._orb.onMirror.every(Boolean) || mirrorMarkers[0] || mirrorMarkers.slice(1).some(v=>!v)) throw new Error("degree-2 representative must retain its weight color");
+if (deg2._orb.onMirror.some(Boolean)) throw new Error("degree-2 nodes move under some reflection");
 
 if (!api.inSymDomain("tetra", [.4,.3,.2], planes)) throw new Error("interior excluded");
 if (api.inSymDomain("tetra", [.2,.4,.3], planes)) throw new Error("outside retained");
@@ -429,7 +428,11 @@ let r = makeRule(unique([...tetraGroup.map(g=>g(generic)), ...tetraGroup.map(g=>
 let orb = api.ruleOrbits(r, "tetra");
 if (orb.onMirror[0]) throw new Error("domain boundary is not a reflection plane");
 const fixedIdx = r.pts.findIndex(p=>p.slice(0,3).every((v,k)=>Math.abs(v-fixed[k])<1e-10));
-if (!orb.onMirror[fixedIdx]) throw new Error("reflection fixed point not marked");
+if (orb.onMirror[fixedIdx]) throw new Error("point fixed by only some reflections marked dark");
+const interval = {n:27, pts:Array.from({length:27},(_,i)=>[(i-13)/14,1])};
+const iorb=api.ruleOrbits(interval,"interval");
+if (!iorb.onMirror[13] || iorb.onMirror.filter(Boolean).length!==1) throw new Error("interval center must be the only fully fixed point");
+if (!api.figureRepresentatives(interval,"interval")[13]) throw new Error("interval center must remain dark despite being a representative");
 const a4 = tetraGroup.filter(g=>{
   const o=g([0,0,0]), a=g([1,0,0]).map((v,i)=>v-o[i]), b=g([0,1,0]).map((v,i)=>v-o[i]), c=g([0,0,1]).map((v,i)=>v-o[i]);
   return a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])>0;

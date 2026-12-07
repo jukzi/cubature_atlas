@@ -1896,9 +1896,9 @@ function ruleOrbits(r,dom){if(r._orb&&r._orb.dom===dom&&r._orb.n===r.n)return r.
     for(var hi2=0;hi2<H.length;hi2++){var j=findMatch(H[hi2](pts[i]),pts[i][dim]);if(j>=0&&oid[j]<0){oid[j]=id;mem.push(j);}}
     orbits.push(mem);}
   var planes=reflectionPlanes(H,dim);
-  // Only actual reflections in the rule symmetry group can fix a point.
+  // Dark gray is reserved for nodes fixed by every reflection in the rule symmetry group.
   var onMirror=pts.map(function(p){
-    return planes.some(function(plane){return Math.abs(mirrorDistance(plane,p))<1e-8;});
+    return planes.length>0&&planes.every(function(plane){return Math.abs(mirrorDistance(plane,p))<1e-8;});
   });
   var symPlanes=symDomainPlanes(dom,H);
   return r._orb={dom:dom,n:r.n,onMirror:onMirror,symPlanes:symPlanes,mirrorSides:mirrorSides(dom,planes),symEdges:symDomainEdges(dom,H,symPlanes),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[0]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
@@ -1948,10 +1948,6 @@ function figureRepresentatives(r,dom){
   orb.orbits.forEach(function(mem){var best=mem[0];
     mem.forEach(function(i){for(var a=0;a<dim;a++){var diff=r.pts[i][a]-r.pts[best][a];if(Math.abs(diff)<=1e-10)continue;if(diff>0)best=i;break;}});
     keep[best]=1;});orb.representatives=keep;figureRepCache.set(r.pts,orb);return keep;}
-// The representative keeps its weight color even when it lies on a mirror.
-function figureMirrorMarkers(representatives,onMirror){
-  return onMirror.map(function(fixed,i){return fixed&&!representatives[i];});
-}
 /* Figure 1 uses the actual centered box search angle, not its normalized screen coordinate. */
 /* Match the number of nonzero arcsin Taylor terms to the Gauss-Legendre
    node count: a polynomial of degree 2N-1, including the next odd term
@@ -2242,7 +2238,7 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     drawTrigTag(ctx,st.dom,chh,O);return;}
   var hi=hov.i>=0&&hov.i<r.pts.length?hov.i:-1,orb=null,inOrb=null;
   if(hi<0&&hov.i>=0)clearHover();
-  var representatives=figureRepresentatives(r,st.dom),gray=[192,192,192],mirrorGray=[120,120,120],onMirror=figureMirrorMarkers(representatives,r._orb.onMirror);
+  var representatives=figureRepresentatives(r,st.dom),gray=[192,192,192],mirrorGray=[120,120,120],onMirror=r._orb.onMirror;
   var visible=r.pts.map(function(p){return !st.sym||inSymDomain(st.dom,p,r._orb.symPlanes);});
   if(hi>=0&&!visible[hi]){clearHover();hi=-1;}
   if(st.edge)drawMirrorSides(ctx,proj,r._orb.mirrorSides,st.trig);
