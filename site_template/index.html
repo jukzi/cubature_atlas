@@ -503,9 +503,7 @@ function ensurePts(dom){
   if(!PTS_BASE||PTS_ST[dom]==='ready'||PTS_ST[dom]==='loading')return;
   PTS_ST[dom]='loading';
   var url=PTS_BASE+'pts-'+dom+'.json',version=PTS_HASH[dom]?'?v='+PTS_HASH[dom]:'';
-  function plain(){return fetch(url+version).then(function(res){if(!res.ok)throw new Error(res.status);return res.json();});}
   function compressed(){return fetch(url+'.gz'+version).then(function(res){
-    if(res.status===404)return plain(); // Compatibility with older preview publishers.
     if(!res.ok)throw new Error(res.status);
     // Fetch transparently decodes HTTP Content-Encoding before exposing the body.
     if((res.headers.get('content-encoding')||'').toLowerCase().includes('gzip'))return res.json();
