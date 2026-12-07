@@ -35,10 +35,10 @@ jobs:
       - run: pip install numpy
       - name: Build full website
         if: github.event_name != 'pull_request'
-        run: python tools/build_atlas.py --site-only
+        run: python -u tools/build_atlas.py --site-only
       - name: Build preview website
         if: github.event_name == 'pull_request'
-        run: python tools/build_atlas.py --site-only --preview
+        run: python -u tools/build_atlas.py --site-only --preview
       - name: Render new or changed rules
         if: steps.rules.outputs.changed == 'true'
         run: |

@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.parse
 import zipfile
 from itertools import product
@@ -324,8 +325,18 @@ def load_all_rules(fams, only=None, jobs=None):
             for idx, res in zip(order, ex.map(_load_and_check_rule, [tasks[i][1] for i in order])):
                 results[idx] = res
     else:
-        for idx, (_, task) in enumerate(tasks):
+        current_group, group_start, group_count = None, 0, 0
+        for idx, (fi, task) in enumerate(tasks):
+            group = (fi, task[3])
+            if only == set() and group != current_group:
+                if current_group is not None:
+                    print("  Loaded %s/%s: %d files in %.2fs" % (fams[current_group[0]]["id"], current_group[1], group_count, time.perf_counter() - group_start), flush=True)
+                current_group, group_start, group_count = group, time.perf_counter(), 0
+                print("  Loading %s/%s..." % (fams[fi]["id"], group[1]), flush=True)
             results[idx] = _load_and_check_rule(task)
+            group_count += 1
+        if current_group is not None:
+            print("  Loaded %s/%s: %d files in %.2fs" % (fams[current_group[0]]["id"], current_group[1], group_count, time.perf_counter() - group_start), flush=True)
     for (fi, _), (r, r_errs) in zip(tasks, results):
         for m in r_errs:
             err(m)
@@ -867,24 +878,43 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
         for name in sorted(os.listdir(static_dir)):
             shutil.copy(os.path.join(static_dir, name), os.path.join(SITE, name))
     maxn = MIN_MAXN
+    print("Preparing point data...", flush=True)
+    started = time.perf_counter()
     pts_chunks, pts_hashes = domain_pts(fams)
+    print("Prepared point data in %.2fs" % (time.perf_counter() - started), flush=True)
     os.makedirs(os.path.join(SITE, "data"))
     for dom, raw in pts_chunks.items():
         raw_bytes = raw.encode("utf8")
+        started = time.perf_counter()
+        packed = gzip.compress(raw_bytes, compresslevel=6, mtime=0)
         with open(os.path.join(SITE, "data", "pts-%s.json.gz" % dom), "wb") as fh:
-            fh.write(gzip.compress(raw_bytes, compresslevel=6, mtime=0))
+            fh.write(packed)
+        print("  %s points: %d -> %d bytes in %.2fs" % (dom, len(raw_bytes), len(packed), time.perf_counter() - started), flush=True)
+    print("Computing rule symmetries...", flush=True)
+    for fam in fams:
+        started = time.perf_counter()
+        for rule in fam["rules"]:
+            rule_symmetry(rule)
+        print("  %s symmetries: %d rules in %.2fs" % (fam["id"], len(fam["rules"]), time.perf_counter() - started), flush=True)
     for lang in ("en", "de"):
+        started = time.perf_counter()
+        print("Building %s page..." % lang, flush=True)
         data = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes)
         maxn = data["maxn"]
         target = SITE if lang == "en" else os.path.join(SITE, "de")
         os.makedirs(target, exist_ok=True)
         with open(os.path.join(target, "index.html"), "w", encoding="utf8") as fh:
             fh.write(page_html(template, data, lang, en, de))
+        print("Built %s page in %.2fs" % (lang, time.perf_counter() - started), flush=True)
         if lang == "en" and not preview:
+            print("Building full atlas download...", flush=True)
+            started = time.perf_counter()
             full = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True)
             raw = json.dumps({k: full[k] for k in ("families", "refs", "litcounts")}, ensure_ascii=False).encode("utf8")
+            packed = gzip.compress(raw, compresslevel=6, mtime=0)
             with open(os.path.join(SITE, "data", "atlas.json.gz"), "wb") as fh:
-                fh.write(gzip.compress(raw, compresslevel=6, mtime=0))
+                fh.write(packed)
+            print("Full atlas: %d -> %d bytes in %.2fs" % (len(raw), len(packed), time.perf_counter() - started), flush=True)
     urls = [BASE_URL, BASE_URL + "de/"]
     for lang in ("en", "de"):
         t = en if lang == "en" else de
@@ -942,12 +972,18 @@ def main():
             ap.error("--changed needs --base")
         only = changed_rule_paths(args.base)
         args.check = True
+    started = time.perf_counter()
+    print("Loading rule families and files...", flush=True)
     fams = load_families()
     load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs)
+    print("Loaded rule files in %.2fs" % (time.perf_counter() - started), flush=True)
+    started = time.perf_counter()
+    print("Checking rule metadata, proofs and translations...", flush=True)
     check_unique(fams)
     attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
     en, de, doc_en, doc_de, stale_doc = check_i18n(args.strict)
+    print("Finished metadata and proof checks in %.2fs" % (time.perf_counter() - started), flush=True)
     total =sum(len(f["rules"]) for f in fams)
     for f in fams:
         doms = sorted({r["domain"] for r in f["rules"]}, key=DOMAINS.index)
@@ -970,8 +1006,10 @@ def main():
     else:
         print("OK: %d families, %d rules verified" % (len(fams), total))
     if not args.check:
+        started = time.perf_counter()
+        print("Building site...", flush=True)
         n = build_site(fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview)
-        print("site/ built: %d pages in the sitemap" % n)
+        print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 
 if __name__ == "__main__":
