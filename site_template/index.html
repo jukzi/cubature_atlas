@@ -1497,16 +1497,16 @@ function drawTetCircles(c,proj,n){var V=DOM.tetra.verts,m=Math.ceil((n+1)/2),g=g
       for(k=0;k<=32;k++){var u=k/32,l=[0,0,0,0];l[f]=lf0;l[v]=cc*(1-lf0);l[o[0]]=(1-cc)*(1-lf0)*u;l[o[1]]=(1-cc)*(1-lf0)*(1-u);var q=proj(pt(l));if(k===0)c.moveTo(q.x,q.y);else c.lineTo(q.x,q.y);}}
     c.stroke();}}
   c.restore();}
-function drawTriangleGuides(c,proj,n){
-  var i,k;
+function drawTriangleGuides(c,proj,n,curved){
+  var i,k,steps=curved?24:1;
   /* circles about all three corners through the Gauss-Legendre nodes t_k of an edge: the curves lambda_v = t_k
      (on the sphere: circles of radius arccos sqrt(t_k) about vertex v, length proportional to sqrt(1 - t_k));
      the opacity is 0.2^sqrt(f), f = 0 for the largest and 1 for the smallest circle by length, so it falls fast near the largest, drawn over the nodes */
   var m=Math.ceil((n+1)/2),g=glNodes(m),lmax=0,lmin=1,v;
   for(i=0;i<m;i++){var ln=Math.sqrt(1-(g.x[i]+1)/2);lmax=Math.max(lmax,ln);lmin=Math.min(lmin,ln);}
   c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
-  for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,len=Math.sqrt(1-cc);c.globalAlpha=lmax>lmin?Math.pow(.2,Math.sqrt((lmax-len)/(lmax-lmin))):1;c.beginPath();
-    for(v=0;v<3;v++)for(k=0;k<=48;k++){var u=k/48,pt=v===0?[(1-cc)*u,(1-cc)*(1-u)]:(v===1?[cc,(1-cc)*(1-u)]:[(1-cc)*u,cc]),q0=proj(pt);if(k===0)c.moveTo(q0.x,q0.y);else c.lineTo(q0.x,q0.y);}
+  for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,omc=1-cc,len=Math.sqrt(omc);c.globalAlpha=lmax>lmin?Math.pow(.2,Math.sqrt((lmax-len)/(lmax-lmin))):1;c.beginPath();
+    for(v=0;v<3;v++)for(k=0;k<=steps;k++){var u=k/steps,pt=v===0?[omc*u,omc*(1-u)]:(v===1?[cc,omc*(1-u)]:[omc*u,cc]),q0=proj(pt);if(k===0)c.moveTo(q0.x,q0.y);else c.lineTo(q0.x,q0.y);}
     c.stroke();}
   c.restore();}
 function drawOctTicks(c,proj,n){var d=DOM.triangle,ctr=proj(d.c),i,k;
@@ -1571,15 +1571,20 @@ function cells2(r,d){var O=octOn(st.dom),E=shpOn(st.dom)&&!O,T=trigOn(st.dom)&&!
   for(it=0;it<maxIt;it++){build();var me=0;for(i=0;i<N;i++){var diff=w[i]-A[i];h[i]+=.45*diff;var ad=Math.abs(diff);if(ad>me)me=ad;}if(me<.006*mw)break;}
   build();if(O)polys=polys.map(function(pl){return pl.map(octInv);});else if(E||T)polys=polys.map(function(pl){return pl.map(function(q){var s=E?shpInv(st.dom,q[0],q[1],0):q;return T?trigInv(st.dom,s):s;});});if(!r._cells)r._cells={};r._cells[ck]=polys;return polys;}
 var GREEN='60,165,100',RED='210,75,95',NEGL=[250,205,150],NEGD=[205,85,20];
-function dancePoly2(r,tm){var n=Math.min(r.deg||st.n,20),bm=boxMap(st.dom),N=r.pts.length,out=new Float64Array(N),mx=0,k,i,j;
-  var cf=[];for(i=0;i<=n;i++)for(j=0;i+j<=n;j++)cf.push([i,j,Math.cos(tm*(.55+.21*(i+j)+.05*i)+1.3*i+2.1*j)/Math.pow(1+i+j,.8)]);
+function dancePoly2(r,tm){var n=Math.min(r.deg||st.n,20),N=r.pts.length;
+  if(r._dv2&&r._dv2.n===n&&r._dv2.dom===st.dom&&r._dv2.tm===tm)return r._dv2.out;
+  var bm=boxMap(st.dom),out=(r._dv2&&r._dv2.out.length===N)?r._dv2.out:new Float64Array(N),mx=0,k,i,j,p=0;
+  var cf=new Float64Array((n+1)*(n+2)/2);
+  for(i=0;i<=n;i++)for(j=0;i+j<=n;j++)cf[p++]=Math.cos(tm*(.55+.21*(i+j)+.05*i)+1.3*i+2.1*j)/Math.pow(1+i+j,.8);
   if(!r._leg2||r._leg2.n!==n||r._leg2.dom!==st.dom){var lxs=new Array(N),lys=new Array(N);
     for(k=0;k<N;k++){var p0=r.pts[k];lxs[k]=legTab(n,2*(p0[0]-bm.a[0])/(bm.b[0]-bm.a[0])-1);lys[k]=legTab(n,2*(p0[1]-bm.a[1])/(bm.b[1]-bm.a[1])-1);}
     r._leg2={n:n,dom:st.dom,lx:lxs,ly:lys};}
-  var LX=r._leg2.lx,LY=r._leg2.ly,cm=cf.length;
-  for(k=0;k<N;k++){var lx=LX[k],ly=LY[k],s=0;
-    for(var m=0;m<cm;m++)s+=cf[m][2]*lx[cf[m][0]]*ly[cf[m][1]];out[k]=s;var as=Math.abs(s);if(as>mx)mx=as;}
-  for(k=0;k<N;k++)out[k]/=mx||1;return out;}
+  var LX=r._leg2.lx,LY=r._leg2.ly;
+  for(k=0;k<N;k++){var lx=LX[k],ly=LY[k],s=0;p=0;
+    for(i=0;i<=n;i++){var si=0,lim=n-i;for(j=0;j<=lim;j++)si+=cf[p++]*ly[j];s+=lx[i]*si;}
+    out[k]=s;var as=s<0?-s:s;if(as>mx)mx=as;}
+  var inv=1/(mx||1);for(k=0;k<N;k++)out[k]*=inv;
+  r._dv2={n:n,dom:st.dom,tm:tm,out:out};return out;}
 function drawCols(c,polys,vals,P,fillA,edgeA,ink){var cols=[];
   polys.forEach(function(poly,k){if(poly.length<3)return;var v=vals[k],bot=poly.map(function(q){return P(q[0],q[1],null);}),top=poly.map(function(q){return P(q[0],q[1],v);}),z=0;
     bot.forEach(function(q){z+=q.z;});cols.push({neg:v<0,bot:bot,top:top,z:z/bot.length});});
@@ -1649,9 +1654,13 @@ function nnRadii(r,d,dim){var O=octOn(st.dom),key=r.n+'|'+st.dom+'|'+dim+'|'+(sh
     if(s1>=0){rad[s1]=Math.max(tt[k],0);fr[s1]=1;left--;}
     for(i=0;i<N;i++)if(!fr[i]&&(arg[i]===s0||(s1>=0&&arg[i]===s1)))best(i);}
   var out=Array.prototype.slice.call(rad);if(!r._nn)r._nn={};r._nn[key]=out;return out;}
-function packBall(c,q,rad,col,al){if(al==null)al=1;if(!(rad>0.3))rad=0.3;var rgb=col.map(Math.round),hi=rgb.map(function(x){return Math.round(x+(255-x)*.65);}),g=c.createRadialGradient(q.x-rad*.35,q.y-rad*.35,rad*.08,q.x,q.y,rad);
-  g.addColorStop(0,'rgba('+hi.join(',')+','+(.55*al)+')');g.addColorStop(1,'rgba('+rgb.join(',')+','+(.42*al)+')');
-  c.beginPath();c.arc(q.x,q.y,rad,0,6.2832);c.fillStyle=g;c.fill();c.lineWidth=.8;c.strokeStyle='rgba('+rgb.join(',')+','+(.7*al)+')';c.stroke();}
+function packBall(c,q,rad,col,al){if(al==null)al=1;if(!(rad>0.3))rad=0.3;var r0=Math.round(col[0]),g0=Math.round(col[1]),b0=Math.round(col[2]),rgb=r0+','+g0+','+b0;
+  c.beginPath();c.arc(q.x,q.y,rad,0,6.2832);
+  if(rad>=7){var g=c.createRadialGradient(q.x-rad*.35,q.y-rad*.35,rad*.08,q.x,q.y,rad);
+    g.addColorStop(0,'rgba('+Math.round(r0+(255-r0)*.65)+','+Math.round(g0+(255-g0)*.65)+','+Math.round(b0+(255-b0)*.65)+','+(.55*al)+')');
+    g.addColorStop(1,'rgba('+rgb+','+(.42*al)+')');c.fillStyle=g;}
+  else{c.fillStyle='rgba('+rgb+','+(.48*al)+')';}
+  c.fill();c.lineWidth=.8;c.strokeStyle='rgba('+rgb+','+(.7*al)+')';c.stroke();}
 /* View rotation of the 3D figures as a 3x3 matrix; its rows are screen right, screen up and the direction to the viewer.
    rotYP(yaw,pitch) = Rx(pitch)·Ry(yaw). Dragging turns the matrix about the screen axes (trackball), so there is no limit
    such as a clamped elevation; the automatic rotation turns about the vertical axis of the body. */
@@ -2144,8 +2153,8 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     ctx.restore();}
   if(dim===3&&st.dance&&st.cells&&!st.pack&&!st.size&&!O){var cl3d=cells3(r,st.dom),dv3=dancePoly3(r,st.tm||0);drawCells3(ctx,cl3d,dv3,proj,st.R,cssv('--ink'));}
   var dv2=null,Hh=.55;
-  if(dim===2&&st.dance){dv2=dancePoly2(r,st.tm||0);var cl2b=cells2(r,d);
-    if(!st.pack)drawCols(ctx,cl2b,dv2,function(x,y,v){return proj([x,y,v==null?0:v*Hh]);},.38,.14,cssv('--ink'));}
+  if(dim===2&&st.dance){dv2=dancePoly2(r,st.tm||0);
+    if(!st.pack)drawCols(ctx,cells2(r,d),dv2,function(x,y,v){return proj([x,y,v==null?0:v*Hh]);},.38,.14,cssv('--ink'));}
   var H1=chh*.22;
   if(dim===1&&d1&&!st.pack){var a0=proj([-1]),a1=proj([1]),sc=(a1.x-a0.x)/2,ord=r.pts.map(function(p,k){return k;}).sort(function(u,v){return r.pts[u][0]-r.pts[v][0];}),cum=-1,neg=cssv('--bad'),wm=Math.max.apply(null,r.pts.map(function(p){return Math.abs(lastCol(p));}));
     var hasNW=r.pts.some(function(p){return lastCol(p)<0;}),isT=trigOn(st.dom);
@@ -2194,7 +2203,7 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     ctx.beginPath();ctx.arc(hq.x,hq.y,hr0,0,6.2832);ctx.strokeStyle=onMirror[hi]?'rgb(120,120,120)':(representatives[hi]?outC:'rgb(192,192,192)');ctx.lineWidth=2.6;ctx.stroke();
     ctx.restore();
     if(hov.canvas===cv){renderTip(r,st.dom,hi,orb);placeTip(hq,cv);}}
-  if(st.guides&&st.dom==='triangle')drawTriangleGuides(ctx,proj,r.deg||st.n);
+  if(st.guides&&st.dom==='triangle')drawTriangleGuides(ctx,proj,r.deg||st.n,O);
   if(st.guides&&st.dom==='tetra')drawTetCircles(ctx,proj,r.deg||st.n);
   drawTrigTag(ctx,st.dom,chh,O);}
 function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
