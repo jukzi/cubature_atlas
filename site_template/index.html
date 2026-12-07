@@ -356,7 +356,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <button class="btn" id="b-guides" aria-pressed="true" data-i="gaussGuides" hidden></button>
       <button class="btn" id="b-cells" aria-pressed="true" data-i="cellsBtn"></button>
       <button class="btn" id="b-dance" aria-pressed="true" data-i="danceBtn"></button>
-      <button class="btn" id="b-persp" aria-pressed="true" data-i="perspBtn"></button>
+      <button class="btn" id="b-persp" aria-pressed="true" style="display:none" data-i="perspBtn"></button>
       <button class="btn" id="b-auto" aria-pressed="true" data-i="rotate"></button>
       <button class="btn" id="b-equi" aria-pressed="true" data-i="equiBtn"></button>
     </div>
@@ -2199,13 +2199,13 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
       return {x:cx+x3*scale*k3,y:cy-y3*scale*k3,z:z3,k:k3};
     }
     if(O){var sv=octS(p),rr=OCTF*(1+.3*(p[2]||0)),ea=0,eb=0,ec=0,kk;for(kk=0;kk<3;kk++){ea+=sv[kk]*OCTE[0][kk];eb+=sv[kk]*OCTE[1][kk];ec+=sv[kk];}
-      var xo=rr*ea,yo=rr*eb,zo=rr*ec/Math.sqrt(3)-OCTF*.8,zq=-yo,x1o=M0[0]*xo+M0[1]*zo+M0[2]*zq,y1o=M1[0]*xo+M1[1]*zo+M1[2]*zq,z2o=M2[0]*xo+M2[1]*zo+M2[2]*zq,ko=st.persp?1/(1-z2o*.18):1;
+      var xo=rr*ea,yo=rr*eb,zo=rr*ec/Math.sqrt(3)-OCTF*.8,zq=-yo,x1o=M0[0]*xo+M0[1]*zo+M0[2]*zq,y1o=M1[0]*xo+M1[1]*zo+M1[2]*zq,z2o=M2[0]*xo+M2[1]*zo+M2[2]*zq,ko=1;
       return {x:cx+x1o*scale*ko,y:cy-y1o*scale*ko,z:z2o,k:ko};}
     var p0=trigPt(st.dom,p);if(dim===1)return {x:cx+p0[0]*scale*1.1,y:cy,z:0,k:1};var x=(p0[0]-d.c[0])*d.s,y=(p0[1]-d.c[1])*d.s,z=is3?(p0[2]-d.c[2])*d.s:0;
     if(shpOn(st.dom)){var q3=shp(st.dom,x,y,z);x=q3[0];y=q3[1];z=q3[2];}
     if(dim===2){z=-y;y=p[2]||0;}
     if(dim===1)return {x:cx+x*scale,y:cy-y*scale,z:0,k:1};
-    var x1=M0[0]*x+M0[1]*y+M0[2]*z,y1=M1[0]*x+M1[1]*y+M1[2]*z,z2=M2[0]*x+M2[1]*y+M2[2]*z,k=st.persp?1/(1-z2*.18):1;return {x:cx+x1*scale*k,y:cy-y1*scale*k,z:z2,k:k};}
+    var x1=M0[0]*x+M0[1]*y+M0[2]*z,y1=M1[0]*x+M1[1]*y+M1[2]*z,z2=M2[0]*x+M2[1]*y+M2[2]*z,k=1;return {x:cx+x1*scale*k,y:cy-y1*scale*k,z:z2,k:k};}
   var pad=Math.min(30,Math.min(cw,chh)*.11);
   if(is3){
     // Rotation preserves a bounding sphere. With perspective, its projected
@@ -3127,7 +3127,7 @@ function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTi
   });}
 function setLang(l){LANG=l;applyLang();refresh();if(workspace==='data')renderRuleIndex();}
 $('#l-de').onclick=function(){navigate(function(){setLang('de');},location.hash);};$('#l-en').onclick=function(){navigate(function(){setLang('en');},location.hash);};
-function refresh(){if(st.n>MX())st.n=MX();$('#deg').max=MX();$('#deg2').max=MX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=st.dom!=='triangle'&&st.dom!=='tetra';$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';}
+function refresh(){if(st.n>MX())st.n=MX();$('#deg').max=MX();$('#deg2').max=MX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=st.dom!=='triangle'&&st.dom!=='tetra';$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';}
 window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
