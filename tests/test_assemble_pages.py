@@ -70,6 +70,22 @@ class PagesTests(unittest.TestCase):
                 self.assertTrue((dest / "rule-images" / "CA-T2-03-4-PI-MPC_light.png").is_file())
                 self.assertFalse((dest / "rule-images" / "evil.js").exists())
 
+    def test_preview_prefers_gzip_and_accepts_legacy_json(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("data/pts-cube.json", "old")
+            z.writestr("data/pts-cube.json.gz", "compressed")
+            z.writestr("data/pts-square.json", "legacy")
+        def download(*args, stdout, **kwargs):
+            stdout.write(buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "preview"
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p.subprocess, "run", side_effect=download):
+                self.assertEqual(p.extract({"id": 1}, dest, 10000, preview=True), 16)
+                self.assertEqual((dest / "data/pts-cube.json.gz").read_text(), "compressed")
+                self.assertFalse((dest / "data/pts-cube.json").exists())
+                self.assertEqual((dest / "data/pts-square.json").read_text(), "legacy")
+
     def test_load_rule_images_manifest_validates_entries(self):
         import json
         with tempfile.TemporaryDirectory() as tmp:

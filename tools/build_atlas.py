@@ -13,6 +13,7 @@ Needs only Python 3.9+ and numpy.
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import glob
+import gzip
 import hashlib
 import html
 import itertools
@@ -751,7 +752,7 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
         out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references") if k in f} |
                      {"quality": f.get("quality"), "rules": rules})
     pre = "" if lang == "en" else "../"
-    links = {"repo": REPO_URL, "data": pre + "data/atlas.json",
+    links = {"repo": REPO_URL, "data": pre + "data/atlas.json.gz",
              "zip": pre + "downloads/cubature_atlas_rules.zip"}
     res = {
         "lang": lang,
@@ -869,8 +870,13 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
     pts_chunks, pts_hashes = domain_pts(fams)
     os.makedirs(os.path.join(SITE, "data"))
     for dom, raw in pts_chunks.items():
-        with open(os.path.join(SITE, "data", "pts-%s.json" % dom), "w", encoding="utf8") as fh:
-            fh.write(raw)
+        raw_bytes = raw.encode("utf8")
+        with open(os.path.join(SITE, "data", "pts-%s.json.gz" % dom), "wb") as fh:
+            fh.write(gzip.compress(raw_bytes, compresslevel=6, mtime=0))
+        # Old publishers only retain .json previews; keep these until all use gzip.
+        if preview:
+            with open(os.path.join(SITE, "data", "pts-%s.json" % dom), "wb") as fh:
+                fh.write(raw_bytes)
     for lang in ("en", "de"):
         data = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes)
         maxn = data["maxn"]
@@ -880,8 +886,9 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
             fh.write(page_html(template, data, lang, en, de))
         if lang == "en" and not preview:
             full = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True)
-            with open(os.path.join(SITE, "data", "atlas.json"), "w", encoding="utf8") as fh:
-                json.dump({k: full[k] for k in ("families", "refs", "litcounts")}, fh, ensure_ascii=False)
+            raw = json.dumps({k: full[k] for k in ("families", "refs", "litcounts")}, ensure_ascii=False).encode("utf8")
+            with open(os.path.join(SITE, "data", "atlas.json.gz"), "wb") as fh:
+                fh.write(gzip.compress(raw, compresslevel=6, mtime=0))
     urls = [BASE_URL, BASE_URL + "de/"]
     for lang in ("en", "de"):
         t = en if lang == "en" else de

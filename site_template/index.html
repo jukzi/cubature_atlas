@@ -464,7 +464,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 var ATLAS=/*__ATLAS__*/null;
 var MAXN=ATLAS.maxn,GJ=ATLAS.gj,DATA={},CERT={},LIT={},OUT={},OUTR={},OUTC={},FAMX=[],ATLAS_SRCN={},ATLAS_SRCREF={};
 var PTS_BASE=ATLAS.links&&ATLAS.links.ptsBase?new URL(ATLAS.links.ptsBase,document.baseURI).href:null;
-var PTS_HASH=ATLAS.ptsHash||{},PTS_ST={};
+var PTS_HASH=ATLAS.ptsHash||{},PTS_ST={},PTS_INFLATER=null;
 /* Data loader: every rule comes from rules/<family>/<domain>/<id>.json (see tools/build_atlas.py).
    role pi -> column PI (DATA, CERT), role po -> column PO (OUT, OUTR), role literature -> column Lit (LIT),
    role own -> a family of its own: button in the viewer, column in the table, series in the charts. */
@@ -502,8 +502,22 @@ function hydratePts(dom,map){
 function ensurePts(dom){
   if(!PTS_BASE||PTS_ST[dom]==='ready'||PTS_ST[dom]==='loading')return;
   PTS_ST[dom]='loading';
-  var url=PTS_BASE+'pts-'+dom+'.json'+(PTS_HASH[dom]?'?v='+PTS_HASH[dom]:'');
-  fetch(url).then(function(res){if(!res.ok)throw new Error(res.status);return res.json();})
+  var url=PTS_BASE+'pts-'+dom+'.json',version=PTS_HASH[dom]?'?v='+PTS_HASH[dom]:'';
+  function plain(){return fetch(url+version).then(function(res){if(!res.ok)throw new Error(res.status);return res.json();});}
+  function compressed(){return fetch(url+'.gz'+version).then(function(res){
+    if(res.status===404)return plain(); // Compatibility with older preview publishers.
+    if(!res.ok)throw new Error(res.status);
+    // Fetch transparently decodes HTTP Content-Encoding before exposing the body.
+    if((res.headers.get('content-encoding')||'').toLowerCase().includes('gzip'))return res.json();
+    if(window.DecompressionStream&&res.body)return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json();
+    return res.arrayBuffer().then(function(bytes){return JSON.parse(window.pako.ungzip(new Uint8Array(bytes),{to:'string'}));});
+  });}
+  function loadInflater(){
+    if(!PTS_INFLATER)PTS_INFLATER=new Promise(function(resolve,reject){var script=document.createElement('script');
+      script.src=new URL('../pako_inflate.min.js',PTS_BASE).href;script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});
+    return PTS_INFLATER;
+  }
+  (window.DecompressionStream?compressed():loadInflater().then(compressed,plain))
     .then(function(map){hydratePts(dom,map);if(st.dom===dom){viewer();exChart();}})
     .catch(function(){PTS_ST[dom]='err';if(st.dom===dom){viewer();exChart();}});}
 var CEIL=Math.ceil, NS='http://www.w3.org/2000/svg';
