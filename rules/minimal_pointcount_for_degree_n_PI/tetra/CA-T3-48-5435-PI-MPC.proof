@@ -29,5 +29,9 @@
  },
  "seconds": 436.79,
  "ok_stored": true,
- "ok_exist": true
+ "ok_exist": true,
+ "numerical_symmetry": {
+  "name": "S4",
+  "order": 24
+ }
 }

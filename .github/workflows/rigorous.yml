@@ -15,6 +15,7 @@ on:
     paths:
       - "rules/**"
       - "tools/verify_rigorous.py"
+      - "tools/atlas_symmetry.py"
       - ".github/workflows/rigorous.yml"
   workflow_dispatch:
 
@@ -35,7 +36,7 @@ jobs:
       - name: Changed rules (pull request)
         if: github.event_name == 'pull_request'
         run: |
-          if git diff --quiet origin/${{ github.base_ref }} -- tools/verify_rigorous.py; then
+          if git diff --quiet origin/${{ github.base_ref }} -- tools/verify_rigorous.py tools/atlas_symmetry.py; then
             python tools/verify_rigorous.py --jobs 0 --changed origin/${{ github.base_ref }} --strict --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
           else
             python tools/verify_rigorous.py --jobs 0 --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
