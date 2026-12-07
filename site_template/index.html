@@ -1896,9 +1896,9 @@ function ruleOrbits(r,dom){if(r._orb&&r._orb.dom===dom&&r._orb.n===r.n)return r.
     for(var hi2=0;hi2<H.length;hi2++){var j=findMatch(H[hi2](pts[i]),pts[i][dim]);if(j>=0&&oid[j]<0){oid[j]=id;mem.push(j);}}
     orbits.push(mem);}
   var planes=reflectionPlanes(H,dim);
-  // Dark gray is reserved for nodes fixed by every reflection in the rule symmetry group.
+  // Dark gray marks nodes fixed by every symmetry, including rotation-only groups.
   var onMirror=pts.map(function(p){
-    return planes.length>0&&planes.every(function(plane){return Math.abs(mirrorDistance(plane,p))<1e-8;});
+    return H.length>1&&H.every(function(g){var q=g(p),d2=0;for(var k=0;k<dim;k++)d2+=(q[k]-p[k])**2;return d2<1e-16;});
   });
   var symPlanes=symDomainPlanes(dom,H);
   return r._orb={dom:dom,n:r.n,onMirror:onMirror,symPlanes:symPlanes,mirrorSides:mirrorSides(dom,planes),symEdges:symDomainEdges(dom,H,symPlanes),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[0]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}

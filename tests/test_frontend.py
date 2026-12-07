@@ -439,10 +439,17 @@ const a4 = tetraGroup.filter(g=>{
 });
 r=makeRule(unique([[.25,.25,.25],...a4.map(g=>g([.1,.2,.3]))]));
 orb=api.ruleOrbits(r,"tetra");
-if (orb.order!==12 || orb.onMirror[0]) throw new Error("rotation-only center is not a reflection fixed point");
+if (orb.order!==12 || !orb.onMirror[0]) throw new Error("rotation-only center must be dark");
+const j = JSON.parse(require("fs").readFileSync(process.argv[2],"utf8"));
+const tri = {n:j.points,pts:j.nodes.map((p,i)=>p.concat([j.weights[i]]))};
+const triOrb = api.ruleOrbits(tri,"triangle");
+const center = tri.pts.findIndex(p=>Math.hypot(p[0]-1/3,p[1]-1/3)<1e-10);
+if (center<0 || !triOrb.onMirror[center]) throw new Error(`triangle degree 28 center not dark, symmetry order ${triOrb.order}`);
+if (triOrb.onMirror.filter(Boolean).length!==1) throw new Error("triangle degree 28 should have only one fixed point");
 
 """
-        proc = subprocess.run([node, "-e", harness, code], text=True, capture_output=True)
+        rule_path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "triangle", "CA-T2-28-145-PI-MPC.json")
+        proc = subprocess.run([node, "-e", harness, code, rule_path], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"symDomainEdges test failed:\n{proc.stderr}")
 
 
