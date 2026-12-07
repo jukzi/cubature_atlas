@@ -284,6 +284,53 @@ for (const [pathname, search, hash, expected] of cases) {
         proc = subprocess.run([node, "-e", harness, script], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"404 router test failed:\n{proc.stderr}")
 
+    def test_view_caches_survive_dual_canvas_alternation(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        code = tpl[tpl.index("function polyClip("):tpl.index("function figureTicks(")]
+        rule_path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "triangle", "CA-T2-05-7-PI-MPC.json")
+        harness = """
+const fs = require("fs");
+const code = process.argv[1];
+const rulePath = process.argv[2];
+const DOM = {
+  triangle: {dim:2, box:false, c:[1/3,1/3], s:1.7, verts:[[0,0],[1,0],[0,1]], edges:[[0,1],[1,2],[2,0]], vol:0.5}
+};
+const st = {dom:"triangle", n:5, equi:true, trig:false};
+const api = new Function("$", "DOM", "st", "isBox", "lastCol", "gl", "cssv", "t",
+  "function glNodes(m){return gl(m);}\\n" + code + "\\nreturn {cells2, nnRadii, figureScaleTicks, polyArea};"
+)(()=>null, DOM, st, d=>DOM[d].box, p=>p[p.length-1], ()=>({x:[],w:[]}), ()=>"#000", k=>k);
+const j = JSON.parse(fs.readFileSync(rulePath, "utf8"));
+const r = {n: j.points, deg: j.degree, pts: j.nodes.map((p,i)=>p.concat([j.weights[i]]))};
+
+st.trig = false;
+const c0 = api.cells2(r, DOM.triangle);
+const nn0 = api.nnRadii(r, DOM.triangle, 2);
+st.trig = true;
+const c1 = api.cells2(r, DOM.triangle);
+const nn1 = api.nnRadii(r, DOM.triangle, 2);
+st.trig = false;
+if (api.cells2(r, DOM.triangle) !== c0) throw new Error("cells2 trig=false cache evicted");
+if (api.nnRadii(r, DOM.triangle, 2) !== nn0) throw new Error("nnRadii trig=false cache evicted");
+st.trig = true;
+if (api.cells2(r, DOM.triangle) !== c1) throw new Error("cells2 trig=true cache evicted");
+if (api.nnRadii(r, DOM.triangle, 2) !== nn1) throw new Error("nnRadii trig=true cache evicted");
+
+const area0 = c0.reduce((s, pl) => s + api.polyArea(pl), 0);
+const area1 = c1.reduce((s, pl) => s + api.polyArea(pl), 0);
+if (Math.abs(area0 - 0.5) > 1e-3 || Math.abs(area1 - 0.5) > 1e-3) {
+  throw new Error(`Unexpected total cell area: ${area0}, ${area1}`);
+}
+if (api.figureScaleTicks("taylor", 50) !== api.figureScaleTicks("taylor", 50)) {
+  throw new Error("figureScaleTicks not cached");
+}
+"""
+        proc = subprocess.run([node, "-e", harness, code, rule_path], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, f"Dual-canvas cache test failed:\n{proc.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()
