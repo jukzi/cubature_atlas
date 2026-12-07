@@ -873,10 +873,6 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
         raw_bytes = raw.encode("utf8")
         with open(os.path.join(SITE, "data", "pts-%s.json.gz" % dom), "wb") as fh:
             fh.write(gzip.compress(raw_bytes, compresslevel=6, mtime=0))
-        # Old publishers only retain .json previews; keep these until all use gzip.
-        if preview:
-            with open(os.path.join(SITE, "data", "pts-%s.json" % dom), "wb") as fh:
-                fh.write(raw_bytes)
     for lang in ("en", "de"):
         data = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes)
         maxn = data["maxn"]
