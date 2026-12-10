@@ -1,5 +1,6 @@
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 import numpy as np
 from scipy.optimize import root
@@ -10,7 +11,7 @@ parser.add_argument("start", type=Path)
 parser.add_argument("seed", type=int)
 parser.add_argument("out", type=Path)
 args = parser.parse_args()
-data = json.loads(args.start.read_text())
+data = unpack_rule(json.loads(args.start.read_text()))
 n = (len(data["weights"]) - 1) // 4
 p, w = np.array(data["nodes"]), np.array(data["weights"])
 x = np.r_[p[:n].ravel(), w[:n], w[-1]]
@@ -29,7 +30,7 @@ for trial in range(18):
     print(trial, residual, weights.min(), abs(nodes).max(), flush=True)
     if residual < best:
         best = residual
-        args.out.write_text(json.dumps(dict(nodes=nodes.tolist(), weights=weights.tolist(),
+        args.out.write_text(dumps_rule(dict(nodes=nodes.tolist(), weights=weights.tolist(),
             residual=float(residual), seed=args.seed, trial=trial)))
     if residual < 1e-13 and weights.min() > 1e-10 and abs(nodes).max() < 1:
         print("CANDIDATE", len(weights), flush=True)

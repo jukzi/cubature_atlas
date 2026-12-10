@@ -22,6 +22,7 @@ DIR/tri_elim_d<degree>_n<N>.json in the atlas rule format, with seed and command
 # Imports.
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 import os
 import sys
@@ -37,7 +38,7 @@ import simplex_cubature as SC
 def load_atlas(path):
     """Barycentric nodes (l0, l1, l2) = (1 - x - y, x, y) and weights scaled to sum 1."""
     with open(path) as f:
-        data = json.load(f)
+        data = unpack_rule(json.load(f))
     X = np.array(data["nodes"], dtype=float)
     W = np.array(data["weights"], dtype=float) * 2.0
     L = np.column_stack([1.0 - X[:, 0] - X[:, 1], X[:, 0], X[:, 1]])
@@ -257,7 +258,7 @@ def main():
         }
         path = os.path.join(args.out, "tri_elim_d%d_n%d.json" % (n, Nn))
         with open(path, "w") as f:
-            json.dump(data, f)
+            f.write(dumps_rule(data))
         best[0] = Nn
         best[1] = r.copy()
         log("saved %s (%s, error %.2e, min bary %.2e)" % (path, sym, err, minc))

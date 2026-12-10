@@ -16,6 +16,7 @@ Needs numpy and scipy (code/cubature_atlas.py)."""
 import argparse
 import itertools
 import json
+from rule_io import unpack_rule, dumps_rule
 import os
 import sys
 import time
@@ -282,7 +283,7 @@ def main():
     ap.add_argument("--time-limit", type=float, default=1800.0)
     a = ap.parse_args()
     with open(a.rule, encoding="utf-8-sig") as fh:
-        rule = json.load(fh)
+        rule = unpack_rule(json.load(fh))
     domain = rule["domain"]
     X = np.array(rule["nodes"], float)
     W = np.array(rule["weights"], float)
@@ -314,20 +315,8 @@ def main():
             cert = C.certificate(domain, rule["degree"], X1, W1)
             old_check.update({"res": float(cert["resid"]), "sigma": float(cert["sigma"]), "h": float(cert["h"]), "rad": float(cert["radius"]), "cert": bool(cert["certified"]),
                               "inside": bool(cert["inside"])})
-        # the layout of the rule files: one header key per line, then nodes and weights one row per line
-        out = ["{"]
-        for key, value in rule.items():
-            if key not in ("nodes", "weights"):
-                out.append("  %s: %s," % (json.dumps(key), json.dumps(value)))
-        out.append('  "nodes": [')
-        out.append(",\n".join("    " + json.dumps([float(x) for x in row]) for row in X1))
-        out.append("  ],")
-        out.append('  "weights": [')
-        out.append(",\n".join("    " + json.dumps(float(w)) for w in W1))
-        out.append("  ]")
-        out.append("}")
         with open(a.rule, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("\n".join(out) + "\n")
+            fh.write(dumps_rule(rule))
         print("written; make the interval proof again: python tools/verify_rigorous.py --strict %s --save" % a.rule)
 
 

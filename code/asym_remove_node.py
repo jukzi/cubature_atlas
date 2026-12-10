@@ -14,6 +14,7 @@ Usage: python code/asym_remove_node.py --rule rules/minimal_pointcount_for_degre
 Needs numpy and scipy (code/cubature_atlas.py, code/shell_c3_search.py, code/shell_asym_search.py)."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import os
 import sys
 import time
@@ -52,7 +53,7 @@ class AsymPIDelta(SA.AsymPI):
 
 def refine(a):
     """pull the nodes of a solution file into the triangle: solve again for delta = 1e-6 ... 1e-3"""
-    sol = json.load(open(a.refine))
+    sol = unpack_rule(json.load(open(a.refine)))
     n = sol["degree"]
     X = np.array(sol["nodes"], float)
     W = np.array(sol["weights"], float)
@@ -70,7 +71,7 @@ def refine(a):
             out.update({"nodes": X.tolist(), "weights": W.tolist(), "residual": res, "min_barycentric": float(L.min()), "nodes_outside": 0, "delta": delta,
                         "refine_command": "python code/asym_remove_node.py --refine %s --pull-inside --wmin %g" % (a.refine, a.wmin)})
             with open(os.path.join(a.out, "refined_%d_%d_asym.json" % (n, len(X))), "w") as fh:
-                json.dump(out, fh)
+                fh.write(dumps_rule(out))
         else:
             print("no solution for this delta, the last refined file stays", flush=True)
             return
@@ -101,7 +102,7 @@ def main():
         os.makedirs(a.out, exist_ok=True)
         refine(a)
         return
-    rule = json.load(open(a.rule))
+    rule = unpack_rule(json.load(open(a.rule)))
     n = rule["degree"]
     X0 = np.array(rule["nodes"], float)
     W0 = np.array(rule["weights"], float)
@@ -157,7 +158,7 @@ def main():
             sol = {"degree": n, "N": len(Wf), "dropped": dropped, "nodes": Xf.tolist(), "weights": Wf.tolist(), "residual": res, "min_barycentric": float(L.min()),
                    "nodes_outside": int((L.min(axis=1) < 0).sum()), "start": k, "removed": cand, "noise": noise, "command": cmd}
             with open(os.path.join(a.out, "solution_%d_%d_asym.json" % (n, len(Wf))), "w") as fh:
-                json.dump(sol, fh)
+                fh.write(dumps_rule(sol))
             print("solution found: min weight %.2e, smallest barycentric coordinate %.2e" % (Wf.min(), L.min()), flush=True)
             return
     print("no solution", flush=True)

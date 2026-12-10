@@ -1,6 +1,7 @@
 """L2 minimisation of a cube rule using its symmetry-reduced moment equations."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 from pathlib import Path
 
@@ -12,7 +13,7 @@ import cubature_generic as solver
 
 
 def minimize(source, destination):
-    rule = json.loads(source.read_text())
+    rule = unpack_rule(json.loads(source.read_text()))
     if rule.get("domain") != "cube" or rule.get("quality") != "PI" or len(rule["nodes"][0]) != 3:
         raise ValueError("expected a three-dimensional cube rule with positive weights and interior nodes")
     nodes = np.asarray(rule["nodes"])
@@ -94,7 +95,7 @@ def minimize(source, destination):
         raise ValueError("minimised rule exceeds the atlas moment tolerance")
     rule["status"] = "numerical"
     rule["method"] += ". The weights were L2-minimised in the symmetry-reduced moment equations."
-    destination.write_text(json.dumps(rule, indent=2) + "\n")
+    destination.write_text(dumps_rule(rule).rstrip("\n") + "\n")
     print(f"Wrote {destination}", flush=True)
 
 

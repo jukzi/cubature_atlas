@@ -9,6 +9,7 @@ float64 on the CPU; needs numpy and scipy (code/cubature_atlas.py) and code/shel
 Usage: python code/anneal_c3.py --deg 34 --seq 18,16,14,11,9,6,3 --seed 5 --out anneal_c3_34.json [--iters 30] [--chains 8] [--turn all]"""
 import argparse
 import json
+from rule_io import pack_rule, dumps_rule
 import os
 import sys
 import time
@@ -109,7 +110,7 @@ def main():
         hit = {"iteration": 0, "chain": 0, "sigma": 0.0, "from_best": False, "nodes": X.tolist(), "weights": W.tolist(), "residual": r0, "nodes_outside": int((L.min(axis=1) < 0).sum()),
                "min_barycentric": float(L.min()), "repro": {"script": "code/anneal_c3.py", "seed": a.seed, "degree": a.deg, "seq": seq, "command": cmd + " (the start state is a solution)"}}
         with open(a.out, "w") as fh:
-            json.dump([hit], fh)
+            json.dump([pack_rule(hit)], fh)
         print("the C3 start state is already a solution (nodes outside the triangle: %d)" % hit["nodes_outside"], flush=True)
         return
     start = (r0, q0)
@@ -146,10 +147,10 @@ def main():
                 best = (rn, qn)
         print("   iteration %2d (T %.3f): accepted %d/%d, runs %d, best residual %.2e, hits so far %d, %.0fs" % (it, T, acc, a.chains, runs, best[0], len(found), time.time() - t0), flush=True)
         with open(a.out, "w") as fh:
-            json.dump(found, fh)
+            json.dump([pack_rule(hit) for hit in found], fh)
         Xb, Wb = red.nodes_weights(best[1])
         with open(a.out.replace(".json", "") + "_best.json", "w") as fh:
-            json.dump({"degree": a.deg, "seq": seq, "seed": a.seed, "residual": best[0], "nodes": Xb.tolist(), "weights": Wb.tolist(), "command": cmd}, fh)
+            fh.write(dumps_rule({"degree": a.deg, "seq": seq, "seed": a.seed, "residual": best[0], "nodes": Xb.tolist(), "weights": Wb.tolist(), "command": cmd}))
     print("result: %d hits in %d runs, %.0fs" % (len(found), runs, time.time() - t0), flush=True)
 
 

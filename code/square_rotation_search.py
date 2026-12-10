@@ -7,6 +7,7 @@ weights for the orbit before removing it. Save every accepted intermediate rule.
 """
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import shlex
 import sys
 import time
@@ -124,7 +125,7 @@ def main():
     stop = time.monotonic() + args.seconds
     args.out.mkdir(parents=True, exist_ok=True)
     if args.start:
-        data = json.loads(args.start.read_text())
+        data = unpack_rule(json.loads(args.start.read_text()))
         p = np.array(data['nodes'])
         w = np.array(data['weights'], dtype=float)
         half = (p[:, 0] > 1e-12) | ((abs(p[:, 0]) <= 1e-12) & (p[:, 1] > 1e-12))
@@ -196,7 +197,7 @@ def main():
             print('trial', count, 'best', f'{best:.8g}', flush=True)
             if args.checkpoint:
                 nodes, weights = prob.full_rule(x, n, centre)
-                (args.out / 'closest.json').write_text(json.dumps(dict(
+                (args.out / 'closest.json').write_text(dumps_rule(dict(
                     nodes=nodes.tolist(), weights=weights.tolist(), residual=float(best),
                     seed=args.seed, trial=count)))
         if residual < 1e-13:
@@ -205,7 +206,7 @@ def main():
             print("numerical candidate", len(weights), error, weights.min(), abs(nodes).max(), flush=True)
             if error < 1e-13 and weights.min() > 1e-12 and abs(nodes).max() <= args.bound:
                 name = args.out / f'd{args.degree}_n{len(weights)}_s{args.seed}_t{count}.json'
-                name.write_text(json.dumps(dict(nodes=nodes.tolist(), weights=weights.tolist(),
+                name.write_text(dumps_rule(dict(nodes=nodes.tolist(), weights=weights.tolist(),
                                                 seed=args.seed, command=shlex.join(sys.argv))))
                 print('FOUND', name, 'monomial error', error, 'min weight', weights.min(), flush=True)
                 if len(weights) <= args.target or not args.start:

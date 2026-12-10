@@ -54,6 +54,7 @@ Usage
 
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 import os
 import sys
@@ -527,7 +528,7 @@ def write_atlas_json(path, n, L, w, err, start_info):
             "start": start_info, "nodes": nodes, "weights": weights}
     # Write
     with open(path, "w") as f:
-        json.dump(data, f)
+        f.write(dumps_rule(data))
     # Return the quality code
     return quality
 

@@ -13,6 +13,7 @@ Usage: python code/shell_c3_search.py --deg 36 [--out shell_c3_out] [--turn 2,al
 Needs numpy and scipy (code/cubature_atlas.py)."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import os
 import sys
 import time
@@ -412,7 +413,7 @@ def main():
                 sol = {"degree": n, "N": pat.N, "seq": seq, "turn": mode, "nodes": X.tolist(), "weights": W.tolist(), "residual": res,
                        "min_barycentric": float(L.min()), "nodes_outside": int((L.min(axis=1) < 0).sum()), "command": cmd}
                 with open(os.path.join(a.out, "solution_%d_%d.json" % (n, pat.N)), "w") as fh:
-                    json.dump(sol, fh)
+                    fh.write(dumps_rule(sol))
                 print("solution: min weight %.2e, nodes outside the triangle %d" % (W.min(), sol["nodes_outside"]), flush=True)
                 return
     print("no solution for degree %d in this part" % n, flush=True)

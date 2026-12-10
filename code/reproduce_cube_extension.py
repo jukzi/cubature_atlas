@@ -1,6 +1,7 @@
 """Reproduce cube rules by raising the degree of an octahedral rule."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -15,7 +16,7 @@ SOURCE = ROOT / "rules/diallo_worku_2026/cube/CA-C3-45-4414-PI-DW.json"
 
 def warm_start(seed):
     """Raise the degree from 45 to 47 with seeded orbit augmentation."""
-    source = json.loads(SOURCE.read_text(encoding="utf-8"))
+    source = unpack_rule(json.loads(SOURCE.read_text(encoding="utf-8")))
     with TemporaryDirectory() as directory:
         points = Path(directory) / "source.txt"
         np.savetxt(points, np.column_stack((source["nodes"], source["weights"])))

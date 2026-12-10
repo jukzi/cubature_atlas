@@ -24,6 +24,7 @@ Usage: python3 flat_ext_square8.py [output.ms] [rule.json]
 """
 import sys
 import json
+from rule_io import unpack_rule, dumps_rule
 import itertools
 from fractions import Fraction
 
@@ -157,7 +158,7 @@ def main():
     print("equations:", len(equations), "unknowns: 10")
     # Check at the moments of a rule file (degree-9 moments of the rule), if given.
     if len(sys.argv) > 2:
-        r = json.load(open(sys.argv[2], encoding="utf-8"))
+        r = unpack_rule(json.load(open(sys.argv[2], encoding="utf-8")))
         y = [sum(w * x ** a * yy ** (9 - a) for (x, yy), w in zip(r["nodes"], r["weights"])) for a in range(10)]
         print("max |equation| at the moments of", r["id"], ":", max(abs(evaluate(f, y)) for f in equations))
 
