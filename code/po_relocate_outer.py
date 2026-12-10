@@ -31,6 +31,7 @@ Example:
 """
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 import shlex
 import sys
@@ -165,7 +166,7 @@ def main():
     parser.add_argument("--start-out", default=None, help="write the start and the result here (JSON)")
     args = parser.parse_args()
 
-    rule = json.loads(args.rule.read_text())
+    rule = unpack_rule(json.loads(args.rule.read_text()))
     domain, dimension = DOMAINS[rule["domain"]]
     symmetry = args.symmetry or rule.get("symmetry") or "none"
     degree = int(rule["degree"])
@@ -242,7 +243,7 @@ def main():
         record["weights"] = (np.asarray(solution.weights) * volume).tolist()
         record["boundary_distance"] = float(solution.boundary_distance)
     if args.start_out:
-        Path(args.start_out).write_text(json.dumps(record))
+        Path(args.start_out).write_text(dumps_rule(record) if "weights" in record else json.dumps(record))
     if solution is None:
         cg.log_message(f"no rule ({elapsed:.1f}s)")
         return 1
@@ -256,14 +257,14 @@ def main():
     if output_path is None:
         cg.log_message(f"REJECTED {rule_id}: residual {monomial_err:.2e} ({elapsed:.1f}s)")
         return 1
-    saved = json.loads(Path(output_path).read_text())
+    saved = unpack_rule(json.loads(Path(output_path).read_text()))
     saved["method"] = (
         f"Start from the PO rule {rule['id']} with every orbit outside the domain moved into the "
         f"largest gap inside ({args.mode}); one solve with code/cubature_generic.py "
         "(variable projection, geodesic LM, boundary penalty)"
     )
     saved["reproduce"]["script"] = "code/po_relocate_outer.py"
-    Path(output_path).write_text(json.dumps(saved, indent=2) + "\n")
+    Path(output_path).write_text(dumps_rule(saved).rstrip("\n") + "\n")
     cg.log_message(f"PI {rule_id} residual {monomial_err:.2e} bdist {solution.boundary_distance:.2e} "
                    f"-> {output_path} ({elapsed:.1f}s)")
     return 0

@@ -28,6 +28,7 @@ S4 reduction CA-T3-37-2664-PI-MPC -> 2660 (seed 13006, single-threaded BLAS):
 """
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 import shlex
 import sys
@@ -793,7 +794,7 @@ def main():
         nodes = arr[:, :3]
         weights = arr[:, 3]
     else:
-        rule = json.loads(args.start.read_text())
+        rule = unpack_rule(json.loads(args.start.read_text()))
         nodes = np.asarray(rule["nodes"], dtype=float)
         weights = np.asarray(rule["weights"], dtype=float)
 

@@ -304,7 +304,7 @@ const api = new Function("$", "DOM", "st", "isBox", "lastCol", "gl", "cssv", "t"
   "function glNodes(m){return gl(m);}\\n" + code + "\\nreturn {cells2, nnRadii, figureScaleTicks, polyArea};"
 )(()=>null, DOM, st, d=>DOM[d].box, p=>p[p.length-1], ()=>({x:[],w:[]}), ()=>"#000", k=>k);
 const j = JSON.parse(fs.readFileSync(rulePath, "utf8"));
-const r = {n: j.points, deg: j.degree, pts: j.nodes.map((p,i)=>p.concat([j.weights[i]]))};
+const r = {n: j.points, deg: j.degree, pts: j.nodes.map(p=>p.slice())};
 
 st.trig = false;
 const c0 = api.cells2(r, DOM.triangle);
@@ -441,7 +441,7 @@ r=makeRule(unique([[.25,.25,.25],...a4.map(g=>g([.1,.2,.3]))]));
 orb=api.ruleOrbits(r,"tetra");
 if (orb.order!==12 || !orb.onMirror[0]) throw new Error("rotation-only center must be dark");
 const j = JSON.parse(require("fs").readFileSync(process.argv[2],"utf8"));
-const tri = {n:j.points,pts:j.nodes.map((p,i)=>p.concat([j.weights[i]]))};
+const tri = {n:j.points,pts:j.nodes.map(p=>p.slice())};
 const triOrb = api.ruleOrbits(tri,"triangle");
 const center = tri.pts.findIndex(p=>Math.hypot(p[0]-1/3,p[1]-1/3)<1e-10);
 if (center<0 || !triOrb.onMirror[center]) throw new Error(`triangle degree 28 center not dark, symmetry order ${triOrb.order}`);

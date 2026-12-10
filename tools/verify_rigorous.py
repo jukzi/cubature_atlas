@@ -53,6 +53,7 @@ from itertools import product
 
 import numpy as np
 from atlas_symmetry import rule_symmetry
+from rule_io import unpack_rule, content_sha
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3}
@@ -2834,7 +2835,7 @@ def prove(dom, n, X, W, Xq, zero_tol):
 def check_rule(path):
     with open(path, "rb") as fh:
         raw = fh.read()
-    r = json.loads(raw.decode("utf8"), parse_float=Fraction)
+    r = unpack_rule(json.loads(raw.decode("utf8"), parse_float=Fraction))
     dom = r["domain"]
     n = int(r["degree"])
     Xq = [[Fraction(v) for v in p] for p in r["nodes"]]
@@ -2892,15 +2893,6 @@ def verdict(res):
     ex = res["exist"]
     ok2 = bool(ex.get("proved")) and (q[:1] != "P" or ex.get("pos")) and (q[1:] != "I" or ex.get("inside")) and (q[1:] != "O" or ex.get("outside"))
     return ok1, ok2
-
-
-def content_sha(text):
-    """Hash of what a proof depends on: domain, degree, quality and the exact decimal strings of nodes and
-    weights. Other metadata (names, status, numerical checks) can change without invalidating a proof."""
-    r = json.loads(text, parse_float=str, parse_int=str)
-    core = {k: r.get(k) for k in ("domain", "degree", "quality", "nodes", "weights")}
-    blob = json.dumps(core, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(blob.encode("utf8")).hexdigest()[:16]
 
 
 def proof_path(rule_path):

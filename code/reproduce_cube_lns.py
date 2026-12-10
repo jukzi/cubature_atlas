@@ -1,6 +1,7 @@
 """Reproduce a cube rule by seeded large-neighbourhood search."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -19,7 +20,7 @@ def main():
     parser.add_argument("--iterations", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    source = json.loads(args.source.read_text(encoding="utf-8"))
+    source = unpack_rule(json.loads(args.source.read_text(encoding="utf-8")))
     degree = int(source["degree"])
     with TemporaryDirectory() as directory:
         path = Path(directory) / "source.txt"

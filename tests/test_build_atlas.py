@@ -76,8 +76,8 @@ class BuildAtlasTests(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "rule.json")
-            raw = json.dumps({"domain": "interval", "degree": 1, "quality": "PI",
-                              "nodes": [[0]], "weights": [2]})
+            raw = json.dumps({"domain": "interval", "dimension": 1, "degree": 1, "quality": "PI",
+                              "nodes": [[0, 2]]})
             with open(path, "w", encoding="utf8") as fh:
                 fh.write(raw)
             proof = {"sha": build_atlas.content_sha(raw), "ok_stored": True, "ok_exist": True,
@@ -100,7 +100,7 @@ class BuildAtlasTests(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "rule.json")
-            raw = json.dumps({"domain": "interval", "degree": 1, "quality": "PI", "nodes": [[0]], "weights": [2]})
+            raw = json.dumps({"domain": "interval", "dimension": 1, "degree": 1, "quality": "PI", "nodes": [[0, 2]]})
             with open(path, "w", encoding="utf8") as fh:
                 fh.write(raw)
             rule = {"_path": path, "_sha": build_atlas.content_sha(raw), "domain": "interval", "quality": "PI", "nodes": [[0]], "weights": [2]}

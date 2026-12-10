@@ -12,6 +12,7 @@ Usage:
 """
 import argparse
 import json
+from rule_io import unpack_rule
 import math
 from pathlib import Path
 from pathlib import PurePosixPath
@@ -428,7 +429,7 @@ def changed_rule_files(base_ref, repo_root):
 
 def load_rule(path):
     """Load and validate minimal fields of a rule JSON file."""
-    data = json.loads(path.read_text(encoding="utf8"))
+    data = unpack_rule(json.loads(path.read_text(encoding="utf8")))
     if data.get("domain") not in DOMAIN_ORDER:
         raise ValueError("Unsupported domain in %s: %r" % (path, data.get("domain")))
     if "nodes" not in data or "weights" not in data or "id" not in data:

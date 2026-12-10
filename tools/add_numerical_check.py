@@ -5,6 +5,7 @@ Usage: python tools/add_numerical_check.py [--max-p 4000] [--dry-run] <rule file
 import argparse
 import glob
 import json
+from rule_io import unpack_rule
 import os
 import sys
 import time
@@ -48,7 +49,7 @@ def main():
     a = ap.parse_args()
     files = a.files or sorted(glob.glob(os.path.join(ROOT, "rules", "*", "*", "CA-*.json")))
     for f in files:
-        r = json.load(open(f, encoding="utf-8"))
+        r = unpack_rule(json.load(open(f, encoding="utf-8")))
         if r.get("numerical_check"):
             continue
         d = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3}[r["domain"]]

@@ -1,6 +1,7 @@
 """Move the nearest triangle orbits inward and restore the full moment equations."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import cubature_generic as solver
 
 
 def pull_inside(source, destination):
-    rule = json.loads(source.read_text())
+    rule = unpack_rule(json.loads(source.read_text()))
     symmetry = rule.get("symmetry")
     if rule.get("domain") != "triangle" or symmetry not in ("full", "chiral") or rule.get("quality") != "PI":
         raise ValueError("expected a PI triangle rule with symmetry full (S3) or chiral (C3)")
@@ -69,7 +70,7 @@ def pull_inside(source, destination):
         rule["residual_reported"] = reported
         rule["status"] = "numerical"
         rule["method"] += " The nearest orbits were moved inward before the moments were restored."
-        destination.write_text(json.dumps(rule, indent=2) + "\n")
+        destination.write_text(dumps_rule(rule).rstrip("\n") + "\n")
         if margin > 1.05 * initial_margin:
             break
     if best_margin == initial_margin:

@@ -14,6 +14,7 @@ diagonal mirror planes and all 3-fold and 2-fold axes.
 
 import argparse
 import json
+from rule_io import dumps_rule
 import math
 import os
 import shlex
@@ -1387,7 +1388,7 @@ def main():
             "weights": weights.tolist(),
         }
         with open(a.out, "w", encoding="utf-8") as f:
-            json.dump(rule, f, indent=2)
+            f.write(dumps_rule(rule))
         print(f"WROTE {a.out}", flush=True)
 
 
