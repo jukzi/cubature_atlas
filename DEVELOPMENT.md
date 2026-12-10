@@ -85,21 +85,23 @@ with the domain symbols `C1` interval [−1,1], `T2` triangle (0,0),(1,0),(0,1),
 
 ```json
 {
-  "id": "CA-T2-03-4-PI-MPC",
-  "family": "minimal_pointcount_for_degree_n_PI",
-  "domain": "triangle",
-  "dimension": 2,
-  "degree": 3,
-  "points": 4,
-  "quality": "PI",
-  "origin": "found",
-  "method": "...",
-  "author": "...",
-  "reproduce": {"script": "code/<program>.py", "seed": 12345, "command": "python code/<program>.py ..."},
-  "status": "proven",
-  "numerical_check": {"N": 4, "M": 10, "p": 12, "res": 1e-16, "sigma": 0.3, "h": 1e-14, "rad": 1e-16, "cert": true, "inside": true},
-  "nodes": [[x, y], ...],
-  "weights": [w, ...]
+ "id": "CA-T2-03-4-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 3,
+ "points": 4,
+ "quality": "PI",
+ "origin": "found",
+ "method": "...",
+ "author": "...",
+ "reproduce": {"script": "code/<program>.py", "seed": 12345, "command": "python code/<program>.py ..."},
+ "status": "proven",
+ "numerical_check": {"N": 4, "M": 10, "p": 12, "res": 1e-16, "sigma": 0.3, "h": 1e-14, "rad": 1e-16, "cert": true, "inside": true},
+ "nodes": [
+  [x, y, w],
+  ...
+ ]
 }
 ```
 

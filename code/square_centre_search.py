@@ -1,5 +1,6 @@
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +16,7 @@ parser.add_argument("rotation", type=int, choices=[2, 4])
 parser.add_argument("out", type=Path)
 args = parser.parse_args()
 rng = np.random.default_rng(args.seed)
-data = json.loads(args.start.read_text())
+data = unpack_rule(json.loads(args.start.read_text()))
 p = np.array(data["nodes"])
 w = np.array(data["weights"], dtype=float)
 centre = np.max(abs(p), axis=1) < 1e-12
@@ -70,7 +71,7 @@ for trial in range(5):
     print(trial, residual, weights.min(), abs(nodes).max(), flush=True)
     if residual < best:
         best = residual
-        args.out.write_text(json.dumps(dict(seed=args.seed, trial=trial, mode=args.mode,
+        args.out.write_text(dumps_rule(dict(seed=args.seed, trial=trial, mode=args.mode,
             rotation=args.rotation, residual=residual, nodes=nodes.tolist(),
             weights=weights.tolist())))
     if residual < 1e-13 and weights.min() > 1e-12 and abs(nodes).max() < 1:

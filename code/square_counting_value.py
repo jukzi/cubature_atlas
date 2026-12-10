@@ -13,8 +13,8 @@ pair and refit in the centrally symmetric subspace.
 """
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import shlex
-import subprocess
 import sys
 from pathlib import Path
 
@@ -33,20 +33,6 @@ SOURCES = {
 }
 
 
-
-# Source rules removed from the atlas (a rule of the same degree with fewer nodes exists)
-# are read from the last commit that contained them.
-SOURCE_COMMIT = "e3b8647ff118bf985278fe6b605f500f7efa771a"
-
-
-def read_rule_text(path):
-    """Text of a rule file; from git history at SOURCE_COMMIT if it was removed."""
-    path = Path(path)
-    if path.exists():
-        return path.read_text(encoding="utf-8")
-    root = Path(__file__).resolve().parents[1]
-    relative = path.resolve().relative_to(root).as_posix()
-    return subprocess.run(["git", "show", SOURCE_COMMIT + ":" + relative], cwd=root, check=True, capture_output=True, text=True).stdout
 
 def fit(problem, q, count, steps=400):
     """Scaled LM; accept a curvature correction only when it improves the trial."""
@@ -234,7 +220,7 @@ def main():
     args = parser.parse_args()
     degree = args.degree
     family, source_id, default_node = SOURCES[degree]
-    source = json.loads(read_rule_text(ROOT / 'rules' / family / 'square' / (source_id + '.json')))
+    source = unpack_rule(json.loads((ROOT / 'rules' / family / 'square' / (source_id + '.json')).read_text(encoding='utf-8')))
     points, weights = np.array(source['nodes']), np.array(source['weights'])
     node = args.node if args.node is not None else default_node
     target = ((degree + 1) * (degree + 2) // 2 + 2) // 3
@@ -269,7 +255,7 @@ def main():
                   reproduce=dict(script=script, seed=0, command=shlex.join(['python', script, *sys.argv[1:]])),
                   nodes=points.tolist(), weights=weights.tolist())
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(record, indent=2) + '\n')
+    args.out.write_text(dumps_rule(record).rstrip("\n") + '\n')
     print(f'Wrote {target} nodes, residual {error:.3g}, separation {separation:.4g}', flush=True)
 
 

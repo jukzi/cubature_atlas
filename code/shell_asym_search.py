@@ -19,6 +19,7 @@ Usage: python code/shell_asym_search.py --deg 8 --seq 5,2 --mode pi --starts rot
 Needs numpy and scipy (code/cubature_atlas.py)."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import os
 import sys
 import time
@@ -231,7 +232,7 @@ def main():
                 sol = {"degree": n, "N": pat.N, "seq": seq, "mode": a.mode, "start": kind, "nodes": Xf.tolist(), "weights": Wf.tolist(), "residual": res,
                        "min_barycentric": float(L.min()), "nodes_outside": int((L.min(axis=1) < 0).sum()), "command": cmd}
                 with open(os.path.join(a.out, "solution_%d_%d_%s.json" % (n, pat.N, a.mode)), "w") as fh:
-                    json.dump(sol, fh)
+                    fh.write(dumps_rule(sol))
                 print("solution: min weight %.2e, smallest barycentric coordinate %.2e, nodes outside the triangle %d" % (Wf.min(), L.min(), sol["nodes_outside"]), flush=True)
                 return
     print("no solution for degree %d" % n, flush=True)

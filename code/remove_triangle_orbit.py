@@ -1,6 +1,7 @@
 """Remove one orbit at a specified degree, ordered by linearized elimination cost."""
 import argparse
 import json
+from rule_io import dumps_rule
 import subprocess
 import sys
 from pathlib import Path
@@ -37,7 +38,7 @@ def run(path, degree, attempts):
                                          command=f"OPENBLAS_NUM_THREADS=1 python code/remove_triangle_orbit.py {path} {degree} {attempts}"),
                           nodes=np.asarray(xy).tolist(), weights=np.asarray(w).tolist())
             target = Path("rules") / family / "triangle" / (name + ".json")
-            target.write_text(json.dumps(result, indent=2) + "\n")
+            target.write_text(dumps_rule(result).rstrip("\n") + "\n")
             subprocess.run([sys.executable, "tools/verify_rigorous.py", "--strict", "--save", str(target)], check=True)
             return
     raise SystemExit("No converged candidate")

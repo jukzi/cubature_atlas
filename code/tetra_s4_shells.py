@@ -23,6 +23,7 @@ Starting geometry (zero randomness, zero annealing):
 """
 import argparse
 import json
+from rule_io import dumps_rule
 import math
 from pathlib import Path
 import shlex
@@ -337,7 +338,7 @@ def main():
             "weights": wts.tolist(),
         }
         args.rule_json.parent.mkdir(parents=True, exist_ok=True)
-        args.rule_json.write_text(json.dumps(rule, indent=2) + "\n")
+        args.rule_json.write_text(dumps_rule(rule).rstrip("\n") + "\n")
         print(f"wrote rule JSON: {args.rule_json}", flush=True)
 
 

@@ -77,6 +77,7 @@ IDEA 7  PO -> PI conversion (mode po2pi).  An atlas PO rule with N nodes has one
 """
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule, pack_rule
 import math
 import sys
 import time
@@ -343,7 +344,7 @@ def xy_to_st(x, y):
 
 
 def load_rule(path):
-    r = json.load(open(path))
+    r = unpack_rule(json.load(open(path)))
     xy = np.array(r["nodes"], float)
     return xy[:, 0], xy[:, 1], np.array(r["weights"], float)
 
@@ -368,7 +369,7 @@ def save(path, n, N, v, seed, mode, cmd, res):
     rec = {"degree": n, "N": N, "seed": seed, "mode": mode, "command": cmd, "residual": res,
            "nodes": [[float(a), float(b)] for a, b in zip(x, y)], "weights": [float(a) for a in w]}
     with open(path, "a") as f:
-        f.write(json.dumps(rec) + "\n")
+        f.write(json.dumps(pack_rule(rec)) + "\n")
 
 
 # ------------------------------------------------------------------ modes

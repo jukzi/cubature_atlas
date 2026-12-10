@@ -6,6 +6,7 @@ each four-point orbit's position and weight.
 """
 import argparse
 import json
+from rule_io import dumps_rule
 import math
 import shlex
 from pathlib import Path
@@ -80,7 +81,7 @@ def main():
                 nodes=nodes.tolist(), weights=weights.tolist())
     script = 'code/square_shell_record.py'
     rule['reproduce'] = dict(script=script, seed=0, command=shlex.join(['python', script, *sys.argv[1:]]))
-    a.out.write_text(json.dumps(rule, indent=2) + '\n')
+    a.out.write_text(dumps_rule(rule).rstrip("\n") + '\n')
 
 
 if __name__ == '__main__':

@@ -5,6 +5,7 @@ Same quantities (sigma_min, eta, L from 40 random directions times factor, h, ra
 the spectral norms of the Jacobian differences are computed by power iteration instead of a full SVD,
 and eta = |J^+ F| via the normal equations of the underdetermined system."""
 import json
+from rule_io import unpack_rule, dumps_rule
 import os
 import sys
 import time
@@ -58,7 +59,7 @@ def norm2(A, its=60, seed=0):
 
 
 def cert(path, seeds=(0, 1, 2), factor=2.0):
-    r = json.load(open(path))
+    r = unpack_rule(json.load(open(path)))
     dom = r["domain"]
     n = r["degree"]
     d = DIM[dom]

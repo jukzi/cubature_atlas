@@ -12,6 +12,7 @@ Afterwards: python tools/verify_rigorous.py --strict --save <rule files>; python
 """
 import argparse
 import json
+from rule_io import dumps_rule
 import math
 import os
 import re
@@ -652,7 +653,7 @@ def write_rule(root, r):
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, r["id"] + ".json")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps(r, ensure_ascii=False, indent=1) + "\n")
+        fh.write(dumps_rule(r).rstrip("\n") + "\n")
     return path
 
 

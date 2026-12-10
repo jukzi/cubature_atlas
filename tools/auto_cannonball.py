@@ -38,6 +38,7 @@ Style rule of this file: one command per line.
 import argparse
 import glob
 import json
+from rule_io import unpack_rule, dumps_rule
 import os
 import re
 import shutil
@@ -132,7 +133,7 @@ def best_result(out, n):
     for path in glob.glob(os.path.join(out, "tet_n*_m*_*.json")):
         # Load the result.
         with open(path) as fh:
-            data = json.load(fh)
+            data = unpack_rule(json.load(fh))
         # Only the target degree.
         if int(data["degree"]) != n:
             continue
@@ -205,28 +206,10 @@ def write_rule(degree, X, W, cert, start):
     # Certificate block (only if the computation ran).
     if cert is not None and "sigma" in cert and "h" in cert:
         head["numerical_check"] = {"N": int(len(X)), "M": int(cert["M"]), "p": int(cert["p"]), "res": float(cert["resid"]), "sigma": float(cert["sigma"]), "h": float(cert["h"]), "rad": float(cert["radius"]), "cert": bool(cert["certified"]), "inside": bool(cert["inside"])}
-    # Lines of the file in the layout of the existing rule files.
-    lines = ["{"]
-    # Header fields, one per line.
-    for key, val in head.items():
-        lines.append("  %s: %s," % (json.dumps(key), json.dumps(val)))
-    # Nodes, one per line.
-    lines.append('  "nodes": [')
-    # Join the node rows.
-    lines.append(",\n".join("    " + json.dumps([float(v) for v in row]) for row in X))
-    # Close the node list.
-    lines.append("  ],")
-    # Weights, one per line.
-    lines.append('  "weights": [')
-    # Join the weights.
-    lines.append(",\n".join("    " + json.dumps(float(w)) for w in W))
-    # Close the weight list.
-    lines.append("  ]")
-    # Close the object.
-    lines.append("}")
-    # Write.
-    with open(path, "w") as fh:
-        fh.write("\n".join(lines) + "\n")
+    head["nodes"] = [[float(v) for v in row] for row in X]
+    head["weights"] = [float(w) for w in W]
+    with open(path, "w", encoding="utf8") as fh:
+        fh.write(dumps_rule(head))
     # Return id and path.
     return rid, path
 

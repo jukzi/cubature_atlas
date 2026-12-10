@@ -34,6 +34,7 @@ Usage:
 """
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 import os
 import shlex
@@ -205,7 +206,7 @@ def main():
         cg.log_message(f"REJECTED {rule_id}: residual {monomial_err:.2e} ({elapsed:.1f}s)")
         return 1
     with open(output_path, "r", encoding="utf-8") as handle:
-        record = json.load(handle)
+        record = unpack_rule(json.load(handle))
     record["method"] = (
         "Row-tensor start in square-root barycentric angle space (rows parallel to the edges at "
         "(0.75 + c k) pi / (n + 2), tensor grid per vertex kite), one C3 solve with "
@@ -213,7 +214,7 @@ def main():
     )
     record["reproduce"]["script"] = "code/triangle_row_tensor_start.py"
     with open(output_path, "w", encoding="utf-8") as handle:
-        json.dump(record, handle, indent=2)
+        handle.write(dumps_rule(record).rstrip("\n"))
         handle.write("\n")
     cg.log_message(
         f"{solution.quality} {rule_id} residual {monomial_err:.2e} "

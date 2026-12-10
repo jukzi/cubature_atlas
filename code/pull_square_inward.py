@@ -1,6 +1,7 @@
 """Move the outermost orbits in, then re-solve a symmetric square rule."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +22,7 @@ def main():
     if not 0 < args.shift < 0.01:
         parser.error("--shift must be between 0 and 0.01")
 
-    rule = json.loads(args.source.read_text())
+    rule = unpack_rule(json.loads(args.source.read_text()))
     if rule["domain"] != "square" or rule["quality"] != "PI":
         parser.error("expected a PI square rule")
     nodes, weights = np.array(rule["nodes"]), np.array(rule["weights"])
@@ -96,7 +97,7 @@ def main():
     )
     rule["method"] += " Outermost orbits moved inward followed by symmetric moment re-solve."
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(rule, indent=2) + "\n")
+    args.output.write_text(dumps_rule(rule).rstrip("\n") + "\n")
     print(f"Saved {args.output}. Normalized monomial residual {monomial_error:.3g}.")
 
 

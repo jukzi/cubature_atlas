@@ -44,6 +44,7 @@ for _v in BLAS_THREAD_VARS:
 
 import numpy as np
 from atlas_symmetry import rule_symmetry
+from rule_io import unpack_rule, content_sha
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = os.path.join(ROOT, "rules")
@@ -262,7 +263,7 @@ def _load_and_check_rule(task):
     try:
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
-        r = json.loads(raw)
+        r = unpack_rule(json.loads(raw))
     except Exception as e:  # noqa: BLE001
         return None, ["%s: cannot read JSON (%s)" % (where, e)]
     r["_path"] = path
@@ -342,15 +343,6 @@ def load_all_rules(fams, only=None, jobs=None):
             err(m)
         if r is not None:
             fams[fi]["rules"].append(r)
-
-
-def content_sha(text):
-    """Same hash as tools/verify_rigorous.py: domain, degree, quality and the exact decimal strings of
-    nodes and weights. Metadata can change without invalidating a proof."""
-    r = json.loads(text, parse_float=str, parse_int=str)
-    core = {k: r.get(k) for k in ("domain", "degree", "quality", "nodes", "weights")}
-    blob = json.dumps(core, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(blob.encode("utf8")).hexdigest()[:16]
 
 
 def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn):

@@ -38,6 +38,7 @@ Example:
 
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 import os
 import sys
@@ -189,7 +190,7 @@ def main():
         parser.error("--factor must be larger than 1")
     symmetry = SYMMETRY_ALIASES.get(args.symmetry, args.symmetry)
 
-    rule = json.loads(args.rule.read_text())
+    rule = unpack_rule(json.loads(args.rule.read_text()))
     if rule.get("domain") != "cube":
         parser.error("expected a cube rule")
     base, basis, orbits, volume = load_orbits(rule, symmetry)
@@ -238,7 +239,7 @@ def main():
         out["id"] = out["id"].replace("-PO-", "-%s-" % quality).replace("-PI-", "-%s-" % quality)
         path = Path("%s-%d.json" % (args.out_prefix, step))
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(out, indent=2) + "\n")
+        path.write_text(dumps_rule(out).rstrip("\n") + "\n")
         print("step %d: margin %.6g, min weight %.6g, monomial residual %.3e -> %s"
               % (step, reached, float(scaled.min()), monomial, path), flush=True)
         target = max(target, reached)

@@ -1,6 +1,7 @@
 """Reduce a stored cube rule to a smaller rule of lower degree."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -23,7 +24,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
-    source = json.loads(args.source.read_text(encoding="utf-8"))
+    source = unpack_rule(json.loads(args.source.read_text(encoding="utf-8")))
     with TemporaryDirectory() as directory:
         path = Path(directory) / "start.txt"
         np.savetxt(path, np.column_stack((source["nodes"], source["weights"])), fmt="%.17e")
