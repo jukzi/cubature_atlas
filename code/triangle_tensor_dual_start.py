@@ -24,6 +24,7 @@ Usage:
 """
 import argparse
 import json
+from rule_io import dumps_rule, load_rule, write_rule
 import math
 import os
 import shlex
@@ -173,7 +174,7 @@ def main():
         record["weights"] = np.asarray(solution.weights).tolist()
     if args.start_out:
         with open(args.start_out, "w", encoding="utf-8") as handle:
-            json.dump(record, handle)
+            handle.write(dumps_rule(record) if solution is not None else json.dumps(record))
     if solution is None:
         cg.log_message(f"no rule ({elapsed:.1f}s)")
         return 1
@@ -183,8 +184,7 @@ def main():
     if output_path is None:
         cg.log_message(f"REJECTED {rule_id}: residual {monomial_err:.2e} ({elapsed:.1f}s)")
         return 1
-    with open(output_path, "r", encoding="utf-8") as handle:
-        rule = json.load(handle)
+    rule = load_rule(output_path)
     rule["method"] = (
         "Coarse tensor grid per vertex kite (rows at (a + c k) pi / (n + 2) from the edges) plus the dual "
         "grid (cell centres) in a disc around the centroid that fills up to N, in square-root barycentric "
@@ -192,9 +192,7 @@ def main():
         "boundary penalty)"
     )
     rule["reproduce"]["script"] = "code/triangle_tensor_dual_start.py"
-    with open(output_path, "w", encoding="utf-8") as handle:
-        json.dump(rule, handle, indent=2)
-        handle.write("\n")
+    write_rule(output_path, rule)
     cg.log_message(
         f"{solution.quality} {rule_id} residual {monomial_err:.2e} "
         f"bdist {solution.boundary_distance:.2e} -> {output_path} ({elapsed:.1f}s)"
