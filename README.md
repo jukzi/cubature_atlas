@@ -29,34 +29,11 @@ In one dimension the answer has been known since Gauss. On triangles, squares, t
 
 ## What makes this atlas different
 
-**Huge.** All 4 domains with hundreds of rules.
-
 **Proven, not just computed.** Floating-point searches can be wrong in the last digits, or worse. Here every rule is checked with interval arithmetic: the proof shows that an *exact* rule, with positive weights and with its nodes where the file says they are, exists within about 10<sup>-10</sup> of the stored numbers (`tools/verify_rigorous.py`). A rule without such a proof is not accepted.
 
-**Mostly smaller than the published rules.** In 120 of the 150 cells there is a published rule to compare with (Xiao–Gimbutas, Chuluunbaatar et al., and the fully symmetric rules of Witherden–Vincent, Jaśkowiec–Sukumar and Diallo–Worku). The atlas **needs fewer nodes in 54 of these cells** and the same number in 63; in three cells (tetrahedron degrees 17, 19 and 20) the rules of Chuluunbaatar et al. are smaller. For example, degree 20 on the cube takes 440 nodes instead of 476.
+**Compare with published rules and proven bounds.** The [Atlas website](https://jukzi.github.io/cubature_atlas/) shows the current rules by domain and degree alongside literature results, proven lower bounds and the counting value Z. GitHub Actions rebuilds the tables and charts from the repository data.
 
-**Often provably optimal.** In **54 cells** the number of nodes equals a proven lower bound, so no rule with positive weights can do better.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme_map_dark.png">
-  <img src="assets/readme_map_light.png" alt="Map of the 150 cells, domains in rows and degrees 1 to 30 in columns: provably optimal cells, cells where the atlas has fewer nodes than the published rules, cells with the same number, and cells without a published comparison.">
-</picture>
-
-### How close to the limit?
-
-A natural yardstick is the **counting value Z**: the number of equations divided by the unknowns per node (on square and cube the smaller of this and the count of a centrally symmetric rule, which only has to meet the moments of even degree). A rule with fewer than Z nodes is only possible thanks to special structure such as symmetry. From degree 8 on, the atlas stays within about 10 % of Z, mostly within 1–2 %, and it even goes *below* Z in twelve cells of the cube and four of the tetrahedron. The published rules (orange) are typically 5–30 % above it; the proven lower bound (dashed) shows how much room theory still leaves.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme_efficiency_dark.png">
-  <img src="assets/readme_efficiency_light.png" alt="Nodes divided by the counting value Z for degrees 1 to 30 on triangle, square, tetrahedron and cube: the atlas stays close to 1, the published rules lie above it, and the proven lower bound lies below.">
-</picture>
-
-| Degree 20 | Atlas | best published | tensor-product Gauss |
-|---|---:|---:|---:|
-| Triangle | 78 | 78 | 121 |
-| Square | 77 | 78 | 121 |
-| Tetrahedron | 445 | 441 | 1331 |
-| Cube | 440 | 476 | 1331 |
+The **counting value Z** estimates the number of nodes from the number of moment equations and unknowns. On the square and cube it also accounts for the reduction available from central symmetry.
 
 ### Sometimes the best rule steps outside
 
@@ -65,20 +42,20 @@ A natural yardstick is the **counting value Z**: the number of equations divided
   <img align="right" width="230" src="assets/readme_outside_light.png" alt="The degree-8 square rule with 15 nodes; one node lies just outside the square.">
 </picture>
 
-Allowing nodes **outside** the domain (quality *PO*) saves nodes in 40 cells. The degree-8 square rule on the right needs only 15 nodes, but one of them sits just outside the square. With all nodes inside, the best known rule has 16 nodes. These rules are useful whenever the integrand is defined beyond the domain, and they are kept in their own family.
+Allowing nodes **outside** the domain (quality *PO*) can save nodes. The degree-8 square rule on the right uses 15 nodes, one outside the square. With all nodes in the closed square, 16 nodes are necessary and sufficient. The [exact lower-bound computation](code/check_square8_boxes.py) uses the degree-9 moment equations to exclude every 15-node candidate supported in the square. Rules with exterior nodes require an integrand defined at those nodes.
 
 <br clear="right">
 
 ## Use a rule
 
-Every rule is a small JSON file with nodes and weights; the website offers each one as a download (and all of them as a ZIP).
+Every rule is a small JSON file; each row of `nodes` contains the coordinates followed by its weight (`[x, w]`, `[x, y, w]` or `[x, y, z, w]`). The website offers each one as a download (and all of them as a ZIP).
 
 ```python
 import json, math
 
 rule = json.load(open("rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-20-78-PI-MPC.json"))
 f = lambda x, y: math.exp(x) * math.cos(y)
-approx = sum(w * f(x, y) for (x, y), w in zip(rule["nodes"], rule["weights"]))
+approx = sum(w * f(x, y) for x, y, w in rule["nodes"])
 print(approx)   # 0.668254268891508..., error about 4e-15 with 78 points
 ```
 
@@ -86,13 +63,7 @@ Domains: interval [−1,1], triangle (0,0),(1,0),(0,1), square [−1,1]<sup>2</s
 
 ## Open questions
 
-The atlas marks the places where the truth is not known yet. Three examples:
-
-- **Triangle, degree 9:** is 19 nodes minimal? The proven lower bound is 17.
-- **Cube, degree 6:** are 22 nodes inside (21 with nodes outside) minimal? The lower bound is 20.
-- **Square, degree 8:** a 15-node rule inside the square would be optimal. Numerically, the only 15-node rules are the one shown above and its mirror images, with a node outside; an exact proof is still missing.
-
-Ideas, better rules and proofs are welcome.
+The [atlas tables](https://jukzi.github.io/cubature_atlas/) highlight selected open questions and show how the stored rules compare with the proven bounds. Ideas, better rules and proofs are welcome.
 
 ## How it was made
 

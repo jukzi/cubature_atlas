@@ -13,9 +13,9 @@ Needs only Python 3.9+ and numpy.
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import glob
+import gzip
 import hashlib
 import html
-import itertools
 import json
 import math
 import multiprocessing
@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.parse
 import zipfile
 from itertools import product
@@ -42,6 +43,8 @@ for _v in BLAS_THREAD_VARS:
     os.environ[_v] = "1"
 
 import numpy as np
+from atlas_symmetry import rule_symmetry
+from rule_io import unpack_rule, content_sha
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = os.path.join(ROOT, "rules")
@@ -260,7 +263,7 @@ def _load_and_check_rule(task):
     try:
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
-        r = json.loads(raw)
+        r = unpack_rule(json.loads(raw))
     except Exception as e:  # noqa: BLE001
         return None, ["%s: cannot read JSON (%s)" % (where, e)]
     r["_path"] = path
@@ -323,22 +326,23 @@ def load_all_rules(fams, only=None, jobs=None):
             for idx, res in zip(order, ex.map(_load_and_check_rule, [tasks[i][1] for i in order])):
                 results[idx] = res
     else:
-        for idx, (_, task) in enumerate(tasks):
+        current_group, group_start, group_count = None, 0, 0
+        for idx, (fi, task) in enumerate(tasks):
+            group = (fi, task[3])
+            if only == set() and group != current_group:
+                if current_group is not None:
+                    print("  Loaded %s/%s: %d files in %.2fs" % (fams[current_group[0]]["id"], current_group[1], group_count, time.perf_counter() - group_start), flush=True)
+                current_group, group_start, group_count = group, time.perf_counter(), 0
+                print("  Loading %s/%s..." % (fams[fi]["id"], group[1]), flush=True)
             results[idx] = _load_and_check_rule(task)
+            group_count += 1
+        if current_group is not None:
+            print("  Loaded %s/%s: %d files in %.2fs" % (fams[current_group[0]]["id"], current_group[1], group_count, time.perf_counter() - group_start), flush=True)
     for (fi, _), (r, r_errs) in zip(tasks, results):
         for m in r_errs:
             err(m)
         if r is not None:
             fams[fi]["rules"].append(r)
-
-
-def content_sha(text):
-    """Same hash as tools/verify_rigorous.py: domain, degree, quality and the exact decimal strings of
-    nodes and weights. Metadata can change without invalidating a proof."""
-    r = json.loads(text, parse_float=str, parse_int=str)
-    core = {k: r.get(k) for k in ("domain", "degree", "quality", "nodes", "weights")}
-    blob = json.dumps(core, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(blob.encode("utf8")).hexdigest()[:16]
 
 
 def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn):
@@ -415,6 +419,13 @@ def attach_interval_proofs(fams, only=None, for_site=False):
             pp = os.path.splitext(r["_path"])[0] + ".proof"
             e = load_json(pp) if os.path.exists(pp) else None
             if e and e.get("sha") == r["_sha"]:
+                # This is a numerical classification, not part of the interval proof.
+                sym = e.get("numerical_symmetry")
+                if (isinstance(sym, dict) and isinstance(sym.get("name"), str) and
+                        sym["name"] and len(sym["name"]) <= 16 and
+                        isinstance(sym.get("order"), int) and not isinstance(sym["order"], bool) and
+                        1 <= sym["order"] <= 48):
+                    r["_sym"] = [sym["name"], sym["order"]]
                 ex = e["exist"]
                 if for_site:
                     stored = e.get("stored", {})
@@ -570,133 +581,6 @@ def best_known(fams):
 
 # ---------------------------------------------------------------- symmetry group of a rule
 
-def domain_maps(dom):
-    """Symmetry maps of the domain: signed permutation matrices (box domains) or vertex permutations (simplex)."""
-    d = DIM[dom]
-    maps = []
-    if dom in BOX:
-        for p in itertools.permutations(range(d)):
-            for s in product([1.0, -1.0], repeat=d):
-                m = np.zeros((d, d))
-                for i in range(d):
-                    m[i, p[i]] = s[i]
-                maps.append(m)
-    else:
-        for p in itertools.permutations(range(d + 1)):
-            maps.append(p)
-    return maps
-
-
-def map_nodes(dom, g, x):
-    if dom in BOX:
-        return x @ g.T
-    b = np.hstack([1.0 - x.sum(axis=1, keepdims=True), x])
-    return b[:, list(g)][:, 1:]
-
-
-def sorted_rows(z):
-    """Rows of z in lexicographic order of their values rounded to 1e-6 (mapped copies of a node land on the same key)."""
-    key = np.round(z, 6) + 0.0
-    return z[np.lexsort(key.T[::-1])]
-
-
-def rot_order(m):
-    """Smallest k with m^k = identity (m is a signed permutation matrix)."""
-    q = m.copy()
-    for k in range(1, 9):
-        if np.allclose(q, np.eye(len(m))):
-            return k
-        q = q @ m
-    return 0
-
-
-def perm_order(p):
-    q = tuple(range(len(p)))
-    for k in range(1, 9):
-        q = tuple(p[i] for i in q)
-        if q == tuple(range(len(p))):
-            return k
-    return 0
-
-
-def group_name(dom, h):
-    """Name of the subgroup h of the symmetry group of the domain.
-    Square and cube: Schoenflies symbols. Triangle and tetrahedron: permutation group of the vertices."""
-    n = len(h)
-    if n <= 1:
-        return "C1"
-    if dom == "interval":
-        return "C2"
-    if dom in ("triangle", "tetra"):
-        orders = [perm_order(p) for p in h]
-        if dom == "triangle":
-            return {6: "S3", 3: "C3", 2: "C2"}.get(n, "G%d" % n)
-        if n == 4:
-            return "C4" if 4 in orders else "V4"
-        return {24: "S4", 12: "A4", 8: "D4", 6: "S3", 3: "C3", 2: "C2"}.get(n, "G%d" % n)
-    d = DIM[dom]
-    inv = any(np.allclose(m, -np.eye(d)) for m in h)
-    proper = [m for m in h if np.linalg.det(m) > 0]
-    improper = [m for m in h if np.linalg.det(m) < 0]
-    c4 = any(rot_order(m) == 4 for m in proper)
-    if dom == "square":
-        if n == 8:
-            return "D4"
-        if n == 4:
-            return "C4" if c4 else "D2"
-        if n == 2:
-            return "C2" if inv else "D1"
-        return "G%d" % n
-    s4 = any(rot_order(m) == 4 for m in improper)
-    allp = len(improper) == 0
-    if n == 48:
-        return "Oh"
-    if n == 24:
-        return "Th" if inv else ("O" if allp else "Td")
-    if n == 16:
-        return "D4h"
-    if n == 12:
-        return "D3d" if inv else "T"
-    if n == 8:
-        if inv:
-            return "C4h" if c4 else "D2h"
-        if allp:
-            return "D4"
-        return "C4v" if c4 else "D2d"
-    if n == 6:
-        if inv:
-            return "S6"
-        return "D3" if allp else "C3v"
-    if n == 4:
-        if inv:
-            return "C2h"
-        if allp:
-            return "C4" if c4 else "D2"
-        return "S4" if s4 else "C2v"
-    if n == 3:
-        return "C3"
-    if n == 2:
-        return "Ci" if inv else ("C2" if allp else "Cs")
-    return "G%d" % n
-
-
-def rule_symmetry(r):
-    """Symmetry group of the rule (all maps of the domain that carry nodes with their weights onto nodes), as [name, order].
-    Same matching tolerance as the orbit detection of Figure A: nodes within 1e-5 after weights are scaled to 1e3."""
-    if "_sym" in r:
-        return r["_sym"]
-    dom = r["domain"]
-    w = np.asarray(r["weights"], dtype=float)
-    x = np.asarray(r["nodes"], dtype=float).reshape(len(w), -1)
-    sc = 1e3 / max(float(np.abs(w).max()), 1e-300)
-    z0 = sorted_rows(np.hstack([x, w[:, None] * sc]))
-    h = []
-    for g in domain_maps(dom):
-        z = sorted_rows(np.hstack([map_nodes(dom, g, x), w[:, None] * sc]))
-        if float(np.abs(z - z0).max()) < 1e-5:
-            h.append(g)
-    r["_sym"] = [group_name(dom, h), len(h)]
-    return r["_sym"]
 
 
 # ---------------------------------------------------------------- site
@@ -751,7 +635,7 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
         out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references") if k in f} |
                      {"quality": f.get("quality"), "rules": rules})
     pre = "" if lang == "en" else "../"
-    links = {"repo": REPO_URL, "data": pre + "data/atlas.json",
+    links = {"repo": REPO_URL, "data": pre + "data/atlas.json.gz",
              "zip": pre + "downloads/cubature_atlas_rules.zip"}
     res = {
         "lang": lang,
@@ -801,7 +685,7 @@ def index_page(fams, lang, t):
         parts.append("<h2>%s</h2><p>%s<br><small>rules/%s/</small></p><ul>" % (
             html.escape(f["name"][lang]), html.escape(f["description"][lang]), f["id"]))
         for r in sorted(f["rules"], key=lambda x: (DOMAINS.index(x["domain"]), x["degree"], x["points"])):
-            parts.append('<li><a href="%s">%s</a> – %s, %s %d, %d %s</li>' % (
+            parts.append('<li><a target="_blank" rel="noopener" href="%s">%s</a> – %s, %s %d, %d %s</li>' % (
                 html.escape(rule_url(r, lang), quote=True), html.escape(r["id"]), html.escape(t.get("dom_" + r["domain"], r["domain"])),
                 t["rpDegree"], r["degree"], r["points"], t["nodes"]))
         parts.append("</ul>")
@@ -850,7 +734,7 @@ def write_404(fams):
         fh.write(render_404(fams))
 
 
-def build_site(fams, en, de, doc_en, doc_de, stale_doc):
+def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -866,22 +750,43 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc):
         for name in sorted(os.listdir(static_dir)):
             shutil.copy(os.path.join(static_dir, name), os.path.join(SITE, name))
     maxn = MIN_MAXN
+    print("Preparing point data...", flush=True)
+    started = time.perf_counter()
     pts_chunks, pts_hashes = domain_pts(fams)
+    print("Prepared point data in %.2fs" % (time.perf_counter() - started), flush=True)
     os.makedirs(os.path.join(SITE, "data"))
     for dom, raw in pts_chunks.items():
-        with open(os.path.join(SITE, "data", "pts-%s.json" % dom), "w", encoding="utf8") as fh:
-            fh.write(raw)
+        raw_bytes = raw.encode("utf8")
+        started = time.perf_counter()
+        packed = gzip.compress(raw_bytes, compresslevel=6, mtime=0)
+        with open(os.path.join(SITE, "data", "pts-%s.json.gz" % dom), "wb") as fh:
+            fh.write(packed)
+        print("  %s points: %d -> %d bytes in %.2fs" % (dom, len(raw_bytes), len(packed), time.perf_counter() - started), flush=True)
+    print("Computing rule symmetries...", flush=True)
+    for fam in fams:
+        started = time.perf_counter()
+        for rule in fam["rules"]:
+            rule_symmetry(rule)
+        print("  %s symmetries: %d rules in %.2fs" % (fam["id"], len(fam["rules"]), time.perf_counter() - started), flush=True)
     for lang in ("en", "de"):
+        started = time.perf_counter()
+        print("Building %s page..." % lang, flush=True)
         data = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes)
         maxn = data["maxn"]
         target = SITE if lang == "en" else os.path.join(SITE, "de")
         os.makedirs(target, exist_ok=True)
         with open(os.path.join(target, "index.html"), "w", encoding="utf8") as fh:
             fh.write(page_html(template, data, lang, en, de))
-        if lang == "en":
+        print("Built %s page in %.2fs" % (lang, time.perf_counter() - started), flush=True)
+        if lang == "en" and not preview:
+            print("Building full atlas download...", flush=True)
+            started = time.perf_counter()
             full = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True)
-            with open(os.path.join(SITE, "data", "atlas.json"), "w", encoding="utf8") as fh:
-                json.dump({k: full[k] for k in ("families", "refs", "litcounts")}, fh, ensure_ascii=False)
+            raw = json.dumps({k: full[k] for k in ("families", "refs", "litcounts")}, ensure_ascii=False).encode("utf8")
+            packed = gzip.compress(raw, compresslevel=6, mtime=0)
+            with open(os.path.join(SITE, "data", "atlas.json.gz"), "wb") as fh:
+                fh.write(packed)
+            print("Full atlas: %d -> %d bytes in %.2fs" % (len(raw), len(packed), time.perf_counter() - started), flush=True)
     urls = [BASE_URL, BASE_URL + "de/"]
     for lang in ("en", "de"):
         t = en if lang == "en" else de
@@ -890,12 +795,14 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc):
         with open(os.path.join(base, "rules", "index.html"), "w", encoding="utf8") as fh:
             fh.write(index_page(fams, lang, t))
         urls.append(BASE_URL + ("" if lang == "en" else "de/") + "rules/index.html")
-    os.makedirs(os.path.join(SITE, "downloads"))
-    with zipfile.ZipFile(os.path.join(SITE, "downloads", "cubature_atlas_rules.zip"), "w", zipfile.ZIP_DEFLATED) as z:
-        for f in fams:
-            z.write(os.path.join(RULES, f["id"], "family.json"), "rules/%s/family.json" % f["id"])
-            for r in f["rules"]:
-                z.write(r["_path"], rel(r["_path"]))
+    # The preview publisher only keeps the viewer, point chunks and rule index.
+    if not preview:
+        os.makedirs(os.path.join(SITE, "downloads"))
+        with zipfile.ZipFile(os.path.join(SITE, "downloads", "cubature_atlas_rules.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+            for f in fams:
+                z.write(os.path.join(RULES, f["id"], "family.json"), "rules/%s/family.json" % f["id"])
+                for r in f["rules"]:
+                    z.write(r["_path"], rel(r["_path"]))
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf8") as fh:
         fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
@@ -915,6 +822,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="verify only, do not build the site")
     ap.add_argument("--site-only", action="store_true", help="build from matching stored interval proofs without recomputing rule moments")
+    ap.add_argument("--preview", action="store_true", help="omit bulk downloads discarded by the PR preview publisher")
     ap.add_argument("--base", help="git revision to compare with (with --changed: check only the rules this change adds or modifies)")
     ap.add_argument("--strict", action="store_true", help="treat stale translations as errors")
     ap.add_argument("--changed", action="store_true",
@@ -925,6 +833,8 @@ def main():
     args = ap.parse_args()
     if args.site_only and (args.check or args.changed):
         ap.error("--site-only cannot be combined with --check or --changed")
+    if args.preview and not args.site_only:
+        ap.error("--preview requires --site-only")
     if args.sync_hashes:
         sync_hashes()
         return
@@ -934,12 +844,18 @@ def main():
             ap.error("--changed needs --base")
         only = changed_rule_paths(args.base)
         args.check = True
+    started = time.perf_counter()
+    print("Loading rule families and files...", flush=True)
     fams = load_families()
     load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs)
+    print("Loaded rule files in %.2fs" % (time.perf_counter() - started), flush=True)
+    started = time.perf_counter()
+    print("Checking rule metadata, proofs and translations...", flush=True)
     check_unique(fams)
     attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
     en, de, doc_en, doc_de, stale_doc = check_i18n(args.strict)
+    print("Finished metadata and proof checks in %.2fs" % (time.perf_counter() - started), flush=True)
     total =sum(len(f["rules"]) for f in fams)
     for f in fams:
         doms = sorted({r["domain"] for r in f["rules"]}, key=DOMAINS.index)
@@ -962,8 +878,10 @@ def main():
     else:
         print("OK: %d families, %d rules verified" % (len(fams), total))
     if not args.check:
-        n = build_site(fams, en, de, doc_en, doc_de, stale_doc)
-        print("site/ built: %d pages in the sitemap" % n)
+        started = time.perf_counter()
+        print("Building site...", flush=True)
+        n = build_site(fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview)
+        print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 
 if __name__ == "__main__":

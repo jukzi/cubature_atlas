@@ -16,6 +16,7 @@ import os
 import sys
 import glob
 import json
+from rule_io import unpack_rule
 import math
 import time
 import numpy as np
@@ -246,7 +247,7 @@ def atlas_best_pi(name, deg):
     best = None
     pattern = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", name, "*.json")
     for f in glob.glob(pattern):
-        r = json.load(open(f))
+        r = unpack_rule(json.load(open(f)))
         if r["degree"] < deg:
             continue
         if best is None or r["points"] < best["points"]:

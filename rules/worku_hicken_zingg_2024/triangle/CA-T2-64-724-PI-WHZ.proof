@@ -29,5 +29,9 @@
  },
  "seconds": 95.39,
  "ok_stored": true,
- "ok_exist": true
+ "ok_exist": true,
+ "numerical_symmetry": {
+  "name": "S3",
+  "order": 6
+ }
 }

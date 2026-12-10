@@ -13,6 +13,7 @@ Default N_t: the node count of the source if it is 0 or 1 mod 3, else one less.
 The start (representatives and weights) and the result are written to --starts-out (default: starts-c3-<source id>.json next to --out)."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 import os
 import shlex
@@ -158,7 +159,7 @@ def main():
     G.WEIGHT_MODE = args.weights
     G.STARTS_RECORD = []
     with open(args.rule, encoding="utf-8") as fh:
-        source = json.load(fh)
+        source = unpack_rule(json.load(fh))
     if source["domain"] != "triangle":
         raise ValueError("only triangle rules")
     degree = int(source["degree"])
@@ -192,8 +193,7 @@ def main():
         "target_points": target,
         "command": command,
         "seed": None,
-        "start_representatives": reps.tolist(),
-        "start_weights": rep_weights.tolist(),
+        "start_representatives": np.column_stack((reps, rep_weights)).tolist(),
         "seconds": elapsed,
         "result": None,
     }
@@ -210,7 +210,7 @@ def main():
         }
         if out_path is not None:
             with open(out_path, encoding="utf-8") as fh:
-                rule = json.load(fh)
+                rule = unpack_rule(json.load(fh))
             rule["method"] = (
                 f"C3 start from the rule {source['id']} (symmetrised over the rotations, its nodes clustered into C3 orbits, "
                 f"code/c3_from_rule.py), solved with the generic solver of code/cubature_generic.py (symmetry chiral)"
@@ -218,7 +218,7 @@ def main():
             rule["author"] = "Claude (AI-assisted)"
             rule["reproduce"] = {"script": "code/c3_from_rule.py", "seed": None, "command": command}
             with open(out_path, "w", encoding="utf-8") as fh:
-                json.dump(rule, fh, indent=2)
+                fh.write(dumps_rule(rule).rstrip("\n"))
                 fh.write("\n")
     starts_path = args.starts_out
     if starts_path is None:

@@ -1,0 +1,37 @@
+{
+ "id": "CA-T3-49-6119-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-49-6119-PI-MPC.json",
+ "domain": "tetra",
+ "degree": 49,
+ "points": 6119,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "44c3cf1c602b6291",
+ "stored": {
+  "res_bound": 2.191191344093848e-14,
+  "res_ok": true,
+  "margin_exact": 6.7234174217521715e-06,
+  "minw_exact": 1.0605954243996968e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.055377173348993e-12,
+  "kratio": 0.6684047100215151,
+  "mode": "sym24",
+  "equations": 1469,
+  "unknowns": 1632,
+  "dist": 1.5615283564262793e-12,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 514.87,
+ "ok_stored": true,
+ "ok_exist": true,
+ "numerical_symmetry": {
+  "name": "S4",
+  "order": 24
+ }
+}

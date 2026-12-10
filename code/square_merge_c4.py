@@ -1,6 +1,7 @@
 """Merge nearby C4 orbits in Chebyshev angle coordinates and refit the moments."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 import shlex
 import sys
@@ -19,7 +20,7 @@ def main():
     parser.add_argument("--remove", type=int, default=1)
     parser.add_argument("--trials", type=int, default=2)
     args = parser.parse_args()
-    rule = json.loads(args.source.read_text())
+    rule = unpack_rule(json.loads(args.source.read_text()))
     points = np.asarray(rule["nodes"])
     weights = np.asarray(rule["weights"])
     origin = np.max(abs(points), axis=1) < 1e-12
@@ -64,7 +65,7 @@ def main():
                     residual_reported=sq.monomial_residual(degree, nodes, weights_out),
                     reproduce=dict(script="code/square_merge_c4.py", seed=0,
                                    command=shlex.join(["python", "code/square_merge_c4.py", *sys.argv[1:]])))
-        args.out.write_text(json.dumps(rule, indent=2) + "\n")
+        args.out.write_text(dumps_rule(rule).rstrip("\n") + "\n")
         return
     raise SystemExit("No PI solution found")
 

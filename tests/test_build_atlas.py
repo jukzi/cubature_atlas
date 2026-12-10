@@ -76,8 +76,8 @@ class BuildAtlasTests(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "rule.json")
-            raw = json.dumps({"domain": "interval", "degree": 1, "quality": "PI",
-                              "nodes": [[0]], "weights": [2]})
+            raw = json.dumps({"domain": "interval", "dimension": 1, "degree": 1, "quality": "PI",
+                              "nodes": [[0, 2]]})
             with open(path, "w", encoding="utf8") as fh:
                 fh.write(raw)
             proof = {"sha": build_atlas.content_sha(raw), "ok_stored": True, "ok_exist": True,
@@ -95,6 +95,38 @@ class BuildAtlasTests(unittest.TestCase):
             self.assertEqual(r["_minw"], 2.0)
             self.assertEqual(r["_q"], "PI")
             self.assertNotIn("_res", r)
+
+    def test_cached_symmetry_requires_matching_proof_checksum(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "rule.json")
+            raw = json.dumps({"domain": "interval", "dimension": 1, "degree": 1, "quality": "PI", "nodes": [[0, 2]]})
+            with open(path, "w", encoding="utf8") as fh:
+                fh.write(raw)
+            rule = {"_path": path, "_sha": build_atlas.content_sha(raw), "domain": "interval", "quality": "PI", "nodes": [[0]], "weights": [2]}
+            proof = {"sha": rule["_sha"], "ok_stored": True, "ok_exist": True,
+                     "exist": {"quality_proved": "PI"}, "numerical_symmetry": {"name": "C2", "order": 2}}
+            proof_path = os.path.splitext(path)[0] + ".proof"
+            def attach(candidate):
+                with open(proof_path, "w", encoding="utf8") as fh:
+                    json.dump(candidate, fh)
+                r = dict(rule)
+                build_atlas.attach_interval_proofs([{"rules": [r]}])
+                return r
+            self.assertEqual(attach(proof)["_sym"], ["C2", 2])
+            missing = dict(proof); missing.pop("numerical_symmetry")
+            self.assertNotIn("_sym", attach(missing))
+            bad = dict(proof, numerical_symmetry={"name": "C2", "order": True})
+            self.assertNotIn("_sym", attach(bad))
+            build_atlas.errors.clear()
+            self.assertNotIn("_sym", attach(dict(proof, sha="stale")))
+            build_atlas.errors.clear()
+
+    def test_proof_generator_records_numerical_symmetry(self):
+        import verify_rigorous
+        path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "interval", "CA-C1-01-1-PI-MPC.json")
+        result = verify_rigorous.check_rule(path)
+        self.assertEqual(result["numerical_symmetry"], {"name": "C2", "order": 2})
 
     def test_parallel_and_sequential_rule_checking_agree(self):
         fams1 = build_atlas.load_families()

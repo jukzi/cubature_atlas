@@ -14,7 +14,9 @@ diagonal mirror planes and all 3-fold and 2-fold axes.
 
 import argparse
 import json
+from rule_io import dumps_rule
 import math
+import os
 import shlex
 import sys
 import time
@@ -373,78 +375,121 @@ def bcc_td_start(n, extra_unk=2, pnorm=12.0, r0_fac=0.35, eps_td=0.04, shift=0.0
     #     So 0 <= x < y < |z| (with z > 0 if x == 0? Check: (0, y, -z) -> (-0, -y, -z) no,
     #     (0, y, -z) -> (0, y, z) requires (-1,1,-1)? No, det=+1 (x,-y,-z) maps (0,y,-z)->(0,-y,z)
     #     and (-x,-y,z) maps (0,-y,z)->(0,y,z)! YES! So for x=0, z>0 is enough!)
-    # To be 100% bug-free, just deduplicate canonical Td reps using TD_MATS!
-    vals = []
-    for sub in (shift, shift + 0.5):
-        for k in range(-L, L + 1):
-            vals.append(k + sub)
-    vals = sorted(set(vals))
-    # Build points in 0 <= x <= y, |z| <= L, and deduplicate by canonical min-tuple over TD_MATS
     orbs = []
-    seen = set()
-    # Restrict search box by sorted coords: every Td orbit has a point with x >= 0, y >= x, |z| >= y
-    for i_idx, x in enumerate(vals):
-        if x < -1e-9:
-            continue
-        for j_idx in range(i_idx, len(vals)):
-            y = vals[j_idx]
-            if y < x - 1e-9:
+    if abs(shift) < 1e-12:
+        L = int(math.ceil((target_u / 2.0) ** (1.0 / 3.0))) + 3
+        for sub in (0.0, 0.5):
+            k_min = int(math.floor(-L - sub))
+            k_max = int(math.ceil(L - sub))
+            all_v = [
+                round(k + sub, 6)
+                for k in range(k_min, k_max + 1)
+                if -L - 1e-9 <= k + sub <= L + 1e-9
+            ]
+            pos_v = [v for v in all_v if v >= -1e-9]
+            for i_idx, x in enumerate(pos_v):
+                for j_idx in range(i_idx, len(pos_v)):
+                    y = pos_v[j_idx]
+                    for z in all_v:
+                        az = abs(z)
+                        if az < y - 1e-9:
+                            continue
+                        if x < 1e-9 and z < -1e-9:
+                            continue
+                        if x < 1e-9 and y < 1e-9 and az < 1e-9:
+                            sz, dof, rep = 1, 1, (0.0, 0.0, 0.0)
+                        elif abs(x - y) < 1e-9 and abs(y - az) < 1e-9:
+                            tval = x if z > 0 else -x
+                            sz, dof, rep = 4, 2, (tval, tval, tval)
+                        elif x < 1e-9 and y < 1e-9 and z > 1e-9:
+                            sz, dof, rep = 6, 2, (0.0, 0.0, z)
+                        elif abs(x - y) < 1e-9:
+                            sz, dof, rep = 12, 3, (x, x, z)
+                        elif abs(y - az) < 1e-9:
+                            sz, dof, rep = 12, 3, (y, y, x if z > 0 else -x)
+                        else:
+                            sz, dof, rep = 24, 4, (x, y, z)
+                        r_inf = max(abs(rep[0]), abs(rep[1]), abs(rep[2]))
+                        if pnorm > 0:
+                            rp = (
+                                abs(rep[0]) ** pnorm
+                                + abs(rep[1]) ** pnorm
+                                + abs(rep[2]) ** pnorm
+                            ) ** (1.0 / pnorm)
+                        else:
+                            rp = r_inf
+                        r2 = rep[0] ** 2 + rep[1] ** 2 + rep[2] ** 2
+                        orbs.append((round(rp, 7), round(r2, 7), sz, dof, rep))
+    else:
+        vals = []
+        for sub in (shift, shift + 0.5):
+            for k in range(-L, L + 1):
+                vals.append(k + sub)
+        vals = sorted(set(vals))
+        seen = set()
+        for i_idx, x in enumerate(vals):
+            if x < -1e-9:
                 continue
-            for z in vals:
-                if abs(z) < y - 1e-9:
+            for j_idx in range(i_idx, len(vals)):
+                y = vals[j_idx]
+                if y < x - 1e-9:
                     continue
-                if x < 1e-9 and z < -1e-9:
-                    continue
-                # Check if same sublattice (either both integer+shift or both integer+shift+0.5)
-                rx = round((x - shift) * 2) % 2
-                ry = round((y - shift) * 2) % 2
-                rz = round((z - shift) * 2) % 2
-                if not (rx == ry == rz):
-                    continue
-                p = (round(x, 6), round(y, 6), round(z, 6))
-                # Canonical key = min over TD_MATS
-                imgs = set()
-                for m in TD_MATS:
-                    q = (
-                        round(m[0][0]*p[0] + m[0][1]*p[1] + m[0][2]*p[2], 6),
-                        round(m[1][0]*p[0] + m[1][1]*p[1] + m[1][2]*p[2], 6),
-                        round(m[2][0]*p[0] + m[2][1]*p[1] + m[2][2]*p[2], 6),
-                    )
-                    imgs.add(q)
-                ckey = min(imgs)
-                if ckey in seen:
-                    continue
-                seen.add(ckey)
-                sz = len(imgs)
-                dof = {1: 1, 4: 2, 6: 2, 12: 3, 24: 4}[sz]
-                # Pick standard rep for each orbit type
-                rep = None
-                if sz == 1:
-                    rep = (0.0, 0.0, 0.0)
-                elif sz == 4:
-                    for q in imgs:
-                        if abs(q[0] - q[1]) < 1e-6 and abs(q[1] - q[2]) < 1e-6:
-                            rep = q
-                            break
-                elif sz == 6:
-                    for q in imgs:
-                        if abs(q[0]) < 1e-6 and abs(q[1]) < 1e-6 and q[2] > 0:
-                            rep = q
-                            break
-                elif sz == 12:
-                    for q in imgs:
-                        if abs(q[0] - q[1]) < 1e-6 and q[0] > 0:
-                            rep = q
-                            break
-                else:
-                    rep = p
-                r_inf = max(abs(rep[0]), abs(rep[1]), abs(rep[2]))
-                if pnorm > 0:
-                    rp = (abs(rep[0])**pnorm + abs(rep[1])**pnorm + abs(rep[2])**pnorm) ** (1.0 / pnorm)
-                else:
-                    rp = r_inf
-                r2 = rep[0]**2 + rep[1]**2 + rep[2]**2
-                orbs.append((round(rp, 7), round(r2, 7), sz, dof, rep))
+                for z in vals:
+                    if abs(z) < y - 1e-9:
+                        continue
+                    if x < 1e-9 and z < -1e-9:
+                        continue
+                    rx = round((x - shift) * 2) % 2
+                    ry = round((y - shift) * 2) % 2
+                    rz = round((z - shift) * 2) % 2
+                    if not (rx == ry == rz):
+                        continue
+                    p = (round(x, 6), round(y, 6), round(z, 6))
+                    imgs = set()
+                    for m in TD_MATS:
+                        q = (
+                            round(m[0][0] * p[0] + m[0][1] * p[1] + m[0][2] * p[2], 6),
+                            round(m[1][0] * p[0] + m[1][1] * p[1] + m[1][2] * p[2], 6),
+                            round(m[2][0] * p[0] + m[2][1] * p[1] + m[2][2] * p[2], 6),
+                        )
+                        imgs.add(q)
+                    ckey = min(imgs)
+                    if ckey in seen:
+                        continue
+                    seen.add(ckey)
+                    sz = len(imgs)
+                    dof = {1: 1, 4: 2, 6: 2, 12: 3, 24: 4}[sz]
+                    rep = None
+                    if sz == 1:
+                        rep = (0.0, 0.0, 0.0)
+                    elif sz == 4:
+                        for q in imgs:
+                            if abs(q[0] - q[1]) < 1e-6 and abs(q[1] - q[2]) < 1e-6:
+                                rep = q
+                                break
+                    elif sz == 6:
+                        for q in imgs:
+                            if abs(q[0]) < 1e-6 and abs(q[1]) < 1e-6 and q[2] > 0:
+                                rep = q
+                                break
+                    elif sz == 12:
+                        for q in imgs:
+                            if abs(q[0] - q[1]) < 1e-6 and q[0] > 0:
+                                rep = q
+                                break
+                    else:
+                        rep = p
+                    r_inf = max(abs(rep[0]), abs(rep[1]), abs(rep[2]))
+                    if pnorm > 0:
+                        rp = (
+                            abs(rep[0]) ** pnorm
+                            + abs(rep[1]) ** pnorm
+                            + abs(rep[2]) ** pnorm
+                        ) ** (1.0 / pnorm)
+                    else:
+                        rp = r_inf
+                    r2 = rep[0] ** 2 + rep[1] ** 2 + rep[2] ** 2
+                    orbs.append((round(rp, 7), round(r2, 7), sz, dof, rep))
 
     orbs.sort()
     has_centre = False
@@ -753,6 +798,472 @@ def solve_td_plain(
     )
 
 
+def varpro_weights(B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc, reg=1e-4):
+    """Solve regularized least squares for initial orbit weights around equilibrium."""
+    cols = []
+    if xg.size:
+        V, _, _, _ = B.eval_gen_grad(xg, yg, zg)
+        cols.append(24.0 * V)
+    if xa.size:
+        V, _, _ = B.eval_plane_grad(xa, zb)
+        cols.append(12.0 * V)
+    if t4.size:
+        cols.append(4.0 * B.eval_ax3_values(t4))
+    if t6.size:
+        cols.append(6.0 * B.eval_ax2_values(t6))
+    if hc:
+        cols.append(B.v_origin[:, None])
+    A = np.hstack(cols)
+    tail = np.array([wc]) if hc else np.array([])
+    w0 = np.concatenate([wg, w12, w4, w6, tail])
+    AtA = A.T @ A + reg * np.eye(A.shape[1])
+    w_vp = np.linalg.solve(AtA, A.T @ B.rhs + reg * w0)
+    w_vp = np.maximum(w_vp, 0.1 * w0)
+    o = 0
+    wg = w_vp[o:o + xg.size]
+    o += xg.size
+    w12 = w_vp[o:o + xa.size]
+    o += xa.size
+    w4 = w_vp[o:o + t4.size]
+    o += t4.size
+    w6 = w_vp[o:o + t6.size]
+    o += t6.size
+    if hc:
+        wc = float(w_vp[o])
+    return wg, w12, w4, w6, wc
+
+
+def pull_td_manifold(
+    B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+    steps=40, margin=3e-4, target_bdist=5e-5, step_max=3e-3,
+):
+    """Slide an exact Td solution along ker(J) into (-1, 1)^3 using soft-L_inf minimax steps."""
+    ng = xg.size
+    np_ = xa.size
+    n4 = t4.size
+    n6 = t6.size
+    nc = int(hc)
+    parts = [
+        xg, yg, zg, np.sqrt(wg),
+        xa, zb, np.sqrt(w12),
+        t4, np.sqrt(w4),
+        t6, np.sqrt(w6),
+    ]
+    if nc:
+        parts.append(np.array([np.sqrt(wc)]))
+    q = np.concatenate(parts)
+
+    def unpack(vec):
+        o = 0
+        xg_ = vec[o:o + ng]
+        o += ng
+        yg_ = vec[o:o + ng]
+        o += ng
+        zg_ = vec[o:o + ng]
+        o += ng
+        vg_ = vec[o:o + ng]
+        o += ng
+        xa_ = vec[o:o + np_]
+        o += np_
+        zb_ = vec[o:o + np_]
+        o += np_
+        v12_ = vec[o:o + np_]
+        o += np_
+        t4_ = vec[o:o + n4]
+        o += n4
+        v4_ = vec[o:o + n4]
+        o += n4
+        t6_ = vec[o:o + n6]
+        o += n6
+        v6_ = vec[o:o + n6]
+        o += n6
+        vc_ = float(vec[o]) if nc else 0.0
+        return xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_
+
+    def eval_r(vec):
+        xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack(vec)
+        r = -B.rhs.copy()
+        if ng:
+            V, _, _, _ = B.eval_gen_grad(xg_, yg_, zg_)
+            r += V @ (24.0 * vg_ ** 2)
+        if np_:
+            V, _, _ = B.eval_plane_grad(xa_, zb_)
+            r += V @ (12.0 * v12_ ** 2)
+        if n4:
+            r += B.eval_ax3_values(t4_) @ (4.0 * v4_ ** 2)
+        if n6:
+            r += B.eval_ax2_values(t6_) @ (6.0 * v6_ ** 2)
+        if nc:
+            r += (vc_ ** 2) * B.v_origin
+        return r
+
+    def eval_rJ(vec):
+        xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack(vec)
+        J = np.empty((B.M, vec.size))
+        r = -B.rhs.copy()
+        o = 0
+        if ng:
+            V, Vx, Vy, Vz = B.eval_gen_grad(xg_, yg_, zg_)
+            w24 = 24.0 * vg_ ** 2
+            r += V @ w24
+            J[:, o:o + ng] = Vx * w24
+            o += ng
+            J[:, o:o + ng] = Vy * w24
+            o += ng
+            J[:, o:o + ng] = Vz * w24
+            o += ng
+            J[:, o:o + ng] = V * (48.0 * vg_)
+            o += ng
+        if np_:
+            V, Va, Vb = B.eval_plane_grad(xa_, zb_)
+            w12_ = 12.0 * v12_ ** 2
+            r += V @ w12_
+            J[:, o:o + np_] = Va * w12_
+            o += np_
+            J[:, o:o + np_] = Vb * w12_
+            o += np_
+            J[:, o:o + np_] = V * (24.0 * v12_)
+            o += np_
+        if n4:
+            V, Vt = B.eval_ax3_grad(t4_)
+            w4_ = 4.0 * v4_ ** 2
+            r += V @ w4_
+            J[:, o:o + n4] = Vt * w4_
+            o += n4
+            J[:, o:o + n4] = V * (8.0 * v4_)
+            o += n4
+        if n6:
+            V, Vt = B.eval_ax2_grad(t6_)
+            w6_ = 6.0 * v6_ ** 2
+            r += V @ w6_
+            J[:, o:o + n6] = Vt * w6_
+            o += n6
+            J[:, o:o + n6] = V * (12.0 * v6_)
+            o += n6
+        if nc:
+            r += (vc_ ** 2) * B.v_origin
+            J[:, o] = (2.0 * vc_) * B.v_origin
+        return r, J
+
+    def bounds_info(vec):
+        xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack(vec)
+        nodes, weights = expand_td(
+            xg_, yg_, zg_, vg_ ** 2,
+            xa_, zb_, v12_ ** 2,
+            t4_, v4_ ** 2,
+            t6_, v6_ ** 2,
+            hc, vc_ ** 2,
+        )
+        return float(1.0 - np.abs(nodes).max()), float(weights.min())
+
+    coord_slices = [
+        (0, ng),
+        (ng, 2 * ng),
+        (2 * ng, 3 * ng),
+        (4 * ng, 4 * ng + np_),
+        (4 * ng + np_, 4 * ng + 2 * np_),
+        (4 * ng + 3 * np_, 4 * ng + 3 * np_ + n4),
+        (4 * ng + 3 * np_ + 2 * n4, 4 * ng + 3 * np_ + 2 * n4 + n6),
+    ]
+    b_tar = 1.0 - margin
+    used = 0
+    for _ in range(steps):
+        used += 1
+        r, J = eval_rJ(q)
+        rn = float(np.linalg.norm(r))
+        bdist, min_w = bounds_info(q)
+        if rn < 1e-13 and bdist >= target_bdist and min_w > 0.0:
+            break
+        G = J @ J.T
+        G[np.diag_indices_from(G)] += 1e-14
+        cf = cho_factor(G, lower=True, overwrite_a=True, check_finite=False)
+        dq_corr = J.T @ cho_solve(cf, -r, check_finite=False)
+        if rn > 1e-6:
+            alpha = 1.0
+            for _ in range(8):
+                q_try = q + alpha * dq_corr
+                if float(np.linalg.norm(eval_r(q_try))) < rn:
+                    q = q_try
+                    break
+                alpha *= 0.5
+            continue
+        max_abs = 1.0 - bdist
+        g = np.zeros_like(q)
+        for lo, hi in coord_slices:
+            c = q[lo:hi]
+            ac = np.abs(c)
+            mask = ac > max(b_tar, max_abs - 5e-4)
+            if np.any(mask):
+                g[lo:hi][mask] = -np.sign(c[mask]) * np.exp(5e4 * (ac[mask] - max_abs))
+        if float(np.linalg.norm(g)) == 0.0:
+            q = q + dq_corr
+            continue
+        d_null = g - J.T @ cho_solve(cf, J @ g, check_finite=False)
+        max_d = float(np.max(np.abs(d_null)))
+        if max_d < 1e-15:
+            break
+        best_q = None
+        step_scale = step_max / max_d
+        for factor in (1.0, 0.5, 0.25, 0.1, 0.05, 0.01):
+            q_try = q + dq_corr + (factor * step_scale) * d_null
+            rn2 = float(np.linalg.norm(eval_r(q_try)))
+            bd2, mw2 = bounds_info(q_try)
+            if rn2 < 5e-3 and bd2 > bdist and mw2 > 0.0:
+                best_q = q_try
+                break
+        if best_q is None:
+            step_max *= 0.5
+            if step_max < 1e-6:
+                break
+            continue
+        q = best_q
+
+    for _ in range(5):
+        r, J = eval_rJ(q)
+        rn = float(np.linalg.norm(r))
+        if rn < 1e-13:
+            break
+        G = J @ J.T
+        G[np.diag_indices_from(G)] += 1e-14
+        cf = cho_factor(G, lower=True, overwrite_a=True, check_finite=False)
+        q = q + J.T @ cho_solve(cf, -r, check_finite=False)
+
+    rn = float(np.linalg.norm(eval_r(q)))
+    xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack(q)
+    return (
+        rn, used,
+        xg_, yg_, zg_, vg_ ** 2,
+        xa_, zb_, v12_ ** 2,
+        t4_, v4_ ** 2,
+        t6_, v6_ ** 2,
+        vc_ ** 2,
+    )
+
+
+def prune_td_orbits(
+    B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc, target_n
+):
+    """Eliminate generic 24-orbits along ker(J) until N <= target_n."""
+    ng = xg.size
+    np_ = xa.size
+    n4 = t4.size
+    n6 = t6.size
+    nc = int(hc)
+
+    def pack(xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_):
+        parts = [xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_]
+        if nc:
+            parts.append(np.array([vc_]))
+        return np.concatenate(parts)
+
+    def unpack(vec, cur_ng):
+        o = 0
+        xg_ = vec[o:o + cur_ng]
+        o += cur_ng
+        yg_ = vec[o:o + cur_ng]
+        o += cur_ng
+        zg_ = vec[o:o + cur_ng]
+        o += cur_ng
+        vg_ = vec[o:o + cur_ng]
+        o += cur_ng
+        xa_ = vec[o:o + np_]
+        o += np_
+        zb_ = vec[o:o + np_]
+        o += np_
+        v12_ = vec[o:o + np_]
+        o += np_
+        t4_ = vec[o:o + n4]
+        o += n4
+        v4_ = vec[o:o + n4]
+        o += n4
+        t6_ = vec[o:o + n6]
+        o += n6
+        v6_ = vec[o:o + n6]
+        o += n6
+        vc_ = float(vec[o]) if nc else 0.0
+        return xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_
+
+    def eval_r(vec, cur_ng):
+        xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack(vec, cur_ng)
+        r = -B.rhs.copy()
+        if cur_ng:
+            V, _, _, _ = B.eval_gen_grad(xg_, yg_, zg_)
+            r += V @ (24.0 * vg_ ** 2)
+        if np_:
+            V, _, _ = B.eval_plane_grad(xa_, zb_)
+            r += V @ (12.0 * v12_ ** 2)
+        if n4:
+            r += B.eval_ax3_values(t4_) @ (4.0 * v4_ ** 2)
+        if n6:
+            r += B.eval_ax2_values(t6_) @ (6.0 * v6_ ** 2)
+        if nc:
+            r += (vc_ ** 2) * B.v_origin
+        return r
+
+    def eval_rJ(vec, cur_ng):
+        xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack(vec, cur_ng)
+        J = np.empty((B.M, vec.size))
+        r = -B.rhs.copy()
+        o = 0
+        if cur_ng:
+            V, Vx, Vy, Vz = B.eval_gen_grad(xg_, yg_, zg_)
+            w24 = 24.0 * vg_ ** 2
+            r += V @ w24
+            J[:, o:o + cur_ng] = Vx * w24
+            o += cur_ng
+            J[:, o:o + cur_ng] = Vy * w24
+            o += cur_ng
+            J[:, o:o + cur_ng] = Vz * w24
+            o += cur_ng
+            J[:, o:o + cur_ng] = V * (48.0 * vg_)
+            o += cur_ng
+        if np_:
+            V, Va, Vb = B.eval_plane_grad(xa_, zb_)
+            w12_ = 12.0 * v12_ ** 2
+            r += V @ w12_
+            J[:, o:o + np_] = Va * w12_
+            o += np_
+            J[:, o:o + np_] = Vb * w12_
+            o += np_
+            J[:, o:o + np_] = V * (24.0 * v12_)
+            o += np_
+        if n4:
+            V, Vt = B.eval_ax3_grad(t4_)
+            w4_ = 4.0 * v4_ ** 2
+            r += V @ w4_
+            J[:, o:o + n4] = Vt * w4_
+            o += n4
+            J[:, o:o + n4] = V * (8.0 * v4_)
+            o += n4
+        if n6:
+            V, Vt = B.eval_ax2_grad(t6_)
+            w6_ = 6.0 * v6_ ** 2
+            r += V @ w6_
+            J[:, o:o + n6] = Vt * w6_
+            o += n6
+            J[:, o:o + n6] = V * (12.0 * v6_)
+            o += n6
+        if nc:
+            r += (vc_ ** 2) * B.v_origin
+            J[:, o] = (2.0 * vc_) * B.v_origin
+        return r, J
+
+    q = pack(
+        xg, yg, zg, np.sqrt(wg),
+        xa, zb, np.sqrt(w12),
+        t4, np.sqrt(w4),
+        t6, np.sqrt(w6),
+        math.sqrt(wc) if nc else 0.0,
+    )
+    N = 24 * ng + 12 * np_ + 4 * n4 + 6 * n6 + nc
+    while N > target_n and q.size - 4 > B.M and ng > 0:
+        r, J = eval_rJ(q, ng)
+        G = J @ J.T
+        G[np.diag_indices_from(G)] += 1e-14
+        cf = cho_factor(G, lower=True, overwrite_a=True, check_finite=False)
+        vg = q[3 * ng:4 * ng]
+        cand = np.argsort(np.abs(vg))[:min(40, ng)]
+        scored = []
+        for idx in cand:
+            col = 3 * ng + int(idx)
+            e_col = J[:, col]
+            proj = float(e_col @ cho_solve(cf, e_col, check_finite=False))
+            null_frac = max(0.0, 1.0 - proj)
+            scored.append((null_frac / (abs(float(vg[idx])) + 1e-12), int(idx)))
+        scored.sort(reverse=True)
+        pruned = False
+        for _, idx in scored[:6]:
+            q_work = q.copy()
+            col = 3 * ng + idx
+            ok = True
+            for _ in range(50):
+                v_cur = float(q_work[col])
+                if abs(v_cur) < 1e-3:
+                    break
+                r_w, J_w = eval_rJ(q_work, ng)
+                rn = float(np.linalg.norm(r_w))
+                G_w = J_w @ J_w.T
+                G_w[np.diag_indices_from(G_w)] += 1e-14
+                cf_w = cho_factor(G_w, lower=True, overwrite_a=True, check_finite=False)
+                dq_corr = J_w.T @ cho_solve(cf_w, -r_w, check_finite=False)
+                if rn > 1e-6:
+                    q_work = q_work + dq_corr
+                    continue
+                sgn = 1.0 if v_cur >= 0.0 else -1.0
+                g = np.zeros_like(q_work)
+                g[col] = -sgn
+                d_null = g - J_w.T @ cho_solve(cf_w, -sgn * J_w[:, col], check_finite=False)
+                dv = float(d_null[col])
+                if abs(dv) < 1e-12:
+                    ok = False
+                    break
+                alpha_zero = -v_cur / dv
+                if alpha_zero <= 0.0:
+                    ok = False
+                    break
+                accepted = False
+                for frac in (1.0, 0.5, 0.25, 0.125, 0.05, 0.02):
+                    q_try = q_work + dq_corr + (frac * alpha_zero) * d_null
+                    if float(np.max(np.abs(q_try[:3 * ng]))) > 1.2:
+                        continue
+                    rn2 = float(np.linalg.norm(eval_r(q_try, ng)))
+                    if rn2 < 5e-3 and abs(float(q_try[col])) < abs(v_cur):
+                        q_work = q_try
+                        accepted = True
+                        break
+                if not accepted:
+                    ok = False
+                    break
+            if not ok or abs(float(q_work[col])) > 2e-3:
+                continue
+            xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack(q_work, ng)
+            keep = np.ones(ng, dtype=bool)
+            keep[idx] = False
+            ng_new = ng - 1
+            q_new = pack(
+                xg_[keep], yg_[keep], zg_[keep], vg_[keep],
+                xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_,
+            )
+            rn_new = 1.0
+            for _ in range(6):
+                r_n, J_n = eval_rJ(q_new, ng_new)
+                rn_new = float(np.linalg.norm(r_n))
+                if rn_new < 1e-13:
+                    break
+                G_n = J_n @ J_n.T
+                G_n[np.diag_indices_from(G_n)] += 1e-14
+                cf_n = cho_factor(G_n, lower=True, overwrite_a=True, check_finite=False)
+                dq_n = J_n.T @ cho_solve(cf_n, -r_n, check_finite=False)
+                alpha = 1.0
+                for _ in range(8):
+                    q_try = q_new + alpha * dq_n
+                    rn2 = float(np.linalg.norm(eval_r(q_try, ng_new)))
+                    if rn2 < rn_new:
+                        q_new = q_try
+                        rn_new = rn2
+                        break
+                    alpha *= 0.5
+            if rn_new <= 1e-11:
+                q = q_new
+                ng = ng_new
+                N = 24 * ng + 12 * np_ + 4 * n4 + 6 * n6 + nc
+                pruned = True
+                break
+        if not pruned:
+            break
+
+    rn = float(np.linalg.norm(eval_r(q, ng)))
+    xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack(q, ng)
+    return (
+        rn,
+        xg_, yg_, zg_, vg_ ** 2,
+        xa_, zb_, v12_ ** 2,
+        t4_, v4_ ** 2,
+        t6_, v6_ ** 2,
+        vc_ ** 2,
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--degree", type=int, required=True)
@@ -767,36 +1278,79 @@ def main():
     ap.add_argument("--geo-tau", type=float, default=0.05)
     ap.add_argument("--pull-margin", type=float, default=5e-4)
     ap.add_argument("--pull-steps", type=int, default=60)
+    ap.add_argument("--pull-mode", choices=("hinge", "manifold"), default="hinge")
+    ap.add_argument("--prune-below-z", action="store_true")
+    ap.add_argument("--varpro", action="store_true")
+    ap.add_argument("--resume", default="")
+    ap.add_argument("--save-ckpt", default="")
     ap.add_argument("--out", default="")
     a = ap.parse_args()
 
     t0 = time.time()
-    (
-        B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc, npts
-    ) = bcc_td_start(a.degree, a.extra_unk, a.pnorm, a.r0, a.eps, a.shift)
+    if a.resume and os.path.exists(a.resume):
+        d = np.load(a.resume)
+        B = CubeTdBasis(a.degree)
+        xg, yg, zg, wg = d["xg"], d["yg"], d["zg"], d["wg"]
+        xa, zb, w12 = d["xa"], d["zb"], d["w12"]
+        t4, w4, t6, w6 = d["t4"], d["w4"], d["t6"], d["w6"]
+        hc, wc = bool(d["hc"]), float(d["wc"])
+    else:
+        (
+            B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc, _
+        ) = bcc_td_start(a.degree, a.extra_unk, a.pnorm, a.r0, a.eps, a.shift)
+        if a.varpro:
+            wg, w12, w4, w6, wc = varpro_weights(
+                B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc
+            )
     U = 4 * xg.size + 3 * xa.size + 2 * t4.size + 2 * t6.size + int(hc)
     r0_val, res, used, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = solve_td_plain(
         B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
         steps=a.steps, win=a.win, lam0=a.lam0, geo_tau=a.geo_tau,
     )
+    if a.save_ckpt:
+        np.savez(
+            a.save_ckpt,
+            xg=xg, yg=yg, zg=zg, wg=wg,
+            xa=xa, zb=zb, w12=w12,
+            t4=t4, w4=w4, t6=t6, w6=w6,
+            hc=int(hc), wc=wc,
+        )
+    if a.prune_below_z and res < 1e-11:
+        z_bound = math.ceil(math.comb(a.degree + 3, 3) / 4)
+        (
+            res, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc
+        ) = prune_td_orbits(
+            B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+            target_n=z_bound - 10,
+        )
     nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
     mx = float(np.abs(nodes).max())
     if res < 1e-11 and mx >= 1.0 - a.pull_margin and a.pull_steps > 0:
-        _, res, it2, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = solve_td_plain(
-            B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
-            steps=a.pull_steps, win=a.win, lam0=1e-3, geo_tau=0.0,
-            pull_b=1.0 - a.pull_margin, pull_wt=2.0,
-        )
-        used += it2
-        nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
-        mx = float(np.abs(nodes).max())
-        if mx < 1.0 - 1e-7:
-            _, res, it3, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = solve_td_plain(
+        if a.pull_mode == "manifold":
+            (
+                res, it2, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc
+            ) = pull_td_manifold(
                 B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
-                steps=50, win=20, lam0=1e-1, geo_tau=0.0, xmax=1.0 - 1e-8,
+                steps=a.pull_steps, margin=a.pull_margin,
             )
-            used += it3
+            used += it2
             nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
+        else:
+            _, res, it2, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = solve_td_plain(
+                B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+                steps=a.pull_steps, win=a.win, lam0=1e-3, geo_tau=0.0,
+                pull_b=1.0 - a.pull_margin, pull_wt=2.0,
+            )
+            used += it2
+            nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
+            mx = float(np.abs(nodes).max())
+            if mx < 1.0 - 1e-7:
+                _, res, it3, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = solve_td_plain(
+                    B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+                    steps=50, win=20, lam0=1e-1, geo_tau=0.0, xmax=1.0 - 1e-8,
+                )
+                used += it3
+                nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
     bdist = float(1.0 - np.abs(nodes).max())
     min_w = float(weights.min())
     dt = time.time() - t0
@@ -834,7 +1388,7 @@ def main():
             "weights": weights.tolist(),
         }
         with open(a.out, "w", encoding="utf-8") as f:
-            json.dump(rule, f, indent=2)
+            f.write(dumps_rule(rule))
         print(f"WROTE {a.out}", flush=True)
 
 

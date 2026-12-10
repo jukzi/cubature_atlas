@@ -1,6 +1,7 @@
 """Merge the closest two distinct three-point orbits in normalized barycentric angles."""
 import argparse
 import json
+from rule_io import dumps_rule
 import subprocess
 import sys
 from pathlib import Path
@@ -50,7 +51,7 @@ def merge(source):
                                  command=f"OPENBLAS_NUM_THREADS=1 python code/merge_near_triangle_orbits.py {source}"),
                   nodes=np.asarray(xy).tolist(), weights=np.asarray(w).tolist())
     out = Path("rules") / result["family"] / "triangle" / (name + ".json")
-    out.write_text(json.dumps(result, indent=2) + "\n")
+    out.write_text(dumps_rule(result).rstrip("\n") + "\n")
     subprocess.run([sys.executable, "tools/verify_rigorous.py", "--strict", "--save", str(out)], check=True)
 
 

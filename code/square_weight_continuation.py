@@ -1,6 +1,7 @@
 """Find square rules by continuing one weight to zero in Legendre moments."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 import shlex
 import sys
@@ -60,7 +61,7 @@ def main():
     args = parser.parse_args()
 
     if args.start.suffix == ".json":
-        rule = json.loads(args.start.read_text())
+        rule = unpack_rule(json.loads(args.start.read_text()))
         start = np.c_[rule["nodes"], rule["weights"]]
     else:
         start = np.load(args.start)

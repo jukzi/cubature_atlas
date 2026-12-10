@@ -137,6 +137,8 @@ class GenericCubatureTests(unittest.TestCase):
             self.assertEqual(record["domain"], "triangle")
             self.assertEqual(record["degree"], 7)
             self.assertEqual(record["points"], 12)
+            self.assertNotIn("weights", record)
+            self.assertTrue(all(len(row) == 3 for row in record["nodes"]))
             self.assertEqual(record["quality"], "PI")
             self.assertLess(record["residual_reported"], 1e-13)
             self.assertIn("seed", record["reproduce"])

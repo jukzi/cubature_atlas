@@ -70,6 +70,22 @@ class PagesTests(unittest.TestCase):
                 self.assertTrue((dest / "rule-images" / "CA-T2-03-4-PI-MPC_light.png").is_file())
                 self.assertFalse((dest / "rule-images" / "evil.js").exists())
 
+    def test_preview_prefers_gzip_and_accepts_legacy_json(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("data/pts-cube.json", "old")
+            z.writestr("data/pts-cube.json.gz", "compressed")
+            z.writestr("data/pts-square.json", "legacy")
+        def download(*args, stdout, **kwargs):
+            stdout.write(buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "preview"
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p.subprocess, "run", side_effect=download):
+                self.assertEqual(p.extract({"id": 1}, dest, 10000, preview=True), 16)
+                self.assertEqual((dest / "data/pts-cube.json.gz").read_text(), "compressed")
+                self.assertFalse((dest / "data/pts-cube.json").exists())
+                self.assertEqual((dest / "data/pts-square.json").read_text(), "legacy")
+
     def test_load_rule_images_manifest_validates_entries(self):
         import json
         with tempfile.TemporaryDirectory() as tmp:
@@ -149,7 +165,10 @@ class PagesTests(unittest.TestCase):
                 p.comment(manifest)
             posts = [c for c in calls if "-X" in c[1] and "POST" in c[1]]
             self.assertEqual(len(posts), 2)
+            versioned_preview = "https://example.github.io/atlas/pr-preview/pr-42/?v=aaaaaaa11111"
+            self.assertIn("[Live preview](" + versioned_preview + ")", posts[0][1][-1])
             img_post_body = posts[1][1][-1]
+            self.assertIn("[Live preview](" + versioned_preview + ")", img_post_body)
             self.assertIn(p.RULE_IMAGES_MARKER, img_post_body)
             self.assertIn("CA-T2-03-4-PI-MPC_light.png?v=aaaaaaa11111", img_post_body)
             self.assertIn("CA-T2-03-4-PI-MPC_dark.png?v=aaaaaaa11111", img_post_body)
@@ -178,6 +197,8 @@ class PagesTests(unittest.TestCase):
             patches = [c for c in calls if "-X" in c[1] and "PATCH" in c[1]]
             self.assertEqual(len(patches), 2)
             self.assertEqual(patches[1][0], "repos/owner/repo/issues/comments/11")
+            for _, args in patches:
+                self.assertIn("[Live preview](https://example.github.io/atlas/pr-preview/pr-42/?v=bbbbbbb22222)", args[-1])
             self.assertIn("?v=bbbbbbb22222", patches[1][1][-1])
 
             # 3. PR updated with no remaining proposed rules -> DELETE rule images comment.

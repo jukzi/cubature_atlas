@@ -1,0 +1,83 @@
+"""Read and write atlas rule JSON with one coordinate-and-weight row per node.
+
+The file format has no separate weights array.  In Python the numerical tools
+can continue to work with separate arrays returned by ``unpack_rule``.
+"""
+import hashlib
+import json
+from pathlib import Path
+
+
+class _Number(str):
+    """An original JSON number, kept as a token rather than rounded to float."""
+
+
+def unpack_rule(data):
+    if 'weights' in data:
+        raise ValueError('rule files must contain combined node and weight rows')
+    rows = data['nodes']
+    dim = int(data['dimension']) if 'dimension' in data else (len(rows[0]) - 1 if rows else 0)
+    if not isinstance(rows, list) or not all(isinstance(row, list) and len(row) == dim + 1 for row in rows):
+        raise ValueError('each node must contain %d coordinates and a weight' % dim)
+    result = dict(data)
+    result['nodes'] = [row[:-1] for row in rows]
+    result['weights'] = [row[-1] for row in rows]
+    return result
+
+
+def load_rule(path, **kwargs):
+    return unpack_rule(json.loads(Path(path).read_text(encoding='utf8'), **kwargs))
+
+
+def pack_rule(rule):
+    """Return the file representation of an internal rule or candidate."""
+    nodes, weights = rule['nodes'], rule['weights']
+    if len(nodes) != len(weights):
+        raise ValueError('nodes and weights have different lengths')
+    result = dict(rule)
+    result['nodes'] = [list(row) + [weight] for row, weight in zip(nodes, weights)]
+    del result['weights']
+    return result
+
+
+def _compact(value):
+    if isinstance(value, _Number):
+        return str(value)
+    if isinstance(value, list):
+        return '[' + ', '.join(_compact(x) for x in value) + ']'
+    if isinstance(value, dict):
+        return '{' + ', '.join(json.dumps(k, ensure_ascii=False) + ': ' + _compact(v) for k, v in value.items()) + '}'
+    return json.dumps(value, ensure_ascii=False)
+
+
+def dumps_rule(rule):
+    """Serialize an internal rule with separate node and weight arrays."""
+    nodes, weights = rule['nodes'], rule['weights']
+    if len(nodes) != len(weights):
+        raise ValueError('nodes and weights have different lengths')
+    dim = int(rule['dimension']) if 'dimension' in rule else (len(nodes[0]) if nodes else 0)
+    if any(len(row) != dim for row in nodes):
+        raise ValueError('wrong node dimension')
+    items = []
+    for key, value in rule.items():
+        if key == 'weights':
+            continue
+        if key == 'nodes':
+            rows = [list(row) + [weight] for row, weight in zip(nodes, weights)]
+            value_text = '[\n' + ',\n'.join('  ' + _compact(row) for row in rows) + '\n ]'
+        else:
+            value_text = _compact(value)
+        items.append(' ' + json.dumps(key, ensure_ascii=False) + ': ' + value_text)
+    return '{\n' + ',\n'.join(items) + '\n}\n'
+
+
+def write_rule(path, rule):
+    Path(path).write_text(dumps_rule(rule), encoding='utf8')
+
+
+def content_sha(text):
+    """Hash the exact stored decimal values in the existing proof canonical form."""
+    data = unpack_rule(json.loads(text, parse_float=str, parse_int=str))
+    core = {key: data.get(key) for key in ('domain', 'degree', 'quality', 'nodes', 'weights')}
+    blob = json.dumps(core, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(blob.encode('utf8')).hexdigest()[:16]

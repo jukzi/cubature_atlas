@@ -12,6 +12,7 @@ Usage:
 """
 import argparse
 import json
+from rule_io import unpack_rule
 import math
 from pathlib import Path
 from pathlib import PurePosixPath
@@ -27,6 +28,7 @@ from matplotlib.patches import Rectangle
 HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
+DPI = 150
 DOMAINS = ("interval", "triangle", "square", "tetra", "cube")
 DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
@@ -228,7 +230,7 @@ def project_3d(pts, center, yaw=0.58, pitch=0.34):
 
 
 def marker_sizes(domain, nodes, weights):
-    """Compute scatter marker areas proportional to Jacobian-scaled weights."""
+    """Compute scatter marker areas proportional to Jacobian-scaled weights, with >= 1 pixel minimum."""
     n = len(weights)
     scaled = np.array([trig_weight(domain, p, abs(float(w))) for p, w in zip(nodes, weights)], dtype=float)
     mean_w = float(np.mean(scaled)) if n > 0 else 1.0
@@ -241,7 +243,9 @@ def marker_sizes(domain, nodes, weights):
         base = max(6.0, min(220.0, 2200.0 / max(n, 1) ** 0.82))
     else:
         base = max(4.5, min(160.0, 1600.0 / max(n, 1) ** 0.72))
-    return np.maximum(base * rel, 4.0)
+    # Guarantee every node renders with at least 1 visible pixel (diameter >= 2 px at DPI).
+    min_pt2 = max(4.0 if n <= 300 else 2.0, (2.0 * 72.0 / DPI) ** 2)
+    return np.maximum(base * rel, min_pt2)
 
 
 def draw_rule(ax, rule, theme):
@@ -258,13 +262,12 @@ def draw_rule(ax, rule, theme):
 
     if dom == "interval":
         ax.plot([-1.0, 1.0], [0.0, 0.0], color=theme["dom"], linewidth=1.8, zorder=1)
-        for tick, lbl in ((-1.0, "−π/2"), (0.0, "0"), (1.0, "π/2")):
+        for tick in (-1.0, 0.0, 1.0):
             ax.plot([tick, tick], [-0.045, 0.045], color=theme["dom"], linewidth=1.2, zorder=1)
-            ax.text(tick, -0.095, lbl, color=theme["ink2"], fontsize=8.5, ha="center", va="top")
         q = np.column_stack((transformed[:, 0], np.zeros(len(weights))))
         pad_x = max(0.14, float(np.max(np.abs(transformed[:, 0]))) - 0.92)
         ax.set_xlim(-1.0 - pad_x, 1.0 + pad_x)
-        ax.set_ylim(-0.24, 0.24)
+        ax.set_ylim(-0.20, 0.20)
         centroid = np.array([0.0, 0.0])
     elif dom == "triangle":
         verts = np.array([[0.0, 0.0], [1.0, 0.0], [0.5, SQ3 / 2.0]], dtype=float)
@@ -335,7 +338,9 @@ def draw_rule(ax, rule, theme):
         if not is_in and dom != "interval":
             ax.plot([x, centroid[0]], [y, centroid[1]], color=theme["po"], linewidth=0.9, linestyle=(0, (3, 3)), alpha=0.75, zorder=2)
 
-    ax.scatter(q[:, 0], q[:, 1], s=sizes, c=colors, alpha=0.86, edgecolors=theme["bg"], linewidths=0.55, zorder=3)
+    edge_lw = 0.45 if len(weights) <= 300 else 0.0
+    edge_col = theme["bg"] if edge_lw > 0.0 else "none"
+    ax.scatter(q[:, 0], q[:, 1], s=sizes, c=colors, alpha=0.88, edgecolors=edge_col, linewidths=edge_lw, zorder=3)
 
     out_mask = ~inside
     if np.any(out_mask):
@@ -354,31 +359,28 @@ def draw_rule(ax, rule, theme):
     ax.axis("off")
 
 
-def render_rule(rule, out_dir):
+def render_rule(rule, out_dir, rule_filename=None):
     """Render light and dark PNGs for one rule and return its manifest entry."""
     rule_id = str(rule["id"])
-    stem = SAFE_ID_RE.sub("_", rule_id)
+    display_name = rule_filename if rule_filename else rule_id + ".json"
+    stem = SAFE_ID_RE.sub("_", display_name)
     dom = rule["domain"]
     deg = int(rule["degree"])
     pts = int(rule["points"])
     qual = str(rule["quality"])
-    subtitle = "%s · degree %d · %d nodes · %s" % (LABEL[dom], deg, pts, qual)
-    coord_note = "angle coordinates · regular domain"
-    figsize = (5.4, 2.5) if dom == "interval" else (4.6, 4.9)
+    figsize = (5.4, 2.2) if dom == "interval" else (4.6, 4.7)
 
     files = {}
     for theme_name, theme in THEMES.items():
         fig, ax = plt.subplots(figsize=figsize, facecolor=theme["bg"])
         draw_rule(ax, rule, theme)
-        fig.suptitle(rule_id, color=theme["ink"], fontsize=11.5, fontweight="bold", y=0.975)
-        ax.set_title(subtitle, color=theme["ink2"], fontsize=9.5, pad=6)
-        fig.text(0.5, 0.02, coord_note, ha="center", color=theme["ink2"], fontsize=8.5)
+        fig.suptitle(display_name, color=theme["ink"], fontsize=11.0, fontweight="bold", y=0.965)
         if dom == "interval":
-            fig.subplots_adjust(left=0.04, right=0.96, top=0.73, bottom=0.14)
+            fig.subplots_adjust(left=0.04, right=0.96, top=0.78, bottom=0.08)
         else:
-            fig.subplots_adjust(left=0.03, right=0.97, top=0.86, bottom=0.06)
+            fig.subplots_adjust(left=0.03, right=0.97, top=0.90, bottom=0.03)
         filename = "%s_%s.png" % (stem, theme_name)
-        fig.savefig(out_dir / filename, dpi=150, facecolor=theme["bg"])
+        fig.savefig(out_dir / filename, dpi=DPI, facecolor=theme["bg"])
         plt.close(fig)
         files[theme_name] = filename
 
@@ -427,7 +429,7 @@ def changed_rule_files(base_ref, repo_root):
 
 def load_rule(path):
     """Load and validate minimal fields of a rule JSON file."""
-    data = json.loads(path.read_text(encoding="utf8"))
+    data = unpack_rule(json.loads(path.read_text(encoding="utf8")))
     if data.get("domain") not in DOMAIN_ORDER:
         raise ValueError("Unsupported domain in %s: %r" % (path, data.get("domain")))
     if "nodes" not in data or "weights" not in data or "id" not in data:
@@ -456,7 +458,7 @@ def render_rules(paths, out_dir, max_rules=40, repo_root=None):
     omitted = total - len(selected)
     entries = []
     for rule, rel in selected:
-        entry = render_rule(rule, out_dir)
+        entry = render_rule(rule, out_dir, rule_filename=PurePosixPath(rel).name)
         entry["path"] = rel
         entries.append(entry)
 
