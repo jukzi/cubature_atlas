@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 import subprocess
 import sys
@@ -85,7 +86,7 @@ def main() -> None:
     out = Path(args.out).expanduser().resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    source = json.loads(SOURCE.read_text())
+    source = unpack_rule(json.loads(SOURCE.read_text()))
     if source.get("id") != "CA-T2-10-24-PI-MPC" or len(source["nodes"]) != 24:
         raise RuntimeError("Unexpected degree-10 source rule")
     X = np.asarray(source["nodes"], dtype=float)
@@ -156,7 +157,7 @@ def main() -> None:
         "nodes": X.tolist(),
         "weights": W.tolist(),
     }
-    out.write_text(json.dumps(rule, indent=2) + "\n", encoding="utf8")
+    out.write_text(dumps_rule(rule).rstrip("\n") + "\n", encoding="utf8")
 
     # Apply the repository's recommended final weight minimization and recompute
     # the displayed numerical diagnostics from the resulting stored numbers.
@@ -164,7 +165,7 @@ def main() -> None:
         [sys.executable, str(ROOT / "tools/minimize_l2.py"), str(out), "--write"],
         cwd=ROOT, check=True,
     )
-    rule = json.loads(out.read_text())
+    rule = unpack_rule(json.loads(out.read_text()))
     X = np.asarray(rule["nodes"], dtype=float)
     W = np.asarray(rule["weights"], dtype=float)
     margin = float(np.c_[X, 1.0 - X.sum(axis=1)].min())
@@ -181,7 +182,7 @@ def main() -> None:
         "symmetry_group_order": 6,
     }
     rule["status"] = "proven"
-    out.write_text(json.dumps(rule, indent=2) + "\n", encoding="utf8")
+    out.write_text(dumps_rule(rule).rstrip("\n") + "\n", encoding="utf8")
 
     subprocess.run(
         [

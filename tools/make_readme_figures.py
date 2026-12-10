@@ -5,6 +5,7 @@ Needs numpy and matplotlib. Usage: python tools/make_readme_figures.py
 import os
 import glob
 import json
+from rule_io import unpack_rule
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -31,7 +32,7 @@ THEMES = {
 def example_rule(domain, rule_id):
     path, = glob.glob(os.path.join(ROOT, "rules", "*", domain, rule_id + ".json"))
     with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+        return unpack_rule(json.load(handle))
 
 
 def proj3(P):

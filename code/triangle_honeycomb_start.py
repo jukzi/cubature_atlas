@@ -33,6 +33,7 @@ Usage:
 """
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 import os
 import shlex
@@ -302,7 +303,10 @@ def main():
         record["weights"] = np.asarray(solution.weights).tolist()
     if args.start_out:
         with open(args.start_out, "w", encoding="utf-8") as handle:
-            json.dump(record, handle)
+            if "weights" in record:
+                handle.write(dumps_rule(record))
+            else:
+                json.dump(record, handle)
     if solution is None:
         cg.log_message(f"no rule ({elapsed:.1f}s)")
         return 1
@@ -313,7 +317,7 @@ def main():
         cg.log_message(f"REJECTED {rule_id}: residual {monomial_err:.2e} ({elapsed:.1f}s)")
         return 1
     with open(output_path, "r", encoding="utf-8") as handle:
-        rule = json.load(handle)
+        rule = unpack_rule(json.load(handle))
     rule["method"] = (
         "Start of a C3 symmetric hexagonal lattice plus its dual honeycomb lattice in a disk around the "
         "centroid (disk radius chosen to give exactly N nodes), in square-root barycentric angle space; "
@@ -321,7 +325,7 @@ def main():
     )
     rule["reproduce"]["script"] = "code/triangle_honeycomb_start.py"
     with open(output_path, "w", encoding="utf-8") as handle:
-        json.dump(rule, handle, indent=2)
+        handle.write(dumps_rule(rule).rstrip("\n"))
         handle.write("\n")
     cg.log_message(
         f"{solution.quality} {rule_id} residual {monomial_err:.2e} "

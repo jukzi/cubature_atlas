@@ -2,6 +2,7 @@
 """Remove tetrahedral orbits using invariant Dubiner bases by total degree."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 import shlex
 import sys
@@ -121,7 +122,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     then = perf_counter()
-    rule = json.loads(args.start.read_text())
+    rule = unpack_rule(json.loads(args.start.read_text()))
     group = se.make_group(se.GENS[args.group])
     basis = TetraBasis("tetra", args.degree)
     prob = OrbitProblem(basis, invariant_basis(group, basis, args.seed))

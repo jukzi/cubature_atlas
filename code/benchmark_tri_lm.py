@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+from rule_io import unpack_rule, pack_rule
 import tempfile
 import time
 from pathlib import Path
@@ -95,7 +96,7 @@ def run_one(solver_name: str, solver, seed: int, out_path: Path):
     elapsed = time.perf_counter() - t0
     rows = []
     if out_path.exists():
-        rows = [json.loads(line) for line in out_path.read_text().splitlines()
+        rows = [unpack_rule(json.loads(line)) for line in out_path.read_text().splitlines()
                 if line.strip()]
     return {
         "solver": solver_name,
@@ -114,7 +115,7 @@ def run_one(solver_name: str, solver, seed: int, out_path: Path):
 def main():
     if not START.exists():
         raise FileNotFoundError(START)
-    base = json.loads(START.read_text())
+    base = unpack_rule(json.loads(START.read_text()))
     if base.get("degree") != 12 or base.get("points") != 31 or base.get("quality") != "PO":
         raise RuntimeError("Unexpected benchmark start rule metadata")
 
@@ -166,13 +167,13 @@ def main():
         })
         for result in (p, a):
             for rule in result["rules"]:
-                summary["rule_candidates"].append({
+                summary["rule_candidates"].append(pack_rule({
                     "solver": result["solver"],
                     "seed": seed,
                     "residual": rule["residual"],
                     "nodes": rule["nodes"],
                     "weights": rule["weights"],
-                })
+                }))
 
     Path("tri_lm_benchmark_results.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps({k: v for k, v in summary.items() if k != "rule_candidates"}, indent=2))

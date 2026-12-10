@@ -30,6 +30,7 @@ Usage:
 """
 import argparse
 import json
+from rule_io import dumps_rule
 import math
 import os
 import shlex
@@ -668,7 +669,7 @@ def main():
     }
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as fh:
-        json.dump(record, fh, indent=2)
+        fh.write(dumps_rule(record).rstrip("\n"))
         fh.write("\n")
     print(f"solution found: wrote {a.out}", flush=True)
 

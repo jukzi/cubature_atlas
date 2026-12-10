@@ -11,6 +11,7 @@ moment manifold, drops the orbit, polishes with Levenberg-Marquardt
 """
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import shlex
 import sys
 import time
@@ -208,7 +209,7 @@ def main():
     ap.add_argument("--time-limit", type=float, default=500.0)
     args = ap.parse_args()
 
-    rule = json.loads(args.source.read_text(encoding="utf-8"))
+    rule = unpack_rule(json.loads(args.source.read_text(encoding="utf-8")))
     degree = rule["degree"]
     x, y, w, centre, wc = extract_c4(rule)
     basis = sq.SquareC4Basis(degree)
@@ -304,7 +305,7 @@ def main():
                         ),
                     )
                     args.out.write_text(
-                        json.dumps(out_rule, indent=2) + "\n", encoding="utf-8"
+                        dumps_rule(out_rule).rstrip("\n") + "\n", encoding="utf-8"
                     )
                     break
                 print(

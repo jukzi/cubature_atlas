@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 import shlex
 import sys
@@ -59,7 +60,7 @@ def main():
     parser.add_argument("--trials", type=int, default=30)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    rule = json.loads(args.start.read_text())
+    rule = unpack_rule(json.loads(args.start.read_text()))
     seed, node = args.seed, args.node
     if rule["domain"] != "square" or not 0 <= node < len(rule["nodes"]):
         parser.error("provide a square rule and a valid node index")

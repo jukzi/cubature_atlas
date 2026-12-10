@@ -9,6 +9,7 @@ Usage: python code/import_xiao_wandzura.py [--root .]   writes the rule files (w
 Check by the build: the moment equations up to the degree of each rule; the interval proofs are made afterwards with tools/verify_rigorous.py --strict --save."""
 import argparse
 import json
+from rule_io import dumps_rule
 import math
 import os
 import sys
@@ -388,7 +389,7 @@ def write_rule(root, r):
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, r["id"] + ".json")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        text = json.dumps(r, ensure_ascii=False, indent=1)
+        text = dumps_rule(r).rstrip("\n")
         fh.write(text + "\n")
     return path
 
