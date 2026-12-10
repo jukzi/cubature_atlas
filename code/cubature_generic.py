@@ -49,6 +49,7 @@ import argparse
 from dataclasses import dataclass
 import itertools
 import json
+from rule_io import dumps_rule
 import math
 import os
 import shlex
@@ -115,8 +116,7 @@ def _record_start(sym_basis, symmetry_name, num_points, step_idx, orbits):
         "points": int(num_points),
         "ladder_step": int(step_idx),
         "orbits": [[int(orb.size), int(orb.num_unknowns)] for orb in orbits],
-        "start_nodes": [[float(c) for c in row] for row in nodes],
-        "start_weights": [float(w * volume) for w in weights],
+        "start_nodes": [[float(c) for c in row] + [float(w * volume)] for row, w in zip(nodes, weights)],
         "result": None,
     }
     STARTS_RECORD.append(entry)
@@ -132,8 +132,7 @@ def _record_result(entry, sym_basis, solution):
         "quality": solution.quality,
         "moment_residual": float(solution.moment_residual),
         "boundary_distance": float(solution.boundary_distance),
-        "nodes": [[float(c) for c in row] for row in solution.nodes],
-        "weights": [float(w * volume) for w in solution.weights],
+        "nodes": [[float(c) for c in row] + [float(w * volume)] for row, w in zip(solution.nodes, solution.weights)],
     }
 
 
@@ -4990,7 +4989,7 @@ def save_atlas_rule_json(
     if parent_dir:
         os.makedirs(parent_dir, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as file_handle:
-        json.dump(record, file_handle, indent=2)
+        file_handle.write(dumps_rule(record).rstrip("\n"))
         file_handle.write("\n")
     return output_path, rule_id, monomial_err
 

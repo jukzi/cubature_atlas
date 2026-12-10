@@ -4,8 +4,6 @@ on:
   workflow_run:
     workflows: ["Cubature Atlas"]
     types: [completed]
-  pull_request_target:
-    types: [closed]
   workflow_dispatch:
   schedule:
     - cron: "17 4 * * 1"
@@ -27,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       # Always run trusted main-branch code, never PR code in this privileged workflow.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
           persist-credentials: false
@@ -38,14 +36,40 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python tools/assemble_pages.py "${{ runner.temp }}/pages" "${{ runner.temp }}/previews.json"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/pages
+      # deploy-pages looks the artifact up by name right after the upload, but the
+      # artifact listing is eventually consistent and can still be empty a moment after
+      # the upload finished (actions/deploy-pages#451). Wait until the run lists it.
+      - name: Wait until the Pages artifact is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 24); do
+            n=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=github-pages" --jq '.total_count' || echo 0)
+            if [ "$n" -ge 1 ]; then
+              echo "Artifact listed after $i check(s)."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::Artifact github-pages still not listed after 120 s; trying the deployment anyway."
       - name: Publish site and previews together
         id: deployment
-        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      # A second attempt within the same run reuses the uploaded artifact; re-running the
+      # whole job instead would upload a second artifact with the same name and fail.
+      - name: Wait before retrying the deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - name: Publish site and previews together (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
       - name: Update live preview links in pull requests
         env:
           GH_TOKEN: ${{ github.token }}
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
         run: python tools/assemble_pages.py --comment "${{ runner.temp }}/previews.json"

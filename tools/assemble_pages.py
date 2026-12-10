@@ -1,15 +1,30 @@
 """Assemble Pages from build artifacts; never execute code from a PR artifact."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import stat
 import subprocess
 import tempfile
+import time
 import zipfile
 
 MARKER = "<!-- atlas-live-preview -->"
+RULE_IMAGES_MARKER = "<!-- atlas-rule-images -->"
 LIMIT = 1_000_000_000
+INLINE_RULE_LIMIT = 12
+DOMAIN_LABEL = {
+    "interval": "Interval",
+    "triangle": "Triangle",
+    "square": "Square",
+    "tetra": "Tetrahedron",
+    "cube": "Cube",
+}
+SAFE_IMAGE_NAME = re.compile(r"^[A-Za-z0-9._-]+\.png$")
+SAFE_RULE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
+SAFE_QUALITY = re.compile(r"^[A-Z0-9_-]{1,8}$")
 
 
 class SiteSizeLimit(ValueError):
@@ -17,7 +32,8 @@ class SiteSizeLimit(ValueError):
 
 
 def api(endpoint, *args):
-    return json.loads(subprocess.check_output(["gh", "api", endpoint, *args]))
+    out = subprocess.check_output(["gh", "api", endpoint, *args])
+    return json.loads(out) if out.strip() else None
 
 
 def pages(endpoint):
@@ -46,14 +62,18 @@ def artifact_for(branch, name, event, sha=None):
 
 def extract(artifact, dest, remaining, preview=False):
     """Reject paths, symlinks and oversized archives before writing any file."""
+    started = time.monotonic()
+    print("Downloading artifact", artifact["id"], flush=True)
     with tempfile.TemporaryFile() as archive:
         subprocess.run(["gh", "api", repo_path() + "/actions/artifacts/" +
                         str(artifact["id"]) + "/zip"], stdout=archive, check=True)
+        print("Downloaded artifact %s: %d bytes (%.1f s); checking and extracting" % (artifact["id"], archive.tell(), time.monotonic() - started), flush=True)
         archive.seek(0)
         with zipfile.ZipFile(archive) as z:
             seen = set()
             total = 0
             selected = []
+            names = set(z.namelist())
             for info in z.infolist():
                 p = PurePosixPath(info.filename)
                 mode = info.external_attr >> 16
@@ -62,9 +82,11 @@ def extract(artifact, dest, remaining, preview=False):
                         stat.S_ISLNK(mode) or p in seen):
                     raise ValueError("Unsafe artifact path: " + info.filename)
                 seen.add(p)
+                is_data = (len(p.parts) == 2 and p.parts[0] == "data" and p.name.startswith("pts-") and
+                           (p.name.endswith(".json.gz") or (p.suffix == ".json" and info.filename + ".gz" not in names)))
+                is_rule_image = len(p.parts) == 2 and p.parts[0] == "rule-images" and (p.name == "manifest.json" or p.suffix == ".png")
                 if preview and not (info.filename in ("index.html", "de/index.html", "404.html",
-                        "rules/index.html", "de/rules/index.html", ".nojekyll") or
-                        (len(p.parts) == 2 and p.parts[0] == "data" and p.name.startswith("pts-") and p.suffix == ".json")):
+                        "rules/index.html", "de/rules/index.html", ".nojekyll") or is_data or is_rule_image):
                     continue
                 selected.append(info)
                 total += info.file_size
@@ -72,6 +94,11 @@ def extract(artifact, dest, remaining, preview=False):
                     raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
             dest.mkdir(parents=True, exist_ok=True)
             z.extractall(dest, selected)
+            for info in selected:
+                if not info.is_dir():
+                    print("  Artifact %s file %s: %d bytes uncompressed, %d bytes in ZIP" %
+                          (artifact["id"], json.dumps(info.filename, ensure_ascii=True), info.file_size, info.compress_size), flush=True)
+    print("Extracted artifact %s: %d bytes (%.1f s total)" % (artifact["id"], total, time.monotonic() - started), flush=True)
     return total
 
 
@@ -92,10 +119,126 @@ def repair_preview_links(dest, sha):
         path.write_text(html, encoding="utf8")
 
 
+def load_rule_images_manifest(pr_dir):
+    """Load and validate rule-images/manifest.json from an extracted PR preview."""
+    img_dir = pr_dir / "rule-images"
+    manifest_path = img_dir / "manifest.json"
+    if not manifest_path.is_file():
+        return None
+    try:
+        raw = json.loads(manifest_path.read_text(encoding="utf8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(raw, dict) or not isinstance(raw.get("rules"), list):
+        return None
+    rules = []
+    for item in raw["rules"]:
+        if not isinstance(item, dict):
+            continue
+        rid = item.get("id")
+        dom = item.get("domain")
+        deg = item.get("degree")
+        pts = item.get("points")
+        qual = item.get("quality")
+        light = item.get("light")
+        dark = item.get("dark")
+        if not (isinstance(rid, str) and SAFE_RULE_ID.match(rid)):
+            continue
+        if dom not in DOMAIN_LABEL:
+            continue
+        if not (isinstance(deg, int) and not isinstance(deg, bool) and isinstance(pts, int) and not isinstance(pts, bool)):
+            continue
+        if not (isinstance(qual, str) and SAFE_QUALITY.match(qual)):
+            continue
+        if not (isinstance(light, str) and SAFE_IMAGE_NAME.match(light) and (img_dir / light).is_file()):
+            continue
+        if not (isinstance(dark, str) and SAFE_IMAGE_NAME.match(dark) and (img_dir / dark).is_file()):
+            continue
+        rules.append({
+            "id": rid,
+            "domain": dom,
+            "degree": deg,
+            "points": pts,
+            "quality": qual,
+            "light": light,
+            "dark": dark,
+        })
+    if not rules:
+        return None
+    omitted = raw.get("omitted", 0)
+    if not isinstance(omitted, int) or isinstance(omitted, bool) or omitted < 0:
+        omitted = 0
+    return {"rules": rules, "omitted": omitted}
+
+
+def format_rule_block(rule, img_base, version):
+    """Format one rule heading and light/dark <picture> block for a PR comment."""
+    label = DOMAIN_LABEL[rule["domain"]]
+    heading = "#### `%s` — %s, degree %d, %d nodes (%s)" % (
+        rule["id"], label, rule["degree"], rule["points"], rule["quality"]
+    )
+    alt = "%s: %s, degree %d, %d nodes (%s), angle coordinates, regular domain" % (
+        rule["id"], label, rule["degree"], rule["points"], rule["quality"]
+    )
+    light_url = "%s/%s?v=%s" % (img_base, rule["light"], version)
+    dark_url = "%s/%s?v=%s" % (img_base, rule["dark"], version)
+    return "\n".join([
+        heading,
+        "",
+        "<picture>",
+        '  <source media="(prefers-color-scheme: dark)" srcset="%s">' % dark_url,
+        '  <img src="%s" alt="%s" width="460">' % (light_url, alt),
+        "</picture>",
+    ])
+
+
+def preview_url(root, number, sha):
+    # Pages can still serve the cached index at the unversioned URL after a deploy.
+    return root + "/pr-preview/pr-%d/?v=%s" % (number, sha[:12])
+
+
+def format_rule_images_comment(p, root):
+    """Build the Markdown body for the PR rule-images comment."""
+    info = p.get("rule_images")
+    if p.get("omitted") or not info or not info.get("rules"):
+        return None
+    n = p["number"]
+    version = p["sha"][:12]
+    url = root + "/pr-preview/pr-%d/" % n
+    img_base = url + "rule-images"
+    rules = info["rules"]
+    lines = [
+        RULE_IMAGES_MARKER,
+        "### Proposed cubature rules (angle coordinates, regular domain)",
+        "",
+        "Commit `" + p["sha"][:7] + "` · [Live preview](" + preview_url(root, n, p["sha"]) + ") · [Build](" + p["run"] + ")",
+    ]
+    shown = rules[:INLINE_RULE_LIMIT]
+    extra = rules[INLINE_RULE_LIMIT:]
+    for rule in shown:
+        lines.append("")
+        lines.append(format_rule_block(rule, img_base, version))
+    if extra:
+        lines.append("")
+        lines.append("<details>")
+        lines.append("<summary>Show %d more rule(s)</summary>" % len(extra))
+        for rule in extra:
+            lines.append("")
+            lines.append(format_rule_block(rule, img_base, version))
+        lines.append("")
+        lines.append("</details>")
+    if info.get("omitted", 0) > 0:
+        lines.append("")
+        lines.append("_%d additional rule(s) omitted._" % info["omitted"])
+    return "\n".join(lines)
+
+
 def assemble(dest, manifest):
     # A previous main artifact is valid while a newer main build is running.
-    candidates = [artifact_for("main", "site-main", event)
-                  for event in ("push", "workflow_dispatch", "schedule")]
+    print("Finding main site artifact...", flush=True)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        candidates = list(pool.map(lambda event: artifact_for("main", "site-main", event),
+                                   ("push", "workflow_dispatch", "schedule")))
     candidates = [c for c in candidates if c]
     if not candidates:
         raise RuntimeError("No main site artifact: run the Cubature Atlas workflow on main first")
@@ -104,27 +247,58 @@ def assemble(dest, manifest):
     result = []
     prs = pages(repo_path() + "/pulls?state=open&per_page=100")
     # Prefer recently updated PRs, but never let a preview block the main site.
-    for pr in sorted(prs, key=lambda p: p["updated_at"], reverse=True):
+    prs = [pr for pr in sorted(prs, key=lambda p: p["updated_at"], reverse=True)
+           if (pr["head"].get("repo") or {}).get("full_name") == os.environ["GITHUB_REPOSITORY"]]
+    print("Finding artifacts for %d open PRs (up to 4 requests concurrently)..." % len(prs), flush=True)
+    def find_preview(pr):
         head = pr["head"]
-        if (head.get("repo") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
-            continue
+        started = time.monotonic()
+        print("Checking PR #%d (%s)..." % (pr["number"], head["sha"][:7]), flush=True)
         found = artifact_for(head["ref"], "site-preview", "pull_request", head["sha"])
+        print("Checked PR #%d: %s (%.1f s)" % (pr["number"], "found" if found else "no artifact", time.monotonic() - started), flush=True)
+        return found
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures = [pool.submit(find_preview, pr) for pr in prs]
+        found_artifacts = [future.result() for future in futures]
+    for pr, found in zip(prs, found_artifacts):
+        head = pr["head"]
+        print("Assembling PR #%d (%s)..." % (pr["number"], head["sha"][:7]), flush=True)
         if not found:
             print("No current preview artifact for PR", pr["number"])
             continue
         artifact, run = found
         n = pr["number"]
         entry = {"number": n, "sha": head["sha"], "run": run["html_url"]}
+        pr_dir = dest / "pr-preview" / ("pr-%d" % n)
         try:
-            remaining -= extract(artifact, dest / "pr-preview" / ("pr-%d" % n), remaining, preview=True)
+            remaining -= extract(artifact, pr_dir, remaining, preview=True)
         except SiteSizeLimit:
             print("::warning::PR %d preview omitted: insufficient Pages space" % n)
             entry["omitted"] = True
         if not entry.get("omitted"):
-            repair_preview_links(dest / "pr-preview" / ("pr-%d" % n), head["sha"])
+            repair_preview_links(pr_dir, head["sha"])
+            rule_images = load_rule_images_manifest(pr_dir)
+            if rule_images:
+                entry["rule_images"] = rule_images
         result.append(entry)
     manifest.write_text(json.dumps(result), encoding="utf8")
     print("Combined site bytes:", LIMIT - remaining)
+
+
+def sync_comment(endpoint, comments, marker, body):
+    """Create, update, or delete a bot comment identified by marker."""
+    old = next((c for c in comments
+                if c["user"]["login"] == "github-actions[bot]" and marker in c["body"]), None)
+    if body is None:
+        if old:
+            api(repo_path() + "/issues/comments/" + str(old["id"]), "-X", "DELETE")
+        return
+    if old:
+        if old["body"] != body:
+            api(repo_path() + "/issues/comments/" + str(old["id"]), "-X", "PATCH", "-f", "body=" + body)
+    else:
+        api(endpoint, "-X", "POST", "-f", "body=" + body)
 
 
 def comment(manifest):
@@ -135,19 +309,15 @@ def comment(manifest):
         current = api(repo_path() + "/pulls/%d" % n)
         if current["state"] != "open" or current["head"]["sha"] != p["sha"]:
             continue
-        url = root + "/pr-preview/pr-%d/" % n
+        url = preview_url(root, n, p["sha"])
         if p.get("omitted"):
             body = MARKER + "\nLive preview unavailable: GitHub Pages size limit."
         else:
             body = MARKER + "\n[Live preview](" + url + ")"
         body += " for commit `" + p["sha"][:7] + "` · [Build](" + p["run"] + ")"
-        old = next((c for c in pages(endpoint + "?per_page=100")
-                    if c["user"]["login"] == "github-actions[bot]" and MARKER in c["body"]), None)
-        if old:
-            if old["body"] != body:
-                api(repo_path() + "/issues/comments/" + str(old["id"]), "-X", "PATCH", "-f", "body=" + body)
-        else:
-            api(endpoint, "-X", "POST", "-f", "body=" + body)
+        comments = pages(endpoint + "?per_page=100")
+        sync_comment(endpoint, comments, MARKER, body)
+        sync_comment(endpoint, comments, RULE_IMAGES_MARKER, format_rule_images_comment(p, root))
 
 
 if __name__ == "__main__":

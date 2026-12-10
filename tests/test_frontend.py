@@ -30,7 +30,7 @@ class FrontendTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"Script #{idx} syntax error:\n{proc.stderr}")
 
-    def test_efficiency_counts_use_smallest_rule_exact_to_requested_degree(self):
+    def test_efficiency_counts_use_smallest_rule_of_exactly_that_degree(self):
         node = shutil.which("node")
         if not node:
             self.skipTest("node not installed")
@@ -45,7 +45,7 @@ const EFF_FAMILIES = {test: {rules: {square: [
 ]}}};
 """ + helper + """
 const result = efficiencyCounts('test');
-if (JSON.stringify(result) !== JSON.stringify([8, 8, 8, 8, 8, null])) {
+if (JSON.stringify(result) !== JSON.stringify([null, null, 9, null, 8, null])) {
   throw Error(JSON.stringify(result));
 }
 """
@@ -189,8 +189,7 @@ if(ticks80.filter(t=>t.height>0).length>64)throw Error('degree 80 tick budget');
 const roots80=gl(41).x;
 const major80=roots80.map(x=>ticks80.find(t=>Math.abs(t.x-x)<1e-12).height);
 if(new Set(major80).size<5)throw Error('root ticks are not hierarchically graded at degree 80');
-const axis1={a:[-1],b:[1]};
-if(figureAxisTitle('taylor',80,{box:true},axis1)!=='arcsinTaylor₈₁(x)'||figureAxisTitle('legendre',80,{box:true},axis1)!=='LegendrePhase₄₁(x)')throw Error('subscript axis title');
+if(figureAxisTitle('taylor',80,'x')!=='arcsinTaylor₈₁(x)'||figureAxisTitle('legendre',80,'x')!=='LegendrePhase₄₁(x)')throw Error('subscript axis title');
 const squareAxes=figureAxes('square',{dim:2,box:true,c:[0,0]});
 if(squareAxes.length!==4)throw Error('four square edges');
 for(let i=0;i<4;i++){
@@ -220,49 +219,14 @@ for(const perspective of [false,true])for(let i=0;i<24;i++)for(let j=0;j<=12;j++
 for(const dim of [2,3]){
   const c=Array(dim).fill(1/(dim+1)),verts=[Array(dim).fill(0),...c.map((_,i)=>c.map((_,j)=>i===j?1:0))];
   const d={dim,c,verts,box:false},axes=figureAxes(dim===2?'triangle':'tetra',d);
-  if(axes.length!==4||axes.some(a=>!a.outer))throw Error('all simplex scales must be outer');
-  for(const a of axes){if(!verts.includes(a.a)||!verts.includes(a.b)||a.a===a.b)throw Error('not a simplex edge');}
-  if(dim===2){
-    if(axes[3].a!==axes[1].a||axes[3].b!==axes[1].b||axes[3].bary!==axes[1].bary||!axes[3].inward||axes[1].inward)throw Error('phase must share arcsin edge facing inward');
-    for(let i=0;i<24;i++){
-      const angle=i*Math.PI/12,proj=p=>({x:100*(p[0]*Math.cos(angle)-p[1]*Math.sin(angle)),y:100*(p[0]*Math.sin(angle)+p[1]*Math.cos(angle))});
-      const a=proj(axes[1].a),b=proj(axes[1].b),center=proj(c);
-      const n=figureEdgeNormal(a,b,center,false),m=figureEdgeNormal(a,b,center,true);
-      near(n[0],-m[0]);near(n[1],-m[1]);near(Math.hypot(...n),1);
-      if(m[0]*(center.x-(a.x+b.x)/2)+m[1]*(center.y-(a.y+b.y)/2)<=0)throw Error('phase ticks must face triangle interior');
-    }
-  }else if(axes.some(a=>a.inward))throw Error('tetra scales must face outward');
-  if(new Set(axes.map(a=>a.bary)).size!==dim+1)throw Error('missing barycentric component');
+  if(axes.length!==dim)throw Error('one axis per Cartesian coordinate');
   for(const [i,axis] of axes.entries()){
-    if(verts[axis.bary]!==axis.b)throw Error('wrong barycentric component');
-    const kind=['cart','angle','taylor','legendre'][i],title=figureAxisTitle(kind,33,d,axis);
-    if(!title.includes('2λ'+'₀₁₂₃'[axis.bary]+'−1'))throw Error('wrong axis label');
-    const bary=p=>axis.bary===0?1-p.reduce((a,b)=>a+b,0):p[axis.bary-1];
-    for(const t of figureScaleTicks(kind,33)){
-      const p=figureAxisPoint(axis,t.x);
-      near(2*bary(p)-1,t.x);
-      if(p.some(v=>v<0)||p.reduce((a,b)=>a+b,0)>1+1e-12)throw Error('tick outside simplex');
-    }
-    const mid=figureAxisPoint(axis,0);
-    near(bary(mid),0.5);
-    if(kind==='legendre'){
-      for(const root of gl(17).x){
-        const tick=figureScaleTicks(kind,33).find(t=>t.height>0&&Math.abs(t.x-root)<1e-12);
-        if(!tick)throw Error('missing simplex Gauss node tick');
-        near(bary(figureAxisPoint(axis,tick.x)),(root+1)/2);
-      }
+    if(!axis.outer||axis.a!==verts[0]||axis.b!==verts[i+1])throw Error('wrong Cartesian edge');
+    for(const tick of figureScaleTicks('cart',33)){
+      const p=figureAxisPoint(axis,tick.x);
+      for(let j=0;j<dim;j++)near(p[j],j===i?(tick.x+1)/2:0);
     }
   }
-}
-for(const dim of [2,3]){
-  const c=Array(dim).fill(1/(dim+1));
-  const verts=[Array(dim).fill(0),...c.map((_,i)=>c.map((_,j)=>i===j?1:0))];
-  for(const axis of figureCenterAxes({dim,c,verts,box:false})){
-    for(let i=0;i<dim;i++) near(axis.a[i]+(axis.b[i]-axis.a[i])/(dim+1),c[i]);
-  }
-  const q=u=>[Math.sin(u),...Array(dim).fill(Math.cos(u)/Math.sqrt(dim))];
-  const a=q(Math.PI/8), b=q(Math.PI/4);
-  near(Math.acos(a.reduce((sum,v,i)=>sum+v*b[i],0)),Math.PI/8);
 }
 """
         proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
@@ -319,6 +283,174 @@ for (const [pathname, search, hash, expected] of cases) {
 """
         proc = subprocess.run([node, "-e", harness, script], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"404 router test failed:\n{proc.stderr}")
+
+    def test_view_caches_survive_dual_canvas_alternation(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        code = tpl[tpl.index("function polyClip("):tpl.index("function figureTicks(")]
+        rule_path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "triangle", "CA-T2-05-7-PI-MPC.json")
+        harness = """
+const fs = require("fs");
+const code = process.argv[1];
+const rulePath = process.argv[2];
+const DOM = {
+  triangle: {dim:2, box:false, c:[1/3,1/3], s:1.7, verts:[[0,0],[1,0],[0,1]], edges:[[0,1],[1,2],[2,0]], vol:0.5}
+};
+const st = {dom:"triangle", n:5, equi:true, trig:false};
+const api = new Function("$", "DOM", "st", "isBox", "lastCol", "gl", "cssv", "t",
+  "function glNodes(m){return gl(m);}\\n" + code + "\\nreturn {cells2, nnRadii, figureScaleTicks, polyArea};"
+)(()=>null, DOM, st, d=>DOM[d].box, p=>p[p.length-1], ()=>({x:[],w:[]}), ()=>"#000", k=>k);
+const j = JSON.parse(fs.readFileSync(rulePath, "utf8"));
+const r = {n: j.points, deg: j.degree, pts: j.nodes.map(p=>p.slice())};
+
+st.trig = false;
+const c0 = api.cells2(r, DOM.triangle);
+const nn0 = api.nnRadii(r, DOM.triangle, 2);
+st.trig = true;
+const c1 = api.cells2(r, DOM.triangle);
+const nn1 = api.nnRadii(r, DOM.triangle, 2);
+st.trig = false;
+if (api.cells2(r, DOM.triangle) !== c0) throw new Error("cells2 trig=false cache evicted");
+if (api.nnRadii(r, DOM.triangle, 2) !== nn0) throw new Error("nnRadii trig=false cache evicted");
+st.trig = true;
+if (api.cells2(r, DOM.triangle) !== c1) throw new Error("cells2 trig=true cache evicted");
+if (api.nnRadii(r, DOM.triangle, 2) !== nn1) throw new Error("nnRadii trig=true cache evicted");
+
+const area0 = c0.reduce((s, pl) => s + api.polyArea(pl), 0);
+const area1 = c1.reduce((s, pl) => s + api.polyArea(pl), 0);
+if (Math.abs(area0 - 0.5) > 1e-3 || Math.abs(area1 - 0.5) > 1e-3) {
+  throw new Error(`Unexpected total cell area: ${area0}, ${area1}`);
+}
+if (api.figureScaleTicks("taylor", 50) !== api.figureScaleTicks("taylor", 50)) {
+  throw new Error("figureScaleTicks not cached");
+}
+"""
+        proc = subprocess.run([node, "-e", harness, code, rule_path], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, f"Dual-canvas cache test failed:\n{proc.stderr}")
+
+    def test_weight_histogram_bin_and_toggle(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        code = tpl[tpl.index("var histBin=null"):tpl.index("function weightHist(")]
+        harness = """
+const code = process.argv[1];
+let draws = 0;
+const hov = {i: -1};
+const rule = {pts: [[0, 0, 1e-3], [1, 0, -0.1]]};
+const api = new Function("$", "draw", "hov", "viewRule", "lastCol", code + "\\nreturn {weightHistBin, toggleHistBin, activeHistBin, nodeHistBin, setHover: v => { histHover = v; }, get: () => histBin};")(
+  () => null, () => { draws += 1; }, hov, () => rule, p => p[p.length - 1]
+);
+if (api.weightHistBin(-0.1) !== -1 || api.weightHistBin(0) !== -1) throw new Error("negative/zero bin");
+if (api.weightHistBin(1e-9) !== 0) throw new Error("lower clamp");
+if (api.weightHistBin(1e-6) !== 0) throw new Error("1e-6 bin");
+if (api.weightHistBin(1e-3) !== 12) throw new Error("1e-3 bin");
+if (api.weightHistBin(1.0) !== 23 || api.weightHistBin(5.0) !== 23) throw new Error("upper clamp");
+api.toggleHistBin(12);
+if (api.get() !== 12 || api.activeHistBin() !== 12 || draws !== 1) throw new Error("select bin");
+api.setHover(5);
+if (api.activeHistBin() !== 5) throw new Error("hover overrides pinned bin");
+api.setHover(null);
+if (api.activeHistBin() !== 12) throw new Error("leave restores pinned bin");
+api.toggleHistBin(12);
+if (api.get() !== null || api.activeHistBin() !== null || draws !== 2) throw new Error("deselect bin");
+hov.i = 0;
+if (api.nodeHistBin() !== 12) throw new Error("nodeHistBin positive");
+hov.i = 1;
+if (api.nodeHistBin() !== -1) throw new Error("nodeHistBin negative");
+"""
+        proc = subprocess.run([node, "-e", harness, code], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, f"Histogram bin test failed:\n{proc.stderr}")
+
+    def test_sym_domain_edges(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        code = tpl[tpl.index("function polyClip("):tpl.index("var hov={")]
+        code += "\n" + tpl[tpl.index("function inDomain("):tpl.index("var last=0,drag=")]
+        code += "\n" + tpl[tpl.index("var figureRepCache="):tpl.index("/* Figure 1 uses the actual centered box search angle")]
+        harness = """
+const code = process.argv[1];
+const DOM = {
+  interval: {dim:1, box:true, c:[0], verts:[[-1],[1]], edges:[]},
+  triangle: {dim:2, box:false, c:[1/3,1/3], verts:[[0,0],[1,0],[0,1]], edges:[[0,1],[1,2],[2,0]]},
+  square: {dim:2, box:true, c:[0,0], verts:[[-1,-1],[1,-1],[1,1],[-1,1]], edges:[[0,1],[1,2],[2,3],[3,0]]},
+  tetra: {dim:3, box:false, c:[.25,.25,.25], verts:[[0,0,0],[1,0,0],[0,1,0],[0,0,1]], edges:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]},
+  cube: {dim:3, box:true, c:[0,0,0], verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}
+};
+const api = new Function("DOM", "isBox", "st", code + "\\nreturn {domGroup, symDomainEdges, symDomainPlanes, inSymDomain, ruleOrbits, figureRepresentatives};")(
+  DOM, d => DOM[d].box, {equi:false, trig:false}
+);
+// Asymmetric group -> no edges.
+if (api.symDomainEdges("triangle", [p => p]).length !== 0) throw new Error("asymmetric should have 0 edges");
+// Interval C2 -> 1 segment [0, 1].
+const ie = api.symDomainEdges("interval", api.domGroup("interval"));
+if (ie.length !== 1 || Math.abs(ie[0][0][0]) > 1e-9 || Math.abs(ie[0][1][0] - 1) > 1e-9) throw new Error("interval C2");
+// Triangle S3 -> 3 edges (1/6 triangle).
+if (api.symDomainEdges("triangle", api.domGroup("triangle")).length !== 3) throw new Error("triangle S3");
+// Triangle C3 (even permutations only) -> 4 edges (1/3 quad).
+const c3 = api.domGroup("triangle").filter(g => {
+  const a = g([1, 0]), b = g([0, 1]), o = g([0, 0]);
+  return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]) > 0;
+});
+if (c3.length !== 3 || api.symDomainEdges("triangle", c3).length !== 4) throw new Error("triangle C3");
+// Square D4 -> 3 edges (1/8 triangle).
+if (api.symDomainEdges("square", api.domGroup("square")).length !== 3) throw new Error("square D4");
+// Cube Oh -> 6 edges (1/48 tetrahedron).
+if (api.symDomainEdges("cube", api.domGroup("cube")).length !== 6) throw new Error("cube Oh");
+// Tetra S4 -> 6 edges (1/24 tetrahedron).
+if (api.symDomainEdges("tetra", api.domGroup("tetra")).length !== 6) throw new Error("tetra S4");
+const tetraGroup = api.domGroup("tetra"), planes = api.symDomainPlanes("tetra", tetraGroup);
+// Degree 2: four nodes in one S4 orbit, all fixed by some reflection.
+// Its representative must still be colored by weight, never mirror gray.
+const a = (5 + 3 * Math.sqrt(5)) / 20, b = (5 - Math.sqrt(5)) / 20;
+const deg2 = {n:4, pts:[[a,b,b,1], [b,a,b,1], [b,b,a,1], [b,b,b,1]]};
+const representatives = api.figureRepresentatives(deg2, "tetra");
+if (representatives.reduce((s,v)=>s+v,0)!==1 || !representatives[0]) throw new Error("wrong degree-2 representative");
+if (deg2._orb.onMirror.some(Boolean)) throw new Error("degree-2 nodes move under some reflection");
+
+if (!api.inSymDomain("tetra", [.4,.3,.2], planes)) throw new Error("interior excluded");
+if (api.inSymDomain("tetra", [.2,.4,.3], planes)) throw new Error("outside retained");
+if (!api.inSymDomain("tetra", [.4,.4,.1], planes)) throw new Error("boundary excluded");
+if (api.inSymDomain("tetra", [.6,.4,.1], planes)) throw new Error("outside tetra retained");
+const makeRule = pts => ({n:pts.length, pts:pts.map(p=>[...p,1])});
+const unique = pts => pts.filter((p,i)=>pts.findIndex(q=>p.every((v,k)=>Math.abs(v-q[k])<1e-10))===i);
+const generic = [0,.2,.3];
+const fixed = [0,.2,.2];
+let r = makeRule(unique([...tetraGroup.map(g=>g(generic)), ...tetraGroup.map(g=>g(fixed))]));
+let orb = api.ruleOrbits(r, "tetra");
+if (orb.onMirror[0]) throw new Error("domain boundary is not a reflection plane");
+const fixedIdx = r.pts.findIndex(p=>p.slice(0,3).every((v,k)=>Math.abs(v-fixed[k])<1e-10));
+if (orb.onMirror[fixedIdx]) throw new Error("point fixed by only some reflections marked dark");
+const interval = {n:27, pts:Array.from({length:27},(_,i)=>[(i-13)/14,1])};
+const iorb=api.ruleOrbits(interval,"interval");
+if (!iorb.onMirror[13] || iorb.onMirror.filter(Boolean).length!==1) throw new Error("interval center must be the only fully fixed point");
+if (!api.figureRepresentatives(interval,"interval")[13]) throw new Error("interval center must remain dark despite being a representative");
+const a4 = tetraGroup.filter(g=>{
+  const o=g([0,0,0]), a=g([1,0,0]).map((v,i)=>v-o[i]), b=g([0,1,0]).map((v,i)=>v-o[i]), c=g([0,0,1]).map((v,i)=>v-o[i]);
+  return a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0])>0;
+});
+r=makeRule(unique([[.25,.25,.25],...a4.map(g=>g([.1,.2,.3]))]));
+orb=api.ruleOrbits(r,"tetra");
+if (orb.order!==12 || !orb.onMirror[0]) throw new Error("rotation-only center must be dark");
+const j = JSON.parse(require("fs").readFileSync(process.argv[2],"utf8"));
+const tri = {n:j.points,pts:j.nodes.map(p=>p.slice())};
+const triOrb = api.ruleOrbits(tri,"triangle");
+const center = tri.pts.findIndex(p=>Math.hypot(p[0]-1/3,p[1]-1/3)<1e-10);
+if (center<0 || !triOrb.onMirror[center]) throw new Error(`triangle degree 28 center not dark, symmetry order ${triOrb.order}`);
+if (triOrb.onMirror.filter(Boolean).length!==1) throw new Error("triangle degree 28 should have only one fixed point");
+
+"""
+        rule_path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "triangle", "CA-T2-28-145-PI-MPC.json")
+        proc = subprocess.run([node, "-e", harness, code, rule_path], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, f"symDomainEdges test failed:\n{proc.stderr}")
 
 
 if __name__ == "__main__":

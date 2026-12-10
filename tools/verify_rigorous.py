@@ -52,6 +52,8 @@ from itertools import permutations
 from itertools import product
 
 import numpy as np
+from atlas_symmetry import rule_symmetry
+from rule_io import unpack_rule, content_sha
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3}
@@ -64,6 +66,8 @@ TINY = 2.0 ** -1000
 POINT_BLOCK = int(os.environ.get("VR_POINT_BLOCK", "128"))
 # Limit the two dense product arrays used for stored-number residuals.
 STORED_PAIR_LIMIT = int(os.environ.get("VR_STORED_PAIR_LIMIT", "250000000"))
+# Stored-number check with matrix products (stored_residual) instead of exact summation per basis function.
+STORED_FAST = os.environ.get("VR_STORED_FAST", "1") == "1"
 # Rows per block in the matrix products of the Krawczyk test (memory: a few arrays of block size x number of equations).
 ROW_BLOCK = int(os.environ.get("VR_ROW_BLOCK", "512"))
 # Largest system (equations x unknowns) the existence proof is attempted for.
@@ -147,18 +151,65 @@ def to_midrad(lo, hi):
 _pt_cache = {}
 
 
+def ratio_lo_hi(num, den):
+    """Largest float <= num / den and smallest float >= num / den (integers, den > 0); same as frac_lo, frac_hi.
+
+    Python's int / int is correctly rounded; one exact integer comparison decides the side."""
+    h = num / den
+    hn, hd = h.as_integer_ratio()
+    cmp = hn * den - num * hd
+    if cmp == 0:
+        return h, h
+    if cmp > 0:
+        return float(dn(h)), h
+    return h, float(up(h))
+
+
 def legendre_point(q, n):
-    """Exact P_k(q) and P_k'(q) for k = 0..n at a rational q, enclosed by floats: arrays (lo, hi) of shape (2, n+1)."""
+    """Exact P_k(q) and P_k'(q) for k = 0..n at a rational q, enclosed by floats: arrays (lo, hi) of shape (2, n+1).
+
+    q is a float (a dyadic rational): with x = q 2^E an integer, Q_k = k! 2^(kE) P_k(q) satisfies the integer
+    recurrence Q_(k+1) = (2k+1) x Q_k - k^2 2^(2E) Q_(k-1), and its derivative in x, Q'_k = k! 2^((k-1)E) P_k'(q),
+    Q'_(k+1) = (2k+1) Q_k + (2k+1) x Q'_k - k^2 2^(2E) Q'_(k-1). One correctly rounded integer division per value
+    (no fractions, no gcd). P_k(-q) = (-1)^k P_k(q) and P_k'(-q) = (-1)^(k+1) P_k'(q): one table per |q|."""
     key = (q, n)
     if key in _pt_cache:
         return _pt_cache[key]
-    P = [Fraction(1), q]
-    D = [Fraction(0), Fraction(1)]
-    for k in range(1, n):
-        P.append(((2 * k + 1) * q * P[k] - k * P[k - 1]) / (k + 1))
-        D.append(D[k - 1] + (2 * k + 1) * P[k])
-    lo = np.array([[frac_lo(v) for v in P[:n + 1]], [frac_lo(v) for v in D[:n + 1]]])
-    hi = np.array([[frac_hi(v) for v in P[:n + 1]], [frac_hi(v) for v in D[:n + 1]]])
+    qa = abs(q)
+    akey = (qa, n)
+    if akey not in _pt_cache:
+        num, den = qa.numerator, qa.denominator
+        E = den.bit_length() - 1
+        if den != 1 << E:
+            raise ValueError("not dyadic")
+        x = num
+        sh = 2 * E
+        Q = [1, x]
+        D = [0, 1]
+        for k in range(1, n):
+            c = k * k
+            Q.append((2 * k + 1) * x * Q[k] - ((c * Q[k - 1]) << sh))
+            D.append((2 * k + 1) * Q[k] + (2 * k + 1) * x * D[k] - ((c * D[k - 1]) << sh))
+        lo = np.empty((2, n + 1))
+        hi = np.empty((2, n + 1))
+        f = 1
+        for k in range(n + 1):
+            if k > 0:
+                f *= k
+            lo[0, k], hi[0, k] = ratio_lo_hi(Q[k], f << (k * E))
+            if k == 0:
+                lo[1, k] = hi[1, k] = 0.0
+            else:
+                # P_k' = Q'_k / (k! 2^((k-1)E))
+                lo[1, k], hi[1, k] = ratio_lo_hi(D[k], f << ((k - 1) * E))
+        _pt_cache[akey] = (lo, hi)
+    lo, hi = _pt_cache[akey]
+    if q < 0:
+        sg = np.array([[(-1) ** k for k in range(n + 1)], [(-1) ** (k + 1) for k in range(n + 1)]], dtype=float)
+        # negation is exact; the bounds swap where the sign is negative
+        nlo = np.where(sg > 0, lo, -hi)
+        nhi = np.where(sg > 0, hi, -lo)
+        lo, hi = nlo, nhi
     _pt_cache[key] = (lo, hi)
     return lo, hi
 
@@ -241,14 +292,18 @@ def pkd_index_maps(dom, idx):
 _tab_cache = {}
 
 
-def pkd_factor_tables(dom, n, idx, maps, c0):
+def pkd_factor_tables(dom, n, idx, maps, c0, cq=None):
     """Exact factor values (and partial derivatives) at the box centres, enclosed by floats (cached).
 
-    Every table is a pair (lo, hi) of arrays with one column per point."""
-    key = (dom, n, tuple(idx), c0.tobytes())
+    The centres are the float rows of c0, or the dyadic rationals cq (list over points of lists of Fractions)
+    if given. Every table is a pair (lo, hi) of arrays with one column per point."""
+    if cq is None:
+        key = (dom, n, tuple(idx), c0.tobytes())
+    else:
+        key = (dom, n, tuple(idx), tuple(tuple(r) for r in cq))
     if key not in _tab_cache:
         _tab_cache.clear()
-        _tab_cache[key] = _pkd_factor_tables(dom, n, idx, maps, c0)
+        _tab_cache[key] = _pkd_factor_tables(dom, n, idx, maps, c0, cq)
     return _tab_cache[key]
 
 
@@ -261,11 +316,43 @@ def dyadic(q):
     return q.numerator, E
 
 
-def homog_jacobi_int(alpha, A, S, N):
+_COEFF_CACHE = {}
+
+
+def _jacobi_coeffs(alpha, N):
+    """Coefficient tables a2[m], a3[m], c[m] (m = 0..N - 1; entry 0 unused) and the denominators K[m] (m = 0..N) of the
+    integer recurrences of homog_jacobi_int / homog_jacobi_raw. They depend only on alpha and m, not on the node,
+    so they are computed once per alpha and reused (exact integers, same values as computing them in the loop).
+    Returns (a1, a2, a3, c, K); the lists may be longer than N."""
+    t = _COEFF_CACHE.get(alpha)
+    if t is not None and len(t[4]) > N:
+        return t
+    M = max(N, 2 * (t[4].__len__() if t else 0), 16)
+    a1t = [0]
+    a2t = [0]
+    a3t = [0]
+    ct = [0]
+    K = [1, 1]
+    for m in range(1, M):
+        a1 = 2 * (m + 1) * (m + alpha + 1) * (2 * m + alpha)
+        a2t.append((2 * m + alpha + 1) * alpha * alpha)
+        a3t.append((2 * m + alpha) * (2 * m + alpha + 1) * (2 * m + alpha + 2))
+        a4 = 2 * (m + alpha) * m * (2 * m + alpha + 2)
+        ct.append(a4 * (2 * (m) * (m + alpha) * (2 * m + alpha - 2) if m >= 2 else 1))
+        a1t.append(a1)
+        K.append(K[m] * a1)
+    t = (a1t, a2t, a3t, ct, K)
+    _COEFF_CACHE[alpha] = t
+    return t
+
+
+def homog_jacobi_int(alpha, A, S, N, s_partials=True):
     """H_m = S^m P_m^(alpha,0)(A / S) and its partials up to order 2 in A and S, m = 0..N, for dyadic A and S.
 
     Exact integer recurrences with a common denominator, then one correctly rounded division per value
-    (Python int / int is correctly rounded). Returns 6 lists of floats: H, HA, HS, HAA, HAS, HSS."""
+    (Python int / int is correctly rounded). Returns 6 lists of floats: H, HA, HS, HAA, HAS, HSS.
+    With s_partials=False the partials in S are skipped (HS, HAS, HSS are None); H, HA and HAA
+    come from the same recurrences and are the same floats."""
     an, ea = dyadic(A)
     sn, es = dyadic(S)
     E = max(ea, es)
@@ -277,24 +364,31 @@ def homog_jacobi_int(alpha, A, S, N):
     GAA = [0, 0]
     GAS = [0, 0]
     GSS = [0, 0]
-    K = [1, 1]
+    ss = s * s
+    a1t, a2t, a3t, cst, K = _jacobi_coeffs(alpha, N)
     for m in range(1, N):
-        a1 = 2 * (m + 1) * (m + alpha + 1) * (2 * m + alpha)
-        a2 = (2 * m + alpha + 1) * alpha * alpha
-        a3 = (2 * m + alpha) * (2 * m + alpha + 1) * (2 * m + alpha + 2)
-        a4 = 2 * (m + alpha) * m * (2 * m + alpha + 2)
-        c = a4 * (2 * (m) * (m + alpha) * (2 * m + alpha - 2) if m >= 2 else 1)
+        a2 = a2t[m]
+        a3 = a3t[m]
+        cs = cst[m] * ss
         lin = a2 * s + a3 * a
-        ss = s * s
-        G.append(lin * G[m] - c * ss * G[m - 1])
-        GA.append(a3 * G[m] + lin * GA[m] - c * ss * GA[m - 1])
-        GS.append(a2 * G[m] + lin * GS[m] - c * (2 * s * G[m - 1] + ss * GS[m - 1]))
-        GAA.append(2 * a3 * GA[m] + lin * GAA[m] - c * ss * GAA[m - 1])
-        GAS.append(a3 * GS[m] + a2 * GA[m] + lin * GAS[m] - c * (2 * s * GA[m - 1] + ss * GAS[m - 1]))
-        GSS.append(2 * a2 * GS[m] + lin * GSS[m] - c * (2 * G[m - 1] + 4 * s * GS[m - 1] + ss * GSS[m - 1]))
-        K.append(K[m] * a1)
+        g0 = G[m]
+        g1 = G[m - 1]
+        ga0 = GA[m]
+        ga1 = GA[m - 1]
+        G.append(lin * g0 - cs * g1)
+        GA.append(a3 * g0 + lin * ga0 - cs * ga1)
+        GAA.append(2 * a3 * ga0 + lin * GAA[m] - cs * GAA[m - 1])
+        if s_partials:
+            gs0 = GS[m]
+            gs1 = GS[m - 1]
+            GS.append(a2 * g0 + lin * gs0 - cst[m] * (2 * s * g1 + ss * gs1))
+            GAS.append(a3 * gs0 + a2 * ga0 + lin * GAS[m] - cst[m] * (2 * s * ga1 + ss * GAS[m - 1]))
+            GSS.append(2 * a2 * gs0 + lin * GSS[m] - cst[m] * (2 * g1 + 4 * s * gs1 + ss * GSS[m - 1]))
     out = []
     for Gx, order in ((G, 0), (GA, 1), (GS, 1), (GAA, 2), (GAS, 2), (GSS, 2)):
+        if not s_partials and Gx is not G and Gx is not GA and Gx is not GAA:
+            out.append(None)
+            continue
         vals = []
         for m in range(N + 1):
             e = (m - order) * E
@@ -309,70 +403,101 @@ def homog_jacobi_int(alpha, A, S, N):
     return out
 
 
-def _pkd_factor_tables(dom, n, idx, maps, c0):
+# Number of worker processes for the exact factor tables (set by --jobs; 1 = no pool).
+JOBS = 1
+# The pool pays off only above this many points.
+POOL_MIN_POINTS = 64
+
+
+def _pkd_factor_tables(dom, n, idx, maps, c0, cq=None):
     npt = c0.shape[0]
+    if cq is None:
+        rows = [tuple(float(v) for v in c0[p]) for p in range(npt)]
+    else:
+        rows = [tuple(cq[p]) for p in range(npt)]
+    # The last factor depends only on the last coordinate (t = 2 z - 1, or 2 y - 1 in the triangle), and in the
+    # bulk of the check it is the most expensive part. Nodes of a symmetric rule repeat these coordinates, so every
+    # distinct value is computed once and shared (the same exact numbers as computing it per node).
+    last = [r[1] if dom == "triangle" else r[2] for r in rows]
+    keys = sorted(set(last))
+    tjobs = [(dom, n, idx, maps, k) for k in keys]
+    pjobs = [(dom, n, idx, maps, r) for r in rows]
+    if JOBS > 1 and npt >= POOL_MIN_POINTS:
+        import concurrent.futures
+        with concurrent.futures.ProcessPoolExecutor(max_workers=JOBS) as pool:
+            tparts = list(pool.map(_pkd_t_part, tjobs, chunksize=max(1, len(tjobs) // (4 * JOBS))))
+            pparts = list(pool.map(_pkd_point_part, pjobs, chunksize=max(1, npt // (4 * JOBS))))
+    else:
+        tparts = [_pkd_t_part(job) for job in tjobs]
+        pparts = [_pkd_point_part(job) for job in pjobs]
+    tpart = dict(zip(keys, tparts))
     cols = []
     for p in range(npt):
-        x = [Fraction(float(v)) for v in c0[p]]
-        cache = {}
-
-        def hj(alpha, A, S, N):
-            key = (alpha, N)
-            if key not in cache:
-                cache[key] = homog_jacobi_int(alpha, A, S, N)
-            return cache[key]
-
-        if dom == "triangle":
-            A = 2 * x[0] + x[1] - 1
-            S = 1 - x[1]
-            t = 2 * x[1] - 1
-            q, qA, qS, qAA, qAS, qSS = homog_jacobi_int(0, A, S, n)
-            rv = []
-            rd = []
-            r2 = []
-            for a in idx:
-                H, HA, HS, HAA, HAS, HSS = hj(2 * a[0] + 1, t, Fraction(1), n - a[0])
-                rv.append(H[a[1]])
-                rd.append(2 * HA[a[1]])
-                r2.append(4 * HAA[a[1]])
-            cols.append(dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS, rv=rv, rd=rd, r2=r2))
-        else:
-            A1 = 2 * x[0] + x[1] + x[2] - 1
-            S1 = 1 - x[1] - x[2]
-            A2 = 2 * x[1] + x[2] - 1
-            S2 = 1 - x[2]
-            t = 2 * x[2] - 1
-            q, qA, qS, qAA, qAS, qSS = homog_jacobi_int(0, A1, S1, n)
-            hv = []
-            hA = []
-            hS = []
-            hAA = []
-            hAS = []
-            hSS = []
-            for i, j in maps["ij"]:
-                H, HA, HS, HAA, HAS, HSS = hj(2 * i + 1, A2, S2, n - i)
-                hv.append(H[j])
-                hA.append(HA[j])
-                hS.append(HS[j])
-                hAA.append(HAA[j])
-                hAS.append(HAS[j])
-                hSS.append(HSS[j])
-            cache.clear()
-            rv = []
-            rd = []
-            r2 = []
-            for m, k in maps["mk"]:
-                H, HA, HS, HAA, HAS, HSS = hj(2 * m + 2, t, Fraction(1), n - m)
-                rv.append(H[k])
-                rd.append(2 * HA[k])
-                r2.append(4 * HAA[k])
-            cols.append(dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS, hv=hv, hA=hA, hS=hS, hAA=hAA, hAS=hAS, hSS=hSS, rv=rv, rd=rd, r2=r2))
+        col = dict(pparts[p])
+        col.update(tpart[last[p]])
+        cols.append(col)
     tabs = {}
     for key in cols[0]:
         f = np.array([cols[p][key] for p in range(npt)], dtype=float).T
         # every value is a correctly rounded float (the factors 2 and 4 are exact), so one step outward encloses it
         tabs[key] = (dn(f), up(f))
     return tabs
+
+
+def _pkd_t_part(job):
+    """Factor values that depend only on the last coordinate tv (a worker job): rv, rd, r2."""
+    dom, n, idx, maps, tv = job
+    t = 2 * Fraction(tv) - 1
+    rv = []
+    rd = []
+    r2 = []
+    cache = {}
+    if dom == "triangle":
+        pairs = [(a[0], 2 * a[0] + 1, a[1]) for a in idx]
+    else:
+        pairs = [(m, 2 * m + 2, k) for m, k in maps["mk"]]
+    for m, alpha, k in pairs:
+        if m not in cache:
+            cache[m] = homog_jacobi_int(alpha, t, Fraction(1), n - m, False)
+        H, HA, HS, HAA, HAS, HSS = cache[m]
+        rv.append(H[k])
+        rd.append(2 * HA[k])
+        r2.append(4 * HAA[k])
+    return dict(rv=rv, rd=rd, r2=r2)
+
+
+def _pkd_point_part(job):
+    """Factor values of one point that do not depend on the last coordinate alone (a worker job)."""
+    dom, n, idx, maps, row = job
+    x = [Fraction(v) for v in row]
+    if dom == "triangle":
+        A = 2 * x[0] + x[1] - 1
+        S = 1 - x[1]
+        q, qA, qS, qAA, qAS, qSS = homog_jacobi_int(0, A, S, n)
+        return dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS)
+    A1 = 2 * x[0] + x[1] + x[2] - 1
+    S1 = 1 - x[1] - x[2]
+    A2 = 2 * x[1] + x[2] - 1
+    S2 = 1 - x[2]
+    q, qA, qS, qAA, qAS, qSS = homog_jacobi_int(0, A1, S1, n)
+    hv = []
+    hA = []
+    hS = []
+    hAA = []
+    hAS = []
+    hSS = []
+    cache = {}
+    for i, j in maps["ij"]:
+        if i not in cache:
+            cache[i] = homog_jacobi_int(2 * i + 1, A2, S2, n - i)
+        H, HA, HS, HAA, HAS, HSS = cache[i]
+        hv.append(H[j])
+        hA.append(HA[j])
+        hS.append(HS[j])
+        hAA.append(HAA[j])
+        hAS.append(HAS[j])
+        hSS.append(HSS[j])
+    return dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS, hv=hv, hA=hA, hS=hS, hAA=hAA, hAS=hAS, hSS=hSS)
 
 
 def iv_add(a, b):
@@ -490,16 +615,21 @@ def factor_box_bounds(H, rows, ga, gs, cr):
     return F0, Pc, P1, P2, Pch, Pchh
 
 
-def pkd_remainders(dom, n, idx, maps, c0, cr):
+def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
     """Rigorous bounds of the second-order Taylor remainders over the boxes, per basis function and point:
-    R2 >= |D^2 psi[h, h]| and R3[c] >= |d/dx_c D^2 psi[h, h]| for all |h_e| <= cr_e and all points of the box."""
+    R2 >= |D^2 psi[h, h]| and R3[c] >= |d/dx_c D^2 psi[h, h]| for all |h_e| <= cr_e and all points of the box.
+
+    The derivatives are enclosed over the boxes c0 +- crb (crb = cr if not given); crb >= cr lets the box
+    contain a centre that is not the float c0 (a double-word centre), while the steps h stay bounded by cr."""
     d = DIM[dom]
+    if crb is None:
+        crb = cr
     unit = (np.ones(c0.shape[0]), np.ones(c0.shape[0]))
     facs = []
     if dom == "triangle":
-        A = iv_lin(c0, cr, (2, 1), -1)
-        S = iv_lin(c0, cr, (0, -1), 1)
-        T = iv_lin(c0, cr, (0, 2), -1)
+        A = iv_lin(c0, crb, (2, 1), -1)
+        S = iv_lin(c0, crb, (0, -1), 1)
+        T = iv_lin(c0, crb, (0, 2), -1)
         Hq = homog_jacobi_box(0, A, S, n)
         facs.append(factor_box_bounds(Hq, [a[0] for a in idx], (2, 1), (0, -1), cr))
         cache = {}
@@ -511,11 +641,11 @@ def pkd_remainders(dom, n, idx, maps, c0, cr):
         parts = [factor_box_bounds(cache[a[0]], [a[1]], (0, 2), (0, 0), cr) for a in idx]
         facs.append(tuple(np.concatenate([pt[k] for pt in parts]) if not isinstance(parts[0][k], list) else [np.concatenate([pt[k][c] for pt in parts]) for c in range(d)] for k in range(6)))
     else:
-        A1 = iv_lin(c0, cr, (2, 1, 1), -1)
-        S1 = iv_lin(c0, cr, (0, -1, -1), 1)
-        A2 = iv_lin(c0, cr, (0, 2, 1), -1)
-        S2 = iv_lin(c0, cr, (0, 0, -1), 1)
-        T = iv_lin(c0, cr, (0, 0, 2), -1)
+        A1 = iv_lin(c0, crb, (2, 1, 1), -1)
+        S1 = iv_lin(c0, crb, (0, -1, -1), 1)
+        A2 = iv_lin(c0, crb, (0, 2, 1), -1)
+        S2 = iv_lin(c0, crb, (0, 0, -1), 1)
+        T = iv_lin(c0, crb, (0, 0, 2), -1)
         Hq = homog_jacobi_box(0, A1, S1, n)
         facs.append(factor_box_bounds(Hq, [a[0] for a in idx], (2, 1, 1), (0, -1, -1), cr))
         ch = {}
@@ -585,13 +715,17 @@ def pkd_remainders(dom, n, idx, maps, c0, cr):
     return up(R2 * (1 + 64 * U)), R3
 
 
-def pkd_enclosure(par, n, c0, cr, want_grad):
-    """Enclosures of the PKD basis (rows) at the points (columns) and of their gradients over the boxes."""
+def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
+    """Enclosures of the PKD basis (rows) at the points (columns) and of their gradients over the boxes.
+
+    The boxes are c0 +- cr, or, with cq (exact dyadic centres, Fractions) and crb, cq +- cr: the Taylor forms
+    are then taken at cq, and the third derivatives in the remainder are enclosed over c0 +- crb, which must
+    contain cq +- cr."""
     dom = par.dom
     d = DIM[dom]
     idx = par.idx
     maps = pkd_index_maps(dom, idx)
-    tabs = pkd_factor_tables(dom, n, idx, maps, c0)
+    tabs = pkd_factor_tables(dom, n, idx, maps, c0, cq)
     qi = maps["i"]
     q = iv_take(tabs["q"], qi)
     qA = iv_take(tabs["qA"], qi)
@@ -651,7 +785,7 @@ def pkd_enclosure(par, n, c0, cr, want_grad):
         for c in range(d):
             gc = np.maximum(np.abs(g[c][0]), np.abs(g[c][1]))
             w1 = w1 + gc * cr[:, c][None, :]
-        R2, R3 = pkd_remainders(dom, n, idx, maps, c0, cr)
+        R2, R3 = pkd_remainders(dom, n, idx, maps, c0, cr, crb)
         w1 = up((w1 + 0.5 * R2) * (1 + 16 * U))
         val = (dn(val[0] - w1), up(val[1] + w1))
         ng = []
@@ -775,6 +909,16 @@ class Param:
     def __init__(self, dom, mode, u0, widx, cidx, csgn, cconst, idx, cons=None, bary=None):
         self.cons = cons or []
         self.exact_pair_limit = None
+        # box rules: the centre residual in double-word arithmetic (dw_centre_residual_box); dw_failed is set
+        # if it was out of range, force_exact switches it off for the retry with exact sums
+        self.dw_failed = False
+        self.force_exact = False
+        # set by refine() for krawczyk(): the midpoint Jacobian at the starting centre (only a preconditioner)
+        # and the enclosure of F at the refined centre (u, mid, rad), so neither is computed twice
+        self.j_pre = None
+        self.centre_enc = None
+        # low part of a double-word centre u0 + u_lo (simplex, exact residual), see refine_low()
+        self.u_lo = None
         self.bary = bary
         self.dom = dom
         self.mode = mode
@@ -1153,25 +1297,32 @@ def choose_equations_pivoted(cols, idx, dim):
     return [idx[j] for j in sorted(chosen)]
 
 
-def choose_triangle_equations_by_degree(G, n, seed=1):
+def choose_equations_by_degree(G, d, n, seed=1):
     """Choose symmetrised PKD equations independently at each total degree.
 
-    Barycentric permutations preserve the orthogonal degree blocks. Exact invariant counts
-    give each block's rank. The floating-point choice proposes indices for the rigorous test.
-    """
-    rng = np.random.default_rng(seed)
-    lam = rng.dirichlet(np.full(3, 0.5), size=3 * (n + 1) + 20)
-    idx = full_indices(2, n)
-    cols = np.zeros((len(lam), len(idx)))
-    for sg in G:
-        cols += pkd_float("triangle", n, idx, lam[:, [sg[1], sg[2]]])
+    The polynomials of exact degree k that are orthogonal to all lower degrees form a space that every
+    symmetry of the simplex maps onto itself, so the symmetrised PKD functions of degree k span the
+    invariants of that block. Exact invariant counts give each block's rank. The floating-point choice only
+    proposes indices for the rigorous test (its soundness does not depend on the choice), and each block is
+    small (at most n + 1 functions on the triangle, (n + 1)(n + 2) / 2 on the tetrahedron), whereas one greedy
+    choice over all functions costs (equations)^2 x (functions) x (sample points)."""
+    dom = "triangle" if d == 2 else "tetra"
+    idx = full_indices(d, n)
     degrees = np.array([sum(a) for a in idx])
-    selected = []
+    ranks = []
     previous_dim = 0
     for degree in range(n + 1):
-        dim = count_invariants(G, 2, degree)
-        rank = dim - previous_dim
+        dim = count_invariants(G, d, degree)
+        ranks.append(dim - previous_dim)
         previous_dim = dim
+    rng = np.random.default_rng(seed)
+    lam = rng.dirichlet(np.full(d + 1, 0.5), size=3 * max(ranks) + 20)
+    cols = np.zeros((len(lam), len(idx)))
+    for sg in G:
+        cols += pkd_float(dom, n, idx, lam[:, [sg[c] for c in range(1, d + 1)]])
+    selected = []
+    for degree in range(n + 1):
+        rank = ranks[degree]
         if rank == 0:
             continue
         block_indices = np.flatnonzero(degrees == degree)
@@ -1209,9 +1360,9 @@ def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
     if len(G) <= 1:
         return None
     dim = count_invariants(G, d, n)
-    idx = choose_equations(G, d, n, dim)
-    if idx is None and dom == "triangle":
-        idx = choose_triangle_equations_by_degree(G, n)
+    idx = choose_equations_by_degree(G, d, n)
+    if idx is None:
+        idx = choose_equations(G, d, n, dim)
     if idx is None:
         return None
     u0 = []
@@ -1305,17 +1456,6 @@ def float_residual(par, n, u):
     return F
 
 
-def refine_residual(par, n, u, exact):
-    """Residual used to improve the centre: the exact one where it is available, otherwise floating point.
-
-    With a floating-point residual the centre can only be improved down to the rounding noise of the residual
-    times the norm of the inverse Jacobian; for an ill-conditioned rule that leaves a Newton step which is too
-    large for the Krawczyk test. With the exact residual the centre converges to the nearest floats."""
-    if exact_centre_applies(par):
-        return centre_residual(par, n, u, exact)[0]
-    return float_residual(par, n, u)
-
-
 def householder_apply(h, tau, E):
     """Q E for the QR factorisation in the raw form of numpy (h, tau): Q = H_0 H_1 ... H_{K-1},
     H_i = I - tau_i v_i v_i^T, v_i = (0, ..., 0, 1, h[i, i+1:]). E is changed in place and returned.
@@ -1352,27 +1492,100 @@ def min_norm_solver(J):
     return lambda f: np.linalg.lstsq(J, f, rcond=None)[0]
 
 
+# refine(): the Jacobian at the starting centre is reused as the preconditioner of krawczyk() only if the centre
+# moved by at most this much (a worse preconditioner is still rigorous, but the test may fail).
+PRECOND_SHIFT = 1e-12
+
+
 def refine(par, n, exact, steps=4):
-    """Chord-Newton steps (minimum norm) on the centre (not part of the proof); returns the shift."""
+    """Chord-Newton steps (minimum norm) on the centre (not part of the proof); returns the shift.
+
+    The residual is the exact one where it is available, otherwise floating point. With a floating-point residual
+    the centre can only be improved down to the rounding noise of the residual times the norm of the inverse
+    Jacobian; for an ill-conditioned rule that leaves a Newton step which is too large for the Krawczyk test.
+    With the exact residual the centre converges to the nearest floats.
+
+    Keeps the Jacobian (par.j_pre) and, if the exact centre residual is used, its enclosure at the final
+    centre (par.centre_enc) for krawczyk(), which would otherwise compute both again."""
     u = par.u0.copy()
     Jm, Jr = jacobian(par, n, u, np.zeros(len(u)))
     del Jr
     solve = min_norm_solver(Jm)
+    par.j_pre = Jm
     del Jm
-    fm = refine_residual(par, n, u, exact)
+    use_exact = dw_applies(par) or exact_centre_applies(par)
+
+    def resid(v):
+        if use_exact:
+            return centre_residual(par, n, v, exact)
+        return float_residual(par, n, v), None
+
+    fm, fr = resid(u)
     best = float(np.max(np.abs(fm)))
     for _ in range(steps):
         un = u - solve(fm)
-        fn = refine_residual(par, n, un, exact)
+        if np.array_equal(un, u):
+            # the step is below the float resolution of every unknown: converged, no residual needed
+            break
+        fn, frn = resid(un)
         val = float(np.max(np.abs(fn)))
         if not np.isfinite(val) or val >= best:
             break
         u = un
         fm = fn
+        fr = frn
         best = val
     shift = float(up(np.max(np.abs(u - par.u0)) * (1 + 1e-6) + 1e-300))
+    if shift > PRECOND_SHIFT:
+        # the centre moved too far for the old Jacobian to be a good preconditioner (e.g. square 113/2244 moves
+        # by 8e-9): krawczyk() computes it again at the new centre
+        par.j_pre = None
     par.u0 = u
+    par.centre_enc = (u.copy(), fm, fr) if fr is not None else None
     return shift
+
+
+def refine_low(par, n, steps=3):
+    """Double-word centre on the triangle and tetrahedron: chord-Newton steps on a low part u_lo, with the exact
+    residual at u0 + u_lo (a dyadic rational). Not part of the proof.
+
+    refine() can only bring the centre to the nearest floats; the exact residual there is about 1e-16, and the
+    Newton step C F that sets the smallest Krawczyk box is that times the norm of the inverse Jacobian. Rules
+    with nodes close to an edge have large second derivatives, and the box that the step requires is then too
+    wide for the contraction (max |K|/r of 1e14 and more). With u0 + u_lo the residual drops to about 1e-30,
+    and the box can be tiny. krawczyk() encloses the Jacobian around the exact centre u0 + u_lo with radius r
+    (jacobian(dw_centre=True)): over u0 +- (|u_lo| + r) its width |C| |J''| |u_lo| alone exceeds 1 at degree 115
+    and above (max |K|/r ~ 500 with |u_lo| ~ 5e-17)."""
+    u = par.u0
+    Jm, Jr = jacobian(par, n, u, np.zeros(len(u)))
+    del Jr
+    solve = min_norm_solver(Jm)
+    par.j_pre = Jm
+    del Jm
+    lo = np.zeros(len(u))
+    fm, fr = exact_centre_residual_simplex(par, n, u, lo)
+    best = float(np.max(np.abs(fm)))
+    for _ in range(steps):
+        ln = lo - solve(fm)
+        fn, frn = exact_centre_residual_simplex(par, n, u, ln)
+        val = float(np.max(np.abs(fn)))
+        if not np.isfinite(val) or val >= best:
+            break
+        lo = ln
+        fm = fn
+        fr = frn
+        best = val
+    # Renormalise: the low part can be as large as the Newton step (1e-12), and the Jacobian enclosure over
+    # u0 +- |u_lo| would then be too wide. hi = fl(u0 + u_lo) and lo = u0 + u_lo - hi exactly (two_sum), so the
+    # centre is the same dyadic rational and |lo| is below one unit in the last place of hi.
+    hi, lo = two_sum(u, lo)
+    moved = float(up(np.max(np.abs(hi - u)) * (1 + 1e-6) + 1e-300))
+    if moved > PRECOND_SHIFT:
+        par.j_pre = None
+    par.u0 = hi
+    par.u_lo = lo
+    par.centre_enc = (hi.copy(), fm, fr)
+    return moved
 
 
 # ---------------------------------------------------------------- residual and Jacobian enclosures
@@ -1413,10 +1626,10 @@ def basis_enclosure(par, n, c0, cr, want_grad):
     return val, grads
 
 
-def basis_enclosure_block(par, n, c0, cr, want_grad):
-    """Basis enclosure for one block of points."""
+def basis_enclosure_block(par, n, c0, cr, want_grad, cq=None, crb=None):
+    """Basis enclosure for one block of points (cq, crb: exact centres, see pkd_enclosure; simplex only)."""
     if par.dom not in BOX and par.mode != "stored":
-        return pkd_enclosure(par, n, c0, cr, want_grad)
+        return pkd_enclosure(par, n, c0, cr, want_grad, cq, crb)
     return phi_enclosure(par, basis_tables(par, n, c0, cr), want_grad)
 
 
@@ -1442,8 +1655,78 @@ def phi_enclosure(par, tabs, want_grad):
     return (flo, fhi), grads
 
 
+def stored_residual(par, n, u, ru, exact):
+    """Enclosure (mid, rad) of F for the stored numbers (Legendre products, all basis functions up to degree n),
+    with the sums over the nodes as float matrix products.
+
+    The values phi_a(x_p) are enclosed by midpoint and radius from the rigorous per-coordinate enclosures of
+    coord_tables(); the weighted sums use matrix-vector products, whose rounding error is at most
+    gamma(k) |B| |w| for k terms in any order of summation (blocked or multithreaded BLAS included). The radius
+    is therefore about 1e-13 (relative to sum |w phi|) instead of about 1e-16 with exact summation, which is far
+    below the tolerance RES_TOL of the stored numbers. Same quantity as residual(), only the sums differ."""
+    d = DIM[par.dom]
+    w0, wr, c0, cr = par.points(u, ru)
+    npts = c0.shape[0]
+    tabs = basis_tables(par, n, c0, cr)
+    # per coordinate: midpoint and radius of P_k over the node boxes, shape (n + 1, points)
+    tm = []
+    tr = []
+    for c in range(d):
+        m, r = to_midrad(tabs[c][0], tabs[c][1])
+        tm.append(m)
+        tr.append(r)
+    A = np.array(par.idx, dtype=int)
+    M = len(A)
+    fm = np.empty(M)
+    fr = np.empty(M)
+    rows = max(1, int(4_000_000 // max(1, npts)))
+    # The sums over the nodes in nb blocks of bs nodes (bs ~ sqrt(points)): each block sum and then the sum of the
+    # block sums is a sum of at most bs resp. nb terms in some order, so the rounding error is at most
+    # (gamma(bs) + gamma(nb) (1 + gamma(bs))) sum |B w| instead of gamma(points) sum |B w|.
+    bs = max(1, int(math.ceil(math.sqrt(npts))))
+    nb = -(-npts // bs)
+    pad = nb * bs - npts
+    w0 = np.concatenate([w0, np.zeros(pad)])
+    wr = np.concatenate([wr, np.zeros(pad)])
+    wa = np.abs(w0)
+    gk = gamma(bs + 2) + gamma(nb + 2) * (1 + gamma(bs + 2))
+    gs = gamma(npts + 2)
+
+    def blocked(B, v):
+        Bp = np.concatenate([B, np.zeros((B.shape[0], pad))], axis=1) if pad else B
+        return np.einsum("rnb,nb->rn", Bp.reshape(B.shape[0], nb, bs), v.reshape(nb, bs)).sum(axis=1)
+
+    for b0 in range(0, M, rows):
+        Ab = A[b0:b0 + rows]
+        Bm = tm[0][Ab[:, 0]]
+        Ba = np.abs(Bm) + tr[0][Ab[:, 0]]
+        for c in range(1, d):
+            Bm = Bm * tm[c][Ab[:, c]]
+            Ba = Ba * (np.abs(tm[c][Ab[:, c]]) + tr[c][Ab[:, c]])
+        # |phi - Bm| <= (prod (|m_c| + r_c) - prod |m_c|) + gamma(d) prod |m_c|, and prod |m_c| >= |Bm| (1 - gamma(d));
+        # so |phi - Bm| <= Ba - |Bm| (1 - gamma(d))^2 <= Ba - |Bm| (1 - 3 gamma(d + 2)), where Ba is the product
+        # of (|m_c| + r_c) computed in floats and rounded up by the factor 1 + gamma(d + 2) and one step
+        Ba = up(Ba * (1 + gamma(d + 2)))
+        Br = up(Ba - dn(np.abs(Bm) * (1 - 3 * gamma(d + 2))))
+        s = blocked(Bm, w0)
+        # rounding of the products Bm w0 and their sums, radii of the values and of the weights; the sums of
+        # nonnegative terms below are themselves rounded by at most the factor 1 + gamma(points + 2)
+        absum = np.abs(Bm) @ wa[:npts]
+        rad = gk * absum + Br @ (wa[:npts] + wr[:npts]) + np.abs(Bm) @ wr[:npts]
+        fm[b0:b0 + len(Ab)] = s
+        fr[b0:b0 + len(Ab)] = up(rad * (1 + 2 * gs) + M * TINY)
+    elo = np.array([frac_lo(q) for q in exact])
+    ehi = np.array([frac_hi(q) for q in exact])
+    em, er = to_midrad(elo, ehi)
+    out = fm - em
+    rad = up(fr + er + up(np.abs(out) * 2 * U) + TINY)
+    return out, rad
+
+
 def residual(par, n, u, ru, exact):
     """Enclosure (mid, rad) of F(u') = sum_p w_p phi(x_p) - integral, for all u' in u +- ru."""
+    if par.mode == "stored" and not par.cons and STORED_FAST:
+        return stored_residual(par, n, u, ru, exact)
     if par.mode == "stored" and not par.cons:
         rows = max(1, STORED_PAIR_LIMIT // len(par.const))
         if len(par.idx) > rows:
@@ -1500,7 +1783,239 @@ def residual(par, n, u, ru, exact):
 
 # Largest number of (basis function, point) pairs for which the residual at the centre is summed exactly.
 EXACT_PAIRS = int(os.environ.get("VR_EXACT_PAIRS", "4000000"))
-CUBE_EXACT_RETRY_PAIRS = 50_000_000
+# Box domains: retry a failed Krawczyk test of a symmetric rule with exact summation up to this many pairs.
+BOX_EXACT_RETRY_PAIRS = 50_000_000
+# Triangle and tetrahedron: the pass around a double-word centre sums the residual exactly up to this many pairs
+# (the float pass before it keeps EXACT_PAIRS). Without the exact sum the centre residual of rules of degree 110
+# and more is only enclosed by intervals, and the double-word centre cannot help.
+SIMPLEX_DW_PAIRS = 50_000_000
+
+
+# ---------------------------------------------------------------- double-word residual at the centre
+#
+# A double word is a pair of floats (h, l) with the value h + l (about 32 digits). Every value here is a triple
+# (h, l, E) of numpy arrays: E is a rigorous bound of |true value - (h + l)|. The operations use only error-free
+# transformations (two_sum, two_prod: exact results, no conditions besides no overflow and no underflow) and a few
+# ordinary float operations whose rounding is bounded with the standard model |fl(x op y) - x op y| <= U |x op y|
+# and, for a sum of m exact floats computed left to right, |error| <= gamma(m - 1) sum |x_i| (Higham, Accuracy and
+# Stability of Numerical Algorithms, 2nd ed., section 4.2). Underflow adds at most a few units of 2^-1074 per
+# operation, covered by TINY. The bounds E are sums and products of nonnegative floats; each formula has fewer than
+# 2^12 operations, so multiplying by DW_SAFE = 1 + 2^-40 and one step up encloses its exact value.
+# Used for the residual of box rules at the centre (dw_centre_residual_box): the Legendre values come from exact
+# integer recurrences and are rounded to double words; only the products and sums over the nodes are double-word
+# operations. (A double-word recurrence itself is no good: bounding its error by absolute values grows like
+# (1 + sqrt 2)^k.) Same purpose as the exact integer sums, an enclosure of F at the centre far narrower than one
+# rounding of F, but numpy operations instead of Python integers with thousands of bits.
+
+DW_SAFE = 1.0 + 2.0 ** -40
+# Values larger than this are refused (two_prod splits need |x| < 2^996; products of factors must not overflow).
+DW_MAX = 2.0 ** 300
+
+
+def two_sum(a, b):
+    """s + e = a + b exactly, s = fl(a + b) (Knuth)."""
+    s = a + b
+    bb = s - a
+    e = (a - (s - bb)) + (b - bb)
+    return s, e
+
+
+def _split(a):
+    c = 134217729.0 * a
+    hi = c - (c - a)
+    return hi, a - hi
+
+
+def two_prod(a, b):
+    """p + e = a * b exactly (if no underflow), p = fl(a * b) (Dekker, Veltkamp splitting; no FMA needed)."""
+    p = a * b
+    ah, al = _split(a)
+    bh, bl = _split(b)
+    e = ((ah * bh - p) + ah * bl + al * bh) + al * bl
+    return p, e
+
+
+def dw_bound(x):
+    """Rigorous upper bound of a nonnegative error formula computed in floats."""
+    return up(x * DW_SAFE + TINY)
+
+
+def dw_const(x):
+    x = np.asarray(x, dtype=float)
+    return x, np.zeros_like(x), np.zeros_like(x)
+
+
+def dw_add(a, b):
+    ah, al, ea = a
+    bh, bl, eb = b
+    s, e = two_sum(ah, bh)
+    t = (al + bl) + e
+    h, l = two_sum(s, t)
+    # t = al + bl + e + delta with |delta| <= gamma(2) (|al| + |bl| + |e|); h + l = s + t exactly
+    err = ea + eb + gamma(2) * (np.abs(al) + np.abs(bl) + np.abs(e))
+    return h, l, dw_bound(err)
+
+
+def dw_mul(a, b):
+    ah, al, ea = a
+    bh, bl, eb = b
+    p, e = two_prod(ah, bh)
+    t1 = ah * bl
+    t2 = al * bh
+    t3 = al * bl
+    c = (t1 + t2) + t3
+    d = e + c
+    h, l = two_sum(p, d)
+    # c = ah bl + al bh + al bl + delta1, |delta1| <= gamma(3) (|ah bl| + |al bh| + |al bl|) (+ underflow);
+    # d = e + c + delta2, |delta2| <= U (|e| + |c|); h + l = p + d exactly, p + e = ah bh exactly
+    aa = np.abs(ah) + np.abs(al)
+    ab = np.abs(bh) + np.abs(bl)
+    op = gamma(3) * (np.abs(ah) * np.abs(bl) + np.abs(al) * np.abs(bh) + np.abs(al) * np.abs(bl)) + U * (np.abs(e) + np.abs(c)) + 8 * TINY
+    err = aa * eb + ab * ea + ea * eb + op
+    return h, l, dw_bound(err)
+
+
+def dw_mulf(a, f):
+    """Double word times an exact float (array or scalar)."""
+    ah, al, ea = a
+    f = np.asarray(f, dtype=float)
+    p, e = two_prod(ah, f)
+    t = al * f
+    d = e + t
+    h, l = two_sum(p, d)
+    af = np.abs(f)
+    op = U * np.abs(al) * af + U * (np.abs(e) + np.abs(t)) + 4 * TINY
+    return h, l, dw_bound(af * ea + op)
+
+
+def dw_sum_last(a):
+    """Sum over the last axis by pairwise double-word additions."""
+    h, l, e = a
+    while h.shape[-1] > 1:
+        m = h.shape[-1]
+        if m % 2:
+            z = np.zeros(h.shape[:-1] + (1,))
+            h = np.concatenate([h, z], axis=-1)
+            l = np.concatenate([l, z], axis=-1)
+            e = np.concatenate([e, z], axis=-1)
+            m += 1
+        h, l, e = dw_add((h[..., :m // 2], l[..., :m // 2], e[..., :m // 2]), (h[..., m // 2:], l[..., m // 2:], e[..., m // 2:]))
+    return h[..., 0], l[..., 0], e[..., 0]
+
+
+def dw_ok(*vals):
+    """All parts finite and well below overflow (the error-free transformations need that)."""
+    for v in vals:
+        for part in v:
+            if not np.all(np.isfinite(part)) or np.any(np.abs(part) > DW_MAX):
+                return False
+    return True
+
+
+def dw_from_ratio(num, den):
+    """The rational num / den (integers, den > 0) as a double word (h, l) with a rigorous bound of |q - h - l|.
+
+    Python's int / int is correctly rounded, so h and l are the nearest floats of q and of the remainder."""
+    h = num / den
+    hn, hd = h.as_integer_ratio()
+    rem_den = den * hd
+    rem_num = num * hd - hn * den
+    l = rem_num / rem_den
+    # |remainder - l| <= U |remainder| <= 2 U |l| (+ underflow)
+    return h, l, float(up(2 * U * abs(l) + TINY))
+
+
+def dw_centre_residual_box(par, n, u, exact):
+    """Enclosure (mid, rad) of F(u) on a box domain: exact Legendre values at the nodes, rounded to double
+    words (relative error about 1e-32), then the weighted sums over the nodes in double-word arithmetic with
+    rigorous error bounds (vectorised over basis functions and nodes). Returns None if out of range.
+
+    The Legendre values come from the exact integer recurrence of exact_centre_residual, once per distinct
+    absolute coordinate (P_k(-x) = (-1)^k P_k(x)). Rounding them to double words keeps the enclosure about as
+    narrow as the exact sum (both far below one rounding of F); the expensive part of the exact sum, the products
+    of integers with thousands of bits for every basis function and node, is replaced by numpy operations."""
+    d = DIM[par.dom]
+    npts = par.const.shape[0]
+    w = u[par.widx].astype(float)
+    cq = exact_coords(par, u)
+    vals = sorted(set(abs(v) for row in cq for v in row))
+    pos = {v: i for i, v in enumerate(vals)}
+    E = 0
+    for v in vals:
+        E = max(E, v.denominator.bit_length() - 1)
+    one = 1 << E
+    fact = [math.factorial(k) for k in range(n + 1)]
+    th = np.empty((len(vals), n + 1))
+    tl = np.empty((len(vals), n + 1))
+    te = np.empty((len(vals), n + 1))
+    for i, v in enumerate(vals):
+        x = int(v * one)
+        Q = [1, x]
+        for k in range(1, n):
+            Q.append((2 * k + 1) * x * Q[k] - ((k * k * Q[k - 1]) << (2 * E)))
+        for k in range(n + 1):
+            th[i, k], tl[i, k], te[i, k] = dw_from_ratio(Q[k], fact[k] << (k * E))
+    # per coordinate: row of the table and the sign (-1)^k for negative coordinates
+    rowi = np.array([[pos[abs(v)] for v in row] for row in cq])
+    neg = np.array([[v < 0 for v in row] for row in cq])
+    A = np.array(par.idx, dtype=int)
+    if not dw_ok((th, tl, te), dw_const(w)):
+        return None
+    rows = max(1, int(DW_BLOCK // max(1, npts)))
+    lo = []
+    hi = []
+    for b0 in range(0, len(A), rows):
+        Ab = A[b0:b0 + rows]
+        prod = None
+        for c in range(d):
+            ri = rowi[:, c][None, :]
+            k = Ab[:, c][:, None]
+            sg = np.where(neg[:, c][None, :] & (k % 2 == 1), -1.0, 1.0)
+            f = (th[ri, k] * sg, tl[ri, k] * sg, te[ri, k])
+            prod = dw_mulf(f, w[None, :]) if prod is None else dw_mul(prod, f)
+        S = dw_sum_last(prod)
+        for r in range(len(Ab)):
+            mid = Fraction(float(S[0][r])) + Fraction(float(S[1][r]))
+            rad = Fraction(float(S[2][r]))
+            ex = exact[b0 + r]
+            lo.append(frac_lo(mid - rad - ex))
+            hi.append(frac_hi(mid + rad - ex))
+    return append_cons(par, u, *to_midrad(np.array(lo), np.array(hi)))
+
+
+def append_cons(par, u, fm, fr):
+    """Append the exact enclosures of the linear equations par.cons to (fm, fr)."""
+    if not par.cons:
+        return fm, fr
+    cm = []
+    crr = []
+    for row in par.cons:
+        qq = sum(c * Fraction(float(u[k])) for k, c in row) - 1
+        m0, r0 = to_midrad(np.array([frac_lo(qq)]), np.array([frac_hi(qq)]))
+        cm.append(float(m0[0]))
+        crr.append(float(r0[0]))
+    return np.concatenate([fm, cm]), np.concatenate([fr, crr])
+
+
+# Elements (basis functions x points) per block of the double-word residual (memory: about 40 arrays of this size).
+DW_BLOCK = int(os.environ.get("VR_DW_BLOCK", "400000"))
+
+
+def exact_coords(par, u):
+    """The node coordinates const + sum coef u[k] as exact fractions: list over points of lists over c."""
+    d = DIM[par.dom]
+    cq = []
+    for p_ in range(par.const.shape[0]):
+        row = []
+        for c in range(d):
+            v = Fraction(float(par.const[p_, c]))
+            for t in range(par.kidx.shape[2]):
+                k = int(par.kidx[p_, c, t])
+                if k >= 0:
+                    v += Fraction(float(par.coef[p_, c, t])) * Fraction(float(u[k]))
+            row.append(v)
+        cq.append(row)
+    return cq
 
 
 def exact_centre_residual(par, n, u, exact):
@@ -1532,26 +2047,54 @@ def exact_centre_residual(par, n, u, exact):
             E = max(E, v.denominator.bit_length() - 1)
     one = 1 << E
     wi = [int(v * one) for v in wq]
-    tabs = []
-    for c in range(d):
-        col = []
-        for p_ in range(npts):
-            x = int(cq[p_][c] * one)
-            Q = [1, x]
-            for k in range(1, n):
-                Q.append((2 * k + 1) * x * Q[k] - ((k * k * Q[k - 1]) << (2 * E)))
-            col.append(Q)
-        tabs.append(col)
+    xi = [[int(v * one) for v in row] for row in cq]
+    idx = [tuple(int(k) for k in a) for a in par.idx]
+    # Nodes with the same weight and the same absolute coordinates up to order (an orbit of a symmetric rule)
+    # share their Legendre values: x_c = s_c r_pi(c) with signs s_c and a permutation pi of the sorted absolute
+    # values r, and Q_k(-x) = (-1)^k Q_k(x) holds exactly for the integer recurrence. So
+    # w Q_a(x) = w (prod_c s_c^a_c) prod_c Q_a_c(r_pi(c)), and the sign sums of all nodes with the same pi are
+    # added first (small integers, often 0). The sum is the same exact integer, with fewer big products.
+    groups = {}
+    for p_ in range(npts):
+        r = tuple(sorted((abs(v) for v in xi[p_]), reverse=True))
+        free = list(range(d))
+        pi = []
+        mask = 0
+        for c in range(d):
+            v = xi[p_][c]
+            j = next(j for j in free if r[j] == abs(v))
+            free.remove(j)
+            pi.append(j)
+            if v < 0:
+                mask |= 1 << c
+        g = groups.setdefault((wi[p_], r), {})
+        key = tuple(pi)
+        g.setdefault(key, {})
+        g[key][mask] = g[key].get(mask, 0) + 1
+    glist = [(w, r, perms) for (w, r), perms in groups.items()]
+    # the weighted sums are exact integers, so splitting the orbits into chunks (worker processes) gives the same sums
+    if sum(len(perms) for w, r, perms in glist) > 0.75 * npts:
+        # (almost) no symmetry: the plain sum over the nodes has less overhead
+        worker = _exact_box_sums_plain
+        chunk = 1 + npts // max(1, JOBS)
+        jobs = [(n, E, idx, xi[c0:c0 + chunk], wi[c0:c0 + chunk]) for c0 in range(0, npts, chunk)]
+    else:
+        worker = _exact_box_sums
+        chunk = 1 + len(glist) // max(1, JOBS)
+        jobs = [(n, E, idx, glist[c0:c0 + chunk]) for c0 in range(0, len(glist), chunk)]
+    if JOBS > 1 and npts >= POOL_MIN_POINTS and len(jobs) > 1:
+        import concurrent.futures
+        with concurrent.futures.ProcessPoolExecutor(max_workers=JOBS) as pool:
+            parts = list(pool.map(worker, jobs))
+    else:
+        parts = [worker(job) for job in jobs]
     fact = [math.factorial(k) for k in range(n + 1)]
     lo = []
     hi = []
-    for a, ex in zip(par.idx, exact):
+    for kk, (a, ex) in enumerate(zip(par.idx, exact)):
         tot = 0
-        for p_ in range(npts):
-            term = wi[p_]
-            for c in range(d):
-                term *= tabs[c][p_][a[c]]
-            tot += term
+        for part in parts:
+            tot += part[kk]
         den = 1 << (E * (1 + sum(a)))
         for k in a:
             den *= fact[k]
@@ -1561,23 +2104,139 @@ def exact_centre_residual(par, n, u, exact):
     return to_midrad(np.array(lo), np.array(hi))
 
 
+def _exact_box_sums_plain(job):
+    """Exact integer sums sum_p w_p Q_a1(x_p1) ... Q_ad(x_pd) over a chunk of nodes for exact_centre_residual
+    (a worker job; pure function of its arguments)."""
+    n, E, idx, xi, wi = job
+    d = len(idx[0]) if idx else 0
+    tabs = []
+    for c in range(d):
+        col = []
+        for row in xi:
+            x = row[c]
+            Q = [1, x]
+            for k in range(1, n):
+                Q.append((2 * k + 1) * x * Q[k] - ((k * k * Q[k - 1]) << (2 * E)))
+            col.append(Q)
+        tabs.append(col)
+    tot = []
+    for a in idx:
+        t = 0
+        for p_ in range(len(wi)):
+            term = wi[p_]
+            for c in range(d):
+                term *= tabs[c][p_][a[c]]
+            t += term
+        tot.append(t)
+    return tot
+
+
+def _exact_box_sums(job):
+    """Exact integer sums sum_p w_p Q_a1(x_p1) ... Q_ad(x_pd) over a chunk of orbits for exact_centre_residual
+    (a worker job; pure function of its arguments). glist: (weight, sorted absolute coordinates, {pi: {sign mask: count}})."""
+    n, E, idx, glist = job
+    d = len(idx[0]) if idx else 0
+    tot = [0] * len(idx)
+    odd = [sum(1 << c for c in range(d) if a[c] % 2) for a in idx]
+    qcache = {}
+    for w, r, perms in glist:
+        tabs = []
+        for x in r:
+            if x not in qcache:
+                Q = [1, x]
+                for k in range(1, n):
+                    Q.append((2 * k + 1) * x * Q[k] - ((k * k * Q[k - 1]) << (2 * E)))
+                qcache[x] = Q
+            tabs.append(qcache[x])
+        # sign sum of every permutation for each parity pattern of the index (2^d small integers)
+        items = []
+        for pi, masks in perms.items():
+            sgv = [sum(-cnt if bin(mask & om).count("1") % 2 else cnt for mask, cnt in masks.items()) for om in range(1 << d)]
+            items.append(([tabs[pi[c]] for c in range(d)], sgv))
+        for kk, a in enumerate(idx):
+            om = odd[kk]
+            t = 0
+            for tb, sgv in items:
+                sg = sgv[om]
+                if sg == 0:
+                    continue
+                term = sg * tb[0][a[0]]
+                for c in range(1, d):
+                    term *= tb[c][a[c]]
+                t += term
+            if t:
+                tot[kk] += w * t
+    return tot
+
+
 def homog_jacobi_raw(alpha, a, s, N):
     """Integer recurrence of homog_jacobi_int for A = a / 2^E, S = s / 2^E (a, s integers, E fixed by the caller):
     returns G (list of N + 1 integers) and K such that H_m = S^m P_m^(alpha,0)(A / S) = G[m] / (2 K[m] 2^(m E))."""
     G = [2, (alpha + 2) * a + alpha * s]
-    K = [1, 1]
+    ss = s * s
+    a1t, a2t, a3t, cst, K = _jacobi_coeffs(alpha, N)
     for m in range(1, N):
-        a1 = 2 * (m + 1) * (m + alpha + 1) * (2 * m + alpha)
-        a2 = (2 * m + alpha + 1) * alpha * alpha
-        a3 = (2 * m + alpha) * (2 * m + alpha + 1) * (2 * m + alpha + 2)
-        a4 = 2 * (m + alpha) * m * (2 * m + alpha + 2)
-        c = a4 * (2 * (m) * (m + alpha) * (2 * m + alpha - 2) if m >= 2 else 1)
-        G.append((a2 * s + a3 * a) * G[m] - c * s * s * G[m - 1])
-        K.append(K[m] * a1)
+        G.append((a2t[m] * s + a3t[m] * a) * G[m] - cst[m] * ss * G[m - 1])
     return G[:N + 1], K[:N + 1]
 
 
-def exact_centre_residual_simplex(par, n, u):
+def _exact_centre_sums(job):
+    """Exact integer sums over a chunk of nodes for exact_centre_residual_simplex (a worker job).
+
+    Returns the list of sums (one per basis function) and the denominators K of the Jacobi factors
+    (they depend only on alpha and the degree, not on the node)."""
+    dom, n, idx, xi, wi, one = job
+    tot = [0] * len(idx)
+    Kq = None
+    if dom == "triangle":
+        # phi_(i,j) = H_i^(0)(A, S) H_j^(2i+1)(t, 1), A = 2x + y - 1, S = 1 - y, t = 2y - 1
+        Kr = {}
+        # the exact sums do not depend on the order of the nodes: visit them sorted by y and keep the factor tables
+        # of the last coordinate while y repeats (symmetric rules repeat it)
+        order = sorted(range(len(xi)), key=lambda p_: xi[p_][1])
+        ykey = None
+        rr = {}
+        for p_ in order:
+            x, y = xi[p_]
+            Gq, Kq = homog_jacobi_raw(0, 2 * x + y - one, one - y, n)
+            if y != ykey:
+                ykey = y
+                rr = {}
+            for k, a in enumerate(idx):
+                i, j = a
+                if i not in rr:
+                    rr[i], Kr[i] = homog_jacobi_raw(2 * i + 1, 2 * y - one, one, n - i)
+                tot[k] += wi[p_] * Gq[i] * rr[i][j]
+        return tot, Kq, Kr
+    # phi_(i,j,k) = H_i^(0)(A1, S1) H_j^(2i+1)(A2, S2) H_k^(2i+2j+2)(t, 1)
+    Kh = {}
+    Kr = {}
+    order = sorted(range(len(xi)), key=lambda p_: (xi[p_][2], xi[p_][1]))
+    zkey = None
+    yzkey = None
+    hh = {}
+    rr = {}
+    for p_ in order:
+        x, y, z = xi[p_]
+        Gq, Kq = homog_jacobi_raw(0, 2 * x + y + z - one, one - y - z, n)
+        if z != zkey:
+            zkey = z
+            rr = {}
+        if (y, z) != yzkey:
+            yzkey = (y, z)
+            hh = {}
+        for kk, a in enumerate(idx):
+            i, j, k = a
+            if i not in hh:
+                hh[i], Kh[i] = homog_jacobi_raw(2 * i + 1, 2 * y + z - one, one - z, n - i)
+            m = i + j
+            if m not in rr:
+                rr[m], Kr[m] = homog_jacobi_raw(2 * m + 2, 2 * z - one, one, n - m)
+            tot[kk] += wi[p_] * Gq[i] * hh[i][j] * rr[m][k]
+    return tot, Kq, Kh, Kr
+
+
+def exact_centre_residual_simplex(par, n, u, ulo=None):
     """Enclosure (mid, rad) of F(u) at the single point u on the triangle or tetrahedron, from exact integer arithmetic.
 
     The PKD basis is a product of homogeneous Jacobi factors whose integer recurrences (homog_jacobi_raw) are exact
@@ -1589,7 +2248,12 @@ def exact_centre_residual_simplex(par, n, u):
     dom = par.dom
     d = DIM[dom]
     npts = par.const.shape[0]
-    wq = [Fraction(float(u[k])) for k in par.widx]
+    if ulo is None:
+        uq = [Fraction(float(v)) for v in u]
+    else:
+        # double-word centre: u + ulo is still a dyadic rational, so the sums stay exact
+        uq = [Fraction(float(v)) + Fraction(float(w)) for v, w in zip(u, ulo)]
+    wq = [uq[k] for k in par.widx]
     cq = []
     for p_ in range(npts):
         row = []
@@ -1598,7 +2262,7 @@ def exact_centre_residual_simplex(par, n, u):
             for t in range(par.kidx.shape[2]):
                 k = int(par.kidx[p_, c, t])
                 if k >= 0:
-                    v += Fraction(float(par.coef[p_, c, t])) * Fraction(float(u[k]))
+                    v += Fraction(float(par.coef[p_, c, t])) * uq[k]
             row.append(v)
         cq.append(row)
     E = 0
@@ -1613,42 +2277,33 @@ def exact_centre_residual_simplex(par, n, u):
     xi = [[int(v * one) for v in row] for row in cq]
     idx = par.idx
     num = {}
+    # the weighted sums are exact integers, so splitting the nodes into chunks (worker processes) gives the same sums
+    chunk = 1 + npts // max(1, JOBS)
+    jobs = [(dom, n, idx, xi[c0:c0 + chunk], wi[c0:c0 + chunk], one) for c0 in range(0, npts, chunk)]
+    if JOBS > 1 and npts >= POOL_MIN_POINTS and len(jobs) > 1:
+        import concurrent.futures
+        with concurrent.futures.ProcessPoolExecutor(max_workers=JOBS) as pool:
+            parts = list(pool.map(_exact_centre_sums, jobs))
+    else:
+        parts = [_exact_centre_sums(job) for job in jobs]
+    tot = [0] * len(idx)
+    for part in parts:
+        for k in range(len(idx)):
+            tot[k] += part[0][k]
+    Kq = parts[0][1]
     if dom == "triangle":
-        # phi_(i,j) = H_i^(0)(A, S) H_j^(2i+1)(t, 1), A = 2x + y - 1, S = 1 - y, t = 2y - 1
-        tot = [0] * len(idx)
-        Kq = None
         Kr = {}
-        for p_ in range(npts):
-            x, y = xi[p_]
-            Gq, Kq = homog_jacobi_raw(0, 2 * x + y - one, one - y, n)
-            rr = {}
-            for k, a in enumerate(idx):
-                i, j = a
-                if i not in rr:
-                    rr[i], Kr[i] = homog_jacobi_raw(2 * i + 1, 2 * y - one, one, n - i)
-                tot[k] += wi[p_] * Gq[i] * rr[i][j]
+        for part in parts:
+            Kr.update(part[2])
         for k, a in enumerate(idx):
             i, j = a
             num[k] = Fraction(tot[k], 4 * Kq[i] * Kr[i][j] << (E * (i + j) + Ew))
     else:
-        # phi_(i,j,k) = H_i^(0)(A1, S1) H_j^(2i+1)(A2, S2) H_k^(2i+2j+2)(t, 1)
-        tot = [0] * len(idx)
-        Kq = None
         Kh = {}
         Kr = {}
-        for p_ in range(npts):
-            x, y, z = xi[p_]
-            Gq, Kq = homog_jacobi_raw(0, 2 * x + y + z - one, one - y - z, n)
-            hh = {}
-            rr = {}
-            for kk, a in enumerate(idx):
-                i, j, k = a
-                if i not in hh:
-                    hh[i], Kh[i] = homog_jacobi_raw(2 * i + 1, 2 * y + z - one, one - z, n - i)
-                m = i + j
-                if m not in rr:
-                    rr[m], Kr[m] = homog_jacobi_raw(2 * m + 2, 2 * z - one, one, n - m)
-                tot[kk] += wi[p_] * Gq[i] * hh[i][j] * rr[m][k]
+        for part in parts:
+            Kh.update(part[2])
+            Kr.update(part[3])
         for kk, a in enumerate(idx):
             i, j, k = a
             num[kk] = Fraction(tot[kk], 8 * Kq[i] * Kh[i][j] * Kr[i + j][k] << (E * (i + j + k) + Ew))
@@ -1663,7 +2318,7 @@ def exact_centre_residual_simplex(par, n, u):
         cm = []
         crr = []
         for row in par.cons:
-            q = sum(c * Fraction(float(u[k])) for k, c in row) - 1
+            q = sum(c * uq[k] for k, c in row) - 1
             m0, r0 = to_midrad(np.array([frac_lo(q)]), np.array([frac_hi(q)]))
             cm.append(float(m0[0]))
             crr.append(float(r0[0]))
@@ -1676,11 +2331,22 @@ def exact_centre_applies(par):
     if par.dom in BOX:
         limit = EXACT_PAIRS if par.exact_pair_limit is None else par.exact_pair_limit
         return not par.cons and len(par.idx) * par.const.shape[0] <= limit
-    return par.mode != "stored" and len(par.idx) * par.const.shape[0] <= EXACT_PAIRS
+    limit = EXACT_PAIRS if par.exact_pair_limit is None else par.exact_pair_limit
+    return par.mode != "stored" and len(par.idx) * par.const.shape[0] <= limit
+
+
+def dw_applies(par):
+    return par.dom in BOX and par.mode != "stored" and not par.force_exact and not par.dw_failed
 
 
 def centre_residual(par, n, u, exact):
-    """Enclosure of F at the centre: exact summation (if not too large), otherwise interval arithmetic."""
+    """Enclosure of F at the centre: double words (box rules), exact summation (if not too large), otherwise
+    interval arithmetic."""
+    if dw_applies(par):
+        r = dw_centre_residual_box(par, n, u, exact)
+        if r is not None:
+            return r
+        par.dw_failed = True
     if exact_centre_applies(par):
         if par.dom in BOX:
             return exact_centre_residual(par, n, u, exact)
@@ -1688,13 +2354,61 @@ def centre_residual(par, n, u, exact):
     return residual(par, n, u, np.zeros(len(u)), exact)
 
 
-def jacobian(par, n, u, ru):
+def add_cols(J, cols, vals):
+    """J[:, cols] += vals where cols may repeat (all columns of vals with the same index are added).
+
+    Same as np.add.at(J.T, cols, vals.T), which is slow for 2-d arrays: the columns are sorted, the columns
+    of one index summed with np.add.reduceat, and every column of J is updated once. Only the order of the
+    float additions differs; the rounding bound of jacobian() (gamma(k) for k terms) holds for every order."""
+    cols = np.asarray(cols)
+    if cols.size == 0:
+        return
+    order = np.argsort(cols, kind="stable")
+    cs = cols[order]
+    starts = np.flatnonzero(np.concatenate(([True], cs[1:] != cs[:-1])))
+    J[:, cs[starts]] += np.add.reduceat(vals[:, order], starts, axis=1)
+
+
+def dw_centre_coords(par, u, ru, c0, cr):
+    """Exact coordinates of the double-word centre u + par.u_lo, and box radii around the float c0 that contain
+    the boxes of radius cr around them: (cq, crb)."""
+    uq = [Fraction(float(v)) + Fraction(float(w)) for v, w in zip(u, par.u_lo)]
+    d = DIM[par.dom]
+    cq = []
+    off = np.zeros_like(c0)
+    for p_ in range(par.const.shape[0]):
+        row = []
+        for c in range(d):
+            v = Fraction(float(par.const[p_, c]))
+            for t in range(par.kidx.shape[2]):
+                k = int(par.kidx[p_, c, t])
+                if k >= 0:
+                    v += Fraction(float(par.coef[p_, c, t])) * uq[k]
+            row.append(v)
+            # float() of a Fraction is correctly rounded, one step up bounds the distance
+            off[p_, c] = float(abs(v - Fraction(float(c0[p_, c]))))
+        cq.append(row)
+    crb = up(cr + up(off))
+    crb = up(crb * (1 + 4 * U))
+    return cq, crb
+
+
+def jacobian(par, n, u, ru, dw_centre=False):
     """Enclosure (mid, rad) of dF/du over the box u +- ru: shape (equations, unknowns).
+
+    With dw_centre (simplex, par.u_lo set) the box is u + u_lo +- ru around the double-word centre: the Taylor forms
+    of the basis are taken at its exact coordinates, so the enclosure is not widened by |u_lo| (only the third
+    derivatives are enclosed over u +- (|u_lo| + ru), and the weights over w +- (|w_lo| + wr)).
 
     The basis enclosure is computed per block of points and added to the result at once, so the enclosures of
     values and gradients (several arrays of equations x points) never exist for all points together."""
     d = DIM[par.dom]
     w0, wr, c0, cr = par.points(u, ru)
+    cq = None
+    crb = None
+    if dw_centre:
+        cq, crb = dw_centre_coords(par, u, ru, c0, cr)
+        wr = up(wr + up(np.abs(par.u_lo[par.widx])))
     q = len(u)
     M = len(par.idx)
     Jm = np.zeros((M, q))
@@ -1706,12 +2420,15 @@ def jacobian(par, n, u, ru):
     npts = c0.shape[0]
     for s in range(0, npts, POINT_BLOCK):
         e = min(s + POINT_BLOCK, npts)
-        (flo, fhi), grads = basis_enclosure_block(par, n, c0[s:e], cr[s:e], True)
+        if dw_centre:
+            (flo, fhi), grads = basis_enclosure_block(par, n, c0[s:e], cr[s:e], True, cq[s:e], crb[s:e])
+        else:
+            (flo, fhi), grads = basis_enclosure_block(par, n, c0[s:e], cr[s:e], True)
         m, r = to_midrad(flo, fhi)
         del flo, fhi
-        np.add.at(Jm.T, par.widx[s:e], m.T)
-        np.add.at(Jabs.T, par.widx[s:e], np.abs(m).T)
-        np.add.at(Jr.T, par.widx[s:e], r.T)
+        add_cols(Jm, par.widx[s:e], m)
+        add_cols(Jabs, par.widx[s:e], np.abs(m))
+        add_cols(Jr, par.widx[s:e], r)
         np.add.at(cnt, par.widx[s:e], 1)
         for c in range(d):
             glo, ghi = grads[c]
@@ -1723,9 +2440,9 @@ def jacobian(par, n, u, ru):
                 tlo, thi = iv_mul(glo, ghi, (sg * wlo[s:e])[None, :], (sg * whi[s:e])[None, :])
                 m, r = to_midrad(tlo[:, free], thi[:, free])
                 cols = par.kidx[s:e, c, t][free]
-                np.add.at(Jm.T, cols, m.T)
-                np.add.at(Jabs.T, cols, np.abs(m).T)
-                np.add.at(Jr.T, cols, r.T)
+                add_cols(Jm, cols, m)
+                add_cols(Jabs, cols, np.abs(m))
+                add_cols(Jr, cols, r)
                 np.add.at(cnt, cols, 1)
         del grads, m, r
     # Jr = up(Jr * (1 + gamma(k + 2)) + gamma(k) * Jabs * (1 + gamma(k + 2)) + k * TINY), in place
@@ -1791,7 +2508,19 @@ def abs_matvec(C, v):
     return out
 
 
-def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4)):
+def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4), rerun=True):
+    """Krawczyk test (see _krawczyk). If it fails with the preconditioner kept from refine(), it is repeated
+    once with the Jacobian computed at the centre, so the reuse never changes a verdict (rerun=False: not
+    repeated, for a first pass that is followed by a better one anyway)."""
+    reused = par.j_pre is not None
+    k = _krawczyk(par, n, exact, tries)
+    if reused and rerun and not k["proved"]:
+        par.j_pre = None
+        k = _krawczyk(par, n, exact, tries)
+    return k
+
+
+def _krawczyk(par, n, exact, tries):
     """Try to prove a zero of F near u0. Returns a dict with the result.
 
     Memory: besides the Jacobian enclosure (two arrays equations x unknowns) only the approximate inverse C and
@@ -1803,9 +2532,20 @@ def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4)):
     if q < M:
         return dict(proved=False, reason="more equations (%d) than unknowns (%d)" % (M, q))
     zero = np.zeros(q)
-    Fm, Fr = centre_residual(par, n, u0, exact)
-    J0m, J0r = jacobian(par, n, u0, zero)
-    del J0r
+    enc = par.centre_enc
+    if enc is not None and np.array_equal(enc[0], u0):
+        # the same enclosure that centre_residual() would return, kept from refine()
+        Fm, Fr = enc[1], enc[2]
+    else:
+        Fm, Fr = centre_residual(par, n, u0, exact)
+    # The preconditioner C only has to be an approximate inverse: the Krawczyk test is rigorous for every
+    # float matrix C. The Jacobian at the centre before refine() (it moved by about 1e-14) serves as well.
+    if par.j_pre is not None and par.j_pre.shape == (M, q):
+        J0m = par.j_pre
+        par.j_pre = None
+    else:
+        J0m, J0r = jacobian(par, n, u0, zero)
+        del J0r
     # Scale the unknowns so that all Jacobian columns have comparable size: the Krawczyk box is a cube
     # in the scaled variables. A node with a tiny weight then gets a correspondingly wider box for its
     # coordinates, which hardly influence the moments. Powers of two keep the scaling exact.
@@ -1841,13 +2581,21 @@ def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4)):
     CGr = up(CGr + up(abs_matvec(C, Fr) * (1 + gamma(M + 2)) + M * TINY))
     # size of the Newton step including its enclosure error; the box must be larger than that
     delta = float(np.max(np.abs(CGm) + CGr))
+    # with a double-word centre u0 + u_lo the box around it lies in u0 +- (|u_lo| + ru); on the simplex the
+    # Jacobian is enclosed around the exact centre (jacobian(dw_centre=True)), elsewhere over u0 +- (|u_lo| + ru)
+    lo_abs = np.zeros(q) if par.u_lo is None else up(np.abs(par.u_lo))
+    dwj = par.u_lo is not None and par.dom not in BOX
     last = None
     for f in tries:
         r = max(f * delta, 1e-300)
         rz = np.full(M, r)
         ru = np.zeros(q)
         ru[sel] = vs * rz
-        Jm, Jr = jacobian(par, n, u0, ru)
+        if dwj:
+            Jm, Jr = jacobian(par, n, u0, ru, dw_centre=True)
+        ru = up(ru + lo_abs)
+        if not dwj:
+            Jm, Jr = jacobian(par, n, u0, ru)
         Am = Jm[:, sel]
         del Jm
         Am *= vs
@@ -1862,6 +2610,7 @@ def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4)):
         vr = up((Ar @ rz) * g + M * TINY)
         del Ar
         row = np.empty(M)
+        widths = np.empty(M)
         for s in range(0, M, ROW_BLOCK):
             e = min(s + ROW_BLOCK, M)
             Cb = C[s:e]
@@ -1879,12 +2628,19 @@ def krawczyk(par, n, exact, tries=(1.5, 3.0, 10.0, 1e2, 1e4)):
             # width of the Jacobian over the box
             wid = up((aCb @ vr) * g + M * TINY)
             row[s:e] = up(up(up(b + sub) + prod) + wid)
+            widths[s:e] = wid
             del Bm, aCb
         del Am
         K = up(up(np.abs(CGm) + CGr) + row)
         last = float(np.max(K) / r)
         if np.all(K < r):
             return dict(proved=True, r=r, ru=ru, kratio=last)
+        # The width term alone already reaches r in some row. It is |C| (Ar rz) with rz = r, and the radius Ar
+        # of the Jacobian enclosure does not shrink when the box grows (the Taylor forms have nonnegative
+        # coefficients in the box radii), so wid / r does not shrink either: every larger box fails as well.
+        if np.any(widths >= r):
+            return dict(proved=False, reason="Krawczyk test not satisfied (max |K|/r = %.3g, Jacobian width over the box too large)" % last,
+                        kratio=last, width_bound=True)
     return dict(proved=False, reason="Krawczyk test not satisfied (max |K|/r = %.3g)" % last, kratio=last)
 
 
@@ -2021,15 +2777,43 @@ def prove(dom, n, X, W, Xq, zero_tol):
         exact = exact_integrals(dom, par.idx)
         initial_centre = par.u0
         shift = refine(par, n, exact)
-        k = krawczyk(par, n, exact)
         pairs = len(par.idx) * len(par.const)
-        if (dom == "cube" and gsize > 1 and not par.cons and not k["proved"]
-                and "kratio" in k and EXACT_PAIRS < pairs <= CUBE_EXACT_RETRY_PAIRS):
+        # the retry with exact sums is only needed if the first pass used the interval residual
+        retry = (dom in BOX and gsize > 1 and not par.cons and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS
+                 and not dw_applies(par))
+        # With the exact retry available, the first pass tries only the first box size: every proof so far
+        # succeeded there, and each further size costs a Jacobian enclosure over the box.
+        # On the simplex a failed pass is followed by the pass around a double-word centre below, which takes the
+        # Jacobian at the centre as preconditioner; the repetition with that Jacobian around the float centre is
+        # then only needed if the double-word pass fails as well.
+        dw_next = dom not in BOX and par.mode != "stored" and pairs <= SIMPLEX_DW_PAIRS
+        if retry:
+            k = krawczyk(par, n, exact, tries=(1.5,), rerun=False)
+        else:
+            k = krawczyk(par, n, exact, rerun=not dw_next)
+        if retry and not k["proved"] and "kratio" in k:
             # Retry the same enclosure test with exact residuals during refinement and at the centre.
-            par.u0 = initial_centre
-            par.exact_pair_limit = CUBE_EXACT_RETRY_PAIRS
-            shift = refine(par, n, exact)
+            # The refinement goes on from the centre of the first pass (that saves exact residuals, which
+            # dominate the run time here); the shift is measured from the initial centre.
+            par.exact_pair_limit = BOX_EXACT_RETRY_PAIRS
+            par.force_exact = True
+            refine(par, n, exact)
+            shift = float(up(np.max(np.abs(par.u0 - initial_centre)) * (1 + 1e-6) + 1e-300))
             k = krawczyk(par, n, exact)
+        if not k["proved"] and "kratio" in k and dw_next:
+            # retry around a double-word centre (refine_low); the proven rule then lies within |u_lo| + r of u0
+            float_centre = (par.u0, par.u_lo, par.centre_enc, shift)
+            par.exact_pair_limit = SIMPLEX_DW_PAIRS
+            shift = float(up(shift + refine_low(par, n)))
+            k = krawczyk(par, n, exact)
+            if k["proved"]:
+                mode = mode + "+dw-centre"
+            else:
+                # the repetition of the first pass with the Jacobian at the float centre as preconditioner
+                par.u0, par.u_lo, par.centre_enc, shift = float_centre
+                par.exact_pair_limit = None
+                par.j_pre = None
+                k = krawczyk(par, n, exact)
         k["mode"] = mode
         k["equations"] = M
         k["unknowns"] = q
@@ -2051,7 +2835,7 @@ def prove(dom, n, X, W, Xq, zero_tol):
 def check_rule(path):
     with open(path, "rb") as fh:
         raw = fh.read()
-    r = json.loads(raw.decode("utf8"), parse_float=Fraction)
+    r = unpack_rule(json.loads(raw.decode("utf8"), parse_float=Fraction))
     dom = r["domain"]
     n = int(r["degree"])
     Xq = [[Fraction(v) for v in p] for p in r["nodes"]]
@@ -2061,17 +2845,35 @@ def check_rule(path):
     out["stored"] = stored_check(dom, n, Xq, Wq)
     X = [[float(v) for v in p] for p in Xq]
     W = [float(v) for v in Wq]
-    res = prove(dom, n, X, W, Xq, 0.0)
+    sym_name, sym_order = rule_symmetry({"domain": dom, "nodes": X, "weights": W})
+    out["numerical_symmetry"] = {"name": sym_name, "order": sym_order}
     q = r.get("quality") or ""
-    if res.get("proved") and q[1:] == "I" and not res.get("inside"):
-        # nodes within 1e-12 of the boundary: retry with them placed exactly on the boundary
+
+    def snapped_proof():
+        # nodes within 1e-12 of the boundary placed exactly on the boundary
         Xs, moved = snap(dom, X)
-        if moved > 0:
-            Xsq = [[Fraction(v) for v in p] for p in Xs]
-            res2 = prove(dom, n, Xs, W, Xsq, 1e-12)
-            if res2.get("proved") and res2.get("inside"):
-                res2["dist"] = float(up(res2["dist"] + moved))
-                res2["snapped"] = moved
+        if moved <= 0:
+            return None
+        Xsq = [[Fraction(v) for v in p] for p in Xs]
+        res2 = prove(dom, n, Xs, W, Xsq, 1e-12)
+        if res2.get("proved") and res2.get("inside"):
+            res2["dist"] = float(up(res2["dist"] + moved))
+            res2["snapped"] = moved
+            return res2
+        return None
+
+    res = None
+    tried_snap = False
+    if q[1:] == "I" and out["stored"]["margin_exact"] < 0:
+        # A stored node lies outside (by rounding, within 1e-12): the box around the stored numbers cannot be
+        # proven inside, so the proof with the nodes on the boundary comes first instead of second.
+        tried_snap = True
+        res = snapped_proof()
+    if res is None:
+        res = prove(dom, n, X, W, Xq, 0.0)
+        if res.get("proved") and q[1:] == "I" and not res.get("inside") and not tried_snap:
+            res2 = snapped_proof()
+            if res2 is not None:
                 res = res2
     out["exist"] = res
     out["seconds"] = round(time.time() - t0, 2)
@@ -2091,15 +2893,6 @@ def verdict(res):
     ex = res["exist"]
     ok2 = bool(ex.get("proved")) and (q[:1] != "P" or ex.get("pos")) and (q[1:] != "I" or ex.get("inside")) and (q[1:] != "O" or ex.get("outside"))
     return ok1, ok2
-
-
-def content_sha(text):
-    """Hash of what a proof depends on: domain, degree, quality and the exact decimal strings of nodes and
-    weights. Other metadata (names, status, numerical checks) can change without invalidating a proof."""
-    r = json.loads(text, parse_float=str, parse_int=str)
-    core = {k: r.get(k) for k in ("domain", "degree", "quality", "nodes", "weights")}
-    blob = json.dumps(core, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(blob.encode("utf8")).hexdigest()[:16]
 
 
 def proof_path(rule_path):
@@ -2167,8 +2960,11 @@ def main():
     ap.add_argument("--save", action="store_true", help="write the result of every checked rule to its proof file, next to the rule file (same name, extension .proof)")
     ap.add_argument("--missing", action="store_true", help="only rule files without a successful proof of exactly their numbers next to them")
     ap.add_argument("--update", action="store_true", help="like --save, but only for rules whose result changed (a different file hash or verdict); run times and last digits of distances do not count")
+    ap.add_argument("--jobs", type=int, default=1, help="worker processes for the exact factor tables of large rules (same results, only faster); 0 = all cores")
     ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     args = ap.parse_args()
+    global JOBS
+    JOBS = args.jobs if args.jobs > 0 else (os.cpu_count() or 1)
     if args.files:
         files = [os.path.abspath(f) for f in args.files]
     elif args.changed:
@@ -2206,7 +3002,8 @@ def main():
         for res in results:
             if args.update:
                 old = load_proof(os.path.join(ROOT, res["file"]))
-                if old is not None and report_key([old]) == report_key([res]):
+                if (old is not None and report_key([old]) == report_key([res]) and
+                        old.get("numerical_symmetry") == res.get("numerical_symmetry")):
                     continue
             save_proof(res)
             written += 1

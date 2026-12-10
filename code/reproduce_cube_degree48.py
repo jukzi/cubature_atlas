@@ -1,6 +1,7 @@
 """Reduce the atlas degree-49 cube rule at degree 48 in tetrahedral orbits."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -15,6 +16,7 @@ SOURCE = Path(__file__).resolve().parents[1] / (
 )
 
 
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -24,7 +26,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.start is None:
-        source = json.loads(SOURCE.read_text(encoding="utf-8"))
+        source = unpack_rule(json.loads(SOURCE.read_text(encoding="utf-8")))
         with TemporaryDirectory() as directory:
             path = Path(directory) / "source.txt"
             np.savetxt(path, np.column_stack((source["nodes"], source["weights"])), fmt="%.17e")

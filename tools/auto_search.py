@@ -43,6 +43,7 @@ Style rule of this file: one command per line.
 import argparse
 import glob
 import json
+from rule_io import unpack_rule, dumps_rule
 import math
 import os
 import random
@@ -144,7 +145,7 @@ def export_sources(entries, folder):
     for d, p, path in entries:
         # Load the rule.
         with open(path) as fh:
-            rule = json.load(fh)
+            rule = unpack_rule(json.load(fh))
         # Nodes.
         X = np.array(rule["nodes"], dtype=float)
         # Weights (the atlas stores weights for the volume 8, as the search program).
@@ -240,28 +241,10 @@ def write_rule(degree, X, W, cert, group, mode):
         head["numerical_check"] = {"N": int(len(X)), "M": int(cert["M"]), "p": int(cert["p"]), "res": float(cert["resid"]), "sigma": float(cert["sigma"]), "h": float(cert["h"]), "rad": float(cert["radius"]), "cert": bool(cert["certified"]), "inside": bool(cert["inside"])}
     # Symmetry group of the search.
     head["symmetry"] = group
-    # Lines of the file in the layout of the existing rule files.
-    lines = ["{"]
-    # Header fields, one per line.
-    for key, val in head.items():
-        lines.append("  %s: %s," % (json.dumps(key), json.dumps(val)))
-    # Nodes, one per line.
-    lines.append('  "nodes": [')
-    # Join the node rows.
-    lines.append(",\n".join("    " + json.dumps([float(v) for v in row]) for row in X))
-    # Close the node list.
-    lines.append("  ],")
-    # Weights, one per line.
-    lines.append('  "weights": [')
-    # Join the weights.
-    lines.append(",\n".join("    " + json.dumps(float(w)) for w in W))
-    # Close the weight list.
-    lines.append("  ]")
-    # Close the object.
-    lines.append("}")
-    # Write.
-    with open(path, "w") as fh:
-        fh.write("\n".join(lines) + "\n")
+    head["nodes"] = [[float(v) for v in row] for row in X]
+    head["weights"] = [float(w) for w in W]
+    with open(path, "w", encoding="utf8") as fh:
+        fh.write(dumps_rule(head))
     # Return id and path.
     return rid, path
 

@@ -18,12 +18,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A pull_request checkout is the test merge; its first parent is the base.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Detect changed rule files
+        if: github.event_name == 'pull_request'
+        id: rules
+        run: |
+          paths=$(git diff --name-only --no-renames --diff-filter=AM HEAD^1 HEAD -- ':(glob)rules/*/*/*.json')
+          if [ -n "$paths" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - run: pip install numpy
-      - name: Build website
-        run: python tools/build_atlas.py --site-only
+      - name: Build full website
+        if: github.event_name != 'pull_request'
+        run: python -u tools/build_atlas.py --site-only
+      - name: Build preview website
+        if: github.event_name == 'pull_request'
+        run: python -u tools/build_atlas.py --site-only --preview
+      - name: Render new or changed rules
+        if: steps.rules.outputs.changed == 'true'
+        run: |
+          pip install matplotlib
+          python tools/render_pr_rules.py --base HEAD^1 --out site/rule-images
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
         with:

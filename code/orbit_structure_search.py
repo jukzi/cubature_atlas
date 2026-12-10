@@ -37,6 +37,7 @@ Modes:
 import argparse
 import itertools
 import json
+from rule_io import unpack_rule, pack_rule
 import math
 import os
 import sys
@@ -442,7 +443,7 @@ def load_atlas_rules(repo_root, domain, quality="PI"):
         for name in sorted(os.listdir(folder)):
             if name.endswith(".json"):
                 with open(os.path.join(folder, name)) as handle:
-                    data = json.load(handle)
+                    data = unpack_rule(json.load(handle))
                 if data.get("quality") == quality:
                     rules.append(data)
     return rules
@@ -461,7 +462,7 @@ def load_best_atlas_rules(repo_root, domain, quality="PI"):
             if not name.endswith(".json"):
                 continue
             with open(os.path.join(folder, name)) as handle:
-                data = json.load(handle)
+                data = unpack_rule(json.load(handle))
             if data.get("quality") != quality:
                 continue
             rules.append(data)
@@ -789,7 +790,7 @@ def search_degree_group(domain, degree, group_name, group_index, args, out_handl
                 record = solution_record(setup, counts, seed_list, solution, time.time() - t0, command)
                 if record["monomial_residual"] > 1e-11:
                     continue
-                out_handle.write(json.dumps(record) + "\n")
+                out_handle.write(json.dumps(pack_rule(record)) + "\n")
                 out_handle.flush()
                 if solution.quality == "PI":
                     best_pi = num_points

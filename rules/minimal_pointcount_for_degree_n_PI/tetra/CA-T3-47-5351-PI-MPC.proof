@@ -1,0 +1,37 @@
+{
+ "id": "CA-T3-47-5351-PI-MPC",
+ "file": "../../.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/19d2e1ad-c696-4dad-925d-5222da1dddcb/scratch/CA-T3-47-5351-PI-MPC.json",
+ "domain": "tetra",
+ "degree": 47,
+ "points": 5351,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "07a02fd52369e417",
+ "stored": {
+  "res_bound": 2.07884725959811e-14,
+  "res_ok": true,
+  "margin_exact": 0.0001,
+  "minw_exact": 1.8760124144952598e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9671096541039365e-12,
+  "kratio": 0.6709251507869752,
+  "mode": "sym24",
+  "equations": 1258,
+  "unknowns": 1297,
+  "dist": 1.9672206765174218e-12,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 555.91,
+ "ok_stored": true,
+ "ok_exist": true,
+ "numerical_symmetry": {
+  "name": "S4",
+  "order": 24
+ }
+}

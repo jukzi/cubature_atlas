@@ -18,6 +18,7 @@ Usage: python code/shell_c3_bary.py --deg 36 --auto [--out shell_c3_bary_out] [-
 Needs numpy and scipy (code/cubature_atlas.py) and code/shell_c3_search.py."""
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import os
 import sys
 import time
@@ -383,7 +384,7 @@ def save_result(a, deg, r, cmd):
         sol = {"degree": deg, "N": r["N"], "seq": seq, "turn": r["mode"], "nodes": X.tolist(), "weights": W.tolist(), "residual": r["res"], "min_barycentric": float(L.min()),
                "nodes_outside": int((L.min(axis=1) < 0).sum()), "margin_delta": r["margin"], "command": seqcmd}
         with open(os.path.join(a.out, "solution_%d_%d.json" % (deg, r["N"])), "w") as fh:
-            json.dump(sol, fh)
+            fh.write(dumps_rule(sol))
         print("solution: min weight %.2e, smallest barycentric coordinate %.2e (all nodes inside the triangle)" % (W.min(), L.min()), flush=True)
 
 

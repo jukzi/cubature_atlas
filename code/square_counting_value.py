@@ -13,6 +13,7 @@ pair and refit in the centrally symmetric subspace.
 """
 import argparse
 import json
+from rule_io import unpack_rule, dumps_rule
 import shlex
 import sys
 from pathlib import Path
@@ -30,6 +31,7 @@ SOURCES = {
     38: ('minimal_pointcount_for_degree_n_PI', 'CA-C2-38-261-PI-MPC', 166),
     42: ('minimal_pointcount_for_degree_n_PI', 'CA-C2-42-317-PI-MPC', 111),
 }
+
 
 
 def fit(problem, q, count, steps=400):
@@ -218,7 +220,7 @@ def main():
     args = parser.parse_args()
     degree = args.degree
     family, source_id, default_node = SOURCES[degree]
-    source = json.loads((ROOT / 'rules' / family / 'square' / (source_id + '.json')).read_text())
+    source = unpack_rule(json.loads((ROOT / 'rules' / family / 'square' / (source_id + '.json')).read_text(encoding='utf-8')))
     points, weights = np.array(source['nodes']), np.array(source['weights'])
     node = args.node if args.node is not None else default_node
     target = ((degree + 1) * (degree + 2) // 2 + 2) // 3
@@ -253,7 +255,7 @@ def main():
                   reproduce=dict(script=script, seed=0, command=shlex.join(['python', script, *sys.argv[1:]])),
                   nodes=points.tolist(), weights=weights.tolist())
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(record, indent=2) + '\n')
+    args.out.write_text(dumps_rule(record).rstrip("\n") + '\n')
     print(f'Wrote {target} nodes, residual {error:.3g}, separation {separation:.4g}', flush=True)
 
 
