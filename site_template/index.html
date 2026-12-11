@@ -1592,18 +1592,29 @@ function guidePen(c,proj,keep){var last=null,lastIn=false;
     last=p;lastIn=pIn;};}
 /* Gauss guides: the expected shell centres of the shell histogram, the level sets D = (k + phi) u of the edge distance D
    (shellUnit: box min_i arccos|x_i|, simplex min_j arcsin sqrt(lambda_j)) for k = 0, 1, ... below the centre value.
-   Square: the full lines x_i = +-cos D, a grid whose crossings show the expected node places; cube: the concentric cubes |x_i| <= cos D;
+   Square: see drawSquareCornerGuides; cube: the concentric cubes |x_i| <= cos D;
    tetrahedron: the inner tetrahedra lambda_j >= sin^2 D. The triangle keeps its Gauss-Legendre guides (drawTriangleGuides).
    Drawn as polygon edges sampled in S steps (curved views and the symmetry clip need samples); on 3D domains edges behind the centre
    at a third of the opacity; the opacity falls from the outermost shell inward. */
 function shellGuideLevels(dom,n){var su=shellUnit(dom,n),Dc=centreEdgeDist(dom),L=[],k;
   for(k=0;(k+su.phi)*su.u<Dc-1e-9;k++)L.push((k+su.phi)*su.u);return L;}
 function shellGuideEdges(dom,D){var d=DOM[dom],E=[],i,j;
-  if(dom==='square'){var c2=Math.cos(D);[-c2,c2].forEach(function(x){E.push([[x,-1],[x,1]]);E.push([[-1,x],[1,x]]);});return E;}
   if(d.box){var c=Math.cos(D),V=[];for(i=0;i<(1<<d.dim);i++){var v=[];for(j=0;j<d.dim;j++)v.push(i>>j&1?c:-c);V.push(v);}
     for(i=0;i<V.length;i++)for(j=0;j<d.dim;j++)if(!(i>>j&1))E.push([V[i],V[i|1<<j]]);return E;}
   var s=Math.pow(Math.sin(D),2),W=[];for(i=0;i<=d.dim;i++){var w=[];for(j=0;j<d.dim;j++)w.push(j===i?1-d.dim*s:s);W.push(w);}
   for(i=0;i<W.length;i++)for(j=i+1;j<W.length;j++)E.push([W[i],W[j]]);return E;}
+/* Square: the nodes near Z lie near the parity lattice in theta_i = arccos x_i (all k_i of equal parity, spacing g = sqrt(3) h,
+   first shell phi g from the edge); its lattice lines run diagonally, theta'_1 + theta'_2 = c with theta'_i the angle distance to a corner.
+   About each of the 4 corners the curves c = 2 (phi + m) g < pi (in the angle view straight diagonals, cartesian arcs about the corner,
+   like the circles about the corners of the triangle), opacity falling with c. */
+function drawSquareCornerGuides(c,proj,n,keep){var su=shellUnit('square',n),g=su.u,S=48,m,s1,s2,i,C=[];
+  for(m=0;2*(su.phi+m)*g<Math.PI-1e-9;m++)C.push(2*(su.phi+m)*g);
+  c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
+  for(m=0;m<C.length;m++){var cc=C[m],pen=guidePen(c,proj,keep),lo=Math.max(0,cc-Math.PI),hi=Math.min(Math.PI,cc);
+    c.globalAlpha=.75-.5*m/Math.max(1,C.length-1);c.beginPath();
+    for(s1=-1;s1<=1;s1+=2)for(s2=-1;s2<=1;s2+=2)for(i=0;i<=S;i++){var a=lo+(hi-lo)*i/S,b=cc-a;pen([s1*Math.cos(a),s2*Math.cos(b)],i===0);}
+    c.stroke();}
+  c.restore();}
 function drawShellGuides(c,proj,n,dom,keep){var L=shellGuideLevels(dom,n),dim=DOM[dom].dim,S=24,zc=dim===3?proj(DOM[dom].c).z:0,K=Math.max(1,L.length-1),k,e,i;
   c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
   for(k=0;k<L.length;k++){var al=.75-.5*k/K,E=shellGuideEdges(dom,L[k]);
@@ -2417,6 +2428,7 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
   /* with Symmetry on, the Gauss guides are drawn only inside the symmetry domain */
   var gKeep=st.sym?function(p){return inSymDomain(st.dom,p,r._orb.symPlanes);}:null;
   if(st.guides&&st.dom==='triangle')drawTriangleGuides(ctx,proj,r.deg||st.n,O,gKeep);
+  else if(st.guides&&st.dom==='square')drawSquareCornerGuides(ctx,proj,r.deg||st.n,gKeep);
   else if(st.guides&&dim>=2)drawShellGuides(ctx,proj,r.deg||st.n,st.dom,gKeep);
   drawTrigTag(ctx,st.dom,chh,O);}
 function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
