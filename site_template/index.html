@@ -353,10 +353,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <button class="btn" id="b-pack" aria-pressed="false" data-i="packBtn"></button>
       <button class="btn" id="b-edge" aria-pressed="true" data-i="edge"></button>
       <button class="btn" id="b-sym" aria-pressed="false" data-i="symBtn"></button>
-      <button class="btn" id="b-guides" aria-pressed="true" data-i="gaussGuides" hidden></button>
-      <button class="btn" id="b-cells" aria-pressed="true" data-i="cellsBtn"></button>
-      <button class="btn" id="b-dance" aria-pressed="true" data-i="danceBtn"></button>
-      <button class="btn" id="b-persp" aria-pressed="true" style="display:none" data-i="perspBtn"></button>
+      <button class="btn" id="b-guides" aria-pressed="false" data-i="gaussGuides" hidden></button>
+      <button class="btn" id="b-cells" aria-pressed="false" data-i="cellsBtn"></button>
+      <button class="btn" id="b-dance" aria-pressed="false" data-i="danceBtn"></button>
+      <button class="btn" id="b-persp" aria-pressed="false" style="display:none" data-i="perspBtn"></button>
       <button class="btn" id="b-auto" aria-pressed="true" data-i="rotate"></button>
       <button class="btn" id="b-equi" aria-pressed="true" data-i="equiBtn"></button>
     </div>
@@ -417,12 +417,12 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <div class="slider" style="margin-bottom:8px"><label for="deg2" class="eyebrow" data-i="degree"></label><div class="degstep sm"><button type="button" class="btn" data-step="-3" aria-label="-3">−3</button><button type="button" class="btn" data-step="-2" aria-label="-2">−2</button><button type="button" class="btn" data-step="-1" aria-label="-1">−1</button><b id="deg2out" style="font:600 15px var(--f-mono)"></b><button type="button" class="btn" data-step="1" aria-label="+1">+1</button><button type="button" class="btn" data-step="2" aria-label="+2">+2</button><button type="button" class="btn" data-step="3" aria-label="+3">+3</button></div>
         <input type="range" id="deg2" min="1" max="30" value="9"></div>
       <div class="figbox" id="fbD" data-fig="figD"><span class="fslabel"></span><svg id="exchart" class="ch" viewBox="0 0 560 360" role="img"></svg><div class="ctip" id="ctipD"></div></div>
-      <div class="btns" style="margin:4px 0 8px"><button class="btn" id="b-sub" aria-pressed="true" data-i="subBtn"></button></div>
+      <div class="btns" style="margin:4px 0 8px"><button class="btn" id="b-sub" aria-pressed="false" data-i="subBtn"></button></div>
       <div class="exread" id="exread"></div>
     </div>
   <h3 id="exNH"></h3>
   <div class="panel"><div class="figtag fi" data-i="figE"></div><div class="figbox" id="fbE" data-fig="figE"><span class="fslabel"></span><svg id="exchartN" class="ch" viewBox="0 0 900 380" role="img"></svg><div class="ctip" id="ctipE"></div></div>
-    <div class="btns" style="margin:4px 0 0"><button class="btn" id="b-subE" aria-pressed="true" data-i="subBtn"></button> <button class="btn" id="b-compE" aria-pressed="false" data-i="compBtn"></button></div>
+    <div class="btns" style="margin:4px 0 0"><button class="btn" id="b-subE" aria-pressed="false" data-i="subBtn"></button> <button class="btn" id="b-compE" aria-pressed="false" data-i="compBtn"></button></div>
     <p class="sub" id="exNnote" style="margin:8px 0 0;font-size:13px"></p></div>
     </div>
   </div>
@@ -652,7 +652,7 @@ function docHTML(){var de=LANG==='de',h=[];
 var REFS=ATLAS.refs;
 
 /* ---------- Zustand ---------- */
-var st={dom:'interval',n:2,mode:'abs',hide:{},R:rotYP(-.7,.45),auto:true,size:true,edge:true,sym:false,guides:true,cells:true,dance:true,persp:true,pack:false,equi:true,trig:false,R2:rotYP(0,Math.PI/2),fn:'cos',src:'gauss'};
+var st={dom:'interval',n:2,mode:'abs',hide:{},R:rotYP(-.7,.45),auto:true,size:true,edge:true,sym:false,guides:false,cells:false,dance:false,persp:false,pack:false,equi:true,trig:false,R2:rotYP(0,Math.PI/2),fn:'cos',src:'gauss'};
 function fmt(x){return x.toLocaleString(LANG==='de'?'de-DE':'en-US',{useGrouping:false});}
 function dec(x,k){var s=x.toFixed(k);return LANG==='de'?s.replace('.',','):s;}
 function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));return dec(x/Math.pow(10,e),1)+'·10<sup>'+String(e).replace('-','−')+'</sup>';}
@@ -2245,6 +2245,8 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
   var hi=hov.i>=0&&hov.i<r.pts.length?hov.i:-1,orb=null,inOrb=null;
   if(hi<0&&hov.i>=0)clearHover();
   var representatives=figureRepresentatives(r,st.dom),gray=[192,192,192],mirrorGray=[120,120,120],onMirror=r._orb.onMirror;
+  /* Without the symmetry domain every node is drawn in the weight colour, not grey. */
+  if(!st.sym){representatives=r.pts.map(function(){return 1;});onMirror=r.pts.map(function(){return false;});}
   var visible=r.pts.map(function(p){return !st.sym||inSymDomain(st.dom,p,r._orb.symPlanes);});
   if(hi>=0&&!visible[hi]){clearHover();hi=-1;}
   if(st.edge)drawMirrorSides(ctx,proj,r._orb.mirrorSides,st.trig);
@@ -2851,7 +2853,7 @@ function subPref(v){
   /* Remembers whether the viewer switched the animation off (storage may be unavailable). */
   try{if(v===undefined)return localStorage.getItem('atlasDrill');localStorage.setItem('atlasDrill',v);}catch(_){}
   return null;}
-var DRILL={on:subPref()!=='off',list:[],raf:0,last:0};
+var DRILL={on:subPref()==='on',list:[],raf:0,last:0};
 function drillNew(sel){
   var D={sel:sel,key:'',path:[],len:0,ang:0,hit:false,s:0,phase:'dive',tp:0,parts:[],bub:[],sw:[],dash:0,nt:0,nz:null,cl:null,g:null,vis:true};
   DRILL.list.push(D);
