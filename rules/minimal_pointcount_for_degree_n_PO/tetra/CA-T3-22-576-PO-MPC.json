@@ -6,6 +6,7 @@
  "degree": 22,
  "points": 576,
  "quality": "PO",
+ "symmetry": "none",
  "origin": "po_search",
  "method": "numerical search of this atlas with nodes allowed outside the domain (positive weights): node elimination from the PI rule (code/po_elim.py); the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

@@ -14,10 +14,6 @@
   "minw_exact": 2.0641463476142825e-05,
   "quality_exact": "PI"
  },
- "numerical_symmetry": {
-  "name": "S4",
-  "order": 24
- },
  "exist": {
   "proved": true,
   "r": 7.110117863740112e-17,

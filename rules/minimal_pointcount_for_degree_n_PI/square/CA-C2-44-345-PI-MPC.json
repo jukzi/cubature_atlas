@@ -6,6 +6,7 @@
  "degree": 44,
  "points": 345,
  "quality": "PI",
+ "symmetry": "none",
  "origin": "found",
  "method": "Unsymmetric node deletion followed by column-scaled Levenberg–Marquardt, with seeded perturbations in the soft singular directions and randomized moment reweighting.",
  "author": "OpenAI Codex, commissioned by Joerg Kubitz",

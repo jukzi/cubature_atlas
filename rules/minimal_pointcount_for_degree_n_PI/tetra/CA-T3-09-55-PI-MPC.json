@@ -6,6 +6,7 @@
  "degree": 9,
  "points": 55,
  "quality": "PI",
+ "symmetry": "c2",
  "origin": "found",
  "method": "numerical search of this atlas: node elimination from the previous PI rule (code/po_elim.py), checked numerically",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

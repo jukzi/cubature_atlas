@@ -6,6 +6,7 @@
  "degree": 8,
  "points": 15,
  "quality": "PO",
+ "symmetry": "none",
  "origin": "po_search",
  "method": "numerical search of this atlas with nodes allowed outside the domain (positive weights)",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

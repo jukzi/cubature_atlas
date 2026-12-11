@@ -11,7 +11,7 @@
  "author": "Xiao-Gimbutas",
  "source": "H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Comput. Math. Appl. 59 (2010) 663-676; rotationally symmetric rule triarotq as tabulated (35 digits) by the authors, mapped affinely from the triangle (-1,-1/sqrt3), (1,-1/sqrt3), (0,2/sqrt3) to the atlas triangle, weights scaled to the sum 1/2. Data file: github.com/zgimbutas/triasymq (version 1.11, commit 332f5f4), file tables/triarotq/data_post.m, block nmax = 29. Retrieved 2026-11-20.",
  "status": "proven",
- "symmetry": "rotation (group of order 3)",
+ "symmetry": "chiral",
  "numerical_check": {"N": 156, "M": 465, "p": 468, "res": 2.0443587611247312e-15, "sigma": 0.005576083167943356, "h": 2.5604899430738917e-06, "rad": 1.57403341712379e-14, "cert": true, "inside": true},
  "nodes": [
   [0.3404107806874673, 0.37491591286814663, 0.0048156836418740715],

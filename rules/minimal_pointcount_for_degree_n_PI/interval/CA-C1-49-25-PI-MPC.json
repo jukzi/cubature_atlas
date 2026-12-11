@@ -6,6 +6,7 @@
  "degree": 49,
  "points": 25,
  "quality": "PI",
+ "symmetry": "full",
  "origin": "gauss_legendre",
  "method": "Gauss-Legendre rule, closed formula (numpy.polynomial.legendre.leggauss)",
  "author": "closed formula",

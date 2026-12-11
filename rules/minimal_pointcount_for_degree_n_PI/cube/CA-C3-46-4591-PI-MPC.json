@@ -10,7 +10,7 @@
  "method": "Tetrahedral orbit elimination from an octahedral degree-47 rule, followed by squared-weight descent in the symmetry-reduced moment system.",
  "author": "Codex (OpenAI), commissioned and directed by Jörg Kubitz",
  "status": "proven",
- "symmetry": "Td",
+ "symmetry": "demi",
  "reproduce": {"script": "code/reproduce_cube_extension.py", "seed": 740, "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/reproduce_cube_extension.py --degree 47 --seed 740 --moves 29 --raw --out cube-extension-start && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/reproduce_cube_extension.py --degree 46 --moves 22 --start cube-extension-start/cube3d_n47_m4969_Oh.txt --out cube-extension"},
  "nodes": [
   [-0.9999999932630909, -0.9999999932630909, -0.9346986668935382, 6.039714205804994e-06],

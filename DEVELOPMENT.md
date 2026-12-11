@@ -92,6 +92,7 @@ with the domain symbols `C1` interval [−1,1], `T2` triangle (0,0),(1,0),(0,1),
  "degree": 3,
  "points": 4,
  "quality": "PI",
+ "symmetry": "full",
  "origin": "found",
  "method": "...",
  "author": "...",
@@ -104,6 +105,8 @@ with the domain symbols `C1` interval [−1,1], `T2` triangle (0,0),(1,0),(0,1),
  ]
 }
 ```
+
+`symmetry` is the symmetry group of the rule (all maps of the domain that carry every node onto a node with the same weight), computed from the nodes and weights and stored as a short English key: `full` (the whole group of the domain), `none`, and per domain `chiral` (square C4, triangle C3, tetrahedron T, cube S6), `demi` (square D2 of the diagonal mirrors, cube Td), `central` (point reflection: square C2, cube Ci), `mirror` (one mirror: square diagonal, cube x = y, triangle, tetrahedron), `axes` and `axis_mirror` (mirrors at the coordinate axes or planes); other groups as their Schoenflies symbol in lower case (`d3d`, `c3v`, `c3`, `s4`, `d2`, `c2v`, `d2d`, `c2`). The table is `SYMMETRY_KEYS` in `tools/atlas_symmetry.py`. `tools/rule_io.dumps_rule` sets the field when it writes a rule, `python tools/set_symmetry.py <rule files>` sets it in existing files, and the build rejects a file whose key differs from the computed one. The website shows a description per domain, the order of the group (the number of images of a general node) and the Schoenflies symbol, for example "fully symmetric · 48 images (Oh)". The proof files do not contain the symmetry. `reference_data/literature_counts.json` uses the same keys.
 
 `reproduce` is optional and not checked by the build; give it to every new rule with `origin` `"found"`: `script` is a file of the repository, `seed` an integer or a list of integers, `command` the call that gives the same rule again.
 

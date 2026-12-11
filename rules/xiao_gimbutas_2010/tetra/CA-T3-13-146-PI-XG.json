@@ -11,7 +11,7 @@
  "author": "Xiao-Gimbutas",
  "source": "H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Comput. Math. Appl. 59 (2010) 663-676; numbers as printed (16 digits) in J. Burkardt's tetrahedron_arbq_rule, mapped affinely from the tetrahedron with the vertices (-1,-1/sqrt3,-1/sqrt6), (0,2/sqrt3,-1/sqrt6), (1,-1/sqrt3,-1/sqrt6), (0,0,3/sqrt6) to the atlas tetrahedron, weights scaled to the sum 1/6. Data file: J. Burkardt, https://people.sc.fsu.edu/~jburkardt/f_src/tetrahedron_arbq_rule/tetrahedron_arbq_rule.f90, subroutine rule13. Retrieved 2026-11-20.",
  "status": "proven",
- "symmetry": "none",
+ "symmetry": "c3",
  "numerical_check": {"N": 146, "M": 560, "p": 584, "res": 1.1657341758564144e-15, "sigma": 0.07181357628652812, "h": 4.550761531580076e-09, "rad": 5.233866045009772e-15, "cert": true, "inside": true},
  "nodes": [
   [0.8180261621944124, 0.013371428943564065, 0.10745712974379354, 0.0003551225907301964],

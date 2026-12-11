@@ -6,6 +6,7 @@
  "degree": 21,
  "points": 472,
  "quality": "PI",
+ "symmetry": "chiral",
  "origin": "found",
  "method": "Deterministic S6-symmetric rotated BCC Chebyshev equilibrium lattice start (angle 8 deg around (1,1,1), boundary offset 0.25 * 2*pi/n, equilibrium weights) solved directly with geodesic-accelerated Marquardt-scaled Levenberg-Marquardt in fold-free (x, y, z, v^2) coordinates with boundary hinge pull (no randomness)",
  "author": "Antigravity (AI-assisted)",

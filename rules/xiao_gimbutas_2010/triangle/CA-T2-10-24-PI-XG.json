@@ -11,7 +11,7 @@
  "author": "Xiao-Gimbutas",
  "source": "H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Comput. Math. Appl. 59 (2010) 663-676 (Tables 5-8).",
  "status": "proven",
- "symmetry": "reflection (group of order 2)",
+ "symmetry": "mirror",
  "numerical_check": {"N": 24, "M": 66, "p": 72, "res": 1.0279560513187046e-15, "sigma": 0.7227231357510676, "h": 9.180363233595602e-13, "rad": 1.0350506624599052e-15, "cert": true, "inside": true},
  "nodes": [
   [0.2975463139541985, 0.5600349587908091, 0.029912472524438877],

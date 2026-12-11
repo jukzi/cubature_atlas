@@ -768,11 +768,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')hpopClose();
 function asymMark(dom,z){var k=null;if(z==null)return '';if(dom==='triangle'&&z%3===2)k='asymTri';else if(dom==='square'&&z%4>=2)k='asymSq';
   return k?'<sup class="oq asym" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('asymBtn'))+'" data-tip="'+escA(t(k))+'">asym</sup>':'';}
 /* Table 1, columns N_PO, N_PI and N_Lit: the symmetry group of the rule as a superscript behind the number (s = [name, order], computed by tools/build_atlas.py); same popup as the other symbols */
+/* s = [stored key, order, Schoenflies symbol]; the label is the description for the domain, the order and the symbol */
+function symLabel(dom,s){var d=t('sym_'+dom+'_'+s[0]);if(!d)d=s[2];return t('grpLabel').replace('{d}',d).replace('{o}',s[1]==null?'?':s[1]).replace('{g}',s[2]);}
 function symSup(s,refs){if(!s)return '<sup class="symx" title="'+escA(t('grpBtn')+': ?')+'">?</sup>';
   if(s[1]===1)return '';
-  var tip=t('grpTip').replace('{g}',s[0]).replace('{o}',s[1]);
+  var tip=t('grpTip').replace('{l}',symLabel(st.dom,s)).replace('{k}',s[0]);
   if(refs&&refs.length)tip+=' '+refs.map(function(x){return '['+x+']';}).join(' ');
-  return '<sup class="oq symx" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('grpBtn'))+'" data-tip="'+escA(tip)+'">'+s[0]+'</sup>';}
+  return '<sup class="oq symx" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('grpBtn'))+'" data-tip="'+escA(tip)+'">'+s[2]+'</sup>';}
 function litSymSup(c,i){return symSup(c.sym[i],c.symRefs[i]);}
 function poSym(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n];return o?o.sym:(p?p.sym:null);}
 /* Table 1 shows a node count only where a rule of exactly that degree gives it: a count taken over from a rule of higher degree (which also
@@ -1718,8 +1720,8 @@ function domGroup(dom){if(_grpC[dom])return _grpC[dom];var G=[],ps,i,j,s0,s1,s2;
   return _grpC[dom]=G;}
 function groupName(dom,H){var n=H.length;if(n<=1)return '';
   if(dom==='interval')return 'C2';
-  if(dom==='triangle')return n===6?'S3':(n===3?'C3':(n===2?'C2':'G'+n));
-  if(dom==='tetra')return n===24?'S4':(n===12?'A4':(n===6?'S3':(n===4?'V4':(n===3?'C3':(n===2?'C2':'G'+n)))));
+  if(dom==='triangle')return n===6?'D3':(n===3?'C3':(n===2?'D1':'G'+n));
+  if(dom==='tetra')return n===24?'Td':(n===12?'T':(n===6?'C3v':(n===3?'C3':'G'+n)));
   if(dom==='square'){if(n===8)return 'D4';
     if(n===4){var rot=H.some(function(g){var q=g([1,2]);return Math.abs(q[0]+2)<1e-6&&Math.abs(q[1]-1)<1e-6;});return rot?'C4':'D2';}
     if(n===2){var inv=H.some(function(g){var q=g([1,2]);return Math.abs(q[0]+1)<1e-6&&Math.abs(q[1]+2)<1e-6;});return inv?'C2':'D1';}
@@ -1907,7 +1909,7 @@ function ruleOrbits(r,dom){if(r._orb&&r._orb.dom===dom&&r._orb.n===r.n)return r.
     return H.length>1&&H.every(function(g){var q=g(p),d2=0;for(var k=0;k<dim;k++)d2+=(q[k]-p[k])**2;return d2<1e-16;});
   });
   var symPlanes=symDomainPlanes(dom,H);
-  return r._orb={dom:dom,n:r.n,onMirror:onMirror,symPlanes:symPlanes,mirrorSides:mirrorSides(dom,planes),symEdges:symDomainEdges(dom,H,symPlanes),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[0]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
+  return r._orb={dom:dom,n:r.n,onMirror:onMirror,symPlanes:symPlanes,mirrorSides:mirrorSides(dom,planes),symEdges:symDomainEdges(dom,H,symPlanes),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[2]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
 var hov={i:-1,pin:false,canvas:null},ntip=$('#ntip');
 function clearHover(){hov.i=-1;hov.pin=false;hov.canvas=null;if(ntip){ntip.style.display='none';ntip._k='';}updateHistSelection();}
 function fmtCoord(v){if(Math.abs(v)<1e-13)v=0;return dec(v,9).replace('-','−');}

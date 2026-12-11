@@ -6,7 +6,7 @@
  "degree": 5,
  "points": 7,
  "quality": "PI",
- "symmetry": "chiral",
+ "symmetry": "full",
  "origin": "found",
  "method": "Generic deterministic equilibrium-start solver (domain=simplex, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage",
  "author": "Antigravity (AI-assisted)",

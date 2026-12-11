@@ -6,6 +6,7 @@
  "degree": 14,
  "points": 175,
  "quality": "PI",
+ "symmetry": "none",
  "origin": "literature",
  "method": "taken from the literature, moment equations re-checked by the build",
  "author": "Jaśkowiec–Sukumar",

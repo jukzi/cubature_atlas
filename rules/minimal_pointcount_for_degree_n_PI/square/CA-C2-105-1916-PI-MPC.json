@@ -6,6 +6,7 @@
  "degree": 105,
  "points": 1916,
  "quality": "PI",
+ "symmetry": "chiral",
  "origin": "found",
  "method": "Rotated lattice in Chebyshev angle coordinates, followed by one C4 orbit merge and a seeded angle perturbation before the final moment fit.",
  "author": "OpenAI Codex",

@@ -6,7 +6,7 @@
  "degree": 14,
  "points": 41,
  "quality": "PI",
- "symmetry": "central",
+ "symmetry": "mirror",
  "origin": "found",
  "method": "Generic deterministic equilibrium-start solver with point-count ladder (domain=simplex, dim=2, symmetry=central) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; weights L2-minimised with tools/minimize_l2.py",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

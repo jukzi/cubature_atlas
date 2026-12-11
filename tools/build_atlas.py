@@ -43,7 +43,7 @@ for _v in BLAS_THREAD_VARS:
     os.environ[_v] = "1"
 
 import numpy as np
-from atlas_symmetry import rule_symmetry
+from atlas_symmetry import rule_symmetry_key, symmetry_display
 from rule_io import unpack_rule, content_sha
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -397,6 +397,10 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn):
         errs.append("%s: quality in the id is %s but the data give %s" % (where, m.group(4), q))
     if fam_quality and q != fam_quality:
         errs.append("%s: family %s holds %s rules, this rule is %s" % (where, fam_id, fam_quality, q))
+    key = rule_symmetry_key(r)
+    if r.get("symmetry") != key:
+        errs.append("%s: field symmetry is %s but the nodes and weights have the symmetry %s; run python tools/set_symmetry.py %s"
+                    % (where, json.dumps(r.get("symmetry")), json.dumps(key), where))
     if "certificate" in r:
         errs.append("%s: the floating-point check is not a proof; store it as \"numerical_check\", not \"certificate\"" % where)
     if r.get("status") != "proven":
@@ -419,13 +423,6 @@ def attach_interval_proofs(fams, only=None, for_site=False):
             pp = os.path.splitext(r["_path"])[0] + ".proof"
             e = load_json(pp) if os.path.exists(pp) else None
             if e and e.get("sha") == r["_sha"]:
-                # This is a numerical classification, not part of the interval proof.
-                sym = e.get("numerical_symmetry")
-                if (isinstance(sym, dict) and isinstance(sym.get("name"), str) and
-                        sym["name"] and len(sym["name"]) <= 16 and
-                        isinstance(sym.get("order"), int) and not isinstance(sym["order"], bool) and
-                        1 <= sym["order"] <= 48):
-                    r["_sym"] = [sym["name"], sym["order"]]
                 ex = e["exist"]
                 if for_site:
                     stored = e.get("stored", {})
@@ -613,6 +610,13 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
     maxn = max_degree(fams, lc)
+    # symmetry keys of the literature counts -> [key, order, Schoenflies symbol] for the page
+    for dom, cols in lc.items():
+        for c in cols:
+            if "group" in c:
+                c["group"] = symmetry_display(dom, c["group"])
+            if "groups" in c:
+                c["groups"] = {k: symmetry_display(dom, v) for k, v in c["groups"].items()}
     out_f = []
     for f in fams:
         rules = {}
@@ -627,7 +631,7 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
                 "iv": r.get("_iv"),
                 "url": rule_url(r, lang),
                 "method": r.get("method", "") if f.get("role") == "pi" else "",
-                "sym": rule_symmetry(r),
+                "sym": symmetry_display(r["domain"], r.get("symmetry") or "none"),
             }
             if include_pts:
                 entry["pts"] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
@@ -762,12 +766,6 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
         with open(os.path.join(SITE, "data", "pts-%s.json.gz" % dom), "wb") as fh:
             fh.write(packed)
         print("  %s points: %d -> %d bytes in %.2fs" % (dom, len(raw_bytes), len(packed), time.perf_counter() - started), flush=True)
-    print("Computing rule symmetries...", flush=True)
-    for fam in fams:
-        started = time.perf_counter()
-        for rule in fam["rules"]:
-            rule_symmetry(rule)
-        print("  %s symmetries: %d rules in %.2fs" % (fam["id"], len(fam["rules"]), time.perf_counter() - started), flush=True)
     for lang in ("en", "de"):
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
