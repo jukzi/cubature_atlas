@@ -1592,12 +1592,14 @@ function guidePen(c,proj,keep){var last=null,lastIn=false;
     last=p;lastIn=pIn;};}
 /* Gauss guides: the expected shell centres of the shell histogram, the level sets D = (k + phi) u of the edge distance D
    (shellUnit: box min_i arccos|x_i|, simplex min_j arcsin sqrt(lambda_j)) for k = 0, 1, ... below the centre value.
-   Square / cube: the concentric boxes |x_i| <= cos D; triangle / tetrahedron: the inner simplices lambda_j >= sin^2 D.
+   Square: the full lines x_i = +-cos D, a grid whose crossings show the expected node places; cube: the concentric cubes |x_i| <= cos D;
+   tetrahedron: the inner tetrahedra lambda_j >= sin^2 D. The triangle keeps its Gauss-Legendre guides (drawTriangleGuides).
    Drawn as polygon edges sampled in S steps (curved views and the symmetry clip need samples); on 3D domains edges behind the centre
    at a third of the opacity; the opacity falls from the outermost shell inward. */
 function shellGuideLevels(dom,n){var su=shellUnit(dom,n),Dc=centreEdgeDist(dom),L=[],k;
   for(k=0;(k+su.phi)*su.u<Dc-1e-9;k++)L.push((k+su.phi)*su.u);return L;}
 function shellGuideEdges(dom,D){var d=DOM[dom],E=[],i,j;
+  if(dom==='square'){var c2=Math.cos(D);[-c2,c2].forEach(function(x){E.push([[x,-1],[x,1]]);E.push([[-1,x],[1,x]]);});return E;}
   if(d.box){var c=Math.cos(D),V=[];for(i=0;i<(1<<d.dim);i++){var v=[];for(j=0;j<d.dim;j++)v.push(i>>j&1?c:-c);V.push(v);}
     for(i=0;i<V.length;i++)for(j=0;j<d.dim;j++)if(!(i>>j&1))E.push([V[i],V[i|1<<j]]);return E;}
   var s=Math.pow(Math.sin(D),2),W=[];for(i=0;i<=d.dim;i++){var w=[];for(j=0;j<d.dim;j++)w.push(j===i?1-d.dim*s:s);W.push(w);}
@@ -1609,6 +1611,18 @@ function drawShellGuides(c,proj,n,dom,keep){var L=shellGuideLevels(dom,n),dim=DO
       c.globalAlpha=al*(dim===3&&proj(mid).z<zc?.33:1);c.beginPath();
       for(i=0;i<=S;i++){var u=i/S;pen(A.map(function(x,j){return x+u*(B[j]-x);}),i===0);}
       c.stroke();}}
+  c.restore();}
+function drawTriangleGuides(c,proj,n,curved,keep){
+  var i,k,steps=curved||keep?24:1,pen=guidePen(c,proj,keep);
+  /* circles about all three corners through the Gauss-Legendre nodes t_k of an edge: the curves lambda_v = t_k
+     (on the sphere: circles of radius arccos sqrt(t_k) about vertex v, length proportional to sqrt(1 - t_k));
+     the opacity is 0.2^sqrt(f), f = 0 for the largest and 1 for the smallest circle by length, so it falls fast near the largest, drawn over the nodes */
+  var m=Math.ceil((n+1)/2),g=glNodes(m),lmax=0,lmin=1,v;
+  for(i=0;i<m;i++){var ln=Math.sqrt(1-(g.x[i]+1)/2);lmax=Math.max(lmax,ln);lmin=Math.min(lmin,ln);}
+  c.save();c.strokeStyle=cssv('--s-gauss');c.lineWidth=1.1;
+  for(i=0;i<m;i++){var cc=(g.x[i]+1)/2,omc=1-cc,len=Math.sqrt(omc);c.globalAlpha=lmax>lmin?Math.pow(.2,Math.sqrt((lmax-len)/(lmax-lmin))):1;c.beginPath();
+    for(v=0;v<3;v++)for(k=0;k<=steps;k++){var u=k/steps,pt=v===0?[omc*u,omc*(1-u)]:(v===1?[cc,omc*(1-u)]:[omc*u,cc]);pen(pt,k===0);}
+    c.stroke();}
   c.restore();}
 /* Ticks of the octant view (with "Domain edge"):
    - bottom edge (lambda_2 = 0, from vertex 0 to vertex 1): the edge angle phi with lambda_1 = sin^2 phi, phi in [0, pi/2], which is the arc length on the sphere
@@ -2402,7 +2416,8 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     if(hov.canvas===cv){renderTip(r,st.dom,hi,orb);placeTip(hq,cv);}}
   /* with Symmetry on, the Gauss guides are drawn only inside the symmetry domain */
   var gKeep=st.sym?function(p){return inSymDomain(st.dom,p,r._orb.symPlanes);}:null;
-  if(st.guides&&dim>=2)drawShellGuides(ctx,proj,r.deg||st.n,st.dom,gKeep);
+  if(st.guides&&st.dom==='triangle')drawTriangleGuides(ctx,proj,r.deg||st.n,O,gKeep);
+  else if(st.guides&&dim>=2)drawShellGuides(ctx,proj,r.deg||st.n,st.dom,gKeep);
   drawTrigTag(ctx,st.dom,chh,O);}
 function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
   if(dm==='triangle')return x>=-e&&y>=-e&&1-x-y>=-e;
