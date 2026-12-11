@@ -337,32 +337,55 @@ if (api.figureScaleTicks("taylor", 50) !== api.figureScaleTicks("taylor", 50)) {
             self.skipTest("node not installed")
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
-        code = tpl[tpl.index("var histBin=null"):tpl.index("function weightHist(")]
+        code = tpl[tpl.index("var histSelW="):tpl.index("function weightHist(")]
         harness = """
 const code = process.argv[1];
 let draws = 0;
 const hov = {i: -1};
 const rule = {pts: [[0, 0, 1e-3], [1, 0, -0.1]]};
-const api = new Function("$", "draw", "hov", "viewRule", "lastCol", code + "\\nreturn {weightHistBin, toggleHistBin, activeHistBin, nodeHistBin, setHover: v => { histHover = v; }, get: () => histBin};")(
-  () => null, () => { draws += 1; }, hov, () => rule, p => p[p.length - 1]
+const DOM = {square: {dim: 2, box: true}, triangle: {dim: 2}, tetra: {dim: 3}, cube: {dim: 3, box: true}};
+const st = {dom: "square", n: 10};
+const api = new Function("$", "draw", "hov", "viewRule", "lastCol", "DOM", "st", code + "\\nreturn {weightHistBin, pickBin, activeHistBin, nodeHistBin, histSel, edgeDist, distHistBin, centreEdgeDist, clearHistSel, selW: histSelW, selD: histSelD, setHover: v => { histHover = v; }, setN: v => { distN = v; }};")(
+  () => null, () => { draws += 1; }, hov, () => rule, p => p[p.length - 1], DOM, st
 );
+const bins = s => s === null ? null : [...s].sort((a, b) => a - b).join(",");
 if (api.weightHistBin(-0.1) !== -1 || api.weightHistBin(0) !== -1) throw new Error("negative/zero bin");
 if (api.weightHistBin(1e-9) !== 0) throw new Error("lower clamp");
 if (api.weightHistBin(1e-6) !== 0) throw new Error("1e-6 bin");
 if (api.weightHistBin(1e-3) !== 12) throw new Error("1e-3 bin");
 if (api.weightHistBin(1.0) !== 23 || api.weightHistBin(5.0) !== 23) throw new Error("upper clamp");
-api.toggleHistBin(12);
-if (api.get() !== 12 || api.activeHistBin() !== 12 || draws !== 1) throw new Error("select bin");
+api.pickBin(api.selW, 12, false);
+if (bins(api.selW) !== "12" || bins(api.activeHistBin()) !== "12" || draws !== 1) throw new Error("select bin");
 api.setHover(5);
-if (api.activeHistBin() !== 5) throw new Error("hover overrides pinned bin");
+if (bins(api.activeHistBin()) !== "5,12") throw new Error("hover adds the bar under the pointer");
 api.setHover(null);
-if (api.activeHistBin() !== 12) throw new Error("leave restores pinned bin");
-api.toggleHistBin(12);
-if (api.get() !== null || api.activeHistBin() !== null || draws !== 2) throw new Error("deselect bin");
+if (bins(api.activeHistBin()) !== "12") throw new Error("leave restores pinned bins");
+api.pickBin(api.selW, 14, true);
+if (bins(api.selW) !== "12,14") throw new Error("multi-select adds a bin");
+api.pickBin(api.selW, 12, true);
+if (bins(api.selW) !== "14") throw new Error("multi-select removes a bin");
+api.pickBin(api.selW, 3, false);
+if (bins(api.selW) !== "3") throw new Error("plain click replaces the selection");
+api.pickBin(api.selW, 3, false);
+if (api.selW.size !== 0 || api.activeHistBin() !== null) throw new Error("deselect bin");
 hov.i = 0;
 if (api.nodeHistBin() !== 12) throw new Error("nodeHistBin positive");
 hov.i = 1;
 if (api.nodeHistBin() !== -1) throw new Error("nodeHistBin negative");
+const near = (a, b) => Math.abs(a - b) < 1e-12;
+if (!near(api.edgeDist("square", [0, 0]), Math.PI / 2) || !near(api.edgeDist("square", [1, 0]), 0)) throw new Error("square edge distance");
+if (api.edgeDist("square", [1.5, 0]) !== -1) throw new Error("outside square");
+st.dom = "triangle";
+if (!near(api.edgeDist("triangle", [1 / 3, 1 / 3]), api.centreEdgeDist("triangle"))) throw new Error("triangle centre");
+if (!near(api.centreEdgeDist("tetra"), Math.PI / 6)) throw new Error("tetra centre");
+api.setN(10);
+const h = Math.PI / 12, l = Math.pow(Math.sin(0.75 * h), 2);
+if (api.distHistBin([l, l]) !== 1 || api.distHistBin([-0.1, 0.2]) !== -1) throw new Error("distance bins");
+api.clearHistSel();
+api.pickBin(api.selD, 1, false);
+if (!api.histSel([l, l, 1e-3]) || api.histSel([1 / 3, 1 / 3, 1e-3])) throw new Error("distance selection");
+api.pickBin(api.selW, 0, false);
+if (api.histSel([l, l, 1e-3])) throw new Error("both selections combine");
 """
         proc = subprocess.run([node, "-e", harness, code], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"Histogram bin test failed:\n{proc.stderr}")
