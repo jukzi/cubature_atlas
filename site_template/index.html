@@ -1273,10 +1273,11 @@ function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;i
   var bins=r.pts.map(distHistBin),out=0,cnt={},mx=0,k,h='',hU=Math.PI/(distN+2),R=centreEdgeDist(st.dom)/hU;
   bins.forEach(function(b){if(b<0)out+=1;else cnt[b]=(cnt[b]||0)+1;});
   Object.keys(cnt).forEach(function(b){mx=Math.max(mx,cnt[b]);});mx=Math.max(mx,out,1);
-  var X0=6,X1=294,Y0=24,Y1=68,AE=X1-(out?16:0),sc=(AE-X0)/R;
-  function cx(c){return X0+Math.max(0,Math.min(R,c))*sc;}
-  /* bar k covers C/h from R - k - 0.2 to R - k + 0.8, cut at the centre and at the edge */
-  var keys=Object.keys(cnt).map(Number);
+  /* bar k covers C/h from R - k - 0.2 to R - k + 0.8; the axis runs over all bars in full width, so it may start a little before the centre
+     and end a little beyond the edge */
+  var keys=Object.keys(cnt).map(Number),K=keys.length?Math.max.apply(null,keys):0,K0=keys.length?Math.min.apply(null,keys):0,lo=Math.min(0,R-K-.2),hi=Math.max(R,R-K0+.8);
+  var X0=6,X1=294,Y0=24,Y1=68,AE=X1-(out?16:0),sc=(AE-X0)/(hi-lo);
+  function cx(c){return X0+(c-lo)*sc;}
   keys.forEach(function(j){var xa=cx(R-j-.2),xb=cx(R-j+.8);h+='<rect class="hhit" data-bin="'+j+'" x="'+xa+'" y="0" width="'+Math.max(1,xb-xa)+'" height="'+Y1+'"/>';});
   if(out)h+='<rect class="hhit" data-bin="-1" x="'+(AE+1)+'" y="0" width="14" height="'+Y1+'"/>';
   keys.forEach(function(j){var c=cnt[j],bh=(Y1-Y0)*c/mx,xa=cx(R-j-.2),xb=cx(R-j+.8),bw=xb-xa,gap=bw>3?.5:0;
@@ -1284,7 +1285,7 @@ function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;i
   if(out){var oh=(Y1-Y0)*out/mx;h+='<rect class="hbar" data-bin="-1" tabindex="0" role="button" aria-pressed="false" x="'+(AE+3)+'" y="'+(Y1-oh)+'" width="12" height="'+oh+'" style="fill:rgb('+NEGD.join(',')+')"><title>'+out+' '+t('edgeDistOut')+'</title></rect>'+barCount(AE+3,12,Y1-oh,out)+'<text x="'+(AE+9)+'" y="82" text-anchor="middle">out</text>';}
   h+='<line class="ax" x1="'+X0+'" x2="'+AE+'" y1="'+Y1+'" y2="'+Y1+'"/>';
   var step=R>40?10:(R>16?5:(R>6?2:1));
-  for(k=0;k<=R+1e-9;k+=step){var tx=cx(k);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="'+(k===0?'start':'middle')+'">'+k+'</text>';}
+  for(k=0;k<=R+1e-9;k+=step){var tx=cx(k);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="'+(tx<X0+6?'start':'middle')+'">'+k+'</text>';}
   h+='<text x="'+X1+'" y="10" text-anchor="end">'+t('edgeDist')+'</text>';
   svg.innerHTML=h;updateHistSelection();}
 function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.length,LO=-6,HI=0,PD=4,nb=(HI-LO)*PD,cnt=[],tts=[],k,mx=0,neg=0,hasNeg=wmin<0;
