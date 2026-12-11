@@ -1284,8 +1284,9 @@ function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;i
     h+='<rect class="hbar" data-bin="'+j+'" tabindex="0" role="button" aria-pressed="false" x="'+(xa+gap)+'" y="'+(Y1-bh)+'" width="'+Math.max(.8,bw-2*gap)+'" height="'+bh+'" style="fill:color-mix(in srgb,var(--w1) 70%,var(--w0))"><title>'+c+' · '+t('edgeDistShell').replace('{k}',j)+'</title></rect>'+barCount(xa,bw,Y1-bh,c);});
   if(out){var oh=(Y1-Y0)*out/mx;h+='<rect class="hbar" data-bin="-1" tabindex="0" role="button" aria-pressed="false" x="'+(AE+3)+'" y="'+(Y1-oh)+'" width="12" height="'+oh+'" style="fill:rgb('+NEGD.join(',')+')"><title>'+out+' '+t('edgeDistOut')+'</title></rect>'+barCount(AE+3,12,Y1-oh,out)+'<text x="'+(AE+9)+'" y="82" text-anchor="middle">out</text>';}
   h+='<line class="ax" x1="'+X0+'" x2="'+AE+'" y1="'+Y1+'" y2="'+Y1+'"/>';
-  var step=R>40?10:(R>16?5:(R>6?2:1));
-  for(k=0;k<=R+1e-9;k+=step){var tx=cx(k);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="'+(tx<X0+6?'start':'middle')+'">'+k+'</text>';}
+  var nbar=K-K0+1,step=nbar>120?10:(nbar>48?5:(nbar>24?2:1));
+  /* the bars are numbered from the centre, 0 for the innermost bar, the number centred below its bar */
+  for(k=0;k<=K-K0;k+=step){var tx=cx(R-(K-k)+.3);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="middle">'+k+'</text>';}
   h+='<text x="'+X1+'" y="10" text-anchor="end">'+t('edgeDist')+'</text>';
   svg.innerHTML=h;updateHistSelection();}
 function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.length,LO=-6,HI=0,PD=4,nb=(HI-LO)*PD,cnt=[],tts=[],k,mx=0,neg=0,hasNeg=wmin<0;
