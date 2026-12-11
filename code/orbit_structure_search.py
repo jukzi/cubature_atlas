@@ -86,6 +86,9 @@ TETRA_GROUPS = {
     "C3v": lambda p: p[0] == 0,
     "D2": lambda p: tuple(p) in ((0, 1, 2, 3), (1, 0, 3, 2), (2, 3, 0, 1), (3, 2, 1, 0)),
     "C2v": lambda p: tuple(p) in ((0, 1, 2, 3), (1, 0, 2, 3), (0, 1, 3, 2), (1, 0, 3, 2)),
+    "C3": lambda p: p[0] == 0 and permutation_parity(p) == 0,
+    "C2": lambda p: tuple(p) in ((0, 1, 2, 3), (1, 0, 3, 2)),
+    "Cs": lambda p: tuple(p) in ((0, 1, 2, 3), (1, 0, 2, 3)),
 }
 
 
