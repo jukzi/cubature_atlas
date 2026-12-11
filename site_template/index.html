@@ -1249,15 +1249,21 @@ function nodeHistBin(){if(typeof hov==='undefined'||hov.i<0)return null;var r=vi
    The shells are the level sets of the distance D to the domain edge: square, cube, interval D = min_i arccos|x_i| (theta = arccos x);
    triangle, tetrahedron D = min_j arcsin sqrt(lambda_j) (arc length on the sphere octant / orthant of s = sqrt(lambda)).
    The distance to the centre is C = D_c - D, D_c the value of D at the centre (pi/2, arcsin sqrt(1/3), arcsin(1/2)), so 0 is the centre.
-   Unit h = pi/(n+2). The bars are counted from the edge: bar k holds (k - 0.8) h <= D < (k + 0.2) h, so the shells of the ring starts,
-   near (k - 0.25) h from the edge, fall in the middle of a bar; drawn on the axis C, the centre on the left. Nodes outside the domain (PO rules) go to bar -1, right of the edge. */
+   The bars are counted from the edge: bar k holds the shell k, (k + phi - 0.5) u <= D < (k + phi + 0.5) u (u, phi from shellUnit, nodes nearer
+   to the edge go to bar 0); drawn on the axis C, the centre on the left, numbered from the centre. Nodes outside the domain (PO rules) go to bar -1, right of the edge. */
 function edgeDist(dom,p){var d=DOM[dom],i,m=Infinity;
   if(d.box||dom==='interval'){for(i=0;i<d.dim;i++){var a=Math.abs(p[i]);if(a>1+1e-12)return -1;m=Math.min(m,Math.acos(Math.min(1,a)));}return m;}
   var l0=1;for(i=0;i<d.dim;i++){l0-=p[i];if(p[i]<-1e-12)return -1;m=Math.min(m,Math.asin(Math.sqrt(Math.max(0,p[i]))));}
   if(l0<-1e-12)return -1;return Math.min(m,Math.asin(Math.sqrt(Math.max(0,l0))));}
 function centreEdgeDist(dom){var d=DOM[dom];if(d.box||dom==='interval')return Math.PI/2;return Math.asin(Math.sqrt(1/(d.dim+1)));}
 var distN=1;
-function distHistBin(p){var n=distN,D=edgeDist(st.dom,p);if(D<0)return -1;return Math.max(0,Math.floor(D*(n+2)/Math.PI+.8));}
+/* Shell spacing u and position phi of the shells (centres at (k + phi) u from the edge, k = 0, 1, ...) per domain, h = pi/(n+2):
+   triangle, tetrahedron u = h, phi = 0.7 (the rings of the ring starts lie near (0.75 + 0.96 k) h);
+   interval u = 2h, phi = 0.75 (Gauss-Legendre nodes theta_k = (k - 1/4) pi/(m + 1/2) = (2k - 0.5) h);
+   square, cube u = 1.8 h, phi = 0.63: fitted to the atlas rules of degree 20 to 130 (the spacing with the most periodic distances D < 7h;
+   on the box the nodes form clear shells only near the edge, a bar further in is a band). */
+function shellUnit(dom,n){var h=Math.PI/(n+2);if(dom==='interval')return {u:2*h,phi:.75};if(DOM[dom].box)return {u:1.8*h,phi:.63};return {u:h,phi:.7};}
+function distHistBin(p){var su=shellUnit(st.dom,distN),D=edgeDist(st.dom,p);if(D<0)return -1;return Math.max(0,Math.floor(D/su.u-su.phi+.5));}
 function activeDistBin(){return activeBins(histSelD,distHover);}
 function nodeDistBin(){if(typeof hov==='undefined'||hov.i<0)return null;var r=viewRule();if(!r||!r.pts||hov.i>=r.pts.length)return null;return distHistBin(r.pts[hov.i]);}
 function histAny(){return activeHistBin()!==null||activeDistBin()!==null;}
@@ -1270,23 +1276,23 @@ function clearHistSel(){histSelW.clear();histSelD.clear();histHover=null;distHov
 /* the count written on top of a bar, in a font that fits the bar width */
 function barCount(x,w,ytop,c){var s=String(c),fs=Math.min(9,w/(.62*s.length));if(fs<4)return '';return '<text class="hcnt" x="'+(x+w/2)+'" y="'+(ytop-2)+'" text-anchor="middle" style="font-size:'+fs.toFixed(1)+'px">'+s+'</text>';}
 function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;if(!r||!r.pts||DOM[st.dom].dim<1){svg.innerHTML='';return;}
-  var bins=r.pts.map(distHistBin),out=0,cnt={},mx=0,k,h='',hU=Math.PI/(distN+2),R=centreEdgeDist(st.dom)/hU;
+  var bins=r.pts.map(distHistBin),out=0,cnt={},mx=0,k,h='',su=shellUnit(st.dom,distN),R=centreEdgeDist(st.dom)/su.u,ph=su.phi;
   bins.forEach(function(b){if(b<0)out+=1;else cnt[b]=(cnt[b]||0)+1;});
   Object.keys(cnt).forEach(function(b){mx=Math.max(mx,cnt[b]);});mx=Math.max(mx,out,1);
-  /* bar k covers C/h from R - k - 0.2 to R - k + 0.8; the axis runs over all bars in full width, so it may start a little before the centre
+  /* bar k covers C/u from R - k - phi - 0.5 to R - k - phi + 0.5 (R = D_c/u); the axis runs over all bars in full width, so it may start a little before the centre
      and end a little beyond the edge */
-  var keys=Object.keys(cnt).map(Number),K=keys.length?Math.max.apply(null,keys):0,K0=keys.length?Math.min.apply(null,keys):0,lo=Math.min(0,R-K-.2),hi=Math.max(R,R-K0+.8);
+  var keys=Object.keys(cnt).map(Number),K=keys.length?Math.max.apply(null,keys):0,K0=keys.length?Math.min.apply(null,keys):0,lo=Math.min(0,R-K-ph-.5),hi=Math.max(R,R-K0-ph+.5);
   var X0=6,X1=294,Y0=24,Y1=68,AE=X1-(out?16:0),sc=(AE-X0)/(hi-lo);
   function cx(c){return X0+(c-lo)*sc;}
-  keys.forEach(function(j){var xa=cx(R-j-.2),xb=cx(R-j+.8);h+='<rect class="hhit" data-bin="'+j+'" x="'+xa+'" y="0" width="'+Math.max(1,xb-xa)+'" height="'+Y1+'"/>';});
+  keys.forEach(function(j){var xa=cx(R-j-ph-.5),xb=cx(R-j-ph+.5);h+='<rect class="hhit" data-bin="'+j+'" x="'+xa+'" y="0" width="'+Math.max(1,xb-xa)+'" height="'+Y1+'"/>';});
   if(out)h+='<rect class="hhit" data-bin="-1" x="'+(AE+1)+'" y="0" width="14" height="'+Y1+'"/>';
-  keys.forEach(function(j){var c=cnt[j],bh=(Y1-Y0)*c/mx,xa=cx(R-j-.2),xb=cx(R-j+.8),bw=xb-xa,gap=bw>3?.5:0;
+  keys.forEach(function(j){var c=cnt[j],bh=(Y1-Y0)*c/mx,xa=cx(R-j-ph-.5),xb=cx(R-j-ph+.5),bw=xb-xa,gap=bw>3?.5:0;
     h+='<rect class="hbar" data-bin="'+j+'" tabindex="0" role="button" aria-pressed="false" x="'+(xa+gap)+'" y="'+(Y1-bh)+'" width="'+Math.max(.8,bw-2*gap)+'" height="'+bh+'" style="fill:color-mix(in srgb,var(--w1) 70%,var(--w0))"><title>'+c+' · '+t('edgeDistShell').replace('{k}',j)+'</title></rect>'+barCount(xa,bw,Y1-bh,c);});
   if(out){var oh=(Y1-Y0)*out/mx;h+='<rect class="hbar" data-bin="-1" tabindex="0" role="button" aria-pressed="false" x="'+(AE+3)+'" y="'+(Y1-oh)+'" width="12" height="'+oh+'" style="fill:rgb('+NEGD.join(',')+')"><title>'+out+' '+t('edgeDistOut')+'</title></rect>'+barCount(AE+3,12,Y1-oh,out)+'<text x="'+(AE+9)+'" y="82" text-anchor="middle">out</text>';}
   h+='<line class="ax" x1="'+X0+'" x2="'+AE+'" y1="'+Y1+'" y2="'+Y1+'"/>';
   var nbar=K-K0+1,step=nbar>120?10:(nbar>48?5:(nbar>24?2:1));
   /* the bars are numbered from the centre, 0 for the innermost bar, the number centred below its bar */
-  for(k=0;k<=K-K0;k+=step){var tx=cx(R-(K-k)+.3);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="middle">'+k+'</text>';}
+  for(k=0;k<=K-K0;k+=step){var tx=cx(R-(K-k)-ph);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="middle">'+k+'</text>';}
   h+='<text x="'+X1+'" y="10" text-anchor="end">'+t('edgeDist')+'</text>';
   svg.innerHTML=h;updateHistSelection();}
 function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.length,LO=-6,HI=0,PD=4,nb=(HI-LO)*PD,cnt=[],tts=[],k,mx=0,neg=0,hasNeg=wmin<0;
