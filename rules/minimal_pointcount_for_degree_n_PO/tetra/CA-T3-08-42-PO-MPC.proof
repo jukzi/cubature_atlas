@@ -6,12 +6,12 @@
  "points": 42,
  "quality": "PO",
  "status": "proven",
- "sha": "a21adf475398db02",
+ "sha": "b7b81b7bdb15b62e",
  "stored": {
-  "res_bound": 6.106726683498389e-15,
+  "res_bound": 5.931368866303328e-15,
   "res_ok": true,
-  "margin_exact": -0.04654302234617461,
-  "minw_exact": 0.00015537304046682183,
+  "margin_exact": -0.031994665252832594,
+  "minw_exact": 0.0002540301556326773,
   "quality_exact": "PO"
  },
  "numerical_symmetry": {
@@ -20,12 +20,12 @@
  },
  "exist": {
   "proved": true,
-  "r": 1.0828650607707177e-16,
-  "kratio": 0.6666666667566015,
+  "r": 7.837705008612662e-17,
+  "kratio": 0.6666666667261135,
   "mode": "full",
   "equations": 165,
   "unknowns": 168,
-  "dist": 1.3103817025558471e-15,
+  "dist": 1.072840779838986e-15,
   "pos": true,
   "inside": false,
   "outside": true,

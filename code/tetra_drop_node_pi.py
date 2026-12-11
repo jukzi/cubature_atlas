@@ -10,6 +10,7 @@ Two modes, chosen with --mode:
   plus a penalty row rho * max(0, delta - b) for every node and every barycentric coordinate b (nodes are pushed inside).
   If t = 1 is reached, node k is removed and the rest is polished without penalty.
 - random (seeded): uniform random nodes, equal weights, the same LM with penalty (--degree, --points, --starts).
+- relocate: every node outside is mirrored into the domain and moved towards the centroid by --alphas, then LM with penalty.
 - pull: no node is removed; the start rule (e.g. a PO rule) is only pulled inward by maxmin (see below).
 - noise (seeded): node k is removed, its weight goes to its nearest neighbour, every node gets normal noise --noise,
   then the same LM with penalty.  Starting points come from numpy.random.default_rng(seed + start number).
@@ -216,18 +217,34 @@ def solve_random(basis, N, seed, delta, rho):
     return (X, W), seed
 
 
+def relocate(basis, X0, W0, alpha, delta, rho):
+    # Every node outside is mirrored at the faces it violates (negative barycentric coordinates change sign,
+    # then normalised), and moved towards the centroid: c + alpha (x - c); the other nodes stay; then LM with penalty.
+    B = bary(X0)
+    out = B.min(1) < 0
+    Bm = np.abs(B[out])
+    Bm = Bm / Bm.sum(1)[:, None]
+    c = np.full(4, 0.25)
+    Bm = c + alpha * (Bm - c)
+    X = X0.copy()
+    X[out] = Bm[:, 1:]
+    X, W, _ = lm(basis, X, W0.copy(), delta=delta, rho=rho, iters=400)
+    return (X, W), alpha
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rule", default="", help="start rule (continuation, noise)")
     ap.add_argument("--degree", type=int, default=0, help="random mode: degree")
     ap.add_argument("--points", type=int, default=0, help="random mode: number of nodes")
-    ap.add_argument("--mode", choices=["continuation", "noise", "random", "pull"], default="continuation")
+    ap.add_argument("--mode", choices=["continuation", "noise", "random", "pull", "relocate"], default="continuation")
     ap.add_argument("--steps", type=int, default=40)
     ap.add_argument("--delta", type=float, default=1e-3)
     ap.add_argument("--rho", type=float, default=1.0)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--starts", type=int, default=1, help="noise mode: starts per node")
     ap.add_argument("--noise", type=float, default=0.02)
+    ap.add_argument("--alphas", type=str, default="0,0.25,0.5,0.75", help="relocate mode: scale factors towards the centroid")
     ap.add_argument("--nodes", type=str, default="", help="comma separated node numbers to try (default: all, by weight)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -244,7 +261,7 @@ def main():
     basis = CA.Basis("tetra", n)
     print(f"start {rule['id']}: N={len(X0)} degree {n}, residual {np.linalg.norm(CA.residual(basis, X0, W0)):.1e}", flush=True)
     order = list(np.argsort(W0))
-    if args.mode in ("random", "pull"):
+    if args.mode in ("random", "pull", "relocate"):
         order = [-1]
     if args.nodes:
         order = [int(s) for s in args.nodes.split(",")]
@@ -259,6 +276,8 @@ def main():
                 tries.append((out, None))
             else:
                 print(f"node {k} (w={W0[k]:.3e}): continuation stopped at t={reached:.3f}", flush=True)
+        elif args.mode == "relocate":
+            tries = (relocate(basis, X0, W0, float(a), args.delta, args.rho) for a in args.alphas.split(","))
         elif args.mode == "pull":
             # the start rule itself, only pulled inward by maxmin below
             tries = [((X0.copy(), W0.copy()), None)]
