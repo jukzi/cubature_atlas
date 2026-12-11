@@ -1293,7 +1293,10 @@ function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;i
   var nbar=K-K0+1,step=nbar>120?10:(nbar>48?5:(nbar>24?2:1));
   /* the bars are numbered from the centre, 0 for the innermost bar, the number centred below its bar */
   for(k=0;k<=K-K0;k+=step){var tx=cx(R-(K-k)-ph);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="middle">'+k+'</text>';}
-  h+='<text x="'+X1+'" y="10" text-anchor="end">'+t('edgeDist')+'</text>';
+  /* the title names the unit of the axis, the shell width u of this domain */
+  var uf=Math.round(su.u*(distN+2)/Math.PI*100)/100,ut=(Math.abs(uf-1)<1e-9?'':(LANG==='de'?String(uf).replace('.',','):String(uf))+'·')+'π/(n+2)';
+  var title=t('edgeDist').replace('{u}',ut);svg.setAttribute('aria-label',title);
+  h+='<text x="'+X1+'" y="10" text-anchor="end">'+title+'</text>';
   svg.innerHTML=h;updateHistSelection();}
 function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.length,LO=-6,HI=0,PD=4,nb=(HI-LO)*PD,cnt=[],tts=[],k,mx=0,neg=0,hasNeg=wmin<0;
   for(k=0;k<nb;k++){cnt.push(0);tts.push(0);}
