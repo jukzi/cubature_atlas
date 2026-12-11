@@ -158,8 +158,10 @@ Each slot (`tools/auto_search.py`):
 - runs `code/cubature_search.py`.
 
 If a rule has fewer nodes than every rule of the atlas and of the open automatic pull requests of at least that degree, the slot:
+- moves its checkout to the latest `origin/main` (the search runs for hours and main may change its rule format or checks meanwhile) and compares again with the atlas there;
+- writes the rule file with `tools/rule_io.py` of that main (it sets the field `symmetry`), minimises the L2 norm of the weights with `tools/minimize_l2.py --write`;
 - checks it numerically with `code/cube_cert.py`;
-- writes the rule file, proves it with `tools/verify_rigorous.py --strict --save` and runs `tools/build_atlas.py --base origin/main`;
+- proves it with `tools/verify_rigorous.py --strict --save` and runs `tools/build_atlas.py --base origin/main`;
 - opens a pull request from `ai/auto-cube-nXX-mYYY` if the check prints `OK`.
 
 Settings:
@@ -169,7 +171,7 @@ Settings:
 The tetrahedron has its own workflow, `.github/workflows/auto_cannonball.yml`, started by hand (`workflow_dispatch`: degree, extra points, number of seeds, minutes, maxfev). Each job (`tools/auto_cannonball.py`):
 - runs `code/cannonball_start.py` for one seed: a cannonball packing of ceil(Z(n)) + extra balls, Z(n) = (n+1)(n+2)(n+3)/24, as start, degree continuation with bounded least squares, then node elimination until the budget is used up (a snapshot after every elimination round);
 - keeps all results as a workflow artifact;
-- takes the smallest exact PI result and, if it has fewer nodes than every tetrahedron rule of the atlas and of the open pull requests `ai/auto-tet-*` of at least that degree, checks it numerically with `code/cubature_atlas.py`, writes the rule file, proves it with `tools/verify_rigorous.py`, runs `tools/build_atlas.py --base origin/main` and opens a pull request from `ai/auto-tet-nXX-mYYY` if the check prints `OK`.
+- takes the smallest exact PI result and, if it has fewer nodes than every tetrahedron rule of the atlas and of the open pull requests `ai/auto-tet-*` of at least that degree, checks it numerically with `code/cubature_atlas.py`, moves its checkout to the latest `origin/main` and compares again, writes the rule file, proves it with `tools/verify_rigorous.py`, runs `tools/build_atlas.py --base origin/main` and opens a pull request from `ai/auto-tet-nXX-mYYY` if the check prints `OK`.
 
 The same settings as above apply.
 

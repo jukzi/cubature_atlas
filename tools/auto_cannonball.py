@@ -19,7 +19,9 @@ What it does
 3. Takes the smallest exact PI result.  If it has fewer nodes than every known
    rule of at least that degree: snaps barycentric coordinates below 1e-13 onto
    the boundary, computes the Newton-Kantorovich certificate
-   (code/cubature_atlas.py), writes the rule file into
+   (code/cubature_atlas.py), moves the checkout to the latest origin/main
+   (main may change the rule format or the checks during the search) and
+   compares again, writes the rule file into
    rules/minimal_pointcount_for_degree_n_PI/tetra/, runs
    `python tools/verify_rigorous.py --strict --save <rule>` (interval proof)
    and `python tools/build_atlas.py --base origin/main`, and requires both to succeed.
@@ -37,8 +39,9 @@ Style rule of this file: one command per line.
 # Imports.
 import argparse
 import glob
+import importlib
 import json
-from rule_io import unpack_rule, dumps_rule
+import rule_io
 import os
 import re
 import shutil
@@ -133,7 +136,7 @@ def best_result(out, n):
     for path in glob.glob(os.path.join(out, "tet_n*_m*_*.json")):
         # Load the result.
         with open(path) as fh:
-            data = unpack_rule(json.load(fh))
+            data = rule_io.unpack_rule(json.load(fh))
         # Only the target degree.
         if int(data["degree"]) != n:
             continue
@@ -180,6 +183,36 @@ def certify(degree, X, W):
         return None
 
 
+def sync_main():
+    """Move the checkout to the latest origin/main before the rule is written and checked.
+
+    The search runs for hours; main may change meanwhile (rule format, checks of tools/build_atlas.py).
+    The rule file, the interval proof and the atlas check must use the current main, otherwise the pull
+    request fails its checks although the local check passed. Return True on success."""
+    # Fetch the latest main.
+    res = subprocess.run(["git", "fetch", "origin", "main"], cwd=ROOT, capture_output=True, text=True, timeout=600)
+    # Report a failure.
+    if res.returncode != 0:
+        log("git fetch origin main failed: " + res.stderr.strip())
+        return False
+    # Switch the tracked files to it (untracked files such as the working folder stay).
+    res = subprocess.run(["git", "checkout", "--detach", "FETCH_HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=600)
+    # Report a failure.
+    if res.returncode != 0:
+        log("git checkout of origin/main failed: " + res.stderr.strip())
+        return False
+    # Make origin/main point at it for tools/build_atlas.py --base origin/main.
+    subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "FETCH_HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    # Reload the atlas modules this process already imported, so that the new code is used.
+    for name in ("atlas_symmetry", "rule_io", "cubature_atlas"):
+        # Only modules that are loaded.
+        if name in sys.modules:
+            importlib.reload(sys.modules[name])
+    # Report.
+    log("checkout moved to origin/main " + subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip())
+    return True
+
+
 def write_rule(degree, X, W, cert, start):
     """Write the rule file in the atlas format; return (id, path)."""
     # Identifier.
@@ -209,7 +242,7 @@ def write_rule(degree, X, W, cert, start):
     head["nodes"] = [[float(v) for v in row] for row in X]
     head["weights"] = [float(w) for w in W]
     with open(path, "w", encoding="utf8") as fh:
-        fh.write(dumps_rule(head))
+        fh.write(rule_io.dumps_rule(head))
     # Return id and path.
     return rid, path
 
@@ -316,6 +349,19 @@ def main():
     # Only certified rules are proposed.
     if cert is None or not cert.get("certified"):
         log("not certified; discarded")
+        set_output(args.github_output, outputs)
+        return
+    # Use the latest main for everything that follows (rule format, proof, checks).
+    if not sync_main():
+        set_output(args.github_output, outputs)
+        return
+    # The atlas may have improved meanwhile.
+    atlas = atlas_tet_rules()
+    # Best known count on the latest main.
+    target = best_known(atlas + open_auto_prs(), n)
+    # Not an improvement any more.
+    if target is not None and points >= target:
+        log("no improvement over the latest main")
         set_output(args.github_output, outputs)
         return
     # Write the rule file.
