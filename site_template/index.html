@@ -1276,7 +1276,14 @@ function histSel(p){var hb=activeHistBin(),db=activeDistBin();return (hb===null|
 function markHist(svg,ab,nb,pinned){if(!svg)return;svg.classList.toggle('has-sel',ab!==null||nb!==null);
   Array.prototype.forEach.call(svg.querySelectorAll('.hbar'),function(el){var b=Number(el.dataset.bin),sel=(ab!==null&&ab.has(b))||(nb!==null&&b===nb);el.classList.toggle('sel',sel);el.setAttribute('aria-pressed',pinned.has(b)?'true':'false');});}
 function updateHistSelection(){markHist($('#whist'),activeHistBin(),nodeHistBin(),histSelW);markHist($('#dhist'),activeDistBin(),nodeDistBin(),histSelD);}
-function pickBin(sel,bin,multi){if(multi){if(sel.has(bin))sel.delete(bin);else sel.add(bin);}else if(sel.size===1&&sel.has(bin))sel.clear();else{sel.clear();sel.add(bin);}updateHistSelection();draw();}
+/* Click: select one bar (again: clear). Ctrl/Cmd: toggle one bar. Shift: add every bar from the last clicked bar (anchor) to this one. */
+function pickBin(sel,bin,mode){var a=sel.anchor;
+  if(mode==='range'&&a!==undefined&&a!==null&&sel.size){var lo=Math.min(a,bin),hi=Math.max(a,bin);for(var b=lo;b<=hi;b++)sel.add(b);}
+  else if(mode==='range'||mode==='toggle'){if(sel.has(bin))sel.delete(bin);else sel.add(bin);sel.anchor=bin;}
+  else if(sel.size===1&&sel.has(bin)){sel.clear();sel.anchor=null;}
+  else{sel.clear();sel.add(bin);sel.anchor=bin;}
+  updateHistSelection();draw();}
+function pickMode(e){return e.shiftKey?'range':((e.ctrlKey||e.metaKey)?'toggle':'one');}
 function clearHistSel(){histSelW.clear();histSelD.clear();histHover=null;distHover=null;}
 /* the count written on top of a bar, in a font that fits the bar width */
 function barCount(x,w,ytop,c){var s=String(c),fs=Math.min(9,w/(.62*s.length));if(fs<4)return '';return '<text class="hcnt" x="'+(x+w/2)+'" y="'+(ytop-2)+'" text-anchor="middle" style="font-size:'+fs.toFixed(1)+'px">'+s+'</text>';}
@@ -1328,8 +1335,8 @@ function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.le
 function histEvents(id,sel,getHover,setHover){var svg=$(id);if(!svg)return;
   svg.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var bar=e.target.closest&&e.target.closest('.hbar,.hhit');var nb=bar?Number(bar.dataset.bin):null;if(nb!==getHover()){setHover(nb);updateHistSelection();draw();}});
   svg.addEventListener('pointerleave',function(){if(getHover()!==null){setHover(null);updateHistSelection();draw();}});
-  svg.addEventListener('click',function(e){var bar=e.target.closest&&e.target.closest('.hbar,.hhit'),multi=e.shiftKey||e.ctrlKey||e.metaKey;if(bar){pickBin(sel,Number(bar.dataset.bin),multi);}else if(sel.size&&!multi){sel.clear();updateHistSelection();draw();}});
-  svg.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var bar=e.target.closest&&e.target.closest('.hbar');if(bar){e.preventDefault();pickBin(sel,Number(bar.dataset.bin),e.shiftKey||e.ctrlKey||e.metaKey);}});}
+  svg.addEventListener('click',function(e){var bar=e.target.closest&&e.target.closest('.hbar,.hhit'),multi=e.shiftKey||e.ctrlKey||e.metaKey;if(bar){pickBin(sel,Number(bar.dataset.bin),pickMode(e));}else if(sel.size&&!multi){sel.clear();updateHistSelection();draw();}});
+  svg.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var bar=e.target.closest&&e.target.closest('.hbar');if(bar){e.preventDefault();pickBin(sel,Number(bar.dataset.bin),pickMode(e));}});}
 histEvents('#whist',histSelW,function(){return histHover;},function(v){histHover=v;});
 histEvents('#dhist',histSelD,function(){return distHover;},function(v){distHover=v;});
 var visA=true,visC=true,visD=true,visE=true,dirtyA=false,dirtyC=false,dirtyD=false,dirtyE=false,ptxtDirty=true,expFmt='csv';
@@ -2036,7 +2043,7 @@ function hitNode(cv,e,isTouch){var pts=cv._pts;if(!pts||!pts.length)return -1;
   var cr=cv.getBoundingClientRect(),zm=cv.__zm||{z:1,x:0,y:0};
   var lx=(e.clientX-cr.left-zm.x)/zm.z,ly=(e.clientY-cr.top-zm.y)/zm.z;
   var pad=(isTouch?16:10)/zm.z,best=-1,bestD=Infinity;
-  for(var k=pts.length-1;k>=0;k--){var q=pts[k],dx=lx-q.x,dy=ly-q.y,d2=dx*dx+dy*dy,hr=Math.max((q.r||4)+(isTouch?6:4)/zm.z,pad);
+  for(var k=pts.length-1;k>=0;k--){var q=pts[k];if(q.act===false)continue;var dx=lx-q.x,dy=ly-q.y,d2=dx*dx+dy*dy,hr=Math.max((q.r||4)+(isTouch?6:4)/zm.z,pad);
     if(d2<=hr*hr){if(d2<bestD){bestD=d2;best=q.i;var core=Math.min(Math.max(q.r||4,4),14);if(!st.size&&d2<=core*core)return q.i;}}}
   return best;}
 /* One deterministic, lexicographically greatest node per actual weighted orbit.
@@ -2391,7 +2398,7 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
     if(onMirror[q.i])c=mirrorGray;else if(!representatives[q.i])c=gray;
     q.r=st.pack?nnr[q.i]*q.k:rad;
     if(q.i===hi)hq=q;
-    var inH=histSel(r.pts[q.i]);
+    var inH=histSel(r.pts[q.i]);q.act=inH;
     var dimF=(!inH?.1:1)*((hi>=0&&!inOrb[q.i])?.22:1)*(onMirror[q.i]||representatives[q.i]?1:(hAny&&inH?1:.35));
     if(st.pack){if(onMirror[q.i]){ctx.save();ctx.globalAlpha=.55*dimF;ctx.fillStyle='rgb(120,120,120)';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.2832);ctx.fill();ctx.restore();}else packBall(ctx,q,q.r,c,dimF);return;}
     var rgb='rgb('+c.map(Math.round).join(',')+')';
