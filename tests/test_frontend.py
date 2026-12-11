@@ -343,7 +343,7 @@ const code = process.argv[1];
 let draws = 0;
 const hov = {i: -1};
 const rule = {pts: [[0, 0, 1e-3], [1, 0, -0.1]]};
-const DOM = {square: {dim: 2, box: true}, triangle: {dim: 2}, tetra: {dim: 3}, cube: {dim: 3, box: true}};
+const DOM = {square: {dim: 2, box: true}, triangle: {dim: 2}, tetra: {dim: 3}, cube: {dim: 3, box: true}, interval: {dim: 1}};
 const st = {dom: "square", n: 10};
 const api = new Function("$", "draw", "hov", "viewRule", "lastCol", "DOM", "st", code + "\\nreturn {weightHistBin, pickBin, activeHistBin, nodeHistBin, histSel, edgeDist, distHistBin, centreEdgeDist, clearHistSel, selW: histSelW, selD: histSelD, setHover: v => { histHover = v; }, setN: v => { distN = v; }};")(
   () => null, () => { draws += 1; }, hov, () => rule, p => p[p.length - 1], DOM, st
@@ -380,9 +380,13 @@ if (!near(api.edgeDist("triangle", [1 / 3, 1 / 3]), api.centreEdgeDist("triangle
 if (!near(api.centreEdgeDist("tetra"), Math.PI / 6)) throw new Error("tetra centre");
 api.setN(10);
 const h = Math.PI / 12, l = Math.pow(Math.sin(0.75 * h), 2);
-if (api.distHistBin([l, l]) !== 1 || api.distHistBin([-0.1, 0.2]) !== -1) throw new Error("distance bins");
+const l2 = Math.pow(Math.sin(1.75 * h), 2);
+if (api.distHistBin([l, l]) !== 0 || api.distHistBin([l2, l2]) !== 1 || api.distHistBin([-0.1, 0.2]) !== -1) throw new Error("distance bins");
+st.dom = "square";
+if (api.distHistBin([Math.cos(0.63 * 1.8 * h), 0]) !== 0 || api.distHistBin([Math.cos(1.63 * 1.8 * h), 0]) !== 1) throw new Error("box shells");
+st.dom = "triangle";
 api.clearHistSel();
-api.pickBin(api.selD, 1, false);
+api.pickBin(api.selD, 0, false);
 if (!api.histSel([l, l, 1e-3]) || api.histSel([1 / 3, 1 / 3, 1e-3])) throw new Error("distance selection");
 api.pickBin(api.selW, 0, false);
 if (api.histSel([l, l, 1e-3])) throw new Error("both selections combine");
