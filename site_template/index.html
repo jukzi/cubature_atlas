@@ -178,6 +178,8 @@ svg.ch .hv{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;pointer-event
 .whist .ax{stroke:var(--line);stroke-width:1}
 .whist .hbar{cursor:pointer;transition:opacity .12s}
 .whist .hhit{fill:transparent;cursor:pointer}
+.whist text.oq{fill:var(--accent);cursor:pointer;font-size:11px}
+.whist text.oq:focus-visible{outline:none;text-decoration:underline}
 .whist .hcnt{fill:var(--ink);pointer-events:none;stroke:var(--surface);stroke-width:2.5px;paint-order:stroke;stroke-linejoin:round}
 .whist .hbar:hover{opacity:.85}
 .whist.has-sel .hbar:not(.sel){opacity:.25}
@@ -752,7 +754,7 @@ function optStar(v,low,n){if(v!=null&&n!=null&&v!==low&&LPOS[st.dom]&&LPOS[st.do
 function starCell(v,low,n){var s=optStar(v,low,n);return s?'<span class="mk">'+s+'</span>':'';}
 /* N_PI cell: info symbol with the method of the rule (id and the field "method" of the rule file), same popup */
 function methMark(dom,n){var r=DATA[dom]&&DATA[dom][n];return r&&r.method?'<span class="oq" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('methBtn'))+'" data-tip="'+escA(r.id+'\n'+r.method)+'">ⓘ</span>':'';}
-var HPSEL='th .hw, td .oq, .sbtn .oq';
+var HPSEL='th .hw, td .oq, .sbtn .oq, .whist .oq';
 function hpopClose(){var p=$('#hpop');if(p)p.style.display='none';hpopFor=null;hpopPin=false;}
 function hpopShow(el){var p=$('#hpop');
   if(!p){p=document.createElement('div');p.id='hpop';p.setAttribute('role','dialog');document.body.appendChild(p);
@@ -764,8 +766,8 @@ function hpopShow(el){var p=$('#hpop');
 function hpopToggle(el){if(hpopFor===el&&hpopPin){hpopClose();return;}hpopShow(el);hpopPin=true;}
 document.addEventListener('mouseover',function(e){var hw=e.target.closest&&e.target.closest(HPSEL);if(hw&&!hpopPin&&hpopFor!==hw)hpopShow(hw);});
 document.addEventListener('mouseout',function(e){var hw=e.target.closest&&e.target.closest(HPSEL);if(!hw||hpopPin||hpopFor!==hw)return;var to=e.relatedTarget;if(to&&to.closest&&(to.closest(HPSEL)===hw||to.closest('#hpop')))return;hpopClose();});
-document.addEventListener('click',function(e){var oq=e.target.closest&&e.target.closest('td .oq, .sbtn .oq');if(oq){e.stopPropagation();e.preventDefault();hpopToggle(oq);return;}var hi=e.target.closest&&e.target.closest('th .hi');if(hi){e.stopPropagation();e.preventDefault();hpopToggle(hi.closest('.hw'));return;}if(hpopPin&&!(e.target.closest&&e.target.closest('#hpop')))hpopClose();},true);
-document.addEventListener('keydown',function(e){if(e.key==='Escape')hpopClose();var oq=e.target.closest&&e.target.closest('td .oq, .sbtn .oq');if(oq&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hpopToggle(oq);return;}var hi=e.target.closest&&e.target.closest('th .hi');if(hi&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hpopToggle(hi.closest('.hw'));}});
+document.addEventListener('click',function(e){var oq=e.target.closest&&e.target.closest('td .oq, .sbtn .oq, .whist .oq');if(oq){e.stopPropagation();e.preventDefault();hpopToggle(oq);return;}var hi=e.target.closest&&e.target.closest('th .hi');if(hi){e.stopPropagation();e.preventDefault();hpopToggle(hi.closest('.hw'));return;}if(hpopPin&&!(e.target.closest&&e.target.closest('#hpop')))hpopClose();},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hpopClose();var oq=e.target.closest&&e.target.closest('td .oq, .sbtn .oq, .whist .oq');if(oq&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hpopToggle(oq);return;}var hi=e.target.closest&&e.target.closest('th .hi');if(hi&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hpopToggle(hi.closest('.hw'));}});
 /* column Z: a superscript "asym" in front of Z where no rule that is symmetric under the rotation group of the domain can have exactly Z nodes: the nodes form orbits plus at most the centre,
    so the number of nodes is 0 or 1 modulo 3 (triangle: C3, S3) or modulo 4 (square: C4, D4); same popup as the other symbols */
 function asymMark(dom,z){var k=null;if(z==null)return '';if(dom==='triangle'&&z%3===2)k='asymTri';else if(dom==='square'&&z%4>=2)k='asymSq';
@@ -1260,9 +1262,12 @@ var distN=1;
 /* Shell spacing u and position phi of the shells (centres at (k + phi) u from the edge, k = 0, 1, ...) per domain, h = pi/(n+2):
    triangle, tetrahedron u = h, phi = 0.7 (the rings of the ring starts lie near (0.75 + 0.96 k) h);
    interval u = 2h, phi = 0.75 (Gauss-Legendre nodes theta_k = (k - 1/4) pi/(m + 1/2) = (2k - 0.5) h);
-   square, cube u = 1.8 h, phi = 0.63: fitted to the atlas rules of degree 20 to 130 (the spacing with the most periodic distances D < 7h;
-   on the box the nodes form clear shells only near the edge, a bar further in is a band). */
-function shellUnit(dom,n){var h=Math.PI/(n+2);if(dom==='interval')return {u:2*h,phi:.75};if(DOM[dom].box)return {u:1.8*h,phi:.63};return {u:h,phi:.7};}
+   square, cube: in theta = arccos x the nodes lie near the lattice theta = g k with all k_i of equal parity (checkerboard, body-centred cubic),
+   one node per 2 g^2 resp. 4 g^3; with N about n^2/6 resp. n^3/24 nodes on the area pi^2 resp. volume pi^3 this gives g = sqrt(3) h resp. 6^(1/3) h,
+   and the layers parallel to the edge are g apart: u = g; phi = 0.66 resp. 0.59 measured on the atlas rules of degree 20 to 130
+   (on the box the nodes form clear shells only near the edge, a bar further in is a band).
+   lab: the unit as written in the title. */
+function shellUnit(dom,n){var h=Math.PI/(n+2);if(dom==='interval')return {u:2*h,phi:.75,lab:'2·π/(n+2)'};if(dom==='square')return {u:Math.sqrt(3)*h,phi:.66,lab:'√3·π/(n+2)'};if(dom==='cube')return {u:Math.cbrt(6)*h,phi:.59,lab:'∛6·π/(n+2)'};return {u:h,phi:.7,lab:'π/(n+2)'};}
 function distHistBin(p){var su=shellUnit(st.dom,distN),D=edgeDist(st.dom,p);if(D<0)return -1;return Math.max(0,Math.floor(D/su.u-su.phi+.5));}
 function activeDistBin(){return activeBins(histSelD,distHover);}
 function nodeDistBin(){if(typeof hov==='undefined'||hov.i<0)return null;var r=viewRule();if(!r||!r.pts||hov.i>=r.pts.length)return null;return distHistBin(r.pts[hov.i]);}
@@ -1294,9 +1299,11 @@ function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;i
   /* the bars are numbered from the centre, 0 for the innermost bar, the number centred below its bar */
   for(k=0;k<=K-K0;k+=step){var tx=cx(R-(K-k)-ph);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="middle">'+k+'</text>';}
   /* the title names the unit of the axis, the shell width u of this domain */
-  var uf=Math.round(su.u*(distN+2)/Math.PI*100)/100,ut=(Math.abs(uf-1)<1e-9?'':(LANG==='de'?String(uf).replace('.',','):String(uf))+'·')+'π/(n+2)';
-  var title=t('edgeDist').replace('{u}',ut);svg.setAttribute('aria-label',title);
-  h+='<text x="'+X1+'" y="10" text-anchor="end">'+title+'</text>';
+  /* title with the unit, and an info mark (shared popup, hover or click) that explains the formula */
+  var uv=Math.round(su.u*1e4)/1e4,uvs=LANG==='de'?String(uv).replace('.',','):String(uv);
+  var title=t('edgeDist').replace('{u}',su.lab);svg.setAttribute('aria-label',title);
+  var tip=t('edgeDistTip').replace('{u}',su.lab).replace('{n}',distN).replace('{uv}',uvs);
+  h+='<text x="'+(X1-14)+'" y="10" text-anchor="end">'+title+'</text><text class="oq" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('edgeDistBtn'))+'" data-tip="'+escA(tip)+'" x="'+X1+'" y="10" text-anchor="end">ⓘ</text>';
   svg.innerHTML=h;updateHistSelection();}
 function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.length,LO=-6,HI=0,PD=4,nb=(HI-LO)*PD,cnt=[],tts=[],k,mx=0,neg=0,hasNeg=wmin<0;
   for(k=0;k<nb;k++){cnt.push(0);tts.push(0);}
