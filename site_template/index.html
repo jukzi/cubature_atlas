@@ -2253,7 +2253,9 @@ function drawRuleCanvas(cv,ctx){var r=viewRule(),d=DOM[st.dom],dpr=Math.min(wind
   if(hi>=0&&!visible[hi]){clearHover();hi=-1;}
   if(st.edge)drawMirrorSides(ctx,proj,r._orb.mirrorSides,st.trig);
   if(st.sym)drawSymDomain(ctx,proj,r._orb.symEdges,st.trig);
-  if(hi>=0){orb=ruleOrbits(r,st.dom);var mems=orb.orbits[orb.oid[hi]];inOrb={};for(var oi=0;oi<mems.length;oi++)inOrb[mems[oi]]=1;}
+  if(hi>=0){orb=ruleOrbits(r,st.dom);var mems=orb.orbits[orb.oid[hi]];inOrb={};for(var oi=0;oi<mems.length;oi++)inOrb[mems[oi]]=1;
+    /* The hovered node shows its whole orbit, also the mirrored nodes outside the symmetry domain. */
+    for(var oj=0;oj<mems.length;oj++)visible[mems[oj]]=true;}
   var d1=null;
   if(dim===1&&st.dance&&!O){ctx.save();ctx.strokeStyle=cssv('--s-out');ctx.lineWidth=2;ctx.globalAlpha=.9;d1=drawDance1(ctx,r,proj,st.tm||0,chh*.22);ctx.restore();}
   var hb=activeHistBin();
