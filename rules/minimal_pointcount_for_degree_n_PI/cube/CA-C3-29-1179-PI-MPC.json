@@ -6,6 +6,7 @@
  "degree": 29,
  "points": 1179,
  "quality": "PI",
+ "symmetry": "chiral",
  "origin": "found",
  "method": "Deterministic S6-symmetric rotated BCC Chebyshev equilibrium lattice start (angle 3 deg around (1,1,1), boundary offset 0.25 * 2*pi/n, L_12 cutoff, equilibrium weights) solved directly with geodesic-accelerated Marquardt-scaled Levenberg-Marquardt in fold-free (x, y, z, v^2) coordinates with boundary hinge pull (no randomness); start variant chosen by a scan over angle {3,4,5,6,7,8,10} deg, boundary offset {0.2,0.25,0.3} and cutoff {L_inf, L_12} at N = Z - 1 ... Z - 6, then L2 minimisation of the weights (tools/minimize_l2.py)",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

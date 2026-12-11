@@ -6,6 +6,7 @@
  "degree": 36,
  "points": 235,
  "quality": "PI",
+ "symmetry": "none",
  "origin": "found",
  "method": "node elimination from random starts with bounded Levenberg-Marquardt (code/square_elim.py), no symmetry; the last node was removed by the refine mode (remove one node, solve again). Checked numerically with the Newton-Kantorovich test of code/cubature_atlas.py",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

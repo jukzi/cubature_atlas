@@ -29,9 +29,5 @@
  },
  "seconds": 0.09,
  "ok_stored": true,
- "ok_exist": true,
- "numerical_symmetry": {
-  "name": "D4",
-  "order": 8
- }
+ "ok_exist": true
 }

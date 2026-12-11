@@ -11,7 +11,7 @@
  "author": "Xiao-Gimbutas",
  "source": "H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Comput. Math. Appl. 59 (2010) 663-676; rule of the authors' published data tables (more recent than the paper, fewer nodes than the count of the paper), mapped affinely to the atlas domain, weights scaled to its volume. Data file: github.com/zgimbutas/triasymq (version 1.11, commit 332f5f4), file tables/triarotq/data_post.m, block nmax = 35. Retrieved 2026-11-20.",
  "status": "proven",
- "symmetry": "rotation (group of order 3)",
+ "symmetry": "chiral",
  "nodes": [
   [0.39172903076042886, 0.37322638765400296, 0.0033399664375565246],
   [0.23504458158556815, 0.3917290307604288, 0.0033399664375565246],

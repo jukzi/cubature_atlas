@@ -14,10 +14,6 @@
   "minw_exact": 0.0002841076301944409,
   "quality_exact": "PI"
  },
- "numerical_symmetry": {
-  "name": "Td",
-  "order": 24
- },
  "exist": {
   "proved": true,
   "r": 1.6417202804036478e-16,

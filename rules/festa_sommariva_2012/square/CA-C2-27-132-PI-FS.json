@@ -11,7 +11,7 @@
  "author": "Festa-Sommariva",
  "source": "M. Festa, A. Sommariva: Computing almost minimal formulas on the square. J. Comput. Appl. Math. 236 (2012) 4296-4302; numbers as printed (16 digits) in J. Burkardt's square_minimal_rule (GNU LGPL), which reproduces the authors' sets. Data file: J. Burkardt, https://people.sc.fsu.edu/~jburkardt/f_src/square_minimal_rule/square_minimal_rule.f90, subroutine smr27. Retrieved 2026-11-20.",
  "status": "proven",
- "symmetry": "central",
+ "symmetry": "chiral",
  "numerical_check": {"N": 132, "M": 196, "p": 198, "res": 1.9410022695377823e-14, "sigma": 0.0001339958553452831, "h": 0.41820740968207204, "rad": 4.982309778232374e-12, "cert": true, "inside": true},
  "nodes": [
   [0.00188600502178272, 0.5828566738691298, 0.06979680609052896],

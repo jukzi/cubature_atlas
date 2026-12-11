@@ -6,6 +6,7 @@
  "degree": 87,
  "points": 1300,
  "quality": "PI",
+ "symmetry": "chiral",
  "origin": "found",
  "method": "Deterministic C4-symmetric rotated Chebyshev equilibrium lattice start (angle 48.814074834290359 deg, boundary offset 0.52500000000000002 * 2*pi/n, equilibrium weights) solved directly with geodesic-accelerated Marquardt-scaled Levenberg-Marquardt (no randomness)",
  "author": "Antigravity (AI-assisted)",

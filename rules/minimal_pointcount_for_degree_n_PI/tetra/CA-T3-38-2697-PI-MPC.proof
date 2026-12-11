@@ -29,9 +29,5 @@
  },
  "seconds": 194.09,
  "ok_stored": true,
- "ok_exist": true,
- "numerical_symmetry": {
-  "name": "A4",
-  "order": 12
- }
+ "ok_exist": true
 }

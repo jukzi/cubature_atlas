@@ -6,7 +6,7 @@
  "degree": 56,
  "points": 8124,
  "quality": "PI",
- "symmetry": "Td",
+ "symmetry": "demi",
  "origin": "found",
  "method": "Two-stage Td-symmetric warm start from CA-C3-58-8933-PI-MPC followed by Td orbit elimination and orbit-space L2 weight minimisation (8933 -> 8588 -> 8124 nodes, Z - 4)",
  "author": "Antigravity (AI-assisted)",

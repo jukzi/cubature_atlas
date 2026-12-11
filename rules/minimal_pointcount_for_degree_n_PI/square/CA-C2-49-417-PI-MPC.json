@@ -6,6 +6,7 @@
  "degree": 49,
  "points": 417,
  "quality": "PI",
+ "symmetry": "chiral",
  "origin": "found",
  "method": "Fourfold rotational orbit removal by ranked weight continuation, followed by unbounded Levenberg-Marquardt polishing with the analytic moment Jacobian.",
  "author": "Codex (OpenAI)",

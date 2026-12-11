@@ -6,7 +6,7 @@
  "degree": 25,
  "points": 822,
  "quality": "PI",
- "symmetry": "",
+ "symmetry": "c3",
  "origin": "found",
  "method": "Chained S4 -> C3v -> C3 subgroup orbit elimination from CA-T3-25-832-PI-MPC using code/tetra_orbit_chain.py (S4->C3v: 832 -> 826; C3v->C3: 826 -> 822 nodes), followed by L2 weight minimisation (tools/minimize_l2.py), beating the atlas 824-node asymmetric rule by 2 nodes with C3 symmetry.",
  "author": "Antigravity (AI-assisted)",

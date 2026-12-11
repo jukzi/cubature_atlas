@@ -6,6 +6,7 @@
  "degree": 42,
  "points": 316,
  "quality": "PI",
+ "symmetry": "none",
  "origin": "found",
  "status": "proven",
  "author": "OpenAI Codex",

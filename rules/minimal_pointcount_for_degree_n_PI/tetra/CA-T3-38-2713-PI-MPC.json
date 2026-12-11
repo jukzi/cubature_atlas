@@ -6,6 +6,7 @@
  "degree": 38,
  "points": 2713,
  "quality": "PI",
+ "symmetry": "chiral",
  "origin": "found",
  "method": "Deterministic A4 closed recursive simplicial shells on S^3_+ (r0=0.72, dr=0.86, shells [18 (926), 16 (698), 14 (506), 11 (328), 8 (170), 6 (74), 2 (10), 0 (1)]) solved directly in the invariant Dubiner basis without randomness or annealing (code/tetra_recursive_shells.py); the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

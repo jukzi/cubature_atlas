@@ -6,6 +6,7 @@
  "degree": 16,
  "points": 243,
  "quality": "PI",
+ "symmetry": "none",
  "origin": "found",
  "method": "node elimination without symmetry from the 244-node PI rule of the atlas (code/po_elim.py, nodes kept in the closed cube with BOXOUT=0): delete one node, random perturbation, bounded Levenberg-Marquardt re-solve; checked numerically, proven with tools/verify_rigorous.py",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

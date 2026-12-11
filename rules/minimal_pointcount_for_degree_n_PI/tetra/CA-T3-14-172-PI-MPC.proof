@@ -30,9 +30,5 @@
  },
  "seconds": 4.73,
  "ok_stored": true,
- "ok_exist": true,
- "numerical_symmetry": {
-  "name": "C1",
-  "order": 1
- }
+ "ok_exist": true
 }

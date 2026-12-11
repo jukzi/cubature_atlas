@@ -6,6 +6,7 @@
  "degree": 35,
  "points": 2123,
  "quality": "PI",
+ "symmetry": "chiral",
  "origin": "found",
  "method": "Chained S4 -> A4 subgroup orbit elimination and demotion from CA-T3-35-2352-PI-WHZ using code/tetra_orbit_chain.py (S4: 2352 -> 2167 -> 2155; then A4 subgroup: 2155 -> 2123 nodes), followed by orbit-space L2 weight minimisation, beating the atlas 2144-node C3 rule with A4 symmetry.",
  "author": "Antigravity (Google DeepMind), AI-generated",

@@ -6,7 +6,7 @@
  "degree": 60,
  "points": 9909,
  "quality": "PI",
- "symmetry": "Td",
+ "symmetry": "demi",
  "origin": "found",
  "method": "Deterministic Td-symmetric BCC Chebyshev lattice start solved with geodesic-accelerated Cholesky LM, exact nullspace orbit pruning, and soft-L_inf nullspace manifold pull",
  "author": "Antigravity (AI-assisted)",

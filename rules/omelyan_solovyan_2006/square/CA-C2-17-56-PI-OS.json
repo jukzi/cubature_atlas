@@ -11,7 +11,7 @@
  "author": "Omelyan-Solovyan",
  "source": "I. P. Omelyan, V. B. Solovyan: Improved cubature formulae of high degrees of exactness for the square. J. Comput. Appl. Math. 188 (2006) 190-204, doi:10.1016/j.cam.2005.04.005 (Tables 2-5: generators with 32 digits as printed, expanded by the rotation group of order 4; in Table 5 the printed weight of the generator (0,0) is the weight of the central node). Data file: the tables 2 to 5 of the paper (doi:10.1016/j.cam.2005.04.005, page of the publisher, open archive). Retrieved 2026-11-20.",
  "status": "proven",
- "symmetry": "rotation (group of order 4)",
+ "symmetry": "chiral",
  "numerical_check": {"N": 56, "M": 81, "p": 84, "res": 3.9571513524281444e-15, "sigma": 0.2107834676546175, "h": 9.040045471565463e-11, "rad": 4.6668771988399054e-15, "cert": true, "inside": true},
  "nodes": [
   [0.8339591442205077, 0.996901349982583, 0.010693483986974527],

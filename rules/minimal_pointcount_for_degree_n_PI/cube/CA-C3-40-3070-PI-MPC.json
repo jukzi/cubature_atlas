@@ -10,7 +10,7 @@
  "method": "T_d-symmetric warm start from a published cube rule of the next degree, followed by orbit elimination and large-neighbourhood search.",
  "author": "Codex (OpenAI)",
  "status": "proven",
- "symmetry": "Td",
+ "symmetry": "demi",
  "reproduce": {"script": "code/cubature_search.py", "seed": 71, "command": "python -c 'from tools.auto_search import atlas_cube_rules, export_sources; export_sources(atlas_cube_rules(), \"cube-search-src\")' && mkdir -p cube-search-out && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/cubature_search.py --nmin 40 --nmax 40 --group Td --refine 160 --seed 71 --sources cube-search-src --out cube-search-out", "base": "9a3b207e94e096785466f49dc71f402473299aa9"},
  "nodes": [
   [-1.0, -0.6883859317664671, -0.30586110863308513, 0.0002739603114177319],

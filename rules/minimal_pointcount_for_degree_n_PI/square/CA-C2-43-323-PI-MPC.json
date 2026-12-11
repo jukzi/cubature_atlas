@@ -6,6 +6,7 @@
  "degree": 43,
  "points": 323,
  "quality": "PI",
+ "symmetry": "central",
  "origin": "found",
  "method": "node elimination from random starts with bounded Levenberg-Marquardt (code/square_elim.py), centrally symmetric pairs +p, -p and a centre node, only the even moments imposed; nodes removed by the refine mode (remove one pair, solve again from perturbed nodes). Checked numerically with the Newton-Kantorovich test of code/cubature_atlas.py",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

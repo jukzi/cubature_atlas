@@ -6,6 +6,7 @@
  "degree": 40,
  "points": 3127,
  "quality": "PI",
+ "symmetry": "full",
  "origin": "found",
  "method": "Chained S4 orbit elimination and demotion from CA-T3-40-3799-PI-MPC using unified scaled Jacobian nullspace ranking in the invariant Dubiner basis (80 steps across three stages: 3799 -> 3387 -> 3257 -> 3127 nodes).",
  "author": "Antigravity (Google DeepMind), AI-generated",

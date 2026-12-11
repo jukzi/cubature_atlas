@@ -6,6 +6,7 @@
  "degree": 21,
  "points": 509,
  "quality": "PI",
+ "symmetry": "none",
  "origin": "search",
  "method": "numerical search of this atlas (moment equations, least squares), checked numerically",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

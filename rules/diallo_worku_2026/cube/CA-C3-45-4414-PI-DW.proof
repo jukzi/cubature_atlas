@@ -29,9 +29,5 @@
  },
  "seconds": 91.13,
  "ok_stored": true,
- "ok_exist": true,
- "numerical_symmetry": {
-  "name": "Oh",
-  "order": 48
- }
+ "ok_exist": true
 }

@@ -116,14 +116,105 @@ def group_name(dom, h):
     return "G%d" % n
 
 
-def rule_symmetry(r):
-    """Symmetry group of the rule (all maps of the domain that carry nodes with their weights onto nodes), as [name, order].
+def perm_sign(p):
+    """+1 for an even permutation, -1 for an odd one."""
+    seen, sign = set(), 1
+    for i in range(len(p)):
+        if i in seen:
+            continue
+        j, length = i, 0
+        while j not in seen:
+            seen.add(j)
+            j = p[j]
+            length += 1
+        if length % 2 == 0:
+            sign = -sign
+    return sign
+
+
+# Stored key of the symmetry group (field "symmetry" of a rule file), per domain: key -> (order, Schoenflies symbol).
+# The keys are short English words; the website shows a description per domain, the order and the symbol.
+# A group outside this list is stored as its Schoenflies symbol in lower case (for example "d3d").
+SYMMETRY_KEYS = {
+    "interval": {"full": (2, "C2"), "none": (1, "C1")},
+    "square": {"full": (8, "D4"), "chiral": (4, "C4"), "demi": (4, "D2"), "axes": (4, "D2"),
+               "central": (2, "C2"), "mirror": (2, "D1"), "axis_mirror": (2, "D1"), "none": (1, "C1")},
+    "cube": {"full": (48, "Oh"), "demi": (24, "Td"), "chiral": (6, "S6"), "central": (2, "Ci"),
+             "mirror": (2, "Cs"), "axis_mirror": (2, "Cs"), "d3d": (12, "D3d"), "none": (1, "C1")},
+    "triangle": {"full": (6, "D3"), "chiral": (3, "C3"), "mirror": (2, "D1"), "none": (1, "C1")},
+    "tetra": {"full": (24, "Td"), "chiral": (12, "T"), "c3v": (6, "C3v"), "c3": (3, "C3"), "s4": (4, "S4"),
+              "d2": (4, "D2"), "c2v": (4, "C2v"), "d2d": (8, "D2d"), "mirror": (2, "Cs"), "c2": (2, "C2"),
+              "none": (1, "C1")},
+}
+
+
+def schoenflies(dom, h):
+    """Schoenflies symbol of the subgroup h (triangle and tetrahedron as point groups of the regular simplex)."""
+    n = len(h)
+    if dom == "triangle":
+        return {6: "D3", 3: "C3", 2: "D1", 1: "C1"}.get(n, "G%d" % n)
+    if dom == "tetra":
+        if n == 4:
+            if any(perm_order(p) == 4 for p in h):
+                return "S4"
+            return "D2" if all(perm_sign(p) == 1 for p in h) else "C2v"
+        if n == 2:
+            return "C2" if all(perm_sign(p) == 1 for p in h) else "Cs"
+        return {24: "Td", 12: "T", 8: "D2d", 6: "C3v", 3: "C3", 1: "C1"}.get(n, "G%d" % n)
+    return group_name(dom, h)
+
+
+def symmetry_key(dom, h):
+    """Stored key of the subgroup h of the symmetry group of the domain (see SYMMETRY_KEYS)."""
+    n = len(h)
+    full = len(domain_maps(dom))
+    if n <= 1:
+        return "none"
+    if n == full:
+        return "full"
+    sym = schoenflies(dom, h)
+    if dom == "square":
+        swap = [m for m in h if abs(m[0, 1]) > 0.5]
+        if sym == "C4":
+            return "chiral"
+        if sym == "D2":
+            return "demi" if swap else "axes"
+        if sym == "C2":
+            return "central"
+        if sym == "D1":
+            return "mirror" if swap else "axis_mirror"
+    if dom == "cube":
+        if sym == "Td":
+            return "demi"
+        if sym == "S6":
+            return "chiral"
+        if sym == "Ci":
+            return "central"
+        if sym == "Cs":
+            # mirror plane x_i = +-x_j (a permutation) or x_i = 0 (a sign change)
+            m = [g for g in h if not np.allclose(g, np.eye(3))][0]
+            return "axis_mirror" if np.allclose(np.abs(m), np.eye(3)) else "mirror"
+    if dom == "triangle":
+        return {"C3": "chiral", "D1": "mirror"}.get(sym, sym.lower())
+    if dom == "tetra":
+        return {"T": "chiral", "Cs": "mirror"}.get(sym, sym.lower())
+    return sym.lower()
+
+
+def symmetry_display(dom, key, order=None):
+    """[key, order, Schoenflies symbol] of a stored key (order and symbol from SYMMETRY_KEYS, else from the key)."""
+    info = SYMMETRY_KEYS.get(dom, {}).get(key)
+    if info:
+        return [key, info[0], info[1]]
+    return [key, order, key[:1].upper() + key[1:]]
+
+
+def symmetry_maps(r):
+    """All maps of the domain that carry the nodes with their weights onto nodes.
     Same matching tolerance as the orbit detection of Figure A: nodes within 1e-5 after weights are scaled to 1e3."""
-    if "_sym" in r:
-        return r["_sym"]
     dom = r["domain"]
-    w = np.asarray(r["weights"], dtype=float)
-    x = np.asarray(r["nodes"], dtype=float).reshape(len(w), -1)
+    w = np.asarray([float(v) for v in r["weights"]], dtype=float)
+    x = np.asarray([[float(v) for v in p] for p in r["nodes"]], dtype=float).reshape(len(w), -1)
     sc = 1e3 / max(float(np.abs(w).max()), 1e-300)
     z0 = sorted_rows(np.hstack([x, w[:, None] * sc]))
     h = []
@@ -131,6 +222,13 @@ def rule_symmetry(r):
         z = sorted_rows(np.hstack([map_nodes(dom, g, x), w[:, None] * sc]))
         if float(np.abs(z - z0).max()) < 1e-5:
             h.append(g)
-    r["_sym"] = [group_name(dom, h), len(h)]
-    return r["_sym"]
+    return h
 
+
+def rule_symmetry_key(r):
+    """Key of the symmetry group of the rule computed from its nodes and weights (the value of the field "symmetry")."""
+    if "_symkey" not in r:
+        h = symmetry_maps(r)
+        r["_symkey"] = symmetry_key(r["domain"], h)
+        r["_symorder"] = len(h)
+    return r["_symkey"]

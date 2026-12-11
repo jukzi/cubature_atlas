@@ -14,10 +14,6 @@
   "minw_exact": 1.613799975740679e-06,
   "quality_exact": "PI"
  },
- "numerical_symmetry": {
-  "name": "C3",
-  "order": 3
- },
  "exist": {
   "proved": true,
   "r": 3.64119182651608e-29,

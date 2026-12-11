@@ -6,6 +6,7 @@
  "degree": 30,
  "points": 1368,
  "quality": "PI",
+ "symmetry": "none",
  "origin": "found",
  "method": "numerical search of this atlas: orbit elimination without symmetry (group c1) with code/sym_elim.py, started from CA-T3-30-1369-PI-MPC and removing one node; nodes kept in the closed domain; proven with tools/verify_rigorous.py",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",

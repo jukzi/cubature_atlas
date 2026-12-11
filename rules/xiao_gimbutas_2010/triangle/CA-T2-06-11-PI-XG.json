@@ -11,7 +11,7 @@
  "author": "Xiao–Gimbutas",
  "source": "H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Comput. Math. Appl. 59 (2010), 663–676. Original data table: https://github.com/zgimbutas/triasymq/blob/master/triaarbq_table.txt.",
  "status": "proven",
- "symmetry": "asymmetric",
+ "symmetry": "none",
  "nodes": [
   [0.5539049286850903, 0.22800015265712223, 0.09057620743565652],
   [0.6157358257577431, 0.3830166423602378, 0.02114654564544957],

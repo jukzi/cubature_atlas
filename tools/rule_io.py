@@ -50,6 +50,29 @@ def _compact(value):
     return json.dumps(value, ensure_ascii=False)
 
 
+def with_symmetry(rule):
+    """Rule with the field "symmetry" set to the key of the symmetry group of its nodes and weights
+    (tools/atlas_symmetry.py); placed after "quality" when the field is new."""
+    if 'domain' not in rule or not rule.get('nodes'):
+        return rule
+    import sys
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from atlas_symmetry import rule_symmetry_key
+    key = rule_symmetry_key({'domain': rule['domain'], 'nodes': rule['nodes'], 'weights': rule['weights']})
+    if 'symmetry' in rule:
+        return dict(rule, symmetry=key)
+    out = {}
+    for k, v in rule.items():
+        out[k] = v
+        if k == 'quality':
+            out['symmetry'] = key
+    if 'symmetry' not in out:
+        out['symmetry'] = key
+    return out
+
+
 def dumps_rule(rule):
     """Serialize an internal rule with separate node and weight arrays."""
     nodes, weights = rule['nodes'], rule['weights']
@@ -58,6 +81,7 @@ def dumps_rule(rule):
     dim = int(rule['dimension']) if 'dimension' in rule else (len(nodes[0]) if nodes else 0)
     if any(len(row) != dim for row in nodes):
         raise ValueError('wrong node dimension')
+    rule = with_symmetry(rule)
     items = []
     for key, value in rule.items():
         if key == 'weights':

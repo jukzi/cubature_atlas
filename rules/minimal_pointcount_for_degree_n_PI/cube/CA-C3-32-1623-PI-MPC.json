@@ -6,7 +6,7 @@
  "degree": 32,
  "points": 1623,
  "quality": "PI",
- "symmetry": "Td",
+ "symmetry": "demi",
  "origin": "found",
  "method": "Td-symmetric warm start from CA-C3-33-1787-PI-DW followed by Td orbit elimination and orbit-space L2 weight minimisation",
  "author": "Antigravity (AI-assisted)",

@@ -18,7 +18,8 @@ class RuleIOTests(unittest.TestCase):
         text = dumps_rule(internal)
         self.assertIn('  [0.10000000000000001, -0.0, 1.234567890123456789e-9]', text)
         self.assertNotIn('"weights"', text)
-        self.assertEqual(json.loads(text, parse_float=_Number, parse_int=_Number), original)
+        # the writer adds the key of the symmetry group computed from the nodes (one node off the centre: none)
+        self.assertEqual(json.loads(text, parse_float=_Number, parse_int=_Number), dict(original, symmetry='none'))
         self.assertEqual(content_sha(raw), content_sha(text))
 
     def test_automatic_rule_writers_use_combined_rows(self):

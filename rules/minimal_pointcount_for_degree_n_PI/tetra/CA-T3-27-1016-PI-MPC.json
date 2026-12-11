@@ -6,7 +6,7 @@
  "degree": 27,
  "points": 1016,
  "quality": "PI",
- "symmetry": "",
+ "symmetry": "c3v",
  "origin": "found",
  "method": "Subgroup C3 orbit elimination from CA-T3-27-1019-PI-MPC using code/tetra_orbit_chain.py (1019 -> 1016 nodes = Z + 1) and interior polish, beating the atlas 1025-node unsymmetric rule by 9 nodes with C3 symmetry.",
  "author": "Antigravity (AI-assisted)",
