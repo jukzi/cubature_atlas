@@ -1918,7 +1918,7 @@ function renderTip(r,dom,hi,orb){if(!ntip)return;
   var key=LANG+'|'+dom+'|'+(r.id||r.n)+'|'+hi+'|'+(hov.pin?1:0);
   if(ntip._k===key&&ntip.style.display!=='none')return;
   var d=DOM[dom],dim=d.dim,p=r.pts[hi],w=lastCol(p),mems=orb.orbits[orb.oid[hi]];
-  var otxt=t(mems.length===1?'tipOrbit1':'tipOrbit').replace('{k}',mems.length)+(orb.name&&orb.order>1?' ('+orb.name+')':'');
+  var otxt=t(mems.length===1?'tipOrbit1':'tipOrbit').replace('{k}',mems.length)+(r.sym&&r.sym[1]>1?' · '+symLabel(dom,r.sym):(orb.name&&orb.order>1?' ('+orb.name+')':''));
   var h='<div class="nth"><span>'+t('tipNode').replace('{i}',hi+1)+'</span><span class="nto">'+otxt+'</span>';
   if(dim>=2&&!inDomain(dom,p))h+='<span class="ntout">'+t('tipOut')+'</span>';
   if(hov.pin)h+='<span class="ntpin">· '+t('tipPin')+'</span>';
