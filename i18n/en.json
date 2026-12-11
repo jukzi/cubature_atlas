@@ -27,6 +27,8 @@
   "edgeDist": "Distance to centre ({u})",
   "edgeDistOut": "outside the domain",
   "edgeDistShell": "shell {k} from outside",
+  "edgeDistBtn": "How the distance to the centre is measured",
+  "edgeDistTip": "Distance to the centre in angle coordinates, counted in shells (bar 0 = centre).\nD = distance to the edge: square, cube, interval D = min_i arccos|x_i|; triangle, tetrahedron D = min_j arcsin √λ_j. Distance to the centre = D_c − D, D_c = D at the centre.\nBar width u = shell spacing, h = π/(n+2):\n• triangle, tetrahedron u = h: the rows of the ring starts are about h apart (area per node in √λ about h^2).\n• interval u = 2h: spacing of the Gauss-Legendre nodes in θ = arccos x.\n• square u = √3·h, cube u = ∛6·h: in θ = arccos x the nodes lie near the lattice θ = g·k with all k_i of equal parity (checkerboard, body-centred cubic), one node per 2g^2 resp. 4g^3. With N ≈ n^2/6 resp. n^3/24 nodes on the area π^2 resp. volume π^3: 2g^2 = 6h^2 gives g = √3·h, 4g^3 = 24h^3 gives g = ∛6·h. The layers parallel to the edge are g apart. Clear shells only near the edge; further in a bar is a band.\nHere u = {u} = {uv} for n = {n}.",
   "rotate": "Rotate",
   "danceBtn": "Animation",
   "subBtn": "Animation",
