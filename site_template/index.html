@@ -1237,46 +1237,51 @@ function rowFacts(r){var d=DOM[st.dom],i=st.n-1,items=[],nd=[r?fmt(r.n):(st.src=
    The bars have the colour the nodes of that weight have in Figure A; the dashed line is the mean weight. */
 function svgExp(e){return '10<tspan dy="-4" style="font-size:7px">'+String(e).replace('-','−')+'</tspan>';}
 function svgSci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));return dec(x/Math.pow(10,e),1)+'·'+svgExp(e);}
-var histBin=null,histHover=null;
+/* Selection in the two histograms: a set of pinned bars per histogram (click selects one bar, Shift/Ctrl/Cmd+click adds or removes a bar),
+   plus the bar under the pointer. A node is highlighted when it lies in a selected bar of every histogram that has a selection. */
+var histSelW=new Set(),histHover=null,histSelD=new Set(),distHover=null;
 function weightHistBin(w){if(w<=0)return -1;return Math.max(0,Math.min(23,Math.floor((Math.log10(w)+6)*4)));}
-function activeHistBin(){return histHover!==null?histHover:histBin;}
+function activeBins(sel,hv){if(!sel.size&&hv===null)return null;var a=new Set(sel);if(hv!==null)a.add(hv);return a;}
+function activeHistBin(){return activeBins(histSelW,histHover);}
 function nodeHistBin(){if(typeof hov==='undefined'||hov.i<0)return null;var r=viewRule();if(!r||!r.pts||hov.i>=r.pts.length)return null;return weightHistBin(lastCol(r.pts[hov.i]));}
-/* Second histogram: distance of a node to the domain edge in angle coordinates, so a shell of nodes can be selected.
-   Square, cube, interval: D = min_i arccos|x_i| (theta = arccos x, the distance to the nearer end of every axis);
-   triangle, tetrahedron: D = min_j arcsin sqrt(lambda_j) (the arc length on the sphere octant / orthant of s = sqrt(lambda)).
-   Unit h = pi/(n+2); bin k holds (k - 0.8) h <= D < (k + 0.2) h, so the shells of the ring starts, near (k - 0.25) h, fall in the middle of a bin.
-   Nodes outside the domain (PO rules) go to bin -1. */
-var distBin=null,distHover=null;
+/* Second histogram: distance of a node to the centre of the domain in angle coordinates, so a shell of nodes can be selected.
+   The shells are the level sets of the distance D to the domain edge: square, cube, interval D = min_i arccos|x_i| (theta = arccos x);
+   triangle, tetrahedron D = min_j arcsin sqrt(lambda_j) (arc length on the sphere octant / orthant of s = sqrt(lambda)).
+   The distance to the centre is C = D_c - D, D_c the value of D at the centre (pi/2, arcsin sqrt(1/3), arcsin(1/2)), so 0 is the centre.
+   Unit h = pi/(n+2). The bars are counted from the edge: bar k holds (k - 0.8) h <= D < (k + 0.2) h, so the shells of the ring starts,
+   near (k - 0.25) h from the edge, fall in the middle of a bar; drawn on the axis C, the centre on the left. Nodes outside the domain (PO rules) go to bar -1, right of the edge. */
 function edgeDist(dom,p){var d=DOM[dom],i,m=Infinity;
   if(d.box||dom==='interval'){for(i=0;i<d.dim;i++){var a=Math.abs(p[i]);if(a>1+1e-12)return -1;m=Math.min(m,Math.acos(Math.min(1,a)));}return m;}
   var l0=1;for(i=0;i<d.dim;i++){l0-=p[i];if(p[i]<-1e-12)return -1;m=Math.min(m,Math.asin(Math.sqrt(Math.max(0,p[i]))));}
   if(l0<-1e-12)return -1;return Math.min(m,Math.asin(Math.sqrt(Math.max(0,l0))));}
+function centreEdgeDist(dom){var d=DOM[dom];if(d.box||dom==='interval')return Math.PI/2;return Math.asin(Math.sqrt(1/(d.dim+1)));}
 var distN=1;
 function distHistBin(p){var n=distN,D=edgeDist(st.dom,p);if(D<0)return -1;return Math.max(0,Math.floor(D*(n+2)/Math.PI+.8));}
-function activeDistBin(){return distHover!==null?distHover:distBin;}
+function activeDistBin(){return activeBins(histSelD,distHover);}
 function nodeDistBin(){if(typeof hov==='undefined'||hov.i<0)return null;var r=viewRule();if(!r||!r.pts||hov.i>=r.pts.length)return null;return distHistBin(r.pts[hov.i]);}
-/* a node is in the selection when it lies in the selected bar of each histogram that has one */
 function histAny(){return activeHistBin()!==null||activeDistBin()!==null;}
-function histSel(p){var hb=activeHistBin(),db=activeDistBin();return (hb===null||weightHistBin(lastCol(p))===hb)&&(db===null||distHistBin(p)===db);}
-function markHist(svg,ab,nb,pinnedBin){if(!svg)return;svg.classList.toggle('has-sel',ab!==null||nb!==null);
-  Array.prototype.forEach.call(svg.querySelectorAll('.hbar'),function(el){var b=Number(el.dataset.bin),sel=(ab!==null&&b===ab)||(nb!==null&&b===nb),pinned=pinnedBin!==null&&b===pinnedBin;el.classList.toggle('sel',sel);el.setAttribute('aria-pressed',pinned?'true':'false');});}
-function updateHistSelection(){markHist($('#whist'),activeHistBin(),nodeHistBin(),histBin);markHist($('#dhist'),activeDistBin(),nodeDistBin(),distBin);}
-function toggleHistBin(bin){histBin=(histBin===bin)?null:bin;updateHistSelection();draw();}
-function toggleDistBin(bin){distBin=(distBin===bin)?null:bin;updateHistSelection();draw();}
+function histSel(p){var hb=activeHistBin(),db=activeDistBin();return (hb===null||hb.has(weightHistBin(lastCol(p))))&&(db===null||db.has(distHistBin(p)));}
+function markHist(svg,ab,nb,pinned){if(!svg)return;svg.classList.toggle('has-sel',ab!==null||nb!==null);
+  Array.prototype.forEach.call(svg.querySelectorAll('.hbar'),function(el){var b=Number(el.dataset.bin),sel=(ab!==null&&ab.has(b))||(nb!==null&&b===nb);el.classList.toggle('sel',sel);el.setAttribute('aria-pressed',pinned.has(b)?'true':'false');});}
+function updateHistSelection(){markHist($('#whist'),activeHistBin(),nodeHistBin(),histSelW);markHist($('#dhist'),activeDistBin(),nodeDistBin(),histSelD);}
+function pickBin(sel,bin,multi){if(multi){if(sel.has(bin))sel.delete(bin);else sel.add(bin);}else if(sel.size===1&&sel.has(bin))sel.clear();else{sel.clear();sel.add(bin);}updateHistSelection();draw();}
+function clearHistSel(){histSelW.clear();histSelD.clear();histHover=null;distHover=null;}
 function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;if(!r||!r.pts||DOM[st.dom].dim<1){svg.innerHTML='';return;}
-  var bins=r.pts.map(distHistBin),out=0,cnt=[],nb=1,mx=0,k,h='';
-  bins.forEach(function(b){if(b<0)out+=1;else nb=Math.max(nb,b+1);});
-  for(k=0;k<nb;k++)cnt.push(0);bins.forEach(function(b){if(b>=0)cnt[b]+=1;});
-  cnt.forEach(function(c){mx=Math.max(mx,c);});mx=Math.max(mx,out,1);
-  var X0=6,X1=294,Y0=16,Y1=58,AX=X0+(out?16:0),bw=(X1-AX)/nb;
-  if(out){var oh=(Y1-Y0)*out/mx;h+='<rect class="hhit" data-bin="-1" x="'+(X0-1)+'" y="0" width="14" height="'+Y1+'"/><rect class="hbar" data-bin="-1" tabindex="0" role="button" aria-pressed="false" x="'+X0+'" y="'+(Y1-oh)+'" width="12" height="'+oh+'" style="fill:rgb('+NEGD.join(',')+')"><title>'+out+' '+t('edgeDistOut')+'</title></rect><text x="'+(X0+6)+'" y="72" text-anchor="middle">out</text>';}
-  cnt.forEach(function(c,j){if(c)h+='<rect class="hhit" data-bin="'+j+'" x="'+(AX+j*bw)+'" y="0" width="'+bw+'" height="'+Y1+'"/>';});
-  cnt.forEach(function(c,j){if(!c)return;var bh=(Y1-Y0)*c/mx;
-    h+='<rect class="hbar" data-bin="'+j+'" tabindex="0" role="button" aria-pressed="false" x="'+(AX+j*bw+(bw>3?.5:0))+'" y="'+(Y1-bh)+'" width="'+Math.max(.8,bw-(bw>3?1:0))+'" height="'+bh+'" style="fill:color-mix(in srgb,var(--w1) 70%,var(--w0))"><title>'+c+' · '+t('edgeDistShell').replace('{k}',j)+'</title></rect>';});
-  h+='<line class="ax" x1="'+AX+'" x2="'+X1+'" y1="'+Y1+'" y2="'+Y1+'"/>';
-  /* ticks at D = k h (the left edge of bin k is (k - 0.8) h) */
-  var step=nb>40?10:(nb>16?5:(nb>6?2:1));
-  for(k=0;k<=nb;k+=step){var tx=AX+(k+.8)*bw;if(tx>X1)break;h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="72" text-anchor="middle">'+k+'</text>';}
+  var bins=r.pts.map(distHistBin),out=0,cnt={},mx=0,k,h='',hU=Math.PI/(distN+2),R=centreEdgeDist(st.dom)/hU;
+  bins.forEach(function(b){if(b<0)out+=1;else cnt[b]=(cnt[b]||0)+1;});
+  Object.keys(cnt).forEach(function(b){mx=Math.max(mx,cnt[b]);});mx=Math.max(mx,out,1);
+  var X0=6,X1=294,Y0=16,Y1=58,AE=X1-(out?16:0),sc=(AE-X0)/R;
+  function cx(c){return X0+Math.max(0,Math.min(R,c))*sc;}
+  /* bar k covers C/h from R - k - 0.2 to R - k + 0.8, cut at the centre and at the edge */
+  var keys=Object.keys(cnt).map(Number);
+  keys.forEach(function(j){var xa=cx(R-j-.2),xb=cx(R-j+.8);h+='<rect class="hhit" data-bin="'+j+'" x="'+xa+'" y="0" width="'+Math.max(1,xb-xa)+'" height="'+Y1+'"/>';});
+  if(out)h+='<rect class="hhit" data-bin="-1" x="'+(AE+1)+'" y="0" width="14" height="'+Y1+'"/>';
+  keys.forEach(function(j){var c=cnt[j],bh=(Y1-Y0)*c/mx,xa=cx(R-j-.2),xb=cx(R-j+.8),bw=xb-xa,gap=bw>3?.5:0;
+    h+='<rect class="hbar" data-bin="'+j+'" tabindex="0" role="button" aria-pressed="false" x="'+(xa+gap)+'" y="'+(Y1-bh)+'" width="'+Math.max(.8,bw-2*gap)+'" height="'+bh+'" style="fill:color-mix(in srgb,var(--w1) 70%,var(--w0))"><title>'+c+' · '+t('edgeDistShell').replace('{k}',j)+'</title></rect>';});
+  if(out){var oh=(Y1-Y0)*out/mx;h+='<rect class="hbar" data-bin="-1" tabindex="0" role="button" aria-pressed="false" x="'+(AE+3)+'" y="'+(Y1-oh)+'" width="12" height="'+oh+'" style="fill:rgb('+NEGD.join(',')+')"><title>'+out+' '+t('edgeDistOut')+'</title></rect><text x="'+(AE+9)+'" y="72" text-anchor="middle">out</text>';}
+  h+='<line class="ax" x1="'+X0+'" x2="'+AE+'" y1="'+Y1+'" y2="'+Y1+'"/>';
+  var step=R>40?10:(R>16?5:(R>6?2:1));
+  for(k=0;k<=R+1e-9;k+=step){var tx=cx(k);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="72" text-anchor="'+(k===0?'start':'middle')+'">'+k+'</text>';}
   h+='<text x="'+X1+'" y="10" text-anchor="end">'+t('edgeDist')+'</text>';
   svg.innerHTML=h;updateHistSelection();}
 function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.length,LO=-6,HI=0,PD=4,nb=(HI-LO)*PD,cnt=[],tts=[],k,mx=0,neg=0,hasNeg=wmin<0;
@@ -1299,17 +1304,13 @@ function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.le
     h+='<text x="'+(mxp+(anc==='end'?-3:3))+'" y="'+(Y0+4)+'" text-anchor="'+anc+'" style="fill:var(--ink)">Ø '+svgSci(mean)+'</text>';}
   h+='<text x="'+X1+'" y="10" text-anchor="end">'+t('weight')+'</text>';
   svg.innerHTML=h;updateHistSelection();}
-function histEvents(sel,getHover,setHover,getPin,setPin,toggle){var svg=$(sel);if(!svg)return;
+function histEvents(id,sel,getHover,setHover){var svg=$(id);if(!svg)return;
   svg.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var bar=e.target.closest&&e.target.closest('.hbar,.hhit');var nb=bar?Number(bar.dataset.bin):null;if(nb!==getHover()){setHover(nb);updateHistSelection();draw();}});
   svg.addEventListener('pointerleave',function(){if(getHover()!==null){setHover(null);updateHistSelection();draw();}});
-  svg.addEventListener('click',function(e){var bar=e.target.closest&&e.target.closest('.hbar,.hhit');if(bar){toggle(Number(bar.dataset.bin));}else if(getPin()!==null){setPin(null);updateHistSelection();draw();}});
-  svg.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var bar=e.target.closest&&e.target.closest('.hbar');if(bar){e.preventDefault();toggle(Number(bar.dataset.bin));}});}
-histEvents('#dhist',function(){return distHover;},function(v){distHover=v;},function(){return distBin;},function(v){distBin=v;},toggleDistBin);
-(function(){var svg=$('#whist');if(!svg)return;
-  svg.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var bar=e.target.closest&&e.target.closest('.hbar,.hhit');var nb=bar?Number(bar.dataset.bin):null;if(nb!==histHover){histHover=nb;updateHistSelection();draw();}});
-  svg.addEventListener('pointerleave',function(){if(histHover!==null){histHover=null;updateHistSelection();draw();}});
-  svg.addEventListener('click',function(e){var bar=e.target.closest&&e.target.closest('.hbar,.hhit');if(bar){toggleHistBin(Number(bar.dataset.bin));}else if(histBin!==null){histBin=null;updateHistSelection();draw();}});
-  svg.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var bar=e.target.closest&&e.target.closest('.hbar');if(bar){e.preventDefault();toggleHistBin(Number(bar.dataset.bin));}});})();
+  svg.addEventListener('click',function(e){var bar=e.target.closest&&e.target.closest('.hbar,.hhit'),multi=e.shiftKey||e.ctrlKey||e.metaKey;if(bar){pickBin(sel,Number(bar.dataset.bin),multi);}else if(sel.size&&!multi){sel.clear();updateHistSelection();draw();}});
+  svg.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var bar=e.target.closest&&e.target.closest('.hbar');if(bar){e.preventDefault();pickBin(sel,Number(bar.dataset.bin),e.shiftKey||e.ctrlKey||e.metaKey);}});}
+histEvents('#whist',histSelW,function(){return histHover;},function(v){histHover=v;});
+histEvents('#dhist',histSelD,function(){return distHover;},function(v){distHover=v;});
 var visA=true,visC=true,visD=true,visE=true,dirtyA=false,dirtyC=false,dirtyD=false,dirtyE=false,ptxtDirty=true,expFmt='csv';
 function formatRule(r,d,fmtKey){
   var dim=d.dim,rows=r.pts.slice().sort(function(p,q){return lastCol(p)-lastCol(q);});
@@ -1334,7 +1335,7 @@ function renderPtxt(){var r=viewRule(),d=DOM[st.dom];if(!r){$('#ptxt').textConte
   $('#ptxt').textContent=formatRule(r,d,expFmt);
   ptxtDirty=false;}
 $('#plist').addEventListener('toggle',function(){if(this.open&&ptxtDirty)renderPtxt();});
-function viewer(){degSteps();clearHover();histBin=null;histHover=null;distBin=null;distHover=null;srcButtons();figTitles();var r=viewRule(),d=DOM[st.dom];if(r&&r.url&&r.id){var ra=document.createElement('a');ra.href=r.url;markExternalLink(ra);ra.textContent=t('ruleDetails');$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=st.n;$('#deg').value=st.n;$('#deg2').value=st.n;$('#deg2out').textContent=st.n;
+function viewer(){degSteps();clearHover();clearHistSel();srcButtons();figTitles();var r=viewRule(),d=DOM[st.dom];if(r&&r.url&&r.id){var ra=document.createElement('a');ra.href=r.url;markExternalLink(ra);ra.textContent=t('ruleDetails');$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=st.n;$('#deg').value=st.n;$('#deg2').value=st.n;$('#deg2out').textContent=st.n;
   if(!r){$('#rfacts').innerHTML=rowFacts(null);$('#whist').innerHTML='';$('#dhist').innerHTML='';$('#ptxt').textContent='';ptxtDirty=false;if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;return;}
   $('#degout').textContent=st.n;$('#deg').value=st.n;$('#deg2').value=st.n;$('#deg2out').textContent=st.n;
   $('#rfacts').innerHTML=rowFacts(r);
@@ -2433,7 +2434,7 @@ cv.addEventListener('pointerleave',function(){if(!hov.pin&&hov.i>=0){clearHover(
 }
 bindRulePointers(cv);
 bindRulePointers(cvAlt);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(hov.pin||histBin!==null||histHover!==null||distBin!==null||distHover!==null)){if(hov.pin)clearHover();if(histBin!==null||histHover!==null||distBin!==null||distHover!==null){histBin=null;histHover=null;distBin=null;distHover=null;updateHistSelection();}draw();}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(hov.pin||histAny())){if(hov.pin)clearHover();if(histAny()){clearHistSel();updateHistSelection();}draw();}});
 function toggle(id,key){var b=$(id);b.onclick=function(){st[key]=!st[key];b.setAttribute('aria-pressed',st[key]);
     var other=key==='size'?'pack':(key==='pack'?'size':null);if(other&&st[key]){st[other]=false;$('#b-'+other).setAttribute('aria-pressed',false);}draw();};}
 toggle('#b-dance','dance');toggle('#b-auto','auto');toggle('#b-size','size');toggle('#b-edge','edge');toggle('#b-sym','sym');toggle('#b-guides','guides');toggle('#b-cells','cells');toggle('#b-persp','persp');toggle('#b-pack','pack');toggle('#b-equi','equi');$('#b-equi').addEventListener('click',function(){if(visC)drawEx();else dirtyC=true;});
