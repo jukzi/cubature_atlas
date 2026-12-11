@@ -6,22 +6,26 @@
  "points": 22,
  "quality": "PO",
  "status": "proven",
- "sha": "a8d9366a8292368d",
+ "sha": "5f3366d81041a129",
  "stored": {
-  "res_bound": 3.66373598126302e-15,
+  "res_bound": 7.262754768076077e-15,
   "res_ok": true,
-  "margin_exact": -0.08570919980831457,
-  "minw_exact": 0.00026787049912393686,
+  "margin_exact": -0.018830312591478778,
+  "minw_exact": 0.00039906127476761863,
   "quality_exact": "PO"
+ },
+ "numerical_symmetry": {
+  "name": "C2",
+  "order": 2
  },
  "exist": {
   "proved": true,
-  "r": 2.9548679305763593e-14,
-  "kratio": 0.6666666709407125,
-  "mode": "full",
-  "equations": 84,
-  "unknowns": 88,
-  "dist": 2.370000577202753e-13,
+  "r": 6.455466178028129e-17,
+  "kratio": 0.6666666667840099,
+  "mode": "sym2",
+  "equations": 65,
+  "unknowns": 67,
+  "dist": 5.615675336021188e-15,
   "pos": true,
   "inside": false,
   "outside": true,
@@ -29,9 +33,5 @@
  },
  "seconds": 0.08,
  "ok_stored": true,
- "ok_exist": true,
- "numerical_symmetry": {
-  "name": "C1",
-  "order": 1
- }
+ "ok_exist": true
 }
