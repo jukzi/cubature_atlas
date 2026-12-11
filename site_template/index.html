@@ -774,7 +774,7 @@ function symSup(s,refs){if(!s)return '<sup class="symx" title="'+escA(t('grpBtn'
   if(s[1]===1)return '';
   var tip=t('grpTip').replace('{l}',symLabel(st.dom,s)).replace('{k}',s[0]);
   if(refs&&refs.length)tip+=' '+refs.map(function(x){return '['+x+']';}).join(' ');
-  return '<sup class="oq symx" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('grpBtn'))+'" data-tip="'+escA(tip)+'">'+s[2]+'</sup>';}
+  return '<sup class="oq symx" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('grpBtn'))+'" data-tip="'+escA(tip)+'">'+s[0]+'</sup>';}
 function litSymSup(c,i){return symSup(c.sym[i],c.symRefs[i]);}
 function poSym(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n];return o?o.sym:(p?p.sym:null);}
 /* Table 1 shows a node count only where a rule of exactly that degree gives it: a count taken over from a rule of higher degree (which also
@@ -1909,7 +1909,7 @@ function ruleOrbits(r,dom){if(r._orb&&r._orb.dom===dom&&r._orb.n===r.n)return r.
     return H.length>1&&H.every(function(g){var q=g(p),d2=0;for(var k=0;k<dim;k++)d2+=(q[k]-p[k])**2;return d2<1e-16;});
   });
   var symPlanes=symDomainPlanes(dom,H);
-  return r._orb={dom:dom,n:r.n,onMirror:onMirror,symPlanes:symPlanes,mirrorSides:mirrorSides(dom,planes),symEdges:symDomainEdges(dom,H,symPlanes),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[2]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
+  return r._orb={dom:dom,n:r.n,onMirror:onMirror,symPlanes:symPlanes,mirrorSides:mirrorSides(dom,planes),symEdges:symDomainEdges(dom,H,symPlanes),name:(r.sym&&r.sym[1]===H.length&&H.length>1)?r.sym[0]:groupName(dom,H),order:H.length,oid:oid,orbits:orbits};}
 var hov={i:-1,pin:false,canvas:null},ntip=$('#ntip');
 function clearHover(){hov.i=-1;hov.pin=false;hov.canvas=null;if(ntip){ntip.style.display='none';ntip._k='';}updateHistSelection();}
 function fmtCoord(v){if(Math.abs(v)<1e-13)v=0;return dec(v,9).replace('-','−');}
@@ -1918,7 +1918,7 @@ function renderTip(r,dom,hi,orb){if(!ntip)return;
   var key=LANG+'|'+dom+'|'+(r.id||r.n)+'|'+hi+'|'+(hov.pin?1:0);
   if(ntip._k===key&&ntip.style.display!=='none')return;
   var d=DOM[dom],dim=d.dim,p=r.pts[hi],w=lastCol(p),mems=orb.orbits[orb.oid[hi]];
-  var otxt=t('tipOrbit').replace('{k}',mems.length)+(orb.name&&mems.length>1?' ('+orb.name+')':'');
+  var otxt=t(mems.length===1?'tipOrbit1':'tipOrbit').replace('{k}',mems.length)+(orb.name&&orb.order>1?' ('+orb.name+')':'');
   var h='<div class="nth"><span>'+t('tipNode').replace('{i}',hi+1)+'</span><span class="nto">'+otxt+'</span>';
   if(dim>=2&&!inDomain(dom,p))h+='<span class="ntout">'+t('tipOut')+'</span>';
   if(hov.pin)h+='<span class="ntpin">· '+t('tipPin')+'</span>';
