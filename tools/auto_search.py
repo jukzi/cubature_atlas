@@ -20,9 +20,12 @@ What it does
    Several parallel slots of one workflow run get different degrees.
 3. Runs code/cubature_search.py for a fixed time.
 4. If the result has fewer nodes than every known rule of at least that
-   degree: computes the Newton-Kantorovich certificate (code/cube_cert.py),
-   writes the rule file into
-   rules/minimal_pointcount_for_degree_n_PI/cube/, runs
+   degree: moves the checkout to the latest origin/main (the search takes
+   hours; main may change the rule format or the checks meanwhile), compares
+   again, writes the rule file into
+   rules/minimal_pointcount_for_degree_n_PI/cube/, minimises the L2 norm of
+   the weights (tools/minimize_l2.py --write), computes the Newton-Kantorovich
+   certificate (code/cube_cert.py), runs
    `python tools/verify_rigorous.py --strict --save <rule>` (interval proof)
    and `python tools/build_atlas.py --base origin/main`, and requires both to succeed.
 5. Writes the pull-request title and body and, for GitHub Actions, the step
@@ -42,8 +45,9 @@ Style rule of this file: one command per line.
 # Imports.
 import argparse
 import glob
+import importlib
 import json
-from rule_io import unpack_rule, dumps_rule
+import rule_io
 import math
 import os
 import random
@@ -145,7 +149,7 @@ def export_sources(entries, folder):
     for d, p, path in entries:
         # Load the rule.
         with open(path) as fh:
-            rule = unpack_rule(json.load(fh))
+            rule = rule_io.unpack_rule(json.load(fh))
         # Nodes.
         X = np.array(rule["nodes"], dtype=float)
         # Weights (the atlas stores weights for the volume 8, as the search program).
@@ -213,6 +217,50 @@ def certify(degree, X, W):
         return None
 
 
+def sync_main():
+    """Move the checkout to the latest origin/main before the rule is written and checked.
+
+    The search runs for hours; main may change meanwhile (rule format, checks of tools/build_atlas.py).
+    The rule file, the interval proof and the atlas check must use the current main, otherwise the pull
+    request fails its checks although the local check passed. Return True on success."""
+    # Fetch the latest main.
+    res = subprocess.run(["git", "fetch", "origin", "main"], cwd=ROOT, capture_output=True, text=True, timeout=600)
+    # Report a failure.
+    if res.returncode != 0:
+        log("git fetch origin main failed: " + res.stderr.strip())
+        return False
+    # Switch the tracked files to it (untracked files such as the working folder stay).
+    res = subprocess.run(["git", "checkout", "--detach", "FETCH_HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=600)
+    # Report a failure.
+    if res.returncode != 0:
+        log("git checkout of origin/main failed: " + res.stderr.strip())
+        return False
+    # Make origin/main point at it for tools/build_atlas.py --base origin/main.
+    subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "FETCH_HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    # Reload the atlas modules this process already imported, so that the new code is used.
+    for name in ("atlas_symmetry", "rule_io", "cube_cert"):
+        # Only modules that are loaded.
+        if name in sys.modules:
+            importlib.reload(sys.modules[name])
+    # Report.
+    log("checkout moved to origin/main " + subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip())
+    return True
+
+
+def minimize_l2(rule_path):
+    """Minimise the L2 norm of the weights with the symmetry kept (tools/minimize_l2.py --write), as for every
+    rule of the atlas; return the nodes and weights of the rule file afterwards."""
+    # Run the program; it changes nothing for an isolated solution.
+    res = subprocess.run([sys.executable, "tools/minimize_l2.py", rule_path, "--write"], cwd=ROOT, capture_output=True, text=True)
+    # Report its output.
+    log("minimize_l2: " + (res.stdout + res.stderr).strip().replace("\n", " | "))
+    # Load the rule again.
+    with open(rule_path, encoding="utf8") as fh:
+        rule = rule_io.unpack_rule(json.load(fh))
+    # Nodes and weights.
+    return np.array(rule["nodes"], dtype=float), np.array(rule["weights"], dtype=float)
+
+
 def write_rule(degree, X, W, cert, group, mode):
     """Write the rule file in the atlas format; return (id, path)."""
     # Identifier.
@@ -239,14 +287,37 @@ def write_rule(degree, X, W, cert, group, mode):
     # Certificate block (only if the computation ran).
     if cert is not None and "sigma" in cert:
         head["numerical_check"] = {"N": int(len(X)), "M": int(cert["M"]), "p": int(cert["p"]), "res": float(cert["resid"]), "sigma": float(cert["sigma"]), "h": float(cert["h"]), "rad": float(cert["radius"]), "cert": bool(cert["certified"]), "inside": bool(cert["inside"])}
-    # Symmetry group of the search.
-    head["symmetry"] = group
+    # The field "symmetry" (key computed from the nodes and weights) is set by rule_io.dumps_rule.
     head["nodes"] = [[float(v) for v in row] for row in X]
     head["weights"] = [float(w) for w in W]
     with open(path, "w", encoding="utf8") as fh:
-        fh.write(dumps_rule(head))
+        fh.write(rule_io.dumps_rule(head))
     # Return id and path.
     return rid, path
+
+
+def add_certificate(rule_path, cert):
+    """Store the Newton-Kantorovich certificate block in the rule file."""
+    # Nothing to add.
+    if cert is None or "sigma" not in cert:
+        return
+    # Load the rule.
+    with open(rule_path, encoding="utf8") as fh:
+        rule = rule_io.unpack_rule(json.load(fh))
+    # New header in the order of the format, with the block before the symmetry field.
+    head = {}
+    # Copy the fields.
+    for key, val in rule.items():
+        # Insert the block before the nodes.
+        if key == "nodes":
+            head["numerical_check"] = {"N": int(len(rule["nodes"])), "M": int(cert["M"]), "p": int(cert["p"]), "res": float(cert["resid"]), "sigma": float(cert["sigma"]), "h": float(cert["h"]), "rad": float(cert["radius"]), "cert": bool(cert["certified"]), "inside": bool(cert["inside"])}
+        # Skip an old block.
+        if key == "numerical_check":
+            continue
+        head[key] = val
+    # Write it.
+    with open(rule_path, "w", encoding="utf8") as fh:
+        fh.write(rule_io.dumps_rule(head))
 
 
 def build_check(rule_path):
@@ -364,14 +435,31 @@ def main():
         log("result is not PI; discarded")
         set_output(args.github_output, outputs)
         return
+    # Use the latest main for everything that follows (rule format, proof, checks).
+    if not sync_main():
+        set_output(args.github_output, outputs)
+        return
+    # The atlas may have improved meanwhile.
+    atlas = atlas_cube_rules()
+    # Best known count on the latest main.
+    target = best_known(atlas + open_auto_prs(), n)
+    # Not an improvement any more.
+    if target is not None and points >= target:
+        log("no improvement over the latest main")
+        set_output(args.github_output, outputs)
+        return
+    # Write the rule file without certificate.
+    rid, rpath = write_rule(degree, X, W, None, group, mode)
+    # Smallest sum of w^2 with the symmetry kept.
+    X, W = minimize_l2(rpath)
     # Certificate.
     log("computing the Newton-Kantorovich certificate")
     # Compute it.
     cert = certify(degree, X, W)
     # Report it.
     log("certificate: %s" % ({k: cert.get(k) for k in ("certified", "inside", "h")} if cert else None))
-    # Write the rule file.
-    rid, rpath = write_rule(degree, X, W, cert, group, mode)
+    # Add the certificate block to the rule file (keeps the method text of tools/minimize_l2.py).
+    add_certificate(rpath, cert)
     # Atlas check.
     ok, tail = build_check(rpath)
     # Report.
