@@ -692,6 +692,11 @@ class SearchSetup:
                 if order == "unknowns":
                     # Most unknowns (fewest nodes on symmetry strata) first.
                     score = -sum(counts[t.name] * t.unknowns for t in self.types) + 1e-6 * score
+                if order == "tight":
+                    # Fewest unknowns above the equation count first (no free
+                    # parameters wasted), then closest to the bound.
+                    surplus = sum(counts[t.name] * t.unknowns for t in self.types) - self.equations
+                    score = surplus + 1e-6 * score
                 found.append((score, counts))
                 return
             orbit_type = lower[position]
@@ -763,6 +768,8 @@ def search_degree_group(domain, degree, group_name, group_index, args, out_handl
     setup_rng = np.random.default_rng([args.seed, degree, group_index, 0])
     setup = SearchSetup(domain, degree, group_name, setup_rng)
     n_low = max(1, cg.point_count_lower_bound("cube" if domain == "cube" else "simplex", 3, degree))
+    if args.min_points is not None:
+        n_low = max(n_low, args.min_points)
     n_high = args.max_points
     best_pi = None
     best_po = None
@@ -824,9 +831,12 @@ def main():
     parser.add_argument("--starts", type=int, default=20, help="random starts per structure")
     parser.add_argument("--max-structures", type=int, default=12, help="structures tried per N")
     parser.add_argument("--max-points", type=int, default=None, help="largest N (default: best atlas PI N)")
+    parser.add_argument("--min-points", type=int, default=None,
+                        help="smallest N (default: the classical lower bound dim P_floor(n/2))")
     parser.add_argument("--window", choices=("both", "upper"), default="both", help="two-sided bound or upper bound only")
-    parser.add_argument("--order", choices=("bound", "unknowns"), default="bound",
-                        help="structures per N: closest to the bound first, or most unknowns first")
+    parser.add_argument("--order", choices=("bound", "unknowns", "tight"), default="bound",
+                        help="structures per N: closest to the bound first, most unknowns first, "
+                             "or fewest unknowns above the equation count first")
     parser.add_argument("--time-limit", type=float, default=1e9, help="seconds per (degree, group)")
     parser.add_argument("--max-factor", type=float, default=1.2, help="largest N = factor * best atlas PI N")
     parser.add_argument("--line-scale", type=float, default=1.0, help="factor on the expected line counts")
