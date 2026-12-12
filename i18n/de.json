@@ -336,8 +336,6 @@
     "symDom_cube": "f1293e017a3bdb6d",
     "symPieces": "b318158970edb68c",
     "symNoPieces": "a22ccc67a5637387",
-    "symCount": "d7f3d8af0f5e42d8",
-    "symCount1": "61a80a429060ff11",
     "symCount0": "790bb0c32bf2a267",
     "symMoves": "20a74bb0dde021fc",
     "symDrag": "644979ebce1d93f0",
@@ -396,7 +394,9 @@
     "symx_tetra_c3": "4074bfee6d41981a",
     "symx_tetra_mirror": "07a60d2b7baaf1f2",
     "symx_tetra_c2": "b20690eac66659bc",
-    "symx_tetra_none": "96aa7ced3c113538"
+    "symx_tetra_none": "96aa7ced3c113538",
+    "symMany": "3f0b5c96c2c844d6",
+    "symFew": "cb01a6ecfe81cac7"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -757,8 +757,6 @@
   "symDom_cube": "Der Würfel [−1, 1]³ hat 48 Bewegungen: 24 Drehungen, und jede davon zusätzlich mit der Punktspiegelung am Mittelpunkt. In Koordinaten vertauscht jede Bewegung x, y und z und ändert einige Vorzeichen. Eine Regel kann alle davon haben oder nur einige; jeder Abschnitt unten ist eine mögliche Auswahl.",
   "symPieces": "Ein allgemeiner Punkt hat {k} Kopien, sich selbst mitgezählt; eine Suche setzt deshalb nur Punkte in 1/{k} des Gebiets.",
   "symNoPieces": "Keine Bewegung außer „nichts tun“: Jeder Knoten steht für sich, und eine Suche setzt alle Knoten ins ganze Gebiet.",
-  "symCount": "{c} Regeln des Atlas haben diese Symmetrie.",
-  "symCount1": "1 Regel des Atlas hat diese Symmetrie.",
   "symCount0": "Noch keine Regel des Atlas hat diese Symmetrie.",
   "symMoves": "Die {k} Bewegungen außer „nichts tun“",
   "symDrag": "Ziehen dreht das Bild.",
@@ -817,5 +815,7 @@
   "symx_tetra_c3": "Nur die Drehungen um 120° und 240° um die Achse durch eine Ecke; die anderen drei Ecken werden im Kreis vertauscht.",
   "symx_tetra_mirror": "Eine Spiegelebene: Sie vertauscht zwei Ecken und lässt die anderen beiden an ihrem Platz.",
   "symx_tetra_c2": "Eine halbe Drehung um eine Achse durch die Mitten zweier gegenüberliegender Kanten; sie vertauscht die Ecken in zwei Paaren.",
-  "symx_tetra_none": "Keine Symmetrie: Die Knoten können überall liegen."
+  "symx_tetra_none": "Keine Symmetrie: Die Knoten können überall liegen.",
+  "symMany": "Viele Regeln des Atlas haben diese Symmetrie.",
+  "symFew": "Einige wenige Regeln des Atlas haben diese Symmetrie."
 }

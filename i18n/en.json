@@ -358,8 +358,6 @@
   "symDom_cube": "The cube [−1, 1]³ has 48 moves: 24 turns, and each of them combined with the point reflection through the centre. In coordinates every move permutes x, y and z and changes some of the signs. A rule can keep all of them or only some of them; each section below is one possible choice.",
   "symPieces": "A general point has {k} copies, itself included, so a search places points in only 1/{k} of the domain.",
   "symNoPieces": "No move except doing nothing: every node stands alone, and a search places all nodes in the whole domain.",
-  "symCount": "{c} rules of the atlas have this symmetry.",
-  "symCount1": "1 rule of the atlas has this symmetry.",
   "symCount0": "No rule of the atlas has this symmetry yet.",
   "symMoves": "The {k} moves besides doing nothing",
   "symDrag": "Drag to turn the figure.",
@@ -418,5 +416,7 @@
   "symx_tetra_c3": "Only the turns by 120° and 240° about the axis through one corner; the other three corners are cycled.",
   "symx_tetra_mirror": "One mirror plane: it swaps two corners and keeps the other two in place.",
   "symx_tetra_c2": "One half turn about an axis through the midpoints of two opposite edges; it swaps the corners in two pairs.",
-  "symx_tetra_none": "No symmetry: the nodes can be anywhere."
+  "symx_tetra_none": "No symmetry: the nodes can be anywhere.",
+  "symMany": "Many rules of the atlas have this symmetry.",
+  "symFew": "A few rules of the atlas have this symmetry."
 }
