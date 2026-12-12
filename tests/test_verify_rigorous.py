@@ -127,3 +127,21 @@ class StoredProducts(unittest.TestCase):
         with patch.object(vr, "STORED_TILE_PAIRS", 5 * len(x)):
             tiled = vr.stored_residual(*args)
         np.testing.assert_array_equal(tiled, whole)
+
+
+class ParallelEnclosures(unittest.TestCase):
+    def test_order_and_endpoints_with_short_last_block(self):
+        from unittest.mock import patch
+
+        x = np.random.default_rng(42).random((137, 3)) / 4
+        radii = np.full_like(x, 1e-13)
+        par = SimpleNamespace(dom="tetra", mode="sym", idx=vr.full_indices(3, 6))
+
+        def evaluate(jobs):
+            with patch.object(vr, "JOBS", jobs), patch.object(vr, "POINT_BLOCK", 128):
+                return list(vr.enclosure_blocks(par, 6, x, radii, True))
+
+        serial, parallel = evaluate(1), evaluate(2)
+        self.assertEqual([(s, e) for s, e, _ in parallel], [(0, 128), (128, 137)])
+        for (_, _, (values, grads)), (_, _, (other, other_grads)) in zip(serial, parallel):
+            np.testing.assert_array_equal([values] + grads, [other] + other_grads)
