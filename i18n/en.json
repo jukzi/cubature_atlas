@@ -189,6 +189,8 @@
   "srcInfo_lob": "Gauss–Lobatto with {N} nodes: both end points plus the zeros of P′, exact up to degree 2N−3.",
   "srcInfoNeg": "{k} weights are negative (orange).",
   "srcGaussB": "Gauss product",
+  "srcInfoFoundNone": "The atlas has no PI rule of exactly degree {n}.",
+  "srcNoneLbl": "no rule of degree {n}",
   "srcInfoFound": "Smallest PI rule from the numerical search of this page.",
   "srcInfoLit": "Literature rule: {s}, rule for degree {d}.",
   "srcInfoLitCount": "Literature count: {c} nodes. The atlas stores no points for it, so no nodes are shown.",
