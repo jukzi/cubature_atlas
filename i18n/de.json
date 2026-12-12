@@ -395,12 +395,13 @@
     "symx_tetra_mirror": "07a60d2b7baaf1f2",
     "symx_tetra_c2": "b20690eac66659bc",
     "symx_tetra_none": "96aa7ced3c113538",
-    "symPct": "f5ee23b411661fa1",
-    "symPctLow": "559d65178fbfbf8a",
+    "symPct": "1826865230b90f24",
+    "symPctLow": "67a4cfd6900f6911",
     "symOnly": "ce6461e02df57d47",
     "symZoom": "9f3bb9f3744f1e8f",
     "el_chain2": "a44f8e85d8b95d85",
-    "el_chain3": "5257af0f3878cf85"
+    "el_chain3": "5257af0f3878cf85",
+    "symSave": "31f230aa74cdaba7"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -820,10 +821,11 @@
   "symx_tetra_mirror": "Eine Spiegelebene: Sie vertauscht zwei Ecken und lässt die anderen beiden an ihrem Platz.",
   "symx_tetra_c2": "Eine halbe Drehung um eine Achse durch die Mitten zweier gegenüberliegender Kanten; sie vertauscht die Ecken in zwei Paaren.",
   "symx_tetra_none": "Keine Symmetrie: Die Knoten können überall liegen.",
-  "symPct": "{p} % der Atlasregeln dieses Gebiets haben diese Symmetrie.",
-  "symPctLow": "Weniger als 1 % der Atlasregeln dieses Gebiets haben diese Symmetrie.",
+  "symPct": "Etwa {p} % der Atlasregeln dieses Gebiets verwenden diese Symmetrie: Grad {g}.",
+  "symPctLow": "Weniger als 1 % der Atlasregeln dieses Gebiets verwenden diese Symmetrie: Grad {g}.",
   "symOnly": "Die einzige Abbildung:",
   "symZoom": "Strg + Mausrad oder zwei Finger zoomen.",
   "el_chain2": "{k} Drehungen um {a}° um die Mitte hintereinander",
-  "el_chain3": "{k} Drehungen um {a}° hintereinander um eine Achse {ax}"
+  "el_chain3": "{k} Drehungen um {a}° hintereinander um eine Achse {ax}",
+  "symSave": "Was das spart, zum Beispiel bei Grad {n}: Eine Regel muss {M} Polynome exakt integrieren (je eine Gleichung); mit dieser Symmetrie bleiben nur {MG} symmetrische Kombinationen übrig, die anderen Gleichungen gelten von selbst. Jeder Knoten hat {u} Unbekannte (seine Koordinaten und sein Gewicht); mit dieser Symmetrie ist nur ein Knoten jeder Bahn unbekannt, eine allgemeine Bahn aus {k} Knoten hat also {u} Unbekannte statt {ku}."
 }
