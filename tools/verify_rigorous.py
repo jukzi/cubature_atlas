@@ -67,6 +67,8 @@ POINT_BLOCK = int(os.environ.get("VR_POINT_BLOCK", "128"))
 STORED_PAIR_LIMIT = int(os.environ.get("VR_STORED_PAIR_LIMIT", "250000000"))
 # Stored-number check with matrix products (stored_residual) instead of exact summation per basis function.
 STORED_FAST = os.environ.get("VR_STORED_FAST", "1") == "1"
+# Temporary entries per tile while building the stored residual products.
+STORED_TILE_PAIRS = 65_536
 # Rows per block in the matrix products of the Krawczyk test (memory: a few arrays of block size x number of equations).
 ROW_BLOCK = int(os.environ.get("VR_ROW_BLOCK", "512"))
 # Largest system (equations x unknowns) the existence proof is attempted for.
@@ -1762,17 +1764,25 @@ def stored_residual(par, n, u, ru, exact):
 
     for b0 in range(0, M, rows):
         Ab = A[b0:b0 + rows]
-        # Advanced indexing gives private copies for the in-place products.
-        Bm = tm[0][Ab[:, 0]]
-        Ba = magnitude[0][Ab[:, 0]]
-        for c in range(1, d):
-            Bm *= tm[c][Ab[:, c]]
-            Ba *= magnitude[c][Ab[:, c]]
-        # |phi - Bm| <= (prod (|m_c| + r_c) - prod |m_c|) + gamma(d) prod |m_c|, and prod |m_c| >= |Bm| (1 - gamma(d));
-        # so |phi - Bm| <= Ba - |Bm| (1 - gamma(d))^2 <= Ba - |Bm| (1 - 3 gamma(d + 2)), where Ba is the product
-        # of (|m_c| + r_c) computed in floats and rounded up by the factor 1 + gamma(d + 2) and one step
-        Ba = up(Ba * (1 + gamma(d + 2)))
-        Br = up(Ba - dn(np.abs(Bm) * (1 - 3 * gamma(d + 2))))
+        # Keep the original BLAS and summation shapes. Build the products
+        # in smaller tiles so their temporary arrays fit in cache.
+        Bm = np.empty((len(Ab), npts))
+        Br = np.empty_like(Bm)
+        tile = max(1, STORED_TILE_PAIRS // max(1, npts))
+        for start in range(0, len(Ab), tile):
+            end = min(start + tile, len(Ab))
+            part = Ab[start:end]
+            mid = Bm[start:end]
+            mid[:] = tm[0][part[:, 0]]
+            mag = magnitude[0][part[:, 0]]
+            for c in range(1, d):
+                mid *= tm[c][part[:, c]]
+                mag *= magnitude[c][part[:, c]]
+            # |phi - mid| <= (prod (|m_c| + r_c) - prod |m_c|) + gamma(d) prod |m_c|, and prod |m_c| >= |mid| (1 - gamma(d));
+            # so |phi - mid| <= mag - |mid| (1 - gamma(d))^2 <= mag - |mid| (1 - 3 gamma(d + 2)), where mag is the product
+            # of (|m_c| + r_c) computed in floats and rounded up by the factor 1 + gamma(d + 2) and one step
+            mag = up(mag * (1 + gamma(d + 2)))
+            Br[start:end] = up(mag - dn(np.abs(mid) * (1 - 3 * gamma(d + 2))))
         s = blocked(Bm, w0)
         # rounding of the products Bm w0 and their sums, radii of the values and of the weights; the sums of
         # nonnegative terms below are themselves rounded by at most the factor 1 + gamma(points + 2)

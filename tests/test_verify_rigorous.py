@@ -111,3 +111,19 @@ class HomogeneousDerivatives(unittest.TestCase):
                                 (duu + 2 * duv + dvv) / 4, (dvv - duu) / 4,
                                 (duu - 2 * duv + dvv) / 4]
                     self.assertEqual([row[m] for row in result], list(map(float, expected)))
+
+
+class StoredProducts(unittest.TestCase):
+    def test_partial_last_tile_preserves_midpoints_and_radii(self):
+        from unittest.mock import patch
+
+        x = np.random.default_rng(42).random((17, 4)) / 4
+        ids = np.arange(x.size).reshape(x.shape)
+        idx = vr.full_indices(3, 5)
+        par = vr.Param("tetra", "stored", x.ravel(), ids[:, 0], ids[:, 1:],
+                       np.ones((17, 3)), np.zeros((17, 3)), idx)
+        args = par, 5, par.u0, np.full(x.size, 1e-16), vr.exact_integrals("tetra", idx)
+        whole = vr.stored_residual(*args)
+        with patch.object(vr, "STORED_TILE_PAIRS", 5 * len(x)):
+            tiled = vr.stored_residual(*args)
+        np.testing.assert_array_equal(tiled, whole)
