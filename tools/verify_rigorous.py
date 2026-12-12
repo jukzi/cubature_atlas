@@ -1692,6 +1692,58 @@ def basis_enclosure(par, n, c0, cr, want_grad):
     return val, grads
 
 
+def _init_tetra_worker(idx):
+    # Each worker handles entire blocks. Disable the inner factor-table pool.
+    from types import SimpleNamespace
+    global JOBS, _tetra_basis
+    JOBS = 1
+    _tetra_basis = SimpleNamespace(dom="tetra", idx=idx)
+    _tab_cache.clear()
+
+
+def _tetra_block(n, c0, cr, want_grad, cq, crb):
+    return pkd_enclosure(_tetra_basis, n, c0, cr, want_grad, cq, crb)
+
+
+def enclosure_blocks(par, n, c0, cr, want_grad, cq=None, crb=None):
+    """Yield point blocks in their original order, including for parallel proofs."""
+    npts = len(c0)
+    starts = range(0, npts, POINT_BLOCK)
+
+    def args(s):
+        block = slice(s, s + POINT_BLOCK)
+        return (n, c0[block], cr[block], want_grad,
+                None if cq is None else cq[block], None if crb is None else crb[block])
+
+    # The Taylor arrays are large. Budget roughly 2 GiB across workers for
+    # their temporaries (about 1.5 KiB per basis/point pair, plus overhead).
+    # Small systems and single blocks retain the existing evaluation path.
+    workers = 1
+    if par.dom == "tetra" and par.mode != "stored" and JOBS > 1 and len(starts) > 1:
+        pairs = len(par.idx) * POINT_BLOCK
+        if pairs >= 8192:
+            workers = min(JOBS, len(starts), (2 << 30) // ((64 << 20) + 1536 * pairs))
+    if workers < 2:
+        for s in starts:
+            yield s, min(s + POINT_BLOCK, npts), basis_enclosure_block(par, *args(s))
+        return
+
+    import concurrent.futures
+    from collections import deque
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers, initializer=_init_tetra_worker,
+                                               initargs=(par.idx,)) as pool:
+        # Keep at most one future per worker. Eager map would retain large
+        # gradient arrays for every completed block behind a slow one.
+        pending = deque()
+        for s in starts:
+            pending.append((s, pool.submit(_tetra_block, *args(s))))
+            if len(pending) == workers:
+                start, future = pending.popleft()
+                yield start, min(start + POINT_BLOCK, npts), future.result()
+        for start, future in pending:
+            yield start, min(start + POINT_BLOCK, npts), future.result()
+
+
 def basis_enclosure_block(par, n, c0, cr, want_grad, cq=None, crb=None):
     """Basis enclosure for one block of points (cq, crb: exact centres, see pkd_enclosure; simplex only)."""
     if par.dom not in BOX and par.mode != "stored":
@@ -1822,9 +1874,7 @@ def residual(par, n, u, ru, exact):
     npts = c0.shape[0]
     plo = None
     phi = None
-    for s in range(0, npts, POINT_BLOCK):
-        e = min(s + POINT_BLOCK, npts)
-        (flo, fhi), _ = basis_enclosure_block(par, n, c0[s:e], cr[s:e], False)
+    for s, e, ((flo, fhi), _) in enclosure_blocks(par, n, c0, cr, False):
         if plo is None:
             plo = np.empty((flo.shape[0], npts))
             phi = np.empty((flo.shape[0], npts))
@@ -2493,13 +2543,7 @@ def jacobian(par, n, u, ru, dw_centre=False):
     cnt = np.zeros(q)
     wlo = dn(w0 - wr)
     whi = up(w0 + wr)
-    npts = c0.shape[0]
-    for s in range(0, npts, POINT_BLOCK):
-        e = min(s + POINT_BLOCK, npts)
-        if dw_centre:
-            (flo, fhi), grads = basis_enclosure_block(par, n, c0[s:e], cr[s:e], True, cq[s:e], crb[s:e])
-        else:
-            (flo, fhi), grads = basis_enclosure_block(par, n, c0[s:e], cr[s:e], True)
+    for s, e, ((flo, fhi), grads) in enclosure_blocks(par, n, c0, cr, True, cq, crb):
         m, r = to_midrad(flo, fhi)
         del flo, fhi
         add_cols(Jm, par.widx[s:e], m)
@@ -3034,7 +3078,7 @@ def main():
     ap.add_argument("--save", action="store_true", help="write the result of every checked rule to its proof file, next to the rule file (same name, extension .proof)")
     ap.add_argument("--missing", action="store_true", help="only rule files without a successful proof of exactly their numbers next to them")
     ap.add_argument("--update", action="store_true", help="like --save, but only for rules whose result changed (a different file hash or verdict); run times and last digits of distances do not count")
-    ap.add_argument("--jobs", type=int, default=1, help="worker processes for the exact factor tables of large rules (same results, only faster); 0 = all cores")
+    ap.add_argument("--jobs", type=int, default=1, help="worker processes for exact sums, factor tables and tetrahedral enclosures; 0 = all cores")
     ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     args = ap.parse_args()
     global JOBS
