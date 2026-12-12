@@ -31,6 +31,7 @@ class FrontendTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, f"Script #{idx} syntax error:\n{proc.stderr}")
 
     def test_efficiency_counts_use_smallest_rule_of_exactly_that_degree(self):
+        # A rule beaten by a rule of higher degree with fewer nodes is dropped, as in the table.
         node = shutil.which("node")
         if not node:
             self.skipTest("node not installed")
@@ -41,11 +42,11 @@ class FrontendTests(unittest.TestCase):
 const st = {dom: 'square'};
 const MX = () => 6;
 const EFF_FAMILIES = {test: {rules: {square: [
-  {deg: 3, n: 9}, {deg: 5, n: 8}, {deg: 5, n: 10}
+  {deg: 2, n: 8}, {deg: 3, n: 9}, {deg: 5, n: 8}, {deg: 5, n: 10}
 ]}}};
 """ + helper + """
 const result = efficiencyCounts('test');
-if (JSON.stringify(result) !== JSON.stringify([null, null, 9, null, 8, null])) {
+if (JSON.stringify(result) !== JSON.stringify([null, 8, null, null, 8, null])) {
   throw Error(JSON.stringify(result));
 }
 """
