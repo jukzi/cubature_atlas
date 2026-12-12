@@ -664,6 +664,10 @@ def factor_box_bounds(H, rows, ga, gs, cr):
     return F0, Pc, P1, P2, Pch, Pchh
 
 
+# Limit expanded PKD products independently of the point block size.
+PKD_TILE_PAIRS = 32_768
+
+
 def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
     """Rigorous bounds of the second-order Taylor remainders over the boxes, per basis function and point:
     R2 >= |D^2 psi[h, h]| and R3[c] >= |d/dx_c D^2 psi[h, h]| for all |h_e| <= cr_e and all points of the box.
@@ -696,7 +700,9 @@ def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
         S2 = iv_lin(c0, crb, (0, 0, -1), 1)
         T = iv_lin(c0, crb, (0, 0, 2), -1)
         Hq = homog_jacobi_box(0, A1, S1, n)
-        facs.append(factor_box_bounds(Hq, [a[0] for a in idx], (2, 1, 1), (0, -1, -1), cr))
+        # Q depends only on i, so form each bound once before indexing by row.
+        qb = factor_box_bounds(Hq, range(n + 1), (2, 1, 1), (0, -1, -1), cr)
+
         def family_bounds(groups, offset, A, S, ga, gs):
             # Batch similar lengths to limit padding and temporary memory. Each
             # row uses the same recurrence and outward rounding as a single alpha.
@@ -710,22 +716,35 @@ def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
                     degrees = groups[k]
                     part = {o: [(H[o][j][0][row], H[o][j][1][row]) for j in degrees] for o in H}
                     bounds[k] = factor_box_bounds(part, range(len(degrees)), ga, gs, cr)
-            return bounds
+            # Sorted families match the compact tables indexed by maps["h"] and maps["r"].
+            parts = [bounds[k] for k in sorted(bounds)]
+            return tuple([np.concatenate([p[k][c] for p in parts]) for c in range(d)]
+                         if isinstance(parts[0][k], list) else np.concatenate([p[k] for p in parts])
+                         for k in range(6))
 
         hb = family_bounds(maps["h_degrees"], 1, A2, S2, (0, 2, 1), (0, 0, -1))
         rb = family_bounds(maps["r_degrees"], 2, T, unit, (0, 0, 2), (0, 0, 0))
 
-        def gather(tab, positions):
-            # Concatenation in sorted family order recovers maps["ij"] or maps["mk"].
-            parts = [tab[k] for k in sorted(tab)]
-            def collect(arrays):
-                return np.concatenate(arrays)[positions]
-            return tuple([collect([p[k][c] for p in parts]) for c in range(d)]
-                         if isinstance(parts[0][k], list) else collect([p[k] for p in parts])
-                         for k in range(6))
+        def gather(table, positions):
+            return tuple([v[positions] for v in item] if isinstance(item, list)
+                         else item[positions] for item in table)
 
-        facs.append(gather(hb, maps["h"]))
-        facs.append(gather(rb, maps["r"]))
+        # Expand only the rows of the current tile. No reduction spans tiles.
+        rows = max(1, PKD_TILE_PAIRS // max(1, len(c0)))
+        out = np.empty((1 + d, len(idx), len(c0)))
+        for start in range(0, len(idx), rows):
+            block = slice(start, start + rows)
+            facs = [gather(tab, maps[key][block]) for tab, key in zip((qb, hb, rb), ("i", "h", "r"))]
+            r2, r3 = _remainder_products(dom, facs)
+            out[0, block] = r2
+            out[1:, block] = r3
+        return out[0], list(out[1:])
+    return _remainder_products(dom, facs)
+
+
+def _remainder_products(dom, facs):
+    """Apply the product rule to the factor bounds for matching basis rows."""
+    d = DIM[dom]
     nf = len(facs)
     P0 = [f[0] for f in facs]
     Pc = [f[1] for f in facs]
@@ -779,6 +798,30 @@ def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
     # products and their evaluation order for bit-identical endpoints.
     order = int(want_grad) if dom == "tetra" and not np.any(cr) else 2
     tabs = pkd_factor_tables(dom, n, idx, maps, c0, cq, order)
+    # Compute remainders before expanding the centre factors. Only the final
+    # remainder bounds need to coexist with the gradient and Hessian arrays.
+    remainder = None
+    if np.any(cr.sum(axis=1) > 0):
+        remainder = pkd_remainders(dom, n, idx, maps, c0, cr, crb)
+    rows = max(1, PKD_TILE_PAIRS // max(1, len(c0)))
+    if dom != "tetra" or len(idx) <= rows:
+        return _pkd_rows(dom, maps, tabs, cr, want_grad, order, remainder)
+
+    # Each basis row is independent. Tile only the algebra on the expanded
+    # tables, keeping every point and every operation within a row in order.
+    out = np.empty((1 + d * int(want_grad), 2, len(idx), len(c0)))
+    for start in range(0, len(idx), rows):
+        block = slice(start, start + rows)
+        sub = {k: maps[k][block] for k in ("i", "h", "r")}
+        bounds = None if remainder is None else (remainder[0][block], [v[block] for v in remainder[1]])
+        val, grad = _pkd_rows(dom, sub, tabs, cr, want_grad, order, bounds)
+        out[:, :, block] = [val] + grad
+    return tuple(out[0]), [tuple(pair) for pair in out[1:]]
+
+
+def _pkd_rows(dom, maps, tabs, cr, want_grad, order, remainder):
+    """Combine pointwise PKD factors and optional Taylor bounds for one set of basis rows."""
+    d = DIM[dom]
     qi = maps["i"]
     q = iv_take(tabs["q"], qi)
     if order == 0:
@@ -808,8 +851,7 @@ def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
              iv_add(iv_add(common, iv_m(iv_m(q, iv_sub(hA, hS)), r)), iv_m(qh, rd))]
     # boxes: second-order Taylor form around the centre with the exact gradient and Hessian at the centre;
     # the remainder uses interval enclosures of the third derivatives over the boxes
-    rad = cr.sum(axis=1)
-    if np.any(rad > 0):
+    if remainder is not None:
         absv = lambda t: np.maximum(np.abs(t[0]), np.abs(t[1]))
         # factors: (abs value, abs partials in A and S, abs second partials, gradients of A and S)
         if dom == "triangle":
@@ -843,7 +885,7 @@ def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
         for c in range(d):
             gc = np.maximum(np.abs(g[c][0]), np.abs(g[c][1]))
             w1 = w1 + gc * cr[:, c][None, :]
-        R2, R3 = pkd_remainders(dom, n, idx, maps, c0, cr, crb)
+        R2, R3 = remainder
         w1 = up((w1 + 0.5 * R2) * (1 + 16 * U))
         val = (dn(val[0] - w1), up(val[1] + w1))
         ng = []
@@ -1716,13 +1758,15 @@ def enclosure_blocks(par, n, c0, cr, want_grad, cq=None, crb=None):
                 None if cq is None else cq[block], None if crb is None else crb[block])
 
     # The Taylor arrays are large. Budget roughly 2 GiB across workers for
-    # their temporaries (about 1.5 KiB per basis/point pair, plus overhead).
+    # temporaries. Reserve 1 KiB per pair for tables, results and transfers,
+    # plus 512 bytes per pair in the active Taylor tile and fixed overhead.
     # Small systems and single blocks retain the existing evaluation path.
     workers = 1
     if par.dom == "tetra" and par.mode != "stored" and JOBS > 1 and len(starts) > 1:
         pairs = len(par.idx) * POINT_BLOCK
         if pairs >= 8192:
-            workers = min(JOBS, len(starts), (2 << 30) // ((64 << 20) + 1536 * pairs))
+            per_worker = (64 << 20) + 1024 * pairs + 512 * min(pairs, PKD_TILE_PAIRS)
+            workers = min(JOBS, len(starts), (2 << 30) // per_worker)
     if workers < 2:
         for s in starts:
             yield s, min(s + POINT_BLOCK, npts), basis_enclosure_block(par, *args(s))
