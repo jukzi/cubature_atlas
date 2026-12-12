@@ -375,6 +375,10 @@ def homog_jacobi_int(alpha, A, S, N, s_partials=True, order=2, degrees=None):
     GAA = [0, 0]
     GAS = [0, 0]
     GSS = [0, 0]
+    # For S > 0 use Euler's identity for homogeneous polynomials.
+    # Work with numerators only until the final correctly rounded quotient.
+    # For S <= 0 keep the direct recurrence (including signed zero).
+    euler = s_partials and s > 0 and order > 0
     ss = s * s
     a1t, a2t, a3t, cst, K = _jacobi_coeffs(alpha, N)
     for m in range(1, N):
@@ -391,7 +395,7 @@ def homog_jacobi_int(alpha, A, S, N, s_partials=True, order=2, degrees=None):
         GA.append(a3 * g0 + lin * ga0 - cs * ga1)
         if order == 2:
             GAA.append(2 * a3 * ga0 + lin * GAA[m] - cs * GAA[m - 1])
-        if s_partials:
+        if s_partials and not euler:
             gs0 = GS[m]
             gs1 = GS[m - 1]
             GS.append(a2 * g0 + lin * gs0 - cst[m] * (2 * s * g1 + ss * gs1))
@@ -400,16 +404,36 @@ def homog_jacobi_int(alpha, A, S, N, s_partials=True, order=2, degrees=None):
                 GSS.append(2 * a2 * gs0 + lin * GSS[m] - cst[m] * (2 * g1 + 4 * s * gs1 + ss * GSS[m - 1]))
     if degrees is None:
         degrees = range(N + 1)
+    if euler:
+        # S H_S = m H - A H_A. Differentiating gives
+        # S H_AS = (m-1) H_A - A H_AA and S H_SS = (m-1) H_S - A H_AS.
+        # With a = A 2^E and s = S 2^E, these store s*GS, s*GAS and
+        # s^2*GSS in the original integer scaling. Divide only at output.
+        GS = [None] * (N + 1)
+        if order == 2:
+            GAS = [None] * (N + 1)
+            GSS = [None] * (N + 1)
+        for m in degrees:
+            GS[m] = m * G[m] - a * GA[m]
+            if order == 2:
+                GAS[m] = (m - 1) * GA[m] - a * GAA[m]
+                GSS[m] = (m - 1) * GS[m] - a * GAS[m]
     out = []
     for Gx, derivative in ((G, 0), (GA, 1), (GS, 1), (GAA, 2), (GAS, 2), (GSS, 2)):
         if derivative > order or (not s_partials and Gx is not G and Gx is not GA and Gx is not GAA):
             out.append(None)
             continue
+        scale = 1
+        if euler:
+            if Gx is GS or Gx is GAS:
+                scale = s
+            elif Gx is GSS:
+                scale = ss
         vals = [None] * (N + 1)
         for m in degrees:
             e = (m - derivative) * E
             num = Gx[m]
-            den = 2 * K[m]
+            den = 2 * K[m] * scale
             if e >= 0:
                 den = den << e
             else:
