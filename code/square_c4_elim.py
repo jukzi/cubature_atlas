@@ -203,11 +203,16 @@ def main():
     ap.add_argument("source", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--max-steps", type=int, default=20)
-    ap.add_argument("--trials", type=int, default=6)
+    ap.add_argument("--trials", type=int, default=6,
+                    help="consider ranked candidates through this position on each step")
+    ap.add_argument("--skip-first", type=int, default=0,
+                    help="skip this many ranked candidates on the first step")
     ap.add_argument("--lm-iter", type=int, default=300)
     ap.add_argument("--min-margin", type=float, default=5e-5)
     ap.add_argument("--time-limit", type=float, default=500.0)
     args = ap.parse_args()
+    if args.skip_first < 0:
+        ap.error("--skip-first must be nonnegative")
 
     rule = unpack_rule(json.loads(args.source.read_text(encoding="utf-8")))
     degree = rule["degree"]
@@ -235,7 +240,8 @@ def main():
             flush=True,
         )
         found = False
-        for t_i, (_, idx) in enumerate(cands[:args.trials], 1):
+        offset = args.skip_first if step == 1 else 0
+        for t_i, (_, idx) in enumerate(cands[offset:args.trials], offset + 1):
             if time.perf_counter() - t0 > args.time_limit:
                 break
             frac, st = continue_weight_to_zero(
