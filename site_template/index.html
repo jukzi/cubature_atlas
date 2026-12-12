@@ -1458,13 +1458,23 @@ function syFsChange(){var c=syFsEl();SY_FIG.forEach(function(f){if(!f.box)return
   if(f.fb){f.fb.innerHTML=on?SY_ICON_FSX:SY_ICON_FS;f.fb.title=t(on?'fsExit':'fsBtn');f.fb.setAttribute('aria-label',f.fb.title);}
   if(on||f.wasFs)syDraw(f);f.wasFs=on;});}
 document.addEventListener('fullscreenchange',syFsChange);document.addEventListener('webkitfullscreenchange',syFsChange);
+/* starting view of the 3D figures: the usual oblique view; a group whose maps all turn about one axis is seen at a slant
+   along that axis, so that the turns appear as arcs around it */
+function syView(grp){var R=rotYP(-.62,.42);if(grp.d!==3)return R;var axes={},u=null;
+  grp.tiles.forEach(function(tl){tl.els.forEach(function(el){if(el&&el.k==='axis'){axes[syLineKey(el.u)]=1;u=el.u;}else axes['x']=1;});});
+  if(!u||Object.keys(axes).length!==1)return R;
+  var l=Math.hypot(u[0],u[1],u[2]),a=[u[0]/l,u[1]/l,u[2]/l];if(dot3(a,R[2])<0)a=[-a[0],-a[1],-a[2]];
+  var p=cross3(a,Math.abs(a[1])<.9?[0,1,0]:[1,0,0]),lp=Math.hypot(p[0],p[1],p[2]);p=[p[0]/lp,p[1]/lp,p[2]/lp];
+  var w=[a[0]+.55*p[0],a[1]+.55*p[1],a[2]+.55*p[2]],lw=Math.hypot(w[0],w[1],w[2]);w=[w[0]/lw,w[1]/lw,w[2]/lw];
+  var r=cross3([0,1,0],w);if(Math.hypot(r[0],r[1],r[2])<1e-6)r=[1,0,0];var lr=Math.hypot(r[0],r[1],r[2]);r=[r[0]/lr,r[1]/lr,r[2]/lr];
+  return [r,cross3(w,r),w];}
 function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered===key){if(workspace==='sym')symRedraw();return;}symRendered=key;
   var box=$('#sym-cards');box.replaceChildren();SY_FIG=[];
   $('#sym-title').textContent=t('symH').replace('{d}',DOM[dom].lab[LANG]);
   $('#sym-intro').innerHTML=t('symIntro');$('#sym-read').innerHTML=t(DOM[dom].dim===3?'symRead3':'symRead');
   $('#sym-domain').textContent=t('symDom_'+dom);
   var cnt=symCounts(dom),tot=(ruleCatalog[dom]||[]).length,toc=$('#sym-toc'),d3=DOM[dom].dim===3;toc.replaceChildren();
-  SY_KEYS[dom].forEach(function(k){var grp=syGroup(dom,k),s=[k,grp.G.length,SY_SCH[dom][k]],view={R:rotYP(-.62,.42)},figs=[];
+  SY_KEYS[dom].forEach(function(k){var grp=syGroup(dom,k),s=[k,grp.G.length,SY_SCH[dom][k]],view={R:syView(grp)},figs=[];
     var a=document.createElement('a');a.href='#'+symAnchor(dom,k);a.textContent=symLabel(dom,s);toc.append(a);
     var card=document.createElement('article');card.className='panel symcard';card.id=symAnchor(dom,k);
     var h=document.createElement('h3');h.textContent=symLabel(dom,s);
@@ -1475,9 +1485,9 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
       return syInteract(fig,d3?function(dx,dy){view.R=dragR(view.R,dx,dy);figs.forEach(syDraw);}:null);}
     var body=document.createElement('div');body.className='symbody';
     var figw=document.createElement('div');figw.className='symfig';
-    var single=grp.tiles.length===1&&grp.tiles[0].maps.length===1;
+    var single=grp.tiles.length===1;
     figw.append(canvas(single?0:null,d3||DOM[dom].dim===2?260:300,DOM[dom].dim===1?110:260,symLabel(dom,s)));
-    if(single){var sc1=document.createElement('p');sc1.className='symcap';sc1.textContent=t('symOnly')+' '+syClassText(grp.tiles[0].cls[0],grp.d);figw.append(sc1);}
+    if(single){var sc1=document.createElement('p');sc1.className='symcap';sc1.textContent=(grp.tiles[0].maps.length===1?t('symOnly')+' ':'')+grp.tiles[0].cls.map(function(c){return c.maps.length+'× '+syClassText(c,grp.d);}).join('; ');figw.append(sc1);}
     var hint=document.createElement('p');hint.className='sub symhint';hint.textContent=t(d3?'symDrag':'symZoom');figw.append(hint);
     var txt=document.createElement('div');txt.className='symtxt';
     var p1=document.createElement('p');p1.innerHTML=t('symx_'+dom+'_'+k);
