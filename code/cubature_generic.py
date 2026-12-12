@@ -2793,6 +2793,55 @@ def _riesz_relax_on_positive_sphere(
     return sphere * sphere
 
 
+def _build_triangle_shell_start(
+    degree, target_points, group_transforms, boundary_inset, chiral_twist, min_unknowns
+):
+    """Restore the pre-Halton pool of concentric lattice levels for C1 triangles."""
+    max_level = 1
+    pool_target = max(int(target_points * 1.6), target_points + 16)
+    while math.comb(max_level + 2, 2) < pool_target:
+        max_level += 1
+        if math.comb(max_level + 2, 2) > 15000:
+            break
+    inset = max(0.03, min(0.60, boundary_inset / float(max(degree, 2))))
+    shells = []
+    for level in range(1, max_level + 1):
+        grid = generate_simplex_barycentric_lattice(2, level)
+        interior = (1.0 - inset) * grid + inset / 3.0
+        sphere = np.sin(0.5 * math.pi * interior)
+        sphere /= np.linalg.norm(sphere, axis=1, keepdims=True)
+        bary = sphere * sphere
+        if chiral_twist > 0.0:
+            generic = np.all(np.diff(np.sort(bary, axis=1), axis=1) > 1e-6, axis=1)
+            bary[generic] = (
+                (1.0 - chiral_twist) * bary[generic]
+                + chiral_twist * np.roll(bary[generic], 1, axis=1)
+            )
+        shells.append(bary)
+    shells.append(np.full((1, 3), 1.0 / 3.0))
+    points = np.vstack(shells)[:, 1:]
+    full_bary = np.hstack([1.0 - np.sum(points, axis=1, keepdims=True), points])
+    order = np.argsort(np.linalg.norm(full_bary - 1.0 / 3.0, axis=1))
+    points = points[order[: max(target_points * 6, 400)]]
+    candidates = cluster_points_into_orbits(points, group_transforms, tol=1e-4)
+    def centroid_distance(orbit):
+        point = orbit.initial_point
+        bary = np.concatenate([[1.0 - np.sum(point)], point])
+        return float(np.linalg.norm(bary - 1.0 / 3.0))
+
+    candidates.sort(key=centroid_distance)
+    if START_CORRECTIONS is not None:
+        START_CORRECTIONS["path"] = "simplex_concentric_shells"
+        if START_CORRECTIONS.get("pool_only"):
+            return None
+    selected = select_orbits_for_point_count(candidates, target_points, min_unknowns)
+    if selected is None:
+        return None
+    return _initialize_simplex_orbits_from_points(
+        [orbit.initial_point for orbit in selected], group_transforms
+    )
+
+
 def build_simplex_equilibrium_start(
     dimension,
     degree,
@@ -2810,6 +2859,11 @@ def build_simplex_equilibrium_start(
     halton_generic=False,
 ):
     """Deterministic equilibrium start on Delta^d (Riesz-S^d_+/Halton or S^d_+ shells)."""
+    if dimension == 2 and symmetry_name == "none":
+        return _build_triangle_shell_start(
+            degree, target_points, group_transforms, boundary_inset, chiral_twist, min_unknowns
+        )
+
     eps = max(1.0 / float(max(degree, 2)) ** 2, min(0.18, 0.5 * boundary_inset / float(max(degree, 2))))
 
     if dimension >= 2 and symmetry_name == "none":
@@ -4545,11 +4599,21 @@ SIMPLEX_START_LADDER = [
     (0.40, 0.20, 0.0, 100, 3.0, 0.7, 1, True),
     (0.60, 0.18, 0.0, 100, 2.0, 1.6, 2, True),
 ]
+# The four (inset, twist) pairs used before the triangle switched to Halton.
+TRIANGLE_SHELL_START_LADDER = ((0.50, 0.06), (1.10, 0.12), (1.80, 0.04), (0.30, 0.18))
+
+
+def _uses_triangle_shell_start(base_basis, symmetry_name):
+    return base_basis.domain == "simplex" and base_basis.dimension == 2 and symmetry_name == "none"
 
 
 def is_low_order_cloud_group(base_basis, symmetry_name):
     """True for the groups whose ladder alternates Riesz crystals and Halton clouds."""
-    return base_basis.dimension >= 2 and symmetry_name in ("none", "central", "mirror")
+    return (
+        base_basis.dimension >= 2
+        and symmetry_name in ("none", "central", "mirror")
+        and not _uses_triangle_shell_start(base_basis, symmetry_name)
+    )
 
 
 def build_ladder_start(
@@ -4559,6 +4623,22 @@ def build_ladder_start(
 
     Returns (orbits or None, updated halton_step_counter).
     """
+    if _uses_triangle_shell_start(base_basis, symmetry_name):
+        if step_idx >= len(TRIANGLE_SHELL_START_LADDER):
+            return None, halton_step_counter
+        inset, twist = TRIANGLE_SHELL_START_LADDER[step_idx]
+        orbits = build_simplex_equilibrium_start(
+            base_basis.dimension,
+            base_basis.degree,
+            num_points,
+            symmetry_name,
+            group_transforms,
+            boundary_inset=inset,
+            chiral_twist=twist,
+            min_unknowns=sym_basis.num_basis,
+        )
+        return orbits, halton_step_counter
+
     lattice_ladder = CUBE_START_LADDER if base_basis.domain == "cube" else SIMPLEX_START_LADDER
     is_low_order_cloud = is_low_order_cloud_group(base_basis, symmetry_name)
     (
@@ -4692,7 +4772,10 @@ def solve_for_symmetry(
 
     lattice_ladder = CUBE_START_LADDER if base_basis.domain == "cube" else SIMPLEX_START_LADDER
     is_low_order_cloud = is_low_order_cloud_group(base_basis, symmetry_name)
-    if is_low_order_cloud:
+    uses_triangle_shells = _uses_triangle_shell_start(base_basis, symmetry_name)
+    if uses_triangle_shells:
+        num_ladder_steps = len(TRIANGLE_SHELL_START_LADDER)
+    elif is_low_order_cloud:
         num_ladder_steps = 16
     elif base_basis.dimension == 1:
         num_ladder_steps = 4
@@ -4701,7 +4784,9 @@ def solve_for_symmetry(
     first_step = 0
     if base_basis.dimension >= 2:
         first_step = num_ladder_steps * (rounds[0] - 1)
-        num_ladder_steps *= rounds[1]
+        # The historical triangle ladder has no fresh starts in later rounds.
+        if not uses_triangle_shells:
+            num_ladder_steps *= rounds[1]
     if max_starts is not None:
         num_ladder_steps = min(num_ladder_steps, first_step + max_starts)
 
