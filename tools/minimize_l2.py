@@ -393,8 +393,12 @@ def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, tim
             accepted = False
             for _ in range(40):
                 qq = q + step * direction * min(1.0, 1e3 * gnorm + 0.05)
-                qq = correct(R, qq, lin)
-                Xq, vq, r_new = full_ok(R, qq)
+                # a long trial step may throw nodes far outside, where the basis overflows; such a step fails the tests below and is halved
+                with np.errstate(over="ignore", invalid="ignore"):
+                    qq = correct(R, qq, lin)
+                    Xq, vq, r_new = full_ok(R, qq)
+                if not np.isfinite(r_new):
+                    r_new = np.inf
                 f_new = objective(Xq, vq)
                 ok = r_new < 1e-13 and f_new < fval and np.isfinite(f_new) and vq.min() > 0
                 if ok and inside:
