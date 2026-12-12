@@ -284,14 +284,23 @@ def pkd_index_maps(dom, idx):
     pos_ij = {v: k for k, v in enumerate(ij)}
     mk = sorted(set((a[0] + a[1], a[2]) for a in idx))
     pos_mk = {v: k for k, v in enumerate(mk)}
+    # Only these degrees need correctly rounded quotients. Intermediate recurrence
+    # terms stay exact integers, even when their quotients are skipped.
+    def degrees(pairs):
+        groups = {}
+        for family, degree in pairs:
+            groups.setdefault(family, []).append(degree)
+        return groups
+
     return dict(i=np.array([a[0] for a in idx]), ij=ij, mk=mk,
+                h_degrees=degrees(ij), r_degrees=degrees(mk),
                 h=np.array([pos_ij[(a[0], a[1])] for a in idx]), r=np.array([pos_mk[(a[0] + a[1], a[2])] for a in idx]))
 
 
 _tab_cache = {}
 
 
-def pkd_factor_tables(dom, n, idx, maps, c0, cq=None):
+def pkd_factor_tables(dom, n, idx, maps, c0, cq=None, order=2):
     """Exact factor values (and partial derivatives) at the box centres, enclosed by floats (cached).
 
     The centres are the float rows of c0, or the dyadic rationals cq (list over points of lists of Fractions)
@@ -300,7 +309,9 @@ def pkd_factor_tables(dom, n, idx, maps, c0, cq=None):
         key = (dom, n, tuple(idx), c0.tobytes())
     else:
         key = (dom, n, tuple(idx), tuple(tuple(r) for r in cq))
+    key += (order,)
     if key not in _tab_cache:
+        maps = dict(maps, order=order)
         _tab_cache.clear()
         _tab_cache[key] = _pkd_factor_tables(dom, n, idx, maps, c0, cq)
     return _tab_cache[key]
@@ -345,13 +356,14 @@ def _jacobi_coeffs(alpha, N):
     return t
 
 
-def homog_jacobi_int(alpha, A, S, N, s_partials=True):
+def homog_jacobi_int(alpha, A, S, N, s_partials=True, order=2, degrees=None):
     """H_m = S^m P_m^(alpha,0)(A / S) and its partials up to order 2 in A and S, m = 0..N, for dyadic A and S.
 
     Exact integer recurrences with a common denominator, then one correctly rounded division per value
     (Python int / int is correctly rounded). Returns 6 lists of floats: H, HA, HS, HAA, HAS, HSS.
     With s_partials=False the partials in S are skipped (HS, HAS, HSS are None); H, HA and HAA
-    come from the same recurrences and are the same floats."""
+    come from the same recurrences and are the same floats. Omitted derivatives and unrequested
+    degrees have None entries."""
     an, ea = dyadic(A)
     sn, es = dyadic(S)
     E = max(ea, es)
@@ -372,32 +384,37 @@ def homog_jacobi_int(alpha, A, S, N, s_partials=True):
         lin = a2 * s + a3 * a
         g0 = G[m]
         g1 = G[m - 1]
-        ga0 = GA[m]
-        ga1 = GA[m - 1]
         G.append(lin * g0 - cs * g1)
+        if order == 0:
+            continue
+        ga0, ga1 = GA[m], GA[m - 1]
         GA.append(a3 * g0 + lin * ga0 - cs * ga1)
-        GAA.append(2 * a3 * ga0 + lin * GAA[m] - cs * GAA[m - 1])
+        if order == 2:
+            GAA.append(2 * a3 * ga0 + lin * GAA[m] - cs * GAA[m - 1])
         if s_partials:
             gs0 = GS[m]
             gs1 = GS[m - 1]
             GS.append(a2 * g0 + lin * gs0 - cst[m] * (2 * s * g1 + ss * gs1))
-            GAS.append(a3 * gs0 + a2 * ga0 + lin * GAS[m] - cst[m] * (2 * s * ga1 + ss * GAS[m - 1]))
-            GSS.append(2 * a2 * gs0 + lin * GSS[m] - cst[m] * (2 * g1 + 4 * s * gs1 + ss * GSS[m - 1]))
+            if order == 2:
+                GAS.append(a3 * gs0 + a2 * ga0 + lin * GAS[m] - cst[m] * (2 * s * ga1 + ss * GAS[m - 1]))
+                GSS.append(2 * a2 * gs0 + lin * GSS[m] - cst[m] * (2 * g1 + 4 * s * gs1 + ss * GSS[m - 1]))
+    if degrees is None:
+        degrees = range(N + 1)
     out = []
-    for Gx, order in ((G, 0), (GA, 1), (GS, 1), (GAA, 2), (GAS, 2), (GSS, 2)):
-        if not s_partials and Gx is not G and Gx is not GA and Gx is not GAA:
+    for Gx, derivative in ((G, 0), (GA, 1), (GS, 1), (GAA, 2), (GAS, 2), (GSS, 2)):
+        if derivative > order or (not s_partials and Gx is not G and Gx is not GA and Gx is not GAA):
             out.append(None)
             continue
-        vals = []
-        for m in range(N + 1):
-            e = (m - order) * E
+        vals = [None] * (N + 1)
+        for m in degrees:
+            e = (m - derivative) * E
             num = Gx[m]
             den = 2 * K[m]
             if e >= 0:
                 den = den << e
             else:
                 num = num << (-e)
-            vals.append(num / den)
+            vals[m] = num / den
         out.append(vals)
     return out
 
@@ -455,14 +472,19 @@ def _pkd_t_part(job):
         pairs = [(a[0], 2 * a[0] + 1, a[1]) for a in idx]
     else:
         pairs = [(m, 2 * m + 2, k) for m, k in maps["mk"]]
+    order = maps.get("order", 2)
     for m, alpha, k in pairs:
         if m not in cache:
-            cache[m] = homog_jacobi_int(alpha, t, Fraction(1), n - m, False)
+            degrees = maps["r_degrees"][m] if dom == "tetra" else None
+            limit = degrees[-1] if degrees else n - m
+            cache[m] = homog_jacobi_int(alpha, t, Fraction(1), limit, False, order, degrees)
         H, HA, HS, HAA, HAS, HSS = cache[m]
         rv.append(H[k])
-        rd.append(2 * HA[k])
-        r2.append(4 * HAA[k])
-    return dict(rv=rv, rd=rd, r2=r2)
+        if order:
+            rd.append(2 * HA[k])
+        if order == 2:
+            r2.append(4 * HAA[k])
+    return {key: values for key, values in (("rv", rv), ("rd", rd), ("r2", r2)) if values}
 
 
 def _pkd_point_part(job):
@@ -478,25 +500,17 @@ def _pkd_point_part(job):
     S1 = 1 - x[1] - x[2]
     A2 = 2 * x[1] + x[2] - 1
     S2 = 1 - x[2]
-    q, qA, qS, qAA, qAS, qSS = homog_jacobi_int(0, A1, S1, n)
-    hv = []
-    hA = []
-    hS = []
-    hAA = []
-    hAS = []
-    hSS = []
-    cache = {}
-    for i, j in maps["ij"]:
-        if i not in cache:
-            cache[i] = homog_jacobi_int(2 * i + 1, A2, S2, n - i)
-        H, HA, HS, HAA, HAS, HSS = cache[i]
-        hv.append(H[j])
-        hA.append(HA[j])
-        hS.append(HS[j])
-        hAA.append(HAA[j])
-        hAS.append(HAS[j])
-        hSS.append(HSS[j])
-    return dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS, hv=hv, hA=hA, hS=hS, hAA=hAA, hAS=hAS, hSS=hSS)
+    order = maps.get("order", 2)
+    q = homog_jacobi_int(0, A1, S1, n, order=order)
+    result = {key: values for key, values in zip(("q", "qA", "qS", "qAA", "qAS", "qSS"), q)
+              if values is not None}
+    # The groups follow sorted (i,j) order, exactly the layout of maps["h"].
+    for i, degrees in maps["h_degrees"].items():
+        h = homog_jacobi_int(2 * i + 1, A2, S2, degrees[-1], order=order, degrees=degrees)
+        for key, values in zip(("hv", "hA", "hS", "hAA", "hAS", "hSS"), h):
+            if values is not None:
+                result.setdefault(key, []).extend(values[j] for j in degrees)
+    return result
 
 
 def iv_add(a, b):
@@ -538,32 +552,36 @@ def iv_lin(c0, cr, coef, const):
     return lo, hi
 
 
-def homog_jacobi_box(alpha, A, S, N):
+def homog_jacobi_box(alpha, A, S, N, s_partials=True):
     """Interval enclosures of all partial derivatives of order <= 3 (in A and S) of
     H_m = S^m P_m^(alpha,0)(A / S), m = 0..N, for interval arguments A and S.
 
     Returns a dict (p, q) -> list over m of (lo, hi). Plain interval arithmetic: the result is
     rigorous but wider than the true range; it is only used for the third-order remainder."""
-    one = np.ones_like(A[0])
-    zero = np.zeros_like(A[0])
-    H = {o: [(zero, zero)] for o in ORDERS}
+    # A column of alpha values evaluates independent families in parallel.
+    one = np.ones(np.broadcast_shapes(np.shape(alpha), A[0].shape))
+    zero = np.zeros_like(one)
+    # With S constant, only pure A derivatives enter the chain rule.
+    orders = ORDERS if s_partials else [(p, 0) for p in range(4)]
+    H = {o: [(zero, zero)] for o in orders}
     H[(0, 0)] = [(one, one)]
     if N >= 1:
         h1 = iv_add((dn((alpha + 2) * A[0] / 2), up((alpha + 2) * A[1] / 2)), (dn(alpha * S[0] / 2), up(alpha * S[1] / 2)))
-        for o in ORDERS:
+        for o in orders:
             H[o].append((zero, zero))
         H[(0, 0)][1] = h1
         H[(1, 0)][1] = (one * (alpha + 2) / 2, one * (alpha + 2) / 2)
-        H[(0, 1)][1] = (one * alpha / 2, one * alpha / 2)
+        if s_partials:
+            H[(0, 1)][1] = (one * alpha / 2, one * alpha / 2)
     S2 = iv_mul(S[0], S[1], S[0], S[1])
     S2x = (dn(2 * S[0]), up(2 * S[1]))
     for m in range(1, N):
-        a1 = float(2 * (m + 1) * (m + alpha + 1) * (2 * m + alpha))
-        a2 = float((2 * m + alpha + 1) * alpha * alpha)
-        a3 = float((2 * m + alpha) * (2 * m + alpha + 1) * (2 * m + alpha + 2))
-        a4 = float(2 * (m + alpha) * m * (2 * m + alpha + 2))
+        a1 = np.asarray(2 * (m + 1) * (m + alpha + 1) * (2 * m + alpha), dtype=float)
+        a2 = np.asarray((2 * m + alpha + 1) * alpha * alpha, dtype=float)
+        a3 = np.asarray((2 * m + alpha) * (2 * m + alpha + 1) * (2 * m + alpha + 2), dtype=float)
+        a4 = np.asarray(2 * (m + alpha) * m * (2 * m + alpha + 2), dtype=float)
         L = iv_add((dn(a2 * S[0]), up(a2 * S[1])), (dn(a3 * A[0]), up(a3 * A[1])))
-        for p, q in ORDERS:
+        for p, q in orders:
             t = iv_mul(L[0], L[1], *H[(p, q)][m])
             if p > 0:
                 v = H[(p - 1, q)][m]
@@ -593,7 +611,13 @@ def factor_box_bounds(H, rows, ga, gs, cr):
     Returns P0, Pc (list over c of |dF/dx_c|), P1 = sum_e |dF/dx_e| rho_e, P2 = D^2F[rho, rho] bound,
     Pch (list over c of sum_e |d2F/dx_c dx_e| rho_e) and Pchh (list over c of the third-order bound)."""
     d = cr.shape[1]
-    g = lambda o: np.array([absb(H[o][m]) for m in rows])
+    def g(o):
+        if o not in H:
+            # S is constant for the final factor. Its omitted partials
+            # would all be multiplied by zero in the expressions below.
+            assert o[1] and not any(gs)
+            return 0.0
+        return np.array([absb(H[o][m]) for m in rows])
     F0 = g((0, 0))
     FA = g((1, 0))
     FS = g((0, 1))
@@ -647,35 +671,35 @@ def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
         T = iv_lin(c0, crb, (0, 0, 2), -1)
         Hq = homog_jacobi_box(0, A1, S1, n)
         facs.append(factor_box_bounds(Hq, [a[0] for a in idx], (2, 1, 1), (0, -1, -1), cr))
-        ch = {}
-        cr_ = {}
-        ph = []
-        pr = []
-        for a in idx:
-            i, j, k = a
-            if i not in ch:
-                ch[i] = homog_jacobi_box(2 * i + 1, A2, S2, n - i)
-            m = i + j
-            if m not in cr_:
-                cr_[m] = homog_jacobi_box(2 * m + 2, T, unit, n - m)
-        hb = {}
-        rb = {}
-        for i in ch:
-            hb[i] = factor_box_bounds(ch[i], list(range(n - i + 1)), (0, 2, 1), (0, 0, -1), cr)
-        for m in cr_:
-            rb[m] = factor_box_bounds(cr_[m], list(range(n - m + 1)), (0, 0, 2), (0, 0, 0), cr)
+        def family_bounds(groups, offset, A, S, ga, gs):
+            # Batch similar lengths to limit padding and temporary memory. Each
+            # row uses the same recurrence and outward rounding as a single alpha.
+            keys = sorted(groups, key=lambda k: groups[k][-1])
+            bounds = {}
+            for start in range(0, len(keys), 8):
+                batch = keys[start:start + 8]
+                alpha = 2 * np.array(batch, dtype=float)[:, None] + offset
+                H = homog_jacobi_box(alpha, A, S, groups[batch[-1]][-1], s_partials=any(gs))
+                for row, k in enumerate(batch):
+                    degrees = groups[k]
+                    part = {o: [(H[o][j][0][row], H[o][j][1][row]) for j in degrees] for o in H}
+                    bounds[k] = factor_box_bounds(part, range(len(degrees)), ga, gs, cr)
+            return bounds
 
-        def gather(tab, key_row):
-            out = []
-            for k in range(6):
-                if isinstance(tab[next(iter(tab))][k], list):
-                    out.append([np.array([tab[kk][k][c][rr] for kk, rr in key_row]) for c in range(d)])
-                else:
-                    out.append(np.array([tab[kk][k][rr] for kk, rr in key_row]))
-            return tuple(out)
+        hb = family_bounds(maps["h_degrees"], 1, A2, S2, (0, 2, 1), (0, 0, -1))
+        rb = family_bounds(maps["r_degrees"], 2, T, unit, (0, 0, 2), (0, 0, 0))
 
-        facs.append(gather(hb, [(a[0], a[1]) for a in idx]))
-        facs.append(gather(rb, [(a[0] + a[1], a[2]) for a in idx]))
+        def gather(tab, positions):
+            # Concatenation in sorted family order recovers maps["ij"] or maps["mk"].
+            parts = [tab[k] for k in sorted(tab)]
+            def collect(arrays):
+                return np.concatenate(arrays)[positions]
+            return tuple([collect([p[k][c] for p in parts]) for c in range(d)]
+                         if isinstance(parts[0][k], list) else collect([p[k] for p in parts])
+                         for k in range(6))
+
+        facs.append(gather(hb, maps["h"]))
+        facs.append(gather(rb, maps["r"]))
     nf = len(facs)
     P0 = [f[0] for f in facs]
     Pc = [f[1] for f in facs]
@@ -724,9 +748,16 @@ def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
     d = DIM[dom]
     idx = par.idx
     maps = pkd_index_maps(dom, idx)
-    tabs = pkd_factor_tables(dom, n, idx, maps, c0, cq)
+    # A point enclosure needs no Taylor remainder. Keep the same interval
+    # products and their evaluation order for bit-identical endpoints.
+    order = int(want_grad) if dom == "tetra" and not np.any(cr) else 2
+    tabs = pkd_factor_tables(dom, n, idx, maps, c0, cq, order)
     qi = maps["i"]
     q = iv_take(tabs["q"], qi)
+    if order == 0:
+        h = iv_take(tabs["hv"], maps["h"])
+        r = iv_take(tabs["rv"], maps["r"])
+        return iv_m(iv_m(q, h), r), []
     qA = iv_take(tabs["qA"], qi)
     qS = iv_take(tabs["qS"], qi)
     if dom == "triangle":
