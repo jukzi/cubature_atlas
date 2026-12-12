@@ -4,12 +4,16 @@ the nodes farthest from the boundary.  Before a rule is checked in, run this pro
 The objective is  f = sum(w^2) / sum(w^2 at the start) + lambda * sum over all nodes i and all faces k of (exp(a_ik / tau) - 1 - a_ik / tau),  where a_ik = max(0, -c_ik) is the distance of node i outside face k and c_ik its distance from the face measured in barycentric coordinates
 (simplices: the barycentric coordinates; boxes: half the distance to the two faces of every axis).  Only nodes outside are punished: a node inside or on the boundary costs nothing, a node 0.1 outside a face costs lambda * (e^(0.1 / tau) - 1 - 0.1 / tau).  The penalty is smooth where the boundary is crossed (value and slope are 0 there) and grows exponentially outward.
 The penalty is soft: it trades the weights against the distance outside instead of a hard bound, and for a PO rule it pulls the outer nodes back towards the domain.
-The method: projected gradient on the solution manifold.  The unknowns are the node coordinates and v with w = v^2 (so the weights stay positive).  In every step the gradient of f is projected onto the null
-space of the Jacobian of the moment equations (singular value decomposition, so the projection does not depend on a basis and respects every symmetry of the rule), a step along the projected direction is corrected
-back onto the solution manifold by Gauss-Newton steps, and the result is made exactly symmetric by averaging over the symmetry group of the rule (the subgroup of the symmetries of the domain that maps the
-nodes and weights of the rule onto themselves).  A step is accepted only if the residual stays below 1e-13, f falls and, for a PI rule, every node stays inside.  When the nodes come within 1e-4 of a larger
-symmetry group during the descent, they are made exactly symmetric and the descent goes on (the minimum often has more symmetry than the start).
-Usage: python tools/minimize_l2.py <rule.json> [--write] [--lambda 0.05] [--tau 0.1] [--allow-closer] [--max-vars 2500] [--max-iter 1000]
+The method: projected gradient on the solution manifold, inside the rules with the symmetry group G of the rule (the subgroup of the symmetries of the domain that maps the nodes and weights of the
+rule onto themselves).  The unknowns are, per orbit of G, the coordinates of one representative node in the fixed space of its stabiliser and one v with w = v^2 for every node of the orbit (so the
+weights stay positive); the other nodes of the orbit are images of the representative, so every rule of this parametrisation is exactly symmetric.  The equations are the moments of an orthonormal
+basis of the G-invariant polynomials; for a symmetric rule they hold exactly when all moments hold.  This shrinks the Jacobian from M x (d + 1) N to about M / |G| x (d + 1) N / |G| and it is built
+from the representative nodes only (tetrahedron degree 49, 5856 nodes, A4: 1856 x 1960 instead of 22100 x 23424).  In every step the gradient of f is projected onto the null space of the Jacobian
+(singular value decomposition or Cholesky factorisation of the Gram matrix), a step along the projected direction is corrected back onto the solution manifold by Gauss-Newton steps, and a step is
+accepted only if the full moment residual (all M moments, all nodes) stays below 1e-13, f falls and, for a PI rule, every node stays inside.  When the nodes come within 1e-4 of a larger symmetry
+group during the descent, they are made exactly symmetric and the descent goes on with the larger group (the minimum often has more symmetry than the start).  Everything is deterministic (the
+invariant basis is found from Halton probe points).
+Usage: python tools/minimize_l2.py <rule.json> [--write] [--lambda 0.05] [--tau 0.1] [--allow-closer] [--max-iter 1000] [--time-limit 1800] [--verbose]
 Without --write the result is only reported.  With --write the nodes, the weights and residual_reported of the rule file are replaced and a sentence is added to its method text; the interval proof has to be
 made again afterwards (python tools/verify_rigorous.py --strict --save <rule.json>).
 Needs numpy and scipy (code/cubature_atlas.py)."""
@@ -109,22 +113,185 @@ def penalty(domain, X, tau):
     return value, grad
 
 
-def build_jac(B, X, v):
-    """Jacobian of the moment equations with respect to the node coordinates and v (w = v^2), built in chunks of nodes so that the complex-step arrays stay small"""
-    n, d = X.shape
-    m = len(B.idx)
-    W = v ** 2
-    J = np.empty((m, n * d + n))
-    chunk = max(1, 4000000 // m)
-    for a in range(0, n, chunk):
-        b = min(n, a + chunk)
-        Xa = X[a:b]
-        J[:, n * d + a:n * d + b] = B(Xa).T * (2 * v[a:b])[None, :]
+def halton(count, d):
+    """the first count points of the Halton sequence in (0, 1)^d (bases 2, 3, 5): deterministic, well spread"""
+    primes = [2, 3, 5][:d]
+    out = np.zeros((count, d))
+    for c, p in enumerate(primes):
+        for i in range(count):
+            f = 1.0
+            x = 0.0
+            j = i + 1
+            while j > 0:
+                f /= p
+                x += f * (j % p)
+                j //= p
+            out[i, c] = x
+    return out
+
+
+def probe_points(domain, count, d):
+    """deterministic points well inside the domain (Halton points; for simplices mapped by stick breaking)"""
+    H = halton(count, d)
+    if domain in ("triangle", "tetra"):
+        Y = np.zeros_like(H)
+        rest = np.ones(count)
+        for a in range(d):
+            Y[:, a] = rest * (0.05 + 0.85 * H[:, a]) / (d - a + 1)
+            rest = rest - Y[:, a]
+        return Y
+    return 0.9 * (2 * H - 1)
+
+
+def linear_part(f, d):
+    """the affine map f(x) = L x + t of a symmetry: (L, t)"""
+    t = f(np.zeros((1, d)))[0]
+    L = (f(np.eye(d)) - t[None, :]).T
+    return L, t
+
+
+class Reduced:
+    """the moment system restricted to rules with the symmetry group G of the rule.
+    Unknowns: per orbit the coordinates of one representative node inside the fixed space of its stabiliser and one v (w = v^2 for every node of the orbit); every other node of the orbit is
+    the image of the representative under a fixed group element, so every rule of the parametrisation is exactly symmetric.  A parameter is scaled by the square root of the orbit size, so that its
+    Euclidean length is (for isometries exactly, otherwise nearly) the length of the motion of all nodes of the orbit.
+    Equations: the moments of an orthonormal basis of the G-invariant polynomials (the composition with a symmetry is an orthogonal map on every block of the orthonormal basis of one total degree,
+    so its fixed space per block is found from the averages over G of the basis at deterministic probe points by a singular value decomposition).  For a symmetric rule the full residual lies in
+    this space and has the same Euclidean norm; the Jacobian needs only the representative nodes, so it has about M / |G| rows and (d + 1) N / |G| columns instead of M x (d + 1) N."""
+
+    def __init__(self, domain, B, X, W, group):
+        n, d = X.shape
+        self.domain = domain
+        self.B = B
+        self.n = n
+        self.d = d
+        self.group = group
+        self.maps = [linear_part(f, d) for f, _ in group]
+        perms = np.array([idx for _, idx in group])
+        # orbits: representative = smallest index; member j is reached from the representative by the first group element that maps it there
+        rep_of = -np.ones(n, dtype=int)
+        self.gidx = np.zeros(n, dtype=int)
+        reps = []
+        for i in range(n):
+            if rep_of[i] >= 0:
+                continue
+            k = len(reps)
+            reps.append(i)
+            for gi in range(len(group)):
+                j = int(perms[gi, i])
+                if rep_of[j] < 0:
+                    rep_of[j] = k
+                    self.gidx[j] = gi
+        self.orbit = rep_of
+        self.reps = np.array(reps)
+        self.size = np.bincount(rep_of).astype(float)
+        self.scale = np.sqrt(self.size)
+        no = len(reps)
+        # tangent space of every representative: fixed space of the linear parts of its stabiliser, orthonormal basis U; base point = the mean of the images of the node under the stabiliser
+        self.U = []
+        base = np.zeros((no, d))
+        for k, r in enumerate(reps):
+            stab = [gi for gi in range(len(group)) if perms[gi, r] == r]
+            P = sum(self.maps[gi][0] for gi in stab) / len(stab)
+            u, s, _ = np.linalg.svd(P)
+            self.U.append(u[:, :int((s > 0.5).sum())])
+            base[k] = np.mean([group[gi][0](X[r:r + 1])[0] for gi in stab], axis=0)
+        self.base = base
+        self.offs = np.cumsum([0] + [U.shape[1] for U in self.U])
+        self.ncoord = int(self.offs[-1])
+        self.nvar = self.ncoord + no
+        self.coord_index = np.concatenate([np.full(U.shape[1], k) for k, U in enumerate(self.U)]).astype(int)
+        # the members per group element, for expanding the representatives to all nodes
+        self.by_g = [np.flatnonzero(self.gidx == gi) for gi in range(len(group))]
+        # the invariant basis: per block of total degree, an orthonormal basis of the fixed space
+        deg = np.array([sum(t) for t in B.idx])
+        self.blocks = []
+        G = len(group)
+        if G == 1:
+            self.blocks.append((np.arange(len(deg)), None))
+        else:
+            dims = [int((deg == k).sum()) for k in range(B.n + 1)]
+            count = 2 * int(np.ceil(max(dims) / G)) + 32
+            Y = probe_points(domain, count, d)
+            A = sum(B(f(Y)) for f, _ in group) / G
+            for k in range(B.n + 1):
+                cols = np.flatnonzero(deg == k)
+                _, s, Vt = np.linalg.svd(A[:, cols], full_matrices=False)
+                rank = int((s > 1e-9 * s[0]).sum())
+                if rank == len(s) and len(s) < len(cols):
+                    raise RuntimeError("too few probe points for the invariant basis of degree %d" % k)
+                self.blocks.append((cols, Vt[:rank]))
+        self.neq = sum(len(c) if Q is None else Q.shape[0] for c, Q in self.blocks)
+
+    def reduce(self, r):
+        """coefficients of a full moment vector in the invariant basis"""
+        return np.concatenate([r[c] if Q is None else Q @ r[c] for c, Q in self.blocks])
+
+    def to_invariant(self, Phi):
+        """values of the invariant basis from values of the full basis (rows = points)"""
+        return np.concatenate([Phi[:, c] if Q is None else Phi[:, c] @ Q.T for c, Q in self.blocks], axis=1)
+
+    def start(self, W):
+        """parameters of the representatives (base points, root of the mean weight of the orbit)"""
+        v = np.sqrt(np.bincount(self.orbit, weights=W) / self.size)
+        return np.concatenate([np.zeros(self.ncoord), v * self.scale])
+
+    def reps_of(self, q):
+        no = len(self.reps)
+        xr = self.base.copy()
+        a = q[:self.ncoord] / self.scale[self.coord_index]
+        for k in range(no):
+            if self.offs[k + 1] > self.offs[k]:
+                xr[k] = xr[k] + self.U[k] @ a[self.offs[k]:self.offs[k + 1]]
+        vr = q[self.ncoord:] / self.scale
+        return xr, vr
+
+    def expand(self, q):
+        """all nodes and v of the rule with parameters q"""
+        xr, vr = self.reps_of(q)
+        X = np.empty((self.n, self.d))
+        for gi, mem in enumerate(self.by_g):
+            if len(mem):
+                X[mem] = self.group[gi][0](xr[self.orbit[mem]])
+        return X, vr[self.orbit]
+
+    def residual(self, q):
+        X, v = self.expand(q)
+        return self.reduce(C.residual(self.B, X, v ** 2))
+
+    def jacobian(self, q):
+        """Jacobian of the invariant moments with respect to q, from the representatives only"""
+        xr, vr = self.reps_of(q)
+        no, d = xr.shape
+        J = np.empty((self.neq, self.nvar))
+        wr = self.size * vr ** 2
+        J[:, self.ncoord:] = (self.to_invariant(self.B(xr)) * (2 * self.size * vr / self.scale)[:, None]).T
+        D = []
         for c in range(d):
-            Xc = Xa.astype(complex)
+            Xc = xr.astype(complex)
             Xc[:, c] += 1e-30j
-            J[:, d * a + c:d * b:d] = (B(Xc).imag / 1e-30 * W[a:b, None]).T
-    return J
+            D.append(self.to_invariant(self.B(Xc).imag / 1e-30))
+        for k in range(no):
+            U = self.U[k]
+            for e in range(U.shape[1]):
+                col = sum(D[c][k] * U[c, e] for c in range(d))
+                J[:, self.offs[k] + e] = col * (wr[k] / self.scale[k])
+        return J
+
+    def gradient(self, gx, gv):
+        """gradient with respect to q of a function with gradient gx (nodes) and gv (v of every node)"""
+        no = len(self.reps)
+        # derivative of node j with respect to the representative: the linear part of its group element
+        gr = np.zeros((no, self.d))
+        for gi, mem in enumerate(self.by_g):
+            if len(mem):
+                np.add.at(gr, self.orbit[mem], gx[mem] @ self.maps[gi][0])
+        out = np.empty(self.nvar)
+        for k in range(no):
+            if self.offs[k + 1] > self.offs[k]:
+                out[self.offs[k]:self.offs[k + 1]] = (gr[k] @ self.U[k]) / self.scale[k]
+        out[self.ncoord:] = np.bincount(self.orbit, weights=gv) / self.scale
+        return out
 
 
 class Linear:
@@ -172,38 +339,52 @@ class Linear:
         return -lsmr(self.op, r, atol=1e-14, btol=1e-14, conlim=1e10, maxiter=self.lsmr_iter)[0]
 
 
-def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, time_limit=1800.0, dense_limit=600, gram_limit=12000, lsmr_iter=3000):
-    B = C.Basis(domain, degree, check_ortho=False)
-    n, d = X.shape
+def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, time_limit=1800.0, dense_limit=600, gram_limit=12000, lsmr_iter=3000, B=None, log=None):
+    if B is None:
+        B = C.Basis(domain, degree, check_ortho=False)
     group = rule_group(domain, X, W)
-    v = np.sqrt(W)
     s0 = float(np.sum(W ** 2))
-
-    def res(Xq, vq):
-        return C.residual(B, Xq, vq ** 2)
-
-    def jac(Xq, vq):
-        return build_jac(B, Xq, vq)
 
     def objective(Xq, vq):
         return float(np.sum(vq ** 4)) / s0 + lam * penalty(domain, Xq, tau)[0]
 
     t0 = time.time()
-    f_start = objective(X, v)
+    f_start = objective(X, np.sqrt(W))
     total_iters = 0
 
-    def descend(X, v, group):
+    def say(text):
+        if log is not None:
+            log("%7.1f s  %s" % (time.time() - t0, text))
+
+    def correct(R, q, lin=None, steps=4):
+        """Gauss-Newton corrections onto the solution manifold (minimum norm steps)"""
+        for _ in range(steps):
+            if lin is None:
+                step_lin = Linear(R.jacobian(q), dense_limit, gram_limit, lsmr_iter)
+            else:
+                step_lin = lin
+            q = q + step_lin.solve(R.residual(q))
+        return q
+
+    def full_ok(R, q):
+        Xq, vq = R.expand(q)
+        r = float(np.linalg.norm(C.residual(B, Xq, vq ** 2)))
+        return Xq, vq, r
+
+    def descend(R, q):
+        X, v = R.expand(q)
         fval = objective(X, v)
         step = 1.0
         stall = 0
         iters = 0
         for it in range(max_iter):
             if time.time() - t0 > time_limit:
+                say("time limit")
                 break
             iters = it + 1
-            lin = Linear(jac(X, v), dense_limit, gram_limit, lsmr_iter)
+            lin = Linear(R.jacobian(q), dense_limit, gram_limit, lsmr_iter)
             gx = lam * penalty(domain, X, tau)[1]
-            g = np.concatenate([gx.reshape(-1), 4 * v ** 3 / s0])
+            g = R.gradient(gx, 4 * v ** 3 / s0)
             direction = -lin.project(g)
             gnorm = float(np.linalg.norm(direction))
             if gnorm < 1e-12:
@@ -211,16 +392,9 @@ def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, tim
             direction = direction / gnorm
             accepted = False
             for _ in range(40):
-                q = np.concatenate([X.reshape(-1), v]) + step * direction * min(1.0, 1e3 * gnorm + 0.05)
-                Xq = q[:n * d].reshape(n, d)
-                vq = q[n * d:]
-                for _ in range(4):
-                    dq = lin.solve(res(Xq, vq))
-                    Xq = Xq + dq[:n * d].reshape(n, d)
-                    vq = vq + dq[n * d:]
-                Xq, Wq = symmetrize(Xq, vq ** 2, group) if group else (Xq, vq ** 2)
-                vq = np.sqrt(np.clip(Wq, 0.0, None))
-                r_new = float(np.linalg.norm(res(Xq, vq)))
+                qq = q + step * direction * min(1.0, 1e3 * gnorm + 0.05)
+                qq = correct(R, qq, lin)
+                Xq, vq, r_new = full_ok(R, qq)
                 f_new = objective(Xq, vq)
                 ok = r_new < 1e-13 and f_new < fval and np.isfinite(f_new) and vq.min() > 0
                 if ok and inside:
@@ -232,37 +406,45 @@ def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, tim
             if not accepted:
                 break
             gain = fval - f_new
-            X, v, fval = Xq, vq, f_new
+            q, X, v, fval = qq, Xq, vq, f_new
+            say("step %d: f %.8f, sum w^2 %.8f, distance to the boundary %.3e" % (iters, fval, float(np.sum(v ** 4)), inside_margin(domain, X)))
             step = min(step * 1.5, 1.0)
             stall = stall + 1 if gain < 1e-10 * abs(fval) else 0
             if stall >= 4:
                 break
-        return X, v, fval, iters
+        return q, X, v, fval, iters
 
-    X, v, fval, iters = descend(X, v, group)
-    total_iters += iters
+    R = Reduced(domain, B, X, W, group)
+    say("symmetry group of order %d, %d orbits, %d unknowns, %d invariant equations" % (len(group), len(R.reps), R.nvar, R.neq))
+    q = correct(R, R.start(W), steps=3)
+    Xq, vq, r0 = full_ok(R, q)
+    say("exactly symmetric start, residual %.1e" % r0)
+    if r0 < 1e-13 and vq.min() > 0 and (not inside or inside_margin(domain, Xq) > 1e-12):
+        q, X, v, fval, iters = descend(R, q)
+        total_iters += iters
+    else:
+        v = np.sqrt(W)
+        fval = f_start
     # the minimum often has more symmetry than the start: when the nodes are within 1e-4 of a larger group, make them exactly symmetric, correct onto the solution manifold and go on
     for _ in range(3):
+        if total_iters == 0:
+            break
         bigger = rule_group(domain, X, v ** 2, tol=1e-4)
         if len(bigger) <= len(group):
             break
         Xs, Ws = symmetrize(X, v ** 2, bigger)
-        vs = np.sqrt(np.clip(Ws, 0.0, None))
-        for _ in range(8):
-            dq = Linear(jac(Xs, vs), dense_limit, gram_limit, lsmr_iter).solve(res(Xs, vs))
-            Xs = Xs + dq[:n * d].reshape(n, d)
-            vs = vs + dq[n * d:]
-            Xs, Ws = symmetrize(Xs, vs ** 2, bigger)
-            vs = np.sqrt(np.clip(Ws, 0.0, None))
-        f_s = objective(Xs, vs)
-        ok = float(np.linalg.norm(res(Xs, vs))) < 1e-13 and f_s <= fval + 1e-6 * abs(fval) and vs.min() > 0 and bool(rule_group(domain, Xs, vs ** 2, tol=1e-9))
+        Rb = Reduced(domain, B, Xs, Ws, bigger)
+        qb = correct(Rb, Rb.start(Ws), steps=8)
+        Xb, vb, rb = full_ok(Rb, qb)
+        f_s = objective(Xb, vb)
+        ok = rb < 1e-13 and f_s <= fval + 1e-6 * abs(fval) and vb.min() > 0 and len(rule_group(domain, Xb, vb ** 2, tol=1e-9)) >= len(bigger)
         if ok and inside:
-            ok = inside_margin(domain, Xs) > 1e-12
+            ok = inside_margin(domain, Xb) > 1e-12
         if not ok:
             break
-        group = rule_group(domain, Xs, vs ** 2, tol=1e-9)
-        X, v, fval = Xs, vs, f_s
-        X, v, fval, iters = descend(X, v, group)
+        group = bigger
+        say("larger symmetry group of order %d" % len(group))
+        qb, X, v, fval, iters = descend(Rb, qb)
         total_iters += iters
     W = v ** 2
     return X, W, f_start, fval, len(group), total_iters
@@ -274,7 +456,8 @@ def main():
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--lambda", dest="lam", type=float, default=0.05, help="weight of the penalty for nodes outside, in units of the starting sum of w^2")
     ap.add_argument("--tau", type=float, default=0.1, help="length scale of the penalty exp(a / tau) - 1 - a / tau, a the barycentric distance outside a face")
-    ap.add_argument("--max-vars", type=int, default=40000, help="skip rules with more unknowns than this (the dense Jacobian needs (equations x unknowns) x 8 bytes)")
+    ap.add_argument("--max-vars", type=int, default=40000, help="skip rules with more unknowns than this after the symmetry reduction (about (d + 1) N / |G|; the dense Jacobian needs (equations x unknowns) x 8 bytes)")
+    ap.add_argument("--verbose", action="store_true", help="print the progress of the descent")
     ap.add_argument("--dense-limit", type=int, default=600, help="systems with at most this many equations or unknowns (the smaller of the two) use the singular value decomposition")
     ap.add_argument("--gram-limit", type=int, default=12000, help="systems up to this size use a Cholesky factorisation of J J^T or J^T J (memory: size squared x 8 bytes), larger ones LSMR")
     ap.add_argument("--lsmr-iter", type=int, default=3000, help="iteration limit of every LSMR solve")
@@ -288,13 +471,15 @@ def main():
     X = np.array(rule["nodes"], float)
     W = np.array(rule["weights"], float)
     n, d = X.shape
-    if (d + 1) * n > a.max_vars:
-        print("%s: %d unknowns, skipped" % (rule["id"], (d + 1) * n))
+    unknowns = (d + 1) * n // len(rule_group(domain, X, W))
+    if unknowns > a.max_vars:
+        print("%s: about %d unknowns after the symmetry reduction, skipped" % (rule["id"], unknowns))
         return
     inside = rule.get("quality") == "PI"
     m0 = inside_margin(domain, X)
-    X1, W1, f0, f1, ng, iters = minimise(domain, rule["degree"], X, W, inside, a.lam, a.tau, a.max_iter, a.time_limit, a.dense_limit, a.gram_limit, a.lsmr_iter)
     B = C.Basis(domain, rule["degree"], check_ortho=False)
+    log = (lambda text: print(text, flush=True)) if a.verbose else None
+    X1, W1, f0, f1, ng, iters = minimise(domain, rule["degree"], X, W, inside, a.lam, a.tau, a.max_iter, a.time_limit, a.dense_limit, a.gram_limit, a.lsmr_iter, B=B, log=log)
     r1 = float(np.max(np.abs(C.residual(B, X1, W1))))
     m1 = inside_margin(domain, X1)
     out0 = int((face_distances(domain, X).min(axis=1) < 0).sum())
