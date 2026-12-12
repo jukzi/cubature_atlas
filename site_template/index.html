@@ -634,10 +634,12 @@ function selectLiterature(n,columns,rules,sourceRefs,refs){
 Object.keys(DOM).forEach(function(k){var cs=DOM[k].cols,columns=cs.filter(function(c){return c.k!=='out';}),rules=LIT[k]||[];
   if(!columns.length&&!rules.length)return;
   var arr=[],src=[],sya=[],symRefs=[],selected=[];
+  var own=[];
   for(var n=1;n<=MAXN;n++){var b=selectLiterature(n,columns,rules,ATLAS_SRCREF,ATLAS.refs);
+    own.push(selectLiterature(n,columns,rules.filter(function(r){return r.deg===n;}),ATLAS_SRCREF,ATLAS.refs).n);
     arr.push(b.n);src.push(b.refs);sya.push(b.sym);symRefs.push(b.symRefs);selected.push(b.rule);}
   DOM[k].cols=cs.filter(function(c){return c.k==='out';});
-  DOM[k].cols.push({k:'lit',a:'e-lit',refs:[],arr:arr,src:src,sym:sya,symRefs:symRefs,rules:selected});
+  DOM[k].cols.push({k:'lit',a:'e-lit',refs:[],arr:arr,own:own,src:src,sym:sya,symRefs:symRefs,rules:selected});
   /* the table also covers the degrees for which only a published rule is known (no N_PI yet) */
   var lm=0;arr.forEach(function(v,i){if(v!=null)lm=i+1;});DOM[k].maxpi=DOM[k].maxn;if(lm>DOM[k].maxn)DOM[k].maxn=lm;});
 DOM.interval.maxn=Math.max(DOM.interval.maxn,200);
@@ -664,7 +666,9 @@ function symEl(par,key,x,y,r,hollow){var s=SERSYM[key],c='var('+(key==='noise'?'
   if(s==='cross'||s==='plus')return el('path',{d:symD(s,x,y,r),fill:'none',stroke:c,'stroke-width':0.9},par);
   return el('path',{d:symD(s,x,y,r),fill:hollow?'var(--surface)':c,stroke:c,'stroke-width':0.6},par);}
 function legSvg(key,color,w,dash){var c='var('+color+')',h='<svg viewBox="0 0 30 12"><line x1="0" y1="6" x2="30" y2="6" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>',s=SERSYM[key],tmp=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  [15].forEach(function(x){symEl(tmp,key,x,6,3,false);});h+=tmp.innerHTML;return h+'</svg>';}
+  if(!NO_RULE[key])symEl(tmp,key,15,6,3,false);h+=tmp.innerHTML;return h+'</svg>';}
+/* Z (counting value) and L (lower bound) are numbers, not rules: they are drawn as lines without markers. */
+var NO_RULE={abz:1,low:1};
 function legEntries(svg,entries,x,y0,anchorEnd){var tmp=[],mw=0;
   /* Translucent background so that the legend stays readable over the curves. */
   var bg=el('rect',{rx:4,fill:'var(--surface)','fill-opacity':.85,stroke:'none'},svg);entries.forEach(function(e,i){var tx=el('text',{x:0,y:y0+i*18,style:'fill:var(--ink);font-weight:500'},svg);tx.textContent=e.label;var bw=0;try{bw=tx.getBBox().width;}catch(_){}if(!bw)bw=e.label.length*7;mw=Math.max(mw,bw);tmp.push([tx,bw]);});
@@ -709,6 +713,19 @@ function colsOf(dom){return DOM[dom].cols;}
 function seriesOf(dom,k){var d=DOM[dom],out=[];for(var n=1;n<=MX(dom);n++){var v;
   if(k==='lob')v=Math.max(2,Math.ceil((n+3)/2));else if(k==='cc'||k==='nc')v=symN(n);else if(isF(k)){var fr=famRule(k,dom,n);v=fr?fr.n:null;}else if(k==='found')v=foundN(dom,n);else if(k==='abz'||k==='low'||k==='gauss')v=d[k][n-1];
   else{var c=d.cols.filter(function(x){return x.k===k;})[0];v=c?c.arr[n-1]:null;}out.push(v);}return out;}
+/* Figure B: only rules of exactly degree n; no counts carried over from a rule of higher degree. */
+function ownSeriesOf(dom,k){if(dom==='interval')return seriesOf(dom,k);
+  var base=k==='found'||k==='out'||k==='lit'||isF(k)?null:seriesOf(dom,k),lit=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0],out=[];
+  for(var n=1;n<=MX(dom);n++){var v=null;
+    if(base)v=base[n-1];
+    else if(k==='found'){var r=DATA[dom][n];v=r&&r.rdeg===n?r.n:null;}
+    else if(k==='out'){var o=OUTR[dom]&&OUTR[dom][n];v=o&&o.rdeg===n?o.n:null;}
+    else if(k==='lit')v=lit&&lit.own?lit.own[n-1]:null;
+    else (famOf(k).f.rules[dom]||[]).forEach(function(x){if(x.deg===n&&(v==null||x.n<v))v=x.n;});
+    out.push(v);}
+  /* as in the table: a rule beaten by a rule of higher degree with fewer nodes is not shown */
+  var best=seriesOf(dom,k);out.forEach(function(v,i){if(v!=null&&best[i]!=null&&best[i]<v)out[i]=null;});
+  return out;}
 function allKeys(dom){var fx=FAMX.filter(function(x){return famHas(x.k,dom);}).map(function(x){return x.k;});if(dom==='interval')return ['gauss','lob','cc','nc'].concat(fx);return ['found','abz','low','gauss'].concat(DOM[dom].cols.map(function(c){return c.k;})).concat(fx);}
 function legLabel(k){if(isF(k))return famOf(k).f.name[LANG];if(st.dom==='interval')return t({gauss:'srcGaussL',lob:'srcLobB',cc:'srcCcB',nc:'srcNcB'}[k]);return t('leg'+k.charAt(0).toUpperCase()+k.slice(1));}
 function colLabel(k){return t('col'+k.charAt(0).toUpperCase()+k.slice(1));}
@@ -916,6 +933,8 @@ function efficiencyCounts(k){if(st.dom==='interval')return seriesOf(st.dom,k);
     if(r.deg<1||r.deg>counts.length)return;
     if(counts[r.deg-1]==null||r.n<counts[r.deg-1])counts[r.deg-1]=r.n;
   });
+  // As in the table: drop a rule beaten by a rule of higher degree with fewer nodes.
+  for(var i=counts.length-1,best=Infinity;i>=0;i--){var c=counts[i];if(c!=null&&best<c)counts[i]=null;if(c!=null)best=Math.min(best,c);}
   return counts;
 }
 function chartLabel(k){return EFF_FAMILIES[k]?escA(EFF_FAMILIES[k].short[LANG]):legLabel(k);}
@@ -972,7 +991,7 @@ function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF'
   function label(x,precision){return eff?dec(x,precision)+'%':rel?dec(x,precision):fmt(x);}
   (eff?efficiencyKeys():allKeys(st.dom)).forEach(function(k){
     if(st.hide[k])return;
-    var counts=eff?efficiencyCounts(k):seriesOf(st.dom,k);
+    var counts=eff?efficiencyCounts(k):ownSeriesOf(st.dom,k);
     data.push({k:k,counts:counts,v:counts.map(value)});
   });
   var mx=0,mn=rel?1e9:0,others=data.filter(function(o){return o.k!=='gauss';}),scaleOn=eff?data:others.length?others:data;
@@ -994,11 +1013,12 @@ function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF'
     var runs=[],cur=[];pts.forEach(function(p){if(eff&&cur.length&&p[2]!==cur[cur.length-1][2]+1){runs.push(cur);cur=[];}cur.push(p);});runs.push(cur);
     runs.forEach(function(run){if(run.length<2)return;
       el('polyline',{points:run.map(function(p){return p[0]+','+p[1];}).join(' '),fill:'none',stroke:'var('+SERCOL[o.k]+')','stroke-width':w[0],'stroke-dasharray':w[1],'stroke-linejoin':'round'},gr);});
+    if(!eff&&NO_RULE[o.k])return;
     pts.forEach(function(p){
       symEl(gr,o.k,p[0],p[1],o.k==='found'?3.2:2.8,false);
     });});
   for(var n2=1;n2<=MX();n2++){(function(nn){var r=el('rect',{x:X(nn)-pw/(2*(MX()-1)),y:m.t,width:pw/(MX()-1),height:ph,fill:'transparent',style:'cursor:pointer'},svg);r.onclick=function(){setDeg(nn);};})(n2);}
-  var selk=st.dom==='interval'?st.src:'found',fo=seriesOf(st.dom,selk)[st.n-1];
+  var selk=st.dom==='interval'?st.src:'found',fo=ownSeriesOf(st.dom,selk)[st.n-1];
   if(!eff&&fo!=null&&!st.hide[selk]){var val=value(fo,st.n-1),right=X(st.n)>W-170;var lt=el('text',{x:right?X(st.n)-10:X(st.n)+10,y:Y(val)-10,'text-anchor':right?'end':'start',style:'fill:var(--ink);font-weight:500'},svg);lt.textContent='n='+st.n+': '+label(val,2);}
   svg.onpointermove=function(e){if(!tip||!box||e.pointerType==='touch')return;
     var sr=svg.getBoundingClientRect(),br=box.getBoundingClientRect();if(!sr.width)return;
