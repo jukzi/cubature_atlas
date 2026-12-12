@@ -909,20 +909,26 @@ def _exact_integrals(dom, idx):
         return [Fraction(2 ** d) if sum(a) == 0 else Fraction(0) for a in idx]
     n = max(sum(a) for a in idx)
     big = math.factorial(n + d)
-    fact = [math.factorial(j) for j in range(n + 1)]
-    coef = [shifted_legendre_coeffs(k) for k in range(n + 1)]
-    out = []
-    for a in idx:
-        tot = 0
-        for js in product(*[range(k + 1) for k in a]):
-            c = 1
-            num = 1
-            for k, j in zip(a, js):
-                c *= coef[k][j]
-                num *= fact[j]
-            tot += c * num * (big // math.factorial(sum(js) + d))
-        out.append(Fraction(tot, big))
-    return out
+    # A monomial integrates to prod(j!) / (sum(j) + d)!. Fold j! into
+    # each Legendre coefficient and contract one coordinate at a time.
+    # A suffix depends on earlier exponents only through their sum. Sorting
+    # exploits simplex symmetry and leaves the shortest sum on the outside.
+    from functools import lru_cache
+
+    weights = [[c * math.factorial(j) for j, c in enumerate(shifted_legendre_coeffs(k))]
+               for k in range(n + 1)]
+    denominators = [big // math.factorial(t + d) for t in range(n + 1)]
+
+    @lru_cache(maxsize=None)
+    def contract(degrees, offset):
+        if not degrees:
+            return denominators[offset]
+        rest = degrees[1:]
+        return sum(w * contract(rest, offset + j) for j, w in enumerate(weights[degrees[0]]))
+
+    result = [Fraction(contract(tuple(sorted(a)), 0), big) for a in idx]
+    contract.cache_clear()
+    return result
 
 
 # ---------------------------------------------------------------- parametrisation of a rule

@@ -66,3 +66,22 @@ class TetraEnclosures(unittest.TestCase):
                 scalar = vr.homog_jacobi_box(alpha, a, unit, 8)
                 for order, values in batch.items():
                     np.testing.assert_array_equal(np.array(values)[:, :, row], scalar[order])
+
+
+class SimplexIntegrals(unittest.TestCase):
+    def test_exact_contraction_matches_monomials(self):
+        import math
+        from itertools import product
+        from fractions import Fraction
+
+        for domain, dim in (("tetra", 3), ("triangle", 2)):
+            idx = vr.full_indices(dim, 7)
+            expected = []
+            for a in idx:
+                coeffs = [vr.shifted_legendre_coeffs(k) for k in a]
+                total = Fraction()
+                for js in product(*(range(k + 1) for k in a)):
+                    num = math.prod(c[j] * math.factorial(j) for c, j in zip(coeffs, js))
+                    total += Fraction(num, math.factorial(sum(js) + dim))
+                expected.append(total)
+            self.assertEqual(vr._exact_integrals(domain, idx), expected)
