@@ -732,32 +732,33 @@ def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
     Pch = [f[4] for f in facs]
     Pchh = [f[5] for f in facs]
 
-    def others(excl):
-        v = 1.0
-        for e in range(nf):
-            if e not in excl:
-                v = v * P0[e]
-        return v
-
+    # For two or three factors the product excluding a pair is either
+    # one or the remaining factor. Reuse it without copying the whole block.
+    single = [math.prod(P0[e] for e in range(nf) if e != f) for f in range(nf)]
+    pair = {(f, g): P0[3 - f - g] if nf == 3 else 1.0
+            for f in range(nf) for g in range(nf) if f != g}
     R2 = 0.0
     for f in range(nf):
-        R2 = R2 + P2[f] * others({f})
+        R2 = R2 + P2[f] * single[f]
         for g in range(nf):
             if g != f:
-                R2 = R2 + P1[f] * P1[g] * others({f, g})
+                R2 = R2 + P1[f] * P1[g] * pair[f, g]
     R3 = []
     for c in range(d):
         t = 0.0
         for f in range(nf):
-            t = t + Pchh[f][c] * others({f})
+            # Tetrahedral factor f depends only on coordinates f through 2.
+            if dom == "tetra" and f > c:
+                continue
+            t = t + Pchh[f][c] * single[f]
             for g in range(nf):
                 if g == f:
                     continue
-                t = t + 2 * Pch[f][c] * P1[g] * others({f, g})
-                t = t + Pc[f][c] * P2[g] * others({f, g})
+                t = t + 2 * Pch[f][c] * P1[g] * pair[f, g]
+                t = t + Pc[f][c] * P2[g] * pair[f, g]
                 for k in range(nf):
                     if k != f and k != g:
-                        t = t + Pc[f][c] * P1[g] * P1[k] * others({f, g, k})
+                        t = t + Pc[f][c] * P1[g] * P1[k]
         R3.append(up(t * (1 + 64 * U)))
     return up(R2 * (1 + 64 * U)), R3
 
@@ -799,9 +800,10 @@ def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
         hr = iv_m(h, r)
         val = iv_m(qh, r)
         qmS = iv_sub(qA, qS)
+        common = iv_m(qmS, hr)
         g = [iv_m(iv_2(qA), hr),
-             iv_add(iv_m(qmS, hr), iv_m(iv_m(q, iv_2(hA)), r)),
-             iv_add(iv_add(iv_m(qmS, hr), iv_m(iv_m(q, iv_sub(hA, hS)), r)), iv_m(qh, rd))]
+             iv_add(common, iv_m(iv_m(q, iv_2(hA)), r)),
+             iv_add(iv_add(common, iv_m(iv_m(q, iv_sub(hA, hS)), r)), iv_m(qh, rd))]
     # boxes: second-order Taylor form around the centre with the exact gradient and Hessian at the centre;
     # the remainder uses interval enclosures of the third derivatives over the boxes
     rad = cr.sum(axis=1)
@@ -846,6 +848,8 @@ def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
         for c in range(d):
             hb = 0.0
             for f in range(nf):
+                if dom == "tetra" and f > c:
+                    continue
                 other = 1.0
                 for e in range(nf):
                     if e != f:
@@ -1728,13 +1732,13 @@ def stored_residual(par, n, u, ru, exact):
     w0, wr, c0, cr = par.points(u, ru)
     npts = c0.shape[0]
     tabs = basis_tables(par, n, c0, cr)
-    # per coordinate: midpoint and radius of P_k over the node boxes, shape (n + 1, points)
+    # Per coordinate, store the midpoint and its absolute value plus the radius.
     tm = []
-    tr = []
+    magnitude = []
     for c in range(d):
         m, r = to_midrad(tabs[c][0], tabs[c][1])
         tm.append(m)
-        tr.append(r)
+        magnitude.append(np.abs(m) + r)
     A = np.array(par.idx, dtype=int)
     M = len(A)
     fm = np.empty(M)
@@ -1758,11 +1762,12 @@ def stored_residual(par, n, u, ru, exact):
 
     for b0 in range(0, M, rows):
         Ab = A[b0:b0 + rows]
+        # Advanced indexing gives private copies for the in-place products.
         Bm = tm[0][Ab[:, 0]]
-        Ba = np.abs(Bm) + tr[0][Ab[:, 0]]
+        Ba = magnitude[0][Ab[:, 0]]
         for c in range(1, d):
-            Bm = Bm * tm[c][Ab[:, c]]
-            Ba = Ba * (np.abs(tm[c][Ab[:, c]]) + tr[c][Ab[:, c]])
+            Bm *= tm[c][Ab[:, c]]
+            Ba *= magnitude[c][Ab[:, c]]
         # |phi - Bm| <= (prod (|m_c| + r_c) - prod |m_c|) + gamma(d) prod |m_c|, and prod |m_c| >= |Bm| (1 - gamma(d));
         # so |phi - Bm| <= Ba - |Bm| (1 - gamma(d))^2 <= Ba - |Bm| (1 - 3 gamma(d + 2)), where Ba is the product
         # of (|m_c| + r_c) computed in floats and rounded up by the factor 1 + gamma(d + 2) and one step
@@ -1771,8 +1776,9 @@ def stored_residual(par, n, u, ru, exact):
         s = blocked(Bm, w0)
         # rounding of the products Bm w0 and their sums, radii of the values and of the weights; the sums of
         # nonnegative terms below are themselves rounded by at most the factor 1 + gamma(points + 2)
-        absum = np.abs(Bm) @ wa[:npts]
-        rad = gk * absum + Br @ (wa[:npts] + wr[:npts]) + np.abs(Bm) @ wr[:npts]
+        np.abs(Bm, out=Bm)
+        absum = Bm @ wa[:npts]
+        rad = gk * absum + Br @ (wa[:npts] + wr[:npts]) + Bm @ wr[:npts]
         fm[b0:b0 + len(Ab)] = s
         fr[b0:b0 + len(Ab)] = up(rad * (1 + 2 * gs) + M * TINY)
     elo = np.array([frac_lo(q) for q in exact])
