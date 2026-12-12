@@ -160,3 +160,21 @@ class ParallelEnclosures(unittest.TestCase):
         self.assertEqual([(s, e) for s, e, _ in parallel], [(0, 128), (128, 137)])
         for (_, _, (values, grads)), (_, _, (other, other_grads)) in zip(serial, parallel):
             np.testing.assert_array_equal([values] + grads, [other] + other_grads)
+
+
+class NodeDeviation(unittest.TestCase):
+    def test_outside_window_can_be_closer(self):
+        points = [[0.0, 0.8], [0.2, 0.0], [-0.3, 0.0]]
+        for sign in (-1, 1):
+            X = np.array(points) * sign
+            self.assertEqual(vr.node_deviation(X, np.zeros((1, 2)), 0.1), 0.2)
+
+    def test_matches_full_scan(self):
+        rng = np.random.default_rng(42)
+        for d in (1, 2, 3):
+            X = rng.uniform(-1, 1, (100, d))
+            X[:10, 0] = 0.5
+            for centres in (X, np.nextafter(X, np.inf), rng.uniform(-2, 2, (32, d))):
+                expected = max(np.min(np.max(np.abs(X - c), axis=1)) for c in centres)
+                for tol in (0., 1e-9, 0.2, 4.):
+                    self.assertEqual(vr.node_deviation(X.tolist(), centres, tol), expected)
