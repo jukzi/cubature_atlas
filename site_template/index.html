@@ -1261,7 +1261,22 @@ function syGroup(dom,key){var ck=dom+'|'+key;if(syCache[ck])return syCache[ck];
 function syTiles(cls){var tiles=[];cls.forEach(function(c,ci){if(c.t==='id')return;
   var rk=(c.t==='rot2'||c.t==='half2')?'r2':(c.t==='rot3'?'r3|'+c.ax:null),tl=rk?tiles.find(function(x){return x.rk===rk;}):null;
   if(!tl){tl={rk:rk,cls:[],maps:[],els:[]};tiles.push(tl);}tl.cls.push(c);c.maps.forEach(function(g,i){tl.maps.push(g);tl.els.push(c.els[i]);});});
+  tiles.forEach(syChain);
   return tiles;}
+/* turns about one axis as a chain: the smallest turn R done 1, 2, ..., n-1 times one after the other (all the same way round);
+   way[i] = the turn and the map before it, so the figure draws consecutive arcs */
+function syChain(tl){if(!tl.rk)return;var d=tl.maps[0].length,groups={},order=[];
+  tl.maps.forEach(function(g,i){var k=d===2?'c':syLineKey(syAxisOf(g));if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push([g,tl.els[i]]);});
+  var ang=function(g){return d===2?Math.abs(Math.round(Math.atan2(g[1][0],g[0][0])*180/Math.PI)):syRotAngle(g);};
+  var a=Math.min.apply(null,tl.maps.map(ang)),n=Math.round(360/a);if(n-1<2)return;
+  var maps=[],els=[],way=[];
+  order.forEach(function(k){var R=groups[k].find(function(x){return ang(x[0])===a;}),el=R[1],prev=syEye(d),cur=R[0];
+    for(var j=1;j<n;j++){maps.push(cur);els.push(el);way.push({g:R[0],from:prev});prev=cur;cur=syMul(R[0],cur);}});
+  tl.maps=maps;tl.els=els;tl.way=way;tl.chain={a:a,k:n-1,m:order.length,ax:tl.cls[0].ax};}
+/* caption lines of a figure of maps */
+function syTileLines(tl,d){if(tl.chain){var c=tl.chain,s=t(d===2?'el_chain2':'el_chain3').replace('{k}',c.k).replace('{a}',c.a).replace('{ax}',c.ax?t(c.ax):'');
+    if(c.m>1)s+=' '+t('el_nAxes').replace('{m}',c.m);return [s];}
+  return tl.cls.map(function(c){return c.maps.length+'× '+syClassText(c,d);});}
 /* ---- domain geometry in drawing coordinates ---- */
 function syPolygon(dom){return dom==='square'?[[-1,-1],[1,-1],[1,1],[-1,1]]:SY_TRI.map(function(v){return v.slice();});}
 function syFaces(dom){
@@ -1381,7 +1396,7 @@ function syDraw(fig){var cv=fig.cv,dom=fig.dom,grp=syGroup(dom,fig.key),C=syColo
     els.forEach(function(el){if(!el)return;
       if(el.k==='line'){var ts=syLineClip(dom,el.u),a=Q(ts[0]),b=Q(ts[1]);ctx.save();ctx.strokeStyle=C.mir;ctx.lineWidth=sel?2.2:1.3;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();}
       else if(el.k==='ctr')syCentre(ctx,cx,cy2,el.n,C.rot);});
-    if(sel)sel.maps.forEach(function(g,i){var w=syWay(2,g,q,imgs[i]),P2=w[0].map(Q);syPath(ctx,P2,cols[i]);syHead(ctx,P2,cols[i]);});
+    if(sel)sel.maps.forEach(function(g,i){var wy=sel.way?sel.way[i]:null,w=wy?syWay(2,wy.g,syApply(wy.from,q),imgs[i]):syWay(2,g,q,imgs[i]),P2=w[0].map(Q);syPath(ctx,P2,cols[i]);syHead(ctx,P2,cols[i]);});
     orbit.forEach(function(p,i){if(!i)return;var o=Q(p),k=imgs.findIndex(function(x){return Math.abs(x[0]-p[0])+Math.abs(x[1]-p[1])<1e-9;});syDot(ctx,o.x,o.y,k>=0?5.5:3.5,k>=0?cols[k]:(sel?syRGBA(C.muted,.45):C.img),C.surf);});
     var o0=Q(q);syDot(ctx,o0.x,o0.y,6.5,C.acc,C.surf);
     return;}
@@ -1399,7 +1414,7 @@ function syDraw(fig){var cv=fig.cv,dom=fig.dom,grp=syGroup(dom,fig.key),C=syColo
     else if(el.k==='axis'){var ts=syLineClip(dom,el.u),a=Q3(ts[0].map(function(v){return v*1.3;})),b=Q3(ts[1].map(function(v){return v*1.3;}));ctx.save();ctx.strokeStyle=C.rot;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();}
     else if(el.k==='pt')syCentre(ctx,cx3,cy3,2,C.rot);});
   ctx.strokeStyle=C.ink;edges.forEach(function(e){if(!e.front)return;ctx.lineWidth=1.6;var a=Q3(e.a),b=Q3(e.b);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});
-  if(sel)sel.maps.forEach(function(g,i){var w=syWay(3,g,q,imgs[i]),A=w[0].map(Q3),B=w[1].map(Q3);syPath(ctx,A,cols[i]);if(B.length){syPath(ctx,B,cols[i],true);syHead(ctx,B,cols[i]);}else syHead(ctx,A,cols[i]);});
+  if(sel)sel.maps.forEach(function(g,i){var wy=sel.way?sel.way[i]:null,w=wy?syWay(3,wy.g,syApply(wy.from,q),imgs[i]):syWay(3,g,q,imgs[i]),A=w[0].map(Q3),B=w[1].map(Q3);syPath(ctx,A,cols[i]);if(B.length){syPath(ctx,B,cols[i],true);syHead(ctx,B,cols[i]);}else syHead(ctx,A,cols[i]);});
   orbit.map(function(p,i){return {p:p,i:i,w:Q3(p)};}).sort(function(a,b){return a.w.z-b.w.z;}).forEach(function(o){
     var k=imgs.findIndex(function(x){return Math.abs(x[0]-o.p[0])+Math.abs(x[1]-o.p[1])+Math.abs(x[2]-o.p[2])<1e-9;}),f=1+.12*o.w.z;
     if(o.i===0)syDot(ctx,o.w.x,o.w.y,6.5*f,C.acc,C.surf);else if(k>=0)syDot(ctx,o.w.x,o.w.y,5.2*f,cols[k],C.surf);else syDot(ctx,o.w.x,o.w.y,(sel?3:4.2)*f,sel?syRGBA(C.muted,.4):C.img,C.surf);});
@@ -1487,7 +1502,7 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
     var figw=document.createElement('div');figw.className='symfig';
     var single=grp.tiles.length===1;
     figw.append(canvas(single?0:null,d3||DOM[dom].dim===2?260:300,DOM[dom].dim===1?110:260,symLabel(dom,s)));
-    if(single){var sc1=document.createElement('p');sc1.className='symcap';sc1.textContent=(grp.tiles[0].maps.length===1?t('symOnly')+' ':'')+grp.tiles[0].cls.map(function(c){return c.maps.length+'× '+syClassText(c,grp.d);}).join('; ');figw.append(sc1);}
+    if(single){var sc1=document.createElement('p');sc1.className='symcap';sc1.textContent=(grp.tiles[0].maps.length===1?t('symOnly')+' ':'')+syTileLines(grp.tiles[0],grp.d).join('; ');figw.append(sc1);}
     var hint=document.createElement('p');hint.className='sub symhint';hint.textContent=t(d3?'symDrag':'symZoom');figw.append(hint);
     var txt=document.createElement('div');txt.className='symtxt';
     var p1=document.createElement('p');p1.innerHTML=t('symx_'+dom+'_'+k);
@@ -1501,7 +1516,7 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
       var grid=document.createElement('div');grid.className='symmoves';
       grp.tiles.forEach(function(tl,ti){var tile=document.createElement('figure');tile.className='symtile';
         var cap=document.createElement('figcaption'),lab=[];
-        tl.cls.forEach(function(c){var line=document.createElement('div'),n=document.createElement('b'),sp=document.createElement('span');n.textContent=c.maps.length+'× ';sp.textContent=syClassText(c,grp.d);line.append(n,sp);cap.append(line);lab.push(c.maps.length+'× '+syClassText(c,grp.d));});
+        syTileLines(tl,grp.d).forEach(function(x){var line=document.createElement('div');line.textContent=x;cap.append(line);lab.push(x);});
         tile.append(canvas(ti,DOM[dom].dim===1?240:(d3?220:190),DOM[dom].dim===1?110:(d3?220:190),lab.join('; ')),cap);grid.append(tile);});
       card.append(lh,grid);}
     box.append(card);figs.forEach(syDraw);});}
