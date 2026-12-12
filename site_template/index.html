@@ -1688,9 +1688,8 @@ function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;i
   var bins=r.pts.map(distHistBin),out=0,cnt={},mx=0,k,h='',su=shellUnit(st.dom,distN),R=centreEdgeDist(st.dom)/su.u,ph=su.phi;
   bins.forEach(function(b){if(b<0)out+=1;else cnt[b]=(cnt[b]||0)+1;});
   Object.keys(cnt).forEach(function(b){mx=Math.max(mx,cnt[b]);});mx=Math.max(mx,out,1);
-  /* bar k covers C/u from R - k - phi - 0.5 to R - k - phi + 0.5 (R = D_c/u); the axis runs over all bars in full width, so it may start a little before the centre
-     and end a little beyond the edge */
-  var keys=Object.keys(cnt).map(Number),K=keys.length?Math.max.apply(null,keys):0,K0=keys.length?Math.min.apply(null,keys):0,lo=Math.min(0,R-K-ph-.5),hi=Math.max(R,R-K0-ph+.5);
+  /* bar k covers C/u from R - k - phi - 0.5 to R - k - phi + 0.5 (R = D_c/u); the axis runs exactly from the left end of the first bar to the right end of the last bar */
+  var keys=Object.keys(cnt).map(Number),K=keys.length?Math.max.apply(null,keys):0,K0=keys.length?Math.min.apply(null,keys):0,lo=R-K-ph-.5,hi=R-K0-ph+.5;
   var X0=6,X1=294,Y0=24,Y1=68,AE=X1-(out?16:0),sc=(AE-X0)/(hi-lo);
   function cx(c){return X0+(c-lo)*sc;}
   keys.forEach(function(j){var xa=cx(R-j-ph-.5),xb=cx(R-j-ph+.5);h+='<rect class="hhit" data-bin="'+j+'" x="'+xa+'" y="0" width="'+Math.max(1,xb-xa)+'" height="'+Y1+'"/>';});
@@ -1698,7 +1697,8 @@ function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;i
   keys.forEach(function(j){var c=cnt[j],bh=(Y1-Y0)*c/mx,xa=cx(R-j-ph-.5),xb=cx(R-j-ph+.5),bw=xb-xa,gap=bw>3?.5:0;
     h+='<rect class="hbar" data-bin="'+j+'" tabindex="0" role="button" aria-pressed="false" x="'+(xa+gap)+'" y="'+(Y1-bh)+'" width="'+Math.max(.8,bw-2*gap)+'" height="'+bh+'" style="fill:color-mix(in srgb,var(--w1) 70%,var(--w0))"><title>'+c+' · '+t('edgeDistShell').replace('{k}',j)+'</title></rect>'+barCount(xa,bw,Y1-bh,c);});
   if(out){var oh=(Y1-Y0)*out/mx;h+='<rect class="hbar" data-bin="-1" tabindex="0" role="button" aria-pressed="false" x="'+(AE+3)+'" y="'+(Y1-oh)+'" width="12" height="'+oh+'" style="fill:rgb('+NEGD.join(',')+')"><title>'+out+' '+t('edgeDistOut')+'</title></rect>'+barCount(AE+3,12,Y1-oh,out)+'<text x="'+(AE+9)+'" y="82" text-anchor="middle">out</text>';}
-  h+='<line class="ax" x1="'+X0+'" x2="'+AE+'" y1="'+Y1+'" y2="'+Y1+'"/>';
+  /* the base line ends flush with the outer bars (same inset as the gap between bars) */
+  var lg=sc>3?.5:0;h+='<line class="ax" x1="'+(X0+lg)+'" x2="'+(AE-lg)+'" y1="'+Y1+'" y2="'+Y1+'"/>';
   var nbar=K-K0+1,step=nbar>120?10:(nbar>48?5:(nbar>24?2:1));
   /* the bars are numbered from the centre, 0 for the innermost bar, the number centred below its bar */
   for(k=0;k<=K-K0;k+=step){var tx=cx(R-(K-k)-ph);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="middle">'+k+'</text>';}
