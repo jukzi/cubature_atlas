@@ -417,10 +417,11 @@
   "symx_tetra_mirror": "One mirror plane: it swaps two corners and keeps the other two in place.",
   "symx_tetra_c2": "One half turn about an axis through the midpoints of two opposite edges; it swaps the corners in two pairs.",
   "symx_tetra_none": "No symmetry: the nodes can be anywhere.",
-  "symPct": "{p}% of the atlas rules for this domain have this symmetry.",
-  "symPctLow": "Less than 1% of the atlas rules for this domain have this symmetry.",
+  "symPct": "About {p}% of the atlas rules for this domain use this symmetry: degree {g}.",
+  "symPctLow": "Less than 1% of the atlas rules for this domain use this symmetry: degree {g}.",
   "symOnly": "The only map:",
   "symZoom": "Ctrl + wheel or two fingers zoom.",
   "el_chain2": "{k} turns by {a}° about the centre, one after the other",
-  "el_chain3": "{k} turns by {a}° one after the other about an axis {ax}"
+  "el_chain3": "{k} turns by {a}° one after the other about an axis {ax}",
+  "symSave": "What it saves, for example at degree {n}: a rule has to integrate {M} polynomials exactly (one equation each); with this symmetry only {MG} symmetric combinations remain, the other equations hold by themselves. Each node has {u} unknowns (its coordinates and its weight); with this symmetry only one node of each orbit is unknown, so a general orbit of {k} nodes has {u} unknowns instead of {ku}."
 }

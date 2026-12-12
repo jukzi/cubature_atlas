@@ -1436,6 +1436,22 @@ var SY_KEYS={interval:['full','none'],square:['full','chiral','demi','axes','cen
   cube:['full','demi','d3d','chiral','central','mirror','axis_mirror','none'],tetra:['full','chiral','d2d','c3v','s4','d2','c2v','c3','mirror','c2','none']};
 function symAnchor(dom,key){return 'sym-'+dom+'-'+key;}
 function symCounts(dom){var c={};(ruleCatalog[dom]||[]).forEach(function(it){var k=it.rule.sym?it.rule.sym[0]:'none';c[k]=(c[k]||0)+1;});return c;}
+/* degrees of the atlas rules of the domain with the symmetry key k, written with ranges ("4, 7, 20-23") */
+function symDegrees(dom,k){var ds={};(ruleCatalog[dom]||[]).forEach(function(it){if((it.rule.sym?it.rule.sym[0]:'none')===k)ds[it.rule.deg]=1;});
+  var a=Object.keys(ds).map(Number).sort(function(x,y){return x-y;}),out=[],i=0;
+  while(i<a.length){var j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j-i>=2?fmt(a[i])+'–'+fmt(a[j]):(j>i?fmt(a[i])+', '+fmt(a[j]):fmt(a[i])));i=j+1;}
+  return out.join(', ');}
+/* number of polynomials of degree <= n that the group leaves unchanged (dimension of the invariant space, trace formula):
+   the average over the group of the trace of g on the polynomials of degree <= n, from the eigenvalues of g */
+function syInvariants(grp,n){var sum=0;grp.G.forEach(function(g){var ev;
+    if(grp.d===1)ev=[[g[0][0],0]];
+    else if(grp.d===2){if(syDet(g)>0){var a=Math.atan2(g[1][0],g[0][0]);ev=[[Math.cos(a),Math.sin(a)],[Math.cos(a),-Math.sin(a)]];}else ev=[[1,0],[-1,0]];}
+    else{var det=syDet(g),h=det>0?g:syNeg(g),b=syRotAngle(h)*Math.PI/180,sg=det>0?1:-1;ev=[[sg,0],[sg*Math.cos(b),sg*Math.sin(b)],[sg*Math.cos(b),-sg*Math.sin(b)]];}
+    /* coefficients of prod 1/(1 - lambda t) up to t^n (complete homogeneous sums), complex */
+    var re=[1],im=[0],j;for(j=1;j<=n;j++){re.push(0);im.push(0);}
+    ev.forEach(function(l){for(j=1;j<=n;j++){var r=re[j]+l[0]*re[j-1]-l[1]*im[j-1],m=im[j]+l[0]*im[j-1]+l[1]*re[j-1];re[j]=r;im[j]=m;}});
+    for(j=0;j<=n;j++)sum+=re[j];});
+  return Math.round(sum/grp.G.length);}
 var symRendered=null;
 /* zoom (Ctrl + wheel, two-finger pinch; move with Ctrl/Alt + drag or the middle button), reset button and full screen,
    as in figure A; plain dragging turns the 3D figures of a section together */
@@ -1489,7 +1505,10 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
   $('#sym-intro').innerHTML=t('symIntro');$('#sym-read').innerHTML=t(DOM[dom].dim===3?'symRead3':'symRead');
   $('#sym-domain').textContent=t('symDom_'+dom);
   var cnt=symCounts(dom),tot=(ruleCatalog[dom]||[]).length,toc=$('#sym-toc'),d3=DOM[dom].dim===3;toc.replaceChildren();
-  SY_KEYS[dom].forEach(function(k){var grp=syGroup(dom,k),s=[k,grp.G.length,SY_SCH[dom][k]],view={R:syView(grp)},figs=[];
+  /* simple groups first: by the number of images, and at the same number the groups with more mirrors first */
+  var keys=SY_KEYS[dom].slice(),rank=function(k){var g=syGroup(dom,k),mir=0;g.cls.forEach(function(c){if(c.t==='mir1'||c.t==='mir2'||c.t==='mir3')mir+=c.maps.length;});return g.G.length*100-mir;};
+  keys.sort(function(a,b){return rank(a)-rank(b)||SY_KEYS[dom].indexOf(a)-SY_KEYS[dom].indexOf(b);});
+  keys.forEach(function(k){var grp=syGroup(dom,k),s=[k,grp.G.length,SY_SCH[dom][k]],view={R:syView(grp)},figs=[];
     var a=document.createElement('a');a.href='#'+symAnchor(dom,k);a.textContent=symLabel(dom,s);toc.append(a);
     var card=document.createElement('article');card.className='panel symcard';card.id=symAnchor(dom,k);
     var h=document.createElement('h3');h.textContent=symLabel(dom,s);
@@ -1502,13 +1521,16 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
     var figw=document.createElement('div');figw.className='symfig';
     var single=grp.tiles.length===1;
     figw.append(canvas(single?0:null,d3||DOM[dom].dim===2?260:300,DOM[dom].dim===1?110:260,symLabel(dom,s)));
-    if(single){var sc1=document.createElement('p');sc1.className='symcap';sc1.textContent=(grp.tiles[0].maps.length===1?t('symOnly')+' ':'')+syTileLines(grp.tiles[0],grp.d).join('; ');figw.append(sc1);}
+    if(single){var sc1=document.createElement('p');sc1.className='symcap';sc1.textContent=grp.tiles[0].maps.length===1?t('symOnly')+' '+syTileLines(grp.tiles[0],grp.d)[0].replace(/^1× /,''):syTileLines(grp.tiles[0],grp.d).join('; ');figw.append(sc1);}
     var hint=document.createElement('p');hint.className='sub symhint';hint.textContent=t(d3?'symDrag':'symZoom');figw.append(hint);
     var txt=document.createElement('div');txt.className='symtxt';
     var p1=document.createElement('p');p1.innerHTML=t('symx_'+dom+'_'+k);
     var p2=document.createElement('p');p2.className='sub';
-    p2.textContent=(grp.G.length>1?t('symPieces').replace(/\{k\}/g,grp.G.length):t('symNoPieces'))+' '+(!cnt[k]?t('symCount0'):(100*cnt[k]/tot<1?t('symPctLow'):t('symPct').replace('{p}',fmt(Math.round(100*cnt[k]/tot)))));
-    txt.append(p1,p2);body.append(figw,txt);
+    p2.textContent=(grp.G.length>1?t('symPieces').replace(/\{k\}/g,grp.G.length):t('symNoPieces'))+' '+(!cnt[k]?t('symCount0'):(100*cnt[k]/tot<1?t('symPctLow'):t('symPct').replace('{p}',fmt(Math.round(100*cnt[k]/tot)))).replace('{g}',symDegrees(dom,k)));
+    txt.append(p1,p2);
+    if(grp.G.length>1){var nn=20,dd=DOM[dom].dim,M=syInvariants(syGroup(dom,'none'),nn),MG=syInvariants(grp,nn),p3=document.createElement('p');p3.className='sub';
+      p3.textContent=t('symSave').replace(/\{n\}/g,nn).replace('{M}',fmt(M)).replace('{MG}',fmt(MG)).replace('{ku}',grp.G.length*(dd+1)).replace(/\{u\}/g,dd+1).replace(/\{k\}/g,grp.G.length);txt.append(p3);}
+    body.append(figw,txt);
     var head=document.createElement('div');head.className='symhead';head.append(h,keyl);
     card.append(head,body);
     /* every kind of move (all but "do nothing") as its own small figure */
