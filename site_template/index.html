@@ -1413,12 +1413,12 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
   $('#sym-title').textContent=t('symH').replace('{d}',DOM[dom].lab[LANG]);
   $('#sym-intro').innerHTML=t('symIntro');$('#sym-read').innerHTML=t(DOM[dom].dim===3?'symRead3':'symRead');
   $('#sym-domain').textContent=t('symDom_'+dom);
-  var cnt=symCounts(dom),toc=$('#sym-toc'),d3=DOM[dom].dim===3;toc.replaceChildren();
+  var cnt=symCounts(dom),tot=(ruleCatalog[dom]||[]).length,toc=$('#sym-toc'),d3=DOM[dom].dim===3;toc.replaceChildren();
   SY_KEYS[dom].forEach(function(k){var grp=syGroup(dom,k),s=[k,grp.G.length,SY_SCH[dom][k]],view={R:rotYP(-.62,.42)},figs=[];
     var a=document.createElement('a');a.href='#'+symAnchor(dom,k);a.textContent=symLabel(dom,s);toc.append(a);
     var card=document.createElement('article');card.className='panel symcard';card.id=symAnchor(dom,k);
     var h=document.createElement('h3');h.textContent=symLabel(dom,s);
-    var keyl=document.createElement('code');keyl.textContent='"symmetry": "'+k+'"';
+    var keyl=document.createElement('code');keyl.textContent=k;
     /* one canvas: the overview (cls null) or one kind of move (cls = index of the class) */
     function canvas(cls,W,Hh,label){var cv=document.createElement('canvas');cv.className='symcv';cv.style.width=W+'px';cv.style.height=Hh+'px';cv.setAttribute('role','img');cv.setAttribute('aria-label',label);
       var fig={cv:cv,dom:dom,key:k,w:W,h:Hh,cls:cls,view:view};figs.push(fig);SY_FIG.push(fig);
@@ -1434,7 +1434,7 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
     var txt=document.createElement('div');txt.className='symtxt';
     var p1=document.createElement('p');p1.innerHTML=t('symx_'+dom+'_'+k);
     var p2=document.createElement('p');p2.className='sub';
-    p2.textContent=(grp.G.length>1?t('symPieces').replace(/\{k\}/g,grp.G.length):t('symNoPieces'))+' '+(cnt[k]?t(cnt[k]===1?'symCount1':'symCount').replace('{c}',fmt(cnt[k])):t('symCount0'));
+    p2.textContent=(grp.G.length>1?t('symPieces').replace(/\{k\}/g,grp.G.length):t('symNoPieces'))+' '+t(!cnt[k]?'symCount0':(cnt[k]<.05*tot?'symFew':'symMany'));
     txt.append(p1,p2);body.append(figw,txt);
     var head=document.createElement('div');head.className='symhead';head.append(h,keyl);
     card.append(head,body);
