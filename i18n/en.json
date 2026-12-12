@@ -359,8 +359,8 @@
   "symPieces": "A general point has {k} copies, itself included, so a search places points in only 1/{k} of the domain.",
   "symNoPieces": "No move except doing nothing: every node stands alone, and a search places all nodes in the whole domain.",
   "symCount0": "No rule of the atlas has this symmetry yet.",
-  "symMoves": "The {k} moves besides doing nothing",
-  "symDrag": "Drag to turn the figure.",
+  "symMoves": "The moves of this group",
+  "symDrag": "Drag to turn the figures of this section; Ctrl + wheel or two fingers zoom.",
   "symLinkLbl": "Explanation of the symmetry: {l}",
   "el_mir1": "mirror at the midpoint 0 (x becomes −x)",
   "el_rot2": "turn by {a}° about the centre",
@@ -417,6 +417,8 @@
   "symx_tetra_mirror": "One mirror plane: it swaps two corners and keeps the other two in place.",
   "symx_tetra_c2": "One half turn about an axis through the midpoints of two opposite edges; it swaps the corners in two pairs.",
   "symx_tetra_none": "No symmetry: the nodes can be anywhere.",
-  "symMany": "Many rules of the atlas have this symmetry.",
-  "symFew": "A few rules of the atlas have this symmetry."
+  "symPct": "{p}% of the atlas rules for this domain have this symmetry.",
+  "symPctLow": "Less than 1% of the atlas rules for this domain have this symmetry.",
+  "symOnly": "The only move:",
+  "symZoom": "Ctrl + wheel or two fingers zoom."
 }
