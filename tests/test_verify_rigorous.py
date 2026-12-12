@@ -68,6 +68,28 @@ class TetraEnclosures(unittest.TestCase):
                     np.testing.assert_array_equal(np.array(values)[:, :, row], scalar[order])
 
 
+class InvariantEquationTests(unittest.TestCase):
+    def test_accumulation_matches_separate_columns(self):
+        from itertools import permutations
+
+        for dom, d in (("triangle", 2), ("tetra", 3)):
+            idx = vr.full_indices(d, 6)
+            lam = np.random.default_rng(42).dirichlet(np.ones(d + 1), size=31)
+            expected = np.zeros((len(lam), len(idx)))
+            combined = np.zeros_like(expected, order="F")
+            for perm in permutations(range(d + 1)):
+                points = lam[:, perm[1:]]
+                expected += vr.pkd_float(dom, 6, idx, points)
+                vr.pkd_float(dom, 6, idx, points, add_to=combined)
+            np.testing.assert_array_equal(combined, expected)
+
+    def test_pivoting_keeps_inputs_and_selects_independent_columns(self):
+        cols = np.array([[2., 1., 0., 0.], [0., 0., 1., 0.], [0., 0., 0., 3.]])
+        original = cols.copy()
+        self.assertEqual(vr.choose_equations_pivoted(cols, range(4), 3), [0, 2, 3])
+        np.testing.assert_array_equal(cols, original)
+
+
 class SimplexIntegrals(unittest.TestCase):
     def test_exact_contraction_matches_monomials(self):
         import math

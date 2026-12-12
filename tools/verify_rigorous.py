@@ -871,8 +871,8 @@ def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
     return val, (g if want_grad else [])
 
 
-def pkd_float(dom, n, idx, X):
-    """PKD basis in floating point at the points X (rows): matrix points x basis."""
+def pkd_float(dom, n, idx, X, add_to=None):
+    """PKD basis at X, optionally accumulated into a points-by-basis matrix."""
     X = np.asarray(X, dtype=float)
 
     def hj(alpha, A, S, N):
@@ -888,14 +888,18 @@ def pkd_float(dom, n, idx, X):
         return H
 
     one = np.ones(len(X))
-    out = np.zeros((len(X), len(idx)))
+    out = np.empty((len(X), len(idx))) if add_to is None else add_to
     if dom == "triangle":
         q = hj(0, 2 * X[:, 0] + X[:, 1] - 1, 1 - X[:, 1], n)
         cache = {}
         for k, a in enumerate(idx):
             if a[0] not in cache:
                 cache[a[0]] = hj(2 * a[0] + 1, 2 * X[:, 1] - 1, one, n - a[0])
-            out[:, k] = q[a[0]] * cache[a[0]][a[1]]
+            value = q[a[0]] * cache[a[0]][a[1]]
+            if add_to is None:
+                out[:, k] = value
+            else:
+                out[:, k] += value
         return out
     q = hj(0, 2 * X[:, 0] + X[:, 1] + X[:, 2] - 1, 1 - X[:, 1] - X[:, 2], n)
     ch = {}
@@ -906,7 +910,11 @@ def pkd_float(dom, n, idx, X):
         m = a[0] + a[1]
         if m not in cr:
             cr[m] = hj(2 * m + 2, 2 * X[:, 2] - 1, one, n - m)
-        out[:, k] = q[a[0]] * ch[a[0]][a[1]] * cr[m][a[2]]
+        value = q[a[0]] * ch[a[0]][a[1]] * cr[m][a[2]]
+        if add_to is None:
+            out[:, k] = value
+        else:
+            out[:, k] += value
     return out
 
 
@@ -1344,6 +1352,7 @@ def choose_equations_pivoted(cols, idx, dim):
     chosen = []
     Q = np.zeros((cols.shape[0], 0))
     R = cols.copy()
+    work = np.empty_like(R)
     first = None
     for _ in range(dim):
         nr = np.linalg.norm(R, axis=0)
@@ -1357,8 +1366,11 @@ def choose_equations_pivoted(cols, idx, dim):
         qv = qv - Q @ (Q.T @ qv)
         qv = qv / np.linalg.norm(qv)
         Q = np.column_stack([Q, qv])
-        R = R - np.outer(qv, qv @ R)
-        R = R - Q @ (Q.T @ R)
+        # Keep both projections in the same order, sharing their output buffer.
+        np.outer(qv, qv @ R, out=work)
+        R -= work
+        np.matmul(Q, Q.T @ R, out=work)
+        R -= work
         R[:, chosen] = 0
     return [idx[j] for j in sorted(chosen)]
 
@@ -1383,9 +1395,10 @@ def choose_equations_by_degree(G, d, n, seed=1):
         previous_dim = dim
     rng = np.random.default_rng(seed)
     lam = rng.dirichlet(np.full(d + 1, 0.5), size=3 * max(ranks) + 20)
-    cols = np.zeros((len(lam), len(idx)))
+    # Generate one contiguous basis column at a time, adding permutations in order.
+    cols = np.zeros((len(lam), len(idx)), order="F")
     for sg in G:
-        cols += pkd_float(dom, n, idx, lam[:, [sg[c] for c in range(1, d + 1)]])
+        pkd_float(dom, n, idx, lam[:, [sg[c] for c in range(1, d + 1)]], add_to=cols)
     selected = []
     for degree in range(n + 1):
         rank = ranks[degree]
