@@ -85,3 +85,29 @@ class SimplexIntegrals(unittest.TestCase):
                     total += Fraction(num, math.factorial(sum(js) + dim))
                 expected.append(total)
             self.assertEqual(vr._exact_integrals(domain, idx), expected)
+
+
+class HomogeneousDerivatives(unittest.TestCase):
+    def test_scale_derivatives_by_exact_expansion(self):
+        from fractions import Fraction
+        from math import comb
+
+        # Independent binomial expansion in u=(A-S)/2, v=(A+S)/2.
+        for alpha in (0, 7):
+            for a, s in ((3, 5), (0, 0), (1, -3), (-5, 5), (1, 1)):
+                A, S = Fraction(a, 16), Fraction(s, 8)
+                u, v = (A - S) / 2, (A + S) / 2
+                result = vr.homog_jacobi_int(alpha, A, S, 10)
+                for m in range(11):
+                    def partial(p, q):
+                        return sum((comb(m + alpha, j) * comb(m, j)
+                                    * comb(m - j, p) * comb(j, q)
+                                    * u ** (m - j - p) * v ** (j - q)
+                                    for j in range(q, m - p + 1)), Fraction())
+
+                    du, dv = partial(1, 0), partial(0, 1)
+                    duu, duv, dvv = 2 * partial(2, 0), partial(1, 1), 2 * partial(0, 2)
+                    expected = [partial(0, 0), (du + dv) / 2, (dv - du) / 2,
+                                (duu + 2 * duv + dvv) / 4, (dvv - duu) / 4,
+                                (duu - 2 * duv + dvv) / 4]
+                    self.assertEqual([row[m] for row in result], list(map(float, expected)))
