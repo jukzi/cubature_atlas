@@ -337,8 +337,8 @@
     "symPieces": "b318158970edb68c",
     "symNoPieces": "a22ccc67a5637387",
     "symCount0": "790bb0c32bf2a267",
-    "symMoves": "20a74bb0dde021fc",
-    "symDrag": "644979ebce1d93f0",
+    "symMoves": "3365e2e576fe41b9",
+    "symDrag": "4b53d70ba6d9ff1a",
     "symLinkLbl": "d9d74911c8953acb",
     "el_mir1": "8f1d9f323a3d309e",
     "el_rot2": "bc80c087b98c12f3",
@@ -395,8 +395,10 @@
     "symx_tetra_mirror": "07a60d2b7baaf1f2",
     "symx_tetra_c2": "b20690eac66659bc",
     "symx_tetra_none": "96aa7ced3c113538",
-    "symMany": "3f0b5c96c2c844d6",
-    "symFew": "cb01a6ecfe81cac7"
+    "symPct": "f5ee23b411661fa1",
+    "symPctLow": "559d65178fbfbf8a",
+    "symOnly": "ff870370c199fca4",
+    "symZoom": "9f3bb9f3744f1e8f"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -758,8 +760,8 @@
   "symPieces": "Ein allgemeiner Punkt hat {k} Kopien, sich selbst mitgezählt; eine Suche setzt deshalb nur Punkte in 1/{k} des Gebiets.",
   "symNoPieces": "Keine Bewegung außer „nichts tun“: Jeder Knoten steht für sich, und eine Suche setzt alle Knoten ins ganze Gebiet.",
   "symCount0": "Noch keine Regel des Atlas hat diese Symmetrie.",
-  "symMoves": "Die {k} Bewegungen außer „nichts tun“",
-  "symDrag": "Ziehen dreht das Bild.",
+  "symMoves": "Die Bewegungen dieser Gruppe",
+  "symDrag": "Ziehen dreht die Bilder dieses Abschnitts; Strg + Mausrad oder zwei Finger zoomen.",
   "symLinkLbl": "Erklärung der Symmetrie: {l}",
   "el_mir1": "Spiegelung am Mittelpunkt 0 (aus x wird −x)",
   "el_rot2": "Drehung um {a}° um die Mitte",
@@ -816,6 +818,8 @@
   "symx_tetra_mirror": "Eine Spiegelebene: Sie vertauscht zwei Ecken und lässt die anderen beiden an ihrem Platz.",
   "symx_tetra_c2": "Eine halbe Drehung um eine Achse durch die Mitten zweier gegenüberliegender Kanten; sie vertauscht die Ecken in zwei Paaren.",
   "symx_tetra_none": "Keine Symmetrie: Die Knoten können überall liegen.",
-  "symMany": "Viele Regeln des Atlas haben diese Symmetrie.",
-  "symFew": "Einige wenige Regeln des Atlas haben diese Symmetrie."
+  "symPct": "{p} % der Atlasregeln dieses Gebiets haben diese Symmetrie.",
+  "symPctLow": "Weniger als 1 % der Atlasregeln dieses Gebiets haben diese Symmetrie.",
+  "symOnly": "Die einzige Bewegung:",
+  "symZoom": "Strg + Mausrad oder zwei Finger zoomen."
 }
