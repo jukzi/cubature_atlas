@@ -57,6 +57,21 @@ class TetraEnclosures(unittest.TestCase):
 
         np.testing.assert_array_equal(evaluate(self.idx), evaluate(dense)[:, :, rows])
 
+    def test_tiled_taylor_and_point_endpoints(self):
+        from unittest.mock import patch
+
+        par = SimpleNamespace(dom="tetra", idx=self.idx)
+        cq = [[vr.Fraction(x) + vr.Fraction(1, 2 ** 90) for x in row] for row in self.x]
+        for radius, grad, exact in [(0, False, None), (0, True, None),
+                                    (1e-13, True, None), (1e-13, True, cq)]:
+            cr = np.full_like(self.x, radius)
+            args = par, 8, self.x, cr, grad, exact, cr + 1e-18 if exact else None
+            expected, gradients = vr.pkd_enclosure(*args)
+            # Five basis rows in tiles of two, including a one-row tail.
+            with patch.object(vr, "PKD_TILE_PAIRS", 2 * len(self.x)):
+                actual, tiled_gradients = vr.pkd_enclosure(*args)
+            np.testing.assert_array_equal([actual] + tiled_gradients, [expected] + gradients)
+
     def test_batched_derivatives_match_scalar(self):
         a = (self.x[:, 0] - 1e-12, self.x[:, 0] + 1e-12)
         unit = (np.ones(3), np.ones(3))
