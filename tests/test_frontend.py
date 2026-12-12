@@ -404,6 +404,37 @@ if (api.histSel([l, l, 1e-3])) throw new Error("both selections combine");
         proc = subprocess.run([node, "-e", harness, code], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"Histogram bin test failed:\n{proc.stderr}")
 
+    def test_symmetry_tab_groups_match_symmetry_keys(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        from atlas_symmetry import SYMMETRY_KEYS
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            tpl = fh.read()
+        code = tpl[tpl.index("function polyClip("):tpl.index("function polyArea(")]
+        code += "\n" + tpl[tpl.index("function clipFace3("):tpl.index("function baseCell3(")]
+        code += "\n" + tpl[tpl.index("var SY_SQ3="):tpl.index("/* ---- figures ---- */")]
+        harness = """
+const code = process.argv[1], want = JSON.parse(process.argv[2]);
+function dot3(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross3(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+eval(code);
+for (const dom in want) for (const key in want[dom]) {
+  const g = syGroup(dom, key), order = want[dom][key][0], sch = want[dom][key][1];
+  if (g.G.length !== order) throw new Error(dom + " " + key + ": order " + g.G.length + " instead of " + order);
+  if (SY_SCH[dom][key] !== sch) throw new Error(dom + " " + key + ": symbol " + SY_SCH[dom][key]);
+  /* the shaded piece is 1/|G| of the domain */
+  const P = syPiece(dom, g); let v = 0, full = {interval: 2, square: 4, triangle: 3 * Math.sqrt(3) / 4, cube: 8, tetra: 8 / 3}[dom];
+  if (g.d === 1) v = P[1][0] - P[0][0];
+  else if (g.d === 2) { for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length]; v += (A[0] * B[1] - B[0] * A[1]) / 2; } v = Math.abs(v); }
+  else { P.forEach(F => { for (let i = 1; i + 1 < F.length; i++) v += dot3(F[0], cross3(F[i], F[i + 1])) / 6; }); v = Math.abs(v); }
+  if (Math.abs(v * order - full) > 1e-9) throw new Error(dom + " " + key + ": piece " + v);
+}
+"""
+        want = {d: {k: list(v) for k, v in keys.items()} for d, keys in SYMMETRY_KEYS.items()}
+        proc = subprocess.run([node, "-e", harness, code, json.dumps(want)], text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
     def test_sym_domain_edges(self):
         node = shutil.which("node")
         if not node:
