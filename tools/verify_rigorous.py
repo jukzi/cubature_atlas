@@ -1114,6 +1114,32 @@ def apply_g(g, x):
     return tuple(sg[c] * x[pm[c]] for c in range(len(x)))
 
 
+def node_deviation(X, centres, tol):
+    """Maximum over centres of the nearest stored node distance in the infinity norm.
+
+    The symmetry tolerance only suggests a first-coordinate search window.
+    The actual distances to the nearest excluded coordinates certify the
+    minimum even if the endpoints of that window were rounded.
+    """
+    points = np.asarray(X)
+    points = points[np.argsort(points[:, 0])]
+    x = points[:, 0]
+    left = np.searchsorted(x, centres[:, 0] - tol)
+    right = np.searchsorted(x, centres[:, 0] + tol, side="right")
+    dev = 0.0
+    for c, lo, hi in zip(centres, left, right):
+        best = float(np.min(np.max(np.abs(points[lo:hi] - c), axis=1))) if lo < hi else INF
+        if best <= dev:
+            continue
+        # The first-coordinate difference is a lower bound for every
+        # excluded point on its side. Fall back to the full scan if needed.
+        if (lo == hi or (lo and abs(x[lo - 1] - c[0]) < best)
+                or (hi < len(x) and abs(x[hi] - c[0]) < best)):
+            best = float(np.min(np.max(np.abs(points - c), axis=1)))
+        dev = max(dev, best)
+    return dev
+
+
 def sym_param(dom, n, X, W, tol=1e-9):
     """Symmetry-reduced parametrisation for box domains.
 
@@ -1252,9 +1278,7 @@ def sym_param(dom, n, X, W, tol=1e-9):
     par = Param(dom, "sym", u0, widx, cidx, csgn, cconst, idx)
     # distance of the stored nodes from the symmetrised points
     w0, wr, c0, cr = par.points(par.u0, np.zeros(len(u0)))
-    P = np.array(X)
-    for i in range(len(c0)):
-        dev = max(dev, float(np.min(np.max(np.abs(P - c0[i]), axis=1))))
+    dev = max(dev, node_deviation(X, c0, tol))
     return par, float(up(dev * (1 + 1e-6) + 1e-300)), len(G)
 
 
@@ -1495,9 +1519,7 @@ def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
             cconst.append([0.0] * d)
     par = Param(dom, "sym", u0, widx, cidx, csgn, cconst, idx, cons=cons, bary=bvars)
     w0, wr, c0, cr = par.points(par.u0, np.zeros(len(u0)))
-    P = np.array(X)
-    for i in range(len(c0)):
-        dev = max(dev, float(np.min(np.max(np.abs(P - c0[i]), axis=1))))
+    dev = max(dev, node_deviation(X, c0, tol))
     return par, float(up(dev * (1 + 1e-6) + 1e-300)), len(G)
 
 
