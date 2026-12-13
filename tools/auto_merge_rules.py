@@ -1,0 +1,190 @@
+"""Merge a pull request automatically if it only adds, replaces or deletes rule files and every check passed.
+
+Usage:
+    python tools/auto_merge_rules.py --sha <head sha>        # find the open pull request(s) of this commit
+    python tools/auto_merge_rules.py --pr <number>           # one pull request
+    add --dry-run to only print the decision
+
+Run by .github/workflows/auto-merge-rules.yml after each check workflow of a pull request has finished.
+The program talks to GitHub only through `gh api` (environment variable GH_TOKEN) and never checks out
+or runs code of the pull request.
+
+A pull request is merged (method rebase, guarded by its head commit) only if all of these hold:
+    - it is open, not a draft, targets main and does not carry the label no-auto-merge;
+    - its branch is in this repository (no fork) and its author is in AUTO_MERGE_AUTHORS;
+    - every changed file is a rule file rules/<family>/<domain>/<name>.json or its proof <name>.proof
+      (added, modified or deleted; family.json, code, tools, texts and workflows are excluded);
+    - it adds at least one new rule file (.json); replacing or deleting superseded rules in the same
+      pull request is fine, but a pull request that only modifies or deletes rules is left to a person;
+    - every new rule file comes with its .proof file in the same pull request (the proof job in CI
+      proves every added or modified rule again);
+    - the check runs build (Cubature Atlas), check (Verify atlas rules) and proofs (Interval proofs)
+      exist for the head commit and succeeded, and no other check run or commit status failed or is pending.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+RULE_FILE = re.compile(r"^rules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.(json|proof)$")
+REQUIRED_CHECKS = ["build", "check", "proofs"]
+OK_CONCLUSIONS = {"success", "skipped", "neutral"}
+OPT_OUT_LABEL = "no-auto-merge"
+BASE_BRANCH = "main"
+
+
+def gh_api(path, method="GET", fields=None):
+    cmd = ["gh", "api", "-X", method, "-H", "Accept: application/vnd.github+json", path]
+    for key, value in (fields or {}).items():
+        cmd.append("-f")
+        cmd.append(key + "=" + value)
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError("gh api " + method + " " + path + " failed: " + result.stdout + result.stderr)
+    if not result.stdout.strip():
+        return None
+    return json.loads(result.stdout)
+
+
+def gh_api_pages(path, key=None):
+    items = []
+    page = 1
+    sep = "&" if "?" in path else "?"
+    while True:
+        data = gh_api(path + sep + "per_page=100&page=" + str(page))
+        batch = data[key] if key else data
+        items.extend(batch)
+        if len(batch) < 100:
+            return items
+        page += 1
+
+
+def file_problems(files):
+    """Return the reasons why the changed files are not a pure rule change (empty list: fine)."""
+    problems = []
+    added_rules = set()
+    present = set()
+    for f in files:
+        names = [f["filename"]]
+        if f.get("previous_filename"):
+            names.append(f["previous_filename"])
+        for name in names:
+            if not RULE_FILE.match(name):
+                problems.append("not a rule file: " + name)
+        if f["status"] != "removed":
+            present.add(f["filename"])
+            if f["status"] in ("added", "renamed") and f["filename"].endswith(".json"):
+                added_rules.add(f["filename"])
+    if not added_rules:
+        problems.append("no new rule file")
+    for name in sorted(added_rules):
+        proof = name[:-len(".json")] + ".proof"
+        if proof not in present:
+            problems.append("rule without .proof in this pull request: " + name)
+    return problems
+
+
+def check_problems(repo, sha):
+    """Return the reasons why the checks of the commit are not all green (empty list: fine)."""
+    problems = []
+    runs = gh_api_pages("repos/" + repo + "/commits/" + sha + "/check-runs?filter=latest", "check_runs")
+    seen = {}
+    for run in runs:
+        name = run["name"]
+        if run["status"] != "completed":
+            problems.append("check run still " + run["status"] + ": " + name)
+        elif run["conclusion"] not in OK_CONCLUSIONS:
+            problems.append("check run " + name + ": " + str(run["conclusion"]))
+        if run["status"] == "completed" and run["conclusion"] == "success":
+            seen[name] = True
+    for name in REQUIRED_CHECKS:
+        if name not in seen:
+            problems.append("required check missing or not successful: " + name)
+    status = gh_api("repos/" + repo + "/commits/" + sha + "/status")
+    if status["statuses"] and status["state"] != "success":
+        problems.append("commit status: " + status["state"])
+    return problems
+
+
+def decide(repo, pr, authors):
+    """Return the list of reasons not to merge (empty list: merge)."""
+    problems = []
+    if pr["state"] != "open":
+        problems.append("not open")
+    if pr.get("draft"):
+        problems.append("draft")
+    if pr["base"]["ref"] != BASE_BRANCH:
+        problems.append("base is " + pr["base"]["ref"])
+    head_repo = pr["head"]["repo"]
+    if head_repo is None or head_repo["full_name"] != repo:
+        problems.append("branch is not in this repository")
+    if pr["user"]["login"] not in authors:
+        problems.append("author " + pr["user"]["login"] + " not in AUTO_MERGE_AUTHORS")
+    for label in pr.get("labels", []):
+        if label["name"] == OPT_OUT_LABEL:
+            problems.append("label " + OPT_OUT_LABEL)
+    if problems:
+        return problems
+    files = gh_api_pages("repos/" + repo + "/pulls/" + str(pr["number"]) + "/files")
+    if len(files) >= 3000:
+        return ["too many files to list completely"]
+    problems.extend(file_problems(files))
+    if problems:
+        return problems
+    problems.extend(check_problems(repo, pr["head"]["sha"]))
+    return problems
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "jukzi/cubature_atlas"))
+    parser.add_argument("--sha", help="head commit of the pull request")
+    parser.add_argument("--pr", type=int, help="number of the pull request")
+    parser.add_argument("--dry-run", action="store_true", help="only print the decision")
+    parser.add_argument("--merged-file", help="append the number of every merged pull request to this file")
+    args = parser.parse_args()
+    authors = set(a.strip() for a in os.environ.get("AUTO_MERGE_AUTHORS", "jukzi").split(",") if a.strip())
+
+    numbers = []
+    if args.pr:
+        numbers.append(args.pr)
+    if args.sha:
+        for pr in gh_api("repos/" + args.repo + "/commits/" + args.sha + "/pulls"):
+            if pr["state"] == "open" and pr["head"]["sha"] == args.sha:
+                numbers.append(pr["number"])
+    if not numbers:
+        print("no open pull request found")
+        return 0
+
+    for number in sorted(set(numbers)):
+        pr = gh_api("repos/" + args.repo + "/pulls/" + str(number))
+        if args.sha and pr["head"]["sha"] != args.sha:
+            print("#" + str(number) + ": head moved on to " + pr["head"]["sha"] + ", skipped")
+            continue
+        problems = decide(args.repo, pr, authors)
+        if problems:
+            print("#" + str(number) + ": not merged")
+            for p in problems:
+                print("  - " + p)
+            continue
+        if args.dry_run:
+            print("#" + str(number) + ": would merge (dry run)")
+            continue
+        try:
+            gh_api("repos/" + args.repo + "/pulls/" + str(number) + "/merge", method="PUT",
+                   fields={"merge_method": "rebase", "sha": pr["head"]["sha"]})
+        except RuntimeError as err:
+            # A parallel run may have merged it already; a conflict needs a rebase by hand.
+            print("#" + str(number) + ": merge refused: " + str(err))
+            continue
+        print("#" + str(number) + ": merged")
+        if args.merged_file:
+            with open(args.merged_file, "a", encoding="utf-8") as fh:
+                fh.write(str(number) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,6 +1,6 @@
 # Contributing
 
-The maintainer owns `main`. All other changes, including those made by AI agents, arrive as pull requests and are merged only when the automatic check passes and the maintainer has reviewed them.
+The maintainer owns `main`. All other changes, including those made by AI agents, arrive as pull requests and are merged only when the automatic check passes and the maintainer has reviewed them. Exception: a pull request from a branch of this repository by the maintainer (or the automatic searches) that only adds new rule files with their `.proof` files, possibly replacing or deleting superseded rule files, is merged automatically by rebase once the build, the check and the interval proofs passed (`.github/workflows/auto-merge-rules.yml`; the label `no-auto-merge` prevents it).
 
 ## Workflow
 
