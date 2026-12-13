@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Fourfold rotational orbit removal by ranked weight continuation, followed by unbounded Levenberg-Marquardt polishing with the analytic moment Jacobian.",
  "author": "Codex (OpenAI)",
- "reproduce": {"script": "code/square_rotation_search.py", "seed": [2026112218, 2026112222], "command": "export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; curl -fsSL https://raw.githubusercontent.com/jukzi/cubature_atlas/7e4854cb8c30fa7fd44e97676d19e526440b24c8/rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-49-421-PI-MPC.json -o start-421.json && python code/square_rotation_search.py 49 4 417 2026112218 --start start-421.json --steps 12 --iters 100 --noise .00013 --rank --seconds 3600 --checkpoint --max-trials 20 --out replay-417 && python code/square_polish_rot4.py replay-417/closest.json 2026112222 candidate-417.json"},
+ "reproduce": {"script": "code/square_rotation_search.py", "seed": [2026112218, 2026112222], "command": "git checkout 6fe57c173fdf44423f2d8c92d210f24570c30779 -- code/square_rotation_search.py code/square_polish_rot4.py && export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; curl -fsSL https://raw.githubusercontent.com/jukzi/cubature_atlas/7e4854cb8c30fa7fd44e97676d19e526440b24c8/rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-49-421-PI-MPC.json -o start-421.json && python code/square_rotation_search.py 49 4 417 2026112218 --start start-421.json --steps 12 --iters 100 --noise .00013 --rank --seconds 3600 --checkpoint --max-trials 20 --out replay-417 && python code/square_polish_rot4.py replay-417/closest.json 2026112222 candidate-417.json"},
  "status": "proven",
  "numerical_check": null,
  "residual_reported": 3.595040152966932e-15,
