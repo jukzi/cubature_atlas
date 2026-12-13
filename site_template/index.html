@@ -100,7 +100,7 @@ td .trophy,.sbtn .trophy{font-size:.8em;margin-right:3px}
 td .smile,.sbtn .smile{font-size:.8em;margin-right:3px}
 td .iso{margin-right:3px}
 td .asym{font-size:.75em;margin-right:3px;color:var(--s-sym);cursor:help}
-td .oq.symx{font-size:.7em;margin-left:1px;color:var(--muted);vertical-align:super;line-height:1}
+td .oq.symx,.sbtn .oq.symx{font-size:.7em;margin-left:1px;color:var(--muted);vertical-align:super;line-height:1}
 td.dim{color:var(--muted)}
 .delta-ok{color:var(--good)} .delta-up{color:var(--muted)}
 .viewer{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
@@ -316,9 +316,9 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .symtile{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .symtile figcaption{font-size:13px;line-height:1.35;text-align:center;max-width:240px;display:flex;flex-direction:column;gap:3px}
 .symtile figcaption b{font:600 12.5px var(--f-mono)}
-.sbtn .sbsym{font:400 11.5px/1.25 var(--f-body);color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
-.sbtn .sbsym:hover,.sbtn .sbsym:focus-visible{text-decoration:underline}
-.sbtn[aria-pressed="true"] .sbsym{color:inherit;opacity:.85}
+.sbtn a.symx{color:var(--accent);text-decoration:none}
+.sbtn a.symx:hover,.sbtn a.symx:focus-visible{text-decoration:underline}
+.sbtn[aria-pressed="true"] a.symx{color:inherit}
 #tbl a.symx{color:var(--accent);text-decoration:none}
 #tbl a.symx:hover,#tbl a.symx:focus-visible{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -1617,7 +1617,7 @@ function viewRule(){var stored=storedSelection();if(stored)return stored.rule;re
 function viewRuleAt(n){normSrc();if(isF(st.src))return exactView(st.src,st.dom,n);if(st.src==='out')return exactView('out',st.dom,n);if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0){if(DOM[st.dom].dim!==1)st.src='found';else return interpRule(st.src,n);}if(st.src==='lit'){return exactView('lit',st.dom,n);}if(st.src==='gauss'&&GJ)return gaussRule(st.dom,n);return exactView('found',st.dom,n);}
 function ruleAt(n){return n>=1&&n<=MX()&&!!viewRuleAt(n);}
 function srcButtons(){var b=$('#srcbtns'),FIRSTF=0;b.innerHTML='';var FBT=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return [x.k,null];});if(isF(st.src)&&!famHas(st.src,st.dom))st.src=DOM[st.dom].dim===1?'gauss':'found';if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0&&DOM[st.dom].dim!==1)st.src='found';var lit=exactView('lit',st.dom,st.n),po=OUT[st.dom]?exactView('out',st.dom,st.n):null,pi=DOM[st.dom].dim===1?null:exactView('found',st.dom,st.n);
-  (DOM[st.dom].dim===1?[['gauss','srcGaussL'],['lob','srcLobB'],['cc','srcCcB'],['nc','srcNcB']].concat(FBT):(OUT[st.dom]?[['out','srcOutB']]:[]).concat([['found','srcFound'],['lit','srcLitB'],['gauss','srcGaussB']]).concat(FBT)).forEach(function(o){var x=document.createElement('div');x.className='btn sbtn'+(isF(o[0])&&!FIRSTF?' ff':'');if(isF(o[0])&&!FIRSTF)FIRSTF=1;x.setAttribute('role','button');x.tabIndex=0;var sl=document.createElement('span');sl.className='sl';sl.textContent=o[1]?t(o[1]):famShort(o[0]);x.appendChild(sl);var sy=srcSym(o[0]);if(sy){var sa=document.createElement('a');sa.className='sbsym';sa.href=symHref(st.dom,sy);sa.textContent=symDesc(st.dom,sy);sa.setAttribute('aria-label',t('symLinkLbl').replace('{l}',symLabel(st.dom,sy)));sa.onclick=symLinkClick;x.appendChild(sa);}var cn=srcCnt(o[0]);if(cn){var sp=document.createElement('span');sp.className='bcnt';sp.innerHTML=cn;x.appendChild(sp);}x.setAttribute('aria-pressed',!st.rule&&st.src===o[0]);if((o[0]==='lit'&&!lit)||(o[0]==='out'&&!po)||(o[0]==='found'&&!pi)||(isF(o[0])&&!exactView(o[0],st.dom,st.n))){x.classList.add('none');x.setAttribute('aria-label',sl.textContent+' – '+t('srcNoneLbl').replace('{n}',st.n));}var go=function(){navigate(function(){st.rule=null;st.src=o[0];viewer();if(DOM[st.dom].dim===1)table();drawEx();exChart();});};x.onclick=go;x.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('.oq, .sbsym'))){e.preventDefault();go();}};b.appendChild(x);});
+  (DOM[st.dom].dim===1?[['gauss','srcGaussL'],['lob','srcLobB'],['cc','srcCcB'],['nc','srcNcB']].concat(FBT):(OUT[st.dom]?[['out','srcOutB']]:[]).concat([['found','srcFound'],['lit','srcLitB'],['gauss','srcGaussB']]).concat(FBT)).forEach(function(o){var x=document.createElement('div');x.className='btn sbtn'+(isF(o[0])&&!FIRSTF?' ff':'');if(isF(o[0])&&!FIRSTF)FIRSTF=1;x.setAttribute('role','button');x.tabIndex=0;var sl=document.createElement('span');sl.className='sl';sl.textContent=o[1]?t(o[1]):famShort(o[0]);x.appendChild(sl);var cn=srcCnt(o[0]);if(cn){var sp=document.createElement('span');sp.className='bcnt';sp.innerHTML=cn;sp.querySelectorAll('a.symx').forEach(function(a){a.onclick=symLinkClick;});x.appendChild(sp);}x.setAttribute('aria-pressed',!st.rule&&st.src===o[0]);if((o[0]==='lit'&&!lit)||(o[0]==='out'&&!po)||(o[0]==='found'&&!pi)||(isF(o[0])&&!exactView(o[0],st.dom,st.n))){x.classList.add('none');x.setAttribute('aria-label',sl.textContent+' – '+t('srcNoneLbl').replace('{n}',st.n));}var go=function(){navigate(function(){st.rule=null;st.src=o[0];viewer();if(DOM[st.dom].dim===1)table();drawEx();exChart();});};x.onclick=go;x.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('.oq'))){e.preventDefault();go();}};b.appendChild(x);});
   var info=st.src==='found'&&!pi?t('srcInfoFoundNone').replace('{n}',st.n):t('srcInfoFound');$('#srcinfo').style.color=((st.src==='lit'&&!lit)||(st.src==='out'&&!po)||(st.src==='found'&&!pi))?'var(--muted)':'';if(st.src==='out')info=po?t('srcInfoOut'):t('srcInfoOutNone').replace('{n}',st.n);else if(st.src==='lit'&&!lit)info=litOwnCount(st.dom,st.n)!=null?t('srcInfoLitCount').replace('{c}',litOwnCount(st.dom,st.n)):t('srcInfoLitNone').replace('{n}',st.n);if(st.src==='lit'&&lit)info=t('srcInfoLit').replace('{s}',SRCN[lit.src]||lit.src).replace('{d}',lit.deg);
   else if(st.src==='gauss'){var g=gaussRule(st.dom,st.n);info=t('srcInfoGauss').replace('{m}',g.m).replace('{e}',g.deg);}
   else if(D1SRC.indexOf(st.src)>=0){var ir=interpRule(st.src,st.n),neg=ir.pts.filter(function(p){return p[1]<0;}).length;info=t('srcInfo_'+st.src).replace('{N}',ir.n)+(neg?' '+t('srcInfoNeg').replace('{k}',neg):'');}
@@ -1636,7 +1636,7 @@ function trophyOf(i){var d=DOM[st.dom],f=seriesOf(st.dom,'found'),po=d.cols.filt
 function trHtml(k,i,tt){var d=DOM[st.dom];if(st.dom==='interval'||tt.tw!==k)return '';
   var sm=(tt.tv!=null&&d.abz[i]!=null&&tt.tv<=d.abz[i])?'<span class="oq smile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('smileBtn'))+'" data-tip="'+escA(t('smileTip'))+'">🙂</span>':'';
   return sm+'<span class="oq trophy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('trophyBtn'))+'" data-tip="'+escA(t('trophy'))+'">🏆</span>';}
-/* the node count of a source button with the symbols of Table 1: in front of the number the smiley, trophy and isolated-solution marker, behind it the stars and flags */
+/* the node count of a source button with the symbols of Table 1: in front of the number the smiley, trophy and isolated-solution marker, behind it the symmetry key, the stars and flags */
 /* symmetry [key, order, symbol] of the rule that a source button shows for the selected degree (null if unknown) */
 function srcSym(k){var dom=st.dom,n=st.n,r;
   if(DOM[dom].dim===1&&(k==='gauss'||D1SRC.indexOf(k)>=0))return ['full',2,'C2'];
@@ -1644,9 +1644,7 @@ function srcSym(k){var dom=st.dom,n=st.n,r;
   if(isF(k)||k==='found'||k==='out'){r=exactView(k,dom,n);return r?r.sym||null:null;}
   if(k==='lit'){r=exactView('lit',dom,n);if(r)return r.sym||null;var c=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0];return c&&c.sym&&litOwnCount(dom,n)!=null&&litOwnCount(dom,n)===c.arr[n-1]?c.sym[n-1]||null:null;}
   return null;}
-/* short description of a symmetry for the buttons, e.g. "rotations by 90°" */
-function symDesc(dom,s){return t('sym_'+dom+'_'+s[0])||s[2];}
-/* a symmetry link inside a source button: open the explanation without selecting the source */
+/* the symmetry key behind the node count of a source button (as in Table 1): open the explanation without selecting the source */
 function symLinkClick(e){e.preventDefault();e.stopPropagation();var href=this.getAttribute('href'),id=href.slice(1);
   navigate(function(){showWorkspace('sym');},href);var el=document.getElementById(id);if(el)el.scrollIntoView();}
 function srcCnt(k){var d=DOM[st.dom],i=st.n-1,n=st.n,v=null,c,pre='',post='',tt=trophyOf(i),low=d.low[i];
@@ -1660,12 +1658,14 @@ function srcCnt(k){var d=DOM[st.dom],i=st.n-1,n=st.n,v=null,c,pre='',post='',tt=
   else if(k==='out'){var orr=exactView('out',st.dom,n);v=orr?orr.n:null;c=d.cols.filter(function(x){return x.k===k;})[0];tab=c?c.arr[i]:null;}
   else{c=d.cols.filter(function(x){return x.k===k;})[0];v=tab=c?c.arr[i]:null;}
   if(v==null)return '';
-  if(v!==tab)return fmt(v);
+  /* the symmetry key behind the number, as in Table 1 (hover: popup, click: its explanation in the tab Symmetries) */
+  var sy=srcSym(k),sx=sy?symSup(sy):'';
+  if(v!==tab)return fmt(v)+sx;
   if(k==='out'){pre=trHtml('out',i,tt)+isoMark(st.dom,n,'PO');post=optStar(v,low,n);}
   else if(k==='found'){pre=trHtml('found',i,tt)+isoMark(st.dom,n,'PI');post=optStar(v,low,n)+flag(st.dom,n)+oqMark(st.dom,n)+methMark(st.dom,n);}
   else if(k==='lit'){pre=trHtml('lit',i,tt);post=optStar(v,low,n);}
   else post=optStar(v,low,n);
-  return pre+fmt(v)+(post?'<span class="mk">'+post+'</span>':'');}
+  return pre+fmt(v)+sx+(post?'<span class="mk">'+post+'</span>':'');}
 /* all numbers of the row of Table 1 for the selected degree, shown beside Figure A (first fact: nodes of the rule shown) */
 function rowFacts(r){var d=DOM[st.dom],i=st.n-1,items=[],nd=[r?fmt(r.n):(st.src==='lit'&&litOwnCount(st.dom,st.n)!=null?fmt(litOwnCount(st.dom,st.n)):'–'),t('nodes')];
   if(st.dom!=='interval'){var pe=exactView('found',st.dom,st.n),dl=pe==null||d.abz[i]==null?null:pe.n-d.abz[i];
