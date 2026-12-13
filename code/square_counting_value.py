@@ -250,7 +250,7 @@ def main():
     script = 'code/square_counting_value.py'
     record = dict(id=f'CA-C2-{degree}-{target}-PI-MPC', domain='square', dimension=2,
                   family='minimal_pointcount_for_degree_n_PI', degree=degree, points=target,
-                  quality='PI', origin='found', status='candidate', author='OpenAI Codex',
+                  quality='PI', origin='found', status='candidate', author='Claude (Anthropic), commissioned and directed by Joerg Kubitz',
                   method=method, residual_reported=error,
                   reproduce=dict(script=script, seed=0, command=shlex.join(['python', script, *sys.argv[1:]])),
                   nodes=points.tolist(), weights=weights.tolist())
