@@ -85,11 +85,24 @@ INF = np.inf
 # ---------------------------------------------------------------- rounding helpers
 
 
+# On finite IEEE binary64 values, adding one to the bit pattern moves
+# positive values up and negative values down. The arithmetic right shift
+# gives 0 or -1, so OR with 1 gives the required step (+1 or -1).
+# In round-to-nearest, adding +0 or subtracting from +0 maps either signed
+# zero to +0 before stepping. Negation then gives dn(x) = -up(-x).
+# Use nextafter directly for small inputs and limit the extra workspace
+# for large matrices. Nonfinite values need nextafter's special cases.
 def dn(a):
+    if type(a) is np.ndarray and 2048 <= a.size <= 524288 and a.dtype == np.float64 and np.isfinite(a).all():
+        bits = (0.0 - a).view(np.int64)
+        return -(bits + ((bits >> 63) | 1)).view(np.float64)
     return np.nextafter(a, -INF)
 
 
 def up(a):
+    if type(a) is np.ndarray and 2048 <= a.size <= 524288 and a.dtype == np.float64 and np.isfinite(a).all():
+        bits = (a + 0.0).view(np.int64)
+        return (bits + ((bits >> 63) | 1)).view(np.float64)
     return np.nextafter(a, INF)
 
 
