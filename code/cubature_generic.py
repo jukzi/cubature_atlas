@@ -1250,13 +1250,20 @@ POINT_THREADS = _default_point_threads()
 # The base evaluation keeps about 15 such tables per chunk alive, so this bounds
 # the working memory of a worker to about 15 * 8 * 2^21 bytes = 250 MB.
 POINT_CHUNK_ENTRIES = 1 << 21
-# Smaller evaluations (num_basis x points) run in one thread: below this size
-# the thread hand-off costs more than it saves.
-POINT_THREAD_MIN_ENTRIES = 1 << 20
+# Threads only pay off when the sparse projection dominates: at least this many
+# multiply-adds (nonzeros of the projection times points). Below it the small
+# array operations of the recurrences hold the interpreter lock and the
+# hand-off costs more than it saves (triangle degree 98, 550 representatives:
+# 1.1e5 nonzeros, threads 30 % slower; tetrahedron degree 40, 284
+# representatives: 5.4e5 nonzeros, threads 1.8 times faster).
+POINT_THREAD_MIN_WORK = 10 ** 8
+# Without threads the points are only chunked when the full-basis tables of all
+# points would be large (memory), not for speed.
+POINT_SINGLE_MAX_ENTRIES = 1 << 24
 _point_pool = None
 
 
-def _point_chunks(num_points, num_rows):
+def _point_chunks(num_points, num_rows, projection_nonzeros):
     """(column slices of the points, threaded) for one chunked evaluation, or None.
 
     Every basis value of a point depends on that point only (elementwise
@@ -1266,10 +1273,12 @@ def _point_chunks(num_points, num_rows):
     bit as one evaluation of all points.
     """
     chunk = max(8, POINT_CHUNK_ENTRIES // max(1, num_rows))
-    threaded = POINT_THREADS > 1 and num_points * num_rows >= POINT_THREAD_MIN_ENTRIES
+    threaded = POINT_THREADS > 1 and projection_nonzeros * num_points >= POINT_THREAD_MIN_WORK
     if threaded:
         # at least two chunks per thread, so that the threads stay busy
         chunk = min(chunk, max(8, -(-num_points // (2 * POINT_THREADS))))
+    elif num_points * num_rows <= POINT_SINGLE_MAX_ENTRIES:
+        return None
     if chunk >= num_points:
         return None
     chunks = [slice(start, min(start + chunk, num_points)) for start in range(0, num_points, chunk)]
@@ -1483,7 +1492,11 @@ class SymmetricBasis:
         """
         if self.domain != "simplex":
             return None
-        return _point_chunks(len(points), self.base_basis.num_basis)
+        if self.group_order == 1:
+            nonzeros = self.base_basis.num_basis
+        else:
+            nonzeros = self._full_sparse_proj.nnz
+        return _point_chunks(len(points), self.base_basis.num_basis, nonzeros)
 
     def evaluate_values(self, points):
         plan = self._chunk_plan(points)
