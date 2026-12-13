@@ -140,8 +140,12 @@ def iv_mul(alo, ahi, blo, bhi):
     return dn(lo), up(hi)
 
 
+def midpoint(lo, hi):
+    return 0.5 * lo + 0.5 * hi
+
+
 def to_midrad(lo, hi):
-    m = 0.5 * lo + 0.5 * hi
+    m = midpoint(lo, hi)
     r = up(np.maximum(up(hi - m), up(m - lo)))
     return m, r
 
@@ -1574,8 +1578,7 @@ def refine(par, n, exact, steps=4):
     Keeps the Jacobian (par.j_pre) and, if the exact centre residual is used, its enclosure at the final
     centre (par.centre_enc) for krawczyk(), which would otherwise compute both again."""
     u = par.u0.copy()
-    Jm, Jr = jacobian(par, n, u, np.zeros(len(u)))
-    del Jr
+    Jm, _ = jacobian(par, n, u, np.zeros(len(u)), midpoint_only=True)
     solve = min_norm_solver(Jm)
     par.j_pre = Jm
     del Jm
@@ -1623,8 +1626,7 @@ def refine_low(par, n, steps=3):
     (jacobian(dw_centre=True)): over u0 +- (|u_lo| + r) its width |C| |J''| |u_lo| alone exceeds 1 at degree 115
     and above (max |K|/r ~ 500 with |u_lo| ~ 5e-17)."""
     u = par.u0
-    Jm, Jr = jacobian(par, n, u, np.zeros(len(u)))
-    del Jr
+    Jm, _ = jacobian(par, n, u, np.zeros(len(u)), midpoint_only=True)
     solve = min_norm_solver(Jm)
     par.j_pre = Jm
     del Jm
@@ -2519,8 +2521,12 @@ def dw_centre_coords(par, u, ru, c0, cr):
     return cq, crb
 
 
-def jacobian(par, n, u, ru, dw_centre=False):
+def jacobian(par, n, u, ru, dw_centre=False, *, midpoint_only=False):
     """Enclosure (mid, rad) of dF/du over the box u +- ru: shape (equations, unknowns).
+
+    For numerical refinement and preconditioning, midpoint_only returns (mid, None).
+    It preserves the interval endpoints, midpoint arithmetic and column addition order.
+    The Krawczyk inclusion test always requests the full enclosure.
 
     With dw_centre (simplex, par.u_lo set) the box is u + u_lo +- ru around the double-word centre: the Taylor forms
     of the basis are taken at its exact coordinates, so the enclosure is not widened by |u_lo| (only the third
@@ -2537,19 +2543,31 @@ def jacobian(par, n, u, ru, dw_centre=False):
         wr = up(wr + up(np.abs(par.u_lo[par.widx])))
     q = len(u)
     M = len(par.idx)
-    Jm = np.zeros((M, q))
-    Jabs = np.zeros((M, q))
-    Jr = np.zeros((M, q))
-    cnt = np.zeros(q)
+    # Reserve the constraint rows once. Their derivatives are exact, so
+    # only the moment rows participate in the roundoff bound below.
+    shape = (M + len(par.cons), q)
+    Jm = np.zeros(shape)
+    Jr = None
+    if not midpoint_only:
+        Jabs = np.zeros((M, q))
+        Jr = np.zeros(shape)
+        cnt = np.zeros(q)
+
+    def accumulate(cols, lo, hi):
+        if midpoint_only:
+            add_cols(Jm[:M], cols, midpoint(lo, hi))
+            return
+        m, r = to_midrad(lo, hi)
+        add_cols(Jm[:M], cols, m)
+        add_cols(Jabs, cols, np.abs(m))
+        add_cols(Jr[:M], cols, r)
+        np.add.at(cnt, cols, 1)
+
     wlo = dn(w0 - wr)
     whi = up(w0 + wr)
     for s, e, ((flo, fhi), grads) in enclosure_blocks(par, n, c0, cr, True, cq, crb):
-        m, r = to_midrad(flo, fhi)
+        accumulate(par.widx[s:e], flo, fhi)
         del flo, fhi
-        add_cols(Jm, par.widx[s:e], m)
-        add_cols(Jabs, par.widx[s:e], np.abs(m))
-        add_cols(Jr, par.widx[s:e], r)
-        np.add.at(cnt, par.widx[s:e], 1)
         for c in range(d):
             glo, ghi = grads[c]
             for t in range(par.kidx.shape[2]):
@@ -2558,29 +2576,22 @@ def jacobian(par, n, u, ru, dw_centre=False):
                     continue
                 sg = par.coef[s:e, c, t]
                 tlo, thi = iv_mul(glo, ghi, (sg * wlo[s:e])[None, :], (sg * whi[s:e])[None, :])
-                m, r = to_midrad(tlo[:, free], thi[:, free])
-                cols = par.kidx[s:e, c, t][free]
-                add_cols(Jm, cols, m)
-                add_cols(Jabs, cols, np.abs(m))
-                add_cols(Jr, cols, r)
-                np.add.at(cnt, cols, 1)
-        del grads, m, r
-    # Jr = up(Jr * (1 + gamma(k + 2)) + gamma(k) * Jabs * (1 + gamma(k + 2)) + k * TINY), in place
-    k = max(1.0, float(cnt.max()))
-    Jr *= (1 + gamma(k + 2))
-    Jabs *= gamma(k)
-    Jabs *= (1 + gamma(k + 2))
-    Jr += Jabs
-    del Jabs
-    Jr += k * TINY
-    np.nextafter(Jr, INF, out=Jr)
-    if par.cons:
-        Cm = np.zeros((len(par.cons), q))
-        for i, row in enumerate(par.cons):
-            for kk, c in row:
-                Cm[i, kk] += c
-        Jm = np.vstack([Jm, Cm])
-        Jr = np.vstack([Jr, np.zeros_like(Cm)])
+                accumulate(par.kidx[s:e, c, t][free], tlo[:, free], thi[:, free])
+        del grads
+    if not midpoint_only:
+        # Jr = up(Jr * (1 + gamma(k + 2)) + gamma(k) * Jabs * (1 + gamma(k + 2)) + k * TINY), in place
+        k = max(1.0, float(cnt.max()))
+        radii = Jr[:M]
+        radii *= (1 + gamma(k + 2))
+        Jabs *= gamma(k)
+        Jabs *= (1 + gamma(k + 2))
+        radii += Jabs
+        del Jabs
+        radii += k * TINY
+        np.nextafter(radii, INF, out=radii)
+    for i, row in enumerate(par.cons, start=M):
+        for kk, c in row:
+            Jm[i, kk] += c
     return Jm, Jr
 
 
@@ -2664,8 +2675,7 @@ def _krawczyk(par, n, exact, tries):
         J0m = par.j_pre
         par.j_pre = None
     else:
-        J0m, J0r = jacobian(par, n, u0, zero)
-        del J0r
+        J0m, _ = jacobian(par, n, u0, zero, midpoint_only=True)
     # Scale the unknowns so that all Jacobian columns have comparable size: the Krawczyk box is a cube
     # in the scaled variables. A node with a tiny weight then gets a correspondingly wider box for its
     # coordinates, which hardly influence the moments. Powers of two keep the scaling exact.

@@ -113,6 +113,28 @@ class HomogeneousDerivatives(unittest.TestCase):
                     self.assertEqual([row[m] for row in result], list(map(float, expected)))
 
 
+class JacobianAssembly(unittest.TestCase):
+    def test_midpoint_only_with_shared_columns_and_constraints(self):
+        from unittest.mock import patch
+
+        # The same parameters appear on both sides of a point-block boundary.
+        u = np.array([0.1, 0.125, 0.25, 0.375])
+        par = vr.Param("tetra", "sym", u, [0, 0, 0],
+                       [[1, 2, 3], [2, 3, 1], [3, 1, -1]], np.ones((3, 3)),
+                       np.zeros((3, 3)), vr.full_indices(3, 4),
+                       cons=[[(1, 1), (2, 2), (3, 1)]])
+        with patch.object(vr, "POINT_BLOCK", 2):
+            for radius in (0, 1e-12):
+                ru = np.full_like(u, radius)
+                mid, rad = vr.jacobian(par, 4, u, ru)
+                only, omitted = vr.jacobian(par, 4, u, ru, midpoint_only=True)
+                self.assertIsNone(omitted)
+                self.assertEqual(mid.tobytes(), only.tobytes())
+                np.testing.assert_array_equal(mid[-1], [0, 1, 2, 1])
+                np.testing.assert_array_equal(rad[-1], np.zeros(4))
+                self.assertTrue(np.all(rad[:-1] > 0))
+
+
 class StoredProducts(unittest.TestCase):
     def test_partial_last_tile_preserves_midpoints_and_radii(self):
         from unittest.mock import patch
