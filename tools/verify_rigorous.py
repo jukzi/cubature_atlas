@@ -64,6 +64,9 @@ U = 2.0 ** -53
 TINY = 2.0 ** -1000
 # Points per block in the basis enclosure (memory: the temporaries grow with block size x number of basis functions).
 POINT_BLOCK = int(os.environ.get("VR_POINT_BLOCK", "128"))
+# Optional MiB of shared centre factors per large tetrahedron proof.
+# Computing second derivatives up front costs extra if refinement moves the centre.
+TETRA_CACHE_MIB = int(os.environ.get("VR_TETRA_CACHE_MIB", "0"))
 # Limit the two dense product arrays used for stored-number residuals.
 STORED_PAIR_LIMIT = int(os.environ.get("VR_STORED_PAIR_LIMIT", "250000000"))
 # Stored-number check with matrix products (stored_residual) instead of exact summation per basis function.
@@ -459,7 +462,7 @@ JOBS = 1
 POOL_MIN_POINTS = 64
 
 
-def _pkd_factor_tables(dom, n, idx, maps, c0, cq=None):
+def _pkd_factor_tables(dom, n, idx, maps, c0, cq=None, store=None):
     npt = c0.shape[0]
     if cq is None:
         rows = [tuple(float(v) for v in c0[p]) for p in range(npt)]
@@ -486,10 +489,12 @@ def _pkd_factor_tables(dom, n, idx, maps, c0, cq=None):
         col = dict(pparts[p])
         col.update(tpart[last[p]])
         cols.append(col)
+    # Every quotient is correctly rounded, so a single step outward encloses it.
     tabs = {}
     for key in cols[0]:
         f = np.array([cols[p][key] for p in range(npt)], dtype=float).T
-        # every value is a correctly rounded float (the factors 2 and 4 are exact), so one step outward encloses it
+        if store is not None:
+            store[key][:] = f
         tabs[key] = (dn(f), up(f))
     return tabs
 
@@ -792,7 +797,60 @@ def _remainder_products(dom, facs):
     return up(R2 * (1 + 64 * U)), R3
 
 
-def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
+class _TetraCentre:
+    """One proof's correctly rounded factors, shared by disjoint point blocks.
+
+    On large symmetric rules the numerical correction often leaves the input
+    unchanged. Compute through second order on the initial Jacobian pass,
+    retaining one float per entry. Recreate both outward endpoints on demand.
+    """
+    def __init__(self, n, idx, npts):
+        maps = pkd_index_maps("tetra", idx)
+        self.n = n
+        self.idx = tuple(idx)
+        self.block_size = POINT_BLOCK
+        self.coords = None
+        self.ready = False
+        self.layout = {}
+        self.width = 0
+        # Each entry records its derivative order and slice within a point.
+        partials = (0, 1, 1, 2, 2, 2)
+        for size, names, orders in (
+            (n + 1, ("q", "qA", "qS", "qAA", "qAS", "qSS"), partials),
+            (len(maps["ij"]), ("hv", "hA", "hS", "hAA", "hAS", "hSS"), partials),
+            (len(maps["mk"]), ("rv", "rd", "r2"), (0, 1, 2)),
+        ):
+            for name, order in zip(names, orders):
+                self.layout[name] = order, slice(self.width, self.width + size)
+                self.width += size
+        # Above the budget, reuse as many whole point blocks as fit.
+        limit = (TETRA_CACHE_MIB << 20) // (8 * self.width)
+        self.points = npts if npts <= limit else limit // POINT_BLOCK * POINT_BLOCK
+        if self.points:
+            from multiprocessing import RawArray
+            self.data = RawArray("d", self.width * self.points)
+
+    def prepare(self, c0):
+        # Refinement may move the centre. Refill at the new coordinates,
+        # typically during the residual pass before the box Jacobian.
+        coords = c0[:self.points].tobytes()
+        if coords != self.coords:
+            self.ready = False
+            self.coords = coords
+
+    def factors(self, maps, c0, start, order):
+        table = np.frombuffer(self.data, dtype=np.float64).reshape(-1, self.width)
+        rows = table[start:start + len(c0)]
+        if not self.ready:
+            # No order restriction on the first pass. The box Jacobian
+            # needs the second derivatives even if the current pass does not.
+            store = {key: rows[:, sl].T for key, (_, sl) in self.layout.items()}
+            return _pkd_factor_tables("tetra", self.n, self.idx, dict(maps, order=2), c0, store=store)
+        return {key: (dn(rows[:, sl].T), up(rows[:, sl].T))
+                for key, (derivative, sl) in self.layout.items() if derivative <= order}
+
+
+def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None, *, cache=None, start=0):
     """Enclosures of the PKD basis (rows) at the points (columns) and of their gradients over the boxes.
 
     The boxes are c0 +- cr, or, with cq (exact dyadic centres, Fractions) and crb, cq +- cr: the Taylor forms
@@ -805,7 +863,10 @@ def pkd_enclosure(par, n, c0, cr, want_grad, cq=None, crb=None):
     # A point enclosure needs no Taylor remainder. Keep the same interval
     # products and their evaluation order for bit-identical endpoints.
     order = int(want_grad) if dom == "tetra" and not np.any(cr) else 2
-    tabs = pkd_factor_tables(dom, n, idx, maps, c0, cq, order)
+    if cache is not None and start + len(c0) <= cache.points:
+        tabs = cache.factors(maps, c0, start, order)
+    else:
+        tabs = pkd_factor_tables(dom, n, idx, maps, c0, cq, order)
     # Compute remainders before expanding the centre factors. Only the final
     # remainder bounds need to coexist with the gradient and Hessian arrays.
     remainder = None
@@ -1775,23 +1836,32 @@ def basis_enclosure(par, n, c0, cr, want_grad):
     return val, grads
 
 
-def _init_tetra_worker(idx):
+def _init_tetra_worker(idx, cache):
     # Each worker handles entire blocks. Disable the inner factor-table pool.
     from types import SimpleNamespace
     global JOBS, _tetra_basis
     JOBS = 1
-    _tetra_basis = SimpleNamespace(dom="tetra", idx=idx)
+    _tetra_basis = SimpleNamespace(dom="tetra", idx=idx, cache=cache)
     _tab_cache.clear()
 
 
-def _tetra_block(n, c0, cr, want_grad, cq, crb):
-    return pkd_enclosure(_tetra_basis, n, c0, cr, want_grad, cq, crb)
+def _tetra_block(start, n, c0, cr, want_grad, cq, crb):
+    return pkd_enclosure(_tetra_basis, n, c0, cr, want_grad, cq, crb, cache=_tetra_basis.cache, start=start)
 
 
 def enclosure_blocks(par, n, c0, cr, want_grad, cq=None, crb=None):
     """Yield point blocks in their original order, including for parallel proofs."""
     npts = len(c0)
     starts = range(0, npts, POINT_BLOCK)
+    cache = getattr(par, "tetra_centre", None)
+    if cache is not None:
+        # Never use rounded coordinates in place of exact double-word ones.
+        if (cq is not None or n != cache.n or tuple(par.idx) != cache.idx
+                or c0.dtype != np.float64 or c0.shape != (npts, 3)
+                or not cache.points or cache.block_size != POINT_BLOCK):
+            cache = None
+        else:
+            cache.prepare(c0)
 
     def args(s):
         block = slice(s, s + POINT_BLOCK)
@@ -1810,23 +1880,33 @@ def enclosure_blocks(par, n, c0, cr, want_grad, cq=None, crb=None):
             workers = min(JOBS, len(starts), (2 << 30) // per_worker)
     if workers < 2:
         for s in starts:
-            yield s, min(s + POINT_BLOCK, npts), basis_enclosure_block(par, *args(s))
+            if cache is None:
+                result = basis_enclosure_block(par, *args(s))
+            else:
+                result = pkd_enclosure(par, *args(s), cache=cache, start=s)
+            yield s, min(s + POINT_BLOCK, npts), result
+            del result
+        if cache is not None:
+            cache.ready = True
         return
 
     import concurrent.futures
     from collections import deque
     with concurrent.futures.ProcessPoolExecutor(max_workers=workers, initializer=_init_tetra_worker,
-                                               initargs=(par.idx,)) as pool:
+                                               initargs=(par.idx, cache)) as pool:
         # Keep at most one future per worker. Eager map would retain large
         # gradient arrays for every completed block behind a slow one.
         pending = deque()
         for s in starts:
-            pending.append((s, pool.submit(_tetra_block, *args(s))))
+            pending.append((s, pool.submit(_tetra_block, s, *args(s))))
             if len(pending) == workers:
                 start, future = pending.popleft()
                 yield start, min(start + POINT_BLOCK, npts), future.result()
         for start, future in pending:
             yield start, min(start + POINT_BLOCK, npts), future.result()
+    # Publish only after all disjoint blocks have completed successfully.
+    if cache is not None:
+        cache.ready = True
 
 
 def basis_enclosure_block(par, n, c0, cr, want_grad, cq=None, crb=None):
@@ -2992,8 +3072,13 @@ def prove(dom, n, X, W, Xq, zero_tol):
             continue
         exact = exact_integrals(dom, par.idx)
         initial_centre = par.u0
-        shift = refine(par, n, exact)
         pairs = len(par.idx) * len(par.const)
+        if dom == "tetra" and gsize > 1 and pairs > EXACT_PAIRS and TETRA_CACHE_MIB > 0:
+            try:
+                par.tetra_centre = _TetraCentre(n, par.idx, len(par.const))
+            except (MemoryError, OSError):
+                pass  # The bounded block path needs no shared storage.
+        shift = refine(par, n, exact)
         # the retry with exact sums is only needed if the first pass used the interval residual
         retry = (dom in BOX and gsize > 1 and not par.cons and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS
                  and not dw_applies(par))
