@@ -1976,7 +1976,10 @@ var OCTF=1.4,OCTE=[[-1/Math.SQRT2,1/Math.SQRT2,0],[-1/Math.sqrt(6),-1/Math.sqrt(
 /* With "Angle coordinates" Figure A shows the half circle (interval), the sphere octant (triangle) and the projected orthant of the 3-sphere (tetrahedron); square and cube keep the angle coordinates. */
 function octOn(dom){return !!st.trig&&(dom==='triangle'||dom==='interval'||dom==='tetra');}
 /* unit vector s = sqrt(lambda) / |sqrt(lambda)| of a triangle point (the point of the sphere octant) */
-function octS(p){var l=octLam(p),s=[],k;for(k=0;k<3;k++)s.push(Math.sqrt(Math.max(0,l[k])));var nr=Math.hypot(s[0],s[1],s[2])||1;return [s[0]/nr,s[1]/nr,s[2]/nr];}
+/* signed square root: s = sqrt(lambda) continued oddly to lambda < 0, so a node outside the domain (PO rule) lies outside the octant
+   at its mirrored distance and gets the mirrored area element, instead of being clamped onto the edge with an unbounded 1/sqrt(lambda) */
+function sgnSqrt(v){return v<0?-Math.sqrt(-v):Math.sqrt(v);}
+function octS(p){var l=octLam(p),s=[],k;for(k=0;k<3;k++)s.push(sgnSqrt(l[k]));var nr=Math.hypot(s[0],s[1],s[2])||1;return [s[0]/nr,s[1]/nr,s[2]/nr];}
 /* Interval in the half-circle view: x = cos(theta) on a half circle of radius OCT1 (theta = arccos x, the arc length);
    the equilibrium density 1/(pi sqrt(1 - x^2)) is uniform in theta, so Gauss-Legendre nodes are almost equidistant there. */
 var OCT1=1.1;
@@ -1986,21 +1989,21 @@ var OCT1=1.1;
    Volume element: dlambda_1 dlambda_2 dlambda_3 / (8 sqrt(lambda_0 lambda_1 lambda_2 lambda_3)). Coordinates are after the scaling by DOM.tetra.s. */
 var TETF=1.2,TETB=[[.5,.5,-.5,-.5],[.5,-.5,.5,-.5],[.5,-.5,-.5,.5]];
 function tetPt(p){var l=[1-p[0]-p[1]-p[2],p[0],p[1],p[2]],sv=[],k,nr=0,dot=0;
-  for(k=0;k<4;k++){sv.push(Math.sqrt(Math.max(0,l[k])));nr+=sv[k]*sv[k];}nr=Math.sqrt(nr)||1;
+  for(k=0;k<4;k++){sv.push(sgnSqrt(l[k]));nr+=sv[k]*sv[k];}nr=Math.sqrt(nr)||1;
   for(k=0;k<4;k++){sv[k]/=nr;dot+=sv[k]/2;}
   var th=Math.acos(Math.max(-1,Math.min(1,dot))),r=Math.cbrt(1.5*(th-Math.sin(th)*Math.cos(th))),a=[0,0,0],j,tl;
   for(j=0;j<3;j++)for(k=0;k<4;k++)a[j]+=sv[k]*TETB[j][k];
   tl=Math.hypot(a[0],a[1],a[2]);if(tl<1e-15)return [0,0,0];
   return [TETF*r*a[0]/tl,TETF*r*a[1]/tl,TETF*r*a[2]/tl];}
 function tetWeight(p,aw){var l=[1-p[0]-p[1]-p[2],p[0],p[1],p[2]],r0=Math.cbrt(3*Math.max(aw,0)/(4*Math.PI)),jac=.125,k,ds=DOM.tetra.s;
-  for(k=0;k<4;k++){var lo=Math.max(0,Math.min(1,l[k]-r0)),hi=Math.max(0,Math.min(1,l[k]+r0)),pt=l[k]>1e-24?1/Math.sqrt(l[k]):Infinity,av=hi-lo>1e-15?2*(Math.sqrt(hi)-Math.sqrt(lo))/(hi-lo):pt;jac*=Math.min(pt,av);}
+  for(k=0;k<4;k++){var v=Math.abs(l[k]),lo=Math.max(0,Math.min(1,v-r0)),hi=Math.max(0,Math.min(1,v+r0)),pt=v>1e-24?1/Math.sqrt(v):Infinity,av=hi-lo>1e-15?2*(Math.sqrt(hi)-Math.sqrt(lo))/(hi-lo):pt;jac*=Math.min(pt,av);}
   return aw*jac*TETF*TETF*TETF/(ds*ds*ds);}
 function octTheta(x){return Math.acos(Math.max(-1,Math.min(1,x)));}
 /* arc length of a node of weight aw: aw / sqrt(1 - x^2), but at most aw times its mean over [x - aw/2, x + aw/2] cut to [-1, 1] (finite for nodes at the end points) */
 function octWeight1(x,aw){var r0=aw/2,a=Math.max(-1,Math.min(1,x-r0)),b=Math.max(-1,Math.min(1,x+r0)),pt=1-x*x>1e-24?aw/Math.sqrt(1-x*x):Infinity;if(b-a<1e-15)return Math.min(pt,aw*1e6);return Math.min(pt,aw*(Math.asin(b)-Math.asin(a))/(b-a));}
 function octLam(p){return [1-p[0]-p[1],p[0],p[1]];}
 function octPt(p){var l=octLam(p),s=[],k,dot=0,d=DOM.triangle,f=OCTF/d.s;
-  for(k=0;k<3;k++){s.push(Math.sqrt(Math.max(0,l[k])));}
+  for(k=0;k<3;k++){s.push(sgnSqrt(l[k]));}
   var nr=Math.hypot(s[0],s[1],s[2])||1;for(k=0;k<3;k++){s[k]/=nr;dot+=s[k];}
   dot/=Math.sqrt(3);var a=0,b=0;for(k=0;k<3;k++){a+=s[k]*OCTE[0][k];b+=s[k]*OCTE[1][k];}
   var tl=Math.hypot(a,b),rho=Math.sqrt(Math.max(0,2*(1-dot)));
@@ -2011,10 +2014,10 @@ function octInv(q){var d=DOM.triangle,f=OCTF/d.s,X=(q[0]-d.c[0])/f,Y=(q[1]-d.c[1
   var ct=1-rho*rho/2,stt=Math.sqrt(Math.max(0,1-ct*ct)),s=[],l=[];
   for(k=0;k<3;k++){s.push(ct/Math.sqrt(3)+stt*(X*OCTE[0][k]+Y*OCTE[1][k])/rho);l.push(s[k]*s[k]);}
   return [l[1],l[2]];}
-/* plane area of a node of weight aw: aw times the area element, each factor lambda_k^(-1/2) averaged over [lambda_k - r0, lambda_k + r0] cut to [0, 1]
+/* plane area of a node of weight aw: aw times the area element, each factor |lambda_k|^(-1/2) averaged over [|lambda_k| - r0, |lambda_k| + r0] cut to [0, 1]
    (r0 the radius of a disc of area aw), so nodes on or near an edge get a finite, not a point-evaluated, size */
 function octWeight(p,aw){var l=octLam(p),f=OCTF/DOM.triangle.s,r0=Math.sqrt(Math.max(aw,0)/Math.PI),jac=.25,k;
-  for(k=0;k<3;k++){var lo=Math.max(0,Math.min(1,l[k]-r0)),hi=Math.max(0,Math.min(1,l[k]+r0));if(hi-lo<1e-15){var v=Math.max(l[k],1e-12);jac/=Math.sqrt(v);}else jac*=2*(Math.sqrt(hi)-Math.sqrt(lo))/(hi-lo);}
+  for(k=0;k<3;k++){var a=Math.abs(l[k]),lo=Math.max(0,Math.min(1,a-r0)),hi=Math.max(0,Math.min(1,a+r0));if(hi-lo<1e-15){var v=Math.max(a,1e-12);jac/=Math.sqrt(v);}else jac*=2*(Math.sqrt(hi)-Math.sqrt(lo))/(hi-lo);}
   return aw*f*f*jac;}
 function octBoundary(m){var out=[],e,i,V=[[0,0],[1,0],[0,1]];for(e=0;e<3;e++){var a=V[e],b=V[(e+1)%3];for(i=0;i<m;i++){var t=i/m;out.push(octPt([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]));}}return out;}
 /* Pen for the Gauss guides: draws a sampled curve through proj; with keep (the test for the symmetry domain) only the parts inside,
