@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-46-376-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-46-376-PI-MPC.json",
+ "domain": "square",
+ "degree": 46,
+ "points": 376,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "16ac73b587bfe34c",
+ "stored": {
+  "res_bound": 1.792351046169287e-14,
+  "res_ok": true,
+  "margin_exact": 0.0010803900518481,
+  "minw_exact": 0.0001234445107660569,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.25396618062856e-16,
+  "kratio": 0.6666676455976471,
+  "mode": "full",
+  "equations": 1128,
+  "unknowns": 1128,
+  "dist": 2.2853723209833166e-10,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.61,
+ "ok_stored": true,
+ "ok_exist": true
+}
