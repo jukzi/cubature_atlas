@@ -1,0 +1,83 @@
+name: Auto-merge rule pull requests
+
+# Merges a pull request by rebase when it only adds new rule files (rules/<family>/<domain>/*.json with
+# their .proof files; replacing or deleting superseded rule files in the same pull request is allowed)
+# and the checks build, check and proofs passed. Pull requests that touch anything else (code, tools,
+# texts, website, workflows, family.json) are never merged automatically. The full list of conditions is
+# in tools/auto_merge_rules.py. Add the label no-auto-merge to a pull request to keep it open.
+#
+# Security: workflow_run always runs this file and tools/auto_merge_rules.py from main, never code of
+# the pull request; the program only reads the pull request through the API. Branches from forks are
+# refused, and only authors listed in AUTO_MERGE_AUTHORS are merged.
+#
+# Token: with the optional secret AUTO_SEARCH_TOKEN (fine-grained token with contents and pull-requests
+# write access) the merge is a normal push to main and starts the usual workflows. With the default
+# GITHUB_TOKEN a merge starts no push workflows (a GitHub rule), so this workflow then starts the build
+# and the check of main itself (workflow_dispatch), which also publishes the website.
+
+on:
+  workflow_run:
+    workflows: ["Cubature Atlas", "Verify atlas rules", "Interval proofs"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Pull request number"
+        required: true
+      dry_run:
+        description: "Only print the decision"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: auto-merge-rules
+  cancel-in-progress: false
+
+env:
+  AUTO_MERGE_AUTHORS: "jukzi,github-actions[bot]"
+
+jobs:
+  merge:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Decide and merge
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_SEARCH_TOKEN || github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_NUMBER: ${{ inputs.pr }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args="--merged-file merged.txt"
+          if [ -n "$PR_NUMBER" ]; then args="$args --pr $PR_NUMBER"; else args="$args --sha $HEAD_SHA"; fi
+          if [ "$DRY_RUN" = "true" ]; then args="$args --dry-run"; fi
+          python tools/auto_merge_rules.py $args | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build and check main after a merge with GITHUB_TOKEN
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_PAT: ${{ secrets.AUTO_SEARCH_TOKEN != '' }}
+        run: |
+          if [ ! -s merged.txt ] || [ "$HAS_PAT" = "true" ]; then
+            echo "nothing to start"
+            exit 0
+          fi
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/atlas.yml/dispatches" -f ref=main
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/verify-atlas.yml/dispatches" -f ref=main
