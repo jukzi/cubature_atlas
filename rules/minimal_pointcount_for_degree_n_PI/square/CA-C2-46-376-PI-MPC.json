@@ -11,7 +11,7 @@
  "method": "Unsymmetric node deletion followed by column-scaled Levenberg–Marquardt, with seeded perturbations in the soft singular directions and randomized moment reweighting.",
  "author": "Claude (Anthropic), commissioned by Joerg Kubitz",
  "reproduce": {"script": "code/square_soft_mode_search.py", "seed": 642, "command": "git checkout f8b36d2c30add7cb270796695ac4179894b7ca82 -- rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-46-377-PI-MPC.json && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/square_soft_mode_search.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-46-377-PI-MPC.json 642 64 --trials 40 --out square_out"},
- "status": "unproven",
+ "status": "proven",
  "residual_reported": 2.658067395879098e-14,
  "nodes": [
   [0.9978589085094209, 0.3901077780231643, 0.0013917308594452893],
