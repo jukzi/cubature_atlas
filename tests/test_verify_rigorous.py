@@ -324,6 +324,55 @@ class HomogeneousDerivatives(unittest.TestCase):
                     self.assertEqual([row[m] for row in result], list(map(float, expected)))
 
 
+class PivotWorkspace(unittest.TestCase):
+    def test_householder_strided_tail(self):
+        from unittest.mock import patch
+
+        rng = np.random.default_rng(42)
+        h, tau = np.linalg.qr(rng.normal(size=(17, 10)), mode="raw")
+        original = rng.normal(size=(17, 14))
+        expected = original.copy()
+        for i in range(len(tau) - 1, -1, -1):
+            v = h[i, i:].copy()
+            v[0] = 1.0
+            block = expected[i:, ::2]
+            block -= np.outer(tau[i] * v, v @ block)
+
+        actual = original.copy()
+        columns = actual[:, ::2]
+        with patch.object(vr, "OUTER_TILE_ENTRIES", 22):
+            self.assertEqual(vr._outer_workspace(columns).shape, (3, 7))
+            self.assertIs(vr.householder_apply(h, tau, columns), columns)
+        self.assertEqual(actual.tobytes(), expected.tobytes())
+
+    def test_pivot_updates_match_full_outer_products(self):
+        from unittest.mock import patch
+
+        rng = np.random.default_rng(123)
+        J = rng.normal(size=(9, 15))
+        J[:, 7] = J[:, 2]
+        updates = []
+
+        def full(A, x, y, work):
+            A -= np.outer(x, y)
+            updates.append(A.tobytes())
+
+        with patch.object(vr, "_subtract_outer", full):
+            expected = vr.pivot_columns(J, len(J))
+        self.assertEqual(len(updates), J.shape[1])
+        tiled = vr._subtract_outer
+
+        def compare(A, x, y, work):
+            self.assertEqual(len(work), 1)
+            tiled(A, x, y, work)
+            self.assertEqual(A.tobytes(), updates.pop(0))
+
+        # A single row can be wider than the budget in both stages.
+        with patch.object(vr, "OUTER_TILE_ENTRIES", 3), patch.object(vr, "_subtract_outer", compare):
+            np.testing.assert_array_equal(vr.pivot_columns(J, len(J)), expected)
+        self.assertEqual(updates, [])
+
+
 class JacobianAssembly(unittest.TestCase):
     def test_midpoint_only_with_shared_columns_and_constraints(self):
         from unittest.mock import patch
