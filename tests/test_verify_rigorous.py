@@ -374,6 +374,39 @@ class PivotWorkspace(unittest.TestCase):
 
 
 class JacobianAssembly(unittest.TestCase):
+    def test_initial_residual_matches_separate_pass(self):
+        from unittest.mock import patch
+
+        # A shared weight, a negative weight, a constraint and a short last block.
+        u = np.array([0.1, -0.02, 0.125, 0.25, 0.375])
+        idx = [(0, 0, 0), (3, 0, 1), (0, 2, 1), (2, 1, 0)]
+        par = vr.Param("tetra", "sym", u, [0, 0, 1],
+                       [[2, 3, 4], [3, 4, 2], [4, 2, -1]], np.ones((3, 3)),
+                       np.zeros((3, 3)), idx, cons=[[(2, 1), (3, 2), (4, 1)]])
+        exact = vr.exact_integrals("tetra", idx)
+        with patch.object(vr, "EXACT_PAIRS", 0), patch.object(vr, "POINT_BLOCK", 2):
+            expected = vr.centre_residual(par, 4, u, exact)
+            with patch.object(vr, "residual", side_effect=AssertionError):
+                vr.refine(par, 4, exact, steps=0)
+        centre, mid, rad = par.centre_enc
+        self.assertEqual(centre.tobytes(), u.tobytes())
+        self.assertEqual(mid.tobytes(), expected[0].tobytes())
+        self.assertEqual(rad.tobytes(), expected[1].tobytes())
+
+    def test_weight_correction_invalidates_initial_residual(self):
+        from unittest.mock import patch
+
+        par = vr.Param("tetra", "sym", [0.1], [0], [[-1] * 3], [[0.] * 3],
+                       [[.25] * 3], [(0, 0, 0)])
+        exact = vr.exact_integrals("tetra", par.idx)
+        with patch.object(vr, "EXACT_PAIRS", 0):
+            vr.refine(par, 1, exact, steps=1)
+            self.assertNotEqual(par.u0[0], 0.1)
+            self.assertIsNone(par.centre_enc)
+            with patch.object(vr, "residual", wraps=vr.residual) as evaluate:
+                self.assertTrue(vr.krawczyk(par, 1, exact)["proved"])
+                evaluate.assert_called_once()
+
     def test_midpoint_only_with_shared_columns_and_constraints(self):
         from unittest.mock import patch
 
