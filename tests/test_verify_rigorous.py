@@ -12,6 +12,40 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import verify_rigorous as vr
 
 
+class OutwardRounding(unittest.TestCase):
+    def assert_matches_nextafter(self, a):
+        original = a.tobytes()
+        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+            for fn, direction in ((vr.up, np.inf), (vr.dn, -np.inf)):
+                expected = np.nextafter(a, direction)
+                actual = fn(a)
+                self.assertEqual(expected.dtype, actual.dtype)
+                self.assertEqual(expected.shape, actual.shape)
+                self.assertEqual(expected.tobytes(), actual.tobytes())
+        self.assertEqual(original, a.tobytes())
+
+    def test_signed_zeros_subnormals_and_binade_boundaries(self):
+        info = np.finfo(np.float64)
+        powers = np.ldexp(np.ones(2046), np.arange(-1022, 1024))
+        positive = np.concatenate(([0., info.smallest_subnormal, info.max], powers,
+                                   np.nextafter(powers, 0.), np.nextafter(powers, np.inf)))
+        self.assert_matches_nextafter(np.concatenate((positive, -positive)))
+
+    def test_strides_and_fallbacks(self):
+        data = np.random.default_rng(42).standard_normal((128, 128))
+        for size in (2047, 2048, 524288, 524289):
+            self.assert_matches_nextafter(np.resize(data, size))
+        self.assert_matches_nextafter(data.T)
+        self.assert_matches_nextafter(data[::-1, ::2])
+        self.assert_matches_nextafter(data.astype(np.float32))
+        self.assert_matches_nextafter(data.astype(">f8"))
+        self.assert_matches_nextafter(data[0])
+        self.assert_matches_nextafter(np.broadcast_to(-0., (2048,)))
+        self.assert_matches_nextafter(np.broadcast_to(0., (2048,)))
+        data[0, :3] = [-np.inf, np.inf, np.nan]
+        self.assert_matches_nextafter(data)
+
+
 class TetraEnclosures(unittest.TestCase):
     def setUp(self):
         vr._tab_cache.clear()
