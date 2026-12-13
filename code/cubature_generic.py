@@ -880,45 +880,94 @@ class SimplexBasis:
             out -= scratch
         return values, first_deriv, second_deriv
 
-    def evaluate_values(self, points):
-        """Evaluate all Dubiner basis polynomials at points."""
-        num_points = len(points)
-        barycentric, tail_sums = self._barycentric_and_tail_sums(points)
-        table = self._stacked_jacobi_values(barycentric, tail_sums).reshape(-1, num_points)
-        values = np.repeat(
-            self.normalization_factors[:, None], num_points, axis=1
+    # The evaluation is split into the recurrence tables of the points
+    # (*_tables, small: degrees x Jacobi parameters x points) and the products
+    # of the basis functions (*_block). A block computes any subset of the
+    # basis functions (gather from _gather); every entry is computed by the
+    # same operations whatever the subset, so a block equals the same rows of
+    # the full evaluation bit for bit. SymmetricBasis evaluates the basis in
+    # cache-sized blocks of rows and points this way.
+
+    def _gather(self, rows=None):
+        """Per-axis table rows and normalisation column of the basis functions rows (None: all)."""
+        if rows is None:
+            return self.jacobi_rows_by_axis, self.normalization_factors[:, None]
+        return (
+            [axis_rows[rows] for axis_rows in self.jacobi_rows_by_axis],
+            self.normalization_factors[rows][:, None],
         )
-        for axis in range(self.dimension):
-            values *= table.take(self.jacobi_rows_by_axis[axis], axis=0)
-        return values
 
-    def evaluate_values_and_gradients(self, points):
-        """Evaluate Dubiner basis values and Cartesian coordinate gradients at points."""
+    def _value_tables(self, points):
         num_points = len(points)
         barycentric, tail_sums = self._barycentric_and_tail_sums(points)
+        return self._stacked_jacobi_values(barycentric, tail_sums).reshape(-1, num_points)
 
+    def _gradient_tables(self, points):
         # Partial derivatives wrt barycentric u_m and tail sum s_m, then chain rule:
         # du_0/dx_j = -1, du_{j+1}/dx_j = +1; ds_0/dx_j = 0, ds_m/dx_j = 1 if m <= j+1
-        factor_values_by_axis = []
-        factor_dcoord_by_axis = []
-        factor_dtail_by_axis = []
+        num_points = len(points)
+        barycentric, tail_sums = self._barycentric_and_tail_sums(points)
         val_tab, dcoord_tab, dtail_tab = self._stacked_jacobi_values_and_partials(
             barycentric, tail_sums
         )
-        val_tab = val_tab.reshape(-1, num_points)
-        dcoord_tab = dcoord_tab.reshape(-1, num_points)
-        dtail_tab = dtail_tab.reshape(-1, num_points)
+        return (
+            val_tab.reshape(-1, num_points),
+            dcoord_tab.reshape(-1, num_points),
+            dtail_tab.reshape(-1, num_points),
+        )
+
+    def _jet_tables(self, points, directions):
+        num_points = len(points)
+        barycentric, tail_sums = self._barycentric_and_tail_sums(points)
+
+        barycentric_dir = np.empty((self.dimension + 1, num_points), dtype=float)
+        barycentric_dir[0] = -np.sum(directions, axis=1)
         for axis in range(self.dimension):
-            rows = self.jacobi_rows_by_axis[axis]
+            barycentric_dir[axis + 1] = directions[:, axis]
+
+        tail_sums_dir = np.empty((self.dimension + 1, num_points), dtype=float)
+        tail_sums_dir[self.dimension] = barycentric_dir[self.dimension]
+        for axis in range(self.dimension - 1, -1, -1):
+            tail_sums_dir[axis] = (
+                barycentric_dir[axis] + tail_sums_dir[axis + 1]
+            )
+        val_tab, first_tab, second_tab = self._stacked_jacobi_second_order_jet(
+            barycentric, barycentric_dir, tail_sums, tail_sums_dir
+        )
+        return (
+            val_tab.reshape(-1, num_points),
+            first_tab.reshape(-1, num_points),
+            second_tab.reshape(-1, num_points),
+        )
+
+    def _values_block(self, val_tab, gather, out=None):
+        """values = ((norm * f_0) * f_1) * ... of the gathered basis functions."""
+        axis_rows, norm_col = gather
+        values = np.multiply(norm_col, val_tab.take(axis_rows[0], axis=0), out=out)
+        for axis in range(1, self.dimension):
+            values *= val_tab.take(axis_rows[axis], axis=0)
+        return values
+
+    def _values_and_gradients_block(self, tables, gather, with_values=True, gradients=None):
+        """(values or None, Cartesian gradients) of the gathered basis functions."""
+        val_tab, dcoord_tab, dtail_tab = tables
+        axis_rows, norm_col = gather
+        num_rows = len(axis_rows[0])
+        num_points = val_tab.shape[1]
+        factor_values_by_axis = []
+        factor_dcoord_by_axis = []
+        factor_dtail_by_axis = []
+        for axis in range(self.dimension):
+            rows = axis_rows[axis]
             factor_values_by_axis.append(val_tab.take(rows, axis=0))
             factor_dcoord_by_axis.append(dcoord_tab.take(rows, axis=0))
             factor_dtail_by_axis.append(dtail_tab.take(rows, axis=0))
 
-        values = np.repeat(
-            self.normalization_factors[:, None], num_points, axis=1
-        )
-        for axis in range(self.dimension):
-            values *= factor_values_by_axis[axis]
+        values = None
+        if with_values:
+            values = norm_col * factor_values_by_axis[0]
+            for axis in range(1, self.dimension):
+                values *= factor_values_by_axis[axis]
 
         # The chain-rule factors are 0 or +-1, so du * dcoord + ds * dtail is
         # one of -dcoord, dcoord + dtail, dtail (exact, no rounding), and the
@@ -926,9 +975,8 @@ class SimplexBasis:
         # that has it: it is computed once (-dcoord as the negated product,
         # which rounds identically).
         term_cache = {}
-        gradients = np.empty(
-            (self.dimension, self.num_basis, num_points), dtype=float
-        )
+        if gradients is None:
+            gradients = np.empty((self.dimension, num_rows, num_points), dtype=float)
         for coord_idx in range(self.dimension):
             # The first term is stored, not added to zero (same values; only
             # the sign of an exact zero can differ).
@@ -955,7 +1003,7 @@ class SimplexBasis:
                         axis_deriv = factor_dcoord_by_axis[axis]
                     else:
                         axis_deriv = factor_dtail_by_axis[axis]
-                    term = self.normalization_factors[:, None] * axis_deriv
+                    term = norm_col * axis_deriv
                     for other_axis in range(self.dimension):
                         if other_axis != axis:
                             term *= factor_values_by_axis[other_axis]
@@ -975,45 +1023,27 @@ class SimplexBasis:
                 gradients[coord_idx] = 0.0
         return values, gradients
 
-    def evaluate_second_order_jet(self, points, directions):
-        """Evaluate (value, 1st directional deriv, 2nd directional deriv) along directions."""
-        num_points = len(points)
-        barycentric, tail_sums = self._barycentric_and_tail_sums(points)
+    def _jet_block(self, tables, gather):
+        """(value, 1st, 2nd directional derivative) of the gathered basis functions.
 
-        barycentric_dir = np.empty((self.dimension + 1, num_points), dtype=float)
-        barycentric_dir[0] = -np.sum(directions, axis=1)
-        for axis in range(self.dimension):
-            barycentric_dir[axis + 1] = directions[:, axis]
-
-        tail_sums_dir = np.empty((self.dimension + 1, num_points), dtype=float)
-        tail_sums_dir[self.dimension] = barycentric_dir[self.dimension]
-        for axis in range(self.dimension - 1, -1, -1):
-            tail_sums_dir[axis] = (
-                barycentric_dir[axis] + tail_sums_dir[axis + 1]
-            )
-
-        # Product rule over the axes, starting from val = normalization and
-        # first = second = 0:
-        #   val <- val * f
-        #   first <- val * f' + first * f
-        #   second <- (val * f'' + (2 * first) * f') + second * f
-        # The buffers are updated in place in exactly this order, so every
-        # number rounds as in the plain expressions. The zero terms of the
-        # first axis are left out (same values; only the sign of an exact
-        # zero can differ).
-        norm_col = self.normalization_factors[:, None]
+        Product rule over the axes, starting from val = normalization and
+        first = second = 0:
+          val <- val * f
+          first <- val * f' + first * f
+          second <- (val * f'' + (2 * first) * f') + second * f
+        The buffers are updated in place in exactly this order, so every
+        number rounds as in the plain expressions. The zero terms of the
+        first axis are left out (same values; only the sign of an exact
+        zero can differ).
+        """
+        val_tab, first_tab, second_tab = tables
+        axis_rows, norm_col = gather
         prod_val = None
         prod_first = None
         prod_second = None
         scratch = None
-        val_tab, first_tab, second_tab = self._stacked_jacobi_second_order_jet(
-            barycentric, barycentric_dir, tail_sums, tail_sums_dir
-        )
-        val_tab = val_tab.reshape(-1, num_points)
-        first_tab = first_tab.reshape(-1, num_points)
-        second_tab = second_tab.reshape(-1, num_points)
         for axis in range(self.dimension):
-            rows = self.jacobi_rows_by_axis[axis]
+            rows = axis_rows[axis]
             factor_val = val_tab.take(rows, axis=0)
             factor_first = first_tab.take(rows, axis=0)
             factor_second = second_tab.take(rows, axis=0)
@@ -1036,6 +1066,18 @@ class SimplexBasis:
             prod_first = factor_first
             prod_second = factor_second
         return prod_val, prod_first, prod_second
+
+    def evaluate_values(self, points):
+        """Evaluate all Dubiner basis polynomials at points."""
+        return self._values_block(self._value_tables(points), self._gather())
+
+    def evaluate_values_and_gradients(self, points):
+        """Evaluate Dubiner basis values and Cartesian coordinate gradients at points."""
+        return self._values_and_gradients_block(self._gradient_tables(points), self._gather())
+
+    def evaluate_second_order_jet(self, points, directions):
+        """Evaluate (value, 1st directional deriv, 2nd directional deriv) along directions."""
+        return self._jet_block(self._jet_tables(points, directions), self._gather())
 
     def boundary_distance(self, points):
         """Minimum barycentric coordinate (> 0 strictly interior, <= 0 on/outside)."""
@@ -1239,6 +1281,13 @@ def build_symmetry_group(domain, dimension, symmetry_name):
 # Entries per full-basis table. Only one batch of the much larger
 # unprojected simplex values and derivatives needs to be live at once.
 POINT_CHUNK_ENTRIES = 1 << 21
+# Cache blocking of the simplex basis (SymmetricBasis._block_plan): basis
+# functions are grouped by total degree into groups of at least
+# BLOCK_GROUP_ROWS rows, points into batches such that one table of a group
+# has about BLOCK_TABLE_ENTRIES entries, so that the tables of a block stay in
+# the CPU cache while their products are formed and projected.
+BLOCK_GROUP_ROWS = 512
+BLOCK_TABLE_ENTRIES = 1 << 16
 
 
 class SymmetricBasis:
@@ -1269,6 +1318,7 @@ class SymmetricBasis:
         # if the step is accepted, values and gradients at the same point, then
         # the second-order jet there; the projection of the values is done once.
         self._value_cache = []
+        self._block_groups = None
 
         if self.group_order == 1:
             self.num_basis = base_basis.num_basis
@@ -1441,7 +1491,137 @@ class SymmetricBasis:
             return None
         return (slice(i, i + size) for i in range(0, len(points), size))
 
+    def _block_plan(self):
+        """Row groups of the cache-blocked simplex evaluation, or None.
+
+        Each group is a range of total degrees: the base rows of these degrees
+        (ascending), the contiguous invariant rows built from them, and the
+        rows of the sparse projection restricted to the group's columns, with
+        every row's entries in their stored order. The sparse product adds the
+        terms of an output entry in stored order starting from zero, so
+        projecting group by group equals the full product bit for bit. Without
+        symmetry the groups are plain ranges of rows.
+        """
+        if self._block_groups is not None:
+            return self._block_groups or None
+        self._block_groups = []
+        if self.domain != "simplex" or (self.group_order > 1 and not self._use_sparse):
+            return None
+        base = self.base_basis
+        degree_of_row = base.multi_index_array.sum(axis=1)
+        groups = []
+        if self.group_order == 1:
+            for start in range(0, base.num_basis, BLOCK_GROUP_ROWS):
+                stop = min(start + BLOCK_GROUP_ROWS, base.num_basis)
+                rows = np.arange(start, stop)
+                groups.append((slice(start, stop), None, base._gather(rows), len(rows)))
+        else:
+            proj = self._sparse_proj
+            indptr = proj.indptr
+            out_degree = degree_of_row[proj.indices[indptr[:-1]]]
+            if np.any(np.diff(indptr) == 0) or np.any(np.diff(out_degree) < 0):
+                return None
+            local_position = np.full(base.num_basis, -1, dtype=np.intp)
+            low = 0
+            while low <= base.degree:
+                high = low
+                count = int(np.sum(degree_of_row == low))
+                while count < BLOCK_GROUP_ROWS and high < base.degree:
+                    high += 1
+                    count += int(np.sum(degree_of_row == high))
+                rows = np.flatnonzero((degree_of_row >= low) & (degree_of_row <= high))
+                out_rows = np.flatnonzero((out_degree >= low) & (out_degree <= high))
+                if len(out_rows) > 0:
+                    first = int(out_rows[0])
+                    last = int(out_rows[-1]) + 1
+                    local_position[rows] = np.arange(len(rows))
+                    begin = indptr[first]
+                    end = indptr[last]
+                    sub_indices = local_position[proj.indices[begin:end]]
+                    local_position[rows] = -1
+                    if np.any(sub_indices < 0):
+                        return None
+                    sub = sparse.csr_matrix(
+                        (proj.data[begin:end].copy(), sub_indices, indptr[first:last + 1] - begin),
+                        shape=(last - first, len(rows)),
+                    )
+                    groups.append((slice(first, last), sub, base._gather(rows), len(rows)))
+                low = high + 1
+        self._block_groups = groups
+        return groups
+
+    def _point_batches(self, num_points, groups):
+        size = max(8, BLOCK_TABLE_ENTRIES // max(rows for _, _, _, rows in groups))
+        return [slice(start, min(start + size, num_points)) for start in range(0, num_points, size)]
+
+    def _blocked_values(self, points, groups):
+        base = self.base_basis
+        values = np.empty((self.num_basis, len(points)), dtype=float)
+        for batch in self._point_batches(len(points), groups):
+            tables = base._value_tables(points[batch])
+            for out_rows, sub, gather, _ in groups:
+                block = base._values_block(tables, gather)
+                values[out_rows, batch] = block if sub is None else sub @ block
+        return values
+
+    def _blocked_values_and_gradients(self, points, groups):
+        base = self.base_basis
+        values = None if self.group_order == 1 else self._cached_values(points)
+        need_values = values is None
+        if need_values:
+            values = np.empty((self.num_basis, len(points)), dtype=float)
+        gradients = np.empty((self.dimension, self.num_basis, len(points)), dtype=float)
+        for batch in self._point_batches(len(points), groups):
+            tables = base._gradient_tables(points[batch])
+            for out_rows, sub, gather, _ in groups:
+                block_values, block_grads = base._values_and_gradients_block(
+                    tables, gather, with_values=need_values
+                )
+                if sub is None:
+                    if need_values:
+                        values[out_rows, batch] = block_values
+                    gradients[:, out_rows, batch] = block_grads
+                    continue
+                if need_values:
+                    values[out_rows, batch] = sub @ block_values
+                for axis in range(self.dimension):
+                    gradients[axis, out_rows, batch] = sub @ block_grads[axis]
+        if need_values and self.group_order > 1:
+            self._store_values(points, values)
+        return values, gradients
+
+    def _blocked_second_order_jet(self, points, directions, groups):
+        base = self.base_basis
+        # The value part of the simplex jet is computed exactly like the basis
+        # values, so a cached projection can stand in for it.
+        values = None if self.group_order == 1 else self._cached_values(points)
+        need_values = values is None
+        if need_values:
+            values = np.empty((self.num_basis, len(points)), dtype=float)
+        first = np.empty((self.num_basis, len(points)), dtype=float)
+        second = np.empty((self.num_basis, len(points)), dtype=float)
+        for batch in self._point_batches(len(points), groups):
+            tables = base._jet_tables(points[batch], directions[batch])
+            for out_rows, sub, gather, _ in groups:
+                block_val, block_first, block_second = base._jet_block(tables, gather)
+                if sub is None:
+                    values[out_rows, batch] = block_val
+                    first[out_rows, batch] = block_first
+                    second[out_rows, batch] = block_second
+                    continue
+                if need_values:
+                    values[out_rows, batch] = sub @ block_val
+                first[out_rows, batch] = sub @ block_first
+                second[out_rows, batch] = sub @ block_second
+        return values, first, second
+
     def evaluate_values(self, points):
+        groups = self._block_plan()
+        if groups is not None:
+            values = self._blocked_values(points, groups)
+            if self.group_order > 1:
+                self._store_values(points, values)
+            return values
         chunks = self._point_chunks(points)
         if chunks is not None:
             values = np.empty((self.num_basis, len(points)), dtype=float)
@@ -1482,6 +1662,9 @@ class SymmetricBasis:
 
     def evaluate_values_and_gradients(self, points, *, copy=True):
         """Evaluate the basis; with copy=False, identity results may borrow workspace."""
+        groups = self._block_plan()
+        if groups is not None:
+            return self._blocked_values_and_gradients(points, groups)
         chunks = self._point_chunks(points)
         if chunks is not None:
             return self._chunked_values_and_gradients(points, chunks)
@@ -1530,6 +1713,9 @@ class SymmetricBasis:
         return values, gradients
 
     def evaluate_second_order_jet(self, points, directions):
+        groups = self._block_plan()
+        if groups is not None:
+            return self._blocked_second_order_jet(points, directions, groups)
         chunks = self._point_chunks(points)
         if chunks is not None:
             # On the simplex the value part of the jet is computed exactly like
@@ -3939,13 +4125,42 @@ def evaluate_variable_projection(sym_basis, orbits, param_vector):
     1973; Kaufman, 1975). Also returns the sensitivity -A^+ dA/dx w of the
     weights. The weight entries of param_vector are ignored.
     """
+    fit = _variable_projection_fit(sym_basis, orbits, param_vector)
+    jacobian, sensitivity, spatial_columns = _variable_projection_jacobian(
+        sym_basis, orbits, fit
+    )
+    return (
+        fit["residual"],
+        jacobian,
+        fit["weights"],
+        sensitivity,
+        spatial_columns,
+        fit["representatives"],
+    )
+
+
+def _variable_projection_fit(sym_basis, orbits, param_vector):
+    """Residual and least-squares weights of evaluate_variable_projection (no Jacobian).
+
+    Needs only the basis values. The values are the same numbers that
+    evaluate_values_and_gradients returns (it reuses the cached projection),
+    so a Jacobian completed later with _variable_projection_jacobian equals
+    the one of a single evaluate_variable_projection call bit for bit.
+    """
     layout = orbit_layout(orbits)
     representatives, _, _, orbit_sizes = decode_orbit_representatives(
         orbits, param_vector
     )
-    basis_values, basis_grads = sym_basis.evaluate_values_and_gradients(
-        representatives, copy=False
-    )
+    values_and_gradients = None
+    if sym_basis.domain == "simplex":
+        basis_values = sym_basis.evaluate_values(representatives)
+    else:
+        # The cube's buffered value routine may round differently from its
+        # gradient routine: keep the values of the joint evaluation.
+        values_and_gradients = sym_basis.evaluate_values_and_gradients(
+            representatives, copy=False
+        )
+        basis_values = values_and_gradients[0]
     design = basis_values * orbit_sizes[None, :]
     q_factor, r_factor, pivots = qr(
         design, mode="economic", pivoting=True, check_finite=False
@@ -3960,20 +4175,45 @@ def evaluate_variable_projection(sym_basis, orbits, param_vector):
     weights = np.zeros(layout.num_orbits, dtype=float)
     weights[pivots[:rank]] = coefficients
     residual = design @ weights - sym_basis.exact_moments
-    del design
+    return {
+        "residual": residual,
+        "weights": weights,
+        "representatives": representatives,
+        "orbit_sizes": orbit_sizes,
+        "q_rank": q_rank,
+        "r_rank": r_rank,
+        "pivots": pivots,
+        "rank": rank,
+        "values_and_gradients": values_and_gradients,
+    }
+
+
+def _variable_projection_jacobian(sym_basis, orbits, fit):
+    """Projected Jacobian, weight sensitivity and spatial columns for a fit."""
+    layout = orbit_layout(orbits)
+    if fit["values_and_gradients"] is not None:
+        basis_values, basis_grads = fit["values_and_gradients"]
+        fit["values_and_gradients"] = None
+    else:
+        basis_values, basis_grads = sym_basis.evaluate_values_and_gradients(
+            fit["representatives"], copy=False
+        )
     spatial_jacobian = assemble_orbit_jacobian(
-        orbits, basis_values, basis_grads, orbit_sizes * weights, None
+        orbits, basis_values, basis_grads, fit["orbit_sizes"] * fit["weights"], None
     )
     del basis_values, basis_grads
+    q_rank = fit["q_rank"]
     projected = q_rank.T @ spatial_jacobian
     jacobian = q_rank @ projected
     np.subtract(spatial_jacobian, jacobian, out=jacobian)
-    del spatial_jacobian, q_rank, q_factor
+    del spatial_jacobian
+    rank = fit["rank"]
+    pivots = fit["pivots"]
     sensitivity = np.zeros((layout.num_orbits, len(layout.spatial_columns)), dtype=float)
     sensitivity[pivots[:rank]] = -solve_triangular(
-        r_rank, projected, lower=False, check_finite=False
+        fit["r_rank"], projected, lower=False, check_finite=False
     )
-    return residual, jacobian, weights, sensitivity, layout.spatial_columns, representatives
+    return jacobian, sensitivity, layout.spatial_columns
 
 
 def params_with_weights(orbits, param_vector, weights, floor):
@@ -4012,9 +4252,12 @@ def solve_variable_projection_lm(
     full_to_spatial = np.full(layout.num_unknowns, -1, dtype=np.intp)
 
     def _evaluate(trial):
-        residual, jacobian, weights, sensitivity, spatial_columns, reps = (
-            evaluate_variable_projection(sym_basis, orbits, trial)
-        )
+        # Cost only; the Jacobian is completed by _complete once a trial is
+        # accepted (rejected trials never need it).
+        fit = _variable_projection_fit(sym_basis, orbits, trial)
+        residual = fit["residual"]
+        weights = fit["weights"]
+        reps = fit["representatives"]
         trial_with_w = params_with_weights(orbits, trial, weights, 0.0)
         penalty_cost, penalty_grad, penalty_blocks = evaluate_boundary_penalty(
             sym_basis, orbits, trial_with_w, penalty_margin, penalty_weight
@@ -4023,23 +4266,23 @@ def solve_variable_projection_lm(
         weight_ref = abs(node_sum) / total_nodes + 1e-300
         negative = np.minimum(weights, 0.0) / weight_ref
         rows = residual
-        rows_jacobian = jacobian
+        active = None
+        row_scale = None
         if negative_weight_penalty > 0.0 and float(negative.min()) < 0.0:
             active = negative < 0.0
             # Every node of an orbit counts: scale by sqrt(size)
             row_scale = negative_weight_penalty * np.sqrt(layout.sizes[active])
             rows = np.concatenate([residual, row_scale * negative[active]])
-            rows_jacobian = np.vstack(
-                [jacobian, (row_scale / weight_ref)[:, None] * sensitivity[active]]
-            )
         moment_norm = float(np.linalg.norm(residual))
         cost = 0.5 * float(np.dot(rows, rows)) + penalty_cost
         bdist = sym_basis.base_basis.boundary_distance(reps)
         return {
             "rows": rows,
-            "jac": rows_jacobian,
+            "fit": fit,
+            "active": active,
+            "row_scale": row_scale,
+            "weight_ref": weight_ref,
             "weights": weights,
-            "cols": spatial_columns,
             "pen_grad": penalty_grad,
             "pen_blocks": penalty_blocks,
             "moment_norm": moment_norm,
@@ -4048,7 +4291,25 @@ def solve_variable_projection_lm(
             "min_weight": float(weights.min()),
         }
 
-    state = _evaluate(params)
+    def _complete(state):
+        """Add the Jacobian of the rows ("jac") and the spatial columns ("cols")."""
+        jacobian, sensitivity, spatial_columns = _variable_projection_jacobian(
+            sym_basis, orbits, state.pop("fit")
+        )
+        rows_jacobian = jacobian
+        active = state["active"]
+        if active is not None:
+            rows_jacobian = np.vstack(
+                [
+                    jacobian,
+                    (state["row_scale"] / state["weight_ref"])[:, None] * sensitivity[active],
+                ]
+            )
+        state["jac"] = rows_jacobian
+        state["cols"] = spatial_columns
+        return state
+
+    state = _complete(_evaluate(params))
     full_to_spatial[state["cols"]] = np.arange(len(state["cols"]))
     damping = initial_damping
     history = []
@@ -4096,7 +4357,7 @@ def solve_variable_projection_lm(
             trial_state = _evaluate(trial)
             if math.isfinite(trial_state["cost"]) and trial_state["cost"] < state["cost"]:
                 params = trial
-                state = trial_state
+                state = _complete(trial_state)
                 del trial_state
                 damping = max(damping / 3.0, 1e-13)
                 accepted = True

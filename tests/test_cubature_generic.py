@@ -48,6 +48,42 @@ class GenericCubatureTests(unittest.TestCase):
                         self.assertEqual(actual.shape, expected.shape)
                         self.assertEqual(actual.tobytes(), expected.tobytes())
 
+    def test_cache_blocked_simplex_evaluation_matches_full_tables(self):
+        from unittest.mock import patch
+
+        rng = np.random.default_rng(7)
+        for dim, degree, symmetry in ((2, 12, "chiral"), (2, 10, "full"), (3, 9, "chiral"), (3, 8, "full"), (3, 7, "none")):
+            with self.subTest(dimension=dim, symmetry=symmetry):
+                base = cubature_generic.SimplexBasis(dim, degree)
+                _, basis = cubature_generic.prepare_symmetry(base, symmetry)
+                points = rng.dirichlet(np.ones(dim + 1), size=23)[:, 1:]
+                points[0] = 0.0
+                directions = rng.normal(size=points.shape)
+
+                def evaluate():
+                    basis._value_cache.clear()
+                    jet = basis.evaluate_second_order_jet(points, directions)
+                    grad = basis.evaluate_values_and_gradients(points)
+                    basis._value_cache.clear()
+                    values = basis.evaluate_values(points)
+                    cached_grad = basis.evaluate_values_and_gradients(points)
+                    cached_jet = basis.evaluate_second_order_jet(points, directions)
+                    return (*jet, *grad, values, *cached_grad, *cached_jet)
+
+                # reference: whole tables, no blocks (an empty plan disables blocking)
+                basis._block_groups = []
+                reference = evaluate()
+                with patch.object(cubature_generic, "BLOCK_GROUP_ROWS", 5), patch.object(
+                    cubature_generic, "BLOCK_TABLE_ENTRIES", 40
+                ):
+                    basis._block_groups = None
+                    groups = basis._block_plan()
+                    self.assertGreater(len(groups), 1)
+                    self.assertGreater(len(basis._point_batches(len(points), groups)), 1)
+                    for actual, expected in zip(evaluate(), reference, strict=True):
+                        self.assertEqual(actual.shape, expected.shape)
+                        self.assertEqual(actual.tobytes(), expected.tobytes())
+
     def test_chunking_leaves_cube_and_dense_products_alone(self):
         from unittest.mock import patch
 
