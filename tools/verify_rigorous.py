@@ -586,12 +586,14 @@ def iv_lin(c0, cr, coef, const):
     return lo, hi
 
 
-def homog_jacobi_box(alpha, A, S, N, s_partials=True):
+def homog_jacobi_box(alpha, A, S, N, s_partials=True, limits=None):
     """Interval enclosures of all partial derivatives of order <= 3 (in A and S) of
     H_m = S^m P_m^(alpha,0)(A / S), m = 0..N, for interval arguments A and S.
 
     Returns a dict (p, q) -> list over m of (lo, hi). Plain interval arithmetic: the result is
-    rigorous but wider than the true range; it is only used for the third-order remainder."""
+    rigorous but wider than the true range; it is only used for the third-order remainder.
+    For a column of alpha values, optional nonincreasing limits give each family's last
+    requested degree. At degree m >= 2 the table contains only families reaching m."""
     # A column of alpha values evaluates independent families in parallel.
     one = np.ones(np.broadcast_shapes(np.shape(alpha), A[0].shape))
     zero = np.zeros_like(one)
@@ -609,26 +611,38 @@ def homog_jacobi_box(alpha, A, S, N, s_partials=True):
             H[(0, 1)][1] = (one * alpha / 2, one * alpha / 2)
     S2 = iv_mul(S[0], S[1], S[0], S[1])
     S2x = (dn(2 * S[0]), up(2 * S[1]))
+
+    # For degree m+1, the active families form a prefix of both previous
+    # tables. Slice views of that prefix without modifying the saved rows.
+    def term(order, degree):
+        lo, hi = H[order][degree]
+        if limits is None:
+            return lo, hi
+        return lo[:active], hi[:active]
+
     for m in range(1, N):
+        if limits is not None:
+            active = np.count_nonzero(limits > m)
+            alpha = alpha[:active]
         a1 = np.asarray(2 * (m + 1) * (m + alpha + 1) * (2 * m + alpha), dtype=float)
         a2 = np.asarray((2 * m + alpha + 1) * alpha * alpha, dtype=float)
         a3 = np.asarray((2 * m + alpha) * (2 * m + alpha + 1) * (2 * m + alpha + 2), dtype=float)
         a4 = np.asarray(2 * (m + alpha) * m * (2 * m + alpha + 2), dtype=float)
         L = iv_add((dn(a2 * S[0]), up(a2 * S[1])), (dn(a3 * A[0]), up(a3 * A[1])))
         for p, q in orders:
-            t = iv_mul(L[0], L[1], *H[(p, q)][m])
+            t = iv_mul(L[0], L[1], *term((p, q), m))
             if p > 0:
-                v = H[(p - 1, q)][m]
+                v = term((p - 1, q), m)
                 t = iv_add(t, (dn(p * a3 * v[0]), up(p * a3 * v[1])))
             if q > 0:
-                v = H[(p, q - 1)][m]
+                v = term((p, q - 1), m)
                 t = iv_add(t, (dn(q * a2 * v[0]), up(q * a2 * v[1])))
-            b = iv_mul(S2[0], S2[1], *H[(p, q)][m - 1])
+            b = iv_mul(S2[0], S2[1], *term((p, q), m - 1))
             if q > 0:
-                v = H[(p, q - 1)][m - 1]
+                v = term((p, q - 1), m - 1)
                 b = iv_add(b, iv_mul(dn(q * S2x[0]), up(q * S2x[1]), v[0], v[1]))
             if q > 1:
-                v = H[(p, q - 2)][m - 1]
+                v = term((p, q - 2), m - 1)
                 b = iv_add(b, (dn(q * (q - 1) * v[0]), up(q * (q - 1) * v[1])))
             t = iv_sub(t, (dn(a4 * b[0]), up(a4 * b[1])))
             H[(p, q)].append((dn(t[0] / a1), up(t[1] / a1)))
@@ -712,14 +726,16 @@ def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
         qb = factor_box_bounds(Hq, range(n + 1), (2, 1, 1), (0, -1, -1), cr)
 
         def family_bounds(groups, offset, A, S, ga, gs):
-            # Batch similar lengths to limit padding and temporary memory. Each
-            # row uses the same recurrence and outward rounding as a single alpha.
-            keys = sorted(groups, key=lambda k: groups[k][-1])
+            # Process the longest families first. As each family finishes,
+            # the recurrence drops its row. Limit the width for large point blocks.
+            keys = sorted(groups, key=lambda k: groups[k][-1], reverse=True)
+            width = max(8, min(64, 8192 // max(1, len(c0))))
             bounds = {}
-            for start in range(0, len(keys), 8):
-                batch = keys[start:start + 8]
+            for start in range(0, len(keys), width):
+                batch = keys[start:start + width]
                 alpha = 2 * np.array(batch, dtype=float)[:, None] + offset
-                H = homog_jacobi_box(alpha, A, S, groups[batch[-1]][-1], s_partials=any(gs))
+                limits = np.array([groups[k][-1] for k in batch])
+                H = homog_jacobi_box(alpha, A, S, limits[0], s_partials=any(gs), limits=limits)
                 for row, k in enumerate(batch):
                     degrees = groups[k]
                     part = {o: [(H[o][j][0][row], H[o][j][1][row]) for j in degrees] for o in H}
