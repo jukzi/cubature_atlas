@@ -602,7 +602,15 @@ def _pkd_factor_tables(dom, n, idx, maps, c0, cq=None, store=None):
     last = [r[1] if dom == "triangle" else r[2] for r in rows]
     keys = sorted(set(last))
     tjobs = [(dom, n, idx, maps, k) for k in keys]
-    pjobs = [(dom, n, idx, maps, r) for r in rows]
+    # In a full tetrahedral orbit, swapping x with the omitted barycentric
+    # coordinate leaves (y, z) unchanged. Only the Q factor then differs.
+    # Group the actual coordinates, including exact dyadic centres when given.
+    if dom == "tetra":
+        first = {}
+        owner = [first.setdefault(r[1:], p) for p, r in enumerate(rows)]
+    else:
+        owner = range(npt)
+    pjobs = [(dom, n, idx, maps, r, owner[p] == p) for p, r in enumerate(rows)]
     if JOBS > 1 and npt >= POOL_MIN_POINTS:
         import concurrent.futures
         with concurrent.futures.ProcessPoolExecutor(max_workers=JOBS) as pool:
@@ -614,7 +622,9 @@ def _pkd_factor_tables(dom, n, idx, maps, c0, cq=None, store=None):
     tpart = dict(zip(keys, tparts))
     cols = []
     for p in range(npt):
-        col = dict(pparts[p])
+        col = dict(pparts[owner[p]])
+        if owner[p] != p:
+            col.update(pparts[p])  # Replace Q and its derivatives, keeping H.
         col.update(tpart[last[p]])
         cols.append(col)
     # Every quotient is correctly rounded, so a single step outward encloses it.
@@ -657,7 +667,7 @@ def _pkd_t_part(job):
 
 def _pkd_point_part(job):
     """Factor values of one point that do not depend on the last coordinate alone (a worker job)."""
-    dom, n, idx, maps, row = job
+    dom, n, idx, maps, row, need_h = job
     x = [Fraction(v) for v in row]
     if dom == "triangle":
         A = 2 * x[0] + x[1] - 1
@@ -666,12 +676,14 @@ def _pkd_point_part(job):
         return dict(q=q, qA=qA, qS=qS, qAA=qAA, qAS=qAS, qSS=qSS)
     A1 = 2 * x[0] + x[1] + x[2] - 1
     S1 = 1 - x[1] - x[2]
-    A2 = 2 * x[1] + x[2] - 1
-    S2 = 1 - x[2]
     order = maps.get("order", 2)
     q = _tetra_jacobi(0, A1, S1, n, order=order)
     result = {key: values for key, values in zip(("q", "qA", "qS", "qAA", "qAS", "qSS"), q)
               if values is not None}
+    if not need_h:
+        return result
+    A2 = 2 * x[1] + x[2] - 1
+    S2 = 1 - x[2]
     # The groups follow sorted (i,j) order, exactly the layout of maps["h"].
     for i, degrees in maps["h_degrees"].items():
         h = _tetra_jacobi(2 * i + 1, A2, S2, degrees[-1], order=order, degrees=degrees)
@@ -860,6 +872,21 @@ def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
         qb = factor_box_bounds(Hq, range(n + 1), (2, 1, 1), (0, -1, -1), cr)
 
         def family_bounds(groups, offset, A, S, ga, gs):
+            # Equal centres alone are insufficient here. Compare both argument
+            # intervals and all radii entering the directional derivatives.
+            # The omitted coordinates have zero coefficients in ga and gs.
+            rho = cr
+            inverse = None
+            if len(cr) > 1 and np.isfinite(cr).all() and not np.signbit(cr).any():
+                active = [cr[:, c] for c in range(d) if ga[c] or gs[c]]
+                columns = np.column_stack((*A, *S, *active)).view(np.uint64)
+                _, keep, back = np.unique(columns, axis=0, return_index=True, return_inverse=True)
+                # Expand the bounds only if sharing saves enough recurrence work.
+                if len(keep) * 4 <= len(cr) * 3:
+                    A = (A[0][keep], A[1][keep])
+                    S = (S[0][keep], S[1][keep])
+                    rho = cr[keep]
+                    inverse = back.reshape(-1)
             # Process the longest families first. As each family finishes,
             # the recurrence drops its row. Limit the width for large point blocks.
             keys = sorted(groups, key=lambda k: groups[k][-1], reverse=True)
@@ -873,11 +900,16 @@ def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
                 for row, k in enumerate(batch):
                     degrees = groups[k]
                     part = {o: [(H[o][j][0][row], H[o][j][1][row]) for j in degrees] for o in H}
-                    bounds[k] = factor_box_bounds(part, range(len(degrees)), ga, gs, cr)
+                    bounds[k] = factor_box_bounds(part, range(len(degrees)), ga, gs, rho)
             # Sorted families match the compact tables indexed by maps["h"] and maps["r"].
             parts = [bounds[k] for k in sorted(bounds)]
-            return tuple([np.concatenate([p[k][c] for p in parts]) for c in range(d)]
-                         if isinstance(parts[0][k], list) else np.concatenate([p[k] for p in parts])
+
+            def combine(rows):
+                values = np.concatenate(rows)
+                return values if inverse is None else np.take(values, inverse, axis=1)
+
+            return tuple([combine([p[k][c] for p in parts]) for c in range(d)]
+                         if isinstance(parts[0][k], list) else combine([p[k] for p in parts])
                          for k in range(6))
 
         hb = family_bounds(maps["h_degrees"], 1, A2, S2, (0, 2, 1), (0, 0, -1))
