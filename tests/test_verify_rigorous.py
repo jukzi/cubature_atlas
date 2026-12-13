@@ -124,6 +124,31 @@ class SimplexIntegrals(unittest.TestCase):
             self.assertEqual(vr._exact_integrals(domain, idx), expected)
 
 
+class ExactCentreSums(unittest.TestCase):
+    def test_grouped_integer_sums_match_direct_products(self):
+        # Nonconsecutive equal coordinates, a shared (y,z) pair, a boundary
+        # point, and signed weights. Use unsorted sparse moment indices.
+        points = [(2, 5, 1), (0, 0, 16), (4, 3, 1), (1, 5, 1), (0, 5, 7)]
+        weights = [3, 7, -4, 1, -3]
+        n, one = 7, 16
+        for dom, d in (("tetra", 3), ("triangle", 2)):
+            idx = vr.full_indices(d, n)[::-3]
+            xi = [row[:d] for row in points]
+            job = dom, n, idx, xi, weights, one
+            actual = vr._exact_centre_sums(job)[0]
+            direct = [0] * len(idx)
+            for x, w in zip(xi, weights):
+                for row, degrees in enumerate(idx):
+                    term = w
+                    for c, degree in enumerate(degrees):
+                        alpha = 2 * sum(degrees[:c]) + c
+                        scale = one - sum(x[c + 1:])
+                        g, _ = vr.homog_jacobi_raw(alpha, 2 * x[c] - scale, scale, degree)
+                        term *= g[degree]
+                    direct[row] += term
+            self.assertEqual(actual, direct)
+
+
 class HomogeneousDerivatives(unittest.TestCase):
     def test_scale_derivatives_by_exact_expansion(self):
         from fractions import Fraction

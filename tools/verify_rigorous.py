@@ -48,6 +48,7 @@ import sys
 import time
 from copy import copy
 from fractions import Fraction
+from itertools import groupby
 from itertools import permutations
 from itertools import product
 
@@ -2394,52 +2395,55 @@ def _exact_centre_sums(job):
     (they depend only on alpha and the degree, not on the node)."""
     dom, n, idx, xi, wi, one = job
     tot = [0] * len(idx)
-    Kq = None
-    if dom == "triangle":
-        # phi_(i,j) = H_i^(0)(A, S) H_j^(2i+1)(t, 1), A = 2x + y - 1, S = 1 - y, t = 2y - 1
-        Kr = {}
-        # the exact sums do not depend on the order of the nodes: visit them sorted by y and keep the factor tables
-        # of the last coordinate while y repeats (symmetric rules repeat it)
-        order = sorted(range(len(xi)), key=lambda p_: xi[p_][1])
-        ykey = None
-        rr = {}
-        for p_ in order:
-            x, y = xi[p_]
-            Gq, Kq = homog_jacobi_raw(0, 2 * x + y - one, one - y, n)
-            if y != ykey:
-                ykey = y
-                rr = {}
-            for k, a in enumerate(idx):
-                i, j = a
-                if i not in rr:
-                    rr[i], Kr[i] = homog_jacobi_raw(2 * i + 1, 2 * y - one, one, n - i)
-                tot[k] += wi[p_] * Gq[i] * rr[i][j]
-        return tot, Kq, Kr
-    # phi_(i,j,k) = H_i^(0)(A1, S1) H_j^(2i+1)(A2, S2) H_k^(2i+2j+2)(t, 1)
-    Kh = {}
     Kr = {}
-    order = sorted(range(len(xi)), key=lambda p_: (xi[p_][2], xi[p_][1]))
-    zkey = None
-    yzkey = None
-    hh = {}
-    rr = {}
-    for p_ in order:
-        x, y, z = xi[p_]
-        Gq, Kq = homog_jacobi_raw(0, 2 * x + y + z - one, one - y - z, n)
-        if z != zkey:
-            zkey = z
+    first = sorted({a[0] for a in idx})
+
+    # Common integer scaling lets us distribute the products without
+    # rounding. Only identical integer coordinates share a factor.
+    def weighted_q(points, s):
+        sums = [0] * (n + 1)
+        for p in points:
+            q, _ = homog_jacobi_raw(0, 2 * xi[p][0] - s, s, n)
+            w = wi[p]
+            for i in first:
+                sums[i] += w * q[i]
+        return sums
+
+    Kq = _jacobi_coeffs(0, n)[4][:n + 1]
+    if dom == "triangle":
+        # Sum w Q_i at each y before multiplying by R_ij(y).
+        order = sorted(range(len(xi)), key=lambda p: xi[p][1])
+        for y, points in groupby(order, key=lambda p: xi[p][1]):
+            wq = weighted_q(points, one - y)
             rr = {}
-        if (y, z) != yzkey:
-            yzkey = (y, z)
+            for i in first:
+                rr[i], Kr[i] = homog_jacobi_raw(2 * i + 1, 2 * y - one, one, n - i)
+            for row, (i, j) in enumerate(idx):
+                tot[row] += wq[i] * rr[i][j]
+        return tot, Kq, Kr
+
+    # At fixed z, every (i,j) shares the first two factors across all k.
+    # Form sum_y H_ij(y,z) sum_x w Q_i(x,y,z), then apply R_(i+j,k)(z).
+    Kh = {}
+    pairs = sorted({(i, j) for i, j, k in idx})
+    pos = {pair: p for p, pair in enumerate(pairs)}
+    rows = [(pos[i, j], i + j, k) for i, j, k in idx]
+    families = sorted({i + j for i, j in pairs})
+    order = sorted(range(len(xi)), key=lambda p: (xi[p][2], xi[p][1]))
+    for z, at_z in groupby(order, key=lambda p: xi[p][2]):
+        wqh = [0] * len(pairs)
+        for y, points in groupby(at_z, key=lambda p: xi[p][1]):
+            wq = weighted_q(points, one - y - z)
             hh = {}
-        for kk, a in enumerate(idx):
-            i, j, k = a
-            if i not in hh:
+            for i in first:
                 hh[i], Kh[i] = homog_jacobi_raw(2 * i + 1, 2 * y + z - one, one - z, n - i)
-            m = i + j
-            if m not in rr:
-                rr[m], Kr[m] = homog_jacobi_raw(2 * m + 2, 2 * z - one, one, n - m)
-            tot[kk] += wi[p_] * Gq[i] * hh[i][j] * rr[m][k]
+            for p, (i, j) in enumerate(pairs):
+                wqh[p] += wq[i] * hh[i][j]
+        rr = {}
+        for m in families:
+            rr[m], Kr[m] = homog_jacobi_raw(2 * m + 2, 2 * z - one, one, n - m)
+        for row, (p, m, k) in enumerate(rows):
+            tot[row] += wqh[p] * rr[m][k]
     return tot, Kq, Kh, Kr
 
 
