@@ -13,7 +13,7 @@
   "reproduce": {
     "script": "code/square_c4_elim.py",
     "seed": 0,
-    "command": "OPENBLAS_NUM_THREADS=1 python code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-101-1749-PI-MPC.json rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-101-1741-PI-MPC.json --max-steps 2 --trials 20 --lm-iter 150"
+    "command": "git checkout 6e276642b3ea012ea28f567fb847f2ff712c84fe -- rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-101-1749-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-101-1749-PI-MPC.json rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-101-1741-PI-MPC.json --max-steps 2 --trials 20 --lm-iter 150"
   },
   "status": "proven",
   "residual_reported": 6.661338147750939e-16,

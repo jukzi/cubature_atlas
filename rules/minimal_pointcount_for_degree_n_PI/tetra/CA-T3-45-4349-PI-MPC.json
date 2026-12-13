@@ -16,7 +16,7 @@
       45201,
       45202
     ],
-    "command": "OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 45 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-45-4507-PI-MPC.json --group a4 --seed 45201 --order yield --max-steps 30 --tries 8 --iterations 55 --out t45_a4 && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 45 t45_a4/tetra-d45-n4373-s45201.npy --group a4 --seed 45202 --order yield --max-steps 10 --tries 8 --iterations 55 --out t45_a4_2"
+    "command": "git checkout 6e276642b3ea012ea28f567fb847f2ff712c84fe -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-45-4507-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 45 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-45-4507-PI-MPC.json --group a4 --seed 45201 --order yield --max-steps 30 --tries 8 --iterations 55 --out t45_a4 && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 45 t45_a4/tetra-d45-n4373-s45201.npy --group a4 --seed 45202 --order yield --max-steps 10 --tries 8 --iterations 55 --out t45_a4_2"
   },
   "status": "proven",
   "residual_reported": 1.6653345369377348e-16,

@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Three C4 Jacobian-nullspace weight continuation orbit removals from CA-C2-99-1684-PI-MPC (1684 -> 1680 -> 1676 -> 1672, code/square_c4_elim.py)",
  "author": "OpenAI Codex (AI-assisted)",
- "reproduce": {"script": "code/square_c4_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-99-1684-PI-MPC.json rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-99-1672-PI-MPC.json --max-steps 3 --trials 100 --lm-iter 200 --time-limit 10000"},
+ "reproduce": {"script": "code/square_c4_elim.py", "seed": 0, "command": "git checkout 6e276642b3ea012ea28f567fb847f2ff712c84fe -- rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-99-1684-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-99-1684-PI-MPC.json rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-99-1672-PI-MPC.json --max-steps 3 --trials 100 --lm-iter 200 --time-limit 10000"},
  "status": "proven",
  "residual_reported": 6.661338147750939e-16,
  "nodes": [

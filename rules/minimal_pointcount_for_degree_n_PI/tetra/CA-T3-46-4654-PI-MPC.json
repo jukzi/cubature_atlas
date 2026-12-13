@@ -17,7 +17,7 @@
       46202,
       46203
     ],
-    "command": "OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 46 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-46-4808-PI-MPC.json --group a4 --seed 46201 --order yield --max-steps 30 --tries 8 --iterations 55 --out t46_a4 && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 46 t46_a4/tetra-d46-n4750-s46201.npy --group a4 --seed 46202 --order yield --max-steps 20 --tries 8 --iterations 55 --out t46_a4_2 && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 46 t46_a4_2/tetra-d46-n4678-s46202.npy --group a4 --seed 46203 --order yield --max-steps 10 --tries 8 --iterations 55 --out t46_a4_3"
+    "command": "git checkout 6e276642b3ea012ea28f567fb847f2ff712c84fe -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-46-4808-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 46 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-46-4808-PI-MPC.json --group a4 --seed 46201 --order yield --max-steps 30 --tries 8 --iterations 55 --out t46_a4 && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 46 t46_a4/tetra-d46-n4750-s46201.npy --group a4 --seed 46202 --order yield --max-steps 20 --tries 8 --iterations 55 --out t46_a4_2 && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 46 t46_a4_2/tetra-d46-n4678-s46202.npy --group a4 --seed 46203 --order yield --max-steps 10 --tries 8 --iterations 55 --out t46_a4_3"
   },
   "status": "proven",
   "residual_reported": 1.6653345369377348e-16,
