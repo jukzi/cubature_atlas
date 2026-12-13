@@ -23,7 +23,8 @@ Rounding model: IEEE 754 double precision, round to nearest.
   - A float matrix product of inner dimension k is enclosed by fl(A B) +- gamma(k) |A| |B| (plus an underflow
     term); this bound holds for every order of summation, with or without FMA, so also for blocked and
     multithreaded BLAS.
-  - Basis values at the box centres are computed exactly with fractions and then enclosed by floats.
+  - Basis factors at the box centres use exact arithmetic or certified rounding with integer error bounds.
+    Both paths produce identical float enclosures.
   - Legendre products over a box of radius rho around t0: exact derivative bound max |P_k^(m)| on |t| <= R,
     which is P_k^(m)(R) for R >= 1.
   - PKD basis over a box: second-order Taylor form with exact derivatives at the centre; the remainder is
@@ -48,6 +49,7 @@ import sys
 import time
 from copy import copy
 from fractions import Fraction
+from functools import lru_cache
 from itertools import groupby
 from itertools import permutations
 from itertools import product
@@ -453,6 +455,132 @@ def homog_jacobi_int(alpha, A, S, N, s_partials=True, order=2, degrees=None):
     return out
 
 
+# Keep the recurrence short even when a degree-57 value would require
+# thousands of bits. The fixed-point result is used only if both error
+# endpoints give the same correctly rounded binary64 value.
+_FIXED_BITS = 288
+_FIXED_N = 72
+
+
+@lru_cache(maxsize=160)
+def _fixed_jacobi_coeffs(alpha):
+    """Integer coefficients and absolute error bounds in units of 2^-_FIXED_BITS."""
+    a1t, a2t, a3t, _, _ = _jacobi_coeffs(alpha, _FIXED_N)
+    coeff = []
+    err = [0, 0]
+    for m in range(1, _FIXED_N):
+        a1, a2, a3 = a1t[m], a2t[m], a3t[m]
+        a4 = 2 * (m + alpha) * m * (2 * m + alpha + 2)
+        coeff.append((a1, a2, a3, a4))
+        # Bound H, H_A and H_AA together. |A|, S <= 1, so |L| <= a2+a3.
+        # Differentiating L H adds at most 2 a3 times the previous error.
+        # The single floor after division adds less than one unit.
+        err.append(1 + ((a2 + 3 * a3) * err[m] + a4 * err[m - 1]) // a1)
+    # Euler's identities below each amplify error by at most
+    # 2*(N+1)+1 including the floor (S >= 1/2, nonzero error bound
+    # >= 1). H_SS requires two applications. The starting degrees
+    # with zero error are represented exactly.
+    assert (2 * (_FIXED_N + 1) + 1) ** 2 <= 1 << 15
+    return coeff, [e << 15 for e in err]
+
+
+@lru_cache(maxsize=32)
+def _fixed_scales(k):
+    # Homogeneous degree m-d for the derivative of order d. Every scale
+    # actually used is an exact normal binary64 power of two.
+    return [math.ldexp(1.0, -_FIXED_BITS - m * k) for m in range(_FIXED_N + 1)]
+
+
+def _fixed_jacobi(alpha, a, s, E, N, s_partials, order, degrees, k):
+    """Certify rounding at A=a/2^E, S=s/2^E, then undo the input scaling by 2^k.
+
+    Return None on any ambiguous quotient. In particular, near a zero or
+    rounding boundary the caller can always use the exact integer recurrence.
+    """
+    bits = _FIXED_BITS
+    G = [1 << bits, ((alpha + 2) * a + alpha * s) << (bits - E - 1)]
+    GA = [0, (alpha + 2) << (bits - 1)]
+    GAA = [0, 0]
+    ss = s * s
+    shift = 2 * E
+    coeff, err = _fixed_jacobi_coeffs(alpha)
+    for m in range(1, N):
+        a1, a2, a3, a4 = coeff[m - 1]
+        lin = (a2 * s + a3 * a) << E
+        cs = a4 * ss
+        # For integer b and positive a1, (floor(x)+b)//a1 equals
+        # floor((x+b)/a1), including for negative x.
+        g = G[m]
+        G.append(((lin * g - cs * G[m - 1]) >> shift) // a1)
+        if order:
+            ga = GA[m]
+            GA.append((((lin * ga - cs * GA[m - 1]) >> shift) + a3 * g) // a1)
+            if order == 2:
+                GAA.append((((lin * GAA[m] - cs * GAA[m - 1]) >> shift) + 2 * a3 * ga) // a1)
+    if degrees is None:
+        degrees = range(N + 1)
+    GS = GAS = GSS = None
+    if order and s_partials:
+        GS = [None] * (N + 1)
+        if order == 2:
+            GAS = [None] * (N + 1)
+            GSS = [None] * (N + 1)
+        for m in degrees:
+            GS[m] = ((m * G[m] << E) - a * GA[m]) // s
+            if order == 2:
+                GAS[m] = (((m - 1) * GA[m] << E) - a * GAA[m]) // s
+                GSS[m] = (((m - 1) * GS[m] << E) - a * GAS[m]) // s
+
+    # H_m is an integer combination of products of m factors (A +/- S)/2.
+    # Differentiation replaces factors by +-1/2. Up through this degree
+    # all values (including derivatives) therefore fit the grid exactly.
+    exact_until = bits // (E + 1)
+    # Monotonicity of rounding certifies the exact value if the integer
+    # endpoints round identically. Multiplication by the normal power of
+    # two below is then exact. There is ample exponent range at the top
+    # as well. The sum of absolute binomial coefficients is at most
+    # 2^(alpha+2m), with at most m^2 from differentiating twice.
+    scales = _fixed_scales(k)
+    out = []
+    for d, arr in ((0, G), (1, GA), (1, GS), (2, GAA), (2, GAS), (2, GSS)):
+        if d > order or arr is None:
+            out.append(None)
+            continue
+        vals = [None] * (N + 1)
+        for m in degrees:
+            x = arr[m]
+            if m <= exact_until:
+                vals[m] = float(x) * scales[m - d] if m >= d else 0.0
+            else:
+                e = err[m]
+                f = float(x - e)
+                if f != float(x + e):
+                    return None
+                vals[m] = f * scales[m - d]
+        out.append(vals)
+    return out
+
+
+def _tetra_jacobi(alpha, A, S, N, s_partials=True, order=2, degrees=None):
+    """Return exactly the same floats as homog_jacobi_int, with a bounded precision fast path."""
+    if 8 <= N <= _FIXED_N and 0 <= alpha <= 2 * _FIXED_N + 2:
+        an, ea = dyadic(A)
+        sn, es = dyadic(S)
+        E = max(ea, es)
+        a = an << (E - ea)
+        s = sn << (E - es)
+        # Normalize both arguments by the same power of two, so
+        # 1/2 <= S <= 1. Require three initial degrees to fit the grid
+        # and guard against underflow when scaling back.
+        k = max(0, E - s.bit_length())
+        if (3 * (E + 1) <= _FIXED_BITS and abs(a) <= s and 0 < s <= 1 << E
+                and _FIXED_BITS + k * N <= 1022):
+            result = _fixed_jacobi(alpha, a, s, E - k, N, s_partials, order, degrees, k)
+            if result is not None:
+                return result
+    return homog_jacobi_int(alpha, A, S, N, s_partials, order, degrees)
+
+
 # Number of worker processes for the exact factor tables (set by --jobs; 1 = no pool).
 JOBS = 1
 # The pool pays off only above this many points.
@@ -507,11 +635,12 @@ def _pkd_t_part(job):
     else:
         pairs = [(m, 2 * m + 2, k) for m, k in maps["mk"]]
     order = maps.get("order", 2)
+    jacobi = _tetra_jacobi if dom == "tetra" else homog_jacobi_int
     for m, alpha, k in pairs:
         if m not in cache:
             degrees = maps["r_degrees"][m] if dom == "tetra" else None
             limit = degrees[-1] if degrees else n - m
-            cache[m] = homog_jacobi_int(alpha, t, Fraction(1), limit, False, order, degrees)
+            cache[m] = jacobi(alpha, t, Fraction(1), limit, False, order, degrees)
         H, HA, HS, HAA, HAS, HSS = cache[m]
         rv.append(H[k])
         if order:
@@ -535,12 +664,12 @@ def _pkd_point_part(job):
     A2 = 2 * x[1] + x[2] - 1
     S2 = 1 - x[2]
     order = maps.get("order", 2)
-    q = homog_jacobi_int(0, A1, S1, n, order=order)
+    q = _tetra_jacobi(0, A1, S1, n, order=order)
     result = {key: values for key, values in zip(("q", "qA", "qS", "qAA", "qAS", "qSS"), q)
               if values is not None}
     # The groups follow sorted (i,j) order, exactly the layout of maps["h"].
     for i, degrees in maps["h_degrees"].items():
-        h = homog_jacobi_int(2 * i + 1, A2, S2, degrees[-1], order=order, degrees=degrees)
+        h = _tetra_jacobi(2 * i + 1, A2, S2, degrees[-1], order=order, degrees=degrees)
         for key, values in zip(("hv", "hA", "hS", "hAA", "hAS", "hSS"), h):
             if values is not None:
                 result.setdefault(key, []).extend(values[j] for j in degrees)
@@ -1017,8 +1146,6 @@ def _exact_integrals(dom, idx):
     # each Legendre coefficient and contract one coordinate at a time.
     # A suffix depends on earlier exponents only through their sum. Sorting
     # exploits simplex symmetry and leaves the shortest sum on the outside.
-    from functools import lru_cache
-
     weights = [[c * math.factorial(j) for j, c in enumerate(shifted_legendre_coeffs(k))]
                for k in range(n + 1)]
     denominators = [big // math.factorial(t + d) for t in range(n + 1)]

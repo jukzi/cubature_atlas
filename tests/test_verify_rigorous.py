@@ -100,6 +100,57 @@ class TetraEnclosures(unittest.TestCase):
                     np.testing.assert_array_equal(np.array(values)[:, :, row], scalar[order])
 
 
+class CertifiedJacobi(unittest.TestCase):
+    def assert_same_floats(self, actual, expected):
+        self.assertEqual(len(actual), len(expected))
+        for row, ref in zip(actual, expected):
+            if ref is None:
+                self.assertIsNone(row)
+            else:
+                self.assertEqual(row, ref)
+                # Compare the sign of zero as well.
+                self.assertEqual(np.array(row, dtype=float).tobytes(), np.array(ref, dtype=float).tobytes())
+
+    def test_degree_57_all_orders_and_normalization(self):
+        from fractions import Fraction
+        from unittest.mock import patch
+
+        # The second family requires power-of-two normalization. Exercise
+        # all derivatives and the sparse tables used for selected moments.
+        for alpha, a, s in ((116, -.234, 1.), (7, .0541, .0654), (0, -.11, .25)):
+            for order in range(3):
+                for partials in (False, True):
+                    for degrees in (None, [0, 1, 2, 5, 6, 25, 57]):
+                        args = alpha, Fraction(a), Fraction(s), 57, partials, order, degrees
+                        expected = vr.homog_jacobi_int(*args)
+                        with patch.object(vr, "homog_jacobi_int", side_effect=AssertionError):
+                            self.assert_same_floats(vr._tetra_jacobi(*args), expected)
+
+    def test_ambiguous_rounding_and_out_of_range_fall_back(self):
+        from fractions import Fraction
+        from unittest.mock import patch
+
+        # Odd Legendre values at zero vanish exactly. Above the degrees
+        # that fit the fixed grid, their two error endpoints disagree.
+        almost_one = Fraction(1) - Fraction(1, 2 ** 53)
+        for a, s in ((0, almost_one), (0, 0), (1, -1), (0, Fraction(1, 2 ** 20))):
+            args = 0, Fraction(a), Fraction(s), 57
+            expected = vr.homog_jacobi_int(*args)
+            with patch.object(vr, "homog_jacobi_int", wraps=vr.homog_jacobi_int) as exact:
+                self.assert_same_floats(vr._tetra_jacobi(*args), expected)
+                exact.assert_called_once()
+
+    def test_precision_and_degree_limits(self):
+        from fractions import Fraction
+
+        for n in (7, 8, 57, 72, 73):
+            for e in (53, 95, 96):
+                a = Fraction(1, 2 ** e) - Fraction(3, 8)
+                for alpha in (0, 39, 146):
+                    args = alpha, a, Fraction(1, 2), n
+                    self.assert_same_floats(vr._tetra_jacobi(*args), vr.homog_jacobi_int(*args))
+
+
 class InvariantEquationTests(unittest.TestCase):
     def test_accumulation_matches_separate_columns(self):
         from itertools import permutations
