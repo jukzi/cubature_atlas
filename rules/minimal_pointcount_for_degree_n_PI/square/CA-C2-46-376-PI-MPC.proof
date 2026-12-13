@@ -5,7 +5,7 @@
  "degree": 46,
  "points": 376,
  "quality": "PI",
- "status": "unproven",
+ "status": "proven",
  "sha": "884b939be21046f0",
  "stored": {
   "res_bound": 1.7224136944353283e-14,
@@ -27,7 +27,7 @@
   "outside": false,
   "quality_proved": "PI"
  },
- "seconds": 4.77,
+ "seconds": 6.83,
  "ok_stored": true,
  "ok_exist": true
 }
