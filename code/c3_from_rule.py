@@ -8,6 +8,7 @@ A rule that is a slightly perturbed C3 rule then gives back its own orbits (the 
 The representative of a cluster is the weight-averaged member after every member is rotated onto the first one; its weight is the cluster weight / 3.
 The start is solved once with the solver of code/cubature_generic.py (symmetry chiral, stage V, A, B).
 Everything is deterministic: no random numbers.
+Option --symmetry mirror [--axis b] makes a mirror (D1) rule instead: the b nodes nearest to the axis stay on it, the rest is merged into pairs.
 Usage: python code/c3_from_rule.py <rule.json> [--points N_t] [--weights varpro|joint] [--out <file or directory>] [--starts-out <file.json>]
 Default N_t: the node count of the source if it is 0 or 1 mod 3, else one less.
 The start (representatives and weights) and the result are written to --starts-out (default: starts-c3-<source id>.json next to --out)."""
@@ -147,11 +148,61 @@ def build_start(nodes, weights, target, linears, shifts, balanced=0):
     return np.array(reps), np.array(rep_weights), clusters
 
 
+def run_mirror(args, source, nodes, weights, degree):
+    """mirror (D1, x <-> y) variant: the b source nodes nearest to the axis become axis nodes, the rest is merged into pairs"""
+    start_time = time.time()
+    target = args.points if args.points > 0 else len(weights)
+    axis = args.axis if args.axis > 0 else degree
+    if (target - axis) % 2:
+        axis += 1
+    pairs = (target - axis) // 2
+    base = G.SimplexBasis(2, degree)
+    group_transforms, sym_basis = G.prepare_symmetry(base, "mirror")
+    linears, shifts = G._stacked_transforms(group_transforms)
+    # Axis nodes: smallest |x - y| (the mirror image of a node at distance d from the axis is at 2 d)
+    order = np.argsort(np.abs(nodes[:, 0] - nodes[:, 1]), kind="stable")
+    axis_idx = np.sort(order[:axis])
+    rest = np.sort(order[axis:])
+    reps = []
+    rep_weights = []
+    for i in axis_idx:
+        reps.append([0.5 * (nodes[i, 0] + nodes[i, 1])] * 2)
+        rep_weights.append(float(weights[i]))
+    pts = nodes[rest]
+    wts = weights[rest]
+    dist, best_g = orbit_distance_matrix(pts, linears, shifts)
+    clusters = average_linkage(dist, pairs)
+    clusters.sort(key=min)
+    for members in clusters:
+        first = members[0]
+        aligned = np.array([linears[best_g[first, j]] @ pts[j] + shifts[best_g[first, j]] for j in members])
+        mw = wts[members]
+        reps.append((aligned * mw[:, None]).sum(axis=0) / mw.sum())
+        rep_weights.append(float(mw.sum()) / 2.0)
+    reps = np.array(reps)
+    rep_weights = np.array(rep_weights)
+    rep_weights = rep_weights * (float(weights.sum()) / float(rep_weights[:axis].sum() + 2 * rep_weights[axis:].sum()))
+    orbits = G._initialize_simplex_orbits_from_points(reps, group_transforms)
+    for orb, w in zip(orbits, rep_weights):
+        orb.weight_sqrt = math.sqrt(w)
+    G.log_message(f"source {source['id']} N={len(weights)} -> mirror N={sum(o.size for o in orbits)} axis={axis} pairs={pairs}")
+    solution = G.solve_from_single_start(sym_basis, orbits, verbose=False)
+    elapsed = time.time() - start_time
+    if solution is None:
+        G.log_message(f"no solution ({elapsed:.1f} s)")
+        sys.exit(1)
+    command = "python code/c3_from_rule.py " + shlex.join(sys.argv[1:])
+    out_path, rule_id, err = G.save_atlas_rule_json(args.out, "simplex", 2, degree, solution, "mirror", command)
+    G.log_message(f"result {solution.quality} N={len(solution.weights)} res={solution.moment_residual:.2e} bdist={solution.boundary_distance:+.2e} file={out_path} ({elapsed:.1f} s)")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rule")
     parser.add_argument("--points", type=int, default=0)
     parser.add_argument("--weights", choices=("joint", "varpro"), default="varpro")
+    parser.add_argument("--symmetry", choices=("chiral", "mirror"), default="chiral", help="target group: chiral (C3) or mirror (D1, x <-> y)")
+    parser.add_argument("--axis", type=int, default=0, help="mirror only: number of nodes on the mirror axis (default: about the degree, parity of the target)")
     parser.add_argument("--balanced", type=int, default=0, help="Lloyd rounds with clusters of exactly 3 nodes after the linkage (default 0: off)")
     parser.add_argument("--out", default=None)
     parser.add_argument("--starts-out", default=None)
@@ -168,6 +219,9 @@ def main():
     # Weights of the solver sum to 1 (area 1/2 in the atlas)
     weights = weights / weights.sum()
     target = args.points
+    if args.symmetry == "mirror":
+        run_mirror(args, source, nodes, weights, degree)
+        return
     if target <= 0:
         target = len(weights) if len(weights) % 3 != 2 else len(weights) - 1
     start_time = time.time()
