@@ -299,6 +299,93 @@ class ParallelEnclosures(unittest.TestCase):
             np.testing.assert_array_equal([values] + grads, [other] + other_grads)
 
 
+class TetraCentreReuse(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+
+        self.par = SimpleNamespace(dom="tetra", mode="sym", idx=vr.full_indices(3, 6)[::-1])
+        self.x = np.random.default_rng(42).random((137, 3)) / 4
+        self.x[0] = [0., 0., 1.]
+        for key, value in (("TETRA_CACHE_MIB", 1), ("POINT_BLOCK", 128), ("JOBS", 1)):
+            setting = patch.object(vr, key, value)
+            setting.start()
+            self.addCleanup(setting.stop)
+        self.cache = vr._TetraCentre(6, self.par.idx, len(self.x))
+
+    def evaluate(self, x, radius, grad, cq=None):
+        blocks = vr.enclosure_blocks(self.par, 6, x, np.full_like(x, radius), grad, cq)
+        return [np.array([values] + grads).tobytes() for _, _, (values, grads) in blocks]
+
+    def test_fill_and_reuse_across_worker_pools(self):
+        from unittest.mock import patch
+
+        passes = [(0., True), (0., False), (1e-13, True), (3e-13, True)]
+        expected = [self.evaluate(self.x, r, grad) for r, grad in passes]
+        self.par.tetra_centre = self.cache
+        with patch.object(vr, "JOBS", 2):
+            for (r, grad), ref in zip(passes, expected):
+                self.assertEqual(self.evaluate(self.x, r, grad), ref)
+                self.assertTrue(self.cache.ready)
+        # Also read the two blocks in the parent, with no factor evaluation.
+        with patch.object(vr, "_pkd_factor_tables", side_effect=AssertionError):
+            self.assertEqual(self.evaluate(self.x, 0., False), expected[1])
+
+    def test_changed_centres_and_exact_coordinates(self):
+        from unittest.mock import patch
+
+        moved = self.x.copy()
+        moved[-1, 0] = np.nextafter(moved[-1, 0], np.inf)
+        exact = [[vr.Fraction(t) for t in row] for row in moved]
+        exact[2][1] += vr.Fraction(1, 2 ** 80)
+        expected = self.evaluate(moved, 1e-13, True)
+        expected_exact = self.evaluate(moved, 0., False, exact)
+        self.par.tetra_centre = self.cache
+        self.evaluate(self.x, 0., True)
+        self.evaluate(moved, 0., False)
+        self.assertEqual(self.evaluate(moved, 0., False, exact), expected_exact)
+        with patch.object(vr, "_pkd_factor_tables", side_effect=AssertionError):
+            self.assertEqual(self.evaluate(moved, 1e-13, True), expected)
+        self.par.idx.reverse()
+        actual = self.evaluate(moved, 0., True)
+        del self.par.tetra_centre
+        self.assertEqual(actual, self.evaluate(moved, 0., True))
+
+    def test_proof_with_disabled_or_unavailable_storage(self):
+        from fractions import Fraction
+        from unittest.mock import patch
+
+        # Force the large-rule path on the one-point centroid rule.
+        args = "tetra", 1, [[.25] * 3], [1 / 6], [[Fraction(1, 4)] * 3], 0.
+        with patch.object(vr, "EXACT_PAIRS", 0):
+            with patch.object(vr, "TETRA_CACHE_MIB", 0), patch.object(vr, "_TetraCentre", side_effect=AssertionError):
+                expected = vr.prove(*args)
+            self.assertTrue(expected["proved"])
+            self.assertEqual(vr.prove(*args), expected)
+            with patch.object(vr, "_TetraCentre", side_effect=OSError) as allocate:
+                self.assertEqual(vr.prove(*args), expected)
+                allocate.assert_called_once()
+
+    def test_budget_can_cover_only_a_prefix(self):
+        x = np.tile(self.x, (4, 1))
+        expected = self.evaluate(x, 0., False)
+        cache = vr._TetraCentre(6, self.par.idx, len(x))
+        self.assertTrue(0 < cache.points < len(x))
+        self.assertEqual(cache.points % vr.POINT_BLOCK, 0)
+        self.assertLessEqual(len(cache.data) * 8, 1 << 20)
+        self.par.tetra_centre = cache
+        self.evaluate(x, 0., True)
+        self.assertEqual(self.evaluate(x, 0., False), expected)
+
+    def test_partial_fill_is_never_published(self):
+        expected = self.evaluate(self.x, 1e-13, True)
+        self.par.tetra_centre = self.cache
+        blocks = vr.enclosure_blocks(self.par, 6, self.x, np.zeros_like(self.x), True)
+        next(blocks)
+        blocks.close()
+        self.assertFalse(self.cache.ready)
+        self.assertEqual(self.evaluate(self.x, 1e-13, True), expected)
+
+
 class NodeDeviation(unittest.TestCase):
     def test_outside_window_can_be_closer(self):
         points = [[0.0, 0.8], [0.2, 0.0], [-0.3, 0.0]]
