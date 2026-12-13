@@ -150,6 +150,12 @@ For every rule the stored numbers pass, and an exact rule with the stored qualit
 
 The build writes `site/`: the English page, the German page under `de/`, one static page per rule (both languages, for search engines), `data/atlas.json`, a ZIP of all rules, and `sitemap.xml`. GitHub Actions run the check on every pull request and publish a live preview of the pull request under `pr-preview/pr-<number>/`. On every push to `main` they deploy `site/` to the `gh-pages` branch, which GitHub Pages serves (`.github/workflows/atlas.yml`).
 
+## Solver speed
+
+Profile of one tetrahedron solve with `code/tetra_shell_start.py` (degree 40, 3271 nodes, A4, one core): 45 % of the time is the sparse projection of the Dubiner basis onto the invariant basis (`SymmetricBasis`, a matrix with dense rows inside each degree block, 4.8 million entries at degree 63), 40 % the recurrences of the full basis at the orbit representatives, only 5 % the Gram matrices and Cholesky factorisations. The full basis at all representatives also set the memory (about 7 GB at degree 63).
+
+On the triangle and the tetrahedron the basis is therefore evaluated and projected in chunks of points (each chunk a table of at most `POINT_CHUNK_ENTRIES` = 2^21 entries), in several threads (`CUBATURE_THREADS`, default the usable CPUs, at most 8; evaluations smaller than 2^20 entries stay in one thread). Every basis value of a point depends on that point only and the sparse product computes each column from the same column in the same order, so the result is bit for bit the same for every chunk size and thread count. Measured at degree 63 with 1050 orbit representatives on 4 cores: values and gradients 13.7 s -> 3.2 s, second-order jet 7.2 s -> 2.0 s, values 3.0 s -> 0.65 s, peak memory 7.0 GB -> 2.4 GB.
+
 ## Automatic search
 
 Once a day, `.github/workflows/auto_search.yml` runs three parallel slots of about 150 minutes each (`workflow_dispatch` allows other values).
