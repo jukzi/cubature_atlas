@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Start from the PO rule CA-T2-89-1368-PO-MPC with every orbit outside the domain moved into the largest gap inside (gap); one solve with code/cubature_generic.py (variable projection, geodesic LM, boundary penalty)",
  "author": "Antigravity (AI-assisted)",
- "reproduce": {"script": "code/po_relocate_outer.py", "seed": null, "command": "git checkout ccc0efe -- rules/minimal_pointcount_for_degree_n_PO/triangle/CA-T2-89-1368-PO-MPC.json && python code/po_relocate_outer.py rules/minimal_pointcount_for_degree_n_PO/triangle/CA-T2-89-1368-PO-MPC.json --mode gap"},
+ "reproduce": {"script": "code/po_relocate_outer.py", "seed": null, "command": "git checkout 6fe57c173fdf44423f2d8c92d210f24570c30779 -- code/po_relocate_outer.py && git checkout ccc0efe -- rules/minimal_pointcount_for_degree_n_PO/triangle/CA-T2-89-1368-PO-MPC.json && python code/po_relocate_outer.py rules/minimal_pointcount_for_degree_n_PO/triangle/CA-T2-89-1368-PO-MPC.json --mode gap"},
  "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [

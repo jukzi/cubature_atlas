@@ -12,7 +12,7 @@
  "status": "proven",
  "residual_reported": 4.802278888620784e-16,
  "numerical_check": {"N": 19, "M": 55, "p": 57, "res": 4.802278888620784e-16, "inside": true, "min_weight": 0.012788837829349035, "min_boundary_distance": 0.020634961602524846, "symmetry_group_order": 6},
- "reproduce": {"script": "code/reproduce_degree9_19_improved.py", "seed": [1172359, 1172242, 1172135, 1172023, 1171950], "command": "python code/reproduce_degree9_19_improved.py --out /tmp/CA-T2-09-19-PI-MPC-a.json"},
+ "reproduce": {"script": "code/reproduce_degree9_19_improved.py", "seed": [1172359, 1172242, 1172135, 1172023, 1171950], "command": "git checkout 6fe57c173fdf44423f2d8c92d210f24570c30779 -- code/reproduce_degree9_19_improved.py && python code/reproduce_degree9_19_improved.py --out /tmp/CA-T2-09-19-PI-MPC-a.json"},
  "symmetry": "full",
  "nodes": [
   [0.0447295133944528, 0.0447295133944528, 0.012788837829349035],
