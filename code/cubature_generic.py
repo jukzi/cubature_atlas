@@ -46,7 +46,6 @@ special cases:
 """
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import itertools
 import json
@@ -57,10 +56,14 @@ import shlex
 import sys
 import time
 
-# Small-to-medium dense Cholesky solves (M_G <= 500) run >2x faster and more
-# reproducibly without BLAS thread-pool spin-up overhead.
-for _blas_env_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
-    os.environ.setdefault(_blas_env_var, "1")
+# Restrict the solver command to one CPU before NumPy loads BLAS.
+# When imported, preserve the host application's explicit settings.
+for _blas_env_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+                      "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    if __name__ == "__main__":
+        os.environ[_blas_env_var] = "1"
+    else:
+        os.environ.setdefault(_blas_env_var, "1")
 
 import numpy as np
 from scipy import sparse
@@ -1233,70 +1236,9 @@ def build_symmetry_group(domain, dimension, symmetry_name):
     raise ValueError(f"unknown symmetry '{symmetry_name}' for simplex")
 
 
-def _default_point_threads():
-    """Worker threads for the chunked basis evaluation (CUBATURE_THREADS, default: usable CPUs, at most 8)."""
-    configured = os.environ.get("CUBATURE_THREADS", "").strip()
-    if configured:
-        return max(1, int(configured))
-    try:
-        available = len(os.sched_getaffinity(0))
-    except (AttributeError, OSError):
-        available = os.cpu_count() or 1
-    return max(1, min(8, available))
-
-
-POINT_THREADS = _default_point_threads()
-# Entries of one full-basis table of a point chunk (num_basis x chunk points).
-# The base evaluation keeps about 15 such tables per chunk alive, so this bounds
-# the working memory of a worker to about 15 * 8 * 2^21 bytes = 250 MB.
+# Entries per full-basis table. Only one batch of the much larger
+# unprojected simplex values and derivatives needs to be live at once.
 POINT_CHUNK_ENTRIES = 1 << 21
-# Threads only pay off when the sparse projection dominates: at least this many
-# multiply-adds (nonzeros of the projection times points). Below it the small
-# array operations of the recurrences hold the interpreter lock and the
-# hand-off costs more than it saves (triangle degree 98, 550 representatives:
-# 1.1e5 nonzeros, threads 30 % slower; tetrahedron degree 40, 284
-# representatives: 5.4e5 nonzeros, threads 1.8 times faster).
-POINT_THREAD_MIN_WORK = 10 ** 8
-# Without threads the points are only chunked when the full-basis tables of all
-# points would be large (memory), not for speed.
-POINT_SINGLE_MAX_ENTRIES = 1 << 24
-_point_pool = None
-
-
-def _point_chunks(num_points, num_rows, projection_nonzeros):
-    """(column slices of the points, threaded) for one chunked evaluation, or None.
-
-    Every basis value of a point depends on that point only (elementwise
-    recurrences; the sparse projection computes each output column from the
-    same column of its input, in the same order), so evaluating the points
-    chunk by chunk, in any number of threads, gives the same numbers bit for
-    bit as one evaluation of all points.
-    """
-    chunk = max(8, POINT_CHUNK_ENTRIES // max(1, num_rows))
-    threaded = POINT_THREADS > 1 and projection_nonzeros * num_points >= POINT_THREAD_MIN_WORK
-    if threaded:
-        # at least two chunks per thread, so that the threads stay busy
-        chunk = min(chunk, max(8, -(-num_points // (2 * POINT_THREADS))))
-    elif num_points * num_rows <= POINT_SINGLE_MAX_ENTRIES:
-        return None
-    if chunk >= num_points:
-        return None
-    chunks = [slice(start, min(start + chunk, num_points)) for start in range(0, num_points, chunk)]
-    return chunks, threaded
-
-
-def _run_point_chunks(work, plan):
-    """Call work(chunk) for every chunk of plan = (chunks, threaded), threaded in the shared pool."""
-    global _point_pool
-    chunks, threaded = plan
-    if not threaded or len(chunks) == 1:
-        for chunk in chunks:
-            work(chunk)
-        return
-    if _point_pool is None:
-        _point_pool = ThreadPoolExecutor(max_workers=POINT_THREADS)
-    # list() waits for all chunks and re-raises the first exception
-    list(_point_pool.map(work, chunks))
 
 
 class SymmetricBasis:
@@ -1484,30 +1426,29 @@ class SymmetricBasis:
             return self._sparse_proj @ matrix
         return self.projection_matrix @ matrix
 
-    def _chunk_plan(self, points):
-        """Plan of a chunked evaluation, or None (see _point_chunks).
+    def _point_chunks(self, points):
+        """Split large simplex tables by point, keeping the projection order.
 
-        Only on the simplex: its base evaluation has no shared buffers (the
-        cube's buffered evaluation reuses workspace arrays of the basis).
+        The Jacobi recurrences are pointwise. Each sparse product accumulates
+        a column in the same order at any batch size. Leave dense BLAS products
+        alone because changing their shape can change their rounding.
         """
-        if self.domain != "simplex":
+        if self.domain != "simplex" or (self.group_order > 1 and not self._use_sparse):
             return None
-        if self.group_order == 1:
-            nonzeros = self.base_basis.num_basis
-        else:
-            nonzeros = self._full_sparse_proj.nnz
-        return _point_chunks(len(points), self.base_basis.num_basis, nonzeros)
+        # Keep full batches a multiple of 16 for the sparse matrix product.
+        size = max(8, (POINT_CHUNK_ENTRIES // self.base_basis.num_basis // 16) * 16)
+        if len(points) <= size:
+            return None
+        return (slice(i, i + size) for i in range(0, len(points), size))
 
     def evaluate_values(self, points):
-        plan = self._chunk_plan(points)
-        if plan is not None:
+        chunks = self._point_chunks(points)
+        if chunks is not None:
             values = np.empty((self.num_basis, len(points)), dtype=float)
 
-            def work(chunk):
+            for chunk in chunks:
                 part = self.base_basis.evaluate_values(points[chunk])
                 values[:, chunk] = part if self.group_order == 1 else self._project(part)
-
-            _run_point_chunks(work, plan)
             if self.group_order > 1:
                 self._store_values(points, values)
             return values
@@ -1541,9 +1482,9 @@ class SymmetricBasis:
 
     def evaluate_values_and_gradients(self, points, *, copy=True):
         """Evaluate the basis; with copy=False, identity results may borrow workspace."""
-        plan = self._chunk_plan(points)
-        if plan is not None:
-            return self._chunked_values_and_gradients(points, plan)
+        chunks = self._point_chunks(points)
+        if chunks is not None:
+            return self._chunked_values_and_gradients(points, chunks)
         if self.group_order == 1:
             if not copy and self.domain == "cube":
                 return self.base_basis._evaluate_values_and_gradients_buffered(points)
@@ -1566,33 +1507,31 @@ class SymmetricBasis:
             gradients[axis] = self._project(base_grads[axis])
         return values, gradients
 
-    def _chunked_values_and_gradients(self, points, plan):
-        """evaluate_values_and_gradients chunk by chunk (same numbers, less memory, threads)."""
+    def _chunked_values_and_gradients(self, points, chunks):
+        """Evaluate and project one batch at a time into the final arrays."""
         values = None if self.group_order == 1 else self._cached_values(points)
         need_values = values is None
         if need_values:
             values = np.empty((self.num_basis, len(points)), dtype=float)
         gradients = np.empty((self.dimension, self.num_basis, len(points)), dtype=float)
 
-        def work(chunk):
+        for chunk in chunks:
             part_values, part_grads = self.base_basis.evaluate_values_and_gradients(points[chunk])
             if self.group_order == 1:
                 values[:, chunk] = part_values
                 gradients[:, :, chunk] = part_grads
-                return
+                continue
             if need_values:
                 values[:, chunk] = self._project(part_values)
             for axis in range(self.dimension):
-                gradients[axis][:, chunk] = self._project(part_grads[axis])
-
-        _run_point_chunks(work, plan)
+                gradients[axis, :, chunk] = self._project(part_grads[axis])
         if need_values and self.group_order > 1:
             self._store_values(points, values)
         return values, gradients
 
     def evaluate_second_order_jet(self, points, directions):
-        plan = self._chunk_plan(points)
-        if plan is not None:
+        chunks = self._point_chunks(points)
+        if chunks is not None:
             # On the simplex the value part of the jet is computed exactly like
             # the basis values, so a cached projection can stand in for it.
             values = None if self.group_order == 1 else self._cached_values(points)
@@ -1602,7 +1541,7 @@ class SymmetricBasis:
             first = np.empty((self.num_basis, len(points)), dtype=float)
             second = np.empty((self.num_basis, len(points)), dtype=float)
 
-            def work(chunk):
+            for chunk in chunks:
                 part_val, part_first, part_second = self.base_basis.evaluate_second_order_jet(
                     points[chunk], directions[chunk]
                 )
@@ -1610,13 +1549,11 @@ class SymmetricBasis:
                     values[:, chunk] = part_val
                     first[:, chunk] = part_first
                     second[:, chunk] = part_second
-                    return
+                    continue
                 if need_values:
                     values[:, chunk] = self._project(part_val)
                 first[:, chunk] = self._project(part_first)
                 second[:, chunk] = self._project(part_second)
-
-            _run_point_chunks(work, plan)
             return values, first, second
         if self.group_order == 1:
             return self.base_basis.evaluate_second_order_jet(points, directions)

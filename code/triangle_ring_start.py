@@ -33,8 +33,14 @@ import shlex
 import sys
 import time
 
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+# Restrict the solver command to one CPU before NumPy loads BLAS.
+# When imported, preserve the host application's explicit settings.
+for _blas_env_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+                      "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    if __name__ == "__main__":
+        os.environ[_blas_env_var] = "1"
+    else:
+        os.environ.setdefault(_blas_env_var, "1")
 
 import numpy as np
 

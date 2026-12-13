@@ -15,6 +15,50 @@ import cubature_generic
 
 class GenericCubatureTests(unittest.TestCase):
 
+    def test_serial_simplex_chunks_match_full_tables(self):
+        from unittest.mock import patch
+
+        rng = np.random.default_rng(42)
+        for dim, symmetry in ((2, "chiral"), (3, "chiral"), (3, "full"), (3, "none")):
+            with self.subTest(dimension=dim, symmetry=symmetry):
+                base = cubature_generic.SimplexBasis(dim, 8)
+                _, basis = cubature_generic.prepare_symmetry(base, symmetry)
+                points = rng.dirichlet(np.ones(dim + 1), size=17)[:, 1:]
+                points[0] = 0.0
+                directions = rng.normal(size=points.shape)
+
+                def evaluate():
+                    basis._value_cache.clear()
+                    jet = basis.evaluate_second_order_jet(points, directions)
+                    grad = basis.evaluate_values_and_gradients(points)
+                    values = basis.evaluate_values(points)
+                    cached_grad = basis.evaluate_values_and_gradients(points, copy=False)
+                    cached_jet = basis.evaluate_second_order_jet(points, directions)
+                    if basis.group_order > 1:
+                        self.assertIs(cached_grad[0], values)
+                        self.assertIs(cached_jet[0], values)
+                    return (*jet, *grad, values, *cached_grad, *cached_jet)
+
+                self.assertIsNone(basis._point_chunks(points))
+                reference = evaluate()
+                with patch.object(cubature_generic, "POINT_CHUNK_ENTRIES", 8 * base.num_basis):
+                    sizes = [len(points[s]) for s in basis._point_chunks(points)]
+                    self.assertEqual(sizes, [8, 8, 1])
+                    for actual, expected in zip(evaluate(), reference, strict=True):
+                        self.assertEqual(actual.shape, expected.shape)
+                        self.assertEqual(actual.tobytes(), expected.tobytes())
+
+    def test_chunking_leaves_cube_and_dense_products_alone(self):
+        from unittest.mock import patch
+
+        points = np.zeros((17, 2))
+        with patch.object(cubature_generic, "POINT_CHUNK_ENTRIES", 1):
+            _, cube = cubature_generic.prepare_symmetry(cubature_generic.CubeBasis(2, 6), "full")
+            self.assertIsNone(cube._point_chunks(points))
+            _, dense = cubature_generic.prepare_symmetry(cubature_generic.SimplexBasis(2, 1), "central")
+            self.assertFalse(dense._use_sparse)
+            self.assertIsNone(dense._point_chunks(points))
+
     def test_stratum_test_rejects_starts_on_the_mirror_axis(self):
         # Triangle degree 35 with the mirror group: at N = 200 the start needs
         # many nodes on the axis to reach M_G unknowns, which cannot work.
