@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Chained A4 orbit demotion and deletion from CA-T3-37-2508-PI-MPC (2508 -> 2500 nodes, -8 nodes) via code/tetra_orbit_chain.py with orbit-space L2 weight minimisation.",
  "author": "Antigravity (AI-assisted)",
- "reproduce": {"script": "code/tetra_orbit_chain.py", "seed": 37001, "command": "OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 37 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-37-2508-PI-MPC.json --group a4 --seed 37001 --order yield --max-steps 8 --tries 5 --iterations 50 --l2 --out t37_a4"},
+ "reproduce": {"script": "code/tetra_orbit_chain.py", "seed": 37001, "command": "git checkout 6e276642b3ea012ea28f567fb847f2ff712c84fe -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-37-2508-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 37 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-37-2508-PI-MPC.json --group a4 --seed 37001 --order yield --max-steps 8 --tries 5 --iterations 50 --l2 --out t37_a4"},
  "status": "proven",
  "residual_reported": 1.6653345369377348e-16,
  "nodes": [

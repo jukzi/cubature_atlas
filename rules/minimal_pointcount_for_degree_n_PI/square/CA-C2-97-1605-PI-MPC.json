@@ -9,7 +9,7 @@
  "origin": "found",
  "method": "Two C4 orbit removals by Jacobian nullspace ordering and weight continuation from CA-C2-97-1613-PI-MPC, followed by C4 Levenberg-Marquardt refinement (code/square_c4_elim.py)",
  "author": "OpenAI Codex (AI-assisted)",
- "reproduce": {"script": "code/square_c4_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-97-1613-PI-MPC.json rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-97-1605-PI-MPC.json --max-steps 2 --trials 100 --lm-iter 120 --time-limit 10000"},
+ "reproduce": {"script": "code/square_c4_elim.py", "seed": 0, "command": "git checkout 6e276642b3ea012ea28f567fb847f2ff712c84fe -- rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-97-1613-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-97-1613-PI-MPC.json rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-97-1605-PI-MPC.json --max-steps 2 --trials 100 --lm-iter 120 --time-limit 10000"},
  "status": "proven",
  "residual_reported": 4.440892098500626e-16,
  "nodes": [

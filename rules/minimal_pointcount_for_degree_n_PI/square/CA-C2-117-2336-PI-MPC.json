@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "C4 Jacobian-nullspace weight continuation orbit removal from CA-C2-117-2340-PI-MPC (2340 -> 2336, code/square_c4_elim.py)",
  "author": "Antigravity (AI-assisted)",
- "reproduce": {"script": "code/square_c4_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-117-2340-PI-MPC.json rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-117-2336-PI-MPC.json --max-steps 1 --trials 4 --lm-iter 120"},
+ "reproduce": {"script": "code/square_c4_elim.py", "seed": 0, "command": "git checkout 6e276642b3ea012ea28f567fb847f2ff712c84fe -- rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-117-2340-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-117-2340-PI-MPC.json rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-117-2336-PI-MPC.json --max-steps 1 --trials 4 --lm-iter 120"},
  "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
