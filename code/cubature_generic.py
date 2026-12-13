@@ -47,6 +47,7 @@ special cases:
 
 import argparse
 from dataclasses import dataclass
+import hashlib
 import itertools
 import json
 from rule_io import dumps_rule
@@ -4148,6 +4149,64 @@ def _build_solution_if_positive(
     )
 
 
+def _checkpoint_path():
+    """File for stage checkpoints (env CUBATURE_CHECKPOINT), or None.
+
+    A long solve (tetrahedron degree >= 62 runs for hours) stores the
+    parameters after stage V, after the first solve of stage A and after
+    each weight of the pull inside (P2) there; a
+    second run with the same start and the same file resumes after the last
+    stored stage with bit-identical parameters, so the result is the same as
+    one uninterrupted run.
+    """
+    path = os.environ.get("CUBATURE_CHECKPOINT")
+    if not path:
+        return None
+    return path
+
+
+def _checkpoint_key(stage, start_params):
+    """Name of a stage for one start: the same stage may run from several starts."""
+    digest = hashlib.sha1(np.ascontiguousarray(start_params, dtype=float).tobytes()).hexdigest()
+    return f"{stage}-{digest[:16]}"
+
+
+def _checkpoint_load(stage, start_params):
+    """Stored values of stage for this start, or None."""
+    stage = _checkpoint_key(stage, start_params)
+    path = _checkpoint_path()
+    if path is None or not os.path.exists(path):
+        return None
+    data = np.load(path)
+    if stage + "_start" not in data.files:
+        return None
+    if not np.array_equal(data[stage + "_start"], start_params):
+        log_message(f"  checkpoint {path}: stage {stage} has another start, ignored")
+        return None
+    values = {name[len(stage) + 1:]: data[name] for name in data.files if name.startswith(stage + "_")}
+    log_message(f"  checkpoint {path}: resume after stage {stage}")
+    return values
+
+
+def _checkpoint_save(stage, start_params, **values):
+    """Add the values of stage to the checkpoint file (kept atomic by rename)."""
+    stage = _checkpoint_key(stage, start_params)
+    path = _checkpoint_path()
+    if path is None:
+        return
+    stored = {}
+    if os.path.exists(path):
+        data = np.load(path)
+        stored = {name: data[name] for name in data.files if not name.startswith(stage + "_")}
+    stored[stage + "_start"] = np.asarray(start_params)
+    for name, value in values.items():
+        stored[stage + "_" + name] = np.asarray(value)
+    temporary = path + ".tmp.npz"
+    np.savez(temporary, **stored)
+    os.replace(temporary, path)
+    log_message(f"  checkpoint {path}: stage {stage} stored")
+
+
 def _pull_and_polish_interior(sym_basis, orbits, start_params, start_bdist, verbose):
     """Pull a near-solution inside with exact face-normal hinge, then polish penalty-free."""
     # Outer quadrature shell scales as O(1/(degree + 1)^2) from the boundary.
@@ -4156,21 +4215,29 @@ def _pull_and_polish_interior(sym_basis, orbits, start_params, start_bdist, verb
     pulled_bdist = start_bdist
     if pulled_bdist <= 1e-5:
         log_message(f"  P2 pull inside: start bdist={pulled_bdist:+.2e}, margin={target_margin:.2e}")
-        for pull_weight in (1.0, 10.0, 100.0):
-            _, pulled_bdist, _, pulled_params = solve_geodesic_levenberg_marquardt(
-                sym_basis,
-                orbits,
-                pulled_params,
-                max_steps=140,
-                stagnation_window=25,
-                initial_damping=1e-2,
-                geodesic_threshold=0.0,
-                penalty_margin=target_margin,
-                penalty_weight=pull_weight,
-                require_interior=False,
-                phase_label="P2",
-                verbose=verbose,
-            )
+        for pull_index, pull_weight in enumerate((1.0, 10.0, 100.0)):
+            stage = f"P2w{pull_index}"
+            stored = _checkpoint_load(stage, pulled_params)
+            if stored is not None:
+                pulled_bdist = float(stored["bdist"])
+                pulled_params = stored["params"]
+            else:
+                pull_start = pulled_params
+                _, pulled_bdist, _, pulled_params = solve_geodesic_levenberg_marquardt(
+                    sym_basis,
+                    orbits,
+                    pulled_params,
+                    max_steps=140,
+                    stagnation_window=25,
+                    initial_damping=1e-2,
+                    geodesic_threshold=0.0,
+                    penalty_margin=target_margin,
+                    penalty_weight=pull_weight,
+                    require_interior=False,
+                    phase_label="P2",
+                    verbose=verbose,
+                )
+                _checkpoint_save(stage, pull_start, bdist=pulled_bdist, params=pulled_params)
             log_message(f"  P2 weight {pull_weight:g}: bdist={pulled_bdist:+.2e}")
             if pulled_bdist > 1e-5:
                 break
@@ -4218,24 +4285,39 @@ def _stage_a(sym_basis, orbits, stage_a_params, label, verbose, local_minimum_st
     """
     boundary_pi_fallback = None
     wall_info = {}
-    # Stage A: smooth sliding-wall geodesic LM (zero penalty inside, rank-1 face wall outside)
-    wall_res, wall_bdist, _, wall_params = solve_geodesic_levenberg_marquardt(
-        sym_basis,
-        orbits,
-        stage_a_params,
-        max_steps=250,
-        stagnation_window=30,
-        initial_damping=0.25,
-        geodesic_threshold=0.05,
-        penalty_margin=0.0,
-        penalty_weight=25.0,
-        require_interior=False,
-        phase_label="PI",
-        verbose=verbose,
-        weight_norm_direction=True,
-        local_minimum_stop=local_minimum_stop,
-        info=wall_info,
-    )
+    stored = _checkpoint_load("A", stage_a_params)
+    if stored is not None:
+        wall_res = float(stored["res"])
+        wall_bdist = float(stored["bdist"])
+        wall_params = stored["params"]
+        wall_info["local_minimum"] = bool(stored["local_minimum"])
+    else:
+        # Stage A: smooth sliding-wall geodesic LM (zero penalty inside, rank-1 face wall outside)
+        wall_res, wall_bdist, _, wall_params = solve_geodesic_levenberg_marquardt(
+            sym_basis,
+            orbits,
+            stage_a_params,
+            max_steps=250,
+            stagnation_window=30,
+            initial_damping=0.25,
+            geodesic_threshold=0.05,
+            penalty_margin=0.0,
+            penalty_weight=25.0,
+            require_interior=False,
+            phase_label="PI",
+            verbose=verbose,
+            weight_norm_direction=True,
+            local_minimum_stop=local_minimum_stop,
+            info=wall_info,
+        )
+        _checkpoint_save(
+            "A",
+            stage_a_params,
+            res=wall_res,
+            bdist=wall_bdist,
+            params=wall_params,
+            local_minimum=wall_info["local_minimum"],
+        )
     log_message(
         f"  {label}: res={wall_res:.2e} bdist={wall_bdist:+.2e}"
         + (" (local minimum)" if wall_info["local_minimum"] else "")
@@ -4298,9 +4380,26 @@ def solve_from_single_start(sym_basis, orbits, verbose=False):
     if WEIGHT_MODE == "varpro":
         # Stage V: nodes only, weights by least squares. A continues from its
         # result if V came close to a rule, else from the start as usual.
-        vp_res, vp_bdist, vp_steps, vp_params, vp_min_w = solve_variable_projection_lm(
-            sym_basis, orbits, initial_params, verbose=verbose
-        )
+        stored = _checkpoint_load("V", initial_params)
+        if stored is not None:
+            vp_res = float(stored["res"])
+            vp_bdist = float(stored["bdist"])
+            vp_steps = int(stored["steps"])
+            vp_params = stored["params"]
+            vp_min_w = float(stored["min_w"])
+        else:
+            vp_res, vp_bdist, vp_steps, vp_params, vp_min_w = solve_variable_projection_lm(
+                sym_basis, orbits, initial_params, verbose=verbose
+            )
+            _checkpoint_save(
+                "V",
+                initial_params,
+                res=vp_res,
+                bdist=vp_bdist,
+                steps=vp_steps,
+                params=vp_params,
+                min_w=vp_min_w,
+            )
         log_message(
             f"  V: res={vp_res:.2e} bdist={vp_bdist:+.2e} min_w={vp_min_w:+.2e} steps={vp_steps}"
         )

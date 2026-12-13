@@ -186,6 +186,10 @@ The tetrahedron has its own workflow, `.github/workflows/auto_cannonball.yml`, s
 
 The same settings as above apply.
 
+### Long solves: stage checkpoints
+
+A single solve of `code/cubature_generic.py` (also called by the start programs such as `code/tetra_shell_start.py`) can take longer than a session or job may run; the tetrahedron at degree 63 with 12584 nodes needs more than 2 h and about 7 GB. With the environment variable `CUBATURE_CHECKPOINT=<file.npz>` the solver stores its parameters after stage V, after the first solve of stage A and after each weight of the pull inside (P2). Each stored stage is keyed by a hash of its start parameters, so stages from other starts in the same file are not mixed up. A second run with the same command and the same file skips the stored stages and gives a bit-identical result. Without the variable nothing changes.
+
 ## Translations
 
 English is the source. `i18n/de.json` stores, for each key, a hash of the English text it was translated from (`_source`), and `content/de/documentation.html` does the same in its first line. If an English text changes, the build warns that the German one is stale (`--strict` turns this into an error), and the German page shows a notice. After updating the German text, run `python tools/build_atlas.py --sync-hashes`.
