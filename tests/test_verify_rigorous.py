@@ -57,6 +57,21 @@ class TetraEnclosures(unittest.TestCase):
 
         np.testing.assert_array_equal(evaluate(self.idx), evaluate(dense)[:, :, rows])
 
+    def test_tiled_taylor_and_point_endpoints(self):
+        from unittest.mock import patch
+
+        par = SimpleNamespace(dom="tetra", idx=self.idx)
+        cq = [[vr.Fraction(x) + vr.Fraction(1, 2 ** 90) for x in row] for row in self.x]
+        for radius, grad, exact in [(0, False, None), (0, True, None),
+                                    (1e-13, True, None), (1e-13, True, cq)]:
+            cr = np.full_like(self.x, radius)
+            args = par, 8, self.x, cr, grad, exact, cr + 1e-18 if exact else None
+            expected, gradients = vr.pkd_enclosure(*args)
+            # Five basis rows in tiles of two, including a one-row tail.
+            with patch.object(vr, "PKD_TILE_PAIRS", 2 * len(self.x)):
+                actual, tiled_gradients = vr.pkd_enclosure(*args)
+            np.testing.assert_array_equal([actual] + tiled_gradients, [expected] + gradients)
+
     def test_batched_derivatives_match_scalar(self):
         a = (self.x[:, 0] - 1e-12, self.x[:, 0] + 1e-12)
         unit = (np.ones(3), np.ones(3))
@@ -167,3 +182,21 @@ class ParallelEnclosures(unittest.TestCase):
         self.assertEqual([(s, e) for s, e, _ in parallel], [(0, 128), (128, 137)])
         for (_, _, (values, grads)), (_, _, (other, other_grads)) in zip(serial, parallel):
             np.testing.assert_array_equal([values] + grads, [other] + other_grads)
+
+
+class NodeDeviation(unittest.TestCase):
+    def test_outside_window_can_be_closer(self):
+        points = [[0.0, 0.8], [0.2, 0.0], [-0.3, 0.0]]
+        for sign in (-1, 1):
+            X = np.array(points) * sign
+            self.assertEqual(vr.node_deviation(X, np.zeros((1, 2)), 0.1), 0.2)
+
+    def test_matches_full_scan(self):
+        rng = np.random.default_rng(42)
+        for d in (1, 2, 3):
+            X = rng.uniform(-1, 1, (100, d))
+            X[:10, 0] = 0.5
+            for centres in (X, np.nextafter(X, np.inf), rng.uniform(-2, 2, (32, d))):
+                expected = max(np.min(np.max(np.abs(X - c), axis=1)) for c in centres)
+                for tol in (0., 1e-9, 0.2, 4.):
+                    self.assertEqual(vr.node_deviation(X.tolist(), centres, tol), expected)
