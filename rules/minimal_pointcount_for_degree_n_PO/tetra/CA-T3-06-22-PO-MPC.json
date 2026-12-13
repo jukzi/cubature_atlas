@@ -10,7 +10,7 @@
  "origin": "po_search",
  "method": "numerical search of this atlas with nodes allowed outside the domain (positive weights); start: atlas PI rule CA-T3-06-23-PI-MPC, node 13 removed (its weight given to the nearest node), seeded normal noise 0.03 on all nodes, Levenberg-Marquardt with a penalty for nodes outside (code/tetra_drop_node_pi.py, mode noise); then pulled inward by SLSQP maximising the smallest barycentric coordinate under all moment equations; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",
- "reproduce": {"script": "code/tetra_drop_node_pi.py", "seed": 13001, "command": "python code/tetra_drop_node_pi.py --rule rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-06-23-PI-MPC.json --mode noise --nodes 13 --starts 1 --seed 1 --noise 0.03 --out d6.jsonl"},
+ "reproduce": {"script": "code/tetra_drop_node_pi.py", "seed": 13001, "command": "git checkout 6fe57c173fdf44423f2d8c92d210f24570c30779 -- code/tetra_drop_node_pi.py && python code/tetra_drop_node_pi.py --rule rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-06-23-PI-MPC.json --mode noise --nodes 13 --starts 1 --seed 1 --noise 0.03 --out d6.jsonl"},
  "status": "proven",
  "nodes": [
   [0.24142750602886043, 0.26297606554026437, 0.24779821421543757, 0.01762887786992474],

@@ -11,7 +11,7 @@
  "method": "Deterministic A4 closed recursive simplicial shells on S^3_+ (r0=0.72, dr=0.86, shells [17 (832), 15 (616), 13 (428), 10 (266), 7 (128), 4 (46), 0 (1)]) solved directly in the invariant Dubiner basis without randomness or annealing (code/tetra_recursive_shells.py)",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",
  "status": "proven",
- "reproduce": {"script": "code/tetra_recursive_shells.py", "seed": 42, "command": "python code/tetra_recursive_shells.py 36 --r0 0.72 --dr 0.86 --extra-unk 4 --iterations 300 --stag-win 40 --stag-gain 0.01 --pull-inside 1e-4 --pull-iter 60 --seed 42 --out out --rule-json rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-36-2317-PI-MPC.json"},
+ "reproduce": {"script": "code/tetra_recursive_shells.py", "seed": 42, "command": "git checkout 6fe57c173fdf44423f2d8c92d210f24570c30779 -- code/tetra_recursive_shells.py && python code/tetra_recursive_shells.py 36 --r0 0.72 --dr 0.86 --extra-unk 4 --iterations 300 --stag-win 40 --stag-gain 0.01 --pull-inside 1e-4 --pull-iter 60 --seed 42 --out out --rule-json rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-36-2317-PI-MPC.json"},
  "nodes": [
   [0.00888384078366415, 0.00888384078366415, 0.00888384078366415, 3.2666076080583486e-06],
   [0.9733484776490076, 0.008883840783664148, 0.008883840783664148, 3.2666076080583486e-06],
