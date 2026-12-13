@@ -4,6 +4,7 @@ Examples from the project root (NumPy, SciPy; use one BLAS thread for replay):
     python code/square_counting_value.py 35 --out rule35.json
     python code/square_counting_value.py 38 --out rule38.json
     python code/square_counting_value.py 42 --out rule42.json
+    python code/square_counting_value.py 46 --out rule46.json
 
 Even degrees: continue one weight down, merge it with a neighbour, and solve
 the smaller system using scaled LM with a directional curvature correction.
@@ -30,6 +31,7 @@ SOURCES = {
     35: ('festa_sommariva_2012', 'CA-C2-35-220-PI-FS', None),
     38: ('minimal_pointcount_for_degree_n_PI', 'CA-C2-38-261-PI-MPC', 166),
     42: ('minimal_pointcount_for_degree_n_PI', 'CA-C2-42-317-PI-MPC', 111),
+    46: ('minimal_pointcount_for_degree_n_PI', 'CA-C2-46-377-PI-MPC', 64),
 }
 
 
@@ -250,7 +252,7 @@ def main():
     script = 'code/square_counting_value.py'
     record = dict(id=f'CA-C2-{degree}-{target}-PI-MPC', domain='square', dimension=2,
                   family='minimal_pointcount_for_degree_n_PI', degree=degree, points=target,
-                  quality='PI', origin='found', status='candidate', author='OpenAI Codex',
+                  quality='PI', origin='found', status='candidate', author='Claude (Anthropic), commissioned and directed by Joerg Kubitz',
                   method=method, residual_reported=error,
                   reproduce=dict(script=script, seed=0, command=shlex.join(['python', script, *sys.argv[1:]])),
                   nodes=points.tolist(), weights=weights.tolist())
