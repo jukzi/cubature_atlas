@@ -8,9 +8,9 @@
  "quality": "PO",
  "symmetry": "chiral",
  "origin": "found",
- "method": "C3 start from the rule CA-T2-14-40-PO-MPC (symmetrised over the rotations, its nodes clustered into C3 orbits, code/c3_from_rule.py), solved with the generic solver of code/cubature_generic.py (symmetry chiral)",
+ "method": "Start of nested triangles (rings at distance (0.75 + 0.96 k) pi / (n + 2) from the boundary) outside and a C3 symmetric hexagonal lattice inside, in square-root barycentric angle space; one solve with code/cubature_generic.py (variable projection, geodesic LM, boundary penalty). Same rule as the earlier C3 rule from code/c3_from_rule.py (equal up to the numbering of the nodes)",
  "author": "Claude (AI-assisted)",
- "reproduce": {"script": "code/c3_from_rule.py", "seed": null, "command": "git show 14d1bf33:rules/minimal_pointcount_for_degree_n_PO/triangle/CA-T2-14-40-PO-MPC.json > source.json && python code/c3_from_rule.py source.json"},
+ "reproduce": {"script": "code/triangle_ring_lattice_start.py", "seed": null, "command": "python code/triangle_ring_lattice_start.py --degree 14 --extra 0 --first-row 0.75 --spacing 0.96 --inner-fraction 0.8"},
  "status": "proven",
  "residual_reported": 1.1102230246251565e-16,
  "nodes": [
