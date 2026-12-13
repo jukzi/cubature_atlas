@@ -1927,14 +1927,25 @@ def refine(par, n, exact, steps=4):
     Jacobian; for an ill-conditioned rule that leaves a Newton step which is too large for the Krawczyk test.
     With the exact residual the centre converges to the nearest floats.
 
-    Keeps the Jacobian (par.j_pre) and, if the exact centre residual is used, its enclosure at the final
+    Keeps the Jacobian (par.j_pre) and any residual enclosure at the final
     centre (par.centre_enc) for krawczyk(), which would otherwise compute both again."""
     u = par.u0.copy()
-    Jm, _ = jacobian(par, n, u, np.zeros(len(u)), midpoint_only=True)
+    use_exact = dw_applies(par) or exact_centre_applies(par)
+    zero = np.zeros(len(u))
+    products = None
+    if par.dom == "tetra" and par.mode == "sym" and not use_exact:
+        # The initial Jacobian already encloses every basis value needed by
+        # residual(). Use its usual two product arrays here, before the QR.
+        shape = len(par.idx), len(par.const)
+        products = np.empty(shape), np.empty(shape)
+    Jm, _ = jacobian(par, n, u, zero, midpoint_only=True, products=products)
+    initial = None
+    if products is not None:
+        initial = _residual_from_products(par, u, zero, exact, *products)
+        del products
     solve = min_norm_solver(Jm)
     par.j_pre = Jm
     del Jm
-    use_exact = dw_applies(par) or exact_centre_applies(par)
 
     def resid(v):
         if use_exact:
@@ -1961,6 +1972,10 @@ def refine(par, n, exact, steps=4):
         # the centre moved too far for the old Jacobian to be a good preconditioner (e.g. square 113/2244 moves
         # by 8e-9): krawczyk() computes it again at the new centre
         par.j_pre = None
+    # The iteration still uses float_residual. A change to any unknown,
+    # even just a weight, invalidates the initial interval enclosure.
+    if initial is not None and np.array_equal(u, par.u0):
+        fm, fr = initial
     par.u0 = u
     par.centre_enc = (u.copy(), fm, fr) if fr is not None else None
     return shift
@@ -2255,6 +2270,11 @@ def residual(par, n, u, ru, exact):
             phi = np.empty((flo.shape[0], npts))
         plo[:, s:e], phi[:, s:e] = iv_mul(flo, fhi, wlo[None, s:e], whi[None, s:e])
         del flo, fhi
+    return _residual_from_products(par, u, ru, exact, plo, phi)
+
+
+def _residual_from_products(par, u, ru, exact, plo, phi):
+    """Reduce the weighted basis intervals in the original point order."""
     # math.fsum is correctly rounded, so one outward step encloses the exact sum of the bounds
     slo = dn(np.array([math.fsum(row) for row in plo]))
     shi = up(np.array([math.fsum(row) for row in phi]))
@@ -2897,11 +2917,13 @@ def dw_centre_coords(par, u, ru, c0, cr):
     return cq, crb
 
 
-def jacobian(par, n, u, ru, dw_centre=False, *, midpoint_only=False):
+def jacobian(par, n, u, ru, dw_centre=False, *, midpoint_only=False, products=None):
     """Enclosure (mid, rad) of dF/du over the box u +- ru: shape (equations, unknowns).
 
     For numerical refinement and preconditioning, midpoint_only returns (mid, None).
     It preserves the interval endpoints, midpoint arithmetic and column addition order.
+    If products is supplied, also fill the two weighted basis arrays for residual()
+    from the original interval endpoints, before taking midpoints.
     The Krawczyk inclusion test always requests the full enclosure.
 
     With dw_centre (simplex, par.u_lo set) the box is u + u_lo +- ru around the double-word centre: the Taylor forms
@@ -2942,6 +2964,8 @@ def jacobian(par, n, u, ru, dw_centre=False, *, midpoint_only=False):
     wlo = dn(w0 - wr)
     whi = up(w0 + wr)
     for s, e, ((flo, fhi), grads) in enclosure_blocks(par, n, c0, cr, True, cq, crb):
+        if products is not None:
+            products[0][:, s:e], products[1][:, s:e] = iv_mul(flo, fhi, wlo[None, s:e], whi[None, s:e])
         accumulate(par.widx[s:e], flo, fhi)
         del flo, fhi
         for c in range(d):
