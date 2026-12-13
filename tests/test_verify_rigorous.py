@@ -131,7 +131,7 @@ class HomogeneousDerivatives(unittest.TestCase):
 
         # Independent binomial expansion in u=(A-S)/2, v=(A+S)/2.
         for alpha in (0, 7):
-            for a, s in ((3, 5), (0, 0), (1, -3), (-5, 5), (1, 1)):
+            for a, s in ((3, 5), (0, 0), (1, -3), (-5, 5), (1, 1), (-7, 8), (0, 8), (16, 8)):
                 A, S = Fraction(a, 16), Fraction(s, 8)
                 u, v = (A - S) / 2, (A + S) / 2
                 result = vr.homog_jacobi_int(alpha, A, S, 10)
