@@ -387,21 +387,25 @@ def homog_jacobi_int(alpha, A, S, N, s_partials=True, order=2, degrees=None):
     # For S <= 0 keep the direct recurrence (including signed zero).
     euler = s_partials and s > 0 and order > 0
     ss = s * s
+    # The final factor has S = 1, hence s² = 2^(2E). Shift after
+    # multiplying by the short coefficient instead of a large power of two.
+    unit = sn == 1 and es == 0
+    sh = 2 * E
     a1t, a2t, a3t, cst, K = _jacobi_coeffs(alpha, N)
     for m in range(1, N):
         a2 = a2t[m]
         a3 = a3t[m]
-        cs = cst[m] * ss
+        cs = cst[m] if unit else cst[m] * ss
         lin = a2 * s + a3 * a
         g0 = G[m]
         g1 = G[m - 1]
-        G.append(lin * g0 - cs * g1)
+        G.append(lin * g0 - ((cs * g1 << sh) if unit else cs * g1))
         if order == 0:
             continue
         ga0, ga1 = GA[m], GA[m - 1]
-        GA.append(a3 * g0 + lin * ga0 - cs * ga1)
+        GA.append(a3 * g0 + lin * ga0 - ((cs * ga1 << sh) if unit else cs * ga1))
         if order == 2:
-            GAA.append(2 * a3 * ga0 + lin * GAA[m] - cs * GAA[m - 1])
+            GAA.append(2 * a3 * ga0 + lin * GAA[m] - ((cs * GAA[m - 1] << sh) if unit else cs * GAA[m - 1]))
         if s_partials and not euler:
             gs0 = GS[m]
             gs1 = GS[m - 1]
@@ -437,15 +441,14 @@ def homog_jacobi_int(alpha, A, S, N, s_partials=True, order=2, degrees=None):
             elif Gx is GSS:
                 scale = ss
         vals = [None] * (N + 1)
-        for m in degrees:
-            e = (m - derivative) * E
-            num = Gx[m]
-            den = 2 * K[m] * scale
-            if e >= 0:
-                den = den << e
-            else:
-                num = num << (-e)
-            vals[m] = num / den
+        # Derivatives above the polynomial degree vanish identically.
+        # Fold the factor of two into the denominator shift.
+        if scale == 1:
+            for m in degrees:
+                vals[m] = Gx[m] / (K[m] << ((m - derivative) * E + 1)) if m >= derivative else 0.0
+        else:
+            for m in degrees:
+                vals[m] = Gx[m] / ((K[m] * scale) << ((m - derivative) * E + 1)) if m >= derivative else 0.0
         out.append(vals)
     return out
 
