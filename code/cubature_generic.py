@@ -46,6 +46,7 @@ special cases:
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import itertools
 import json
@@ -1232,6 +1233,63 @@ def build_symmetry_group(domain, dimension, symmetry_name):
     raise ValueError(f"unknown symmetry '{symmetry_name}' for simplex")
 
 
+def _default_point_threads():
+    """Worker threads for the chunked basis evaluation (CUBATURE_THREADS, default: usable CPUs, at most 8)."""
+    configured = os.environ.get("CUBATURE_THREADS", "").strip()
+    if configured:
+        return max(1, int(configured))
+    try:
+        available = len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        available = os.cpu_count() or 1
+    return max(1, min(8, available))
+
+
+POINT_THREADS = _default_point_threads()
+# Entries of one full-basis table of a point chunk (num_basis x chunk points).
+# The base evaluation keeps about 15 such tables per chunk alive, so this bounds
+# the working memory of a worker to about 15 * 8 * 2^21 bytes = 250 MB.
+POINT_CHUNK_ENTRIES = 1 << 21
+# Smaller evaluations (num_basis x points) run in one thread: below this size
+# the thread hand-off costs more than it saves.
+POINT_THREAD_MIN_ENTRIES = 1 << 20
+_point_pool = None
+
+
+def _point_chunks(num_points, num_rows):
+    """(column slices of the points, threaded) for one chunked evaluation, or None.
+
+    Every basis value of a point depends on that point only (elementwise
+    recurrences; the sparse projection computes each output column from the
+    same column of its input, in the same order), so evaluating the points
+    chunk by chunk, in any number of threads, gives the same numbers bit for
+    bit as one evaluation of all points.
+    """
+    chunk = max(8, POINT_CHUNK_ENTRIES // max(1, num_rows))
+    threaded = POINT_THREADS > 1 and num_points * num_rows >= POINT_THREAD_MIN_ENTRIES
+    if threaded:
+        # at least two chunks per thread, so that the threads stay busy
+        chunk = min(chunk, max(8, -(-num_points // (2 * POINT_THREADS))))
+    if chunk >= num_points:
+        return None
+    chunks = [slice(start, min(start + chunk, num_points)) for start in range(0, num_points, chunk)]
+    return chunks, threaded
+
+
+def _run_point_chunks(work, plan):
+    """Call work(chunk) for every chunk of plan = (chunks, threaded), threaded in the shared pool."""
+    global _point_pool
+    chunks, threaded = plan
+    if not threaded or len(chunks) == 1:
+        for chunk in chunks:
+            work(chunk)
+        return
+    if _point_pool is None:
+        _point_pool = ThreadPoolExecutor(max_workers=POINT_THREADS)
+    # list() waits for all chunks and re-raises the first exception
+    list(_point_pool.map(work, chunks))
+
+
 class SymmetricBasis:
     """Symmetry-reduced orthonormal polynomial basis via Reynolds projection.
 
@@ -1417,7 +1475,29 @@ class SymmetricBasis:
             return self._sparse_proj @ matrix
         return self.projection_matrix @ matrix
 
+    def _chunk_plan(self, points):
+        """Plan of a chunked evaluation, or None (see _point_chunks).
+
+        Only on the simplex: its base evaluation has no shared buffers (the
+        cube's buffered evaluation reuses workspace arrays of the basis).
+        """
+        if self.domain != "simplex":
+            return None
+        return _point_chunks(len(points), self.base_basis.num_basis)
+
     def evaluate_values(self, points):
+        plan = self._chunk_plan(points)
+        if plan is not None:
+            values = np.empty((self.num_basis, len(points)), dtype=float)
+
+            def work(chunk):
+                part = self.base_basis.evaluate_values(points[chunk])
+                values[:, chunk] = part if self.group_order == 1 else self._project(part)
+
+            _run_point_chunks(work, plan)
+            if self.group_order > 1:
+                self._store_values(points, values)
+            return values
         if self.group_order == 1:
             return self.base_basis.evaluate_values(points)
         eval_fn = getattr(
@@ -1448,6 +1528,9 @@ class SymmetricBasis:
 
     def evaluate_values_and_gradients(self, points, *, copy=True):
         """Evaluate the basis; with copy=False, identity results may borrow workspace."""
+        plan = self._chunk_plan(points)
+        if plan is not None:
+            return self._chunked_values_and_gradients(points, plan)
         if self.group_order == 1:
             if not copy and self.domain == "cube":
                 return self.base_basis._evaluate_values_and_gradients_buffered(points)
@@ -1470,7 +1553,58 @@ class SymmetricBasis:
             gradients[axis] = self._project(base_grads[axis])
         return values, gradients
 
+    def _chunked_values_and_gradients(self, points, plan):
+        """evaluate_values_and_gradients chunk by chunk (same numbers, less memory, threads)."""
+        values = None if self.group_order == 1 else self._cached_values(points)
+        need_values = values is None
+        if need_values:
+            values = np.empty((self.num_basis, len(points)), dtype=float)
+        gradients = np.empty((self.dimension, self.num_basis, len(points)), dtype=float)
+
+        def work(chunk):
+            part_values, part_grads = self.base_basis.evaluate_values_and_gradients(points[chunk])
+            if self.group_order == 1:
+                values[:, chunk] = part_values
+                gradients[:, :, chunk] = part_grads
+                return
+            if need_values:
+                values[:, chunk] = self._project(part_values)
+            for axis in range(self.dimension):
+                gradients[axis][:, chunk] = self._project(part_grads[axis])
+
+        _run_point_chunks(work, plan)
+        if need_values and self.group_order > 1:
+            self._store_values(points, values)
+        return values, gradients
+
     def evaluate_second_order_jet(self, points, directions):
+        plan = self._chunk_plan(points)
+        if plan is not None:
+            # On the simplex the value part of the jet is computed exactly like
+            # the basis values, so a cached projection can stand in for it.
+            values = None if self.group_order == 1 else self._cached_values(points)
+            need_values = values is None
+            if need_values:
+                values = np.empty((self.num_basis, len(points)), dtype=float)
+            first = np.empty((self.num_basis, len(points)), dtype=float)
+            second = np.empty((self.num_basis, len(points)), dtype=float)
+
+            def work(chunk):
+                part_val, part_first, part_second = self.base_basis.evaluate_second_order_jet(
+                    points[chunk], directions[chunk]
+                )
+                if self.group_order == 1:
+                    values[:, chunk] = part_val
+                    first[:, chunk] = part_first
+                    second[:, chunk] = part_second
+                    return
+                if need_values:
+                    values[:, chunk] = self._project(part_val)
+                first[:, chunk] = self._project(part_first)
+                second[:, chunk] = self._project(part_second)
+
+            _run_point_chunks(work, plan)
+            return values, first, second
         if self.group_order == 1:
             return self.base_basis.evaluate_second_order_jet(points, directions)
         if self._active_indices is not None:
