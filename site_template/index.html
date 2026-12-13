@@ -1612,7 +1612,10 @@ function bindTabKeys(tabs){
 workspaceTabs.forEach(function(b){b.onclick=function(){navigate(function(){showWorkspace(b.dataset.workspaceTab);});};});
 bindTabKeys(workspaceTabs);
 bindTabKeys(dataTabs);
-function viewRule(){var stored=storedSelection();if(stored)return stored.rule;normSrc();if(isF(st.src))return exactView(st.src,st.dom,st.n);if(st.src==='out')return exactView('out',st.dom,st.n);if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0){if(DOM[st.dom].dim!==1)st.src='found';else return interpRule(st.src,st.n);}if(st.src==='lit'){return exactView('lit',st.dom,st.n);}if(st.src==='gauss'&&GJ)return gaussRule(st.dom,st.n);return exactView('found',st.dom,st.n);}
+function viewRule(){var stored=storedSelection();if(stored)return stored.rule;return viewRuleAt(st.n);}
+/* The rule the viewer shows at degree n for the selected source and domain (null where none exists with exactly degree n). */
+function viewRuleAt(n){normSrc();if(isF(st.src))return exactView(st.src,st.dom,n);if(st.src==='out')return exactView('out',st.dom,n);if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0){if(DOM[st.dom].dim!==1)st.src='found';else return interpRule(st.src,n);}if(st.src==='lit'){return exactView('lit',st.dom,n);}if(st.src==='gauss'&&GJ)return gaussRule(st.dom,n);return exactView('found',st.dom,n);}
+function ruleAt(n){return n>=1&&n<=MX()&&!!viewRuleAt(n);}
 function srcButtons(){var b=$('#srcbtns'),FIRSTF=0;b.innerHTML='';var FBT=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return [x.k,null];});if(isF(st.src)&&!famHas(st.src,st.dom))st.src=DOM[st.dom].dim===1?'gauss':'found';if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0&&DOM[st.dom].dim!==1)st.src='found';var lit=exactView('lit',st.dom,st.n),po=OUT[st.dom]?exactView('out',st.dom,st.n):null,pi=DOM[st.dom].dim===1?null:exactView('found',st.dom,st.n);
   (DOM[st.dom].dim===1?[['gauss','srcGaussL'],['lob','srcLobB'],['cc','srcCcB'],['nc','srcNcB']].concat(FBT):(OUT[st.dom]?[['out','srcOutB']]:[]).concat([['found','srcFound'],['lit','srcLitB'],['gauss','srcGaussB']]).concat(FBT)).forEach(function(o){var x=document.createElement('div');x.className='btn sbtn'+(isF(o[0])&&!FIRSTF?' ff':'');if(isF(o[0])&&!FIRSTF)FIRSTF=1;x.setAttribute('role','button');x.tabIndex=0;var sl=document.createElement('span');sl.className='sl';sl.textContent=o[1]?t(o[1]):famShort(o[0]);x.appendChild(sl);var sy=srcSym(o[0]);if(sy){var sa=document.createElement('a');sa.className='sbsym';sa.href=symHref(st.dom,sy);sa.textContent=symDesc(st.dom,sy);sa.setAttribute('aria-label',t('symLinkLbl').replace('{l}',symLabel(st.dom,sy)));sa.onclick=symLinkClick;x.appendChild(sa);}var cn=srcCnt(o[0]);if(cn){var sp=document.createElement('span');sp.className='bcnt';sp.innerHTML=cn;x.appendChild(sp);}x.setAttribute('aria-pressed',!st.rule&&st.src===o[0]);if((o[0]==='lit'&&!lit)||(o[0]==='out'&&!po)||(o[0]==='found'&&!pi)||(isF(o[0])&&!exactView(o[0],st.dom,st.n))){x.classList.add('none');x.setAttribute('aria-label',sl.textContent+' – '+t('srcNoneLbl').replace('{n}',st.n));}var go=function(){navigate(function(){st.rule=null;st.src=o[0];viewer();if(DOM[st.dom].dim===1)table();drawEx();exChart();});};x.onclick=go;x.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('.oq, .sbsym'))){e.preventDefault();go();}};b.appendChild(x);});
   var info=st.src==='found'&&!pi?t('srcInfoFoundNone').replace('{n}',st.n):t('srcInfoFound');$('#srcinfo').style.color=((st.src==='lit'&&!lit)||(st.src==='out'&&!po)||(st.src==='found'&&!pi))?'var(--muted)':'';if(st.src==='out')info=po?t('srcInfoOut'):t('srcInfoOutNone').replace('{n}',st.n);else if(st.src==='lit'&&!lit)info=litOwnCount(st.dom,st.n)!=null?t('srcInfoLitCount').replace('{c}',litOwnCount(st.dom,st.n)):t('srcInfoLitNone').replace('{n}',st.n);if(st.src==='lit'&&lit)info=t('srcInfoLit').replace('{s}',SRCN[lit.src]||lit.src).replace('{d}',lit.deg);
@@ -2909,9 +2912,18 @@ function toggle(id,key){var b=$(id);b.onclick=function(){st[key]=!st[key];b.setA
 toggle('#b-dance','dance');toggle('#b-auto','auto');toggle('#b-size','size');toggle('#b-edge','edge');toggle('#b-sym','sym');toggle('#b-guides','guides');toggle('#b-cells','cells');toggle('#b-persp','persp');toggle('#b-pack','pack');toggle('#b-equi','equi');$('#b-equi').addEventListener('click',function(){if(visC)drawEx();else dirtyC=true;});
 function setDeg(n){st.rule=null;st.n=n;viewer();tableSelect();chart();exChart(true);}
 function degClamp(n){return Math.max(1,Math.min(MX(),n));}
-function degSteps(){document.querySelectorAll('.degstep button[data-step]').forEach(function(b){b.disabled=degClamp(st.n+(+b.dataset.step))===st.n;});}
-document.querySelectorAll('.degstep button[data-step]').forEach(function(b){b.onclick=function(){var n=degClamp(st.n+(+b.dataset.step));if(n!==st.n)setDeg(n);};});
-$('#deg').oninput=function(){setDeg(+this.value);};$('#deg2').oninput=function(){setDeg(+this.value);};
+/* Degree steps go only to degrees where the selected source has a rule.
+   -1/+1 jump to the next such degree and show the real step (e.g. -3, +2); -2, -3, +2, +3 are greyed out when their degree has no rule. */
+function degNext(n,dir){for(var m=n+dir;m>=1&&m<=MX();m+=dir)if(ruleAt(m))return m;return null;}
+function degTarget(step){var k=+step;if(Math.abs(k)===1)return degNext(st.n,k);var m=st.n+k;return ruleAt(m)?m:null;}
+function degSteps(){document.querySelectorAll('.degstep button[data-step]').forEach(function(b){var k=+b.dataset.step,m=degTarget(k),lab=k;
+  if(Math.abs(k)===1&&m!=null)lab=m-st.n;
+  var txt=(lab<0?'\u2212':'+')+Math.abs(lab);b.textContent=txt;b.setAttribute('aria-label',(lab<0?'-':'+')+Math.abs(lab));b.disabled=m==null;});}
+document.querySelectorAll('.degstep button[data-step]').forEach(function(b){b.onclick=function(){var m=degTarget(b.dataset.step);if(m!=null&&m!==st.n)setDeg(m);};});
+/* The slider snaps to a degree with a rule: first in the direction it moved, else the nearest one the other way. */
+function degSnap(v){if(ruleAt(v))return v;var dir=v<st.n?-1:1,m=degNext(v,dir);if(m==null)m=degNext(v,-dir);return m==null?v:m;}
+function degInput(){var m=degSnap(+this.value);this.value=m;if(m!==st.n)setDeg(m);}
+$('#deg').oninput=degInput;$('#deg2').oninput=degInput;
 Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'),function(i){i.onchange=function(){st.mode=i.value;chart();};});
 function copyFrom(src,msgEl){var txt=src.textContent,done=function(ok){if(msgEl)msgEl.textContent=ok?t('copied'):t('copyFail');};
   var sel=function(){var r=document.createRange();r.selectNodeContents(src);var s=getSelection();s.removeAllRanges();s.addRange(r);done(false);};
@@ -3087,6 +3099,14 @@ function exErrors(){var key=st.dom+'|'+st.fn+'|'+normSrc();if(exErrCache[key])re
     else prevP=null;
     out.push({n:n,q:q,err:Math.abs(q-ex.val),N:rr?rr.n:null,ok:!!rr&&isFinite(q)});}
   return exErrCache[key]={ex:ex,rows:out};}
+/* Figure D: error of the rule the viewer shows at each degree; degrees without a rule of exactly that degree stay empty. */
+var exErrExactCache={};
+function exErrorsExact(){var key=st.dom+'|'+st.fn+'|'+normSrc();if(exErrExactCache[key])return exErrExactCache[key];
+  var ex=exactValue(st.dom,st.fn),f=fdef(st.dom,st.fn),dim=DOM[st.dom].dim,out=[];
+  for(var n=1;n<=MX(st.dom);n++){var rr=viewRuleAt(n),q=NaN;
+    if(rr&&rr.pts)q=evalRulePts(rr.pts,dim,f);
+    out.push({n:n,q:q,err:Math.abs(q-ex.val),N:rr?rr.n:null,ok:!!rr&&isFinite(q)});}
+  return exErrExactCache[key]={ex:ex,rows:out};}
 function fnButtons(){var b=$('#fnbtns');b.innerHTML='';if(FNL(st.dom).indexOf(st.fn)<0)st.fn='cos';FNL(st.dom).forEach(function(k){var x=document.createElement('button');x.className='btn';x.setAttribute('aria-pressed',k===st.fn);x.textContent=t(fnLabelKey(k,st.dom));x.onclick=function(){st.fn=k;fnButtons();drawEx();exChart();exStem();};b.appendChild(x);});}
 var ex=$('#ex'),exAngle=$('#ex-angle'),exSvgD=$('#exchart'),exSvgE=$('#exchartN');
 if(window.IntersectionObserver){var ioAC=new IntersectionObserver(function(es){es.forEach(function(e){
@@ -3356,7 +3376,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   $('#exNnote').textContent=t(cm?'exNnoteC':(dom==='interval'?'exNnoteI':'exNnote'));}
 function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();figFn();if(!visD){dirtyD=true;return;}dirtyD=false;var svg=$('#exchart'),box=$('#fbD'),tip=$('#ctipD');svg.innerHTML='';if(tip)tip.style.display='none';var W=560,H=360,m={l:62,r:14,t:12,b:40},pw=W-m.l-m.r,ph=H-m.t-m.b,FLOOR=-16,top=1;
   if(!ptsReady(st.dom)){svgMsg(svg,W,H,st.dom);var rr0=viewRule();$('#exread').innerHTML=[['–',t('exact')],[rr0?fmt(rr0.n):'–',t('nodes')],['–',t('Q')],['–',t('absErr')],['–',t('relErr')]].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');return;}
-  var res=exErrors();
+  var res=exErrorsExact();
   var ev=Math.abs(res.ex.val)||1;var nb=noiseBounds(st.dom,st.fn,res.ex.val),nl=nb.map(function(b){return isNaN(b)?null:Math.max(-16,Math.log10(b));});var logs=res.rows.map(function(r){return !r.ok?null:(r.err>0?Math.max(FLOOR,Math.log10(r.err/ev)):FLOOR);});var mxl=Math.max.apply(null,logs.concat(nl).filter(function(v){return v!=null;}).concat([-16]));var selk=st.src,sdash=selk==='found'?'':SERSTY[selk][1];function vp(a){var o=[];a.forEach(function(l2,i){if(l2!=null)o.push([X(i+1),Y(l2)]);});return o;}top=Math.min(2,Math.ceil(mxl+.3));
   var X=function(n){return m.l+(n-1)/(MX()-1)*pw;},Y=function(l){return m.t+ph-(l-FLOOR)/(top-FLOOR)*ph;};
   for(var l=FLOOR;l<=top;l+=2){el('line',{x1:m.l,x2:W-m.r,y1:Y(l),y2:Y(l),'class':'grid'},svg);var tx=el('text',{x:m.l-8,y:Y(l)+4,'text-anchor':'end'},svg);tx.textContent='10';var ts=el('tspan',{dy:-5,'font-size':10},tx);ts.textContent=String(l).replace('-','−');}
@@ -3370,7 +3390,7 @@ function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();fi
   var nsy=[];nl.forEach(function(l2,i){if(l2!=null){var gi=el('g',{},ng);symEl(gi,'noise',X(i+1),Y(l2),2.8,false);nsy.push(gi);}});var nzp=[];nl.forEach(function(l2,i){if(l2!=null)nzp.push({x:X(i+1),l:l2});});var nzD={pts:nzp,Y:Y,pg:npg,pl:npl,sy:nsy,base:Y(-16)};legEntries(svg,[{key:selk,color:SERCOL[selk],w:2.5,dash:sdash,label:srcLabel(selk,st.dom)},{key:'noise',color:'--s-abz',w:2,dash:'',label:t('noiseLbl')}],W-m.r-40,m.t+14,true);
   var lgp=vp(logs),clD=null;if(lgp.length)clD=el('polyline',{points:lgp.map(function(p){return p.join(',');}).join(' '),fill:'none',stroke:'var('+SERCOL[selk]+')','stroke-width':2.5,'stroke-dasharray':sdash,'stroke-linejoin':'round'},plot);
   logs.forEach(function(l2,i){if(l2==null)return;var hollow=res.rows[i].err/ev<1e-16||l2<=FLOOR;symEl(plot,selk,X(i+1),Y(l2),i+1===st.n?5:3.2,hollow);});
-  for(var n2=1;n2<=MX();n2++){(function(nn){var rc=el('rect',{x:X(nn)-pw/(2*(MX()-1)),y:m.t,width:pw/(MX()-1),height:ph,fill:'transparent',style:'cursor:pointer'},plot);rc.onclick=function(){setDeg(nn);};})(n2);}
+  for(var n2=1;n2<=MX();n2++){(function(nn){if(!ruleAt(nn))return;var rc=el('rect',{x:X(nn)-pw/(2*(MX()-1)),y:m.t,width:pw/(MX()-1),height:ph,fill:'transparent',style:'cursor:pointer'},plot);rc.onclick=function(){setDeg(nn);};})(n2);}
   svg.onpointermove=function(e){if(!tip||!box||e.pointerType==='touch')return;
     var sr=svg.getBoundingClientRect(),br=box.getBoundingClientRect();if(!sr.width)return;
     var vx=(e.clientX-sr.left)/sr.width*W,vy=(e.clientY-sr.top)/sr.height*H;
