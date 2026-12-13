@@ -1843,18 +1843,40 @@ def float_residual(par, n, u):
     return F
 
 
+# Keep the rank-one update workspace at about 512 KiB, even when the
+# null space has thousands of columns. One complete row is the minimum.
+OUTER_TILE_ENTRIES = 65_536
+
+
+def _outer_workspace(A):
+    rows = max(1, min(len(A), OUTER_TILE_ENTRIES // max(1, A.shape[1])))
+    return np.empty((rows, A.shape[1]), dtype=A.dtype)
+
+
+def _subtract_outer(A, x, y, work):
+    """A -= outer(x, y), using a reusable tile. The dot product that
+    produced y is complete before modifying any row of A."""
+    for start in range(0, len(A), len(work)):
+        block = A[start:start + len(work)]
+        values = work[:len(block)]
+        np.multiply(x[start:start + len(block), None], y, out=values)
+        block -= values
+
+
 def householder_apply(h, tau, E):
     """Q E for the QR factorisation in the raw form of numpy (h, tau): Q = H_0 H_1 ... H_{K-1},
     H_i = I - tau_i v_i v_i^T, v_i = (0, ..., 0, 1, h[i, i+1:]). E is changed in place and returned.
 
     Q itself (a square matrix of the size of the long side) is never formed."""
+    if E.ndim == 2:
+        work = _outer_workspace(E)
     for i in range(len(tau) - 1, -1, -1):
         v = h[i, i:].copy()
         v[0] = 1.0
         if E.ndim == 1:
             E[i:] -= (tau[i] * (v @ E[i:])) * v
         else:
-            E[i:] -= np.outer(tau[i] * v, v @ E[i:])
+            _subtract_outer(E[i:], tau[i] * v, v @ E[i:], work)
     return E
 
 
@@ -2942,6 +2964,7 @@ def jacobian(par, n, u, ru, dw_centre=False, *, midpoint_only=False):
 def greedy_pivots(B, k):
     """k column indices of B chosen greedily (Gram-Schmidt with column pivoting)."""
     R = B.copy()
+    work = _outer_workspace(R)
     chosen = []
     for _ in range(k):
         nr = np.einsum("ij,ij->j", R, R)
@@ -2949,7 +2972,7 @@ def greedy_pivots(B, k):
         j = int(np.argmax(nr))
         chosen.append(j)
         qv = R[:, j] / max(math.sqrt(max(nr[j], 0.0)), 1e-300)
-        R -= np.outer(qv, qv @ R)
+        _subtract_outer(R, qv, qv @ R, work)
     return chosen
 
 
