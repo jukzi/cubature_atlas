@@ -45,6 +45,53 @@ class TetraEnclosures(unittest.TestCase):
             for key, endpoints in partial.items():
                 np.testing.assert_array_equal(endpoints, full[key])
 
+    def test_equal_yz_share_only_the_middle_factor(self):
+        from unittest.mock import patch
+
+        # The first and last nodes differ in x. Keep another pair with the
+        # same z between them so the grouping cannot assume adjacent nodes.
+        x = np.array([[.125, .25, .375], [.25, .125, .375], [.0625, .25, .375]])
+        maps = vr.pkd_index_maps("tetra", self.idx)
+        exact = [[vr.Fraction(t) for t in row] for row in x]
+        exact[-1][1] += vr.Fraction(1, 2 ** 80)
+        for cq, pairs in ((None, 2), (exact, 3)):
+            for order in range(3):
+                with patch.object(vr, "_tetra_jacobi", wraps=vr._tetra_jacobi) as jacobi:
+                    vr._tab_cache.clear()
+                    got = vr.pkd_factor_tables("tetra", 8, self.idx, maps, x, cq, order)
+                # Odd alpha occurs only for the middle factor.
+                self.assertEqual(sum(call.args[0] % 2 for call in jacobi.call_args_list),
+                                 pairs * len(maps["h_degrees"]))
+                singles = [vr.pkd_factor_tables("tetra", 8, self.idx, maps, x[i:i + 1],
+                                                None if cq is None else cq[i:i + 1], order)
+                           for i in range(len(x))]
+                for key in got:
+                    for side in range(2):
+                        expected = np.concatenate([t[key][side] for t in singles], axis=1)
+                        self.assertEqual(got[key][side].tobytes(), expected.tobytes())
+
+    def test_shared_box_arguments_preserve_directional_radii(self):
+        from unittest.mock import patch
+
+        x = np.full((8, 3), .125)
+        x[:, 0] = np.arange(8) / 32
+        cr = np.full_like(x, 1e-13)
+        cr[:, 0] *= np.arange(1, 9)
+        cr[3, 1] *= 2
+        cr[5, 2] *= 2
+        crb = np.full_like(x, 1e-12)
+        crb[6, 2] *= 2
+        maps = vr.pkd_index_maps("tetra", self.idx)
+        with patch.object(vr, "homog_jacobi_box", wraps=vr.homog_jacobi_box) as box:
+            r2, r3 = vr.pkd_remainders("tetra", 8, self.idx, maps, x, cr, crb)
+        # One Q per point, four distinct H boxes and three distinct R boxes.
+        self.assertEqual([len(c.args[1][0]) for c in box.call_args_list], [8, 4, 3])
+        for i in range(len(x)):
+            block = slice(i, i + 1)
+            v, grad = vr.pkd_remainders("tetra", 8, self.idx, maps, x[block], cr[block], crb[block])
+            for grouped, single in zip([r2] + r3, [v] + grad):
+                self.assertEqual(grouped[:, block].tobytes(), single.tobytes())
+
     def test_sparse_box_matches_dense(self):
         rad = np.full_like(self.x, 1e-13)
         dense = vr.full_indices(3, 8)
