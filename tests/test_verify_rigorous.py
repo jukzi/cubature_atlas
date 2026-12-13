@@ -72,6 +72,23 @@ class TetraEnclosures(unittest.TestCase):
                 actual, tiled_gradients = vr.pkd_enclosure(*args)
             np.testing.assert_array_equal([actual] + tiled_gradients, [expected] + gradients)
 
+    def test_unequal_jacobi_family_lengths(self):
+        a = (self.x[:, 0] - 1e-12, self.x[:, 0] + 1e-12)
+        s = (1 - self.x[:, 2] - 1e-12, 1 - self.x[:, 2] + 1e-12)
+        limits = np.array([10, 8, 8, 3, 1, 0])
+        alphas = np.array([1., 9., 7., 17., 21., 23.])
+        for partials in (False, True):
+            batch = vr.homog_jacobi_box(alphas[:, None], a, s, 10, partials, limits)
+            for degree in range(2, 11):
+                self.assertEqual(len(batch[0, 0][degree][0]), np.count_nonzero(limits >= degree))
+            for row, (alpha, limit) in enumerate(zip(alphas, limits)):
+                scalar = vr.homog_jacobi_box(int(alpha), a, s, int(limit), partials)
+                for order, values in batch.items():
+                    for degree in range(limit + 1):
+                        for side in (0, 1):
+                            self.assertEqual(values[degree][side][row].tobytes(),
+                                             scalar[order][degree][side].tobytes())
+
     def test_batched_derivatives_match_scalar(self):
         a = (self.x[:, 0] - 1e-12, self.x[:, 0] + 1e-12)
         unit = (np.ones(3), np.ones(3))
