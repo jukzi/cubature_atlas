@@ -1280,10 +1280,14 @@ def main():
     ap.add_argument("--pull-steps", type=int, default=60)
     ap.add_argument("--pull-mode", choices=("hinge", "manifold"), default="hinge")
     ap.add_argument("--prune-below-z", action="store_true")
+    ap.add_argument("--prune-target", type=int, default=0,
+                    help="with --prune-below-z: stop pruning at this node count (default: ceil(binom(n + 3, 3) / 4) - 10)")
     ap.add_argument("--varpro", action="store_true")
     ap.add_argument("--resume", default="")
     ap.add_argument("--save-ckpt", default="")
     ap.add_argument("--out", default="")
+    ap.add_argument("--write-po", action="store_true",
+                    help="also write an exact rule with nodes outside the cube (quality PO), e.g. as input of code/pull_cube_inward.py")
     a = ap.parse_args()
 
     t0 = time.time()
@@ -1317,11 +1321,14 @@ def main():
         )
     if a.prune_below_z and res < 1e-11:
         z_bound = math.ceil(math.comb(a.degree + 3, 3) / 4)
+        prune_target = z_bound - 10
+        if a.prune_target > 0:
+            prune_target = a.prune_target
         (
             res, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc
         ) = prune_td_orbits(
             B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
-            target_n=z_bound - 10,
+            target_n=prune_target,
         )
     nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
     mx = float(np.abs(nodes).max())
@@ -1360,15 +1367,17 @@ def main():
         f"init={r0_val:.2e} -> res={res:.2e} bdist={bdist:+.2e} min_w={min_w:.2e} it={used} ({dt:.1f}s)",
         flush=True,
     )
-    if a.out and res < 1e-12 and bdist > 0.0 and min_w > 0.0:
+    inside = bdist > 0.0
+    if a.out and res < 1e-12 and min_w > 0.0 and (inside or a.write_po):
+        quality = "PI" if inside else "PO"
         rule = {
-            "id": f"CA-C3-{a.degree:02d}-{len(nodes)}-PI-MPC",
-            "family": "minimal_pointcount_for_degree_n_PI",
+            "id": f"CA-C3-{a.degree:02d}-{len(nodes)}-{quality}-MPC",
+            "family": f"minimal_pointcount_for_degree_n_{quality}",
             "domain": "cube",
             "dimension": 3,
             "degree": a.degree,
             "points": len(nodes),
-            "quality": "PI",
+            "quality": quality,
             "symmetry": "Td",
             "origin": "found",
             "method": (
