@@ -637,6 +637,36 @@ def rank_candidates(group, prob, orbits, x, supers, order_mode, rng, jitter=0.0)
     return moves
 
 
+def batch_deletions(moves, x, nq, dof, count):
+    """Combine ranked nullspace directions so all selected weights vanish.
+
+    Each deletion direction is a scaled projection of a coordinate vector.
+    Solve for the cross-coupling on the selected rows, then retry smaller
+    prefixes if the nonlinear solve fails. Keep single moves as fallbacks.
+    """
+    chosen = []
+    for move in moves:
+        if move[1] == "del" and move[4] <= dof and move[6] is not None:
+            chosen.append(move)
+            dof -= move[4]
+            if len(chosen) == count:
+                break
+    batches = []
+    while len(chosen) >= 2:
+        indices = [m[2] for m in chosen]
+        rows = nq + np.array(indices)
+        directions = np.column_stack([m[6] - x for m in chosen])
+        coeff, _, rank, _ = np.linalg.lstsq(directions[rows], -x[rows], rcond=1e-10)
+        if rank == len(rows):
+            trial = x + directions @ coeff
+            trial[:nq] = np.clip(trial[:nq], 0, 1)
+            trial[nq:] = np.maximum(trial[nq:], 0.1 * x[nq:])
+            batches.append((0.0, "batch", indices, sum(m[3] for m in chosen),
+                            sum(m[4] for m in chosen), float(np.linalg.norm(coeff)), trial))
+        chosen = chosen[:len(chosen) // 2]
+    return batches
+
+
 def build_delete_trial(group, prob, orbits, x, drop_idx, trial_x, rng, noise, use_lin_init=True):
     """Construct starting orbits after deleting drop_idx, blending nullspace step if feasible."""
     nq = prob.off[-1]
@@ -803,6 +833,7 @@ def main():
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-steps", type=int, default=80)
+    parser.add_argument("--batch", type=int, default=1, help="Try joint orbit deletions before single moves")
     parser.add_argument("--tries", type=int, default=16)
     parser.add_argument("--iterations", type=int, default=80)
     parser.add_argument("--seconds", type=float, default=1200.0)
@@ -821,6 +852,8 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.pull_inside < 0.5 or (args.pull_inside and not args.l2):
         parser.error("--pull-inside requires --l2 and a margin in [0, 0.5)")
+    if args.batch < 1 or (args.batch > 1 and (args.no_lin_init or args.order == "random" or args.noise)):
+        parser.error("--batch needs a positive count and deterministic linear initialization without noise")
     if args.l2_iter < 1:
         parser.error("--l2-iter must be positive")
 
@@ -860,6 +893,8 @@ def main():
             print("no remaining degrees of freedom", flush=True)
             break
         moves = rank_candidates(group, prob, orbits, x, supers, args.order, rng, jitter=args.jitter)
+        if args.batch > 1:
+            moves = batch_deletions(moves, x, prob.off[-1], dof, args.batch) + moves
         if not moves:
             print("no feasible moves left", flush=True)
             break
@@ -871,7 +906,10 @@ def main():
             if perf_counter() - t0 >= args.seconds:
                 break
             prob.setup(orbits)
-            if kind == "del":
+            if kind == "batch":
+                dropped = set(idx)
+                trial = [orb for i, orb in enumerate(extract_orbits(prob, extra)) if i not in dropped]
+            elif kind == "del":
                 trial = build_delete_trial(
                     group, prob, orbits, x, idx, extra, rng, args.noise,
                     use_lin_init=not args.no_lin_init,
@@ -920,7 +958,7 @@ def main():
                 "step": step_idx,
                 "attempt": attempt,
                 "kind": kind,
-                "orbit": int(idx),
+                "orbit": idx if kind == "batch" else int(idx),
                 "nodes_saved": int(nodes_saved),
                 "nodes_after": int(len(wts)),
                 "cost": float(cost),
