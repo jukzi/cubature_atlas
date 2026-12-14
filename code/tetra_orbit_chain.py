@@ -292,23 +292,24 @@ class FastOrbitProblem(se.SymProb):
             out[c0:c1] = r_full[idx] @ block_norm
         return out - self.T
 
-    def jac(self, x):
+    def jac(self, x, raw_budget=384 << 20):
         pts, j_list = self.points(x)
         w = x[self.off[-1]:]
-        raw_vals, raw_dvals = self.D.raw_basis(pts)
-        n = self.n
-        stacked = np.vstack((raw_vals, raw_dvals[0], raw_dvals[1], raw_dvals[2]))
-        proj = self._project_raw_rows(stacked)
-        v_u = proj[:n]
-        dv_u = proj[n:].reshape(3, n, self.M)
+        # Limit the four raw Dubiner arrays to about 384 MiB. Project
+        # each independently so no second copy of the full stack is needed.
+        rows = max(1, raw_budget // (4 * 8 * self.D.M))
         nq = self.off[-1]
-        jac_t = np.empty((nq + n, self.M))
-        for t in range(n):
-            e = self.ob[t].e
-            if e > 0:
-                sw = self.size[t] * w[t]
-                jac_t[self.off[t]:self.off[t + 1]] = sw * (j_list[t].T @ dv_u[:, t, :])
-        jac_t[nq:] = v_u * self.size[:, None]
+        jac_t = np.empty((nq + self.n, self.M))
+        for start in range(0, self.n, rows):
+            stop = min(start + rows, self.n)
+            values, derivs = self.D.raw_basis(pts[start:stop])
+            jac_t[nq + start:nq + stop] = self._project_raw_rows(values) * self.size[start:stop, None]
+            dv = np.stack([self._project_raw_rows(d) for d in derivs])
+            for t in range(start, stop):
+                if self.ob[t].e > 0:
+                    sw = self.size[t] * w[t]
+                    jac_t[self.off[t]:self.off[t + 1]] = sw * (j_list[t].T @ dv[:, t - start, :])
+            del values, derivs, dv
         return jac_t.T
 
 
