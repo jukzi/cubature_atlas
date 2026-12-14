@@ -160,6 +160,38 @@ For the degree-57 tetrahedron A4 basis on 760 sample points, the median time for
 
 Cache blocking (one CPU, 2026-12-13): the products that form the basis functions from the recurrence tables (about 40 passes over tables of all basis functions, 16 MB each at degree 55) were bound by memory bandwidth; values with gradients cost 13 times as much as values alone. `SymmetricBasis._block_plan` therefore groups the basis functions by total degree (at least `BLOCK_GROUP_ROWS` = 512 rows per group) and the points into batches of about `BLOCK_TABLE_ENTRIES` = 2^16 table entries per group, forms the products of one group and batch in cache, and projects them at once with the rows of the sparse projection that belong to the group (the same entries in the same order, so each output entry is the same sum, bit for bit; a test compares it with the full tables). Stage V builds its Jacobian only for accepted trial steps (rejected trials need only the cost). Measured on one CPU, the rule files byte-identical to main: `tetra_shell_start.py --degree 40 --spacing 0.93 --extra 185` 220 -> 157 s; `--degree 48 --extra 156 --spacing 0.93` 1086 -> 775 s (stage V 154 -> 69 s, A 758 -> 579 s, P2 145 -> 101 s). The sparse projection itself (scipy `csr_matvecs`) is now the largest part.
 
+## Tetrahedron starting weights and orbit reduction
+
+Use Z = ceil(binomial(n+3, 3) / 4) as a comparison count. The number of
+free parameters depends on the orbit types. For example, the degree-31
+S4 rule has N = Z − 2. At degree 34 the 1982-node A4 rule has N = Z + 39
+but only six more parameters than invariant equations. Removing a generic
+12-node orbit costs four parameters. At degree 56 the 8494-node A4 rule has
+115 spare parameters. Demoting a 12-node orbit to a 6-node orbit and then
+to the centroid saves eleven nodes for three parameters.
+
+The degree-29 and degree-31 S4 rules suggest a starting weight proportional
+to the square root of the product of all four barycentric coordinates.
+Regressing log(weight) on log(product) for individual nodes with minimum
+coordinate above 1e-10 gives slopes 0.492 and 0.483. The corresponding
+slope for the 8494-node degree-56 rule is 0.479. This scaling also follows
+from the surface area element for evenly spaced points in square-root
+barycentric coordinates.
+
+In `code/tetra_bcc_s4.py` and `code/tetra_orbit_chain.py`, use
+`--shell-weights` to blend the initial weights toward this distribution
+at fixed total mass. The blend minimizes the invariant moment residual
+along the segment up to 99% of the way to the new weights. With seed
+34091 and linear ranking, the first degree-34 deletion reduced its initial
+residual norm from 0.05617 to 0.05580 using this option. Both starts
+converged to 1970 nodes. At degree 32 the L=14 BCC initial norm fell from
+0.27688 to 0.25847, but the blended solve failed to converge in 90 iterations.
+
+For a saved orbit chain with nodes on faces, rerun the chain on its NPY
+with `--max-steps 0 --pull-inside 2e-6 --l2 --l2-iter 1` and the same group.
+The margin applies to Duffy coordinates. Check the actual barycentric
+minimum after L2 descent and run the interval verifier on the exported rule.
+
 ## Automatic search
 
 Once a day, `.github/workflows/auto_search.yml` runs three parallel slots of about 150 minutes each (`workflow_dispatch` allows other values).
