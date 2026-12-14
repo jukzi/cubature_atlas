@@ -49,3 +49,16 @@ class TetraStartTests(unittest.TestCase):
         self.assertAlmostEqual(batch[-1][2], 1.0)
         self.assertEqual(chain.batch_deletions(moves, x, 0, 7, 2), [])
         self.assertEqual(chain.batch_deletions([moves[0]] * 2, x, 0, 8, 2), [])
+
+    def test_jacobian_streaming(self):
+        basis = chain.AnalyticTetraBasis(7)
+        blocks, dim = chain.build_invariant_blocks(bcc.S4_GROUP, basis, 42)
+        prob = chain.FastOrbitProblem(basis, blocks, dim)
+        orbits, _, _ = bcc.build_bcc_orbits(5)
+        x = prob.setup(orbits)
+        streamed = prob.jac(x, raw_budget=2 * 4 * 8 * basis.M)
+        np.testing.assert_allclose(streamed, prob.jac(x), atol=1e-12)
+        direction = np.random.default_rng(42).normal(size=len(x))
+        h = 1e-6
+        diff = (prob.res(x + h * direction) - prob.res(x - h * direction)) / (2 * h)
+        np.testing.assert_allclose(streamed @ direction, diff, rtol=1e-7, atol=1e-8)
