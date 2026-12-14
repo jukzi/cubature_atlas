@@ -6,28 +6,28 @@
  "points": 193,
  "quality": "PI",
  "status": "proven",
- "sha": "2159d1f62de42a8e",
+ "sha": "b79ebc25fb4f8acb",
  "stored": {
-  "res_bound": 9.582543236352454e-15,
+  "res_bound": 1.0071775843903581e-14,
   "res_ok": true,
-  "margin_exact": 0.0021976429864735,
-  "minw_exact": 0.0002441020938171503,
+  "margin_exact": 0.0023620227599986,
+  "minw_exact": 0.0005848819704974217,
   "quality_exact": "PI"
  },
  "exist": {
   "proved": true,
-  "r": 1.4920432935160095e-16,
-  "kratio": 0.6666667104043836,
+  "r": 1.3314292946214615e-16,
+  "kratio": 0.6666666808276681,
   "mode": "sym4",
   "equations": 145,
   "unknowns": 145,
-  "dist": 2.9812322318980993e-13,
+  "dist": 1.6830326150541347e-14,
   "pos": true,
   "inside": true,
   "outside": false,
   "quality_proved": "PI"
  },
- "seconds": 2.76,
+ "seconds": 0.42,
  "ok_stored": true,
  "ok_exist": true
 }
