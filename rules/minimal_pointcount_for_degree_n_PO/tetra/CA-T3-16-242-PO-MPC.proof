@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-16-242-PO-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PO/tetra/CA-T3-16-242-PO-MPC.json",
+ "domain": "tetra",
+ "degree": 16,
+ "points": 242,
+ "quality": "PO",
+ "status": "proven",
+ "sha": "a6274b5f7d2dfae7",
+ "stored": {
+  "res_bound": 9.227442521667668e-15,
+  "res_ok": true,
+  "margin_exact": -0.14354414736252893,
+  "minw_exact": 2.725076721851436e-08,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.236933843682717e-17,
+  "kratio": 0.6666666755050499,
+  "mode": "sym2",
+  "equations": 667,
+  "unknowns": 668,
+  "dist": 8.867017805423064e-15,
+  "pos": true,
+  "inside": false,
+  "outside": true,
+  "quality_proved": "PO"
+ },
+ "seconds": 8.14,
+ "ok_stored": true,
+ "ok_exist": true
+}
