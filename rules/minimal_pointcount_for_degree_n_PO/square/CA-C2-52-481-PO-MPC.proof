@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-52-481-PO-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PO/square/CA-C2-52-481-PO-MPC.json",
+ "domain": "square",
+ "degree": 52,
+ "points": 481,
+ "quality": "PO",
+ "status": "proven",
+ "sha": "40e5dd9fd35b1649",
+ "stored": {
+  "res_bound": 2.0679096558612092e-14,
+  "res_ok": true,
+  "margin_exact": -6.71584372511e-05,
+  "minw_exact": 2.618974215125362e-05,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.264890582414827e-16,
+  "kratio": 0.666684804893809,
+  "mode": "full",
+  "equations": 1431,
+  "unknowns": 1443,
+  "dist": 6.221363561598563e-11,
+  "pos": true,
+  "inside": false,
+  "outside": true,
+  "quality_proved": "PO"
+ },
+ "seconds": 3.11,
+ "ok_stored": true,
+ "ok_exist": true
+}
