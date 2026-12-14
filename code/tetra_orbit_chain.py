@@ -431,9 +431,37 @@ def point_to_duffy(ob, pt):
     return se.duffy_inv(y)
 
 
-def solve_lm_scaled(prob, x0, max_iter, tol=1e-26, scaled=True, stag_win=12, stag_gain=0.05):
+def shell_weight_start(prob, x):
+    """Blend trial weights with the square-root barycentric volume density.
+
+    On the positive unit sphere, b_i = u_i**2 gives db proportional to
+    prod(u_i) dS. Nearly uniform angular spacing thus suggests per-node
+    weights proportional to sqrt(prod(b)). At fixed positions the moment
+    vector is affine in the weights, so one line search suffices.
+    """
+    nq = prob.off[-1]
+    pts, _ = prob.points(x)
+    density = np.sqrt(np.maximum(se.bary(pts), 0.0).prod(axis=1))
+    total = prob.size @ density
+    if total <= 0:
+        return x
+    target = x.copy()
+    target[nq:] = density * ((prob.size @ x[nq:]) / total)
+    residual = prob.res(x)
+    delta = prob.res(target) - residual
+    norm2 = delta @ delta
+    if norm2 == 0:
+        return x
+    fraction = np.clip(-(residual @ delta) / norm2, 0.0, 0.99)
+    return x + fraction * (target - x)
+
+
+def solve_lm_scaled(prob, x0, max_iter, tol=1e-26, scaled=True, stag_win=12, stag_gain=0.05, margin=0.0):
     """Projected Levenberg-Marquardt with column scaling and stagnation stop."""
     lo, hi = prob.bounds()
+    if margin:
+        lo[:prob.off[-1]] = margin
+        hi[:prob.off[-1]] = 1.0 - margin
     x = np.clip(x0.copy(), lo, hi)
     r = prob.res(x)
     c = 0.5 * float(r @ r)
@@ -784,8 +812,17 @@ def main():
     parser.add_argument("--unscaled", action="store_true", help="Disable column scaling in LM")
     parser.add_argument("--no-stag", action="store_true", help="Disable stagnation stop")
     parser.add_argument("--no-lin-init", action="store_true", help="Disable linearized nullspace start")
+    parser.add_argument("--shell-weights", action="store_true",
+                        help="Blend trial weights toward sqrt(product of barycentric coordinates)")
     parser.add_argument("--l2", action="store_true", help="Run orbit-space L2 minimisation at end")
+    parser.add_argument("--l2-iter", type=int, default=40, help="Maximum orbit L2 iterations")
+    parser.add_argument("--pull-inside", type=float, default=0.0,
+                        help="Duffy coordinate margin before L2 refinement. Use --max-steps 0 to polish a saved rule.")
     args = parser.parse_args()
+    if not 0 <= args.pull_inside < 0.5 or (args.pull_inside and not args.l2):
+        parser.error("--pull-inside requires --l2 and a margin in [0, 0.5)")
+    if args.l2_iter < 1:
+        parser.error("--l2-iter must be positive")
 
     args.out.mkdir(parents=True, exist_ok=True)
     t0 = perf_counter()
@@ -846,6 +883,8 @@ def main():
                     use_lin_init=not args.no_lin_init,
                 )
             xt = prob.setup(trial)
+            if args.shell_weights:
+                xt = shell_weight_start(prob, xt)
             t_solve = perf_counter()
             xs, cost = solve_lm_scaled(
                 prob, xt, args.iterations,
@@ -914,9 +953,15 @@ def main():
             print(f"stalled at step {step_idx} with N={int(sum(o.size for o, _, _ in orbits))}", flush=True)
             break
 
-    if args.l2 and steps_log:
-        prob.setup(best_orbits)
-        best_orbits = orbit_l2_minimize(prob, best_orbits)
+    if args.l2 and (steps_log or args.max_steps == 0):
+        x = prob.setup(best_orbits)
+        if args.pull_inside:
+            x, cost = solve_lm_scaled(prob, x, args.iterations, margin=args.pull_inside)
+            print(f"interior polish cost={cost:.3g}", flush=True)
+            if cost >= 1e-24:
+                raise RuntimeError("interior polish failed to converge")
+            best_orbits = extract_orbits(prob, x)
+        best_orbits = orbit_l2_minimize(prob, best_orbits, max_iter=args.l2_iter)
         xs = prob.setup(best_orbits)
         valid = validate_and_expand(group, prob, xs, args.degree)
         if valid is not None:
@@ -938,6 +983,8 @@ def main():
             }
             stem.with_suffix(".json").write_text(json.dumps(info, indent=2) + "\n")
             print(f"l2 saved: {stem}.npy err={err:.3g} min_w={min_w:.3g} min_bary={min_bary:.3g}", flush=True)
+        else:
+            raise RuntimeError("L2 refinement failed numerical validation")
 
 
 if __name__ == "__main__":

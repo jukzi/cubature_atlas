@@ -114,6 +114,8 @@ def main():
     parser.add_argument("--extra-unk", type=int, default=-1, help="Minimum excess S4 unknowns (-1 = 0.16 * M_S4)")
     parser.add_argument("--a-wall", type=float, default=0.015, help="Wall offset before power warp")
     parser.add_argument("--power", type=float, default=1.9, help="Equilibrium power warp exponent")
+    parser.add_argument("--shell-weights", action="store_true",
+                        help="Blend BCC weights toward sqrt(product of barycentric coordinates)")
     parser.add_argument("--u-max", type=float, default=1.0, help="Optional vertex-tip cutoff in u-space")
     parser.add_argument("--iterations", type=int, default=250, help="Maximum LM iterations")
     parser.add_argument("--stag-win", type=int, default=35, help="Stagnation window in LM")
@@ -145,6 +147,8 @@ def main():
             u_max=args.u_max,
         )
     x0 = prob.setup(orbs)
+    if args.shell_weights:
+        x0 = toc.shell_weight_start(prob, x0)
     r_init = float(np.linalg.norm(prob.res(x0)))
     print(
         f"start: degree={args.degree} L={L} N={n_pts} unk={n_unk}/{inv_dim} "
