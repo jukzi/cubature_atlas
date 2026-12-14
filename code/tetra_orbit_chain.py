@@ -847,11 +847,15 @@ def main():
                         help="Blend trial weights toward sqrt(product of barycentric coordinates)")
     parser.add_argument("--l2", action="store_true", help="Run orbit-space L2 minimisation at end")
     parser.add_argument("--l2-iter", type=int, default=40, help="Maximum orbit L2 iterations")
+    parser.add_argument("--prune-start", type=float, default=0.0,
+                        help="Remove tiny starting weights before interior refinement of a saved chain")
     parser.add_argument("--pull-inside", type=float, default=0.0,
                         help="Duffy coordinate margin before L2 refinement. Use --max-steps 0 to polish a saved rule.")
     args = parser.parse_args()
     if not 0 <= args.pull_inside < 0.5 or (args.pull_inside and not args.l2):
         parser.error("--pull-inside requires --l2 and a margin in [0, 0.5)")
+    if args.prune_start and (args.prune_start < 0 or args.max_steps != 0 or not args.pull_inside):
+        parser.error("--prune-start requires a positive cutoff, --max-steps 0 and --pull-inside")
     if args.batch < 1 or (args.batch > 1 and (args.no_lin_init or args.order == "random" or args.noise)):
         parser.error("--batch needs a positive count and deterministic linear initialization without noise")
     if args.l2_iter < 1:
@@ -868,6 +872,13 @@ def main():
         nodes = np.asarray(rule["nodes"], dtype=float)
         weights = np.asarray(rule["weights"], dtype=float)
 
+    if args.prune_start:
+        keep = weights > args.prune_start
+        if not np.any(keep):
+            parser.error("pruning would remove every node")
+        print(f"pruned {np.count_nonzero(~keep)} starting nodes", flush=True)
+        nodes = nodes[keep]
+        weights = weights[keep]
     group = se.make_group(se.GENS[args.group])
     _, supers = super_orbit_types(group)
     basis = AnalyticTetraBasis(args.degree)

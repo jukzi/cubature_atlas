@@ -192,6 +192,16 @@ with `--max-steps 0 --pull-inside 2e-6 --l2 --l2-iter 1` and the same group.
 The margin applies to Duffy coordinates. Check the actual barycentric
 minimum after L2 descent and run the interval verifier on the exported rule.
 
+For large parameter surpluses use `--order linear --batch 12` to try
+removing up to twelve orbits together. The solver combines the individual
+nullspace directions to cancel their weights simultaneously. If the solve
+fails it halves the batch size, then falls back to single moves within
+the `--tries` budget. Check for additional orbits whose weights nearly
+vanish. For example, adding `--prune-start 1e-10` to the saved-chain
+refinement above removed 24 more nodes at degree 62. The cutoff is an
+absolute per-node weight on the reference tetrahedron of volume 1/6.
+Always solve and verify again after pruning.
+
 ## Automatic search
 
 Once a day, `.github/workflows/auto_search.yml` runs three parallel slots of about 150 minutes each (`workflow_dispatch` allows other values).
