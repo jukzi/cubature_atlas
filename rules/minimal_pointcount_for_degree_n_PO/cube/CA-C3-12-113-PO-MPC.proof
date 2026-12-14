@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-12-113-PO-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PO/cube/CA-C3-12-113-PO-MPC.json",
+ "domain": "cube",
+ "degree": 12,
+ "points": 113,
+ "quality": "PO",
+ "status": "proven",
+ "sha": "042507cfd181d8fd",
+ "stored": {
+  "res_bound": 1.0044682755021073e-14,
+  "res_ok": true,
+  "margin_exact": -0.1011686017292073,
+  "minw_exact": 0.0021348776889961044,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.218646550850911e-16,
+  "kratio": 0.6666666670973731,
+  "mode": "sym2",
+  "equations": 252,
+  "unknowns": 255,
+  "dist": 4.6356495464068825e-14,
+  "pos": true,
+  "inside": false,
+  "outside": true,
+  "quality_proved": "PO"
+ },
+ "seconds": 0.75,
+ "ok_stored": true,
+ "ok_exist": true
+}
