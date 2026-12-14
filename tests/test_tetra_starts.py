@@ -37,3 +37,15 @@ class TetraStartTests(unittest.TestCase):
         y, _ = chain.solve_lm_scaled(prob, x, max_iter=0, margin=0.01)
         np.testing.assert_array_equal(y[:2], [0.01, 0.99])
         np.testing.assert_array_equal(y[nq:], x[nq:])
+
+    def test_batch_accounts_for_coupled_weight_changes(self):
+        # Both individual moves preserve total mass but affect the other
+        # selected weight. The joint solution transfers both to orbit 2.
+        x = np.array([0.3, 0.3, 0.4])
+        moves = [(1., "del", i, 12, 4, 1., trial) for i, trial in enumerate([
+            np.array([0., 0.4, 0.6]), np.array([0.4, 0., 0.6])])]
+        batch, = chain.batch_deletions(moves, x, 0, 8, 2)
+        self.assertEqual(batch[2:5], ([0, 1], 24, 8))
+        self.assertAlmostEqual(batch[-1][2], 1.0)
+        self.assertEqual(chain.batch_deletions(moves, x, 0, 7, 2), [])
+        self.assertEqual(chain.batch_deletions([moves[0]] * 2, x, 0, 8, 2), [])
