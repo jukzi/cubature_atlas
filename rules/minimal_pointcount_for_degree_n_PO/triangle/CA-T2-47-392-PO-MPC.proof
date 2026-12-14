@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-47-392-PO-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PO/triangle/CA-T2-47-392-PO-MPC.json",
+ "domain": "triangle",
+ "degree": 47,
+ "points": 392,
+ "quality": "PO",
+ "status": "proven",
+ "sha": "9f88aa3079643dad",
+ "stored": {
+  "res_bound": 2.380251842934856e-14,
+  "res_ok": true,
+  "margin_exact": -0.05620857049792953,
+  "minw_exact": 1.6645641596280573e-12,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5403904019093795e-16,
+  "kratio": 0.666666678434612,
+  "mode": "full",
+  "equations": 1176,
+  "unknowns": 1176,
+  "dist": 5.7411044413507666e-11,
+  "pos": true,
+  "inside": false,
+  "outside": true,
+  "quality_proved": "PO"
+ },
+ "seconds": 55.16,
+ "ok_stored": true,
+ "ok_exist": true
+}
