@@ -133,7 +133,7 @@ class PagesTests(unittest.TestCase):
             self.assertEqual(loaded["rules"][0]["id"], "CA-T2-03-4-PI-MPC")
             self.assertEqual(loaded["omitted"], 1)
 
-    def test_comment_posts_replaces_and_deletes_rule_images(self):
+    def test_single_preview_comment_with_optional_images(self):
         import json
         rule_entry = {
             "id": "CA-T2-03-4-PI-MPC",
@@ -146,7 +146,7 @@ class PagesTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as tmp:
             manifest = Path(tmp) / "previews.json"
-            # 1. Initial PR with a new rule -> POST both live preview and rule images comments.
+            # 1. Initial PR with a new rule -> POST one combined comment.
             manifest.write_text(json.dumps([{
                 "number": 42,
                 "sha": "aaaaaaa111111111111111111111111111111111",
@@ -164,16 +164,17 @@ class PagesTests(unittest.TestCase):
                     patch.object(p, "pages", return_value=[]):
                 p.comment(manifest)
             posts = [c for c in calls if "-X" in c[1] and "POST" in c[1]]
-            self.assertEqual(len(posts), 2)
+            self.assertEqual(len(posts), 1)
             versioned_preview = "https://example.github.io/atlas/pr-preview/pr-42/?v=aaaaaaa11111"
-            self.assertIn("[Live preview](" + versioned_preview + ")", posts[0][1][-1])
-            img_post_body = posts[1][1][-1]
-            self.assertIn("[Live preview](" + versioned_preview + ")", img_post_body)
-            self.assertIn(p.RULE_IMAGES_MARKER, img_post_body)
+            img_post_body = posts[0][1][-1]
+            self.assertEqual(img_post_body.count("[Live preview](" + versioned_preview + ")"), 1)
+            self.assertEqual(img_post_body.count("[Build]("), 1)
+            self.assertIn(p.MARKER, img_post_body)
+            self.assertNotIn(p.RULE_IMAGES_MARKER, img_post_body)
             self.assertIn("CA-T2-03-4-PI-MPC_light.png?v=aaaaaaa11111", img_post_body)
             self.assertIn("CA-T2-03-4-PI-MPC_dark.png?v=aaaaaaa11111", img_post_body)
 
-            # 2. Updated PR -> PATCH existing rule images comment with new SHA cache-buster.
+            # 2. Migrate a PR with two old comments in place.
             manifest.write_text(json.dumps([{
                 "number": 42,
                 "sha": "bbbbbbb222222222222222222222222222222222",
@@ -195,13 +196,22 @@ class PagesTests(unittest.TestCase):
                     patch.object(p, "pages", return_value=existing):
                 p.comment(manifest)
             patches = [c for c in calls if "-X" in c[1] and "PATCH" in c[1]]
-            self.assertEqual(len(patches), 2)
-            self.assertEqual(patches[1][0], "repos/owner/repo/issues/comments/11")
-            for _, args in patches:
-                self.assertIn("[Live preview](https://example.github.io/atlas/pr-preview/pr-42/?v=bbbbbbb22222)", args[-1])
-            self.assertIn("?v=bbbbbbb22222", patches[1][1][-1])
+            self.assertEqual(len(patches), 1)
+            self.assertEqual(patches[0][0], "repos/owner/repo/issues/comments/10")
+            updated = patches[0][1][-1].removeprefix("body=")
+            self.assertIn("[Live preview](https://example.github.io/atlas/pr-preview/pr-42/?v=bbbbbbb22222)", updated)
+            self.assertIn("_dark.png?v=bbbbbbb22222", updated)
+            self.assertEqual([c for c in calls if "DELETE" in c[1]],
+                             [("repos/owner/repo/issues/comments/11", ("-X", "DELETE"))])
+            existing = [dict(existing[0], body=updated)]
+            calls.clear()
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "PAGE_URL": "https://example.github.io/atlas/"}), \
+                    patch.object(p, "api", side_effect=fake_api_update), \
+                    patch.object(p, "pages", return_value=existing):
+                p.comment(manifest)
+            self.assertFalse(any("-X" in args for _, args in calls))
 
-            # 3. PR updated with no remaining proposed rules -> DELETE rule images comment.
+            # 3. Remove images from the same comment when the PR no longer adds rules.
             manifest.write_text(json.dumps([{
                 "number": 42,
                 "sha": "ccccccc333333333333333333333333333333333",
@@ -217,6 +227,10 @@ class PagesTests(unittest.TestCase):
                     patch.object(p, "api", side_effect=fake_api_delete), \
                     patch.object(p, "pages", return_value=existing):
                 p.comment(manifest)
-            deletes = [c for c in calls if "-X" in c[1] and "DELETE" in c[1]]
-            self.assertEqual(deletes, [("repos/owner/repo/issues/comments/11", ("-X", "DELETE"))])
+            writes = [c for c in calls if "-X" in c[1]]
+            self.assertEqual(len(writes), 1)
+            self.assertEqual(writes[0][0], "repos/owner/repo/issues/comments/10")
+            self.assertIn("PATCH", writes[0][1])
+            self.assertIn("[Live preview]", writes[0][1][-1])
+            self.assertNotIn("<picture>", writes[0][1][-1])
 
