@@ -197,8 +197,8 @@ def preview_url(root, number, sha):
     return root + "/pr-preview/pr-%d/?v=%s" % (number, sha[:12])
 
 
-def format_rule_images_comment(p, root):
-    """Build the Markdown body for the PR rule-images comment."""
+def format_rule_images(p, root):
+    """Build the optional image section of the live preview comment."""
     info = p.get("rule_images")
     if p.get("omitted") or not info or not info.get("rules"):
         return None
@@ -207,12 +207,7 @@ def format_rule_images_comment(p, root):
     url = root + "/pr-preview/pr-%d/" % n
     img_base = url + "rule-images"
     rules = info["rules"]
-    lines = [
-        RULE_IMAGES_MARKER,
-        "### Proposed cubature rules (angle coordinates, regular domain)",
-        "",
-        "Commit `" + p["sha"][:7] + "` · [Live preview](" + preview_url(root, n, p["sha"]) + ") · [Build](" + p["run"] + ")",
-    ]
+    lines = ["### Proposed cubature rules (angle coordinates, regular domain)"]
     shown = rules[:INLINE_RULE_LIMIT]
     extra = rules[INLINE_RULE_LIMIT:]
     for rule in shown:
@@ -315,9 +310,13 @@ def comment(manifest):
         else:
             body = MARKER + "\n[Live preview](" + url + ")"
         body += " for commit `" + p["sha"][:7] + "` · [Build](" + p["run"] + ")"
+        images = format_rule_images(p, root)
+        if images:
+            body += "\n\n" + images
         comments = pages(endpoint + "?per_page=100")
         sync_comment(endpoint, comments, MARKER, body)
-        sync_comment(endpoint, comments, RULE_IMAGES_MARKER, format_rule_images_comment(p, root))
+        # Retire the separate bot comment on PRs published before consolidation.
+        sync_comment(endpoint, comments, RULE_IMAGES_MARKER, None)
 
 
 if __name__ == "__main__":
