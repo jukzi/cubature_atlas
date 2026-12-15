@@ -223,7 +223,7 @@ def save_rule_json(path, degree, pts, wts, err, group_name, seed, cmd, info):
     rule = {
         "id": f"CA-T3-{degree:02d}-{npts}-PI-MPC",
         "family": "minimal_pointcount_for_degree_n_PI",
-        "domain": "simplex",
+        "domain": "tetra",
         "dimension": 3,
         "degree": degree,
         "points": npts,
