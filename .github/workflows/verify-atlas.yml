@@ -39,9 +39,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A pull_request checkout is the test merge; its first parent is the base.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install numpy
+      - name: Verify changed rules (pull request)
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- tools/build_atlas.py tools/rule_io.py tools/atlas_symmetry.py ':(glob)rules/*/family.json'; then
+            python tools/build_atlas.py --base HEAD^1 --changed
+          else
+            python tools/build_atlas.py --check
+          fi
       - name: Verify all rules independently
+        if: github.event_name != 'pull_request'
         run: python tools/build_atlas.py --check
