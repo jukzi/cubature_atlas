@@ -614,7 +614,7 @@ def solve_td_plain_gpu(
                 g[ai] = g[ai] + pull_wt * torch.sign(xc[act]) * ov[act]
                 H[ai, ai] = H[ai, ai] + pull_wt
         diag = torch.clamp(H.diagonal(), min=1e-12)
-        use_geo = (rn < geo_tau) if geo_tau > 0.0 else True
+        use_geo = (rn < geo_tau) if geo_tau > 0.0 else (geo_tau == 0.0)
         accepted = False
         for _ in range(10):
             H_d = H.clone()
@@ -946,6 +946,586 @@ def pull_td_manifold_gpu(
     )
 
 
+@torch.no_grad()
+def _td_cholesky_gram(J):
+    """Cholesky factor of G = J @ J.T with adaptive diagonal jitter."""
+    G = J @ J.T
+    diag = G.diagonal()
+    for jitter in (1e-14, 1e-12, 1e-10, 1e-8):
+        G_try = G.clone()
+        G_try.diagonal().add_(jitter)
+        L, info = torch.linalg.cholesky_ex(G_try, upper=False)
+        if int(info.item()) == 0:
+            return L
+    return None
+
+
+@torch.no_grad()
+def pull_td_nullspace_gpu(
+    B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+    steps=80, target_bdist=2e-4, fraction=0.5, tau_factor=0.1, tol=1e-12,
+):
+    """Walk along ker(J) using adaptive-tau boundary barrier + Gauss-Newton polish on GPU."""
+    dev = B.device
+    ng = xg.size
+    np_ = xa.size
+    n4 = t4.size
+    n6 = t6.size
+    nc = int(hc)
+    parts = [
+        xg, yg, zg, np.sqrt(np.maximum(wg, 1e-16)),
+        xa, zb, np.sqrt(np.maximum(w12, 1e-16)),
+        t4, np.sqrt(np.maximum(w4, 1e-16)),
+        t6, np.sqrt(np.maximum(w6, 1e-16)),
+    ]
+    if nc:
+        parts.append(np.array([math.sqrt(max(wc, 1e-16))]))
+    q = _to_t(np.concatenate(parts), dev)
+    Jbuf = torch.empty((B.M, q.numel()), dtype=torch.float64, device=dev)
+
+    def unpack_t(vec):
+        o = 0
+        xg_ = vec[o:o + ng]
+        o += ng
+        yg_ = vec[o:o + ng]
+        o += ng
+        zg_ = vec[o:o + ng]
+        o += ng
+        vg_ = vec[o:o + ng]
+        o += ng
+        xa_ = vec[o:o + np_]
+        o += np_
+        zb_ = vec[o:o + np_]
+        o += np_
+        v12_ = vec[o:o + np_]
+        o += np_
+        t4_ = vec[o:o + n4]
+        o += n4
+        v4_ = vec[o:o + n4]
+        o += n4
+        t6_ = vec[o:o + n6]
+        o += n6
+        v6_ = vec[o:o + n6]
+        o += n6
+        vc_ = vec[o] if nc else None
+        return xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_
+
+    def eval_r(vec):
+        xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack_t(vec)
+        r = -B.rhs.clone()
+        if ng:
+            r = r + B.contract_gen(xg_, yg_, zg_, 24.0 * vg_ * vg_)
+        if np_:
+            r = r + B.contract_plane(xa_, zb_, 12.0 * v12_ * v12_)
+        if n4:
+            r = r + B.eval_ax3_values(t4_) @ (4.0 * v4_ * v4_)
+        if n6:
+            r = r + B.eval_ax2_values(t6_) @ (6.0 * v6_ * v6_)
+        if nc:
+            r = r + (vc_ * vc_) * B.v_origin
+        return r
+
+    def eval_rJ(vec):
+        xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack_t(vec)
+        r = -B.rhs.clone()
+        o = 0
+        if ng:
+            V, Vx, Vy, Vz = B.eval_gen_grad(xg_, yg_, zg_)
+            w24 = 24.0 * vg_ * vg_
+            r = r + V @ w24
+            Jbuf[:, o:o + ng] = Vx * w24.unsqueeze(0)
+            o += ng
+            Jbuf[:, o:o + ng] = Vy * w24.unsqueeze(0)
+            o += ng
+            Jbuf[:, o:o + ng] = Vz * w24.unsqueeze(0)
+            o += ng
+            Jbuf[:, o:o + ng] = V * (48.0 * vg_).unsqueeze(0)
+            o += ng
+        if np_:
+            V, Va, Vb = B.eval_plane_grad(xa_, zb_)
+            w12_ = 12.0 * v12_ * v12_
+            r = r + V @ w12_
+            Jbuf[:, o:o + np_] = Va * w12_.unsqueeze(0)
+            o += np_
+            Jbuf[:, o:o + np_] = Vb * w12_.unsqueeze(0)
+            o += np_
+            Jbuf[:, o:o + np_] = V * (24.0 * v12_).unsqueeze(0)
+            o += np_
+        if n4:
+            V, Vt = B.eval_ax3_grad(t4_)
+            w4_ = 4.0 * v4_ * v4_
+            r = r + V @ w4_
+            Jbuf[:, o:o + n4] = Vt * w4_.unsqueeze(0)
+            o += n4
+            Jbuf[:, o:o + n4] = V * (8.0 * v4_).unsqueeze(0)
+            o += n4
+        if n6:
+            V, Vt = B.eval_ax2_grad(t6_)
+            w6_ = 6.0 * v6_ * v6_
+            r = r + V @ w6_
+            Jbuf[:, o:o + n6] = Vt * w6_.unsqueeze(0)
+            o += n6
+            Jbuf[:, o:o + n6] = V * (12.0 * v6_).unsqueeze(0)
+            o += n6
+        if nc:
+            r = r + (vc_ * vc_) * B.v_origin
+            Jbuf[:, o] = (2.0 * vc_) * B.v_origin
+        return r, Jbuf
+
+    coord_specs = [
+        (0, ng, 24.0),
+        (ng, 2 * ng, 24.0),
+        (2 * ng, 3 * ng, 24.0),
+        (4 * ng, 4 * ng + np_, 24.0),
+        (4 * ng + np_, 4 * ng + 2 * np_, 12.0),
+        (4 * ng + 3 * np_, 4 * ng + 3 * np_ + n4, 12.0),
+        (4 * ng + 3 * np_ + 2 * n4, 4 * ng + 3 * np_ + 2 * n4 + n6, 6.0),
+    ]
+    coord_idx_list = []
+    coord_mult_list = []
+    for lo, hi, mult in coord_specs:
+        if hi > lo:
+            coord_idx_list.append(np.arange(lo, hi, dtype=np.int64))
+            coord_mult_list.append(np.full(hi - lo, mult, dtype=np.float64))
+    coord_idx = torch.tensor(np.concatenate(coord_idx_list), dtype=torch.long, device=dev)
+    coord_mult = torch.tensor(np.concatenate(coord_mult_list), dtype=torch.float64, device=dev)
+
+    w_slices = [
+        (3 * ng, 4 * ng),
+        (4 * ng + 2 * np_, 4 * ng + 3 * np_),
+        (4 * ng + 3 * np_ + n4, 4 * ng + 3 * np_ + 2 * n4),
+        (4 * ng + 3 * np_ + 2 * n4 + n6, 4 * ng + 3 * np_ + 2 * n4 + 2 * n6),
+    ]
+    if nc:
+        w_slices.append((q.numel() - 1, q.numel()))
+    w_idx = torch.tensor(
+        np.concatenate([np.arange(lo, hi, dtype=np.int64) for lo, hi in w_slices if hi > lo]),
+        dtype=torch.long,
+        device=dev,
+    )
+
+    def bounds_info(vec):
+        mx = float(torch.abs(vec[coord_idx]).max().item()) if coord_idx.numel() else 0.0
+        mv = float((vec[w_idx] ** 2).min().item()) if w_idx.numel() else 0.0
+        return 1.0 - mx, mv
+
+    def polish_gn(vec, max_iters=15):
+        cur = vec
+        rn_cur = float(torch.linalg.norm(eval_r(cur)).item())
+        for _ in range(max_iters):
+            if rn_cur < 1e-13:
+                break
+            r_c, J_c = eval_rJ(cur)
+            L_c = _td_cholesky_gram(J_c)
+            if L_c is None:
+                break
+            dq = J_c.T @ torch.cholesky_solve((-r_c).unsqueeze(1), L_c, upper=False).squeeze(1)
+            alpha = 1.0
+            improved = False
+            for _ in range(8):
+                cand = cur + alpha * dq
+                rn_try = float(torch.linalg.norm(eval_r(cand)).item())
+                if math.isfinite(rn_try) and rn_try < rn_cur:
+                    cur = cand
+                    rn_cur = rn_try
+                    improved = True
+                    break
+                alpha *= 0.5
+            if not improved:
+                break
+        return rn_cur, cur
+
+    frac = fraction
+    used = 0
+    for step_idx in range(steps):
+        used += 1
+        r, J = eval_rJ(q)
+        rn = float(torch.linalg.norm(r).item())
+        bdist, min_w = bounds_info(q)
+        if step_idx == 0 or step_idx % 10 == 0 or (rn < 1e-13 and bdist >= target_bdist):
+            print(f"  pull_ns step={step_idx} res={rn:.2e} bdist={bdist:+.2e} min_w={min_w:.2e} frac={frac:.2e}", flush=True)
+        if rn < 1e-13 and bdist >= target_bdist and min_w > 0.0:
+            break
+        if rn > 1e-10:
+            rn, q = polish_gn(q, max_iters=12)
+            r, J = eval_rJ(q)
+            bdist, min_w = bounds_info(q)
+        L = _td_cholesky_gram(J)
+        if L is None:
+            break
+        xc = q[coord_idx]
+        ac = torch.abs(xc)
+        max_abs = float(ac.max().item())
+        tau = tau_factor * max(abs(bdist), 1e-5)
+        grad = torch.zeros_like(q)
+        ex = torch.exp(torch.clamp((ac - max_abs) / tau, min=-80.0))
+        grad[coord_idx] = coord_mult * torch.sign(xc) * ex
+        d_null = -(grad - J.T @ torch.cholesky_solve((J @ grad).unsqueeze(1), L, upper=False).squeeze(1))
+        largest = float(torch.abs(d_null[coord_idx]).max().item())
+        if not (largest > 0.0):
+            break
+        step_ref = max(abs(bdist), 5e-4)
+        accepted = False
+        f_try = frac
+        for _ in range(10):
+            alpha = f_try * step_ref / largest
+            cand = q + alpha * d_null
+            rn2, pol = polish_gn(cand, max_iters=15)
+            bd2, mw2 = bounds_info(pol)
+            if rn2 < tol and bd2 > bdist + 1e-9 and mw2 > 0.0:
+                if bdist > 0.0 and bd2 <= 0.0:
+                    f_try *= 0.5
+                    continue
+                q = pol
+                frac = min(2.0 * f_try, 8.0 * fraction)
+                accepted = True
+                break
+            f_try *= 0.5
+        if not accepted:
+            break
+
+    rn, q = polish_gn(q, max_iters=8)
+    q_np = q.cpu().numpy()
+    o = 0
+    xg_ = q_np[o:o + ng]
+    o += ng
+    yg_ = q_np[o:o + ng]
+    o += ng
+    zg_ = q_np[o:o + ng]
+    o += ng
+    vg_ = q_np[o:o + ng]
+    o += ng
+    xa_ = q_np[o:o + np_]
+    o += np_
+    zb_ = q_np[o:o + np_]
+    o += np_
+    v12_ = q_np[o:o + np_]
+    o += np_
+    t4_ = q_np[o:o + n4]
+    o += n4
+    v4_ = q_np[o:o + n4]
+    o += n4
+    t6_ = q_np[o:o + n6]
+    o += n6
+    v6_ = q_np[o:o + n6]
+    o += n6
+    vc_ = float(q_np[o]) if nc else 0.0
+    return (
+        rn, used,
+        xg_, yg_, zg_, vg_ ** 2,
+        xa_, zb_, v12_ ** 2,
+        t4_, v4_ ** 2,
+        t6_, v6_ ** 2,
+        vc_ ** 2,
+    )
+
+
+@torch.no_grad()
+def prune_td_orbits_gpu(
+    B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc, target_n
+):
+    """Eliminate generic 24-orbits along ker(J) on GPU until N <= target_n."""
+    dev = B.device
+    ng = xg.size
+    np_ = xa.size
+    n4 = t4.size
+    n6 = t6.size
+    nc = int(hc)
+
+    def pack_np(xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_):
+        parts = [xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_]
+        if nc:
+            parts.append(np.array([vc_]))
+        return np.concatenate(parts)
+
+    def unpack_t(vec, cur_ng):
+        o = 0
+        xg_ = vec[o:o + cur_ng]
+        o += cur_ng
+        yg_ = vec[o:o + cur_ng]
+        o += cur_ng
+        zg_ = vec[o:o + cur_ng]
+        o += cur_ng
+        vg_ = vec[o:o + cur_ng]
+        o += cur_ng
+        xa_ = vec[o:o + np_]
+        o += np_
+        zb_ = vec[o:o + np_]
+        o += np_
+        v12_ = vec[o:o + np_]
+        o += np_
+        t4_ = vec[o:o + n4]
+        o += n4
+        v4_ = vec[o:o + n4]
+        o += n4
+        t6_ = vec[o:o + n6]
+        o += n6
+        v6_ = vec[o:o + n6]
+        o += n6
+        vc_ = vec[o] if nc else None
+        return xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_
+
+    def eval_r(vec, cur_ng):
+        xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack_t(vec, cur_ng)
+        r = -B.rhs.clone()
+        if cur_ng:
+            r = r + B.contract_gen(xg_, yg_, zg_, 24.0 * vg_ * vg_)
+        if np_:
+            r = r + B.contract_plane(xa_, zb_, 12.0 * v12_ * v12_)
+        if n4:
+            r = r + B.eval_ax3_values(t4_) @ (4.0 * v4_ * v4_)
+        if n6:
+            r = r + B.eval_ax2_values(t6_) @ (6.0 * v6_ * v6_)
+        if nc:
+            r = r + (vc_ * vc_) * B.v_origin
+        return r
+
+    def eval_rJ(vec, cur_ng):
+        xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack_t(vec, cur_ng)
+        J = torch.empty((B.M, vec.numel()), dtype=torch.float64, device=dev)
+        r = -B.rhs.clone()
+        o = 0
+        if cur_ng:
+            V, Vx, Vy, Vz = B.eval_gen_grad(xg_, yg_, zg_)
+            w24 = 24.0 * vg_ * vg_
+            r = r + V @ w24
+            J[:, o:o + cur_ng] = Vx * w24.unsqueeze(0)
+            o += cur_ng
+            J[:, o:o + cur_ng] = Vy * w24.unsqueeze(0)
+            o += cur_ng
+            J[:, o:o + cur_ng] = Vz * w24.unsqueeze(0)
+            o += cur_ng
+            J[:, o:o + cur_ng] = V * (48.0 * vg_).unsqueeze(0)
+            o += cur_ng
+        if np_:
+            V, Va, Vb = B.eval_plane_grad(xa_, zb_)
+            w12_ = 12.0 * v12_ * v12_
+            r = r + V @ w12_
+            J[:, o:o + np_] = Va * w12_.unsqueeze(0)
+            o += np_
+            J[:, o:o + np_] = Vb * w12_.unsqueeze(0)
+            o += np_
+            J[:, o:o + np_] = V * (24.0 * v12_).unsqueeze(0)
+            o += np_
+        if n4:
+            V, Vt = B.eval_ax3_grad(t4_)
+            w4_ = 4.0 * v4_ * v4_
+            r = r + V @ w4_
+            J[:, o:o + n4] = Vt * w4_.unsqueeze(0)
+            o += n4
+            J[:, o:o + n4] = V * (8.0 * v4_).unsqueeze(0)
+            o += n4
+        if n6:
+            V, Vt = B.eval_ax2_grad(t6_)
+            w6_ = 6.0 * v6_ * v6_
+            r = r + V @ w6_
+            J[:, o:o + n6] = Vt * w6_.unsqueeze(0)
+            o += n6
+            J[:, o:o + n6] = V * (12.0 * v6_).unsqueeze(0)
+            o += n6
+        if nc:
+            r = r + (vc_ * vc_) * B.v_origin
+            J[:, o] = (2.0 * vc_) * B.v_origin
+        return r, J
+
+    q = _to_t(
+        pack_np(
+            xg, yg, zg, np.sqrt(np.maximum(wg, 1e-16)),
+            xa, zb, np.sqrt(np.maximum(w12, 1e-16)),
+            t4, np.sqrt(np.maximum(w4, 1e-16)),
+            t6, np.sqrt(np.maximum(w6, 1e-16)),
+            math.sqrt(max(wc, 1e-16)) if nc else 0.0,
+        ),
+        dev,
+    )
+    N = 24 * ng + 12 * np_ + 4 * n4 + 6 * n6 + nc
+    while N > target_n and q.numel() - 4 > B.M and ng > 0:
+        _, J = eval_rJ(q, ng)
+        L = _td_cholesky_gram(J)
+        if L is None:
+            break
+        vg = q[3 * ng:4 * ng]
+        k_cand = min(40, ng)
+        cand = torch.argsort(torch.abs(vg))[:k_cand]
+        cols = 3 * ng + cand
+        E = J[:, cols]
+        sol = torch.cholesky_solve(E, L, upper=False)
+        projs = (E * sol).sum(dim=0)
+        null_fracs = torch.clamp(1.0 - projs, min=0.0)
+        scores = null_fracs / (torch.abs(vg[cand]) + 1e-12)
+        order = torch.argsort(scores, descending=True).cpu().tolist()
+        cand_list = cand.cpu().tolist()
+
+        pruned = False
+        for pos in order[:6]:
+            idx = int(cand_list[pos])
+            q_work = q.clone()
+            col = 3 * ng + idx
+            ok = True
+            for _ in range(50):
+                v_cur = float(q_work[col].item())
+                if abs(v_cur) < 1e-3:
+                    break
+                r_w, J_w = eval_rJ(q_work, ng)
+                rn = float(torch.linalg.norm(r_w).item())
+                L_w = _td_cholesky_gram(J_w)
+                if L_w is None:
+                    ok = False
+                    break
+                dq_corr = J_w.T @ torch.cholesky_solve((-r_w).unsqueeze(1), L_w, upper=False).squeeze(1)
+                if rn > 1e-6:
+                    q_work = q_work + dq_corr
+                    continue
+                sgn = 1.0 if v_cur >= 0.0 else -1.0
+                g = torch.zeros_like(q_work)
+                g[col] = -sgn
+                d_null = g - J_w.T @ torch.cholesky_solve((-sgn * J_w[:, col]).unsqueeze(1), L_w, upper=False).squeeze(1)
+                dv = float(d_null[col].item())
+                if abs(dv) < 1e-12:
+                    ok = False
+                    break
+                alpha_zero = -v_cur / dv
+                if alpha_zero <= 0.0:
+                    ok = False
+                    break
+                accepted = False
+                for frac in (1.0, 0.5, 0.25, 0.125, 0.05, 0.02):
+                    q_try = q_work + dq_corr + (frac * alpha_zero) * d_null
+                    if float(torch.abs(q_try[:3 * ng]).max().item()) > 1.2:
+                        continue
+                    rn2 = float(torch.linalg.norm(eval_r(q_try, ng)).item())
+                    if rn2 < 5e-3 and abs(float(q_try[col].item())) < abs(v_cur):
+                        q_work = q_try
+                        accepted = True
+                        break
+                if not accepted:
+                    ok = False
+                    break
+            if not ok or abs(float(q_work[col].item())) > 2e-3:
+                continue
+            xg_, yg_, zg_, vg_, xa_, zb_, v12_, t4_, v4_, t6_, v6_, vc_ = unpack_t(q_work, ng)
+            keep = torch.ones(ng, dtype=torch.bool, device=dev)
+            keep[idx] = False
+            ng_new = ng - 1
+            parts_new = [
+                xg_[keep], yg_[keep], zg_[keep], vg_[keep],
+                xa_, zb_, v12_, t4_, v4_, t6_, v6_,
+            ]
+            if nc:
+                parts_new.append(vc_.unsqueeze(0))
+            q_new = torch.cat(parts_new)
+            rn_new = 1.0
+            for _ in range(6):
+                r_n, J_n = eval_rJ(q_new, ng_new)
+                rn_new = float(torch.linalg.norm(r_n).item())
+                if rn_new < 1e-13:
+                    break
+                L_n = _td_cholesky_gram(J_n)
+                if L_n is None:
+                    break
+                dq_n = J_n.T @ torch.cholesky_solve((-r_n).unsqueeze(1), L_n, upper=False).squeeze(1)
+                alpha = 1.0
+                for _ in range(8):
+                    q_try = q_new + alpha * dq_n
+                    rn2 = float(torch.linalg.norm(eval_r(q_try, ng_new)).item())
+                    if rn2 < rn_new:
+                        q_new = q_try
+                        rn_new = rn2
+                        break
+                    alpha *= 0.5
+            if rn_new <= 1e-11:
+                q = q_new
+                ng = ng_new
+                N = 24 * ng + 12 * np_ + 4 * n4 + 6 * n6 + nc
+                print(f"  pruned orbit -> N={N} (k24={ng}) res={rn_new:.2e}", flush=True)
+                pruned = True
+                break
+        if not pruned:
+            break
+
+    rn = float(torch.linalg.norm(eval_r(q, ng)).item())
+    q_np = q.cpu().numpy()
+    o = 0
+    xg_ = q_np[o:o + ng]
+    o += ng
+    yg_ = q_np[o:o + ng]
+    o += ng
+    zg_ = q_np[o:o + ng]
+    o += ng
+    vg_ = q_np[o:o + ng]
+    o += ng
+    xa_ = q_np[o:o + np_]
+    o += np_
+    zb_ = q_np[o:o + np_]
+    o += np_
+    v12_ = q_np[o:o + np_]
+    o += np_
+    t4_ = q_np[o:o + n4]
+    o += n4
+    v4_ = q_np[o:o + n4]
+    o += n4
+    t6_ = q_np[o:o + n6]
+    o += n6
+    v6_ = q_np[o:o + n6]
+    o += n6
+    vc_ = float(q_np[o]) if nc else 0.0
+    return (
+        rn,
+        xg_, yg_, zg_, vg_ ** 2,
+        xa_, zb_, v12_ ** 2,
+        t4_, v4_ ** 2,
+        t6_, v6_ ** 2,
+        vc_ ** 2,
+    )
+
+
+@torch.no_grad()
+def pull_td_move_gpu(
+    B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+    margin=2e-4, penalty_weights=(10.0, 100.0, 1000.0),
+):
+    """Radially project outer Td coordinates onto 1 - margin, then run penalized + polished GPU LM."""
+    limit = 1.0 - margin
+
+    def clip_arr(arr):
+        a = arr.copy()
+        if a.size:
+            mask = np.abs(a) > limit
+            a[mask] = np.sign(a[mask]) * limit
+        return a
+
+    xg0 = clip_arr(xg)
+    yg0 = clip_arr(yg)
+    zg0 = clip_arr(zg)
+    xa0 = clip_arr(xa)
+    zb0 = clip_arr(zb)
+    t40 = clip_arr(t4)
+    t60 = clip_arr(t6)
+
+    for pw in penalty_weights:
+        _, res1, it1, xg1, yg1, zg1, wg1, xa1, zb1, w121, t41, w41, t61, w61, wc1 = solve_td_plain_gpu(
+            B, xg0, yg0, zg0, wg, xa0, zb0, w12, t40, w4, t60, w6, hc, wc,
+            steps=100, win=30, lam0=1e-4, geo_tau=-1.0,
+            pull_b=limit, pull_wt=pw,
+        )
+        nodes1, _ = expand_td(xg1, yg1, zg1, wg1, xa1, zb1, w121, t41, w41, t61, w61, hc, wc1)
+        bd1 = float(1.0 - np.abs(nodes1).max())
+        if bd1 <= 0.0:
+            print(f"  pull_move pw={pw:g}: stage1 res={res1:.2e} bdist={bd1:+.2e} (still outside)", flush=True)
+            continue
+        _, res2, it2, xg2, yg2, zg2, wg2, xa2, zb2, w122, t42, w42, t62, w62, wc2 = solve_td_plain_gpu(
+            B, xg1, yg1, zg1, wg1, xa1, zb1, w121, t41, w41, t61, w61, hc, wc1,
+            steps=80, win=25, lam0=1e-5, geo_tau=0.05, xmax=1.0 - 1e-8,
+        )
+        nodes, weights = expand_td(xg2, yg2, zg2, wg2, xa2, zb2, w122, t42, w42, t62, w62, hc, wc2)
+        bd = float(1.0 - np.abs(nodes).max())
+        mw = float(weights.min())
+        print(f"  pull_move pw={pw:g}: res={res2:.2e} bdist={bd:+.2e} min_w={mw:.2e}", flush=True)
+        if res2 < 1e-12 and bd > 0.0 and mw > 0.0:
+            return res2, it1 + it2, xg2, yg2, zg2, wg2, xa2, zb2, w122, t42, w42, t62, w62, wc2
+    return None
+
+
 def parse_floats(s):
     return [float(x.strip()) for x in s.split(",") if x.strip()]
 
@@ -969,13 +1549,37 @@ def run_one(B, a, extra_unk, pnorm, r0, eps, shift):
         B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
         steps=a.steps, win=a.win, lam0=a.lam0, geo_tau=a.geo_tau,
     )
+    if res < 1e-11:
+        nodes0, weights0 = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
+        print(
+            f"  LM solved deg={a.degree} N={len(nodes0)} res={res:.2e} "
+            f"bdist={1.0 - float(np.abs(nodes0).max()):+.2e} min_w={float(weights0.min()):.2e} "
+            f"it={used} ({time.time() - t0:.1f}s)",
+            flush=True,
+        )
     nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
     mx = float(np.abs(nodes).max())
     if res < 1e-11 and mx >= 1.0 - a.pull_margin and a.pull_steps > 0:
-        if a.pull_mode == "manifold":
+        if a.pull_mode == "nullspace":
+            res, it2, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = pull_td_nullspace_gpu(
+                B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+                steps=a.pull_steps, target_bdist=a.target_bdist,
+            )
+            used += it2
+            nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
+            if float(1.0 - np.abs(nodes).max()) <= 0.0:
+                mv = pull_td_move_gpu(
+                    B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+                    margin=a.target_bdist,
+                )
+                if mv is not None:
+                    res, it3, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = mv
+                    used += it3
+                    nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
+        elif a.pull_mode == "manifold":
             res, it2, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = pull_td_manifold_gpu(
                 B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
-                steps=a.pull_steps, margin=a.pull_margin,
+                steps=a.pull_steps, margin=a.pull_margin, target_bdist=a.target_bdist,
             )
             used += it2
             nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
@@ -995,16 +1599,41 @@ def run_one(B, a, extra_unk, pnorm, r0, eps, shift):
                 )
                 used += it3
                 nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
+    if a.prune_below_z and res < 1e-11:
+        z_bound = math.ceil(math.comb(a.degree + 3, 3) / 4)
+        prune_target = a.prune_target if a.prune_target > 0 else (z_bound - 10)
+        res, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = prune_td_orbits_gpu(
+            B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+            target_n=prune_target,
+        )
+        nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
+        if res < 1e-11 and float(1.0 - np.abs(nodes).max()) < a.target_bdist and a.pull_steps > 0:
+            res, it4, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = pull_td_nullspace_gpu(
+                B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+                steps=a.pull_steps, target_bdist=a.target_bdist,
+            )
+            used += it4
+            nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
+            if float(1.0 - np.abs(nodes).max()) <= 0.0:
+                mv = pull_td_move_gpu(
+                    B, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc,
+                    margin=a.target_bdist,
+                )
+                if mv is not None:
+                    res, it5, xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, wc = mv
+                    used += it5
+                    nodes, weights = expand_td(xg, yg, zg, wg, xa, zb, w12, t4, w4, t6, w6, hc, wc)
     bdist = float(1.0 - np.abs(nodes).max())
     min_w = float(weights.min())
     dt = time.time() - t0
+    U_final = 4 * xg.size + 3 * xa.size + 2 * t4.size + 2 * t6.size + int(hc)
     print(
         f"Td_gpu deg={a.degree} N={len(nodes)} (k24={xg.size} k12={xa.size} k4={t4.size} k6={t6.size} "
-        f"c={int(hc)} U={U}/{B.M}) extra={extra_unk} eps={eps} r0={r0} p={pnorm} sh={shift}: "
+        f"c={int(hc)} U={U_final}/{B.M}) extra={extra_unk} eps={eps} r0={r0} p={pnorm} sh={shift}: "
         f"init={r0_val:.2e} -> res={res:.2e} bdist={bdist:+.2e} min_w={min_w:.2e} it={used} ({dt:.1f}s)",
         flush=True,
     )
-    ok = (res < 1e-12 and min_w > 0.0 and bdist > 0.0)
+    ok = (res < 1e-12 and min_w > 0.0 and (bdist > 0.0 or a.write_po))
     return ok, {
         "nodes": nodes,
         "weights": weights,
@@ -1037,9 +1666,13 @@ def main():
     ap.add_argument("--lam0", type=float, default=0.5)
     ap.add_argument("--geo-tau", type=float, default=0.05)
     ap.add_argument("--pull-margin", type=float, default=5e-4)
+    ap.add_argument("--target-bdist", type=float, default=2e-4)
     ap.add_argument("--pull-steps", type=int, default=80)
-    ap.add_argument("--pull-mode", choices=("hinge", "manifold"), default="manifold")
+    ap.add_argument("--pull-mode", choices=("nullspace", "manifold", "hinge"), default="nullspace")
+    ap.add_argument("--prune-below-z", action="store_true")
+    ap.add_argument("--prune-target", type=int, default=0)
     ap.add_argument("--varpro", action="store_true")
+    ap.add_argument("--write-po", action="store_true")
     ap.add_argument("--stop-any", action="store_true")
     ap.add_argument("--device", type=str, default="auto")
     ap.add_argument("--out", required=True)
@@ -1063,8 +1696,17 @@ def main():
                     ok, info = run_one(B, a, extra_unk, pnorm, r0, eps, a.shift)
                     if not ok:
                         continue
-                    if best is None or info["N"] < best["N"]:
+                    is_pi = info["bdist"] > 0.0
+                    better = best is None
+                    if not better:
+                        best_pi = best["bdist"] > 0.0
+                        if is_pi and not best_pi:
+                            better = True
+                        elif is_pi == best_pi and info["N"] < best["N"]:
+                            better = True
+                    if better:
                         best = info
+                        quality = "PI" if is_pi else "PO"
                         out_path = a.out.replace("{N}", str(info["N"]))
                         args_rep = [
                             "--degree", str(a.degree),
@@ -1077,23 +1719,31 @@ def main():
                             "--lam0", f"{a.lam0:.17g}",
                             "--geo-tau", f"{a.geo_tau:.17g}",
                             "--pull-margin", f"{a.pull_margin:.17g}",
+                            "--target-bdist", f"{a.target_bdist:.17g}",
                             "--pull-steps", str(a.pull_steps),
                             "--pull-mode", a.pull_mode,
                         ]
                         if a.shift != 0.0:
                             args_rep.extend(["--shift", f"{a.shift:.17g}"])
+                        if a.prune_below_z:
+                            args_rep.append("--prune-below-z")
+                        if a.prune_target > 0:
+                            args_rep.extend(["--prune-target", str(a.prune_target)])
                         if a.varpro:
                             args_rep.append("--varpro")
+                        if a.write_po and not is_pi:
+                            args_rep.append("--write-po")
                         args_rep.extend(["--out", out_path])
                         cmd = "python code_gpu/cube_cheb_td_gpu.py " + shlex.join(args_rep)
                         rule = {
-                            "id": f"CA-C3-{a.degree:02d}-{info['N']}-PI-MPC",
-                            "family": "minimal_pointcount_for_degree_n_PI",
+                            "id": f"CA-C3-{a.degree:02d}-{info['N']}-{quality}-MPC",
+                            "family": f"minimal_pointcount_for_degree_n_{quality}",
                             "domain": "cube",
                             "dimension": 3,
                             "degree": a.degree,
                             "points": info["N"],
-                            "quality": "PI",
+                            "quality": quality,
+                            "symmetry": "demi",
                             "origin": "found",
                             "method": (
                                 f"Deterministic Td-symmetric BCC Chebyshev lattice start "
@@ -1117,8 +1767,8 @@ def main():
                         with open(out_path, "w", encoding="utf-8") as fh:
                             fh.write(dumps_rule(rule).rstrip("\n"))
                             fh.write("\n")
-                        print(f"solution found: wrote {out_path}", flush=True)
-                    if best is not None and a.stop_any:
+                        print(f"solution found ({quality}): wrote {out_path}", flush=True)
+                    if best is not None and (best["bdist"] > 0.0) and a.stop_any:
                         return
     if best is None:
         print("no solution found", flush=True)
