@@ -258,7 +258,11 @@ def load_families():
 
 def _load_and_check_rule(task):
     """Worker-safe rule loader and verifier: returns (rule_dict_or_None, error_messages)."""
-    fam_id, fam_tag, fam_quality, dom, fn, path, do_check = task
+    if len(task) == 7:
+        fam_id, fam_tag, fam_quality, dom, fn, path, do_check = task
+        require_proof = True
+    else:
+        fam_id, fam_tag, fam_quality, dom, fn, path, do_check, require_proof = task
     where = rel(path)
     try:
         with open(path, encoding="utf8") as fh:
@@ -270,7 +274,7 @@ def _load_and_check_rule(task):
     r["_sha"] = content_sha(raw)
     errs = []
     if do_check:
-        errs = _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn)
+        errs = _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=require_proof)
     return r, errs
 
 
@@ -295,7 +299,7 @@ def load_rules(fam, only=None):
                 fam["rules"].append(r)
 
 
-def load_all_rules(fams, only=None, jobs=None):
+def load_all_rules(fams, only=None, jobs=None, require_proof=True):
     """Load and verify all rules across families, optionally in parallel using single-threaded spawned workers."""
     tasks = []
     for fi, fam in enumerate(fams):
@@ -312,7 +316,7 @@ def load_all_rules(fams, only=None, jobs=None):
                     continue
                 path = os.path.join(ddir, fn)
                 do_check = only is None or os.path.abspath(path) in only
-                tasks.append((fi, (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn, path, do_check)))
+                tasks.append((fi, (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn, path, do_check, require_proof)))
     checked_count = sum(1 for _, t in tasks if t[6])
     if jobs is None or jobs <= 0:
         jobs = min(os.cpu_count() or 1, 8)
@@ -345,7 +349,7 @@ def load_all_rules(fams, only=None, jobs=None):
             fams[fi]["rules"].append(r)
 
 
-def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn):
+def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=True):
     errs = []
     where = rel(r["_path"])
     rid = r.get("id", "")
@@ -397,13 +401,14 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn):
         errs.append("%s: quality in the id is %s but the data give %s" % (where, m.group(4), q))
     if fam_quality and q != fam_quality:
         errs.append("%s: family %s holds %s rules, this rule is %s" % (where, fam_id, fam_quality, q))
-    key = rule_symmetry_key(r)
-    if r.get("symmetry") != key:
-        errs.append("%s: field symmetry is %s but the nodes and weights have the symmetry %s; run python tools/set_symmetry.py %s"
-                    % (where, json.dumps(r.get("symmetry")), json.dumps(key), where))
+    if require_proof:
+        key = rule_symmetry_key(r)
+        if r.get("symmetry") != key:
+            errs.append("%s: field symmetry is %s but the nodes and weights have the symmetry %s; run python tools/set_symmetry.py %s"
+                        % (where, json.dumps(r.get("symmetry")), json.dumps(key), where))
     if "certificate" in r:
         errs.append("%s: the floating-point check is not a proof; store it as \"numerical_check\", not \"certificate\"" % where)
-    if r.get("status") != "proven":
+    if require_proof and r.get("status") != "proven":
         errs.append("%s: status must be \"proven\" (every rule needs an interval proof, see CONTRIBUTING.md)" % where)
     return errs
 
@@ -825,6 +830,8 @@ def main():
     ap.add_argument("--strict", action="store_true", help="treat stale translations as errors")
     ap.add_argument("--changed", action="store_true",
                     help="with --base: check only the rule files this change adds or modifies (before a commit); implies --check")
+    ap.add_argument("--numerical-only", action="store_true",
+                    help="with --changed: fast numerical check only (skip .proof, status and symmetry checks before CI minimises and proves)")
     ap.add_argument("--sync-hashes", action="store_true", help="record the current English texts as source of the German ones")
     ap.add_argument("-j", "--jobs", type=int, default=0,
                     help="number of single-threaded worker processes for rule verification (0 = auto, 1 = sequential)")
@@ -833,6 +840,8 @@ def main():
         ap.error("--site-only cannot be combined with --check or --changed")
     if args.preview and not args.site_only:
         ap.error("--preview requires --site-only")
+    if args.numerical_only and not args.changed:
+        ap.error("--numerical-only requires --changed")
     if args.sync_hashes:
         sync_hashes()
         return
@@ -845,12 +854,13 @@ def main():
     started = time.perf_counter()
     print("Loading rule families and files...", flush=True)
     fams = load_families()
-    load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs)
+    load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs, require_proof=not args.numerical_only)
     print("Loaded rule files in %.2fs" % (time.perf_counter() - started), flush=True)
     started = time.perf_counter()
     print("Checking rule metadata, proofs and translations...", flush=True)
     check_unique(fams)
-    attach_interval_proofs(fams, only, for_site=not args.check)
+    if not args.numerical_only:
+        attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
     en, de, doc_en, doc_de, stale_doc = check_i18n(args.strict)
     print("Finished metadata and proof checks in %.2fs" % (time.perf_counter() - started), flush=True)
@@ -869,7 +879,9 @@ def main():
             print("ERROR:", e)
         print("%d error(s) in %d rules" % (len(errors), total))
         sys.exit(1)
-    if only is not None:
+    if only is not None and args.numerical_only:
+        print("OK: %d changed rule file(s) passed the numerical check (proofs not checked)" % len(only))
+    elif only is not None:
         print("OK: %d changed rule file(s) checked; the other %d rules were not checked here (the check in CI verifies all rules)" % (len(only), total - len(only)))
     elif args.site_only:
         print("OK: %d families, %d rules loaded from matching stored proofs" % (len(fams), total))

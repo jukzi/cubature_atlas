@@ -3,9 +3,11 @@ name: Interval proofs
 # Rigorous check of the rules with interval arithmetic (tools/verify_rigorous.py):
 #  part 1 encloses the moment residual of the stored decimal numbers and checks nodes and weights exactly,
 #  part 2 proves with a Krawczyk test that an exact rule with the stored quality exists near the stored numbers.
-# Pull requests: the rule files added or changed against the base branch (all rules if the checker itself
-# changed). The job fails if the stored numbers do not pass or if the existence proof fails. Every rule
-# needs a proof; tools/build_atlas.py also requires the matching .proof file next to every rule file.
+# Pull requests: the committer only needs to propose a rule file. tools/prepare_pr_rules.py first runs a fast
+# numerical check; if the rule satisfies the equations numerically and does not yet have a matching proof, CI
+# minimises the rule (tools/minimize_l2.py), makes the interval proof (tools/verify_rigorous.py --strict), and
+# pushes a commit on top of the PR branch updating the rule and adding the .proof file (same-repo PRs only;
+# fork PRs receive the updates as an artifact). When the checker itself changed, all rules are verified.
 # On demand (workflow_dispatch): all rules; the report is attached as an artifact. If the result differs from
 # the .proof files next to the rules (new or changed rule files, or a different verdict), the job opens
 # or updates a pull request with the new proof files from the branch auto/interval-report.
@@ -17,8 +19,14 @@ on:
       - "tools/verify_rigorous.py"
       - "tools/atlas_symmetry.py"
       - "tools/rule_io.py"
+      - "tools/minimize_l2.py"
+      - "tools/prepare_pr_rules.py"
       - ".github/workflows/rigorous.yml"
   workflow_dispatch:
+
+concurrency:
+  group: rigorous-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   proofs:
@@ -26,6 +34,8 @@ jobs:
     timeout-minutes: 360
     permissions:
       contents: read
+    outputs:
+      has_updates: ${{ steps.pr_changes.outputs.has_updates }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,14 +43,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install numpy
+      - run: pip install numpy scipy
       - name: Changed rules (pull request)
+        id: pr_changes
         if: github.event_name == 'pull_request'
         run: |
           if git diff --quiet origin/${{ github.base_ref }} -- tools/verify_rigorous.py tools/atlas_symmetry.py tools/rule_io.py; then
-            python tools/verify_rigorous.py --jobs 0 --changed origin/${{ github.base_ref }} --strict --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
+            python tools/prepare_pr_rules.py \
+              --base origin/${{ github.base_ref }} \
+              --jobs 0 \
+              --report interval_proofs.json \
+              --summary "$GITHUB_STEP_SUMMARY" \
+              --changed-list changed_pr_files.txt
+            if [ -s changed_pr_files.txt ]; then
+              tar czf pr-updates.tgz -T changed_pr_files.txt
+              echo "has_updates=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "has_updates=false" >> "$GITHUB_OUTPUT"
+            fi
           else
             python tools/verify_rigorous.py --jobs 0 --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
+            echo "has_updates=false" >> "$GITHUB_OUTPUT"
           fi
       - name: All rules
         if: github.event_name != 'pull_request'
@@ -54,11 +77,59 @@ jobs:
           name: interval-proofs
           path: interval_proofs.json
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && steps.pr_changes.outputs.has_updates == 'true'
+        with:
+          name: pr-updates
+          path: pr-updates.tgz
+      - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
           name: interval-report
           path: proofs.tgz
           if-no-files-found: ignore
+
+  # Separate job with write access to commit minimised rules and .proof files on top of same-repo PRs.
+  update-pr:
+    needs: proofs
+    if: >
+      github.event_name == 'pull_request' &&
+      needs.proofs.outputs.has_updates == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.AUTO_SEARCH_TOKEN || github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr-updates
+          path: .
+      - name: Commit minimised rules and interval proofs
+        run: |
+          if [ "$(git rev-parse HEAD)" != "${{ github.event.pull_request.head.sha }}" ]; then
+            echo "PR branch moved on since this run started; skipping automatic commit"
+            exit 0
+          fi
+          while IFS= read -r path; do
+            if ! printf '%s\n' "$path" | grep -Eq '^rules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.(json|proof)$'; then
+              echo "Unexpected path in artifact: $path" >&2
+              exit 1
+            fi
+          done < <(tar tzf pr-updates.tgz)
+          tar xzf pr-updates.tgz
+          rm pr-updates.tgz
+          git add rules
+          if git diff --cached --quiet; then
+            echo "no rule or proof changes to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Minimise rules and add interval proofs" -m "Automatic numerical check, L2 minimisation and interval proofs (tools/prepare_pr_rules.py), workflow run ${{ github.run_id }}."
+          git push origin "HEAD:${{ github.head_ref }}"
 
   # Separate job with write access, so that the long proof job keeps read-only permissions.
   report-pr:

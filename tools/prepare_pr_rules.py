@@ -1,0 +1,292 @@
+"""Prepare proposed rule files on a pull request: fast numerical check, L2 weight minimisation, and interval proofs.
+
+Usage:
+    python tools/prepare_pr_rules.py --base origin/main [--jobs 0] [--report interval_proofs.json] [--summary summary.md] [--changed-list files.txt]
+
+Flow for rule files added or modified against --base:
+  1. Fast numerical check (tools/build_atlas.py --base <base> --changed --numerical-only).
+     Fails immediately if any proposed rule does not satisfy the moment equations numerically or has invalid metadata.
+  2. For each changed rule that does not already have a matching valid .proof file (with status "proven" and matching symmetry):
+     - Minimise the L2 norm of its weights (tools/minimize_l2.py --write), unless it is a literature rule, an interval rule, or has negative weights.
+     - Keep the pre-minimisation file if minimisation would change the rule's quality (e.g. pulling a PO rule inside the domain).
+  3. Prove all changed rules with interval arithmetic (tools/verify_rigorous.py --strict); write/update .proof files for rules that needed preparation.
+  4. Set symmetry and status "proven" on prepared rules (preserving exact decimal tokens so the proof checksum is unchanged) and run the full changed-rule check.
+  5. Optionally write the working-tree rule/proof files modified or created during this run to --changed-list so CI can commit them on top of the pull request.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+if TOOLS not in sys.path:
+    sys.path.insert(0, TOOLS)
+
+from atlas_symmetry import rule_symmetry_key
+import build_atlas
+from rule_io import _Number, content_sha, dumps_rule, unpack_rule
+from set_symmetry import symmetry_text
+
+RULE_OR_PROOF_RE = re.compile(r"^rules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.(json|proof)$")
+STATUS_LINE_RE = re.compile(r'^ "status": .*?(,?)$', re.M)
+AFTER_STATUS_ANCHOR_RE = re.compile(r'^( "(?:symmetry|quality)": .*,)$', re.M)
+
+
+def changed_rule_files(base):
+    """Sorted absolute paths of rule JSON files added or modified against base (including untracked files)."""
+    paths = set()
+    out = subprocess.run(
+        ["git", "diff", "--name-only", "--diff-filter=AM", base, "--", "rules"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    for line in out.splitlines():
+        if line.endswith(".json") and os.path.basename(line) != "family.json":
+            paths.add(os.path.abspath(os.path.join(ROOT, line)))
+    untracked = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard", "--", "rules"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    for line in untracked.splitlines():
+        if line.endswith(".json") and os.path.basename(line) != "family.json":
+            paths.add(os.path.abspath(os.path.join(ROOT, line)))
+    return sorted(paths)
+
+
+def family_role(rule_path):
+    """Return the role of the rule's family from rules/<family>/family.json."""
+    rel_parts = Path(os.path.relpath(rule_path, ROOT)).parts
+    if len(rel_parts) < 3 or rel_parts[0] != "rules":
+        return None
+    fam_path = os.path.join(ROOT, "rules", rel_parts[1], "family.json")
+    if not os.path.exists(fam_path):
+        return None
+    with open(fam_path, encoding="utf8") as fh:
+        return json.load(fh).get("role")
+
+
+def should_minimize(role, domain, quality):
+    """True if tools/minimize_l2.py should be run on this rule."""
+    if role == "literature":
+        return False
+    if domain == "interval":
+        return False
+    return quality in ("PI", "PO")
+
+
+def is_proven_and_ready(rule_path):
+    """True if rule_path already has a valid matching .proof file, status 'proven' and matching symmetry."""
+    proof_path = os.path.splitext(rule_path)[0] + ".proof"
+    if not os.path.exists(proof_path):
+        return False
+    try:
+        raw = Path(rule_path).read_text(encoding="utf8")
+        data = unpack_rule(json.loads(raw))
+        sha = content_sha(raw)
+        proof = json.loads(Path(proof_path).read_text(encoding="utf8"))
+    except Exception:  # noqa: BLE001
+        return False
+    if proof.get("sha") != sha:
+        return False
+    if not (proof.get("ok_stored") and proof.get("ok_exist")):
+        return False
+    if proof.get("exist", {}).get("quality_proved") != data.get("quality"):
+        return False
+    if data.get("status") != "proven":
+        return False
+    if data.get("symmetry") != rule_symmetry_key(data):
+        return False
+    return True
+
+
+def set_proven_status_text(text):
+    """Return rule JSON text with status set to 'proven', preserving exact decimal tokens."""
+    data = json.loads(text)
+    if data.get("status") == "proven":
+        return text
+    line = ' "status": "proven"'
+    if STATUS_LINE_RE.search(text):
+        new = STATUS_LINE_RE.sub(lambda m: line + m.group(1), text, count=1)
+    elif AFTER_STATUS_ANCHOR_RE.search(text):
+        new = AFTER_STATUS_ANCHOR_RE.sub(lambda m: m.group(1) + "\n" + line + ",", text, count=1)
+    else:
+        raise ValueError("cannot find a field to place status after")
+    if content_sha(new) != content_sha(text):
+        raise ValueError("setting status changed the rule checksum")
+    json.loads(new)
+    return new
+
+
+def finalize_rule_metadata(rule_path):
+    """Ensure symmetry matches the rule data and status is 'proven' without changing stored numbers."""
+    text = Path(rule_path).read_text(encoding="utf8")
+    try:
+        new, _ = symmetry_text(text)
+        new = set_proven_status_text(new)
+    except ValueError:
+        data = unpack_rule(json.loads(text, parse_float=_Number, parse_int=_Number))
+        data["status"] = "proven"
+        new = dumps_rule(data)
+        if content_sha(new) != content_sha(text):
+            raise ValueError("finalising rule metadata changed the rule checksum")
+    if new != text:
+        Path(rule_path).write_text(new, encoding="utf8", newline="\n")
+        return True
+    return False
+
+
+def check_rule_quality_and_residual(rule_path, expected_quality):
+    """Return (ok, message) checking that rule_path still satisfies moment equations and expected_quality."""
+    data = unpack_rule(json.loads(Path(rule_path).read_text(encoding="utf8")))
+    dom = data["domain"]
+    n = data["degree"]
+    X = np.array(data["nodes"], dtype=float)
+    W = np.array(data["weights"], dtype=float)
+    res = build_atlas.moment_residual(dom, n, X, W)
+    marg = build_atlas.margin(dom, X)
+    minw = float(W.min())
+    q = build_atlas.quality(minw, marg)
+    if res > build_atlas.RES_TOL:
+        return False, "moment residual %.2e exceeds %.0e" % (res, build_atlas.RES_TOL)
+    if q != expected_quality:
+        return False, "quality changed from %s to %s" % (expected_quality, q)
+    return True, "ok"
+
+
+def minimize_rule_if_applicable(rule_path, time_limit=None):
+    """Run tools/minimize_l2.py --write when applicable; restore original if quality or residual regresses."""
+    rel = os.path.relpath(rule_path, ROOT)
+    role = family_role(rule_path)
+    data = unpack_rule(json.loads(Path(rule_path).read_text(encoding="utf8")))
+    domain = data.get("domain")
+    quality = data.get("quality")
+    if not should_minimize(role, domain, quality):
+        print("%s: skipping minimisation (role=%s, domain=%s, quality=%s)" % (rel, role, domain, quality), flush=True)
+        return False
+    before = Path(rule_path).read_text(encoding="utf8")
+    cmd = [sys.executable, os.path.join(TOOLS, "minimize_l2.py"), rule_path, "--write"]
+    if time_limit is not None:
+        cmd.extend(["--time-limit", str(time_limit)])
+    print("Minimising %s..." % rel, flush=True)
+    res = subprocess.run(cmd, cwd=ROOT)
+    if res.returncode != 0:
+        print("%s: minimize_l2.py exited with %d; restoring original rule" % (rel, res.returncode), flush=True)
+        Path(rule_path).write_text(before, encoding="utf8", newline="\n")
+        return False
+    after = Path(rule_path).read_text(encoding="utf8")
+    if after == before:
+        return False
+    ok, msg = check_rule_quality_and_residual(rule_path, quality)
+    if not ok:
+        print("%s: discarding minimised rule (%s); keeping original" % (rel, msg), flush=True)
+        Path(rule_path).write_text(before, encoding="utf8", newline="\n")
+        return False
+    return True
+
+
+def working_tree_rule_updates():
+    """Relative paths of rule/proof files modified or created in the working tree since HEAD."""
+    paths = set()
+    mod = subprocess.run(
+        ["git", "diff", "--name-only", "--diff-filter=AM", "--", "rules"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    new = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard", "--", "rules"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    for line in mod.splitlines() + new.splitlines():
+        if RULE_OR_PROOF_RE.match(line):
+            paths.add(line)
+    return sorted(paths)
+
+
+def run_step(cmd):
+    """Run a subprocess in ROOT and return its exit code."""
+    return subprocess.run(cmd, cwd=ROOT).returncode
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--base", required=True, help="git revision to compare with (e.g. origin/main)")
+    ap.add_argument("--jobs", type=int, default=0, help="worker processes for verification and proofs (0 = auto)")
+    ap.add_argument("--report", help="write interval proof report JSON to this path")
+    ap.add_argument("--summary", help="append Markdown proof summary to this path")
+    ap.add_argument("--changed-list", help="write working-tree modified/added rule and proof paths to this file")
+    ap.add_argument("--minimize-time-limit", type=float, default=None, help="optional per-rule time limit in seconds for minimize_l2.py")
+    args = ap.parse_args()
+
+    files = changed_rule_files(args.base)
+    if not files:
+        print("no changed rule files against %s" % args.base, flush=True)
+        if args.changed_list:
+            Path(args.changed_list).write_text("", encoding="utf8")
+        return 0
+
+    needs_prep = [f for f in files if not is_proven_and_ready(f)]
+    print("Changed rule files: %d (%d need preparation)" % (len(files), len(needs_prep)), flush=True)
+
+    # Step 1: fast numerical check on all changed rule files before any heavy work.
+    print("Step 1/4: Fast numerical check...", flush=True)
+    rc = run_step([
+        sys.executable, os.path.join(TOOLS, "build_atlas.py"),
+        "--base", args.base, "--changed", "--numerical-only", "--jobs", str(args.jobs),
+    ])
+    if rc != 0:
+        print("Fast numerical check failed; skipping minimisation and interval proofs.", flush=True)
+        return rc
+
+    # Step 2: minimise newly proposed / modified rules that are not yet proven.
+    if needs_prep:
+        print("Step 2/4: Minimising %d rule(s)..." % len(needs_prep), flush=True)
+        for path in needs_prep:
+            minimize_rule_if_applicable(path, time_limit=args.minimize_time_limit)
+    else:
+        print("Step 2/4: All changed rules already have matching proofs; skipping minimisation.", flush=True)
+
+    # Step 3: run interval proofs (and write .proof files when preparation was needed).
+    print("Step 3/4: Running interval proofs...", flush=True)
+    verify_cmd = [
+        sys.executable, os.path.join(TOOLS, "verify_rigorous.py"),
+        "--jobs", str(args.jobs), "--strict",
+    ]
+    if needs_prep:
+        verify_cmd.append("--update")
+    if args.report:
+        verify_cmd.extend(["--report", args.report])
+    if args.summary:
+        verify_cmd.extend(["--summary", args.summary])
+    verify_cmd.extend(files)
+    rc = run_step(verify_cmd)
+    if rc != 0:
+        print("Interval proof failed; no files will be committed.", flush=True)
+        return rc
+
+    # Step 4: finalise metadata (symmetry and status 'proven') and run the full changed-rule check.
+    if needs_prep:
+        print("Step 4/4: Finalising metadata and running full check on changed rules...", flush=True)
+        for path in needs_prep:
+            finalize_rule_metadata(path)
+        rc = run_step([
+            sys.executable, os.path.join(TOOLS, "build_atlas.py"),
+            "--base", args.base, "--changed", "--jobs", str(args.jobs),
+        ])
+        if rc != 0:
+            return rc
+    else:
+        print("Step 4/4: All changed rules already finalised.", flush=True)
+
+    if args.changed_list:
+        updates = working_tree_rule_updates()
+        Path(args.changed_list).write_text("\n".join(updates) + ("\n" if updates else ""), encoding="utf8")
+        print("Updated/created files for commit: %d" % len(updates), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

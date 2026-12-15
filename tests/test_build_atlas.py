@@ -159,6 +159,24 @@ class BuildAtlasTests(unittest.TestCase):
         ids2 = [(r["id"], r.get("_res"), r.get("_q")) for f in fams2 for r in f["rules"]]
         self.assertEqual(ids1, ids2)
 
+    def test_numerical_only_skips_status_and_symmetry_but_checks_residual(self):
+        import json
+        path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "interval", "CA-C1-01-1-PI-MPC.json")
+        with open(path, encoding="utf8") as fh:
+            raw = fh.read()
+        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "family.json"))
+        r = build_atlas.unpack_rule(json.loads(raw))
+        r["_path"] = path
+        r.pop("symmetry", None)
+        r["status"] = "proposed"
+        self.assertEqual(
+            build_atlas._check_rule_data(fam["id"], fam.get("tag"), fam.get("quality"), "interval", r, os.path.basename(path), require_proof=False),
+            [],
+        )
+        r_bad = dict(r, weights=[1.5])
+        errs = build_atlas._check_rule_data(fam["id"], fam.get("tag"), fam.get("quality"), "interval", r_bad, os.path.basename(path), require_proof=False)
+        self.assertTrue(any("moment residual" in e for e in errs))
+
 
 if __name__ == "__main__":
     unittest.main()
