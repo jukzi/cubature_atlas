@@ -194,6 +194,48 @@ class PreparePrRulesTests(unittest.TestCase):
                 if proof_path.exists():
                     proof_path.unlink()
 
+    def test_check_pending_cli_reports_true_until_proof_exists(self):
+        import io
+        from contextlib import redirect_stdout
+        rule_path = Path(ROOT) / "rules" / "minimal_pointcount_for_degree_n_PI" / "interval" / "CA-C1-01-1-PI-MPC-z.json"
+        proof_path = rule_path.with_suffix(".proof")
+        rule = {
+            "id": "CA-C1-01-1-PI-MPC-z",
+            "family": "minimal_pointcount_for_degree_n_PI",
+            "domain": "interval",
+            "dimension": 1,
+            "degree": 1,
+            "points": 1,
+            "quality": "PI",
+            "status": "proven",
+            "nodes": [[0.0]],
+            "weights": [2.0],
+        }
+        try:
+            text = dumps_rule(rule)
+            rule_path.write_text(text, encoding="utf8")
+            buf = io.StringIO()
+            with redirect_stdout(buf), patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD", "--check-pending"]):
+                self.assertEqual(ppr.main(), 0)
+            self.assertEqual(buf.getvalue().strip(), "pending=true")
+
+            proof = {
+                "sha": content_sha(text),
+                "ok_stored": True,
+                "ok_exist": True,
+                "exist": {"quality_proved": "PI"},
+            }
+            proof_path.write_text(json.dumps(proof), encoding="utf8")
+            buf2 = io.StringIO()
+            with redirect_stdout(buf2), patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD", "--check-pending"]):
+                self.assertEqual(ppr.main(), 0)
+            self.assertEqual(buf2.getvalue().strip(), "pending=false")
+        finally:
+            if rule_path.exists():
+                rule_path.unlink()
+            if proof_path.exists():
+                proof_path.unlink()
+
 
 if __name__ == "__main__":
     unittest.main()
