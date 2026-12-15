@@ -299,7 +299,7 @@ def load_rules(fam, only=None):
                 fam["rules"].append(r)
 
 
-def load_all_rules(fams, only=None, jobs=None, require_proof=True):
+def load_all_rules(fams, only=None, jobs=None, require_proof=True, changed_only=False):
     """Load and verify all rules across families, optionally in parallel using single-threaded spawned workers."""
     tasks = []
     for fi, fam in enumerate(fams):
@@ -316,6 +316,10 @@ def load_all_rules(fams, only=None, jobs=None, require_proof=True):
                     continue
                 path = os.path.join(ddir, fn)
                 do_check = only is None or os.path.abspath(path) in only
+                if changed_only and not do_check:
+                    # Unchanged rules are not verified in --changed mode; keep only id/domain/path for uniqueness checks.
+                    fams[fi]["rules"].append({"id": os.path.splitext(fn)[0], "domain": dom, "_path": path})
+                    continue
                 tasks.append((fi, (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn, path, do_check, require_proof)))
     checked_count = sum(1 for _, t in tasks if t[6])
     if jobs is None or jobs <= 0:
@@ -476,20 +480,29 @@ def check_unique(fams):
 
 def changed_rule_paths(base):
     """Absolute paths of the rule files this change adds or modifies against `base`
-    (committed, staged, unstaged and new untracked files)."""
+    (committed, staged, unstaged and new untracked files), including rules whose .proof changed."""
     paths = set()
     try:
         out = subprocess.run(["git", "diff", "--name-status", base, "--", "rules"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout
         for line in out.splitlines():
             parts = line.split("\t")
-            if parts[0][:1] in ("A", "M", "R", "C") and parts[-1].endswith(".json"):
-                paths.add(os.path.abspath(os.path.join(ROOT, parts[-1])))
+            status, relpath = parts[0][:1], parts[-1]
+            if status in ("A", "M", "R", "C") and relpath.endswith(".json"):
+                paths.add(os.path.abspath(os.path.join(ROOT, relpath)))
+            elif relpath.endswith(".proof"):
+                rule_p = os.path.abspath(os.path.join(ROOT, relpath[:-len(".proof")] + ".json"))
+                if os.path.exists(rule_p):
+                    paths.add(rule_p)
         new = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", "rules"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout
         for line in new.splitlines():
             if line.endswith(".json"):
                 paths.add(os.path.abspath(os.path.join(ROOT, line)))
+            elif line.endswith(".proof"):
+                rule_p = os.path.abspath(os.path.join(ROOT, line[:-len(".proof")] + ".json"))
+                if os.path.exists(rule_p):
+                    paths.add(rule_p)
     except Exception as e:  # noqa: BLE001
         err("cannot determine the changed rules against %s (%s)" % (base, e))
     return {p for p in paths if os.path.basename(p) != "family.json"}
@@ -854,7 +867,7 @@ def main():
     started = time.perf_counter()
     print("Loading rule families and files...", flush=True)
     fams = load_families()
-    load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs, require_proof=not args.numerical_only)
+    load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs, require_proof=not args.numerical_only, changed_only=args.changed)
     print("Loaded rule files in %.2fs" % (time.perf_counter() - started), flush=True)
     started = time.perf_counter()
     print("Checking rule metadata, proofs and translations...", flush=True)
