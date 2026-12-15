@@ -1,6 +1,7 @@
 """Merge a pull request automatically if it only adds, replaces or deletes rule files and every check passed.
 
 Usage:
+    python tools/auto_merge_rules.py --all-open              # check all open pull requests targeting main
     python tools/auto_merge_rules.py --sha <head sha>        # find the open pull request(s) of this commit
     python tools/auto_merge_rules.py --pr <number>           # one pull request
     add --dry-run to only print the decision
@@ -137,14 +138,15 @@ def decide(repo, pr, authors):
     return problems
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "jukzi/cubature_atlas"))
     parser.add_argument("--sha", help="head commit of the pull request")
     parser.add_argument("--pr", type=int, help="number of the pull request")
+    parser.add_argument("--all-open", action="store_true", help="check all open pull requests targeting " + BASE_BRANCH)
     parser.add_argument("--dry-run", action="store_true", help="only print the decision")
     parser.add_argument("--merged-file", help="append the number of every merged pull request to this file")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     authors = set(a.strip() for a in os.environ.get("AUTO_MERGE_AUTHORS", "jukzi").split(",") if a.strip())
 
     numbers = []
@@ -153,6 +155,10 @@ def main():
     if args.sha:
         for pr in gh_api("repos/" + args.repo + "/commits/" + args.sha + "/pulls"):
             if pr["state"] == "open" and pr["head"]["sha"] == args.sha:
+                numbers.append(pr["number"])
+    if args.all_open:
+        for pr in gh_api_pages("repos/" + args.repo + "/pulls?state=open&base=" + BASE_BRANCH):
+            if pr["state"] == "open":
                 numbers.append(pr["number"])
     if not numbers:
         print("no open pull request found")
