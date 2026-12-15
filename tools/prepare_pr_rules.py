@@ -21,17 +21,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-import numpy as np
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
-from atlas_symmetry import rule_symmetry_key
-import build_atlas
 from rule_io import _Number, content_sha, dumps_rule, unpack_rule
-from set_symmetry import symmetry_text
 
 RULE_OR_PROOF_RE = re.compile(r"^rules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.(json|proof)$")
 STATUS_LINE_RE = re.compile(r'^ "status": .*?(,?)$', re.M)
@@ -79,8 +74,8 @@ def should_minimize(role, domain, quality):
     return quality in ("PI", "PO")
 
 
-def is_proven_and_ready(rule_path):
-    """True if rule_path already has a valid matching .proof file, status 'proven' and matching symmetry."""
+def has_matching_proof(rule_path):
+    """Stdlib-only check: True if rule_path has a matching valid .proof file and status 'proven'."""
     proof_path = os.path.splitext(rule_path)[0] + ".proof"
     if not os.path.exists(proof_path):
         return False
@@ -98,6 +93,19 @@ def is_proven_and_ready(rule_path):
     if proof.get("exist", {}).get("quality_proved") != data.get("quality"):
         return False
     if data.get("status") != "proven":
+        return False
+    return True
+
+
+def is_proven_and_ready(rule_path):
+    """True if rule_path already has a valid matching .proof file, status 'proven' and matching symmetry."""
+    if not has_matching_proof(rule_path):
+        return False
+    from atlas_symmetry import rule_symmetry_key
+    try:
+        raw = Path(rule_path).read_text(encoding="utf8")
+        data = unpack_rule(json.loads(raw))
+    except Exception:  # noqa: BLE001
         return False
     if data.get("symmetry") != rule_symmetry_key(data):
         return False
@@ -124,6 +132,7 @@ def set_proven_status_text(text):
 
 def finalize_rule_metadata(rule_path):
     """Ensure symmetry matches the rule data and status is 'proven' without changing stored numbers."""
+    from set_symmetry import symmetry_text
     text = Path(rule_path).read_text(encoding="utf8")
     try:
         new, _ = symmetry_text(text)
@@ -142,6 +151,8 @@ def finalize_rule_metadata(rule_path):
 
 def check_rule_quality_and_residual(rule_path, expected_quality):
     """Return (ok, message) checking that rule_path still satisfies moment equations and expected_quality."""
+    import numpy as np
+    import build_atlas
     data = unpack_rule(json.loads(Path(rule_path).read_text(encoding="utf8")))
     dom = data["domain"]
     n = data["degree"]
@@ -219,9 +230,21 @@ def main():
     ap.add_argument("--summary", help="append Markdown proof summary to this path")
     ap.add_argument("--changed-list", help="write working-tree modified/added rule and proof paths to this file")
     ap.add_argument("--minimize-time-limit", type=float, default=None, help="optional per-rule time limit in seconds for minimize_l2.py")
+    ap.add_argument("--check-pending", action="store_true",
+                    help="only check whether any changed rule is still missing a matching .proof (stdlib-only; prints pending=true/false)")
     args = ap.parse_args()
 
     files = changed_rule_files(args.base)
+    if args.check_pending:
+        pending = [os.path.relpath(f, ROOT) for f in files if not has_matching_proof(f)]
+        if pending:
+            for p in pending:
+                print("pending proof: %s" % p, file=sys.stderr, flush=True)
+            print("pending=true", flush=True)
+        else:
+            print("pending=false", flush=True)
+        return 0
+
     if not files:
         print("no changed rule files against %s" % args.base, flush=True)
         if args.changed_list:
