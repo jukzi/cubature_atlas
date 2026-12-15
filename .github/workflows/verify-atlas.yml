@@ -11,13 +11,49 @@ permissions:
   contents: read
 
 jobs:
+  pending-proofs:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      pending: ${{ steps.check.outputs.pending }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # A pull_request checkout is the test merge; its first parent is the base.
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check for rules awaiting interval proofs
+        id: check
+        run: |
+          out=$(python tools/prepare_pr_rules.py --base HEAD^1 --check-pending)
+          echo "$out" >> "$GITHUB_OUTPUT"
+          if [ "$out" = "pending=true" ]; then
+            echo "Skipping full atlas check until Interval proofs minimises the proposed rule(s) and commits their .proof file(s)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   check:
+    needs: pending-proofs
+    if: ${{ !cancelled() && (needs.pending-proofs.result == 'skipped' || (needs.pending-proofs.result == 'success' && needs.pending-proofs.outputs.pending != 'true')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A pull_request checkout is the test merge; its first parent is the base.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install numpy
+      - name: Verify changed rules (pull request)
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- tools/build_atlas.py tools/rule_io.py tools/atlas_symmetry.py ':(glob)rules/*/family.json'; then
+            python tools/build_atlas.py --base HEAD^1 --changed
+          else
+            python tools/build_atlas.py --check
+          fi
       - name: Verify all rules independently
+        if: github.event_name != 'pull_request'
         run: python tools/build_atlas.py --check
