@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-59-9222-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-59-9222-PI-MPC.json",
+ "domain": "cube",
+ "degree": 59,
+ "points": 9222,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "c1d171a4914e3ff7",
+ "stored": {
+  "res_bound": 2.957554717907893e-14,
+  "res_ok": true,
+  "margin_exact": 0.0003786131607105,
+  "minw_exact": 1.696922403787066e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.114326540328984e-16,
+  "kratio": 0.6666854612828126,
+  "mode": "sym6",
+  "equations": 6155,
+  "unknowns": 6158,
+  "dist": 3.9938457803516885e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 304.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
