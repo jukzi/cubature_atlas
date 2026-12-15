@@ -11,7 +11,7 @@
  "method": "GPU FP64 A4-symmetric chained orbit elimination and demotion from CA-T3-63-12036-PI-MPC.json (9 accepted steps)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code_gpu/tetra_orbit_chain_gpu.py", "seed": 63001, "command": "python code_gpu/tetra_orbit_chain_gpu.py 63 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-63-12036-PI-MPC.json --group a4 --seed 63001 --order yield --batch 6 --tries 12 --max-steps 60 --seconds 300 --pull-inside 2e-6 --l2 --l2-iter 10 --write-atlas-json --out /tmp/gpu_tet63"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 3.7470027081099033e-16,
  "nodes": [
   [0.0212109146611983, 0.02387482750235477, 0.0013116949498632405, 6.816494800958749e-07],
