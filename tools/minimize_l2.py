@@ -13,7 +13,7 @@ from the representative nodes only (tetrahedron degree 49, 5856 nodes, A4: 1856 
 accepted only if the full moment residual (all M moments, all nodes) stays below 1e-13, f falls and, for a PI rule, every node stays inside.  When the nodes come within 1e-4 of a larger symmetry
 group during the descent, they are made exactly symmetric and the descent goes on with the larger group (the minimum often has more symmetry than the start).  Everything is deterministic (the
 invariant basis is found from Halton probe points).
-Usage: python tools/minimize_l2.py <rule.json> [--write] [--lambda 0.05] [--tau 0.1] [--allow-closer] [--max-iter 1000] [--time-limit 1800] [--verbose]
+Usage: python tools/minimize_l2.py <rule.json> [--write] [--lambda 0.05] [--tau 0.1] [--allow-closer] [--max-iter 1000] [--time-limit 3000] [--verbose]
 Without --write the result is only reported.  With --write the nodes, the weights and residual_reported of the rule file are replaced and a sentence is added to its method text; the interval proof has to be
 made again afterwards (python tools/verify_rigorous.py --strict --save <rule.json>).
 Needs numpy and scipy (code/cubature_atlas.py)."""
@@ -265,12 +265,17 @@ class Reduced:
         no, d = xr.shape
         J = np.empty((self.neq, self.nvar))
         wr = self.size * vr ** 2
-        J[:, self.ncoord:] = (self.to_invariant(self.B(xr)) * (2 * self.size * vr / self.scale)[:, None]).T
-        D = []
-        for c in range(d):
-            Xc = xr.astype(complex)
-            Xc[:, c] += 1e-30j
-            D.append(self.to_invariant(self.B(Xc).imag / 1e-30))
+        fv = 2 * self.size * vr / self.scale
+        D = [np.empty((no, self.neq)) for c in range(d)]
+        # the basis is evaluated for a block of representatives at a time: for the cube at degree 71 (64,824 basis functions, 2658 representatives) the complex matrix of all of them would take several GB
+        block = max(1, 4_000_000 // max(1, len(self.B.idx)))
+        for a in range(0, no, block):
+            sl = slice(a, min(no, a + block))
+            J[:, self.ncoord + sl.start:self.ncoord + sl.stop] = (self.to_invariant(self.B(xr[sl])) * fv[sl, None]).T
+            for c in range(d):
+                Xc = xr[sl].astype(complex)
+                Xc[:, c] += 1e-30j
+                D[c][sl] = self.to_invariant(self.B(Xc).imag / 1e-30)
         for k in range(no):
             U = self.U[k]
             for e in range(U.shape[1]):
@@ -339,7 +344,7 @@ class Linear:
         return -lsmr(self.op, r, atol=1e-14, btol=1e-14, conlim=1e10, maxiter=self.lsmr_iter)[0]
 
 
-def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, time_limit=1800.0, dense_limit=600, gram_limit=12000, lsmr_iter=3000, B=None, log=None):
+def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, time_limit=3000.0, dense_limit=600, gram_limit=12000, lsmr_iter=3000, B=None, log=None):
     if B is None:
         B = C.Basis(domain, degree, check_ortho=False)
     group = rule_group(domain, X, W)
@@ -467,7 +472,7 @@ def main():
     ap.add_argument("--lsmr-iter", type=int, default=3000, help="iteration limit of every LSMR solve")
     ap.add_argument("--allow-closer", action="store_true", help="with --write: also write a PI rule whose smallest distance to the boundary became smaller (the penalty only punishes outer nodes, so the descent may move inner nodes onto the boundary)")
     ap.add_argument("--max-iter", type=int, default=1000)
-    ap.add_argument("--time-limit", type=float, default=1800.0)
+    ap.add_argument("--time-limit", type=float, default=3000.0)
     a = ap.parse_args()
     with open(a.rule, encoding="utf-8-sig") as fh:
         rule = unpack_rule(json.load(fh))
