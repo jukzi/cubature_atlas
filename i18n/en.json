@@ -338,6 +338,7 @@
   "tipOrbit": "Orbit: {k} nodes",
   "tipOrbit1": "Orbit: 1 node",
   "tipOut": "outside",
+  "tipTheo": "theo",
   "tipPin": "pinned",
   "loadingPts": "Loading nodes…",
   "loadPtsErr": "Could not load node data — click to retry.",
