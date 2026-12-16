@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -184,7 +185,16 @@ def minimize_rule_if_applicable(rule_path, time_limit=None):
     if time_limit is not None:
         cmd.extend(["--time-limit", str(time_limit)])
     print("Minimising %s..." % rel, flush=True)
-    res = subprocess.run(cmd, cwd=ROOT)
+    # minimize_l2.py checks its own --time-limit only between iterations; on large cube rules (15,000 to
+    # 44,000 nodes) a single iteration took hours and the job hit the 6-hour limit before the proof started.
+    # A hard wall-clock limit keeps the original rule and goes on to the proof.
+    wall = (3000.0 if time_limit is None else float(time_limit)) + 600.0
+    try:
+        res = subprocess.run(cmd, cwd=ROOT, timeout=wall)
+    except subprocess.TimeoutExpired:
+        print("%s: minimize_l2.py did not finish within %.0f s; keeping the original rule" % (rel, wall), flush=True)
+        Path(rule_path).write_text(before, encoding="utf8", newline="\n")
+        return False
     if res.returncode != 0:
         print("%s: minimize_l2.py exited with %d; restoring original rule" % (rel, res.returncode), flush=True)
         Path(rule_path).write_text(before, encoding="utf8", newline="\n")
@@ -230,6 +240,8 @@ def main():
     ap.add_argument("--summary", help="append Markdown proof summary to this path")
     ap.add_argument("--changed-list", help="write working-tree modified/added rule and proof paths to this file")
     ap.add_argument("--minimize-time-limit", type=float, default=None, help="optional per-rule time limit in seconds for minimize_l2.py")
+    ap.add_argument("--minimize-budget", type=float, default=5400.0,
+                    help="total seconds for minimisation of all rules; later rules keep their original numbers (default: 5400)")
     ap.add_argument("--check-pending", action="store_true",
                     help="only check whether any changed rule is still missing a matching .proof (stdlib-only; prints pending=true/false)")
     args = ap.parse_args()
@@ -267,7 +279,12 @@ def main():
     # Step 2: minimise newly proposed / modified rules that are not yet proven.
     if needs_prep:
         print("Step 2/4: Minimising %d rule(s)..." % len(needs_prep), flush=True)
+        started = time.time()
         for path in needs_prep:
+            if time.time() - started > args.minimize_budget:
+                print("%s: minimisation budget of %.0f s used up; keeping the original rule"
+                      % (os.path.relpath(path, ROOT), args.minimize_budget), flush=True)
+                continue
             minimize_rule_if_applicable(path, time_limit=args.minimize_time_limit)
     else:
         print("Step 2/4: All changed rules already have matching proofs; skipping minimisation.", flush=True)

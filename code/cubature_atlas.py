@@ -17,6 +17,18 @@ def indices(name, n):
     return [t for t in product(range(n + 1), repeat=d) if sum(t) <= n]
 
 
+_INDEX_CACHE = {}
+
+
+def cached_indices(name, n):
+    """(list, array) of the multi-indices of indices(name, n), built once per (name, n); do not modify the result.  raw() is called once per block of points, and for the cube at degree 71 the list has 64,824 entries."""
+    key = (name, n)
+    if key not in _INDEX_CACHE:
+        lst = indices(name, n)
+        _INDEX_CACHE[key] = (lst, np.array(lst))
+    return _INDEX_CACHE[key]
+
+
 def legendre(n, x):
     P = [np.ones_like(x), x]
     for i in range(1, n):
@@ -44,10 +56,20 @@ def homJacobi(n, a, y, t):
 
 def raw(name, n, X):
     """Orthogonal polynomials (Legendre products, Dubiner basis), matrix (points x basis). X may be complex."""
-    idx = indices(name, n)
+    idx, T = cached_indices(name, n)
     if name in BOX:
-        L = [legendre(n, X[:, c]) for c in range(X.shape[1])]
-        return np.stack([np.prod([L[c][t[c]] for c in range(len(t))], axis=0) for t in idx], 1)
+        # one array operation per axis instead of one np.prod call per basis function (the same products in the same order, much faster for large degrees);
+        # the output (points x basis) is filled in blocks of columns, so that the temporaries stay small (the cube at degree 71 has 64,824 columns)
+        Ls = [np.stack(legendre(n, X[:, c])) for c in range(X.shape[1])]
+        out = np.empty((X.shape[0], len(idx)), dtype=np.result_type(*Ls))
+        step = max(1, 4_000_000 // max(1, X.shape[0]))
+        for a in range(0, len(idx), step):
+            Tb = T[a:a + step]
+            F = Ls[0][Tb[:, 0]]
+            for c in range(1, len(Ls)):
+                F = F * Ls[c][Tb[:, c]]
+            out[:, a:a + step] = F.T
+        return out
     if name == "triangle":
         x, y = X[:, 0], X[:, 1]
         Q = homLegendre(n, x, 1 - y)
@@ -90,15 +112,25 @@ class Basis:
     def __init__(self, name, n, check_ortho=True):
         # check_ortho=False skips the Gram matrix (basis size squared: several GB for the large rules) and the orthogonality test
         self.name, self.n, self.idx = name, n, indices(name, n)
-        pts, wt = reference_rule(name, n + 4)
+        pts, wt = (None, None) if (name in BOX and not check_ortho) else reference_rule(name, n + 4)
         # blockwise (memory: the full points x basis matrix can reach several GB for the cube at degree 30)
         chunk = max(1, 2_000_000 // max(1, len(self.idx)))
         sq = np.zeros(len(self.idx)); T = np.zeros(len(self.idx)); G = np.zeros((len(self.idx), len(self.idx))) if check_ortho else None
-        for a in range(0, len(pts), chunk):
-            B = raw(name, n, pts[a:a + chunk]); w = wt[a:a + chunk]
-            sq += (B * B * w[:, None]).sum(0); T += (B * w[:, None]).sum(0)
-            if check_ortho:
-                G += B.T @ (B * w[:, None])
+        if name in BOX and not check_ortho:
+            # the reference rule is a tensor grid and the basis a product of Legendre polynomials, so the sums over the grid factorise into one-dimensional sums: sum_g w_g phi_k(g)^2 = prod_c s2[k_c] and sum_g w_g phi_k(g) = prod_c s1[k_c] (same values up to rounding, without the points x basis matrix)
+            g1, w1 = np.polynomial.legendre.leggauss(n + 4)
+            L1 = np.stack(legendre(n, g1))
+            s2 = (L1 * L1 * w1).sum(1)
+            s1 = (L1 * w1).sum(1)
+            Tidx = cached_indices(name, n)[1]
+            sq = np.prod(s2[Tidx], axis=1)
+            T = np.prod(s1[Tidx], axis=1)
+        else:
+            for a in range(0, len(pts), chunk):
+                B = raw(name, n, pts[a:a + chunk]); w = wt[a:a + chunk]
+                sq += (B * B * w[:, None]).sum(0); T += (B * w[:, None]).sum(0)
+                if check_ortho:
+                    G += B.T @ (B * w[:, None])
         self.scale = 1 / np.sqrt(sq)
         self.T = T * self.scale
         self.ortho = np.abs(G * self.scale[:, None] * self.scale[None, :] - np.eye(len(self.idx))).max() if check_ortho else float("nan")
@@ -110,8 +142,36 @@ class Basis:
 
 def residual(B, X, W, sym=False):
     """Moment residual sum_i w_i phi_k(x_i) - T_k."""
-    Phi = B(X)
-    r = Phi.T @ W - B.T
+    K = len(B.idx)
+    if B.name in BOX and len(X) * K > 8_000_000 and X.shape[1] in (2, 3) and not np.iscomplexobj(X):
+        # large box rule: the moments are sums of products of one-dimensional Legendre values, so they are computed as matrix products over the (n+1)^d array of moments
+        # (about 1e10 operations for the cube at degree 71 instead of building the 1e9 x 3 entries of the points x basis matrix) and then picked by multi-index
+        n = B.n
+        Ls = [np.stack(legendre(n, X[:, c])) for c in range(X.shape[1])]
+        step = 4000
+        R = 0
+        for a in range(0, len(X), step):
+            sl = slice(a, a + step)
+            if X.shape[1] == 3:
+                A = (Ls[0][:, None, sl] * Ls[1][None, :, sl]).reshape((n + 1) ** 2, -1)
+                R = R + A @ (Ls[2][:, sl] * W[sl]).T
+            else:
+                R = R + Ls[0][:, sl] @ (Ls[1][:, sl] * W[sl]).T
+        T = cached_indices(B.name, n)[1]
+        if X.shape[1] == 3:
+            m = R.reshape(n + 1, n + 1, n + 1)[T[:, 0], T[:, 1], T[:, 2]]
+        else:
+            m = R[T[:, 0], T[:, 1]]
+        r = m * B.scale - B.T
+        return r[B.parity == 0] if sym else r
+    # blocks of points: the matrix (points x basis) of a large rule takes many GB (cube degree 71: 15,871 x 64,824 doubles = 8 GB); a rule that fits into one block is evaluated as before
+    block = max(1, 8_000_000 // max(1, K))
+    if len(X) <= block:
+        r = B(X).T @ W - B.T
+    else:
+        r = -B.T.copy()
+        for a in range(0, len(X), block):
+            r += B(X[a:a + block]).T @ W[a:a + block]
     return r[B.parity == 0] if sym else r
 
 
