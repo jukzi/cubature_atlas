@@ -531,7 +531,9 @@
     "ideaTetCvA": "81bbe98434d0e371",
     "ideaCapShTetA": "ff2fb5ebaa058643",
     "ideaLegRowOdd": "224d82fa97554ed6",
-    "ideaLegRowEven": "627b0f5e9dc39711"
+    "ideaLegRowEven": "627b0f5e9dc39711",
+    "ideaLegShellN": "ce7de3ad8ead07f8",
+    "ideaLegCentre": "062e996945cdcad7"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1087,5 +1089,7 @@
   "ideaTetCvA": "Tetraeder im Winkelraum",
   "ideaCapShTetA": "Dieselben Knoten im Winkelraum: s = √λ auf der 3-Sphäre, projiziert wie in Abbildung A2 (ziehen zum Drehen)",
   "ideaLegRowOdd": "Knoten in den Reihen 1, 3, 5, … (mit den Ecken)",
-  "ideaLegRowEven": "Knoten in den Reihen 2, 4, …"
+  "ideaLegRowEven": "Knoten in den Reihen 2, 4, …",
+  "ideaLegShellN": "Schale {k}: {N} Punkte, {s} je Seite",
+  "ideaLegCentre": "Mitte: 1 Punkt"
 }
