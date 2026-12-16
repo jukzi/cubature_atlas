@@ -2474,9 +2474,10 @@ function theoWeight(r,dom,p){var d=DOM[dom],dim=d.dim,n=r.pts.length;if(!n)retur
   var lam=baryOf(dom,p),pr=1;for(var i=0;i<lam.length;i++){if(lam[i]<0)return null;pr*=lam[i];}
   var c=dim===2?4*Math.PI:(dim===3?6*Math.PI*Math.PI:null);if(c===null)return undefined;
   return r._wsum*c*Math.sqrt(pr)/n;}
+/* the formula of theoWeight in plain words, shown in front of its value (W = sum of the weights, N = node count) */
 function theoFormula(dom){var d=DOM[dom];
-  if(d.box)return '∝ '+['x','y','z'].slice(0,d.dim).map(function(v){return '√(1−'+v+'<sup>2</sup>)';}).join('·');
-  return '∝ √('+[0,1,2,3].slice(0,d.dim+1).map(function(i){return 'λ<sub>'+i+'</sub>';}).join('')+')';}
+  if(d.box)return 'W·'+(d.dim===1?'π/2':'(π/2)<sup>'+d.dim+'</sup>')+'·'+['x','y','z'].slice(0,d.dim).map(function(v){return '√(1−'+v+'<sup>2</sup>)';}).join('·')+'/N';
+  return 'W·'+(d.dim===2?'4π':'6π<sup>2</sup>')+'·√('+[0,1,2,3].slice(0,d.dim+1).map(function(i){return 'λ<sub>'+i+'</sub>';}).join('')+')/N';}
 function renderTip(r,dom,hi,orb){if(!ntip)return;
   var key=LANG+'|'+dom+'|'+(r.id||r.n)+'|'+hi+'|'+(hov.pin?1:0);
   if(ntip._k===key&&ntip.style.display!=='none')return;
@@ -2491,7 +2492,7 @@ function renderTip(r,dom,hi,orb){if(!ntip)return;
   if(lam)h+='<div><span class="ntk">λ = </span>('+lam.map(fmtCoord).join(LANG==='de'?'; ':', ')+')</div>';
   h+='<div><span class="ntk">w = </span>'+fmtWeight(w)+'</div>';
   var wt=theoWeight(r,dom,p);
-  if(wt!==undefined){h+='<div><span class="ntk">w<sub>'+t('tipTheo')+'</sub> = </span>'+(wt===null?'—':fmtWeight(wt))+' <span class="ntk">'+theoFormula(dom)+'</span></div>';
+  if(wt!==undefined){h+='<div><span class="ntk">w<sub>'+t('tipTheo')+'</sub> = '+theoFormula(dom)+' = </span>'+(wt===null?'—':fmtWeight(wt))+'</div>';
     if(wt)h+='<div><span class="ntk">w/w<sub>'+t('tipTheo')+'</sub> = </span>'+dec(w/wt,4)+'</div>';}
   ntip.innerHTML=h;ntip.classList.toggle('pinned',hov.pin);ntip.style.display='block';ntip._k=key;}
 function placeTip(q,canvas){if(!ntip||!q||ntip.style.display==='none')return;
