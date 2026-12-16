@@ -77,8 +77,9 @@ STORED_FAST = os.environ.get("VR_STORED_FAST", "1") == "1"
 STORED_TILE_PAIRS = 65_536
 # Rows per block in the matrix products of the Krawczyk test (memory: a few arrays of block size x number of equations).
 ROW_BLOCK = int(os.environ.get("VR_ROW_BLOCK", "512"))
-# Largest system (equations x unknowns) the existence proof is attempted for.
-MAX_SYSTEM = float(os.environ.get("VR_MAX_SYSTEM", "1e8"))
+# Largest system (equations x unknowns) the existence proof is attempted for. Memory grows about linearly:
+# cube 71/15871 (sym6, 10590 x 10593 = 1.12e8) is proven in 8.5 minutes with a peak of 4 GB.
+MAX_SYSTEM = float(os.environ.get("VR_MAX_SYSTEM", "1.5e8"))
 INF = np.inf
 
 
