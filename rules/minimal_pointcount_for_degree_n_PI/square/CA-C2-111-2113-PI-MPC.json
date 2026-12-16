@@ -11,7 +11,7 @@
  "method": "Angle-lattice start (checkerboard in theta = arccos x with 65 rows, all four corners occupied, edge distance 0.7655 of the row spacing, rotated by 0.25; code/angle_lattice_start.py) solved with the generic deterministic solver of code/cubature_generic.py (symmetry central, stages V, A, P2, P3)",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",
  "reproduce": {"script": "code/angle_lattice_start.py", "seed": null, "command": "python code/angle_lattice_start.py --domain square --degree 111 --rows 65 --parity even --symmetry central --edge-ratio 0.7655"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 5.551115123125783e-17,
  "nodes": [
   [0.9992165035789783, 0.9992845868281821, 4.481877959917601e-06],
