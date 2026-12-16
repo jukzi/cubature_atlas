@@ -527,7 +527,11 @@
     "ideaTabPct": "439783d941f9a7de",
     "ideaLegPlOdd": "7a8fe6eab5eb2dfa",
     "ideaLegPlEven": "cffd0b82d579589b",
-    "ideasIntroInt": "b618a0aec4ddc7fb"
+    "ideasIntroInt": "b618a0aec4ddc7fb",
+    "ideaTetCvA": "81bbe98434d0e371",
+    "ideaCapShTetA": "ff2fb5ebaa058643",
+    "ideaLegRowOdd": "224d82fa97554ed6",
+    "ideaLegRowEven": "627b0f5e9dc39711"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1079,5 +1083,9 @@
   "ideaTabPct": "Differenz in %",
   "ideaLegPlOdd": "Knoten in den Ebenen 1, 3, 5, … (grobes Gitter mit den Ecken)",
   "ideaLegPlEven": "Knoten in den Ebenen 2, 4, … (Mittelpunkte seiner Würfel)",
-  "ideasIntroInt": "<p>Auf dem Intervall muss kein Gleichungssystem numerisch gelöst werden: Die besten Regeln, die Gauß-Regeln, sind exakt bekannt. Das Intervall zeigt, wo ihre Knoten liegen, und daraus folgen die ersten wichtigen Ideen für die anderen Gebiete:</p>"
+  "ideasIntroInt": "<p>Auf dem Intervall muss kein Gleichungssystem numerisch gelöst werden: Die besten Regeln, die Gauß-Regeln, sind exakt bekannt. Das Intervall zeigt, wo ihre Knoten liegen, und daraus folgen die ersten wichtigen Ideen für die anderen Gebiete:</p>",
+  "ideaTetCvA": "Tetraeder im Winkelraum",
+  "ideaCapShTetA": "Dieselben Knoten im Winkelraum: s = √λ auf der 3-Sphäre, projiziert wie in Abbildung A2 (ziehen zum Drehen)",
+  "ideaLegRowOdd": "Knoten in den Reihen 1, 3, 5, … (mit den Ecken)",
+  "ideaLegRowEven": "Knoten in den Reihen 2, 4, …"
 }
