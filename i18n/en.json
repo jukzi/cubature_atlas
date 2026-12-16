@@ -532,7 +532,7 @@
   "idea_tri5_h": "Why the start should be turned slightly",
   "idea_tri5": "<p>The shells with nodes in the corners are symmetric about the three mirror lines of the triangle (top row). A solver that improves the start step by step keeps this symmetry: the corrections are computed from the start, and a mirror-symmetric start only produces mirror-symmetric corrections. In a mirror-symmetric rule many nodes have to lie on the mirror lines or come in groups of six, so there are fewer free unknowns, and often too few for the equations. Many of the best rules are only symmetric under the turns by 120°.</p><p>Moving the nodes of every shell a little along the shell (second row, slider) breaks the mirrors but keeps the turns. From such a start the solver can reach a solution that is only symmetric under turns.</p>",
   "idea_tri6_h": "Other fillings, the same aim",
-  "idea_tri6": "<p>Instead of nested shells one can keep only a few <b>regular rings</b> along the edges and fill the middle with further nodes, for example with a hexagonal lattice and its dual honeycomb in a disk around the centre, with just as many nodes as needed. All variants aim at the same thing: an even spread of nodes over the octant that still satisfies all equations.</p>",
+  "idea_tri6": "<p>Instead of removing nodes afterwards, one can also start with just as many nodes as needed: keep only a few <b>regular rings</b> along the edges and fill the middle with further nodes, for example with a hexagonal lattice and its dual honeycomb in a disk around the centre, with just as many nodes as needed. All variants aim at the same thing: an even spread of nodes over the octant that still satisfies all equations.</p>",
   "idea_sq4_h": "Why the start has to be turned",
   "idea_sq4": "<p>The perfect lattice has all 8 symmetries of the square: 4 turns and 4 mirrors (first row, dashed lines). A solver that improves the start step by step keeps the symmetry of its start, because a symmetric start only produces symmetric corrections. With all 8 symmetries there are often too few free unknowns: for the lattice of degree 25 with 113 nodes, 48 unknowns face 49 equations, and the solver stops at a residual of about 10<sup>−2</sup>. At degree 101 it is 675 unknowns against 676 equations. Only at a few degrees is there a fully symmetric solution near the lattice (37 with 265 nodes, 75 with 1013).</p><p>Turned slightly about the centre (second row), the start loses its mirrors and keeps only the half turn. From there the solver finds a rule of degree 25 with 113 nodes at once (third row). How far to turn depends on the degree: here a quarter of the edge distance; at degree 111 already a hundredth was enough.</p>",
   "idea_tet4_h": "Why the start should be turned slightly",
@@ -549,5 +549,6 @@
   "ideaMain4": "Remove excess points",
   "ideaTabPct": "difference in %",
   "ideaLegPlOdd": "nodes in the planes 1, 3, 5, … (coarse grid with the corners)",
-  "ideaLegPlEven": "nodes in the planes 2, 4, … (centres of its cubes)"
+  "ideaLegPlEven": "nodes in the planes 2, 4, … (centres of its cubes)",
+  "ideasIntroInt": "<p>On the interval no system of equations has to be solved numerically: the best rules, the Gauss rules, are known exactly. What the interval shows is where their nodes lie, and from that come the first main ideas for the other domains:</p>"
 }

@@ -510,7 +510,7 @@
     "idea_tri5_h": "bd5f9ed83be9ec7e",
     "idea_tri5": "b8d5b2b31181fc6f",
     "idea_tri6_h": "0b29efe8f963c54a",
-    "idea_tri6": "d0c6b3f4d3e717c9",
+    "idea_tri6": "489bb33db4c7d766",
     "idea_sq4_h": "93d29b3b6217aaee",
     "idea_sq4": "312a553008f7f6e9",
     "idea_tet4_h": "bd5f9ed83be9ec7e",
@@ -527,7 +527,8 @@
     "ideaMain4": "084d3ddfff96cf47",
     "ideaTabPct": "439783d941f9a7de",
     "ideaLegPlOdd": "7a8fe6eab5eb2dfa",
-    "ideaLegPlEven": "cffd0b82d579589b"
+    "ideaLegPlEven": "cffd0b82d579589b",
+    "ideasIntroInt": "b618a0aec4ddc7fb"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1062,7 +1063,7 @@
   "idea_tri5_h": "Warum der Start leicht gedreht werden sollte",
   "idea_tri5": "<p>Die Schalen mit Knoten in den Ecken sind symmetrisch zu den drei Spiegelachsen des Dreiecks (obere Zeile). Ein Löser, der den Start Schritt für Schritt verbessert, behält diese Symmetrie: Die Korrekturen werden aus dem Start berechnet, und ein spiegelsymmetrischer Start erzeugt nur spiegelsymmetrische Korrekturen. In einer spiegelsymmetrischen Regel müssen viele Knoten auf den Spiegelachsen liegen oder in Sechsergruppen auftreten, es gibt also weniger freie Unbekannte, oft zu wenige für die Gleichungen. Viele der besten Regeln sind nur unter den Drehungen um 120° symmetrisch.</p><p>Verschiebt man die Knoten jeder Schale ein wenig entlang der Schale (zweite Zeile, Regler), sind die Spiegel gebrochen, die Drehungen bleiben. Von so einem Start aus kann der Löser eine Lösung erreichen, die nur unter Drehungen symmetrisch ist.</p>",
   "idea_tri6_h": "Andere Füllungen, dasselbe Ziel",
-  "idea_tri6": "<p>Statt geschachtelter Schalen kann man auch nur wenige <b>regelmäßige Ringe</b> entlang der Kanten behalten und die Mitte mit weiteren Knoten füllen, zum Beispiel mit einem Sechseckgitter und seiner dualen Wabe in einer Scheibe um die Mitte, mit genau so vielen Knoten wie nötig. Alle Varianten zielen auf dasselbe: eine gleichmäßige Verteilung der Knoten über den Oktanten, die trotzdem alle Gleichungen erfüllt.</p>",
+  "idea_tri6": "<p>Statt nachträglich Knoten zu entfernen, kann man auch gleich mit so vielen Knoten starten wie nötig: Man behält nur wenige <b>regelmäßige Ringe</b> entlang der Kanten und füllt die Mitte mit weiteren Knoten, zum Beispiel mit einem Sechseckgitter und seiner dualen Wabe in einer Scheibe um die Mitte, mit genau so vielen Knoten wie nötig. Alle Varianten zielen auf dasselbe: eine gleichmäßige Verteilung der Knoten über den Oktanten, die trotzdem alle Gleichungen erfüllt.</p>",
   "idea_sq4_h": "Warum der Start gedreht werden muss",
   "idea_sq4": "<p>Das perfekte Gitter hat alle 8 Symmetrien des Quadrats: 4 Drehungen und 4 Spiegelungen (erste Zeile, gestrichelte Linien). Ein Löser, der den Start Schritt für Schritt verbessert, behält die Symmetrie seines Starts, weil ein symmetrischer Start nur symmetrische Korrekturen erzeugt. Mit allen 8 Symmetrien gibt es oft zu wenige freie Unbekannte: Beim Gitter für Grad 25 mit 113 Knoten stehen 48 Unbekannte 49 Gleichungen gegenüber, und der Löser bleibt bei einem Residuum von etwa 10<sup>−2</sup> stehen. Bei Grad 101 sind es 675 Unbekannte gegen 676 Gleichungen. Nur bei wenigen Graden gibt es eine voll symmetrische Lösung nahe am Gitter (37 mit 265 Knoten, 75 mit 1013).</p><p>Leicht um die Mitte gedreht (zweite Zeile), verliert der Start seine Spiegel und behält nur die halbe Drehung. Von dort findet der Löser sofort eine Regel für Grad 25 mit 113 Knoten (dritte Zeile). Wie weit man drehen muss, hängt vom Grad ab: hier um ein Viertel des Randabstands; bei Grad 111 reichte schon ein Hundertstel.</p>",
   "idea_tet4_h": "Warum der Start leicht gedreht werden sollte",
@@ -1079,5 +1080,6 @@
   "ideaMain4": "Überzählige Punkte entfernen",
   "ideaTabPct": "Differenz in %",
   "ideaLegPlOdd": "Knoten in den Ebenen 1, 3, 5, … (grobes Gitter mit den Ecken)",
-  "ideaLegPlEven": "Knoten in den Ebenen 2, 4, … (Mittelpunkte seiner Würfel)"
+  "ideaLegPlEven": "Knoten in den Ebenen 2, 4, … (Mittelpunkte seiner Würfel)",
+  "ideasIntroInt": "<p>Auf dem Intervall muss kein Gleichungssystem numerisch gelöst werden: Die besten Regeln, die Gauß-Regeln, sind exakt bekannt. Das Intervall zeigt, wo ihre Knoten liegen, und daraus folgen die ersten wichtigen Ideen für die anderen Gebiete:</p>"
 }
