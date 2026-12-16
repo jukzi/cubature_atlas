@@ -15,7 +15,7 @@
   "seed": 0,
   "command": "python code_gpu/cube_cheb_s6_gpu.py --degree 71 --nodes 15871 --angle 5 --r0 0.20000000000000001 --steps 180 --win 25 --pnorm 12 --lam0 0.5 --geo-tau 0.050000000000000003 --coords plain --pull-margin 0.0011999999999999999 --pull-steps 45 --out rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-71-15871-PI-MPC.json"
  },
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 3.3306690738754696e-16,
  "nodes": [
   [
