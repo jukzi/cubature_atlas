@@ -355,7 +355,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .idsw-arrow::after{content:"";position:absolute;right:-2px;top:-5px;border-left:6px solid var(--c);border-top:4px solid transparent;border-bottom:4px solid transparent}
 .idsw-angle{color:var(--c)}
 .idsw-angle svg{display:block;width:14px;height:14px}
-.idtabw{max-height:360px;overflow:auto;margin-top:8px;display:inline-block;max-width:100%}
+.idtabw{max-height:none;overflow:visible;margin-top:8px;display:inline-block;max-width:100%}
 .idtab{width:auto;min-width:0}
 .idbox{display:inline-block;max-width:100%}
 .idtry{margin:18px 0 8px}
@@ -1751,6 +1751,15 @@ function idOct3D(ctx,R,cx,cy,r,C){var P=function(s){return idProj(R,s,cx,cy,r);}
   var ph=0.12;[0,1,2].forEach(function(k){var at=function(r,al){var s=[0,0,0];s[k]=Math.cos(r);s[(k+1)%3]=Math.sin(r)*Math.cos(al);s[(k+2)%3]=Math.sin(r)*Math.sin(al);return P(s);},Q=[];
     for(i=0;i<=16;i++)Q.push(at(ph,Math.PI/2*i/16));idPoly(ctx,Q,C.ink,1.5);var q=at(ph/2,Math.PI/4);idDot(ctx,q.x,q.y,2.2,C.ink);});
   idText(ctx,'λ₁ = 1',P([1,0,0]).x,P([1,0,0]).y+16,C.muted,'center',11);idText(ctx,'λ₂ = 1',P([0,1,0]).x,P([0,1,0]).y+16,C.muted,'center',11);idText(ctx,'λ₃ = 1',P([0,0,1]).x+8,P([0,0,1]).y-6,C.muted,'left',11);}
+/* the whole sphere, greyed out (only in the first triangle figure, to show what the octant is a piece of):
+   its outline and a few great circles, the back halves dashed */
+function idSphere(ctx,R,cx,cy,r,C){var col=syRGBA(C.muted,.45);ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,6.2832);ctx.fillStyle=syRGBA(C.muted,.07);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
+  var circ=function(u,v){var fr=[],bk=[],i;for(i=0;i<=96;i++){var a=2*Math.PI*i/96,p=[0,1,2].map(function(k){return Math.cos(a)*u[k]+Math.sin(a)*v[k];}),q=idProj(R,p,cx,cy,r);(q.z>=0?fr:bk).push(q);}
+    idPolyPts(ctx,fr,col,1,null);idPolyPts(ctx,bk,syRGBA(C.muted,.25),1,[3,3]);};
+  circ([1,0,0],[0,1,0]);circ([1,0,0],[0,0,1]);circ([0,1,0],[0,0,1]);}
+/* points as separate dots of a polyline, broken where neighbours are far apart (front/back split) */
+function idPolyPts(ctx,P,col,w,dash){if(P.length<2)return;ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;if(dash)ctx.setLineDash(dash);ctx.beginPath();
+  P.forEach(function(p,i){if(i&&Math.hypot(p.x-P[i-1].x,p.y-P[i-1].y)<20)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();ctx.restore();}
 /* points on the octant: front side (facing the viewer) full colour, back side faint */
 function idOctPts(ctx,R,cx,cy,r,list){list.map(function(o){var p=idProj(R,o.s,cx,cy,r);p.c=o.c;p.r=o.r;p.f=dot3(o.s,R[2])>0;return p;}).sort(function(a,b){return a.z-b.z;})
   .forEach(function(p){idDot(ctx,p.x,p.y,p.f?p.r:p.r*0.7,p.f?p.c:syRGBA(p.c,.25));});}
@@ -1799,8 +1808,8 @@ function idFigInterval(){var fig={m:6,cv:idCv(t('ideaIntCvX')),cv2:idAng(idCv(t(
 /* triangle 1: the triangle and its sphere octant (3D), a pointer shows where a point goes */
 function idFigTriOctant(){var fig={cv:idCv(t('ideaTriCv1')),cv2:idAng(idCv(t('ideaTriCv1b'))),q:[1/3,1/3,1/3],wt:true,R:idOctView()},info=document.createElement('p');info.className='sub idinfo';
   fig.draw=function(){var W=idW(),H=W,C=syColors(),S=W*0.82,x0=W*0.1,y0=H*0.9;
-    var c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),cx=W/2,cy=H*0.6,r=W*0.5;
-    idPoly(c1,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);idOct3D(c2,fig.R,cx,cy,r,C);
+    var c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),cx=W/2,cy=H*0.52,r=W*0.4;
+    idPoly(c1,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);idSphere(c2,fig.R,cx,cy,r,C);idOct3D(c2,fig.R,cx,cy,r,C);
     /* an even grid of the octant (nested shells with spacing 1/12 of the edge): uniform on the sphere, crowded at the edges of the triangle */
     var sh=idTriShells(22,0.75,0.96,0),list=[];
     sh.forEach(function(ring){ring.forEach(function(s){var wv=s[0]*s[1]*s[2]*3*Math.sqrt(3),rr=fig.wt?1+3*Math.sqrt(wv):2.3,p=idTri(s,x0,y0,S);idDot(c1,p.x,p.y,rr,syRGBA(C.acc,.8));list.push({s:s,r:rr,c:C.acc});});});
