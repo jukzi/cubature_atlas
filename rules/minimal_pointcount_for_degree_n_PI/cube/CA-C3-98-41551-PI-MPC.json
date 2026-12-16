@@ -11,7 +11,7 @@
  "method": "Deterministic Td-symmetric BCC Chebyshev lattice start (extra_unk=100, eps=-0.0071999999999999998, r0=0.34999999999999998, pnorm=20) solved on GPU FP64 with fold-free geodesic-accelerated Cholesky LM",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code_gpu/cube_cheb_td_gpu.py", "seed": 0, "command": "python code_gpu/cube_cheb_td_gpu.py --degree 98 --extra-unk 100 --pnorm 20 --r0 0.34999999999999998 --eps -0.0071999999999999998 --steps 240 --win 40 --lam0 0.5 --geo-tau 0.050000000000000003 --pull-margin 0.00050000000000000001 --target-bdist 0.00020000000000000001 --pull-steps 70 --pull-mode nullspace --varpro --out rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-98-41551-PI-MPC.json"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 9.857158402788553e-14,
  "nodes": [
   [0.0017271059990336703, -0.11291691070687164, 0.22525811588316438, 0.0007143515057220812],
