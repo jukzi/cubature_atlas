@@ -11,7 +11,7 @@
  "method": "Start of nested triangles (rings at distance (0.75 + 0.96 k) pi / (n + 2) from the boundary) outside and a C3 symmetric hexagonal lattice inside, in square-root barycentric angle space; one solve with code/cubature_generic.py (variable projection, geodesic LM, boundary penalty), followed by a deterministic nullspace pull to move the outer nodes inward",
  "author": "OpenAI Codex (AI-assisted)",
  "reproduce": {"script": "code/triangle_ring_lattice_start.py", "seed": null, "command": "git worktree add --detach /tmp/triangle113-reproduce b98e3a9f9d77a9f79e2c0814a8d4faa207349e70 && cd /tmp/triangle113-reproduce && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/triangle_ring_lattice_start.py --degree 113 --extra 3 --first-row 0.75 --spacing 0.96 --inner-fraction 0.6 --out /tmp/triangle113-reproduced.json && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/pull_triangle_inward.py /tmp/triangle113-reproduced.json --symmetry chiral --out-prefix /tmp/triangle113-pull --steps 3 && cp /tmp/triangle113-pull-1.json /tmp/triangle113-final.json"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 3.3306690738754696e-16,
  "nodes": [
   [0.9991689171367408, 0.00040785298632891177, 1.1360049784675506e-06],
