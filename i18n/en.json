@@ -546,5 +546,7 @@
   "ideaMain2": "Spread the points as evenly as possible",
   "ideaMain3": "Force the start points to be unsymmetric",
   "ideaMain4": "Remove excess points",
-  "ideaTabPct": "difference in %"
+  "ideaTabPct": "difference in %",
+  "ideaLegPlOdd": "nodes in the planes 1, 3, 5, … (coarse grid with the corners)",
+  "ideaLegPlEven": "nodes in the planes 2, 4, … (centres of its cubes)"
 }
