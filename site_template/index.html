@@ -338,6 +338,8 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .idinfo{font-size:13px;margin:4px 0 0;max-width:85ch}
 .idpanel{margin:0;display:flex;flex-direction:column;gap:4px;max-width:100%}
 .idpanel figcaption{font-size:12.5px;color:var(--muted);max-width:420px}
+.idpair{margin:0 0 14px}
+.idpair>figcaption{font-size:13px;margin-top:2px;max-width:860px}
 .idleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;margin:8px 0 2px}
 .idleg span{display:inline-flex;align-items:center;gap:6px}
 .idsw{display:inline-block;flex:none;width:14px;height:14px;position:relative}
@@ -1767,7 +1769,6 @@ function idCv(label){var cv=document.createElement('canvas');cv.className='symcv
 /* a canvas with its own caption below it */
 function idPanel(cv,cap){var f=document.createElement('figure');f.className='idpanel';var c=document.createElement('figcaption');c.textContent=cap;f.append(idBox(cv),c);return f;}
 function idW(){var w=$('#ideen').clientWidth||900;return Math.max(240,Math.min(420,Math.floor((w-80)/2)));}
-function idW3(){var w=$('#ideen').clientWidth||900;return Math.max(220,Math.min(330,Math.floor((w-100)/3)));}
 function idF2(v){return dec(v,2);}
 /* ---- the figures ---- */
 /* interval: Gauss nodes as the shadows of equally spaced points on the half circle */
@@ -1874,59 +1875,64 @@ function idLatTable(dom){var d2=dom==='square',tb=document.createElement('table'
   for(var R=3;R<=(d2?81:45);R+=2){var N=idLatN(d2?2:3,R,'even'),n=idDegFor(dom,N);if(!n||n<9)continue;var b=idBest(dom,n);
     hd+='<tr><td>'+R+'</td><td>'+n+'</td><td>'+fmt(N)+'</td><td>'+idFmtN(b)+'</td>'+idDiffCells(N,b)+'</tr>';}
   tb.innerHTML=hd+'</tbody>';var w=document.createElement('div');w.className='tablewrap idtabw';w.append(tb);return w;}
-/* square, stored example: removing nodes (angle coordinates) */
-function idSqPanels(n){var out=[];for(var i=0;i<n;i++)out.push({cv:idCv('')});return out;}
+/* example rows: the domain on the left, the angle view on the right, a caption below; the rows stand below each other */
+function idPair(cvL,capL,cvR,capR,cap){var f=document.createElement('figure');f.className='idpair';var row=document.createElement('div');row.className='idrow';
+  row.append(idPanel(cvL,capL),idPanel(cvR,capR));var c=document.createElement('figcaption');c.textContent=cap;f.append(row,c);return f;}
+/* square: frame and the maps of angle points (theta, phi) to the angle square and to the square x = cos theta */
 function idSqFrame(ctx,W,C){var m=W*0.06,S=W-2*m;idPoly(ctx,[{x:m,y:m},{x:m+S,y:m},{x:m+S,y:m+S},{x:m,y:m+S}],C.ink,1.4,true);return function(p){return {x:m+S*p[0]/Math.PI,y:m+S*(1-p[1]/Math.PI)};};}
+function idSqFrameX(ctx,W,C){var m=W*0.06,S=W-2*m;idPoly(ctx,[{x:m,y:m},{x:m+S,y:m},{x:m+S,y:m+S},{x:m,y:m+S}],C.ink,1.4,true);return function(p){return {x:m+S*(1+Math.cos(p[0]))/2,y:m+S*(1-Math.cos(p[1]))/2};};}
 function idWR(p,wt){return wt?1+2.6*Math.sqrt(Math.max(0,Math.sin(p[0])*Math.sin(p[1]))):2.2;}
-function idFigSqRemove(){var ex=ID_EX&&ID_EX.rm,P=idSqPanels(2);if(!ex)return {nodes:[],figs:[]};
-  var fig={cv:P[0].cv,draw:function(){var W=idW(),C=syColors(),c1=idCanvas(P[0],W,W),c2=idCanvas(P[1],W,W),T1=idSqFrame(c1,W,C),T2=idSqFrame(c2,W,C);
-    ex.start.forEach(function(p){var q=T1(p);idDot(c1,q.x,q.y,idWR(p,true),C.acc);});ex.removed.forEach(function(p){var q=T1(p);idCross(c1,q.x,q.y,6,C.img);});
-    ex.start.forEach(function(p){var q=T2(p);idDot(c2,q.x,q.y,2,syRGBA(C.acc,.35));});
-    ex.sol.forEach(function(q,i){idArrow(c2,T2(ex.start[i]),T2(q),C.ink);});
-    ex.sol.forEach(function(p){var q=T2(p);idDot(c2,q.x,q.y,idWR(p,true),C.img);});}};
-  var row=document.createElement('div');row.className='idrow';
-  row.append(idPanel(P[0].cv,t('ideaCapRm1').replace('{N}',ex.start.length+ex.removed.length).replace('{R}',ex.R)),idPanel(P[1].cv,t('ideaCapRm2').replace('{N}',ex.sol.length).replace('{n}',ex.deg)));
+/* one square row: both canvases get the same content, mapped by T (angle square) or X (square) */
+function idSqRow(cvs,W,C,paint){[0,1].forEach(function(k){var ctx=idCanvas({cv:cvs[k]},W,W),T=k?idSqFrame(ctx,W,C):idSqFrameX(ctx,W,C);paint(ctx,T);});}
+var ID_SQMIR=[[[0,0],[Math.PI,Math.PI]],[[0,Math.PI],[Math.PI,0]],[[Math.PI/2,0],[Math.PI/2,Math.PI]],[[0,Math.PI/2],[Math.PI,Math.PI/2]]];
+/* square, stored example: removing nodes */
+function idFigSqRemove(){var ex=ID_EX&&ID_EX.rm;if(!ex)return {nodes:[],figs:[]};var A=[idCv(''),idCv('')],B=[idCv(''),idCv('')];
+  var fig={cv:A[0],draw:function(){var W=idW(),C=syColors();
+    idSqRow(A,W,C,function(c,T){ex.start.forEach(function(p){var q=T(p);idDot(c,q.x,q.y,idWR(p,true),C.acc);});ex.removed.forEach(function(p){var q=T(p);idCross(c,q.x,q.y,6,C.img);});});
+    idSqRow(B,W,C,function(c,T){ex.start.forEach(function(p){var q=T(p);idDot(c,q.x,q.y,2,syRGBA(C.acc,.35));});
+      ex.sol.forEach(function(q,i){idArrow(c,T(ex.start[i]),T(q),C.ink);});ex.sol.forEach(function(p){var q=T(p);idDot(c,q.x,q.y,idWR(p,true),C.img);});});}};
+  var X=t('ideaCapSqX'),Y=t('ideaCapSqA');
   var leg=idLegend([['var(--accent)',t('ideaLegStart'),'dot'],['var(--s-out)',t('ideaLegRemoved'),'cross'],['var(--s-out)',t('ideaLegSol'),'dot'],['var(--ink)',t('ideaLegMove'),'arrow']]);
-  return {nodes:[row,leg],figs:[fig]};}
+  return {nodes:[idPair(A[0],X,A[1],Y,t('ideaCapRm1').replace('{N}',ex.start.length+ex.removed.length).replace('{R}',ex.R)),idPair(B[0],X,B[1],Y,t('ideaCapRm2').replace('{N}',ex.sol.length).replace('{n}',ex.deg)),leg],figs:[fig]};}
 /* square, stored example: unturned lattice with its mirrors, the slightly turned start, and the solution */
-function idFigSqTurn(){var ex=ID_EX&&ID_EX.turn,P=idSqPanels(3);if(!ex)return {nodes:[],figs:[]};
-  var fig={cv:P[0].cv,draw:function(){var W=idW3(),C=syColors(),c=P.map(function(p){return idCanvas(p,W,W);}),T=c.map(function(x){return idSqFrame(x,W,C);});
-    var mir=[[[0,0],[Math.PI,Math.PI]],[[0,Math.PI],[Math.PI,0]],[[Math.PI/2,0],[Math.PI/2,Math.PI]],[[0,Math.PI/2],[Math.PI,Math.PI/2]]];
-    mir.forEach(function(l){idPoly(c[0],[T[0](l[0]),T[0](l[1])],C.mir,1.4,false,[5,4]);});
-    ex.lat.forEach(function(p){var q=T[0](p);idDot(c[0],q.x,q.y,idWR(p,true),C.acc);});
-    ex.lat.forEach(function(p){var q=T[1](p);idDot(c[1],q.x,q.y,1.8,syRGBA(C.muted,.5));});ex.start.forEach(function(p){var q=T[1](p);idDot(c[1],q.x,q.y,idWR(p,true),C.acc);});
-    ex.start.forEach(function(p){var q=T[2](p);idDot(c[2],q.x,q.y,1.8,syRGBA(C.acc,.35));});
-    ex.sol.forEach(function(q,i){idArrow(c[2],T[2](ex.start[i]),T[2](q),C.ink);});
-    ex.sol.forEach(function(p){var q=T[2](p);idDot(c[2],q.x,q.y,idWR(p,true),C.img);});}};
-  var row=document.createElement('div');row.className='idrow';
-  row.append(idPanel(P[0].cv,t('ideaCapTurn1').replace('{N}',ex.lat.length)),idPanel(P[1].cv,t('ideaCapTurn2')),idPanel(P[2].cv,t('ideaCapTurn3').replace('{n}',ex.deg).replace('{N}',ex.sol.length)));
+function idFigSqTurn(){var ex=ID_EX&&ID_EX.turn;if(!ex)return {nodes:[],figs:[]};var A=[idCv(''),idCv('')],B=[idCv(''),idCv('')],D=[idCv(''),idCv('')];
+  var fig={cv:A[0],draw:function(){var W=idW(),C=syColors();
+    idSqRow(A,W,C,function(c,T){ID_SQMIR.forEach(function(l){idPoly(c,[T(l[0]),T(l[1])],C.mir,1.4,false,[5,4]);});ex.lat.forEach(function(p){var q=T(p);idDot(c,q.x,q.y,idWR(p,true),C.acc);});});
+    idSqRow(B,W,C,function(c,T){ex.lat.forEach(function(p){var q=T(p);idDot(c,q.x,q.y,1.8,syRGBA(C.muted,.5));});ex.start.forEach(function(p){var q=T(p);idDot(c,q.x,q.y,idWR(p,true),C.acc);});});
+    idSqRow(D,W,C,function(c,T){ex.start.forEach(function(p){var q=T(p);idDot(c,q.x,q.y,1.8,syRGBA(C.acc,.35));});
+      ex.sol.forEach(function(q,i){idArrow(c,T(ex.start[i]),T(q),C.ink);});ex.sol.forEach(function(p){var q=T(p);idDot(c,q.x,q.y,idWR(p,true),C.img);});});}};
+  var X=t('ideaCapSqX'),Y=t('ideaCapSqA');
   var leg=idLegend([['var(--s-xg)',t('ideaLegMirror'),'dash'],['var(--accent)',t('ideaLegStart'),'dot'],['color-mix(in srgb, var(--muted) 50%, transparent)',t('ideaLegUnturned'),'dot'],['var(--s-out)',t('ideaLegSol'),'dot'],['var(--ink)',t('ideaLegMove'),'arrow']]);
-  return {nodes:[row,leg],figs:[fig]};}
+  return {nodes:[idPair(A[0],X,A[1],Y,t('ideaCapTurn1').replace('{N}',ex.lat.length)),idPair(B[0],X,B[1],Y,t('ideaCapTurn2')),idPair(D[0],X,D[1],Y,t('ideaCapTurn3').replace('{n}',ex.deg).replace('{N}',ex.sol.length)),leg],figs:[fig]};}
+/* triangle rows: the triangle on the left, the sphere octant (s = sqrt(lambda)) on the right; points given by s */
+function idSOf(p){var l=[Math.max(0,1-p[0]-p[1]),Math.max(0,p[0]),Math.max(0,p[1])],n=Math.sqrt(l[0]+l[1]+l[2]);return l.map(function(v){return Math.sqrt(v)/n;});}
+function idTriRow(cvs,W,C,R,paint){var c1=idCanvas({cv:cvs[0]},W,W),c2=idCanvas({cv:cvs[1]},W,W),S=W*0.82,x0=W*0.1,y0=W*0.9,cx=W/2,cy=W*0.6,r=W*0.5;
+  idPoly(c1,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);idOct3D(c2,R,cx,cy,r,C);
+  paint(c1,function(s){return idTri(s,x0,y0,S);});paint(c2,function(s){return idProj(R,s,cx,cy,r);});}
+/* the three mirror lines (medians; on the octant the arcs s_i = s_j) */
+function idTriMirrors(c,P,C){[[[0,0],[.5,.5]],[[1,0],[0,.5]],[[0,1],[.5,0]]].forEach(function(l){var Q=[];for(var i=0;i<=24;i++){var u=i/24;Q.push(P(idSOf([l[0][0]+u*(l[1][0]-l[0][0]),l[0][1]+u*(l[1][1]-l[0][1])])));}idPoly(c,Q,C.mir,1.3,false,[5,4]);});}
 /* triangle, stored example: a solved shell rule, its orbit with the smallest weight removed, and the new solution */
-function idFigTriRemove(){var ex=ID_EX&&ID_EX.trirm,P=idSqPanels(2);if(!ex)return {nodes:[],figs:[]};
+function idFigTriRemove(){var ex=ID_EX&&ID_EX.trirm;if(!ex)return {nodes:[],figs:[]};var A=[idCv(''),idCv('')],B=[idCv(''),idCv('')];
   var drop={};ex.drop.forEach(function(i){drop[i]=1;});var keep=ex.sol1.filter(function(p,i){return !drop[i];});
   var wr=function(p){return 1+2.8*Math.sqrt(Math.max(0,p[2]/0.012));};
-  var fig={cv:P[0].cv,draw:function(){var W=idW(),C=syColors(),c1=idCanvas(P[0],W,W),c2=idCanvas(P[1],W,W),S=W*0.84,x0=W*0.08,y0=W*0.92;
-    [c1,c2].forEach(function(c){idPoly(c,[idTriXY([0,0],x0,y0,S),idTriXY([1,0],x0,y0,S),idTriXY([0,1],x0,y0,S)],C.ink,1.5,true);});
-    ex.sol1.forEach(function(p,i){var q=idTriXY(p,x0,y0,S);if(drop[i])idCross(c1,q.x,q.y,6,C.img);else idDot(c1,q.x,q.y,wr(p),C.acc);});
-    keep.forEach(function(p){var q=idTriXY(p,x0,y0,S);idDot(c2,q.x,q.y,2,syRGBA(C.acc,.35));});
-    ex.sol2.forEach(function(q,i){idArrow(c2,idTriXY(keep[i],x0,y0,S),idTriXY(q,x0,y0,S),C.ink);});
-    ex.sol2.forEach(function(p){var q=idTriXY(p,x0,y0,S);idDot(c2,q.x,q.y,wr(p),C.img);});}};
-  var row=document.createElement('div');row.className='idrow';
-  row.append(idPanel(P[0].cv,t('ideaCapTriRm1').replace('{N}',ex.sol1.length).replace('{n}',ex.deg)),idPanel(P[1].cv,t('ideaCapTriRm2').replace('{N}',ex.sol2.length).replace('{n}',ex.deg)));
-  var leg=idLegend([['var(--accent)',t('ideaLegRule1'),'dot'],['var(--s-out)',t('ideaLegRemoved'),'cross'],['var(--s-out)',t('ideaLegSol'),'dot'],['var(--ink)',t('ideaLegMove'),'arrow']]);
-  return {nodes:[row,leg],figs:[fig]};}
+  var fig={cv:A[0],R:idOctView(),draw:function(){var W=idW(),C=syColors();
+    idTriRow(A,W,C,fig.R,function(c,P){ex.sol1.forEach(function(p,i){var q=P(idSOf(p));if(drop[i])idCross(c,q.x,q.y,6,C.img);else idDot(c,q.x,q.y,wr(p),C.acc);});});
+    idTriRow(B,W,C,fig.R,function(c,P){keep.forEach(function(p){var q=P(idSOf(p));idDot(c,q.x,q.y,2,syRGBA(C.acc,.35));});
+      ex.sol2.forEach(function(q,i){idArrow(c,P(idSOf(keep[i])),P(idSOf(q)),C.ink);});ex.sol2.forEach(function(p){var q=P(idSOf(p));idDot(c,q.x,q.y,wr(p),C.img);});});}};
+  idDrag(function(){return fig.R;},function(v){fig.R=v;},[A[1],B[1]],function(){fig.draw();});
+  var X=t('ideaCapTri'),Y=t('ideaCapOct');
+  var leg=idLegend([['var(--accent)',t('ideaLegRule1'),'dot'],['var(--s-out)',t('ideaLegRemoved'),'cross'],['var(--s-out)',t('ideaLegSol'),'dot'],['var(--ink)',t('ideaLegMove'),'arrow'],['var(--ink)',t('ideaLegRight'),'angle']]);
+  return {nodes:[idPair(A[0],X,A[1],Y,t('ideaCapTriRm1').replace('{N}',ex.sol1.length).replace('{n}',ex.deg)),idPair(B[0],X,B[1],Y,t('ideaCapTriRm2').replace('{N}',ex.sol2.length).replace('{n}',ex.deg)),leg],figs:[fig]};}
 /* triangle: shells with all mirrors (nodes symmetric about the three mirror lines) and slightly turned along the shells */
-function idFigTriTurn(){var P=idSqPanels(2),fig={rot:0.25,cv:P[0].cv};
-  fig.draw=function(){var W=idW(),C=syColors(),S=W*0.84,x0=W*0.08,y0=W*0.92,c=[idCanvas(P[0],W,W),idCanvas(P[1],W,W)];
-    [0,1].forEach(function(k){var cx=c[k];idPoly(cx,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);
-      /* the three mirror lines of the triangle (in the atlas triangle: the medians) */
-      [[[0,0],[.5,.5]],[[1,0],[0,.5]],[[0,1],[.5,0]]].forEach(function(l){idPoly(cx,[idTriXY(l[0],x0,y0,S),idTriXY(l[1],x0,y0,S)],C.mir,1.3,false,[5,4]);});
-      idTriShells(16,0.75,0.96,k?fig.rot:0).forEach(function(ring,j){ring.forEach(function(s){var p=idTri(s,x0,y0,S);idDot(cx,p.x,p.y,2.6,idShellCol(C,j));});});});};
-  var row=document.createElement('div');row.className='idrow';row.append(idPanel(P[0].cv,t('ideaCapTriT1')),idPanel(P[1].cv,t('ideaCapTriT2')));
+function idFigTriTurn(){var A=[idCv(''),idCv('')],B=[idCv(''),idCv('')],fig={rot:0.25,cv:A[0],R:idOctView()};
+  fig.draw=function(){var W=idW(),C=syColors();
+    [[A,0],[B,fig.rot]].forEach(function(o){var sh=idTriShells(16,0.75,0.96,o[1]);idTriRow(o[0],W,C,fig.R,function(c,P){idTriMirrors(c,P,C);
+      sh.forEach(function(ring,j){ring.forEach(function(s){var q=P(s);idDot(c,q.x,q.y,2.6,idShellCol(C,j));});});});});};
+  idDrag(function(){return fig.R;},function(v){fig.R=v;},[A[1],B[1]],function(){fig.draw();});
+  var X=t('ideaCapTri'),Y=t('ideaCapOct');
   var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idRange(t('ideaRot'),0,0.5,0.01,fig.rot,idF2,function(v){fig.rot=v;fig.draw();}));
-  var leg=idLegend([['var(--s-xg)',t('ideaLegMirror'),'dash'],['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot']]);
-  return {nodes:[row,leg,ctl],figs:[fig]};}
+  var leg=idLegend([['var(--s-xg)',t('ideaLegMirror'),'dash'],['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot'],['var(--s-f2)',t('ideaLegShell3'),'dot'],['var(--ink)',t('ideaLegRight'),'angle']]);
+  return {nodes:[idPair(A[0],X,A[1],Y,t('ideaCapTriT1')),idPair(B[0],X,B[1],Y,t('ideaCapTriT2')),leg,ctl],figs:[fig]};}
 var ID_SECTIONS={
   interval:[['int1',1,idFigInterval],['int2',2,null]],
   triangle:[['tri1',1,idFigTriOctant],['tri2',2,function(){return idFigShells('triangle');}],['tri3',2,function(){return {nodes:[idShellTable('triangle')],figs:[]};}],['tri6',2,null],['tri5',3,idFigTriTurn],['tri4',4,idFigTriRemove]],
