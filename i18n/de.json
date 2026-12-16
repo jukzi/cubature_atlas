@@ -407,7 +407,7 @@
     "symSave": "31f230aa74cdaba7",
     "workspaceIdeas": "d0b7c063b4775921",
     "ideasH": "f9546357e40f00f9",
-    "ideasIntro": "fc9e80c8eae4443a",
+    "ideasIntro": "17f41f849fcf1b57",
     "ideaNodes": "130d02f5c4adc05b",
     "ideaDegree": "7f630ecb2a2d635a",
     "ideaFirst": "27919b5d9e089a21",
@@ -520,7 +520,11 @@
     "ideaRotEdge": "d4d259673a8714fc",
     "ideaLegAxis": "6e7525da13fd6a7d",
     "ideaTurnInfo": "789090086d3e0212",
-    "ideaTryTurn": "41c943658c54f2a3"
+    "ideaTryTurn": "41c943658c54f2a3",
+    "ideaMain1": "6c2d2c79e12e4f38",
+    "ideaMain2": "b5e1d69bcae88c37",
+    "ideaMain3": "d2c6ae50ce022e7c",
+    "ideaMain4": "084d3ddfff96cf47"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -952,7 +956,7 @@
   "symSave": "Was das spart, zum Beispiel bei Grad {n}: Eine Regel muss {M} Polynome exakt integrieren (je eine Gleichung); mit dieser Symmetrie bleiben nur {MG} symmetrische Kombinationen übrig, die anderen Gleichungen gelten von selbst. Jeder Knoten hat {u} Unbekannte (seine Koordinaten und sein Gewicht); mit dieser Symmetrie ist nur ein Knoten jeder Bahn unbekannt, eine allgemeine Bahn aus {k} Knoten hat also {u} Unbekannte statt {ku}.",
   "workspaceIdeas": "Ideen",
   "ideasH": "Ideen für Regeln hohen Grades auf dem {d}",
-  "ideasIntro": "<p>Eine Kubaturregel hohen Grades lässt sich berechnen, indem man ein nichtlineares Gleichungssystem löst: Jedes Polynom bis zum Grad muss exakt integriert werden. Bei den vielen Unbekannten geht das nur numerisch, mit einem Startwert, der Schritt für Schritt verbessert wird. Der Start besteht aus Punkten im Gebiet. Die Gewichte spielen kaum eine Rolle, denn zu gegebenen Punkten folgen sie aus einem linearen Gleichungssystem. Die Startpunkte müssen nahe an einer Lösung konstruiert werden, und wie viele Punkte nötig sind, weiß man vorher nicht. Das Ziel ist also, eine gute Startkonfiguration zu finden.</p><p>Die wichtigsten Ideen sind:</p><ol><li><b>ein passendes Koordinatensystem wählen</b>,</li><li><b>die Punkte möglichst gleichmäßig verteilen</b>.</li></ol>",
+  "ideasIntro": "<p>Eine Kubaturregel hohen Grades lässt sich berechnen, indem man ein nichtlineares Gleichungssystem löst: Jedes Polynom bis zum Grad muss exakt integriert werden. Bei den vielen Unbekannten geht das nur numerisch, mit einem Startwert, der Schritt für Schritt verbessert wird. Der Start besteht aus Punkten im Gebiet. Die Gewichte spielen kaum eine Rolle, denn zu gegebenen Punkten folgen sie aus einem linearen Gleichungssystem. Die Startpunkte müssen nahe an einer Lösung konstruiert werden, und wie viele Punkte nötig sind, weiß man vorher nicht. Das Ziel ist also, eine gute Startkonfiguration zu finden.</p><p>Die wichtigsten Ideen sind:</p>",
   "ideaNodes": "Knoten m",
   "ideaDegree": "Grad n",
   "ideaFirst": "erste Schale (in h)",
@@ -1065,5 +1069,9 @@
   "ideaRotEdge": "Drehung (Verschiebung einer Ecke, in Reihen)",
   "ideaLegAxis": "Drehachse (Raumdiagonale)",
   "ideaTurnInfo": "R = {R} Reihen, N = {N} Knoten, so weit gedreht, dass sich eine Ecke um {r} Reihen verschiebt.",
-  "ideaTryTurn": "<b>Zum Ausprobieren:</b> Der Regler dreht das Gitter. Bei 0 hat es alle Spiegel; jede Drehung bricht sie. Rechts der Winkelraum, links das Gebiet."
+  "ideaTryTurn": "<b>Zum Ausprobieren:</b> Der Regler dreht das Gitter. Bei 0 hat es alle Spiegel; jede Drehung bricht sie. Rechts der Winkelraum, links das Gebiet.",
+  "ideaMain1": "Ein passendes Koordinatensystem wählen",
+  "ideaMain2": "Die Punkte möglichst gleichmäßig verteilen",
+  "ideaMain3": "Die Startpunkte unsymmetrisch erzwingen",
+  "ideaMain4": "Überzählige Punkte entfernen"
 }
