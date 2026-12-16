@@ -554,5 +554,7 @@
   "ideaTetCvA": "Tetrahedron in angle space",
   "ideaCapShTetA": "The same nodes in angle space: s = √λ on the 3-sphere, projected as in figure A2 (drag to turn)",
   "ideaLegRowOdd": "nodes in the rows 1, 3, 5, … (with the corners)",
-  "ideaLegRowEven": "nodes in the rows 2, 4, …"
+  "ideaLegRowEven": "nodes in the rows 2, 4, …",
+  "ideaLegShellN": "shell {k}: {N} points, {s} per side",
+  "ideaLegCentre": "centre: 1 point"
 }
