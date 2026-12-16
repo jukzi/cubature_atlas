@@ -433,7 +433,7 @@
     "ideaSqInfo": "3a566d5ac82a16fe",
     "ideaCubeInfo": "0230d10ccdfafcac",
     "idea_int1_h": "5f3e116726277a50",
-    "idea_int1": "57878e31dd351267",
+    "idea_int1": "8d93822d5702aaf6",
     "idea_int2_h": "26a4b75e3281e5c5",
     "idea_int2": "7fc0e8fc367750b1",
     "idea_tri1_h": "3de6763eca137bc9",
@@ -539,7 +539,10 @@
     "ideaCapFillRt": "50d4d8d73c48ea8d",
     "ideaLegRings": "5deefd7adc2d4173",
     "ideaLegInner": "05bd84eadf6724b3",
-    "ideaLegDual": "3c257227574c5b99"
+    "ideaLegDual": "3c257227574c5b99",
+    "ideaIntCvX": "7022046fd549688c",
+    "ideaCapIntX": "8e2dd33d5ace4d07",
+    "ideaCapIntA": "09390131a9e3ce4e"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -997,7 +1000,7 @@
   "ideaSqInfo": "R = {R} Reihen ergeben N = {N} Knoten; dieses Gitter passt zu Grad {n}. Kleinste bekannte Knotenzahl für Grad {n}: {A}.",
   "ideaCubeInfo": "R = {R} Ebenen ergeben N = {N} Knoten; dieses Gitter passt zu Grad {n}. Kleinste bekannte Knotenzahl für Grad {n}: {A}.",
   "idea_int1_h": "Der Halbkreis liefert die Gauß-Knoten",
-  "idea_int1": "<p>Auf dem Intervall ist alles bekannt: Die <b>Gauß-Legendre-Regel</b> mit m Knoten ist exakt bis Grad 2m − 1, und keine Regel mit weniger Knoten schafft das. Ihre Knoten sind die Nullstellen des Legendre-Polynoms P<sub>m</sub>, die Gewichte folgen daraus (siehe <a href=\"https://de.wikipedia.org/wiki/Gau%C3%9F-Quadratur\" target=\"_blank\" rel=\"noopener\">Wikipedia: Gauß-Quadratur</a>). Man kann sie für jedes m exakt berechnen, zum Beispiel als Eigenwerte einer kleinen Tridiagonalmatrix.</p><p>Es gibt ein Bild, das sie fast genau errät. Man setzt einen Halbkreis über das Intervall und markiert darauf m Punkte mit gleichen Winkeln dazwischen, bei den Winkeln θ<sub>k</sub> = (4k − 1) π / (4m + 2). Ihre Schatten x<sub>k</sub> = cos θ<sub>k</sub> auf dem Intervall sind fast die Gauß-Knoten (Punkte auf dem Halbkreis und auf der Strecke). Auf dem Halbkreis sind die Punkte gleichmäßig verteilt, deshalb drängen sich die Knoten zu den Enden des Intervalls. Jeder Punkt steht für einen Bogen der Länge π/(m + ½), und sein Schatten deckt das sin θ<sub>k</sub>-Fache davon ab, also ist das Gewicht etwa w<sub>k</sub> ≈ π/(m + ½) · sin θ<sub>k</sub> (die Balken unten zeigen die exakten Gewichte, die kurzen Striche die Schätzung).</p>",
+  "idea_int1": "<p>Auf dem Intervall ist alles bekannt: Die <b>Gauß-Legendre-Regel</b> mit m Knoten ist exakt bis Grad 2m − 1, und keine Regel mit weniger Knoten schafft das. Ihre Knoten sind die Nullstellen des Legendre-Polynoms P<sub>m</sub>, die Gewichte folgen daraus (siehe <a href=\"https://de.wikipedia.org/wiki/Gau%C3%9F-Quadratur\" target=\"_blank\" rel=\"noopener\">Wikipedia: Gauß-Quadratur</a>). Man kann sie für jedes m exakt berechnen, zum Beispiel als Eigenwerte einer kleinen Tridiagonalmatrix.</p><p>Es gibt ein Bild, das sie fast genau errät. Man setzt einen Halbkreis über das Intervall und markiert darauf m Punkte mit gleichen Winkeln dazwischen, bei den Winkeln θ<sub>k</sub> = (4k − 1) π / (4m + 2). Ihre Schatten x<sub>k</sub> = cos θ<sub>k</sub> auf dem Intervall sind fast die Gauß-Knoten (rechts: Punkte auf dem Halbkreis; links: kleine Punkte über dem Intervall). Auf dem Halbkreis sind die Punkte gleichmäßig verteilt, deshalb drängen sich die Knoten zu den Enden des Intervalls. Jeder Punkt steht für einen Bogen der Länge π/(m + ½), und sein Schatten deckt das sin θ<sub>k</sub>-Fache davon ab, also ist das Gewicht etwa w<sub>k</sub> ≈ π/(m + ½) · sin θ<sub>k</sub> (links: Die Balken zeigen die exakten Gewichte, die kurzen Striche die Schätzung).</p>",
   "idea_int2_h": "Was das Intervall für die anderen Gebiete lehrt",
   "idea_int2": "<p>Der Koordinatenwechsel x = cos θ ist der ganze Trick: Im Winkel θ liegen die Knoten der besten Regel gleichmäßig, im Abstand von etwa 2π/(n + 2) bei Grad n, und der äußerste Knoten hält etwa drei Viertel dieses Abstands zum Ende. Das Gewicht eines Knotens ist die Länge, die er abdeckt, gemessen in x.</p><p>Dieselbe Idee funktioniert in jedem Gebiet des Atlas. Man sucht Koordinaten, in denen die Knoten einer guten Regel gleichmäßig liegen, füllt das Gebiet in diesen Koordinaten möglichst gleichmäßig und liest die Gewichte aus dem Stück ab, das jeder Knoten abdeckt. Für Quadrat und Würfel sind das wieder die Winkel θ = arccos x in jeder Richtung, für Dreieck und Tetraeder die Wurzeln der baryzentrischen Koordinaten.</p>",
   "idea_tri1_h": "Das Dreieck als Achtel einer Kugel",
@@ -1103,5 +1106,8 @@
   "ideaCapFillRt": "Gitter in den drei Ecken mit Reihen parallel zu den Kanten: Start für Grad {n} mit {N} Knoten",
   "ideaLegRings": "Knoten auf Ringen entlang der Kanten",
   "ideaLegInner": "Knoten des inneren Gitters bzw. der Eckgitter",
-  "ideaLegDual": "Knoten der dualen Wabe"
+  "ideaLegDual": "Knoten der dualen Wabe",
+  "ideaIntCvX": "Intervall mit den Gauß-Knoten und ihren Gewichten",
+  "ideaCapIntX": "Intervall [−1, 1]: Gauß-Knoten und Gewichte; kleine Punkte darüber: die Schatten x = cos θ",
+  "ideaCapIntA": "Halbkreis, θ = arccos x: gleiche Winkel"
 }
