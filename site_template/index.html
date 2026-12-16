@@ -8,7 +8,7 @@
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Shared domain controls and five atlas workspaces. */
+/* Shared domain controls and the atlas workspaces. */
 :root{
   --bg:#EDF0F3; --surface:#FFFFFF; --ink:#101B26; --muted:#52606C; --line:#D2D9DF; --soft:#E4E9ED;
   --accent:#0B6E8E; --accent-ink:#FFFFFF;
@@ -321,6 +321,21 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .sbtn[aria-pressed="true"] a.symx{color:inherit}
 #tbl a.symx{color:var(--accent);text-decoration:none}
 #tbl a.symx:hover,#tbl a.symx:focus-visible{text-decoration:underline}
+/* workspace Ideas */
+#ideen{max-width:1100px;margin-inline:auto}
+.idcard .idtxt p{margin:0 0 10px;max-width:85ch}
+.idfig{margin-top:6px}
+.idrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.idctls{display:flex;flex-wrap:wrap;gap:6px 20px;margin:10px 0 4px}
+.idctl{display:flex;align-items:center;gap:6px;font-size:13px}
+.idctl output{font:500 12.5px var(--f-mono);min-width:3ch}
+.idctl input[type=range]{width:140px}
+.idinfo{font-size:13px;margin:4px 0 0;max-width:85ch}
+.idtabw{max-height:360px;overflow:auto;margin-top:8px}
+.idtab{border-collapse:collapse;font-size:13px}
+.idtab th,.idtab td{padding:3px 10px;text-align:right;border-bottom:1px solid var(--line)}
+.idtab th{text-transform:none;letter-spacing:0}
+.idtab tr.idgood td{font-weight:600}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <div class="wrap">
@@ -331,6 +346,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
       <button type="button" role="tab" id="tab-stats" aria-controls="statistik" data-workspace-tab="stats" data-i="workspaceOverview"></button>
       <button type="button" role="tab" id="tab-examples" aria-controls="beispiele" data-workspace-tab="examples" data-i="workspaceExamples"></button>
       <button type="button" role="tab" id="tab-sym" aria-controls="symmetrie" data-workspace-tab="sym" data-i="workspaceSym"></button>
+      <button type="button" role="tab" id="tab-ideas" aria-controls="ideen" data-workspace-tab="ideas" data-i="workspaceIdeas"></button>
       <button type="button" role="tab" id="tab-help" aria-controls="doku" data-workspace-tab="help" data-i="workspaceHelp"></button>
       <button type="button" role="tab" id="tab-data" aria-controls="atlas-data" data-workspace-tab="data" data-i="workspaceData"></button>
     </nav>
@@ -473,6 +489,13 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   <p class="sub" id="sym-read"></p>
   <nav class="symtoc" id="sym-toc" data-i-label="workspaceSym"></nav>
   <div id="sym-cards"></div>
+</section>
+
+<section id="ideen" role="tabpanel" aria-labelledby="tab-ideas" data-workspace="ideas" hidden>
+  <h2 id="ideas-title"></h2>
+  <div class="symintro" id="ideas-intro"></div>
+  <nav class="symtoc" id="ideas-toc" data-i-label="workspaceIdeas"></nav>
+  <div id="ideas-cards"></div>
 </section>
 
 <section id="atlas-data" role="tabpanel" aria-labelledby="tab-data" data-workspace="data" hidden>
@@ -1575,6 +1598,196 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
         tile.append(canvas(ti,DOM[dom].dim===1?240:(d3?220:190),DOM[dom].dim===1?110:(d3?220:190),lab.join('; ')),cap);grid.append(tile);});
       card.append(lh,grid);}
     box.append(card);figs.forEach(syDraw);});}
+/* ---------- Workspace "Ideas": how to find rules of high degree on the selected domain, with interactive figures ----------
+   Every figure is computed here from a few lines of geometry (no solver): the Gauss nodes of the interval from the half circle,
+   the triangle and tetrahedron as the positive part of a sphere (s = sqrt(lambda)) filled with nested shells, the square and
+   the cube as a lattice in the angle coordinates theta = arccos x. The node counts are compared with the counting value Z and
+   with the best rule of the atlas. */
+var ID_FIG=[],ideasRendered=null;
+var ID_TRI_CORE=Math.asin(1/Math.sqrt(3)),ID_TET_CORE=Math.asin(0.5),ID_J01=2.404825557695773/Math.PI;
+/* Legendre polynomial P_m and its derivative at x */
+function idLeg(m,x){var p0=1,p1=x,k;if(m===0)return [1,0];for(k=2;k<=m;k++){var p2=((2*k-1)*x*p1-(k-1)*p0)/k;p0=p1;p1=p2;}return [p1,m*(x*p1-p0)/(x*x-1)];}
+/* Gauss-Legendre nodes and weights by Newton's method from the half-circle guess, nodes from +1 down to -1 */
+function idGauss(m){var x=[],w=[],k;for(k=1;k<=m;k++){var t=Math.cos(Math.PI*(4*k-1)/(4*m+2)),i;
+  for(i=0;i<60;i++){var L=idLeg(m,t),dt=L[0]/L[1];t-=dt;if(Math.abs(dt)<1e-15)break;}var d=idLeg(m,t)[1];x.push(t);w.push(2/((1-t*t)*d*d));}return {x:x,w:w};}
+/* points of the curve min_i asin(s_i) = D on the unit sphere octant in 3 coordinates: three arcs s_i = sin D;
+   count nodes equally spaced along the curve, the first at (0.5 + rot) of a step. Returns [] if the curve does not exist. */
+function idRing3(D,count,rot){var sD=Math.sin(D),cD=Math.cos(D),tD=Math.tan(D);if(tD>=Math.SQRT1_2||count<1)return [];
+  var p0=Math.asin(tD),arc=Math.PI/2-2*p0,L=3*arc,out=[],k;
+  for(k=0;k<count;k++){var u=((k+0.5+rot)/count)*L;u=((u%L)+L)%L;var a=Math.min(2,Math.floor(u/arc)),ph=p0+(u-a*arc),s=[0,0,0];
+    s[a]=sD;s[(a+1)%3]=cD*Math.cos(ph);s[(a+2)%3]=cD*Math.sin(ph);out.push(s);}return out;}
+function idRingLen(D){var tD=Math.tan(D);if(tD>=Math.SQRT1_2)return 0;return 3*Math.cos(D)*(Math.PI/2-2*Math.asin(tD));}
+/* triangle: nested shells at the distance D_k = (a + c k) h from the edges, h = pi / (n + 2); about one node per c h of length,
+   a multiple of 3 on every shell (turn by 120 degrees); the centre once the next shell would come closer than c h / 2 to it */
+function idTriShells(n,a,c,rot){var h=Math.PI/(n+2),sh=[],k=0;
+  for(;;k++){var D=(a+c*k)*h,L=idRingLen(D);if(L<=0)break;var m=3*Math.max(1,Math.round(L/(3*c*h)));sh.push(idRing3(D,m,rot));}
+  var last=(a+c*(k-1))*h;if(k===0||ID_TRI_CORE-last>0.5*c*h)sh.push([[1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)]]);return sh;}
+/* tetrahedron: shells min_i asin(s_i) = D on the octant of the 3-sphere; each of the 4 faces s_i = sin D is again a triangle
+   (s_rest = cos D u, u on the sphere octant with u_j >= tan D), filled with rings at half a step and whole steps from its edges */
+function idTetShells(n,a,c,rot){var h=Math.PI/(n+2),sh=[],k=0;
+  for(;;k++){var D=(a+c*k)*h,tD=Math.tan(D);if(tD>=1/Math.sqrt(3)-1e-12)break;var cD=Math.cos(D),sD=Math.sin(D),D1=Math.asin(tD),g=c*h/cD,pts=[],f;
+    for(f=0;f<4;f++){var j=0,lastD2=null;for(;;j++){var D2=D1+(0.5+j)*g,L=idRingLen(D2);if(L<=0)break;lastD2=D2;
+        var m=Math.max(1,Math.round(L/g));idRing3(D2,m,rot).forEach(function(u){var s=[],q=0;for(var i=0;i<4;i++){if(i===f)s.push(sD);else s.push(cD*u[q++]);}pts.push(s);});}
+      if(lastD2===null?(ID_TRI_CORE-D1>0.25*g):(ID_TRI_CORE-lastD2>0.5*g)){var r=1/Math.sqrt(3),s2=[];for(var i2=0;i2<4;i2++)s2.push(i2===f?sD:cD*r);pts.push(s2);}}
+    sh.push(pts);}
+  var last=(a+c*(k-1))*h;if(k===0||ID_TET_CORE-last>0.5*c*h)sh.push([[.5,.5,.5,.5]]);return sh;}
+function idCount(sh){return sh.reduce(function(a,s){return a+s.length;},0);}
+/* lattice in angle space: R rows per direction, offset a = e g, 2 a + (R - 1) g = pi; square checkerboard, cube BCC;
+   kind 'even' = class of the corner (all indices of one parity), 'odd' = the other class */
+function idLattice(dim,R,kind,e){var g=Math.PI/(R-1+2*e),a=e*g,out=[],i,j,k;
+  if(dim===2){for(i=0;i<R;i++)for(j=0;j<R;j++)if(((i+j)%2===0)===(kind!=='odd'))out.push([a+i*g,a+j*g]);}
+  else for(i=0;i<R;i++)for(j=0;j<R;j++)for(k=0;k<R;k++)if(i%2===j%2&&j%2===k%2)out.push([a+i*g,a+j*g,a+k*g]);
+  return {pts:out,g:g,a:a};}
+function idLatN(dim,R,kind){if(dim===2)return R%2?(kind==='odd'?(R*R-1)/2:(R*R+1)/2):R*R/2;return R%2?(R*R*R+3*R)/4:R*R*R/4;}
+/* turn angle points about the centre of [0, pi]^d: square in the plane, cube about the main diagonal */
+function idTurn(pts,ang){var c=Math.PI/2,ca=Math.cos(ang),sa=Math.sin(ang);if(!ang)return pts;
+  return pts.map(function(p){if(p.length===2){var x=p[0]-c,y=p[1]-c;return [c+ca*x-sa*y,c+sa*x+ca*y];}
+    var v=[p[0]-c,p[1]-c,p[2]-c],u=[1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)],d=dot3(u,v),w=cross3(u,v);
+    return [0,1,2].map(function(i){return c+v[i]*ca+w[i]*sa+u[i]*d*(1-ca);});});}
+/* largest degree n (same parity as wanted, odd for the lattices) with Z(n) <= N */
+function idDegFor(dom,N,odd){var best=null;for(var n=1;n<=MX(dom);n++){if(odd&&n%2===0)continue;var z=DOM[dom].abz[n-1];if(z!=null&&z<=N)best=n;}return best;}
+function idZ(dom,n){return n>=1&&n<=MX(dom)?DOM[dom].abz[n-1]:null;}
+function idAtlas(dom,n){return n>=1&&n<=MX(dom)?foundN(dom,n):null;}
+function idFmtN(v){return v==null?'–':fmt(v);}
+/* ---- drawing helpers ---- */
+function idCanvas(fig,W,H){var cv=fig.cv,dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  cv.style.width=W+'px';cv.style.height=H+'px';var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.lineJoin='round';ctx.lineCap='round';return ctx;}
+function idDot(ctx,x,y,r,col){ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fillStyle=col;ctx.fill();}
+function idPoly(ctx,P,col,w,close,dash){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w||1.5;if(dash)ctx.setLineDash(dash);ctx.beginPath();P.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});if(close)ctx.closePath();ctx.stroke();ctx.restore();}
+function idText(ctx,s,x,y,col,al,size){ctx.fillStyle=col;ctx.font=(size||12)+'px '+cssv('--f-body');ctx.textAlign=al||'left';ctx.fillText(s,x,y);}
+function idShellCol(C,k,K){return C.pal[k%C.pal.length];}
+/* orthographic view of the octant of the 2-sphere (looking along (1,1,1)), radius r about (cx, cy) */
+function idOct(s,cx,cy,r){var e1=[1/Math.SQRT2,-1/Math.SQRT2,0],e2=[-1/Math.sqrt(6),-1/Math.sqrt(6),2/Math.sqrt(6)];return {x:cx+r*dot3(s,e1),y:cy-r*dot3(s,e2)};}
+function idOctFrame(ctx,cx,cy,r,col){for(var a=0;a<3;a++){var P=[];for(var i=0;i<=40;i++){var ph=Math.PI/2*i/40,s=[0,0,0];s[(a+1)%3]=Math.cos(ph);s[(a+2)%3]=Math.sin(ph);P.push(idOct(s,cx,cy,r));}idPoly(ctx,P,col,1.5);}}
+/* the right triangle (0,0) (1,0) (0,1) of the atlas: lambda -> (lambda_1, lambda_2) */
+function idTri(s,x0,y0,S){return {x:x0+S*s[1]*s[1],y:y0-S*s[2]*s[2]};}
+/* 3D view: rotation R from dragging, points in [-1,1]^3 (or shifted) */
+function idProj(R,p,cx,cy,S){var v=[dot3(R[0],p),dot3(R[1],p),dot3(R[2],p)];return {x:cx+S*v[0],y:cy-S*v[1],z:v[2]};}
+function idDrag(fig,cvs,redraw){var st0=null;cvs.forEach(function(cv){cv.style.touchAction='none';cv.style.cursor='grab';
+  cv.addEventListener('pointerdown',function(e){st0={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+  cv.addEventListener('pointermove',function(e){if(!st0||st0.id!==e.pointerId)return;fig.R=dragR(fig.R,e.clientX-st0.x,e.clientY-st0.y);st0.x=e.clientX;st0.y=e.clientY;redraw();});
+  var end=function(){st0=null;};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);});}
+/* ---- controls ---- */
+function idRange(lab,min,max,step,val,fmtv,on){var w=document.createElement('label');w.className='idctl';var s=document.createElement('span');var o=document.createElement('output');
+  var r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.step=step;r.value=val;
+  var show=function(){s.textContent=lab+': ';o.textContent=fmtv(parseFloat(r.value));};show();r.addEventListener('input',function(){show();on(parseFloat(r.value));});w.append(s,o,r);return w;}
+function idCheck(lab,val,on){var w=document.createElement('label');w.className='idctl idchk';var c=document.createElement('input');c.type='checkbox';c.checked=val;c.addEventListener('change',function(){on(c.checked);});var s=document.createElement('span');s.textContent=lab;w.append(c,s);return w;}
+function idSelect(lab,opts,val,on){var w=document.createElement('label');w.className='idctl';var s=document.createElement('span');s.textContent=lab+': ';var sel=document.createElement('select');
+  opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(o[0]===val)op.selected=true;sel.append(op);});sel.addEventListener('change',function(){on(sel.value);});w.append(s,sel);return w;}
+function idCv(label){var cv=document.createElement('canvas');cv.className='symcv idcv';cv.setAttribute('role','img');cv.setAttribute('aria-label',label);return cv;}
+function idW(){var w=$('#ideen').clientWidth||900;return Math.max(260,Math.min(420,Math.floor((w-80)/2)));}
+/* ---- the figures ---- */
+/* interval: Gauss nodes as the shadows of equally spaced points on the half circle */
+function idFigInterval(card){var fig={m:6,cv:idCv(t('ideaIntCv'))},info=document.createElement('p');info.className='sub idinfo';
+  fig.draw=function(){var W=Math.min(2*idW()+20,760),H=Math.round(W*0.78),ctx=idCanvas(fig,W,H),C=syColors(),m=fig.m,G=idGauss(m),cx=W/2,r=W*0.42,cy=r+16,wy=H-8;
+    var P=[];for(var i=0;i<=80;i++)P.push({x:cx+r*Math.cos(Math.PI*i/80),y:cy-r*Math.sin(Math.PI*i/80)});idPoly(ctx,P,C.line,1.5);
+    idPoly(ctx,[{x:cx-r,y:cy},{x:cx+r,y:cy}],C.ink,2);[-1,0,1].forEach(function(v){idPoly(ctx,[{x:cx+r*v,y:cy-5},{x:cx+r*v,y:cy+5}],C.ink,1.5);idText(ctx,v===0?'0':(v<0?'−1':'1'),cx+r*v,cy+18,C.muted,'center');});
+    var wmax=Math.max.apply(null,G.w),sc=(wy-cy-30)/wmax,err=0,werr=0;
+    for(var k=1;k<=m;k++){var th=Math.PI*(4*k-1)/(4*m+2),px=cx+r*Math.cos(th),py=cy-r*Math.sin(th),gx=cx+r*G.x[k-1];err=Math.max(err,Math.abs(Math.cos(th)-G.x[k-1]));
+      var wa=Math.PI/(m+0.5)*Math.sin(th);werr=Math.max(werr,Math.abs(wa-G.w[k-1])/G.w[k-1]);
+      idPoly(ctx,[{x:cx,y:cy},{x:px,y:py}],syRGBA(C.acc,.35),1);idPoly(ctx,[{x:px,y:py},{x:px,y:cy}],C.muted,1,false,[3,3]);
+      idDot(ctx,px,py,4.5,C.acc);idDot(ctx,gx,cy,4,C.img);
+      ctx.fillStyle=syRGBA(C.img,.35);ctx.fillRect(gx-5,cy+26,10,sc*G.w[k-1]);idPoly(ctx,[{x:gx-7,y:cy+26+sc*wa},{x:gx+7,y:cy+26+sc*wa}],C.acc,2);}
+    info.textContent=t('ideaIntInfo').replace('{m}',m).replace('{d}',2*m-1).replace('{e}',err.toExponential(1)).replace('{w}',(100*werr).toFixed(2).replace('.',LANG==='de'?',':'.'));};
+  var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idRange(t('ideaNodes'),1,30,1,fig.m,function(v){return fmt(v);},function(v){fig.m=v;fig.draw();}));
+  return {nodes:[fig.cv,ctl,info],figs:[fig]};}
+/* triangle 1: the triangle and its sphere octant, a pointer shows where a point goes */
+function idFigTriOctant(){var fig={cv:idCv(t('ideaTriCv1')),cv2:idCv(t('ideaTriCv1b')),q:[1/3,1/3,1/3],wt:true},info=document.createElement('p');info.className='sub idinfo';
+  fig.draw=function(){var W=idW(),H=W,C=syColors(),S=W*0.82,x0=W*0.1,y0=H*0.9;
+    var c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),cx=W/2,cy=H*0.55,r=W*0.42;
+    idPoly(c1,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);idOctFrame(c2,cx,cy,r,C.ink);
+    /* a geodesic grid on the octant: uniform on the sphere, crowded at the edges of the triangle */
+    var K=14,i,j;for(i=0;i<=K;i++)for(j=0;j<=K-i;j++){var a=[i/K,j/K,(K-i-j)/K],s=[Math.sin(a[0]*Math.PI/2),Math.sin(a[1]*Math.PI/2),Math.sin(a[2]*Math.PI/2)],l=Math.hypot(s[0],s[1],s[2]);s=s.map(function(v){return v/l;});
+      var wv=s[0]*s[1]*s[2]*3*Math.sqrt(3),rr=fig.wt?1+3.5*Math.sqrt(wv):2.5,p=idTri(s,x0,y0,S),o=idOct(s,cx,cy,r);idDot(c1,p.x,p.y,rr,syRGBA(C.acc,.75));idDot(c2,o.x,o.y,rr,syRGBA(C.acc,.75));}
+    var q=fig.q,sq=q.map(Math.sqrt),p1=idTri(sq,x0,y0,S),o1=idOct(sq,cx,cy,r);idDot(c1,p1.x,p1.y,6,C.img);idDot(c2,o1.x,o1.y,6,C.img);
+    idText(c1,'(0,0)',x0,y0+16,C.muted,'center');idText(c1,'(1,0)',x0+S,y0+16,C.muted,'center');idText(c1,'(0,1)',x0,y0-S-6,C.muted,'center');
+    info.textContent=t('ideaTriInfo1').replace('{l}',q.map(function(v){return dec(v,2);}).join(', ')).replace('{s}',sq.map(function(v){return dec(v,2);}).join(', ')).replace('{w}',dec(sq[0]*sq[1]*sq[2]*3*Math.sqrt(3),2));};
+  function pick(e){var r=fig.cv.getBoundingClientRect(),W=idW(),S=W*0.82,x0=W*0.1,y0=W*0.9,x=(e.clientX-r.left-x0)/S,y=(y0-(e.clientY-r.top))/S;
+    if(x<0||y<0||x+y>1)return;fig.q=[1-x-y,x,y];fig.draw();}
+  fig.cv.addEventListener('pointermove',pick);fig.cv.addEventListener('pointerdown',pick);
+  var row=document.createElement('div');row.className='idrow';row.append(fig.cv,fig.cv2);
+  var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
+  return {nodes:[row,ctl,info],figs:[fig]};}
+/* triangle 2 and tetrahedron: nested shells, node count against Z and the atlas */
+function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0.74,c:tri?0.96:0.95,rot:0,R:rotYP(-.62,.42),wt:false,
+    cv:idCv(t(tri?'ideaTriCv2':'ideaTetCv'))},info=document.createElement('p');info.className='sub idinfo';if(tri)fig.cv2=idCv(t('ideaTriCv1b'));
+  fig.draw=function(){var C=syColors(),sh=tri?idTriShells(fig.n,fig.a,fig.c,fig.rot):idTetShells(fig.n,fig.a,fig.c,fig.rot),N=idCount(sh),W=idW(),H=W;
+    if(tri){var c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),S=W*0.82,x0=W*0.1,y0=H*0.9,cx=W/2,cy=H*0.55,r=W*0.42;
+      idPoly(c1,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);idOctFrame(c2,cx,cy,r,C.ink);
+      sh.forEach(function(ring,k){var col=idShellCol(C,k,sh.length);ring.forEach(function(s){var wv=s[0]*s[1]*s[2]*3*Math.sqrt(3),rr=fig.wt?1+3*Math.sqrt(wv):2.4,p=idTri(s,x0,y0,S),o=idOct(s,cx,cy,r);idDot(c1,p.x,p.y,rr,col);idDot(c2,o.x,o.y,rr,col);});});}
+    else{var ctx=idCanvas(fig,W,H),V=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],cen=[.25,.25,.25],S3=W*0.62,cx3=W/2,cy3=H/2,pj=function(p){return idProj(fig.R,[p[0]-cen[0],p[1]-cen[1],p[2]-cen[2]],cx3,cy3,S3);};
+      [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(function(e){idPoly(ctx,[pj(V[e[0]]),pj(V[e[1]])],C.ink,1.5);});
+      var all=[];sh.forEach(function(sh1,k){sh1.forEach(function(s){var p=pj([s[1]*s[1],s[2]*s[2],s[3]*s[3]]);p.k=k;p.w=s[0]*s[1]*s[2]*s[3]*16;all.push(p);});});
+      all.sort(function(a,b){return a.z-b.z;});all.forEach(function(p){idDot(ctx,p.x,p.y,fig.wt?0.8+2.6*Math.sqrt(p.w):2,idShellCol(C,p.k,sh.length));});}
+    var z=idZ(dom,fig.n),at=idAtlas(dom,fig.n);
+    info.textContent=t('ideaShellInfo').replace('{k}',sh.length).replace('{N}',fmt(N)).replace('{n}',fig.n).replace('{Z}',idFmtN(z)).replace('{A}',idFmtN(at)).replace('{p}',z?((N>=z?'+':'')+dec(100*(N-z)/z,1)):'–');};
+  var ctl=document.createElement('div'),f2=function(v){return dec(v,2);};ctl.className='idctls';
+  ctl.append(idRange(t('ideaDegree'),tri?3:3,tri?Math.min(140,MX(dom)):Math.min(60,MX(dom)),1,fig.n,fmt,function(v){fig.n=v;fig.draw();}),
+    idRange(t('ideaFirst'),0.4,1.2,0.01,fig.a,f2,function(v){fig.a=v;fig.draw();}),
+    idRange(t('ideaSpacing'),0.8,1.2,0.01,fig.c,f2,function(v){fig.c=v;fig.draw();}),
+    idRange(t('ideaRot'),0,0.5,0.01,fig.rot,f2,function(v){fig.rot=v;fig.draw();}),
+    idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
+  var row=document.createElement('div');row.className='idrow';row.append(fig.cv);if(tri)row.append(fig.cv2);else idDrag(fig,[fig.cv],function(){fig.draw();});
+  var nodes=[row,ctl,info];if(!tri){var hint=document.createElement('p');hint.className='sub symhint';hint.textContent=t('ideaDrag');nodes.splice(1,0,hint);}
+  return {nodes:nodes,figs:[fig]};}
+/* square and cube: the lattice in angle space and its image in the domain */
+function idFigLattice(dom){var d2=dom==='square',fig={R:d2?15:9,kind:'even',e:Math.round(ID_J01*100)/100,rot:0,wt:true,V:rotYP(-.62,.42),cv:idCv(t(d2?'ideaSqCv1':'ideaCubeCv1')),cv2:idCv(t(d2?'ideaSqCv2':'ideaCubeCv2'))},
+    info=document.createElement('p');info.className='sub idinfo';
+  fig.draw=function(){var C=syColors(),W=idW(),H=W,L=idLattice(d2?2:3,fig.R,fig.kind,fig.e),pts=idTurn(L.pts,fig.rot*L.g/(Math.PI/2*Math.SQRT2)),c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),N=pts.length;
+    if(d2){var m=W*0.08,S=W-2*m,P1=function(p){return {x:m+S*p[0]/Math.PI,y:m+S*(1-p[1]/Math.PI)};},P2=function(p){return {x:m+S*(1+Math.cos(p[0]))/2,y:m+S*(1-Math.cos(p[1]))/2};};
+      [c1,c2].forEach(function(c){idPoly(c,[{x:m,y:m},{x:m+S,y:m},{x:m+S,y:m+S},{x:m,y:m+S}],C.ink,1.5,true);});
+      for(var i=0;i<fig.R;i++){var v=L.a+i*L.g;idPoly(c1,[P1([v,0]),P1([v,Math.PI])],syRGBA(C.muted,.25),1);idPoly(c1,[P1([0,v]),P1([Math.PI,v])],syRGBA(C.muted,.25),1);}
+      pts.forEach(function(p){var wv=Math.sin(p[0])*Math.sin(p[1]),rr=fig.wt?1+3*Math.sqrt(wv):2.6,a=P1(p),b=P2(p);idDot(c1,a.x,a.y,rr,C.acc);idDot(c2,b.x,b.y,rr,C.acc);});
+      idText(c1,'0',m,m+S+14,C.muted,'center');idText(c1,'π',m+S,m+S+14,C.muted,'center');idText(c2,'−1',m,m+S+14,C.muted,'center');idText(c2,'1',m+S,m+S+14,C.muted,'center');}
+    else{var S3=W*0.33,cx=W/2,cy=H/2,cub=function(c,f){var V=SY_CUBE;[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function(e){idPoly(c,[idProj(fig.V,V[e[0]],cx,cy,S3),idProj(fig.V,V[e[1]],cx,cy,S3)],C.ink,1.3);});};
+      cub(c1);cub(c2);var A1=[],A2=[];pts.forEach(function(p){var wv=Math.sin(p[0])*Math.sin(p[1])*Math.sin(p[2]),u=p.map(function(v){return 2*v/Math.PI-1;}),x=p.map(function(v){return Math.cos(v);});
+        var a=idProj(fig.V,u,cx,cy,S3),b=idProj(fig.V,x,cx,cy,S3);a.w=b.w=wv;A1.push(a);A2.push(b);});
+      [[c1,A1],[c2,A2]].forEach(function(cA){cA[1].sort(function(a,b){return a.z-b.z;});cA[1].forEach(function(p){var sh=0.45+0.55*(p.z+1.8)/3.6;idDot(cA[0],p.x,p.y,fig.wt?0.8+2.4*Math.sqrt(p.w):1.8,syRGBA(C.acc,Math.max(.25,Math.min(1,sh))));});});}
+    var n=idDegFor(dom,N,true),z=n?idZ(dom,n):null,z2=n?idZ(dom,n+2):null,at=n?idAtlas(dom,n):null;
+    info.textContent=t(d2?'ideaSqInfo':'ideaCubeInfo').replace('{R}',fig.R).replace('{N}',fmt(N)).replace(/\{n\}/g,n||'–').replace('{Z}',idFmtN(z)).replace('{Z2}',idFmtN(z2)).replace('{n2}',n?n+2:'–').replace('{A}',idFmtN(at)).replace('{g}',dec(L.g/(Math.PI/((n||1)+2)),2));};
+  var ctl=document.createElement('div'),f2=function(v){return dec(v,2);};ctl.className='idctls';
+  ctl.append(idRange(t('ideaRows'),3,d2?81:31,1,fig.R,fmt,function(v){fig.R=v;fig.draw();}));
+  if(d2)ctl.append(idSelect(t('ideaKind'),[['even',t('ideaKindEven')],['odd',t('ideaKindOdd')]],fig.kind,function(v){fig.kind=v;fig.draw();}));
+  ctl.append(idRange(t('ideaEdge'),0.4,1.2,0.01,fig.e,f2,function(v){fig.e=v;fig.draw();}),idRange(t('ideaRot'),0,0.5,0.01,fig.rot,f2,function(v){fig.rot=v;fig.draw();}),
+    idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
+  var row=document.createElement('div');row.className='idrow';row.append(fig.cv,fig.cv2);
+  var nodes=[row,ctl,info];if(!d2){var o={};Object.defineProperty(o,'R',{get:function(){return fig.V;},set:function(v){fig.V=v;}});idDrag(o,[fig.cv,fig.cv2],function(){fig.draw();});var hint=document.createElement('p');hint.className='sub symhint';hint.textContent=t('ideaDrag');nodes.splice(1,0,hint);}
+  return {nodes:nodes,figs:[fig]};}
+/* table of the lattices with R odd and the corners occupied: the degree they fit, Z and the atlas */
+function idLatTable(dom){var d2=dom==='square',tb=document.createElement('table');tb.className='idtab';
+  var hd='<thead><tr><th>'+escH(t('ideaTabR'))+'</th><th>'+escH(t('ideaTabN'))+'</th><th>'+escH(t('ideaTabDeg'))+'</th><th>Z(n)</th><th>N − Z</th><th>'+escH(t('ideaTabAtlas'))+'</th></tr></thead><tbody>';
+  for(var R=3;R<=(d2?81:45);R+=2){var N=idLatN(d2?2:3,R,'even'),n=idDegFor(dom,N,true);if(!n||n<9)continue;var z=idZ(dom,n),at=idAtlas(dom,n),good=(N-z)/z<=0.02;
+    hd+='<tr'+(good?' class="idgood"':'')+'><td>'+R+'</td><td>'+fmt(N)+'</td><td>'+n+'</td><td>'+fmt(z)+'</td><td>'+(N-z)+'</td><td>'+idFmtN(at)+'</td></tr>';}
+  tb.innerHTML=hd+'</tbody>';var w=document.createElement('div');w.className='tablewrap idtabw';w.append(tb);return w;}
+/* chart: node count of the shell start divided by Z, and the atlas divided by Z, over the degree */
+function idFigRatio(dom){var fig={cv:idCv(t('ideaRatioCv'))};
+  fig.draw=function(){var C=syColors(),W=Math.min(2*idW()+20,760),H=Math.round(W*0.42),ctx=idCanvas(fig,W,H),mx=Math.min(MX(dom),dom==='triangle'?140:60),l=46,r=14,tp=12,bt=30,lo=0.9,hi=1.3;
+    var X=function(n){return l+(W-l-r)*(n-1)/(mx-1);},Y=function(v){return tp+(H-tp-bt)*(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo);};
+    for(var v=lo;v<=hi+1e-9;v+=0.1){idPoly(ctx,[{x:l,y:Y(v)},{x:W-r,y:Y(v)}],syRGBA(C.muted,v===1?.7:.2),1);idText(ctx,dec(v,1),l-6,Y(v)+4,C.muted,'right',11);}
+    for(var n=10;n<=mx;n+=10)idText(ctx,String(n),X(n),H-10,C.muted,'center',11);
+    var s1=[],s2=[];for(n=4;n<=mx;n++){var z=idZ(dom,n);if(!z)continue;var N=idCount(dom==='triangle'?idTriShells(n,0.75,0.96,0):idTetShells(n,0.74,0.95,0));s1.push({x:X(n),y:Y(N/z)});var at=idAtlas(dom,n);if(at)s2.push({x:X(n),y:Y(at/z)});}
+    idPoly(ctx,s1,C.acc,1.8);s2.forEach(function(p){idDot(ctx,p.x,p.y,2.2,C.img);});
+    idText(ctx,t('ideaRatioShell'),l+8,tp+14,C.acc,'left',12);idText(ctx,t('ideaRatioAtlas'),l+8,tp+30,C.img,'left',12);};
+  return {nodes:[fig.cv],figs:[fig]};}
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+var ID_SECTIONS={
+  interval:[['int1',idFigInterval],['int2',null]],
+  triangle:[['tri1',idFigTriOctant],['tri2',function(){return idFigShells('triangle');}],['tri3',function(){return idFigRatio('triangle');}],['tri4',null]],
+  square:[['sq1',function(){return idFigLattice('square');}],['sq2',function(){return {nodes:[idLatTable('square')],figs:[]};}],['sq3',null]],
+  tetra:[['tet1',function(){return idFigShells('tetra');}],['tet2',function(){return idFigRatio('tetra');}],['tet3',null]],
+  cube:[['cube1',function(){return idFigLattice('cube');}],['cube2',function(){return {nodes:[idLatTable('cube')],figs:[]};}],['cube3',null]]};
+function renderIdeas(force){var dom=st.dom,key=dom+'|'+LANG;if(workspace!=='ideas'&&!force){ideasRendered=null;return;}
+  if(!force&&ideasRendered===key){ID_FIG.forEach(function(f){f.draw();});return;}ideasRendered=key;
+  var box=$('#ideas-cards');box.replaceChildren();ID_FIG=[];
+  $('#ideas-title').textContent=t('ideasH').replace('{d}',DOM[dom].lab[LANG]);$('#ideas-intro').innerHTML=t('ideasIntro');
+  var toc=$('#ideas-toc');toc.replaceChildren();
+  (ID_SECTIONS[dom]||[]).forEach(function(sec){var id='idea-'+sec[0],a=document.createElement('a');a.href='#'+id;a.textContent=t('idea_'+sec[0]+'_h');toc.append(a);
+    var card=document.createElement('article');card.className='panel symcard idcard';card.id=id;var h=document.createElement('h3');h.textContent=t('idea_'+sec[0]+'_h');
+    var txt=document.createElement('div');txt.className='idtxt';txt.innerHTML=t('idea_'+sec[0]);card.append(h);
+    if(sec[1]){var res=sec[1](),fw=document.createElement('div');fw.className='idfig';res.nodes.forEach(function(nd){fw.append(nd);});card.append(fw);ID_FIG=ID_FIG.concat(res.figs);}
+    card.insertBefore(txt,card.children[1]||null);box.append(card);});
+  ID_FIG.forEach(function(f){f.draw();});}
+window.addEventListener('resize',function(){if(workspace==='ideas')ID_FIG.forEach(function(f){f.draw();});});
 function symRedraw(){SY_FIG.forEach(syDraw);}
 /* link to the explanation of a symmetry s = [key, order, symbol] of the selected domain (Table 1, buttons of the view) */
 function symHref(dom,s){return '#'+symAnchor(dom,s&&SY_KEYS[dom]&&SY_KEYS[dom].indexOf(s[0])>=0?s[0]:'none');}
@@ -1595,6 +1808,7 @@ function showWorkspace(key){
   }else if(key==='stats')chart();
   else if(key==='data')renderRuleIndex();
   else if(key==='sym')renderSym();
+  else if(key==='ideas')renderIdeas();
   else if(key==='examples'){
     $('#beispiele .exfig').before($('#srcbtns'));
     drawEx();exChart();
@@ -3706,7 +3920,7 @@ function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTi
   });}
 function setLang(l){LANG=l;applyLang();refresh();if(workspace==='data')renderRuleIndex();}
 $('#l-de').onclick=function(){navigate(function(){setLang('de');},location.hash);};$('#l-en').onclick=function(){navigate(function(){setLang('en');},location.hash);};
-function refresh(){if(st.n>MX())st.n=MX();$('#deg').max=MX();$('#deg2').max=MX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';renderSym();}
+function refresh(){if(st.n>MX())st.n=MX();$('#deg').max=MX();$('#deg2').max=MX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';renderSym();renderIdeas();}
 window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
