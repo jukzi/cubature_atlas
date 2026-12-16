@@ -26,6 +26,22 @@ class PreparePrRulesTests(unittest.TestCase):
         self.assertFalse(ppr.should_minimize("pi", "square", "NI"))
         self.assertFalse(ppr.should_minimize("po", "square", "NO"))
 
+    def test_minimize_timeout_keeps_original_rule(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rule.json"
+            text = dumps_rule({"id": "t", "domain": "cube", "dimension": 3, "quality": "PI", "degree": 1, "points": 1, "nodes": [[0.0, 0.0, 0.0]], "weights": [8.0]})
+            path.write_text(text, encoding="utf8")
+
+            def slow(cmd, cwd=None, timeout=None):
+                self.assertIsNotNone(timeout)
+                path.write_text("partial", encoding="utf8")
+                raise subprocess.TimeoutExpired(cmd, timeout)
+
+            with patch.object(ppr, "family_role", return_value="pi"), patch.object(ppr.subprocess, "run", side_effect=slow):
+                self.assertFalse(ppr.minimize_rule_if_applicable(str(path), time_limit=1))
+            self.assertEqual(path.read_text(encoding="utf8"), text)
+
     def test_finalize_rule_metadata_preserves_checksum_standard_and_indented(self):
         rule = {
             "id": "CA-T2-01-1-PI-MPC",
