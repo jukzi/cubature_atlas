@@ -358,7 +358,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .idtab{border-collapse:collapse;font-size:13px}
 .idtab th,.idtab td{padding:3px 10px;text-align:right;border-bottom:1px solid var(--line)}
 .idtab th{text-transform:none;letter-spacing:0}
-.idtab tr.idgood td{font-weight:600}
+.idtab td.idpct{font-weight:600}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <div class="wrap">
@@ -1827,12 +1827,15 @@ function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0
   else{row.append(idPanel(fig.cv,t('ideaCapShTet')));idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv],function(){fig.draw();});}
   var leg=idLegend([['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot'],['var(--s-f2)',t('ideaLegShell3'),'dot']].concat(tri?[['var(--ink)',t('ideaLegRight'),'angle']]:[]));
   return {nodes:[row,leg,ctl,info],figs:[fig]};}
+/* difference to the fewest known nodes, absolute and in % (bold; a smiley when at most 2 % more) */
+function idDiffCells(N,b){if(b==null)return '<td>–</td><td>–</td>';var pc=100*(N-b)/b,ok=pc<=2;
+  return '<td>'+(N>=b?'+':'−')+fmt(Math.abs(N-b))+'</td><td class="idpct">'+(ok?'<span class="idok" aria-hidden="true">🙂</span> ':'')+(pc>=0?'+':'−')+dec(Math.abs(pc),1)+' %</td>';}
 /* table: node count of the shell start against the fewest nodes known, for a few degrees */
 function idShellTable(dom){var tri=dom==='triangle',tb=document.createElement('table'),hd;tb.className='idtab';
-  hd='<thead><tr><th>'+escH(t('ideaTabDeg'))+'</th><th>'+escH(t('ideaTabShell'))+'</th><th>'+escH(t('ideaTabBest'))+'</th><th>'+escH(t('ideaTabDiff'))+'</th></tr></thead><tbody>';
+  hd='<thead><tr><th>'+escH(t('ideaTabDeg'))+'</th><th>'+escH(t('ideaTabShell'))+'</th><th>'+escH(t('ideaTabBest'))+'</th><th>'+escH(t('ideaTabDiff'))+'</th><th>'+escH(t('ideaTabPct'))+'</th></tr></thead><tbody>';
   var degs=tri?[10,20,30,40,50,60,70,80,90,100,110,120,130,140]:[10,15,20,25,30,35,40,45,50,55,60];
   degs.forEach(function(n){if(n>MX(dom))return;var N=idCount(tri?idTriShells(n,0.75,0.96,0):idTetShells(n,0.74,0.95,0)),b=idBest(dom,n);
-    hd+='<tr><td>'+n+'</td><td>'+fmt(N)+'</td><td>'+idFmtN(b)+'</td><td>'+(b==null?'–':(N>=b?'+':'−')+fmt(Math.abs(N-b)))+'</td></tr>';});
+    hd+='<tr><td>'+n+'</td><td>'+fmt(N)+'</td><td>'+idFmtN(b)+'</td>'+idDiffCells(N,b)+'</tr>';});
   tb.innerHTML=hd+'</tbody>';var w=document.createElement('div');w.className='tablewrap idtabw';w.append(tb);return w;}
 /* square and cube: the lattice in angle space and its image in the domain */
 function idFigLattice(dom,turn){var d2=dom==='square',fig={R:d2?15:9,kind:'even',e:Math.round(ID_J01*100)/100,rot:turn?0.25:0,wt:true,V:rotYP(-.62,.42),cv:idCv(t(d2?'ideaSqCv2':'ideaCubeCv2')),cv2:idCv(t(d2?'ideaSqCv1':'ideaCubeCv1'))},
@@ -1866,9 +1869,9 @@ function idFigLattice(dom,turn){var d2=dom==='square',fig={R:d2?15:9,kind:'even'
   return {nodes:out,figs:[fig]};}
 /* table of the lattices with R odd and the corners occupied: the degree they fit and the fewest nodes known */
 function idLatTable(dom){var d2=dom==='square',tb=document.createElement('table');tb.className='idtab';
-  var hd='<thead><tr><th>'+escH(t('ideaTabR'))+'</th><th>'+escH(t('ideaTabN'))+'</th><th>'+escH(t('ideaTabDeg'))+'</th><th>'+escH(t('ideaTabBest'))+'</th><th>'+escH(t('ideaTabDiff'))+'</th></tr></thead><tbody>';
-  for(var R=3;R<=(d2?81:45);R+=2){var N=idLatN(d2?2:3,R,'even'),n=idDegFor(dom,N);if(!n||n<9)continue;var b=idBest(dom,n),z=DOM[dom].abz[n-1],good=(N-z)/z<=0.02;
-    hd+='<tr'+(good?' class="idgood"':'')+'><td>'+R+'</td><td>'+fmt(N)+'</td><td>'+n+'</td><td>'+idFmtN(b)+'</td><td>'+(b==null?'–':(N>=b?'+':'−')+fmt(Math.abs(N-b)))+'</td></tr>';}
+  var hd='<thead><tr><th>'+escH(t('ideaTabR'))+'</th><th>'+escH(t('ideaTabDeg'))+'</th><th>'+escH(t('ideaTabN'))+'</th><th>'+escH(t('ideaTabBest'))+'</th><th>'+escH(t('ideaTabDiff'))+'</th><th>'+escH(t('ideaTabPct'))+'</th></tr></thead><tbody>';
+  for(var R=3;R<=(d2?81:45);R+=2){var N=idLatN(d2?2:3,R,'even'),n=idDegFor(dom,N);if(!n||n<9)continue;var b=idBest(dom,n);
+    hd+='<tr><td>'+R+'</td><td>'+n+'</td><td>'+fmt(N)+'</td><td>'+idFmtN(b)+'</td>'+idDiffCells(N,b)+'</tr>';}
   tb.innerHTML=hd+'</tbody>';var w=document.createElement('div');w.className='tablewrap idtabw';w.append(tb);return w;}
 /* square, stored example: removing nodes (angle coordinates) */
 function idSqPanels(n){var out=[];for(var i=0;i<n;i++)out.push({cv:idCv('')});return out;}
