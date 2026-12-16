@@ -1778,20 +1778,23 @@ function idW(){var w=$('#ideen').clientWidth||900;return Math.max(240,Math.min(4
 function idF2(v){return dec(v,2);}
 /* ---- the figures ---- */
 /* interval: Gauss nodes as the shadows of equally spaced points on the half circle */
-function idFigInterval(){var fig={m:6,cv:idCv(t('ideaIntCv'))},info=document.createElement('p');info.className='sub idinfo';
-  fig.draw=function(){var W=Math.min(2*idW()+20,760),H=Math.round(W*0.78),ctx=idCanvas(fig,W,H),C=syColors(),m=fig.m,G=idGauss(m),cx=W/2,r=W*0.42,cy=r+16,wy=H-8;
-    var P=[];for(var i=0;i<=80;i++)P.push({x:cx+r*Math.cos(Math.PI*i/80),y:cy-r*Math.sin(Math.PI*i/80)});idPoly(ctx,P,C.line,1.5);
-    idPoly(ctx,[{x:cx-r,y:cy},{x:cx+r,y:cy}],C.ink,2);[-1,0,1].forEach(function(v){idPoly(ctx,[{x:cx+r*v,y:cy-5},{x:cx+r*v,y:cy+5}],C.ink,1.5);idText(ctx,v===0?'0':(v<0?'−1':'1'),cx+r*v,cy+18,C.muted,'center');});
-    var wmax=Math.max.apply(null,G.w),sc=(wy-cy-30)/wmax,err=0,werr=0;
+function idFigInterval(){var fig={m:6,cv:idCv(t('ideaIntCvX')),cv2:idAng(idCv(t('ideaIntCv')))},info=document.createElement('p');info.className='sub idinfo';
+  /* left: the interval with the Gauss nodes, their exact weights (bars) and the guess (short lines); right: the half circle with equal angles */
+  fig.draw=function(){var W=idW(),H=Math.round(W*0.62),c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),C=syColors(),m=fig.m,G=idGauss(m),cx=W/2,r=W*0.42,cy=H*0.8,ly=H*0.3;
+    var P=[];for(var i=0;i<=80;i++)P.push({x:cx+r*Math.cos(Math.PI*i/80),y:cy-r*Math.sin(Math.PI*i/80)});idPoly(c2,P,C.ink,1.5);
+    [c1,c2].forEach(function(c,ci){var y=ci?cy:ly;idPoly(c,[{x:cx-r,y:y},{x:cx+r,y:y}],C.ink,2);[-1,0,1].forEach(function(v){idPoly(c,[{x:cx+r*v,y:y-5},{x:cx+r*v,y:y+5}],C.ink,1.5);idText(c,v===0?'0':(v<0?'−1':'1'),cx+r*v,y+18,C.muted,'center');});});
+    idText(c2,'θ = 0',cx+r+4,cy-8,C.muted,'left',11);idText(c2,'θ = π',cx-r-4,cy-8,C.muted,'right',11);
+    var wmax=Math.max.apply(null,G.w),sc=(H-ly-34)/wmax,err=0,werr=0;
     for(var k=1;k<=m;k++){var th=Math.PI*(4*k-1)/(4*m+2),px=cx+r*Math.cos(th),py=cy-r*Math.sin(th),gx=cx+r*G.x[k-1];err=Math.max(err,Math.abs(Math.cos(th)-G.x[k-1]));
       var wa=Math.PI/(m+0.5)*Math.sin(th);werr=Math.max(werr,Math.abs(wa-G.w[k-1])/G.w[k-1]);
-      idPoly(ctx,[{x:cx,y:cy},{x:px,y:py}],syRGBA(C.acc,.35),1);idPoly(ctx,[{x:px,y:py},{x:px,y:cy}],C.muted,1,false,[3,3]);
-      idDot(ctx,px,py,4.5,C.acc);idDot(ctx,gx,cy,4,C.img);
-      ctx.fillStyle=syRGBA(C.img,.35);ctx.fillRect(gx-5,cy+26,10,sc*G.w[k-1]);idPoly(ctx,[{x:gx-7,y:cy+26+sc*wa},{x:gx+7,y:cy+26+sc*wa}],C.acc,2);}
+      idPoly(c2,[{x:cx,y:cy},{x:px,y:py}],syRGBA(C.acc,.35),1);idPoly(c2,[{x:px,y:py},{x:px,y:cy}],C.muted,1,false,[3,3]);idDot(c2,px,py,4.5,C.acc);idDot(c2,px,cy,3,syRGBA(C.acc,.6));
+      c1.fillStyle=syRGBA(C.img,.35);c1.fillRect(gx-5,ly+26,10,sc*G.w[k-1]);idPoly(c1,[{x:cx+r*Math.cos(th)-7,y:ly+26+sc*wa},{x:cx+r*Math.cos(th)+7,y:ly+26+sc*wa}],C.acc,2);
+      idDot(c1,gx,ly,4,C.img);idDot(c1,cx+r*Math.cos(th),ly-10,3,C.acc);}
     info.textContent=t('ideaIntInfo').replace('{m}',m).replace('{d}',2*m-1).replace('{e}',err.toExponential(1)).replace('{w}',dec(100*werr,2));};
   var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idRange(t('ideaNodes'),1,30,1,fig.m,function(v){return fmt(v);},function(v){fig.m=v;fig.draw();}));
+  var row=document.createElement('div');row.className='idrow';row.append(idPanel(fig.cv,t('ideaCapIntX')),idPanel(fig.cv2,t('ideaCapIntA')));
   var leg=idLegend([['var(--accent)',t('ideaLegHalf'),'dot'],['var(--muted)',t('ideaLegShadow'),'dash'],['var(--s-out)',t('ideaLegGauss'),'dot'],['color-mix(in srgb, var(--s-out) 35%, transparent)',t('ideaLegWExact'),'bar'],['var(--accent)',t('ideaLegWGuess'),'line']]);
-  return {nodes:[idBox(fig.cv),leg,ctl,info],figs:[fig]};}
+  return {nodes:[row,leg,ctl,info],figs:[fig]};}
 /* triangle 1: the triangle and its sphere octant (3D), a pointer shows where a point goes */
 function idFigTriOctant(){var fig={cv:idCv(t('ideaTriCv1')),cv2:idAng(idCv(t('ideaTriCv1b'))),q:[1/3,1/3,1/3],wt:true,R:idOctView()},info=document.createElement('p');info.className='sub idinfo';
   fig.draw=function(){var W=idW(),H=W,C=syColors(),S=W*0.82,x0=W*0.1,y0=H*0.9;
