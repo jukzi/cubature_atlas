@@ -1660,10 +1660,11 @@ function idTetShells(n,a,c,rot){var h=Math.PI/(n+2),sh=[],k=0;
 function idCount(sh){return sh.reduce(function(a,s){return a+s.length;},0);}
 /* lattice in angle space: R rows per direction, offset a = e g, 2 a + (R - 1) g = pi; square checkerboard, cube BCC;
    kind 'even' = class of the corner (all four corners occupied for R odd), 'odd' = the other class (corners empty) */
-function idLattice(dim,R,kind,e){var g=Math.PI/(R-1+2*e),a=e*g,out=[],i,j,k;
+/* sub (cube): 0 for the nodes in the planes 1, 3, 5, ... (the coarse grid with the corners), 1 for the planes 2, 4, ... (the centres of its cubes) */
+function idLattice(dim,R,kind,e){var g=Math.PI/(R-1+2*e),a=e*g,out=[],sub=[],i,j,k;
   if(dim===2){for(i=0;i<R;i++)for(j=0;j<R;j++)if(((i+j)%2===0)===(kind!=='odd'))out.push([a+i*g,a+j*g]);}
-  else for(i=0;i<R;i++)for(j=0;j<R;j++)for(k=0;k<R;k++)if(i%2===j%2&&j%2===k%2)out.push([a+i*g,a+j*g,a+k*g]);
-  return {pts:out,g:g,a:a};}
+  else for(i=0;i<R;i++)for(j=0;j<R;j++)for(k=0;k<R;k++)if(i%2===j%2&&j%2===k%2){out.push([a+i*g,a+j*g,a+k*g]);sub.push(i%2);}
+  return {pts:out,g:g,a:a,sub:sub};}
 function idLatN(dim,R,kind){if(dim===2)return kind==='odd'?(R*R-1)/2:(R*R+1)/2;return (R*R*R+3*R)/4;}
 /* turn angle points about the centre of [0, pi]^d: square in the plane, cube about the main diagonal */
 function idTurn(pts,ang){var c=Math.PI/2,ca=Math.cos(ang),sa=Math.sin(ang);if(!ang)return pts;
@@ -1851,9 +1852,9 @@ function idFigLattice(dom,turn){var d2=dom==='square',fig={R:d2?15:9,kind:'even'
       idText(c1,'0',m,m+S+14,C.muted,'center');idText(c1,'π',m+S,m+S+14,C.muted,'center');idText(c2,'−1',m,m+S+14,C.muted,'center');idText(c2,'1',m+S,m+S+14,C.muted,'center');}
     else{var S3=W*0.33,cx=W/2,cy=H/2,cub=function(c){var V=SY_CUBE;[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function(e){idPoly(c,[idProj(fig.V,V[e[0]],cx,cy,S3),idProj(fig.V,V[e[1]],cx,cy,S3)],C.ink,1.3);});};
       cub(c1);cub(c2);if(turn)idPoly(c1,[idProj(fig.V,[-1,-1,-1],cx,cy,S3),idProj(fig.V,[1,1,1],cx,cy,S3)],C.mir,1.3,false,[5,4]);
-      var A1=[],A2=[];pts.forEach(function(p){var wv=Math.max(0,Math.sin(p[0])*Math.sin(p[1])*Math.sin(p[2])),u=p.map(function(v){return 2*v/Math.PI-1;}),x=p.map(function(v){return Math.cos(v);});
-        var a=idProj(fig.V,u,cx,cy,S3),b=idProj(fig.V,x,cx,cy,S3);a.w=b.w=wv;A1.push(a);A2.push(b);});
-      [[c1,A1],[c2,A2]].forEach(function(cA){cA[1].sort(function(a,b){return a.z-b.z;});cA[1].forEach(function(p){var sh=0.45+0.55*(p.z+1.8)/3.6;idDot(cA[0],p.x,p.y,fig.wt?0.8+2.4*Math.sqrt(p.w):1.8,syRGBA(C.acc,Math.max(.25,Math.min(1,sh))));});});}
+      var A1=[],A2=[];pts.forEach(function(p,ix){var wv=Math.max(0,Math.sin(p[0])*Math.sin(p[1])*Math.sin(p[2])),u=p.map(function(v){return 2*v/Math.PI-1;}),x=p.map(function(v){return Math.cos(v);});
+        var a=idProj(fig.V,u,cx,cy,S3),b=idProj(fig.V,x,cx,cy,S3);a.w=b.w=wv;a.o=b.o=L.sub[ix];A1.push(a);A2.push(b);});
+      [[c1,A1],[c2,A2]].forEach(function(cA){cA[1].sort(function(a,b){return a.z-b.z;});cA[1].forEach(function(p){var sh=0.45+0.55*(p.z+1.8)/3.6;idDot(cA[0],p.x,p.y,fig.wt?0.8+2.4*Math.sqrt(p.w):1.8,syRGBA(p.o?C.img:C.acc,Math.max(.25,Math.min(1,sh))));});});}
     var n=idDegFor(dom,N),b=n?idBest(dom,n):null;
     info.textContent=turn?t('ideaTurnInfo').replace('{R}',fig.R).replace('{N}',fmt(N)).replace('{r}',dec(fig.rot,2)):t(d2?'ideaSqInfo':'ideaCubeInfo').replace('{R}',fig.R).replace('{N}',fmt(N)).replace(/\{n\}/g,n||'–').replace('{A}',idFmtN(b));};
   var ctl=document.createElement('div');ctl.className='idctls';
@@ -1864,7 +1865,7 @@ function idFigLattice(dom,turn){var d2=dom==='square',fig={R:d2?15:9,kind:'even'
   ctl.append(idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
   var row=document.createElement('div');row.className='idrow';row.append(idPanel(fig.cv,t(d2?'ideaCapSqX':'ideaCapCubeX')),idPanel(fig.cv2,t(d2?'ideaCapSqA':'ideaCapCubeA')));
   if(!d2)idDrag(function(){return fig.V;},function(v){fig.V=v;},[fig.cv,fig.cv2],function(){fig.draw();});
-  var leg=idLegend([['var(--accent)',t(turn?'ideaLegStart':'ideaLegNode'),'dot']].concat(turn?(d2?[['color-mix(in srgb, var(--muted) 55%, transparent)',t('ideaLegUnturned'),'dot'],['var(--s-xg)',t('ideaLegMirror'),'dash']]:[['var(--s-xg)',t('ideaLegAxis'),'dash']]):(d2?[['color-mix(in srgb, var(--muted) 45%, transparent)',t('ideaLegRows'),'line']]:[])));
+  var leg=idLegend((d2?[['var(--accent)',t(turn?'ideaLegStart':'ideaLegNode'),'dot']]:[['var(--accent)',t('ideaLegPlOdd'),'dot'],['var(--s-out)',t('ideaLegPlEven'),'dot']]).concat(turn?(d2?[['color-mix(in srgb, var(--muted) 55%, transparent)',t('ideaLegUnturned'),'dot'],['var(--s-xg)',t('ideaLegMirror'),'dash']]:[['var(--s-xg)',t('ideaLegAxis'),'dash']]):(d2?[['color-mix(in srgb, var(--muted) 45%, transparent)',t('ideaLegRows'),'line']]:[])));
   var out=[row,leg,ctl,info];if(turn){var hd=document.createElement('p');hd.className='idtry';hd.innerHTML=t('ideaTryTurn');out.unshift(hd);}
   return {nodes:out,figs:[fig]};}
 /* table of the lattices with R odd and the corners occupied: the degree they fit and the fewest nodes known */
