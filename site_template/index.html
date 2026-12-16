@@ -331,6 +331,20 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .idctl output{font:500 12.5px var(--f-mono);min-width:3ch}
 .idctl input[type=range]{width:140px}
 .idinfo{font-size:13px;margin:4px 0 0;max-width:85ch}
+.idpanel{margin:0;display:flex;flex-direction:column;gap:4px;max-width:100%}
+.idpanel figcaption{font-size:12.5px;color:var(--muted);max-width:420px}
+.idleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;margin:8px 0 2px}
+.idleg span{display:inline-flex;align-items:center;gap:6px}
+.idsw{display:inline-block;flex:none;width:14px;height:14px;position:relative}
+.idsw-dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.idsw-line{height:0;border-top:2px solid var(--c)}
+.idsw-dash{height:0;border-top:2px dashed var(--c)}
+.idsw-bar{width:10px;height:14px;background:var(--c)}
+.idsw-cross::before,.idsw-cross::after{content:"";position:absolute;left:6px;top:0;width:2px;height:14px;background:var(--c);transform:rotate(45deg)}
+.idsw-cross::after{transform:rotate(-45deg)}
+.idsw-arrow{height:0;border-top:1.5px solid var(--c)}
+.idsw-arrow::after{content:"";position:absolute;right:-2px;top:-5px;border-left:6px solid var(--c);border-top:4px solid transparent;border-bottom:4px solid transparent}
+.idsw-angle{width:9px;height:9px;border-left:1.5px solid var(--c);border-bottom:1.5px solid var(--c)}
 .idtabw{max-height:360px;overflow:auto;margin-top:8px}
 .idtab{border-collapse:collapse;font-size:13px}
 .idtab th,.idtab td{padding:3px 10px;text-align:right;border-bottom:1px solid var(--line)}
@@ -1601,71 +1615,102 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
 /* ---------- Workspace "Ideas": how to find rules of high degree on the selected domain, with interactive figures ----------
    Every figure is computed here from a few lines of geometry (no solver): the Gauss nodes of the interval from the half circle,
    the triangle and tetrahedron as the positive part of a sphere (s = sqrt(lambda)) filled with nested shells, the square and
-   the cube as a lattice in the angle coordinates theta = arccos x. The node counts are compared with the counting value Z and
-   with the best rule of the atlas. */
+   the cube as a lattice in the angle coordinates theta = arccos x. Node counts are compared with the fewest nodes known
+   (rules of this atlas and of the literature). The examples for removing nodes and for turned starts are stored solver runs
+   (ID_EX, angle coordinates theta = arccos x for the square, Cartesian coordinates for the triangle). */
 var ID_FIG=[],ideasRendered=null;
 var ID_TRI_CORE=Math.asin(1/Math.sqrt(3)),ID_TET_CORE=Math.asin(0.5),ID_J01=2.404825557695773/Math.PI;
+var ID_EX={"rm":{"deg":23,"R":14,"start":[[0.1655,0.5979],[0.1655,1.0303],[0.1655,1.4627],[0.1655,1.8951],[0.1655,2.3275],[0.1655,2.7599],[0.3817,0.3817],[0.3817,0.8141],[0.3817,1.2465],[0.3817,1.6789],[0.3817,2.1113],[0.3817,2.5437],[0.3817,2.9761],[0.5979,0.1655],[0.5979,0.5979],[0.5979,1.0303],[0.5979,1.4627],[0.5979,1.8951],[0.5979,2.3275],[0.5979,2.7599],[0.8141,0.3817],[0.8141,0.8141],[0.8141,1.2465],[0.8141,1.6789],[0.8141,2.1113],[0.8141,2.5437],[0.8141,2.9761],[1.0303,0.1655],[1.0303,0.5979],[1.0303,1.0303],[1.0303,1.4627],[1.0303,1.8951],[1.0303,2.3275],[1.0303,2.7599],[1.2465,0.3817],[1.2465,0.8141],[1.2465,1.2465],[1.2465,1.6789],[1.2465,2.1113],[1.2465,2.5437],[1.2465,2.9761],[1.4627,0.1655],[1.4627,0.5979],[1.4627,1.0303],[1.4627,1.4627],[1.4627,1.8951],[1.4627,2.3275],[1.4627,2.7599],[1.6789,0.3817],[1.6789,0.8141],[1.6789,1.2465],[1.6789,1.6789],[1.6789,2.1113],[1.6789,2.5437],[1.6789,2.9761],[1.8951,0.1655],[1.8951,0.5979],[1.8951,1.0303],[1.8951,1.4627],[1.8951,1.8951],[1.8951,2.3275],[1.8951,2.7599],[2.1113,0.3817],[2.1113,0.8141],[2.1113,1.2465],[2.1113,1.6789],[2.1113,2.1113],[2.1113,2.5437],[2.1113,2.9761],[2.3275,0.1655],[2.3275,0.5979],[2.3275,1.0303],[2.3275,1.4627],[2.3275,1.8951],[2.3275,2.3275],[2.3275,2.7599],[2.5437,0.3817],[2.5437,0.8141],[2.5437,1.2465],[2.5437,1.6789],[2.5437,2.1113],[2.5437,2.5437],[2.5437,2.9761],[2.7599,0.1655],[2.7599,0.5979],[2.7599,1.0303],[2.7599,1.4627],[2.7599,1.8951],[2.7599,2.3275],[2.7599,2.7599],[2.9761,0.3817],[2.9761,0.8141],[2.9761,1.2465],[2.9761,1.6789],[2.9761,2.1113],[2.9761,2.5437]],"removed":[[0.1655,0.1655],[2.9761,2.9761]],"sol":[[0.1441,0.569,0.006294],[0.1365,0.9684,0.008094],[0.1483,1.3568,0.010938],[0.1453,2.0338,0.01214],[0.1522,2.4831,0.006983],[0.2202,2.67,0.004348],[0.2541,0.2509,0.006474],[0.3445,0.7735,0.019793],[0.3424,1.1574,0.025543],[0.2423,1.6715,0.024322],[0.362,2.2669,0.02882],[0.401,2.7152,0.007794],[0.1657,2.9818,0.001996],[0.5913,0.1539,0.007713],[0.4915,0.4886,0.023326],[0.5502,0.9474,0.032651],[0.4847,1.4407,0.047632],[0.4633,1.8952,0.045177],[0.5868,2.4958,0.034557],[0.4147,2.8413,0.007071],[0.823,0.3708,0.027542],[0.7391,0.721,0.04633],[0.7005,1.1805,0.056932],[0.7046,1.6619,0.068776],[0.6893,2.1252,0.059028],[0.7982,2.7085,0.027851],[0.6372,2.9949,0.007717],[1.0315,0.1445,0.010944],[1.0646,0.6013,0.053128],[0.9693,0.9725,0.077645],[0.9113,1.3911,0.081478],[0.9299,1.8888,0.083036],[0.9196,2.3562,0.062013],[0.9778,2.8836,0.016224],[1.269,0.3503,0.034179],[1.3041,0.829,0.079594],[1.2099,1.2113,0.100614],[1.1357,1.6158,0.099227],[1.1594,2.1181,0.086351],[1.1524,2.5868,0.053137],[1.1725,3.0343,0.00731],[1.4969,0.1345,0.01204],[1.515,0.5656,0.058587],[1.5404,1.0621,0.098072],[1.4505,1.4509,0.113565],[1.3668,1.8465,0.105152],[1.3914,2.3482,0.077654],[1.391,2.8106,0.034207],[1.7506,0.331,0.034207],[1.7502,0.7934,0.077654],[1.7748,1.2951,0.105152],[1.6911,1.6907,0.113565],[1.6012,2.0795,0.098072],[1.6266,2.576,0.058587],[1.6447,3.0071,0.01204],[1.9691,0.1073,0.00731],[1.9892,0.5548,0.053137],[1.9822,1.0235,0.086351],[2.0059,1.5258,0.099227],[1.9316,1.9303,0.100614],[1.8375,2.3125,0.079594],[1.8726,2.7913,0.034179],[2.1638,0.258,0.016224],[2.222,0.7854,0.062013],[2.2117,1.2528,0.083036],[2.2303,1.7505,0.081478],[2.1723,2.1691,0.077645],[2.077,2.5403,0.053128],[2.1101,2.9971,0.010944],[2.5044,0.1467,0.007717],[2.3433,0.4331,0.027851],[2.4523,1.0164,0.059028],[2.437,1.4797,0.068776],[2.441,1.9611,0.056932],[2.4025,2.4205,0.04633],[2.3186,2.7708,0.027542],[2.7269,0.3003,0.007071],[2.5548,0.6458,0.034557],[2.6783,1.2464,0.045177],[2.6569,1.7009,0.047632],[2.5914,2.1942,0.032651],[2.6501,2.653,0.023326],[2.5503,2.9877,0.007713],[2.9759,0.1598,0.001996],[2.7406,0.4264,0.007794],[2.7796,0.8747,0.02882],[2.8993,1.4701,0.024322],[2.7992,1.9842,0.025543],[2.7971,2.3681,0.019793],[2.8874,2.8907,0.006474],[2.9214,0.4716,0.004348],[2.9894,0.6585,0.006983],[2.9963,1.1077,0.01214],[2.9933,1.7848,0.010938],[3.0051,2.1732,0.008094],[2.9975,2.5726,0.006294]]},"turn":{"deg":25,"R":15,"lat":[[0.1548,0.1548],[0.1548,0.5594],[0.1548,0.964],[0.1548,1.3685],[0.1548,1.7731],[0.1548,2.1776],[0.1548,2.5822],[0.1548,2.9868],[0.3571,0.3571],[0.3571,0.7617],[0.3571,1.1662],[0.3571,1.5708],[0.3571,1.9754],[0.3571,2.3799],[0.3571,2.7845],[0.5594,0.1548],[0.5594,0.5594],[0.5594,0.964],[0.5594,1.3685],[0.5594,1.7731],[0.5594,2.1776],[0.5594,2.5822],[0.5594,2.9868],[0.7617,0.3571],[0.7617,0.7617],[0.7617,1.1662],[0.7617,1.5708],[0.7617,1.9754],[0.7617,2.3799],[0.7617,2.7845],[0.964,0.1548],[0.964,0.5594],[0.964,0.964],[0.964,1.3685],[0.964,1.7731],[0.964,2.1776],[0.964,2.5822],[0.964,2.9868],[1.1662,0.3571],[1.1662,0.7617],[1.1662,1.1662],[1.1662,1.5708],[1.1662,1.9754],[1.1662,2.3799],[1.1662,2.7845],[1.3685,0.1548],[1.3685,0.5594],[1.3685,0.964],[1.3685,1.3685],[1.3685,1.7731],[1.3685,2.1776],[1.3685,2.5822],[1.3685,2.9868],[1.5708,0.3571],[1.5708,0.7617],[1.5708,1.1662],[1.5708,1.5708],[1.5708,1.9754],[1.5708,2.3799],[1.5708,2.7845],[1.7731,0.1548],[1.7731,0.5594],[1.7731,0.964],[1.7731,1.3685],[1.7731,1.7731],[1.7731,2.1776],[1.7731,2.5822],[1.7731,2.9868],[1.9754,0.3571],[1.9754,0.7617],[1.9754,1.1662],[1.9754,1.5708],[1.9754,1.9754],[1.9754,2.3799],[1.9754,2.7845],[2.1776,0.1548],[2.1776,0.5594],[2.1776,0.964],[2.1776,1.3685],[2.1776,1.7731],[2.1776,2.1776],[2.1776,2.5822],[2.1776,2.9868],[2.3799,0.3571],[2.3799,0.7617],[2.3799,1.1662],[2.3799,1.5708],[2.3799,1.9754],[2.3799,2.3799],[2.3799,2.7845],[2.5822,0.1548],[2.5822,0.5594],[2.5822,0.964],[2.5822,1.3685],[2.5822,1.7731],[2.5822,2.1776],[2.5822,2.5822],[2.5822,2.9868],[2.7845,0.3571],[2.7845,0.7617],[2.7845,1.1662],[2.7845,1.5708],[2.7845,1.9754],[2.7845,2.3799],[2.7845,2.7845],[2.9868,0.1548],[2.9868,0.5594],[2.9868,0.964],[2.9868,1.3685],[2.9868,1.7731],[2.9868,2.1776],[2.9868,2.5822],[2.9868,2.9868]],"start":[[0.1724,0.1375],[0.1674,0.542],[0.1624,0.9466],[0.1574,1.3511],[0.1525,1.7556],[0.1475,2.1601],[0.1425,2.5647],[0.1375,2.9692],[0.3722,0.3423],[0.3672,0.7468],[0.3622,1.1513],[0.3572,1.5558],[0.3522,1.9604],[0.3472,2.3649],[0.3423,2.7694],[0.5769,0.1425],[0.5719,0.547],[0.567,0.9515],[0.562,1.3561],[0.557,1.7606],[0.552,2.1651],[0.547,2.5697],[0.542,2.9742],[0.7767,0.3472],[0.7717,0.7518],[0.7667,1.1563],[0.7617,1.5608],[0.7568,1.9654],[0.7518,2.3699],[0.7468,2.7744],[0.9815,0.1475],[0.9765,0.552],[0.9715,0.9565],[0.9665,1.3611],[0.9615,1.7656],[0.9565,2.1701],[0.9515,2.5746],[0.9466,2.9792],[1.1812,0.3522],[1.1762,0.7568],[1.1713,1.1613],[1.1663,1.5658],[1.1613,1.9703],[1.1563,2.3749],[1.1513,2.7794],[1.386,0.1525],[1.381,0.557],[1.376,0.9615],[1.371,1.366],[1.366,1.7706],[1.3611,2.1751],[1.3561,2.5796],[1.3511,2.9842],[1.5858,0.3572],[1.5808,0.7617],[1.5758,1.1663],[1.5708,1.5708],[1.5658,1.9753],[1.5608,2.3799],[1.5558,2.7844],[1.7905,0.1574],[1.7855,0.562],[1.7805,0.9665],[1.7756,1.371],[1.7706,1.7756],[1.7656,2.1801],[1.7606,2.5846],[1.7556,2.9891],[1.9903,0.3622],[1.9853,0.7667],[1.9803,1.1713],[1.9753,1.5758],[1.9703,1.9803],[1.9654,2.3848],[1.9604,2.7894],[2.195,0.1624],[2.1901,0.567],[2.1851,0.9715],[2.1801,1.376],[2.1751,1.7805],[2.1701,2.1851],[2.1651,2.5896],[2.1601,2.9941],[2.3948,0.3672],[2.3898,0.7717],[2.3848,1.1762],[2.3799,1.5808],[2.3749,1.9853],[2.3699,2.3898],[2.3649,2.7943],[2.5996,0.1674],[2.5946,0.5719],[2.5896,0.9765],[2.5846,1.381],[2.5796,1.7855],[2.5746,2.1901],[2.5697,2.5946],[2.5647,2.9991],[2.7993,0.3722],[2.7943,0.7767],[2.7894,1.1812],[2.7844,1.5858],[2.7794,1.9903],[2.7744,2.3948],[2.7694,2.7993],[3.0041,0.1724],[2.9991,0.5769],[2.9941,0.9815],[2.9891,1.386],[2.9842,1.7905],[2.9792,2.195],[2.9742,2.5996],[2.9692,3.0041]],"sol":[[0.1738,0.1767,0.001921],[0.1679,0.5195,0.00649],[0.151,0.8902,0.008933],[0.1118,1.3131,0.008229],[0.1318,1.7524,0.009223],[0.1341,2.1333,0.007741],[0.096,2.5777,0.004093],[0.1767,2.9678,0.001921],[0.3776,0.3183,0.009035],[0.3779,0.7144,0.02084],[0.3229,1.1193,0.024705],[0.3062,1.5335,0.026084],[0.334,1.9495,0.024793],[0.2963,2.3573,0.017538],[0.3183,2.764,0.009035],[0.5639,0.096,0.004093],[0.5836,0.503,0.021988],[0.562,0.947,0.03758],[0.5244,1.3396,0.042967],[0.5248,1.7415,0.042213],[0.5278,2.1681,0.036089],[0.503,2.558,0.021988],[0.5195,2.9737,0.00649],[0.7843,0.2963,0.017538],[0.7615,0.7304,0.038987],[0.7638,1.1622,0.055486],[0.7376,1.5512,0.057888],[0.7344,1.9586,0.054517],[0.7304,2.3801,0.038987],[0.7144,2.7637,0.02084],[1.0083,0.1341,0.007741],[0.9735,0.5278,0.036089],[0.9631,0.9388,0.057705],[0.9676,1.3729,0.068376],[0.9486,1.7633,0.06842],[0.9388,2.1785,0.057705],[0.947,2.5796,0.03758],[0.8902,2.9906,0.008933],[1.1921,0.334,0.024793],[1.183,0.7344,0.054517],[1.162,1.1519,0.072296],[1.1691,1.58,0.074886],[1.1519,1.9796,0.072296],[1.1622,2.3778,0.055486],[1.1193,2.8187,0.024705],[1.3892,0.1318,0.009223],[1.4001,0.5248,0.042213],[1.3783,0.9486,0.06842],[1.3589,1.3684,0.079515],[1.3684,1.7827,0.079515],[1.3729,2.174,0.068376],[1.3396,2.6171,0.042967],[1.3131,3.0298,0.008229],[1.6081,0.3062,0.026084],[1.5904,0.7376,0.057888],[1.5616,1.1691,0.074886],[1.5708,1.5708,0.08583],[1.58,1.9725,0.074886],[1.5512,2.404,0.057888],[1.5335,2.8354,0.026084],[1.8285,0.1118,0.008229],[1.802,0.5244,0.042967],[1.7687,0.9676,0.068376],[1.7732,1.3589,0.079515],[1.7827,1.7732,0.079515],[1.7633,2.193,0.06842],[1.7415,2.6168,0.042213],[1.7524,3.0098,0.009223],[2.0223,0.3229,0.024705],[1.9794,0.7638,0.055486],[1.9897,1.162,0.072296],[1.9725,1.5616,0.074886],[1.9796,1.9897,0.072296],[1.9586,2.4072,0.054517],[1.9495,2.8076,0.024793],[2.2514,0.151,0.008933],[2.1945,0.562,0.03758],[2.2028,0.9631,0.057705],[2.193,1.3783,0.06842],[2.174,1.7687,0.068376],[2.1785,2.2028,0.057705],[2.1681,2.6138,0.036089],[2.1333,3.0075,0.007741],[2.4272,0.3779,0.02084],[2.4112,0.7615,0.038987],[2.4072,1.183,0.054517],[2.404,1.5904,0.057888],[2.3778,1.9794,0.055486],[2.3801,2.4112,0.038987],[2.3573,2.8453,0.017538],[2.6221,0.1679,0.00649],[2.6386,0.5836,0.021988],[2.6138,0.9735,0.036089],[2.6168,1.4001,0.042213],[2.6171,1.802,0.042967],[2.5796,2.1945,0.03758],[2.558,2.6386,0.021988],[2.5777,3.0456,0.004093],[2.8233,0.3776,0.009035],[2.8453,0.7843,0.017538],[2.8076,1.1921,0.024793],[2.8354,1.6081,0.026084],[2.8187,2.0223,0.024705],[2.7637,2.4272,0.02084],[2.764,2.8233,0.009035],[2.9649,0.1738,0.001921],[3.0456,0.5639,0.004093],[3.0075,1.0083,0.007741],[3.0098,1.3892,0.009223],[3.0298,1.8285,0.008229],[2.9906,2.2514,0.008933],[2.9737,2.6221,0.00649],[2.9678,2.9649,0.001921]]},"trirm":{"deg":20,"sol1":[[0.97969,0.00817,0.00133],[0.01214,0.97969,0.00133],[0.00817,0.01214,0.00133],[0.94802,0.04688,0.00172],[0.0051,0.94802,0.00172],[0.04688,0.0051,0.00172],[0.88001,0.10398,0.00567],[0.01601,0.88001,0.00567],[0.10398,0.01601,0.00567],[0.81064,0.18778,0.00234],[0.00158,0.81064,0.00234],[0.18778,0.00158,0.00234],[0.68124,0.30692,0.00781],[0.01184,0.68124,0.00781],[0.30692,0.01184,0.00781],[0.54563,0.45153,0.00305],[0.00285,0.54563,0.00305],[0.45153,0.00285,0.00305],[0.42126,0.56613,0.00698],[0.01262,0.42126,0.00698],[0.56613,0.01262,0.00698],[0.30487,0.6888,0.00443],[0.00633,0.30487,0.00443],[0.6888,0.00633,0.00443],[0.17923,0.81392,0.00404],[0.00684,0.17923,0.00404],[0.81392,0.00684,0.00404],[0.11563,0.8558,0.00769],[0.02856,0.11563,0.00769],[0.8558,0.02856,0.00769],[0.07053,0.92827,0.0016],[0.0012,0.07053,0.0016],[0.92827,0.0012,0.0016],[0.92394,0.03288,0.00545],[0.04318,0.92394,0.00545],[0.03288,0.04318,0.00545],[0.83755,0.09369,0.01105],[0.06875,0.83755,0.01105],[0.09369,0.06875,0.01105],[0.76707,0.1964,0.01199],[0.03654,0.76707,0.01199],[0.1964,0.03654,0.01199],[0.62896,0.30038,0.01926],[0.07067,0.62896,0.01926],[0.30038,0.07067,0.01926],[0.55252,0.41787,0.01055],[0.02961,0.55252,0.01055],[0.41787,0.02961,0.01055],[0.3936,0.5691,0.00641],[0.0373,0.3936,0.00641],[0.5691,0.0373,0.00641],[0.32824,0.59936,0.01545],[0.0724,0.32824,0.01545],[0.59936,0.0724,0.01545],[0.24494,0.71839,0.01174],[0.03667,0.24494,0.01174],[0.71839,0.03667,0.01174],[0.1587,0.76143,0.01429],[0.07987,0.1587,0.01429],[0.76143,0.07987,0.01429],[0.72098,0.16979,0.01701],[0.10923,0.72098,0.01701],[0.16979,0.10923,0.01701],[0.60537,0.23379,0.01893],[0.16083,0.60537,0.01893],[0.23379,0.16083,0.01893],[0.49876,0.35429,0.02459],[0.14695,0.49876,0.02459],[0.35429,0.14695,0.02459],[0.47017,0.45535,0.01746],[0.07448,0.47017,0.01746],[0.45535,0.07448,0.01746],[0.359,0.49099,0.02474],[0.15001,0.359,0.02474],[0.49099,0.15001,0.02474],[0.22988,0.63678,0.0218],[0.13334,0.22988,0.0218],[0.63678,0.13334,0.0218],[0.50091,0.24062,0.02582],[0.25848,0.50091,0.02582],[0.24062,0.25848,0.02582],[0.38337,0.36313,0.03013],[0.2535,0.38337,0.03013],[0.36313,0.2535,0.03013]],"drop":[0,1,2],"sol2":[[0.9874,0.01203,0.0006],[0.00057,0.9874,0.0006],[0.01203,0.00057,0.0006],[0.92124,0.06741,0.00413],[0.01135,0.92124,0.00413],[0.06741,0.01135,0.00413],[0.83756,0.16092,0.00236],[0.00152,0.83756,0.00236],[0.16092,0.00152,0.00236],[0.73564,0.2416,0.00963],[0.02277,0.73564,0.00963],[0.2416,0.02277,0.00963],[0.68177,0.31595,0.00268],[0.00228,0.68177,0.00268],[0.31595,0.00228,0.00268],[0.46436,0.53096,0.004],[0.00467,0.46436,0.004],[0.53096,0.00467,0.004],[0.33593,0.65139,0.00799],[0.01268,0.33593,0.00799],[0.65139,0.01268,0.00799],[0.21506,0.77449,0.00633],[0.01045,0.21506,0.00633],[0.77449,0.01045,0.00633],[0.10852,0.87996,0.00537],[0.01152,0.10852,0.00537],[0.87996,0.01152,0.00537],[0.03772,0.96171,0.00076],[0.00057,0.03772,0.00076],[0.96171,0.00057,0.00076],[0.94874,0.02078,0.00333],[0.03048,0.94874,0.00333],[0.02078,0.03048,0.00333],[0.87098,0.05695,0.00937],[0.07207,0.87098,0.00937],[0.05695,0.07207,0.00937],[0.83012,0.13308,0.01018],[0.03681,0.83012,0.01018],[0.13308,0.03681,0.01018],[0.60851,0.33676,0.01465],[0.05474,0.60851,0.01465],[0.33676,0.05474,0.01465],[0.57151,0.41244,0.00877],[0.01605,0.57151,0.00877],[0.41244,0.01605,0.00877],[0.43597,0.51816,0.01699],[0.04587,0.43597,0.01699],[0.51816,0.04587,0.01699],[0.2855,0.6528,0.01732],[0.06171,0.2855,0.01732],[0.6528,0.06171,0.01732],[0.16993,0.77462,0.01367],[0.05546,0.16993,0.01367],[0.77462,0.05546,0.01367],[0.11305,0.76106,0.01483],[0.12589,0.11305,0.01483],[0.76106,0.12589,0.01483],[0.69691,0.21822,0.01606],[0.08487,0.69691,0.01606],[0.21822,0.08487,0.01606],[0.5805,0.26473,0.02464],[0.15477,0.5805,0.02464],[0.26473,0.15477,0.02464],[0.42674,0.37304,0.02769],[0.20022,0.42674,0.02769],[0.37304,0.20022,0.02769],[0.49788,0.39985,0.02052],[0.10226,0.49788,0.02052],[0.39985,0.10226,0.02052],[0.35026,0.52265,0.02502],[0.12709,0.35026,0.02502],[0.52265,0.12709,0.02502],[0.20871,0.64534,0.02401],[0.14595,0.20871,0.02401],[0.64534,0.14595,0.02401],[0.49081,0.23443,0.02853],[0.27476,0.49081,0.02853],[0.23443,0.27476,0.02853],[0.3408,0.36563,0.01389],[0.29357,0.3408,0.01389],[0.36563,0.29357,0.01389]]}};
 /* Legendre polynomial P_m and its derivative at x */
 function idLeg(m,x){var p0=1,p1=x,k;if(m===0)return [1,0];for(k=2;k<=m;k++){var p2=((2*k-1)*x*p1-(k-1)*p0)/k;p0=p1;p1=p2;}return [p1,m*(x*p1-p0)/(x*x-1)];}
 /* Gauss-Legendre nodes and weights by Newton's method from the half-circle guess, nodes from +1 down to -1 */
 function idGauss(m){var x=[],w=[],k;for(k=1;k<=m;k++){var t=Math.cos(Math.PI*(4*k-1)/(4*m+2)),i;
   for(i=0;i<60;i++){var L=idLeg(m,t),dt=L[0]/L[1];t-=dt;if(Math.abs(dt)<1e-15)break;}var d=idLeg(m,t)[1];x.push(t);w.push(2/((1-t*t)*d*d));}return {x:x,w:w};}
-/* points of the curve min_i asin(s_i) = D on the unit sphere octant in 3 coordinates: three arcs s_i = sin D;
-   count nodes equally spaced along the curve, the first at (0.5 + rot) of a step. Returns [] if the curve does not exist. */
+/* points of the curve min_i asin(s_i) = D on the unit sphere octant in 3 coordinates: three arcs s_i = sin D that meet
+   in the three corners of the curve; count nodes equally spaced along the curve, the first in a corner (shifted by rot
+   steps), so with a multiple of 3 every corner holds a node shared by two sides. Returns [] if the curve does not exist. */
 function idRing3(D,count,rot){var sD=Math.sin(D),cD=Math.cos(D),tD=Math.tan(D);if(tD>=Math.SQRT1_2||count<1)return [];
   var p0=Math.asin(tD),arc=Math.PI/2-2*p0,L=3*arc,out=[],k;
-  for(k=0;k<count;k++){var u=((k+0.5+rot)/count)*L;u=((u%L)+L)%L;var a=Math.min(2,Math.floor(u/arc)),ph=p0+(u-a*arc),s=[0,0,0];
+  for(k=0;k<count;k++){var u=((k+rot)/count)*L;u=((u%L)+L)%L;var a=Math.min(2,Math.floor(u/arc)),ph=p0+(u-a*arc),s=[0,0,0];
     s[a]=sD;s[(a+1)%3]=cD*Math.cos(ph);s[(a+2)%3]=cD*Math.sin(ph);out.push(s);}return out;}
 function idRingLen(D){var tD=Math.tan(D);if(tD>=Math.SQRT1_2)return 0;return 3*Math.cos(D)*(Math.PI/2-2*Math.asin(tD));}
-/* triangle: nested shells at the distance D_k = (a + c k) h from the edges, h = pi / (n + 2); about one node per c h of length,
-   a multiple of 3 on every shell (turn by 120 degrees); the centre once the next shell would come closer than c h / 2 to it */
+/* triangle: nested shells at the distance D_k = (a + c k) h from the edges, h = pi / (n + 2); m nodes per side, about one per
+   c h of length, corners shared (3 m nodes); the centre once the next shell would come closer than c h / 2 to it */
 function idTriShells(n,a,c,rot){var h=Math.PI/(n+2),sh=[],k=0;
-  for(;;k++){var D=(a+c*k)*h,L=idRingLen(D);if(L<=0)break;var m=3*Math.max(1,Math.round(L/(3*c*h)));sh.push(idRing3(D,m,rot));}
+  for(;;k++){var D=(a+c*k)*h,L=idRingLen(D);if(L<=0)break;var m=Math.max(1,Math.round(L/(3*c*h)));sh.push(idRing3(D,3*m,rot));}
   var last=(a+c*(k-1))*h;if(k===0||ID_TRI_CORE-last>0.5*c*h)sh.push([[1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)]]);return sh;}
 /* tetrahedron: shells min_i asin(s_i) = D on the octant of the 3-sphere; each of the 4 faces s_i = sin D is again a triangle
    (s_rest = cos D u, u on the sphere octant with u_j >= tan D), filled with rings at half a step and whole steps from its edges */
 function idTetShells(n,a,c,rot){var h=Math.PI/(n+2),sh=[],k=0;
   for(;;k++){var D=(a+c*k)*h,tD=Math.tan(D);if(tD>=1/Math.sqrt(3)-1e-12)break;var cD=Math.cos(D),sD=Math.sin(D),D1=Math.asin(tD),g=c*h/cD,pts=[],f;
     for(f=0;f<4;f++){var j=0,lastD2=null;for(;;j++){var D2=D1+(0.5+j)*g,L=idRingLen(D2);if(L<=0)break;lastD2=D2;
-        var m=Math.max(1,Math.round(L/g));idRing3(D2,m,rot).forEach(function(u){var s=[],q=0;for(var i=0;i<4;i++){if(i===f)s.push(sD);else s.push(cD*u[q++]);}pts.push(s);});}
+        var m=Math.max(1,Math.round(L/(3*g)));idRing3(D2,3*m,rot).forEach(function(u){var s=[],q=0;for(var i=0;i<4;i++){if(i===f)s.push(sD);else s.push(cD*u[q++]);}pts.push(s);});}
       if(lastD2===null?(ID_TRI_CORE-D1>0.25*g):(ID_TRI_CORE-lastD2>0.5*g)){var r=1/Math.sqrt(3),s2=[];for(var i2=0;i2<4;i2++)s2.push(i2===f?sD:cD*r);pts.push(s2);}}
     sh.push(pts);}
   var last=(a+c*(k-1))*h;if(k===0||ID_TET_CORE-last>0.5*c*h)sh.push([[.5,.5,.5,.5]]);return sh;}
 function idCount(sh){return sh.reduce(function(a,s){return a+s.length;},0);}
 /* lattice in angle space: R rows per direction, offset a = e g, 2 a + (R - 1) g = pi; square checkerboard, cube BCC;
-   kind 'even' = class of the corner (all indices of one parity), 'odd' = the other class */
+   kind 'even' = class of the corner (all four corners occupied for R odd), 'odd' = the other class (corners empty) */
 function idLattice(dim,R,kind,e){var g=Math.PI/(R-1+2*e),a=e*g,out=[],i,j,k;
   if(dim===2){for(i=0;i<R;i++)for(j=0;j<R;j++)if(((i+j)%2===0)===(kind!=='odd'))out.push([a+i*g,a+j*g]);}
   else for(i=0;i<R;i++)for(j=0;j<R;j++)for(k=0;k<R;k++)if(i%2===j%2&&j%2===k%2)out.push([a+i*g,a+j*g,a+k*g]);
   return {pts:out,g:g,a:a};}
-function idLatN(dim,R,kind){if(dim===2)return R%2?(kind==='odd'?(R*R-1)/2:(R*R+1)/2):R*R/2;return R%2?(R*R*R+3*R)/4:R*R*R/4;}
+function idLatN(dim,R,kind){if(dim===2)return kind==='odd'?(R*R-1)/2:(R*R+1)/2;return (R*R*R+3*R)/4;}
 /* turn angle points about the centre of [0, pi]^d: square in the plane, cube about the main diagonal */
 function idTurn(pts,ang){var c=Math.PI/2,ca=Math.cos(ang),sa=Math.sin(ang);if(!ang)return pts;
   return pts.map(function(p){if(p.length===2){var x=p[0]-c,y=p[1]-c;return [c+ca*x-sa*y,c+sa*x+ca*y];}
     var v=[p[0]-c,p[1]-c,p[2]-c],u=[1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)],d=dot3(u,v),w=cross3(u,v);
     return [0,1,2].map(function(i){return c+v[i]*ca+w[i]*sa+u[i]*d*(1-ca);});});}
-/* largest degree n (same parity as wanted, odd for the lattices) with Z(n) <= N */
-function idDegFor(dom,N,odd){var best=null;for(var n=1;n<=MX(dom);n++){if(odd&&n%2===0)continue;var z=DOM[dom].abz[n-1];if(z!=null&&z<=N)best=n;}return best;}
-function idZ(dom,n){return n>=1&&n<=MX(dom)?DOM[dom].abz[n-1]:null;}
-function idAtlas(dom,n){return n>=1&&n<=MX(dom)?foundN(dom,n):null;}
+/* the degree a lattice of N nodes fits: the largest odd n whose count of unknowns against equations (the counting value of
+   the atlas) needs at most N nodes */
+function idDegFor(dom,N){var best=null;for(var n=1;n<=MX(dom);n+=2){var z=DOM[dom].abz[n-1];if(z!=null&&z<=N)best=n;}return best;}
+/* fewest nodes known for degree n: rules of this atlas (PI) and of the literature, as in Table 1 (degree at least n) */
+function idBest(dom,n){if(n<1||n>MX(dom))return null;var a=seriesOf(dom,'found')[n-1],c=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0],l=c?c.arr[n-1]:null;
+  if(a==null)return l==null?null:l;return l==null?a:Math.min(a,l);}
 function idFmtN(v){return v==null?'–':fmt(v);}
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 /* ---- drawing helpers ---- */
 function idCanvas(fig,W,H){var cv=fig.cv,dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
   cv.style.width=W+'px';cv.style.height=H+'px';var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.lineJoin='round';ctx.lineCap='round';return ctx;}
 function idDot(ctx,x,y,r,col){ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fillStyle=col;ctx.fill();}
+function idCross(ctx,x,y,r,col){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x-r,y-r);ctx.lineTo(x+r,y+r);ctx.moveTo(x-r,y+r);ctx.lineTo(x+r,y-r);ctx.stroke();ctx.restore();}
 function idPoly(ctx,P,col,w,close,dash){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w||1.5;if(dash)ctx.setLineDash(dash);ctx.beginPath();P.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});if(close)ctx.closePath();ctx.stroke();ctx.restore();}
+function idFill(ctx,P,col){ctx.beginPath();P.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.fillStyle=col;ctx.fill();}
+function idArrow(ctx,a,b,col){var dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l<1.5)return;idPoly(ctx,[a,b],col,1.2);var ux=dx/l,uy=dy/l,s=Math.min(5,l*0.6);
+  idFill(ctx,[b,{x:b.x-s*ux-0.5*s*uy,y:b.y-s*uy+0.5*s*ux},{x:b.x-s*ux+0.5*s*uy,y:b.y-s*uy-0.5*s*ux}],col);}
 function idText(ctx,s,x,y,col,al,size){ctx.fillStyle=col;ctx.font=(size||12)+'px '+cssv('--f-body');ctx.textAlign=al||'left';ctx.fillText(s,x,y);}
-function idShellCol(C,k,K){return C.pal[k%C.pal.length];}
-/* orthographic view of the octant of the 2-sphere (looking along (1,1,1)), radius r about (cx, cy) */
-function idOct(s,cx,cy,r){var e1=[1/Math.SQRT2,-1/Math.SQRT2,0],e2=[-1/Math.sqrt(6),-1/Math.sqrt(6),2/Math.sqrt(6)];return {x:cx+r*dot3(s,e1),y:cy-r*dot3(s,e2)};}
-function idOctFrame(ctx,cx,cy,r,col){for(var a=0;a<3;a++){var P=[];for(var i=0;i<=40;i++){var ph=Math.PI/2*i/40,s=[0,0,0];s[(a+1)%3]=Math.cos(ph);s[(a+2)%3]=Math.sin(ph);P.push(idOct(s,cx,cy,r));}idPoly(ctx,P,col,1.5);}}
-/* the right triangle (0,0) (1,0) (0,1) of the atlas: lambda -> (lambda_1, lambda_2) */
+var ID_SHELLV=['--s-f1','--s-f3','--s-f2','--s-f4','--s-f0','--s-f5'];
+function idShellCol(C,k){return C.pal[k%C.pal.length];}
+/* legend below a figure: items [css colour, text, kind] with kind 'dot', 'line', 'dash', 'cross' or 'arrow' */
+function idLegend(items){var p=document.createElement('div');p.className='idleg';
+  items.forEach(function(it){var s=document.createElement('span'),k=document.createElement('i');k.className='idsw idsw-'+(it[2]||'dot');k.style.setProperty('--c',it[0]);s.append(k,document.createTextNode(it[1]));p.append(s);});return p;}
+/* default 3D view of the octant: looking from the direction (1, 1, 1), slightly from above, z up */
+function idOctView(){var w=[1,1,1.25],l=Math.hypot(w[0],w[1],w[2]);w=w.map(function(v){return v/l;});var up=[0,0,1],d=dot3(up,w),u=[up[0]-d*w[0],up[1]-d*w[1],up[2]-d*w[2]],lu=Math.hypot(u[0],u[1],u[2]);u=u.map(function(v){return v/lu;});
+  return [cross3(u,w),u,w];}
+/* the octant of the unit sphere in 3D (view R, radius r about (cx, cy)): shaded surface, the three coordinate axes from the
+   origin, the three quarter circles and a right-angle mark in each of the three corners (the arcs meet at 90 degrees) */
+function idOct3D(ctx,R,cx,cy,r,C){var P=function(s){return idProj(R,s,cx,cy,r);},K=18,i,j,quads=[];
+  for(i=0;i<K;i++)for(j=0;j<K;j++){var f=function(a,b){var th=Math.PI/2*a/K,ph=Math.PI/2*b/K;return [Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)];};
+    var q=[f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1)],m=[0,1,2].map(function(t){return (q[0][t]+q[2][t])/2;}),lm=Math.hypot(m[0],m[1],m[2]);m=m.map(function(v){return v/lm;});
+    var nz=dot3(m,R[2]);quads.push({q:q,z:nz,lit:0.35+0.65*Math.max(0,dot3(m,[R[2][0]+0.4*R[1][0],R[2][1]+0.4*R[1][1],R[2][2]+0.4*R[1][2]].map(function(v){return v/1.08;})))});}
+  quads.forEach(function(o){idFill(ctx,o.q.map(P),syRGBA(C.acc,o.z>0?0.05+0.13*o.lit:0.04));});
+  [[1,0,0],[0,1,0],[0,0,1]].forEach(function(e){idPoly(ctx,[P([0,0,0]),P(e)],C.muted,1,false,[4,3]);});
+  for(var a=0;a<3;a++){var Q=[];for(i=0;i<=48;i++){var ph=Math.PI/2*i/48,s=[0,0,0];s[(a+1)%3]=Math.cos(ph);s[(a+2)%3]=Math.sin(ph);Q.push(P(s));}idPoly(ctx,Q,C.ink,1.6);}
+  var d=0.2;[[1,0,0],[0,1,0],[0,0,1]].forEach(function(c,ci){var t1=[0,0,0],t2=[0,0,0];t1[(ci+1)%3]=1;t2[(ci+2)%3]=1;
+    var p1=[c[0]+d*t1[0],c[1]+d*t1[1],c[2]+d*t1[2]],p3=[c[0]+d*t2[0],c[1]+d*t2[1],c[2]+d*t2[2]],p2=[c[0]+d*(t1[0]+t2[0]),c[1]+d*(t1[1]+t2[1]),c[2]+d*(t1[2]+t2[2])];
+    var nn=function(p){var l=Math.hypot(p[0],p[1],p[2]);return p.map(function(v){return v/l;});};idPoly(ctx,[P(nn(p1)),P(nn(p2)),P(nn(p3))],C.ink,1.8);});
+  idText(ctx,'λ₁ = 1',P([1,0,0]).x,P([1,0,0]).y+16,C.muted,'center',11);idText(ctx,'λ₂ = 1',P([0,1,0]).x,P([0,1,0]).y+16,C.muted,'center',11);idText(ctx,'λ₃ = 1',P([0,0,1]).x+8,P([0,0,1]).y-6,C.muted,'left',11);}
+/* points on the octant: front side (facing the viewer) full colour, back side faint */
+function idOctPts(ctx,R,cx,cy,r,list){list.map(function(o){var p=idProj(R,o.s,cx,cy,r);p.c=o.c;p.r=o.r;p.f=dot3(o.s,R[2])>0;return p;}).sort(function(a,b){return a.z-b.z;})
+  .forEach(function(p){idDot(ctx,p.x,p.y,p.f?p.r:p.r*0.7,p.f?p.c:syRGBA(p.c,.25));});}
+/* the right triangle (0,0) (1,0) (0,1) of the atlas: lambda -> (lambda_2, lambda_3) */
 function idTri(s,x0,y0,S){return {x:x0+S*s[1]*s[1],y:y0-S*s[2]*s[2]};}
-/* 3D view: rotation R from dragging, points in [-1,1]^3 (or shifted) */
+function idTriXY(p,x0,y0,S){return {x:x0+S*p[0],y:y0-S*p[1]};}
+/* 3D view: rotation R from dragging */
 function idProj(R,p,cx,cy,S){var v=[dot3(R[0],p),dot3(R[1],p),dot3(R[2],p)];return {x:cx+S*v[0],y:cy-S*v[1],z:v[2]};}
-function idDrag(fig,cvs,redraw){var st0=null;cvs.forEach(function(cv){cv.style.touchAction='none';cv.style.cursor='grab';
+function idDrag(get,set,cvs,redraw){var st0=null;cvs.forEach(function(cv){cv.style.touchAction='none';cv.style.cursor='grab';
   cv.addEventListener('pointerdown',function(e){st0={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
-  cv.addEventListener('pointermove',function(e){if(!st0||st0.id!==e.pointerId)return;fig.R=dragR(fig.R,e.clientX-st0.x,e.clientY-st0.y);st0.x=e.clientX;st0.y=e.clientY;redraw();});
+  cv.addEventListener('pointermove',function(e){if(!st0||st0.id!==e.pointerId)return;set(dragR(get(),e.clientX-st0.x,e.clientY-st0.y));st0.x=e.clientX;st0.y=e.clientY;redraw();});
   var end=function(){st0=null;};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);});}
 /* ---- controls ---- */
 function idRange(lab,min,max,step,val,fmtv,on){var w=document.createElement('label');w.className='idctl';var s=document.createElement('span');var o=document.createElement('output');
@@ -1675,10 +1720,14 @@ function idCheck(lab,val,on){var w=document.createElement('label');w.className='
 function idSelect(lab,opts,val,on){var w=document.createElement('label');w.className='idctl';var s=document.createElement('span');s.textContent=lab+': ';var sel=document.createElement('select');
   opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(o[0]===val)op.selected=true;sel.append(op);});sel.addEventListener('change',function(){on(sel.value);});w.append(s,sel);return w;}
 function idCv(label){var cv=document.createElement('canvas');cv.className='symcv idcv';cv.setAttribute('role','img');cv.setAttribute('aria-label',label);return cv;}
-function idW(){var w=$('#ideen').clientWidth||900;return Math.max(260,Math.min(420,Math.floor((w-80)/2)));}
+/* a canvas with its own caption below it */
+function idPanel(cv,cap){var f=document.createElement('figure');f.className='idpanel';var c=document.createElement('figcaption');c.textContent=cap;f.append(cv,c);return f;}
+function idW(){var w=$('#ideen').clientWidth||900;return Math.max(240,Math.min(420,Math.floor((w-80)/2)));}
+function idW3(){var w=$('#ideen').clientWidth||900;return Math.max(220,Math.min(330,Math.floor((w-100)/3)));}
+function idF2(v){return dec(v,2);}
 /* ---- the figures ---- */
 /* interval: Gauss nodes as the shadows of equally spaced points on the half circle */
-function idFigInterval(card){var fig={m:6,cv:idCv(t('ideaIntCv'))},info=document.createElement('p');info.className='sub idinfo';
+function idFigInterval(){var fig={m:6,cv:idCv(t('ideaIntCv'))},info=document.createElement('p');info.className='sub idinfo';
   fig.draw=function(){var W=Math.min(2*idW()+20,760),H=Math.round(W*0.78),ctx=idCanvas(fig,W,H),C=syColors(),m=fig.m,G=idGauss(m),cx=W/2,r=W*0.42,cy=r+16,wy=H-8;
     var P=[];for(var i=0;i<=80;i++)P.push({x:cx+r*Math.cos(Math.PI*i/80),y:cy-r*Math.sin(Math.PI*i/80)});idPoly(ctx,P,C.line,1.5);
     idPoly(ctx,[{x:cx-r,y:cy},{x:cx+r,y:cy}],C.ink,2);[-1,0,1].forEach(function(v){idPoly(ctx,[{x:cx+r*v,y:cy-5},{x:cx+r*v,y:cy+5}],C.ink,1.5);idText(ctx,v===0?'0':(v<0?'−1':'1'),cx+r*v,cy+18,C.muted,'center');});
@@ -1688,48 +1737,60 @@ function idFigInterval(card){var fig={m:6,cv:idCv(t('ideaIntCv'))},info=document
       idPoly(ctx,[{x:cx,y:cy},{x:px,y:py}],syRGBA(C.acc,.35),1);idPoly(ctx,[{x:px,y:py},{x:px,y:cy}],C.muted,1,false,[3,3]);
       idDot(ctx,px,py,4.5,C.acc);idDot(ctx,gx,cy,4,C.img);
       ctx.fillStyle=syRGBA(C.img,.35);ctx.fillRect(gx-5,cy+26,10,sc*G.w[k-1]);idPoly(ctx,[{x:gx-7,y:cy+26+sc*wa},{x:gx+7,y:cy+26+sc*wa}],C.acc,2);}
-    info.textContent=t('ideaIntInfo').replace('{m}',m).replace('{d}',2*m-1).replace('{e}',err.toExponential(1)).replace('{w}',(100*werr).toFixed(2).replace('.',LANG==='de'?',':'.'));};
+    info.textContent=t('ideaIntInfo').replace('{m}',m).replace('{d}',2*m-1).replace('{e}',err.toExponential(1)).replace('{w}',dec(100*werr,2));};
   var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idRange(t('ideaNodes'),1,30,1,fig.m,function(v){return fmt(v);},function(v){fig.m=v;fig.draw();}));
-  return {nodes:[fig.cv,ctl,info],figs:[fig]};}
-/* triangle 1: the triangle and its sphere octant, a pointer shows where a point goes */
-function idFigTriOctant(){var fig={cv:idCv(t('ideaTriCv1')),cv2:idCv(t('ideaTriCv1b')),q:[1/3,1/3,1/3],wt:true},info=document.createElement('p');info.className='sub idinfo';
+  var leg=idLegend([['var(--accent)',t('ideaLegHalf'),'dot'],['var(--muted)',t('ideaLegShadow'),'dash'],['var(--s-out)',t('ideaLegGauss'),'dot'],['color-mix(in srgb, var(--s-out) 35%, transparent)',t('ideaLegWExact'),'bar'],['var(--accent)',t('ideaLegWGuess'),'line']]);
+  return {nodes:[fig.cv,leg,ctl,info],figs:[fig]};}
+/* triangle 1: the triangle and its sphere octant (3D), a pointer shows where a point goes */
+function idFigTriOctant(){var fig={cv:idCv(t('ideaTriCv1')),cv2:idCv(t('ideaTriCv1b')),q:[1/3,1/3,1/3],wt:true,R:idOctView()},info=document.createElement('p');info.className='sub idinfo';
   fig.draw=function(){var W=idW(),H=W,C=syColors(),S=W*0.82,x0=W*0.1,y0=H*0.9;
-    var c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),cx=W/2,cy=H*0.55,r=W*0.42;
-    idPoly(c1,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);idOctFrame(c2,cx,cy,r,C.ink);
-    /* a geodesic grid on the octant: uniform on the sphere, crowded at the edges of the triangle */
-    var K=14,i,j;for(i=0;i<=K;i++)for(j=0;j<=K-i;j++){var a=[i/K,j/K,(K-i-j)/K],s=[Math.sin(a[0]*Math.PI/2),Math.sin(a[1]*Math.PI/2),Math.sin(a[2]*Math.PI/2)],l=Math.hypot(s[0],s[1],s[2]);s=s.map(function(v){return v/l;});
-      var wv=s[0]*s[1]*s[2]*3*Math.sqrt(3),rr=fig.wt?1+3.5*Math.sqrt(wv):2.5,p=idTri(s,x0,y0,S),o=idOct(s,cx,cy,r);idDot(c1,p.x,p.y,rr,syRGBA(C.acc,.75));idDot(c2,o.x,o.y,rr,syRGBA(C.acc,.75));}
-    var q=fig.q,sq=q.map(Math.sqrt),p1=idTri(sq,x0,y0,S),o1=idOct(sq,cx,cy,r);idDot(c1,p1.x,p1.y,6,C.img);idDot(c2,o1.x,o1.y,6,C.img);
+    var c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),cx=W/2,cy=H*0.6,r=W*0.5;
+    idPoly(c1,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);idOct3D(c2,fig.R,cx,cy,r,C);
+    /* an even grid of the octant (nested shells with spacing 1/12 of the edge): uniform on the sphere, crowded at the edges of the triangle */
+    var sh=idTriShells(22,0.75,0.96,0),list=[];
+    sh.forEach(function(ring){ring.forEach(function(s){var wv=s[0]*s[1]*s[2]*3*Math.sqrt(3),rr=fig.wt?1+3*Math.sqrt(wv):2.3,p=idTri(s,x0,y0,S);idDot(c1,p.x,p.y,rr,syRGBA(C.acc,.8));list.push({s:s,r:rr,c:C.acc});});});
+    var q=fig.q,sq=q.map(Math.sqrt),p1=idTri(sq,x0,y0,S);idDot(c1,p1.x,p1.y,6,C.img);list.push({s:sq,r:6,c:C.img});idOctPts(c2,fig.R,cx,cy,r,list);
     idText(c1,'(0,0)',x0,y0+16,C.muted,'center');idText(c1,'(1,0)',x0+S,y0+16,C.muted,'center');idText(c1,'(0,1)',x0,y0-S-6,C.muted,'center');
     info.textContent=t('ideaTriInfo1').replace('{l}',q.map(function(v){return dec(v,2);}).join(', ')).replace('{s}',sq.map(function(v){return dec(v,2);}).join(', ')).replace('{w}',dec(sq[0]*sq[1]*sq[2]*3*Math.sqrt(3),2));};
   function pick(e){var r=fig.cv.getBoundingClientRect(),W=idW(),S=W*0.82,x0=W*0.1,y0=W*0.9,x=(e.clientX-r.left-x0)/S,y=(y0-(e.clientY-r.top))/S;
     if(x<0||y<0||x+y>1)return;fig.q=[1-x-y,x,y];fig.draw();}
   fig.cv.addEventListener('pointermove',pick);fig.cv.addEventListener('pointerdown',pick);
-  var row=document.createElement('div');row.className='idrow';row.append(fig.cv,fig.cv2);
+  idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv2],function(){fig.draw();});
+  var row=document.createElement('div');row.className='idrow';row.append(idPanel(fig.cv,t('ideaCapTri')),idPanel(fig.cv2,t('ideaCapOct')));
+  var leg=idLegend([['var(--accent)',t('ideaLegGrid'),'dot'],['var(--s-out)',t('ideaLegPointer'),'dot'],['var(--ink)',t('ideaLegRight'),'angle']]);
   var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
-  return {nodes:[row,ctl,info],figs:[fig]};}
-/* triangle 2 and tetrahedron: nested shells, node count against Z and the atlas */
-function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0.74,c:tri?0.96:0.95,rot:0,R:rotYP(-.62,.42),wt:false,
+  return {nodes:[row,leg,ctl,info],figs:[fig]};}
+/* triangle 2 and tetrahedron: nested shells, node count against the fewest known */
+function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0.74,c:tri?0.96:0.95,rot:0,R:tri?idOctView():rotYP(-.62,.42),wt:false,
     cv:idCv(t(tri?'ideaTriCv2':'ideaTetCv'))},info=document.createElement('p');info.className='sub idinfo';if(tri)fig.cv2=idCv(t('ideaTriCv1b'));
   fig.draw=function(){var C=syColors(),sh=tri?idTriShells(fig.n,fig.a,fig.c,fig.rot):idTetShells(fig.n,fig.a,fig.c,fig.rot),N=idCount(sh),W=idW(),H=W;
-    if(tri){var c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),S=W*0.82,x0=W*0.1,y0=H*0.9,cx=W/2,cy=H*0.55,r=W*0.42;
-      idPoly(c1,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);idOctFrame(c2,cx,cy,r,C.ink);
-      sh.forEach(function(ring,k){var col=idShellCol(C,k,sh.length);ring.forEach(function(s){var wv=s[0]*s[1]*s[2]*3*Math.sqrt(3),rr=fig.wt?1+3*Math.sqrt(wv):2.4,p=idTri(s,x0,y0,S),o=idOct(s,cx,cy,r);idDot(c1,p.x,p.y,rr,col);idDot(c2,o.x,o.y,rr,col);});});}
+    if(tri){var c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),S=W*0.82,x0=W*0.1,y0=H*0.9,cx=W/2,cy=H*0.6,r=W*0.5,list=[];
+      idPoly(c1,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);idOct3D(c2,fig.R,cx,cy,r,C);
+      sh.forEach(function(ring,k){var col=idShellCol(C,k);ring.forEach(function(s){var wv=s[0]*s[1]*s[2]*3*Math.sqrt(3),rr=fig.wt?1+3*Math.sqrt(wv):2.4,p=idTri(s,x0,y0,S);idDot(c1,p.x,p.y,rr,col);list.push({s:s,r:rr,c:col});});});
+      idOctPts(c2,fig.R,cx,cy,r,list);}
     else{var ctx=idCanvas(fig,W,H),V=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],cen=[.25,.25,.25],S3=W*0.62,cx3=W/2,cy3=H/2,pj=function(p){return idProj(fig.R,[p[0]-cen[0],p[1]-cen[1],p[2]-cen[2]],cx3,cy3,S3);};
       [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(function(e){idPoly(ctx,[pj(V[e[0]]),pj(V[e[1]])],C.ink,1.5);});
       var all=[];sh.forEach(function(sh1,k){sh1.forEach(function(s){var p=pj([s[1]*s[1],s[2]*s[2],s[3]*s[3]]);p.k=k;p.w=s[0]*s[1]*s[2]*s[3]*16;all.push(p);});});
-      all.sort(function(a,b){return a.z-b.z;});all.forEach(function(p){idDot(ctx,p.x,p.y,fig.wt?0.8+2.6*Math.sqrt(p.w):2,idShellCol(C,p.k,sh.length));});}
-    var z=idZ(dom,fig.n),at=idAtlas(dom,fig.n);
-    info.textContent=t('ideaShellInfo').replace('{k}',sh.length).replace('{N}',fmt(N)).replace('{n}',fig.n).replace('{Z}',idFmtN(z)).replace('{A}',idFmtN(at)).replace('{p}',z?((N>=z?'+':'')+dec(100*(N-z)/z,1)):'–');};
-  var ctl=document.createElement('div'),f2=function(v){return dec(v,2);};ctl.className='idctls';
-  ctl.append(idRange(t('ideaDegree'),tri?3:3,tri?Math.min(140,MX(dom)):Math.min(60,MX(dom)),1,fig.n,fmt,function(v){fig.n=v;fig.draw();}),
-    idRange(t('ideaFirst'),0.4,1.2,0.01,fig.a,f2,function(v){fig.a=v;fig.draw();}),
-    idRange(t('ideaSpacing'),0.8,1.2,0.01,fig.c,f2,function(v){fig.c=v;fig.draw();}),
-    idRange(t('ideaRot'),0,0.5,0.01,fig.rot,f2,function(v){fig.rot=v;fig.draw();}),
+      all.sort(function(a,b){return a.z-b.z;});all.forEach(function(p){idDot(ctx,p.x,p.y,fig.wt?0.8+2.6*Math.sqrt(p.w):2,idShellCol(C,p.k));});}
+    info.textContent=t('ideaShellInfo').replace('{k}',sh.length).replace('{N}',fmt(N)).replace(/\{n\}/g,fig.n).replace('{A}',idFmtN(idBest(dom,fig.n)));};
+  var ctl=document.createElement('div');ctl.className='idctls';
+  ctl.append(idRange(t('ideaDegree'),3,tri?Math.min(140,MX(dom)):Math.min(60,MX(dom)),1,fig.n,fmt,function(v){fig.n=v;fig.draw();}),
+    idRange(t('ideaFirst'),0.4,1.2,0.01,fig.a,idF2,function(v){fig.a=v;fig.draw();}),
+    idRange(t('ideaSpacing'),0.8,1.2,0.01,fig.c,idF2,function(v){fig.c=v;fig.draw();}),
+    idRange(t('ideaRot'),0,0.5,0.01,fig.rot,idF2,function(v){fig.rot=v;fig.draw();}),
     idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
-  var row=document.createElement('div');row.className='idrow';row.append(fig.cv);if(tri)row.append(fig.cv2);else idDrag(fig,[fig.cv],function(){fig.draw();});
-  var nodes=[row,ctl,info];if(!tri){var hint=document.createElement('p');hint.className='sub symhint';hint.textContent=t('ideaDrag');nodes.splice(1,0,hint);}
-  return {nodes:nodes,figs:[fig]};}
+  var row=document.createElement('div');row.className='idrow';
+  if(tri){row.append(idPanel(fig.cv,t('ideaCapShTri')),idPanel(fig.cv2,t('ideaCapShOct')));idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv2],function(){fig.draw();});}
+  else{row.append(idPanel(fig.cv,t('ideaCapShTet')));idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv],function(){fig.draw();});}
+  var leg=idLegend([['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot'],['var(--s-f2)',t('ideaLegShell3'),'dot']].concat(tri?[['var(--ink)',t('ideaLegRight'),'angle']]:[]));
+  return {nodes:[row,leg,ctl,info],figs:[fig]};}
+/* table: node count of the shell start against the fewest nodes known, for a few degrees */
+function idShellTable(dom){var tri=dom==='triangle',tb=document.createElement('table'),hd;tb.className='idtab';
+  hd='<thead><tr><th>'+escH(t('ideaTabDeg'))+'</th><th>'+escH(t('ideaTabShell'))+'</th><th>'+escH(t('ideaTabBest'))+'</th><th>'+escH(t('ideaTabDiff'))+'</th></tr></thead><tbody>';
+  var degs=tri?[10,20,30,40,50,60,70,80,90,100,110,120,130,140]:[10,15,20,25,30,35,40,45,50,55,60];
+  degs.forEach(function(n){if(n>MX(dom))return;var N=idCount(tri?idTriShells(n,0.75,0.96,0):idTetShells(n,0.74,0.95,0)),b=idBest(dom,n);
+    hd+='<tr><td>'+n+'</td><td>'+fmt(N)+'</td><td>'+idFmtN(b)+'</td><td>'+(b==null?'–':(N>=b?'+':'−')+fmt(Math.abs(N-b)))+'</td></tr>';});
+  tb.innerHTML=hd+'</tbody>';var w=document.createElement('div');w.className='tablewrap idtabw';w.append(tb);return w;}
 /* square and cube: the lattice in angle space and its image in the domain */
 function idFigLattice(dom){var d2=dom==='square',fig={R:d2?15:9,kind:'even',e:Math.round(ID_J01*100)/100,rot:0,wt:true,V:rotYP(-.62,.42),cv:idCv(t(d2?'ideaSqCv1':'ideaCubeCv1')),cv2:idCv(t(d2?'ideaSqCv2':'ideaCubeCv2'))},
     info=document.createElement('p');info.className='sub idinfo';
@@ -1739,43 +1800,86 @@ function idFigLattice(dom){var d2=dom==='square',fig={R:d2?15:9,kind:'even',e:Ma
       for(var i=0;i<fig.R;i++){var v=L.a+i*L.g;idPoly(c1,[P1([v,0]),P1([v,Math.PI])],syRGBA(C.muted,.25),1);idPoly(c1,[P1([0,v]),P1([Math.PI,v])],syRGBA(C.muted,.25),1);}
       pts.forEach(function(p){var wv=Math.sin(p[0])*Math.sin(p[1]),rr=fig.wt?1+3*Math.sqrt(wv):2.6,a=P1(p),b=P2(p);idDot(c1,a.x,a.y,rr,C.acc);idDot(c2,b.x,b.y,rr,C.acc);});
       idText(c1,'0',m,m+S+14,C.muted,'center');idText(c1,'π',m+S,m+S+14,C.muted,'center');idText(c2,'−1',m,m+S+14,C.muted,'center');idText(c2,'1',m+S,m+S+14,C.muted,'center');}
-    else{var S3=W*0.33,cx=W/2,cy=H/2,cub=function(c,f){var V=SY_CUBE;[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function(e){idPoly(c,[idProj(fig.V,V[e[0]],cx,cy,S3),idProj(fig.V,V[e[1]],cx,cy,S3)],C.ink,1.3);});};
+    else{var S3=W*0.33,cx=W/2,cy=H/2,cub=function(c){var V=SY_CUBE;[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function(e){idPoly(c,[idProj(fig.V,V[e[0]],cx,cy,S3),idProj(fig.V,V[e[1]],cx,cy,S3)],C.ink,1.3);});};
       cub(c1);cub(c2);var A1=[],A2=[];pts.forEach(function(p){var wv=Math.sin(p[0])*Math.sin(p[1])*Math.sin(p[2]),u=p.map(function(v){return 2*v/Math.PI-1;}),x=p.map(function(v){return Math.cos(v);});
         var a=idProj(fig.V,u,cx,cy,S3),b=idProj(fig.V,x,cx,cy,S3);a.w=b.w=wv;A1.push(a);A2.push(b);});
       [[c1,A1],[c2,A2]].forEach(function(cA){cA[1].sort(function(a,b){return a.z-b.z;});cA[1].forEach(function(p){var sh=0.45+0.55*(p.z+1.8)/3.6;idDot(cA[0],p.x,p.y,fig.wt?0.8+2.4*Math.sqrt(p.w):1.8,syRGBA(C.acc,Math.max(.25,Math.min(1,sh))));});});}
-    var n=idDegFor(dom,N,true),z=n?idZ(dom,n):null,z2=n?idZ(dom,n+2):null,at=n?idAtlas(dom,n):null;
-    info.textContent=t(d2?'ideaSqInfo':'ideaCubeInfo').replace('{R}',fig.R).replace('{N}',fmt(N)).replace(/\{n\}/g,n||'–').replace('{Z}',idFmtN(z)).replace('{Z2}',idFmtN(z2)).replace('{n2}',n?n+2:'–').replace('{A}',idFmtN(at)).replace('{g}',dec(L.g/(Math.PI/((n||1)+2)),2));};
-  var ctl=document.createElement('div'),f2=function(v){return dec(v,2);};ctl.className='idctls';
-  ctl.append(idRange(t('ideaRows'),3,d2?81:31,1,fig.R,fmt,function(v){fig.R=v;fig.draw();}));
+    var n=idDegFor(dom,N),b=n?idBest(dom,n):null;
+    info.textContent=t(d2?'ideaSqInfo':'ideaCubeInfo').replace('{R}',fig.R).replace('{N}',fmt(N)).replace(/\{n\}/g,n||'–').replace('{A}',idFmtN(b));};
+  var ctl=document.createElement('div');ctl.className='idctls';
+  ctl.append(idRange(t('ideaRows'),3,d2?81:31,2,fig.R,fmt,function(v){fig.R=v;fig.draw();}));
   if(d2)ctl.append(idSelect(t('ideaKind'),[['even',t('ideaKindEven')],['odd',t('ideaKindOdd')]],fig.kind,function(v){fig.kind=v;fig.draw();}));
-  ctl.append(idRange(t('ideaEdge'),0.4,1.2,0.01,fig.e,f2,function(v){fig.e=v;fig.draw();}),idRange(t('ideaRot'),0,0.5,0.01,fig.rot,f2,function(v){fig.rot=v;fig.draw();}),
+  ctl.append(idRange(t('ideaEdge'),0.4,1.2,0.01,fig.e,idF2,function(v){fig.e=v;fig.draw();}),idRange(t('ideaRot'),0,0.5,0.01,fig.rot,idF2,function(v){fig.rot=v;fig.draw();}),
     idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
-  var row=document.createElement('div');row.className='idrow';row.append(fig.cv,fig.cv2);
-  var nodes=[row,ctl,info];if(!d2){var o={};Object.defineProperty(o,'R',{get:function(){return fig.V;},set:function(v){fig.V=v;}});idDrag(o,[fig.cv,fig.cv2],function(){fig.draw();});var hint=document.createElement('p');hint.className='sub symhint';hint.textContent=t('ideaDrag');nodes.splice(1,0,hint);}
-  return {nodes:nodes,figs:[fig]};}
-/* table of the lattices with R odd and the corners occupied: the degree they fit, Z and the atlas */
+  var row=document.createElement('div');row.className='idrow';row.append(idPanel(fig.cv,t(d2?'ideaCapSqA':'ideaCapCubeA')),idPanel(fig.cv2,t(d2?'ideaCapSqX':'ideaCapCubeX')));
+  if(!d2)idDrag(function(){return fig.V;},function(v){fig.V=v;},[fig.cv,fig.cv2],function(){fig.draw();});
+  var leg=idLegend([['var(--accent)',t('ideaLegNode'),'dot']].concat(d2?[['color-mix(in srgb, var(--muted) 45%, transparent)',t('ideaLegRows'),'line']]:[]));
+  return {nodes:[row,leg,ctl,info],figs:[fig]};}
+/* table of the lattices with R odd and the corners occupied: the degree they fit and the fewest nodes known */
 function idLatTable(dom){var d2=dom==='square',tb=document.createElement('table');tb.className='idtab';
-  var hd='<thead><tr><th>'+escH(t('ideaTabR'))+'</th><th>'+escH(t('ideaTabN'))+'</th><th>'+escH(t('ideaTabDeg'))+'</th><th>Z(n)</th><th>N − Z</th><th>'+escH(t('ideaTabAtlas'))+'</th></tr></thead><tbody>';
-  for(var R=3;R<=(d2?81:45);R+=2){var N=idLatN(d2?2:3,R,'even'),n=idDegFor(dom,N,true);if(!n||n<9)continue;var z=idZ(dom,n),at=idAtlas(dom,n),good=(N-z)/z<=0.02;
-    hd+='<tr'+(good?' class="idgood"':'')+'><td>'+R+'</td><td>'+fmt(N)+'</td><td>'+n+'</td><td>'+fmt(z)+'</td><td>'+(N-z)+'</td><td>'+idFmtN(at)+'</td></tr>';}
+  var hd='<thead><tr><th>'+escH(t('ideaTabR'))+'</th><th>'+escH(t('ideaTabN'))+'</th><th>'+escH(t('ideaTabDeg'))+'</th><th>'+escH(t('ideaTabBest'))+'</th><th>'+escH(t('ideaTabDiff'))+'</th></tr></thead><tbody>';
+  for(var R=3;R<=(d2?81:45);R+=2){var N=idLatN(d2?2:3,R,'even'),n=idDegFor(dom,N);if(!n||n<9)continue;var b=idBest(dom,n),z=DOM[dom].abz[n-1],good=(N-z)/z<=0.02;
+    hd+='<tr'+(good?' class="idgood"':'')+'><td>'+R+'</td><td>'+fmt(N)+'</td><td>'+n+'</td><td>'+idFmtN(b)+'</td><td>'+(b==null?'–':(N>=b?'+':'−')+fmt(Math.abs(N-b)))+'</td></tr>';}
   tb.innerHTML=hd+'</tbody>';var w=document.createElement('div');w.className='tablewrap idtabw';w.append(tb);return w;}
-/* chart: node count of the shell start divided by Z, and the atlas divided by Z, over the degree */
-function idFigRatio(dom){var fig={cv:idCv(t('ideaRatioCv'))};
-  fig.draw=function(){var C=syColors(),W=Math.min(2*idW()+20,760),H=Math.round(W*0.42),ctx=idCanvas(fig,W,H),mx=Math.min(MX(dom),dom==='triangle'?140:60),l=46,r=14,tp=12,bt=30,lo=0.9,hi=1.3;
-    var X=function(n){return l+(W-l-r)*(n-1)/(mx-1);},Y=function(v){return tp+(H-tp-bt)*(hi-Math.min(hi,Math.max(lo,v)))/(hi-lo);};
-    for(var v=lo;v<=hi+1e-9;v+=0.1){idPoly(ctx,[{x:l,y:Y(v)},{x:W-r,y:Y(v)}],syRGBA(C.muted,v===1?.7:.2),1);idText(ctx,dec(v,1),l-6,Y(v)+4,C.muted,'right',11);}
-    for(var n=10;n<=mx;n+=10)idText(ctx,String(n),X(n),H-10,C.muted,'center',11);
-    var s1=[],s2=[];for(n=4;n<=mx;n++){var z=idZ(dom,n);if(!z)continue;var N=idCount(dom==='triangle'?idTriShells(n,0.75,0.96,0):idTetShells(n,0.74,0.95,0));s1.push({x:X(n),y:Y(N/z)});var at=idAtlas(dom,n);if(at)s2.push({x:X(n),y:Y(at/z)});}
-    idPoly(ctx,s1,C.acc,1.8);s2.forEach(function(p){idDot(ctx,p.x,p.y,2.2,C.img);});
-    idText(ctx,t('ideaRatioShell'),l+8,tp+14,C.acc,'left',12);idText(ctx,t('ideaRatioAtlas'),l+8,tp+30,C.img,'left',12);};
-  return {nodes:[fig.cv],figs:[fig]};}
-function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+/* square, stored example: removing nodes (angle coordinates) */
+function idSqPanels(n){var out=[];for(var i=0;i<n;i++)out.push({cv:idCv('')});return out;}
+function idSqFrame(ctx,W,C){var m=W*0.06,S=W-2*m;idPoly(ctx,[{x:m,y:m},{x:m+S,y:m},{x:m+S,y:m+S},{x:m,y:m+S}],C.ink,1.4,true);return function(p){return {x:m+S*p[0]/Math.PI,y:m+S*(1-p[1]/Math.PI)};};}
+function idWR(p,wt){return wt?1+2.6*Math.sqrt(Math.max(0,Math.sin(p[0])*Math.sin(p[1]))):2.2;}
+function idFigSqRemove(){var ex=ID_EX&&ID_EX.rm,P=idSqPanels(2);if(!ex)return {nodes:[],figs:[]};
+  var fig={cv:P[0].cv,draw:function(){var W=idW(),C=syColors(),c1=idCanvas(P[0],W,W),c2=idCanvas(P[1],W,W),T1=idSqFrame(c1,W,C),T2=idSqFrame(c2,W,C);
+    ex.start.forEach(function(p){var q=T1(p);idDot(c1,q.x,q.y,idWR(p,true),C.acc);});ex.removed.forEach(function(p){var q=T1(p);idCross(c1,q.x,q.y,6,C.img);});
+    ex.start.forEach(function(p){var q=T2(p);idDot(c2,q.x,q.y,2,syRGBA(C.acc,.35));});
+    ex.sol.forEach(function(q,i){idArrow(c2,T2(ex.start[i]),T2(q),C.ink);});
+    ex.sol.forEach(function(p){var q=T2(p);idDot(c2,q.x,q.y,idWR(p,true),C.img);});}};
+  var row=document.createElement('div');row.className='idrow';
+  row.append(idPanel(P[0].cv,t('ideaCapRm1').replace('{N}',ex.start.length+ex.removed.length).replace('{R}',ex.R)),idPanel(P[1].cv,t('ideaCapRm2').replace('{N}',ex.sol.length).replace('{n}',ex.deg)));
+  var leg=idLegend([['var(--accent)',t('ideaLegStart'),'dot'],['var(--s-out)',t('ideaLegRemoved'),'cross'],['var(--s-out)',t('ideaLegSol'),'dot'],['var(--ink)',t('ideaLegMove'),'arrow']]);
+  return {nodes:[row,leg],figs:[fig]};}
+/* square, stored example: unturned lattice with its mirrors, the slightly turned start, and the solution */
+function idFigSqTurn(){var ex=ID_EX&&ID_EX.turn,P=idSqPanels(3);if(!ex)return {nodes:[],figs:[]};
+  var fig={cv:P[0].cv,draw:function(){var W=idW3(),C=syColors(),c=P.map(function(p){return idCanvas(p,W,W);}),T=c.map(function(x){return idSqFrame(x,W,C);});
+    var mir=[[[0,0],[Math.PI,Math.PI]],[[0,Math.PI],[Math.PI,0]],[[Math.PI/2,0],[Math.PI/2,Math.PI]],[[0,Math.PI/2],[Math.PI,Math.PI/2]]];
+    mir.forEach(function(l){idPoly(c[0],[T[0](l[0]),T[0](l[1])],C.mir,1.4,false,[5,4]);});
+    ex.lat.forEach(function(p){var q=T[0](p);idDot(c[0],q.x,q.y,idWR(p,true),C.acc);});
+    ex.lat.forEach(function(p){var q=T[1](p);idDot(c[1],q.x,q.y,1.8,syRGBA(C.muted,.5));});ex.start.forEach(function(p){var q=T[1](p);idDot(c[1],q.x,q.y,idWR(p,true),C.acc);});
+    ex.start.forEach(function(p){var q=T[2](p);idDot(c[2],q.x,q.y,1.8,syRGBA(C.acc,.35));});
+    ex.sol.forEach(function(q,i){idArrow(c[2],T[2](ex.start[i]),T[2](q),C.ink);});
+    ex.sol.forEach(function(p){var q=T[2](p);idDot(c[2],q.x,q.y,idWR(p,true),C.img);});}};
+  var row=document.createElement('div');row.className='idrow';
+  row.append(idPanel(P[0].cv,t('ideaCapTurn1').replace('{N}',ex.lat.length)),idPanel(P[1].cv,t('ideaCapTurn2')),idPanel(P[2].cv,t('ideaCapTurn3').replace('{n}',ex.deg).replace('{N}',ex.sol.length)));
+  var leg=idLegend([['var(--s-xg)',t('ideaLegMirror'),'dash'],['var(--accent)',t('ideaLegStart'),'dot'],['color-mix(in srgb, var(--muted) 50%, transparent)',t('ideaLegUnturned'),'dot'],['var(--s-out)',t('ideaLegSol'),'dot'],['var(--ink)',t('ideaLegMove'),'arrow']]);
+  return {nodes:[row,leg],figs:[fig]};}
+/* triangle, stored example: a solved shell rule, its orbit with the smallest weight removed, and the new solution */
+function idFigTriRemove(){var ex=ID_EX&&ID_EX.trirm,P=idSqPanels(2);if(!ex)return {nodes:[],figs:[]};
+  var drop={};ex.drop.forEach(function(i){drop[i]=1;});var keep=ex.sol1.filter(function(p,i){return !drop[i];});
+  var wr=function(p){return 1+2.8*Math.sqrt(Math.max(0,p[2]/0.012));};
+  var fig={cv:P[0].cv,draw:function(){var W=idW(),C=syColors(),c1=idCanvas(P[0],W,W),c2=idCanvas(P[1],W,W),S=W*0.84,x0=W*0.08,y0=W*0.92;
+    [c1,c2].forEach(function(c){idPoly(c,[idTriXY([0,0],x0,y0,S),idTriXY([1,0],x0,y0,S),idTriXY([0,1],x0,y0,S)],C.ink,1.5,true);});
+    ex.sol1.forEach(function(p,i){var q=idTriXY(p,x0,y0,S);if(drop[i])idCross(c1,q.x,q.y,6,C.img);else idDot(c1,q.x,q.y,wr(p),C.acc);});
+    keep.forEach(function(p){var q=idTriXY(p,x0,y0,S);idDot(c2,q.x,q.y,2,syRGBA(C.acc,.35));});
+    ex.sol2.forEach(function(q,i){idArrow(c2,idTriXY(keep[i],x0,y0,S),idTriXY(q,x0,y0,S),C.ink);});
+    ex.sol2.forEach(function(p){var q=idTriXY(p,x0,y0,S);idDot(c2,q.x,q.y,wr(p),C.img);});}};
+  var row=document.createElement('div');row.className='idrow';
+  row.append(idPanel(P[0].cv,t('ideaCapTriRm1').replace('{N}',ex.sol1.length).replace('{n}',ex.deg)),idPanel(P[1].cv,t('ideaCapTriRm2').replace('{N}',ex.sol2.length).replace('{n}',ex.deg)));
+  var leg=idLegend([['var(--accent)',t('ideaLegRule1'),'dot'],['var(--s-out)',t('ideaLegRemoved'),'cross'],['var(--s-out)',t('ideaLegSol'),'dot'],['var(--ink)',t('ideaLegMove'),'arrow']]);
+  return {nodes:[row,leg],figs:[fig]};}
+/* triangle: shells with all mirrors (nodes symmetric about the three mirror lines) and slightly turned along the shells */
+function idFigTriTurn(){var P=idSqPanels(2),fig={rot:0.25,cv:P[0].cv};
+  fig.draw=function(){var W=idW(),C=syColors(),S=W*0.84,x0=W*0.08,y0=W*0.92,c=[idCanvas(P[0],W,W),idCanvas(P[1],W,W)];
+    [0,1].forEach(function(k){var cx=c[k];idPoly(cx,[idTri([1,0,0],x0,y0,S),idTri([0,1,0],x0,y0,S),idTri([0,0,1],x0,y0,S)],C.ink,1.5,true);
+      /* the three mirror lines of the triangle (in the atlas triangle: the medians) */
+      [[[0,0],[.5,.5]],[[1,0],[0,.5]],[[0,1],[.5,0]]].forEach(function(l){idPoly(cx,[idTriXY(l[0],x0,y0,S),idTriXY(l[1],x0,y0,S)],C.mir,1.3,false,[5,4]);});
+      idTriShells(16,0.75,0.96,k?fig.rot:0).forEach(function(ring,j){ring.forEach(function(s){var p=idTri(s,x0,y0,S);idDot(cx,p.x,p.y,2.6,idShellCol(C,j));});});});};
+  var row=document.createElement('div');row.className='idrow';row.append(idPanel(P[0].cv,t('ideaCapTriT1')),idPanel(P[1].cv,t('ideaCapTriT2')));
+  var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idRange(t('ideaRot'),0,0.5,0.01,fig.rot,idF2,function(v){fig.rot=v;fig.draw();}));
+  var leg=idLegend([['var(--s-xg)',t('ideaLegMirror'),'dash'],['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot']]);
+  return {nodes:[row,leg,ctl],figs:[fig]};}
 var ID_SECTIONS={
   interval:[['int1',idFigInterval],['int2',null]],
-  triangle:[['tri1',idFigTriOctant],['tri2',function(){return idFigShells('triangle');}],['tri3',function(){return idFigRatio('triangle');}],['tri4',null]],
-  square:[['sq1',function(){return idFigLattice('square');}],['sq2',function(){return {nodes:[idLatTable('square')],figs:[]};}],['sq3',null]],
-  tetra:[['tet1',function(){return idFigShells('tetra');}],['tet2',function(){return idFigRatio('tetra');}],['tet3',null]],
-  cube:[['cube1',function(){return idFigLattice('cube');}],['cube2',function(){return {nodes:[idLatTable('cube')],figs:[]};}],['cube3',null]]};
+  triangle:[['tri1',idFigTriOctant],['tri2',function(){return idFigShells('triangle');}],['tri3',function(){return {nodes:[idShellTable('triangle')],figs:[]};}],['tri4',idFigTriRemove],['tri5',idFigTriTurn],['tri6',null]],
+  square:[['sq1',function(){return idFigLattice('square');}],['sq2',function(){return {nodes:[idLatTable('square')],figs:[]};}],['sq3',idFigSqRemove],['sq4',idFigSqTurn]],
+  tetra:[['tet1',function(){return idFigShells('tetra');}],['tet2',function(){return {nodes:[idShellTable('tetra')],figs:[]};}],['tet3',idFigTriRemove],['tet4',idFigTriTurn]],
+  cube:[['cube1',function(){return idFigLattice('cube');}],['cube2',function(){return {nodes:[idLatTable('cube')],figs:[]};}],['cube3',idFigSqRemove],['cube4',idFigSqTurn]]};
 function renderIdeas(force){var dom=st.dom,key=dom+'|'+LANG;if(workspace!=='ideas'&&!force){ideasRendered=null;return;}
   if(!force&&ideasRendered===key){ID_FIG.forEach(function(f){f.draw();});return;}ideasRendered=key;
   var box=$('#ideas-cards');box.replaceChildren();ID_FIG=[];
@@ -1783,9 +1887,9 @@ function renderIdeas(force){var dom=st.dom,key=dom+'|'+LANG;if(workspace!=='idea
   var toc=$('#ideas-toc');toc.replaceChildren();
   (ID_SECTIONS[dom]||[]).forEach(function(sec){var id='idea-'+sec[0],a=document.createElement('a');a.href='#'+id;a.textContent=t('idea_'+sec[0]+'_h');toc.append(a);
     var card=document.createElement('article');card.className='panel symcard idcard';card.id=id;var h=document.createElement('h3');h.textContent=t('idea_'+sec[0]+'_h');
-    var txt=document.createElement('div');txt.className='idtxt';txt.innerHTML=t('idea_'+sec[0]);card.append(h);
+    var txt=document.createElement('div');txt.className='idtxt';txt.innerHTML=t('idea_'+sec[0]);card.append(h,txt);
     if(sec[1]){var res=sec[1](),fw=document.createElement('div');fw.className='idfig';res.nodes.forEach(function(nd){fw.append(nd);});card.append(fw);ID_FIG=ID_FIG.concat(res.figs);}
-    card.insertBefore(txt,card.children[1]||null);box.append(card);});
+    box.append(card);});
   ID_FIG.forEach(function(f){f.draw();});}
 window.addEventListener('resize',function(){if(workspace==='ideas')ID_FIG.forEach(function(f){f.draw();});});
 function symRedraw(){SY_FIG.forEach(syDraw);}
