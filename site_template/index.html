@@ -1935,7 +1935,7 @@ function idFigTriTurn(){var A=[idCv(''),idCv('')],B=[idCv(''),idCv('')],fig={rot
   return {nodes:[idPair(A[0],X,A[1],Y,t('ideaCapTriT1')),idPair(B[0],X,B[1],Y,t('ideaCapTriT2')),leg,ctl],figs:[fig]};}
 var ID_SECTIONS={
   interval:[['int1',1,idFigInterval],['int2',2,null]],
-  triangle:[['tri1',1,idFigTriOctant],['tri2',2,function(){return idFigShells('triangle');}],['tri3',2,function(){return {nodes:[idShellTable('triangle')],figs:[]};}],['tri6',2,null],['tri5',3,idFigTriTurn],['tri4',4,idFigTriRemove]],
+  triangle:[['tri1',1,idFigTriOctant],['tri2',2,function(){return idFigShells('triangle');}],['tri3',2,function(){return {nodes:[idShellTable('triangle')],figs:[]};}],['tri5',3,idFigTriTurn],['tri4',4,idFigTriRemove],['tri6',4,null]],
   square:[['sq1',1,function(){return idFigLattice('square');}],['sq2',2,function(){return {nodes:[idLatTable('square')],figs:[]};}],['sq4',3,function(){return idJoin(idFigSqTurn(),idFigLattice('square',true));}],['sq3',4,idFigSqRemove]],
   tetra:[['tet1',1,function(){return idFigShells('tetra');}],['tet2',2,function(){return {nodes:[idShellTable('tetra')],figs:[]};}],['tet4',3,idFigTriTurn],['tet3',4,idFigTriRemove]],
   cube:[['cube1',1,function(){return idFigLattice('cube');}],['cube2',2,function(){return {nodes:[idLatTable('cube')],figs:[]};}],['cube4',3,function(){return idJoin(idFigSqTurn(),idFigLattice('cube',true));}],['cube3',4,idFigSqRemove]]};
@@ -1943,15 +1943,16 @@ function idJoin(a,b){return {nodes:a.nodes.concat(b.nodes),figs:a.figs.concat(b.
 function renderIdeas(force){var dom=st.dom,key=dom+'|'+LANG;if(workspace!=='ideas'&&!force){ideasRendered=null;return;}
   if(!force&&ideasRendered===key){ID_FIG.forEach(idRun);return;}ideasRendered=key;
   var box=$('#ideas-cards');box.replaceChildren();ID_FIG=[];
-  $('#ideas-title').textContent=t('ideasH').replace('{d}',DOM[dom].lab[LANG]);$('#ideas-intro').innerHTML=t('ideasIntro');
+  $('#ideas-title').textContent=t('ideasH').replace('{d}',DOM[dom].lab[LANG]);$('#ideas-intro').innerHTML=t(dom==='interval'?'ideasIntroInt':'ideasIntro');
   /* table of contents: the four main ideas, each with the chapters that show it */
   var toc=$('#ideas-toc');toc.replaceChildren();var ol=document.createElement('ol');ol.className='idtoc';var LI=[];
   [1,2,3,4].forEach(function(g){var li=document.createElement('li'),b=document.createElement('b'),ch=document.createElement('span');b.textContent=t('ideaMain'+g);ch.className='symtoc';li.append(b,ch);ol.append(li);LI[g]=ch;});toc.append(ol);
-  (ID_SECTIONS[dom]||[]).forEach(function(sec){var id='idea-'+sec[0],a=document.createElement('a');a.href='#'+id;a.textContent=t('idea_'+sec[0]+'_h');LI[sec[1]].append(a);
+  (ID_SECTIONS[dom]||[]).forEach(function(sec){var id='idea-'+sec[0],a=document.createElement('a');a.href='#'+id;a.textContent=t('idea_'+sec[0]+'_h');LI[sec[1]].append(a);LI[sec[1]].parentNode.dataset.used='1';
     var card=document.createElement('article');card.className='panel symcard idcard';card.id=id;var h=document.createElement('h3');h.textContent=t('idea_'+sec[0]+'_h');
     var txt=document.createElement('div');txt.className='idtxt';txt.innerHTML=t('idea_'+sec[0]);card.append(h,txt);
     if(sec[2]){var res=sec[2](),fw=document.createElement('div');fw.className='idfig';res.nodes.forEach(function(nd){fw.append(nd);});card.append(fw);ID_FIG=ID_FIG.concat(res.figs);}
     box.append(card);});
+  ol.querySelectorAll('li').forEach(function(li){if(!li.dataset.used)li.remove();});
   ID_FIG.forEach(idRun);}
 window.addEventListener('resize',function(){if(workspace==='ideas'&&!syFsEl())ID_FIG.forEach(idRun);});
 function symRedraw(){SY_FIG.forEach(syDraw);}
