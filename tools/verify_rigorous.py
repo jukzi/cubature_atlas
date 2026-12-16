@@ -2308,8 +2308,11 @@ EXACT_PAIRS = int(os.environ.get("VR_EXACT_PAIRS", "4000000"))
 BOX_EXACT_RETRY_PAIRS = 50_000_000
 # Triangle and tetrahedron: the pass around a double-word centre sums the residual exactly up to this many pairs
 # (the float pass before it keeps EXACT_PAIRS). Without the exact sum the centre residual of rules of degree 110
-# and more is only enclosed by intervals, and the double-word centre cannot help.
-SIMPLEX_DW_PAIRS = 50_000_000
+# and more is only enclosed by intervals, and the double-word centre cannot help. The pass only runs after the
+# float pass failed, so the limit costs no time on rules that pass there. Tetrahedron rules of degree 65 to 68
+# (12,700 to 14,900 nodes, 53 to 71 million pairs) fail the float pass and pass this one
+# (degree 65: |K|/r 0.667, 38 min on 4 cores, 1.6 GB).
+SIMPLEX_DW_PAIRS = 100_000_000
 
 
 # ---------------------------------------------------------------- double-word residual at the centre
