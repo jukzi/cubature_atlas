@@ -2472,6 +2472,22 @@ var hov={i:-1,pin:false,canvas:null},ntip=$('#ntip');
 function clearHover(){hov.i=-1;hov.pin=false;hov.canvas=null;if(ntip){ntip.style.display='none';ntip._k='';}updateHistSelection();}
 function fmtCoord(v){if(Math.abs(v)<1e-13)v=0;return dec(v,9).replace('-','−');}
 function fmtWeight(w){if(w===0)return '0';var aw=Math.abs(w);if(aw<1e-4){var e=Math.floor(Math.log10(aw));return dec(w/Math.pow(10,e),6).replace('-','−')+'·10<sup>'+String(e).replace('-','−')+'</sup>';}return dec(w,10).replace('-','−');}
+/* Barycentric coordinates of a node of the triangle or tetrahedron (lambda_0 = 1 - x - y (- z)); null for other domains. */
+function baryOf(dom,p){var d=DOM[dom];if(d.box)return null;var l=[1],s=0;for(var a=0;a<d.dim;a++){s+=p[a];l.push(p[a]);}l[0]=1-s;return l;}
+/* Theoretical weight of a node if the N nodes were spread evenly in angle coordinates:
+   box: x = cos(theta), w = W (pi/2)^d prod sqrt(1 - x_i^2) / N;
+   simplex: lambda_i = u_i^2 with u on the unit sphere, w = W sqrt(prod lambda_i) / (N E), E = mean of prod u_i
+   (triangle 1/(4 pi), tetrahedron 1/(6 pi^2)). W is the sum of the weights. null outside the domain. */
+function theoWeight(r,dom,p){var d=DOM[dom],dim=d.dim,n=r.pts.length;if(!n)return undefined;
+  if(r._wsum===undefined){var W=0;for(var k=0;k<n;k++)W+=lastCol(r.pts[k]);r._wsum=W;}
+  var f=1;
+  if(d.box){for(var a=0;a<dim;a++){var q=1-p[a]*p[a];if(q<0)return null;f*=Math.sqrt(q)*Math.PI/2;}return r._wsum*f/n;}
+  var lam=baryOf(dom,p),pr=1;for(var i=0;i<lam.length;i++){if(lam[i]<0)return null;pr*=lam[i];}
+  var c=dim===2?4*Math.PI:(dim===3?6*Math.PI*Math.PI:null);if(c===null)return undefined;
+  return r._wsum*c*Math.sqrt(pr)/n;}
+function theoFormula(dom){var d=DOM[dom];
+  if(d.box)return '∝ '+['x','y','z'].slice(0,d.dim).map(function(v){return '√(1−'+v+'<sup>2</sup>)';}).join('·');
+  return '∝ √('+[0,1,2,3].slice(0,d.dim+1).map(function(i){return 'λ<sub>'+i+'</sub>';}).join('')+')';}
 function renderTip(r,dom,hi,orb){if(!ntip)return;
   var key=LANG+'|'+dom+'|'+(r.id||r.n)+'|'+hi+'|'+(hov.pin?1:0);
   if(ntip._k===key&&ntip.style.display!=='none')return;
@@ -2482,7 +2498,12 @@ function renderTip(r,dom,hi,orb){if(!ntip)return;
   if(hov.pin)h+='<span class="ntpin">· '+t('tipPin')+'</span>';
   h+='</div>';
   var nm=['x','y','z'];for(var a=0;a<dim;a++)h+='<div><span class="ntk">'+nm[a]+' = </span>'+fmtCoord(p[a])+'</div>';
+  var lam=baryOf(dom,p);
+  if(lam)h+='<div><span class="ntk">λ = </span>('+lam.map(fmtCoord).join(LANG==='de'?'; ':', ')+')</div>';
   h+='<div><span class="ntk">w = </span>'+fmtWeight(w)+'</div>';
+  var wt=theoWeight(r,dom,p);
+  if(wt!==undefined){h+='<div><span class="ntk">w<sub>'+t('tipTheo')+'</sub> = </span>'+(wt===null?'—':fmtWeight(wt))+' <span class="ntk">'+theoFormula(dom)+'</span></div>';
+    if(wt)h+='<div><span class="ntk">w/w<sub>'+t('tipTheo')+'</sub> = </span>'+dec(w/wt,4)+'</div>';}
   ntip.innerHTML=h;ntip.classList.toggle('pinned',hov.pin);ntip.style.display='block';ntip._k=key;}
 function placeTip(q,canvas){if(!ntip||!q||ntip.style.display==='none')return;
   var box=canvas.closest('.figbox');
