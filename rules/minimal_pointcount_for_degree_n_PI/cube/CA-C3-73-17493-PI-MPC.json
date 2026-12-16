@@ -15,7 +15,7 @@
   "seed": 0,
   "command": "python code_gpu/cube_cheb_td_gpu.py --degree 73 --extra-unk 40 --pnorm 12 --r0 0.33000000000000002 --eps -0.0088000000000000005 --steps 240 --win 40 --lam0 0.5 --geo-tau 0.050000000000000003 --pull-margin 0.0030000000000000001 --target-bdist 0.00080000000000000004 --pull-steps 200 --pull-mode manifold --varpro --out rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-73-17493-PI-MPC.json"
  },
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 1.8456511751804768e-14,
  "nodes": [
   [
