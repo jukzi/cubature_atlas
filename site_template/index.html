@@ -340,7 +340,8 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 .idpanel figcaption{font-size:12.5px;color:var(--muted);max-width:420px}
 .idpair{margin:0 0 14px}
 .symcv.idang{background:color-mix(in srgb, var(--accent) 9%, var(--bg))}
-.idpair>figcaption{font-size:13px;margin-top:2px;max-width:860px}
+.idrowh{font:600 13.5px var(--f-body);margin:6px 0 6px}
+.idrow>.idlegcol .idleg{flex-direction:column;align-items:flex-start;margin:4px 0}
 .idleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;margin:8px 0 2px}
 .idleg span{display:inline-flex;align-items:center;gap:6px}
 .idsw{display:inline-block;flex:none;width:14px;height:14px;position:relative}
@@ -1773,7 +1774,7 @@ function idSelect(lab,opts,val,on){var w=document.createElement('label');w.class
 function idAng(cv){cv.classList.add('idang');return cv;}
 function idCv(label){var cv=document.createElement('canvas');cv.className='symcv idcv';cv.setAttribute('role','img');cv.setAttribute('aria-label',label);return cv;}
 /* a canvas with its own caption below it */
-function idPanel(cv,cap){var f=document.createElement('figure');f.className='idpanel';var c=document.createElement('figcaption');c.textContent=cap;f.append(idBox(cv),c);return f;}
+function idPanel(cv,cap){var f=document.createElement('figure');f.className='idpanel';var b=idBox(cv),tg=document.createElement('span');tg.className='figtag';tg.textContent=cap;b.append(tg);f.append(b);return f;}
 function idW(){var w=$('#ideen').clientWidth||900;return Math.max(240,Math.min(420,Math.floor((w-80)/2)));}
 function idF2(v){return dec(v,2);}
 /* ---- the figures ---- */
@@ -1811,7 +1812,7 @@ function idFigTriOctant(){var fig={cv:idCv(t('ideaTriCv1')),cv2:idAng(idCv(t('id
   fig.cv.addEventListener('pointermove',pick);fig.cv.addEventListener('pointerdown',pick);
   idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv2],function(){fig.draw();});
   var row=document.createElement('div');row.className='idrow';row.append(idPanel(fig.cv,t('ideaCapTri')),idPanel(fig.cv2,t('ideaCapOct')));
-  var leg=idLegend([['var(--accent)',t('ideaLegGrid'),'dot'],['var(--s-out)',t('ideaLegPointer'),'dot'],['var(--ink)',t('ideaLegRight'),'angle']]);
+  var leg=idLegend([['var(--accent)',t('ideaLegGrid'),'dot'],['var(--s-out)',t('ideaLegPointer'),'dot']]);
   var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
   return {nodes:[row,leg,ctl,info],figs:[fig]};}
 /* triangle 2 and tetrahedron: nested shells, node count against the fewest known */
@@ -1824,7 +1825,7 @@ function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0
       idOctPts(c2,fig.R,cx,cy,r,list);
       /* legend: points per shell and per side of the shell (corners shared by two sides), in the colour of the shell */
       fig.leg.replaceChildren(idLegend(sh.map(function(ring,k){var one=ring.length===1,m=ring.length/3;
-        return [idShellCol(C,k),one?t('ideaLegCentre'):t('ideaLegShellN').replace('{k}',k+1).replace('{N}',ring.length).replace('{s}',fig.rot?m:m+1),'dot'];}).concat([['var(--ink)',t('ideaLegRight'),'angle']])));}
+        return [idShellCol(C,k),one?t('ideaLegCentre'):t('ideaLegShellN').replace('{k}',k+1).replace('{N}',ring.length).replace('{s}',fig.rot?m:m+1),'dot'];})));}
     else{var ctx=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),V=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],cen=[.25,.25,.25],S3=W*0.62,cx3=W/2,cy3=H/2,pj=function(p){return idProj(fig.R,[p[0]-cen[0],p[1]-cen[1],p[2]-cen[2]],cx3,cy3,S3);},
         pa=function(s){return idProj(fig.R,idTetAng(s),cx3,cy3,W*0.44);};
       [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(function(e){idPoly(ctx,[pj(V[e[0]]),pj(V[e[1]])],C.ink,1.5);
@@ -1836,13 +1837,12 @@ function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0
   ctl.append(idRange(t('ideaDegree'),3,tri?Math.min(140,MX(dom)):Math.min(60,MX(dom)),1,fig.n,fmt,function(v){fig.n=v;fig.draw();}),
     idRange(t('ideaFirst'),0.4,1.2,0.01,fig.a,idF2,function(v){fig.a=v;fig.draw();}),
     idRange(t('ideaSpacing'),0.8,1.2,0.01,fig.c,idF2,function(v){fig.c=v;fig.draw();}),
-    idRange(t('ideaRot'),0,0.5,0.01,fig.rot,idF2,function(v){fig.rot=v;fig.draw();}),
     idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
   var row=document.createElement('div');row.className='idrow';
-  if(tri){row.append(idPanel(fig.cv,t('ideaCapShTri')),idPanel(fig.cv2,t('ideaCapShOct')));idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv2],function(){fig.draw();});}
+  if(tri){fig.leg.className='idlegcol';row.append(idPanel(fig.cv,t('ideaCapShTri')),idPanel(fig.cv2,t('ideaCapShOct')),fig.leg);idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv2],function(){fig.draw();});}
   else{row.append(idPanel(fig.cv,t('ideaCapShTet')),idPanel(fig.cv2,t('ideaCapShTetA')));idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv,fig.cv2],function(){fig.draw();});}
-  var leg=tri?fig.leg:idLegend([['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot'],['var(--s-f2)',t('ideaLegShell3'),'dot']]);
-  return {nodes:[row,leg,ctl,info],figs:[fig]};}
+  var leg=tri?null:idLegend([['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot'],['var(--s-f2)',t('ideaLegShell3'),'dot']]);
+  return {nodes:[row].concat(leg?[leg]:[],[ctl,info]),figs:[fig]};}
 /* difference to the fewest known nodes, absolute and in % (bold; a smiley when at most 2 % more) */
 function idDiffCells(N,b){if(b==null)return '<td>–</td><td>–</td>';var pc=100*(N-b)/b,ok=pc<=2;
   return '<td>'+(N>=b?'+':'−')+fmt(Math.abs(N-b))+'</td><td class="idpct">'+(ok?'<span class="idok" aria-hidden="true">🙂</span> ':'')+(pc>=0?'+':'−')+dec(Math.abs(pc),1)+' %</td>';}
@@ -1891,7 +1891,7 @@ function idLatTable(dom){var d2=dom==='square',tb=document.createElement('table'
   tb.innerHTML=hd+'</tbody>';var w=document.createElement('div');w.className='tablewrap idtabw';w.append(tb);return w;}
 /* example rows: the domain on the left, the angle view on the right, a caption below; the rows stand below each other */
 function idPair(cvL,capL,cvR,capR,cap){var f=document.createElement('figure');f.className='idpair';var row=document.createElement('div');row.className='idrow';
-  row.append(idPanel(cvL,capL),idPanel(idAng(cvR),capR));var c=document.createElement('figcaption');c.textContent=cap;f.append(row,c);return f;}
+  row.append(idPanel(cvL,capL),idPanel(idAng(cvR),capR));var c=document.createElement('h4');c.className='idrowh';c.textContent=cap;f.append(c,row);return f;}
 /* square: frame and the maps of angle points (theta, phi) to the angle square and to the square x = cos theta */
 function idSqFrame(ctx,W,C){var m=W*0.06,S=W-2*m;idPoly(ctx,[{x:m,y:m},{x:m+S,y:m},{x:m+S,y:m+S},{x:m,y:m+S}],C.ink,1.4,true);return function(p){return {x:m+S*p[0]/Math.PI,y:m+S*(1-p[1]/Math.PI)};};}
 function idSqFrameX(ctx,W,C){var m=W*0.06,S=W-2*m;idPoly(ctx,[{x:m,y:m},{x:m+S,y:m},{x:m+S,y:m+S},{x:m,y:m+S}],C.ink,1.4,true);return function(p){return {x:m+S*(1+Math.cos(p[0]))/2,y:m+S*(1-Math.cos(p[1]))/2};};}
@@ -1935,7 +1935,7 @@ function idFigTriRemove(){var ex=ID_EX&&ID_EX.trirm;if(!ex)return {nodes:[],figs
       ex.sol2.forEach(function(q,i){idArrow(c,P(idSOf(keep[i])),P(idSOf(q)),C.ink);});ex.sol2.forEach(function(p){var q=P(idSOf(p));idDot(c,q.x,q.y,wr(p),C.img);});});}};
   idDrag(function(){return fig.R;},function(v){fig.R=v;},[A[1],B[1]],function(){fig.draw();});
   var X=t('ideaCapTri'),Y=t('ideaCapOct');
-  var leg=idLegend([['var(--accent)',t('ideaLegRule1'),'dot'],['var(--s-out)',t('ideaLegRemoved'),'cross'],['var(--s-out)',t('ideaLegSol'),'dot'],['var(--ink)',t('ideaLegMove'),'arrow'],['var(--ink)',t('ideaLegRight'),'angle']]);
+  var leg=idLegend([['var(--accent)',t('ideaLegRule1'),'dot'],['var(--s-out)',t('ideaLegRemoved'),'cross'],['var(--s-out)',t('ideaLegSol'),'dot'],['var(--ink)',t('ideaLegMove'),'arrow']]);
   return {nodes:[idPair(A[0],X,A[1],Y,t('ideaCapTriRm1').replace('{N}',ex.sol1.length).replace('{n}',ex.deg)),idPair(B[0],X,B[1],Y,t('ideaCapTriRm2').replace('{N}',ex.sol2.length).replace('{n}',ex.deg)),leg],figs:[fig]};}
 /* triangle: shells with all mirrors (nodes symmetric about the three mirror lines) and slightly turned along the shells */
 function idFigTriTurn(){var A=[idCv(''),idCv('')],B=[idCv(''),idCv('')],fig={rot:0.25,cv:A[0],R:idOctView()};
@@ -1945,7 +1945,7 @@ function idFigTriTurn(){var A=[idCv(''),idCv('')],B=[idCv(''),idCv('')],fig={rot
   idDrag(function(){return fig.R;},function(v){fig.R=v;},[A[1],B[1]],function(){fig.draw();});
   var X=t('ideaCapTri'),Y=t('ideaCapOct');
   var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idRange(t('ideaRot'),0,0.5,0.01,fig.rot,idF2,function(v){fig.rot=v;fig.draw();}));
-  var leg=idLegend([['var(--s-xg)',t('ideaLegMirror'),'dash'],['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot'],['var(--s-f2)',t('ideaLegShell3'),'dot'],['var(--ink)',t('ideaLegRight'),'angle']]);
+  var leg=idLegend([['var(--s-xg)',t('ideaLegMirror'),'dash'],['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot'],['var(--s-f2)',t('ideaLegShell3'),'dot']]);
   return {nodes:[idPair(A[0],X,A[1],Y,t('ideaCapTriT1')),idPair(B[0],X,B[1],Y,t('ideaCapTriT2')),leg,ctl],figs:[fig]};}
 /* triangle, starts made by the start programs of the repository for degree 30 (s = sqrt(lambda) on the octant):
    rl rings + hexagonal lattice (code/triangle_ring_lattice_start.py), hc rings + lattice + dual honeycomb disk
@@ -1957,7 +1957,7 @@ function idFigTriFills(){var F=ID_FILLS,rows=[['rl','ideaCapFillRl'],['hc','idea
     Object.keys(ex).forEach(function(g){ex[g].forEach(function(sv){var q=P(sv);idDot(c,q.x,q.y,2.6,col(C,g));});});});});};
   idDrag(function(){return fig.R;},function(v){fig.R=v;},cvs.map(function(c){return c[1];}),function(){fig.draw();});
   var X=t('ideaCapTri'),Y=t('ideaCapOct'),out=rows.map(function(r,i){return idPair(cvs[i][0],X,cvs[i][1],Y,t(r[1]).replace('{n}',F.deg).replace('{N}',F.N));});
-  out.push(idLegend([['var(--accent)',t('ideaLegRings'),'dot'],['var(--s-out)',t('ideaLegInner'),'dot'],['var(--s-f1)',t('ideaLegDual'),'dot'],['var(--ink)',t('ideaLegRight'),'angle']]));
+  out.push(idLegend([['var(--accent)',t('ideaLegRings'),'dot'],['var(--s-out)',t('ideaLegInner'),'dot'],['var(--s-f1)',t('ideaLegDual'),'dot']]));
   return {nodes:out,figs:[fig]};}
 var ID_SECTIONS={
   interval:[['int1',1,idFigInterval],['int2',2,null]],
