@@ -1,10 +1,11 @@
-"""Move the outer orbits of a symmetric triangle rule inward and re-solve the moment equations.
+"""Move the outer orbits of a symmetric triangle or tetrahedron rule inward and re-solve the moment equations.
 
-Triangle version of code/pull_cube_inward.py (same modes and options): the
-reference triangle is x, y >= 0, x + y <= 1 with area 1/2, the margin is the
+Simplex version of code/pull_cube_inward.py (same modes and options): the
+reference triangle is x, y >= 0, x + y <= 1 with area 1/2, the reference
+tetrahedron x, y, z >= 0, x + y + z <= 1 with volume 1/6. The margin is the
 smallest barycentric coordinate of all nodes, "radially" means along the line
 through the centroid, and the barrier is the sum of exp(-b_i / tau) over the
-three barycentric coordinates b_i of every node.
+d + 1 barycentric coordinates b_i of every node.
 
 Description of the cube version:
 
@@ -60,7 +61,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import cubature_generic as cg  # noqa: E402
 
-SYMMETRY_ALIASES = {"sym3": "chiral", "C3": "chiral", "S3": "full"}
+SYMMETRY_ALIASES = {"sym3": "chiral", "C3": "chiral", "S3": "full", "sym12": "chiral", "A4": "chiral", "T": "chiral", "sym24": "full", "S4": "full", "Td": "full"}
+VOLUMES = {"triangle": 0.5, "tetra": 1.0 / 6.0}
 
 
 def load_orbits(rule, symmetry):
@@ -68,11 +70,11 @@ def load_orbits(rule, symmetry):
     weights = np.asarray(rule["weights"], dtype=float)
     dimension = int(rule["dimension"])
     degree = int(rule["degree"])
-    volume = 0.5
+    volume = VOLUMES[rule["domain"]]
     base = cg.SimplexBasis(dimension, degree)
     prepared = cg.prepare_symmetry(base, symmetry)
     if prepared is None:
-        raise ValueError("symmetry %s does not apply to the triangle" % symmetry)
+        raise ValueError("symmetry %s does not apply to the %s" % (symmetry, rule["domain"]))
     group, basis = prepared
     orbits = cg.cluster_points_into_orbits(nodes, group, tol=1e-9)
     if sum(orbit.size for orbit in orbits) != len(nodes):
@@ -86,12 +88,17 @@ def load_orbits(rule, symmetry):
     return base, basis, orbits, volume
 
 
-CENTROID = np.array([1.0 / 3.0, 1.0 / 3.0])
-BARY_GRADIENTS = np.array([[-1.0, -1.0], [1.0, 0.0], [0.0, 1.0]])
+def centroid(dimension):
+    return np.full(dimension, 1.0 / (dimension + 1))
+
+
+def bary_gradients(dimension):
+    """gradients of the d + 1 barycentric coordinates with respect to the cartesian coordinates"""
+    return np.vstack([-np.ones(dimension), np.eye(dimension)])
 
 
 def barycentric(point):
-    return np.array([1.0 - point[0] - point[1], point[0], point[1]])
+    return np.concatenate([[1.0 - float(np.sum(point))], point])
 
 
 def move_outer_orbits(orbits, params, margin):
@@ -104,8 +111,10 @@ def move_outer_orbits(orbits, params, margin):
         point = orbit.representative_point()
         smallest = float(barycentric(point).min())
         if smallest < margin:
-            scale = (1.0 / 3.0 - margin) / (1.0 / 3.0 - smallest)
-            inward = CENTROID + scale * (point - CENTROID)
+            dimension = len(point)
+            middle = 1.0 / (dimension + 1)
+            scale = (middle - margin) / (middle - smallest)
+            inward = centroid(dimension) + scale * (point - centroid(dimension))
             orbit.subspace_coords = orbit.subspace_basis.T @ (inward - orbit.subspace_origin)
             moved += 1
     return moved, cg.pack_orbit_parameters(orbits)
@@ -147,7 +156,7 @@ def boundary_barrier_gradient(orbits, params, tau):
         if dof > 0:
             point = representatives[index]
             factors = -np.exp(-barycentric(point) / tau) / tau
-            g_point = sizes[index] * (BARY_GRADIENTS.T @ factors)
+            g_point = sizes[index] * (bary_gradients(len(point)).T @ factors)
             grad[offset:offset + dof] = orbit.subspace_basis.T @ g_point
         offset += dof + 1
     return grad
@@ -188,8 +197,8 @@ def nullspace_step(base, basis, orbits, params, tol, fraction, tau_factor):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("rule", type=Path, help="symmetric PI or PO triangle rule in atlas format")
-    parser.add_argument("--symmetry", required=True, help="symmetry group of code/cubature_generic.py (chiral = C3, full = S3)")
+    parser.add_argument("rule", type=Path, help="symmetric PI or PO triangle or tetrahedron rule in atlas format")
+    parser.add_argument("--symmetry", required=True, help="symmetry group of code/cubature_generic.py (triangle: chiral = C3, full = S3; tetrahedron: chiral = A4, full = S4)")
     parser.add_argument("--out-prefix", type=Path, required=True)
     parser.add_argument("--factor", type=float, default=2.0, help="growth of the target margin per step (default: 2)")
     parser.add_argument("--target-margin", type=float, default=0.0,
@@ -208,8 +217,8 @@ def main():
     symmetry = SYMMETRY_ALIASES.get(args.symmetry, args.symmetry)
 
     rule = unpack_rule(json.loads(args.rule.read_text()))
-    if rule.get("domain") != "triangle":
-        parser.error("expected a triangle rule")
+    if rule.get("domain") not in VOLUMES:
+        parser.error("expected a triangle or tetrahedron rule")
     base, basis, orbits, volume = load_orbits(rule, symmetry)
     params = cg.pack_orbit_parameters(orbits)
     residual = float(np.linalg.norm(cg.evaluate_moment_residual(basis, orbits, params)))
