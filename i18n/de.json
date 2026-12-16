@@ -446,7 +446,7 @@
     "idea_tri4_h": "1a95e4ed0bac5f83",
     "idea_tri4": "e12bd79277be2fd8",
     "idea_sq1_h": "84c4dd010ea5a5f1",
-    "idea_sq1": "f484598b4448a495",
+    "idea_sq1": "f2612bd6ff46346d",
     "idea_sq2_h": "346693d6d594c27d",
     "idea_sq2": "27785b008957ef0f",
     "idea_sq3_h": "1a95e4ed0bac5f83",
@@ -516,7 +516,11 @@
     "idea_tet4_h": "bd5f9ed83be9ec7e",
     "idea_tet4": "f824c34013ceab6c",
     "idea_cube4_h": "93d29b3b6217aaee",
-    "idea_cube4": "5381df34d182fda1"
+    "idea_cube4": "2e2b0c9c27019f8a",
+    "ideaRotEdge": "d4d259673a8714fc",
+    "ideaLegAxis": "6e7525da13fd6a7d",
+    "ideaTurnInfo": "789090086d3e0212",
+    "ideaTryTurn": "41c943658c54f2a3"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -987,7 +991,7 @@
   "idea_tri4_h": "Knoten entfernen",
   "idea_tri4": "<p>Eine Regel aus einem Schalenstart hat oft ein paar Knoten mehr als nötig. Dann kann man <b>Knoten entfernen</b>: die gelöste Regel nehmen, die Knoten mit den kleinsten Gewichten löschen (sie tragen am wenigsten bei), hier eine ganze Bahn aus drei Knoten, und aus den übrigen Knoten erneut lösen. Die anderen rücken ein wenig in die Lücke. Findet der Löser wieder eine Regel, hat sie weniger Knoten; der Schritt lässt sich wiederholen, bis der Löser nicht mehr konvergiert.</p><p>Das Beispiel ist ein echter Lauf: eine Regel für Grad 20 aus einem Schalenstart, die drei Knoten mit dem kleinsten Gewicht entfernt, neu gelöst. Die Pfeile zeigen, wie weit sich jeder Knoten bewegt hat.</p>",
   "idea_sq1_h": "Das Quadrat im Winkelraum: ein perfektes Gitter",
-  "idea_sq1": "<p>Mit θ = arccos x und φ = arccos y wird aus dem Quadrat [−1, 1]² das Winkelquadrat [0, π]², wie beim Halbkreis des Intervalls, jetzt in beiden Richtungen. Das Produkt zweier Gauß-Regeln ist ein Gitter in diesem Winkelquadrat mit ((n + 1)/2)² Knoten bei ungeradem Grad n. Jeder zweite Knoten eines Schachbretts reicht: Die übrigen Knoten bilden ein um 45° gedrehtes, doppelt so weites Gitter mit etwa halb so vielen Knoten.</p><p>Am besten passt das Gitter mit einer ungeraden Zahl R von Reihen und <b>einem Knoten in jeder der vier Ecken</b>; jede zweite Reihe beginnt dann mit einem nach innen versetzten Knoten, keiner liegt auf dem Rand. Es hat N = (R² + 1)/2 Knoten. Die andere Schachbrettklasse („Ecken frei“) hat (R² − 1)/2 Knoten. Die äußerste Reihe hält etwa 0,77 Reihenabstände vom Rand (wie beim Intervall). Das Gewicht eines Knotens ist etwa sin θ · sin φ mal die Fläche seiner Zelle (Punktgröße). Rechts sind dieselben Knoten im Quadrat gezeigt: Sie drängen sich zu Rändern und Ecken, genau wie die Gauß-Knoten.</p>",
+  "idea_sq1": "<p>Mit θ = arccos x und φ = arccos y wird aus dem Quadrat [−1, 1]² das Winkelquadrat [0, π]², wie beim Halbkreis des Intervalls, jetzt in beiden Richtungen. Das Produkt zweier Gauß-Regeln ist ein Gitter in diesem Winkelquadrat mit ((n + 1)/2)² Knoten bei ungeradem Grad n. Jeder zweite Knoten eines Schachbretts reicht: Die übrigen Knoten bilden ein um 45° gedrehtes, doppelt so weites Gitter mit etwa halb so vielen Knoten.</p><p>Am besten passt das Gitter mit einer ungeraden Zahl R von Reihen und <b>einem Knoten in jeder der vier Ecken</b>; jede zweite Reihe beginnt dann mit einem nach innen versetzten Knoten, keiner liegt auf dem Rand. Es hat N = (R² + 1)/2 Knoten. Die andere Schachbrettklasse („Ecken frei“) hat (R² − 1)/2 Knoten. Die äußerste Reihe hält etwa 0,77 Reihenabstände vom Rand (wie beim Intervall). Das Gewicht eines Knotens ist etwa sin θ · sin φ mal die Fläche seiner Zelle (Punktgröße). Links sind dieselben Knoten im Quadrat gezeigt: Sie drängen sich zu Rändern und Ecken, genau wie die Gauß-Knoten.</p>",
   "idea_sq2_h": "Zu welchen Graden ein perfektes Gitter passt",
   "idea_sq2": "<p>Zählt man Unbekannte (zwei Koordinaten und ein Gewicht je Knoten) gegen Gleichungen (eine je Polynom), erhält man grob, wie viele Knoten ein Grad mindestens braucht. Ein Gitter passt am besten zu Grad n, wenn seine Knotenzahl N = (R² + 1)/2 genau bei oder knapp über dieser Zahl liegt. Die Tabelle nennt für jedes ungerade R den Grad, zu dem das Gitter passt, und die kleinste bekannte Knotenzahl für diesen Grad, aus diesem Atlas und der Literatur; fett sind Gitter mit höchstens 2 % mehr Knoten als die Zählung. Solche Gitter müssen ihre Knoten nur wenig verschieben: Aus dem leicht gedrehten Gitter fand der Löser zum Beispiel eine Regel für Grad 25 mit 113 Knoten (R = 15) und eine Regel für Grad 111 mit 2113 Knoten (R = 65).</p>",
   "idea_sq3_h": "Knoten entfernen",
@@ -1057,5 +1061,9 @@
   "idea_tet4_h": "Warum der Start leicht gedreht werden sollte",
   "idea_tet4": "<p>Ein Start mit der vollen Symmetrie des Tetraeders (24 Abbildungen, 12 Drehungen und 12 mit Spiegelung) behält sie beim Lösen und braucht dann weit mehr Knoten. Leicht gedrehte Starts, die nur die 12 Drehungen behalten, ergeben Lösungen mit deutlich weniger Knoten. Die Abbildung zeigt die Idee am Dreieck (Regler): Die Knoten rücken ein wenig entlang jeder Schale, die Spiegel sind gebrochen, die Drehungen bleiben.</p>",
   "idea_cube4_h": "Warum der Start gedreht werden muss",
-  "idea_cube4": "<p>Das perfekte Gitter hat alle 48 Symmetrien des Würfels, und ein Löser behält die Symmetrie seines Starts. Mit allen fand das ungedrehte Gitter bei den versuchten Graden (15, 33, 51, 73) keine Lösung. Eine Drehung um einen winzigen Winkel um die Raumdiagonale behält die Punktspiegelung und die drei Drehungen um diese Diagonale (6 Abbildungen) und reichte, damit der Löser konvergiert. Die Abbildung zeigt denselben Effekt am Quadrat (Grad 25); in der Gitterabbildung oben dreht der Regler „leichte Drehung“ das Würfelgitter um seine Raumdiagonale.</p>"
+  "idea_cube4": "<p>Das perfekte Gitter hat alle 48 Symmetrien des Würfels, und ein Löser behält die Symmetrie seines Starts. Mit allen fand das ungedrehte Gitter bei den versuchten Graden (15, 33, 51, 73) keine Lösung. Eine Drehung um einen winzigen Winkel um die Raumdiagonale behält die Punktspiegelung und die drei Drehungen um diese Diagonale (6 Abbildungen) und reichte, damit der Löser konvergiert. Die Abbildung zeigt denselben Effekt am Quadrat (Grad 25); unten dreht der Regler das Würfelgitter um seine Raumdiagonale.</p>",
+  "ideaRotEdge": "Drehung (Verschiebung einer Ecke, in Reihen)",
+  "ideaLegAxis": "Drehachse (Raumdiagonale)",
+  "ideaTurnInfo": "R = {R} Reihen, N = {N} Knoten, so weit gedreht, dass sich eine Ecke um {r} Reihen verschiebt.",
+  "ideaTryTurn": "<b>Zum Ausprobieren:</b> Der Regler dreht das Gitter. Bei 0 hat es alle Spiegel; jede Drehung bricht sie. Rechts der Winkelraum, links das Gebiet."
 }
