@@ -1660,7 +1660,7 @@ function idTetShells(n,a,c,rot){var h=Math.PI/(n+2),sh=[],k=0;
   for(;;k++){var D=(a+c*k)*h,tD=Math.tan(D);if(tD>=1/Math.sqrt(3)-1e-12)break;var cD=Math.cos(D),sD=Math.sin(D),D1=Math.asin(tD),g=c*h/cD,pts=[],seen={},f;
     var add=function(s){var key=s.map(function(v){return v.toFixed(6);}).join(',');if(!seen[key]){seen[key]=1;pts.push(s);}};
     for(f=0;f<4;f++){var j=0,lastD2=null;for(;;j++){var D2=D1+j*g,L=idRingLen(D2);if(L<=0)break;lastD2=D2;
-        var m=Math.max(1,Math.round(L/(3*g)));idRing3(D2,3*m,j?rot:0).forEach(function(u){var s=[],q=0;for(var i=0;i<4;i++){if(i===f)s.push(sD);else s.push(cD*u[q++]);}add(s);});}
+        var m=Math.max(1,Math.round(L/(3*g)));if(j===0)pts.edge=m+1;idRing3(D2,3*m,j?rot:0).forEach(function(u){var s=[],q=0;for(var i=0;i<4;i++){if(i===f)s.push(sD);else s.push(cD*u[q++]);}add(s);});}
       if(lastD2!==null&&ID_TRI_CORE-lastD2>0.5*g){var r=1/Math.sqrt(3),s2=[];for(var i2=0;i2<4;i2++)s2.push(i2===f?sD:cD*r);add(s2);}}
     sh.push(pts);}
   var last=(a+c*(k-1))*h;if(k===0||ID_TET_CORE-last>0.5*c*h)sh.push([[.5,.5,.5,.5]]);return sh;}
@@ -1837,6 +1837,10 @@ function idFigTriOctant(){var fig={cv:idCv(t('ideaTriCv1')),cv2:idAng(idCv(t('id
   var ctl=document.createElement('div');ctl.className='idctls';
   return {nodes:[row,leg,ctl,info],figs:[fig]};}
 /* triangle 2 and tetrahedron: nested shells, node count against the fewest known */
+/* legend of the shells: points per shell and per side (or edge), behind it the difference to the next outer shell, e.g. 14 (-2) */
+function idShellLegend(sh,C,side,key){return idLegend(sh.map(function(ring,k){var one=ring.length===1,sd=side(ring),dd=k>0&&sh[k-1].length>1?sd-side(sh[k-1]):null;
+  var st=dd===null?String(sd):sd+' ('+(dd>0?'+':dd<0?'\u2212':'\u00b1')+Math.abs(dd)+')';
+  return [idShellCol(C,k),one?t('ideaLegCentre'):t(key).replace('{k}',k+1).replace('{N}',ring.length).replace('{s}',st),'dot'];}));}
 function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0.74,c:tri?0.96:0.95,rot:0,R:tri?idOctView():rotYP(-.62,.42),wt:true,
     cv:idCv(t(tri?'ideaTriCv2':'ideaTetCv'))},info=document.createElement('p');info.className='sub idinfo';fig.leg=document.createElement('div');fig.cv2=idAng(idCv(t(tri?'ideaTriCv1b':'ideaTetCvA')));
   fig.draw=function(){var C=syColors(),sh=tri?idTriShells(fig.n,fig.a,fig.c,fig.rot):idTetShells(fig.n,fig.a,fig.c,fig.rot),N=idCount(sh),W=idW(),H=W;
@@ -1847,15 +1851,15 @@ function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0
       /* legend: points per shell and per side of the shell (corners shared by two sides), in the colour of the shell */
       var side=function(ring){var m=ring.length/3;return fig.rot?m:m+1;};
       /* behind the points per side: the difference to the next outer shell, e.g. 14 (-2) */
-      fig.leg.replaceChildren(idLegend(sh.map(function(ring,k){var one=ring.length===1,sd=side(ring),dd=k>0&&sh[k-1].length>1?sd-side(sh[k-1]):null;
-        var st=dd===null?String(sd):sd+' ('+(dd>0?'+':dd<0?'\u2212':'\u00b1')+Math.abs(dd)+')';
-        return [idShellCol(C,k),one?t('ideaLegCentre'):t('ideaLegShellN').replace('{k}',k+1).replace('{N}',ring.length).replace('{s}',st),'dot'];})));}
+      fig.leg.replaceChildren(idShellLegend(sh,C,side,'ideaLegShellN'));}
     else{var ctx=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),V=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],cen=[.25,.25,.25],S3=W*0.62,cx3=W/2,cy3=H/2,pj=function(p){return idProj(fig.R,[p[0]-cen[0],p[1]-cen[1],p[2]-cen[2]],cx3,cy3,S3);},
         pa=function(s){return idProj(fig.R,idTetAng(s),cx3,cy3,W*0.44);};
       [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(function(e){idPoly(ctx,[pj(V[e[0]]),pj(V[e[1]])],C.ink,1.5);
         var Q=[];for(var i=0;i<=32;i++){var u=Math.PI/2*i/32,s=[0,0,0,0];s[e[0]]=Math.cos(u);s[e[1]]=Math.sin(u);Q.push(pa(s));}idPoly(c2,Q,C.ink,1.5);});
       var all=[],al2=[];sh.forEach(function(sh1,k){sh1.forEach(function(s){var w=s[0]*s[1]*s[2]*s[3]*16,p=pj([s[1]*s[1],s[2]*s[2],s[3]*s[3]]),q=pa(s);p.k=q.k=k;p.w=q.w=w;all.push(p);al2.push(q);});});
       [[ctx,all],[c2,al2]].forEach(function(o){o[1].sort(function(a,b){return a.z-b.z;});o[1].forEach(function(p){idDot(o[0],p.x,p.y,fig.wt?0.8+2.6*Math.sqrt(p.w):2,idShellCol(C,p.k));});});
+      /* legend: points per shell and per edge of the shell (the edges are shared by two faces) */
+      fig.leg.replaceChildren(idShellLegend(sh,C,function(ring){return ring.edge;},'ideaLegShellTet'));
       /* coordinate names x, y, z beyond the vertices on the axes */
       var c0=pj(cen);['x','y','z'].forEach(function(nm,i){var q=[0,0,0];q[i]=1;idEdgeLab(ctx,pj([0,0,0]),pj(q),c0.x,c0.y,nm,C);});}
     info.textContent=t('ideaShellInfo').replace('{k}',sh.length).replace('{N}',fmt(N)).replace(/\{n\}/g,fig.n).replace('{A}',idFmtN(idBest(dom,fig.n)));};
@@ -1865,9 +1869,8 @@ function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0
     idRange(t('ideaSpacing'),0.8,1.2,0.01,fig.c,idF2,function(v){fig.c=v;fig.draw();}));
   var row=document.createElement('div');row.className='idrow';
   if(tri){fig.leg.className='idlegcol';row.append(idPanel(fig.cv,t('ideaCapShTri')),idPanel(fig.cv2,t('ideaCapShOct')),fig.leg);idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv2],function(){fig.draw();});}
-  else{row.append(idPanel(fig.cv,t('ideaCapShTet')),idPanel(fig.cv2,t('ideaCapShTetA')));idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv,fig.cv2],function(){fig.draw();});}
-  var leg=tri?null:idLegend([['var(--s-f1)',t('ideaLegShell1'),'dot'],['var(--s-f3)',t('ideaLegShell2'),'dot'],['var(--s-f2)',t('ideaLegShell3'),'dot']]);
-  return {nodes:[row].concat(leg?[leg]:[],[ctl,info]),figs:[fig]};}
+  else{fig.leg.className='idlegcol';row.append(idPanel(fig.cv,t('ideaCapShTet')),idPanel(fig.cv2,t('ideaCapShTetA')),fig.leg);idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv,fig.cv2],function(){fig.draw();});}
+  return {nodes:[row,ctl,info],figs:[fig]};}
 /* difference to the fewest known nodes, absolute and in % (bold; a smiley when at most 2 % more) */
 function idDiffCells(N,b){if(b==null)return '<td>–</td><td>–</td>';var pc=100*(N-b)/b,ok=pc<=2;
   return '<td>'+(N>=b?'+':'−')+fmt(Math.abs(N-b))+'</td><td class="idpct">'+(ok?'<span class="idok" aria-hidden="true">🙂</span> ':'')+(pc>=0?'+':'−')+dec(Math.abs(pc),1)+' %</td>';}

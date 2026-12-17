@@ -544,7 +544,8 @@
     "ideaCapIntX": "0481c979aeaa3368",
     "ideaCapIntA": "d29e5da6a0ab8c8e",
     "ideaCapMove": "0b8714cd131448fc",
-    "ideaCapSolOnly": "2c05c36f3b5a6397"
+    "ideaCapSolOnly": "2c05c36f3b5a6397",
+    "ideaLegShellTet": "a8b1ae995f647dc4"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1113,5 +1114,6 @@
   "ideaCapIntX": "Intervall",
   "ideaCapIntA": "Winkelansicht",
   "ideaCapMove": "Knotenbewegung: Grad {n}, {N} Knoten",
-  "ideaCapSolOnly": "Lösung: Grad {n}, {N} Knoten"
+  "ideaCapSolOnly": "Lösung: Grad {n}, {N} Knoten",
+  "ideaLegShellTet": "Schale {k}: {N} Punkte, {s} je Kante"
 }
