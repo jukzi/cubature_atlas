@@ -566,5 +566,6 @@
   "ideaCapIntX": "Interval",
   "ideaCapIntA": "Angle view",
   "ideaCapMove": "Node movement: degree {n}, {N} nodes",
-  "ideaCapSolOnly": "Solution: degree {n}, {N} nodes"
+  "ideaCapSolOnly": "Solution: degree {n}, {N} nodes",
+  "ideaLegShellTet": "shell {k}: {N} points, {s} per edge"
 }
