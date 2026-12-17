@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "A4 orbit elimination from CA-T3-63-11504-PI-MPC using the scaled moment Jacobian nullspace with adaptive orbit deletion, projected Levenberg-Marquardt, interior refinement and one attempted L2 step.",
  "author": "OpenAI Codex (AI-assisted)",
- "reproduce": {"script": "code/tetra_orbit_chain.py", "seed": 63022, "command": "python code/tetra_orbit_chain.py 63 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-63-11504-PI-MPC.json --group a4 --seed 63022 --order linear --batch 2 --out ../run63022 --iterations 25 --tries 3 --max-steps 1 && python code/tetra_orbit_chain.py 63 ../run63022/tetra-d63-n11480-s63022.npy --group a4 --seed 63022 --out ../run63022 --iterations 48 --max-steps 0 --pull-inside 2e-8 --l2 --l2-iter 1"},
+ "reproduce": {"script": "code/tetra_orbit_chain.py", "seed": 63022, "command": "git checkout 0f6605129d1beb7637d860717b6582f70696289a -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-63-11504-PI-MPC.json && python code/tetra_orbit_chain.py 63 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-63-11504-PI-MPC.json --group a4 --seed 63022 --order linear --batch 2 --out ../run63022 --iterations 25 --tries 3 --max-steps 1 && python code/tetra_orbit_chain.py 63 ../run63022/tetra-d63-n11480-s63022.npy --group a4 --seed 63022 --out ../run63022 --iterations 48 --max-steps 0 --pull-inside 2e-8 --l2 --l2-iter 1"},
  "status": "proven",
  "residual_reported": 4.163336342344337e-17,
  "nodes": [

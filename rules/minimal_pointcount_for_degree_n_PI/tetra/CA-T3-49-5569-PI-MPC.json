@@ -17,7 +17,7 @@
       49302,
       49303
     ],
-    "command": "OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 49 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-49-5691-PI-MPC.json --group a4 --seed 49301 --order yield --out t49_a4_new && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 49 t49_a4_new/tetra-d49-n5645-s49301.npy --group a4 --seed 49302 --order yield --out t49_a4_new2 && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 49 t49_a4_new2/tetra-d49-n5597-s49302.npy --group a4 --seed 49303 --order yield --out t49_a4_new3"
+    "command": "git checkout 0f6605129d1beb7637d860717b6582f70696289a -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-49-5691-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 49 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-49-5691-PI-MPC.json --group a4 --seed 49301 --order yield --out t49_a4_new && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 49 t49_a4_new/tetra-d49-n5645-s49301.npy --group a4 --seed 49302 --order yield --out t49_a4_new2 && OPENBLAS_NUM_THREADS=1 python code/tetra_orbit_chain.py 49 t49_a4_new2/tetra-d49-n5597-s49302.npy --group a4 --seed 49303 --order yield --out t49_a4_new3"
   },
   "status": "proven",
   "residual_reported": 4.996003610813204e-16,

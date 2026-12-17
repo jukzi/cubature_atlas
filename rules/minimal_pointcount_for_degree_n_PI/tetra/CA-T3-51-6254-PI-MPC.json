@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "A4 orbit elimination from CA-T3-51-6266-PI-MPC using the scaled moment Jacobian nullspace with adaptive orbit deletion, projected Levenberg-Marquardt, interior refinement and one L2 descent iteration.",
  "author": "OpenAI Codex (AI-assisted)",
- "reproduce": {"script": "code/tetra_orbit_chain.py", "seed": 51028, "command": "python code/tetra_orbit_chain.py 51 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-51-6266-PI-MPC.json --group a4 --seed 51028 --order demote-first --batch 1 --out ../run51028 --iterations 36 --tries 2 --max-steps 1 --pull-inside 2e-6 --l2 --l2-iter 1"},
+ "reproduce": {"script": "code/tetra_orbit_chain.py", "seed": 51028, "command": "git checkout 0f6605129d1beb7637d860717b6582f70696289a -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-51-6266-PI-MPC.json && python code/tetra_orbit_chain.py 51 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-51-6266-PI-MPC.json --group a4 --seed 51028 --order demote-first --batch 1 --out ../run51028 --iterations 36 --tries 2 --max-steps 1 --pull-inside 2e-6 --l2 --l2-iter 1"},
  "status": "proven",
  "residual_reported": 4.996003610813204e-16,
  "nodes": [

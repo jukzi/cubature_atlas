@@ -15,6 +15,7 @@ Tensor Cores) while preserving full IEEE-754 double precision:
    with SVD fallback), GPU orbit-space L2 weight minimization, and GPU monomial check.
 
 Usage:
+    git checkout 0f6605129d1beb7637d860717b6582f70696289a -- rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-64-12673-PI-MPC.json
     python code_gpu/tetra_orbit_chain_gpu.py 64 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-64-12673-PI-MPC.json --group a4 --seed 64001 --order yield --batch 6 --tries 12 --pull-inside 2e-6 --l2 --write-atlas-json --out /tmp/tet64
 """
 import argparse
