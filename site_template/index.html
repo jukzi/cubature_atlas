@@ -1825,10 +1825,10 @@ function idFigTriOctant(){var fig={cv:idCv(t('ideaTriCv1')),cv2:idAng(idCv(t('id
   idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv2],function(){fig.draw();});
   var row=document.createElement('div');row.className='idrow';row.append(idPanel(fig.cv,t('ideaCapTri')),idPanel(fig.cv2,t('ideaCapOct')));
   var leg=idLegend([['var(--accent)',t('ideaLegGrid'),'dot'],['var(--s-out)',t('ideaLegPointer'),'dot']]);
-  var ctl=document.createElement('div');ctl.className='idctls';ctl.append(idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
+  var ctl=document.createElement('div');ctl.className='idctls';
   return {nodes:[row,leg,ctl,info],figs:[fig]};}
 /* triangle 2 and tetrahedron: nested shells, node count against the fewest known */
-function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0.74,c:tri?0.96:0.95,rot:0,R:tri?idOctView():rotYP(-.62,.42),wt:false,
+function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0.74,c:tri?0.96:0.95,rot:0,R:tri?idOctView():rotYP(-.62,.42),wt:true,
     cv:idCv(t(tri?'ideaTriCv2':'ideaTetCv'))},info=document.createElement('p');info.className='sub idinfo';fig.leg=document.createElement('div');fig.cv2=idAng(idCv(t(tri?'ideaTriCv1b':'ideaTetCvA')));
   fig.draw=function(){var C=syColors(),sh=tri?idTriShells(fig.n,fig.a,fig.c,fig.rot):idTetShells(fig.n,fig.a,fig.c,fig.rot),N=idCount(sh),W=idW(),H=W;
     if(tri){var c1=idCanvas(fig,W,H),c2=idCanvas({cv:fig.cv2},W,H),S=W*0.82,x0=W*0.1,y0=H*0.9,cx=W/2,cy=H*0.6,r=W*0.5,list=[];
@@ -1851,8 +1851,7 @@ function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0
   var ctl=document.createElement('div');ctl.className='idctls';
   ctl.append(idRange(t('ideaDegree'),3,tri?Math.min(140,MX(dom)):Math.min(60,MX(dom)),1,fig.n,fmt,function(v){fig.n=v;fig.draw();}),
     idRange(t('ideaFirst'),0.4,1.2,0.01,fig.a,idF2,function(v){fig.a=v;fig.draw();}),
-    idRange(t('ideaSpacing'),0.8,1.2,0.01,fig.c,idF2,function(v){fig.c=v;fig.draw();}),
-    idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
+    idRange(t('ideaSpacing'),0.8,1.2,0.01,fig.c,idF2,function(v){fig.c=v;fig.draw();}));
   var row=document.createElement('div');row.className='idrow';
   if(tri){fig.leg.className='idlegcol';row.append(idPanel(fig.cv,t('ideaCapShTri')),idPanel(fig.cv2,t('ideaCapShOct')),fig.leg);idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv2],function(){fig.draw();});}
   else{row.append(idPanel(fig.cv,t('ideaCapShTet')),idPanel(fig.cv2,t('ideaCapShTetA')));idDrag(function(){return fig.R;},function(v){fig.R=v;},[fig.cv,fig.cv2],function(){fig.draw();});}
@@ -1877,7 +1876,7 @@ function idFigLattice(dom,turn){var d2=dom==='square',fig={R:d2?15:9,kind:'even'
       [c1,c2].forEach(function(c){idPoly(c,[{x:m,y:m},{x:m+S,y:m},{x:m+S,y:m+S},{x:m,y:m+S}],C.ink,1.5,true);});
       if(turn){[[[0,0],[Math.PI,Math.PI]],[[0,Math.PI],[Math.PI,0]],[[Math.PI/2,0],[Math.PI/2,Math.PI]],[[0,Math.PI/2],[Math.PI,Math.PI/2]]].forEach(function(l){idPoly(c1,[P1(l[0]),P1(l[1])],C.mir,1.3,false,[5,4]);});
         L.pts.forEach(function(p){var a=P1(p);idDot(c1,a.x,a.y,1.8,syRGBA(C.muted,.55));});}
-      else for(var i=0;i<fig.R;i++){var v=L.a+i*L.g;idPoly(c1,[P1([v,0]),P1([v,Math.PI])],syRGBA(C.muted,.25),1);idPoly(c1,[P1([0,v]),P1([Math.PI,v])],syRGBA(C.muted,.25),1);}
+      else for(var i=0;i<fig.R;i++){var v=L.a+i*L.g;idPoly(c1,[P1([v,0]),P1([v,Math.PI])],syRGBA(C.muted,.25),1);idPoly(c1,[P1([0,v]),P1([Math.PI,v])],syRGBA(C.muted,.25),1);idPoly(c2,[P2([v,0]),P2([v,Math.PI])],syRGBA(C.muted,.25),1);idPoly(c2,[P2([0,v]),P2([Math.PI,v])],syRGBA(C.muted,.25),1);}
       pts.forEach(function(p,ix){var wv=Math.max(0,Math.sin(p[0])*Math.sin(p[1])),rr=fig.wt?1+3*Math.sqrt(wv):2.6,a=P1(p),b=P2(p),col=L.sub[ix]?C.img:C.acc;idDot(c1,a.x,a.y,rr,col);idDot(c2,b.x,b.y,rr,col);});
       idText(c1,'0',m,m+S+14,C.muted,'center');idText(c1,'π',m+S,m+S+14,C.muted,'center');idText(c2,'−1',m,m+S+14,C.muted,'center');idText(c2,'1',m+S,m+S+14,C.muted,'center');}
     else{var S3=W*0.33,cx=W/2,cy=H/2,cub=function(c){var V=SY_CUBE;[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function(e){idPoly(c,[idProj(fig.V,V[e[0]],cx,cy,S3),idProj(fig.V,V[e[1]],cx,cy,S3)],C.ink,1.3);});};
@@ -1892,7 +1891,6 @@ function idFigLattice(dom,turn){var d2=dom==='square',fig={R:d2?15:9,kind:'even'
   if(d2&&!turn)ctl.append(idSelect(t('ideaKind'),[['even',t('ideaKindEven')],['odd',t('ideaKindOdd')]],fig.kind,function(v){fig.kind=v;fig.draw();}));
   if(turn)ctl.append(idRange(t('ideaRotEdge'),0,1,0.01,fig.rot,idF2,function(v){fig.rot=v;fig.draw();}));
   else ctl.append(idRange(t('ideaEdge'),0.4,1.2,0.01,fig.e,idF2,function(v){fig.e=v;fig.draw();}));
-  ctl.append(idCheck(t('ideaSizeW'),fig.wt,function(v){fig.wt=v;fig.draw();}));
   var row=document.createElement('div');row.className='idrow';row.append(idPanel(fig.cv,t(d2?'ideaCapSqX':'ideaCapCubeX')),idPanel(fig.cv2,t(d2?'ideaCapSqA':'ideaCapCubeA')));
   if(!d2)idDrag(function(){return fig.V;},function(v){fig.V=v;},[fig.cv,fig.cv2],function(){fig.draw();});
   var leg=idLegend((d2?[['var(--accent)',t('ideaLegRowOdd'),'dot'],['var(--s-out)',t('ideaLegRowEven'),'dot']]:[['var(--accent)',t('ideaLegPlOdd'),'dot'],['var(--s-out)',t('ideaLegPlEven'),'dot']]).concat(turn?(d2?[['color-mix(in srgb, var(--muted) 55%, transparent)',t('ideaLegUnturned'),'dot'],['var(--s-xg)',t('ideaLegMirror'),'dash']]:[['var(--s-xg)',t('ideaLegAxis'),'dash']]):(d2?[['color-mix(in srgb, var(--muted) 45%, transparent)',t('ideaLegRows'),'line']]:[])));
@@ -1901,7 +1899,9 @@ function idFigLattice(dom,turn){var d2=dom==='square',fig={R:d2?15:9,kind:'even'
 /* table of the lattices with R odd and the corners occupied: the degree they fit and the fewest nodes known */
 function idLatTable(dom){var d2=dom==='square',tb=document.createElement('table');tb.className='idtab';
   var hd='<thead><tr><th>'+escH(t('ideaTabR'))+'</th><th>'+escH(t('ideaTabDeg'))+'</th><th>'+escH(t('ideaTabN'))+'</th><th>'+escH(t('ideaTabBest'))+'</th><th>'+escH(t('ideaTabDiff'))+'</th><th>'+escH(t('ideaTabPct'))+'</th></tr></thead><tbody>';
-  for(var R=3;R<=(d2?81:45);R+=2){var N=idLatN(d2?2:3,R,'even'),n=idDegFor(dom,N);if(!n||n<9)continue;var b=idBest(dom,n);
+  var prev=0;
+  /* beyond the highest degree of the atlas the degree is unknown: idDegFor stays at the maximum, those rows are left out */
+  for(var R=3;R<=(d2?81:45);R+=2){var N=idLatN(d2?2:3,R,'even'),n=idDegFor(dom,N);if(!n||n<9)continue;if(n===prev&&n===MX(dom))break;prev=n;var b=idBest(dom,n);
     hd+='<tr><td>'+R+'</td><td>'+n+'</td><td>'+fmt(N)+'</td><td>'+idFmtN(b)+'</td>'+idDiffCells(N,b)+'</tr>';}
   tb.innerHTML=hd+'</tbody>';var w=document.createElement('div');w.className='tablewrap idtabw';w.append(tb);return w;}
 /* example rows: the domain on the left, the angle view on the right, a caption below; the rows stand below each other */
