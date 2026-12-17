@@ -138,6 +138,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .zrb svg{width:13px;height:13px;display:block}
 .figbox.has-fs .zrb{right:44px}
 .figbox.zoomed .zrb,.rule-views .zrb{display:flex}
+.idbox .zrb{display:flex}
+.figbox.idbox>.figtag,.figbox.idbox.has-fs>.figtag{max-width:calc(100% - 112px)}
 .figbox.has-fs>.figtag,.figbox.has-fs>.fslabel{max-width:calc(100% - 54px)}
 .rule-views .figtag{pointer-events:auto;cursor:default}
 .rule-views .figbox>.figtag,.figbox.zoomed>.figtag,.figbox.zoomed>.fslabel{max-width:calc(100% - 76px)}
@@ -1904,7 +1906,8 @@ function idLatTable(dom){var d2=dom==='square',tb=document.createElement('table'
   tb.innerHTML=hd+'</tbody>';var w=document.createElement('div');w.className='tablewrap idtabw';w.append(tb);return w;}
 /* example rows: the domain on the left, the angle view on the right, a caption below; the rows stand below each other */
 function idPair(cvL,capL,cvR,capR,cap){var f=document.createElement('figure');f.className='idpair';var row=document.createElement('div');row.className='idrow';
-  row.append(idPanel(cvL,capL),idPanel(idAng(cvR),capR));var c=document.createElement('h4');c.className='idrowh';c.textContent=cap;f.append(c,row);return f;}
+  /* the row title goes into both images: "title - Triangle" / "title - Angle view" */
+  var tl=cap?cap+' \u2013 ':'';row.append(idPanel(cvL,tl+capL),idPanel(idAng(cvR),tl+capR));f.append(row);return f;}
 /* square: frame and the maps of angle points (theta, phi) to the angle square and to the square x = cos theta */
 function idSqFrame(ctx,W,C){var m=W*0.06,S=W-2*m;idPoly(ctx,[{x:m,y:m},{x:m+S,y:m},{x:m+S,y:m+S},{x:m,y:m+S}],C.ink,1.4,true);return function(p){return {x:m+S*p[0]/Math.PI,y:m+S*(1-p[1]/Math.PI)};};}
 function idSqFrameX(ctx,W,C){var m=W*0.06,S=W-2*m;idPoly(ctx,[{x:m,y:m},{x:m+S,y:m},{x:m+S,y:m+S},{x:m,y:m+S}],C.ink,1.4,true);return function(p){return {x:m+S*(1+Math.cos(p[0]))/2,y:m+S*(1-Math.cos(p[1]))/2};};}
