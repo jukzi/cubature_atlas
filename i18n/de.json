@@ -452,7 +452,7 @@
     "idea_sq3_h": "1a95e4ed0bac5f83",
     "idea_sq3": "edb0547bcdd0b724",
     "idea_tet1_h": "47f8877cba419b14",
-    "idea_tet1": "9f2c0ecf5c196ae3",
+    "idea_tet1": "222baae5a76a02f6",
     "idea_tet2_h": "6a13a955ea74abab",
     "idea_tet2": "ba0a229c6043e477",
     "idea_tet3_h": "1a95e4ed0bac5f83",
@@ -543,7 +543,9 @@
     "ideaLegDual": "3c257227574c5b99",
     "ideaIntCvX": "7022046fd549688c",
     "ideaCapIntX": "0481c979aeaa3368",
-    "ideaCapIntA": "d29e5da6a0ab8c8e"
+    "ideaCapIntA": "d29e5da6a0ab8c8e",
+    "ideaCapMove": "0b8714cd131448fc",
+    "ideaCapSolOnly": "2c05c36f3b5a6397"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1020,7 +1022,7 @@
   "idea_sq3_h": "Knoten entfernen",
   "idea_sq3": "<p>Wo kein Gitter genau passt, kann man mit einem etwas zu großen Gitter beginnen und <b>Knoten entfernen</b>, wo sie am wenigsten gebraucht werden, zum Beispiel in den Ecken, wo die Gewichte am kleinsten sind. Die übrigen Knoten rücken dann ein wenig in die Lücke. Statt aus dem Start kann man Knoten auch aus einer gelösten Regel entfernen und erneut lösen.</p><p>Das Beispiel ist ein echter Lauf für Grad 23: ein Gitter mit 14 Reihen (98 Knoten; bei gerader Reihenzahl sind zwei Ecken besetzt), die zwei Eckknoten entfernt, in unter einer Sekunde zu einer Regel mit 96 Knoten gelöst. Die Pfeile zeigen, wie weit sich jeder Knoten bewegt hat.</p>",
   "idea_tet1_h": "Das Tetraeder als Stück der 3-Sphäre",
-  "idea_tet1": "<p>Das Tetraeder funktioniert wie das Dreieck mit einer Koordinate mehr. Seine Punkte haben vier baryzentrische Koordinaten λ₁, …, λ₄ ≥ 0 mit Summe 1, und ihre Wurzeln s<sub>i</sub> = √λ<sub>i</sub> erfüllen s₁² + … + s₄² = 1: Aus dem Tetraeder wird der Teil der Kugel im vierdimensionalen Raum, in dem alle Koordinaten positiv sind. Sein Gewichtsfaktor ist s₁ s₂ s₃ s₄ (Punktgrößen).</p><p>Die Schalen sind jetzt geschachtelte <b>Flächen</b>: alle Punkte im Abstand D<sub>k</sub> = (a + c k) h von den Seitenflächen, h = π/(n + 2). Jede Schale hat vier gekrümmte dreieckige Seiten, und jede Seite ist wieder ein Stück einer gewöhnlichen Kugel, wird also genau wie das Dreieck gefüllt: mit Ringen im halben und dann ganzen Abstand von ihren Kanten, mit Knoten in den Ecken jedes Rings. Die Abbildung zeigt das Ergebnis im Tetraeder des Atlas (Farben = Schalen).</p>",
+  "idea_tet1": "<p>Das Tetraeder funktioniert wie das Dreieck mit einer Koordinate mehr. Seine Punkte haben vier baryzentrische Koordinaten λ₁, …, λ₄ ≥ 0 mit Summe 1, und ihre Wurzeln s<sub>i</sub> = √λ<sub>i</sub> erfüllen s₁² + … + s₄² = 1: Aus dem Tetraeder wird der Teil der Kugel im vierdimensionalen Raum, in dem alle Koordinaten positiv sind. Sein Gewichtsfaktor ist s₁ s₂ s₃ s₄ (Punktgrößen).</p><p>Die Schalen sind jetzt geschachtelte <b>Flächen</b>: alle Punkte im Abstand D<sub>k</sub> = (a + c k) h von den Seitenflächen, h = π/(n + 2). Jede Schale hat vier gekrümmte dreieckige Seiten, und jede Seite ist wieder ein Stück einer gewöhnlichen Kugel, wird also genau wie das Dreieck gefüllt: ihr äußerster Ring liegt auf ihren Kanten, sodass benachbarte Seiten die Knoten auf ihrer gemeinsamen Kante teilen und drei Seiten jede Ecke; weitere Ringe folgen in ganzen Abständen, mit Knoten in den Ecken jedes Rings. Die Abbildung zeigt das Ergebnis im Tetraeder des Atlas (Farben = Schalen).</p>",
   "idea_tet2_h": "Wie viele Knoten die Schalen ergeben",
   "idea_tet2": "<p>Die Tabelle vergleicht die Knotenzahl des Schalenstarts (a = 0,74, c = 0,95) mit der kleinsten bekannten Knotenzahl für denselben Grad. In drei Dimensionen braucht ein gleichmäßiger Start meist ein paar Prozent mehr Knoten als die kleinste bekannte Zahl, um zu konvergieren; gute Regeln hohen Grades kamen aus solchen Schalenstarts mit etwa 3 % bis 10 % mehr Knoten, als die Zählung von Unbekannten gegen Gleichungen verlangt.</p>",
   "idea_tet3_h": "Knoten entfernen",
@@ -1111,5 +1113,7 @@
   "ideaLegDual": "Knoten der dualen Wabe",
   "ideaIntCvX": "Intervall mit den Gauß-Knoten und ihren Gewichten",
   "ideaCapIntX": "Intervall",
-  "ideaCapIntA": "Winkelansicht"
+  "ideaCapIntA": "Winkelansicht",
+  "ideaCapMove": "Knotenbewegung: Grad {n}, {N} Knoten",
+  "ideaCapSolOnly": "Lösung: Grad {n}, {N} Knoten"
 }
