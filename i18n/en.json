@@ -474,7 +474,7 @@
   "idea_sq3_h": "Removing nodes",
   "idea_sq3": "<p>Where no lattice fits exactly, one can start from a lattice that is slightly too large and <b>remove nodes</b> where they are least needed, for example in the corners, where the weights are smallest. The remaining nodes then move a little to fill the gap. Instead of removing nodes from the start, one can also remove them from a solved rule and solve again.</p><p>The example is a real run for degree 23: a lattice with 14 rows (98 nodes, an even number of rows, so two corners are occupied), the two corner nodes removed, solved to a rule with 96 nodes in less than a second. The arrows show how far each node moved.</p>",
   "idea_tet1_h": "The tetrahedron as a piece of the 3-sphere",
-  "idea_tet1": "<p>The tetrahedron works like the triangle with one more coordinate. Its points have four barycentric coordinates λ₁, …, λ₄ ≥ 0 with sum 1, and their square roots s<sub>i</sub> = √λ<sub>i</sub> satisfy s₁² + … + s₄² = 1: the tetrahedron becomes the part of the sphere in four dimensions where all coordinates are positive. Its weight factor is s₁ s₂ s₃ s₄ (dot sizes).</p><p>The shells are now nested <b>surfaces</b>: all points at the distance D<sub>k</sub> = (a + c k) h from the faces, h = π/(n + 2). Every shell has four curved triangular faces, and each face is again a piece of an ordinary sphere, so it is filled just like the triangle: with rings at half a spacing and then whole spacings from its edges, with nodes in the corners of every ring. The figure shows the result in the tetrahedron of the atlas (colours = shells).</p>",
+  "idea_tet1": "<p>The tetrahedron works like the triangle with one more coordinate. Its points have four barycentric coordinates λ₁, …, λ₄ ≥ 0 with sum 1, and their square roots s<sub>i</sub> = √λ<sub>i</sub> satisfy s₁² + … + s₄² = 1: the tetrahedron becomes the part of the sphere in four dimensions where all coordinates are positive. Its weight factor is s₁ s₂ s₃ s₄ (dot sizes).</p><p>The shells are now nested <b>surfaces</b>: all points at the distance D<sub>k</sub> = (a + c k) h from the faces, h = π/(n + 2). Every shell has four curved triangular faces, and each face is again a piece of an ordinary sphere, so it is filled just like the triangle: its outermost ring lies on its edges, so neighbouring faces share the nodes on their common edge and three faces share each corner; further rings follow at whole spacings, with nodes in the corners of every ring. The figure shows the result in the tetrahedron of the atlas (colours = shells).</p>",
   "idea_tet2_h": "How many nodes the shells give",
   "idea_tet2": "<p>The table compares the node count of the shell start (a = 0.74, c = 0.95) with the fewest nodes known for the same degree. In three dimensions an even start usually needs a few per cent more nodes than the fewest known to converge; good rules of high degree came from such shell starts with about 3 % to 10 % more nodes than the count of unknowns against equations requires.</p>",
   "idea_tet3_h": "Removing nodes",
@@ -565,5 +565,7 @@
   "ideaLegDual": "nodes of the dual honeycomb",
   "ideaIntCvX": "Interval with the Gauss nodes and their weights",
   "ideaCapIntX": "Interval",
-  "ideaCapIntA": "Angle view"
+  "ideaCapIntA": "Angle view",
+  "ideaCapMove": "Node movement: degree {n}, {N} nodes",
+  "ideaCapSolOnly": "Solution: degree {n}, {N} nodes"
 }
