@@ -1731,6 +1731,11 @@ function idPoly(ctx,P,col,w,close,dash){ctx.save();ctx.strokeStyle=col;ctx.lineW
 function idFill(ctx,P,col){ctx.beginPath();P.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.fillStyle=col;ctx.fill();}
 function idArrow(ctx,a,b,col){var dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l<1.5)return;idPoly(ctx,[a,b],col,1.2);var ux=dx/l,uy=dy/l,s=Math.min(5,l*0.6);
   idFill(ctx,[b,{x:b.x-s*ux-0.5*s*uy,y:b.y-s*uy+0.5*s*ux},{x:b.x-s*ux+0.5*s*uy,y:b.y-s*uy-0.5*s*ux}],col);}
+/* name of a coordinate next to the middle of an edge a-b, pushed 16 px away from the screen point (cx, cy) */
+function idEdgeLab(ctx,a,b,cx,cy,name,C){var mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=mx-cx,dy=my-cy,l=Math.hypot(dx,dy)||1,sc=ctx.getTransform().a||1,W=ctx.canvas.width/sc,H=ctx.canvas.height/sc;
+  /* kept inside the image, with a halo in the background colour so that it stays readable on top of the nodes */
+  var x=Math.max(10,Math.min(W-10,mx+14*dx/l)),y=Math.max(18,Math.min(H-6,my+14*dy/l+5));
+  ctx.save();ctx.font='15px '+cssv('--f-body');ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=cssv('--bg');ctx.strokeText(name,x,y);ctx.restore();idText(ctx,name,x,y,C.ink,'center',15);}
 function idText(ctx,s,x,y,col,al,size){ctx.fillStyle=col;ctx.font=(size||12)+'px '+cssv('--f-body');ctx.textAlign=al||'left';ctx.fillText(s,x,y);}
 var ID_SHELLV=['--s-f1','--s-f3','--s-f2','--s-f4','--s-f0','--s-f5'];
 function idShellCol(C,k){return C.pal[k%C.pal.length];}
@@ -1798,6 +1803,8 @@ function idFigInterval(){var fig={m:6,cv:idCv(t('ideaIntCvX')),cv2:idAng(idCv(t(
     var P=[];for(var i=0;i<=80;i++)P.push({x:cx+r*Math.cos(Math.PI*i/80),y:cy-r*Math.sin(Math.PI*i/80)});idPoly(c2,P,C.ink,1.5);
     [c1,c2].forEach(function(c,ci){var y=ci?cy:ly;idPoly(c,[{x:cx-r,y:y},{x:cx+r,y:y}],C.ink,2);[-1,0,1].forEach(function(v){idPoly(c,[{x:cx+r*v,y:y-5},{x:cx+r*v,y:y+5}],C.ink,1.5);idText(c,v===0?'0':(v<0?'−1':'1'),cx+r*v,y+18,C.muted,'center');});});
     idText(c2,'θ = 0',cx+r+4,cy-8,C.muted,'left',11);idText(c2,'θ = π',cx-r-4,cy-8,C.muted,'right',11);
+    /* coordinate names at the sides: x on the line, theta on the half circle */
+    idText(c1,'x',cx+r+12,ly+5,C.ink,'left',14);idText(c2,'x',cx+r*0.5,cy+18,C.ink,'center',14);idText(c2,'θ',cx+r*0.78,cy-r*0.78,C.ink,'left',14);
     var wmax=Math.max.apply(null,G.w),sc=(H-ly-34)/wmax,err=0,werr=0;
     for(var k=1;k<=m;k++){var th=Math.PI*(4*k-1)/(4*m+2),px=cx+r*Math.cos(th),py=cy-r*Math.sin(th),gx=cx+r*G.x[k-1];err=Math.max(err,Math.abs(Math.cos(th)-G.x[k-1]));
       var wa=Math.PI/(m+0.5)*Math.sin(th);werr=Math.max(werr,Math.abs(wa-G.w[k-1])/G.w[k-1]);
@@ -1819,6 +1826,7 @@ function idFigTriOctant(){var fig={cv:idCv(t('ideaTriCv1')),cv2:idAng(idCv(t('id
     sh.forEach(function(ring){ring.forEach(function(s){var wv=s[0]*s[1]*s[2]*3*Math.sqrt(3),rr=fig.wt?1+3*Math.sqrt(wv):2.3,p=idTri(s,x0,y0,S);idDot(c1,p.x,p.y,rr,syRGBA(C.acc,.8));list.push({s:s,r:rr,c:C.acc});});});
     var q=fig.q,sq=q.map(Math.sqrt),p1=idTri(sq,x0,y0,S);idDot(c1,p1.x,p1.y,6,C.img);list.push({s:sq,r:6,c:C.img});idOctPts(c2,fig.R,cx,cy,r,list);
     idText(c1,'(0,0)',x0,y0+16,C.muted,'center');idText(c1,'(1,0)',x0+S,y0+16,C.muted,'center');idText(c1,'(0,1)',x0,y0-S-6,C.muted,'center');
+    idText(c1,'x',x0+S/2,y0+18,C.ink,'center',14);idText(c1,'y',x0-10,y0-S/2+5,C.ink,'right',14);
     info.textContent=t('ideaTriInfo1').replace('{l}',q.map(function(v){return dec(v,2);}).join(', ')).replace('{s}',sq.map(function(v){return dec(v,2);}).join(', ')).replace('{w}',dec(sq[0]*sq[1]*sq[2]*3*Math.sqrt(3),2));};
   function pick(e){if(e.altKey||e.ctrlKey||(e.type==='pointermove'&&e.buttons&&e.buttons!==1))return;var o=idLocal(fig.cv,e),W=idW(),S=W*0.82,x0=W*0.1,y0=W*0.9,x=(o.x-x0)/S,y=(y0-o.y)/S;
     if(x<0||y<0||x+y>1)return;fig.q=[1-x-y,x,y];fig.draw();}
@@ -1847,7 +1855,9 @@ function idFigShells(dom){var tri=dom==='triangle',fig={n:tri?30:20,a:tri?0.75:0
       [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(function(e){idPoly(ctx,[pj(V[e[0]]),pj(V[e[1]])],C.ink,1.5);
         var Q=[];for(var i=0;i<=32;i++){var u=Math.PI/2*i/32,s=[0,0,0,0];s[e[0]]=Math.cos(u);s[e[1]]=Math.sin(u);Q.push(pa(s));}idPoly(c2,Q,C.ink,1.5);});
       var all=[],al2=[];sh.forEach(function(sh1,k){sh1.forEach(function(s){var w=s[0]*s[1]*s[2]*s[3]*16,p=pj([s[1]*s[1],s[2]*s[2],s[3]*s[3]]),q=pa(s);p.k=q.k=k;p.w=q.w=w;all.push(p);al2.push(q);});});
-      [[ctx,all],[c2,al2]].forEach(function(o){o[1].sort(function(a,b){return a.z-b.z;});o[1].forEach(function(p){idDot(o[0],p.x,p.y,fig.wt?0.8+2.6*Math.sqrt(p.w):2,idShellCol(C,p.k));});});}
+      [[ctx,all],[c2,al2]].forEach(function(o){o[1].sort(function(a,b){return a.z-b.z;});o[1].forEach(function(p){idDot(o[0],p.x,p.y,fig.wt?0.8+2.6*Math.sqrt(p.w):2,idShellCol(C,p.k));});});
+      /* coordinate names x, y, z beyond the vertices on the axes */
+      var c0=pj(cen);['x','y','z'].forEach(function(nm,i){var q=[0,0,0];q[i]=1;idEdgeLab(ctx,pj([0,0,0]),pj(q),c0.x,c0.y,nm,C);});}
     info.textContent=t('ideaShellInfo').replace('{k}',sh.length).replace('{N}',fmt(N)).replace(/\{n\}/g,fig.n).replace('{A}',idFmtN(idBest(dom,fig.n)));};
   var ctl=document.createElement('div');ctl.className='idctls';
   ctl.append(idRange(t('ideaDegree'),3,tri?Math.min(140,MX(dom)):Math.min(60,MX(dom)),1,fig.n,fmt,function(v){fig.n=v;fig.draw();}),
@@ -1879,12 +1889,20 @@ function idFigLattice(dom,turn){var d2=dom==='square',fig={R:d2?15:9,kind:'even'
         L.pts.forEach(function(p){var a=P1(p);idDot(c1,a.x,a.y,1.8,syRGBA(C.muted,.55));});}
       else for(var i=0;i<fig.R;i++){var v=L.a+i*L.g;idPoly(c1,[P1([v,0]),P1([v,Math.PI])],syRGBA(C.muted,.25),1);idPoly(c1,[P1([0,v]),P1([Math.PI,v])],syRGBA(C.muted,.25),1);idPoly(c2,[P2([v,0]),P2([v,Math.PI])],syRGBA(C.muted,.25),1);idPoly(c2,[P2([0,v]),P2([Math.PI,v])],syRGBA(C.muted,.25),1);}
       pts.forEach(function(p,ix){var wv=Math.max(0,Math.sin(p[0])*Math.sin(p[1])),rr=fig.wt?1+3*Math.sqrt(wv):2.6,a=P1(p),b=P2(p),col=L.sub[ix]?C.img:C.acc;idDot(c1,a.x,a.y,rr,col);idDot(c2,b.x,b.y,rr,col);});
-      idText(c1,'0',m,m+S+14,C.muted,'center');idText(c1,'π',m+S,m+S+14,C.muted,'center');idText(c2,'−1',m,m+S+14,C.muted,'center');idText(c2,'1',m+S,m+S+14,C.muted,'center');}
+      idText(c1,'0',m,m+S+14,C.muted,'center');idText(c1,'π',m+S,m+S+14,C.muted,'center');idText(c2,'−1',m,m+S+14,C.muted,'center');idText(c2,'1',m+S,m+S+14,C.muted,'center');
+      if(!turn){idText(c2,'x',m+S/2,m+S+18,C.ink,'center',14);idText(c2,'y',m-8,m+S/2+5,C.ink,'right',14);idText(c1,'θ',m+S/2,m+S+18,C.ink,'center',14);idText(c1,'φ',m-8,m+S/2+5,C.ink,'right',14);}}
     else{var S3=W*0.33,cx=W/2,cy=H/2,cub=function(c){var V=SY_CUBE;[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function(e){idPoly(c,[idProj(fig.V,V[e[0]],cx,cy,S3),idProj(fig.V,V[e[1]],cx,cy,S3)],C.ink,1.3);});};
-      cub(c1);cub(c2);if(turn)idPoly(c1,[idProj(fig.V,[-1,-1,-1],cx,cy,S3),idProj(fig.V,[1,1,1],cx,cy,S3)],C.mir,1.3,false,[5,4]);
+      cub(c1);cub(c2);
+      if(turn)idPoly(c1,[idProj(fig.V,[-1,-1,-1],cx,cy,S3),idProj(fig.V,[1,1,1],cx,cy,S3)],C.mir,1.3,false,[5,4]);
       var A1=[],A2=[];pts.forEach(function(p,ix){var wv=Math.max(0,Math.sin(p[0])*Math.sin(p[1])*Math.sin(p[2])),u=p.map(function(v){return 2*v/Math.PI-1;}),x=p.map(function(v){return Math.cos(v);});
         var a=idProj(fig.V,u,cx,cy,S3),b=idProj(fig.V,x,cx,cy,S3);a.w=b.w=wv;a.o=b.o=L.sub[ix];A1.push(a);A2.push(b);});
-      [[c1,A1],[c2,A2]].forEach(function(cA){cA[1].sort(function(a,b){return a.z-b.z;});cA[1].forEach(function(p){var sh=0.45+0.55*(p.z+1.8)/3.6;idDot(cA[0],p.x,p.y,fig.wt?0.8+2.4*Math.sqrt(p.w):1.8,syRGBA(p.o?C.img:C.acc,Math.max(.25,Math.min(1,sh))));});});}
+      [[c1,A1],[c2,A2]].forEach(function(cA){cA[1].sort(function(a,b){return a.z-b.z;});cA[1].forEach(function(p){var sh=0.45+0.55*(p.z+1.8)/3.6;idDot(cA[0],p.x,p.y,fig.wt?0.8+2.4*Math.sqrt(p.w):1.8,syRGBA(p.o?C.img:C.acc,Math.max(.25,Math.min(1,sh))));});});
+      /* coordinate names (first chapter): beyond the ends of the three edges that leave the corner (-1,-1,-1) */
+      if(!turn){var lab=function(c,names){for(var i=0;i<3;i++){var best=null;
+          /* of the four edges in direction i the one whose middle lies farthest out on the screen */
+          [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(o){var a=[0,0,0],b=[0,0,0],q=0;for(var j=0;j<3;j++){if(j===i){a[j]=-1;b[j]=1;}else{a[j]=b[j]=o[q++];}}
+            var pa=idProj(fig.V,a,cx,cy,S3),pb=idProj(fig.V,b,cx,cy,S3),d=Math.hypot((pa.x+pb.x)/2-cx,(pa.y+pb.y)/2-cy);if(!best||d>best.d)best={a:pa,b:pb,d:d};});
+          idEdgeLab(c,best.a,best.b,cx,cy,names[i],C);}};lab(c2,['x','y','z']);lab(c1,['θ','φ','ψ']);}}
     var n=idDegFor(dom,N),b=n?idBest(dom,n):null;
     info.textContent=turn?t('ideaTurnInfo').replace('{R}',fig.R).replace('{N}',fmt(N)).replace('{r}',dec(fig.rot,2)):t(d2?'ideaSqInfo':'ideaCubeInfo').replace('{R}',fig.R).replace('{N}',fmt(N)).replace(/\{n\}/g,n||'–').replace('{A}',idFmtN(b));};
   var ctl=document.createElement('div');ctl.className='idctls';
