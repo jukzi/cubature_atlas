@@ -12,7 +12,7 @@
  "author": "T. N. L. Patterson",
  "source": "T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968) 847-856.",
  "reproduce": {"script": "code/patterson_rules.py", "seed": null, "command": "python code/patterson_rules.py --out rules/patterson_1968/interval"},
- "status": "unproven",
+ "status": "proven",
  "nodes": [
   [-0.9999996729567344, 9.45715933950007e-07],
   [-0.9999975963797485, 3.4545650716914914e-06],
