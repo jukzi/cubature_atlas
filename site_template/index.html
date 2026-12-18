@@ -1162,6 +1162,8 @@ function newtonCotesWeights(N){
   }
   return weights;
 }
+/* Lobatto, Clenshaw-Curtis and Newton-Cotes rules are solved as dense systems: only up to the degree the interval had before the Patterson rules (200). */
+var INTERP_MAXDEG=200;
 function interpRule(kind,n){var key=kind+'|'+n;if(irc[key])return irc[key];var N,x=[],i;
   if(kind==='nc'){N=symN(n);for(i=0;i<N;i++)x.push(-1+2*i/(N-1));}
   else if(kind==='cc'){N=symN(n);for(i=0;i<N;i++)x.push(-Math.cos(Math.PI*i/(N-1)));}
@@ -3514,7 +3516,7 @@ function exactValue(dom,k){var key=dom+'|'+k;if(refCache[key])return refCache[ke
   refCache[key]=v;return v;}
 function poRule(dom,n){return (OUTR[dom]&&OUTR[dom][n])||null;}
 function normSrc(){var dm=DOM[st.dom].dim;if(isF(st.src)&&!famHas(st.src,st.dom))st.src=dm===1?'gauss':'found';if(st.src==='out'&&!OUT[st.dom])st.src='found';if(dm===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(dm>1&&D1SRC.indexOf(st.src)>=0)st.src='found';return st.src;}
-function ruleFor(dom,n,src){var dm=DOM[dom].dim;if(isF(src))return famRule(src,dom,n);if(dm===1&&D1SRC.indexOf(src)>=0)return interpRule(src,n);if(src==='out')return OUT[dom]?poRule(dom,n):null;if(src==='lit')return litShown(dom,n);if(src==='gauss'&&GJ)return gaussRule(dom,n);return DATA[dom][n];}
+function ruleFor(dom,n,src){var dm=DOM[dom].dim;if(isF(src))return famRule(src,dom,n);if(dm===1&&D1SRC.indexOf(src)>=0)return n>INTERP_MAXDEG?null:interpRule(src,n);if(src==='out')return OUT[dom]?poRule(dom,n):null;if(src==='lit')return litShown(dom,n);if(src==='gauss'&&GJ)return gaussRule(dom,n);return DATA[dom][n];}
 function srcLabel(src,dom){if(isF(src))return famShort(src);return t(src==='out'?'srcOutB':src==='found'?'srcFound':(src==='lit'?'srcLitB':(src==='gauss'?(DOM[dom].dim===1?'srcGaussL':'srcGaussB'):(src==='lob'?'srcLobB':(src==='cc'?'srcCcB':'srcNcB')))));}
 function figTitles(){try{var d=DOM[st.dom],s=normSrc(),sl=srcLabel(s,st.dom),nm=t(fnLabelKey(st.fn,st.dom)),nn='n = '+st.n,set=function(k,x){var e=document.querySelector('[data-i='+k+']');if(e)e.textContent=t(k)+' '+x;};
   set('figA','– '+sl+', '+d.lab[LANG]+', '+nn);set('figB','– '+d.lab[LANG]);set('figF','– '+d.lab[LANG]);
