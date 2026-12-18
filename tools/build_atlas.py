@@ -509,11 +509,11 @@ def changed_rule_paths(base):
 
 
 def check_references():
-    """content/references.json must be sorted by year (undated entries last) and numbered 1, 2, 3, ..."""
+    """content/references.json must be sorted by year (undated entries last); the numbers n are unique positive integers (they need not ascend)."""
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     numbers = [r["n"] for r in refs]
-    if numbers != list(range(1, len(refs) + 1)):
-        err("content/references.json: the numbers n must be 1, 2, 3, ... in the order of the list")
+    if len(set(numbers)) != len(numbers) or any(not isinstance(n, int) or n < 1 for n in numbers):
+        err("content/references.json: the numbers n must be unique positive integers")
     keys = []
     for r in refs:
         year = str(r.get("y", "")).strip()
