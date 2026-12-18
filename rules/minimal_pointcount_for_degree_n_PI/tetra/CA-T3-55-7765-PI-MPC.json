@@ -6,6 +6,7 @@
  "degree": 55,
  "points": 7765,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "c3",
  "origin": "found",
  "method": "Chained C3 orbit deletion (code/tetra_orbit_chain.py --group c3) started from the A4 rule CA-T3-55-7771-PI-MPC: C3 is a subgroup of A4, so the A4 rule seen as a C3 rule has more unknowns than C3-invariant equations; interior pull-in and orbit-space L2 weight minimisation by the program.",
