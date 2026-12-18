@@ -46,11 +46,14 @@ def repo_path():
 
 def artifact_for(branch, name, event, sha=None):
     query = ["-X", "GET", "-f", "branch=" + branch, "-f", "event=" + event,
-             "-f", "status=success", "-f", "per_page=30"]
+             "-f", "per_page=30"]
     if sha:
         query += ["-f", "head_sha=" + sha]
     runs = api(repo_path() + "/actions/workflows/atlas.yml/runs", *query)["workflow_runs"]
     for run in runs:
+        # The status filter of the API can miss finished runs, so the conclusion is checked here.
+        if run.get("conclusion") != "success":
+            continue
         if (run.get("head_repository") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
             continue
         artifacts = api(repo_path() + "/actions/runs/" + str(run["id"]) + "/artifacts")["artifacts"]
