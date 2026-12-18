@@ -1,0 +1,19 @@
+{
+ "id": "CA-C1-01-1-PI-PA",
+ "family": "patterson_1968",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "Patterson's nested extension of Gauss-Legendre rules, recomputed from the defining orthogonality conditions with 1500 bit ball arithmetic and rounded to double precision",
+ "author": "T. N. L. Patterson",
+ "source": "T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968) 847-856.",
+ "reproduce": {"script": "code/patterson_rules.py", "seed": null, "command": "python code/patterson_rules.py --out rules/patterson_1968/interval"},
+ "status": "unproven",
+ "nodes": [
+  [0.0, 2.0]
+ ]
+}

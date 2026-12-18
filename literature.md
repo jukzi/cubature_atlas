@@ -35,6 +35,12 @@ Cited in `code/cubature_search.py` for the fact that a rule invariant under a fi
 
 > No abstract available
 
+### T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968) 847–856. <https://doi.org/10.1090/S0025-5718-68-99866-9>
+
+Nested positive interior rules on the interval with 1, 3, 7, 15, 31, 63, 127, 255 and 511 nodes (degrees 1, 5, 11, 23, 47, 95, 191, 383, 767), family `patterson_1968`, recomputed by `code/patterson_rules.py`.
+
+> Methods are developed for the addition of points in an optimum manner to the Gauss, Lobatto and general quadrature formulae. A new set of n-point formulae are derived of degree (3n - 1)/2.
+
 ### A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). <https://archive.org/details/approximatecalcu0000stro_b8j7/>
 
 Conical product rule used as the reference quadrature in `code/simplex_cubature.py`; its rules for the low degrees of the square and the cube are credited in the column N_Lit.
