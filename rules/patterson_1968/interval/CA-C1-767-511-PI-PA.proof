@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-767-511-PI-PA",
+ "file": "rules/patterson_1968/interval/CA-C1-767-511-PI-PA.json",
+ "domain": "interval",
+ "degree": 767,
+ "points": 511,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "ef916b773c7bf6f2",
+ "stored": {
+  "res_bound": 4.522656279356771e-12,
+  "res_ok": true,
+  "margin_exact": 3.270432656e-07,
+  "minw_exact": 9.45715933950007e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.748617262569152e-16,
+  "kratio": 0.6666839177894037,
+  "mode": "sym2",
+  "equations": 384,
+  "unknowns": 511,
+  "dist": 6.052346592562397e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 39.45,
+ "ok_stored": true,
+ "ok_exist": true
+}

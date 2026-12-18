@@ -1,0 +1,22 @@
+{
+  "id": "patterson_1968",
+  "tag": "PA",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Patterson (interval, literature)",
+    "de": "Patterson (Intervall, Literatur)"
+  },
+  "short": {
+    "en": "Patterson",
+    "de": "Patterson"
+  },
+  "description": {
+    "en": "The nested positive interior rules of T. N. L. Patterson (1968) on the interval [-1, 1]: starting from the node 0, each rule adds the optimal number of nodes to the previous one (the zeros of the Stieltjes polynomial), so the rules with 1, 3, 7, 15, 31, 63, 127, 255 and 511 nodes have the degrees 1, 5, 11, 23, 47, 95, 191, 383 and 767 and every rule contains all nodes of the smaller ones. Nodes and weights are recomputed from the defining orthogonality conditions with ball arithmetic (code/patterson_rules.py) and rounded to double precision; the build re-checks the moment equations.",
+    "de": "Die geschachtelten Regeln mit positiven Gewichten und inneren Knoten von T. N. L. Patterson (1968) auf dem Intervall [-1, 1]: ausgehend vom Knoten 0 fügt jede Regel der vorigen die optimale Zahl von Knoten hinzu (die Nullstellen des Stieltjes-Polynoms); die Regeln mit 1, 3, 7, 15, 31, 63, 127, 255 und 511 Knoten haben die Grade 1, 5, 11, 23, 47, 95, 191, 383 und 767, und jede enthält alle Knoten der kleineren. Knoten und Gewichte sind aus den definierenden Orthogonalitätsbedingungen mit Ballarithmetik neu berechnet (code/patterson_rules.py) und auf doppelte Genauigkeit gerundet; der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    2
+  ],
+  "author": "T. N. L. Patterson"
+}
