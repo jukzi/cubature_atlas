@@ -1,13 +1,16 @@
-"""Sort content/references.json by year and renumber every use of the reference numbers.
+"""Sort content/references.json by year; a reference keeps its number.
 
 Usage:
-    python tools/sort_references.py          # sort, renumber, rewrite the files
-    python tools/sort_references.py --check  # only report whether the list is sorted
+    python tools/sort_references.py             # give new entries (without "n") the next free number, sort by year
+    python tools/sort_references.py --check     # only report whether the list is sorted
+    python tools/sort_references.py --renumber  # also renumber 1, 2, 3, ... in the order of the list and rewrite every use
 
 Order: by year, oldest first; entries without a year come last; entries of the same year keep their order.
-The numbers n are the citation numbers [n] shown in the atlas, so they follow the order.
+The numbers n are the citation numbers [n] shown in the atlas. They identify a reference and do not have to
+ascend with the list: a new reference gets the next free number and is placed at its year, so no other file changes.
+Only --renumber renumbers by position.
 
-Places where numbers are used and rewritten:
+Places where numbers are used and rewritten by --renumber:
     content/references.json                   n, and [n] inside the texts
     content/*/documentation.html              href="#rN">[N]
     rules/*/family.json                       "references": [...]
@@ -83,6 +86,27 @@ def main():
             return 0
         print("ERROR: content/references.json is not sorted by year; run python tools/sort_references.py")
         return 1
+    if "--renumber" not in sys.argv:
+        used = [e["n"] for e in refs if "n" in e]
+        if len(used) != len(set(used)):
+            print("ERROR: duplicate reference numbers")
+            return 1
+        free = max(used) + 1 if used else 1
+        for entry in refs:
+            if "n" not in entry:
+                entry["n"] = free
+                free += 1
+        order = sorted(refs, key=year_key)
+        newline = "\r\n" if "\r\n" in raw else "\n"
+        text = json.dumps(order, ensure_ascii=False, indent=2).replace("\n", newline)
+        if raw.endswith(newline):
+            text += newline
+        if text != raw:
+            write(path, text)
+            print("sorted by year; numbers unchanged; now run: python tools/build_atlas.py --sync-hashes")
+        else:
+            print("already sorted, nothing to do")
+        return 0
     mapping, order = build_mapping(refs)
     if all(old == new for old, new in mapping.items()):
         print("already sorted, nothing to do")
