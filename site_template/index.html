@@ -779,7 +779,8 @@ function seriesOf(dom,k){var d=DOM[dom],out=[];for(var n=1;n<=MX(dom);n++){var v
   if(k==='lob')v=Math.max(2,Math.ceil((n+3)/2));else if(k==='cc'||k==='nc')v=symN(n);else if(isF(k)){var fr=famRule(k,dom,n);v=fr?fr.n:null;}else if(k==='found')v=foundN(dom,n);else if(k==='abz'||k==='low'||k==='gauss')v=d[k][n-1];
   else{var c=d.cols.filter(function(x){return x.k===k;})[0];v=c?c.arr[n-1]:null;}out.push(v);}return out;}
 /* Figure B: only rules of exactly degree n; no counts carried over from a rule of higher degree. */
-function ownSeriesOf(dom,k){if(dom==='interval')return seriesOf(dom,k);
+function famExactSeries(k,dom){var out=[];for(var n=1;n<=MX(dom);n++){var v=null;(famOf(k).f.rules[dom]||[]).forEach(function(x){if(x.deg===n&&(v==null||x.n<v))v=x.n;});out.push(v);}return out;}
+function ownSeriesOf(dom,k){if(dom==='interval')return isF(k)?famExactSeries(k,dom):seriesOf(dom,k);
   var base=k==='found'||k==='out'||k==='lit'||isF(k)?null:seriesOf(dom,k),lit=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0],out=[];
   for(var n=1;n<=MX(dom);n++){var v=null;
     if(base)v=base[n-1];
@@ -991,7 +992,7 @@ function efficiencyMean(k){var sum=0,count=0;
   });
   return count?sum/count:0;
 }
-function efficiencyCounts(k){if(st.dom==='interval')return seriesOf(st.dom,k);
+function efficiencyCounts(k){if(st.dom==='interval')return isF(k)?famExactSeries(k,st.dom):seriesOf(st.dom,k);
   var counts=new Array(MX()).fill(null);
   EFF_FAMILIES[k].rules[st.dom].forEach(function(r){
     // Only the degree of the rule itself; no values carried over from higher degrees.
