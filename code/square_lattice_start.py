@@ -38,6 +38,14 @@ def lattice_start(rows, lattice, turn, shift):
     return -np.cos(th)
 
 
+def drop_corners(points, nodes):
+    """Keep the nodes farthest from the corners (angle space); half-turn pairs are dropped together."""
+    th = np.arccos(np.clip(-points, -1, 1))
+    corner = np.min([np.hypot(th[:, 0] - a, th[:, 1] - b) for a in (0, math.pi) for b in (0, math.pi)], axis=0)
+    order = np.argsort(np.round(corner, 9), kind="stable")
+    return points[np.sort(order[len(points) - nodes:])]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--degree", type=int, required=True)
@@ -46,10 +54,14 @@ def main():
     p.add_argument("--turn", type=float, default=0.19)
     p.add_argument("--shift", type=float, default=0.0)
     p.add_argument("--symmetry", choices=("none", "central"), default="none")
+    p.add_argument("--nodes", type=int, default=0,
+                   help="start with this many nodes: the lattice without its nodes nearest to the corners")
     p.add_argument("--out", default=None, help="output JSON file or existing directory")
     args = p.parse_args()
 
     points = lattice_start(args.rows, args.lattice, args.turn, args.shift)
+    if args.nodes:
+        points = drop_corners(points, args.nodes)
     group = cg.build_symmetry_group("cube", 2, args.symmetry)
     basis = cg.SymmetricBasis(cg.CubeBasis(2, args.degree), args.symmetry, group)
     if args.symmetry == "none":
