@@ -1917,7 +1917,7 @@ function idFigLattice(dom,turn){var d2=dom==='square',fig={R:d2?15:9,kind:'even'
     var n=idDegFor(dom,N),b=n?idBest(dom,n):null;
     info.textContent=turn?t('ideaTurnInfo').replace('{R}',fig.R).replace('{N}',fmt(N)).replace('{r}',dec(fig.rot,2)):t(d2?'ideaSqInfo':'ideaCubeInfo').replace('{R}',fig.R).replace('{N}',fmt(N)).replace(/\{n\}/g,n||'–').replace('{A}',idFmtN(b));};
   var ctl=document.createElement('div');ctl.className='idctls';
-  ctl.append(idRange(t('ideaRows'),3,d2?(turn?41:81):(turn?21:31),2,fig.R,fmt,function(v){fig.R=v;fig.draw();}));
+  ctl.append(idRange(t('ideaRows'),3,d2?(turn?41:81):(turn?21:31),d2&&!turn?1:2,fig.R,fmt,function(v){fig.R=v;fig.draw();}));
   if(d2&&!turn)ctl.append(idSelect(t('ideaKind'),[['even',t('ideaKindEven')],['odd',t('ideaKindOdd')]],fig.kind,function(v){fig.kind=v;fig.draw();}));
   if(turn)ctl.append(idRange(t('ideaRotEdge'),0,1,0.01,fig.rot,idF2,function(v){fig.rot=v;fig.draw();}));
   else ctl.append(idRange(t('ideaEdge'),0.4,1.2,0.01,fig.e,idF2,function(v){fig.e=v;fig.draw();}));
