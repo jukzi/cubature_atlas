@@ -11,7 +11,7 @@
  "method": "Unsymmetric node removal: from CA-T2-71-879-PI-MPC the node with the smallest weight relative to its local density (w / w_theo) is removed, its weight is given to its 6 nearest nodes in proportion to 1 / distance, then Levenberg-Marquardt on all nodes and weights (barycentric parametrisation keeps every node inside the triangle)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/asym_remove_node.py", "seed": 71, "command": "python code/asym_remove_node.py --rule rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-71-879-PI-MPC.json --starts 1 --noises 2 --noise 0.05 --order ratio --seed 71 --out out"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 2.1228094724660938e-14,
  "nodes": [
   [0.0012434765352110026, 0.998045786383441, 5.8308405458736985e-06],
