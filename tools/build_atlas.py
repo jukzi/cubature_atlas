@@ -694,10 +694,10 @@ def page_html(template, data, lang, en, de):
     return out
 
 
-RULE_CSS = """body{font:16px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:24px;color:#101B26;background:#EDF0F3}
-a{color:#0B6E8E}table{border-collapse:collapse;background:#fff}td,th{padding:4px 10px;border-bottom:1px solid #E4E9ED;text-align:left;vertical-align:top}
-pre{background:#F6F8FA;border:1px solid #D2D9DF;border-radius:8px;padding:12px;overflow:auto;font:12.5px/1.45 ui-monospace,Menlo,monospace}
-h1{font-weight:500}.ai{font:13px ui-monospace,Menlo,monospace;background:#E4E9ED;border-left:3px solid #0B6E8E;padding:8px 12px}"""
+RULE_CSS = """body{font:15.5px/1.6 system-ui,-apple-system,sans-serif;max-width:980px;margin:0 auto;padding:24px;color:#1C1B18;background:#FAF9F6}
+a{color:#24527A}table{border-collapse:collapse;background:#FFFFFF}td,th{padding:5px 10px;border-bottom:1px solid #EAE6DE;text-align:left;vertical-align:top}
+pre{background:#F5F3EE;border:1px solid #DDD8CE;border-radius:5px;padding:12px;overflow:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+h1{font-family:Georgia,serif;font-weight:600;letter-spacing:-.01em}.ai{font:13.5px/1.55 system-ui,sans-serif;color:#5C5952;background:#F2EFE9;border:1px solid #DDD8CE;border-radius:5px;padding:10px 14px}"""
 
 
 def index_page(fams, lang, t):
