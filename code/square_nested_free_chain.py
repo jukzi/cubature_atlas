@@ -38,7 +38,7 @@ def pairs(deg):
     return [(a, b) for a in range(deg + 1) for b in range(deg + 1 - a)]
 
 
-def solve_stage(fixed, new_xy, deg, maxit):
+def solve_stage(fixed, new_xy, deg, maxit, w0=None):
     nf = len(fixed)
     nn = len(new_xy)
     pr = pairs(deg)
@@ -69,7 +69,8 @@ def solve_stage(fixed, new_xy, deg, maxit):
         Dy = legendre_orthonormal_derivative(deg, y)
         return np.hstack([Mf, Px[A] * Py[B], wn[None, :] * Dx[A] * Py[B], wn[None, :] * Px[A] * Dy[B]])
 
-    z0 = np.concatenate([np.full(nf + nn, 4.0 / (nf + nn)), new_xy[:, 0], new_xy[:, 1]])
+    wstart = np.full(nf + nn, 4.0 / (nf + nn)) if w0 is None else np.maximum(np.asarray(w0, dtype=float), 1e-6)
+    z0 = np.concatenate([wstart, new_xy[:, 0], new_xy[:, 1]])
     lo = np.concatenate([np.zeros(nf + nn), np.full(2 * nn, -0.9999)])
     hi = np.concatenate([np.full(nf + nn, np.inf), np.full(2 * nn, 0.9999)])
     sol = least_squares(res, z0, jac=jac, bounds=(lo, hi), method="trf", x_scale="jac",
