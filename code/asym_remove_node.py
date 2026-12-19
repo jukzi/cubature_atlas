@@ -3,7 +3,7 @@ A C3 symmetric rule has N = 0 or 1 modulo 3 nodes.  An unsymmetric rule can have
 Idea: the removed node leaves a hole; the weight of the removed node is given to its nearest neighbours, the nodes get seeded normal noise of --noise / sqrt(N) (so that the search leaves the symmetric subspace),
 then Levenberg-Marquardt (code/shell_c3_search.py, `lm`) on all nodes and weights.  The nodes stay inside the triangle by construction (barycentric b = s^2 / sum s^2, weights wmin + v^2, class AsymPI of code/shell_asym_search.py),
 so a solution is a PI rule.  A run stops at a residual below 1e-12, or when over the last --win steps neither the residual fell by --gain (relative) nor an unknown changed by more than --dq.
-The candidates to remove are the nodes in the order of --order (weight: smallest weight first; random: seeded permutation); start number k removes candidate k // --noises and uses noise --noise * (k % --noises + 1) / --noises.
+The candidates to remove are the nodes in the order of --order (weight: smallest weight first; random: seeded permutation; ratio: smallest w / w_theo first, w_theo = W sqrt(l0 l1 l2) / sum_j sqrt(l0j l1j l2j), and the weight of the removed node goes to its 6 nearest nodes in proportion to 1 / distance); start number k removes candidate k // --noises and uses noise --noise * (k % --noises + 1) / --noises.
 --drop-below W (default 1e-6): the weights are w = wmin + v^2, so a node whose v has run to 0 keeps the weight wmin and can no longer change: it is practically removed, and the other nodes make up for its tiny contribution.
 Every such solution is therefore a solution with one node less plus a dummy node.  After a solution, every node with a weight below W is dropped and the rest is solved again (up to 5 times as long as it succeeds); the stored solution has the nodes that are left (N is the number of them, which can be below N - 1).
 --pull-inside --refine <solution.json>: a solution may have nodes on the boundary (a parametrisation ran to s = 0), which an interval proof of a PI rule cannot use; the solution is solved again with the barycentric
@@ -87,7 +87,7 @@ def main():
     ap.add_argument("--starts", type=int, default=20)
     ap.add_argument("--noise", type=float, default=0.05)
     ap.add_argument("--noises", type=int, default=2)
-    ap.add_argument("--order", default="weight", choices=["weight", "random"])
+    ap.add_argument("--order", default="weight", choices=["weight", "random", "ratio"])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=600)
     ap.add_argument("--win", type=int, default=15)
@@ -111,6 +111,11 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     if a.order == "weight":
         order = list(np.argsort(W0))
+    elif a.order == "ratio":
+        # smallest w / w_theo first, w_theo = W sqrt(l0 l1 l2) / sum_j sqrt(l0j l1j l2j)
+        L0 = np.c_[1 - X0.sum(1), X0]
+        dens = np.sqrt(np.prod(np.clip(L0, 0.0, None), axis=1))
+        order = list(np.argsort(W0 / np.maximum(W0.sum() * dens / dens.sum(), 1e-300)))
     else:
         order = list(np.random.default_rng(a.seed).permutation(N))
     red = SA.AsymPI(N - 1, a.wmin)
@@ -125,8 +130,15 @@ def main():
         keep = np.arange(N) != cand
         X = X0[keep].copy()
         W = W0[keep].copy()
-        near = np.argsort(np.linalg.norm(X - X0[cand], axis=1))[:3]
-        W[near] += W0[cand] / 3.0
+        dist = np.linalg.norm(X - X0[cand], axis=1)
+        if a.order == "ratio":
+            # the weight goes to the 6 nearest nodes in proportion to 1 / distance
+            near = np.argsort(dist)[:6]
+            share = 1.0 / np.maximum(dist[near], 1e-12)
+            W[near] += W0[cand] * share / share.sum()
+        else:
+            near = np.argsort(dist)[:3]
+            W[near] += W0[cand] / 3.0
         rng = np.random.default_rng(a.seed * 1000003 + k)
         Xn = X + rng.normal(0.0, noise / np.sqrt(N), X.shape)
         q = red.q_from(Xn, W)
