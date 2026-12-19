@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-106-1926-PO-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PO/triangle/CA-T2-106-1926-PO-MPC.json",
+ "domain": "triangle",
+ "degree": 106,
+ "points": 1926,
+ "quality": "PO",
+ "status": "numerical",
+ "sha": "b440f4a9640a1dea",
+ "stored": {
+  "res_bound": 1.1633876431107263e-13,
+  "res_ok": true,
+  "margin_exact": -0.010482960122186746,
+  "minw_exact": 2.526758941607533e-13,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.129442626509703e-27,
+  "kratio": 0.666749060136351,
+  "mode": "sym3+dw-centre",
+  "equations": 2568,
+  "unknowns": 2568,
+  "dist": 1.5833382117880439e-09,
+  "pos": true,
+  "inside": false,
+  "outside": true,
+  "quality_proved": "PO"
+ },
+ "seconds": 391.55,
+ "ok_stored": true,
+ "ok_exist": true
+}

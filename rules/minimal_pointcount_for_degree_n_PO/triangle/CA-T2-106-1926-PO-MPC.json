@@ -11,7 +11,7 @@
  "method": "Row-tensor start in square-root barycentric angle space (rows parallel to the edges at (0.75 + c k) pi / (n + 2), tensor grid per vertex kite), one C3 solve with code/cubature_generic.py (variable projection, geodesic LM, boundary penalty)",
  "author": "OpenAI Codex (AI-assisted)",
  "reproduce": {"script": "code/triangle_row_tensor_start.py", "seed": null, "command": "git worktree add --detach /tmp/triangle106-reproduce 8c93dfd3822ee2921a8419b5a98a9131f438725d && cd /tmp/triangle106-reproduce && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/triangle_row_tensor_start.py --degree 106 --extra 0 --seam-free --max-spacing 0.97 --out /tmp/triangle106-reproduced.json"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [0.00043891330924641074, 0.9990943160491378, 1.3551166438188558e-06],
