@@ -11,7 +11,7 @@
  "method": "One generic C3 orbit (3 nodes) of the stored PI rule CA-T2-70-855-PI-MPC (smallest w / w_theo, second candidate) is removed and the centre node is added with the weight of the removed nodes; then Levenberg-Marquardt on the C3 reduced system (code/triangle_orbit_swap.py), 1206 steps",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/triangle_orbit_swap.py", "seed": null, "command": "code/triangle_orbit_swap.py --rule rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-70-855-PI-MPC.json --out /tmp/swap70 --start 1 --max-orbits 2 --steps 2000 --win 60 --gain 0.02"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 6.511860605835432e-14,
  "nodes": [
   [0.0056650861479390375, 0.9943310806864405, 5.75033172124211e-06],
