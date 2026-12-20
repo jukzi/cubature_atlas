@@ -274,7 +274,7 @@
   "famDir": "Directory",
   "famRules": "rules",
   "famRoleOwn": "Own family, selectable in the viewer, the table and the charts.",
-  "srcInfoFam": "Family {f}: rule for degree {d} with {N} nodes ({q}).",
+  "srcInfoFam": "{f} · degree {d} · node count {N} ({q}).",
   "srcInfoFamNone": "Family {f} has no rule for degree {n}.",
   "rpBack": "Back to the atlas",
   "rpFamily": "Family",
