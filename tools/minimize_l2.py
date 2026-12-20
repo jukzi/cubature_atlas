@@ -1,6 +1,6 @@
 """minimize_l2: minimise the L2 norm of the weights (sum of w^2) of a rule under all moment equations, keeping the symmetry of the rule, plus a penalty for nodes outside the domain.
 A rule with more unknowns than independent equations lies on a family of rules; among them the one with the smallest sum of w^2 has the weights spread most evenly and, in the tests so far,
-the nodes farthest from the boundary.  Before a rule is checked in, run this program on it (CLAUDE.md).
+the nodes farthest from the boundary.  CI runs this program on eligible rules before the interval proof (AGENTS.md).
 The objective is  f = sum(w^2) / sum(w^2 at the start) + lambda * sum over all nodes i and all faces k of (exp(a_ik / tau) - 1 - a_ik / tau),  where a_ik = max(0, -c_ik) is the distance of node i outside face k and c_ik its distance from the face measured in barycentric coordinates
 (simplices: the barycentric coordinates; boxes: half the distance to the two faces of every axis).  Only nodes outside are punished: a node inside or on the boundary costs nothing, a node 0.1 outside a face costs lambda * (e^(0.1 / tau) - 1 - 0.1 / tau).  The penalty is smooth where the boundary is crossed (value and slope are 0 there) and grows exponentially outward.
 The penalty is soft: it trades the weights against the distance outside instead of a hard bound, and for a PO rule it pulls the outer nodes back towards the domain.
