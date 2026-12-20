@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-01-1-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-01-1-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "5e7660e440167121",
+ "stored": {
+  "res_bound": 3.2263081095607095e-15,
+  "res_ok": true,
+  "margin_exact": 0.3333333333333333,
+  "minw_exact": 0.5,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.551115123125783e-17,
+  "kratio": 0.6666666666666672,
+  "mode": "sym6",
+  "equations": 2,
+  "unknowns": 2,
+  "dist": 1.110223024625157e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}
