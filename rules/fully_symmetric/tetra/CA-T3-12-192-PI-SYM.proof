@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-12-192-PI-SYM",
+ "file": "rules/fully_symmetric/tetra/CA-T3-12-192-PI-SYM.json",
+ "domain": "tetra",
+ "degree": 12,
+ "points": 192,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "f1afc5f2282e8255",
+ "stored": {
+  "res_bound": 7.270984895689209e-15,
+  "res_ok": true,
+  "margin_exact": 0.00018212081997964,
+  "minw_exact": 4.7545545439917394e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.764729380206488e-17,
+  "kratio": 0.666666666669326,
+  "mode": "sym24",
+  "equations": 47,
+  "unknowns": 54,
+  "dist": 3.5520332751411023e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.36,
+ "ok_stored": true,
+ "ok_exist": true
+}
