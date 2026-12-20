@@ -363,6 +363,8 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
     if not m:
         errs.append("%s: id '%s' does not match CA-<domain>-<degree 2 digits>-<points>-<quality>-<tag>[-a]" % (where, rid))
         return errs
+    if fam_id == "fully_symmetric" and dom == "interval":
+        errs.append("%s: use Gauss–Legendre for the interval instead of SYM" % where)
     if r.get("family") != fam_id:
         errs.append("%s: family must be '%s'" % (where, fam_id))
     if r.get("domain") != dom:

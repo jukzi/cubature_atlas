@@ -52,7 +52,7 @@ Quality codes, as used by Cools' encyclopaedia: **PI** = positive weights, all n
 
 The build computes the quality from the numbers and rejects a file whose stored quality is wrong. Example: the PO search had returned a degree-30 square rule with 166 nodes whose nodes all lie inside. That makes it a PI rule, so it now lives in the PI family, one node below the 167-node rule. Both are proven with interval arithmetic.
 
-The `fully_symmetric` family (SYM) accepts PI rules invariant under the full domain group, including reflections. The build checks this from the weighted nodes.
+The `fully_symmetric` family (SYM) accepts multidimensional PI rules invariant under the full domain group, including reflections. The build checks this from the weighted nodes.
 
 ### Adding a family
 
