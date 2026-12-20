@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-19-90-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-19-90-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 19,
+ "points": 90,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "85a9e5a8e5bdf889",
+ "stored": {
+  "res_bound": 5.167159461186506e-15,
+  "res_ok": true,
+  "margin_exact": 0.000624999999719952,
+  "minw_exact": 0.0005056115042832663,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5496449070718823e-16,
+  "kratio": 0.666666666681101,
+  "mode": "sym6",
+  "equations": 56,
+  "unknowns": 62,
+  "dist": 2.9374250756321094e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.78,
+ "ok_stored": true,
+ "ok_exist": true
+}
