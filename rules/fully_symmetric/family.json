@@ -1,0 +1,13 @@
+{
+  "id": "fully_symmetric",
+  "tag": "SYM",
+  "role": "own",
+  "quality": "PI",
+  "name": {"en": "Fully symmetric rules", "de": "Vollsymmetrische Regeln"},
+  "short": {"en": "Fully symmetric", "de": "Vollsymmetrisch"},
+  "description": {
+    "en": "Every symmetry of the domain preserves the nodes and their weights. On simplices this includes every permutation of the vertices. On the interval, square and cube it includes every coordinate permutation and independent sign change. The degree-one rule evaluates the function at the centroid and multiplies by the domain’s volume.",
+    "de": "Jede Symmetrie des Gebiets erhält die Knoten und ihre Gewichte. Auf Simplizes umfasst dies alle Vertauschungen der Ecken, auf Intervall, Quadrat und Würfel alle Vertauschungen der Koordinaten und unabhängigen Vorzeichenwechsel. Die Regel vom Grad eins wertet die Funktion im Schwerpunkt aus und multipliziert den Wert mit dem Volumen des Gebiets."
+  },
+  "references": []
+}

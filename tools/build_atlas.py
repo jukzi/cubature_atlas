@@ -407,6 +407,8 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: family %s holds %s rules, this rule is %s" % (where, fam_id, fam_quality, q))
     if require_proof:
         key = rule_symmetry_key(r)
+        if fam_id == "fully_symmetric" and key != "full":
+            errs.append("%s: fully_symmetric requires full symmetry, computed %s" % (where, key))
         if r.get("symmetry") != key:
             errs.append("%s: field symmetry is %s but the nodes and weights have the symmetry %s; run python tools/set_symmetry.py %s"
                         % (where, json.dumps(r.get("symmetry")), json.dumps(key), where))
