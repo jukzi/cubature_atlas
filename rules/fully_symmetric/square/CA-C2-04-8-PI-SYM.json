@@ -1,0 +1,25 @@
+{
+ "id": "CA-C2-04-8-PI-SYM",
+ "family": "fully_symmetric",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 4,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Diallo–Worku orbit pattern evaluated in closed form. Axis nodes at radius sqrt(7/15) carry weight 40/49. Diagonal nodes with coordinate magnitude sqrt(7/9) carry weight 9/49.",
+ "author": "Diallo–Worku",
+ "source": "M. Diallo, Z. A. Worku: High-order symmetric positive interior quadrature rules on two and three dimensional domains. arXiv:2601.14488 (2026).",
+ "status": "proven",
+ "symmetry": "full",
+ "nodes": [
+  [0.0, 0.6831300510639732, 0.8163265306122449],
+  [-0.6831300510639732, 0.0, 0.8163265306122449],
+  [0.0, -0.6831300510639732, 0.8163265306122449],
+  [0.6831300510639732, 0.0, 0.8163265306122449],
+  [0.8819171036881969, 0.8819171036881969, 0.1836734693877551],
+  [-0.8819171036881969, 0.8819171036881969, 0.1836734693877551],
+  [-0.8819171036881969, -0.8819171036881969, 0.1836734693877551],
+  [0.8819171036881969, -0.8819171036881969, 0.1836734693877551]
+ ]
+}
