@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-25-1060-PI-SYM",
+ "file": "rules/fully_symmetric/cube/CA-C3-25-1060-PI-SYM.json",
+ "domain": "cube",
+ "degree": 25,
+ "points": 1060,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "6548911e0203c0ec",
+ "stored": {
+  "res_bound": 1.1426958915688604e-14,
+  "res_ok": true,
+  "margin_exact": 0.0006934981155662,
+  "minw_exact": 1.114781576045306e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.731797046790263e-16,
+  "kratio": 0.6666666679079655,
+  "mode": "sym48",
+  "equations": 102,
+  "unknowns": 117,
+  "dist": 1.9365631237359126e-13,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.9,
+ "ok_stored": true,
+ "ok_exist": true
+}
