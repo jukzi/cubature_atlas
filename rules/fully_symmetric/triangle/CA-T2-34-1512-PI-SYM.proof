@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-34-1512-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-34-1512-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 34,
+ "points": 1512,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "6cb2b127491f24db",
+ "stored": {
+  "res_bound": 1.422993373747395e-14,
+  "res_ok": true,
+  "margin_exact": 2.063487526613288e-05,
+  "minw_exact": 1.0089634973806898e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.741739098395439e-16,
+  "kratio": 0.666666666782421,
+  "mode": "sym6",
+  "equations": 370,
+  "unknowns": 1016,
+  "dist": 3.851963233243621e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 7.92,
+ "ok_stored": true,
+ "ok_exist": true
+}
