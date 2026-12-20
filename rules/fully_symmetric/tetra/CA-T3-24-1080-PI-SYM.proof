@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-24-1080-PI-SYM",
+ "file": "rules/fully_symmetric/tetra/CA-T3-24-1080-PI-SYM.json",
+ "domain": "tetra",
+ "degree": 24,
+ "points": 1080,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "95b7dc2e113dc3c3",
+ "stored": {
+  "res_bound": 1.136261333193609e-14,
+  "res_ok": true,
+  "margin_exact": 0.00039999999079512043,
+  "minw_exact": 2.013523768682732e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.854853253590435e-17,
+  "kratio": 0.6666666668637563,
+  "mode": "sym24",
+  "equations": 223,
+  "unknowns": 252,
+  "dist": 3.761045662479497e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 5.92,
+ "ok_stored": true,
+ "ok_exist": true
+}
