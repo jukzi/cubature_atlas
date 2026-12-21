@@ -2,8 +2,8 @@
 
 Run with OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 2 --out /tmp/ladder
 The row count n is independent of the total polynomial degree. Box grids use m = n or n+1
-and one of two row parities. All grids use full symmetry without a preliminary rotation. Only moment equations change between
-levels. Use the same orbit parameters, including square-root weights, throughout.
+and one of two row parities. All grids use full symmetry without a preliminary rotation. The default ladder uses reciprocal degree weights.
+Use --direct or --frequency to compare alternative solvers.
 """
 import argparse
 import copy
@@ -197,28 +197,47 @@ def stage(sb, orbits, q, steps, buffer=0.):
     return q, it + 1
 
 
-def solve_target(domain, n, m, parity, out, orbits, target, direct, weighted=False):
+def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weighted='reciprocal', frequency=False):
+    if direct and frequency:
+        raise ValueError('Choose one solver')
+    if direct or frequency:
+        weighted = False
     q = cg.pack_orbit_parameters(orbits)
     count = sum(o.size for o in orbits)
     record = dict(domain=domain, n=n, m=m, parity=parity, nodes=count, levels=[])
-    for d in ([target] if direct else levels(target)):
-        sb = weighted_basis(domain, target, d, weighted) if weighted else basis(domain, d)
-        budget = 60 if d < target else 250
-        q, it = stage(sb, orbits, q, budget)
-        err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
-        margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
+    if frequency:
+        from frequency_search import solve_frequency
+        d = target
+        sb = basis(domain, d)
+        q, points, history = solve_frequency(sb, orbits, q)
+        record['frequency'] = history
+        margin = float(sb.base_basis.boundary_distance(points))
+        err = history[-1]['residual']
         sol = None
-        if d == target and it < 250 and err < 1e-7 and margin < 1e-9:
-            q, extra = stage(sb, orbits, q, 250 - it, buffer=1e-7)
-            it += extra
-            err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
-            margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
-        if err < 1e-10 and margin >= 0:
-            err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=budget - it, require_interior=True)
-            margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
+        if q is not None:
+            err = float(np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q)))
             if err < 1e-12 and margin >= 0:
                 sol = cg._build_solution_if_positive(sb, orbits, q, err, margin, 'PI')
-        record['levels'].append([d, it, float(err), float(margin), sol is not None])
+        record['levels'].append([d, sum(h['iterations'] for h in history), err, margin, sol is not None])
+    else:
+        for d in ([target] if direct else levels(target)):
+            sb = weighted_basis(domain, target, d, weighted) if weighted else basis(domain, d)
+            budget = 60 if d < target else 250
+            q, it = stage(sb, orbits, q, budget)
+            err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
+            margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
+            sol = None
+            if d == target and it < 250 and err < 1e-7 and margin < 1e-9:
+                q, extra = stage(sb, orbits, q, 250 - it, buffer=1e-7)
+                it += extra
+                err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
+                margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
+            if err < 1e-10 and margin >= 0:
+                err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=budget - it, require_interior=True)
+                margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
+                if err < 1e-12 and margin >= 0:
+                    sol = cg._build_solution_if_positive(sb, orbits, q, err, margin, 'PI')
+            record['levels'].append([d, it, float(err), float(margin), sol is not None])
     # Intermediate degrees are warm starts only.
     if sol is not None:
         volume = dict(triangle=0.5, square=4., cube=8., tetra=1/6)[domain]
@@ -234,14 +253,19 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct, weighted=Fal
                       if m is None else f'angular lattice {n} x {m}, phase {parity}')
             cmd = f'OPENBLAS_NUM_THREADS=1 python {script} {domain} {n}{options} --degree {target} --out results'
             method = 'direct geodesic LM' if direct else 'geodesic LM moment ladder'
-            if direct:
+            if frequency:
+                cmd += ' --frequency'
+                method = 'Chebyshev displacement fields and reduced LM through full rank'
+            elif direct:
                 cmd += ' --direct'
-            if weighted == 'reciprocal':
+            elif weighted == 'reciprocal':
                 cmd += ' --reciprocal'
                 method += ' with degree weights 1/max(1,p-k)'
             elif weighted:
                 cmd += ' --weighted'
                 method += ' with degree weights 2^min(0,k-p)'
+            else:
+                cmd += ' --unweighted'
             write_rule(out/(rid+'.json'), dict(id=rid, family='fully_symmetric', domain=domain,
                 dimension=sb.dimension, degree=d, points=count, quality='PI', origin='found',
                 author='OpenAI Codex (AI-assisted)', status='numerical',
@@ -253,14 +277,14 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct, weighted=Fal
     return record
 
 
-def solve(domain, n, m, parity, out, target=None, direct=False, weighted=False):
+def solve(domain, n, m, parity, out, target=None, direct=False, weighted='reciprocal', frequency=False):
     """Try increasing degrees from the same grid until the first missed target."""
     orbits, center = start(domain, n, m, parity)
     if target is not None:
-        return solve_target(domain, n, m, parity, out, orbits, target, direct, weighted)
+        return solve_target(domain, n, m, parity, out, orbits, target, direct, weighted, frequency)
     results = []
     for degree in range(max(1, center - 3), center + 2):
-        result = solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted)
+        result = solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted, frequency)
         results.append(result)
         if result.get("degree") != degree:
             break
@@ -276,10 +300,13 @@ if __name__ == '__main__':
     parser.add_argument('--degree', type=int)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--reciprocal', dest='weighted', action='store_const', const='reciprocal',
-                       help='include higher moments with weight 1/max(1,p-k)')
+                       help='default: include higher moments with weight 1/max(1,p-k)')
     modes.add_argument('--weighted', action='store_true', help='include higher moments with weight 2^min(0,k-p)')
-    parser.add_argument('--direct', action='store_true', help='skip intermediate degrees for comparison')
+    modes.add_argument('--frequency', action='store_true', help='optimize displacement modes through full rank')
+    modes.add_argument('--unweighted', dest='weighted', action='store_false', help='legacy truncated ladder')
+    modes.add_argument('--direct', action='store_true', help='skip intermediate degrees for comparison')
     parser.add_argument('--out', type=Path, required=True)
+    parser.set_defaults(weighted='reciprocal')
     args = parser.parse_args()
     if args.n < 2 or (args.m is not None and args.m not in (args.n, args.n+1)):
         parser.error('use n >= 2 and m = n or n+1')
@@ -288,7 +315,7 @@ if __name__ == '__main__':
     args.out.mkdir(parents=True, exist_ok=True)
     if args.domain in ('triangle', 'tetra'):
         if args.m is None and args.parity is None:
-            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted)
+            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted, args.frequency)
             raise SystemExit(0)
         if args.m is None or args.parity is None:
             parser.error("legacy simplex starts require both --m and --parity")
@@ -296,4 +323,4 @@ if __name__ == '__main__':
         for phase in [args.parity] if args.parity is not None else [0,1]:
             dest = args.out / f"{args.domain}-{args.n}-{m}-{phase}"
             dest.mkdir(exist_ok=True)
-            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct, args.weighted)
+            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct, args.weighted, args.frequency)
