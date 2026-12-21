@@ -10,7 +10,7 @@
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "status": "proven",
- "method": "Full symmetry, 16 equally spaced angular layers, normalized squared sines, descending frequency ladder, Chebyshev displacement fields and reduced LM through full rank through degree 26.",
+ "method": "Absteigende Frequenzsuche. Full symmetry, 16 equally spaced angular layers, normalized squared sines, descending frequency ladder, Chebyshev displacement fields and reduced LM through full rank through degree 26.",
  "reproduce": {"script": "code/moment_ladder.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 16 --degree 26 --out results --frequency"},
  "residual_reported": 5.551115123125783e-17,
  "nodes": [
