@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-28-471-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-28-471-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 28,
+ "points": 471,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "90464710a7f36620",
+ "stored": {
+  "res_bound": 8.902274102089668e-15,
+  "res_ok": true,
+  "margin_exact": 0.002767414782286612,
+  "minw_exact": 2.3203204415806146e-10,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.119799615511344e-17,
+  "kratio": 0.6666666666779286,
+  "mode": "sym6",
+  "equations": 161,
+  "unknowns": 319,
+  "dist": 2.277316163823407e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.1,
+ "ok_stored": true,
+ "ok_exist": true
+}
