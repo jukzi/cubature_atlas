@@ -2,17 +2,21 @@
 
 Run with OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 2 --out /tmp/ladder
 The row count n is independent of the total polynomial degree. Each start uses m = n or n+1
-and one of two row parities. All grids use full symmetry without a preliminary rotation. Only moment equations change between
+and one of two row parities. Simplex grids relax on the positive sphere before fitting. All grids use full symmetry without a preliminary rotation. Only moment equations change between
 levels. Use the same orbit parameters, including square-root weights, throughout.
 """
 import argparse
 import json
 import math
 from functools import lru_cache
+from itertools import permutations
 from pathlib import Path
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve
+
+from scipy.optimize import minimize
+from scipy.spatial import cKDTree
 
 import cubature_generic as cg
 from rule_io import write_rule
@@ -78,6 +82,60 @@ def target_degree(domain, nodes):
     return degree
 
 
+def pack_simplex(points, orbits):
+    """Relax full permutation orbits on the positive unit sphere in sqrt barycentrics."""
+    v = np.sqrt(np.c_[points, 1 - points.sum(axis=1)])
+    width = v.shape[1]
+    # Tie coordinates fixed by the stabilizer, separately for each orbit.
+    labels = np.round(v, 11) + 2 * np.arange(len(v))[:, None]
+    ids = np.unique(labels.ravel(), return_inverse=True)[1]
+    images = []
+    for i, orbit in enumerate(orbits):
+        seen = set()
+        for perm in permutations(range(width)):
+            key = tuple(labels[i, list(perm)])
+            if key not in seen:
+                seen.add(key)
+                images.append([width*i + j for j in perm])
+        if len(seen) != orbit.size:
+            raise ValueError("Inconsistent simplex stabilizer")
+    idx = np.array(images)
+    count = len(idx)
+    # The plotted packing uses inverse tenth powers of chord and wall distances.
+    # A wall acts like the reflected point at twice the coordinate distance.
+
+    def objective(t):
+        q = t[ids].reshape(v.shape)
+        norm = np.linalg.norm(q, axis=1, keepdims=True)
+        z = q / norm
+        a = z.ravel()[idx]
+        nb = cKDTree(a).query(a, min(count, 13))[1][:, 1:]
+        diff = a[:, None, :] - a[nb]
+        r2 = np.sum(diff**2, axis=-1)*count/2 + 1e-16
+        weights = r2**-5
+        forces = -5*count*diff*(weights/r2)[:, :, None]
+        incoming = np.stack([
+            np.bincount(nb.ravel(), weights=h.ravel(), minlength=count)
+            for h in forces.transpose(2, 0, 1)
+        ], axis=1)
+        grad = forces.sum(1) - incoming
+        wall = (a*np.sqrt(2*count))**-10
+        grad -= 10*wall/a
+        h = np.bincount(idx.ravel(), weights=grad.ravel()).reshape(v.shape)
+        tangent = (h - z*(z*h).sum(1, keepdims=True))/norm
+        energy = weights.sum() + wall.sum()
+        return np.log(energy), np.bincount(ids, weights=tangent.ravel())/energy
+
+    x = np.bincount(ids, weights=v.ravel())/np.bincount(ids)
+    result = minimize(objective, x, jac=True, method='L-BFGS-B', bounds=[(1e-8, 2)]*len(x))
+    if not result.success:
+        raise RuntimeError(result.message)
+    roots = result.x[ids].reshape(v.shape)
+    roots /= np.linalg.norm(roots, axis=1, keepdims=True)
+    for orbit, point in zip(orbits, roots[:, :-1]**2):
+        orbit.subspace_coords = orbit.subspace_basis.T @ (point - orbit.subspace_origin)
+
+
 def start(domain, n, m, parity):
     kind, dim = DOMAINS[domain]
     simplex = kind == "T"
@@ -85,7 +143,13 @@ def start(domain, n, m, parity):
     grid = dict(triangle=triangle_grid, square=square_grid, cube=cube_grid, tetra=tetra_grid)
     points = grid[domain](n, m, parity)
     init = cg._initialize_simplex_orbits_from_points if simplex else cg._initialize_cube_orbits_from_points
+    if simplex:
+        points = np.array(list(points))
     orbits = init(points, group)
+    if simplex:
+        if domain == "tetra":
+            points = np.array([o.representative_point() for o in orbits])
+        pack_simplex(points, orbits)
     count = sum(o.size for o in orbits)
     for orbit in orbits:
         orbit.weight_sqrt = 1 / math.sqrt(count)
@@ -181,13 +245,17 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct):
             rid = f"CA-{DOMAINS[domain]}-{d:02}-{count}-PI-SYM"
             script = 'code/moment_ladder.py'
             cmd = f'OPENBLAS_NUM_THREADS=1 python {script} {domain} {n} --m {m} --parity {parity} --degree {target} --out results'
+            if domain in ('triangle', 'tetra'):
+                method_start = 'spherical packing from angular lattice'
+            else:
+                method_start = 'angular lattice'
             method = 'direct geodesic LM' if direct else 'geodesic LM moment ladder'
             if direct:
                 cmd += ' --direct'
             write_rule(out/(rid+'.json'), dict(id=rid, family='fully_symmetric', domain=domain,
                 dimension=sb.dimension, degree=d, points=count, quality='PI', origin='found',
                 author='OpenAI Codex (AI-assisted)', status='numerical',
-                method=f'Full symmetry, angular lattice {n} x {m}, phase {parity}, {method} through degree {d}.',
+                method=f'Full symmetry, {method_start} {n} x {m}, phase {parity}, {method} through degree {d}.',
                 reproduce=dict(script=script, seed=None, command=cmd), residual_reported=float(err),
                 nodes=sol.nodes.tolist(), weights=weights.tolist()))
     record['target'] = target
