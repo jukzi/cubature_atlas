@@ -10,7 +10,7 @@
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "status": "proven",
- "method": "Full symmetry, 7 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder with degree weights 1/max(1,p-k) through degree 10.",
+ "method": "Reziproke Momentenleiter. Full symmetry, 7 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder with degree weights 1/max(1,p-k) through degree 10.",
  "reproduce": {"script": "code/moment_ladder.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 7 --degree 10 --out results --reciprocal"},
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
