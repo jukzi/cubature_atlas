@@ -2,7 +2,7 @@
 
 Run with OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 2 --out /tmp/ladder
 The row count n is independent of the total polynomial degree. Each start uses m = n or n+1
-and one of two row parities. The 3D grids are subsampled before fitting. Only moment equations change between
+and one of two row parities. All grids use full symmetry without a preliminary rotation. Only moment equations change between
 levels. Use the same orbit parameters, including square-root weights, throughout.
 """
 import argparse
@@ -39,7 +39,7 @@ def square_grid(n, m, parity):
     })]
 
 
-def tetra_grid(n, m, phase, degree):
+def tetra_grid(n, m, phase):
     # Hopf angles on the sphere of square-root barycentric coordinates.
     def fractions(size):
         return np.sin((np.arange(size) + 0.5) * np.pi / (2 * size)) ** 2
@@ -52,85 +52,44 @@ def tetra_grid(n, m, phase, degree):
         rows = np.stack((a*b, a*(1-b), (1-a)*c, (1-a)*(1-c)), axis=-1)
         arrays.append(rows.reshape(-1, 4))
     pool = np.sort(np.concatenate(arrays), axis=1)
-    if n <= 4:
-        _, ids = np.unique(np.round(pool, 12), axis=0, return_index=True)
-        yield from pool[np.sort(ids), :3]
-        return
-    # Sorted sqrt coordinates give the smallest spherical distance over S4.
-    # Discard seeds too close to a face before farthest-point sampling.
-    pool = pool[pool[:, 0] > 0.15 / degree**2]
-    sphere = np.sqrt(pool)
-    dist = np.full(len(pool), np.inf)
-    idx = np.argmax(pool[:, 0])
-    budget = invariant_count(degree) + max(2, invariant_count(degree) // 6)
-    while budget > 0:
-        point = pool[idx]
-        yield point[:3]
-        budget -= 1 + np.count_nonzero(np.diff(point) > 1e-6)
-        dist = np.minimum(dist, 1 - sphere @ sphere[idx])
-        idx = np.argmax(dist)
-        if dist[idx] < 1e-12:
-            break
+    # Different angle triples can generate the same permutation orbit.
+    _, ids = np.unique(np.round(pool, 12), axis=0, return_index=True)
+    yield from pool[np.sort(ids), :3]
 
 
-def invariant_count(d):
-    return sum((d - 4*k - 3*j) // 2 + 1 for k in range(d//4+1)
-               for j in range((d-4*k)//3+1))
+def cube_grid(n, m, parity):
+    """Use every transverse row and every depth of the specified parity."""
+    triples = {tuple(sorted((i, j, k)))
+               for i in range(1, n + 1) for j in range(1, m + 1)
+               for k in range((i + j + parity) % 2, m + 1, 2)}
+    return np.sin(np.array(sorted(triples)) * (np.pi / (2 * m + 1)))
 
 
-def cube_grid(n, m, parity, size):
-    """Select parity-preserving row/depth subsets on a near-uniform angular grid."""
-    # Odd indices go to odd indices and even to even. This keeps both
-    # staggerings as true subsets of the requested higher resolution lattice.
-    def select(limit, count):
-        result = [0]
-        for j in range(1, count + 1):
-            t = j * (limit + 0.5) / (count + 0.5)
-            v = min(limit - (limit - j) % 2, j + 2 * round((t - j) / 2))
-            result.append(max(result[-1] + 1, v))
-        return result
+def z(domain, degree):
+    kind, dim = DOMAINS[domain]
+    return cg.counting_value("simplex" if kind == "T" else "cube", int(dim), degree)
 
-    b = select(m, size)
-    a = b[:size - (m - n) + 1]
-    triples = {tuple(sorted((i, j, k))) for i in a[1:] for j in b[1:]
-               for k in b if (i + j + k) % 2 == parity}
-    return np.array(sorted(triples)) * (np.pi / (2 * m + 1))
+
+def target_degree(domain, nodes):
+    """Invert the Atlas counting value on the fully expanded node count."""
+    degree = 1
+    while z(domain, degree + 1) <= nodes:
+        degree += 1
+    return degree
 
 
 def start(domain, n, m, parity):
-    dim = int(DOMAINS[domain][1])
-    simplex = DOMAINS[domain][0] == "T"
-    group = cg.build_symmetry_group("simplex" if simplex else "cube", dim, "full")
-    if domain == "triangle":
-        points = triangle_grid(n, m, parity)
-        degree = min(3*n + 1, 42)
-    elif domain == "square":
-        points = square_grid(n, m, parity)
-        degree = 2*n + 1 if n != m else 2*((n+1)//2) + 1
-        if n == 2 and n == m:
-            degree = 3
-    elif domain == "cube":
-        size = min(m, 6 + max(0, n-5)//12)
-        points = np.sin(cube_grid(n, m, parity, size))
-        degree = 4*size - 1 + 2 * (n>=5)
-    else:
-        degree = min(16, 7 + max(0,n-5)//5)
-        points = tetra_grid(n, m, parity, degree)
+    kind, dim = DOMAINS[domain]
+    simplex = kind == "T"
+    group = cg.build_symmetry_group("simplex" if simplex else "cube", int(dim), "full")
+    grid = dict(triangle=triangle_grid, square=square_grid, cube=cube_grid, tetra=tetra_grid)
+    points = grid[domain](n, m, parity)
     init = cg._initialize_simplex_orbits_from_points if simplex else cg._initialize_cube_orbits_from_points
     orbits = init(points, group)
-    if domain == "triangle" and n <= 4:
-        params = sum(o.num_unknowns for o in orbits)
-        degree = 1
-        while sum((degree+1-3*j)//2+1 for j in range((degree+1)//3+1)) <= params:
-            degree += 1
-    if domain == "tetra" and n <= 4:
-        params = sum(o.num_unknowns for o in orbits)
-        while invariant_count(degree+1) <= params:
-            degree += 1
     count = sum(o.size for o in orbits)
-    for o in orbits:
-        o.weight_sqrt = 1 / math.sqrt(count)
-    return orbits, degree
+    for orbit in orbits:
+        orbit.weight_sqrt = 1 / math.sqrt(count)
+    return orbits, target_degree(domain, count)
 
 
 @lru_cache(maxsize=12)
@@ -151,19 +110,15 @@ def levels(target):
 def stage(sb, orbits, q, steps, buffer=0.):
     """Solve LM in moment space via Woodbury with block boundary Hessian."""
     lam = 0.25
-    history = []
     for it in range(steps):
         r, j, _ = cg.evaluate_residual_and_jacobian(sb, orbits, q)
         cost, grad, blocks = cg.evaluate_boundary_penalty(sb, orbits, q, buffer, 25.)
         cost += 0.5 * (r @ r)
-        history.append(cost)
-        if len(history) > 10 and cost > 0.995*history[-11]:
-            break
         if cost < 2e-28:
             break
         diag = np.sum(j*j, axis=0)
-        # Limit the movement of weakly constrained coordinates near a face.
-        diag = np.maximum(diag, diag.max()*0.02)
+        # A zero column contributes no moment derivative. Avoid division by zero.
+        diag[diag == 0] = 1.0
         for retry in range(12):
             # Apply (diag(J'J) + H_penalty / lambda)^-1 to J' and the gradient.
             jt = j.T / diag[:, None]
@@ -196,34 +151,30 @@ def stage(sb, orbits, q, steps, buffer=0.):
     return q, it + 1
 
 
-def solve(domain, n, m, parity, out, target=None, direct=False):
-    orbits, default = start(domain, n, m, parity)
-    target = target or default
+def solve_target(domain, n, m, parity, out, orbits, target, direct):
     q = cg.pack_orbit_parameters(orbits)
     count = sum(o.size for o in orbits)
     record = dict(domain=domain, n=n, m=m, parity=parity, nodes=count, levels=[])
-    best = None
     for d in ([target] if direct else levels(target)):
         sb = basis(domain, d)
-        q, it = stage(sb, orbits, q, 60 if d < target else 80)
+        budget = 60 if d < target else 250
+        q, it = stage(sb, orbits, q, budget)
         err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
         margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
         sol = None
-        if d == target and err < 1e-7 and margin < 1e-9:
-            q, extra = stage(sb, orbits, q, 15, buffer=1e-7)
+        if d == target and it < 250 and err < 1e-7 and margin < 1e-9:
+            q, extra = stage(sb, orbits, q, 250 - it, buffer=1e-7)
             it += extra
             err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
             margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
         if err < 1e-10 and margin >= 0:
-            err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=4, require_interior=True)
+            err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=budget - it, require_interior=True)
             margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
             if err < 1e-12 and margin >= 0:
                 sol = cg._build_solution_if_positive(sb, orbits, q, err, margin, 'PI')
         record['levels'].append([d, it, float(err), float(margin), sol is not None])
-        if sol is not None:
-            best = d, sol
-    if best:
-        d, sol = best
+    # Intermediate degrees are warm starts only.
+    if sol is not None:
         volume = dict(triangle=0.5, square=4., cube=8., tetra=1/6)[domain]
         weights = sol.weights*volume
         err = cg.compute_monomial_residual(sb.domain, sb.dimension, d, sol.nodes, weights)
@@ -242,8 +193,18 @@ def solve(domain, n, m, parity, out, target=None, direct=False):
                 method=f'Full symmetry, angular lattice {n} x {m}, phase {parity}, {method} through degree {d}.',
                 reproduce=dict(script=script, seed=None, command=cmd), residual_reported=float(err),
                 nodes=sol.nodes.tolist(), weights=weights.tolist()))
+    record['target'] = target
     print(json.dumps(record), flush=True)
     return record
+
+
+def solve(domain, n, m, parity, out, target=None, direct=False):
+    """Run independent ladders from the same unrotated start for each target."""
+    orbits, center = start(domain, n, m, parity)
+    if target is not None:
+        return solve_target(domain, n, m, parity, out, orbits, target, direct)
+    return [solve_target(domain, n, m, parity, out, orbits, d, direct)
+            for d in (center - 1, center, center + 1) if d >= 1]
 
 
 if __name__ == '__main__':
