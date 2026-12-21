@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-15-55-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-15-55-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 15,
+ "points": 55,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "38d62aadd6e1f751",
+ "stored": {
+  "res_bound": 4.7061998043741815e-15,
+  "res_ok": true,
+  "margin_exact": 0.01559127821845076,
+  "minw_exact": 0.0020212143500411123,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.422551337622725e-16,
+  "kratio": 0.6666666667163469,
+  "mode": "sym6",
+  "equations": 39,
+  "unknowns": 42,
+  "dist": 4.561329354478749e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.06,
+ "ok_stored": true,
+ "ok_exist": true
+}
