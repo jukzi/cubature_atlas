@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit removal from CA-C3-07-35-PI-SYM (35 -> 34 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Absteigende Frequenzsuche. Full symmetry, 5 angular rows per axis including cell centers, body-centered phase 0 closed under axis permutations, target degree 7. The descending frequency ladder with symmetry-averaged Chebyshev displacement fields. Reduced Levenberg-Marquardt optimizes the mode coefficients and square-root orbit weights, then all free coordinates and weights at full rank.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py cube 5 --parity 0 --degree 7 --out results --frequency && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/cube/CA-C3-07-35-PI-SYM.json --degree 7 --out results --order efficiency --seed 0"},
  "residual_reported": 2.220446049250313e-16,
