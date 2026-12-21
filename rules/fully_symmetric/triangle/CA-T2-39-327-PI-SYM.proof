@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-39-327-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-39-327-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 39,
+ "points": 327,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "5e6ea335396ee271",
+ "stored": {
+  "res_bound": 1.5089984575513715e-14,
+  "res_ok": true,
+  "margin_exact": 0.0009603114884479062,
+  "minw_exact": 4.629926514025811e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1393229067983657e-16,
+  "kratio": 0.666666667069016,
+  "mode": "sym6",
+  "equations": 203,
+  "unknowns": 221,
+  "dist": 5.498953025996192e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.16,
+ "ok_stored": true,
+ "ok_exist": true
+}
