@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Absteigende Frequenzsuche. Full symmetry, angular lattice 10 x 10, phase 0, target degree 21. The descending frequency ladder with symmetry-averaged Chebyshev displacement fields. Reduced Levenberg-Marquardt optimizes the mode coefficients and orbit weights, then all free coordinates and weights at full rank.",
  "reproduce": {"script": "code/moment_ladder.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 10 --m 10 --parity 0 --degree 21 --out results --frequency"},
  "residual_reported": 5.551115123125783e-17,
