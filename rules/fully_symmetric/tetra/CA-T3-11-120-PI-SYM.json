@@ -10,7 +10,7 @@
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "status": "proven",
- "method": "Full symmetry, 8 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder with degree weights 1/max(1,p-k) through degree 11.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "method": "Reziproke Momentenleiter. Full symmetry, 8 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder with degree weights 1/max(1,p-k) through degree 11.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "reproduce": {"script": "code/moment_ladder.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py tetra 8 --degree 11 --out results --reciprocal"},
  "residual_reported": 4.591337179669393e-15,
  "nodes": [

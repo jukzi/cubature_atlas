@@ -10,7 +10,7 @@
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "status": "proven",
- "method": "Full symmetry, angular lattice 7 x 8, phase 0, descending frequency ladder, Chebyshev displacement fields and reduced LM through full rank through degree 23.",
+ "method": "Absteigende Frequenzsuche. Full symmetry, angular lattice 7 x 8, phase 0, descending frequency ladder, Chebyshev displacement fields and reduced LM through full rank through degree 23.",
  "reproduce": {"script": "code/moment_ladder.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 7 --m 8 --parity 0 --degree 23 --out results --frequency"},
  "residual_reported": 5.551115123125783e-17,
  "nodes": [
