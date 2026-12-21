@@ -114,14 +114,15 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_fully_symmetric_requires_invariance_of_weighted_nodes(self):
         # This positive rule integrates linear functions but lacks full symmetry.
-        rid = "CA-C2-01-2-PI-SYM"
-        rule = dict(id=rid, family="fully_symmetric", domain="square", dimension=2,
-                    degree=1, points=2, quality="PI", symmetry="mirror", status="proven",
-                    nodes=[[-0.5, -0.5], [0.25, 0.25]], weights=[4/3, 8/3], _path=rid + ".json")
-        errors = build_atlas._check_rule_data("fully_symmetric", "SYM", "PI", "square",
-                                              rule, rid + ".json")
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("requires full symmetry", errors[0])
+        for fam_id, tag in (("fully_symmetric", "SYM"), ("minimal_fully_symmetric", "MSYM")):
+            rid = f"CA-C2-01-2-PI-{tag}"
+            rule = dict(id=rid, family=fam_id, domain="square", dimension=2,
+                        degree=1, points=2, quality="PI", symmetry="mirror", status="proven",
+                        nodes=[[-0.5, -0.5], [0.25, 0.25]], weights=[4/3, 8/3], _path=rid + ".json")
+            errors = build_atlas._check_rule_data(fam_id, tag, "PI", "square",
+                                                  rule, rid + ".json")
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("requires full symmetry", errors[0])
 
     def test_symmetry_keys_of_the_domains(self):
         import atlas_symmetry
