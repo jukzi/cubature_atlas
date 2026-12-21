@@ -204,21 +204,21 @@ def describe_method(layout, target, flag):
     lm = 'Levenberg-Marquardt'
     if flag in ('--frequency', '--frequency-ascending'):
         order = 'descending' if flag == '--frequency' else 'ascending'
-        solver = (f'{order} frequency ladder with symmetry-averaged Chebyshev displacement fields. '
+        solver = (f'The {order} frequency ladder with symmetry-averaged Chebyshev displacement fields. '
                   f'Reduced {lm} optimizes the mode coefficients and orbit weights, '
                   'then all free coordinates and weights at full rank')
     elif flag == '--direct':
-        solver = f'direct {lm} with geodesic acceleration at the target degree'
+        solver = f'The direct {lm} with geodesic acceleration at the target degree'
     else:
         weighting = {
             '--reciprocal': 'reciprocal scaling 1/max(1,p-k)',
             '--weighted': 'exponential scaling 2^min(0,k-p)',
             '--unweighted': 'truncation to degrees p <= k',
         }[flag]
-        solver = (f'moment ladder using {lm} with geodesic acceleration and square-root orbit weights. '
+        solver = (f'The moment ladder uses {lm} with geodesic acceleration and square-root orbit weights. '
                   f'At stage k, degree-p moment residuals and derivatives use {weighting}. '
                   'The final stage uses all target moments without scaling')
-    return f'Full symmetry, {layout}, target degree {target}. The solver uses {solver}.'
+    return f'Full symmetry, {layout}, target degree {target}. {solver[0].upper()}{solver[1:]}.'
 
 
 def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weighted='reciprocal', frequency=False):
