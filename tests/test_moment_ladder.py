@@ -72,11 +72,12 @@ class MomentLadderTests(unittest.TestCase):
         self.assertEqual(sum(o.size for o in orbits), 4176)
         self.assertEqual(degree, 44)
 
-    def test_three_targets_no_fallback(self):
+    def test_ascending_targets_stop_at_first_miss(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             out = Path(tmp)
             results = ml.solve('triangle', 2, 2, 0, out)
-            self.assertEqual([r['target'] for r in results], [8, 9, 10])
+            self.assertEqual([r['target'] for r in results], [6, 7, 8, 9])
+            self.assertEqual([r.get('degree') for r in results], [6, 7, 8, None])
             for r in results:
                 self.assertEqual(r.get('degree', r['target']), r['target'])
                 self.assertLessEqual(r['levels'][-1][1], 250)
