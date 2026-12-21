@@ -58,6 +58,8 @@ The programs that produced the rules and checked them numerically, as published 
 
 `cubature_search.py` (version 3) produced the cube rules CA-C3-21-486 … CA-C3-30-1324. It searches in a chosen subgroup of the cube group (Oh, Td, Th, O, T, …): orbit elimination, large-neighbourhood search with simulated annealing, a rank-ILP target structure, and warm starts from stored rules (`--refine T --sources dir`). Run `python3 cubature_search.py --help` for the options; the module docstring describes the method and lists the literature.
 
+The simplex symmetry projection in `cubature_generic.py` batches complete polynomial degrees and evaluates the same probe points in chunks. This reduces peak memory during basis construction without discarding nodes or moments.
+
 ## Compare symmetric ladders
 
 Run `OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 16 --degree 26 --both --out results`.
