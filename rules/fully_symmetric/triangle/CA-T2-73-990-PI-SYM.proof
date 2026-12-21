@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-73-990-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-73-990-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 73,
+ "points": 990,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "792c1f2713465f6a",
+ "stored": {
+  "res_bound": 5.2951307202895065e-14,
+  "res_ok": true,
+  "margin_exact": 1.0898664840549023e-05,
+  "minw_exact": 9.322283829275865e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.41135354849408e-16,
+  "kratio": 0.6666677561238218,
+  "mode": "sym6",
+  "equations": 657,
+  "unknowns": 682,
+  "dist": 9.917312818330718e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 10.51,
+ "ok_stored": true,
+ "ok_exist": true
+}
