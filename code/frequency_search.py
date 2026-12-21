@@ -1,0 +1,113 @@
+"""Full-symmetry Chebyshev displacement fields and reduced LM."""
+from itertools import product
+
+import numpy as np
+from scipy.linalg import block_diag, cho_factor, cho_solve
+
+import cubature_generic as cg
+
+
+def _directions(x, orbits, simplex, k):
+    """Average over the group, taking the SVD in the expanded-node metric."""
+    n, dim = x.shape
+    eye = np.eye(dim)
+    transforms = cg.build_symmetry_group('simplex' if simplex else 'cube', dim, 'full')
+    metric = sum(g.linear.T @ g.linear for g in transforms) / len(transforms)
+    blocks = []
+    for orbit in orbits:
+        b = orbit.subspace_basis
+        gram = orbit.size * (b.T @ metric @ b)
+        blocks.append(b @ np.linalg.inv(np.linalg.cholesky(gram).T))
+    lift = block_diag(*blocks)
+    if not lift.shape[1]:
+        return np.zeros((n, dim, 0))
+
+    powers = np.array([a for a in product(range(k+1), repeat=dim) if sum(a) <= k])
+    fields = 0
+    for g in transforms:
+        v = x @ g.linear.T + g.translation
+        if simplex:
+            u = np.c_[v, 1-v.sum(axis=1)]
+            f = v[:, :, None] * (np.eye(dim, dim+1) - u[:, None, :])
+            v = 2*v-1
+        else:
+            f = (1-v*v)[:, :, None] * eye
+        f = np.linalg.inv(g.linear) @ f
+        t = np.polynomial.chebyshev.chebvander(v, k)
+        p = np.prod(t[:, np.arange(dim), powers], axis=2)
+        fields += (f[..., None] * p[:, None, None, :]).reshape(n*dim, -1) / len(transforms)
+    projected = np.linalg.lstsq(lift, fields, rcond=None)[0]
+    q, s, _ = np.linalg.svd(projected, full_matrices=False)
+    rank = np.count_nonzero(s > s[0]*1e-9)
+    return (lift @ q[:, :rank]).reshape(n, dim, rank)
+
+
+def solve_frequency(sb, orbits, params):
+    """Keep weights linear during optimization and reject nonpositive results."""
+    x, w, _, sizes = cg.decode_orbit_representatives(orbits, params)
+    dim = sb.dimension
+    simplex = sb.domain == 'simplex'
+    eye = np.eye(dim)
+    normals = np.vstack((-eye, np.ones(dim) if simplex else eye))
+    offset = np.r_[np.zeros(dim), 1.] if simplex else np.ones(2*dim)
+    tau = 1/(sb.degree+1)**2
+    dof = sum(o.spatial_dof for o in orbits)
+    history = []
+
+    def evaluate(points, weights, jac=False):
+        a = np.maximum(points @ normals.T - offset, 0)/tau
+        with np.errstate(over='ignore'):
+            h = np.expm1(a)
+        if not np.isfinite(h).all():
+            return np.inf, None
+        if jac:
+            values, grads = sb.evaluate_values_and_gradients(points)
+        else:
+            values = sb.evaluate_values(points)
+        r = values @ (sizes*weights) - sb.exact_moments
+        cost = r@r/2 + 25*tau**2*(sizes @ (h-a).sum(1))
+        if not jac:
+            return cost, r
+        j = np.c_[np.einsum('dmn,ndk,n->mk', grads, directions, sizes*weights), values*sizes]
+        grad, mat = j.T @ r, j.T @ j
+        grad[:rank] += 25*tau*face.T @ (h*sizes[:, None]).ravel()
+        curvature = ((a > 0)*(1+h)*sizes[:, None]).reshape(-1, 1)
+        mat[:rank, :rank] += 25*face.T @ (curvature*face)
+        return cost, grad, mat
+
+    k = 1
+    while True:
+        directions = _directions(x, orbits, simplex, k)
+        rank = directions.shape[-1]
+        face = np.einsum('fd,ndk->nfk', normals, directions).reshape(len(x)*len(normals), rank)
+        lam = .25
+        for it in range(250 if rank == dof else 30):
+            cost, grad, mat = evaluate(x, w, True)
+            diag = mat.diagonal().copy()
+            diag[diag == 0] = 1e-12*diag.max()
+            for _ in range(12):
+                step = cho_solve(cho_factor(mat + lam*np.diag(diag)), -grad)
+                trial, weights = x + directions @ step[:rank], w + step[rank:]
+                new_cost, _ = evaluate(trial, weights)
+                if new_cost < cost:
+                    x, w = trial, weights
+                    lam = max(lam/3, 1e-13)
+                    break
+                lam = min(5*lam, 1e10)
+            else:
+                break
+            if rank < dof and new_cost > .995*cost and lam > 1e-6:
+                break
+        err = float(np.linalg.norm(evaluate(x, w)[1]))
+        history.append(dict(K=k, rank=rank, iterations=it+1, residual=err,
+                            nonpositive_nodes=int(sizes[w <= 0].sum())))
+        if rank == dof:
+            break
+        k *= 2
+
+    if np.any(w <= 0):
+        return None, x, history
+    # Return to the shared solver's square-root weight representation.
+    q = np.concatenate([np.r_[o.subspace_basis.T @ (v-o.subspace_origin), np.sqrt(weight)]
+                        for o, v, weight in zip(orbits, x, w)])
+    return q, x, history

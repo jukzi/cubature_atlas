@@ -69,6 +69,36 @@ class MomentLadderTests(unittest.TestCase):
             self.assertEqual(result['degree'], 24)
             self.assertLess(result['error'], 1e-11)
 
+    def test_default_and_direct(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            args = ('triangle', 4, None, None, Path(tmp), 5)
+            self.assertEqual(ml.solve(*args), ml.solve(*args, weighted='reciprocal'))
+            self.assertEqual([row[0] for row in ml.solve(*args, direct=True)['levels']], [5])
+            with self.assertRaises(ValueError):
+                ml.solve(*args, frequency=True, direct=True)
+
+    def test_frequency_full_rank(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            for domain in ml.DOMAINS:
+                grid = (3, 0) if domain in ('square', 'cube') else (None, None)
+                orbits, _ = ml.start(domain, 3, *grid)
+                dof = sum(o.spatial_dof for o in orbits)
+                result = ml.solve(domain, 3, *grid, Path(tmp), 4, frequency=True)
+                stages = result['frequency']
+                self.assertEqual(stages[-1]['rank'], dof)
+                self.assertGreater(stages[-1]['iterations'], 0)
+                self.assertTrue(all(h['rank'] < dof for h in stages[:-1]))
+                if stages[-1]['nonpositive_nodes']:
+                    self.assertNotIn('degree', result)
+
+    def test_frequency_does_not_stop_at_warm_stage_threshold(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            result = ml.solve('triangle', 16, None, None, Path(tmp), 26, frequency=True)
+            stages = result['frequency']
+            self.assertEqual([h['rank'] for h in stages], [1, 2, 5, 15, 45])
+            self.assertGreater(stages[-1]['iterations'], 30)
+            self.assertLess(stages[-1]['residual'], .01)
+
     def test_schedule(self):
         for target in range(1, 151):
             expected = [k for k in range(1, target) if k % 2 == 0]
