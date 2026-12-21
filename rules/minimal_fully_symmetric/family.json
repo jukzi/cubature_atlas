@@ -1,0 +1,13 @@
+{
+  "id": "minimal_fully_symmetric",
+  "tag": "MSYM",
+  "role": "own",
+  "quality": "PI",
+  "name": {"en": "Minimal fully symmetric rules", "de": "Minimale vollsymmetrische Regeln"},
+  "short": {"en": "Minimal symmetric", "de": "Minimal symmetrisch"},
+  "description": {
+    "en": "Positive interior rules with full domain symmetry obtained by removing full-symmetry orbits from rules of the fully symmetric family until no further orbit can be dropped.",
+    "de": "Positive innere Regeln mit voller Gebietssymmetrie, gewonnen durch Entfernen ganzer vollsymmetrischer Orbits aus Regeln der vollsymmetrischen Familie, bis kein weiterer Orbit mehr entfallen kann."
+  },
+  "references": []
+}
