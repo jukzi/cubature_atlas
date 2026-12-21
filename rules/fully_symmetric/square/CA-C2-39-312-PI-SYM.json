@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Full symmetry, angular lattice 25 x 25, phase 1, target degree 39. The direct Levenberg-Marquardt with geodesic acceleration at the target degree. Angular barrier at 1/8 row spacing, projected at 1/16.",
  "reproduce": {"script": "code/moment_ladder.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 25 --m 25 --parity 1 --degree 39 --out results --direct"},
  "residual_reported": 1.1102230246251565e-16,

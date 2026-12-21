@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-35-2331-PI-SYM",
+ "file": "rules/fully_symmetric/cube/CA-C3-35-2331-PI-SYM.json",
+ "domain": "cube",
+ "degree": 35,
+ "points": 2331,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "158bf0d1496281f4",
+ "stored": {
+  "res_bound": 1.46821419736251e-14,
+  "res_ok": true,
+  "margin_exact": 0.0017243771594558,
+  "minw_exact": 3.566866399007389e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.7642933568418326e-16,
+  "kratio": 0.6666667119458516,
+  "mode": "sym48",
+  "equations": 237,
+  "unknowns": 271,
+  "dist": 1.248982839583314e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.73,
+ "ok_stored": true,
+ "ok_exist": true
+}

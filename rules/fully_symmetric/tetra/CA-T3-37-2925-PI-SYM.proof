@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-37-2925-PI-SYM",
+ "file": "rules/fully_symmetric/tetra/CA-T3-37-2925-PI-SYM.json",
+ "domain": "tetra",
+ "degree": 37,
+ "points": 2925,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "2bd35d5e0491b2a0",
+ "stored": {
+  "res_bound": 1.6360150161580565e-14,
+  "res_ok": true,
+  "margin_exact": 0.00017029020935548,
+  "minw_exact": 3.1599473427109944e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.5447231267015054e-16,
+  "kratio": 0.6666667961773473,
+  "mode": "sym24",
+  "equations": 680,
+  "unknowns": 744,
+  "dist": 1.0871404138062867e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 6.42,
+ "ok_stored": true,
+ "ok_exist": true
+}
