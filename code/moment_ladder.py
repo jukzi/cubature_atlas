@@ -199,12 +199,17 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct):
 
 
 def solve(domain, n, m, parity, out, target=None, direct=False):
-    """Run independent ladders from the same unrotated start for each target."""
+    """Try increasing degrees from the same grid until the first missed target."""
     orbits, center = start(domain, n, m, parity)
     if target is not None:
         return solve_target(domain, n, m, parity, out, orbits, target, direct)
-    return [solve_target(domain, n, m, parity, out, orbits, d, direct)
-            for d in (center - 1, center, center + 1) if d >= 1]
+    results = []
+    for degree in range(max(1, center - 3), center + 2):
+        result = solve_target(domain, n, m, parity, out, orbits, degree, direct)
+        results.append(result)
+        if result.get("degree") != degree:
+            break
+    return results
 
 
 if __name__ == '__main__':
