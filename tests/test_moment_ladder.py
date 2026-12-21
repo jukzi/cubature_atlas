@@ -44,3 +44,42 @@ class MomentLadderTests(unittest.TestCase):
             self.assertLess(data[:, :2].sum(axis=1).max(), 1.)
             self.assertAlmostEqual(data[:, 2].sum(), 0.5)
             self.assertFalse(list(out.glob('*.proof')))
+
+    def test_atlas_targets(self):
+        for domain in ml.DOMAINS:
+            for n in (2, 11):
+                orbits, degree = ml.start(domain, n, n, 0)
+                count = sum(o.size for o in orbits)
+                self.assertLessEqual(ml.z(domain, degree), count)
+                self.assertGreater(ml.z(domain, degree + 1), count)
+        self.assertEqual(ml.target_degree('triangle', 708), 63)
+        self.assertEqual(ml.target_degree('square', 2665), 125)
+
+    def test_all_cube_levels_without_rotation(self):
+        n, m = 11, 12
+        for phase in (0, 1):
+            grid = ml.cube_grid(n, m, phase)
+            indices = np.arcsin(grid) * (2*m + 1) / np.pi
+            np.testing.assert_allclose(indices, np.rint(indices), atol=1e-12)
+            actual = set(map(tuple, np.rint(indices).astype(int)))
+            expected = {tuple(sorted((i, j, k)))
+                        for i in range(1, n+1) for j in range(1, m+1)
+                        for k in range(m+1) if (i+j+k) % 2 == phase}
+            self.assertEqual(actual, expected)
+
+    def test_tetra_grid_keeps_full_orbits(self):
+        orbits, degree = ml.start('tetra', 11, 11, 0)
+        self.assertEqual(sum(o.size for o in orbits), 4176)
+        self.assertEqual(degree, 44)
+
+    def test_three_targets_no_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            out = Path(tmp)
+            results = ml.solve('triangle', 2, 2, 0, out)
+            self.assertEqual([r['target'] for r in results], [8, 9, 10])
+            for r in results:
+                self.assertEqual(r.get('degree', r['target']), r['target'])
+                self.assertLessEqual(r['levels'][-1][1], 250)
+                self.assertTrue(all(x[1] <= 60 for x in r['levels'][:-1]))
+            self.assertEqual({json.loads(p.read_text())['degree'] for p in out.glob('*.json')},
+                             {r['degree'] for r in results if 'degree' in r})
