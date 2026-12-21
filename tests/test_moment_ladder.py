@@ -109,6 +109,7 @@ class MomentLadderTests(unittest.TestCase):
             files = list(Path(tmp).glob('*.json'))
             self.assertEqual(len(files), 1)
             rule = json.loads(files[0].read_text())
+            self.assertTrue(rule['method'].startswith('Absteigende Frequenzsuche. '))
             self.assertIn('descending frequency', rule['method'])
             self.assertAlmostEqual(min_angle(rule), 2.75854, places=4)
 
@@ -140,6 +141,9 @@ class MomentLadderTests(unittest.TestCase):
                 rule = json.loads(next(Path(tmp).glob('*.json')).read_text())
                 self.assertIn('Levenberg-Marquardt', rule['method'])
                 self.assertIn(expected, rule['method'])
+                self.assertEqual(rule['method'].startswith('Reziproke Momentenleiter. '), not opts)
+                self.assertEqual(rule['method'].startswith('Absteigende Frequenzsuche. '),
+                                 opts.get('frequency') is True)
 
     def test_schedule(self):
         for target in range(1, 151):
