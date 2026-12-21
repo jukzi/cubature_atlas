@@ -126,6 +126,21 @@ class MomentLadderTests(unittest.TestCase):
             rule = dict(domain=domain, nodes=[[x]*dim+[1.]])
             self.assertAlmostEqual(min_angle(rule), 90/(dim+1) if simplex else 60)
 
+    def test_rule_solver_descriptions(self):
+        for opts, expected in [
+            ({}, 'reciprocal scaling 1/max(1,p-k)'),
+            (dict(weighted=True), 'exponential scaling'),
+            (dict(weighted=False), 'truncation'),
+            (dict(direct=True), 'direct Levenberg-Marquardt'),
+            (dict(frequency=True), 'descending frequency ladder'),
+            (dict(frequency='ascending'), 'ascending frequency ladder'),
+        ]:
+            with self.subTest(opts=opts), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+                ml.solve('triangle', 3, None, None, Path(tmp), 4, **opts)
+                rule = json.loads(next(Path(tmp).glob('*.json')).read_text())
+                self.assertIn('Levenberg-Marquardt', rule['method'])
+                self.assertIn(expected, rule['method'])
+
     def test_schedule(self):
         for target in range(1, 151):
             expected = [k for k in range(1, target) if k % 2 == 0]

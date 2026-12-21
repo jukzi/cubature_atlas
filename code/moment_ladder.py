@@ -199,6 +199,28 @@ def stage(sb, orbits, q, steps, buffer=0.):
     return q, it + 1
 
 
+def describe_method(layout, target, flag):
+    """Describe the solver independently of the replay command."""
+    lm = 'Levenberg-Marquardt'
+    if flag in ('--frequency', '--frequency-ascending'):
+        order = 'descending' if flag == '--frequency' else 'ascending'
+        solver = (f'{order} frequency ladder with symmetry-averaged Chebyshev displacement fields. '
+                  f'Reduced {lm} optimizes the mode coefficients and orbit weights, '
+                  'then all free coordinates and weights at full rank')
+    elif flag == '--direct':
+        solver = f'direct {lm} with geodesic acceleration at the target degree'
+    else:
+        weighting = {
+            '--reciprocal': 'reciprocal scaling 1/max(1,p-k)',
+            '--weighted': 'exponential scaling 2^min(0,k-p)',
+            '--unweighted': 'truncation to degrees p <= k',
+        }[flag]
+        solver = (f'moment ladder using {lm} with geodesic acceleration and square-root orbit weights. '
+                  f'At stage k, degree-p moment residuals and derivatives use {weighting}. '
+                  'The final stage uses all target moments without scaling')
+    return f'Full symmetry, {layout}, target degree {target}. The solver uses {solver}.'
+
+
 def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weighted='reciprocal', frequency=False):
     if direct and frequency:
         raise ValueError('Choose one solver')
@@ -254,26 +276,19 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
             layout = (f'{n} equally spaced angular layers, normalized squared sines'
                       if m is None else f'angular lattice {n} x {m}, phase {parity}')
             cmd = f'OPENBLAS_NUM_THREADS=1 python {script} {domain} {n}{options} --degree {target} --out results'
-            method = 'direct geodesic LM' if direct else 'geodesic LM moment ladder'
             if frequency:
-                ascending = frequency == 'ascending'
-                cmd += ' --frequency-ascending' if ascending else ' --frequency'
-                order = 'ascending' if ascending else 'descending'
-                method = f'{order} frequency ladder, Chebyshev displacement fields and reduced LM through full rank'
+                flag = '--frequency-ascending' if frequency == 'ascending' else '--frequency'
             elif direct:
-                cmd += ' --direct'
+                flag = '--direct'
             elif weighted == 'reciprocal':
-                cmd += ' --reciprocal'
-                method += ' with degree weights 1/max(1,p-k)'
-            elif weighted:
-                cmd += ' --weighted'
-                method += ' with degree weights 2^min(0,k-p)'
+                flag = '--reciprocal'
             else:
-                cmd += ' --unweighted'
+                flag = '--weighted' if weighted else '--unweighted'
+            cmd += ' ' + flag
             write_rule(out/(rid+'.json'), dict(id=rid, family='fully_symmetric', domain=domain,
                 dimension=sb.dimension, degree=d, points=count, quality='PI', origin='found',
                 author='OpenAI Codex (AI-assisted)', status='numerical',
-                method=f'Full symmetry, {layout}, {method} through degree {d}.',
+                method=describe_method(layout, d, flag),
                 reproduce=dict(script=script, seed=None, command=cmd), residual_reported=float(err),
                 nodes=sol.nodes.tolist(), weights=weights.tolist()))
     record['target'] = target
@@ -335,7 +350,7 @@ if __name__ == '__main__':
     parser.add_argument('--degree', type=int)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--reciprocal', dest='weighted', action='store_const', const='reciprocal',
-                       help='default: include higher moments with weight 1/max(1,p-k)')
+                       help='default moment ladder: scale degree-p residuals and derivatives by 1/max(1,p-k) at stage k')
     modes.add_argument('--weighted', action='store_true', help='include higher moments with weight 2^min(0,k-p)')
     modes.add_argument('--both', action='store_true', help='keep the larger minimum face angle from both ladders')
     modes.add_argument('--frequency', action='store_true', help='descending frequency ladder')
