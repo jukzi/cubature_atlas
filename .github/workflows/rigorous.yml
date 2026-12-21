@@ -39,18 +39,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          # A pull_request checkout is the test merge; its first parent is the base.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-3.12-numpy-scipy
+          restore-keys: |
+            ${{ runner.os }}-pip-3.12-
       - run: pip install numpy scipy
       - name: Changed rules (pull request)
         id: pr_changes
         if: github.event_name == 'pull_request'
         run: |
-          if git diff --quiet origin/${{ github.base_ref }} -- tools/verify_rigorous.py tools/atlas_symmetry.py tools/rule_io.py; then
+          if git diff --quiet HEAD^1 HEAD -- tools/verify_rigorous.py tools/atlas_symmetry.py tools/rule_io.py; then
             python tools/prepare_pr_rules.py \
-              --base origin/${{ github.base_ref }} \
+              --base HEAD^1 \
               --jobs 0 \
               --report interval_proofs.json \
               --summary "$GITHUB_STEP_SUMMARY" \
