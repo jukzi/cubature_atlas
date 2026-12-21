@@ -2,6 +2,8 @@
 
 The programs that produced the rules and checked them numerically, as published on the original atlas page. Their floating-point Newton–Kantorovich test is a numerical check, not a proof; the proofs come from `tools/verify_rigorous.py`. They need numpy and scipy.
 
+The simplex symmetry projection in `cubature_generic.py` batches complete polynomial degrees and evaluates the same probe points in chunks. This reduces peak memory during basis construction without discarding nodes or moments.
+
 | File | Purpose |
 |---|---|
 | `moment_ladder.py` | Fully symmetric angular starts for triangle, square, tetrahedron and cube. Run `OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 11 --out results`. Select one start with `--m 11 --parity 0`, set a total degree with `--degree 34`, or compare a direct solve with `--direct`. The output logs degree, iterations, residual norm, boundary margin and candidate acceptance per level. Each start saves its highest successful numerical rule after checking all monomials. |

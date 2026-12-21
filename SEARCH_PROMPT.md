@@ -56,6 +56,7 @@ For eligible rules, CI runs `tools/minimize_l2.py` before the interval proof. Th
 
 ### What worked in every domain (reuse, do not rediscover)
 
+- For large tetrahedron searches, measure basis construction separately from the solve. At degree 100 a full Reynolds table would require 176851 × 5167 doubles (6.81 GiB). The generic solver now accumulates groups of complete degrees before each block SVD.
 - Moment continuation (`code/moment_ladder.py`). Hold the orbit structure fixed and carry coordinates and square-root weights through increasing total degrees. At triangle n = m = 11, parity 0, the 708-node start reached degree 34 through 9, 17, 33 and 34. With one OpenBLAS thread the smallest barycentric coordinate was about 5.55e-4. The same damped solver with `--direct` also reached degree 34, with a margin of 1.44e-7. The earlier undamped search failed on the boundary. The gain in degree cannot be attributed to continuation alone.
 - On the cube the bounded angular subsets in this sweep (n = 2 through 50, up to nine positive levels per axis) gave no improvement over the fully symmetric family at 245d942b. Even degree 37 with 3,392 nodes was already covered. Try changing the orbit selection before repeating the sweep.
 

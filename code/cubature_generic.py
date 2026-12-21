@@ -1418,20 +1418,37 @@ class SymmetricBasis:
             )
             remaining -= probe_points[:, axis]
 
-        reynolds_avg = np.zeros((base_basis.num_basis, num_probes), dtype=float)
-        for transform in group_transforms:
-            transformed = probe_points @ transform.linear.T + transform.translation[None, :]
-            reynolds_avg += base_basis.evaluate_values(transformed)
-        reynolds_avg /= float(self.group_order)
+        def degree_averages():
+            # Group whole degrees to keep the SVD inputs and summation order intact.
+            start = 0
+            while start < len(blocks):
+                stop = start + 1
+                count = len(blocks[start])
+                while stop < len(blocks) and (count + len(blocks[stop])) * num_probes <= POINT_CHUNK_ENTRIES:
+                    count += len(blocks[stop])
+                    stop += 1
+                rows = np.concatenate(blocks[start:stop])
+                gather = base_basis._gather(rows)
+                avg = np.zeros((count, num_probes), dtype=float)
+                batch = max(1, POINT_CHUNK_ENTRIES // count)
+                for transform in group_transforms:
+                    transformed = probe_points @ transform.linear.T + transform.translation[None, :]
+                    for offset in range(0, num_probes, batch):
+                        chunk = slice(offset, offset + batch)
+                        tables = base_basis._value_tables(transformed[chunk])
+                        avg[:, chunk] += base_basis._values_block(tables, gather)
+                avg /= float(self.group_order)
+                first = 0
+                for cols in blocks[start:stop]:
+                    yield cols, avg[first:first + len(cols)]
+                    first += len(cols)
+                start = stop
 
         row_indices = []
         col_indices = []
         data_values = []
         row_cursor = 0
-        for block_cols in blocks:
-            if not block_cols:
-                continue
-            sub_avg = reynolds_avg[block_cols, :]
+        for block_cols, sub_avg in degree_averages():
             left_singular, singular_values, _ = np.linalg.svd(
                 sub_avg, full_matrices=False
             )
