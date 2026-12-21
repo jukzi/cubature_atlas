@@ -97,13 +97,17 @@ class MomentLadderTests(unittest.TestCase):
             stages = result['frequency']
             self.assertEqual([h['rank'] for h in stages], [16, 31, 43, 45])
             self.assertEqual([h['lower'] for h in stages], [16, 15, 14, 13])
+            self.assertTrue(all(h['nonpositive_nodes'] == 0 for h in stages))
+            result = ml.solve('cube', 7, None, 1, Path(tmp), 13, frequency=True)
+            stages = result['frequency']
+            self.assertEqual(stages[-1]['rank'], 21)
             self.assertGreater(stages[-1]['iterations'], 30)
             self.assertLess(stages[-1]['residual'], .01)
 
     def test_paired_angular_selection(self):
         from ladder_selection import min_angle
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
-            result = ml.solve('triangle', 16, None, None, Path(tmp), 26, both=True)
+            result = ml.solve('cube', 5, None, 0, Path(tmp), 7, both=True)
             self.assertEqual(result['solver'], 'frequency')
             self.assertGreater(result['angle'], result['angles']['moment'])
             files = list(Path(tmp).glob('*.json'))
@@ -111,7 +115,7 @@ class MomentLadderTests(unittest.TestCase):
             rule = json.loads(files[0].read_text())
             self.assertTrue(rule['method'].startswith('Absteigende Frequenzsuche. '))
             self.assertIn('descending frequency', rule['method'])
-            self.assertAlmostEqual(min_angle(rule), 2.75854, places=4)
+            self.assertAlmostEqual(min_angle(rule), 20.16314, places=4)
 
     def test_full_rank_recovery(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
@@ -192,6 +196,32 @@ class MomentLadderTests(unittest.TestCase):
                 self.assertGreater(ml.z(domain, degree + 1), count)
         self.assertEqual(ml.target_degree('triangle', 708), 63)
         self.assertEqual(ml.target_degree('square', 2665), 125)
+
+    def test_cube_phase_closure(self):
+        from itertools import product
+        for n in range(1, 11, 2):
+            for phase in range(min(n, 2)):
+                orbits, _ = ml.start('cube', n, None, phase)
+                x, *_ = ml.cg.decode_orbit_representatives(orbits, ml.cg.pack_orbit_parameters(orbits))
+                group = ml.cg.build_symmetry_group('cube', 3, 'full')
+                angles = np.arcsin(np.vstack([x @ g.linear.T for g in group]))
+                indices = np.rint(angles*n/np.pi).astype(int)
+                expected = {t for t in product(range(-(n//2), n//2+1), repeat=3)
+                            if len({v % 2 for v in t}) == phase+1}
+                self.assertEqual(set(map(tuple, indices)), expected)
+                self.assertEqual(sum(o.size for o in orbits), len(expected))
+        for args in [(1, 1), (4, 0)]:
+            with self.assertRaises(ValueError):
+                ml.odd_cube_grid(*args)
+
+    def test_signed_root_frequency(self):
+        from frequency_search import solve_frequency
+        orbits, _ = ml.start('cube', 1, None, 0)
+        for descending in (False, True):
+            q, _, history = solve_frequency(ml.basis('cube', 1), orbits, np.array([-0.5]), descending)
+            self.assertAlmostEqual(q[0], -1.)
+            self.assertEqual(history[-1]['nonpositive_nodes'], 0)
+            self.assertLess(history[-1]['residual'], 1e-12)
 
     def test_all_cube_levels_without_rotation(self):
         n, m = 11, 12

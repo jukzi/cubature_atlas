@@ -44,8 +44,8 @@ def _directions(x, orbits, simplex, k, lower=0):
 
 
 def solve_frequency(sb, orbits, params, descending=True):
-    """Keep weights linear during optimization and reject nonpositive results."""
-    x, w, _, sizes = cg.decode_orbit_representatives(orbits, params)
+    """Optimize signed roots, using squared weights in every trial."""
+    x, _, w, sizes = cg.decode_orbit_representatives(orbits, params)
     dim = sb.dimension
     simplex = sb.domain == 'simplex'
     eye = np.eye(dim)
@@ -55,7 +55,8 @@ def solve_frequency(sb, orbits, params, descending=True):
     dof = sum(o.spatial_dof for o in orbits)
     history = []
 
-    def evaluate(points, weights, jac=False):
+    def evaluate(points, roots, jac=False):
+        weights = roots**2
         a = np.maximum(points @ normals.T - offset, 0)/tau
         with np.errstate(over='ignore'):
             h = np.expm1(a)
@@ -69,7 +70,7 @@ def solve_frequency(sb, orbits, params, descending=True):
         cost = r@r/2 + 25*tau**2*(sizes @ (h-a).sum(1))
         if not jac:
             return cost, r
-        j = np.c_[np.einsum('dmn,ndk,n->mk', grads, directions, sizes*weights), values*sizes]
+        j = np.c_[np.einsum('dmn,ndk,n->mk', grads, directions, sizes*weights), values*(2*sizes*roots)]
         grad, mat = j.T @ r, j.T @ j
         grad[:rank] += 25*tau*face.T @ (h*sizes[:, None]).ravel()
         curvature = ((a > 0)*(1+h)*sizes[:, None]).reshape(-1, 1)
@@ -101,10 +102,10 @@ def solve_frequency(sb, orbits, params, descending=True):
             diag[diag == 0] = 1e-12*diag.max()
             for _ in range(12):
                 step = cho_solve(cho_factor(mat + lam*np.diag(diag)), -grad)
-                trial, weights = x + directions @ step[:rank], w + step[rank:]
-                new_cost, _ = evaluate(trial, weights)
+                trial, trial_roots = x + directions @ step[:rank], w + step[rank:]
+                new_cost, _ = evaluate(trial, trial_roots)
                 if new_cost < cost:
-                    x, w = trial, weights
+                    x, w = trial, trial_roots
                     lam = max(lam/3, 1e-13)
                     break
                 lam = min(5*lam, 1e10)
@@ -114,7 +115,7 @@ def solve_frequency(sb, orbits, params, descending=True):
                 break
         err = float(np.linalg.norm(evaluate(x, w)[1]))
         history.append(dict(K=k, lower=lower, reused_full_basis=reused, rank=rank, iterations=it+1, residual=err,
-                            nonpositive_nodes=int(sizes[w <= 0].sum())))
+                            nonpositive_nodes=int(sizes[w**2 <= 0].sum())))
         if rank == dof:
             break
         if descending:
@@ -122,9 +123,8 @@ def solve_frequency(sb, orbits, params, descending=True):
         else:
             k *= 2
 
-    if np.any(w <= 0):
+    if np.any(w**2 <= 0):
         return None, x, history
-    # Return to the shared solver's square-root weight representation.
-    q = np.concatenate([np.r_[o.subspace_basis.T @ (v-o.subspace_origin), np.sqrt(weight)]
-                        for o, v, weight in zip(orbits, x, w)])
+    q = np.concatenate([np.r_[o.subspace_basis.T @ (v-o.subspace_origin), root]
+                        for o, v, root in zip(orbits, x, w)])
     return q, x, history
