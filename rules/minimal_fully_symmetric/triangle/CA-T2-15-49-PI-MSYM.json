@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit removal from CA-T2-15-55-PI-SYM (55 -> 49 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Reziproke Momentenleiter. Full symmetry, 10 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder with degree weights 1/max(1,p-k) through degree 15.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 10 --degree 15 --out results --reciprocal && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/triangle/CA-T2-15-55-PI-SYM.json --degree 15 --out results --order size --seed 0"},
  "residual_reported": 1.3877787807814457e-17,
