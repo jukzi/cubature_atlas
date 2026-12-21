@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-66-820-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-66-820-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 66,
+ "points": 820,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "c988d9b0a77fce7c",
+ "stored": {
+  "res_bound": 4.7868681683318195e-14,
+  "res_ok": true,
+  "margin_exact": 0.0008433718387496216,
+  "minw_exact": 8.63935447121905e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3593099380927798e-16,
+  "kratio": 0.6666677980503928,
+  "mode": "sym6",
+  "equations": 544,
+  "unknowns": 567,
+  "dist": 7.957246784219665e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 7.77,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-53-528-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-53-528-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 53,
+ "points": 528,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "1e4d728561ed3f37",
+ "stored": {
+  "res_bound": 2.862228220070649e-14,
+  "res_ok": true,
+  "margin_exact": 9.999999048918306e-08,
+  "minw_exact": 1.9716261945856914e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4049105664449137e-16,
+  "kratio": 0.6666666745844863,
+  "mode": "sym6",
+  "equations": 357,
+  "unknowns": 368,
+  "dist": 9.077795342172353e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 3.37,
+ "ok_stored": true,
+ "ok_exist": true
+}

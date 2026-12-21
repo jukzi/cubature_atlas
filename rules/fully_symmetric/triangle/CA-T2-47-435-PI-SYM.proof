@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-47-435-PI-SYM",
+ "file": "rules/fully_symmetric/triangle/CA-T2-47-435-PI-SYM.json",
+ "domain": "triangle",
+ "degree": 47,
+ "points": 435,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "c84b7b49be1d4b04",
+ "stored": {
+  "res_bound": 2.4447455915994388e-14,
+  "res_ok": true,
+  "margin_exact": 0.00145665668758982,
+  "minw_exact": 3.6346918867261576e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9994894427501205e-16,
+  "kratio": 0.6666666795463938,
+  "mode": "sym6",
+  "equations": 288,
+  "unknowns": 305,
+  "dist": 5.3486133696334535e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 2.1,
+ "ok_stored": true,
+ "ok_exist": true
+}
