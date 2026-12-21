@@ -69,6 +69,17 @@ class MomentLadderTests(unittest.TestCase):
             self.assertEqual(result['degree'], 24)
             self.assertLess(result['error'], 1e-11)
 
+    def test_free_six(self):
+        orbits, _ = ml.start('triangle', 16, free_six=True)
+        self.assertEqual(len(orbits), 27)
+        self.assertTrue(all(o.size == 6 and o.spatial_dof == 2 for o in orbits))
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            result = ml.solve('triangle', 16, None, None, Path(tmp), 27,
+                              weighted='reciprocal', free_six=True)
+            self.assertEqual(result['degree'], 27)
+            self.assertEqual(result['nodes'], 162)
+            self.assertLess(result['error'], 1e-11)
+
     def test_schedule(self):
         for target in range(1, 151):
             expected = [k for k in range(1, target) if k % 2 == 0]
