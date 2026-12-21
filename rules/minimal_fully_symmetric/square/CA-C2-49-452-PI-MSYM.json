@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit removal from CA-C2-49-480-PI-SYM (480 -> 452 nodes in 4 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Reziproke Momentenleiter. Full symmetry, angular lattice 15 x 16, phase 0, target degree 49. The moment ladder uses Levenberg-Marquardt with geodesic acceleration and square-root orbit weights. At stage k, degree-p moment residuals and derivatives use reciprocal scaling 1/max(1,p-k). The final stage uses all target moments without scaling.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 15 --m 16 --parity 0 --degree 49 --out results --reciprocal && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/square/CA-C2-49-480-PI-SYM.json --degree 49 --out results --order efficiency --seed 0"},
  "residual_reported": 1.6653345369377348e-16,
