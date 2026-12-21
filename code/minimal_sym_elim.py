@@ -809,11 +809,33 @@ def build_rule_dict(
     rid = make_rule_id(domain, degree, pts, tag)
     start_id = start_rule.get("id", "unknown")
     start_pts = int(start_rule["points"])
-    method = (
+    new_method = (
         f"Full-symmetry orbit removal from {start_id} ({start_pts} -> {pts} nodes "
         f"in {len(history)} step(s)) using nullspace-ranked orbit deletion and "
         f"geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py)."
     )
+    old_method = (start_rule.get("method") or "").strip()
+    if old_method:
+        method = f"{new_method} {old_method}"
+    else:
+        method = new_method
+    old_repro = start_rule.get("reproduce")
+    old_cmd = ""
+    old_seed = None
+    if isinstance(old_repro, dict):
+        old_cmd = (old_repro.get("command") or "").strip()
+        old_seed = old_repro.get("seed")
+    if old_cmd:
+        full_command = f"{old_cmd} && {command}"
+    else:
+        full_command = command
+    if old_seed is not None:
+        if isinstance(old_seed, list):
+            combined_seed = list(old_seed) + [seed]
+        else:
+            combined_seed = [old_seed, seed]
+    else:
+        combined_seed = seed
     return {
         "id": rid,
         "family": family,
@@ -829,8 +851,8 @@ def build_rule_dict(
         "method": method,
         "reproduce": {
             "script": "code/minimal_sym_elim.py",
-            "seed": seed,
-            "command": command,
+            "seed": combined_seed,
+            "command": full_command,
         },
         "residual_reported": metrics["monom_res"],
         "nodes": metrics["nodes"].tolist(),
