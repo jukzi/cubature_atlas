@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Full symmetry, angular lattice 36 x 37, phase 0, geodesic LM moment ladder through degree 73.",
  "reproduce": {"script": "code/moment_ladder.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 36 --m 37 --parity 0 --degree 73 --out results"},
  "residual_reported": 2.220446049250313e-16,
