@@ -3644,7 +3644,7 @@ def evaluate_boundary_penalty(
 
 
 def polish_minimum_norm_gauss_newton(
-    sym_basis, orbits, param_vector, max_steps=5, require_interior=False
+    sym_basis, orbits, param_vector, max_steps=5, require_interior=False, wall=None
 ):
     """Minimum-norm Gauss-Newton polish in (subspace_coords, weight) to machine floor."""
     residual = evaluate_moment_residual(sym_basis, orbits, param_vector)
@@ -3701,12 +3701,18 @@ def polish_minimum_norm_gauss_newton(
         if not step_valid:
             break
 
+        if wall is not None:
+            trial_params = wall.project(trial_params, orbits)
         trial_reps, _, _, _ = decode_orbit_representatives(orbits, trial_params)
         if require_interior and sym_basis.base_basis.boundary_distance(trial_reps) <= 1e-8:
             break
 
         trial_residual = evaluate_moment_residual(sym_basis, orbits, trial_params)
         trial_norm = float(np.linalg.norm(trial_residual))
+        if wall is not None:
+            old_cost = current_norm**2/2 + wall.penalty(orbits, params)[0]
+            if trial_norm**2/2 + wall.penalty(orbits, trial_params)[0] >= old_cost:
+                break
         if not math.isfinite(trial_norm) or trial_norm >= current_norm:
             break
 
