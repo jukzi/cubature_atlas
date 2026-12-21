@@ -94,3 +94,8 @@ At fixed nodes the moment equations are linear in the weights. With `--weights v
 The solver is sensitive to rounding: a change of the evaluation order at the level of 1e-16 can turn a converging start into a failing one (and the other way round). Changes that only make it faster must therefore give bitwise identical results (same log, same rule files); check this on a few cells before and after the change. Most of the time at high degree goes into the number of LM runs of the ladder (every N, every group, 12 to 16 starts) and into the O(M_G^3) linear algebra of each step; `--single-start` needs one start per group.
 
 The rule files in `rules/` are the authoritative data. The build (`tools/build_atlas.py`) checks them independently of this code.
+
+### Body-centered cube starts
+
+Run `OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py cube 4 --m 4 --o 5 --both --out results`.
+Supplying `--o` selects this layout without parity. Each axis has r = n, m (default n), or o corner rows at (2i+1−r)π/(2r), i = 0,…,r−1. Add the midpoint of each elementary cell before mapping angles through sine. Equal counts give a finite BCC patch. Unequal counts give rectangular cells. The solver takes the union of axis permutations, so 4×4×5 grows from 116 to 348 nodes. Target selection uses this expanded count.

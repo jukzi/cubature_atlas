@@ -13,6 +13,22 @@ import moment_ladder as ml
 
 
 class MomentLadderTests(unittest.TestCase):
+    def test_body_centered_cube(self):
+        from itertools import permutations
+        for rows, count in [((4,4,4),91), ((4,4,5),348), ((4,5,5),444), ((5,5,5),189)]:
+            n, m, o = rows
+            corners, centers = ml.cube_bcc_angles(*rows)
+            self.assertEqual(len(corners), n*m*o)
+            grid = corners.reshape(n,m,o,3)
+            np.testing.assert_allclose(centers, ((grid[:-1,:-1,:-1]+grid[1:,1:,1:])/2).reshape(-1,3), atol=1e-14)
+            expected = {p for x in np.vstack((corners, centers)).round(10) for p in permutations(x)}
+            orbits, _ = ml.start('cube', n, m, o=o)
+            self.assertEqual(sum(q.size for q in orbits), count)
+            x, *_ = ml.cg.decode_orbit_representatives(orbits, ml.cg.pack_orbit_parameters(orbits))
+            group = ml.cg.build_symmetry_group('cube', 3, 'full')
+            actual = np.arcsin(np.vstack([x @ g.linear.T for g in group]))
+            self.assertEqual(set(map(tuple, actual.round(10))), expected)
+
     def test_simplex_layers(self):
         from itertools import permutations
         from math import comb

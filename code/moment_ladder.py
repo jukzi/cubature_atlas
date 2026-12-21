@@ -1,7 +1,7 @@
 """Fully symmetric moment continuation on staggered angular grids.
 
 Run with OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 2 --out /tmp/ladder
-The row count n is independent of the total polynomial degree. Box grids use m = n or n+1
+The row count n is independent of the total polynomial degree. Cube --o selects a body-centered angular grid. Legacy box grids use m = n or n+1
 and one of two row parities. All grids use full symmetry without a preliminary rotation. The default ladder uses reciprocal degree weights.
 Use --direct or --frequency to compare alternative solvers.
 """
@@ -77,6 +77,16 @@ def tetra_grid(n, m, phase):
     yield from pool[np.sort(ids), :3]
 
 
+def cube_bcc_angles(n, m, o):
+    """Corner rows and cell centers in radians, before symmetry closure."""
+    from itertools import product
+    if min(n, m, o) < 2:
+        raise ValueError("Body-centered starts require at least two rows per axis")
+    return tuple(np.array(list(product(*[
+        np.arange(offset - r, r, 2) * (np.pi / (2 * r)) for r in (n, m, o)
+    ]))) for offset in (1, 2))
+
+
 def cube_grid(n, m, parity):
     """Use every transverse row and every depth of the specified parity."""
     triples = {tuple(sorted((i, j, k)))
@@ -98,13 +108,19 @@ def target_degree(domain, nodes):
     return degree
 
 
-def start(domain, n, m=None, parity=None):
+def start(domain, n, m=None, parity=None, o=None):
     kind, dim = DOMAINS[domain]
     simplex = kind == "T"
     group = cg.build_symmetry_group("simplex" if simplex else "cube", int(dim), "full")
     grid = dict(triangle=triangle_grid, square=square_grid, cube=cube_grid, tetra=tetra_grid)
     structured = simplex and m is None and parity is None
-    if structured:
+    if o is not None:
+        if domain != "cube" or parity is not None:
+            raise ValueError("--o requires cube without parity")
+        angles = np.vstack(cube_bcc_angles(n, n if m is None else m, o))
+        # One representative per signed permutation, including shared levels.
+        points = np.sin(np.unique(np.sort(np.abs(angles), axis=1).round(14), axis=0))
+    elif structured:
         points = simplex_grid(n, int(dim))
     else:
         points = grid[domain](n, m, parity)
@@ -223,14 +239,14 @@ def describe_method(layout, target, flag):
     return f'{prefix}Full symmetry, {layout}, target degree {target}. {solver}.'
 
 
-def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weighted='reciprocal', frequency=False):
+def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weighted='reciprocal', frequency=False, o=None):
     if direct and frequency:
         raise ValueError('Choose one solver')
     if direct or frequency:
         weighted = False
     q = cg.pack_orbit_parameters(orbits)
     count = sum(o.size for o in orbits)
-    record = dict(domain=domain, n=n, m=m, parity=parity, nodes=count, levels=[])
+    record = dict(domain=domain, n=n, m=m, parity=parity, **({"o": o} if o is not None else {}), nodes=count, levels=[])
     if frequency:
         from frequency_search import solve_frequency
         d = target
@@ -277,6 +293,9 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
             options = '' if m is None else f' --m {m} --parity {parity}'
             layout = (f'{n} equally spaced angular layers, normalized squared sines'
                       if m is None else f'angular lattice {n} x {m}, phase {parity}')
+            if o is not None:
+                options = f' --m {m} --o {o}'
+                layout = f'body-centered angular grid {n} x {m} x {o} with axis permutations'
             cmd = f'OPENBLAS_NUM_THREADS=1 python {script} {domain} {n}{options} --degree {target} --out results'
             if frequency:
                 flag = '--frequency-ascending' if frequency == 'ascending' else '--frequency'
@@ -298,10 +317,10 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
     return record
 
 
-def paired_target(domain, n, m, parity, out, orbits, target):
+def paired_target(domain, n, m, parity, out, orbits, target, o=None):
     """Run both methods independently and write only the best PI rule."""
     from ladder_selection import min_angle, improves
-    result = dict(domain=domain, n=n, m=m, parity=parity, target=target,
+    result = dict(domain=domain, n=n, m=m, parity=parity, **({"o": o} if o is not None else {}), target=target,
                   nodes=sum(o.size for o in orbits), angles={})
     with tempfile.TemporaryDirectory() as tmp:
         winner = None
@@ -309,7 +328,7 @@ def paired_target(domain, n, m, parity, out, orbits, target):
             folder = Path(tmp)/method
             folder.mkdir()
             trial = solve_target(domain, n, m, parity, folder, orbits, target,
-                                 frequency=method == 'frequency')
+                                 frequency=method == 'frequency', o=o)
             if trial.get('degree') != target:
                 continue
             path = next(folder.glob('*.json'))
@@ -324,13 +343,15 @@ def paired_target(domain, n, m, parity, out, orbits, target):
     return result
 
 
-def solve(domain, n, m, parity, out, target=None, direct=False, weighted='reciprocal', frequency=False, both=False):
+def solve(domain, n, m, parity, out, target=None, direct=False, weighted='reciprocal', frequency=False, both=False, o=None):
     """Try increasing degrees from the same grid until the first missed target."""
-    orbits, center = start(domain, n, m, parity)
+    if o is not None and m is None:
+        m = n
+    orbits, center = start(domain, n, m, parity, o=o)
     def attempt(degree):
         if both:
-            return paired_target(domain, n, m, parity, out, orbits, degree)
-        return solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted, frequency)
+            return paired_target(domain, n, m, parity, out, orbits, degree, o=o)
+        return solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted, frequency, o=o)
 
     if target is not None:
         return attempt(target)
@@ -347,6 +368,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('domain', choices=DOMAINS)
     parser.add_argument('n', type=int)
+    parser.add_argument('--o', type=int, help='cube body-centered start with n, m (default n), o corner rows')
     parser.add_argument('--m', type=int)
     parser.add_argument('--parity', type=int, choices=[0,1])
     parser.add_argument('--degree', type=int)
@@ -363,11 +385,20 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     parser.set_defaults(weighted='reciprocal')
     args = parser.parse_args()
-    if args.n < 2 or (args.m is not None and args.m not in (args.n, args.n+1)):
+    if args.o is not None:
+        if args.domain != 'cube' or args.parity is not None or min(args.n, args.m if args.m is not None else args.n, args.o) < 2:
+            parser.error('use cube with n, m, o >= 2 and no parity')
+    elif args.n < 2 or (args.m is not None and args.m not in (args.n, args.n+1)):
         parser.error('use n >= 2 and m = n or n+1')
     if args.degree is not None and args.degree < 1:
         parser.error('degree must be positive')
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.o is not None:
+        m = args.n if args.m is None else args.m
+        dest = args.out / f"cube-bcc-{args.n}-{m}-{args.o}"
+        dest.mkdir(exist_ok=True)
+        solve('cube', args.n, m, None, dest, args.degree, args.direct, args.weighted, args.frequency, args.both, o=args.o)
+        raise SystemExit(0)
     if args.domain in ('triangle', 'tetra'):
         if args.m is None and args.parity is None:
             solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted, args.frequency, args.both)
