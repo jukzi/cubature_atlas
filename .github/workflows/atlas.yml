@@ -14,31 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  pending-proofs:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    outputs:
-      pending: ${{ steps.check.outputs.pending }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          # A pull_request checkout is the test merge; its first parent is the base.
-          fetch-depth: 2
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check for rules awaiting interval proofs
-        id: check
-        run: |
-          out=$(python tools/prepare_pr_rules.py --base HEAD^1 --check-pending)
-          echo "$out" >> "$GITHUB_OUTPUT"
-          if [ "$out" = "pending=true" ]; then
-            echo "Skipping site preview until Interval proofs minimises the proposed rule(s) and commits their .proof file(s)." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
   build:
-    needs: pending-proofs
-    if: ${{ !cancelled() && (needs.pending-proofs.result == 'skipped' || (needs.pending-proofs.result == 'success' && needs.pending-proofs.outputs.pending != 'true')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,28 +24,45 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check for rules awaiting interval proofs
+        id: pending
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          out=$(python tools/prepare_pr_rules.py --base HEAD^1 --check-pending)
+          echo "$out" >> "$GITHUB_OUTPUT"
+          if [ "$out" = "pending=true" ]; then
+            echo "Skipping site preview until Interval proofs minimises the proposed rule(s) and commits their .proof file(s)." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Detect changed rule files
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
         id: rules
         run: |
           paths=$(git diff --name-only --no-renames --diff-filter=AM HEAD^1 HEAD -- ':(glob)rules/*/*/*.json')
           if [ -n "$paths" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-      - run: pip install numpy
+      - uses: actions/cache@v4
+        if: steps.pending.outputs.pending != 'true'
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-3.12-numpy${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}
+          restore-keys: |
+            ${{ runner.os }}-pip-3.12-
+      - if: steps.pending.outputs.pending != 'true'
+        run: pip install numpy
       - name: Build full website
         if: github.event_name != 'pull_request'
         run: python -u tools/build_atlas.py --site-only
       - name: Build preview website
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
         run: python -u tools/build_atlas.py --site-only --preview
       - name: Render new or changed rules
-        if: steps.rules.outputs.changed == 'true'
+        if: steps.pending.outputs.pending != 'true' && steps.rules.outputs.changed == 'true'
         run: |
           pip install matplotlib
           python tools/render_pr_rules.py --base HEAD^1 --out site/rule-images
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
         with:
           name: site-preview
           path: site
