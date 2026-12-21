@@ -14,9 +14,15 @@ import moment_ladder as ml
 
 class MomentLadderTests(unittest.TestCase):
     def test_schedule(self):
-        for target, expected in [(3, [3]), (9, [5, 9]), (34, [9, 17, 33, 34]),
-                                 (125, [9, 17, 33, 65, 125])]:
-            self.assertEqual(list(ml.levels(target)), expected)
+        for target in range(1, 151):
+            expected = [k for k in range(1, target) if k % 2 == 0]
+            self.assertEqual(list(ml.levels(target)), expected + [target])
+
+    def test_triangle_141_nodes(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            result = ml.solve('triangle', 5, 5, 0, Path(tmp), 24)
+            self.assertEqual(result['nodes'], 141)
+            self.assertEqual([x[0] for x in result['levels']], list(range(2, 25, 2)))
 
     def test_four_domains(self):
         for domain in ml.DOMAINS:
@@ -32,7 +38,7 @@ class MomentLadderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             out = Path(tmp)
             result = ml.solve('triangle', 11, 11, 0, out, 34)
-            self.assertEqual([x[0] for x in result['levels']], [9, 17, 33, 34])
+            self.assertEqual([x[0] for x in result['levels']], list(range(2, 35, 2)))
             self.assertEqual(result['degree'], 34)
             self.assertLess(result['error'], 1e-11)
             rule = json.loads(next(out.glob('*.json')).read_text())
