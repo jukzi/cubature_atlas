@@ -218,7 +218,9 @@ def describe_method(layout, target, flag):
         solver = (f'The moment ladder uses {lm} with geodesic acceleration and square-root orbit weights. '
                   f'At stage k, degree-p moment residuals and derivatives use {weighting}. '
                   'The final stage uses all target moments without scaling')
-    return f'Full symmetry, {layout}, target degree {target}. {solver[0].upper()}{solver[1:]}.'
+    label = {'--reciprocal': 'Reziproke Momentenleiter', '--frequency': 'Absteigende Frequenzsuche'}
+    prefix = label[flag] + '. ' if flag in label else ''
+    return f'{prefix}Full symmetry, {layout}, target degree {target}. {solver}.'
 
 
 def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weighted='reciprocal', frequency=False):
