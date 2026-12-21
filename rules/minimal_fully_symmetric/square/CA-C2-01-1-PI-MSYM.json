@@ -1,0 +1,19 @@
+{
+ "id": "CA-C2-01-1-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "Gemini (AI-assisted)",
+ "status": "proposed",
+ "method": "Trivial 1-node centroid rule carried over unchanged from CA-C2-01-1-PI-SYM (already minimal). Generic deterministic equilibrium-start solver (domain=cube, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage",
+ "reproduce": {"script": "code/cubature_generic.py", "seed": null, "command": "python code/cubature_generic.py --dim 2 --degree 1 --domain cube --symmetry chiral --points 1"},
+ "residual_reported": 0.0,
+ "nodes": [
+  [0.0, 0.0, 4.0]
+ ]
+}
