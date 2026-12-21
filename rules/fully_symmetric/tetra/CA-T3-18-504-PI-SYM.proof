@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-18-504-PI-SYM",
+ "file": "rules/fully_symmetric/tetra/CA-T3-18-504-PI-SYM.json",
+ "domain": "tetra",
+ "degree": 18,
+ "points": 504,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "51371e3027fe9c6a",
+ "stored": {
+  "res_bound": 9.18172430805392e-15,
+  "res_ok": true,
+  "margin_exact": 9.999938513360895e-08,
+  "minw_exact": 1.7164615441450976e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.699393125706017e-17,
+  "kratio": 0.6666666666983186,
+  "mode": "sym24",
+  "equations": 112,
+  "unknowns": 126,
+  "dist": 3.6454996496910553e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.96,
+ "ok_stored": true,
+ "ok_exist": true
+}
