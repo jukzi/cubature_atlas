@@ -1,8 +1,8 @@
 """Fully symmetric moment continuation on staggered angular grids.
 
 Run with OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 2 --out /tmp/ladder
-The row count n is independent of the total polynomial degree. Box grids use m = n or n+1
-and one of two row parities. All grids use full symmetry without a preliminary rotation. The default ladder uses reciprocal degree weights.
+The row count n is independent of the total polynomial degree. Cube starts use odd n
+and all nonempty phases by default. All grids use full symmetry without a preliminary rotation. The default ladder uses reciprocal degree weights.
 Use --direct or --frequency to compare alternative solvers.
 """
 import argparse
@@ -77,6 +77,16 @@ def tetra_grid(n, m, phase):
     yield from pool[np.sort(ids), :3]
 
 
+def odd_cube_grid(n, parity):
+    """Signed permutations close phase one onto all mixed-parity triples."""
+    from itertools import combinations_with_replacement
+    if n < 1 or n % 2 == 0 or parity not in (0, 1) or (n == 1 and parity == 1):
+        raise ValueError("Expected odd n and a nonempty cube phase")
+    triples = [t for t in combinations_with_replacement(range(n//2 + 1), 3)
+               if len({i % 2 for i in t}) == parity + 1]
+    return np.sin(np.array(triples) * (np.pi / n))
+
+
 def cube_grid(n, m, parity):
     """Use every transverse row and every depth of the specified parity."""
     triples = {tuple(sorted((i, j, k)))
@@ -104,7 +114,9 @@ def start(domain, n, m=None, parity=None):
     group = cg.build_symmetry_group("simplex" if simplex else "cube", int(dim), "full")
     grid = dict(triangle=triangle_grid, square=square_grid, cube=cube_grid, tetra=tetra_grid)
     structured = simplex and m is None and parity is None
-    if structured:
+    if domain == 'cube' and m is None:
+        points = odd_cube_grid(n, parity)
+    elif structured:
         points = simplex_grid(n, int(dim))
     else:
         points = grid[domain](n, m, parity)
@@ -205,7 +217,7 @@ def describe_method(layout, target, flag):
     if flag in ('--frequency', '--frequency-ascending'):
         order = 'descending' if flag == '--frequency' else 'ascending'
         solver = (f'The {order} frequency ladder with symmetry-averaged Chebyshev displacement fields. '
-                  f'Reduced {lm} optimizes the mode coefficients and orbit weights, '
+                  f'Reduced {lm} optimizes the mode coefficients and square-root orbit weights, '
                   'then all free coordinates and weights at full rank')
     elif flag == '--direct':
         solver = f'The direct {lm} with geodesic acceleration at the target degree'
@@ -277,6 +289,9 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
             options = '' if m is None else f' --m {m} --parity {parity}'
             layout = (f'{n} equally spaced angular layers, normalized squared sines'
                       if m is None else f'angular lattice {n} x {m}, phase {parity}')
+            if domain == 'cube' and m is None:
+                options = f' --parity {parity}'
+                layout = f'{n} angular rows per axis including cell centers, body-centered phase {parity} closed under axis permutations'
             cmd = f'OPENBLAS_NUM_THREADS=1 python {script} {domain} {n}{options} --degree {target} --out results'
             if frequency:
                 flag = '--frequency-ascending' if frequency == 'ascending' else '--frequency'
@@ -363,7 +378,11 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     parser.set_defaults(weighted='reciprocal')
     args = parser.parse_args()
-    if args.n < 2 or (args.m is not None and args.m not in (args.n, args.n+1)):
+    odd_cube = args.domain == 'cube' and args.m is None
+    if odd_cube:
+        if args.n < 1 or args.n % 2 == 0 or (args.n == 1 and args.parity == 1):
+            parser.error('cube requires positive odd n and a nonempty phase')
+    elif args.n < 2 or (args.m is not None and args.m not in (args.n, args.n+1)):
         parser.error('use n >= 2 and m = n or n+1')
     if args.degree is not None and args.degree < 1:
         parser.error('degree must be positive')
@@ -374,7 +393,14 @@ if __name__ == '__main__':
             raise SystemExit(0)
         if args.m is None or args.parity is None:
             parser.error("legacy simplex starts require both --m and --parity")
-    for m in [args.m] if args.m else [args.n, args.n+1]:
+    if odd_cube:
+        phases = [args.parity] if args.parity is not None else range(min(2, args.n))
+        for phase in phases:
+            dest = args.out / f"cube-{args.n}-phase-{phase}"
+            dest.mkdir(exist_ok=True)
+            solve('cube', args.n, None, phase, dest, args.degree, args.direct, args.weighted, args.frequency, args.both)
+        raise SystemExit(0)
+    for m in [args.m] if args.m else [args.n]:
         for phase in [args.parity] if args.parity is not None else [0,1]:
             dest = args.out / f"{args.domain}-{args.n}-{m}-{phase}"
             dest.mkdir(exist_ok=True)
