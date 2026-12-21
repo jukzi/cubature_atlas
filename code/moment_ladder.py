@@ -7,6 +7,7 @@ Use --direct or --frequency to compare alternative solvers.
 """
 import argparse
 from angular_barrier import AngularBarrier
+from weight_teleport import WeightBarrier, WeightTeleport
 import copy
 import json
 import math
@@ -168,11 +169,13 @@ def levels(target):
     yield target
 
 
-def stage(sb, orbits, q, steps, wall):
+def stage(sb, orbits, q, steps, wall, teleport=None, barrier=None):
     """Solve LM in moment space via Woodbury with block boundary Hessian."""
     lam = 0.25
     for it in range(steps):
         r, j, _ = cg.evaluate_residual_and_jacobian(sb, orbits, q)
+        if barrier is not None:
+            r, j = barrier.append(q, r, j)
         cost, grad, blocks = wall.penalty(orbits, q)
         cost += 0.5 * (r @ r)
         if cost < 2e-28:
@@ -195,15 +198,21 @@ def stage(sb, orbits, q, steps, wall):
             v = -jt @ cho_solve(factor, r - j @ g / lam) - g / lam
             if retry == 0:
                 curvature = cg.evaluate_directional_second_derivative(sb, orbits, q, v)
+                if len(curvature) < len(r):
+                    curvature = np.pad(curvature, (0, len(r)-len(curvature)))
                 acc = -jt @ cho_solve(factor, curvature)
                 if np.linalg.norm(acc) <= .8*np.linalg.norm(v):
                     v += 0.5*acc
             trial = wall.project(q + v, orbits)
+            if barrier is not None:
+                trial = barrier.project(trial)
             penalty = wall.penalty(orbits, trial)[0]
+            if barrier is not None:
+                penalty += barrier.cost(trial)
             if penalty < cost:
                 rt = cg.evaluate_moment_residual(sb, orbits, trial)
                 if penalty + 0.5*(rt @ rt) < cost:
-                    q = trial
+                    q = trial if teleport is None else teleport.packed(trial)
                     lam = max(lam/3, 1e-13)
                     break
             lam *= 5
@@ -236,20 +245,26 @@ def describe_method(layout, target, flag):
     return f'{prefix}Full symmetry, {layout}, target degree {target}. {solver}.'
 
 
-def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weighted='reciprocal', frequency=False):
+def _attempt(domain, n, m, parity, out, orbits, target, direct=False,
+             weighted='reciprocal', frequency=False, teleport_seed=None):
     if direct and frequency:
         raise ValueError('Choose one solver')
     if direct or frequency:
         weighted = False
     wall = AngularBarrier(domain, n)
+    teleport = None if teleport_seed is None else WeightTeleport(wall, orbits, teleport_seed)
     q = wall.project(cg.pack_orbit_parameters(orbits), orbits)
+    barrier = WeightBarrier(wall, orbits) if teleport is None else None
+    if barrier is not None:
+        q = barrier.project(q)
     count = sum(o.size for o in orbits)
     record = dict(domain=domain, n=n, m=m, parity=parity, nodes=count, levels=[])
     if frequency:
         from frequency_search import solve_frequency
         d = target
         sb = basis(domain, d)
-        q, points, history = solve_frequency(sb, orbits, q, descending=frequency != "ascending", wall=wall)
+        q, points, history = solve_frequency(sb, orbits, q, descending=frequency != "ascending",
+                                             wall=wall, teleport=teleport, barrier=barrier)
         record['frequency'] = history
         margin = float(sb.base_basis.boundary_distance(points))
         err = history[-1]['residual']
@@ -263,12 +278,12 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
         for d in ([target] if direct else levels(target)):
             sb = weighted_basis(domain, target, d, weighted) if weighted else basis(domain, d)
             budget = 60 if d < target else 250
-            q, it = stage(sb, orbits, q, budget, wall)
+            q, it = stage(sb, orbits, q, budget, wall, teleport, barrier)
             err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
             margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
             sol = None
             if err < 1e-10 and margin >= 0:
-                err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=budget - it, require_interior=True, wall=wall)
+                err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=budget - it, require_interior=True, wall=wall, weight_barrier=barrier)
                 margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
                 if err < 1e-12 and margin >= 0:
                     sol = cg._build_solution_if_positive(sb, orbits, q, err, margin, 'PI')
@@ -298,51 +313,97 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
                 flag = '--reciprocal'
             else:
                 flag = '--weighted' if weighted else '--unweighted'
+            method = describe_method(layout, d, flag) + ' Angular barrier at 1/8 row spacing, projected at 1/16.'
             cmd += ' ' + flag
+            if teleport is not None:
+                cmd += f' --weight-teleport always --seed {teleport_seed}'
+                method += (f' Weight teleportation ({teleport.count} orbit resets) below 1/16 of the'
+                           ' theoretical corner weight. Moving orbits get the mean node weight.'
+                           ' Only the center gets a random weight.')
+            else:
+                cmd += ' --weight-teleport off'
+                method += ' Weight barrier below 1/8 of the theoretical corner weight, projected at 1/16.'
             write_rule(out/(rid+'.json'), dict(id=rid, family='fully_symmetric', domain=domain,
                 dimension=sb.dimension, degree=d, points=count, quality='PI', origin='found',
                 author='OpenAI Codex (AI-assisted)', status='numerical',
-                method=describe_method(layout, d, flag) + ' Angular barrier at 1/8 row spacing, projected at 1/16.',
-                reproduce=dict(script=script, seed=None, command=cmd), residual_reported=float(err),
+                method=method,
+                reproduce=dict(script=script, seed=teleport_seed, command=cmd), residual_reported=float(err),
                 nodes=sol.nodes.tolist(), weights=weights.tolist()))
+    if teleport is not None:
+        record.update(teleport_seed=teleport_seed, teleports=teleport.count)
     record['target'] = target
     print(json.dumps(record), flush=True)
     return record
 
 
-def paired_target(domain, n, m, parity, out, orbits, target, trio=False):
-    """Run both methods independently and write only the best PI rule."""
+def _passes(weight_teleport, seed):
+    if seed < 0:
+        raise ValueError('seed must be nonnegative')
+    if weight_teleport not in ('off', 'fallback', 'always'):
+        raise ValueError('unknown weight teleportation mode')
+    if weight_teleport != 'always':
+        yield None
+    if weight_teleport != 'off':
+        yield seed
+
+
+def solve_target(domain, n, m, parity, out, orbits, target, direct=False,
+                 weighted='reciprocal', frequency=False, weight_teleport='fallback', seed=1):
+    """Retry a single solver from the original grid only after a miss."""
+    for attempt_seed in _passes(weight_teleport, seed):
+        result = _attempt(domain, n, m, parity, out, orbits, target,
+                          direct, weighted, frequency, attempt_seed)
+        if result.get('degree') == target:
+            break
+    return result
+
+
+def paired_target(domain, n, m, parity, out, orbits, target, trio=False,
+                  weight_teleport='fallback', seed=1):
+    """Compare all solvers within the first pass that finds a PI rule."""
     from ladder_selection import min_angle, improves
+    methods = ('moment', 'frequency', 'direct') if trio else ('moment', 'frequency')
     result = dict(domain=domain, n=n, m=m, parity=parity, target=target,
                   nodes=sum(o.size for o in orbits), angles={})
     with tempfile.TemporaryDirectory() as tmp:
         winner = None
-        for method in (('moment', 'frequency', 'direct') if trio else ('moment', 'frequency')):
-            folder = Path(tmp)/method
-            folder.mkdir()
-            trial = solve_target(domain, n, m, parity, folder, orbits, target,
-                                 frequency=method == 'frequency', direct=method == 'direct')
-            if trial.get('degree') != target:
-                continue
-            path = next(folder.glob('*.json'))
-            angle = min_angle(json.loads(path.read_text()))
-            result['angles'][method] = angle
-            if angle > 0 and (winner is None or improves(angle, result['angle'])):
-                winner = path
-                result.update(degree=target, solver=method, angle=angle)
-        if winner is not None:
-            shutil.copyfile(winner, out/winner.name)
+        for attempt_seed in _passes(weight_teleport, seed):
+            if attempt_seed is not None:
+                result.update(teleport_seed=attempt_seed, teleports={})
+            for method in methods:
+                folder = Path(tmp)/f'{method}-{attempt_seed}'
+                folder.mkdir()
+                trial = _attempt(domain, n, m, parity, folder, orbits, target,
+                                 frequency=method == 'frequency', direct=method == 'direct',
+                                 teleport_seed=attempt_seed)
+                if attempt_seed is not None:
+                    result['teleports'][method] = trial['teleports']
+                if trial.get('degree') != target:
+                    continue
+                path = next(folder.glob('*.json'))
+                angle = min_angle(json.loads(path.read_text()))
+                result['angles'][method] = angle
+                if angle > 0 and (winner is None or improves(angle, result['angle'])):
+                    winner = path
+                    result.update(degree=target, solver=method, angle=angle)
+            if winner is not None:
+                shutil.copyfile(winner, out/winner.name)
+                break
     print(json.dumps(result), flush=True)
     return result
 
 
-def solve(domain, n, m, parity, out, target=None, direct=False, weighted='reciprocal', frequency=False, both=False):
+def solve(domain, n, m, parity, out, target=None, direct=False, weighted='reciprocal',
+          frequency=False, both=False, weight_teleport='fallback', seed=1):
     """Try all positive targets from d-2 through d+1 independently."""
     orbits, center = start(domain, n, m, parity)
+
     def attempt(degree):
         if both:
-            return paired_target(domain, n, m, parity, out, orbits, degree, trio=both == "trio")
-        return solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted, frequency)
+            return paired_target(domain, n, m, parity, out, orbits, degree, trio=both == "trio",
+                                 weight_teleport=weight_teleport, seed=seed)
+        return solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted,
+                            frequency, weight_teleport, seed)
 
     if target is not None:
         return attempt(target)
@@ -371,9 +432,15 @@ if __name__ == '__main__':
                        const='ascending', help='legacy ascending frequency ladder')
     modes.add_argument('--unweighted', dest='weighted', action='store_false', help='legacy truncated ladder')
     modes.add_argument('--direct', action='store_true', help='skip intermediate degrees for comparison')
+    parser.add_argument('--weight-teleport', choices=('off', 'fallback', 'always'),
+                        default='fallback', help='retry only after all selected solvers miss (default),'
+                        ' disable with off, or enable from the first step with always')
+    parser.add_argument('--seed', type=int, default=1, help='weight teleportation seed (default 1)')
     parser.add_argument('--out', type=Path, required=True)
     parser.set_defaults(weighted='reciprocal')
     args = parser.parse_args()
+    if args.seed < 0:
+        parser.error('seed must be nonnegative')
     odd_cube = args.domain == 'cube' and args.m is None
     if odd_cube:
         if args.n < 1 or args.n % 2 == 0 or (args.n == 1 and args.parity == 1):
@@ -385,7 +452,7 @@ if __name__ == '__main__':
     args.out.mkdir(parents=True, exist_ok=True)
     if args.domain in ('triangle', 'tetra'):
         if args.m is None and args.parity is None:
-            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted, args.frequency, args.both)
+            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted, args.frequency, args.both, args.weight_teleport, args.seed)
             raise SystemExit(0)
         if args.m is None or args.parity is None:
             parser.error("legacy simplex starts require both --m and --parity")
@@ -394,10 +461,10 @@ if __name__ == '__main__':
         for phase in phases:
             dest = args.out / f"cube-{args.n}-phase-{phase}"
             dest.mkdir(exist_ok=True)
-            solve('cube', args.n, None, phase, dest, args.degree, args.direct, args.weighted, args.frequency, args.both)
+            solve('cube', args.n, None, phase, dest, args.degree, args.direct, args.weighted, args.frequency, args.both, args.weight_teleport, args.seed)
         raise SystemExit(0)
     for m in [args.m] if args.m else [args.n]:
         for phase in [args.parity] if args.parity is not None else [0,1]:
             dest = args.out / f"{args.domain}-{args.n}-{m}-{phase}"
             dest.mkdir(exist_ok=True)
-            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct, args.weighted, args.frequency, args.both)
+            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct, args.weighted, args.frequency, args.both, args.weight_teleport, args.seed)

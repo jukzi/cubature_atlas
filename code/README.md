@@ -66,6 +66,19 @@ Use `--trio` to include direct geodesic LM. Each solver starts at identical orbi
 
 The angular barrier acts on every trial including polishing. For the standard starts the spacing is π/n on the cube, π/(n+0.54) on the square, π/(2n+1) on the triangle and π/(2n+2) on the tetrahedron. With b equal to one eighth of that spacing and angular face distance t in radians, each node pays 25 b² max(0,b/t−1)²/2 per coordinate. Project at b/2. Simplex angles sum to π/2, so redistribute free angle proportionally after clipping. Differentiate the normalization implicitly and use Gauss-Newton curvature on simplices. Historical pre-barrier runs can be replayed at 61b11bd3.
 
+### Weight floor and fallback
+
+For each grid, phase and target degree, run every selected solver with the same weight barrier. Keep the successful PI rule with the largest minimum angular face distance. Only if the entire pass misses, restart each solver once from the original grid with weight teleportation replacing the weight barrier. The angular penalty and projection above stay active in both passes on all four domains.
+
+- `--weight-teleport fallback` is the default. Use `off` to run only the weight barrier or `always` to run only teleportation.
+- `--seed 1` selects one reproducible stream per solver. For example, run `OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 18 --parity 0 --degree 41 --trio --seed 3 --out results`. The output records the winning pass and solver for standalone replay.
+
+Let δ be 1/16 of the angular spacing. With node weights normalized to sum to one, the floor is u = J(corner)/(16 Σᵢ sᵢ Jᵢ), counting each orbit with multiplicity sᵢ. On boxes J = ∏√(1−x²), with corner factor sin(δ)^dim. On simplices use the absolute Jacobian of normalized squared sines with the angles summing to π/2. For zᵢ = sin² θᵢ, J = (∏ zᵢ′) (Σ zᵢ/zᵢ′) / (Σ zᵢ)^(dim+1). The corner angles are δ except for the last, π/2−dim·δ. Clamp trial weights at u, preserving root signs. Below b = 2u add a residual 5√sᵢ b (b/wᵢ−1), differentiating the normalization as well as the weights.
+
+In teleportation mode, an accepted LM step below u moves the entire affected orbit to a random interior position with the same symmetry and assigns each node the current mean weight m. Only the fixed center or centroid draws a random weight, uniformly in [u, 2m−u]. The other orbits are scaled proportionally to preserve total mass. A separate random stream for the center leaves the sequence of position draws unchanged.
+
+### Frequency search
+
 The descending ladder doubles K from 1 to locate the first full-rank band on the initial grid. It starts with the highest shell and adds lower shells one at a time, keeping the upper frequency fixed. On boxes central inversion cancels even shells. If a node reaches a face and the moving tangential fields lose rank even with all shells present, the final stage uses the initial full basis at the current iterate. The log records this as `reused_full_basis`.
 
 Among PI candidates with the same domain, degree and node count, keep the larger minimum angle to a face. On a box this is the minimum of acos(abs(x_i)). On a simplex recover the angles summing to 90 degrees by inverting the normalized squared sines with a common scale per node. Take the minimum over all coordinates and nodes. Compare the winner with the corresponding Atlas rule before submitting a replacement. Preserve numerical ties, locked rules and literature entries.
