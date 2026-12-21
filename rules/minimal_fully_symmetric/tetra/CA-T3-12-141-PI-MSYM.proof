@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-12-141-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/tetra/CA-T3-12-141-PI-MSYM.json",
+ "domain": "tetra",
+ "degree": 12,
+ "points": 141,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b682b0d9064a0349",
+ "stored": {
+  "res_bound": 6.66543204864287e-15,
+  "res_ok": true,
+  "margin_exact": 0.012262208935612803,
+  "minw_exact": 0.0001526018215866799,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.75908232684928e-17,
+  "kratio": 0.6666666666708828,
+  "mode": "sym24",
+  "equations": 47,
+  "unknowns": 48,
+  "dist": 2.972264735066219e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.22,
+ "ok_stored": true,
+ "ok_exist": true
+}
