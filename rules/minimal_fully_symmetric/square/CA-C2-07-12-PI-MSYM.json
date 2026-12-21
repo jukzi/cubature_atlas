@@ -1,0 +1,30 @@
+{
+ "id": "CA-C2-07-12-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 7,
+ "points": 12,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "Gemini (AI-assisted)",
+ "status": "proposed",
+ "method": "Full-symmetry orbit removal from CA-C2-07-13-PI-SYM (13 -> 12 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, angular lattice 5 x 5, phase 0, geodesic LM moment ladder through degree 7.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 5 --m 5 --parity 0 --degree 7 --out results && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/square/CA-C2-07-13-PI-SYM.json --degree 7 --out results --order efficiency --seed 0"},
+ "residual_reported": 5.551115123125783e-17,
+ "nodes": [
+  [0.0, 0.9258200997725514, 0.24197530864197528],
+  [0.0, -0.9258200997725514, 0.24197530864197528],
+  [0.9258200997725514, 0.0, 0.24197530864197528],
+  [-0.9258200997725514, 0.0, 0.24197530864197528],
+  [0.3805544332083156, 0.38055443320831556, 0.5205929166673946],
+  [0.3805544332083156, -0.38055443320831556, 0.5205929166673946],
+  [-0.3805544332083156, 0.38055443320831556, 0.5205929166673946],
+  [-0.3805544332083156, -0.38055443320831556, 0.5205929166673946],
+  [0.8059797829185987, 0.8059797829185987, 0.2374317746906302],
+  [0.8059797829185987, -0.8059797829185987, 0.2374317746906302],
+  [-0.8059797829185987, 0.8059797829185987, 0.2374317746906302],
+  [-0.8059797829185987, -0.8059797829185987, 0.2374317746906302]
+ ]
+}
