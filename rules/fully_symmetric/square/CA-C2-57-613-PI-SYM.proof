@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-57-613-PI-SYM",
+ "file": "rules/fully_symmetric/square/CA-C2-57-613-PI-SYM.json",
+ "domain": "square",
+ "degree": 57,
+ "points": 613,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "770e91f9b72d862d",
+ "stored": {
+  "res_bound": 2.2381041237169085e-14,
+  "res_ok": true,
+  "margin_exact": 0.0012294754152582,
+  "minw_exact": 0.00020784624943663877,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6188523724445521e-16,
+  "kratio": 0.6666667820508202,
+  "mode": "sym8",
+  "equations": 225,
+  "unknowns": 243,
+  "dist": 4.925676452339708e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.37,
+ "ok_stored": true,
+ "ok_exist": true
+}
