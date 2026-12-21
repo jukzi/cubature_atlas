@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-95-4512-PI-SYM",
+ "file": "rules/fully_symmetric/square/CA-C2-95-4512-PI-SYM.json",
+ "domain": "square",
+ "degree": 95,
+ "points": 4512,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "a017992af02d01e9",
+ "stored": {
+  "res_bound": 7.192916399529424e-14,
+  "res_ok": true,
+  "margin_exact": 2.9498250662e-06,
+  "minw_exact": 2.459604655162477e-10,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.60053868737543e-16,
+  "kratio": 0.6668822747866437,
+  "mode": "sym8",
+  "equations": 600,
+  "unknowns": 1704,
+  "dist": 1.006689556487752e-09,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 13.37,
+ "ok_stored": true,
+ "ok_exist": true
+}
