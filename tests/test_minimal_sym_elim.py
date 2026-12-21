@@ -31,6 +31,15 @@ class MinimalSymElimTests(unittest.TestCase):
             self.assertLessEqual(rule["points"], expected_max_points)
             self.assertIn("reproduce", rule)
             self.assertEqual(rule["reproduce"]["script"], "code/minimal_sym_elim.py")
+            start_rule = load_rule(src)
+            old_method = (start_rule.get("method") or "").strip()
+            if old_method:
+                self.assertTrue(rule["method"].endswith(old_method))
+            old_repro = start_rule.get("reproduce")
+            if isinstance(old_repro, dict) and old_repro.get("command"):
+                self.assertTrue(
+                    rule["reproduce"]["command"].startswith(old_repro["command"].strip() + " && ")
+                )
             # Validate via build_atlas numerical checks and symmetry detector.
             raw = json.loads(out_files[0].read_text(encoding="utf8"))
             unpacked = build_atlas.unpack_rule(raw)
