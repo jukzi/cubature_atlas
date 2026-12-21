@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-61-1860-PI-SYM",
+ "file": "rules/fully_symmetric/square/CA-C2-61-1860-PI-SYM.json",
+ "domain": "square",
+ "degree": 61,
+ "points": 1860,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "adeb7112e8ac3e7e",
+ "stored": {
+  "res_bound": 2.9972703103615337e-14,
+  "res_ok": true,
+  "margin_exact": 0.0004752642583078,
+  "minw_exact": 9.40051234231777e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2667116297567093e-15,
+  "kratio": 0.666666714052989,
+  "mode": "sym8",
+  "equations": 256,
+  "unknowns": 705,
+  "dist": 6.343604274102247e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.76,
+ "ok_stored": true,
+ "ok_exist": true
+}
