@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Full symmetry, 8 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder through degree 10.",
  "reproduce": {"script": "code/moment_ladder.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py tetra 8 --degree 10 --out results"},
  "residual_reported": 4.163336342344337e-17,
