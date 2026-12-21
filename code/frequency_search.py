@@ -43,7 +43,7 @@ def _directions(x, orbits, simplex, k, lower=0):
     return (lift @ q[:, :rank]).reshape(n, dim, rank)
 
 
-def solve_frequency(sb, orbits, params, descending=True, wall=None):
+def solve_frequency(sb, orbits, params, descending=True, wall=None, teleport=None, barrier=None):
     """Optimize signed roots, using squared weights in every trial."""
     x, _, w, sizes = cg.decode_orbit_representatives(orbits, params)
     dim = sb.dimension
@@ -72,9 +72,16 @@ def solve_frequency(sb, orbits, params, descending=True, wall=None):
             values = sb.evaluate_values(points)
         r = values @ (sizes*weights) - sb.exact_moments
         cost = r@r/2 + penalty
+        if barrier is not None:
+            modes = directions.reshape(points.size, rank) if jac else None
+            extra, rows = barrier.terms(points, roots, jac, modes)
+            cost += extra @ extra / 2
         if not jac:
             return cost, r
         j = np.c_[np.einsum('dmn,ndk,n->mk', grads, directions, sizes*weights), values*(2*sizes*roots)]
+        if barrier is not None and rows is not None:
+            r = np.r_[r, extra]
+            j = np.vstack([j, rows])
         grad, mat = j.T @ r, j.T @ j
         if wall is not None:
             D = directions.reshape(x.size, rank)
@@ -114,9 +121,13 @@ def solve_frequency(sb, orbits, params, descending=True, wall=None):
                 trial, trial_roots = x + directions @ step[:rank], w + step[rank:]
                 if wall is not None:
                     trial = wall.clip(trial)
+                if barrier is not None:
+                    trial_roots = barrier.floor(trial, trial_roots)
                 new_cost, _ = evaluate(trial, trial_roots)
                 if new_cost < cost:
                     x, w = trial, trial_roots
+                    if teleport is not None:
+                        x, w = teleport.apply(x, w)
                     lam = max(lam/3, 1e-13)
                     break
                 lam = min(5*lam, 1e10)

@@ -101,8 +101,15 @@ class MomentLadderTests(unittest.TestCase):
             result = ml.solve('cube', 7, None, 1, Path(tmp), 13, frequency=True)
             stages = result['frequency']
             self.assertEqual(stages[-1]['rank'], 21)
-            self.assertGreater(stages[-1]['iterations'], 30)
-            self.assertLess(stages[-1]['residual'], .01)
+            self.assertEqual(result['degree'], 13)
+            self.assertLess(stages[-1]['residual'], 1e-12)
+            # The weight barrier now solves the cube before 30 steps.
+            # Exercise the longer full-rank budget on a square instead.
+            result = ml.solve('square', 18, 18, 0, Path(tmp), 41, frequency=True)
+            self.assertNotIn('teleports', result)
+            self.assertEqual(result['degree'], 41)
+            self.assertGreater(result['frequency'][-1]['iterations'], 30)
+            self.assertLess(result['frequency'][-1]['residual'], 1e-12)
 
     def test_paired_angular_selection(self):
         from ladder_selection import min_angle
