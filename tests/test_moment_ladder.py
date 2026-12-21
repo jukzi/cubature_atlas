@@ -95,9 +95,36 @@ class MomentLadderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             result = ml.solve('triangle', 16, None, None, Path(tmp), 26, frequency=True)
             stages = result['frequency']
-            self.assertEqual([h['rank'] for h in stages], [1, 2, 5, 15, 45])
+            self.assertEqual([h['rank'] for h in stages], [16, 31, 43, 45])
+            self.assertEqual([h['lower'] for h in stages], [16, 15, 14, 13])
             self.assertGreater(stages[-1]['iterations'], 30)
             self.assertLess(stages[-1]['residual'], .01)
+
+    def test_paired_angular_selection(self):
+        from ladder_selection import min_angle
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            result = ml.solve('triangle', 16, None, None, Path(tmp), 26, both=True)
+            self.assertEqual(result['solver'], 'frequency')
+            self.assertGreater(result['angle'], result['angles']['moment'])
+            files = list(Path(tmp).glob('*.json'))
+            self.assertEqual(len(files), 1)
+            rule = json.loads(files[0].read_text())
+            self.assertIn('descending frequency', rule['method'])
+            self.assertAlmostEqual(min_angle(rule), 2.75854, places=4)
+
+    def test_full_rank_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            result = ml.solve('triangle', 16, None, None, Path(tmp), 25, frequency=True)
+            self.assertEqual(result['frequency'][-1]['rank'], 45)
+            self.assertNotIn('degree', result)
+
+    def test_face_angles(self):
+        from ladder_selection import min_angle
+        for domain, dim in [('square', 2), ('cube', 3), ('triangle', 2), ('tetra', 3)]:
+            simplex = domain in ('triangle', 'tetra')
+            x = 1/(dim+1) if simplex else 0.5
+            rule = dict(domain=domain, nodes=[[x]*dim+[1.]])
+            self.assertAlmostEqual(min_angle(rule), 90/(dim+1) if simplex else 60)
 
     def test_schedule(self):
         for target in range(1, 151):
