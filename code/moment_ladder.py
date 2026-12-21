@@ -21,7 +21,7 @@ from rule_io import write_rule
 DOMAINS = {"triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3"}
 
 
-def simplex_grid(n, dim, free_six=False):
+def simplex_grid(n, dim):
     """One representative per permutation of the half-step angular lattice."""
     def partitions(total, length, lower=0):
         if length == 1:
@@ -33,15 +33,7 @@ def simplex_grid(n, dim, free_six=False):
 
     step = (math.pi / 2) / (n - 1 + (dim + 1) / 2)
     for indices in partitions(n - 1, dim + 1):
-        coords = np.array(indices) + 0.5
-        if free_six:
-            # Split equal angular coordinates by a tenth of the lattice edge.
-            # Both updates apply at the centroid. No constraints persist in LM.
-            if indices[0] == indices[1]:
-                coords += np.array([-0.1, 0.1, 0.0])
-            if indices[1] == indices[2]:
-                coords += np.array([0.0, -0.1, 0.1])
-        angles = coords * step
+        angles = (np.array(indices) + 0.5) * step
         values = np.sin(angles)**2
         yield values[:-1] / values.sum()
 
@@ -104,24 +96,20 @@ def target_degree(domain, nodes):
     return degree
 
 
-def start(domain, n, m=None, parity=None, free_six=False):
+def start(domain, n, m=None, parity=None):
     kind, dim = DOMAINS[domain]
     simplex = kind == "T"
     group = cg.build_symmetry_group("simplex" if simplex else "cube", int(dim), "full")
     grid = dict(triangle=triangle_grid, square=square_grid, cube=cube_grid, tetra=tetra_grid)
     structured = simplex and m is None and parity is None
-    if free_six and not (structured and domain == 'triangle'):
-        raise ValueError("Free six-point orbits require the structured triangle grid")
     if structured:
-        points = simplex_grid(n, int(dim), free_six)
+        points = simplex_grid(n, int(dim))
     else:
         points = grid[domain](n, m, parity)
     init = cg._initialize_simplex_orbits_from_points if simplex else cg._initialize_cube_orbits_from_points
     orbits = init(points, group)
     count = sum(o.size for o in orbits)
-    if free_six and any(o.size != 6 or o.spatial_dof != 2 for o in orbits):
-        raise ValueError("Expected free six-point orbits")
-    if structured and not free_six and count != math.comb(n + int(dim) - 1, int(dim)):
+    if structured and count != math.comb(n + int(dim) - 1, int(dim)):
         raise ValueError("Unexpected simplex orbit multiplicities")
     for orbit in orbits:
         orbit.weight_sqrt = 1 / math.sqrt(count)
@@ -209,7 +197,7 @@ def stage(sb, orbits, q, steps, buffer=0.):
     return q, it + 1
 
 
-def solve_target(domain, n, m, parity, out, orbits, target, direct, weighted=False, free_six=False):
+def solve_target(domain, n, m, parity, out, orbits, target, direct, weighted=False):
     q = cg.pack_orbit_parameters(orbits)
     count = sum(o.size for o in orbits)
     record = dict(domain=domain, n=n, m=m, parity=parity, nodes=count, levels=[])
@@ -246,9 +234,6 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct, weighted=Fal
                       if m is None else f'angular lattice {n} x {m}, phase {parity}')
             cmd = f'OPENBLAS_NUM_THREADS=1 python {script} {domain} {n}{options} --degree {target} --out results'
             method = 'direct geodesic LM' if direct else 'geodesic LM moment ladder'
-            if free_six:
-                cmd += ' --free-six'
-                method += ' with free six-point orbits and 0.1-step angular splits'
             if direct:
                 cmd += ' --direct'
             if weighted == 'reciprocal':
@@ -268,14 +253,14 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct, weighted=Fal
     return record
 
 
-def solve(domain, n, m, parity, out, target=None, direct=False, weighted=False, free_six=False):
+def solve(domain, n, m, parity, out, target=None, direct=False, weighted=False):
     """Try increasing degrees from the same grid until the first missed target."""
-    orbits, center = start(domain, n, m, parity, free_six)
+    orbits, center = start(domain, n, m, parity)
     if target is not None:
-        return solve_target(domain, n, m, parity, out, orbits, target, direct, weighted, free_six)
+        return solve_target(domain, n, m, parity, out, orbits, target, direct, weighted)
     results = []
     for degree in range(max(1, center - 3), center + 2):
-        result = solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted, free_six)
+        result = solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted)
         results.append(result)
         if result.get("degree") != degree:
             break
@@ -289,7 +274,6 @@ if __name__ == '__main__':
     parser.add_argument('--m', type=int)
     parser.add_argument('--parity', type=int, choices=[0,1])
     parser.add_argument('--degree', type=int)
-    parser.add_argument('--free-six', action='store_true', help='split triangle axes and centroid at start')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--reciprocal', dest='weighted', action='store_const', const='reciprocal',
                        help='include higher moments with weight 1/max(1,p-k)')
@@ -301,12 +285,10 @@ if __name__ == '__main__':
         parser.error('use n >= 2 and m = n or n+1')
     if args.degree is not None and args.degree < 1:
         parser.error('degree must be positive')
-    if args.free_six and (args.domain != 'triangle' or args.m is not None or args.parity is not None):
-        parser.error('--free-six requires a triangle without --m or --parity')
     args.out.mkdir(parents=True, exist_ok=True)
     if args.domain in ('triangle', 'tetra'):
         if args.m is None and args.parity is None:
-            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted, args.free_six)
+            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted)
             raise SystemExit(0)
         if args.m is None or args.parity is None:
             parser.error("legacy simplex starts require both --m and --parity")
@@ -314,4 +296,4 @@ if __name__ == '__main__':
         for phase in [args.parity] if args.parity is not None else [0,1]:
             dest = args.out / f"{args.domain}-{args.n}-{m}-{phase}"
             dest.mkdir(exist_ok=True)
-            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct, args.weighted, args.free_six)
+            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct, args.weighted)
