@@ -100,10 +100,7 @@ def basis(domain, d):
 
 
 def levels(target):
-    k = 5 if target <= 17 else 9
-    while k < target:
-        yield k
-        k = 2*k - 1
+    yield from range(2, target, 2)
     yield target
 
 
