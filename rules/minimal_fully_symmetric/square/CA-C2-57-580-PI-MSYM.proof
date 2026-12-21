@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-57-580-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/square/CA-C2-57-580-PI-MSYM.json",
+ "domain": "square",
+ "degree": 57,
+ "points": 580,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "04ae558b794ef254",
+ "stored": {
+  "res_bound": 2.6953455426247183e-14,
+  "res_ok": true,
+  "margin_exact": 0.0014377941441656,
+  "minw_exact": 7.419128026896354e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.7774712120986577e-16,
+  "kratio": 0.6666666790402662,
+  "mode": "sym8",
+  "equations": 225,
+  "unknowns": 227,
+  "dist": 8.597889599446677e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.6,
+ "ok_stored": true,
+ "ok_exist": true
+}
