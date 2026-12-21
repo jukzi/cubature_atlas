@@ -1,7 +1,7 @@
 """Fully symmetric moment continuation on staggered angular grids.
 
 Run with OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 2 --out /tmp/ladder
-The row count n is independent of the total polynomial degree. Each start uses m = n or n+1
+The row count n is independent of the total polynomial degree. Box grids use m = n or n+1
 and one of two row parities. All grids use full symmetry without a preliminary rotation. Only moment equations change between
 levels. Use the same orbit parameters, including square-root weights, throughout.
 """
@@ -18,6 +18,23 @@ import cubature_generic as cg
 from rule_io import write_rule
 
 DOMAINS = {"triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3"}
+
+
+def simplex_grid(n, dim):
+    """One representative per permutation of the half-step angular lattice."""
+    def partitions(total, length, lower=0):
+        if length == 1:
+            yield (total,)
+            return
+        for first in range(lower, total // length + 1):
+            for rest in partitions(total - first, length - 1, first):
+                yield (first,) + rest
+
+    step = (math.pi / 2) / (n - 1 + (dim + 1) / 2)
+    for indices in partitions(n - 1, dim + 1):
+        angles = (np.array(indices) + 0.5) * step
+        values = np.sin(angles)**2
+        yield values[:-1] / values.sum()
 
 
 def triangle_grid(n, m, parity):
@@ -78,15 +95,21 @@ def target_degree(domain, nodes):
     return degree
 
 
-def start(domain, n, m, parity):
+def start(domain, n, m=None, parity=None):
     kind, dim = DOMAINS[domain]
     simplex = kind == "T"
     group = cg.build_symmetry_group("simplex" if simplex else "cube", int(dim), "full")
     grid = dict(triangle=triangle_grid, square=square_grid, cube=cube_grid, tetra=tetra_grid)
-    points = grid[domain](n, m, parity)
+    structured = simplex and m is None and parity is None
+    if structured:
+        points = simplex_grid(n, int(dim))
+    else:
+        points = grid[domain](n, m, parity)
     init = cg._initialize_simplex_orbits_from_points if simplex else cg._initialize_cube_orbits_from_points
     orbits = init(points, group)
     count = sum(o.size for o in orbits)
+    if structured and count != math.comb(n + int(dim) - 1, int(dim)):
+        raise ValueError("Unexpected simplex orbit multiplicities")
     for orbit in orbits:
         orbit.weight_sqrt = 1 / math.sqrt(count)
     return orbits, target_degree(domain, count)
@@ -180,14 +203,17 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct):
             record['degree'] = d
             rid = f"CA-{DOMAINS[domain]}-{d:02}-{count}-PI-SYM"
             script = 'code/moment_ladder.py'
-            cmd = f'OPENBLAS_NUM_THREADS=1 python {script} {domain} {n} --m {m} --parity {parity} --degree {target} --out results'
+            options = '' if m is None else f' --m {m} --parity {parity}'
+            layout = (f'{n} equally spaced angular layers, normalized squared sines'
+                      if m is None else f'angular lattice {n} x {m}, phase {parity}')
+            cmd = f'OPENBLAS_NUM_THREADS=1 python {script} {domain} {n}{options} --degree {target} --out results'
             method = 'direct geodesic LM' if direct else 'geodesic LM moment ladder'
             if direct:
                 cmd += ' --direct'
             write_rule(out/(rid+'.json'), dict(id=rid, family='fully_symmetric', domain=domain,
                 dimension=sb.dimension, degree=d, points=count, quality='PI', origin='found',
                 author='OpenAI Codex (AI-assisted)', status='numerical',
-                method=f'Full symmetry, angular lattice {n} x {m}, phase {parity}, {method} through degree {d}.',
+                method=f'Full symmetry, {layout}, {method} through degree {d}.',
                 reproduce=dict(script=script, seed=None, command=cmd), residual_reported=float(err),
                 nodes=sol.nodes.tolist(), weights=weights.tolist()))
     record['target'] = target
@@ -224,6 +250,12 @@ if __name__ == '__main__':
     if args.degree is not None and args.degree < 1:
         parser.error('degree must be positive')
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.domain in ('triangle', 'tetra'):
+        if args.m is None and args.parity is None:
+            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct)
+            raise SystemExit(0)
+        if args.m is None or args.parity is None:
+            parser.error("legacy simplex starts require both --m and --parity")
     for m in [args.m] if args.m else [args.n, args.n+1]:
         for phase in [args.parity] if args.parity is not None else [0,1]:
             dest = args.out / f"{args.domain}-{args.n}-{m}-{phase}"

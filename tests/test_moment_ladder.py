@@ -13,6 +13,30 @@ import moment_ladder as ml
 
 
 class MomentLadderTests(unittest.TestCase):
+    def test_simplex_layers(self):
+        from itertools import permutations
+        from math import comb
+
+        for domain, dim in [('triangle', 2), ('tetra', 3)]:
+            for n in (2, 5, 16):
+                orbits, _ = ml.start(domain, n)
+                self.assertEqual(sum(o.size for o in orbits), comb(n+dim-1, dim))
+                actual = set()
+                for orbit in orbits:
+                    point = orbit.representative_point()
+                    bary = np.append(point, 1 - point.sum())
+                    self.assertGreater(min(bary), 0.)
+                    actual.update(permutations(bary.round(10)))
+                expected = set()
+                for idx in np.ndindex(*([n]*dim)):
+                    if sum(idx) >= n:
+                        continue
+                    indices = np.array((*idx, n-1-sum(idx)))
+                    a = (indices + .5) * np.pi / (2*n + dim - 1)
+                    b = np.sin(a)**2
+                    expected.add(tuple((b / b.sum()).round(10)))
+                self.assertEqual(actual, expected)
+
     def test_schedule(self):
         for target in range(1, 151):
             expected = [k for k in range(1, target) if k % 2 == 0]
