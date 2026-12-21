@@ -56,6 +56,7 @@ For eligible rules, CI runs `tools/minimize_l2.py` before the interval proof. Th
 
 ### What worked in every domain (reuse, do not rediscover)
 
+- Free six-point orbits. `triangle 16 --degree 27 --free-six --reciprocal` gave 162 distinct nodes and normalized monomial error 5.55e-17. Dropping the centroid representative and any one of the seven original axis representatives before splitting gave no degree-27 hit at 150 nodes in these trials.
 - Reciprocal continuation (`--reciprocal`) weights degrees p > k by 1/(p−k). The 136-node triangle reached unweighted degree-24 norm 2.63e-15 at the end of stage 2. The complete run used 24 LM iterations and three polishing updates.
 - Weighted continuation (`--weighted`) on the same 136-node triangle solved degree 24, with normalized monomial error 2.22e-16. Each degree p above the current k is divided by 2^(p−k) in the residual, Jacobian and directional curvature. Retain all target degrees even at k = 2. The earlier unweighted comparison follows.
 - Simplex starts now use a single half-step angular packing per n. Triangle row j contains j nodes and tetrahedron layer j contains j(j+1)/2. At 16 rows (136 nodes) the triangle reached moment norm 2.31e-15 at degree 22 and stalled at 0.0671 at degree 24. Older simplex experiments below use explicit m and parity.
