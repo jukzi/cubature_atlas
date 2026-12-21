@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-39-312-PI-SYM",
+ "file": "rules/fully_symmetric/square/CA-C2-39-312-PI-SYM.json",
+ "domain": "square",
+ "degree": 39,
+ "points": 312,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "ed85c71066637c68",
+ "stored": {
+  "res_bound": 1.3516406708117564e-14,
+  "res_ok": true,
+  "margin_exact": 0.0027933525125854,
+  "minw_exact": 0.0006418391546113227,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.8417430896527413e-16,
+  "kratio": 0.6666666684287593,
+  "mode": "sym8",
+  "equations": 110,
+  "unknowns": 120,
+  "dist": 3.363722628118332e-14,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.3,
+ "ok_stored": true,
+ "ok_exist": true
+}
