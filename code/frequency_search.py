@@ -7,7 +7,7 @@ from scipy.linalg import block_diag, cho_factor, cho_solve
 import cubature_generic as cg
 
 
-def _directions(x, orbits, simplex, k):
+def _directions(x, orbits, simplex, k, lower=0):
     """Average over the group, taking the SVD in the expanded-node metric."""
     n, dim = x.shape
     eye = np.eye(dim)
@@ -22,7 +22,8 @@ def _directions(x, orbits, simplex, k):
     if not lift.shape[1]:
         return np.zeros((n, dim, 0))
 
-    powers = np.array([a for a in product(range(k+1), repeat=dim) if sum(a) <= k])
+    powers = np.array([a for a in product(range(k+1), repeat=dim) if lower <= sum(a) <= k
+                       and (simplex or sum(a) % 2 == 1)])
     fields = 0
     for g in transforms:
         v = x @ g.linear.T + g.translation
@@ -42,7 +43,7 @@ def _directions(x, orbits, simplex, k):
     return (lift @ q[:, :rank]).reshape(n, dim, rank)
 
 
-def solve_frequency(sb, orbits, params):
+def solve_frequency(sb, orbits, params, descending=True):
     """Keep weights linear during optimization and reject nonpositive results."""
     x, w, _, sizes = cg.decode_orbit_representatives(orbits, params)
     dim = sb.dimension
@@ -76,8 +77,21 @@ def solve_frequency(sb, orbits, params):
         return cost, grad, mat
 
     k = 1
+    lower = 0
+    if descending:
+        # Locate the same full band that ascending search would use at the start.
+        while True:
+            full = _directions(x, orbits, simplex, k)
+            if full.shape[-1] == dof:
+                break
+            k *= 2
+        # Central inversion cancels all even shells on boxes.
+        lower = k if simplex or k == 1 else k-1
     while True:
-        directions = _directions(x, orbits, simplex, k)
+        # A point on a face loses the normal direction for every tangential
+        # field. The initial full basis still spans the fixed orbit subspaces.
+        reused = descending and lower == 0
+        directions = full if reused else _directions(x, orbits, simplex, k, lower)
         rank = directions.shape[-1]
         face = np.einsum('fd,ndk->nfk', normals, directions).reshape(len(x)*len(normals), rank)
         lam = .25
@@ -99,11 +113,14 @@ def solve_frequency(sb, orbits, params):
             if rank < dof and new_cost > .995*cost and lam > 1e-6:
                 break
         err = float(np.linalg.norm(evaluate(x, w)[1]))
-        history.append(dict(K=k, rank=rank, iterations=it+1, residual=err,
+        history.append(dict(K=k, lower=lower, reused_full_basis=reused, rank=rank, iterations=it+1, residual=err,
                             nonpositive_nodes=int(sizes[w <= 0].sum())))
         if rank == dof:
             break
-        k *= 2
+        if descending:
+            lower = max(0, lower - (1 if simplex else 2))
+        else:
+            k *= 2
 
     if np.any(w <= 0):
         return None, x, history

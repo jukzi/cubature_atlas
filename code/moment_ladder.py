@@ -9,6 +9,8 @@ import argparse
 import copy
 import json
 import math
+import tempfile
+import shutil
 from functools import lru_cache
 from pathlib import Path
 
@@ -209,7 +211,7 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
         from frequency_search import solve_frequency
         d = target
         sb = basis(domain, d)
-        q, points, history = solve_frequency(sb, orbits, q)
+        q, points, history = solve_frequency(sb, orbits, q, descending=frequency != "ascending")
         record['frequency'] = history
         margin = float(sb.base_basis.boundary_distance(points))
         err = history[-1]['residual']
@@ -254,8 +256,10 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
             cmd = f'OPENBLAS_NUM_THREADS=1 python {script} {domain} {n}{options} --degree {target} --out results'
             method = 'direct geodesic LM' if direct else 'geodesic LM moment ladder'
             if frequency:
-                cmd += ' --frequency'
-                method = 'Chebyshev displacement fields and reduced LM through full rank'
+                ascending = frequency == 'ascending'
+                cmd += ' --frequency-ascending' if ascending else ' --frequency'
+                order = 'ascending' if ascending else 'descending'
+                method = f'{order} frequency ladder, Chebyshev displacement fields and reduced LM through full rank'
             elif direct:
                 cmd += ' --direct'
             elif weighted == 'reciprocal':
@@ -277,14 +281,45 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
     return record
 
 
-def solve(domain, n, m, parity, out, target=None, direct=False, weighted='reciprocal', frequency=False):
+def paired_target(domain, n, m, parity, out, orbits, target):
+    """Run both methods independently and write only the best PI rule."""
+    from ladder_selection import min_angle, improves
+    result = dict(domain=domain, n=n, m=m, parity=parity, target=target,
+                  nodes=sum(o.size for o in orbits), angles={})
+    with tempfile.TemporaryDirectory() as tmp:
+        winner = None
+        for method in ('moment', 'frequency'):
+            folder = Path(tmp)/method
+            folder.mkdir()
+            trial = solve_target(domain, n, m, parity, folder, orbits, target,
+                                 frequency=method == 'frequency')
+            if trial.get('degree') != target:
+                continue
+            path = next(folder.glob('*.json'))
+            angle = min_angle(json.loads(path.read_text()))
+            result['angles'][method] = angle
+            if angle > 0 and (winner is None or improves(angle, result['angle'])):
+                winner = path
+                result.update(degree=target, solver=method, angle=angle)
+        if winner is not None:
+            shutil.copyfile(winner, out/winner.name)
+    print(json.dumps(result), flush=True)
+    return result
+
+
+def solve(domain, n, m, parity, out, target=None, direct=False, weighted='reciprocal', frequency=False, both=False):
     """Try increasing degrees from the same grid until the first missed target."""
     orbits, center = start(domain, n, m, parity)
+    def attempt(degree):
+        if both:
+            return paired_target(domain, n, m, parity, out, orbits, degree)
+        return solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted, frequency)
+
     if target is not None:
-        return solve_target(domain, n, m, parity, out, orbits, target, direct, weighted, frequency)
+        return attempt(target)
     results = []
     for degree in range(max(1, center - 3), center + 2):
-        result = solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted, frequency)
+        result = attempt(degree)
         results.append(result)
         if result.get("degree") != degree:
             break
@@ -302,7 +337,10 @@ if __name__ == '__main__':
     modes.add_argument('--reciprocal', dest='weighted', action='store_const', const='reciprocal',
                        help='default: include higher moments with weight 1/max(1,p-k)')
     modes.add_argument('--weighted', action='store_true', help='include higher moments with weight 2^min(0,k-p)')
-    modes.add_argument('--frequency', action='store_true', help='optimize displacement modes through full rank')
+    modes.add_argument('--both', action='store_true', help='keep the larger minimum face angle from both ladders')
+    modes.add_argument('--frequency', action='store_true', help='descending frequency ladder')
+    modes.add_argument('--frequency-ascending', dest='frequency', action='store_const',
+                       const='ascending', help='legacy ascending frequency ladder')
     modes.add_argument('--unweighted', dest='weighted', action='store_false', help='legacy truncated ladder')
     modes.add_argument('--direct', action='store_true', help='skip intermediate degrees for comparison')
     parser.add_argument('--out', type=Path, required=True)
@@ -315,7 +353,7 @@ if __name__ == '__main__':
     args.out.mkdir(parents=True, exist_ok=True)
     if args.domain in ('triangle', 'tetra'):
         if args.m is None and args.parity is None:
-            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted, args.frequency)
+            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted, args.frequency, args.both)
             raise SystemExit(0)
         if args.m is None or args.parity is None:
             parser.error("legacy simplex starts require both --m and --parity")
@@ -323,4 +361,4 @@ if __name__ == '__main__':
         for phase in [args.parity] if args.parity is not None else [0,1]:
             dest = args.out / f"{args.domain}-{args.n}-{m}-{phase}"
             dest.mkdir(exist_ok=True)
-            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct, args.weighted, args.frequency)
+            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct, args.weighted, args.frequency, args.both)
