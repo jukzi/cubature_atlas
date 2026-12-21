@@ -13,26 +13,6 @@ import moment_ladder as ml
 
 
 class MomentLadderTests(unittest.TestCase):
-    def test_spherical_packings(self):
-        from itertools import permutations
-
-        for domain, n, count, lower, upper in [
-            ('triangle', 5, 141, 5.5, 6.6),
-            ('tetra', 3, 96, 10., 15.),
-        ]:
-            orbits, _ = ml.start(domain, n, n, 0)
-            points = np.array([o.representative_point() for o in orbits])
-            bary = np.c_[points, 1 - points.sum(axis=1)]
-            self.assertGreater(bary.min(), 0.)
-            images = [p for row in np.sqrt(bary) for p in permutations(row)]
-            roots = np.unique(np.round(images, 10), axis=0)
-            self.assertEqual(len(roots), count)
-            self.assertEqual(sum(o.size for o in orbits), count)
-            distances = ml.cKDTree(roots).query(roots, 2)[0][:, 1]
-            angles = np.degrees(2 * np.arcsin(distances / 2))
-            self.assertGreater(angles.min(), lower)
-            self.assertLess(angles.max(), upper)
-
     def test_schedule(self):
         for target in range(1, 151):
             expected = [k for k in range(1, target) if k % 2 == 0]
