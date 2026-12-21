@@ -15,6 +15,17 @@ import cubature_generic
 
 class GenericCubatureTests(unittest.TestCase):
 
+    def test_reynolds_batches_preserve_projection(self):
+        from unittest.mock import patch
+
+        for dim in (2, 3):
+            base = cubature_generic.SimplexBasis(dim, 8)
+            with patch.object(cubature_generic, "POINT_CHUNK_ENTRIES", 10**7):
+                _, full = cubature_generic.prepare_symmetry(base, "full")
+            with patch.object(cubature_generic, "POINT_CHUNK_ENTRIES", 100):
+                _, chunked = cubature_generic.prepare_symmetry(base, "full")
+            np.testing.assert_array_equal(full.projection_matrix, chunked.projection_matrix)
+
     def test_serial_simplex_chunks_match_full_tables(self):
         from unittest.mock import patch
 
