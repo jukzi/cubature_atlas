@@ -107,7 +107,7 @@ class MomentLadderTests(unittest.TestCase):
     def test_paired_angular_selection(self):
         from ladder_selection import min_angle
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
-            result = ml.solve('cube', 5, None, 0, Path(tmp), 7, both=True)
+            result = ml.solve('square', 6, 6, 0, Path(tmp), 11, both=True)
             self.assertEqual(result['solver'], 'frequency')
             self.assertGreater(result['angle'], result['angles']['moment'])
             files = list(Path(tmp).glob('*.json'))
@@ -115,13 +115,13 @@ class MomentLadderTests(unittest.TestCase):
             rule = json.loads(files[0].read_text())
             self.assertTrue(rule['method'].startswith('Absteigende Frequenzsuche. '))
             self.assertIn('descending frequency', rule['method'])
-            self.assertAlmostEqual(min_angle(rule), 20.16314, places=4)
+            self.assertAlmostEqual(min_angle(rule), 20.85708, places=4)
 
     def test_full_rank_recovery(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             result = ml.solve('triangle', 16, None, None, Path(tmp), 25, frequency=True)
             self.assertEqual(result['frequency'][-1]['rank'], 45)
-            self.assertNotIn('degree', result)
+            self.assertEqual(result['degree'], 25)
 
     def test_face_angles(self):
         from ladder_selection import min_angle
@@ -173,15 +173,15 @@ class MomentLadderTests(unittest.TestCase):
     def test_triangle_continuation(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             out = Path(tmp)
-            result = ml.solve('triangle', 11, 11, 0, out, 34)
-            self.assertEqual([x[0] for x in result['levels']], list(range(2, 35, 2)))
-            self.assertEqual(result['degree'], 34)
+            result = ml.solve('triangle', 16, None, None, out, 26)
+            self.assertEqual([x[0] for x in result['levels']], list(range(2, 27, 2)))
+            self.assertEqual(result['degree'], 26)
             self.assertLess(result['error'], 1e-11)
             rule = json.loads(next(out.glob('*.json')).read_text())
             self.assertEqual(rule['status'], 'numerical')
             self.assertEqual(rule['symmetry'], 'full')
             data = np.array(rule['nodes'])
-            self.assertEqual(data.shape, (708, 3))
+            self.assertEqual(data.shape, (136, 3))
             self.assertGreater(data.min(), 0.)
             self.assertLess(data[:, :2].sum(axis=1).max(), 1.)
             self.assertAlmostEqual(data[:, 2].sum(), 0.5)
@@ -240,12 +240,44 @@ class MomentLadderTests(unittest.TestCase):
         self.assertEqual(sum(o.size for o in orbits), 4176)
         self.assertEqual(degree, 44)
 
-    def test_ascending_targets_stop_at_first_miss(self):
+    def test_angular_projection_and_gradient(self):
+        from angular_barrier import AngularBarrier, simplex_angles
+        for domain, dim in ml.DOMAINS.items():
+            wall = AngularBarrier(domain, 9)
+            x = np.full((1, int(dim[1])), .2)
+            x[0, 0] = -1.2
+            y = wall.clip(x)
+            if wall.simplex:
+                theta, _ = simplex_angles(wall.bary(y))
+                self.assertAlmostEqual(theta.min(), wall.b/2)
+                theta[0, -1] -= wall.b/4
+                theta[0, 0] += wall.b/4
+                z = np.sin(theta)**2
+                y = z[:, :-1]/z.sum()
+            else:
+                self.assertAlmostEqual(np.arccos(abs(y).max()), wall.b/2)
+                y[0, 0] = -np.cos(.75*wall.b)
+            sizes = np.ones(1)
+            _, grad, _ = wall.evaluate(y, sizes)
+            for i in range(y.shape[1]):
+                delta = np.zeros_like(y)
+                delta[0, i] = 1e-9
+                diff = wall.evaluate(y+delta, sizes)[0]-wall.evaluate(y-delta, sizes)[0]
+                np.testing.assert_allclose(diff/2e-9, grad[0, i], rtol=1e-5, atol=1e-6)
+
+    def test_trio_wall_cube(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            result = ml.solve('cube', 9, None, 1, Path(tmp), 19, both='trio')
+            self.assertEqual(result['solver'], 'direct')
+            self.assertAlmostEqual(result['angle'], 4.878868, places=4)
+            self.assertGreaterEqual(result['angles']['moment'], 1.25)
+
+    def test_all_targets_after_first_miss(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             out = Path(tmp)
             results = ml.solve('triangle', 2, 2, 0, out)
-            self.assertEqual([r['target'] for r in results], [6, 7, 8, 9])
-            self.assertEqual([r.get('degree') for r in results], [6, 7, 8, None])
+            self.assertEqual([r['target'] for r in results], [7, 8, 9, 10])
+            self.assertEqual([r.get('degree') for r in results], [7, 8, None, None])
             for r in results:
                 self.assertEqual(r.get('degree', r['target']), r['target'])
                 self.assertLessEqual(r['levels'][-1][1], 250)

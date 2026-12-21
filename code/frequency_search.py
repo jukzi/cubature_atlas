@@ -43,7 +43,7 @@ def _directions(x, orbits, simplex, k, lower=0):
     return (lift @ q[:, :rank]).reshape(n, dim, rank)
 
 
-def solve_frequency(sb, orbits, params, descending=True):
+def solve_frequency(sb, orbits, params, descending=True, wall=None):
     """Optimize signed roots, using squared weights in every trial."""
     x, _, w, sizes = cg.decode_orbit_representatives(orbits, params)
     dim = sb.dimension
@@ -57,21 +57,30 @@ def solve_frequency(sb, orbits, params, descending=True):
 
     def evaluate(points, roots, jac=False):
         weights = roots**2
-        a = np.maximum(points @ normals.T - offset, 0)/tau
-        with np.errstate(over='ignore'):
-            h = np.expm1(a)
-        if not np.isfinite(h).all():
-            return np.inf, None
+        if wall is not None:
+            penalty, g, h = wall.evaluate(points, sizes)
+        else:
+            a = np.maximum(points @ normals.T - offset, 0)/tau
+            with np.errstate(over='ignore'):
+                h = np.expm1(a)
+            if not np.isfinite(h).all():
+                return np.inf, None
+            penalty = 25*tau**2*(sizes @ (h-a).sum(1))
         if jac:
             values, grads = sb.evaluate_values_and_gradients(points)
         else:
             values = sb.evaluate_values(points)
         r = values @ (sizes*weights) - sb.exact_moments
-        cost = r@r/2 + 25*tau**2*(sizes @ (h-a).sum(1))
+        cost = r@r/2 + penalty
         if not jac:
             return cost, r
         j = np.c_[np.einsum('dmn,ndk,n->mk', grads, directions, sizes*weights), values*(2*sizes*roots)]
         grad, mat = j.T @ r, j.T @ j
+        if wall is not None:
+            D = directions.reshape(x.size, rank)
+            grad[:rank] += D.T@g.ravel()
+            mat[:rank, :rank] += D.T@(h@directions).reshape(x.size, rank)
+            return cost, grad, mat
         grad[:rank] += 25*tau*face.T @ (h*sizes[:, None]).ravel()
         curvature = ((a > 0)*(1+h)*sizes[:, None]).reshape(-1, 1)
         mat[:rank, :rank] += 25*face.T @ (curvature*face)
@@ -103,6 +112,8 @@ def solve_frequency(sb, orbits, params, descending=True):
             for _ in range(12):
                 step = cho_solve(cho_factor(mat + lam*np.diag(diag)), -grad)
                 trial, trial_roots = x + directions @ step[:rank], w + step[rank:]
+                if wall is not None:
+                    trial = wall.clip(trial)
                 new_cost, _ = evaluate(trial, trial_roots)
                 if new_cost < cost:
                     x, w = trial, trial_roots

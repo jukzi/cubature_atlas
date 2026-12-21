@@ -6,6 +6,7 @@ and all nonempty phases by default. All grids use full symmetry without a prelim
 Use --direct or --frequency to compare alternative solvers.
 """
 import argparse
+from angular_barrier import AngularBarrier
 import copy
 import json
 import math
@@ -167,12 +168,12 @@ def levels(target):
     yield target
 
 
-def stage(sb, orbits, q, steps, buffer=0.):
+def stage(sb, orbits, q, steps, wall):
     """Solve LM in moment space via Woodbury with block boundary Hessian."""
     lam = 0.25
     for it in range(steps):
         r, j, _ = cg.evaluate_residual_and_jacobian(sb, orbits, q)
-        cost, grad, blocks = cg.evaluate_boundary_penalty(sb, orbits, q, buffer, 25.)
+        cost, grad, blocks = wall.penalty(orbits, q)
         cost += 0.5 * (r @ r)
         if cost < 2e-28:
             break
@@ -197,8 +198,8 @@ def stage(sb, orbits, q, steps, buffer=0.):
                 acc = -jt @ cho_solve(factor, curvature)
                 if np.linalg.norm(acc) <= .8*np.linalg.norm(v):
                     v += 0.5*acc
-            trial = q + v
-            penalty = cg.evaluate_boundary_penalty(sb, orbits, trial, buffer, 25.)[0]
+            trial = wall.project(q + v, orbits)
+            penalty = wall.penalty(orbits, trial)[0]
             if penalty < cost:
                 rt = cg.evaluate_moment_residual(sb, orbits, trial)
                 if penalty + 0.5*(rt @ rt) < cost:
@@ -240,14 +241,15 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
         raise ValueError('Choose one solver')
     if direct or frequency:
         weighted = False
-    q = cg.pack_orbit_parameters(orbits)
+    wall = AngularBarrier(domain, n)
+    q = wall.project(cg.pack_orbit_parameters(orbits), orbits)
     count = sum(o.size for o in orbits)
     record = dict(domain=domain, n=n, m=m, parity=parity, nodes=count, levels=[])
     if frequency:
         from frequency_search import solve_frequency
         d = target
         sb = basis(domain, d)
-        q, points, history = solve_frequency(sb, orbits, q, descending=frequency != "ascending")
+        q, points, history = solve_frequency(sb, orbits, q, descending=frequency != "ascending", wall=wall)
         record['frequency'] = history
         margin = float(sb.base_basis.boundary_distance(points))
         err = history[-1]['residual']
@@ -261,17 +263,12 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
         for d in ([target] if direct else levels(target)):
             sb = weighted_basis(domain, target, d, weighted) if weighted else basis(domain, d)
             budget = 60 if d < target else 250
-            q, it = stage(sb, orbits, q, budget)
+            q, it = stage(sb, orbits, q, budget, wall)
             err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
             margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
             sol = None
-            if d == target and it < 250 and err < 1e-7 and margin < 1e-9:
-                q, extra = stage(sb, orbits, q, 250 - it, buffer=1e-7)
-                it += extra
-                err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
-                margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
             if err < 1e-10 and margin >= 0:
-                err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=budget - it, require_interior=True)
+                err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=budget - it, require_interior=True, wall=wall)
                 margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
                 if err < 1e-12 and margin >= 0:
                     sol = cg._build_solution_if_positive(sb, orbits, q, err, margin, 'PI')
@@ -305,7 +302,7 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
             write_rule(out/(rid+'.json'), dict(id=rid, family='fully_symmetric', domain=domain,
                 dimension=sb.dimension, degree=d, points=count, quality='PI', origin='found',
                 author='OpenAI Codex (AI-assisted)', status='numerical',
-                method=describe_method(layout, d, flag),
+                method=describe_method(layout, d, flag) + ' Angular barrier at 1/8 row spacing, projected at 1/16.',
                 reproduce=dict(script=script, seed=None, command=cmd), residual_reported=float(err),
                 nodes=sol.nodes.tolist(), weights=weights.tolist()))
     record['target'] = target
@@ -313,18 +310,18 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct=False, weight
     return record
 
 
-def paired_target(domain, n, m, parity, out, orbits, target):
+def paired_target(domain, n, m, parity, out, orbits, target, trio=False):
     """Run both methods independently and write only the best PI rule."""
     from ladder_selection import min_angle, improves
     result = dict(domain=domain, n=n, m=m, parity=parity, target=target,
                   nodes=sum(o.size for o in orbits), angles={})
     with tempfile.TemporaryDirectory() as tmp:
         winner = None
-        for method in ('moment', 'frequency'):
+        for method in (('moment', 'frequency', 'direct') if trio else ('moment', 'frequency')):
             folder = Path(tmp)/method
             folder.mkdir()
             trial = solve_target(domain, n, m, parity, folder, orbits, target,
-                                 frequency=method == 'frequency')
+                                 frequency=method == 'frequency', direct=method == 'direct')
             if trial.get('degree') != target:
                 continue
             path = next(folder.glob('*.json'))
@@ -340,21 +337,19 @@ def paired_target(domain, n, m, parity, out, orbits, target):
 
 
 def solve(domain, n, m, parity, out, target=None, direct=False, weighted='reciprocal', frequency=False, both=False):
-    """Try increasing degrees from the same grid until the first missed target."""
+    """Try all positive targets from d-2 through d+1 independently."""
     orbits, center = start(domain, n, m, parity)
     def attempt(degree):
         if both:
-            return paired_target(domain, n, m, parity, out, orbits, degree)
+            return paired_target(domain, n, m, parity, out, orbits, degree, trio=both == "trio")
         return solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted, frequency)
 
     if target is not None:
         return attempt(target)
     results = []
-    for degree in range(max(1, center - 3), center + 2):
+    for degree in range(max(1, center - 2), center + 2):
         result = attempt(degree)
         results.append(result)
-        if result.get("degree") != degree:
-            break
     return results
 
 
@@ -369,6 +364,7 @@ if __name__ == '__main__':
     modes.add_argument('--reciprocal', dest='weighted', action='store_const', const='reciprocal',
                        help='default moment ladder: scale degree-p residuals and derivatives by 1/max(1,p-k) at stage k')
     modes.add_argument('--weighted', action='store_true', help='include higher moments with weight 2^min(0,k-p)')
+    modes.add_argument('--trio', dest='both', action='store_const', const='trio', help='compare both ladders and direct LM')
     modes.add_argument('--both', action='store_true', help='keep the larger minimum face angle from both ladders')
     modes.add_argument('--frequency', action='store_true', help='descending frequency ladder')
     modes.add_argument('--frequency-ascending', dest='frequency', action='store_const',
