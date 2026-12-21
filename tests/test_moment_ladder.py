@@ -37,6 +37,38 @@ class MomentLadderTests(unittest.TestCase):
                     expected.add(tuple((b / b.sum()).round(10)))
                 self.assertEqual(actual, expected)
 
+    def test_weighted_triangle(self):
+        full = ml.basis('triangle', 24)
+        scaled = ml.weighted_basis('triangle', 24, 2)
+        degree = np.sum(full.base_basis.multi_indices, axis=1)
+        proj = full._full_sparse_proj
+        weights = np.exp2(np.minimum(0, 2 - degree[proj.indices[proj.indptr[:-1]]]))
+        orbits, _ = ml.start('triangle', 16)
+        q = ml.cg.pack_orbit_parameters(orbits)
+        direction = np.linspace(-1, 1, len(q))
+        r, j, _ = ml.cg.evaluate_residual_and_jacobian(full, orbits, q)
+        rw, jw, _ = ml.cg.evaluate_residual_and_jacobian(scaled, orbits, q)
+        np.testing.assert_allclose(rw, weights*r, atol=1e-14)
+        np.testing.assert_allclose(jw, weights[:, None]*j, atol=1e-14)
+        curvature = ml.cg.evaluate_directional_second_derivative
+        np.testing.assert_allclose(curvature(scaled, orbits, q, direction),
+                                   weights*curvature(full, orbits, q, direction), atol=1e-12)
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            result = ml.solve('triangle', 16, None, None, Path(tmp), 24, weighted=True)
+            self.assertEqual(result['degree'], 24)
+            self.assertLess(result['error'], 1e-11)
+
+    def test_reciprocal_ladder(self):
+        full = ml.basis('triangle', 24)
+        scaled = ml.weighted_basis('triangle', 24, 2, 'reciprocal')
+        degree = np.sum(full.base_basis.multi_indices, axis=1)
+        np.testing.assert_allclose(scaled.projection_matrix,
+                                   full.projection_matrix / np.maximum(1, degree - 2))
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            result = ml.solve('triangle', 16, None, None, Path(tmp), 24, weighted='reciprocal')
+            self.assertEqual(result['degree'], 24)
+            self.assertLess(result['error'], 1e-11)
+
     def test_schedule(self):
         for target in range(1, 151):
             expected = [k for k in range(1, target) if k % 2 == 0]

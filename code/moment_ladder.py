@@ -6,6 +6,7 @@ and one of two row parities. All grids use full symmetry without a preliminary r
 levels. Use the same orbit parameters, including square-root weights, throughout.
 """
 import argparse
+import copy
 import json
 import math
 from functools import lru_cache
@@ -122,6 +123,31 @@ def basis(domain, d):
     return cg.prepare_symmetry(cls(int(dim), d), "full")[1]
 
 
+def weighted_basis(domain, target, k, mode=True):
+    """Scale each degree-p projection row by the stage weight, including its derivatives."""
+    full = basis(domain, target)
+    if k == target:
+        return full
+    sb = copy.copy(full)
+    proj = full._full_sparse_proj.copy()
+    degrees = np.sum(full.base_basis.multi_indices, axis=1)
+    # Symmetry preserves total degree, so every row belongs to one degree.
+    p = degrees[proj.indices[proj.indptr[:-1]]]
+    if mode == 'reciprocal':
+        weights = 1.0 / np.maximum(1, p - k)
+    else:
+        weights = np.exp2(np.minimum(0, k - p))
+    proj.data *= np.repeat(weights, np.diff(proj.indptr))
+    sb._full_sparse_proj = proj
+    cols = full._active_indices
+    sb._sparse_proj = proj if cols is None else proj[:, cols].tocsr()
+    sb._dense_projection = None
+    sb._block_groups = None
+    sb._value_cache = []
+    sb.exact_moments = full.exact_moments * weights
+    return sb
+
+
 def levels(target):
     yield from range(2, target, 2)
     yield target
@@ -171,12 +197,12 @@ def stage(sb, orbits, q, steps, buffer=0.):
     return q, it + 1
 
 
-def solve_target(domain, n, m, parity, out, orbits, target, direct):
+def solve_target(domain, n, m, parity, out, orbits, target, direct, weighted=False):
     q = cg.pack_orbit_parameters(orbits)
     count = sum(o.size for o in orbits)
     record = dict(domain=domain, n=n, m=m, parity=parity, nodes=count, levels=[])
     for d in ([target] if direct else levels(target)):
-        sb = basis(domain, d)
+        sb = weighted_basis(domain, target, d, weighted) if weighted else basis(domain, d)
         budget = 60 if d < target else 250
         q, it = stage(sb, orbits, q, budget)
         err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
@@ -210,6 +236,12 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct):
             method = 'direct geodesic LM' if direct else 'geodesic LM moment ladder'
             if direct:
                 cmd += ' --direct'
+            if weighted == 'reciprocal':
+                cmd += ' --reciprocal'
+                method += ' with degree weights 1/max(1,p-k)'
+            elif weighted:
+                cmd += ' --weighted'
+                method += ' with degree weights 2^min(0,k-p)'
             write_rule(out/(rid+'.json'), dict(id=rid, family='fully_symmetric', domain=domain,
                 dimension=sb.dimension, degree=d, points=count, quality='PI', origin='found',
                 author='OpenAI Codex (AI-assisted)', status='numerical',
@@ -221,14 +253,14 @@ def solve_target(domain, n, m, parity, out, orbits, target, direct):
     return record
 
 
-def solve(domain, n, m, parity, out, target=None, direct=False):
+def solve(domain, n, m, parity, out, target=None, direct=False, weighted=False):
     """Try increasing degrees from the same grid until the first missed target."""
     orbits, center = start(domain, n, m, parity)
     if target is not None:
-        return solve_target(domain, n, m, parity, out, orbits, target, direct)
+        return solve_target(domain, n, m, parity, out, orbits, target, direct, weighted)
     results = []
     for degree in range(max(1, center - 3), center + 2):
-        result = solve_target(domain, n, m, parity, out, orbits, degree, direct)
+        result = solve_target(domain, n, m, parity, out, orbits, degree, direct, weighted)
         results.append(result)
         if result.get("degree") != degree:
             break
@@ -242,6 +274,10 @@ if __name__ == '__main__':
     parser.add_argument('--m', type=int)
     parser.add_argument('--parity', type=int, choices=[0,1])
     parser.add_argument('--degree', type=int)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--reciprocal', dest='weighted', action='store_const', const='reciprocal',
+                       help='include higher moments with weight 1/max(1,p-k)')
+    modes.add_argument('--weighted', action='store_true', help='include higher moments with weight 2^min(0,k-p)')
     parser.add_argument('--direct', action='store_true', help='skip intermediate degrees for comparison')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
@@ -252,7 +288,7 @@ if __name__ == '__main__':
     args.out.mkdir(parents=True, exist_ok=True)
     if args.domain in ('triangle', 'tetra'):
         if args.m is None and args.parity is None:
-            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct)
+            solve(args.domain, args.n, None, None, args.out, args.degree, args.direct, args.weighted)
             raise SystemExit(0)
         if args.m is None or args.parity is None:
             parser.error("legacy simplex starts require both --m and --parity")
@@ -260,4 +296,4 @@ if __name__ == '__main__':
         for phase in [args.parity] if args.parity is not None else [0,1]:
             dest = args.out / f"{args.domain}-{args.n}-{m}-{phase}"
             dest.mkdir(exist_ok=True)
-            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct)
+            solve(args.domain, args.n, m, phase, dest, args.degree, args.direct, args.weighted)
