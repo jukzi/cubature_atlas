@@ -12,7 +12,7 @@
  "method": "LMSD-KULeuven/polyquad 1.2.6 bounding-box polytopal quadrature.",
  "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
  "reproduce": {"script": "code/generate_polyquad.py", "seed": null, "command": "python code/generate_polyquad.py pyramid 14"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-0.9879925180204854, -0.9879925180204854, 0.006003740989757311, 0.0034686934690476108],
   [0.9879925180204854, 0.9879925180204854, 0.006003740989757311, 0.007662494331214173],
