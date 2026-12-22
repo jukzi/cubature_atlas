@@ -1,13 +1,14 @@
 """Cubature atlas: search and certificate for cubature rules with positive weights.
 Domains: interval [-1,1], square [-1,1]^2, cube [-1,1]^3,
-         triangle (0,0)(1,0)(0,1), tetra (0,0,0)(1,0,0)(0,1,0)(0,0,1).
+         triangle (0,0)(1,0)(0,1), tetra (0,0,0)(1,0,0)(0,1,0)(0,0,1),
+         pyramid 0 <= z <= 1, |x|, |y| <= 1-z.
 Needs only numpy and scipy."""
 import numpy as np
 from itertools import product
 from scipy.optimize import least_squares
 
-DIM = {"interval": 1, "square": 2, "cube": 3, "triangle": 2, "tetra": 3}
-VOL = {"interval": 2.0, "square": 4.0, "cube": 8.0, "triangle": 0.5, "tetra": 1 / 6}
+DIM = {"interval": 1, "square": 2, "cube": 3, "triangle": 2, "tetra": 3, "pyramid": 3}
+VOL = {"interval": 2.0, "square": 4.0, "cube": 8.0, "triangle": 0.5, "tetra": 1 / 6, "pyramid": 4 / 3}
 BOX = ("interval", "square", "cube")
 
 
@@ -76,6 +77,14 @@ def raw(name, n, X):
         Rs = {i: homJacobi(n, 2 * i + 1, y, np.ones_like(y)) for i in range(n + 1)}
         return np.stack([Q[i] * Rs[i][j] for i, j in idx], 1)
     x, y, z = X[:, 0], X[:, 1], X[:, 2]
+    if name == "pyramid":
+        # At height z each horizontal Legendre factor carries (1-z)^i.
+        # The two factors squared and the Jacobian give Jacobi alpha.
+        h = 1 - z
+        A = homLegendre(n, (x + h)/2, h)
+        B = homLegendre(n, (y + h)/2, h)
+        J = [homJacobi(n-m, 2*m+2, z, np.ones_like(z)) for m in range(n+1)]
+        return np.stack([A[i]*B[j]*J[i+j][k] for i, j, k in idx], axis=1)
     Q = homLegendre(n, x, 1 - y - z)
     # the recurrences depend only on i (R) and on i + j (P): one evaluation per value instead of one per basis function (same numbers, much faster for large degrees)
     Rc = {}
@@ -103,6 +112,8 @@ def reference_rule(name, m):
         P = np.array(list(product(u, u))); W = np.array(list(product(wu, wu)))
         return np.c_[P[:, 0] * (1 - P[:, 1]), P[:, 1]], W[:, 0] * W[:, 1] * (1 - P[:, 1])
     P = np.array(list(product(u, u, u))); W = np.array(list(product(wu, wu, wu)))
+    if name == "pyramid":
+        return duffy(name, P), W.prod(1) * 4 * (1-P[:, 2])**2
     a, b, c = P.T
     return np.c_[a * (1 - b) * (1 - c), b * (1 - c), c], W.prod(1) * (1 - b) * (1 - c) ** 2
 
@@ -192,6 +203,8 @@ def duffy(name, Q):
         return Q
     if name == "triangle":
         return np.c_[Q[:, 0] * (1 - Q[:, 1]), Q[:, 1]]
+    if name == "pyramid":
+        return np.c_[(2*Q[:, :2]-1)*(1-Q[:, 2:3]), Q[:, 2]]
     a, b, c = Q.T
     return np.c_[a * (1 - b) * (1 - c), b * (1 - c), c]
 
@@ -218,6 +231,8 @@ def margin(name, X):
     """Distance of the points to the domain boundary (negative = outside)."""
     if name in BOX:
         return (1 - np.abs(X)).min()
+    if name == "pyramid":
+        return min(X[:, 2].min(), (1-X[:, 2]-abs(X[:, :2]).max(1)).min())
     return np.c_[X, 1 - X.sum(1)].min()
 
 

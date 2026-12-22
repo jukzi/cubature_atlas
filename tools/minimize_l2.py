@@ -33,6 +33,7 @@ from scipy.spatial import cKDTree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "code"))
 import cubature_atlas as C
+import pyramid
 
 SENTENCE = "; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)"
 
@@ -51,6 +52,8 @@ def domain_symmetries(domain):
         d = 2 if domain == "square" else 3
         for perm in itertools.permutations(range(d)):
             for signs in itertools.product([1.0, -1.0], repeat=d):
+                if domain == "pyramid" and (perm[2] != 2 or signs[2] != 1):
+                    continue
                 def f(X, perm=perm, signs=signs):
                     return X[:, list(perm)] * np.array(signs)
                 out.append(f)
@@ -87,6 +90,8 @@ def inside_margin(domain, X):
     """distance to the boundary: smallest barycentric coordinate (simplices) or 1 - max |x| (boxes)"""
     if domain in ("triangle", "tetra"):
         return float(np.c_[1 - X.sum(axis=1), X].min())
+    if domain == "pyramid":
+        return float(pyramid.faces(X).min())
     return float(1.0 - np.abs(X).max())
 
 
@@ -94,6 +99,8 @@ def face_distances(domain, X):
     """distances c_ik of every node from every face (barycentric coordinates, or half the distance to the faces of a box)"""
     if domain in ("triangle", "tetra"):
         return np.c_[1 - X.sum(axis=1), X]
+    if domain == "pyramid":
+        return pyramid.faces(X)
     return np.c_[(1 - X) / 2, (1 + X) / 2]
 
 
@@ -107,6 +114,8 @@ def penalty(domain, X, tau):
     g = np.where(c < 0, -(e - 1.0) / tau, 0.0)      # derivative of the penalty with respect to c
     if domain in ("triangle", "tetra"):
         grad = -g[:, :1] + g[:, 1:]
+    elif domain == "pyramid":
+        grad = g @ pyramid.FACE_GRADIENTS
     else:
         d = X.shape[1]
         grad = (-g[:, :d] + g[:, d:]) / 2
@@ -140,6 +149,8 @@ def probe_points(domain, count, d):
             Y[:, a] = rest * (0.05 + 0.85 * H[:, a]) / (d - a + 1)
             rest = rest - Y[:, a]
         return Y
+    if domain == "pyramid":
+        return C.duffy(domain, .05 + .9 * H)
     return 0.9 * (2 * H - 1)
 
 
