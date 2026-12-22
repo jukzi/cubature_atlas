@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-C2-09-24-PI-SYM (24 -> 20 nodes in 1 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Absteigende Frequenzsuche. Full symmetry, angular lattice 3 x 4, phase 0, descending frequency ladder, Chebyshev displacement fields and reduced LM through full rank through degree 9.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 3 --m 4 --parity 0 --degree 9 --out results --frequency && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/square/CA-C2-09-24-PI-SYM.json --degree 9 --out results --order yield --seed 0 --moves all"},
  "residual_reported": 2.220446049250313e-16,
