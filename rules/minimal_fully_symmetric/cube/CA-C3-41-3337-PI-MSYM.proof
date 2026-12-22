@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-41-3337-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/cube/CA-C3-41-3337-PI-MSYM.json",
+ "domain": "cube",
+ "degree": 41,
+ "points": 3337,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d7d9661d33c53920",
+ "stored": {
+  "res_bound": 1.6818836686862502e-14,
+  "res_ok": true,
+  "margin_exact": 0.0005668934234144,
+  "minw_exact": 3.953648246502378e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.1305542561065401e-16,
+  "kratio": 0.6666667261333726,
+  "mode": "sym48",
+  "equations": 358,
+  "unknowns": 371,
+  "dist": 7.678197324048271e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 5.26,
+ "ok_stored": true,
+ "ok_exist": true
+}
