@@ -138,3 +138,49 @@ class TeleportTests(unittest.TestCase):
             self.assertIn('--weight-teleport always --seed 3', rule['reproduce']['command'])
             self.assertIn('Angular barrier', rule['method'])
             self.assertIn('Weight teleportation', rule['method'])
+
+
+class BudgetTests(unittest.TestCase):
+    def test_progress_at_limit_and_repeated_extension(self):
+        for factor, expected in [(0.91, 250), (0.90, 300), (0.80, 350)]:
+            budget = ml.StageBudget(250, True, None)
+            for i in budget:
+                r = 1. if i < 250 else factor
+                if i >= 300 and factor == 0.80:
+                    r = 0.6
+                budget.accepted([r], False)
+            self.assertEqual(budget.steps, expected)
+
+    def test_warm_stages_and_converged_runs(self):
+        for final, scale in [(False, 1.), (True, 1e-14)]:
+            budget = ml.StageBudget(60, final, None)
+            for i in budget:
+                budget.accepted([scale/i], False)
+            self.assertEqual(budget.steps, 60)
+
+    def test_jump_resets_window_and_counts_once(self):
+        orbits, _ = ml.start('square', 6, 6, 0)
+        policy = WeightTeleport(AngularBarrier('square', 6), orbits, 3)
+        x, _, roots, _ = ml.cg.decode_orbit_representatives(orbits, ml.cg.pack_orbit_parameters(orbits))
+        roots = roots.copy()
+        roots[:2] = 0.
+        budget = ml.StageBudget(250, True, policy)
+        for i in budget:
+            jumped = i == 250
+            if jumped:
+                policy.apply(x, roots)
+            budget.accepted([1. if i < 250 else 0.1], jumped)
+        self.assertEqual(policy.count, 2)
+        self.assertEqual(policy.jump_steps, 1)
+        self.assertEqual(budget.steps, 300)
+
+        warm = ml.StageBudget(30, False, policy)
+        for i in warm:
+            warm.accepted([1.], i == 1)
+        self.assertEqual(warm.steps, 49)
+        last = ml.StageBudget(250, True, policy)
+        for i in last:
+            last.accepted([1.], True)
+        self.assertTrue(last.stopped)
+        self.assertEqual(last.steps, 18)
+        self.assertEqual(policy.jump_steps, 20)

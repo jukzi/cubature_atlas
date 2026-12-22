@@ -1,8 +1,50 @@
 """Angular weight floors, soft penalties and fallback orbit relocation."""
+from collections import deque
+
 import numpy as np
 
 import cubature_generic as cg
 from angular_barrier import simplex_angles
+
+
+class StageBudget:
+    """Stage-local allowance, with jump numbering shared across one solver run."""
+
+    window = 50
+
+    def __init__(self, limit, final, teleport):
+        self.limit = limit
+        self.final = final
+        self.teleport = teleport
+        self.history = deque(maxlen=self.window + 1)
+        self.steps = 0
+
+    def __iter__(self):
+        while self.steps < self.limit and not self.stopped:
+            self.steps += 1
+            yield self.steps
+
+    @property
+    def stopped(self):
+        return self.teleport is not None and self.teleport.jump_steps >= 20
+
+    def accepted(self, residual, jumped):
+        if jumped:
+            self.teleport.jump_steps += 1
+            if self.stopped:
+                return
+            self.limit += 21 - self.teleport.jump_steps
+            self.history.clear()
+        if not self.final:
+            return
+        self.history.append(float(np.linalg.norm(residual)))
+        if self.steps < self.limit or self.history[-1] < 1e-12:
+            return
+        if len(self.history) <= self.window:
+            # Finish a fresh window after a late jump.
+            self.limit += self.window + 1 - len(self.history)
+        elif self.history[-1] <= 0.9 * self.history[0]:
+            self.limit += self.window
 
 
 class WeightScale:
@@ -119,6 +161,7 @@ class WeightTeleport(WeightScale):
         self.positions = np.random.default_rng(seed)
         self.center_weights = np.random.default_rng([seed, 71])
         self.count = 0
+        self.jump_steps = 0
 
     def relocate(self, orbit):
         # The initial representative encodes the equal coordinates and fixed axes.
