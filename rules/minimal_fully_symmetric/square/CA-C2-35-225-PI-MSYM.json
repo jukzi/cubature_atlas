@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-C2-35-228-PI-MSYM (228 -> 225 nodes in 1 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full-symmetry orbit reduction from CA-C2-35-256-PI-SYM (256 -> 228 nodes in 5 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Absteigende Frequenzsuche. Full symmetry, angular lattice 16 x 16, phase 0, target degree 35. The descending frequency ladder with symmetry-averaged Chebyshev displacement fields. Reduced Levenberg-Marquardt optimizes the mode coefficients and square-root orbit weights, then all free coordinates and weights at full rank. Angular barrier at 1/8 row spacing, projected at 1/16.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": [0, 0], "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 16 --m 16 --parity 0 --degree 35 --out results --frequency && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/square/CA-C2-35-256-PI-SYM.json --degree 35 --out results --order efficiency --seed 0 --moves all && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-C2-35-228-PI-MSYM.json --degree 35 --out results --order yield --seed 0 --moves all --tries 20 --reinsert-outer 20"},
  "residual_reported": 2.220446049250313e-16,
