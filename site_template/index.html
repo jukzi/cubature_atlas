@@ -13,7 +13,7 @@
   --bg:#FAF9F6; --surface:#FFFFFF; --ink:#1C1B18; --muted:#5C5952; --line:#DDD8CE; --soft:#F2EFE9;
   --accent:#24527A; --accent-ink:#FFFFFF; --accent-soft:#EBF1F6;
   --s-found:#24527A; --s-abz:#A6651A; --s-low:#2F7A52; --s-gauss:#6B529E; --s-xg:#B33B4C; --s-sym:#657228; --s-out:#9E477A;
-  --w0:#C6D8E8; --w1:#163B5C; --edge:#8C877E; --good:#2F7A52; --bad:#B33B4C;
+  --w0:#C6D8E8; --w1:#163B5C; --r0:#EBCFCB; --r1:#7A1616; --edge:#8C877E; --good:#2F7A52; --bad:#B33B4C;
   --code-bg:#F5F3EE;
   --f-display:'Source Serif 4',Georgia,'Times New Roman',serif;
   --f-body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
@@ -23,12 +23,12 @@
   --bg:#171715; --surface:#1F1F1C; --ink:#EAE7DF; --muted:#9E998E; --line:#33312C; --soft:#272622;
   --accent:#7DAFD8; --accent-ink:#131B22; --accent-soft:#22303C;
   --s-found:#7DAFD8; --s-abz:#D99B48; --s-low:#68B88A; --s-gauss:#AC92DC; --s-xg:#DC7888; --s-sym:#AEBA5E; --s-out:#CF82B4;
-  --w0:#284660; --w1:#BBD8EE; --edge:#7A756B; --good:#68B88A; --bad:#DC7888; --code-bg:#1B1B18; color-scheme:dark}}
+  --w0:#284660; --w1:#BBD8EE; --r0:#6A2E2A; --r1:#F0BDB8; --edge:#7A756B; --good:#68B88A; --bad:#DC7888; --code-bg:#1B1B18; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#171715; --surface:#1F1F1C; --ink:#EAE7DF; --muted:#9E998E; --line:#33312C; --soft:#272622;
   --accent:#7DAFD8; --accent-ink:#131B22; --accent-soft:#22303C;
   --s-found:#7DAFD8; --s-abz:#D99B48; --s-low:#68B88A; --s-gauss:#AC92DC; --s-xg:#DC7888; --s-sym:#AEBA5E; --s-out:#CF82B4;
-  --w0:#284660; --w1:#BBD8EE; --edge:#7A756B; --good:#68B88A; --bad:#DC7888; --code-bg:#1B1B18; color-scheme:dark}
+  --w0:#284660; --w1:#BBD8EE; --r0:#6A2E2A; --r1:#F0BDB8; --edge:#7A756B; --good:#68B88A; --bad:#DC7888; --code-bg:#1B1B18; color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font:400 15.5px/1.6 var(--f-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;padding-block:0 64px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
@@ -252,9 +252,9 @@ pre.pts{white-space:pre}
 .cmp-overlay{margin:16px 0 0;padding:0 12px;text-align:center;min-width:0}
 .cmp-overlay figcaption{font:500 12px var(--f-mono);color:var(--muted);margin-bottom:4px}
 #comparison .cmp-overlay canvas{width:min(100%,48vh)}
-.cmp-overlay-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-size:13px}
-.cmp-overlay-legend span{display:inline-flex;align-items:center;gap:6px}
-.cmp-overlay-legend svg{width:14px;height:14px}
+.cmp-side+.cmp-side{--w0:var(--r0);--w1:var(--r1)}
+.cmp-caption>span{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cmp-caption svg{width:14px;height:14px;flex:none}
 #cmp-rotation:not([hidden]){display:block}
 @media(max-width:820px){#comparison .cmp-side+.cmp-side{border:0;border-top:1px solid var(--line);margin-top:12px;padding-top:8px}}
 #cmp-rotation input{vertical-align:middle;width:min(50%,320px)}
@@ -585,8 +585,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
     <figure class="cmp-overlay">
       <figcaption id="cmp-overlay-caption" data-i="cmpOverlay"></figcaption>
       <canvas id="cmp-overlay-canvas" role="img" width="600" height="600"></canvas>
-      <div class="cmp-overlay-legend" id="cmp-overlay-legend"></div>
-    </figure>
+      </figure>
     <table aria-labelledby="tab-comparison">
       <thead><tr><th></th><th scope="col" id="cmp-col-1">G1</th><th scope="col" id="cmp-col-2">G2</th></tr></thead>
       <tbody></tbody>
@@ -2395,7 +2394,10 @@ function renderComparisonControls(list,pair){
     var column=$('#cmp-col-'+(i+1));
     var caption=t('cmpCaption').replace('{id}',column.textContent).replace('{family}',pair[i].family.short[LANG]).replace('{degree}',fmt(r.deg));
     if(!r.missing)caption+=' – '+fmt(r.n)+' '+t(r.n===1?'cmpNode':'cmpNodes');
-    side.querySelector('.cmp-caption').textContent=caption;
+    var captionBox=side.querySelector('.cmp-caption'),captionText=document.createElement('span');
+    captionText.innerHTML=overlayMark(i);
+    captionText.append(caption);
+    captionBox.replaceChildren(captionText);
     column.setAttribute('aria-label',caption);
     degreeSlider(degree,r.deg,i);
     var choices=list.filter(item=>item.rule.deg===r.deg);
@@ -2534,25 +2536,17 @@ function drawComparison(){
       var canvas=side.querySelector('canvas'),context=canvas.getContext('2d');
       markHist(side.querySelector('.whist'),bins,null,comparisonBins);
       if(!rules[i]?.pts){canvas._pts=[];canvas.width=canvas.width;return;}
-      drawRuleCanvas(canvas,context,{rule:rules[i],bounds:bounds,bins:bins,hover:canvas._comparisonHover??-1});
+      var cs=getComputedStyle(side);
+      drawRuleCanvas(canvas,context,{rule:rules[i],bounds:bounds,bins:bins,hover:canvas._comparisonHover??-1,palette:[cs.getPropertyValue('--w0').trim(),cs.getPropertyValue('--w1').trim()]});
     });
     var oc=$('#cmp-overlay-canvas');
     if(rules.length===2&&rules[0]?.pts&&rules[1]?.pts)drawRuleCanvas(oc,oc.getContext('2d'),{rule:rules[0],overlay:rules[1],bounds:bounds});
     else oc.width=oc.width;
   }finally{st=saved;}
-  renderOverlayLegend(rules);
 }
-function renderOverlayLegend(rules){
-  var box=$('#cmp-overlay-legend');
-  box.replaceChildren();
-  var shapes=['<circle cx="7" cy="7" r="5" fill="'+OVERLAY_COLORS[0]+'"/>','<path d="M2 2L12 12M2 12L12 2" stroke="'+OVERLAY_COLORS[1]+'" stroke-width="2.4" fill="none"/>'];
-  rules.forEach(function(r,i){
-    if(!r)return;
-    var item=document.createElement('span');
-    item.innerHTML='<svg viewBox="0 0 14 14" aria-hidden="true">'+shapes[i]+'</svg>';
-    item.append(r.id+' ('+fmt(r.n)+')');
-    box.append(item);
-  });
+/* Symbol of rule i in the overlay: dark-blue circle for the left rule, dark-red cross for the right one. */
+function overlayMark(i){
+  return '<svg viewBox="0 0 14 14" aria-hidden="true">'+(i?'<path d="M2 2L12 12M2 12L12 2" stroke="'+OVERLAY_COLORS[1]+'" stroke-width="2.4" fill="none"/>':'<circle cx="7" cy="7" r="5" fill="'+OVERLAY_COLORS[0]+'"/>')+'</svg>';
 }
 comparisonSides.forEach(function(side){
   var hist=side.querySelector('.whist'),canvas=side.querySelector('canvas');
@@ -3893,7 +3887,7 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     cx=(cw-scale*(bounds[0]+bounds[2]))/2;
     cy=(chh-scale*(bounds[1]+bounds[3]))/2;
   }
-  var edge=cssv('--edge'),w0=parse(cssv('--w0')),w1=parse(cssv('--w1')),surf=cssv('--surface');
+  var edge=cssv('--edge'),w0=parse(comparison&&comparison.palette?comparison.palette[0]:cssv('--w0')),w1=parse(comparison&&comparison.palette?comparison.palette[1]:cssv('--w1')),surf=cssv('--surface');
   if(st.edge){ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.beginPath();
     if(dim===1&&O){for(var oi1=0;oi1<=96;oi1++){var q1=proj([Math.cos(Math.PI*(1-oi1/96))]);if(oi1===0)ctx.moveTo(q1.x,q1.y);else ctx.lineTo(q1.x,q1.y);}var dA=proj([-1]),dB=proj([1]);ctx.moveTo(dA.x,dA.y);ctx.lineTo(dB.x,dB.y);}
     else if(dim===1){var a=proj([-1]),b=proj([1]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
