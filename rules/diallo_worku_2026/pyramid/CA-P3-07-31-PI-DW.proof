@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-07-31-PI-DW",
+ "file": "rules/diallo_worku_2026/pyramid/CA-P3-07-31-PI-DW.json",
+ "domain": "pyramid",
+ "degree": 7,
+ "points": 31,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "ca72e190a219099c",
+ "stored": {
+  "res_bound": 5.473170447486693e-15,
+  "res_ok": true,
+  "margin_exact": 0.00093526292963734,
+  "minw_exact": 0.0003045368568298218,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.270188750131817e-17,
+  "kratio": 0.6666666674220779,
+  "mode": "sym8",
+  "equations": 26,
+  "unknowns": 27,
+  "dist": 5.292975010247199e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.07,
+ "ok_stored": true,
+ "ok_exist": true
+}
