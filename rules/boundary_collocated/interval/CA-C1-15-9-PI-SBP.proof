@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-15-9-PI-SBP",
+ "file": "rules/boundary_collocated/interval/CA-C1-15-9-PI-SBP.json",
+ "domain": "interval",
+ "degree": 15,
+ "points": 9,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d866fd65f32db1d1",
+ "stored": {
+  "res_bound": 3.3685914164993074e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.027777777777777776,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.711084691315464e-17,
+  "kratio": 0.6666666666668355,
+  "mode": "sym2",
+  "equations": 8,
+  "unknowns": 8,
+  "dist": 2.2524410731112746e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

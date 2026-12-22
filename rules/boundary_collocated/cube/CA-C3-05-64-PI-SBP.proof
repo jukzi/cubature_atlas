@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-05-64-PI-SBP",
+ "file": "rules/boundary_collocated/cube/CA-C3-05-64-PI-SBP.json",
+ "domain": "cube",
+ "degree": 5,
+ "points": 64,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "033da2fdacd22224",
+ "stored": {
+  "res_bound": 5.848897197186946e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.011974711871792637,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.683753385137392e-17,
+  "kratio": 0.666666666666716,
+  "mode": "sym48",
+  "equations": 4,
+  "unknowns": 7,
+  "dist": 1.554312289986375e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
