@@ -1,0 +1,20 @@
+{
+  "id": "polyquad_wv",
+  "tag": "PQWV",
+  "role": "own",
+  "quality": "PI",
+  "name": {
+    "en": "Polyquad (Witherden–Vincent, 2015)",
+    "de": "Polyquad (Witherden–Vincent, 2015)"
+  },
+  "short": {
+    "en": "Polyquad WV",
+    "de": "Polyquad WV"
+  },
+  "description": {
+    "en": "New fully symmetric positive interior cubature rules computed with the C++ Polyquad implementation by F. D. Witherden and P. E. Vincent (2015). Distinct from the published literature tables and the unrelated LMSD Python Polyquad package.",
+    "de": "Neu mit der C++-Implementierung Polyquad von F. D. Witherden und P. E. Vincent (2015) berechnete voll symmetrische Kubaturregeln mit positiven Gewichten und inneren Knoten. Getrennt von den publizierten Literaturtabellen und dem gleichnamigen LMSD-Python-Paket."
+  },
+  "references": [21],
+  "author": "Witherden–Vincent (Polyquad method)"
+}
