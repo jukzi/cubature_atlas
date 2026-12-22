@@ -316,6 +316,21 @@ Omelyan-Solovyan (2006), square k=os: 44@15, 56@17, 68@19 (and 81@21) now have n
 - Triangle, `code/shell_c3_search.py` / `code/shell_c3_bary.py` on the cells where the stored rule has less symmetry than C3 at a node count N = 0 or 1 modulo 3 (2026-12-13): degree 33 with 199 nodes found a C3 PI rule (`shell_c3_bary.py --deg 33 --target 199 --turn 2,all --offsets 0,-1,1 --pull-inside`, 2 parts, first hit after 9 minutes, pattern 17,15,13,11,8,6,3,1, PR 782). No solution: degree 32 with 187 (all patterns, 2 parts, 9 minutes, best C3 residual 1.1e-2; then offsets -2 to 2, `--relax 3 --noise-starts 3 --win 8`, 25 minutes, best 3.6e-4), degree 18 with 64 (same wide run, 46 starts, best 1.4e-3), degree 16 with 51 (22 starts, best 6.8e-3; `shell_c3_search.py` PO, 3 patterns, best 1.9e-4), degree 6 with 10 (best 5.9e-2). Degrees 68 (805 nodes) and 70 (852), the only cells above Z with a C3 compatible smaller N: `shell_c3_search.py --deg 68 --turn 2 --steps 300`, two patterns, best C3 residual 8.9e-3 after 175 s per pattern, too slow for a full pattern search. All other cells up to degree 60 with N above Z have N = 2 modulo 3 (no C3 rule exists).
 - Triangle, `code/shell_asym_search.py --mode pi --wmin 1e-5 --starts rotated,pattern --nstarts 30` (all shell patterns for exactly Z nodes, no symmetry, 2026-12-13, 4 cores, seconds each): degree 4 / 5, 6 / 10 (best residual 2.9e-2), 8 / 15 (9.5e-2) and 11 / 26 find no PI rule. Degrees 31 and 38 (Z = 2 mod 3) have no C3 shell pattern, so the program starts nothing there (use `--seq`, or `asym_remove_node.py`). The program only supports the triangle. For more symmetry at the same N (atlas rule unsymmetric but N allows C3: degree 18 / 64, 32 / 187, 33 / 199, `--polish-c3 --nstarts 8 --max-patterns 6 --starts rotated`, 28 minutes, one core each): not one pattern finished, no rule. The gains of the program are the PO rules 8 / 15 and 10 / 22 only.
 
+### Square pyramid, free-node PI degrees 1–5
+
+`python code/pyramid_pi.py --quadratic --out results` gives four equal
+weights on two perpendicular diagonals at z = 1/4 ± sqrt(3/80).
+At degrees 1, 2 and 4 the counts 1, 4 and 10 reach the rank bound
+dim P_floor(n/2) for the moment matrix. For degrees 3 and 5, use the
+6- and 15-node symmetric rules as upper bounds.
+
+Free nodes with uniform volume starts and linear hinge penalties:
+`python code/pyramid_pi.py --search 5 14 --starts 150 --out results`
+(seeds 0–149) reached a best maximum scaled residual of 1.305e-4.
+For `--search 3 5 --starts 20` (seeds 0–19) it was 1.74e-2.
+Neither search produced a rule. As a calibration, `--search 2 4 --starts 2`
+converged on both starts with best residual 1.648e-16.
+
 ### Square pyramid, fully symmetric degrees 1–5
 
 `python code/pyramid_symmetric.py --out results` solves the independent moments
