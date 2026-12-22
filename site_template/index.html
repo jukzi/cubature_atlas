@@ -2511,6 +2511,7 @@ function renderComparison(){
     metric('sym_'+st.dom+'_'+key,r=>r.sym?comparisonSymmetry(st.dom,r.sym[0],key):'—',symHref(st.dom,[key]));
   });
   comparisonBins.clear();
+  comparisonLink=null;
   comparisonHover=null;
   var weights=pair.map(item=>item.rule.pts?.map(lastCol)||[]);
   var negative=weights.some(ws=>ws.some(w=>w<0));
@@ -2522,7 +2523,7 @@ function renderComparison(){
   });
   drawComparison();
 }
-var comparisonBins=new Set(),comparisonHover=null,comparisonRotation=rotYP(-.7,.45),comparisonPlane=rotYP(0,Math.PI/2);
+var comparisonLink=null,comparisonBins=new Set(),comparisonHover=null,comparisonRotation=rotYP(-.7,.45),comparisonPlane=rotYP(0,Math.PI/2);
 function drawComparison(){
   if(workspace!=='comparison'||!st.pair?.length)return;
   var rules=st.pair.map(id=>ruleCatalog[st.dom].find(item=>item.rule.id===id)?.rule);
@@ -2536,11 +2537,19 @@ function drawComparison(){
       var canvas=side.querySelector('canvas'),context=canvas.getContext('2d');
       markHist(side.querySelector('.whist'),bins,null,comparisonBins);
       if(!rules[i]?.pts){canvas._pts=[];canvas.width=canvas.width;return;}
-      var cs=getComputedStyle(side);
-      drawRuleCanvas(canvas,context,{rule:rules[i],bounds:bounds,bins:bins,hover:canvas._comparisonHover??-1,palette:[cs.getPropertyValue('--w0').trim(),cs.getPropertyValue('--w1').trim()]});
+      var cs=getComputedStyle(side),dm=DOM[st.dom].dim,hv=-1,cross=null;
+      if(comparisonLink){
+        if(comparisonLink.from===i)hv=comparisonLink.idx;
+        else{
+          var lp=rules[comparisonLink.from]?.pts?.[comparisonLink.idx];
+          hv=ruleNodeNear(rules[i],lp,dm);
+          if(hv<0&&lp)cross=lp;
+        }
+      }
+      drawRuleCanvas(canvas,context,{rule:rules[i],bounds:bounds,bins:bins,hover:hv,cross:cross,palette:[cs.getPropertyValue('--w0').trim(),cs.getPropertyValue('--w1').trim()]});
     });
     var oc=$('#cmp-overlay-canvas');
-    if(rules.length===2&&rules[0]?.pts&&rules[1]?.pts)drawRuleCanvas(oc,oc.getContext('2d'),{rule:rules[0],overlay:rules[1],bounds:bounds});
+    if(rules.length===2&&rules[0]?.pts&&rules[1]?.pts)drawRuleCanvas(oc,oc.getContext('2d'),{rule:rules[0],overlay:rules[1],bounds:bounds,link:comparisonLink});
     else oc.width=oc.width;
   }finally{st=saved;}
 }
@@ -2571,6 +2580,7 @@ comparisonSides.forEach(function(side){
   function highlight(index){
     if(index===canvas._comparisonHover)return;
     canvas._comparisonHover=index;
+    comparisonLink=index>=0?{from:comparisonSides.indexOf(side),idx:index}:null;
     drawComparison();
   }
   canvas.onpointerleave=function(){highlight(-1);};
@@ -2580,12 +2590,32 @@ comparisonSides.forEach(function(side){
       return;
     }
     canvas._comparisonHover=-1;
+    comparisonLink=null;
     var dy=e.pointerType==='touch'?0:e.movementY;
     if(DOM[st.dom].dim===2)comparisonPlane=dragR(comparisonPlane,e.movementX,dy);
     else comparisonRotation=dragR(comparisonRotation,e.movementX,dy);
     drawComparison();
   };
 });
+(function(){
+  var oc=$('#cmp-overlay-canvas'),last=-1;
+  function set(hit){
+    if(hit===last)return;
+    last=hit;
+    comparisonLink=hit<0?null:(hit>=OV_SECOND?{from:1,idx:hit-OV_SECOND}:{from:0,idx:hit});
+    drawComparison();
+  }
+  oc.onpointerdown=function(e){if(DOM[st.dom].dim>=2)oc.setPointerCapture(e.pointerId);};
+  oc.onpointerleave=function(){set(-1);};
+  oc.onpointermove=function(e){
+    if(!oc.hasPointerCapture(e.pointerId)){if(e.pointerType!=='touch')set(hitNode(oc,e,false));return;}
+    last=-1;comparisonLink=null;
+    var dy=e.pointerType==='touch'?0:e.movementY;
+    if(DOM[st.dom].dim===2)comparisonPlane=dragR(comparisonPlane,e.movementX,dy);
+    else comparisonRotation=dragR(comparisonRotation,e.movementX,dy);
+    drawComparison();
+  };
+})();
 window.addEventListener('resize',function(){if(workspace==='comparison'){drawComparison();}});
 function showWorkspace(key){
   if(!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
@@ -3844,7 +3874,12 @@ function ruleViewPoint3(dom,p,angular){
   var d=DOM[dom],q=trigPt(dom,p);
   return shp(dom,(q[0]-d.c[0])*d.s,(q[1]-d.c[1])*d.s,(q[2]-d.c[2])*d.s);
 }
-var OVERLAY_COLORS=['#1b3a8c','#9b1c1c'];
+var OVERLAY_COLORS=['#1b3a8c','#9b1c1c'],OV_SECOND=1e6;
+/* Index of the node of rule that lies at the position of point p (null-safe), or -1. Used to link the three comparison plots. */
+function ruleNodeNear(rule,p,dim){
+  if(!rule||!rule.pts||!p)return -1;
+  for(var k=0;k<rule.pts.length;k++){var q=rule.pts[k],d=0;for(var c=0;c<dim;c++)d+=(q[c]-p[c])*(q[c]-p[c]);if(d<1e-12)return k;}
+  return -1;}
 function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:viewRule(),d=DOM[st.dom],dpr=Math.min(window.devicePixelRatio||1,2),cw=cv.clientWidth,chh=cv.clientHeight;
   if(!cw)return;
   if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(chh*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);}
@@ -3902,12 +3937,21 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
   if(comparison&&comparison.overlay){
     /* Overlay of two rules: first rule dark-blue circles, second rule dark-red crosses, all nodes the same size. */
     var ovN=Math.max(r.n,comparison.overlay.n),ovBase=Math.max(2.5,Math.min(cw,chh)/(dim===1?24:(is3?Math.pow(ovN,1/3)*26:Math.sqrt(ovN)*13)))/zz;
-    var ovPts=function(rule){return rule.pts.map(function(p){return dim===2?proj([p[0],p[1],0]):proj(p);}).sort(function(a,b){return a.z-b.z;});};
+    var ovPts=function(rule){return rule.pts.map(function(p,k){var q=dim===2?proj([p[0],p[1],0]):proj(p);q.k=k;return q;});};
+    var ovA=ovPts(r),ovB=ovPts(comparison.overlay),ovLink=comparison.link,ovRule=[r,comparison.overlay],ovItems=[];
     ctx.save();
-    ovPts(r).forEach(function(q){ctx.beginPath();ctx.arc(q.x,q.y,ovBase,0,6.2832);ctx.fillStyle=OVERLAY_COLORS[0];ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=surf;ctx.stroke();});
-    ovPts(comparison.overlay).forEach(function(q){var a=ovBase*.95;ctx.beginPath();ctx.moveTo(q.x-a,q.y-a);ctx.lineTo(q.x+a,q.y+a);ctx.moveTo(q.x-a,q.y+a);ctx.lineTo(q.x+a,q.y-a);ctx.lineWidth=2.6;ctx.strokeStyle=surf;ctx.stroke();ctx.lineWidth=1.6;ctx.strokeStyle=OVERLAY_COLORS[1];ctx.stroke();});
+    ovA.slice().sort(function(a,b){return a.z-b.z;}).forEach(function(q){ctx.beginPath();ctx.arc(q.x,q.y,ovBase,0,6.2832);ctx.fillStyle=OVERLAY_COLORS[0];ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=surf;ctx.stroke();});
+    ovB.slice().sort(function(a,b){return a.z-b.z;}).forEach(function(q){var a=ovBase*.95;ctx.beginPath();ctx.moveTo(q.x-a,q.y-a);ctx.lineTo(q.x+a,q.y+a);ctx.moveTo(q.x-a,q.y+a);ctx.lineTo(q.x+a,q.y-a);ctx.lineWidth=2.6;ctx.strokeStyle=surf;ctx.stroke();ctx.lineWidth=1.6;ctx.strokeStyle=OVERLAY_COLORS[1];ctx.stroke();});
+    if(ovLink)[0,1].forEach(function(j){
+      var k=j===ovLink.from?ovLink.idx:ruleNodeNear(ovRule[j],ovRule[ovLink.from].pts[ovLink.idx],dim);
+      if(k<0)return;
+      var q=(j?ovB:ovA)[k],hr=ovBase+4;
+      ctx.beginPath();ctx.arc(q.x,q.y,hr,0,6.2832);ctx.strokeStyle=surf;ctx.lineWidth=4.2;ctx.stroke();
+      ctx.beginPath();ctx.arc(q.x,q.y,hr,0,6.2832);ctx.strokeStyle=cssv('--accent');ctx.lineWidth=2.2;ctx.stroke();});
     ctx.restore();
-    cv._pts=[];cv._hq=null;
+    ovA.forEach(function(q){ovItems.push({x:q.x,y:q.y,r:ovBase,i:q.k});});
+    ovB.forEach(function(q){ovItems.push({x:q.x,y:q.y,r:ovBase,i:OV_SECOND+q.k});});
+    cv._pts=ovItems;cv._hq=null;
     drawTrigTag(ctx,st.dom,chh,O,r);return;}
   var hi=comparison?comparison.hover:(hov.i>=0&&hov.i<r.pts.length?hov.i:-1),orb=null,inOrb=null;
   if(!comparison&&hi<0&&hov.i>=0)clearHover();
@@ -3990,6 +4034,12 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
   if(st.guides&&st.dom==='triangle')drawTriangleGuides(ctx,proj,r.deg||st.n,O,gKeep);
   else if(st.guides&&st.dom==='square')drawSquareCornerGuides(ctx,proj,r.deg||st.n,gKeep);
   else if(st.guides&&dim>=2)drawShellGuides(ctx,proj,r.deg||st.n,st.dom,gKeep);
+  if(comparison&&comparison.cross){
+    /* The hovered node of the other plot has no counterpart here: mark where it would be. */
+    var cq=dim===2?proj([comparison.cross[0],comparison.cross[1],0]):proj(comparison.cross),acc2=cssv('--accent');
+    ctx.save();ctx.lineCap='round';
+    [[surf,4],[acc2,1.6]].forEach(function(s2){ctx.strokeStyle=s2[0];ctx.lineWidth=s2[1];ctx.beginPath();ctx.moveTo(cq.x-cw,cq.y);ctx.lineTo(cq.x+cw,cq.y);ctx.moveTo(cq.x,cq.y-chh);ctx.lineTo(cq.x,cq.y+chh);ctx.stroke();});
+    ctx.restore();}
   drawTrigTag(ctx,st.dom,chh,O,r);}
 function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
   if(dm==='triangle')return x>=-e&&y>=-e&&1-x-y>=-e;
