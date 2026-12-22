@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-87-1440-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/square/CA-C2-87-1440-PI-MSYM.json",
+ "domain": "square",
+ "degree": 87,
+ "points": 1440,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "236e062d667c387e",
+ "stored": {
+  "res_bound": 6.24284771486521e-14,
+  "res_ok": true,
+  "margin_exact": 0.000544084551872,
+  "minw_exact": 6.363318448014876e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.6003620457524433e-16,
+  "kratio": 0.6666859803049345,
+  "mode": "sym8",
+  "equations": 506,
+  "unknowns": 551,
+  "dist": 1.6772683504894133e-12,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 2.64,
+ "ok_stored": true,
+ "ok_exist": true
+}
