@@ -17,10 +17,10 @@ from rule_io import load_rule
 
 
 class MinimalSymElimTests(unittest.TestCase):
-    def _run_case(self, rel_path, expected_max_points):
+    def _run_case(self, rel_path, expected_max_points, extra_args=()):
         src = ROOT / rel_path
         with tempfile.TemporaryDirectory() as tmp:
-            rc = mse.main([str(src), "--out", tmp, "--quiet"])
+            rc = mse.main([str(src), "--out", tmp, "--quiet"] + list(extra_args))
             self.assertEqual(rc, 0)
             out_files = list(Path(tmp).glob("*.json"))
             self.assertEqual(len(out_files), 1)
@@ -67,6 +67,34 @@ class MinimalSymElimTests(unittest.TestCase):
 
     def test_reduces_tetra_degree_9(self):
         self._run_case("rules/fully_symmetric/tetra/CA-T3-09-84-PI-SYM.json", 72)
+
+    def test_demote_and_center_swap_square_degree_9(self):
+        self._run_case(
+            "rules/fully_symmetric/square/CA-C2-09-24-PI-SYM.json",
+            20,
+            ("--moves", "all", "--order", "yield"),
+        )
+
+    def test_demote_and_center_swap_tetra_degree_7(self):
+        self._run_case(
+            "rules/fully_symmetric/tetra/CA-T3-07-48-PI-SYM.json",
+            35,
+            ("--moves", "all", "--order", "yield"),
+        )
+
+    def test_demote_and_center_swap_square_degree_15(self):
+        self._run_case(
+            "rules/fully_symmetric/square/CA-C2-15-60-PI-SYM.json",
+            48,
+            ("--moves", "all", "--order", "yield"),
+        )
+
+    def test_demote_triangle_degree_11(self):
+        self._run_case(
+            "rules/fully_symmetric/triangle/CA-T2-11-33-PI-SYM.json",
+            30,
+            ("--moves", "all", "--order", "yield"),
+        )
 
 
 if __name__ == "__main__":
