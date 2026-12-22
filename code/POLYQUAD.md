@@ -36,3 +36,22 @@ Method: C. Langlois, T. van Putten, H. Bériot and E. Deckers,
 *Frugal numerical integration scheme for polytopal domains*,
 Engineering with Computers 41 (2025), 1211–1224 (online 2024),
 https://doi.org/10.1007/s00366-024-02080-1.
+
+## Higher-degree weight refinement
+
+The upstream moment solve in monomials can have small monomial residuals
+but much larger residuals in the basis used by the rigorous checker.
+For such candidates, use `--polish-legendre`:
+
+```sh
+python code/generate_polyquad.py triangle 20 --polish-legendre
+```
+
+This retains the Cartesian grid points and QR-selected nodes from Polyquad
+and re-solves only the weights using products of Legendre polynomials
+mapped to the bounding box. Analytic targets come from exact integrals
+(of shifted Legendre polynomials for simplex coordinates and pyramid z).
+The method and reproduction command in the JSON record the refinement.
+No verifier tolerance is changed. Higher-degree runs are constrained by
+the dense upstream Vandermonde matrix: M = binomial(n+d,d) rows and
+(n+1)^d columns; a single float64 array takes 8 M (n+1)^d bytes.
