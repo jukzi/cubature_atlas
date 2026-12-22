@@ -1,0 +1,29 @@
+{
+ "id": "CA-C1-07-7-PI-NC",
+ "file": "rules/newton_cotes/interval/CA-C1-07-7-PI-NC.json",
+ "domain": "interval",
+ "degree": 7,
+ "points": 7,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0d49d62c55001edb",
+ "stored": {
+  "res_bound": 6.142857152307143e-111,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.06428571428571428,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "rational-grid",
+  "dist": 4.285714285714286e-111,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

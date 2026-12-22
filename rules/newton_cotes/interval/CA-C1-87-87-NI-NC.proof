@@ -1,0 +1,29 @@
+{
+ "id": "CA-C1-87-87-NI-NC",
+ "file": "rules/newton_cotes/interval/CA-C1-87-87-NI-NC.json",
+ "domain": "interval",
+ "degree": 87,
+ "points": 87,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "aa63447549f86f89",
+ "stored": {
+  "res_bound": 2.0342099533108322e-89,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": -2.1621730832951706e+20,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "rational-grid",
+  "dist": 4.762247595654683e-90,
+  "pos": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "NI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
