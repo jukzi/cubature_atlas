@@ -1,0 +1,34 @@
+{
+ "id": "CA-C2-28-435-NI-PQ",
+ "file": "rules/polyquad/square/CA-C2-28-435-NI-PQ.json",
+ "domain": "square",
+ "degree": 28,
+ "points": 435,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "18e9f263040e1998",
+ "stored": {
+  "res_bound": 1.722149881093473e-14,
+  "res_ok": true,
+  "margin_exact": 0.0033205577394034,
+  "minw_exact": -0.06096096611614461,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.705603752921902e-15,
+  "kratio": 0.6666667395082505,
+  "mode": "full",
+  "equations": 435,
+  "unknowns": 1305,
+  "dist": 3.796356235012844e-12,
+  "pos": false,
+  "neg": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "NI"
+ },
+ "seconds": 3.84,
+ "ok_stored": true,
+ "ok_exist": true
+}

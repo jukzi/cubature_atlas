@@ -12,7 +12,7 @@
  "method": "LMSD-KULeuven/polyquad 1.2.6 bounding-box polytopal quadrature. Weights recomputed on the same upstream nodes in the bounding-box Legendre basis.",
  "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
  "reproduce": {"script": "code/generate_polyquad.py", "seed": null, "command": "python code/generate_polyquad.py square 23 --polish-legendre"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-0.9951872199970213, -0.9951872199970213, 0.0017932782648342445],
   [0.9951872199970213, 0.9951872199970213, -0.00141159917443199],
