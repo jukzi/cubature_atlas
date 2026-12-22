@@ -63,6 +63,7 @@ h1 em{font-style:normal;color:inherit}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .tab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font:500 14px var(--f-body);padding:5px 10px;border-radius:5px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;transition:background .12s,color .12s,border-color .12s}
 .tab .ttitle{display:inline-flex;align-items:baseline;gap:0}
+.tab .ticon{width:13px;height:13px;margin-right:6px;align-self:center;flex:none;opacity:.7;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
 .tab .tdim{font-weight:400;font-size:.86em;color:var(--muted)}
 .tab small{font:400 11px var(--f-mono);color:var(--muted);opacity:.82;text-align:left;overflow-wrap:anywhere}
 .tab:hover{color:var(--ink);background:var(--soft)}
@@ -944,6 +945,22 @@ function colLabel(k){return t('col'+k.charAt(0).toUpperCase()+k.slice(1));}
 var ANCH={found:'e-found',abz:'e-abz',low:'e-low',gauss:'e-gauss',xg:'e-xg',sym:'e-sym',lit:'e-lit',out:'e-out'};
 
 /* ---------- Reiter ---------- */
+var DOM_ICON={
+  interval:'<path d="M2 8h12M2 5.5v5M14 5.5v5"/>',
+  triangle:'<path d="M2 13.5L8 2.5l6 11z"/>',
+  square:'<rect x="2.5" y="2.5" width="11" height="11"/>',
+  tetra:'<path d="M8 2L2 12.5l8 1.5 4-6zM8 2l2 12M2 12.5l12-4.5"/>',
+  cube:'<path d="M2.5 5.5h8v8h-8zM2.5 5.5l3-3h8v8l-3 3M10.5 5.5l3-3"/>',
+  pyramid:'<path d="M8 2L2 11l4 3h6l2-4zM8 2l4 8M8 2L6 14M2 11l10-1"/>'
+};
+function domIcon(dom){
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 16 16');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('class','ticon');
+  svg.innerHTML=DOM_ICON[dom]||'';
+  return svg;
+}
 function buildDomainBar(bar,configure){
   bar.replaceChildren();
   var buttons=[];
@@ -959,7 +976,7 @@ function buildDomainBar(bar,configure){
       name.textContent=DOM[dom].lab[LANG];
       dim.className='tdim';
       dim.textContent='\u00a0('+group[0]+')';
-      title.append(name,dim);
+      title.append(domIcon(dom),name,dim);
       range.textContent=DOM[dom].range;
       button.append(title,range);
       configure(button,dom,name);
