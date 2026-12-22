@@ -39,6 +39,23 @@ const exact=2+2*Math.sin(1);
 const series=typeSeries('interval','nc',fdef('interval','cos'),exact,exact,-16);
 assert.strictEqual(series.length,200);
 assert(series.filter(p=>p.N>=27).every(p=>p.err<2e-16));
+eval(section('function ncPointRows(', 'function renderPtxt('));
+st.dom='interval';
+for(const n of [1,3,27,29,51,201]){
+    const rule=interpRule('nc',n);
+    const csv=formatRule(rule,DOM.interval,'csv').trim().split('\\n').slice(1);
+    assert.deepStrictEqual(csv.map(line=>line.split(';').slice(1).map(Number)),rule.pts);
+    assert.strictEqual(csv.length,rule.n);
+    const sum=csv.reduce((s,line)=>{
+        const w=line.split(';')[2], parts=w.split('.');
+        return s+BigInt(parts[0]+(parts[1]||'').padEnd(120,'0'));
+    },0n);
+    const error=sum-2n*10n**120n;
+    assert(error<10n**72n && error>-(10n**72n));
+    for(const fmt of ['py','jl','m']){
+        assert(formatRule(rule,DOM.interval,fmt).includes(csv[0].split(';')[2]));
+    }
+}
 assert.strictEqual(ncTable[201].q.runge,-2.3703420671212334e24);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)

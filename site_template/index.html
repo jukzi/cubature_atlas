@@ -1176,7 +1176,7 @@ function symN(n){return n<2?2:(n%2?n:n+1);}
 var ncTable=/*__NEWTON_COTES__*/null;
 function newtonCotesWeights(N){
   if(ncTable[N]){
-    var half=ncTable[N].w;
+    var half=ncTable[N].w.map(Number);
     return half.concat(half.slice(0,Math.floor(N/2)).reverse());
   }
   var m=BigInt(N-1),poly=[1n],common=1n,factorial=1n;
@@ -2242,7 +2242,7 @@ function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;i
   var tip=t('edgeDistTip').replace('{u}',su.lab).replace('{n}',distN).replace('{uv}',uvs);
   h+='<text x="'+(X1-14)+'" y="10" text-anchor="end">'+title+'</text><text class="oq" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('edgeDistBtn'))+'" data-tip="'+escA(tip)+'" x="'+X1+'" y="10" text-anchor="end">ⓘ</text>';
   svg.innerHTML=h;updateHistSelection();}
-function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.length,LO=-6,HI=0,PD=4,nb=(HI-LO)*PD,cnt=[],tts=[],k,mx=0,neg=0,hasNeg=wmin<0;
+function weightHist(ws,wmin,wmax,kind){var svg=$('#whist');if(!svg)return;var n=ws.length,LO=-6,HI=0,PD=4,nb=(HI-LO)*PD,cnt=[],tts=[],k,mx=0,neg=0,hasNeg=wmin<0;
   for(k=0;k<nb;k++){cnt.push(0);tts.push(0);}
   ws.forEach(function(w){var j=weightHistBin(w);if(j<0){neg+=1;return;}var tt=hasNeg?Math.max(w,0)/(wmax||1):(wmax>wmin?(w-wmin)/(wmax-wmin):.5);cnt[j]+=1;tts[j]+=tt;});
   cnt.forEach(function(c){mx=Math.max(mx,c);});mx=Math.max(mx,neg);
@@ -2256,7 +2256,7 @@ function weightHist(ws,wmin,wmax){var svg=$('#whist');if(!svg)return;var n=ws.le
     h+='<rect class="hbar" data-bin="'+j+'" tabindex="0" role="button" aria-pressed="false" x="'+(AX+j*bw+.5)+'" y="'+(Y1-bh)+'" width="'+(bw-1)+'" height="'+bh+'" style="fill:color-mix(in srgb,var(--w1) '+pc+'%,var(--w0))"><title>'+c+'</title></rect>'+barCount(AX+j*bw,bw,Y1-bh,c);});
   h+='<line class="ax" x1="'+AX+'" x2="'+X1+'" y1="'+Y1+'" y2="'+Y1+'"/>';
   for(k=LO;k<=HI;k++){h+='<line class="ax" x1="'+tick(k)+'" x2="'+tick(k)+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+(tick(k)+(k===LO?-2:(k===HI?2:0)))+'" y="82" text-anchor="'+(k===LO?'start':(k===HI?'end':'middle'))+'">'+(k===0?'1':svgExp(k))+'</text>';}
-  var pos=ws.filter(function(w){return w>0;}),mean=ws.reduce(function(a,w){return a+w;},0)/n;
+  var pos=ws.filter(function(w){return w>0;}),mean=kind==='nc'?2/n:ws.reduce(function(a,w){return a+w;},0)/n;
   if(mean>0){var mv=Math.max(LO,Math.min(HI,Math.log10(mean))),mxp=tick(mv),anc=mxp>150?'end':'start';
     h+='<line x1="'+mxp+'" x2="'+mxp+'" y1="'+(Y0-4)+'" y2="'+Y1+'" style="stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2"/>';
     h+='<text x="'+X0+'" y="10" text-anchor="start" style="fill:var(--ink)">Ø '+svgSci(mean)+'</text>';}
@@ -2270,9 +2270,38 @@ function histEvents(id,sel,getHover,setHover){var svg=$(id);if(!svg)return;
 histEvents('#whist',histSelW,function(){return histHover;},function(v){histHover=v;});
 histEvents('#dhist',histSelD,function(){return distHover;},function(v){distHover=v;});
 var visA=true,visC=true,visD=true,visE=true,dirtyA=false,dirtyC=false,dirtyD=false,dirtyE=false,ptxtDirty=true,expFmt='csv';
+// Keep the decimal text separate from the binary64 points used for drawing.
+function ncPointRows(N){
+  var m=N-1,half=ncTable[N].w,scale=10n**110n;
+  return Array.from({length:N},function(_,i){
+    var a=2*i-m,digits=String((BigInt(Math.abs(a))*scale+BigInt(Math.floor(m/2)))/BigInt(m)).padStart(111,'0');
+    var x=(a<0?'-':'')+digits[0]+'.'+digits.slice(1).replace(/0+$/,'');
+    return [x.endsWith('.')?x+'0':x,half[Math.min(i,m-i)]];
+  });
+}
 function formatRule(r,d,fmtKey){
-  var dim=d.dim,rows=r.pts.slice().sort(function(p,q){return lastCol(p)-lastCol(q);});
+  var hi=r.kind==='nc'&&ncTable[r.n];
+  var dim=d.dim,rows=hi?ncPointRows(r.n):r.pts.slice().sort(function(p,q){return lastCol(p)-lastCol(q);});
   var hdr=(r.id||(st.dom+'_n'+(r.deg||st.n)))+' (degree '+(r.deg||st.n)+', '+rows.length+' nodes, '+st.dom+')';
+  if(hi){
+    if(fmtKey==='csv')return '#;x;w\n'+rows.map(function(p,i){return [i+1,p[0],p[1]].join(';');}).join('\n');
+    // Parse decimal strings directly in the target language, without a float literal.
+    var arrays=['nodes','weights'].map(function(name,j){
+      var values=rows.map(function(p){return p[j];});
+      if(fmtKey==='py')return name+' = np.array([\n'+values.map(function(v){
+        var a='Decimal("'+v+'")';
+        return '    '+(j?a:'['+a+']')+',';
+      }).join('\n')+'\n], dtype=object)';
+      if(fmtKey==='jl')return name+' = '+(j?'':'reshape(')+'BigFloat[\n'+values.map(function(v){
+        return '  parse(BigFloat, "'+v+'"),';
+      }).join('\n')+'\n]'+(j?'':', :, 1)');
+      return name+' = [\n'+values.map(function(v){return "  vpa('"+v+"', 110);";}).join('\n')+'\n];';
+    }).join('\n');
+    if(fmtKey==='py')return '# '+hdr+'\nimport numpy as np\nfrom decimal import Decimal, getcontext\ngetcontext().prec = 110\n'+arrays+'\n';
+    if(fmtKey==='jl')return '# '+hdr+'\nsetprecision(BigFloat, 384)\n'+arrays+'\n';
+    return '% '+hdr+'\n% Requires Symbolic Math Toolbox\ndigits(110);\n'+arrays+'\n';
+  }
+  if(r.kind==='nc')rows=r.pts;
   if(fmtKey==='py'){
     var ns=rows.map(function(p){return '    ['+p.slice(0,dim).map(function(v){return v.toPrecision(17);}).join(', ')+'],';}).join('\n');
     var ws=rows.map(function(p){return '    '+p[dim].toPrecision(17)+',';}).join('\n');
@@ -2298,9 +2327,9 @@ function viewer(){degSteps();clearHover();clearHistSel();srcButtons();figTitles(
   $('#degout').textContent=st.n;$('#deg').value=st.n;$('#deg2').value=st.n;$('#deg2out').textContent=st.n;
   $('#rfacts').innerHTML=rowFacts(r);
   if(!r.pts){$('#whist').innerHTML='';$('#dhist').innerHTML='';renderPtxt();if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;return;}
-  var ws=r.pts.map(lastCol),wmin=Math.min.apply(null,ws),wmax=Math.max.apply(null,ws),sw=ws.reduce(function(a,b){return a+b;},0);
+  var ws=r.pts.map(lastCol),wmin=Math.min.apply(null,ws),wmax=Math.max.apply(null,ws);
   var c=CERT[st.dom]&&CERT[st.dom][st.n];
-  weightHist(ws,wmin,wmax);
+  weightHist(ws,wmin,wmax,r.kind);
   distHist(r);
   renderPtxt();
   if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;}
