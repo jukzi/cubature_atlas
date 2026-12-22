@@ -210,6 +210,46 @@ def load_json(path):
         return None
 
 
+def load_newton_cotes():
+    """Numerically check the example family and pack the symmetric weights for the site."""
+    from decimal import Decimal, localcontext
+
+    path = os.path.join(RULES, "newton_cotes", "interval", "rules.jsonl")
+    keys = set("cos sinc ackley gosc gprod gcorner ggauss sqrt log sin runge banana".split())
+    table = {}
+    with open(path, encoding="utf8") as fh, localcontext() as ctx:
+        ctx.prec = 120
+        for line in fh:
+            rule = json.loads(line)
+            nodes = rule["nodes"]
+            n = len(nodes)
+            degree = 1 if n == 2 else n
+            quality = "NI" if any(Decimal(w) < 0 for x, w in nodes) else "PI"
+            rid = f"CA-C1-{degree:02d}-{n}-{quality}-NC"
+            expected = dict(id=rid, family="newton_cotes", domain="interval", dimension=1,
+                            points=n, degree=degree, quality=quality, symmetry="full")
+            if n in table or n < 2 or any(rule.get(k) != v for k, v in expected.items()):
+                raise ValueError(f"{path}: inconsistent or duplicate rule {rid}")
+            examples = rule["examples"]
+            if set(examples) != keys or not all(math.isfinite(v) for v in examples.values()):
+                raise ValueError(f"{rid}: invalid example sums")
+            m = n - 1
+            for i, (x, w) in enumerate(nodes):
+                if Decimal(x) != Decimal(2*i-m) / m or w != nodes[m-i][1]:
+                    raise ValueError(f"{rid}: invalid grid or asymmetric weights")
+            # Odd moments vanish by symmetry. Check even moments without binary64 cancellation.
+            terms = [Decimal(w) for x, w in nodes]
+            squares = [Decimal(x)**2 for x, w in nodes]
+            for k in range(0, degree + 1, 2):
+                if abs(sum(terms) - Decimal(2)/(k+1)) > Decimal("1e-48"):
+                    raise ValueError(f"{rid}: moment {k} failed")
+                terms = [v*x2 for v, x2 in zip(terms, squares)]
+            table[n] = dict(w=[w for x, w in nodes[:(n+1)//2]], q=examples)
+    if set(table) != {2, *range(3, 202, 2)}:
+        raise ValueError(f"{path}: unexpected Newton-Cotes node counts")
+    return json.dumps(table, separators=(",", ":"))
+
+
 def load_families():
     fams = []
     tags = {}
@@ -235,6 +275,11 @@ def load_families():
                 err("rules/%s/family.json: '%s' needs an English and a German text (en, de)" % (fid, key))
         role = f.get("role", "own")
         f["role"] = role
+        if fid == "newton_cotes" and role == "examples":
+            # The comparison series has its own selector and no certified catalogue entries.
+            if any(glob.glob(os.path.join(fdir, "*", "*.json"))) or f.get("tag") != "NC":
+                err("Invalid Newton-Cotes example family")
+            continue
         if role not in ROLES:
             err("rules/%s/family.json: role must be one of %s" % (fid, sorted(ROLES)))
         if role in ("pi", "po"):
@@ -760,7 +805,7 @@ def write_404(fams):
         fh.write(render_404(fams))
 
 
-def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
+def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, nc_table, preview=False):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -769,8 +814,7 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
         for dom in DOMAINS:
             t.setdefault("dom_" + dom, dom)
     template = open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8").read()
-    with open(os.path.join(ROOT, "site_template", "newton_cotes.json"), encoding="utf8") as nc:
-        template = template.replace("/*__NEWTON_COTES__*/null", nc.read())
+    template = template.replace("/*__NEWTON_COTES__*/null", nc_table)
     # Files in site_template/static/ are copied unchanged to the site root
     # (for example the Google Search Console verification file).
     static_dir = os.path.join(ROOT, "site_template", "static")
@@ -873,6 +917,7 @@ def main():
     started = time.perf_counter()
     print("Loading rule families and files...", flush=True)
     fams = load_families()
+    nc_table = load_newton_cotes()
     load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs, require_proof=not args.numerical_only, changed_only=args.changed)
     print("Loaded rule files in %.2fs" % (time.perf_counter() - started), flush=True)
     started = time.perf_counter()
@@ -909,7 +954,7 @@ def main():
     if not args.check:
         started = time.perf_counter()
         print("Building site...", flush=True)
-        n = build_site(fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview)
+        n = build_site(fams, en, de, doc_en, doc_de, stale_doc, nc_table=nc_table, preview=args.preview)
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 
