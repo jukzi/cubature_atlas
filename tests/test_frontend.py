@@ -15,6 +15,23 @@ import build_atlas
 
 class FrontendTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_comparison_prefers_current_rule_and_same_degree(self):
+        script = """
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+eval(html.slice(html.indexOf('function comparisonPair('),html.indexOf('var comparisonSides=')));
+const rules=[['PI',8,16],['PO',8,15],['other',8,20],['higher',9,22]]
+  .map(([id,deg,n])=>({rule:{id,deg,n}}));
+const pair=(ids,current,degree)=>comparisonPair(rules,ids,current,degree).map(item=>item.rule.id);
+assert.deepStrictEqual(pair([], 'PI', 8), ['PI','PO']);
+assert.deepStrictEqual(pair([], 'higher', 9), ['higher','PO']);
+assert.deepStrictEqual(pair(['other','higher'], 'PI', 8), ['other','higher']);
+assert.deepStrictEqual(pair(['bad','stale'], null, 8), ['PO','PI']);
+assert.deepStrictEqual(comparisonPair(rules.slice(0,1),[],null,9), [rules[0],rules[0]]);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_figure_e_rounding_uses_gauss_for_every_selection(self):
         script = """
 const fs=require('fs'), assert=require('assert');
