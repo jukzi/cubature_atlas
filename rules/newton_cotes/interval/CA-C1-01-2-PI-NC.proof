@@ -1,0 +1,29 @@
+{
+ "id": "CA-C1-01-2-PI-NC",
+ "file": "rules/newton_cotes/interval/CA-C1-01-2-PI-NC.json",
+ "domain": "interval",
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ec90595b945db81c",
+ "stored": {
+  "res_bound": 0.0,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 1.0,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "rational-grid",
+  "dist": 0.0,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

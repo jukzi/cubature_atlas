@@ -10,7 +10,7 @@
  "origin": "newton_cotes",
  "method": "Integrate the Lagrange basis on the closed uniform grid using rational arithmetic.",
  "reproduce": {"script": "tools/newton_cotes.py", "seed": null, "command": "python tools/newton_cotes.py"},
- "status": "proposed",
+ "status": "proven",
  "examples": {"cos": 3.682941968433624, "sinc": 0.4027063948377086, "ackley": 13.134803448007007, "gosc": -1.2908024768725597, "gprod": 17.54689768868293, "gcorner": 0.6666957469898322, "ggauss": 1.0971447038616702, "sqrt": 2.007457390358428, "log": -0.2154036357083183, "sin": -0.3191750906369716, "runge": 0.48527357609710553, "banana": 0.4646503589823971},
  "nodes": [
   [-1, 0.06977072310405643738977072310405643738977072310405643738977072310405643738977072310405643738977072310405643739],
