@@ -1,0 +1,21 @@
+{
+ "id": "CA-T2-01-3-PI-PQ",
+ "family": "polyquad",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 1,
+ "points": 3,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "ChatGPT (using Polyquad by Langlois et al.)",
+ "method": "LMSD-KULeuven/polyquad 1.2.6 bounding-box polytopal quadrature. Geometry rotated by 282 degrees before tight bounding-box mapping, then nodes rotated back.",
+ "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
+ "reproduce": {"script": "code/generate_polyquad.py", "seed": null, "command": "python code/generate_polyquad.py triangle 1 --rotate-degrees 282"},
+ "status": "proposed",
+ "nodes": [
+  [0.7545828606797854, 0.05093332704396252, 0.15626608781340756],
+  [0.20218986814151482, 0.7456983514181373, 0.16702222675169784],
+  [0.0847751129569658, 0.19330535887986672, 0.17671168543489452]
+ ]
+}
