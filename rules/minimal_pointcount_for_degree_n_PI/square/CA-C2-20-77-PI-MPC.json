@@ -6,6 +6,7 @@
  "degree": 20,
  "points": 77,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "none",
  "origin": "found",
  "method": "Solved with one node more than the previous rule, then the node with the smallest weight ratio was removed and all nodes and weights were solved again (Levenberg-Marquardt with geodesic acceleration, no symmetry imposed); lattice start in angle coordinates",
