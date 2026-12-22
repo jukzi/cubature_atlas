@@ -1,0 +1,27 @@
+{
+ "id": "CA-C1-15-9-PI-SBP",
+ "family": "boundary_collocated",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 15,
+ "points": 9,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "9-point Gauss-Lobatto quadrature rule on [-1, 1] (boundary nodes at -1 and 1)",
+ "author": "Antigravity (AI-assisted)",
+ "reproduce": {"script": "code/sbp_collocated.py", "seed": null, "command": "python code/sbp_collocated.py interval --degree 15 --out results"},
+ "status": "proposed",
+ "residual_reported": 2.220446049250313e-16,
+ "nodes": [
+  [-1.0, 0.027777777777777776],
+  [-0.8997579954114602, 0.16549536156080555],
+  [-0.6771862795107377, 0.27453871250016165],
+  [-0.3631174638261782, 0.3464285109730462],
+  [0.0, 0.37151927437641724],
+  [0.3631174638261782, 0.3464285109730462],
+  [0.6771862795107377, 0.27453871250016165],
+  [0.8997579954114602, 0.16549536156080555],
+  [1.0, 0.027777777777777776]
+ ]
+}

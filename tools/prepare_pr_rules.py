@@ -67,9 +67,11 @@ def family_role(rule_path):
         return json.load(fh).get("role")
 
 
-def should_minimize(role, domain, quality):
+def should_minimize(role, domain, quality, family=None):
     """True if tools/minimize_l2.py should be run on this rule."""
     if role == "literature":
+        return False
+    if family == "boundary_collocated":
         return False
     if domain == "interval":
         return False
@@ -180,8 +182,9 @@ def minimize_rule_if_applicable(rule_path, time_limit=None):
     data = unpack_rule(json.loads(Path(rule_path).read_text(encoding="utf8")))
     domain = data.get("domain")
     quality = data.get("quality")
-    if not should_minimize(role, domain, quality):
-        print("%s: skipping minimisation (role=%s, domain=%s, quality=%s)" % (rel, role, domain, quality), flush=True)
+    family = data.get("family")
+    if not should_minimize(role, domain, quality, family=family):
+        print("%s: skipping minimisation (role=%s, family=%s, domain=%s, quality=%s)" % (rel, role, family, domain, quality), flush=True)
         return False
     before = Path(rule_path).read_text(encoding="utf8")
     cmd = [sys.executable, os.path.join(TOOLS, "minimize_l2.py"), rule_path, "--write"]

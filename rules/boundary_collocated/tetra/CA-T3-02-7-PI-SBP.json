@@ -1,0 +1,25 @@
+{
+ "id": "CA-T3-02-7-PI-SBP",
+ "family": "boundary_collocated",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 2,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-2 SBP-LGL face nodes and 1 interior orbits solved by Levenberg-Marquardt",
+ "author": "Antigravity (AI-assisted)",
+ "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py tetra --degree 2 --facet sbp-lgl --seed 0 --starts 24 --out results"},
+ "status": "proposed",
+ "residual_reported": 4.163336342344337e-17,
+ "nodes": [
+  [0.5, 0.0, 0.0, 0.016666666666666656],
+  [0.0, 0.5, 0.0, 0.016666666666666656],
+  [0.0, 0.0, 0.5, 0.016666666666666656],
+  [0.5, 0.5, 0.0, 0.016666666666666656],
+  [0.5, 0.0, 0.5, 0.016666666666666656],
+  [0.0, 0.5, 0.5, 0.016666666666666656],
+  [0.25, 0.25, 0.25, 0.06666666666666671]
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "boundary_collocated",
+  "tag": "SBP",
+  "role": "own",
+  "quality": "PI",
+  "name": {
+    "en": "Boundary-collocated (SBP) rules",
+    "de": "Randkollokierte (SBP-)Regeln"
+  },
+  "short": {
+    "en": "Boundary-collocated",
+    "de": "Randkollokiert"
+  },
+  "description": {
+    "en": "Fully symmetric positive-interior rules whose boundary nodes coincide with an exact facet quadrature rule (Gauss–Lobatto on intervals, edges, and tensor-product boxes; diagonal-E summation-by-parts facet rules on triangles and tetrahedra). Collocated boundary nodes allow direct coupling across element interfaces without interpolation, enabling diagonal-E SBP operators and nodal spectral/DG discretizations.",
+    "de": "Vollsymmetrische Regeln mit positiven Gewichten und inneren Knoten, deren Randknoten mit einer exakten Randflächen-Quadraturregel übereinstimmen (Gauß–Lobatto auf Intervallen, Kanten und Tensorprodukt-Quadern; Diagonal-E-Summation-by-Parts-Flächenregeln auf Dreiecken und Tetraedern). Kollokierte Randknoten ermöglichen die direkte Kopplung über Elementgrenzen ohne Interpolation für Diagonal-E-SBP-Operatoren sowie nodale Spektral- und DG-Verfahren."
+  },
+  "references": [
+    39
+  ]
+}
