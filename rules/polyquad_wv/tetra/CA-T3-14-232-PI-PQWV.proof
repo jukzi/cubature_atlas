@@ -1,0 +1,34 @@
+{
+ "id": "CA-T3-14-232-PI-PQWV",
+ "file": "rules/polyquad_wv/tetra/CA-T3-14-232-PI-PQWV.json",
+ "domain": "tetra",
+ "degree": 14,
+ "points": 232,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2c5b278e40a2bf45",
+ "stored": {
+  "res_bound": 7.611014783834428e-15,
+  "res_ok": true,
+  "margin_exact": 0.00250538184509958,
+  "minw_exact": 2.0400323823320746e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.781957107535119e-17,
+  "kratio": 0.6666666666738541,
+  "mode": "sym24",
+  "equations": 63,
+  "unknowns": 65,
+  "dist": 9.659988789538964e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.46,
+ "ok_stored": true,
+ "ok_exist": true
+}
