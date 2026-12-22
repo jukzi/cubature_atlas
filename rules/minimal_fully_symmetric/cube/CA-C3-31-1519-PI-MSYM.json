@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit removal from CA-C3-31-1729-PI-SYM (1729 -> 1519 nodes in 9 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, 19 angular rows per axis including cell centers, body-centered phase 0 closed under axis permutations, target degree 31. The direct Levenberg-Marquardt with geodesic acceleration at the target degree. Angular barrier at 1/8 row spacing, projected at 1/16.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py cube 19 --parity 0 --degree 31 --out results --direct && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/cube/CA-C3-31-1729-PI-SYM.json --degree 31 --out results --order efficiency --seed 0 --batch 32"},
  "residual_reported": 1.6653345369377348e-15,
