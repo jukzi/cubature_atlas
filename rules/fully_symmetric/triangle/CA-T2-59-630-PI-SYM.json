@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Reziproke Momentenleiter. Full symmetry, 35 equally spaced angular layers, normalized squared sines, target degree 59. The moment ladder uses Levenberg-Marquardt with geodesic acceleration and square-root orbit weights. At stage k, degree-p moment residuals and derivatives use reciprocal scaling 1/max(1,p-k). The final stage uses all target moments without scaling. Angular barrier at 1/8 row spacing, projected at 1/16. Extend the final stage by 50 steps for a 10% residual drop over 50 steps. Weight teleportation (1 orbit resets) below 1/16 of the theoretical corner weight. Moving orbits get the mean node weight. Only the center gets a random weight. Add 20, 19, ... steps per jump iteration and stop on the 20th.",
  "reproduce": {"script": "code/moment_ladder.py", "seed": 1, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 35 --degree 59 --out results --reciprocal --weight-teleport always --seed 1"},
  "residual_reported": 5.551115123125783e-17,
