@@ -6,6 +6,7 @@
  "degree": 2,
  "points": 5,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
