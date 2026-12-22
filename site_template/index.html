@@ -211,6 +211,11 @@ pre.pts{white-space:pre}
 #comparison fieldset+fieldset{border-left:1px solid var(--line)}
 #comparison legend{font-weight:600;padding:0}
 .cmp-controls,.cmp-degree-mode{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#comparison .slider{width:min(100%,320px)}
+.cmp-controls .slider{margin-inline:auto}
+#comparison .slider[hidden]{display:none}
+#comparison .degstep{grid-template-columns:1fr 1.3fr 1fr}
+#comparison .slider label{text-align:center}
 .cmp-degree-mode{justify-content:center;min-height:40px;margin-bottom:8px}
 .cmp-controls label,.cmp-degree-mode label{font-size:13px;color:var(--muted)}
 #comparison select{max-width:100%;padding:5px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--surface);font:14px var(--f-body)}
@@ -500,13 +505,29 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 <section id="comparison" role="tabpanel" aria-labelledby="tab-comparison" data-workspace="comparison" hidden>
   <div class="cmp-degree-mode">
     <label><input id="cmp-shared" type="checkbox"> <span data-i="cmpShared"></span></label>
-    <label id="cmp-both"><span data-i="rpDegree"></span> <select id="cmp-degree"></select></label>
+    <div class="slider" id="cmp-both">
+      <label for="cmp-degree" class="eyebrow" data-i="rpDegree"></label>
+      <div class="degstep">
+        <button class="btn" type="button" data-delta="-1">−1</button>
+        <output for="cmp-degree"></output>
+        <button class="btn" type="button" data-delta="1">+1</button>
+      </div>
+      <input id="cmp-degree" type="range" step="1">
+    </div>
   </div>
   <div class="workspace-columns">
     <fieldset>
       <legend data-i="cmpA"></legend>
       <div class="cmp-controls">
-        <label><span data-i="rpDegree"></span><select class="cmp-degree"></select></label>
+        <div class="slider">
+          <label for="cmp-degree-a" class="eyebrow" data-i="rpDegree"></label>
+          <div class="degstep">
+            <button class="btn" type="button" data-delta="-1">−1</button>
+            <output for="cmp-degree-a"></output>
+            <button class="btn" type="button" data-delta="1">+1</button>
+          </div>
+          <input id="cmp-degree-a" class="cmp-degree" type="range" step="1">
+        </div>
         <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
         <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
       </div>
@@ -517,7 +538,15 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
     <fieldset>
       <legend data-i="cmpB"></legend>
       <div class="cmp-controls">
-        <label><span data-i="rpDegree"></span><select class="cmp-degree"></select></label>
+        <div class="slider">
+          <label for="cmp-degree-b" class="eyebrow" data-i="rpDegree"></label>
+          <div class="degstep">
+            <button class="btn" type="button" data-delta="-1">−1</button>
+            <output for="cmp-degree-b"></output>
+            <button class="btn" type="button" data-delta="1">+1</button>
+          </div>
+          <input id="cmp-degree-b" class="cmp-degree" type="range" step="1">
+        </div>
         <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
         <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
       </div>
@@ -2278,28 +2307,40 @@ $('#cmp-shared').onchange=function(){
     renderComparison();
   });
 };
-$('#cmp-degree').onchange=function(){
-  navigate(function(){changeComparisonDegree(+$('#cmp-degree').value);renderComparison();});
-};
 comparisonSides.forEach(function(side,i){
-  var degree=side.querySelector('.cmp-degree'),variant=side.querySelector('.cmp-variant');
-  degree.onchange=function(){navigate(function(){changeComparisonDegree(+degree.value,i);renderComparison();});};
+  var variant=side.querySelector('.cmp-variant');
   variant.onchange=function(){navigate(function(){st.pair[i]=variant.value;renderComparison();});};
 });
 function renderComparisonControls(list,pair){
   var degrees=Array.from(new Set(list.map(item=>item.rule.deg))).sort((a,b)=>a-b);
-  function degreeOptions(select,n){
-    select.replaceChildren(...degrees.map(value=>new Option(fmt(value),value)));
-    select.value=n;
+  function degreeSlider(input,n,index){
+    var box=input.parentElement,pos=degrees.indexOf(n);
+    input.min=degrees[0];
+    input.max=degrees[degrees.length-1];
+    input.value=n;
+    box.querySelector('output').value=fmt(n);
+    function choose(value){
+      // Like the rule viewer, snap across gaps in the direction of travel.
+      var next=value<n?degrees.findLast(d=>d<=value):degrees.find(d=>d>=value);
+      input.value=next;
+      if(next!==n)navigate(function(){changeComparisonDegree(next,index);renderComparison();});
+    }
+    input.oninput=function(){choose(+input.value);};
+    box.querySelectorAll('[data-delta]').forEach(function(button){
+      var delta=+button.dataset.delta,target=degrees[pos+delta];
+      button.disabled=target==null;
+      button.textContent=(delta<0?'−':'+')+Math.abs(target==null?delta:target-n);
+      button.onclick=function(){choose(target);};
+    });
   }
   if(pair[0].rule.deg!==pair[1].rule.deg)st.sharedDegree=false;
   $('#cmp-shared').checked=st.sharedDegree;
   $('#cmp-both').hidden=!st.sharedDegree;
-  degreeOptions($('#cmp-degree'),pair[0].rule.deg);
+  degreeSlider($('#cmp-degree'),pair[0].rule.deg);
   comparisonSides.forEach(function(side,i){
     var r=pair[i].rule,degree=side.querySelector('.cmp-degree');
     degree.parentElement.hidden=st.sharedDegree;
-    degreeOptions(degree,r.deg);
+    degreeSlider(degree,r.deg,i);
     var choices=list.filter(item=>item.rule.deg===r.deg);
     var buttons=side.querySelector('.cmp-families'),variant=side.querySelector('.cmp-variant');
     var focus=buttons.contains(document.activeElement);

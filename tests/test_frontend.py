@@ -21,6 +21,13 @@ const fs=require('fs'), assert=require('assert');
 const html=fs.readFileSync('site_template/index.html','utf8');
 const tabs=[...html.matchAll(/data-workspace-tab="([^"]+)"/g)];
 assert.strictEqual(tabs.at(-1)[1],'comparison');
+const comparison=html.split('<section id="comparison"')[1].split('</section>')[0];
+for(const suffix of ['', '-a', '-b']){
+  assert.ok(comparison.includes('<input id="cmp-degree'+suffix+'"'));
+  assert.ok(comparison.includes('<output for="cmp-degree'+suffix+'">'));
+}
+assert.strictEqual(comparison.match(/data-delta="-1"/g).length,3);
+assert.strictEqual(comparison.match(/data-delta="1"/g).length,3);
 eval(html.slice(html.indexOf('function comparisonPair('),html.indexOf('var comparisonSides=')));
 eval(html.slice(html.indexOf('function changeComparisonDegree('),html.indexOf("$('#cmp-shared').onchange")));
 const pi={role:'pi'}, sym={id:'minimal_fully_symmetric'}, lit={role:'literature'};
