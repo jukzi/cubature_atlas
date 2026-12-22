@@ -206,10 +206,26 @@ pre.pts{white-space:pre}
 .exsurf{max-width:640px;margin:0 auto 16px}.exsel{margin-top:8px}sup.dag{color:var(--s-sym);cursor:help;margin-left:2px}td .mk{display:inline-block;width:0;overflow:visible;white-space:nowrap;text-align:left;font-weight:400}td .oq,.sbtn .oq{display:inline-block;margin-left:3px;cursor:pointer;font-size:11px;line-height:1;color:var(--accent)}td .oq.star,.sbtn .oq.star{color:#c98a00;font-size:12px}#tbl td:last-child,#tbl th:last-child{padding-right:22px}#tbl td a.rl{color:inherit;text-decoration:none}#tbl td a.rl:hover,#tbl td a.rl:focus-visible{text-decoration:underline}td .oq:focus-visible,.sbtn .oq:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:3px}
 .viewer,.exfig{position:relative}.figtag{position:absolute;top:9px;left:11px;font:500 12px/1.3 var(--f-body);letter-spacing:0;color:var(--muted);background:color-mix(in srgb,var(--surface) 88%,transparent);border:0;border-radius:3px;padding:2px 6px;z-index:2;pointer-events:none}.figtag.fi{position:static;display:inline-block;margin-bottom:8px;padding:0;background:transparent;color:var(--ink);font-weight:600;font-size:13px}
 .workspace-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#comparison{container-type:inline-size}
 #comparison .workspace-columns{gap:0;align-items:stretch}
+.cmp-side,.cmp-plot{min-width:0}
+@media(min-width:821px){.cmp-side{display:grid;grid-row:span 2;grid-template-rows:subgrid}}
+.cmp-plot{padding:0 12px}
+#comparison table{grid-column:1/-1;align-self:start}
+@container (min-width:1024px){
+  #comparison .workspace-columns{grid-template-columns:1fr 176px 176px 1fr}
+  #comparison .cmp-side{display:contents}
+  #comparison fieldset{grid-row:1;grid-column:span 2}
+  #comparison .cmp-side+.cmp-side fieldset{border-left:1px solid var(--line)}
+  #comparison .cmp-plot{grid-row:2;grid-column:1}
+  #comparison .cmp-side+.cmp-side .cmp-plot{grid-column:4}
+  #comparison .workspace-columns table{grid-area:2/2/3/4;width:100%;margin-top:16px}
+  #comparison .workspace-columns :is(td,th){padding-inline:6px;overflow-wrap:normal}
+}
 #comparison fieldset{margin:0;border:0;min-width:0;padding:0 16px}
-#comparison fieldset+fieldset{border-left:1px solid var(--line)}
-#comparison legend{font-weight:600;padding:0}
+#comparison .cmp-side+.cmp-side{border-left:1px solid var(--line)}
+.cmp-caption{font-size:13px;font-weight:600;line-height:1.35;min-height:2.7em;display:grid;align-items:center;text-align:center;margin:8px 0 0}
+#comparison .cmp-plot{margin:0}
 .cmp-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cmp-degree-row{display:grid;width:100%;grid-template-columns: 1fr min(320px,calc(100% - 224px)) 1fr;align-items:center}
 .cmp-degree-row>label{display:flex;align-items:center;gap:4px;width:108px;justify-self:start}
@@ -220,17 +236,21 @@ pre.pts{white-space:pre}
 @media(max-width:1100px){.cmp-degree-row{grid-template-columns:112px minmax(0,320px);justify-content:center}}
 #comparison select{max-width:100%;padding:5px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--surface);font:14px var(--f-body)}
 #comparison .cmp-families{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:5px}
-.cmp-families .sbtn:disabled{cursor:default}
+.cmp-missing:not([hidden]){display:grid;place-items:center;text-align:center;width:min(100%,48vh);aspect-ratio:1;margin:auto;color:var(--muted)}
+#comparison canvas[hidden],#comparison .cmp-plot a[hidden]{display:none}
 .cmp-families .sbtn{justify-content:center;text-align:center;min-height:0;padding:6px 9px;align-items:center}
 #comparison canvas{display:block;width:min(100%,48vh);aspect-ratio:1;margin:auto;touch-action:pan-y}
 #comparison .whist{max-width:360px;margin:8px auto}
-#comparison fieldset a{display:block;text-align:center;overflow-wrap:anywhere;font:12px var(--f-mono)}
+#comparison .cmp-plot a{display:block;text-align:center;overflow-wrap:anywhere;font:12px var(--f-mono)}
 #comparison table{min-width:0;width:fit-content;max-width:100%;margin:12px auto;font-variant-numeric:tabular-nums}
 #comparison :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:3px clamp(4px,1vw,16px);font-size:13px;text-align:right}
 #comparison tbody th{text-align:left}
+#comparison th.cmp-section{padding-top:12px;font-weight:600;color:var(--ink)}
+#comparison .cmp-check{font-size:16px;font-weight:700;line-height:1;color:var(--good)}
+#comparison .cmp-cross{color:var(--bad)}
 #comparison .sub,#cmp-rotation{text-align:center}
 #cmp-rotation:not([hidden]){display:block}
-@media(max-width:820px){#comparison fieldset+fieldset{border:0;border-top:1px solid var(--line);margin-top:12px;padding-top:8px}}
+@media(max-width:820px){#comparison .cmp-side+.cmp-side{border:0;border-top:1px solid var(--line);margin-top:12px;padding-top:8px}}
 #cmp-rotation input{vertical-align:middle;width:min(50%,320px)}
 #comparison .sub{max-width:none;margin:10px 0}
 .workspace-stack{display:grid;gap:12px;min-width:0}
@@ -505,58 +525,68 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 
 <section id="comparison" role="tabpanel" aria-labelledby="tab-comparison" data-workspace="comparison" hidden>
   <div class="workspace-columns">
-    <fieldset>
-      <legend data-i="cmpA"></legend>
-      <div class="cmp-controls">
-        <div class="cmp-degree-row">
-          <label><input id="cmp-shared" type="checkbox"> <span data-i="cmpShared"></span></label>
-          <div class="slider">
-            <label for="cmp-degree-a" class="eyebrow" data-i="rpDegree"></label>
-            <div class="degstep">
-              <button class="btn" type="button" data-delta="-1">−1</button>
-              <output for="cmp-degree-a"></output>
-              <button class="btn" type="button" data-delta="1">+1</button>
+    <div class="cmp-side">
+      <fieldset aria-labelledby="cmp-caption-1">
+        <div class="cmp-controls">
+          <div class="cmp-degree-row">
+            <label><input id="cmp-shared" type="checkbox"> <span data-i="cmpShared"></span></label>
+            <div class="slider">
+              <label for="cmp-degree-a" class="eyebrow" data-i="rpDegree"></label>
+              <div class="degstep">
+                <button class="btn" type="button" data-delta="-1">−1</button>
+                <output for="cmp-degree-a"></output>
+                <button class="btn" type="button" data-delta="1">+1</button>
+              </div>
+              <input id="cmp-degree-a" class="cmp-degree" type="range" step="1">
             </div>
-            <input id="cmp-degree-a" class="cmp-degree" type="range" step="1">
           </div>
+          <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
+          <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
         </div>
-        <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
-        <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
-      </div>
-      <canvas role="img" width="600" height="600"></canvas>
-      <a></a>
-      <svg class="whist" viewBox="0 0 300 90" role="group" data-i-label="weight"></svg>
-    </fieldset>
-    <fieldset>
-      <legend data-i="cmpB"></legend>
-      <div class="cmp-controls">
-        <div class="cmp-degree-row">
-          <div class="slider">
-            <label for="cmp-degree-b" class="eyebrow" data-i="rpDegree"></label>
-            <div class="degstep">
-              <button class="btn" type="button" data-delta="-1">−1</button>
-              <output for="cmp-degree-b"></output>
-              <button class="btn" type="button" data-delta="1">+1</button>
+      </fieldset>
+      <figure class="cmp-plot">
+        <figcaption class="cmp-caption" id="cmp-caption-1"></figcaption>
+        <div class="cmp-missing" role="status" hidden></div>
+        <canvas role="img" width="600" height="600"></canvas>
+        <a></a>
+        <svg class="whist" viewBox="0 0 300 90" role="group" data-i-label="weight"></svg>
+      </figure>
+    </div>
+    <div class="cmp-side">
+      <fieldset aria-labelledby="cmp-caption-2">
+        <div class="cmp-controls">
+          <div class="cmp-degree-row">
+            <div class="slider">
+              <label for="cmp-degree-b" class="eyebrow" data-i="rpDegree"></label>
+              <div class="degstep">
+                <button class="btn" type="button" data-delta="-1">−1</button>
+                <output for="cmp-degree-b"></output>
+                <button class="btn" type="button" data-delta="1">+1</button>
+              </div>
+              <input id="cmp-degree-b" class="cmp-degree" type="range" step="1">
             </div>
-            <input id="cmp-degree-b" class="cmp-degree" type="range" step="1">
           </div>
+          <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
+          <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
         </div>
-        <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
-        <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
-      </div>
-      <canvas role="img" width="600" height="600"></canvas>
-      <a></a>
-      <svg class="whist" viewBox="0 0 300 90" role="group" data-i-label="weight"></svg>
-    </fieldset>
+      </fieldset>
+      <figure class="cmp-plot">
+        <figcaption class="cmp-caption" id="cmp-caption-2"></figcaption>
+        <div class="cmp-missing" role="status" hidden></div>
+        <canvas role="img" width="600" height="600"></canvas>
+        <a></a>
+        <svg class="whist" viewBox="0 0 300 90" role="group" data-i-label="weight"></svg>
+      </figure>
+    </div>
+    <table aria-labelledby="tab-comparison">
+      <thead><tr><th></th><th scope="col" id="cmp-col-1">G1</th><th scope="col" id="cmp-col-2">G2</th></tr></thead>
+      <tbody></tbody>
+    </table>
   </div>
   <p id="cmp-loading" role="status" data-i="loadingPts" hidden></p>
   <button id="cmp-retry" data-i="loadPtsErr" hidden></button>
   <p class="sub" data-i="cmpLegend"></p>
   <label id="cmp-rotation"><span data-i="rotate"></span> <input id="cmp-angle" type="range" min="-180" max="180" value="-40"></label>
-  <table aria-labelledby="tab-comparison">
-    <thead><tr><th></th><th scope="col" data-i="cmpA"></th><th scope="col" data-i="cmpB"></th></tr></thead>
-    <tbody></tbody>
-  </table>
 </section>
 <section id="statistik" role="tabpanel" aria-labelledby="tab-stats" data-workspace="stats" hidden>
   <div class="workspace-columns">
@@ -2263,8 +2293,8 @@ function symRedraw(){SY_FIG.forEach(syDraw);}
 function symHref(dom,s){return '#'+symAnchor(dom,s&&SY_KEYS[dom]&&SY_KEYS[dom].indexOf(s[0])>=0?s[0]:'none');}
 /* Prefer different families. Keep explicit choices, including two variants
    of one family or a link to rules of different degrees. */
-function comparisonPair(list,ids,degree,previous=[]){
-  var selected=ids.map(id=>list.find(item=>item.rule.id===id));
+function comparisonPair(list,ids,degree){
+  var selected=ids.map(id=>comparisonSelection(list,id));
   if(selected[0]&&selected[1])return selected;
   var pinned=selected[0]||selected[1];
   if(pinned)degree=pinned.rule.deg;
@@ -2275,24 +2305,35 @@ function comparisonPair(list,ids,degree,previous=[]){
     var other=selected[1-i];
     var different=choices.filter(item=>item.family!==other?.family);
     var available=different.length?different:choices.filter(item=>item!==other);
-    selected[i]=available.find(item=>item.family===previous[i]?.family)
-      ||available.find(item=>i===0?item.family.id==='minimal_fully_symmetric':item.family.role==='literature')
+    selected[i]=available.find(item=>i===0?item.family.id==='minimal_fully_symmetric':item.family.role==='literature')
       ||available.find(item=>item.family.role==='pi')
       ||available[0]||other;
   });
   return selected;
 }
-var comparisonSides=Array.from(document.querySelectorAll('#comparison fieldset'));
+var comparisonSides=Array.from(document.querySelectorAll('#comparison .cmp-side'));
 function changeComparisonDegree(degree,index){
-  var list=ruleCatalog[st.dom],previous=st.pair.map(id=>list.find(item=>item.rule.id===id));
-  if(index===undefined){
-    st.pair=comparisonPair(list,[],degree,previous).map(item=>item.rule.id);
-  }else{
-    var choices=list.filter(item=>item.rule.deg===degree);
-    var choice=choices.find(item=>item.family===previous[index].family)
-      ||choices.find(item=>item.family!==previous[1-index].family)||choices[0];
-    st.pair[index]=choice.rule.id;
-  }
+  var list=ruleCatalog[st.dom];
+  st.pair=st.pair.map(function(id,i){
+    if(index!==undefined&&i!==index)return id;
+    var current=comparisonSelection(list,id);
+    if(current.rule.deg===degree)return id;
+    return comparisonAtDegree(list,current.family,degree).rule.id;
+  });
+}
+// Keep an unavailable family and degree in shared links and browser history.
+// Resolve it to a real rule if a later atlas release fills the gap.
+function comparisonAtDegree(list,family,deg){
+  return list.find(item=>item.family===family&&item.rule.deg===deg)
+    ||{family:family,rule:{id:family.id+'@'+deg,deg:deg,missing:true}};
+}
+function comparisonSelection(list,id){
+  var exact=list.find(item=>item.rule.id===id);
+  if(exact)return exact;
+  var parts=id.split('@');
+  if(parts.length!==2)return;
+  var family=list.find(item=>item.family.id===parts[0])?.family,deg=Number(parts[1]);
+  if(family&&list.some(item=>item.rule.deg===deg))return comparisonAtDegree(list,family,deg);
 }
 $('#cmp-shared').onchange=function(){
   navigate(function(){
@@ -2332,6 +2373,10 @@ function renderComparisonControls(list,pair){
   var families=new Set(list.map(item=>item.family));
   comparisonSides.forEach(function(side,i){
     var r=pair[i].rule,degree=side.querySelector('.cmp-degree');
+    var column=$('#cmp-col-'+(i+1));
+    var caption=t('cmpCaption').replace('{id}',column.textContent).replace('{family}',pair[i].family.short[LANG]).replace('{degree}',fmt(r.deg));
+    side.querySelector('.cmp-caption').textContent=caption;
+    column.setAttribute('aria-label',caption);
     degreeSlider(degree,r.deg,st.sharedDegree?undefined:i);
     var choices=list.filter(item=>item.rule.deg===r.deg);
     var buttons=side.querySelector('.cmp-families'),variant=side.querySelector('.cmp-variant');
@@ -2339,18 +2384,18 @@ function renderComparisonControls(list,pair){
     buttons.replaceChildren();
     families.forEach(function(family){
       var active=family===pair[i].family;
-      var item=active?pair[i]:choices.find(entry=>entry.family===family);
+      var item=active?pair[i]:comparisonAtDegree(choices,family,r.deg);
       var button=document.createElement('button'),label=document.createElement('span');
       button.type='button';
       button.className='btn sbtn';
-      button.disabled=!item;
-      button.classList.toggle('none',!item);
-      if(item)button.dataset.rule=item.rule.id;
+      button.classList.toggle('none',!!item.rule.missing);
+      if(item.rule.missing)button.setAttribute('aria-description',t('srcNoneLbl').replace('{n}',fmt(r.deg)));
+      button.dataset.rule=item.rule.id;
       button.setAttribute('aria-pressed',active);
       label.className='sl';
       label.textContent=family.short[LANG];
       button.append(label);
-      if(item)button.onclick=function(){navigate(function(){st.pair[i]=item.rule.id;renderComparison();});};
+      button.onclick=function(){navigate(function(){st.pair[i]=item.rule.id;renderComparison();});};
       buttons.append(button);
       if(active&&focus)button.focus({preventScroll:true});
     });
@@ -2358,7 +2403,16 @@ function renderComparisonControls(list,pair){
     variant.hidden=variants.length<2;
     variant.replaceChildren(...variants.map(item=>new Option(item.rule.id,item.rule.id)));
     variant.value=r.id;
-    var link=side.querySelector('a');
+    var link=side.querySelector('a'),missing=side.querySelector('.cmp-missing');
+    missing.hidden=!r.missing;
+    link.hidden=side.querySelector('canvas').hidden=!!r.missing;
+    if(r.missing){
+      missing.textContent=t('srcInfoFamNone').replace('{f}',pair[i].family.short[LANG]).replace('{n}',fmt(r.deg));
+      link.removeAttribute('href');
+      link.textContent='';
+      return;
+    }
+    missing.textContent='';
     link.href=r.url;
     link.textContent=r.id;
     markExternalLink(link);
@@ -2403,21 +2457,35 @@ function renderComparison(){
       th.append(link);
     }else th.textContent=t(label);
     row.append(th);
-    pair.forEach(item=>row.insertCell().textContent=value(item.rule));
+    pair.forEach(function(item){
+      var cell=row.insertCell(),result=value(item.rule);
+      if(typeof result!=='boolean'){cell.textContent=result;return;}
+      var mark=document.createElement('span');
+      mark.className=result?'cmp-check':'cmp-check cmp-cross';
+      mark.setAttribute('role','img');
+      mark.setAttribute('aria-label',t(result?'rpYes':'rpNo'));
+      mark.textContent=result?'✓':'✗';
+      cell.append(mark);
+    });
   }
   metric('rpDegree',r=>fmt(r.deg));
-  metric('rpPoints',r=>fmt(r.n));
-  function yesNo(ok){return t(ok?'rpYes':'rpNo');}
-  metric('cmpInterior',r=>r.pts?yesNo(r.pts.every(p=>edgeDist(st.dom,p)>0)):'—');
-  metric('cmpPositive',r=>r.pts?yesNo(r.pts.every(p=>lastCol(p)>0)):'—');
+  metric('rpPoints',r=>r.missing?'—':fmt(r.n));
+  metric('cmpInterior',r=>r.pts?r.pts.every(p=>edgeDist(st.dom,p)>0):'—');
+  metric('cmpPositive',r=>r.pts?r.pts.every(p=>lastCol(p)>0):'—');
   var number=new Intl.NumberFormat(LANG,{maximumSignificantDigits:6,useGrouping:false});
   metric('cmpDist',function(r){
     if(!r.pts)return '—';
     var distance=Math.min(...r.pts.map(p=>edgeDist(st.dom,p)));
     return distance<0?t('tipOut'):number.format(distance*180/Math.PI)+'°';
   });
+  var heading=document.createElement('th');
+  heading.colSpan=3;
+  heading.className='cmp-section';
+  heading.textContent=t('workspaceSym')+':';
+  body.insertRow().append(heading);
   SY_KEYS[st.dom].forEach(function(key){
-    metric('sym_'+st.dom+'_'+key,r=>r.sym?yesNo(comparisonSymmetry(st.dom,r.sym[0],key)):'—',symHref(st.dom,[key]));
+    if(key==='none')return;
+    metric('sym_'+st.dom+'_'+key,r=>r.sym?comparisonSymmetry(st.dom,r.sym[0],key):'—',symHref(st.dom,[key]));
   });
   comparisonBins.clear();
   comparisonHover=null;
@@ -2429,18 +2497,9 @@ function renderComparison(){
     svg.replaceChildren();
     if(ws.length)weightHist(ws,Math.min(...ws),Math.max(...ws),pair[i].rule.kind,svg,negative);
   });
-  alignComparison();
   drawComparison();
 }
 var comparisonBins=new Set(),comparisonHover=null,comparisonRotation=rotYP(-.7,.45),comparisonPlane=rotYP(0,Math.PI/2);
-function alignComparison(){
-  var controls=comparisonSides.map(side=>side.querySelector('.cmp-controls'));
-  controls.forEach(c=>c.style.minHeight='');
-  if(innerWidth>820){
-    var height=Math.max(...controls.map(c=>c.offsetHeight));
-    controls.forEach(c=>c.style.minHeight=height+'px');
-  }
-}
 function drawComparison(){
   if(workspace!=='comparison'||!st.pair?.length)return;
   var rules=st.pair.map(id=>ruleCatalog[st.dom].find(item=>item.rule.id===id)?.rule);
@@ -2453,7 +2512,7 @@ function drawComparison(){
     comparisonSides.forEach(function(side,i){
       var canvas=side.querySelector('canvas'),context=canvas.getContext('2d');
       markHist(side.querySelector('.whist'),bins,null,comparisonBins);
-      if(!rules[i]?.pts){canvas.width=canvas.width;return;}
+      if(!rules[i]?.pts){canvas._pts=[];canvas.width=canvas.width;return;}
       drawRuleCanvas(canvas,context,{rule:rules[i],bounds:bounds,bins:bins,hover:canvas._comparisonHover??-1});
     });
   }finally{st=saved;}
@@ -2496,7 +2555,7 @@ comparisonSides.forEach(function(side){
     drawComparison();
   };
 });
-window.addEventListener('resize',function(){if(workspace==='comparison'){alignComparison();drawComparison();}});
+window.addEventListener('resize',function(){if(workspace==='comparison'){drawComparison();}});
 function showWorkspace(key){
   if(!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
   workspace=key;
