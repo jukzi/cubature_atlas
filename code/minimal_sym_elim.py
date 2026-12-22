@@ -97,6 +97,17 @@ def build_basis_and_group(domain, degree):
     return prepared
 
 
+# Nodes whose orbits must stay exactly where they are (nested chains): only their weights are unknowns.
+FROZEN_NODES = None
+
+
+def _is_frozen_point(point, tol=1e-7):
+    """True when point is one of FROZEN_NODES."""
+    if FROZEN_NODES is None or len(FROZEN_NODES) == 0:
+        return False
+    return float(np.min(np.linalg.norm(FROZEN_NODES - point[None, :], axis=1))) <= tol
+
+
 def cluster_weighted_orbits(nodes, prob_weights, group_transforms, tol=1e-6):
     """Decompose symmetric (nodes, probability_weights) into SymmetryOrbit objects."""
     num_points = len(nodes)
@@ -130,6 +141,10 @@ def cluster_weighted_orbits(nodes, prob_weights, group_transforms, tol=1e-6):
         mean_weight = float(np.mean(prob_weights[unique_matched]))
         if mean_weight <= 0.0:
             continue
+        if basis.shape[1] > 0 and _is_frozen_point(point):
+            # Frozen orbit: the position is fixed, only the weight stays an unknown.
+            origin = point.copy()
+            basis = np.zeros((len(point), 0), dtype=float)
         if basis.shape[1] > 0:
             subspace_coords = basis.T @ (point - origin)
         else:
@@ -510,6 +525,8 @@ def rank_single_deletions(sym_basis, orbits, params, order, rng, jitter=0.0):
     for idx, orbit in enumerate(orbits):
         if orbit.num_unknowns > null_dim:
             continue
+        if FROZEN_NODES is not None and orbit.spatial_dof == 0:
+            continue  # frozen orbits (and the centre) are never removed in a nested chain
         _, _, w_idx = slices[idx]
         axis = null_basis[w_idx, :]
         freedom = float(axis @ axis)
@@ -1202,8 +1219,43 @@ def eliminate_orbits(
     time_limit=300.0,
     max_removals=0,
     verbose=True,
+    frozen_nodes=None,
 ):
-    """Run chained full-symmetry orbit removal/demotion/center-swap and return (history, best_metrics, hit_time_limit)."""
+    """Run chained full-symmetry orbit removal/demotion/center-swap and return (history, best_metrics, hit_time_limit).
+
+    frozen_nodes: optional array of nodes (all nodes of the orbits of a previous rule) that stay where they are;
+    their weights remain unknowns, but they are never removed, demoted, swapped or moved.
+    """
+    global FROZEN_NODES
+    FROZEN_NODES = None if frozen_nodes is None else np.asarray(frozen_nodes, dtype=float)
+    try:
+        return _eliminate_orbits(
+            domain, degree, start_nodes, start_weights, order, moves, seed, jitter, tries, batch_max,
+            homotopy_steps, reinsert_outer, max_steps, pull_margin, time_limit, max_removals, verbose,
+        )
+    finally:
+        FROZEN_NODES = None
+
+
+def _eliminate_orbits(
+    domain,
+    degree,
+    start_nodes,
+    start_weights,
+    order,
+    moves,
+    seed,
+    jitter,
+    tries,
+    batch_max,
+    homotopy_steps,
+    reinsert_outer,
+    max_steps,
+    pull_margin,
+    time_limit,
+    max_removals,
+    verbose,
+):
     t0 = time.perf_counter()
     rng = np.random.default_rng(seed)
     _, _, _, vol = DOMAIN_SPECS[domain]
@@ -1611,6 +1663,7 @@ def main(argv=None):
     parser.add_argument("--pull-margin", type=float, default=1e-6, help="Target interior boundary distance")
     parser.add_argument("--time-limit", type=float, default=300.0, help="Wall-clock budget in seconds (0 = unlimited)")
     parser.add_argument("--max-removals", type=int, default=0, help="Stop after this many removal steps (0 = unlimited)")
+    parser.add_argument("--freeze", default=None, help="Rule JSON whose nodes stay fixed (nested chain): only their weights are unknowns")
     parser.add_argument("--quiet", action="store_true", help="Suppress progress output")
     args = parser.parse_args(argv)
 
@@ -1643,6 +1696,7 @@ def main(argv=None):
         time_limit=args.time_limit,
         max_removals=args.max_removals,
         verbose=not args.quiet,
+        frozen_nodes=None if args.freeze is None else np.asarray(load_rule(Path(args.freeze))["nodes"], dtype=float),
     )
 
     if best_metrics is None or best_metrics["points"] >= len(start_nodes):
