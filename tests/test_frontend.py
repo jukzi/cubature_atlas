@@ -15,6 +15,41 @@ import build_atlas
 
 class FrontendTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_figure_e_rounding_uses_gauss_for_every_selection(self):
+        script = """
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const DOM={interval:{dim:1},square:{dim:2}}, GJ={L:{1:[[0],[2]],2:[[-.577,.577],[1,1]]}};
+const grc={}, EXMX=()=>3, isBox=()=>true, fdef=()=>x=>1+x[0]*x[0];
+const st={src:'nc'}, normSrc=()=>st.src;
+const ruleFor=(d,n,k)=>k==='gauss'?gaussRule(d,n):{pts:[[0,1e12]]};
+eval(html.match(/function lcg.*$/m)[0]);
+eval(section('function gaussRule(', 'var irc='));
+eval(section('var noiseCache=', 'function exStem('));
+eval(section('function cutAt(', 'function svgMsg('));
+for(const dom of ['interval','square']){
+    const series=()=>gaussNoiseSeries(dom,'cos',2,7,-16);
+    st.src='nc';
+    const curve=series();
+    assert.deepStrictEqual(curve.map(p=>p.N),dom==='interval'?[1,2,3,4,5,6,7]:[1,4,7]);
+    st.src='gauss';
+    const gauss=noiseBounds(dom,'cos',2);
+    assert.strictEqual(curve[1].l,Math.max(-16,Math.log10(gauss[1])));
+    for(const src of ['gauss','cc','nc','found']){
+        st.src=src;
+        gaussNoiseCache={};
+        assert.deepStrictEqual(series(),curve);
+        assert.strictEqual(st.src,src);
+    }
+}
+const chart=section('function exChartN(', 'function exChart(');
+assert(chart.includes('gaussNoiseSeries('));
+assert(!chart.includes('noiseBounds('));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_equidistant_example_series(self):
         script = """
 const fs = require('fs'), assert = require('assert');
