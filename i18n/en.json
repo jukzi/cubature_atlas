@@ -13,6 +13,7 @@
   "cmpNodes": "nodes",
   "cmpDist": "Minimum surface distance",
   "cmpLegend": "Both plots use Figure A2’s angle view at the same scale. Select a weight bar to highlight that range in both plots.",
+  "cmpOverlay": "Both rules overlaid – angle view",
   "workspaceExamples": "Examples",
   "dataFolder": "Folder",
   "workspaceData": "Data",
