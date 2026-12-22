@@ -6,6 +6,7 @@
  "degree": 12,
  "points": 31,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "none",
  "origin": "found",
  "method": "Cold start from a perfect checkerboard lattice in angle coordinates (window variant, possibly turned a little), then Levenberg-Marquardt with geodesic acceleration on all nodes and weights, no symmetry imposed",
