@@ -146,6 +146,8 @@ Every rule must have an interval proof in the file `<id>.proof` next to it, for 
 
 ### Rigorous check with interval arithmetic
 
+For the Polyquad family with exactly as many nodes as moment equations, the verifier can first prove existence on the fixed, stored rational nodes: enclose the square Legendre moment matrix A, certify a contraction of I − C A for a numerical inverse C, then enclose the exact weights by the linear residual bound. This uses all moment equations and exact node locations, and the same stored-number and quality criteria. If the fixed-node proof fails or is inapplicable, the standard nonlinear proof remains available.
+
 `tools/build_atlas.py` works in floating point, and so does the numerical Newton–Kantorovich check stored in the rule files as `numerical_check`. Neither is a proof. The proof is `tools/verify_rigorous.py` (Python, numpy), in which every rounding error is accounted for:
 
 1. **Stored numbers.** The decimal numbers of the file are taken exactly. Node positions and weight signs are checked in exact rational arithmetic, and the moment residual of the stored rule is enclosed rigorously for every basis polynomial up to the degree (it must be ≤ 1e-11 per volume).

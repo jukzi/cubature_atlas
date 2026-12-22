@@ -3435,6 +3435,96 @@ def newton_cotes_proof(n, Xq, Wq):
                         pos=positive, neg=negative, inside=True, outside=False, quality_proved=exact_quality)
 
 
+def fixed_node_proof(dom, n, Xq, Wq):
+    """Certify the exact weights on the *stored rational* nodes.
+
+    For N = dim(P_n), form the square Legendre moment matrix A with
+    interval entries and exact target b. C is an approximate inverse.
+    If ||I - C A||_inf <= k < 1, A is nonsingular and the exact solution
+    w* obeys ||w* - w0||_inf <= ||C (A w0 - b)||_inf / (1 - k).
+    No uncertainty in the nodes is permitted: their decimal values are
+    taken as exact rationals. Unlike a full nonlinear Jacobian, this
+    linear system uses the bounded box Legendre basis on simplices too.
+    This proves all moments up to degree n, not a subset.
+    """
+    d = DIM[dom]
+    idx = full_indices(d, n)
+    M = len(idx)
+    if len(Wq) != M or M * M > min(MAX_SYSTEM, 150_000_000):
+        return dict(proved=False, reason="fixed-node square system not available")
+    X = np.array(Xq, dtype=float)
+    W = np.array(Wq, dtype=float)
+    Xr = np.array([[frac_hi(abs(Fraction(float(x)) - q)) for x, q in zip(row, qrow)] for row, qrow in zip(X, Xq)])
+    tabs = [coord_tables(dom, n, X[:, c], Xr[:, c]) for c in range(d)]
+    A = np.array(idx)
+    Am = np.empty((M, M))
+    Ar = np.empty((M, M))
+    for k in range(0, M, max(1, 2**20 // M)):
+        e = min(M, k + max(1, 2**20 // M))
+        sub = A[k:e]
+        lo = tabs[0][0][sub[:, 0]]
+        hi = tabs[0][1][sub[:, 0]]
+        for c in range(1, d):
+            lo, hi = iv_mul(lo, hi, tabs[c][0][sub[:, c]], tabs[c][1][sub[:, c]])
+        Am[k:e], Ar[k:e] = to_midrad(lo, hi)
+    exact = exact_integrals(dom, idx)
+    em, er = to_midrad(np.array([frac_lo(q) for q in exact]), np.array([frac_hi(q) for q in exact]))
+    Fm, Fr = mm_iv(Am, Ar, W)
+    Fm = Fm - em
+    Fr = up(Fr + er + up(np.abs(Fm) * 2 * U) + TINY)
+    # Row sums suffice for the interval-matrix width; release Ar before inversion.
+    va = up(abs_matvec(Am, np.ones(M)) * (1 + gamma(M + 2)) + M * TINY)
+    vb = up(Ar.sum(1) * (1 + gamma(M + 2)) + M * TINY)
+    del Ar
+    try:
+        C = np.linalg.inv(Am)
+    except np.linalg.LinAlgError:
+        return dict(proved=False, reason="singular fixed-node matrix")
+    if not np.all(np.isfinite(C)):
+        return dict(proved=False, reason="nonfinite inverse")
+    CGm, CGr = mm(C, Fm)
+    CGr = up(CGr + ab_bound(C, Fr, M))
+    delta = float(np.max(up(np.abs(CGm) + CGr)))
+    # Bound row sums of |I-CA| without materialising a third M x M
+    # product. The two interval/rounding contributions use row sums of
+    # |Am| and Ar, as in the full Krawczyk verifier.
+    row = np.empty(M)
+    g = 1 + gamma(M + 2)
+    for k in range(0, M, ROW_BLOCK):
+        e = min(M, k + ROW_BLOCK)
+        Cb = C[k:e]
+        Bm = Cb @ Am
+        np.negative(Bm, out=Bm)
+        Bm[np.arange(e - k), np.arange(k, e)] += 1.0
+        np.abs(Bm, out=Bm)
+        b = up(Bm.sum(1) * g + M * TINY)
+        sub = up(b * 4 * U + M * TINY)
+        prod = up(gamma(M) * up((np.abs(Cb) @ va) * g + M * TINY) + M * M * TINY)
+        wid = up((np.abs(Cb) @ vb) * g + M * TINY)
+        row[k:e] = up(up(up(b + sub) + prod) + wid)
+    contraction = float(row.max())
+    if not np.isfinite(delta) or not 0 <= contraction < 1:
+        return dict(proved=False, reason="contraction not below one", kratio=contraction)
+    r = float(up(delta / dn(1 - contraction)))
+    if not np.isfinite(r):
+        return dict(proved=False, reason="nonfinite fixed-node enclosure")
+    pos = bool(np.all(dn(W - r) > 0))
+    neg = bool(np.any(up(W + r) < 0))
+    if dom == "pyramid":
+        marg = min(pyramid.margin(*p) for p in Xq)
+    elif dom in LEGENDRE:
+        marg = min(1 - abs(x) for p in Xq for x in p)
+    else:
+        marg = min(min(min(p), 1 - sum(p)) for p in Xq)
+    ins = marg >= 0
+    outs = marg < 0
+    # Add the exact decimal-to-binary shift in the stored weights.
+    shift = max(frac_hi(abs(Fraction(float(v)) - q)) for v, q in zip(W, Wq))
+    return dict(proved=True, mode="fixed-nodes-legendre", equations=M, unknowns=M, kratio=contraction,
+                dist=float(up(r + shift)), pos=pos, neg=neg, inside=ins, outside=outs,
+                quality_proved=("P" if pos else "N" if neg else "?") + ("I" if ins else "O"))
+
+
 def check_rule(path):
     with open(path, "rb") as fh:
         raw = fh.read()
@@ -3453,6 +3543,14 @@ def check_rule(path):
     X = [[float(v) for v in p] for p in Xq]
     W = [float(v) for v in Wq]
     q = r.get("quality") or ""
+    if r.get("family") == "polyquad" and out["stored"]["res_ok"]:
+        fixed = fixed_node_proof(dom, n, Xq, Wq)
+        if fixed.get("proved") and fixed.get("quality_proved") == q:
+            out["exist"] = fixed
+            out["seconds"] = round(time.time() - t0, 2)
+            return out
+        # The usual nonlinear proof remains available if fixed nodes
+        # are insufficient (e.g. zero-weight rows were removed).
 
     def snapped_proof():
         # nodes within 1e-12 of the boundary placed exactly on the boundary
