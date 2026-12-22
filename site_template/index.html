@@ -217,9 +217,9 @@ pre.pts{white-space:pre}
   #comparison .cmp-side{display:contents}
   #comparison fieldset{grid-row:1;grid-column:span 2}
   #comparison .cmp-side+.cmp-side fieldset{border-left:1px solid var(--line)}
-  #comparison .cmp-plot{grid-row:2;grid-column:1;align-self:end}
+  #comparison .cmp-plot{grid-row:2;grid-column:1;align-self:center}
   #comparison .cmp-side+.cmp-side .cmp-plot{grid-column:4}
-  #comparison .workspace-columns table{grid-area:2/2/3/4;width:100%;align-self:end;margin:8px auto 0}
+  #comparison .workspace-columns table{grid-area:2/2/3/4;width:100%;align-self:center;margin:8px auto}
   #comparison .workspace-columns :is(td,th){padding-inline:6px;overflow-wrap:normal}
 }
 #comparison fieldset{margin:0;border:0;min-width:0;padding:0 16px}
@@ -527,6 +527,8 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
     <div class="cmp-side">
       <fieldset aria-labelledby="cmp-caption-1">
         <div class="cmp-controls">
+          <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
+          <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
           <div class="cmp-degree-row">
             <label><span><span data-i="rpDegree"></span>:</span> <input id="cmp-shared" type="checkbox"> <span data-i="cmpShared"></span></label>
             <div class="slider">
@@ -538,8 +540,6 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
               <input id="cmp-degree-a" class="cmp-degree" data-i-label="rpDegree" type="range" step="1">
             </div>
           </div>
-          <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
-          <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
         </div>
       </fieldset>
       <figure class="cmp-plot">
@@ -553,6 +553,8 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
     <div class="cmp-side">
       <fieldset aria-labelledby="cmp-caption-2">
         <div class="cmp-controls">
+          <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
+          <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
           <div class="cmp-degree-row">
             <div class="slider">
               <div class="degstep">
@@ -563,8 +565,6 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
               <input id="cmp-degree-b" class="cmp-degree" data-i-label="rpDegree" type="range" step="1">
             </div>
           </div>
-          <div class="cmp-families btns" role="group" data-i-label="rpFamily"></div>
-          <select class="cmp-variant" data-i-label="ruleDetails" hidden></select>
         </div>
       </fieldset>
       <figure class="cmp-plot">
@@ -2343,13 +2343,12 @@ comparisonSides.forEach(function(side,i){
   var variant=side.querySelector('.cmp-variant');
   variant.onchange=function(){navigate(function(){st.pair[i]=variant.value;renderComparison();});};
 });
-function comparisonStep(list,pair,index,n,delta){
-  // Linked buttons should land on a degree with a rule on both sides.
-  var families=index===undefined?pair:[pair[index]];
-  var sets=families.map(selected=>new Set(list.filter(item=>item.family===selected.family).map(item=>item.rule.deg)));
+// Each side chooses its own target. Linking only affects which sliders move.
+function comparisonStep(list,family,n,delta){
   var target=null;
-  for(var degree of sets[0]){
-    if((degree-n)*delta<=0||!sets.every(set=>set.has(degree)))continue;
+  for(var item of list){
+    var degree=item.rule.deg;
+    if(item.family!==family||(degree-n)*delta<=0)continue;
     if(target===null||Math.abs(degree-n)<Math.abs(target-n))target=degree;
   }
   return target;
@@ -2366,11 +2365,11 @@ function renderComparisonControls(list,pair){
       // Like the rule viewer, snap across gaps in the direction of travel.
       var next=value<n?degrees.findLast(d=>d<=value):degrees.find(d=>d>=value);
       input.value=next;
-      if(next!==n)navigate(function(){changeComparisonDegree(next,index);renderComparison();});
+      if(next!==n)navigate(function(){changeComparisonDegree(next,st.sharedDegree?undefined:index);renderComparison();});
     }
     input.oninput=function(){choose(+input.value);};
     box.querySelectorAll('[data-delta]').forEach(function(button){
-      var delta=+button.dataset.delta,target=comparisonStep(list,pair,index,n,delta);
+      var delta=+button.dataset.delta,target=comparisonStep(list,pair[index].family,n,delta);
       button.disabled=target==null;
       button.textContent=(delta<0?'−':'+')+Math.abs(target==null?delta:target-n);
       button.onclick=function(){choose(target);};
@@ -2386,7 +2385,7 @@ function renderComparisonControls(list,pair){
     if(!r.missing)caption+=' – '+fmt(r.n)+' '+t(r.n===1?'cmpNode':'cmpNodes');
     side.querySelector('.cmp-caption').textContent=caption;
     column.setAttribute('aria-label',caption);
-    degreeSlider(degree,r.deg,st.sharedDegree?undefined:i);
+    degreeSlider(degree,r.deg,i);
     var choices=list.filter(item=>item.rule.deg===r.deg);
     var buttons=side.querySelector('.cmp-families'),variant=side.querySelector('.cmp-variant');
     var focus=buttons.contains(document.activeElement);
