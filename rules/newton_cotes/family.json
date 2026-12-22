@@ -1,7 +1,7 @@
 {
   "id": "newton_cotes",
   "tag": "NC",
-  "role": "examples",
+  "role": "own",
   "name": {"en": "Closed Newton–Cotes rules", "de": "Geschlossene Newton-Cotes-Regeln"},
   "short": {"en": "Equidistant", "de": "Äquidistant"},
   "description": {

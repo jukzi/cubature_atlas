@@ -1,15 +1,20 @@
 # Closed Newton–Cotes rules
 
-View and Examples use the trapezoidal rule and the symmetric odd node counts
+The interval family uses the trapezoidal rule and the symmetric odd node counts
 from 3 to 201 on [-1, 1]. The degree is 1 for the trapezoidal rule and N for
-odd N. Weights can be negative starting at N = 9.
+odd N. Weights can be negative starting at N = 9 (quality NI).
 
-Run `python tools/newton_cotes.py` with mpmath installed to regenerate
-`interval/rules.jsonl`. Each line contains one rule. The pairs in `nodes`
-are decimal strings in increasing coordinate order. The generator integrates
-the Lagrange basis using fractions and evaluates the example sums with 110
-decimal digits before rounding the final sums to binary64.
+Run `python tools/newton_cotes.py` with mpmath installed to generate one
+`interval/<id>.json` per rule. The generator integrates the Lagrange basis
+using fractions and evaluates the example sums with 110 decimal digits before
+rounding the final sums to binary64. Each file stores the decimal coordinates
+and weights as JSON numbers in increasing coordinate order.
 
-These examples are separate from the interval-proven atlas catalogue.
-The build checks the decimal weights against polynomial moments on the
-exact grid and packs the symmetric half for the viewer.
+Run `python tools/verify_rigorous.py --strict rules/newton_cotes/interval/*.json`
+to verify the rules without writing files. The proofer checks each monomial
+moment of the rational witness by clearing denominators. For a stored pair
+(x, w) and witness (a, v), the error in the degree k Legendre term is at most
+|w − v| + |v| k² |x − a| by Markov's inequality on [-1, 1]. The sum of
+these rational radii divided by two bounds the normalized residual.
+The proof also checks the weight signs, endpoints and distance to the witness.
+The example sums are illustrative and are outside the moment proof.

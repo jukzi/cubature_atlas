@@ -34,6 +34,7 @@ Each family is one directory under `rules/`. The family name, including its tran
 
 | Directory | Role | Content |
 |---|---|---|
+| `newton_cotes` | `own` | Closed equidistant interval rules with a fixed rational grid and signed weights |
 | `minimal_pointcount_for_degree_n_PI` | `pi` | Smallest rules of the atlas's own search: positive weights, nodes in the closed domain |
 | `minimal_pointcount_for_degree_n_PO` | `po` | Positive weights, at least one node genuinely outside the domain |
 | `albrecht_collatz_1958` | `literature` | Positive fully symmetric degree-3 triangle rule (6 nodes), reproduced from Albrecht–Collatz (1958) |

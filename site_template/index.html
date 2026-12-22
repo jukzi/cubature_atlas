@@ -625,6 +625,7 @@ function litOwnCount(dom,n){var c=DOM[dom].cols.filter(function(x){return x.k===
       Object.keys(R).forEach(function(d){OUT[d]=[];for(var n=1;n<=MAXN;n++){var o=OUTR[d]&&OUTR[d][n];OUT[d].push(o?o.n:null);}});}
     else if(f.role==='literature'&&Object.keys(R).some(function(d){return d!=='interval';})){ATLAS_SRCN[f.tag]=f.short.en;ATLAS_SRCREF[f.tag]=f.references||[];
       Object.keys(R).forEach(function(d){R[d].forEach(function(r){LIT[d].push({deg:r.deg,n:r.n,src:f.tag,pts:r.pts,id:r.id,url:r.url,sym:r.sym});});});}
+    else if(f.id==='newton_cotes')R.interval?.forEach(function(r){r.kind='nc';});
     else FAMX.push({k:'f:'+f.id,f:f});});
   ['interval','triangle','square','tetra','cube'].forEach(function(d){
     var miss=false;
@@ -1011,7 +1012,7 @@ ATLAS.families.forEach(function(f,i){
   SERCOL[k]=color;
   SERSYM[k]=style[2];
   SERSTY[k]=[2,style[3]];
-  var series=f.role==='pi'?'found':f.role==='po'?'out':f.role==='own'?'f:'+f.id:null;
+  var series=f.id==='newton_cotes'?'nc':f.role==='pi'?'found':f.role==='po'?'out':f.role==='own'?'f:'+f.id:null;
   if(series){SERCOL[series]=color;SERSYM[series]=style[2];SERSTY[series]=[2,style[3]];}
 });
 function efficiencyKeys(){if(st.dom==='interval')return allKeys(st.dom);return Object.keys(EFF_FAMILIES).filter(function(k){
@@ -1214,7 +1215,12 @@ function interpRule(kind,n){var key=kind+'|'+n;if(irc[key])return irc[key];var N
     w=solveLin(A,b);
   }
   var P=x.map(function(v,i2){return [v,w[i2]];});
-  return irc[key]={n:N,pts:P,deg:n,kind:kind};}
+  var rule={n:N,pts:P,deg:n,kind:kind};
+  if(kind==='nc'&&ncTable[N]){
+    rule.id=ncTable[N].id;
+    rule.deg=N===2?1:N;
+  }
+  return irc[key]=rule;}
 var D1SRC=['nc','cc','lob'];
 var workspace='rule';
 var workspaceTabs=Array.from(document.querySelectorAll('[data-workspace-tab]'));
@@ -2272,11 +2278,10 @@ histEvents('#dhist',histSelD,function(){return distHover;},function(v){distHover
 var visA=true,visC=true,visD=true,visE=true,dirtyA=false,dirtyC=false,dirtyD=false,dirtyE=false,ptxtDirty=true,expFmt='csv';
 // Keep the decimal text separate from the binary64 points used for drawing.
 function ncPointRows(N){
-  var m=N-1,half=ncTable[N].w,scale=10n**110n;
+  var data=ncTable[N];
   return Array.from({length:N},function(_,i){
-    var a=2*i-m,digits=String((BigInt(Math.abs(a))*scale+BigInt(Math.floor(m/2)))/BigInt(m)).padStart(111,'0');
-    var x=(a<0?'-':'')+digits[0]+'.'+digits.slice(1).replace(/0+$/,'');
-    return [x.endsWith('.')?x+'0':x,half[Math.min(i,m-i)]];
+    var j=Math.min(i,N-1-i);
+    return [i===j?data.x[j]:data.x[j].slice(1),data.w[j]];
   });
 }
 function formatRule(r,d,fmtKey){
@@ -3976,7 +3981,7 @@ function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();fi
   var crv=[];logs.forEach(function(l2,i){if(l2!=null)crv.push([X(i+1),Y(l2),l2]);});drillGeom(DRD,plot,crv,nzD,clD,st.dom+'|'+st.fn+'|'+st.src);
   var row=res.rows[st.n-1],exv=res.ex.val,stored=storedSelection();
   if(stored){
-    var selected=stored.rule,value=selected.pts?evalRulePts(selected.pts,DOM[st.dom].dim,fdef(st.dom,st.fn)):NaN;
+    var selected=stored.rule,value=selected.pts?exampleValue(selected,DOM[st.dom].dim,fdef(st.dom,st.fn),st.fn):NaN;
     row={ok:isFinite(value),N:selected.n,q:value,err:Math.abs(value-exv)};
   }
   $('#exread').innerHTML=[[sci2(exv),t('exact')+' ('+(res.ex.src==='A'?t('exactA'):t('exactR'))+')'],[row.ok?fmt(row.N):'–',t('nodes')],[row.ok?sci2(row.q):'–',t('Q')],[!row.ok?'–':(row.err===0?'0':sci(row.err)),t('absErr')],[row.ok&&Math.abs(exv)>0?sci(row.err/Math.abs(exv)):'–',t('relErr')]]

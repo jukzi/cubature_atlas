@@ -1,12 +1,11 @@
 """Regenerate the interval example table with python tools/newton_cotes.py (requires mpmath)."""
 
-import json
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from math import factorial, lcm
 from pathlib import Path
 
-from mpmath import mp
+from rule_io import _Number, write_rule
 
 
 def weights(m):
@@ -28,6 +27,7 @@ def weights(m):
 
 def samples(x):
     """Match the interval functions in site_template/index.html (fdef)."""
+    from mpmath import mp
     u = (1 + x) / 2
     d = u - mp.mpf('0.35')
     z = x + mp.mpf('1.1')
@@ -50,6 +50,7 @@ def samples(x):
 
 def table():
     # Up to 56 digits lost to cancellation at 201 nodes. Round only final sums.
+    from mpmath import mp
     rows = {}
     with mp.workdps(110):
         for m in [1, *range(2, 201, 2)]:
@@ -79,12 +80,19 @@ def records():
             "id": f"CA-C1-{degree:02d}-{n}-{quality}-NC",
             "family": "newton_cotes", "domain": "interval", "dimension": 1,
             "degree": degree, "points": n, "quality": quality, "symmetry": "full",
-            "nodes": nodes, "examples": data["q"],
+            "origin": "newton_cotes",
+            "method": "Integrate the Lagrange basis on the closed uniform grid using rational arithmetic.",
+            "reproduce": {"script": "tools/newton_cotes.py", "seed": None,
+                          "command": "python tools/newton_cotes.py"},
+            "status": "proposed",
+            "examples": data["q"],
+            "nodes": [[_Number(x)] for x, w in nodes],
+            "weights": [_Number(w) for x, w in nodes],
         }
 
 
 if __name__ == "__main__":
-    path = Path(__file__).resolve().parents[1] / "rules/newton_cotes/interval/rules.jsonl"
-    with path.open("w", encoding="utf8") as out:
-        for record in records():
-            print(json.dumps(record, separators=(",", ":"), allow_nan=False), file=out)
+    folder = Path(__file__).resolve().parents[1] / "rules/newton_cotes/interval"
+    folder.mkdir(parents=True, exist_ok=True)
+    for record in records():
+        write_rule(folder / (record["id"] + ".json"), record)
