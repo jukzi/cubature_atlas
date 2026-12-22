@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Absteigende Frequenzsuche. Full symmetry, angular lattice 18 x 18, phase 0, target degree 41. The descending frequency ladder with symmetry-averaged Chebyshev displacement fields. Reduced Levenberg-Marquardt optimizes the mode coefficients and square-root orbit weights, then all free coordinates and weights at full rank. Angular barrier at 1/8 row spacing, projected at 1/16. Extend the final stage by 50 steps for a 10% residual drop over 50 steps. Weight barrier below 1/8 of the theoretical corner weight, projected at 1/16.",
  "reproduce": {"script": "code/moment_ladder.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 18 --m 18 --parity 0 --degree 41 --out results --frequency --weight-teleport off"},
  "residual_reported": 5.551115123125783e-17,
