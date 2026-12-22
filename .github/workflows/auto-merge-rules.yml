@@ -1,8 +1,9 @@
 name: Auto-merge rule pull requests
 
 # Merges a pull request by rebase when it only adds new rule files (rules/<family>/<domain>/*.json with
-# their .proof files; replacing or deleting superseded rule files in the same pull request is allowed)
-# and the checks build, check and proofs passed. Pull requests that touch anything else (code, tools,
+# their .proof files) or improves existing ones (fewer nodes, or the same number of nodes and a smaller
+# sum of squared weights than the file on main; deleting superseded rule files is allowed) and the checks
+# build, check and proofs passed. Pull requests that touch anything else (code, tools,
 # texts, website, workflows, family.json) are never merged automatically. The full list of conditions is
 # in tools/auto_merge_rules.py. Add the label no-auto-merge to a pull request to keep it open.
 #
