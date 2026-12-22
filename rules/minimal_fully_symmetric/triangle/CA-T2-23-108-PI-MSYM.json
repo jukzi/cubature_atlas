@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T2-23-114-PI-SYM (114 -> 108 nodes in 2 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Spherical angle lattice n=4, m=5, first row parity=1, full S3 orbits, analytic geodesic LM",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/angle_triangle.py 4 --out /tmp/round4/triangle && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/triangle/CA-T2-23-114-PI-SYM.json --degree 23 --out results --order yield --seed 0 --moves all"},
  "residual_reported": 5.551115123125783e-17,
