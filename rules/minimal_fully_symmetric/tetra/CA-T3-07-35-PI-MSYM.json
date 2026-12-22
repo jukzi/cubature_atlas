@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T3-07-48-PI-SYM (48 -> 35 nodes in 2 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Orbit-thinned Full S4 Hopf-angle lattice (7 x 7, first row even), analytic geodesic LM and Gauss-Newton polish",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "python code/angle_tetra.py 7 && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/tetra/CA-T3-07-48-PI-SYM.json --degree 7 --out results --order yield --seed 0 --moves all"},
  "residual_reported": 1.6653345369377348e-16,
