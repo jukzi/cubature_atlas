@@ -1,0 +1,19 @@
+{
+ "id": "CA-C3-01-1-PI-PQWV",
+ "family": "polyquad_wv",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "ChatGPT (using Polyquad by Witherden and Vincent)",
+ "method": "PyFR/Polyquad C++ 17da45536a1d4c33e61801a901a40685a41c3a6c, symmetric orbit search with positive weights.",
+ "source": "F. D. Witherden and P. E. Vincent, Comput. Math. Appl. 69 (2015), 1232–1241, DOI: 10.1016/j.camwa.2015.03.017",
+ "reproduce": {"script": "code/generate_polyquad_wv.py", "seed": 12345, "command": "python code/generate_polyquad_wv.py cube 1 1 --seed 12345 --orbit '1 0 0 0 0 0 0'"},
+ "status": "proposed",
+ "nodes": [
+  [0.0, 0.0, 0.0, 8.0]
+ ]
+}
