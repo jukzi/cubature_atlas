@@ -1,0 +1,34 @@
+{
+ "id": "CA-T2-35-240-PI-PQWV",
+ "file": "rules/polyquad_wv/triangle/CA-T2-35-240-PI-PQWV.json",
+ "domain": "triangle",
+ "degree": 35,
+ "points": 240,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b638aab5064a8c2b",
+ "stored": {
+  "res_bound": 1.4030990897181145e-14,
+  "res_ok": true,
+  "margin_exact": 0.00078871240832886,
+  "minw_exact": 0.00011083882949901533,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1498990533257465e-16,
+  "kratio": 0.6666666669196057,
+  "mode": "sym6",
+  "equations": 163,
+  "unknowns": 166,
+  "dist": 1.1697028334383472e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.78,
+ "ok_stored": true,
+ "ok_exist": true
+}
