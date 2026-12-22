@@ -1,0 +1,19 @@
+{
+  "id": "polyquad",
+  "tag": "PQ",
+  "role": "own",
+  "name": {
+    "en": "Polyquad (polytopal quadrature)",
+    "de": "Polyquad (Quadratur auf Polytopen)"
+  },
+  "short": {
+    "en": "Polyquad",
+    "de": "Polyquad"
+  },
+  "description": {
+    "en": "Rules generated using LMSD-KULeuven/polyquad, the shape-independent bounding-box quadrature method of C. Langlois, T. van Putten, H. Bériot and E. Deckers, Frugal numerical integration scheme for polytopal domains, Engineering with Computers (2024), DOI: 10.1007/s00366-024-02080-1. Nodes can lie outside the integration domain; quality is classified individually for each rule. Only independently validated and rigorously proven rules are eligible for publication in the atlas.",
+    "de": "Mit LMSD-KULeuven/polyquad erzeugte Regeln nach dem formunabhängigen Bounding-Box-Quadraturverfahren von C. Langlois, T. van Putten, H. Bériot und E. Deckers, Frugal numerical integration scheme for polytopal domains, Engineering with Computers (2024), DOI: 10.1007/s00366-024-02080-1. Knoten können außerhalb des Integrationsgebiets liegen; die Qualität wird für jede Regel einzeln klassifiziert. Im Atlas werden nur unabhängig geprüfte und rigoros bewiesene Regeln veröffentlicht."
+  },
+  "references": [],
+  "author": "Langlois, van Putten, Bériot and Deckers (polyquad method)"
+}
