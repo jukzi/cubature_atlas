@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T3-29-1312-PI-MSYM (1312 -> 1308 nodes in 1 step(s)) using nullspace-ranked orbit deletion, outer-orbit interior reinsertion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full-symmetry orbit reduction from CA-T3-29-1540-PI-SYM (1540 -> 1312 nodes in 9 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, 20 equally spaced angular layers, normalized squared sines, target degree 29. The direct Levenberg-Marquardt with geodesic acceleration at the target degree. Angular barrier at 1/8 row spacing, projected at 1/16.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": [0, 0], "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py tetra 20 --degree 29 --out results --direct && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/tetra/CA-T3-29-1540-PI-SYM.json --degree 29 --out results --order yield --seed 0 --moves all --batch 32 && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-T3-29-1312-PI-MSYM.json --degree 29 --out results --order yield --seed 0 --moves all --reinsert-outer 8"},
  "residual_reported": 9.992007221626409e-16,
