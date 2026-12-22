@@ -1,0 +1,57 @@
+{
+ "id": "CA-P3-03-6-PI-SYM",
+ "family": "fully_symmetric",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "method": "C4v orbits ccd (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.",
+ "reproduce": {
+  "script": "code/pyramid_symmetric.py",
+  "seed": null,
+  "command": "python code/pyramid_symmetric.py --out results"
+ },
+ "residual_reported": 2.220446049250313e-16,
+ "nodes": [
+  [
+   0,
+   0,
+   0.5524590163934425,
+   0.37989227562470745
+  ],
+  [
+   0,
+   0,
+   0.09,
+   0.4623707288503931
+  ],
+  [
+   0.7369067234757428,
+   0.7369067234757428,
+   0.16666666666666669,
+   0.1227675822145582
+  ],
+  [
+   0.7369067234757428,
+   -0.7369067234757428,
+   0.16666666666666669,
+   0.1227675822145582
+  ],
+  [
+   -0.7369067234757428,
+   0.7369067234757428,
+   0.16666666666666669,
+   0.1227675822145582
+  ],
+  [
+   -0.7369067234757428,
+   -0.7369067234757428,
+   0.16666666666666669,
+   0.1227675822145582
+  ]
+ ]
+}
