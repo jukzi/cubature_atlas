@@ -12,7 +12,7 @@
  "method": "Polyquad method (Langlois et al.); alternative orthonormal Legendre-grid QR implementation, not upstream monomial QR. Weights from analytic Legendre moments.",
  "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
  "reproduce": {"script": "code/generate_polyquad.py", "seed": null, "command": "python code/generate_polyquad.py square 72 --legendre-qr"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-0.9994647988458811, -0.9994647988458811, 0.0005481100550155512],
   [0.9994647988458811, -0.9994647988458811, 0.0003023533904724901],
