@@ -55,3 +55,13 @@ The method and reproduction command in the JSON record the refinement.
 No verifier tolerance is changed. Higher-degree runs are constrained by
 the dense upstream Vandermonde matrix: M = binomial(n+d,d) rows and
 (n+1)^d columns; a single float64 array takes 8 M (n+1)^d bytes.
+
+For degrees where the upstream monomial QR no longer selects a stable
+node set, `--legendre-qr` implements the same bounding-box grid and
+column-pivoted QR approach with an orthonormal Legendre-product
+Vandermonde. This is a **variant**, not the output of the unmodified
+upstream library; its different selection of nodes is recorded in the
+method field. It computes the weight moments in the Legendre basis.
+The `--max-matrix-mib` limit (default 3072) rejects a dense input
+Vandermonde larger than that many MiB before allocation. The other
+matrices and the rigorous verifier require additional memory.

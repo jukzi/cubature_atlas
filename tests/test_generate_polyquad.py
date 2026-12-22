@@ -32,6 +32,17 @@ class TestPolyquad(unittest.TestCase):
                             require_proof=False), [])
 
 
+    def test_legendre_qr_variant(self):
+        from verify_rigorous import stored_check
+        from fractions import Fraction
+
+        for domain in ("triangle", "square"):
+            rule, _ = generate_polyquad.generate(domain, 47, 1e-11, legendre_qr=True)
+            self.assertIn("not upstream monomial QR", rule["method"])
+            x = [[Fraction(str(v)) for v in node] for node in rule["nodes"]]
+            w = [Fraction(str(v)) for v in rule["weights"]]
+            self.assertTrue(stored_check(domain, 47, x, w)["res_ok"])
+
     def test_legendre_refinement(self):
         from fractions import Fraction
         from verify_rigorous import stored_check
@@ -47,6 +58,10 @@ class TestPolyquad(unittest.TestCase):
 
 
 class TestPyramidLegendreMoments(unittest.TestCase):
+    def test_dense_memory_guard(self):
+        with self.assertRaises(MemoryError):
+            generate_polyquad.legendre_grid_nodes("cube", 100, 3072)
+
     def test_shifted_moments(self):
         from fractions import Fraction
 
