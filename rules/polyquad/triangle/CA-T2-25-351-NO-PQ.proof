@@ -1,0 +1,34 @@
+{
+ "id": "CA-T2-25-351-NO-PQ",
+ "file": "rules/polyquad/triangle/CA-T2-25-351-NO-PQ.json",
+ "domain": "triangle",
+ "degree": 25,
+ "points": 351,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "9149e6ed69e9eef9",
+ "stored": {
+  "res_bound": 1.7988219726298776e-14,
+  "res_ok": true,
+  "margin_exact": -0.995885701145617,
+  "minw_exact": -0.012218064122556452,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.947754852905898e-16,
+  "kratio": 0.6666668154160337,
+  "mode": "full+dw-centre",
+  "equations": 351,
+  "unknowns": 1050,
+  "dist": 7.117081782322362e-13,
+  "pos": false,
+  "neg": true,
+  "inside": false,
+  "outside": true,
+  "quality_proved": "NO"
+ },
+ "seconds": 6.81,
+ "ok_stored": true,
+ "ok_exist": true
+}
