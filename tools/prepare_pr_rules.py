@@ -10,6 +10,7 @@ Flow for rule files added or modified against --base:
      - Minimise the L2 norm of its weights (tools/minimize_l2.py --write), unless it is a literature rule, an interval rule, or has negative weights.
      - Keep the pre-minimisation file if minimisation would change the rule's quality (e.g. pulling a PO rule inside the domain).
   3. Prove all changed rules with interval arithmetic (tools/verify_rigorous.py --strict); write/update .proof files for rules that needed preparation.
+  Literature family files are read-only, including their proof files.
   4. Set symmetry and status "proven" on prepared rules (preserving exact decimal tokens so the proof checksum is unchanged) and run the full changed-rule check.
   5. Optionally write the working-tree rule/proof files modified or created during this run to --changed-list so CI can commit them on top of the pull request.
 """
@@ -133,6 +134,8 @@ def set_proven_status_text(text):
 
 def finalize_rule_metadata(rule_path):
     """Ensure symmetry matches the rule data and status is 'proven' without changing stored numbers."""
+    if family_role(rule_path) == "literature":
+        return False
     from set_symmetry import symmetry_text
     text = Path(rule_path).read_text(encoding="utf8")
     try:
@@ -222,7 +225,7 @@ def working_tree_rule_updates():
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     for line in mod.splitlines() + new.splitlines():
-        if RULE_OR_PROOF_RE.match(line):
+        if RULE_OR_PROOF_RE.match(line) and family_role(os.path.join(ROOT, line)) != "literature":
             paths.add(line)
     return sorted(paths)
 
@@ -276,18 +279,20 @@ def main():
         print("Fast numerical check failed; skipping minimisation and interval proofs.", flush=True)
         return rc
 
+    editable = [path for path in needs_prep if family_role(path) != "literature"]
+
     # Step 2: minimise newly proposed / modified rules that are not yet proven.
-    if needs_prep:
-        print("Step 2/4: Minimising %d rule(s)..." % len(needs_prep), flush=True)
+    if editable:
+        print("Step 2/4: Minimising %d rule(s)..." % len(editable), flush=True)
         started = time.time()
-        for path in needs_prep:
+        for path in editable:
             if time.time() - started > args.minimize_budget:
                 print("%s: minimisation budget of %.0f s used up; keeping the original rule"
                       % (os.path.relpath(path, ROOT), args.minimize_budget), flush=True)
                 continue
             minimize_rule_if_applicable(path, time_limit=args.minimize_time_limit)
     else:
-        print("Step 2/4: All changed rules already have matching proofs; skipping minimisation.", flush=True)
+        print("Step 2/4: No editable rules need minimisation.", flush=True)
 
     # Step 3: run interval proofs (and write .proof files when preparation was needed).
     print("Step 3/4: Running interval proofs...", flush=True)
@@ -295,8 +300,8 @@ def main():
         sys.executable, os.path.join(TOOLS, "verify_rigorous.py"),
         "--jobs", str(args.jobs), "--strict",
     ]
-    if needs_prep:
-        verify_cmd.append("--update")
+    if editable:
+        verify_cmd.extend(["--update", "--read-only-literature"])
     if args.report:
         verify_cmd.extend(["--report", args.report])
     if args.summary:
@@ -310,7 +315,7 @@ def main():
     # Step 4: finalise metadata (symmetry and status 'proven') and run the full changed-rule check.
     if needs_prep:
         print("Step 4/4: Finalising metadata and running full check on changed rules...", flush=True)
-        for path in needs_prep:
+        for path in editable:
             finalize_rule_metadata(path)
         rc = run_step([
             sys.executable, os.path.join(TOOLS, "build_atlas.py"),

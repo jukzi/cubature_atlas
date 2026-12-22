@@ -211,43 +211,47 @@ def load_json(path):
 
 
 def load_newton_cotes():
-    """Numerically check the example family and pack the symmetric weights for the site."""
+    """Pack decimal tokens from ordinary rule files for the equidistant viewer."""
+    table = {}
+    for path in sorted(glob.glob(os.path.join(RULES, "newton_cotes", "interval", "*.json"))):
+        with open(path, encoding="utf8") as fh:
+            data = json.load(fh, parse_float=str, parse_int=str)
+        rows = data["nodes"]
+        n = len(rows)
+        if n in table:
+            raise ValueError(f"{path}: duplicate Newton-Cotes node count")
+        if not ID_RE.fullmatch(data["id"]):
+            raise ValueError(f"{path}: invalid Newton-Cotes id")
+        table[n] = dict(w=[w for x, w in rows[:(n+1)//2]], x=[x for x, w in rows[:(n+1)//2]],
+                        q={k: float(v) for k, v in data["examples"].items()}, id=data["id"])
+    return json.dumps(table, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
+
+
+def newton_cotes_residual(raw, degree):
+    """Same normalized monomial test, using decimal input before binary64 conversion."""
     from decimal import Decimal, localcontext
 
-    path = os.path.join(RULES, "newton_cotes", "interval", "rules.jsonl")
-    keys = set("cos sinc ackley gosc gprod gcorner ggauss sqrt log sin runge banana".split())
-    table = {}
-    with open(path, encoding="utf8") as fh, localcontext() as ctx:
-        ctx.prec = 120
-        for line in fh:
-            rule = json.loads(line)
-            nodes = rule["nodes"]
-            n = len(nodes)
-            degree = 1 if n == 2 else n
-            quality = "NI" if any(Decimal(w) < 0 for x, w in nodes) else "PI"
-            rid = f"CA-C1-{degree:02d}-{n}-{quality}-NC"
-            expected = dict(id=rid, family="newton_cotes", domain="interval", dimension=1,
-                            points=n, degree=degree, quality=quality, symmetry="full")
-            if n in table or n < 2 or any(rule.get(k) != v for k, v in expected.items()):
-                raise ValueError(f"{path}: inconsistent or duplicate rule {rid}")
-            examples = rule["examples"]
-            if set(examples) != keys or not all(math.isfinite(v) for v in examples.values()):
-                raise ValueError(f"{rid}: invalid example sums")
-            m = n - 1
-            for i, (x, w) in enumerate(nodes):
-                if Decimal(x) != Decimal(2*i-m) / m or w != nodes[m-i][1]:
-                    raise ValueError(f"{rid}: invalid grid or asymmetric weights")
-            # Odd moments vanish by symmetry. Check even moments without binary64 cancellation.
-            terms = [Decimal(w) for x, w in nodes]
-            squares = [Decimal(x)**2 for x, w in nodes]
-            for k in range(0, degree + 1, 2):
-                if abs(sum(terms) - Decimal(2)/(k+1)) > Decimal("1e-48"):
-                    raise ValueError(f"{rid}: moment {k} failed")
-                terms = [v*x2 for v, x2 in zip(terms, squares)]
-            table[n] = dict(w=[w for x, w in nodes[:(n+1)//2]], q=examples)
-    if set(table) != {2, *range(3, 202, 2)}:
-        raise ValueError(f"{path}: unexpected Newton-Cotes node counts")
-    return json.dumps(table, separators=(",", ":"))
+    with localcontext() as ctx:
+        ctx.prec = 140
+        data = json.loads(raw, parse_float=Decimal)
+        keys = set("cos sinc ackley gosc gprod gcorner ggauss sqrt log sin runge banana".split())
+        examples = data["examples"]
+        if set(examples) != keys or not all(math.isfinite(v) for v in examples.values()):
+            raise ValueError("invalid Newton-Cotes example sums")
+        rows = data["nodes"]
+        m = len(rows) - 1
+        if not m or degree != (1 if m == 1 else m + 1):
+            raise ValueError("inconsistent Newton-Cotes degree")
+        for i, (x, w) in enumerate(rows):
+            if abs(x - Decimal(2*i-m)/m) > Decimal("1e-110") or w != rows[m-i][1]:
+                raise ValueError("invalid uniform grid or asymmetric weights")
+        terms = [Decimal(w) for x, w in rows]
+        worst = Decimal(0)
+        for k in range(degree + 1):
+            exact = Decimal(2)/(k+1) if k % 2 == 0 else 0
+            worst = max(worst, abs(sum(terms) - exact))
+            terms = [v*x for v, (x, w) in zip(terms, rows)]
+        return float(worst / 2)
 
 
 def load_families():
@@ -275,11 +279,6 @@ def load_families():
                 err("rules/%s/family.json: '%s' needs an English and a German text (en, de)" % (fid, key))
         role = f.get("role", "own")
         f["role"] = role
-        if fid == "newton_cotes" and role == "examples":
-            # The comparison series has its own selector and no certified catalogue entries.
-            if any(glob.glob(os.path.join(fdir, "*", "*.json"))) or f.get("tag") != "NC":
-                err("Invalid Newton-Cotes example family")
-            continue
         if role not in ROLES:
             err("rules/%s/family.json: role must be one of %s" % (fid, sorted(ROLES)))
         if role in ("pi", "po"):
@@ -313,6 +312,11 @@ def _load_and_check_rule(task):
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
         r = unpack_rule(json.loads(raw))
+        if fam_id == "newton_cotes":
+            if dom != "interval":
+                raise ValueError("Newton-Cotes requires the interval")
+            if do_check:
+                r["_decimal_res"] = newton_cotes_residual(raw, r["degree"])
     except Exception as e:  # noqa: BLE001
         return None, ["%s: cannot read JSON (%s)" % (where, e)]
     r["_path"] = path
@@ -436,7 +440,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: points=%s but %d nodes stored" % (where, r.get("points"), len(W)))
     if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or m.group(5) != fam_tag:
         errs.append("%s: id does not agree with domain/degree/points/family tag" % where)
-    res = moment_residual(dom, n, X, W)
+    res = r["_decimal_res"] if fam_id == "newton_cotes" else moment_residual(dom, n, X, W)
     marg = margin(dom, X)
     minw = float(W.min())
     q = quality(minw, marg)
@@ -515,6 +519,8 @@ def iv_text(iv, t):
         return t["rpIvNo"]
     m = iv["m"] or ""
     mode = t["ivSym"].replace("{g}", m[3:]) if m.startswith("sym") else t["ivFull"]
+    if m == "rational-grid":
+        mode = t["ivGrid"]
     return t["rpIvOk"].replace("{q}", iv["q"]).replace("{d}", "%.1e" % iv["d"]).replace("{m}", mode)
 
 
@@ -805,7 +811,7 @@ def write_404(fams):
         fh.write(render_404(fams))
 
 
-def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, nc_table, preview=False):
+def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -814,7 +820,7 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, nc_table, preview=Fal
         for dom in DOMAINS:
             t.setdefault("dom_" + dom, dom)
     template = open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8").read()
-    template = template.replace("/*__NEWTON_COTES__*/null", nc_table)
+    template = template.replace("/*__NEWTON_COTES__*/null", load_newton_cotes())
     # Files in site_template/static/ are copied unchanged to the site root
     # (for example the Google Search Console verification file).
     static_dir = os.path.join(ROOT, "site_template", "static")
@@ -917,7 +923,6 @@ def main():
     started = time.perf_counter()
     print("Loading rule families and files...", flush=True)
     fams = load_families()
-    nc_table = load_newton_cotes()
     load_all_rules(fams, set() if args.site_only else only, jobs=args.jobs, require_proof=not args.numerical_only, changed_only=args.changed)
     print("Loaded rule files in %.2fs" % (time.perf_counter() - started), flush=True)
     started = time.perf_counter()
@@ -954,7 +959,7 @@ def main():
     if not args.check:
         started = time.perf_counter()
         print("Building site...", flush=True)
-        n = build_site(fams, en, de, doc_en, doc_de, stale_doc, nc_table=nc_table, preview=args.preview)
+        n = build_site(fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview)
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 

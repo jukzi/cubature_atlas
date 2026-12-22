@@ -17,6 +17,7 @@ on:
     paths:
       - "rules/**"
       - "tools/verify_rigorous.py"
+      - "tools/newton_cotes.py"
       - "tools/atlas_symmetry.py"
       - "tools/rule_io.py"
       - "tools/minimize_l2.py"
@@ -55,7 +56,7 @@ jobs:
         id: pr_changes
         if: github.event_name == 'pull_request'
         run: |
-          if git diff --quiet HEAD^1 HEAD -- tools/verify_rigorous.py tools/atlas_symmetry.py tools/rule_io.py; then
+          if git diff --quiet HEAD^1 HEAD -- tools/verify_rigorous.py tools/newton_cotes.py tools/atlas_symmetry.py tools/rule_io.py; then
             python tools/prepare_pr_rules.py \
               --base HEAD^1 \
               --jobs 0 \
@@ -75,7 +76,7 @@ jobs:
       - name: All rules
         if: github.event_name != 'pull_request'
         run: |
-          python tools/verify_rigorous.py --jobs 0 --report interval_proofs.json --update --summary "$GITHUB_STEP_SUMMARY"
+          python tools/verify_rigorous.py --jobs 0 --report interval_proofs.json --update --read-only-literature --summary "$GITHUB_STEP_SUMMARY"
           git ls-files --modified --others --exclude-standard rules | grep "\.proof$" > changed_proofs.txt || true
           if [ -s changed_proofs.txt ]; then tar czf proofs.tgz -T changed_proofs.txt; fi
       - uses: actions/upload-artifact@v4

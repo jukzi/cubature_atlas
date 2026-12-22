@@ -226,7 +226,7 @@
   "curve": "Function curve with bars: width = weight, height = function value at the node. The sum of the bar areas is the approximation of the integral.",
   "shiftTxt": "s = x₁+…+x_d + d, d = dimension (boxes);  s = x₁+…+x_d (simplices)",
   "certH": "Proof: rules lie near exact solutions",
-  "certSub": "A rule whose moments are correct to 10<sup>−15</sup> is not yet an exact rule. Every rule of the atlas therefore has an interval proof (Krawczyk test with interval arithmetic, every rounding error accounted for, program tools/verify_rigorous.py): it proves mathematically that an exact rule exists within the stated distance and that it has the stated quality (positive weights, nodes inside or outside). The table also shows a numerical Newton–Kantorovich check in floating point with an estimated Lipschitz constant. That check is only an indication, not a proof.",
+  "certSub": "A rule whose moments are correct to 10<sup>−15</sup> is not yet an exact rule. Every rule of the atlas therefore has an interval proof (Krawczyk test or exact rational moments with interval bounds, every rounding error accounted for, program tools/verify_rigorous.py): it proves mathematically that an exact rule exists within the stated distance and that it has the stated quality (positive weights, nodes inside or outside). The table also shows a numerical Newton–Kantorovich check in floating point with an estimated Lipschitz constant. That check is only an indication, not a proof.",
   "certCols": [
     "Degree",
     "Nodes",
@@ -320,6 +320,7 @@
   "rpIvNone": "not yet checked",
   "ivOk": "proven",
   "ivSym": "symmetry-reduced equations, group of order {g}",
+  "ivGrid": "exact rational moments on the fixed grid",
   "ivFull": "equations in all unknowns",
   "ivSumTpl": "Interval proof: for {iv} of the {all} degrees the rule in the table is proven to lie near an exact rule of its quality.",
   "ivBtn": "Details of the interval proof",
