@@ -1,4 +1,4 @@
-"""Regenerate the interval example table with python tools/newton_cotes.py (requires mpmath)."""
+"""Regenerate the interval rules with python tools/newton_cotes.py (requires mpmath)."""
 
 from decimal import Decimal, localcontext
 from fractions import Fraction
@@ -25,53 +25,13 @@ def weights(m):
         yield Fraction((-1)**(m-i) * total, scale * factorial(i) * factorial(m-i))
 
 
-def samples(x):
-    """Match the interval functions in site_template/index.html (fdef)."""
-    from mpmath import mp
-    u = (1 + x) / 2
-    d = u - mp.mpf('0.35')
-    z = x + mp.mpf('1.1')
-    return dict(
-        cos=1 + mp.cos(x),
-        sinc=mp.sinc(7*x),
-        ackley=20 + mp.e - 20*mp.exp(-mp.sqrt(4*x*x + mp.mpf('0.09'))/5)
-        - mp.exp(mp.cos(4*mp.pi*x)),
-        gosc=mp.cos(3*mp.pi/5 + 3*u),
-        gprod=1/(mp.mpf(1)/16 + d*d),
-        gcorner=1/(1 + 2*u)**2,
-        ggauss=mp.exp(-9*d*d),
-        sqrt=mp.sqrt(z),
-        log=mp.log(z),
-        sin=mp.sin(4*x + 1),
-        runge=1/(1 + 16*x*x),
-        banana=mp.exp(-10*x*x),
-    )
-
-
-def table():
-    # Up to 56 digits lost to cancellation at 201 nodes. Round only final sums.
-    from mpmath import mp
-    rows = {}
-    with mp.workdps(110):
-        for m in [1, *range(2, 201, 2)]:
-            half = list(weights(m))
-            full = half + half[:(m+1)//2][::-1]
-            sums = {}
-            for i, w in enumerate(full):
-                x = mp.mpf(2*i-m) / m
-                for key, value in samples(x).items():
-                    sums[key] = sums.get(key, 0) + value * w.numerator / w.denominator
-            # Keep decimal strings intact through JSON parsing and point-list export.
-            decimals = [mp.nstr(mp.mpf(w.numerator) / w.denominator, 110) for w in half]
-            rows[m+1] = dict(w=decimals, q={k: float(v) for k, v in sums.items()})
-    return rows
-
-
 def records():
-    for n, data in table().items():
-        m = n - 1
+    from mpmath import mp
+    for m in [1, *range(2, 201, 2)]:
+        n = m + 1
         degree = 1 if n == 2 else n
-        half = data["w"]
+        with mp.workdps(110):
+            half = [mp.nstr(mp.mpf(w.numerator) / w.denominator, 110) for w in weights(m)]
         quality = "NI" if any(w.startswith("-") for w in half) else "PI"
         with localcontext() as ctx:
             ctx.prec = 120
@@ -85,7 +45,6 @@ def records():
             "reproduce": {"script": "tools/newton_cotes.py", "seed": None,
                           "command": "python tools/newton_cotes.py"},
             "status": "proposed",
-            "examples": data["q"],
             "nodes": [[_Number(x)] for x, w in nodes],
             "weights": [_Number(w) for x, w in nodes],
         }

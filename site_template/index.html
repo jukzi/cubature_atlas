@@ -3599,11 +3599,7 @@ function figTitles(){try{var d=DOM[st.dom],s=normSrc(),sl=srcLabel(s,st.dom),nm=
   set('figA','– '+sl+', '+d.lab[LANG]+', '+nn);set('figB','– '+d.lab[LANG]);set('figF','– '+d.lab[LANG]);
   set('figD',t('figFor')+' '+nm+' ('+sl+', '+d.lab[LANG]+')');set('figE',t('figFor')+' '+nm+' ('+d.lab[LANG]+')');}catch(_){}}
 function evalRulePts(pts,dim,f){var s=0,N=pts.length,x=new Array(dim),i,a;for(i=0;i<N;i++){var p=pts[i];for(a=0;a<dim;a++)x[a]=p[a];s+=p[dim]*f(x);}return s;}
-// Rounded samples and weights lose the cancellation in high-order Newton-Cotes sums.
-function exampleValue(r,dim,f,k){
-  if(r.kind==='nc'&&ncTable[r.n]&&k in ncTable[r.n].q)return ncTable[r.n].q[k];
-  return evalRulePts(r.pts,dim,f);}
-function ruleValue(dom,n,k){var f=fdef(dom,k),r=ruleFor(dom,n,normSrc()),dim=DOM[dom].dim;if(!r||!r.pts)return NaN;return exampleValue(r,dim,f,k);}
+function ruleValue(dom,n,k){var f=fdef(dom,k),r=ruleFor(dom,n,normSrc()),dim=DOM[dom].dim;if(!r||!r.pts)return NaN;return evalRulePts(r.pts,dim,f);}
 var noiseCache={};
 function noiseOf(pts,dim,f,I,rng){
   /* Rounding bound of one rule: ((N+2) u sum|w f| + measured effect of 15-digit rounding of nodes and weights) / |I|. */
@@ -3615,10 +3611,7 @@ function noiseBounds(dom,k,I){var key=dom+'|'+k+'|'+normSrc();if(noiseCache[key]
   for(var n=1;n<=EXMX(dom);n++){var r=ruleFor(dom,n,st.src);if(!r||!r.pts){out.push(NaN);prevP=null;continue;}
     if(r.pts===prevP){out.push(prevV);continue;}
     prevP=r.pts;
-    // Compare the same quadrature sum at two precisions, excluding quadrature error.
-    if(r.kind==='nc'&&ncTable[r.n]&&k in ncTable[r.n].q){
-      prevV=Math.abs(evalRulePts(r.pts,dim,f)-ncTable[r.n].q[k])/(Math.abs(I)||1);
-    }else prevV=noiseOf(r.pts,dim,f,I,rng);
+    prevV=noiseOf(r.pts,dim,f,I,rng);
     out.push(prevV);}
   noiseCache[key]=out;return out;}
 var glc={};
@@ -3670,7 +3663,7 @@ var exErrCache={};
 function exErrors(){var key=st.dom+'|'+st.fn+'|'+normSrc();if(exErrCache[key])return exErrCache[key];
   var ex=exactValue(st.dom,st.fn),f=fdef(st.dom,st.fn),dim=DOM[st.dom].dim,out=[],prevP=null,prevQ=NaN;
   for(var n=1;n<=EXMX(st.dom);n++){var rr=ruleFor(st.dom,n,st.src),q=NaN;
-    if(rr&&rr.pts){if(rr.pts===prevP)q=prevQ;else{prevP=rr.pts;q=prevQ=exampleValue(rr,dim,f,st.fn);}}
+    if(rr&&rr.pts){if(rr.pts===prevP)q=prevQ;else{prevP=rr.pts;q=prevQ=evalRulePts(rr.pts,dim,f);}}
     else prevP=null;
     out.push({n:n,q:q,err:Math.abs(q-ex.val),N:rr?rr.n:null,ok:!!rr&&isFinite(q)});}
   return exErrCache[key]={ex:ex,rows:out};}
@@ -3679,7 +3672,7 @@ var exErrExactCache={};
 function exErrorsExact(){var key=st.dom+'|'+st.fn+'|'+normSrc();if(exErrExactCache[key])return exErrExactCache[key];
   var ex=exactValue(st.dom,st.fn),f=fdef(st.dom,st.fn),dim=DOM[st.dom].dim,out=[];
   for(var n=1;n<=EXMX(st.dom);n++){var rr=viewRuleAt(n),q=NaN;
-    if(rr&&rr.pts)q=exampleValue(rr,dim,f,st.fn);
+    if(rr&&rr.pts)q=evalRulePts(rr.pts,dim,f);
     out.push({n:n,q:q,err:Math.abs(q-ex.val),N:rr?rr.n:null,ok:!!rr&&isFinite(q)});}
   return exErrExactCache[key]={ex:ex,rows:out};}
 function fnButtons(){var b=$('#fnbtns');b.innerHTML='';if(FNL(st.dom).indexOf(st.fn)<0)st.fn='cos';FNL(st.dom).forEach(function(k){var x=document.createElement('button');x.className='btn';x.setAttribute('aria-pressed',k===st.fn);x.textContent=t(fnLabelKey(k,st.dom));x.onclick=function(){st.fn=k;fnButtons();drawEx();exChart();exStem();};b.appendChild(x);});}
@@ -3782,7 +3775,7 @@ var tsCache={};
 function typeKeys(dom){var fx=FAMX.filter(function(x){return famHas(x.k,dom);}).map(function(x){return x.k;});return (DOM[dom].dim===1?['gauss','lob','cc','nc']:(OUT[dom]?['out','found']:['found'])).concat(fx);}
 function typeSeries(dom,k,f,exv,ev,FLOOR){var key=dom+'|'+st.fn+'|'+k;if(tsCache[key])return tsCache[key];var dim=DOM[dom].dim,pts=[],prevP=null,prevS=NaN;
   for(var n=1;n<=EXMX(dom);n++){var r=ruleFor(dom,n,k);if(!r||!r.pts){prevP=null;continue;}
-    var s=(r.pts===prevP)?prevS:(prevP=r.pts,prevS=exampleValue(r,dim,f,st.fn));
+    var s=(r.pts===prevP)?prevS:(prevP=r.pts,prevS=evalRulePts(r.pts,dim,f));
     if(!isFinite(s))continue;var e=Math.abs(s-exv)/ev;pts.push({N:r.n,l:e>0?Math.max(FLOOR,Math.log10(e)):FLOOR,err:e,n:n});}
   pts.sort(function(a,b){return a.N-b.N||a.n-b.n;});return tsCache[key]=pts;}
 /* ---------- Abbildung E: zusammengesetzte Regeln ---------- */
@@ -3876,7 +3869,10 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   var nice=1;outer:for(var e2=0;e2<5;e2++){for(var q2=0;q2<3;q2++){nice=[1,2,5][q2]*Math.pow(10,e2);if(xmax/nice<=8)break outer;}}xmax=CEIL(xmax/nice)*nice;
   var gp=[];
   if(dom!=='interval'){var maxM=Math.min(dim===3?26:60,Math.ceil(Math.pow(xmax,1/dim))+1);for(var mm=1;mm<=maxM;mm++){var N=Math.pow(mm,dim);var q=gaussProduct(dom,mm,f),e=Math.abs(q-res.ex.val)/ev;gp.push({N:N,l:e>0?Math.max(FLOOR,Math.log10(e)):FLOOR,err:e,m:mm});if(N>=xmax&&mm>=2)break;}}
-  var mxl=Math.max.apply(null,allp.concat(gp,lit).map(function(o){return o.l;}).concat([-16])),top=Math.min(2,Math.ceil(mxl+.3));
+  var nb=noiseBounds(dom,st.fn,res.ex.val);
+  var mxl=Math.max.apply(null,allp.concat(gp,lit).map(function(o){return o.l;}).concat([-16]));
+  if(selk==='nc')nb.forEach(function(v){if(v>0&&isFinite(v))mxl=Math.max(mxl,Math.log10(v));});
+  var top=dom==='interval'?Math.ceil(mxl+.3):Math.min(2,Math.ceil(mxl+.3));
   var X=function(n){return m.l+n/xmax*pw;},Y=function(l){return m.t+ph-(l-FLOOR)/(top-FLOOR)*ph;};
   /* The Gauss product does not set the length of the x axis: cut it at the right edge. */
   var gk=gp.filter(function(o){return o.N<=xmax;});
@@ -3885,14 +3881,14 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   var cm=COMP.on,piK=tser.found?'found':'gauss',cser=[];
   if(cm){
     cser=compSeriesE(dom,piK,res.ex.val,xmax).map(function(c){return {key:c.key,k:c.k,c:c.c,pts:cutAt(c.pts,xmax)};});}
-  for(var l=FLOOR;l<=top;l+=2){el('line',{x1:m.l,x2:W-m.r,y1:Y(l),y2:Y(l),'class':'grid'},svg);var tx=el('text',{x:m.l-8,y:Y(l)+4,'text-anchor':'end'},svg);tx.textContent='10';var ts=el('tspan',{dy:-5,'font-size':10},tx);ts.textContent=String(l).replace('-','−');}
+  for(var l=FLOOR;l<=top;l+=Math.max(2,2*Math.ceil((top-FLOOR)/20))){el('line',{x1:m.l,x2:W-m.r,y1:Y(l),y2:Y(l),'class':'grid'},svg);var tx=el('text',{x:m.l-8,y:Y(l)+4,'text-anchor':'end'},svg);tx.textContent='10';var ts=el('tspan',{dy:-5,'font-size':10},tx);ts.textContent=String(l).replace('-','−');}
   el('line',{x1:m.l,x2:W-m.r,y1:m.t+ph,y2:m.t+ph,'class':'axis'},svg);
   for(var v=0;v<=xmax+1e-9;v+=nice){var tt=el('text',{x:X(v),y:H-22,'text-anchor':'middle'},svg);tt.textContent=fmt(v);}
   var at=el('text',{x:m.l+pw/2,y:H-4,'text-anchor':'middle'},svg);at.textContent=(COMP.on?t('evalsAx'):t('nodes'))+'  ·  '+t('relErr');
   var plot=chartPlot(svg,'clipE',m.l,m.t,pw,ph),hitE=[];
   function line(pts,color,dash,w,key,lab){var pe=el('polyline',{points:pts.map(function(o){return X(o.N)+','+Y(o.l);}).join(' '),fill:'none',stroke:'var('+color+')','stroke-width':w,'stroke-dasharray':dash,'stroke-linejoin':'round'},plot);
     pts.forEach(function(o){if(!o.cut){var px=X(o.N),py=Y(o.l);symEl(plot,key,px,py,3.2,o.l<=FLOOR);hitE.push({x:px,y:py,N:o.N,l:o.l,err:o.err,n:o.n,m:o.m,deg:o.deg,color:color,label:lab});}});return pe;}
-  var nb=noiseBounds(dom,st.fn,res.ex.val),nbp=ours.map(function(o){return {N:o.N,l:Math.max(FLOOR,Math.log10(nb[o.n-1]))};}).sort(function(a,b){return a.N-b.N;});var nbk=nbp.filter(function(o){return o.N<=xmax;});
+  var nbp=ours.map(function(o){return {N:o.N,l:Math.max(FLOOR,Math.log10(nb[o.n-1]))};}).sort(function(a,b){return a.N-b.N;});var nbk=nbp.filter(function(o){return o.N<=xmax;});
   if(nbk.length&&nbk.length<nbp.length){var na=nbk[nbk.length-1],nb2=nbp[nbk.length],nf=(xmax-na.N)/(nb2.N-na.N);nbk.push({N:xmax,l:na.l+nf*(nb2.l-na.l),ext:true});}
   nbp=nbk;
   if(!nbp.length)nbp=[{N:0,l:FLOOR},{N:xmax,l:FLOOR}];else if(selk!=='nc'&&nbp[nbp.length-1].N<xmax){
@@ -3925,7 +3921,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   if(gp.length)ents.push({key:'gauss',color:'--s-gauss',w:2,dash:'10 3 2 3',label:t('legGauss')+(dom==='interval'?'':' (Duffy, '+(LANG==='de'?'Gauß–Legendre':'Gauss–Legendre')+')')});
   if(cm&&gp.length)cEnt('gauss',t('legGauss'));
   if(lit.length)ents.push({key:'sym',color:'--s-sym',w:1.5,dash:'5 3',label:t('litLbl')});
-  ents.push({key:'noise',color:'--s-abz',w:2,dash:'',nosym:true,label:t(st.src==='nc'?'noiseNc':'noiseLbl')});
+  ents.push({key:'noise',color:'--s-abz',w:2,dash:'',nosym:true,label:t('noiseLbl')});
   legEntries(svg,ents,W-m.r-40,m.t+14,true);
   var ringE=el('circle',{cx:0,cy:0,r:6,fill:'none',stroke:'var(--ink)','stroke-width':1.8,style:'display:none;pointer-events:none'},plot);
   svg.onpointermove=function(e){if(!tip||!box||e.pointerType==='touch')return;
@@ -3952,9 +3948,9 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
 function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();figFn();if(!visD){dirtyD=true;return;}dirtyD=false;var svg=$('#exchart'),box=$('#fbD'),tip=$('#ctipD');svg.innerHTML='';if(tip)tip.style.display='none';var W=560,H=360,m={l:62,r:14,t:12,b:40},pw=W-m.l-m.r,ph=H-m.t-m.b,FLOOR=-16,top=1;
   if(!ptsReady(st.dom)){svgMsg(svg,W,H,st.dom);var rr0=viewRule();$('#exread').innerHTML=[['–',t('exact')],[rr0?fmt(rr0.n):'–',t('nodes')],['–',t('Q')],['–',t('absErr')],['–',t('relErr')]].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');return;}
   var res=exErrorsExact();
-  var ev=Math.abs(res.ex.val)||1;var nb=noiseBounds(st.dom,st.fn,res.ex.val),nl=nb.map(function(b){return isNaN(b)?null:Math.max(-16,Math.log10(b));});var logs=res.rows.map(function(r){return !r.ok?null:(r.err>0?Math.max(FLOOR,Math.log10(r.err/ev)):FLOOR);});var mxl=Math.max.apply(null,logs.concat(nl).filter(function(v){return v!=null;}).concat([-16]));var selk=st.src,sdash=selk==='found'?'':SERSTY[selk][1];function vp(a){var o=[];a.forEach(function(l2,i){if(l2!=null)o.push([X(i+1),Y(l2)]);});return o;}top=Math.min(2,Math.ceil(mxl+.3));
+  var ev=Math.abs(res.ex.val)||1;var nb=noiseBounds(st.dom,st.fn,res.ex.val),nl=nb.map(function(b){return isNaN(b)?null:Math.max(-16,Math.log10(b));});var logs=res.rows.map(function(r){return !r.ok?null:(r.err>0?Math.max(FLOOR,Math.log10(r.err/ev)):FLOOR);});var mxl=Math.max.apply(null,logs.concat(nl).filter(function(v){return v!=null;}).concat([-16]));var selk=st.src,sdash=selk==='found'?'':SERSTY[selk][1];function vp(a){var o=[];a.forEach(function(l2,i){if(l2!=null)o.push([X(i+1),Y(l2)]);});return o;}top=selk==='nc'?Math.ceil(mxl+.3):Math.min(2,Math.ceil(mxl+.3));
   var X=function(n){return m.l+(n-1)/(EXMX()-1)*pw;},Y=function(l){return m.t+ph-(l-FLOOR)/(top-FLOOR)*ph;};
-  for(var l=FLOOR;l<=top;l+=2){el('line',{x1:m.l,x2:W-m.r,y1:Y(l),y2:Y(l),'class':'grid'},svg);var tx=el('text',{x:m.l-8,y:Y(l)+4,'text-anchor':'end'},svg);tx.textContent='10';var ts=el('tspan',{dy:-5,'font-size':10},tx);ts.textContent=String(l).replace('-','−');}
+  for(var l=FLOOR;l<=top;l+=Math.max(2,2*Math.ceil((top-FLOOR)/20))){el('line',{x1:m.l,x2:W-m.r,y1:Y(l),y2:Y(l),'class':'grid'},svg);var tx=el('text',{x:m.l-8,y:Y(l)+4,'text-anchor':'end'},svg);tx.textContent='10';var ts=el('tspan',{dy:-5,'font-size':10},tx);ts.textContent=String(l).replace('-','−');}
   el('line',{x1:m.l,x2:W-m.r,y1:m.t+ph,y2:m.t+ph,'class':'axis'},svg);
   var xs=degStep(EXMX());for(var n=1;n<=EXMX();n++)if(n===1||n%xs===0){var t2=el('text',{x:X(n),y:H-18,'text-anchor':'middle'},svg);t2.textContent=n;}
   var at=el('text',{x:m.l+pw/2,y:H-3,'text-anchor':'middle'},svg);at.textContent=t('degree')+'  ·  '+t('relErr');
@@ -3962,7 +3958,7 @@ function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();fi
   var hvD=el('line',{x1:m.l,x2:m.l,y1:m.t,y2:m.t+ph,'class':'hv',style:'display:none'},svg);
   var plot=chartPlot(svg,'clipD',m.l,m.t,pw,ph),ng=el('g',{},plot),npg=null,npl=null;var nlp=vp(nl);if(nlp.length){npg=el('polygon',{points:nlp.map(function(p){return p.join(',');}).join(' ')+' '+nlp[nlp.length-1][0]+','+Y(-16)+' '+nlp[0][0]+','+Y(-16),fill:'var(--s-abz)','fill-opacity':.14,stroke:'none'},ng);
   npl=el('polyline',{points:nlp.map(function(p){return p.join(',');}).join(' '),fill:'none',stroke:'var(--s-abz)','stroke-width':2},ng);}
-  var nsy=[];nl.forEach(function(l2,i){if(l2!=null){var gi=el('g',{},ng);symEl(gi,'noise',X(i+1),Y(l2),2.8,false);nsy.push(gi);}});var nzp=[];nl.forEach(function(l2,i){if(l2!=null)nzp.push({x:X(i+1),l:l2});});var nzD={pts:nzp,Y:Y,pg:npg,pl:npl,sy:nsy,base:Y(-16)};legEntries(svg,[{key:selk,color:SERCOL[selk],w:2.5,dash:sdash,label:srcLabel(selk,st.dom)},{key:'noise',color:'--s-abz',w:2,dash:'',label:t(st.src==='nc'?'noiseNc':'noiseLbl')}],W-m.r-40,m.t+14,true);
+  var nsy=[];nl.forEach(function(l2,i){if(l2!=null){var gi=el('g',{},ng);symEl(gi,'noise',X(i+1),Y(l2),2.8,false);nsy.push(gi);}});var nzp=[];nl.forEach(function(l2,i){if(l2!=null)nzp.push({x:X(i+1),l:l2});});var nzD={pts:nzp,Y:Y,pg:npg,pl:npl,sy:nsy,base:Y(-16)};legEntries(svg,[{key:selk,color:SERCOL[selk],w:2.5,dash:sdash,label:srcLabel(selk,st.dom)},{key:'noise',color:'--s-abz',w:2,dash:'',label:t('noiseLbl')}],W-m.r-40,m.t+14,true);
   var lgp=vp(logs),clD=null;if(lgp.length)clD=el('polyline',{points:lgp.map(function(p){return p.join(',');}).join(' '),fill:'none',stroke:'var('+SERCOL[selk]+')','stroke-width':2.5,'stroke-dasharray':sdash,'stroke-linejoin':'round'},plot);
   logs.forEach(function(l2,i){if(l2==null)return;var hollow=res.rows[i].err/ev<1e-16||l2<=FLOOR;symEl(plot,selk,X(i+1),Y(l2),i+1===st.n?5:3.2,hollow);});
   for(var n2=1;n2<=EXMX();n2++){(function(nn){if(!ruleAt(nn))return;var rc=el('rect',{x:X(nn)-pw/(2*(EXMX()-1)),y:m.t,width:pw/(EXMX()-1),height:ph,fill:'transparent',style:'cursor:pointer'},plot);rc.onclick=function(){setDeg(nn);};})(n2);}
@@ -3975,13 +3971,13 @@ function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();fi
     var rw=res.rows[nn-1],nbv=nb[nn-1];
     var h='<div class="cth">'+t('degree')+' = '+nn+(rw&&rw.ok?' · N = '+fmt(rw.N):'')+'</div>';
     if(rw&&rw.ok)h+='<div class="ctr"><span class="ctk"><span class="csw" style="background:var('+SERCOL[selk]+')"></span>'+t('relErr')+'</span><span class="ctv">'+fmtErr(rw.err/ev)+'</span></div>';
-    if(isFinite(nbv))h+='<div class="ctr"><span class="ctk"><span class="csw" style="background:var(--s-abz)"></span>'+t(st.src==='nc'?'noiseNc':'noiseLbl')+'</span><span class="ctv">'+fmtErr(nbv)+'</span></div>';
+    if(isFinite(nbv))h+='<div class="ctr"><span class="ctk"><span class="csw" style="background:var(--s-abz)"></span>'+t('noiseLbl')+'</span><span class="ctv">'+fmtErr(nbv)+'</span></div>';
     tip.innerHTML=h;tip.style.display='block';placeBoxTip(box,tip,e.clientX-br.left,e.clientY-br.top);};
   svg.onpointerleave=function(){hvD.style.display='none';if(tip)tip.style.display='none';};
   var crv=[];logs.forEach(function(l2,i){if(l2!=null)crv.push([X(i+1),Y(l2),l2]);});drillGeom(DRD,plot,crv,nzD,clD,st.dom+'|'+st.fn+'|'+st.src);
   var row=res.rows[st.n-1],exv=res.ex.val,stored=storedSelection();
   if(stored){
-    var selected=stored.rule,value=selected.pts?exampleValue(selected,DOM[st.dom].dim,fdef(st.dom,st.fn),st.fn):NaN;
+    var selected=stored.rule,value=selected.pts?evalRulePts(selected.pts,DOM[st.dom].dim,fdef(st.dom,st.fn)):NaN;
     row={ok:isFinite(value),N:selected.n,q:value,err:Math.abs(value-exv)};
   }
   $('#exread').innerHTML=[[sci2(exv),t('exact')+' ('+(res.ex.src==='A'?t('exactA'):t('exactR'))+')'],[row.ok?fmt(row.N):'–',t('nodes')],[row.ok?sci2(row.q):'–',t('Q')],[!row.ok?'–':(row.err===0?'0':sci(row.err)),t('absErr')],[row.ok&&Math.abs(exv)>0?sci(row.err/Math.abs(exv)):'–',t('relErr')]]

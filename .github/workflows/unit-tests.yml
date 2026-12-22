@@ -68,6 +68,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pip-3.12-
       - name: Install numerical dependencies
-        run: pip install numpy scipy matplotlib mpmath
+        run: pip install numpy scipy matplotlib
       - name: Run unit tests
         run: python -m unittest discover --start-directory tests --pattern 'test_*.py' --verbose

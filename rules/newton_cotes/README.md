@@ -6,8 +6,7 @@ odd N. Weights can be negative starting at N = 9 (quality NI).
 
 Run `python tools/newton_cotes.py` with mpmath installed to generate one
 `interval/<id>.json` per rule. The generator integrates the Lagrange basis
-using fractions and evaluates the example sums with 110 decimal digits before
-rounding the final sums to binary64. Each file stores the decimal coordinates
+using fractions and records weights with 110 significant digits. Each file stores the decimal coordinates
 and weights as JSON numbers in increasing coordinate order.
 
 Run `python tools/verify_rigorous.py --strict rules/newton_cotes/interval/*.json`
@@ -17,4 +16,4 @@ moment of the rational witness by clearing denominators. For a stored pair
 |w − v| + |v| k² |x − a| by Markov's inequality on [-1, 1]. The sum of
 these rational radii divided by two bounds the normalized residual.
 The proof also checks the weight signs, endpoints and distance to the witness.
-The example sums are illustrative and are outside the moment proof.
+The browser evaluates examples directly from the nodes and weights.
