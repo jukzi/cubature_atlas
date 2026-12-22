@@ -1,0 +1,34 @@
+{
+ "id": "CA-C2-02-5-PI-PQ",
+ "file": "rules/polyquad/square/CA-C2-02-5-PI-PQ.json",
+ "domain": "square",
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d9c6edd4471ff62c",
+ "stored": {
+  "res_bound": 3.5876580415315505e-15,
+  "res_ok": true,
+  "margin_exact": 0.3545031604138358,
+  "minw_exact": 0.7999961849482292,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.84351468515318e-17,
+  "kratio": 0.6666666666666698,
+  "mode": "sym8",
+  "equations": 2,
+  "unknowns": 3,
+  "dist": 2.7047997382116814e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

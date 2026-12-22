@@ -9,15 +9,16 @@
  "symmetry": "full",
  "origin": "found",
  "author": "ChatGPT (using Polyquad by Langlois et al.)",
- "method": "LMSD-KULeuven/polyquad 1.2.6 bounding-box polytopal quadrature.",
+ "method": "LMSD-KULeuven/polyquad 1.2.6 bounding-box polytopal quadrature.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
  "reproduce": {"script": "code/generate_polyquad.py", "seed": null, "command": "python code/generate_polyquad.py square 2"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
-  [-0.7745966692414834, -0.7745966692414834, 0.5555555555555549],
-  [0.7745966692414834, 0.7745966692414834, 0.5555555555555552],
-  [0.7745966692414834, -0.7745966692414834, 0.5555555555555556],
-  [-0.7745966692414834, 0.7745966692414834, 0.5555555555555556],
-  [0.0, 0.0, 1.777777777777778]
- ]
+  [-0.6454968395861642, -0.6454968395861641, 0.8000009537629428],
+  [0.6454968395861642, 0.6454968395861641, 0.8000009537629428],
+  [0.6454968395861642, -0.6454968395861641, 0.8000009537629428],
+  [-0.6454968395861642, 0.6454968395861641, 0.8000009537629428],
+  [0.0, 0.0, 0.7999961849482292]
+ ],
+ "residual_reported": 4.409956794181969e-16
 }

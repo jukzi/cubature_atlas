@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-04-35-NO-PQ",
+ "file": "rules/polyquad/pyramid/CA-P3-04-35-NO-PQ.json",
+ "domain": "pyramid",
+ "degree": 4,
+ "points": 35,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "d30fe6a56b935837",
+ "stored": {
+  "res_bound": 1.5150979168287095e-14,
+  "res_ok": true,
+  "margin_exact": -0.8592697689079959,
+  "minw_exact": -0.18568294723906484,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8292915259548466e-16,
+  "kratio": 0.6666666666673482,
+  "mode": "full",
+  "equations": 35,
+  "unknowns": 140,
+  "dist": 3.1766668718685963e-15,
+  "pos": false,
+  "neg": true,
+  "inside": false,
+  "outside": true,
+  "quality_proved": "NO"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
