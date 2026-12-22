@@ -6,6 +6,7 @@
  "degree": 14,
  "points": 40,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "none",
  "origin": "found",
  "method": "Cold start from a perfect checkerboard lattice in angle coordinates with a replaced middle window (lattice_search window study), then Levenberg-Marquardt with geodesic acceleration on all nodes and weights without symmetry; same node count as the previous rule, larger distance of the nodes to the boundary and larger smallest weight",
