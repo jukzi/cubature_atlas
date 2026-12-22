@@ -219,7 +219,8 @@ pre.pts{white-space:pre}
   #comparison .cmp-side+.cmp-side fieldset{border-left:1px solid var(--line)}
   #comparison .cmp-plot{grid-row:2;grid-column:1;align-self:center}
   #comparison .cmp-side+.cmp-side .cmp-plot{grid-column:4}
-  #comparison .workspace-columns table{grid-area:2/2/3/4;width:100%;align-self:center;margin:8px auto}
+  #comparison .cmp-overlay{grid-area:2/2/3/4;align-self:center;margin:0;padding:0}
+  #comparison .workspace-columns table{grid-area:3/1/4/-1;margin:16px auto 8px}
   #comparison .workspace-columns :is(td,th){padding-inline:6px;overflow-wrap:normal}
 }
 #comparison fieldset{margin:0;border:0;min-width:0;padding:0 16px}
@@ -248,9 +249,9 @@ pre.pts{white-space:pre}
 #comparison .cmp-check{font-size:16px;font-weight:700;line-height:1;color:var(--good)}
 #comparison .cmp-cross{color:var(--bad)}
 #comparison .sub,#cmp-rotation{text-align:center}
-.cmp-overlay{margin:16px auto 0;padding:0 12px;text-align:center}
+.cmp-overlay{margin:16px 0 0;padding:0 12px;text-align:center;min-width:0}
 .cmp-overlay figcaption{font:500 12px var(--f-mono);color:var(--muted);margin-bottom:4px}
-#comparison .cmp-overlay canvas{width:min(100%,60vh)}
+#comparison .cmp-overlay canvas{width:min(100%,48vh)}
 .cmp-overlay-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-size:13px}
 .cmp-overlay-legend span{display:inline-flex;align-items:center;gap:6px}
 .cmp-overlay-legend svg{width:14px;height:14px}
@@ -581,16 +582,16 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
         <svg class="whist" viewBox="0 0 300 90" role="group" data-i-label="weight"></svg>
       </figure>
     </div>
+    <figure class="cmp-overlay">
+      <figcaption id="cmp-overlay-caption" data-i="cmpOverlay"></figcaption>
+      <canvas id="cmp-overlay-canvas" role="img" width="600" height="600"></canvas>
+      <div class="cmp-overlay-legend" id="cmp-overlay-legend"></div>
+    </figure>
     <table aria-labelledby="tab-comparison">
       <thead><tr><th></th><th scope="col" id="cmp-col-1">G1</th><th scope="col" id="cmp-col-2">G2</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
-  <figure class="cmp-overlay">
-    <figcaption id="cmp-overlay-caption" data-i="cmpOverlay"></figcaption>
-    <canvas id="cmp-overlay-canvas" role="img" width="600" height="600"></canvas>
-    <div class="cmp-overlay-legend" id="cmp-overlay-legend"></div>
-  </figure>
   <p id="cmp-loading" role="status" data-i="loadingPts" hidden></p>
   <button id="cmp-retry" data-i="loadPtsErr" hidden></button>
   <p class="sub" data-i="cmpLegend"></p>
