@@ -34,6 +34,14 @@ class TestAutoMergeRules(unittest.TestCase):
         ]
         self.assertEqual(amr.file_problems(files), [])
 
+    def test_literature_paths_require_manual_review(self):
+        for status in ("added", "modified", "removed", "renamed"):
+            path = "rules/patterson_1968/interval/test.json"
+            change = {"filename": path, "status": status}
+            if status == "renamed":
+                change.update(previous_filename=path, filename="rules/own/interval/new.json")
+            self.assertTrue(any("literature" in p for p in amr.file_problems([change])))
+
     def test_file_problems_rejects_non_rule_file(self):
         files = [
             {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-49-5363-PI-MPC.json", "status": "added"},

@@ -5,6 +5,7 @@ import numpy as np
 from scipy.linalg import block_diag, cho_factor, cho_solve
 
 import cubature_generic as cg
+from weight_teleport import StageBudget
 
 
 def _directions(x, orbits, simplex, k, lower=0):
@@ -112,7 +113,8 @@ def solve_frequency(sb, orbits, params, descending=True, wall=None, teleport=Non
         rank = directions.shape[-1]
         face = np.einsum('fd,ndk->nfk', normals, directions).reshape(len(x)*len(normals), rank)
         lam = .25
-        for it in range(250 if rank == dof else 30):
+        budget = StageBudget(250 if rank == dof else 30, rank == dof, teleport)
+        for it in budget:
             cost, grad, mat = evaluate(x, w, True)
             diag = mat.diagonal().copy()
             diag[diag == 0] = 1e-12*diag.max()
@@ -123,21 +125,27 @@ def solve_frequency(sb, orbits, params, descending=True, wall=None, teleport=Non
                     trial = wall.clip(trial)
                 if barrier is not None:
                     trial_roots = barrier.floor(trial, trial_roots)
-                new_cost, _ = evaluate(trial, trial_roots)
+                new_cost, residual = evaluate(trial, trial_roots)
                 if new_cost < cost:
                     x, w = trial, trial_roots
                     if teleport is not None:
                         x, w = teleport.apply(x, w)
+                    jumped = x is not trial
+                    if jumped and rank == dof:
+                        _, residual = evaluate(x, w)
+                    budget.accepted(residual, jumped)
                     lam = max(lam/3, 1e-13)
                     break
                 lam = min(5*lam, 1e10)
             else:
                 break
-            if rank < dof and new_cost > .995*cost and lam > 1e-6:
+            if not jumped and rank < dof and new_cost > .995*cost and lam > 1e-6:
                 break
         err = float(np.linalg.norm(evaluate(x, w)[1]))
-        history.append(dict(K=k, lower=lower, reused_full_basis=reused, rank=rank, iterations=it+1, residual=err,
+        history.append(dict(K=k, lower=lower, reused_full_basis=reused, rank=rank, iterations=it, limit=budget.limit, residual=err,
                             nonpositive_nodes=int(sizes[w**2 <= 0].sum())))
+        if budget.stopped:
+            return None, x, history
         if rank == dof:
             break
         if descending:

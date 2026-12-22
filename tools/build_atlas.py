@@ -210,6 +210,50 @@ def load_json(path):
         return None
 
 
+def load_newton_cotes():
+    """Pack decimal tokens from ordinary rule files for the equidistant viewer."""
+    table = {}
+    for path in sorted(glob.glob(os.path.join(RULES, "newton_cotes", "interval", "*.json"))):
+        with open(path, encoding="utf8") as fh:
+            data = json.load(fh, parse_float=str, parse_int=str)
+        rows = data["nodes"]
+        n = len(rows)
+        if n in table:
+            raise ValueError(f"{path}: duplicate Newton-Cotes node count")
+        if not ID_RE.fullmatch(data["id"]):
+            raise ValueError(f"{path}: invalid Newton-Cotes id")
+        table[n] = dict(w=[w for x, w in rows[:(n+1)//2]], x=[x for x, w in rows[:(n+1)//2]],
+                        q={k: float(v) for k, v in data["examples"].items()}, id=data["id"])
+    return json.dumps(table, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
+
+
+def newton_cotes_residual(raw, degree):
+    """Same normalized monomial test, using decimal input before binary64 conversion."""
+    from decimal import Decimal, localcontext
+
+    with localcontext() as ctx:
+        ctx.prec = 140
+        data = json.loads(raw, parse_float=Decimal)
+        keys = set("cos sinc ackley gosc gprod gcorner ggauss sqrt log sin runge banana".split())
+        examples = data["examples"]
+        if set(examples) != keys or not all(math.isfinite(v) for v in examples.values()):
+            raise ValueError("invalid Newton-Cotes example sums")
+        rows = data["nodes"]
+        m = len(rows) - 1
+        if not m or degree != (1 if m == 1 else m + 1):
+            raise ValueError("inconsistent Newton-Cotes degree")
+        for i, (x, w) in enumerate(rows):
+            if abs(x - Decimal(2*i-m)/m) > Decimal("1e-110") or w != rows[m-i][1]:
+                raise ValueError("invalid uniform grid or asymmetric weights")
+        terms = [Decimal(w) for x, w in rows]
+        worst = Decimal(0)
+        for k in range(degree + 1):
+            exact = Decimal(2)/(k+1) if k % 2 == 0 else 0
+            worst = max(worst, abs(sum(terms) - exact))
+            terms = [v*x for v, (x, w) in zip(terms, rows)]
+        return float(worst / 2)
+
+
 def load_families():
     fams = []
     tags = {}
@@ -268,6 +312,11 @@ def _load_and_check_rule(task):
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
         r = unpack_rule(json.loads(raw))
+        if fam_id == "newton_cotes":
+            if dom != "interval":
+                raise ValueError("Newton-Cotes requires the interval")
+            if do_check:
+                r["_decimal_res"] = newton_cotes_residual(raw, r["degree"])
     except Exception as e:  # noqa: BLE001
         return None, ["%s: cannot read JSON (%s)" % (where, e)]
     r["_path"] = path
@@ -391,7 +440,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: points=%s but %d nodes stored" % (where, r.get("points"), len(W)))
     if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or m.group(5) != fam_tag:
         errs.append("%s: id does not agree with domain/degree/points/family tag" % where)
-    res = moment_residual(dom, n, X, W)
+    res = r["_decimal_res"] if fam_id == "newton_cotes" else moment_residual(dom, n, X, W)
     marg = margin(dom, X)
     minw = float(W.min())
     q = quality(minw, marg)
@@ -470,6 +519,8 @@ def iv_text(iv, t):
         return t["rpIvNo"]
     m = iv["m"] or ""
     mode = t["ivSym"].replace("{g}", m[3:]) if m.startswith("sym") else t["ivFull"]
+    if m == "rational-grid":
+        mode = t["ivGrid"]
     return t["rpIvOk"].replace("{q}", iv["q"]).replace("{d}", "%.1e" % iv["d"]).replace("{m}", mode)
 
 
@@ -769,6 +820,7 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
         for dom in DOMAINS:
             t.setdefault("dom_" + dom, dom)
     template = open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8").read()
+    template = template.replace("/*__NEWTON_COTES__*/null", load_newton_cotes())
     # Files in site_template/static/ are copied unchanged to the site root
     # (for example the Google Search Console verification file).
     static_dir = os.path.join(ROOT, "site_template", "static")

@@ -3,7 +3,9 @@
 Part 1, the stored numbers: every rule file is read with its decimal numbers taken exactly.
   - Node positions and weight signs are checked exactly in rational arithmetic.
   - The moment residual of the stored rule is enclosed rigorously for every basis polynomial up to the degree.
-Part 2, existence of an exact rule: a Krawczyk test proves that the moment equations have an exact solution
+Closed Newton-Cotes uses a rational witness on the prescribed grid and exact interval bounds
+for its decimal rounding errors (see newton_cotes_proof).
+Part 2, existence of an exact rule: for other families a Krawczyk test proves that the moment equations have an exact solution
   in a small box around the stored rule, and that every rule in that box has the stored quality
   (all nodes inside and / or all weights positive).
   - Box domains whose rule is symmetric under the full symmetry group (signs and permutations of the
@@ -3372,6 +3374,49 @@ def prove(dom, n, X, W, Xq, zero_tol):
     return res
 
 
+def newton_cotes_proof(n, Xq, Wq):
+    """Enclose the stored Legendre residual and exhibit an exact rational rule on the fixed grid."""
+    from newton_cotes import weights
+
+    m = len(Wq) - 1
+    if m < 1 or n != (1 if m == 1 else m + 1) or len(Xq) != m + 1:
+        raise ValueError("Unexpected closed Newton-Cotes degree or point count")
+    half = list(weights(m))
+    witness = half + half[:(m + 1) // 2][::-1]
+    # Check the witness independently of its construction. Clear denominators in
+    # every moment equation, including the extra degree for odd point counts.
+    den = math.lcm(*(w.denominator for w in witness))
+    terms = [int(w * den) for w in witness]
+    grid = list(range(-m, m + 1, 2))
+    for k in range(n + 1):
+        if (k + 1) * sum(terms) != (0 if k % 2 else 2 * den * m**k):
+            raise ArithmeticError("Invalid rational Newton-Cotes witness")
+        terms = [t * a for t, a in zip(terms, grid)]
+
+    # On [-1,1], |P_k| <= 1 and Markov's inequality gives |P'_k| <= k^2.
+    # Enclose each stored term about the exact term, accumulating radii
+    # as fractions. Only the final upper bounds are rounded outwards.
+    radius = Fraction(0)
+    distance = Fraction(0)
+    margin = min(1 - abs(x) for x, in Xq)
+    for (x,), w, a, v in zip(Xq, Wq, grid, witness):
+        dx = abs(x - Fraction(a, m))
+        dw = abs(w - v)
+        radius += dw + abs(v) * n*n * dx
+        distance = max(distance, dx, dw)
+    bound = frac_hi(radius / 2) if margin >= 0 else math.inf
+    minimum = min(Wq)
+    quality = ("P" if minimum > 0 else "N") + ("I" if margin >= 0 else "O")
+    stored = dict(res_bound=bound, res_ok=bound <= RES_TOL, margin_exact=float(margin),
+                  minw_exact=float(minimum), quality_exact=quality)
+    positive = min(witness) > 0
+    exact_quality = "PI" if positive else "NI"
+    if distance > Fraction(1, 10**48) or quality != exact_quality:
+        return stored, dict(proved=False, mode="rational-grid", reason="stored rule differs from fixed grid witness")
+    return stored, dict(proved=True, mode="rational-grid", dist=frac_hi(distance),
+                        pos=positive, inside=True, outside=False, quality_proved=exact_quality)
+
+
 def check_rule(path):
     with open(path, "rb") as fh:
         raw = fh.read()
@@ -3382,6 +3427,10 @@ def check_rule(path):
     Wq = [Fraction(v) for v in r["weights"]]
     t0 = time.time()
     out = dict(id=r["id"], file=os.path.relpath(path, ROOT).replace(os.sep, "/"), domain=dom, degree=n, points=len(Wq), quality=r.get("quality"), status=r.get("status"), sha=content_sha(raw.decode("utf8")))
+    if r.get("family") == "newton_cotes" and dom == "interval":
+        out["stored"], out["exist"] = newton_cotes_proof(n, Xq, Wq)
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     out["stored"] = stored_check(dom, n, Xq, Wq)
     X = [[float(v) for v in p] for p in Xq]
     W = [float(v) for v in Wq]
@@ -3497,6 +3546,7 @@ def main():
     ap.add_argument("--strict", action="store_true", help="also fail if the existence proof does not succeed")
     ap.add_argument("--save", action="store_true", help="write the result of every checked rule to its proof file, next to the rule file (same name, extension .proof)")
     ap.add_argument("--missing", action="store_true", help="only rule files without a successful proof of exactly their numbers next to them")
+    ap.add_argument("--read-only-literature", action="store_true", help="verify literature rules without writing proof files")
     ap.add_argument("--update", action="store_true", help="like --save, but only for rules whose result changed (a different file hash or verdict); run times and last digits of distances do not count")
     ap.add_argument("--jobs", type=int, default=1, help="worker processes for exact sums, factor tables and tetrahedral enclosures; 0 = all cores")
     ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
@@ -3538,6 +3588,10 @@ def main():
     if args.save or args.update:
         written = 0
         for res in results:
+            if args.read_only_literature:
+                from prepare_pr_rules import family_role
+                if family_role(os.path.join(ROOT, res["file"])) == "literature":
+                    continue
             if args.update:
                 old = load_proof(os.path.join(ROOT, res["file"]))
                 if old is not None and report_key([old]) == report_key([res]):

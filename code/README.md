@@ -79,6 +79,12 @@ Let δ be 1/16 of the angular spacing. With node weights normalized to sum to on
 
 In teleportation mode, an accepted LM step below u moves the entire affected orbit to a random interior position with the same symmetry and assigns each node the current mean weight m. Only the fixed center or centroid draws a random weight, uniformly in [u, 2m−u]. The other orbits are scaled proportionally to preserve total mass. A separate random stream for the center leaves the sequence of position draws unchanged.
 
+### Adaptive iteration limits
+
+The final target stage of direct LM and the moment ladder, and the full-rank frequency stage, start with 250 iterations. At the limit compare the unpenalized moment residual norm with its value 50 accepted steps earlier. A decrease of at least 10% grants another 50 steps. Repeat while progress continues and the residual is at least 1e-12. The initial limits on warm stages remain 60 for moments and 30 for frequencies.
+
+Each accepted iteration that relocates one or more orbits counts once. The first such iteration adds 20 steps to the current stage, the second adds 19, and so on across stages of a single solver attempt. The 20th ends that attempt. A jump skips the frequency warm-stage stagnation check and restarts the progress window at the post-jump residual. If needed, finish that window before measuring progress.
+
 ### Frequency search
 
 The descending ladder doubles K from 1 to locate the first full-rank band on the initial grid. It starts with the highest shell and adds lower shells one at a time, keeping the upper frequency fixed. On boxes central inversion cancels even shells. If a node reaches a face and the moving tangential fields lose rank even with all shells present, the final stage uses the initial full basis at the current iterate. The log records this as `reused_full_basis`.

@@ -14,6 +14,79 @@ import build_atlas
 
 
 class FrontendTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_equidistant_example_series(self):
+        script = """
+const fs = require('fs'), assert = require('assert');
+const html = fs.readFileSync('site_template/index.html','utf8');
+const section = (start,end) => html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
+const irc={}, DOM={interval:{dim:1,box:true}}, st={fn:'cos'}, EXMX=()=>200;
+const ruleFor=(dom,n,k)=>interpRule(k,n);
+eval(section('function symN(', 'var D1SRC').replace('/*__NEWTON_COTES__*/null',
+    fs.readFileSync(0,'utf8')));
+eval(section('var DELTA=', 'function exprText('));
+eval(section('function evalRulePts(', 'var noiseCache'));
+eval(section('var tsCache=', '/* ----------'));
+assert.deepStrictEqual(newtonCotesWeights(3),[1/3,4/3,1/3]);
+for(const k of FNL('interval')){
+    const f=fdef('interval',k);
+    for(const n of [1,3,7,11]){
+        const r=interpRule('nc',n);
+        assert(Math.abs(exampleValue(r,1,f,k)-evalRulePts(r.pts,1,f))<1e-12);
+    }
+}
+const exact=2+2*Math.sin(1);
+const series=typeSeries('interval','nc',fdef('interval','cos'),exact,exact,-16);
+assert.strictEqual(series.length,200);
+st.src='nc';
+const normSrc=()=>st.src;
+eval(html.match(/function lcg.*$/m)[0]);
+eval(section('var noiseCache=', 'var glc='));
+for(const k of ['cos','runge']){
+    const I=k==='cos'?exact:Math.atan(4)/2;
+    const noise=noiseBounds('interval',k,I);
+    for(const n of [27,29,51,101,200]){
+        const r=interpRule('nc',n);
+        const sum=evalRulePts(r.pts,1,fdef('interval',k));
+        assert.strictEqual(noise[n-1],Math.abs(sum-ncTable[r.n].q[k])/I);
+    }
+}
+assert(series.filter(p=>p.N>=27).every(p=>p.err<2e-16));
+eval(section('function ncPointRows(', 'function renderPtxt('));
+st.dom='interval';
+for(const n of [1,3,27,29,51,201]){
+    const rule=interpRule('nc',n);
+    const csv=formatRule(rule,DOM.interval,'csv').trim().split('\\n').slice(1);
+    assert.deepStrictEqual(csv.map(line=>line.split(';').slice(1).map(Number)),rule.pts);
+    assert.strictEqual(csv.length,rule.n);
+    const sum=csv.reduce((s,line)=>{
+        const w=line.split(';')[2], parts=w.split('.');
+        return s+BigInt(parts[0]+(parts[1]||'').padEnd(120,'0'));
+    },0n);
+    const error=sum-2n*10n**120n;
+    assert(error<10n**72n && error>-(10n**72n));
+    for(const fmt of ['py','jl','m']){
+        assert(formatRule(rule,DOM.interval,fmt).includes(csv[0].split(';')[2]));
+    }
+}
+assert.strictEqual(ncTable[201].q.runge,-2.3703420671212334e24);
+"""
+        table = build_atlas.load_newton_cotes()
+        if table == "{}":
+            # Family support can land before its separate rule submission.
+            import tempfile
+            from pathlib import Path
+            from unittest.mock import patch
+            from newton_cotes import records
+            from rule_io import write_rule
+            with tempfile.TemporaryDirectory() as root, patch.object(build_atlas, "RULES", root):
+                folder = Path(root) / "newton_cotes" / "interval"
+                folder.mkdir(parents=True)
+                for record in records():
+                    write_rule(folder / (record["id"] + ".json"), record)
+                table = build_atlas.load_newton_cotes()
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True, input=table, text=True)
+
     def test_template_scripts_parse_cleanly_in_node(self):
         node = shutil.which("node")
         if not node:
