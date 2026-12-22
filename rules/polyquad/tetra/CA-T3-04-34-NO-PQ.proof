@@ -1,0 +1,34 @@
+{
+ "id": "CA-T3-04-34-NO-PQ",
+ "file": "rules/polyquad/tetra/CA-T3-04-34-NO-PQ.json",
+ "domain": "tetra",
+ "degree": 4,
+ "points": 34,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "70fa28ea6a444449",
+ "stored": {
+  "res_bound": 1.0128073872579509e-14,
+  "res_ok": true,
+  "margin_exact": -1.8592697689079958,
+  "minw_exact": -0.014580193179330583,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.584875470491e-16,
+  "kratio": 0.6666666666746065,
+  "mode": "full",
+  "equations": 35,
+  "unknowns": 136,
+  "dist": 1.1561807216527619e-14,
+  "pos": false,
+  "neg": true,
+  "inside": false,
+  "outside": true,
+  "quality_proved": "NO"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,34 @@
+{
+ "id": "CA-C3-10-286-NI-PQ",
+ "file": "rules/polyquad/cube/CA-C3-10-286-NI-PQ.json",
+ "domain": "cube",
+ "degree": 10,
+ "points": 286,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "5bb53dd47403640d",
+ "stored": {
+  "res_bound": 1.0490853799838972e-13,
+  "res_ok": true,
+  "margin_exact": 0.021771341853943,
+  "minw_exact": -0.14776750552569412,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8602097922907577e-15,
+  "kratio": 0.6666666705607792,
+  "mode": "full",
+  "equations": 286,
+  "unknowns": 1144,
+  "dist": 1.528255369375554e-11,
+  "pos": false,
+  "neg": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "NI"
+ },
+ "seconds": 1.8,
+ "ok_stored": true,
+ "ok_exist": true
+}
