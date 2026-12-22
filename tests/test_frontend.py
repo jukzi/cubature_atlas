@@ -15,19 +15,31 @@ import build_atlas
 
 class FrontendTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node not installed")
-    def test_comparison_prefers_current_rule_and_same_degree(self):
+    def test_comparison_defaults_and_degree_changes(self):
         script = """
 const fs=require('fs'), assert=require('assert');
 const html=fs.readFileSync('site_template/index.html','utf8');
+const tabs=[...html.matchAll(/data-workspace-tab="([^"]+)"/g)];
+assert.strictEqual(tabs.at(-1)[1],'comparison');
 eval(html.slice(html.indexOf('function comparisonPair('),html.indexOf('var comparisonSides=')));
-const rules=[['PI',8,16],['PO',8,15],['other',8,20],['higher',9,22]]
-  .map(([id,deg,n])=>({rule:{id,deg,n}}));
-const pair=(ids,current,degree)=>comparisonPair(rules,ids,current,degree).map(item=>item.rule.id);
-assert.deepStrictEqual(pair([], 'PI', 8), ['PI','PO']);
-assert.deepStrictEqual(pair([], 'higher', 9), ['higher','PO']);
-assert.deepStrictEqual(pair(['other','higher'], 'PI', 8), ['other','higher']);
-assert.deepStrictEqual(pair(['bad','stale'], null, 8), ['PO','PI']);
-assert.deepStrictEqual(comparisonPair(rules.slice(0,1),[],null,9), [rules[0],rules[0]]);
+eval(html.slice(html.indexOf('function changeComparisonDegree('),html.indexOf("$('#cmp-shared').onchange")));
+const pi={role:'pi'}, sym={id:'minimal_fully_symmetric'}, lit={role:'literature'};
+const rules=[['PI',8,16,pi],['sym',8,19,sym],['lit',8,20,lit],['lit2',8,22,lit],
+  ['higher',9,22,lit],['higherSym',9,24,sym],['solo',10,29,pi]]
+  .map(([id,deg,n,family])=>({rule:{id,deg,n},family}));
+const pair=(ids,degree)=>comparisonPair(rules,ids,degree).map(item=>item.rule.id);
+assert.deepStrictEqual(pair([],8), ['sym','lit']);
+assert.deepStrictEqual(pair(['bad','stale'],8), ['sym','lit']);
+assert.deepStrictEqual(pair(['lit','lit2'],8), ['lit','lit2']);
+assert.deepStrictEqual(pair(['PI','higher'],8), ['PI','higher']);
+assert.deepStrictEqual(pair([],10), ['solo','solo']);
+const st={dom:'triangle',pair:['sym','lit']},ruleCatalog={triangle:rules};
+changeComparisonDegree(9,1);
+assert.deepStrictEqual(st.pair,['sym','higher']);
+changeComparisonDegree(9);
+assert.deepStrictEqual(st.pair,['higherSym','higher']);
+changeComparisonDegree(8);
+assert.deepStrictEqual(st.pair,['sym','lit']);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
