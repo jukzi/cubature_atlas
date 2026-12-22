@@ -126,7 +126,56 @@ def polish_weights(domain, degree, points, weights):
     return polished
 
 
-def generate(domain, degree, tolerance, polish_legendre=False):
+@lru_cache(maxsize=1)
+def _legendre_grid_points(dim, degree, max_matrix_mib):
+    """Polyquad-style pivoted QR on the same tensor Legendre-root grid.
+
+    This is an alternative implementation of the published node-selection
+    approach, with an orthonormal Legendre instead of monomial Vandermonde.
+    Its selected nodes need not match upstream Polyquad.
+    """
+    from math import comb
+    from scipy.special import roots_legendre
+    from scipy.linalg.lapack import dgeqp3
+    from verify_rigorous import legendre_float
+
+    m = comb(degree + dim, dim)
+    n = (degree + 1)**dim
+    matrix_bytes = 8 * m * n
+    if matrix_bytes > max_matrix_mib * 2**20:
+        raise MemoryError(f"Vandermonde alone requires {matrix_bytes / 2**30:.2f} GiB")
+    roots = roots_legendre(degree + 1)[0]
+    grid = np.column_stack([v.ravel() for v in np.meshgrid(*([roots] * dim))])
+    idx = np.array(list(powers_up_to(dim, degree)))
+    tables = [np.asarray(legendre_float(grid[:, c], degree)) for c in range(dim)]
+    matrix = np.empty((m, n), dtype=float, order="F")
+    block = max(1, min(64, 2**20 // n))
+    for j in range(0, m, block):
+        sub = idx[j:j+block]
+        values = matrix[j:j+len(sub)]
+        values[:] = tables[0][sub[:, 0]]
+        for c in range(1, dim):
+            values *= tables[c][sub[:, c]]
+        values *= np.sqrt(np.prod(2*sub+1, axis=1))[:, None]
+    _, _, _, work, info = dgeqp3(matrix, lwork=-1, overwrite_a=1)
+    if info != 0:
+        raise ValueError(f"QR workspace query failed: {info}")
+    fac, pivots, _, _, info = dgeqp3(matrix, lwork=int(work[0]), overwrite_a=1)
+    if info != 0:
+        raise ValueError(f"Pivoted QR failed: {info}")
+    selected = grid[pivots[:m] - 1]
+    del fac, matrix, tables
+    return selected
+
+
+def legendre_grid_nodes(domain, degree, max_matrix_mib):
+    vertices, _ = geometry(domain)
+    low, high = vertices.min(0), vertices.max(0)
+    selected = _legendre_grid_points(vertices.shape[1], degree, max_matrix_mib)
+    return low + (selected + 1) * (high - low) / 2
+
+
+def generate(domain, degree, tolerance, polish_legendre=False, legendre_qr=False, max_matrix_mib=3072):
     import polyquad
     from importlib.metadata import version
 
@@ -136,7 +185,10 @@ def generate(domain, degree, tolerance, polish_legendre=False):
         domain = "tetra"
 
     vertices, faces = geometry(domain)
-    if vertices.shape[1] == 2:
+    if legendre_qr:
+        points = legendre_grid_nodes(domain, degree, max_matrix_mib)
+        weights = polish_weights(domain, degree, points, np.zeros(len(points)))
+    elif vertices.shape[1] == 2:
         points, weights = polyquad.get_quadrature_2d(
             degree, vertices, faces, mapping=True)
     else:
@@ -152,7 +204,7 @@ def generate(domain, degree, tolerance, polish_legendre=False):
     if not np.all(np.isfinite(points)) or not np.all(np.isfinite(weights)):
         raise ValueError("Nonfinite nodes or weights")
 
-    if polish_legendre:
+    if polish_legendre and not legendre_qr:
         weights = polish_weights(domain, degree, points, weights)
 
     volume = exact_moment(domain, (0,) * dimension)
@@ -188,15 +240,17 @@ def generate(domain, degree, tolerance, polish_legendre=False):
         "quality": quality,
         "origin": "found",
         "author": "ChatGPT (using Polyquad by Langlois et al.)",
-        "method": f"LMSD-KULeuven/polyquad {version('polyquad')} bounding-box polytopal quadrature." +
-                  (" Weights recomputed on the same upstream nodes in the bounding-box Legendre basis."
-                   if polish_legendre else ""),
+        "method": ("Polyquad method (Langlois et al.); alternative orthonormal Legendre-grid QR implementation, "
+                   "not upstream monomial QR. Weights from analytic Legendre moments." if legendre_qr else
+                   f"LMSD-KULeuven/polyquad {version('polyquad')} bounding-box polytopal quadrature." +
+                   (" Weights recomputed on the same upstream nodes in the bounding-box Legendre basis."
+                    if polish_legendre else "")),
         "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
         "reproduce": {
             "script": "code/generate_polyquad.py",
             "seed": None,
             "command": f"python code/generate_polyquad.py {domain} {degree}" +
-                       (" --polish-legendre" if polish_legendre else "")
+                       (" --legendre-qr" if legendre_qr else " --polish-legendre" if polish_legendre else "")
         },
         "status": "proposed",
         "nodes": [[float(x) for x in point] for point in points],
@@ -211,6 +265,10 @@ def main():
     parser.add_argument("degree", type=int)
     parser.add_argument("--polish-legendre", action="store_true",
                         help="Recompute weights on the upstream nodes using Legendre moments")
+    parser.add_argument("--legendre-qr", action="store_true",
+                        help="Use alternative Legendre-basis pivoted QR on the Polyquad grid")
+    parser.add_argument("--max-matrix-mib", type=float, default=3072,
+                        help="Memory guard for one dense Legendre QR input matrix")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--tolerance", type=float, default=1e-11)
     args = parser.parse_args()
@@ -220,7 +278,8 @@ def main():
         parser.error("tolerance must be between zero and one")
     if args.domain == "tetrahedron":
         args.domain = "tetra"
-    rule, residual = generate(args.domain, args.degree, args.tolerance, args.polish_legendre)
+    rule, residual = generate(args.domain, args.degree, args.tolerance, args.polish_legendre,
+                              args.legendre_qr, args.max_matrix_mib)
     out = args.out or (Path(__file__).resolve().parents[1] / "rules" /
                        "polyquad" / args.domain / (rule["id"] + ".json"))
     out.parent.mkdir(parents=True, exist_ok=True)
