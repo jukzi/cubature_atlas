@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-07-15-PI-PP15",
+ "family": "papanicolopulos_2015",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 7,
+ "points": 15,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "taken from the literature (compact S3 orbit generators expanded on the atlas reference triangle, weights scaled to area 1/2), moment equations re-checked by the build",
+ "author": "S.-A. Papanicolopulos",
+ "source": "S.-A. Papanicolopulos: Computation of moderate-degree fully-symmetric cubature rules on the triangle using symmetric polynomials and algebraic solving. Comput. Math. Appl. 69(7) (2015), 650-666, doi:10.1016/j.camwa.2015.02.014. Data file: A. Sommariva, https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/papanicolopulos_C/I/set_papanicolopulos_C_I_compact.m (case 7, expanded under full S3 symmetry, barycentric (a, b) mapped to atlas triangle, weights scaled to 1/2). Retrieved 2026-12-22.",
+ "status": "proven",
+ "numerical_check": {"N": 15, "M": 36, "p": 45, "res": 6.098890374909075e-16, "sigma": 0.9576599225277782, "h": 1.654479963305931e-13, "rad": 7.651728456769455e-16, "cert": true, "inside": true},
+ "nodes": [
+  [0.050714384307207046, 0.31864418984753706, 0.038153169170270854],
+  [0.050714384307207046, 0.6306414258452558, 0.038153169170270854],
+  [0.31864418984753706, 0.050714384307207046, 0.038153169170270854],
+  [0.31864418984753706, 0.6306414258452558, 0.038153169170270854],
+  [0.6306414258452558, 0.050714384307207046, 0.038153169170270854],
+  [0.6306414258452558, 0.31864418984753706, 0.038153169170270854],
+  [0.045720829846320324, 0.086636631341749, 0.013831762300736714],
+  [0.045720829846320324, 0.8676425388119307, 0.013831762300736714],
+  [0.086636631341749, 0.045720829846320324, 0.013831762300736714],
+  [0.086636631341749, 0.8676425388119307, 0.013831762300736714],
+  [0.8676425388119307, 0.045720829846320324, 0.013831762300736714],
+  [0.8676425388119307, 0.086636631341749, 0.013831762300736714],
+  [0.24325913983560754, 0.24325913983560754, 0.06269680372465153],
+  [0.24325913983560754, 0.5134817203287849, 0.06269680372465153],
+  [0.5134817203287849, 0.24325913983560754, 0.06269680372465153]
+ ]
+}

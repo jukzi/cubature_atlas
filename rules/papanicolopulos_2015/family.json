@@ -1,0 +1,22 @@
+{
+  "id": "papanicolopulos_2015",
+  "tag": "PP15",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Papanicolopulos 2015 (fully symmetric, literature)",
+    "de": "Papanicolopulos 2015 (voll symmetrisch, Literatur)"
+  },
+  "short": {
+    "en": "Papanicolopulos (2015)",
+    "de": "Papanicolopulos (2015)"
+  },
+  "description": {
+    "en": "Fully symmetric PI triangle rules from the literature, reproduced for comparison: S.-A. Papanicolopulos: Computation of moderate-degree fully-symmetric cubature rules on the triangle using symmetric polynomials and algebraic solving. Comput. Math. Appl. 69(7) (2015) 650–666. Compact orbit generators expanded with the full triangle symmetry group (degrees 7, 10, 11, 12, 13; weights scaled to area 1/2); NI rules of the paper are omitted. The build re-checks the moment equations.",
+    "de": "Voll symmetrische PI-Dreiecksregeln aus der Literatur, zum Vergleich übernommen: S.-A. Papanicolopulos: Computation of moderate-degree fully-symmetric cubature rules on the triangle using symmetric polynomials and algebraic solving. Comput. Math. Appl. 69(7) (2015) 650–666. Kompakte Orbit-Erzeuger mit der vollen Dreieckssymmetrie ergänzt (Grade 7, 10, 11, 12, 13; Gewichte auf Fläche 1/2 skaliert); NI-Regeln der Arbeit sind nicht enthalten. Der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    37
+  ],
+  "author": "S.-A. Papanicolopulos"
+}

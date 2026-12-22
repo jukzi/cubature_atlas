@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-11-30-PI-PP15",
+ "file": "rules/papanicolopulos_2015/triangle/CA-T2-11-30-PI-PP15.json",
+ "domain": "triangle",
+ "degree": 11,
+ "points": 30,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "64d2c0531972b7a0",
+ "stored": {
+  "res_bound": 4.262459874161529e-15,
+  "res_ok": true,
+  "margin_exact": 0.024403997190791452,
+  "minw_exact": 0.0035615407057163245,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.595471703365049e-17,
+  "kratio": 0.6666666666668921,
+  "mode": "sym6",
+  "equations": 22,
+  "unknowns": 22,
+  "dist": 1.5697713051846866e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.1,
+ "ok_stored": true,
+ "ok_exist": true
+}

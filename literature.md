@@ -147,6 +147,12 @@ Its node counts for the square are in the column N_Lit (together with the earlie
 
 > The method of constructing minimal cubature rules with high algebraic degrees of exactness is developed by adapting a powerful algorithm for solving the system of nonlinear equations. As a result, new cubature formulae of degrees 15, 17, 19, 21, and 23 are derived for the square. They lead to lower numbers of knots and/or to better quality with respect to those known previously. The formulae obtained should be considered as the most efficient for the calculation of two-dimensional integrals with a high precision.
 
+### M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. <https://doi.org/10.1016/j.cam.2007.04.050>
+
+Asymmetric rules on the triangle and square; its node counts (triangle degrees 10 to 12, square degrees 10 and 12) are in the column N_Lit, and the five rules printed in Appendix A are stored in the family `taylor_2008` (made by `code/import_taylor_papanicolopulos.py`).
+
+Summary in our own words, the publisher's abstract is not reproduced: the paper presents five new cubature formulas for exact integration of polynomials: degrees 10, 11 and 12 on the triangle and degrees 10 and 12 on the square. The points were computed with a cardinal function algorithm that imposes no symmetry. The formulas have positive weights, no points outside the domain, and fewer points than previously known results.
+
 ### H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Comput. Math. Appl. 59 (2010) 663–676. <https://doi.org/10.1016/j.camwa.2009.10.027>
 
 Cited in the docstrings of `code/cubature_search.py` and `code/simplex_cubature.py` for the node elimination idea; the tetrahedron counts in `code/simplex_cubature.py` are taken from its rules. Its node counts are in the column N_Lit (triangle, square, cube and tetrahedron); for the triangle degrees 31 to 50 these are the counts of its fully symmetric rules. The four rules with printed nodes (Tables 5–8: cube degree 5, triangle degrees 10, 30, 50) are the family `xiao_gimbutas_2010` (made by `code/import_xiao_wandzura.py`); in Table 8 the printed weights of the orbits of six are twice the weight of each node, and in Table 5 one printed weight does not satisfy the moment equations and is recomputed from them (both are recorded in the rule files). The asymmetric triangle rules of degrees 3–9 (4, 6, 7, 11, 12, 16 and 19 nodes) from the authors' original `triaarbq_table.txt` are also in the family `xiao_gimbutas_2010`; their coordinates and weights are mapped to the Atlas reference triangle. The other rules of its data tables are in the same family, made by `code/import_burkardt_rules.py` (including rules of the more recent tables of the authors that have fewer nodes than the counts of the paper): fully symmetric triangle rules of the degrees 32 to 49, rotationally symmetric triangle rules of the degrees 23, 28 and 29, square rules of the degrees 16, 20 and 22, tetrahedron rules of the degrees 11 to 15 and cube rules of the degrees 9, 11, 12, 13 and 15.
@@ -171,11 +177,23 @@ Exact analytic geodesic acceleration, delayed gratification, and bold uphill acc
 
 > When minimizing a nonlinear least-squares function, the Levenberg-Marquardt algorithm can suffer from a slow convergence, particularly when it must navigate a narrow canyon en route to a best fit. On the other hand, when the least-squares function is very flat, the algorithm may easily become lost in parameter space. We introduce several improvements to the Levenberg-Marquardt algorithm in order to improve both its convergence speed and robustness to initial parameter guesses. We update the usual step to include a geodesic acceleration correction term, explore a systematic way of accepting uphill steps that may increase the residual sum of squares due to Umrigar and Nightingale, and employ the Broyden method to update the Jacobian matrix. We test these changes by comparing their performance on a number of test problems with standard implementations of the algorithm. We suggest that these two particular challenges, slow convergence and robustness to initial guesses, are complimentary problems. Schemes that improve convergence speed often make the algorithm less robust to the initial guess, and vice versa. We provide an open source implementation of our improvements that allow the user to adjust the algorithm parameters to suit particular needs.
 
+### S.-A. Papanicolopulos: Computation of moderate-degree fully-symmetric cubature rules on the triangle using symmetric polynomials and algebraic solving. Comput. Math. Appl. 69(7) (2015) 650–666. <https://doi.org/10.1016/j.camwa.2015.02.014>
+
+Fully symmetric PI triangle rules (degrees 7, 10, 11, 12 and 13) are stored in the family `papanicolopulos_2015`, made by `code/import_taylor_papanicolopulos.py`.
+
+Summary in our own words, the publisher's abstract is not reproduced: the paper computes fully symmetric cubature rules of moderate degree on the triangle by expressing the moment equations in symmetric polynomials and solving the resulting polynomial systems algebraically.
+
 ### F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015) 1232–1241. <https://arxiv.org/abs/1409.1865>
 
 Orbit parametrisation and orthonormal-basis moment equations (`code/cubature_search.py`); the family `witherden_vincent_2015` reproduces its triangle rules; its node counts are in the column N_Lit.
 
 > In this paper we describe a methodology for the identification of symmetric quadrature rules inside of quadrilaterals, triangles, tetrahedra, prisms, pyramids, and hexahedra. The methodology is free from manual intervention and is capable of identifying an ensemble of rules with a given strength and a given number of points. We also present polyquad which is an implementation of our methodology. Using polyquad we proceed to derive a complete set of symmetric rules on the aforementioned domains. All rules possess purely positive weights and have all points inside the domain. Many of the rules appear to be new, and an improvement over those tabulated in the literature.
+
+### S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. J. Comput. Appl. Math. 294 (2016) 39–48 (arXiv:1411.5631). <https://doi.org/10.1016/j.cam.2015.08.001>
+
+Fully symmetric PI triangle rules of degrees 21 to 24 and rotationally symmetric PI triangle rules of degrees 17 to 25 are stored in the family `papanicolopulos_2016`, made by `code/import_taylor_papanicolopulos.py`.
+
+Summary in our own words, the publisher's abstract is not reproduced: the paper uses minimal symmetry-invariant orthonormal polynomial bases with nonlinear least-squares solving to construct new fully symmetric and rotationally symmetric cubature rules on the triangle.
 
 ### F. Piazzon, A. Sommariva, M. Vianello: Caratheodory-Tchakaloff least squares. 2017 International Conference on Sampling Theory and Applications (SampTA), IEEE (2017) 672–676. <https://doi.org/10.1109/SAMPTA.2017.8024337>
 
@@ -296,12 +314,6 @@ Summary in our own words, the publisher's abstract is not reproduced: Levenberg-
 Different construction of quadrature points (cardinal functions instead of node elimination); not used.
 
 > We present a new algorithm for numerically computing quadrature formulas for arbitrary domains which exactly integrate a given polynomial space. An effective method for constructing quadrature formulas has been to numerically solve a nonlinear set of equations for the quadrature points and their associated weights. Symmetry conditions are often used to reduce the number of equations and unknowns. Our algorithm instead relies on the construction of cardinal functions and thus requires that the number of quadrature points N be equal to the dimension of a prescribed lower dimensional polynomial space. The cardinal functions allow us to treat the quadrature weights as dependent variables and remove them, as well as an equivalent number of equations, from the numerical optimization procedure. We give results for the triangle, where for all degrees $d \le 25$, we find quadrature formulas of this form which have positive weights and contain no points outside the triangle. Seven of these quadrature formulas improve on previously known results.
-
-### M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. <https://doi.org/10.1016/j.cam.2007.04.050>
-
-Asymmetric rules on the triangle and square; its node counts (triangle degrees 10 to 12, square degrees 10 and 12) are in the column N_Lit.
-
-Summary in our own words, the publisher's abstract is not reproduced: the paper presents five new cubature formulas for exact integration of polynomials: degrees 10, 11 and 12 on the triangle and degrees 10 and 12 on the square. The points were computed with a cardinal function algorithm that imposes no symmetry. The formulas have positive weights, no points outside the domain, and fewer points than previously known results.
 
 ### J. W. Helton, J. Nie: A semidefinite approach for truncated K-moment problems. arXiv:1105.0410 (2011). <https://arxiv.org/abs/1105.0410>
 

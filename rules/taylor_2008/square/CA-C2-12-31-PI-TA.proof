@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-12-31-PI-TA",
+ "file": "rules/taylor_2008/square/CA-C2-12-31-PI-TA.json",
+ "domain": "square",
+ "degree": 12,
+ "points": 31,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6ac88ca1ad23d927",
+ "stored": {
+  "res_bound": 4.706736985912166e-15,
+  "res_ok": true,
+  "margin_exact": 0.0037388951409032,
+  "minw_exact": 0.021719109379092324,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.635955821713086e-16,
+  "kratio": 0.666666666754211,
+  "mode": "full",
+  "equations": 91,
+  "unknowns": 93,
+  "dist": 9.87449569139689e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}
