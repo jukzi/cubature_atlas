@@ -21,6 +21,7 @@ The programs that produced the rules and checked them numerically, as published 
 | `kubatur.py` | Triangle/tetrahedron search with numerical check |
 | `dom.py`, `cs.py`, `fj.py` | Basis and solver (square, triangle, tetrahedron) |
 | `seed_sq.py`, `seed_cs.py` | Square, start from a lower degree |
+| `pyramid_po.py` | Positive-weight square pyramid search allowing exterior points. Run `OPENBLAS_NUM_THREADS=1 python code/pyramid_po.py 5 14 3 --group mirror --fixed 6 --out results` for degree 5 with 14 nodes. Use `--starts N` to try N consecutive seeds. |
 | `sqelim.py` | Square, node reduction (PI and PO) |
 | `seed_tri2.py`, `free_search.py` | Triangle/tetrahedron, start from the previous degree, PO search |
 | `symsearch.py` | Orbit search (triangle, tetrahedron) |

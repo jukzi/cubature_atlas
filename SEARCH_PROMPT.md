@@ -316,6 +316,27 @@ Omelyan-Solovyan (2006), square k=os: 44@15, 56@17, 68@19 (and 81@21) now have n
 - Triangle, `code/shell_c3_search.py` / `code/shell_c3_bary.py` on the cells where the stored rule has less symmetry than C3 at a node count N = 0 or 1 modulo 3 (2026-12-13): degree 33 with 199 nodes found a C3 PI rule (`shell_c3_bary.py --deg 33 --target 199 --turn 2,all --offsets 0,-1,1 --pull-inside`, 2 parts, first hit after 9 minutes, pattern 17,15,13,11,8,6,3,1, PR 782). No solution: degree 32 with 187 (all patterns, 2 parts, 9 minutes, best C3 residual 1.1e-2; then offsets -2 to 2, `--relax 3 --noise-starts 3 --win 8`, 25 minutes, best 3.6e-4), degree 18 with 64 (same wide run, 46 starts, best 1.4e-3), degree 16 with 51 (22 starts, best 6.8e-3; `shell_c3_search.py` PO, 3 patterns, best 1.9e-4), degree 6 with 10 (best 5.9e-2). Degrees 68 (805 nodes) and 70 (852), the only cells above Z with a C3 compatible smaller N: `shell_c3_search.py --deg 68 --turn 2 --steps 300`, two patterns, best C3 residual 8.9e-3 after 175 s per pattern, too slow for a full pattern search. All other cells up to degree 60 with N above Z have N = 2 modulo 3 (no C3 rule exists).
 - Triangle, `code/shell_asym_search.py --mode pi --wmin 1e-5 --starts rotated,pattern --nstarts 30` (all shell patterns for exactly Z nodes, no symmetry, 2026-12-13, 4 cores, seconds each): degree 4 / 5, 6 / 10 (best residual 2.9e-2), 8 / 15 (9.5e-2) and 11 / 26 find no PI rule. Degrees 31 and 38 (Z = 2 mod 3) have no C3 shell pattern, so the program starts nothing there (use `--seq`, or `asym_remove_node.py`). The program only supports the triangle. For more symmetry at the same N (atlas rule unsymmetric but N allows C3: degree 18 / 64, 32 / 187, 33 / 199, `--polish-c3 --nstarts 8 --max-patterns 6 --starts rotated`, 28 minutes, one core each): not one pattern finished, no rule. The gains of the program are the PO rules 8 / 15 and 10 / 22 only.
 
+### Square pyramid, positive weights with exterior nodes
+
+`code/pyramid_po.py` uses random volume samples, square-root weight parameters and a
+Cholesky factor of the monomial Gram matrix. All node coordinates may leave the domain.
+For the 14-node degree-5 search, several nonsymmetric candidates had residuals below
+1e-13 but singular Jacobians. Fixing six nodes on x = 0 and pairing the remaining
+eight across this plane gave a locally verified PO rule (seed 3). The half-turn
+search at degree 7 produced a rule with two mirror planes (seed 1).
+
+| Degree | Nodes | Group argument | Fixed nodes | Seed | Whitened max residual |
+| --- | --- | --- | --- | --- | --- |
+| 5 | 14 | mirror | 6 | 3 | 4.7e-15 |
+| 6 | 21 | none | 0 | 44 | 1.1e-14 |
+| 7 | 30 | half | 0 | 1 | 1.2e-13 |
+| 8 | 42 | none | 0 | 5 | 1.8e-13 |
+| 9 | 55 | none | 0 | 3 | 9.2e-13 |
+| 10 | 72 | none | 0 | 3 | 9.4e-12 |
+
+Residuals are rounded up. Reproduce with `OPENBLAS_NUM_THREADS=1 python code/pyramid_po.py DEGREE N SEED --group GROUP --fixed FIXED --out results`.
+The output includes each successful seed under its group and fixed count.
+
 ### Square pyramid, fully symmetric degrees 1–5
 
 `python code/pyramid_symmetric.py --out results` solves the independent moments
