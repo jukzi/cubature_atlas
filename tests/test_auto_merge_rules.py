@@ -101,6 +101,88 @@ class TestAutoMergeRules(unittest.TestCase):
             self.assertIn("#859: merged", out)
             self.assertIn("#860: merged", out)
 
+    def test_all_open_avoids_redundant_pr_and_status_calls(self):
+        repo = "jukzi/cubature_atlas"
+        pr_pending = _make_pr(901, "sha901")
+        seen_paths = []
+
+        def fake_gh_api(path, method="GET", fields=None):
+            seen_paths.append((method, path))
+            if path.startswith(f"repos/{repo}/pulls?state=open&base=main"):
+                return [pr_pending]
+            if path.startswith(f"repos/{repo}/pulls/901/files"):
+                return [
+                    {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/rule.json", "status": "added"},
+                    {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/rule.proof", "status": "added"},
+                ]
+            if "/check-runs" in path:
+                return {
+                    "check_runs": [
+                        {"name": "build", "status": "in_progress", "conclusion": None},
+                    ]
+                }
+            raise AssertionError(f"unexpected gh_api call: {method} {path}")
+
+        buf = io.StringIO()
+        with mock.patch.object(amr, "gh_api", side_effect=fake_gh_api), redirect_stdout(buf):
+            rc = amr.main(["--repo", repo, "--all-open"])
+
+        self.assertEqual(rc, 0)
+        self.assertIn("#901: not merged", buf.getvalue())
+        self.assertNotIn(("GET", f"repos/{repo}/pulls/901"), seen_paths)
+        self.assertFalse(any(p.endswith("/status") for _, p in seen_paths))
+
+    def test_https_api_retries_stale_get_and_raises_on_http_error(self):
+        import http.client
+
+        class FakeResp:
+            def __init__(self, status, payload):
+                self.status = status
+                self._payload = payload
+
+            def read(self):
+                return self._payload.encode("utf-8")
+
+        class FakeConn:
+            def __init__(self, responses):
+                self._responses = list(responses)
+                self.calls = []
+                self.closed = False
+
+            def request(self, method, url, body=None, headers=None):
+                self.calls.append((method, url, body, headers))
+
+            def getresponse(self):
+                nxt = self._responses.pop(0)
+                if isinstance(nxt, Exception):
+                    raise nxt
+                return nxt
+
+            def close(self):
+                self.closed = True
+
+        stale_conn = FakeConn([http.client.RemoteDisconnected("closed")])
+        fresh_conn = FakeConn([
+            FakeResp(200, '{"ok": true}'),
+            FakeResp(409, '{"message": "merge conflict"}'),
+        ])
+        conns = [stale_conn, fresh_conn]
+
+        def fake_conn_factory(host, timeout=30):
+            return conns.pop(0)
+
+        amr._reset_https_connection()
+        try:
+            with mock.patch.object(http.client, "HTTPSConnection", side_effect=fake_conn_factory):
+                data = amr._https_api("repos/o/r/pulls", "GET", None, "tok")
+                self.assertEqual(data, {"ok": True})
+                self.assertTrue(stale_conn.closed)
+                with self.assertRaises(RuntimeError) as ctx:
+                    amr._https_api("repos/o/r/pulls/1/merge", "GET", None, "tok")
+                self.assertIn("HTTP 409", str(ctx.exception))
+        finally:
+            amr._reset_https_connection()
+
 
 if __name__ == "__main__":
     unittest.main()
