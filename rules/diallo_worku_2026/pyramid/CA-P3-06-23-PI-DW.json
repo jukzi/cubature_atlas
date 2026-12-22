@@ -8,6 +8,7 @@
  "quality": "PI",
  "origin": "literature",
  "symmetry": "full",
+ "status": "proven",
  "author": "Diallo–Worku",
  "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488, Table 6. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pyr/expanded_hp/(degree,nodes)=(6,23).csv",
  "method": "Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.",
