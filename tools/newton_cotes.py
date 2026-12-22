@@ -59,7 +59,9 @@ def table():
                 x = mp.mpf(2*i-m) / m
                 for key, value in samples(x).items():
                     sums[key] = sums.get(key, 0) + value * w.numerator / w.denominator
-            rows[m+1] = dict(w=list(map(float, half)), q={k: float(v) for k, v in sums.items()})
+            # Keep decimal strings intact through JSON parsing and point-list export.
+            decimals = [mp.nstr(mp.mpf(w.numerator) / w.denominator, 110) for w in half]
+            rows[m+1] = dict(w=decimals, q={k: float(v) for k, v in sums.items()})
     return rows
 
 
