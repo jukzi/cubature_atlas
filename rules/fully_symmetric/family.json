@@ -6,8 +6,8 @@
   "name": {"en": "Fully symmetric rules", "de": "Vollsymmetrische Regeln"},
   "short": {"en": "Fully symmetric", "de": "Vollsymmetrisch"},
   "description": {
-    "en": "Every symmetry of the domain preserves the nodes and their weights. On simplices this includes every permutation of the vertices. On the square and cube it includes every coordinate permutation and independent sign change. The degree-one rule evaluates the function at the centroid and multiplies by the domain’s volume.",
-    "de": "Jede Symmetrie des Gebiets erhält die Knoten und ihre Gewichte. Auf Simplizes umfasst dies alle Vertauschungen der Ecken, auf Quadrat und Würfel alle Vertauschungen der Koordinaten und unabhängigen Vorzeichenwechsel. Die Regel vom Grad eins wertet die Funktion im Schwerpunkt aus und multipliziert den Wert mit dem Volumen des Gebiets."
+    "en": "Every symmetry of the domain preserves the nodes and their weights. On simplices this includes every permutation of the vertices. On the square and cube it includes every coordinate permutation and independent sign change. On the pyramid the eight symmetries of the square base preserve height. The degree-one rule evaluates the function at the centroid and multiplies by the domain’s volume.",
+    "de": "Jede Symmetrie des Gebiets erhält die Knoten und ihre Gewichte. Auf Simplizes umfasst dies alle Vertauschungen der Ecken, auf Quadrat und Würfel alle Vertauschungen der Koordinaten und unabhängigen Vorzeichenwechsel. Bei der Pyramide erhalten die acht Symmetrien der quadratischen Grundfläche die Höhe. Die Regel vom Grad eins wertet die Funktion im Schwerpunkt aus und multipliziert den Wert mit dem Volumen des Gebiets."
   },
   "references": []
 }
