@@ -269,6 +269,12 @@ Theorem 3.1 states Möller's bound with the structural matrices of the three-ter
 
 > In his classical paper [5], Koornwinder studied a family of orthogonal polynomials of two variables, derived from symmetric polynomials. This family possesses a rare property that orthogonal polynomials of degree $n$ have $n(n+1)/2$ real common zeros, which leads to important examples in the theory of minimal cubature rules. This paper aims to give an account of the minimal cubature rules of two variables and examples originating from Koornwinder polynomials, and we will also provide further examples.
 
+### C. Langlois, T. van Putten, H. Bériot, E. Deckers: Frugal numerical integration scheme for polytopal domains. Engineering with Computers 41 (2025), 1211–1224 (online 2024). <https://doi.org/10.1007/s00366-024-02080-1>
+
+The `polyquad` family uses the authors' Python implementation through `code/generate_polyquad.py`.
+
+> The method avoids subdividing polygons and polyhedra by selecting quadrature nodes on a surrounding Cartesian box. Analytic monomial integrals determine weights via moment matching; the expensive QR factorization is reusable across shapes at a given degree.
+
 ### Z. A. Worku, J. E. Hicken, D. W. Zingg: Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra. J. Comput. Appl. Math. 472 (2026) 116782. <https://doi.org/10.1016/j.cam.2025.116782> (Preprint: <https://arxiv.org/abs/2409.02027>).
 
 Fully symmetric rules up to degree 84 (triangle) and 40 (tetrahedron); comparison counts and elimination idea cited in `code/simplex_cubature.py`; its tetrahedron counts for the degrees 21 to 40 and its triangle counts for the degrees 31 to 50 are in the column N_Lit; its triangle counts for the degrees 51 to 84 (from the published data files) are in the column N_Lit as well; the triangle rules of the degrees 31 to 82 and 84 (without 80) and the tetrahedron rules of the degrees 21 to 40 that could be proven with interval arithmetic are stored in the family `worku_hicken_zingg_2024` (the tetrahedron degrees 21 to 30 and the triangle degrees 51 to 84 made by `code/import_burkardt_rules.py`). The efficiency figure for triangles and tetrahedra uses the node-count estimates and efficiency ratio in Section 2.1.
