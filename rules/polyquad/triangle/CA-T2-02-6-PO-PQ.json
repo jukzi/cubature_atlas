@@ -12,7 +12,7 @@
  "method": "LMSD-KULeuven/polyquad 1.2.6 bounding-box polytopal quadrature. Geometry rotated by 138 degrees before tight bounding-box mapping, then nodes rotated back.",
  "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
  "reproduce": {"script": "code/generate_polyquad.py", "seed": null, "command": "python code/generate_polyquad.py triangle 2 --rotate-degrees 138"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.09926488899196108, 0.8751998068192934, 0.04962638808215231],
   [0.403474163323902, -0.32293557518546695, 0.01345487736862141],
