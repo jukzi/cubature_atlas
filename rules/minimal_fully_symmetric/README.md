@@ -1,0 +1,49 @@
+# Minimal Fully Symmetric Rules (`minimal_fully_symmetric`)
+
+| Property | Value |
+|---|---|
+| **Family ID** | `minimal_fully_symmetric` |
+| **Tag** | `MSYM` |
+| **Role** | `own` (atlas family shown as its own selectable type on the website) |
+| **Quality** | `PI` (positive weights, all nodes in the closed domain) |
+| **Symmetry** | `full` required and enforced by `tools/build_atlas.py` |
+| **Domains** | `triangle/`, `square/`, `tetra/`, `cube/` (`interval` is disallowed; use Gauss–Legendre) |
+
+## Goal
+
+This family stores positive-interior (`PI`) cubature rules with full domain symmetry (including reflections) obtained by removing full-symmetry orbits from rules in `rules/fully_symmetric/` (`SYM`) until no further orbit can be dropped while preserving polynomial exactness and `PI` quality.
+
+As with `fully_symmetric`, `tools/build_atlas.py` verifies `"full"` symmetry directly from the weighted nodes and rejects `interval/` rules.
+
+## Origin
+
+Rules are produced from `rules/fully_symmetric/` starting rules (and full-symmetry solves of `code/cubature_generic.py` and `code/moment_ladder.py`) using full-symmetry orbit elimination in `code/minimal_sym_elim.py`:
+
+1. Decomposes the starting rule into full-symmetry orbits via `code/cubature_generic.py`.
+2. Ranks removable orbits using the scaled moment-Jacobian nullspace (scaling each weight-square-root column by `0.5 * v_i` so `-1` cancels the orbit weight to first order).
+3. Performs simultaneous batch orbit removals when the parameter surplus is large, falling back to single-orbit removal and weight-continuation homotopy when direct drops stall.
+4. Pulls nodes strictly inside the domain, polishes with minimum-norm Gauss–Newton, and checks full symmetry and all monomial residuals.
+
+## Generating and Reproducing Rules
+
+Each rule stores its exact replay command and seed in the JSON `reproduce` field (chaining the starting rule's command when derived from an existing rule). Primary command in `code/minimal_sym_elim.py` (see [code/README.md](../../code/README.md)):
+
+```bash
+OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py <start_rule.json> --degree <D> --out <DIR> [--order efficiency|linear|size] [--seed 0] [--tries 12] [--batch 16] [--homotopy 6]
+```
+
+where `<start_rule.json>` is a stored rule from `rules/fully_symmetric/<domain>/`. Some rules in this family are also produced directly by `code/cubature_generic.py` (with `--symmetry full`) or `code/moment_ladder.py`.
+
+### File Layout and Verification
+
+Place each rule in its domain subdirectory as:
+
+```text
+rules/minimal_fully_symmetric/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-MSYM[-a].json
+```
+
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) with `family: "minimal_fully_symmetric"`, `quality: "PI"`, and `symmetry: "full"`. Propose only the rule JSON in a pull request; CI performs the numerical check, L2 weight minimization, and interval proof (`tools/verify_rigorous.py --strict`). To check locally:
+
+```bash
+python tools/build_atlas.py --base origin/main --changed --numerical-only
+```
