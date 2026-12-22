@@ -43,6 +43,14 @@ class TestPolyquad(unittest.TestCase):
             w = [Fraction(str(v)) for v in rule["weights"]]
             self.assertTrue(stored_check(domain, 47, x, w)["res_ok"])
 
+    def test_positive_triangle_rotation(self):
+        rule, residual = generate_polyquad.generate("triangle", 2, 1e-11, rotate_degrees=60)
+        self.assertEqual(rule["quality"], "PO")
+        self.assertEqual(rule["points"], 6)
+        self.assertTrue(all(w > 0 for w in rule["weights"]))
+        self.assertLess(residual, 1e-11)
+        self.assertIn("--rotate-degrees 60", rule["reproduce"]["command"])
+
     def test_legendre_refinement(self):
         from fractions import Fraction
         from verify_rigorous import stored_check

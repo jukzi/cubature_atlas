@@ -175,7 +175,7 @@ def legendre_grid_nodes(domain, degree, max_matrix_mib):
     return low + (selected + 1) * (high - low) / 2
 
 
-def generate(domain, degree, tolerance, polish_legendre=False, legendre_qr=False, max_matrix_mib=3072):
+def generate(domain, degree, tolerance, polish_legendre=False, legendre_qr=False, max_matrix_mib=3072, rotate_degrees=0.):
     import polyquad
     from importlib.metadata import version
 
@@ -185,6 +185,14 @@ def generate(domain, degree, tolerance, polish_legendre=False, legendre_qr=False
         domain = "tetra"
 
     vertices, faces = geometry(domain)
+    rotation = None
+    if rotate_degrees:
+        if vertices.shape[1] != 2 or legendre_qr:
+            raise ValueError("Rotation currently supports the upstream 2D generator only")
+        angle = np.deg2rad(rotate_degrees)
+        c, s = np.cos(angle), np.sin(angle)
+        rotation = np.array([[c, -s], [s, c]])
+        vertices = vertices @ rotation.T
     if legendre_qr:
         points = legendre_grid_nodes(domain, degree, max_matrix_mib)
         weights = polish_weights(domain, degree, points, np.zeros(len(points)))
@@ -195,6 +203,8 @@ def generate(domain, degree, tolerance, polish_legendre=False, legendre_qr=False
         points, weights = polyquad.get_quadrature_3d(
             degree, vertices, faces, mapping=True)
     points = np.asarray(points, dtype=float)
+    if rotation is not None:
+        points = points @ rotation
     weights = np.asarray(weights, dtype=float).reshape(-1)
     dimension = vertices.shape[1]
     if points.ndim != 2 or points.shape[1] != dimension:
@@ -244,13 +254,16 @@ def generate(domain, degree, tolerance, polish_legendre=False, legendre_qr=False
                    "not upstream monomial QR. Weights from analytic Legendre moments." if legendre_qr else
                    f"LMSD-KULeuven/polyquad {version('polyquad')} bounding-box polytopal quadrature." +
                    (" Weights recomputed on the same upstream nodes in the bounding-box Legendre basis."
-                    if polish_legendre else "")),
+                    if polish_legendre else "") +
+                   (f" Geometry rotated by {rotate_degrees:g} degrees before tight bounding-box mapping, then nodes rotated back."
+                    if rotation is not None else "")),
         "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
         "reproduce": {
             "script": "code/generate_polyquad.py",
             "seed": None,
             "command": f"python code/generate_polyquad.py {domain} {degree}" +
-                       (" --legendre-qr" if legendre_qr else " --polish-legendre" if polish_legendre else "")
+                       (" --legendre-qr" if legendre_qr else " --polish-legendre" if polish_legendre else "") +
+                       (f" --rotate-degrees {rotate_degrees:g}" if rotation is not None else "")
         },
         "status": "proposed",
         "nodes": [[float(x) for x in point] for point in points],
@@ -269,6 +282,8 @@ def main():
                         help="Use alternative Legendre-basis pivoted QR on the Polyquad grid")
     parser.add_argument("--max-matrix-mib", type=float, default=3072,
                         help="Memory guard for one dense Legendre QR input matrix")
+    parser.add_argument("--rotate-degrees", type=float, default=0.,
+                        help="Rotate a 2D reference geometry before upstream mapping, then rotate points back")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--tolerance", type=float, default=1e-11)
     args = parser.parse_args()
@@ -279,7 +294,7 @@ def main():
     if args.domain == "tetrahedron":
         args.domain = "tetra"
     rule, residual = generate(args.domain, args.degree, args.tolerance, args.polish_legendre,
-                              args.legendre_qr, args.max_matrix_mib)
+                              args.legendre_qr, args.max_matrix_mib, args.rotate_degrees)
     out = args.out or (Path(__file__).resolve().parents[1] / "rules" /
                        "polyquad" / args.domain / (rule["id"] + ".json"))
     out.parent.mkdir(parents=True, exist_ok=True)
