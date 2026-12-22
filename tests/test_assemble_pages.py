@@ -234,3 +234,32 @@ class PagesTests(unittest.TestCase):
             self.assertIn("[Live preview]", writes[0][1][-1])
             self.assertNotIn("<picture>", writes[0][1][-1])
 
+    def test_artifact_for_falls_back_to_success_filter_after_cancelled_burst(self):
+        cancelled = [
+            {"id": i, "conclusion": "cancelled", "head_repository": {"full_name": "owner/repo"}}
+            for i in range(100)
+        ]
+        green_run = {"id": 999, "conclusion": "success", "head_repository": {"full_name": "owner/repo"}}
+        calls = []
+
+        def fake_api(endpoint, *args):
+            calls.append((endpoint, args))
+            if endpoint.endswith("/runs"):
+                if "status=success" in args:
+                    return {"workflow_runs": [green_run]}
+                return {"workflow_runs": cancelled}
+            if endpoint.endswith("/runs/999/artifacts"):
+                return {"artifacts": [{"id": 77, "name": "site-main", "expired": False}]}
+            raise AssertionError("unexpected call: " + endpoint)
+
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), \
+                patch.object(p, "api", side_effect=fake_api):
+            found = p.artifact_for("main", "site-main", "push")
+
+        self.assertIsNotNone(found)
+        self.assertEqual(found[0]["id"], 77)
+        self.assertEqual(found[1]["id"], 999)
+        run_calls = [args for ep, args in calls if ep.endswith("/runs")]
+        self.assertEqual(len(run_calls), 2)
+        self.assertNotIn("status=success", run_calls[0])
+        self.assertIn("status=success", run_calls[1])
