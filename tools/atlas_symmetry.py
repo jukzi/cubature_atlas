@@ -3,16 +3,18 @@ import itertools
 from itertools import product
 import numpy as np
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3}
-BOX = {"interval", "square", "cube"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3}
+SIGNED = {"interval", "square", "cube", "pyramid"}
 
 def domain_maps(dom):
     """Symmetry maps of the domain: signed permutation matrices (box domains) or vertex permutations (simplex)."""
     d = DIM[dom]
     maps = []
-    if dom in BOX:
+    if dom in SIGNED:
         for p in itertools.permutations(range(d)):
             for s in product([1.0, -1.0], repeat=d):
+                if dom == "pyramid" and (p[2] != 2 or s[2] != 1):
+                    continue
                 m = np.zeros((d, d))
                 for i in range(d):
                     m[i, p[i]] = s[i]
@@ -24,7 +26,7 @@ def domain_maps(dom):
 
 
 def map_nodes(dom, g, x):
-    if dom in BOX:
+    if dom in SIGNED:
         return x @ g.T
     b = np.hstack([1.0 - x.sum(axis=1, keepdims=True), x])
     return b[:, list(g)][:, 1:]
@@ -75,6 +77,8 @@ def group_name(dom, h):
     proper = [m for m in h if np.linalg.det(m) > 0]
     improper = [m for m in h if np.linalg.det(m) < 0]
     c4 = any(rot_order(m) == 4 for m in proper)
+    if dom == "pyramid":
+        return {8: "C4v", 4: "C4" if c4 else "C2v", 2: "C2" if proper and not improper else "Cs"}[n]
     if dom == "square":
         if n == 8:
             return "D4"
@@ -139,6 +143,8 @@ SYMMETRY_KEYS = {
     "interval": {"full": (2, "C2"), "none": (1, "C1")},
     "square": {"full": (8, "D4"), "chiral": (4, "C4"), "demi": (4, "D2"), "axes": (4, "D2"),
                "central": (2, "C2"), "mirror": (2, "D1"), "axis_mirror": (2, "D1"), "none": (1, "C1")},
+    "pyramid": {"full": (8, "C4v"), "c4": (4, "C4"), "c2v": (4, "C2v"),
+                "c2": (2, "C2"), "cs": (2, "Cs"), "none": (1, "C1")},
     "cube": {"full": (48, "Oh"), "demi": (24, "Td"), "chiral": (6, "S6"), "central": (2, "Ci"),
              "mirror": (2, "Cs"), "axis_mirror": (2, "Cs"), "d3d": (12, "D3d"), "none": (1, "C1")},
     "triangle": {"full": (6, "D3"), "chiral": (3, "C3"), "mirror": (2, "D1"), "none": (1, "C1")},

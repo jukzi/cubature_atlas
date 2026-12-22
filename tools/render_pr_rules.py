@@ -29,7 +29,7 @@ HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
 DPI = 150
-DOMAINS = ("interval", "triangle", "square", "tetra", "cube")
+DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid")
 DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
     "interval": "Interval",
@@ -37,6 +37,7 @@ LABEL = {
     "square": "Square",
     "tetra": "Tetrahedron",
     "cube": "Cube",
+    "pyramid": "Pyramid",
 }
 DIM = {
     "interval": 1,
@@ -44,6 +45,7 @@ DIM = {
     "square": 2,
     "tetra": 3,
     "cube": 3,
+    "pyramid": 3,
 }
 BOX = {"interval", "square", "cube"}
 # Colors match tools/make_readme_figures.py for light and dark GitHub themes.
@@ -94,6 +96,12 @@ def a_simp(lam):
 
 def angle_point(domain, p):
     """Map a physical node p into angle coordinates (matches site_template/index.html trigPt)."""
+    if domain == "pyramid":
+        h = 1 - p[2]
+        z = (1 + asin1(2*p[2] - 1))/2
+        if not h:
+            return list(p[:3])
+        return [(1-z)*asin1(p[0]/h), (1-z)*asin1(p[1]/h), z]
     if domain in BOX:
         return [asin1(float(v)) for v in p]
     d = DIM[domain]
@@ -132,6 +140,12 @@ def regular_det(domain):
 
 def trig_weight(domain, p, aw):
     """Cell-averaged Jacobian-scaled weight in angle coordinates (matches site_template/index.html)."""
+    if domain == "pyramid":
+        h = 1 - p[2]
+        if not h:
+            return aw
+        ratio = (1 - angle_point(domain, p)[2])/h
+        return ratio**2 * trig_weight("cube", [p[0]/h, p[1]/h, 2*p[2]-1], aw)
     if not (aw > 0.0):
         return 0.0
     d = DIM[domain]
@@ -197,6 +211,8 @@ def in_domain(domain, p, tol=1e-12):
         return abs(float(p[0])) <= 1.0 + tol
     if domain == "square":
         return abs(float(p[0])) <= 1.0 + tol and abs(float(p[1])) <= 1.0 + tol
+    if domain == "pyramid":
+        return p[2] >= -tol and max(abs(p[0]), abs(p[1])) + p[2] <= 1 + tol
     if domain == "cube":
         return abs(float(p[0])) <= 1.0 + tol and abs(float(p[1])) <= 1.0 + tol and abs(float(p[2])) <= 1.0 + tol
     if domain == "triangle":
@@ -290,7 +306,10 @@ def draw_rule(ax, rule, theme):
         ax.set_xlim(float(np.min(all_xy[:, 0])) - pad, float(np.max(all_xy[:, 0])) + pad)
         ax.set_ylim(float(np.min(all_xy[:, 1])) - pad, float(np.max(all_xy[:, 1])) + pad)
     else:
-        if dom == "tetra":
+        if dom == "pyramid":
+            verts = np.array([[-1,-1,0], [1,-1,0], [1,1,0], [-1,1,0], [0,0,1]], dtype=float)
+            edges = [(i, (i+1)%4) for i in range(4)] + [(i, 4) for i in range(4)]
+        elif dom == "tetra":
             verts = np.array(
                 [
                     [0.0, 0.0, 0.0],

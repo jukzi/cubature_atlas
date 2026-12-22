@@ -84,7 +84,7 @@ The `boundary_collocated` (SBP) family accepts fully symmetric PI rules across a
    ```
 
 2. Create `rules/<family_id>/README.md` describing the family's goal, role, tag, quality and symmetry constraints, origin (full citation and URL/DOI for literature families, or search methodology for atlas families), and how to generate, reproduce, or import its rules.
-3. Put the rules into `rules/<family_id>/<domain>/` (domains: `interval`, `triangle`, `square`, `tetra`, `cube`).
+3. Put the rules into `rules/<family_id>/<domain>/` (domains: `interval`, `triangle`, `square`, `tetra`, `cube`, `pyramid`).
 4. Run `python tools/build_atlas.py`. A family with role `own` automatically shows up on the website as a new selectable type: a button in the viewer, a column in the table, a series in both charts, and an entry in the documentation. A family with role `literature` joins the "Literature" column instead.
 
 Roles: `pi` and `po` exist once each (the atlas's own best rules), `literature` for published rules, `own` for everything else. `quality` is optional; if it is set, every rule in the family must have it.
@@ -98,7 +98,7 @@ CA-<domain>-<degree, 2 digits>-<points>-<quality>-<family tag>[-a]
 CA-T2-13-35-PI-MPC
 ```
 
-with the domain symbols `C1` interval [−1,1], `T2` triangle (0,0),(1,0),(0,1), `C2` square [−1,1]², `T3` tetrahedron (0,0,0),(1,0,0),(0,1,0),(0,0,1), `C3` cube [−1,1]³. Published ids are never reused or renamed; a better rule gets a new id.
+with the domain symbols `C1` interval [−1,1], `T2` triangle (0,0),(1,0),(0,1), `C2` square [−1,1]², `T3` tetrahedron (0,0,0),(1,0,0),(0,1,0),(0,0,1), `C3` cube [−1,1]³, `P3` square pyramid with base [−1,1]² at z=0 and apex (0,0,1). Its volume is 4/3 and its eight symmetries (C4v) fix z. Published ids are never reused or renamed; a better rule gets a new id.
 
 ```json
 {

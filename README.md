@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24037245.svg)](https://doi.org/10.5281/zenodo.24037245)
 
-**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects the answers for triangle, square, tetrahedron and cube for many degrees. Every rule comes with a computer-assisted proof.
+**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects the answers for triangle, square, tetrahedron, cube and square pyramid for many degrees. Every rule comes with a computer-assisted proof.
 
 **→ Explore it on the website: <https://jukzi.github.io/cubature_atlas/>** (interactive viewer, tables, charts, downloads)
 
@@ -59,7 +59,7 @@ approx = sum(w * f(x, y) for x, y, w in rule["nodes"])
 print(approx)   # 0.668254268891508..., error about 4e-15 with 78 points
 ```
 
-Domains: interval [−1,1], triangle (0,0),(1,0),(0,1), square [−1,1]<sup>2</sup>, tetrahedron (0,0,0),(1,0,0),(0,1,0),(0,0,1), cube [−1,1]<sup>3</sup>. The weights sum to the volume.
+Domains: interval [−1,1], triangle (0,0),(1,0),(0,1), square [−1,1]<sup>2</sup>, tetrahedron (0,0,0),(1,0,0),(0,1,0),(0,0,1), cube [−1,1]<sup>3</sup>, square pyramid (0 ≤ z ≤ 1 and |x|, |y| ≤ 1−z). The weights sum to the volume.
 
 ## Open questions
 
