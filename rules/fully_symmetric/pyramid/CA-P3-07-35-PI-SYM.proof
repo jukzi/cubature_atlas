@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-07-35-PI-SYM",
+ "file": "rules/fully_symmetric/pyramid/CA-P3-07-35-PI-SYM.json",
+ "domain": "pyramid",
+ "degree": 7,
+ "points": 35,
+ "quality": "PI",
+ "status": null,
+ "sha": "7972f6e214a58aef",
+ "stored": {
+  "res_bound": 5.4876401960786996e-15,
+  "res_ok": true,
+  "margin_exact": 0.001,
+  "minw_exact": 0.008727122578989105,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.759267025831497e-17,
+  "kratio": 0.6666666700119982,
+  "mode": "sym8",
+  "equations": 26,
+  "unknowns": 28,
+  "dist": 5.413136205489193e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
