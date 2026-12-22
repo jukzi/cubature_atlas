@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-C2-93-1692-PI-MSYM (1692 -> 1665 nodes in 5 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full-symmetry orbit removal from CA-C2-93-4324-PI-SYM (4324 -> 1692 nodes in 16 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, angular lattice 46 x 47, phase 0, geodesic LM moment ladder through degree 93.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": [0, 0], "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 46 --m 47 --parity 0 --degree 93 --out results && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/square/CA-C2-93-4324-PI-SYM.json --degree 93 --out results --order efficiency --seed 0 --batch 48 && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-C2-93-1692-PI-MSYM.json --degree 93 --out results --order yield --seed 0 --moves all --reinsert-outer 8"},
  "residual_reported": 8.881784197001252e-16,
