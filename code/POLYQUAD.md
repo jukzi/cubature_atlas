@@ -65,3 +65,24 @@ method field. It computes the weight moments in the Legendre basis.
 The `--max-matrix-mib` limit (default 3072) rejects a dense input
 Vandermonde larger than that many MiB before allocation. The other
 matrices and the rigorous verifier require additional memory.
+
+For the upstream 2D generator, `--rotate-degrees A` rotates the input
+geometry before bounding-box mapping and rotates the nodes back. Weight
+scaling is unchanged (rotation determinant +1); the Atlas moment/quality
+checks use the original reference domain. For example:
+
+```sh
+python code/generate_polyquad.py triangle 2 --rotate-degrees 60
+```
+
+This angle produces a six-node positive-exterior degree-2 triangle rule;
+rotation is not a guarantee of positive weights at other degrees. The
+angle is stored in the method and reproduction command.
+
+A one-degree rotation sweep (with the original 0 degree orientation)
+found positive triangle candidates at degree 1 and 2, but none at
+degrees 3–10. Testing 0, 25, 30, 31.2, 58.8, 60 and 90 degrees at
+degrees 11–30 likewise found none. Example: 282 degrees gives three
+positive interior nodes at degree 1; 138 degrees gives six positive
+nodes (two exterior) at degree 2. Hence a single fixed rotation should
+not be assumed to produce positive weights at all degrees.
