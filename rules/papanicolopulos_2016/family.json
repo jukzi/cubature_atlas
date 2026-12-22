@@ -1,0 +1,22 @@
+{
+  "id": "papanicolopulos_2016",
+  "tag": "PP16",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Papanicolopulos 2016 (symmetric, literature)",
+    "de": "Papanicolopulos 2016 (symmetrisch, Literatur)"
+  },
+  "short": {
+    "en": "Papanicolopulos (2016)",
+    "de": "Papanicolopulos (2016)"
+  },
+  "description": {
+    "en": "Fully symmetric and rotationally symmetric PI triangle rules from the literature, reproduced for comparison: S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. J. Comput. Appl. Math. 294 (2016) 39–48 (arXiv:1411.5631). Orbit generators from the author's ancillary files fullsymmetry.txt (degrees 21–24) and rotationalsymmetry.txt (degrees 17–25), expanded with the symmetry group and scaled to area 1/2; NI/PO rules and the five rotationally symmetric entries of degrees 10–16 whose published numbers exceed the 1e-11 moment tolerance are omitted. The build re-checks the moment equations.",
+    "de": "Voll symmetrische und drehsymmetrische PI-Dreiecksregeln aus der Literatur, zum Vergleich übernommen: S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. J. Comput. Appl. Math. 294 (2016) 39–48 (arXiv:1411.5631). Orbit-Erzeuger aus den Zusatzdateien fullsymmetry.txt (Grade 21–24) und rotationalsymmetry.txt (Grade 17–25) des Autors, mit der Symmetriegruppe ergänzt und auf Fläche 1/2 skaliert; NI/PO-Regeln sowie die fünf drehsymmetrischen Einträge der Grade 10–16, deren veröffentlichte Zahlen die Momententoleranz 1e-11 überschreiten, sind nicht enthalten. Der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    38
+  ],
+  "author": "S.-A. Papanicolopulos"
+}

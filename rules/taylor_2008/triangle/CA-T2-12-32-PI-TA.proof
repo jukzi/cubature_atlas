@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-12-32-PI-TA",
+ "file": "rules/taylor_2008/triangle/CA-T2-12-32-PI-TA.json",
+ "domain": "triangle",
+ "degree": 12,
+ "points": 32,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2cc7139483cfa667",
+ "stored": {
+  "res_bound": 4.481449436387255e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.002444024907330019,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.2310715518269e-17,
+  "kratio": 0.6666666666770514,
+  "mode": "full",
+  "equations": 91,
+  "unknowns": 92,
+  "dist": 2.0185102893351745e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.31,
+ "ok_stored": true,
+ "ok_exist": true
+}

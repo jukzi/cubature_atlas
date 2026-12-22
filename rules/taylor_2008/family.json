@@ -1,0 +1,22 @@
+{
+  "id": "taylor_2008",
+  "tag": "TA",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Taylor (asymmetric, literature)",
+    "de": "Taylor (asymmetrisch, Literatur)"
+  },
+  "short": {
+    "en": "Taylor (2008)",
+    "de": "Taylor (2008)"
+  },
+  "description": {
+    "en": "Asymmetric PI rules on the triangle and square from the literature, reproduced for comparison: M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. All five rules of Appendix A (triangle degrees 10, 11, 12 with 24, 27, 32 nodes; square degrees 10, 12 with 22, 31 nodes), read verbatim (17 digits) with triangle weights scaled to area 1/2. The build re-checks the moment equations.",
+    "de": "Asymmetrische PI-Regeln auf Dreieck und Quadrat aus der Literatur, zum Vergleich übernommen: M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. Alle fünf Regeln aus Anhang A (Dreieck Grade 10, 11, 12 mit 24, 27, 32 Knoten; Quadrat Grade 10, 12 mit 22, 31 Knoten), wörtlich übernommen (17 Stellen), mit auf die Fläche 1/2 skalierten Dreiecksgewichten. Der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    17
+  ],
+  "author": "M. A. Taylor"
+}
