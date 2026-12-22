@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-37-2733-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/tetra/CA-T3-37-2733-PI-MSYM.json",
+ "domain": "tetra",
+ "degree": 37,
+ "points": 2733,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "029cfd64a2211a71",
+ "stored": {
+  "res_bound": 1.5747820159755914e-14,
+  "res_ok": true,
+  "margin_exact": 0.0006925207138322184,
+  "minw_exact": 3.0880937088594364e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5823328087984774e-16,
+  "kratio": 0.6666666692783314,
+  "mode": "sym24",
+  "equations": 672,
+  "unknowns": 704,
+  "dist": 2.2121479303489836e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 6.69,
+ "ok_stored": true,
+ "ok_exist": true
+}
