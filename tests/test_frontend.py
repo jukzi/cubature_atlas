@@ -15,6 +15,30 @@ import build_atlas
 
 class FrontendTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_comparison_symmetry_inclusion(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+eval(html.split('\n').find(line=>line.startsWith('function dot3(')));
+eval(html.slice(html.indexOf('var SY_SQ3='),html.indexOf('var SY_FIG=')));
+eval(html.slice(html.indexOf('function comparisonSymmetry('),html.indexOf('function renderComparison(')));
+for(const dom of Object.keys(SY_GEN)){
+  for(const key of Object.keys(SY_GEN[dom])){
+    assert.strictEqual(comparisonSymmetry(dom,'full',key),key!=='none');
+    assert.strictEqual(comparisonSymmetry(dom,'none',key),key==='none');
+  }
+}
+assert.ok(comparisonSymmetry('square','chiral','central'));
+assert.ok(!comparisonSymmetry('square','chiral','mirror'));
+assert.ok(comparisonSymmetry('square','axes','axis_mirror'));
+assert.ok(!comparisonSymmetry('square','axes','mirror'));
+assert.ok(comparisonSymmetry('tetra','s4','c2'));
+assert.ok(comparisonSymmetry('tetra','c3v','mirror'));
+assert.ok(comparisonSymmetry('cube','d3d','central'));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_comparison_defaults_and_degree_changes(self):
         script = """
 const fs=require('fs'), assert=require('assert');
