@@ -15,6 +15,7 @@ A pull request is merged (method rebase, guarded by its head commit) only if all
     - its branch is in this repository (no fork) and its author is in AUTO_MERGE_AUTHORS;
     - every changed file is a rule file rules/<family>/<domain>/<name>.json or its proof <name>.proof
       (added, modified or deleted; family.json, code, tools, texts and workflows are excluded);
+    - no changed path belongs to a literature family on main, including the old path of a rename;
     - it adds at least one new rule file (.json); replacing or deleting superseded rules in the same
       pull request is fine, but a pull request that only modifies or deletes rules is left to a person;
     - every new rule file comes with its .proof file in the same pull request (the proof job in CI
@@ -127,6 +128,10 @@ def gh_api_pages(path, key=None):
 
 def file_problems(files):
     """Return the reasons why the changed files are not a pure rule change (empty list: fine)."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    literature = {p.parent.name for p in (root / "rules").glob("*/family.json")
+                  if json.loads(p.read_text(encoding="utf8")).get("role") == "literature"}
     problems = []
     added_rules = set()
     present = set()
@@ -137,6 +142,8 @@ def file_problems(files):
         for name in names:
             if not RULE_FILE.match(name):
                 problems.append("not a rule file: " + name)
+            elif name.split("/")[1] in literature:
+                problems.append("literature family requires manual review: " + name)
         if f["status"] != "removed":
             present.add(f["filename"])
             if f["status"] in ("added", "renamed") and f["filename"].endswith(".json"):
