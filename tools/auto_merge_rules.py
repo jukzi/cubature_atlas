@@ -7,8 +7,8 @@ Usage:
     add --dry-run to only print the decision
 
 Run by .github/workflows/auto-merge-rules.yml after each check workflow of a pull request has finished.
-The program talks to GitHub only through `gh api` (environment variable GH_TOKEN) and never checks out
-or runs code of the pull request.
+The program talks to the GitHub REST API (directly over HTTPS with GH_TOKEN, or via `gh api` as fallback)
+and never checks out or runs code of the pull request.
 
 A pull request is merged (method rebase, guarded by its head commit) only if all of these hold:
     - it is open, not a draft, targets main and does not carry the label no-auto-merge;
@@ -23,20 +23,83 @@ A pull request is merged (method rebase, guarded by its head commit) only if all
       exist for the head commit and succeeded, and no other check run or commit status failed or is pending.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+import http.client
 import json
 import os
 import re
 import subprocess
 import sys
+import threading
 
 RULE_FILE = re.compile(r"^rules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.(json|proof)$")
 REQUIRED_CHECKS = ["build", "check", "proofs"]
 OK_CONCLUSIONS = {"success", "skipped", "neutral"}
 OPT_OUT_LABEL = "no-auto-merge"
 BASE_BRANCH = "main"
+API_HOST = "api.github.com"
+DEFAULT_JOBS = 8
+
+_THREAD_LOCAL = threading.local()
+
+
+def _get_https_connection():
+    conn = getattr(_THREAD_LOCAL, "conn", None)
+    if conn is None:
+        conn = http.client.HTTPSConnection(API_HOST, timeout=30)
+        _THREAD_LOCAL.conn = conn
+    return conn
+
+
+def _reset_https_connection():
+    conn = getattr(_THREAD_LOCAL, "conn", None)
+    if conn is not None:
+        try:
+            conn.close()
+        except OSError:
+            pass
+        _THREAD_LOCAL.conn = None
+
+
+def _https_api(path, method, fields, token):
+    url_path = "/" + path.lstrip("/")
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "Bearer " + token,
+        "User-Agent": "cubature-atlas-auto-merge",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    body = None
+    if fields:
+        body = json.dumps(fields).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    attempts = 2 if method == "GET" else 1
+    if method != "GET":
+        _reset_https_connection()
+    for attempt in range(attempts):
+        conn = _get_https_connection()
+        try:
+            conn.request(method, url_path, body=body, headers=headers)
+            resp = conn.getresponse()
+            raw = resp.read().decode("utf-8", errors="replace")
+            status = resp.status
+        except (http.client.HTTPException, OSError):
+            _reset_https_connection()
+            if attempt + 1 < attempts:
+                continue
+            raise
+        if status >= 400:
+            raise RuntimeError("gh api " + method + " " + path + " failed: HTTP " + str(status) + " " + raw)
+        if not raw.strip():
+            return None
+        return json.loads(raw)
 
 
 def gh_api(path, method="GET", fields=None):
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    has_proxy = bool(os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy"))
+    if token and not has_proxy:
+        return _https_api(path, method, fields, token)
     cmd = ["gh", "api", "-X", method, "-H", "Accept: application/vnd.github+json", path]
     for key, value in (fields or {}).items():
         cmd.append("-f")
@@ -103,6 +166,8 @@ def check_problems(repo, sha):
     for name in REQUIRED_CHECKS:
         if name not in seen:
             problems.append("required check missing or not successful: " + name)
+    if problems:
+        return problems
     status = gh_api("repos/" + repo + "/commits/" + sha + "/status")
     if status["statuses"] and status["state"] != "success":
         problems.append("commit status: " + status["state"])
@@ -146,30 +211,52 @@ def main(argv=None):
     parser.add_argument("--all-open", action="store_true", help="check all open pull requests targeting " + BASE_BRANCH)
     parser.add_argument("--dry-run", action="store_true", help="only print the decision")
     parser.add_argument("--merged-file", help="append the number of every merged pull request to this file")
+    parser.add_argument("--jobs", type=int, default=DEFAULT_JOBS, help="parallel API workers for eligibility checks")
     args = parser.parse_args(argv)
     authors = set(a.strip() for a in os.environ.get("AUTO_MERGE_AUTHORS", "jukzi").split(",") if a.strip())
 
-    numbers = []
+    prs = {}
     if args.pr:
-        numbers.append(args.pr)
+        prs[args.pr] = gh_api("repos/" + args.repo + "/pulls/" + str(args.pr))
     if args.sha:
         for pr in gh_api("repos/" + args.repo + "/commits/" + args.sha + "/pulls"):
             if pr["state"] == "open" and pr["head"]["sha"] == args.sha:
-                numbers.append(pr["number"])
+                prs[pr["number"]] = pr
     if args.all_open:
         for pr in gh_api_pages("repos/" + args.repo + "/pulls?state=open&base=" + BASE_BRANCH):
             if pr["state"] == "open":
-                numbers.append(pr["number"])
-    if not numbers:
+                prs[pr["number"]] = pr
+    if not prs:
         print("no open pull request found")
         return 0
 
-    for number in sorted(set(numbers)):
-        pr = gh_api("repos/" + args.repo + "/pulls/" + str(number))
+    ordered_numbers = sorted(prs)
+    to_check = []
+    skipped_moved = {}
+    for number in ordered_numbers:
+        pr = prs[number]
         if args.sha and pr["head"]["sha"] != args.sha:
-            print("#" + str(number) + ": head moved on to " + pr["head"]["sha"] + ", skipped")
+            skipped_moved[number] = pr["head"]["sha"]
+        else:
+            to_check.append(number)
+
+    decisions = {}
+    workers = max(1, min(args.jobs, len(to_check)))
+    if workers > 1:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {number: pool.submit(decide, args.repo, prs[number], authors) for number in to_check}
+            for number in to_check:
+                decisions[number] = futures[number].result()
+    else:
+        for number in to_check:
+            decisions[number] = decide(args.repo, prs[number], authors)
+
+    for number in ordered_numbers:
+        if number in skipped_moved:
+            print("#" + str(number) + ": head moved on to " + skipped_moved[number] + ", skipped")
             continue
-        problems = decide(args.repo, pr, authors)
+        pr = prs[number]
+        problems = decisions[number]
         if problems:
             print("#" + str(number) + ": not merged")
             for p in problems:
