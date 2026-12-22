@@ -1,0 +1,24 @@
+{
+ "id": "CA-T3-02-6-NO-PQ",
+ "family": "polyquad",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 2,
+ "points": 6,
+ "quality": "NO",
+ "symmetry": "c3v",
+ "origin": "found",
+ "author": "ChatGPT (using Polyquad by Langlois et al.)",
+ "method": "LMSD-KULeuven/polyquad 1.2.6 bounding-box polytopal quadrature.",
+ "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
+ "reproduce": {"script": "code/generate_polyquad.py", "seed": null, "command": "python code/generate_polyquad.py tetra 2"},
+ "status": "proposed",
+ "nodes": [
+  [0.1127016653792583, 0.1127016653792583, 0.1127016653792583, 0.09545810203065859],
+  [0.8872983346207417, 0.1127016653792583, 0.8872983346207417, 0.013888888888888892],
+  [0.8872983346207417, 0.8872983346207417, 0.1127016653792583, 0.01388888888888891],
+  [0.1127016653792583, 0.8872983346207417, 0.8872983346207417, 0.013888888888888905],
+  [0.8872983346207417, 0.8872983346207417, 0.8872983346207417, -0.026013657586214118],
+  [0.5, 0.5, 0.5, 0.055555555555555546]
+ ]
+}
