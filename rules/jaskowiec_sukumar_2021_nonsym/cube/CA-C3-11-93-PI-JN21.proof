@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-11-93-PI-JN21",
+ "file": "rules/jaskowiec_sukumar_2021_nonsym/cube/CA-C3-11-93-PI-JN21.json",
+ "domain": "cube",
+ "degree": 11,
+ "points": 93,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "58d5fbdcd4fc2cd4",
+ "stored": {
+  "res_bound": 6.048756143585031e-15,
+  "res_ok": true,
+  "margin_exact": 0.0052957826988338,
+  "minw_exact": 0.006861651033048103,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.670655836713966e-16,
+  "kratio": 0.6666666668438317,
+  "mode": "full",
+  "equations": 364,
+  "unknowns": 372,
+  "dist": 1.179284748170405e-15,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.87,
+ "ok_stored": true,
+ "ok_exist": true
+}
