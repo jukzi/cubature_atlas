@@ -57,12 +57,13 @@ from itertools import permutations
 from itertools import product
 
 import numpy as np
+import pyramid
 from rule_io import unpack_rule, content_sha
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3}
-VOL = {"interval": Fraction(2), "triangle": Fraction(1, 2), "square": Fraction(4), "tetra": Fraction(1, 6), "cube": Fraction(8)}
-BOX = {"interval", "square", "cube"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3}
+VOL = {"interval": Fraction(2), "triangle": Fraction(1, 2), "square": Fraction(4), "tetra": Fraction(1, 6), "cube": Fraction(8), "pyramid": Fraction(4, 3)}
+LEGENDRE = {"interval", "square", "cube", "pyramid"}
 RES_TOL = 1e-11
 U = 2.0 ** -53
 TINY = 2.0 ** -1000
@@ -266,7 +267,7 @@ def coord_tables(dom, n, c0, cr):
     """Enclosures of P_k(t) and dP_k/dx over the boxes c0 +- cr of one coordinate (arrays over points).
 
     Returns (Plo, Phi, Dlo, Dhi), each of shape (n+1, number of points)."""
-    s = 1.0 if dom in BOX else 2.0
+    s = 1.0 if dom in LEGENDRE else 2.0
     npt = len(c0)
     Plo = np.empty((n + 1, npt))
     Phi = np.empty((n + 1, npt))
@@ -274,7 +275,7 @@ def coord_tables(dom, n, c0, cr):
     Dhi = np.empty((n + 1, npt))
     for i in range(npt):
         x = Fraction(float(c0[i]))
-        t = x if dom in BOX else 2 * x - 1
+        t = x if dom in LEGENDRE else 2 * x - 1
         lo, hi = legendre_point(t, n)
         rho = float(up(s * float(cr[i])))
         if rho > 0:
@@ -1247,7 +1248,9 @@ def exact_integrals(dom, idx):
 
 def _exact_integrals(dom, idx):
     d = DIM[dom]
-    if dom in BOX:
+    if dom == "pyramid":
+        return [pyramid.legendre_integral(*a) for a in idx]
+    if dom in LEGENDRE:
         return [Fraction(2 ** d) if sum(a) == 0 else Fraction(0) for a in idx]
     n = max(sum(a) for a in idx)
     big = math.factorial(n + d)
@@ -1378,7 +1381,7 @@ def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
         cc = []
         for c in range(d):
             v = X[p][c]
-            fixed = (dom in BOX and abs(v) == 1.0) or (dom not in BOX and v == 0.0)
+            fixed = (dom in LEGENDRE and abs(v) == 1.0) or (dom not in LEGENDRE and v == 0.0)
             if fixed:
                 ci.append(-1)
                 cs.append(1.0)
@@ -1392,7 +1395,7 @@ def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
         csgn.append(cs)
         cconst.append(cc)
     par = Param(dom, "full", u0, widx, cidx, csgn, cconst, full_indices(d, n))
-    if dom not in BOX and Xq is not None:
+    if dom not in LEGENDRE and Xq is not None:
         drop = []
         for p in range(len(W)):
             lam0 = 1 - sum(Xq[p])
@@ -1463,6 +1466,8 @@ def sym_param(dom, n, X, W, tol=1e-9):
         where.setdefault(keyof(X[p]), []).append(p)
     G = []
     for g in group_elements(d):
+        if dom == "pyramid" and (g[0][2] != 2 or g[1][2] != 1):
+            continue
         ok = True
         for p in range(len(W)):
             img = where.get(keyof(apply_g(g, X[p])))
@@ -1842,13 +1847,15 @@ def float_residual(par, n, u):
     """Moment residual in floating point (only used to improve the centre, not for any proof)."""
     w0, wr, c0, cr = par.points(u, np.zeros(len(u)))
     d = DIM[par.dom]
-    if par.dom in BOX:
+    if par.dom in LEGENDRE:
         A = np.array(par.idx, dtype=int)
         tabs = [np.array(legendre_float(c0[:, c], n)) for c in range(d)]
         B = np.ones((len(A), len(w0)))
         for c in range(d):
             B = B * tabs[c][A[:, c]]
         ex = np.array([float(2 ** d) if sum(a) == 0 else 0.0 for a in par.idx])
+        if par.dom == "pyramid":
+            ex = np.array(exact_integrals(par.dom, par.idx), dtype=float)
         F = B @ w0 - ex
     else:
         B = pkd_float(par.dom, n, par.idx, c0)
@@ -2139,7 +2146,7 @@ def enclosure_blocks(par, n, c0, cr, want_grad, cq=None, crb=None):
 
 def basis_enclosure_block(par, n, c0, cr, want_grad, cq=None, crb=None):
     """Basis enclosure for one block of points (cq, crb: exact centres, see pkd_enclosure; simplex only)."""
-    if par.dom not in BOX and par.mode != "stored":
+    if par.dom not in LEGENDRE and par.mode != "stored":
         return pkd_enclosure(par, n, c0, cr, want_grad, cq, crb)
     return phi_enclosure(par, basis_tables(par, n, c0, cr), want_grad)
 
@@ -2282,7 +2289,7 @@ def _residual_from_products(par, u, ru, exact, plo, phi):
     slo = dn(np.array([math.fsum(row) for row in plo]))
     shi = up(np.array([math.fsum(row) for row in phi]))
     s, rad = to_midrad(slo, shi)
-    if par.dom not in BOX and par.mode != "stored":
+    if par.dom not in LEGENDRE and par.mode != "stored":
         exact = [VOL[par.dom] if sum(a) == 0 else Fraction(0) for a in par.idx]
     elo = np.array([frac_lo(q) for q in exact])
     ehi = np.array([frac_hi(q) for q in exact])
@@ -2858,7 +2865,7 @@ def exact_centre_residual_simplex(par, n, u, ulo=None):
 
 
 def exact_centre_applies(par):
-    if par.dom in BOX:
+    if par.dom in LEGENDRE:
         limit = EXACT_PAIRS if par.exact_pair_limit is None else par.exact_pair_limit
         return not par.cons and len(par.idx) * par.const.shape[0] <= limit
     limit = EXACT_PAIRS if par.exact_pair_limit is None else par.exact_pair_limit
@@ -2866,7 +2873,7 @@ def exact_centre_applies(par):
 
 
 def dw_applies(par):
-    return par.dom in BOX and par.mode != "stored" and not par.force_exact and not par.dw_failed
+    return par.dom in LEGENDRE and par.mode != "stored" and not par.force_exact and not par.dw_failed
 
 
 def centre_residual(par, n, u, exact):
@@ -2878,7 +2885,7 @@ def centre_residual(par, n, u, exact):
             return r
         par.dw_failed = True
     if exact_centre_applies(par):
-        if par.dom in BOX:
+        if par.dom in LEGENDRE:
             return exact_centre_residual(par, n, u, exact)
         return exact_centre_residual_simplex(par, n, u)
     return residual(par, n, u, np.zeros(len(u)), exact)
@@ -3121,7 +3128,7 @@ def _krawczyk(par, n, exact, tries):
     # with a double-word centre u0 + u_lo the box around it lies in u0 +- (|u_lo| + ru); on the simplex the
     # Jacobian is enclosed around the exact centre (jacobian(dw_centre=True)), elsewhere over u0 +- (|u_lo| + ru)
     lo_abs = np.zeros(q) if par.u_lo is None else up(np.abs(par.u_lo))
-    dwj = par.u_lo is not None and par.dom not in BOX
+    dwj = par.u_lo is not None and par.dom not in LEGENDRE
     last = None
     for f in tries:
         r = max(f * delta, 1e-300)
@@ -3189,13 +3196,18 @@ def quality_over_box(par, u0, ru):
     lo = np.where(cr > 0, dn(c0 - cr), c0)
     hi = np.where(cr > 0, up(c0 + cr), c0)
     outside = False
-    if par.dom in BOX:
+    if par.dom in LEGENDRE:
         outside = bool(np.any(lo > 1.0) or np.any(hi < -1.0))
     if par.bary is not None:
         b = np.array(par.bary, dtype=int)
         inside = bool(np.all(dn(u0[b] - ru[b]) >= 0.0)) if len(b) else True
         outside = bool(np.any(up(u0[b] + ru[b]) < 0.0)) if len(b) else False
-    elif par.dom in BOX:
+    elif par.dom == "pyramid":
+        extent = np.maximum(-lo[:, :2], hi[:, :2]).max(axis=1)
+        nearest = np.maximum(lo[:, :2], -hi[:, :2]).max(axis=1).clip(min=0)
+        inside = bool(np.all(lo[:, 2] >= 0) and np.all(up(extent + hi[:, 2]) <= 1))
+        outside = bool(np.any(hi[:, 2] < 0) or np.any(dn(nearest + lo[:, 2]) > 1))
+    elif par.dom in LEGENDRE:
         inside = bool(np.all(lo >= -1.0) and np.all(hi <= 1.0))
     else:
         inside = True
@@ -3228,7 +3240,9 @@ def quality_over_box(par, u0, ru):
 def stored_check(dom, n, Xq, Wq):
     """Exact node/weight checks and a rigorous residual bound for the stored decimal numbers."""
     d = DIM[dom]
-    if dom in BOX:
+    if dom == "pyramid":
+        marg = min(pyramid.margin(*p) for p in Xq)
+    elif dom in LEGENDRE:
         marg = min(1 - abs(v) for p in Xq for v in p)
     else:
         marg = min(min(min(p), 1 - sum(p)) for p in Xq)
@@ -3270,13 +3284,13 @@ def snap(dom, X, eps=1e-12):
         q = []
         for v in p:
             w = v
-            if dom in BOX and 1.0 - abs(v) < eps:
+            if dom in LEGENDRE and 1.0 - abs(v) < eps:
                 w = math.copysign(1.0, v)
-            if dom not in BOX and abs(v) < eps:
+            if dom not in LEGENDRE and abs(v) < eps:
                 w = 0.0
             moved = max(moved, abs(w - v))
             q.append(w)
-        if dom not in BOX and abs(1.0 - sum(q)) < eps:
+        if dom not in LEGENDRE and abs(1.0 - sum(q)) < eps:
             # placed on the face sum x = 1 by full_param (largest coordinate = 1 - the others)
             moved = max(moved, float(up(abs(1.0 - sum(q)) * 2 + 4 * U)))
         out.append(q)
@@ -3286,7 +3300,7 @@ def snap(dom, X, eps=1e-12):
 def prove(dom, n, X, W, Xq, zero_tol):
     """Existence proof: symmetry-reduced if the rule has symmetries, otherwise in all unknowns."""
     cands = []
-    if dom in BOX:
+    if dom in LEGENDRE:
         sp = sym_param(dom, n, X, W)
     else:
         sp = simplex_sym_param(dom, n, X, W, Xq, zero_tol=zero_tol)
@@ -3321,14 +3335,14 @@ def prove(dom, n, X, W, Xq, zero_tol):
                 pass  # The bounded block path needs no shared storage.
         shift = refine(par, n, exact)
         # the retry with exact sums is only needed if the first pass used the interval residual
-        retry = (dom in BOX and gsize > 1 and not par.cons and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS
+        retry = (dom in LEGENDRE and gsize > 1 and not par.cons and EXACT_PAIRS < pairs <= BOX_EXACT_RETRY_PAIRS
                  and not dw_applies(par))
         # With the exact retry available, the first pass tries only the first box size: every proof so far
         # succeeded there, and each further size costs a Jacobian enclosure over the box.
         # On the simplex a failed pass is followed by the pass around a double-word centre below, which takes the
         # Jacobian at the centre as preconditioner; the repetition with that Jacobian around the float centre is
         # then only needed if the double-word pass fails as well.
-        dw_next = dom not in BOX and par.mode != "stored" and pairs <= SIMPLEX_DW_PAIRS
+        dw_next = dom not in LEGENDRE and par.mode != "stored" and pairs <= SIMPLEX_DW_PAIRS
         if retry:
             k = krawczyk(par, n, exact, tries=(1.5,), rerun=False)
         else:

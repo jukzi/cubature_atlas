@@ -494,6 +494,30 @@ if (api.histSel([l, l, 1e-3])) throw new Error("both selections combine");
         proc = subprocess.run([node, "-e", harness, code], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"Histogram bin test failed:\n{proc.stderr}")
 
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_pyramid_product_and_angles(self):
+        tables = {name: {3: build_atlas.gauss_jacobi(3, a)} for name, a in [("L", 0), ("J2", 2)]}
+        script = """
+const fs=require('fs'), assert=require('assert'), GJ=JSON.parse(process.argv[1]);
+const html=fs.readFileSync('site_template/index.html','utf8');
+const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const DOM={pyramid:{dim:3},cube:{dim:3,box:true}}, grc={}, st={trig:true};
+eval(section('function gaussRule(', 'var irc='));
+eval(section('var HPI=Math.PI/2;', 'function drawTrigTag('));
+const pts=gaussRule('pyramid',5).pts;
+assert.equal(pts.length,27);
+const sum=f=>pts.reduce((a,[x,y,z,w])=>a+w*f(x,y,z),0);
+assert(Math.abs(sum(()=>1)-4/3)<1e-13);
+assert(Math.abs(sum((x,y,z)=>x*x*z)-2/45)<1e-13);
+for(const p of pts){
+  const u=trigPt('pyramid',p), q=trigInv('pyramid',u);
+  assert(Math.max(Math.abs(u[0]),Math.abs(u[1]))+u[2]<1);
+  assert(q.every((x,i)=>Math.abs(x-p[i])<1e-13));
+  assert(trigWeight('pyramid',p,p[3])>0);
+}
+"""
+        subprocess.run(["node", "-e", script, json.dumps(tables)], cwd=ROOT, check=True)
+
     def test_symmetry_tab_groups_match_symmetry_keys(self):
         node = shutil.which("node")
         if not node:
@@ -514,7 +538,7 @@ for (const dom in want) for (const key in want[dom]) {
   if (g.G.length !== order) throw new Error(dom + " " + key + ": order " + g.G.length + " instead of " + order);
   if (SY_SCH[dom][key] !== sch) throw new Error(dom + " " + key + ": symbol " + SY_SCH[dom][key]);
   /* the shaded piece is 1/|G| of the domain */
-  const P = syPiece(dom, g); let v = 0, full = {interval: 2, square: 4, triangle: 3 * Math.sqrt(3) / 4, cube: 8, tetra: 8 / 3}[dom];
+  const P = syPiece(dom, g); let v = 0, full = {interval: 2, square: 4, triangle: 3 * Math.sqrt(3) / 4, cube: 8, tetra: 8 / 3, pyramid: 4 / 3}[dom];
   if (g.d === 1) v = P[1][0] - P[0][0];
   else if (g.d === 2) { for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length]; v += (A[0] * B[1] - B[0] * A[1]) / 2; } v = Math.abs(v); }
   else { P.forEach(F => { for (let i = 1; i + 1 < F.length; i++) v += dot3(F[0], cross3(F[i], F[i + 1])) / 6; }); v = Math.abs(v); }

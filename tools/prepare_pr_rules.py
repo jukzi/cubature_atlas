@@ -73,7 +73,7 @@ def should_minimize(role, domain, quality, family=None):
         return False
     if family == "boundary_collocated":
         return False
-    if domain == "interval":
+    if domain in ("interval", "pyramid"):  # No pyramid basis in minimize_l2.
         return False
     return quality in ("PI", "PO")
 
