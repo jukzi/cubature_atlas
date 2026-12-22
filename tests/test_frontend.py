@@ -28,30 +28,24 @@ eval(section('var DELTA=', 'function exprText('));
 eval(section('function evalRulePts(', 'var noiseCache'));
 eval(section('var tsCache=', '/* ----------'));
 assert.deepStrictEqual(newtonCotesWeights(3),[1/3,4/3,1/3]);
-for(const k of FNL('interval')){
-    const f=fdef('interval',k);
-    for(const n of [1,3,7,11]){
-        const r=interpRule('nc',n);
-        assert(Math.abs(exampleValue(r,1,f,k)-evalRulePts(r.pts,1,f))<1e-12);
-    }
-}
-const exact=2+2*Math.sin(1);
-const series=typeSeries('interval','nc',fdef('interval','cos'),exact,exact,-16);
-assert.strictEqual(series.length,200);
-st.src='nc';
 const normSrc=()=>st.src;
-eval(html.match(/function lcg.*$/m)[0]);
-eval(section('var noiseCache=', 'var glc='));
-for(const k of ['cos','runge']){
-    const I=k==='cos'?exact:Math.atan(4)/2;
-    const noise=noiseBounds('interval',k,I);
-    for(const n of [27,29,51,101,200]){
-        const r=interpRule('nc',n);
-        const sum=evalRulePts(r.pts,1,fdef('interval',k));
-        assert.strictEqual(noise[n-1],Math.abs(sum-ncTable[r.n].q[k])/I);
+st.src='nc';
+st.dom='interval';
+for(const k of FNL('interval')){
+    st.fn=k;
+    const f=fdef('interval',k);
+    const exact=k==='cos'?2+2*Math.sin(1):1;
+    const series=typeSeries('interval','nc',f,exact,Math.abs(exact),-16);
+    assert.strictEqual(series.length,200);
+    for(const n of [1,3,27,29,51,101,200]){
+        const rule=interpRule('nc',n);
+        const sum=rule.pts.reduce((s,[x,w])=>s+w*f([x]),0);
+        assert.strictEqual(ruleValue('interval',n,k),sum);
+        assert.strictEqual(series[n-1].err,Math.abs(sum-exact)/Math.abs(exact));
+        assert(!('q' in ncTable[rule.n]));
     }
+    if(k==='cos')assert(series[199].err>1);
 }
-assert(series.filter(p=>p.N>=27).every(p=>p.err<2e-16));
 eval(section('function ncPointRows(', 'function renderPtxt('));
 st.dom='interval';
 for(const n of [1,3,27,29,51,201]){
@@ -69,22 +63,9 @@ for(const n of [1,3,27,29,51,201]){
         assert(formatRule(rule,DOM.interval,fmt).includes(csv[0].split(';')[2]));
     }
 }
-assert.strictEqual(ncTable[201].q.runge,-2.3703420671212334e24);
+
 """
         table = build_atlas.load_newton_cotes()
-        if table == "{}":
-            # Family support can land before its separate rule submission.
-            import tempfile
-            from pathlib import Path
-            from unittest.mock import patch
-            from newton_cotes import records
-            from rule_io import write_rule
-            with tempfile.TemporaryDirectory() as root, patch.object(build_atlas, "RULES", root):
-                folder = Path(root) / "newton_cotes" / "interval"
-                folder.mkdir(parents=True)
-                for record in records():
-                    write_rule(folder / (record["id"] + ".json"), record)
-                table = build_atlas.load_newton_cotes()
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True, input=table, text=True)
 
     def test_template_scripts_parse_cleanly_in_node(self):

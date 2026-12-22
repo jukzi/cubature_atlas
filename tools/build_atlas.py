@@ -223,7 +223,7 @@ def load_newton_cotes():
         if not ID_RE.fullmatch(data["id"]):
             raise ValueError(f"{path}: invalid Newton-Cotes id")
         table[n] = dict(w=[w for x, w in rows[:(n+1)//2]], x=[x for x, w in rows[:(n+1)//2]],
-                        q={k: float(v) for k, v in data["examples"].items()}, id=data["id"])
+                        id=data["id"])
     return json.dumps(table, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
 
 
@@ -234,10 +234,6 @@ def newton_cotes_residual(raw, degree):
     with localcontext() as ctx:
         ctx.prec = 140
         data = json.loads(raw, parse_float=Decimal)
-        keys = set("cos sinc ackley gosc gprod gcorner ggauss sqrt log sin runge banana".split())
-        examples = data["examples"]
-        if set(examples) != keys or not all(math.isfinite(v) for v in examples.values()):
-            raise ValueError("invalid Newton-Cotes example sums")
         rows = data["nodes"]
         m = len(rows) - 1
         if not m or degree != (1 if m == 1 else m + 1):
