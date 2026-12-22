@@ -6,22 +6,25 @@
 | **Tag** | `DW` |
 | **Role** | `literature` (joins the Literature comparison column on the website) |
 | **Quality** | `PI` (positive weights, all nodes in the closed domain) |
-| **Symmetry** | `full` (D4 on the square, Oh on the cube) |
-| **Domains** | `square/`, `cube/` |
+| **Symmetry** | `full` (D4 on the square, Oh on the cube, C4v on the pyramid) |
+| **Domains** | `square/`, `cube/`, `pyramid/` |
 
 ## Goal
 
-Reproduces for comparison the fully symmetric positive-interior (`PI`) cubature rules on the square and cube from Diallo and Worku (2026). Literature rules are preserved as published and must be cited with their original publication; they are not covered by the atlas's CC BY 4.0 license (original terms apply).
+Reproduces for comparison the fully symmetric positive-interior (`PI`) cubature rules on the square, cube and pyramid from Diallo and Worku (2026). Literature rules are preserved as published and must be cited with their original publication; they are not covered by the atlas's CC BY 4.0 license (original terms apply).
 
 ## Origin
 
 - **Citation** (Atlas reference `[30]`): M. Diallo, Z. A. Worku: *High-order symmetric positive interior quadrature rules on two and three dimensional domains*. arXiv:2601.14488 (2026). URL: <https://arxiv.org/abs/2601.14488>
 - **Coverage**:
   - `square/`: odd degrees 1 to 77, excluding degree 75 (whose interval proof did not succeed) — 38 rules.
+  - `pyramid/`: degrees 1 to 10. Table 6 supplies comparison counts through degree 30.
   - `cube/`: odd degrees 1 to 45 — 23 rules.
-- **Source data**: Published data from `github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl` (`data/published-results`, MIT license). Rules up to degree 31 are stored at 15 digits as published; rules above degree 31 are rounded from the published high-precision (80-digit) files to double precision on `[-1, 1]^2` (area `4`) and `[-1, 1]^3` (volume `8`).
+- **Source data**: Published data from `github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl` (`data/published-results`, MIT license). Square and cube rules up to degree 31 are stored at 15 digits as published; rules above degree 31 are rounded from the published high-precision (80-digit) files to double precision on `[-1, 1]^2` (area `4`) and `[-1, 1]^3` (volume `8`).
 
 ## Importing and Verification
+
+Run `python code/import_pyramid_dw.py data/published-results/pyr/expanded_hp --out results` with the [authors’ CSV files](https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/tree/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pyr/expanded_hp). The importer selects Table 6's “New” counts, maps z to (1+z)/2 and halves weights in decimal arithmetic before rounding. This maps the base to z=0 and the apex to z=1. It checks full symmetry, positive weights, strict interiority and all monomials through the requested degree.
 
 Square rules (used in the atlas for degrees 53–77) can be imported from the published `data/published-results/sqr/expanded_hp` directory using `code/import_burkardt_rules.py`:
 
