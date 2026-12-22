@@ -38,6 +38,19 @@ for(const k of FNL('interval')){
 const exact=2+2*Math.sin(1);
 const series=typeSeries('interval','nc',fdef('interval','cos'),exact,exact,-16);
 assert.strictEqual(series.length,200);
+st.src='nc';
+const normSrc=()=>st.src;
+eval(html.match(/function lcg.*$/m)[0]);
+eval(section('var noiseCache=', 'var glc='));
+for(const k of ['cos','runge']){
+    const I=k==='cos'?exact:Math.atan(4)/2;
+    const noise=noiseBounds('interval',k,I);
+    for(const n of [27,29,51,101,200]){
+        const r=interpRule('nc',n);
+        const sum=evalRulePts(r.pts,1,fdef('interval',k));
+        assert.strictEqual(noise[n-1],Math.abs(sum-ncTable[r.n].q[k])/I);
+    }
+}
 assert(series.filter(p=>p.N>=27).every(p=>p.err<2e-16));
 eval(section('function ncPointRows(', 'function renderPtxt('));
 st.dom='interval';
