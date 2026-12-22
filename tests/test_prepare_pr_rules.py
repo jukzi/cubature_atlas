@@ -21,6 +21,8 @@ class PreparePrRulesTests(unittest.TestCase):
         self.assertTrue(ppr.should_minimize("po", "square", "PO"))
         self.assertTrue(ppr.should_minimize("pi", "tetra", "PI"))
         self.assertTrue(ppr.should_minimize("pi", "cube", "PI"))
+        self.assertTrue(ppr.should_minimize("pi", "pyramid", "PI"))
+        self.assertTrue(ppr.should_minimize("po", "pyramid", "PO"))
         self.assertFalse(ppr.should_minimize("literature", "triangle", "PI"))
         self.assertFalse(ppr.should_minimize("pi", "interval", "PI"))
         self.assertFalse(ppr.should_minimize("pi", "square", "NI"))

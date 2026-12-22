@@ -99,6 +99,17 @@ The descending ladder doubles K from 1 to locate the first full-rank band on the
 
 Among PI candidates with the same domain, degree and node count, keep the larger minimum angle to a face. On a box this is the minimum of acos(abs(x_i)). On a simplex recover the angles summing to 90 degrees by inverting the normalized squared sines with a common scale per node. Take the minimum over all coordinates and nodes. Compare the winner with the corresponding Atlas rule before submitting a replacement. Preserve numerical ties, locked rules and literature entries.
 
+## Square pyramid search
+
+Run `python code/cubature_generic.py --dim 3 --domain pyramid --degree 2 --points 4 --symmetry none --out results.json`.
+Halton starts use horizontal squares of half-width 1−z. The solver lifts the
+square symmetries to maps fixing z, so `central` rotates by 180 degrees about
+the vertical axis and `full` uses C4v. The generic solver integrates tensor
+Legendre products against exact pyramid moments. The L2 minimizer instead
+uses horizontal homogeneous Legendre products with vertical Jacobi factors
+of parameter 2(i+j)+2 for horizontal orders i and j. Both penalize violations
+of the base and four sloping faces.
+
 ## Design rules for `cubature_generic.py`
 
 `cubature_generic.py` is a generic solver. Changes to it follow these rules (set by the maintainer):

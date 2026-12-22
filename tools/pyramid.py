@@ -4,6 +4,17 @@ from fractions import Fraction
 from functools import lru_cache
 from math import comb, factorial
 
+import numpy as np
+
+
+# Gradients of the five affine face slacks, ordered base, +x, -x, +y, -y.
+FACE_GRADIENTS = np.array([[0, 0, 1], [-1, 0, -1], [1, 0, -1],
+                           [0, -1, -1], [0, 1, -1]], dtype=float)
+
+
+def faces(points):
+    return points @ FACE_GRADIENTS.T + [0, 1, 1, 1, 1]
+
 
 def margin(x, y, z):
     return min(z, 1 - z - max(abs(x), abs(y)))

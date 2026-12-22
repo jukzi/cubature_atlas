@@ -1,4 +1,4 @@
-"""Generic deterministic high-order cubature solver for d-cubes and d-simplices.
+"""Generic deterministic high-order cubature solver for d-cubes, d-simplices and the square pyramid.
 
 Unifies the mathematical and numerical techniques of the atlas solvers into a
 single dimension-independent implementation without configuration-specific
@@ -72,6 +72,9 @@ from scipy.linalg import cho_factor, cho_solve, qr, solve_triangular
 from scipy.linalg.blas import dsyrk
 from scipy.spatial import cKDTree
 from scipy.special import betaincinv
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+import pyramid
 
 # Same acceptance thresholds as tools/build_atlas.py: a node counts as inside if
 # it lies at most INSIDE_TOL outside the domain (the boundary counts as inside),
@@ -530,6 +533,39 @@ class CubeBasis:
         hessians = np.zeros((len(points), self.dimension, self.dimension), dtype=float)
         diag_axes = np.arange(self.dimension)
         hessians[:, diag_axes, diag_axes] = curvature
+        return values, gradients, hessians
+
+
+class PyramidBasis(CubeBasis):
+    """Tensor Legendre polynomials with actual pyramid averages as targets."""
+
+    def __init__(self, dimension, degree):
+        if dimension != 3:
+            raise ValueError("pyramid requires --dim 3")
+        super().__init__(dimension, degree)
+        self.domain = "pyramid"
+        self.volume = 4/3
+        self.exact_moments = np.array([
+            float(pyramid.legendre_integral(*idx)) / self.volume
+            * math.prod(self.legendre_norms_1d[k] for k in idx)
+            for idx in self.multi_indices
+        ])
+
+    def boundary_distance(self, points):
+        return float(pyramid.faces(points).min())
+
+    def boundary_penalty_vanishes(self, points, target_margin):
+        return self.boundary_distance(points) >= target_margin
+
+    def boundary_exponential_penalty(self, points, target_margin, tau):
+        outside = np.maximum(0., target_margin - pyramid.faces(points))
+        scaled = np.minimum(outside / tau, 600.)
+        growth = np.expm1(scaled)
+        values = (growth - scaled).sum(axis=1)
+        normals = pyramid.FACE_GRADIENTS
+        gradients = -(growth @ normals) / tau
+        curvature = np.where(outside > 0, (growth + 1) / tau**2, 0.)
+        hessians = np.einsum("nf,fi,fj->nij", curvature, normals, normals)
         return values, gradients, hessians
 
 
@@ -1138,6 +1174,15 @@ def build_symmetry_group(domain, dimension, symmetry_name):
     if symmetry_name == "none":
         return [AffineTransform(identity, zero_shift)]
 
+    if domain == "pyramid":
+        # Lift the requested square subgroup, fixing the vertical coordinate.
+        transforms = []
+        for g in build_symmetry_group("cube", 2, symmetry_name):
+            matrix = identity.copy()
+            matrix[:2, :2] = g.linear
+            transforms.append(AffineTransform(matrix, zero_shift))
+        return transforms
+
     if domain == "cube":
         if symmetry_name == "central":
             return [
@@ -1326,7 +1371,7 @@ class SymmetricBasis:
             self.exact_moments = base_basis.exact_moments.copy()
             return
 
-        if base_basis.domain == "cube":
+        if base_basis.domain in ("cube", "pyramid"):
             self._init_cube_combinatorial(base_basis, group_transforms)
         else:
             self._init_simplex_degree_blocks(base_basis, group_transforms)
@@ -4782,7 +4827,7 @@ def compute_monomial_residual(domain, dimension, degree, nodes, scaled_weights):
     volume = (
         float(2.0 ** dimension)
         if domain == "cube"
-        else (1.0 / float(math.factorial(dimension)))
+        else 4/3 if domain == "pyramid" else (1.0 / float(math.factorial(dimension)))
     )
     all_exponents = generate_multi_indices(dimension, degree)
 
@@ -4802,7 +4847,9 @@ def compute_monomial_residual(domain, dimension, degree, nodes, scaled_weights):
                 weighted_monomial *= coord_powers[axis][exponents[axis]]
         numerical_integral = float(np.sum(weighted_monomial))
 
-        if domain == "cube":
+        if domain == "pyramid":
+            exact_integral = float(pyramid.moment(*exponents))
+        elif domain == "cube":
             if all(exp % 2 == 0 for exp in exponents):
                 exact_integral = 1.0
                 for exp in exponents:
@@ -4825,6 +4872,8 @@ def compute_monomial_residual(domain, dimension, degree, nodes, scaled_weights):
 
 def get_atlas_domain_info(domain, dimension):
     """Return (atlas_domain_name, filename_prefix) for a domain and dimension."""
+    if domain == "pyramid":
+        return "pyramid", "P3"
     if domain == "cube":
         cube_names = {1: "interval", 2: "square", 3: "cube"}
         return cube_names.get(dimension, f"cube{dimension}"), f"C{dimension}"
@@ -4872,6 +4921,38 @@ def counting_value(domain, dimension, degree):
     return z
 
 
+def build_pyramid_start(dimension, degree, target_points, symmetry_name,
+                        group_transforms, min_unknowns, step=0):
+    """Halton representatives in horizontal squares, with smaller orbits on mirrors and the axis."""
+    order = len(group_transforms)
+    size = 4 if symmetry_name == "full" else order
+    rings, axial = divmod(target_points, size)
+    # Starting at degree eight, x² y² (x²-y²)² needs off-mirror nodes.
+    # Each eight-node orbit replaces two four-node orbits and costs two dof.
+    generic = 0
+    if symmetry_name == "full" and degree >= 8:
+        available = (3*rings + 2*axial - min_unknowns) // 2
+        generic = min(available, rings//2, max(1, rings//4))
+        if generic < 1:
+            return None
+        rings -= 2*generic
+    points = generate_halton_points(rings + generic + axial, 3, skip=1 + step*max(target_points, 19))
+    points[:, 2] = 1 - np.cbrt(points[:, 2])
+    points[:, :2] = (2*points[:, :2]-1) * (1-points[:, 2:3])
+    points[rings+generic:, :2] = 0
+    if symmetry_name == "full":
+        # Alternate axis and diagonal four-point orbits.
+        for i in range(rings):
+            r = (.2 + .75*abs(points[i, 0])) * (1-points[i, 2])
+            points[i, :2] = [r, r if (i+step)%2 == 0 else 0]
+    orbits = _initialize_cube_orbits_from_points(points, group_transforms)
+    if sum(o.size for o in orbits) != target_points:
+        return None
+    if sum(1 + o.spatial_dof for o in orbits) < min_unknowns:
+        return None
+    return orbits
+
+
 def start_is_feasible(sym_basis, num_points):
     """True if the default start has N nodes, >= M_G unknowns and passes the stratum test.
 
@@ -4883,6 +4964,7 @@ def start_is_feasible(sym_basis, num_points):
     """
     base_basis = sym_basis.base_basis
     builder = (
+        build_pyramid_start if base_basis.domain == "pyramid" else
         build_cube_equilibrium_start
         if base_basis.domain == "cube"
         else build_simplex_equilibrium_start
@@ -5085,7 +5167,10 @@ def build_ladder_start(
         else:
             halton_skip = 0
 
-    if base_basis.domain == "cube":
+    if base_basis.domain == "pyramid":
+        orbits = build_pyramid_start(3, base_basis.degree, num_points, symmetry_name,
+                                     group_transforms, sym_basis.num_basis, step_idx)
+    elif base_basis.domain == "cube":
         orbits = build_cube_equilibrium_start(
             base_basis.dimension,
             base_basis.degree,
@@ -5320,7 +5405,7 @@ def save_atlas_rule_json(
     volume = (
         float(2.0 ** dimension)
         if domain == "cube"
-        else (1.0 / float(math.factorial(dimension)))
+        else 4/3 if domain == "pyramid" else (1.0 / float(math.factorial(dimension)))
     )
     nodes = solution.nodes
     scaled_weights = solution.weights * volume
@@ -5608,9 +5693,9 @@ def main():
     )
     parser.add_argument(
         "--domain",
-        choices=("simplex", "cube"),
+        choices=("simplex", "cube", "pyramid"),
         default="simplex",
-        help="reference domain: simplex or cube (default: simplex)",
+        help="reference domain: simplex, cube or pyramid (default: simplex)",
     )
     parser.add_argument(
         "--symmetry",
@@ -5678,11 +5763,8 @@ def main():
         raise ValueError("degree must be >= 1")
 
     start_time = time.time()
-    base_basis = (
-        CubeBasis(args.dim, args.degree)
-        if args.domain == "cube"
-        else SimplexBasis(args.dim, args.degree)
-    )
+    basis_type = {"simplex": SimplexBasis, "cube": CubeBasis, "pyramid": PyramidBasis}
+    base_basis = basis_type[args.domain](args.dim, args.degree)
     dof_target_z = counting_value(args.domain, args.dim, args.degree)
     log_message(
         f"Start generic solver: domain={args.domain} dim={args.dim} "
