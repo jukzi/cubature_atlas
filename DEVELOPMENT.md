@@ -35,6 +35,7 @@ Each family is one directory under `rules/`. The family name, including its tran
 | Directory | Role | Content |
 |---|---|---|
 | `newton_cotes` | `own` | Closed equidistant interval rules with a fixed rational grid and signed weights |
+| `boundary_collocated` | `own` | Fully symmetric positive-interior rules with prescribed boundary-collocated facet quadrature nodes (Gauss–Lobatto and diagonal-E SBP rules across all five domains, made by `code/sbp_collocated.py`) |
 | `minimal_pointcount_for_degree_n_PI` | `pi` | Smallest rules of the atlas's own search: positive weights, nodes in the closed domain |
 | `minimal_pointcount_for_degree_n_PO` | `po` | Positive weights, at least one node genuinely outside the domain |
 | `albrecht_collatz_1958` | `literature` | Positive fully symmetric degree-3 triangle rule (6 nodes), reproduced from Albrecht–Collatz (1958) |
@@ -62,6 +63,8 @@ Quality codes, as used by Cools' encyclopaedia: **PI** = positive weights, all n
 The build computes the quality from the numbers and rejects a file whose stored quality is wrong. Example: the PO search had returned a degree-30 square rule with 166 nodes whose nodes all lie inside. That makes it a PI rule, so it now lives in the PI family, one node below the 167-node rule. Both are proven with interval arithmetic.
 
 The `fully_symmetric` (SYM) and `minimal_fully_symmetric` (MSYM) families accept multidimensional PI rules invariant under the full domain group, including reflections. The build checks this from the weighted nodes. Rules in `minimal_fully_symmetric` are produced by full-symmetry orbit removal from `fully_symmetric` rules (`code/minimal_sym_elim.py`).
+
+The `boundary_collocated` (SBP) family accepts fully symmetric PI rules across all five domains whose boundary nodes coincide with a prescribed facet quadrature rule (such as Gauss–Lobatto on intervals and boxes, or diagonal-E SBP facet rules on triangles and tetrahedra, constructed by `code/sbp_collocated.py`). The build enforces both `full` symmetry and at least one node on the domain boundary (`margin <= INSIDE_TOL`), and `tools/prepare_pr_rules.py` skips unconstrained L2 weight minimisation so fixed boundary nodes are preserved.
 
 ### Adding a family
 

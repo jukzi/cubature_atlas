@@ -1,0 +1,25 @@
+{
+ "id": "CA-T2-02-7-PI-SBP",
+ "family": "boundary_collocated",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 2,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the triangle with fixed SBP-LGL edge nodes (facet degree >= 2) and 1 interior orbits solved by Levenberg-Marquardt",
+ "author": "Antigravity (AI-assisted)",
+ "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py triangle --degree 2 --facet sbp-lgl --seed 0 --starts 24 --out results"},
+ "status": "proposed",
+ "residual_reported": 2.220446049250313e-16,
+ "nodes": [
+  [0.0, 0.0, 0.001472502608241524],
+  [1.0, 0.0, 0.001472502608241524],
+  [0.0, 1.0, 0.001472502608241524],
+  [0.5, 0.0, 0.16077665623370063],
+  [0.0, 0.5, 0.16077665623370063],
+  [0.5, 0.5, 0.16077665623370063],
+  [0.3333333333333333, 0.3333333333333333, 0.013252523474173567]
+ ]
+}

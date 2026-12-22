@@ -1,0 +1,1249 @@
+"""Construct and search for boundary-collocated positive-interior (PI) cubature rules.
+
+These rules have full domain symmetry, strictly positive weights, all nodes inside the
+closed domain, and prescribed boundary nodes that coincide with an exact facet quadrature
+rule (Gauss-Lobatto on intervals, edges, and tensor-product boxes; diagonal-E SBP
+facet-collocated rules on triangles, tetrahedra, squares, and cubes).
+
+Usage:
+    python code/sbp_collocated.py interval --degree 5 --out results
+    python code/sbp_collocated.py square --degree 7 --facet lgl --out results
+    python code/sbp_collocated.py cube --degree 5 --facet lgl --out results
+    python code/sbp_collocated.py triangle --degree 5 --facet sbp-lgl --out results
+    python code/sbp_collocated.py tetra --degree 3 --facet sbp-lgl --out results
+"""
+import argparse
+import itertools
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+# Keep BLAS/OpenMP single-threaded for deterministic, reproducible solves.
+for _var in (
+    "OPENBLAS_NUM_THREADS",
+    "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "BLIS_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+):
+    os.environ[_var] = "1"
+
+import numpy as np
+from scipy.optimize import nnls
+
+ROOT = Path(__file__).resolve().parent.parent
+TOOLS_DIR = ROOT / "tools"
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+from rule_io import dumps_rule
+
+FAMILY_ID = "boundary_collocated"
+FAMILY_TAG = "SBP"
+AUTHOR_NAME = "Antigravity (AI-assisted)"
+SCRIPT_REL = "code/sbp_collocated.py"
+
+DOMAIN_SYM = {
+    "interval": "C1",
+    "triangle": "T2",
+    "square": "C2",
+    "tetra": "T3",
+    "cube": "C3",
+}
+DOMAIN_DIM = {
+    "interval": 1,
+    "triangle": 2,
+    "square": 2,
+    "tetra": 3,
+    "cube": 3,
+}
+DOMAIN_VOL = {
+    "interval": 2.0,
+    "triangle": 0.5,
+    "square": 4.0,
+    "tetra": 1.0 / 6.0,
+    "cube": 8.0,
+}
+
+RES_ACCEPT = 1e-13
+MIN_WEIGHT = 1e-12
+MIN_PAIR_DIST = 1e-6
+
+
+# ---------------------------------------------------------------- 1D Gauss and Lobatto rules
+
+def gauss_legendre_1d(m):
+    """Return m-point Gauss-Legendre nodes and weights on [-1, 1], exactly symmetrized."""
+    if m < 1:
+        raise ValueError("m must be at least 1")
+    x, w = np.polynomial.legendre.leggauss(m)
+    x = 0.5 * (x - x[::-1])
+    w = 0.5 * (w + w[::-1])
+    if m % 2 == 1:
+        x[m // 2] = 0.0
+    return x, w
+
+
+def _legendre_val_d1_d2(n, x):
+    """Evaluate P_n(x), P_n'(x), and P_n''(x) on [-1, 1]."""
+    p0 = np.ones_like(x)
+    p1 = x.copy()
+    if n == 0:
+        z = np.zeros_like(x)
+        return p0, z, z
+    if n == 1:
+        return p1, np.ones_like(x), np.zeros_like(x)
+    for k in range(1, n):
+        p2 = ((2 * k + 1) * x * p1 - k * p0) / (k + 1)
+        p0 = p1
+        p1 = p2
+    denom = x * x - 1.0
+    dp = n * (x * p1 - p0) / denom
+    d2p = (2.0 * x * dp - n * (n + 1) * p1) / (1.0 - x * x)
+    return p1, dp, d2p
+
+
+def gauss_lobatto_1d(m):
+    """Return m-point Gauss-Lobatto nodes and weights on [-1, 1] (exact for degree 2m - 3)."""
+    if m < 2:
+        raise ValueError("Gauss-Lobatto requires m >= 2")
+    if m == 2:
+        return np.array([-1.0, 1.0]), np.array([1.0, 1.0])
+    if m == 3:
+        return np.array([-1.0, 0.0, 1.0]), np.array([1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0])
+    k = m - 2
+    idx = np.arange(1, k, dtype=float)
+    off = np.sqrt(idx * (idx + 2.0) / ((2.0 * idx + 1.0) * (2.0 * idx + 3.0)))
+    jac = np.diag(off, 1) + np.diag(off, -1)
+    interior, _ = np.linalg.eigh(jac)
+    for _ in range(6):
+        _, dp, d2p = _legendre_val_d1_d2(m - 1, interior)
+        step = dp / d2p
+        interior = interior - step
+        if float(np.max(np.abs(step))) < 1e-16:
+            break
+    interior = 0.5 * (interior - interior[::-1])
+    if k % 2 == 1:
+        interior[k // 2] = 0.0
+    x = np.concatenate(([-1.0], interior, [1.0]))
+    p_end, _, _ = _legendre_val_d1_d2(m - 1, interior)
+    w_end = 2.0 / (m * (m - 1))
+    w_int = 2.0 / (m * (m - 1) * p_end * p_end)
+    w_int = 0.5 * (w_int + w_int[::-1])
+    w = np.concatenate(([w_end], w_int, [w_end]))
+    return x, w
+
+
+# ---------------------------------------------------------------- monomial verification
+
+def monomial_residual(domain, degree, nodes, weights):
+    """Maximum absolute monomial moment error divided by domain volume."""
+    d = DOMAIN_DIM[domain]
+    exps = [t for t in itertools.product(range(degree + 1), repeat=d) if sum(t) <= degree]
+    powers = [np.vstack([nodes[:, c] ** k for k in range(degree + 1)]) for c in range(d)]
+    worst = 0.0
+    for t in exps:
+        if domain in ("interval", "square", "cube"):
+            exact = 1.0
+            for a in t:
+                exact *= 0.0 if a % 2 else 2.0 / (a + 1)
+        else:
+            num = 1
+            for a in t:
+                num *= math.factorial(a)
+            exact = num / math.factorial(d + sum(t))
+        vals = powers[0][t[0]]
+        for c in range(1, d):
+            vals = vals * powers[c][t[c]]
+        err = abs(float(vals @ weights) - exact)
+        if err > worst:
+            worst = err
+    return worst / DOMAIN_VOL[domain]
+
+
+def boundary_margin(domain, nodes):
+    """Distance of nodes to the domain boundary (negative = outside)."""
+    if domain in ("interval", "square", "cube"):
+        return float((1.0 - np.abs(nodes)).min())
+    bary = np.column_stack([nodes, 1.0 - nodes.sum(axis=1)])
+    return float(bary.min())
+
+
+def min_pair_distance(nodes):
+    """Minimum Euclidean distance between distinct nodes."""
+    n = len(nodes)
+    if n < 2:
+        return float("inf")
+    best = float("inf")
+    for i in range(n - 1):
+        diffs = nodes[i + 1:] - nodes[i]
+        dists = np.linalg.norm(diffs, axis=1)
+        cur = float(dists.min())
+        if cur < best:
+            best = cur
+    return best
+
+
+def _clean_simplex_row(row):
+    """Format a simplex coordinate row so boundary sums equal 1 exactly."""
+    vals = [0.0 if abs(v) < 1e-15 else float(v) for v in row]
+    s = sum(vals)
+    if abs(1.0 - s) < 1e-14:
+        max_i = max(range(len(vals)), key=lambda i: vals[i])
+        other = sum(vals[i] for i in range(len(vals)) if i != max_i)
+        vals[max_i] = 1.0 - other
+    return vals
+
+
+def _clean_box_row(row):
+    """Format a box coordinate row so boundary coordinates equal exact +/-1 or 0."""
+    vals = []
+    for v in row:
+        fv = float(v)
+        if abs(fv) < 1e-15:
+            vals.append(0.0)
+        elif abs(abs(fv) - 1.0) < 1e-14:
+            vals.append(1.0 if fv > 0.0 else -1.0)
+        else:
+            vals.append(fv)
+    return vals
+
+
+# ---------------------------------------------------------------- invariant orthonormal bases
+
+def _legendre_table(x, nmax):
+    """Compute P_k(x) and P_k'(x) for k = 0..nmax on a 1D array x."""
+    p = [np.ones_like(x)]
+    dp = [np.zeros_like(x)]
+    if nmax >= 1:
+        p.append(x.copy())
+        dp.append(np.ones_like(x))
+    for k in range(1, nmax):
+        p_next = ((2 * k + 1) * x * p[k] - k * p[k - 1]) / (k + 1)
+        dp_next = ((2 * k + 1) * (p[k] + x * dp[k]) - k * dp[k - 1]) / (k + 1)
+        p.append(p_next)
+        dp.append(dp_next)
+    return p, dp
+
+
+def _homog_jacobi_with_deriv(alpha, a, s, nmax):
+    """Division-free R_m(a, s) = s^m P_m^(alpha, 0)(a / s) and derivatives wrt a, s."""
+    r = [np.ones_like(a)]
+    da = [np.zeros_like(a)]
+    ds = [np.zeros_like(a)]
+    if nmax == 0:
+        return r, da, ds
+    r.append(0.5 * ((alpha + 2.0) * a + alpha * s))
+    da.append(np.full_like(a, 0.5 * (alpha + 2.0)))
+    ds.append(np.full_like(a, 0.5 * alpha))
+    for m in range(1, nmax):
+        c0 = 2.0 * (m + 1) * (m + alpha + 1) * (2 * m + alpha)
+        c1 = (2 * m + alpha + 1) * (2 * m + alpha + 2) * (2 * m + alpha)
+        c2 = (2 * m + alpha + 1) * (alpha * alpha)
+        c3 = 2.0 * (m + alpha) * m * (2 * m + alpha + 2)
+        lin = c1 * a + c2 * s
+        s2 = s * s
+        r_next = (lin * r[m] - c3 * s2 * r[m - 1]) / c0
+        da_next = (c1 * r[m] + lin * da[m] - c3 * s2 * da[m - 1]) / c0
+        ds_next = (c2 * r[m] + lin * ds[m] - 2.0 * c3 * s * r[m - 1] - c3 * s2 * ds[m - 1]) / c0
+        r.append(r_next)
+        da.append(da_next)
+        ds.append(ds_next)
+    return r, da, ds
+
+
+class BoxInvariantBasis:
+    """Full-symmetry invariant orthonormal Legendre basis on square [-1, 1]^2 or cube [-1, 1]^3."""
+
+    def __init__(self, dim, degree):
+        self.dim = dim
+        self.degree = degree
+        self.indices = []
+        for exps in itertools.product(range(0, degree + 1, 2), repeat=dim):
+            if sum(exps) <= degree and list(exps) == sorted(exps, reverse=True):
+                self.indices.append(exps)
+        self.m = len(self.indices)
+        self.norms = []
+        self.perms = []
+        for exps in self.indices:
+            unique_perms = sorted(set(itertools.permutations(exps)))
+            self.perms.append(unique_perms)
+            scale = 1.0
+            for a in exps:
+                scale *= math.sqrt((2 * a + 1) / 2.0)
+            self.norms.append(scale / math.sqrt(len(unique_perms)))
+        self.exact = np.zeros(self.m)
+        self.exact[0] = math.sqrt(2.0 ** dim)
+
+    def eval_and_grad(self, pts):
+        """Return values (M, P) and coordinate gradients (M, P, dim) at points pts (P, dim)."""
+        p_tabs = []
+        dp_tabs = []
+        for c in range(self.dim):
+            pt, dpt = _legendre_table(pts[:, c], self.degree)
+            p_tabs.append(pt)
+            dp_tabs.append(dpt)
+        npts = len(pts)
+        vals = np.zeros((self.m, npts))
+        grads = np.zeros((self.m, npts, self.dim))
+        for row, (perm_list, scale) in enumerate(zip(self.perms, self.norms)):
+            for perm in perm_list:
+                prod_v = np.ones(npts)
+                for c in range(self.dim):
+                    prod_v = prod_v * p_tabs[c][perm[c]]
+                vals[row] += scale * prod_v
+                for c in range(self.dim):
+                    g = dp_tabs[c][perm[c]]
+                    for k in range(self.dim):
+                        if k != c:
+                            g = g * p_tabs[k][perm[k]]
+                    grads[row, :, c] += scale * g
+        return vals, grads
+
+
+def _simplex_pkd_raw(dim, degree, bary):
+    """Evaluate division-free orthonormal PKD basis (N_basis, P) and barycentric gradients (N_basis, P, dim+1)."""
+    npts = len(bary)
+    if dim == 2:
+        l0 = bary[:, 0]
+        l1 = bary[:, 1]
+        l2 = bary[:, 2]
+        a1 = l1 - l0
+        s1 = l0 + l1
+        a2 = 2.0 * l2 - 1.0
+        s2 = np.ones(npts)
+        p1, p1_a, p1_s = _homog_jacobi_with_deriv(0.0, a1, s1, degree)
+        vals = []
+        grads = []
+        degs = []
+        for i in range(degree + 1):
+            p2, p2_a, _ = _homog_jacobi_with_deriv(2 * i + 1.0, a2, s2, degree - i)
+            for j in range(degree - i + 1):
+                c = math.sqrt((2 * i + 1) * (2 * i + 2 * j + 2))
+                v = c * p1[i] * p2[j]
+                g = np.zeros((npts, 3))
+                g[:, 0] = c * (-p1_a[i] + p1_s[i]) * p2[j]
+                g[:, 1] = c * (p1_a[i] + p1_s[i]) * p2[j]
+                g[:, 2] = c * p1[i] * (2.0 * p2_a[j])
+                vals.append(v)
+                grads.append(g)
+                degs.append(i + j)
+        return np.array(vals), np.array(grads), np.array(degs, dtype=int)
+    l0 = bary[:, 0]
+    l1 = bary[:, 1]
+    l2 = bary[:, 2]
+    l3 = bary[:, 3]
+    s1 = l0 + l1
+    a1 = l1 - l0
+    s2 = l0 + l1 + l2
+    a2 = l2 - s1
+    a3 = 2.0 * l3 - 1.0
+    s3 = np.ones(npts)
+    p1, p1_a, p1_s = _homog_jacobi_with_deriv(0.0, a1, s1, degree)
+    vals = []
+    grads = []
+    degs = []
+    for i in range(degree + 1):
+        p2, p2_a, p2_s = _homog_jacobi_with_deriv(2 * i + 1.0, a2, s2, degree - i)
+        for j in range(degree - i + 1):
+            p3, p3_a, _ = _homog_jacobi_with_deriv(2 * i + 2 * j + 2.0, a3, s3, degree - i - j)
+            for k in range(degree - i - j + 1):
+                c = math.sqrt((2 * i + 1) * (2 * i + 2 * j + 2) * (2 * i + 2 * j + 2 * k + 3))
+                v = c * p1[i] * p2[j] * p3[k]
+                dp1_dl0 = -p1_a[i] + p1_s[i]
+                dp1_dl1 = p1_a[i] + p1_s[i]
+                dp2_dl0 = -p2_a[j] + p2_s[j]
+                dp2_dl1 = -p2_a[j] + p2_s[j]
+                dp2_dl2 = p2_a[j] + p2_s[j]
+                dp3_dl3 = 2.0 * p3_a[k]
+                g = np.zeros((npts, 4))
+                g[:, 0] = c * (dp1_dl0 * p2[j] + p1[i] * dp2_dl0) * p3[k]
+                g[:, 1] = c * (dp1_dl1 * p2[j] + p1[i] * dp2_dl1) * p3[k]
+                g[:, 2] = c * (p1[i] * dp2_dl2) * p3[k]
+                g[:, 3] = c * (p1[i] * p2[j]) * dp3_dl3
+                vals.append(v)
+                grads.append(g)
+                degs.append(i + j + k)
+    return np.array(vals), np.array(grads), np.array(degs, dtype=int)
+
+
+def _count_simplex_invariants(dim, degree):
+    """Exact dimension of S_{dim+1}-invariant polynomials of degree <= n (Burnside)."""
+    perms = list(itertools.permutations(range(dim + 1)))
+    tot = 0
+    for sg in perms:
+        seen = [False] * (dim + 1)
+        lens = []
+        for i in range(dim + 1):
+            if not seen[i]:
+                j = i
+                clen = 0
+                while not seen[j]:
+                    seen[j] = True
+                    j = sg[j]
+                    clen += 1
+                lens.append(clen)
+        ways = [1] + [0] * degree
+        for clen in lens:
+            for m in range(clen, degree + 1):
+                ways[m] += ways[m - clen]
+        tot += ways[degree]
+    return tot // len(perms)
+
+
+class SimplexInvariantBasis:
+    """S_{dim+1}-invariant orthonormal PKD basis on triangle (dim=2) or tetrahedron (dim=3)."""
+
+    def __init__(self, dim, degree):
+        self.dim = dim
+        self.degree = degree
+        self.vol = 0.5 if dim == 2 else 1.0 / 6.0
+        rng = np.random.default_rng(1000 * dim + degree)
+        perms = list(itertools.permutations(range(dim + 1)))
+        ranks = []
+        prev = 0
+        for deg in range(degree + 1):
+            cur = _count_simplex_invariants(dim, deg)
+            ranks.append(cur - prev)
+            prev = cur
+        self.m = prev
+        nprobe = max(60, 4 * max(ranks) + 20)
+        bary = rng.dirichlet(np.full(dim + 1, 0.7), size=nprobe)
+        vals0, _, degs = _simplex_pkd_raw(dim, degree, bary)
+        avg = np.zeros_like(vals0)
+        for sg in perms:
+            v_p, _, _ = _simplex_pkd_raw(dim, degree, bary[:, list(sg)])
+            avg += v_p
+        avg /= len(perms)
+        proj_rows = []
+        for deg in range(degree + 1):
+            r = ranks[deg]
+            if r == 0:
+                continue
+            idx = np.flatnonzero(degs == deg)
+            blk = avg[idx, :]
+            u, _, _ = np.linalg.svd(blk, full_matrices=False)
+            for col in range(r):
+                vec = np.zeros(len(degs))
+                vec[idx] = u[:, col]
+                if deg == 0 and vec[0] < 0.0:
+                    vec = -vec
+                proj_rows.append(vec)
+        self.proj = np.array(proj_rows)
+        self.exact = np.zeros(self.m)
+        self.exact[0] = math.sqrt(self.vol)
+
+    def eval_and_grad(self, bary):
+        """Return invariant values (M, P) and barycentric gradients (M, P, dim+1)."""
+        raw_v, raw_g, _ = _simplex_pkd_raw(self.dim, self.degree, bary)
+        vals = self.proj @ raw_v
+        npts = len(bary)
+        grads = np.zeros((self.m, npts, self.dim + 1))
+        for c in range(self.dim + 1):
+            grads[:, :, c] = self.proj @ raw_g[:, :, c]
+        return vals, grads
+
+
+# ---------------------------------------------------------------- orbit expansions and parameterizations
+
+def _expand_box_orbit(rep):
+    """Expand a single representative in [0, 1]^d under all signed coordinate permutations."""
+    d = len(rep)
+    pts = {}
+    for perm in itertools.permutations(range(d)):
+        base = [rep[i] for i in perm]
+        for signs in itertools.product((-1.0, 1.0), repeat=d):
+            pt = tuple(0.0 if abs(base[c]) < 1e-15 else signs[c] * base[c] for c in range(d))
+            key = tuple(round(v, 11) for v in pt)
+            if key not in pts:
+                pts[key] = pt
+    return np.array(list(pts.values()), dtype=float)
+
+
+def _expand_simplex_orbit(bary_rep):
+    """Expand a single barycentric representative under all vertex permutations."""
+    pts = {}
+    for perm in itertools.permutations(bary_rep):
+        pt = tuple(0.0 if abs(v) < 1e-15 else float(v) for v in perm)
+        key = tuple(round(v, 11) for v in pt)
+        if key not in pts:
+            pts[key] = pt
+    return np.array(list(pts.values()), dtype=float)
+
+
+def _sigmoid(u):
+    """Numerically stable sigmoid sigma(u) and its derivative sigma'(u)."""
+    if u >= 0.0:
+        z = math.exp(-u)
+        s = 1.0 / (1.0 + z)
+    else:
+        z = math.exp(u)
+        s = z / (1.0 + z)
+    return s, s * (1.0 - s)
+
+
+def _softmax(logits):
+    """Softmax probabilities p and Jacobian dp/d(logits) for a 1D numpy array."""
+    shifted = logits - np.max(logits)
+    ex = np.exp(shifted)
+    p = ex / np.sum(ex)
+    jac = np.diag(p) - np.outer(p, p)
+    return p, jac
+
+
+def _box_orbit_rep_and_jac(dim, kind, params):
+    """Return representative coordinates (dim,), multiplicity, and d(rep)/d(params) (dim, n_p)."""
+    if dim == 2:
+        if kind == "center":
+            return np.array([0.0, 0.0]), 1, np.zeros((2, 0))
+        if kind == "axis":
+            a, da = _sigmoid(params[0])
+            return np.array([a, 0.0]), 4, np.array([[da], [0.0]])
+        if kind == "diag":
+            a, da = _sigmoid(params[0])
+            return np.array([a, a]), 4, np.array([[da], [da]])
+        if kind == "gen":
+            a, da = _sigmoid(params[0])
+            b, db = _sigmoid(params[1])
+            return np.array([a, b]), 8, np.array([[da, 0.0], [0.0, db]])
+        raise ValueError("unknown square orbit kind: %s" % kind)
+    if kind == "center":
+        return np.array([0.0, 0.0, 0.0]), 1, np.zeros((3, 0))
+    if kind == "axis":
+        a, da = _sigmoid(params[0])
+        return np.array([a, 0.0, 0.0]), 6, np.array([[da], [0.0], [0.0]])
+    if kind == "diag3":
+        a, da = _sigmoid(params[0])
+        return np.array([a, a, a]), 8, np.array([[da], [da], [da]])
+    if kind == "diag2":
+        a, da = _sigmoid(params[0])
+        return np.array([a, a, 0.0]), 12, np.array([[da], [da], [0.0]])
+    if kind == "plane0":
+        a, da = _sigmoid(params[0])
+        b, db = _sigmoid(params[1])
+        return np.array([a, b, 0.0]), 24, np.array([[da, 0.0], [0.0, db], [0.0, 0.0]])
+    if kind == "plane2":
+        a, da = _sigmoid(params[0])
+        b, db = _sigmoid(params[1])
+        return np.array([a, a, b]), 24, np.array([[da, 0.0], [da, 0.0], [0.0, db]])
+    if kind == "gen":
+        a, da = _sigmoid(params[0])
+        b, db = _sigmoid(params[1])
+        c, dc = _sigmoid(params[2])
+        return np.array([a, b, c]), 48, np.array([[da, 0.0, 0.0], [0.0, db, 0.0], [0.0, 0.0, dc]])
+    raise ValueError("unknown cube orbit kind: %s" % kind)
+
+
+def _simplex_orbit_rep_and_jac(dim, kind, params):
+    """Return barycentric representative (dim+1,), multiplicity, and d(bary)/d(params) (dim+1, n_p)."""
+    if dim == 2:
+        if kind == "center":
+            return np.array([1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]), 1, np.zeros((3, 0))
+        if kind == "sym3":
+            # (a, a, 1 - 2a) via softmax of (0, 0, u)
+            p, jac = _softmax(np.array([0.0, 0.0, params[0]]))
+            return p, 3, jac[:, 2:3]
+        if kind == "gen6":
+            p, jac = _softmax(np.array([0.0, params[0], params[1]]))
+            return p, 6, jac[:, 1:3]
+        raise ValueError("unknown triangle orbit kind: %s" % kind)
+    if kind == "center":
+        return np.array([0.25, 0.25, 0.25, 0.25]), 1, np.zeros((4, 0))
+    if kind == "sym4":
+        p, jac = _softmax(np.array([0.0, 0.0, 0.0, params[0]]))
+        return p, 4, jac[:, 3:4]
+    if kind == "sym6":
+        # (a, a, 1/2 - a, 1/2 - a) with a = 0.5 * sigmoid(u)
+        s, ds = _sigmoid(params[0])
+        a = 0.5 * s
+        da = 0.5 * ds
+        b = 0.5 - a
+        return np.array([a, a, b, b]), 6, np.array([[da], [da], [-da], [-da]])
+    if kind == "sym12":
+        p, jac = _softmax(np.array([0.0, 0.0, params[0], params[1]]))
+        return p, 12, jac[:, 2:4]
+    if kind == "gen24":
+        p, jac = _softmax(np.array([0.0, params[0], params[1], params[2]]))
+        return p, 24, jac[:, 1:4]
+    raise ValueError("unknown tetra orbit kind: %s" % kind)
+
+
+BOX_ORBIT_META = {
+    2: {
+        "center": (1, 0),
+        "axis": (4, 1),
+        "diag": (4, 1),
+        "gen": (8, 2),
+    },
+    3: {
+        "center": (1, 0),
+        "axis": (6, 1),
+        "diag3": (8, 1),
+        "diag2": (12, 1),
+        "plane0": (24, 2),
+        "plane2": (24, 2),
+        "gen": (48, 3),
+    },
+}
+
+SIMPLEX_ORBIT_META = {
+    2: {
+        "center": (1, 0),
+        "sym3": (3, 1),
+        "gen6": (6, 2),
+    },
+    3: {
+        "center": (1, 0),
+        "sym4": (4, 1),
+        "sym6": (6, 1),
+        "sym12": (12, 2),
+        "gen24": (24, 3),
+    },
+}
+
+
+# ---------------------------------------------------------------- boundary orbit builders
+
+def build_square_boundary_orbits(degree, facet_kind):
+    """Return fixed boundary orbits [(rep_2d, mult), ...] on [-1, 1]^2."""
+    p = (degree + 1) // 2
+    if facet_kind == "lgl":
+        m_f = p + 1
+        x1d, _ = gauss_lobatto_1d(m_f)
+    elif facet_kind == "lg":
+        m_f = p + 1
+        x1d, _ = gauss_legendre_1d(m_f)
+    elif facet_kind == "sbp-lgl":
+        m_f = p + 2
+        x1d, _ = gauss_lobatto_1d(m_f)
+    else:
+        raise ValueError("unsupported square facet kind: %s" % facet_kind)
+    orbits = []
+    seen = set()
+    for xv in x1d:
+        a = abs(float(xv))
+        if a < 1e-14:
+            a = 0.0
+        elif abs(a - 1.0) < 1e-14:
+            a = 1.0
+        key = round(a, 12)
+        if key in seen:
+            continue
+        seen.add(key)
+        rep = np.array([1.0, a], dtype=float)
+        mult = len(_expand_box_orbit(rep))
+        orbits.append((rep, mult))
+    return orbits
+
+
+def build_cube_boundary_orbits(degree, facet_kind, face_nodes=None):
+    """Return fixed boundary orbits [(rep_3d, mult), ...] on [-1, 1]^3."""
+    if face_nodes is not None:
+        raw_2d = np.asarray(face_nodes, dtype=float)
+    else:
+        p = (degree + 1) // 2
+        if facet_kind == "lgl":
+            x1d, _ = gauss_lobatto_1d(p + 1)
+        elif facet_kind == "lg":
+            x1d, _ = gauss_legendre_1d(p + 1)
+        else:
+            raise ValueError("unsupported cube facet kind: %s" % facet_kind)
+        grid = np.array(list(itertools.product(x1d, x1d)), dtype=float)
+        raw_2d = grid
+    orbits = []
+    seen = set()
+    for row in raw_2d:
+        coords = sorted((1.0, abs(float(row[0])), abs(float(row[1]))), reverse=True)
+        cleaned = []
+        for v in coords:
+            if v < 1e-14:
+                cleaned.append(0.0)
+            elif abs(v - 1.0) < 1e-14:
+                cleaned.append(1.0)
+            else:
+                cleaned.append(v)
+        key = tuple(round(v, 11) for v in cleaned)
+        if key in seen:
+            continue
+        seen.add(key)
+        rep = np.array(cleaned, dtype=float)
+        mult = len(_expand_box_orbit(rep))
+        orbits.append((rep, mult))
+    return orbits
+
+
+def build_triangle_boundary_orbits(degree, facet_kind):
+    """Return fixed boundary orbits [(bary_3d, mult), ...] on the reference triangle."""
+    p = (degree + 1) // 2
+    if facet_kind == "sbp-lgl":
+        m_f = p + 2
+        x1d, _ = gauss_lobatto_1d(m_f)
+    elif facet_kind == "sbp-lg":
+        m_f = p + 1
+        x1d, _ = gauss_legendre_1d(m_f)
+    elif facet_kind == "lgl":
+        m_f = max(2, (degree + 3) // 2)
+        x1d, _ = gauss_lobatto_1d(m_f)
+    else:
+        raise ValueError("unsupported triangle facet kind: %s" % facet_kind)
+    orbits = []
+    seen = set()
+    for xv in x1d:
+        t = 0.5 * (1.0 + float(xv))
+        if t < 1e-14:
+            t = 0.0
+        elif abs(t - 1.0) < 1e-14:
+            t = 1.0
+        bary = tuple(sorted((t, 1.0 - t, 0.0), reverse=True))
+        key = tuple(round(v, 11) for v in bary)
+        if key in seen:
+            continue
+        seen.add(key)
+        rep = np.array(bary, dtype=float)
+        mult = len(_expand_simplex_orbit(rep))
+        orbits.append((rep, mult))
+    return orbits
+
+
+def build_tetra_boundary_orbits_from_face(face_bary):
+    """Lift a 2D S3-symmetric triangle rule (barycentric rows) onto the 4 tetrahedron faces."""
+    orbits = []
+    seen = set()
+    for row in face_bary:
+        b = [0.0 if abs(v) < 1e-14 else float(v) for v in row]
+        b4 = tuple(sorted(b + [0.0], reverse=True))
+        key = tuple(round(v, 11) for v in b4)
+        if key in seen:
+            continue
+        seen.add(key)
+        rep = np.array(b4, dtype=float)
+        mult = len(_expand_simplex_orbit(rep))
+        orbits.append((rep, mult))
+    return orbits
+
+
+# ---------------------------------------------------------------- nonlinear LM solver
+
+class CollocatedProblem:
+    """Fixed-boundary + free-interior full-symmetry cubature moment system."""
+
+    def __init__(self, domain, degree, fixed_orbits, free_kinds):
+        self.domain = domain
+        self.dim = DOMAIN_DIM[domain]
+        self.is_box = domain in ("square", "cube")
+        self.degree = degree
+        self.fixed_orbits = fixed_orbits
+        self.free_kinds = list(free_kinds)
+        if self.is_box:
+            self.basis = BoxInvariantBasis(self.dim, degree)
+            meta = BOX_ORBIT_META[self.dim]
+        else:
+            self.basis = SimplexInvariantBasis(self.dim, degree)
+            meta = SIMPLEX_ORBIT_META[self.dim]
+        self.m = self.basis.m
+        self.n_fixed = len(fixed_orbits)
+        self.n_free = len(self.free_kinds)
+        self.n_orbits = self.n_fixed + self.n_free
+        self.fixed_mults = np.array([mult for _, mult in fixed_orbits], dtype=float)
+        self.free_mults = np.array([meta[k][0] for k in self.free_kinds], dtype=float)
+        self.all_mults = np.concatenate([self.fixed_mults, self.free_mults])
+        self.total_nodes = int(np.sum(self.all_mults))
+        self.coord_slices = []
+        offset = self.n_orbits
+        for k in self.free_kinds:
+            n_p = meta[k][1]
+            self.coord_slices.append(slice(offset, offset + n_p))
+            offset += n_p
+        self.n_params = offset
+        # Precompute invariant basis values at the fixed boundary representatives.
+        if self.n_fixed > 0:
+            fixed_reps = np.array([rep for rep, _ in fixed_orbits], dtype=float)
+            self.fixed_vals, _ = self.basis.eval_and_grad(fixed_reps)
+        else:
+            self.fixed_vals = np.zeros((self.m, 0))
+
+    def unpack(self, theta):
+        """Map unconstrained vector theta -> (weights_per_orbit, free_reps, free_jacs)."""
+        v = theta[:self.n_orbits]
+        weights = v * v
+        reps = []
+        jacs = []
+        for kind, sl in zip(self.free_kinds, self.coord_slices):
+            p = theta[sl]
+            if self.is_box:
+                rep, _, j_rep = _box_orbit_rep_and_jac(self.dim, kind, p)
+            else:
+                rep, _, j_rep = _simplex_orbit_rep_and_jac(self.dim, kind, p)
+            reps.append(rep)
+            jacs.append(j_rep)
+        return weights, reps, jacs
+
+    def residual_and_jacobian(self, theta):
+        """Return moment residual vector r (M,) and exact Jacobian J (M, n_params)."""
+        v = theta[:self.n_orbits]
+        weights, reps, jacs = self.unpack(theta)
+        if self.n_free > 0:
+            free_arr = np.array(reps, dtype=float)
+            free_vals, free_grads = self.basis.eval_and_grad(free_arr)
+            all_vals = np.hstack([self.fixed_vals, free_vals])
+        else:
+            free_grads = np.zeros((self.m, 0, self.dim if self.is_box else self.dim + 1))
+            all_vals = self.fixed_vals
+        r = all_vals @ (self.all_mults * weights) - self.basis.exact
+        jac = np.zeros((self.m, self.n_params))
+        for i in range(self.n_orbits):
+            jac[:, i] = all_vals[:, i] * (2.0 * self.all_mults[i] * v[i])
+        for idx, (sl, j_rep) in enumerate(zip(self.coord_slices, jacs)):
+            if sl.start == sl.stop:
+                continue
+            orbit_idx = self.n_fixed + idx
+            scale = self.free_mults[idx] * weights[orbit_idx]
+            jac[:, sl] = scale * (free_grads[:, idx, :] @ j_rep)
+        return r, jac
+
+    def residual_only(self, theta):
+        """Return moment residual vector r (M,)."""
+        weights, reps, _ = self.unpack(theta)
+        if self.n_free > 0:
+            free_arr = np.array(reps, dtype=float)
+            free_vals, _ = self.basis.eval_and_grad(free_arr)
+            all_vals = np.hstack([self.fixed_vals, free_vals])
+        else:
+            all_vals = self.fixed_vals
+        return all_vals @ (self.all_mults * weights) - self.basis.exact
+
+    def expand_rule(self, theta):
+        """Expand theta into full Cartesian nodes (N, dim) and weights (N,)."""
+        weights, reps, _ = self.unpack(theta)
+        all_reps = [rep for rep, _ in self.fixed_orbits] + reps
+        node_rows = []
+        weight_rows = []
+        for rep, w in zip(all_reps, weights):
+            if self.is_box:
+                pts = _expand_box_orbit(rep)
+                for row in pts:
+                    node_rows.append(_clean_box_row(row))
+                    weight_rows.append(float(w))
+            else:
+                bary_pts = _expand_simplex_orbit(rep)
+                for brow in bary_pts:
+                    node_rows.append(_clean_simplex_row(brow[1:]))
+                    weight_rows.append(float(w))
+        return np.array(node_rows, dtype=float), np.array(weight_rows, dtype=float)
+
+    def nnls_init_weights(self, theta):
+        """Replace weight parameters in theta with NNLS weights for the current interior positions."""
+        _, reps, _ = self.unpack(theta)
+        if self.n_free > 0:
+            free_arr = np.array(reps, dtype=float)
+            free_vals, _ = self.basis.eval_and_grad(free_arr)
+            all_vals = np.hstack([self.fixed_vals, free_vals])
+        else:
+            all_vals = self.fixed_vals
+        mat = all_vals * self.all_mults[None, :]
+        w_nnls, _ = nnls(mat, self.basis.exact)
+        avg_w = DOMAIN_VOL[self.domain] / self.total_nodes
+        w_init = np.maximum(w_nnls, 0.05 * avg_w)
+        out = theta.copy()
+        out[:self.n_orbits] = np.sqrt(w_init)
+        return out
+
+
+def _lm_solve(prob, theta0, max_iter=250, tol=1e-14):
+    """Marquardt-scaled Levenberg-Marquardt solver with SVD fallback."""
+    theta = theta0.copy()
+    r, jac = prob.residual_and_jacobian(theta)
+    cost = 0.5 * float(r @ r)
+    lam = 1e-3
+    for _ in range(max_iter):
+        if float(np.max(np.abs(r))) < tol:
+            break
+        col_norms = np.linalg.norm(jac, axis=0)
+        scale = np.where(col_norms > 1e-12, col_norms, 1.0)
+        js = jac / scale[None, :]
+        jtj = js.T @ js
+        g = js.T @ r
+        accepted = False
+        for _ in range(12):
+            diag = np.maximum(np.diag(jtj), 1e-10)
+            lhs = jtj + lam * np.diag(diag)
+            try:
+                step_s = -np.linalg.solve(lhs, g)
+            except np.linalg.LinAlgError:
+                step_s, _, _, _ = np.linalg.lstsq(lhs, -g, rcond=None)
+            step = step_s / scale
+            cand = theta + step
+            r_cand = prob.residual_only(cand)
+            cost_cand = 0.5 * float(r_cand @ r_cand)
+            if cost_cand < cost:
+                theta = cand
+                r, jac = prob.residual_and_jacobian(theta)
+                cost = cost_cand
+                lam = max(lam * 0.3, 1e-14)
+                accepted = True
+                break
+            lam = min(lam * 5.0, 1e12)
+        if not accepted:
+            break
+    # Final minimum-norm Gauss-Newton polish steps for full 64-bit accuracy.
+    for _ in range(10):
+        r, jac = prob.residual_and_jacobian(theta)
+        if float(np.max(np.abs(r))) < 1e-15:
+            break
+        step, _, _, _ = np.linalg.lstsq(jac, -r, rcond=1e-14)
+        cand = theta + step
+        r_cand = prob.residual_only(cand)
+        if float(r_cand @ r_cand) < float(r @ r):
+            theta = cand
+        else:
+            break
+    return theta, float(np.max(np.abs(prob.residual_only(theta))))
+
+
+def _random_theta(prob, rng):
+    """Draw a deterministic seeded initial parameter vector for prob."""
+    theta = np.zeros(prob.n_params)
+    avg_w = DOMAIN_VOL[prob.domain] / prob.total_nodes
+    theta[:prob.n_orbits] = np.sqrt(avg_w * rng.uniform(0.5, 1.5, size=prob.n_orbits))
+    for sl in prob.coord_slices:
+        n_p = sl.stop - sl.start
+        if n_p > 0:
+            theta[sl] = rng.normal(0.0, 1.1, size=n_p)
+    return prob.nnls_init_weights(theta)
+
+
+def _enumerate_interior_structures(domain, m_eqs, rank_fixed, max_extra_nodes):
+    """Enumerate interior orbit-kind lists sorted by (total interior nodes, orbit count)."""
+    is_box = domain in ("square", "cube")
+    dim = DOMAIN_DIM[domain]
+    meta = BOX_ORBIT_META[dim] if is_box else SIMPLEX_ORBIT_META[dim]
+    kinds = list(meta.keys())
+    need_params = max(0, m_eqs - rank_fixed)
+    results = []
+
+    def backtrack(idx, cur_kinds, cur_nodes, cur_params, node_cap):
+        if idx == len(kinds):
+            if cur_params >= need_params:
+                results.append((cur_nodes, len(cur_kinds), tuple(cur_kinds)))
+            return
+        kind = kinds[idx]
+        mult, n_p = meta[kind]
+        param_gain = 1 + n_p
+        max_cnt = 1 if kind == "center" else (node_cap - cur_nodes) // mult
+        for cnt in range(max_cnt + 1):
+            new_nodes = cur_nodes + cnt * mult
+            if new_nodes > node_cap:
+                break
+            backtrack(
+                idx + 1,
+                cur_kinds + [kind] * cnt,
+                new_nodes,
+                cur_params + cnt * param_gain,
+                node_cap,
+            )
+
+    min_ratio = min(meta[k][0] / (1 + meta[k][1]) for k in kinds if k != "center")
+    base_cap = int(math.ceil(max(1, need_params) * min_ratio)) + max_extra_nodes
+    backtrack(0, [], 0, 0, base_cap)
+    results.sort(key=lambda item: (item[0], item[1], item[2]))
+    return [list(item[2]) for item in results]
+
+
+def _has_full_generic_rank(prob, rng):
+    """Check whether the moment Jacobian has full row rank at a generic interior point."""
+    if prob.n_params < prob.m:
+        return False
+    theta = np.zeros(prob.n_params)
+    theta[:prob.n_orbits] = rng.uniform(0.5, 1.5, size=prob.n_orbits)
+    for sl in prob.coord_slices:
+        n_p = sl.stop - sl.start
+        if n_p > 0:
+            theta[sl] = rng.normal(0.0, 0.8, size=n_p)
+    _, jac = prob.residual_and_jacobian(theta)
+    svals = np.linalg.svd(jac, compute_uv=False)
+    if len(svals) < prob.m:
+        return False
+    return float(svals[prob.m - 1]) > 1e-10 * max(1.0, float(svals[0]))
+
+
+def _validate_candidate(domain, degree, nodes, weights, expected_n):
+    """Check monomial residual, positivity, boundary presence, and node separation."""
+    if len(weights) != expected_n:
+        return False, float("inf")
+    if float(np.min(weights)) < MIN_WEIGHT:
+        return False, float("inf")
+    marg = boundary_margin(domain, nodes)
+    if marg < -1e-12 or marg > 1e-12:
+        return False, float("inf")
+    if min_pair_distance(nodes) < MIN_PAIR_DIST:
+        return False, float("inf")
+    res = monomial_residual(domain, degree, nodes, weights)
+    if res > RES_ACCEPT:
+        return False, res
+    return True, res
+
+
+def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=16, max_structures=400):
+    """Search minimal interior orbit structures with fixed boundary orbits for a verified PI rule."""
+    rng = np.random.default_rng(seed)
+    dummy = CollocatedProblem(domain, degree, fixed_orbits, [])
+    if dummy.fixed_vals.shape[1] > 0:
+        rank_fixed = int(np.linalg.matrix_rank(dummy.fixed_vals, tol=1e-10))
+    else:
+        rank_fixed = 0
+    structures = _enumerate_interior_structures(domain, dummy.m, rank_fixed, max_extra)
+    best = None
+    best_nodes_count = None
+    tried = 0
+    for free_kinds in structures:
+        prob = CollocatedProblem(domain, degree, fixed_orbits, free_kinds)
+        if best_nodes_count is not None and prob.total_nodes >= best_nodes_count:
+            break
+        if not _has_full_generic_rank(prob, rng):
+            continue
+        tried += 1
+        if tried > max_structures:
+            break
+        n_tries = 1 if prob.n_params == prob.n_orbits else starts
+        for _ in range(n_tries):
+            theta0 = _random_theta(prob, rng)
+            theta, inv_res = _lm_solve(prob, theta0)
+            if inv_res > 1e-12:
+                continue
+            nodes, weights = prob.expand_rule(theta)
+            ok, mono_res = _validate_candidate(domain, degree, nodes, weights, prob.total_nodes)
+            if ok:
+                best = {
+                    "nodes": nodes,
+                    "weights": weights,
+                    "residual": mono_res,
+                    "free_kinds": free_kinds,
+                }
+                best_nodes_count = prob.total_nodes
+                break
+    return best
+
+
+def find_compact_tetra_face_rule(face_degree, facet_kind, seed=0, starts=24):
+    """Find an S3-symmetric triangle rule of degree face_degree minimizing tetrahedron boundary nodes."""
+    if face_degree <= 2:
+        # Three edge midpoints are exact for degree 2 on the triangle and lift to 6 edge midpoints on the tetrahedron.
+        return np.array([[0.5, 0.5, 0.0], [0.5, 0.0, 0.5], [0.0, 0.5, 0.5]], dtype=float)
+    # Prefer shared boundary nodes on the triangle face so the 4 tetrahedron faces share vertices and edges.
+    if facet_kind == "sbp-lgl":
+        fixed_edge = build_triangle_boundary_orbits(face_degree, "lgl")
+        sol = solve_collocated("triangle", face_degree, fixed_edge, seed=seed, starts=starts, max_extra=12)
+        if sol is None:
+            fixed_edge = build_triangle_boundary_orbits(face_degree, "sbp-lgl")
+            sol = solve_collocated("triangle", face_degree, fixed_edge, seed=seed + 17, starts=starts, max_extra=18)
+    else:
+        fixed_edge = build_triangle_boundary_orbits(face_degree, "sbp-lg")
+        sol = solve_collocated("triangle", face_degree, fixed_edge, seed=seed, starts=starts, max_extra=18)
+    if sol is None:
+        raise RuntimeError("failed to construct degree-%d triangle face rule" % face_degree)
+    xy = sol["nodes"]
+    bary = np.column_stack([1.0 - xy.sum(axis=1), xy])
+    return bary
+
+
+# ---------------------------------------------------------------- rule packaging
+
+def make_rule_id(domain, degree, points):
+    """Format canonical Cubature Atlas rule id."""
+    return "CA-%s-%02d-%d-PI-%s" % (DOMAIN_SYM[domain], degree, points, FAMILY_TAG)
+
+
+def build_rule_record(domain, degree, nodes, weights, method, seed, command):
+    """Assemble an Atlas rule dictionary ready for dumps_rule."""
+    n_pts = len(weights)
+    rid = make_rule_id(domain, degree, n_pts)
+    res = monomial_residual(domain, degree, nodes, weights)
+    if domain in ("interval", "square", "cube"):
+        clean_nodes = [_clean_box_row(row) for row in nodes]
+    else:
+        clean_nodes = [_clean_simplex_row(row) for row in nodes]
+    return {
+        "id": rid,
+        "family": FAMILY_ID,
+        "domain": domain,
+        "dimension": DOMAIN_DIM[domain],
+        "degree": int(degree),
+        "points": int(n_pts),
+        "quality": "PI",
+        "origin": "found",
+        "method": method,
+        "author": AUTHOR_NAME,
+        "reproduce": {
+            "script": SCRIPT_REL,
+            "seed": seed,
+            "command": command,
+        },
+        "status": "proposed",
+        "residual_reported": float(res),
+        "nodes": clean_nodes,
+        "weights": [float(w) for w in weights],
+    }
+
+
+def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
+    """Format reproducible CLI invocation for a searched boundary-collocated rule."""
+    cmd = "python %s %s --degree %d --facet %s --seed %d --starts %d" % (
+        SCRIPT_REL,
+        domain,
+        degree,
+        facet,
+        seed,
+        starts,
+    )
+    if max_extra != 16:
+        cmd += " --max-extra %d" % max_extra
+    return cmd + " --out results"
+
+
+def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, max_extra=16):
+    """Generate a single boundary-collocated PI rule record for (domain, degree)."""
+    if domain == "interval":
+        if degree % 2 == 0:
+            raise ValueError("interval Gauss-Lobatto rules have odd degree 2m - 3")
+        m = (degree + 3) // 2
+        x, w = gauss_lobatto_1d(m)
+        nodes = x[:, None]
+        method = "%d-point Gauss-Lobatto quadrature rule on [-1, 1] (boundary nodes at -1 and 1)" % m
+        cmd = "python %s interval --degree %d --out results" % (SCRIPT_REL, degree)
+        return build_rule_record(domain, degree, nodes, w, method, None, cmd)
+
+    if domain == "square":
+        if degree % 2 == 0:
+            raise ValueError("full-symmetry square rules have odd degree")
+        if tensor:
+            m = (degree + 3) // 2
+            x1d, w1d = gauss_lobatto_1d(m)
+            pts = np.array(list(itertools.product(x1d, x1d)), dtype=float)
+            wts = np.array([a * b for a, b in itertools.product(w1d, w1d)], dtype=float)
+            method = "%dx%d tensor-product Gauss-Lobatto rule on [-1, 1]^2" % (m, m)
+            cmd = "python %s square --degree %d --tensor --out results" % (SCRIPT_REL, degree)
+            return build_rule_record(domain, degree, pts, wts, method, None, cmd)
+        fixed = build_square_boundary_orbits(degree, facet)
+        sol = solve_collocated("square", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
+        if sol is None:
+            raise RuntimeError("no square rule found for degree %d (facet=%s)" % (degree, facet))
+        method = (
+            "Full-symmetry boundary-collocated PI rule on [-1, 1]^2 with fixed %s edge nodes "
+            "and %d interior orbits solved by Levenberg-Marquardt"
+            % (facet.upper(), len(sol["free_kinds"]))
+        )
+        cmd = _format_search_cmd("square", degree, facet, seed, starts, max_extra)
+        return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
+
+    if domain == "cube":
+        if degree % 2 == 0:
+            raise ValueError("full-symmetry cube rules have odd degree")
+        if tensor:
+            m = (degree + 3) // 2
+            x1d, w1d = gauss_lobatto_1d(m)
+            pts = np.array(list(itertools.product(x1d, x1d, x1d)), dtype=float)
+            wts = np.array([a * b * c for a, b, c in itertools.product(w1d, w1d, w1d)], dtype=float)
+            method = "%dx%dx%d tensor-product Gauss-Lobatto rule on [-1, 1]^3" % (m, m, m)
+            cmd = "python %s cube --degree %d --tensor --out results" % (SCRIPT_REL, degree)
+            return build_rule_record(domain, degree, pts, wts, method, None, cmd)
+        if facet == "face":
+            face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts, max_extra=max_extra)
+            fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_rec["nodes"])
+        else:
+            fixed = build_cube_boundary_orbits(degree, facet)
+        sol = solve_collocated("cube", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
+        if sol is None:
+            raise RuntimeError("no cube rule found for degree %d (facet=%s)" % (degree, facet))
+        method = (
+            "Full-symmetry boundary-collocated PI rule on [-1, 1]^3 with fixed %s face nodes "
+            "and %d interior orbits solved by Levenberg-Marquardt"
+            % (facet.upper(), len(sol["free_kinds"]))
+        )
+        cmd = _format_search_cmd("cube", degree, facet, seed, starts, max_extra)
+        return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
+
+    if domain == "triangle":
+        fixed = build_triangle_boundary_orbits(degree, facet)
+        sol = solve_collocated("triangle", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
+        if sol is None:
+            raise RuntimeError("no triangle rule found for degree %d (facet=%s)" % (degree, facet))
+        p = (degree + 1) // 2
+        method = (
+            "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the triangle with fixed %s "
+            "edge nodes (facet degree >= %d) and %d interior orbits solved by Levenberg-Marquardt"
+            % (facet.upper(), 2 * p if facet.startswith("sbp") else degree, len(sol["free_kinds"]))
+        )
+        cmd = _format_search_cmd("triangle", degree, facet, seed, starts, max_extra)
+        return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
+
+    if domain == "tetra":
+        p = (degree + 1) // 2
+        face_degree = 2 * p
+        face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
+        fixed = build_tetra_boundary_orbits_from_face(face_bary)
+        sol = solve_collocated("tetra", degree, fixed, seed=seed + 101, starts=starts, max_extra=max_extra)
+        if sol is None:
+            raise RuntimeError("no tetra rule found for degree %d (facet=%s)" % (degree, facet))
+        method = (
+            "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed "
+            "degree-%d %s face nodes and %d interior orbits solved by Levenberg-Marquardt"
+            % (face_degree, facet.upper(), len(sol["free_kinds"]))
+        )
+        cmd = _format_search_cmd("tetra", degree, facet, seed, starts, max_extra)
+        return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
+
+    raise ValueError("unknown domain: %s" % domain)
+
+
+def parse_args(argv=None):
+    """Parse CLI arguments."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("domain", choices=("interval", "square", "cube", "triangle", "tetra"))
+    parser.add_argument("--degree", type=int, required=True, help="target polynomial degree")
+    parser.add_argument(
+        "--facet",
+        default=None,
+        choices=("lgl", "lg", "sbp-lgl", "sbp-lg", "face"),
+        help="boundary facet node configuration",
+    )
+    parser.add_argument("--tensor", action="store_true", help="construct tensor-product Gauss-Lobatto rule on square/cube")
+    parser.add_argument("--seed", type=int, default=0, help="random seed for interior orbit search")
+    parser.add_argument("--starts", type=int, default=24, help="random starts per interior orbit structure")
+    parser.add_argument("--max-extra", type=int, default=16, help="extra interior node cap above parameter-count estimate")
+    parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    facet = args.facet
+    if facet is None:
+        if args.domain in ("triangle", "tetra"):
+            facet = "sbp-lgl"
+        else:
+            facet = "lgl"
+    rule = generate_rule(
+        args.domain,
+        args.degree,
+        facet=facet,
+        tensor=args.tensor,
+        seed=args.seed,
+        starts=args.starts,
+        max_extra=args.max_extra,
+    )
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / (rule["id"] + ".json")
+    out_path.write_text(dumps_rule(rule), encoding="utf8", newline="\n")
+    print(
+        "%s: degree=%d points=%d res=%.2e -> %s"
+        % (rule["id"], rule["degree"], rule["points"], rule["residual_reported"], out_path)
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

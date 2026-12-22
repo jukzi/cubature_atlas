@@ -124,6 +124,46 @@ class BuildAtlasTests(unittest.TestCase):
             self.assertEqual(len(errors), 1, errors)
             self.assertIn("requires full symmetry", errors[0])
 
+    def test_boundary_collocated_requires_full_symmetry_and_boundary_node(self):
+        # Strictly interior fully symmetric rule must be rejected by boundary_collocated.
+        interior_rule = dict(
+            id="CA-C2-01-1-PI-SBP", family="boundary_collocated", domain="square", dimension=2,
+            degree=1, points=1, quality="PI", symmetry="full", status="proven",
+            nodes=[[0.0, 0.0]], weights=[4.0], _path="CA-C2-01-1-PI-SBP.json",
+        )
+        errs_int = build_atlas._check_rule_data(
+            "boundary_collocated", "SBP", "PI", "square", interior_rule, "CA-C2-01-1-PI-SBP.json"
+        )
+        self.assertEqual(len(errs_int), 1, errs_int)
+        self.assertIn("domain boundary", errs_int[0])
+
+        # Boundary rule lacking full symmetry must be rejected (in both full and numerical-only modes).
+        asym_rule = dict(
+            id="CA-C2-01-2-PI-SBP", family="boundary_collocated", domain="square", dimension=2,
+            degree=1, points=2, quality="PI", symmetry="central", status="proven",
+            nodes=[[-1.0, 0.0], [1.0, 0.0]], weights=[2.0, 2.0], _path="CA-C2-01-2-PI-SBP.json",
+        )
+        for req_proof in (True, False):
+            errs_asym = build_atlas._check_rule_data(
+                "boundary_collocated", "SBP", "PI", "square", asym_rule, "CA-C2-01-2-PI-SBP.json",
+                require_proof=req_proof,
+            )
+            self.assertTrue(any("requires full symmetry" in e for e in errs_asym), errs_asym)
+
+        # Fully symmetric rule with boundary nodes passes cleanly.
+        valid_rule = dict(
+            id="CA-C2-01-4-PI-SBP", family="boundary_collocated", domain="square", dimension=2,
+            degree=1, points=4, quality="PI", symmetry="full", status="proven",
+            nodes=[[-1.0, -1.0], [-1.0, 1.0], [1.0, -1.0], [1.0, 1.0]], weights=[1.0, 1.0, 1.0, 1.0],
+            _path="CA-C2-01-4-PI-SBP.json",
+        )
+        self.assertEqual(
+            build_atlas._check_rule_data(
+                "boundary_collocated", "SBP", "PI", "square", valid_rule, "CA-C2-01-4-PI-SBP.json"
+            ),
+            [],
+        )
+
     def test_symmetry_keys_of_the_domains(self):
         import atlas_symmetry
         rule = {"domain": "square", "nodes": [[0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5], [0.5, -0.5], [0.2, 0.7], [-0.7, 0.2], [-0.2, -0.7], [0.7, -0.2]],
@@ -152,7 +192,7 @@ class BuildAtlasTests(unittest.TestCase):
                 if not os.path.isdir(ddir):
                     continue
                 for fn in sorted(os.listdir(ddir)):
-                    if fn.endswith(".json"):
+                    if fn.endswith(".json") and os.path.exists(os.path.join(ddir, fn[:-5] + ".proof")):
                         only.add(os.path.abspath(os.path.join(ddir, fn)))
                         break
                 if len(only) >= 6:
