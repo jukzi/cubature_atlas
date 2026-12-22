@@ -38,6 +38,8 @@ Each family is one directory under `rules/`. The family name, including its tran
 | `boundary_collocated` | `own` | Fully symmetric positive-interior rules with prescribed boundary-collocated facet quadrature nodes (Gauss–Lobatto and diagonal-E SBP rules across all five domains, made by `code/sbp_collocated.py`) |
 | `minimal_pointcount_for_degree_n_PI` | `pi` | Smallest rules of the atlas's own search: positive weights, nodes in the closed domain |
 | `minimal_pointcount_for_degree_n_PO` | `po` | Positive weights, at least one node genuinely outside the domain |
+| `minimal_pointcount_for_degree_n_NI` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and all nodes in the closed domain (`MPCNI`, made by `code/neg_weight_search.py`) |
+| `minimal_pointcount_for_degree_n_NO` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and at least one node genuinely outside the domain (`MPCNO`, made by `code/neg_weight_search.py`) |
 | `albrecht_collatz_1958` | `literature` | Positive fully symmetric degree-3 triangle rule (6 nodes), reproduced from Albrecht–Collatz (1958) |
 | `witherden_vincent_2015` | `literature` | Fully symmetric triangle rules (reproduced for comparison) |
 | `jaskowiec_sukumar_2020` | `literature` | Fully symmetric tetrahedron rules (reproduced for comparison) |
@@ -58,7 +60,7 @@ Each family is one directory under `rules/`. The family name, including its tran
 | `papanicolopulos_2015` | `literature` | Eight fully symmetric PI triangle rules (degrees 7, 10, 11, 12, 13) from Papanicolopulos (2015), made by `code/import_taylor_papanicolopulos.py` |
 | `papanicolopulos_2016` | `literature` | Thirteen symmetric PI triangle rules (four fully symmetric of degrees 21–24 and nine rotationally symmetric of degrees 17–25) from Papanicolopulos (2016), made by `code/import_taylor_papanicolopulos.py` |
 
-Quality codes, as used by Cools' encyclopaedia: **PI** = positive weights, all nodes inside (the boundary counts as inside); **PO** = positive weights, some node outside; **NI** / **NO** = some negative weight, nodes inside / outside. Families for rules with negative weights would be named `minimal_pointcount_for_degree_n_NI` and `minimal_pointcount_for_degree_n_NO`.
+Quality codes, as used by Cools' encyclopaedia: **PI** = positive weights, all nodes inside (the boundary counts as inside); **PO** = positive weights, some node outside; **NI** / **NO** = some negative weight, nodes inside / outside. The atlas families for rules with negative weights are `minimal_pointcount_for_degree_n_NI` (`MPCNI`) and `minimal_pointcount_for_degree_n_NO` (`MPCNO`), both verified with strict `NI`/`NO` interval quality proofs in `tools/verify_rigorous.py`.
 
 The build computes the quality from the numbers and rejects a file whose stored quality is wrong. Example: the PO search had returned a degree-30 square rule with 166 nodes whose nodes all lie inside. That makes it a PI rule, so it now lives in the PI family, one node below the 167-node rule. Both are proven with interval arithmetic.
 

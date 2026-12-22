@@ -3189,9 +3189,11 @@ def _krawczyk(par, n, exact, tries):
 
 
 def quality_over_box(par, u0, ru):
-    """Rigorous quality of all rules in the box u0 +- ru: (positive weights, all nodes inside, some node outside)."""
+    """Rigorous quality of all rules in the box u0 +- ru: (all weights positive, some weight negative, all nodes inside, some node outside)."""
     w0, wr, c0, cr = par.points(u0, ru)
     pos = bool(np.all(dn(w0 - wr) > 0))
+    w_hi = np.where(wr > 0, up(w0 + wr), w0)
+    neg = bool(np.any(w_hi < 0))
     # fixed coordinates (radius 0) are exact constants and must not be widened
     lo = np.where(cr > 0, dn(c0 - cr), c0)
     hi = np.where(cr > 0, up(c0 + cr), c0)
@@ -3231,7 +3233,7 @@ def quality_over_box(par, u0, ru):
                         v = float(up(v + (cf * uhi[k] if cf > 0 else cf * ulo[k])))
                     if v < 0:
                         outside = True
-    return pos, inside, outside
+    return pos, neg, inside, outside
 
 
 # ---------------------------------------------------------------- part 1: stored numbers
@@ -3374,12 +3376,13 @@ def prove(dom, n, X, W, Xq, zero_tol):
         k["equations"] = M
         k["unknowns"] = q
         if k["proved"]:
-            pos, ins, outs = quality_over_box(par, par.u0, k["ru"])
+            pos, neg, ins, outs = quality_over_box(par, par.u0, k["ru"])
             k["dist"] = float(up(float(np.max(k["ru"])) + dev + shift))
             k["pos"] = pos
+            k["neg"] = neg
             k["inside"] = ins
             k["outside"] = outs
-            k["quality_proved"] = ("P" if pos else "?") + ("I" if ins else ("O" if outs else "?"))
+            k["quality_proved"] = ("P" if pos else ("N" if neg else "?")) + ("I" if ins else ("O" if outs else "?"))
             del k["ru"]
             res = k
             break
@@ -3424,11 +3427,12 @@ def newton_cotes_proof(n, Xq, Wq):
     stored = dict(res_bound=bound, res_ok=bound <= RES_TOL, margin_exact=float(margin),
                   minw_exact=float(minimum), quality_exact=quality)
     positive = min(witness) > 0
-    exact_quality = "PI" if positive else "NI"
+    negative = min(witness) < 0
+    exact_quality = "PI" if positive else ("NI" if negative else "?I")
     if distance > Fraction(1, 10**48) or quality != exact_quality:
         return stored, dict(proved=False, mode="rational-grid", reason="stored rule differs from fixed grid witness")
     return stored, dict(proved=True, mode="rational-grid", dist=frac_hi(distance),
-                        pos=positive, inside=True, outside=False, quality_proved=exact_quality)
+                        pos=positive, neg=negative, inside=True, outside=False, quality_proved=exact_quality)
 
 
 def check_rule(path):
@@ -3490,9 +3494,18 @@ def verdict(res):
     """Part 1 passes if the residual bound holds and the exact quality agrees; part 2 if the stored quality is proven."""
     st = res["stored"]
     q = res["quality"] or ""
-    ok1 = st["res_ok"] and (st["quality_exact"] == q or (q == "PI" and st["quality_exact"] == "PO" and st["margin_exact"] >= -1e-12))
+    ok1 = st["res_ok"] and (
+        st["quality_exact"] == q
+        or (len(q) == 2 and q[1] == "I" and st["quality_exact"] == q[0] + "O" and st["margin_exact"] >= -1e-12)
+    )
     ex = res["exist"]
-    ok2 = bool(ex.get("proved")) and (q[:1] != "P" or ex.get("pos")) and (q[1:] != "I" or ex.get("inside")) and (q[1:] != "O" or ex.get("outside"))
+    ok2 = (
+        bool(ex.get("proved"))
+        and (q[:1] != "P" or ex.get("pos"))
+        and (q[:1] != "N" or ex.get("neg"))
+        and (q[1:] != "I" or ex.get("inside"))
+        and (q[1:] != "O" or ex.get("outside"))
+    )
     return ok1, ok2
 
 

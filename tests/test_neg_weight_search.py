@@ -1,0 +1,113 @@
+"""Unit tests for code/neg_weight_search.py."""
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "code"))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+import build_atlas
+import neg_weight_search as nws
+import verify_rigorous as vr
+from rule_io import load_rule
+
+
+class NegWeightSearchTests(unittest.TestCase):
+    def test_orbit_catalogs_cover_all_domains_and_symmetries(self):
+        for dom, syms in nws.DEFAULT_SYMMETRIES.items():
+            for sym in syms:
+                group, sym_basis = nws.build_basis_and_group(dom, 3, sym)
+                catalog = nws.orbit_catalog(dom, sym, group)
+                self.assertGreaterEqual(len(catalog), 1)
+                self.assertGreater(sym_basis.num_basis, 0)
+
+    def test_tetra_deg3_five_point_ni_search_and_deterministic_replay(self):
+        with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+            rc1 = nws.main([
+                "--domain", "tetra",
+                "--degree", "3",
+                "--points", "5",
+                "--quality", "NI",
+                "--symmetry", "full",
+                "--seed", "0",
+                "--starts", "5",
+                "--out", tmp1,
+                "--quiet",
+            ])
+            self.assertEqual(rc1, 0)
+            out_path = Path(tmp1) / "CA-T3-03-5-NI-MPCNI.json"
+            self.assertTrue(out_path.exists())
+            rule = load_rule(out_path)
+            self.assertEqual(rule["quality"], "NI")
+            self.assertEqual(rule["symmetry"], "full")
+            self.assertEqual(rule["family"], "minimal_pointcount_for_degree_n_NI")
+            self.assertIn("reproduce", rule)
+            self.assertEqual(rule["reproduce"]["script"], "code/neg_weight_search.py")
+            self.assertEqual(rule["reproduce"]["seed"], 0)
+            self.assertLess(min(rule["weights"]), -0.1)
+
+            # Rigorous interval proof must succeed with quality_proved == "NI".
+            proof = vr.check_rule(str(out_path))
+            ok1, ok2 = vr.verdict(proof)
+            self.assertTrue(ok1)
+            self.assertTrue(ok2)
+            self.assertEqual(proof["exist"]["quality_proved"], "NI")
+
+            # Single-start replay produces bitwise-identical nodes and weights.
+            rc2 = nws.main([
+                "--domain", "tetra",
+                "--degree", "3",
+                "--points", "5",
+                "--quality", "NI",
+                "--symmetry", "full",
+                "--seed", "0",
+                "--starts", "5",
+                "--structure-index", "0",
+                "--start-index", "0",
+                "--out", tmp2,
+                "--quiet",
+            ])
+            self.assertEqual(rc2, 0)
+            rule2 = load_rule(Path(tmp2) / "CA-T3-03-5-NI-MPCNI.json")
+            self.assertEqual(rule["nodes"], rule2["nodes"])
+            self.assertEqual(rule["weights"], rule2["weights"])
+
+    def test_no_rule_search_and_rigorous_proof(self):
+        # Square degree 3 with 5 points (central symmetry: origin + two antipodal pairs)
+        # has 4 even-degree moment equations and 7 unknowns, readily yielding a well-conditioned
+        # NO rule with a negative weight and an exterior pair.
+        with tempfile.TemporaryDirectory() as tmp:
+            rc = nws.main([
+                "--domain", "square",
+                "--degree", "3",
+                "--points", "5",
+                "--quality", "NO",
+                "--symmetry", "central",
+                "--seed", "0",
+                "--starts", "15",
+                "--bound", "0.8",
+                "--out", tmp,
+                "--quiet",
+            ])
+            self.assertEqual(rc, 0)
+            out_path = Path(tmp) / "CA-C2-03-5-NO-MPCNO.json"
+            self.assertTrue(out_path.exists())
+            rule = load_rule(out_path)
+            self.assertEqual(rule["quality"], "NO")
+            self.assertEqual(rule["family"], "minimal_pointcount_for_degree_n_NO")
+            self.assertLess(min(rule["weights"]), 0.0)
+            self.assertLess(build_atlas.margin("square", rule["nodes"]), -1e-3)
+            proof = vr.check_rule(str(out_path))
+            ok1, ok2 = vr.verdict(proof)
+            self.assertTrue(ok1)
+            self.assertTrue(ok2)
+            self.assertEqual(proof["exist"]["quality_proved"], "NO")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -229,6 +229,76 @@ class BuildAtlasTests(unittest.TestCase):
         errs = build_atlas._check_rule_data(fam["id"], fam.get("tag"), fam.get("quality"), "interval", r_bad, os.path.basename(path), require_proof=False)
         self.assertTrue(any("moment residual" in e for e in errs))
 
+    def test_ni_and_no_family_quality_and_proof_matching(self):
+        import json
+        ni_rule = {
+            "id": "CA-T3-03-5-NI-MPCNI",
+            "family": "minimal_pointcount_for_degree_n_NI",
+            "domain": "tetra",
+            "dimension": 3,
+            "degree": 3,
+            "points": 5,
+            "quality": "NI",
+            "symmetry": "full",
+            "status": "proven",
+            "nodes": [
+                [0.25, 0.25, 0.25],
+                [0.5, 1.0 / 6.0, 1.0 / 6.0],
+                [1.0 / 6.0, 0.5, 1.0 / 6.0],
+                [1.0 / 6.0, 1.0 / 6.0, 0.5],
+                [1.0 / 6.0, 1.0 / 6.0, 1.0 / 6.0],
+            ],
+            "weights": [-2.0 / 15.0, 3.0 / 40.0, 3.0 / 40.0, 3.0 / 40.0, 3.0 / 40.0],
+            "_path": "CA-T3-03-5-NI-MPCNI.json",
+        }
+        errs = build_atlas._check_rule_data(
+            "minimal_pointcount_for_degree_n_NI", "MPCNI", "NI", "tetra",
+            dict(ni_rule), "CA-T3-03-5-NI-MPCNI.json",
+        )
+        self.assertEqual(errs, [])
+        # Putting an NI rule into an NO family must be rejected.
+        wrong_fam = dict(ni_rule, family="minimal_pointcount_for_degree_n_NO", id="CA-T3-03-5-NI-MPCNO")
+        errs_wrong = build_atlas._check_rule_data(
+            "minimal_pointcount_for_degree_n_NO", "MPCNO", "NO", "tetra",
+            wrong_fam, "CA-T3-03-5-NI-MPCNO.json",
+        )
+        self.assertTrue(any("holds NO rules, this rule is NI" in e for e in errs_wrong))
+
+        # attach_interval_proofs accepts matching NI proof and rejects unproved ?I quality.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "CA-T3-03-5-NI-MPCNI.json")
+            raw = json.dumps({
+                "id": "CA-T3-03-5-NI-MPCNI",
+                "domain": "tetra",
+                "dimension": 3,
+                "degree": 3,
+                "quality": "NI",
+                "nodes": [list(p) + [w] for p, w in zip(ni_rule["nodes"], ni_rule["weights"])],
+            })
+            with open(path, "w", encoding="utf8") as fh:
+                fh.write(raw)
+            sha_val = build_atlas.content_sha(raw)
+            for proved_q, expect_err in (("NI", False), ("?I", True)):
+                proof = {
+                    "sha": sha_val,
+                    "ok_stored": True,
+                    "ok_exist": True,
+                    "stored": {"res_bound": 1e-14, "margin_exact": 1.0 / 6.0, "minw_exact": -2.0 / 15.0},
+                    "exist": {"quality_proved": proved_q, "dist": 1e-15, "mode": "sym24"},
+                }
+                with open(os.path.splitext(path)[0] + ".proof", "w", encoding="utf8") as fh:
+                    json.dump(proof, fh)
+                r, _ = build_atlas._load_and_check_rule(
+                    ("minimal_pointcount_for_degree_n_NI", "MPCNI", "NI", "tetra",
+                     "CA-T3-03-5-NI-MPCNI.json", path, False)
+                )
+                build_atlas.errors.clear()
+                build_atlas.attach_interval_proofs([{"rules": [r]}], for_site=True)
+                if expect_err:
+                    self.assertTrue(any("does not prove the stored quality NI" in e for e in build_atlas.errors))
+                else:
+                    self.assertEqual(build_atlas.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
