@@ -225,7 +225,154 @@ def compute_scaled_nullspace(sym_basis, orbits, params):
     else:
         rank = int(np.count_nonzero(diag > diag[0] * 1e-10))
     null_basis = q_mat[:, rank:]
-    return scale, null_basis, slices, reps
+    return scale, null_basis, slices, reps, j_scaled
+
+
+def domain_center(domain):
+    """Centroid of the reference domain."""
+    if domain == "triangle":
+        return np.array([1.0 / 3.0, 1.0 / 3.0], dtype=float)
+    if domain == "tetra":
+        return np.array([0.25, 0.25, 0.25], dtype=float)
+    if domain == "square":
+        return np.zeros(2, dtype=float)
+    if domain == "cube":
+        return np.zeros(3, dtype=float)
+    raise ValueError(f"Unsupported domain: {domain}")
+
+
+def _bary_to_cart(bary):
+    """Convert barycentric coordinates [b0, b1, ...] to reference simplex Cartesian coords."""
+    return np.asarray(bary[1:], dtype=float)
+
+
+def project_orbit_demotions(domain, point, orbit_size, group_transforms):
+    """Return candidate (label, target_point, new_size, origin, basis) demotions onto higher-symmetry strata."""
+    raw_targets = []
+    if domain == "triangle" and orbit_size == 6:
+        bary = np.array([1.0 - point[0] - point[1], point[0], point[1]], dtype=float)
+        for i, j in ((0, 1), (0, 2), (1, 2)):
+            b_new = bary.copy()
+            avg = 0.5 * (b_new[i] + b_new[j])
+            b_new[i] = avg
+            b_new[j] = avg
+            raw_targets.append(("demote-3", _bary_to_cart(b_new)))
+    elif domain == "square" and orbit_size == 8:
+        ax = abs(float(point[0]))
+        ay = abs(float(point[1]))
+        if ax <= ay:
+            raw_targets.append(("demote-4a", np.array([0.0, point[1]], dtype=float)))
+        else:
+            raw_targets.append(("demote-4a", np.array([point[0], 0.0], dtype=float)))
+        avg = 0.5 * (ax + ay)
+        sx = 1.0 if point[0] >= 0.0 else -1.0
+        sy = 1.0 if point[1] >= 0.0 else -1.0
+        raw_targets.append(("demote-4d", np.array([sx * avg, sy * avg], dtype=float)))
+    elif domain == "tetra" and orbit_size in (12, 24):
+        bary = np.array([1.0 - float(np.sum(point)), point[0], point[1], point[2]], dtype=float)
+        ord_idx = np.argsort(bary)
+        if orbit_size == 24:
+            for k in (0, 1, 2):
+                b_new = bary.copy()
+                avg = 0.5 * (b_new[ord_idx[k]] + b_new[ord_idx[k + 1]])
+                b_new[ord_idx[k]] = avg
+                b_new[ord_idx[k + 1]] = avg
+                raw_targets.append(("demote-12", _bary_to_cart(b_new)))
+            b_pair = bary.copy()
+            lo_avg = 0.5 * (b_pair[ord_idx[0]] + b_pair[ord_idx[1]])
+            hi_avg = 0.5 * (b_pair[ord_idx[2]] + b_pair[ord_idx[3]])
+            b_pair[ord_idx[0]] = lo_avg
+            b_pair[ord_idx[1]] = lo_avg
+            b_pair[ord_idx[2]] = hi_avg
+            b_pair[ord_idx[3]] = hi_avg
+            raw_targets.append(("demote-6", _bary_to_cart(b_pair)))
+            for triple in ((0, 1, 2), (1, 2, 3)):
+                b_tri = bary.copy()
+                tri_avg = float(np.mean(b_tri[ord_idx[list(triple)]]))
+                for pos in triple:
+                    b_tri[ord_idx[pos]] = tri_avg
+                raw_targets.append(("demote-4", _bary_to_cart(b_tri)))
+        else:
+            # 12-orbit has one equal pair and two distinct barycentric coordinates.
+            diffs = [abs(bary[ord_idx[k + 1]] - bary[ord_idx[k]]) for k in (0, 1, 2)]
+            eq_pos = int(np.argmin(diffs))
+            eq_indices = [ord_idx[eq_pos], ord_idx[eq_pos + 1]]
+            other = [ord_idx[k] for k in range(4) if k not in (eq_pos, eq_pos + 1)]
+            b_pair = bary.copy()
+            oth_avg = 0.5 * (b_pair[other[0]] + b_pair[other[1]])
+            b_pair[other[0]] = oth_avg
+            b_pair[other[1]] = oth_avg
+            raw_targets.append(("demote-6", _bary_to_cart(b_pair)))
+            for oth in other:
+                b_tri = bary.copy()
+                tri_idx = eq_indices + [oth]
+                tri_avg = float(np.mean(b_tri[tri_idx]))
+                for pos in tri_idx:
+                    b_tri[pos] = tri_avg
+                raw_targets.append(("demote-4", _bary_to_cart(b_tri)))
+    elif domain == "cube" and orbit_size in (24, 48):
+        abs_p = np.abs(point)
+        signs = np.where(point >= 0.0, 1.0, -1.0)
+        ord_idx = np.argsort(abs_p)
+        if orbit_size == 48:
+            p_plane = point.copy()
+            p_plane[ord_idx[0]] = 0.0
+            raw_targets.append(("demote-24p", p_plane))
+            for k in (0, 1):
+                p_diag = point.copy()
+                avg = 0.5 * (abs_p[ord_idx[k]] + abs_p[ord_idx[k + 1]])
+                p_diag[ord_idx[k]] = signs[ord_idx[k]] * avg
+                p_diag[ord_idx[k + 1]] = signs[ord_idx[k + 1]] * avg
+                raw_targets.append(("demote-24d", p_diag))
+            p_12 = point.copy()
+            p_12[ord_idx[0]] = 0.0
+            avg12 = 0.5 * (abs_p[ord_idx[1]] + abs_p[ord_idx[2]])
+            p_12[ord_idx[1]] = signs[ord_idx[1]] * avg12
+            p_12[ord_idx[2]] = signs[ord_idx[2]] * avg12
+            raw_targets.append(("demote-12", p_12))
+            avg8 = float(np.mean(abs_p))
+            raw_targets.append(("demote-8", signs * avg8))
+            p_6 = np.zeros(3, dtype=float)
+            p_6[ord_idx[2]] = point[ord_idx[2]]
+            raw_targets.append(("demote-6", p_6))
+        else:
+            if abs_p[ord_idx[0]] < 1e-7:
+                # Coordinate-plane 24-orbit (0, u, v).
+                p_12 = np.zeros(3, dtype=float)
+                avg12 = 0.5 * (abs_p[ord_idx[1]] + abs_p[ord_idx[2]])
+                p_12[ord_idx[1]] = signs[ord_idx[1]] * avg12
+                p_12[ord_idx[2]] = signs[ord_idx[2]] * avg12
+                raw_targets.append(("demote-12", p_12))
+                p_6 = np.zeros(3, dtype=float)
+                p_6[ord_idx[2]] = point[ord_idx[2]]
+                raw_targets.append(("demote-6", p_6))
+            else:
+                # Diagonal-plane 24-orbit (u, u, v).
+                if abs(abs_p[ord_idx[0]] - abs_p[ord_idx[1]]) <= abs(abs_p[ord_idx[1]] - abs_p[ord_idx[2]]):
+                    eq_pair = (ord_idx[0], ord_idx[1])
+                    uniq = ord_idx[2]
+                else:
+                    eq_pair = (ord_idx[1], ord_idx[2])
+                    uniq = ord_idx[0]
+                p_12 = point.copy()
+                p_12[uniq] = 0.0
+                raw_targets.append(("demote-12", p_12))
+                avg8 = float(np.mean(abs_p))
+                raw_targets.append(("demote-8", signs * avg8))
+                p_6 = np.zeros(3, dtype=float)
+                p_6[uniq] = point[uniq]
+                raw_targets.append(("demote-6", p_6))
+
+    results = []
+    seen = []
+    for label, target_pt in raw_targets:
+        if any(float(np.linalg.norm(target_pt - prev)) < 1e-7 for prev in seen):
+            continue
+        new_size, origin, basis, _ = cg.compute_orbit_subspace(target_pt, group_transforms, tol=1e-6)
+        if 1 < new_size < orbit_size and basis.shape[1] >= 1:
+            seen.append(target_pt)
+            results.append((label, target_pt, new_size, origin, basis))
+    return results
 
 
 def build_reduced_trial(sym_basis, orbits, params, scale, slices, orig_reps, drop_set, dz):
@@ -264,12 +411,96 @@ def build_reduced_trial(sym_basis, orbits, params, scale, slices, orig_reps, dro
     return reduced_orbits, trial_params, score
 
 
+def _move_sort_key(order, score, nodes_saved, dof_cost, idx, tag_rank=0):
+    """Compute canonical sort key for candidate moves."""
+    if order == "linear":
+        return (score, -nodes_saved, tag_rank, idx)
+    if order == "size":
+        return (-nodes_saved, score, tag_rank, idx)
+    if order == "yield":
+        eff = float(nodes_saved) / float(max(dof_cost, 1))
+        return (score / eff, score, tag_rank, idx)
+    return (score / float(nodes_saved), score, tag_rank, idx)
+
+
+def build_demotion_trial(
+    sym_basis,
+    orbits,
+    params,
+    scale,
+    null_basis,
+    slices,
+    orig_reps,
+    idx,
+    target_pt,
+    new_size,
+    new_origin,
+    new_basis,
+):
+    """Project orbit idx onto a higher-symmetry stratum using a first-order nullspace step."""
+    old_orbit = orbits[idx]
+    c0, c1, w_idx = slices[idx]
+    old_dof = old_orbit.spatial_dof
+    new_dof = int(new_basis.shape[1])
+    dof_cost = old_dof - new_dof
+    if dof_cost <= 0 or dof_cost > null_basis.shape[1]:
+        return None
+    p_mat = old_orbit.subspace_basis.T @ new_basis
+    u_mat, _, _ = np.linalg.svd(p_mat, full_matrices=True)
+    q_perp = u_mat[:, new_dof:]
+    c_old = params[c0:c1]
+    c_target = old_orbit.subspace_basis.T @ (target_pt - old_orbit.subspace_origin)
+    rhs = q_perp.T @ (c_target - c_old)
+    a_null = (q_perp.T * scale[c0:c1][None, :]) @ null_basis[c0:c1, :]
+    coeff, _, _, _ = np.linalg.lstsq(a_null, rhs, rcond=1e-10)
+    proj_err = float(np.linalg.norm(a_null @ coeff - rhs))
+    rhs_norm = float(np.linalg.norm(rhs))
+    if rhs_norm > 1e-12 and proj_err > 1e-3 * rhs_norm:
+        dz = np.zeros(len(params), dtype=float)
+        extra_pen = 5.0 + rhs_norm / max(float(np.min(scale[c0:c1])), 0.05)
+    else:
+        dz = null_basis @ coeff
+        dz_norm = float(np.linalg.norm(dz))
+        extra_pen = 0.0
+        if dz_norm > 2.0:
+            # Keep linear penalty in score, but damp the actual starting step inside the domain.
+            extra_pen += dz_norm - 2.0
+            dz = dz * (2.0 / dz_norm)
+    reduced_orbits, _, base_score = build_reduced_trial(
+        sym_basis, orbits, params, scale, slices, orig_reps, {idx}, dz
+    )
+    c_pred = c_old + dz[c0:c1] * scale[c0:c1]
+    x_pred = old_orbit.subspace_origin + old_orbit.subspace_basis @ c_pred
+    new_coords = new_basis.T @ (x_pred - new_origin)
+    rep_pred = new_origin + new_basis @ new_coords
+    bdist_pred = point_boundary_distance(sym_basis.base_basis, rep_pred)
+    if bdist_pred < 0.0:
+        orig_bdist = max(0.05, point_boundary_distance(sym_basis.base_basis, orig_reps[idx]))
+        extra_pen += 10.0 * ((-bdist_pred) / orig_bdist)
+    frac_i = 1.0 + float(dz[w_idx])
+    if frac_i < 0.05:
+        extra_pen += 10.0 * (0.05 - frac_i)
+    w_old = float(params[w_idx]) ** 2
+    w_new = (float(old_orbit.size) / float(new_size)) * w_old * max(frac_i, 0.05)
+    demoted_orbit = cg.SymmetryOrbit(
+        size=new_size,
+        subspace_origin=new_origin,
+        subspace_basis=new_basis,
+        subspace_coords=new_coords.copy(),
+        weight_sqrt=math.sqrt(w_new),
+        initial_point=rep_pred.copy(),
+    )
+    reduced_orbits.insert(idx, demoted_orbit)
+    trial_params = cg.pack_orbit_parameters(reduced_orbits)
+    return reduced_orbits, trial_params, base_score + extra_pen
+
+
 def rank_single_deletions(sym_basis, orbits, params, order, rng, jitter=0.0):
     """Rank all feasible single-orbit removals using the scaled Jacobian nullspace."""
-    scale, null_basis, slices, reps = compute_scaled_nullspace(sym_basis, orbits, params)
+    scale, null_basis, slices, reps, j_scaled = compute_scaled_nullspace(sym_basis, orbits, params)
     null_dim = null_basis.shape[1]
     if null_dim <= 0:
-        return [], scale, null_basis, slices, reps
+        return [], scale, null_basis, slices, reps, j_scaled
     candidates = []
     for idx, orbit in enumerate(orbits):
         if orbit.num_unknowns > null_dim:
@@ -285,15 +516,119 @@ def rank_single_deletions(sym_basis, orbits, params, order, rng, jitter=0.0):
         )
         if jitter > 0.0:
             score *= float(math.exp(jitter * float(rng.normal())))
-        if order == "linear":
-            sort_key = (score, -orbit.size, idx)
-        elif order == "size":
-            sort_key = (-orbit.size, score, idx)
-        else:
-            sort_key = (score / float(orbit.size), score, idx)
-        candidates.append((sort_key, idx, orbit.size, score, reduced_orbits, trial_params))
+        sort_key = _move_sort_key(order, score, orbit.size, orbit.num_unknowns, idx, tag_rank=0)
+        candidates.append((sort_key, "del", f"drop -{orbit.size}", idx, orbit.size, score, reduced_orbits, trial_params))
     candidates.sort(key=lambda item: item[0])
-    return candidates, scale, null_basis, slices, reps
+    return candidates, scale, null_basis, slices, reps, j_scaled
+
+
+def rank_demotions_and_center_swaps(
+    domain,
+    sym_basis,
+    group_transforms,
+    orbits,
+    params,
+    scale,
+    null_basis,
+    slices,
+    reps,
+    j_scaled,
+    order,
+    rng,
+    jitter=0.0,
+):
+    """Rank orbit demotions and center-swap moves (removing an orbit while adding the 1-node center)."""
+    null_dim = null_basis.shape[1]
+    if null_dim <= 0:
+        return []
+    moves = []
+    # 1. Geometric orbit demotions onto strictly smaller higher-symmetry strata (size > 1).
+    for idx, orbit in enumerate(orbits):
+        if orbit.size <= 1 or orbit.spatial_dof <= 1:
+            continue
+        demotes = project_orbit_demotions(domain, reps[idx], orbit.size, group_transforms)
+        for label, target_pt, new_size, new_origin, new_basis in demotes:
+            dof_cost = orbit.spatial_dof - int(new_basis.shape[1])
+            if dof_cost <= 0 or dof_cost > null_dim:
+                continue
+            built = build_demotion_trial(
+                sym_basis,
+                orbits,
+                params,
+                scale,
+                null_basis,
+                slices,
+                reps,
+                idx,
+                target_pt,
+                new_size,
+                new_origin,
+                new_basis,
+            )
+            if built is None:
+                continue
+            cand_orbits, trial_params, score = built
+            if jitter > 0.0:
+                score *= float(math.exp(jitter * float(rng.normal())))
+            saved = orbit.size - new_size
+            sort_key = _move_sort_key(order, score, saved, dof_cost, idx, tag_rank=1)
+            moves.append((sort_key, "demote", f"{label} -{saved}", idx, saved, score, cand_orbits, trial_params))
+
+    # 2. Center swaps: remove a larger orbit and insert the 1-node center when absent.
+    has_center = any(orbit.size == 1 for orbit in orbits)
+    if not has_center:
+        center_pt = domain_center(domain)
+        phi_center = sym_basis.evaluate_values(center_pt[None, :])[:, 0]
+        orbit_masses = [orbit.size * (float(params[slices[i][2]]) ** 2) for i, orbit in enumerate(orbits)]
+        w_scale_c = max(float(np.median(orbit_masses)), 1e-6)
+        j_aug = np.column_stack([j_scaled, w_scale_c * phi_center])
+        q_aug, r_aug, _ = qr(j_aug.T, mode="full", pivoting=True)
+        diag_aug = np.abs(np.diag(r_aug))
+        if len(diag_aug) > 0 and diag_aug[0] > 0.0:
+            rank_aug = int(np.count_nonzero(diag_aug > diag_aug[0] * 1e-10))
+            null_aug = q_aug[:, rank_aug:]
+            dim = len(center_pt)
+            for idx, orbit in enumerate(orbits):
+                dof_cost = orbit.num_unknowns - 1
+                if orbit.size <= 1 or dof_cost <= 0 or dof_cost > null_dim:
+                    continue
+                w_idx = slices[idx][2]
+                axis = null_aug[w_idx, :]
+                freedom = float(axis @ axis)
+                if freedom <= 1e-14:
+                    continue
+                dz_aug = -(null_aug @ axis) / freedom
+                old_mass = float(orbit.size) * (float(params[w_idx]) ** 2)
+                w_center_pred = float(dz_aug[-1]) * w_scale_c
+                if w_center_pred <= -0.25 * old_mass:
+                    continue
+                w_center_init = max(w_center_pred, 0.05 * old_mass)
+                dz_rest = dz_aug[:-1]
+                rest_norm = float(np.linalg.norm(dz_rest))
+                damp_pen = 0.0
+                if rest_norm > 2.0:
+                    damp_pen = rest_norm - 2.0
+                    dz_rest = dz_rest * (2.0 / rest_norm)
+                reduced_orbits, _, base_score = build_reduced_trial(
+                    sym_basis, orbits, params, scale, slices, reps, {idx}, dz_rest
+                )
+                center_orbit = cg.SymmetryOrbit(
+                    size=1,
+                    subspace_origin=center_pt.copy(),
+                    subspace_basis=np.zeros((dim, 0), dtype=float),
+                    subspace_coords=np.zeros(0, dtype=float),
+                    weight_sqrt=math.sqrt(w_center_init),
+                    initial_point=center_pt.copy(),
+                )
+                reduced_orbits.insert(0, center_orbit)
+                trial_params = cg.pack_orbit_parameters(reduced_orbits)
+                score = base_score + damp_pen + (10.0 if w_center_pred <= 0.0 else 0.0)
+                if jitter > 0.0:
+                    score *= float(math.exp(jitter * float(rng.normal())))
+                saved = orbit.size - 1
+                sort_key = _move_sort_key(order, score, saved, dof_cost, idx, tag_rank=2)
+                moves.append((sort_key, "swap-center", f"swap-c -{saved}", idx, saved, score, reduced_orbits, trial_params))
+    return moves
 
 
 def make_unperturbed_reduced(orbits, params, drop_set):
@@ -539,7 +874,7 @@ def try_batch_removal(
     group_transforms,
     orbits,
     params,
-    candidates,
+    del_candidates,
     scale,
     null_basis,
     slices,
@@ -550,12 +885,12 @@ def try_batch_removal(
 ):
     """Attempt simultaneous removal of multiple low-score orbits when surplus is large."""
     null_dim = null_basis.shape[1]
-    max_k = min(batch_max, len(candidates), max(2, null_dim // 6))
+    max_k = min(batch_max, len(del_candidates), max(2, null_dim // 6))
     k = max_k
     while k >= 2:
-        chosen = candidates[:k]
-        drop_set = {item[1] for item in chosen}
-        w_indices = [slices[item[1]][2] for item in chosen]
+        chosen = del_candidates[:k]
+        drop_set = {item[3] for item in chosen}
+        w_indices = [slices[item[3]][2] for item in chosen]
         sub_null = null_basis[w_indices, :]
         rhs = -np.ones(len(w_indices), dtype=float)
         coeffs, _, _, _ = np.linalg.lstsq(sub_null, rhs, rcond=1e-10)
@@ -591,6 +926,7 @@ def eliminate_orbits(
     start_nodes,
     start_weights,
     order="efficiency",
+    moves="delete",
     seed=0,
     jitter=0.0,
     tries=12,
@@ -602,7 +938,7 @@ def eliminate_orbits(
     max_removals=0,
     verbose=True,
 ):
-    """Run chained full-symmetry orbit removal and return (history, best_metrics, hit_time_limit)."""
+    """Run chained full-symmetry orbit removal/demotion/center-swap and return (history, best_metrics, hit_time_limit)."""
     t0 = time.perf_counter()
     rng = np.random.default_rng(seed)
     _, _, _, vol = DOMAIN_SPECS[domain]
@@ -621,7 +957,7 @@ def eliminate_orbits(
         print(
             f"Start: {domain} deg={degree} N={start_pts} orbits={len(orbits)} "
             f"unk={len(params)} M={m_inv} surplus={len(params) - m_inv} "
-            f"init_res={init_res:.2e}",
+            f"moves={moves} init_res={init_res:.2e}",
             flush=True,
         )
 
@@ -643,17 +979,15 @@ def eliminate_orbits(
         if surplus <= 0:
             break
 
-        candidates, scale, null_basis, slices, reps = rank_single_deletions(
+        del_candidates, scale, null_basis, slices, reps, j_scaled = rank_single_deletions(
             sym_basis, orbits, params, order, rng, jitter=jitter
         )
-        if not candidates:
-            break
 
         step_num += 1
         progressed = False
 
-        # Try batch removal first when surplus is large.
-        if batch_max > 1 and surplus >= 24 and len(candidates) >= 4:
+        # Try batch deletion first when surplus is large.
+        if batch_max > 1 and surplus >= 24 and len(del_candidates) >= 4:
             ok_b, k_removed, new_orbits, new_params, metrics = try_batch_removal(
                 domain,
                 degree,
@@ -661,7 +995,7 @@ def eliminate_orbits(
                 group_transforms,
                 orbits,
                 params,
-                candidates,
+                del_candidates,
                 scale,
                 null_basis,
                 slices,
@@ -689,12 +1023,36 @@ def eliminate_orbits(
         if progressed:
             continue
 
-        # Single-orbit removal in ranked order.
+        if moves == "all":
+            extra_moves = rank_demotions_and_center_swaps(
+                domain,
+                sym_basis,
+                group_transforms,
+                orbits,
+                params,
+                scale,
+                null_basis,
+                slices,
+                reps,
+                j_scaled,
+                order,
+                rng,
+                jitter=jitter,
+            )
+            candidates = list(del_candidates) + extra_moves
+            candidates.sort(key=lambda item: item[0])
+        else:
+            candidates = del_candidates
+
+        if not candidates:
+            break
+
+        # Ranked single moves (deletions, and when moves=='all', orbit demotions & center swaps).
         budget = min(tries, len(candidates))
         for cand_pos in range(budget):
             if time_limit > 0.0 and (time.perf_counter() - t0) >= time_limit:
                 break
-            _, drop_idx, orb_size, score, reduced_orbits, trial_params = candidates[cand_pos]
+            _, move_kind, move_label, drop_idx, saved_pts, score, reduced_orbits, trial_params = candidates[cand_pos]
             ok, _, _, sol_params = solve_candidate_orbits(
                 sym_basis,
                 reduced_orbits,
@@ -703,7 +1061,7 @@ def eliminate_orbits(
                 max_steps=max_steps,
                 pull_margin=pull_margin,
             )
-            if (not ok) and score > 2.0:
+            if (not ok) and move_kind == "del" and score > 2.0:
                 fb_orbits, fb_params = make_unperturbed_reduced(orbits, params, {drop_idx})
                 ok, _, _, sol_params = solve_candidate_orbits(
                     sym_basis,
@@ -724,10 +1082,10 @@ def eliminate_orbits(
                     orbits = clean_orbits
                     params = clean_params
                     best_metrics = metrics
-                    history.append(("single", orb_size, prev_pts, metrics["points"]))
+                    history.append((move_kind, saved_pts, prev_pts, metrics["points"]))
                     if verbose:
                         print(
-                            f"  step {step_num:3d} [drop -{orb_size:2d}, try {cand_pos + 1}/{budget}]: "
+                            f"  step {step_num:3d} [{move_label}, try {cand_pos + 1}/{budget}]: "
                             f"{prev_pts} -> {metrics['points']} "
                             f"(unk={len(params)}, surplus={len(params) - m_inv}, "
                             f"res={metrics['monom_res']:.2e}, marg={metrics['margin']:.2e}, "
@@ -740,13 +1098,13 @@ def eliminate_orbits(
         if progressed:
             continue
 
-        # Weight-continuation homotopy fallback on the top candidates.
-        if homotopy_steps > 0:
-            hom_budget = min(4, len(candidates))
+        # Weight-continuation homotopy fallback on the top deletion candidates.
+        if homotopy_steps > 0 and del_candidates:
+            hom_budget = min(4, len(del_candidates))
             for cand_pos in range(hom_budget):
                 if time_limit > 0.0 and (time.perf_counter() - t0) >= time_limit:
                     break
-                _, drop_idx, orb_size, _, _, _ = candidates[cand_pos]
+                _, _, _, drop_idx, orb_size, _, _, _ = del_candidates[cand_pos]
                 ok_h, hom_orbits, hom_params = solve_homotopy_deletion(
                     sym_basis,
                     orbits,
@@ -809,9 +1167,14 @@ def build_rule_dict(
     rid = make_rule_id(domain, degree, pts, tag)
     start_id = start_rule.get("id", "unknown")
     start_pts = int(start_rule["points"])
+    used_demote_or_swap = any(step[0] in ("demote", "swap-center") for step in history)
+    if used_demote_or_swap:
+        move_desc = "nullspace-ranked orbit deletion, stratum demotion, center swaps"
+    else:
+        move_desc = "nullspace-ranked orbit deletion"
     new_method = (
-        f"Full-symmetry orbit removal from {start_id} ({start_pts} -> {pts} nodes "
-        f"in {len(history)} step(s)) using nullspace-ranked orbit deletion and "
+        f"Full-symmetry orbit reduction from {start_id} ({start_pts} -> {pts} nodes "
+        f"in {len(history)} step(s)) using {move_desc} and "
         f"geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py)."
     )
     old_method = (start_rule.get("method") or "").strip()
@@ -880,6 +1243,8 @@ def format_replay_command(args, start_path, max_removals_override=0):
         "--seed",
         str(args.seed),
     ]
+    if args.moves != "delete":
+        parts.extend(["--moves", args.moves])
     if args.jitter > 0.0:
         parts.extend(["--jitter", str(args.jitter)])
     if args.tries != 12:
@@ -908,9 +1273,15 @@ def main(argv=None):
     parser.add_argument("--author", default="Gemini (AI-assisted)", help="Author metadata")
     parser.add_argument(
         "--order",
-        choices=("efficiency", "linear", "size"),
+        choices=("efficiency", "linear", "size", "yield"),
         default="efficiency",
-        help="Candidate deletion ordering",
+        help="Candidate move ordering",
+    )
+    parser.add_argument(
+        "--moves",
+        choices=("delete", "all"),
+        default="delete",
+        help="Allowed moves: delete (pure orbit removals) or all (add stratum demotions and center swaps)",
     )
     parser.add_argument("--seed", type=int, default=0, help="RNG seed for reproducibility")
     parser.add_argument("--jitter", type=float, default=0.0, help="Log-normal jitter on candidate scores")
@@ -941,6 +1312,7 @@ def main(argv=None):
         start_nodes=start_nodes,
         start_weights=start_weights,
         order=args.order,
+        moves=args.moves,
         seed=args.seed,
         jitter=args.jitter,
         tries=args.tries,
