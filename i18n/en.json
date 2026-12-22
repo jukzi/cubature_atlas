@@ -219,7 +219,7 @@
   "noiseLbl": "computing accuracy (rounding, 64 bit)",
   "exNH": "Error over number of nodes",
   "exNnote": "Same node count with a smaller error means a better rule. Circles: the rules of this page, diamonds: fully symmetric rules from the literature with real nodes (square and cube Diallo–Worku, triangle Witherden–Vincent, tetrahedron Jaśkowiec–Sukumar), dashed: Gauss product. Which rule is ahead at equal node count depends on the function; the documentation explains why (section “Why does the Gauss product …”). The ringed circle is the selected degree.",
-  "exNnoteI": "On the interval the Gauss product is the rule found; there is nothing to compare.",
+  "exNnoteI": "Equidistant rules use sums computed with 110 decimal digits. Even at this precision, interpolation at equally spaced nodes can diverge as the node count grows.",
   "capSurf": "Function surface over the domain; the columns (green: function value positive, red: negative) stand on a partition of the domain (Voronoi-like, each cell holds one node), the base area of a column equals the weight, all bases together make up the domain, the height is the function value. Dragging rotates the view.",
   "capCloud": "Cloud of sample points in the domain, coloured by function value, with the Voronoi cells of the nodes (green: function value positive, red: negative) and the nodes in dark. Dragging rotates the view.",
   "curve": "Function curve with bars: width = weight, height = function value at the node. The sum of the bar areas is the approximation of the integral.",

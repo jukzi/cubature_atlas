@@ -14,6 +14,35 @@ import build_atlas
 
 
 class FrontendTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_equidistant_example_series(self):
+        script = """
+const fs = require('fs'), assert = require('assert');
+const html = fs.readFileSync('site_template/index.html','utf8');
+const section = (start,end) => html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
+const irc={}, DOM={interval:{dim:1,box:true}}, st={fn:'cos'}, EXMX=()=>200;
+const ruleFor=(dom,n,k)=>interpRule(k,n);
+eval(section('function symN(', 'var D1SRC').replace('/*__NEWTON_COTES__*/null',
+    fs.readFileSync('site_template/newton_cotes.json','utf8')));
+eval(section('var DELTA=', 'function exprText('));
+eval(section('function evalRulePts(', 'var noiseCache'));
+eval(section('var tsCache=', '/* ----------'));
+assert.deepStrictEqual(newtonCotesWeights(3),[1/3,4/3,1/3]);
+for(const k of FNL('interval')){
+    const f=fdef('interval',k);
+    for(const n of [1,3,7,11]){
+        const r=interpRule('nc',n);
+        assert(Math.abs(exampleValue(r,1,f,k)-evalRulePts(r.pts,1,f))<1e-12);
+    }
+}
+const exact=2+2*Math.sin(1);
+const series=typeSeries('interval','nc',fdef('interval','cos'),exact,exact,-16);
+assert.strictEqual(series.length,200);
+assert(series.filter(p=>p.N>=27).every(p=>p.err<2e-16));
+assert.strictEqual(ncTable[201].q.runge,-2.3703420671212334e24);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
     def test_template_scripts_parse_cleanly_in_node(self):
         node = shutil.which("node")
         if not node:
