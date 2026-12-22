@@ -2267,6 +2267,20 @@ function renderComparisonControls(list,pair){
 }
 $('#cmp-angle').oninput=function(){comparisonRotation=rotYP(+this.value*Math.PI/180,.45);drawComparison();};
 $('#cmp-retry').onclick=function(){ensurePts(st.dom);renderComparison();};
+// Group keys describe a symmetry up to orientation. Test whether some
+// domain symmetry Q carries every requested generator into the rule group.
+function comparisonSymmetry(dom,actual,key){
+  if(key==='none')return actual==='none';
+  if(actual==='full'||actual===key)return true;
+  var group=syGroup(dom,actual).G;
+  if(group.length%syGroup(dom,key).G.length)return false;
+  return syGroup(dom,'full').G.some(function(Q){
+    return SY_GEN[dom][key].every(function(g){
+      var image=syMul(Q,g);
+      return group.some(h=>sySame(image,syMul(h,Q)));
+    });
+  });
+}
 function renderComparison(){
   if(workspace!=='comparison')return;
   var list=ruleCatalog[st.dom],ids=st.pair||[];
@@ -2279,27 +2293,32 @@ function renderComparison(){
   $('#cmp-rotation').hidden=DOM[st.dom].dim!==3;
   var body=$('#comparison tbody');
   body.replaceChildren();
-  function metric(label,value){
+  function metric(label,value,href){
     var row=body.insertRow(),th=document.createElement('th');
     th.scope='row';
-    th.textContent=t(label);
+    if(href){
+      var link=document.createElement('a');
+      link.href=href;
+      link.textContent=t(label);
+      th.append(link);
+    }else th.textContent=t(label);
     row.append(th);
     pair.forEach(item=>row.insertCell().textContent=value(item.rule));
   }
   metric('rpDegree',r=>fmt(r.deg));
   metric('rpPoints',r=>fmt(r.n));
-  metric('rpQuality',r=>r.q);
-  metric('symBtn',r=>r.sym?symLabel(st.dom,r.sym):'—');
+  function yesNo(ok){return t(ok?'rpYes':'rpNo');}
+  metric('cmpInterior',r=>r.pts?yesNo(r.pts.every(p=>edgeDist(st.dom,p)>0)):'—');
+  metric('cmpPositive',r=>r.pts?yesNo(r.pts.every(p=>lastCol(p)>0)):'—');
   var number=new Intl.NumberFormat(LANG,{maximumSignificantDigits:6,useGrouping:false});
-  metric('cmpMin',r=>r.pts?number.format(Math.min(...r.pts.map(lastCol))):'—');
-  metric('cmpMax',r=>r.pts?number.format(Math.max(...r.pts.map(lastCol))):'—');
-  metric('cmpRms',r=>r.pts?number.format(Math.hypot(...r.pts.map(lastCol))/Math.sqrt(r.pts.length)):'—');
   metric('cmpDist',function(r){
     if(!r.pts)return '—';
     var distance=Math.min(...r.pts.map(p=>edgeDist(st.dom,p)));
     return distance<0?t('tipOut'):number.format(distance*180/Math.PI)+'°';
   });
-  metric('cmpNegative',r=>r.pts?fmt(r.pts.filter(p=>lastCol(p)<0).length):'—');
+  SY_KEYS[st.dom].forEach(function(key){
+    metric('sym_'+st.dom+'_'+key,r=>r.sym?yesNo(comparisonSymmetry(st.dom,r.sym[0],key)):'—',symHref(st.dom,[key]));
+  });
   comparisonBins.clear();
   comparisonHover=null;
   var weights=pair.map(item=>item.rule.pts?.map(lastCol)||[]);
