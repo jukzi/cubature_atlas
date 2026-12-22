@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T2-26-136-PI-SYM (136 -> 121 nodes in 5 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Absteigende Frequenzsuche. Full symmetry, 16 equally spaced angular layers, normalized squared sines, descending frequency ladder, Chebyshev displacement fields and reduced LM through full rank through degree 26.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 16 --degree 26 --out results --frequency && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/triangle/CA-T2-26-136-PI-SYM.json --degree 25 --out results --order yield --seed 0 --moves all"},
  "residual_reported": 5.551115123125783e-17,
