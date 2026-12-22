@@ -2881,16 +2881,16 @@ function drawDance1(ctx,r,proj,tm,H){var n=r.deg||st.n,dp=dancePoly1(n,tm),i,isT
 function polyClip(P,ax,ay,b){var out=[],n=P.length,k;for(k=0;k<n;k++){var A=P[k],B=P[(k+1)%n],da=ax*A[0]+ay*A[1]-b,db=ax*B[0]+ay*B[1]-b;
   if(da<=0)out.push(A);if((da<0&&db>0)||(da>0&&db<0)){var s=da/(da-db);out.push([A[0]+s*(B[0]-A[0]),A[1]+s*(B[1]-A[1])]);}}return out;}
 function polyArea(P){var s=0,k,n=P.length;for(k=0;k<n;k++){var A=P[k],B=P[(k+1)%n];s+=A[0]*B[1]-B[0]*A[1];}return Math.abs(s)/2;}
-/* Display shape of triangle and tetrahedron: the reference simplex (right-angled) or the regular one. It is an affine map
+/* Display shape of triangle, tetrahedron and pyramid: the reference shape (right-angled; pyramid of height 1) or the regular one (pyramid with all edges equal, i.e. height sqrt 2). It is an affine map
    applied only when drawing; rules, weights and all numbers stay in reference coordinates. Voronoi cells and the sphere
    packing depend on distances, so they are computed in the displayed shape. */
-var SQ3=Math.sqrt(3),SQ23=Math.sqrt(2/3);
-function shpOn(dom){return !!st.equi&&(dom==='triangle'||dom==='tetra');}
-function shp(dom,x,y,z){if(!shpOn(dom))return [x,y,z];if(dom==='triangle')return [x+y/2,y*SQ3/2,z];return [x+y/2+z/2,y*SQ3/2+z*SQ3/6,z*SQ23];}
-function shpInv(dom,x,y,z){if(!shpOn(dom))return [x,y,z];if(dom==='triangle'){var b=y*2/SQ3;return [x-b/2,b,z];}var c=z/SQ23,b3=(y-c*SQ3/6)*2/SQ3;return [x-b3/2-c/2,b3,c];}
-function shpDet(dom){return !shpOn(dom)?1:(dom==='triangle'?SQ3/2:SQ3/2*SQ23);}
+var SQ2=Math.SQRT2,SQ3=Math.sqrt(3),SQ23=Math.sqrt(2/3);
+function shpOn(dom){return !!st.equi&&(dom==='triangle'||dom==='tetra'||dom==='pyramid');}
+function shp(dom,x,y,z){if(!shpOn(dom))return [x,y,z];if(dom==='pyramid')return [x,y,z*SQ2];if(dom==='triangle')return [x+y/2,y*SQ3/2,z];return [x+y/2+z/2,y*SQ3/2+z*SQ3/6,z*SQ23];}
+function shpInv(dom,x,y,z){if(!shpOn(dom))return [x,y,z];if(dom==='pyramid')return [x,y,z/SQ2];if(dom==='triangle'){var b=y*2/SQ3;return [x-b/2,b,z];}var c=z/SQ23,b3=(y-c*SQ3/6)*2/SQ3;return [x-b3/2-c/2,b3,c];}
+function shpDet(dom){return !shpOn(dom)?1:(dom==='pyramid'?SQ2:dom==='triangle'?SQ3/2:SQ3/2*SQ23);}
 /* unit normal of a face of the tetrahedron after the map (inverse transpose) */
-function shpN(dom,n){var a=SQ3/2,b=SQ3/6,c=SQ23,v=[n[0],(-.5*n[0]+n[1])/a,((.5*b/a-.5)*n[0]-b/a*n[1]+n[2])/c],l=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])||1;return [v[0]/l,v[1]/l,v[2]/l];}
+function shpN(dom,n){if(dom==='pyramid'){var u=[n[0],n[1],n[2]/SQ2],m=Math.sqrt(u[0]*u[0]+u[1]*u[1]+u[2]*u[2])||1;return [u[0]/m,u[1]/m,u[2]/m];}var a=SQ3/2,b=SQ3/6,c=SQ23,v=[n[0],(-.5*n[0]+n[1])/a,((.5*b/a-.5)*n[0]-b/a*n[1]+n[2])/c],l=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])||1;return [v[0]/l,v[1]/l,v[2]/l];}
 /* Uniform spatial grid for exact k-nearest-neighbour queries in 1D/2D/3D (avoids O(N^2 log N) all-pairs sorts). */
 function knnGrid(P,dim,K){
   var N=P.length;K=Math.min(K,Math.max(0,N-1));var res=new Int32Array(N*K),dists=new Float64Array(N*K);
@@ -4812,7 +4812,7 @@ function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTi
 function setLang(l){LANG=l;applyLang();refresh();if(workspace==='data')renderRuleIndex();}
 $('#l-de').onclick=function(){navigate(function(){setLang('de');},location.hash);};$('#l-en').onclick=function(){navigate(function(){setLang('en');},location.hash);};
 function exClampDeg(){var lim=EXMX();if(st.n>lim){var m=ruleAt(lim)?lim:degNext(lim,-1);st.n=m==null?lim:m;viewer();}}
-function refresh(){if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';renderSym();renderIdeas();renderComparison();}
+function refresh(){if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';renderSym();renderIdeas();renderComparison();}
 window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
