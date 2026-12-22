@@ -769,6 +769,8 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
         for dom in DOMAINS:
             t.setdefault("dom_" + dom, dom)
     template = open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8").read()
+    with open(os.path.join(ROOT, "site_template", "newton_cotes.json"), encoding="utf8") as nc:
+        template = template.replace("/*__NEWTON_COTES__*/null", nc.read())
     # Files in site_template/static/ are copied unchanged to the site root
     # (for example the Google Search Console verification file).
     static_dir = os.path.join(ROOT, "site_template", "static")
