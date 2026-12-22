@@ -565,3 +565,114 @@ class NodeDeviation(unittest.TestCase):
                 expected = max(np.min(np.max(np.abs(X - c), axis=1)) for c in centres)
                 for tol in (0., 1e-9, 0.2, 4.):
                     self.assertEqual(vr.node_deviation(X.tolist(), centres, tol), expected)
+
+
+class NegativeWeightQuality(unittest.TestCase):
+    def test_tetra_degree_3_five_point_ni_rule_is_proven_ni(self):
+        import json
+        import tempfile
+
+        rule = {
+            "id": "CA-T3-03-5-NI-MPCNI",
+            "family": "minimal_pointcount_for_degree_n_NI",
+            "domain": "tetra",
+            "dimension": 3,
+            "degree": 3,
+            "points": 5,
+            "quality": "NI",
+            "status": "proposed",
+            "nodes": [
+                [0.25, 0.25, 0.25, -2.0 / 15.0],
+                [0.5, 1.0 / 6.0, 1.0 / 6.0, 3.0 / 40.0],
+                [1.0 / 6.0, 0.5, 1.0 / 6.0, 3.0 / 40.0],
+                [1.0 / 6.0, 1.0 / 6.0, 0.5, 3.0 / 40.0],
+                [1.0 / 6.0, 1.0 / 6.0, 1.0 / 6.0, 3.0 / 40.0],
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "CA-T3-03-5-NI-MPCNI.json")
+            with open(path, "w", encoding="utf8") as fh:
+                json.dump(rule, fh)
+            res = vr.check_rule(path)
+        ok1, ok2 = vr.verdict(res)
+        self.assertTrue(ok1)
+        self.assertTrue(ok2)
+        self.assertEqual(res["stored"]["quality_exact"], "NI")
+        self.assertFalse(res["exist"]["pos"])
+        self.assertTrue(res["exist"]["neg"])
+        self.assertTrue(res["exist"]["inside"])
+        self.assertEqual(res["exist"]["quality_proved"], "NI")
+
+    def test_square_degree_1_no_rule_is_proven_no(self):
+        import json
+        import tempfile
+
+        # Degree-1 square rule on [-1, 1]^2 (area 4):
+        # origin weight -2, symmetric pair at (+-1.2, 0) each with weight +3 -> sum = 4, odd moments = 0.
+        rule = {
+            "id": "CA-C2-01-3-NO-MPCNO",
+            "family": "minimal_pointcount_for_degree_n_NO",
+            "domain": "square",
+            "dimension": 2,
+            "degree": 1,
+            "points": 3,
+            "quality": "NO",
+            "status": "proposed",
+            "nodes": [
+                [0.0, 0.0, -2.0],
+                [1.2, 0.0, 3.0],
+                [-1.2, 0.0, 3.0],
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "CA-C2-01-3-NO-MPCNO.json")
+            with open(path, "w", encoding="utf8") as fh:
+                json.dump(rule, fh)
+            res = vr.check_rule(path)
+        ok1, ok2 = vr.verdict(res)
+        self.assertTrue(ok1)
+        self.assertTrue(ok2)
+        self.assertEqual(res["stored"]["quality_exact"], "NO")
+        self.assertFalse(res["exist"]["pos"])
+        self.assertTrue(res["exist"]["neg"])
+        self.assertFalse(res["exist"]["inside"])
+        self.assertTrue(res["exist"]["outside"])
+        self.assertEqual(res["exist"]["quality_proved"], "NO")
+
+    def test_verdict_enforces_neg_and_ni_boundary_tolerance(self):
+        base_st = {"res_ok": True, "quality_exact": "NI", "margin_exact": 0.1}
+        base_ex = {"proved": True, "pos": False, "neg": True, "inside": True, "outside": False}
+        self.assertEqual(vr.verdict({"quality": "NI", "stored": base_st, "exist": base_ex}), (True, True))
+        # Missing rigorous negative-weight enclosure must fail existence verdict.
+        self.assertEqual(
+            vr.verdict({"quality": "NI", "stored": base_st, "exist": dict(base_ex, neg=False)}),
+            (True, False),
+        )
+        # NI boundary rounding within 1e-12 is allowed on stored check (matching PI), worse is rejected.
+        st_snap = {"res_ok": True, "quality_exact": "NO", "margin_exact": -1e-15}
+        self.assertEqual(vr.verdict({"quality": "NI", "stored": st_snap, "exist": base_ex}), (True, True))
+        st_far = {"res_ok": True, "quality_exact": "NO", "margin_exact": -1e-6}
+        self.assertEqual(vr.verdict({"quality": "NI", "stored": st_far, "exist": base_ex}), (False, True))
+        # NO requires both neg and outside.
+        st_no = {"res_ok": True, "quality_exact": "NO", "margin_exact": -0.2}
+        ex_no = {"proved": True, "pos": False, "neg": True, "inside": False, "outside": True}
+        self.assertEqual(vr.verdict({"quality": "NO", "stored": st_no, "exist": ex_no}), (True, True))
+        self.assertEqual(
+            vr.verdict({"quality": "NO", "stored": st_no, "exist": dict(ex_no, neg=False)}),
+            (True, False),
+        )
+        self.assertEqual(
+            vr.verdict({"quality": "NO", "stored": st_no, "exist": dict(ex_no, outside=False)}),
+            (True, False),
+        )
+
+    def test_newton_cotes_ni_rule_sets_neg_and_passes_verdict(self):
+        nc_path = os.path.join(vr.ROOT, "rules", "newton_cotes", "interval", "CA-C1-09-9-NI-NC.json")
+        res = vr.check_rule(nc_path)
+        ok1, ok2 = vr.verdict(res)
+        self.assertTrue(ok1)
+        self.assertTrue(ok2)
+        self.assertFalse(res["exist"]["pos"])
+        self.assertTrue(res["exist"]["neg"])
+        self.assertEqual(res["exist"]["quality_proved"], "NI")
+
