@@ -1,6 +1,7 @@
 """Regenerate the interval example table with python tools/newton_cotes.py (requires mpmath)."""
 
 import json
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from math import factorial, lcm
 from pathlib import Path
@@ -65,6 +66,25 @@ def table():
     return rows
 
 
-if __name__ == '__main__':
-    path = Path(__file__).resolve().parents[1] / 'site_template' / 'newton_cotes.json'
-    path.write_text(json.dumps(table(), separators=(',', ':')).replace('},"', '},\n"') + '\n')
+def records():
+    for n, data in table().items():
+        m = n - 1
+        degree = 1 if n == 2 else n
+        half = data["w"]
+        quality = "NI" if any(w.startswith("-") for w in half) else "PI"
+        with localcontext() as ctx:
+            ctx.prec = 120
+            nodes = [[str(Decimal(2*i-m) / m), half[min(i, m-i)]] for i in range(n)]
+        yield {
+            "id": f"CA-C1-{degree:02d}-{n}-{quality}-NC",
+            "family": "newton_cotes", "domain": "interval", "dimension": 1,
+            "degree": degree, "points": n, "quality": quality, "symmetry": "full",
+            "nodes": nodes, "examples": data["q"],
+        }
+
+
+if __name__ == "__main__":
+    path = Path(__file__).resolve().parents[1] / "rules/newton_cotes/interval/rules.jsonl"
+    with path.open("w", encoding="utf8") as out:
+        for record in records():
+            print(json.dumps(record, separators=(",", ":"), allow_nan=False), file=out)

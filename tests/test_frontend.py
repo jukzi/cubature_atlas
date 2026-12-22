@@ -23,7 +23,7 @@ const section = (start,end) => html.slice(html.indexOf(start),html.indexOf(end,h
 const irc={}, DOM={interval:{dim:1,box:true}}, st={fn:'cos'}, EXMX=()=>200;
 const ruleFor=(dom,n,k)=>interpRule(k,n);
 eval(section('function symN(', 'var D1SRC').replace('/*__NEWTON_COTES__*/null',
-    fs.readFileSync('site_template/newton_cotes.json','utf8')));
+    fs.readFileSync(0,'utf8')));
 eval(section('var DELTA=', 'function exprText('));
 eval(section('function evalRulePts(', 'var noiseCache'));
 eval(section('var tsCache=', '/* ----------'));
@@ -71,7 +71,8 @@ for(const n of [1,3,27,29,51,201]){
 }
 assert.strictEqual(ncTable[201].q.runge,-2.3703420671212334e24);
 """
-        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True,
+                       input=build_atlas.load_newton_cotes(), text=True)
 
     def test_template_scripts_parse_cleanly_in_node(self):
         node = shutil.which("node")
