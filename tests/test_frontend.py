@@ -54,6 +54,7 @@ assert.strictEqual(comparison.match(/data-delta="-1"/g).length,2);
 assert.strictEqual(comparison.match(/data-delta="1"/g).length,2);
 eval(html.slice(html.indexOf('function comparisonPair('),html.indexOf('var comparisonSides=')));
 eval(html.slice(html.indexOf('function changeComparisonDegree('),html.indexOf("$('#cmp-shared').onchange")));
+eval(html.slice(html.indexOf('function comparisonStep('),html.indexOf('function renderComparisonControls(')));
 const pi={role:'pi'}, sym={id:'minimal_fully_symmetric'}, lit={role:'literature',id:'lit'};
 const rules=[['PI',8,16,pi],['sym',8,19,sym],['lit',8,20,lit],['lit2',8,22,lit],
   ['higher',9,22,lit],['higherSym',9,24,sym],['solo',10,29,pi]]
@@ -64,6 +65,13 @@ assert.deepStrictEqual(pair(['bad','stale'],8), ['sym','lit']);
 assert.deepStrictEqual(pair(['lit','lit2'],8), ['lit','lit2']);
 assert.deepStrictEqual(pair(['PI','higher'],8), ['PI','higher']);
 assert.deepStrictEqual(pair([],10), ['solo','solo']);
+const selected=[rules[0],rules[1]];
+assert.strictEqual(comparisonStep(rules,selected,0,8,1),10);
+assert.strictEqual(comparisonStep(rules,selected,1,8,1),9);
+assert.strictEqual(comparisonStep(rules,selected,0,10,-1),8);
+assert.strictEqual(comparisonStep(rules,selected,undefined,8,1),null);
+assert.strictEqual(comparisonStep(rules,selected,undefined,10,-1),8);
+assert.strictEqual(comparisonStep(rules,selected,0,9,-1),8);
 const st={dom:'triangle',pair:['sym','lit']},ruleCatalog={triangle:rules};
 changeComparisonDegree(9,1);
 assert.deepStrictEqual(st.pair,['sym','higher']);
