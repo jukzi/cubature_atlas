@@ -28,9 +28,9 @@ def geometry(domain):
         return vertices, [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]
     if domain == "cube":
         vertices = np.array(list(product([-1., 1.], repeat=3)))
-        return vertices, [[0, 4, 6, 2], [1, 3, 7, 5],
-                          [0, 1, 5, 4], [2, 6, 7, 3],
-                          [0, 2, 3, 1], [4, 5, 7, 6]]
+        return vertices, [[0, 2, 6, 4], [1, 5, 7, 3],
+                          [0, 4, 5, 1], [2, 3, 7, 6],
+                          [0, 1, 3, 2], [4, 6, 7, 5]]
     raise ValueError(domain)
 
 
