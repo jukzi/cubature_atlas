@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T3-08-67-PI-SYM (67 -> 50 nodes in 3 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, angular lattice 3 x 3, phase 1, geodesic LM moment ladder through degree 8.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py tetra 3 --m 3 --parity 1 --degree 8 --out results && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/tetra/CA-T3-08-67-PI-SYM.json --degree 8 --out results --order yield --seed 0 --moves all"},
  "residual_reported": 1.6653345369377348e-16,
