@@ -32,5 +32,29 @@ class TestPolyquad(unittest.TestCase):
                             require_proof=False), [])
 
 
+    def test_legendre_refinement(self):
+        from fractions import Fraction
+        from verify_rigorous import stored_check
+
+        for domain in ("triangle", "square"):
+            with self.subTest(domain=domain):
+                rule, residual = generate_polyquad.generate(domain, 20, 1e-11, polish_legendre=True)
+                self.assertLess(residual, 1e-11)
+                self.assertIn("--polish-legendre", rule["reproduce"]["command"])
+                x = [[Fraction(str(v)) for v in node] for node in rule["nodes"]]
+                w = [Fraction(str(v)) for v in rule["weights"]]
+                self.assertTrue(stored_check(domain, 20, x, w)["res_ok"])
+
+
+class TestPyramidLegendreMoments(unittest.TestCase):
+    def test_shifted_moments(self):
+        from fractions import Fraction
+
+        integral = generate_polyquad.pyramid_shifted_integral
+        self.assertEqual(integral(0, 0, 0), Fraction(4, 3))
+        self.assertEqual(integral(0, 0, 1), Fraction(-2, 3))
+        self.assertEqual(integral(1, 0, 0), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

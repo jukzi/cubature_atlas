@@ -6,6 +6,8 @@ This program does not certify rules; the atlas CI must prove each candidate.
 import argparse
 from itertools import product
 from math import factorial, isfinite
+from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
 import sys
 
@@ -71,7 +73,60 @@ def inside(domain, point, tol=1e-12):
     return all(x >= -tol for x in point) and sum(point) <= 1. + tol
 
 
-def generate(domain, degree, tolerance):
+@lru_cache(maxsize=None)
+def pyramid_shifted_integral(i, j, k):
+    """Integral of P_i(x) P_j(y) P_k(2z-1) on the reference pyramid."""
+    from pyramid import _terms
+
+    if i % 2 or j % 2:
+        return Fraction(0)
+    out = Fraction(0)
+    for a, ca in _terms(i):
+        for b, cb in _terms(j):
+            p = a + b + 2
+            if p >= k:
+                zint = Fraction((-1)**k * factorial(p)**2,
+                                factorial(p-k) * factorial(p+k+1))
+                out += 4 * ca * cb * zint / ((a+1) * (b+1))
+    return out
+
+
+def legendre_basis(domain, degree, points):
+    """Bounding-box Legendre products: stable even outside the polytope."""
+    from verify_rigorous import exact_integrals, legendre_float
+
+    idx = list(powers_up_to(points.shape[1], degree))
+    powers = np.asarray(idx)
+    coords = points.copy()
+    if domain in ("triangle", "tetra"):
+        coords = 2 * coords - 1
+    elif domain == "pyramid":
+        coords[:, 2] = 2 * coords[:, 2] - 1
+    matrix = np.ones((len(idx), len(points)))
+    for c in range(points.shape[1]):
+        table = np.asarray(legendre_float(coords[:, c], degree))
+        matrix *= table[powers[:, c]]
+    moments = (list(map(lambda a: pyramid_shifted_integral(*a), idx))
+               if domain == "pyramid" else exact_integrals(domain, idx))
+    return matrix, np.asarray(moments, dtype=float)
+
+
+def polish_weights(domain, degree, points, weights):
+    """Re-solve moments on the upstream nodes, changing no coordinates."""
+    from scipy.linalg import solve, lstsq
+
+    matrix, moments = legendre_basis(domain, degree, points)
+    if matrix.shape[0] == matrix.shape[1]:
+        polished = solve(matrix, moments)
+    else:
+        polished = lstsq(matrix, moments, lapack_driver="gelsy")[0]
+    residual = float(np.max(np.abs(matrix @ polished - moments)))
+    if not np.all(np.isfinite(polished)) or residual > 1e-12 * exact_moment(domain, (0,) * points.shape[1]):
+        raise ValueError(f"Legendre weight polish residual {residual:.3g}")
+    return polished
+
+
+def generate(domain, degree, tolerance, polish_legendre=False):
     import polyquad
     from importlib.metadata import version
 
@@ -96,6 +151,9 @@ def generate(domain, degree, tolerance):
         raise ValueError("Unexpected Polyquad weights array shape")
     if not np.all(np.isfinite(points)) or not np.all(np.isfinite(weights)):
         raise ValueError("Nonfinite nodes or weights")
+
+    if polish_legendre:
+        weights = polish_weights(domain, degree, points, weights)
 
     volume = exact_moment(domain, (0,) * dimension)
     # Numerical zeros do not represent integration points. Remove them
@@ -130,12 +188,15 @@ def generate(domain, degree, tolerance):
         "quality": quality,
         "origin": "found",
         "author": "ChatGPT (using Polyquad by Langlois et al.)",
-        "method": f"LMSD-KULeuven/polyquad {version('polyquad')} bounding-box polytopal quadrature.",
+        "method": f"LMSD-KULeuven/polyquad {version('polyquad')} bounding-box polytopal quadrature." +
+                  (" Weights recomputed on the same upstream nodes in the bounding-box Legendre basis."
+                   if polish_legendre else ""),
         "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
         "reproduce": {
             "script": "code/generate_polyquad.py",
             "seed": None,
-            "command": f"python code/generate_polyquad.py {domain} {degree}"
+            "command": f"python code/generate_polyquad.py {domain} {degree}" +
+                       (" --polish-legendre" if polish_legendre else "")
         },
         "status": "proposed",
         "nodes": [[float(x) for x in point] for point in points],
@@ -148,6 +209,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("domain", choices=["triangle", "square", "tetra", "tetrahedron", "cube", "pyramid"])
     parser.add_argument("degree", type=int)
+    parser.add_argument("--polish-legendre", action="store_true",
+                        help="Recompute weights on the upstream nodes using Legendre moments")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--tolerance", type=float, default=1e-11)
     args = parser.parse_args()
@@ -157,7 +220,7 @@ def main():
         parser.error("tolerance must be between zero and one")
     if args.domain == "tetrahedron":
         args.domain = "tetra"
-    rule, residual = generate(args.domain, args.degree, args.tolerance)
+    rule, residual = generate(args.domain, args.degree, args.tolerance, args.polish_legendre)
     out = args.out or (Path(__file__).resolve().parents[1] / "rules" /
                        "polyquad" / args.domain / (rule["id"] + ".json"))
     out.parent.mkdir(parents=True, exist_ok=True)
