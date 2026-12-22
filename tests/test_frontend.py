@@ -54,7 +54,7 @@ assert.strictEqual(comparison.match(/data-delta="-1"/g).length,2);
 assert.strictEqual(comparison.match(/data-delta="1"/g).length,2);
 eval(html.slice(html.indexOf('function comparisonPair('),html.indexOf('var comparisonSides=')));
 eval(html.slice(html.indexOf('function changeComparisonDegree('),html.indexOf("$('#cmp-shared').onchange")));
-const pi={role:'pi'}, sym={id:'minimal_fully_symmetric'}, lit={role:'literature'};
+const pi={role:'pi'}, sym={id:'minimal_fully_symmetric'}, lit={role:'literature',id:'lit'};
 const rules=[['PI',8,16,pi],['sym',8,19,sym],['lit',8,20,lit],['lit2',8,22,lit],
   ['higher',9,22,lit],['higherSym',9,24,sym],['solo',10,29,pi]]
   .map(([id,deg,n,family])=>({rule:{id,deg,n},family}));
@@ -69,6 +69,13 @@ changeComparisonDegree(9,1);
 assert.deepStrictEqual(st.pair,['sym','higher']);
 changeComparisonDegree(9);
 assert.deepStrictEqual(st.pair,['higherSym','higher']);
+changeComparisonDegree(10);
+assert.deepStrictEqual(st.pair,['minimal_fully_symmetric@10','lit@10']);
+const missing=comparisonPair(rules,st.pair,8);
+assert.ok(missing.every(item=>item.rule.missing));
+assert.deepStrictEqual(missing.map(item=>item.family),[sym,lit]);
+changeComparisonDegree(8,1);
+assert.deepStrictEqual(st.pair,['minimal_fully_symmetric@10','lit']);
 changeComparisonDegree(8);
 assert.deepStrictEqual(st.pair,['sym','lit']);
 """
