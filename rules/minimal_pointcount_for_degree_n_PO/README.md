@@ -7,13 +7,15 @@
 | **Role** | `po` (primary atlas PO family; unique in the repository) |
 | **Quality** | `PO` (positive weights, at least one node strictly outside the closed domain) |
 | **Symmetry** | Unconstrained (any symmetry group, including `none`) |
-| **Domains** | `triangle/`, `square/`, `tetra/`, `cube/` |
+| **Domains** | `triangle/`, `square/`, `tetra/`, `cube/`, `pyramid/` |
 
 ## Goal
 
 This family stores positive-weight cubature rules with at least one node genuinely outside the closed domain (`PO`) found by the Cubature Atlas numerical searches. Allowing nodes outside the domain can reduce the required point count below the best positive-interior (`PI`) rule (provided the integrand is defined at those exterior nodes).
 
 Only `PO` rules that use strictly fewer nodes than the corresponding `PI` rule are stored here. Because `tools/build_atlas.py` computes quality directly from the stored coordinates and weights, any rule whose nodes all lie in the closed domain (within the boundary tolerance `1e-12`) is classified as `PI` and belongs in `rules/minimal_pointcount_for_degree_n_PI/` instead.
+
+On the square pyramid, the signed margin is `min(z, 1 − z − max(abs(x), abs(y)))`. For example, `(0.6, 0, 0.5)` lies outside the sloping face even though each coordinate is in the bounding box.
 
 ## Origin
 

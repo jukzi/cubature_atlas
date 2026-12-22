@@ -7,13 +7,15 @@
 | **Role** | `own` (atlas family shown as its own selectable type on the website) |
 | **Quality** | `PI` (positive weights, all nodes in the closed domain) |
 | **Symmetry** | `full` required and enforced by `tools/build_atlas.py` |
-| **Domains** | `triangle/`, `square/`, `tetra/`, `cube/` (`interval` is disallowed; use Gauss–Legendre) |
+| **Domains** | `triangle/`, `square/`, `tetra/`, `cube/`, `pyramid/` (`interval` is disallowed; use Gauss–Legendre) |
 
 ## Goal
 
 This family stores positive-interior (`PI`) cubature rules with full domain symmetry (including reflections) obtained by removing full-symmetry orbits from rules in `rules/fully_symmetric/` (`SYM`) until no further orbit can be dropped while preserving polynomial exactness and `PI` quality.
 
 As with `fully_symmetric`, `tools/build_atlas.py` verifies `"full"` symmetry directly from the weighted nodes and rejects `interval/` rules.
+
+On the square pyramid, a full orbit contains one node on the central axis, four on the horizontal coordinate axes or diagonals away from the centre, or eight in general position. All nodes in an orbit have the same height and weight.
 
 ## Origin
 

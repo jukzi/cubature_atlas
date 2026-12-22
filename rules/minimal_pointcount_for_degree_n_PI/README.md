@@ -7,24 +7,25 @@
 | **Role** | `pi` (primary atlas PI family; unique in the repository) |
 | **Quality** | `PI` (positive weights, all nodes in the closed domain; boundary counts as inside) |
 | **Symmetry** | Unconstrained (any symmetry group, including `none`) |
-| **Domains** | `interval/`, `triangle/`, `square/`, `tetra/`, `cube/` |
+| **Domains** | `interval/`, `triangle/`, `square/`, `tetra/`, `cube/`, `pyramid/` |
 
 ## Goal
 
-This family stores the smallest-known positive-interior (`PI`) cubature rules produced by the Cubature Atlas searches across all five reference domains:
+This family stores the smallest-known positive-interior (`PI`) cubature rules produced by the Cubature Atlas searches across the following reference domains:
 
 - `interval` (`C1`): `[-1, 1]` (volume `2`)
 - `triangle` (`T2`): `(0, 0), (1, 0), (0, 1)` (area `1/2`)
 - `square` (`C2`): `[-1, 1]^2` (area `4`)
 - `tetra` (`T3`): `(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)` (volume `1/6`)
 - `cube` (`C3`): `[-1, 1]^3` (volume `8`)
+- `pyramid` (`P3`): `0 ≤ z ≤ 1` and `max(abs(x), abs(y)) ≤ 1 − z` (volume `4/3`, centroid `(0, 0, 1/4)`)
 
 Every rule integrates all polynomials up to its stored `degree` with positive weights and all nodes inside the closed domain, and carries a computer-assisted interval proof (`<id>.proof`). Among rules of the same domain, degree, and node count, higher symmetry, larger weights, or a larger distance of the nodes to the boundary are preferred.
 
 ## Origin
 
 - **Interval (`interval/`)**: Gauss–Legendre rules, which are provably minimal in one dimension.
-- **Multidimensional domains (`triangle/`, `square/`, `tetra/`, `cube/`)**: Produced by the atlas's numerical search programs (plus a few low-degree rules matching exact/classical constructions), using deterministic equilibrium/lattice/shell starts, symmetric orbit searches, cannonball packings, geodesic-accelerated Levenberg–Marquardt optimization, variable projection, and node/orbit elimination.
+- **Multidimensional domains (`triangle/`, `square/`, `tetra/`, `cube/`, `pyramid/`)**: Produced by the atlas's numerical search programs (plus a few low-degree rules matching exact/classical constructions), using deterministic equilibrium/lattice/shell starts, symmetric orbit searches, cannonball packings, geodesic-accelerated Levenberg–Marquardt optimization, variable projection, and node/orbit elimination.
 - Rules proposed via pull requests have the L2 norm of their weights minimized (`tools/minimize_l2.py`) and are rigorously certified with interval arithmetic (`tools/verify_rigorous.py --strict`) by CI (`.github/workflows/rigorous.yml`).
 
 ## Generating and Reproducing Rules
