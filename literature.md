@@ -35,6 +35,12 @@ Cited in `code/cubature_search.py` for the fact that a rule invariant under a fi
 
 > No abstract available
 
+### A. S. Kronrod: Integration with control of accuracy. Dokl. Akad. Nauk SSSR 154(2) (1964) 283–286. <https://www.mathnet.ru/eng/dan29027>
+
+Optimal $(2m+1)$-point extensions $K_{2m+1}$ of the $m$-point Gauss–Legendre rule on $[-1, 1]$ (with sixteen-place tables in A. S. Kronrod: *Nodes and weights of quadrature formulas*, Consultants Bureau, New York, 1965, authorized translation from the Russian edition, Nauka, Moscow, 1964). Basis of the interval family `gauss_kronrod`, recomputed by `code/gauss_kronrod_rules.py`.
+
+> No abstract available
+
 ### T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968) 847–856. <https://doi.org/10.1090/S0025-5718-68-99866-9>
 
 Nested positive interior rules on the interval with 1, 3, 7, 15, 31, 63, 127, 255 and 511 nodes (degrees 1, 5, 11, 23, 47, 95, 191, 383, 767), family `patterson_1968`, recomputed by `code/patterson_rules.py`. The paper tabulates the rules with 7 to 127 nodes; the rules with 255 and 511 nodes continue the same construction.
@@ -104,6 +110,12 @@ Summary in our own words, the publisher's abstract is not reproduced: a bibliogr
 Survey of construction methods and of the theory of minimal rules; cited in the documentation.
 
 > In this paper we present a general, theoretical foundation for the construction of cubature formulae to approximate multivariate integrals. The focus is on cubature formulae that are exact for certain vector spaces of polynomials. Our main quality criteria are the algebraic and trigonometric degrees. The constructions using ideal theory and invariant theory are outlined. The known lower bounds for the number of points are surveyed and characterizations of minimal cubature formulae are given. We include references to all known minimal cubature formulae. Finally, some methods to construct cubature formulae illustrate the previously introduced concepts and theorems.
+
+### D. P. Laurie: Calculation of Gauss-Kronrod quadrature rules. Math. Comp. 66(219) (1997) 1133–1145. <https://doi.org/10.1090/S0025-5718-97-00861-2>
+
+Five-term recurrence algorithm for the Jacobi–Kronrod matrix of a $(2m+1)$-point Gauss–Kronrod rule; cited in `rules/gauss_kronrod/` and implemented in `code/gauss_kronrod_rules.py` (used to cross-check the ball-arithmetic Stieltjes computation in `tests/test_gauss_kronrod.py`).
+
+> The Jacobi matrix of the (2n+1)-point Gauss-Kronrod quadrature rule for a given measure is calculated efficiently by a five-term recurrence relation. The algorithm uses only rational operations and is therefore also useful for obtaining the Jacobi-Kronrod matrix analytically. The nodes and weights can then be computed directly by standard software for Gaussian quadrature formulas.
 
 ### R. Cools: Monomial cubature rules since “Stroud”: a compilation – part 2. J. Comput. Appl. Math. 112 (1999) 21–27. <https://doi.org/10.1016/S0377-0427(99)00229-0>
 

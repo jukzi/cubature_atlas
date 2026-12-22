@@ -1,0 +1,23 @@
+{
+  "id": "gauss_kronrod",
+  "tag": "GK",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Gauss–Kronrod (interval, literature)",
+    "de": "Gauß–Kronrod (Intervall, Literatur)"
+  },
+  "short": {
+    "en": "Gauss–Kronrod",
+    "de": "Gauß–Kronrod"
+  },
+  "description": {
+    "en": "A. S. Kronrod's optimal (2m+1)-point extensions K_{2m+1} of the m-point Gauss–Legendre rule G_m on the interval [-1, 1] (Dokl. Akad. Nauk SSSR 154(2) (1964) 283–286; tables in Nodes and Weights of Quadrature Formulas, Consultants Bureau, New York, 1965): adding the m+1 zeros of the Stieltjes polynomial E_{m+1} (strictly interior and interlacing the m Gauss–Legendre nodes) yields positive weights and exact polynomial degree 3m+1 for even m and 3m+2 for odd m, enabling embedded error estimation |K_{2m+1}(f) - G_m(f)| in adaptive 1D quadrature. Stored are the rules for m = 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40 and 50 (3 to 101 nodes, degrees 5 to 151), covering all classic QUADPACK pairs G7/K15 through G30/K61. Nodes and weights are computed from the defining Stieltjes orthogonality conditions with 1000-bit ball arithmetic (code/gauss_kronrod_rules.py, cross-checked with Laurie's 1997 Jacobi–Kronrod recurrence) and rounded to double precision; the build re-checks the moment equations.",
+    "de": "Die optimalen (2m+1)-Punkt-Erweiterungen K_{2m+1} der m-Punkt-Gauß–Legendre-Regel G_m auf dem Intervall [-1, 1] nach A. S. Kronrod (Dokl. Akad. Nauk SSSR 154(2) (1964) 283–286; Tabellen in Nodes and Weights of Quadrature Formulas, Consultants Bureau, New York, 1965): das Hinzufügen der m+1 Nullstellen des Stieltjes-Polynoms E_{m+1} (strikt im Inneren und mit den m Gauß–Legendre-Knoten alternierend) liefert positive Gewichte und den exakten Polynomgrad 3m+1 für gerades m sowie 3m+2 für ungerades m, was eingebettete Fehlerschätzung |K_{2m+1}(f) - G_m(f)| in der adaptiven 1D-Quadratur ermöglicht. Gespeichert sind die Regeln für m = 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40 und 50 (3 bis 101 Knoten, Grade 5 bis 151), einschließlich aller klassischen QUADPACK-Paare G7/K15 bis G30/K61. Knoten und Gewichte sind aus den definierenden Stieltjes-Orthogonalitätsbedingungen mit 1000-Bit-Ballarithmetik berechnet (code/gauss_kronrod_rules.py, gegengeprüft mit Lauries Jacobi–Kronrod-Rekursion von 1997) und auf doppelte Genauigkeit gerundet; der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    35,
+    36
+  ],
+  "author": "A. S. Kronrod"
+}

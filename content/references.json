@@ -6,6 +6,12 @@
     "u": "https://doi.org/10.1002/zamm.19580380102"
   },
   {
+    "y": "1964",
+    "t": "A. S. Kronrod: Integration with control of accuracy. Dokl. Akad. Nauk SSSR 154(2) (1964), 283–286; tables in A. S. Kronrod: Nodes and weights of quadrature formulas. Sixteen-place tables. Consultants Bureau, New York (1965) (authorized translation from the Russian, Nauka, Moscow, 1964).",
+    "u": "https://www.mathnet.ru/eng/dan29027",
+    "n": 35
+  },
+  {
     "n": 34,
     "y": "1968",
     "t": "T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968), 847–856.",
@@ -70,6 +76,12 @@
     "y": "1997",
     "t": "R. Cools: Constructing cubature formulae: the science behind the art. Acta Numerica 6 (1997), 1–54.",
     "u": "https://doi.org/10.1017/S0962492900002701"
+  },
+  {
+    "y": "1997",
+    "t": "D. P. Laurie: Calculation of Gauss-Kronrod quadrature rules. Math. Comp. 66(219) (1997), 1133–1145.",
+    "u": "https://doi.org/10.1090/S0025-5718-97-00861-2",
+    "n": 36
   },
   {
     "n": 12,
