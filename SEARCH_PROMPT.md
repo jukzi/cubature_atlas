@@ -323,3 +323,13 @@ x^(2i) y^(2j) z^k with i >= j. Use c for a centre-line node, a for an axis
 cross and d for a diagonal square. The layouts c, cd, ccd, ccad and cccaad
 give 1, 5, 6, 10 and 15 positive interior nodes. At degree 5, fix the lower
 axis cross at z = 0.007 to leave 14 unknowns for the 14 independent equations.
+
+### Pyramid degrees 6–10, C4v
+
+`code/pyramid_orbits.py` uses a Cholesky factor of the Gram matrix to
+scale invariant monomial moments and solves with an analytic Jacobian.
+Layouts count centre, axis, diagonal and general orbits in that order.
+Layouts 3230, 3331, 3451, 3552 and 5664 gave 23, 35, 47, 59 and 85 nodes
+with seeds 0, 3, 4, 29 and 26 respectively. For degree 7 the 31-node
+layouts 3340 and 3430 did not reach a scaled residual below 1e-8 with
+seeds 0–44 in 220 evaluations.
