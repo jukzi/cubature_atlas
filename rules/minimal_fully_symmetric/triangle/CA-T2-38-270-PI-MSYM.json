@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T2-38-276-PI-SYM (276 -> 270 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, 23 equally spaced angular layers, normalized squared sines, target degree 38. The direct Levenberg-Marquardt with geodesic acceleration at the target degree. Angular barrier at 1/8 row spacing, projected at 1/16.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 23 --degree 38 --out results --direct && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/triangle/CA-T2-38-276-PI-SYM.json --degree 38 --out results --order yield --seed 0 --moves all"},
  "residual_reported": 2.220446049250313e-16,
