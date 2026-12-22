@@ -3455,7 +3455,9 @@ def fixed_node_proof(dom, n, Xq, Wq):
     X = np.array(Xq, dtype=float)
     W = np.array(Wq, dtype=float)
     Xr = np.array([[frac_hi(abs(Fraction(float(x)) - q)) for x, q in zip(row, qrow)] for row, qrow in zip(X, Xq)])
-    tabs = [coord_tables(dom, n, X[:, c], Xr[:, c]) for c in range(d)]
+    # For the pyramid, shift z to its full reference bounding interval.
+    tabs = [coord_tables("triangle" if dom == "pyramid" and c == 2 else dom,
+                         n, X[:, c], Xr[:, c]) for c in range(d)]
     A = np.array(idx)
     Am = np.empty((M, M))
     Ar = np.empty((M, M))
@@ -3467,7 +3469,8 @@ def fixed_node_proof(dom, n, Xq, Wq):
         for c in range(1, d):
             lo, hi = iv_mul(lo, hi, tabs[c][0][sub[:, c]], tabs[c][1][sub[:, c]])
         Am[k:e], Ar[k:e] = to_midrad(lo, hi)
-    exact = exact_integrals(dom, idx)
+    exact = ([pyramid.shifted_legendre_integral(*a) for a in idx]
+             if dom == "pyramid" else exact_integrals(dom, idx))
     em, er = to_midrad(np.array([frac_lo(q) for q in exact]), np.array([frac_hi(q) for q in exact]))
     Fm, Fr = mm_iv(Am, Ar, W)
     Fm = Fm - em

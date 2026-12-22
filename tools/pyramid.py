@@ -30,3 +30,24 @@ def legendre_integral(i, j, k):
         return Fraction(0)
     return sum(x*y*z*moment(a, b, c) for a, x in _terms(i)
                for b, y in _terms(j) for c, z in _terms(k))
+
+
+@lru_cache(maxsize=16384)
+def shifted_legendre_integral(i, j, k):
+    """Integral of P_i(x) P_j(y) P_k(2z-1).
+
+    Horizontal slices give (1-z)^(a+b+2). Rodrigues' formula and
+    integration by parts give its integral against shifted P_k as
+    (-1)^k (p!)^2 / ((p-k)! (p+k+1)!) for p >= k, zero otherwise.
+    """
+    if i % 2 or j % 2:
+        return Fraction(0)
+    out = Fraction(0)
+    for a, ca in _terms(i):
+        for b, cb in _terms(j):
+            p = a + b + 2
+            if p >= k:
+                zint = Fraction((-1)**k * factorial(p)**2,
+                                factorial(p-k) * factorial(p+k+1))
+                out += 4 * ca * cb * zint / ((a+1) * (b+1))
+    return out

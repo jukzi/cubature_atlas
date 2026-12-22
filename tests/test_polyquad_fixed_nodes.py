@@ -38,6 +38,11 @@ class TestFixedNodeProof(unittest.TestCase):
         w = [F(1), F(1), F(3)]
         self.assertFalse(vr.stored_check("square", 1, x, w)["res_ok"])
 
+    def test_shifted_pyramid_moments(self):
+        self.assertEqual(vr.pyramid.shifted_legendre_integral(0, 0, 0), F(4, 3))
+        self.assertEqual(vr.pyramid.shifted_legendre_integral(0, 0, 1), F(-2, 3))
+        self.assertEqual(vr.pyramid.shifted_legendre_integral(0, 0, 3), 0)
+
     def test_driver_polyquad(self):
         for domain in ("triangle", "square", "tetra", "cube", "pyramid"):
             paths = [p for p in (ROOT / "rules" / "polyquad" / domain).glob("*.json")
