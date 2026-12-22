@@ -24,7 +24,12 @@ Algorithm:
     6. When direct single-orbit removal stalls, fall back to weight-continuation
        homotopy on the top-ranked candidates by linearly ramping the target
        orbit's moment contribution to zero.
-    7. After every accepted step, prune vanishing-weight orbits, merge any
+    7. With --reinsert-outer K, if PI moves still stall with parameter surplus,
+       solve candidate moves without a boundary penalty; if an exact rule with
+       exterior orbits is found, remove those outer orbits, reinsert them at
+       random strictly interior points (same or alternative equal-DOF stratum)
+       up to K times, and re-solve for a PI rule.
+    8. After every accepted step, prune vanishing-weight orbits, merge any
        collapsed orbits, re-polish, and verify monomial residual and full
        symmetry before saving the rule JSON with its seed and replay command.
 """
@@ -805,6 +810,265 @@ def solve_homotopy_deletion(
     return False, None, None
 
 
+def sample_interior_in_subspace(domain, base_basis, orbit, rng, min_margin=0.03):
+    """Sample a random strictly interior point inside orbit's stabilizer fixed subspace."""
+    if orbit.spatial_dof == 0:
+        return orbit.subspace_coords.copy()
+    dim = len(orbit.subspace_origin)
+    for _ in range(500):
+        if domain in ("square", "cube"):
+            pt = rng.uniform(-0.94, 0.94, size=dim)
+        else:
+            raw = rng.exponential(1.0, size=dim + 1)
+            raw /= float(np.sum(raw))
+            pt = raw[1:]
+        xi = orbit.subspace_basis.T @ (pt - orbit.subspace_origin)
+        proj = orbit.subspace_origin + orbit.subspace_basis @ xi
+        if point_boundary_distance(base_basis, proj) >= min_margin:
+            return xi
+    return orbit.subspace_coords.copy()
+
+
+def sample_alternative_stratum_orbit(domain, base_basis, group_transforms, orbit, rng, min_margin=0.03):
+    """Sample a random interior orbit on an alternative stratum with equal DOF and size <= orbit.size."""
+    if orbit.spatial_dof <= 0:
+        return None
+    rep = orbit.representative_point()
+    candidates = []
+    if domain == "square" and orbit.size == 4 and orbit.spatial_dof == 1:
+        is_axis = min(abs(float(rep[0])), abs(float(rep[1]))) < 1e-6
+        a = float(rng.uniform(0.06, 0.94))
+        if is_axis:
+            candidates.append(np.array([a, a], dtype=float))
+        else:
+            candidates.append(np.array([a, 0.0], dtype=float))
+    elif domain == "tetra" and orbit.size == 6 and orbit.spatial_dof == 1:
+        a = float(rng.uniform(0.04, 0.30))
+        if abs(a - 0.25) < 0.02:
+            a = 0.12
+        candidates.append(np.array([a, a, 1.0 - 3.0 * a], dtype=float))
+    elif domain == "cube" and orbit.spatial_dof == 1 and orbit.size in (8, 12):
+        a = float(rng.uniform(0.06, 0.94))
+        candidates.append(np.array([a, 0.0, 0.0], dtype=float))
+        if orbit.size == 12:
+            b = float(rng.uniform(0.06, 0.94))
+            candidates.append(np.array([b, b, b], dtype=float))
+    elif domain == "cube" and orbit.size == 24 and orbit.spatial_dof == 2:
+        is_plane = float(np.min(np.abs(rep))) < 1e-6
+        a = float(rng.uniform(0.06, 0.94))
+        b = float(rng.uniform(0.06, 0.94))
+        if abs(a - b) < 0.04:
+            b = min(0.94, a + 0.15) if a < 0.75 else max(0.06, a - 0.15)
+        if is_plane:
+            candidates.append(np.array([a, a, b], dtype=float))
+        else:
+            candidates.append(np.array([0.0, a, b], dtype=float))
+    if not candidates:
+        return None
+    pt = candidates[int(rng.integers(0, len(candidates)))]
+    if point_boundary_distance(base_basis, pt) < min_margin:
+        return None
+    new_size, origin, basis, _ = cg.compute_orbit_subspace(pt, group_transforms, tol=1e-6)
+    if new_size > orbit.size or int(basis.shape[1]) != orbit.spatial_dof:
+        return None
+    coords = basis.T @ (pt - origin)
+    return cg.SymmetryOrbit(
+        size=new_size,
+        subspace_origin=origin,
+        subspace_basis=basis,
+        subspace_coords=coords,
+        weight_sqrt=orbit.weight_sqrt,
+        initial_point=pt.copy(),
+    )
+
+
+def reinsert_outer_orbits_and_solve(
+    domain,
+    degree,
+    sym_basis,
+    group_transforms,
+    po_orbits,
+    target_pts,
+    reinsert_tries,
+    max_steps,
+    pull_margin,
+    rng,
+    t0,
+    time_limit,
+):
+    """Remove exterior orbits from a PO rule, place them randomly inside, and re-solve for PI."""
+    outer_idxs = [
+        j
+        for j, orb in enumerate(po_orbits)
+        if point_boundary_distance(sym_basis.base_basis, orb.representative_point()) < -INSIDE_TOL
+    ]
+    if not outer_idxs:
+        return False, 0, 0, None, None, None
+    inner_ws = [
+        orb.weight_sqrt
+        for j, orb in enumerate(po_orbits)
+        if j not in outer_idxs and orb.weight_sqrt > 0.0
+    ]
+    med_wsqrt = float(np.median(inner_ws)) if inner_ws else 0.05
+
+    for trial in range(reinsert_tries):
+        if time_limit > 0.0 and (time.perf_counter() - t0) >= time_limit:
+            break
+        cand_orbs = copy.deepcopy(po_orbits)
+        for j in outer_idxs:
+            alt_orb = None
+            if trial % 4 == 3:
+                alt_orb = sample_alternative_stratum_orbit(
+                    domain, sym_basis.base_basis, group_transforms, cand_orbs[j], rng, min_margin=0.03
+                )
+            if alt_orb is not None:
+                cand_orbs[j] = alt_orb
+            else:
+                cand_orbs[j].subspace_coords = sample_interior_in_subspace(
+                    domain, sym_basis.base_basis, cand_orbs[j], rng, min_margin=0.03
+                )
+            if trial % 2 == 0:
+                cand_orbs[j].weight_sqrt = max(cand_orbs[j].weight_sqrt, 0.25 * med_wsqrt)
+            else:
+                cand_orbs[j].weight_sqrt = med_wsqrt * float(rng.uniform(0.3, 1.3))
+        q_re = cg.pack_orbit_parameters(cand_orbs)
+        ok_re, _, _, p_sol = solve_candidate_orbits(
+            sym_basis,
+            cand_orbs,
+            q_re,
+            degree,
+            max_steps=max_steps,
+            pull_margin=pull_margin,
+        )
+        if not ok_re and trial % 3 == 2:
+            res_f2, bdist_f2, _, p_f2 = cg.solve_geodesic_levenberg_marquardt(
+                sym_basis,
+                cand_orbs,
+                q_re,
+                max_steps=max_steps,
+                stagnation_window=18,
+                initial_damping=0.05,
+                geodesic_threshold=0.05,
+                penalty_margin=None,
+                penalty_weight=0.0,
+                require_interior=False,
+                phase_label="REFREE",
+                verbose=False,
+                local_minimum_stop=True,
+            )
+            if res_f2 <= 1e-10 and bdist_f2 >= -1e-3:
+                pol_r2, pol_b2, pol_p2 = pull_interior_and_polish(
+                    sym_basis, cand_orbs, p_f2, degree, pull_margin
+                )
+                if pol_r2 <= SOLVE_RES_TOL and pol_b2 >= -INSIDE_TOL:
+                    ok_re = True
+                    p_sol = pol_p2
+        if ok_re:
+            valid, clean_orbits, clean_params, metrics = cleanup_and_verify(
+                domain, degree, sym_basis, group_transforms, cand_orbs, p_sol, pull_margin
+            )
+            if valid and metrics["points"] < target_pts:
+                return True, trial + 1, len(outer_idxs), clean_orbits, clean_params, metrics
+    return False, 0, len(outer_idxs), None, None, None
+
+
+def try_free_and_reinsert_fallback(
+    domain,
+    degree,
+    sym_basis,
+    group_transforms,
+    candidates,
+    po_cache,
+    target_pts,
+    budget,
+    reinsert_outer,
+    max_steps,
+    pull_margin,
+    rng,
+    t0,
+    time_limit,
+):
+    """Try unconstrained LM and random interior reinsertion of outer orbits when PI moves stall."""
+    for move_label, saved_pts, cached_orbits, cached_params in po_cache:
+        if time_limit > 0.0 and (time.perf_counter() - t0) >= time_limit:
+            return False, None, None, 0, None, None, None
+        po_orbs = clone_orbits_with_params(cached_orbits, cached_params)
+        ok_re, try_idx, n_outer, clean_orbits, clean_params, metrics = reinsert_outer_orbits_and_solve(
+            domain,
+            degree,
+            sym_basis,
+            group_transforms,
+            po_orbs,
+            target_pts,
+            reinsert_outer,
+            max_steps,
+            pull_margin,
+            rng,
+            t0,
+            time_limit,
+        )
+        if ok_re:
+            lbl = f"reinsert {move_label} (outer={n_outer}, try={try_idx})"
+            return True, "reinsert", lbl, saved_pts, clean_orbits, clean_params, metrics
+
+    for cand_pos in range(budget):
+        if time_limit > 0.0 and (time.perf_counter() - t0) >= time_limit:
+            break
+        _, _, move_label, _, saved_pts, _, reduced_orbits, trial_params = candidates[cand_pos]
+        if len(trial_params) < sym_basis.num_basis:
+            continue
+        if not cg.stratum_unknowns_suffice(sym_basis, reduced_orbits):
+            continue
+        res_f, bdist_f, _, p_free = cg.solve_geodesic_levenberg_marquardt(
+            sym_basis,
+            reduced_orbits,
+            trial_params,
+            max_steps=max_steps,
+            stagnation_window=18,
+            initial_damping=0.05,
+            geodesic_threshold=0.05,
+            penalty_margin=None,
+            penalty_weight=0.0,
+            require_interior=False,
+            phase_label="FREE",
+            verbose=False,
+            local_minimum_stop=True,
+        )
+        if res_f > 1e-10:
+            continue
+        if bdist_f >= -1e-3:
+            pol_res, pol_bdist, pol_params = pull_interior_and_polish(
+                sym_basis, reduced_orbits, p_free, degree, pull_margin
+            )
+            if pol_res <= SOLVE_RES_TOL and pol_bdist >= -INSIDE_TOL:
+                valid, clean_orbits, clean_params, metrics = cleanup_and_verify(
+                    domain, degree, sym_basis, group_transforms, reduced_orbits, pol_params, pull_margin
+                )
+                if valid and metrics["points"] < target_pts:
+                    lbl = f"free-pi {move_label}"
+                    return True, "free-pi", lbl, saved_pts, clean_orbits, clean_params, metrics
+        if bdist_f < -INSIDE_TOL:
+            po_orbs = clone_orbits_with_params(reduced_orbits, p_free)
+            ok_re, try_idx, n_outer, clean_orbits, clean_params, metrics = reinsert_outer_orbits_and_solve(
+                domain,
+                degree,
+                sym_basis,
+                group_transforms,
+                po_orbs,
+                target_pts,
+                reinsert_outer,
+                max_steps,
+                pull_margin,
+                rng,
+                t0,
+                time_limit,
+            )
+            if ok_re:
+                lbl = f"reinsert {move_label} (outer={n_outer}, try={try_idx})"
+                return True, "reinsert", lbl, saved_pts, clean_orbits, clean_params, metrics
+    return False, None, None, 0, None, None, None
+
+
 def cleanup_and_verify(domain, degree, sym_basis, group_transforms, orbits, params, pull_margin):
     """Expand, prune vanishing weights, merge collapsed orbits, re-polish, and verify rule."""
     updated = clone_orbits_with_params(orbits, params)
@@ -932,6 +1196,7 @@ def eliminate_orbits(
     tries=12,
     batch_max=16,
     homotopy_steps=6,
+    reinsert_outer=0,
     max_steps=80,
     pull_margin=1e-6,
     time_limit=300.0,
@@ -1049,11 +1314,12 @@ def eliminate_orbits(
 
         # Ranked single moves (deletions, and when moves=='all', orbit demotions & center swaps).
         budget = min(tries, len(candidates))
+        po_cache = []
         for cand_pos in range(budget):
             if time_limit > 0.0 and (time.perf_counter() - t0) >= time_limit:
                 break
             _, move_kind, move_label, drop_idx, saved_pts, score, reduced_orbits, trial_params = candidates[cand_pos]
-            ok, _, _, sol_params = solve_candidate_orbits(
+            ok, res_c, bdist_c, sol_params = solve_candidate_orbits(
                 sym_basis,
                 reduced_orbits,
                 trial_params,
@@ -1061,9 +1327,11 @@ def eliminate_orbits(
                 max_steps=max_steps,
                 pull_margin=pull_margin,
             )
+            if (not ok) and reinsert_outer > 0 and res_c <= 1e-10 and bdist_c < -INSIDE_TOL:
+                po_cache.append((move_label, saved_pts, reduced_orbits, sol_params))
             if (not ok) and move_kind == "del" and score > 2.0:
                 fb_orbits, fb_params = make_unperturbed_reduced(orbits, params, {drop_idx})
-                ok, _, _, sol_params = solve_candidate_orbits(
+                ok, res_c2, bdist_c2, sol_params = solve_candidate_orbits(
                     sym_basis,
                     fb_orbits,
                     fb_params,
@@ -1073,6 +1341,8 @@ def eliminate_orbits(
                 )
                 if ok:
                     reduced_orbits = fb_orbits
+                elif reinsert_outer > 0 and res_c2 <= 1e-10 and bdist_c2 < -INSIDE_TOL:
+                    po_cache.append((move_label, saved_pts, fb_orbits, sol_params))
             if ok:
                 valid, clean_orbits, clean_params, metrics = cleanup_and_verify(
                     domain, degree, sym_basis, group_transforms, reduced_orbits, sol_params, pull_margin
@@ -1137,6 +1407,44 @@ def eliminate_orbits(
                         progressed = True
                         break
 
+        if progressed:
+            continue
+
+        # Unconstrained-LM and outer-orbit random interior reinsertion fallback when PI moves stall.
+        if reinsert_outer > 0:
+            ok_r, r_kind, r_label, r_saved, clean_orbits, clean_params, metrics = try_free_and_reinsert_fallback(
+                domain,
+                degree,
+                sym_basis,
+                group_transforms,
+                candidates,
+                po_cache,
+                total_points(orbits),
+                budget,
+                reinsert_outer,
+                max_steps,
+                pull_margin,
+                rng,
+                t0,
+                time_limit,
+            )
+            if ok_r:
+                prev_pts = total_points(orbits)
+                orbits = clean_orbits
+                params = clean_params
+                best_metrics = metrics
+                history.append((r_kind, r_saved, prev_pts, metrics["points"]))
+                if verbose:
+                    print(
+                        f"  step {step_num:3d} [{r_label}]: "
+                        f"{prev_pts} -> {metrics['points']} "
+                        f"(unk={len(params)}, surplus={len(params) - m_inv}, "
+                        f"res={metrics['monom_res']:.2e}, marg={metrics['margin']:.2e}, "
+                        f"t={time.perf_counter() - t0:.1f}s)",
+                        flush=True,
+                    )
+                progressed = True
+
         if not progressed:
             break
 
@@ -1168,10 +1476,13 @@ def build_rule_dict(
     start_id = start_rule.get("id", "unknown")
     start_pts = int(start_rule["points"])
     used_demote_or_swap = any(step[0] in ("demote", "swap-center") for step in history)
+    used_reinsert = any(step[0] in ("free-pi", "reinsert") for step in history)
+    parts_desc = ["nullspace-ranked orbit deletion"]
     if used_demote_or_swap:
-        move_desc = "nullspace-ranked orbit deletion, stratum demotion, center swaps"
-    else:
-        move_desc = "nullspace-ranked orbit deletion"
+        parts_desc.extend(["stratum demotion", "center swaps"])
+    if used_reinsert:
+        parts_desc.append("outer-orbit interior reinsertion")
+    move_desc = ", ".join(parts_desc)
     new_method = (
         f"Full-symmetry orbit reduction from {start_id} ({start_pts} -> {pts} nodes "
         f"in {len(history)} step(s)) using {move_desc} and "
@@ -1253,6 +1564,8 @@ def format_replay_command(args, start_path, max_removals_override=0):
         parts.extend(["--batch", str(args.batch)])
     if args.homotopy != 6:
         parts.extend(["--homotopy", str(args.homotopy)])
+    if args.reinsert_outer > 0:
+        parts.extend(["--reinsert-outer", str(args.reinsert_outer)])
     if args.max_steps != 80:
         parts.extend(["--max-steps", str(args.max_steps)])
     if args.pull_margin != 1e-6:
@@ -1288,6 +1601,12 @@ def main(argv=None):
     parser.add_argument("--tries", type=int, default=12, help="Max single-orbit deletion tries per step")
     parser.add_argument("--batch", type=int, default=16, help="Max orbits removed simultaneously in one batch")
     parser.add_argument("--homotopy", type=int, default=6, help="Weight-continuation steps when direct drops stall")
+    parser.add_argument(
+        "--reinsert-outer",
+        type=int,
+        default=0,
+        help="When PI moves stall with surplus, try free LM and up to K random interior reinsertions of exterior PO orbits",
+    )
     parser.add_argument("--max-steps", type=int, default=80, help="Max LM iterations per candidate solve")
     parser.add_argument("--pull-margin", type=float, default=1e-6, help="Target interior boundary distance")
     parser.add_argument("--time-limit", type=float, default=300.0, help="Wall-clock budget in seconds (0 = unlimited)")
@@ -1318,6 +1637,7 @@ def main(argv=None):
         tries=args.tries,
         batch_max=args.batch,
         homotopy_steps=args.homotopy,
+        reinsert_outer=args.reinsert_outer,
         max_steps=args.max_steps,
         pull_margin=args.pull_margin,
         time_limit=args.time_limit,

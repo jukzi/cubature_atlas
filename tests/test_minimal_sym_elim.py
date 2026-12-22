@@ -96,6 +96,44 @@ class MinimalSymElimTests(unittest.TestCase):
             ("--moves", "all", "--order", "yield"),
         )
 
+    def test_reinsert_outer_helpers_and_cli(self):
+        import numpy as np
+
+        rng = np.random.default_rng(7)
+        gt, sb = mse.build_basis_and_group("square", 9)
+        src = load_rule(ROOT / "rules/fully_symmetric/square/CA-C2-09-24-PI-SYM.json")
+        nodes = np.asarray(src["nodes"], dtype=float)
+        weights = np.asarray(src["weights"], dtype=float) / 4.0
+        orbits = mse.cluster_weighted_orbits(nodes, weights, gt, tol=1e-6)
+        # Push one 4-orbit outside the square and verify reinsertion recovers an interior orbit.
+        four_idx = next(i for i, o in enumerate(orbits) if o.size == 4)
+        outer_orbit = orbits[four_idx]
+        xi_in = mse.sample_interior_in_subspace("square", sb.base_basis, outer_orbit, rng, min_margin=0.05)
+        proj = outer_orbit.subspace_origin + outer_orbit.subspace_basis @ xi_in
+        self.assertGreaterEqual(mse.point_boundary_distance(sb.base_basis, proj), 0.05)
+        alt = mse.sample_alternative_stratum_orbit("square", sb.base_basis, gt, outer_orbit, rng, min_margin=0.05)
+        self.assertIsNotNone(alt)
+        self.assertEqual(alt.size, 4)
+        self.assertEqual(alt.spatial_dof, 1)
+        self.assertGreaterEqual(mse.point_boundary_distance(sb.base_basis, alt.representative_point()), 0.05)
+        # Verify CLI --reinsert-outer runs cleanly and emits --reinsert-outer in reproduce.command.
+        with tempfile.TemporaryDirectory() as tmp:
+            rc = mse.main([
+                str(ROOT / "rules/fully_symmetric/cube/CA-C3-07-35-PI-SYM.json"),
+                "--out",
+                tmp,
+                "--moves",
+                "all",
+                "--reinsert-outer",
+                "3",
+                "--seed",
+                "1",
+                "--quiet",
+            ])
+            self.assertEqual(rc, 0)
+            rule = load_rule(next(Path(tmp).glob("*.json")))
+            self.assertIn("--reinsert-outer 3", rule["reproduce"]["command"])
+
 
 if __name__ == "__main__":
     unittest.main()
