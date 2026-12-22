@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-04-10-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/pyramid/CA-P3-04-10-PI-MPC.json",
+ "domain": "pyramid",
+ "degree": 4,
+ "points": 10,
+ "quality": "PI",
+ "status": null,
+ "sha": "b15f5f3127df52e2",
+ "stored": {
+  "res_bound": 4.957727385069183e-15,
+  "res_ok": true,
+  "margin_exact": 0.0270342940235542,
+  "minw_exact": 0.08469212089416785,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.297337393225845e-17,
+  "kratio": 0.6666666666700892,
+  "mode": "sym8",
+  "equations": 10,
+  "unknowns": 10,
+  "dist": 4.790139883189714e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
