@@ -1,0 +1,45 @@
+# Diallo–Worku (`diallo_worku_2026`)
+
+| Property | Value |
+|---|---|
+| **Family ID** | `diallo_worku_2026` |
+| **Tag** | `DW` |
+| **Role** | `literature` (joins the Literature comparison column on the website) |
+| **Quality** | `PI` (positive weights, all nodes in the closed domain) |
+| **Symmetry** | `full` (D4 on the square, Oh on the cube) |
+| **Domains** | `square/`, `cube/` |
+
+## Goal
+
+Reproduces for comparison the fully symmetric positive-interior (`PI`) cubature rules on the square and cube from Diallo and Worku (2026). Literature rules are preserved as published and must be cited with their original publication; they are not covered by the atlas's CC BY 4.0 license (original terms apply).
+
+## Origin
+
+- **Citation** (Atlas reference `[30]`): M. Diallo, Z. A. Worku: *High-order symmetric positive interior quadrature rules on two and three dimensional domains*. arXiv:2601.14488 (2026). URL: <https://arxiv.org/abs/2601.14488>
+- **Coverage**:
+  - `square/`: odd degrees 1 to 77, excluding degree 75 (whose interval proof did not succeed) — 38 rules.
+  - `cube/`: odd degrees 1 to 45 — 23 rules.
+- **Source data**: Published data from `github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl` (`data/published-results`, MIT license). Rules up to degree 31 are stored at 15 digits as published; rules above degree 31 are rounded from the published high-precision (80-digit) files to double precision on `[-1, 1]^2` (area `4`) and `[-1, 1]^3` (volume `8`).
+
+## Importing and Verification
+
+Square rules (used in the atlas for degrees 53–77) can be imported from the published `data/published-results/sqr/expanded_hp` directory using `code/import_burkardt_rules.py`:
+
+```bash
+python code/import_burkardt_rules.py --source square_dw --file <path/to/expanded_hp> --degrees 53 55 ...
+```
+
+The script verifies the node counts against `reference_data/literature_counts.json`, checks positivity, interiority, and moment residuals (`<= 1e-12`), and writes each rule JSON without tuning any numbers.
+
+Rules are stored as:
+
+```text
+rules/diallo_worku_2026/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-DW.json
+```
+
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). To check and prove:
+
+```bash
+python tools/build_atlas.py --check
+python tools/verify_rigorous.py --strict --save rules/diallo_worku_2026/<domain>/<id>.json
+```

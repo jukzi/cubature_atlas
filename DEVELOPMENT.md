@@ -7,6 +7,7 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 | Path | Content |
 |---|---|
 | `rules/<family>/family.json` | Name and description of a rule family, in English and German |
+| `rules/<family>/README.md` | Family documentation: goal, role, quality and symmetry constraints, origin, and generation/import instructions |
 | `rules/<family>/<domain>/<id>.json` | One rule per file: metadata, nodes, weights |
 | `literature.md` | Literature on the topic: used in the atlas, tried but not worthwhile, not used yet (with links and abstracts) |
 | `reference_data/literature_counts.json` | Node counts from the literature without stored points (Xiao–Gimbutas, symmetric rules, Pinkse) |
@@ -29,7 +30,7 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 
 ## Rule families
 
-Each family is one directory under `rules/`. The family name, including its translation, is stored in the directory's `family.json`.
+Each family is one directory under `rules/`. The family name, including its translation, is stored in the directory's `family.json`, and a `rules/<family>/README.md` documents the family's goal, role, quality and symmetry constraints, origin (citation or search methodology), and how to generate, reproduce, or import its rules.
 
 | Directory | Role | Content |
 |---|---|---|
@@ -71,8 +72,9 @@ The `fully_symmetric` (SYM) and `minimal_fully_symmetric` (MSYM) families accept
    }
    ```
 
-2. Put the rules into `rules/<family_id>/<domain>/` (domains: `interval`, `triangle`, `square`, `tetra`, `cube`).
-3. Run `python tools/build_atlas.py`. A family with role `own` automatically shows up on the website as a new selectable type: a button in the viewer, a column in the table, a series in both charts, and an entry in the documentation. A family with role `literature` joins the "Literature" column instead.
+2. Create `rules/<family_id>/README.md` describing the family's goal, role, tag, quality and symmetry constraints, origin (full citation and URL/DOI for literature families, or search methodology for atlas families), and how to generate, reproduce, or import its rules.
+3. Put the rules into `rules/<family_id>/<domain>/` (domains: `interval`, `triangle`, `square`, `tetra`, `cube`).
+4. Run `python tools/build_atlas.py`. A family with role `own` automatically shows up on the website as a new selectable type: a button in the viewer, a column in the table, a series in both charts, and an entry in the documentation. A family with role `literature` joins the "Literature" column instead.
 
 Roles: `pi` and `po` exist once each (the atlas's own best rules), `literature` for published rules, `own` for everything else. `quality` is optional; if it is set, every rule in the family must have it.
 
