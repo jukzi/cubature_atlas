@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T3-13-165-PI-SYM (165 -> 135 nodes in 4 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Reziproke Momentenleiter. Full symmetry, 9 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder with degree weights 1/max(1,p-k) through degree 13.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py tetra 9 --degree 13 --out results --reciprocal && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/tetra/CA-T3-13-165-PI-SYM.json --degree 12 --out results --order yield --seed 0 --moves all"},
  "residual_reported": 1.6653345369377348e-16,
