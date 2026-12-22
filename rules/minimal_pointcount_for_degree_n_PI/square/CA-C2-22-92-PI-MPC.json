@@ -6,6 +6,7 @@
  "degree": 22,
  "points": 92,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "none",
  "origin": "found",
  "method": "Cold start from a perfect checkerboard lattice in angle coordinates (window variant), then Levenberg-Marquardt with geodesic acceleration and a barrier term that keeps the nodes away from the boundary, no symmetry imposed",
