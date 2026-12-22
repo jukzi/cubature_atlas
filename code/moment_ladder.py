@@ -7,7 +7,7 @@ Use --direct or --frequency to compare alternative solvers.
 """
 import argparse
 from angular_barrier import AngularBarrier
-from weight_teleport import WeightBarrier, WeightTeleport
+from weight_teleport import StageBudget, WeightBarrier, WeightTeleport
 import copy
 import json
 import math
@@ -169,10 +169,10 @@ def levels(target):
     yield target
 
 
-def stage(sb, orbits, q, steps, wall, teleport=None, barrier=None):
+def stage(sb, orbits, q, budget, wall, teleport=None, barrier=None):
     """Solve LM in moment space via Woodbury with block boundary Hessian."""
     lam = 0.25
-    for it in range(steps):
+    for it in budget:
         r, j, _ = cg.evaluate_residual_and_jacobian(sb, orbits, q)
         if barrier is not None:
             r, j = barrier.append(q, r, j)
@@ -213,12 +213,16 @@ def stage(sb, orbits, q, steps, wall, teleport=None, barrier=None):
                 rt = cg.evaluate_moment_residual(sb, orbits, trial)
                 if penalty + 0.5*(rt @ rt) < cost:
                     q = trial if teleport is None else teleport.packed(trial)
+                    jumped = q is not trial
+                    if jumped and budget.final:
+                        rt = cg.evaluate_moment_residual(sb, orbits, q)
+                    budget.accepted(rt, jumped)
                     lam = max(lam/3, 1e-13)
                     break
             lam *= 5
         else:
             break
-    return q, it + 1
+    return q, it
 
 
 def describe_method(layout, target, flag):
@@ -277,13 +281,17 @@ def _attempt(domain, n, m, parity, out, orbits, target, direct=False,
     else:
         for d in ([target] if direct else levels(target)):
             sb = weighted_basis(domain, target, d, weighted) if weighted else basis(domain, d)
-            budget = 60 if d < target else 250
+            budget = StageBudget(60 if d < target else 250, d == target, teleport)
             q, it = stage(sb, orbits, q, budget, wall, teleport, barrier)
             err = np.linalg.norm(cg.evaluate_moment_residual(sb, orbits, q))
             margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
             sol = None
+            record.setdefault('limits', []).append(budget.limit)
+            if budget.stopped:
+                record['levels'].append([d, it, float(err), float(margin), False])
+                break
             if err < 1e-10 and margin >= 0:
-                err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=budget - it, require_interior=True, wall=wall, weight_barrier=barrier)
+                err, q = cg.polish_minimum_norm_gauss_newton(sb, orbits, q, max_steps=budget.limit - it, require_interior=True, wall=wall, weight_barrier=barrier)
                 margin = sb.base_basis.boundary_distance(cg.decode_orbit_representatives(orbits, q)[0])
                 if err < 1e-12 and margin >= 0:
                     sol = cg._build_solution_if_positive(sb, orbits, q, err, margin, 'PI')
@@ -314,12 +322,14 @@ def _attempt(domain, n, m, parity, out, orbits, target, direct=False,
             else:
                 flag = '--weighted' if weighted else '--unweighted'
             method = describe_method(layout, d, flag) + ' Angular barrier at 1/8 row spacing, projected at 1/16.'
+            method += ' Extend the final stage by 50 steps for a 10% residual drop over 50 steps.'
             cmd += ' ' + flag
             if teleport is not None:
                 cmd += f' --weight-teleport always --seed {teleport_seed}'
                 method += (f' Weight teleportation ({teleport.count} orbit resets) below 1/16 of the'
                            ' theoretical corner weight. Moving orbits get the mean node weight.'
-                           ' Only the center gets a random weight.')
+                           ' Only the center gets a random weight.'
+                           ' Add 20, 19, ... steps per jump iteration and stop on the 20th.')
             else:
                 cmd += ' --weight-teleport off'
                 method += ' Weight barrier below 1/8 of the theoretical corner weight, projected at 1/16.'
@@ -330,7 +340,8 @@ def _attempt(domain, n, m, parity, out, orbits, target, direct=False,
                 reproduce=dict(script=script, seed=teleport_seed, command=cmd), residual_reported=float(err),
                 nodes=sol.nodes.tolist(), weights=weights.tolist()))
     if teleport is not None:
-        record.update(teleport_seed=teleport_seed, teleports=teleport.count)
+        record.update(teleport_seed=teleport_seed, teleports=teleport.count,
+                      jump_steps=teleport.jump_steps, stopped_at_20=teleport.jump_steps >= 20)
     record['target'] = target
     print(json.dumps(record), flush=True)
     return record
