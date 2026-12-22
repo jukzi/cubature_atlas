@@ -1,0 +1,21 @@
+{
+ "id": "CA-P3-02-5-PI-DW",
+ "family": "diallo_worku_2026",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "full",
+ "author": "Diallo–Worku",
+ "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488, Table 6. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pyr/expanded_hp/(degree,nodes)=(2,5).csv",
+ "method": "Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.",
+ "nodes": [
+  [0.0, 0.0, 0.5627745096585852, 0.36947297827483266],
+  [0.0, 0.743861883135121, 0.1301053191932622, 0.24096508876462516],
+  [-0.743861883135121, 0.0, 0.1301053191932622, 0.24096508876462516],
+  [0.0, -0.743861883135121, 0.1301053191932622, 0.24096508876462516],
+  [0.743861883135121, 0.0, 0.1301053191932622, 0.24096508876462516]
+ ]
+}
