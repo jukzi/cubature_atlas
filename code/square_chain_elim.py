@@ -66,10 +66,15 @@ def main():
     ap.add_argument("--tol", type=float, default=1e-12)
     ap.add_argument("--wmin", type=float, default=1e-8)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--resume", default=None, help="log JSON of an earlier run; continue from its last stage")
     args = ap.parse_args()
     fixed = np.array([[0.0, 0.0]])
     kinds = ["centre"]
     log = [{"degree": 1, "N": 1, "nodes": [[0.0, 0.0, 4.0]]}]
+    if args.resume:
+        log = json.load(open(args.resume))
+        last = np.array(log[-1]["nodes"])[:, :2]
+        kinds, fixed = orbits_from_nodes(last)
     for deg in args.degrees:
         if deg <= 1:
             continue
