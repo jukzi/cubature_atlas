@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-C2-15-60-PI-SYM (60 -> 48 nodes in 4 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, angular lattice 11 x 11, phase 1, target degree 15. The direct Levenberg-Marquardt with geodesic acceleration at the target degree. Angular barrier at 1/8 row spacing, projected at 1/16.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 11 --m 11 --parity 1 --degree 15 --out results --direct && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/square/CA-C2-15-60-PI-SYM.json --degree 15 --out results --order yield --seed 0 --moves all"},
  "residual_reported": 5.551115123125783e-17,
