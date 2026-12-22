@@ -1,0 +1,26 @@
+{
+ "id": "CA-P3-01-1-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "method": "Retained the symmetric node count of CA-P3-01-1-PI-SYM. C4v orbits c (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.",
+ "reproduce": {
+  "script": "code/pyramid_pi.py",
+  "seed": null,
+  "command": "python code/pyramid_symmetric.py --out results && python code/pyramid_pi.py --symmetric results --out results"
+ },
+ "nodes": [
+  [
+   0.0,
+   0.0,
+   0.25,
+   1.3333333333333333
+  ]
+ ]
+}
