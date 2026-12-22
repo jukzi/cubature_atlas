@@ -216,6 +216,7 @@
   "absErr": "absolute error",
   "relErr": "relative error",
   "floorNote": "below 1e-16: rounding limit",
+  "noiseGaussLbl": "Gauss rounding estimate (64 bit)",
   "noiseLbl": "computing accuracy (rounding, 64 bit)",
   "exNH": "Error over number of nodes",
   "exNnote": "Same node count with a smaller error means a better rule. Circles: the rules of this page, diamonds: fully symmetric rules from the literature with real nodes (square and cube Diallo–Worku, triangle Witherden–Vincent, tetrahedron Jaśkowiec–Sukumar), dashed: Gauss product. Which rule is ahead at equal node count depends on the function; the documentation explains why (section “Why does the Gauss product …”). The ringed circle is the selected degree.",
