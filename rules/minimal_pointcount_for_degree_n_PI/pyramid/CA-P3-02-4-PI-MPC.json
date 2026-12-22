@@ -1,0 +1,44 @@
+{
+ "id": "CA-P3-02-4-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "c2v",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "method": "Two equal-weight pairs on perpendicular diagonals. The heights match the mean 1/4 and variance 3/80 of z. Both horizontal second moments per unit volume are 1/5 and the mixed moments vanish.",
+ "reproduce": {
+  "script": "code/pyramid_pi.py",
+  "seed": null,
+  "command": "python code/pyramid_pi.py --quadratic --out results"
+ },
+ "nodes": [
+  [
+   -0.4472135954999579,
+   0.4472135954999579,
+   0.05635083268962915,
+   0.3333333333333333
+  ],
+  [
+   0.4472135954999579,
+   -0.4472135954999579,
+   0.05635083268962915,
+   0.3333333333333333
+  ],
+  [
+   -0.4472135954999579,
+   -0.4472135954999579,
+   0.44364916731037085,
+   0.3333333333333333
+  ],
+  [
+   0.4472135954999579,
+   0.4472135954999579,
+   0.44364916731037085,
+   0.3333333333333333
+  ]
+ ]
+}
