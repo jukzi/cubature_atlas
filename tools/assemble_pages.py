@@ -44,12 +44,7 @@ def repo_path():
     return "repos/" + os.environ["GITHUB_REPOSITORY"]
 
 
-def artifact_for(branch, name, event, sha=None):
-    query = ["-X", "GET", "-f", "branch=" + branch, "-f", "event=" + event,
-             "-f", "per_page=30"]
-    if sha:
-        query += ["-f", "head_sha=" + sha]
-    runs = api(repo_path() + "/actions/workflows/atlas.yml/runs", *query)["workflow_runs"]
+def _find_artifact_in_runs(runs, name):
     for run in runs:
         # The status filter of the API can miss finished runs, so the conclusion is checked here.
         if run.get("conclusion") != "success":
@@ -60,6 +55,26 @@ def artifact_for(branch, name, event, sha=None):
         for artifact in artifacts:
             if artifact["name"] == name and not artifact["expired"]:
                 return artifact, run
+    return None
+
+
+def artifact_for(branch, name, event, sha=None):
+    base_query = ["-X", "GET", "-f", "branch=" + branch, "-f", "event=" + event,
+                  "-f", "per_page=100"]
+    if sha:
+        base_query += ["-f", "head_sha=" + sha]
+    runs = api(repo_path() + "/actions/workflows/atlas.yml/runs", *base_query)["workflow_runs"]
+    found = _find_artifact_in_runs(runs, name)
+    if found or len(runs) < 100:
+        return found
+    # A burst of cancelled runs (from concurrency cancellation) can fill the latest page;
+    # fall back to server-side status=success filtering to locate the last green build.
+    for page in range(1, 6):
+        query = base_query + ["-f", "status=success", "-f", "page=" + str(page)]
+        runs = api(repo_path() + "/actions/workflows/atlas.yml/runs", *query)["workflow_runs"]
+        found = _find_artifact_in_runs(runs, name)
+        if found or len(runs) < 100:
+            return found
     return None
 
 
