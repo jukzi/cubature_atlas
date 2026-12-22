@@ -12,7 +12,7 @@
  "method": "PyFR/Polyquad C++ 17da45536a1d4c33e61801a901a40685a41c3a6c, symmetric orbit search with positive weights.",
  "source": "F. D. Witherden and P. E. Vincent, Comput. Math. Appl. 69 (2015), 1232–1241, DOI: 10.1016/j.camwa.2015.03.017",
  "reproduce": {"script": "code/generate_polyquad_wv.py", "seed": 23456, "command": "python code/generate_polyquad_wv.py cube 10 90 --seed 23456 --orbit '0 1 3 1 0 2 0\n0.81261433409962669\n0.31339340451605474\n0.60167526419826323\n0.85545576101776022\n0.73466828699700781\n0.45079993511450944\n0.96509966551271031\n0.94124485721060314\n0.35390281459663009'"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-0.8126143340996267, 0.0, 0.0, 0.20247707361280004],
   [0.0, 0.0, 0.8126143340996267, 0.20247707361280004],
