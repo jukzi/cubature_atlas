@@ -1,0 +1,21 @@
+{
+ "id": "CA-C3-02-4-PI-JN21",
+ "family": "jaskowiec_sukumar_2021_nonsym",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "literature",
+ "method": "taken from the literature (128-digit supplementary table on [-1,1]^3 rounded to double precision, weights multiplied by 8), moment equations re-checked by the build",
+ "author": "Jaśkowiec–Sukumar",
+ "source": "J. Jaśkowiec, N. Sukumar: Addendum to the paper “High-order symmetric cubature rules for tetrahedra and pyramids”. Int. J. Numer. Methods Eng. 122(7) (2021), 1875–1883, doi:10.1002/nme.6600; data: supplementary material (http://dilbert.engr.ucdavis.edu/~suku/quadrature/supplement_cubatures_symm_nsymm_prismcubepyr.tar.gz, archive cubatures_nsymm_repository_addendum.tar.gz, file cubatures_hex_nsym_repository/cubature_hex_nsym_p2_n4.txt, 128 digits on [-1,1]^3 with weights summing to 1, rounded to double precision and weights multiplied by 8). Retrieved 2026-12-22.",
+ "status": "proven",
+ "nodes": [
+  [-0.7856691909259197, 0.4581021050187214, 0.375611361362339, 2.048837875464777],
+  [-0.30639703890676695, -0.8239979232473407, -0.5233730500313871, 1.9322209649220914],
+  [0.4886798654032173, 0.6090347120811008, -0.6080558949698572, 2.031287005592527],
+  [0.6082982369878126, -0.29358989674659486, 0.7430073442458208, 1.9876541540206045]
+ ]
+}

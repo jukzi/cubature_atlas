@@ -1,0 +1,22 @@
+{
+  "id": "jaskowiec_sukumar_2021",
+  "tag": "JS21",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Jaśkowiec–Sukumar 2021 (cube, fully symmetric, literature)",
+    "de": "Jaśkowiec–Sukumar 2021 (Würfel, voll symmetrisch, Literatur)"
+  },
+  "short": {
+    "en": "Jaśkowiec–Sukumar 2021",
+    "de": "Jaśkowiec–Sukumar 2021"
+  },
+  "description": {
+    "en": "Fully symmetric PI rules on the cube from the literature, reproduced for comparison (only those with a successful interval proof): J. Jaśkowiec, N. Sukumar: Addendum to the paper “High-order symmetric cubature rules for tetrahedra and pyramids”. Int. J. Numer. Methods Eng. 122(7) (2021), 1875–1883. Odd degrees 5 to 21 (degree 3 with 6 face-centre boundary nodes is left out because its interval proof does not succeed). Data: the published 128-digit supplementary tables on [-1,1]^3 (weights normalized to sum 1), rounded to double precision with weights multiplied by 8; made by code/import_jaskowiec_2021_cube.py; the build re-checks the moment equations.",
+    "de": "Voll symmetrische PI-Regeln auf dem Würfel aus der Literatur, zum Vergleich übernommen (nur solche mit gelungenem Intervallbeweis): J. Jaśkowiec, N. Sukumar: Addendum to the paper “High-order symmetric cubature rules for tetrahedra and pyramids”. Int. J. Numer. Methods Eng. 122(7) (2021), 1875–1883. Ungerade Grade 5 bis 21 (Grad 3 mit 6 Flächenmittelpunkten auf dem Rand fehlt, da sein Intervallbeweis nicht gelingt). Daten: die veröffentlichten 128-stelligen Zusatztabellen auf [-1,1]^3 (Gewichte auf Summe 1 normiert), auf doppelte Genauigkeit gerundet und Gewichte mit 8 multipliziert; erzeugt mit code/import_jaskowiec_2021_cube.py; der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    24
+  ],
+  "author": "Jaśkowiec–Sukumar"
+}

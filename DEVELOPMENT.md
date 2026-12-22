@@ -41,6 +41,8 @@ Each family is one directory under `rules/`. The family name, including its tran
 | `witherden_vincent_2015` | `literature` | Fully symmetric triangle rules (reproduced for comparison) |
 | `jaskowiec_sukumar_2020` | `literature` | Fully symmetric tetrahedron rules (reproduced for comparison) |
 | `jaskowiec_sukumar_2020_nonsym` | `literature` | Non-symmetric tetrahedron rules (reproduced for comparison) |
+| `jaskowiec_sukumar_2021` | `literature` | Fully symmetric cube rules of odd degrees 5 to 21 from the 2021 addendum (degree 3 with 6 boundary nodes excluded; made by `code/import_jaskowiec_2021_cube.py`) |
+| `jaskowiec_sukumar_2021_nonsym` | `literature` | Non-symmetric cube rules of degrees 1 to 4, 6, 8 and 10 to 20 from the 2021 addendum (degrees 5, 7 and 9 excluded; made by `code/import_jaskowiec_2021_cube.py`) |
 | `chuluunbaatar_2022` | `literature` | Fully symmetric triangle and tetrahedron rules up to degree 20 (reproduced for comparison) |
 | `diallo_worku_2026` | `literature` | Fully symmetric square rules up to degree 77 and cube rules up to degree 45 (reproduced for comparison; square degrees 53 to 77 made by `code/import_burkardt_rules.py`) |
 | `pinkse_2026` | `literature` | Cube rules of the degrees 11, 13, 15, 17, 21, 23, 25, 27 and 29 to 45 (odd) and square rules of the odd degrees 31 to 77 (reproduced for comparison; square degrees 53 to 77 made by `code/import_burkardt_rules.py`) |
