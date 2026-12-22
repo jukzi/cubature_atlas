@@ -1,0 +1,20 @@
+{
+ "id": "CA-C3-01-2-PI-PQ",
+ "family": "polyquad",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "symmetry": "d3d",
+ "origin": "found",
+ "author": "ChatGPT (using Polyquad by Langlois et al.)",
+ "method": "LMSD-KULeuven/polyquad 1.2.6 bounding-box polytopal quadrature.",
+ "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
+ "reproduce": {"script": "code/generate_polyquad.py", "seed": null, "command": "python code/generate_polyquad.py cube 1"},
+ "status": "proposed",
+ "nodes": [
+  [-0.5773502691896257, -0.5773502691896257, -0.5773502691896257, 4.000000000000001],
+  [0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 4.000000000000001]
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "id": "CA-T2-02-5-NO-PQ",
+ "family": "polyquad",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 2,
+ "points": 5,
+ "quality": "NO",
+ "symmetry": "mirror",
+ "origin": "found",
+ "author": "ChatGPT (using Polyquad by Langlois et al.)",
+ "method": "LMSD-KULeuven/polyquad 1.2.6 bounding-box polytopal quadrature.",
+ "source": "Langlois et al., Engineering with Computers 41 (2025), 1211–1224 (online 2024), DOI: 10.1007/s00366-024-02080-1",
+ "reproduce": {"script": "code/generate_polyquad.py", "seed": null, "command": "python code/generate_polyquad.py triangle 2"},
+ "status": "proposed",
+ "nodes": [
+  [0.1127016653792583, 0.1127016653792583, 0.17702731517242817],
+  [0.8872983346207417, 0.8872983346207417, -0.03813842628353938],
+  [0.8872983346207417, 0.1127016653792583, 0.06944444444444445],
+  [0.1127016653792583, 0.8872983346207417, 0.06944444444444448],
+  [0.5, 0.5, 0.22222222222222218]
+ ]
+}
