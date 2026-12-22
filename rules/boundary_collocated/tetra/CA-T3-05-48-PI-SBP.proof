@@ -1,0 +1,34 @@
+{
+ "id": "CA-T3-05-48-PI-SBP",
+ "file": "rules/boundary_collocated/tetra/CA-T3-05-48-PI-SBP.json",
+ "domain": "tetra",
+ "degree": 5,
+ "points": 48,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b3d0bf9bd1f266a8",
+ "stored": {
+  "res_bound": 5.561969763986086e-15,
+  "res_ok": true,
+  "margin_exact": -7e-17,
+  "minw_exact": 9.569911012166899e-05,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.1633363423443426e-17,
+  "kratio": 0.6666666666666683,
+  "mode": "sym24",
+  "equations": 12,
+  "unknowns": 16,
+  "dist": 5.828671434393588e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI",
+  "snapped": 4.440892098500627e-16
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

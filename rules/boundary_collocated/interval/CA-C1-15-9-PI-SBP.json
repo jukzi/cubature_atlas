@@ -11,7 +11,7 @@
  "method": "9-point Gauss-Lobatto quadrature rule on [-1, 1] (boundary nodes at -1 and 1)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": null, "command": "python code/sbp_collocated.py interval --degree 15 --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [-1.0, 0.027777777777777776],
