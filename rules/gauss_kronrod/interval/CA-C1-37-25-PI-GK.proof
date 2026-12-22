@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-37-25-PI-GK",
+ "file": "rules/gauss_kronrod/interval/CA-C1-37-25-PI-GK.json",
+ "domain": "interval",
+ "degree": 37,
+ "points": 25,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "0e4016711b0913bc",
+ "stored": {
+  "res_bound": 1.160115083320983e-14,
+  "res_ok": true,
+  "margin_exact": 0.0030660774704045,
+  "minw_exact": 0.008257711433168396,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8389723889980638e-16,
+  "kratio": 0.666666666689449,
+  "mode": "sym2",
+  "equations": 19,
+  "unknowns": 25,
+  "dist": 3.6779447779961286e-16,
+  "pos": true,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}

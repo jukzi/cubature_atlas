@@ -1,0 +1,25 @@
+{
+ "id": "CA-C1-11-7-PI-GK",
+ "family": "gauss_kronrod",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 11,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "Kronrod's (2m + 1)-point extension of the m-point Gauss-Legendre rule (m = 3, G3/K7), computed from the defining Stieltjes orthogonality conditions with 1000-bit ball arithmetic and rounded to double precision",
+ "author": "A. S. Kronrod",
+ "source": "A. S. Kronrod: Integration with control of accuracy. Dokl. Akad. Nauk SSSR 154(2) (1964) 283-286; Nodes and weights of quadrature formulas, Consultants Bureau, New York (1965).",
+ "reproduce": {"script": "code/gauss_kronrod_rules.py", "seed": null, "command": "python code/gauss_kronrod_rules.py --out rules/gauss_kronrod/interval"},
+ "status": "proven",
+ "nodes": [
+  [-0.9604912687080203, 0.10465622602646726],
+  [-0.7745966692414834, 0.26848808986833345],
+  [-0.43424374934680254, 0.40139741477596225],
+  [0.0, 0.45091653865847414],
+  [0.43424374934680254, 0.40139741477596225],
+  [0.7745966692414834, 0.26848808986833345],
+  [0.9604912687080203, 0.10465622602646726]
+ ]
+}
