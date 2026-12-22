@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Merged colliding and vanishing-weight orbits from the 1660-node candidate (1660 -> 1600 nodes) with L2 weight minimisation and D4-reduced Gauss-Newton polishing. Full-symmetry orbit removal from CA-C2-91-4140-PI-SYM (4140 -> 1660 nodes in 14 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, angular lattice 45 x 46, phase 0, geodesic LM moment ladder through degree 91.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py square 45 --m 46 --parity 0 --degree 91 --out results && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/square/CA-C2-91-4140-PI-SYM.json --degree 91 --out results --order efficiency --seed 0 --batch 48"},
  "residual_reported": 1.5543122344752192e-15,
