@@ -143,6 +143,11 @@ class TestWVFree(unittest.TestCase):
                 [],
             )
             self.assertEqual(data["reproduce"]["seed"], 12345)
+            expected, expected_weights, _ = from_reference(
+                "triangle", np.array(points), w
+            )
+            np.testing.assert_array_equal(data["nodes"], expected)
+            np.testing.assert_array_equal(data["weights"], expected_weights)
 
 
 if __name__ == "__main__":

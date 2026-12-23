@@ -826,7 +826,10 @@ def main():
                         args.damping,
                         args.penalty == "vector",
                     )
-                y = y[np.lexsort(y.T[::-1])]
+                # Canonicalize new searches, but retain explicit replay order.
+                # Node ordering can affect rigorous verifier pivot conditioning.
+                if not args.replay:
+                    y = y[np.lexsort(y.T[::-1])]
                 w, residual = weights(args.shape, args.degree, y)
                 if (
                     not np.isfinite(y).all()
