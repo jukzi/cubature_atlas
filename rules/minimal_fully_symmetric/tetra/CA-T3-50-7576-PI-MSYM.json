@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T3-50-8344-PI-MSYM (8344 -> 7576 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full-symmetry orbit reduction from CA-T3-51-9880-PI-SYM (9880 -> 8344 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, 38 equally spaced angular layers, normalized squared sines, target degree 51. The direct Levenberg-Marquardt with geodesic acceleration at the target degree. Angular barrier at 1/8 row spacing, projected at 1/16. Extend the final stage by 50 steps for a 10% residual drop over 50 steps. Weight barrier below 1/8 of the theoretical corner weight, projected at 1/16.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": [0, 0], "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py tetra 38 --degree 51 --out results --direct && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-T3-51-9880-PI-SYM.json --degree 50 --out results --order yield --seed 0 --batch 64 --max-removals 1 --time-limit 0 && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-T3-50-8344-PI-MSYM.json --degree 50 --out results --order yield --seed 0 --batch 64 --max-removals 1 --time-limit 0"},
  "residual_reported": 1.6653345369377348e-16,
