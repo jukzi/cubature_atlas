@@ -11,7 +11,7 @@
  "author": "ChatGPT",
  "method": "Unrestricted active-face projected tangent-space descent of the sum of squared weights, using the full orthonormal moment Jacobian and compiled Witherden–Vincent variable-projection LM correctors, starting from the Atlas-found CA-T2-08-16-PI-MPC (seed 20270908, iteration 42). Generic deterministic equilibrium-start solver with point-count ladder (domain=simplex, dim=2, symmetry=full) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; weights L2-minimised with tools/minimize_l2.py",
  "reproduce": {"script": "code/generate_polyquad_wv_free.py", "seed": 20270908, "command": "python code/cubature_generic.py --dim 2 --degree 8 --domain simplex\n[ $? -eq 0 ] && python code/generate_polyquad_wv_free.py triangle 8 16 --seed 20270908 --penalty scalar --replay '[[-0.8434543510137261,-0.09400406753438807],[-0.08898816233801685,-0.8220144215304461],[-0.06253644300053088,-0.09401215359149587],[-0.9991374258103954,-0.49011244116362357],[-0.45185651354861495,-0.9773822819278861],[0.4892496415381802,-0.490110154410845],[0.4292459474968661,-0.9773874168612303],[-0.4777863926700031,0.45214367391566307],[-0.9743595889398636,0.4521547910529042],[-0.6736027486339828,-0.6521911855226804],[0.3258004405895522,-0.6521966013488651],[-0.6520650719012585,0.30412885776390797],[-0.894307068518814,-0.9037381709766307],[0.7980463002696566,-0.9037381319184578],[-0.898486035767484,0.7969740586025575],[-0.33639527460692475,-0.32720990884705403]]'"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.07827282449313694, 0.45299796623280597, 0.047088429900576184],
   [0.45550591883099156, 0.08899278923477694, 0.04837428575706041],
