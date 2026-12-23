@@ -149,6 +149,55 @@ class TestWVFree(unittest.TestCase):
             np.testing.assert_array_equal(data["nodes"], expected)
             np.testing.assert_array_equal(data["weights"], expected_weights)
 
+    def test_tsqr_full_frame_dense_equivalence(self):
+        rng = np.random.default_rng(42)
+        for shape, (_, dim, _) in f.SHAPES.items():
+            x = rng.uniform(-0.9, -0.71, (5, dim))
+            wd, rd = f.weights(shape, 4, x)
+            for block in (3, 8):
+                wt, rt = f.weights_tsqr(shape, 4, x, block)
+                np.testing.assert_allclose(wt, wd, rtol=1e-10, atol=1e-10)
+                self.assertAlmostEqual(rt, rd, places=10)
+
+    def test_tsqr_rank_deficiency(self):
+        with self.assertRaisesRegex(ValueError, "Rank-deficient"):
+            f.weights_tsqr("tri", 2, np.full((3, 2), -0.5), 2)
+
+    def test_exporter_tsqr_replay_deterministic(self):
+        points = [[-2 / 3, -2 / 3], [1 / 3, -2 / 3], [-2 / 3, 1 / 3]]
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+            base = [
+                sys.executable,
+                str(ROOT / "code/generate_polyquad_wv_free.py"),
+                "triangle",
+                "2",
+                "3",
+                "--seed",
+                "4321",
+                "--weight-solver",
+                "tsqr",
+                "--row-block",
+                "2",
+                "--replay",
+                json.dumps(points),
+            ]
+            rules = []
+            for j in range(2):
+                out = Path(tmp) / str(j)
+                subprocess.run(
+                    base + ["--out", str(out)],
+                    cwd=tmp,
+                    env=env,
+                    check=True,
+                    timeout=180,
+                )
+                rules.append(load_rule(out / "CA-T2-02-3-PI-MPC.json"))
+            for key in ("nodes", "weights"):
+                np.testing.assert_array_equal(rules[0][key], rules[1][key])
+            command = rules[0]["reproduce"]["command"]
+            self.assertIn("--weight-solver tsqr --row-block 2", command)
+
 
 if __name__ == "__main__":
     unittest.main()

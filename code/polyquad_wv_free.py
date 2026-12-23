@@ -717,6 +717,109 @@ def weights(shape, q, points):
     return w, np.linalg.norm(A @ w - b)
 
 
+def weight_blocks(shape, q, x, rows):
+    """Yield every full-frame orthonormal moment row in deterministic slices."""
+    import math
+
+    if rows < 1:
+        raise ValueError("row-block must be positive")
+    code, ind, norm, ja, jb, coef = full_plan(shape, q)
+    x = np.ascontiguousarray(x, dtype=np.float64)
+    n, dim = x.shape
+    layout = free_layout(dim, n)
+    for k in range(0, len(ind), rows):
+        e = min(k + rows, len(ind))
+        A, _ = _orbit_kernel(
+            code, q, x.ravel(), *layout, ind[k:e], norm[k:e], ja, jb, coef, False
+        )
+        b = np.zeros((e - k, 1))
+        if k == 0:
+            b[0, 0] = math.sqrt(SHAPES[shape][2])
+        yield A, b
+
+
+def weights_tsqr(shape, q, x, rows=2048, verbose=False):
+    """Recompute unrestricted weights with row-blocked Householder QR.
+
+    Stack the next basis block under the previous triangular R and apply the
+    implicit Q transpose to the stacked RHS with LAPACK. No dense full-frame Q
+    or normal equations are formed. Re-evaluate the residual over *all* rows
+    at the end; the chosen row count is deterministic replay metadata.
+    """
+    import math
+    from scipy.linalg import solve_triangular
+    from scipy.linalg.lapack import dgeqrf, dormqr
+
+    x = np.asarray(x)
+    n = len(x)
+    R = c = None
+    for i, (A, b) in enumerate(weight_blocks(shape, q, x, rows)):
+        t = time.monotonic()
+        m = len(b)
+        if R is None:
+            M = np.asfortranarray(A)
+            v = np.asfortranarray(b)
+        else:
+            k = R.shape[0]
+            M = np.empty((k + m, n), order="F")
+            M[:k], M[k:] = R, A
+            v = np.empty((k + m, 1), order="F")
+            v[:k], v[k:] = c, b
+            del R, c
+        del A, b
+        f, tau, work, info = dgeqrf(M, lwork=-1, overwrite_a=1)
+        if info:
+            raise ValueError(("dgeqrf query", info))
+        f, tau, work, info = dgeqrf(M, lwork=int(work[0]), overwrite_a=1)
+        if info:
+            raise ValueError(("dgeqrf", info))
+        # Wide early blocks have fewer reflectors than columns.
+        z, work, info = dormqr(
+            b"L", b"T", f[:, : len(tau)], tau, v, lwork=-1, overwrite_c=1
+        )
+        if info:
+            raise ValueError(("dormqr query", info))
+        z, work, info = dormqr(
+            b"L", b"T", f[:, : len(tau)], tau, v, lwork=int(work[0]), overwrite_c=1
+        )
+        if info:
+            raise ValueError(("dormqr", info))
+        k = min(f.shape)
+        R = np.triu(f[:k, :])
+        c = z[:k].copy(order="F")
+        del M, f, v, z
+        if verbose:
+            print(
+                "TSQR block", i, "seconds", round(time.monotonic() - t, 3), flush=True
+            )
+    if R is None or R.shape != (n, n):
+        raise ValueError("Underdetermined weight system")
+    # Match the existing dense LM relative diagonal rank criterion.
+    diag = np.abs(np.diag(R))
+    if (
+        not np.isfinite(diag).all()
+        or np.max(diag) == 0
+        or np.min(diag) < 1e-12 * np.max(diag)
+    ):
+        raise ValueError("Rank-deficient TSQR weight system")
+    w = solve_triangular(R, c[:, 0], check_finite=False)
+    err = 0.0
+    for A, b in weight_blocks(shape, q, x, rows):
+        r = A @ w - b[:, 0]
+        err += r @ r
+    return w, math.sqrt(err)
+
+
+def estimate_tsqr_mib(shape, degree, points, rows):
+    """Conservative numerical replay peak: triangular R, stacked factor, block and copies."""
+    import math
+
+    n = points
+    m = math.comb(degree + SHAPES[shape][1], SHAPES[shape][1])
+    r = min(rows, m)
+    return 8 * (4 * n * n + 3 * r * n + 8 * n + 8 * r) / 2**20
+
+
 def estimate_mib(shape, degree, points, vector_penalty=False):
     """Conservative workspace estimate for full Jacobian and normal model."""
     import math
@@ -759,6 +862,18 @@ def main():
         action="store_true",
         help="Recompute weights without moving input points",
     )
+    parser.add_argument(
+        "--weight-solver",
+        choices=("dense", "tsqr"),
+        default="dense",
+        help="TSQR uses memory-bounded full-frame Householder replay",
+    )
+    parser.add_argument(
+        "--row-block",
+        type=int,
+        default=2048,
+        help="Positive number of basis rows per TSQR replay block; smaller blocks trade time for memory",
+    )
     parser.add_argument("--out", help="Write JSON Lines; default stdout")
     args = parser.parse_args()
     if (
@@ -769,6 +884,8 @@ def main():
         or not 0 <= args.weight_floor
         or not 0 < args.damping
         or not 0 < args.max_matrix_mib
+        or args.row_block < 1
+        or (args.weight_solver == "tsqr" and not args.replay)
     ):
         parser.error("Invalid solver options")
     if not np.isfinite(
@@ -800,15 +917,17 @@ def main():
                     raise ValueError("Invalid input point matrix")
                 if len(points) > math.comb(args.degree + dim, dim):
                     raise ValueError("More weights than moment equations")
-                if (
-                    estimate_mib(
+                estimate = (
+                    estimate_tsqr_mib(
+                        args.shape, args.degree, len(points), args.row_block
+                    )
+                    if args.weight_solver == "tsqr"
+                    else estimate_mib(
                         args.shape, args.degree, len(points), args.penalty == "vector"
                     )
-                    > args.max_matrix_mib
-                ):
-                    raise ValueError(
-                        "Estimated dense workspace exceeds --max-matrix-mib"
-                    )
+                )
+                if estimate > args.max_matrix_mib:
+                    raise ValueError("Estimated workspace exceeds --max-matrix-mib")
                 started = time.perf_counter()
                 if args.replay:
                     y = points
@@ -830,7 +949,12 @@ def main():
                 # Node ordering can affect rigorous verifier pivot conditioning.
                 if not args.replay:
                     y = y[np.lexsort(y.T[::-1])]
-                w, residual = weights(args.shape, args.degree, y)
+                if args.weight_solver == "tsqr":
+                    w, residual = weights_tsqr(
+                        args.shape, args.degree, y, args.row_block
+                    )
+                else:
+                    w, residual = weights(args.shape, args.degree, y)
                 if (
                     not np.isfinite(y).all()
                     or not np.isfinite(w).all()
@@ -844,6 +968,9 @@ def main():
                     evaluations=int(count),
                     status=int(status),
                     penalty=args.penalty,
+                    weight_solver=args.weight_solver,
+                    row_block=args.row_block,
+                    max_matrix_mib=args.max_matrix_mib,
                     seconds=time.perf_counter() - started,
                 )
             except (ValueError, np.linalg.LinAlgError, FloatingPointError) as e:

@@ -130,6 +130,8 @@ def run_solver(
     max_matrix_mib,
     replay=False,
     penalty="scalar",
+    weight_solver="dense",
+    row_block=2048,
 ):
     command = [
         sys.executable,
@@ -155,6 +157,7 @@ def run_solver(
     ]
     if replay:
         command.append("--replay")
+    command.extend(["--weight-solver", weight_solver, "--row-block", str(row_block)])
     env = dict(os.environ)
     env.setdefault("OPENBLAS_NUM_THREADS", "1")
     env.setdefault("OMP_NUM_THREADS", "1")
@@ -211,21 +214,37 @@ def make_rule(
         if penalty == "vector"
         else "scalar WV constraint penalties"
     )
-    replay = shlex.join(
-        [
-            "python",
-            "code/generate_polyquad_wv_free.py",
-            domain,
-            str(degree),
-            str(points),
-            "--seed",
-            str(result["seed"]),
-            "--penalty",
-            penalty,
-            "--replay",
-            json.dumps(ref.tolist(), separators=(",", ":")),
+    replay_args = [
+        "python",
+        "code/generate_polyquad_wv_free.py",
+        domain,
+        str(degree),
+        str(points),
+        "--seed",
+        str(result["seed"]),
+        "--penalty",
+        penalty,
+    ]
+    if result.get("weight_solver", "dense") == "tsqr":
+        replay_args += [
+            "--weight-solver",
+            "tsqr",
+            "--row-block",
+            str(result["row_block"]),
+            "--max-matrix-mib",
+            str(result["max_matrix_mib"]),
         ]
-    )
+    refjson = json.dumps(ref.tolist(), separators=(",", ":"))
+    replay_args.append("--replay")
+    if len(refjson) > 100000:
+        # Keep each shell argument below Linux's single-argument length limit.
+        script = f"import sys,runpy;sys.argv={replay_args[1:]!r}+[''.join(sys.argv[1:])];runpy.run_path(sys.argv[0],run_name='__main__')"
+        replay = shlex.join(
+            ["python", "-c", script]
+            + [refjson[k : k + 65000] for k in range(0, len(refjson), 65000)]
+        )
+    else:
+        replay = shlex.join(replay_args + [refjson])
     method = (
         "Unrestricted compiled Witherden–Vincent variable-projection LM with full "
         f"orthonormal basis, analytic node derivatives and {description}."
@@ -241,6 +260,8 @@ def make_rule(
         previous = parent.get("reproduce", {}).get("command")
         if previous:
             replay = chain_replay(previous, replay)
+    if result.get("weight_solver", "dense") == "tsqr":
+        method = "Full-frame row-blocked Householder TSQR weight replay. " + method
     rule = with_symmetry(
         {
             "id": identifier,
@@ -299,6 +320,13 @@ def main():
     parser.add_argument(
         "--replay", help="Exact final reference point coordinates as JSON"
     )
+    parser.add_argument("--weight-solver", choices=("dense", "tsqr"), default="dense")
+    parser.add_argument(
+        "--row-block",
+        type=int,
+        default=2048,
+        help="Positive number of basis rows per TSQR replay block",
+    )
     parser.add_argument("--out", type=Path, default=Path("free_wv_candidates"))
     args = parser.parse_args()
     if (
@@ -307,6 +335,8 @@ def main():
         or args.tries < 1
         or args.seed < 0
         or args.jitter < 0
+        or args.row_block < 1
+        or (args.weight_solver == "tsqr" and args.replay is None)
     ):
         parser.error("Invalid search options")
     parent = json.loads(args.parent.read_text()) if args.parent else None
@@ -339,6 +369,8 @@ def main():
         args.max_matrix_mib,
         args.replay is not None,
         args.penalty,
+        args.weight_solver,
+        args.row_block,
     )
     # Always retain each attempt and its exact seed/start, even if not PI.
     run_index = 0

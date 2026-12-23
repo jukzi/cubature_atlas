@@ -104,6 +104,23 @@ python code/generate_polyquad_wv_free.py triangle 2 3 --seed 12345 \
   --out /tmp/free-replay
 ```
 
+For large exact-coordinate replays whose full moment matrix would exceed memory,
+add `--weight-solver tsqr --row-block 2048` (choose a different positive block
+size if appropriate). This replay-only option evaluates the same full basis in
+deterministic row slices, recursively factors the stacked triangular factor and
+next row block with Householder QR, and applies the implicit orthogonal
+transform to the right-hand side. It does not form normal equations, impose
+symmetry, or change node positions. It recomputes the residual over all moment
+rows, and rejects rank-deficient triangular factors. Peak numerical workspace
+scales with the square of the point count plus one row block, rather than the
+full tall basis matrix and its factors. The `--max-matrix-mib` guard estimates
+this workspace; a block size no greater than the point count is often a useful
+starting choice. The default remains the dense solver. Blockwise and dense QR
+can differ in floating-point rounding; the exact replay command retains the
+weight solver and row block used. Large coordinate payloads are reproduced via
+an argument-length-safe Python wrapper. Neither option changes the rigorous
+Atlas verification requirements.
+
 Final numerical candidate check uses the unmodified Atlas moment
 tolerance, 1e-11 per volume. Numerical success is **not** a proof.
 The rule-only PR's CI must perform L2 minimization and rigorous interval
@@ -117,4 +134,5 @@ python -m unittest discover --start-directory tests --pattern 'test_polyquad_wv_
 
 Tests check full basis cardinality, analytical independent coordinate
 derivatives by centered differences, actual nonlinear solve, rank-deficiency
-handling, and exact replay through the independent Atlas exporter.
+handling, exact replay through the independent Atlas exporter, dense/blockwise
+weight equivalence in all five domains, and deterministic blockwise replay.
