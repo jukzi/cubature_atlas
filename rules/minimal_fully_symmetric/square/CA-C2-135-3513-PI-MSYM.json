@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-C2-137-3753-PI-MSYM (3753 -> 3513 nodes in 5 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full-symmetry orbit reduction from Gauss-Legendre 69x69 (4761 -> 3753 nodes in 6 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Tensor product of 2 69-point Gauss-Legendre rules.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": [1, 2], "command": "OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py --start-gauss square --degree 137 --out results --order yield --seed 1 --jitter 0.25 --batch 64 --max-removals 6 --time-limit 0 && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-C2-137-3753-PI-MSYM.json --degree 135 --out results --order yield --seed 2 --jitter 0.25 --batch 48 --max-removals 5 --time-limit 0"},
  "residual_reported": 1.1102230246251565e-15,
