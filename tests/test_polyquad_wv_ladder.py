@@ -16,6 +16,77 @@ import search_polyquad_wv_ladder as ladder
 
 
 class TestPolyquadWVLadder(unittest.TestCase):
+    def test_closed_degree_recovers_last_valid_record_before_incomplete_tail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            directory = out / "cube" / "11"
+            directory.mkdir(parents=True)
+            log = directory / "search-cube-11-123.jsonl"
+            record = {"domain": "cube", "degree": 11, "points": 95,
+                      "attempts": 100, "status": "exhausted", "best_found": 96}
+            log.write_text(
+                json.dumps({**record, "points": 96, "status": "accepted", "attempts": 1}) + "\n"
+                + json.dumps(record) + "\n"
+                + '{"domain":"cube","degree":11,"status":', encoding="utf-8")
+            self.assertEqual(ladder.closed_degree(out, "cube", 11), record)
+
+    def test_closed_degree_requires_100_exhausted_attempts_for_same_cell(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            directory = out / "cube" / "11"
+            directory.mkdir(parents=True)
+            log = directory / "search-cube-11-123.jsonl"
+            base = {"domain": "cube", "degree": 11, "points": 95,
+                    "attempts": 99, "status": "exhausted"}
+            cases = [base, {**base, "status": "accepted", "attempts": 100},
+                     {**base, "domain": "tetra", "attempts": 100},
+                     {**base, "degree": 10, "attempts": 100},
+                     {**base, "attempts": True}, {**base, "attempts": "100"}]
+            for record in cases:
+                with self.subTest(record=record):
+                    log.write_text(json.dumps(record) + "\n", encoding="utf-8")
+                    self.assertIsNone(ladder.closed_degree(out, "cube", 11))
+            self.assertIsNone(ladder.closed_degree(out, "cube", 10))
+
+    def test_closed_degree_selects_latest_record_across_seed_logs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            directory = out / "cube" / "11"
+            directory.mkdir(parents=True)
+            base = {"domain": "cube", "degree": 11, "points": 95,
+                    "attempts": 100, "status": "exhausted"}
+            older = {**base, "time_utc": "2026-01-01T00:00:00+00:00"}
+            latest = {**base, "points": 89, "time_utc": "2026-02-01T00:00:00+00:00"}
+            (directory / "search-cube-11-999.jsonl").write_text(json.dumps(older) + "\n", encoding="utf-8")
+            (directory / "search-cube-11-1.jsonl").write_text(json.dumps(latest) + "\n", encoding="utf-8")
+            self.assertEqual(ladder.closed_degree(out, "cube", 11), latest)
+
+    def test_closed_degree_is_not_restarted_after_baseline_improves(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            directory = out / "cube" / "11"
+            directory.mkdir(parents=True)
+            record = {"domain": "cube", "degree": 11, "points": 95,
+                      "attempts": 100, "status": "exhausted", "best_found": 96}
+            (directory / "search-cube-11-123.jsonl").write_text(json.dumps(record) + "\n", encoding="utf-8")
+            statuses = []
+
+            def load(root, domain, proven_only=False):
+                if not proven_only:
+                    return {11: 110}
+                return {11: 90} if root.name == "minimal_fully_symmetric" else {}
+
+            def descend(binary, domain, degree, start, seed, attempts, maxfev, tolerance, dest, ledger=None):
+                self.assertNotEqual(degree, 11, "completed degree was restarted from the new baseline")
+                return [(start, 100, "exhausted")]
+
+            with patch.object(ladder, "existing_points", side_effect=load), \
+                    patch.object(ladder, "search_descending", side_effect=descend), \
+                    patch.object(ladder, "emit", side_effect=statuses.append):
+                ladder.run_domain("cube", 11, Path(tmp) / "polyquad_wv", out,
+                                  "bin", 123, 100, 10000, 1e-12, ledger=out / "ledger")
+            self.assertEqual(statuses[-1]["degree"], 11)
+
     def test_exact_degree_baseline_and_best_of_multiple_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

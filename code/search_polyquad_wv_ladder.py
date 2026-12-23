@@ -42,6 +42,25 @@ def existing_points(rules_root, domain, proven_only=False):
     return result
 
 
+def closed_degree(out, domain, degree):
+    """Return the latest completed 100-start failure for a degree, if recorded."""
+    records = []
+    directory = Path(out) / domain / str(degree)
+    for path in sorted(directory.glob(f"search-{domain}-{degree}-*.jsonl")):
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if (isinstance(record, dict) and record.get("domain") == domain and
+                        record.get("degree") == degree and record.get("status") == "exhausted" and
+                        type(record.get("attempts")) is int and record["attempts"] >= 100 and
+                        type(record.get("points")) is int and record["points"] > 0):
+                    records.append(record)
+    return max(records, key=lambda record: record.get("time_utc", ""), default=None)
+
+
 def pyramid_product_rule(degree):
     """Construct an interior positive degree-`degree` pyramid product rule.
 
@@ -96,6 +115,23 @@ def run_domain(domain, max_degree, rules_root, out, binary, seed, attempts, maxf
                 points = constructed
                 baseline_source = "constructed_upper_bound"
         start = points if baseline_source == "proven_external" else (points - 1 if points is not None else None)
+        closed = closed_degree(out, domain, degree)
+        if closed is not None:
+            previous_best = closed.get("best_found")
+            candidates = [x for x in (points, previous_best) if isinstance(x, int) and x > 0]
+            emit({
+                "time_utc": datetime.now(timezone.utc).isoformat(),
+                "domain": domain, "degree": degree, "status": "previously_exhausted",
+                "wv_points": wv_bound, "external_points": external_bound,
+                "baseline_points": points, "baseline_source": baseline_source,
+                "starting_points": None, "best_points": min(candidates) if candidates else None,
+                "best_source": "previously_found" if previous_best is not None and
+                               (points is None or previous_best < points) else baseline_source,
+                "smallest_attempted_points": closed["points"],
+                "closed_time_utc": closed.get("time_utc"), "seed": seed,
+                "attempt_limit": attempts,
+            })
+            continue
         history = []
         if points is None:
             status = "no_baseline"

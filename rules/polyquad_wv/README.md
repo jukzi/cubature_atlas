@@ -88,7 +88,10 @@ that external bound from a WV result. If no WV pyramid baseline exists, a
 positive interior symmetric Gauss-product rule supplies a constructed upper
 bound. Candidates and per-count records are written to the output directory.
 Completed and interrupted counts are resumed through the shared ledger.
-Keep the ledger and output directory for subsequent invocations.
+A degree with a recorded 100-start failure stays closed, even if a smaller
+starting bound later appears. Keep both the ledger and output directory for
+subsequent invocations because the degree completion records are in the
+per-degree JSON Lines files.
 
 The wrapper rejects nonpositive weights, noninterior nodes, duplicate
 nodes, non-full symmetry and rules failing the atlas numerical moment
