@@ -1,0 +1,38 @@
+name: Unrestricted Polyquad WV solver
+
+on:
+  pull_request:
+    paths:
+      - "code/polyquad_wv_free.py"
+      - "code/generate_polyquad_wv_free.py"
+      - "code/polyquad_wv_free_requirements.txt"
+      - "tests/test_polyquad_wv_free.py"
+      - ".github/workflows/polyquad-wv-free.yml"
+  push:
+    branches: [main]
+    paths:
+      - "code/polyquad_wv_free.py"
+      - "code/generate_polyquad_wv_free.py"
+      - "code/polyquad_wv_free_requirements.txt"
+      - "tests/test_polyquad_wv_free.py"
+      - ".github/workflows/polyquad-wv-free.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  solver-tests:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tested numerical dependencies
+        run: pip install -r code/polyquad_wv_free_requirements.txt
+      - name: Test full-basis solver and Atlas exporter
+        run: python -m unittest discover --start-directory tests --pattern 'test_polyquad_wv_free.py' --verbose
