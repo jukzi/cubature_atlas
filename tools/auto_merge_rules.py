@@ -1,4 +1,4 @@
-"""Merge a pull request automatically if it only adds, replaces or deletes rule files and every check passed.
+"""Merge a pull request automatically if it only adds or improves rule files and every check passed.
 
 Usage:
     python tools/auto_merge_rules.py --all-open              # check all open pull requests targeting main
@@ -16,14 +16,20 @@ A pull request is merged (method rebase, guarded by its head commit) only if all
     - every changed file is a rule file rules/<family>/<domain>/<name>.json or its proof <name>.proof
       (added, modified or deleted; family.json, code, tools, texts and workflows are excluded);
     - no changed path belongs to a literature family on main, including the old path of a rename;
-    - it adds at least one new rule file (.json); replacing or deleting superseded rules in the same
-      pull request is fine, but a pull request that only modifies or deletes rules is left to a person;
-    - every new rule file comes with its .proof file in the same pull request (the proof job in CI
-      proves every added or modified rule again);
+    - it adds at least one new rule file (.json) or improves at least one, and every other modified rule
+      file is an improvement too; deleting superseded rules in the same pull request is fine, but a pull
+      request that only deletes rules or changes their metadata is left to a person;
+    - a modified rule file is an improvement if, compared with the file on main, domain and degree are
+      the same, the quality is not worse (PI before PO) and it has fewer nodes, or the same number of
+      nodes and a smaller sum of squared weights (the head of the pull request counts, that is after
+      the L2 minimisation that CI may have committed);
+    - every new or improved rule file comes with its .proof file in the same pull request (the proof job
+      in CI proves every added or modified rule again);
     - the check runs build (Cubature Atlas), check (Verify atlas rules) and proofs (Interval proofs)
       exist for the head commit and succeeded, and no other check run or commit status failed or is pending.
 """
 import argparse
+import base64
 from concurrent.futures import ThreadPoolExecutor
 import http.client
 import json
@@ -37,6 +43,9 @@ RULE_FILE = re.compile(r"^rules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\
 REQUIRED_CHECKS = ["build", "check", "proofs"]
 OK_CONCLUSIONS = {"success", "skipped", "neutral"}
 OPT_OUT_LABEL = "no-auto-merge"
+QUALITY_RANK = {"PI": 2, "PO": 1}
+# A smaller sum of squared weights counts only if it is smaller by more than rounding noise.
+SUM_W2_REL_MARGIN = 1e-12
 BASE_BRANCH = "main"
 API_HOST = "api.github.com"
 DEFAULT_JOBS = 8
@@ -126,14 +135,60 @@ def gh_api_pages(path, key=None):
         page += 1
 
 
-def file_problems(files):
-    """Return the reasons why the changed files are not a pure rule change (empty list: fine)."""
+def read_blob(repo, blob_sha):
+    """Return the parsed JSON of a git blob (the blob API also serves files larger than 1 MB)."""
+    blob = gh_api("repos/" + repo + "/git/blobs/" + blob_sha)
+    return json.loads(base64.b64decode(blob["content"]).decode("utf-8"))
+
+
+def read_main_rule(repo, path):
+    """Return the parsed rule file on main, or None if main has no such file."""
+    try:
+        meta = gh_api("repos/" + repo + "/contents/" + path + "?ref=" + BASE_BRANCH)
+    except RuntimeError as err:
+        if "404" in str(err):
+            return None
+        raise
+    return read_blob(repo, meta["sha"])
+
+
+def sum_w2(rule):
+    return sum(float(row[-1]) ** 2 for row in rule["nodes"])
+
+
+def improvement_problem(old, new):
+    """Return why the new rule is not better than the old one (None: better)."""
+    for key in ("domain", "degree"):
+        if old.get(key) != new.get(key):
+            return key + " changed from " + str(old.get(key)) + " to " + str(new.get(key))
+    old_q = QUALITY_RANK.get(old.get("quality"), 0)
+    new_q = QUALITY_RANK.get(new.get("quality"), 0)
+    if new_q < old_q:
+        return "quality worse: " + str(old.get("quality")) + " -> " + str(new.get("quality"))
+    old_n = len(old["nodes"])
+    new_n = len(new["nodes"])
+    if new_n < old_n:
+        return None
+    if new_n > old_n:
+        return "more nodes: " + str(old_n) + " -> " + str(new_n)
+    old_s = sum_w2(old)
+    new_s = sum_w2(new)
+    if new_s < old_s * (1.0 - SUM_W2_REL_MARGIN):
+        return None
+    return "same " + str(new_n) + " nodes and sum of w^2 not smaller: %.17g -> %.17g" % (old_s, new_s)
+
+
+def file_problems(files, repo=None):
+    """Return the reasons why the changed files are not a pure rule change (empty list: fine).
+
+    Without repo, modified rule files are not compared with main and count as problems."""
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
     literature = {p.parent.name for p in (root / "rules").glob("*/family.json")
                   if json.loads(p.read_text(encoding="utf8")).get("role") == "literature"}
     problems = []
-    added_rules = set()
+    new_rules = set()
+    modified_rules = {}
     present = set()
     for f in files:
         names = [f["filename"]]
@@ -146,11 +201,29 @@ def file_problems(files):
                 problems.append("literature family requires manual review: " + name)
         if f["status"] != "removed":
             present.add(f["filename"])
-            if f["status"] in ("added", "renamed") and f["filename"].endswith(".json"):
-                added_rules.add(f["filename"])
-    if not added_rules:
-        problems.append("no new rule file")
-    for name in sorted(added_rules):
+            if f["filename"].endswith(".json"):
+                if f["status"] in ("added", "renamed"):
+                    new_rules.add(f["filename"])
+                elif f["status"] == "modified":
+                    modified_rules[f["filename"]] = f.get("sha")
+    if problems:
+        return problems
+    for name in sorted(modified_rules):
+        if repo is None:
+            problems.append("modified rule not compared with main: " + name)
+            continue
+        old = read_main_rule(repo, name)
+        if old is None:
+            new_rules.add(name)
+            continue
+        reason = improvement_problem(old, read_blob(repo, modified_rules[name]))
+        if reason is None:
+            new_rules.add(name)
+        else:
+            problems.append("modified rule is not better than on main (" + reason + "): " + name)
+    if not new_rules and not problems:
+        problems.append("no new or improved rule file")
+    for name in sorted(new_rules):
         proof = name[:-len(".json")] + ".proof"
         if proof not in present:
             problems.append("rule without .proof in this pull request: " + name)
@@ -203,7 +276,10 @@ def decide(repo, pr, authors):
     files = gh_api_pages("repos/" + repo + "/pulls/" + str(pr["number"]) + "/files")
     if len(files) >= 3000:
         return ["too many files to list completely"]
-    problems.extend(file_problems(files))
+    try:
+        problems.extend(file_problems(files, repo))
+    except (RuntimeError, ValueError, KeyError) as err:
+        return ["could not compare the rule files with main: " + str(err)]
     if problems:
         return problems
     problems.extend(check_problems(repo, pr["head"]["sha"]))

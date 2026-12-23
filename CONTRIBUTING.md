@@ -1,6 +1,6 @@
 # Contributing
 
-The maintainer owns `main`. All other changes, including those made by AI agents, arrive as pull requests and are merged only when the automatic check passes and the maintainer has reviewed them. Exception: a pull request from a branch of this repository by the maintainer (or the automatic searches) that only adds new rule files with their `.proof` files, possibly replacing or deleting superseded rule files, is merged automatically by rebase once the build, the check and the interval proofs passed (`.github/workflows/auto-merge-rules.yml`; the label `no-auto-merge` prevents it).
+The maintainer owns `main`. All other changes, including those made by AI agents, arrive as pull requests and are merged only when the automatic check passes and the maintainer has reviewed them. Exception: a pull request from a branch of this repository by the maintainer (or the automatic searches) that only adds new rule files or improves existing ones (fewer nodes, or the same number of nodes and a smaller sum of the squared weights than on `main`), each with its `.proof` file, possibly deleting superseded rule files, is merged automatically by rebase once the build, the check and the interval proofs passed (`.github/workflows/auto-merge-rules.yml`; the label `no-auto-merge` prevents it).
 
 ## Workflow
 
@@ -13,7 +13,7 @@ The maintainer owns `main`. All other changes, including those made by AI agents
 ## Rules for rule files
 
 - One rule per file, in `rules/<family>/<domain>/<id>.json`. See [DEVELOPMENT.md](DEVELOPMENT.md) for the format and the id scheme.
-- **Overwrite a rule only if the new one is better** (symmetric instead of unsymmetric, larger weights, larger distance of the nodes to the boundary). Otherwise a rule is a new file with a new id; the old one stays and the page shows the best one automatically.
+- **Overwrite a rule only if the new one is better:** fewer nodes always wins; with the same number of nodes the smaller sum of the squared weights wins (the quantity that CI minimises with `tools/minimize_l2.py`, so compare after that step); only if the sums are equal, symmetric instead of unsymmetric, larger weights and a larger distance of the nodes to the boundary decide. Otherwise a rule is a new file with a new id; the old one stays and the page shows the best one automatically.
 - Do not store "best known" flags. They are computed.
 - Store at least 15 significant digits. The check requires all monomial moments to be correct to 1e-11 per volume.
 - `quality` must match the data (PI, PO, NI, NO), and the family's `quality` if the family sets one.

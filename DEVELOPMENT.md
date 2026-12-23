@@ -26,7 +26,7 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 | `tools/render_pr_rules.py`, `tools/assemble_pages.py` | Renders new or changed PR rules in angle coordinates on the regular domain (light and dark PNGs) and posts/replaces the rule pictures in a PR comment alongside the live preview |
 | `tools/auto_search.py`, `.github/workflows/auto_search.yml` | Scheduled automatic search for smaller cube rules; opens a pull request when it finds one |
 | `tools/auto_cannonball.py`, `.github/workflows/auto_cannonball.yml` | Automatic search for smaller tetrahedron rules from a cannonball start, started by hand; opens a pull request when it finds one |
-| `tools/auto_merge_rules.py`, `.github/workflows/auto-merge-rules.yml` | Merges a pull request by rebase once the checks build, check and proofs passed, if it only adds new rule files with their `.proof` files (replacing or deleting superseded rule files in the same pull request is allowed), comes from a branch of this repository and from an author in `AUTO_MERGE_AUTHORS`; the label `no-auto-merge` keeps it open |
+| `tools/auto_merge_rules.py`, `.github/workflows/auto-merge-rules.yml` | Merges a pull request by rebase once the checks build, check and proofs passed, if it only adds new rule files or improves existing ones (fewer nodes, or the same number of nodes and a smaller sum of the squared weights than on `main`), each with its `.proof` file (deleting superseded rule files in the same pull request is allowed), comes from a branch of this repository and from an author in `AUTO_MERGE_AUTHORS`; the label `no-auto-merge` keeps it open |
 
 ## Rule families
 

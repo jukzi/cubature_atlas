@@ -32,8 +32,9 @@ Allways keep improving code or searching rules without asking for feedback.
 ### Quality of a rule (what "better" means, in this order)
 
 1. fewer nodes
-2. symmetric (C3/S3, mirror, central) instead of unsymmetric
-3. larger weights and larger distance of the nodes to the boundary
+2. at the same number of nodes, a smaller sum of the squared weights (this is what `tools/minimize_l2.py` minimises in CI, so compare the sums after that step)
+3. only if the sums are equal: symmetric (C3/S3, mirror, central) instead of unsymmetric
+4. then larger weights and larger distance of the nodes to the boundary
 
 Overwrite or delete an existing rule file only if the new one is better in this sense; otherwise add a new file with a new id. Never modify a rule with `"locked": true`. Rules taken from the literature are never changed.
 

@@ -51,6 +51,40 @@ class TestAutoMergeRules(unittest.TestCase):
         problems = amr.file_problems(files)
         self.assertIn("not a rule file: tools/auto_merge_rules.py", problems)
 
+    def test_improvement_problem(self):
+        def rule(weights, quality="PI", degree=8, domain="square"):
+            return {"domain": domain, "degree": degree, "quality": quality,
+                    "nodes": [[0.0, 0.0, w] for w in weights]}
+        old = rule([0.25, 0.25, 0.25, 0.25])
+        self.assertIsNone(amr.improvement_problem(old, rule([0.5, 0.5])))
+        self.assertIsNone(amr.improvement_problem(rule([0.4, 0.6]), rule([0.5, 0.5])))
+        self.assertIn("not smaller", amr.improvement_problem(old, rule([0.25, 0.25, 0.25, 0.25])))
+        self.assertIn("not smaller", amr.improvement_problem(old, rule([0.1, 0.4, 0.25, 0.25])))
+        self.assertIn("more nodes", amr.improvement_problem(rule([0.5, 0.5]), old))
+        self.assertIn("quality", amr.improvement_problem(old, rule([0.5, 0.5], quality="PO")))
+        self.assertIn("degree", amr.improvement_problem(old, rule([0.5, 0.5], degree=7)))
+
+    def test_file_problems_modified_rule_compared_with_main(self):
+        path = "rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-08-16-PI-MPC"
+        files = [
+            {"filename": path + ".json", "status": "modified", "sha": "newblob"},
+            {"filename": path + ".proof", "status": "modified", "sha": "proofblob"},
+        ]
+        old = {"domain": "square", "degree": 8, "quality": "PI", "nodes": [[0, 0, 0.4], [1, 1, 0.6]]}
+        better = {"domain": "square", "degree": 8, "quality": "PI", "nodes": [[0, 0, 0.5], [1, 1, 0.5]]}
+        with mock.patch.object(amr, "read_main_rule", return_value=old), \
+                mock.patch.object(amr, "read_blob", return_value=better):
+            self.assertEqual(amr.file_problems(files, "o/r"), [])
+        with mock.patch.object(amr, "read_main_rule", return_value=better), \
+                mock.patch.object(amr, "read_blob", return_value=old):
+            problems = amr.file_problems(files, "o/r")
+            self.assertTrue(any("not better than on main" in p for p in problems))
+        self.assertTrue(any("not compared" in p for p in amr.file_problems(files)))
+        with mock.patch.object(amr, "read_main_rule", return_value=old), \
+                mock.patch.object(amr, "read_blob", return_value=better):
+            problems = amr.file_problems(files[:1], "o/r")
+            self.assertTrue(any("without .proof" in p for p in problems))
+
     def test_all_open_merges_only_eligible_prs_in_order(self):
         repo = "jukzi/cubature_atlas"
         pr_ready_1 = _make_pr(859, "sha859")
