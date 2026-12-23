@@ -363,3 +363,10 @@ refinement found locally rigorously verified PI pyramid rules
 checks; this is not a nonexistence result. Try other ranks, seeds or
 continuation rather than repeating the same starts. Native LM tolerances
 and the boundary/weight penalties are separate from the Atlas proof.
+
+The optional vector hinge variant (separate weight and coordinate
+violation residuals) recovered locally rigorously verified PI pyramid
+7/31 and 9/56 (from a newly computed 9/57 parent). This improved the
+Gauss–Newton curvature compared with one scalar boundary norm; the
+search for 7/30 still missed, and sampled 14/215 and 15/247 still failed
+the PI proof. This variant does not relax validation.

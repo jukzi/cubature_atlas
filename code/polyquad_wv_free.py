@@ -391,6 +391,38 @@ def _penalty_free(code, dim, x, margin):
 
 
 @njit(cache=True)
+def _penalty_vector(code, dim, x, margin):
+    # Independent Cartesian hinge residuals have the same squared boundary
+    # cost as the scalar norm, but retain local Gauss-Newton curvature.
+    k = len(x)
+    n = k // dim
+    res = np.empty(k)
+    G = np.zeros((k, k))
+    eps = np.sqrt(np.finfo(np.float64).eps)
+    for i in range(n):
+        pos = i * dim
+        a = x[pos]
+        b = x[pos + 1]
+        c = x[pos + 2] if dim == 3 else 0.0
+        u, v, w = _clamp_free(code, dim, a, b, c, margin)
+        res[pos] = a - u
+        res[pos + 1] = b - v
+        if dim == 3:
+            res[pos + 2] = c - w
+        for j in range(dim):
+            h = eps * max(1.0, abs(x[pos + j]))
+            aa = a + h if j == 0 else a
+            bb = b + h if j == 1 else b
+            cc = c + h if j == 2 else c
+            uu, vv, ww = _clamp_free(code, dim, aa, bb, cc, margin)
+            G[pos, pos + j] = (aa - uu - res[pos]) / h
+            G[pos + 1, pos + j] = (bb - vv - res[pos + 1]) / h
+            if dim == 3:
+                G[pos + 2, pos + j] = (cc - ww - res[pos + 2]) / h
+    return res, G
+
+
+@njit(cache=True)
 def _free_state(
     code,
     q,
@@ -410,6 +442,7 @@ def _free_state(
     b,
     margin,
     floor,
+    vector_penalty,
 ):
     A, G = _orbit_kernel(
         code,
@@ -433,9 +466,11 @@ def _free_state(
     emptyQ = np.empty((m, n))
     emptyR = np.empty((n, n))
     emptyw = np.empty(n)
-    emptyr = np.empty(m + 2)
+    rows = m + n + k if vector_penalty else m + 2
+    emptyr = np.empty(rows)
+    emptygp = np.empty((k, k)) if vector_penalty else np.empty((1, k))
     if m < n or not np.isfinite(A).all() or not np.isfinite(G).all():
-        return False, A, G, emptyQ, emptyR, emptyw, emptyr, np.empty(k)
+        return False, A, G, emptyQ, emptyR, emptyw, emptyr, emptygp
     A = np.asfortranarray(A)
     G = np.asfortranarray(G)
     Q, R = np.linalg.qr(A)
@@ -443,20 +478,26 @@ def _free_state(
     R = np.ascontiguousarray(R)
     diag = np.abs(np.diag(R))
     if np.max(diag) == 0 or np.min(diag) < 1e-12 * np.max(diag):
-        return False, A, G, Q, R, emptyw, emptyr, np.empty(k)
+        return False, A, G, Q, R, emptyw, emptyr, emptygp
     w = _upper_vec(R, Q.T @ b)
     if not np.isfinite(w).all() or np.linalg.norm(w) > 1e8:
-        return False, A, G, Q, R, w, emptyr, np.empty(k)
-    r = np.empty(m + 2)
+        return False, A, G, Q, R, w, emptyr, emptygp
+    r = np.empty(rows)
     r[:m] = A @ w - b
-    r[m] = np.minimum(w - floor, 0.0).sum()
-    penalty, gp = _penalty_free(code, dim, x, margin)
-    r[-1] = penalty
+    if vector_penalty:
+        r[m : m + n] = np.minimum(w - floor, 0.0)
+        boundary, gp = _penalty_vector(code, dim, x, margin)
+        r[m + n :] = boundary
+    else:
+        r[m] = np.minimum(w - floor, 0.0).sum()
+        penalty, g = _penalty_free(code, dim, x, margin)
+        r[-1] = penalty
+        gp = g.reshape(1, k)
     return np.isfinite(r).all(), A, G, Q, R, w, r, gp
 
 
 @njit(cache=True)
-def _free_jac(A, G, Q, R, w, r, gp, rmap, floor):
+def _free_jac(A, G, Q, R, w, r, gp, rmap, floor, vector_penalty):
     m, n = A.shape
     k = G.shape[1]
     D = np.ascontiguousarray(G) * w[rmap].reshape(1, -1)
@@ -466,12 +507,22 @@ def _free_jac(A, G, Q, R, w, r, gp, rmap, floor):
         E[rmap[j], j] = t[j]
     V = _lower_trans_matrix(R, E)
     C = Q.T @ D + V
-    J = np.empty((m + 2, k))
-    J[:m, :] = D - Q @ C
-    mask = (w < floor).astype(np.float64)
-    z = _lower_trans_vec(R, mask)
-    J[m, :] = -z @ C
-    J[-1, :] = gp
+    if vector_penalty:
+        J = np.zeros((m + n + k, k))
+        J[:m, :] = D - Q @ C
+        if np.any(w < floor):
+            dw = np.linalg.solve(R, -C)
+            for i in range(n):
+                if w[i] < floor:
+                    J[m + i, :] = dw[i, :]
+        J[m + n :, :] = gp
+    else:
+        J = np.empty((m + 2, k))
+        J[:m, :] = D - Q @ C
+        mask = (w < floor).astype(np.float64)
+        z = _lower_trans_vec(R, mask)
+        J[m, :] = -z @ C
+        J[-1, :] = gp[0, :]
     return J
 
 
@@ -499,6 +550,7 @@ def _free_lm(
     budget,
     target,
     initial_damping,
+    vector_penalty,
 ):
     y = x.copy()
     ndof = len(y)
@@ -521,6 +573,7 @@ def _free_lm(
         b,
         margin,
         floor,
+        vector_penalty,
     )
     count = 1
     if not ok:
@@ -540,7 +593,7 @@ def _free_lm(
             status = 1
             break
         if update:
-            J = _free_jac(A, G, Q, R, w, r, gp, rmap, floor)
+            J = _free_jac(A, G, Q, R, w, r, gp, rmap, floor, vector_penalty)
             if not np.isfinite(J).all():
                 return y, count, -3, np.sqrt(2 * cost)
             for j in range(ndof):
@@ -582,6 +635,7 @@ def _free_lm(
             b,
             margin,
             floor,
+            vector_penalty,
         )
         count += 1
         newcost = 0.5 * (r2 @ r2) if ok2 else np.inf
@@ -623,6 +677,7 @@ def minimise(
     margin=1e-10,
     weight_floor=1e-12,
     damping=1e-3,
+    vector_penalty=False,
 ):
     code, ind, norm, ja, jb, coef = full_plan(shape, q)
     x = np.ascontiguousarray(points, dtype=np.float64)
@@ -647,7 +702,8 @@ def minimise(
         weight_floor * SHAPES[shape][2] / n,
         budget,
         target,
-        damping
+        damping,
+        vector_penalty,
     )
     return y.reshape(n, dim), count, status, res
 
@@ -661,7 +717,7 @@ def weights(shape, q, points):
     return w, np.linalg.norm(A @ w - b)
 
 
-def estimate_mib(shape, degree, points):
+def estimate_mib(shape, degree, points, vector_penalty=False):
     """Conservative workspace estimate for full Jacobian and normal model."""
     import math
 
@@ -669,7 +725,17 @@ def estimate_mib(shape, degree, points):
     m = math.comb(degree + dim, dim)
     n = points
     k = n * dim
-    return 8 * (6 * m * n + 7 * m * k + 4 * k * k + 3 * n * n) / 2**20
+    return (
+        8
+        * (
+            6 * m * n
+            + 7 * m * k
+            + 4 * k * k
+            + 3 * n * n
+            + (4 * k * k + 2 * n * k if vector_penalty else 0)
+        )
+        / 2**20
+    )
 
 
 def main():
@@ -682,6 +748,12 @@ def main():
     parser.add_argument("--weight-floor", type=float, default=1e-11)
     parser.add_argument("--damping", type=float, default=1e-3)
     parser.add_argument("--max-matrix-mib", type=float, default=1536)
+    parser.add_argument(
+        "--penalty",
+        choices=("scalar", "vector"),
+        default="scalar",
+        help="Vector uses separate weight and coordinate hinges; scalar is original WV model",
+    )
     parser.add_argument(
         "--replay",
         action="store_true",
@@ -729,7 +801,9 @@ def main():
                 if len(points) > math.comb(args.degree + dim, dim):
                     raise ValueError("More weights than moment equations")
                 if (
-                    estimate_mib(args.shape, args.degree, len(points))
+                    estimate_mib(
+                        args.shape, args.degree, len(points), args.penalty == "vector"
+                    )
                     > args.max_matrix_mib
                 ):
                     raise ValueError(
@@ -750,6 +824,7 @@ def main():
                         args.margin,
                         args.weight_floor,
                         args.damping,
+                        args.penalty == "vector",
                     )
                 y = y[np.lexsort(y.T[::-1])]
                 w, residual = weights(args.shape, args.degree, y)
@@ -765,6 +840,7 @@ def main():
                     residual=float(residual),
                     evaluations=int(count),
                     status=int(status),
+                    penalty=args.penalty,
                     seconds=time.perf_counter() - started,
                 )
             except (ValueError, np.linalg.LinAlgError, FloatingPointError) as e:

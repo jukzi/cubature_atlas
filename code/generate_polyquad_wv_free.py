@@ -129,6 +129,7 @@ def run_solver(
     damping,
     max_matrix_mib,
     replay=False,
+    penalty="scalar",
 ):
     command = [
         sys.executable,
@@ -149,6 +150,8 @@ def run_solver(
         str(damping),
         "--max-matrix-mib",
         str(max_matrix_mib),
+        "--penalty",
+        penalty,
     ]
     if replay:
         command.append("--replay")
@@ -165,6 +168,11 @@ def run_solver(
             f"Unrestricted solver exited {result.returncode}: {result.stderr[-2000:]}"
         )
     return [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+
+
+def chain_replay(previous, replay):
+    """Preserve parent shell command, including a possible trailing comment."""
+    return previous.rstrip("\n") + "\n[ $? -eq 0 ] && " + replay
 
 
 def make_rule(
@@ -197,6 +205,12 @@ def make_rule(
     if not np.isfinite(residual) or residual > 1e-11:
         raise ValueError(f"Atlas numerical residual {residual:.3g} exceeds 1e-11")
     identifier = f"CA-{code}-{degree:02d}-{points}-PI-MPC"
+    penalty = result.get("penalty", "scalar")
+    description = (
+        "individual weight/coordinate hinge residuals"
+        if penalty == "vector"
+        else "scalar WV constraint penalties"
+    )
     replay = shlex.join(
         [
             "python",
@@ -206,25 +220,27 @@ def make_rule(
             str(points),
             "--seed",
             str(result["seed"]),
+            "--penalty",
+            penalty,
             "--replay",
             json.dumps(ref.tolist(), separators=(",", ":")),
         ]
     )
     method = (
         "Unrestricted compiled Witherden–Vincent variable-projection LM with full "
-        "orthonormal basis and analytic node derivatives."
+        f"orthonormal basis, analytic node derivatives and {description}."
     )
     if parent is not None:
         drop = parent["points"] - points
         method = (
             f"Unrestricted compiled Witherden–Vincent variable-projection LM with full orthonormal "
-            f"basis and analytic node derivatives, seeded from own {parent['id']} after removing "
+            f"basis, analytic node derivatives and {description}, seeded from own {parent['id']} after removing "
             f"{drop} node(s) at weight rank {result.get('rank')}, jitter {jitter:g}. "
             + parent.get("method", "")
         )
         previous = parent.get("reproduce", {}).get("command")
         if previous:
-            replay = previous + " && " + replay
+            replay = chain_replay(previous, replay)
     rule = with_symmetry(
         {
             "id": identifier,
@@ -279,6 +295,7 @@ def main():
     parser.add_argument("--weight-floor", type=float, default=1e-11)
     parser.add_argument("--damping", type=float, default=1e-3)
     parser.add_argument("--max-matrix-mib", type=float, default=1536)
+    parser.add_argument("--penalty", choices=("scalar", "vector"), default="scalar")
     parser.add_argument(
         "--replay", help="Exact final reference point coordinates as JSON"
     )
@@ -321,6 +338,7 @@ def main():
         args.damping,
         args.max_matrix_mib,
         args.replay is not None,
+        args.penalty,
     )
     # Always retain each attempt and its exact seed/start, even if not PI.
     run_index = 0

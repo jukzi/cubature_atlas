@@ -4,6 +4,7 @@
 import importlib.util
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -24,6 +25,7 @@ if HAS_NUMBA:
         make_rule,
         to_reference,
         from_reference,
+        chain_replay,
     )
     from rule_io import load_rule
     from build_atlas import _check_rule_data
@@ -68,6 +70,27 @@ class TestWVFree(unittest.TestCase):
         x, weights, margin = from_reference("triangle", y, w)
         self.assertGreater(margin, 0)
         self.assertAlmostEqual(weights.sum(), 0.5)
+
+    def test_vector_hinges_and_replay_comment(self):
+        points = np.array([-0.8, -0.8, 0.2, -0.5, -0.8, 0.2])
+        scalar, _ = f._penalty_free(0, 2, points, 1e-9)
+        vector, _ = f._penalty_vector(0, 2, points, 1e-9)
+        self.assertAlmostEqual(scalar**2, float(vector @ vector))
+        start = np.array([[-0.7, -0.7], [0.3, -0.6], [-0.6, 0.3]])
+        y, _, status, residual = f.minimise(
+            "tri", 2, start, budget=200, vector_penalty=True
+        )
+        self.assertGreaterEqual(status, 0)
+        self.assertLess(residual, 1e-10)
+        previous = "printf parent # trailing comment"
+        command = chain_replay(previous, "printf replay")
+        self.assertTrue(command.startswith(previous + "\n"))
+        self.assertIn("\n[ $? -eq 0 ] && ", command)
+        if shutil.which("sh"):
+            proc = subprocess.run(
+                ["sh", "-c", command], capture_output=True, text=True, check=True
+            )
+            self.assertEqual(proc.stdout, "parentreplay")
 
     def test_rank_deficiency_is_reported(self):
         start = np.full((3, 2), -0.5)
