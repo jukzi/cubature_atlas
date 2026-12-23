@@ -72,6 +72,19 @@ weights below a small chosen floor, and the boundary residual
 discourages departures from an interior clamp margin. These are soft
 constraints and do not replace the Atlas checks.
 
+The optional `--penalty vector` keeps separate hinge residuals for each
+negative/floor-violating weight and each clamped coordinate, instead of
+the scalar WV penalty. This preserves the squared boundary-violation
+cost but gives the damped model more independent curvature directions.
+The weight-penalty objective likewise switches from squared sum to sum
+of squares. It is an optional search variant and never changes the
+Atlas validation threshold. Locally it recovered rigorously PI pyramid
+degree 7 with 31 nodes and degree 9 with 56 nodes after the scalar
+variant stalled or failed existence checks. The option is recorded in
+method/replay metadata. The vector Jacobian has higher memory cost,
+included in the workspace guard.
+
+
 The exporter maps the reference simplex/pyramid to the Atlas coordinates,
 recomputes the numerical moment error and demands strictly positive
 weights, interior nodes and distinct points. It does not impose any
