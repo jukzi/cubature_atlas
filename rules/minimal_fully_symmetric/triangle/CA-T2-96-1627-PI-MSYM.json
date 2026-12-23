@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T2-97-1660-PI-MSYM (1660 -> 1627 nodes in 4 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full-symmetry orbit reduction from CA-T2-97-1953-PI-SYM (1953 -> 1660 nodes in 8 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Reziproke Momentenleiter. Full symmetry, 62 equally spaced angular layers, normalized squared sines, target degree 97. The moment ladder uses Levenberg-Marquardt with geodesic acceleration and square-root orbit weights. At stage k, degree-p moment residuals and derivatives use reciprocal scaling 1/max(1,p-k). The final stage uses all target moments without scaling. Angular barrier at 1/8 row spacing, projected at 1/16. Extend the final stage by 50 steps for a 10% residual drop over 50 steps. Weight barrier below 1/8 of the theoretical corner weight, projected at 1/16.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": [0, 0], "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 62 --degree 97 --out results --reciprocal --weight-teleport off && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-T2-97-1953-PI-SYM.json --degree 97 --out results --order yield --seed 0 --moves all --reinsert-outer 6 && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-T2-97-1660-PI-MSYM.json --degree 96 --out results --order yield --seed 0 --moves all --reinsert-outer 8"},
  "residual_reported": 3.3306690738754696e-16,
