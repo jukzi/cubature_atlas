@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Full-basis, independent-node solver and Atlas adapter integration checks."""
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "code"))
+sys.path.insert(0, str(ROOT / "tools"))
+
+HAS_NUMBA = importlib.util.find_spec("numba") is not None
+if HAS_NUMBA:
+    import polyquad_wv_free as f
+    from generate_polyquad_wv_free import (
+        FAMILY,
+        make_rule,
+        to_reference,
+        from_reference,
+    )
+    from rule_io import load_rule
+    from build_atlas import _check_rule_data
+
+
+@unittest.skipUnless(HAS_NUMBA, "optional Numba compiled solver")
+class TestWVFree(unittest.TestCase):
+    def test_full_basis_and_independent_derivatives(self):
+        import math
+
+        for shape, (code, dim, vol) in f.SHAPES.items():
+            with self.subTest(shape=shape):
+                x = np.zeros((2, dim))
+                if shape in ("tri", "tet"):
+                    x[:] = -0.6
+                if shape == "pyr":
+                    x[:, 2] = -0.4
+                A, G = f.free_matrix(shape, 5, x, True)
+                self.assertEqual(A.shape, (math.comb(5 + dim, dim), 2))
+                self.assertEqual(G.shape, (len(A), 2 * dim))
+                for j in range(x.size):
+                    h = 1e-6
+                    u, v = x.copy(), x.copy()
+                    u.ravel()[j] += h
+                    v.ravel()[j] -= h
+                    dif = (
+                        f.free_matrix(shape, 5, u, False)[0]
+                        - f.free_matrix(shape, 5, v, False)[0]
+                    ) / (2 * h)
+                    expected = np.zeros_like(A)
+                    expected[:, j // dim] = G[:, j]
+                    np.testing.assert_allclose(dif, expected, rtol=1e-5, atol=1e-7)
+
+    def test_free_nonlinear_refinement(self):
+        start = np.array([[-0.7, -0.7], [0.3, -0.6], [-0.6, 0.3]])
+        y, n, status, residual = f.minimise("tri", 2, start, budget=200)
+        self.assertGreaterEqual(status, 0)
+        self.assertLess(residual, 1e-10)
+        w, res = f.weights("tri", 2, y)
+        self.assertGreater(w.min(), 0)
+        self.assertLess(res, 1e-10)
+        x, weights, margin = from_reference("triangle", y, w)
+        self.assertGreater(margin, 0)
+        self.assertAlmostEqual(weights.sum(), 0.5)
+
+    def test_rank_deficiency_is_reported(self):
+        start = np.full((3, 2), -0.5)
+        _, _, status, _ = f.minimise("tri", 2, start, budget=20)
+        self.assertLess(status, 0)
+
+    def test_exporter_replay_and_new_candidate(self):
+        points = [[-2 / 3, -2 / 3], [1 / 3, -2 / 3], [-2 / 3, 1 / 3]]
+        w, residual = f.weights("tri", 2, np.array(points))
+        result = {"points": points, "weights": w.tolist(), "seed": 12345}
+        rule, margin, l2 = make_rule("triangle", 2, 3, result)
+        self.assertGreater(margin, 0)
+        self.assertEqual(rule["family"], FAMILY)
+        self.assertEqual(rule["quality"], "PI")
+        self.assertEqual(rule["points"], 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "rules"
+            cmd = [
+                sys.executable,
+                str(ROOT / "code" / "generate_polyquad_wv_free.py"),
+                "triangle",
+                "2",
+                "3",
+                "--seed",
+                "12345",
+                "--replay",
+                json.dumps(points),
+                "--out",
+                str(out),
+            ]
+            env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+            proc = subprocess.run(
+                cmd, cwd=tmp, env=env, text=True, capture_output=True, timeout=180
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            path = out / (rule["id"] + ".json")
+            self.assertTrue(path.is_file())
+            data = load_rule(path)
+            data["_path"] = ROOT / "rules" / FAMILY / "triangle" / path.name
+            self.assertEqual(
+                _check_rule_data(
+                    FAMILY,
+                    "MPC",
+                    "PI",
+                    "triangle",
+                    data,
+                    path.name,
+                    require_proof=False,
+                ),
+                [],
+            )
+            self.assertEqual(data["reproduce"]["seed"], 12345)
+
+
+if __name__ == "__main__":
+    unittest.main()
