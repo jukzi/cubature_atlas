@@ -134,6 +134,37 @@ class MinimalSymElimTests(unittest.TestCase):
             rule = load_rule(next(Path(tmp).glob("*.json")))
             self.assertIn("--reinsert-outer 3", rule["reproduce"]["command"])
 
+    def test_start_gauss_square_degree_9(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rc = mse.main([
+                "--start-gauss",
+                "square",
+                "--degree",
+                "9",
+                "--out",
+                tmp,
+                "--moves",
+                "all",
+                "--order",
+                "yield",
+                "--quiet",
+            ])
+            self.assertEqual(rc, 0)
+            out_file = next(Path(tmp).glob("*.json"))
+            rule = load_rule(out_file)
+            self.assertEqual(rule["domain"], "square")
+            self.assertEqual(rule["degree"], 9)
+            self.assertLessEqual(rule["points"], 20)
+            self.assertIn("--start-gauss square --degree 9", rule["reproduce"]["command"])
+            raw = json.loads(out_file.read_text(encoding="utf8"))
+            unpacked = build_atlas.unpack_rule(raw)
+            unpacked["_path"] = str(out_file)
+            errs = build_atlas._check_rule_data(
+                "minimal_fully_symmetric", "MSYM", "PI", "square", unpacked, out_file.name, require_proof=False
+            )
+            self.assertEqual(errs, [])
+            self.assertEqual(asym.rule_symmetry_key(unpacked), "full")
+
 
 if __name__ == "__main__":
     unittest.main()

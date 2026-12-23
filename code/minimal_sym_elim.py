@@ -1534,17 +1534,50 @@ def build_rule_dict(
     }
 
 
+def build_gauss_start_rule(domain, degree):
+    """Build exact tensor-product Gauss-Legendre full-symmetry PI start rule on square or cube."""
+    if domain not in ("square", "cube"):
+        raise ValueError(f"--start-gauss supports only square or cube, got {domain}")
+    dim = 2 if domain == "square" else 3
+    m = (degree + 2) // 2
+    x1, w1 = np.polynomial.legendre.leggauss(m)
+    if dim == 2:
+        xx, yy = np.meshgrid(x1, x1, indexing="ij")
+        nodes = np.column_stack([xx.ravel(), yy.ravel()])
+        weights = np.outer(w1, w1).ravel()
+        label = f"{m}x{m}"
+    else:
+        xx, yy, zz = np.meshgrid(x1, x1, x1, indexing="ij")
+        nodes = np.column_stack([xx.ravel(), yy.ravel(), zz.ravel()])
+        weights = (w1[:, None, None] * w1[None, :, None] * w1[None, None, :]).ravel()
+        label = f"{m}x{m}x{m}"
+    return {
+        "id": f"Gauss-Legendre {label}",
+        "domain": domain,
+        "degree": 2 * m - 1,
+        "points": int(len(nodes)),
+        "method": f"Tensor product of {dim} {m}-point Gauss-Legendre rules.",
+        "nodes": nodes,
+        "weights": weights,
+    }
+
+
 def format_replay_command(args, start_path, max_removals_override=0):
     """Format reproducible command string relative to repository root."""
-    try:
-        rel_start = str(Path(start_path).resolve().relative_to(ROOT))
-    except ValueError:
-        rel_start = str(start_path)
     parts = [
         "OPENBLAS_NUM_THREADS=1",
         "python",
         "code/minimal_sym_elim.py",
-        rel_start,
+    ]
+    if args.start_gauss:
+        parts.extend(["--start-gauss", args.start_gauss])
+    else:
+        try:
+            rel_start = str(Path(start_path).resolve().relative_to(ROOT))
+        except ValueError:
+            rel_start = str(start_path)
+        parts.append(rel_start)
+    parts.extend([
         "--degree",
         str(args.degree),
         "--out",
@@ -1553,7 +1586,7 @@ def format_replay_command(args, start_path, max_removals_override=0):
         args.order,
         "--seed",
         str(args.seed),
-    ]
+    ])
     if args.moves != "delete":
         parts.extend(["--moves", args.moves])
     if args.jitter > 0.0:
@@ -1578,7 +1611,13 @@ def format_replay_command(args, start_path, max_removals_override=0):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("start_rule", help="Path to a starting rule JSON from rules/fully_symmetric/")
+    parser.add_argument("start_rule", nargs="?", default=None, help="Path to a starting rule JSON")
+    parser.add_argument(
+        "--start-gauss",
+        choices=("square", "cube"),
+        default=None,
+        help="Start from the exact tensor-product Gauss-Legendre rule on square or cube (requires --degree)",
+    )
     parser.add_argument("--degree", type=int, default=None, help="Target degree (default: start rule degree)")
     parser.add_argument("--out", required=True, help="Output directory or .json file path")
     parser.add_argument("--family", default="minimal_fully_symmetric", help="Target rule family ID")
@@ -1614,14 +1653,25 @@ def main(argv=None):
     parser.add_argument("--quiet", action="store_true", help="Suppress progress output")
     args = parser.parse_args(argv)
 
-    start_path = Path(args.start_rule)
-    start_rule = load_rule(start_path)
-    domain = start_rule["domain"]
-    start_degree = int(start_rule["degree"])
-    if args.degree is None:
-        args.degree = start_degree
-    if args.degree < 1 or args.degree > start_degree:
-        raise ValueError(f"Target degree {args.degree} must be in 1..{start_degree}")
+    if args.start_gauss:
+        if args.start_rule is not None:
+            parser.error("Provide either start_rule or --start-gauss, not both")
+        if args.degree is None or args.degree < 1:
+            parser.error("--start-gauss requires a positive --degree")
+        start_path = None
+        start_rule = build_gauss_start_rule(args.start_gauss, args.degree)
+        domain = args.start_gauss
+    else:
+        if args.start_rule is None:
+            parser.error("Provide a start_rule JSON path or --start-gauss {square,cube}")
+        start_path = Path(args.start_rule)
+        start_rule = load_rule(start_path)
+        domain = start_rule["domain"]
+        start_degree = int(start_rule["degree"])
+        if args.degree is None:
+            args.degree = start_degree
+        if args.degree < 1 or args.degree > start_degree:
+            raise ValueError(f"Target degree {args.degree} must be in 1..{start_degree}")
 
     start_nodes = np.asarray(start_rule["nodes"], dtype=float)
     start_weights = np.asarray(start_rule["weights"], dtype=float)
