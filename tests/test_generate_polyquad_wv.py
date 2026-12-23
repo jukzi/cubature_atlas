@@ -1,5 +1,6 @@
 """Integration tests requiring the external C++ PyFR/Polyquad executable."""
 import os
+import shlex
 from pathlib import Path
 import shutil
 import sys
@@ -10,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from generate_polyquad_wv import DOMAINS, make_rule, search
+from generate_polyquad_wv import DOMAINS, make_rule, search_attempts
 from build_atlas import _check_rule_data
 from rule_io import load_rule, write_rule
 
@@ -24,8 +25,14 @@ class TestPolyquadWV(unittest.TestCase):
             with self.subTest(domain=domain):
                 # Search one-point degree-one centroid rules through the actual
                 # upstream optimizer, then replay their captured compact orbit.
-                orbit = next(search(BINARY, domain, 1, 1, 12345, 1, 1000, 1e-12))
-                rule, margin = make_rule(BINARY, domain, 1, orbit, 12345)
+                with tempfile.TemporaryDirectory() as ledger_dir:
+                    rule, margin, used, status = search_attempts(
+                        BINARY, domain, 1, 1, 12345, 100, 1000, 1e-12,
+                        ledger=Path(ledger_dir) / "attempts.sqlite3")
+                self.assertEqual(status, "accepted")
+                self.assertLessEqual(used, 100)
+                command = shlex.split(rule["reproduce"]["command"])
+                orbit = command[command.index("--orbit") + 1]
                 self.assertGreater(margin, 0)
                 self.assertEqual(rule["points"], 1)
                 self.assertEqual(rule["symmetry"], "full")

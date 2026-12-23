@@ -19,45 +19,79 @@ serialization (1.74+), then build the external GPLv3 upstream separately:
 git clone https://github.com/PyFR/Polyquad.git
 cd Polyquad
 git checkout 17da45536a1d4c33e61801a901a40685a41c3a6c
-python - <<'PY'
-from pathlib import Path
-p = Path("src/shapes/base.hpp")
-s = p.read_text()
-old = "rand_eng_(std::random_device()())"
-assert s.count(old) == 1
-s = s.replace("#include <random>", "#include <random>\n#include <cstdlib>")
-s = s.replace(old, 'rand_eng_(std::getenv("POLYQUAD_SEED") ? '
-              'std::stoul(std::getenv("POLYQUAD_SEED")) : std::random_device()())')
-p.write_text(s)
-PY
+python /path/to/cubature_atlas/code/patch_polyquad_wv_attempts.py "$PWD"
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_DISABLE_FIND_PACKAGE_MPI=TRUE -DPOLYQUAD_USE_MULTIPRECISION=OFF
 cmake --build build -j1
 export POLYQUAD_WV_BINARY="$PWD/build/polyquad"
 ```
 
-The optional local patch only exposes the RNG seed for `find`; the
-upstream numerical algorithm is unchanged. Upstream search is wall-clock
-limited, so starts are seeded but the number of attempted starts can vary.
-Each accepted rule records the exact 17-digit compact orbit description in
-its replay command. Replay uses upstream `expand` and does not search.
-The upstream code is not vendored in the atlas.
+The patch adds a seeded, attempt-limited mode to the external GPLv3
+program. Build with MPI disabled. Every attempt means one seeded optimizer
+start on one orbit decomposition. The default budget is 100 starts per
+point count, with no wall-clock limit. The seeded orbit order is shuffled
+and then visited round-robin. When there are more decompositions than
+starts, the budget cannot cover all of them.
 
 From the atlas root, with the normal atlas Python dependencies installed:
 
 ```sh
-python code/generate_polyquad_wv.py triangle 5 7 --seed 12345 --seconds 5 --out /tmp/triangle5
+python code/generate_polyquad_wv.py triangle 5 7 --seed 12345 --attempts 100 --out results/triangle5
 ```
 
-The wrapper uses the official `find -p` and `expand` actions, maps
-the upstream reference element to the atlas reference element by an
-affine coordinate change and Jacobian, and rejects nonpositive weights,
-noninterior nodes, duplicate nodes, non-full symmetry and rules failing
-the atlas numerical moment tolerance. Every accepted candidate is retained
-(the greatest-margin candidate goes to the requested output directory;
-other candidates go to the local `polyquad_wv_candidates/` directory).
-The numerical check is not an interval proof. Submit only the selected
-rule JSONs in same-domain rule PRs and let the existing CI perform
-minimisation and rigorous proof.
+The first numerical candidate is immediately expanded and checked. If it
+fails the Atlas checks, its attempt remains counted and the search resumes.
+The first valid positive-interior fully symmetric candidate ends the search
+and is written to the output directory. The exact compact orbit is stored
+in the rule's replay command. `--maxfev` limits function evaluations per
+start, not total starts. The numerical check is not an interval proof.
+
+To search a decreasing sequence of point counts:
+
+```sh
+python code/generate_polyquad_wv.py triangle 6 11 --descending --seed 12345 --attempts 100 --out results/triangle6
+```
+
+The positional point count is the first count actually searched. A valid
+rule is saved immediately, then the next smaller count is tried. Counts
+without any orbit decomposition are skipped. The degree ends when 100
+starts for a feasible point count yield no valid rule. Search records are
+appended to a JSON Lines file in the output directory. An exhausted budget
+is not an impossibility proof or a calibrated probability. The `--orbit`
+replay needs no search.
+
+The shared SQLite ledger defaults to `polyquad_wv_attempts.sqlite3` in the
+parent of the atlas checkout. All invocations must use the same ledger to
+share the 100-start limit; `--ledger PATH` selects a different ledger for
+the single-domain program. A process lock serializes searches for the same
+domain, degree and point count. Each slot is committed before the optimizer
+starts, and validated candidates are stored before the solver is told to
+stop. After interruption, the saved count and any candidate are reused. An
+interruption after reservation but before the optimizer starts consumes that
+slot conservatively. Do not delete the ledger while continuing the search.
+
+For all five domains in parallel, start from the best stored rule for each
+degree and search smaller point counts, proceeding to the next degree after
+the first exhausted budget:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 nice -n 19 python code/search_polyquad_wv_ladder.py --max-degree 8 --binary "$POLYQUAD_WV_BINARY" --seed 12345 --out results/wv-search
+```
+
+The degree limit bounds this run. Each domain prints a JSON status record
+with UTC time, degree, best known point count and smallest count actually
+tried. Where a proven positive interior fully symmetric rule from the
+`fully_symmetric` or `minimal_fully_symmetric` family improves on the WV
+baseline, the search starts at that known count. The status distinguishes
+that external bound from a WV result. If no WV pyramid baseline exists, a
+positive interior symmetric Gauss-product rule supplies a constructed upper
+bound. Candidates and per-count records are written to the output directory.
+Completed and interrupted counts are resumed through the shared ledger.
+Keep the ledger and output directory for subsequent invocations.
+
+The wrapper rejects nonpositive weights, noninterior nodes, duplicate
+nodes, non-full symmetry and rules failing the atlas numerical moment
+tolerance. Submit only the selected rule JSONs in same-domain rule PRs
+and let the existing CI perform minimisation and rigorous proof.
 
 The supported atlas domains are triangle, square, tetra, cube and
 pyramid. The point count is a search parameter; high degrees may require
