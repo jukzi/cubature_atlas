@@ -1,0 +1,34 @@
+{
+ "id": "CA-C3-60-9806-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-60-9806-PI-MPC.json",
+ "domain": "cube",
+ "degree": 60,
+ "points": 9806,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f9545c33053fade8",
+ "stored": {
+  "res_bound": 3.111441524847738e-14,
+  "res_ok": true,
+  "margin_exact": 8.632520604e-07,
+  "minw_exact": 3.253776224994678e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.708508182332094e-16,
+  "kratio": 0.6666800596394561,
+  "mode": "sym24",
+  "equations": 1906,
+  "unknowns": 1915,
+  "dist": 9.053184610021319e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 20.95,
+ "ok_stored": true,
+ "ok_exist": true
+}
