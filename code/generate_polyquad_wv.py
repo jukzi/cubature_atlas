@@ -16,6 +16,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 import numpy as np
@@ -103,6 +104,12 @@ def make_rule(binary, domain, degree, orbit, seed):
 
 
 DEFAULT_LEDGER = Path(__file__).resolve().parents[2] / "polyquad_wv_attempts.sqlite3"
+STATUS_LOCK = threading.Lock()
+
+
+def emit_status(record, stream=None):
+    with STATUS_LOCK:
+        print(json.dumps(record, sort_keys=True), file=stream or sys.stdout, flush=True)
 
 
 @contextmanager
@@ -229,7 +236,8 @@ def search_attempts(binary, domain, degree, npts, seed, attempts, maxfev, tolera
                                 if rule["points"] != npts:
                                     raise ValueError("Point count mismatch")
                             except ValueError as exc:
-                                print(f"Rejected orbit: {exc}", file=sys.stderr, flush=True)
+                                with STATUS_LOCK:
+                                    print(f"Rejected orbit: {exc}", file=sys.stderr, flush=True)
                                 verdict = "REJECT"
                             else:
                                 accepted_rule, accepted_margin = rule, margin
@@ -320,7 +328,7 @@ def search_descending(binary, domain, degree, start_points, seed, attempts,
         }
         with log.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(record) + "\n")
-        print(json.dumps(record), flush=True)
+        emit_status(record)
         history.append((npts, used, status))
         if status == "exhausted":
             break

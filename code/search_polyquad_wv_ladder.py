@@ -8,18 +8,15 @@ import math
 import os
 from pathlib import Path
 import sys
-import threading
 
-from generate_polyquad_wv import DEFAULT_LEDGER, DOMAINS, search_descending
+from generate_polyquad_wv import DEFAULT_LEDGER, DOMAINS, emit_status, search_descending
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PRINT_LOCK = threading.Lock()
 
 
 def emit(record, stream=sys.stdout):
-    with PRINT_LOCK:
-        print(json.dumps(record, sort_keys=True), file=stream, flush=True)
+    emit_status(record, stream)
 
 
 def existing_points(rules_root, domain, proven_only=False):

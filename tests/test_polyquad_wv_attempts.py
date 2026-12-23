@@ -1,8 +1,11 @@
 """Tests for the bounded Polyquad WV search and descending point counts."""
 import json
+import contextlib
+import io
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -12,6 +15,32 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 
 import generate_polyquad_wv as wv
+
+
+class TestStatusOutput(unittest.TestCase):
+    def test_parallel_status_lines_are_complete_json_objects(self):
+        class SlowStream(io.StringIO):
+            def write(self, text):
+                for character in text:
+                    super().write(character)
+                    time.sleep(0.00001)
+                return len(text)
+
+        workers = 8
+        barrier = threading.Barrier(workers)
+        output = SlowStream()
+
+        def emit(index):
+            barrier.wait(timeout=5)
+            wv.emit_status({"worker": index, "status": "started"})
+
+        with contextlib.redirect_stdout(output), ThreadPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(emit, range(workers)))
+        lines = output.getvalue().splitlines()
+        self.assertEqual(len(lines), workers)
+        records = [json.loads(line) for line in lines]
+        self.assertEqual({record["worker"] for record in records}, set(range(workers)))
+        self.assertTrue(all(record["status"] == "started" for record in records))
 
 
 class TestAttemptProtocol(unittest.TestCase):
