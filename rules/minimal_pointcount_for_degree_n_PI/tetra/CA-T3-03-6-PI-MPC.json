@@ -6,19 +6,19 @@
  "degree": 3,
  "points": 6,
  "quality": "PI",
- "symmetry": "c2",
+ "symmetry": "none",
  "origin": "found",
- "method": "Generic deterministic equilibrium-start solver (domain=simplex, dim=3, symmetry=central) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
- "author": "Antigravity (AI-assisted)",
- "reproduce": {"script": "code/cubature_generic.py", "seed": null, "command": "python code/cubature_generic.py --dim 3 --degree 3 --domain simplex --symmetry central --points 6"},
- "status": "proven",
- "residual_reported": 3.5344493088091217e-14,
+ "author": "ChatGPT",
+ "method": "Unrestricted active-face projected tangent-space descent of the sum of squared weights, using the full orthonormal moment Jacobian and compiled Witherden–Vincent variable-projection LM correctors, starting from the Atlas-found CA-T3-03-6-PI-MPC (seed 62503, iteration 44). Generic deterministic equilibrium-start solver (domain=simplex, dim=3, symmetry=central) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "reproduce": {"script": "code/generate_polyquad_wv_free.py", "seed": 62503, "command": "python code/cubature_generic.py --dim 3 --degree 3 --domain simplex --symmetry central --points 6 && python code/generate_polyquad_wv_free.py tetra 3 6 --seed 62503 --replay '[[-0.8810575143499274,-0.6666676164835912,-0.66666761647102],[-0.8073206723744165,-0.1926661230976259,-0.1926935368255839],[-0.6666689487419228,-0.8810460251898238,0.21438392266109857],[-0.6666643844795909,0.21438560808044033,-0.8810568391086885],[-0.19267770490616135,-0.807317797413209,-0.8073153834879805],[0.21439344891802894,-0.6666657168303729,-0.6666657168429437]]'"},
+ "status": "proposed",
  "nodes": [
-  [0.12335285138624, 0.14543444539429373, 0.15289536826829608, 0.03951695066572517],
-  [0.14543444539429373, 0.12335285138624, 0.5783173349511702, 0.03951695066572517],
-  [0.24729104508882294, 0.5132806941902497, 0.028353064824143882, 0.024378500001905994],
-  [0.5132806941902497, 0.24729104508882294, 0.21107519589678342, 0.024378500001905994],
-  [0.030510082398715797, 0.6127397194335691, 0.24712246389082781, 0.01943788266570221],
-  [0.6127397194335691, 0.030510082398715797, 0.10962773427688727, 0.01943788266570221]
- ]
+  [0.0594712428250363, 0.1666661917582044, 0.16666619176449, 0.027777582726058583],
+  [0.09633966381279174, 0.40366693845118706, 0.40365323158720806, 0.02777709831856228],
+  [0.16666552562903858, 0.05947698740508811, 0.6071919613305493, 0.027778705470084653],
+  [0.16666780776020457, 0.6071928040402201, 0.05947158044565576, 0.02777775458998896],
+  [0.40366114754691934, 0.09634110129339551, 0.09634230825600976, 0.027778338595729764],
+  [0.6071967244590145, 0.16666714158481355, 0.16666714157852813, 0.02777718696624239]
+ ],
+ "residual_reported": 3.3306690738754696e-16
 }
