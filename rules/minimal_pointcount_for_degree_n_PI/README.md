@@ -32,6 +32,7 @@ Every rule integrates all polynomials up to its stored `degree` with positive we
 
 Each found rule stores its exact replay script, seed, and command in its JSON `reproduce` field (see `code/README.md` for full program descriptions):
 
+- **Unrestricted compiled variable projection**: `code/generate_polyquad_wv_free.py` and the standalone GPL `code/polyquad_wv_free.py`: full orthogonal-polynomial basis, independent point coordinates, analytical Jacobian and compiled damped LM. Supports parent node deletion and random starts; see [documentation](../../code/POLYQUAD_WV_FREE.md).
 - **Generic multi-domain solver**: `code/cubature_generic.py` (supports `simplex` and `cube` in arbitrary dimension, symmetry groups, `--single-start`, and `--weights varpro|joint`).
 - **Triangle**: `code/tri_search.py`, `code/shell_c3_bary.py`, `code/triangle_ring_start.py`, `code/triangle_ring_lattice_start.py`, `code/triangle_honeycomb_start.py`, `code/triangle_row_tensor_start.py`, `code/triangle_orbit_swap.py`, `code/triangle_orbit_elim.py`, `code/asym_remove_node.py`.
 - **Square**: `code/square_cheb_c4.py`, `code/square_c4_elim.py`, `code/square_elim.py`, `code/square_lattice_start.py`, `code/square_counting_value.py`, `code/square_soft_mode_search.py`, `code/square_shell_record.py`, `code/square_weight_continuation.py`.

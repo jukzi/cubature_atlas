@@ -16,7 +16,8 @@ Part 2, existence of an exact rule: for other families a Krawczyk test proves th
 
 Basis: on boxes products of Legendre polynomials P_k(x_c); on the simplex the orthogonal Dubiner (PKD) basis
 for the existence proof (the Legendre products in t = 2x - 1 are far too ill-conditioned there) and the
-Legendre products for the residual of the stored numbers.
+Legendre products for the residual of the stored numbers. Pyramid existence proofs can retry with a
+Jacobi basis orthogonal on the pyramid itself, without changing the stored-number check.
 Exact integrals: 2^d resp. the volume for the constant and 0 otherwise; Legendre products on the simplex by exact
 rational arithmetic.
 
@@ -1845,6 +1846,8 @@ def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
 
 def float_residual(par, n, u):
     """Moment residual in floating point (only used to improve the centre, not for any proof)."""
+    if getattr(par, "pyramid_basis", False):
+        return centre_residual(par, n, u, pyramid_basis_integrals(par.idx))[0]
     w0, wr, c0, cr = par.points(u, np.zeros(len(u)))
     d = DIM[par.dom]
     if par.dom in LEGENDRE:
@@ -2144,8 +2147,101 @@ def enclosure_blocks(par, n, c0, cr, want_grad, cq=None, crb=None):
         cache.ready = True
 
 
+# ---------------------------------------------------------------- orthogonal pyramid existence fallback
+
+# For x=(1-z)u, y=(1-z)v the volume element is (1-z)^2 du dv dz.
+# The polynomial phi_ijk = H_i^0(x,1-z) H_j^0(y,1-z)
+#                       * P_k^(2i+2j+2,0)(2z-1),
+# H_m^a(A,S)=S^m P_m^(a,0)(A/S), is defined even on the apex by its
+# homogeneous recurrence. Legendre orthogonality in u,v leaves Jacobi
+# orthogonality in z with weight (1-z)^(2i+2j+2). These nonzero orthogonal
+# polynomials of total degree <= n number dim P_n and therefore span it.
+# Under x/y sign changes and interchange they transform exactly as the
+# Legendre products, so the existing pyramid symmetry reduction applies.
+
+def pyramid_basis_integrals(idx):
+    return [Fraction(4, 3) if sum(a) == 0 else Fraction(0) for a in idx]
+
+
+@lru_cache(maxsize=8192)
+def _pyramid_factor_centre(alpha, a, s, n):
+    return homog_jacobi_int(alpha, a, s, n, order=2, s_partials=True)
+
+
+def _pyramid_factor_table(c0, cr, alpha, ga, gs, ac, sc, n):
+    """Value and first partials in A,S of a homogeneous Jacobi factor.
+
+    A=ac+ga*x, S=sc+gs*x are exact dyadic linear forms at the float centre.
+    The integer recurrence gives correctly rounded centre value, first and
+    second derivatives. Over a box use first-order Taylor with a rigorous
+    quadratic remainder, bounding second (or third) derivatives by the
+    existing outward interval recurrence on the entire box.
+    """
+    centres = []
+    for row in c0:
+        q = tuple(Fraction(float(v)) for v in row)
+        a = ac + sum(v*w for v,w in zip(ga, q))
+        s = sc + sum(v*w for v,w in zip(gs, q))
+        centres.append(_pyramid_factor_centre(alpha, a, s, n))
+    values = np.asarray(centres).transpose(1, 2, 0)
+    tab = [(dn(v), up(v)) for v in values]
+    if np.any(cr):
+        A = iv_lin(c0, cr, ga, ac)
+        S = iv_lin(c0, cr, gs, sc)
+        H = homog_jacobi_box(alpha, A, S, n, s_partials=True)
+        # Three nonnegative terms; 8U covers the products and sum. All
+        # coefficients are 0, +/-1 or 2, so the products are exact (absent
+        # overflow). One outward step also covers underflow.
+        ar = up(np.sum(np.abs(ga)[None, :] * cr, axis=1) * (1 + 8*U))
+        sr = up(np.sum(np.abs(gs)[None, :] * cr, axis=1) * (1 + 8*U))
+
+        def bound(p, q):
+            return np.array([absb(t) for t in H[(p, q)]])
+
+        # Table order H, H_A, H_S, H_AA, H_AS, H_SS. Keep the centre
+        # enclosures separate from expanded results.
+        result = []
+        for i, (p, q, j, k) in enumerate(((0,0,1,2), (1,0,3,4), (0,1,4,5))):
+            lin = up(up(absb(tab[j])*ar) + up(absb(tab[k])*sr))
+            rem = up(up(bound(p+2,q)*up(ar*ar)) + up(2*up(bound(p+1,q+1)*up(ar*sr))))
+            rem = up(rem + up(bound(p,q+2)*up(sr*sr)))
+            rad = up(lin + up(rem*.5))
+            lo, hi = tab[i]
+            result.append((dn(lo-rad), up(hi+rad)))
+        return result
+    return tab[:3]
+
+
+def pyramid_basis_enclosure(par, n, c0, cr, want_grad):
+    """Outward interval products and chain-rule gradients of phi_ijk."""
+    i, j, k = np.asarray(par.idx).T
+    x = _pyramid_factor_table(c0, cr, 0, (1,0,0), (0,0,-1), 0, 1, n)
+    y = _pyramid_factor_table(c0, cr, 0, (0,1,0), (0,0,-1), 0, 1, n)
+    R = [np.empty((len(i), len(c0))) for _ in range(4)]
+    for m in set(i+j):
+        inds = np.where(i+j == m)[0]
+        rr = _pyramid_factor_table(c0, cr, 2*int(m)+2, (0,0,2), (0,0,0), -1, 1, n-int(m))
+        for table, t in zip(R, (*rr[0], *rr[1])):
+            table[inds] = t[k[inds]]
+    p, q, r = iv_take(x[0], i), iv_take(y[0], j), tuple(R[:2])
+    pq = iv_m(p, q)
+    value = iv_m(pq, r)
+    if not want_grad:
+        return value, []
+    gx = iv_m(iv_m(iv_take(x[1], i), q), r)
+    gy = iv_m(iv_m(p, iv_take(y[1], j)), r)
+    # z affects S=1-z in each horizontal factor and A=2z-1 in the final factor.
+    gz = iv_sub(iv_m(pq, iv_2(tuple(R[2:]))),
+                iv_add(iv_m(iv_m(iv_take(x[2], i), q), r),
+                       iv_m(iv_m(p, iv_take(y[2], j)), r)))
+    return value, [gx, gy, gz]
+
+
 def basis_enclosure_block(par, n, c0, cr, want_grad, cq=None, crb=None):
     """Basis enclosure for one block of points (cq, crb: exact centres, see pkd_enclosure; simplex only)."""
+    if getattr(par, "pyramid_basis", False):
+        assert cq is None and crb is None
+        return pyramid_basis_enclosure(par, n, c0, cr, want_grad)
     if par.dom not in LEGENDRE and par.mode != "stored":
         return pkd_enclosure(par, n, c0, cr, want_grad, cq, crb)
     return phi_enclosure(par, basis_tables(par, n, c0, cr), want_grad)
@@ -2879,6 +2975,9 @@ def dw_applies(par):
 def centre_residual(par, n, u, exact):
     """Enclosure of F at the centre: double words (box rules), exact summation (if not too large), otherwise
     interval arithmetic."""
+    if getattr(par, "pyramid_basis", False):
+        # Existing residual sums outward interval basis products, with math.fsum.
+        return residual(par, n, u, np.zeros(len(u)), exact)
     if dw_applies(par):
         r = dw_centre_residual_box(par, n, u, exact)
         if r is not None:
@@ -3299,7 +3398,7 @@ def snap(dom, X, eps=1e-12):
     return out, moved
 
 
-def prove(dom, n, X, W, Xq, zero_tol):
+def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
     """Existence proof: symmetry-reduced if the rule has symmetries, otherwise in all unknowns."""
     cands = []
     if dom in LEGENDRE:
@@ -3316,6 +3415,9 @@ def prove(dom, n, X, W, Xq, zero_tol):
     res = None
     tried = []
     for par, dev, gsize in cands:
+        if pyramid_basis:
+            assert dom == "pyramid"
+            par.pyramid_basis = True
         mode = par.mode if gsize == 1 else "sym%d" % gsize
         q = len(par.u0)
         M = len(par.idx) + len(par.cons)
@@ -3327,7 +3429,7 @@ def prove(dom, n, X, W, Xq, zero_tol):
             res = dict(proved=False, mode=mode, equations=M, unknowns=q, reason="system too large (%d x %d)" % (M, q))
             tried.append(res)
             continue
-        exact = exact_integrals(dom, par.idx)
+        exact = pyramid_basis_integrals(par.idx) if pyramid_basis else exact_integrals(dom, par.idx)
         initial_centre = par.u0
         pairs = len(par.idx) * len(par.const)
         if dom == "tetra" and gsize > 1 and pairs > EXACT_PAIRS and TETRA_CACHE_MIB > 0:
@@ -3481,6 +3583,20 @@ def check_rule(path):
             if res2 is not None:
                 res = res2
     out["exist"] = res
+    if dom == "pyramid" and verdict(out) == (True, False):
+        # A tensor Legendre Jacobian on the enclosing box becomes ill-conditioned
+        # at higher degrees. Retry existence alone in a basis orthogonal under
+        # the pyramid measure, keeping the original result if no strict gain.
+        try:
+            alt = prove(dom, n, X, W, Xq, 0.0, pyramid_basis=True)
+            if alt.get("proved"):
+                out["exist"] = alt
+                if verdict(out) == (True, True):
+                    alt["basis"] = "pyramid-jacobi"
+                else:
+                    out["exist"] = res
+        finally:
+            _pyramid_factor_centre.cache_clear()
     out["seconds"] = round(time.time() - t0, 2)
     return out
 

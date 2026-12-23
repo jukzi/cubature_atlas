@@ -5,30 +5,30 @@
  "degree": 18,
  "points": 336,
  "quality": "PI",
- "status": "proven",
- "sha": "324b9df4cc157fc6",
+ "status": "proposed",
+ "sha": "55670fbcf40012cb",
  "stored": {
-  "res_bound": 4.9960036108132076e-15,
+  "res_bound": 8.12441668137143e-15,
   "res_ok": true,
-  "margin_exact": -4.2e-17,
-  "minw_exact": 1.2250071796317978e-05,
-  "quality_exact": "PO"
+  "margin_exact": 1.5474967529627293e-08,
+  "minw_exact": 1.3003555544799598e-05,
+  "quality_exact": "PI"
  },
  "exist": {
   "proved": true,
-  "r": 7.15193092470843e-13,
-  "kratio": 0.6667102926606857,
+  "r": 2.098042985564398e-16,
+  "kratio": 0.6666666832560023,
   "mode": "full",
   "equations": 1330,
-  "unknowns": 1335,
-  "dist": 1.152657833380794e-11,
+  "unknowns": 1344,
+  "dist": 1.3189306798895126e-13,
   "pos": true,
+  "neg": false,
   "inside": true,
   "outside": false,
-  "quality_proved": "PI",
-  "snapped": 6.66133814775094e-16
+  "quality_proved": "PI"
  },
- "seconds": 31.23,
+ "seconds": 2.62,
  "ok_stored": true,
  "ok_exist": true
 }

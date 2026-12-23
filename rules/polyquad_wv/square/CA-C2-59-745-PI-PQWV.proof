@@ -1,0 +1,34 @@
+{
+ "id": "CA-C2-59-745-PI-PQWV",
+ "file": "rules/polyquad_wv/square/CA-C2-59-745-PI-PQWV.json",
+ "domain": "square",
+ "degree": 59,
+ "points": 745,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cf57275fbda5cd24",
+ "stored": {
+  "res_bound": 2.7009778894654052e-14,
+  "res_ok": true,
+  "margin_exact": 0.0013554130533057,
+  "minw_exact": 6.817111794480425e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.8099415398299164e-16,
+  "kratio": 0.6666666760652695,
+  "mode": "sym8",
+  "equations": 240,
+  "unknowns": 290,
+  "dist": 1.5126553196102838e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.59,
+ "ok_stored": true,
+ "ok_exist": true
+}
