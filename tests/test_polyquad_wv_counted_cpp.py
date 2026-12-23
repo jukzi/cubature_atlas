@@ -74,6 +74,56 @@ class CountedCppTests(unittest.TestCase):
         output = self.run_search(1, 2, 100, "")
         self.assertEqual(output, "PQWV_DONE 0 no_decompositions\n")
 
+    def test_all_small_decompositions_are_considered(self):
+        output = self.run_search(3, 13, 3, "START\nREJECT\n" * 3, "1e99")
+        records = re.findall(r"PQWV_CANDIDATE \d+\n(.*?)PQWV_END\n", output, re.S)
+        layouts = {record.splitlines()[0] for record in records}
+        self.assertEqual(layouts, {"1 4 0", "1 2 1", "1 0 2"})
+        self.assertTrue(output.endswith("PQWV_DONE 3 exhausted\n"))
+
+    def test_sampling_more_than_limit_is_seeded_and_without_replacement(self):
+        command = [BINARY, "find", "-s", "pyr", "-q", "3", "-n", "48",
+                   "-p", "-m", "1", "-t", "1e99", "-P", "17",
+                   "--attempts", "10"]
+
+        def run(seed):
+            environment = dict(os.environ, POLYQUAD_SEED=str(seed))
+            result = subprocess.run(command, input="START\nREJECT\n" * 10,
+                                    capture_output=True, text=True, check=True,
+                                    env=environment, timeout=30)
+            records = re.findall(r"PQWV_CANDIDATE \d+\n([^\n]+)", result.stdout)
+            layouts = [tuple(map(int, item.split())) for item in records]
+            self.assertEqual(len(layouts), 10)
+            self.assertEqual(len(set(layouts)), 10)
+            for center, axis, diagonal, general in layouts:
+                self.assertEqual(center + 4 * axis + 4 * diagonal + 8 * general, 48)
+            return layouts
+
+        first = run(123)
+        self.assertEqual(first, run(123))
+        self.assertNotEqual(first, run(124))
+
+    @unittest.skipUnless(os.environ.get("POLYQUAD_WV_LARGE_TEST"),
+                         "Set POLYQUAD_WV_LARGE_TEST to run the large memory test")
+    def test_large_pyramid_sampling_uses_bounded_memory(self):
+        if not sys.platform.startswith("linux"):
+            self.skipTest("Peak RSS units in this test are Linux-specific")
+        wrapper = ("import resource, subprocess, sys; "
+                   "r=subprocess.run(sys.argv[1:], input=sys.stdin.read(), "
+                   "text=True, capture_output=True); "
+                   "sys.stdout.write(r.stdout); sys.stderr.write(r.stderr); "
+                   "print('PEAK_RSS_KIB', resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss, file=sys.stderr); "
+                   "sys.exit(r.returncode)")
+        command = [sys.executable, "-c", wrapper, BINARY, "find", "-s", "pyr",
+                   "-q", "32", "-n", "4912", "-p", "-m", "1", "-t", "1e-12",
+                   "-P", "17", "--attempts", "100"]
+        environment = dict(os.environ, POLYQUAD_SEED="123")
+        result = subprocess.run(command, input="STOP\n", capture_output=True,
+                                text=True, env=environment, check=True, timeout=300)
+        self.assertEqual(result.stdout, "PQWV_START 1\nPQWV_DONE 0 exhausted\n")
+        peak_kib = int(result.stderr.strip().splitlines()[-1].split()[-1])
+        self.assertLess(peak_kib, 256 * 1024)
+
     def test_round_robin_and_seed_are_reproducible(self):
         first = self.run_search(3, 7, 6, "START\nREJECT\n" * 6, "1e99")
         second = self.run_search(3, 7, 6, "START\nREJECT\n" * 6, "1e99")

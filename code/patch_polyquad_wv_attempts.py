@@ -43,20 +43,95 @@ def replace_once(text, old, new, description):
     return text.replace(old, new, 1)
 
 
+SAMPLE_DECL = """    // ATLAS_RESERVOIR_SAMPLING_V1
+    static std::vector<VectorOrb> symm_decomps_sampled(int npts, int capacity,
+                                                     std::mt19937_64& rng);
+"""
+
+SAMPLE_IMPL = """template<typename Derived, typename T, int Ndim, int Norbits>
+inline auto
+BaseDomain<Derived, T, Ndim, Norbits>::symm_decomps_sampled(
+    int npts, int capacity, std::mt19937_64& rng) -> std::vector<VectorOrb>
+{
+    VectorOrb coeffs(Derived::npts_for_orbit);
+    VectorOrb limits = VectorOrb::Constant(npts);
+    VectorOrb partsoln = VectorOrb::Zero();
+    std::vector<VectorOrb> sample;
+    sample.reserve(capacity);
+    std::uint64_t seen = 0;
+    auto collect = [&](const VectorOrb& orb)
+    {
+        if (seen == std::numeric_limits<std::uint64_t>::max())
+            throw std::overflow_error("Too many orbit decompositions to sample");
+        ++seen;
+        if (sample.size() < static_cast<std::size_t>(capacity))
+            sample.push_back(orb);
+        else
+        {
+            const auto index = std::uniform_int_distribution<std::uint64_t>(0, seen - 1)(rng);
+            if (index < sample.size())
+                sample[index] = orb;
+        }
+    };
+    auto visit = [&](auto&& self, VectorOrb coeff, int sum) -> void
+    {
+        int index;
+        const int mcoeff = coeff.maxCoeff(&index);
+        int range = std::min(sum / mcoeff, limits(index));
+        if (range*mcoeff == sum)
+        {
+            partsoln(index) = range--;
+            if (Derived::validate_orbit(partsoln))
+                collect(partsoln);
+        }
+        if (coeff.count() == 1)
+            return;
+        while (range >= 0)
+        {
+            const int rem = sum - range*mcoeff;
+            VectorOrb next = coeff;
+            next(index) = 0;
+            partsoln(index) = range--;
+            for (int i = 0; i < next.rows(); ++i)
+                if (next(i) != 0)
+                    partsoln(i) = 0;
+            self(self, next, rem);
+        }
+    };
+    visit(visit, coeffs, npts);
+    return sample;
+}
+
+"""
+
+
+def add_reservoir(text):
+    if "// ATLAS_RESERVOIR_SAMPLING_V1" in text:
+        return text
+    text = replace_once(text, "#include <algorithm>\n",
+                        "#include <algorithm>\n#include <cstdint>\n#include <limits>\n#include <stdexcept>\n",
+                        "base header")
+    declaration = "    static std::vector<VectorOrb> symm_decomps(int npts, const VectorOrb& limits);\n"
+    text = replace_once(text, declaration, declaration + SAMPLE_DECL,
+                        "base decomposition declaration")
+    anchor = "template<typename Derived, typename T, int Ndim, int Norbits>\n[[gnu::flatten]] inline void\nBaseDomain<Derived, T, Ndim, Norbits>::seed()"
+    return replace_once(text, anchor, SAMPLE_IMPL + anchor, "base seed function")
+
+
 def patch_base(text):
     if SEED_EXPR in text:
         if "#include <cstdlib>" not in text:
             text = replace_once(text, "#include <random>",
                                 "#include <random>\n#include <cstdlib>",
                                 "random header")
-        return text
+        return add_reservoir(text)
     text = replace_once(text, "rand_eng_(std::random_device()())", SEED_EXPR,
                         "upstream random engine")
     if "#include <cstdlib>" not in text:
         text = replace_once(text, "#include <random>",
                             "#include <random>\n#include <cstdlib>",
                             "random header")
-    return text
+    return add_reservoir(text)
 
 
 def patch_main(text):
@@ -65,6 +140,33 @@ def patch_main(text):
         return text
     anchor = '        ("npts,n", po::value<int>()->required(), "Desired number of points")\n'
     return replace_once(text, anchor, anchor + added, "find options")
+
+
+def patch_sampling_call(text):
+    marker = "// ATLAS_SAMPLED_DECOMPOSITIONS_V1"
+    if marker in text:
+        return text
+    old = "    auto orbits = dom.symm_decomps(npts);"
+    new = '''    // ATLAS_SAMPLED_DECOMPOSITIONS_V1
+    std::vector<VectorOrb> orbits;
+    if (vm.count("attempts"))
+    {
+#ifdef POLYQUAD_HAVE_MPI
+        throw std::runtime_error("--attempts requires a build without MPI");
+#endif
+        const int capacity = vm["attempts"].as<int>();
+        if (capacity < 1 || capacity > 100)
+            throw std::runtime_error("--attempts must be between 1 and 100");
+        if (twophase)
+            throw std::runtime_error("--attempts cannot be combined with --two-phase");
+        const char* seed_value = std::getenv("POLYQUAD_SEED");
+        std::mt19937_64 reservoir_rng(seed_value ? std::stoul(seed_value)
+                                                : std::random_device()());
+        orbits = dom.symm_decomps_sampled(npts, capacity, reservoir_rng);
+    }
+    else
+        orbits = dom.symm_decomps(npts);'''
+    return replace_once(text, old, new, "decomposition sampling")
 
 
 def patch_find(text):
@@ -77,7 +179,7 @@ def patch_find(text):
             raise ValueError("Counted search marker is present with an unexpected limit")
         if START_MARKER not in text:
             text = replace_once(text, OLD_LOOP, START_LOOP, "start handshake")
-        return text
+        return patch_sampling_call(text)
     text = replace_once(text, "#include <iostream>\n",
                         "#include <algorithm>\n#include <cstdlib>\n#include <iostream>\n"
                         "#include <random>\n#include <stdexcept>\n#include <string>\n",
@@ -138,7 +240,8 @@ def patch_find(text):
 
 '''
     body = body.replace("{START_LOOP}", START_LOOP)
-    return replace_once(text, anchor, body + anchor, "find search loop")
+    text = replace_once(text, anchor, body + anchor, "find search loop")
+    return patch_sampling_call(text)
 
 
 def main():

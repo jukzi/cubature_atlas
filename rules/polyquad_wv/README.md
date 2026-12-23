@@ -28,9 +28,11 @@ export POLYQUAD_WV_BINARY="$PWD/build/polyquad"
 The patch adds a seeded, attempt-limited mode to the external GPLv3
 program. Build with MPI disabled. Every attempt means one seeded optimizer
 start on one orbit decomposition. The default budget is 100 starts per
-point count, with no wall-clock limit. The seeded orbit order is shuffled
-and then visited round-robin. When there are more decompositions than
-starts, the budget cannot cover all of them.
+point count, with no wall-clock limit. Decompositions are enumerated with
+reservoir sampling, keeping at most the attempt limit in memory. The seeded
+sample is shuffled and visited round-robin. When there are more
+decompositions than starts, the budget cannot cover all of them. Enumeration
+still visits every legal decomposition before the first optimization start.
 
 From the atlas root, with the normal atlas Python dependencies installed:
 
