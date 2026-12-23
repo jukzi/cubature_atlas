@@ -225,10 +225,10 @@ def make_rule(
         "--penalty",
         penalty,
     ]
-    if result.get("weight_solver", "dense") == "tsqr":
+    if result.get("weight_solver", "dense") != "dense":
         replay_args += [
             "--weight-solver",
-            "tsqr",
+            result["weight_solver"],
             "--row-block",
             str(result["row_block"]),
             "--max-matrix-mib",
@@ -262,6 +262,8 @@ def make_rule(
             replay = chain_replay(previous, replay)
     if result.get("weight_solver", "dense") == "tsqr":
         method = "Full-frame row-blocked Householder TSQR weight replay. " + method
+    if result.get("weight_solver", "dense") == "orbit":
+        method = "Exact signed-permutation cube orbit-constrained full-frame QR weight replay. " + method
     rule = with_symmetry(
         {
             "id": identifier,
@@ -320,7 +322,7 @@ def main():
     parser.add_argument(
         "--replay", help="Exact final reference point coordinates as JSON"
     )
-    parser.add_argument("--weight-solver", choices=("dense", "tsqr"), default="dense")
+    parser.add_argument("--weight-solver", choices=("dense", "tsqr", "orbit"), default="dense")
     parser.add_argument(
         "--row-block",
         type=int,
@@ -336,7 +338,8 @@ def main():
         or args.seed < 0
         or args.jitter < 0
         or args.row_block < 1
-        or (args.weight_solver == "tsqr" and args.replay is None)
+        or (args.weight_solver != "dense" and args.replay is None)
+        or (args.weight_solver == "orbit" and args.domain != "cube")
     ):
         parser.error("Invalid search options")
     parent = json.loads(args.parent.read_text()) if args.parent else None

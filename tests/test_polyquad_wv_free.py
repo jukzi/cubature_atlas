@@ -199,5 +199,83 @@ class TestWVFree(unittest.TestCase):
             self.assertIn("--weight-solver tsqr --row-block 2", command)
 
 
+    def test_exact_orbits_subgroups_and_invalid_input(self):
+        # Full octahedral group, nontrivial proper subgroup, and trivial group.
+        x = np.array([[0.2, 0.3, 0.4], [-0.2, 0.3, 0.4]])
+        ids, ops = f.exact_orbits(x)
+        self.assertEqual(len(ops), 2)
+        np.testing.assert_array_equal(ids, [0, 0])
+        w, r = f.weights_exact_orbit("hex", 2, x, 2)
+        wd, rd = f.weights("hex", 2, x)
+        np.testing.assert_allclose(w, wd, rtol=0, atol=1e-14)
+        self.assertAlmostEqual(r, rd)
+        x[0, 0] = np.nextafter(x[0, 0], np.inf)
+        with self.assertRaisesRegex(ValueError, "No nontrivial"):
+            f.weights_exact_orbit("hex", 2, x)
+        duplicate = np.array([[0., 0.3, 0.4], [-0., 0.3, 0.4]])
+        for invalid in [duplicate, np.empty((0, 3)), np.zeros(3),
+                        np.array([[np.nan, 0., 0.]]), np.array([[np.inf, 0., 0.]])]:
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    f.weights_exact_orbit("hex", 2, invalid)
+        with self.assertRaises(ValueError):
+            f.weights_exact_orbit("quad", 2, np.array([[0., 0.]]))
+        # Two nearly indistinguishable independent orbit columns.
+        tau = np.nextafter(0.5, 1.)
+        near = np.array([[0.5, .3, .4], [-.5, .3, .4],
+                         [tau, .3, .4], [-tau, .3, .4]])
+        with self.assertRaisesRegex(ValueError, "Rank-deficient"):
+            f.weights_exact_orbit("hex", 3, near)
+
+    def test_exact_orbit_uses_all_moment_rows_twice(self):
+        import math
+        from unittest.mock import patch
+
+        original = f.weight_blocks
+        counts = []
+
+        def traced(*args, **kwargs):
+            count = 0
+            for A, b in original(*args, **kwargs):
+                count += len(b)
+                yield A, b
+            counts.append(count)
+
+        x = np.array([[0.2, 0.3, 0.4], [-0.2, 0.3, 0.4]])
+        with patch.object(f, "weight_blocks", traced):
+            f.weights_exact_orbit("hex", 3, x, 4)
+        self.assertEqual(counts, [math.comb(6, 3)] * 2)
+
+    def test_exact_orbit_replay_and_refusal(self):
+        import itertools
+        a=1/np.sqrt(3)
+        x=np.array(list(itertools.product((-a,a),repeat=3)))
+        o,g=f.exact_orbits(x)
+        self.assertEqual(len(g),48)
+        self.assertEqual(len(np.unique(o)),1)
+        w,r=f.weights_exact_orbit("hex",3,x,4)
+        wd,rd=f.weights("hex",3,x)
+        wt,rt=f.weights_tsqr("hex",3,x,8)
+        np.testing.assert_allclose(w,wd,rtol=0,atol=1e-14)
+        np.testing.assert_allclose(w,wt,rtol=0,atol=1e-14)
+        self.assertLess(r,1e-13)
+        y=x.copy(); y[0,0]=np.nextafter(y[0,0],np.inf)
+        o,g=f.exact_orbits(y)
+        self.assertLess(len(g),48)
+        self.assertEqual(np.sum(o==o[0]),1)
+        z=np.random.default_rng(42).uniform(-.9,.9,(9,3))
+        with self.assertRaises(ValueError): f.weights_exact_orbit("hex",3,z)
+        with tempfile.TemporaryDirectory() as tmp:
+            env=dict(os.environ,OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1")
+            base=[sys.executable,str(ROOT/"code/generate_polyquad_wv_free.py"),"cube","3","8","--seed","631","--weight-solver","orbit","--row-block","4","--replay",json.dumps(x.tolist())]
+            rules=[]
+            for i in range(2):
+                out=Path(tmp)/str(i)
+                subprocess.run(base+["--out",str(out)],cwd=tmp,env=env,check=True,timeout=180)
+                rules.append(load_rule(out/"CA-C3-03-8-PI-MPC.json"))
+            for key in ("nodes","weights"):
+                np.testing.assert_array_equal(rules[0][key],rules[1][key])
+            self.assertIn("--weight-solver orbit --row-block 4",rules[0]["reproduce"]["command"])
+
 if __name__ == "__main__":
     unittest.main()

@@ -810,6 +810,125 @@ def weights_tsqr(shape, q, x, rows=2048, verbose=False):
     return w, math.sqrt(err)
 
 
+def exact_orbits(x):
+    """Partition a finite, unique node set under its exact signed permutations."""
+    import itertools
+
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim != 2 or x.shape[1] not in (2, 3) or not len(x):
+        raise ValueError("Nonempty square/cube coordinates required")
+    if not np.isfinite(x).all():
+        raise ValueError("Nonfinite nodes")
+    n, dim = x.shape
+    # Finite float tuple equality is exact, treating signed zeros as equal.
+    lookup = {tuple(row): j for j, row in enumerate(x)}
+    if len(lookup) != n:
+        raise ValueError("Duplicate nodes")
+    parent = np.arange(n)
+
+    def find(j):
+        while parent[j] != j:
+            parent[j] = parent[parent[j]]
+            j = parent[j]
+        return j
+
+    found = []
+    for perm in itertools.permutations(range(dim)):
+        for sig in itertools.product((-1.0, 1.0), repeat=dim):
+            inds = [lookup.get(tuple(row), -1) for row in x[:, perm] * sig]
+            if min(inds) < 0 or len(set(inds)) != n:
+                continue
+            found.append((perm, sig))
+            for i, j in enumerate(inds):
+                a, b = find(i), find(j)
+                if a != b:
+                    parent[max(a, b)] = min(a, b)
+    roots = np.array([find(i) for i in range(n)])
+    _, ids = np.unique(roots, return_inverse=True)
+    return ids, found
+
+
+def weights_exact_orbit(shape, q, x, rows=512):
+    """Optional full-frame QR with equal weights on exact cube node orbits."""
+    import math
+    from scipy.sparse import csr_matrix
+    from scipy.linalg import solve_triangular, svdvals
+    from scipy.linalg.lapack import dgeqrf, dormqr
+
+    if shape != "hex":
+        raise ValueError("Exact orbit replay applies only to cube")
+    x = np.ascontiguousarray(x, dtype=np.float64)
+    if x.ndim != 2 or x.shape[1] != 3:
+        raise ValueError("Shape/dimension mismatch")
+    orbit, ops = exact_orbits(x)
+    g, n = int(orbit.max()) + 1, len(x)
+    if len(ops) <= 1 or g >= n:
+        raise ValueError("No nontrivial exact cube node action; use dense or TSQR")
+    _, ix, _, _, _, _ = full_plan(shape, q)
+    if n > len(ix):
+        raise ValueError("More weights than moment equations")
+    S = csr_matrix((np.ones(n), (orbit, np.arange(n))), shape=(g, n))
+    M = np.empty((len(ix), g), order="F")
+    v = np.zeros((len(ix), 1), order="F")
+    i = 0
+    for A, b in weight_blocks(shape, q, x, rows):
+        e = i + len(b)
+        M[i:e] = (S @ A.T).T
+        v[i:e] = b
+        if not np.isfinite(M[i:e]).all() or not np.isfinite(b).all():
+            raise ValueError("Nonfinite orbit quotient")
+        i = e
+    if i != len(ix):
+        raise ValueError("Incomplete full-frame orbit quotient")
+    del A, b
+    f, tau, work, info = dgeqrf(M, lwork=-1, overwrite_a=1)
+    if info:
+        raise ValueError(("dgeqrf query", info))
+    f, tau, work, info = dgeqrf(M, lwork=int(work[0]), overwrite_a=1)
+    if info:
+        raise ValueError(("dgeqrf", info))
+    z, work, info = dormqr(b"L", b"T", f, tau, v, lwork=-1, overwrite_c=1)
+    if info:
+        raise ValueError(("dormqr query", info))
+    z, work, info = dormqr(b"L", b"T", f, tau, v, lwork=int(work[0]), overwrite_c=1)
+    if info:
+        raise ValueError(("dormqr", info))
+    R = np.triu(f[:g])
+    if R.shape != (g, g) or not np.isfinite(R).all() or not np.isfinite(z).all():
+        raise ValueError("Invalid orbit quotient factor")
+    # Singular values of the small triangular factor are those of M.
+    # Reject numerical rank loss even if the unpivoted diagonals look safe.
+    singular = svdvals(R)
+    if (
+        not np.isfinite(singular).all()
+        or singular[0] <= 0
+        or singular[-1] < 1e-12 * singular[0]
+    ):
+        raise ValueError("Rank-deficient orbit quotient")
+    c = solve_triangular(R, z[:g, 0], check_finite=False)
+    w = c[orbit]
+    if not np.isfinite(w).all():
+        raise ValueError("Nonfinite orbit weights")
+    err = 0.0
+    del M, f, v, z
+    for A, b in weight_blocks(shape, q, x, rows):
+        r = A @ w - b[:, 0]
+        err += r @ r
+    if not np.isfinite(err):
+        raise ValueError("Nonfinite full-frame residual")
+    return w, math.sqrt(err)
+
+
+def estimate_orbit_mib(degree, points, groups, rows):
+    import math
+    moments = math.comb(degree + 3, 3)
+    # Include workspace for rank check on the small triangular factor.
+    return (
+        8 * (3 * moments * groups + 4 * min(rows, moments) * points
+             + 8 * groups * groups + 8 * (moments + points)) / 2**20
+    )
+
+
 def estimate_tsqr_mib(shape, degree, points, rows):
     """Conservative numerical replay peak: triangular R, stacked factor, block and copies."""
     import math
@@ -864,9 +983,9 @@ def main():
     )
     parser.add_argument(
         "--weight-solver",
-        choices=("dense", "tsqr"),
+        choices=("dense", "tsqr", "orbit"),
         default="dense",
-        help="TSQR uses memory-bounded full-frame Householder replay",
+        help="TSQR uses memory-bounded full-frame replay; orbit requires an exact nontrivial cube signed-permutation group",
     )
     parser.add_argument(
         "--row-block",
@@ -885,7 +1004,8 @@ def main():
         or not 0 < args.damping
         or not 0 < args.max_matrix_mib
         or args.row_block < 1
-        or (args.weight_solver == "tsqr" and not args.replay)
+        or (args.weight_solver != "dense" and not args.replay)
+        or (args.weight_solver == "orbit" and args.shape != "hex")
     ):
         parser.error("Invalid solver options")
     if not np.isfinite(
@@ -917,8 +1037,19 @@ def main():
                     raise ValueError("Invalid input point matrix")
                 if len(points) > math.comb(args.degree + dim, dim):
                     raise ValueError("More weights than moment equations")
+                if args.weight_solver == "orbit":
+                    partition = exact_orbits(points)
+                    groups = int(partition[0].max()) + 1
+                    if len(partition[1]) <= 1 or groups >= len(points):
+                        raise ValueError(
+                            "No nontrivial exact cube symmetry; use TSQR or dense"
+                        )
                 estimate = (
-                    estimate_tsqr_mib(
+                    estimate_orbit_mib(
+                        args.degree, len(points), groups, args.row_block
+                    )
+                    if args.weight_solver == "orbit"
+                    else estimate_tsqr_mib(
                         args.shape, args.degree, len(points), args.row_block
                     )
                     if args.weight_solver == "tsqr"
@@ -949,7 +1080,11 @@ def main():
                 # Node ordering can affect rigorous verifier pivot conditioning.
                 if not args.replay:
                     y = y[np.lexsort(y.T[::-1])]
-                if args.weight_solver == "tsqr":
+                if args.weight_solver == "orbit":
+                    w, residual = weights_exact_orbit(
+                        args.shape, args.degree, y, args.row_block
+                    )
+                elif args.weight_solver == "tsqr":
                     w, residual = weights_tsqr(
                         args.shape, args.degree, y, args.row_block
                     )
