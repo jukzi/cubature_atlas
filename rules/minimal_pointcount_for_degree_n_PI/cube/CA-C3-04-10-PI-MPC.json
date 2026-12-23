@@ -11,7 +11,7 @@
  "author": "ChatGPT",
  "method": "Unrestricted rank-aware tangent-space descent of sum of squared weights using full orthonormal moment Jacobian and compiled Witherden–Vincent variable-projection LM correctors from CA-C3-04-10-PI-MPC (seed 20270604, iteration 149). Generic deterministic equilibrium-start solver with point-count ladder (domain=cube, dim=3, symmetry=mirror) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; weights L2-minimised with tools/minimize_l2.py",
  "reproduce": {"script": "code/generate_polyquad_wv_free.py", "seed": 20270604, "command": "python code/cubature_generic.py --dim 3 --degree 4 --domain cube\n[ $? -eq 0 ] && python code/generate_polyquad_wv_free.py cube 4 10 --seed 20270604 --penalty vector --replay '[[-0.8534513762011441,-0.7224371471369249,-0.0950012064666489],[-0.748263928222766,0.2981157160173059,0.7818958000059958],[-0.711198498116243,0.6808556292815384,-0.5566941118057459],[-0.221627181786028,-0.4746284846169183,-0.9992418300224012],[0.0013372197034021273,0.012791861542377846,-0.013980952540870166],[0.024861580799901684,-0.7887475438343018,0.7922115817274028],[0.1901051386251054,0.9917151907513353,0.5018232851240458],[0.6950300619476187,0.578894735803229,-0.6804732888068642],[0.7431962048249241,-0.7737029711568497,-0.33498042418127083],[0.8712536406238622,0.11089495388539593,0.6995769343318351]]'"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-0.8534513762011441, -0.7224371471369249, -0.0950012064666489, 0.6872916327258938],
   [-0.748263928222766, 0.2981157160173059, 0.7818958000059958, 0.7327782205653116],
