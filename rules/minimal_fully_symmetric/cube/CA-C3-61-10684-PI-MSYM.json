@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-C3-61-12600-PI-MPC (12600 -> 10684 nodes in 7 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Generic deterministic equilibrium-start solver (domain=cube, dim=3, symmetry=full) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; stage V first: variable projection (weights by linear least squares, LM on the nodes only)",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "python code/cubature_generic.py --dim 3 --degree 61 --domain cube --symmetry full --points 12600 --weights varpro && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py CA-C3-61-12600-PI-MPC.json --degree 61 --out results --order yield --seed 0 --moves all --batch 48 --reinsert-outer 4 --max-removals 7 --time-limit 0"},
  "residual_reported": 1.5543122344752192e-15,
