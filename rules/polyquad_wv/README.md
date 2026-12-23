@@ -42,6 +42,12 @@ Each accepted rule records the exact 17-digit compact orbit description in
 its replay command. Replay uses upstream `expand` and does not search.
 The upstream code is not vendored in the atlas.
 
+For large `eval -r` refinements on the cube, square, tetrahedron or triangle,
+the optional [orbit-column cache builder](../../code/POLYQUAD_WV_CACHE.md)
+uses the same pinned C++ domains and numerical solver, caching unchanged
+least-squares columns. The original executable remains the fallback; its
+expansion and the Atlas rigorous checks are unchanged.
+
 From the atlas root, with the normal atlas Python dependencies installed:
 
 ```sh
