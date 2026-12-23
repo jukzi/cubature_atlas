@@ -1,0 +1,34 @@
+{
+ "id": "CA-C3-34-1916-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-34-1916-PI-MPC.json",
+ "domain": "cube",
+ "degree": 34,
+ "points": 1916,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "500971bb4da725fe",
+ "stored": {
+  "res_bound": 1.3675169167113766e-14,
+  "res_ok": true,
+  "margin_exact": 0.0003181347563034,
+  "minw_exact": 7.939785582279273e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.363703408352919e-16,
+  "kratio": 0.6666667307454992,
+  "mode": "sym24",
+  "equations": 411,
+  "unknowns": 415,
+  "dist": 2.2443636724708438e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 2.85,
+ "ok_stored": true,
+ "ok_exist": true
+}

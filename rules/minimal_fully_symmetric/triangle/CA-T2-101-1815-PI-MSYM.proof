@@ -1,0 +1,34 @@
+{
+ "id": "CA-T2-101-1815-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/triangle/CA-T2-101-1815-PI-MSYM.json",
+ "domain": "triangle",
+ "degree": 101,
+ "points": 1815,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "acbe4e8d5c5946b4",
+ "stored": {
+  "res_bound": 1.0796545975461682e-13,
+  "res_ok": true,
+  "margin_exact": 0.0002304016585509486,
+  "minw_exact": 1.9336998660154147e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5780358163237446e-16,
+  "kratio": 0.6696522003297832,
+  "mode": "sym6",
+  "equations": 1220,
+  "unknowns": 1243,
+  "dist": 7.485282871630372e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 55.91,
+ "ok_stored": true,
+ "ok_exist": true
+}

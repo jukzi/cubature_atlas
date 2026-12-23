@@ -1,0 +1,34 @@
+{
+ "id": "CA-T2-81-1596-PI-PQWV",
+ "file": "rules/polyquad_wv/triangle/CA-T2-81-1596-PI-PQWV.json",
+ "domain": "triangle",
+ "degree": 81,
+ "points": 1596,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cc3ac4e179dd56f5",
+ "stored": {
+  "res_bound": 6.375090058556012e-14,
+  "res_ok": true,
+  "margin_exact": 0.0003484887533134,
+  "minw_exact": 1.6128266720508483e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.965192403363325e-16,
+  "kratio": 0.6666666784074456,
+  "mode": "sym6",
+  "equations": 868,
+  "unknowns": 1092,
+  "dist": 6.295864807907871e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 26.46,
+ "ok_stored": true,
+ "ok_exist": true
+}
