@@ -187,6 +187,9 @@ Summary in our own words, the publisher's abstract is not reproduced: the paper 
 
 Orbit parametrisation and orthonormal-basis moment equations (`code/cubature_search.py`); the family `witherden_vincent_2015` reproduces its triangle rules; its node counts, including the pyramid column of Table 1, are in N_Lit. The separate `polyquad_wv` family computes new rules using the official [C++ Polyquad implementation](https://github.com/PyFR/Polyquad) (`code/generate_polyquad_wv.py`).
 
+The full-basis unrestricted variant `code/polyquad_wv_free.py` uses the same orthogonal-polynomial and least-squares weight-elimination approach without imposing orbit symmetry, to search PI rules in the minimal-point-count family.
+
+
 > In this paper we describe a methodology for the identification of symmetric quadrature rules inside of quadrilaterals, triangles, tetrahedra, prisms, pyramids, and hexahedra. The methodology is free from manual intervention and is capable of identifying an ensemble of rules with a given strength and a given number of points. We also present polyquad which is an implementation of our methodology. Using polyquad we proceed to derive a complete set of symmetric rules on the aforementioned domains. All rules possess purely positive weights and have all points inside the domain. Many of the rules appear to be new, and an improvement over those tabulated in the literature.
 
 ### S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. J. Comput. Appl. Math. 294 (2016) 39–48 (arXiv:1411.5631). <https://doi.org/10.1016/j.cam.2015.08.001>

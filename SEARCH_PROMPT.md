@@ -349,3 +349,17 @@ Layouts 3230, 3331, 3451, 3552 and 5664 gave 23, 35, 47, 59 and 85 nodes
 with seeds 0, 3, 4, 29 and 26 respectively. For degree 7 the 31-node
 layouts 3340 and 3430 did not reach a scaled residual below 1e-8 with
 seeds 0–44 in 220 evaluations.
+
+### Unrestricted compiled full-basis variable projection (2026-12-23)
+
+The independent-node solver `code/polyquad_wv_free.py` and
+`code/generate_polyquad_wv_free.py` retain the homogeneous
+Legendre/Jacobi basis, analytic derivatives and QR weight elimination
+without symmetry constraints. Parent node deletion followed by actual
+refinement found locally rigorously verified PI pyramid rules
+6/23, 8/44 (from 47), 9/58 (from 59), 10/79 (from 85 via 80), and
+13/168 (from 180). The sampled deletions to 6/22, 7/30, 8/43,
+9/56–57, 10/76, 11/109, 12/135, 14/204 and 15/236 did not pass PI
+checks; this is not a nonexistence result. Try other ranks, seeds or
+continuation rather than repeating the same starts. Native LM tolerances
+and the boundary/weight penalties are separate from the Atlas proof.
