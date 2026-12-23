@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from Gauss-Legendre 52x52 (2704 -> 1928 nodes in 17 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Tensor product of 2 52-point Gauss-Legendre rules.",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py --start-gauss square --degree 103 --out results --order yield --seed 0 --moves all --batch 48 --reinsert-outer 6 --max-removals 17 --time-limit 0"},
  "residual_reported": 2.7755575615628914e-16,
