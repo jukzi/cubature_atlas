@@ -1,0 +1,34 @@
+{
+ "id": "CA-C3-81-33201-PI-PQWV",
+ "file": "rules/polyquad_wv/cube/CA-C3-81-33201-PI-PQWV.json",
+ "domain": "cube",
+ "degree": 81,
+ "points": 33201,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b002ab80ecf229c8",
+ "stored": {
+  "res_bound": 5.236362571167665e-14,
+  "res_ok": true,
+  "margin_exact": 2.96447417995e-05,
+  "minw_exact": 1.755978380494216e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5587475855000423e-15,
+  "kratio": 0.666718217169552,
+  "mode": "sym48",
+  "equations": 2282,
+  "unknowns": 3185,
+  "dist": 2.0462672196430712e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 122.86,
+ "ok_stored": true,
+ "ok_exist": true
+}
