@@ -28,11 +28,17 @@ DOMAINS = {
 
 
 def expand(binary, domain, degree, orbit):
-    shape, _, dim = DOMAINS[domain]
+    shape, _, _ = DOMAINS[domain]
     command = [binary, "expand", "-s", shape, "-q", str(degree), "-P", "17"]
     output = subprocess.run(command, input=orbit + "\n", text=True,
                             capture_output=True, check=True).stdout
     rows = np.loadtxt(output.splitlines(), ndmin=2)
+    return map_expanded_rows(domain, rows)
+
+
+def map_expanded_rows(domain, rows):
+    """Map upstream compact-expansion rows to Atlas geometry and check PI."""
+    _, _, dim = DOMAINS[domain]
     if rows.shape[1] != dim + 1 or not np.isfinite(rows).all():
         raise ValueError("Malformed expansion")
     points = rows[:, :dim]

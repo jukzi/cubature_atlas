@@ -1,0 +1,46 @@
+name: Python Polyquad WV solver
+
+on:
+  pull_request:
+    paths:
+      - "code/polyquad_wv_python.py"
+      - "code/generate_polyquad_wv.py"
+      - "code/generate_polyquad_wv_python.py"
+      - "code/parallel_polyquad_wv_python.py"
+      - "code/polyquad_wv_python_requirements.txt"
+      - "code/benchmark_polyquad_wv_python.py"
+      - "tests/test_polyquad_wv_python.py"
+      - "rules/polyquad_wv_python/family.json"
+      - ".github/workflows/polyquad-wv-python.yml"
+  push:
+    branches: [main]
+    paths:
+      - "code/polyquad_wv_python.py"
+      - "code/generate_polyquad_wv.py"
+      - "code/generate_polyquad_wv_python.py"
+      - "code/parallel_polyquad_wv_python.py"
+      - "code/polyquad_wv_python_requirements.txt"
+      - "code/benchmark_polyquad_wv_python.py"
+      - "tests/test_polyquad_wv_python.py"
+      - "rules/polyquad_wv_python/family.json"
+      - ".github/workflows/polyquad-wv-python.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  solver-tests:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tested numerical dependencies
+        run: pip install -r code/polyquad_wv_python_requirements.txt
+      - name: Test the optional compiled solver and Atlas exporter
+        run: python -m unittest discover --start-directory tests --pattern 'test_polyquad_wv_python.py' --verbose

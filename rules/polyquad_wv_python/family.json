@@ -1,0 +1,20 @@
+{
+  "id": "polyquad_wv_python",
+  "tag": "PQWVP",
+  "role": "own",
+  "quality": "PI",
+  "name": {
+    "en": "Polyquad WV (Python)",
+    "de": "Polyquad WV (Python)"
+  },
+  "short": {
+    "en": "Polyquad WV Python",
+    "de": "Polyquad WV Python"
+  },
+  "description": {
+    "en": "New fully symmetric positive interior cubature rules computed with the NumPy/SciPy/Numba Python reimplementation of the Witherden–Vincent (2015) Polyquad algorithm, using analytical orbit derivatives and a compiled damped solver. Separate from the C++ implementation, published literature rules and unrelated LMSD Python package.",
+    "de": "Neu mit der NumPy/SciPy/Numba-Python-Neuimplementierung des Polyquad-Algorithmus von Witherden und Vincent (2015) berechnete voll symmetrische Kubaturregeln mit positiven Gewichten und inneren Knoten, analytischen Orbit-Ableitungen und kompiliertem gedämpftem Löser. Getrennt von der C++-Implementierung, den publizierten Literaturregeln und dem gleichnamigen LMSD-Python-Paket."
+  },
+  "references": [21],
+  "author": "ChatGPT (Witherden–Vincent method)"
+}
