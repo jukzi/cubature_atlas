@@ -755,6 +755,7 @@ def page_html(template, data, lang, en, de):
     out = out.replace("/*__ATLAS__*/null", js)
     out = out.replace('<html lang="en">', '<html lang="%s">' % lang)
     out = out.replace("__OTHER_LANG_URL__", other)
+    out = out.replace("__FONT_DIR__", "fonts/" if lang == "en" else "../fonts/")
     return out
 
 
@@ -835,7 +836,11 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
     static_dir = os.path.join(ROOT, "site_template", "static")
     if os.path.isdir(static_dir):
         for name in sorted(os.listdir(static_dir)):
-            shutil.copy(os.path.join(static_dir, name), os.path.join(SITE, name))
+            src = os.path.join(static_dir, name)
+            if os.path.isdir(src):
+                shutil.copytree(src, os.path.join(SITE, name))
+            else:
+                shutil.copy(src, os.path.join(SITE, name))
     maxn = MIN_MAXN
     print("Preparing point data...", flush=True)
     started = time.perf_counter()
