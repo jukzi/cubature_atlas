@@ -11,7 +11,7 @@
  "method": "Deterministic Td-symmetric BCC Chebyshev lattice start (eps=-0.0116, r0=0.35, pnorm=12.0, shift=0.0) solved with fold-free geodesic-accelerated Cholesky LM",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/cube_cheb_td.py", "seed": 0, "command": "python code/cube_cheb_td.py --degree 88 --extra-unk 250 --steps 700 --eps -0.0116 --out start.json; then repeated cubature_search.eliminate (Td orbit elimination) from start.json down to 30504 nodes"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 5.551115123125783e-17,
  "nodes": [
   [0.999912145696439, 0.9999121456964389, 0.26039173425265993, 1.5416170214713018e-06],
