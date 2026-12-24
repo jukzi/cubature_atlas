@@ -59,7 +59,7 @@ SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube"
 DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3}
 VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3}
 BOX = {"interval", "square", "cube"}
-ROLES = {"pi", "po", "literature", "own"}
+ROLES = {"pi", "po", "literature", "own", "gauss"}
 QUALITIES = {"PI", "PO", "NI", "NO"}
 
 # Tolerances of the build check
@@ -197,12 +197,21 @@ def max_degree(fams, lc=None):
 
 
 def gj_tables(maxn=MIN_MAXN):
+    """Gauss-Legendre and Gauss-Jacobi tables for the page: read from reference_data/gauss_tables.json (m <= 101, which covers
+    the degrees up to 201); only the interval comparison column beyond that (Patterson degrees up to 767) is still computed."""
+    from gauss_tables import MAX_M, load_tables
+    T = load_tables()
     out = {"L": {}, "J1": {}, "J2": {}}
     for m in range(1, maxn // 2 + 2):
-        x, w = np.polynomial.legendre.leggauss(m)
-        out["L"][str(m)] = [[float(v) for v in x], [float(v) for v in w]]
-        out["J1"][str(m)] = list(gauss_jacobi(m, 1.0))
-        out["J2"][str(m)] = list(gauss_jacobi(m, 2.0))
+        if m <= MAX_M:
+            out["L"][str(m)] = [T[0][m][0], T[0][m][1]]
+            out["J1"][str(m)] = [T[1][m][0], T[1][m][1]]
+            out["J2"][str(m)] = [T[2][m][0], T[2][m][1]]
+        else:
+            x, w = np.polynomial.legendre.leggauss(m)
+            out["L"][str(m)] = [[float(v) for v in x], [float(v) for v in w]]
+            out["J1"][str(m)] = list(gauss_jacobi(m, 1.0))
+            out["J2"][str(m)] = list(gauss_jacobi(m, 2.0))
     return out
 
 
@@ -215,6 +224,23 @@ def load_json(path):
     except Exception as e:  # noqa: BLE001
         err("%s: cannot read JSON (%s)" % (rel(path), e))
         return None
+
+
+def gauss_legendre_residual(r, path, raw):
+    """Rigorous residual bound of a Gauss product rule from its structure (tools/gauss_proof.py); the moment equations
+    are not evaluated one by one.  A stored proof of exactly these numbers supplies the bound, otherwise it is computed."""
+    pp = os.path.splitext(path)[0] + ".proof"
+    if os.path.exists(pp):
+        with open(pp, encoding="utf8") as fh:
+            e = json.load(fh)
+        if e.get("sha") == content_sha(raw) and e.get("ok_stored") and e.get("ok_exist"):
+            return e["stored"]["res_bound"]
+    from fractions import Fraction
+    from gauss_proof import gauss_product_proof
+    dec = Fraction
+    stored, exist = gauss_product_proof(r["domain"], r["degree"], [[dec(repr(v)) for v in p] for p in r["nodes"]],
+                                        [dec(repr(v)) for v in r["weights"]])
+    return stored["res_bound"] if exist["proved"] else float("inf")
 
 
 def load_newton_cotes():
@@ -320,13 +346,19 @@ def _load_and_check_rule(task):
                 raise ValueError("Newton-Cotes requires the interval")
             if do_check:
                 r["_decimal_res"] = newton_cotes_residual(raw, r["degree"])
+        if fam_id == "gauss_legendre" and do_check:
+            r["_decimal_res"] = gauss_legendre_residual(r, path, raw)
     except Exception as e:  # noqa: BLE001
-        return None, ["%s: cannot read JSON (%s)" % (where, e)]
+        return None, ["%s: cannot read JSON or not a Gauss product rule (%s)" % (where, e)]
     r["_path"] = path
     r["_sha"] = content_sha(raw)
     errs = []
     if do_check:
         errs = _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=require_proof)
+    if fam_id == "gauss_legendre":
+        # up to 132651 nodes per file and 1.7 million per domain: keep only the metadata in memory
+        r["nodes"] = []
+        r["weights"] = []
     return r, errs
 
 
@@ -443,7 +475,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: points=%s but %d nodes stored" % (where, r.get("points"), len(W)))
     if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or m.group(5) != fam_tag:
         errs.append("%s: id does not agree with domain/degree/points/family tag" % where)
-    res = r["_decimal_res"] if fam_id == "newton_cotes" else moment_residual(dom, n, X, W)
+    res = r["_decimal_res"] if fam_id in ("newton_cotes", "gauss_legendre") else moment_residual(dom, n, X, W)
     marg = margin(dom, X)
     minw = float(W.min())
     q = quality(minw, marg)
@@ -953,6 +985,10 @@ def main():
     started = time.perf_counter()
     print("Checking rule metadata, proofs and translations...", flush=True)
     check_unique(fams)
+    from verify_gauss_tables import check_proof as gauss_tables_proof
+    msg = gauss_tables_proof()
+    if msg:
+        err(msg)
     if not args.numerical_only:
         attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
@@ -984,7 +1020,9 @@ def main():
     if not args.check:
         started = time.perf_counter()
         print("Building site...", flush=True)
-        n = build_site(fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview)
+        # the Gauss product rules are far too large for the page (it computes its Gauss columns from small tables)
+        site_fams = [f for f in fams if f["role"] != "gauss"]
+        n = build_site(site_fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview)
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 

@@ -1,0 +1,11 @@
+{
+ "file": "reference_data/gauss_tables.json",
+ "sha256": "888d9958e7dcb56cf47d354d09fca76cb04f219c41b28225f8a825fa5daa9ce5",
+ "ok": true,
+ "max_distance_by_a": {
+  "0": 4.440892098500626e-16,
+  "1": 4.440892102636529e-16,
+  "2": 7.401486830834377e-16
+ },
+ "method": "sign changes of the Jacobi polynomial P_m^(a,0) in exact rational arithmetic bracket every node; weights enclosed from 2^(a+1) / ((1 - t^2) P'(t)^2) with Szego's bound for the derivative of P'; distance of the stored doubles to the exact Gauss-Jacobi rule"
+}

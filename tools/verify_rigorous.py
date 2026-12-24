@@ -3598,6 +3598,11 @@ def check_rule(path):
         out["stored"], out["exist"] = newton_cotes_proof(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
+    if r.get("family") == "gauss_legendre":
+        from gauss_proof import gauss_product_proof
+        out["stored"], out["exist"] = gauss_product_proof(dom, n, Xq, Wq)
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     out["stored"] = stored_check(dom, n, Xq, Wq)
     X = [[float(v) for v in p] for p in Xq]
     W = [float(v) for v in Wq]
@@ -3768,7 +3773,7 @@ def main():
         for res in results:
             if args.read_only_literature:
                 from prepare_pr_rules import family_role
-                if family_role(os.path.join(ROOT, res["file"])) == "literature":
+                if family_role(os.path.join(ROOT, res["file"])) in ("literature", "gauss"):
                     continue
             if args.update:
                 old = load_proof(os.path.join(ROOT, res["file"]))
