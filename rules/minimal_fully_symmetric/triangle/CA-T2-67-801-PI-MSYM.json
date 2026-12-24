@@ -11,7 +11,7 @@
  "author": "Gemini (AI-assisted)",
  "status": "proven",
  "method": "Full-symmetry orbit removal from CA-T2-67-861-PI-SYM (861 -> 801 nodes in 6 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Reziproke Momentenleiter. Full symmetry, 41 equally spaced angular layers, normalized squared sines, target degree 67. The moment ladder uses Levenberg-Marquardt with geodesic acceleration and square-root orbit weights. At stage k, degree-p moment residuals and derivatives use reciprocal scaling 1/max(1,p-k). The final stage uses all target moments without scaling.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
- "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 41 --degree 67 --out results --reciprocal && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/triangle/CA-T2-67-861-PI-SYM.json --degree 67 --out results --order efficiency --seed 0"},
+ "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "git checkout 6c1ad687dea697bca29c8c0f7f134b830c662411 -- rules/fully_symmetric/triangle/CA-T2-67-861-PI-SYM.json && OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 41 --degree 67 --out results --reciprocal && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/triangle/CA-T2-67-861-PI-SYM.json --degree 67 --out results --order efficiency --seed 0"},
  "residual_reported": 5.312030801397467e-15,
  "nodes": [
   [0.001262767847644532, 0.001262767847644532, 1.0500964823426562e-05],
