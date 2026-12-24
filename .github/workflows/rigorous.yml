@@ -23,6 +23,8 @@ on:
       - "tools/minimize_l2.py"
       - "tools/prepare_pr_rules.py"
       - ".github/workflows/rigorous.yml"
+      - "tools/proof_shards.py"
+      - "tests/test_proof_shards.py"
   workflow_dispatch:
 
 concurrency:
@@ -30,7 +32,37 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  proofs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Plan unchanged-rule or full checker proof
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python tools/proof_shards.py plan --event "$EVENT" --shards 24 \
+            --manifest proof-plan.json --output "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.mode == 'full'
+        with:
+          name: proof-plan
+          path: proof-plan.json
+          if-no-files-found: error
+
+  normal-proofs:
+    needs: plan
+    if: needs.plan.outputs.mode == 'normal'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -56,21 +88,16 @@ jobs:
         id: pr_changes
         if: github.event_name == 'pull_request'
         run: |
-          if git diff --quiet HEAD^1 HEAD -- tools/verify_rigorous.py tools/newton_cotes.py tools/atlas_symmetry.py tools/rule_io.py; then
-            python tools/prepare_pr_rules.py \
-              --base HEAD^1 \
-              --jobs 0 \
-              --report interval_proofs.json \
-              --summary "$GITHUB_STEP_SUMMARY" \
-              --changed-list changed_pr_files.txt
-            if [ -s changed_pr_files.txt ]; then
-              tar czf pr-updates.tgz -T changed_pr_files.txt
-              echo "has_updates=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "has_updates=false" >> "$GITHUB_OUTPUT"
-            fi
+          python tools/prepare_pr_rules.py \
+            --base HEAD^1 \
+            --jobs 0 \
+            --report interval_proofs.json \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --changed-list changed_pr_files.txt
+          if [ -s changed_pr_files.txt ]; then
+            tar czf pr-updates.tgz -T changed_pr_files.txt
+            echo "has_updates=true" >> "$GITHUB_OUTPUT"
           else
-            python tools/verify_rigorous.py --jobs 0 --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
             echo "has_updates=false" >> "$GITHUB_OUTPUT"
           fi
       - name: All rules
@@ -95,6 +122,104 @@ jobs:
           name: interval-report
           path: proofs.tgz
           if-no-files-found: ignore
+
+  # Only checker-change PRs use the matrix. Each runner verifies a nonempty
+  # disjoint shard with the same full-check options and independent checkout.
+  full-proofs:
+    needs: plan
+    if: needs.plan.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-3.12-numpy-scipy
+          restore-keys: |
+            ${{ runner.os }}-pip-3.12-
+      - run: pip install numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          name: proof-plan
+          path: .
+      - name: Verify every rule in this shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python tools/proof_shards.py run --manifest proof-plan.json --shard "$SHARD" \
+            --report "report-$SHARD.json" --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof-shard-${{ matrix.shard }}
+          path: report-${{ matrix.shard }}.json
+          if-no-files-found: error
+
+  # This remains the stable required check name used by auto_merge_rules.py.
+  # A skipped, missing, failed or cancelled required branch fails the gate.
+  proofs:
+    needs: [plan, normal-proofs, full-proofs]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      has_updates: ${{ steps.gate.outputs.has_updates }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Require the selected proof branch to succeed
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ needs.plan.outputs.mode }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+          NORMAL_RESULT: ${{ needs.normal-proofs.result }}
+          FULL_RESULT: ${{ needs.full-proofs.result }}
+          HAS_UPDATES: ${{ needs.normal-proofs.outputs.has_updates }}
+        run: |
+          python tools/proof_shards.py gate --event "$EVENT" --mode "$MODE" --plan-result "$PLAN_RESULT" \
+            --normal-result "$NORMAL_RESULT" --full-result "$FULL_RESULT" \
+            --has-updates "$HAS_UPDATES" --output "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.mode == 'full'
+        with:
+          name: proof-plan
+          path: .
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.mode == 'full'
+        with:
+          pattern: proof-shard-*
+          path: shard-reports
+          merge-multiple: true
+      - name: Check all report paths and exact content hashes
+        if: needs.plan.outputs.mode == 'full'
+        run: |
+          python tools/proof_shards.py collect --manifest proof-plan.json \
+            --reports shard-reports --report interval_proofs.json
+      - uses: actions/upload-artifact@v4
+        if: needs.plan.outputs.mode == 'full'
+        with:
+          name: interval-proofs
+          path: interval_proofs.json
+          if-no-files-found: error
 
   # Separate job with write access to commit minimised rules and .proof files on top of same-repo PRs.
   update-pr:
