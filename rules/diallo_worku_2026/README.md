@@ -18,7 +18,7 @@ Reproduces for comparison the fully symmetric positive-interior (`PI`) cubature 
 - **Citation** (Atlas reference `[30]`): M. Diallo, Z. A. Worku: *High-order symmetric positive interior quadrature rules on two and three dimensional domains*. arXiv:2601.14488 (2026). URL: <https://arxiv.org/abs/2601.14488>
 - **Coverage**:
   - `square/`: odd degrees 1 to 77, excluding degree 75 (whose interval proof did not succeed) — 38 rules.
-  - `pyramid/`: degrees 1 to 30 without 12 — 29 rules. At degree 12 (120 nodes) four nodes lie only 5.9e-16 inside the boundary, so the interval proof cannot show that they are inside.
+  - `pyramid/`: degrees 1 to 30 — 30 rules. At degree 12 (120 nodes) four nodes lie only 5.9e-16 inside the slanted edges; the interval proof places them on the edge (`snapped` in the proof file).
   - `cube/`: odd degrees 1 to 45 — 23 rules.
 - **Source data**: Published data from `github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl` (`data/published-results`, MIT license). Square and cube rules up to degree 31 are stored at 15 digits as published; rules above degree 31 are rounded from the published high-precision (80-digit) files to double precision on `[-1, 1]^2` (area `4`) and `[-1, 1]^3` (volume `8`).
 
