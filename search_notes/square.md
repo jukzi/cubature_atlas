@@ -1,0 +1,55 @@
+# Search notes: square
+
+Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md); solver lessons are in [solver.md](solver.md). deg/N means degree/nodes. Counts called "stored" are those of the time of the entry. Rule files: `CA-C2-<degree>-<nodes>-...`.
+
+## Structure of good rules
+
+In the angle space theta = arccos x the PI rules near Z lie near a checkerboard lattice theta = g k (all k of equal parity) with g = 1.73 h, h = pi / (n + 2); nearest neighbours 2.35 to 2.6 h at 40 to 45 degrees; first shell about 0.66 g from the edge. Only the outer 1 to 2 shells are sharp. The row spacing of the triangle (0.96 h) does not fit here. Best groups: C4 or central symmetry without nodes on the axes.
+
+## What worked
+
+- **Odd degrees, C4 equilibrium start** (`code/square_cheb_c4.py`): a square lattice in Chebyshev angles, rotated by about 49 or 57 degrees, cut to N = 4k (+1), solved directly without randomness. All 14 odd test degrees from 9 to 41 in under 10 s; 47/384 (= Z), 53/489 and 55/525 (below Z). Projecting the lattice onto square shells gave 57/564 (`code/square_shell_record.py`, 28 radial bins). No improvement at 45 and 51 in the tested configurations.
+- **Odd degrees 83 to 103, C4**: `cubature_generic.py --dim 2 --degree <n-1> --domain cube --symmetry chiral --start-rounds 1 --weights joint` (the even degree n − 1 is exact to n by central symmetry): 83/1185, 87/1301, 89/1356, 91/1417, 95/1552, 97/1617, 103/1821, 5 to 16 above Z; 30 minutes to 3.5 hours each.
+- **N = Z at n = 5 (mod 6), central**: `cubature_generic.py --dim 2 --degree <n> --domain cube --symmetry central --points <Z> --weights varpro` gave 35/216 and 41/294 within a minute. Not tried: 47, 53, 59, ...
+- **Node deletion plus soft-mode kicks** (`code/square_soft_mode_search.py`), for even degrees with an unsymmetric rule above Z (46 to 74): delete one node of the PI rule, polish with seeded kicks along the softest singular directions. Run four small-weight nodes in parallel and stop those that stagnate after about 20 attempts.
+  - PI: 46/376 = Z, 48/409 = Z, 50/443, 54/518 -> 517 -> 516, 56/556, 58/595, 60/636, 62/678, 68/814. The distance to the boundary shrinks with every deletion and ends the chain.
+  - Only PO: 52/481, 58/594, 64/720. `code/square_pull_inward.py` moved the outside node in at 56 but stalled at 52, 58 and 64.
+  - No hit: 54/515 (4e-7), 66/765 (6e-7, 90 minutes), 70/861 (1e-6, stopped early).
+- **Weight continuation to Z** (`code/square_counting_value.py`): continue the weight of one node to zero and give it to the nearest neighbour; column-scaled LM with curvature correction, pseudo-arclength through folds. 42/316, 38/260 (needs the arclength), 46/376.
+- `code/square_weight_continuation.py --tangent-order --bound 1.0` (order: weight over null-space leverage) gave 44/346.
+- **Degree 49, C4**: weight continuation and null-space orbit ranking took the Diallo–Worku rule from 433 to 421 nodes.
+- **Warm start from literature rules** (`code/square_elim.py refine <deg> <rule.npy> <seed> 600 --free`, Festa–Sommariva): 44: 353 -> 349, 46: 387 -> 381, 48: 417 -> 413, 50: 454 -> 452. Most steps succeed at sigma 0.
+- **Start from a higher degree** (same mode): 44/347 from 45/354, 46/380 from 47/386, 42/317 from 44/347.
+- **Generic solver, one start, angle lattice** (see `code/README.md`, "Start on the square"): rotation along concentric squares instead of a rigid rotation, shift proportional to the boundary distance; missing orbits on the shell line for C4, on the central line for C2, into the largest gaps without symmetry. The filling is not the bottleneck at degrees 32 to 43.
+- **Moment ladder**: 18 × 18 P0 with 324 nodes reached a numerical PI rule at degree 41 (descending frequency, weight barrier).
+
+## Tried without gain
+
+| Cells | Method | Best residual or result |
+|---|---|---|
+| 35/216, C4 | `square_cheb_c4.py --angle 49`; `cubature_generic.py --symmetry chiral` | 4.3e-4; 8.3e-4 |
+| 38/260 | `cubature_generic.py`, unsymmetric 16 starts; mirror | 1.3e-4; none (use the arclength method) |
+| 44/345 | `cubature_generic.py`, none and mirror, 24 minutes | none |
+| 48/410 and 50/444, minus one | weight continuation, 15 smallest weights | 1.0e-5; 1.3e-5 |
+| 51/452, 55/524, 63/684, minus one | antipodal pair merged into the centre, 25 pairs each | 4.9e-5; 2.1e-4; 1.7e-4 |
+| 45 from 354, 47 from 386 | `square_elim.py --to-centre`, 900 s | cost 2e-6; 4e-7 |
+| 44/346 | direct removal; hybrid from node 86 | 6.4e-4; 9.8e-4 |
+| 95 from 1552 | central pair elimination, 3 seeds | none |
+| 44/380 | random start, 540 s | cost 1e-7 to 1e-9; use a warm start |
+| 28/146 PO, central | `square_elim.py --cs --po 3` | stops at 150 |
+| 50 from 452 and 454, 51/456 | `refine`, 100 s each | none |
+| 48/410, 52/482, 56/557, 60/637, 62/679, 74/962 | `po_elim.py` with `INSIDE=1 BOXOUT=0`, 240 s | no node removed |
+| 8/15 PO to PI | moving the outer orbit inside | none |
+| 98, 99, 100, D4 | favorable-pair start | none |
+
+- Refine chains stall at 44/349, 46/381, 48/413, 50/452 from literature rules, and from other degrees at 40/290 (from 41/295), 44/352 (from 46/380), 46/383 and 48/416. Pinkse rules as start gave nothing for 38, 48, 49 and 50 (three seeds each).
+- Moving the neighbour to the weighted mean when a node is removed: no further node at 40 and 44.
+- Straight boundary-parallel shells in Chebyshev coordinates: large start residual (about 3) from edge resonance; solved only 21 and 31. The rotated lattice is better.
+- Boundary warp of the angle lattice, finer lattice instead of filled gaps, smooth fit of a rotated lattice to atlas rules: no gain (the atlas rules have lattice defects).
+- Not tried: 67/772 and cells with a gap of 2 or more by repeated continuation; a second deletion at 50.
+
+## Literature
+
+- Xiao–Gimbutas (2010), counts of the paper without node data: 18@9, 27@11, 35@13, 45@15, 71@19. The published code gives fewer nodes (17, 24, 33, 44, 68; current tables 17, 24, 33, 43, 67), stored in the family `xiao_gimbutas_2010`.
+- Festa–Sommariva 52@16, 78@20, 93@22, 132@27, 153@29 and Omelyan–Solovyan 44@15, 56@17, 68@19, 81@21 have node data. The degree-23 rule of Omelyan–Solovyan has a negative weight; in their Table 5 the printed weight of (0, 0) is that of the central node.
+- Never use a search result of the atlas as a literature rule. Importer: `code/import_burkardt_rules.py`.

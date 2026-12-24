@@ -10,6 +10,7 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 | `rules/<family>/README.md` | Family documentation: goal, role, quality and symmetry constraints, origin, and generation/import instructions |
 | `rules/<family>/<domain>/<id>.json` | One rule per file: metadata, nodes, weights |
 | `literature.md` | Literature on the topic: used in the atlas, tried but not worthwhile, not used yet (with links and abstracts) |
+| `SEARCH_PROMPT.md`, `search_notes/` | Prompt for search agents, and per domain what worked and what was tried without gain |
 | `reference_data/literature_counts.json` | Node counts from the literature without stored points (Xiao–Gimbutas, symmetric rules, Pinkse) |
 | `i18n/en.json`, `i18n/de.json` | Texts of the website (English is the source) |
 | `content/en/`, `content/de/` | Documentation section of the website |
