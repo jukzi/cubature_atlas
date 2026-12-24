@@ -27,7 +27,6 @@ import sys
 import time
 import urllib.parse
 import zipfile
-from itertools import product
 
 # Keep BLAS/OpenMP strictly single-threaded per process so parallel verification
 # does not oversubscribe CPU threads (must be set before importing numpy).
@@ -100,7 +99,9 @@ def monomials(dom, n):
     if key in _mono_cache:
         return _mono_cache[key]
     d = DIM[dom]
-    exps = [t for t in product(range(n + 1), repeat=d) if sum(t) <= n]
+    exps = [()]
+    for _ in range(d):         # lexicographic order, without visiting the exponents above degree n
+        exps = [t + (k,) for t in exps for k in range(n - sum(t) + 1)]
     vals = []
     for t in exps:
         if dom == "pyramid":
@@ -121,23 +122,24 @@ def monomials(dom, n):
 
 
 def moment_residual(dom, n, X, W):
-    """Largest absolute moment error over all monomials up to degree n, divided by the volume."""
+    """Largest absolute moment error over all monomials up to degree n, divided by the volume.
+
+    The moments of the last two coordinates come from one matrix product per power of the first one,
+    so the cost is dominated by BLAS instead of one array product per monomial.
+    """
     exps, exact = monomials(dom, n)
     d = DIM[dom]
     powers = [np.vstack([X[:, c] ** k for k in range(n + 1)]) for c in range(d)]
-    worst = 0.0
-    m_tot = len(exps)
-    for start in range(0, m_tot, 2048):
-        sl = slice(start, min(start + 2048, m_tot))
-        e_sl = exps[sl]
-        vals = powers[0][e_sl[:, 0]]
-        for c in range(1, d):
-            vals = vals * powers[c][e_sl[:, c]]
-        q = vals @ W
-        w = float(np.max(np.abs(q - exact[sl])))
-        if w > worst:
-            worst = w
-    return worst / VOL[dom]
+    if d == 1:
+        got = powers[0] @ W
+    elif d == 2:
+        got = (powers[0] * W) @ powers[1].T
+    else:
+        got = np.zeros((n + 1,) * 3)
+        for i in range(n + 1):
+            m = n - i + 1      # the other two exponents add up to at most n - i
+            got[i, :m, :m] = (powers[1][:m] * (powers[0][i] * W)) @ powers[2][:m].T
+    return float(np.max(np.abs(got[tuple(exps.T)] - exact))) / VOL[dom]
 
 
 def margin(dom, X):

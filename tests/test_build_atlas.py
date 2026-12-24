@@ -211,6 +211,33 @@ class BuildAtlasTests(unittest.TestCase):
         ids2 = [(r["id"], r.get("_res"), r.get("_q")) for f in fams2 for r in f["rules"]]
         self.assertEqual(ids1, ids2)
 
+    def test_moment_residual_matches_direct_sums(self):
+        import itertools
+        import numpy as np
+        rng = np.random.default_rng(1)
+        for dom, d in build_atlas.DIM.items():
+            for n in (1, 2, 7):
+                exps, exact = build_atlas.monomials(dom, n)
+                expected = [t for t in itertools.product(range(n + 1), repeat=d) if sum(t) <= n]
+                self.assertEqual([tuple(t) for t in exps.tolist()], expected)
+                X, W = rng.uniform(-1, 1, (9, d)), rng.uniform(-1, 1, 9)
+                direct = max(abs(float(np.sum(W * np.prod(X ** np.array(t), axis=1))) - v)
+                             for t, v in zip(expected, exact))
+                self.assertAlmostEqual(build_atlas.moment_residual(dom, n, X, W),
+                                       direct / build_atlas.VOL[dom], places=12)
+
+    def test_moment_residual_sees_an_error_in_every_monomial(self):
+        import numpy as np
+        for dom, d in build_atlas.DIM.items():
+            exps, exact = build_atlas.monomials(dom, 4)
+            X, W = np.full((1, d), 0.5), np.ones(1)
+            matching = np.prod(X ** exps, axis=1)      # these "integrals" make the one-node rule exact
+            for k in range(len(exps)):
+                wrong = matching.copy()
+                wrong[k] += 1e-6
+                with patch.object(build_atlas, "monomials", return_value=(exps, wrong)):
+                    self.assertAlmostEqual(build_atlas.moment_residual(dom, 4, X, W) * build_atlas.VOL[dom], 1e-6, places=14)
+
     def test_numerical_only_skips_status_and_symmetry_but_checks_residual(self):
         import json
         path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "interval", "CA-C1-01-1-PI-MPC.json")
