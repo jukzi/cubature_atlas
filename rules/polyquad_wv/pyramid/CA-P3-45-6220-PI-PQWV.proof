@@ -1,0 +1,35 @@
+{
+ "id": "CA-P3-45-6220-PI-PQWV",
+ "file": "rules/polyquad_wv/pyramid/CA-P3-45-6220-PI-PQWV.json",
+ "domain": "pyramid",
+ "degree": 45,
+ "points": 6220,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e64e3ba45ed7958c",
+ "stored": {
+  "res_bound": 2.2353878188728793e-14,
+  "res_ok": true,
+  "margin_exact": 9.997093699756e-05,
+  "minw_exact": 1.4904646666728742e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.4476669616720218e-12,
+  "kratio": 0.7867640023185813,
+  "mode": "sym8",
+  "equations": 2444,
+  "unknowns": 3335,
+  "dist": 2.0051403546394473e-08,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 159.36,
+ "ok_stored": true,
+ "ok_exist": true
+}
