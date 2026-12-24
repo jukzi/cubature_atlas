@@ -119,10 +119,10 @@ class ProofShards(unittest.TestCase):
             summary = self.root / "summary.md"
             shards.run_shard(self.root_repo, self.plan, 0, report, summary)
             args = run.call_args.args[0]
-            self.assertEqual([sys.executable, shards.VERIFIER, "--jobs", "0",
+            self.assertEqual([sys.executable, shards.VERIFIER, "--jobs", "0", "--fail-fast",
                               "--report", str(report), "--summary", str(summary)],
-                             args[:8])
-            self.assertEqual(self.plan["shards"][0]["files"], args[8:])
+                             args[:9])
+            self.assertEqual(self.plan["shards"][0]["files"], args[9:])
             self.assertTrue(run.call_args.kwargs["check"])
             with self.assertRaises(ValueError):
                 shards.run_shard(self.root_repo, self.plan, -1, report, summary)
@@ -134,6 +134,27 @@ class ProofShards(unittest.TestCase):
         self.assertEqual(shards.inventory(self.root_repo),
                          [r["file"] for r in report["rules"]])
         self.assertTrue(all(r["ok_stored"] and not r["ok_exist"] for r in report["rules"]))
+
+    def test_complete_report_preserves_smallest_first_order(self):
+        # Degree/path order differs from the current verifier's point-count order.
+        for i, path in enumerate(shards.inventory(self.root_repo)):
+            src = self.root_repo / path
+            dst = src.with_name(f"CA-T3-{i + 1:02d}-{7 - i}-PI-test.json")
+            src.rename(dst)
+            if src.with_suffix(".proof").exists():
+                src.with_suffix(".proof").rename(dst.with_suffix(".proof"))
+        self.plan = shards.make_plan(self.root_repo, 3)
+        self.populate_reports()
+        paths = shards.inventory(self.root_repo)
+        self.assertNotEqual(paths, shards.smallest_first(paths))
+        self.assertEqual(shards.smallest_first(paths),
+                         [row["file"] for row in self.collect()["rules"]])
+
+    def test_verifier_failure_propagates(self):
+        with patch("proof_shards.git_head", return_value=self.plan["head"]), \
+                patch("proof_shards.subprocess.run", side_effect=subprocess.CalledProcessError(1, "verifier")):
+            with self.assertRaises(subprocess.CalledProcessError):
+                shards.run_shard(self.root_repo, self.plan, 0, self.root / "report.json", self.root / "summary.md")
 
     def test_missing_or_extra_report(self):
         self.populate_reports()
@@ -205,6 +226,7 @@ class ProofShards(unittest.TestCase):
         self.assertEqual(2, text.count("\n          name: pr-updates"))
         self.assertEqual(2, text.count("\n          name: interval-report"))
         self.assertIn("python tools/prepare_pr_rules.py", text)
+        self.assertIn("\n      fail-fast: true\n      max-parallel: 12\n", text)
         self.assertIn("--jobs 0 --report interval_proofs.json --update --read-only-literature", text)
         self.assertEqual(2, text.count("    needs: proofs\n"))
 

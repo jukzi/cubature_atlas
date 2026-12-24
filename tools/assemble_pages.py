@@ -103,9 +103,10 @@ def extract(artifact, dest, remaining, preview=False):
                 seen.add(p)
                 is_data = (len(p.parts) == 2 and p.parts[0] == "data" and p.name.startswith("pts-") and
                            (p.name.endswith(".json.gz") or (p.suffix == ".json" and info.filename + ".gz" not in names)))
+                is_font = len(p.parts) == 2 and p.parts[0] == "fonts" and p.suffix == ".woff2"
                 is_rule_image = len(p.parts) == 2 and p.parts[0] == "rule-images" and (p.name == "manifest.json" or p.suffix == ".png")
                 if preview and not (info.filename in ("index.html", "de/index.html", "404.html",
-                        "rules/index.html", "de/rules/index.html", ".nojekyll") or is_data or is_rule_image):
+                        "rules/index.html", "de/rules/index.html", ".nojekyll") or is_data or is_rule_image or is_font):
                     continue
                 selected.append(info)
                 total += info.file_size

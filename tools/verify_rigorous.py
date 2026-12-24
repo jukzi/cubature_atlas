@@ -59,7 +59,7 @@ from itertools import product
 
 import numpy as np
 import pyramid
-from rule_io import unpack_rule, content_sha
+from rule_io import unpack_rule, content_sha, smallest_first
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3}
@@ -3691,6 +3691,7 @@ def main():
     ap.add_argument("--missing", action="store_true", help="only rule files without a successful proof of exactly their numbers next to them")
     ap.add_argument("--read-only-literature", action="store_true", help="verify literature rules without writing proof files")
     ap.add_argument("--update", action="store_true", help="like --save, but only for rules whose result changed (a different file hash or verdict); run times and last digits of distances do not count")
+    ap.add_argument("--fail-fast", action="store_true", help="stop at the first rule that fails (stored numbers bad, or with --strict not proven); rules are checked in order of increasing number of nodes")
     ap.add_argument("--jobs", type=int, default=1, help="worker processes for exact sums, factor tables and tetrahedral enclosures; 0 = all cores")
     ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     args = ap.parse_args()
@@ -3704,6 +3705,7 @@ def main():
         files = missing_files()
     else:
         files = all_rule_files()
+    files = smallest_first(files)
     results = []
     bad1 = 0
     bad2 = 0
@@ -3725,6 +3727,9 @@ def main():
             info = "%s not proven: %s" % (ex.get("mode", "-"), ex.get("reason"))
         print("%-34s %s %s  residual <= %.1e  %s  (%.1fs)" % (res["id"], "ok " if ok1 else "BAD", "ok " if ok2 else "-- ", res["stored"]["res_bound"], info, res["seconds"]), flush=True)
         results.append(res)
+        if args.fail_fast and (not ok1 or (args.strict and not ok2)):
+            print("fail fast: stopping after %d of %d rules" % (len(results), len(files)), flush=True)
+            break
     print("checked %d rules: stored numbers %d ok, %d bad; existence proven %d, not proven %d" % (len(results), len(results) - bad1, bad1, len(results) - bad2, bad2))
     if args.report:
         write_report(args.report, results)

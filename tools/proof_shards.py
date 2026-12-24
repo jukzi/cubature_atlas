@@ -13,7 +13,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from rule_io import content_sha
+from rule_io import content_sha, smallest_first
 
 
 CHECKER_FILES = (
@@ -120,7 +120,8 @@ def run_shard(root, plan, shard_id, report, summary):
         raise ValueError("unknown shard")
     # Explicit nonempty argument list: omission would make the verifier
     # silently run every rule on this runner. Keep the former full-run flags.
-    args = [sys.executable, VERIFIER, "--jobs", "0", "--report", str(Path(report).resolve()),
+    args = [sys.executable, VERIFIER, "--jobs", "0", "--fail-fast",
+            "--report", str(Path(report).resolve()),
             "--summary", str(Path(summary).resolve()), *shards[shard_id]["files"]]
     subprocess.run(args, cwd=root, check=True)
 
@@ -152,7 +153,9 @@ def collect(root, plan, reports):
             if not isinstance(row.get("stored"), dict) or not isinstance(row.get("exist"), dict):
                 raise ValueError(f"malformed proof details: {name}")
         merged.extend(rows)
-    return {"tool": VERIFIER, "rules": sorted(merged, key=lambda r: r["file"])}
+    # The current full verifier reports rules in smallest-first order.
+    by_file = {row["file"]: row for row in merged}
+    return {"tool": VERIFIER, "rules": [by_file[name] for name in smallest_first(by_file)]}
 
 
 def gate(mode, plan, normal, full, updates, event):

@@ -125,6 +125,8 @@ jobs:
 
   # Only checker-change PRs use the matrix. Each runner verifies a nonempty
   # disjoint shard with the same full-check options and independent checkout.
+  # Preserve fail-fast both within each shard and across the matrix: a bad
+  # stored rule fails the full check, and only complete successful shards pass.
   full-proofs:
     needs: plan
     if: needs.plan.outputs.mode == 'full'
@@ -133,7 +135,7 @@ jobs:
     permissions:
       contents: read
     strategy:
-      fail-fast: false
+      fail-fast: true
       max-parallel: 12
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
