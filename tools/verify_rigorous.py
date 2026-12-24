@@ -1363,11 +1363,23 @@ class Param:
         return out
 
 
+def pyramid_faces(x, tol):
+    """Horizontal coordinates c of a pyramid node with |1 - z - |x[c]|| <= tol (one: slanted face, two: edge).
+
+    Empty for tol = 0, so only the proof with the nodes placed on the boundary uses it, and for a node on the
+    axis, where the apex z = 1 is already a fixed coordinate."""
+    if tol <= 0:
+        return []
+    top = 1 - Fraction(x[2])
+    return [c for c in (0, 1) if x[c] != 0 and abs(top - abs(Fraction(x[c]))) <= tol]
+
+
 def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
     """All weights and coordinates free, except coordinates that lie exactly on a boundary face.
 
     On the simplex a node with 1 - sum x = 0 (or |1 - sum x| <= zero_tol) keeps that exactly: its largest
-    coordinate becomes 1 minus the others."""
+    coordinate becomes 1 minus the others. On the pyramid a node within zero_tol of a slanted face gets
+    z = 1 - |x| (or 1 - |y|), and on an edge also |y| = |x|."""
     d = DIM[dom]
     u0 = []
     widx = []
@@ -1396,9 +1408,21 @@ def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
         csgn.append(cs)
         cconst.append(cc)
     par = Param(dom, "full", u0, widx, cidx, csgn, cconst, full_indices(d, n))
-    if dom not in LEGENDRE and Xq is not None:
+    if (dom not in LEGENDRE or dom == "pyramid") and Xq is not None:
         drop = []
         for p in range(len(W)):
+            if dom == "pyramid":
+                on = pyramid_faces(X[p], zero_tol)
+                if on:
+                    k = int(par.kidx[p, on[0], 0])
+                    # |x| as const + coef * u[k]; k < 0 if x = +-1 is fixed (then z = 0)
+                    sx = math.copysign(1.0, X[p][on[0]])
+                    # new values: (coordinate, coef of |x|, const)
+                    for c, cf, cst in [(2, -1.0, 1.0)] + [(c, math.copysign(1.0, X[p][c]), 0.0) for c in on[1:]]:
+                        if par.kidx[p, c, 0] >= 0:
+                            drop.append(int(par.kidx[p, c, 0]))
+                        par.set_affine(p, c, [(k, cf * sx)] if k >= 0 else [], cst if k >= 0 else cst + cf)
+                continue
             lam0 = 1 - sum(Xq[p])
             if lam0 == 0 or abs(lam0) <= zero_tol:
                 cm = int(np.argmax(X[p]))
@@ -1416,6 +1440,31 @@ def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
             par.widx = new[par.widx]
             par.kidx = np.where(par.kidx >= 0, new[np.maximum(par.kidx, 0)], -1)
     return par
+
+
+def pyramid_node_inside(par, p, ulo, uhi):
+    """Whether pyramid node p is inside for every u in [ulo, uhi], from its coordinates as affine forms in u.
+
+    The forms z, 1 - z +- x and 1 - z +- y are added up before the box is inserted, so for a node kept on a
+    slanted face (z = 1 - |x|) the unknown cancels exactly. All coefficients are small integers."""
+    x = []
+    for c in range(3):
+        f = {}
+        for t in range(par.kidx.shape[2]):
+            k = int(par.kidx[p, c, t])
+            if k >= 0:
+                f[k] = f.get(k, 0.0) + float(par.coef[p, c, t])
+        x.append((f, Fraction(float(par.const[p, c]))))
+    forms = [x[2]]
+    for c in (0, 1):
+        for sign in (1.0, -1.0):
+            f = {k: -v for k, v in x[2][0].items()}
+            for k, v in x[c][0].items():
+                f[k] = f.get(k, 0.0) + sign * v
+            forms.append((f, 1 - x[2][1] + int(sign) * x[c][1]))
+    # exact rational lower bounds
+    return all(cst + sum(Fraction(cf) * Fraction(float(ulo[k] if cf > 0 else uhi[k])) for k, cf in f.items() if cf) >= 0
+               for f, cst in forms)
 
 
 def group_elements(d):
@@ -1454,12 +1503,13 @@ def node_deviation(X, centres, tol):
     return dev
 
 
-def sym_param(dom, n, X, W, tol=1e-9):
-    """Symmetry-reduced parametrisation for box domains.
+def sym_param(dom, n, X, W, tol=1e-9, zero_tol=0.0):
+    """Symmetry-reduced parametrisation for box domains and the pyramid.
 
     The group G is the set of all signed permutations that map the stored rule onto itself.
     Returns (param, deviation, group size) or None if G is trivial; deviation bounds the distance of
-    the stored nodes and weights from the symmetrised rule at u0."""
+    the stored nodes and weights from the symmetrised rule at u0. Pyramid nodes within zero_tol of a slanted
+    face are kept on it (see full_param)."""
     d = DIM[dom]
     keyof = lambda x: tuple(int(round(v / tol)) for v in x)
     where = {}
@@ -1549,7 +1599,13 @@ def sym_param(dom, n, X, W, tol=1e-9):
         u0.append(sum(W[q] for q in orbit) / len(orbit))
         dev = max(dev, max(abs(W[q] - u0[wi]) for q in orbit))
         sym = {}
+        on = pyramid_faces(rep, zero_tol) if dom == "pyramid" else []
+        bound = {find(c)[0] for c in on[1:]} - {find(c)[0] for c in on[:1]}
+        if on:
+            bound.add(find(2)[0])
         for r, mem in roots.items():
+            if r in bound:
+                continue      # a function of |rep[on[0]]|, set below
             vals = [sc * rep[c] for c, sc in mem]
             v = sum(vals) / len(vals)
             if zero[find(r)[0]]:
@@ -1561,6 +1617,14 @@ def sym_param(dom, n, X, W, tol=1e-9):
                 u0.append(v)
             for c, sc in mem:
                 sym[c] = (kind, sc)
+        if on:
+            (kind, val), sc = sym[on[0]]
+            # |x| = sx * x for x = rep[on[0]], so z = 1 - sx * x, and on an edge y = sign(y) * sx * x
+            sx = math.copysign(1.0, rep[on[0]])
+            for c in on[1:]:
+                if find(c)[0] in bound:
+                    sym[c] = ((kind, val), math.copysign(1.0, rep[c]) * sx * sc)
+            sym[2] = (("const", 1.0 - sx * sc * val), 1.0) if kind == "const" else (("top", val), -sx * sc)
         pts = {}
         for g in G:
             pm, sg = g
@@ -1569,6 +1633,8 @@ def sym_param(dom, n, X, W, tol=1e-9):
                 (kind, val), sc = sym[pm[c]]
                 if kind == "const":
                     pt.append(("const", sg[c] * sc * val))
+                elif kind == "top":      # 1 +- u[val]; the pyramid's symmetries leave z unchanged
+                    pt.append(("par", val, sc, 1.0))
                 else:
                     pt.append(("par", val, sg[c] * sc))
             pts[tuple(pt)] = True
@@ -1587,7 +1653,7 @@ def sym_param(dom, n, X, W, tol=1e-9):
                 else:
                     ci.append(e[1])
                     cs.append(e[2])
-                    cc.append(0.0)
+                    cc.append(e[3] if len(e) > 3 else 0.0)
             cidx.append(ci)
             csgn.append(cs)
             cconst.append(cc)
@@ -3306,7 +3372,9 @@ def quality_over_box(par, u0, ru):
     elif par.dom == "pyramid":
         extent = np.maximum(-lo[:, :2], hi[:, :2]).max(axis=1)
         nearest = np.maximum(lo[:, :2], -hi[:, :2]).max(axis=1).clip(min=0)
-        inside = bool(np.all(lo[:, 2] >= 0) and np.all(up(extent + hi[:, 2]) <= 1))
+        in_box = (lo[:, 2] >= 0) & (up(extent + hi[:, 2]) <= 1)
+        ulo, uhi = dn(u0 - ru), up(u0 + ru)
+        inside = all(pyramid_node_inside(par, p, ulo, uhi) for p in np.flatnonzero(~in_box))
         outside = bool(np.any(hi[:, 2] < 0) or np.any(dn(nearest + lo[:, 2]) > 1))
     elif par.dom in LEGENDRE:
         inside = bool(np.all(lo >= -1.0) and np.all(hi <= 1.0))
@@ -3394,6 +3462,10 @@ def snap(dom, X, eps=1e-12):
         if dom not in LEGENDRE and abs(1.0 - sum(q)) < eps:
             # placed on the face sum x = 1 by full_param (largest coordinate = 1 - the others)
             moved = max(moved, float(up(abs(1.0 - sum(q)) * 2 + 4 * U)))
+        if dom == "pyramid":
+            # placed on the slanted face by full_param / sym_param (z = 1 - |x|, on an edge also |y| = |x|)
+            for c in pyramid_faces(q, eps):
+                moved = max(moved, float(up(frac_hi(abs(1 - Fraction(q[2]) - abs(Fraction(q[c])))) * 2 + 4 * U)))
         out.append(q)
     return out, moved
 
@@ -3402,7 +3474,7 @@ def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
     """Existence proof: symmetry-reduced if the rule has symmetries, otherwise in all unknowns."""
     cands = []
     if dom in LEGENDRE:
-        sp = sym_param(dom, n, X, W)
+        sp = sym_param(dom, n, X, W, zero_tol=zero_tol)
     else:
         sp = simplex_sym_param(dom, n, X, W, Xq, zero_tol=zero_tol)
     if sp is not None:
@@ -3556,13 +3628,13 @@ def check_rule(path):
     W = [float(v) for v in Wq]
     q = r.get("quality") or ""
 
-    def snapped_proof():
+    def snapped_proof(**basis):
         # nodes within 1e-12 of the boundary placed exactly on the boundary
         Xs, moved = snap(dom, X)
         if moved <= 0:
             return None
         Xsq = [[Fraction(v) for v in p] for p in Xs]
-        res2 = prove(dom, n, Xs, W, Xsq, 1e-12)
+        res2 = prove(dom, n, Xs, W, Xsq, 1e-12, **basis)
         if res2.get("proved") and res2.get("inside"):
             res2["dist"] = float(up(res2["dist"] + moved))
             res2["snapped"] = moved
@@ -3589,6 +3661,8 @@ def check_rule(path):
         # the pyramid measure, keeping the original result if no strict gain.
         try:
             alt = prove(dom, n, X, W, Xq, 0.0, pyramid_basis=True)
+            if alt.get("proved") and q[1:] == "I" and not alt.get("inside"):
+                alt = snapped_proof(pyramid_basis=True) or alt
             if alt.get("proved"):
                 out["exist"] = alt
                 if verdict(out) == (True, True):
