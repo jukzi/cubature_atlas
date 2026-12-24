@@ -1,0 +1,34 @@
+{
+ "id": "CA-T2-135-4560-PI-PQWV",
+ "file": "rules/polyquad_wv/triangle/CA-T2-135-4560-PI-PQWV.json",
+ "domain": "triangle",
+ "degree": 135,
+ "points": 4560,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "851d08b3f9cf09c9",
+ "stored": {
+  "res_bound": 1.9020770968972164e-13,
+  "res_ok": true,
+  "margin_exact": 0.00016283185742038686,
+  "minw_exact": 2.487579757070875e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7257977532139147e-32,
+  "kratio": 0.6666666759610356,
+  "mode": "sym6+dw-centre",
+  "equations": 2371,
+  "unknowns": 3088,
+  "dist": 4.994833914063649e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 729.96,
+ "ok_stored": true,
+ "ok_exist": true
+}
