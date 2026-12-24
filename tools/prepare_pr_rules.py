@@ -28,7 +28,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
-from rule_io import _Number, content_sha, dumps_rule, unpack_rule
+from rule_io import _Number, content_sha, dumps_rule, smallest_first, unpack_rule
 
 RULE_OR_PROOF_RE = re.compile(r"^rules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.(json|proof)$")
 STATUS_LINE_RE = re.compile(r'^ "status": .*?(,?)$', re.M)
@@ -252,7 +252,7 @@ def main():
                     help="only check whether any changed rule is still missing a matching .proof (stdlib-only; prints pending=true/false)")
     args = ap.parse_args()
 
-    files = changed_rule_files(args.base)
+    files = smallest_first(changed_rule_files(args.base))
     if args.check_pending:
         pending = [os.path.relpath(f, ROOT) for f in files if not has_matching_proof(f)]
         if pending:
@@ -301,7 +301,7 @@ def main():
     print("Step 3/4: Running interval proofs...", flush=True)
     verify_cmd = [
         sys.executable, os.path.join(TOOLS, "verify_rigorous.py"),
-        "--jobs", str(args.jobs), "--strict",
+        "--jobs", str(args.jobs), "--strict", "--fail-fast",
     ]
     if editable:
         verify_cmd.extend(["--update", "--read-only-literature"])

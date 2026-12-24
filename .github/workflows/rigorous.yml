@@ -70,7 +70,7 @@ jobs:
               echo "has_updates=false" >> "$GITHUB_OUTPUT"
             fi
           else
-            python tools/verify_rigorous.py --jobs 0 --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
+            python tools/verify_rigorous.py --jobs 0 --fail-fast --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
             echo "has_updates=false" >> "$GITHUB_OUTPUT"
           fi
       - name: All rules

@@ -105,3 +105,16 @@ def content_sha(text):
     core = {key: data.get(key) for key in ('domain', 'degree', 'quality', 'nodes', 'weights')}
     blob = json.dumps(core, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(blob.encode('utf8')).hexdigest()[:16]
+
+
+def points_of(path):
+    """Number of nodes of a rule file, from its name CA-<domain>-<degree>-<points>-... (0 if unknown)."""
+    import os
+    import re
+    m = re.match(r"CA-[A-Z0-9]+-\d+-(\d+)-", os.path.basename(str(path)))
+    return int(m.group(1)) if m else 0
+
+
+def smallest_first(files):
+    """Rule files with the fewest nodes first, whatever the domain, so that cheap rules fail fast before long proofs start."""
+    return sorted(files, key=lambda f: (points_of(f), str(f)))
