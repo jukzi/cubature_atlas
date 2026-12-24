@@ -1,0 +1,34 @@
+{
+ "id": "CA-C2-75-1001-PI-DW",
+ "file": "rules/diallo_worku_2026/square/CA-C2-75-1001-PI-DW.json",
+ "domain": "square",
+ "degree": 75,
+ "points": 1001,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "70567d19f4f8f24b",
+ "stored": {
+  "res_bound": 4.591447018311188e-14,
+  "res_ok": true,
+  "margin_exact": 0.0002187,
+  "minw_exact": 3.971129359837079e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.1372872519121377e-16,
+  "kratio": 0.6666667887742601,
+  "mode": "sym8",
+  "equations": 380,
+  "unknowns": 389,
+  "dist": 9.460556142452148e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.12,
+ "ok_stored": true,
+ "ok_exist": true
+}
