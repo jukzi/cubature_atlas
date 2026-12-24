@@ -462,6 +462,62 @@ class ParallelEnclosures(unittest.TestCase):
             np.testing.assert_array_equal([values] + grads, [other] + other_grads)
 
 
+class SimplexDoubleWordBudget(unittest.TestCase):
+    def test_default_override_and_invalid_budget(self):
+        import subprocess
+
+        env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "tools"))
+        command = [sys.executable, "-c", "import verify_rigorous as vr; print(vr.SIMPLEX_DW_PAIRS)"]
+        env.pop("VR_SIMPLEX_DW_PAIRS", None)
+        result = subprocess.run(command, env=env, check=True, capture_output=True, text=True)
+        self.assertEqual(result.stdout.strip(), "150000000")
+        for budget in (0, 100_962_688):
+            env["VR_SIMPLEX_DW_PAIRS"] = str(budget)
+            result = subprocess.run(command, env=env, check=True, capture_output=True, text=True)
+            self.assertEqual(result.stdout.strip(), str(budget))
+        env["VR_SIMPLEX_DW_PAIRS"] = "-1"
+        result = subprocess.run(command, env=env, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("VR_SIMPLEX_DW_PAIRS must be nonnegative", result.stderr)
+
+    def test_existing_centroid_proof_unchanged(self):
+        from fractions import Fraction
+        from unittest.mock import patch
+
+        args = "tetra", 1, [[.25] * 3], [1 / 6], [[Fraction(1, 4)] * 3], 0.
+        with patch.object(vr, "SIMPLEX_DW_PAIRS", 100_000_000):
+            old = vr.prove(*args)
+        with patch.object(vr, "SIMPLEX_DW_PAIRS", 150_000_000):
+            new = vr.prove(*args)
+        self.assertTrue(old["proved"])
+        self.assertEqual(old, new)
+
+    def test_only_failed_float_pass_at_or_under_budget_retries(self):
+        from fractions import Fraction
+        from unittest.mock import patch
+
+        args = "tetra", 1, [[.25] * 3], [1 / 6], [[Fraction(1, 4)] * 3], 0.
+        actual_krawczyk = vr.krawczyk
+        for budget, retries in ((0, False), (1, True)):
+            calls = []
+
+            def first_failure(*args, **kwargs):
+                calls.append(kwargs)
+                if len(calls) == 1:
+                    # Test scheduling only: simulate a failed float pass. Any proof of existence
+                    # still comes from the real, unchanged Krawczyk and exact residual code.
+                    return dict(proved=False, reason="test float pass miss", kratio=2.)
+                return actual_krawczyk(*args, **kwargs)
+
+            with patch.object(vr, "SIMPLEX_DW_PAIRS", budget), patch.object(vr, "krawczyk", side_effect=first_failure), patch.object(vr, "refine_low", wraps=vr.refine_low) as retry:
+                result = vr.prove(*args)
+            self.assertEqual(retry.called, retries)
+            self.assertEqual(result["proved"], retries)
+            if retries:
+                self.assertEqual(result["quality_proved"], "PI")
+                self.assertIn("+dw-centre", result["mode"])
+
+
 class TetraCentreReuse(unittest.TestCase):
     def setUp(self):
         from unittest.mock import patch

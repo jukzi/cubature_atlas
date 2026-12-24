@@ -2503,7 +2503,11 @@ BOX_EXACT_RETRY_PAIRS = 50_000_000
 # float pass failed, so the limit costs no time on rules that pass there. Tetrahedron rules of degree 65 to 68
 # (12,700 to 14,900 nodes, 53 to 71 million pairs) fail the float pass and pass this one
 # (degree 65: |K|/r 0.667, 38 min on 4 cores, 1.6 GB).
-SIMPLEX_DW_PAIRS = 100_000_000
+# Permit larger exact double-word retries while keeping the cap configurable for resource-constrained runs.
+# This budget changes only whether the existing stronger retry is attempted, never its proof criteria.
+SIMPLEX_DW_PAIRS = int(os.environ.get("VR_SIMPLEX_DW_PAIRS", "150000000"))
+if SIMPLEX_DW_PAIRS < 0:
+    raise ValueError("VR_SIMPLEX_DW_PAIRS must be nonnegative")
 
 
 # ---------------------------------------------------------------- double-word residual at the centre
