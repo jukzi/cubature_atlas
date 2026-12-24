@@ -144,7 +144,3 @@ The rule files in `rules/` are the authoritative data. The build (`tools/build_a
 
 Run `OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py cube 5 --both --out results`.
 Count all rows including cell centers across each axis. Use odd n with angle indices −(n−1)/2 through (n−1)/2, spaced π/n apart. Phase 0 uses triples of equal parity. Phase 1 shifts one axis and includes all axis permutations, giving every mixed-parity triple. The populations are a³+b³ and 3abn for a=(n+1)/2, b=(n−1)/2. At n=1 only phase 0 exists. Select one phase with `--parity`. Explicit cube `--m` replays the older grid.
-
-## Unrestricted compiled variable projection
-
-Use `python code/generate_polyquad_wv_free.py DOMAIN DEGREE POINTS --parent PATH --out CANDIDATES` to remove nodes from an Atlas-found parent, or omit `--parent` for random starts. All Cartesian node coordinates are independently optimized. See [POLYQUAD_WV_FREE.md](POLYQUAD_WV_FREE.md) for the full-basis analytical Jacobian, compiled damped solver, reproducible search and PI checks.
