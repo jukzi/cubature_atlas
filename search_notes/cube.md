@@ -1,0 +1,78 @@
+# Search notes: cube
+
+Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md); solver lessons are in [solver.md](solver.md). deg/N means degree/nodes. Counts called "stored" are those of the time of the entry. Rule files: `CA-C3-<degree>-<nodes>-...`.
+
+## Structure of good rules
+
+In the angle space theta = arccos x the PI rules near Z lie near a body-centred cubic lattice (all k_i of equal parity) with g = 1.82 h, h = pi / (n + 2); 8 nearest neighbours at 3.0 to 3.2 h; first shell about 0.59 g from the face. Best groups: S6 at odd degrees (contains −I, no mirrors), Td at even degrees; full symmetry is almost never best. Odd degrees fit Td badly (degree 25: 831 nodes against 774 with S6).
+
+## What worked
+
+### Odd degrees: S6 (`code/cube_cheb_s6.py`)
+
+A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trimmed in an L_p norm, solved by geodesic LM.
+
+- **Degrees 25 to 39**: `--coords plain --steps 300 --win 30 --lam0 0.5 --geo-tau 0.05`, scan `--angle` 3, 4, 5, 6, 7, 8, 10, `--r0` 0.2, 0.25, 0.3, `--pnorm` 0 or 12 (42 starts per N, up to 60 s each): 25/773, 29/1179, 31/1427, 33/1708 (all Z − 1), 35/2021 (Z − 3), 37/2375 (Z), 39/2763 (Z − 2). Nothing below these counts (down to Z − 6 at 25 to 33, Z − 4 at 35 to 39). Degree 27 reached only 961 (stored 958).
+- **Degrees 43 to 53**: `--angle 6 --r0 0.25 --steps 120 --win 20 --pnorm 12 --lam0 0.5 --geo-tau 0.05 --coords plain --pull-margin 0.0012 --pull-steps 35` and only `--nodes` changed: 43/3670, 45/4187, 47/4750, 49/5374, 51/6026, 53/6741; 47, 51 and 53 lie at Z.
+- Centre node: N even for n = 1 (mod 4), N odd for n = 3 (mod 4).
+- `--merge-tol` merges near-coincident diagonal pairs; `--lift-steps` raises the smallest weight when the proof fails.
+- Low degrees: 17/262, 19/358 in seconds.
+- `cubature_generic.py --symmetry chiral --single-start --weights varpro` gave 43/3677 (310 s).
+
+### Even degrees: Td (`code/cube_cheb_td.py`, then elimination)
+
+- Start exact with many spare unknowns, then `code/reproduce_cube_warm_start.py --degree <n> --group Td --moves 60` (80 at degrees 48 to 54). More spare orbits leave the elimination more to remove:
+
+| Result | `--extra-unk` | `--eps` | `--r0` |
+|---|---|---|---|
+| 46/4544 | 100 | -0.0145 | 0.30 or 0.35 |
+| 48/5138 | 100 | -0.0135 | 0.30 |
+| 50/5784 | 100 | -0.015 | 0.30 |
+| 52/6482 | 100 | -0.0135 | 0.30 |
+| 54/7210 | 50 | -0.012 | 0.30 |
+
+  Common: `--pnorm 12 --steps 250 --win 35`. No convergence at 54 with 100, at 56 (50, 60, 100; residual 2e-3 to 1e-2) and 58 (1.4e-2). Degree 44 ends at 4102 (stored 4038).
+- **Degree 74**: `--extra-unk 250 --eps -0.0092 --r0 0.35 --pnorm 12 --varpro --steps 200 --win 40`, then `code/pull_cube_inward.py --symmetry demi` (null-space walk, then `--mode move --target-margin 1e-5`): PI 74/19357. With 116, 120 or 200 extra unknowns the walk stalls outside; 300 works with more nodes. Not tried: 220 to 240; degrees 70, 72, 76, 78 with more extra unknowns.
+- **Odd degree from the next even one**: the degree-74 start with `--extra-unk 116 --save-ckpt`, then `--degree 73 --resume td74.npz --write-po` and `pull_cube_inward.py` gives PI 73/18661. `--prune-below-z` gives 17953 nodes, but only PO.
+
+### Other
+
+- **Degrees 69, 71, 73, 75**: `cubature_generic.py --dim 3 --domain cube --symmetry demi --single-start --weights varpro --max-extra-points` 683, 719, 761, 797: 16848, 18252, 19734, 21294 nodes; up to an hour each, 13.61 GiB for four runs. Minimise with `code/minimize_cube_orbits.py`.
+- **Refine in a subgroup**: `cubature_search.py --group T --refine 3300` from a Td rule removes half-orbits: 28: 1133 -> 1132 in 90 s, where Td found nothing in 60 minutes.
+- **Without symmetry**: `BOXOUT=0 python code/po_elim.py cube 16 <seconds> 41`: 244 -> 243 in 2012 s (two other seeds nothing).
+- **Raising a literature rule** (`code/reproduce_cube_extension.py`: Oh rule of degree d, orbits added to degree d + 2, elimination to d + 1) works at 45 -> 47 -> 46 because the raised rule is only 5 % above Z.
+- **PO**: `cubature_generic.py --symmetry central --single-start --weights varpro` gave 33/1709 and 35/2024.
+
+## Tried without gain
+
+| Cells | Method | Best residual or result |
+|---|---|---|
+| 6/21 | `po_elim.py` with `BOXOUT=0` from 22, 43 minutes | none |
+| 6/21, 14/168 | PO to PI by moving the outer orbits | none |
+| 16 | Td, Oh refine; T fresh then refine | 252, 282; 245 (stored 243) |
+| 16/243 | `cubature_generic.py`, demi or central | PO only or none |
+| 17, S6 and 18, Td | random starts with the orbit structure of the atlas rule, 300 seeds | none |
+| 28 | `po_elim.py` without symmetry from 1133 | no round finished |
+| 36 from 35/2102 | extension via degree 37 | 3806 nodes at 37, far too many |
+| 37/2376, central | `--single-start`, varpro | numerical PI, Krawczyk test fails |
+| 39/2766, central | same, 3600 s | no result |
+| 43 from 44/4038 | Td warm start | stalls at 3794 |
+| 43/3669, 45/4186 | S6 settings above | 1.9e-3; 7.2e-8 |
+| 49/5364 | S6 settings above | 1.6e-5 |
+| 49/5372 | generic S6, then null-space walk | PO; margin stops at -3.6e-3 |
+| 51 from 49/5739 | adding 16, 26 or 32 generic Oh orbits (38 worked) | 4.85e-2; 3.31e-2; 5.18e-4 |
+| 55/7511, 55/7517, 57/8338 | S6 settings above | 6.7e-7; 3.0e-5; 3.5e-4 |
+| 73 | Td directly; S6 at 17224 | 2.0e-3; 2.4e-2 |
+| 74 | Td with extra 44 or 46 | 6e-3 |
+
+- More S6 failures at single N (one run each): 43/3671 to 3673, 47/4745, 4747, 4749, 4752, 4754, 49/5363, 5370, 5372, 5373, 51/6016, 6020, 6023, 6025, 53/6731, 6735, 6738, 6740, 6750, 6755, 6760.
+- S6 start variants that fail: dropping the diagonal 2-orbits (empty tunnel); simple or face-centred cubic lattices; twists of 20 to 56 degrees; degree continuation n − 6 -> n on a fixed grid; step scaling to the boundary in sin(s) coordinates; `--pnorm 8` (12 is right).
+- Random starts over orbit structures (`code/orbit_structure_search.py`): equal to the atlas only at 3 and 5, else 1 to 87 nodes more; nothing for 18, 22, 24, 26, 29, 30. The two-sided equidistance bound excludes every symmetric best atlas rule; use `--window upper`.
+- `cubature_search.py --refine` silently skips start rules that are not invariant under the chosen group: check the `start m=` line.
+- Expected to fail, not tried: 45 from 46 and 49 from 50 by Td warm start.
+
+## Literature
+
+- Xiao–Gimbutas (2010): 74@10 has no node data (the published code has 73 nodes).
+- Pinkse (2026): 82@11, 128@13, 188@15, 266@17, 612@23, 964@27 have node data; even degrees are covered by the next odd degree.
+- One cube weight pair was wrong in print and was recomputed by least squares: always run the moment check.

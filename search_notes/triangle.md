@@ -1,0 +1,117 @@
+# Search notes: triangle
+
+Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md); solver lessons, the comparison of weight and node maps and the moment ladder are in [solver.md](solver.md). deg/N means degree/nodes. Counts called "stored" are those of the time of the entry. Rule files: `CA-T2-<degree>-<nodes>-...`.
+
+## Basics
+
+- Best group: C3 (`chiral`). The C3 system has exactly Z equations, so a C3 rule at N = Z is an isolated point. C3 needs N = 0 or 1 (mod 3); where Z = 2 (mod 3) use an unsymmetric or mirror symmetric rule.
+- Angle space s = sqrt(lambda) on the sphere octant, h = pi / (n + 2): the nodes lie in rows parallel to the edges at about (0.75 + 0.96 k) h, sharp in the outer 4 to 10 rows. Node counts of neighbouring rings differ by 6 near the edge and 9 further in.
+- Whether a structured start converges depends on small details (orbits per ring must match the solution). Every start constant hits a different, almost random subset of degrees: **run several starts instead of tuning one**.
+
+## Which method for which degree
+
+| Degrees | First choice |
+|---|---|
+| 1 to 20 | `cubature_generic.py`, automatic N |
+| 10 to 50 | shell patterns (`tri_search.py --mode shell`, `shell_c3_bary.py`); `asym_remove_node.py` for Z = 2 (mod 3) |
+| 51 to 73 | `cubature_generic.py` C3 ladder from Z upward |
+| 50 to 150 | ring, ring-lattice and row-tensor starts at Z, then Z + 2, Z + 3, ... |
+
+## What worked
+
+### Shell patterns, degrees 10 to 50
+
+- `tri_search.py --mode shell --rot 0.5 --degree <n> --nodes <N> --noise 0.05 --seed <s> --max_found 1 --out <file>` draws a random C3 pattern (steps of 1, 2 or 3 points per edge). Seconds to minutes for 10/24, 11/27, 16/52, 20/78, 22/93; 15 to 35 minutes per core for 35/222, 41/301, 42/316, 44/345, 48/411. Several cores with different seeds beat one long run.
+- From degree 46 on add `--near "<p1>;<p2>" --near_prob 0.5 --starts_per_pattern 6` (patterns of neighbouring degrees, outer ring about degree / 2): 46/376 and 50/442, where 100 starts per pattern found nothing. Quote the argument in `reproduce`.
+- `shell_c3_bary.py --target <N> --turn 2,all --offsets 0,-1,1 --pull-inside` with `--part`/`--parts`: Z + 2 or Z + 3 at degrees 41 to 50 in 30 to 90 minutes; 33/199 with C3.
+- Mirror rules (N = 2 mod 3): `tri_search.py --mode mirror` finds 6/11, 12/32, 14/41; `--mode mirrorshell` finds the last two faster.
+
+### Unsymmetric, Z = 2 (mod 3)
+
+- `code/asym_remove_node.py`: remove one node of a stored rule, share its weight among the three nearest, add noise, solve. 40/287 (= Z), 41/302, 42/317, 44/347 and in a chain 48/409 (= Z). Drop dummy nodes with `--drop-below`; finish with `--refine --pull-inside`.
+- `code/shell_asym_search.py` (all shell patterns, no symmetry) gave only the PO rules 8/15 and 10/22.
+- 49/425: `triangle_ring_start.py --symmetry none --fitted --extra 0`.
+
+### C3 ladder, degrees 51 to 73
+
+- `cubature_generic.py --dim 2 --degree <n> --domain simplex --symmetry chiral --start-rounds 1 --max-extra-points 15 --weights varpro`: 0 to 4 nodes above Z, 10 to 110 minutes each, for example 59/610 and 73/925 (both = Z).
+- Full symmetry (`--symmetry full --single-start`) gave 85/1290 and 99/1734, but no rules at 82, 83, 84 and 86 to 91.
+
+### Structured starts, degrees 9 to 150 (one deterministic solve each)
+
+| Start | Settings | Results |
+|---|---|---|
+| Rings, `triangle_ring_start.py` | constants 0.75 + 0.96 k | at Z 17 of 52 degrees from 9 to 60; 51/460, 54/514, 56/552, 58/591, 66/760, 67/783, 74/951, 78/1054, 79/1080, 82/1162, 84/1219, 85/1248, 94/1521 |
+| Rings, `--fitted` | degree-dependent constants | at Z 55/532, 62/672, 64/715, 90/1396, 91/1426, 98/1650, 101/1752; also 89/1368, 86/1278 and 96/1587 (Z + 2) |
+| Rings outside, lattice inside, `triangle_ring_lattice_start.py` | `--inner-fraction 0.6` | 69/829, 72/901, 76/1002; 103/1822 (Z + 2) |
+| | `--inner-fraction 0.8` | 52/477, 60/631, 75/976; 99/1686 (Z + 2) |
+| | `--inner-fraction 0.4` | mostly PO: 57/571, 71/876 |
+| | `--rows perpendicular` | 63/694 |
+| | `--ring-counts six` | 61/651, 77/1027 PO |
+| | `--extra 0 --first-row 0.75 --spacing 0.96 --inner-fraction 0.6` | 87/1306 |
+| Row tensor, `triangle_row_tensor_start.py` | Z + 1 to Z + 4 | 71/879, 75/979, 79/1083, 81/1137, 83/1191, 85/1251 |
+| | `--seam-free` (even degrees) | 82/1164, 88/1338, 90/1398 |
+| Lattice plus honeycomb disk, `triangle_honeycomb_start.py` | rings to 0.6, disk 0.3 or rings to 0.8, disk 0.2 | few hits, but 53/495 and 77/1030 |
+| Sphere energy, `triangle_sphere_energy_start.py` | N = Z | 12 of 52 degrees; PO 80/1107, 87/1306 |
+
+- At Z all ring and lattice starts together hit 62 of the 71 degrees from 9 to 79. No start has hit 10, 16, 17, 18, 25, 37, 68 or 70 (53 only the honeycomb start).
+- Above degree 103 use the fitted rings at Z, Z + 3, Z + 6, Z + 9: 104/1861, 106/1929, 110/2082, 115/2271, 116/2307, 117/2350, 121/2502, 124/2631, 125/2673, 126/2716, 146/3636. No rule up to Z + 9 at 105, 107 to 109, 111 to 114, 118 to 120, 122, 123, 127 to 145 and 147 to 150. Above 140 one attempt takes 1 to 2 hours.
+- A run converges within minutes or not at all; at 99 and 103 a limit above 720 s could still help.
+
+### From other rules
+
+- C3 elimination from a higher degree (`code/triangle_orbit_elim.py <rule> --degree n --seconds 1200`): 82/1240, 83/1243, 88/1366, 90/1426, 92/1489. It stalls 30 to 80 nodes above Z, so the structured starts are better.
+- PO to PI by moving the outer orbits into the largest gap worked once: 89/1368.
+- C3 orbit swapped for the centre (`code/triangle_orbit_swap.py`): only PO 70/853.
+- C3 versions of unsymmetric PO rules (`c3_from_rule.py`, removed, in git at a4dac57): PO 14/40, 18/64, 19/70 closer to the triangle; never fewer nodes.
+
+## Tried without gain
+
+### PI at low and medium degree
+
+| Cell | Methods | Best residual |
+|---|---|---|
+| 6/10 | C3 and unsymmetric shells, node removal | 2.9e-2 |
+| 8/15 | same | 9.5e-2 |
+| 10/22 | C3 shells; node removal to 23 | 2.4e-2; 2.0e-2 |
+| 11/26 | unsymmetric shells | none |
+| 12/31 | C3 shells; node removal | 1.2e-2; 3.2e-3 |
+| 13/34 | node removal; mirror (`triangle_mirror_drop.py`) | 6.8e-2; 4.7e-2 |
+| 14/40 | C3 shells (4200 starts), basin hopping, `shellasym`, mirror | 1.6e-3 |
+| 16/51 | same | 7.5e-4 |
+| 18/64, symmetric | C3 shells; mirror | 2.97e-4 every time; 1.4e-3 |
+| 20/77 | basin hopping, `shellasym`, mirror, node removal | 5.3e-4 |
+| 22/92 | same | 2.1e-4 |
+| 29/155, mirror | random mirror starts | 3.5e-4 |
+| 31/176 | node removal, 330 runs | 6.7e-5 |
+| 32/187, C3 | `shell_c3_bary.py`, wide run | 3.6e-4 |
+| 38/260 | node removal, `shellasym`, `mirrorshell` | 2.8e-4 |
+| 47/392 | node removal, `shellasym` | 2.1e-5 |
+| 49/425 | node removal, 61 runs | 5.0e-5 (rings worked) |
+
+The same residual from independent runs (14/40, 16/51, 18/64) suggests that no such rule exists. The Möller lower bound at degree 13 is 31 (`code/triangle_moeller.py`).
+
+### PI at higher degree
+
+- Shells: 48/409 (2.6e-3) needs an unsymmetric rule; C3 shells at 51 to 70 found nothing in twenty sessions of four hours, 68/805 stalled at 8.9e-3 (`shell_c3_search.py`). Use the ladder or the structured starts there.
+- Node removal: 56/551 (1.0e-4), 57/572 (1.4e-4), 65/737 (1.6e-5), 67/782 (8.1e-6), 68/807 (1.7e-4), 70/854 (no start finished).
+- Elimination toward Z at 51 to 55: worse than the direct C3 solve. D3 rules are singular points of the C3 system. No step within 20 minutes: 76 from 77/1032, 84 from 85/1251, 86 from 87/1308, 94 from 95/1555, 96 from 97/1620, 100 from 101/1755.
+- PO to PI by moving orbits: none at 6 to 31, 57/571, 71, 77, 80, 81, 87. 70/853 stays 7.9e-4 outside.
+- Orbit swap: 57/571 and 81/1135 stop at 4e-5 to 1e-4; 88/1335, 89/1366, 102/1789 did not finish.
+- 86, 96, 99, 103 at N = Z (1276, 1585, 1684, 1821): none of eight structured starts.
+- Honeycomb start at 57, 68, 70, 71, 77, 80, 81 and 83 to 104, all C3 counts below the stored rule (74 runs): none; closest 89 at Z + 1 (8.8e-7) and Z (1.4e-6), 103 at Z + 1 (2e-6). Not tried: other disk fractions or `--lattice-coset dual` at 83, 89, 103.
+- Structured starts with mirror symmetry at exactly Z: no rule at any of 22 degrees. Without symmetry PI only at 3, 17, 27; nothing from 52 on.
+- 53/495 and 80/1107 were not reproduced by the ring or ring-lattice starts.
+- Merging nodes on the kite borders, twisting the row tensor, ring counts by error diffusion in steps of 6 and 9, a hexagonal centre in the fitted rings: no gain.
+
+## Proofs
+
+- Rules near Z have nodes close to an edge (lambda about 3e-4), which cannot be pulled inward at N = Z. The double-word pass of `tools/verify_rigorous.py` proves them (15 to 28 minutes at degrees 115 to 126, 77 minutes at 146/3636).
+- With spare unknowns, `code/pull_triangle_inward.py --steps 8` made 98/1653 and 99/1689 provable; `code/pull_triangle_inside.py` helped at 99/1734.
+- `minimize_l2.py` changes nothing on nearly square C3 systems.
+
+## Literature
+
+- Xiao–Gimbutas (2010): 110@24 and 118@25 have no node data (the paper lists reflection-symmetric rules; the authors' repository `zgimbutas/triasymq` has only rotationally symmetric ones with 111 and 117 nodes).
+- Printed tables of Xiao–Gimbutas and Wandzura–Xiao: `code/import_xiao_wandzura.py`. A 6-orbit weight in one table was doubled: always run the moment check.
+- Where a cell has only a literature count, reproduce it from published formulas or find an equal or smaller rule.

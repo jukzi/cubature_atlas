@@ -1,0 +1,87 @@
+# Search notes: solver, all domains
+
+Lessons on the numerical methods that hold for more than one domain. Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md). "Sum" is the sum of N − atlas over the PI cells of a test range; smaller is better. deg/N means degree/nodes.
+
+## `code/cubature_generic.py`
+
+- **Automatic N** (no `--points`): the ladder takes N from dim P_{floor(n/2)} upward, all groups per N, stops at the first PI rule, then retries N − 1, N − 2, ... with more Halton starts. It reached the atlas count in every cell tested: square and triangle 1 to 20, cube 1 to 12, tetrahedron 1 to 11 (up to 21 minutes per cell on 4 cores). Do not start the ladder at Z: cube degree 10 has a Td rule with 71 < Z = 72 nodes. Extra start rounds matter (cube 9/48 appears only in round 2).
+- **Stratum test** (in the solver): for every stratum S (axis, mirror plane, centre) the orbits outside G.S need at least M_G − dim P_n(S) unknowns. It skips hopeless starts and made the ladder 2.9 times faster on 78 cells.
+- **`--single-start`** (one start per group at N_G = ceil(|G| M_G / (d + 1))): PI in 119 of 124 cells within 2.5 minutes, but N <= Z only in 20; N_G is too high, for the tetrahedron with full symmetry by up to 50 %. Choosing the smallest N with enough unknowns instead gives PI in only 52 to 55 of 124 cells.
+- **`--weights varpro`** (default): a variable projection stage V (nodes only, weights by linear least squares) before stage A. Sum: square 3 to 45 334 -> 213, triangle 3 to 30 166 -> 156, cube 3 to 21 406 -> 299, tetrahedron 3 to 17 731 -> 716. A continues from V only if V reached a residual below 1e-2, else from the original start; always continuing from V is worse on the tetrahedron. The gain is a better basin for A, not that V solves.
+- **Stage B** (free, unsymmetric or PO) is kept: without it more cells reach PI, 1.5 times faster, but the sum grows (square 206 -> 257, triangle 122 -> 142).
+- **Large runs**: a tetrahedron run at degree 60 needs about 4 GB, from degree 63 about 6.5 GB; parallel runs were killed on 16 GB. Checkpoints: `CUBATURE_CHECKPOINT`. Several BLAS threads while the other cores are busy are far slower (956 s instead of 20 s in one case).
+- **Speed changes must keep results bitwise identical**: a change of rounding at 1e-16 already lost a rule (tetrahedron 18/354 PO).
+
+### Favorable (degree, group) pairs (`code/favorable_pairs.py`)
+
+Pairs whose default start reaches N_G without filling or trimming converge more often (62 of 73 against 110 of 227 up to degree 60), but N_G is usually above Z and the atlas. On the square the rotated angle lattice only has the sizes 2k(k+1) and 2k(k+1) + 1; C4 is favorable at 1, 2, 3, 6, 7, 10, 11, 24, 25, 62, 63. A D4 rule of even degree n is exact to n + 1. Cube: no PI rule below the atlas. Tetrahedron up to degree 40: only 2 favorable pairs.
+
+### Tried without gain in the solver
+
+| Idea | Result |
+|---|---|
+| Normalised monomials as moment basis | PI only up to square degree 14 and triangle degree 8 |
+| Orthonormal basis scaled to maximum 1 | about the same N, 20 to 80 % slower |
+| Damped angle coordinates (a = 0.9, 0.99, 0.999, a(N)) | no trapping at the boundary, but not better than cartesian; gains and losses in single degrees; 1.2 to 1.6 times slower |
+| Pure angle coordinates | nodes get trapped on the boundary (cube sum 1566 against 406) |
+| Coarse-to-fine displacement fields (K = 1, 2, 4, 8, 16) | 25 cells better, 10 worse, success rate per start not higher, 10 to 30 % slower; in `cube_cheb_s6.py` 0 of 18 against 11 of 18 |
+| Frequency-ordered orthonormal basis of the same unknowns | only the damping changes; 3 cells better, 4 worse |
+| Stopping hopeless runs from the residual history | loses 6 to 32 of 117 converging runs (they still had residual 0.27 at step 50) |
+| Pointwise stopping tests (left null space share, Gauss-Newton step length) | stop useful runs |
+| sum(w^2) direction from the damped factorisation | 3 to 25 % faster, but loses PI cells; tetrahedron 9, 11, 14, 15 much larger |
+| Dense block form of the symmetry projection | up to 2 times faster, changes rounding (see above) |
+
+What does stop only hopeless runs (in the solver, stages A and B, off when A starts from V): the residual fell by less than 1 % over 10 steps and the relative moment gradient |J^T r| / (sigma_max |r|) stayed below 1e-3. It saved 7.7 % of the time (3 % with stage V); most hopeless runs crawl with a good linear model, so no pointwise test can save much more.
+
+## Maps for weights and nodes
+
+Triangle, all nodes and weights free, 40 random starts per cell with the same seeds, `scipy` trf; success = residual below 1e-12 and all weights above 1e-8. Only large differences count.
+
+| Map | 6/12 | 8/16 | 9/19 |
+|---|---|---|---|
+| weights s^2 (box nodes) | 22 | 5 | 26 |
+| weights e^s (box nodes) | 37 | 4 | 22 |
+| weights softplus (box nodes) | 33 | 4 | 29 |
+| weights \|s\| (box nodes) | 3 | 0 | 2 |
+| weights free (box nodes) | 3 | 0 | 2 |
+| nodes barycentric squares (softplus) | 40 | 12 | 24 |
+| nodes sigmoid on Duffy (softplus) | 40 | 5 | 31 |
+
+- Positivity is the hard part: with free weights 36 of 40 runs converged at degree 6, only 3 with positive weights.
+- The sigmoid was fastest in wall time. Neither node map reaches the boundary exactly, so polish rules with boundary nodes afterwards.
+- Pull boundary nodes inside by solving again with b = delta + (1 − 3 delta) s^2 / sum s^2.
+- With w = wmin + v^2 a node with v = 0 is a dummy node: drop it and solve again, this gives a rule with one node less.
+
+## Levenberg–Marquardt
+
+- Stagnation stop: stop when over the last `win` steps neither the residual fell by `gain` (relative) nor an unknown changed by `dq`. Start damping 0.1 worked where 1e-4 gave wrong minima; test your own.
+- Exact geodesic acceleration (`code/square_cheb_c4.py`; Transtrum and Sethna 2012): second derivatives from the Legendre ODE, Cholesky, residual-only trial steps, delayed gratification (`lam /= 1.5`, `lam *= 5.0`), monotone descent until `res < geo_tau = 1e-3`. All 9 test rules converge with 17.7 times fewer iterations and 11.1 times less time. Finite-difference acceleration stalled at 4.1e-7 on square 51/452.
+- In x = sin(s) coordinates outer nodes freeze on |x| = 1 at high degree. Solve in plain coordinates and add a smooth boundary hinge afterwards.
+- `dsyrk` instead of `J.T @ J` was slower (Fortran-order copy).
+- Evaluate basis recurrences once per index, not once per basis function (30 times faster on the tetrahedron).
+- Variable projection inside basin hopping: no gain over the full system (triangle 16/52).
+
+## Moment continuation (`code/moment_ladder.py`)
+
+Fixed orbit structure, coordinates and square-root weights carried through rising degree. Test case: triangle, 16 angular rows, 136 nodes.
+
+| Schedule | Degree 24 | Degree 26 | Degree 27 |
+|---|---|---|---|
+| `--reciprocal` (default ladder, weights 1/(p−k)) | solved | PI, 3.67e-15 | 0.0702 |
+| `--weighted` (weights 2^-(p−k)) | solved | | |
+| `--direct` | | 8.91e-15, but nodes outside; 6.11e-10 after repair | 0.0918 |
+| `--frequency-ascending` | | 0.002653, weights not positive | 0.12010 |
+| `--frequency` (descending, linear weights) | | PI, larger minimum angle than reciprocal | |
+
+- Keep all target degrees in the system even at k = 2, use even warm stages 2, 4, 6, ... and finish with the target once. An unweighted ladder stalled at degree 24 (0.0671). A solved intermediate stage is not a target hit.
+- Triangle, 708 nodes: degree 34 is reached with and without continuation, so the gain cannot be attributed to continuation; the damped solver matters. Continuation gave the larger margin (5.55e-4 against 1.44e-7).
+- Use the weight barrier first; `--weight-teleport fallback` retries only after all solvers miss the target. Keep the angular barrier in both passes. Randomise only the fixed centre weight: randomising every relocated weight lost five hits and added one.
+- `--both` compares both frequency orders. `--trio` runs unrotated grids with angular projection (1/16 spacing, barrier below 1/8 spacing): try every target from d − 2 to d + 1 around the inverse atlas Z count d, even after a miss.
+- Odd cube n: count cell centres as rows and run both nonempty phases with full axis permutations. The cube sweep n = 2 to 50 gave nothing below the fully symmetric family; change the orbit selection before repeating it.
+- Large tetrahedra: measure the basis construction separately from the solve.
+
+## L2 minimisation and proofs
+
+- `tools/minimize_l2.py` works on orbit parameters and invariant moments. The minimum often has a node on the boundary (distance 1e-12); then the rule is kept unless `--allow-closer` is given.
+- Large systems: before the symmetry reduction (2026-12-12) it did not finish on cube S6 from about degree 43 and tetrahedron A4 from about degree 36. Since then tetrahedron 49 to 53 took 16 to 25 minutes for at most 0.4 %; cube 73 (3537 unknowns) ran out of 15 GB. It overflowed on triangle 77/1030 and 146/3636. Overlapping minimisers were killed for lack of memory, so run them one at a time. `code/minimize_cube_orbits.py` handled cube degrees 69 to 75 in orbit variables.
+- Krawczyk failures: nodes close to an edge or very small weights. Remedies in this order: the current verifier; the double-word pass (`SIMPLEX_DW_PAIRS`, raised to 1e8 for tetrahedron 65/12711); a few null-space steps inward (`code/pull_triangle_inward.py`, `code/pull_cube_inward.py`); on the cube, lifting the smallest weight (`--lift-steps`).
