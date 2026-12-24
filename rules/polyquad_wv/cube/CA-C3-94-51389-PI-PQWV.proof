@@ -1,0 +1,34 @@
+{
+ "id": "CA-C3-94-51389-PI-PQWV",
+ "file": "rules/polyquad_wv/cube/CA-C3-94-51389-PI-PQWV.json",
+ "domain": "cube",
+ "degree": 94,
+ "points": 51389,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "760ee591cdbf795e",
+ "stored": {
+  "res_bound": 7.323888709526878e-14,
+  "res_ok": true,
+  "margin_exact": 2.21505401272e-05,
+  "minw_exact": 7.267769858843877e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.009554889250586e-15,
+  "kratio": 0.6668414993623354,
+  "mode": "sym48",
+  "equations": 3572,
+  "unknowns": 4840,
+  "dist": 1.3388596719043743e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 231.73,
+ "ok_stored": true,
+ "ok_exist": true
+}
