@@ -12,7 +12,7 @@
   "author": "Antigravity (AI-assisted)",
   "reproduce": {
     "script": "code/square_c4_elim.py",
-    "command": "OPENBLAS_NUM_THREADS=1 python3 code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-107-1972-PI-MPC.json sq107_1972_next.json --skip-first 1 --trials 15 --lm-iter 150 --time-limit 450"
+    "command": "git checkout e0d8aae905e8cc346a9829fdb4512521904279c6 -- rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-107-1972-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python3 code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-107-1972-PI-MPC.json sq107_1972_next.json --skip-first 1 --trials 15 --lm-iter 150 --time-limit 450"
   },
   "status": "proven",
   "residual_reported": 2.220446049250313e-16,

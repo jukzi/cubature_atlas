@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Iterative C4 orbit elimination from CA-C2-121-2504-PI-MPC (2504 -> 2500 nodes, -4 nodes, N = Z - 1) via code/square_c4_elim.py --skip-first 1 followed by L2 weight minimisation.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "author": "Antigravity (AI-assisted)",
- "reproduce": {"script": "code/square_c4_elim.py", "command": "OPENBLAS_NUM_THREADS=1 python3 code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-121-2504-PI-MPC.json sq121_2500.json --skip-first 1 --trials 10 --lm-iter 150 --time-limit 450"},
+ "reproduce": {"script": "code/square_c4_elim.py", "command": "git checkout e0d8aae905e8cc346a9829fdb4512521904279c6 -- rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-121-2504-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python3 code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-121-2504-PI-MPC.json sq121_2500.json --skip-first 1 --trials 10 --lm-iter 150 --time-limit 450"},
  "status": "proven",
  "residual_reported": 5.363991517192881e-15,
  "nodes": [
