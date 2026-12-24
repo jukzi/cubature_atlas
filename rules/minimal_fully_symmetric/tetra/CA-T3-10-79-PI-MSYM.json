@@ -11,7 +11,7 @@
  "author": "Gemini (AI-assisted)",
  "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T3-10-120-PI-SYM (120 -> 79 nodes in 4 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full symmetry, 8 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder through degree 10.",
- "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py tetra 8 --degree 10 --out results && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/tetra/CA-T3-10-120-PI-SYM.json --degree 10 --out results --order efficiency --seed 0 --moves all"},
+ "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "git checkout 6c1ad687dea697bca29c8c0f7f134b830c662411 -- rules/fully_symmetric/tetra/CA-T3-10-120-PI-SYM.json && OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py tetra 8 --degree 10 --out results && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/tetra/CA-T3-10-120-PI-SYM.json --degree 10 --out results --order efficiency --seed 0 --moves all"},
  "residual_reported": 1.6653345369377348e-16,
  "nodes": [
   [0.25, 0.25, 0.25, 0.007613929698983821],
