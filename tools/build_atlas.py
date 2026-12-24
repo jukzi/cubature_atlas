@@ -741,11 +741,20 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
     return res
 
 
+# Subtle integral sign as an inline SVG favicon (no extra file needed).
+FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
+           '%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E'
+           '%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f3f1ec%27/%3E'
+           '%3Cpath d=%27M20.5 6.5c-1.2-1.6-3.3-.8-3.6 1.2L15.1 24.3c-.3 2-2.4 2.8-3.6 1.2%27 '
+           'fill=%27none%27 stroke=%27%232C649E%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E'
+           '%3C/svg%3E">\n')
+
+
 def page_html(template, data, lang, en, de):
     t = en if lang == "en" else de
     other = "de/" if lang == "en" else "../"
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    head = ('<title>%s</title>\n<meta name="description" content="%s">\n'
+    head = FAVICON + ('<title>%s</title>\n<meta name="description" content="%s">\n'
             '<link rel="canonical" href="%s">\n'
             '<link rel="alternate" hreflang="en" href="%s">\n<link rel="alternate" hreflang="de" href="%sde/">\n'
             '<link rel="alternate" hreflang="x-default" href="%s">\n') % (
@@ -755,6 +764,7 @@ def page_html(template, data, lang, en, de):
     out = out.replace("/*__ATLAS__*/null", js)
     out = out.replace('<html lang="en">', '<html lang="%s">' % lang)
     out = out.replace("__OTHER_LANG_URL__", other)
+    out = out.replace("__FONT_DIR__", "fonts/" if lang == "en" else "../fonts/")
     return out
 
 
@@ -776,8 +786,8 @@ def index_page(fams, lang, t):
                 t["rpDegree"], r["degree"], r["points"], t["nodes"]))
         parts.append("</ul>")
     return """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%s – %s</title><style>%s</style></head><body><p><a href="%s">%s</a></p><h1>%s</h1>%s</body></html>
-""" % (lang, t["rpIndex"], t["title"], RULE_CSS, up + ("" if lang == "en" else "de/"), t["rpBack"], t["rpIndex"], "".join(parts))
+%s<title>%s – %s</title><style>%s</style></head><body><p><a href="%s">%s</a></p><h1>%s</h1>%s</body></html>
+""" % (lang, FAVICON, t["rpIndex"], t["title"], RULE_CSS, up + ("" if lang == "en" else "de/"), t["rpBack"], t["rpIndex"], "".join(parts))
 
 
 def render_404(fams):
@@ -835,7 +845,11 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
     static_dir = os.path.join(ROOT, "site_template", "static")
     if os.path.isdir(static_dir):
         for name in sorted(os.listdir(static_dir)):
-            shutil.copy(os.path.join(static_dir, name), os.path.join(SITE, name))
+            src = os.path.join(static_dir, name)
+            if os.path.isdir(src):
+                shutil.copytree(src, os.path.join(SITE, name))
+            else:
+                shutil.copy(src, os.path.join(SITE, name))
     maxn = MIN_MAXN
     print("Preparing point data...", flush=True)
     started = time.perf_counter()
