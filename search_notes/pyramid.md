@@ -4,7 +4,7 @@ Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md). deg/N means degree/nodes. Ru
 
 ## Targets
 
-From degree 11 on the fully symmetric rules of Diallo and Worku (family `diallo_worku_2026`) have the fewest nodes: 11/92, 13/142, 14/175, 15/203 (one below Z), 20/464, 30/1417. They are 15 to 34 % below the atlas's own rules, so use them as parents for node deletion. Degree 12 (120 nodes) is published but not stored: four nodes lie 5.9e-16 from the boundary.
+From degree 11 on the fully symmetric rules of Diallo and Worku (family `diallo_worku_2026`) have the fewest nodes: 11/92, 12/120, 13/142, 14/175, 15/203 (one below Z), 20/464, 30/1417. They are 13 to 34 % below the atlas's own rules, so use them as parents for node deletion. The parent 12/120 has four nodes practically on the slanted edges.
 
 ## What worked
 
