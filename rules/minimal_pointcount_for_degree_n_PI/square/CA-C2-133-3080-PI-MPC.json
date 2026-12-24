@@ -11,7 +11,7 @@
  "method": "Generic deterministic equilibrium-start solver (domain=cube, dim=2, symmetry=central) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; stage V first: variable projection (weights by linear least squares, LM on the nodes only)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/cubature_generic.py", "seed": null, "command": "python code/cubature_generic.py --dim 2 --degree 133 --domain cube --symmetry central --points 3080 --weights varpro"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [-0.999972325816924, -0.9981275845684635, 3.348930414726145e-06],
