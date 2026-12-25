@@ -11,7 +11,7 @@
  "method": "Full-symmetry boundary-collocated PI rule on [-1, 1]^3 with fixed RECURSIVE face nodes and 0 interior orbits solved by Levenberg-Marquardt",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py cube --degree 1 --facet recursive --seed 0 --starts 12 --family recursive --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 1.1102230246251565e-16,
  "nodes": [
   [-1.0, -1.0, -1.0, 0.9999999999999998],

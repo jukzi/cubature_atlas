@@ -11,7 +11,7 @@
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-2 RECURSIVE face nodes and 1 interior orbits solved by Levenberg-Marquardt",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py tetra --degree 2 --facet recursive --seed 0 --starts 12 --family recursive --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 4.163336342344337e-17,
  "nodes": [
   [0.5, 0.0, 0.0, 0.016666666666666656],

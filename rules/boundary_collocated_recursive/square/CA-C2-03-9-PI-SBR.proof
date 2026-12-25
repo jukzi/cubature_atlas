@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-03-9-PI-SBR",
+ "file": "rules/boundary_collocated_recursive/square/CA-C2-03-9-PI-SBR.json",
+ "domain": "square",
+ "degree": 3,
+ "points": 9,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c5f19f221be72247",
+ "stored": {
+  "res_bound": 3.923050448295213e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.01228874445608826,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.775557561562899e-17,
+  "kratio": 0.6666666666666701,
+  "mode": "sym8",
+  "equations": 2,
+  "unknowns": 3,
+  "dist": 4.440895429169704e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}
