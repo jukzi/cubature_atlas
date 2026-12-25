@@ -1,0 +1,76 @@
+{
+ "id": "CA-T3-03-8-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "carried over unchanged from CA-T3-03-8-PI-SYM (already minimal; the generic full-symmetry solver finds no smaller fully symmetric rule). taken from the literature, moment equations re-checked by the build",
+ "author": "Ja\u015bkowiec\u2013Sukumar",
+ "source": "J. Ja\u015bkowiec, N. Sukumar: High-order cubature rules for tetrahedra. Int. J. Numer. Methods Eng. 121 (2020).",
+ "status": "proven",
+ "symmetry": "full",
+ "numerical_check": {
+  "N": 8,
+  "M": 20,
+  "p": 32,
+  "res": 3.1086244689504383e-15,
+  "sigma": 1.0521792479530412,
+  "h": 1.7874614508990324e-13,
+  "rad": 2.173000674988746e-15,
+  "cert": true,
+  "inside": true
+ },
+ "nodes": [
+  [
+   0.328681146665349,
+   0.328681146665349,
+   0.328681146665349,
+   0.021248551926251
+  ],
+  [
+   0.013956560003953,
+   0.328681146665349,
+   0.328681146665349,
+   0.021248551926251
+  ],
+  [
+   0.328681146665349,
+   0.013956560003953,
+   0.328681146665349,
+   0.021248551926251
+  ],
+  [
+   0.328681146665349,
+   0.328681146665349,
+   0.013956560003953,
+   0.021248551926251
+  ],
+  [
+   0.111920727509292,
+   0.111920727509292,
+   0.111920727509292,
+   0.020418114740416
+  ],
+  [
+   0.664237817472125,
+   0.111920727509292,
+   0.111920727509292,
+   0.020418114740416
+  ],
+  [
+   0.111920727509292,
+   0.664237817472125,
+   0.111920727509292,
+   0.020418114740416
+  ],
+  [
+   0.111920727509292,
+   0.111920727509292,
+   0.664237817472125,
+   0.020418114740416
+  ]
+ ]
+}

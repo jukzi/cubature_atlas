@@ -2,7 +2,6 @@
 
 The executable must be built from the pinned PyFR/Polyquad upstream with
 the optional reproducibility patch described in rules/polyquad_wv/README.md.
-No LMSD Python Polyquad package is used.
 """
 import argparse
 import os

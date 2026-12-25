@@ -14,7 +14,7 @@ The Gauss rules are computed once and stored, as the reference for the atlas. Th
 
 ## Storage
 
-Rule files `rules/gauss_legendre/{interval,square,triangle}/`, one per m, each with its interval proof (`tools/gauss_proof.py` through `tools/verify_gauss_rules.py`; the general `tools/verify_rigorous.py` is not used for this family, the workflow runs both). The page computes the Gauss rules in the browser (`gaussJacobi` in `site_template/index.html`; a test compares them with the stored rules) and shows only the rules stored here. Cube, tetrahedron and pyramid are not stored (up to 132651 nodes per rule); `tools/gauss_proof.py` (`product_rule`) builds and proves them if needed.
+Rule files `rules/gauss_legendre/{interval,square,triangle}/`, one per m, each with its interval proof (`tools/gauss_proof.py` through `tools/verify_gauss_rules.py`; the general `tools/verify_rigorous.py` is not used for this family, the workflow runs both). The page builds the Gauss products of all domains in the browser from the interval rules stored here; the Gauss–Jacobi rules are computed there (`gaussJacobi` in `site_template/index.html`; a test compares the results with the stored rules). Cube, tetrahedron and pyramid are not stored (up to 132651 nodes per rule); `tools/gauss_proof.py` (`product_rule`) builds and proves them if needed.
 
 ## Proof
 

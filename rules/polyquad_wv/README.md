@@ -1,8 +1,7 @@
 # Polyquad (Witherden–Vincent, 2015)
 
 This family contains newly computed, fully symmetric positive interior rules.
-It is distinct from `witherden_vincent_2015` (published literature tables) and
-`polyquad` (the unrelated LMSD Python package).
+It is distinct from `witherden_vincent_2015` (published literature tables).
 
 F. D. Witherden and P. E. Vincent, *On the identification of symmetric
 quadrature rules for finite element methods*, Computers & Mathematics with
