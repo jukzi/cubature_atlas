@@ -9,7 +9,7 @@
  "symmetry": "c4",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Orbit elimination with symmetry C4 from CA-P3-31-2285-PI-PQWV (2285 -> 1521 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
  "reproduce": {"script": "code/pyramid_elim.py", "seed": 2006, "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/polyquad_wv/pyramid/CA-P3-31-2285-PI-PQWV.json --degree 31 --group C4 --out results --seed 2006 --time-limit 282 --jitter 0.3 --tries 15 --price 5 --kicks 3"},
  "nodes": [
