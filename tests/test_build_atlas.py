@@ -23,11 +23,12 @@ class BuildAtlasTests(unittest.TestCase):
         lc = {"cube": [{"k": "pk", "arr": [None] * 54 + [7000]}]}
         self.assertEqual(build_atlas.max_degree([], lc), 55)
 
-    def test_gj_tables_cover_highest_degree(self):
-        tables = build_atlas.gj_tables(51)
-        self.assertIn("26", tables["L"])
-        self.assertIn("26", tables["J1"])
-        self.assertIn("26", tables["J2"])
+    def test_stored_formula_degrees(self):
+        fams = [{"id": "gauss_legendre", "rules": [{"domain": "square", "degree": 3}, {"domain": "square", "degree": 1}]},
+                {"id": "newton_cotes", "rules": [{"domain": "interval", "degree": 5}]},
+                {"id": "other", "rules": [{"domain": "cube", "degree": 7}]}]
+        self.assertEqual(build_atlas.stored_formula_degrees(fams),
+                         {"gauss": {"square": [1, 3]}, "lob": {}, "cc": {}, "nc": {"interval": [5]}})
 
     def test_id_regex_accepts_two_and_three_digit_degrees(self):
         self.assertIsNotNone(build_atlas.ID_RE.match("CA-C3-51-6303-PI-MPC"))

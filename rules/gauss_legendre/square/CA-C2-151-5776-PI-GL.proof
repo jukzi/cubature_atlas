@@ -1,0 +1,30 @@
+{
+ "id": "CA-C2-151-5776-PI-GL",
+ "file": "rules/gauss_legendre/square/CA-C2-151-5776-PI-GL.json",
+ "domain": "square",
+ "degree": 151,
+ "points": 5776,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "538369efae25ad37",
+ "stored": {
+  "res_bound": 1.9369727526115683e-12,
+  "res_ok": true,
+  "margin_exact": 0.0004940516378469,
+  "minw_exact": 1.6072956274568264e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 2.219897541746623e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 9.14,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -196,29 +196,18 @@ def max_degree(fams, lc=None):
     return m
 
 
-def stored_legendre(m):
-    """Nodes and weights of the m-point Gauss-Legendre rule from its rule file of the family gauss_legendre, or None."""
-    for path in glob.glob(os.path.join(RULES, "gauss_legendre", "interval", "CA-C1-*-%d-PI-GL.json" % m)):
-        with open(path, encoding="utf8") as fh:
-            rows = json.load(fh)["nodes"]
-        return [r[0] for r in rows], [r[1] for r in rows]
-    return None
+# formula rules that the page computes itself: family -> key of the page
+FORMULA_FAMILIES = {"gauss_legendre": "gauss", "gauss_lobatto": "lob", "clenshaw_curtis": "cc", "newton_cotes": "nc"}
 
 
-def gj_tables(maxn=MIN_MAXN):
-    """Gauss-Legendre and Gauss-Jacobi tables for the page.  Legendre is read from the stored rule files of the family
-    gauss_legendre (m <= 101, degrees up to 201); the Jacobi tables (weights (1 - t) and (1 - t)^2) and Legendre beyond
-    the stored files (the Patterson comparison column up to degree 767) are computed here."""
-    out = {"L": {}, "J1": {}, "J2": {}}
-    for m in range(1, maxn // 2 + 2):
-        stored = stored_legendre(m)
-        if stored is None:
-            x, w = np.polynomial.legendre.leggauss(m)
-            stored = [float(v) for v in x], [float(v) for v in w]
-        out["L"][str(m)] = [stored[0], stored[1]]
-        out["J1"][str(m)] = list(gauss_jacobi(m, 1.0))
-        out["J2"][str(m)] = list(gauss_jacobi(m, 2.0))
-    return out
+def stored_formula_degrees(fams):
+    """{key: {domain: [degrees]}} of the stored formula rules; the page computes these rules and shows no others."""
+    out = {key: {} for key in FORMULA_FAMILIES.values()}
+    for f in fams:
+        if f["id"] in FORMULA_FAMILIES:
+            for r in f["rules"]:
+                out[FORMULA_FAMILIES[f["id"]]].setdefault(r["domain"], set()).add(r["degree"])
+    return {key: {d: sorted(v) for d, v in doms.items()} for key, doms in out.items()}
 
 
 # ---------------------------------------------------------------- loading and checking
@@ -728,7 +717,7 @@ def domain_pts(fams):
     return chunks, hashes
 
 
-def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts_hashes=None):
+def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None):
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
     maxn = max_degree(fams, lc)
@@ -770,7 +759,7 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
         "doc": {"en": doc_en, "de": doc_de},
         "docStale": stale_doc,
         "refs": refs,
-        "gj": gj_tables(maxn),
+        "stored": stored or {},
         "litcounts": lc,
         "links": links,
         "families": out_f,
@@ -870,7 +859,7 @@ def write_404(fams):
         fh.write(render_404(fams))
 
 
-def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
+def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False, stored=None):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -906,7 +895,7 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
     for lang in ("en", "de"):
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
-        data = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes)
+        data = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored)
         maxn = data["maxn"]
         target = SITE if lang == "en" else os.path.join(SITE, "de")
         os.makedirs(target, exist_ok=True)
@@ -916,7 +905,7 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False):
         if lang == "en" and not preview:
             print("Building full atlas download...", flush=True)
             started = time.perf_counter()
-            full = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True)
+            full = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, stored=stored)
             raw = json.dumps({k: full[k] for k in ("families", "refs", "litcounts")}, ensure_ascii=False).encode("utf8")
             packed = gzip.compress(raw, compresslevel=6, mtime=0)
             with open(os.path.join(SITE, "data", "atlas.json.gz"), "wb") as fh:
@@ -1022,9 +1011,10 @@ def main():
     if not args.check:
         started = time.perf_counter()
         print("Building site...", flush=True)
-        # the Gauss product rules are far too large for the page (it computes its Gauss columns from small tables)
+        # the fixed formula rules are far too large for the page: it computes them and only needs to know which are stored
         site_fams = [f for f in fams if f["role"] != "gauss"]
-        n = build_site(site_fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview)
+        n = build_site(site_fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview,
+                       stored=stored_formula_degrees(fams))
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 

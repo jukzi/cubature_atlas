@@ -1,0 +1,30 @@
+{
+ "id": "CA-C1-75-38-PI-GL",
+ "file": "rules/gauss_legendre/interval/CA-C1-75-38-PI-GL.json",
+ "domain": "interval",
+ "degree": 75,
+ "points": 38,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "71936447b861373a",
+ "stored": {
+  "res_bound": 3.7336221850895743e-13,
+  "res_ok": true,
+  "margin_exact": 0.0019500694643124,
+  "minw_exact": 0.005002880749639346,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 2.2182810372314162e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.18,
+ "ok_stored": true,
+ "ok_exist": true
+}

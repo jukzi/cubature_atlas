@@ -1,0 +1,30 @@
+{
+ "id": "CA-C2-55-784-PI-GL",
+ "file": "rules/gauss_legendre/square/CA-C2-55-784-PI-GL.json",
+ "domain": "square",
+ "degree": 55,
+ "points": 784,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "da21f5bbe91a4b49",
+ "stored": {
+  "res_bound": 2.5947694047186917e-13,
+  "res_ok": true,
+  "margin_exact": 0.0035575024260456,
+  "minw_exact": 8.32525328386476e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 2.2164964281467588e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.59,
+ "ok_stored": true,
+ "ok_exist": true
+}
