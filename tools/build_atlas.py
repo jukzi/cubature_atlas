@@ -196,22 +196,28 @@ def max_degree(fams, lc=None):
     return m
 
 
+def stored_legendre(m):
+    """Nodes and weights of the m-point Gauss-Legendre rule from its rule file of the family gauss_legendre, or None."""
+    for path in glob.glob(os.path.join(RULES, "gauss_legendre", "interval", "CA-C1-*-%d-PI-GL.json" % m)):
+        with open(path, encoding="utf8") as fh:
+            rows = json.load(fh)["nodes"]
+        return [r[0] for r in rows], [r[1] for r in rows]
+    return None
+
+
 def gj_tables(maxn=MIN_MAXN):
-    """Gauss-Legendre and Gauss-Jacobi tables for the page: read from reference_data/gauss_tables.json (m <= 101, which covers
-    the degrees up to 201); only the interval comparison column beyond that (Patterson degrees up to 767) is still computed."""
-    from gauss_tables import MAX_M, load_tables
-    T = load_tables()
+    """Gauss-Legendre and Gauss-Jacobi tables for the page.  Legendre is read from the stored rule files of the family
+    gauss_legendre (m <= 101, degrees up to 201); the Jacobi tables (weights (1 - t) and (1 - t)^2) and Legendre beyond
+    the stored files (the Patterson comparison column up to degree 767) are computed here."""
     out = {"L": {}, "J1": {}, "J2": {}}
     for m in range(1, maxn // 2 + 2):
-        if m <= MAX_M:
-            out["L"][str(m)] = [T[0][m][0], T[0][m][1]]
-            out["J1"][str(m)] = [T[1][m][0], T[1][m][1]]
-            out["J2"][str(m)] = [T[2][m][0], T[2][m][1]]
-        else:
+        stored = stored_legendre(m)
+        if stored is None:
             x, w = np.polynomial.legendre.leggauss(m)
-            out["L"][str(m)] = [[float(v) for v in x], [float(v) for v in w]]
-            out["J1"][str(m)] = list(gauss_jacobi(m, 1.0))
-            out["J2"][str(m)] = list(gauss_jacobi(m, 2.0))
+            stored = [float(v) for v in x], [float(v) for v in w]
+        out["L"][str(m)] = [stored[0], stored[1]]
+        out["J1"][str(m)] = list(gauss_jacobi(m, 1.0))
+        out["J2"][str(m)] = list(gauss_jacobi(m, 2.0))
     return out
 
 
@@ -985,10 +991,6 @@ def main():
     started = time.perf_counter()
     print("Checking rule metadata, proofs and translations...", flush=True)
     check_unique(fams)
-    from verify_gauss_tables import check_proof as gauss_tables_proof
-    msg = gauss_tables_proof()
-    if msg:
-        err(msg)
     if not args.numerical_only:
         attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
