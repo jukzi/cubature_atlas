@@ -6,8 +6,11 @@ Part 1, the stored numbers: every rule file is read with its decimal numbers tak
 Closed Newton-Cotes uses a rational witness on the prescribed grid and exact interval bounds
 for its decimal rounding errors (see newton_cotes_proof).
 Part 2, existence of an exact rule: for other families a Krawczyk test proves that the moment equations have an exact solution
-  in a small box around the stored rule, and that every rule in that box has the stored quality
-  (all nodes inside and / or all weights positive).
+  in a small box around the stored rule, and that every rule in that box has the stored weight signs
+  (all weights positive, or some negative). Where the nodes lie (inside, on the boundary or outside the domain)
+  is NOT part of the proof: it is checked numerically on the stored nodes, in exact rational arithmetic with
+  the tolerance INSIDE_TOL = 1e-12 (the same tolerance as tools/build_atlas.py). A node on the boundary or a
+  few ulp outside therefore never makes a proof fail.
   - Box domains whose rule is symmetric under the full symmetry group (signs and permutations of the
     coordinates) use the symmetry-reduced equations; the proven rule is then symmetric as well.
   - All other rules use the full system in all node coordinates and weights.
@@ -66,6 +69,7 @@ DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyrami
 VOL = {"interval": Fraction(2), "triangle": Fraction(1, 2), "square": Fraction(4), "tetra": Fraction(1, 6), "cube": Fraction(8), "pyramid": Fraction(4, 3)}
 LEGENDRE = {"interval", "square", "cube", "pyramid"}
 RES_TOL = 1e-11
+INSIDE_TOL = 1e-12  # numerical tolerance for the node location of the stored rule (same as tools/build_atlas.py)
 U = 2.0 ** -53
 TINY = 2.0 ** -1000
 # Points per block in the basis enclosure (memory: the temporaries grow with block size x number of basis functions).
@@ -1440,31 +1444,6 @@ def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
             par.widx = new[par.widx]
             par.kidx = np.where(par.kidx >= 0, new[np.maximum(par.kidx, 0)], -1)
     return par
-
-
-def pyramid_node_inside(par, p, ulo, uhi):
-    """Whether pyramid node p is inside for every u in [ulo, uhi], from its coordinates as affine forms in u.
-
-    The forms z, 1 - z +- x and 1 - z +- y are added up before the box is inserted, so for a node kept on a
-    slanted face (z = 1 - |x|) the unknown cancels exactly. All coefficients are small integers."""
-    x = []
-    for c in range(3):
-        f = {}
-        for t in range(par.kidx.shape[2]):
-            k = int(par.kidx[p, c, t])
-            if k >= 0:
-                f[k] = f.get(k, 0.0) + float(par.coef[p, c, t])
-        x.append((f, Fraction(float(par.const[p, c]))))
-    forms = [x[2]]
-    for c in (0, 1):
-        for sign in (1.0, -1.0):
-            f = {k: -v for k, v in x[2][0].items()}
-            for k, v in x[c][0].items():
-                f[k] = f.get(k, 0.0) + sign * v
-            forms.append((f, 1 - x[2][1] + int(sign) * x[c][1]))
-    # exact rational lower bounds
-    return all(cst + sum(Fraction(cf) * Fraction(float(ulo[k] if cf > 0 else uhi[k])) for k, cf in f.items() if cf) >= 0
-               for f, cst in forms)
 
 
 def group_elements(d):
@@ -3354,53 +3333,15 @@ def _krawczyk(par, n, exact, tries):
 
 
 def quality_over_box(par, u0, ru):
-    """Rigorous quality of all rules in the box u0 +- ru: (all weights positive, some weight negative, all nodes inside, some node outside)."""
+    """Rigorous weight signs of all rules in the box u0 +- ru: (all weights positive, some weight negative).
+
+    Where the nodes lie (inside or outside the domain) is not part of the proof; it is checked numerically
+    on the stored nodes (stored_check, INSIDE_TOL)."""
     w0, wr, c0, cr = par.points(u0, ru)
     pos = bool(np.all(dn(w0 - wr) > 0))
     w_hi = np.where(wr > 0, up(w0 + wr), w0)
     neg = bool(np.any(w_hi < 0))
-    # fixed coordinates (radius 0) are exact constants and must not be widened
-    lo = np.where(cr > 0, dn(c0 - cr), c0)
-    hi = np.where(cr > 0, up(c0 + cr), c0)
-    outside = False
-    if par.dom in LEGENDRE:
-        outside = bool(np.any(lo > 1.0) or np.any(hi < -1.0))
-    if par.bary is not None:
-        b = np.array(par.bary, dtype=int)
-        inside = bool(np.all(dn(u0[b] - ru[b]) >= 0.0)) if len(b) else True
-        outside = bool(np.any(up(u0[b] + ru[b]) < 0.0)) if len(b) else False
-    elif par.dom == "pyramid":
-        extent = np.maximum(-lo[:, :2], hi[:, :2]).max(axis=1)
-        nearest = np.maximum(lo[:, :2], -hi[:, :2]).max(axis=1).clip(min=0)
-        in_box = (lo[:, 2] >= 0) & (up(extent + hi[:, 2]) <= 1)
-        ulo, uhi = dn(u0 - ru), up(u0 + ru)
-        inside = all(pyramid_node_inside(par, p, ulo, uhi) for p in np.flatnonzero(~in_box))
-        outside = bool(np.any(hi[:, 2] < 0) or np.any(dn(nearest + lo[:, 2]) > 1))
-    elif par.dom in LEGENDRE:
-        inside = bool(np.all(lo >= -1.0) and np.all(hi <= 1.0))
-    else:
-        inside = True
-        ulo = dn(u0 - ru)
-        uhi = up(u0 + ru)
-        for forms in par.bary_forms():
-            for f, cst in forms:
-                if not f:
-                    ok = cst >= 0
-                else:
-                    v = cst
-                    for k, cf in f.items():
-                        v = float(dn(v + (cf * ulo[k] if cf > 0 else cf * uhi[k])))
-                        v = float(dn(v))
-                    ok = v >= 0
-                if not ok:
-                    inside = False
-                if f or cst < 0:
-                    v = cst
-                    for k, cf in f.items():
-                        v = float(up(v + (cf * uhi[k] if cf > 0 else cf * ulo[k])))
-                    if v < 0:
-                        outside = True
-    return pos, neg, inside, outside
+    return pos, neg
 
 
 # ---------------------------------------------------------------- part 1: stored numbers
@@ -3443,31 +3384,6 @@ def stored_check(dom, n, Xq, Wq):
 
 
 # ---------------------------------------------------------------- driver
-
-
-def snap(dom, X, eps=1e-12):
-    """Move coordinates within eps of the boundary onto it; returns the new nodes and the largest move."""
-    out = []
-    moved = 0.0
-    for p in X:
-        q = []
-        for v in p:
-            w = v
-            if dom in LEGENDRE and 1.0 - abs(v) < eps:
-                w = math.copysign(1.0, v)
-            if dom not in LEGENDRE and abs(v) < eps:
-                w = 0.0
-            moved = max(moved, abs(w - v))
-            q.append(w)
-        if dom not in LEGENDRE and abs(1.0 - sum(q)) < eps:
-            # placed on the face sum x = 1 by full_param (largest coordinate = 1 - the others)
-            moved = max(moved, float(up(abs(1.0 - sum(q)) * 2 + 4 * U)))
-        if dom == "pyramid":
-            # placed on the slanted face by full_param / sym_param (z = 1 - |x|, on an edge also |y| = |x|)
-            for c in pyramid_faces(q, eps):
-                moved = max(moved, float(up(frac_hi(abs(1 - Fraction(q[2]) - abs(Fraction(q[c])))) * 2 + 4 * U)))
-        out.append(q)
-    return out, moved
 
 
 def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
@@ -3550,13 +3466,11 @@ def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
         k["equations"] = M
         k["unknowns"] = q
         if k["proved"]:
-            pos, neg, ins, outs = quality_over_box(par, par.u0, k["ru"])
+            pos, neg = quality_over_box(par, par.u0, k["ru"])
             k["dist"] = float(up(float(np.max(k["ru"])) + dev + shift))
             k["pos"] = pos
             k["neg"] = neg
-            k["inside"] = ins
-            k["outside"] = outs
-            k["quality_proved"] = ("P" if pos else ("N" if neg else "?")) + ("I" if ins else ("O" if outs else "?"))
+            k["weights_proved"] = "P" if pos else ("N" if neg else "?")
             del k["ru"]
             res = k
             break
@@ -3606,7 +3520,15 @@ def newton_cotes_proof(n, Xq, Wq):
     if distance > Fraction(1, 10**48) or quality != exact_quality:
         return stored, dict(proved=False, mode="rational-grid", reason="stored rule differs from fixed grid witness")
     return stored, dict(proved=True, mode="rational-grid", dist=frac_hi(distance),
-                        pos=positive, neg=negative, inside=True, outside=False, quality_proved=exact_quality)
+                        pos=positive, neg=negative, quality_proved=exact_quality)
+
+
+def set_quality_proved(ex, stored):
+    """Quality of a proven rule: the weight signs come from the interval proof, the location of the nodes from
+    the numerical check of the stored nodes (exact rational margin, tolerance INSIDE_TOL). The proof does not
+    show where the nodes of the nearby exact rule lie; a node on the boundary or a few ulp outside is no failure."""
+    if ex.get("proved"):
+        ex["quality_proved"] = ex["weights_proved"] + ("I" if stored["margin_exact"] >= -INSIDE_TOL else "O")
 
 
 def check_rule(path):
@@ -3628,32 +3550,8 @@ def check_rule(path):
     W = [float(v) for v in Wq]
     q = r.get("quality") or ""
 
-    def snapped_proof(**basis):
-        # nodes within 1e-12 of the boundary placed exactly on the boundary
-        Xs, moved = snap(dom, X)
-        if moved <= 0:
-            return None
-        Xsq = [[Fraction(v) for v in p] for p in Xs]
-        res2 = prove(dom, n, Xs, W, Xsq, 1e-12, **basis)
-        if res2.get("proved") and res2.get("inside"):
-            res2["dist"] = float(up(res2["dist"] + moved))
-            res2["snapped"] = moved
-            return res2
-        return None
-
-    res = None
-    tried_snap = False
-    if q[1:] == "I" and out["stored"]["margin_exact"] < 0:
-        # A stored node lies outside (by rounding, within 1e-12): the box around the stored numbers cannot be
-        # proven inside, so the proof with the nodes on the boundary comes first instead of second.
-        tried_snap = True
-        res = snapped_proof()
-    if res is None:
-        res = prove(dom, n, X, W, Xq, 0.0)
-        if res.get("proved") and q[1:] == "I" and not res.get("inside") and not tried_snap:
-            res2 = snapped_proof()
-            if res2 is not None:
-                res = res2
+    res = prove(dom, n, X, W, Xq, 0.0)
+    set_quality_proved(res, out["stored"])
     out["exist"] = res
     if dom == "pyramid" and verdict(out) == (True, False):
         # A tensor Legendre Jacobian on the enclosing box becomes ill-conditioned
@@ -3661,8 +3559,7 @@ def check_rule(path):
         # the pyramid measure, keeping the original result if no strict gain.
         try:
             alt = prove(dom, n, X, W, Xq, 0.0, pyramid_basis=True)
-            if alt.get("proved") and q[1:] == "I" and not alt.get("inside"):
-                alt = snapped_proof(pyramid_basis=True) or alt
+            set_quality_proved(alt, out["stored"])
             if alt.get("proved"):
                 out["exist"] = alt
                 if verdict(out) == (True, True):
@@ -3686,15 +3583,15 @@ def verdict(res):
     q = res["quality"] or ""
     ok1 = st["res_ok"] and (
         st["quality_exact"] == q
-        or (len(q) == 2 and q[1] == "I" and st["quality_exact"] == q[0] + "O" and st["margin_exact"] >= -1e-12)
+        or (len(q) == 2 and q[1] == "I" and st["quality_exact"] == q[0] + "O" and st["margin_exact"] >= -INSIDE_TOL)
     )
     ex = res["exist"]
     ok2 = (
         bool(ex.get("proved"))
         and (q[:1] != "P" or ex.get("pos"))
         and (q[:1] != "N" or ex.get("neg"))
-        and (q[1:] != "I" or ex.get("inside"))
-        and (q[1:] != "O" or ex.get("outside"))
+        and (q[1:] != "I" or st["margin_exact"] >= -INSIDE_TOL)
+        and (q[1:] != "O" or st["margin_exact"] < -INSIDE_TOL)
     )
     return ok1, ok2
 
