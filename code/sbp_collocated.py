@@ -909,6 +909,8 @@ BIG_START = False
 
 # orbit-kind counts (axis-like, diag3, diag2, plane0, plane2, gen) of the large interior starts of --big-start
 BIG_START_SHAPES = [(2, 2, 2, 3, 3, 3), (1, 2, 2, 2, 2, 2), (2, 3, 3, 4, 4, 4), (1, 1, 2, 2, 2, 3), (2, 2, 3, 3, 3, 4)]
+# larger starts, only tried when the shapes above fail (high degrees)
+BIG_START_FALLBACK = [(2, 3, 3, 4, 5, 6), (3, 4, 4, 6, 6, 8), (4, 5, 5, 8, 8, 10)]
 
 
 def _logit(x):
@@ -1163,7 +1165,9 @@ def _solve_big_start(domain, degree, fixed_orbits):
     verified rule after the warm-start elimination is returned.
     """
     best = None
-    for a, b, c, d, e, f in BIG_START_SHAPES:
+    for a, b, c, d, e, f in BIG_START_SHAPES + BIG_START_FALLBACK:
+        if best is not None and (a, b, c, d, e, f) in BIG_START_FALLBACK:
+            break
         kinds = ["center"] + ["axis"] * a + ["diag3"] * b + ["diag2"] * c + ["plane0"] * d + ["plane2"] * e + ["gen"] * f
         prob = CollocatedProblem(domain, degree, fixed_orbits, kinds)
         theta, inv_res = _lm_solve(prob, _targeted_theta(prob))
