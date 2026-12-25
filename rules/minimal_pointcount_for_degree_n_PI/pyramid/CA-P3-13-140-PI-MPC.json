@@ -9,7 +9,7 @@
  "symmetry": "c2v",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Orbit elimination with symmetry C2 from CA-P3-13-142-PI-MSYM (142 -> 140 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
  "reproduce": {"script": "code/pyramid_elim.py", "seed": [16, 1024], "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/diallo_worku_2026/pyramid/CA-P3-13-142-PI-DW.json --degree 13 --out results --seed 16 --time-limit 70 --group C4v --jitter 0.1 --tries 20 --kicks 1 && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py results/CA-P3-13-142-PI-MSYM.json --degree 13 --group C2 --out results --seed 1024 --time-limit 100 --jitter 0.05 --tries 25 --price 15 --kicks 3"},
  "nodes": [
