@@ -34,7 +34,7 @@ Each rule stores its exact replay command and seed in the JSON `reproduce` field
 OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py <start_rule.json> --degree <D> --out <DIR> [--order efficiency|linear|size] [--seed 0] [--tries 12] [--batch 16] [--homotopy 6]
 ```
 
-where `<start_rule.json>` is a stored rule from `rules/fully_symmetric/<domain>/`. Some rules in this family are also produced directly by `code/cubature_generic.py` (with `--symmetry full`) or `code/moment_ladder.py`.
+where `<start_rule.json>` is a stored rule from `rules/fully_symmetric/<domain>/`. Pyramid rules come from `code/pyramid_elim.py --group C4v --moves axis` instead; their start rules are from `rules/polyquad_wv/pyramid/` and `rules/diallo_worku_2026/pyramid/`. Some rules in this family are also produced directly by `code/cubature_generic.py` (with `--symmetry full`) or `code/moment_ladder.py`.
 
 ### File Layout and Verification
 

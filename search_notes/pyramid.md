@@ -4,13 +4,18 @@ Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md). deg/N means degree/nodes. Ru
 
 ## Targets
 
-From degree 11 on the fully symmetric rules of Diallo and Worku (family `diallo_worku_2026`) have the fewest nodes: 11/92, 12/120, 13/142, 14/175, 15/203 (one below Z), 20/464, 30/1417. They are 13 to 34 % below the atlas's own rules, so use them as parents for node deletion. The parent 12/120 has four nodes practically on the slanted edges.
+- Degrees 7 to 42: rules from `pyramid_elim.py` have the fewest nodes, from 2 below Z (9/53) to about 2 % above it. With only rotations (family `minimal_pointcount_for_degree_n_PI`) they need fewer nodes than with full symmetry (family `minimal_fully_symmetric`).
+- Fully symmetric, 11 to 16, 18 and 23 to 26: still no rule below Diallo and Worku (family `diallo_worku_2026`) except 18/340.
+- Degrees 43 to 60: only `polyquad_wv` rules, far above Z. Not tried: elimination at these degrees. The run from 45/6220 to degree 42 took about 42 minutes; reduced rules make good parents for the degrees below.
 
 ## What worked
 
 - **Degrees 1 to 5.** `python code/pyramid_pi.py --quadratic --out results`: four equal weights on two perpendicular diagonals at z = 1/4 ± sqrt(3/80) (2/4). At degrees 1, 2 and 4 the counts 1, 4 and 10 reach the rank bound dim P_floor(n/2).
 - `python code/pyramid_symmetric.py --out results` solves the independent moments x^(2i) y^(2j) z^k, i >= j. With c = centre-line node, a = axis cross, d = diagonal square the layouts c, cd, ccd, ccad, cccaad give 1, 5, 6, 10, 15 nodes. At degree 5 fix the lower axis cross at z = 0.007 (14 unknowns for 14 equations).
 - **Degrees 6 to 10, C4v** (`code/pyramid_orbits.py`; orbit counts in the order centre, axis, diagonal, general): layouts 3230, 3331, 3451, 3552, 5664 gave 23, 35, 47, 59, 85 nodes (seeds 0, 3, 4, 29, 26).
+- **Orbit elimination** (`code/pyramid_elim.py`). Always use `--moves axis`: orbits then move onto mirror planes and onto the axis. Without the axis move, orbits collapsed onto the axis; the rules had coinciding nodes and a nearly singular Jacobian, and several interval proofs failed. Degree 34: 2062 without, 2010 with it.
+- Fully symmetric rules: start 2 to 4 degrees higher from `polyquad_wv`, or from an already reduced rule of a higher degree (20/455 from 23/1005, 30/1408 from 32/1688). Starting from the best rule of the same degree gains less.
+- Fewest nodes: start C4 or C2 from the best fully symmetric rule of the same degree (30/1380 from 30/1408, 27/1027 from 27/1044). At degrees 7 to 10 many short runs from random parents up to 5 degrees higher worked best (9/53 from 13/142, 10/73 from 11/91).
 - **Node deletion from a parent rule, then refinement without symmetry** (script since removed because of its GPL license): 6/23, 8/44 (from 47), 9/58 (from 59), 10/79 (from 85 via 80), 13/168 (from 180).
 - With the vector hinge (separate weight and coordinate violation residuals) also 7/31 and 9/56 (from a new 9/57 parent): better Gauss–Newton curvature than one scalar boundary norm.
 - A 22-node degree-6 PI rule was reported from a symmetric rule by keeping one mirror and dropping one node, but the atlas stores only 6/23 (state of this split): reproduce it first.
@@ -24,5 +29,6 @@ These are misses of sampled starts, not nonexistence results. Try other ranks, s
 | 5/14 | `pyramid_pi.py --search 5 14 --starts 150` (seeds 0–149) | 1.305e-4 |
 | 3/5 | `pyramid_pi.py --search 3 5 --starts 20` (seeds 0–19) | 1.74e-2 |
 | 7/31, C4v layouts 3340 and 3430 | `pyramid_orbits.py`, seeds 0–44, 220 evaluations | above 1e-8 |
-| 6/22, 7/30, 8/43, 10/76, 11/109, 12/135, 14/204, 15/236 | node deletion | no PI |
-| 7/30, 14/215, 15/247 | node deletion, vector hinge | no PI |
+| 6/22, 11/109, 12/135, 14/204, 15/236 | node deletion from the older, larger parents | no PI |
+| 6/22, 7/29, 8/42, 9/52, 10/72 | `pyramid_elim.py`, `--moves all`, about 75 short runs per degree with random parents and C4v, C4 or C2 | no PI |
+| Fully symmetric below 11/92, 12/120, 13/142, 14/175, 15/203, 16/254, 23/665, 24/756, 25/843, 26/942 | `pyramid_elim.py --group C4v --moves axis`, a few runs per degree | no PI |
