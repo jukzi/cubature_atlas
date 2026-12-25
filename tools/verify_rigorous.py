@@ -2081,6 +2081,44 @@ def refine_low(par, n, steps=3):
     return moved
 
 
+def refine_low_box(par, n, exact, steps=4):
+    """Double-word centre u0 + u_lo on a box domain (square, cube): chord-Newton steps on a low part u_lo with the
+    exact residual at u0 + u_lo. Not part of the proof; the same as refine_low for the simplex.
+
+    refine() only brings the centre to the nearest floats, where the exact residual is about 1e-16. For a rule with
+    an orbit almost on an axis (an orbit (a, b) with b = 1e-8 almost coincides with the orbit (a, 0)) the Jacobian
+    column of b is proportional to b, the Newton step C F that fixes the smallest Krawczyk box is then much larger
+    than b, and no box passes the test. With the residual at u0 + u_lo at about 1e-30 the box can have a radius far
+    below b. The Jacobian is enclosed over u0 +- (|u_lo| + r) as before; |u_lo| is at most one unit in the last
+    place of u0 (two_sum), so that costs nothing."""
+    u = par.u0
+    Jm, _ = jacobian(par, n, u, np.zeros(len(u)), midpoint_only=True)
+    solve = min_norm_solver(Jm)
+    par.j_pre = Jm
+    del Jm
+    lo = np.zeros(len(u))
+    fm, fr = exact_centre_residual(par, n, u, exact, lo)
+    best = float(np.max(np.abs(fm)))
+    for _ in range(steps):
+        ln = lo - solve(fm)
+        fn, frn = exact_centre_residual(par, n, u, exact, ln)
+        val = float(np.max(np.abs(fn)))
+        if not np.isfinite(val) or val >= best:
+            break
+        lo = ln
+        fm = fn
+        fr = frn
+        best = val
+    hi, lo = two_sum(u, lo)
+    moved = float(up(np.max(np.abs(hi - u)) * (1 + 1e-6) + 1e-300))
+    if moved > PRECOND_SHIFT:
+        par.j_pre = None
+    par.u0 = hi
+    par.u_lo = lo
+    par.centre_enc = (hi.copy(), fm, fr)
+    return moved
+
+
 # ---------------------------------------------------------------- residual and Jacobian enclosures
 
 
@@ -2693,8 +2731,9 @@ def exact_coords(par, u):
     return cq
 
 
-def exact_centre_residual(par, n, u, exact):
+def exact_centre_residual(par, n, u, exact, ulo=None):
     """Enclosure (mid, rad) of F(u) at the single point u on a box domain, from exact integer arithmetic.
+    With ulo the point is the double-word centre u + ulo (also a dyadic rational).
 
     The floats u are dyadic rationals, so with Q_k = k! P_k (recurrence Q_{k+1} = (2k+1) x Q_k - k^2 Q_{k-1})
     every term w_p Q_a(x_p) Q_b(y_p) ... is an integer over a common power of two. The sum is exact; only the
@@ -2702,7 +2741,8 @@ def exact_centre_residual(par, n, u, exact):
     errors of the basis values (about 1e-14 at high degree), which made the Krawczyk box needlessly large."""
     d = DIM[par.dom]
     npts = par.const.shape[0]
-    wq = [Fraction(float(u[k])) for k in par.widx]
+    uq = [Fraction(float(v)) + (0 if ulo is None else Fraction(float(w))) for v, w in zip(u, u if ulo is None else ulo)]
+    wq = [uq[k] for k in par.widx]
     cq = []
     for p_ in range(npts):
         row = []
@@ -2711,7 +2751,7 @@ def exact_centre_residual(par, n, u, exact):
             for t in range(par.kidx.shape[2]):
                 k = int(par.kidx[p_, c, t])
                 if k >= 0:
-                    v += Fraction(float(par.coef[p_, c, t])) * Fraction(float(u[k]))
+                    v += Fraction(float(par.coef[p_, c, t])) * uq[k]
             row.append(v)
         cq.append(row)
     E = 0
@@ -3462,6 +3502,19 @@ def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
                 par.exact_pair_limit = None
                 par.j_pre = None
                 k = krawczyk(par, n, exact)
+        if (not k["proved"] and "kratio" in k and dom in LEGENDRE and not par.cons and par.mode != "stored"
+                and not pyramid_basis and pairs <= BOX_EXACT_RETRY_PAIRS):
+            # Last resort on square and cube: the same test around a double-word centre (refine_low_box), for rules
+            # whose orbit almost lies on an axis. It runs only after the normal test failed, so no other proof changes.
+            float_centre = (par.u0, par.u_lo, par.centre_enc, shift, par.j_pre)
+            par.exact_pair_limit = BOX_EXACT_RETRY_PAIRS
+            shift = float(up(shift + refine_low_box(par, n, exact)))
+            k2 = krawczyk(par, n, exact)
+            if k2["proved"]:
+                k = k2
+                mode = mode + "+dw-centre"
+            else:
+                par.u0, par.u_lo, par.centre_enc, shift, par.j_pre = float_centre
         k["mode"] = mode
         k["equations"] = M
         k["unknowns"] = q
