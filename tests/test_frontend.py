@@ -100,7 +100,7 @@ const EXMX=()=>3, st={src:'found'}, ruleFor=(d,n)=>n===2?null:{pts:Array(4*n)};
 eval(section('function noiseOf(', 'var glc={};'));
 eval(section('function noiseSeries(', 'function exStem('));
 assert.strictEqual(noiseOf(1),2*Number.EPSILON);
-assert.deepStrictEqual(noiseBounds('cube'),[8*Number.EPSILON,NaN,24*Number.EPSILON]);
+assert.deepStrictEqual(noiseBounds('cube'),[4*Number.EPSILON,NaN,2*Math.sqrt(12)*Number.EPSILON]);
 const curve=noiseSeries(1000,-15);
 assert.strictEqual(curve[0].N,1);
 assert.strictEqual(curve[0].l,-15);
