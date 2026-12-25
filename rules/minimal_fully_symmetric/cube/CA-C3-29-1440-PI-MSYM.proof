@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-29-1440-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/cube/CA-C3-29-1440-PI-MSYM.json",
+ "domain": "cube",
+ "degree": 29,
+ "points": 1440,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "877e905d2ac366c3",
+ "stored": {
+  "res_bound": 1.2545344223378025e-14,
+  "res_ok": true,
+  "margin_exact": 0.0005212039822436,
+  "minw_exact": 0.00011416530839626549,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.8210583744451263e-16,
+  "kratio": 0.6666666711601789,
+  "mode": "sym48",
+  "equations": 147,
+  "unknowns": 174,
+  "dist": 1.833232963016086e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.69,
+ "ok_stored": true,
+ "ok_exist": true
+}

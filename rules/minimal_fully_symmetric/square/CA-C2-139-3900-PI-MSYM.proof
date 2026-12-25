@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-139-3900-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/square/CA-C2-139-3900-PI-MSYM.json",
+ "domain": "square",
+ "degree": 139,
+ "points": 3900,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "3345cc00c92eafc0",
+ "stored": {
+  "res_bound": 1.4431904563648357e-13,
+  "res_ok": true,
+  "margin_exact": 1.27551019227e-05,
+  "minw_exact": 2.488068999958005e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.660936717703965e-16,
+  "kratio": 0.6667217185994075,
+  "mode": "sym8",
+  "equations": 1260,
+  "unknowns": 1494,
+  "dist": 2.1445669901197238e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 11.84,
+ "ok_stored": true,
+ "ok_exist": true
+}
