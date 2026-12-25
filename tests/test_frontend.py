@@ -620,6 +620,38 @@ process.stdout.write(JSON.stringify(out));
                 np.testing.assert_allclose(w, W, rtol=0, atol=1e-13)
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_full_screen_fills_the_window_without_browser_support(self):
+        """iPhones have no full screen for page elements; a refused request must not leave the button without effect."""
+        script = """
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const SY_ICON_FS='', SY_ICON_FSX='', t=k=>k, window={addEventListener(){}};
+const make=extra=>{
+  const set=new Set(['figbox']);
+  const classList={contains:c=>set.has(c),add:c=>set.add(c),remove:(...c)=>c.forEach(x=>set.delete(x)),toggle:(c,on)=>on?set.add(c):set.delete(c)};
+  return {isConnected:true,classList,set,...extra};};
+let boxes=[];
+const document={addEventListener(){},querySelectorAll:q=>q==='.fsb'?[]:boxes.filter(b=>b.set.has('fs'))};
+eval(section('var fsWin=', 'function syInteract('));
+let calls=0;
+fsHooks.push(()=>calls++);
+const phone=make({});
+const refused=make({requestFullscreen:()=>Promise.reject(new Error('no'))});
+boxes=[phone,refused];
+fsToggle(phone);
+assert.strictEqual(fsEl(),phone);
+assert(phone.set.has('fs')&&phone.set.has('fswin'));
+fsToggle(phone);
+assert.strictEqual(fsEl(),null);
+assert(!phone.set.has('fs')&&!phone.set.has('fswin'));
+assert.strictEqual(calls,2);
+fsToggle(refused);
+setTimeout(()=>{assert.strictEqual(fsEl(),refused);assert(refused.set.has('fswin'));},0);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_formula_rules_are_shown_only_if_stored(self):
         script = """
 const fs=require('fs'), assert=require('assert');
