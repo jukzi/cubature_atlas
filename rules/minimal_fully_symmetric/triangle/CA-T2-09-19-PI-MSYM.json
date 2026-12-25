@@ -15,7 +15,7 @@
   "seed": null,
   "command": "python code/cubature_generic.py --dim 2 --degree 9 --domain simplex --symmetry full --weights varpro"
  },
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 1.1102230246251565e-16,
  "nodes": [
   [
