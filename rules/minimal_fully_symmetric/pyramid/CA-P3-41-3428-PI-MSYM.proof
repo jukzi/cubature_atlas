@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-41-3428-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/pyramid/CA-P3-41-3428-PI-MSYM.json",
+ "domain": "pyramid",
+ "degree": 41,
+ "points": 3428,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a12d28d361d164a7",
+ "stored": {
+  "res_bound": 1.7539868439803194e-14,
+  "res_ok": true,
+  "margin_exact": 3.8045568844404285e-05,
+  "minw_exact": 1.27843813305306e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3384630372531326e-11,
+  "kratio": 0.6805783891325267,
+  "mode": "full",
+  "equations": 13244,
+  "unknowns": 13712,
+  "dist": 6.852936454512533e-09,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 1389.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
