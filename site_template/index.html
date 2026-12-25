@@ -706,7 +706,6 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 <header class="app-header">
   <div class="app-menu">
     <nav class="workspace-nav" id="workspaces" role="tablist" data-i-label="workspaceLabel">
-      <button type="button" role="tab" id="tab-domains" aria-controls="gebiete" data-workspace-tab="domains" data-i="workspaceDomains"></button>
       <button type="button" role="tab" id="tab-rule" aria-controls="betrachter" data-workspace-tab="rule" data-i="workspaceRule"></button>
       <button type="button" role="tab" id="tab-stats" aria-controls="statistik" data-workspace-tab="stats" data-i="workspaceOverview"></button>
       <button type="button" role="tab" id="tab-examples" aria-controls="beispiele" data-workspace-tab="examples" data-i="workspaceExamples"></button>
@@ -1243,6 +1242,7 @@ function buildDomainBar(bar,configure){
       var button=document.createElement('button'),title=document.createElement('span'),name=document.createElement('span');
       button.type='button';
       button.className='tab';
+      button.dataset.dom=dom;
       title.className='ttitle';
       name.textContent=DOM[dom].lab[LANG];
       title.append(domIcon(dom),name);
@@ -1257,10 +1257,18 @@ function buildDomainBar(bar,configure){
   return buttons;
 }
 function buildTabs(){
-  buildDomainBar($('#tabbar'),function(button,dom){
-    button.setAttribute('aria-pressed',dom===st.dom);
-    button.onclick=function(){navigate(function(){st.dom=dom;st.rule=null;st.src=DOM[dom].dim===1?'gauss':'found';refresh();});};
+  var buttons=buildDomainBar($('#tabbar'),function(button,dom){
+    button.setAttribute('aria-pressed',workspace!=='domains'&&dom===st.dom);
+    button.onclick=function(){navigate(function(){st.dom=dom;st.rule=null;st.src=DOM[dom].dim===1?'gauss':'found';refresh();if(workspace==='domains')showWorkspace('rule');});};
   });
+  /* the overview of all domains is the first entry, directly before the domain tabs */
+  var ov=document.createElement('button'),title=document.createElement('span');
+  ov.type='button';ov.className='tab';ov.id='tab-domains';ov.setAttribute('aria-controls','gebiete');
+  title.className='ttitle';title.textContent=t('workspaceDomains');ov.append(title);
+  ov.setAttribute('aria-pressed',workspace==='domains');
+  ov.onclick=function(){navigate(function(){showWorkspace('domains');});};
+  var first=$('#tabbar .tabs');first.insertBefore(ov,first.firstChild);
+  return buttons;
 }
 
 /* ---------- Fakten, Tabelle, Diagramm ---------- */
@@ -2970,8 +2978,10 @@ function renderDomains(force){var key=LANG;if(workspace!=='domains'&&!force){dom
   });
 }
 function showWorkspace(key){
-  if(!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
+  if(key!=='domains'&&!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
   workspace=key;
+  var ovb=document.getElementById('tab-domains');if(ovb)ovb.setAttribute('aria-pressed',key==='domains');
+  document.querySelectorAll('#tabbar .tab[data-dom]').forEach(function(b){b.setAttribute('aria-pressed',key!=='domains'&&b.dataset.dom===st.dom);});
   $('#tabbar').hidden=key==='help'||key==='data';
   $('#data-domains').hidden=key!=='data';
   workspaceTabs.forEach(function(b){
