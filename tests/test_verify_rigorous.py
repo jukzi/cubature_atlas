@@ -676,3 +676,24 @@ class NegativeWeightQuality(unittest.TestCase):
         self.assertTrue(res["exist"]["neg"])
         self.assertEqual(res["exist"]["quality_proved"], "NI")
 
+
+class DoubleWordCentreBox(unittest.TestCase):
+    def test_low_part_lowers_the_exact_residual_and_the_box(self):
+        import json
+        path = os.path.join(vr.ROOT, "rules", "diallo_worku_2026", "square", "CA-C2-15-48-PI-DW.json")
+        with open(path, encoding="utf8") as fh:
+            nodes = json.load(fh)["nodes"]
+        X = [p[:2] for p in nodes]
+        W = [p[2] for p in nodes]
+        par, _, _ = vr.sym_param("square", 15, X, W, zero_tol=0.0)
+        exact = vr.exact_integrals("square", par.idx)
+        vr.refine(par, 15, exact)
+        before = float(np.max(np.abs(vr.centre_residual(par, 15, par.u0, exact)[0])))
+        k0 = vr.krawczyk(par, 15, exact)
+        vr.refine_low_box(par, 15, exact)
+        after = float(np.max(np.abs(par.centre_enc[1])))
+        self.assertLess(after, 1e-6 * before)
+        k = vr.krawczyk(par, 15, exact)
+        self.assertTrue(k["proved"])
+        self.assertLess(k["r"], 1e-6 * k0["r"])
+        self.assertTrue(np.all(np.abs(par.u_lo) <= np.spacing(np.abs(par.u0)) + 1e-300))
