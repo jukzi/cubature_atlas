@@ -20,6 +20,27 @@ This is a subclass of `boundary_collocated`, so the definition is not violated.
 - Cube: faces with fewer nodes than the Lobatto grid, so fewer nodes overall (degree 7: 106 instead of 112).
 - Tetrahedron: the triangle rule of the family has more edge nodes than the compact face rule, so more nodes (degree 3: 29 instead of 23).
 
+## Comparison with `boundary_collocated` (2026-12-25)
+
+Number of nodes of the best rule found so far in each family (cube: the tensor-product Lobatto grid is a valid rule of both families and counted where it is the smallest).
+
+| Domain | Degree | `boundary_collocated` | `boundary_collocated_recursive` |
+|---|---|---|---|
+| Cube | 7 | 112 | 106 |
+| Cube | 9 | 216 | 212 |
+| Cube | 11 | 343 | 343 |
+| Cube | 13 | 474 | 460 |
+| Cube | 15 | 631 | 595 |
+| Tetrahedron | 3 / 4 | 23 / 26 | 29 / 32 |
+| Tetrahedron | 5 / 6 | 48 / 54 | 50 / 56 |
+| Tetrahedron | 7 / 8 | 84 / 99 | 95 / 105 |
+| Tetrahedron | 9 | 136 | 143 |
+| Tetrahedron | 10 | 192 | 152 |
+| Tetrahedron | 11 | 222 | 214 |
+| Tetrahedron | 12 | 265 | 270 |
+
+Caveat: the numbers depend on the search method as much as on the family. Degrees up to 8 use the plain structure search; above that the cube uses `--big-start` (large targeted interior start, then removal of interior orbits one by one) and the tetrahedron either `--big-start` or `--targeted --eliminate --max-extra 40`, each with a fixed small set of starting shapes. A smaller rule may exist for either family. On the cube the recursive family is 1 to 6 % smaller from degree 7 on; on the tetrahedron the picture is mixed and degrees from 10 on should not be read as a difference between the families.
+
 ## Reproduction
 
 ```bash
