@@ -61,7 +61,8 @@ class PyramidFaces(unittest.TestCase):
                         for v, m, r in zip(p, c, h):
                             self.assertLessEqual(abs(v - Fraction(float(m))), Fraction(float(r)))
 
-    def test_only_the_boundary_proof_succeeds(self):
+    def test_proof_does_not_depend_on_the_boundary(self):
+        # a node on the slanted face (or 6.7e-16 beside it) must not make the proof fail
         for name in RULES:
             for basis in (False, True):
                 with self.subTest(name, basis=basis):
@@ -69,13 +70,9 @@ class PyramidFaces(unittest.TestCase):
                     Xq = [[Fraction(v) for v in p] for p in X]
                     first = vr.prove("pyramid", 1, X, W, Xq, 0.0, pyramid_basis=basis)
                     self.assertTrue(first["proved"] and first["pos"])
-                    self.assertFalse(first["inside"] or first["outside"])
-                    Xs, moved = vr.snap("pyramid", X)
-                    self.assertTrue(0 < moved < 1e-14)
-                    last = vr.prove("pyramid", 1, Xs, W, Xq, 1e-12, pyramid_basis=basis)
-                    self.assertEqual((last["proved"], last["quality_proved"]), (True, "PI"))
+                    self.assertNotIn("inside", first)
 
-    def test_check_rule_reports_the_boundary_proof(self):
+    def test_check_rule_accepts_nodes_on_the_boundary(self):
         X, W = rule("edge, full symmetry")
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
             path = Path(tmp) / "rule.json"
@@ -83,24 +80,13 @@ class PyramidFaces(unittest.TestCase):
                                             nodes=[x + [w] for x, w in zip(X, W)])), encoding="utf8")
             res = vr.check_rule(str(path))
         self.assertEqual(vr.verdict(res), (True, True))
-        self.assertLess(res["exist"]["snapped"], 1e-14)
-        self.assertGreaterEqual(res["exist"]["dist"], res["exist"]["snapped"])
+        self.assertEqual(res["exist"]["quality_proved"], "PI")
 
     def test_nodes_farther_from_the_face_are_left_alone(self):
         for gap in (1e-9, -1e-9):
-            self.assertEqual(vr.snap("pyramid", [[.75, .5, .25 - gap]])[1], 0)
             self.assertEqual(vr.pyramid_faces([.75, .5, .25 - gap], 1e-12), [])
         # the axis: at the apex z = 1 is a fixed coordinate already
         self.assertEqual(vr.pyramid_faces([0., 0., 1.], 1e-12), [])
-
-    def test_inside_decision_of_a_free_node(self):
-        def inside(x, h):
-            par = vr.full_param("pyramid", 1, [x], [1.])
-            return vr.quality_over_box(par, par.u0, np.full(len(par.u0), h))[2:]
-        self.assertEqual(inside([.5, .25, .25], 1e-3), (True, False))
-        self.assertEqual(inside([.5, .25, .4995], 1e-3), (False, False))
-        self.assertEqual(inside([.5, .25, .0005], 1e-3), (False, False))
-        self.assertEqual(inside([-.5, .25, .51], 1e-3), (False, True))
 
 
 if __name__ == "__main__":
