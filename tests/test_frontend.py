@@ -96,12 +96,13 @@ assert.deepStrictEqual(st.pair,['sym','lit']);
 const fs=require('fs'), assert=require('assert');
 const html=fs.readFileSync('site_template/index.html','utf8');
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-const DOM={interval:{dim:1},square:{dim:2}}, GJ={L:{1:[[0],[2]],2:[[-.577,.577],[1,1]]}};
+const DOM={interval:{dim:1},square:{dim:2}};
 const grc={}, EXMX=()=>3, isBox=()=>true, fdef=()=>x=>1+x[0]*x[0];
 const st={src:'nc'}, normSrc=()=>st.src;
 const ruleFor=(d,n,k)=>k==='gauss'?gaussRule(d,n):{pts:[[0,1e12]]};
 eval(html.match(/function lcg.*$/m)[0]);
 eval(section('function gaussRule(', 'var irc='));
+eval(section('var glc={};', 'var gaussNoiseCache='));
 eval(section('var noiseCache=', 'function exStem('));
 eval(section('function cutAt(', 'function svgMsg('));
 for(const dom of ['interval','square']){
@@ -572,13 +573,13 @@ if (api.histSel([l, l, 1e-3])) throw new Error("both selections combine");
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_pyramid_product_and_angles(self):
-        tables = {name: {3: build_atlas.gauss_jacobi(3, a)} for name, a in [("L", 0), ("J2", 2)]}
         script = """
-const fs=require('fs'), assert=require('assert'), GJ=JSON.parse(process.argv[1]);
+const fs=require('fs'), assert=require('assert');
 const html=fs.readFileSync('site_template/index.html','utf8');
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const DOM={pyramid:{dim:3},cube:{dim:3,box:true}}, grc={}, st={trig:true};
 eval(section('function gaussRule(', 'var irc='));
+eval(section('var glc={};', 'var gaussNoiseCache='));
 eval(section('var HPI=Math.PI/2;', 'function drawTrigTag('));
 const pts=gaussRule('pyramid',5).pts;
 assert.equal(pts.length,27);
@@ -592,7 +593,64 @@ for(const p of pts){
   assert(trigWeight('pyramid',p,p[3])>0);
 }
 """
-        subprocess.run(["node", "-e", script, json.dumps(tables)], cwd=ROOT, check=True)
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_browser_gauss_rules_match_stored_rules(self):
+        """The Gauss rules computed in the browser are the stored rules (interval, square, triangle) up to rounding."""
+        import glob
+        import numpy as np
+        script = """
+const fs=require('fs');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const DOM={interval:{dim:1},square:{dim:2},triangle:{dim:2}}, isBox=d=>d!=='triangle', grc={};
+eval(section('function gaussRule(', 'var irc='));
+eval(section('var glc={};', 'var gaussNoiseCache='));
+const out={jacobi:{}};
+for(const [dom,m] of JSON.parse(process.argv[1]))out[dom+m]=gaussRule(dom,2*m-1).pts;
+for(const m of [1,2,30,76,384])for(const a of [1,2])out.jacobi[a+'|'+m]=gaussJacobi(m,a);
+process.stdout.write(JSON.stringify(out));
+"""
+        cases = [(dom, m) for dom, top in (("interval", 101), ("square", 76), ("triangle", 76)) for m in (1, 2, 3, 40, top)]
+        proc = subprocess.run(["node", "-e", script, json.dumps(cases)], cwd=ROOT, check=True, capture_output=True, text=True)
+        got = json.loads(proc.stdout)
+        for dom, m in cases:
+            with self.subTest(domain=dom, m=m):
+                path, = glob.glob(os.path.join(ROOT, "rules", "gauss_legendre", dom, "CA-*-%02d-%d-PI-GL.json" % (2 * m - 1, m if dom == "interval" else m * m)))
+                with open(path, encoding="utf8") as fh:
+                    want = np.array(json.load(fh)["nodes"])
+                have = np.array(got[dom + str(m)])
+                order = lambda p: p[np.lexsort(np.round(p[:, :-1], 11).T)]
+                np.testing.assert_allclose(order(have), order(want), rtol=0, atol=2e-15)
+        for key, (x, w) in got["jacobi"].items():
+            a, m = map(int, key.split("|"))
+            with self.subTest(a=a, m=m):
+                X, W = build_atlas.gauss_jacobi(m, a)
+                self.assertEqual(len(x), m)
+                np.testing.assert_allclose(x, X, rtol=0, atol=1e-14)
+                np.testing.assert_allclose(w, W, rtol=0, atol=1e-13)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_formula_rules_are_shown_only_if_stored(self):
+        script = """
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const STORED={gauss:{interval:[1,3],square:[1]},lob:{},cc:{interval:[1,3]},nc:{interval:[1]}};
+eval(html.match(/^function symN.*$/m)[0]);
+eval(section("var FORMULA=", 'function seriesOf('));
+const shown=(k,d)=>[1,2,3,4,5].filter(n=>inRepo(k,d,n));
+assert.deepStrictEqual(shown('gauss','interval'),[1,2,3]);
+assert.deepStrictEqual(shown('gauss','square'),[1]);
+assert.deepStrictEqual(shown('gauss','cube'),[]);
+assert.deepStrictEqual(shown('cc','interval'),[1,2,3]);
+assert.deepStrictEqual(shown('lob','interval'),[]);
+assert.deepStrictEqual(shown('nc','interval'),[1]);
+assert(!hasStored('gauss','cube') && !hasStored('lob','interval') && hasStored('found','cube'));
+assert(inRepo('found','cube',5));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     def test_symmetry_tab_groups_match_symmetry_keys(self):
         node = shutil.which("node")
