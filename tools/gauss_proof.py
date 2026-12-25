@@ -280,3 +280,59 @@ def prove_table(m, a, nodes, weights):
             dist += abs(stored) * Fraction(1, 2 ** 52)
             worst = max(worst, f_hi(dist))
     return worst
+
+
+def product_rule(domain, m, T):
+    """Nodes (list of lists) and weights of the m-point product rule of the domain from the one-dimensional tables
+    T[a] = (nodes, weights) of the Gauss-Jacobi rule with the weight (1 - t)^a, a = 0, 1, 2; only multiplications and maps."""
+    L, J1, J2 = T[0], T[1], T[2]
+    P = []
+    W = []
+    r = range(m)
+    if domain == "interval":
+        for i in r:
+            P.append([L[0][i]])
+            W.append(L[1][i])
+    elif domain == "square":
+        for i in r:
+            for j in r:
+                P.append([L[0][i], L[0][j]])
+                W.append(L[1][i] * L[1][j])
+    elif domain == "cube":
+        for i in r:
+            for j in r:
+                for k in r:
+                    P.append([L[0][i], L[0][j], L[0][k]])
+                    W.append(L[1][i] * L[1][j] * L[1][k])
+    elif domain == "triangle":
+        u = [(v + 1) / 2 for v in L[0]]
+        wu = [v / 2 for v in L[1]]
+        v1 = [(v + 1) / 2 for v in J1[0]]
+        w1 = [v / 4 for v in J1[1]]
+        for i in r:
+            for j in r:
+                P.append([u[i] * (1 - v1[j]), v1[j]])
+                W.append(wu[i] * w1[j])
+    elif domain == "tetra":
+        u = [(v + 1) / 2 for v in L[0]]
+        wu = [v / 2 for v in L[1]]
+        v1 = [(v + 1) / 2 for v in J1[0]]
+        w1 = [v / 4 for v in J1[1]]
+        z2 = [(v + 1) / 2 for v in J2[0]]
+        w2 = [v / 8 for v in J2[1]]
+        for i in r:
+            for j in r:
+                for k in r:
+                    P.append([u[i] * (1 - v1[j]) * (1 - z2[k]), v1[j] * (1 - z2[k]), z2[k]])
+                    W.append(wu[i] * w1[j] * w2[k])
+    elif domain == "pyramid":
+        for k in r:
+            z = (1 + J2[0][k]) / 2
+            h = 1 - z
+            for i in r:
+                for j in r:
+                    P.append([h * L[0][i], h * L[0][j], z])
+                    W.append(L[1][i] * L[1][j] * J2[1][k] / 8)
+    else:
+        raise ValueError(domain)
+    return P, W

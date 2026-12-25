@@ -14,9 +14,7 @@ The Gauss rules are computed once and stored, so that nothing in the atlas (buil
 
 ## Storage
 
-- `rules/gauss_legendre/{interval,square,triangle}/` – one rule file per m with its interval proof (`tools/gauss_proof.py` through `tools/verify_gauss_rules.py`; the general `tools/verify_rigorous.py` is not used for this family, the workflow runs both).
-- `reference_data/gauss_tables.json` – the one-dimensional tables (weights (1 − t)^a, a = 0, 1, 2; m = 1 … 101), with `reference_data/gauss_tables.proof` (`tools/verify_gauss_tables.py`).
-- Cube, tetrahedron and pyramid up to degree 101 (up to 132651 nodes, about 150 MB per domain) are not stored as files. `tools/gauss_tables.py` (`product_rule(domain, m)`) multiplies the stored tables; the product is exact degree 2m − 1 and can be checked with `tools/gauss_proof.py`.
+Rule files `rules/gauss_legendre/{interval,square,triangle}/`, one per m, each with its interval proof (`tools/gauss_proof.py` through `tools/verify_gauss_rules.py`; the general `tools/verify_rigorous.py` is not used for this family, the workflow runs both). The build reads the Gauss–Legendre nodes of the page from the interval files; the Gauss–Jacobi tables for the tetrahedron and the pyramid are computed there. Cube, tetrahedron and pyramid are not stored (up to 132651 nodes per rule); `tools/gauss_proof.py` (`product_rule`) builds and proves them if needed.
 
 ## Proof
 
@@ -25,8 +23,6 @@ The exact rule is a theorem; the proof shows that the stored doubles are within 
 ## Reproduce
 
 ```text
-python code/gauss_rules.py --tables      # once, needs python-flint
-python code/gauss_rules.py --all
-python tools/verify_gauss_tables.py --save
+python code/gauss_rules.py --all         # needs python-flint
 python tools/verify_gauss_rules.py --save
 ```

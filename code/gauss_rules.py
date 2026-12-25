@@ -1,18 +1,19 @@
-"""gauss_rules: Gauss-Legendre and collapsed Gauss-Jacobi tables (once) and the rule files made from them, computed with ball arithmetic (python-flint).
+"""gauss_rules: the rule files of the family gauss_legendre (Gauss-Legendre rule on the interval, tensor product on the square,
+collapsed Gauss-Jacobi product rule on the triangle), computed with ball arithmetic (python-flint).
 
 The m-point Gauss-Legendre rule on [-1, 1] is exact for the degree 2m - 1.  The product rules use m points per direction:
   interval  [-1, 1]                    m nodes, weights sum to 2
   square    [-1, 1]^2                  m^2 nodes (tensor product)
-  cube      [-1, 1]^3                  m^3 nodes (tensor product)
   triangle  (0,0), (1,0), (0,1)        m^2 nodes (collapsed coordinates, Gauss-Jacobi (1, 0) in the second direction)
-  tetra     (0,0,0), (1,0,0), (0,1,0), (0,0,1)   m^3 nodes (Gauss-Jacobi (1, 0) and (2, 0))
-  pyramid   base [-1, 1]^2 at z = 0, apex (0, 0, 1)   m^3 nodes (Gauss-Jacobi (2, 0) in z)
-Every product rule is exact for the total degree 2m - 1 and has positive weights and nodes inside the domain (quality PI).
+Every rule is exact for the total degree 2m - 1 and has positive weights and nodes inside the domain (quality PI).
 The one-dimensional nodes and weights are computed with 800-bit arithmetic (Newton iteration on the Jacobi polynomials)
-and rounded to double precision; the products and the coordinate maps are formed in double precision.
+and rounded to double precision; the products and the coordinate maps are formed in double precision
+(tools/gauss_proof.py: product_rule, also for cube, tetrahedron and pyramid).  Cube, tetrahedron and pyramid are not stored.
 
-    python code/gauss_rules.py --tables      # once: reference_data/gauss_tables.json (ball arithmetic)
-    python code/gauss_rules.py --all         # rule files of interval (m up to 101), square and triangle (m up to 76) from the stored tables
+Usage:
+    python code/gauss_rules.py --all         # interval (m up to 101), square and triangle (m up to 76)
+    python code/gauss_rules.py --domain square --orders 1-10 --out /tmp/test
+Proof: python tools/verify_gauss_rules.py --save
 """
 import argparse
 import json
@@ -26,11 +27,13 @@ from flint import arb, ctx
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 from rule_io import dumps_rule
-from gauss_tables import DIM, MAX_M as TABLE_M, SYM, TABLES, load_tables, product_rule
+from gauss_proof import product_rule
 
 PREC = 800
 # highest order m: degree 2m - 1 >= 200, 150, 100 covers every degree up to the limit of the atlas
 MAX_M = {"interval": 101, "square": 76, "triangle": 76}
+SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3}
 # the Jacobi parameter a of the weight (1 - x)^a of the direction that collapses the domain
 SOURCE = ("Gauss-Legendre quadrature (C. F. Gauss, 1814; C. G. J. Jacobi, 1826) as a tensor product, "
           "on triangle, tetrahedron and pyramid in collapsed coordinates with Gauss-Jacobi rules (Duffy transformation)")
@@ -77,28 +80,13 @@ def legendre_rule(m):
     return jacobi_rule(m, 0)
 
 
-def make_tables(max_m):
-    """{a: {m: (nodes, weights)}} for a = 0, 1, 2 and m = 1 ... max_m, rounded to double precision."""
+def tables(m):
+    """{a: (nodes, weights)} of the m-point rules for the weights (1 - t)^a, a = 0, 1, 2, rounded to double precision."""
     out = {}
     for a in (0, 1, 2):
-        out[a] = {}
-        for m in range(1, max_m + 1):
-            xs, ws = jacobi_rule(m, a)
-            out[a][m] = ([float(x) for x in xs], [float(w) for w in ws])
+        xs, ws = jacobi_rule(m, a)
+        out[a] = ([float(x) for x in xs], [float(w) for w in ws])
     return out
-
-
-def write_tables(path, max_m):
-    T = make_tables(max_m)
-    blocks = []
-    for a in (0, 1, 2):
-        rows = ['   "%d": [%s, %s]' % (m, json.dumps(T[a][m][0]), json.dumps(T[a][m][1])) for m in range(1, max_m + 1)]
-        blocks.append('  "%d": {\n%s\n  }' % (a, ",\n".join(rows)))
-    text = ('{\n "format": "Gauss-Jacobi tables: weight (1 - t)^a on [-1, 1], m-point rule as [nodes, weights]; computed by '
-            'code/gauss_rules.py --tables with %d-bit ball arithmetic and rounded to double precision",\n "tables": {\n%s\n }\n}\n'
-            % (PREC, ",\n".join(blocks)))
-    with open(path, "w", encoding="utf8", newline="\n") as fh:
-        fh.write(text)
 
 
 def rule_dict(domain, m, P, W):
@@ -140,25 +128,20 @@ def parse_orders(text):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--tables", action="store_true", help="compute the one-dimensional tables once and write reference_data/gauss_tables.json")
-    ap.add_argument("--domain", choices=sorted(SYM))
+    ap.add_argument("--domain", choices=sorted(MAX_M))
     ap.add_argument("--orders", help="orders m, e.g. 1-20,25 (default: all up to the limit of the domain)")
     ap.add_argument("--out", help="output directory (default: rules/gauss_legendre/<domain>)")
-    ap.add_argument("--all", action="store_true", help="the rule files of interval, square and triangle for the full order range")
+    ap.add_argument("--all", action="store_true", help="interval, square and triangle for the full order range")
     args = ap.parse_args()
-    if args.tables:
-        write_tables(TABLES, TABLE_M)
-        print("wrote %s" % TABLES, file=sys.stderr)
-        return
     doms = sorted(MAX_M) if args.all else [args.domain]
     if not doms or doms == [None]:
-        ap.error("give --tables, --domain or --all")
+        ap.error("give --domain or --all")
     for dom in doms:
-        orders = parse_orders(args.orders) if args.orders else range(1, MAX_M.get(dom, TABLE_M) + 1)
+        orders = parse_orders(args.orders) if args.orders else range(1, MAX_M[dom] + 1)
         out = args.out or os.path.join(HERE, "..", "rules", "gauss_legendre", dom)
         os.makedirs(out, exist_ok=True)
         for m in orders:
-            P, W = product_rule(dom, m)
+            P, W = product_rule(dom, m, tables(m))
             rule = rule_dict(dom, m, P, W)
             with open(os.path.join(out, rule["id"] + ".json"), "w", encoding="utf8", newline="\n") as fh:
                 fh.write(dumps_rule(rule))
