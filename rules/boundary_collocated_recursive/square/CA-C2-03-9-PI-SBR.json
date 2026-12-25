@@ -1,0 +1,27 @@
+{
+ "id": "CA-C2-03-9-PI-SBR",
+ "family": "boundary_collocated_recursive",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 3,
+ "points": 9,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Full-symmetry boundary-collocated PI rule on [-1, 1]^2 with fixed LGL edge nodes and 1 interior orbits solved by Levenberg-Marquardt",
+ "author": "Antigravity (AI-assisted)",
+ "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py square --degree 3 --facet lgl --seed 0 --starts 12 --family recursive --out results"},
+ "status": "proposed",
+ "residual_reported": 2.220446049250313e-16,
+ "nodes": [
+  [-1.0, -1.0, 0.01228874445608826],
+  [-1.0, 1.0, 0.01228874445608826],
+  [1.0, -1.0, 0.01228874445608826],
+  [1.0, 1.0, 0.01228874445608826],
+  [-1.0, 0.0, 0.6420891777544899],
+  [1.0, 0.0, 0.6420891777544899],
+  [0.0, -1.0, 0.6420891777544899],
+  [0.0, 1.0, 0.6420891777544899],
+  [0.0, 0.0, 1.382488311157686]
+ ]
+}
