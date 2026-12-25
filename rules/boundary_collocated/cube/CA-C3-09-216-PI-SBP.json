@@ -11,7 +11,7 @@
  "method": "6x6x6 tensor-product Gauss-Lobatto rule on [-1, 1]^3",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": null, "command": "python code/sbp_collocated.py cube --degree 9 --tensor --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [-1.0, -1.0, -1.0, 0.0002962962962962963],
