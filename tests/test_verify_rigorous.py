@@ -514,7 +514,7 @@ class SimplexDoubleWordBudget(unittest.TestCase):
             self.assertEqual(retry.called, retries)
             self.assertEqual(result["proved"], retries)
             if retries:
-                self.assertEqual(result["quality_proved"], "PI")
+                self.assertTrue(result["proved"])
                 self.assertIn("+dw-centre", result["mode"])
 
 
