@@ -906,6 +906,8 @@ def _lm_solve(prob, theta0, max_iter=250, tol=1e-14):
 TARGETED_START = False
 ELIMINATE = False
 BIG_START = False
+BIG_START_2D = False
+BIG_START_2D_FACTOR = 1.6
 
 # orbit-kind counts (axis-like, diag3, diag2, plane0, plane2, gen) of the large interior starts of --big-start
 BIG_START_SHAPES = [(2, 2, 2, 3, 3, 3), (1, 2, 2, 2, 2, 2), (2, 3, 3, 4, 4, 4), (1, 1, 2, 2, 2, 3), (2, 2, 3, 3, 3, 4)]
@@ -1195,8 +1197,41 @@ def _solve_big_start(domain, degree, fixed_orbits):
     return best
 
 
+def _solve_big_start_2d(domain, degree, fixed_orbits):
+    """Square/triangle: one large interior (about BIG_START_2D_FACTOR times the free unknowns) from the
+    targeted start, then interior orbits are removed one by one with warm-start re-solves."""
+    dummy = CollocatedProblem(domain, degree, fixed_orbits, [])
+    rank_fixed = int(np.linalg.matrix_rank(dummy.fixed_vals, tol=1e-10)) if dummy.fixed_vals.shape[1] > 0 else 0
+    params = int(math.ceil(BIG_START_2D_FACTOR * max(1, dummy.m - rank_fixed)))
+    best = None
+    # lines (axis, diag / sym3) carry about sqrt(params) / 2 orbits each, the rest are generic orbits
+    for line_share in (0.5, 0.35, 0.7):
+        n_line = max(1, int(round(line_share * math.sqrt(params))))
+        if domain == "square":
+            kinds = ["center"] + ["axis"] * n_line + ["diag"] * n_line
+            n_gen = max(0, (params - 1 - 2 * 2 * n_line + 2) // 3)
+            kinds += ["gen"] * n_gen
+        else:
+            kinds = ["center"] + ["sym3"] * n_line
+            n_gen = max(0, (params - 1 - 2 * n_line + 2) // 3)
+            kinds += ["gen6"] * n_gen
+        prob = CollocatedProblem(domain, degree, fixed_orbits, kinds)
+        theta, inv_res = _lm_solve(prob, _targeted_theta(prob))
+        if inv_res > 1e-12:
+            continue
+        nodes, weights = prob.expand_rule(theta)
+        if float(np.min(weights)) <= 0.0:
+            continue
+        cand = _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=40)
+        if cand["residual"] < RES_ACCEPT and (best is None or len(cand["weights"]) < len(best["weights"])):
+            best = cand
+    return best
+
+
 def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=16, max_structures=400):
     """Search minimal interior orbit structures with fixed boundary orbits for a verified PI rule."""
+    if BIG_START_2D and domain in ("square", "triangle"):
+        return _solve_big_start_2d(domain, degree, fixed_orbits)
     if BIG_START and domain in ("cube", "tetra"):
         return _solve_big_start(domain, degree, fixed_orbits)
     rng = np.random.default_rng(seed)
@@ -1329,6 +1364,8 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
         cmd += " --eliminate"
     if BIG_START:
         cmd += " --big-start"
+    if BIG_START_2D:
+        cmd += " --big-start-2d"
     return cmd + " --out results"
 
 
@@ -1379,7 +1416,18 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             cmd = "python %s cube --degree %d --tensor --out results" % (SCRIPT_REL, degree)
             return build_rule_record(domain, degree, pts, wts, method, None, cmd)
         if facet in ("face", "recursive"):
-            face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts, max_extra=max_extra)
+            try:
+                face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts, max_extra=max_extra)
+            except RuntimeError:
+                # plain random-start search found no face rule: deterministic targeted start with orbit removal
+                global TARGETED_START, ELIMINATE
+                saved = (TARGETED_START, ELIMINATE)
+                TARGETED_START, ELIMINATE = True, True
+                try:
+                    face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts,
+                                             max_extra=max(max_extra, 40))
+                finally:
+                    TARGETED_START, ELIMINATE = saved
             fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_rec["nodes"])
         else:
             fixed = build_cube_boundary_orbits(degree, facet)
@@ -1453,6 +1501,7 @@ def parse_args(argv=None):
     parser.add_argument("--max-extra", type=int, default=16, help="extra interior node cap above parameter-count estimate")
     parser.add_argument("--targeted", action="store_true", help="deterministic farthest-point start in angle coordinates (square, triangle) instead of random starts")
     parser.add_argument("--eliminate", action="store_true", help="after a solution, remove interior orbits one by one with warm-start re-solves")
+    parser.add_argument("--big-start-2d", action="store_true", help="square, triangle: one large targeted interior start (about 1.6 times the number of free unknowns), then remove orbits one by one (implies --targeted)")
     parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
     return parser.parse_args(argv)
@@ -1465,9 +1514,10 @@ def main(argv=None):
     global ELIMINATE
     TARGETED_START = args.targeted
     ELIMINATE = args.eliminate
-    global BIG_START
+    global BIG_START, BIG_START_2D
     BIG_START = args.big_start
-    if BIG_START:
+    BIG_START_2D = args.big_start_2d
+    if BIG_START or BIG_START_2D:
         TARGETED_START = True
     facet = args.facet
     if args.family == "recursive":
