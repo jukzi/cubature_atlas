@@ -1,0 +1,30 @@
+{
+ "id": "CA-T2-129-4225-PI-GL",
+ "file": "rules/gauss_legendre/triangle/CA-T2-129-4225-PI-GL.json",
+ "domain": "triangle",
+ "degree": 129,
+ "points": 4225,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "13848482919ad33e",
+ "stored": {
+  "res_bound": 6.358128623488941e-12,
+  "res_ok": true,
+  "margin_exact": 2.838453908592e-07,
+  "minw_exact": 1.0301990223625697e-09,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 8.616025911046149e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 10.69,
+ "ok_stored": true,
+ "ok_exist": true
+}

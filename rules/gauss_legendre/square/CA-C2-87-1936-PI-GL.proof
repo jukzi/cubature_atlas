@@ -1,0 +1,30 @@
+{
+ "id": "CA-C2-87-1936-PI-GL",
+ "file": "rules/gauss_legendre/square/CA-C2-87-1936-PI-GL.json",
+ "domain": "square",
+ "degree": 87,
+ "points": 1936,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "f9713c583df4ed73",
+ "stored": {
+  "res_bound": 6.515133694744527e-13,
+  "res_ok": true,
+  "margin_exact": 0.0014597993632258,
+  "minw_exact": 1.4028057139180264e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 2.2188253463859277e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.74,
+ "ok_stored": true,
+ "ok_exist": true
+}

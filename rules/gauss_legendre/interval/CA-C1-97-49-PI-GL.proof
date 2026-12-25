@@ -1,0 +1,30 @@
+{
+ "id": "CA-C1-97-49-PI-GL",
+ "file": "rules/gauss_legendre/interval/CA-C1-97-49-PI-GL.json",
+ "domain": "interval",
+ "degree": 97,
+ "points": 49,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "d5dace6ffa8256f8",
+ "stored": {
+  "res_bound": 6.186400183430843e-13,
+  "res_ok": true,
+  "margin_exact": 0.0011798493933646,
+  "minw_exact": 0.003027278988922905,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 2.219136153288211e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 3.87,
+ "ok_stored": true,
+ "ok_exist": true
+}

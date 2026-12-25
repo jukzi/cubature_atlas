@@ -1,0 +1,30 @@
+{
+ "id": "CA-C1-23-12-PI-GL",
+ "file": "rules/gauss_legendre/interval/CA-C1-23-12-PI-GL.json",
+ "domain": "interval",
+ "degree": 23,
+ "points": 12,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "92f55fea7a72decd",
+ "stored": {
+  "res_bound": 3.698405118330145e-14,
+  "res_ok": true,
+  "margin_exact": 0.0184393657532808,
+  "minw_exact": 0.04717533638651183,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 2.1999742408315373e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.07,
+ "ok_stored": true,
+ "ok_exist": true
+}
