@@ -903,6 +903,141 @@ def _lm_solve(prob, theta0, max_iter=250, tol=1e-14):
     return theta, float(np.max(np.abs(prob.residual_only(theta))))
 
 
+TARGETED_START = False
+ELIMINATE = False
+BIG_START = False
+
+# orbit-kind counts (axis-like, diag3, diag2, plane0, plane2, gen) of the large interior starts of --big-start
+BIG_START_SHAPES = [(2, 2, 2, 3, 3, 3), (1, 2, 2, 2, 2, 2), (2, 3, 3, 4, 4, 4), (1, 1, 2, 2, 2, 3), (2, 2, 3, 3, 3, 4)]
+
+
+def _logit(x):
+    x = min(max(float(x), 1e-9), 1.0 - 1e-9)
+    return math.log(x / (1.0 - x))
+
+
+def _embed_points(is_box, pts):
+    """Embed points so that Euclidean distance is the distance in angle coordinates."""
+    pts = np.asarray(pts, dtype=float)
+    if is_box:
+        return np.arccos(np.clip(pts, -1.0, 1.0))
+    return np.sqrt(np.clip(pts, 0.0, None))
+
+
+def _candidate_reps(is_box, kind):
+    """Deterministic candidate representatives (box: [0,1]^2 coordinates; simplex: barycentric)."""
+    if is_box:
+        g = 60
+        x = np.cos(0.5 * math.pi * (np.arange(g) + 0.5) / g)
+        if kind == "axis":
+            return [np.array([a, 0.0]) for a in x]
+        if kind == "diag":
+            return [np.array([a, a]) for a in x]
+        return [np.array([x[i], x[j]]) for i in range(g) for j in range(i + 1, g)]
+    if kind == "sym3":
+        g = 200
+        return [np.array([a, a, 1.0 - 2.0 * a]) for a in 0.5 * (np.arange(g) + 0.5) / g
+                if abs(a - 1.0 / 3.0) > 1e-3]
+    g = 90
+    out = []
+    for i in range(1, g):
+        for j in range(1, g - i):
+            k = g - i - j
+            if i > j > k:
+                out.append(np.array([i, j, k], dtype=float) / g)
+    return out
+
+
+def _targeted_theta(prob):
+    """Deterministic start: farthest-point filling in angle coordinates (2D domains only).
+
+    Each free orbit takes the candidate whose images keep the largest distance to all
+    fixed boundary nodes and to the orbits already placed (uniform angle-space spacing).
+    """
+    if prob.dim != 2:
+        return _targeted_theta_sampled(prob)
+    is_box = prob.is_box
+    expand = _expand_box_orbit if is_box else _expand_simplex_orbit
+    placed = [_embed_points(is_box, expand(rep)) for rep, _ in prob.fixed_orbits]
+    theta = np.zeros(prob.n_params)
+    order = sorted(range(prob.n_free), key=lambda i: (prob.free_kinds[i] != "center",
+                                                     prob.free_kinds[i] not in ("axis", "diag", "sym3")))
+    for idx in order:
+        kind = prob.free_kinds[idx]
+        sl = prob.coord_slices[idx]
+        if kind == "center":
+            continue
+        cands = _candidate_reps(is_box, kind)
+        existing = np.vstack(placed) if placed else np.zeros((0, 3 if not is_box else 2))
+        best, best_score = None, -1.0
+        for c in cands:
+            img = _embed_points(is_box, expand(c))
+            score = np.inf
+            if len(img) > 1:
+                dm = np.linalg.norm(img[:, None] - img[None, :], axis=2)
+                score = float(np.min(dm[np.triu_indices(len(img), 1)]))
+            if len(existing):
+                score = min(score, float(np.min(np.linalg.norm(img[:, None] - existing[None, :], axis=2))))
+            if score > best_score + 1e-12:
+                best, best_score = c, score
+        placed.append(_embed_points(is_box, expand(best)))
+        if is_box:
+            theta[sl] = [_logit(v) for v in best[: sl.stop - sl.start]]
+        elif kind == "sym3":
+            theta[sl] = [math.log((1.0 - 2.0 * best[0]) / best[0])]
+        else:
+            theta[sl] = [math.log(best[1] / best[0]), math.log(best[2] / best[0])]
+    theta[:prob.n_orbits] = 1.0
+    return prob.nnls_init_weights(theta)
+
+
+def _targeted_theta_sampled(prob, n_cand=600):
+    """Farthest-point start for 3D domains: candidates are a fixed deterministic sample of the orbit parameters.
+
+    The candidate with the largest minimal distance (angle coordinates) to the fixed boundary nodes and to
+    the orbits placed before is taken; the sample uses a fixed generator, so the start is deterministic.
+    """
+    is_box = prob.is_box
+    rng = np.random.default_rng(12345)
+    placed = []
+    for rep, _ in prob.fixed_orbits:
+        pts = _expand_box_orbit(rep) if is_box else _expand_simplex_orbit(rep)
+        placed.append(_embed_points(is_box, pts))
+    theta = np.zeros(prob.n_params)
+    low = ("axis", "diag3", "diag2", "sym4", "sym6")
+    order = sorted(range(prob.n_free), key=lambda i: (prob.free_kinds[i] != "center",
+                                                     prob.free_kinds[i] not in low,
+                                                     prob.free_kinds[i] in ("gen", "gen24")))
+    for idx in order:
+        kind = prob.free_kinds[idx]
+        sl = prob.coord_slices[idx]
+        n_p = sl.stop - sl.start
+        if kind == "center":
+            continue
+        existing = np.vstack(placed) if placed else np.zeros((0, 3))
+        best, best_score, best_img = None, -1.0, None
+        for _ in range(n_cand):
+            q = rng.normal(0.0, 1.3, size=n_p)
+            if is_box:
+                rep, _m, _j = _box_orbit_rep_and_jac(3, kind, q)
+                img = _embed_points(True, _expand_box_orbit(rep))
+            else:
+                rep, _m, _j = _simplex_orbit_rep_and_jac(3, kind, q)
+                img = _embed_points(False, _expand_simplex_orbit(rep))
+            score = np.inf
+            if len(img) > 1:
+                dm = np.linalg.norm(img[:, None] - img[None, :], axis=2)
+                score = float(np.min(dm[np.triu_indices(len(img), 1)]))
+            if len(existing):
+                score = min(score, float(np.min(np.linalg.norm(img[:, None] - existing[None, :], axis=2))))
+            if score > best_score + 1e-12:
+                best, best_score, best_img = q, score, img
+        placed.append(best_img)
+        theta[sl] = best
+    theta[:prob.n_orbits] = 1.0
+    return prob.nnls_init_weights(theta)
+
+
 def _random_theta(prob, rng):
     """Draw a deterministic seeded initial parameter vector for prob."""
     theta = np.zeros(prob.n_params)
@@ -986,8 +1121,67 @@ def _validate_candidate(domain, degree, nodes, weights, expected_n):
     return True, res
 
 
+def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=8):
+    """Warm-start node removal: drop one interior orbit, re-solve, repeat while it converges."""
+    while prob.n_free > 1:
+        wts = theta[:prob.n_orbits] ** 2
+        free_w = wts[prob.n_fixed:] * prob.free_mults
+        order = [i for i in np.argsort(free_w) if prob.free_kinds[i] != "center"] + \
+                [i for i in np.argsort(free_w) if prob.free_kinds[i] == "center"]
+        done = False
+        for i in order[:max_candidates]:
+            kinds = [k for j, k in enumerate(prob.free_kinds) if j != i]
+            new = CollocatedProblem(domain, degree, fixed_orbits, kinds)
+            if new.n_params < new.m:
+                continue
+            w_old = theta[:prob.n_orbits]
+            w_new = np.delete(w_old, prob.n_fixed + i)
+            parts = [w_new]
+            for j, sl in enumerate(prob.coord_slices):
+                if j != i:
+                    parts.append(theta[sl])
+            theta0 = new.nnls_init_weights(np.concatenate(parts))
+            th, res = _lm_solve(new, theta0)
+            if res > 1e-12:
+                continue
+            nodes, weights = new.expand_rule(th)
+            ok, mono = _validate_candidate(domain, degree, nodes, weights, new.total_nodes)
+            if ok:
+                prob, theta, done = new, th, True
+                break
+        if not done:
+            break
+    nodes, weights = prob.expand_rule(theta)
+    ok, mono = _validate_candidate(domain, degree, nodes, weights, prob.total_nodes)
+    return {"nodes": nodes, "weights": weights, "residual": mono, "free_kinds": prob.free_kinds}
+
+
+def _solve_big_start(domain, degree, fixed_orbits):
+    """Cube: solve with a large interior (many orbits of every kind), then remove orbits one by one.
+
+    The deterministic targeted start is used for each shape in BIG_START_SHAPES; the smallest
+    verified rule after the warm-start elimination is returned.
+    """
+    best = None
+    for a, b, c, d, e, f in BIG_START_SHAPES:
+        kinds = ["center"] + ["axis"] * a + ["diag3"] * b + ["diag2"] * c + ["plane0"] * d + ["plane2"] * e + ["gen"] * f
+        prob = CollocatedProblem(domain, degree, fixed_orbits, kinds)
+        theta, inv_res = _lm_solve(prob, _targeted_theta(prob))
+        if inv_res > 1e-12:
+            continue
+        nodes, weights = prob.expand_rule(theta)
+        if float(np.min(weights)) <= 0.0:
+            continue  # the elimination re-validates every intermediate rule
+        cand = _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=40)
+        if cand["residual"] < RES_ACCEPT and (best is None or len(cand["weights"]) < len(best["weights"])):
+            best = cand
+    return best
+
+
 def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=16, max_structures=400):
     """Search minimal interior orbit structures with fixed boundary orbits for a verified PI rule."""
+    if BIG_START and domain == "cube":
+        return _solve_big_start(domain, degree, fixed_orbits)
     rng = np.random.default_rng(seed)
     dummy = CollocatedProblem(domain, degree, fixed_orbits, [])
     if dummy.fixed_vals.shape[1] > 0:
@@ -1008,8 +1202,12 @@ def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=
         if tried > max_structures:
             break
         n_tries = 1 if prob.n_params == prob.n_orbits else starts
+        if TARGETED_START:
+            n_tries = 1
         for _ in range(n_tries):
-            theta0 = _random_theta(prob, rng)
+            theta0 = _targeted_theta(prob) if TARGETED_START else None
+            if theta0 is None:
+                theta0 = _random_theta(prob, rng)
             theta, inv_res = _lm_solve(prob, theta0)
             if inv_res > 1e-12:
                 continue
@@ -1023,6 +1221,8 @@ def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=
                     "free_kinds": free_kinds,
                 }
                 best_nodes_count = prob.total_nodes
+                if ELIMINATE:
+                    best = _eliminate_orbits(domain, degree, fixed_orbits, prob, theta)
                 break
     return best
 
@@ -1106,6 +1306,12 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
         cmd += " --max-extra %d" % max_extra
     if FAMILY_TAG == "SBR":
         cmd += " --family recursive"
+    if TARGETED_START:
+        cmd += " --targeted"
+    if ELIMINATE:
+        cmd += " --eliminate"
+    if BIG_START:
+        cmd += " --big-start"
     return cmd + " --out results"
 
 
@@ -1225,6 +1431,9 @@ def parse_args(argv=None):
     parser.add_argument("--seed", type=int, default=0, help="random seed for interior orbit search")
     parser.add_argument("--starts", type=int, default=24, help="random starts per interior orbit structure")
     parser.add_argument("--max-extra", type=int, default=16, help="extra interior node cap above parameter-count estimate")
+    parser.add_argument("--targeted", action="store_true", help="deterministic farthest-point start in angle coordinates (square, triangle) instead of random starts")
+    parser.add_argument("--eliminate", action="store_true", help="after a solution, remove interior orbits one by one with warm-start re-solves")
+    parser.add_argument("--big-start", action="store_true", help="cube: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
     return parser.parse_args(argv)
 
@@ -1232,6 +1441,14 @@ def parse_args(argv=None):
 def main(argv=None):
     args = parse_args(argv)
     global FAMILY_ID, FAMILY_TAG
+    global TARGETED_START
+    global ELIMINATE
+    TARGETED_START = args.targeted
+    ELIMINATE = args.eliminate
+    global BIG_START
+    BIG_START = args.big_start
+    if BIG_START:
+        TARGETED_START = True
     facet = args.facet
     if args.family == "recursive":
         FAMILY_ID = "boundary_collocated_recursive"
