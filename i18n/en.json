@@ -255,7 +255,7 @@
   "curve": "Function curve with bars: width = weight, height = function value at the node. The sum of the bar areas is the approximation of the integral.",
   "shiftTxt": "s = x₁+…+x_d + d, d = dimension (boxes);  s = x₁+…+x_d (simplices)",
   "certH": "Proof: rules lie near exact solutions",
-  "certSub": "A rule whose moments are correct to 10<sup>−15</sup> is not yet an exact rule. Every rule of the atlas therefore has an interval proof (Krawczyk test or exact rational moments with interval bounds, every rounding error accounted for, program tools/verify_rigorous.py): it proves mathematically that an exact rule exists within the stated distance and that it has the stated quality (positive weights, nodes inside or outside). The table also shows a numerical Newton–Kantorovich check in floating point with an estimated Lipschitz constant. That check is only an indication, not a proof.",
+  "certSub": "A rule whose moments are correct to 10<sup>−15</sup> is not yet an exact rule. Every rule of the atlas therefore has an interval proof (Krawczyk test or exact rational moments with interval bounds, every rounding error accounted for, program tools/verify_rigorous.py): it proves mathematically that an exact rule exists within the stated distance and that its weights have the stated sign (positive, or some negative). Whether nodes lie inside or outside the domain is not part of the proof: it is checked numerically on the stored nodes, exactly in rational arithmetic with a tolerance of 10<sup>−12</sup>. The table also shows a numerical Newton–Kantorovich check in floating point with an estimated Lipschitz constant. That check is only an indication, not a proof.",
   "certCols": [
     "Degree",
     "Nodes",
@@ -614,5 +614,21 @@
   "ideaLegNewOrb": "new orbit on mirror line or at centre",
   "ideaLegPoIn": "interior nodes of PO rule",
   "ideaLegPoOut": "outer orbit (outside domain)",
-  "ideaLegReIn": "randomly reinserted inside"
+  "ideaLegReIn": "randomly reinserted inside",
+  "workspaceDomains": "Domains",
+  "domainsH": "Integration domains",
+  "domainsIntro": "A cubature rule approximates an integral over a <em>domain</em>. The atlas covers these six domains, sorted by dimension. The pictures show each domain with its coordinate axes and the coordinates of its corners; the domain tabs only carry the name. The links open the domain in the respective tab.",
+  "domDim1D": "One dimension",
+  "domDim2D": "Two dimensions",
+  "domDim3D": "Three dimensions",
+  "domInfo_interval": "The segment from −1 to 1 on the axis x. Nodes are points of this segment.",
+  "domInfo_triangle": "The standard triangle with the corners (0,0), (1,0) and (0,1), area 1/2.",
+  "domInfo_square": "The square [−1,1]² with area 4, the product of two intervals.",
+  "domInfo_tetra": "The standard tetrahedron with the corners (0,0,0), (1,0,0), (0,1,0) and (0,0,1), volume 1/6.",
+  "domInfo_cube": "The cube [−1,1]³ with volume 8, the product of three intervals.",
+  "domInfo_pyramid": "The pyramid over the square |x|, |y| ≤ 1 at z = 0 with the apex (0,0,1), volume 4/3.",
+  "domGoRule": "Rules",
+  "domGoStats": "Overview",
+  "domGoSym": "Symmetries",
+  "domGoIdeas": "Construction"
 }

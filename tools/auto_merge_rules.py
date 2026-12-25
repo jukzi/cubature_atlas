@@ -185,7 +185,7 @@ def file_problems(files, repo=None):
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
     literature = {p.parent.name for p in (root / "rules").glob("*/family.json")
-                  if json.loads(p.read_text(encoding="utf8")).get("role") == "literature"}
+                  if json.loads(p.read_text(encoding="utf8")).get("role") in ("literature", "gauss")}
     problems = []
     new_rules = set()
     modified_rules = {}

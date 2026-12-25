@@ -54,5 +54,5 @@ class PyramidTests(unittest.TestCase):
         X = np.array([[0., 0., .25]])
         proof = verify_rigorous.prove("pyramid", 1, X, np.array([4/3]), X, 0)
         self.assertTrue(proof["proved"])
-        self.assertEqual(proof["quality_proved"], "PI")
+        self.assertEqual(proof["weights_proved"], "P")
         self.assertEqual(proof["mode"], "sym8")

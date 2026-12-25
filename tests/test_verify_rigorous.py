@@ -600,7 +600,7 @@ class NegativeWeightQuality(unittest.TestCase):
         self.assertEqual(res["stored"]["quality_exact"], "NI")
         self.assertFalse(res["exist"]["pos"])
         self.assertTrue(res["exist"]["neg"])
-        self.assertTrue(res["exist"]["inside"])
+        self.assertNotIn("inside", res["exist"])
         self.assertEqual(res["exist"]["quality_proved"], "NI")
 
     def test_square_degree_1_no_rule_is_proven_no(self):
@@ -635,13 +635,11 @@ class NegativeWeightQuality(unittest.TestCase):
         self.assertEqual(res["stored"]["quality_exact"], "NO")
         self.assertFalse(res["exist"]["pos"])
         self.assertTrue(res["exist"]["neg"])
-        self.assertFalse(res["exist"]["inside"])
-        self.assertTrue(res["exist"]["outside"])
         self.assertEqual(res["exist"]["quality_proved"], "NO")
 
     def test_verdict_enforces_neg_and_ni_boundary_tolerance(self):
         base_st = {"res_ok": True, "quality_exact": "NI", "margin_exact": 0.1}
-        base_ex = {"proved": True, "pos": False, "neg": True, "inside": True, "outside": False}
+        base_ex = {"proved": True, "pos": False, "neg": True}
         self.assertEqual(vr.verdict({"quality": "NI", "stored": base_st, "exist": base_ex}), (True, True))
         # Missing rigorous negative-weight enclosure must fail existence verdict.
         self.assertEqual(
@@ -652,17 +650,19 @@ class NegativeWeightQuality(unittest.TestCase):
         st_snap = {"res_ok": True, "quality_exact": "NO", "margin_exact": -1e-15}
         self.assertEqual(vr.verdict({"quality": "NI", "stored": st_snap, "exist": base_ex}), (True, True))
         st_far = {"res_ok": True, "quality_exact": "NO", "margin_exact": -1e-6}
-        self.assertEqual(vr.verdict({"quality": "NI", "stored": st_far, "exist": base_ex}), (False, True))
+        self.assertEqual(vr.verdict({"quality": "NI", "stored": st_far, "exist": base_ex}), (False, False))
         # NO requires both neg and outside.
         st_no = {"res_ok": True, "quality_exact": "NO", "margin_exact": -0.2}
-        ex_no = {"proved": True, "pos": False, "neg": True, "inside": False, "outside": True}
+        ex_no = {"proved": True, "pos": False, "neg": True}
         self.assertEqual(vr.verdict({"quality": "NO", "stored": st_no, "exist": ex_no}), (True, True))
         self.assertEqual(
             vr.verdict({"quality": "NO", "stored": st_no, "exist": dict(ex_no, neg=False)}),
             (True, False),
         )
+        # Node location comes from the numerical check of the stored nodes: a stored NO rule whose nodes are
+        # inside (margin >= -1e-12) is not NO.
         self.assertEqual(
-            vr.verdict({"quality": "NO", "stored": st_no, "exist": dict(ex_no, outside=False)}),
+            vr.verdict({"quality": "NO", "stored": dict(st_no, margin_exact=-1e-15), "exist": ex_no}),
             (True, False),
         )
 
@@ -676,3 +676,24 @@ class NegativeWeightQuality(unittest.TestCase):
         self.assertTrue(res["exist"]["neg"])
         self.assertEqual(res["exist"]["quality_proved"], "NI")
 
+
+class DoubleWordCentreBox(unittest.TestCase):
+    def test_low_part_lowers_the_exact_residual_and_the_box(self):
+        import json
+        path = os.path.join(vr.ROOT, "rules", "diallo_worku_2026", "square", "CA-C2-15-48-PI-DW.json")
+        with open(path, encoding="utf8") as fh:
+            nodes = json.load(fh)["nodes"]
+        X = [p[:2] for p in nodes]
+        W = [p[2] for p in nodes]
+        par, _, _ = vr.sym_param("square", 15, X, W, zero_tol=0.0)
+        exact = vr.exact_integrals("square", par.idx)
+        vr.refine(par, 15, exact)
+        before = float(np.max(np.abs(vr.centre_residual(par, 15, par.u0, exact)[0])))
+        k0 = vr.krawczyk(par, 15, exact)
+        vr.refine_low_box(par, 15, exact)
+        after = float(np.max(np.abs(par.centre_enc[1])))
+        self.assertLess(after, 1e-6 * before)
+        k = vr.krawczyk(par, 15, exact)
+        self.assertTrue(k["proved"])
+        self.assertLess(k["r"], 1e-6 * k0["r"])
+        self.assertTrue(np.all(np.abs(par.u_lo) <= np.spacing(np.abs(par.u0)) + 1e-300))

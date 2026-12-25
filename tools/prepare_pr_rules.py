@@ -7,7 +7,7 @@ Flow for rule files added or modified against --base:
   1. Fast numerical check (tools/build_atlas.py --base <base> --changed --numerical-only).
      Fails immediately if any proposed rule does not satisfy the moment equations numerically or has invalid metadata.
   2. For each changed rule that does not already have a matching valid .proof file (with status "proven" and matching symmetry):
-     - Minimise the L2 norm of its weights (tools/minimize_l2.py --write), unless it is a literature rule, an interval rule, or has negative weights.
+     - Minimise the L2 norm of its weights (tools/minimize_l2.py --write), unless it is a literature or Gauss rule, an interval rule, or has negative weights.
      - Keep the pre-minimisation file if minimisation would change the rule's quality (e.g. pulling a PO rule inside the domain).
   3. Prove all changed rules with interval arithmetic (tools/verify_rigorous.py --strict); write/update .proof files for rules that needed preparation.
   Literature family files are read-only, including their proof files.
@@ -55,6 +55,15 @@ def changed_rule_files(base):
     return sorted(paths)
 
 
+READ_ONLY_ROLES = ("literature", "gauss")
+
+
+def family_id(rule_path):
+    """Directory name of the family of a rule file."""
+    parts = Path(os.path.relpath(rule_path, ROOT)).parts
+    return parts[1] if len(parts) >= 3 and parts[0] == "rules" else None
+
+
 def family_role(rule_path):
     """Return the role of the rule's family from rules/<family>/family.json."""
     rel_parts = Path(os.path.relpath(rule_path, ROOT)).parts
@@ -69,7 +78,7 @@ def family_role(rule_path):
 
 def should_minimize(role, domain, quality, family=None):
     """True if tools/minimize_l2.py should be run on this rule."""
-    if role == "literature":
+    if role in ("literature", "gauss"):
         return False
     if family == "boundary_collocated":
         return False
@@ -136,7 +145,7 @@ def set_proven_status_text(text):
 
 def finalize_rule_metadata(rule_path):
     """Ensure symmetry matches the rule data and status is 'proven' without changing stored numbers."""
-    if family_role(rule_path) == "literature":
+    if family_role(rule_path) in READ_ONLY_ROLES:
         return False
     from set_symmetry import symmetry_text
     text = Path(rule_path).read_text(encoding="utf8")
@@ -228,7 +237,7 @@ def working_tree_rule_updates():
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     for line in mod.splitlines() + new.splitlines():
-        if RULE_OR_PROOF_RE.match(line) and family_role(os.path.join(ROOT, line)) != "literature":
+        if RULE_OR_PROOF_RE.match(line) and family_role(os.path.join(ROOT, line)) not in READ_ONLY_ROLES:
             paths.add(line)
     return sorted(paths)
 
@@ -282,7 +291,7 @@ def main():
         print("Fast numerical check failed; skipping minimisation and interval proofs.", flush=True)
         return rc
 
-    editable = [path for path in needs_prep if family_role(path) != "literature"]
+    editable = [path for path in needs_prep if family_role(path) not in READ_ONLY_ROLES]
 
     # Step 2: minimise newly proposed / modified rules that are not yet proven.
     if editable:
@@ -309,11 +318,20 @@ def main():
         verify_cmd.extend(["--report", args.report])
     if args.summary:
         verify_cmd.extend(["--summary", args.summary])
-    verify_cmd.extend(files)
-    rc = run_step(verify_cmd)
-    if rc != 0:
-        print("Interval proof failed; no files will be committed.", flush=True)
-        return rc
+    # the Gauss product rules have their own, much faster proof (tools/verify_gauss_rules.py); their files are read-only
+    gauss_files = [f for f in files if family_id(f) == "gauss_legendre"]
+    general_files = [f for f in files if f not in gauss_files]
+    if gauss_files:
+        rc = run_step([sys.executable, os.path.join(TOOLS, "verify_gauss_rules.py"), "--strict", "--jobs", str(args.jobs)] + gauss_files)
+        if rc != 0:
+            print("Interval proof of the Gauss rules failed; no files will be committed.", flush=True)
+            return rc
+    if general_files:
+        verify_cmd.extend(general_files)
+        rc = run_step(verify_cmd)
+        if rc != 0:
+            print("Interval proof failed; no files will be committed.", flush=True)
+            return rc
 
     # Step 4: finalise metadata (symmetry and status 'proven') and run the full changed-rule check.
     if needs_prep:

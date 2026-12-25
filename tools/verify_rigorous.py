@@ -6,8 +6,11 @@ Part 1, the stored numbers: every rule file is read with its decimal numbers tak
 Closed Newton-Cotes uses a rational witness on the prescribed grid and exact interval bounds
 for its decimal rounding errors (see newton_cotes_proof).
 Part 2, existence of an exact rule: for other families a Krawczyk test proves that the moment equations have an exact solution
-  in a small box around the stored rule, and that every rule in that box has the stored quality
-  (all nodes inside and / or all weights positive).
+  in a small box around the stored rule, and that every rule in that box has the stored weight signs
+  (all weights positive, or some negative). Where the nodes lie (inside, on the boundary or outside the domain)
+  is NOT part of the proof: it is checked numerically on the stored nodes, in exact rational arithmetic with
+  the tolerance INSIDE_TOL = 1e-12 (the same tolerance as tools/build_atlas.py). A node on the boundary or a
+  few ulp outside therefore never makes a proof fail.
   - Box domains whose rule is symmetric under the full symmetry group (signs and permutations of the
     coordinates) use the symmetry-reduced equations; the proven rule is then symmetric as well.
   - All other rules use the full system in all node coordinates and weights.
@@ -66,6 +69,7 @@ DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyrami
 VOL = {"interval": Fraction(2), "triangle": Fraction(1, 2), "square": Fraction(4), "tetra": Fraction(1, 6), "cube": Fraction(8), "pyramid": Fraction(4, 3)}
 LEGENDRE = {"interval", "square", "cube", "pyramid"}
 RES_TOL = 1e-11
+INSIDE_TOL = 1e-12  # numerical tolerance for the node location of the stored rule (same as tools/build_atlas.py)
 U = 2.0 ** -53
 TINY = 2.0 ** -1000
 # Points per block in the basis enclosure (memory: the temporaries grow with block size x number of basis functions).
@@ -1363,11 +1367,23 @@ class Param:
         return out
 
 
+def pyramid_faces(x, tol):
+    """Horizontal coordinates c of a pyramid node with |1 - z - |x[c]|| <= tol (one: slanted face, two: edge).
+
+    Empty for tol = 0, so only the proof with the nodes placed on the boundary uses it, and for a node on the
+    axis, where the apex z = 1 is already a fixed coordinate."""
+    if tol <= 0:
+        return []
+    top = 1 - Fraction(x[2])
+    return [c for c in (0, 1) if x[c] != 0 and abs(top - abs(Fraction(x[c]))) <= tol]
+
+
 def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
     """All weights and coordinates free, except coordinates that lie exactly on a boundary face.
 
     On the simplex a node with 1 - sum x = 0 (or |1 - sum x| <= zero_tol) keeps that exactly: its largest
-    coordinate becomes 1 minus the others."""
+    coordinate becomes 1 minus the others. On the pyramid a node within zero_tol of a slanted face gets
+    z = 1 - |x| (or 1 - |y|), and on an edge also |y| = |x|."""
     d = DIM[dom]
     u0 = []
     widx = []
@@ -1396,9 +1412,21 @@ def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
         csgn.append(cs)
         cconst.append(cc)
     par = Param(dom, "full", u0, widx, cidx, csgn, cconst, full_indices(d, n))
-    if dom not in LEGENDRE and Xq is not None:
+    if (dom not in LEGENDRE or dom == "pyramid") and Xq is not None:
         drop = []
         for p in range(len(W)):
+            if dom == "pyramid":
+                on = pyramid_faces(X[p], zero_tol)
+                if on:
+                    k = int(par.kidx[p, on[0], 0])
+                    # |x| as const + coef * u[k]; k < 0 if x = +-1 is fixed (then z = 0)
+                    sx = math.copysign(1.0, X[p][on[0]])
+                    # new values: (coordinate, coef of |x|, const)
+                    for c, cf, cst in [(2, -1.0, 1.0)] + [(c, math.copysign(1.0, X[p][c]), 0.0) for c in on[1:]]:
+                        if par.kidx[p, c, 0] >= 0:
+                            drop.append(int(par.kidx[p, c, 0]))
+                        par.set_affine(p, c, [(k, cf * sx)] if k >= 0 else [], cst if k >= 0 else cst + cf)
+                continue
             lam0 = 1 - sum(Xq[p])
             if lam0 == 0 or abs(lam0) <= zero_tol:
                 cm = int(np.argmax(X[p]))
@@ -1454,12 +1482,13 @@ def node_deviation(X, centres, tol):
     return dev
 
 
-def sym_param(dom, n, X, W, tol=1e-9):
-    """Symmetry-reduced parametrisation for box domains.
+def sym_param(dom, n, X, W, tol=1e-9, zero_tol=0.0):
+    """Symmetry-reduced parametrisation for box domains and the pyramid.
 
     The group G is the set of all signed permutations that map the stored rule onto itself.
     Returns (param, deviation, group size) or None if G is trivial; deviation bounds the distance of
-    the stored nodes and weights from the symmetrised rule at u0."""
+    the stored nodes and weights from the symmetrised rule at u0. Pyramid nodes within zero_tol of a slanted
+    face are kept on it (see full_param)."""
     d = DIM[dom]
     keyof = lambda x: tuple(int(round(v / tol)) for v in x)
     where = {}
@@ -1549,7 +1578,13 @@ def sym_param(dom, n, X, W, tol=1e-9):
         u0.append(sum(W[q] for q in orbit) / len(orbit))
         dev = max(dev, max(abs(W[q] - u0[wi]) for q in orbit))
         sym = {}
+        on = pyramid_faces(rep, zero_tol) if dom == "pyramid" else []
+        bound = {find(c)[0] for c in on[1:]} - {find(c)[0] for c in on[:1]}
+        if on:
+            bound.add(find(2)[0])
         for r, mem in roots.items():
+            if r in bound:
+                continue      # a function of |rep[on[0]]|, set below
             vals = [sc * rep[c] for c, sc in mem]
             v = sum(vals) / len(vals)
             if zero[find(r)[0]]:
@@ -1561,6 +1596,14 @@ def sym_param(dom, n, X, W, tol=1e-9):
                 u0.append(v)
             for c, sc in mem:
                 sym[c] = (kind, sc)
+        if on:
+            (kind, val), sc = sym[on[0]]
+            # |x| = sx * x for x = rep[on[0]], so z = 1 - sx * x, and on an edge y = sign(y) * sx * x
+            sx = math.copysign(1.0, rep[on[0]])
+            for c in on[1:]:
+                if find(c)[0] in bound:
+                    sym[c] = ((kind, val), math.copysign(1.0, rep[c]) * sx * sc)
+            sym[2] = (("const", 1.0 - sx * sc * val), 1.0) if kind == "const" else (("top", val), -sx * sc)
         pts = {}
         for g in G:
             pm, sg = g
@@ -1569,6 +1612,8 @@ def sym_param(dom, n, X, W, tol=1e-9):
                 (kind, val), sc = sym[pm[c]]
                 if kind == "const":
                     pt.append(("const", sg[c] * sc * val))
+                elif kind == "top":      # 1 +- u[val]; the pyramid's symmetries leave z unchanged
+                    pt.append(("par", val, sc, 1.0))
                 else:
                     pt.append(("par", val, sg[c] * sc))
             pts[tuple(pt)] = True
@@ -1587,7 +1632,7 @@ def sym_param(dom, n, X, W, tol=1e-9):
                 else:
                     ci.append(e[1])
                     cs.append(e[2])
-                    cc.append(0.0)
+                    cc.append(e[3] if len(e) > 3 else 0.0)
             cidx.append(ci)
             csgn.append(cs)
             cconst.append(cc)
@@ -2026,6 +2071,44 @@ def refine_low(par, n, steps=3):
     # Renormalise: the low part can be as large as the Newton step (1e-12), and the Jacobian enclosure over
     # u0 +- |u_lo| would then be too wide. hi = fl(u0 + u_lo) and lo = u0 + u_lo - hi exactly (two_sum), so the
     # centre is the same dyadic rational and |lo| is below one unit in the last place of hi.
+    hi, lo = two_sum(u, lo)
+    moved = float(up(np.max(np.abs(hi - u)) * (1 + 1e-6) + 1e-300))
+    if moved > PRECOND_SHIFT:
+        par.j_pre = None
+    par.u0 = hi
+    par.u_lo = lo
+    par.centre_enc = (hi.copy(), fm, fr)
+    return moved
+
+
+def refine_low_box(par, n, exact, steps=4):
+    """Double-word centre u0 + u_lo on a box domain (square, cube): chord-Newton steps on a low part u_lo with the
+    exact residual at u0 + u_lo. Not part of the proof; the same as refine_low for the simplex.
+
+    refine() only brings the centre to the nearest floats, where the exact residual is about 1e-16. For a rule with
+    an orbit almost on an axis (an orbit (a, b) with b = 1e-8 almost coincides with the orbit (a, 0)) the Jacobian
+    column of b is proportional to b, the Newton step C F that fixes the smallest Krawczyk box is then much larger
+    than b, and no box passes the test. With the residual at u0 + u_lo at about 1e-30 the box can have a radius far
+    below b. The Jacobian is enclosed over u0 +- (|u_lo| + r) as before; |u_lo| is at most one unit in the last
+    place of u0 (two_sum), so that costs nothing."""
+    u = par.u0
+    Jm, _ = jacobian(par, n, u, np.zeros(len(u)), midpoint_only=True)
+    solve = min_norm_solver(Jm)
+    par.j_pre = Jm
+    del Jm
+    lo = np.zeros(len(u))
+    fm, fr = exact_centre_residual(par, n, u, exact, lo)
+    best = float(np.max(np.abs(fm)))
+    for _ in range(steps):
+        ln = lo - solve(fm)
+        fn, frn = exact_centre_residual(par, n, u, exact, ln)
+        val = float(np.max(np.abs(fn)))
+        if not np.isfinite(val) or val >= best:
+            break
+        lo = ln
+        fm = fn
+        fr = frn
+        best = val
     hi, lo = two_sum(u, lo)
     moved = float(up(np.max(np.abs(hi - u)) * (1 + 1e-6) + 1e-300))
     if moved > PRECOND_SHIFT:
@@ -2648,8 +2731,9 @@ def exact_coords(par, u):
     return cq
 
 
-def exact_centre_residual(par, n, u, exact):
+def exact_centre_residual(par, n, u, exact, ulo=None):
     """Enclosure (mid, rad) of F(u) at the single point u on a box domain, from exact integer arithmetic.
+    With ulo the point is the double-word centre u + ulo (also a dyadic rational).
 
     The floats u are dyadic rationals, so with Q_k = k! P_k (recurrence Q_{k+1} = (2k+1) x Q_k - k^2 Q_{k-1})
     every term w_p Q_a(x_p) Q_b(y_p) ... is an integer over a common power of two. The sum is exact; only the
@@ -2657,7 +2741,8 @@ def exact_centre_residual(par, n, u, exact):
     errors of the basis values (about 1e-14 at high degree), which made the Krawczyk box needlessly large."""
     d = DIM[par.dom]
     npts = par.const.shape[0]
-    wq = [Fraction(float(u[k])) for k in par.widx]
+    uq = [Fraction(float(v)) + (0 if ulo is None else Fraction(float(w))) for v, w in zip(u, u if ulo is None else ulo)]
+    wq = [uq[k] for k in par.widx]
     cq = []
     for p_ in range(npts):
         row = []
@@ -2666,7 +2751,7 @@ def exact_centre_residual(par, n, u, exact):
             for t in range(par.kidx.shape[2]):
                 k = int(par.kidx[p_, c, t])
                 if k >= 0:
-                    v += Fraction(float(par.coef[p_, c, t])) * Fraction(float(u[k]))
+                    v += Fraction(float(par.coef[p_, c, t])) * uq[k]
             row.append(v)
         cq.append(row)
     E = 0
@@ -3288,51 +3373,15 @@ def _krawczyk(par, n, exact, tries):
 
 
 def quality_over_box(par, u0, ru):
-    """Rigorous quality of all rules in the box u0 +- ru: (all weights positive, some weight negative, all nodes inside, some node outside)."""
+    """Rigorous weight signs of all rules in the box u0 +- ru: (all weights positive, some weight negative).
+
+    Where the nodes lie (inside or outside the domain) is not part of the proof; it is checked numerically
+    on the stored nodes (stored_check, INSIDE_TOL)."""
     w0, wr, c0, cr = par.points(u0, ru)
     pos = bool(np.all(dn(w0 - wr) > 0))
     w_hi = np.where(wr > 0, up(w0 + wr), w0)
     neg = bool(np.any(w_hi < 0))
-    # fixed coordinates (radius 0) are exact constants and must not be widened
-    lo = np.where(cr > 0, dn(c0 - cr), c0)
-    hi = np.where(cr > 0, up(c0 + cr), c0)
-    outside = False
-    if par.dom in LEGENDRE:
-        outside = bool(np.any(lo > 1.0) or np.any(hi < -1.0))
-    if par.bary is not None:
-        b = np.array(par.bary, dtype=int)
-        inside = bool(np.all(dn(u0[b] - ru[b]) >= 0.0)) if len(b) else True
-        outside = bool(np.any(up(u0[b] + ru[b]) < 0.0)) if len(b) else False
-    elif par.dom == "pyramid":
-        extent = np.maximum(-lo[:, :2], hi[:, :2]).max(axis=1)
-        nearest = np.maximum(lo[:, :2], -hi[:, :2]).max(axis=1).clip(min=0)
-        inside = bool(np.all(lo[:, 2] >= 0) and np.all(up(extent + hi[:, 2]) <= 1))
-        outside = bool(np.any(hi[:, 2] < 0) or np.any(dn(nearest + lo[:, 2]) > 1))
-    elif par.dom in LEGENDRE:
-        inside = bool(np.all(lo >= -1.0) and np.all(hi <= 1.0))
-    else:
-        inside = True
-        ulo = dn(u0 - ru)
-        uhi = up(u0 + ru)
-        for forms in par.bary_forms():
-            for f, cst in forms:
-                if not f:
-                    ok = cst >= 0
-                else:
-                    v = cst
-                    for k, cf in f.items():
-                        v = float(dn(v + (cf * ulo[k] if cf > 0 else cf * uhi[k])))
-                        v = float(dn(v))
-                    ok = v >= 0
-                if not ok:
-                    inside = False
-                if f or cst < 0:
-                    v = cst
-                    for k, cf in f.items():
-                        v = float(up(v + (cf * uhi[k] if cf > 0 else cf * ulo[k])))
-                    if v < 0:
-                        outside = True
-    return pos, neg, inside, outside
+    return pos, neg
 
 
 # ---------------------------------------------------------------- part 1: stored numbers
@@ -3377,32 +3426,11 @@ def stored_check(dom, n, Xq, Wq):
 # ---------------------------------------------------------------- driver
 
 
-def snap(dom, X, eps=1e-12):
-    """Move coordinates within eps of the boundary onto it; returns the new nodes and the largest move."""
-    out = []
-    moved = 0.0
-    for p in X:
-        q = []
-        for v in p:
-            w = v
-            if dom in LEGENDRE and 1.0 - abs(v) < eps:
-                w = math.copysign(1.0, v)
-            if dom not in LEGENDRE and abs(v) < eps:
-                w = 0.0
-            moved = max(moved, abs(w - v))
-            q.append(w)
-        if dom not in LEGENDRE and abs(1.0 - sum(q)) < eps:
-            # placed on the face sum x = 1 by full_param (largest coordinate = 1 - the others)
-            moved = max(moved, float(up(abs(1.0 - sum(q)) * 2 + 4 * U)))
-        out.append(q)
-    return out, moved
-
-
 def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
     """Existence proof: symmetry-reduced if the rule has symmetries, otherwise in all unknowns."""
     cands = []
     if dom in LEGENDRE:
-        sp = sym_param(dom, n, X, W)
+        sp = sym_param(dom, n, X, W, zero_tol=zero_tol)
     else:
         sp = simplex_sym_param(dom, n, X, W, Xq, zero_tol=zero_tol)
     if sp is not None:
@@ -3474,17 +3502,28 @@ def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
                 par.exact_pair_limit = None
                 par.j_pre = None
                 k = krawczyk(par, n, exact)
+        if (not k["proved"] and "kratio" in k and dom in LEGENDRE and not par.cons and par.mode != "stored"
+                and not pyramid_basis and pairs <= BOX_EXACT_RETRY_PAIRS):
+            # Last resort on square and cube: the same test around a double-word centre (refine_low_box), for rules
+            # whose orbit almost lies on an axis. It runs only after the normal test failed, so no other proof changes.
+            float_centre = (par.u0, par.u_lo, par.centre_enc, shift, par.j_pre)
+            par.exact_pair_limit = BOX_EXACT_RETRY_PAIRS
+            shift = float(up(shift + refine_low_box(par, n, exact)))
+            k2 = krawczyk(par, n, exact)
+            if k2["proved"]:
+                k = k2
+                mode = mode + "+dw-centre"
+            else:
+                par.u0, par.u_lo, par.centre_enc, shift, par.j_pre = float_centre
         k["mode"] = mode
         k["equations"] = M
         k["unknowns"] = q
         if k["proved"]:
-            pos, neg, ins, outs = quality_over_box(par, par.u0, k["ru"])
+            pos, neg = quality_over_box(par, par.u0, k["ru"])
             k["dist"] = float(up(float(np.max(k["ru"])) + dev + shift))
             k["pos"] = pos
             k["neg"] = neg
-            k["inside"] = ins
-            k["outside"] = outs
-            k["quality_proved"] = ("P" if pos else ("N" if neg else "?")) + ("I" if ins else ("O" if outs else "?"))
+            k["weights_proved"] = "P" if pos else ("N" if neg else "?")
             del k["ru"]
             res = k
             break
@@ -3534,7 +3573,15 @@ def newton_cotes_proof(n, Xq, Wq):
     if distance > Fraction(1, 10**48) or quality != exact_quality:
         return stored, dict(proved=False, mode="rational-grid", reason="stored rule differs from fixed grid witness")
     return stored, dict(proved=True, mode="rational-grid", dist=frac_hi(distance),
-                        pos=positive, neg=negative, inside=True, outside=False, quality_proved=exact_quality)
+                        pos=positive, neg=negative, quality_proved=exact_quality)
+
+
+def set_quality_proved(ex, stored):
+    """Quality of a proven rule: the weight signs come from the interval proof, the location of the nodes from
+    the numerical check of the stored nodes (exact rational margin, tolerance INSIDE_TOL). The proof does not
+    show where the nodes of the nearby exact rule lie; a node on the boundary or a few ulp outside is no failure."""
+    if ex.get("proved"):
+        ex["quality_proved"] = ex["weights_proved"] + ("I" if stored["margin_exact"] >= -INSIDE_TOL else "O")
 
 
 def check_rule(path):
@@ -3556,32 +3603,8 @@ def check_rule(path):
     W = [float(v) for v in Wq]
     q = r.get("quality") or ""
 
-    def snapped_proof():
-        # nodes within 1e-12 of the boundary placed exactly on the boundary
-        Xs, moved = snap(dom, X)
-        if moved <= 0:
-            return None
-        Xsq = [[Fraction(v) for v in p] for p in Xs]
-        res2 = prove(dom, n, Xs, W, Xsq, 1e-12)
-        if res2.get("proved") and res2.get("inside"):
-            res2["dist"] = float(up(res2["dist"] + moved))
-            res2["snapped"] = moved
-            return res2
-        return None
-
-    res = None
-    tried_snap = False
-    if q[1:] == "I" and out["stored"]["margin_exact"] < 0:
-        # A stored node lies outside (by rounding, within 1e-12): the box around the stored numbers cannot be
-        # proven inside, so the proof with the nodes on the boundary comes first instead of second.
-        tried_snap = True
-        res = snapped_proof()
-    if res is None:
-        res = prove(dom, n, X, W, Xq, 0.0)
-        if res.get("proved") and q[1:] == "I" and not res.get("inside") and not tried_snap:
-            res2 = snapped_proof()
-            if res2 is not None:
-                res = res2
+    res = prove(dom, n, X, W, Xq, 0.0)
+    set_quality_proved(res, out["stored"])
     out["exist"] = res
     if dom == "pyramid" and verdict(out) == (True, False):
         # A tensor Legendre Jacobian on the enclosing box becomes ill-conditioned
@@ -3589,6 +3612,7 @@ def check_rule(path):
         # the pyramid measure, keeping the original result if no strict gain.
         try:
             alt = prove(dom, n, X, W, Xq, 0.0, pyramid_basis=True)
+            set_quality_proved(alt, out["stored"])
             if alt.get("proved"):
                 out["exist"] = alt
                 if verdict(out) == (True, True):
@@ -3612,15 +3636,15 @@ def verdict(res):
     q = res["quality"] or ""
     ok1 = st["res_ok"] and (
         st["quality_exact"] == q
-        or (len(q) == 2 and q[1] == "I" and st["quality_exact"] == q[0] + "O" and st["margin_exact"] >= -1e-12)
+        or (len(q) == 2 and q[1] == "I" and st["quality_exact"] == q[0] + "O" and st["margin_exact"] >= -INSIDE_TOL)
     )
     ex = res["exist"]
     ok2 = (
         bool(ex.get("proved"))
         and (q[:1] != "P" or ex.get("pos"))
         and (q[:1] != "N" or ex.get("neg"))
-        and (q[1:] != "I" or ex.get("inside"))
-        and (q[1:] != "O" or ex.get("outside"))
+        and (q[1:] != "I" or st["margin_exact"] >= -INSIDE_TOL)
+        and (q[1:] != "O" or st["margin_exact"] < -INSIDE_TOL)
     )
     return ok1, ok2
 
@@ -3693,6 +3717,7 @@ def main():
     ap.add_argument("--update", action="store_true", help="like --save, but only for rules whose result changed (a different file hash or verdict); run times and last digits of distances do not count")
     ap.add_argument("--fail-fast", action="store_true", help="stop at the first rule that fails (stored numbers bad, or with --strict not proven); rules are checked in order of increasing number of nodes")
     ap.add_argument("--jobs", type=int, default=1, help="worker processes for exact sums, factor tables and tetrahedral enclosures; 0 = all cores")
+    ap.add_argument("--shard", help="I/N: check only every N-th rule file (after sorting by size), starting with number I (0 <= I < N), so that a full run can be split over several jobs")
     ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     args = ap.parse_args()
     global JOBS
@@ -3706,6 +3731,11 @@ def main():
     else:
         files = all_rule_files()
     files = smallest_first(files)
+    if args.shard:
+        i, n_shards = (int(t) for t in args.shard.split("/"))
+        if not 0 <= i < n_shards:
+            ap.error("--shard I/N needs 0 <= I < N")
+        files = files[i::n_shards]
     results = []
     bad1 = 0
     bad2 = 0
