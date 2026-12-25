@@ -96,7 +96,7 @@ assert.deepStrictEqual(st.pair,['sym','lit']);
 const fs=require('fs'), assert=require('assert');
 const html=fs.readFileSync('site_template/index.html','utf8');
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-const DOM={interval:{dim:1},square:{dim:2}};
+const DOM={interval:{dim:1},square:{dim:2}}, GL={};
 const grc={}, EXMX=()=>3, isBox=()=>true, fdef=()=>x=>1+x[0]*x[0];
 const st={src:'nc'}, normSrc=()=>st.src;
 const ruleFor=(d,n,k)=>k==='gauss'?gaussRule(d,n):{pts:[[0,1e12]]};
@@ -577,7 +577,7 @@ if (api.histSel([l, l, 1e-3])) throw new Error("both selections combine");
 const fs=require('fs'), assert=require('assert');
 const html=fs.readFileSync('site_template/index.html','utf8');
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-const DOM={pyramid:{dim:3},cube:{dim:3,box:true}}, grc={}, st={trig:true};
+const GL={}, DOM={pyramid:{dim:3},cube:{dim:3,box:true}}, grc={}, st={trig:true};
 eval(section('function gaussRule(', 'var irc='));
 eval(section('var glc={};', 'var gaussNoiseCache='));
 eval(section('var HPI=Math.PI/2;', 'function drawTrigTag('));
@@ -604,16 +604,22 @@ for(const p of pts){
 const fs=require('fs');
 const html=fs.readFileSync('site_template/index.html','utf8');
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+let GL={};
 const DOM={interval:{dim:1},square:{dim:2},triangle:{dim:2}}, isBox=d=>d!=='triangle', grc={};
 eval(section('function gaussRule(', 'var irc='));
 eval(section('var glc={};', 'var gaussNoiseCache='));
 const out={jacobi:{}};
 for(const [dom,m] of JSON.parse(process.argv[1]))out[dom+m]=gaussRule(dom,2*m-1).pts;
+// with the stored rules of the interval, as on the page
+GL=JSON.parse(fs.readFileSync(0,'utf8')); glc={}; gjc={};
+for(const k in grc)delete grc[k];
+out.stored=gaussRule('interval',201).pts;
 for(const m of [1,2,30,76,384])for(const a of [1,2])out.jacobi[a+'|'+m]=gaussJacobi(m,a);
 process.stdout.write(JSON.stringify(out));
 """
         cases = [(dom, m) for dom, top in (("interval", 101), ("square", 76), ("triangle", 76)) for m in (1, 2, 3, 40, top)]
-        proc = subprocess.run(["node", "-e", script, json.dumps(cases)], cwd=ROOT, check=True, capture_output=True, text=True)
+        proc = subprocess.run(["node", "-e", script, json.dumps(cases)], cwd=ROOT, check=True, capture_output=True, text=True,
+                              input=json.dumps(build_atlas.stored_legendre()))
         got = json.loads(proc.stdout)
         for dom, m in cases:
             with self.subTest(domain=dom, m=m):
@@ -623,6 +629,8 @@ process.stdout.write(JSON.stringify(out));
                 have = np.array(got[dom + str(m)])
                 order = lambda p: p[np.lexsort(np.round(p[:, :-1], 11).T)]
                 np.testing.assert_allclose(order(have), order(want), rtol=0, atol=2e-15)
+        with open(os.path.join(ROOT, "rules", "gauss_legendre", "interval", "CA-C1-201-101-PI-GL.json"), encoding="utf8") as fh:
+            np.testing.assert_allclose(got["stored"], json.load(fh)["nodes"], rtol=0, atol=1e-100)
         for key, (x, w) in got["jacobi"].items():
             a, m = map(int, key.split("|"))
             with self.subTest(a=a, m=m):
@@ -642,12 +650,13 @@ eval(html.match(/^function symN.*$/m)[0]);
 eval(section("var FORMULA=", 'function seriesOf('));
 const shown=(k,d)=>[1,2,3,4,5].filter(n=>inRepo(k,d,n));
 assert.deepStrictEqual(shown('gauss','interval'),[1,2,3]);
-assert.deepStrictEqual(shown('gauss','square'),[1]);
-assert.deepStrictEqual(shown('gauss','cube'),[]);
+// the products of all domains are built from the stored rules of the interval
+assert.deepStrictEqual(shown('gauss','square'),[1,2,3]);
+assert.deepStrictEqual(shown('gauss','cube'),[1,2,3]);
 assert.deepStrictEqual(shown('cc','interval'),[1,2,3]);
 assert.deepStrictEqual(shown('lob','interval'),[]);
 assert.deepStrictEqual(shown('nc','interval'),[1]);
-assert(!hasStored('gauss','cube') && !hasStored('lob','interval') && hasStored('found','cube'));
+assert(hasStored('gauss','cube') && !hasStored('lob','interval') && hasStored('found','cube'));
 assert(inRepo('found','cube',5));
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)

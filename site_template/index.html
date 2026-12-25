@@ -975,7 +975,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 (function(){
 'use strict';
 var ATLAS=/*__ATLAS__*/null;
-var MAXN=ATLAS.maxn,STORED=ATLAS.stored,PIRAW={},PORAW={},DATA={},CERT={},LIT={},OUT={},OUTR={},OUTC={},FAMX=[],ATLAS_SRCN={},ATLAS_SRCREF={};
+var MAXN=ATLAS.maxn,STORED=ATLAS.stored,GL=ATLAS.gl,PIRAW={},PORAW={},DATA={},CERT={},LIT={},OUT={},OUTR={},OUTC={},FAMX=[],ATLAS_SRCN={},ATLAS_SRCREF={};
 var PTS_BASE=ATLAS.links&&ATLAS.links.ptsBase?new URL(ATLAS.links.ptsBase,document.baseURI).href:null;
 var PTS_HASH=ATLAS.ptsHash||{},PTS_ST={};
 /* Data loader: every rule comes from rules/<family>/<domain>/<id>.json (see tools/build_atlas.py).
@@ -1197,11 +1197,12 @@ function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));re
 function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 function foundN(dom,n){var r=DATA[dom][n];return r?r.n:null;}
 function colsOf(dom){return DOM[dom].cols;}
-/* Formula rules (Gauss, Lobatto, Clenshaw-Curtis, equidistant) are computed in the browser, but only rules stored in the repository are shown. */
+/* Formula rules (Gauss, Lobatto, Clenshaw-Curtis, equidistant) are computed in the browser, but only rules stored in the repository are shown.
+   The Gauss product of every domain is built from the stored rules of the interval, so it needs only those. */
 var FORMULA=['gauss','lob','cc','nc'];
 function formulaDeg(k,n){var N=symN(n);return k==='gauss'?2*Math.ceil((n+1)/2)-1:k==='lob'?2*Math.max(2,Math.ceil((n+3)/2))-3:N===2?1:N;}
-function hasStored(k,dom){return FORMULA.indexOf(k)<0||!!(STORED[k]&&STORED[k][dom]);}
-function inRepo(k,dom,n){return FORMULA.indexOf(k)<0||(hasStored(k,dom)&&STORED[k][dom].indexOf(formulaDeg(k,n))>=0);}
+function hasStored(k,dom){if(k==='gauss')dom='interval';return FORMULA.indexOf(k)<0||!!(STORED[k]&&STORED[k][dom]);}
+function inRepo(k,dom,n){if(k==='gauss')dom='interval';return FORMULA.indexOf(k)<0||(hasStored(k,dom)&&STORED[k][dom].indexOf(formulaDeg(k,n))>=0);}
 function seriesOf(dom,k){var d=DOM[dom],out=[];for(var n=1;n<=MX(dom);n++){var v;
   if(!inRepo(k,dom,n)){out.push(null);continue;}
   if(k==='lob')v=Math.max(2,Math.ceil((n+3)/2));else if(k==='cc'||k==='nc')v=symN(n);else if(isF(k)){var fr=famRule(k,dom,n);v=fr?fr.n:null;}else if(k==='found')v=foundN(dom,n);else if(k==='abz'||k==='low'||k==='gauss')v=d[k][n-1];
@@ -4581,7 +4582,7 @@ function exactValue(dom,k){var key=dom+'|'+k;if(refCache[key])return refCache[ke
   if(a!=null)v={val:a,src:'A'};else{var dim=DOM[dom].dim;v={val:refIntegral(dom,fdef(dom,k),dim===3?70:(dim===2?200:400)),src:'R'};}
   refCache[key]=v;return v;}
 function poRule(dom,n){return (OUTR[dom]&&OUTR[dom][n])||null;}
-function normSrc(){var dm=DOM[st.dom].dim;if(isF(st.src)&&!famHas(st.src,st.dom))st.src=dm===1?'gauss':'found';if(st.src==='out'&&!OUT[st.dom])st.src='found';if(dm===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(dm>1&&D1SRC.indexOf(st.src)>=0)st.src='found';if(dm>1&&!hasStored(st.src,st.dom))st.src='found';return st.src;}
+function normSrc(){var dm=DOM[st.dom].dim;if(isF(st.src)&&!famHas(st.src,st.dom))st.src=dm===1?'gauss':'found';if(st.src==='out'&&!OUT[st.dom])st.src='found';if(dm===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(dm>1&&D1SRC.indexOf(st.src)>=0)st.src='found';if(dm>1&&!hasStored(st.src,st.dom))st.src='found';if(st.dom==='pyramid'&&st.src==='found'&&!DATA.pyramid[st.n]&&inRepo('gauss','pyramid',st.n))st.src='gauss';return st.src;}
 function ruleFor(dom,n,src){var dm=DOM[dom].dim;if(isF(src))return famRule(src,dom,n);if(dm===1&&D1SRC.indexOf(src)>=0)return n>INTERP_MAXDEG||!inRepo(src,dom,n)?null:interpRule(src,n);if(src==='out')return OUT[dom]?poRule(dom,n):null;if(src==='lit')return litShown(dom,n);if(src==='gauss')return inRepo('gauss',dom,n)?gaussRule(dom,n):null;return DATA[dom][n];}
 function srcLabel(src,dom){if(isF(src))return famShort(src);return t(src==='out'?'srcOutB':src==='found'?'srcFound':(src==='lit'?'srcLitB':(src==='gauss'?(DOM[dom].dim===1?'srcGaussL':'srcGaussB'):(src==='lob'?'srcLobB':(src==='cc'?'srcCcB':'srcNcB')))));}
 function figTitles(){try{var d=DOM[st.dom],s=normSrc(),sl=srcLabel(s,st.dom),nm=t(fnLabelKey(st.fn,st.dom)),nn='n = '+st.n,set=function(k,x){var e=document.querySelector('[data-i='+k+']');if(e)e.textContent=t(k)+' '+x;};
@@ -4612,9 +4613,13 @@ function glP(m,s){
   for(j=1;j<m;j++){d=(j*d-(2*j+1)*s*p)/(j+1);p+=d;}
   return [p,m*(s*p-d)/(s*(2-s))];}
 function glNodes(m){
-  /* Gauss-Legendre nodes and weights on [-1,1] (Newton on P_m), descending; the lower half is mirrored. */
+  /* Gauss-Legendre nodes and weights on [-1,1] in descending order: the stored rule of the interval, otherwise
+     (only for internal reference values) Newton on P_m. The lower half is mirrored. */
   if(glc[m])return glc[m];
   var x=[],w=[],i,k;
+  if(GL[m]){
+    GL[m][0].forEach(function(z,i){x[i]=z;x[m-1-i]=z?-z:0;w[i]=w[m-1-i]=GL[m][1][i];});
+    return glc[m]={x:x,w:w};}
   for(i=0;2*i<m;i++){
     var mid=2*i+1===m,h=Math.sin(Math.PI*(i+.75)/(2*m+1)),s=mid?1:2*h*h,pl;
     for(k=0;k<10&&!mid;k++){

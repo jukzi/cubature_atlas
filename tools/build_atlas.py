@@ -210,6 +210,21 @@ def stored_formula_degrees(fams):
     return {key: {d: sorted(v) for d, v in doms.items()} for key, doms in out.items()}
 
 
+def stored_legendre():
+    """{m: [nodes, weights]} of the stored Gauss-Legendre rules of the interval, only the nodes x >= 0 in descending
+    order (the rules are symmetric).  The page builds the Gauss products of all domains from them."""
+    out = {}
+    for path in glob.glob(os.path.join(RULES, "gauss_legendre", "interval", "*.json")):
+        with open(path, encoding="utf8") as fh:
+            # the middle node is stored as a tiny number such as 1e-187
+            rows = [[0.0 if abs(x) < 1e-100 else x, w] for x, w in json.load(fh)["nodes"]]
+        if any(a[0] != -b[0] or a[1] != b[1] for a, b in zip(rows, reversed(rows))):
+            raise ValueError("%s: not symmetric" % rel(path))
+        half = rows[len(rows) // 2:][::-1]
+        out[len(rows)] = [[x for x, _ in half], [w for _, w in half]]
+    return dict(sorted(out.items()))
+
+
 # ---------------------------------------------------------------- loading and checking
 
 def load_json(path):
@@ -760,6 +775,7 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
         "docStale": stale_doc,
         "refs": refs,
         "stored": stored or {},
+        "gl": stored_legendre(),
         "litcounts": lc,
         "links": links,
         "families": out_f,
