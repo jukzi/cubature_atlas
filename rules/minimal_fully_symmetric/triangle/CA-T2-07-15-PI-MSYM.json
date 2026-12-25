@@ -1,0 +1,97 @@
+{
+ "id": "CA-T2-07-15-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 7,
+ "points": 15,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "method": "carried over unchanged from CA-T2-07-15-PI-SYM (already minimal; the generic full-symmetry solver finds no smaller fully symmetric rule). Reziproke Momentenleiter. Full symmetry, 5 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder with degree weights 1/max(1,p-k) through degree 7.",
+ "reproduce": {
+  "script": "code/moment_ladder.py",
+  "seed": null,
+  "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 5 --degree 7 --out results --reciprocal"
+ },
+ "residual_reported": 5.551115123125783e-17,
+ "nodes": [
+  [
+   0.049596643855543715,
+   0.049596643855543715,
+   0.015034292558791023
+  ],
+  [
+   0.9008067122889125,
+   0.049596643855543715,
+   0.015034292558791023
+  ],
+  [
+   0.049596643855543715,
+   0.9008067122889125,
+   0.015034292558791023
+  ],
+  [
+   0.04824658822229416,
+   0.2284636638958157,
+   0.02737658926849741
+  ],
+  [
+   0.2284636638958157,
+   0.04824658822229416,
+   0.02737658926849741
+  ],
+  [
+   0.7232897478818902,
+   0.2284636638958157,
+   0.02737658926849741
+  ],
+  [
+   0.7232897478818902,
+   0.04824658822229416,
+   0.02737658926849741
+  ],
+  [
+   0.2284636638958157,
+   0.7232897478818902,
+   0.02737658926849741
+  ],
+  [
+   0.04824658822229416,
+   0.7232897478818902,
+   0.02737658926849741
+  ],
+  [
+   0.051640025085223806,
+   0.4741799874573881,
+   0.03340019858451765
+  ],
+  [
+   0.4741799874573881,
+   0.051640025085223806,
+   0.03340019858451765
+  ],
+  [
+   0.4741799874573881,
+   0.4741799874573881,
+   0.03340019858451765
+  ],
+  [
+   0.24222077522056074,
+   0.24222077522056074,
+   0.06347899698636318
+  ],
+  [
+   0.5155584495588785,
+   0.24222077522056074,
+   0.06347899698636318
+  ],
+  [
+   0.24222077522056074,
+   0.5155584495588785,
+   0.06347899698636318
+  ]
+ ]
+}

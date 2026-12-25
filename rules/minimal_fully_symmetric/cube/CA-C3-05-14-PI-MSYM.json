@@ -1,0 +1,106 @@
+{
+ "id": "CA-C3-05-14-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 5,
+ "points": 14,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Generic deterministic equilibrium-start solver (domain=cube, dim=3, symmetry=full) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; stage V first: variable projection (weights by linear least squares, LM on the nodes only) Generic solver run with full symmetry for a degree without a minimal fully symmetric rule.",
+ "author": "Antigravity (AI-assisted)",
+ "reproduce": {
+  "script": "code/cubature_generic.py",
+  "seed": null,
+  "command": "python code/cubature_generic.py --dim 3 --degree 5 --domain cube --symmetry full --weights varpro"
+ },
+ "status": "numerical",
+ "residual_reported": 2.220446049250313e-16,
+ "nodes": [
+  [
+   0.7587869106393281,
+   -0.7587869106393281,
+   -0.7587869106393281,
+   0.33518005540166207
+  ],
+  [
+   0.7587869106393281,
+   -0.7587869106393281,
+   0.7587869106393281,
+   0.33518005540166207
+  ],
+  [
+   0.7587869106393281,
+   0.7587869106393281,
+   -0.7587869106393281,
+   0.33518005540166207
+  ],
+  [
+   0.7587869106393281,
+   0.7587869106393281,
+   0.7587869106393281,
+   0.33518005540166207
+  ],
+  [
+   -0.7587869106393281,
+   -0.7587869106393281,
+   -0.7587869106393281,
+   0.33518005540166207
+  ],
+  [
+   -0.7587869106393281,
+   -0.7587869106393281,
+   0.7587869106393281,
+   0.33518005540166207
+  ],
+  [
+   -0.7587869106393281,
+   0.7587869106393281,
+   -0.7587869106393281,
+   0.33518005540166207
+  ],
+  [
+   -0.7587869106393281,
+   0.7587869106393281,
+   0.7587869106393281,
+   0.33518005540166207
+  ],
+  [
+   -0.7958224257542215,
+   0.0,
+   0.0,
+   0.8864265927977841
+  ],
+  [
+   0.7958224257542215,
+   0.0,
+   0.0,
+   0.8864265927977841
+  ],
+  [
+   0.0,
+   -0.7958224257542215,
+   0.0,
+   0.8864265927977841
+  ],
+  [
+   0.0,
+   0.7958224257542215,
+   0.0,
+   0.8864265927977841
+  ],
+  [
+   0.0,
+   0.0,
+   -0.7958224257542215,
+   0.8864265927977841
+  ],
+  [
+   0.0,
+   0.0,
+   0.7958224257542215,
+   0.8864265927977841
+  ]
+ ]
+}
