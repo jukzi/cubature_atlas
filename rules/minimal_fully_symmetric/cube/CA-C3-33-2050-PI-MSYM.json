@@ -15,7 +15,7 @@
   "seed": null,
   "command": "python code/cubature_generic.py --dim 3 --degree 33 --domain cube --symmetry full --points 2050 --weights varpro"
  },
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 1.1102230246251565e-16,
  "nodes": [
   [
