@@ -98,6 +98,23 @@ class PyramidElimination(unittest.TestCase):
             self.assertLess(len(W), load_rule(start)["points"])
             self.assertLess(build_atlas.moment_residual("pyramid", 5, X, W), 1e-13)
 
+    def test_collapsed_orbit_moves_onto_the_axis(self):
+        """An orbit very close to the axis is replaced by one axis node at almost no cost."""
+        start = load_rule(sorted((ROOT / "rules/diallo_worku_2026/pyramid").glob("CA-P3-07-*.json"))[0])
+        for group in ("C4v", "C4"):
+            r = pe.from_nodes([list(x) + [w] for x, w in zip(start["nodes"], start["weights"])], group)
+            o = r.typ.index("C")
+            r.typ[o] = "A" if group == "C4v" else "G"
+            r.X[o, 0] = 1e-9
+            r.w[o] /= 4
+            solver = pe.Solver(5, group, 1e-7)
+            best = min(solver.candidates(r, "axis")[0], key=lambda c: c[0])
+            self.assertEqual((best[1], best[3], best[4]), (3, o, "C"))
+            self.assertLess(best[0], 1e-6)
+            q, val = solver.solve(pe.demote(r, o, "C"), 40)
+            self.assertLess(val, 1e-13)
+            self.assertEqual(q.points(), start["points"])
+
 
 if __name__ == "__main__":
     unittest.main()

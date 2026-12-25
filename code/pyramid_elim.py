@@ -20,7 +20,9 @@ Method
     inside, so neither a penalty nor a map with a flat boundary is needed.
   - Choice of the orbit: at an exact rule the shortest scaled null-space step that brings a weight to 0 has the length
     1/sqrt(P_oo), P the null-space projector. The same formula gives the cost of moving an orbit onto a mirror plane
-    (8 -> 4 nodes) or onto the axis (-> 1 node), which costs fewer unknowns per removed node.
+    (8 -> 4 nodes) or, with --moves axis, onto the axis (-> 1 node), which costs fewer unknowns per removed node.
+    Without the axis moves whole orbits can collapse onto the axis: the rule then has coinciding nodes and a nearly
+    singular Jacobian, and its interval proof fails.
   - After the step the orbit is deleted (or replaced) and the equations are solved again. If the best candidates fail,
     a random null-space move of the current rule gives a new start (--kicks).
 """
@@ -37,6 +39,7 @@ for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
 
 import numpy as np
 from scipy.linalg import LinAlgError, cho_factor, cho_solve
+from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -323,9 +326,17 @@ class Solver:
         fun = []
         for o, t in enumerate(r.typ):
             fun.append((o, None, {at[o, 3]: D[at[o, 3]]}, -r.w[o], size[t]))
-            if t != "G" or not moves or r.group != "C4v":
-                continue
             u, v = r.X[o, 0], r.X[o, 1]
+            if moves == "axis" and t != "C":
+                rho = max(math.hypot(u, v), 1e-300)
+                pull = {at[o, c]: D[at[o, c]] * x / rho for c, x in ((0, u), (1, v)) if (o, c) in at}
+                # on the diagonal the step in u moves v too, so u alone is the whole distance
+                far = u if t == "D" else rho
+                if t == "D":
+                    pull = {at[o, 0]: D[at[o, 0]]}
+                fun.append((o, "C", pull, -far, size[t] - 1))
+            if t != "G" or moves == "delete" or r.group != "C4v":
+                continue
             pu, pv = at[o, 0], at[o, 1]
             small, big = (pu, pv) if abs(u) < abs(v) else (pv, pu)
             val = min((u, v), key=abs)
@@ -359,7 +370,9 @@ class Solver:
 def demote(r, o, new):
     q = r.copy()
     u, v, z = q.X[o]
-    if new == "A":
+    if new == "C":
+        q.X[o] = (0.0, 0.0, z)
+    elif new == "A":
         q.X[o] = (max(abs(u), abs(v)), 0.0, z)
     else:
         a = (abs(u) + abs(v)) / 2
@@ -385,7 +398,7 @@ def eliminate(start, solver, args, rng, log, save):
         n0 = r.points()
         dof = len(r.layout())
         surplus = dof - solver.M
-        cand, orb, co, D, joint = solver.candidates(r, args.moves == "all")
+        cand, orb, co, D, joint = solver.candidates(r, args.moves)
         order = []
         for p, (cost, gain, lost, o, new, step) in enumerate(cand):
             if surplus - lost < args.min_surplus:
@@ -459,6 +472,9 @@ def make_rule(r, args, command, start):
     X, W = A[:, :3], A[:, 3]
     res = build_atlas.moment_residual("pyramid", args.degree, X, W)
     marg = float(build_atlas.margin("pyramid", X))
+    gap = float(cKDTree(X).query(X, k=2)[0][:, 1].min()) if len(X) > 1 else 1.0
+    if gap < 1e-5:
+        print("warning: two nodes are only %.1e apart; continue with --moves axis" % gap, flush=True)
     if res > 1e-12 or marg <= 0 or W.min() <= 0:
         raise ValueError("not a PI rule: residual %.1e, margin %.1e, smallest weight %.1e" % (res, marg, W.min()))
     fam, tag = FAMILY[args.group]
@@ -480,7 +496,8 @@ def main(argv=None):
     ap.add_argument("--group", choices=sorted(SIZE), default="C4v")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--moves", choices=("delete", "all"), default="all")
+    ap.add_argument("--moves", choices=("delete", "all", "axis"), default="all",
+                    help="delete: whole orbits only; all: also onto a mirror plane; axis: also onto the axis (best)")
     ap.add_argument("--tries", type=int, default=12, help="candidates per step")
     ap.add_argument("--steps", type=int, default=80, help="iterations per solve")
     ap.add_argument("--kicks", type=int, default=3, help="random null-space restarts without progress")
