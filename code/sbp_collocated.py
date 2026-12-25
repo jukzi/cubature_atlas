@@ -1039,6 +1039,10 @@ def find_compact_tetra_face_rule(face_degree, facet_kind, seed=0, starts=24):
         if sol is None:
             fixed_edge = build_triangle_boundary_orbits(face_degree, "sbp-lgl")
             sol = solve_collocated("triangle", face_degree, fixed_edge, seed=seed + 17, starts=starts, max_extra=18)
+    elif facet_kind == "recursive":
+        # the face is itself a boundary-collocated triangle rule (its edges are SBP-LGL nodes)
+        fixed_edge = build_triangle_boundary_orbits(face_degree, "sbp-lgl")
+        sol = solve_collocated("triangle", face_degree, fixed_edge, seed=seed, starts=starts, max_extra=18)
     else:
         fixed_edge = build_triangle_boundary_orbits(face_degree, "sbp-lg")
         sol = solve_collocated("triangle", face_degree, fixed_edge, seed=seed, starts=starts, max_extra=18)
@@ -1149,7 +1153,7 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             method = "%dx%dx%d tensor-product Gauss-Lobatto rule on [-1, 1]^3" % (m, m, m)
             cmd = "python %s cube --degree %d --tensor --out results" % (SCRIPT_REL, degree)
             return build_rule_record(domain, degree, pts, wts, method, None, cmd)
-        if facet == "face":
+        if facet in ("face", "recursive"):
             face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts, max_extra=max_extra)
             fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_rec["nodes"])
         else:
@@ -1206,7 +1210,7 @@ def parse_args(argv=None):
     parser.add_argument(
         "--facet",
         default=None,
-        choices=("lgl", "lg", "sbp-lgl", "sbp-lg", "face"),
+        choices=("lgl", "lg", "sbp-lgl", "sbp-lg", "face", "recursive"),
         help="boundary facet node configuration",
     )
     parser.add_argument("--tensor", action="store_true", help="construct tensor-product Gauss-Lobatto rule on square/cube")
