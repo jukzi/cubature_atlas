@@ -617,7 +617,7 @@
   "ideaLegReIn": "randomly reinserted inside",
   "workspaceDomains": "Domains",
   "domainsH": "Integration domains",
-  "domainsIntro": "A cubature rule approximates an integral over a <em>domain</em>. The atlas covers these seven domains, sorted by dimension. The pictures show each domain with its coordinate axes and the coordinates of its corners; the domain tabs of the other tabs only carry the name. The links open the domain in the respective tab.",
+  "domainsIntro": "A cubature rule approximates an integral over a <em>domain</em>. The atlas covers these seven domains, sorted by dimension. The pictures show each domain with its coordinate axes and the coordinates of its corners; the domain tabs only carry the name. The links open the domain in the respective tab.",
   "domDim1D": "One dimension",
   "domDim2D": "Two dimensions",
   "domDim3D": "Three dimensions",
