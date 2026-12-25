@@ -21,6 +21,8 @@ Basis: on boxes products of Legendre polynomials P_k(x_c); on the simplex the or
 for the existence proof (the Legendre products in t = 2x - 1 are far too ill-conditioned there) and the
 Legendre products for the residual of the stored numbers. Pyramid existence proofs can retry with a
 Jacobi basis orthogonal on the pyramid itself, without changing the stored-number check.
+If that fails too, the test is repeated around a double-word centre with the residual summed exactly in integers
+(exact_centre_residual_pyramid), which proves pyramid rules whose Newton step at the nearest floats is too large.
 Exact integrals: 2^d resp. the volume for the constant and 0 otherwise; Legendre products on the simplex by exact
 rational arithmetic.
 
@@ -2731,6 +2733,86 @@ def exact_coords(par, u):
     return cq
 
 
+def _pyramid_exact_sums(job):
+    """Exact integer sums of w_p * G^x_i G^y_j G^z_{i+j,k} over a chunk of nodes (a worker job of
+    exact_centre_residual_pyramid). Returns the sums per basis function (in the order of idx) and the denominators."""
+    n, idx, xi, wi, one = job
+    tot = [0] * len(idx)
+    by_i = {}
+    for pos, (i, j, k) in enumerate(idx):
+        by_i.setdefault(i, {}).setdefault(j, []).append((k, pos))
+    Kx = _jacobi_coeffs(0, n)[4][:n + 1]
+    Kz = {}
+    ms = sorted({i + j for i, j, _ in idx})
+    for m in ms:
+        Kz[m] = _jacobi_coeffs(2 * m + 2, n - m)[4][:n - m + 1]
+    for p in range(len(xi)):
+        x, y, z = xi[p]
+        s = one - z
+        gx, _ = homog_jacobi_raw(0, x, s, n)
+        gy, _ = homog_jacobi_raw(0, y, s, n)
+        gz = {m: homog_jacobi_raw(2 * m + 2, 2 * z - one, one, n - m)[0] for m in ms}
+        w = wi[p]
+        for i, row in by_i.items():
+            t = w * gx[i]
+            for j, ks in row.items():
+                u = t * gy[j]
+                g = gz[i + j]
+                for k, pos in ks:
+                    tot[pos] += u * g[k]
+    return tot, Kx, Kz
+
+
+def exact_centre_residual_pyramid(par, n, u, ulo=None):
+    """Enclosure (mid, rad) of F(u) at the single point u (or the double-word centre u + ulo) for the pyramid in
+    the orthogonal Jacobi basis phi_ijk = H_i(x, 1-z) H_j(y, 1-z) H_k^(2i+2j+2)(2z-1), from exact integer arithmetic
+    (homog_jacobi_raw). The floats are dyadic rationals, so only the final conversion to floats rounds."""
+    npts = par.const.shape[0]
+    uq = [Fraction(float(v)) + (0 if ulo is None else Fraction(float(w))) for v, w in zip(u, u if ulo is None else ulo)]
+    wq = [uq[k] for k in par.widx]
+    cq = []
+    for p_ in range(npts):
+        row = []
+        for c in range(3):
+            v = Fraction(float(par.const[p_, c]))
+            for t in range(par.kidx.shape[2]):
+                k = int(par.kidx[p_, c, t])
+                if k >= 0:
+                    v += Fraction(float(par.coef[p_, c, t])) * uq[k]
+            row.append(v)
+        cq.append(row)
+    E = max([v.denominator.bit_length() - 1 for row in cq for v in row] + [0])
+    Ew = max([v.denominator.bit_length() - 1 for v in wq] + [0])
+    one = 1 << E
+    wi = [int(v * (1 << Ew)) for v in wq]
+    xi = [[int(v * one) for v in row] for row in cq]
+    idx = [tuple(int(k) for k in a) for a in par.idx]
+    chunk = 1 + npts // max(1, JOBS)
+    jobs = [(n, idx, xi[c0:c0 + chunk], wi[c0:c0 + chunk], one) for c0 in range(0, npts, chunk)]
+    if JOBS > 1 and npts >= POOL_MIN_POINTS and len(jobs) > 1:
+        import concurrent.futures
+        with concurrent.futures.ProcessPoolExecutor(max_workers=JOBS) as pool:
+            parts = list(pool.map(_pyramid_exact_sums, jobs))
+    else:
+        parts = [_pyramid_exact_sums(job) for job in jobs]
+    tot = [0] * len(idx)
+    for part in parts:
+        for k in range(len(idx)):
+            tot[k] += part[0][k]
+    Kx, Kz = parts[0][1], parts[0][2]
+    lo = []
+    hi = []
+    for k, (i, j, kk) in enumerate(idx):
+        q = Fraction(tot[k], 8 * Kx[i] * Kx[j] * Kz[i + j][kk] << (E * (i + j + kk) + Ew))
+        q -= pyramid_basis_integrals([(i, j, kk)])[0]
+        lo.append(frac_lo(q))
+        hi.append(frac_hi(q))
+    fm, fr = to_midrad(np.array(lo), np.array(hi))
+    if par.cons:
+        raise ValueError("pyramid exact residual: constraints not supported")
+    return fm, fr
+
+
 def exact_centre_residual(par, n, u, exact, ulo=None):
     """Enclosure (mid, rad) of F(u) at the single point u on a box domain, from exact integer arithmetic.
     With ulo the point is the double-word centre u + ulo (also a dyadic rational).
@@ -2739,6 +2821,8 @@ def exact_centre_residual(par, n, u, exact, ulo=None):
     every term w_p Q_a(x_p) Q_b(y_p) ... is an integer over a common power of two. The sum is exact; only the
     final conversion to a float interval rounds. The interval residual of residual() carries the rounding
     errors of the basis values (about 1e-14 at high degree), which made the Krawczyk box needlessly large."""
+    if getattr(par, "pyramid_basis", False):
+        return exact_centre_residual_pyramid(par, n, u, ulo)
     d = DIM[par.dom]
     npts = par.const.shape[0]
     uq = [Fraction(float(v)) + (0 if ulo is None else Fraction(float(w))) for v, w in zip(u, u if ulo is None else ulo)]
@@ -3503,7 +3587,7 @@ def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
                 par.j_pre = None
                 k = krawczyk(par, n, exact)
         if (not k["proved"] and "kratio" in k and dom in LEGENDRE and not par.cons and par.mode != "stored"
-                and not pyramid_basis and pairs <= BOX_EXACT_RETRY_PAIRS):
+                and pairs <= BOX_EXACT_RETRY_PAIRS):
             # Last resort on square and cube: the same test around a double-word centre (refine_low_box), for rules
             # whose orbit almost lies on an axis. It runs only after the normal test failed, so no other proof changes.
             float_centre = (par.u0, par.u_lo, par.centre_enc, shift, par.j_pre)
