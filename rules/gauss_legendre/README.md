@@ -10,11 +10,11 @@
 
 ## Goal
 
-The Gauss rules are computed once and stored, so that nothing in the atlas (build, page, tests) ever computes them again. The m-point Gauss–Legendre rule has the exact degree 2m − 1. The product forms use m points per direction: the tensor product on the square and the cube, and collapsed (Duffy) coordinates with Gauss–Jacobi rules for the weights (1 − t), (1 − t)² on the triangle, the tetrahedron and the pyramid.
+The Gauss rules are computed once and stored, as the reference for the atlas. The m-point Gauss–Legendre rule has the exact degree 2m − 1. The product forms use m points per direction: the tensor product on the square and the cube, and collapsed (Duffy) coordinates with Gauss–Jacobi rules for the weights (1 − t), (1 − t)² on the triangle, the tetrahedron and the pyramid.
 
 ## Storage
 
-Rule files `rules/gauss_legendre/{interval,square,triangle}/`, one per m, each with its interval proof (`tools/gauss_proof.py` through `tools/verify_gauss_rules.py`; the general `tools/verify_rigorous.py` is not used for this family, the workflow runs both). The build reads the Gauss–Legendre nodes of the page from the interval files; the Gauss–Jacobi tables for the tetrahedron and the pyramid are computed there. Cube, tetrahedron and pyramid are not stored (up to 132651 nodes per rule); `tools/gauss_proof.py` (`product_rule`) builds and proves them if needed.
+Rule files `rules/gauss_legendre/{interval,square,triangle}/`, one per m, each with its interval proof (`tools/gauss_proof.py` through `tools/verify_gauss_rules.py`; the general `tools/verify_rigorous.py` is not used for this family, the workflow runs both). The page builds the Gauss products of all domains in the browser from the interval rules stored here; the Gauss–Jacobi rules are computed there (`gaussJacobi` in `site_template/index.html`; a test compares the results with the stored rules). Cube, tetrahedron and pyramid are not stored (up to 132651 nodes per rule); `tools/gauss_proof.py` (`product_rule`) builds and proves them if needed.
 
 ## Proof
 

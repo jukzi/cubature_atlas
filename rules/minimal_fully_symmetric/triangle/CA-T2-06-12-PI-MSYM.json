@@ -1,0 +1,82 @@
+{
+ "id": "CA-T2-06-12-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 6,
+ "points": 12,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Generic deterministic equilibrium-start solver (domain=simplex, dim=2, symmetry=full) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; stage V first: variable projection (weights by linear least squares, LM on the nodes only) Generic solver run with full symmetry for a degree without a minimal fully symmetric rule.",
+ "author": "Antigravity (AI-assisted)",
+ "reproduce": {
+  "script": "code/cubature_generic.py",
+  "seed": null,
+  "command": "python code/cubature_generic.py --dim 2 --degree 6 --domain simplex --symmetry full --weights varpro"
+ },
+ "status": "proven",
+ "residual_reported": 8.326672684688674e-17,
+ "nodes": [
+  [
+   0.21942998254978294,
+   0.21942998254978294,
+   0.08566656207649052
+  ],
+  [
+   0.5611400349004341,
+   0.21942998254978294,
+   0.08566656207649052
+  ],
+  [
+   0.21942998254978294,
+   0.5611400349004341,
+   0.08566656207649052
+  ],
+  [
+   0.039724071775569886,
+   0.4801379641122149,
+   0.04036554479651547
+  ],
+  [
+   0.4801379641122149,
+   0.039724071775569886,
+   0.04036554479651547
+  ],
+  [
+   0.4801379641122152,
+   0.4801379641122149,
+   0.04036554479651547
+  ],
+  [
+   0.0193717243612408,
+   0.14161901592396822,
+   0.020317279896830333
+  ],
+  [
+   0.14161901592396822,
+   0.0193717243612408,
+   0.020317279896830333
+  ],
+  [
+   0.839009259714791,
+   0.14161901592396822,
+   0.020317279896830333
+  ],
+  [
+   0.839009259714791,
+   0.0193717243612408,
+   0.020317279896830333
+  ],
+  [
+   0.14161901592396822,
+   0.839009259714791,
+   0.020317279896830333
+  ],
+  [
+   0.0193717243612408,
+   0.839009259714791,
+   0.020317279896830333
+  ]
+ ]
+}

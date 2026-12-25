@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-02-3-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/triangle/CA-T2-02-3-PI-MSYM.json",
+ "domain": "triangle",
+ "degree": 2,
+ "points": 3,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "faa697fde02a24d4",
+ "stored": {
+  "res_bound": 5.506084311766259e-15,
+  "res_ok": true,
+  "margin_exact": 0.166666666666666,
+  "minw_exact": 0.166666666666667,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7755575615628914e-17,
+  "kratio": 0.6666666666666728,
+  "mode": "sym6",
+  "equations": 3,
+  "unknowns": 3,
+  "dist": 8.604236489961894e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

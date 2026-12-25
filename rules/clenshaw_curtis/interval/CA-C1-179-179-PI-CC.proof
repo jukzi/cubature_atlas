@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-179-179-PI-CC",
+ "file": "rules/clenshaw_curtis/interval/CA-C1-179-179-PI-CC.json",
+ "domain": "interval",
+ "degree": 179,
+ "points": 179,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "71ad5324accb33fd",
+ "stored": {
+  "res_bound": 2.419856806408352e-13,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 3.1562667676672035e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.086298561276447e-17,
+  "kratio": 0.6666666879701751,
+  "mode": "sym2",
+  "equations": 90,
+  "unknowns": 178,
+  "dist": 2.2872973248882743e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

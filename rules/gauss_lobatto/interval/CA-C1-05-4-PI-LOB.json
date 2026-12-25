@@ -1,0 +1,21 @@
+{
+ "id": "CA-C1-05-4-PI-LOB",
+ "family": "gauss_lobatto",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 5,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "4-point Gauss-Lobatto rule: end points and zeros of P'_3 by Newton's method; 800-bit ball arithmetic, rounded to double precision",
+ "author": "R. Lobatto",
+ "reproduce": {"script": "code/lobatto_clenshaw_curtis.py", "seed": null, "command": "python code/lobatto_clenshaw_curtis.py --family gauss_lobatto --nodes 4"},
+ "status": "proven",
+ "nodes": [
+  [-1.0, 0.16666666666666666],
+  [-0.4472135954999579, 0.8333333333333334],
+  [0.4472135954999579, 0.8333333333333334],
+  [1.0, 0.16666666666666666]
+ ]
+}

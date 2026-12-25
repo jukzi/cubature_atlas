@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-51-480-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/triangle/CA-T2-51-480-PI-MSYM.json",
+ "domain": "triangle",
+ "degree": 51,
+ "points": 480,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "e16864666295f5b7",
+ "stored": {
+  "res_bound": 2.969337848214377e-14,
+  "res_ok": true,
+  "margin_exact": 0.000738129179393074,
+  "minw_exact": 1.9385320820156233e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.271082749472389e-16,
+  "kratio": 0.6666666683129334,
+  "mode": "sym6",
+  "equations": 330,
+  "unknowns": 334,
+  "dist": 1.4593772367650565e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4.06,
+ "ok_stored": true,
+ "ok_exist": true
+}

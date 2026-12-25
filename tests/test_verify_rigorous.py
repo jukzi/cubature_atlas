@@ -697,3 +697,30 @@ class DoubleWordCentreBox(unittest.TestCase):
         self.assertTrue(k["proved"])
         self.assertLess(k["r"], 1e-6 * k0["r"])
         self.assertTrue(np.all(np.abs(par.u_lo) <= np.spacing(np.abs(par.u0)) + 1e-300))
+
+
+class PyramidExactCentreResidual(unittest.TestCase):
+    def test_exact_residual_agrees_with_interval_residual(self):
+        import glob
+        import json
+        from fractions import Fraction
+        from rule_io import unpack_rule
+        path = sorted(glob.glob(os.path.join(ROOT, "rules", "*", "pyramid", "CA-P3-10-*-PI-MPC.json")))[0]
+        r = unpack_rule(json.loads(open(path).read(), parse_float=Fraction))
+        Xq = [[Fraction(v) for v in p] for p in r["nodes"]]
+        Wq = [Fraction(v) for v in r["weights"]]
+        X = [[float(v) for v in p] for p in Xq]
+        W = [float(v) for v in Wq]
+        n = int(r["degree"])
+        par = vr.full_param("pyramid", n, X, W, Xq, 0.0)
+        par.pyramid_basis = True
+        exact = vr.pyramid_basis_integrals(par.idx)
+        u = par.u0
+        fm, fr = vr.exact_centre_residual(par, n, u, exact)
+        gm, gr = vr.residual(par, n, u, np.zeros(len(u)), exact)
+        self.assertTrue(np.all(np.abs(fm - gm) <= fr + gr))
+        # a double-word centre moves the residual by the Jacobian times the low part
+        lo = np.full(len(u), 2.0 ** -60)
+        hm, hr = vr.exact_centre_residual(par, n, u, exact, lo)
+        self.assertLess(float(np.max(np.abs(hm - fm))), 1e-14)
+        self.assertLess(float(np.max(fr)), 1e-15)
