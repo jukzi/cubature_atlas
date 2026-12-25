@@ -9,7 +9,7 @@
  "symmetry": "c2",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Orbit elimination with symmetry C2 from CA-P3-31-1515-PI-MPC (1515 -> 1507 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
  "reproduce": {"script": "code/pyramid_elim.py", "seed": [0, 200020, 400005], "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/polyquad_wv/pyramid/CA-P3-34-2957-PI-PQWV.json --degree 31 --group C4v --out results --seed 0 --time-limit 176 --jitter 0.05 --tries 25 --price 5 --kicks 2 && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py results/CA-P3-31-1565-PI-MSYM.json --degree 31 --group C4 --out results --seed 200020 --time-limit 273 --moves axis --batch 32 --jitter 0.1 --tries 20 --kicks 2 && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py results/CA-P3-31-1515-PI-MPC.json --degree 31 --group C2 --out results --seed 400005 --time-limit 273 --moves axis --batch 32 --jitter 0.2 --tries 20 --kicks 2"},
  "nodes": [
