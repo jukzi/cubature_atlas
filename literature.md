@@ -271,6 +271,18 @@ Theorem 3.1 states Möller's bound with the structural matrices of the three-ter
 
 > In his classical paper [5], Koornwinder studied a family of orthogonal polynomials of two variables, derived from symmetric polynomials. This family possesses a rare property that orthogonal polynomials of degree $n$ have $n(n+1)/2$ real common zeros, which leads to important examples in the theory of minimal cubature rules. This paper aims to give an account of the minimal cubature rules of two variables and examples originating from Koornwinder polynomials, and we will also provide further examples.
 
+### Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24. <https://doi.org/10.1007/s10915-024-02656-5> (Preprint: <https://arxiv.org/abs/2311.15576>).
+
+Cited by the `boundary_collocated` (`SBP`) family and `code/sbp_collocated.py` for the diagonal-E summation-by-parts boundary-collocated quadrature formulation on triangles and tetrahedra (facet nodes coinciding with Gauss–Lobatto or Gauss–Legendre facet rules).
+
+> Multidimensional diagonal-norm summation-by-parts (SBP) operators with collocated volume and facet nodes, known as diagonal-$ \mathsf{E} $ operators, are attractive for entropy-stable discretizations from an efficiency standpoint. However, there is a limited number of such operators, and those currently in existence often have a relatively high node count for a given polynomial order due to a scarcity of suitable quadrature rules. We present several new symmetric positive-weight quadrature rules on triangles and tetrahedra that are suitable for construction of diagonal-$ \mathsf{E} $ SBP operators. For triangles, quadrature rules of degree one through twenty with facet nodes that correspond to the Legendre-Gauss-Lobatto (LGL) and Legendre-Gauss (LG) quadrature rules are derived. For tetrahedra, quadrature rules of degree one through ten are presented along with the corresponding facet quadrature rules. All of the quadrature rules are provided in a supplementary data repository. The quadrature rules are used to construct novel SBP diagonal-$ \mathsf{E} $ operators, whose accuracy and maximum timestep restrictions are studied numerically.
+
+### Y. Xu: Minimal cubature rules and Koornwinder polynomials. arXiv:2407.09903 (2024). <https://arxiv.org/abs/2407.09903>
+
+Theorem 3.1 states Möller's bound with the structural matrices of the three-term relation; cited in the documentation.
+
+> In his classical paper [5], Koornwinder studied a family of orthogonal polynomials of two variables, derived from symmetric polynomials. This family possesses a rare property that orthogonal polynomials of degree $n$ have $n(n+1)/2$ real common zeros, which leads to important examples in the theory of minimal cubature rules. This paper aims to give an account of the minimal cubature rules of two variables and examples originating from Koornwinder polynomials, and we will also provide further examples.
+
 ### C. Langlois, T. van Putten, H. Bériot, E. Deckers: Frugal numerical integration scheme for polytopal domains. Engineering with Computers 41 (2025), 1211–1224 (online 2024). <https://doi.org/10.1007/s00366-024-02080-1>
 
 The `polyquad` family uses the authors' Python implementation through `code/generate_polyquad.py`.
