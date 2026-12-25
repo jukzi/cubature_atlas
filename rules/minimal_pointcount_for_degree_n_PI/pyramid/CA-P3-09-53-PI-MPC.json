@@ -9,7 +9,7 @@
  "symmetry": "c4",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Orbit elimination with symmetry C4 from CA-P3-13-142-PI-DW (142 -> 53 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
  "reproduce": {"script": "code/pyramid_elim.py", "seed": 10191, "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/diallo_worku_2026/pyramid/CA-P3-13-142-PI-DW.json --degree 9 --group C4 --out results --seed 10191 --time-limit 8 --jitter 0.3 --tries 25 --kicks 4"},
  "nodes": [
