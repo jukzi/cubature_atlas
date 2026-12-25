@@ -3664,6 +3664,7 @@ def main():
     ap.add_argument("--update", action="store_true", help="like --save, but only for rules whose result changed (a different file hash or verdict); run times and last digits of distances do not count")
     ap.add_argument("--fail-fast", action="store_true", help="stop at the first rule that fails (stored numbers bad, or with --strict not proven); rules are checked in order of increasing number of nodes")
     ap.add_argument("--jobs", type=int, default=1, help="worker processes for exact sums, factor tables and tetrahedral enclosures; 0 = all cores")
+    ap.add_argument("--shard", help="I/N: check only every N-th rule file (after sorting by size), starting with number I (0 <= I < N), so that a full run can be split over several jobs")
     ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     args = ap.parse_args()
     global JOBS
@@ -3677,6 +3678,11 @@ def main():
     else:
         files = all_rule_files()
     files = smallest_first(files)
+    if args.shard:
+        i, n_shards = (int(t) for t in args.shard.split("/"))
+        if not 0 <= i < n_shards:
+            ap.error("--shard I/N needs 0 <= I < N")
+        files = files[i::n_shards]
     results = []
     bad1 = 0
     bad2 = 0
