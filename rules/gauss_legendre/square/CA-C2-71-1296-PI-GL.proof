@@ -1,0 +1,30 @@
+{
+ "id": "CA-C2-71-1296-PI-GL",
+ "file": "rules/gauss_legendre/square/CA-C2-71-1296-PI-GL.json",
+ "domain": "square",
+ "degree": 71,
+ "points": 1296,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "8bfe01e39f08adbc",
+ "stored": {
+  "res_bound": 4.337590452227835e-13,
+  "res_ok": true,
+  "margin_exact": 0.0021695375159142,
+  "minw_exact": 3.097723538096398e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 2.2180373787473582e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
