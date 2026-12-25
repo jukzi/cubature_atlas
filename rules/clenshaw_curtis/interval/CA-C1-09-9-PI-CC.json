@@ -1,0 +1,26 @@
+{
+ "id": "CA-C1-09-9-PI-CC",
+ "family": "clenshaw_curtis",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 9,
+ "points": 9,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "9-point Clenshaw-Curtis rule: extrema of the Chebyshev polynomial T_8, weights from the closed cosine sum; 800-bit ball arithmetic, rounded to double precision",
+ "author": "C. W. Clenshaw, A. R. Curtis",
+ "reproduce": {"script": "code/lobatto_clenshaw_curtis.py", "seed": null, "command": "python code/lobatto_clenshaw_curtis.py --family clenshaw_curtis --nodes 9"},
+ "status": "proven",
+ "nodes": [
+  [-1.0, 0.015873015873015872],
+  [-0.9238795325112867, 0.14621864921601815],
+  [-0.7071067811865476, 0.27936507936507937],
+  [-0.3826834323650898, 0.3617178587204898],
+  [0.0, 0.39365079365079364],
+  [0.3826834323650898, 0.3617178587204898],
+  [0.7071067811865476, 0.27936507936507937],
+  [0.9238795325112867, 0.14621864921601815],
+  [1.0, 0.015873015873015872]
+ ]
+}

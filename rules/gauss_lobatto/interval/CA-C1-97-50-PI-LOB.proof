@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-97-50-PI-LOB",
+ "file": "rules/gauss_lobatto/interval/CA-C1-97-50-PI-LOB.json",
+ "domain": "interval",
+ "degree": 97,
+ "points": 50,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "e410cb03f5d0dd1d",
+ "stored": {
+  "res_bound": 6.678793347844266e-14,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.0008163265306122449,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.320254099176984e-16,
+  "kratio": 0.6666666687191594,
+  "mode": "sym2",
+  "equations": 49,
+  "unknowns": 49,
+  "dist": 4.64050819835397e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}
