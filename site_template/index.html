@@ -651,6 +651,18 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 .sbtn[aria-pressed="true"] a.symx{color:var(--accent)}
 #tbl a.symx{color:var(--accent);text-decoration:none}
 #tbl a.symx:hover,#tbl a.symx:focus-visible{text-decoration:underline}
+/* workspace Domains */
+.dmgroup{margin:22px 0 8px;font:600 15px var(--f-body);color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.dmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.dmcard{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.dmcard h3{margin:0;font-size:18px}
+.dmcard .ticon{width:18px;height:18px;margin-right:6px;vertical-align:-3px;opacity:.7;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.dmcard h3 .tdim{font-weight:400;font-size:.8em;color:var(--muted)}
+.dmcard svg.dmfig{width:100%;height:auto;max-height:340px;display:block}
+.dmcard .dmrange{font:400 13px var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+.dmcard p{margin:0}
+.dmlinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px}
+.dmlinks a{cursor:pointer}
 /* workspace Ideas */
 #ideen{max-width:1040px;margin-inline:auto}
 .idcard .idtxt p{margin:0 0 10px;max-width:74ch}
@@ -694,6 +706,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 <header class="app-header">
   <div class="app-menu">
     <nav class="workspace-nav" id="workspaces" role="tablist" data-i-label="workspaceLabel">
+      <button type="button" role="tab" id="tab-domains" aria-controls="gebiete" data-workspace-tab="domains" data-i="workspaceDomains"></button>
       <button type="button" role="tab" id="tab-rule" aria-controls="betrachter" data-workspace-tab="rule" data-i="workspaceRule"></button>
       <button type="button" role="tab" id="tab-stats" aria-controls="statistik" data-workspace-tab="stats" data-i="workspaceOverview"></button>
       <button type="button" role="tab" id="tab-examples" aria-controls="beispiele" data-workspace-tab="examples" data-i="workspaceExamples"></button>
@@ -719,6 +732,12 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="tabbar" id="data-domains" role="tablist" data-i-label="rpDomain" hidden></div>
 </header>
 <main>
+<section id="gebiete" role="tabpanel" aria-labelledby="tab-domains" data-workspace="domains" hidden>
+  <h2 id="domains-title"></h2>
+  <div class="symintro" id="domains-intro"></div>
+  <div id="domains-cards"></div>
+</section>
+
 <section id="betrachter" role="tabpanel" aria-labelledby="tab-rule" data-workspace="rule" hidden>
   <div class="rule-workspace">
   <div class="rule-inspector">
@@ -1221,16 +1240,13 @@ function buildDomainBar(bar,configure){
     wrap.className='tgroup';
     row.className='tabs';
     group[1].forEach(function(dom){
-      var button=document.createElement('button'),title=document.createElement('span'),name=document.createElement('span'),dim=document.createElement('span'),range=document.createElement('small');
+      var button=document.createElement('button'),title=document.createElement('span'),name=document.createElement('span');
       button.type='button';
       button.className='tab';
       title.className='ttitle';
       name.textContent=DOM[dom].lab[LANG];
-      dim.className='tdim';
-      dim.textContent='\u00a0('+group[0]+')';
-      title.append(domIcon(dom),name,dim);
-      range.textContent=DOM[dom].range;
-      button.append(title,range);
+      title.append(domIcon(dom),name);
+      button.append(title);
       configure(button,dom,name);
       row.append(button);
       buttons.push(button);
@@ -2875,6 +2891,73 @@ comparisonSides.forEach(function(side){
   };
 })();
 window.addEventListener('resize',function(){if(workspace==='comparison'){drawComparison();}});
+/* ---------- Tab Domains: one card per domain, sorted by dimension ---------- */
+var domainsRendered=null;
+function domFigure(dom){
+  var D=DOM[dom],d=D.dim,NS='http://www.w3.org/2000/svg',AX=['x','y','z'];
+  function P(v){if(d===1)return [v[0],0];if(d===2)return [v[0],-v[1]];return [v[0]+.45*v[1],-(v[2]+.3*v[1])];}
+  function fmt(x){var r=Math.round(x*1e3)/1e3;return String(r).replace('-','\u2212');}
+  var o=dom==='pyramid'?[0,0,0]:(D.box?D.c:D.verts[0]),L=D.box?1.55:1.35,items=[];
+  var ends=[];for(var i=0;i<d;i++){var e=o.slice();e[i]+=(D.box?L:L);ends.push(e);}
+  if(D.box){ends=ends.map(function(e,i){var f=o.slice();f[i]=L;return f;});}
+  else ends=ends.map(function(e,i){var f=o.slice();f[i]=dom==='pyramid'?1.5:L;return f;});
+  var pts=D.verts.map(P).concat(ends.map(P));
+  var xs=pts.map(function(q){return q[0];}),ys=pts.map(function(q){return q[1];});
+  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+  var W=300,H=Math.max(110,Math.min(300,W*(y1-y0)/Math.max(x1-x0,1e-9)));
+  var sc=Math.min(W/Math.max(x1-x0,1e-9),H/Math.max(y1-y0,1e-9));
+  var padX=95,padY=34,ox=padX+(W-sc*(x1-x0))/2,oy=padY+(H-sc*(y1-y0))/2;
+  function T(v){var q=P(v);return [ox+sc*(q[0]-x0),oy+sc*(q[1]-y0)];}
+  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+(W+2*padX)+' '+(H+2*padY));svg.setAttribute('class','dmfig');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',D.lab[LANG]+' '+D.range);
+  function mk(tag,at,parent){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);(parent||svg).appendChild(e);return e;}
+  mk('defs',{}).innerHTML='<marker id="dmar-'+dom+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>';
+  /* filled shape (2D) or convex outline */
+  if(d===1){var a=T(D.verts[0]),b=T(D.verts[1]);mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--ink)','stroke-width':3,'stroke-linecap':'round'});}
+  else{
+    if(d===2)mk('polygon',{points:D.verts.map(function(v){return T(v).join(',');}).join(' '),fill:'var(--soft)',stroke:'none'});
+    D.edges.forEach(function(e){var a=T(D.verts[e[0]]),b=T(D.verts[e[1]]);mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--ink)','stroke-width':1.8,'stroke-linecap':'round'});});
+  }
+  /* axes */
+  var O=T(o);
+  ends.forEach(function(e,i){var q=T(e);
+    mk('line',{x1:O[0],y1:O[1],x2:q[0],y2:q[1],stroke:'var(--muted)','stroke-width':1.2,'marker-end':'url(#dmar-'+dom+')','stroke-dasharray':'4 3'});
+    var dx=q[0]-O[0],dy=q[1]-O[1],n=Math.hypot(dx,dy)||1;
+    var t=mk('text',{x:q[0]+dx/n*10,y:q[1]+dy/n*10+4,'text-anchor':'middle','font-size':14,'font-style':'italic',fill:'var(--muted)'});t.textContent=AX[i];});
+  /* vertices with coordinates */
+  var cen=T(D.c);
+  D.verts.forEach(function(v){var q=T(v);mk('circle',{cx:q[0],cy:q[1],r:3.6,fill:'var(--ink)'});
+    var dx=q[0]-cen[0],dy=q[1]-cen[1],n=Math.hypot(dx,dy);
+    if(d===1){dx=v[0]<0?-1:1;dy=0;n=1;}
+    if(n<1e-6){dx=0;dy=1;n=1;}
+    var ux=dx/n,uy=dy/n,anchor=Math.abs(ux)<.3?'middle':(ux>0?'start':'end');
+    var t=mk('text',{x:q[0]+ux*9,y:q[1]+uy*14+(d===1?18:4),'text-anchor':anchor,'font-size':11,'font-family':'var(--f-mono)',fill:'var(--ink)'});
+    t.textContent='('+v.map(fmt).join(', ')+')';});
+  if(d===1){var m=T([0]);mk('line',{x1:m[0],y1:m[1]-5,x2:m[0],y2:m[1]+5,stroke:'var(--muted)'});var t0=mk('text',{x:m[0],y:m[1]+22,'text-anchor':'middle','font-size':11,'font-family':'var(--f-mono)',fill:'var(--muted)'});t0.textContent='0';}
+  return svg;
+}
+function renderDomains(force){var key=LANG;if(workspace!=='domains'&&!force){domainsRendered=null;return;}
+  if(!force&&domainsRendered===key)return;domainsRendered=key;
+  $('#domains-title').textContent=t('domainsH');$('#domains-intro').innerHTML=t('domainsIntro');
+  var box=$('#domains-cards');box.replaceChildren();
+  GROUPS.forEach(function(group){
+    var h=document.createElement('h3');h.className='dmgroup';h.textContent=t('domDim'+group[0]);box.append(h);
+    var grid=document.createElement('div');grid.className='dmgrid';box.append(grid);
+    group[1].forEach(function(dom){
+      var D=DOM[dom],card=document.createElement('article');card.className='dmcard';card.id='dom-'+dom;
+      var h3=document.createElement('h3');h3.append(domIcon(dom),document.createTextNode(D.lab[LANG]));
+      var dim=document.createElement('span');dim.className='tdim';dim.textContent='\u00a0('+group[0]+')';h3.append(dim);
+      var rg=document.createElement('div');rg.className='dmrange';rg.textContent=D.range;
+      var p=document.createElement('p');p.innerHTML=t('domInfo_'+dom);
+      var links=document.createElement('div');links.className='dmlinks';
+      [['rule','domGoRule'],['stats','domGoStats'],['sym','domGoSym'],['ideas','domGoIdeas']].forEach(function(l){
+        var a=document.createElement('a');a.href='?tab='+l[0];a.textContent=t(l[1]);
+        a.onclick=function(e){e.preventDefault();navigate(function(){st.dom=dom;st.rule=null;st.src=D.dim===1?'gauss':'found';refresh();showWorkspace(l[0]);});};
+        links.append(a);});
+      card.append(h3,domFigure(dom),rg,p,links);grid.append(card);
+    });
+  });
+}
 function showWorkspace(key){
   if(!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
   workspace=key;
@@ -2894,6 +2977,7 @@ function showWorkspace(key){
   else if(key==='data')renderRuleIndex();
   else if(key==='sym')renderSym();
   else if(key==='ideas')renderIdeas();
+  else if(key==='domains')renderDomains();
   else if(key==='examples'){
     $('#beispiele .exfig').before($('#srcbtns'));
     exClampDeg();
