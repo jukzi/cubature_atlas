@@ -1374,6 +1374,9 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             "and %d interior orbits solved by Levenberg-Marquardt"
             % (facet.upper(), len(sol["free_kinds"]))
         )
+        if BIG_START:
+            method += (" (large targeted interior start, then interior orbits removed one by one with warm-start "
+                       "re-solves)")
         cmd = _format_search_cmd("cube", degree, facet, seed, starts, max_extra)
         return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
 
