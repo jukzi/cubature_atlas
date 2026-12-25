@@ -1,0 +1,20 @@
+{
+  "id": "gauss_lobatto",
+  "tag": "LOB",
+  "role": "gauss",
+  "quality": "PI",
+  "name": {
+    "en": "Gauss–Lobatto rules (fixed)",
+    "de": "Gauß–Lobatto-Regeln (fest)"
+  },
+  "short": {
+    "en": "Gauss–Lobatto",
+    "de": "Gauß–Lobatto"
+  },
+  "description": {
+    "en": "The Gauss–Lobatto rule with N nodes on [-1, 1]: both end points and the zeros of P′ of degree N-1, exact degree 2N-3, positive weights. Stored for N = 2 to 102 (degrees up to 201), which covers every degree up to 200. Computed once with 800-bit ball arithmetic (code/lobatto_clenshaw_curtis.py) and rounded to double precision. The files are fixed reference rules that continuous integration never changes.",
+    "de": "Die Gauß–Lobatto-Regel mit N Knoten auf [-1, 1]: beide Endpunkte und die Nullstellen von P′ vom Grad N-1, exakter Grad 2N-3, positive Gewichte. Gespeichert für N = 2 bis 102 (Grade bis 201), das deckt jeden Grad bis 200 ab. Einmal mit 800-Bit-Ballarithmetik berechnet (code/lobatto_clenshaw_curtis.py) und auf doppelte Genauigkeit gerundet. Die Dateien sind feste Referenzregeln, die die kontinuierliche Integration nie verändert."
+  },
+  "references": [],
+  "author": "R. Lobatto"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "clenshaw_curtis",
+  "tag": "CC",
+  "role": "gauss",
+  "quality": "PI",
+  "name": {
+    "en": "Clenshaw–Curtis rules (fixed)",
+    "de": "Clenshaw–Curtis-Regeln (fest)"
+  },
+  "short": {
+    "en": "Clenshaw–Curtis",
+    "de": "Clenshaw–Curtis"
+  },
+  "description": {
+    "en": "The Clenshaw–Curtis rule on [-1, 1]: the N extrema of the Chebyshev polynomial of degree N-1 (end points included) with the interpolatory weights, which are positive. Stored for N = 2 (degree 1) and every odd N from 3 to 201 (degree N), which covers every degree up to 200. Computed once with 800-bit ball arithmetic (code/lobatto_clenshaw_curtis.py) and rounded to double precision. The files are fixed reference rules that continuous integration never changes.",
+    "de": "Die Clenshaw–Curtis-Regel auf [-1, 1]: die N Extremstellen des Tschebyscheff-Polynoms vom Grad N-1 (mit Endpunkten) und die interpolatorischen Gewichte, die positiv sind. Gespeichert für N = 2 (Grad 1) und jedes ungerade N von 3 bis 201 (Grad N), das deckt jeden Grad bis 200 ab. Einmal mit 800-Bit-Ballarithmetik berechnet (code/lobatto_clenshaw_curtis.py) und auf doppelte Genauigkeit gerundet. Die Dateien sind feste Referenzregeln, die die kontinuierliche Integration nie verändert."
+  },
+  "references": [],
+  "author": "C. W. Clenshaw, A. R. Curtis"
+}
