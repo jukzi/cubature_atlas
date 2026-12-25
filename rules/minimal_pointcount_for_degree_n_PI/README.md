@@ -37,6 +37,7 @@ Each found rule stores its exact replay script, seed, and command in its JSON `r
 - **Square**: `code/square_cheb_c4.py`, `code/square_c4_elim.py`, `code/square_elim.py`, `code/square_lattice_start.py`, `code/square_counting_value.py`, `code/square_soft_mode_search.py`, `code/square_shell_record.py`, `code/square_weight_continuation.py`.
 - **Tetrahedron**: `code/tetra_shell_start.py`, `code/tetra_bcc_s4.py`, `code/tetra_orbit_chain.py`, `code/tetra_s4_elim_chain.py`, `code/tetra_block_elim.py`, `code/simplex_cubature.py`, `code/cannonball_start.py`, `code/cannon_tetra.py`, `code/combo_search.py`, `code/sym_elim.py`, and GPU solver `code_gpu/tetra_orbit_chain_gpu.py`.
 - **Cube**: `code/cubature_search.py`, `code/cube_cheb_s6.py`, `code/cube_cheb_td.py`, `code/cannon_cube.py`, `code/orbit_structure_search.py`, `code/reproduce_cube_warm_start.py`, and GPU solvers `code_gpu/cube_cheb_s6_gpu.py`, `code_gpu/cube_cheb_td_gpu.py`.
+- **Pyramid**: `code/pyramid_elim.py` (`--group C4` or `C2`), `code/pyramid_orbits.py`, `code/pyramid_symmetric.py`, `code/pyramid_pi.py`.
 - **Automated workflows**: `tools/auto_search.py` (cube) and `tools/auto_cannonball.py` (tetrahedron).
 
 ### File Layout and Verification
