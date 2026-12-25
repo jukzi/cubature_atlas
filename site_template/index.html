@@ -4590,8 +4590,9 @@ function figTitles(){try{var d=DOM[st.dom],s=normSrc(),sl=srcLabel(s,st.dom),nm=
   set('figD',t('figFor')+' '+nm+' ('+sl+', '+d.lab[LANG]+')');set('figE',t('figFor')+' '+nm+' ('+d.lab[LANG]+')');}catch(_){}}
 function evalRulePts(pts,dim,f){var s=0,N=pts.length,x=new Array(dim),i,a;for(i=0;i<N;i++){var p=pts[i];for(a=0;a<dim;a++)x[a]=p[a];s+=p[dim]*f(x);}return s;}
 function ruleValue(dom,n,k){var f=fdef(dom,k),r=ruleFor(dom,n,normSrc()),dim=DOM[dom].dim;if(!r||!r.pts)return NaN;return evalRulePts(r.pts,dim,f);}
-/* Estimate of the relative rounding error of a rule with N nodes: 2 N ulp(1). */
-function noiseOf(N){return 2*N*Math.pow(2,-52);}
+/* Estimate of the relative rounding error of a rule with N nodes: 2 sqrt(N) ulp(1), because the errors of the N
+   terms partly cancel. A typical size, not a bound. */
+function noiseOf(N){return 2*Math.sqrt(N)*Math.pow(2,-52);}
 function noiseBounds(dom){
   var out=[],n,r;
   for(n=1;n<=EXMX(dom);n++){
