@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Orbit elimination with symmetry C4v from CA-P3-34-2013-PI-MSYM (2013 -> 2010 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
  "reproduce": {"script": "code/pyramid_elim.py", "seed": [3, 8001, 100008], "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/polyquad_wv/pyramid/CA-P3-37-3662-PI-PQWV.json --degree 34 --group C4v --out results --seed 3 --time-limit 280 --jitter 0.05 --tries 15 --price 5 --kicks 3 && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py results/CA-P3-34-2062-PI-MSYM.json --degree 34 --group C4v --out results --seed 8001 --time-limit 230 --moves axis --jitter 0.1 --tries 20 --kicks 2 && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py results/CA-P3-34-2013-PI-MSYM.json --degree 34 --group C4v --out results --seed 100008 --time-limit 395 --moves axis --batch 32 --jitter 0.3 --tries 20 --kicks 2"},
  "nodes": [
