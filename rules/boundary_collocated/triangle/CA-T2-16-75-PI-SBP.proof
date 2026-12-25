@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-16-75-PI-SBP",
+ "file": "rules/boundary_collocated/triangle/CA-T2-16-75-PI-SBP.json",
+ "domain": "triangle",
+ "degree": 16,
+ "points": 75,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4fce320868f0b7f6",
+ "stored": {
+  "res_bound": 5.26573759365417e-15,
+  "res_ok": true,
+  "margin_exact": -3e-17,
+  "minw_exact": 0.00010185775099927803,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.767648308918475e-16,
+  "kratio": 0.6666666666706487,
+  "mode": "sym6",
+  "equations": 45,
+  "unknowns": 50,
+  "dist": 2.6003164100546116e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.12,
+ "ok_stored": true,
+ "ok_exist": true
+}
