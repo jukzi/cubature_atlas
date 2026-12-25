@@ -11,7 +11,7 @@
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-8 SBP-LGL face nodes and 4 interior orbits solved by Levenberg-Marquardt",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py tetra --degree 8 --facet sbp-lgl --seed 0 --starts 24 --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 4.996003610813204e-16,
  "nodes": [
   [0.0, 0.0, 0.0, 6.635704950182978e-06],
