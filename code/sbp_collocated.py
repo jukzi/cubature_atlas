@@ -1160,6 +1160,8 @@ def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=
 
 # tetrahedron: orbit counts (sym4, sym6, sym12, gen24) of the large interior starts
 BIG_START_SHAPES_TETRA = [(1, 1, 2, 2), (1, 1, 3, 3), (2, 2, 3, 4), (2, 2, 4, 6), (3, 3, 6, 8)]
+# larger starts, only tried when the shapes above give no rule (high degrees)
+BIG_START_FALLBACK_TETRA = [(4, 4, 8, 12), (5, 5, 10, 14)]
 
 
 def _solve_big_start(domain, degree, fixed_orbits):
@@ -1170,7 +1172,7 @@ def _solve_big_start(domain, degree, fixed_orbits):
     """
     best = None
     if domain == "tetra":
-        shapes = [(("sym4", "sym6", "sym12", "gen24"), t) for t in BIG_START_SHAPES_TETRA]
+        shapes = [(("sym4", "sym6", "sym12", "gen24"), t) for t in BIG_START_SHAPES_TETRA + BIG_START_FALLBACK_TETRA]
         n_regular = len(shapes)
     else:
         names = ("axis", "diag3", "diag2", "plane0", "plane2", "gen")
