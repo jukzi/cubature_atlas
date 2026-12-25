@@ -1158,6 +1158,10 @@ def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=
     return {"nodes": nodes, "weights": weights, "residual": mono, "free_kinds": prob.free_kinds}
 
 
+# tetrahedron: orbit counts (sym4, sym6, sym12, gen24) of the large interior starts
+BIG_START_SHAPES_TETRA = [(1, 1, 2, 2), (1, 1, 3, 3), (2, 2, 3, 4), (2, 2, 4, 6), (3, 3, 6, 8)]
+
+
 def _solve_big_start(domain, degree, fixed_orbits):
     """Cube: solve with a large interior (many orbits of every kind), then remove orbits one by one.
 
@@ -1165,10 +1169,19 @@ def _solve_big_start(domain, degree, fixed_orbits):
     verified rule after the warm-start elimination is returned.
     """
     best = None
-    for a, b, c, d, e, f in BIG_START_SHAPES + BIG_START_FALLBACK:
-        if best is not None and (a, b, c, d, e, f) in BIG_START_FALLBACK:
+    if domain == "tetra":
+        shapes = [(("sym4", "sym6", "sym12", "gen24"), t) for t in BIG_START_SHAPES_TETRA]
+        n_regular = len(shapes)
+    else:
+        names = ("axis", "diag3", "diag2", "plane0", "plane2", "gen")
+        shapes = [(names, t) for t in BIG_START_SHAPES + BIG_START_FALLBACK]
+        n_regular = len(BIG_START_SHAPES)
+    for pos, (names, counts) in enumerate(shapes):
+        if best is not None and pos >= n_regular:
             break
-        kinds = ["center"] + ["axis"] * a + ["diag3"] * b + ["diag2"] * c + ["plane0"] * d + ["plane2"] * e + ["gen"] * f
+        kinds = ["center"]
+        for name, cnt in zip(names, counts):
+            kinds += [name] * cnt
         prob = CollocatedProblem(domain, degree, fixed_orbits, kinds)
         theta, inv_res = _lm_solve(prob, _targeted_theta(prob))
         if inv_res > 1e-12:
@@ -1184,7 +1197,7 @@ def _solve_big_start(domain, degree, fixed_orbits):
 
 def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=16, max_structures=400):
     """Search minimal interior orbit structures with fixed boundary orbits for a verified PI rule."""
-    if BIG_START and domain == "cube":
+    if BIG_START and domain in ("cube", "tetra"):
         return _solve_big_start(domain, degree, fixed_orbits)
     rng = np.random.default_rng(seed)
     dummy = CollocatedProblem(domain, degree, fixed_orbits, [])
@@ -1440,7 +1453,7 @@ def parse_args(argv=None):
     parser.add_argument("--max-extra", type=int, default=16, help="extra interior node cap above parameter-count estimate")
     parser.add_argument("--targeted", action="store_true", help="deterministic farthest-point start in angle coordinates (square, triangle) instead of random starts")
     parser.add_argument("--eliminate", action="store_true", help="after a solution, remove interior orbits one by one with warm-start re-solves")
-    parser.add_argument("--big-start", action="store_true", help="cube: large targeted interior start, then remove orbits one by one (implies --targeted)")
+    parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
     return parser.parse_args(argv)
 
