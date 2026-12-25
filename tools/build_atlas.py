@@ -501,7 +501,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: quality in the id is %s but the data give %s" % (where, m.group(4), q))
     if fam_quality and q != fam_quality:
         errs.append("%s: family %s holds %s rules, this rule is %s" % (where, fam_id, fam_quality, q))
-    if fam_id == "boundary_collocated":
+    if fam_id in ("boundary_collocated", "boundary_collocated_recursive"):
         if marg > INSIDE_TOL:
             errs.append("%s: boundary_collocated requires at least one node on the domain boundary (margin %.2e > %.0e)"
                         % (where, marg, INSIDE_TOL))
@@ -511,7 +511,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
                 errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
     if require_proof:
         key = rule_symmetry_key(r)
-        if fam_id in ("fully_symmetric", "minimal_fully_symmetric", "boundary_collocated") and key != "full":
+        if fam_id in ("fully_symmetric", "minimal_fully_symmetric", "boundary_collocated", "boundary_collocated_recursive") and key != "full":
             errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
         if r.get("symmetry") != key:
             errs.append("%s: field symmetry is %s but the nodes and weights have the symmetry %s; run python tools/set_symmetry.py %s"
