@@ -4590,45 +4590,20 @@ function figTitles(){try{var d=DOM[st.dom],s=normSrc(),sl=srcLabel(s,st.dom),nm=
   set('figD',t('figFor')+' '+nm+' ('+sl+', '+d.lab[LANG]+')');set('figE',t('figFor')+' '+nm+' ('+d.lab[LANG]+')');}catch(_){}}
 function evalRulePts(pts,dim,f){var s=0,N=pts.length,x=new Array(dim),i,a;for(i=0;i<N;i++){var p=pts[i];for(a=0;a<dim;a++)x[a]=p[a];s+=p[dim]*f(x);}return s;}
 function ruleValue(dom,n,k){var f=fdef(dom,k),r=ruleFor(dom,n,normSrc()),dim=DOM[dom].dim;if(!r||!r.pts)return NaN;return evalRulePts(r.pts,dim,f);}
-var noiseCache={};
-function noiseOf(pts,dim,f,I,rng){
-  /* Rounding bound of one rule: ((N+2) u sum|w f| + measured effect of 15-digit rounding of nodes and weights) / |I|. */
-  var u=1.1102230246251565e-16,N=pts.length,x=new Array(dim),q0=0,sa=0,dev=0,i,a,t;
-  for(i=0;i<N;i++){var p=pts[i];for(a=0;a<dim;a++)x[a]=p[a];var wf=p[dim]*f(x);q0+=wf;sa+=Math.abs(wf);}
-  for(t=0;t<8;t++){var q=0;for(i=0;i<N;i++){var p2=pts[i];for(a=0;a<dim;a++)x[a]=p2[a]+(rng()-.5)*1e-15;var w=p2[dim]+(rng()-.5)*1e-15;q+=w*f(x);}var df=Math.abs(q-q0);if(df>dev)dev=df;}
-  return ((N+2)*u*sa+dev)/(Math.abs(I)||1);}
-function noiseBounds(dom,k,I){var key=dom+'|'+k+'|'+normSrc();if(noiseCache[key])return noiseCache[key];var f=fdef(dom,k),dim=DOM[dom].dim,out=[],rng=lcg(11),prevP=null,prevV=NaN;
-  for(var n=1;n<=EXMX(dom);n++){var r=ruleFor(dom,n,st.src);if(!r||!r.pts){out.push(NaN);prevP=null;continue;}
-    if(r.pts===prevP){out.push(prevV);continue;}
-    prevP=r.pts;
-    prevV=noiseOf(r.pts,dim,f,I,rng);
-    out.push(prevV);}
-  noiseCache[key]=out;return out;}
+/* Estimate of the relative rounding error of a rule with N nodes: 2 N ulp(1). */
+function noiseOf(N){return 2*N*Math.pow(2,-52);}
+function noiseBounds(dom){
+  var out=[],n,r;
+  for(n=1;n<=EXMX(dom);n++){
+    r=ruleFor(dom,n,st.src);
+    out.push(r&&r.pts?noiseOf(r.pts.length):NaN);}
+  return out;}
 var glc={};
-function glP(m,s){
-  /* Legendre polynomial P_m and its derivative at z=1-s. The recurrence runs on the differences P_j-P_(j-1), which
-     keeps the outermost weights accurate for large m. */
-  var p=1-s,d=-s,j;
-  if(m===0)return [1,0];
-  for(j=1;j<m;j++){d=(j*d-(2*j+1)*s*p)/(j+1);p+=d;}
-  return [p,m*(s*p-d)/(s*(2-s))];}
 function glNodes(m){
-  /* Gauss-Legendre nodes and weights on [-1,1] in descending order: the stored rule of the interval, otherwise
-     (only for internal reference values) Newton on P_m. The lower half is mirrored. */
+  /* Gauss-Legendre nodes and weights on [-1,1] in descending order, from the stored rule of the interval. */
   if(glc[m])return glc[m];
-  var x=[],w=[],i,k;
-  if(GL[m]){
-    GL[m][0].forEach(function(z,i){x[i]=z;x[m-1-i]=z?-z:0;w[i]=w[m-1-i]=GL[m][1][i];});
-    return glc[m]={x:x,w:w};}
-  for(i=0;2*i<m;i++){
-    var mid=2*i+1===m,h=Math.sin(Math.PI*(i+.75)/(2*m+1)),s=mid?1:2*h*h,pl;
-    for(k=0;k<10&&!mid;k++){
-      pl=glP(m,s);
-      var ds=pl[0]/pl[1];
-      s+=ds;
-      if(Math.abs(ds)<1e-15*s)break;}
-    pl=glP(m,s);
-    x[i]=1-s;x[m-1-i]=mid?0:s-1;w[i]=w[m-1-i]=2/(s*(2-s)*pl[1]*pl[1]);}
+  var x=[],w=[];
+  GL[m][0].forEach(function(z,i){x[i]=z;x[m-1-i]=z?-z:0;w[i]=w[m-1-i]=GL[m][1][i];});
   return glc[m]={x:x,w:w};}
 var gjc={};
 function gaussJacobi(m,a){
@@ -4664,22 +4639,11 @@ function glProduct(dom,m){
   if(d===2)for(i=0;i<m;i++)for(j=0;j<m;j++)P.push([u[i]*(1-u[j]),u[j],wu[i]*wu[j]*(1-u[j])]);
   else for(i=0;i<m;i++)for(j=0;j<m;j++)for(k=0;k<m;k++)P.push([u[i]*(1-u[j])*(1-u[k]),u[j]*(1-u[k]),u[k],wu[i]*wu[j]*wu[k]*(1-u[j])*(1-u[k])*(1-u[k])]);
   return P;}
-var gaussNoiseCache={};
-function gaussNoiseSeries(dom,k,I,xmax,floor){
-  // Figure E compares families on one Gauss reference, indexed by Gauss node count.
-  var key=[dom,k,I,xmax,floor].join('|');
-  if(gaussNoiseCache[key])return gaussNoiseCache[key];
-  var d=DOM[dom].dim,f=fdef(dom,k),rng=lcg(11),extra=lcg(13),out=[];
-  for(var m=1;;m++){
-    // Preserve the Gauss curve from Figure D, then extend it to the right edge.
-    var base=m<=Math.ceil((EXMX(dom)+1)/2);
-    var pts=base?gaussRule(dom,2*m-1).pts:glProduct(dom,m);
-    var bound=noiseOf(pts,d,f,I,base?rng:extra);
-    out.push({N:pts.length,l:Math.max(floor,Math.log10(bound))});
-    if(pts.length>=xmax)break;
-  }
-  return gaussNoiseCache[key]=cutAt(out,xmax);
-}
+function noiseSeries(xmax,floor){
+  /* The rounding estimate over the number of nodes (Figure E). */
+  var out=[],k,N;
+  for(k=0;k<=200;k++){N=1+(xmax-1)*k/200;out.push({N:N,l:Math.max(floor,Math.log10(noiseOf(N)))});}
+  return out;}
 function exStem(){}
 var exErrCache={};
 function exErrors(){var key=st.dom+'|'+st.fn+'|'+normSrc();if(exErrCache[key])return exErrCache[key];
@@ -4901,7 +4865,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   var nice=1;outer:for(var e2=0;e2<5;e2++){for(var q2=0;q2<3;q2++){nice=[1,2,5][q2]*Math.pow(10,e2);if(xmax/nice<=8)break outer;}}xmax=CEIL(xmax/nice)*nice;
   var gp=[];
   if(dom!=='interval'){var maxM=Math.min(dim===3?26:60,Math.ceil(Math.pow(xmax,1/dim))+1);for(var mm=1;mm<=maxM&&inRepo('gauss',dom,2*mm-1);mm++){var N=Math.pow(mm,dim);var q=gaussProduct(dom,mm,f),e=Math.abs(q-res.ex.val)/ev;gp.push({N:N,l:e>0?Math.max(FLOOR,Math.log10(e)):FLOOR,err:e,m:mm});if(N>=xmax&&mm>=2)break;}}
-  var nbp=gaussNoiseSeries(dom,st.fn,res.ex.val,xmax,FLOOR);
+  var nbp=noiseSeries(xmax,FLOOR);
   var mxl=Math.max.apply(null,allp.concat(gp,lit,nbp).map(function(o){return o.l;}).concat([-16]));
   var top=dom==='interval'?Math.ceil(mxl+.3):Math.min(2,Math.ceil(mxl+.3));
   var X=function(n){return m.l+n/xmax*pw;},Y=function(l){return m.t+ph-(l-FLOOR)/(top-FLOOR)*ph;};
@@ -4943,7 +4907,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   if(gp.length)ents.push({key:'gauss',color:'--s-gauss',w:2,dash:'10 3 2 3',label:t('legGauss')+(dom==='interval'?'':' (Duffy, '+(LANG==='de'?'Gauß–Legendre':'Gauss–Legendre')+')')});
   if(cm&&gp.length)cEnt('gauss',t('legGauss'));
   if(lit.length)ents.push({key:'sym',color:'--s-sym',w:1.5,dash:'5 3',label:t('litLbl')});
-  ents.push({key:'noise',color:'--s-abz',w:2,dash:'',nosym:true,label:t('noiseGaussLbl')});
+  ents.push({key:'noise',color:'--s-abz',w:2,dash:'',nosym:true,label:t('noiseLbl')});
   legEntries(svg,ents,W-m.r-40,m.t+14,true);
   var ringE=el('circle',{cx:0,cy:0,r:6,fill:'none',stroke:'var(--ink)','stroke-width':1.8,style:'display:none;pointer-events:none'},plot);
   svg.onpointermove=function(e){if(!tip||!box||e.pointerType==='touch')return;
@@ -4970,7 +4934,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
 function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();figFn();if(!visD){dirtyD=true;return;}dirtyD=false;var svg=$('#exchart'),box=$('#fbD'),tip=$('#ctipD');svg.innerHTML='';if(tip)tip.style.display='none';var W=560,H=360,m={l:62,r:14,t:12,b:40},pw=W-m.l-m.r,ph=H-m.t-m.b,FLOOR=-16,top=1;
   if(!ptsReady(st.dom)){svgMsg(svg,W,H,st.dom);var rr0=viewRule();$('#exread').innerHTML=[['–',t('exact')],[rr0?fmt(rr0.n):'–',t('nodes')],['–',t('Q')],['–',t('absErr')],['–',t('relErr')]].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');return;}
   var res=exErrorsExact();
-  var ev=Math.abs(res.ex.val)||1;var nb=noiseBounds(st.dom,st.fn,res.ex.val),nl=nb.map(function(b){return isNaN(b)?null:Math.max(-16,Math.log10(b));});var logs=res.rows.map(function(r){return !r.ok?null:(r.err>0?Math.max(FLOOR,Math.log10(r.err/ev)):FLOOR);});var mxl=Math.max.apply(null,logs.concat(nl).filter(function(v){return v!=null;}).concat([-16]));var selk=st.src,sdash=selk==='found'?'':SERSTY[selk][1];function vp(a){var o=[];a.forEach(function(l2,i){if(l2!=null)o.push([X(i+1),Y(l2)]);});return o;}top=selk==='nc'?Math.ceil(mxl+.3):Math.min(2,Math.ceil(mxl+.3));
+  var ev=Math.abs(res.ex.val)||1;var nb=noiseBounds(st.dom),nl=nb.map(function(b){return isNaN(b)?null:Math.max(-16,Math.log10(b));});var logs=res.rows.map(function(r){return !r.ok?null:(r.err>0?Math.max(FLOOR,Math.log10(r.err/ev)):FLOOR);});var mxl=Math.max.apply(null,logs.concat(nl).filter(function(v){return v!=null;}).concat([-16]));var selk=st.src,sdash=selk==='found'?'':SERSTY[selk][1];function vp(a){var o=[];a.forEach(function(l2,i){if(l2!=null)o.push([X(i+1),Y(l2)]);});return o;}top=selk==='nc'?Math.ceil(mxl+.3):Math.min(2,Math.ceil(mxl+.3));
   var X=function(n){return m.l+(n-1)/(EXMX()-1)*pw;},Y=function(l){return m.t+ph-(l-FLOOR)/(top-FLOOR)*ph;};
   for(var l=FLOOR;l<=top;l+=Math.max(2,2*Math.ceil((top-FLOOR)/20))){el('line',{x1:m.l,x2:W-m.r,y1:Y(l),y2:Y(l),'class':'grid'},svg);var tx=el('text',{x:m.l-8,y:Y(l)+4,'text-anchor':'end'},svg);tx.textContent='10';var ts=el('tspan',{dy:-5,'font-size':10},tx);ts.textContent=String(l).replace('-','−');}
   el('line',{x1:m.l,x2:W-m.r,y1:m.t+ph,y2:m.t+ph,'class':'axis'},svg);

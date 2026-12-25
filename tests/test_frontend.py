@@ -91,38 +91,21 @@ assert.deepStrictEqual(st.pair,['sym','lit']);
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
-    def test_figure_e_rounding_uses_gauss_for_every_selection(self):
+    def test_rounding_estimate_depends_only_on_the_node_count(self):
         script = """
 const fs=require('fs'), assert=require('assert');
 const html=fs.readFileSync('site_template/index.html','utf8');
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-const DOM={interval:{dim:1},square:{dim:2}}, GL={};
-const grc={}, EXMX=()=>3, isBox=()=>true, fdef=()=>x=>1+x[0]*x[0];
-const st={src:'nc'}, normSrc=()=>st.src;
-const ruleFor=(d,n,k)=>k==='gauss'?gaussRule(d,n):{pts:[[0,1e12]]};
-eval(html.match(/function lcg.*$/m)[0]);
-eval(section('function gaussRule(', 'var irc='));
-eval(section('var glc={};', 'var gaussNoiseCache='));
-eval(section('var noiseCache=', 'function exStem('));
-eval(section('function cutAt(', 'function svgMsg('));
-for(const dom of ['interval','square']){
-    const series=()=>gaussNoiseSeries(dom,'cos',2,7,-16);
-    st.src='nc';
-    const curve=series();
-    assert.deepStrictEqual(curve.map(p=>p.N),dom==='interval'?[1,2,3,4,5,6,7]:[1,4,7]);
-    st.src='gauss';
-    const gauss=noiseBounds(dom,'cos',2);
-    assert.strictEqual(curve[1].l,Math.max(-16,Math.log10(gauss[1])));
-    for(const src of ['gauss','cc','nc','found']){
-        st.src=src;
-        gaussNoiseCache={};
-        assert.deepStrictEqual(series(),curve);
-        assert.strictEqual(st.src,src);
-    }
-}
-const chart=section('function exChartN(', 'function exChart(');
-assert(chart.includes('gaussNoiseSeries('));
-assert(!chart.includes('noiseBounds('));
+const EXMX=()=>3, st={src:'found'}, ruleFor=(d,n)=>n===2?null:{pts:Array(4*n)};
+eval(section('function noiseOf(', 'var glc={};'));
+eval(section('function noiseSeries(', 'function exStem('));
+assert.strictEqual(noiseOf(1),2*Number.EPSILON);
+assert.deepStrictEqual(noiseBounds('cube'),[8*Number.EPSILON,NaN,24*Number.EPSILON]);
+const curve=noiseSeries(1000,-15);
+assert.strictEqual(curve[0].N,1);
+assert.strictEqual(curve[0].l,-15);
+assert.strictEqual(curve[curve.length-1].N,1000);
+assert.strictEqual(curve[curve.length-1].l,Math.log10(noiseOf(1000)));
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
@@ -137,7 +120,7 @@ const ruleFor=(dom,n,k)=>interpRule(k,n);
 eval(section('function symN(', 'var D1SRC').replace('/*__NEWTON_COTES__*/null',
     fs.readFileSync(0,'utf8')));
 eval(section('var DELTA=', 'function exprText('));
-eval(section('function evalRulePts(', 'var noiseCache'));
+eval(section('function evalRulePts(', '/* Estimate of the relative rounding'));
 eval(section('var tsCache=', '/* ----------'));
 assert.deepStrictEqual(newtonCotesWeights(3),[1/3,4/3,1/3]);
 const normSrc=()=>st.src;
@@ -577,9 +560,9 @@ if (api.histSel([l, l, 1e-3])) throw new Error("both selections combine");
 const fs=require('fs'), assert=require('assert');
 const html=fs.readFileSync('site_template/index.html','utf8');
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-const GL={}, DOM={pyramid:{dim:3},cube:{dim:3,box:true}}, grc={}, st={trig:true};
+const GL={3:[[Math.sqrt(.6),0],[5/9,8/9]]}, DOM={pyramid:{dim:3},cube:{dim:3,box:true}}, grc={}, st={trig:true};
 eval(section('function gaussRule(', 'var irc='));
-eval(section('var glc={};', 'var gaussNoiseCache='));
+eval(section('var glc={};', 'function noiseSeries('));
 eval(section('var HPI=Math.PI/2;', 'function drawTrigTag('));
 const pts=gaussRule('pyramid',5).pts;
 assert.equal(pts.length,27);
@@ -604,15 +587,12 @@ for(const p of pts){
 const fs=require('fs');
 const html=fs.readFileSync('site_template/index.html','utf8');
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-let GL={};
+const GL=JSON.parse(fs.readFileSync(0,'utf8'));
 const DOM={interval:{dim:1},square:{dim:2},triangle:{dim:2}}, isBox=d=>d!=='triangle', grc={};
 eval(section('function gaussRule(', 'var irc='));
-eval(section('var glc={};', 'var gaussNoiseCache='));
+eval(section('var glc={};', 'function noiseSeries('));
 const out={jacobi:{}};
 for(const [dom,m] of JSON.parse(process.argv[1]))out[dom+m]=gaussRule(dom,2*m-1).pts;
-// with the stored rules of the interval, as on the page
-GL=JSON.parse(fs.readFileSync(0,'utf8')); glc={}; gjc={};
-for(const k in grc)delete grc[k];
 out.stored=gaussRule('interval',201).pts;
 for(const m of [1,2,30,76,384])for(const a of [1,2])out.jacobi[a+'|'+m]=gaussJacobi(m,a);
 process.stdout.write(JSON.stringify(out));
