@@ -1104,6 +1104,8 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
     )
     if max_extra != 16:
         cmd += " --max-extra %d" % max_extra
+    if FAMILY_TAG == "SBR":
+        cmd += " --family recursive"
     return cmd + " --out results"
 
 
@@ -1213,6 +1215,12 @@ def parse_args(argv=None):
         choices=("lgl", "lg", "sbp-lgl", "sbp-lg", "face", "recursive"),
         help="boundary facet node configuration",
     )
+    parser.add_argument(
+        "--family",
+        choices=("base", "recursive"),
+        default="base",
+        help="recursive: family boundary_collocated_recursive (tag SBR), faces are rules of the family itself",
+    )
     parser.add_argument("--tensor", action="store_true", help="construct tensor-product Gauss-Lobatto rule on square/cube")
     parser.add_argument("--seed", type=int, default=0, help="random seed for interior orbit search")
     parser.add_argument("--starts", type=int, default=24, help="random starts per interior orbit structure")
@@ -1223,7 +1231,13 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
+    global FAMILY_ID, FAMILY_TAG
     facet = args.facet
+    if args.family == "recursive":
+        FAMILY_ID = "boundary_collocated_recursive"
+        FAMILY_TAG = "SBR"
+        if facet is None and args.domain in ("cube", "tetra"):
+            facet = "recursive"
     if facet is None:
         if args.domain in ("triangle", "tetra"):
             facet = "sbp-lgl"

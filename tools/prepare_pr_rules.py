@@ -80,7 +80,7 @@ def should_minimize(role, domain, quality, family=None):
     """True if tools/minimize_l2.py should be run on this rule."""
     if role in ("literature", "gauss"):
         return False
-    if family == "boundary_collocated":
+    if family in ("boundary_collocated", "boundary_collocated_recursive"):
         return False
     if domain == "interval":
         return False

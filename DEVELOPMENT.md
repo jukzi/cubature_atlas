@@ -37,6 +37,7 @@ Each family is one directory under `rules/`. The family name, including its tran
 |---|---|---|
 | `newton_cotes` | `own` | Closed equidistant interval rules with a fixed rational grid and signed weights |
 | `boundary_collocated` | `own` | Fully symmetric positive-interior rules with prescribed boundary-collocated facet quadrature nodes (Gauss–Lobatto and diagonal-E SBP rules across all five domains, made by `code/sbp_collocated.py`) |
+| `boundary_collocated_recursive` | `own` | Like `boundary_collocated`, but every facet is itself a rule of the family (recursively down to Gauss–Lobatto) |
 | `minimal_pointcount_for_degree_n_PI` | `pi` | Smallest rules of the atlas's own search: positive weights, nodes in the closed domain |
 | `minimal_pointcount_for_degree_n_PO` | `po` | Positive weights, at least one node genuinely outside the domain |
 | `minimal_pointcount_for_degree_n_NI` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and all nodes in the closed domain (`MPCNI`, made by `code/neg_weight_search.py`) |

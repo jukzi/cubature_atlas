@@ -1,0 +1,21 @@
+{
+  "id": "boundary_collocated_recursive",
+  "tag": "SBR",
+  "role": "own",
+  "quality": "PI",
+  "name": {
+    "en": "Boundary-collocated, recursive faces (SBR)",
+    "de": "Randkollokiert, rekursive Seiten (SBR)"
+  },
+  "short": {
+    "en": "Collocated, recursive",
+    "de": "Kollokiert, rekursiv"
+  },
+  "description": {
+    "en": "Like boundary_collocated (fully symmetric, positive weights, boundary nodes fixed from an exact facet rule), but every facet is itself a rule of this family, recursively down to Gauss–Lobatto on the edges. On the square and triangle both families coincide; on the cube the faces are square rules of the family (fewer nodes than the full Lobatto grid), on the tetrahedron the faces are triangle rules of the family.",
+    "de": "Wie boundary_collocated (volle Symmetrie, positive Gewichte, Randknoten aus einer exakten Randregel), aber jede Seite ist selbst eine Regel dieser Familie, rekursiv bis zu Gauß–Lobatto auf den Kanten. Auf Quadrat und Dreieck sind beide Familien gleich; beim Würfel sind die Flächen Quadratregeln der Familie (weniger Knoten als das volle Lobatto-Raster), beim Tetraeder Dreiecksregeln der Familie."
+  },
+  "references": [
+    39
+  ]
+}
