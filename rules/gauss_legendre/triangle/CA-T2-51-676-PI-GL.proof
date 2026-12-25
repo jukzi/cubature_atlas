@@ -1,0 +1,30 @@
+{
+ "id": "CA-T2-51-676-PI-GL",
+ "file": "rules/gauss_legendre/triangle/CA-T2-51-676-PI-GL.json",
+ "domain": "triangle",
+ "degree": 51,
+ "points": 676,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "f1100e34bc6751d3",
+ "stored": {
+  "res_bound": 9.90741616626239e-13,
+  "res_ok": true,
+  "margin_exact": 1.0340311261099714e-05,
+  "minw_exact": 2.2349560900180674e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 8.645851945944305e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.9,
+ "ok_stored": true,
+ "ok_exist": true
+}

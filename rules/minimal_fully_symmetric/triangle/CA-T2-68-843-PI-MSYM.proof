@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-68-843-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/triangle/CA-T2-68-843-PI-MSYM.json",
+ "domain": "triangle",
+ "degree": 68,
+ "points": 843,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "3e63f7bc92e86516",
+ "stored": {
+  "res_bound": 4.937259718203009e-14,
+  "res_ok": true,
+  "margin_exact": 5.250840051484137e-05,
+  "minw_exact": 2.138446116101655e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.000507447645218e-16,
+  "kratio": 0.6666666697281362,
+  "mode": "sym6",
+  "equations": 570,
+  "unknowns": 581,
+  "dist": 1.3768084998399305e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 9.16,
+ "ok_stored": true,
+ "ok_exist": true
+}

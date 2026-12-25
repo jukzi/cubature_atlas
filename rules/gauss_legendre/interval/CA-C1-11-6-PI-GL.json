@@ -1,0 +1,24 @@
+{
+ "id": "CA-C1-11-6-PI-GL",
+ "family": "gauss_legendre",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 11,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "6-point Gauss-Legendre rule per direction, tensor product; one-dimensional nodes and weights from Newton's method on the Jacobi polynomials in 800-bit ball arithmetic, rounded to double precision",
+ "author": "C. F. Gauss",
+ "source": "Gauss-Legendre quadrature (C. F. Gauss, 1814; C. G. J. Jacobi, 1826) as a tensor product, on triangle, tetrahedron and pyramid in collapsed coordinates with Gauss-Jacobi rules (Duffy transformation)",
+ "reproduce": {"script": "code/gauss_rules.py", "seed": null, "command": "python code/gauss_rules.py --domain interval --orders 6 --out rules/gauss_legendre/interval"},
+ "status": "proven",
+ "nodes": [
+  [-0.932469514203152, 0.17132449237917036],
+  [-0.6612093864662645, 0.3607615730481386],
+  [-0.2386191860831969, 0.46791393457269104],
+  [0.2386191860831969, 0.46791393457269104],
+  [0.6612093864662645, 0.3607615730481386],
+  [0.932469514203152, 0.17132449237917036]
+ ]
+}

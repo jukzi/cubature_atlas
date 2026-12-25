@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-48-6700-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/tetra/CA-T3-48-6700-PI-MSYM.json",
+ "domain": "tetra",
+ "degree": 48,
+ "points": 6700,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "81a41a6aa6d8704a",
+ "stored": {
+  "res_bound": 2.2534504111191304e-14,
+  "res_ok": true,
+  "margin_exact": 0.00010412328182890371,
+  "minw_exact": 7.818749877347142e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1232586098209827e-12,
+  "kratio": 0.6685842528535003,
+  "mode": "sym24",
+  "equations": 1383,
+  "unknowns": 1605,
+  "dist": 1.1255345692974219e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 22.4,
+ "ok_stored": true,
+ "ok_exist": true
+}

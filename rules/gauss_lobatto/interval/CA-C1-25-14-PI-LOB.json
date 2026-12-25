@@ -1,0 +1,31 @@
+{
+ "id": "CA-C1-25-14-PI-LOB",
+ "family": "gauss_lobatto",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 25,
+ "points": 14,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "14-point Gauss-Lobatto rule: end points and zeros of P'_13 by Newton's method; 800-bit ball arithmetic, rounded to double precision",
+ "author": "R. Lobatto",
+ "reproduce": {"script": "code/lobatto_clenshaw_curtis.py", "seed": null, "command": "python code/lobatto_clenshaw_curtis.py --family gauss_lobatto --nodes 14"},
+ "status": "proven",
+ "nodes": [
+  [-1.0, 0.01098901098901099],
+  [-0.9599350452672609, 0.06683728449768128],
+  [-0.8678010538303472, 0.11658665589871166],
+  [-0.7288685990913262, 0.16002185176295214],
+  [-0.5506394029286471, 0.1948261493734161],
+  [-0.34272401334271285, 0.21912625300977076],
+  [-0.11633186888370387, 0.23161279446845706],
+  [0.11633186888370387, 0.23161279446845706],
+  [0.34272401334271285, 0.21912625300977076],
+  [0.5506394029286471, 0.1948261493734161],
+  [0.7288685990913262, 0.16002185176295214],
+  [0.8678010538303472, 0.11658665589871166],
+  [0.9599350452672609, 0.06683728449768128],
+  [1.0, 0.01098901098901099]
+ ]
+}

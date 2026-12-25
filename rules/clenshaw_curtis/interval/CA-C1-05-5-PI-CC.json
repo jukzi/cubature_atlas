@@ -1,0 +1,22 @@
+{
+ "id": "CA-C1-05-5-PI-CC",
+ "family": "clenshaw_curtis",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 5,
+ "points": 5,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "5-point Clenshaw-Curtis rule: extrema of the Chebyshev polynomial T_4, weights from the closed cosine sum; 800-bit ball arithmetic, rounded to double precision",
+ "author": "C. W. Clenshaw, A. R. Curtis",
+ "reproduce": {"script": "code/lobatto_clenshaw_curtis.py", "seed": null, "command": "python code/lobatto_clenshaw_curtis.py --family clenshaw_curtis --nodes 5"},
+ "status": "proven",
+ "nodes": [
+  [-1.0, 0.06666666666666667],
+  [-0.7071067811865476, 0.5333333333333333],
+  [0.0, 0.8],
+  [0.7071067811865476, 0.5333333333333333],
+  [1.0, 0.06666666666666667]
+ ]
+}
