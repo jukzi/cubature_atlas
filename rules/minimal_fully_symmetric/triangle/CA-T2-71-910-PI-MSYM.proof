@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-71-910-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/triangle/CA-T2-71-910-PI-MSYM.json",
+ "domain": "triangle",
+ "degree": 71,
+ "points": 910,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "3614cd1a6f063c09",
+ "stored": {
+  "res_bound": 5.3291167756376e-14,
+  "res_ok": true,
+  "margin_exact": 5.420820402979e-05,
+  "minw_exact": 4.211322785835854e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3847866018253322e-16,
+  "kratio": 0.6667882428001197,
+  "mode": "sym6",
+  "equations": 618,
+  "unknowns": 627,
+  "dist": 8.373029875424537e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 14.78,
+ "ok_stored": true,
+ "ok_exist": true
+}
