@@ -2984,6 +2984,7 @@ function showWorkspace(key){
   document.querySelectorAll('#tabbar .tab[data-dom]').forEach(function(b){b.setAttribute('aria-pressed',key!=='domains'&&b.dataset.dom===st.dom);});
   $('#tabbar').hidden=key==='help'||key==='data';
   $('#data-domains').hidden=key!=='data';
+  document.getElementById('gebiete').hidden=key!=='domains';
   workspaceTabs.forEach(function(b){
     var active=b.dataset.workspaceTab===key;
     b.setAttribute('aria-selected',active);
