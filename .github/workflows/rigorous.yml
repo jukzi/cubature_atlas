@@ -127,11 +127,16 @@ jobs:
       - run: pip install numpy scipy
       - name: All rules of the shard (checker changed in a pull request)
         if: github.event_name == 'pull_request'
-        run: python tools/verify_rigorous.py --jobs 0 --fail-fast --shard "${{ matrix.shard }}/8" --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY"
+        run: |
+          # the Gauss product rules have their own proof (tools/verify_gauss_rules.py, shard 0)
+          python tools/verify_rigorous.py --jobs 0 --fail-fast --shard "${{ matrix.shard }}/8" --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY" $(git ls-files 'rules/*/*/*.json' | grep -v '^rules/gauss_legendre/')
+          if [ "${{ matrix.shard }}" = "0" ]; then python tools/verify_gauss_rules.py --strict --jobs 0; fi
       - name: All rules of the shard
         if: github.event_name != 'pull_request'
         run: |
-          python tools/verify_rigorous.py --jobs 0 --shard "${{ matrix.shard }}/8" --report interval_proofs.json --update --read-only-literature --summary "$GITHUB_STEP_SUMMARY"
+          # the Gauss product rules have their own proof (tools/verify_gauss_rules.py, shard 0)
+          python tools/verify_rigorous.py --jobs 0 --shard "${{ matrix.shard }}/8" --report interval_proofs.json --update --read-only-literature --summary "$GITHUB_STEP_SUMMARY" $(git ls-files 'rules/*/*/*.json' | grep -v '^rules/gauss_legendre/')
+          if [ "${{ matrix.shard }}" = "0" ]; then python tools/verify_gauss_rules.py --strict --jobs 0; fi
           git ls-files --modified --others --exclude-standard rules | grep "\.proof$" > changed_proofs.txt || true
           if [ -s changed_proofs.txt ]; then tar czf proofs-${{ matrix.shard }}.tgz -T changed_proofs.txt; fi
       - uses: actions/upload-artifact@v4
