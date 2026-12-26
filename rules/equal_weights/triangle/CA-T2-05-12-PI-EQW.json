@@ -1,0 +1,29 @@
+{
+ "id": "CA-T2-05-12-PI-EQW",
+ "family": "equal_weights",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 5,
+ "points": 12,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "status": "numerical",
+ "method": "Equal weights 1/(2N). Start: centroid lattice of the m^2 sub-triangles (D3 symmetric), Levenberg-Marquardt on the orbit coordinates with analytic Jacobian in the Dubiner basis, then whole orbits are removed while the system stays solvable",
+ "reproduce": {"script": "code/equal_weights_search.py", "seed": null, "command": "python /tmp/w/repo/code/equal_weights_search.py triangle --degree 5 --symmetry D3 --lattice 6 --out /tmp/w/tri_out"},
+ "nodes": [
+  [0.06444466100788121, 0.3399712745642156, 0.041666666666666664],
+  [0.3399712745642156, 0.5955840644279031, 0.041666666666666664],
+  [0.5955840644279031, 0.06444466100788121, 0.041666666666666664],
+  [0.3399712745642156, 0.06444466100788121, 0.041666666666666664],
+  [0.06444466100788121, 0.5955840644279031, 0.041666666666666664],
+  [0.5955840644279031, 0.3399712745642156, 0.041666666666666664],
+  [0.08461101092083963, 0.08461101092083963, 0.041666666666666664],
+  [0.08461101092083963, 0.8307779781583208, 0.041666666666666664],
+  [0.8307779781583208, 0.08461101092083963, 0.041666666666666664],
+  [0.23935229974197847, 0.38032385012901077, 0.041666666666666664],
+  [0.38032385012901077, 0.38032385012901077, 0.041666666666666664],
+  [0.38032385012901077, 0.23935229974197847, 0.041666666666666664]
+ ]
+}
