@@ -4,6 +4,7 @@
   "workspaceRule": "View",
   "workspaceComparison": "Comparison",
   "cmpCaption": "Figure {id}: {family} – degree {degree}",
+  "cmpBoundary": "At least one node on the boundary (boundary collocated)",
   "cmpInterior": "All nodes strictly interior",
   "cmpPositive": "All weights positive",
   "cmpShared": "same",

@@ -2845,6 +2845,7 @@ function renderComparison(){
     return distance<0?t('tipOut'):number.format(distance*180/Math.PI)+'°';
   });
   metric('cmpInterior',r=>r.pts?r.pts.every(p=>edgeDist(st.dom,p)>0):'—');
+  metric('cmpBoundary',r=>r.pts?r.pts.some(p=>{var d=edgeDist(st.dom,p);return d>=0&&d<2e-6;}):'—');
   metric('cmpPositive',r=>r.pts?r.pts.every(p=>lastCol(p)>0):'—');
   var heading=document.createElement('th');
   heading.colSpan=3;
