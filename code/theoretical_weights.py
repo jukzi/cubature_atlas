@@ -434,10 +434,78 @@ def tetra_rule(d, nmax=None):
     return None
 
 
+# ---- pyramid (0 <= z <= 1, |x|, |y| <= 1 - z) ---------------------------------------------------
+# Theoretical weight (Joerg's choice): rho = sqrt(product of the five facet distances)
+#   = sqrt(z ((1 - z)^2 - x^2) ((1 - z)^2 - y^2)), as sqrt(prod lambda) on the simplices and prod sqrt(1 - x^2) on the boxes.
+# Unknowns are the angles a, b, c of x = (1 - z) cos a, y = (1 - z) cos b, z = (1 - cos c) / 2 (a start with evenly spread angles).
+_pc = {}
+
+
+def pyramid_setup(d):
+    if d in _pc:
+        return _pc[d]
+    xg, wg = leggauss(d + 3)
+    xs, ws = xg, wg                       # xi, eta in [-1, 1]
+    ts, wt = (xg + 1) / 2, wg / 2        # t = 1 - z in [0, 1], weight t^2
+    XI, ET, TT = np.meshgrid(xs, xs, ts, indexing="ij")
+    W = (ws[:, None, None] * ws[None, :, None] * wt[None, None, :] * TT ** 2)
+    x, y, z = (XI * (1 - 0) * TT).ravel(), (ET * TT).ravel(), (1 - TT).ravel()
+    W = W.ravel() / W.sum()
+    exps = [e for e in itertools.product(range(d + 1), repeat=3) if sum(e) <= d]
+
+    def cols(X):
+        T = [np.cos(np.outer(np.arccos(np.clip(t, -1, 1)), np.arange(d + 1))) for t in (X[:, 0], X[:, 1], 2 * X[:, 2] - 1)]
+        return np.stack([T[0][:, i] * T[1][:, j] * T[2][:, k] for i, j, k in exps], 1)
+
+    A = np.sqrt(W)[:, None] * cols(np.stack([x, y, z], 1))
+    Uu, S, Vt = np.linalg.svd(A, full_matrices=False)
+    k = int((S > 1e-11 * S[0]).sum())
+    _pc[d] = (cols, Vt[:k].T / S[:k], np.sqrt(W) @ Uu[:, :k], k)
+    return _pc[d]
+
+
+def pyramid_pts(p):
+    q = p.reshape(-1, 3)
+    z = (1 - np.cos(q[:, 2])) / 2
+    t = 1 - z
+    x, y = t * np.cos(q[:, 0]), t * np.cos(q[:, 1])
+    g = np.sqrt(np.maximum(z * (t * t - x * x) * (t * t - y * y), 0.0))
+    return np.stack([x, y, z], 1), g
+
+
+def pyramid_resid(p, d):
+    cols, T, tgt, _ = pyramid_setup(d)
+    X, g = pyramid_pts(p)
+    return (g / g.sum()) @ (cols(X) @ T) - tgt
+
+
+def pyramid_start(N):
+    m = int(np.ceil(N ** (1 / 3) - 1e-12))
+    gr = (np.arange(m) + 0.5) * np.pi / m
+    pts = np.array(list(itertools.product(gr, repeat=3)))
+    g = np.abs(np.sin(pts).prod(1))
+    keep = np.sort(np.argsort(g, kind="stable")[len(pts) - N:])
+    return pts[keep].ravel()
+
+
+def pyramid_rule(d, nmax=None):
+    k = pyramid_setup(d)[3] - 1
+    n0 = int(np.ceil(k / 3))
+    for N in range(n0, nmax or 4 * n0):
+        p, f = lm(lambda q: pyramid_resid(q, d), pyramid_start(N), it=80, tol=1e-12)
+        if np.abs(f).max() < 1e-12:
+            X, g = pyramid_pts(p)
+            D = np.linalg.norm(X[:, None] - X[None], axis=2) + np.eye(N)
+            if D.min() > 1e-5 and np.all(X[:, 2] > 0) and np.all(X[:, 2] < 1):
+                return N, X, g / g.sum() * (4 / 3)
+    return None
+
+
+
 # ---- files --------------------------------------------------------------------------------------
 def write_rule(out, domain, degree, X, w, method, command):
     from rule_io import dumps_rule
-    code = {"interval": "C1", "triangle": "T2", "square": "C2", "cube": "C3", "tetra": "T3"}[domain]
+    code = {"interval": "C1", "triangle": "T2", "square": "C2", "cube": "C3", "tetra": "T3", "pyramid": "P3"}[domain]
     rid = "CA-%s-%02d-%d-PI-TW" % (code, degree, len(w))
     rule = {"id": rid, "family": "theoretical_weights", "domain": domain, "dimension": X.shape[1], "degree": degree,
             "points": len(w), "quality": "PI", "origin": "found", "method": method,
@@ -457,7 +525,7 @@ def parse_range(s):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--domain", choices=["interval", "square", "triangle", "cube", "tetra"], required=True)
+    ap.add_argument("--domain", choices=["interval", "square", "triangle", "cube", "tetra", "pyramid"], required=True)
     ap.add_argument("--degrees", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -473,12 +541,15 @@ def main():
             import cubature_generic as cg
             z = cg.counting_value("simplex", 2, d)
             r = triangle_rule(d, z, 4 * z)
+        elif a.domain == "pyramid":
+            r = pyramid_rule(d)
         else:
             r = tetra_rule(d)
         print(a.domain, d, None if r is None else r[0], flush=True)
         if r is not None:
             found[d] = r
     methods = {
+        "pyramid": "Weights w_i = (4/3) rho_i / sum_j rho_j, rho = sqrt(z ((1-z)^2-x^2) ((1-z)^2-y^2)) = sqrt of the product of the five facet distances (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = (1-z) cos a, y = (1-z) cos b, z = (1 - cos c)/2; start: angle lattice with the nodes closest to the boundary removed",
         "interval": "Symmetric nodes, weights w_i = 2 sqrt(1-x_i^2) / sum_j sqrt(1-x_j^2) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angle theta = arccos x from equal-angle starts",
         "square": "Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
         "cube": "Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",

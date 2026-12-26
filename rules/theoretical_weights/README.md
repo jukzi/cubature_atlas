@@ -6,7 +6,7 @@
 | **Tag** | `TW` |
 | **Role** | `own` (CI never minimises the weights of this family: they are fixed by the nodes) |
 | **Quality** | `PI` (positive weights, all nodes inside) |
-| **Domains** | `interval`, `square`, `triangle`, `cube`, `tetra` (the pyramid has no theoretical weight on the page yet: the definition is open) |
+| **Domains** | `interval`, `square`, `triangle`, `cube`, `tetra` and `pyramid` |
 
 ## Definition of the weight
 
@@ -20,6 +20,7 @@ with the density ρ of nodes spread evenly in angle coordinates (the same as `th
 |---|---|
 | interval, square, cube | Π_k √(1 − x_k²)   (x_k = cos θ_k) |
 | triangle, tetrahedron | √(Π_i λ_i)   (λ_i = u_i², u on the unit sphere) |
+| pyramid (0 ≤ z ≤ 1, \|x\|, \|y\| ≤ 1−z) | √(z ((1−z)² − x²) ((1−z)² − y²)), the square root of the product of the five facet distances |
 
 The sum in the denominator runs over the nodes of the rule itself, which removes the boundary offset of the continuous mean (Gauss–Legendre: spacing π/(N+½), not π/N). Only the nodes are unknown, so the moment equations have fewer unknowns than the free-weight rules of the atlas: the rules need more nodes (interval: N = degree for even and degree − 1 for odd degrees against ⌈(degree+1)/2⌉ for Gauss; triangle: about 1.4 Z). Only degrees that no higher degree with at most as many nodes covers are stored.
 
