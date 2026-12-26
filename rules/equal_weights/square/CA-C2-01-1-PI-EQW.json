@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Equal weights 4/N. Midpoint rule",
  "reproduce": {"script": "code/equal_weights_square.py", "seed": null, "command": "midpoint"},
  "nodes": [
