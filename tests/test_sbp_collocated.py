@@ -111,3 +111,24 @@ class SbpCollocatedTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LatticeStartOptionTests(unittest.TestCase):
+    def test_lattice_start_flag_and_fraction(self):
+        flag = sbp.parse_args(["triangle", "--degree", "9", "--lattice-start", "--out", "x"])
+        self.assertEqual(flag.lattice_start, 1.0)
+        frac = sbp.parse_args(["cube", "--degree", "9", "--lattice-start", "1.3", "--out", "x"])
+        self.assertEqual(frac.lattice_start, 1.3)
+        off = sbp.parse_args(["cube", "--degree", "9", "--out", "x"])
+        self.assertEqual(off.lattice_start, 0.0)
+
+    def test_main_starts_for_triangle_and_cube(self):
+        saved = (sbp.LATTICE_START, sbp.BIG_START, sbp.FAST_ELIMINATE, sbp.TARGETED_START)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                self.assertEqual(sbp.main(["triangle", "--degree", "5", "--facet", "sbp-lgl", "--lattice-start",
+                                           "--fast-eliminate", "--out", tmp]), 0)
+                self.assertEqual(sbp.main(["cube", "--degree", "3", "--facet", "face", "--lattice-start", "1",
+                                           "--out", tmp]), 0)
+        finally:
+            sbp.LATTICE_START, sbp.BIG_START, sbp.FAST_ELIMINATE, sbp.TARGETED_START = saved
