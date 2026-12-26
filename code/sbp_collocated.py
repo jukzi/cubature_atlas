@@ -1473,6 +1473,121 @@ def _solve_lattice_start(domain, degree, fixed_orbits):
         cand = _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=40)
         if cand["residual"] < RES_ACCEPT:
             return cand
+
+
+# ---------------------------------------------------------------- greedy angle-space start (tetrahedron)
+
+GREEDY_RATIO = None  # --greedy-start: unknowns of the start = ratio * number of invariant moment equations
+_TETRA_PERMS = np.array(list(itertools.permutations(range(4))))
+_GREEDY_MULT_PARAMS = {"sym4": 1, "sym6": 1, "sym12": 2, "gen24": 3}
+
+
+def _greedy_sample(kind, n, rng):
+    """Deterministic pool of orbit representatives, as unit vectors u = sqrt(barycentric) (angle space)."""
+    if kind == "sym4":
+        ph = (np.arange(n) + 0.5) / n * (math.pi / 2)
+        return np.stack([np.sin(ph) / math.sqrt(3)] * 3 + [np.cos(ph)], axis=1)
+    if kind == "sym6":
+        ps = (np.arange(n) + 0.5) / n * (math.pi / 2)
+        c, s_ = np.cos(ps) / math.sqrt(2), np.sin(ps) / math.sqrt(2)
+        return np.stack([c, c, s_, s_], axis=1)
+    if kind == "sym12":
+        v = np.abs(rng.normal(size=(n, 3)))
+        v /= np.linalg.norm(v, axis=1)[:, None]
+        return np.stack([v[:, 0] / math.sqrt(2)] * 2 + [v[:, 1], v[:, 2]], axis=1)
+    v = np.abs(rng.normal(size=(n, 4)))
+    return v / np.linalg.norm(v, axis=1)[:, None]
+
+
+def _greedy_params(kind, u):
+    """Unconstrained orbit parameters (see _simplex_orbit_rep_and_jac) of the representative u."""
+    b = u * u
+    if kind == "sym4":
+        return [math.log(b[3] / b[0])]
+    if kind == "sym6":
+        return [math.log(2 * b[0] / (1 - 2 * b[0]))]
+    if kind == "sym12":
+        return [math.log(b[2] / b[0]), math.log(b[3] / b[0])]
+    return [math.log(b[1] / b[0]), math.log(b[2] / b[0]), math.log(b[3] / b[0])]
+
+
+def _greedy_min_dist(images, existing):
+    out = np.full(images.shape[0], np.inf)
+    for j in range(0, len(existing), 256):
+        out = np.minimum(out, np.linalg.norm(images[:, 0, None, :] - existing[None, j:j + 256, :], axis=2).min(axis=1))
+    return out
+
+
+def _greedy_start_problem(degree, fixed_orbits, ratio, n_cand=4000):
+    """Deterministic farthest-point filling of the interior in angle space (sqrt of barycentric coordinates).
+
+    Orbit after orbit, the candidate (any kind) with the largest minimal distance to the boundary nodes and
+    to the orbits placed before is taken, until the unknowns reach ratio * (invariant moment equations).
+    """
+    m = SimplexInvariantBasis(3, degree).m
+    rng = np.random.default_rng(1)
+    existing = np.vstack([np.sqrt(np.clip(_expand_simplex_orbit(r), 0, None)) for r, _ in fixed_orbits])
+    pools = {}
+    for kind in _GREEDY_MULT_PARAMS:
+        u = _greedy_sample(kind, n_cand, rng)
+        im = u[:, _TETRA_PERMS]
+        d = np.linalg.norm(im[:, :, None] - im[:, None, :], axis=3)
+        d[d < 1e-9] = np.inf
+        pools[kind] = [u, im, d.reshape(n_cand, -1).min(axis=1), _greedy_min_dist(im, existing)]
+    total, chosen = len(fixed_orbits), []
+    while total < ratio * m:
+        best = None
+        for kind, (u, im, self_min, d_ex) in pools.items():
+            score = np.minimum(self_min, d_ex)
+            i = int(np.argmax(score))
+            if best is None or score[i] > best[0]:
+                best = (score[i], kind, i)
+        _, kind, i = best
+        u, im = pools[kind][0], pools[kind][1]
+        chosen.append((kind, _greedy_params(kind, u[i])))
+        total += 1 + _GREEDY_MULT_PARAMS[kind]
+        new = np.unique(np.round(im[i], 10), axis=0)
+        for pool in pools.values():
+            pool[3] = np.minimum(pool[3], _greedy_min_dist(pool[1], new))
+    prob = CollocatedProblem("tetra", degree, fixed_orbits, ["center"] + [k for k, _ in chosen])
+    theta = np.zeros(prob.n_params)
+    for (_, q), sl in zip(chosen, prob.coord_slices[1:]):
+        theta[sl] = q
+    theta[:prob.n_orbits] = 1.0
+    return prob, prob.nnls_init_weights(theta)
+
+
+def _solve_greedy_start(degree, fixed_orbits):
+    """One greedy start, one LM solve (variable projection as second attempt), then orbit elimination."""
+    prob, theta0 = _greedy_start_problem(degree, fixed_orbits, GREEDY_RATIO)
+    theta, res = _lm_solve(prob, theta0)
+    if res > 1e-12:
+        theta, _ = _vp_solve(prob, theta0)
+        theta, res = _lm_solve(prob, theta)
+    if res > 1e-12:
+        return None
+    nodes, weights = prob.expand_rule(theta)
+    ok, _ = _validate_candidate("tetra", degree, nodes, weights, prob.total_nodes)
+    if not ok:
+        return None
+    best = {"nodes": nodes, "weights": weights, "free_kinds": prob.free_kinds}
+    cand = _eliminate_orbits("tetra", degree, fixed_orbits, prob, theta, max_candidates=40)
+    if len(cand["weights"]) <= len(weights):
+        best = cand
+    return best
+
+
+def _repo_triangle_face(face_degree, recursive):
+    """Barycentric nodes of the triangle boundary_collocated rule of this degree stored in the repository."""
+    patterns = []
+    if recursive:
+        patterns.append("boundary_collocated_recursive/triangle/CA-T2-%02d-*-PI-SBR.json")
+    patterns.append("boundary_collocated/triangle/CA-T2-%02d-*-PI-SBP.json")
+    for pat in patterns:
+        files = sorted((ROOT / "rules").glob(pat % face_degree))
+        if files:
+            xy = np.array(json.loads(files[0].read_text(encoding="utf8"))["nodes"], dtype=float)[:, :2]
+            return np.column_stack([1.0 - xy.sum(axis=1), xy])
     return None
 
 
@@ -1480,6 +1595,8 @@ def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=
     """Search minimal interior orbit structures with fixed boundary orbits for a verified PI rule."""
     if LATTICE_START and domain == "triangle":
         return _solve_lattice_start(domain, degree, fixed_orbits)
+    if GREEDY_RATIO and domain == "tetra":
+        return _solve_greedy_start(degree, fixed_orbits)
     if BIG_START_2D and domain in ("square", "triangle"):
         return _solve_big_start_2d(domain, degree, fixed_orbits)
     if BIG_START and domain in ("cube", "tetra"):
@@ -1616,6 +1733,8 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
         cmd += " --big-start"
     if BIG_START_2D:
         cmd += " --big-start-2d"
+    if GREEDY_RATIO:
+        cmd += " --greedy-start %g" % GREEDY_RATIO
     if FAST_ELIMINATE:
         cmd += " --fast-eliminate"
     if LATTICE_START:
@@ -1732,7 +1851,9 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             face_bary = np.array([[1.0, 0.0, 0.0], [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]])
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
         else:
-            face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
+            face_bary = _repo_triangle_face(face_degree, facet == "recursive") if GREEDY_RATIO else None
+            if face_bary is None:
+                face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
         sol = solve_collocated("tetra", degree, fixed, seed=seed + 101, starts=starts, max_extra=max_extra)
         if sol is None:
@@ -1774,6 +1895,7 @@ def parse_args(argv=None):
     parser.add_argument("--big-factor", type=float, default=1.6, help="--big-start-2d: number of start unknowns as a multiple of the free moment equations (default 1.6; smaller starts remove fewer orbits)")
     parser.add_argument("--fast-eliminate", action="store_true", help="remove several interior orbits per step first (large starts at high degree), then one by one")
     parser.add_argument("--big-start-2d", action="store_true", help="square, triangle: one large targeted interior start (about 1.6 times the number of free unknowns), then remove orbits one by one (implies --targeted)")
+    parser.add_argument("--greedy-start", type=float, default=None, metavar="RATIO", help="tetra: deterministic farthest-point interior start in angle space with RATIO times the moment equations as unknowns, faces from the stored triangle rules (no ladder), then orbit elimination")
     parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--lattice-start", type=float, nargs="?", const=1.0, default=0.0, metavar="FRAC", help="triangle: regular lattice in angle coordinates as the large interior start (full symmetry), then remove orbits (use with --fast-eliminate); cube: BCC lattice in angle coordinates with about FRAC times the tensor-product node count (implies --big-start and --fast-eliminate), then remove orbits one by one")
     parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
@@ -1787,7 +1909,8 @@ def main(argv=None):
     global ELIMINATE
     TARGETED_START = args.targeted
     ELIMINATE = args.eliminate
-    global BIG_START, BIG_START_2D, FAST_ELIMINATE, BIG_START_2D_FACTOR, LATTICE_START
+    global BIG_START, BIG_START_2D, FAST_ELIMINATE, BIG_START_2D_FACTOR, LATTICE_START, GREEDY_RATIO
+    GREEDY_RATIO = args.greedy_start
     BIG_START_2D_FACTOR = args.big_factor
     FAST_ELIMINATE = args.fast_eliminate
     cube_lattice = args.domain == "cube" and args.lattice_start > 0.0
