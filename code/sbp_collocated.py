@@ -34,6 +34,7 @@ for _var in (
 
 import numpy as np
 from scipy.optimize import nnls
+from scipy.sparse import csr_matrix
 from scipy.linalg import qr as scipy_qr, solve_triangular
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -420,7 +421,8 @@ class SimplexInvariantBasis:
             v_p, _, _ = _simplex_pkd_raw(dim, degree, bary[:, list(sg)])
             avg += v_p
         avg /= len(perms)
-        proj_rows = []
+        # sparse projection: every invariant combines only raw functions of its own degree
+        data, cols, indptr = [], [], [0]
         for deg in range(degree + 1):
             r = ranks[deg]
             if r == 0:
@@ -429,12 +431,14 @@ class SimplexInvariantBasis:
             blk = avg[idx, :]
             u, _, _ = np.linalg.svd(blk, full_matrices=False)
             for col in range(r):
-                vec = np.zeros(len(degs))
-                vec[idx] = u[:, col]
-                if deg == 0 and vec[0] < 0.0:
-                    vec = -vec
-                proj_rows.append(vec)
-        self.proj = np.array(proj_rows)
+                coef = u[:, col]
+                if deg == 0 and coef[0] < 0.0:
+                    coef = -coef
+                data.append(coef)
+                cols.append(idx)
+                indptr.append(indptr[-1] + len(idx))
+        self.proj = csr_matrix((np.concatenate(data), np.concatenate(cols), np.array(indptr)),
+                               shape=(len(indptr) - 1, len(degs)))
         self.exact = np.zeros(self.m)
         self.exact[0] = math.sqrt(self.vol)
 
@@ -860,9 +864,11 @@ def _lm_solve(prob, theta0, max_iter=250, tol=1e-14):
     r, jac = prob.residual_and_jacobian(theta)
     cost = 0.5 * float(r @ r)
     lam = 1e-3
-    for _ in range(max_iter):
+    for it in range(max_iter):
         if float(np.max(np.abs(r))) < tol:
             break
+        if os.environ.get("SBP_VERBOSE") and it % 10 == 0:
+            print("  lm iteration %d residual %.3e" % (it, float(np.max(np.abs(r)))), flush=True)
         col_norms = np.linalg.norm(jac, axis=0)
         scale = np.where(col_norms > 1e-12, col_norms, 1.0)
         js = jac / scale[None, :]
@@ -1397,8 +1403,9 @@ def _solve_big_start_2d(domain, degree, fixed_orbits):
     return best
 
 
-# lattice spacings in units of pi / (degree + 2), tried in this order (denser = more nodes)
+# triangle: --lattice-start gives the spacing in units of pi / (degree + 2); 0.9 and 0.8 times it follow if it fails
 LATTICE_SPACINGS = (1.0, 0.9, 0.8)
+LATTICE_ONLY = False
 
 
 def _lattice_problem(degree, fixed_orbits, spacing):
@@ -1459,8 +1466,8 @@ def _solve_lattice_start(domain, degree, fixed_orbits):
     """Triangle: lattice start (denser lattices if it fails), then orbit removal."""
     if domain != "triangle":
         raise ValueError("--lattice-start is implemented for the triangle only")
-    for spacing in LATTICE_SPACINGS:
-        prob, theta0 = _lattice_problem(degree, fixed_orbits, spacing)
+    for ratio in LATTICE_SPACINGS:
+        prob, theta0 = _lattice_problem(degree, fixed_orbits, ratio * LATTICE_START)
         theta, res = _lm_solve(prob, theta0)
         if res > 1e-12:
             theta, _ = _vp_solve(prob, theta)
@@ -1469,6 +1476,11 @@ def _solve_lattice_start(domain, degree, fixed_orbits):
             continue
         nodes, weights = prob.expand_rule(theta)
         if float(np.min(weights)) <= 0.0:
+            continue
+        if LATTICE_ONLY:
+            ok, mono = _validate_candidate(domain, degree, nodes, weights, prob.total_nodes)
+            if ok:
+                return {"nodes": nodes, "weights": weights, "residual": mono, "free_kinds": prob.free_kinds}
             continue
         cand = _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=40)
         if cand["residual"] < RES_ACCEPT:
@@ -1739,6 +1751,8 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
         cmd += " --fast-eliminate"
     if LATTICE_START:
         cmd += " --lattice-start" if LATTICE_START == 1.0 else " --lattice-start %g" % LATTICE_START
+        if LATTICE_ONLY:
+            cmd += " --lattice-only"
     if BIG_START_2D_FACTOR != 1.6:
         cmd += " --big-factor %g" % BIG_START_2D_FACTOR
     return cmd + " --out results"
@@ -1896,6 +1910,7 @@ def parse_args(argv=None):
     parser.add_argument("--fast-eliminate", action="store_true", help="remove several interior orbits per step first (large starts at high degree), then one by one")
     parser.add_argument("--big-start-2d", action="store_true", help="square, triangle: one large targeted interior start (about 1.6 times the number of free unknowns), then remove orbits one by one (implies --targeted)")
     parser.add_argument("--greedy-start", type=float, default=None, metavar="RATIO", help="tetra: deterministic farthest-point interior start in angle space with RATIO times the moment equations as unknowns, faces from the stored triangle rules (no ladder), then orbit elimination")
+    parser.add_argument("--lattice-only", action="store_true", help="triangle --lattice-start: keep the lattice solution without removing orbits")
     parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--lattice-start", type=float, nargs="?", const=1.0, default=0.0, metavar="FRAC", help="triangle: regular lattice in angle coordinates as the large interior start (full symmetry), then remove orbits (use with --fast-eliminate); cube: BCC lattice in angle coordinates with about FRAC times the tensor-product node count (implies --big-start and --fast-eliminate), then remove orbits one by one")
     parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
@@ -1918,6 +1933,8 @@ def main(argv=None):
     LATTICE_START = args.lattice_start
     FAST_ELIMINATE = FAST_ELIMINATE or cube_lattice
     BIG_START_2D = args.big_start_2d
+    global LATTICE_ONLY
+    LATTICE_ONLY = args.lattice_only
     if BIG_START or BIG_START_2D or LATTICE_START:
         TARGETED_START = True
     facet = args.facet
