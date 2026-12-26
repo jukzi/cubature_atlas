@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-15-750-PI-EQW",
+ "file": "rules/equal_weights/cube/CA-C3-15-750-PI-EQW.json",
+ "domain": "cube",
+ "degree": 15,
+ "points": 750,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "a5efb3189a5504ce",
+ "stored": {
+  "res_bound": 1.0197639255630966e-14,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.010666666666666666,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1534895017422581e-15,
+  "kratio": 0.6666666669690017,
+  "mode": "sym2",
+  "equations": 372,
+  "unknowns": 1499,
+  "dist": 2.4180014169693352e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 5.95,
+ "ok_stored": true,
+ "ok_exist": true
+}
