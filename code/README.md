@@ -4,6 +4,7 @@ The programs that produced the rules and checked them numerically, as published 
 
 | File | Purpose |
 |---|---|
+| `import_sphere_literature.py` | `python code/import_sphere_literature.py lebedev --out DIR` writes the Lebedev–Laikov rules (order 3 to 131, from `scipy.integrate.lebedev_rule`) for the sphere (surface of the ball); `womersley --sf DIR --ss DIR --out DIR` writes Womersley's spherical designs from the author's point files. Nodes and weights are taken unchanged. |
 | `pyramid_symmetric.py` | Run `python code/pyramid_symmetric.py --out results` for fully symmetric square pyramid rules of degrees 1–5. The fixed orbit starts reproduce 1, 5, 6, 10 and 15 nodes. |
 | `pyramid_orbits.py` | Run `OPENBLAS_NUM_THREADS=1 python code/pyramid_orbits.py 6 --out results` with degree 6 through 10 to generate fully symmetric pyramid rules. |
 | `pyramid_elim.py` | Node elimination on the square pyramid from a stored PI rule of at least the target degree: `OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py START.json --degree 20 --group C4 --out results --seed 1 --time-limit 600 --moves axis`. `--group C4v` keeps full symmetry (family `minimal_fully_symmetric`), `C4` and `C2` keep only rotations (family `minimal_pointcount_for_degree_n_PI`). Orbits are ranked by the scaled null-space step that removes them or moves them onto a mirror plane (`--moves all`) and also onto the central axis (`--moves axis`, best). |
