@@ -10,19 +10,19 @@
 | **Domains** | `square/`, `triangle/`, `cube/`, `tetra/` (not the interval: Gauss–Lobatto is the recursion start) |
 | **Reference** | `[39]` Worku–Hicken–Zingg (2024) |
 
-## Difference to `boundary_collocated`
+## Relation to `boundary_collocated`
 
-`boundary_collocated` fixes the boundary nodes from an exact facet rule, which may be any rule (for the cube the full Lobatto grid on each face).
-Here every facet must itself be a rule of this family: the edges of square and triangle are Gauss–Lobatto nodes, the faces of the cube are `SBR` square rules, the faces of the tetrahedron are `SBR` triangle rules.
-This is a subclass of `boundary_collocated`, so the definition is not violated.
+Every rule of this family is also a valid `boundary_collocated` rule: the recursive condition (each facet is itself a rule of the family, down to Gauss-Lobatto on the edges) only adds a requirement. Therefore the recursive family can never need fewer nodes than `boundary_collocated` defined as "boundary nodes from any exact facet rule".
+
+The code in `code/sbp_collocated.py` is narrower than that definition for `boundary_collocated`: on the cube it fixes the faces to the full Lobatto grid, on the tetrahedron to one compact face rule. The recursive option searches over more face rules (cube: any square rule of the family, tetrahedron: any triangle rule of the family with SBP-LGL edges). So where the table below shows fewer nodes for the recursive family, the `boundary_collocated` search was too narrow, not the family different; such a rule is also a `boundary_collocated` rule. Where it shows more nodes, the recursive condition (or the search) is the reason.
 
 - Square and triangle: identical to `boundary_collocated`.
-- Cube: faces with fewer nodes than the Lobatto grid, so fewer nodes overall (degree 7: 106 instead of 112).
-- Tetrahedron: the triangle rule of the family has more edge nodes than the compact face rule, so more nodes (degree 3: 29 instead of 23).
+- Cube: faces with fewer nodes than the Lobatto grid give fewer nodes overall (degree 7: 106 instead of 112).
+- Tetrahedron: the triangle rule of the family has more edge nodes than the compact face rule, so more nodes at low degrees (degree 3: 29 instead of 23).
 
 ## Comparison with `boundary_collocated` (2026-12-25)
 
-Number of nodes of the best rule found so far in each family (cube: the tensor-product Lobatto grid is a valid rule of both families and counted where it is the smallest).
+Number of nodes of the best rule found so far with the code of each family (cube: the tensor-product Lobatto grid is a valid rule of both families and counted where it is the smallest).
 
 | Domain | Degree | `boundary_collocated` | `boundary_collocated_recursive` |
 |---|---|---|---|
