@@ -1,0 +1,23 @@
+{
+ "id": "CA-T3-03-7-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 3,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "mirror",
+ "origin": "found",
+ "method": "Weights w_i = (1/6) sqrt(l1 l2 l3 l4)_i / sum_j sqrt(l1 l2 l3 l4)_j (not unknowns), only the nodes solved with Levenberg-Marquardt in the sphere angles (lambda = u^2); start: barycentric lattice with the nodes closest to the boundary removed",
+ "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py --domain tetra --degrees 3 --out /tmp/w/gen/tetra7"},
+ "status": "proven",
+ "nodes": [
+  [0.17474525019798084, 0.3749328439371089, 0.3749328439284224, 0.03246199510690161],
+  [0.5758128819439237, 0.03788866523359092, 0.2634355851807375, 0.02004507784057519],
+  [0.5758128819554609, 0.2634355851546004, 0.037888665243625136, 0.020045077842808366],
+  [0.10962027539957683, 0.07797535997803551, 0.6396302269232104, 0.023184239650301173],
+  [0.10962027540420684, 0.6396302269240622, 0.0779753599724245, 0.02318423964998072],
+  [0.24498293509072566, 0.11101598201196669, 0.11101598201648051, 0.030260480397652098],
+  [0.02364422085116128, 0.19782005117612245, 0.19782005117005316, 0.017485556178447496]
+ ]
+}

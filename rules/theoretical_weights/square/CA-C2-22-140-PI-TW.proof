@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-22-140-PI-TW",
+ "file": "rules/theoretical_weights/square/CA-C2-22-140-PI-TW.json",
+ "domain": "square",
+ "degree": 22,
+ "points": 140,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "9342b0bce0809e25",
+ "stored": {
+  "res_bound": 5.720618400707729e-15,
+  "res_ok": true,
+  "margin_exact": 0.001915103139068,
+  "minw_exact": 0.0015836070866189125,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.211935679555045e-16,
+  "kratio": 0.666666666826136,
+  "mode": "full",
+  "equations": 276,
+  "unknowns": 420,
+  "dist": 3.105286955883255e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.25,
+ "ok_stored": true,
+ "ok_exist": true
+}
