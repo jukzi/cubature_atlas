@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-18-90-PI-SBR",
+ "file": "rules/boundary_collocated_recursive/triangle/CA-T2-18-90-PI-SBR.json",
+ "domain": "triangle",
+ "degree": 18,
+ "points": 90,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fe0fedb4198082d7",
+ "stored": {
+  "res_bound": 5.385566567057355e-15,
+  "res_ok": true,
+  "margin_exact": -9e-17,
+  "minw_exact": 7.185883773057976e-05,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.566689661100846e-17,
+  "kratio": 0.6666666666681098,
+  "mode": "sym6",
+  "equations": 55,
+  "unknowns": 60,
+  "dist": 3.177117235806448e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}
