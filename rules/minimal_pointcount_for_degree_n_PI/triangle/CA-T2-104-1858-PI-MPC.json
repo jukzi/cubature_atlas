@@ -11,7 +11,7 @@
  "method": "Start of nested triangles in square-root barycentric angle space (rings at distance (0.75 + 0.96 k) pi / (n + 2) from the boundary, orbits shared out in proportion to the ring length, equally spaced on each ring), one solve with code/cubature_generic.py (variable projection, geodesic LM, boundary penalty)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/triangle_ring_start.py", "seed": null, "command": "python code/triangle_ring_start.py --degree 104 --extra 3 --first-row 0.718208 --spacing 0.970601"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [0.9990741430522581, 0.0004451039648410534, 1.4140676854927033e-06],
