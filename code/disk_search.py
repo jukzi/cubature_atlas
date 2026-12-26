@@ -236,3 +236,58 @@ def export_rule(root, found, command):
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(dumps_rule(rule).rstrip("\n") + "\n")
     return path
+
+
+# ---------------------------------------------------------------- ring structures for high degrees
+
+
+def ring_residual_jac(n, k, c, kinds, u):
+    """Residual and Jacobian of the rule with centre weight (if c) and rings on the axes: u = [w_c], then (w, r) per ring.
+    kinds[i] = 0 for a ring on the positive x axis, 1 for a ring at the angle pi / k."""
+    rows = rows_of(n, k)
+    R = len(kinds)
+    wc = u[:c]
+    W = u[c:c + 2 * R:2]
+    r = u[c + 1:c + 2 * R:2]
+    sgn = np.array([1 if kd == 0 else -1 for kd in kinds])
+    F = np.zeros(len(rows))
+    J = np.zeros((len(rows), len(u)))
+    for i, (l, m) in enumerate(rows):
+        val, dval = radial(l, m, r, deriv=True)
+        s = sgn ** (m // k)
+        if c:
+            c0 = 1.0 if l == 0 else (float(radial(l, m, np.array(0.0))) if m == 0 else 0.0)
+            F[i] += wc[0] * c0
+            J[i, 0] = c0
+        F[i] += float((k * W * s * val).sum()) - (math.pi if l == 0 else 0.0)
+        J[i, c:c + 2 * R:2] = k * s * val
+        J[i, c + 1:c + 2 * R:2] = k * W * s * dval
+    return F, J
+
+
+def solve_rings(n, k, c, kinds, max_nfev=300):
+    R = len(kinds)
+    N = c + k * R
+    radii = [math.sqrt((i + 0.5) / (R + (0.5 if c else 0.0) + 0.5)) for i in range(R)]
+    u0 = np.array(([math.pi / N] if c else []) + [v for i in range(R) for v in (math.pi / N * k, radii[i])])
+    lo = np.array(([1e-9] if c else []) + [1e-9, 0.0] * R)
+    hi = np.array(([np.inf] if c else []) + [np.inf, 1.0] * R)
+    sol = least_squares(lambda u: ring_residual_jac(n, k, c, kinds, u)[0], u0, jac=lambda u: ring_residual_jac(n, k, c, kinds, u)[1],
+                        bounds=(lo, hi), method="trf", xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=max_nfev)
+    return sol
+
+
+PI_LD = np.arccos(np.longdouble(-1))
+
+
+def ring_nodes(k, c, kinds, u):
+    X, W = ([[0.0, 0.0]], [u[0]]) if c else ([], [])
+    R = len(kinds)
+    for i, kd in enumerate(kinds):
+        w, r = u[c + 2 * i], u[c + 2 * i + 1]
+        for j in range(k):
+            # angle (2 j + kd) pi / k in extended precision, so that the nodes are symmetric to rounding of the coordinates
+            t = (2 * j + kd) * PI_LD / k
+            X.append([float(np.longdouble(r) * np.cos(t)), float(np.longdouble(r) * np.sin(t))])
+            W.append(w)
+    return X, W

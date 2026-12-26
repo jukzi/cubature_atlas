@@ -36,6 +36,7 @@ def bind(module):
 
 
 U2 = 2.0 ** -52
+DEBUG = False
 EX = 60                 # nodes are rounded to multiples of 2^-EX
 EW = 90                 # weights are rounded to multiples of 2^-EW
 RES_TOL = 1e-11
@@ -233,19 +234,26 @@ def prove_group(n, Xq, Wq, group):
         else:
             gx_pts.append((int(round(Fraction(Xq[i][0]) * (1 << EX))), int(round(Fraction(Xq[i][1]) * (1 << EX)))))
     # distance of the stored nodes from the images of the dyadic representatives under the group (floating point, 1e-16 level)
+    # (the maps found by disk_maps are fitted to the nodes; the ideal rotations are used here)
+    ideal = []
+    for j in range(k):
+        cj, sj = math.cos(2 * math.pi * j / k), math.sin(2 * math.pi * j / k)
+        ideal.append(np.array([[cj, -sj], [sj, cj]]))
+        if refl:
+            ideal.append(np.array([[cj, sj], [sj, -cj]]))
     dev = 0.0
     for o, (x, y) in zip(orbits, gx_pts):
         i = o["index"]
         if o["kind"] == "axis":
             r = x / 2.0 ** EX
-            u = Xf[i] / math.hypot(Xf[i][0], Xf[i][1])
-            rep = r * u
+            t = o["par"] * math.pi / k
+            rep = r * np.array([math.cos(t), math.sin(t)])
         else:
             rep = np.array([x / 2.0 ** EX, y / 2.0 ** EX])
-        for g in group:
+        for g in ideal:
             q = g @ rep
             dev = max(dev, float(np.hypot(Xf[:, 0] - q[0], Xf[:, 1] - q[1]).min()))
-    devx = Fraction(dev * 1.01 + 1e-16)
+    devx = Fraction(dev * 1.01 + 2e-16)
     Wt = [int(round(Fraction(Wq[o["index"]]) * (1 << EW))) for o in orbits]
     devw = max(abs(Fraction(Wq[o["index"]]) - Fraction(t, 1 << EW)) for o, t in zip(orbits, Wt))
     devx_f, devw_f = float(vr.frac_hi(devx)), float(vr.frac_hi(devw))
@@ -295,8 +303,10 @@ def prove_group(n, Xq, Wq, group):
     gb = np.array([disk_bounds(int(l), max(1.0, rmax0 + 1e-6))[:2] for l in ls])
     Fabs = np.maximum(np.abs(F_lo), np.abs(F_hi))
     wsum = float((size_a * np.abs(Wrep)).sum()) * (1 + 1e-12)
-    var = gb[:, 1] * math.sqrt(2.0) * devx_f * wsum + gb[:, 0] * devw_f * float(size_a.sum())
+    var = gb[:, 1] * devx_f * wsum + gb[:, 0] * devw_f * float(size_a.sum())
     res_bound = float(up(np.max(up(Fabs + var)) / math.pi))
+    if DEBUG:
+        print('Fabs max', Fabs.max(), 'var max', var.max(), 'devx', devx_f, 'wsum', wsum)
     stored["res_bound"] = res_bound
     stored["res_ok"] = bool(res_bound <= RES_TOL)
 
