@@ -107,7 +107,8 @@ class Large:
             jc /= s[None, :]
             np.save(os.path.join(self.work, "j%04d.npy" % ci), jc)
             scales.append(s)
-            g += jc @ jc.T
+            for i0 in range(0, self.m, 3000):
+                g[i0:i0 + 3000] += jc[i0:i0 + 3000] @ jc.T
         return r, g, scales
 
     def step(self, y, scales):
