@@ -17,7 +17,10 @@ BOX = ("interval", "square", "cube")
 
 
 def facet_degree(dom, n):
-    """Required degree of the facet rule for a volume rule of degree n."""
+    """Required degree of the facet rule for a volume rule of degree n: n on square and cube, 2p with p = floor((n + 1) / 2)
+    on triangle and tetrahedron (diagonal-E SBP condition of Worku, Hicken, Zingg 2024), i.e. n + 1 for odd n."""
+    if dom in ("triangle", "tetra"):
+        return 2 * ((n + 1) // 2)
     return n
 
 

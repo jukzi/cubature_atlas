@@ -10,6 +10,8 @@
 | **Domains** | `square/`, `triangle/`, `cube/`, `tetra/` (not the interval: Gauss–Lobatto is the recursion start) |
 | **Reference** | `[39]` Worku–Hicken–Zingg (2024) |
 
+The facet degree is the one of `boundary_collocated`: $n$ on the cube, $2p$ with $p = \lfloor (n + 1) / 2 \rfloor$ on the tetrahedron and the triangle (`tools/boundary_check.py`). The edges of every face carry positive Gauss-Lobatto rules and the vertices are nodes.
+
 ## Relation to `boundary_collocated`
 
 Every rule of this family is also a valid `boundary_collocated` rule: the recursive condition (each facet is itself a rule of the family, down to Gauss-Lobatto on the edges) only adds a requirement. Therefore the recursive family can never need fewer nodes than `boundary_collocated` defined as "boundary nodes from any exact facet rule".
