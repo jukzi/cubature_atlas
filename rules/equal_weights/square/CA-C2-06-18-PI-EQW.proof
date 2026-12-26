@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-06-18-PI-EQW",
+ "file": "rules/equal_weights/square/CA-C2-06-18-PI-EQW.json",
+ "domain": "square",
+ "degree": 6,
+ "points": 18,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "b954062b9d4013ab",
+ "stored": {
+  "res_bound": 4.7809073820010414e-15,
+  "res_ok": true,
+  "margin_exact": 0.0626642106805062,
+  "minw_exact": 0.2222222222222222,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4546553659263817e-16,
+  "kratio": 0.6666666666668961,
+  "mode": "sym2",
+  "equations": 16,
+  "unknowns": 27,
+  "dist": 3.98242632155548e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

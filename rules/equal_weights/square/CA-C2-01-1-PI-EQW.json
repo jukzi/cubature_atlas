@@ -1,0 +1,18 @@
+{
+ "id": "CA-C2-01-1-PI-EQW",
+ "family": "equal_weights",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "status": "numerical",
+ "method": "Equal weights 4/N. Midpoint rule",
+ "reproduce": {"script": "code/equal_weights_square.py", "seed": null, "command": "midpoint"},
+ "nodes": [
+  [0.0, 0.0, 4.0]
+ ]
+}
