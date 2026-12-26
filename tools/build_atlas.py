@@ -43,6 +43,7 @@ for _v in BLAS_THREAD_VARS:
 
 import numpy as np
 from atlas_symmetry import rule_symmetry_key, symmetry_display
+import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
 
@@ -759,6 +760,14 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
                 "method": r.get("method", "") if f.get("role") == "pi" else "",
                 "sym": symmetry_display(r["domain"], r.get("symmetry") or "none"),
             }
+            if "_bc" not in r:   # criteria of boundary_collocated (and, in 3D, boundary_collocated_recursive), see tools/boundary_check.py
+                Xr, Wr = np.array(r["nodes"], dtype=float), np.array(r["weights"], dtype=float)
+                r["_bc"] = boundary_check.is_boundary_collocated(r["domain"], Xr, Wr, r["degree"], r.get("symmetry"))
+                r["_rec"] = boundary_check.is_recursive(r["domain"], Xr, Wr, r["degree"], r.get("symmetry")) if r["_bc"] else (False if r["domain"] in ("cube", "tetra") else None)
+            if r["_bc"] is not None:
+                entry["bc"] = int(r["_bc"])
+            if r["_rec"] is not None:
+                entry["rec"] = int(r["_rec"])
             if include_pts:
                 entry["pts"] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
             rules.setdefault(r["domain"], []).append(entry)

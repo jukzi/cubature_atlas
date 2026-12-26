@@ -1,0 +1,182 @@
+"""Criteria of the families boundary_collocated and boundary_collocated_recursive, checked from the stored rule (numpy only).
+
+A rule is boundary collocated when
+  1. it has the full symmetry of its domain,
+  2. all weights are positive and all nodes lie in the closed domain,
+  3. on every facet (edge of a polygon, face of a polyhedron) the nodes that lie on that facet carry a quadrature rule
+     with strictly positive weights that is exact for the polynomials of degree <= facet_degree(domain, n)
+     (the weights are free: the boundary operator of a diagonal-E SBP scheme has its own weights).
+Recursive: in addition every facet rule of dimension >= 2 is itself boundary collocated (its edges again carry positive
+rules of the required degree); the check uses the same facet tests one dimension lower.
+"""
+import itertools
+import numpy as np
+
+TOL = 1e-12          # same as INSIDE_TOL in build_atlas.py
+BOX = ("interval", "square", "cube")
+
+
+def facet_degree(dom, n):
+    """Required degree of the facet rule for a volume rule of degree n."""
+    return n
+
+
+def edge_degree(n):
+    """Degree of the Gauss-Lobatto rule on the edges of a face (m nodes are exact to 2m - 3, an odd number): n for odd n, n - 1 for even n."""
+    return 2 * ((n + 1) // 2) - 1
+
+
+def nnls(A, b, maxiter=None):
+    """Lawson-Hanson active-set solver for min |A x - b| subject to x >= 0 (numpy only)."""
+    m, k = A.shape
+    x = np.zeros(k)
+    passive = np.zeros(k, bool)
+    w = A.T @ (b - A @ x)
+    it = 0
+    maxiter = maxiter or 5 * k + 50
+    scale = max(np.abs(A).max(), 1e-300)
+    while (~passive).any() and w[~passive].max() > 1e-12 * scale * max(1.0, np.abs(b).max()) and it < maxiter:
+        it += 1
+        j = np.where(~passive)[0][np.argmax(w[~passive])]
+        passive[j] = True
+        while True:
+            s = np.zeros(k)
+            s[passive] = np.linalg.lstsq(A[:, passive], b, rcond=None)[0]
+            if s[passive].min() > 0:
+                break
+            neg = passive & (s <= 0)
+            alpha = np.min(x[neg] / (x[neg] - s[neg] + 1e-300))
+            x = x + alpha * (s - x)
+            passive &= x > 1e-14
+            if not passive.any():
+                break
+        x = s
+        w = A.T @ (b - A @ x)
+    return x
+
+
+def _jacobi(j, a, t):
+    """Jacobi polynomial P_j^{(a,0)}(t) by the three-term recurrence (values for all j' <= j not needed)."""
+    p0 = np.ones_like(t)
+    if j == 0:
+        return p0
+    p1 = 0.5 * ((a + 2) * t + a)
+    for k in range(2, j + 1):
+        c = 2 * k + a
+        a1 = 2 * k * (k + a) * (c - 2)
+        a2 = (c - 1) * a * a
+        a3 = (c - 2) * (c - 1) * c
+        a4 = 2 * (k + a - 1) * (k - 1) * c
+        p0, p1 = p1, ((a2 + a3 * t) * p1 - a4 * p0) / a1
+    return p1
+
+
+def _legendre(i, t):
+    return np.polynomial.legendre.legval(t, [0] * i + [1])
+
+
+def _basis(kind, k, deg, P):
+    """Rows: orthogonal polynomials of degree <= deg at the points P (len x k); kind box on [-1,1]^k, simplex on the unit simplex."""
+    rows = []
+    if kind == "box":
+        for idx in itertools.product(range(deg + 1), repeat=k):
+            if sum(idx) <= deg:
+                rows.append(np.prod([_legendre(a, P[:, j]) for j, a in enumerate(idx)], axis=0))
+    elif k == 1:
+        for i in range(deg + 1):
+            rows.append(_legendre(i, 2 * P[:, 0] - 1))
+    else:   # triangle, Dubiner basis on (a, b) with a, b >= 0, a + b <= 1
+        a, b = P[:, 0], P[:, 1]
+        den = 1 - b
+        u = np.where(den > 1e-14, 2 * a / np.where(den > 1e-14, den, 1) - 1, 0.0)
+        for i in range(deg + 1):
+            for j in range(deg + 1 - i):
+                rows.append(_legendre(i, u) * den ** i * _jacobi(j, 2 * i + 1, 2 * b - 1))
+    return np.array(rows)
+
+
+_ref = {}
+
+
+def _norms_and_rhs(kind, k, deg):
+    """Row scale (L2 norm on the facet) and the exact integrals (only the constant has one)."""
+    key = (kind, k, deg)
+    if key not in _ref:
+        m = 2 * deg + 3
+        x, w = np.polynomial.legendre.leggauss(m)
+        if kind == "box":
+            Q = np.array(list(itertools.product(x, repeat=k)))
+            W = np.prod(np.array(list(itertools.product(w, repeat=k))), axis=1)
+        else:
+            x01, w01 = (x + 1) / 2, w / 2
+            if k == 1:
+                Q, W = x01[:, None], w01
+            else:
+                Q = np.array([(xi, yj * (1 - xi)) for xi in x01 for yj in x01])
+                W = np.array([wi * wj * (1 - xi) for xi, wi in zip(x01, w01) for wj in w01])
+                Q = Q[:, ::-1] if False else Q
+        B = _basis(kind, k, deg, Q)
+        nrm = np.sqrt((B * B * W).sum(1))
+        rhs = (B * W).sum(1) / nrm
+        rhs[np.abs(rhs) < 1e-12 * np.abs(rhs).max()] = 0.0
+        _ref[key] = (nrm, rhs)
+    return _ref[key]
+
+
+def has_positive_rule(P, kind, k, d):
+    """True if the points P carry a quadrature rule with strictly positive weights that is exact for all polynomials of degree <= d."""
+    if len(P) == 0:
+        return False
+    nrm, rhs = _norms_and_rhs(kind, k, d)
+    A = _basis(kind, k, d, P) / nrm[:, None]
+    # weights >= eps (strictly positive): substitute w = eps + v with v >= 0
+    eps = 1e-13 * (rhs[0] / A[0, 0]) / len(P)     # A[0] is the constant: rhs[0] / A[0, 0] is the facet volume
+    x = nnls(A, rhs - eps * A.sum(1)) + eps
+    return bool(np.abs(A @ x - rhs).max() < 1e-9 * max(1.0, np.abs(rhs).max()))
+
+
+def facets(dom, X):
+    """Point sets on the facets: coordinates inside the facet, kind and dimension of the facet."""
+    d = X.shape[1]
+    out = []
+    if dom in BOX:
+        for i in range(d):
+            for s in (-1.0, 1.0):
+                out.append(np.delete(X[np.abs(X[:, i] - s) <= TOL], i, axis=1))
+        return out, "box", d - 1
+    lam = np.c_[X, 1 - X.sum(1)]
+    for i in range(d + 1):
+        L = np.delete(lam[lam[:, i] <= TOL], i, axis=1)
+        out.append(L[:, :d - 1] if d > 1 else L[:, :0])
+    return out, "simplex", d - 1
+
+
+def facets_have_rules(dom, X, d):
+    """Every facet of the domain carries a positive rule of degree d on the nodes that lie on it."""
+    fs, kind, k = facets(dom, X)
+    return all(has_positive_rule(P, kind, k, d) for P in fs)
+
+
+def edges_of_faces_have_rules(dom, X, d):
+    """3D: every edge of every face carries a positive rule of degree d (with the nodes of the face on that edge)."""
+    fs, kind, k = facets(dom, X)
+    sub = "square" if dom == "cube" else "triangle"
+    return all(facets_have_rules(sub, P, d) for P in fs)
+
+
+def is_boundary_collocated(dom, X, W, n, symmetry):
+    """None where the family does not exist (interval, pyramid)."""
+    if dom in ("interval", "pyramid"):
+        return None
+    return bool(symmetry == "full" and W.min() > 0 and facets_have_rules(dom, X, facet_degree(dom, n)))
+
+
+def is_recursive(dom, X, W, n, symmetry):
+    """None unless 3D. Boundary collocated, and every face is itself boundary collocated: the nodes on its edges carry a
+    positive rule of the Gauss-Lobatto degree edge_degree(n)."""
+    if dom not in ("cube", "tetra"):
+        return None
+    V = np.array(list(itertools.product((-1.0, 1.0), repeat=3))) if dom == "cube" else np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1.0]])
+    corners = all(np.abs(X - v).max(1).min() <= TOL for v in V)     # Gauss-Lobatto edges contain the vertices
+    return bool(is_boundary_collocated(dom, X, W, n, symmetry) and corners
+                and edges_of_faces_have_rules(dom, X, edge_degree(facet_degree(dom, n))))
