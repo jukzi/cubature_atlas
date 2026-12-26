@@ -1,0 +1,13 @@
+{
+  "id": "equal_weights",
+  "tag": "EQW",
+  "role": "own",
+  "equal_weights": true,
+  "name": {"en": "Equal-weight rules (Chebyshev type)", "de": "Regeln mit gleichen Gewichten (Tschebyscheff-Typ)"},
+  "short": {"en": "Equal weights", "de": "Gleiche Gewichte"},
+  "description": {
+    "en": "Rules whose nodes all carry exactly the same weight, the volume divided by the number of nodes (Chebyshev-type quadrature, as used for averages and quasi-Monte-Carlo-like sampling). Only the nodes are unknowns; the interval proof keeps the weights equal. Equal weights need clearly more nodes than free weights.",
+    "de": "Regeln, deren Knoten alle exakt dasselbe Gewicht tragen, nämlich das Volumen geteilt durch die Knotenzahl (Quadratur vom Tschebyscheff-Typ, etwa für Mittelwerte und Stichproben wie bei Quasi-Monte-Carlo). Unbekannt sind nur die Knoten; der Intervallbeweis hält die Gewichte gleich. Gleiche Gewichte brauchen deutlich mehr Knoten als freie Gewichte; Gleiche Gewichte brauchen deutlich mehr Knoten als freie Gewichte."
+  },
+  "references": []
+}

@@ -508,6 +508,9 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
             errs.append("%s: theoretical_weights has no theoretical weights on the domain %s" % (where, dom))
         elif dev > THEO_WEIGHT_TOL:
             errs.append("%s: weights differ from the theoretical weights by %.2e (relative to the largest weight, limit %.0e)" % (where, dev, THEO_WEIGHT_TOL))
+    if fam_id == "equal_weights":
+        if float(W.max() - W.min()) > 1e-15 * float(W.max()):
+            errs.append("%s: equal_weights requires exactly equal weights (spread %.1e)" % (where, float(W.max() - W.min())))
     if fam_id in ("boundary_collocated", "boundary_collocated_recursive"):
         if marg > INSIDE_TOL:
             errs.append("%s: boundary_collocated requires at least one node on the domain boundary (margin %.2e > %.0e)"

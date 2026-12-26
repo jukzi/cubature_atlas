@@ -1369,6 +1369,29 @@ class Param:
         return out
 
 
+def tie_weights(par):
+    """Replace the weight unknowns of all points by one common unknown (rules with exactly equal weights).
+
+    The constant moment equation then fixes the common weight to the volume divided by the number of nodes,
+    so every rule in the proven box has exactly equal weights."""
+    keep = int(par.widx[0])
+    drop = set(int(k) for k in par.widx) - {keep}
+    if not drop:
+        return par
+    old = len(par.u0)
+    new = -np.ones(old, dtype=int)
+    survivors = [k for k in range(old) if k not in drop]
+    new[survivors] = np.arange(len(survivors))
+    par.u0 = par.u0[survivors]
+    par.widx = np.full(len(par.widx), new[keep], dtype=int)
+    par.kidx = np.where(par.kidx >= 0, new[np.maximum(par.kidx, 0)], -1)
+    par.cons = [[(int(new[k]), c) for k, c in row] for row in par.cons]
+    if par.bary is not None:
+        par.bary = [int(new[k]) for k in par.bary]
+    par.u0[new[keep]] = float(np.mean(par.u0[new[keep]:new[keep] + 1]))
+    return par
+
+
 def pyramid_faces(x, tol):
     """Horizontal coordinates c of a pyramid node with |1 - z - |x[c]|| <= tol (one: slanted face, two: edge).
 
@@ -3514,7 +3537,7 @@ def stored_check(dom, n, Xq, Wq):
 # ---------------------------------------------------------------- driver
 
 
-def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
+def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False, equal_weights=False):
     """Existence proof: symmetry-reduced if the rule has symmetries, otherwise in all unknowns."""
     cands = []
     if dom in LEGENDRE:
@@ -3531,6 +3554,9 @@ def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
     res = None
     tried = []
     for par, dev, gsize in cands:
+        if equal_weights:
+            tie_weights(par)
+            par.u0[par.widx[0]] = float(np.mean(W))
         if pyramid_basis:
             assert dom == "pyramid"
             par.pyramid_basis = True
@@ -3672,6 +3698,16 @@ def set_quality_proved(ex, stored):
         ex["quality_proved"] = ex["weights_proved"] + ("I" if stored["margin_exact"] >= -INSIDE_TOL else "O")
 
 
+def family_has_equal_weights(family):
+    """True if rules/<family>/family.json has "equal_weights": true (all weights of a rule are exactly equal)."""
+    path = os.path.join(ROOT, "rules", str(family), "family.json")
+    try:
+        with open(path, encoding="utf8") as fh:
+            return bool(json.load(fh).get("equal_weights"))
+    except (OSError, ValueError):
+        return False
+
+
 def check_rule(path):
     with open(path, "rb") as fh:
         raw = fh.read()
@@ -3691,7 +3727,7 @@ def check_rule(path):
     W = [float(v) for v in Wq]
     q = r.get("quality") or ""
 
-    res = prove(dom, n, X, W, Xq, 0.0)
+    res = prove(dom, n, X, W, Xq, 0.0, equal_weights=family_has_equal_weights(r.get("family")))
     set_quality_proved(res, out["stored"])
     out["exist"] = res
     if dom == "pyramid" and verdict(out) == (True, False):
