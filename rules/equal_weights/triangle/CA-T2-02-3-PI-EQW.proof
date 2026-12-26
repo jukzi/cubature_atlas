@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-02-3-PI-EQW",
+ "file": "rules/equal_weights/triangle/CA-T2-02-3-PI-EQW.json",
+ "domain": "triangle",
+ "degree": 2,
+ "points": 3,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "1a75fdadf72aada2",
+ "stored": {
+  "res_bound": 3.466084311766251e-15,
+  "res_ok": true,
+  "margin_exact": 0.16666666666666669,
+  "minw_exact": 0.16666666666666666,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.775557561562892e-17,
+  "kratio": 0.6666666666666717,
+  "mode": "sym6",
+  "equations": 3,
+  "unknowns": 3,
+  "dist": 5.551115123125786e-17,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

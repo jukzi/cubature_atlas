@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Equal weights 2/N. Symmetric nodes, Levenberg-Marquardt on the even Legendre moments from the noisy lattice start (seeded)",
  "reproduce": {"script": "code/equal_weights_search.py", "seed": 6, "command": "python code/equal_weights_search.py interval --degree 7 --points 6 --seed 6 --tries 150 --out /tmp/w/int"},
  "nodes": [
