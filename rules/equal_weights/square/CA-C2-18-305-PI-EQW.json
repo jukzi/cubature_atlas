@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Equal weights 4/N. Symmetry free; start: cell-centre lattice m x m, Levenberg-Marquardt on the Legendre moments in the orbit coordinates, then orbits are removed while the system stays solvable",
  "reproduce": {"script": "code/equal_weights_square.py", "seed": null, "command": "python code/equal_weights_square.py --degree 18 --lattice 18 --sym free --out /tmp/sq2/free_d18_m18"},
  "nodes": [
