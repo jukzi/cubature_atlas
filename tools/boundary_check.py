@@ -126,10 +126,38 @@ def _norms_and_rhs(kind, k, deg):
     return _ref[key]
 
 
-def has_positive_rule(P, kind, k, d):
-    """True if the points P carry a quadrature rule with strictly positive weights that is exact for all polynomials of degree <= d."""
+GRID_TOL = 1e-12
+
+
+def _grid_axes(P):
+    """The sorted distinct coordinates (one array per axis) when the rows of P are exactly the full product grid X x Y,
+    else None."""
+    keys = np.round(P / GRID_TOL).astype(np.int64)
+    axes = [np.unique(keys[:, j]) for j in range(P.shape[1])]
+    n = 1
+    for a in axes:
+        n *= len(a)
+    if n != len(np.unique(keys, axis=0)) or n != len(P):
+        return None
+    out = []
+    for j, a in enumerate(axes):
+        vals = [P[keys[:, j] == v, j][0] for v in a]
+        out.append(np.array(vals))
+    return out
+
+
+def has_positive_rule(P, kind, k, d, fast=True):
+    """True if the points P carry a quadrature rule with strictly positive weights that is exact for all polynomials of degree <= d.
+
+    Shortcut (fast=True): on a box with k >= 2 whose points are exactly a full product grid X1 x ... x Xk, positive rules
+    on every Xi that are exact to degree d give the product rule, which is positive and exact to total degree d. If any
+    one-dimensional test fails, the general computation below decides."""
     if len(P) == 0:
         return False
+    if fast and kind == "box" and k >= 2:
+        axes = _grid_axes(P)
+        if axes is not None and all(has_positive_rule(a[:, None], "box", 1, d, fast=False) for a in axes):
+            return True
     nrm, rhs = _norms_and_rhs(kind, k, d)
     A = _basis(kind, k, d, P) / nrm[:, None]
     # weights >= eps (strictly positive): substitute w = eps + v with v >= 0
