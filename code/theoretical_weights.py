@@ -359,16 +359,34 @@ def tetra_lm(p, d, it=80, tol=TETRA_TOL):
 
 
 def tetra_polish(p, d, steps=12):
-    """Gauss-Newton steps on the residual in the raw (not orthonormalised) Chebyshev-product basis, whose
-    entries are O(1), so that it is not limited by the rounding of the orthonormal basis (1e-11)."""
-    tetra_setup(d)
-    f = tetra_resid(p, d, raw=True)
+    """Gauss-Newton steps on the moment residual in the accurate orthonormal basis of code/cubature_atlas.py
+    (complex-step derivatives; the basis of tetra_setup loses digits to rounding, the build and the proof measure
+    like this one). Returns the new angles and the residual."""
+    import cubature_atlas as ca
+    B = ca.Basis("tetra", d, check_ortho=False)
+
+    def rule(q):
+        u = np.stack([np.cos(q[:, 0]), np.sin(q[:, 0]) * np.cos(q[:, 1]),
+                      np.sin(q[:, 0]) * np.sin(q[:, 1]) * np.cos(q[:, 2]), np.sin(q[:, 0]) * np.sin(q[:, 1]) * np.sin(q[:, 2])], 1)
+        g = u.prod(1) * np.sign(u.real.prod(1))
+        lam = u * u
+        return lam[:, 1:], g / g.sum() / 6
+
+    def res(pp):
+        X, w = rule(pp.reshape(-1, 3))
+        return ca.residual(B, X, w)
+
+    f = res(p)
     for _ in range(steps):
         if np.abs(f).max() < 1e-14:
             break
-        _, J = tetra_resid_jac(p, d, raw=True)
+        J = np.empty((len(f), len(p)))
+        for j in range(len(p)):
+            pc = p.astype(complex)
+            pc[j] += 1e-30j
+            J[:, j] = res(pc).imag / 1e-30
         s = np.linalg.lstsq(J, -f, rcond=1e-13)[0]
-        fn = tetra_resid(p + s, d, raw=True)
+        fn = res(p + s)
         if np.abs(fn).max() >= np.abs(f).max():
             break
         p, f = p + s, fn
@@ -407,7 +425,7 @@ def tetra_rule(d, nmax=None):
                 break
         if np.abs(f).max() < TETRA_TOL:
             p, fraw = tetra_polish(p, d)
-            if np.abs(fraw).max() > 1e-12:
+            if np.abs(fraw).max() > 1e-13:
                 continue
             P=tetra_pts(p);D=np.linalg.norm(P[:,None]-P[None],axis=2)+np.eye(N)
             if D.min() > 1e-5:
