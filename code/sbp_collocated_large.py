@@ -36,6 +36,61 @@ class Large:
         self.chunks = [("fixed", 0, 0)] + [("free", a, min(a + chunk, p.n_free)) for a in range(0, p.n_free, chunk)]
 
     weights_only = False
+    extra = None
+
+    def set_problem(self, prob):
+        self.prob = prob
+        self.m = prob.m
+        self.chunks = [("fixed", 0, 0)] + [("free", a, min(a + self.chunk, prob.n_free)) for a in range(0, prob.n_free, self.chunk)]
+
+    def eliminate(self, theta, log, save, frac=0.1, max_iter=25, min_batch=1):
+        """Drop interior orbits of smallest total weight in batches (batch size halves on failure), re-solving each time."""
+        p = self.prob
+        k = max(min_batch, int(frac * p.n_free))
+        while k >= min_batch and self.prob.n_free > k + 1:
+            p = self.prob
+            free_w = (theta[:p.n_orbits] ** 2)[p.n_fixed:] * p.free_mults
+            order = [i for i in np.argsort(free_w) if p.free_kinds[i] != "center"]
+            drop = set(int(i) for i in order[:k])
+            keep = [j for j in range(p.n_free) if j not in drop]
+            kinds = [p.free_kinds[j] for j in keep]
+            new = S.CollocatedProblem("triangle", self.degree, p.fixed_orbits, kinds)
+            if new.n_params < new.m:
+                k //= 2
+                continue
+            parts = [np.concatenate([theta[:p.n_fixed], theta[p.n_fixed:p.n_orbits][keep]])]
+            for j in keep:
+                parts.append(theta[p.coord_slices[j]])
+            th0 = np.concatenate(parts)
+            old = (self.prob, self.m, self.chunks)
+            # contribution of the dropped orbits, faded out with the factor t^2 on their weights
+            dreps = np.array([S._simplex_orbit_rep_and_jac(2, p.free_kinds[i], theta[p.coord_slices[i]])[0] for i in sorted(drop)])
+            dw = (theta[:p.n_orbits] ** 2)[p.n_fixed:][sorted(drop)] * p.free_mults[sorted(drop)]
+            extra0 = p.basis.eval_values(dreps) @ dw
+            self.set_problem(new)
+            log("try drop %d orbits -> %d nodes, %d params, %d equations" % (k, new.total_nodes, new.n_params, new.m))
+            th, res = th0, 0.0
+            for t in (0.7, 0.45, 0.25, 0.1, 0.0):
+                self.extra = (t * t) * extra0
+                th, res = self.solve(th, max_iter, log, lambda t_: None)
+                log("fade t=%.2f res %.2e" % (t, res))
+                if res > 1e-10 and t == 0.0:
+                    break
+                if res > 1e-3:
+                    break
+            self.extra = None
+            if res <= 1e-12:
+                nodes, weights = S.merge_orbit_nodes(new, th)
+                ok, mono = S._validate_candidate("triangle", self.degree, nodes, weights, len(weights))
+                log("converged, nodes %d valid %s" % (len(weights), ok))
+                if ok:
+                    theta = th
+                    save(th, new)
+                    continue
+            log("failed (res %.2e), batch halves" % res)
+            self.prob, self.m, self.chunks = old
+            k //= 2
+        return theta
 
     def _columns(self, a, b):
         p = self.prob
@@ -84,6 +139,8 @@ class Large:
         p = self.prob
         v = theta[:p.n_orbits]
         r = p.fixed_vals @ (p.fixed_mults * v[:p.n_fixed] ** 2) - p.basis.exact
+        if self.extra is not None:
+            r += self.extra
         for _, a, b in self.chunks[1:]:
             rr, _ = self._free_chunk(theta, a, b, False)
             r += rr
@@ -94,6 +151,8 @@ class Large:
         p = self.prob
         v = theta[:p.n_orbits]
         r = p.fixed_vals @ (p.fixed_mults * v[:p.n_fixed] ** 2) - p.basis.exact
+        if self.extra is not None:
+            r += self.extra
         g = np.zeros((self.m, self.m))
         scales = []
         for ci, (kind, a, b) in enumerate(self.chunks):
@@ -178,8 +237,23 @@ def main(argv=None):
     ap.add_argument("--chunk", type=int, default=400, help="free orbits per chunk")
     ap.add_argument("--max-iter", type=int, default=60)
     ap.add_argument("--weights-phase", type=int, default=15, help="first LM iterations on the weights only")
+    ap.add_argument("--eliminate", help="start from this theta.npy and remove interior orbits")
+    ap.add_argument("--elim-frac", type=float, default=0.1)
     args = ap.parse_args(argv)
     big = Large(args.degree, args.lattice_start, args.work, args.chunk)
+    if args.eliminate:
+        theta = np.load(args.eliminate)
+        os.makedirs(args.out, exist_ok=True)
+        def save(th, prob):
+            nodes, weights = S.merge_orbit_nodes(prob, th)
+            cmd = "python code/sbp_collocated_large.py --degree %d --lattice-start %g --work work --out results --eliminate theta.npy" % (args.degree, args.lattice_start)
+            rec = S.build_rule_record("triangle", args.degree, nodes, weights,
+                                      "lattice start in angle coordinates, chunked LM, interior orbit elimination", 0, cmd)
+            open(os.path.join(args.out, rec["id"] + ".json"), "w").write(S.dumps_rule(rec))
+            np.save(os.path.join(args.work, "theta_elim.npy"), th)
+            print("written", rec["id"], flush=True)
+        theta = big.eliminate(theta, lambda s: print(s, flush=True), save, frac=args.elim_frac)
+        return
     ck = os.path.join(args.work, "theta.npy")
     ck2 = os.path.join(args.work, "theta_phase2.npy")
     log = lambda s: print(s, flush=True)
