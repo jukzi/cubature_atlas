@@ -187,7 +187,7 @@ def lams_empty():
     return []
 
 
-def solve_orbits(reps, degree, sym, steps=60):
+def solve_orbits(reps, degree, sym, steps=100):
     """Levenberg-Marquardt on the orbit representatives (l1, l2); l3 = 1 - l1 - l2. Returns reps and residual."""
     from scipy.optimize import least_squares
     reps = [tuple(r) for r in reps]
@@ -310,12 +310,15 @@ def solve_orbits(reps, degree, sym, steps=60):
         X, Y, dX, dY = build(params)
         v, vx, vy = dubiner(X, Y, degree)
         n = len(X)
-        J = np.zeros((v.shape[0], nparam))
-        for pi in range(n):
-            o = point_owner[pi]
-            for a, kcol in enumerate(owner_param[o]):
-                J[:, kcol] += (vx[:, pi] * dX[pi][a] + vy[:, pi] * dY[pi][a]) / n
-        return J
+        JT = np.zeros((nparam, v.shape[0]))
+        for a in range(2):
+            col = np.array([owner_param[point_owner[pi]][a] if len(owner_param[point_owner[pi]]) > a else -1 for pi in range(n)])
+            dxa = np.array([dX[pi][a] if len(dX[pi]) > a else 0.0 for pi in range(n)])
+            dya = np.array([dY[pi][a] if len(dY[pi]) > a else 0.0 for pi in range(n)])
+            mask = col >= 0
+            contrib = (vx[:, mask] * dxa[mask] + vy[:, mask] * dya[mask]) / n
+            np.add.at(JT, col[mask], contrib.T)
+        return JT.T
 
     if nparam == 0:
         if not reps:
@@ -330,6 +333,15 @@ def solve_orbits(reps, degree, sym, steps=60):
     lams = lam_of(res.x)
     X, Y, _, _ = build(res.x)
     inside = min(X.min(), Y.min(), (1 - X - Y).min())
+    # the images of one orbit must stay distinct: a node pair that merged would carry a double weight
+    owner = np.array(point_owner)
+    P = np.stack([X, Y], axis=1)
+    for o in range(len(reps)):
+        Q = P[owner == o]
+        if len(Q) > 1:
+            gap = np.linalg.norm(Q[:, None, :] - Q[None, :, :], axis=2) + np.eye(len(Q)) * 9
+            if gap.min() < 1e-6:
+                return lams, 9.0, inside, res.x
     return lams, float(np.abs(res.fun).max()), float(inside), res.x
 
 
@@ -342,7 +354,7 @@ def triangle_search(degree, sym, m, log=print):
     found = []
     lams, resid, inside, _ = solve_orbits(reps, degree, sym)
     log("start N=%d residual %.1e inside %.3g" % (sum(len(set(tuple(round(v, 7) for v in q) for q in orbit_points(r, sym))) for r in lams), resid, inside))
-    if resid > TOL or inside < 0:
+    if resid > TOL or inside <= 1e-6:
         return found
     while True:
         n_now = sum(len(set(tuple(round(v, 7) for v in q) for q in orbit_points(r, sym))) for r in lams)
@@ -359,15 +371,32 @@ def triangle_search(degree, sym, m, log=print):
         near = np.array([dist[own == o].min() for o in range(len(lams))])
         order = list(np.argsort(near))
         ok = False
-        for o in order:
-            trial = [r for i, r in enumerate(lams) if i != o]
-            if not trial:
-                continue
-            l2, resid, inside, _ = solve_orbits(trial, degree, sym)
-            if resid <= TOL and inside >= 0:
-                lams = l2
-                ok = True
+        batch = max(1, len(lams) // 12)
+        while True:
+            # remove the `batch` orbits with the closest neighbours at once; if that fails, try fewer
+            drop = set(int(o) for o in order[:batch])
+            trial = [r for i, r in enumerate(lams) if i not in drop]
+            if trial:
+                l2, resid, inside, _ = solve_orbits(trial, degree, sym)
+                if resid <= TOL and inside > 1e-6:
+                    lams = l2
+                    ok = True
+                    break
+            if batch == 1:
                 break
+            batch = max(1, batch // 2)
+        if ok:
+            pass
+        else:
+            for o in order[1:]:
+                trial = [r for i, r in enumerate(lams) if i != o]
+                if not trial:
+                    continue
+                l2, resid, inside, _ = solve_orbits(trial, degree, sym)
+                if resid <= TOL and inside > 1e-6:
+                    lams = l2
+                    ok = True
+                    break
         if not ok:
             return found
         log("N=%d ok" % sum(len(set(tuple(round(v, 7) for v in q) for q in orbit_points(r, sym))) for r in lams))
@@ -438,7 +467,10 @@ def main():
                          "Equal weights 2/N. Symmetric nodes, Levenberg-Marquardt on the even Legendre moments from the noisy lattice start (seeded)")
         print(write_rule_file(rule, args.out))
         return 0
-    found = triangle_search(args.degree, args.symmetry, args.lattice)
+    if args.degree == 1:
+        found = [(1, [[1 / 3, 1 / 3, 1 / 3]])]
+    else:
+        found = triangle_search(args.degree, args.symmetry, args.lattice)
     if not found:
         print("no solution")
         return 1
