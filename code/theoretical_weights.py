@@ -157,6 +157,8 @@ def triangle_start(n_target):
 
 
 def triangle_rule(degree, n_from, n_to):
+    if degree == 1:
+        return 1, np.array([[1 / 3, 1 / 3]]), np.array([0.5])
     for nt in range(n_from, n_to + 1):
         n, centroid, p0 = triangle_start(nt)
         p, f = lm(lambda p: triangle_resid(p, degree, centroid), p0, it=120, tol=1e-13)
@@ -239,6 +241,7 @@ def box_rule(dim, d, nmax=None):
 
 # ---- tetrahedron (sphere angles of u on S^3, lambda = u^2)
 _tc = {}
+_texps = {}
 def tetra_setup(d):
     if d in _tc: return _tc[d]
     m=d+3;x,w=leggauss(m);x=(x+1)/2;w=w/2
@@ -247,6 +250,7 @@ def tetra_setup(d):
     W=(WU*WV*WQ*(1-U)**2*(1-V)).ravel();W/=W.sum()
     P=np.stack([l1,l2,l3,1-l1-l2-l3],1)
     exps=[e for e in itertools.product(range(d+1),repeat=3) if sum(e)<=d]
+    _texps[d]=exps
     def cols(P):
         T=[np.cos(np.outer(np.arccos(np.clip(2*P[:,a]-1,-1,1)),np.arange(d+1))) for a in range(3)]
         return np.stack([T[0][:,i]*T[1][:,j]*T[2][:,k] for i,j,k in exps],1)
@@ -261,37 +265,120 @@ def tetra_pts(p):
 def tetra_resid(p, d):
     cols,T,tgt,k=tetra_setup(d);P=tetra_pts(p);g=np.sqrt(P.prod(1));w=g/g.sum()
     return w @(cols(P)@T)-tgt
-def tetra_lm(p, d, it=80, tol=1e-13):
-    f = tetra_resid(p, d);lam=1e-2
+def tetra_resid_jac(p, d):
+    """Residual and its analytic Jacobian with respect to the sphere angles of all nodes."""
+    cols, T, tgt, k = tetra_setup(d)
+    exps = _texps[d]
+    q = p.reshape(-1, 3)
+    n = len(q)
+    a, b, c = q[:, 0], q[:, 1], q[:, 2]
+    u = np.stack([np.cos(a), np.sin(a) * np.cos(b), np.sin(a) * np.sin(b) * np.cos(c), np.sin(a) * np.sin(b) * np.sin(c)], 1)
+    du = np.zeros((n, 4, 3))
+    du[:, 0, 0] = -np.sin(a)
+    du[:, 1, 0] = np.cos(a) * np.cos(b)
+    du[:, 1, 1] = -np.sin(a) * np.sin(b)
+    du[:, 2, 0] = np.cos(a) * np.sin(b) * np.cos(c)
+    du[:, 2, 1] = np.sin(a) * np.cos(b) * np.cos(c)
+    du[:, 2, 2] = -np.sin(a) * np.sin(b) * np.sin(c)
+    du[:, 3, 0] = np.cos(a) * np.sin(b) * np.sin(c)
+    du[:, 3, 1] = np.sin(a) * np.cos(b) * np.sin(c)
+    du[:, 3, 2] = np.sin(a) * np.sin(b) * np.cos(c)
+    lam = u * u
+    dlam = 2 * u[:, :, None] * du                       # (n, 4, 3)
+    g = np.abs(u.prod(1))
+    dg = g[:, None] * (du / u[:, :, None]).sum(1)       # (n, 3)
+    S = g.sum()
+    # Chebyshev values and derivatives in t_a = 2 lambda_a - 1, a = 0..2
+    Tv = np.empty((3, d + 1, n))
+    Td = np.empty((3, d + 1, n))
+    for ax in range(3):
+        t = 2 * lam[:, ax] - 1
+        Tv[ax, 0] = 1
+        Tv[ax, 1:] = 0
+        Uv = np.empty((d + 1, n))
+        Uv[0] = 1
+        if d >= 1:
+            Tv[ax, 1] = t
+            Uv[1] = 2 * t
+        for m in range(2, d + 1):
+            Tv[ax, m] = 2 * t * Tv[ax, m - 1] - Tv[ax, m - 2]
+            Uv[m] = 2 * t * Uv[m - 1] - Uv[m - 2]
+        Td[ax, 0] = 0
+        for m in range(1, d + 1):
+            Td[ax, m] = 2 * m * Uv[m - 1]
+    ei = np.array(exps)
+    Phi_raw = Tv[0][ei[:, 0]] * Tv[1][ei[:, 1]] * Tv[2][ei[:, 2]]          # (E, n)
+    Phi = T.T @ Phi_raw                                                     # (k, n)
+    A = Phi @ g
+    r = (Phi @ g) / S - tgt
+    J = np.empty((Phi.shape[0], n, 3))
+    dPhi_dlam = []
+    for ax in range(3):
+        others = [x for x in range(3) if x != ax]
+        raw = Td[ax][ei[:, ax]] * Tv[others[0]][ei[:, others[0]]] * Tv[others[1]][ei[:, others[1]]]
+        dPhi_dlam.append(T.T @ raw)                                         # (k, n)
+    for pp in range(3):
+        dPhi = sum(dPhi_dlam[ax] * dlam[:, ax, pp] for ax in range(3))
+        J[:, :, pp] = (dPhi * g + Phi * dg[:, pp]) / S - np.outer(A, dg[:, pp]) / S ** 2
+    return r, J.reshape(Phi.shape[0], 3 * n)
+
+
+def tetra_lm(p, d, it=80, tol=1e-12):
+    f, J = tetra_resid_jac(p, d)
+    lam = 1e-2
     for _ in range(it):
-        if np.abs(f).max()<tol:break
-        J=np.empty((len(f),len(p)))
-        for j in range(len(p)):
-            e=np.zeros(len(p));e[j]=1e-7;J[:,j]=(tetra_resid(p + e, d)-tetra_resid(p - e, d))/2e-7
-        A=J.T@J;g=J.T@f;ok=False
+        if np.abs(f).max() < tol:
+            break
+        A = J.T @ J
+        g = J.T @ f
+        ok = False
         for _ in range(25):
-            s=np.linalg.solve(A+lam*(np.diag(np.diag(A))+1e-14*np.eye(len(p))),-g)
-            pn=p+s;fn=tetra_resid(pn, d)
-            if fn@fn<f@f:p,f=pn,fn;lam=max(lam/4,1e-14);ok=True;break
-            lam*=4
-        if not ok:break
-    return p,f
-def tetra_start(N):
-    m=4
+            s = np.linalg.solve(A + lam * (np.diag(np.diag(A)) + 1e-14 * np.eye(len(p))), -g)
+            pn = p + s
+            fn = tetra_resid(pn, d)
+            if fn @ fn < f @ f:
+                p = pn
+                f, J = tetra_resid_jac(p, d)
+                lam = max(lam / 4, 1e-14)
+                ok = True
+                break
+            lam *= 4
+        if not ok:
+            break
+    return p, f
+
+
+def tetra_start(N, extra=0):
+    """Barycentric lattice with the smallest m that has at least N interior points (m + extra for a finer one);
+    the points closest to the boundary are removed until N are left."""
+    m = 4
     while True:
-        L=[c for c in itertools.product(range(1,m),repeat=4) if sum(c)==m]
-        if len(L)>=N:break
-        m+=1
-    P=np.array(L,float)/m;g=P.prod(1);order=np.argsort(g,kind='stable')
-    P=P[np.sort(order[len(L)-N:])]
-    u=np.sqrt(P);a=np.arccos(np.clip(u[:,0],-1,1))
-    b=np.arctan2(np.hypot(u[:,2],u[:,3]),u[:,1]);c=np.arctan2(u[:,3],u[:,2])
-    return np.stack([a,b,c],1).ravel()
+        L = [c for c in itertools.product(range(1, m), repeat=4) if sum(c) == m]
+        if len(L) >= N:
+            break
+        m += 1
+    if extra:
+        m += extra
+        L = [c for c in itertools.product(range(1, m), repeat=4) if sum(c) == m]
+    P = np.array(L, float) / m
+    g = P.prod(1)
+    order = np.argsort(g, kind="stable")
+    P = P[np.sort(order[len(L) - N:])]
+    u = np.sqrt(P)
+    a = np.arccos(np.clip(u[:, 0], -1, 1))
+    b = np.arctan2(np.hypot(u[:, 2], u[:, 3]), u[:, 1])
+    c = np.arctan2(u[:, 3], u[:, 2])
+    return np.stack([a, b, c], 1).ravel()
+
+
 def tetra_rule(d, nmax=None):
     k=tetra_setup(d)[3]-1;N0=int(np.ceil(k/3))
     for N in range(N0,nmax or 4*N0):
-        p,f=tetra_lm(tetra_start(N), d)
-        if np.abs(f).max()<1e-13:
+        for extra in (0, 1, 2):
+            p, f = tetra_lm(tetra_start(N, extra), d)
+            if np.abs(f).max() < 1e-12:
+                break
+        if np.abs(f).max() < 1e-12:
             P=tetra_pts(p);D=np.linalg.norm(P[:,None]-P[None],axis=2)+np.eye(N)
             if D.min() > 1e-5:
                 g = np.sqrt(P.prod(1))
@@ -299,10 +386,76 @@ def tetra_rule(d, nmax=None):
     return None
 
 
+# ---- pyramid (0 <= z <= 1, |x|, |y| <= 1 - z) ---------------------------------------------------
+# Collapsed coordinates x = (1 - z) cos(a), y = (1 - z) cos(b), z = (1 - cos(c)) / 2 with evenly spread angles a, b, c:
+# the weight of a node is the volume (1 - z)^2 da db dc of its cell, rho = (1 - z)^2 sin a sin b sin c, that is
+# rho = sqrt(z (1 - z) ((1 - z)^2 - x^2) ((1 - z)^2 - y^2)) (up to a constant).
+_pc = {}
+
+
+def pyramid_setup(d):
+    if d in _pc:
+        return _pc[d]
+    xg, wg = leggauss(d + 3)
+    xs, ws = xg, wg                       # xi, eta in [-1, 1]
+    ts, wt = (xg + 1) / 2, wg / 2        # t = 1 - z in [0, 1], weight t^2
+    XI, ET, TT = np.meshgrid(xs, xs, ts, indexing="ij")
+    W = (ws[:, None, None] * ws[None, :, None] * wt[None, None, :] * TT ** 2)
+    x, y, z = (XI * (1 - 0) * TT).ravel(), (ET * TT).ravel(), (1 - TT).ravel()
+    W = W.ravel() / W.sum()
+    exps = [e for e in itertools.product(range(d + 1), repeat=3) if sum(e) <= d]
+
+    def cols(X):
+        T = [np.cos(np.outer(np.arccos(np.clip(t, -1, 1)), np.arange(d + 1))) for t in (X[:, 0], X[:, 1], 2 * X[:, 2] - 1)]
+        return np.stack([T[0][:, i] * T[1][:, j] * T[2][:, k] for i, j, k in exps], 1)
+
+    A = np.sqrt(W)[:, None] * cols(np.stack([x, y, z], 1))
+    Uu, S, Vt = np.linalg.svd(A, full_matrices=False)
+    k = int((S > 1e-11 * S[0]).sum())
+    _pc[d] = (cols, Vt[:k].T / S[:k], np.sqrt(W) @ Uu[:, :k], k)
+    return _pc[d]
+
+
+def pyramid_pts(p):
+    q = p.reshape(-1, 3)
+    z = (1 - np.cos(q[:, 2])) / 2
+    t = 1 - z
+    return np.stack([t * np.cos(q[:, 0]), t * np.cos(q[:, 1]), z], 1), t ** 2 * np.abs(np.sin(q).prod(1))
+
+
+def pyramid_resid(p, d):
+    cols, T, tgt, _ = pyramid_setup(d)
+    X, g = pyramid_pts(p)
+    return (g / g.sum()) @ (cols(X) @ T) - tgt
+
+
+def pyramid_start(N):
+    m = int(np.ceil(N ** (1 / 3) - 1e-12))
+    gr = (np.arange(m) + 0.5) * np.pi / m
+    pts = np.array(list(itertools.product(gr, repeat=3)))
+    g = np.abs(np.sin(pts).prod(1))
+    keep = np.sort(np.argsort(g, kind="stable")[len(pts) - N:])
+    return pts[keep].ravel()
+
+
+def pyramid_rule(d, nmax=None):
+    k = pyramid_setup(d)[3] - 1
+    n0 = int(np.ceil(k / 3))
+    for N in range(n0, nmax or 4 * n0):
+        p, f = lm(lambda q: pyramid_resid(q, d), pyramid_start(N), it=80, tol=1e-12)
+        if np.abs(f).max() < 1e-12:
+            X, g = pyramid_pts(p)
+            D = np.linalg.norm(X[:, None] - X[None], axis=2) + np.eye(N)
+            if D.min() > 1e-5 and np.all(X[:, 2] > 0) and np.all(X[:, 2] < 1):
+                return N, X, g / g.sum() * (4 / 3)
+    return None
+
+
+
 # ---- files --------------------------------------------------------------------------------------
 def write_rule(out, domain, degree, X, w, method, command):
     from rule_io import dumps_rule
-    code = {"interval": "C1", "triangle": "T2", "square": "C2", "cube": "C3", "tetra": "T3"}[domain]
+    code = {"interval": "C1", "triangle": "T2", "square": "C2", "cube": "C3", "tetra": "T3", "pyramid": "P3"}[domain]
     rid = "CA-%s-%02d-%d-PI-TW" % (code, degree, len(w))
     rule = {"id": rid, "family": "theoretical_weights", "domain": domain, "dimension": X.shape[1], "degree": degree,
             "points": len(w), "quality": "PI", "origin": "found", "method": method,
@@ -322,7 +475,7 @@ def parse_range(s):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--domain", choices=["interval", "square", "triangle", "cube", "tetra"], required=True)
+    ap.add_argument("--domain", choices=["interval", "square", "triangle", "cube", "tetra", "pyramid"], required=True)
     ap.add_argument("--degrees", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -338,12 +491,15 @@ def main():
             import cubature_generic as cg
             z = cg.counting_value("simplex", 2, d)
             r = triangle_rule(d, z, 4 * z)
+        elif a.domain == "pyramid":
+            r = pyramid_rule(d)
         else:
             r = tetra_rule(d)
         print(a.domain, d, None if r is None else r[0], flush=True)
         if r is not None:
             found[d] = r
     methods = {
+        "pyramid": "Weights w_i = (4/3) rho_i / sum_j rho_j, rho = sqrt(z (1-z) ((1-z)^2-x^2) ((1-z)^2-y^2)) = volume of the cell of evenly spread angles in the collapsed coordinates (not unknowns), only the nodes solved with Levenberg-Marquardt in these angles; start: angle lattice with the nodes closest to the boundary removed",
         "interval": "Symmetric nodes, weights w_i = 2 sqrt(1-x_i^2) / sum_j sqrt(1-x_j^2) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angle theta = arccos x from equal-angle starts",
         "square": "Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
         "cube": "Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
