@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-17-85-PI-TW",
+ "file": "rules/theoretical_weights/triangle/CA-T2-17-85-PI-TW.json",
+ "domain": "triangle",
+ "degree": 17,
+ "points": 85,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "40fd3812f3d05572",
+ "stored": {
+  "res_bound": 5.2742532862502896e-15,
+  "res_ok": true,
+  "margin_exact": 0.000847140726876699,
+  "minw_exact": 0.00018928158849437752,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3958128883874844e-16,
+  "kratio": 0.6666666666732209,
+  "mode": "sym3",
+  "equations": 86,
+  "unknowns": 114,
+  "dist": 9.774245109068123e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

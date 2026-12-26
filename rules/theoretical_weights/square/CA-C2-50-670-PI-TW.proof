@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-50-670-PI-TW",
+ "file": "rules/theoretical_weights/square/CA-C2-50-670-PI-TW.json",
+ "domain": "square",
+ "degree": 50,
+ "points": 670,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "84a3bbc51559ff43",
+ "stored": {
+  "res_bound": 2.1192034858645055e-14,
+  "res_ok": true,
+  "margin_exact": 0.0007785739278244,
+  "minw_exact": 8.596133102227009e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.6620566242361517e-16,
+  "kratio": 0.6666666864319416,
+  "mode": "full",
+  "equations": 1326,
+  "unknowns": 2010,
+  "dist": 3.2627125398433765e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 59.35,
+ "ok_stored": true,
+ "ok_exist": true
+}
