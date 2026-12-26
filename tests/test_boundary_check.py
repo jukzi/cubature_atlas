@@ -38,6 +38,13 @@ class BoundaryCheckTest(unittest.TestCase):
         d, X, W = load("boundary_collocated/square/CA-C2-11-48-PI-SBP.json")
         self.assertFalse(bc.is_boundary_collocated("square", X, W, 13, "full"))   # LGL edge nodes carry degree 11 only
 
+    def test_simplex_facet_degree_is_2p(self):
+        self.assertEqual([bc.facet_degree("tetra", n) for n in (1, 2, 3, 4)], [2, 2, 4, 4])
+        self.assertEqual(bc.facet_degree("cube", 3), 3)
+        V = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1.0]])
+        # the four vertices are exact for degree 1, but their faces carry no positive degree-2 rule
+        self.assertFalse(bc.is_boundary_collocated("tetra", V, np.full(4, 1 / 24), 1, "full"))
+
 
 if __name__ == "__main__":
     unittest.main()

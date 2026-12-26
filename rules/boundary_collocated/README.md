@@ -25,6 +25,8 @@ Collocating volume quadrature nodes with exact facet quadrature nodes is the def
 
 ## Mathematical Properties by Domain
 
+The facet rule that the boundary nodes must carry (positive weights, `tools/boundary_check.py`, `facet_degree`) has degree $n$ on the square and the cube and degree $2p$ with $p = \lfloor (n + 1) / 2 \rfloor$ on the triangle and the tetrahedron (so $n + 1$ for odd $n$), the diagonal-E condition of Worku–Hicken–Zingg 2024.
+
 - **Interval (`C1`)**: $m$-point Legendre–Gauss–Lobatto (LGL) rules on $[-1, 1]$, exact for polynomials of odd degree $n = 2m - 3$, with endpoints $\pm 1$ included.
 - **Square (`C2`)**: Full-symmetry ($D_4$) `PI` rules on $[-1, 1]^2$ with fixed LGL edge nodes ($p + 1$ LGL nodes per edge for odd degree $n = 2p - 1$, exact for degree $n$ on each edge) and minimal interior orbits solved to satisfy all invariant Legendre moments. For degree $7$ and above, non-tensor interior orbit structures use fewer total nodes than the $(p + 1)^2$ tensor-product LGL grid while preserving identical LGL edge nodes.
 - **Cube (`C3`)**: Full-symmetry ($O_h$) `PI` rules on $[-1, 1]^3$ with fixed LGL face nodes on all six faces and minimal interior orbits.
