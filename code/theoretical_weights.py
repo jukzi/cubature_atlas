@@ -245,6 +245,7 @@ def box_rule(dim, d, nmax=None):
 # ---- tetrahedron (sphere angles of u on S^3, lambda = u^2)
 _tc = {}
 _texps = {}
+_traw = {}
 def tetra_setup(d):
     if d in _tc: return _tc[d]
     m=d+3;x,w=leggauss(m);x=(x+1)/2;w=w/2
@@ -260,18 +261,24 @@ def tetra_setup(d):
     A=np.sqrt(W)[:,None]*cols(P)
     Uu,S,Vt=np.linalg.svd(A,full_matrices=False)
     k=int((S>1e-11*S[0]).sum())
-    _tc[d]=(cols,Vt[:k].T/S[:k],np.sqrt(W)@Uu[:,:k],k);return _tc[d]
+    _tc[d]=(cols,Vt[:k].T/S[:k],np.sqrt(W)@Uu[:,:k],k)
+    _traw[d]=W@cols(P)
+    return _tc[d]
 def tetra_pts(p):
     p=p.reshape(-1,3);a,b,c=p[:,0],p[:,1],p[:,2]
     u=np.stack([np.cos(a),np.sin(a)*np.cos(b),np.sin(a)*np.sin(b)*np.cos(c),np.sin(a)*np.sin(b)*np.sin(c)],1)
     return u*u
-def tetra_resid(p, d):
+def tetra_resid(p, d, raw=False):
     cols,T,tgt,k=tetra_setup(d);P=tetra_pts(p);g=np.sqrt(P.prod(1));w=g/g.sum()
+    if raw:
+        return w @ cols(P) - _traw[d]
     return w @(cols(P)@T)-tgt
-def tetra_resid_jac(p, d):
+def tetra_resid_jac(p, d, raw=False):
     """Residual and its analytic Jacobian with respect to the sphere angles of all nodes."""
     cols, T, tgt, k = tetra_setup(d)
     exps = _texps[d]
+    if raw:
+        T, tgt = np.eye(len(exps)), _traw[d]
     q = p.reshape(-1, 3)
     n = len(q)
     a, b, c = q[:, 0], q[:, 1], q[:, 2]
@@ -351,6 +358,23 @@ def tetra_lm(p, d, it=80, tol=TETRA_TOL):
     return p, f
 
 
+def tetra_polish(p, d, steps=12):
+    """Gauss-Newton steps on the residual in the raw (not orthonormalised) Chebyshev-product basis, whose
+    entries are O(1), so that it is not limited by the rounding of the orthonormal basis (1e-11)."""
+    tetra_setup(d)
+    f = tetra_resid(p, d, raw=True)
+    for _ in range(steps):
+        if np.abs(f).max() < 1e-14:
+            break
+        _, J = tetra_resid_jac(p, d, raw=True)
+        s = np.linalg.lstsq(J, -f, rcond=1e-13)[0]
+        fn = tetra_resid(p + s, d, raw=True)
+        if np.abs(fn).max() >= np.abs(f).max():
+            break
+        p, f = p + s, fn
+    return p, f
+
+
 def tetra_start(N, extra=0):
     """Barycentric lattice with the smallest m that has at least N interior points (m + extra for a finer one);
     the points closest to the boundary are removed until N are left."""
@@ -382,6 +406,9 @@ def tetra_rule(d, nmax=None):
             if np.abs(f).max() < TETRA_TOL:
                 break
         if np.abs(f).max() < TETRA_TOL:
+            p, fraw = tetra_polish(p, d)
+            if np.abs(fraw).max() > 1e-12:
+                continue
             P=tetra_pts(p);D=np.linalg.norm(P[:,None]-P[None],axis=2)+np.eye(N)
             if D.min() > 1e-5:
                 g = np.sqrt(P.prod(1))
