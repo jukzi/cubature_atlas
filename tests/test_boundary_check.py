@@ -22,10 +22,17 @@ class BoundaryCheckTest(unittest.TestCase):
                           ("boundary_collocated/triangle/CA-T2-16-75-PI-SBP.json", None),
                           ("boundary_collocated/cube/CA-C3-07-106-PI-SBP.json", True),
                           ("boundary_collocated/tetra/CA-T3-05-48-PI-SBP.json", True),
-                          ("boundary_collocated_recursive/tetra/CA-T3-02-7-PI-SBR.json", False)):
+                          ("boundary_collocated_recursive/tetra/CA-T3-02-8-PI-SBR.json", True)):
             d, X, W = load(path)
             self.assertTrue(bc.is_boundary_collocated(d["domain"], X, W, d["degree"], d["symmetry"]), path)
             self.assertEqual(bc.is_recursive(d["domain"], X, W, d["degree"], d["symmetry"]), rec, path)
+
+    def test_rule_without_corners_is_not_recursive(self):
+        V = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1.0]])
+        M = np.array([(V[i] + V[j]) / 2 for i in range(4) for j in range(i + 1, 4)])   # the six edge midpoints
+        W = np.full(6, 1 / 36)
+        self.assertTrue(bc.is_boundary_collocated("tetra", M, W, 1, "full"))
+        self.assertFalse(bc.is_recursive("tetra", M, W, 1, "full"))
 
     def test_interior_rule_fails(self):
         import glob
