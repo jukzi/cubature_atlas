@@ -1,0 +1,27 @@
+{
+ "id": "CA-C2-04-10-PI-EQW",
+ "family": "equal_weights",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 4,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "central",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "status": "numerical",
+ "method": "Equal weights 4/N. Central symmetry; start: cell-centre lattice m x m, Levenberg-Marquardt on the even Legendre moments, then node pairs are removed while the system stays solvable",
+ "reproduce": {"script": "code/equal_weights_square.py", "seed": null, "command": "python code/equal_weights_square.py --degree 4 --lattice 4 --out /tmp/sq/d4_m4"},
+ "nodes": [
+  [0.2894474563821139, -0.4364968449972629, 0.4],
+  [0.7421850118163267, -0.7459597829334534, 0.4],
+  [0.2257807595126127, -0.001818870148241577, 0.4],
+  [0.9006912783403955, 0.3462290601981783, 0.4],
+  [0.4121001269730963, 0.8943172271658684, 0.4],
+  [-0.2894474563821139, 0.4364968449972629, 0.4],
+  [-0.7421850118163267, 0.7459597829334534, 0.4],
+  [-0.2257807595126127, 0.001818870148241577, 0.4],
+  [-0.9006912783403955, -0.3462290601981783, 0.4],
+  [-0.4121001269730963, -0.8943172271658684, 0.4]
+ ]
+}
