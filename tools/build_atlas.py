@@ -502,6 +502,12 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: quality in the id is %s but the data give %s" % (where, m.group(4), q))
     if fam_quality and q != fam_quality:
         errs.append("%s: family %s holds %s rules, this rule is %s" % (where, fam_id, fam_quality, q))
+    if fam_id == "theoretical_weights":
+        dev = theoretical_weight_deviation(dom, X, W)
+        if dev is None:
+            errs.append("%s: theoretical_weights has no theoretical weights on the domain %s" % (where, dom))
+        elif dev > THEO_WEIGHT_TOL:
+            errs.append("%s: weights differ from the theoretical weights by %.2e (relative to the largest weight, limit %.0e)" % (where, dev, THEO_WEIGHT_TOL))
     if fam_id in ("boundary_collocated", "boundary_collocated_recursive"):
         if marg > INSIDE_TOL:
             errs.append("%s: boundary_collocated requires at least one node on the domain boundary (margin %.2e > %.0e)"
@@ -534,6 +540,23 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
     if require_proof and r.get("status") != "proven":
         errs.append("%s: status must be \"proven\" (every rule needs an interval proof, see CONTRIBUTING.md)" % where)
     return errs
+
+
+THEO_WEIGHT_TOL = 1e-13
+
+
+def theoretical_weight_deviation(dom, X, W):
+    """Largest |w_i - W rho(x_i) / sum_j rho(x_j)| / max w of the rule (the same density as theoWeight on the page:
+    prod sqrt(1 - x^2) on interval, square and cube, sqrt(prod lambda) on triangle and tetrahedron); None for the pyramid."""
+    if dom == "pyramid":
+        return None
+    if dom in ("interval", "square", "cube"):
+        rho = np.prod(np.sqrt(np.maximum(1.0 - X * X, 0.0)), axis=1)
+    else:
+        lam = np.concatenate([1.0 - X.sum(axis=1, keepdims=True), X], axis=1)
+        rho = np.sqrt(np.prod(np.maximum(lam, 0.0), axis=1))
+    theo = W.sum() * rho / rho.sum()
+    return float(np.max(np.abs(W - theo)) / np.max(W))
 
 
 def check_rule(fam, dom, r, fn):
