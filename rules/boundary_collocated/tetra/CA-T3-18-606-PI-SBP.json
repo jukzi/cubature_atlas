@@ -11,7 +11,7 @@
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-18 RECURSIVE face nodes (the stored triangle rule of the repository) and interior orbits found from a deterministic greedy angle-space start (farthest-point filling in sqrt-barycentric coordinates, no ladder; option --greedy-start of code/sbp_collocated.py, added in PR 1928); after orbit elimination (606 nodes); identical node set to the SBR rule of the same id (its faces are rules of the family itself)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py tetra --degree 18 --facet recursive --seed 0 --starts 24 --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 1.6653345369377348e-16,
  "nodes": [
   [0.0, 0.0, 0.0, 5.422399183279e-07],
