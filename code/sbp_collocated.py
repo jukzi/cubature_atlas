@@ -1314,7 +1314,7 @@ def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=
 
 def find_compact_tetra_face_rule(face_degree, facet_kind, seed=0, starts=24):
     """Find an S3-symmetric triangle rule of degree face_degree minimizing tetrahedron boundary nodes."""
-    if face_degree <= 2:
+    if face_degree <= 2 and facet_kind != "recursive":
         # Three edge midpoints are exact for degree 2 on the triangle and lift to 6 edge midpoints on the tetrahedron.
         return np.array([[0.5, 0.5, 0.0], [0.5, 0.0, 0.5], [0.0, 0.5, 0.5]], dtype=float)
     # Prefer shared boundary nodes on the triangle face so the 4 tetrahedron faces share vertices and edges.
@@ -1499,8 +1499,12 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
     if domain == "tetra":
         p = (degree + 1) // 2
         face_degree = 2 * p
-        face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
-        fixed = build_tetra_boundary_orbits_from_face(face_bary)
+        if facet == "recursive" and degree == 1:
+            # the four vertices: faces carry the three vertices (degree 1), edges the two end points
+            fixed = [(np.array([1.0, 0.0, 0.0, 0.0]), 4)]
+        else:
+            face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
+            fixed = build_tetra_boundary_orbits_from_face(face_bary)
         sol = solve_collocated("tetra", degree, fixed, seed=seed + 101, starts=starts, max_extra=max_extra)
         if sol is None:
             raise RuntimeError("no tetra rule found for degree %d (facet=%s)" % (degree, facet))
