@@ -1,0 +1,23 @@
+{
+ "id": "CA-C3-02-6-PI-EQW",
+ "family": "equal_weights",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 2,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "central",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "status": "numerical",
+ "method": "Levenberg-Marquardt on the orthonormal moment equations, equal weights, deterministic Halton start, N raised until convergence",
+ "reproduce": {"script": "code/equal_weights_search3d.py", "seed": 0, "command": "python code/equal_weights_search3d.py cube --degree 2 --out rules/equal_weights/cube"},
+ "nodes": [
+  [0.06664150709411058, -0.3904228727623884, -0.9182205018165243, 1.3333333333333333],
+  [-0.9923638767282815, -0.12166424728538816, -0.02029155236289314, 1.3333333333333333],
+  [0.10379232002918963, -0.9125611165047763, 0.3955494443764451, 1.3333333333333333],
+  [-0.06664150709411058, 0.3904228727623884, 0.9182205018165243, 1.3333333333333333],
+  [0.9923638767282815, 0.12166424728538816, 0.02029155236289314, 1.3333333333333333],
+  [-0.10379232002918963, 0.9125611165047763, -0.3955494443764451, 1.3333333333333333]
+ ]
+}
