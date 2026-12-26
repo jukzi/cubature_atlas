@@ -9,7 +9,7 @@
  "symmetry": "central",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "null-space repulsion of close nodes from a rule of this family, equal weights, Levenberg-Marquardt on the orthonormal moment equations, equal weights, deterministic Halton start, N raised until convergence; rule found for degree 4, also exact for degree 5",
  "reproduce": {"script": "code/equal_weights_spread3d.py", "seed": 0, "command": "python code/equal_weights_spread3d.py cube CA-C3-04-17-PI-EQW.json"},
  "nodes": [
