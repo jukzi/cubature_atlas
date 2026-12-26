@@ -48,15 +48,18 @@ class BuildAtlasTests(unittest.TestCase):
             }],
         }]
         chunks, hashes = build_atlas.domain_pts(fams)
-        self.assertEqual(set(chunks.keys()), set(build_atlas.DOMAINS))
-        self.assertEqual(json.loads(chunks["square"]), {"CA-C2-01-1-PI-MPC": [[0.0, 0.0, 4.0]]})
-        self.assertEqual(len(hashes["square"]), 8)
+        self.assertEqual(set(chunks.keys()), {"square~low"})
+        self.assertEqual(json.loads(chunks["square~low"]), {"CA-C2-01-1-PI-MPC": [[0.0, 0.0, 4.0]]})
+        self.assertEqual(len(hashes["square~low"]), 8)
+        fams[0]["rules"].append(dict(fams[0]["rules"][0], id="CA-C2-31-300-PI-MPC", degree=31, points=300))
+        high, _ = build_atlas.domain_pts(fams)
+        self.assertEqual(set(high), {"square~low", "square~test_pi"})
         lazy = build_atlas.payload(fams, {}, {}, {}, "de", include_pts=False, pts_hashes=hashes)
         r_lazy = lazy["families"][0]["rules"]["square"][0]
         self.assertNotIn("pts", r_lazy)
         self.assertEqual(r_lazy["n"], 1)
         self.assertEqual(lazy["links"]["ptsBase"], "../data/")
-        self.assertEqual(lazy["ptsHash"]["square"], hashes["square"])
+        self.assertEqual(lazy["ptsHash"]["square~low"], "pts-square-low.%s.json.gz" % hashes["square~low"])
         full = build_atlas.payload(fams, {}, {}, {}, "en", include_pts=True)
         r_full = full["families"][0]["rules"]["square"][0]
         self.assertEqual(r_full["pts"], [[0.0, 0.0, 4.0]])
