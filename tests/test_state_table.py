@@ -18,7 +18,7 @@ class StateTableTests(unittest.TestCase):
         self.assertEqual(
             [(row[0], row[1]) for row in rows],
             [(domain, degree) for domain in sorted(
-                ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball")
+                ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism")
             ) for degree in (29, 30)],
         )
         self.assertEqual(rows[-1][0:2], ["triangle", 30])

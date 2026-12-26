@@ -56,10 +56,10 @@ REPO_URL = "https://github.com/jukzi/cubature_atlas"
 CONCEPT_DOI = "10.5281/zenodo.24037245"
 MIN_MAXN = 50
 
-DOMAINS = ["interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball"]
-SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3"}
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3}
-VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3}
+DOMAINS = ["interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism"]
+SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "prism": "W3"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3}
+VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3, "prism": 1.0}
 BOX = {"interval", "square", "cube"}
 ROLES = {"pi", "po", "literature", "own", "gauss"}
 QUALITIES = {"PI", "PO", "NI", "NO"}
@@ -67,7 +67,7 @@ QUALITIES = {"PI", "PO", "NI", "NO"}
 # Tolerances of the build check
 RES_TOL = 1e-11          # max |sum w x^a - int x^a| / volume over all monomials up to the degree
 INSIDE_TOL = 1e-12       # a node counts as inside if its distance to the domain is below this
-ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
+ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3|W3)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
 FAMILY_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
 errors = []
@@ -120,6 +120,10 @@ def monomials(dom, n):
                 v = 0.0
             else:
                 v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 3) / 2))
+        elif dom == "prism":
+            # triangle in (x, y), interval [-1,1] in z
+            v = 0.0 if t[2] % 2 else 2.0 / (t[2] + 1)
+            v *= math.factorial(t[0]) * math.factorial(t[1]) / math.factorial(t[0] + t[1] + 2)
         elif dom in BOX:
             v = 1.0
             for a in t:
@@ -166,6 +170,8 @@ def margin(dom, X):
     if dom == "sphere":
         # the nodes must lie on the unit sphere: 0 for a point on it, negative by its distance otherwise
         return -float(np.abs(np.sqrt((X * X).sum(1)) - 1.0).max())
+    if dom == "prism":
+        return float(min(np.c_[X[:, :2], 1 - X[:, :2].sum(1)].min(), (1 - np.abs(X[:, 2])).min()))
     if dom in BOX:
         return float((1 - np.abs(X)).min())
     return float(np.c_[X, 1 - X.sum(1)].min())
@@ -574,6 +580,9 @@ def theoretical_weight_deviation(dom, X, W):
     if dom == "pyramid":
         t = 1.0 - X[:, 2]
         rho = np.sqrt(np.maximum(X[:, 2] * (t * t - X[:, 0] ** 2) * (t * t - X[:, 1] ** 2), 0.0))
+    elif dom == "prism":
+        lam = np.c_[1.0 - X[:, :2].sum(axis=1), X[:, :2]]
+        rho = np.sqrt(np.prod(np.maximum(lam, 0.0), axis=1)) * np.sqrt(np.maximum(1.0 - X[:, 2] ** 2, 0.0))
     elif dom in ("interval", "square", "cube"):
         rho = np.prod(np.sqrt(np.maximum(1.0 - X * X, 0.0)), axis=1)
     else:
@@ -958,9 +967,9 @@ def render_404(fams):
         '<title>Cubature Atlas</title><style>%s</style><script>\n'
         '(function(){\n'
         'var SRC=%s;\n'
-        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(old){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+old[1]+"/"+old[2]+"/"+old[3]+".json");return;}\n'
-        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
+        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
         'if(!m)return;\n'
         'var base=m[1]+(m[2]||""),dom=m[3],sc=m[4],n=m[5];\n'
         'var q=["dom="+dom];\n'

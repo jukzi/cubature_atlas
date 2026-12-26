@@ -29,7 +29,7 @@ HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
 DPI = 150
-DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball")
+DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism")
 DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
     "interval": "Interval",
@@ -40,6 +40,7 @@ LABEL = {
     "pyramid": "Pyramid",
     "sphere": "Sphere",
     "ball": "Ball",
+    "prism": "Prism",
 }
 DIM = {
     "interval": 1,
@@ -50,6 +51,7 @@ DIM = {
     "pyramid": 3,
     "sphere": 3,
     "ball": 3,
+    "prism": 3,
 }
 BOX = {"interval", "square", "cube"}
 # Colors match tools/make_readme_figures.py for light and dark GitHub themes.
@@ -109,6 +111,8 @@ def angle_point(domain, p):
     if domain == "sphere":
         # longitude / pi and latitude / (pi / 2): the sphere as a rectangle [-1, 1]^2
         return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.asin(max(-1.0, min(1.0, float(p[2])))) / HPI]
+    if domain == "prism":
+        return angle_point("triangle", p[:2]) + [asin1(float(p[2]))]
     if domain == "pyramid":
         h = 1 - p[2]
         z = (1 + asin1(2*p[2] - 1))/2
@@ -134,6 +138,8 @@ def regular_point(domain, p):
         x = float(p[0])
         y = float(p[1])
         return [x + 0.5 * y, y * SQ3 / 2.0]
+    if domain == "prism":
+        return regular_point("triangle", p) + [float(p[2])]
     if domain == "tetra":
         x = float(p[0])
         y = float(p[1])
@@ -162,6 +168,10 @@ def trig_weight(domain, p, aw):
         # area element cos(latitude) d lon d lat of the longitude / latitude rectangle
         cphi = math.sqrt(max(1e-12, 1.0 - float(p[2]) ** 2))
         return aw / cphi
+    if domain == "prism":
+        z = float(p[2])
+        zj = HPI * math.sqrt(max(1e-12, 1.0 - z * z)) if abs(z) <= 1.0 else HPI
+        return trig_weight("triangle", p[:2], aw) / zj
     if domain == "pyramid":
         h = 1 - p[2]
         if not h:
@@ -237,6 +247,10 @@ def in_domain(domain, p, tol=1e-12):
         return abs(float(p[0])) <= 1.0 + tol
     if domain == "square":
         return abs(float(p[0])) <= 1.0 + tol and abs(float(p[1])) <= 1.0 + tol
+    if domain == "prism":
+        x = float(p[0])
+        y = float(p[1])
+        return x >= -tol and y >= -tol and 1.0 - x - y >= -tol and abs(float(p[2])) <= 1.0 + tol
     if domain == "pyramid":
         return p[2] >= -tol and max(abs(p[0]), abs(p[1])) + p[2] <= 1 + tol
     if domain == "cube":
@@ -332,7 +346,11 @@ def draw_rule(ax, rule, theme):
         ax.set_xlim(float(np.min(all_xy[:, 0])) - pad, float(np.max(all_xy[:, 0])) + pad)
         ax.set_ylim(float(np.min(all_xy[:, 1])) - pad, float(np.max(all_xy[:, 1])) + pad)
     else:
-        if dom == "pyramid":
+        if dom == "prism":
+            tri = [[0.0, 0.0], [1.0, 0.0], [0.5, SQ3 / 2.0]]
+            verts = np.array([t + [z] for z in (-1.0, 1.0) for t in tri], dtype=float)
+            edges = [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (0, 3), (1, 4), (2, 5)]
+        elif dom == "pyramid":
             verts = np.array([[-1,-1,0], [1,-1,0], [1,1,0], [-1,1,0], [0,0,1]], dtype=float)
             edges = [(i, (i+1)%4) for i in range(4)] + [(i, 4) for i in range(4)]
         elif dom == "tetra":

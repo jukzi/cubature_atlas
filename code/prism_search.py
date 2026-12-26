@@ -1,0 +1,165 @@
+"""Deterministic search for positive interior cubature rules on the triangular prism (triangle x [-1,1]).
+
+For a degree n and node count N the start is a Halton point set in the prism (triangle by stick breaking, z in
+[-1,1]) with equal weights, shifted by a fixed offset per attempt.  The moment system is solved with bounded
+least squares (code/cubature_atlas.py, orthonormal Dubiner x Legendre basis).  A solution is written as a rule
+file (--out) only if all weights are positive and all nodes lie in the closed prism.
+
+Usage: python code/prism_search.py DEGREE N [--attempts K] [--out DIR]
+"""
+import argparse
+import json
+import os
+import sys
+import time
+
+import numpy as np
+from scipy.optimize import least_squares
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
+import cubature_atlas as C
+
+FAMILY = "minimal_pointcount_for_degree_n_PI"
+
+
+def halton(count, d, offset):
+    primes = [2, 3, 5, 7][:d]
+    out = np.zeros((count, d))
+    for c, p in enumerate(primes):
+        for i in range(count):
+            f, x, j = 1.0, 0.0, i + 1 + offset
+            while j > 0:
+                f /= p
+                x += f * (j % p)
+                j //= p
+            out[i, c] = x
+    return out
+
+
+def start(N, offset):
+    H = halton(N, 3, offset)
+    return 0.05 + 0.9 * H
+
+
+def solve(n, N, offset, max_nfev=300):
+    """Bounded trust-region least squares in the collapsed parameters (u, v, t) in [0, 1]^3 (x = u (1 - v), y = v, z = 2 t - 1)
+    and the weights w >= 0, with the complex-step Jacobian; the start is a Halton set in the prism."""
+    B = C.Basis("prism", n)
+    Q0 = start(N, offset)
+
+    def split(x):
+        return x[:3 * N].reshape(N, 3), x[3 * N:]
+
+    def res(x):
+        Q, W = split(x)
+        return C.residual(B, C.duffy("prism", Q), W)
+
+    def jac(x):
+        Q, W = split(x)
+        X = C.duffy("prism", Q)
+        J = C.jacobian(B, X, W)
+        # chain rule of the collapse map, per node: d(x, y, z) / d(u, v, t)
+        for i in range(N):
+            u, v = Q[i, 0], Q[i, 1]
+            D = np.array([[1 - v, -u, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 2.0]])
+            J[:, 3 * i:3 * i + 3] = J[:, 3 * i:3 * i + 3] @ D
+        return J
+
+    x0 = np.r_[Q0.ravel(), np.full(N, C.VOL["prism"] / N)]
+    lo = np.r_[np.zeros(3 * N), np.zeros(N)]
+    hi = np.r_[np.ones(3 * N), np.full(N, np.inf)]
+    r = least_squares(res, x0, jac=jac, bounds=(lo, hi), xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=max_nfev)
+    Q, W = split(r.x)
+    X = C.duffy("prism", Q)
+    return X, W, float(np.abs(C.residual(B, X, W)).max())
+
+
+def solve_z2(n, N, offset, max_nfev=300):
+    """Same search with the mirror symmetry z -> -z: P = N // 2 mirrored pairs (u, v, t), x = u (1 - v), y = v, z = +-t,
+    and N % 2 nodes on the plane z = 0 (parameters u, v).  Unknowns per pair: 3 + weight."""
+    B = C.Basis("prism", n)
+    P, S = N // 2, N % 2
+    H = 0.05 + 0.9 * halton(P + S, 3, offset)
+    npar = 4 * P + 3 * S
+
+    def expand(x):
+        pr = x[:3 * P].reshape(P, 3)
+        wp = x[3 * P:4 * P]
+        sg = x[4 * P:].reshape(S, 3)  # u, v, w
+        Q = np.zeros((N, 3))
+        Q[:P] = pr
+        Q[P:2 * P] = pr
+        Q[P:2 * P, 2] *= -1
+        W = np.r_[wp, wp, sg[:, 2]]
+        Qs = np.c_[sg[:, :2], np.zeros(S)]
+        Q[2 * P:] = Qs
+        X = np.c_[Q[:, 0] * (1 - Q[:, 1]), Q[:, 1], Q[:, 2]]
+        return X, W
+
+    def res(x):
+        X, W = expand(x)
+        return C.residual(B, X, W)
+
+    def jac(x):
+        X, W = expand(x)
+        pr = x[:3 * P].reshape(P, 3)
+        sg = x[4 * P:].reshape(S, 3)
+        J = C.jacobian(B, X, W)
+        out = np.zeros((J.shape[0], npar))
+        for i in range(P):
+            u, v = pr[i, 0], pr[i, 1]
+            for k, sgn in ((i, 1.0), (P + i, -1.0)):
+                D = np.array([[1 - v, -u, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, sgn]])
+                out[:, 3 * i:3 * i + 3] += J[:, 3 * k:3 * k + 3] @ D
+                out[:, 3 * P + i] += J[:, 3 * N + k]
+        for j in range(S):
+            k = 2 * P + j
+            u, v = sg[j, 0], sg[j, 1]
+            D = np.array([[1 - v, -u], [0.0, 1.0], [0.0, 0.0]])
+            out[:, 4 * P + 3 * j:4 * P + 3 * j + 2] = J[:, 3 * k:3 * k + 3] @ D
+            out[:, 4 * P + 3 * j + 2] = J[:, 3 * N + k]
+        return out
+
+    wv = C.VOL["prism"] / N
+    x0 = np.r_[H[:P].ravel(), np.full(P, wv), np.c_[H[P:, :2], np.full(S, wv)].ravel()]
+    lo = np.zeros(npar)
+    hi = np.r_[np.ones(3 * P + 0), np.full(P, np.inf), np.tile([1, 1, np.inf], S)]
+    r = least_squares(res, x0, jac=jac, bounds=(lo, hi), xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=max_nfev)
+    X, W = expand(r.x)
+    return X, W, float(np.abs(C.residual(B, X, W)).max())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("degree", type=int)
+    ap.add_argument("points", type=int)
+    ap.add_argument("--attempts", type=int, default=3)
+    ap.add_argument("--z2", action="store_true", help="mirror symmetry z -> -z")
+    ap.add_argument("--out")
+    a = ap.parse_args()
+    for k in range(a.attempts):
+        t = time.time()
+        X, W, err = (solve_z2 if a.z2 else solve)(a.degree, a.points, k * a.points)
+        print("degree %d N %d attempt %d residual %.2e min w %.3e margin %.2e (%.0f s)" % (
+            a.degree, a.points, k, err, W.min(), C.margin("prism", X), time.time() - t), flush=True)
+        if err < 1e-13 and W.min() > 0 and C.margin("prism", X) >= -1e-12:
+            if a.out:
+                os.makedirs(a.out, exist_ok=True)
+                rid = "CA-W3-%02d-%d-PI-MPC" % (a.degree, a.points)
+                rule = {"id": rid, "family": FAMILY, "domain": "prism", "dimension": 3, "degree": a.degree,
+                        "points": a.points, "quality": "PI", "origin": "found",
+                        "method": "Bounded least squares from a Halton start in the prism%s (attempt %d)." % (", mirror symmetry z -> -z" if a.z2 else "", k),
+                        "author": "Claude (AI-assisted)",
+                        "reproduce": {"script": "code/prism_search.py", "seed": None,
+                                      "command": "python code/prism_search.py %d %d --attempts %d%s --out results" % (a.degree, a.points, a.attempts, " --z2" if a.z2 else "")},
+                        "nodes": [[float(v) for v in p] for p in X], "weights": [float(w) for w in W]}
+                from rule_io import write_rule
+                write_rule(os.path.join(a.out, rid + ".json"), rule)
+            return 0
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

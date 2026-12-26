@@ -41,7 +41,14 @@ SENTENCE = "; the weights were then minimised in the L2 norm under all moment eq
 def domain_symmetries(domain):
     """list of functions that map the nodes X (N x d) of the domain onto the nodes of a symmetric image"""
     out = []
-    if domain in ("triangle", "tetra"):
+    if domain == "prism":
+        for perm in itertools.permutations(range(3)):
+            for sz in (1.0, -1.0):
+                def f(X, perm=perm, sz=sz):
+                    L = np.c_[1 - X[:, :2].sum(axis=1), X[:, :2]]
+                    return np.c_[L[:, list(perm)][:, 1:], sz * X[:, 2]]
+                out.append(f)
+    elif domain in ("triangle", "tetra"):
         d = 2 if domain == "triangle" else 3
         for perm in itertools.permutations(range(d + 1)):
             def f(X, perm=perm):
@@ -90,15 +97,27 @@ def inside_margin(domain, X):
     """distance to the boundary: smallest barycentric coordinate (simplices) or 1 - max |x| (boxes)"""
     if domain in ("triangle", "tetra"):
         return float(np.c_[1 - X.sum(axis=1), X].min())
+    if domain == "prism":
+        return float(prism_faces(X).min())
     if domain == "pyramid":
         return float(pyramid.faces(X).min())
     return float(1.0 - np.abs(X).max())
+
+
+# slacks of the five faces of the prism (triangle (0,0),(1,0),(0,1) times [-1,1]): x, y, 1 - x - y, (1 - z) / 2, (1 + z) / 2
+PRISM_FACE_GRADIENTS = np.array([[1, 0, 0], [0, 1, 0], [-1, -1, 0], [0, 0, -0.5], [0, 0, 0.5]], dtype=float)
+
+
+def prism_faces(X):
+    return np.c_[X[:, 0], X[:, 1], 1 - X[:, 0] - X[:, 1], (1 - X[:, 2]) / 2, (1 + X[:, 2]) / 2]
 
 
 def face_distances(domain, X):
     """distances c_ik of every node from every face (barycentric coordinates, or half the distance to the faces of a box)"""
     if domain in ("triangle", "tetra"):
         return np.c_[1 - X.sum(axis=1), X]
+    if domain == "prism":
+        return prism_faces(X)
     if domain == "pyramid":
         return pyramid.faces(X)
     return np.c_[(1 - X) / 2, (1 + X) / 2]
@@ -116,6 +135,8 @@ def penalty(domain, X, tau):
         grad = -g[:, :1] + g[:, 1:]
     elif domain == "pyramid":
         grad = g @ pyramid.FACE_GRADIENTS
+    elif domain == "prism":
+        grad = g @ PRISM_FACE_GRADIENTS
     else:
         d = X.shape[1]
         grad = (-g[:, :d] + g[:, d:]) / 2
@@ -149,7 +170,7 @@ def probe_points(domain, count, d):
             Y[:, a] = rest * (0.05 + 0.85 * H[:, a]) / (d - a + 1)
             rest = rest - Y[:, a]
         return Y
-    if domain == "pyramid":
+    if domain in ("pyramid", "prism"):
         return C.duffy(domain, .05 + .9 * H)
     return 0.9 * (2 * H - 1)
 

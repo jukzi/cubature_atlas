@@ -7,7 +7,7 @@
 | **Role** | `literature` (joins the Literature comparison column on the website) |
 | **Quality** | `PI` (positive weights, all nodes in the closed domain) |
 | **Symmetry** | `full` (D3 / S3 on the triangle) |
-| **Domains** | `triangle/` |
+| **Domains** | `triangle/`, `prism/` |
 
 ## Goal
 
@@ -16,7 +16,7 @@ Reproduces for comparison the fully symmetric positive-interior (`PI`) triangle 
 ## Origin
 
 - **Citation** (Atlas reference `[21]`): F. D. Witherden, P. E. Vincent: *On the identification of symmetric quadrature rules for finite element methods*. Comput. Math. Appl. 69(10) (2015), 1232–1241. DOI: <https://doi.org/10.1016/j.camwa.2015.03.017> (Preprint: <https://arxiv.org/abs/1409.1865>)
-- **Coverage**: `triangle/` degrees 1, 2, and 4 to 20 (19 rules, all fully symmetric).
+- **Coverage**: `triangle/` degrees 1, 2, and 4 to 20 (19 rules, all fully symmetric); `prism/` degrees 1 to 10 (10 rules, electronic supplementary material of the paper, CC BY 4.0, imported by `code/import_wv_supplement_prism.py`).
 - **Source data**: Nodes and weights as published (15 digits), mapped to the Atlas reference triangle `(0, 0), (1, 0), (0, 1)` with weights summing to `1/2`.
 
 ## Importing and Verification

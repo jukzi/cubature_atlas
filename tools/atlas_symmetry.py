@@ -3,14 +3,19 @@ import itertools
 from itertools import product
 import numpy as np
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3}
 SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball"}
 
 def domain_maps(dom):
     """Symmetry maps of the domain: signed permutation matrices (box domains) or vertex permutations (simplex)."""
     d = DIM[dom]
     maps = []
-    if dom in SIGNED:
+    if dom == "prism":
+        # (permutation of the three triangle vertices, sign of z)
+        for p in itertools.permutations(range(3)):
+            for sz in (1, -1):
+                maps.append((p, sz))
+    elif dom in SIGNED:
         for p in itertools.permutations(range(d)):
             for s in product([1.0, -1.0], repeat=d):
                 if dom == "pyramid" and (p[2] != 2 or s[2] != 1):
@@ -26,6 +31,10 @@ def domain_maps(dom):
 
 
 def map_nodes(dom, g, x):
+    if dom == "prism":
+        p, sz = g
+        b = np.hstack([1.0 - x[:, :2].sum(axis=1, keepdims=True), x[:, :2]])
+        return np.hstack([b[:, list(p)][:, 1:], sz * x[:, 2:3]])
     if dom in SIGNED:
         return x @ g.T
     b = np.hstack([1.0 - x.sum(axis=1, keepdims=True), x])
@@ -72,6 +81,8 @@ def group_name(dom, h):
         if n == 4:
             return "C4" if 4 in orders else "V4"
         return {24: "S4", 12: "A4", 8: "D4", 6: "S3", 3: "C3", 2: "C2"}.get(n, "G%d" % n)
+    if dom == "prism":
+        return prism_schoenflies(h)
     d = DIM[dom]
     inv = any(np.allclose(m, -np.eye(d)) for m in h)
     proper = [m for m in h if np.linalg.det(m) > 0]
@@ -120,6 +131,27 @@ def group_name(dom, h):
     return "G%d" % n
 
 
+def prism_schoenflies(h):
+    """Schoenflies symbol of a subgroup h of D3h (elements: vertex permutation, sign of z)."""
+    n = len(h)
+    if n == 12:
+        return "D3h"
+    if n == 6:
+        if all(sz == 1 for p, sz in h):
+            return "C3v"
+        if all(perm_sign(p) == 1 for p, sz in h):
+            return "C3h"
+        return "D3"
+    if n == 4:
+        return "C2v"
+    if n == 3:
+        return "C3"
+    if n == 2:
+        p, sz = [g for g in h if g != ((0, 1, 2), 1)][0]
+        return "C2" if perm_sign(p) == -1 and sz == -1 else "Cs"
+    return "C1" if n == 1 else "G%d" % n
+
+
 def perm_sign(p):
     """+1 for an even permutation, -1 for an odd one."""
     seen, sign = set(), 1
@@ -148,6 +180,8 @@ SYMMETRY_KEYS = {
     "cube": {"full": (48, "Oh"), "demi": (24, "Td"), "chiral": (6, "S6"), "central": (2, "Ci"),
              "mirror": (2, "Cs"), "axis_mirror": (2, "Cs"), "d3d": (12, "D3d"), "none": (1, "C1")},
     "triangle": {"full": (6, "D3"), "chiral": (3, "C3"), "mirror": (2, "D1"), "none": (1, "C1")},
+    "prism": {"full": (12, "D3h"), "c3h": (6, "C3h"), "c3v": (6, "C3v"), "d3": (6, "D3"), "c2v": (4, "C2v"),
+              "c3": (3, "C3"), "mirror_h": (2, "Cs"), "mirror_v": (2, "Cs"), "c2": (2, "C2"), "none": (1, "C1")},
     "tetra": {"full": (24, "Td"), "chiral": (12, "T"), "c3v": (6, "C3v"), "c3": (3, "C3"), "s4": (4, "S4"),
               "d2": (4, "D2"), "c2v": (4, "C2v"), "d2d": (8, "D2d"), "mirror": (2, "Cs"), "c2": (2, "C2"),
               "none": (1, "C1")},
@@ -178,6 +212,11 @@ def symmetry_key(dom, h):
         return "none"
     if n == full:
         return "full"
+    if dom == "prism":
+        sym = prism_schoenflies(h)
+        if sym == "Cs":
+            return "mirror_h" if h[-1][1] == -1 or any(g[1] == -1 for g in h) else "mirror_v"
+        return sym.lower()
     sym = schoenflies(dom, h)
     if dom == "square":
         swap = [m for m in h if abs(m[0, 1]) > 0.5]

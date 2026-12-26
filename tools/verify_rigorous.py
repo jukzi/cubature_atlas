@@ -67,9 +67,9 @@ import pyramid
 from rule_io import unpack_rule, content_sha, smallest_first
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3}
-VOL = {"interval": Fraction(2), "triangle": Fraction(1, 2), "square": Fraction(4), "tetra": Fraction(1, 6), "cube": Fraction(8), "pyramid": Fraction(4, 3)}
-LEGENDRE = {"interval", "square", "cube", "pyramid"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "prism": 3}
+VOL = {"interval": Fraction(2), "triangle": Fraction(1, 2), "square": Fraction(4), "tetra": Fraction(1, 6), "cube": Fraction(8), "pyramid": Fraction(4, 3), "prism": Fraction(1)}
+LEGENDRE = {"interval", "square", "cube", "pyramid", "prism"}
 RES_TOL = 1e-11
 INSIDE_TOL = 1e-12  # numerical tolerance for the node location of the stored rule (same as tools/build_atlas.py)
 U = 2.0 ** -53
@@ -1253,10 +1253,31 @@ def exact_integrals(dom, idx):
     return _int_cache[key]
 
 
+@lru_cache(maxsize=None)
+def _legendre_terms(k):
+    """(power, coefficient) pairs of the ordinary Legendre polynomial P_k."""
+    return [(k - 2 * j, Fraction((-1) ** j * math.comb(k, j) * math.comb(2 * k - 2 * j, k), 2 ** k))
+            for j in range(k // 2 + 1)]
+
+
+def prism_legendre_integral(i, j, k):
+    """Integral of P_i(x) P_j(y) P_k(z) over the prism (triangle (0,0),(1,0),(0,1)) x [-1,1] (fractions).
+    The z factor integrates to 2 for k = 0 and to 0 otherwise; x^a y^b integrates to a! b! / (a + b + 2)! over the triangle."""
+    if k:
+        return Fraction(0)
+    total = Fraction(0)
+    for a, ca in _legendre_terms(i):
+        for b, cb in _legendre_terms(j):
+            total += ca * cb * Fraction(math.factorial(a) * math.factorial(b), math.factorial(a + b + 2))
+    return 2 * total
+
+
 def _exact_integrals(dom, idx):
     d = DIM[dom]
     if dom == "pyramid":
         return [pyramid.legendre_integral(*a) for a in idx]
+    if dom == "prism":
+        return [prism_legendre_integral(*a) for a in idx]
     if dom in LEGENDRE:
         return [Fraction(2 ** d) if sum(a) == 0 else Fraction(0) for a in idx]
     n = max(sum(a) for a in idx)
@@ -1400,7 +1421,10 @@ def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
         cc = []
         for c in range(d):
             v = X[p][c]
-            fixed = (dom in LEGENDRE and abs(v) == 1.0) or (dom not in LEGENDRE and v == 0.0)
+            if dom == "prism":
+                fixed = c == 2 and abs(v) == 1.0
+            else:
+                fixed = (dom in LEGENDRE and abs(v) == 1.0) or (dom not in LEGENDRE and v == 0.0)
             if fixed:
                 ci.append(-1)
                 cs.append(1.0)
@@ -1414,7 +1438,7 @@ def full_param(dom, n, X, W, Xq=None, zero_tol=0.0):
         csgn.append(cs)
         cconst.append(cc)
     par = Param(dom, "full", u0, widx, cidx, csgn, cconst, full_indices(d, n))
-    if (dom not in LEGENDRE or dom == "pyramid") and Xq is not None:
+    if (dom not in LEGENDRE or dom == "pyramid") and dom != "prism" and Xq is not None:
         drop = []
         for p in range(len(W)):
             if dom == "pyramid":
@@ -1904,7 +1928,7 @@ def float_residual(par, n, u):
         for c in range(d):
             B = B * tabs[c][A[:, c]]
         ex = np.array([float(2 ** d) if sum(a) == 0 else 0.0 for a in par.idx])
-        if par.dom == "pyramid":
+        if par.dom in ("pyramid", "prism"):
             ex = np.array(exact_integrals(par.dom, par.idx), dtype=float)
         F = B @ w0 - ex
     else:
@@ -3480,6 +3504,8 @@ def stored_check(dom, n, Xq, Wq):
     d = DIM[dom]
     if dom == "pyramid":
         marg = min(pyramid.margin(*p) for p in Xq)
+    elif dom == "prism":
+        marg = min(min(p[0], p[1], 1 - p[0] - p[1], 1 - abs(p[2])) for p in Xq)
     elif dom in LEGENDRE:
         marg = min(1 - abs(v) for p in Xq for v in p)
     else:
@@ -3517,7 +3543,9 @@ def stored_check(dom, n, Xq, Wq):
 def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
     """Existence proof: symmetry-reduced if the rule has symmetries, otherwise in all unknowns."""
     cands = []
-    if dom in LEGENDRE:
+    if dom == "prism":
+        sp = None      # no symmetry reduction on the prism: all weights and coordinates are unknowns
+    elif dom in LEGENDRE:
         sp = sym_param(dom, n, X, W, zero_tol=zero_tol)
     else:
         sp = simplex_sym_param(dom, n, X, W, Xq, zero_tol=zero_tol)
