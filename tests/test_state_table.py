@@ -14,11 +14,11 @@ from state_table import load_rules, state_rows
 class StateTableTests(unittest.TestCase):
     def test_missing_cells_are_listed_in_each_domain(self):
         rows = state_rows({}, min_degree=29)
-        self.assertEqual(len(rows), 14)
+        self.assertEqual(len(rows), 16)
         self.assertEqual(
             [(row[0], row[1]) for row in rows],
             [(domain, degree) for domain in sorted(
-                ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere")
+                ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball")
             ) for degree in (29, 30)],
         )
         self.assertEqual(rows[-1][0:2], ["triangle", 30])

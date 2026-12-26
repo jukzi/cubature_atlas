@@ -3689,6 +3689,12 @@ def check_rule(path):
         out["stored"], out["exist"] = verify_sphere.check(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
+    if dom == "ball":
+        # spherical product rules of the unit ball have their own proof (tools/ball_proof.py)
+        import ball_proof
+        out["stored"], out["exist"] = ball_proof.check(n, Xq, Wq)
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     if r.get("family") == "newton_cotes" and dom == "interval":
         out["stored"], out["exist"] = newton_cotes_proof(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)

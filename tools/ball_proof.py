@@ -1,0 +1,351 @@
+"""Interval proof of spherical product rules on the unit ball (domain "ball").
+
+The rules of the families of this domain are products  x_ji = rho_j u_i,  w_ji = omega_j v_i  of
+  * a radial Gauss-Jacobi rule with m nodes (weight r^2 on [0, 1]; in t = r^2 the weight t^(1/2), exact for the polynomials
+    t^k, k < 2m, that is for r^k, k < 4m, even k) and
+  * a rule (u_i, v_i) on the unit sphere S^2 of the degree n of the rule (Lebedev, Gauss in z with equally spaced azimuth, ...).
+Such a rule is exact for the total degree n: a polynomial of the degree k <= n is a sum of r^(k-2s) Y_l(u) terms, a term with
+l > 0 vanishes under the exact sphere rule (l <= k <= n), a term with l = 0 has an even power r^k', k' <= n, which the radial
+rule integrates exactly as soon as floor(n/2) <= 2m - 1.
+
+What the proof has to show is that the stored double precision numbers are those of such an exact rule up to a tiny distance:
+  * the m radial nodes t_j = rho_j^2 are the zeros of the Jacobi polynomial P_m^(1/2,0) in y = 1 - 2t.  The exact rational
+    evaluation of the three-term recurrence shows a sign change in a bracket around every stored node (the polynomial has m
+    zeros), the weights are omega = 1 / (2 (1 - y^2) P'(y)^2) with an enclosure of P' from the Szego bound of its derivative
+    (the same argument as tools/gauss_proof.py);
+  * the sphere part (u_i, v_i) is proved by tools/verify_sphere.py (Krawczyk test on the spherical harmonics);
+  * the stored nodes and weights are compared with the products of the proved parts (largest deviation of every node and
+    weight).
+Result: an exact rule of the same structure (positive weights, all nodes inside the ball) within the distance dist of the
+stored numbers and a bound of the residual of the stored numbers for all monomials (|x^a| <= 1, |grad x^a| <= n on the ball).
+"""
+import math
+from fractions import Fraction
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+from gauss_proof import bracket, jacobi, f_lo, f_hi, sgn
+
+VOLUME = 4.0 * math.pi / 3.0
+RES_TOL = 1e-11
+INSIDE_TOL = 1e-12
+INF = float("inf")
+HALF = Fraction(1, 2)
+
+
+def radial_count(n):
+    """Smallest number of radial Gauss-Jacobi nodes for the degree n: 2m - 1 >= floor(n / 2)."""
+    return (n // 2 + 2) // 2
+
+
+def table(m, guesses):
+    """Enclosures (lo, hi) of the nodes y and the weights omega of the m-point radial rule (weight (1 - y)^(1/2) in y = 1 - 2t)."""
+    a = HALF
+    brackets = [bracket(m, a, g) for g in guesses]
+    for i in range(m):
+        lo, hi = brackets[i]
+        if not (-1 < lo <= hi < 1) or (i and not brackets[i - 1][1] < lo):
+            raise ArithmeticError("brackets are not ordered inside (-1, 1)")
+    bound = Fraction(0)
+    if m >= 2:
+        comb = Fraction(1)
+        for i in range(1, m - 1):          # C(m + a, m - 2) = prod_{i=1}^{m-2} (a + 2 + i) / i
+            comb *= (a + 2 + i) / i
+        bound = (m + a + 2) / 2 * comb
+    weights = []
+    for lo, hi in brackets:
+        mid = (lo + hi) / 2
+        hw = (hi - lo) / 2
+        q = jacobi(m - 1, a + 1, 1, mid) if m > 1 else Fraction(1)
+        qlo, qhi = q - hw * bound, q + hw * bound
+        if qlo <= 0 <= qhi:
+            raise ArithmeticError("derivative enclosure contains zero")
+        f = (m + a + 1) / 2
+        dlo, dhi = f * min(abs(qlo), abs(qhi)), f * max(abs(qlo), abs(qhi))
+        y2hi = max(lo * lo, hi * hi)
+        y2lo = 0 if lo <= 0 <= hi else min(lo * lo, hi * hi)
+        weights.append((1 / (2 * (1 - y2lo) * dhi * dhi), 1 / (2 * (1 - y2hi) * dlo * dlo)))
+    return brackets, weights
+
+
+def shells(X):
+    """Radii of the shells of the nodes: sorted distinct radii (gaps > 1e-9) and the shell index of every node."""
+    r = np.sqrt((X * X).sum(1))
+    order = np.argsort(r)
+    shell = np.zeros(len(r), dtype=int)
+    k = 0
+    for a, b in zip(order[:-1], order[1:]):
+        if r[b] - r[a] > 1e-9:
+            k += 1
+        shell[b] = k
+    radii = np.array([r[shell == s].mean() for s in range(k + 1)])
+    return r, shell, radii
+
+
+def ball_product_proof(n, Xq, Wq):
+    """(stored, exist) in the form of tools/verify_rigorous.py for a spherical product rule on the unit ball."""
+    import verify_sphere
+    X = np.array([[float(v) for v in p] for p in Xq])
+    W = np.array([float(v) for v in Wq])
+    N = len(W)
+    marg = 1.0 - math.sqrt(float(max(sum(v * v for v in p) for p in Xq)))
+    minw = min(Wq)
+    quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
+    base = dict(margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
+    bad = lambda why: (dict(res_bound=INF, res_ok=False, **base), dict(proved=False, mode="ball-product", reason=why))
+
+    r, shell, radii = shells(X)
+    m = len(radii)
+    if m != radial_count(n) or N % m or radii[0] < 1e-9:
+        return bad("not a spherical product rule: %d shells, %d nodes, degree %d" % (m, N, n))
+    S = N // m
+    # exact radial rule around the stored shells
+    T = 1.0 - 2.0 * radii ** 2
+    try:
+        brackets, enc = table(m, T[::-1])        # y decreases with the radius: ascending order of the zeros
+    except ArithmeticError as e:
+        return bad("radial rule: %s" % e)
+    brackets, enc = brackets[::-1], enc[::-1]    # now in the order of the shells (ascending radius)
+    tlo = [(1 - hi) / 2 for lo, hi in brackets]
+    thi = [(1 - lo) / 2 for lo, hi in brackets]
+    rho_lo = np.array([float(np.nextafter(math.sqrt(float(t)), -INF)) for t in tlo])
+    rho_hi = np.array([float(np.nextafter(math.sqrt(float(t)), INF)) for t in thi])
+    rho_lo = np.nextafter(rho_lo, -INF)
+    rho_hi = np.nextafter(rho_hi, INF)
+    rho = (rho_lo + rho_hi) / 2
+    drho = (rho_hi - rho_lo) / 2 * (1 + 1e-12) + 1e-300
+    om_lo = np.array([f_lo(w[0]) for w in enc])
+    om_hi = np.array([f_hi(w[1]) for w in enc])
+    om = (om_lo + om_hi) / 2
+    dom = (om_hi - om_lo) / 2 * (1 + 1e-12) + 1e-300
+    if np.any(np.abs(rho - radii) > 1e-9):
+        return bad("the shells are not the radial Gauss-Jacobi nodes")
+    # directions: the outermost shell
+    last = np.where(shell == m - 1)[0]
+    U = X[last] / r[last][:, None]
+    tree = cKDTree(U)
+    idx = np.empty(N, dtype=int)
+    dist_u, nearest = tree.query(X / r[:, None])
+    idx[:] = nearest
+    seen = np.zeros((m, S), dtype=bool)
+    for k in range(N):
+        if dist_u[k] > 1e-9 or seen[shell[k], idx[k]]:
+            return bad("the shells do not carry the same directions")
+        seen[shell[k], idx[k]] = True
+    # sphere weights v_i from the stored weights
+    v = np.zeros(S)
+    for k in range(N):
+        v[idx[k]] += W[k] / om[shell[k]]
+    v /= m
+    mis_x = 0.0
+    mis_w = 0.0
+    for k in range(N):
+        d = X[k] - rho[shell[k]] * U[idx[k]]
+        mis_x = max(mis_x, float(np.sqrt((d * d).sum())))
+        mis_w = max(mis_w, abs(W[k] - om[shell[k]] * v[idx[k]]))
+    mis_x = mis_x * (1 + 1e-9) + 1e-16
+    mis_w = mis_w * (1 + 1e-9) + 1e-300
+    # sphere part
+    Uq = [[Fraction(float(c)) for c in u] for u in U]
+    Vq = [Fraction(float(c)) for c in v]
+    st_s, ex_s = verify_sphere.check(n, Uq, Vq)
+    if not (ex_s.get("proved") and st_s.get("res_ok")):
+        return bad("sphere part: %s" % ex_s.get("reason", "not proved"))
+    du = ex_s["dist"]
+    dx = mis_x + float(drho.max()) + du
+    vmax = float(v.max())
+    dw = mis_w + float(dom.max()) * (vmax + du) + float(om.max()) * du
+    pos = bool(om_lo.min() > 0 and ex_s.get("pos"))
+    dist = max(dx, dw) * (1 + 1e-9)
+    # Residual of the stored numbers for all monomials x^a = r^k u^a: the product rule (rho_j, omega_j) x (u_i, v_i) of the
+    # stored parts has the error  A_k * (sum_i v_i u^a) + 1 / (k + 3) * B_a  with the error A_k of the radial rule (zero for the
+    # exact Gauss rule, so only the enclosure widths count) and the error B_a of the sphere rule (res_bound of verify_sphere,
+    # relative to 4 pi); the deviation of the stored numbers from this product adds sum |dw| + n V max |dx|.
+    radial = float(np.sum(dom + om * n * drho))
+    res = (3.0 * radial + st_s["res_bound"] + (N * mis_w + n * VOLUME * mis_x) / VOLUME) * (1 + 1e-9)
+    stored = dict(res_bound=float(np.nextafter(res, INF)), res_ok=bool(res <= RES_TOL), **base)
+    exist = dict(proved=True, mode="ball-product", dist=float(np.nextafter(dist, INF)), pos=pos, neg=False, inside=True,
+                 outside=False, shells=m, directions=S, weights_proved="P" if pos else "?",
+                 quality_proved="PI" if pos else "?I")
+    if marg < -INSIDE_TOL:
+        exist["quality_proved"] = exist["weights_proved"] + "O"
+    return stored, exist
+
+
+def moments(n):
+    """Exponents a of the monomials of degree <= n and the exact integrals m_a = (integral of x^a over the ball) / volume."""
+    def df(k):
+        r = 1
+        while k > 1:
+            r *= k
+            k -= 2
+        return r
+    out = []
+    for i in range(n + 1):
+        for j in range(n + 1 - i):
+            for k in range(n + 1 - i - j):
+                if i % 2 or j % 2 or k % 2:
+                    m = Fraction(0)
+                else:
+                    deg = i + j + k
+                    m = Fraction(3 * df(i - 1) * df(j - 1) * df(k - 1), (deg + 3) * df(deg + 1))
+                out.append(((i, j, k), m))
+    return out
+
+
+MAX_GENERIC = 400
+
+
+def sign_orbits(Xq, Wq):
+    """Orbits of the stored nodes under the eight sign changes of the coordinates: list of (|x| as Fractions, weight, size)."""
+    X = np.array([[float(v) for v in p] for p in Xq])
+    W = np.array([float(w) for w in Wq])
+    used = np.zeros(len(W), dtype=bool)
+    tree = cKDTree(X)
+    orbits = []
+    for i in range(len(W)):
+        if used[i]:
+            continue
+        mask = X[i] != 0.0
+        size = 2 ** int(mask.sum())
+        members = set()
+        for s in range(size):
+            q = X[i].copy()
+            t = s
+            for c in range(3):
+                if mask[c]:
+                    if t % 2:
+                        q[c] = -q[c]
+                    t //= 2
+            d, j = tree.query(q)
+            if d > 1e-9 or used[j] or j in members:
+                return None
+            members.add(j)
+        if max(abs(W[j] - W[i]) for j in members) > 1e-12 * abs(W[i]):
+            return None
+        for j in members:
+            used[j] = True
+        orbits.append(([abs(v) for v in Xq[i]], Wq[i], size))
+    return orbits
+
+
+def ball_generic_proof(n, Xq, Wq):
+    """(stored, exist) for a rule that is invariant under the sign changes of the coordinates: Krawczyk test on the moment
+    equations with mpmath intervals.  Only the monomials with even exponents are equations (the others vanish for every
+    rule with this symmetry, their integrals are zero).  Unknowns are the weight and the nonzero coordinates of every orbit
+    representative; the system is made square by the affine subspace u = u0 + A v with A the pseudo-inverse of the Jacobian
+    at the stored numbers."""
+    import mpmath
+    from mpmath import iv, mp
+    mp.dps = 60
+    iv.dps = 60
+    marg = 1.0 - math.sqrt(float(max(sum(v * v for v in p) for p in Xq)))
+    minw = min(Wq)
+    quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
+    base = dict(margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
+    bad = lambda why: (dict(res_bound=INF, res_ok=False, **base), dict(proved=False, mode="ball-generic", reason=why))
+    if len(Wq) > MAX_GENERIC:
+        return bad("too many nodes for the generic proof (%d)" % len(Wq))
+    orbits = sign_orbits(Xq, Wq)
+    if orbits is None:
+        return bad("the rule is not invariant under the sign changes of the coordinates")
+    R = len(orbits)
+    mons = [(a, m) for a, m in moments(n) if not (a[0] % 2 or a[1] % 2 or a[2] % 2)]
+    E = [a for a, _ in mons]
+    Mv = [iv.mpf(m.numerator) / m.denominator for _, m in mons]
+    K = len(E)
+    vol = 4 * iv.pi / 3
+    X0 = [[iv.mpf(v.numerator) / v.denominator for v in o[0]] for o in orbits]
+    w0 = [iv.mpf(o[1].numerator) / o[1].denominator / vol for o in orbits]
+    sizes = [o[2] for o in orbits]
+    free = [[c for c in range(3) if orbits[r][0][c] != 0] for r in range(R)]
+    col = {}
+    M = 0
+    for r in range(R):
+        col[(r, "w")] = M
+        M += 1
+        for c in free[r]:
+            col[(r, c)] = M
+            M += 1
+
+    def powers(x, kmax):
+        out = [iv.mpf(1)]
+        for _ in range(kmax):
+            out.append(out[-1] * x)
+        return out
+
+    def evaluate(X, w):
+        F = [-Mv[t] for t in range(K)]
+        J = [[iv.mpf(0)] * M for _ in range(K)]
+        for r in range(R):
+            P = [powers(X[r][c], n) for c in range(3)]
+            for t, (a, b, c) in enumerate(E):
+                mono = P[0][a] * P[1][b] * P[2][c]
+                F[t] += sizes[r] * w[r] * mono
+                J[t][col[(r, "w")]] = sizes[r] * mono
+                for cc, ex in zip(range(3), (a, b, c)):
+                    if cc in free[r] and ex:
+                        e = [a, b, c]
+                        e[cc] -= 1
+                        J[t][col[(r, cc)]] = sizes[r] * w[r] * ex * P[0][e[0]] * P[1][e[1]] * P[2][e[2]]
+        return F, J
+
+    F0, J0 = evaluate(X0, w0)
+    res0 = max(abs(f).b for f in F0)
+    stored = dict(res_bound=float(res0) * (1 + 1e-12), res_ok=bool(res0 <= RES_TOL), **base)
+    if not stored["res_ok"]:
+        return stored, dict(proved=False, mode="ball-generic", reason="residual of the stored numbers too large")
+    if M < K:
+        return stored, dict(proved=False, mode="ball-generic", reason="%d equations but only %d unknowns" % (K, M))
+    Jm = mpmath.matrix([[mp.mpf(J0[t][c].mid) for c in range(M)] for t in range(K)])
+    G = Jm * Jm.T
+    try:
+        A = Jm.T * (G ** -1)
+        Cm = (Jm * A) ** -1
+    except ZeroDivisionError:
+        return stored, dict(proved=False, mode="ball-generic", reason="the Jacobian does not have full row rank")
+    Aiv = [[iv.mpf(mp.mpf(A[r, c])) for c in range(K)] for r in range(M)]
+    Civ = [[iv.mpf(mp.mpf(Cm[r, c])) for c in range(K)] for r in range(K)]
+    CF = [sum((Civ[r][c] * F0[c] for c in range(K)), iv.mpf(0)) for r in range(K)]
+    rho = max(abs(v).b for v in CF) * 4 + mpmath.mpf(10) ** -40
+    for _ in range(40):
+        V = [iv.mpf([-rho, rho]) for _ in range(K)]
+        u = [sum((Aiv[r][c] * V[c] for c in range(K)), iv.mpf(0)) for r in range(M)]
+        Xb = [[X0[r][c] + (u[col[(r, c)]] if c in free[r] else 0) for c in range(3)] for r in range(R)]
+        wb = [w0[r] + u[col[(r, "w")]] for r in range(R)]
+        _, Jb = evaluate(Xb, wb)
+        JA = [[sum((Jb[r][t] * Aiv[t][c] for t in range(M)), iv.mpf(0)) for c in range(K)] for r in range(K)]
+        CJA = [[sum((Civ[r][t] * JA[t][c] for t in range(K)), iv.mpf(0)) for c in range(K)] for r in range(K)]
+        ok = True
+        for r in range(K):
+            val = -CF[r]
+            for c in range(K):
+                val += ((1 if r == c else 0) - CJA[r][c]) * V[c]
+            if not (val.a > -rho and val.b < rho):
+                ok = False
+                break
+        if ok:
+            dx = max([float(abs(u[col[(r, c)]]).b) for r in range(R) for c in free[r]] + [0.0])
+            dw = max(float((abs(u[col[(r, "w")]]) * vol).b) for r in range(R))
+            pos = all((w0[r] + u[col[(r, "w")]]).a > 0 for r in range(R))
+            dist = max(dx, dw) * (1 + 1e-9)
+            exist = dict(proved=True, mode="ball-generic", dist=float(dist), pos=bool(pos), neg=False, inside=True,
+                         outside=False, orbits=R, weights_proved="P" if pos else "?",
+                         quality_proved=("P" if pos else "?") + ("I" if marg >= -INSIDE_TOL else "O"))
+            return stored, exist
+        rho *= 4
+        if rho > mpmath.mpf(10) ** -3:
+            break
+    return stored, dict(proved=False, mode="ball-generic", reason="Krawczyk test failed")
+
+
+def check(n, Xq, Wq):
+    """Entry point of tools/verify_rigorous.py."""
+    import verify_rigorous
+    import verify_sphere
+    verify_sphere.bind(verify_rigorous)
+    stored, exist = ball_product_proof(n, Xq, Wq)
+    if not exist.get("proved") and len(Wq) <= MAX_GENERIC:
+        return ball_generic_proof(n, Xq, Wq)
+    return stored, exist

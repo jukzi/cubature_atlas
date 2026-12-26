@@ -1,0 +1,23 @@
+{
+  "id": "lebedev_gauss_jacobi",
+  "tag": "LGJ",
+  "role": "own",
+  "quality": "PI",
+  "name": {
+    "en": "Lebedev × Gauss–Jacobi (ball)",
+    "de": "Lebedev × Gauß–Jacobi (Kugel)"
+  },
+  "short": {
+    "en": "Lebedev–Gauss",
+    "de": "Lebedev–Gauß"
+  },
+  "description": {
+    "en": "Spherical product rules on the unit ball (domain ball, the solid ball of volume 4π/3; the domain sphere is its surface): the Lebedev–Laikov rule of the order n on every sphere r = const, times the radial Gauss–Jacobi rule with the weight r² on [0, 1] with floor((floor(n/2) + 2)/2) nodes (the Gauss rule with the weight t^(1/2) in t = r²). The product is exact for the total degree n, has positive weights and all nodes strictly inside the ball (the spherical product form of Stroud 1971). These rules are assembled by the atlas from two published building blocks; no table of the finished rules exists in the literature. The Lebedev–Laikov nodes and weights are taken unchanged from SciPy (scipy.integrate.lebedev_rule); the radial rule is computed with 60 digits (code/import_ball_literature.py). The orders 3 to 59 are stored. The proof (tools/ball_proof.py) shows the radial nodes by sign changes of the Jacobi polynomial and takes the sphere part from tools/verify_sphere.py.",
+    "de": "Kugel-Produktregeln auf der Einheitskugel (Gebiet ball, die Vollkugel vom Volumen 4π/3; das Gebiet sphere ist ihre Oberfläche): die Lebedev–Laikov-Regel der Ordnung n auf jeder Kugelschale r = const, mal die radiale Gauß–Jacobi-Regel mit dem Gewicht r² auf [0, 1] mit floor((floor(n/2) + 2)/2) Knoten (die Gauß-Regel mit dem Gewicht t^(1/2) in t = r²). Das Produkt ist exakt für den Gesamtgrad n, hat positive Gewichte und alle Knoten streng im Inneren der Kugel (die Kugel-Produktform nach Stroud 1971). Diese Regeln setzt der Atlas aus zwei veröffentlichten Bausteinen zusammen; eine Tabelle der fertigen Regeln steht in keiner Quelle. Die Lebedev–Laikov-Knoten und -Gewichte stammen unverändert aus SciPy (scipy.integrate.lebedev_rule); die radiale Regel wird mit 60 Stellen berechnet (code/import_ball_literature.py). Gespeichert sind die Ordnungen 3 bis 59. Der Beweis (tools/ball_proof.py) zeigt die radialen Knoten durch Vorzeichenwechsel des Jacobi-Polynoms und übernimmt den Sphärenteil von tools/verify_sphere.py."
+  },
+  "references": [
+    2,
+    40
+  ],
+  "author": "Lebedev–Laikov, Gauss–Jacobi (product assembled by the atlas)"
+}
