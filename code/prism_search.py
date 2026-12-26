@@ -78,12 +78,16 @@ def solve(n, N, offset, max_nfev=300, init=None):
     return X, W, float(np.abs(C.residual(B, X, W)).max())
 
 
-def solve_z2(n, N, offset, max_nfev=300):
+def solve_z2(n, N, offset, max_nfev=300, init=None):
     """Same search with the mirror symmetry z -> -z: P = N // 2 mirrored pairs (u, v, t), x = u (1 - v), y = v, z = +-t,
     and N % 2 nodes on the plane z = 0 (parameters u, v).  Unknowns per pair: 3 + weight."""
     B = C.Basis("prism", n)
     P, S = N // 2, N % 2
+    if init is not None:
+        P, S = len(init[0]), len(init[2])
+        N = 2 * P + S
     H = 0.05 + 0.9 * halton(P + S, 3, offset)
+    even = np.array([t[-1] % 2 == 0 for t in B.idx])  # the odd moments in z vanish for a mirror symmetric rule
     npar = 4 * P + 3 * S
 
     def expand(x):
@@ -102,13 +106,13 @@ def solve_z2(n, N, offset, max_nfev=300):
 
     def res(x):
         X, W = expand(x)
-        return C.residual(B, X, W)
+        return C.residual(B, X, W)[even]
 
     def jac(x):
         X, W = expand(x)
         pr = x[:3 * P].reshape(P, 3)
         sg = x[4 * P:].reshape(S, 3)
-        J = C.jacobian(B, X, W)
+        J = C.jacobian(B, X, W)[even]
         out = np.zeros((J.shape[0], npar))
         for i in range(P):
             u, v = pr[i, 0], pr[i, 1]
@@ -126,10 +130,13 @@ def solve_z2(n, N, offset, max_nfev=300):
 
     wv = C.VOL["prism"] / N
     x0 = np.r_[H[:P].ravel(), np.full(P, wv), np.c_[H[P:, :2], np.full(S, wv)].ravel()]
+    if init is not None:
+        x0 = np.r_[init[0].ravel(), init[1], init[2].ravel()]
     lo = np.zeros(npar)
     hi = np.r_[np.ones(3 * P + 0), np.full(P, np.inf), np.tile([1, 1, np.inf], S)]
     r = least_squares(res, x0, jac=jac, bounds=(lo, hi), xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=max_nfev)
     X, W = expand(r.x)
+    solve_z2.last = (r.x[:3 * P].reshape(P, 3), r.x[3 * P:4 * P], r.x[4 * P:].reshape(S, 3))
     return X, W, float(np.abs(C.residual(B, X, W)).max())
 
 
