@@ -11,6 +11,8 @@
 | **Domains** | `interval/`, `triangle/`, `square/`, `tetra/`, `cube/` |
 | **References** | `[39]` Worku–Hicken–Zingg (2024), *J. Sci. Comput.* 101(1), article 24 |
 
+The comparison view of the website shows whether a rule meets the criteria of this family (and, in 3D, of `boundary_collocated_recursive`): full symmetry, positive weights, and on every facet the nodes lying on it carry a strictly positive quadrature rule exact to degree `n` (recursive: additionally the nodes on the edges of every face carry a positive rule of the Gauss–Lobatto degree `2*ceil(n/2) - 1` and the vertices are nodes). See `tools/boundary_check.py`.
+
 ## Goal
 
 This family collects fully symmetric positive-interior (`PI`) cubature rules whose boundary nodes coincide with a prescribed exact facet quadrature rule on the boundary of the reference domain.
