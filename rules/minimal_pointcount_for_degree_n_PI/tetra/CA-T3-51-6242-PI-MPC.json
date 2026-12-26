@@ -6,6 +6,7 @@
  "degree": 51,
  "points": 6242,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "chiral",
  "origin": "found",
  "method": "Genuine A4 large-orbit deletion from historical CA-T3-51-6254-PI-MPC: filter the retained tetra_orbit_chain rank candidates to actual deletions saving more than six nodes only, then use its unchanged projected Levenberg-Marquardt, interior refinement and one L2 descent iteration. Accepted orbit 371 of the already reduced N6254 parent (12-node orbit deletion), reducing N by twelve and improving the current N6248 C3 frontier by six. Parent provenance: A4 orbit elimination from CA-T3-51-6266-PI-MPC using the scaled moment Jacobian nullspace with adaptive orbit deletion, projected Levenberg-Marquardt, interior refinement and one L2 descent iteration.",
