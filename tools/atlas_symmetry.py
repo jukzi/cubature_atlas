@@ -3,8 +3,8 @@ import itertools
 from itertools import product
 import numpy as np
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3}
-SIGNED = {"interval", "square", "cube", "pyramid"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3}
+SIGNED = {"interval", "square", "cube", "pyramid", "sphere"}
 
 def domain_maps(dom):
     """Symmetry maps of the domain: signed permutation matrices (box domains) or vertex permutations (simplex)."""
@@ -189,7 +189,7 @@ def symmetry_key(dom, h):
             return "central"
         if sym == "D1":
             return "mirror" if swap else "axis_mirror"
-    if dom == "cube":
+    if dom in ("cube", "sphere"):
         if sym == "Td":
             return "demi"
         if sym == "S6":

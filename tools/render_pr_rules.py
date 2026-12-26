@@ -29,7 +29,7 @@ HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
 DPI = 150
-DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid")
+DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere")
 DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
     "interval": "Interval",
@@ -38,6 +38,7 @@ LABEL = {
     "tetra": "Tetrahedron",
     "cube": "Cube",
     "pyramid": "Pyramid",
+    "sphere": "Sphere",
 }
 DIM = {
     "interval": 1,
@@ -46,6 +47,7 @@ DIM = {
     "tetra": 3,
     "cube": 3,
     "pyramid": 3,
+    "sphere": 3,
 }
 BOX = {"interval", "square", "cube"}
 # Colors match tools/make_readme_figures.py for light and dark GitHub themes.
@@ -96,6 +98,9 @@ def a_simp(lam):
 
 def angle_point(domain, p):
     """Map a physical node p into angle coordinates (matches site_template/index.html trigPt)."""
+    if domain == "sphere":
+        # longitude / pi and latitude / (pi / 2): the sphere as a rectangle [-1, 1]^2
+        return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.asin(max(-1.0, min(1.0, float(p[2])))) / HPI]
     if domain == "pyramid":
         h = 1 - p[2]
         z = (1 + asin1(2*p[2] - 1))/2
@@ -140,6 +145,10 @@ def regular_det(domain):
 
 def trig_weight(domain, p, aw):
     """Cell-averaged Jacobian-scaled weight in angle coordinates (matches site_template/index.html)."""
+    if domain == "sphere":
+        # area element cos(latitude) d lon d lat of the longitude / latitude rectangle
+        cphi = math.sqrt(max(1e-12, 1.0 - float(p[2]) ** 2))
+        return aw / cphi
     if domain == "pyramid":
         h = 1 - p[2]
         if not h:
@@ -207,6 +216,8 @@ def trig_weight(domain, p, aw):
 
 def in_domain(domain, p, tol=1e-12):
     """Return True if the physical node p lies in the closed reference domain."""
+    if domain == "sphere":
+        return abs(math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) - 1.0) <= tol
     if domain == "interval":
         return abs(float(p[0])) <= 1.0 + tol
     if domain == "square":
@@ -255,7 +266,7 @@ def marker_sizes(domain, nodes, weights):
     rel = scaled / mean_w
     if domain == "interval":
         base = max(18.0, min(180.0, 900.0 / max(n, 1) ** 0.75))
-    elif DIM[domain] == 2:
+    elif DIM[domain] == 2 or domain == "sphere":
         base = max(6.0, min(220.0, 2200.0 / max(n, 1) ** 0.82))
     else:
         base = max(4.5, min(160.0, 1600.0 / max(n, 1) ** 0.72))
@@ -295,7 +306,7 @@ def draw_rule(ax, rule, theme):
         pad = 0.08 * span
         ax.set_xlim(float(np.min(all_xy[:, 0])) - pad, float(np.max(all_xy[:, 0])) + pad)
         ax.set_ylim(float(np.min(all_xy[:, 1])) - pad, float(np.max(all_xy[:, 1])) + pad)
-    elif dom == "square":
+    elif dom in ("square", "sphere"):
         ax.add_patch(Rectangle((-1.0, -1.0), 2.0, 2.0, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
         q = transformed
         centroid = np.array([0.0, 0.0])

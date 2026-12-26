@@ -22,6 +22,7 @@ DOMAIN_LABEL = {
     "tetra": "Tetrahedron",
     "cube": "Cube",
     "pyramid": "Pyramid",
+    "sphere": "Sphere",
 }
 SAFE_IMAGE_NAME = re.compile(r"^[A-Za-z0-9._-]+\.png$")
 SAFE_RULE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -132,9 +133,9 @@ def repair_preview_links(dest, sha):
         if not path.exists():
             continue
         html = path.read_text(encoding="utf8")
-        html = re.sub(r'(?:"url"\s*:\s*"|href=")(?:(?:de|ru|zh)/)?rules/([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid)/CA-[A-Za-z0-9-]+)\.html"', lambda m: m.group(0).split("rules/", 1)[0].removesuffix("de/").removesuffix("ru/").removesuffix("zh/") + source + m.group(1) + '.json"', html)
+        html = re.sub(r'(?:"url"\s*:\s*"|href=")(?:(?:de|ru|zh)/)?rules/([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid|sphere)/CA-[A-Za-z0-9-]+)\.html"', lambda m: m.group(0).split("rules/", 1)[0].removesuffix("de/").removesuffix("ru/").removesuffix("zh/") + source + m.group(1) + '.json"', html)
         if name.endswith("rules/index.html"):
-            html = re.sub(r'href="([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid)/CA-[A-Za-z0-9-]+)\.html"', lambda m: 'href="' + source + m.group(1) + '.json"', html)
+            html = re.sub(r'href="([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid|sphere)/CA-[A-Za-z0-9-]+)\.html"', lambda m: 'href="' + source + m.group(1) + '.json"', html)
         html = html.replace(' · <a href="'+ "'+ATLAS.links.zip+'" +'">'+ "'+t('linkZip')+'" +'</a>', '')
         html = html.replace(' · <a href="'+ "'+ATLAS.links.data+'" +'">'+ "'+t('linkData')+'" +'</a>', '')
         path.write_text(html, encoding="utf8")

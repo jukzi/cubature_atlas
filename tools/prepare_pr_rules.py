@@ -84,8 +84,8 @@ def should_minimize(role, domain, quality, family=None):
         return False
     if family == "equal_weights":
         return False
-    if domain == "interval":
-        return False
+    if domain in ("interval", "sphere"):
+        return False        # the nodes of a sphere rule must stay on the sphere, tools/minimize_l2.py has no such constraint
     return quality in ("PI", "PO")
 
 
