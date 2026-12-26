@@ -1,0 +1,22 @@
+{
+ "id": "CA-B3-02-6-PI-SYM",
+ "family": "fully_symmetric",
+ "domain": "ball",
+ "dimension": 3,
+ "degree": 2,
+ "points": 6,
+ "quality": "PI",
+ "status": "proven",
+ "origin": "found",
+ "symmetry": "full",
+ "method": "Orbit removal from the Lebedev x Gauss-Jacobi product rule of the same or next degree, octahedral symmetry, Levenberg-Marquardt on the invariant moments (code/ball_symmetric_search.py).",
+ "reproduce": {"script": "code/ball_symmetric_search.py", "seed": null, "command": "python code/ball_symmetric_search.py --degree 2 --out DIR"},
+ "nodes": [
+  [-0.7745966692414834, 0.0, 0.0, 0.6981317007977317],
+  [0.0, -0.7745966692414834, 0.0, 0.6981317007977317],
+  [0.0, 0.0, -0.7745966692414834, 0.6981317007977317],
+  [0.0, 0.0, 0.7745966692414834, 0.6981317007977317],
+  [0.0, 0.7745966692414834, 0.0, 0.6981317007977317],
+  [0.7745966692414834, 0.0, 0.0, 0.6981317007977317]
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-08-56-PI-SYM",
+ "file": "../../../mnt/project-files/analysen/kugel/regeln/fully_symmetric/ball/CA-B3-08-56-PI-SYM.json",
+ "domain": "ball",
+ "degree": 8,
+ "points": 56,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "982ea299dadfd325",
+ "stored": {
+  "res_bound": 1.2046840094026975e-16,
+  "res_ok": true,
+  "margin_exact": 0.05461808562674697,
+  "minw_exact": 0.04607910702763992,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 1.851788546098033e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 16,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.1,
+ "ok_stored": true,
+ "ok_exist": true
+}

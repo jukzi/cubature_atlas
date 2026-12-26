@@ -1,0 +1,33 @@
+{
+ "id": "CA-B3-07-64-PI-ST",
+ "file": "rules/stroud_1971/ball/CA-B3-07-64-PI-ST.json",
+ "domain": "ball",
+ "degree": 7,
+ "points": 64,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "cc66798e4c631cef",
+ "stored": {
+  "res_bound": 3.674016808132e-15,
+  "res_ok": true,
+  "margin_exact": 0.09382015406133604,
+  "minw_exact": 0.037914781700296565,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-product",
+  "dist": 1.1912594785183986e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "shells": 2,
+  "directions": 32,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
