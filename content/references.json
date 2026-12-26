@@ -90,6 +90,12 @@
     "u": "https://doi.org/10.1016/S0377-0427(99)00229-0"
   },
   {
+    "n": 40,
+    "y": "1999",
+    "t": "V. I. Lebedev, D. N. Laikov: A quadrature formula for the sphere of the 131st algebraic order of accuracy. Doklady Mathematics 59(3) (1999) 477–481.",
+    "u": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.lebedev_rule.html"
+  },
+  {
     "n": 13,
     "y": "2003",
     "t": "S. Wandzura, H. Xiao: Symmetric quadrature rules on a triangle. Computers & Mathematics with Applications 45(12) (2003), 1829–1840.",
@@ -154,6 +160,12 @@
     "y": "2016",
     "t": "S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. Journal of Computational and Applied Mathematics 294 (2016), 39–48 (arXiv:1411.5631).",
     "u": "https://doi.org/10.1016/j.cam.2015.08.001"
+  },
+  {
+    "n": 41,
+    "y": "2018",
+    "t": "R. S. Womersley: Efficient spherical designs with good geometric properties. In: Contemporary Computational Mathematics – A Celebration of the 80th Birthday of Ian Sloan, Springer (2018) 1243–1285.",
+    "u": "https://doi.org/10.1007/978-3-319-72456-0_57"
   },
   {
     "n": 22,

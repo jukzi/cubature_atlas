@@ -123,6 +123,12 @@ Compilation of known rules; cited in the documentation.
 
 > No abstract available
 
+### V. I. Lebedev, D. N. Laikov: A quadrature formula for the sphere of the 131st algebraic order of accuracy. Doklady Mathematics 59(3) (1999) 477–481. <https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.lebedev_rule.html>
+
+Source of the family `lebedev_laikov_1999` (domain sphere, i.e. the surface S² of the ball): the rules of orders 3 to 131 with positive weights are stored unchanged (`code/import_sphere_literature.py`) and credited in the column N_Lit.
+
+Summary in our own words: octahedrally symmetric quadrature formulas on the unit sphere with positive weights, tabulated up to algebraic order 131.
+
 ### R. Cools: An encyclopaedia of cubature formulas. J. Complexity 19 (2003) 445–453. <https://doi.org/10.1016/S0885-064X(03)00011-6>
 
 The online database at KU Leuven (https://nines.cs.kuleuven.be/ecf/) asks to cite this article together with the two compilations above; cited in the documentation.
@@ -208,6 +214,12 @@ Summary in our own words, the publisher's abstract is not reproduced: the paper 
 Used in `site_template/index.html`: the LegendrePhase scale in Figure 1 uses the centered continuous phase of the Legendre functions of the first and second kinds, normalized by $N+1/2$. Consecutive Gauss–Legendre nodes are separated by exactly $\pi/(N+1/2)$ in this coordinate. The atlas evaluates the phase by recurrence and sign variations. On simplex edges the composition with the affine coordinate $x=2\lambda_i-1$, where $\lambda_i$ is the barycentric coordinate of the positive endpoint, is an illustrative reference scale, not a result about multidimensional cubature nodes. The phase is not used by the search solver.
 
 Summary in our own words: the authors represent a complex Legendre solution using an oscillatory factor and an integral of nonoscillatory functions, establish the existence of a smooth phase, and derive and numerically test asymptotic expansions for the Legendre functions and phase derivative.
+
+### R. S. Womersley: Efficient spherical designs with good geometric properties. In: Contemporary Computational Mathematics, Springer (2018) 1243–1285. <https://doi.org/10.1007/978-3-319-72456-0_57>
+
+Source of the family `womersley_2018` (domain sphere, i.e. the surface S² of the ball): the point files of the general and the symmetric designs are stored as equal-weight rules (`code/import_sphere_literature.py`) and credited in the column N_Lit.
+
+Summary in our own words: spherical t-designs with about t²/2 points are computed by numerical optimization, in a general and an antipodally symmetric variant, and their geometric quality is discussed.
 
 ### J. Jaśkowiec, N. Sukumar: High-order cubature rules for tetrahedra. Int. J. Numer. Methods Eng. 121 (2020) 2418–2436. <https://doi.org/10.1002/nme.6313>
 

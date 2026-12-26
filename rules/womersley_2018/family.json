@@ -1,0 +1,20 @@
+{
+  "id": "womersley_2018",
+  "tag": "WOM",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Womersley spherical designs (sphere, literature)",
+    "de": "Womersley-Designs (Sphäre, Literatur)"
+  },
+  "short": {
+    "en": "Womersley",
+    "de": "Womersley"
+  },
+  "description": {
+    "en": "Efficient spherical t-designs on the unit sphere S^2 computed by R. S. Womersley (Efficient spherical designs with good geometric properties, in: Contemporary Computational Mathematics, Springer (2018) 1243–1285): N ≈ t²/2 nodes with equal weights 4π/N that integrate all spherical polynomials of degree at most t exactly. Both the general designs and the symmetric (antipodal) designs are stored, as published in the point files of the author; the weights follow from N. The nodes lie on the sphere, so every node counts as inside; the build re-checks the moment equations.",
+    "de": "Effiziente sphärische t-Designs auf der Einheitssphäre S^2, berechnet von R. S. Womersley (Efficient spherical designs with good geometric properties, in: Contemporary Computational Mathematics, Springer (2018) 1243–1285): N ≈ t²/2 Knoten mit gleichen Gewichten 4π/N, die alle Kugelflächenpolynome vom Grad höchstens t exakt integrieren. Gespeichert sind sowohl die allgemeinen als auch die symmetrischen (antipodalen) Designs, wie in den Punktdateien des Autors veröffentlicht; die Gewichte folgen aus N. Die Knoten liegen auf der Sphäre, jeder Knoten gilt also als innen; der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [41],
+  "author": "Womersley"
+}

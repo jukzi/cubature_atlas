@@ -1,0 +1,20 @@
+{
+  "id": "lebedev_laikov_1999",
+  "tag": "LEB",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Lebedev–Laikov (sphere, literature)",
+    "de": "Lebedev–Laikov (Sphäre, Literatur)"
+  },
+  "short": {
+    "en": "Lebedev",
+    "de": "Lebedev"
+  },
+  "description": {
+    "en": "Lebedev quadrature rules on the unit sphere S^2 with octahedral symmetry including inversion and positive weights, as tabulated by V. I. Lebedev and D. N. Laikov (Doklady Mathematics 59(3) (1999) 477–481) up to algebraic order 131. A rule of degree n integrates all spherical polynomials of degree at most n exactly; the weights sum to the surface area 4π. The nodes lie on the sphere, so every node counts as inside. Orders with a negative weight (for example 13) are not stored. Nodes and weights as returned by scipy.integrate.lebedev_rule, unchanged (code/import_sphere_literature.py); the build re-checks the moment equations.",
+    "de": "Lebedev-Quadraturregeln auf der Einheitssphäre S^2 mit Oktaedersymmetrie samt Inversion und positiven Gewichten, wie von V. I. Lebedev und D. N. Laikov (Doklady Mathematics 59(3) (1999) 477–481) bis zur algebraischen Ordnung 131 tabelliert. Eine Regel vom Grad n integriert alle Kugelflächenpolynome vom Grad höchstens n exakt; die Gewichte summieren sich zur Oberfläche 4π. Die Knoten liegen auf der Sphäre, jeder Knoten gilt also als innen. Ordnungen mit einem negativen Gewicht (zum Beispiel 13) sind nicht gespeichert. Knoten und Gewichte wie von scipy.integrate.lebedev_rule geliefert, unverändert (code/import_sphere_literature.py); der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [40],
+  "author": "Lebedev–Laikov"
+}
