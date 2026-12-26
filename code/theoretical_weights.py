@@ -32,6 +32,8 @@ TOL = 1e-13
 # the orthonormalised basis of the tetrahedron has entries up to 1e8, so its residual stalls at 1e-11 from rounding;
 # the interval proof and the build check the stored rule themselves
 TETRA_TOL = 1e-10
+# from degree 10 the LM stalls at 1e-9 in that basis although the polish in the accurate basis reaches 1e-15
+TETRA_GATE = 1e-7
 
 
 def theo_weights(rho, volume):
@@ -421,9 +423,9 @@ def tetra_rule(d, nmax=None):
     for N in range(N0,nmax or 4*N0):
         for extra in (0, 1, 2):
             p, f = tetra_lm(tetra_start(N, extra), d)
-            if np.abs(f).max() < TETRA_TOL:
+            if np.abs(f).max() < TETRA_GATE:
                 break
-        if np.abs(f).max() < TETRA_TOL:
+        if np.abs(f).max() < TETRA_GATE:
             p, fraw = tetra_polish(p, d)
             if np.abs(fraw).max() > 1e-13:
                 continue
