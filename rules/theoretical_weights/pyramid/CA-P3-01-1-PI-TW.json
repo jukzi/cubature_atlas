@@ -1,0 +1,17 @@
+{
+ "id": "CA-P3-01-1-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Weights w_i = (4/3) rho_i / sum_j rho_j, rho = sqrt(z ((1-z)^2-x^2) ((1-z)^2-y^2)) = sqrt of the product of the five facet distances (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = (1-z) cos a, y = (1-z) cos b, z = (1 - cos c)/2; start: angle lattice with the nodes closest to the boundary removed",
+ "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py --domain pyramid --degrees 1 --out /tmp/w/gen/pyr2"},
+ "status": "proven",
+ "nodes": [
+  [4.5924254968018106e-17, 4.5924254968018106e-17, 0.25000000000012484, 1.3333333333333333]
+ ]
+}
