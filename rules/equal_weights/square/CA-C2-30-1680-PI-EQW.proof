@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-30-1680-PI-EQW",
+ "file": "rules/equal_weights/square/CA-C2-30-1680-PI-EQW.json",
+ "domain": "square",
+ "degree": 30,
+ "points": 1680,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "44ccc0ebeb8c77eb",
+ "stored": {
+  "res_bound": 1.260018267667498e-14,
+  "res_ok": true,
+  "margin_exact": 0.0010950022248802,
+  "minw_exact": 0.002380952380952381,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.439827080896388e-15,
+  "kratio": 0.6666666759179155,
+  "mode": "full",
+  "equations": 496,
+  "unknowns": 5040,
+  "dist": 5.101698988762414e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 442.85,
+ "ok_stored": true,
+ "ok_exist": true
+}
