@@ -1401,6 +1401,8 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
         cmd += " --big-start-2d"
     if FAST_ELIMINATE:
         cmd += " --fast-eliminate"
+    if BIG_START_2D_FACTOR != 1.6:
+        cmd += " --big-factor %g" % BIG_START_2D_FACTOR
     return cmd + " --out results"
 
 
@@ -1536,6 +1538,7 @@ def parse_args(argv=None):
     parser.add_argument("--max-extra", type=int, default=16, help="extra interior node cap above parameter-count estimate")
     parser.add_argument("--targeted", action="store_true", help="deterministic farthest-point start in angle coordinates (square, triangle) instead of random starts")
     parser.add_argument("--eliminate", action="store_true", help="after a solution, remove interior orbits one by one with warm-start re-solves")
+    parser.add_argument("--big-factor", type=float, default=1.6, help="--big-start-2d: number of start unknowns as a multiple of the free moment equations (default 1.6; smaller starts remove fewer orbits)")
     parser.add_argument("--fast-eliminate", action="store_true", help="remove several interior orbits per step first (large starts at high degree), then one by one")
     parser.add_argument("--big-start-2d", action="store_true", help="square, triangle: one large targeted interior start (about 1.6 times the number of free unknowns), then remove orbits one by one (implies --targeted)")
     parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
@@ -1550,7 +1553,8 @@ def main(argv=None):
     global ELIMINATE
     TARGETED_START = args.targeted
     ELIMINATE = args.eliminate
-    global BIG_START, BIG_START_2D, FAST_ELIMINATE
+    global BIG_START, BIG_START_2D, FAST_ELIMINATE, BIG_START_2D_FACTOR
+    BIG_START_2D_FACTOR = args.big_factor
     FAST_ELIMINATE = args.fast_eliminate
     BIG_START = args.big_start
     BIG_START_2D = args.big_start_2d
