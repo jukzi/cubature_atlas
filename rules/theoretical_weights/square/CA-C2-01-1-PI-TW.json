@@ -1,0 +1,17 @@
+{
+ "id": "CA-C2-01-1-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
+ "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py --domain square --degrees 1 --out /tmp/w/gen/square"},
+ "status": "proven",
+ "nodes": [
+  [6.123233995736766e-17, 6.123233995736766e-17, 4.0]
+ ]
+}

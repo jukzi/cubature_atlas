@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-09-111-PI-TW",
+ "file": "rules/theoretical_weights/tetra/CA-T3-09-111-PI-TW.json",
+ "domain": "tetra",
+ "degree": 9,
+ "points": 111,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "716972bb139c34ff",
+ "stored": {
+  "res_bound": 6.436471170542109e-15,
+  "res_ok": true,
+  "margin_exact": 4.20377890556882e-11,
+  "minw_exact": 5.393288823713845e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5463677083489858e-16,
+  "kratio": 0.6666666680662441,
+  "mode": "full",
+  "equations": 220,
+  "unknowns": 444,
+  "dist": 1.0139271422042733e-11,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.4,
+ "ok_stored": true,
+ "ok_exist": true
+}

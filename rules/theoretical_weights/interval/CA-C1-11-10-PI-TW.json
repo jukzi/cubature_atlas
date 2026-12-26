@@ -1,0 +1,26 @@
+{
+ "id": "CA-C1-11-10-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 11,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Symmetric nodes, weights w_i = 2 sqrt(1-x_i^2) / sum_j sqrt(1-x_j^2) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angle theta = arccos x from equal-angle starts",
+ "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py --domain interval --degrees 11 --out /tmp/w/gen/interval"},
+ "status": "proven",
+ "nodes": [
+  [0.9730487198828421, 0.0685474017027904],
+  [0.8625555549520091, 0.1504009597546319],
+  [0.6766389450709792, 0.2188749325467757],
+  [0.4312313184900685, 0.26819776020977265],
+  [0.14810506793138578, 0.2939789457860293],
+  [-0.14810506793138567, 0.2939789457860293],
+  [-0.4312313184900684, 0.26819776020977265],
+  [-0.6766389450709792, 0.2188749325467757],
+  [-0.862555554952009, 0.15040095975463197],
+  [-0.9730487198828423, 0.06854740170279038]
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "id": "CA-C3-02-4-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "c3v",
+ "origin": "found",
+ "method": "Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
+ "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py --domain cube --degrees 2 --out /tmp/w/gen/cube"},
+ "status": "proven",
+ "nodes": [
+  [0.8718164045789721, -0.21857027182371377, -0.2185702718237387, 2.2428883749974697],
+  [-0.21857027182375496, 0.8718164045789741, -0.2185702718237268, 2.242888374997439],
+  [-0.2185702718237285, -0.21857027182374608, 0.8718164045789736, 2.2428883749974475],
+  [-0.7668549447834531, -0.7668549447834725, -0.7668549447834676, 1.2713348750076439]
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-08-70-PI-TW",
+ "file": "rules/theoretical_weights/cube/CA-C3-08-70-PI-TW.json",
+ "domain": "cube",
+ "degree": 8,
+ "points": 70,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "d50c5a9ae4be603d",
+ "stored": {
+  "res_bound": 5.7146997130554015e-15,
+  "res_ok": true,
+  "margin_exact": 8.678776667e-06,
+  "minw_exact": 2.736673709197682e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.773362863950621e-16,
+  "kratio": 0.6666666666902087,
+  "mode": "full",
+  "equations": 165,
+  "unknowns": 280,
+  "dist": 3.351757531614952e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.11,
+ "ok_stored": true,
+ "ok_exist": true
+}

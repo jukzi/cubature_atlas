@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-01-1-PI-TW",
+ "file": "rules/theoretical_weights/cube/CA-C3-01-1-PI-TW.json",
+ "domain": "cube",
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "dbaa3dc935595aca",
+ "stored": {
+  "res_bound": 4.003464226798321e-15,
+  "res_ok": true,
+  "margin_exact": 0.9999999999999999,
+  "minw_exact": 8.0,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.859487596009742e-300,
+  "kratio": 0.7346938775509121,
+  "mode": "sym48",
+  "equations": 1,
+  "unknowns": 1,
+  "dist": 6.123240118970764e-17,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

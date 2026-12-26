@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-08-56-PI-TW",
+ "file": "rules/theoretical_weights/tetra/CA-T3-08-56-PI-TW.json",
+ "domain": "tetra",
+ "degree": 8,
+ "points": 56,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "4557c0ee333e21eb",
+ "stored": {
+  "res_bound": 5.6497691879724315e-15,
+  "res_ok": true,
+  "margin_exact": 0.0027830350394721223,
+  "minw_exact": 0.00023180710917962506,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2900164582769816e-16,
+  "kratio": 0.6666666666784161,
+  "mode": "full",
+  "equations": 165,
+  "unknowns": 224,
+  "dist": 7.138245908286583e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.14,
+ "ok_stored": true,
+ "ok_exist": true
+}

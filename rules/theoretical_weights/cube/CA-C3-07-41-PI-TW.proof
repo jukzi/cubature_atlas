@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-07-41-PI-TW",
+ "file": "rules/theoretical_weights/cube/CA-C3-07-41-PI-TW.json",
+ "domain": "cube",
+ "degree": 7,
+ "points": 41,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "62e4247b58ff8f21",
+ "stored": {
+  "res_bound": 5.376051981407105e-15,
+  "res_ok": true,
+  "margin_exact": 0.0093462954181754,
+  "minw_exact": 0.012883376960837781,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.983625961984088e-16,
+  "kratio": 0.6666666666716515,
+  "mode": "full",
+  "equations": 120,
+  "unknowns": 164,
+  "dist": 2.2367417600962712e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}
