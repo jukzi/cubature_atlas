@@ -52,6 +52,7 @@ import itertools
 import json
 from rule_io import dumps_rule
 import math
+from fractions import Fraction
 import os
 import shlex
 import sys
@@ -4857,11 +4858,12 @@ def compute_monomial_residual(domain, dimension, degree, nodes, scaled_weights):
             else:
                 exact_integral = 0.0
         else:
-            numerator_factorial = 1.0
+            # exact integers: the factorials exceed the float range from degree ~170 on
+            numerator_factorial = 1
             for exp in exponents:
-                numerator_factorial *= float(math.factorial(exp))
-            exact_integral = numerator_factorial / float(
-                math.factorial(sum(exponents) + dimension)
+                numerator_factorial *= math.factorial(int(exp))
+            exact_integral = float(
+                Fraction(numerator_factorial, math.factorial(int(sum(exponents)) + dimension))
             )
 
         error = abs(numerical_integral - exact_integral) / volume
