@@ -3,6 +3,7 @@ Domains: interval [-1,1], square [-1,1]^2, cube [-1,1]^3,
          triangle (0,0)(1,0)(0,1), tetra (0,0,0)(1,0,0)(0,1,0)(0,0,1),
          pyramid 0 <= z <= 1, |x|, |y| <= 1-z.
 Needs only numpy and scipy."""
+import os
 import numpy as np
 from itertools import product
 from scipy.optimize import least_squares
@@ -85,6 +86,11 @@ def raw(name, n, X):
         B = homLegendre(n, (y + h)/2, h)
         J = [homJacobi(n-m, 2*m+2, z, np.ones_like(z)) for m in range(n+1)]
         return np.stack([A[i]*B[j]*J[i+j][k] for i, j, k in idx], axis=1)
+    return _tetra_raw(n, x, y, z, idx)
+
+
+def _tetra_raw_reference(n, x, y, z, idx):
+    """Dubiner basis of the tetrahedron, one numpy vector operation per basis function (the original code; kept as the reference for tests)."""
     Q = homLegendre(n, x, 1 - y - z)
     # the recurrences depend only on i (R) and on i + j (P): one evaluation per value instead of one per basis function (same numbers, much faster for large degrees)
     Rc = {}
@@ -97,6 +103,97 @@ def raw(name, n, X):
             Pc[i + j] = homJacobi(n, 2 * (i + j) + 2, z, np.ones_like(z))
         out.append(Q[i] * Rc[i][j] * Pc[i + j][k])
     return np.stack(out, 1)
+
+
+def _tetra_raw_vectorized(n, x, y, z, idx):
+    """The same numbers as _tetra_raw_reference (bitwise), numpy only: the recurrences run for all i (or all i + j) at once, the basis is gathered
+    in blocks of columns by three fancy-index products instead of a Python loop over the basis functions."""
+    T = cached_indices("tetra", n)[1]
+    npts = len(x)
+    Q = np.stack(homLegendre(n, x, 1 - y - z))
+    ar = np.arange(n + 1)
+
+    def jacobi_all(a, yy, t):
+        """homJacobi(n, a[m], yy, t) for every m at once: array (m, j, point); a is an integer column (n + 1, 1)."""
+        R = np.empty((n + 1, n + 1, npts), dtype=np.result_type(yy, t))
+        R[:, 0] = 1
+        R[:, 1] = (a + 2) * yy - t
+        for m in range(1, n):
+            an = 2 * (m + 1) * (m + a + 1) * (2 * m + a)
+            R[:, m + 1] = ((2 * m + a + 1) * (((2 * m + a + 2) * (2 * m + a)) * (2 * yy - t) + a * a * t) * R[:, m]
+                           - 2 * (m + a) * m * (2 * m + a + 2) * t * t * R[:, m - 1]) / an
+        return R
+
+    R = jacobi_all((2 * ar + 1)[:, None], y, 1 - z)
+    P = jacobi_all((2 * ar + 2)[:, None], z, np.ones_like(z))
+    out = np.empty((npts, len(idx)), dtype=np.result_type(Q, R, P))
+    step = max(1, 4_000_000 // max(1, npts))
+    for a0 in range(0, len(idx), step):
+        Tb = T[a0:a0 + step]
+        F = Q[Tb[:, 0]] * R[Tb[:, 0], Tb[:, 1]] * P[Tb[:, 0] + Tb[:, 1], Tb[:, 2]]
+        out[:, a0:a0 + step] = F.T
+    return out
+
+
+_NUMBA_TETRA = None
+if os.environ.get("CUBATURE_NO_NUMBA", "") in ("", "0"):
+    try:
+        import numba as _numba
+
+        @_numba.njit(cache=True, inline="always")
+        def _quot(v, d, cplx):
+            # numpy divides a complex array by an integer as v * (1 / d) (Smith's algorithm with a zero imaginary part); the same here, so that the complex step gives the same bits
+            if cplx:
+                return v * (1.0 / d)
+            return v / d
+
+        @_numba.njit(cache=True)
+        def _jacobi_row(row, lim, a, yy, t, cplx):
+            """row[j] = homJacobi(lim, a, yy, t)[j] for one point (same recurrence, same operation order)."""
+            row[0] = 1
+            if lim >= 1:
+                row[1] = (a + 2) * yy - t
+            for m in range(1, lim):
+                an = 2 * (m + 1) * (m + a + 1) * (2 * m + a)
+                row[m + 1] = _quot(((2 * m + a + 1) * (((2 * m + a + 2) * (2 * m + a)) * (2 * yy - t) + a * a * t) * row[m]
+                                    - 2 * (m + a) * m * (2 * m + a + 2) * t * t * row[m - 1]), an, cplx)
+
+        @_numba.njit(cache=True)
+        def _tetra_kernel(n, x, y, z, T, out, cplx):
+            """One pass per point: Q[i], R[i][j] and P[m][k] by the recurrences of homLegendre/homJacobi, then the products Q[i] * R[i][j] * P[i + j][k]."""
+            Q = np.empty(n + 1, dtype=out.dtype)
+            R = np.empty((n + 1, n + 1), dtype=out.dtype)
+            P = np.empty((n + 1, n + 1), dtype=out.dtype)
+            for p in range(x.shape[0]):
+                xp, yp, zp = x[p], y[p], z[p]
+                s = 1 - yp - zp
+                Q[0] = 1
+                Q[1] = 2 * xp - s
+                for i in range(1, n):
+                    Q[i + 1] = _quot((2 * i + 1) * (2 * xp - s) * Q[i] - i * s * s * Q[i - 1], i + 1, cplx)
+                one = 1 + 0 * zp
+                for i in range(n + 1):
+                    _jacobi_row(R[i], n - i, 2 * i + 1, yp, 1 - zp, cplx)   # only j <= n - i is used
+                    _jacobi_row(P[i], n - i, 2 * i + 2, zp, one, cplx)      # only k <= n - m is used
+                for c in range(T.shape[0]):
+                    i = T[c, 0]
+                    out[p, c] = Q[i] * R[i, T[c, 1]] * P[i + T[c, 1], T[c, 2]]
+
+        _NUMBA_TETRA = _tetra_kernel
+    except ImportError:
+        pass
+
+
+def _tetra_raw(n, x, y, z, idx):
+    """Dubiner basis of the tetrahedron (points x basis): numba kernel if numba is installed (and CUBATURE_NO_NUMBA is not set), else vectorised numpy;
+    both give the numbers of _tetra_raw_reference."""
+    if _NUMBA_TETRA is not None:
+        T = cached_indices("tetra", n)[1]
+        dt = np.result_type(x, y, z, float)
+        out = np.empty((len(x), len(idx)), dtype=dt)
+        _NUMBA_TETRA(n, np.ascontiguousarray(x, dtype=dt), np.ascontiguousarray(y, dtype=dt), np.ascontiguousarray(z, dtype=dt), T, out, bool(np.iscomplexobj(out)))
+        return out
+    return _tetra_raw_vectorized(n, x, y, z, idx)
 
 
 def reference_rule(name, m):
