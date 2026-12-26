@@ -11,7 +11,7 @@
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the triangle with fixed SBP-LGL edge nodes (facet degree >= 38) and 47 interior orbits solved by Levenberg-Marquardt",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py triangle --degree 38 --facet sbp-lgl --seed 0 --starts 24 --targeted --big-start-2d --fast-eliminate --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 1.1102230246251565e-16,
  "nodes": [
   [0.0, 0.0, 4.181553876302849e-06],
