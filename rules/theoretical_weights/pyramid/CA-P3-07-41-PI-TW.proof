@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-07-41-PI-TW",
+ "file": "rules/theoretical_weights/pyramid/CA-P3-07-41-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 7,
+ "points": 41,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "9c0965ee238f39dc",
+ "stored": {
+  "res_bound": 5.428258763305876e-15,
+  "res_ok": true,
+  "margin_exact": 0.0025818731091928337,
+  "minw_exact": 0.004540999415658442,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9169196434090613e-16,
+  "kratio": 0.66666667269798,
+  "mode": "full",
+  "equations": 120,
+  "unknowns": 164,
+  "dist": 1.9981956619861245e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}

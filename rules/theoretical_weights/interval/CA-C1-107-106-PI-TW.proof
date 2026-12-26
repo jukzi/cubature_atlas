@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-107-106-PI-TW",
+ "file": "rules/theoretical_weights/interval/CA-C1-107-106-PI-TW.json",
+ "domain": "interval",
+ "degree": 107,
+ "points": 106,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "299b5be7645103ac",
+ "stored": {
+  "res_bound": 9.125070814147728e-14,
+  "res_ok": true,
+  "margin_exact": 2.26124441783e-05,
+  "minw_exact": 0.0002003253134256011,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.312556091837783e-17,
+  "kratio": 0.6666666695373636,
+  "mode": "sym2",
+  "equations": 54,
+  "unknowns": 106,
+  "dist": 5.703407757760283e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.28,
+ "ok_stored": true,
+ "ok_exist": true
+}

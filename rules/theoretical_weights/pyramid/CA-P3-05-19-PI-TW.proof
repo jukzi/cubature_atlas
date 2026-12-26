@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-05-19-PI-TW",
+ "file": "rules/theoretical_weights/pyramid/CA-P3-05-19-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 5,
+ "points": 19,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "d4279df55820560f",
+ "stored": {
+  "res_bound": 6.30543333713318e-14,
+  "res_ok": true,
+  "margin_exact": 0.009722541498155546,
+  "minw_exact": 0.02065910253820216,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.19216271149831e-16,
+  "kratio": 0.6666666667221313,
+  "mode": "full",
+  "equations": 56,
+  "unknowns": 76,
+  "dist": 6.254533312345548e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

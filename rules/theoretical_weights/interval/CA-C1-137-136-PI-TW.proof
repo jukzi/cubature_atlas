@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-137-136-PI-TW",
+ "file": "rules/theoretical_weights/interval/CA-C1-137-136-PI-TW.json",
+ "domain": "interval",
+ "degree": 137,
+ "points": 136,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "4252604427a59241",
+ "stored": {
+  "res_bound": 1.242585504164794e-13,
+  "res_ok": true,
+  "margin_exact": 1.37057798099e-05,
+  "minw_exact": 0.00012142116830151895,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.336008292112896e-17,
+  "kratio": 0.666666674519242,
+  "mode": "sym2",
+  "equations": 69,
+  "unknowns": 136,
+  "dist": 5.908098197815306e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.54,
+ "ok_stored": true,
+ "ok_exist": true
+}
