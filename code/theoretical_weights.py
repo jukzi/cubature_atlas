@@ -168,10 +168,141 @@ def triangle_rule(degree, n_from, n_to):
     return None
 
 
+import itertools
+
+
+# ---- square and cube (angle coordinates x = cos theta)
+def box_basis_idx(dim,d):
+    return [k for k in itertools.product(range(d+1),repeat=dim) if sum(k)<=d and any(k)]
+def box_leg_tables(x,d):
+    # x: (N,dim) -> P[a][k] values and derivs, orthonormal scaling
+    N,dim=x.shape
+    P=np.empty((dim,d+1,N));D=np.empty((dim,d+1,N))
+    for a in range(dim):
+        for k in range(d+1):
+            c=np.zeros(k+1);c[k]=1
+            s=np.sqrt((2*k+1)/2)
+            P[a,k]=s*L.legval(x[:,a],c); D[a,k]=s*L.legval(x[:,a],L.legder(c))
+    return P,D
+def box_resid_jac(th,dim,d,idx,jac=True):
+    N=len(th)//dim; th=th.reshape(N,dim)
+    x=np.cos(th); g=np.prod(np.sin(th),1); S=g.sum(); W=2.0**dim
+    P,D=box_leg_tables(x,d)
+    K=len(idx)
+    Phi=np.ones((K,N))
+    for a in range(dim):
+        Phi*=P[a,[k[a] for k in idx]]
+    r=W*(Phi@g)/S   # constant basis excluded; targets zero
+    if not jac: return r
+    A=Phi@g  # (K,)
+    J=np.zeros((K,N,dim))
+    for a in range(dim):
+        dPhi=np.ones((K,N))
+        for b in range(dim):
+            dPhi*= (D[b,[k[b] for k in idx]]*(-np.sin(th[:,b]))) if b==a else P[b,[k[b] for k in idx]]
+        dg=g*np.cos(th[:,a])/np.sin(th[:,a])
+        J[:,:,a]=W*((dPhi*g+Phi*dg)/S - np.outer(A,dg)/S**2)
+    return r,J.reshape(K,N*dim)
+def box_lm(th,dim,d,it=80,tol=1e-13):
+    idx=box_basis_idx(dim,d); lam=1e-2
+    r,J=box_resid_jac(th,dim,d,idx)
+    for _ in range(it):
+        if np.abs(r).max()<tol: break
+        A=J.T@J;g=J.T@r;ok=False
+        for _ in range(25):
+            try: s=np.linalg.solve(A+lam*(np.diag(np.diag(A))+1e-14*np.eye(len(th))),-g)
+            except np.linalg.LinAlgError: lam*=4;continue
+            tn=np.clip(th+s,1e-4,np.pi-1e-4);rn=box_resid_jac(tn,dim,d,idx,False)
+            if rn@rn<r@r: th=tn;r,J=box_resid_jac(th,dim,d,idx);lam=max(lam/4,1e-14);ok=True;break
+            lam*=4
+        if not ok:break
+    return th,r
+def box_start(N, dim):
+    m=int(np.ceil(N**(1/dim)-1e-12))
+    g=(np.arange(m)+.5)*np.pi/m
+    pts=np.array(list(itertools.product(g,repeat=dim)))
+    rho=np.prod(np.sin(pts),1)
+    drop=len(pts)-N
+    order=np.argsort(rho,kind='stable')
+    keep=np.sort(order[drop:])
+    return pts[keep]
+def box_rule(dim, d, nmax=None):
+    K=len(box_basis_idx(dim,d)); N0=int(np.ceil(K/dim))
+    for N in range(N0,(nmax or N0*4)):
+        th,r=box_lm(box_start(N, dim).ravel(), dim, d)
+        if np.abs(r).max()<1e-13:
+            th=th.reshape(N,dim);x=np.cos(th);g=np.prod(np.sin(th),1);w=2.0**dim*g/g.sum()
+            D=np.linalg.norm(x[:,None]-x[None],axis=2)+np.eye(N)
+            if D.min()>1e-5: return N,x,w
+    return None
+
+
+# ---- tetrahedron (sphere angles of u on S^3, lambda = u^2)
+_tc = {}
+def tetra_setup(d):
+    if d in _tc: return _tc[d]
+    m=d+3;x,w=leggauss(m);x=(x+1)/2;w=w/2
+    U,V,Q=np.meshgrid(x,x,x,indexing='ij');WU,WV,WQ=np.meshgrid(w,w,w,indexing='ij')
+    l1=U.ravel();l2=((1-U)*V).ravel();l3=((1-U)*(1-V)*Q).ravel()
+    W=(WU*WV*WQ*(1-U)**2*(1-V)).ravel();W/=W.sum()
+    P=np.stack([l1,l2,l3,1-l1-l2-l3],1)
+    exps=[e for e in itertools.product(range(d+1),repeat=3) if sum(e)<=d]
+    def cols(P):
+        T=[np.cos(np.outer(np.arccos(np.clip(2*P[:,a]-1,-1,1)),np.arange(d+1))) for a in range(3)]
+        return np.stack([T[0][:,i]*T[1][:,j]*T[2][:,k] for i,j,k in exps],1)
+    A=np.sqrt(W)[:,None]*cols(P)
+    Uu,S,Vt=np.linalg.svd(A,full_matrices=False)
+    k=int((S>1e-11*S[0]).sum())
+    _tc[d]=(cols,Vt[:k].T/S[:k],np.sqrt(W)@Uu[:,:k],k);return _tc[d]
+def tetra_pts(p):
+    p=p.reshape(-1,3);a,b,c=p[:,0],p[:,1],p[:,2]
+    u=np.stack([np.cos(a),np.sin(a)*np.cos(b),np.sin(a)*np.sin(b)*np.cos(c),np.sin(a)*np.sin(b)*np.sin(c)],1)
+    return u*u
+def tetra_resid(p, d):
+    cols,T,tgt,k=tetra_setup(d);P=tetra_pts(p);g=np.sqrt(P.prod(1));w=g/g.sum()
+    return w @(cols(P)@T)-tgt
+def tetra_lm(p, d, it=80, tol=1e-13):
+    f = tetra_resid(p, d);lam=1e-2
+    for _ in range(it):
+        if np.abs(f).max()<tol:break
+        J=np.empty((len(f),len(p)))
+        for j in range(len(p)):
+            e=np.zeros(len(p));e[j]=1e-7;J[:,j]=(tetra_resid(p + e, d)-tetra_resid(p - e, d))/2e-7
+        A=J.T@J;g=J.T@f;ok=False
+        for _ in range(25):
+            s=np.linalg.solve(A+lam*(np.diag(np.diag(A))+1e-14*np.eye(len(p))),-g)
+            pn=p+s;fn=tetra_resid(pn, d)
+            if fn@fn<f@f:p,f=pn,fn;lam=max(lam/4,1e-14);ok=True;break
+            lam*=4
+        if not ok:break
+    return p,f
+def tetra_start(N):
+    m=4
+    while True:
+        L=[c for c in itertools.product(range(1,m),repeat=4) if sum(c)==m]
+        if len(L)>=N:break
+        m+=1
+    P=np.array(L,float)/m;g=P.prod(1);order=np.argsort(g,kind='stable')
+    P=P[np.sort(order[len(L)-N:])]
+    u=np.sqrt(P);a=np.arccos(np.clip(u[:,0],-1,1))
+    b=np.arctan2(np.hypot(u[:,2],u[:,3]),u[:,1]);c=np.arctan2(u[:,3],u[:,2])
+    return np.stack([a,b,c],1).ravel()
+def tetra_rule(d, nmax=None):
+    k=tetra_setup(d)[3]-1;N0=int(np.ceil(k/3))
+    for N in range(N0,nmax or 4*N0):
+        p,f=tetra_lm(tetra_start(N), d)
+        if np.abs(f).max()<1e-13:
+            P=tetra_pts(p);D=np.linalg.norm(P[:,None]-P[None],axis=2)+np.eye(N)
+            if D.min() > 1e-5:
+                g = np.sqrt(P.prod(1))
+                return N, P[:, 1:], g / g.sum() / 6
+    return None
+
+
 # ---- files --------------------------------------------------------------------------------------
 def write_rule(out, domain, degree, X, w, method, command):
     from rule_io import dumps_rule
-    code = {"interval": "C1", "triangle": "T2"}[domain]
+    code = {"interval": "C1", "triangle": "T2", "square": "C2", "cube": "C3", "tetra": "T3"}[domain]
     rid = "CA-%s-%02d-%d-PI-TW" % (code, degree, len(w))
     rule = {"id": rid, "family": "theoretical_weights", "domain": domain, "dimension": X.shape[1], "degree": degree,
             "points": len(w), "quality": "PI", "origin": "found", "method": method,
@@ -191,33 +322,40 @@ def parse_range(s):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--domain", choices=["interval", "triangle"], required=True)
+    ap.add_argument("--domain", choices=["interval", "square", "triangle", "cube", "tetra"], required=True)
     ap.add_argument("--degrees", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--n-from", type=int, default=0, help="triangle: first node count to try")
     a = ap.parse_args()
+    found = {}
     for d in parse_range(a.degrees):
-        cmd = "python code/theoretical_weights.py --domain %s --degrees %d --out %s" % (a.domain, d, a.out)
         if a.domain == "interval":
             r = interval_rule(d)
-            if r is None:
-                print(d, "no rule", flush=True)
-                continue
-            n, x, w = r
-            method = ("Symmetric nodes, weights w_i = 2 sqrt(1-x_i^2) / sum_j sqrt(1-x_j^2) (not unknowns), only the nodes solved "
-                      "with Levenberg-Marquardt in the angle theta = arccos x from equal-angle starts")
-            print(write_rule(a.out, "interval", d, x[:, None], w, method, cmd), flush=True)
-        else:
+        elif a.domain in ("square", "cube"):
+            r = box_rule(2 if a.domain == "square" else 3, d)
+            if r is not None:
+                r = (r[0], r[1], r[2])
+        elif a.domain == "triangle":
             import cubature_generic as cg
             z = cg.counting_value("simplex", 2, d)
-            r = triangle_rule(d, max(a.n_from, z), 4 * z)
-            if r is None:
-                print(d, "no rule", flush=True)
-                continue
-            n, X, w = r
-            method = ("C3 symmetric, weights w_i = (1/2) sqrt(l1 l2 l3)_i / sum_j sqrt(l1 l2 l3)_j (not unknowns), only the nodes solved with "
-                      "Levenberg-Marquardt in the sphere angles (lambda = u^2) from the ring start of code/triangle_ring_start.py")
-            print(write_rule(a.out, "triangle", d, X, w, method, cmd), flush=True)
+            r = triangle_rule(d, z, 4 * z)
+        else:
+            r = tetra_rule(d)
+        print(a.domain, d, None if r is None else r[0], flush=True)
+        if r is not None:
+            found[d] = r
+    methods = {
+        "interval": "Symmetric nodes, weights w_i = 2 sqrt(1-x_i^2) / sum_j sqrt(1-x_j^2) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angle theta = arccos x from equal-angle starts",
+        "square": "Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
+        "cube": "Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
+        "triangle": "C3 symmetric, weights w_i = (1/2) sqrt(l1 l2 l3)_i / sum_j sqrt(l1 l2 l3)_j (not unknowns), only the nodes solved with Levenberg-Marquardt in the sphere angles (lambda = u^2) from the ring start of code/triangle_ring_start.py",
+        "tetra": "Weights w_i = (1/6) sqrt(l1 l2 l3 l4)_i / sum_j sqrt(l1 l2 l3 l4)_j (not unknowns), only the nodes solved with Levenberg-Marquardt in the sphere angles (lambda = u^2); start: barycentric lattice with the nodes closest to the boundary removed",
+    }
+    for d, (n, X, w) in sorted(found.items()):
+        if any(n2 <= n for d2, (n2, _, _) in found.items() if d2 > d):
+            print("degree %d (%d nodes) is covered by a higher degree with at most as many nodes, not stored" % (d, n))
+            continue
+        cmd = "python code/theoretical_weights.py --domain %s --degrees %d --out %s" % (a.domain, d, a.out)
+        print(write_rule(a.out, a.domain, d, np.asarray(X).reshape(len(w), -1), w, methods[a.domain], cmd), flush=True)
 
 
 if __name__ == "__main__":
