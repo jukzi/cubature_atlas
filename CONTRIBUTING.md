@@ -28,7 +28,7 @@ The maintainer owns `main`. All other changes, including those made by AI agents
 
 ## Translations
 
-English texts are the source (`i18n/en.json`, `content/en/`). If you change an English text, update the German one in the same pull request (`i18n/de.json`, `content/de/`) and then run `python tools/build_atlas.py --sync-hashes`. Do not run `--sync-hashes` without actually updating the translation.
+English texts are the source (`i18n/en.json`, `content/en/`). If you change an English text, update the German one in the same pull request (`i18n/de.json`, `content/de/`) and then run `python tools/build_atlas.py --sync-hashes`. Do not run `--sync-hashes` without actually updating the translation. Russian (`i18n/ru.json`, `content/ru/`) and Chinese in simplified script (`i18n/zh.json`, `content/zh/`) are optional: a missing or outdated text only produces a warning and the page shows the English text; after translating, run `python tools/build_atlas.py --sync-hashes ru` (or `zh`).
 
 ## Commit messages
 

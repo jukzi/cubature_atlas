@@ -7,6 +7,7 @@ Usage:
     python tools/build_atlas.py --base origin/main --changed   # before a commit: check only the rules this change adds or modifies
     python tools/build_atlas.py --strict             # stale translations are errors, not warnings
     python tools/build_atlas.py --sync-hashes        # after updating German texts: mark them as current
+    python tools/build_atlas.py --sync-hashes ru     # the same for another language (de, ru or zh)
 
 Needs only Python 3.9+ and numpy.
 """
@@ -671,55 +672,74 @@ def check_references():
         err("content/references.json is not sorted by year (undated entries last); run python tools/sort_references.py")
 
 
+LANGS = ("en", "de", "ru", "zh")      # website languages; English is the source of all translations
+TRANSLATED = LANGS[1:]
+LENIENT = ("ru", "zh")                # missing or outdated texts only warn and show the English text, so pull requests that change English texts do not have to translate them
+LANG_DIRS = {"en": "", "de": "de/", "ru": "ru/", "zh": "zh/"}   # path prefix of the page of each language
+DOC_HASH_RE = r"<!-- source: en/documentation.html source_hash: ([0-9a-f]+) -->\n"
+
+
 def check_i18n(strict):
+    """Return (texts, docs, stale): texts[lang] and docs[lang] for every language, stale[lang] if the documentation is outdated."""
     en = load_json(os.path.join(ROOT, "i18n", "en.json")) or {}
-    de = load_json(os.path.join(ROOT, "i18n", "de.json")) or {}
-    src = de.get("_source", {})
-    for k in en:
-        if k not in de:
-            err("i18n/de.json: key '%s' missing (English: %s)" % (k, str(en[k])[:60]))
-        elif src.get(k) != sha(json.dumps(en[k], ensure_ascii=False, sort_keys=True)):
-            msg = "i18n/de.json: key '%s' may be stale, the English text changed (update the text and _source hash)" % k
-            if strict:
+    doc_en = open(os.path.join(ROOT, "content", "en", "documentation.html"), encoding="utf8").read()
+    texts, docs, stale = {"en": en}, {"en": doc_en}, {"en": False}
+    for lang in TRANSLATED:
+        tr = load_json(os.path.join(ROOT, "i18n", lang + ".json")) or {}
+        src = tr.get("_source", {})
+        for k in en:
+            if k not in tr:
+                msg = "i18n/%s.json: key '%s' missing (English: %s)" % (lang, k, str(en[k])[:60])
+                if lang in LENIENT:
+                    warn(msg)
+                else:
+                    err(msg)
+            elif src.get(k) != sha(json.dumps(en[k], ensure_ascii=False, sort_keys=True)):
+                msg = "i18n/%s.json: key '%s' may be stale, the English text changed (update the text and _source hash)" % (lang, k)
+                if strict and lang not in LENIENT:
+                    err(msg)
+                else:
+                    warn(msg)
+        for k in tr:
+            if k != "_source" and k not in en:
+                warn("i18n/%s.json: key '%s' has no English source" % (lang, k))
+        doc = open(os.path.join(ROOT, "content", lang, "documentation.html"), encoding="utf8").read()
+        mm = re.match(DOC_HASH_RE, doc)
+        if not mm:
+            err("content/%s/documentation.html: first line must be the source_hash comment" % lang)
+        elif mm.group(1) != sha(doc_en):
+            msg = "content/%s/documentation.html: English documentation changed (source_hash %s, now %s)" % (lang, mm.group(1), sha(doc_en))
+            if strict and lang not in LENIENT:
                 err(msg)
             else:
                 warn(msg)
-    for k in de:
-        if k != "_source" and k not in en:
-            warn("i18n/de.json: key '%s' has no English source" % k)
-    doc_en = open(os.path.join(ROOT, "content", "en", "documentation.html"), encoding="utf8").read()
-    doc_de = open(os.path.join(ROOT, "content", "de", "documentation.html"), encoding="utf8").read()
-    mm = re.match(r"<!-- source: en/documentation.html source_hash: ([0-9a-f]+) -->\n", doc_de)
-    if not mm:
-        err("content/de/documentation.html: first line must be the source_hash comment")
-    elif mm.group(1) != sha(doc_en):
-        msg = "content/de/documentation.html: English documentation changed (source_hash %s, now %s)" % (mm.group(1), sha(doc_en))
-        if strict:
-            err(msg)
-        else:
-            warn(msg)
-    stale_doc = bool(mm) and mm.group(1) != sha(doc_en)
-    doc_de_body = doc_de[mm.end():] if mm else doc_de
-    return en, {k: v for k, v in de.items() if k != "_source"}, doc_en, doc_de_body, stale_doc
+        stale[lang] = bool(mm) and mm.group(1) != sha(doc_en)
+        docs[lang] = doc[mm.end():] if mm else doc
+        texts[lang] = {k: v for k, v in tr.items() if k != "_source"}
+        if lang in LENIENT:
+            for k in en:
+                texts[lang].setdefault(k, en[k])
+    return texts, docs, stale
 
 
-def sync_hashes():
-    """Mark every German text as translated from the current English text. Run only after checking the translation."""
+def sync_hashes(lang):
+    """Mark every text of one language as translated from the current English text. Run only after checking the translation."""
     en = load_json(os.path.join(ROOT, "i18n", "en.json"))
-    dp = os.path.join(ROOT, "i18n", "de.json")
-    de = load_json(dp)
-    de["_source"] = {k: sha(json.dumps(en[k], ensure_ascii=False, sort_keys=True)) for k in en if k in de}
-    out = {"_source": de.pop("_source")}
-    out.update(de)
-    with open(dp, "w", encoding="utf8") as fh:
-        fh.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     doc_en = open(os.path.join(ROOT, "content", "en", "documentation.html"), encoding="utf8").read()
-    pp = os.path.join(ROOT, "content", "de", "documentation.html")
-    doc_de = open(pp, encoding="utf8").read()
-    doc_de = re.sub(r"^<!-- source: en/documentation.html source_hash: [0-9a-f]+ -->\n", "", doc_de)
-    with open(pp, "w", encoding="utf8") as fh:
-        fh.write("<!-- source: en/documentation.html source_hash: %s -->\n" % sha(doc_en) + doc_de)
-    print("German source hashes updated")
+    for lang in [lang]:
+        dp = os.path.join(ROOT, "i18n", lang + ".json")
+        tr = load_json(dp)
+        tr["_source"] = {k: sha(json.dumps(en[k], ensure_ascii=False, sort_keys=True)) for k in en if k in tr}
+        out = {"_source": tr.pop("_source")}
+        out.update(tr)
+        with open(dp, "w", encoding="utf8") as fh:
+            fh.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
+        pp = os.path.join(ROOT, "content", lang, "documentation.html")
+        doc = open(pp, encoding="utf8").read()
+        doc = re.sub("^" + DOC_HASH_RE, "", doc)
+        with open(pp, "w", encoding="utf8") as fh:
+            fh.write("<!-- source: en/documentation.html source_hash: %s -->\n" % sha(doc_en) + doc)
+    print("%s source hashes updated" % lang)
 
 
 # ---------------------------------------------------------------- best known
@@ -773,7 +793,12 @@ def domain_pts(fams):
     return chunks, hashes
 
 
-def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None):
+def family_text(f, key, lang):
+    """Family texts exist in English and German; the other languages show the English text (the page does the same)."""
+    return f[key].get(lang) or f[key]["en"]
+
+
+def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None):
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
     maxn = max_degree(fams, lc)
@@ -819,8 +844,8 @@ def payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, pts
     res = {
         "lang": lang,
         "maxn": maxn,
-        "i18n": {"en": en, "de": de},
-        "doc": {"en": doc_en, "de": doc_de},
+        "i18n": texts,
+        "doc": docs,
         "docStale": stale_doc,
         "refs": refs,
         "stored": stored or {},
@@ -844,21 +869,18 @@ FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
            '%3C/svg%3E">\n')
 
 
-def page_html(template, data, lang, en, de):
-    t = en if lang == "en" else de
-    other = "de/" if lang == "en" else "../"
+def page_html(template, data, lang, texts):
+    t = texts[lang]
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     head = FAVICON + ('<title>%s</title>\n<meta name="description" content="%s">\n'
             '<link rel="canonical" href="%s">\n'
-            '<link rel="alternate" hreflang="en" href="%s">\n<link rel="alternate" hreflang="de" href="%sde/">\n'
-            '<link rel="alternate" hreflang="x-default" href="%s">\n') % (
-        html.escape(t["pageTitle"]), html.escape(t["metaDesc"]),
-        BASE_URL + ("" if lang == "en" else "de/"), BASE_URL, BASE_URL, BASE_URL)
+            '%s<link rel="alternate" hreflang="x-default" href="%s">\n') % (
+        html.escape(t["pageTitle"]), html.escape(t["metaDesc"]), BASE_URL + LANG_DIRS[lang],
+        "".join('<link rel="alternate" hreflang="%s" href="%s">\n' % (l, BASE_URL + LANG_DIRS[l]) for l in LANGS), BASE_URL)
     out = template.replace("<!--__HEAD__-->", head)
     out = out.replace("/*__ATLAS__*/null", js)
-    out = out.replace('<html lang="en">', '<html lang="%s">' % lang)
-    out = out.replace("__OTHER_LANG_URL__", other)
     out = out.replace("__FONT_DIR__", "fonts/" if lang == "en" else "../fonts/")
+    out = out.replace('<html lang="en">', '<html lang="%s">' % ("zh-Hans" if lang == "zh" else lang))
     return out
 
 
@@ -873,7 +895,7 @@ def index_page(fams, lang, t):
     parts = []
     for f in fams:
         parts.append("<h2>%s</h2><p>%s<br><small>rules/%s/</small></p><ul>" % (
-            html.escape(f["name"][lang]), html.escape(f["description"][lang]), f["id"]))
+            html.escape(family_text(f, "name", lang)), html.escape(family_text(f, "description", lang)), f["id"]))
         for r in sorted(f["rules"], key=lambda x: (DOMAINS.index(x["domain"]), x["degree"], x["points"])):
             parts.append('<li><a target="_blank" rel="noopener" href="%s">%s</a> – %s, %s %d, %d %s</li>' % (
                 html.escape(rule_url(r, lang), quote=True), html.escape(r["id"]), html.escape(t.get("dom_" + r["domain"], r["domain"])),
@@ -881,7 +903,7 @@ def index_page(fams, lang, t):
         parts.append("</ul>")
     return """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 %s<title>%s – %s</title><style>%s</style></head><body><p><a href="%s">%s</a></p><h1>%s</h1>%s</body></html>
-""" % (lang, FAVICON, t["rpIndex"], t["title"], RULE_CSS, up + ("" if lang == "en" else "de/"), t["rpBack"], t["rpIndex"], "".join(parts))
+""" % (lang, FAVICON, t["rpIndex"], t["title"], RULE_CSS, up + LANG_DIRS[lang], t["rpBack"], t["rpIndex"], "".join(parts))
 
 
 def render_404(fams):
@@ -902,9 +924,9 @@ def render_404(fams):
         '<title>Cubature Atlas</title><style>%s</style><script>\n'
         '(function(){\n'
         'var SRC=%s;\n'
-        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:de\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(old){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+old[1]+"/"+old[2]+"/"+old[3]+".json");return;}\n'
-        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)(de\\/)?(interval|triangle|square|tetra|cube|pyramid)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
+        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
         'if(!m)return;\n'
         'var base=m[1]+(m[2]||""),dom=m[3],sc=m[4],n=m[5];\n'
         'var q=["dom="+dom];\n'
@@ -914,9 +936,9 @@ def render_404(fams):
         'location.replace(base+"?"+q.join("&")+(extra?"&"+extra:"")+location.hash);\n'
         '})();\n'
         '</script></head><body><h1>404 – Page not found</h1>'
-        '<p><a href="%s">Cubature Atlas (EN)</a> · <a href="%sde/">Cubature Atlas (DE)</a></p>'
+        '<p><a href="%s">Cubature Atlas (EN)</a> · <a href="%sde/">Cubature Atlas (DE)</a> · <a href="%sru/">Cubature Atlas (RU)</a> · <a href="%szh/">Cubature Atlas (ZH)</a></p>'
         '</body></html>\n'
-    ) % (RULE_CSS, src_js, BASE_URL, BASE_URL)
+    ) % (RULE_CSS, src_js, BASE_URL, BASE_URL, BASE_URL, BASE_URL)
 
 
 def write_404(fams):
@@ -924,14 +946,13 @@ def write_404(fams):
         fh.write(render_404(fams))
 
 
-def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False, stored=None):
+def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
-    for lang in ("en", "de"):
-        t = en if lang == "en" else de
+    for lang in LANGS:
         for dom in DOMAINS:
-            t.setdefault("dom_" + dom, dom)
+            texts[lang].setdefault("dom_" + dom, dom)
     template = open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8").read()
     template = template.replace("/*__NEWTON_COTES__*/null", load_newton_cotes())
     # Files in site_template/static/ are copied unchanged to the site root
@@ -957,33 +978,33 @@ def build_site(fams, en, de, doc_en, doc_de, stale_doc, *, preview=False, stored
         with open(os.path.join(SITE, "data", "pts-%s.json.gz" % dom), "wb") as fh:
             fh.write(packed)
         print("  %s points: %d -> %d bytes in %.2fs" % (dom, len(raw_bytes), len(packed), time.perf_counter() - started), flush=True)
-    for lang in ("en", "de"):
+    for lang in LANGS:
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
-        data = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored)
+        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored)
         maxn = data["maxn"]
-        target = SITE if lang == "en" else os.path.join(SITE, "de")
+        target = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(target, exist_ok=True)
         with open(os.path.join(target, "index.html"), "w", encoding="utf8") as fh:
-            fh.write(page_html(template, data, lang, en, de))
+            fh.write(page_html(template, data, lang, texts))
         print("Built %s page in %.2fs" % (lang, time.perf_counter() - started), flush=True)
         if lang == "en" and not preview:
             print("Building full atlas download...", flush=True)
             started = time.perf_counter()
-            full = payload(fams, en, de, doc_en, doc_de, stale_doc, lang, include_pts=True, stored=stored)
+            full = payload(fams, texts, docs, stale_doc, lang, include_pts=True, stored=stored)
             raw = json.dumps({k: full[k] for k in ("families", "refs", "litcounts")}, ensure_ascii=False).encode("utf8")
             packed = gzip.compress(raw, compresslevel=6, mtime=0)
             with open(os.path.join(SITE, "data", "atlas.json.gz"), "wb") as fh:
                 fh.write(packed)
             print("Full atlas: %d -> %d bytes in %.2fs" % (len(raw), len(packed), time.perf_counter() - started), flush=True)
-    urls = [BASE_URL, BASE_URL + "de/"]
-    for lang in ("en", "de"):
-        t = en if lang == "en" else de
-        base = SITE if lang == "en" else os.path.join(SITE, "de")
+    urls = [BASE_URL + LANG_DIRS[lang] for lang in LANGS]
+    for lang in LANGS:
+        t = texts[lang]
+        base = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(os.path.join(base, "rules"), exist_ok=True)
         with open(os.path.join(base, "rules", "index.html"), "w", encoding="utf8") as fh:
             fh.write(index_page(fams, lang, t))
-        urls.append(BASE_URL + ("" if lang == "en" else "de/") + "rules/index.html")
+        urls.append(BASE_URL + LANG_DIRS[lang] + "rules/index.html")
     # The preview publisher only keeps the viewer, point chunks and rule index.
     if not preview:
         os.makedirs(os.path.join(SITE, "downloads"))
@@ -1018,7 +1039,7 @@ def main():
                     help="with --base: check only the rule files this change adds or modifies (before a commit); implies --check")
     ap.add_argument("--numerical-only", action="store_true",
                     help="with --changed: fast numerical check only (skip .proof, status and symmetry checks before CI minimises and proves)")
-    ap.add_argument("--sync-hashes", action="store_true", help="record the current English texts as source of the German ones")
+    ap.add_argument("--sync-hashes", nargs="?", const="de", choices=TRANSLATED, metavar="LANG", help="record the current English texts as source of the texts of one language (default de; de, ru or zh)")
     ap.add_argument("-j", "--jobs", type=int, default=0,
                     help="number of single-threaded worker processes for rule verification (0 = auto, 1 = sequential)")
     args = ap.parse_args()
@@ -1029,7 +1050,7 @@ def main():
     if args.numerical_only and not args.changed:
         ap.error("--numerical-only requires --changed")
     if args.sync_hashes:
-        sync_hashes()
+        sync_hashes(args.sync_hashes)
         return
     only = None
     if args.changed:
@@ -1048,7 +1069,7 @@ def main():
     if not args.numerical_only:
         attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
-    en, de, doc_en, doc_de, stale_doc = check_i18n(args.strict)
+    texts, docs, stale_doc = check_i18n(args.strict)
     print("Finished metadata and proof checks in %.2fs" % (time.perf_counter() - started), flush=True)
     total =sum(len(f["rules"]) for f in fams)
     for f in fams:
@@ -1078,7 +1099,7 @@ def main():
         print("Building site...", flush=True)
         # the fixed formula rules are far too large for the page: it computes them and only needs to know which are stored
         site_fams = [f for f in fams if f["role"] != "gauss"]
-        n = build_site(site_fams, en, de, doc_en, doc_de, stale_doc, preview=args.preview,
+        n = build_site(site_fams, texts, docs, stale_doc, preview=args.preview,
                        stored=stored_formula_degrees(fams))
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 

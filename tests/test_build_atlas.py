@@ -51,13 +51,13 @@ class BuildAtlasTests(unittest.TestCase):
         self.assertEqual(set(chunks.keys()), set(build_atlas.DOMAINS))
         self.assertEqual(json.loads(chunks["square"]), {"CA-C2-01-1-PI-MPC": [[0.0, 0.0, 4.0]]})
         self.assertEqual(len(hashes["square"]), 8)
-        lazy = build_atlas.payload(fams, {}, {}, "", "", False, "de", include_pts=False, pts_hashes=hashes)
+        lazy = build_atlas.payload(fams, {}, {}, {}, "de", include_pts=False, pts_hashes=hashes)
         r_lazy = lazy["families"][0]["rules"]["square"][0]
         self.assertNotIn("pts", r_lazy)
         self.assertEqual(r_lazy["n"], 1)
         self.assertEqual(lazy["links"]["ptsBase"], "../data/")
         self.assertEqual(lazy["ptsHash"]["square"], hashes["square"])
-        full = build_atlas.payload(fams, {}, {}, "", "", False, "en", include_pts=True)
+        full = build_atlas.payload(fams, {}, {}, {}, "en", include_pts=True)
         r_full = full["families"][0]["rules"]["square"][0]
         self.assertEqual(r_full["pts"], [[0.0, 0.0, 4.0]])
         self.assertNotIn("ptsBase", full["links"])

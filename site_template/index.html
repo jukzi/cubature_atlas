@@ -5,6 +5,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s-f0:#7DAFD8;--s-f1:#E08762;--s-f2:#62BA9E;--s-f3:#B98ED4;--s-f4:#DEA052;--s-f5:#A3A6AB}}
 :root[data-theme="dark"]{--s-f0:#7DAFD8;--s-f1:#E08762;--s-f2:#62BA9E;--s-f3:#B98ED4;--s-f4:#DEA052;--s-f5:#A3A6AB}
 #links a{color:var(--accent)}
+:root:lang(zh){--f-body:'IBM Plex Sans','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif;--f-display:'Source Serif 4','Songti SC','Noto Serif CJK SC',Georgia,serif}
 </style>
 <style>
 /* Self-hosted fonts (SIL OFL: IBM Plex, Source Serif 4); see site_template/static/fonts/README.md */
@@ -753,6 +754,8 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
       <div class="lang" role="group" data-i-label="workspaceLanguage">
         <button id="l-de" aria-label="Deutsch" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#171717"/><path d="M0 5.33h24V16H0z" fill="#d00"/><path d="M0 10.67h24V16H0z" fill="#ffce00"/></svg><span>DE</span></button>
         <button id="l-en" aria-label="English" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#012169"/><path d="M0 0l24 16m0-16L0 16" stroke="#fff" stroke-width="3"/><path d="M0 0l24 16m0-16L0 16" stroke="#c8102e" stroke-width="1"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/></svg><span>EN</span></button>
+        <button id="l-ru" aria-label="Русский" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#fff"/><path d="M0 5.33h24V16H0z" fill="#0039a6"/><path d="M0 10.67h24V16H0z" fill="#d52b1e"/></svg><span>RU</span></button>
+        <button id="l-zh" aria-label="简体中文" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#de2910"/><path d="M4 2l.9 2.7h2.8L5.4 6.3l.9 2.7L4 7.4 1.7 9l.9-2.7L.3 4.7h2.8z" fill="#ffde00"/></svg><span>中文</span></button>
       </div>
       <button class="thm" id="b-theme" type="button" aria-label="Theme"></button>
     </div>
@@ -1091,22 +1094,22 @@ function tetraLB(n){var k=Math.floor(n/2);if(n%2===0)return binom(k+3,3);if(n===
 function cubeLB(n){var k=Math.floor(n/2);if(n%2===0)return binom(k+3,3);var ev=0,od=0;for(var j=0;j<=k;j++){if(j%2===0)ev+=binom(j+2,2);else od+=binom(j+2,2);}return k%2===0?2*ev-1:2*od;}
 var INTERVAL_MAXN=Math.max(200,MAXN);
 var DOM={
- interval:{lab:{de:'Intervall',en:'Interval'},range:'[−1,1]',dim:1,grp:'1D',box:true,c:[0],s:1,verts:[[-1],[1]],edges:[],vol:2,
+ interval:{lab:{de:'Intervall',en:'Interval',ru:'Отрезок',zh:'区间'},range:'[−1,1]',dim:1,grp:'1D',box:true,c:[0],s:1,verts:[[-1],[1]],edges:[],vol:2,
    abz:seq(function(n){return CEIL((n+1)/2);},INTERVAL_MAXN),low:seq(function(n){return CEIL((n+1)/2);},INTERVAL_MAXN),gauss:seq(function(n){return CEIL((n+1)/2);},INTERVAL_MAXN),cols:LCOLS("interval")},
- triangle:{lab:{de:'Dreieck',en:'Triangle'},range:'(0,0) (1,0) (0,1)',dim:2,grp:'2D',box:false,c:[1/3,1/3],s:1.7,verts:[[0,0],[1,0],[0,1]],edges:[[0,1],[1,2],[2,0]],vol:.5,
+ triangle:{lab:{de:'Dreieck',en:'Triangle',ru:'Треугольник',zh:'三角形'},range:'(0,0) (1,0) (0,1)',dim:2,grp:'2D',box:false,c:[1/3,1/3],s:1.7,verts:[[0,0],[1,0],[0,1]],edges:[[0,1],[1,2],[2,0]],vol:.5,
    abz:ABZ2,low:seq(function(n){var k=Math.floor(n/2);return binom(k+2,2)+(n%2?Math.floor((k+1)/2):0);}),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),2);}),
    cols:LCOLS("triangle")},
- square:{lab:{de:'Quadrat',en:'Square'},range:'[−1,1]²',dim:2,grp:'2D',box:true,c:[0,0],s:1,verts:[[-1,-1],[1,-1],[1,1],[-1,1]],edges:[[0,1],[1,2],[2,3],[3,0]],vol:4,
+ square:{lab:{de:'Quadrat',en:'Square',ru:'Квадрат',zh:'正方形'},range:'[−1,1]²',dim:2,grp:'2D',box:true,c:[0,0],s:1,verts:[[-1,-1],[1,-1],[1,1],[-1,1]],edges:[[0,1],[1,2],[2,3],[3,0]],vol:4,
    abz:minSeq(ABZ2,seq(zSym(2))),low:seq(function(n){var k=Math.floor(n/2);return binom(k+2,2)+(n%2?Math.floor((k+1)/2):0);}),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),2);}),
    cols:LCOLS("square")},
- tetra:{lab:{de:'Tetraeder',en:'Tetrahedron'},range:'(0,0,0) (1,0,0) (0,1,0) (0,0,1)',dim:3,grp:'3D',box:false,c:[.25,.25,.25],s:1.9,verts:[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],edges:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],vol:1/6,
+ tetra:{lab:{de:'Tetraeder',en:'Tetrahedron',ru:'Тетраэдр',zh:'四面体'},range:'(0,0,0) (1,0,0) (0,1,0) (0,0,1)',dim:3,grp:'3D',box:false,c:[.25,.25,.25],s:1.9,verts:[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],edges:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],vol:1/6,
    abz:ABZ3,low:seq(tetraLB),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),3);}),
    cols:LCOLS("tetra")},
- cube:{lab:{de:'Würfel',en:'Cube'},range:'[−1,1]³',dim:3,grp:'3D',box:true,c:[0,0,0],s:1,
+ cube:{lab:{de:'Würfel',en:'Cube',ru:'Куб',zh:'立方体'},range:'[−1,1]³',dim:3,grp:'3D',box:true,c:[0,0,0],s:1,
    verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],vol:8,
    abz:minSeq(ABZ3,seq(zSym(3))),low:seq(cubeLB),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),3);}),
    cols:LCOLS("cube")},
- pyramid:{lab:{de:'Pyramide',en:'Pyramid'},range:'0 ≤ z ≤ 1, |x|, |y| ≤ 1−z',dim:3,grp:'3D',box:false,c:[0,0,.25],s:1,
+ pyramid:{lab:{de:'Pyramide',en:'Pyramid',ru:'Пирамида',zh:'四棱锥'},range:'0 ≤ z ≤ 1, |x|, |y| ≤ 1−z',dim:3,grp:'3D',box:false,c:[0,0,.25],s:1,
    verts:[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[0,0,1]],edges:[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]],vol:4/3,
    abz:ABZ3,low:seq(function(n){return binom(Math.floor(n/2)+3,3);}),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),3);}),
    cols:LCOLS("pyramid")}
@@ -1207,12 +1210,17 @@ FAMX.forEach(function(x,i){SERCOL[x.k]='--s-f'+(i%6);SERSYM[x.k]=['square','hex'
 /* ---------- Sprache ---------- */
 var LANG=ATLAS.lang||'en';
 function cite(){var a=[].slice.call(arguments);return a.map(function(n){return '<a class="cite" href="#r'+n+'">['+n+']</a>';}).join('');}
-var T=ATLAS.i18n;['de','en'].forEach(function(l){T[l].certSum=function(d,ok,tot,ins){return T[l].certSumTpl.replace('{dom}',DOM[d].lab[l]).replace('{ok}',ok).replace('{tot}',tot).replace('{ins}',ins);};});
+var LANGS=['en','de','ru','zh'];
+/* Family texts exist in English and German; the other languages show the English text. */
+ATLAS.families.forEach(function(f){['name','short','description'].forEach(function(k){LANGS.forEach(function(l){if(!f[k][l])f[k][l]=f[k].en;});});});
+var COMMA=function(){return LANG==='de'||LANG==='ru';};
+var T=ATLAS.i18n;LANGS.forEach(function(l){T[l].certSum=function(d,ok,tot,ins){return T[l].certSumTpl.replace('{dom}',DOM[d].lab[l]).replace('{ok}',ok).replace('{tot}',tot).replace('{ins}',ins);};});
 function t(k){return T[LANG][k];}
 
 /* ---------- Dokumentation ---------- */
-function docHTML(){var de=LANG==='de',h=[];
-  if(de&&ATLAS.docStale)h.push('<p class="sub" style="grid-column:1/-1">Hinweis: Diese Übersetzung ist eventuell nicht aktuell; maßgeblich ist die englische Fassung.</p>');
+var DOCSTALE={de:'Hinweis: Diese Übersetzung ist eventuell nicht aktuell; maßgeblich ist die englische Fassung.',ru:'Примечание: этот перевод может быть устаревшим; определяющей является английская версия.',zh:'注意：此译文可能已过时，请以英文版为准。'};
+function docHTML(){var h=[];
+  if(DOCSTALE[LANG]&&ATLAS.docStale&&ATLAS.docStale[LANG])h.push('<p class="sub" style="grid-column:1/-1">'+DOCSTALE[LANG]+'</p>');
   h.push(ATLAS.doc[LANG]);
   var fs='<div><h3 id="e-fam">'+t('famH')+'</h3>';
   ATLAS.families.forEach(function(f){var cnt=0;Object.keys(f.rules||{}).forEach(function(d){cnt+=f.rules[d].length;});
@@ -1224,8 +1232,8 @@ var REFS=ATLAS.refs;
 
 /* ---------- Zustand ---------- */
 var st={dom:'interval',n:2,mode:'abs',hide:{},R:rotYP(-.7,.45),auto:true,size:true,edge:true,sym:false,guides:false,cells:false,dance:false,persp:false,pack:false,equi:true,trig:false,R2:rotYP(0,Math.PI/2),fn:'cos',src:'gauss'};
-function fmt(x){return x.toLocaleString(LANG==='de'?'de-DE':'en-US',{useGrouping:false});}
-function dec(x,k){var s=x.toFixed(k);return LANG==='de'?s.replace('.',','):s;}
+function fmt(x){return x.toLocaleString({de:'de-DE',ru:'ru-RU',zh:'zh-CN'}[LANG]||'en-US',{useGrouping:false});}
+function dec(x,k){var s=x.toFixed(k);return COMMA()?s.replace('.',','):s;}
 function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));return dec(x/Math.pow(10,e),1)+'·10<sup>'+String(e).replace('-','−')+'</sup>';}
 function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 function foundN(dom,n){var r=DATA[dom][n];return r?r.n:null;}
@@ -2671,7 +2679,7 @@ function comparisonCatalog(dom,ids){
     var prefix='formula-'+dom+'-'+kind;
     if(!ids.some(id=>id.startsWith(prefix+'@')))continue;
     var label=kind==='gauss'?(dim===1?'srcGaussL':'srcGaussB'):(kind==='cc'?'srcCcB':'srcLobB');
-    var family={id:prefix,short:{en:T.en[label],de:T.de[label]}};
+    var family={id:prefix,short:{en:T.en[label],de:T.de[label],ru:T.ru[label],zh:T.zh[label]}};
     var degrees=STORED[kind].interval.filter(n=>n<=formulaDeg(kind,MX(dom)));
     list=list.concat(degrees.map(function(deg){
       var n=kind==='gauss'?((deg+1)/2)**dim:kind==='lob'?(deg+3)/2:symN(deg);
@@ -3337,7 +3345,7 @@ function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;i
   for(k=0;k<=K-K0;k+=step){var tx=cx(R-(K-k)-ph);h+='<line class="ax" x1="'+tx+'" x2="'+tx+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+tx+'" y="82" text-anchor="middle">'+k+'</text>';}
   /* the title names the unit of the axis, the shell width u of this domain */
   /* title with the unit, and an info mark (shared popup, hover or click) that explains the formula */
-  var uv=Math.round(su.u*1e4)/1e4,uvs=LANG==='de'?String(uv).replace('.',','):String(uv);
+  var uv=Math.round(su.u*1e4)/1e4,uvs=COMMA()?String(uv).replace('.',','):String(uv);
   var title=t('edgeDist').replace('{u}',su.lab);svg.setAttribute('aria-label',title);
   var tip=t('edgeDistTip').replace('{u}',su.lab).replace('{n}',distN).replace('{uv}',uvs);
   h+='<text x="'+(X1-14)+'" y="10" text-anchor="end">'+title+'</text><text class="oq" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('edgeDistBtn'))+'" data-tip="'+escA(tip)+'" x="'+X1+'" y="10" text-anchor="end">ⓘ</text>';
@@ -4150,7 +4158,7 @@ function renderTip(r,dom,hi,orb){if(!ntip)return;
   h+='</div>';
   var nm=['x','y','z'];for(var a=0;a<dim;a++)h+='<div><span class="ntk">'+nm[a]+' = </span>'+fmtCoord(p[a])+'</div>';
   var lam=baryOf(dom,p);
-  if(lam)h+='<div><span class="ntk">λ = </span>('+lam.map(fmtCoord).join(LANG==='de'?'; ':', ')+')</div>';
+  if(lam)h+='<div><span class="ntk">λ = </span>('+lam.map(fmtCoord).join(COMMA()?'; ':', ')+')</div>';
   h+='<div><span class="ntk">w = </span>'+fmtWeight(w)+'</div>';
   var wt=theoWeight(r,dom,p);
   if(wt!==undefined){h+='<div><span class="ntk">w<sub>'+t('tipTheo')+'</sub> = '+theoFormula(dom)+' = </span>'+(wt===null?'—':fmtWeight(wt))+'</div>';
@@ -5077,7 +5085,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   /* Legend: every drawn line on its own, composite variants right after their base rule, rounding bound last. */
   var cEnt=function(key,lab){cser.forEach(function(c){if(c.key===key&&c.pts.length)ents.push({key:key,color:SERCOL[key],w:1.8,dash:key==='found'?'':SERSTY[key][1],op:COP[c.k],label:t('compLbl').replace('{s}',lab).replace('{c}',c.c)});});};
   if(cm)cEnt(piK,srcLabel(piK,dom));
-  if(gp.length)ents.push({key:'gauss',color:'--s-gauss',w:2,dash:'10 3 2 3',label:t('legGauss')+(dom==='interval'?'':' (Duffy, '+(LANG==='de'?'Gauß–Legendre':'Gauss–Legendre')+')')});
+  if(gp.length)ents.push({key:'gauss',color:'--s-gauss',w:2,dash:'10 3 2 3',label:t('legGauss')+(dom==='interval'?'':' (Duffy, '+({de:'Gauß–Legendre',ru:'Гаусс–Лежандр',zh:'高斯–勒让德'}[LANG]||'Gauss–Legendre')+')')});
   if(cm&&gp.length)cEnt('gauss',t('legGauss'));
   if(lit.length)ents.push({key:'sym',color:'--s-sym',w:1.5,dash:'5 3',label:t('litLbl')});
   ents.push({key:'noise',color:'--s-abz',w:2,dash:'',nosym:true,label:t('noiseLbl')});
@@ -5404,7 +5412,7 @@ function updTheme(){drawComparison();var b=$('#b-theme');if(!b)return;var dk=isD
 var bTheme=$('#b-theme');if(bTheme)bTheme.onclick=function(){var nxt=isDark()?'light':'dark';document.documentElement.dataset.theme=nxt;try{localStorage.setItem('atlasTheme',nxt);}catch(_){}updTheme();};
 function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTitle');$('#h1').innerHTML=t('titleHtml');$('#repo-link').href=ATLAS.links.repo;$('#links').innerHTML='<a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.24037245">'+t('linkDoi')+'</a> · <a href="'+ATLAS.links.data+'">'+t('linkData')+'</a> · <a href="'+ATLAS.links.zip+'">'+t('linkZip')+'</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/" rel="license">'+t('linkLicense')+'</a>';
   Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(e){var k=e.getAttribute('data-i');if(typeof t(k)==='string'){if(t(k).indexOf('<sup>')>=0)e.innerHTML=t(k);else e.textContent=t(k);}});
-  $('#l-de').setAttribute('aria-pressed',LANG==='de');$('#l-en').setAttribute('aria-pressed',LANG==='en');
+  LANGS.forEach(function(l){$('#l-'+l).setAttribute('aria-pressed',LANG===l);});
   updTheme();
   document.querySelectorAll('[data-i-label]').forEach(function(e){e.setAttribute('aria-label',t(e.dataset.iLabel));if(e.classList.contains('zrb'))e.title=t(e.dataset.iLabel);});
   $('#kw').innerHTML=t('kw').map(function(x){return '<span>'+x+'</span>';}).join('');
@@ -5413,7 +5421,7 @@ function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTi
     if(/^https?:$/.test(link.protocol)&&link.origin!==location.origin)markExternalLink(link);
   });}
 function setLang(l){LANG=l;applyLang();fsLabels();refresh();if(workspace==='data')renderRuleIndex();}
-$('#l-de').onclick=function(){navigate(function(){setLang('de');},location.hash);};$('#l-en').onclick=function(){navigate(function(){setLang('en');},location.hash);};
+LANGS.forEach(function(l){$('#l-'+l).onclick=function(){navigate(function(){setLang(l);},location.hash);};});
 function exClampDeg(){var lim=EXMX();if(st.n>lim){var m=ruleAt(lim)?lim:degNext(lim,-1);st.n=m==null?lim:m;viewer();}}
 function refresh(){if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';renderSym();renderIdeas();renderComparison();}
 window.addEventListener('resize',function(){draw();drawEx();});
@@ -5421,11 +5429,12 @@ if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventL
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 window.__selftest=function(){var out=[];['interval','triangle','square','tetra','cube','pyramid'].forEach(function(dom){['sqrt','log','sin','cos','zsin','gosc','gprod','gcorner','ggauss'].forEach(function(k){var a=analytic(dom,k);if(a==null)return;var dim0=0,dim=DOM[dom].dim,r=refIntegral(dom,fdef(dom,k),dim===3?120:(dim===2?300:2000));out.push(dom+' '+k+' '+a+' '+r+' '+Math.abs(a-r));});});return out;};
 /* ---------- state in the URL ----------
-   Language, domain, rule source and degree are in the path (de/ prefix, then for example tetra/npi/8/); the other settings
+   Language, domain, rule source and degree are in the path (de/, ru/ or zh/ prefix, then for example tetra/npi/8/); the other settings
    are in the query string. Both are written back while the user changes things and are read on load.
    The pages behind these paths are small stubs (tools/build_atlas.py) that send the browser to this page with the
    settings in the query string; this page then writes the path again. */
-var URLROOT=document.baseURI,URLEN=LANG==='en'?URLROOT:new URL('../',URLROOT).href,URLDE=LANG==='de'?URLROOT:URLROOT+'de/';
+var URLROOT=document.baseURI,URLBASE=LANG==='en'?URLROOT:new URL('../',URLROOT).href,URLL={};
+LANGS.forEach(function(l){URLL[l]=l==='en'?URLBASE:URLBASE+l+'/';});
 var URLTOG=['size','edge','sym','guides','dance','persp','pack','auto','equi'],URLDEF={dom:st.dom,n:st.n,mode:st.mode,fn:st.fn,lang:LANG,exauto:exV.auto,drill:DRILL.on,tog:{}};
 URLTOG.forEach(function(k){URLDEF.tog[k]=st[k];});
 function urlDefSrc(dom){return DOM[dom].dim===1?'gauss':'found';}
@@ -5447,7 +5456,7 @@ function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){re
   URLTOG.forEach(function(k){var v=q.get(k);if(v==='0'||v==='1'){st[k]=v==='1';var b=$('#b-'+k);if(b)b.setAttribute('aria-pressed',st[k]);}});
   var e=q.get('exauto');if(e==='0'||e==='1'){exV.auto=e==='1';$('#b-exauto').setAttribute('aria-pressed',exV.auto);}
   var dr=q.get('drill');if(dr==='0'||dr==='1'){DRILL.on=dr==='1';['#b-sub','#b-subE'].forEach(function(x){var b=$(x);if(b)b.setAttribute('aria-pressed',DRILL.on);});}}
-function urlState(){var q=[],root=LANG==='de'?URLDE:URLEN,path=root;
+function urlState(){var q=[],root=URLL[LANG],path=root;
   if(st.dom!==URLDEF.dom||st.src!==urlDefSrc(st.dom)||st.n!==URLDEF.n)path=root+st.dom+'/'+srcCode(st.src)+'/'+st.n+'/';
   if(workspace!=='rule')q.push('tab='+workspace);
   if(workspace==='comparison'){

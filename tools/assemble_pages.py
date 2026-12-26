@@ -105,8 +105,8 @@ def extract(artifact, dest, remaining, preview=False):
                            (p.name.endswith(".json.gz") or (p.suffix == ".json" and info.filename + ".gz" not in names)))
                 is_font = len(p.parts) == 2 and p.parts[0] == "fonts" and p.suffix == ".woff2"
                 is_rule_image = len(p.parts) == 2 and p.parts[0] == "rule-images" and (p.name == "manifest.json" or p.suffix == ".png")
-                if preview and not (info.filename in ("index.html", "de/index.html", "404.html",
-                        "rules/index.html", "de/rules/index.html", ".nojekyll") or is_data or is_rule_image or is_font):
+                if preview and not (info.filename in ("index.html", "de/index.html", "ru/index.html", "zh/index.html", "404.html",
+                        "rules/index.html", "de/rules/index.html", "ru/rules/index.html", "zh/rules/index.html", ".nojekyll") or is_data or is_rule_image or is_font):
                     continue
                 selected.append(info)
                 total += info.file_size
@@ -126,12 +126,13 @@ def repair_preview_links(dest, sha):
     """Keep legacy artifacts navigable after stripping redundant files."""
     import re
     source = "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/blob/" + sha + "/rules/"
-    for name in ("index.html", "de/index.html", "rules/index.html", "de/rules/index.html"):
+    for name in ("index.html", "de/index.html", "ru/index.html", "zh/index.html",
+                 "rules/index.html", "de/rules/index.html", "ru/rules/index.html", "zh/rules/index.html"):
         path = dest / name
         if not path.exists():
             continue
         html = path.read_text(encoding="utf8")
-        html = re.sub(r'(?:"url"\s*:\s*"|href=")(?:de/)?rules/([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid)/CA-[A-Za-z0-9-]+)\.html"', lambda m: m.group(0).split("rules/", 1)[0].removesuffix("de/") + source + m.group(1) + '.json"', html)
+        html = re.sub(r'(?:"url"\s*:\s*"|href=")(?:(?:de|ru|zh)/)?rules/([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid)/CA-[A-Za-z0-9-]+)\.html"', lambda m: m.group(0).split("rules/", 1)[0].removesuffix("de/").removesuffix("ru/").removesuffix("zh/") + source + m.group(1) + '.json"', html)
         if name.endswith("rules/index.html"):
             html = re.sub(r'href="([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid)/CA-[A-Za-z0-9-]+)\.html"', lambda m: 'href="' + source + m.group(1) + '.json"', html)
         html = html.replace(' · <a href="'+ "'+ATLAS.links.zip+'" +'">'+ "'+t('linkZip')+'" +'</a>', '')

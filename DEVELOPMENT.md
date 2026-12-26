@@ -12,8 +12,8 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 | `literature.md` | Literature on the topic: used in the atlas, tried but not worthwhile, not used yet (with links and abstracts) |
 | `SEARCH_PROMPT.md`, `search_notes/` | Prompt for search agents, and per domain what worked and what was tried without gain |
 | `reference_data/literature_counts.json` | Node counts from the literature without stored points (Xiao–Gimbutas, symmetric rules, Pinkse) |
-| `i18n/en.json`, `i18n/de.json` | Texts of the website (English is the source) |
-| `content/en/`, `content/de/` | Documentation section of the website |
+| `i18n/en.json`, `i18n/de.json`, `i18n/ru.json`, `i18n/zh.json` | Texts of the website in English (the source), German, Russian and Chinese (simplified script) |
+| `content/en/`, `content/de/`, `content/ru/`, `content/zh/` | Documentation section of the website |
 | `content/references.json` | Bibliography, sorted by year (undated last); `n` is the stable citation number `[n]` (unique, need not ascend); after adding an entry run `tools/sort_references.py` |
 | `tools/sort_references.py` | Sorts the bibliography by year and gives new entries the next free number (`--renumber`: renumber by position and every use of the numbers) |
 | `tools/state_table.py` | Prints the complete domain/degree matrix (degrees 1–30 plus higher degrees up to the highest stored degree per domain), including missing cells, with counting value Z, stored PI/PO node counts and gaps N - Z (options `--domain`, `--min-degree`, `--csv`) |
@@ -175,7 +175,7 @@ For every rule the stored numbers pass, and an exact rule with the stored qualit
 
 The page computes the formula rules (Gauss–Legendre and its products, Gauss–Lobatto, Clenshaw–Curtis, Newton–Cotes) in the browser. The page shows one of these interval rules only if it is stored in `rules/` (`stored_formula_degrees` in `tools/build_atlas.py`). The Gauss products of all domains are built in the browser from the stored Gauss–Legendre rules of the interval (`stored_legendre`) and, on triangle, tetrahedron and pyramid, from Gauss–Jacobi rules that the browser computes. To show higher degrees, add the interval rule files.
 
-The build writes `site/`: the English page, the German page under `de/`, one static page per rule (both languages, for search engines), `data/atlas.json`, a ZIP of all rules, and `sitemap.xml`. GitHub Actions run the check on every pull request and publish a live preview of the pull request under `pr-preview/pr-<number>/`. On every push to `main` they deploy `site/` to the `gh-pages` branch, which GitHub Pages serves (`.github/workflows/atlas.yml`).
+The build writes `site/`: the English page, the German, Russian and Chinese pages under `de/`, `ru/` and `zh/`, one static page per rule (both languages, for search engines), `data/atlas.json`, a ZIP of all rules, and `sitemap.xml`. GitHub Actions run the check on every pull request and publish a live preview of the pull request under `pr-preview/pr-<number>/`. On every push to `main` they deploy `site/` to the `gh-pages` branch, which GitHub Pages serves (`.github/workflows/atlas.yml`).
 
 ## Single-CPU simplex solves
 
@@ -263,6 +263,6 @@ A single solve of `code/cubature_generic.py` (also called by the start programs 
 
 ## Translations
 
-English is the source. `i18n/de.json` stores, for each key, a hash of the English text it was translated from (`_source`), and `content/de/documentation.html` does the same in its first line. If an English text changes, the build warns that the German one is stale (`--strict` turns this into an error), and the German page shows a notice. After updating the German text, run `python tools/build_atlas.py --sync-hashes`.
+English is the source. `i18n/de.json` stores, for each key, a hash of the English text it was translated from (`_source`), and `content/de/documentation.html` does the same in its first line. If an English text changes, the build warns that the German one is stale (`--strict` turns this into an error), and the German page shows a notice. After updating the German text, run `python tools/build_atlas.py --sync-hashes`. Russian (`ru`) and Chinese (`zh`) work the same way, but are lenient: missing or outdated texts only warn, the page shows the English text (family names and descriptions exist only in English and German and also show the English text), and `--sync-hashes ru` or `--sync-hashes zh` marks them as current. The pages use the system fonts for Cyrillic and Chinese characters.
 
 The `equal_weights` family (`"equal_weights": true` in its `family.json`) holds rules whose weights are all exactly the volume divided by the number of nodes (Chebyshev-type rules). The build rejects a rule of the family whose weights differ and `tools/prepare_pr_rules.py` skips the L2 weight minimisation (the weights are fixed). The interval proof is the normal one for every rule (weights free); the equality of the weights is checked numerically by the build, like the theoretical weights.

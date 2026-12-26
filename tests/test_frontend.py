@@ -417,18 +417,21 @@ for(const dim of [2,3]){
         proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
-    def test_template_data_i_keys_exist_in_en_and_de(self):
+    def test_template_data_i_keys_exist_in_all_languages(self):
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
         with open(os.path.join(ROOT, "i18n", "en.json"), encoding="utf8") as fh:
             en = json.load(fh)
-        with open(os.path.join(ROOT, "i18n", "de.json"), encoding="utf8") as fh:
-            de = json.load(fh)
+        translated = {}
+        for lang in ("de", "ru", "zh"):
+            with open(os.path.join(ROOT, "i18n", lang + ".json"), encoding="utf8") as fh:
+                translated[lang] = json.load(fh)
         keys = set(re.findall(r'data-i="([^"]+)"', tpl))
         self.assertTrue(keys)
         for k in sorted(keys):
             self.assertIn(k, en, f"data-i='{k}' missing from i18n/en.json")
-            self.assertIn(k, de, f"data-i='{k}' missing from i18n/de.json")
+            for lang, tr in translated.items():
+                self.assertIn(k, tr, f"data-i='{k}' missing from i18n/{lang}.json")
 
     def test_404_router_handles_en_de_preview_and_invalid_paths(self):
         node = shutil.which("node")
@@ -455,6 +458,8 @@ const cases = [
   ["/cubature_atlas/rules/foo/square/", "", "", null],
   ["/cubature_atlas/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
   ["/cubature_atlas/de/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
+  ["/cubature_atlas/ru/cube/npi/8/", "", "", "/cubature_atlas/ru/?dom=cube&src=found&n=8"],
+  ["/cubature_atlas/zh/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
   ["/cubature_atlas/not-a-domain/", "", "", null],
 ];
 for (const [pathname, search, hash, expected] of cases) {
