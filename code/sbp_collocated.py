@@ -907,6 +907,7 @@ TARGETED_START = False
 ELIMINATE = False
 BIG_START = False
 BIG_START_2D = False
+FAST_ELIMINATE = False
 BIG_START_2D_FACTOR = 1.6
 
 # orbit-kind counts (axis-like, diag3, diag2, plane0, plane2, gen) of the large interior starts of --big-start
@@ -1125,8 +1126,38 @@ def _validate_candidate(domain, degree, nodes, weights, expected_n):
     return True, res
 
 
+def _eliminate_batches(domain, degree, fixed_orbits, prob, theta):
+    """Drop the k interior orbits with the smallest total weight at once (k halves on failure)."""
+    k = max(2, prob.n_free // 8)
+    while k >= 2 and prob.n_free > k + 1:
+        wts = theta[:prob.n_orbits] ** 2
+        free_w = wts[prob.n_fixed:] * prob.free_mults
+        drop = set(i for i in np.argsort(free_w) if prob.free_kinds[i] != "center")
+        drop = set(list(sorted(drop, key=lambda i: free_w[i]))[:k])
+        kinds = [kd for j, kd in enumerate(prob.free_kinds) if j not in drop]
+        new = CollocatedProblem(domain, degree, fixed_orbits, kinds)
+        ok = False
+        if new.n_params >= new.m:
+            keep = [j for j in range(prob.n_free) if j not in drop]
+            parts = [np.concatenate([theta[:prob.n_fixed], theta[prob.n_fixed:prob.n_orbits][keep]])]
+            for j in keep:
+                parts.append(theta[prob.coord_slices[j]])
+            theta0 = new.nnls_init_weights(np.concatenate(parts))
+            th, res = _lm_solve(new, theta0)
+            if res <= 1e-12:
+                nodes, weights = new.expand_rule(th)
+                ok, _ = _validate_candidate(domain, degree, nodes, weights, new.total_nodes)
+        if ok:
+            prob, theta = new, th
+        else:
+            k //= 2
+    return prob, theta
+
+
 def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=8):
     """Warm-start node removal: drop one interior orbit, re-solve, repeat while it converges."""
+    if FAST_ELIMINATE:
+        prob, theta = _eliminate_batches(domain, degree, fixed_orbits, prob, theta)
     while prob.n_free > 1:
         wts = theta[:prob.n_orbits] ** 2
         free_w = wts[prob.n_fixed:] * prob.free_mults
@@ -1366,6 +1397,8 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
         cmd += " --big-start"
     if BIG_START_2D:
         cmd += " --big-start-2d"
+    if FAST_ELIMINATE:
+        cmd += " --fast-eliminate"
     return cmd + " --out results"
 
 
@@ -1501,6 +1534,7 @@ def parse_args(argv=None):
     parser.add_argument("--max-extra", type=int, default=16, help="extra interior node cap above parameter-count estimate")
     parser.add_argument("--targeted", action="store_true", help="deterministic farthest-point start in angle coordinates (square, triangle) instead of random starts")
     parser.add_argument("--eliminate", action="store_true", help="after a solution, remove interior orbits one by one with warm-start re-solves")
+    parser.add_argument("--fast-eliminate", action="store_true", help="remove several interior orbits per step first (large starts at high degree), then one by one")
     parser.add_argument("--big-start-2d", action="store_true", help="square, triangle: one large targeted interior start (about 1.6 times the number of free unknowns), then remove orbits one by one (implies --targeted)")
     parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
@@ -1514,7 +1548,8 @@ def main(argv=None):
     global ELIMINATE
     TARGETED_START = args.targeted
     ELIMINATE = args.eliminate
-    global BIG_START, BIG_START_2D
+    global BIG_START, BIG_START_2D, FAST_ELIMINATE
+    FAST_ELIMINATE = args.fast_eliminate
     BIG_START = args.big_start
     BIG_START_2D = args.big_start_2d
     if BIG_START or BIG_START_2D:
