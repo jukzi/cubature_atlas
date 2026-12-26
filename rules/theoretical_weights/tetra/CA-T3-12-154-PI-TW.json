@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = (1/6) sqrt(l1 l2 l3 l4)_i / sum_j sqrt(l1 l2 l3 l4)_j (not unknowns), only the nodes solved with Levenberg-Marquardt in the sphere angles (lambda = u^2); start: barycentric lattice with the nodes closest to the boundary removed",
  "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py --domain tetra --degrees 12 --out /tmp/tw/out/tetra/12"},
- "status": "unproven",
+ "status": "proven",
  "nodes": [
   [0.024310472828018334, 0.14100895225249604, 0.8213723894881052, 0.0003333116273940102],
   [0.009123862240130124, 0.3770392029502265, 0.5989649342789756, 0.0003014178416436214],

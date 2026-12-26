@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
  "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py --domain cube --degrees 15 --out /tmp/tw/out/cube/15"},
- "status": "unproven",
+ "status": "proven",
  "nodes": [
   [0.9817454527426851, 0.5852431811726054, 0.6501203649328886, 0.009022538997659759],
   [0.9602249492457625, 0.6239294140203151, 0.04995625552930972, 0.01677997965065747],

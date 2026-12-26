@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-15-294-PI-TW",
+ "file": "rules/theoretical_weights/tetra/CA-T3-15-294-PI-TW.json",
+ "domain": "tetra",
+ "degree": 15,
+ "points": 294,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "1736900245a62f59",
+ "stored": {
+  "res_bound": 8.063525334436696e-15,
+  "res_ok": true,
+  "margin_exact": 1.09267904533e-05,
+  "minw_exact": 1.4190959454502714e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.167866055860432e-16,
+  "kratio": 0.6666666671727034,
+  "mode": "full",
+  "equations": 816,
+  "unknowns": 1176,
+  "dist": 3.912675343315965e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.58,
+ "ok_stored": true,
+ "ok_exist": true
+}
