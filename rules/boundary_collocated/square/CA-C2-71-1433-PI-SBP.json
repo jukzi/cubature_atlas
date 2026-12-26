@@ -15,7 +15,7 @@
   "seed": 0,
   "command": "python code/sbp_collocated.py square --degree 71 --facet lgl --seed 0 --starts 24 --targeted --big-start-2d --fast-eliminate --big-factor 1.8 --out results"
  },
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [
