@@ -6,6 +6,7 @@
  "degree": 57,
  "points": 8601,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "chiral",
  "origin": "found",
  "method": "Genuine A4 low-stratum orbit deletion from CA-T3-57-8605-PI-MPC: filter the retained tetra_orbit_chain rank candidates to actual deletions saving one through six nodes only, then use its unchanged projected Levenberg-Marquardt, interior refinement and one L2 descent iteration. Accepted orbit 701 of the already reduced N8605 parent (4-node orbit deletion), reducing N by four. Parent provenance: A4 orbit elimination from CA-T3-57-8609-PI-MPC using the scaled moment Jacobian nullspace with adaptive orbit deletion, projected Levenberg-Marquardt, interior refinement and one L2 descent iteration.",
