@@ -1,4 +1,4 @@
-"""Import spherical product rules on the unit ball B^3 (volume 4 pi / 3): Lebedev rules on the spheres times a radial Gauss-Jacobi rule.
+"""Spherical product rules on the unit ball B^3 (start rules of the search, not stored in the atlas; they have about 1.7 to 2 times the expected node count C(n+3,3)/4) (volume 4 pi / 3): Lebedev rules on the spheres times a radial Gauss-Jacobi rule.
 
 The ball rule of the degree n has the nodes rho_j u_i and the weights omega_j v_i.  (u_i, v_i) is a Lebedev-Laikov rule
 (positive weights, octahedral symmetry with inversion) on the unit sphere, taken unchanged from SciPy's

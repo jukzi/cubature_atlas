@@ -1,6 +1,6 @@
 """Fully symmetric (octahedral group O_h) cubature rules on the unit ball B^3 by orbit removal.
 
-Start: the spherical product rule of the family lebedev_gauss_jacobi of the smallest degree >= n (Lebedev-Laikov rule times
+Start: the spherical product rule (code/import_ball_literature.py, not stored in the atlas) of the smallest degree >= n (Lebedev-Laikov rule times
 radial Gauss-Jacobi rule, computed by code/import_ball_literature.py), grouped into O_h orbits.  Then orbits are removed one
 at a time (the lightest orbit first) and the moment equations of the invariant monomials x^2i y^2j z^2k (i >= j >= k,
 i + j + k <= n / 2) are solved again by Levenberg-Marquardt from the remaining orbits; the last solution with positive
