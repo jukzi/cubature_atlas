@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-05-20-PI-EQW",
+ "file": "rules/equal_weights/tetra/CA-T3-05-20-PI-EQW.json",
+ "domain": "tetra",
+ "degree": 5,
+ "points": 20,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "91f624b438dfa0c6",
+ "stored": {
+  "res_bound": 4.981047571094288e-15,
+  "res_ok": true,
+  "margin_exact": 1.4357120013502502e-13,
+  "minw_exact": 0.008333333333333333,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.838087064561684e-17,
+  "kratio": 0.6666666666669528,
+  "mode": "full",
+  "equations": 56,
+  "unknowns": 80,
+  "dist": 4.245458960672856e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

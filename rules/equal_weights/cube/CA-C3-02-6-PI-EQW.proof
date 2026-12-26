@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-02-6-PI-EQW",
+ "file": "rules/equal_weights/cube/CA-C3-02-6-PI-EQW.json",
+ "domain": "cube",
+ "degree": 2,
+ "points": 6,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "a59dc90596c341c6",
+ "stored": {
+  "res_bound": 4.370372954491006e-15,
+  "res_ok": true,
+  "margin_exact": 0.0076361232717185,
+  "minw_exact": 1.3333333333333333,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.996405107026006e-16,
+  "kratio": 0.6666666666666807,
+  "mode": "sym2",
+  "equations": 7,
+  "unknowns": 12,
+  "dist": 3.106629241874188e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
