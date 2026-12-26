@@ -22,30 +22,38 @@ def select_rows():
     dg=np.abs(np.diag(R));r=dim
     print('smallest kept pivot / largest',dg[dim-1]/dg[0],flush=True)
     return np.sort(piv[:r]),r
+def vparams_all(P,TY):
+    """P (O,4) -> v (O,4) per orbit type"""
+    V=np.empty(P.shape,dtype=P.dtype)
+    for typ,cols in ((0,[0,1,2,3]),(1,[0,0,1,2]),(2,[0,0,1,1]),(3,[0,0,0,1])):
+        m=TY==typ
+        if m.any():V[m]=P[m][:,cols]
+    return V
 def vparams(p,typ):
-    if typ==0:return np.array([p[0],p[1],p[2],p[3]])
-    if typ==1:return np.array([p[0],p[0],p[1],p[2]])
-    if typ==2:return np.array([p[0],p[0],p[1],p[1]])
-    return np.array([p[0],p[0],p[0],p[1]])
-def orbit(p,typ,sel):
-    v=vparams(p,typ);u=v/np.sqrt((v*v).sum())
-    X=lam_images(u);rho=np.prod(u)
-    ph=B(X)[:,sel].sum(0)
-    n=CNT[typ];return n*rho/24*ph, n*rho, n   # contribution c_o, n rho, n
+    return vparams_all(np.asarray(p)[None,:],np.array([typ]))[0]
+def contrib(P,TY,sel):
+    O=len(TY);V=vparams_all(P,TY);U=V/np.sqrt((V*V).sum(1))[:,None]
+    rho=np.prod(U,1);L=(U*U)[:,PERM][:,:,1:]     # (O,24,3)
+    X=L.reshape(O*24,3);ph=np.empty((O*24,len(sel)),dtype=complex if np.iscomplexobj(X) else float)
+    ch=1500
+    for a in range(0,O*24,ch):
+        ph[a:a+ch]=B(X[a:a+ch])[:,sel]
+    ph=ph.reshape(O,24,-1).sum(1)
+    n=np.array(CNT)[TY]
+    return (n*rho/24)[:,None]*ph, n*rho
 def system(P,TY,sel,jac=True):
-    O=len(TY);C=0;Sg=0;parts=[]
-    for o in range(O):
-        c,nr,n=orbit(P[o],TY[o],sel);C=C+c;Sg+=nr;parts.append((c,nr,n))
+    O=len(TY);c,nr=contrib(P,TY,sel);C=c.sum(0);Sg=nr.sum()
     r=C/Sg/6-B.T[sel]
     if not jac:return r
     cols=[];idx=[]
-    for o in range(O):
-        c,nr,n=parts[o]
-        for j in range(NP[TY[o]]):
-            pc=P[o].astype(complex);pc[j]+=1e-30j
-            cc,nrc,_=orbit(pc,TY[o],sel)
-            dc=cc.imag/1e-30;dS=nrc.imag/1e-30
-            cols.append((dc*Sg-C*dS)/Sg**2/6);idx.append((o,j))
+    for j in range(4):
+        m=np.array(NP)[TY]>j
+        if not m.any():continue
+        Pc=P.astype(complex);Pc[m,j]+=1e-30j
+        cc,nrc=contrib(Pc,TY,sel)
+        dc=cc.imag/1e-30;dS=nrc.imag/1e-30
+        for o in np.where(m)[0]:
+            cols.append((dc[o]*Sg-C*dS[o])/Sg**2/6);idx.append((o,j))
     return r,np.array(cols).T,idx
 def lm(P,TY,sel,it=40):
     r,J,idx=system(P,TY,sel);lam=1e-2
