@@ -9,7 +9,7 @@
  "symmetry": "c4",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Orbit elimination with symmetry C4 from CA-P3-40-3145-PI-MPC (3145 -> 3138 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling. Actual standalone pilot used the exact published input SHA256 abfc4f240983d3aeb75775bf5a06d1c1653d83d4d388ce15c5feffc857fc51e6; historical chain preserved as provenance and not rerun. Orbit elimination with symmetry C4 from CA-P3-40-3186-PI-MSYM (3186 -> 3145 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
  "reproduce": {"script": "code/pyramid_elim.py", "seed": [5001, 6002, 200029, 20299440], "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/polyquad_wv/pyramid/CA-P3-45-6220-PI-PQWV.json --degree 42 --group C4v --out results --seed 5001 --time-limit 2700 --batch 128 --scarce 0.05 --jitter 0.1 --tries 15 --kicks 1 && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py results/CA-P3-42-3664-PI-MSYM.json --degree 40 --group C4v --out results --seed 6002 --time-limit 1500 --batch 32 --price 5 --jitter 0.1 --tries 15 --kicks 1 && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py results/CA-P3-40-3186-PI-MSYM.json --degree 40 --group C4 --out results --seed 200029 --time-limit 758 --moves axis --batch 32 --jitter 0.2 --tries 20 --kicks 2 && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/minimal_pointcount_for_degree_n_PI/pyramid/CA-P3-40-3145-PI-MPC.json --degree 40 --group C4 --out pilot-results --seed 20299440 --moves axis --batch 1 --tries 8 --steps 40 --jitter .15 --kicks 1 --time-limit 240"},
  "nodes": [

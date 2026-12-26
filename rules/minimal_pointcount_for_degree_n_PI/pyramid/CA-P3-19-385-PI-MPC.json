@@ -9,7 +9,7 @@
  "symmetry": "c2v",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Deterministic projected-gradient L2 minimisation using unchanged tools/minimize_l2.py, with exact published immutable input and no --allow-closer. Actual stock deterministic seven-step run exited cleanly and wrote the task-owned copy, with no --allow-closer. Immutable pinned published source SHA256 141c7ce5a460361b4d6f749836a1daad86e373849e09433702108f893b18c209 was staged by exact connector-authenticated cp+cmp in the sparse local snapshot; the repository reproduction uses git show of the pinned commit. The boundary-rejected max12 run is not selected. Original historical search not rerun. Orbit elimination with symmetry C2 from CA-P3-19-394-PI-DW (394 -> 385 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
  "reproduce": {"script": "tools/minimize_l2.py", "seed": 1002, "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/diallo_worku_2026/pyramid/CA-P3-19-394-PI-DW.json --degree 19 --group C2 --out results --seed 1002 --time-limit 100 --jitter 0.05 --tries 15 --price 5 --kicks 1 && mkdir -p l2-candidate7 && git show 23abcf5c130adefef20356b7558a3e18e0e9e5af:rules/minimal_pointcount_for_degree_n_PI/pyramid/CA-P3-19-385-PI-MPC.json > l2-candidate7/CA-P3-19-385-PI-MPC.json && printf '%s  %s\\n' '141c7ce5a460361b4d6f749836a1daad86e373849e09433702108f893b18c209' 'l2-candidate7/CA-P3-19-385-PI-MPC.json' | sha256sum -c - && OPENBLAS_NUM_THREADS=1 python tools/minimize_l2.py l2-candidate7/CA-P3-19-385-PI-MPC.json --write --max-iter 7 --time-limit 240 --verbose"},
  "nodes": [

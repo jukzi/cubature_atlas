@@ -9,7 +9,7 @@
  "symmetry": "c4",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Deterministic projected-gradient L2 minimisation using unchanged tools/minimize_l2.py, with exact published immutable input and no --allow-closer. Original historical search not rerun. Orbit elimination with symmetry C4 from CA-P3-25-843-PI-DW (843 -> 823 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
  "reproduce": {"script": "tools/minimize_l2.py", "seed": 13, "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/diallo_worku_2026/pyramid/CA-P3-25-843-PI-DW.json --degree 25 --group C4 --out results --seed 13 --time-limit 60 --jitter 0.3 --tries 25 --price 5 --kicks 3 && mkdir -p l2-candidate && git show 16219534b07d2fdd47886c312d5e8d919198b785:rules/minimal_pointcount_for_degree_n_PI/pyramid/CA-P3-25-823-PI-MPC.json > l2-candidate/CA-P3-25-823-PI-MPC.json && printf '%s  %s\\n' '2fc3723e04b0c3e38848a81f926057d668da1bb25252a3b7c43f6363f3c58467' 'l2-candidate/CA-P3-25-823-PI-MPC.json' | sha256sum -c - && OPENBLAS_NUM_THREADS=1 python tools/minimize_l2.py l2-candidate/CA-P3-25-823-PI-MPC.json --write --max-iter 16 --time-limit 240 --verbose"},
  "nodes": [
