@@ -1,0 +1,24 @@
+{
+ "id": "CA-S2-03-8-PI-WOM",
+ "family": "womersley_2018",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "none",
+ "author": "Womersley",
+ "source": "R. S. Womersley, Efficient spherical designs with good geometric properties, in: Contemporary Computational Mathematics, Springer (2018) 1243-1285; point file https://web.maths.unsw.edu.au/~rsw/Sphere/EffSphDes/sf003.00008",
+ "method": "Published spherical t-design with 8 points, equal weights 4 pi / N, coordinates as in the point file; imported by code/import_sphere_literature.py.",
+ "nodes": [
+  [0.0, 0.0, 1.0, 1.5707963267948966],
+  [0.9819845202691022, 0.0, 0.18896137687861275, 1.5707963267948966],
+  [0.01831945906368648, -0.9426310446343802, 0.33333333333333326, 1.5707963267948966],
+  [-0.8255021605810796, 0.4554504053844483, 0.33333333333333326, 1.5707963267948966],
+  [0.4833161983027047, -0.45545040538444836, -0.7476432175131145, 1.5707963267948966],
+  [-0.8071827015173931, -0.4871806392499316, -0.33333333333333337, 1.5707963267948966],
+  [-0.17480181875170903, 0.4871806392499316, -0.8556280435452795, 1.5707963267948966],
+  [0.32386650321468835, 0.9426310446343802, 0.08097655084644788, 1.5707963267948966]
+ ]
+}

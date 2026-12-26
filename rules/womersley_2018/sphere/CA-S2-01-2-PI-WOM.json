@@ -1,0 +1,18 @@
+{
+ "id": "CA-S2-01-2-PI-WOM",
+ "family": "womersley_2018",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "d4h",
+ "author": "Womersley",
+ "source": "R. S. Womersley, Efficient spherical designs with good geometric properties, in: Contemporary Computational Mathematics, Springer (2018) 1243-1285; point file https://web.maths.unsw.edu.au/~rsw/Sphere/EffSphDes/ss001.00002",
+ "method": "Published symmetric (antipodal) spherical t-design with 2 points, equal weights 4 pi / N, coordinates as in the point file; imported by code/import_sphere_literature.py.",
+ "nodes": [
+  [0.0, 0.0, 1.0, 6.283185307179586],
+  [0.0, 0.0, -1.0, 6.283185307179586]
+ ]
+}
