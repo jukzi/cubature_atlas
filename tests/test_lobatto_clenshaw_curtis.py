@@ -26,7 +26,9 @@ class LobattoClenshawCurtisTests(unittest.TestCase):
     def test_every_interval_formula_family_covers_every_degree_up_to_200(self):
         for family in ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes"):
             with self.subTest(family=family):
-                self.assertEqual(sorted(load(family)), list(range(1, 202, 2)))
+                degrees = sorted(load(family))
+                # complete up to degree 201; single higher degrees (e.g. 251, 501) are allowed
+                self.assertEqual([d for d in degrees if d <= 201], list(range(1, 202, 2)))
 
     def test_nodes_and_exactness(self):
         for family in ("gauss_lobatto", "clenshaw_curtis"):
