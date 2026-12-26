@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-07-26-PI-LEB",
+ "file": "rules/lebedev_laikov_1999/sphere/CA-S2-07-26-PI-LEB.json",
+ "domain": "sphere",
+ "degree": 7,
+ "points": 26,
+ "quality": "PI",
+ "status": null,
+ "sha": "c846b484f3597ac6",
+ "stored": {
+  "res_bound": 1.3491529027084974e-16,
+  "res_ok": true,
+  "margin_exact": -2.2346624648169855e-16,
+  "minw_exact": 0.4039190554615448,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.878274966046709e-16,
+  "mode": "sym48",
+  "equations": 3,
+  "unknowns": 3,
+  "dist": 1.019875855211517e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.22,
+ "ok_stored": true,
+ "ok_exist": true
+}

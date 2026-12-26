@@ -6,6 +6,7 @@
  "degree": 1,
  "points": 3,
  "quality": "PI",
+ "status": "proven",
  "origin": "literature",
  "symmetry": "c2v",
  "author": "Womersley",

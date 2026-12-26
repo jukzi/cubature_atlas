@@ -6,6 +6,7 @@
  "degree": 15,
  "points": 86,
  "quality": "PI",
+ "status": "proven",
  "origin": "literature",
  "symmetry": "full",
  "author": "Lebedev, Laikov",

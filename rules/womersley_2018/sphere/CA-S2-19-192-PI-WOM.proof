@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-19-192-PI-WOM",
+ "file": "rules/womersley_2018/sphere/CA-S2-19-192-PI-WOM.json",
+ "domain": "sphere",
+ "degree": 19,
+ "points": 192,
+ "quality": "PI",
+ "status": null,
+ "sha": "0577f6afbe20e2b5",
+ "stored": {
+  "res_bound": 1.1682838034451008e-15,
+  "res_ok": true,
+  "margin_exact": -3.0515912587237704e-16,
+  "minw_exact": 0.06544984694978735,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.224287417788421e-15,
+  "mode": "sym2",
+  "equations": 190,
+  "unknowns": 288,
+  "dist": 4.342658215383778e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.65,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -6,6 +6,7 @@
  "degree": 25,
  "points": 328,
  "quality": "PI",
+ "status": "proven",
  "origin": "literature",
  "symmetry": "central",
  "author": "Womersley",
