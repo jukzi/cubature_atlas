@@ -185,7 +185,7 @@ if os.environ.get("CUBATURE_NO_NUMBA", "") in ("", "0"):
 
 
 def _tetra_raw(n, x, y, z, idx):
-    """Dubiner basis of the tetrahedron (points x basis): numba kernel if numba is installed (and CUBATURE_NO_NUMBA is not set), else vectorised numpy;
+    """Dubiner basis of the tetrahedron (points x basis): numba kernel if numba is installed (and CUBATURE_NO_NUMBA is not set), else vectorised numpy for real points and the original loop for complex ones;
     both give the numbers of _tetra_raw_reference."""
     if _NUMBA_TETRA is not None:
         T = cached_indices("tetra", n)[1]
@@ -193,6 +193,9 @@ def _tetra_raw(n, x, y, z, idx):
         out = np.empty((len(x), len(idx)), dtype=dt)
         _NUMBA_TETRA(n, np.ascontiguousarray(x, dtype=dt), np.ascontiguousarray(y, dtype=dt), np.ascontiguousarray(z, dtype=dt), T, out, bool(np.iscomplexobj(out)))
         return out
+    if np.iscomplexobj(x) or np.iscomplexobj(y) or np.iscomplexobj(z):
+        # the vectorised version is slower than the loop for the complex step (measured at degree 50), so there the original code stays
+        return _tetra_raw_reference(n, x, y, z, idx)
     return _tetra_raw_vectorized(n, x, y, z, idx)
 
 
