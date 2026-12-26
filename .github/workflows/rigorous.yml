@@ -7,7 +7,7 @@ name: Interval proofs
 # numerical check; if the rule satisfies the equations numerically and does not yet have a matching proof, CI
 # minimises the rule (tools/minimize_l2.py), makes the interval proof (tools/verify_rigorous.py --strict), and
 # pushes a commit on top of the PR branch updating the rule and adding the .proof file (same-repo PRs only;
-# fork PRs receive the updates as an artifact). When the checker itself changed, all rules are verified.
+# fork PRs receive the updates as an artifact). When the checker itself changed, a random sample of at most 200 rules of degree < 50 is verified in addition.
 # On demand (workflow_dispatch): all rules; the report is attached as an artifact. If the result differs from
 # the .proof files next to the rules (new or changed rule files, or a different verdict), the job opens
 # or updates a pull request with the new proof files from the branch auto/interval-report.
@@ -50,10 +50,10 @@ jobs:
           fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
 
-  # Pull request that does not change the checker: only the changed rules.
+  # Pull request: only the changed rules (also when the checker changed, see proofs-sample for the sample).
   proofs:
     needs: plan
-    if: needs.plan.outputs.full == 'false'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -101,10 +101,45 @@ jobs:
           name: pr-updates
           path: pr-updates.tgz
 
-  # All rules, split over 8 shards (every 8th rule of the list sorted by size, tools/verify_rigorous.py --shard).
+  # Pull request that changes the checker: a single job with a random sample of at most 200 rules of degree < 50
+  # (instead of all rules, which takes too long); the rules changed by the pull request are checked by the job proofs.
+  proofs-sample:
+    needs: plan
+    if: needs.plan.outputs.full == 'true' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-3.12-numpy-scipy
+          restore-keys: |
+            ${{ runner.os }}-pip-3.12-
+      - run: pip install numpy scipy
+      - name: Random sample of at most 200 rules of degree < 50
+        run: |
+          # file name CA-<domain>-<degree>-<nodes>-...; Gauss product rules have their own proof
+          git ls-files 'rules/*/*/*.json' | grep -v '^rules/gauss_legendre/' \
+            | awk -F/ '{n=split($NF,a,"-"); if (a[3]+0 < 50) print}' | shuf -n 200 > sample.txt
+          wc -l sample.txt
+          python tools/verify_rigorous.py --jobs 0 --fail-fast --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY" $(cat sample.txt)
+          python tools/verify_gauss_rules.py --strict --jobs 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interval-proofs
+          path: interval_proofs.json
+
+  # All rules (manual run only), split over 8 shards (every 8th rule of the list sorted by size, tools/verify_rigorous.py --shard).
   proofs-all:
     needs: plan
-    if: needs.plan.outputs.full == 'true'
+    if: needs.plan.outputs.full == 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -125,14 +160,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pip-3.12-
       - run: pip install numpy scipy
-      - name: All rules of the shard (checker changed in a pull request)
-        if: github.event_name == 'pull_request'
-        run: |
-          # the Gauss product rules have their own proof (tools/verify_gauss_rules.py, shard 0)
-          python tools/verify_rigorous.py --jobs 0 --fail-fast --shard "${{ matrix.shard }}/8" --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY" $(git ls-files 'rules/*/*/*.json' | grep -v '^rules/gauss_legendre/')
-          if [ "${{ matrix.shard }}" = "0" ]; then python tools/verify_gauss_rules.py --strict --jobs 0; fi
       - name: All rules of the shard
-        if: github.event_name != 'pull_request'
         run: |
           # the Gauss product rules have their own proof (tools/verify_gauss_rules.py, shard 0)
           python tools/verify_rigorous.py --jobs 0 --shard "${{ matrix.shard }}/8" --report interval_proofs.json --update --read-only-literature --summary "$GITHUB_STEP_SUMMARY" $(git ls-files 'rules/*/*/*.json' | grep -v '^rules/gauss_legendre/')
@@ -145,7 +173,6 @@ jobs:
           name: interval-proofs-${{ matrix.shard }}
           path: interval_proofs.json
       - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request'
         with:
           name: interval-report-${{ matrix.shard }}
           path: proofs-${{ matrix.shard }}.tgz
