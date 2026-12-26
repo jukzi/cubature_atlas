@@ -26,6 +26,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from gauss_proof import bracket, jacobi, f_lo, f_hi, sgn
+from verify_sphere import PI_FR
 
 VOLUME = 4.0 * math.pi / 3.0
 RES_TOL = 1e-11
@@ -230,16 +231,58 @@ def sign_orbits(Xq, Wq):
     return orbits
 
 
+SCALE = 160                      # fixed point: an integer v stands for v / 2^160
+ONE = 1 << SCALE
+
+
+class FX:
+    """Interval [lo, hi] of fixed point integers (units 2^-160), every operation rounded outward."""
+    __slots__ = ("lo", "hi")
+
+    def __init__(self, lo, hi):
+        self.lo = lo
+        self.hi = hi
+
+    @staticmethod
+    def frac(f):
+        n, d = f.numerator, f.denominator
+        return FX((n << SCALE) // d, -((-n << SCALE) // d))
+
+    def __add__(self, o):
+        return FX(self.lo + o.lo, self.hi + o.hi)
+
+    def __sub__(self, o):
+        return FX(self.lo - o.hi, self.hi - o.lo)
+
+    def __neg__(self):
+        return FX(-self.hi, -self.lo)
+
+    def __mul__(self, o):
+        c = (self.lo * o.lo, self.lo * o.hi, self.hi * o.lo, self.hi * o.hi)
+        return FX(min(c) >> SCALE, -((-max(c)) >> SCALE))
+
+    def mid(self):
+        return (self.lo + self.hi) / 2 / ONE
+
+    def mag(self):
+        return max(abs(self.lo), abs(self.hi)) / ONE
+
+
+FX0 = FX(0, 0)
+FX1 = FX(ONE, ONE)
+
+
+def fx_float(x):
+    return FX.frac(Fraction(float(x)))
+
+
 def ball_generic_proof(n, Xq, Wq):
     """(stored, exist) for a rule that is invariant under the sign changes of the coordinates: Krawczyk test on the moment
-    equations with mpmath intervals.  Only the monomials with even exponents are equations (the others vanish for every
-    rule with this symmetry, their integrals are zero).  Unknowns are the weight and the nonzero coordinates of every orbit
-    representative; the system is made square by the affine subspace u = u0 + A v with A the pseudo-inverse of the Jacobian
-    at the stored numbers."""
-    import mpmath
-    from mpmath import iv, mp
-    mp.dps = 60
-    iv.dps = 60
+    equations with outward rounded fixed point intervals of 160 bits (pure Python integers).  Only the monomials with even
+    exponents are equations (the others vanish for every rule with this symmetry, their integrals are zero).  Unknowns are
+    the weight and the nonzero coordinates of every orbit representative; the system is made square by the affine subspace
+    u = u0 + A v with A the pseudo-inverse of the Jacobian at the stored numbers (computed in double precision; any A and C
+    are allowed in the Krawczyk test, they only have to be good enough for the contraction)."""
     marg = 1.0 - math.sqrt(float(max(sum(v * v for v in p) for p in Xq)))
     minw = min(Wq)
     quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
@@ -253,11 +296,14 @@ def ball_generic_proof(n, Xq, Wq):
     R = len(orbits)
     mons = [(a, m) for a, m in moments(n) if not (a[0] % 2 or a[1] % 2 or a[2] % 2)]
     E = [a for a, _ in mons]
-    Mv = [iv.mpf(m.numerator) / m.denominator for _, m in mons]
+    Mv = [FX.frac(m) for _, m in mons]
     K = len(E)
-    vol = 4 * iv.pi / 3
-    X0 = [[iv.mpf(v.numerator) / v.denominator for v in o[0]] for o in orbits]
-    w0 = [iv.mpf(o[1].numerator) / o[1].denominator / vol for o in orbits]
+    pi_lo, pi_hi = PI_FR
+    vol = FX.frac(pi_lo * 4 / 3)
+    vol = FX(vol.lo, FX.frac(pi_hi * 4 / 3).hi)
+    inv_vol = FX(ONE * ONE // vol.hi, -((-ONE * ONE) // vol.lo))
+    X0 = [[FX.frac(v) for v in o[0]] for o in orbits]
+    w0 = [FX.frac(o[1]) * inv_vol for o in orbits]
     sizes = [o[2] for o in orbits]
     free = [[c for c in range(3) if orbits[r][0][c] != 0] for r in range(R)]
     col = {}
@@ -270,72 +316,82 @@ def ball_generic_proof(n, Xq, Wq):
             M += 1
 
     def powers(x, kmax):
-        out = [iv.mpf(1)]
+        out = [FX1]
         for _ in range(kmax):
             out.append(out[-1] * x)
         return out
 
     def evaluate(X, w):
         F = [-Mv[t] for t in range(K)]
-        J = [[iv.mpf(0)] * M for _ in range(K)]
+        J = [[FX0] * M for _ in range(K)]
         for r in range(R):
             P = [powers(X[r][c], n) for c in range(3)]
+            sz = FX(sizes[r] * ONE, sizes[r] * ONE)
             for t, (a, b, c) in enumerate(E):
                 mono = P[0][a] * P[1][b] * P[2][c]
-                F[t] += sizes[r] * w[r] * mono
-                J[t][col[(r, "w")]] = sizes[r] * mono
+                F[t] = F[t] + sz * w[r] * mono
+                J[t][col[(r, "w")]] = sz * mono
                 for cc, ex in zip(range(3), (a, b, c)):
                     if cc in free[r] and ex:
                         e = [a, b, c]
                         e[cc] -= 1
-                        J[t][col[(r, cc)]] = sizes[r] * w[r] * ex * P[0][e[0]] * P[1][e[1]] * P[2][e[2]]
+                        J[t][col[(r, cc)]] = sz * w[r] * FX(ex * ONE, ex * ONE) * P[0][e[0]] * P[1][e[1]] * P[2][e[2]]
         return F, J
 
     F0, J0 = evaluate(X0, w0)
-    res0 = max(abs(f).b for f in F0)
-    stored = dict(res_bound=float(res0) * (1 + 1e-12), res_ok=bool(res0 <= RES_TOL), **base)
+    res0 = max(f.mag() for f in F0)
+    stored = dict(res_bound=float(res0) * (1 + 1e-12) + 1e-30, res_ok=bool(res0 <= RES_TOL), **base)
     if not stored["res_ok"]:
         return stored, dict(proved=False, mode="ball-generic", reason="residual of the stored numbers too large")
     if M < K:
         return stored, dict(proved=False, mode="ball-generic", reason="%d equations but only %d unknowns" % (K, M))
-    Jm = mpmath.matrix([[mp.mpf(J0[t][c].mid) for c in range(M)] for t in range(K)])
-    G = Jm * Jm.T
+    Jm = np.array([[J0[t][c].mid() for c in range(M)] for t in range(K)])
     try:
-        A = Jm.T * (G ** -1)
-        Cm = (Jm * A) ** -1
-    except ZeroDivisionError:
+        A = Jm.T @ np.linalg.inv(Jm @ Jm.T)
+        Cm = np.linalg.inv(Jm @ A)
+    except np.linalg.LinAlgError:
         return stored, dict(proved=False, mode="ball-generic", reason="the Jacobian does not have full row rank")
-    Aiv = [[iv.mpf(mp.mpf(A[r, c])) for c in range(K)] for r in range(M)]
-    Civ = [[iv.mpf(mp.mpf(Cm[r, c])) for c in range(K)] for r in range(K)]
-    CF = [sum((Civ[r][c] * F0[c] for c in range(K)), iv.mpf(0)) for r in range(K)]
-    rho = max(abs(v).b for v in CF) * 4 + mpmath.mpf(10) ** -40
+    Afx = [[fx_float(A[r, c]) for c in range(K)] for r in range(M)]
+    Cfx = [[fx_float(Cm[r, c]) for c in range(K)] for r in range(K)]
+
+    def dot(row, vec):
+        acc = FX0
+        for a, b in zip(row, vec):
+            acc = acc + a * b
+        return acc
+
+    CF = [dot(Cfx[r], F0) for r in range(K)]
+    rho0 = max(v.mag() for v in CF) * 4 + 1e-30
+    rho = rho0
     for _ in range(40):
-        V = [iv.mpf([-rho, rho]) for _ in range(K)]
-        u = [sum((Aiv[r][c] * V[c] for c in range(K)), iv.mpf(0)) for r in range(M)]
-        Xb = [[X0[r][c] + (u[col[(r, c)]] if c in free[r] else 0) for c in range(3)] for r in range(R)]
+        rf = FX.frac(Fraction(rho))
+        V = [FX(-rf.hi, rf.hi) for _ in range(K)]
+        u = [dot(Afx[r], V) for r in range(M)]
+        Xb = [[X0[r][c] + u[col[(r, c)]] if c in free[r] else X0[r][c] for c in range(3)] for r in range(R)]
         wb = [w0[r] + u[col[(r, "w")]] for r in range(R)]
         _, Jb = evaluate(Xb, wb)
-        JA = [[sum((Jb[r][t] * Aiv[t][c] for t in range(M)), iv.mpf(0)) for c in range(K)] for r in range(K)]
-        CJA = [[sum((Civ[r][t] * JA[t][c] for t in range(K)), iv.mpf(0)) for c in range(K)] for r in range(K)]
+        JA = [[dot(Jb[r], [Afx[t][c] for t in range(M)]) for c in range(K)] for r in range(K)]
         ok = True
+        rr = rf.hi
         for r in range(K):
             val = -CF[r]
             for c in range(K):
-                val += ((1 if r == c else 0) - CJA[r][c]) * V[c]
-            if not (val.a > -rho and val.b < rho):
+                cja = dot(Cfx[r], [JA[t][c] for t in range(K)])
+                val = val + ((FX1 if r == c else FX0) - cja) * V[c]
+            if not (val.lo > -rr and val.hi < rr):
                 ok = False
                 break
         if ok:
-            dx = max([float(abs(u[col[(r, c)]]).b) for r in range(R) for c in free[r]] + [0.0])
-            dw = max(float((abs(u[col[(r, "w")]]) * vol).b) for r in range(R))
-            pos = all((w0[r] + u[col[(r, "w")]]).a > 0 for r in range(R))
+            dx = max([max(abs(u[col[(r, c)]].lo), abs(u[col[(r, c)]].hi)) / ONE for r in range(R) for c in free[r]] + [0.0])
+            dw = max((u[col[(r, "w")]] * vol).mag() for r in range(R))
+            pos = all((w0[r] + u[col[(r, "w")]]).lo > 0 for r in range(R))
             dist = max(dx, dw) * (1 + 1e-9)
             exist = dict(proved=True, mode="ball-generic", dist=float(dist), pos=bool(pos), neg=False, inside=True,
                          outside=False, orbits=R, weights_proved="P" if pos else "?",
                          quality_proved=("P" if pos else "?") + ("I" if marg >= -INSIDE_TOL else "O"))
             return stored, exist
         rho *= 4
-        if rho > mpmath.mpf(10) ** -3:
+        if rho > 1e-3:
             break
     return stored, dict(proved=False, mode="ball-generic", reason="Krawczyk test failed")
 

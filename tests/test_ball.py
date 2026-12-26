@@ -17,15 +17,38 @@ import render_pr_rules
 import verify_rigorous
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "code"))
-import import_ball_literature
-import import_ball_stroud
 
 
 def lgj_rule(degree):
-    for r in import_ball_literature.rules(degree):
-        if r["degree"] == degree:
-            return r
+    """Lebedev rule times the radial Gauss-Jacobi rule (weight r^2), in double precision (SciPy only)."""
+    from scipy.integrate import lebedev_rule
+    from scipy.special import roots_jacobi
+    U, V = lebedev_rule(degree)
+    U = np.asarray(U, dtype=float).T
+    m = ball_proof.radial_count(degree)
+    y, w = roots_jacobi(m, 0.0, 0.5)             # weight (1 + y)^(1/2), t = (1 + y) / 2
+    rho = np.sqrt((1 + y) / 2)
+    om = w / 2 ** 2.5
+    return dict(degree=degree, nodes=np.concatenate([r * U for r in rho]).tolist(),
+                weights=np.concatenate([o * np.asarray(V) for o in om]).tolist())
+
+
+def stroud_sn5_4():
+    """Stroud SN:5-4 for n = 3: the centre and the points (r_i, s, s), (0, r_i, s), (0, 0, r_i) with all signs."""
+    import itertools
+    s = 1 / math.sqrt(7)
+    X, W = [[0.0, 0.0, 0.0]], [4 / 25]
+    for i in range(3):
+        ri = math.sqrt((i + 3) / 7)
+        w = 2.0 ** (i - 2) * 7 / ((i + 2) * (i + 3) * 5)
+        base = [0.0] * i + [ri] + [s] * (2 - i)
+        for sg in itertools.product((1, -1), repeat=3 - i):
+            q = list(base)
+            for k, sgk in enumerate(sg):
+                q[i + k] *= sgk
+            X.append(q)
+            W.append(w)
+    return X, W
 
 
 def fractions_of(r):
@@ -95,7 +118,7 @@ class BallTests(unittest.TestCase):
         self.assertFalse(exist.get("proved"))          # wrong number of radial shells for the degree
 
     def test_generic_proof_of_a_sign_symmetric_rule(self):
-        X0, W0, _, _ = import_ball_stroud.sn5_4()
+        X0, W0 = stroud_sn5_4()
         X = [[Fraction(v) for v in p] for p in X0]
         W = [Fraction(w * 4 * math.pi / 3) for w in W0]
         stored, exist = ball_proof.check(5, X, W)

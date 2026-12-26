@@ -5,7 +5,7 @@ The ball rule of the degree n has the nodes rho_j u_i and the weights omega_j v_
 `scipy.integrate.lebedev_rule`; (rho_j, omega_j) is the Gauss-Jacobi rule with the weight r^2 on [0, 1] with m = floor((floor(n / 2)
 + 2) / 2) nodes (the Gauss rule with the weight t^(1/2) on [0, 1] in t = r^2, exact for t^k, k < 2m), computed with mpmath at 60 digits.
 
-    python code/import_ball_literature.py --out DIR [--max-degree 59]
+    python code/import_ball_literature.py --out DIR [--max-degree 59]      (needs mpmath for the radial rule)
 """
 import argparse
 import math
