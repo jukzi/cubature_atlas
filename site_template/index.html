@@ -1007,7 +1007,11 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 var ATLAS=/*__ATLAS__*/null;
 var MAXN=ATLAS.maxn,STORED=ATLAS.stored,GL=ATLAS.gl,PIRAW={},PORAW={},DATA={},CERT={},LIT={},OUT={},OUTR={},OUTC={},FAMX=[],ATLAS_SRCN={},ATLAS_SRCREF={};
 var PTS_BASE=ATLAS.links&&ATLAS.links.ptsBase?new URL(ATLAS.links.ptsBase,document.baseURI).href:null;
-var PTS_HASH=ATLAS.ptsHash||{},PTS_ST={};
+/* Point data is loaded in chunks: 'domain~low' holds all families up to degree PTS_LOW, every higher degree has one chunk per family
+   (tools/build_atlas.py, pts_chunk_key). Only the chunks of the shown rules are fetched; charts that need many rules
+   (the error charts of the Examples tab) fetch the chunks of the selected source only. File names carry a content hash. */
+function ptsKey(dom,fam,deg){return dom+'~'+(deg<=PTS_LOW?'low':fam);}
+var PTS_HASH=ATLAS.ptsHash||{},PTS_ST={},PTS_CH={},PTS_ID={},PTS_LOW=ATLAS.ptsLow||30,PTS_NEED={};
 /* Data loader: every rule comes from rules/<family>/<domain>/<id>.json (see tools/build_atlas.py).
    role pi -> column PI (DATA, CERT), role po -> column PO (OUT, OUTR), role literature -> column Lit (LIT),
    role own -> a family of its own: button in the viewer, column in the table, series in the charts. */
@@ -1043,32 +1047,48 @@ function litOwnCount(dom,n){var c=DOM[dom].cols.filter(function(x){return x.k===
       Object.keys(R).forEach(function(d){R[d].forEach(function(r){LIT[d].push({deg:r.deg,n:r.n,src:f.tag,pts:r.pts,id:r.id,url:r.url,sym:r.sym});});});}
     else if(f.id==='newton_cotes')R.interval?.forEach(function(r){r.kind='nc';});
     else FAMX.push({k:'f:'+f.id,f:f});});
-  ['interval','triangle','square','tetra','cube','pyramid'].forEach(function(d){
+  var doms={};
+  ATLAS.families.forEach(function(f){Object.keys(f.rules||{}).forEach(function(d){doms[d]=1;
+    f.rules[d].forEach(function(r){PTS_ID[r.id]=ptsKey(d,f.id,r.deg);});});});
+  Object.keys(doms).forEach(function(d){
     var miss=false;
     ATLAS.families.forEach(function(f){((f.rules&&f.rules[d])||[]).forEach(function(r){if(!Array.isArray(r.pts))miss=true;});});
     PTS_ST[d]=(!miss||!PTS_BASE)?'ready':'idle';});
 })();
-function ptsReady(dom){return PTS_ST[dom]==='ready';}
 function hydratePts(dom,map){
   ATLAS.families.forEach(function(f){((f.rules&&f.rules[dom])||[]).forEach(function(r){if(map[r.id])r.pts=map[r.id];});});
   Object.keys(DATA[dom]||{}).forEach(function(n){var r=DATA[dom][n];if(r&&map[r.id])r.pts=map[r.id];});
   Object.keys(OUTR[dom]||{}).forEach(function(n){var r=OUTR[dom][n];if(r&&map[r.id])r.pts=map[r.id];});
   (LIT[dom]||[]).forEach(function(r){if(map[r.id])r.pts=map[r.id];});
-  VIEWC={};
-  PTS_ST[dom]='ready';}
-function ensurePts(dom){
-  if(!PTS_BASE||PTS_ST[dom]==='ready'||PTS_ST[dom]==='loading')return;
-  PTS_ST[dom]='loading';
-  var url=PTS_BASE+'pts-'+dom+'.json',version=PTS_HASH[dom]?'?v='+PTS_HASH[dom]:'';
-  function compressed(){return fetch(url+'.gz'+version).then(function(res){
+  VIEWC={};PTS_NEED={};exErrCache={};exErrExactCache={};}
+function ensureChunk(key){
+  var dom=key.split('~')[0];
+  if(!PTS_BASE||PTS_ST[dom]==='ready'||!PTS_HASH[key]||PTS_CH[key])return;
+  PTS_CH[key]='loading';
+  function compressed(){return fetch(PTS_BASE+PTS_HASH[key]).then(function(res){
     if(!res.ok)throw new Error(res.status);
     // Fetch transparently decodes HTTP Content-Encoding before exposing the body.
     if((res.headers.get('content-encoding')||'').toLowerCase().includes('gzip'))return res.json();
     return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json();
   });}
   compressed()
-    .then(function(map){hydratePts(dom,map);if(st.dom===dom){viewer();exChart();renderComparison();}})
-    .catch(function(){PTS_ST[dom]='err';if(st.dom===dom){viewer();exChart();renderComparison();}});}
+    .then(function(map){PTS_CH[key]='ready';hydratePts(dom,map);if(st.dom===dom){viewer();exChart();renderComparison();}})
+    .catch(function(){PTS_CH[key]='err';PTS_ST[dom]='err';if(st.dom===dom){viewer();exChart();renderComparison();}});}
+function ensurePts(dom){
+  if(PTS_ST[dom]==='err'){Object.keys(PTS_CH).forEach(function(k){if(PTS_CH[k]==='err'&&k.split('~')[0]===dom)delete PTS_CH[k];});PTS_ST[dom]='idle';}
+  ensureChunk(dom+'~low');}
+function ensureRule(r){if(r&&r.id&&!r.pts&&PTS_ID[r.id])ensureChunk(PTS_ID[r.id]);}
+/* true when everything the current figures draw is loaded; requests what is missing (the rules of the selected source in the Examples tab) */
+function ptsReady(dom){
+  if(PTS_ST[dom]==='ready')return true;
+  if(dom!==st.dom)return false;
+  var key=dom+'|'+st.src+'|'+workspace+'|'+(workspace==='examples'?'':st.n);
+  if(PTS_NEED[key]!==undefined)return PTS_NEED[key];
+  ensurePts(dom);
+  var ok=PTS_ST[dom]!=='err',r=viewRule();
+  if(r&&!r.pts)ok=false;
+  if(workspace==='examples')for(var n=1;n<=EXMX(dom);n++){var rr=viewRuleAt(n);ensureRule(rr);if(rr&&!rr.pts)ok=false;}
+  return PTS_ST[dom]==='err'?false:(PTS_NEED[key]=ok);}
 var CEIL=Math.ceil, NS='http://www.w3.org/2000/svg';
 var $=function(s){return document.querySelector(s);};
 function binom(n,k){var r=1;for(var i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r);}
@@ -2908,7 +2928,8 @@ function renderComparison(){
   comparisonRules=pair.map(item=>item.rule);
   st.pair=pair.map(item=>item.rule.id);
   renderComparisonControls(list,pair);
-  var ready=ptsReady(st.dom),error=PTS_ST[st.dom]==='err';
+  ensurePts(st.dom);comparisonRules.forEach(ensureRule);
+  var ready=comparisonRules.every(function(r){return r.pts||r.missing;}),error=PTS_ST[st.dom]==='err';
   $('#cmp-loading').hidden=ready||error;
   $('#cmp-retry').hidden=!error;
   $('#cmp-rotation').hidden=DOM[st.dom].dim!==3;
@@ -3208,7 +3229,7 @@ workspaceTabs.forEach(function(b){
 });
 bindTabKeys(workspaceTabs);
 bindTabKeys(dataTabs);
-function viewRule(){var stored=storedSelection();if(stored)return stored.rule;return viewRuleAt(st.n);}
+function viewRule(){var stored=storedSelection(),r=stored?stored.rule:viewRuleAt(st.n);ensureRule(r);return r;}
 /* The rule the viewer shows at degree n for the selected source and domain (null where none exists with exactly degree n). */
 function viewRuleAt(n){normSrc();if(isF(st.src))return exactView(st.src,st.dom,n);if(st.src==='out')return exactView('out',st.dom,n);if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0){if(DOM[st.dom].dim!==1)st.src='found';else return inRepo(st.src,st.dom,n)?interpRule(st.src,n):null;}if(st.src==='lit'){return exactView('lit',st.dom,n);}if(st.src==='gauss')return inRepo('gauss',st.dom,n)?gaussRule(st.dom,n):null;return exactView('found',st.dom,n);}
 function ruleAt(n){return n>=1&&n<=MX()&&!!viewRuleAt(n);}

@@ -788,17 +788,32 @@ def rule_url(r, lang="en"):
         urllib.parse.quote(r["id"], safe=""))
 
 
+LOW_DEG = 30   # rules up to this degree of all families share one chunk, higher degrees get one chunk per family
+
+
+def pts_chunk_key(dom, fam_id, deg):
+    """Chunk of the lazily loaded point data; the page derives the same key (site_template/index.html, ptsKey)."""
+    return "%s~%s" % (dom, "low" if deg <= LOW_DEG else fam_id)
+
+
+def pts_file_name(key, digest):
+    dom, chunk = key.split("~", 1)
+    return "pts-%s-%s.%s.json.gz" % (dom, chunk, digest)
+
+
 def domain_pts(fams):
-    """Return per-domain JSON strings ({rule_id: [[x, ..., w], ...]}) and 8-char SHA-256 hashes for lazy loading."""
-    by_dom = {d: {} for d in DOMAINS}
+    """Return per-chunk JSON strings ({rule_id: [[x, ..., w], ...]}, key 'domain~low' or 'domain~family') and
+    8-char SHA-256 hashes; the hash is part of the file name, so unchanged chunks keep their name and stay cached."""
+    by_key = {}
     for f in fams:
         for r in f["rules"]:
-            by_dom[r["domain"]][r["id"]] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
+            key = pts_chunk_key(r["domain"], f["id"], r["degree"])
+            by_key.setdefault(key, {})[r["id"]] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
     chunks, hashes = {}, {}
-    for d in DOMAINS:
-        raw = json.dumps(by_dom[d], ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-        chunks[d] = raw
-        hashes[d] = hashlib.sha256(raw.encode("utf8")).hexdigest()[:8]
+    for key in sorted(by_key):
+        raw = json.dumps(by_key[key], ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        chunks[key] = raw
+        hashes[key] = hashlib.sha256(raw.encode("utf8")).hexdigest()[:8]
     return chunks, hashes
 
 
@@ -848,8 +863,8 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
         out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references") if k in f} |
                      {"quality": f.get("quality"), "rules": rules})
     pre = "" if lang == "en" else "../"
-    links = {"repo": REPO_URL, "data": pre + "data/atlas.json.gz",
-             "zip": pre + "downloads/cubature_atlas_rules.zip"}
+    links = {"repo": REPO_URL, "data": pre + "data/index.html",
+             "zip": pre + "downloads/index.html"}
     res = {
         "lang": lang,
         "maxn": maxn,
@@ -865,7 +880,8 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
     }
     if not include_pts:
         links["ptsBase"] = pre + "data/"
-        res["ptsHash"] = pts_hashes or {}
+        res["ptsHash"] = {k: pts_file_name(k, h) for k, h in (pts_hashes or {}).items()}
+        res["ptsLow"] = LOW_DEG
     return res
 
 
@@ -955,6 +971,61 @@ def write_404(fams):
         fh.write(render_404(fams))
 
 
+def download_index(title, files):
+    rows = "".join('<li><a href="%s">%s</a> (%.1f MB)</li>\n' % (html.escape(n), html.escape(n), size / 1e6) for n, size in files)
+    return ('<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>%s</title>'
+            '<meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'
+            '<h1>%s</h1>\n<p><a href="../">Cubature Atlas</a></p>\n<ul>\n%s</ul></body></html>\n') % (title, title, rows)
+
+
+def zip_family_name(fid):
+    return "cubature_atlas_%s.zip" % fid
+
+
+def write_rule_zips(fams):
+    """One ZIP per family (all its rules) and one ZIP with the rules up to LOW_DEG of all families."""
+    os.makedirs(os.path.join(SITE, "downloads"))
+    files = []
+
+    def pack(name, members):
+        path = os.path.join(SITE, "downloads", name)
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            for arc, src in members:
+                z.write(src, arc)
+        files.append((name, os.path.getsize(path)))
+
+    pack("cubature_atlas_degree_up_to_%d.zip" % LOW_DEG,
+         [(a, b) for f in fams for a, b in
+          [("rules/%s/family.json" % f["id"], os.path.join(RULES, f["id"], "family.json"))] +
+          [(rel(r["_path"]), r["_path"]) for r in f["rules"] if r["degree"] <= LOW_DEG]])
+    for f in fams:
+        pack(zip_family_name(f["id"]),
+             [("rules/%s/family.json" % f["id"], os.path.join(RULES, f["id"], "family.json"))] +
+             [(rel(r["_path"]), r["_path"]) for r in f["rules"]])
+    with open(os.path.join(SITE, "downloads", "index.html"), "w", encoding="utf8") as fh:
+        fh.write(download_index("Cubature Atlas: rules (ZIP)", files))
+
+
+def write_data_downloads(full):
+    """atlas-degree-up-to-30.json.gz plus one JSON per family (same layout as the former atlas.json.gz)."""
+    files = []
+
+    def pack(name, fams_part):
+        raw = json.dumps({"families": fams_part, "refs": full["refs"], "litcounts": full["litcounts"]}, ensure_ascii=False).encode("utf8")
+        packed = gzip.compress(raw, compresslevel=6, mtime=0)
+        with open(os.path.join(SITE, "data", name), "wb") as fh:
+            fh.write(packed)
+        files.append((name, len(packed)))
+
+    def part(f, keep):
+        return f | {"rules": {d: [r for r in rs if keep(r)] for d, rs in f["rules"].items()}}
+    pack("atlas-degree-up-to-%d.json.gz" % LOW_DEG, [part(f, lambda r: r["deg"] <= LOW_DEG) for f in full["families"]])
+    for f in full["families"]:
+        pack("atlas-%s.json.gz" % f["id"], [f])
+    with open(os.path.join(SITE, "data", "index.html"), "w", encoding="utf8") as fh:
+        fh.write(download_index("Cubature Atlas: data (JSON)", files))
+
+
 def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
@@ -980,13 +1051,13 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
     pts_chunks, pts_hashes = domain_pts(fams)
     print("Prepared point data in %.2fs" % (time.perf_counter() - started), flush=True)
     os.makedirs(os.path.join(SITE, "data"))
-    for dom, raw in pts_chunks.items():
+    for key, raw in pts_chunks.items():
         raw_bytes = raw.encode("utf8")
         started = time.perf_counter()
         packed = gzip.compress(raw_bytes, compresslevel=6, mtime=0)
-        with open(os.path.join(SITE, "data", "pts-%s.json.gz" % dom), "wb") as fh:
+        with open(os.path.join(SITE, "data", pts_file_name(key, pts_hashes[key])), "wb") as fh:
             fh.write(packed)
-        print("  %s points: %d -> %d bytes in %.2fs" % (dom, len(raw_bytes), len(packed), time.perf_counter() - started), flush=True)
+        print("  %s points: %d -> %d bytes in %.2fs" % (key, len(raw_bytes), len(packed), time.perf_counter() - started), flush=True)
     for lang in LANGS:
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
@@ -998,14 +1069,11 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
             fh.write(page_html(template, data, lang, texts))
         print("Built %s page in %.2fs" % (lang, time.perf_counter() - started), flush=True)
         if lang == "en" and not preview:
-            print("Building full atlas download...", flush=True)
+            print("Building atlas data downloads...", flush=True)
             started = time.perf_counter()
             full = payload(fams, texts, docs, stale_doc, lang, include_pts=True, stored=stored)
-            raw = json.dumps({k: full[k] for k in ("families", "refs", "litcounts")}, ensure_ascii=False).encode("utf8")
-            packed = gzip.compress(raw, compresslevel=6, mtime=0)
-            with open(os.path.join(SITE, "data", "atlas.json.gz"), "wb") as fh:
-                fh.write(packed)
-            print("Full atlas: %d -> %d bytes in %.2fs" % (len(raw), len(packed), time.perf_counter() - started), flush=True)
+            write_data_downloads(full)
+            print("Atlas data downloads in %.2fs" % (time.perf_counter() - started), flush=True)
     urls = [BASE_URL + LANG_DIRS[lang] for lang in LANGS]
     for lang in LANGS:
         t = texts[lang]
@@ -1016,12 +1084,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
         urls.append(BASE_URL + LANG_DIRS[lang] + "rules/index.html")
     # The preview publisher only keeps the viewer, point chunks and rule index.
     if not preview:
-        os.makedirs(os.path.join(SITE, "downloads"))
-        with zipfile.ZipFile(os.path.join(SITE, "downloads", "cubature_atlas_rules.zip"), "w", zipfile.ZIP_DEFLATED) as z:
-            for f in fams:
-                z.write(os.path.join(RULES, f["id"], "family.json"), "rules/%s/family.json" % f["id"])
-                for r in f["rules"]:
-                    z.write(r["_path"], rel(r["_path"]))
+        write_rule_zips(fams)
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf8") as fh:
         fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
