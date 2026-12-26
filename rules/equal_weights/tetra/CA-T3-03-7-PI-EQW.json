@@ -1,0 +1,24 @@
+{
+ "id": "CA-T3-03-7-PI-EQW",
+ "family": "equal_weights",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 3,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "status": "numerical",
+ "method": "Levenberg-Marquardt on the orthonormal moment equations, equal weights, deterministic Halton start, N raised until convergence",
+ "reproduce": {"script": "code/equal_weights_search3d.py", "seed": 0, "command": "python code/equal_weights_search3d.py tetra --degree 3 --out rules/equal_weights/tetra"},
+ "nodes": [
+  [0.03369452178689151, 0.16453943936620513, 0.1843557941590277, 0.023809523809523808],
+  [0.2942946278112926, 0.08654503600477739, 0.4330442441329777, 0.023809523809523808],
+  [0.1908144932302759, 0.5383652686431522, 0.044762958924287645, 0.023809523809523808],
+  [0.09863456950528184, 0.1438183070436011, 0.6254556763105293, 0.023809523809523808],
+  [0.11016719246233096, 0.5650371642165557, 0.24413877670826784, 0.023809523809523808],
+  [0.38602893564772833, 0.0812731148087628, 0.07855617463708327, 0.023809523809523808],
+  [0.6363656595561987, 0.17042166991694532, 0.1396863751278268, 0.023809523809523808]
+ ]
+}
