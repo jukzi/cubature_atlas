@@ -333,15 +333,12 @@ def solve_orbits(reps, degree, sym, steps=100):
     lams = lam_of(res.x)
     X, Y, _, _ = build(res.x)
     inside = min(X.min(), Y.min(), (1 - X - Y).min())
-    # the images of one orbit must stay distinct: a node pair that merged would carry a double weight
-    owner = np.array(point_owner)
+    # all nodes must stay distinct: a merged pair would carry a double weight
     P = np.stack([X, Y], axis=1)
-    for o in range(len(reps)):
-        Q = P[owner == o]
-        if len(Q) > 1:
-            gap = np.linalg.norm(Q[:, None, :] - Q[None, :, :], axis=2) + np.eye(len(Q)) * 9
-            if gap.min() < 1e-6:
-                return lams, 9.0, inside, res.x
+    if len(P) > 1:
+        gap = np.linalg.norm(P[:, None, :] - P[None, :, :], axis=2) + np.eye(len(P)) * 9
+        if gap.min() < 1e-6:
+            return lams, 9.0, inside, res.x
     return lams, float(np.abs(res.fun).max()), float(inside), res.x
 
 
