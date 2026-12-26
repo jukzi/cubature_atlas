@@ -1499,9 +1499,10 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
     if domain == "tetra":
         p = (degree + 1) // 2
         face_degree = 2 * p
-        if facet == "recursive" and degree == 1:
-            # the four vertices: faces carry the three vertices (degree 1), edges the two end points
-            fixed = [(np.array([1.0, 0.0, 0.0, 0.0]), 4)]
+        if facet == "recursive" and face_degree <= 2:
+            # faces carry vertices + centroid (a positive degree-2 triangle rule), edges the two end points
+            face_bary = np.array([[1.0, 0.0, 0.0], [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]])
+            fixed = build_tetra_boundary_orbits_from_face(face_bary)
         else:
             face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
