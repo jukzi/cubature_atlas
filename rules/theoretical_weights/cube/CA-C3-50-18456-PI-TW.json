@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "cube, Oh symmetric orbits",
  "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py --domain cube --degrees 50 --out rules/theoretical_weights/cube"},
- "status": "unproven",
+ "status": "proven",
  "nodes": [
   [0.99683069636807, 0.30382511354818, -0.92567272307976, 4.561538267623293e-05],
   [-0.99683069636807, -0.92567272307976, -0.30382511354818, 4.561538267623293e-05],

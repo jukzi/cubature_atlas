@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "cube",
  "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py --domain cube --degrees 25 --out rules/theoretical_weights/cube"},
- "status": "unproven",
+ "status": "proven",
  "nodes": [
   [0.9845488726699969, 0.9686505549631377, 0.7396079207670203, 0.00040741950366719005],
   [0.9846224607554346, 0.9877275821151792, 0.35491783808857447, 0.0003549620151596199],
