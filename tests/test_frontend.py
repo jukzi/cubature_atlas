@@ -15,6 +15,35 @@ import build_atlas
 
 class FrontendTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_comparison_distances_effective_counts_and_deltas(self):
+        script = """
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const DOM={interval:{dim:1,box:true,vol:2},pyramid:{dim:3,vol:4/3}};
+const lastCol=p=>p[p.length-1];
+eval(html.slice(html.indexOf('function edgeDist('),html.indexOf('function centreEdgeDist(')));
+eval(html.slice(html.indexOf('function comparisonNumbers('),html.indexOf('function comparisonHint(')));
+function close(x,y){assert.ok(Math.abs(x-y)<1e-12,[x,y].join(' != '));}
+const equal=comparisonNumbers('interval',{n:2,pts:[[-.5,1],[.5,1]]});
+close(equal.distance,60);
+close(equal.effective,2);
+const weighted=comparisonNumbers('interval',{n:3,pts:[[-1,1/3],[0,4/3],[1,1/3]]});
+close(weighted.effective,2);
+close(weighted.distance,0);
+const pyramid=p=>comparisonNumbers('pyramid',{n:1,pts:[[...p,4/3]]}).distance;
+close(pyramid([0,0,.1]),.1);
+close(pyramid([.6,0,.3]),.1/Math.sqrt(2));
+assert.ok(pyramid([.6,0,.5])<0);
+assert.strictEqual(comparisonDelta(30,27,false),-3);
+close(comparisonDelta(4,5,true),25);
+close(comparisonDelta(-4,-3,true),25);
+assert.strictEqual(comparisonDelta(0,5,true),null);
+assert.strictEqual(comparisonDelta(undefined,5,false),null);
+assert.strictEqual(comparisonDelta(1,1+Number.EPSILON,false),0);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_comparison_symmetry_inclusion(self):
         script = r"""
 const fs=require('fs'), assert=require('assert');
@@ -52,7 +81,7 @@ for(const suffix of ['-a', '-b']){
 }
 assert.strictEqual(comparison.match(/data-delta="-1"/g).length,2);
 assert.strictEqual(comparison.match(/data-delta="1"/g).length,2);
-eval(html.slice(html.indexOf('function comparisonPair('),html.indexOf('var comparisonSides=')));
+eval(html.slice(html.indexOf('function comparisonCatalog('),html.indexOf('var comparisonSides=')));
 eval(html.slice(html.indexOf('function changeComparisonDegree('),html.indexOf("$('#cmp-shared').onchange")));
 eval(html.slice(html.indexOf('function comparisonStep('),html.indexOf('function renderComparisonControls(')));
 const pi={id:'pi',role:'pi'}, sym={id:'minimal_fully_symmetric'}, lit={role:'literature',id:'lit'};
@@ -65,7 +94,13 @@ assert.deepStrictEqual(pair(['bad','stale'],8), ['sym','lit']);
 assert.deepStrictEqual(pair(['lit','lit2'],8), ['lit','lit2']);
 assert.deepStrictEqual(pair(['PI','higher'],8), ['PI','higher']);
 assert.deepStrictEqual(pair([],10), ['solo','solo']);
+const DOM={triangle:{dim:2}};
 const st={dom:'triangle',pair:['PI','sym']},ruleCatalog={triangle:rules};
+let viewer=rules[3].rule;
+function viewRule(){return viewer;}
+compareViewedRule();
+assert.deepStrictEqual(pair(st.pair,11),['lit2','sym']);
+st.pair=['PI','sym'];
 assert.strictEqual(comparisonStep(rules,pi,8,1),10);
 assert.strictEqual(comparisonStep(rules,sym,8,1),9);
 assert.strictEqual(comparisonStep(rules,pi,10,-1),8);

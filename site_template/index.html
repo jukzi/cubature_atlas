@@ -464,7 +464,7 @@ pre.pts{white-space:pre}
 .cmp-side,.cmp-plot{min-width:0}
 @media(min-width:821px){.cmp-side{display:grid;grid-row:span 2;grid-template-rows:subgrid}}
 .cmp-plot{padding:0 12px}
-#comparison table{grid-column:1/-1;align-self:start}
+.cmp-results{grid-column:1/-1;min-width:0;overflow-x:auto}
 @container (min-width:1024px){
   #comparison .workspace-columns{grid-template-columns:1fr 176px 176px 1fr}
   #comparison .cmp-side{display:contents}
@@ -473,7 +473,7 @@ pre.pts{white-space:pre}
   #comparison .cmp-plot{grid-row:2;grid-column:1;align-self:center}
   #comparison .cmp-side+.cmp-side .cmp-plot{grid-column:4}
   #comparison .cmp-overlay{grid-area:2/2/3/4;align-self:center;margin:0;padding:0}
-  #comparison .workspace-columns table{grid-area:3/1/4/-1;margin:16px auto 8px}
+  #comparison .workspace-columns table{margin:16px auto 8px}
   #comparison .workspace-columns :is(td,th){padding-inline:6px;overflow-wrap:normal}
 }
 #comparison fieldset{margin:0;border:0;min-width:0;padding:0 16px}
@@ -498,6 +498,18 @@ pre.pts{white-space:pre}
 #comparison table{min-width:0;width:fit-content;max-width:100%;margin:12px auto;font-variant-numeric:tabular-nums}
 #comparison :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:3px clamp(4px,1vw,16px);font-size:13px;text-align:right}
 #comparison tbody th{text-align:left}
+#comparison .cmp-results td,#comparison .cmp-results thead th{white-space:nowrap;overflow-wrap:normal}
+#comparison .cmp-results th{position:static}
+#comparison .cmp-results tbody th{max-width:28em}
+@container (max-width:560px){
+  #comparison .cmp-results table{width:100%;display:block}
+  #comparison .cmp-results :is(thead,tbody){display:block}
+  #comparison .cmp-results tr{display:grid;grid-template-columns:repeat(3,1fr)}
+  #comparison .cmp-results th:first-child{grid-column:1/-1;min-width:0;max-width:none}
+  #comparison .cmp-results thead th:first-child{display:none}
+  #comparison .cmp-results tbody th{border-bottom:0}
+  #comparison .cmp-results :is(td,thead th){font-size:12px;padding-inline:3px}
+}
 #comparison th.cmp-section{padding-top:12px;font-weight:600;color:var(--ink)}
 #comparison .cmp-check{font-size:16px;font-weight:700;line-height:1;color:var(--good)}
 #comparison .cmp-cross{color:var(--bad)}
@@ -863,10 +875,12 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
       <figcaption id="cmp-overlay-caption" data-i="cmpOverlay"></figcaption>
       <div class="figbox"><canvas id="cmp-overlay-canvas" role="img" width="600" height="600"></canvas></div>
       </figure>
-    <table aria-labelledby="tab-comparison">
-      <thead><tr><th></th><th scope="col" id="cmp-col-1">G1</th><th scope="col" id="cmp-col-2">G2</th></tr></thead>
-      <tbody></tbody>
-    </table>
+    <div class="cmp-results">
+      <table aria-labelledby="tab-comparison">
+        <thead><tr><th></th><th scope="col" id="cmp-col-1">G1</th><th scope="col" id="cmp-col-2">G2</th><th scope="col" id="cmp-delta">Δ G2 − G1</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </div>
   <p id="cmp-loading" role="status" data-i="loadingPts" hidden></p>
   <button id="cmp-retry" data-i="loadPtsErr" hidden></button>
@@ -2644,6 +2658,41 @@ window.addEventListener('resize',function(){if(workspace==='ideas'&&!fsEl())ID_F
 function symRedraw(){SY_FIG.forEach(syDraw);}
 /* link to the explanation of a symmetry s = [key, order, symbol] of the selected domain (Table 1, buttons of the view) */
 function symHref(dom,s){return '#'+symAnchor(dom,s&&SY_KEYS[dom]&&SY_KEYS[dom].indexOf(s[0])>=0?s[0]:'none');}
+// A formula from the viewer may have no stored rule ID. Keep its degrees
+// local to Comparison and construct points only for the selected degree.
+function comparisonCatalog(dom,ids){
+  var list=ruleCatalog[dom],dim=DOM[dom].dim;
+  for(var kind of (dim===1?['gauss','cc','lob']:['gauss'])){
+    var prefix='formula-'+dom+'-'+kind;
+    if(!ids.some(id=>id.startsWith(prefix+'@')))continue;
+    var label=kind==='gauss'?(dim===1?'srcGaussL':'srcGaussB'):(kind==='cc'?'srcCcB':'srcLobB');
+    var family={id:prefix,short:{en:T.en[label],de:T.de[label]}};
+    var degrees=STORED[kind].interval.filter(n=>n<=formulaDeg(kind,MX(dom)));
+    list=list.concat(degrees.map(function(deg){
+      var n=kind==='gauss'?((deg+1)/2)**dim:kind==='lob'?(deg+3)/2:symN(deg);
+      var rule={id:prefix+'@'+deg,deg,n,kind,sym:srcSym(kind),
+        get pts(){return (this.kind==='gauss'?gaussRule(dom,deg):interpRule(this.kind,deg)).pts;}};
+      return {family,rule};
+    }));
+  }
+  return list;
+}
+function compareViewedRule(){
+  var r=viewRule();
+  if(!r)return;
+  var id=r.id;
+  if(!id&&FORMULA.includes(st.src))id='formula-'+st.dom+'-'+st.src+'@'+formulaDeg(st.src,st.n);
+  if(!id)return;
+  var list=comparisonCatalog(st.dom,[id]);
+  var current=comparisonSelection(list,id);
+  if(!current)return;
+  // Do not discard an existing comparison when returning to the same G1.
+  if(st.pair?.[0]===id)return;
+  var previous=st.pair?.[1]&&comparisonSelection(list,st.pair[1]);
+  var keep=previous&&previous.family!==current.family&&!previous.rule.missing&&previous.rule.deg===current.rule.deg;
+  st.pair=keep?[id,previous.rule.id]:[id];
+  st.sharedDegree=true;
+}
 /* Prefer different families. Keep explicit choices, including two variants
    of one family or a link to rules of different degrees. */
 function comparisonPair(list,ids,degree){
@@ -2664,9 +2713,10 @@ function comparisonPair(list,ids,degree){
   });
   return selected;
 }
+var comparisonRules=[];
 var comparisonSides=Array.from(document.querySelectorAll('#comparison .cmp-side'));
 function changeComparisonDegree(degree,index){
-  var list=ruleCatalog[st.dom];
+  var list=comparisonCatalog(st.dom,st.pair);
   st.pair=st.pair.map(function(id,i){
     if(index!==undefined&&i!==index)return id;
     var current=comparisonSelection(list,id);
@@ -2780,10 +2830,13 @@ function renderComparisonControls(list,pair){
       return;
     }
     missing.textContent='';
-    link.href=r.url;
-    link.textContent=r.id;
-    markExternalLink(link);
-    side.querySelector('canvas').setAttribute('aria-label',t('nodes')+' · '+r.id);
+    link.hidden=!r.url;
+    if(r.url){
+      link.href=r.url;
+      link.textContent=r.id;
+      markExternalLink(link);
+    }
+    side.querySelector('canvas').setAttribute('aria-label',caption);
   });
 }
 $('#cmp-angle').oninput=function(){comparisonRotation=rotYP(+this.value*Math.PI/180,.45);drawComparison();};
@@ -2802,10 +2855,44 @@ function comparisonSymmetry(dom,actual,key){
     });
   });
 }
+function comparisonNumbers(dom,r){
+  if(!r.pts)return {count:r.n};
+  // The weight sum equals the domain volume. Use it directly to avoid
+  // catastrophic cancellation for high-degree closed Newton–Cotes rules.
+  var norm=0,min=Infinity,distance=Infinity;
+  for(var p of r.pts){
+    var w=lastCol(p);
+    norm=Math.hypot(norm,w);
+    min=Math.min(min,w);
+    distance=Math.min(distance,edgeDist(dom,p));
+  }
+  return {count:r.n,norm,min,effective:(DOM[dom].vol/norm)**2,
+    distance:dom==='pyramid'||distance<0?distance:distance*180/Math.PI};
+}
+function comparisonDelta(a,b,percent){
+  if(!Number.isFinite(a)||!Number.isFinite(b)||(percent&&a===0))return null;
+  var diff=b-a;
+  if(Math.abs(diff)<=16*Number.EPSILON*Math.max(Math.abs(a),Math.abs(b)))return 0;
+  return percent?100*diff/Math.abs(a):diff;
+}
+function comparisonHint(th,label,tip){
+  var wrap=document.createElement('span'),info=document.createElement('span');
+  wrap.className='hw';
+  wrap.dataset.tip=t(tip);
+  info.className='hi';
+  info.tabIndex=0;
+  info.setAttribute('role','button');
+  info.setAttribute('aria-haspopup','dialog');
+  info.setAttribute('aria-label',label);
+  info.textContent='ⓘ';
+  wrap.append(info,' ',label);
+  th.replaceChildren(wrap);
+}
 function renderComparison(){
   if(workspace!=='comparison')return;
-  var list=ruleCatalog[st.dom],ids=st.pair||[];
+  var ids=st.pair||[],list=comparisonCatalog(st.dom,ids);
   var pair=comparisonPair(list,ids,st.dom==='interval'?5:11);
+  comparisonRules=pair.map(item=>item.rule);
   st.pair=pair.map(item=>item.rule.id);
   renderComparisonControls(list,pair);
   var ready=ptsReady(st.dom),error=PTS_ST[st.dom]==='err';
@@ -2814,6 +2901,7 @@ function renderComparison(){
   $('#cmp-rotation').hidden=DOM[st.dom].dim!==3;
   var body=$('#comparison tbody');
   body.replaceChildren();
+  comparisonHint($('#cmp-delta'),'Δ G2 − G1','cmpDeltaTip');
   function metric(label,value,href){
     var row=body.insertRow(),th=document.createElement('th');
     th.scope='row';
@@ -2824,8 +2912,8 @@ function renderComparison(){
       th.append(link);
     }else th.textContent=t(label);
     row.append(th);
-    pair.forEach(function(item){
-      var cell=row.insertCell(),result=value(item.rule);
+    pair.forEach(function(item,i){
+      var cell=row.insertCell(),result=value(item.rule,i);
       if(typeof result!=='boolean'){cell.textContent=result;return;}
       var mark=document.createElement('span');
       mark.className=result?'cmp-check':'cmp-check cmp-cross';
@@ -2834,22 +2922,36 @@ function renderComparison(){
       mark.textContent=result?'✓':'✗';
       cell.append(mark);
     });
+    row.insertCell();
+    return row;
   }
-  metric('rpPoints',r=>r.missing?'—':fmt(r.n));
   var number=new Intl.NumberFormat(LANG,{maximumSignificantDigits:6,useGrouping:false});
-  metric('cmpNorm',r=>r.pts?number.format(Math.hypot(...r.pts.map(lastCol))):'—');
-  metric('cmpMin',r=>r.pts?number.format(Math.min(...r.pts.map(lastCol))):'—');
-  metric('cmpDist',function(r){
-    if(!r.pts)return '—';
-    var distance=Math.min(...r.pts.map(p=>edgeDist(st.dom,p)));
-    return distance<0?t('tipOut'):number.format(distance*180/Math.PI)+'°';
-  });
+  var signed=new Intl.NumberFormat(LANG,{maximumSignificantDigits:4,useGrouping:false,signDisplay:'exceptZero'});
+  var values=pair.map(item=>comparisonNumbers(st.dom,item.rule));
+  function numeric(label,key,unit='',percent=false){
+    var outside=v=>key==='distance'&&v<0;
+    var [a,b]=values.map(entry=>entry[key]);
+    var row=metric(label,(_,i)=>{
+      var v=values[i][key];
+      if(!Number.isFinite(v))return '—';
+      return outside(v)?t('tipOut'):number.format(v)+unit;
+    });
+    if(key==='effective')comparisonHint(row.cells[0],t(label),'cmpEffectiveTip');
+    var diff=outside(a)||outside(b)?null:comparisonDelta(a,b,percent);
+    row.cells[3].textContent=diff===null?'—':signed.format(diff)+(percent?'%':unit);
+  }
+  numeric('rpPoints','count');
+  numeric('cmpEffective','effective');
+  numeric('cmpNorm','norm','',true);
+  numeric('cmpMin','min','',true);
+  if(st.dom==='pyramid')numeric('cmpPyramidDist','distance');
+  else numeric('cmpDist','distance','°');
   metric('cmpInterior',r=>r.pts?r.pts.every(p=>edgeDist(st.dom,p)>0):'—');
   metric('cmpBoundary',r=>r.bc===undefined?'—':!!r.bc);
   if(DOM[st.dom].dim===3)metric('cmpRecursive',r=>r.rec===undefined?'—':!!r.rec);
   metric('cmpPositive',r=>r.pts?r.pts.every(p=>lastCol(p)>0):'—');
   var heading=document.createElement('th');
-  heading.colSpan=3;
+  heading.colSpan=4;
   heading.className='cmp-section';
   heading.textContent=t('workspaceSym')+':';
   body.insertRow().append(heading);
@@ -2873,7 +2975,7 @@ function renderComparison(){
 var comparisonLink=null,comparisonBins=new Set(),comparisonHover=null,comparisonRotation=rotYP(-.7,.45),comparisonPlane=rotYP(0,Math.PI/2);
 function drawComparison(){
   if(workspace!=='comparison'||!st.pair?.length)return;
-  var rules=st.pair.map(id=>ruleCatalog[st.dom].find(item=>item.rule.id===id)?.rule);
+  var rules=comparisonRules;
   var bins=activeBins(comparisonBins,comparisonHover);
   // Fit both views to the same domain and exterior nodes.
   var bounds={pts:rules.flatMap(r=>exteriorNodes(st.dom,r))};
@@ -3084,7 +3186,13 @@ function bindTabKeys(tabs){
     };
   });
 }
-workspaceTabs.forEach(function(b){b.onclick=function(){navigate(function(){showWorkspace(b.dataset.workspaceTab);});};});
+workspaceTabs.forEach(function(b){
+  b.onclick=function(){navigate(function(){
+    var next=b.dataset.workspaceTab;
+    if(workspace==='rule'&&next==='comparison')compareViewedRule();
+    showWorkspace(next);
+  });};
+});
 bindTabKeys(workspaceTabs);
 bindTabKeys(dataTabs);
 function viewRule(){var stored=storedSelection();if(stored)return stored.rule;return viewRuleAt(st.n);}
