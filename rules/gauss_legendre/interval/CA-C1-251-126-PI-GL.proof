@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-251-126-PI-GL",
+ "file": "rules/gauss_legendre/interval/CA-C1-251-126-PI-GL.json",
+ "domain": "interval",
+ "degree": 251,
+ "points": 126,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "0bd2d220391d8c7b",
+ "stored": {
+  "res_bound": 5.478863581290301e-13,
+  "res_ok": true,
+  "margin_exact": 0.0001806927675968,
+  "minw_exact": 0.000463702027112163,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.708919323233208e-16,
+  "kratio": 0.66666687498782,
+  "mode": "sym2",
+  "equations": 126,
+  "unknowns": 126,
+  "dist": 3.708919323233209e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.48,
+ "ok_stored": true,
+ "ok_exist": true
+}
