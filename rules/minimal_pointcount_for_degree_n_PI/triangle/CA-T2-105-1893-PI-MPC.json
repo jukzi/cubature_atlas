@@ -11,7 +11,7 @@
  "method": "Start of nested triangles (rings at distance (0.75 + 0.96 k) pi / (n + 2) from the boundary) outside and a C3 symmetric hexagonal lattice inside, in square-root barycentric angle space; one solve with code/cubature_generic.py (variable projection, geodesic LM, boundary penalty)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/triangle_ring_lattice_start.py", "seed": null, "command": "python code/triangle_ring_lattice_start.py --degree 105 --extra 1 --first-row 0.75 --spacing 0.96 --inner-fraction 0.8"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 5.551115123125783e-17,
  "nodes": [
   [0.9990388471607513, 0.00047545606209081466, 1.5213508925267724e-06],
