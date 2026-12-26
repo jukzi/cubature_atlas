@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "full symmetry, equal weights, Levenberg-Marquardt on the symmetric moment equations, deterministic Halton start in the fundamental domain, orbit number raised until convergence",
  "reproduce": {"script": "code/equal_weights_sym3d.py", "seed": 0, "command": "python code/equal_weights_sym3d.py cube --degree 18 --out rules/equal_weights/cube"},
  "nodes": [
