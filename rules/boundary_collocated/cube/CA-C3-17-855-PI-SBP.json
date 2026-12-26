@@ -11,7 +11,7 @@
  "method": "Full-symmetry boundary-collocated PI rule on [-1, 1]^3 with fixed FACE face nodes and 13 interior orbits solved by Levenberg-Marquardt (large targeted interior start, then interior orbits removed one by one with warm-start re-solves)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py cube --degree 17 --facet face --seed 0 --starts 24 --targeted --big-start --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [-1.0, -1.0, -1.0, 0.0004023305634342491],

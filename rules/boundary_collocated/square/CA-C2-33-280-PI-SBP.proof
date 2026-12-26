@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-33-280-PI-SBP",
+ "file": "rules/boundary_collocated/square/CA-C2-33-280-PI-SBP.json",
+ "domain": "square",
+ "degree": 33,
+ "points": 280,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d018798dee87f172",
+ "stored": {
+  "res_bound": 8.912663021367964e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 1.5784764576932897e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.484060373630671e-16,
+  "kratio": 0.6666666674349897,
+  "mode": "sym8",
+  "equations": 81,
+  "unknowns": 98,
+  "dist": 1.9106995195957414e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.2,
+ "ok_stored": true,
+ "ok_exist": true
+}
