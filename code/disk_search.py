@@ -265,11 +265,13 @@ def ring_residual_jac(n, k, c, kinds, u):
     return F, J
 
 
-def solve_rings(n, k, c, kinds, max_nfev=300):
+def solve_rings(n, k, c, kinds, max_nfev=300, start=None):
     R = len(kinds)
     N = c + k * R
     radii = [math.sqrt((i + 0.5) / (R + (0.5 if c else 0.0) + 0.5)) for i in range(R)]
     u0 = np.array(([math.pi / N] if c else []) + [v for i in range(R) for v in (math.pi / N * k, radii[i])])
+    if start is not None:
+        u0 = np.asarray(start, dtype=float)
     lo = np.array(([1e-9] if c else []) + [1e-9, 0.0] * R)
     hi = np.array(([np.inf] if c else []) + [np.inf, 1.0] * R)
     sol = least_squares(lambda u: ring_residual_jac(n, k, c, kinds, u)[0], u0, jac=lambda u: ring_residual_jac(n, k, c, kinds, u)[1],
@@ -291,3 +293,20 @@ def ring_nodes(k, c, kinds, u):
             X.append([float(np.longdouble(r) * np.cos(t)), float(np.longdouble(r) * np.sin(t))])
             W.append(w)
     return X, W
+
+
+def resample_start(c, u_old, R_old, k_old, R_new, k_new):
+    """Start of a ring rule with R_new rings from a solved rule with R_old rings: radii and weight densities interpolated
+    over the ring index (rings sorted by radius), weights scaled with k_old / k_new."""
+    W = np.array(u_old[c:c + 2 * R_old:2])
+    r = np.array(u_old[c + 1:c + 2 * R_old:2])
+    o = np.argsort(r)
+    r, W = r[o], W[o]
+    t_old = (np.arange(R_old) + 0.5) / R_old
+    t_new = (np.arange(R_new) + 0.5) / R_new
+    rn = np.interp(t_new, t_old, r)
+    wn = np.interp(t_new, t_old, W) * k_old / k_new * R_old / R_new
+    u = ([u_old[0]] if c else [])
+    for i in range(R_new):
+        u += [wn[i], rn[i]]
+    return np.array(u)
