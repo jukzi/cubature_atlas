@@ -183,3 +183,14 @@ def is_recursive(dom, X, W, n, symmetry):
     corners = all(np.abs(X - v).max(1).min() <= TOL for v in V)     # Gauss-Lobatto edges contain the vertices
     return bool(is_boundary_collocated(dom, X, W, n, symmetry) and corners
                 and edges_of_faces_have_rules(dom, X, edge_degree(facet_degree(dom, n))))
+
+
+def has_corners(dom, X):
+    """True if every vertex of the square or triangle is a node (the edges are Gauss-Lobatto rules)."""
+    if dom == "square":
+        V = np.array(list(itertools.product((-1.0, 1.0), repeat=2)))
+    elif dom == "triangle":
+        V = np.array([[0, 0], [1, 0], [0, 1.0]])
+    else:
+        return True
+    return all(np.abs(X - v).max(1).min() <= TOL for v in V)
