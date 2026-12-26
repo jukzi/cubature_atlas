@@ -15,7 +15,7 @@
   "seed": null,
   "command": "python code/sbp_collocated.py square --degree 69 --tensor --out results"
  },
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [
