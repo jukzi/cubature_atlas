@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-35-3600-PI-EQW",
+ "file": "rules/equal_weights/triangle/CA-T2-35-3600-PI-EQW.json",
+ "domain": "triangle",
+ "degree": 35,
+ "points": 3600,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "3b564f2ae111c90b",
+ "stored": {
+  "res_bound": 1.6538813478794864e-14,
+  "res_ok": true,
+  "margin_exact": 0.001638507711366726,
+  "minw_exact": 0.0001388888888888889,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8221469027022963e-16,
+  "kratio": 0.6666666676246581,
+  "mode": "sym3",
+  "equations": 1422,
+  "unknowns": 4800,
+  "dist": 7.650823610655249e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 121.12,
+ "ok_stored": true,
+ "ok_exist": true
+}
