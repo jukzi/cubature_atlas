@@ -53,12 +53,15 @@ def main():
     p.add_argument("--lattice", choices=("even", "odd"), default="even")
     p.add_argument("--turn", type=float, default=0.19)
     p.add_argument("--shift", type=float, default=0.0)
-    p.add_argument("--symmetry", choices=("none", "central"), default="none")
+    p.add_argument("--symmetry", choices=("none", "central", "full"), default="none")
     p.add_argument("--nodes", type=int, default=0,
                    help="start with this many nodes: the lattice without its nodes nearest to the corners")
     p.add_argument("--out", default=None, help="output JSON file or existing directory")
     args = p.parse_args()
 
+    if args.symmetry == "full":
+        # the unturned, unshifted checkerboard keeps the whole square group (D4)
+        args.turn = args.shift = 0.0
     points = lattice_start(args.rows, args.lattice, args.turn, args.shift)
     if args.nodes:
         points = drop_corners(points, args.nodes)
