@@ -49,9 +49,15 @@ Nested positive interior rules on the interval with 1, 3, 7, 15, 31, 63, 127, 25
 
 ### A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). <https://archive.org/details/approximatecalcu0000stro_b8j7/>
 
-Conical product rule used as the reference quadrature in `code/simplex_cubature.py`; its rules for the low degrees of the square and the cube are credited in the column N_Lit.
+Conical product rule used as the reference quadrature in `code/simplex_cubature.py`; its rules for the low degrees of the square and the cube are credited in the column N_Lit. Its formulas for the disk are in the family `stroud_lether_1971` (made by `code/import_disk_literature.py`).
 
 _No abstract: it is a book, and the Internet Archive record has no description._
+
+### F. G. Lether: A generalized product rule for the circle. SIAM J. Numer. Anal. 8 (1971) 249–253. <https://doi.org/10.1137/0708025>
+
+The product-type rules for the disk of this paper are in the family `stroud_lether_1971` (made by `code/import_disk_literature.py`).
+
+_No abstract available._
 
 ### G. H. Golub, V. Pereyra: The differentiation of pseudo-inverses and nonlinear least squares problems whose variables separate. SIAM J. Numer. Anal. 10 (1973) 413–432. <https://doi.org/10.1137/0710036>
 

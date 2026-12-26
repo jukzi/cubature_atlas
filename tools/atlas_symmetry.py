@@ -3,7 +3,7 @@ import itertools
 from itertools import product
 import numpy as np
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2}
 SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball"}
 
 def domain_maps(dom):
@@ -207,6 +207,12 @@ def schoenflies(dom, h):
 def symmetry_key(dom, h):
     """Stored key of the subgroup h of the symmetry group of the domain (see SYMMETRY_KEYS)."""
     n = len(h)
+    if dom == "disk":
+        # the group of the disk is infinite, no rule is "full": rotations C_k, with reflections D_k
+        if n <= 1:
+            return "none"
+        k, refl = disk_group(h)
+        return ("d%d" if refl else "c%d") % k if k > 1 else "mirror"
     full = len(domain_maps(dom))
     if n <= 1:
         return "none"
@@ -254,6 +260,41 @@ def symmetry_display(dom, key, order=None):
     return [key, order, key[:1].upper() + key[1:]]
 
 
+def disk_maps(x, w, sc):
+    """Symmetry maps of a rule on the unit disk: rotations about the centre and reflections in lines through it.
+    The group of the disk is infinite; the maps that carry the weighted nodes onto themselves form a finite
+    group C_k or D_k.  Candidates map the node of largest radius (the first of them) onto a node of the same
+    radius and weight."""
+    z0 = sorted_rows(np.hstack([x, w[:, None] * sc]))
+    rad = np.hypot(x[:, 0], x[:, 1])
+    if float(rad.max()) < 1e-12:
+        return [np.eye(2)]
+    i0 = int(np.argmax(rad - 1e-9 * np.arange(len(rad)) / len(rad)))
+    cand = [j for j in range(len(w)) if abs(rad[j] - rad[i0]) < 1e-6 and abs(w[j] - w[i0]) * sc < 1e-5]
+    a0 = np.arctan2(x[i0, 1], x[i0, 0])
+    maps = []
+    for j in cand:
+        a1 = np.arctan2(x[j, 1], x[j, 0])
+        c, s = np.cos(a1 - a0), np.sin(a1 - a0)
+        rot = np.array([[c, -s], [s, c]])
+        # reflection in the line at angle (a0 + a1) / 2 maps angle a0 to a1
+        t = a0 + a1
+        ref = np.array([[np.cos(t), np.sin(t)], [np.sin(t), -np.cos(t)]])
+        for g in (rot, ref):
+            z = sorted_rows(np.hstack([x @ g.T, w[:, None] * sc]))
+            if float(np.abs(z - z0).max()) < 1e-5 and not any(np.allclose(g, h, atol=1e-7) for h in maps):
+                maps.append(g)
+    if not maps:
+        maps = [np.eye(2)]
+    return maps
+
+
+def disk_group(h):
+    """(number of rotations, has reflections) of a finite subgroup h of O(2)."""
+    rots = [m for m in h if np.linalg.det(m) > 0]
+    return len(rots), len(rots) != len(h)
+
+
 def symmetry_maps(r):
     """All maps of the domain that carry the nodes with their weights onto nodes.
     Same matching tolerance as the orbit detection of Figure A: nodes within 1e-5 after weights are scaled to 1e3."""
@@ -261,6 +302,8 @@ def symmetry_maps(r):
     w = np.asarray([float(v) for v in r["weights"]], dtype=float)
     x = np.asarray([[float(v) for v in p] for p in r["nodes"]], dtype=float).reshape(len(w), -1)
     sc = 1e3 / max(float(np.abs(w).max()), 1e-300)
+    if dom == "disk":
+        return disk_maps(x, w, sc)
     z0 = sorted_rows(np.hstack([x, w[:, None] * sc]))
     h = []
     for g in domain_maps(dom):

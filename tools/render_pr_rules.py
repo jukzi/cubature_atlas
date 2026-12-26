@@ -29,7 +29,7 @@ HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
 DPI = 150
-DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism")
+DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism", "disk")
 DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
     "interval": "Interval",
@@ -41,6 +41,7 @@ LABEL = {
     "sphere": "Sphere",
     "ball": "Ball",
     "prism": "Prism",
+    "disk": "Disk",
 }
 DIM = {
     "interval": 1,
@@ -52,6 +53,7 @@ DIM = {
     "sphere": 3,
     "ball": 3,
     "prism": 3,
+    "disk": 2,
 }
 BOX = {"interval", "square", "cube"}
 # Colors match tools/make_readme_figures.py for light and dark GitHub themes.
@@ -102,6 +104,9 @@ def a_simp(lam):
 
 def angle_point(domain, p):
     """Map a physical node p into angle coordinates (matches site_template/index.html trigPt)."""
+    if domain == "disk":
+        # polar angle / pi and radius as 2 r - 1: the disk as the rectangle [-1, 1]^2
+        return [math.atan2(float(p[1]), float(p[0])) / math.pi, 2.0 * math.hypot(float(p[0]), float(p[1])) - 1.0]
     if domain == "ball":
         # longitude / pi, latitude / (pi / 2) and 2 radius - 1: the ball as the cube [-1, 1]^3
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
@@ -159,6 +164,9 @@ def regular_det(domain):
 
 def trig_weight(domain, p, aw):
     """Cell-averaged Jacobian-scaled weight in angle coordinates (matches site_template/index.html)."""
+    if domain == "disk":
+        # area element r dr dphi = r (1/2) (pi) du dv of the rectangle (u, v) = (phi / pi, 2 r - 1)
+        return aw / max(1e-6, math.hypot(float(p[0]), float(p[1])) * 0.5 * math.pi)
     if domain == "ball":
         # volume element r^2 cos(latitude) dr d lon d lat of the angle box
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
@@ -243,6 +251,8 @@ def in_domain(domain, p, tol=1e-12):
         return math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) <= 1.0 + tol
     if domain == "sphere":
         return abs(math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) - 1.0) <= tol
+    if domain == "disk":
+        return math.hypot(float(p[0]), float(p[1])) <= 1.0 + tol
     if domain == "interval":
         return abs(float(p[0])) <= 1.0 + tol
     if domain == "square":
@@ -335,7 +345,7 @@ def draw_rule(ax, rule, theme):
         pad = 0.08 * span
         ax.set_xlim(float(np.min(all_xy[:, 0])) - pad, float(np.max(all_xy[:, 0])) + pad)
         ax.set_ylim(float(np.min(all_xy[:, 1])) - pad, float(np.max(all_xy[:, 1])) + pad)
-    elif dom in ("square", "sphere"):
+    elif dom in ("square", "sphere", "disk"):
         ax.add_patch(Rectangle((-1.0, -1.0), 2.0, 2.0, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
         q = transformed
         centroid = np.array([0.0, 0.0])

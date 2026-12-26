@@ -1,0 +1,408 @@
+"""Interval proof of cubature rules on the unit disk (domain "disk").
+
+A rule of degree n is exact if sum_i w_i Z(x_i) = integral of Z over the disk for the (n + 1)(n + 2) / 2 Zernike functions
+Z = Re / Im (z^m Q_lm(|z|^2)) with 0 <= m <= l <= n, l - m even (z = x + i y, Q_lm the integer polynomial with
+R_l^m(r) = r^m Q_lm(r^2)); they span the polynomials of degree <= n, and the integral of Z over the disk is pi for
+l = 0 and 0 otherwise.  As on the other domains the proof shows that an exact rule with positive weights exists within a
+certified distance of the stored numbers; where the nodes lie is checked numerically (tools/build_atlas.py).
+
+Method (Krawczyk test on a square system):
+  * Unknowns: the weight and the two coordinates of every node (no symmetry reduction).  Unknown and equation counts differ,
+    so the unknowns are written u = u0 + A v with the minimum-norm matrix A = pinv(J0) of the Jacobian J0 at the stored
+    numbers; the square system is F(u0 + A v) = 0 in the M equations.  Rules whose Jacobian has no full row rank, and rules
+    with fewer than M unknowns, are not proven here.
+  * Values and Jacobian at the stored numbers: exact integer arithmetic (nodes rounded to 2^-60, weights to 2^-90, both much
+    smaller than the stored precision; the rounding is part of the certified distance), rounded once to floating point
+    intervals.
+  * Variation of the Jacobian over the box: no interval evaluation on boxes, but the bounds sup |Z| <= 1 on the unit disk,
+    |Z(x)| <= (r + sqrt(r^2 - 1))^l for |x| <= r (restriction to a line through the centre and the Chebyshev bound), the
+    Markov inequality of Kellogg |grad p| <= l^2 sup |p| on the disk for the gradient, and its repetition for the second
+    derivative, |D^2 Z| <= l^2 (l - 1)^2 sup |Z|.
+"""
+import math
+from fractions import Fraction
+
+import numpy as np
+
+# The rounding helpers come from tools/verify_rigorous.py, which calls this module (bind() hands the module over, so that a
+# script run as __main__ is not imported a second time).
+vr = dn = up = mm_iv = gamma = TINY = None
+
+
+def bind(module):
+    global vr, dn, up, mm_iv, gamma, TINY
+    vr = module
+    dn, up, mm_iv, gamma, TINY = module.dn, module.up, module.mm_iv, module.gamma, module.TINY
+
+
+U2 = 2.0 ** -52
+EX = 60                 # nodes are rounded to multiples of 2^-EX
+EW = 90                 # weights are rounded to multiples of 2^-EW
+RES_TOL = 1e-11
+INSIDE_TOL = 1e-12
+MAX_SYSTEM = 4e7        # rows x unknowns of the Jacobian
+
+
+def _pi_fractions():
+    """Fractions lo < pi < hi, 60 digits (Machin's formula in integer arithmetic)."""
+    prec = 10 ** 70
+
+    def arctan_inv(x):
+        total = term = prec // x
+        k = 1
+        while term:
+            term //= x * x
+            k += 2
+            total += term // k if (k // 2) % 2 == 0 else -(term // k)
+        return total
+
+    pi = 4 * (4 * arctan_inv(5) - arctan_inv(239))
+    return Fraction(pi - 10 ** 8, prec), Fraction(pi + 10 ** 8, prec)
+
+
+PI_FR = _pi_fractions()
+
+
+def zernike_rows(n, k=1, refl=False):
+    """[(l, m, part)] of the equations of a rule with the rotation group C_k (and, with refl, the reflection in the x axis):
+    part 0 = real, 1 = imaginary part of z^m Q_lm(|z|^2) (m >= 1 only, not with reflection); only the multiples of k
+    are invariant under the rotations.  With k = 1 and no reflection these are all (n + 1)(n + 2) / 2 equations."""
+    rows = []
+    for l in range(n + 1):
+        for m in range(l % 2, l + 1, 2):
+            if m % k:
+                continue
+            rows.append((l, m, 0))
+            if m >= 1 and not refl:
+                rows.append((l, m, 1))
+    return rows
+
+
+def q_coefficients(l, m):
+    """Integer coefficients q_j (j = 0..p, p = (l - m) / 2) of Q_lm(t) = sum_j q_j t^j with R_l^m(r) = r^m Q_lm(r^2)."""
+    p, q = (l + m) // 2, (l - m) // 2
+    f = math.factorial
+    a = [(-1) ** s * f(l - s) // (f(s) * f(p - s) * f(q - s)) for s in range(q + 1)]
+    return [a[q - j] for j in range(q + 1)]
+
+
+def gauss_powers(X, Y, m):
+    """(X + iY)^k for k = 0..m as integer pairs."""
+    out = [(1, 0)]
+    for _ in range(m):
+        a, b = out[-1]
+        out.append((a * X - b * Y, a * Y + b * X))
+    return out
+
+
+def horner(q, T, e):
+    """sum_j q_j T^j 2^(e (p - j)) with p = len(q) - 1 (the polynomial times 2^(e p)), integers."""
+    h = q[-1]
+    p = len(q) - 1
+    for j in range(p - 1, -1, -1):
+        h = h * T + (q[j] << (e * (p - j)))
+    return h
+
+
+class Exact:
+    """Exact numerators of the rows at the points (X_i, Y_i) / 2^EX: value over 2^(EX l), gradient over 2^(EX (l - 1))."""
+
+    def __init__(self, rows, X, Y):
+        n = max(r[0] for r in rows)
+        self.rows = rows
+        self.N = len(X)
+        self.val = [[0] * self.N for _ in rows]
+        self.gx = [[0] * self.N for _ in rows]
+        self.gy = [[0] * self.N for _ in rows]
+        T = [x * x + y * y for x, y in zip(X, Y)]
+        mmax = max(r[1] for r in rows)
+        pw = [gauss_powers(x, y, mmax) for x, y in zip(X, Y)]
+        qc = {}
+        e = 2 * EX
+        for k, (l, m, part) in enumerate(rows):
+            if (l, m) not in qc:
+                q = q_coefficients(l, m)
+                qc[(l, m)] = (q, [j * q[j] for j in range(1, len(q))])
+            q, qd = qc[(l, m)]
+            for i in range(self.N):
+                HQ = horner(q, T[i], e)
+                zm = pw[i][m]
+                self.val[k][i] = (zm[0] * HQ, zm[1] * HQ)[part]
+                if l == 0:
+                    continue
+                # d/dx f = m z^(m-1) Q + 2 x z^m Q',  d/dy f = i m z^(m-1) Q + 2 y z^m Q'   (all over 2^(EX (l - 1)))
+                dxr = dxi = 0
+                if m >= 1:
+                    zr = pw[i][m - 1]
+                    dxr, dxi = m * zr[0] * HQ, m * zr[1] * HQ
+                dyr, dyi = -dxi, dxr
+                if qd:
+                    HD = horner(qd, T[i], e)
+                    tr, ti = zm[0] * HD, zm[1] * HD
+                    dxr += 2 * X[i] * tr
+                    dxi += 2 * X[i] * ti
+                    dyr += 2 * Y[i] * tr
+                    dyi += 2 * Y[i] * ti
+                self.gx[k][i] = (dxr, dxi)[part]
+                self.gy[k][i] = (dyr, dyi)[part]
+
+
+def rnd(num, den):
+    """Interval of floats around num / den (integers)."""
+    return vr.ratio_lo_hi(num, den)
+
+
+def disk_bounds(l, rho0):
+    """(sup |Z|, sup |grad Z|, sup |D^2 Z|) of a row of degree l on the disk of radius rho0 (floats, rounded up)."""
+    g = 1.0 if rho0 <= 1.0 else (rho0 + math.sqrt(rho0 * rho0 - 1.0)) ** l
+    g = g * (1.0 + 1e-9)
+    return g, float(l * l) * g * (1.0 + 1e-9), float(l * l * max(l - 1, 0) ** 2) * g * (1.0 + 1e-9)
+
+
+def find_orbits(Xf, Wf, group, tol=1e-7, kforce=None):
+    """Orbits of the weighted nodes under the group (list of 2 x 2 matrices of the maps found by atlas_symmetry.disk_maps).
+
+    Returns (k, refl, orbits) with the number k of rotations, whether the reflection in the x axis belongs to the group and
+    orbits = [dict(kind, size, index, par)] with kind "centre", "axis" (a node on a mirror axis, representative on the
+    positive x axis, par = parity of the index j of the axis at the angle j pi / k) or "free"; None if the structure is not
+    supported."""
+    rots = [g for g in group if np.linalg.det(g) > 0]
+    k = kforce or len(rots)       # a rule with only the centre node is invariant under every rotation
+    refl = any(np.linalg.det(g) < 0 for g in group)
+    if refl and not any(np.allclose(g, np.diag([1.0, -1.0]), atol=1e-7) for g in group):
+        return None
+    N = len(Wf)
+    done = np.zeros(N, dtype=bool)
+    orbits = []
+    for i in range(N):
+        if done[i]:
+            continue
+        p = Xf[i]
+        members = set()
+        for g in group:
+            q = g @ p
+            d = np.hypot(Xf[:, 0] - q[0], Xf[:, 1] - q[1])
+            j = int(np.argmin(d))
+            if d[j] > tol or abs(Wf[j] - Wf[i]) > 1e-9 * max(1.0, abs(Wf[i])):
+                return None
+            members.add(j)
+        for j in members:
+            done[j] = True
+        r = math.hypot(p[0], p[1])
+        size = len(members)
+        if r < 1e-12:
+            orbits.append(dict(kind="centre", size=size, index=i, par=0, nodes=sorted(members)))
+            continue
+        stab = len(group) // size
+        if stab > 1:
+            if not refl or stab != 2:
+                return None
+            a = math.atan2(p[1], p[0]) / (math.pi / k)
+            jj = int(round(a))
+            if abs(a - jj) > 1e-6:
+                return None
+            orbits.append(dict(kind="axis", size=size, index=i, par=jj % 2, nodes=sorted(members), r=r))
+        else:
+            orbits.append(dict(kind="free", size=size, index=i, par=0, nodes=sorted(members)))
+    return k, refl, orbits
+
+
+def prove_group(n, Xq, Wq, group):
+    """Krawczyk proof with the symmetry group `group`; (stored, exist)."""
+    N = len(Wq)
+    Xf = np.array([[float(v) for v in p] for p in Xq])
+    Wff = np.array([float(v) for v in Wq])
+    found = find_orbits(Xf, Wff, group, kforce=n + 1 if float(np.hypot(Xf[:, 0], Xf[:, 1]).max()) < 1e-12 else None)
+    if found is None:
+        return None, dict(proved=False, mode="disk", reason="unsupported symmetry structure")
+    k, refl, orbits = found
+    mode = "d%d" % k if refl else ("c%d" % k if k > 1 else "full")
+    if k == 1 and refl:
+        mode = "mirror"
+    rows = zernike_rows(n, k, refl)
+    M = len(rows)
+    R = len(orbits)
+    npar = [{"centre": 0, "axis": 1, "free": 2}[o["kind"]] for o in orbits]
+    U = R + sum(npar)
+    # exact data of the representatives (an axis node is represented by its radius on the positive x axis)
+    gx_pts = []
+    for o in orbits:
+        i = o["index"]
+        if o["kind"] == "axis":
+            gx_pts.append((int(round(Fraction(math.hypot(float(Xq[i][0]), float(Xq[i][1]))) * (1 << EX))), 0))
+        else:
+            gx_pts.append((int(round(Fraction(Xq[i][0]) * (1 << EX))), int(round(Fraction(Xq[i][1]) * (1 << EX)))))
+    # distance of the stored nodes from the images of the dyadic representatives under the group (floating point, 1e-16 level)
+    dev = 0.0
+    for o, (x, y) in zip(orbits, gx_pts):
+        i = o["index"]
+        if o["kind"] == "axis":
+            r = x / 2.0 ** EX
+            u = Xf[i] / math.hypot(Xf[i][0], Xf[i][1])
+            rep = r * u
+        else:
+            rep = np.array([x / 2.0 ** EX, y / 2.0 ** EX])
+        for g in group:
+            q = g @ rep
+            dev = max(dev, float(np.hypot(Xf[:, 0] - q[0], Xf[:, 1] - q[1]).min()))
+    devx = Fraction(dev * 1.01 + 1e-16)
+    Wt = [int(round(Fraction(Wq[o["index"]]) * (1 << EW))) for o in orbits]
+    devw = max(abs(Fraction(Wq[o["index"]]) - Fraction(t, 1 << EW)) for o, t in zip(orbits, Wt))
+    devx_f, devw_f = float(vr.frac_hi(devx)), float(vr.frac_hi(devw))
+    r2max = max(Fraction(p[0]) ** 2 + Fraction(p[1]) ** 2 for p in Xq)
+    margin = 1.0 - math.sqrt(float(r2max))
+    minw = min(Wq)
+    stored = dict(res_bound=float("inf"), res_ok=False, margin_exact=float(margin), minw_exact=float(minw),
+                  quality_exact=("P" if minw > 0 else "N") + ("I" if margin >= 0 else "O"))
+    if M > U:
+        return stored, dict(proved=False, mode=mode, reason="%d equations but only %d unknowns" % (M, U))
+    if M * U > MAX_SYSTEM:
+        return stored, dict(proved=False, mode=mode, reason="system too large (%d x %d)" % (M, U))
+    rmax0 = math.sqrt(float(max(Fraction(x, 1 << EX) ** 2 + Fraction(y, 1 << EX) ** 2 for x, y in gx_pts))) * (1 + 1e-12)
+    ex = Exact(rows, [p[0] for p in gx_pts], [p[1] for p in gx_pts])
+    pi_lo, pi_hi = PI_FR
+    col = []
+    c = R
+    for i in range(R):
+        col.append(c)
+        c += npar[i]
+    F_lo = np.zeros(M)
+    F_hi = np.zeros(M)
+    J_lo = np.zeros((M, U))
+    J_hi = np.zeros((M, U))
+    sizes = [o["size"] for o in orbits]
+    for kk, (l, m, part) in enumerate(rows):
+        den = 1 << (EX * l)
+        sig = [(-1) ** ((m // k) * o["par"]) if o["kind"] == "axis" else 1 for o in orbits]
+        total = sum(sizes[i] * sig[i] * Wt[i] * ex.val[kk][i] for i in range(R))
+        tot = Fraction(total, den << EW)
+        if l == 0:
+            a, b = tot - pi_hi, tot - pi_lo
+        else:
+            a = b = tot
+        F_lo[kk], F_hi[kk] = vr.frac_lo(a), vr.frac_hi(b)
+        for i in range(R):
+            J_lo[kk, i], J_hi[kk, i] = rnd(sizes[i] * sig[i] * ex.val[kk][i], den)
+            if l >= 1 and npar[i] >= 1:
+                d1 = (den >> EX) << EW
+                J_lo[kk, col[i]], J_hi[kk, col[i]] = rnd(sizes[i] * sig[i] * Wt[i] * ex.gx[kk][i], d1)
+                if npar[i] == 2:
+                    J_lo[kk, col[i] + 1], J_hi[kk, col[i] + 1] = rnd(sizes[i] * Wt[i] * ex.gy[kk][i], d1)
+    Wrep = np.array([float(vr.frac_lo(Fraction(t, 1 << EW))) for t in Wt])
+    size_a = np.array(sizes, dtype=float)
+    ls = np.array([r[0] for r in rows])
+    # residual bound of the stored decimals: centre residual plus first-order variation (Kellogg bound)
+    gb = np.array([disk_bounds(int(l), max(1.0, rmax0 + 1e-6))[:2] for l in ls])
+    Fabs = np.maximum(np.abs(F_lo), np.abs(F_hi))
+    wsum = float((size_a * np.abs(Wrep)).sum()) * (1 + 1e-12)
+    var = gb[:, 1] * math.sqrt(2.0) * devx_f * wsum + gb[:, 0] * devw_f * float(size_a.sum())
+    res_bound = float(up(np.max(up(Fabs + var)) / math.pi))
+    stored["res_bound"] = res_bound
+    stored["res_ok"] = bool(res_bound <= RES_TOL)
+
+    Jm, Jr = vr.to_midrad(J_lo, J_hi)
+    Fm, Fr = vr.to_midrad(F_lo, F_hi)
+    if np.linalg.matrix_rank(Jm) < M:
+        return stored, dict(proved=False, mode=mode, reason="the Jacobian has no full row rank")
+    A = np.linalg.pinv(Jm)
+    JA_m, JA_r = mm_iv(Jm, Jr, A)
+    try:
+        Rinv = np.linalg.inv(JA_m)
+    except np.linalg.LinAlgError:
+        return stored, dict(proved=False, mode=mode, reason="singular system")
+    I = np.eye(M)
+    E_m, E_r = mm_iv(Rinv, np.zeros_like(Rinv), JA_m)
+    E_r = up(E_r + np.abs(Rinv) @ JA_r * (1.0 + gamma(M + 2)))
+    Qabs = up(np.abs(I - E_m) + E_r + TINY)
+    RF = up(np.abs(Rinv) @ (np.abs(Fm) + Fr) * (1.0 + gamma(M + 2)) + TINY)
+    absA = np.abs(A)
+    sA = absA.sum(axis=1)                       # |u - u0| <= rho sA componentwise
+    sW = sA[:R]
+    # coordinate variation per orbit: largest sA of its position parameters
+    sP = np.zeros(R)
+    for i in range(R):
+        if npar[i]:
+            sP[i] = sA[col[i]:col[i] + npar[i]].max()
+    colw = np.zeros(U)
+    colw[:R] = 1.0
+
+    def variation(rho):
+        dW = rho * sW
+        dX = rho * sP
+        rho0 = rmax0 + math.sqrt(2.0) * float(dX.max()) + 1e-9
+        if rho0 > 1.5:
+            return None
+        gh = np.array([disk_bounds(int(l), rho0) for l in ls])          # (M, 3): sup, gradient, hessian
+        V = np.zeros((M, U))
+        V[:, :R] = 1.06 * gh[:, 1:2] * (size_a * math.sqrt(2.0) * dX)[None, :]
+        w_abs = np.abs(Wrep) + 1e-18
+        wcol = 1.06 * size_a[None, :] * (gh[:, 1:2] * dW[None, :] + gh[:, 2:3] * (w_abs * math.sqrt(2.0) * dX)[None, :])
+        for i in range(R):
+            for q in range(npar[i]):
+                V[:, col[i] + q] = wcol[:, i]
+        return up(V * 1.0001 + TINY)
+
+    rho = float(up(max(1.02 * float(RF.max()), 1e-300)))
+    proved = False
+    for _ in range(120):
+        V = variation(rho)
+        if V is None:
+            rho *= 0.5
+            if rho < 1e-300:
+                break
+            continue
+        extra = up(np.abs(Rinv) @ (V @ absA) * (1.0 + gamma(U + M + 4)))
+        Qt = up(Qabs + extra)
+        need = up(RF + rho * Qt.sum(axis=1) * (1.0 + gamma(M + 2)))
+        if np.all(need < rho):
+            proved = True
+            break
+        rho *= 1.25
+        if rho > 1e-3:
+            break
+    if not proved:
+        return stored, dict(proved=False, mode=mode, reason="Krawczyk test failed (|R F| %.1e, norm of the iteration matrix %.2e)"
+                            % (float(RF.max()), float(Qabs.sum(axis=1).max())))
+    dw = rho * sW
+    pos = bool(np.all(Wrep - dw > 0))
+    neg = bool(np.all(Wrep + dw < 0))
+    dist = float(up(rho * float(sA.max()) * 2.0 + devx_f * 2.0 + devw_f + 1e-16))
+    exist = dict(proved=True, r=float(rho), mode=mode, equations=int(M), unknowns=int(U), dist=dist, pos=pos, neg=neg,
+                 inside=bool(margin >= -INSIDE_TOL), outside=bool(margin < -INSIDE_TOL), weights_proved="P" if pos else ("N" if neg else "?"))
+    exist["quality_proved"] = exist["weights_proved"] + ("I" if margin >= -INSIDE_TOL else "O")
+    return stored, exist
+
+
+def prove_disk(n, Xq, Wq):
+    """Existence proof; returns (stored, exist) from exact decimals Xq (nodes) and Wq (weights).  The symmetry group of the
+    stored rule is tried first, then its rotations, then no symmetry."""
+    from atlas_symmetry import disk_maps
+    x = np.array([[float(v) for v in p] for p in Xq])
+    w = np.array([float(v) for v in Wq])
+    group = disk_maps(x, w, 1e3 / max(float(np.abs(w).max()), 1e-300))
+    tries = [group]
+    rots = [g for g in group if np.linalg.det(g) > 0]
+    if len(rots) != len(group):
+        tries.append(rots)
+    if len(rots) > 1:
+        tries.append([np.eye(2)])
+    best = None
+    for g in tries:
+        stored, exist = prove_group(n, Xq, Wq, g)
+        if stored is None:
+            continue
+        if best is None:
+            best = (stored, exist)
+        if exist.get("proved"):
+            return stored, exist
+    if best is None:
+        raise ValueError("no usable symmetry group")
+    return best
+
+
+def check(n, Xq, Wq):
+    """(stored, exist) of a disk rule from exact decimals Xq (nodes) and Wq (weights)."""
+    if vr is None:
+        import verify_rigorous
+        bind(verify_rigorous)
+    return prove_disk(n, Xq, Wq)

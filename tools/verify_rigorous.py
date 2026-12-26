@@ -3723,6 +3723,13 @@ def check_rule(path):
         out["stored"], out["exist"] = ball_proof.check(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
+    if dom == "disk":
+        # the unit disk has its own proof (tools/verify_disk.py): exact integer evaluation of the Zernike functions
+        import verify_disk
+        verify_disk.bind(sys.modules[__name__])
+        out["stored"], out["exist"] = verify_disk.check(n, Xq, Wq)
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     if r.get("family") == "newton_cotes" and dom == "interval":
         out["stored"], out["exist"] = newton_cotes_proof(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)

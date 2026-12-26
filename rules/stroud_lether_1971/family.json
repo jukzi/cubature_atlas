@@ -1,0 +1,23 @@
+{
+  "id": "stroud_lether_1971",
+  "tag": "SL",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Stroud–Lether (disk, literature)",
+    "de": "Stroud–Lether (Kreisscheibe, Literatur)"
+  },
+  "short": {
+    "en": "Stroud–Lether",
+    "de": "Stroud–Lether"
+  },
+  "description": {
+    "en": "PI rules on the unit disk from the literature, reproduced for comparison: the formulas of A. H. Stroud (1971) and F. G. Lether (1971) for the circle, as tabulated (nodes unchanged, weights of the table multiplied by pi). The build re-checks the moment equations.",
+    "de": "PI-Regeln auf der Einheitskreisscheibe aus der Literatur, zum Vergleich übernommen: die Formeln von A. H. Stroud (1971) und F. G. Lether (1971) für den Kreis, wie tabelliert (Knoten unverändert, Gewichte der Tabelle mit pi multipliziert). Der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    2,
+    40
+  ],
+  "author": "Stroud, Lether"
+}
