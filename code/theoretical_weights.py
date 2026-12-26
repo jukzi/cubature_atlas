@@ -29,6 +29,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 TOL = 1e-13
+# the orthonormalised basis of the tetrahedron has entries up to 1e8, so its residual stalls at 1e-11 from rounding;
+# the interval proof and the build check the stored rule themselves
+TETRA_TOL = 1e-10
 
 
 def theo_weights(rho, volume):
@@ -323,7 +326,7 @@ def tetra_resid_jac(p, d):
     return r, J.reshape(Phi.shape[0], 3 * n)
 
 
-def tetra_lm(p, d, it=80, tol=1e-12):
+def tetra_lm(p, d, it=80, tol=TETRA_TOL):
     f, J = tetra_resid_jac(p, d)
     lam = 1e-2
     for _ in range(it):
@@ -376,9 +379,9 @@ def tetra_rule(d, nmax=None):
     for N in range(N0,nmax or 4*N0):
         for extra in (0, 1, 2):
             p, f = tetra_lm(tetra_start(N, extra), d)
-            if np.abs(f).max() < 1e-12:
+            if np.abs(f).max() < TETRA_TOL:
                 break
-        if np.abs(f).max() < 1e-12:
+        if np.abs(f).max() < TETRA_TOL:
             P=tetra_pts(p);D=np.linalg.norm(P[:,None]-P[None],axis=2)+np.eye(N)
             if D.min() > 1e-5:
                 g = np.sqrt(P.prod(1))
