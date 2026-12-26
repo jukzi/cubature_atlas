@@ -124,14 +124,22 @@ class Large:
                 delta[self._columns(a, b)] = d
         return delta
 
-    def solve(self, theta, max_iter, log, save):
+    def solve(self, theta, max_iter, log, save, stop_below=0.0, stop_rel=0.0):
         r, g, scales = self.jacobian_pass(theta)
         cost = 0.5 * float(r @ r)
         lam = 1e-3
         t0 = time.time()
+        last = float("inf")
         for it in range(max_iter):
             if float(np.max(np.abs(r))) < 1e-14:
                 break
+            if it and stop_below and float(np.max(np.abs(r))) < stop_below:
+                log("stop: residual below %.1e" % stop_below)
+                break
+            if it and stop_rel and float(np.max(np.abs(r))) > (1.0 - stop_rel) * last:
+                log("stop: residual falls by less than %.0f %%" % (100 * stop_rel))
+                break
+            last = float(np.max(np.abs(r)))
             log("iter %d  max|r| %.3e  lambda %.1e  t %ds" % (it, float(np.max(np.abs(r))), lam, time.time() - t0))
             accepted = False
             for _ in range(10):
@@ -173,25 +181,31 @@ def main(argv=None):
     args = ap.parse_args(argv)
     big = Large(args.degree, args.lattice_start, args.work, args.chunk)
     ck = os.path.join(args.work, "theta.npy")
-    theta = big.theta
-    if os.path.exists(ck):
-        theta = np.load(ck)
-        print("resume from checkpoint", flush=True)
-    print("nodes %d params %d equations %d chunks %d" % (big.prob.total_nodes, big.prob.n_params, big.m, len(big.chunks)), flush=True)
+    ck2 = os.path.join(args.work, "theta_phase2.npy")
     log = lambda s: print(s, flush=True)
-    if not os.path.exists(ck) and args.weights_phase > 0:
-        big.weights_only = True
-        theta, res = big.solve(theta, args.weights_phase, log, lambda t: np.save(ck, t))
-        big.weights_only = False
-        # as the NNLS start of sbp_collocated.py: weights that went to zero get 5 % of the mean weight back
-        avg = S.DOMAIN_VOL["triangle"] / big.prob.total_nodes
-        theta = theta.copy()
-        thr = float(os.environ.get("SBP_FLOOR_FRAC", "0.05"))
-        wv = theta[:big.prob.n_orbits] ** 2
-        wv = np.where(wv < thr * avg, 0.05 * avg, wv)
-        theta[:big.prob.n_orbits] = np.sqrt(wv)
-        log("weights phase done, max|r| %.3e" % res)
-    theta, res = big.solve(theta, args.max_iter, log, lambda t: np.save(ck, t))
+    theta = big.theta
+    print("nodes %d params %d equations %d chunks %d" % (big.prob.total_nodes, big.prob.n_params, big.m, len(big.chunks)), flush=True)
+    if os.path.exists(ck2):
+        theta = np.load(ck2)
+        log("resume phase 2 from checkpoint")
+    else:
+        if os.path.exists(ck):
+            theta = np.load(ck)
+            log("resume weights phase from checkpoint")
+        if args.weights_phase > 0:
+            big.weights_only = True
+            theta, res = big.solve(theta, args.weights_phase, log, lambda t: np.save(ck, t), stop_below=2e-4, stop_rel=0.05)
+            big.weights_only = False
+            log("weights phase done, max|r| %.3e" % res)
+            # as the NNLS start of sbp_collocated.py: small or zero weights are lifted to 5 % of the mean weight
+            avg = S.DOMAIN_VOL["triangle"] / big.prob.total_nodes
+            thr = float(os.environ.get("SBP_FLOOR_FRAC", "0.6"))
+            wv = theta[:big.prob.n_orbits] ** 2
+            wv = np.where(wv < thr * avg, 0.05 * avg, wv)
+            theta = theta.copy()
+            theta[:big.prob.n_orbits] = np.sqrt(wv)
+        np.save(ck2, theta)
+    theta, res = big.solve(theta, args.max_iter, log, lambda t: np.save(ck2, t))
     print("final residual %.3e" % res, flush=True)
     if res > 1e-12:
         sys.exit(1)
