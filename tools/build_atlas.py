@@ -510,6 +510,18 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
             key = rule_symmetry_key(r)
             if key != "full":
                 errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
+    if fam_id == "boundary_collocated_recursive":
+        Xr, Wr = np.array(r["nodes"], dtype=float), np.array(r["weights"], dtype=float)
+        sym_key = rule_symmetry_key(r)
+        if not boundary_check.is_boundary_collocated(r["domain"], Xr, Wr, r["degree"], sym_key):
+            errs.append("%s: boundary_collocated_recursive requires the criteria of boundary_collocated (positive weights, a positive "
+                        "rule of the volume degree on every facet, see tools/boundary_check.py)" % where)
+        elif r["domain"] in ("cube", "tetra"):
+            if not boundary_check.is_recursive(r["domain"], Xr, Wr, r["degree"], sym_key):
+                errs.append("%s: boundary_collocated_recursive requires the corner nodes and positive Gauss-Lobatto rules on the edges "
+                            "of every face (boundary_check.is_recursive)" % where)
+        elif not boundary_check.has_corners(r["domain"], Xr):
+            errs.append("%s: boundary_collocated_recursive requires the corner nodes (Gauss-Lobatto edges)" % where)
     if require_proof:
         key = rule_symmetry_key(r)
         if fam_id in ("fully_symmetric", "minimal_fully_symmetric", "boundary_collocated", "boundary_collocated_recursive") and key != "full":
