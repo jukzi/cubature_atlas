@@ -3682,6 +3682,13 @@ def check_rule(path):
     Wq = [Fraction(v) for v in r["weights"]]
     t0 = time.time()
     out = dict(id=r["id"], file=os.path.relpath(path, ROOT).replace(os.sep, "/"), domain=dom, degree=n, points=len(Wq), quality=r.get("quality"), status=r.get("status"), sha=content_sha(raw.decode("utf8")))
+    if dom == "sphere":
+        # the unit sphere has its own proof (tools/verify_sphere.py): exact integer evaluation of the spherical harmonics
+        import verify_sphere
+        verify_sphere.bind(sys.modules[__name__])
+        out["stored"], out["exist"] = verify_sphere.check(n, Xq, Wq)
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     if r.get("family") == "newton_cotes" and dom == "interval":
         out["stored"], out["exist"] = newton_cotes_proof(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
