@@ -49,21 +49,24 @@ def interval_jacobian(y, degree, centre):
 
 
 def interval_search(degree, points, tries, seed):
-    """Symmetric nodes +-y_j (and 0 for odd N); the odd moments vanish by symmetry."""
+    """Symmetric nodes +-y_j (and 0 for odd N); the odd moments vanish by symmetry.
+
+    Start: the equidistant lattice (j + 1/2) / k with Gaussian noise of 0.02 from the seeded generator."""
     from scipy.optimize import least_squares
     rng = np.random.default_rng(seed)
     centre = points % 2
     k = points // 2
     if degree // 2 > k:
         return None
+    if degree // 2 == 0:
+        return [0.0] if centre else None
     for _ in range(tries):
-        start = np.sort(rng.random(k))
+        start = np.sort(np.clip((np.arange(k) + 0.5) / k + rng.normal(0, 0.02, k), 0, 1))
         res = least_squares(interval_residual, start, jac=interval_jacobian, args=(degree, centre), bounds=(0, 1),
-                            xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=300)
-        if k == 0 or degree // 2 == 0 or np.abs(res.fun).max() < 1e-15:
+                            xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=200)
+        if np.abs(res.fun).max() < 1e-14:
             y = np.sort(res.x)
-            xs = [-v for v in y[::-1]] + ([0.0] if centre else []) + list(y)
-            return xs
+            return [-v for v in y[::-1]] + ([0.0] if centre else []) + list(y)
     return None
 
 
@@ -432,7 +435,7 @@ def main():
             print("no solution")
             return 1
         rule = rule_dict("interval", args.degree, [[x] for x in xs], command, args.seed,
-                         "Equal weights 2/N. Symmetric nodes, Levenberg-Marquardt on the even Legendre moments from random starts")
+                         "Equal weights 2/N. Symmetric nodes, Levenberg-Marquardt on the even Legendre moments from the noisy lattice start (seeded)")
         print(write_rule_file(rule, args.out))
         return 0
     found = triangle_search(args.degree, args.symmetry, args.lattice)
