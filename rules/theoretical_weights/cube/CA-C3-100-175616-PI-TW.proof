@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-100-175616-PI-TW",
+ "file": "rules/theoretical_weights/cube/CA-C3-100-175616-PI-TW.json",
+ "domain": "cube",
+ "degree": 100,
+ "points": 175616,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "9628fbfbf0d2d2e9",
+ "stored": {
+  "res_bound": 1.0168091741291737e-13,
+  "res_ok": true,
+  "margin_exact": 2.640914178e-05,
+  "minw_exact": 1.1264156862015383e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.3696637968678606e-15,
+  "kratio": 0.666986654325568,
+  "mode": "sym48",
+  "equations": 4248,
+  "unknowns": 15428,
+  "dist": 1.2177087876408192e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4595.26,
+ "ok_stored": true,
+ "ok_exist": true
+}
