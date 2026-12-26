@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-18-361-PI-EQW",
+ "file": "rules/equal_weights/triangle/CA-T2-18-361-PI-EQW.json",
+ "domain": "triangle",
+ "degree": 18,
+ "points": 361,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "12dc96c2fef5ad56",
+ "stored": {
+  "res_bound": 7.48575522767845e-15,
+  "res_ok": true,
+  "margin_exact": 0.0015988115140550619,
+  "minw_exact": 0.0013850415512465374,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.751376661343281e-16,
+  "kratio": 0.6666666666812087,
+  "mode": "sym6",
+  "equations": 104,
+  "unknowns": 254,
+  "dist": 4.971824931039645e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.47,
+ "ok_stored": true,
+ "ok_exist": true
+}
