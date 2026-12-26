@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-22-900-PI-EQW",
+ "file": "rules/equal_weights/triangle/CA-T2-22-900-PI-EQW.json",
+ "domain": "triangle",
+ "degree": 22,
+ "points": 900,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "e80dacba98b61cde",
+ "stored": {
+  "res_bound": 9.810861949554916e-15,
+  "res_ok": true,
+  "margin_exact": 0.00341999343833512,
+  "minw_exact": 0.0005555555555555556,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.32667268468904e-17,
+  "kratio": 0.6666666666667109,
+  "mode": "sym3",
+  "equations": 392,
+  "unknowns": 1200,
+  "dist": 5.828675875285721e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4.52,
+ "ok_stored": true,
+ "ok_exist": true
+}
