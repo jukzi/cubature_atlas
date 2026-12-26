@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-25-180-PI-TW",
+ "file": "rules/theoretical_weights/triangle/CA-T2-25-180-PI-TW.json",
+ "domain": "triangle",
+ "degree": 25,
+ "points": 180,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "c0ed76d3acf1dbbd",
+ "stored": {
+  "res_bound": 7.908378655181572e-15,
+  "res_ok": true,
+  "margin_exact": 0.0011259223209714982,
+  "minw_exact": 0.00012546196037569628,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8628135888591062e-16,
+  "kratio": 0.6666666667147984,
+  "mode": "sym3",
+  "equations": 177,
+  "unknowns": 240,
+  "dist": 2.489996438695887e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 6.67,
+ "ok_stored": true,
+ "ok_exist": true
+}

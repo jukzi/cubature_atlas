@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-100-2619-PI-TW",
+ "file": "rules/theoretical_weights/triangle/CA-T2-100-2619-PI-TW.json",
+ "domain": "triangle",
+ "degree": 100,
+ "points": 2619,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "650b739637abd536",
+ "stored": {
+  "res_bound": 1.0245771752788932e-13,
+  "res_ok": true,
+  "margin_exact": 3.70755996111471e-05,
+  "minw_exact": 2.528233588892122e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.994098538214152e-32,
+  "kratio": 0.6666666822363446,
+  "mode": "sym3+dw-centre",
+  "equations": 2590,
+  "unknowns": 3492,
+  "dist": 4.798244282985731e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1340.28,
+ "ok_stored": true,
+ "ok_exist": true
+}
