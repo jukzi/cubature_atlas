@@ -67,6 +67,7 @@ PI_FR = _pi_fractions()
 
 RES_TOL = 1e-11
 INSIDE_TOL = 1e-12
+MAX_REFINE = 6
 MAX_SYSTEM = 6e7        # rows x unknowns of the Jacobian that is built (memory about 10 times as many bytes)
 
 
@@ -427,10 +428,46 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
     if rows_all * M > MAX_SYSTEM:
         return dict(proved=False, mode=mode, reason="system too large (%d x %d)" % (rows_all, M))
 
-    E = 55
+    E = 110
+    Ew = 170
     for q in reps:
-        # dyadic base point with E bits; equal or zero coordinates stay equal or zero
-        q["p"] = np.round(q["p"] * 2.0 ** E) / 2.0 ** E
+        # dyadic base point with E bits (exact: float * 2^E is exact); equal or zero coordinates stay equal or zero
+        q["pi"] = [int(round(float(v) * 2.0 ** E)) for v in q["p"]]
+        q["wi"] = int(Fraction(float(q["w"])) * (1 << Ew))
+    res0 = None
+    prev = None
+    for attempt in range(MAX_REFINE + 1):
+        out = _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug)
+        nw = out.pop("_nw", None)
+        if res0 is None:
+            res0 = out.get("res_bound")
+        if out.get("proved") or nw is None:
+            break
+        A, fm, tcol = nw
+        size = float(np.max(np.abs(fm)))
+        if prev is not None and size > 0.5 * prev:
+            break
+        prev = size
+        step = -(A @ fm)
+        for i, q in enumerate(reps):
+            q["wi"] += int(round(Fraction(float(step[i])) * (1 << Ew)))
+            pi = list(q["pi"])
+            for j, cj in enumerate(q["c"]):
+                dt = int(round(Fraction(float(step[tcol[(i, j)]])) * (1 << E)))
+                pi = [pc + dt * int(round(float(cj[k]))) for k, pc in enumerate(pi)]
+            r_ = math.isqrt(sum(c * c for c in pi))
+            q["pi"] = [(1 if c >= 0 else -1) * (((abs(c) << E) * 2 + r_) // (2 * r_)) for c in pi]
+    if res0 is not None:
+        out["res_bound"] = res0
+    return out
+
+
+def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug):
+    """One Krawczyk attempt at the dyadic centre stored in reps (q["pi"], q["wi"]); on failure "_nw" carries the Newton data."""
+    for q in reps:
+        q["p"] = np.array([float(Fraction(c, 1 << E)) for c in q["pi"]])
+        q["w"] = float(Fraction(q["wi"], 1 << Ew))
+        q["keys"] = [tuple(g @ q["p"]) for g in q["images"]]
     P = np.array([q["p"] for q in reps])
     P2 = iadd(iadd(imul(iv(P[:, 0]), iv(P[:, 0])), imul(iv(P[:, 1]), iv(P[:, 1]))), imul(iv(P[:, 2]), iv(P[:, 2])))
     nrm = sqrt_iv(P2)
@@ -439,7 +476,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
         a = P[:, k]
         lo = np.where(a >= 0, a / nrm[1], a / nrm[0])
         hi = np.where(a >= 0, a / nrm[0], a / nrm[1])
-        Ph.append((dn(lo), up(hi)))
+        Ph.append((dn(lo - 3e-16), up(hi + 3e-16)))
     # images and tangent vectors
     img_rep = np.concatenate([[i] * len(q["keys"]) for i, q in enumerate(reps)]).astype(int)
     G = np.concatenate([np.array(q["images"]) for q in reps])          # (Nimg, 3, 3) exact signed permutation matrices
@@ -495,11 +532,13 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
             col += 1
     coords = [[], [], []]
     for gm, ri in zip(G, img_rep):
-        v = gm @ reps[ri]["p"]
+        pi = reps[ri]["pi"]
         for a in range(3):
-            coords[a].append(int(round(float(v[a]) * 2.0 ** E)))
+            coords[a].append(sum(int(round(gm[a, b])) * pi[b] for b in range(3)))
     Hm = Harmonics(n, coords, E, img_rep)
     Wr = np.array([q["w"] for q in reps])
+    Wlo = dn(Wr * (1.0 - 3e-16))
+    Whi = up(Wr * (1.0 + 3e-16))
     rows_mid = []
     rows_rad = []
     rows_l = []
@@ -520,7 +559,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
         F_hi.append(rhs[1])
         for j in (0, 1):
             dsum = group_sum(vals[1 + j], starts, counts)
-            dsum = imul((Wr, Wr), dsum)
+            dsum = imul((Wlo, Whi), dsum)
             m2, r2 = vr.to_midrad(*dsum)
             for i in range(R):
                 if d_r[i] > j:
@@ -530,13 +569,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
         rows_rad.append(rad)
         rows_l.append(l)
 
-    # weights as integers over 2^Ew: exact sums of the equations
-    wm_ = []
-    for w in Wr:
-        mant, ex = math.frexp(float(w))
-        wm_.append((int(mant * 2 ** 53), ex - 53))
-    Ew = max(0, -min(e for _, e in wm_))
-    wint = [mm_ << (e + Ew) for mm_, e in wm_]
+    wint = [q["wi"] for q in reps]
     xm1 = Hm.inv_rpow_minus1()
     xr_lo = np.array([xm1[i][0] for i in range(R)])        # (R, n + 1)
     xr_hi = np.array([xm1[i][1] for i in range(R)])
@@ -559,7 +592,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
             for r_ in range(R):
                 A_lo[r_], A_hi[r_] = vr.ratio_lo_hi(Nr[r_], D)
             t = iv_mul(xr_lo[:, l], xr_hi[:, l], A_lo, A_hi)
-            t = iv_mul(t[0], t[1], Wr, Wr)
+            t = iv_mul(t[0], t[1], Wlo, Whi)
             tl, th = float(np.sum(t[0])), float(np.sum(t[1]))
             err = (R + 1) * U2 * float(np.sum(np.maximum(np.abs(t[0]), np.abs(t[1]))))
             tl, th = float(dn(tl - err)), float(up(th + err))
@@ -700,7 +733,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
         if rho > 1e-3:
             break
     if not proved:
-        return dict(proved=False, mode=mode, reason="Krawczyk test failed (|R F| %.1e, norm of the iteration matrix %.2e)" % (float(RF.max()), float(Qabs.sum(axis=1).max())), **out)
+        return dict(proved=False, mode=mode, reason="Krawczyk test failed (|R F| %.1e, norm of the iteration matrix %.2e)" % (float(RF.max()), float(Qabs.sum(axis=1).max())), _nw=(A, fm, tcol), **out)
     dw = rho * sA[:R]
     pos = bool(np.all(Wr - dw > 0))
     neg = bool(np.all(Wr + dw < 0))
@@ -711,7 +744,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
             stored_dev = max(stored_dev, float(np.linalg.norm(np.array(key) / np.linalg.norm(np.array(key)) - X[j])))
         for j in q["members"]:
             stored_dev = max(stored_dev, abs(W[j] - q["w"]))
-    dist = float(up(rho * float(sA.max()) * 2.0 + stored_dev + 1e-16))
+    dist = float(up(rho * float(sA.max()) * 2.0 + stored_dev + 4e-16))
     return dict(proved=True, r=float(rho), mode=mode, equations=int(k_need), unknowns=int(M), dist=dist, pos=pos, neg=neg,
                 inside=True, outside=False, weights_proved="P" if pos else ("N" if neg else "?"),
                 quality_proved=("P" if pos else ("N" if neg else "?")) + "I", **out)
