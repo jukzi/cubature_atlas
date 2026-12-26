@@ -82,6 +82,8 @@ def should_minimize(role, domain, quality, family=None):
         return False
     if family in ("boundary_collocated", "boundary_collocated_recursive", "theoretical_weights"):
         return False
+    if family == "equal_weights":
+        return False
     if domain == "interval":
         return False
     return quality in ("PI", "PO")

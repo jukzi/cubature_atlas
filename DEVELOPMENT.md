@@ -39,6 +39,7 @@ Each family is one directory under `rules/`. The family name, including its tran
 | `boundary_collocated` | `own` | Fully symmetric positive-interior rules with prescribed boundary-collocated facet quadrature nodes (Gauss–Lobatto and diagonal-E SBP rules across all five domains, made by `code/sbp_collocated.py`) |
 | `boundary_collocated_recursive` | `own` | Like `boundary_collocated`, but every facet is itself a rule of the family (recursively down to Gauss–Lobatto) |
 | `theoretical_weights` | `own` | Rules whose weights are exactly the theoretical weights of their nodes, w_i = W·ρ(x_i)/Σρ(x_j) (only the nodes are unknowns; `TW`, made by `code/theoretical_weights.py`) |
+| `equal_weights` | `own` | Rules whose nodes all have exactly the same weight (volume / N; interval and triangle, made by `code/equal_weights_search.py`) |
 | `minimal_pointcount_for_degree_n_PI` | `pi` | Smallest rules of the atlas's own search: positive weights, nodes in the closed domain |
 | `minimal_pointcount_for_degree_n_PO` | `po` | Positive weights, at least one node genuinely outside the domain |
 | `minimal_pointcount_for_degree_n_NI` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and all nodes in the closed domain (`MPCNI`, made by `code/neg_weight_search.py`) |
@@ -263,3 +264,5 @@ A single solve of `code/cubature_generic.py` (also called by the start programs 
 ## Translations
 
 English is the source. `i18n/de.json` stores, for each key, a hash of the English text it was translated from (`_source`), and `content/de/documentation.html` does the same in its first line. If an English text changes, the build warns that the German one is stale (`--strict` turns this into an error), and the German page shows a notice. After updating the German text, run `python tools/build_atlas.py --sync-hashes`.
+
+The `equal_weights` family (`"equal_weights": true` in its `family.json`) holds rules whose weights are all exactly the volume divided by the number of nodes (Chebyshev-type rules). The build rejects a rule of the family whose weights differ, `tools/prepare_pr_rules.py` skips the L2 weight minimisation (the weights are fixed), and `tools/verify_rigorous.py` ties all weight unknowns of the proof to one common unknown (`tie_weights`), so the interval proof shows an exact rule with exactly equal weights near the stored nodes.
