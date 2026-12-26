@@ -4010,10 +4010,10 @@ function fmtWeight(w){if(w===0)return '0';var aw=Math.abs(w);if(aw<1e-4){var e=M
 function baryOf(dom,p){if(dom==='pyramid')return null;var d=DOM[dom];if(d.box)return null;var l=[1],s=0;for(var a=0;a<d.dim;a++){s+=p[a];l.push(p[a]);}l[0]=1-s;return l;}
 /* Theoretical weight of a node if the nodes were spread evenly in angle coordinates: the density of evenly spread
    angles, scaled so that these weights sum to W (the sum of the actual weights) over the nodes of the rule.
-   box: x = cos(theta), rho = prod sqrt(1 - x_i^2); pyramid: collapsed coordinates, rho = sqrt(z (1-z) ((1-z)^2-x^2) ((1-z)^2-y^2)); simplex: lambda_i = u_i^2 with u on the unit sphere, rho = sqrt(prod lambda_i).
+   box: x = cos(theta), rho = prod sqrt(1 - x_i^2); simplex: lambda_i = u_i^2 with u on the unit sphere, rho = sqrt(prod lambda_i).
    Normalising over the actual nodes, not with the continuous mean, removes the offset of the boundary
    (Gauss-Legendre: spacing pi/(N+1/2), not pi/N). null outside the domain. */
-function theoDensity(dom,p){if(dom==='pyramid'){var t=1-p[2],q1=t*t-p[0]*p[0],q2=t*t-p[1]*p[1];if(p[2]<0||t<0||q1<0||q2<0)return null;return Math.sqrt(p[2]*t*q1*q2);}var d=DOM[dom],f=1;
+function theoDensity(dom,p){if(dom==='pyramid')return null;var d=DOM[dom],f=1;
   if(d.box){for(var a=0;a<d.dim;a++){var q=1-p[a]*p[a];if(q<0)return null;f*=Math.sqrt(q);}return f;}
   var lam=baryOf(dom,p);for(var i=0;i<lam.length;i++){if(lam[i]<0)return null;f*=lam[i];}return Math.sqrt(f);}
 function theoWeight(r,dom,p){var n=r.pts.length;if(!n)return undefined;
@@ -4022,7 +4022,6 @@ function theoWeight(r,dom,p){var n=r.pts.length;if(!n)return undefined;
   return r._wsum*g/r._rsum;}
 /* the formula of theoWeight, shown in front of its value (W = sum of the weights, the sum in the denominator runs over all nodes j) */
 function theoFormula(dom){var d=DOM[dom],f;
-  if(dom==='pyramid'){var fp=function(j){return '√(z'+j+'(1−z'+j+')((1−z'+j+')<sup>2</sup>−x'+j+'<sup>2</sup>)((1−z'+j+')<sup>2</sup>−y'+j+'<sup>2</sup>))';};return 'W·'+fp('')+'/Σ<sub>j</sub>'+fp('<sub>j</sub>');}
   if(d.box)f=function(j){return ['x','y','z'].slice(0,d.dim).map(function(v){return '√(1−'+v+j+'<sup>2</sup>)';}).join('·');};
   else f=function(j){return '√('+[0,1,2,3].slice(0,d.dim+1).map(function(i){return 'λ<sub>'+i+j+'</sub>';}).join('')+')';};
   return 'W·'+f('')+'/Σ<sub>j</sub>'+(d.box&&d.dim>1?'(':'')+f('<sub>j</sub>').replace(/<sub>(\d)<sub>j<\/sub><\/sub>/g,'<sub>$1j</sub>')+(d.box&&d.dim>1?')':'');}
