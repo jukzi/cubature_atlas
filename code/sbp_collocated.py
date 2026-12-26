@@ -33,6 +33,7 @@ for _var in (
 
 import numpy as np
 from scipy.optimize import nnls
+from scipy.linalg import qr as scipy_qr, solve_triangular
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS_DIR = ROOT / "tools"
@@ -903,6 +904,78 @@ def _lm_solve(prob, theta0, max_iter=250, tol=1e-14):
     return theta, float(np.max(np.abs(prob.residual_only(theta))))
 
 
+def _vp_fit(prob, theta, jac=True):
+    """Weights by linear least squares at fixed positions (variable projection, Kaufman Jacobian)."""
+    _, reps, jacs = prob.unpack(theta)
+    free_vals, free_grads = prob.basis.eval_and_grad(np.array(reps))
+    design = np.hstack([prob.fixed_vals, free_vals]) * prob.all_mults[None, :]
+    q, r_fac, piv = scipy_qr(design, mode="economic", pivoting=True)
+    diag = np.abs(np.diag(r_fac))
+    k = int(np.sum(diag > 1e-12 * diag[0]))
+    qk, rk = q[:, :k], r_fac[:k, :k]
+    w = np.zeros(design.shape[1])
+    w[piv[:k]] = solve_triangular(rk, qk.T @ prob.basis.exact)
+    res = design @ w - prob.basis.exact
+    if not jac:
+        return res, w
+    jc = np.zeros((design.shape[0], prob.n_params - prob.n_orbits))
+    for i, (sl, j_rep) in enumerate(zip(prob.coord_slices, jacs)):
+        jc[:, sl.start - prob.n_orbits:sl.stop - prob.n_orbits] = (
+            prob.free_mults[i] * w[prob.n_fixed + i] * (free_grads[:, i, :] @ j_rep))
+    jp = jc - qk @ (qk.T @ jc)
+    dw = np.zeros((design.shape[1], jc.shape[1]))
+    dw[piv[:k]] = -solve_triangular(rk, qk.T @ jc)
+    return res, w, jp, dw
+
+
+def _vp_solve(prob, theta0, max_iter=300):
+    """Levenberg-Marquardt on the interior coordinates only; the weights follow as the linear
+    least-squares solution, negative weights are pushed back by a penalty. Returns theta with
+    the weights set to sqrt(w) (for the usual _lm_solve polish) and the moment residual."""
+    n0 = prob.n_orbits
+
+    def full(x, jac):
+        th = theta0.copy()
+        th[n0:] = x
+        out = _vp_fit(prob, th, jac)
+        w = out[1]
+        ref = abs(float(np.sum(prob.all_mults * w))) / prob.total_nodes + 1e-300
+        neg = np.minimum(w / ref, 0.0)
+        r = np.concatenate([out[0], neg])
+        if not jac:
+            return r
+        return r, np.vstack([out[2], (neg != 0)[:, None] / ref * out[3]]), w
+
+    x = theta0[n0:].copy()
+    r, j, w = full(x, True)
+    cost, lam = 0.5 * float(r @ r), 1e-3
+    for _ in range(max_iter):
+        if float(np.max(np.abs(r[:prob.m]))) < 1e-14 and not np.any(r[prob.m:]):
+            break
+        g, h = j.T @ r, j.T @ j
+        accepted = False
+        for _ in range(12):
+            try:
+                step = -np.linalg.solve(h + lam * np.diag(np.maximum(np.diag(h), 1e-10)), g)
+            except np.linalg.LinAlgError:
+                lam *= 5.0
+                continue
+            rc = full(x + step, False)
+            cc = 0.5 * float(rc @ rc)
+            if cc < cost:
+                x = x + step
+                r, j, w = full(x, True)
+                cost, lam, accepted = cc, max(lam * 0.3, 1e-14), True
+                break
+            lam = min(lam * 5.0, 1e12)
+        if not accepted:
+            break
+    th = theta0.copy()
+    th[n0:] = x
+    th[:n0] = np.sqrt(np.maximum(w, 1e-12))
+    return th, float(np.max(np.abs(r[:prob.m])))
+
+
 TARGETED_START = False
 ELIMINATE = False
 BIG_START = False
@@ -1218,7 +1291,12 @@ def _solve_big_start(domain, degree, fixed_orbits):
         for name, cnt in zip(names, counts):
             kinds += [name] * cnt
         prob = CollocatedProblem(domain, degree, fixed_orbits, kinds)
-        theta, inv_res = _lm_solve(prob, _targeted_theta(prob))
+        theta0 = _targeted_theta(prob)
+        theta, inv_res = _lm_solve(prob, theta0)
+        if inv_res > 1e-12:
+            # variable projection (weights solved linearly) as second attempt
+            theta, _ = _vp_solve(prob, theta0)
+            theta, inv_res = _lm_solve(prob, theta)
         if inv_res > 1e-12:
             continue
         nodes, weights = prob.expand_rule(theta)
