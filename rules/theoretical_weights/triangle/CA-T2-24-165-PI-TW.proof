@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-24-165-PI-TW",
+ "file": "rules/theoretical_weights/triangle/CA-T2-24-165-PI-TW.json",
+ "domain": "triangle",
+ "degree": 24,
+ "points": 165,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "eee7c67d5fad41c7",
+ "stored": {
+  "res_bound": 6.871132371844287e-15,
+  "res_ok": true,
+  "margin_exact": 0.00204754750568315,
+  "minw_exact": 0.00011152376506680144,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2673265935067489e-16,
+  "kratio": 0.6666666666963268,
+  "mode": "sym3",
+  "equations": 164,
+  "unknowns": 220,
+  "dist": 6.315376956644575e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.76,
+ "ok_stored": true,
+ "ok_exist": true
+}
