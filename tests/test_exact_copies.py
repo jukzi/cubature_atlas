@@ -1,0 +1,174 @@
+"""Tests for preserving already-proven source rules during CI preparation."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+import prepare_pr_rules as ppr
+from rule_io import content_sha
+
+
+class ExactCopyTests(unittest.TestCase):
+    source = "rules/published/square/CA-C2-01-2-PI-LIT.json"
+    target = "rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-01-2-PI-MPC.json"
+    # The long decimal token deliberately exceeds binary64 precision.
+    source_raw = """{
+ "id": "CA-C2-01-2-PI-LIT",
+ "family": "published",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "symmetry": "axes",
+ "origin": "literature",
+ "source": "Example journal, Table 2",
+ "reference": 42,
+ "license": "Original publication terms",
+ "author": "Original Author",
+ "method": "Published coordinates",
+ "reproduce": {"script": "code/original.py", "seed": 12, "command": "python code/original.py"},
+ "status": "proven",
+ "nodes": [
+  [-0.90000000000000000000001, 0.0, 1.0],
+  [0.30000000000000000000001, 0.0, 3.0]
+ ]
+}
+"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.source_file = self.root / self.source
+        self.source_file.parent.mkdir(parents=True)
+        self.source_file.write_text(self.source_raw, encoding="utf8")
+        self.target_file = self.root / self.target
+        self.target_file.parent.mkdir(parents=True)
+        (self.target_file.parent.parent / "family.json").write_text('{"role": "pi"}', encoding="utf8")
+        self.proof_file = self.source_file.with_suffix(".proof")
+        self.proof = {
+            "sha": content_sha(self.source_raw), "ok_stored": True, "ok_exist": True,
+            "exist": {"quality_proved": "PI"},
+        }
+        self.proof_file.write_text(json.dumps(self.proof), encoding="utf8")
+        self.git("init", "-q")
+        self.git("add", "rules")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "base")
+        self.root_patch = patch.object(ppr, "ROOT", str(self.root))
+        self.root_patch.start()
+        self.addCleanup(self.root_patch.stop)
+        self.copy = ppr.copy_rule_text(self.source_raw, self.source,
+                                       self.target_file.stem, self.target_file.parent.parent.name)
+        self.target_file.write_text(self.copy, encoding="utf8")
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.root, check=True,
+                              capture_output=True, text=True).stdout
+
+    def change_target(self, key, value):
+        # Edit a metadata field without reserializing coordinates as floats.
+        old = json.loads(self.copy)[key]
+        s = self.copy.replace(json.dumps(key) + ": " + json.dumps(old),
+                              json.dumps(key) + ": " + json.dumps(value), 1)
+        self.target_file.write_text(s, encoding="utf8")
+
+    def test_exact_copy_preserves_provenance_and_numbers(self):
+        self.assertTrue(ppr.validate_copied_rule(str(self.target_file), "HEAD"))
+        self.assertEqual(content_sha(self.copy), content_sha(self.source_raw))
+        self.assertIn("-0.90000000000000000000001", self.copy)
+        data = json.loads(self.copy)
+        original = json.loads(self.source_raw)
+        for key in ("origin", "author", "source", "reference", "license", "reproduce"):
+            self.assertEqual(data[key], original[key])
+        self.assertTrue(data["method"].endswith(original["method"]))
+        self.assertEqual(data["copied_from"], self.source)
+        self.assertEqual(data["status"], "proposed")
+        with patch.object(ppr, "should_minimize", side_effect=AssertionError("copy must not minimise")):
+            self.assertFalse(ppr.minimize_rule_if_applicable(str(self.target_file), base="HEAD"))
+        self.assertEqual(self.target_file.read_text(encoding="utf8"), self.copy)
+
+    def test_changed_token_even_with_same_float_rejected(self):
+        self.target_file.write_text(self.copy.replace("0.90000000000000000000001",
+                                                      "0.90000000000000000000002"), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "exact nodes/weights"):
+            ppr.validate_copied_rule(str(self.target_file), "HEAD")
+
+    def test_quality_and_provenance_changes_rejected(self):
+        for key, value in (("quality", "PO"), ("origin", "found"),
+                           ("source", "Unrelated citation"), ("reference", 43),
+                           ("license", "CC BY"), ("author", "Other"), ("method", "New fit")):
+            with self.subTest(key=key):
+                self.change_target(key, value)
+                with self.assertRaises(ValueError):
+                    ppr.validate_copied_rule(str(self.target_file), "HEAD")
+
+    def test_invalid_paths_rejected(self):
+        for bad in ("../outside.json", "/tmp/rule.json", "rules/../square/CA-1.json",
+                    "rules/published/./CA-1.json", "rules/published/square/CA-1.proof",
+                    "rules/published/square/family.json", self.target, None):
+            with self.subTest(path=bad):
+                self.change_target("copied_from", bad)
+                with self.assertRaises(ValueError):
+                    ppr.validate_copied_rule(str(self.target_file), "HEAD")
+
+    def test_base_source_and_proof_not_worktree(self):
+        # The PR cannot supply a different source (or repair a bad base proof).
+        self.source_file.write_text("{}", encoding="utf8")
+        self.proof_file.write_text("{}", encoding="utf8")
+        self.assertTrue(ppr.validate_copied_rule(str(self.target_file), "HEAD"))
+        self.git("add", str(self.proof_file))
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "bad proof")
+        self.proof_file.write_text(json.dumps(self.proof), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "matching base proof"):
+            ppr.validate_copied_rule(str(self.target_file), "HEAD")
+
+    def test_uncommitted_source_rejected_and_normal_rule_not_copy(self):
+        new = self.source.replace("CA-C2-01-2-PI-LIT", "CA-C2-01-2-PI-LIT-a")
+        (self.root / new).write_text(self.source_raw, encoding="utf8")
+        self.change_target("copied_from", new)
+        with self.assertRaises(subprocess.CalledProcessError):
+            ppr.validate_copied_rule(str(self.target_file), "HEAD")
+        # No declaration means normal CI; no base proof lookup is attempted.
+        plain = json.loads(self.copy)
+        del plain["copied_from"]
+        self.target_file.write_text(json.dumps(plain), encoding="utf8")
+        self.assertFalse(ppr.validate_copied_rule(str(self.target_file), "HEAD"))
+
+    def test_prepare_skips_copy_minimisation_but_runs_checks(self):
+        path = str(self.target_file)
+        with patch.object(ppr, "changed_rule_files", return_value=[path]), \
+             patch.object(ppr, "is_proven_and_ready", return_value=False), \
+             patch.object(ppr, "minimize_rule_if_applicable", side_effect=AssertionError("no L2 for copy")), \
+             patch.object(ppr, "finalize_rule_metadata") as final, \
+             patch.object(ppr, "run_step", return_value=0) as run, \
+             patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD"]):
+            self.assertEqual(ppr.main(), 0)
+        self.assertEqual(self.target_file.read_text(encoding="utf8"), self.copy)
+        final.assert_called_once_with(path)
+        commands = [call.args[0] for call in run.call_args_list]
+        self.assertEqual(len(commands), 3)
+        self.assertIn("--numerical-only", commands[0])
+        self.assertIn("--strict", commands[1])
+        self.assertIn("--update", commands[1])
+        self.assertIn(path, commands[1])
+        self.assertIn("--changed", commands[2])
+        self.assertNotIn("--numerical-only", commands[2])
+
+    def test_prepare_invalid_copy_fails_before_checks_even_pending(self):
+        self.change_target("origin", "found")
+        for extra in ([], ["--check-pending"]):
+            with patch.object(ppr, "changed_rule_files", return_value=[str(self.target_file)]), \
+                 patch.object(ppr, "run_step", side_effect=AssertionError("must fail before checks")), \
+                 patch.object(ppr, "minimize_rule_if_applicable", side_effect=AssertionError("must fail before L2")), \
+                 patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD", *extra]):
+                self.assertEqual(ppr.main(), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

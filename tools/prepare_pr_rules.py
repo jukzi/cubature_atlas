@@ -7,7 +7,7 @@ Flow for rule files added or modified against --base:
   1. Fast numerical check (tools/build_atlas.py --base <base> --changed --numerical-only).
      Fails immediately if any proposed rule does not satisfy the moment equations numerically or has invalid metadata.
   2. For each changed rule that does not already have a matching valid .proof file (with status "proven" and matching symmetry):
-     - Minimise the L2 norm of its weights (tools/minimize_l2.py --write), unless it is a literature or Gauss rule, an interval rule, or has negative weights.
+     - Minimise the L2 norm of its weights (tools/minimize_l2.py --write), unless it is a validated exact copy, a literature or Gauss rule, an interval rule, or has negative weights.
      - Keep the pre-minimisation file if minimisation would change the rule's quality (e.g. pulling a PO rule inside the domain).
   3. Prove all changed rules with interval arithmetic (tools/verify_rigorous.py --strict); write/update .proof files for rules that needed preparation.
   Literature family files are read-only, including their proof files.
@@ -112,6 +112,123 @@ def has_matching_proof(rule_path):
     return True
 
 
+# Only exact, explicitly attributed copies of already-proven base rules may
+# bypass L2 minimisation. Never trust a source file or sidecar from the PR.
+COPY_PROVENANCE_FIELDS = (
+    "origin", "author", "source", "reference", "references", "license",
+    "title", "citation", "doi", "copyright", "url",
+)
+
+
+def canonical_rule_path(path):
+    """Require a canonical, repository-relative rule JSON path."""
+    if not isinstance(path, str) or not re.fullmatch(RULE_OR_PROOF_RE, path):
+        raise ValueError("copied_from must be a repository-relative rule JSON path")
+    parts = path.split("/")
+    if any(part in (".", "..") for part in parts) or not parts[-1].endswith(".json"):
+        raise ValueError("copied_from must be a canonical rule JSON path")
+    if not parts[-1].startswith("CA-"):
+        raise ValueError("copied_from must name a rule, not family metadata")
+    return path
+
+
+def base_file(base, path):
+    """Read an immutable blob at the trusted comparison revision, not the worktree."""
+    if base is None:
+        raise ValueError("an explicit copy requires a trusted comparison revision")
+    commit = subprocess.run(
+        ["git", "rev-parse", "--verify", "--end-of-options", base + "^{commit}"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    return subprocess.run(
+        ["git", "show", commit + ":" + path],
+        cwd=ROOT, capture_output=True, encoding="utf8", check=True,
+    ).stdout
+
+
+def exact_rule_core(raw):
+    """Compare the original numeric tokens, not rounded floating-point values."""
+    data = unpack_rule(json.loads(raw, parse_float=_Number, parse_int=_Number))
+    core = [data[k] for k in ("domain", "degree", "quality", "nodes", "weights")]
+    if not isinstance(core[1], _Number):
+        raise ValueError("degree is not a JSON number")
+    if any(not isinstance(v, _Number) for row in core[3] for v in row):
+        raise ValueError("coordinates must be JSON numbers")
+    if any(not isinstance(v, _Number) for v in core[4]):
+        raise ValueError("weights must be JSON numbers")
+    return core
+
+
+def validate_copied_rule(rule_path, base):
+    """Return whether this is an explicit copy, or fail for an invalid declaration.
+
+    The base sidecar is evidence of the source's admission to the atlas, not
+    the target's proof. The normal strict proof and target family checks still
+    run for the copy, and CI generates its own correctly named sidecar.
+    """
+    raw = Path(rule_path).read_text(encoding="utf8")
+    target = json.loads(raw)
+    if "copied_from" not in target:
+        return False
+
+    source_path = canonical_rule_path(target["copied_from"])
+    target_path = os.path.relpath(rule_path, ROOT).replace(os.sep, "/")
+    canonical_rule_path(target_path)
+    if source_path == target_path:
+        raise ValueError("a rule cannot declare itself as its copy source")
+
+    source_raw = base_file(base, source_path)
+    source = json.loads(source_raw)
+    proof = json.loads(base_file(base, source_path[:-5] + ".proof"))
+    if source["id"] + ".json" != source_path.rsplit("/", 1)[-1] or source["family"] != source_path.split("/")[1]:
+        raise ValueError("copy source metadata does not match its path")
+    if target["family"] == source["family"]:
+        raise ValueError("a copy must belong to a different family")
+    source_hash = content_sha(source_raw)
+    if (source.get("status") != "proven" or proof.get("sha") != source_hash
+            or proof.get("ok_stored") is not True or proof.get("ok_exist") is not True
+            or proof.get("exist", {}).get("quality_proved") != source.get("quality")):
+        raise ValueError("copy source is not proven with a matching base proof and quality")
+    if content_sha(raw) != source_hash or exact_rule_core(raw) != exact_rule_core(source_raw):
+        raise ValueError("copy differs from the source domain, degree, quality or exact nodes/weights")
+    for key in ("dimension", "points") + COPY_PROVENANCE_FIELDS:
+        if key in source and target.get(key) != source[key]:
+            raise ValueError("copy must preserve source " + key)
+    if source.get("method") and not str(target.get("method", "")).endswith(source["method"]):
+        raise ValueError("copy must retain the source method as a suffix")
+    if source.get("reproduce"):
+        original = source["reproduce"]
+        replay = target.get("reproduce", {})
+        for key in original:
+            if key == "command":
+                command = replay.get(key, "")
+                if command != original[key] and not command.startswith(original[key] + " && "):
+                    raise ValueError("copy must retain the source reproduction command")
+            elif replay.get(key) != original[key]:
+                raise ValueError("copy must retain source reproduction " + key)
+    return True
+
+
+def copy_rule_text(source_raw, source_path, target_id, target_family):
+    """Construct a proposed exact copy; callers choose the target ID and path.
+
+    This helper only changes metadata and never writes files. CI independently
+    validates the declaration against the base proof, even for hand-made copies.
+    """
+    canonical_rule_path(source_path)
+    source = unpack_rule(json.loads(source_raw, parse_float=_Number, parse_int=_Number))
+    old_method = source.get("method", "")
+    source["id"] = target_id
+    source["family"] = target_family
+    source["copied_from"] = source_path
+    source["method"] = "Exact copy of " + source_path + "; nodes and weights unchanged. " + old_method
+    source["status"] = "proposed"
+    new = dumps_rule(source)
+    if content_sha(new) != content_sha(source_raw) or exact_rule_core(new) != exact_rule_core(source_raw):
+        raise ValueError("copy changed the exact numeric data")
+    return new
+
+
 def is_proven_and_ready(rule_path):
     """True if rule_path already has a valid matching .proof file, status 'proven' and matching symmetry."""
     if not has_matching_proof(rule_path):
@@ -186,11 +303,15 @@ def check_rule_quality_and_residual(rule_path, expected_quality):
     return True, "ok"
 
 
-def minimize_rule_if_applicable(rule_path, time_limit=None):
+def minimize_rule_if_applicable(rule_path, time_limit=None, base=None):
     """Run tools/minimize_l2.py --write when applicable; restore original if quality or residual regresses."""
     rel = os.path.relpath(rule_path, ROOT)
     role = family_role(rule_path)
     data = unpack_rule(json.loads(Path(rule_path).read_text(encoding="utf8")))
+    if "copied_from" in data:
+        validate_copied_rule(rule_path, base)
+        print("%s: skipping minimisation of validated exact copy" % rel, flush=True)
+        return False
     domain = data.get("domain")
     quality = data.get("quality")
     family = data.get("family")
@@ -264,6 +385,14 @@ def main():
     args = ap.parse_args()
 
     files = smallest_first(changed_rule_files(args.base))
+    copies = set()
+    for path in files:
+        try:
+            if validate_copied_rule(path, args.base):
+                copies.add(path)
+        except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
+            print("%s: invalid copy or rule data: %s" % (os.path.relpath(path, ROOT), exc), file=sys.stderr, flush=True)
+            return 1
     if args.check_pending:
         pending = [os.path.relpath(f, ROOT) for f in files if not has_matching_proof(f)]
         if pending:
@@ -300,6 +429,9 @@ def main():
         print("Step 2/4: Minimising %d rule(s)..." % len(editable), flush=True)
         started = time.time()
         for path in editable:
+            if path in copies:
+                print("%s: skipping minimisation of validated exact copy" % os.path.relpath(path, ROOT), flush=True)
+                continue
             if time.time() - started > args.minimize_budget:
                 print("%s: minimisation budget of %.0f s used up; keeping the original rule"
                       % (os.path.relpath(path, ROOT), args.minimize_budget), flush=True)
