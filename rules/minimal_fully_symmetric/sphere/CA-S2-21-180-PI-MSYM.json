@@ -12,7 +12,7 @@
  "method": "Orbit elimination on the sphere (surface of the ball) with octahedral symmetry: start from the Lebedev rule of the next higher order with its orbit parameters, drop the orbit of the smallest total weight (then the next one) while the moment equations of the Oh-invariant polynomials I2^a I3^b (4a + 6b <= n) remain solvable by Levenberg-Marquardt with positive weights. Actual computation accepted 2 orbit deletion/demotion move(s), reducing CA-S2-23-194-PI-LEB from 194 to 180 nodes. Starting-source provenance (original literature rule, unchanged): Nodes and weights from scipy.integrate.lebedev_rule (SciPy 1.18.1) as returned, unchanged; imported by code/import_sphere_literature.py.",
  "reproduce": {"script": "code/sphere_orbit_search.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/sphere_orbit_search.py --degree 21 --from-rule rules/lebedev_laikov_1999/sphere/CA-S2-23-194-PI-LEB.json --rule-dir pilot-results"},
  "source": "V. I. Lebedev and D. N. Laikov, A quadrature formula for the sphere of the 131st algebraic order of accuracy, Doklady Mathematics 59(3) (1999) 477-481; starting rule CA-S2-23-194-PI-LEB (reference 40 in the Atlas; derived orbit reduction, not a tabulated Lebedev–Laikov rule).",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.7071067811865475, 0.7071067811865475, 0.0, 0.06187086692457091],
   [0.7071067811865475, -0.7071067811865475, 0.0, 0.06187086692457091],
