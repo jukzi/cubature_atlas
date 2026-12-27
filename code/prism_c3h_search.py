@@ -24,8 +24,49 @@ IMG = [np.array([[1.0, 0.0], [0.0, 1.0]]), np.array([[0.0, 1.0], [-1.0, -1.0]]),
 OFF = [np.zeros(2), np.array([0.0, 1.0]), np.array([1.0, 0.0])]
 
 
-def solve(n, N, offset, max_nfev=300):
-    B = C.Basis("prism", n)
+def lattice_start(G):
+    """Ordered start in the fundamental domain (z > 0, third of the triangle where lambda_2 = y is largest): z planes
+    equally spaced in the angle (z = cos theta, distance of the outer planes to the faces half a plane distance),
+    in each plane a grid in angle coordinates of the collapsed triangle (y = sin^2(pi s / 2), x = (1 - y) sin^2(pi r / 2)),
+    shifted from plane to plane by half a step into the gaps (close packing).  The grid sizes are chosen so that the
+    number of points is G (the points farthest from the planes' centre are dropped if there are up to 4 % too many)."""
+    best = None
+    for mu in range(3, 400):
+        r = (np.arange(mu) + 0.5) / mu
+        pts = {}
+        for off in (0.0, 0.5):
+            rr = (np.arange(mu) + 0.5 + off * (np.arange(mu) >= 0)) / (mu + 1 if off else mu)
+            u = np.sin(np.pi * rr / 2) ** 2
+            v = np.sin(np.pi * rr / 2) ** 2
+            U, V = np.meshgrid(u, v, indexing="ij")
+            x, y = U * (1 - V), V
+            ok = (y >= x) & (y >= 1 - x - y)
+            pts[off] = np.c_[U[ok], V[ok]]
+        n2 = (len(pts[0.0]) + len(pts[0.5])) / 2
+        if n2 == 0:
+            continue
+        for mz in range(2, 400):
+            cnt = int(np.ceil(mz / 2) * len(pts[0.0]) + (mz // 2) * len(pts[0.5]))  # planes z > 0 only: mz planes in (0, pi / 2)
+            if G <= cnt <= 1.04 * G:
+                score = abs(np.log(mz / (2.0 * mu)))
+                if best is None or score < best[0]:
+                    best = (score, mu, mz, pts)
+    _, mu, mz, pts = best
+    out = []
+    for k in range(mz):
+        th = (k + 0.5) / mz * (np.pi / 2)  # angles of the planes z > 0
+        z = np.cos(th)
+        P = pts[0.0 if k % 2 == 0 else 0.5]
+        out += [[u, v, z] for u, v in P]
+    out = np.array(out)
+    if len(out) > G:  # drop the points with the smallest weight guess: the ones nearest to the centre of the fundamental domain
+        c = out.mean(0)
+        out = out[np.argsort(-np.linalg.norm(out - c, axis=1))[:G]]
+    return out
+
+
+def solve(n, N, offset, max_nfev=300, verbose=0, ordered=False):
+    B = C.Basis("prism", n, check_ortho=n <= 30)
     G = max(1, (N - 3) // 6)
     npar = 4 * G + 2  # + (t_axis, w_axis) + w_centre... centre weight and axis pair (t, w)
     npar = 4 * G + 3
@@ -51,32 +92,47 @@ def solve(n, N, offset, max_nfev=300):
         return C.residual(B, X, W)[even]
 
     def jac(x):
+        """Chunked: the full Jacobian over all basis functions and node coordinates would need gigabytes at high degree."""
         X, W = expand(x)
         g = x[:3 * G].reshape(G, 3)
-        J = C.jacobian(B, X, W)[even]
-        N2 = len(W)
-        out = np.zeros((J.shape[0], npar))
-        for i in range(G):
-            u, v = g[i, 0], g[i, 1]
-            D0 = np.array([[1 - v, -u], [0.0, 1.0]])
-            for k in range(3):
-                for s, sg in ((0, 1.0), (1, -1.0)):
-                    r = 6 * i + 2 * k + s
-                    Dxy = IMG[k] @ D0
-                    D = np.zeros((3, 3)); D[:2, :2] = Dxy; D[2, 2] = sg
-                    out[:, 3 * i:3 * i + 3] += J[:, 3 * r:3 * r + 3] @ D
-                    out[:, 3 * G + i] += J[:, 3 * N2 + r]
+        Ne = len(W)
+        out = np.zeros((int(even.sum()), npar))
+        step = 240
+        for a0 in range(0, 6 * G, step):
+            a1 = min(a0 + step, 6 * G)
+            Xc = X[a0:a1]
+            dphi = []
+            for c in range(3):
+                Z = Xc.astype(complex)
+                Z[:, c] += 1e-30j
+                dphi.append(B(Z).imag[:, even] / 1e-30)
+            phi = B(Xc)[:, even]
+            for j in range(a1 - a0):
+                r = a0 + j
+                i, k, s_ = r // 6, (r % 6) // 2, r % 2
+                u, v = g[i, 0], g[i, 1]
+                D0 = np.array([[1 - v, -u], [0.0, 1.0]])
+                D = np.zeros((3, 3)); D[:2, :2] = IMG[k] @ D0; D[2, 2] = 1.0 if s_ == 0 else -1.0
+                dn = np.stack([dphi[c][j] for c in range(3)], 1) * W[r]  # (K, 3)
+                out[:, 3 * i:3 * i + 3] += dn @ D
+                out[:, 3 * G + i] += phi[j]
         r0 = 6 * G
-        out[:, 4 * G] = J[:, 3 * r0 + 2] - J[:, 3 * (r0 + 1) + 2]
-        out[:, 4 * G + 1] = J[:, 3 * N2 + r0] + J[:, 3 * N2 + r0 + 1]
-        out[:, 4 * G + 2] = J[:, 3 * N2 + r0 + 2]
+        for r, (cz, wcol) in ((r0, (1.0, 4 * G + 1)), (r0 + 1, (-1.0, 4 * G + 1)), (r0 + 2, (0.0, 4 * G + 2))):
+            Z = X[r:r + 1].astype(complex)
+            Z[:, 2] += 1e-30j
+            dz = B(Z).imag[0, even] / 1e-30
+            out[:, wcol] += B(X[r:r + 1])[0, even]
+            if cz:
+                out[:, 4 * G] += cz * dz * W[r]
         return out
 
     wv = C.VOL["prism"] / (6 * G + 3)
+    if ordered:
+        H[:G] = lattice_start(G)
     x0 = np.r_[H[:G].ravel(), np.full(G, wv), H[G, 2], 2 * wv, wv]
     lo = np.zeros(npar)
     hi = np.r_[np.ones(3 * G), np.full(G, np.inf), 1.0, np.inf, np.inf]
-    r = least_squares(res, x0, jac=jac, bounds=(lo, hi), xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=max_nfev)
+    r = least_squares(res, x0, jac=jac, bounds=(lo, hi), xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=max_nfev, tr_solver="lsmr" if n > 30 else "exact", verbose=verbose)
     X, W = expand(r.x)
     return X, W, float(np.abs(C.residual(B, X, W)).max())
 
@@ -86,11 +142,12 @@ def main():
     ap.add_argument("degree", type=int)
     ap.add_argument("points", type=int)
     ap.add_argument("--attempts", type=int, default=3)
+    ap.add_argument("--ordered", action="store_true", help="ordered angle lattice start instead of Halton")
     ap.add_argument("--out")
     a = ap.parse_args()
     for k in range(a.attempts):
         t = time.time()
-        X, W, err = solve(a.degree, a.points, k * a.points)
+        X, W, err = solve(a.degree, a.points, k * a.points, verbose=2 if a.degree > 30 else 0, ordered=a.ordered)
         N = len(W)
         print("degree %d N %d attempt %d residual %.2e min w %.3e margin %.2e (%.0f s)" % (
             a.degree, N, k, err, W.min(), C.margin("prism", X), time.time() - t), flush=True)
