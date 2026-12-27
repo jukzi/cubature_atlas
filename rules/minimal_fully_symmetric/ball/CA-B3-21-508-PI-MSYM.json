@@ -7,7 +7,7 @@
  "points": 508,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "OpenAI (AI-assisted)",
  "method": "Warm strictly positive orthogonal orbit continuation from the exact 692-point predecessor (content fingerprint 443676ed19336043), using direct nearest-class demotions and alternative whole-orbit deletion, optionally homotopy with the removed/demoted orbit contribution varied and the remaining system refit, analytic mapped-coordinate and log-mass Jacobian, and column-scaled damped minimum-norm Gauss–Newton. Every accepted move reduces actual point count and passes full independent numerical checks. Direct octahedral orbit fit from a positive degree-21 Lebedev × Gauss-Jacobi radial product (1020 points), shrunk to maximum radius 0.95 before fitting. Genuinely orthonormal Cartesian ball Gegenbauer polynomials averaged over coordinate permutations and projected to their numerically confirmed rank-67 invariant range; analytic radial-map Jacobian and strictly positive logarithmic orbit masses with column-scaled damped minimum-norm Gauss–Newton. Twelve actual accepted whole-orbit deletions and demotions reduced 1020 to 692 points; full independent numerical checks on the final rule. This is a new searched rule, not an unchanged literature rule.",
