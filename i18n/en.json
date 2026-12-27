@@ -22,6 +22,7 @@
   "cmpOverlay": "Both rules overlaid – angle view",
   "workspaceExamples": "Examples",
   "dataFolder": "Folder",
+  "dataRuleCount": "{n} rules",
   "workspaceData": "Data",
   "workspaceHelp": "Explanations",
   "ruleAngle": "Figure A2: Angle view",

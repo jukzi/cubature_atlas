@@ -1827,6 +1827,9 @@ function renderRuleIndex(){
       comment.textContent=note;
       heading.append(comment);
     }
+    var countLine=document.createElement('small'),count=(ruleCatalog[dataDomain]||[]).filter(function(e){return e.family===family;}).length;
+    countLine.textContent=t('dataRuleCount').replace('{n}',fmt(count));
+    heading.append(countLine);
     var folderLine=document.createElement('small'),folder=document.createElement('a');
     folder.href=ATLAS.links.repo+'/tree/main/rules/'+encodeURIComponent(family.id)+'/'+encodeURIComponent(dataDomain);
     markExternalLink(folder);
