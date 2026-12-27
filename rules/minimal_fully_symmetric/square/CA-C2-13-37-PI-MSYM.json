@@ -11,7 +11,7 @@
  "method": "Exact copy of rules/rabinowitz_richter_1969/square/CA-C2-13-37-PI-RR.json; nodes and weights unchanged. taken from the literature (16 digits as printed, symmetric orbits generated), moment equations re-checked by the build",
  "author": "Rabinowitz, Richter",
  "source": "P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Math. Comp. 23 (1969) 765-779, doi:10.1090/S0025-5718-1969-0258281-4, Table 1 (16 digits as printed; the symmetric points are generated). Retrieved 2026-12-27.",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.2995235559387052],
   [0.9909890363004588, 0.0, 0.0331100668669073],
