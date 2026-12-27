@@ -6,6 +6,7 @@
  "degree": 4,
  "points": 10,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "none",
  "origin": "found",
  "method": "Bounded least squares from a Halton start in the prism (attempt 0).",
