@@ -1,0 +1,25 @@
+{
+ "id": "CA-T2-04-8-PI-EQW",
+ "family": "equal_weights",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 4,
+ "points": 8,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proposed",
+ "method": "Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
+ "reproduce": {"script": "code/facet_weight_search.py", "seed": 36, "command": "OPENBLAS_NUM_THREADS=1 python code/facet_weight_search.py triangle 4 EQW 8 9 10 11 --seed 36 --out /tmp/tri"},
+ "nodes": [
+  [0.0901117832743884, 0.11316213668144587, 0.0625],
+  [0.5024678603081264, 0.4454542096345748, 0.0625],
+  [0.3823979586738139, 0.2908825400205779, 0.0625],
+  [0.43594947942712864, 0.05497876088915471, 0.0625],
+  [0.11082364972680647, 0.7976183765515621, 0.0625],
+  [0.29142970102320503, 0.3766717539883987, 0.0625],
+  [0.7975709570943367, 0.08953117424793339, 0.0625],
+  [0.05591527713886313, 0.498367714653017, 0.0625]
+ ]
+}
