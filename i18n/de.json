@@ -680,9 +680,15 @@
     "dom_disk": "e715ed4dff48d8e7",
     "domInfo_disk": "66cc50a7429c428b",
     "symDom_disk": "2bb10b5c7886eecf",
-    "trigTagDisk": "187f511dd41d732a",
+    "trigTagDisk": "d2a023c1cfc08558",
     "symDiskRead": "d8a21a1fa028d1fd",
-    "symDiskDeg": "23e32865f2d25bff"
+    "symDiskDeg": "23e32865f2d25bff",
+    "idea_disk1_h": "b4c53d3885b6f308",
+    "idea_disk1": "2fec9546792be989",
+    "idea_disk2_h": "2c1ae070f11d8a76",
+    "idea_disk2": "edfab9fe963cfac3",
+    "idea_disk3_h": "d26ef72d9891291d",
+    "idea_disk3": "f13bb482ad46eb0f"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1390,7 +1396,13 @@
   "dom_disk": "Kreisscheibe",
   "domInfo_disk": "Die Einheitskreisscheibe: x² + y² ≤ 1, Fläche π, konstante Gewichtsfunktion.",
   "symDom_disk": "Die Kreisscheibe hat die volle Symmetrie des Kreises: alle Drehungen und Spiegelungen. Eine Regel behält meist nur eine Drehgruppe Cₖ oder eine Diedergruppe Dₖ.",
-  "trigTagDisk": "u = Winkel/π, v = 2r−1",
+  "trigTagDisk": "Lambert, flächentreu: R = √(1 − √(1 − r^2))",
   "symDiskRead": "Jede Regel der Kreisscheibe ist mit ihrer Symmetriegruppe aufgeführt: C<sub>k</sub> hat die k Drehungen um den Mittelpunkt, D<sub>k</sub> zusätzlich die k Spiegelungen. Die Gruppen werden nicht gezeichnet.",
-  "symDiskDeg": "Grade"
+  "symDiskDeg": "Grade",
+  "idea_disk1_h": "Kreisscheibe: flächentreue Lambert-Koordinaten",
+  "idea_disk1": "<p>Für die volle Einheitskreisscheibe wird ein Knoten (x,y) auf die obere Einheitshemisphäre in der Höhe √(1 − r<sup>2</sup>) gehoben, wobei r = √(x<sup>2</sup> + y<sup>2</sup>) gilt. Die normierte flächentreue Lambert-Projektion bildet die Hemisphäre wieder auf eine Kreisscheibe mit Radius R ab: <b>R<sup>2</sup> = 1 − √(1 − r<sup>2</sup>)</b>. Gleichwertig werden x und y durch √(1 + √(1 − r<sup>2</sup>)) geteilt. Die Abbildung ist im Ursprung stetig, der Rand bleibt ein Kreis, und zum Rand hin werden die radialen Abstände gestreckt, ohne eine Winkelnaht zu erzeugen.</p><p>Der lokale Flächenfaktor beträgt 1/(2√(1 − r<sup>2</sup>)). Die Fläche eines dargestellten Gewichtskreises ist daher proportional zu w/(2√(1 − r<sup>2</sup>)); am Rand wird für die Darstellung ein endlicher einseitiger Zellmittelwert verwendet. Bei der positiven inneren Regel vom Grad 51 mit 486 Knoten (MPC) sinkt gegenüber der früheren rechteckigen Winkel-Radius-Ansicht die relative Standardabweichung (Standardabweichung geteilt durch Mittelwert) der Kreisradien von 52,9 % auf 10,1 %, die der Abstände zum jeweils nächsten Knoten von 60,0 % auf 17,1 %. Die Knoten und Kreise sind dadurch in der Ansicht wesentlich gleichmäßiger verteilt. Das legt ein nützliches Koordinatensystem für die Konstruktion von Startpunkten nahe, beweist aber keine Optimalität und ändert weder Knoten noch Gewichte der Kubaturregel.</p>",
+  "idea_disk2_h": "Kreisscheibe: gleichmäßig verteilte, versetzte Lambert-Ringe",
+  "idea_disk2": "<p>Setze einen Knoten in die Mitte und wähle L konzentrische Ringe mit annähernd gleichen radialen Abständen in der Lambert-Kreisscheibe. Eine reproduzierbare Wahl ist R<sub>i</sub> = i/(L + 0,35), i = 1,…,L. Wähle gerade Knotenzahlen k<sub>i</sub>, ungefähr proportional zum Ringumfang 2πR<sub>i</sub>; verteile die Knoten gleichmäßig im Winkel und versetze benachbarte Ringe um einen halben Winkelschritt. Genauer: θ<sub>ij</sub> = (2j + ((i + b) mod 2))π/k<sub>i</sub>, j = 0,…,k<sub>i</sub> − 1, mit b = 0 oder 1. So bleiben die zwei senkrechten Spiegelachsen (D<sub>2</sub>) erhalten. Bilde die Radien mit <b>r = R√(2 − R<sup>2</sup>)</b> zurück, ohne die Winkel zu verändern. Das physische Startgewicht jedes Knotens ist proportional zu √(1 − r<sup>2</sup>) = 1 − R<sup>2</sup> (1 in der Mitte); normiere die Summe auf π. Das gleicht den Lambert-Flächenfaktor aus und liefert positive Startgewichte, annähernd gleiche Flächen der dargestellten Gewichtskreise und recht gleichmäßige Abstände.</p><p><b>Beispiele aus den Suchläufen:</b> Für Grad 25 ergeben die Ringbelegungen (4, 8, 12, 16, 20, 26, 32) mit b = 1 einen Start mit 119 Knoten. Lösen der Zernike-Momentengleichungen der Kreisscheibe und Entfernen von Bahnen führte über 119 → 117 → 116 Knoten (zuvor 117). Für Grad 51 ergibt (4, 10, 10, 18, 18, 26, 26, 34, 34, 42, 42, 50, 50, 58, 58), b = 0, einen Start mit 481 Knoten. Lösen, Entfernen von Bahnen und erneutes Lösen führte über 481 → 479 → 475 → 471 → 469 → 468 Knoten (zuvor 486). Die Regeln mit 116 und 468 Knoten bestanden die Intervallbeweise. Die Ringvorgaben gelten nur für den Start: Die freien D<sub>2</sub>-Bahnparameter und Gewichte werden optimiert, ohne die endgültigen Knoten auf Kreise zu zwingen.</p>",
+  "idea_disk3_h": "Kreisscheibe: Gauß-Knotenzahl auf dem äußersten Lambert-Ring",
+  "idea_disk3": "<p>Bei einer zweiten Startstrategie sei m = ⌈(d + 1)/2⌉ die Anzahl der Gauß-Legendre-Knoten, die auf dem Intervall für Grad d benötigt wird. Belege den äußersten Lambert-Ring des Starts mit genau <b>2m gleichmäßig verteilten Knoten</b>, sodass in jedem halboffenen Halbkreis m Knoten liegen. Passe die geraden Knotenzahlen der inneren Ringe an die gewünschte Gesamtzahl an und halte die Abstände annähernd gleichmäßig. Verwende dieselbe Rückabbildung und dieselben positiven Startgewichte wie oben; erzwinge weder den Ring noch seine Knotenzahl bei der anschließenden Optimierung.</p><p>Für Grad 51 ist m = 26, also hat der Außenring anfangs 52 Knoten. Ein Start mit 469 Knoten hat die Ringbelegungen (4, 8, 14, 14, 22, 22, 30, 30, 38, 38, 46, 46, 52, 52, 52), b = 1. Lösen und Entfernen von Bahnen führte zu 467 Knoten. Ein Versuch mit 465 Knoten bestand die numerische Prüfung, wies aber nahezu zusammenfallende Spiegelknoten auf und wurde wegen einer strengeren Abstandsprüfung nicht akzeptiert. Das Zusammenlegen der fast zusammenfallenden Bahn auf einer Spiegelachse und erneutes Lösen ergab 463, das anschließende Entfernen des Mittelpunkts 462 Knoten; zwei Versuche mit 458 Knoten scheiterten. Die Zwischenstände mit 467, 465 und 463 Knoten waren numerische Kandidaten, keine intervallbewiesenen Ergebnisse. Die endgültige PI-Regel mit 462 Knoten bestand anschließend den strengen Intervallbeweis und wurde in den Atlas aufgenommen. Für Grad 21 ergab der Außenring mit 22 Knoten eine numerische Lösung mit 85 Knoten; für Grad 25 konvergierten zwei Starts mit 26 Außenknoten nicht. Beide Strategien sind numerische Heuristiken: Weder die vorgegebene Knotenzahl noch das Ringmuster sind notwendig oder hinreichend für die Konvergenz, und ein theoretisches Optimum ist damit nicht bewiesen.</p>"
 }

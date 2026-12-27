@@ -99,23 +99,32 @@ function load(lang,uri){
   const storedSelection=()=>st.rule===rule?{rule:{deg:21}}:null, MX=()=>100;
   const INTERVAL_MAXN=100, seq=()=>[], LCOLS=()=>[], ABZ2=[], ABZ3=[], minSeq=()=>[], zSym=()=>0, tetraLB=()=>0,cubeLB=()=>0;
   // Real domain definitions, including the prism labels needed by Russian and Chinese pages.
+  eval(read('function diskCircle()', 'function diskLambert('));
   eval(read('var DOM={','Object.keys(OUT).forEach'));
   const GROUPS=[['1D',['interval']],['2D',['triangle','square','sphere','disk']],['3D',['tetra','cube','pyramid','prism','ball']]];
   const domIcon=()=>({}), domFigure=()=>({}), fsButton=()=>{};
   const elems={},events={},docEvents={};
-  function el(){
-    return {children:[],listeners:{}, append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},
+  function el(tag){
+    return {tag,children:[],listeners:{},dataset:{},
+      append(...a){for(const c of a){if(c&&typeof c==='object')c.parentNode=this;this.children.push(c)}},
+      replaceChildren(){this.children=[]},
+      querySelectorAll(tag){return this.children.filter(c=>c.tag===tag)},
+      remove(){this.parentNode.children=this.parentNode.children.filter(c=>c!==this)},
       addEventListener(event,fn){this.listeners[event]=fn},setAttribute(){},getAttribute(k){return this[k]}};
   }
   const $=id=>elems[id]||(elems[id]=el());
   const location=new URL(uri);
   const document={baseURI:new URL('.',uri).href,querySelectorAll:()=>[],getElementById:()=>null,
-    createElement:()=>el(),createTextNode:x=>String(x),addEventListener:(k,fn)=>docEvents[k]=fn};
+    createElement:tag=>el(tag),createTextNode:x=>String(x),addEventListener:(k,fn)=>docEvents[k]=fn};
   const history={replaceState(s,_,u){this.last=structuredClone(s);location.href=u},pushState(s,_,u){this.last=structuredClone(s);location.href=u}};
   const window={addEventListener:(k,fn)=>events[k]=fn};
   const applyLang=()=>{},refresh=()=>{}, requestAnimationFrame=()=>{},loop=()=>{},setInterval=()=>{};
-  const showWorkspace=k=>{workspace=k;if(k==='domains')renderDomains()};
+  var ideasRendered=null,ID_FIG=[];
+  const idRun=()=>{throw new Error('unexpected disk figure')};
+  const idFigInterval=()=>{},idFigTriOctant=()=>{},idFigTriTurn=()=>{},idFigTriRemove=()=>{},idFigTriFills=()=>{},idFigSqRemove=()=>{};
+  const showWorkspace=k=>{workspace=k;if(k==='domains')renderDomains();if(k==='ideas'&&st.dom==='disk')renderIdeas()};
   eval(read('function renderDomains(', 'function showWorkspace('));
+  eval(read('var ID_SECTIONS=', "window.addEventListener('resize',function(){if(workspace==='ideas'"));
   eval(read('var URLROOT=', '})();\n\n</script>'));
   return {st,links:Object.fromEntries(langs.map(l=>[l,$('#l-'+l)])),get workspace(){return workspace},
     get dataDomain(){return dataDomain},exV,DRILL,location,document,history,
@@ -195,6 +204,25 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
         if(tab==='comparison'){assert.deepStrictEqual(reloaded.st.pair,pair);assert.equal(reloaded.st.sharedDegree,false)}
         if(tab==='data')assert.equal(reloaded.dataDomain,'sphere');
       }
+    }
+    // Native language navigation preserves a Disk construction anchor and
+    // renders both ring-start strategies in the destination language.
+    const diskIdeas=load(from,fromRoot+'?dom=disk&tab=ideas#idea-disk3');
+    assert.equal(diskIdeas.workspace,'ideas');assert.equal(diskIdeas.st.dom,'disk');
+    for(const to of langs){
+      const address=new URL(diskIdeas.links[to].href);
+      assert.equal(address.hash,'#idea-disk3');
+      assert.equal(address.searchParams.get('tab'),'ideas');
+      const reloaded=load(to,address.href);
+      assert.equal(reloaded.workspace,'ideas');assert.equal(reloaded.st.dom,'disk');
+      const texts=JSON.parse(pages[to].match(/var ATLAS=(.*?);\nvar MAXN=/s)[1]).i18n[to];
+      const groups=reloaded.elems['#ideas-toc'].children[0].children;
+      assert.equal(groups[1].children[0].textContent,texts.ideaMain2);
+      assert.deepStrictEqual(groups[1].children[1].children.map(a=>a.href),['#idea-disk2','#idea-disk3']);
+      const cards=reloaded.elems['#ideas-cards'].children;
+      assert.equal(cards[1].children[1].innerHTML,texts.idea_disk2);
+      assert.equal(cards[2].id,'idea-disk3');
+      assert.equal(cards[2].children[1].innerHTML,texts.idea_disk3);
     }
     const changing=load(from,fromRoot+q+'&tab=domains');
     const earlier=changing.history.last;

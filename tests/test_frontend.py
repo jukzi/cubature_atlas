@@ -16,6 +16,174 @@ import build_atlas
 class FrontendTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_disk_construction_lambert_documentation(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), crypto=require('crypto');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+function element(tag){
+  return {tag,children:[],dataset:{},textContent:'',innerHTML:'',
+    append(...children){for(const c of children){c.parentNode=this;this.children.push(c);}},
+    replaceChildren(){this.children=[];},
+    querySelectorAll(tag){return this.children.filter(c=>c.tag===tag);},
+    remove(){this.parentNode.children=this.parentNode.children.filter(c=>c!==this);}};
+}
+const els={};
+for(const id of ['ideas-cards','ideas-title','ideas-intro','ideas-toc'])els['#'+id]=element('div');
+const $=id=>els[id],document={createElement:element};
+let LANG='en',T,ideasRendered=null,ID_FIG=[],workspace='ideas';
+const st={dom:'disk'},DOM={disk:{lab:{en:'Disk',de:'Kreisscheibe',ru:'Круг',zh:'圆盘'}}};
+const t=k=>T[k],idRun=()=>{throw new Error('unexpected figure')};
+const idFigInterval=()=>{},idFigTriOctant=()=>{},idFigTriTurn=()=>{},idFigTriRemove=()=>{},idFigTriFills=()=>{},idFigSqRemove=()=>{};
+eval(read('var ID_SECTIONS=', "window.addEventListener('resize',function(){if(workspace==='ideas'"));
+const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));
+for(const lang of ['en','de','ru','zh']){
+  LANG=lang;T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
+  renderIdeas(false);
+  const items=els['#ideas-toc'].children[0].children;
+  assert.equal(items.length,2);
+  assert.equal(items[0].children[0].textContent,T.ideaMain1);
+  assert.deepStrictEqual(items[0].children[1].children.map(a=>a.href),['#idea-disk1']);
+  assert.equal(items[1].children[0].textContent,T.ideaMain2);
+  assert.deepStrictEqual(items[1].children[1].children.map(a=>a.href),['#idea-disk2','#idea-disk3']);
+  const cards=els['#ideas-cards'].children;
+  assert.equal(cards.length,3);
+  for(const [i,key] of ['disk1','disk2','disk3'].entries()){
+    assert.equal(cards[i].id,'idea-'+key);
+    assert.equal(cards[i].children[0].textContent,T['idea_'+key+'_h']);
+    assert.equal(cards[i].children[1].innerHTML,T['idea_'+key]);
+  }
+  for(const s of ['R<sup>2</sup> = 1 − √(1 − r<sup>2</sup>)','w/(2√(1 − r<sup>2</sup>))','486'])
+    assert.ok(T.idea_disk1.includes(s),lang+' missing '+s);
+  for(const s of ['r = R√(2 − R<sup>2</sup>)','√(1 − r<sup>2</sup>) = 1 − R<sup>2</sup>',
+                  '119 → 117 → 116','481 → 479 → 475 → 471 → 469 → 468'])
+    assert.ok(T.idea_disk2.includes(s),lang+' missing '+s);
+  for(const s of ['m = ⌈(d + 1)/2⌉','2m','469','467','465','463','462','458','85'])
+    assert.ok(T.idea_disk3.includes(s),lang+' missing '+s);
+  const proofStatus={
+    en:'The final 462-node PI rule subsequently passed the strict interval proof',
+    de:'Die endgültige PI-Regel mit 462 Knoten bestand anschließend den strengen Intervallbeweis',
+    ru:'Окончательное PI-правило с 462 узлами впоследствии прошло строгую интервальную проверку',
+    zh:'最终的 462 节点 PI 规则随后通过了严格的区间证明'
+  };
+  assert.ok(cards[2].children[1].innerHTML.includes(proofStatus[lang]),lang+' missing proved result');
+  if(lang!=='en'){
+    for(const k of ['idea_disk1_h','idea_disk1','trigTagDisk','idea_disk2_h','idea_disk2','idea_disk3_h','idea_disk3']){
+      const hash=crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16);
+      assert.equal(T._source[k],hash,lang+' stale '+k);
+    }
+  }
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_disk_angle_lambert_coordinates(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const st={trig:true,dom:'disk',fn:'test'}, HPI=Math.PI/2;
+const DOM={disk:{dim:2},sphere:{dim:3},ball:{dim:3},square:{dim:2,box:true}};
+eval(read('function trigOn(', 'function drawTrigTag('));
+DOM.disk.verts=diskCircle();
+const near=(a,b,tol=1e-10)=>assert.ok(Math.abs(a-b)<tol,a+' != '+b);
+const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+for(const r of [0,1e-9,.1,.5,.9,.999999,1,1.00001,1.2,2]){
+  for(const a of [0,.5,2,Math.PI,-Math.PI,4]){
+    const p=[r*Math.cos(a),r*Math.sin(a)],q=trigPt('disk',p);
+    assert.ok(q.every(Number.isFinite));
+    near(distance(trigInv('disk',q),p),0);
+    if(r>1)assert.ok(Math.hypot(...q)>1);
+    if(r===1)near(Math.hypot(...q),1,2e-8);
+    assert.ok(Number.isFinite(trigWeight('disk',p,.01)));
+  }
+}
+assert.deepStrictEqual(trigPt('disk',[0,0]),[0,0]);
+near(trigWeight('disk',[0,0],.25),.125);
+assert.ok(distance(trigPt('disk',[-.7,1e-9]),trigPt('disk',[-.7,-1e-9]))<2e-9);
+for(const p of [[0,0],[.2,.3],[.6,-.4],[.9,0],[1.2,.1]]){
+  const h=1e-6;
+  const dx=trigPt('disk',[p[0]+h,p[1]]).map((v,i)=>(v-trigPt('disk',[p[0]-h,p[1]])[i])/(2*h));
+  const dy=trigPt('disk',[p[0],p[1]+h]).map((v,i)=>(v-trigPt('disk',[p[0],p[1]-h])[i])/(2*h));
+  const J=dx[0]*dy[1]-dx[1]*dy[0];
+  near(J,trigWeight('disk',p,1),2e-7);
+}
+for(const v of diskCircle())near(Math.hypot(...trigPt('disk',v)),1,2e-8);
+assert.equal(diskCircle().length,96);
+// The sphere's existing longitude/latitude coordinates are unchanged.
+near(trigPt('sphere',[0,1,0])[0],.5);
+near(trigPt('sphere',[0,0,1])[1],1);
+near(trigPt('square',[.5,0])[0],1/3);
+st.trig=false;
+assert.deepStrictEqual(trigPt('disk',[.2,.3]),[.2,.3]);
+assert.equal(trigWeight('disk',[.2,.3],.1),.1);
+st.trig=true;
+// Geometry sampling uses the inverse map, retaining original function coordinates.
+var exCache={};const fdef=()=>p=>p[0]*p[0]+p[1]*p[1];
+eval(read('function lcg(seed)', 'function drawEx'));
+const mesh=exGeom();
+for(const j of [0,5,17,34]){
+  const p=mesh.V[j*35+6];near(Math.hypot(...trigPt('disk',p)),j/34,2e-8);
+  near(p[2],p[0]*p[0]+p[1]*p[1]);
+}
+assert.ok(html.includes("st.dom==='disk'?polyArea(VV)"));
+const cellApi=new Function("$","DOM","st","isBox","lastCol","gl","cssv","t",
+  "function glNodes(m){return gl(m);}" + read("function polyClip(","function figureTicks(") +
+  "\nreturn {cells2,polyArea,trigPt};"
+)(()=>null,DOM,st,d=>!!DOM[d].box,p=>p[p.length-1],()=>({x:[],w:[]}),()=>"#000",k=>k);
+const four={n:4,pts:[[.5,0,Math.PI/4],[0,.5,Math.PI/4],[-.5,0,Math.PI/4],[0,-.5,Math.PI/4]]};
+const polys=cellApi.cells2(four,DOM.disk);
+const area=polys.reduce((a,p)=>a+cellApi.polyArea(p.map(q=>cellApi.trigPt("disk",q))),0);
+near(area,cellApi.polyArea(DOM.disk.verts),1e-6);
+assert.ok(area>3.1&&area<Math.PI);
+
+assert.ok(html.includes("else if(st.dom==='disk'){diskCircle().forEach"));
+assert.ok(html.includes("st={...saved,trig:true,edge:true,size:true"));
+// Quantitative regression on the actual atlas PI rule, not a synthetic grid.
+const rule=JSON.parse(fs.readFileSync('rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-51-486-PI-MPC.json','utf8'));
+const rows=rule.nodes,cv=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)/m;};
+const oldPt=p=>[Math.atan2(p[1],p[0])/Math.PI,2*Math.hypot(p[0],p[1])-1];
+const oldWeight=p=>{const r=Math.hypot(p[0],p[1]),rw=Math.sqrt(p[2]/Math.PI),ra=Math.max(0,r-rw),rb=Math.min(1,r+rw);return p[2]/Math.max(1e-6,(ra+rb)/2*.5*Math.PI);};
+const nearD=points=>points.map((p,i)=>Math.min(...points.map((q,j)=>i===j?Infinity:distance(p,q))));
+const oldCV=cv(rows.map(p=>Math.sqrt(oldWeight(p)))),newCV=cv(rows.map(p=>Math.sqrt(trigWeight('disk',p,p[2]))));
+const oldNN=cv(nearD(rows.map(oldPt))),newNN=cv(nearD(rows.map(p=>trigPt('disk',p))));
+assert.equal(rows.length,486);
+assert.ok(newCV<.12&&newCV<oldCV/4,[oldCV,newCV]);
+assert.ok(newNN<.19&&newNN<oldNN/3,[oldNN,newNN]);
+// Real rule canvas rendering: projected circle, physical marker area, hit testing,
+// zoom/pan, and exterior-aware fit through the existing common drawing entry.
+Object.assign(DOM.disk,{c:[0,0],s:1.1,vol:Math.PI});
+Object.assign(st,{R2:[[1,0,0],[0,0,-1],[0,1,0]],edge:true,size:true,sym:false,pack:false,cells:false,dance:false});
+const window={devicePixelRatio:1},hov={i:-1},workspace='rule';
+const r={n:rows.length,deg:51,pts:rows,_orb:{onMirror:rows.map(()=>false)}};
+const canvas={clientWidth:400,clientHeight:400,width:400,height:400,getBoundingClientRect:()=>({left:0,top:0})},cvAlt={};
+const paths=[];let path=[];
+const ctx=new Proxy({}, {get:(o,k)=>k==='beginPath'?()=>{path=[];}:k==='moveTo'||k==='lineTo'?(x,y)=>path.push([x,y]):k==='closePath'?()=>{}:k==='stroke'?()=>{if(path.length)paths.push(path.slice());}:()=>{},set:()=>true});
+const zoomCtx=()=>1, octOn=()=>false, shpOn=()=>false, shpDet=()=>1;
+const dot3=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cssv=()=>'',parse=()=>[0,0,0];
+const drawTrigTag=()=>{},figureTicks=()=>{},viewRule=()=>r,figureRepresentatives=()=>rows.map(()=>1),drawMirrorSides=()=>{},histAny=()=>false,histSel=()=>true,lerpc=(a,b,t)=>a;
+const lastCol=p=>p[p.length-1],clearHover=()=>{},inDomain=(dom,p)=>Math.hypot(p[0],p[1])<=1+1e-12;
+eval(read('var angleBoundaryCache=', 'function inDomain('));
+eval(read('function hitNode(', '/* One deterministic'));
+drawRuleCanvas(canvas,ctx);
+assert.equal(paths[0].length,96);
+for(const p of paths[0])near(Math.hypot(p[0]-200,p[1]-200),170,2e-5);
+for(const p of canvas._pts){
+  const u=trigPt('disk',rows[p.i]);
+  near(p.x,200+170*u[0],2e-5);near(p.y,200-170*u[1],2e-5);
+  near(p.r,Math.max(.8,170*Math.sqrt(trigWeight('disk',rows[p.i],rows[p.i][2])/Math.PI)),2e-5);
+}
+assert.ok(cv(canvas._pts.map(p=>p.r))<.12);
+canvas.__zm={z:2,x:12,y:-7};const hit=canvas._pts[100];
+assert.equal(hitNode(canvas,{clientX:2*hit.x+12,clientY:2*hit.y-7},false),hit.i);
+const bounds=ruleViewBounds('disk',false,p=>{const q=trigPt('disk',p);return{x:q[0],y:q[1]};},{pts:[[1.2,0,1]]});
+assert.ok(bounds[2]>1&&bounds[0]<-.99999);
+console.log({oldCV,newCV,oldNN,newNN});
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_lazy_point_chunks_versioned_stable_paths_and_retry(self):
         script = r"""
 const fs=require('fs'), assert=require('assert'), zlib=require('zlib');
