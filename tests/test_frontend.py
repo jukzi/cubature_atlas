@@ -52,11 +52,11 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const a=html.indexOf('var KNOWN_DOMAINS=');
 const b=html.indexOf('\n',html.indexOf('KNOWN_DOMAINS.forEach(function(d){DATA[d]'));
 assert.ok(a>0&&b>a,'KNOWN_DOMAINS block missing');
-const ATLAS={families:[{rules:{interval:[{n:1}],disk:[{n:3}],hyper4:[{n:5}]}},{role:'x'}]};
+const ATLAS={families:[{rules:{interval:[{n:1}],torus:[{n:3}],hyper4:[{n:5}]}},{role:'x'}]};
 const DATA={},CERT={},LIT={};
 eval(html.slice(a,b));
 assert.deepStrictEqual(Object.keys(ATLAS.families[0].rules),['interval']);
-assert.ok(DATA.interval&&DATA.sphere&&DATA.ball&&!DATA.disk);
+assert.ok(DATA.interval&&DATA.sphere&&DATA.ball&&DATA.disk&&!DATA.torus);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 

@@ -676,7 +676,11 @@
     "symx_ball_none": "96aa7ced3c113538",
     "domInfo_ball": "01dc1ac39e93f4b9",
     "symDom_ball": "4f56c1862dd5e414",
-    "trigTagBall": "5bf212aeb54cd2e6"
+    "trigTagBall": "5bf212aeb54cd2e6",
+    "dom_disk": "e715ed4dff48d8e7",
+    "domInfo_disk": "66cc50a7429c428b",
+    "symDom_disk": "d1e12bc8beabc7e2",
+    "trigTagDisk": "187f511dd41d732a"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1380,5 +1384,9 @@
   "symx_ball_none": "Keine Symmetrie: Die Knoten können überall liegen.",
   "domInfo_ball": "Die massive Einheitskugel: x² + y² + z² ≤ 1, Volumen 4π/3. Die Sphäre (Oberfläche) ist ein eigenes Gebiet.",
   "symDom_ball": "Die Kugel hat dieselben 48 Abbildungen wie der Würfel: 24 Drehungen, und jede davon zusätzlich mit der Punktspiegelung am Mittelpunkt. In Koordinaten vertauscht jede Abbildung x, y und z und ändert einige Vorzeichen. Eine Regel kann alle davon haben oder nur einige; jeder Abschnitt unten ist eine mögliche Auswahl.",
-  "trigTagBall": "u = Länge/π, v = Breite/(π/2), w = 2r−1"
+  "trigTagBall": "u = Länge/π, v = Breite/(π/2), w = 2r−1",
+  "dom_disk": "Kreisscheibe",
+  "domInfo_disk": "Die Einheitskreisscheibe: x² + y² ≤ 1, Fläche π, konstante Gewichtsfunktion.",
+  "symDom_disk": "Die Kreisscheibe hat die volle Symmetrie des Kreises: alle Drehungen und Spiegelungen. Eine Regel behält meist nur eine Drehgruppe Ck oder eine Diedergruppe Dk.",
+  "trigTagDisk": "u = Winkel/π, v = 2r−1"
 }
