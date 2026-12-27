@@ -14,6 +14,52 @@ import build_atlas
 
 
 class FrontendTests(unittest.TestCase):
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_chart_hover_symbols_match_plot(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const SERCOL={noise:'--unused'}, SERSYM={noise:'plus'}, SERSTY={};
+const shapes=['circle','square','diamond','tri','hex','tria','cross','plus',
+              'pent','star','left','right','ring','box'];
+for(const shape of shapes){
+  SERSYM[shape]=shape;
+  SERCOL[shape]='--'+shape;
+}
+function el(tag,attrs,parent){
+  const node={tag,attrs,children:[],
+    setAttribute(k,v){this.attrs[k]=v;},
+    get innerHTML(){return this.children.map(c=>c.outerHTML).join('');},
+    get outerHTML(){return '<'+tag+Object.entries(this.attrs).map(([k,v])=>' '+k+'="'+v+'"').join('')+'>'+this.innerHTML+'</'+tag+'>';}};
+  if(parent)parent.children.push(node);
+  return node;
+}
+eval(html.slice(html.indexOf('function symD('),html.indexOf('function legSvg(')));
+for(const shape of shapes.concat(['noise'])){
+  for(const hollow of [false,true]){
+    const plotted=symEl(null,shape,6,6,3.2,hollow);
+    assert.ok(chartTipSymbol(shape,hollow).includes(plotted.outerHTML),shape);
+  }
+}
+assert.ok(chartTipSymbol('tria',false).includes('fill="var(--tria)"'));
+assert.ok(chartTipSymbol('tria',true).includes('fill="var(--surface)"'));
+assert.ok(chartTipSymbol('ring',false).includes('fill="var(--surface)"'));
+assert.ok(chartTipSymbol('box',false).includes('fill="var(--surface)"'));
+assert.ok(chartTipSymbol('cross',false).includes('fill="none"'));
+assert.ok(chartTipSymbol('noise',false).includes('stroke="var(--s-abz)"'));
+assert.ok(chartTipSymbol('tria',true,false,.32).includes('opacity="0.32"'));
+SERSTY.low=[2,'2 4']; SERCOL.low='--s-low';
+const line=chartTipSymbol('low',false,true);
+assert.ok(line.includes('<line ')&&line.includes('stroke-dasharray="2 4"'));
+assert.ok(!line.includes('<path ')&&!line.includes('<circle '));
+assert.ok(!html.includes('<span class="csw" style="background:'));
+assert.ok(html.includes('chartTipSymbol(o.k,false,!eff&&NO_RULE[o.k])'));
+assert.ok(html.includes('chartTipSymbol(best.key,best.hollow,false,best.opacity)'));
+assert.ok(html.includes('chartTipSymbol(selk,rw.err/ev<1e-16||logs[nn-1]<=FLOOR)'));
+assert.ok(html.includes("chartTipSymbol('noise',false)"));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_comparison_distances_effective_counts_and_deltas(self):
         script = """

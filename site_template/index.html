@@ -416,7 +416,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .ctip .cth{font-weight:600;margin-bottom:3px;color:var(--ink)}
 .ctip .ctr{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ctip .ctk{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
-.ctip .csw{width:8px;height:8px;border-radius:99px;flex:0 0 auto}
+.ctip .csw{width:12px;height:12px;flex:0 0 auto;overflow:visible}
 .ctip .ctv{font-weight:500;color:var(--ink)}
 #ctipF .ctk{white-space:normal;overflow-wrap:anywhere}
 svg.ch .hv{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;pointer-events:none}
@@ -1221,6 +1221,13 @@ function symEl(par,key,x,y,r,hollow){var s=SERSYM[key],c='var('+(key==='noise'?'
   if(s==='circle')return el('circle',{cx:x,cy:y,r:r,fill:hollow?'var(--surface)':c,stroke:c,'stroke-width':0.75},par);
   if(s==='cross'||s==='plus')return el('path',{d:symD(s,x,y,r),fill:'none',stroke:c,'stroke-width':0.9},par);
   return el('path',{d:symD(s,x,y,r),fill:hollow?'var(--surface)':c,stroke:c,'stroke-width':0.6},par);}
+/* A chart tooltip uses exactly the same glyph as its plotted series. */
+function chartTipSymbol(key,hollow,lineOnly,opacity){
+  var svg=el('svg',{'class':'csw',viewBox:'0 0 12 12','aria-hidden':'true'});
+  if(lineOnly){var w=SERSTY[key];el('line',{x1:0,y1:6,x2:12,y2:6,stroke:'var('+SERCOL[key]+')','stroke-width':w[0],'stroke-dasharray':w[1]},svg);}
+  else symEl(svg,key,6,6,3.2,hollow);
+  if(opacity!=null)svg.setAttribute('opacity',opacity);
+  return svg.outerHTML;}
 function legSvg(key,color,w,dash,plain){var c='var('+color+')',h='<svg viewBox="0 0 30 12"><line x1="0" y1="6" x2="30" y2="6" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>',s=SERSYM[key],tmp=document.createElementNS('http://www.w3.org/2000/svg','svg');
   if(!plain&&!NO_RULE[key])symEl(tmp,key,15,6,3,false);h+=tmp.innerHTML;return h+'</svg>';}
 /* Z (counting value) and L (lower bound) are numbers, not rules: they are drawn as lines without markers. */
@@ -1655,7 +1662,7 @@ function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF'
     (eff?data.slice().sort(function(a,b){return (a.counts[nn-1]||Infinity)-(b.counts[nn-1]||Infinity);}):data).forEach(function(o){var v=o.v[nn-1];if(v==null)return;
       var detail=label(v,eff?1:3);
       if(eff)detail=t('effHover').replace('{eff}',detail).replace('{n}',fmt(o.counts[nn-1]));
-      rows+='<div class="ctr"><span class="ctk"><span class="csw" style="background:var('+SERCOL[o.k]+')"></span>'+chartLabel(o.k)+'</span><span class="ctv">'+detail+'</span></div>';});
+      rows+='<div class="ctr"><span class="ctk">'+chartTipSymbol(o.k,false,!eff&&NO_RULE[o.k])+chartLabel(o.k)+'</span><span class="ctv">'+detail+'</span></div>';});
     tip.innerHTML=rows;tip.style.display='block';
     placeBoxTip(box,tip,e.clientX-br.left,e.clientY-br.top);};
   svg.onpointerleave=function(){hv.style.display='none';if(tip)tip.style.display='none';};}
@@ -5221,7 +5228,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   var at=el('text',{x:m.l+pw/2,y:H-4,'text-anchor':'middle'},svg);at.textContent=(COMP.on?t('evalsAx'):t('nodes'))+'  ·  '+t('relErr');
   var plot=chartPlot(svg,'clipE',m.l,m.t,pw,ph),hitE=[];
   function line(pts,color,dash,w,key,lab){var pe=el('polyline',{points:pts.map(function(o){return X(o.N)+','+Y(o.l);}).join(' '),fill:'none',stroke:'var('+color+')','stroke-width':w,'stroke-dasharray':dash,'stroke-linejoin':'round'},plot);
-    pts.forEach(function(o){if(!o.cut){var px=X(o.N),py=Y(o.l);symEl(plot,key,px,py,3.2,o.l<=FLOOR);hitE.push({x:px,y:py,N:o.N,l:o.l,err:o.err,n:o.n,m:o.m,deg:o.deg,color:color,label:lab});}});return pe;}
+    pts.forEach(function(o){if(!o.cut){var px=X(o.N),py=Y(o.l);symEl(plot,key,px,py,3.2,o.l<=FLOOR);hitE.push({x:px,y:py,N:o.N,l:o.l,err:o.err,n:o.n,m:o.m,deg:o.deg,color:color,label:lab,key:key,hollow:o.l<=FLOOR});}});return pe;}
   var ngE=el('g',{},plot);var pgE=el('polygon',{points:nbp.map(function(o){return X(o.N)+','+Y(o.l);}).join(' ')+' '+X(nbp[nbp.length-1].N)+','+Y(FLOOR)+' '+X(nbp[0].N)+','+Y(FLOOR),fill:'var(--s-abz)','fill-opacity':.14,stroke:'none'},ngE);
   var plE=el('polyline',{points:nbp.map(function(o){return X(o.N)+','+Y(o.l);}).join(' '),fill:'none',stroke:'var(--s-abz)','stroke-width':2},ngE);
   /* The rounding bound is drawn as a plain line without symbols. */
@@ -5232,11 +5239,11 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
     if(!c.pts.length)return;
     var g=el('g',{opacity:COP[c.k]},plot),dash=c.key==='found'?'':SERSTY[c.key][1],clab=t('compLbl').replace('{s}',c.key==='gauss'?t('legGauss'):srcLabel(c.key,dom)).replace('{c}',c.c);
     el('polyline',{points:c.pts.map(function(o){return X(o.N)+','+Y(o.l);}).join(' '),fill:'none',stroke:'var('+SERCOL[c.key]+')','stroke-width':1.8,'stroke-dasharray':dash,'stroke-linejoin':'round'},g);
-    c.pts.forEach(function(o){if(!o.cut){var px=X(o.N),py=Y(o.l);symEl(g,c.key,px,py,2.4,o.l<=FLOOR);hitE.push({x:px,y:py,N:o.N,l:o.l,err:o.err,n:o.n,m:o.m,color:SERCOL[c.key],label:clab});}});
+    c.pts.forEach(function(o){if(!o.cut){var px=X(o.N),py=Y(o.l);symEl(g,c.key,px,py,2.4,o.l<=FLOOR);hitE.push({x:px,y:py,N:o.N,l:o.l,err:o.err,n:o.n,m:o.m,color:SERCOL[c.key],label:clab,key:c.key,hollow:o.l<=FLOOR,opacity:COP[c.k]});}});
     });
   if(gp.length)line(gp,'--s-gauss','10 3 2 3',selk==='gauss'?3.5:2,'gauss',t('legGauss'));
   if(cm)lit=[];
-  if(lit.length){el('polyline',{points:lit.map(function(o){return X(o.N)+','+Y(o.l);}).join(' '),fill:'none',stroke:'var(--s-sym)','stroke-width':selk==='lit'?3.5:1.5,'stroke-dasharray':'5 3'},plot);lit.forEach(function(o){var px=X(o.N),py=Y(o.l);symEl(plot,'sym',px,py,3.2,false);hitE.push({x:px,y:py,N:o.N,l:o.l,err:o.err,deg:o.deg,color:'--s-sym',label:t('litLbl')});});}
+  if(lit.length){el('polyline',{points:lit.map(function(o){return X(o.N)+','+Y(o.l);}).join(' '),fill:'none',stroke:'var(--s-sym)','stroke-width':selk==='lit'?3.5:1.5,'stroke-dasharray':'5 3'},plot);lit.forEach(function(o){var px=X(o.N),py=Y(o.l);symEl(plot,'sym',px,py,3.2,false);hitE.push({x:px,y:py,N:o.N,l:o.l,err:o.err,deg:o.deg,color:'--s-sym',label:t('litLbl'),key:'sym',hollow:false});});}
   var clE=null;tk.filter(function(k){return !cm||k===piK;}).filter(function(k){return k!==selk;}).concat(tk.indexOf(selk)>=0&&(!cm||selk===piK)?[selk]:[]).forEach(function(k){if(tser[k].length){var pe=line(tser[k],SERCOL[k],k==='found'?'':SERSTY[k][1],k===selk||cm?3.5:2,k,srcLabel(k,dom));if(k===piK)clE=pe;}});
   var sdash=selk==='found'?'':(SERSTY[selk]||[0,''])[1];
   var ents=tk.filter(function(k){return tser[k].length&&(!cm||k===piK);}).map(function(k){return {key:k,color:SERCOL[k],w:k===selk?3.5:2,dash:k==='found'?'':SERSTY[k][1],label:srcLabel(k,dom)};});
@@ -5259,7 +5266,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
     ringE.setAttribute('cx',best.x);ringE.setAttribute('cy',best.y);ringE.setAttribute('stroke','var('+best.color+')');ringE.style.display='';
     var meta=best.n!=null?'n = '+best.n:(best.deg!=null?'n = '+best.deg:(best.m!=null?'m = '+best.m:''));
     var evTxt=best.err!=null?fmtErr(best.err):fmtErr(Math.pow(10,best.l));
-    tip.innerHTML='<div class="cth"><span class="ctk" style="color:var(--ink)"><span class="csw" style="background:var('+best.color+')"></span>'+best.label+'</span></div>'+
+    tip.innerHTML='<div class="cth"><span class="ctk" style="color:var(--ink)">'+chartTipSymbol(best.key,best.hollow,false,best.opacity)+best.label+'</span></div>'+
       '<div class="ctr"><span class="ctk">N</span><span class="ctv">'+fmt(best.N)+(meta?' ('+meta+')':'')+'</span></div>'+
       '<div class="ctr"><span class="ctk">'+t('relErr')+'</span><span class="ctv">'+evTxt+'</span></div>';
     tip.style.display='block';placeBoxTip(box,tip,e.clientX-br.left,e.clientY-br.top);};
@@ -5295,8 +5302,8 @@ function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();fi
     var xnn=X(nn);hvD.setAttribute('x1',xnn);hvD.setAttribute('x2',xnn);hvD.style.display='';
     var rw=res.rows[nn-1],nbv=nb[nn-1];
     var h='<div class="cth">'+t('degree')+' = '+nn+(rw&&rw.ok?' · N = '+fmt(rw.N):'')+'</div>';
-    if(rw&&rw.ok)h+='<div class="ctr"><span class="ctk"><span class="csw" style="background:var('+SERCOL[selk]+')"></span>'+t('relErr')+'</span><span class="ctv">'+fmtErr(rw.err/ev)+'</span></div>';
-    if(isFinite(nbv))h+='<div class="ctr"><span class="ctk"><span class="csw" style="background:var(--s-abz)"></span>'+t('noiseLbl')+'</span><span class="ctv">'+fmtErr(nbv)+'</span></div>';
+    if(rw&&rw.ok)h+='<div class="ctr"><span class="ctk">'+chartTipSymbol(selk,rw.err/ev<1e-16||logs[nn-1]<=FLOOR)+t('relErr')+'</span><span class="ctv">'+fmtErr(rw.err/ev)+'</span></div>';
+    if(isFinite(nbv))h+='<div class="ctr"><span class="ctk">'+chartTipSymbol('noise',false)+t('noiseLbl')+'</span><span class="ctv">'+fmtErr(nbv)+'</span></div>';
     tip.innerHTML=h;tip.style.display='block';placeBoxTip(box,tip,e.clientX-br.left,e.clientY-br.top);};
   svg.onpointerleave=function(){hvD.style.display='none';if(tip)tip.style.display='none';};
   var crv=[];logs.forEach(function(l2,i){if(l2!=null)crv.push([X(i+1),Y(l2),l2]);});drillGeom(DRD,plot,crv,nzD,clD,st.dom+'|'+st.fn+'|'+st.src);
