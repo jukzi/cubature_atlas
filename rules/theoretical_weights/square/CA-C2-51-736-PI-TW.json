@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta with full D4 symmetry (orbit angles are the unknowns); start: even angle lattice (i+1/2) pi/m folded to the fundamental domain with the lowest-rho orbits removed",
  "reproduce": {"script": "code/theoretical_weights_sym.py", "seed": null, "command": "python code/theoretical_weights_sym.py --domain square --degrees 51 --out pilot-results"},
- "status": "proposed",
+ "status": "proven",
   "author": "OpenAI (AI-assisted)",
  "nodes": [
   [0.845937442665743, -0.9985560451856448, 0.0003719611881092975],
