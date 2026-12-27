@@ -5000,7 +5000,7 @@ var exV={R:rotYP(-.8,.55),auto:true},exDrag=null,exCache={};
 function lcg(seed){var s=seed;return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296;};}
 function exGeom(){var dom=st.dom,T=trigOn(dom),key=dom+'|'+st.fn+'|'+(T?1:0);if(exCache[key])return exCache[key];var d=DOM[dom],dim=d.dim,f=fdef(dom,st.fn),g={mn:1e9,mx:-1e9};
   if(dim===2){var G=34,V=[],Q=[],i,j;
-    for(j=0;j<=G;j++)for(i=0;i<=G;i++){var a=i/G,b=j/G,x,y;if(dom==='square'){var ua=-1+2*a,vb=-1+2*b;x=T?sin1(ua):ua;y=T?sin1(vb):vb;}else{var ux=a*(1-b),uy=b;if(T){var lp=trigInv(dom,[ux,uy]);x=lp[0];y=lp[1];}else{x=ux;y=uy;}}
+    for(j=0;j<=G;j++)for(i=0;i<=G;i++){var a=i/G,b=j/G,x,y;if(dom==='disk'){var phd=Math.PI*(2*a-1);x=b*Math.cos(phd);y=b*Math.sin(phd);}else if(dom==='square'){var ua=-1+2*a,vb=-1+2*b;x=T?sin1(ua):ua;y=T?sin1(vb):vb;}else{var ux=a*(1-b),uy=b;if(T){var lp=trigInv(dom,[ux,uy]);x=lp[0];y=lp[1];}else{x=ux;y=uy;}}
       var v=f([x,y]);g.mn=Math.min(g.mn,v);g.mx=Math.max(g.mx,v);V.push([x,y,v]);}
     for(j=0;j<G;j++)for(i=0;i<G;i++){var i0=j*(G+1)+i;Q.push([i0,i0+1,i0+G+2,i0+G+1]);}
     g.V=V;g.Q=Q;}
@@ -5059,7 +5059,7 @@ function drawExampleCanvas(ex,r,cells){
     var pv=g.V.map(function(v){return P(v[0],v[1],v[2]);});
     var quads=g.Q.map(function(q){var z=(pv[q[0]].z+pv[q[1]].z+pv[q[2]].z+pv[q[3]].z)/4,v=(g.V[q[0]][2]+g.V[q[1]][2]+g.V[q[2]][2]+g.V[q[3]][2])/4;return {q:q,z:z,v:v};});
     quads.sort(function(a,b){return a.z-b.z;});
-    ectx.strokeStyle=edge;ectx.lineWidth=1.2;ectx.beginPath();d.verts.forEach(function(v,i){var q=P(v[0],v[1],null);if(i===0)ectx.moveTo(q.x,q.y);else ectx.lineTo(q.x,q.y);});ectx.closePath();ectx.stroke();
+    ectx.strokeStyle=edge;ectx.lineWidth=1.2;ectx.beginPath();(dom==='disk'?Array.apply(null,Array(97)).map(function(_,i){var an=Math.PI*(2*i/96-1);return [Math.cos(an),Math.sin(an)];}):d.verts).forEach(function(v,i){var q=P(v[0],v[1],null);if(i===0)ectx.moveTo(q.x,q.y);else ectx.lineTo(q.x,q.y);});ectx.closePath();ectx.stroke();
     quads.forEach(function(o){ectx.beginPath();o.q.forEach(function(ix,i){var p=pv[ix];if(i===0)ectx.moveTo(p.x,p.y);else ectx.lineTo(p.x,p.y);});ectx.closePath();ectx.fillStyle=col(o.v,.95);ectx.fill();ectx.strokeStyle=surf;ectx.lineWidth=.4;ectx.stroke();});
     drawCols(ectx,cells,r.pts.map(function(p){return f([p[0],p[1]]);}),P,.16,.07,ink);
     r.pts.forEach(function(p){var v=f([p[0],p[1]]),a=P(p[0],p[1],null),b=P(p[0],p[1],v);ectx.strokeStyle=ink;ectx.lineWidth=1;ectx.globalAlpha=.55;ectx.beginPath();ectx.moveTo(a.x,a.y);ectx.lineTo(b.x,b.y);ectx.stroke();ectx.globalAlpha=1;
