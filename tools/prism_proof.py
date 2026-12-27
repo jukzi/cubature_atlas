@@ -134,22 +134,29 @@ def check(n, Xq, Wq):
     X0 = [[arb(flint.fmpq(v.numerator, v.denominator)) for v in p] for p in Xq]
     W0 = [arb(flint.fmpq(v.numerator, v.denominator)) for v in Wq]
 
-    # residual of the stored numbers: F_k = sc_k (sum_p w_p raw_k(x_p) - [k == 0])
-    F = [arb(0)] * M
-    J0 = np.zeros((M, 4 * N))  # float Jacobian at the centre (for the choice of columns and for C)
-    for p in range(N):
-        val, gr = node_rows(n, idx, X0[p][0], X0[p][1], X0[p][2], True)
-        for k in range(M):
-            F[k] = F[k] + W0[p] * val[k]
-            gx, gy, gz = gr[k]
-            s = sc[k]
-            J0[k, 4 * p] = float(gx.mid()) * float(W0[p].mid()) * s
-            J0[k, 4 * p + 1] = float(gy.mid()) * float(W0[p].mid()) * s
-            J0[k, 4 * p + 2] = float(gz.mid()) * float(W0[p].mid()) * s
-            J0[k, 4 * p + 3] = float(val[k].mid()) * s
-    F[0] = F[0] - 1
-    F = [F[k] * sc[k] for k in range(M)]
-    fmax = max(float(abs(f.mid())) + float(f.rad()) for f in F)
+    Xc = [list(p) for p in X0]  # centre of the box (exact binary numbers, moved by the Newton steps below)
+    Wc = list(W0)
+
+    def residual_F(with_jacobian):
+        """F_k = sc_k (sum_p w_p raw_k(x_p) - [k == 0]) at the centre (balls with exact arguments); float Jacobian if wanted."""
+        F = [arb(0)] * M
+        J = np.zeros((M, 4 * N)) if with_jacobian else None
+        for p in range(N):
+            val, gr = node_rows(n, idx, Xc[p][0], Xc[p][1], Xc[p][2], with_jacobian)
+            wp = Wc[p]
+            for k in range(M):
+                F[k] = F[k] + wp * val[k]
+                if with_jacobian:
+                    gx, gy, gz = gr[k]
+                    s_ = sc[k] * float(wp.mid())
+                    J[k, 4 * p] = float(gx.mid()) * s_
+                    J[k, 4 * p + 1] = float(gy.mid()) * s_
+                    J[k, 4 * p + 2] = float(gz.mid()) * s_
+                    J[k, 4 * p + 3] = float(val[k].mid()) * sc[k]
+        F[0] = F[0] - 1
+        return [F[k] * sc[k] for k in range(M)], J
+
+    F, J0 = residual_F(True)
 
     cn = np.linalg.norm(J0, axis=0)
     cn[cn == 0] = 1.0
@@ -161,20 +168,40 @@ def check(n, Xq, Wq):
         Cm = np.linalg.inv(A0)
     except np.linalg.LinAlgError:
         return bad("singular Jacobian")
-    CF = [sum((arb(float(Cm[a, b])) * F[b] for b in range(M)), arb(0)) for a in range(M)] if M <= 400 else None
-    if CF is None:
-        CFm = arb_mat(M, 1, F)
-        CFm = arb_mat(M, M, [arb(float(v)) for v in Cm.ravel()]) * CFm
-        CF = [CFm[a, 0] for a in range(M)]
-    step = max(abs(float(c.mid())) + float(c.rad()) for c in CF)
     cols = {}
     for jj, col in enumerate(sel):
         cols[col] = jj
+    Cmat = arb_mat(M, M, [arb(float(v)) for v in Cm.ravel()])
+
+    def newton_vector(F):
+        CFm = Cmat * arb_mat(M, 1, F)
+        return [CFm[a, 0] for a in range(M)]
+
+    CF = newton_vector(F)
+    # Newton steps in ball arithmetic move the centre close to a solution, so that the box of the Krawczyk test can be tiny
+    for _ in range(4):
+        step = max(abs(float(c.mid())) + float(c.rad()) for c in CF)
+        if step < 1e-24:
+            break
+        for jj, col in enumerate(sel):
+            pq, c = divmod(col, 4)
+            if c == 3:
+                Wc[pq] = arb((Wc[pq] - CF[jj]).mid())
+            else:
+                Xc[pq][c] = arb((Xc[pq][c] - CF[jj]).mid())
+        F, _ = residual_F(False)
+        CF = newton_vector(F)
+    step = max(abs(float(c.mid())) + float(c.rad()) for c in CF)
+    dev = 0.0
+    for pq in range(N):
+        dev = max(dev, float(abs(Wc[pq] - W0[pq]).upper()))
+        for c in range(3):
+            dev = max(dev, float(abs(Xc[pq][c] - X0[pq][c]).upper()))
     last = None
     for factor in (4.0, 40.0, 4e3):
-        r = max(step * factor, 1e-16)
-        minw = min(float(w.mid()) for w in W0)
-        if r >= minw:
+        r = max(step * factor, 1e-40)
+        minw = min(float(w.mid()) for w in Wc)
+        if r + dev >= minw:
             return bad("box radius %.2e not smaller than the smallest weight" % r)
         rb = arb(r)
         Jm = [[arb(0)] * M for _ in range(M)]
@@ -182,8 +209,8 @@ def check(n, Xq, Wq):
             need = [c for c in range(4) if 4 * p + c in cols]
             if not need:
                 continue
-            xb = [X0[p][c] + arb(0, rb) for c in range(3)] if False else [flint.arb(X0[p][c].mid(), rb) for c in range(3)]
-            wb = flint.arb(W0[p].mid(), rb)
+            xb = [flint.arb(Xc[p][c].mid(), rb) for c in range(3)]
+            wb = flint.arb(Wc[p].mid(), rb)
             val, gr = node_rows(n, idx, xb[0], xb[1], xb[2], True)
             for k in range(M):
                 s = sc[k]
@@ -191,7 +218,6 @@ def check(n, Xq, Wq):
                     jj = cols[4 * p + c]
                     Jm[k][jj] = (wb * gr[k][c] * s) if c < 3 else (val[k] * s)
         Jmat = arb_mat(M, M, [e for row in Jm for e in row])
-        Cmat = arb_mat(M, M, [arb(float(v)) for v in Cm.ravel()])
         E = arb_mat.one(M) if hasattr(arb_mat, "one") else arb_mat(M, M, [arb(1) if a == b else arb(0) for a in range(M) for b in range(M)])
         E = E - Cmat * Jmat
         worst = 0.0
@@ -203,12 +229,15 @@ def check(n, Xq, Wq):
             lhs = abs(CF[a]) + rs * rb
             if not (lhs < rb):
                 ok = False
-                worst = max(worst, float((lhs / rb).mid()))
-                break
+                worst = max(worst, float((lhs / rb).upper()))
+                if os.environ.get("PRISM_PROOF_DEBUG"):
+                    print("row", a, "lhs/r mid %.3g rad %.3g" % (float((lhs / rb).mid()), float((lhs / rb).rad())), "factor", factor, flush=True)
+                else:
+                    break
         last = worst
         if ok:
-            dist = float(r) * (1.0 + 1e-12)
-            pos = minw > r
+            dist = (float(r) + dev) * (1.0 + 1e-12)
+            pos = minw > r + dev
             ex = dict(proved=True, mode="prism-orthogonal", dist=dist, pos=bool(pos), neg=False,
                       weights_proved="P" if pos else "?", equations=M, unknowns=4 * N, seconds=round(time.time() - t0, 1))
             return stored, ex
