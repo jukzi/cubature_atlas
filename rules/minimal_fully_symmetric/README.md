@@ -7,7 +7,7 @@
 | **Role** | `own` (atlas family shown as its own selectable type on the website) |
 | **Quality** | `PI` (positive weights, all nodes in the closed domain) |
 | **Symmetry** | `full` required and enforced by `tools/build_atlas.py` |
-| **Domains** | `triangle/`, `square/`, `tetra/`, `cube/`, `pyramid/` (`interval` is disallowed; use Gauss–Legendre) |
+| **Domains** | `triangle/`, `square/`, `tetra/`, `cube/`, `pyramid/`, `prism/`, `sphere/`, `ball/` (`interval` is disallowed; use Gauss–Legendre) |
 
 ## Goal
 
