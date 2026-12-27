@@ -3730,6 +3730,12 @@ def check_rule(path):
         out["stored"], out["exist"] = verify_disk.check(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
+    if dom in ("tesseract", "pentatope"):
+        # fully symmetric rules on the 4D domains have their own proof (tools/verify_4d.py)
+        import verify_4d
+        out["stored"], out["exist"] = verify_4d.check(dom, n, Xq, Wq)
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     if r.get("family") == "newton_cotes" and dom == "interval":
         out["stored"], out["exist"] = newton_cotes_proof(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)

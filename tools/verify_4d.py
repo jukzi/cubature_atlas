@@ -1,0 +1,568 @@
+"""Interval proof of fully symmetric cubature rules on the 4D domains tesseract ([-1, 1]^4) and pentatope (x_i >= 0, sum <= 1).
+
+Like the other proofs of the atlas it shows that an exact rule exists within a certified distance of the stored numbers and
+that its weights have the stored signs; where the nodes lie is checked numerically (exact rational margin, tolerance INSIDE_TOL).
+
+The stored rule must be invariant under the full group of the domain (hyperoctahedral group of order 384 on the tesseract, S5 of
+order 120 on the pentatope, acting on the barycentric coordinates lambda = (x_1, .., x_4, 1 - sum x)); the proof is a Krawczyk test
+in exact rational arithmetic (Python fractions, no rounding):
+  * Unknowns: weight w_k and the free parameters p_k of every orbit k.  The orbit of the parameter vector p_k is generated from a
+    template (tesseract: sorted absolute values, equal values and zeros as in the stored orbit; pentatope: the multiset of the five
+    barycentric coordinates with the multiplicities of the stored orbit, the last value follows from sum lambda = 1), so the
+    symmetric structure is kept exactly.  Every orbit point is an affine function of p_k.
+  * Equations: the rule is exact for every polynomial of the degree <= n iff it is exact for a basis of the invariant polynomials
+    of the group: on the tesseract the monomials x^a with sorted even exponents (sum a <= n), on the pentatope the products
+    e_2^a e_3^b e_4^c e_5^d with 2a + 3b + 4c + 5d <= n of the elementary symmetric polynomials of the five barycentric coordinates
+    (they generate the invariants, sum lambda = 1 is used).  The exact integrals are computed in rational arithmetic.
+  * If there are more unknowns than equations, the unknowns of an affine subspace through the stored rule are fixed (pivoted QR of
+    the float Jacobian chooses which ones), which gives a square system.
+  * Krawczyk: with an approximate inverse Y of the Jacobian J(c) at the centre c (rational numbers, equal to the stored values up to
+    the distance dev), the operator K(U) = c - Y f(c) + (I - Y J(U)) (U - c) maps the box U = c + [-rho, rho]^q into itself if
+    z + (A + Y L) rho <= rho componentwise, z = |Y f(c)|, A = |I - Y J(c)|, L bounds |J(u) - J(c)| over U.  L follows from bounds
+    of the first and second derivatives of the basis functions on the enlarged domain (Maclaurin bounds for the elementary
+    symmetric polynomials), no interval evaluation on boxes is needed.
+Result: an exact rule of the same structure (positive weights, same orbit structure) within the distance dist of the stored numbers
+and a bound of the residual of the stored numbers: for all monomials |x^a| <= 1 and the sum norm of the gradient is <= n on the
+domain, so the residual is at most (sum |dw| + n sum w |dx|_inf-sum) / volume; the largest deviation of node coordinates and weights
+from the proven rule is dist.
+"""
+import itertools
+import math
+from fractions import Fraction
+
+import numpy as np
+
+RES_TOL = 1e-11
+INSIDE_TOL = 1e-12
+INF = float("inf")
+CLASS_TOL = 1e-9
+VOLUME = {"tesseract": Fraction(16), "pentatope": Fraction(1, 24)}
+
+
+def up(x):
+    """Smallest float >= the fraction x."""
+    f = float(x)
+    if Fraction(f) < x:
+        f = float(np.nextafter(f, INF))
+    return f
+
+
+# ---------------------------------------------------------------- orbits
+
+
+def classes(values):
+    """Group the values sorted in descending order into classes of equal values: (list of class ids per value, class means)."""
+    ids, mean_items = [], []
+    for v in values:
+        if mean_items and abs(mean_items[-1][-1] - v) < CLASS_TOL:
+            mean_items[-1].append(v)
+        else:
+            mean_items.append([v])
+        ids.append(len(mean_items) - 1)
+    return ids, mean_items
+
+
+class Orbit:
+    """Points of one orbit as affine functions of the parameters: coordinate c of point t is const[t][c] + sum_j D[t][c][j] p_j."""
+
+    def __init__(self, dom, template, mult, nparam):
+        self.dom = dom
+        self.nparam = nparam
+        self.mult = mult
+        self.template = template
+        self.points = []          # list of (const tuple, D tuple of tuples)
+
+
+def tesseract_orbit(template, nparam):
+    """template: class id (>= 0) or -1 (zero) per coordinate, sorted by descending value."""
+    orb = Orbit("tesseract", template, None, nparam)
+    seen = set()
+    for perm in set(itertools.permutations(template)):
+        nz = [c for c in range(4) if perm[c] >= 0]
+        for signs in itertools.product((1, -1), repeat=len(nz)):
+            sg = [0] * 4
+            for c, s in zip(nz, signs):
+                sg[c] = s
+            key = (perm, tuple(sg))
+            if key in seen:
+                continue
+            seen.add(key)
+            const = tuple(Fraction(0) for _ in range(4))
+            D = tuple(tuple(Fraction(sg[c]) if perm[c] == j else Fraction(0) for j in range(nparam)) for c in range(4))
+            orb.points.append((const, D))
+    return orb
+
+
+def pentatope_orbit(mult):
+    """mult: multiplicities of the classes (descending values); free parameters: the values of all classes but the last."""
+    k = len(mult)
+    nparam = k - 1
+    template = [i for i, m in enumerate(mult) for _ in range(m)]
+    orb = Orbit("pentatope", tuple(template), mult, nparam)
+    for perm in sorted(set(itertools.permutations(template))):
+        const, D = [], []
+        for c in range(5):
+            i = perm[c]
+            if i < k - 1:
+                const.append(Fraction(0))
+                D.append(tuple(Fraction(1) if j == i else Fraction(0) for j in range(nparam)))
+            else:
+                const.append(Fraction(1, mult[-1]))
+                D.append(tuple(Fraction(-mult[j], mult[-1]) for j in range(nparam)))
+        orb.points.append((tuple(const), tuple(D)))
+    return orb
+
+
+def detect_orbits(dom, X, W, Xq):
+    """Orbits of the stored rule: list of (Orbit, parameter centre, weight centre, [(stored point index, generated point index)]).
+    Returns None with a reason if the rule is not invariant under the full group."""
+    n = len(W)
+    if dom == "tesseract":
+        keyvals = np.sort(np.abs(X), axis=1)[:, ::-1]
+    else:
+        lam = np.hstack([X, 1.0 - X.sum(1, keepdims=True)])
+        keyvals = np.sort(lam, axis=1)[:, ::-1]
+    order = np.lexsort(np.round(keyvals, 7).T[::-1])
+    groups, cur = [], [order[0]]
+    for a, b in zip(order[:-1], order[1:]):
+        if np.abs(keyvals[a] - keyvals[b]).max() < CLASS_TOL:
+            cur.append(b)
+        else:
+            groups.append(cur)
+            cur = [b]
+    groups.append(cur)
+    out = []
+    for g in groups:
+        rep = keyvals[g].mean(axis=0)
+        if dom == "tesseract":
+            ids, items = classes([v if v >= CLASS_TOL else 0.0 for v in rep])
+            zero = [i for i, items_i in enumerate(items) if items_i[0] == 0.0]
+            cid, nxt = {}, 0
+            for i in range(len(items)):
+                if i in zero:
+                    cid[i] = -1
+                else:
+                    cid[i] = nxt
+                    nxt += 1
+            template = tuple(cid[i] for i in ids)
+            orb = tesseract_orbit(template, nxt)
+        else:
+            ids, items = classes(list(rep))
+            mult = tuple(len(it) for it in items)
+            orb = pentatope_orbit(mult)
+        if len(orb.points) != len(g) or np.ptp(W[g]) > 1e-9 * max(1.0, abs(W[g]).max()):
+            return None, "orbit of %d points with pattern %s has %d stored points or unequal weights" % (len(orb.points), orb.template, len(g))
+        # exact centre: class means of the stored values (Fractions)
+        sub = [Xq[i] for i in g]
+        if dom == "tesseract":
+            vals = []
+            nclass = max(orb.template) + 1 if max(orb.template) >= 0 else 0
+            acc = [[] for _ in range(nclass)]
+            for p in sub:
+                srt = sorted((abs(v) for v in p), reverse=True)
+                for c, cl_id in enumerate(orb.template):
+                    if cl_id >= 0:
+                        acc[cl_id].append(srt[c])
+            vals = [sum(a) / len(a) for a in acc]
+        else:
+            lam_sub = [tuple(p) + (1 - sum(p),) for p in sub]
+            acc = [[] for _ in orb.mult]
+            for p in lam_sub:
+                srt = sorted(p, reverse=True)
+                pos = 0
+                for i, m in enumerate(orb.mult):
+                    acc[i].extend(srt[pos:pos + m])
+                    pos += m
+            vals = [sum(a) / len(a) for a in acc[:-1]]
+        w0 = sum(Fraction(float(w)) for w in W[g]) / len(g)
+        out.append((orb, vals, w0, g))
+    return out, None
+
+
+def point_coords(orb, t, p):
+    const, D = orb.points[t]
+    return [const[c] + sum(D[c][j] * p[j] for j in range(orb.nparam)) for c in range(len(const))]
+
+
+# ---------------------------------------------------------------- bases
+
+
+class Tesseract:
+    dim = 4
+    ncoord = 4
+
+    def __init__(self, n):
+        self.n = n
+        self.exps = [a for a in itertools.product(range(0, n + 1, 2), repeat=4) if sum(a) <= n and list(a) == sorted(a, reverse=True)]
+        self.integrals = []
+        for a in self.exps:
+            v = Fraction(1)
+            for e in a:
+                v *= Fraction(2, e + 1)
+            self.integrals.append(v)
+
+    def value_grad(self, x):
+        """Values of the basis functions and their gradients (lists per function) at the point x (Fractions)."""
+        pw = [[Fraction(1)] for _ in range(4)]
+        for c in range(4):
+            for _ in range(self.n):
+                pw[c].append(pw[c][-1] * x[c])
+        vals, grads = [], []
+        for a in self.exps:
+            f = [pw[c][a[c]] for c in range(4)]
+            v = f[0] * f[1] * f[2] * f[3]
+            g = []
+            for c in range(4):
+                if a[c] == 0:
+                    g.append(Fraction(0))
+                else:
+                    t = a[c] * pw[c][a[c] - 1]
+                    for c2 in range(4):
+                        if c2 != c:
+                            t *= f[c2]
+                    g.append(t)
+            vals.append(v)
+            grads.append(g)
+        return vals, grads
+
+    def bounds(self, sup):
+        """Upper bounds over the points with |x_c| <= sup (a Fraction >= 1) of the sum norm of the gradient and of the sum of
+        the absolute second derivatives, per basis function."""
+        g1, h = [], []
+        for a in self.exps:
+            d = sum(a)
+            g1.append(d * sup ** max(d - 1, 0))
+            h.append(d * d * sup ** max(d - 2, 0))
+        return g1, h
+
+
+def elementary(k, vals):
+    """Elementary symmetric polynomial e_k of the list vals."""
+    e = [Fraction(1)] + [Fraction(0)] * k
+    for v in vals:
+        for i in range(k, 0, -1):
+            e[i] += e[i - 1] * v
+    return e
+
+
+class Pentatope:
+    dim = 4
+    ncoord = 5
+    GEN = (2, 3, 4, 5)
+
+    def __init__(self, n):
+        self.n = n
+        self.exps = [t for t in itertools.product(range(n // 2 + 1), range(n // 3 + 1), range(n // 4 + 1), range(n // 5 + 1))
+                     if 2 * t[0] + 3 * t[1] + 4 * t[2] + 5 * t[3] <= n]
+        self.integrals = self._integrals()
+
+    def _integrals(self):
+        e = {k: {} for k in self.GEN}
+        for k in self.GEN:
+            for s in itertools.combinations(range(5), k):
+                e[k][tuple(1 if c in s else 0 for c in range(5))] = 1
+        polys = {(0, 0, 0, 0): {(0, 0, 0, 0, 0): 1}}
+        fact = [math.factorial(i) for i in range(self.n + 6)]
+
+        def poly(t):
+            if t in polys:
+                return polys[t]
+            i = next(i for i in range(4) if t[i] > 0)
+            prev = list(t)
+            prev[i] -= 1
+            base = poly(tuple(prev))
+            res = {}
+            for ex, c in base.items():
+                for ex2, c2 in e[self.GEN[i]].items():
+                    key = tuple(a + b for a, b in zip(ex, ex2))
+                    res[key] = res.get(key, 0) + c * c2
+            polys[t] = res
+            return res
+
+        out = []
+        for t in self.exps:
+            total = Fraction(0)
+            for ex, c in poly(t).items():
+                num = 1
+                for a in ex:
+                    num *= fact[a]
+                total += Fraction(c * num, fact[sum(ex) + 4])
+            out.append(total)
+        return out
+
+    def value_grad(self, lam):
+        e = elementary(5, lam)                       # e[0..5]
+        de = []                                      # de[c][k] = e_{k-1}(lam without c)
+        for c in range(5):
+            rest = elementary(4, [lam[i] for i in range(5) if i != c])
+            de.append(rest)
+        ek = {k: e[k] for k in self.GEN}
+        pw = {k: [Fraction(1)] for k in self.GEN}
+        for k in self.GEN:
+            for _ in range(self.n // k):
+                pw[k].append(pw[k][-1] * ek[k])
+        vals, grads = [], []
+        for t in self.exps:
+            fac = [pw[self.GEN[i]][t[i]] for i in range(4)]
+            v = fac[0] * fac[1] * fac[2] * fac[3]
+            g = []
+            for c in range(5):
+                s = Fraction(0)
+                for i in range(4):
+                    if t[i] == 0:
+                        continue
+                    k = self.GEN[i]
+                    term = t[i] * pw[k][t[i] - 1] * de[c][k - 1]
+                    for i2 in range(4):
+                        if i2 != i:
+                            term *= fac[i2]
+                    s += term
+                g.append(s)
+            vals.append(v)
+            grads.append(g)
+        return vals, grads
+
+    def bounds(self, sup):
+        """sup = bound of the sum |lambda_c| over the points (a Fraction >= 1)."""
+        S = sup
+        E = {k: Fraction(math.comb(5, k)) * (S / 5) ** k for k in self.GEN}
+        D = {k: Fraction(math.comb(4, k - 1)) * (S / 4) ** (k - 1) for k in self.GEN}
+        F = {k: (Fraction(math.comb(3, k - 2)) * (S / 3) ** (k - 2) if k >= 2 else Fraction(0)) for k in self.GEN}
+        g1, h = [], []
+        for t in self.exps:
+            n = dict(zip(self.GEN, t))
+
+            def prod(skip=()):
+                r = Fraction(1)
+                for k in self.GEN:
+                    r *= E[k] ** (n[k] - sum(1 for s in skip if s == k))
+                return r
+
+            def pr(skip):
+                r = Fraction(1)
+                for k in self.GEN:
+                    ex = n[k] - sum(1 for s in skip if s == k)
+                    if ex < 0:
+                        return Fraction(0)
+                    r *= E[k] ** ex
+                return r
+
+            first = Fraction(0)
+            for k in self.GEN:
+                if n[k]:
+                    first += n[k] * D[k] * pr((k,))
+            second = Fraction(0)
+            for k in self.GEN:
+                if n[k]:
+                    second += n[k] * F[k] * pr((k,))
+                    if n[k] > 1:
+                        second += n[k] * (n[k] - 1) * D[k] * D[k] * pr((k, k))
+                for l in self.GEN:
+                    if l != k and n[k] and n[l]:
+                        second += n[k] * n[l] * D[k] * D[l] * pr((k, l))
+            g1.append(5 * first)
+            h.append(25 * second)
+        return g1, h
+
+
+# ---------------------------------------------------------------- the proof
+
+
+def prove(dom, n, X, W, Xq, Wq):
+    basis = Tesseract(n) if dom == "tesseract" else Pentatope(n)
+    M = len(basis.exps)
+    orbits, why = detect_orbits(dom, X, W, Xq)
+    if orbits is None:
+        return dict(proved=False, mode="orbit-krawczyk", reason=why)
+    # unknown vector u = (w_k, p_k...) of all orbits
+    unknowns = []
+    for k, (orb, vals, w0, g) in enumerate(orbits):
+        unknowns.append(("w", k, 0))
+        for j in range(orb.nparam):
+            unknowns.append(("p", k, j))
+    q = len(unknowns)
+    centre = []
+    for k, (orb, vals, w0, g) in enumerate(orbits):
+        centre.append(w0)
+        centre.extend(vals)
+    # values at the centre
+    S = []          # S[k][m] = sum over points of B_m
+    T = []          # T[k][m][j] = derivative of that sum with respect to p_j
+    for k, (orb, vals, w0, g) in enumerate(orbits):
+        Sk = [Fraction(0)] * M
+        Tk = [[Fraction(0)] * orb.nparam for _ in range(M)]
+        for t in range(len(orb.points)):
+            x = point_coords(orb, t, vals)
+            bv, bg = basis.value_grad(x)
+            D = orb.points[t][1]
+            for m in range(M):
+                Sk[m] += bv[m]
+                for j in range(orb.nparam):
+                    d = Fraction(0)
+                    for c in range(basis.ncoord):
+                        if D[c][j]:
+                            d += bg[m][c] * D[c][j]
+                    Tk[m][j] += d
+        S.append(Sk)
+        T.append(Tk)
+    f = [-basis.integrals[m] for m in range(M)]
+    Jc = [[Fraction(0)] * q for _ in range(M)]
+    col = 0
+    for k, (orb, vals, w0, g) in enumerate(orbits):
+        for m in range(M):
+            f[m] += w0 * S[k][m]
+            Jc[m][col] = S[k][m]
+            for j in range(orb.nparam):
+                Jc[m][col + 1 + j] = w0 * T[k][m][j]
+        col += 1 + orb.nparam
+    # choose M unknowns when there are more
+    Jf = np.array([[float(v) for v in row] for row in Jc])
+    if q < M:
+        return dict(proved=False, mode="orbit-krawczyk", reason="more equations (%d) than unknowns (%d)" % (M, q), equations=M, unknowns=q)
+    scale = np.abs(Jf).max(axis=0)
+    scale[scale == 0] = 1.0
+    from scipy.linalg import qr
+    if q > M:
+        _, _, piv = qr((Jf / scale).T, pivoting=True)
+        free = sorted(int(i) for i in piv[:M])
+    else:
+        free = list(range(q))
+    Js = [[Jc[m][i] for i in free] for m in range(M)]
+    Jsf = np.array([[float(v) for v in row] for row in Js])
+    rs = np.abs(Jsf).max(axis=1)
+    rs[rs == 0] = 1.0
+    cs = np.abs(Jsf / rs[:, None]).max(axis=0)
+    cs[cs == 0] = 1.0
+    Jn = Jsf / rs[:, None] / cs[None, :]
+    if np.linalg.cond(Jn) > 1e13:
+        return dict(proved=False, mode="orbit-krawczyk", reason="Jacobian is numerically singular (condition %.1e)" % np.linalg.cond(Jn),
+                    equations=M, unknowns=q)
+    # J = Dr Jn Dc, so J^-1 = Dc^-1 Jn^-1 Dr^-1
+    Y = (np.linalg.inv(Jn) / cs[:, None]) / rs[None, :]
+    Yq = [[Fraction(float(v)) for v in row] for row in Y]
+    # z = |Y f|, A = |I - Y J|
+    z = [abs(sum(Yq[i][m] * f[m] for m in range(M))) for i in range(M)]
+    A = [[abs((1 if i == j else 0) - sum(Yq[i][m] * Js[m][j] for m in range(M))) for j in range(M)] for i in range(M)]
+    a = max(sum(row) for row in A)
+    if a >= Fraction(1, 2):
+        return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e is not small" % float(a), equations=M, unknowns=q)
+    zmax = max(z)
+    rho = 2 * zmax / (1 - a) + Fraction(1, 10 ** 60)
+    # variation of the Jacobian over the box
+    owner = [u[1] for u in unknowns]
+    kap = Fraction(5)                      # displacement of a coordinate <= kap rho
+    for _ in range(6):
+        if dom == "tesseract":
+            sup = max([abs(v) for (orb, vals, w0, g) in orbits for v in vals] + [Fraction(1)]) + kap * rho
+        else:
+            sup = 1 + 10 * kap * rho + max(Fraction(0), max(sum(abs(c) for c in point_coords(orb, 0, vals)) for (orb, vals, w0, g) in orbits) - 1)
+        g1, h = basis.bounds(sup)
+        L = [[Fraction(0)] * M for _ in range(M)]
+        for r, i in enumerate(free):
+            kind, k, j = unknowns[i]
+            orb, vals, w0, g = orbits[k]
+            Nk = len(orb.points)
+            dmax = Fraction(1) if kind == "w" else max(abs(orb.points[t][1][c][j]) for t in range(len(orb.points)) for c in range(basis.ncoord))
+            for m in range(M):
+                if kind == "w":
+                    L[m][r] = Nk * g1[m] * kap * rho
+                else:
+                    L[m][r] = rho * Nk * g1[m] * dmax + (w0 + rho) * Nk * h[m] * dmax * kap * rho
+        Ysum = [[abs(Yq[i][m]) for m in range(M)] for i in range(M)]
+        need = []
+        for i in range(M):
+            s = z[i]
+            for jj in range(M):
+                s += (A[i][jj] + sum(Ysum[i][m] * L[m][jj] for m in range(M))) * rho
+            need.append(s)
+        if max(need) <= rho:
+            break
+        rho = rho * 2
+    else:
+        return dict(proved=False, mode="orbit-krawczyk", reason="the Krawczyk operator does not map the box into itself", equations=M, unknowns=q)
+    # weights positive over the box
+    wmin = min(w0 for (orb, vals, w0, g) in orbits) - rho
+    pos = bool(wmin > 0)
+    neg = any(w0 + rho < 0 for (orb, vals, w0, g) in orbits)
+    # distance between the stored numbers and the proven rule: box + deviation of the stored values from the centre
+    dev = Fraction(0)
+    for (orb, vals, w0, g) in orbits:
+        stored = {}
+        for i in g:
+            key = tuple(round(float(v), 6) for v in (Xq[i] if dom == "tesseract" else Xq[i]))
+            stored[key] = i
+        for t in range(len(orb.points)):
+            x = point_coords(orb, t, vals)
+            if dom == "pentatope":
+                x = x[:4]
+            key = tuple(round(float(v), 6) for v in x)
+            i = stored.get(key)
+            if i is None:
+                # rounding to six digits can separate two values: look for the nearest stored point
+                i = min(g, key=lambda s: max(abs(float(Xq[s][c]) - float(x[c])) for c in range(4)))
+            dev = max(dev, *(abs(Xq[i][c] - x[c]) for c in range(4)), abs(Wq[i] - w0))
+    dist = kap * rho + dev
+    wsum_stored = sum(abs(w) for w in Wq)
+    return dict(proved=True, mode="orbit-krawczyk", dist=up(dist), pos=pos, neg=neg, equations=M, unknowns=q, orbits=len(orbits),
+                dev=up(dev), box=up(rho), wsum=wsum_stored, dist_exact=dist)
+
+
+def stored_residual(dom, n, Xq, Wq):
+    """Largest |sum w x^a - integral of x^a| / volume over all monomials of the degree <= n (the numbers are decimals taken
+    exactly; integer arithmetic on the common denominator 10^digits, a Fraction as result)."""
+    scale = 1
+    for v in list(Wq) + [c for p in Xq for c in p]:
+        scale = scale * v.denominator // math.gcd(scale, v.denominator)
+    xi = np.array([[int(c * scale) for c in p] for p in Xq], dtype=object)
+    wi = np.array([int(w * scale) for w in Wq], dtype=object)
+    powers = [[np.array([1] * len(wi), dtype=object)] for _ in range(4)]
+    for c in range(4):
+        for _ in range(n):
+            powers[c].append(powers[c][-1] * xi[:, c])
+    fact = [math.factorial(i) for i in range(n + 6)]
+    worst = Fraction(0)
+    for a1 in range(n + 1):
+        t1 = wi * powers[0][a1]
+        for a2 in range(n - a1 + 1):
+            t2 = t1 * powers[1][a2]
+            for a3 in range(n - a1 - a2 + 1):
+                t3 = t2 * powers[2][a3]
+                for a4 in range(n - a1 - a2 - a3 + 1):
+                    total = int((t3 * powers[3][a4]).sum())
+                    a = (a1, a2, a3, a4)
+                    got = Fraction(total, scale ** (1 + sum(a)))
+                    if dom == "tesseract":
+                        exact = Fraction(1)
+                        for e in a:
+                            exact *= 0 if e % 2 else Fraction(2, e + 1)
+                    else:
+                        exact = Fraction(fact[a1] * fact[a2] * fact[a3] * fact[a4], fact[sum(a) + 4])
+                    d = abs(got - exact)
+                    if d > worst:
+                        worst = d
+    return worst / VOLUME[dom]
+
+
+def check(dom, n, Xq, Wq):
+    """(stored, exist) of a 4D rule from exact decimals Xq (nodes, 4 coordinates) and Wq (weights)."""
+    X = np.array([[float(v) for v in p] for p in Xq])
+    W = np.array([float(v) for v in Wq])
+    if dom == "tesseract":
+        marg = min(1 - abs(v) for p in Xq for v in p)
+    else:
+        marg = min(min(min(p), 1 - sum(p)) for p in Xq)
+    minw = min(Wq)
+    quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
+    base = dict(margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
+    try:
+        ex = prove(dom, n, X, W, Xq, Wq)
+    except (ArithmeticError, ValueError) as e:
+        ex = dict(proved=False, mode="orbit-krawczyk", reason=str(e))
+    if not ex.get("proved"):
+        return dict(res_bound=INF, res_ok=False, **base), ex
+    ex.pop("dist_exact")
+    ex.pop("wsum")
+    res = stored_residual(dom, n, Xq, Wq)
+    stored = dict(res_bound=up(res), res_ok=bool(res <= Fraction(RES_TOL)), **base)
+    ex["quality_proved"] = ("P" if ex["pos"] else ("N" if ex["neg"] else "?")) + ("I" if marg >= -INSIDE_TOL else "O")
+    return stored, ex
