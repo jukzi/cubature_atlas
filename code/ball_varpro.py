@@ -116,12 +116,38 @@ def spiral_start(deg, factor):
     return np.vstack(X)
 
 
+def grid_start(deg, factor):
+    """grid in the angle coordinates u = lon/pi in [0, 1) (one of each antipodal pair), v = lat/(pi/2), w = 2r - 1"""
+    Z = math.ceil(math.comb(deg + 3, 3) / 4)
+    pairs = factor * Z / 2
+    best = None
+    for nu in range(2, 30):
+        for nv in range(2, 40):
+            for nw in range(2, 40):
+                c = nu * nv * nw
+                err = abs(c - pairs) / pairs + 0.02 * (abs(nv - 2 * nu) + abs(nw - 2 * nu))
+                if best is None or err < best[0]:
+                    best = (err, nu, nv, nw)
+    _, nu, nv, nw = best
+    X = []
+    for i in range(nu):
+        for j in range(nv):
+            for k in range(nw):
+                u = (i + 0.5) / nu
+                v = -1 + 2 * (j + 0.5) / nv
+                w = -1 + 2 * (k + 0.5) / nw
+                lo, la, r = u * math.pi, v * math.pi / 2, (w + 1) / 2
+                X.append([r * math.cos(la) * math.cos(lo), r * math.cos(la) * math.sin(lo), r * math.sin(la)])
+    return np.array(X)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--degree", type=int, required=True)
     ap.add_argument("--s3", type=float, default=1.15)
     ap.add_argument("--out", required=True)
     ap.add_argument("--spiral", type=float, default=0, help="start: Fibonacci spirals on Gauss-Jacobi shells, factor times Z nodes")
+    ap.add_argument("--grid", type=float, default=0, help="start: grid in angle coordinates, factor times Z nodes")
     ap.add_argument("--chunk", type=float, default=0.05)
     ap.add_argument("--target", type=int, default=0)
     ap.add_argument("--start-iters", dest="start_iters", type=int, default=3000)
@@ -130,7 +156,7 @@ def main():
     deg = a.degree
     sysm = bc.System(deg - 1 if deg % 2 else deg)
     vp = VP(sysm)
-    X = spiral_start(deg, a.spiral) if a.spiral else bc.s3_start(deg, a.s3)[0]
+    X = grid_start(deg, a.grid) if a.grid else spiral_start(deg, a.spiral) if a.spiral else bc.s3_start(deg, a.s3)[0]
     t0 = time.time()
     log = lambda it, f, lam, wm: print("it %d res %.2e lam %.1e wmin %.2e t=%.0fs" % (it, math.sqrt(f), lam, wm, time.time() - t0), flush=True)
     X, w, f = lm(vp, X, a.start_iters, log)
