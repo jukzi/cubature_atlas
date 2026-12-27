@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Unrestricted independent node radial-density warm reduction from the fitted TW25 ring rule; full normalized Zernike basis, analytic density and normalization derivatives, 1 accepted deletion stages; Fitted full angular rings, radii from warm remove one angular node on ring 0; prescribed weights proportional to actual radius; angular counts [55, 57, 56, 55, 53, 51, 48, 46, 43, 39, 35, 31, 27, 26, 26, 26, 26, 26].",
  "nodes": [
   [0.10534933627908297, -0.000419784309558635, 0.0008910535319499539],
