@@ -11,7 +11,7 @@
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-46 RECURSIVE face nodes (the stored triangle rule of the repository) and interior orbits from a deterministic BCC lattice start in angle coordinates (tangent space at the centroid of S^3, Td invariant, 1.7 times the moment equations as unknowns), variable projection with a weight floor of 0.01 times the mean weight, then Levenberg-Marquardt; no orbit elimination (option --tetra-lattice of code/sbp_collocated.py); identical node set to the SBR rule of the same id (its faces are rules of the family itself)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py tetra --degree 45 --facet recursive --seed 0 --starts 24 --tetra-lattice 1.7 --weight-floor 0.01 --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 8.326672684688674e-16,
  "nodes": [
   [0.0, 0.0, 0.0, 4.978955747438612e-09],
