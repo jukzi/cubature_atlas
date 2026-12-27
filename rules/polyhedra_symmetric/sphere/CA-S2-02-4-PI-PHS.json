@@ -1,0 +1,23 @@
+{
+ "id": "CA-S2-02-4-PI-PHS",
+ "family": "polyhedra_symmetric",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proven",
+ "symmetry": "demi",
+ "author": "McLaren",
+ "reference": 63,
+ "source": "A. D. McLaren, Optimal numerical integration on a sphere, Math. Comp. 17 (1963), 361–383, Table 2; https://doi.org/10.1090/S0025-5718-1963-0159418-2",
+ "method": "tetrahedron; McLaren Table 2. Normalized polyhedral vertices and aligned dual face/edge centres or stated signed-permutation orbit, per-node relative weights [1] scaled by 4 pi over their multiplicity-weighted sum. Exact formulas evaluated in binary64, no fit; source terms apply.",
+ "numerical_check": {"monomial_max_normalized": 1.2722218725854067e-15, "harmonic_max_normalized": 3.533949646070574e-17, "next_degree_harmonic_max_normalized": 0.3933623932844291},
+ "nodes": [
+  [-0.5773502691896258, -0.5773502691896258, 0.5773502691896258, 3.141592653589793],
+  [-0.5773502691896258, 0.5773502691896258, -0.5773502691896258, 3.141592653589793],
+  [0.5773502691896258, -0.5773502691896258, -0.5773502691896258, 3.141592653589793],
+  [0.5773502691896258, 0.5773502691896258, 0.5773502691896258, 3.141592653589793]
+ ]
+}
