@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-13-37-PI-RR",
+ "file": "rules/rabinowitz_richter_1969/disk/CA-B2-13-37-PI-RR.json",
+ "domain": "disk",
+ "degree": 13,
+ "points": 37,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "82bfd4677de2d433",
+ "stored": {
+  "res_bound": 6.516732149809047e-14,
+  "res_ok": true,
+  "margin_exact": 0.029446658879853094,
+  "minw_exact": 0.0316618826416774,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.7632411680352684e-15,
+  "mode": "d4",
+  "equations": 16,
+  "unknowns": 17,
+  "dist": 4.299187893624627e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

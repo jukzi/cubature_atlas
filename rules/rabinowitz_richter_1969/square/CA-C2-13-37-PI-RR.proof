@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-13-37-PI-RR",
+ "file": "rules/rabinowitz_richter_1969/square/CA-C2-13-37-PI-RR.json",
+ "domain": "square",
+ "degree": 13,
+ "points": 37,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "f79e588a2fbab139",
+ "stored": {
+  "res_bound": 4.617563743414075e-15,
+  "res_ok": true,
+  "margin_exact": 0.0090109636995412,
+  "minw_exact": 0.0331100668669073,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.236052789772795e-17,
+  "kratio": 0.666666666668214,
+  "mode": "sym8",
+  "equations": 16,
+  "unknowns": 17,
+  "dist": 1.6217110734087294e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
