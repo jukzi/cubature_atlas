@@ -53,3 +53,10 @@ In the angle space theta = arccos x the PI rules near Z lie near a checkerboard 
 - Xiao–Gimbutas (2010), counts of the paper without node data: 18@9, 27@11, 35@13, 45@15, 71@19. The published code gives fewer nodes (17, 24, 33, 44, 68; current tables 17, 24, 33, 43, 67), stored in the family `xiao_gimbutas_2010`.
 - Festa–Sommariva 52@16, 78@20, 93@22, 132@27, 153@29 and Omelyan–Solovyan 44@15, 56@17, 68@19, 81@21 have node data. The degree-23 rule of Omelyan–Solovyan has a negative weight; in their Table 5 the printed weight of (0, 0) is that of the central node.
 - Never use a search result of the atlas as a literature rule. Importer: `code/import_burkardt_rules.py`.
+
+### Degree 95, repeated nodes
+
+Combine four coincident pairs in CA-C2-95-1896-PI-MSYM with
+`code/merge_duplicate_nodes.py` before ranking orbits. Six elimination
+steps with all moves, eight tries and two homotopy steps reached 1736
+distinct nodes from 1892 in about 122 seconds. Strict verification passed.
