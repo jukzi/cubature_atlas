@@ -9,7 +9,7 @@
  "symmetry": "central",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Close-pair repulsion and moment correction. Antipodal pair removal and damped Newton steps on even Legendre moments. Close-pair repulsion and moment correction. Antipodal pair removal and damped Newton steps on even Legendre moments. Close-pair repulsion and moment correction. Antipodal pair removal and damped Newton steps on even Legendre moments. null-space repulsion of close nodes from a rule of this family, equal weights, Levenberg-Marquardt on the orthonormal moment equations, equal weights, deterministic Halton start, N raised until convergence",
  "reproduce": {"script": "code/cube_equal_reduce.py", "seed": 0, "command": "python code/equal_weights_spread3d.py cube CA-C3-20-3435-PI-EQW.json && OPENBLAS_NUM_THREADS=1 python code/cube_equal_reduce.py rules/equal_weights/cube/CA-C3-20-3435-PI-EQW.json --batch 16 --out /tmp/ceq && OPENBLAS_NUM_THREADS=1 python code/cube_equal_reduce.py /tmp/ceq/CA-C3-21-3347-PI-EQW.json --spread 0.007 --out /tmp/sep && OPENBLAS_NUM_THREADS=1 python code/cube_equal_reduce.py /tmp/sep/CA-C3-21-3347-PI-EQW.json --batch 1 --out /tmp/lastcube && OPENBLAS_NUM_THREADS=1 python code/cube_equal_reduce.py /tmp/lastcube/CA-C3-21-3319-PI-EQW.json --spread 0.008 --out /tmp/lastsep && OPENBLAS_NUM_THREADS=1 python code/cube_equal_reduce.py /tmp/lastsep/CA-C3-21-3319-PI-EQW.json --batch 8 --out /tmp/lastcheck && OPENBLAS_NUM_THREADS=1 python code/cube_equal_reduce.py /tmp/lastcheck/CA-C3-21-3291-PI-EQW.json --spread 0.008 --out /tmp/decided"},
  "nodes": [
