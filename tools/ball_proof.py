@@ -581,5 +581,10 @@ def check(n, Xq, Wq):
             ico = ball_ico_proof(n, Xq, Wq)
             if ico is not None:
                 return stored, ico
-        return stored, exist
+    if not exist.get("proved"):
+        # Exact antipodal pairs allow a well-conditioned Cartesian orthogonal
+        # system even for non-product rules larger than the generic FX limit.
+        import ball_cartesian_proof
+        if ball_cartesian_proof.exact_pairs(Xq, Wq) is not None:
+            return ball_cartesian_proof.prove(n, Xq, Wq)
     return stored, exist
