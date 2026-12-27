@@ -41,14 +41,17 @@ for(const lang of ['en','de','ru','zh']){
   LANG=lang;T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
   renderIdeas(false);
   const items=els['#ideas-toc'].children[0].children;
-  assert.equal(items.length,2);
+  assert.equal(items.length,3);
   assert.equal(items[0].children[0].textContent,T.ideaMain1);
   assert.deepStrictEqual(items[0].children[1].children.map(a=>a.href),['#idea-disk1']);
   assert.equal(items[1].children[0].textContent,T.ideaMain2);
   assert.deepStrictEqual(items[1].children[1].children.map(a=>a.href),['#idea-disk2','#idea-disk3']);
+  assert.equal(items[2].children[0].textContent,T.ideaMain4);
+  assert.deepStrictEqual(items[2].children[1].children.map(a=>a.href),['#idea-disk4']);
+  assert.equal(T.idea_disk4_h,T.idea_tri6_h);
   const cards=els['#ideas-cards'].children;
-  assert.equal(cards.length,3);
-  for(const [i,key] of ['disk1','disk2','disk3'].entries()){
+  assert.equal(cards.length,4);
+  for(const [i,key] of ['disk1','disk2','disk3','disk4'].entries()){
     assert.equal(cards[i].id,'idea-'+key);
     assert.equal(cards[i].children[0].textContent,T['idea_'+key+'_h']);
     assert.equal(cards[i].children[1].innerHTML,T['idea_'+key]);
@@ -67,8 +70,11 @@ for(const lang of ['en','de','ru','zh']){
     zh:'最终的 462 节点 PI 规则随后通过了严格的区间证明'
   };
   assert.ok(cards[2].children[1].innerHTML.includes(proofStatus[lang]),lang+' missing proved result');
+  for(const s of ['(ih<sub>x</sub>, jh<sub>y</sub>)','(i + 1/2)h<sub>x</sub>','R = √(X<sup>2</sup> + Y<sup>2</sup>) &lt; 1',
+                  '465','463','461','459','462','231 → 229 → 225'])
+    assert.ok(T.idea_disk4.includes(s),lang+' missing '+s);
   if(lang!=='en'){
-    for(const k of ['idea_disk1_h','idea_disk1','trigTagDisk','idea_disk2_h','idea_disk2','idea_disk3_h','idea_disk3']){
+    for(const k of ['idea_disk1_h','idea_disk1','trigTagDisk','idea_disk2_h','idea_disk2','idea_disk3_h','idea_disk3','idea_disk4_h','idea_disk4']){
       const hash=crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16);
       assert.equal(T._source[k],hash,lang+' stale '+k);
     }

@@ -2790,7 +2790,7 @@ var ID_SECTIONS={
   pyramid:[['pyramid',1]],
   sphere:[],
   ball:[],
-  disk:[['disk1',1,null],['disk2',2,null],['disk3',2,null]],
+  disk:[['disk1',1,null],['disk2',2,null],['disk3',2,null],['disk4',4,null]],
   cube:[['cube1',1,function(){return idFigLattice('cube');}],['cube2',2,function(){return {nodes:[idLatTable('cube')],figs:[]};}],['cube4',3,function(){return idJoin(idFigSqTurn(),idFigLattice('cube',true));}],['cube3',4,idFigSqRemove]]};
 function idJoin(a,b){return {nodes:a.nodes.concat(b.nodes),figs:a.figs.concat(b.figs)};}
 function renderIdeas(force){var dom=st.dom,key=dom+'|'+LANG;if(workspace!=='ideas'&&!force){ideasRendered=null;return;}

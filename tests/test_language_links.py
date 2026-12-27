@@ -205,24 +205,31 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
         if(tab==='data')assert.equal(reloaded.dataDomain,'sphere');
       }
     }
-    // Native language navigation preserves a Disk construction anchor and
-    // renders both ring-start strategies in the destination language.
-    const diskIdeas=load(from,fromRoot+'?dom=disk&tab=ideas#idea-disk3');
-    assert.equal(diskIdeas.workspace,'ideas');assert.equal(diskIdeas.st.dom,'disk');
-    for(const to of langs){
-      const address=new URL(diskIdeas.links[to].href);
-      assert.equal(address.hash,'#idea-disk3');
-      assert.equal(address.searchParams.get('tab'),'ideas');
-      const reloaded=load(to,address.href);
-      assert.equal(reloaded.workspace,'ideas');assert.equal(reloaded.st.dom,'disk');
-      const texts=JSON.parse(pages[to].match(/var ATLAS=(.*?);\nvar MAXN=/s)[1]).i18n[to];
-      const groups=reloaded.elems['#ideas-toc'].children[0].children;
-      assert.equal(groups[1].children[0].textContent,texts.ideaMain2);
-      assert.deepStrictEqual(groups[1].children[1].children.map(a=>a.href),['#idea-disk2','#idea-disk3']);
-      const cards=reloaded.elems['#ideas-cards'].children;
-      assert.equal(cards[1].children[1].innerHTML,texts.idea_disk2);
-      assert.equal(cards[2].id,'idea-disk3');
-      assert.equal(cards[2].children[1].innerHTML,texts.idea_disk3);
+    // Native language navigation preserves Disk construction anchors and
+    // renders all three start strategies in the destination language.
+    for(const anchor of ['#idea-disk3','#idea-disk4']){
+      const diskIdeas=load(from,fromRoot+'?dom=disk&tab=ideas'+anchor);
+      assert.equal(diskIdeas.workspace,'ideas');assert.equal(diskIdeas.st.dom,'disk');
+      for(const to of langs){
+        const address=new URL(diskIdeas.links[to].href);
+        assert.equal(address.hash,anchor);
+        assert.equal(address.searchParams.get('tab'),'ideas');
+        const reloaded=load(to,address.href);
+        assert.equal(reloaded.workspace,'ideas');assert.equal(reloaded.st.dom,'disk');
+        const texts=JSON.parse(pages[to].match(/var ATLAS=(.*?);\nvar MAXN=/s)[1]).i18n[to];
+        const groups=reloaded.elems['#ideas-toc'].children[0].children;
+        assert.equal(groups[1].children[0].textContent,texts.ideaMain2);
+        assert.deepStrictEqual(groups[1].children[1].children.map(a=>a.href),['#idea-disk2','#idea-disk3']);
+        assert.equal(groups.length,3);
+        assert.equal(groups[2].children[0].textContent,texts.ideaMain4);
+        assert.deepStrictEqual(groups[2].children[1].children.map(a=>a.href),['#idea-disk4']);
+        assert.equal(texts.idea_disk4_h,texts.idea_tri6_h);
+        const cards=reloaded.elems['#ideas-cards'].children;
+        for(const [i,key] of ['disk2','disk3','disk4'].entries()){
+          assert.equal(cards[i+1].id,'idea-'+key);
+          assert.equal(cards[i+1].children[1].innerHTML,texts['idea_'+key]);
+        }
+      }
     }
     const changing=load(from,fromRoot+q+'&tab=domains');
     const earlier=changing.history.last;
