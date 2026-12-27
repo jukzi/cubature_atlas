@@ -840,6 +840,65 @@ def family_text(f, key, lang):
     return f[key].get(lang) or f[key]["en"]
 
 
+def boundary_flags(dom, nodes, weights, degree, symmetry):
+    """(bc, rec) criteria of boundary_collocated (and, in 3D, boundary_collocated_recursive), see tools/boundary_check.py."""
+    Xr, Wr = np.array(nodes, dtype=float), np.array(weights, dtype=float)
+    bc = boundary_check.is_boundary_collocated(dom, Xr, Wr, degree, symmetry)
+    rec = boundary_check.is_recursive(dom, Xr, Wr, degree, symmetry) if bc else (False if dom in ("cube", "tetra") else None)
+    return bc, rec
+
+
+def _boundary_flags_job(args):
+    return boundary_flags(*args)
+
+
+def derived_cache_path():
+    return os.path.join(os.environ.get("ATLAS_CACHE_DIR") or os.path.join(ROOT, ".cache", "atlas"), "derived.json")
+
+
+def precompute_derived(fams, jobs=None):
+    """Per-rule results that need minutes for large rules (facet NNLS of boundary_check) are cached by content hash:
+    key = hash of the rule file + hash of tools/boundary_check.py. Only new or changed rules are computed (in parallel);
+    CI keeps .cache/atlas between runs (actions/cache). The cache only holds derived flags, never rule data."""
+    path = derived_cache_path()
+    try:
+        cache = load_json(path) or {}
+    except (OSError, ValueError):
+        cache = {}
+    with open(os.path.join(ROOT, "tools", "boundary_check.py"), "rb") as fh:
+        version = hashlib.sha256(fh.read()).hexdigest()[:8]
+    todo, used = [], set()
+    for f in fams:
+        for r in f["rules"]:
+            key = "%s:%s" % (r["_sha"], version)
+            used.add(key)
+            if key in cache:
+                r["_bc"], r["_rec"] = cache[key]
+            elif key not in {k for k, _ in todo}:
+                todo.append((key, r))
+    started = time.perf_counter()
+    if todo:
+        jobs = jobs or min(len(todo), os.cpu_count() or 1)
+        args = [(r["domain"], r["nodes"], r["weights"], r["degree"], r.get("symmetry")) for _, r in todo]
+        if jobs > 1:
+            ctx = multiprocessing.get_context("fork") if "fork" in multiprocessing.get_all_start_methods() else None
+            with ProcessPoolExecutor(max_workers=jobs, mp_context=ctx) as ex:
+                results = list(ex.map(_boundary_flags_job, args, chunksize=1))
+        else:
+            results = [_boundary_flags_job(a) for a in args]
+        for (key, _), res in zip(todo, results):
+            cache[key] = list(res)
+        for f in fams:
+            for r in f["rules"]:
+                if "_bc" not in r:
+                    r["_bc"], r["_rec"] = cache["%s:%s" % (r["_sha"], version)]
+    print("Derived rule data: %d cached, %d computed in %.2fs" % (len(used) - len(todo), len(todo), time.perf_counter() - started), flush=True)
+    cache = {k: v for k, v in cache.items() if k in used}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf8") as fh:
+        json.dump(cache, fh, separators=(",", ":"), sort_keys=True)
+
+
 def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None):
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
@@ -867,10 +926,8 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
                 "method": r.get("method", "") if f.get("role") == "pi" else "",
                 "sym": symmetry_display(r["domain"], r.get("symmetry") or "none"),
             }
-            if "_bc" not in r:   # criteria of boundary_collocated (and, in 3D, boundary_collocated_recursive), see tools/boundary_check.py
-                Xr, Wr = np.array(r["nodes"], dtype=float), np.array(r["weights"], dtype=float)
-                r["_bc"] = boundary_check.is_boundary_collocated(r["domain"], Xr, Wr, r["degree"], r.get("symmetry"))
-                r["_rec"] = boundary_check.is_recursive(r["domain"], Xr, Wr, r["degree"], r.get("symmetry")) if r["_bc"] else (False if r["domain"] in ("cube", "tetra") else None)
+            if "_bc" not in r:   # normally filled by precompute_derived (build_site)
+                r["_bc"], r["_rec"] = boundary_flags(r["domain"], r["nodes"], r["weights"], r["degree"], r.get("symmetry"))
             if r["_bc"] is not None:
                 entry["bc"] = int(r["_bc"])
             if r["_rec"] is not None:
@@ -1064,6 +1121,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
             else:
                 shutil.copy(src, os.path.join(SITE, name))
     maxn = MIN_MAXN
+    precompute_derived(fams)
     print("Preparing point data...", flush=True)
     started = time.perf_counter()
     pts_chunks, pts_hashes = domain_pts(fams)

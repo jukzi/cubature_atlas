@@ -54,6 +54,14 @@ jobs:
             ${{ runner.os }}-pip-3.12-
       - if: steps.pending.outputs.pending != 'true'
         run: pip install numpy
+      - name: Restore derived rule data (boundary criteria cache)
+        if: steps.pending.outputs.pending != 'true'
+        uses: actions/cache@v4
+        with:
+          path: .cache/atlas
+          key: atlas-derived-${{ github.sha }}
+          restore-keys: |
+            atlas-derived-
       - name: Build full website
         if: github.event_name != 'pull_request'
         run: python -u tools/build_atlas.py --site-only
