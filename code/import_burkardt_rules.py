@@ -610,11 +610,13 @@ def source_text(cfg, name, degree):
     return "%s Data file: %s. Retrieved %s." % (cfg["source"], DATA[name].replace("{degree}", "%02d" % degree if "subroutine" in DATA[name] else str(degree)), cfg.get("retrieved", RETRIEVED))
 
 
-def build_rule(cfg, degree, root, subs, max_p, name):
+def build_rule(cfg, degree, root, subs, max_p, name, any_count=False):
     X, W, inside, scale = cfg["reader"](subs, degree)
     n = len(W)
     expected = literature_count(root, cfg["domain"], cfg["key"], degree)
-    if cfg.get("better"):
+    if any_count:
+        pass
+    elif cfg.get("better"):
         if expected is None or n >= expected:
             raise SystemExit("degree %d: %d nodes, not fewer than the literature count %s" % (degree, n, expected))
     elif expected is not None and expected != n:
@@ -663,12 +665,13 @@ def main():
     ap.add_argument("--file", default="", help="data file or directory (not needed for sources with the table in this program)")
     ap.add_argument("--degrees", type=int, nargs="+", required=True)
     ap.add_argument("--root", default=os.path.dirname(HERE))
+    ap.add_argument("--any-count", action="store_true", help="do not compare the node count with reference_data/literature_counts.json (rules whose degree has more nodes than the next degree)")
     ap.add_argument("--max-p", type=int, default=4000, help="no numerical_check for rules with more unknowns than this (the check is slow)")
     args = ap.parse_args()
     cfg = SOURCES[args.source]
     subs = None if not args.file else (args.file if os.path.isdir(args.file) or args.file.endswith(".bin") else read_subroutines(args.file))
     for degree in args.degrees:
-        path = write_rule(args.root, build_rule(cfg, degree, args.root, subs, args.max_p, args.source))
+        path = write_rule(args.root, build_rule(cfg, degree, args.root, subs, args.max_p, args.source, args.any_count))
         print("  wrote", path, flush=True)
 
 
