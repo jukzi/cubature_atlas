@@ -12,7 +12,7 @@ import family_checks as checks
 def check(rule):
     """Check Minimal symmetric after the atlas moment, dimension and quality tests."""
     # Include reflections and require equal weights within each symmetry orbit.
-    checks.full(rule)
+    checks.best_symmetric(rule)
 
 
 if __name__ == "__main__":

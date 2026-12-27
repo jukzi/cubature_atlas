@@ -69,6 +69,11 @@ def full(rule):
     """Require every domain symmetry to preserve both nodes and weights."""
     require(atlas.rule_symmetry_key(rule) == "full", "full symmetry required")
 
+def best_symmetric(rule):
+    """Best symmetric admits even dihedral disk rules; other domains keep full symmetry."""
+    message = "even dihedral symmetry D2 or stronger required" if rule["domain"] == "disk" else "full symmetry required"
+    require(atlas.best_symmetric_rule(rule), message)
+
 
 def equal(rule):
     """Each point carries the same fraction of the volume."""

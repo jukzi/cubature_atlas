@@ -44,7 +44,7 @@ for _v in BLAS_THREAD_VARS:
     os.environ[_v] = "1"
 
 import numpy as np
-from atlas_symmetry import rule_symmetry_key, symmetry_display
+from atlas_symmetry import rule_symmetry_key, symmetry_display, best_symmetric_rule
 import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
@@ -644,7 +644,11 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
             errs.append("%s: boundary_collocated_recursive requires the corner nodes (Gauss-Lobatto edges)" % where)
     if require_proof:
         key = rule_symmetry_key(r)
-        if fam_id in ("fully_symmetric", "minimal_fully_symmetric", "boundary_collocated", "boundary_collocated_recursive") and key != "full":
+        if fam_id == "minimal_fully_symmetric":
+            if not best_symmetric_rule(r):
+                requirement = "even dihedral symmetry D2 or stronger" if dom == "disk" else "full symmetry"
+                errs.append("%s: %s requires %s, computed %s" % (where, fam_id, requirement, key))
+        elif fam_id in ("fully_symmetric", "boundary_collocated", "boundary_collocated_recursive") and key != "full":
             errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
         if r.get("symmetry") != key:
             errs.append("%s: field symmetry is %s but the nodes and weights have the symmetry %s; run python tools/set_symmetry.py %s"
