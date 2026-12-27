@@ -7,7 +7,7 @@
  "points": 804,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "OpenAI (AI-assisted)",
  "method": "Direct octahedral orbit fit from a strictly shrunken radial Lebedev product or distinct targeted Halton orbit starts, using genuinely orthonormal Cartesian ball Gegenbauer polynomials projected to the invariant range by a numerical rank check, analytic radial-map chain rule, strictly positive logarithmic orbit masses, and column-scaled damped minimum-norm Gauss–Newton. Actual whole-orbit deletion/demotion attempts in the recorded run; no source coordinates claimed as unchanged literature.",
