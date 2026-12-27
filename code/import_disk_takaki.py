@@ -27,6 +27,14 @@ SOURCE = ("N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the
           "Matlab routine readCubatureScheme.m of the supplement. Retrieved 2026-12-27.")
 
 
+def SNAP(th, lines):
+    """Angle of a point that the file puts on a symmetry line, exactly on that line (the file prints the angle rounded)."""
+    for a in lines:
+        if abs(th - a) < THRESHOLD:
+            return a
+    return th
+
+
 def read_segment(path):
     rows = []
     with open(path, encoding="ascii") as fh:
@@ -53,6 +61,7 @@ def replicate(rows, mode):
     if mode == "full":
         scaled = []
         for k, (u, th, w) in enumerate(rows):
+            th = SNAP(th, (0.0, -math.pi / 2.0))
             if k == 0:
                 w = 4.0 * w
             elif near(th, 0.0) or near(th, -math.pi / 2.0):
@@ -75,6 +84,7 @@ def replicate(rows, mode):
     if mode == "full6":
         scaled = []
         for k, (u, th, w) in enumerate(rows):
+            th = SNAP(th, (0.0, -math.pi / 6.0))
             if k == 0:
                 w = 12.0 * w
             elif near(th, 0.0) or near(th, -math.pi / 6.0):
