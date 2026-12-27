@@ -4582,6 +4582,8 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
   if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(chh*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);}
   var zz=zoomCtx(ctx,cv,dpr);
   var dim=d.dim,is3=dim===3,RM=dim===2?st.R2:st.R,scale=1,cx=0,cy=0,depth=0;
+  // The sphere's longitude/latitude map is planar and stays front-facing in Figure A2.
+  if(st.dom==='sphere'&&cv===cvAlt)RM=rotYP(0,0);
   var O=octOn(st.dom);
   var M0=RM[0],M1=RM[1],M2=RM[2];
   function proj(p){
@@ -4682,7 +4684,7 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     if(hi>=0){var accC=cssv('--accent');ctx.strokeStyle=accC;ctx.lineWidth=1.8;ctx.globalAlpha=.9;
       cl2.forEach(function(poly,k){if(!visible[k]||!inOrb[k]||poly.length<3)return;ctx.beginPath();poly.forEach(function(v,m){var q=proj(v);if(m===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();ctx.strokeStyle=representatives[k]?accC:'rgb(192,192,192)';ctx.stroke();});}
     ctx.restore();}
-  if(dim===3&&st.dance&&st.cells&&!st.pack&&!st.size&&!O){var cl3d=cells3(r,st.dom),dv3=dancePoly3(r,st.tm||0);drawCells3(ctx,cl3d,dv3,proj,st.R,cssv('--ink'));}
+  if(dim===3&&st.dance&&st.cells&&!st.pack&&!st.size&&!O){var cl3d=cells3(r,st.dom),dv3=dancePoly3(r,st.tm||0);drawCells3(ctx,cl3d,dv3,proj,RM,cssv('--ink'));}
   var dv2=null,Hh=.55;
   if(dim===2&&st.dance){dv2=dancePoly2(r,st.tm||0);
     if(!st.pack)drawCols(ctx,cells2(r,d),dv2,function(x,y,v){return proj([x,y,v==null?0:v*Hh]);},.38,.14,cssv('--ink'));}
@@ -4764,7 +4766,7 @@ var last=0,drag=null,tap=null,cvAlt=$('#cv-alt');
 function loop(ts){requestAnimationFrame(loop);var dt=ts-last;last=ts;if(dt>200)dt=16;if(visA&&!hov.pin){if(DOM[st.dom].dim===3&&(st.auto||st.dance)&&!drag){if(st.auto)st.R=spinR(st.R,dt*.00028);if(st.dance)st.tm=(st.tm||0)+dt*.0009;draw();}if(DOM[st.dom].dim<=2&&st.dance){st.tm=(st.tm||0)+dt*.0009;draw();}}if(visC&&DOM[st.dom].dim>=2&&exV.auto&&!exDrag){exV.R=spinR(exV.R,dt*.00035);drawEx();}}
 function bindRulePointers(cv){
 cv.addEventListener('pointerdown',function(e){if(cv.__pinch)return;
-  if(DOM[st.dom].dim<2){tap={id:e.pointerId,x0:e.clientX,y0:e.clientY,moved:false};return;}
+  if(DOM[st.dom].dim<2||(st.dom==='sphere'&&cv===cvAlt)){tap={id:e.pointerId,x0:e.clientX,y0:e.clientY,moved:false};return;}
   if(drag&&drag.id!==e.pointerId){drag=null;return;}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
 cv.addEventListener('pointermove',function(e){

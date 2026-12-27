@@ -61,6 +61,74 @@ assert.ok(html.includes("chartTipSymbol('noise',false)"));
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_sphere_angle_view_stays_front_facing(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const HPI=Math.PI/2, DOM={
+  sphere:{dim:3,c:[0,0,0],s:1,verts:[[0,0,0]]},
+  cube:{dim:3,c:[0,0,0],s:1,verts:[[-1,-1,-1],[1,1,1]],box:true}
+};
+eval(read('function rotYP(', '/* Canvas zoom'));
+eval(read('function trigOn(', 'function trigInv('));
+eval(read('function draw(){', 'var last=0,drag=null'));
+function canvas(){
+  const handlers={};
+  return {clientWidth:400,clientHeight:400,width:400,height:400,
+    getContext:()=>ctx,addEventListener:(name,fn)=>handlers[name]=fn,
+    fire:(name,e)=>handlers[name](e),setPointerCapture(){}};
+}
+const ctx=new Proxy({}, {get:()=>()=>{},set:()=>true});
+const cv=canvas(), alt=canvas(), $=id=>alt;
+const st={dom:'sphere',R:rotYP(-.7,.45),auto:true,trig:false};
+const r={n:3,pts:[[1,0,0,1],[0,1,0,1],[0,0,1,1]],_orb:{onMirror:[false,false,false]}};
+const workspace='rule', window={devicePixelRatio:1}, hov={i:-1,pin:false};
+const zoomCtx=()=>1, octOn=()=>false, shp=(dom,x,y,z)=>[x,y,z];
+const dot3=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cssv=()=>'', parse=()=>[0,0,0];
+const drawTrigTag=()=>{}, viewRule=()=>r, figureRepresentatives=()=>[1,1,1];
+const inSymDomain=()=>true,histAny=()=>false,histSel=()=>true,lerpc=(a,b,t)=>a;
+const lastCol=p=>p[p.length-1],visA=true,visC=false,requestAnimationFrame=()=>{};
+const PTS_ST={}, hitNode=()=>1, updateHistSelection=()=>{}, clearHover=()=>{hov.i=-1;hov.pin=false;};
+const ruleOrbits=()=>({oid:[0,1,2],orbits:[[0],[1],[2]]}), renderTip=()=>{}, placeTip=()=>{};
+eval(read('var last=0,drag=null',"document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(hov.pin"));
+const positions=c=>c._pts.slice().sort((a,b)=>a.i-b.i).map(q=>[q.x,q.y,q.z]);
+const pointer=(x,y)=>({pointerId:1,clientX:x,clientY:y,pointerType:'mouse'});
+draw();
+const cart=positions(cv), angles=positions(alt);
+assert.deepStrictEqual(angles.map(p=>p[2]),[0,0,0]);
+assert.ok(angles[1][0]>angles[0][0]&&angles[2][1]<angles[0][1]);
+assert.strictEqual(angles[0][1],angles[1][1]);
+cv.fire('pointerdown',pointer(10,10));
+cv.fire('pointermove',pointer(60,40));
+cv.fire('pointerup',pointer(60,40));
+assert.notDeepStrictEqual(positions(cv),cart);
+assert.deepStrictEqual(positions(alt),angles);
+const turned=positions(cv);
+loop(100);
+assert.notDeepStrictEqual(positions(cv),turned);
+assert.deepStrictEqual(positions(alt),angles);
+const before=JSON.stringify(st.R);
+alt.fire('pointerdown',pointer(10,10));
+alt.fire('pointermove',pointer(60,40));
+alt.fire('pointerup',pointer(60,40));
+assert.strictEqual(JSON.stringify(st.R),before);
+alt.fire('pointerdown',pointer(10,10));
+alt.fire('pointerup',pointer(10,10));
+assert.strictEqual(hov.i,1);
+assert.strictEqual(hov.pin,true);
+clearHover();
+st.dom='cube';
+draw();
+const cubeAngles=positions(alt);
+cv.fire('pointerdown',pointer(10,10));
+cv.fire('pointermove',pointer(60,40));
+cv.fire('pointerup',pointer(60,40));
+assert.notDeepStrictEqual(positions(alt),cubeAngles);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_comparison_distances_effective_counts_and_deltas(self):
         script = """
 const fs=require('fs'), assert=require('assert');
