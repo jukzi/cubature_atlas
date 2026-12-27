@@ -226,6 +226,29 @@ class BuildAtlasTests(unittest.TestCase):
         ids2 = [(r["id"], r.get("_res"), r.get("_q")) for f in fams2 for r in f["rules"]]
         self.assertEqual(ids1, ids2)
 
+    def test_site_load_from_cache_gives_the_same_rules(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["ATLAS_CACHE_DIR"] = tmp
+            try:
+                runs = []
+                for _ in range(2):
+                    fams = [f for f in build_atlas.load_families() if f["id"] in ("taylor_2008", "wandzura_xiao_2003")]
+                    build_atlas.errors.clear()
+                    build_atlas.load_all_rules(fams, only=set(), jobs=1, changed_only=False)
+                    runs.append(fams)
+                self.assertEqual(build_atlas.errors, [])
+                for a, b in zip(*runs):
+                    self.assertEqual(len(a["rules"]), len(b["rules"]))
+                    for ra, rb in zip(a["rules"], b["rules"]):
+                        self.assertIsInstance(rb, build_atlas.LazyRule)
+                        self.assertEqual(rb["nodes"], ra["nodes"])      # read from the file on demand
+                        self.assertEqual(rb["weights"], ra["weights"])
+                        self.assertEqual({k: v for k, v in ra.items() if k not in ("nodes", "weights")},
+                                         {k: v for k, v in rb.items() if k not in ("nodes", "weights")})
+            finally:
+                del os.environ["ATLAS_CACHE_DIR"]
+
     def test_moment_residual_matches_direct_sums(self):
         import itertools
         import numpy as np

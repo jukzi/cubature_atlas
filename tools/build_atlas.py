@@ -434,6 +434,85 @@ def load_rules(fam, only=None):
                 fam["rules"].append(r)
 
 
+def _run_load_tasks(fams, tasks, only, jobs):
+    checked_count = sum(1 for _, t in tasks if t[6])
+    if jobs is None or jobs <= 0:
+        jobs = min(os.cpu_count() or 1, 8)
+    jobs = max(1, min(jobs, len(tasks) or 1))
+    results = [None] * len(tasks)
+    if jobs > 1 and (checked_count >= 4 or len(tasks) >= 50):
+        # Longest-processing-time-first (largest files first) avoids tail stragglers on 3D high-degree rules.
+        order = sorted(range(len(tasks)), key=lambda i: (tasks[i][1][6], os.path.getsize(tasks[i][1][5])), reverse=True)
+        ctx = multiprocessing.get_context("spawn")
+        with ProcessPoolExecutor(max_workers=jobs, mp_context=ctx) as ex:
+            for idx, res in zip(order, ex.map(_load_and_check_rule, [tasks[i][1] for i in order])):
+                results[idx] = res
+    else:
+        current_group, group_start, group_count = None, 0, 0
+        for idx, (fi, task) in enumerate(tasks):
+            group = (fi, task[3])
+            if only == set() and group != current_group:
+                if current_group is not None:
+                    print("  Loaded %s/%s: %d files in %.2fs" % (fams[current_group[0]]["id"], current_group[1], group_count, time.perf_counter() - group_start), flush=True)
+                current_group, group_start, group_count = group, time.perf_counter(), 0
+                print("  Loading %s/%s..." % (fams[fi]["id"], group[1]), flush=True)
+            results[idx] = _load_and_check_rule(task)
+            group_count += 1
+        if current_group is not None:
+            print("  Loaded %s/%s: %d files in %.2fs" % (fams[current_group[0]]["id"], current_group[1], group_count, time.perf_counter() - group_start), flush=True)
+    return results
+
+
+class LazyRule(dict):
+    """Rule metadata from the cache; nodes and weights are read from the file when somebody asks for them."""
+
+    def __missing__(self, key):
+        if key not in ("nodes", "weights"):
+            raise KeyError(key)
+        with open(self["_path"], encoding="utf8") as fh:
+            full = unpack_rule(json.loads(fh.read()))
+        self["nodes"], self["weights"] = full["nodes"], full["weights"]
+        return dict.__getitem__(self, key)
+
+
+def rule_file_key(path):
+    """Cache key of a rule file: hash of its bytes and of the code that turns it into the metadata."""
+    with open(path, "rb") as fh:
+        data = fh.read()
+    h = hashlib.sha256(("loader-1:" + rule_io_version()).encode())
+    h.update(data)
+    return h.hexdigest()[:24]
+
+
+def rule_io_version():
+    with open(os.path.join(ROOT, "tools", "rule_io.py"), "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()[:12]
+
+
+def rule_meta_path():
+    return os.path.join(os.path.dirname(derived_cache_path()), "rules-meta.json")
+
+
+def rule_meta_cache():
+    return load_json(rule_meta_path()) if os.path.exists(rule_meta_path()) else {}
+
+
+def save_rule_meta_cache(meta, keys, results, tasks):
+    """Keep the metadata (without nodes, weights and the checkout path) of the rules that exist now."""
+    out = {}
+    for i, key in keys.items():
+        r = results[i][0]
+        if r is None:
+            continue
+        if key in meta:
+            out[key] = meta[key]
+        else:
+            out[key] = {k: v for k, v in r.items() if k not in ("nodes", "weights", "_path")}
+    os.makedirs(os.path.dirname(rule_meta_path()), exist_ok=True)
+    with open(rule_meta_path(), "w", encoding="utf8") as fh:
+        json.dump(out, fh, separators=(",", ":"))
+
+
 def load_all_rules(fams, only=None, jobs=None, require_proof=True, changed_only=False):
     """Load and verify all rules across families, optionally in parallel using single-threaded spawned workers."""
     tasks = []
@@ -456,31 +535,23 @@ def load_all_rules(fams, only=None, jobs=None, require_proof=True, changed_only=
                     fams[fi]["rules"].append({"id": os.path.splitext(fn)[0], "domain": dom, "_path": path})
                     continue
                 tasks.append((fi, (fam["id"], fam.get("tag"), fam.get("quality"), dom, fn, path, do_check, require_proof)))
-    checked_count = sum(1 for _, t in tasks if t[6])
-    if jobs is None or jobs <= 0:
-        jobs = min(os.cpu_count() or 1, 8)
-    jobs = max(1, min(jobs, len(tasks) or 1))
     results = [None] * len(tasks)
-    if jobs > 1 and checked_count >= 4:
-        # Longest-processing-time-first (largest files first) avoids tail stragglers on 3D high-degree rules.
-        order = sorted(range(len(tasks)), key=lambda i: (tasks[i][1][6], os.path.getsize(tasks[i][1][5])), reverse=True)
-        ctx = multiprocessing.get_context("spawn")
-        with ProcessPoolExecutor(max_workers=jobs, mp_context=ctx) as ex:
-            for idx, res in zip(order, ex.map(_load_and_check_rule, [tasks[i][1] for i in order])):
-                results[idx] = res
-    else:
-        current_group, group_start, group_count = None, 0, 0
-        for idx, (fi, task) in enumerate(tasks):
-            group = (fi, task[3])
-            if only == set() and group != current_group:
-                if current_group is not None:
-                    print("  Loaded %s/%s: %d files in %.2fs" % (fams[current_group[0]]["id"], current_group[1], group_count, time.perf_counter() - group_start), flush=True)
-                current_group, group_start, group_count = group, time.perf_counter(), 0
-                print("  Loading %s/%s..." % (fams[fi]["id"], group[1]), flush=True)
-            results[idx] = _load_and_check_rule(task)
-            group_count += 1
-        if current_group is not None:
-            print("  Loaded %s/%s: %d files in %.2fs" % (fams[current_group[0]]["id"], current_group[1], group_count, time.perf_counter() - group_start), flush=True)
+    site_cache = only == set() and not changed_only     # --site-only: nothing is verified, only metadata is needed
+    meta, keys = {}, {}
+    if site_cache:
+        meta = rule_meta_cache()
+        for i, (fi, t) in enumerate(tasks):
+            if t[0] in ("gauss_legendre", "newton_cotes"):
+                continue
+            keys[i] = rule_file_key(t[5])
+            if keys[i] in meta:
+                results[i] = (LazyRule(meta[keys[i]] | {"_path": t[5]}), [])
+    miss = [i for i in range(len(tasks)) if results[i] is None]
+    for i, res in zip(miss, _run_load_tasks(fams, [tasks[i] for i in miss], only, jobs)):
+        results[i] = res
+    if site_cache:
+        save_rule_meta_cache(meta, keys, results, tasks)
+    print("Rule files: %d from cache, %d parsed" % (len(tasks) - len(miss), len(miss)), flush=True)
     for (fi, _), (r, r_errs) in zip(tasks, results):
         for m in r_errs:
             err(m)
