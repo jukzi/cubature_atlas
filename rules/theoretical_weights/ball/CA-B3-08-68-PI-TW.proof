@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-08-68-PI-TW",
+ "file": "rules/theoretical_weights/ball/CA-B3-08-68-PI-TW.json",
+ "domain": "ball",
+ "degree": 8,
+ "points": 68,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f75b7d93222895ec",
+ "stored": {
+  "res_bound": 3.1483887885800917e-16,
+  "res_ok": true,
+  "margin_exact": 0.0542108625203237,
+  "minw_exact": 0.061599855952741034,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 3.842624444780113e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 68,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 11.87,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-05-15-PI-TW",
+ "file": "rules/theoretical_weights/disk/CA-B2-05-15-PI-TW.json",
+ "domain": "disk",
+ "degree": 5,
+ "points": 15,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "589cddb654f18337",
+ "stored": {
+  "res_bound": 5.7792750337302846e-15,
+  "res_ok": true,
+  "margin_exact": 0.14750479648927994,
+  "minw_exact": 0.0880653522290141,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.014458797437767e-15,
+  "mode": "full",
+  "equations": 21,
+  "unknowns": 45,
+  "dist": 1.7653670250213923e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

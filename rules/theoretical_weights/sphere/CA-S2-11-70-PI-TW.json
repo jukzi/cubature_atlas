@@ -9,7 +9,7 @@
  "symmetry": "central",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Constant density W/N on the same equal-weight design. Start CA-S2-11-70-PI-EQW. Fixed equal weights, damped harmonic moment fitting from a Fibonacci spiral.",
  "reproduce": {"script": "code/low_degree_orbits.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/sphere_equal_search.py 11 64 66 68 70 72 74 76 --central --out /tmp/seq && OPENBLAS_NUM_THREADS=1 python code/low_degree_orbits.py rules/equal_weights/sphere/CA-S2-11-70-PI-EQW.json --degree 11 --out /tmp/data-low"},
  "nodes": [
