@@ -459,65 +459,62 @@ def rebuild_orbits(orbits, centre):
     return out
 
 
-PRECISION_BITS = 220
-
-
-def _flint():
-    import flint
-    flint.ctx.prec = PRECISION_BITS
-    return flint
+IV_DIGITS = 50
 
 
 def _ivq(x):
-    flint = _flint()
-    return flint.arb(int(x.numerator)) / flint.arb(int(x.denominator))
+    import mpmath
+    return mpmath.iv.mpf(x.numerator) / mpmath.iv.mpf(x.denominator)
 
 
 def _ivmat(rows):
-    flint = _flint()
-    return flint.arb_mat([[_ivq(x) for x in row] for row in rows])
+    import mpmath
+    mpmath.iv.dps = IV_DIGITS
+    return mpmath.iv.matrix([[_ivq(x) for x in row] for row in rows])
 
 
 def _upper(x):
-    """exact Fraction >= |x| for an arb ball x"""
-    man, exp = abs(x).upper().man_exp()
-    return Fraction(int(man)) * Fraction(2) ** int(exp)
+    """exact Fraction >= |x| for an mpmath interval x"""
+    lo, hi = x._mpi_
+    best = Fraction(0)
+    for sign, man, exp, bc in (lo, hi):
+        v = Fraction(int(man)) * Fraction(2) ** int(exp)
+        best = max(best, v)           # |endpoint|: the sign is dropped
+    return best
 
 
 def residual_product(Yq, Js, M):
-    """upper bounds (Fractions) of |I - Y J| entrywise, by ball arithmetic"""
+    """upper bounds (Fractions) of |I - Y J| entrywise, by interval arithmetic"""
+    import mpmath
     P = _ivmat(Yq) * _ivmat(Js)
     return [[_upper((1 if i == j else 0) - P[i, j]) for j in range(M)] for i in range(M)]
 
 
 def apply_vector(Yq, f, M):
-    """Fractions Y f (rounded to 2^-200; only used for Newton steps) and the upper bounds |Y f| (ball arithmetic)"""
+    """Fractions Y f (rounded to 2^-200; only used for Newton steps) and the upper bounds |Y f| (interval arithmetic)"""
+    import mpmath
     P = _ivmat(Yq) * _ivmat([[x] for x in f])
-    mid = []
-    for i in range(M):
-        man, exp = P[i, 0].mid().man_exp()
-        mid.append(Fraction(int(man)) * Fraction(2) ** int(exp))
+    mid = [Fraction(int(mpmath.nint(P[i, 0].mid * mpmath.mpf(2) ** 200)), 1 << 200) for i in range(M)]
     return mid, [_upper(P[i, 0]) for i in range(M)]
 
 
 def ysum_l(Ysum, L, M):
-    """upper bounds of Ysum L entrywise, by ball arithmetic"""
+    """upper bounds of Ysum L as a list of row sums over the second index, by interval arithmetic"""
     P = _ivmat(Ysum) * _ivmat(L)
     return [[_upper(P[i, j]) for j in range(M)] for i in range(M)]
 
 
-def precise_inverse(Js, M, bits=200):
-    """Approximate inverse of the exact square matrix Js (Fractions), computed in ball arithmetic and rounded to `bits` bits."""
-    B = _ivmat(Js).inv()
-    out = []
+def precise_inverse(Js, M, digits=70, bits=200):
+    """Approximate inverse of the exact square matrix Js (Fractions), computed with mpmath and rounded to `bits` bits."""
+    import mpmath
+    mpmath.mp.dps = digits
+    A = mpmath.matrix(M, M)
     for i in range(M):
-        row = []
         for j in range(M):
-            man, exp = B[i, j].mid().man_exp()
-            v = Fraction(int(man)) * Fraction(2) ** int(exp)
-            row.append(Fraction(round(v * (1 << bits)), 1 << bits))
-        out.append(row)
-    return out
+            A[i, j] = mpmath.mpf(Js[i][j].numerator) / mpmath.mpf(Js[i][j].denominator)
+    B = A ** -1
+    scale = mpmath.mpf(2) ** bits
+    return [[Fraction(int(mpmath.nint(B[i, j] * scale)), 1 << bits) for j in range(M)] for i in range(M)]
 
 
 def prove(dom, n, X, W, Xq, Wq):
