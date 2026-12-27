@@ -11,7 +11,7 @@
  "method": "Exact copy of rules/papanicolopulos_2016/triangle/CA-T2-23-100-PI-PP16.json; nodes and weights unchanged. taken from the literature (orbit generators from arXiv:1411.5631v2 ancillary files expanded under cyclic C3 rotational symmetry on the atlas reference triangle, weights scaled to area 1/2), moment equations re-checked by the build",
  "author": "S.-A. Papanicolopulos",
  "source": "S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. J. Comput. Appl. Math. 294 (2016), 39-48 (arXiv:1411.5631v2), doi:10.1016/j.cam.2015.08.001. Data file: https://arxiv.org/src/1411.5631v2/anc/rotationalsymmetry.txt (degree 23, 100 points, orbits [1,33], expanded under cyclic C3 rotational symmetry, barycentric (a, b) mapped to atlas triangle, weights scaled to 1/2). Retrieved 2026-12-22.",
- "status": "proposed",
+ "status": "proven",
  "numerical_check": {"N": 100, "M": 300, "p": 300, "res": 2.8237871990002543e-15, "sigma": 0.004912466770548894, "h": 1.1170605064750756e-05, "rad": 5.208502560995357e-14, "cert": true, "inside": true},
  "nodes": [
   [0.3333333333333333, 0.3333333333333333, 0.012569435730146844],

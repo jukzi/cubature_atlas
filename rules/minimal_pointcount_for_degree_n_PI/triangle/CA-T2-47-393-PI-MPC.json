@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/xiao_gimbutas_2010/triangle/CA-T2-47-393-PI-XG.json; nodes and weights unchanged. taken from the literature (printed numbers read from the data table, weights scaled to the domain volume), moment equations re-checked by the build",
  "author": "Xiao-Gimbutas",
  "source": "H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Comput. Math. Appl. 59 (2010) 663-676; rule of the authors' published data tables (more recent than the paper, fewer nodes than the count of the paper), mapped affinely to the atlas domain, weights scaled to its volume. Data file: github.com/zgimbutas/triasymq (version 1.11, commit 332f5f4), file tables/triarotq/data_post.m, block nmax = 47. Retrieved 2026-11-20.",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "chiral",
  "nodes": [
   [0.0007040894283339427, 0.9895246570829873, 3.0362878675453295e-05],

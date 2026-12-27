@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/xiao_gimbutas_2010/triangle/CA-T2-03-4-PI-XG.json; nodes and weights unchanged. Taken from the authors' triaarbq_table.txt (degree 3, four nodes) on the standard equilateral triangle with vertices (-1,-1/sqrt(3)), (1,-1/sqrt(3)), (0,2/sqrt(3)); mapped affinely to the Atlas reference triangle (0,0), (1,0), (0,1), with weights scaled from area sqrt(3) to area 1/2.",
  "author": "Xiao–Gimbutas",
  "source": "H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Comput. Math. Appl. 59 (2010), 663–676. Original data table: https://github.com/zgimbutas/triasymq/blob/master/triaarbq_table.txt (degree 3).",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "none",
  "nodes": [
   [0.06400891141858939, 0.25772689932562926, 0.08480784568039478],
