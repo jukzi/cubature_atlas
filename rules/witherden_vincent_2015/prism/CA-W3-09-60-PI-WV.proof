@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-09-60-PI-WV",
+ "file": "rules/witherden_vincent_2015/prism/CA-W3-09-60-PI-WV.json",
+ "domain": "prism",
+ "degree": 9,
+ "points": 60,
+ "quality": "PI",
+ "status": null,
+ "sha": "86e045ff6cec1522",
+ "stored": {
+  "res_bound": 5.598527613140706e-15,
+  "res_ok": true,
+  "margin_exact": 0.001069929658628155,
+  "minw_exact": 0.003032793459101787,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9607398170353672e-16,
+  "kratio": 0.6666940146400492,
+  "mode": "full",
+  "equations": 220,
+  "unknowns": 240,
+  "dist": 1.5685918536282941e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}
