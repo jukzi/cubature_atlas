@@ -126,9 +126,19 @@ class System:
 
 
 def solve(sysm, X, w, iters=400, tol=1e-14, log=None):
+    """Levenberg-type minimum-norm Gauss-Newton in the nodes and in v with w = v^2 (the weights stay positive)"""
     n = len(w)
+    v = np.sqrt(np.abs(w))
     lam = 1e-6
-    r, J = sysm.residual_jac(X, w)
+
+    def evalj(X, v, jac=True):
+        if not jac:
+            return sysm.residual_jac(X, v * v, jac=False)
+        r, J = sysm.residual_jac(X, v * v)
+        J[:, 3 * n:] *= 2 * v
+        return r, J
+
+    r, J = evalj(X, v)
     f = float(r @ r)
     for it in range(iters):
         G = J @ J.T
@@ -140,22 +150,22 @@ def solve(sysm, X, w, iters=400, tol=1e-14, log=None):
                 continue
             step = -J.T @ y
             Xn = X + step[: 3 * n].reshape(3, n).T
-            wn = w + step[3 * n:]
-            rn = sysm.residual_jac(Xn, wn, jac=False)
+            vn = v + step[3 * n:]
+            rn = evalj(Xn, vn, jac=False)
             fn = float(rn @ rn)
             if fn < f:
-                X, w, f = Xn, wn, fn
+                X, v, f = Xn, vn, fn
                 lam = max(lam / 5, 1e-14)
                 break
             lam *= 8
             if lam > 1e3:
-                return X, w, f
-        r, J = sysm.residual_jac(X, w)
+                return X, v * v, f
+        r, J = evalj(X, v)
         if log:
             log(it, f, lam)
         if f < tol ** 2:
             break
-    return X, w, f
+    return X, v * v, f
 
 
 def start(deg, shells, product=False):
@@ -188,6 +198,41 @@ def start(deg, shells, product=False):
     return X, W
 
 
+def s3_start(deg, factor, steps=400):
+    """uniform points on the upper half of S^3 (Riesz energy, images under x -> -x and w -> -w), projected into the ball"""
+    Z = math.ceil(math.comb(deg + 3, 3) / 4)
+    P = max(2, int(round(factor * Z / 2)))
+    rng = np.random.default_rng(1)
+    Q = rng.normal(size=(P, 4))
+    Q /= np.linalg.norm(Q, axis=1, keepdims=True)
+    signs = np.array([[a, b, c, d] for a in (1, -1) for b in (1, -1) for c in (1, -1) for d in (1, -1)])
+    signs = signs[[i for i in range(16) if True]]
+    group = [np.array(g) for g in ([1, 1, 1, 1], [-1, -1, -1, 1], [1, 1, 1, -1], [-1, -1, -1, -1])]
+    step = 0.05 / math.sqrt(P)
+    for it in range(steps):
+        imgs = [Q * g for g in group]
+        A = np.vstack(imgs)
+        grad = np.zeros_like(Q)
+        for gi, g in enumerate(group):
+            diff = Q[:, None, :] - A[None, :, :]
+            d2 = (diff ** 2).sum(-1)
+            idx = np.arange(P)
+            d2[idx, gi * P + idx] = np.inf if gi == 0 else d2[idx, gi * P + idx]
+            d2 = np.maximum(d2, 1e-12)
+            f = d2 ** (-2.5)
+            grad += (f[:, :, None] * diff).sum(1) * g
+        grad -= (grad * Q).sum(1, keepdims=True) * Q
+        gn = np.linalg.norm(grad, axis=1, keepdims=True)
+        Q = Q + step * grad / (gn.mean() + 1e-30)
+        Q /= np.linalg.norm(Q, axis=1, keepdims=True)
+        step *= 0.995
+    Q[:, 3] = np.abs(Q[:, 3])
+    X = Q[:, :3]
+    w = np.sqrt(np.maximum(1 - (X ** 2).sum(1), 1e-3))
+    w = w / (2 * w.sum())
+    return X, w
+
+
 def write_rule(path, X, w, deg):
     P = np.vstack([X, -X])
     wt = np.concatenate([w, w]) * VOLUME
@@ -201,6 +246,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--shells", type=int, default=0)
     ap.add_argument("--product", action="store_true", help="start from the exact product rule (Lebedev of degree n on every shell)")
+    ap.add_argument("--s3", type=float, default=0, help="start: points uniform on the upper half of S^3 projected into the ball, factor times Z nodes")
     ap.add_argument("--target", type=int, default=0, help="stop reducing at this node count")
     ap.add_argument("--chunk", type=float, default=0.03, help="fraction of pairs removed per step")
     a = ap.parse_args()
@@ -211,7 +257,7 @@ def main():
     t0 = time.time()
     sysm = System(deg - 1 if deg % 2 else deg)  # even-parity conditions up to degree n (even) or n-1 (odd)
     print("equations", len(sysm.B), "setup %.1fs" % (time.time() - t0), flush=True)
-    X, w = start(deg, shells, a.product)
+    X, w = s3_start(deg, a.s3) if a.s3 else start(deg, shells, a.product)
     print("start pairs", len(w), "nodes", 2 * len(w), flush=True)
     X, w, f = solve(sysm, X, w)
     print("solve start: res %.2e" % math.sqrt(f), flush=True)
