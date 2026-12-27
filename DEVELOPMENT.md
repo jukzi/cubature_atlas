@@ -327,3 +327,24 @@ duplicate scan from 1,024 points and the interval Legendre recurrence from
 functions run when Numba is absent or `NUMBA_DISABLE_JIT=1` is set. No fast
 math is used. Dense moment products and least-squares solves use NumPy's
 BLAS and LAPACK routines.
+
+### Examples reference integrals
+
+The exact/reference values for Figures D and E are precomputed in
+`site_template/index.html` (`REFERENCE_INTEGRALS`), not evaluated when the page
+loads or the function changes. If an example function or domain changes, regenerate
+the table offline and review the changed values:
+
+```sh
+python tools/precompute_reference_integrals.py --out reference-table.js --update-template site_template/index.html
+```
+
+The optional generator needs NumPy with extended-precision `longdouble` (for
+example Linux x86-64) and mpmath. It uses 60-digit analytic formulas where
+available, cross-checks them by product quadrature, and otherwise increases
+extended-precision Gaussian product orders until the values converge. For the
+sphere it uses surface measure (4π), and for the ball the radial volume measure
+(4π/3). Independent Fourier formulas check round-domain cosine, sine and sinc
+references; separated formulas check prism and pyramid cosine and sine. The browser only reads the rounded constants, including the analytic
+(`A`) or numerical-reference (`R`) source flag. This one-time generator is
+not required in a normal site build.

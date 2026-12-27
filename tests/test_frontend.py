@@ -261,6 +261,62 @@ for(const n of [1,3,27,29,51,201]){
         table = build_atlas.load_newton_cotes()
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True, input=table, text=True)
 
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_example_reference_integrals_are_precomputed(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const DOM={interval:{dim:1,box:true},triangle:{dim:2},square:{dim:2,box:true},
+  tetra:{dim:3},cube:{dim:3,box:true},pyramid:{dim:3},prism:{dim:3},
+  sphere:{dim:3},ball:{dim:3},disk:{dim:2}};
+eval(read('var DELTA=', 'function exprText('));
+eval(read('var REFERENCE_INTEGRALS=', 'function poRule('));
+assert.deepStrictEqual(Object.keys(REFERENCE_INTEGRALS).sort(),Object.keys(DOM).sort());
+for(const dom of Object.keys(DOM)){
+  assert.deepStrictEqual(Object.keys(REFERENCE_INTEGRALS[dom]).sort(),FNL(dom).sort());
+  for(const k of FNL(dom)){
+    const r=exactValue(dom,k);
+    assert.ok(Number.isFinite(r.val),dom+'/'+k);
+    assert.ok(r.src==='A'||r.src==='R');
+    assert.strictEqual(exactValue(dom,k),r);
+  }
+}
+assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),91);
+// 60-digit exponential divided difference and independent one-dimensional integral.
+assert.strictEqual(exactValue('triangle','gosc').val,-0.033213774365191025);
+assert.strictEqual(exactValue('square','cos').val,4);
+assert.strictEqual(exactValue('cube','cos').val,8);
+// Independent Fourier formulas for the true 4*pi surface and 4*pi/3 volume.
+const R=2*Math.hypot(1,Math.PI,2), phase=1+Math.PI+2;
+const sphere=r=>4*Math.PI*Math.sin(r)/r;
+const ball=r=>4*Math.PI*(Math.sin(r)-r*Math.cos(r))/(r*r*r);
+const near=(a,b)=>assert.ok(Math.abs(a-b)<2e-15*Math.max(1,Math.abs(b)),[a,b]);
+near(exactValue('sphere','cos').val,4*Math.PI+Math.cos(phase)*sphere(R));
+near(exactValue('ball','cos').val,4*Math.PI/3+Math.cos(phase)*ball(R));
+near(exactValue('sphere','sin').val,Math.sin(1)*sphere(4*Math.sqrt(3)));
+near(exactValue('ball','sin').val,Math.sin(1)*ball(4*Math.sqrt(3)));
+const shifted=Math.sin(7*Math.sqrt(3))/(7*Math.sqrt(3));
+near(exactValue('sphere','sinc').val,sphere(14)*shifted);
+near(exactValue('ball','sinc').val,ball(14)*shifted);
+near(exactValue('disk','sinc').val,2*Math.PI*(1-Math.cos(7))/49);
+assert.strictEqual(exactValue('prism','runge').val,0.051216089063281366);
+assert.strictEqual(exactValue('pyramid','runge').val,0.04516870174128487);
+
+assert.ok(!html.includes('function refIntegral(')&&!html.includes('function analytic('));
+assert.ok(!html.includes('refCache')&&!html.includes('window.__selftest='));
+const st={dom:'triangle',fn:'gosc',src:'found'}, normSrc=()=>st.src, EXMX=()=>1;
+const ruleFor=()=>({n:1,pts:[[0,0,1]]}), viewRuleAt=()=>ruleFor();
+eval(read('function evalRulePts(', '/* Estimate of the relative rounding'));
+eval(read('var exErrCache=', 'function fnButtons('));
+for(const fn of [exErrors,exErrorsExact]){
+  const r=fn(),q=fdef(st.dom,st.fn)([0,0]);
+  assert.strictEqual(r.ex,exactValue(st.dom,st.fn));
+  assert.strictEqual(r.rows[0].err,Math.abs(q-r.ex.val));
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
     def test_template_scripts_parse_cleanly_in_node(self):
         node = shutil.which("node")
         if not node:
