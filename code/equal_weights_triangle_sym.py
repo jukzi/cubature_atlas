@@ -394,6 +394,69 @@ def start(m):
     return cent, np.concatenate([reps[:, 0], reps[:, 1]])
 
 
+def orbit_params(lam_nodes):
+    """D3 orbit representatives (a, b) of a symmetric node set (rows (l1, l2, l3)); returns (cent, a, b)."""
+    key = lambda q: tuple(np.round(q, 7))
+    left = {key(q) for q in lam_nodes}
+    cent, A, B = False, [], []
+    for q in lam_nodes[np.lexsort((lam_nodes[:, 2], lam_nodes[:, 1], lam_nodes[:, 0]))]:
+        if key(q) not in left:
+            continue
+        images = [np.roll(q, k) for k in range(3)] + [np.roll(q[[0, 2, 1]], k) for k in range(3)]
+        for im in images:
+            left.discard(key(im))
+        if np.abs(q - 1 / 3).max() < 1e-7:
+            cent = True
+            continue
+        axis = [im for im in images if abs(im[1] - im[2]) < 1e-7]
+        if axis:
+            A.append(math.acos(math.sqrt(min(1.0, max(0.0, axis[0][0]))))); B.append(MIRROR_B)
+        else:
+            u = np.sqrt(np.maximum(q, 0))
+            A.append(math.acos(min(1.0, u[0]))); B.append(math.atan2(u[2], u[1]))
+    return cent, np.array(A), np.array(B)
+
+
+def start_from_rule(path, target, grid=6):
+    """Start for a higher degree: the nodes of a solved lower-degree rule plus whole D3 orbits placed one by one at
+    the centre of the largest empty circle (candidates on a lattice of spacing h/grid in the fundamental domain)
+    until the node count reaches target."""
+    from scipy.spatial import cKDTree
+    rule = json.load(open(path))
+    xy = np.array(rule["nodes"], float)[:, :2]
+    lam = np.column_stack([1 - xy.sum(1), xy[:, 0], xy[:, 1]])
+    cent, A, B = orbit_params(lam)
+    p = np.concatenate([A, B])
+    h = math.sqrt(0.5 / target)
+    step = h / grid
+    cand = []
+    for i in range(int(1 / step) + 1):
+        for j in range(int(1 / step) + 1 - i):
+            l = np.array([1 - (i + j) * step, i * step, j * step])
+            if l[1] <= l[2] + 1e-12 and l[0] >= 0:   # fundamental domain l2 <= l3
+                cand.append(l)
+    cand = np.array(cand)
+    nodes_now = list(node_xy(p, cent))
+    tree = cKDTree(np.array(nodes_now))
+    dist = tree.query(cand[:, 1:3])[0]
+    N = count_nodes(p.reshape(2, -1).T, cent)
+    newA, newB = [], []
+    while N < target:
+        k = int(np.argmax(dist))
+        q = cand[k]
+        on_axis = abs(q[1] - q[2]) < 1e-12
+        u = np.sqrt(np.maximum(q, 0))
+        a = math.acos(min(1.0, u[0]))
+        b = MIRROR_B if on_axis else math.atan2(u[2], u[1])
+        par = np.array([[a, b]])
+        new_xy = used_nodes(par, False)[:, 1:3]
+        newA.append(a); newB.append(b)
+        N += len(new_xy)
+        d2 = cKDTree(new_xy).query(cand[:, 1:3])[0]
+        dist = np.minimum(dist, d2)
+    return cent, np.concatenate([A, newA, B, newB]) if False else np.concatenate([np.concatenate([A, newA]), np.concatenate([B, newB])])
+
+
 def nodes(p, cent):
     return used_nodes(p.reshape(2, -1).T, cent)
 
@@ -419,13 +482,18 @@ def write_rule(d, X, out, command):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--degree", type=int, required=True)
-    ap.add_argument("--m", type=int, required=True)
+    ap.add_argument("--m", type=int, default=0)
+    ap.add_argument("--from-rule", default=None, help="solved lower-degree rule file used as the start")
+    ap.add_argument("--target", type=int, default=0, help="node count of the start with --from-rule")
     ap.add_argument("--out", required=True)
     ap.add_argument("--checkpoint", default=None, help="npy file with the orbit angles, written after every step, read to resume")
     ap.add_argument("--min-ratio", type=float, default=0.1, help="minimum node distance as a fraction of sqrt(volume/N); 0 = off")
     ap.add_argument("--reduce", action="store_true", help="remove orbits while the system stays solvable and the minimum distance holds")
     args = ap.parse_args()
-    cent, p0 = start(args.m)
+    if args.from_rule:
+        cent, p0 = start_from_rule(args.from_rule, args.target)
+    else:
+        cent, p0 = start(args.m)
     print("start N =", count_nodes(p0.reshape(2, -1).T, cent), flush=True)
     ck = args.checkpoint
     if ck and os.path.exists(ck):
