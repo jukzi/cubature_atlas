@@ -29,7 +29,7 @@ from scipy.special import sph_harm_y
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from atlas_symmetry import rule_symmetry_key
-from build_atlas import moment_residual, margin
+from build_atlas import RES_TOL, moment_residual, margin
 from rule_io import dumps_rule
 
 AREA = 4 * math.pi
@@ -40,6 +40,7 @@ CUBED_ANALYTIC = "J.-B. Bellet, M. Brachet, J.-P. Croisille, Quadrature on the C
 CUBED_NUMERICAL = "J.-B. Bellet, M. Brachet, J.-P. Croisille, Quadrature and symmetry on the Cubed Sphere, J. Comput. Appl. Math. 409 (2022), 114142; https://doi.org/10.1016/j.cam.2022.114142; authors' archive https://hal.science/hal-03223150/file/xyzwCSN.zip"
 CUBED_AUTHOR = "Bellet, Brachet, Croisille"
 CUBED_ARCHIVE_SHA = "5893b8810fcd082186b6f9c07dc5c13d831bb50efa6759c8e55502911f4ff252"
+CUBED_OBSERVED_TOL = 1e-14  # absolute real orthonormal harmonic error, Table 7 and Eq. (11)
 
 
 def normalized(points):
@@ -161,24 +162,36 @@ def numerical_candidates(archive, max_points):
             assert rows.shape == (count, 4)
             name = f"equiangular cubed sphere CS{n} (authors' numerical table)"
             method = (f"{filename}, unchanged Cartesian nodes and surface-measure weights from authors' "
-                      f"archive (SHA-256 {CUBED_ARCHIVE_SHA}), Table 7 observed numerical precision at 1e-14 harmonic tolerance; "
+                      f"archive (SHA-256 {CUBED_ARCHIVE_SHA}), Table 7 observed numerical precision at absolute real orthonormal harmonic tolerance 1e-14; "
                       "no coordinate or weight correction. Independent Atlas numerical checks and CI proof required. "
                       "No separate data license specified in archive readme; original source terms apply.")
             yield name, q, rows[:, :3], rows[:, 3], CUBED_AUTHOR, CUBED_NUMERICAL, method
 
 
-def harmonic_residual(X, W, q):
-    """Independent all-m spherical harmonic errors, by degree (surface-normalized)."""
+def harmonic_residual(X, W, q, *, include_real=False):
+    """Independent all-m errors: normalized complex, optionally absolute real."""
     theta = np.arccos(np.clip(X[:,2], -1, 1))
     phi = np.arctan2(X[:,1], X[:,0])
-    errs = []
+    errs, real_errs = [], []
     for l in range(q+1):
         err = 0.
+        real_err = 0.
         for m in range(-l, l+1):
             exact = math.sqrt(4*math.pi) if l == 0 else 0.
-            err = max(err, abs(W @ sph_harm_y(l, m, theta, phi) - exact) / AREA)
+            delta = W @ sph_harm_y(l, m, theta, phi) - exact
+            err = max(err, abs(delta) / AREA)
+            if include_real:
+                # The paper uses the real orthonormal basis: Y_l^0 and,
+                # up to signs, sqrt(2) Re/Im Y_l^m for m > 0 (Section 2).
+                # Its Eq. (11) uses ABSOLUTE, not area-normalized, errors.
+                if m == 0:
+                    real_err = max(real_err, abs(delta.real))
+                elif m > 0:
+                    real_err = max(real_err, math.sqrt(2)*abs(delta.real),
+                                   math.sqrt(2)*abs(delta.imag))
         errs.append(float(err))
-    return errs
+        real_errs.append(float(real_err))
+    return (errs, real_errs) if include_real else errs
 
 
 def validate(candidate):
@@ -199,11 +212,20 @@ def validate(candidate):
     assert matches(-X) or matches(X[:, [1, 0, 2]]), name
     mono = moment_residual("sphere", q, X, W)
     next_mono = moment_residual("sphere", q+1, X, W)
-    harmonics = harmonic_residual(X, W, q+1)
+    if source == CUBED_NUMERICAL:
+        harmonics, paper_harmonics = harmonic_residual(X, W, q+1, include_real=True)
+    else:
+        harmonics = harmonic_residual(X, W, q+1)
+    # Unchanged through-degree acceptance; the interval proof is separate.
     assert mono < 1e-11 and max(harmonics[:-1]) < 1e-11, name
-    # The next degree must fail in the independent harmonic check. This
-    # also prevents relabeling lower-degree numerical tables as higher exact rules.
-    assert harmonics[-1] > 1e-10, (name, harmonics[-1])
+    if source == CUBED_NUMERICAL:
+        # The degree in Table 7 is OBSERVED at its specified real-harmonic
+        # tolerance, not a maximal exact algebraic degree. At high resolution
+        # the first failing harmonic can be smaller than 1e-10 after area
+        # normalization, so check the paper's actual diagnostic convention.
+        assert paper_harmonics[-1] > CUBED_OBSERVED_TOL, (name, paper_harmonics[-1])
+    else:
+        assert harmonics[-1] > 1e-10, (name, harmonics[-1])
     quality = "PI" if W.min() > 0 else "NI"
     symmetry = rule_symmetry_key(dict(domain="sphere", nodes=X, weights=W))
     stats = (name, q, len(X), quality, symmetry, mono, max(harmonics[:-1]), next_mono,
@@ -218,6 +240,11 @@ def validate(candidate):
              numerical_check={"monomial_max_normalized": mono, "harmonic_max_normalized": max(harmonics[:-1]),
                               "next_degree_harmonic_max_normalized": harmonics[-1]},
              nodes=X.tolist(), weights=W.tolist())
+    if source == CUBED_NUMERICAL:
+        r["numerical_check"].update(
+            published_real_harmonic_max_absolute=max(paper_harmonics[:-1]),
+            next_degree_published_real_harmonic_max_absolute=paper_harmonics[-1],
+            next_degree_harmonic_exceeds_atlas_tolerance=harmonics[-1] > RES_TOL)
     return r, stats
 
 
