@@ -1486,8 +1486,16 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
     if(!iv){cells+='<td class="'+(dl==null||!piOwn?'dim':(dl<=0?'delta-ok':'delta-up'))+'">'+(dl!=null&&!piOwn?'':dtxt)+'</td>';
       if(lit){var lo=litOwn(lit,i);cells+='<td class="dim litn">'+(lit.arr[i]==null?'–':!lo.show?'':TR('lit')+rlink(lit.arr[i],lo.url)+litSymSup(lit,i)+'<span class="mk">'+optStar(lit.arr[i],d.low[i],n)+'<span class="ml">'+cite.apply(null,lit.src[i])+'</span></span>')+'</td>';}
       FK.forEach(function(k){cells+='<td class="dim">'+famCell(k,st.dom,n,d.low[i])+'</td>';});if(hasStored('gauss',st.dom))cells+='<td class="dim">'+(inRepo('gauss',st.dom,n)?fmt(d.gauss[i])+starCell(d.gauss[i],d.low[i],n):'–')+'</td>';}
-    /* a degree without any rule in a shown column gets no row */
-    var hasRule=piOwn||(po&&po.arr[i]!=null&&!!poOwn(st.dom,n))||(lit&&lit.arr[i]!=null&&litOwn(lit,i).show)||FK.some(function(k){var fr=famRule(k,st.dom,n);return fr&&fr.deg===n;})||(!iv&&hasStored('gauss',st.dom)&&inRepo('gauss',st.dom,n))||(iv&&FORMULA.filter(function(k){return hasStored(k,'interval');}).some(function(k){return seriesOf('interval',k)[i]!=null;}));
+    /* Gauss counts are comparisons only. A higher-degree interval formula
+       can supply a count, but only its stored degree qualifies for a row. */
+    var hasRule=piOwn || (!iv && po && po.arr[i]!=null && pr) || (!iv && lit && lo.show) ||
+      FK.some(function(k){
+        var fr=famRule(k,st.dom,n);
+        return fr && fr.deg===n;
+      }) ||
+      (iv && FORMULA.some(function(k){
+        return k!=='gauss' && hasStored(k,'interval') && STORED[k].interval.includes(n);
+      }));
     if(!hasRule)continue;
     tr.dataset.n=n;
     tr.innerHTML=cells;(function(nn){tr.onclick=function(e){if(e.target.closest&&e.target.closest('a'))return;navigate(function(){setDeg(nn);showWorkspace('rule');});};})(n);tb.appendChild(tr);}
