@@ -452,13 +452,33 @@ def main():
         verify_cmd.extend(["--report", args.report])
     if args.summary:
         verify_cmd.extend(["--summary", args.summary])
-    # the Gauss product rules have their own, much faster proof (tools/verify_gauss_rules.py); their files are read-only
+    # The Gauss product theorem is also applicable to a validated exact copy.
+    # Prove the target's actual stored numbers anew, never reuse the source sidecar.
     gauss_files = [f for f in files if family_id(f) == "gauss_legendre"]
-    general_files = [f for f in files if f not in gauss_files]
+    gauss_copies = [f for f in files if f in copies and f not in gauss_files and
+                    json.loads(Path(f).read_text(encoding="utf8"))["copied_from"].split("/")[1] == "gauss_legendre"]
+    general_files = [f for f in files if f not in gauss_files and f not in gauss_copies]
     if gauss_files:
         rc = run_step([sys.executable, os.path.join(TOOLS, "verify_gauss_rules.py"), "--strict", "--jobs", str(args.jobs)] + gauss_files)
         if rc != 0:
             print("Interval proof of the Gauss rules failed; no files will be committed.", flush=True)
+            return rc
+    # Original Gauss files remain read-only. Only editable copies needing
+    # preparation get a fresh sidecar; already-proven copies are rechecked
+    # without rewriting their existing proof.
+    for save, paths in (
+        (True, [f for f in gauss_copies if f in editable]),
+        (False, [f for f in gauss_copies if f not in editable]),
+    ):
+        if not paths:
+            continue
+        cmd = [sys.executable, os.path.join(TOOLS, "verify_gauss_rules.py"), "--strict",
+               "--jobs", str(args.jobs), "--exact-copies-base", args.base]
+        if save:
+            cmd.append("--save")
+        rc = run_step(cmd + paths)
+        if rc != 0:
+            print("Interval proof of the exact Gauss copies failed; no files will be committed.", flush=True)
             return rc
     if general_files:
         verify_cmd.extend(general_files)

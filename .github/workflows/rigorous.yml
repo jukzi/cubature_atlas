@@ -22,6 +22,9 @@ on:
       - "tools/rule_io.py"
       - "tools/minimize_l2.py"
       - "tools/prepare_pr_rules.py"
+      - "tools/verify_gauss_rules.py"
+      - "tools/gauss_proof.py"
+      - "tools/partition_proof_rules.py"
       - ".github/workflows/rigorous.yml"
   workflow_dispatch:
 
@@ -112,6 +115,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -128,8 +133,16 @@ jobs:
           git ls-files 'rules/*/*/*.json' | grep -v '^rules/gauss_legendre/' \
             | awk -F/ '{n=split($NF,a,"-"); if (a[3]+0 < 50) print}' | shuf -n 200 > sample.txt
           wc -l sample.txt
-          python tools/verify_rigorous.py --jobs 0 --fail-fast --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY" $(cat sample.txt)
+          python tools/partition_proof_rules.py --base HEAD^1 --general-list general.txt --copy-list gauss-copies.txt < sample.txt
+          if [ -s general.txt ]; then
+            mapfile -t general < general.txt
+            python tools/verify_rigorous.py --jobs 0 --fail-fast --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY" "${general[@]}"
+          fi
           python tools/verify_gauss_rules.py --strict --jobs 0
+          if [ -s gauss-copies.txt ]; then
+            mapfile -t copies < gauss-copies.txt
+            python tools/verify_gauss_rules.py --strict --jobs 0 --exact-copies-base HEAD^1 "${copies[@]}"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -162,9 +175,20 @@ jobs:
       - run: pip install numpy scipy python-flint mpmath==1.3.0
       - name: All rules of the shard
         run: |
-          # the Gauss product rules have their own proof (tools/verify_gauss_rules.py, shard 0)
-          python tools/verify_rigorous.py --jobs 0 --shard "${{ matrix.shard }}/8" --report interval_proofs.json --update --read-only-literature --summary "$GITHUB_STEP_SUMMARY" $(git ls-files 'rules/*/*/*.json' | grep -v '^rules/gauss_legendre/')
-          if [ "${{ matrix.shard }}" = "0" ]; then python tools/verify_gauss_rules.py --strict --jobs 0; fi
+          # Ordinary rules are sharded as before. Gauss products and validated
+          # exact copies of those products use their dedicated proof in shard 0.
+          git ls-files 'rules/*/*/*.json' | python tools/partition_proof_rules.py --base HEAD --general-list general.txt --copy-list gauss-copies.txt
+          if [ -s general.txt ]; then
+            mapfile -t general < general.txt
+            python tools/verify_rigorous.py --jobs 0 --shard "${{ matrix.shard }}/8" --report interval_proofs.json --update --read-only-literature --summary "$GITHUB_STEP_SUMMARY" "${general[@]}"
+          fi
+          if [ "${{ matrix.shard }}" = "0" ]; then
+            python tools/verify_gauss_rules.py --strict --jobs 0
+            if [ -s gauss-copies.txt ]; then
+              mapfile -t copies < gauss-copies.txt
+              python tools/verify_gauss_rules.py --strict --jobs 0 --exact-copies-base HEAD "${copies[@]}"
+            fi
+          fi
           git ls-files --modified --others --exclude-standard rules | grep "\.proof$" > changed_proofs.txt || true
           if [ -s changed_proofs.txt ]; then tar czf proofs-${{ matrix.shard }}.tgz -T changed_proofs.txt; fi
       - uses: actions/upload-artifact@v4
