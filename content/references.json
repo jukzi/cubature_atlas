@@ -265,6 +265,12 @@
   },
   {
     "y": "2026",
+    "t": "C. Shukla: Two cubature rules for the hypercube, with independent verification. Zenodo dataset (2026), doi:10.5281/zenodo.24085371 (CC BY 4.0). Degree 7 on the 4D cube with 52 nodes, degree 5 on the 5D cube with 31 nodes.",
+    "u": "https://doi.org/10.5281/zenodo.24085371",
+    "n": 49
+  },
+  {
+    "y": "2026",
     "t": "C. Vander Galien: Twenty-one fully symmetric quadrature rules with positive weights and interior nodes for the tetrahedron and triangular prism. Zenodo dataset, version 1.1 (2026), doi:10.5281/zenodo.25200184 (CC BY 4.0).",
     "u": "https://doi.org/10.5281/zenodo.25200184",
     "n": 48
