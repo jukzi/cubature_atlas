@@ -1,0 +1,22 @@
+{
+  "id": "frontin_2021",
+  "tag": "FR",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Frontin et al. 2021 (4D, literature)",
+    "de": "Frontin et al. 2021 (4D, Literatur)"
+  },
+  "short": {
+    "en": "Frontin",
+    "de": "Frontin"
+  },
+  "description": {
+    "en": "Fully symmetric PI rules of C. V. Frontin, G. S. Walters, F. D. Witherden, C. W. Lee, D. M. Williams, D. L. Darmofal: Foundations of space-time finite element methods: Polytopes, interpolation, and integration. Applied Numerical Mathematics 166 (2021) 92–113. Tesseract (the 4D cube [−1,1]^4) degrees 3–17 and pentatope (the 4D simplex) degrees 2–16, taken from the expanded nodes of the supplementary files (CC BY 4.0, 32 digits). The tesseract is not mapped; the pentatope {x_i ≥ −1, Σ x_i ≤ −2} of the files is mapped by x → (x+1)/2, w → w/16 to the atlas pentatope {x_i ≥ 0, Σ x_i ≤ 1} of volume 1/24. All numbers are rounded once to double precision (code/import_frontin_2021.py), nothing is moved or changed; the build re-checks the moment equations.",
+    "de": "Voll symmetrische PI-Regeln von C. V. Frontin, G. S. Walters, F. D. Witherden, C. W. Lee, D. M. Williams, D. L. Darmofal: Foundations of space-time finite element methods: Polytopes, interpolation, and integration. Applied Numerical Mathematics 166 (2021) 92–113. Tesseract (der 4D-Würfel [−1,1]^4) Grade 3–17 und Pentatop (der 4D-Simplex) Grade 2–16, übernommen aus den ausgeschriebenen Knoten der Zusatzdateien (CC BY 4.0, 32 Stellen). Das Tesseract wird nicht abgebildet; das Pentatop {x_i ≥ −1, Σ x_i ≤ −2} der Dateien wird durch x → (x+1)/2, w → w/16 auf das Atlas-Pentatop {x_i ≥ 0, Σ x_i ≤ 1} vom Volumen 1/24 abgebildet. Alle Zahlen werden einmal auf doppelte Genauigkeit gerundet (code/import_frontin_2021.py), nichts wird verschoben oder verändert; der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    42
+  ],
+  "author": "Frontin et al."
+}

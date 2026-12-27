@@ -67,9 +67,9 @@ import pyramid
 from rule_io import unpack_rule, content_sha, smallest_first
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "prism": 3}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "prism": 3, "tesseract": 4, "pentatope": 4}
 VOL = {"interval": Fraction(2), "triangle": Fraction(1, 2), "square": Fraction(4), "tetra": Fraction(1, 6), "cube": Fraction(8), "pyramid": Fraction(4, 3), "prism": Fraction(1)}
-LEGENDRE = {"interval", "square", "cube", "pyramid", "prism"}
+LEGENDRE = {"interval", "square", "cube", "pyramid", "prism", "tesseract"}
 RES_TOL = 1e-11
 INSIDE_TOL = 1e-12  # numerical tolerance for the node location of the stored rule (same as tools/build_atlas.py)
 U = 2.0 ** -53

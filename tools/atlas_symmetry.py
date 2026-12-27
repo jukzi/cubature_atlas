@@ -3,8 +3,8 @@ import itertools
 from itertools import product
 import numpy as np
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2}
-SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4}
+SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball", "tesseract"}
 
 def domain_maps(dom):
     """Symmetry maps of the domain: signed permutation matrices (box domains) or vertex permutations (simplex)."""
@@ -182,6 +182,10 @@ SYMMETRY_KEYS = {
     "triangle": {"full": (6, "D3"), "chiral": (3, "C3"), "mirror": (2, "D1"), "none": (1, "C1")},
     "prism": {"full": (12, "D3h"), "c3h": (6, "C3h"), "c3v": (6, "C3v"), "d3": (6, "D3"), "c2v": (4, "C2v"),
               "c3": (3, "C3"), "mirror_h": (2, "Cs"), "mirror_v": (2, "Cs"), "c2": (2, "C2"), "none": (1, "C1")},
+    # 4D: the full group of the tesseract is the hyperoctahedral group (order 384), that of the pentatope S5 (order 120);
+    # every other subgroup is stored as "g<order>" (see symmetry_key)
+    "tesseract": {"full": (384, "B4"), "none": (1, "C1")},
+    "pentatope": {"full": (120, "S5"), "none": (1, "C1")},
     "tetra": {"full": (24, "Td"), "chiral": (12, "T"), "c3v": (6, "C3v"), "c3": (3, "C3"), "s4": (4, "S4"),
               "d2": (4, "D2"), "c2v": (4, "C2v"), "d2d": (8, "D2d"), "mirror": (2, "Cs"), "c2": (2, "C2"),
               "none": (1, "C1")},
@@ -218,6 +222,8 @@ def symmetry_key(dom, h):
         return "none"
     if n == full:
         return "full"
+    if dom in ("tesseract", "pentatope"):
+        return "g%d" % n
     if dom == "prism":
         sym = prism_schoenflies(h)
         if sym == "Cs":

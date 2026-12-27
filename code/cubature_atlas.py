@@ -9,9 +9,9 @@ import numpy as np
 from itertools import product
 from scipy.optimize import least_squares
 
-DIM = {"interval": 1, "square": 2, "cube": 3, "triangle": 2, "tetra": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2}
-VOL = {"interval": 2.0, "square": 4.0, "cube": 8.0, "triangle": 0.5, "tetra": 1 / 6, "pyramid": 4 / 3, "sphere": 4 * np.pi, "ball": 4 * np.pi / 3, "prism": 1.0, "disk": np.pi}
-BOX = ("interval", "square", "cube")
+DIM = {"interval": 1, "square": 2, "cube": 3, "triangle": 2, "tetra": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4}
+VOL = {"interval": 2.0, "square": 4.0, "cube": 8.0, "triangle": 0.5, "tetra": 1 / 6, "pyramid": 4 / 3, "sphere": 4 * np.pi, "ball": 4 * np.pi / 3, "prism": 1.0, "disk": np.pi, "tesseract": 16.0, "pentatope": 1 / 24}
+BOX = ("interval", "square", "cube", "tesseract")
 
 
 def indices(name, n):
