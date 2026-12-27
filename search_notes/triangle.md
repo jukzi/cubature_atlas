@@ -115,3 +115,7 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - Xiao–Gimbutas (2010): 110@24 and 118@25 have no node data (the paper lists reflection-symmetric rules; the authors' repository `zgimbutas/triasymq` has only rotationally symmetric ones with 111 and 117 nodes).
 - Printed tables of Xiao–Gimbutas and Wandzura–Xiao: `code/import_xiao_wandzura.py`. A 6-orbit weight in one table was doubled: always run the moment check.
 - Where a cell has only a literature count, reproduce it from published formulas or find an equal or smaller rule.
+
+## Prescribed weights in collapsed angles
+
+- Degree 4, facet_weight_search.py found TW with 7 nodes and EQW with 8. At degree 6, EQW with 14–18 nodes stalled at residual 0.0037 over three starts per count (140 iterations each).

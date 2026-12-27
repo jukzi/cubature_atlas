@@ -307,10 +307,86 @@ class BoxInvariantBasis:
         return vals, grads
 
 
+FAST_BASIS = True
+
+
+def _raw_degrees_2d(degree):
+    return np.array([i + j for i in range(degree + 1) for j in range(degree - i + 1)], dtype=int)
+
+
+def _pkd_raw_fast_2d(degree, bary, degree_major=False, values_only=False):
+    """Vectorised version of _simplex_pkd_raw for the triangle: the Jacobi recursion over j runs for all i at once."""
+    n = degree
+    npts = len(bary)
+    l0, l1, l2 = bary[:, 0], bary[:, 1], bary[:, 2]
+    a1 = l1 - l0
+    s1 = l0 + l1
+    a2 = 2.0 * l2 - 1.0
+    p1, p1_a, p1_s = _homog_jacobi_with_deriv(0.0, a1, s1, n)
+    p1 = np.array(p1)
+    p1_a = np.array(p1_a)
+    p1_s = np.array(p1_s)
+    ii = np.arange(n + 1)
+    alpha = (2.0 * ii + 1.0)[:, None]
+    offs = np.concatenate(([0], np.cumsum(n - ii + 1)[:-1]))
+    total = int(np.sum(n - ii + 1))
+    vals = np.empty((total, npts))
+    if values_only:
+        grads = None
+    else:
+        grads = np.empty((3, total, npts)) if degree_major else np.empty((total, npts, 3))
+    dstart = np.concatenate(([0], np.cumsum(np.arange(n + 1) + 1)[:-1]))
+    cc = np.sqrt((2.0 * ii + 1.0)[:, None] * (2.0 * ii[:, None] + 2.0 * np.arange(n + 1)[None, :] + 2.0))  # (i, j)
+    r_prev = None
+    r = np.ones((n + 1, npts))
+    da = np.zeros((n + 1, npts))
+    da_prev = None
+    for j in range(n + 1):
+        k = n - j + 1
+        c = cc[:k, j][:, None]
+        pi, pia, pis = p1[:k], p1_a[:k], p1_s[:k]
+        if values_only:
+            vals[dstart[j:j + k] + np.arange(k)] = c * pi * r[:k]
+        elif degree_major:
+            rows = dstart[j:j + k] + np.arange(k)
+            vals[rows] = c * pi * r[:k]
+            grads[0, rows] = c * (-pia + pis) * r[:k]
+            grads[1, rows] = c * (pia + pis) * r[:k]
+            grads[2, rows] = c * pi * (2.0 * da[:k])
+        else:
+            rows = offs[:k] + j
+            vals[rows] = c * pi * r[:k]
+            grads[rows, :, 0] = c * (-pia + pis) * r[:k]
+            grads[rows, :, 1] = c * (pia + pis) * r[:k]
+            grads[rows, :, 2] = c * pi * (2.0 * da[:k])
+        if j == n:
+            break
+        kk = n - (j + 1) + 1
+        al = alpha[:kk]
+        if j == 0:
+            r_next = 0.5 * ((al + 2.0) * a2[None, :] + al)
+            da_next = np.broadcast_to(0.5 * (al + 2.0), (kk, npts)).copy() if not values_only else None
+        else:
+            m = j
+            c0 = 2.0 * (m + 1) * (m + al + 1) * (2 * m + al)
+            c1 = (2 * m + al + 1) * (2 * m + al + 2) * (2 * m + al)
+            c2 = (2 * m + al + 1) * (al * al)
+            c3 = 2.0 * (m + al) * m * (2 * m + al + 2)
+            lin = c1 * a2[None, :] + c2
+            r_next = (lin * r[:kk] - c3 * r_prev[:kk]) / c0
+            da_next = (c1 * r[:kk] + lin * da[:kk] - c3 * da_prev[:kk]) / c0 if not values_only else None
+        r_prev, da_prev = r, da
+        r, da = r_next, da_next
+    return vals, grads
+
+
 def _simplex_pkd_raw(dim, degree, bary):
     """Evaluate division-free orthonormal PKD basis (N_basis, P) and barycentric gradients (N_basis, P, dim+1)."""
     npts = len(bary)
     if dim == 2:
+        if FAST_BASIS:
+            v, g = _pkd_raw_fast_2d(degree, bary)
+            return v, g, _raw_degrees_2d(degree)
         l0 = bary[:, 0]
         l1 = bary[:, 1]
         l2 = bary[:, 2]
@@ -439,11 +515,45 @@ class SimplexInvariantBasis:
                 indptr.append(indptr[-1] + len(idx))
         self.proj = csr_matrix((np.concatenate(data), np.concatenate(cols), np.array(indptr)),
                                shape=(len(indptr) - 1, len(degs)))
+        # dense blocks per degree (rows of this degree times the raw functions of this degree)
+        self.blocks = []
+        row = 0
+        for deg in range(degree + 1):
+            r = ranks[deg]
+            if r == 0:
+                continue
+            idx = np.flatnonzero(degs == deg)
+            self.blocks.append((deg, row, row + r, self.proj[row:row + r][:, idx].toarray()))
+            row += r
         self.exact = np.zeros(self.m)
         self.exact[0] = math.sqrt(self.vol)
 
+    def _eval_and_grad_blocks(self, bary):
+        """Triangle: vectorised raw basis in degree-major layout, dense BLAS products per degree."""
+        raw_v, raw_g = _pkd_raw_fast_2d(self.degree, bary, degree_major=True)
+        npts = len(bary)
+        vals = np.empty((self.m, npts))
+        grads = np.empty((self.m, npts, 3))
+        for deg, r0, r1, q in self.blocks:
+            d0 = deg * (deg + 1) // 2
+            vals[r0:r1] = q @ raw_v[d0:d0 + deg + 1]
+            for c in range(3):
+                grads[r0:r1, :, c] = q @ raw_g[c, d0:d0 + deg + 1]
+        return vals, grads
+
+    def eval_values(self, bary):
+        """Triangle: invariant values (M, P) only (no gradients)."""
+        raw_v, _ = _pkd_raw_fast_2d(self.degree, bary, degree_major=True, values_only=True)
+        vals = np.empty((self.m, len(bary)))
+        for deg, r0, r1, q in self.blocks:
+            d0 = deg * (deg + 1) // 2
+            vals[r0:r1] = q @ raw_v[d0:d0 + deg + 1]
+        return vals
+
     def eval_and_grad(self, bary):
         """Return invariant values (M, P) and barycentric gradients (M, P, dim+1)."""
+        if self.dim == 2 and FAST_BASIS:
+            return self._eval_and_grad_blocks(bary)
         raw_v, raw_g, _ = _simplex_pkd_raw(self.dim, self.degree, bary)
         vals = self.proj @ raw_v
         npts = len(bary)
@@ -1408,7 +1518,7 @@ LATTICE_SPACINGS = (1.0, 0.9, 0.8)
 LATTICE_ONLY = False
 
 
-def _lattice_problem(degree, fixed_orbits, spacing):
+def _lattice_problem(degree, fixed_orbits, spacing, weights="nnls"):
     """Triangle: regular hexagonal lattice in angle coordinates as start (full D3 symmetry).
 
     With s_i = sqrt(lambda_i) the triangle is the positive octant of the unit sphere. The lattice
@@ -1435,11 +1545,12 @@ def _lattice_problem(degree, fixed_orbits, spacing):
                 seen.add(key)
                 reps.append(b)
     fixed_pts = np.vstack([_embed_points(False, _expand_simplex_orbit(rep)) for rep, _ in fixed_orbits])
-    kinds, coords = [], []
+    kinds, coords, reps_kept = [], [], []
     for b in reps:
         img = _embed_points(False, _expand_simplex_orbit(b))
         if float(np.min(np.linalg.norm(img[:, None] - fixed_pts[None], axis=2))) <= 0.4 * math.pi / (degree + 2):
             continue
+        reps_kept.append(b)
         if abs(b[0] - b[1]) < 1e-9 and abs(b[1] - b[2]) < 1e-9:
             kinds.append("center")
         elif abs(b[0] - b[1]) < 1e-9:
@@ -1459,7 +1570,44 @@ def _lattice_problem(degree, fixed_orbits, spacing):
         if kind != "center":
             theta[prob.coord_slices[i]] = coords[j]
             j += 1
+    if weights == "density":
+        # weights proportional to the equilibrium density sqrt(lambda0 lambda1 lambda2), floored near the boundary
+        allreps = [rep for rep, _ in fixed_orbits] + [np.array(b) for b in reps_kept]
+        rho = np.array([math.sqrt(max(np.sort(r)[0], (0.5 * step) ** 2) * np.sort(r)[1] * np.sort(r)[2]) for r in allreps])
+        w = 0.5 * rho / float(np.sum(prob.all_mults * rho))
+        theta[:prob.n_orbits] = np.sqrt(w)
+        return prob, theta
     return prob, prob.nnls_init_weights(theta)
+
+
+def merge_orbit_nodes(prob, theta):
+    """Expand the orbits to distinct nodes; orbits that collapsed (mirror lines, boundary) are merged with their weights added."""
+    from scipy.spatial import cKDTree
+    w_orb, reps, _ = prob.unpack(theta)
+    allreps = [r for r, _ in prob.fixed_orbits] + list(reps)
+    pts, ws = [], []
+    for r, w, m in zip(allreps, w_orb, prob.all_mults):
+        orbit = [_clean_simplex_row(b[1:]) for b in _expand_simplex_orbit(r)]
+        for q in orbit:
+            pts.append(q)
+            ws.append(w * m / len(orbit))
+    pts, ws = np.array(pts), np.array(ws)
+    parent = list(range(len(pts)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for a, b in cKDTree(pts).query_pairs(1e-9):
+        parent[find(a)] = find(b)
+    groups = {}
+    for i in range(len(pts)):
+        groups.setdefault(find(i), []).append(i)
+    nodes = np.array([pts[g[0]] for g in groups.values()])
+    weights = np.array([ws[g].sum() for g in groups.values()])
+    return nodes, weights
 
 
 def _solve_lattice_start(domain, degree, fixed_orbits):

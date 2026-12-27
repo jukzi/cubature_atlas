@@ -639,7 +639,9 @@
     "domGoSym": "42c9022eb9191b09",
     "domGoIdeas": "ce1429556f57d7ee",
     "dom_ball": "5a0034bbb698f3cf",
-    "trigTagBall": "5bf212aeb54cd2e6"
+    "trigTagBall": "5bf212aeb54cd2e6",
+    "dom_disk": "e715ed4dff48d8e7",
+    "trigTagDisk": "187f511dd41d732a"
   },
   "workspaceLabel": "Рабочая область атласа",
   "workspaceOverview": "Обзор",
@@ -1305,5 +1307,7 @@
   "domGoSym": "Симметрии",
   "domGoIdeas": "Построение",
   "dom_ball": "Шар",
-  "trigTagBall": "u = lon/π, v = lat/(π/2), w = 2r−1"
+  "trigTagBall": "u = lon/π, v = lat/(π/2), w = 2r−1",
+  "dom_disk": "Круг",
+  "trigTagDisk": "u = угол/π, v = 2r−1"
 }

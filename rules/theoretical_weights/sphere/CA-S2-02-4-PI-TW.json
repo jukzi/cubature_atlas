@@ -1,0 +1,21 @@
+{
+ "id": "CA-S2-02-4-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "nodes": [
+  [0.5679307276145278, 0.7115255345380116, 0.4137464227417925, 3.141592653589793],
+  [0.528158740167992, -0.8457166026089438, -0.0762349870843136, 3.141592653589793],
+  [-0.2919878003229212, 0.2938382888594087, -0.910166020274739, 3.141592653589793],
+  [-0.804101667459589, -0.15964722078849947, 0.5726545846173039, 3.141592653589793]
+ ],
+ "method": "Constant density W/N on the same equal-weight design. Start CA-S2-02-4-PI-EQW. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/low_degree_orbits.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py sphere 2 EQW 4 --out results --tries 2 && OPENBLAS_NUM_THREADS=1 python code/low_degree_orbits.py rules/equal_weights/sphere/CA-S2-02-4-PI-EQW.json --degree 2 --out /tmp/data-low"},
+ "symmetry": "none"
+}

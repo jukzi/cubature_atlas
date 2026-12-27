@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-06-32-PI-EQW",
+ "file": "rules/equal_weights/ball/CA-B3-06-32-PI-EQW.json",
+ "domain": "ball",
+ "degree": 6,
+ "points": 32,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1084b5ddc1778056",
+ "stored": {
+  "res_bound": 3.0211596395486856e-16,
+  "res_ok": true,
+  "margin_exact": 0.08309439274831587,
+  "minw_exact": 0.1308996938995747,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 2.178102101333133e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 32,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.36,
+ "ok_stored": true,
+ "ok_exist": true
+}

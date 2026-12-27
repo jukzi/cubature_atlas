@@ -1,0 +1,18 @@
+{
+ "id": "CA-B2-01-1-PI-EQW",
+ "family": "equal_weights",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "nodes": [
+  [5.207993431237376e-15, -1.1619407052948588e-15, 3.141592653589793]
+ ],
+ "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py disk 1 EQW 1 --out results --tries 2"},
+ "symmetry": "none"
+}

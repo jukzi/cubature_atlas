@@ -52,3 +52,10 @@ python code/theoretical_weights_sym.py --domain interval --degrees 500 --out rul
 ```
 
 Timings on one CPU: square 100 in 15 s, square 250 in about 20 min (several GB of memory); triangle 50 in 1 min, triangle 100 in a few minutes. The interval proof of square 250 takes 340 s, of triangle 100 about 25 min.
+
+### Round domains
+
+As in the atlas node tooltip, the disk uses the polar radius as density,
+so the origin cannot carry a positive theoretical weight. The sphere and
+solid ball use constant density. On those two domains the normalized
+formula gives exactly the equal-weight constraint.

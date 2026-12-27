@@ -1,0 +1,24 @@
+{
+ "id": "CA-T2-04-7-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 4,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "method": "Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
+ "reproduce": {"script": "code/facet_weight_search.py", "seed": 3, "command": "OPENBLAS_NUM_THREADS=1 python code/facet_weight_search.py triangle 4 TW 7 8 --seed 3 --out /tmp/tri"},
+ "nodes": [
+  [0.11195980410715237, 0.07171219061745976, 0.05427721473436302],
+  [0.39843931407237915, 0.485874218042223, 0.10033257212744814],
+  [0.03339784831804207, 0.4648429928619121, 0.059172196203353],
+  [0.619140586204381, 0.021831348369655224, 0.04670428872099696],
+  [0.7955177965529712, 0.14073773752734736, 0.05663815814325384],
+  [0.3170143291443978, 0.24163994318890702, 0.12327383824529892],
+  [0.09369490313750113, 0.8009987181401661, 0.0596017318252862]
+ ]
+}

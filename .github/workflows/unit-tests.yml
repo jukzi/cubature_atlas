@@ -11,6 +11,10 @@ on:
       - "tools/assemble_pages.py"
       - "tools/auto_merge_rules.py"
       - "tools/build_atlas.py"
+      - "tools/boundary_check.py"
+      - "tools/check_families.py"
+      - "tools/family_checks.py"
+      - "rules/*/check.py"
       - "tools/rule_io.py"
       - "code/rule_io.py"
       - "tools/atlas_symmetry.py"
@@ -33,6 +37,10 @@ on:
       - "tools/assemble_pages.py"
       - "tools/auto_merge_rules.py"
       - "tools/build_atlas.py"
+      - "tools/boundary_check.py"
+      - "tools/check_families.py"
+      - "tools/family_checks.py"
+      - "rules/*/check.py"
       - "tools/rule_io.py"
       - "code/rule_io.py"
       - "tools/atlas_symmetry.py"
@@ -68,6 +76,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pip-3.12-
       - name: Install numerical dependencies
-        run: pip install numpy scipy matplotlib python-flint
+        run: pip install numpy scipy matplotlib python-flint mpmath==1.3.0
       - name: Run unit tests
         run: python -m unittest discover --start-directory tests --pattern 'test_*.py' --verbose

@@ -1,0 +1,22 @@
+{
+ "id": "CA-W3-02-4-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "none",
+ "origin": "found",
+ "method": "Bounded least squares from a Halton start in the prism (attempt 0).; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "author": "Claude (AI-assisted)",
+ "reproduce": {"script": "code/prism_search.py", "seed": null, "command": "python code/prism_search.py 2 4 --attempts 3 --out results"},
+ "nodes": [
+  [0.43696447870703564, 0.17733120622724485, -0.9212623496411122, 0.25000009232708187],
+  [0.11333036729160295, 0.7405112666317746, -0.055528098046529514, 0.2499996360869803],
+  [0.6710823036387877, 0.22429064342308455, 0.535647484830546, 0.24999940385732855],
+  [0.11195739893950699, 0.19120110068233515, 0.44114296837715594, 0.2500008677286084]
+ ],
+ "residual_reported": 1.4133042590731534e-16
+}

@@ -1,0 +1,28 @@
+{
+ "id": "CA-P3-04-10-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 4,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "method": "Orbit elimination with symmetry C4v from CA-P3-06-23-PI-SYM (23 -> 10 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling. C4v centre, axis, diagonal and general orbit counts 3230. Gram-whitened invariant moments with analytic Jacobian and bound penalties.",
+ "reproduce": {"script": "code/pyramid_elim.py", "seed": [0, 0], "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_orbits.py 6 --out results && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/fully_symmetric/pyramid/CA-P3-06-23-PI-SYM.json --degree 4 --moves axis --out /tmp/py4 --time-limit 12"},
+ "nodes": [
+  [0.0, 0.0, 0.12513695310874648, 0.2758445367860697],
+  [0.0, 0.0, 0.6772327888861374, 0.1516558442275226],
+  [0.6505815563982326, 0.0, 0.32238414957821365, 0.14176611718576732],
+  [0.0, 0.6505815563982326, 0.32238414957821365, 0.14176611718576732],
+  [-0.6505815563982326, 0.0, 0.32238414957821365, 0.14176611718576732],
+  [0.0, -0.6505815563982326, 0.32238414957821365, 0.14176611718576732],
+  [0.65796699712169, 0.65796699712169, 0.039248283898815337, 0.08469212089416793],
+  [-0.65796699712169, 0.65796699712169, 0.039248283898815337, 0.08469212089416793],
+  [-0.65796699712169, -0.65796699712169, 0.039248283898815337, 0.08469212089416793],
+  [0.65796699712169, -0.65796699712169, 0.039248283898815337, 0.08469212089416793]
+ ],
+ "residual_reported": 3.3306690738754696e-16
+}

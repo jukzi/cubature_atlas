@@ -380,7 +380,7 @@ def load_families():
     return fams
 
 
-def _load_and_check_rule(task):
+def _load_and_check_rule(task, *, keep_nodes=False):
     """Worker-safe rule loader and verifier: returns (rule_dict_or_None, error_messages)."""
     if len(task) == 7:
         fam_id, fam_tag, fam_quality, dom, fn, path, do_check = task
@@ -406,7 +406,7 @@ def _load_and_check_rule(task):
     errs = []
     if do_check:
         errs = _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=require_proof)
-    if fam_id == "gauss_legendre":
+    if fam_id == "gauss_legendre" and not keep_nodes:
         # up to 132651 nodes per file and 1.7 million per domain: keep only the metadata in memory
         r["nodes"] = []
         r["weights"] = []
@@ -663,7 +663,15 @@ def theoretical_weight_deviation(dom, X, W):
     """Largest |w_i - W rho(x_i) / sum_j rho(x_j)| / max w of the rule (the same density as theoWeight on the page:
     prod sqrt(1 - x^2) on interval, square and cube, sqrt(prod lambda) on triangle and tetrahedron,
     sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid)."""
-    if dom == "pyramid":
+    if dom in ("sphere", "ball"):
+        # The atlas uses uniform density on both spherical domains.
+        rho = np.ones(len(X))
+    elif dom == "disk":
+        # The polar area element contributes a factor r.
+        rho = np.linalg.norm(X, axis=1)
+        if not rho.any():
+            return math.inf
+    elif dom == "pyramid":
         t = 1.0 - X[:, 2]
         rho = np.sqrt(np.maximum(X[:, 2] * (t * t - X[:, 0] ** 2) * (t * t - X[:, 1] ** 2), 0.0))
     elif dom == "prism":

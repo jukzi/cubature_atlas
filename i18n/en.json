@@ -701,5 +701,11 @@
   "symx_ball_none": "No symmetry: the nodes can be anywhere.",
   "domInfo_ball": "The solid unit ball: x² + y² + z² ≤ 1, volume 4π/3. The sphere (surface) is a separate domain.",
   "symDom_ball": "The ball has the same 48 maps as the cube: 24 turns, and each of them combined with the point reflection through the centre. In coordinates every map permutes x, y and z and changes some of the signs. A rule can keep all of them or only some of them; each section below is one possible choice.",
-  "trigTagBall": "u = lon/π, v = lat/(π/2), w = 2r−1"
+  "trigTagBall": "u = lon/π, v = lat/(π/2), w = 2r−1",
+  "dom_disk": "Disk",
+  "domInfo_disk": "The unit disk: x² + y² ≤ 1, area π, constant weight function.",
+  "symDom_disk": "The disk has the full symmetry of the circle: all rotations and reflections. A rule usually keeps only a rotation group Cₖ or a dihedral group Dₖ.",
+  "trigTagDisk": "u = angle/π, v = 2r−1",
+  "symDiskRead": "Every rule of the disk is listed with its symmetry group: C<sub>k</sub> has the k turns about the centre, D<sub>k</sub> also the k mirrors. The groups are not drawn.",
+  "symDiskDeg": "degrees"
 }

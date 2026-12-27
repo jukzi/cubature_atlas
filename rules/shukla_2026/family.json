@@ -1,0 +1,22 @@
+{
+  "id": "shukla_2026",
+  "tag": "SH",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Shukla 2026 (4D, literature)",
+    "de": "Shukla 2026 (4D, Literatur)"
+  },
+  "short": {
+    "en": "Shukla",
+    "de": "Shukla"
+  },
+  "description": {
+    "en": "Centrally symmetric PI rule of C. Shukla: Two cubature rules for the hypercube, with independent verification. Zenodo dataset (2026), doi:10.5281/zenodo.24085371, CC BY 4.0: tesseract [−1, 1]^4, degree 7, 52 nodes. Numbers taken over unchanged, weights multiplied by 16; the build re-checks the moment equations. The rule is not fully symmetric, so the interval proof of the 4D domains does not apply to it.",
+    "de": "Zentralsymmetrische PI-Regel von C. Shukla: Two cubature rules for the hypercube, with independent verification. Zenodo-Datensatz (2026), doi:10.5281/zenodo.24085371, CC BY 4.0: Tesseract [−1, 1]^4, Grad 7, 52 Knoten. Zahlen unverändert übernommen, Gewichte mit 16 multipliziert; der Build rechnet die Momentengleichungen nach. Die Regel ist nicht voll symmetrisch, daher greift der Intervallbeweis der 4D-Gebiete nicht für sie."
+  },
+  "references": [
+    49
+  ],
+  "author": "Shukla"
+}

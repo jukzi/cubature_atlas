@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-11-275-PI-EQW",
+ "file": "rules/equal_weights/prism/CA-W3-11-275-PI-EQW.json",
+ "domain": "prism",
+ "degree": 11,
+ "points": 275,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6d5a2a17de45f05d",
+ "stored": {
+  "res_bound": 7.713594706587816e-15,
+  "res_ok": true,
+  "margin_exact": 1.369360022485111e-05,
+  "minw_exact": 0.0036363636363636364,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.013945516573915e-16,
+  "kratio": 0.6671182100239856,
+  "mode": "full",
+  "equations": 364,
+  "unknowns": 1100,
+  "dist": 9.618447701191326e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.42,
+ "ok_stored": true,
+ "ok_exist": true
+}

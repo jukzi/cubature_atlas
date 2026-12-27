@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-19-172-PI-EQW",
+ "file": "rules/equal_weights/disk/CA-B2-19-172-PI-EQW.json",
+ "domain": "disk",
+ "degree": 19,
+ "points": 172,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ef784223acae454e",
+ "stored": {
+  "res_bound": 1.202806240062859e-12,
+  "res_ok": true,
+  "margin_exact": 0.023164538871786378,
+  "minw_exact": 0.01826507356738252,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.141593350801706e-15,
+  "mode": "c4",
+  "equations": 50,
+  "unknowns": 129,
+  "dist": 2.7835630831580067e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.06,
+ "ok_stored": true,
+ "ok_exist": true
+}

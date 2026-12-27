@@ -1,0 +1,23 @@
+{
+ "id": "CA-P3-02-5-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "method": "Orbit elimination with symmetry C4v from CA-P3-04-10-PI-SYM (10 -> 5 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling. C4v orbits ccad (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "reproduce": {"script": "code/pyramid_elim.py", "seed": 0, "command": "python code/pyramid_symmetric.py --out results && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/fully_symmetric/pyramid/CA-P3-04-10-PI-SYM.json --degree 2 --moves axis --out /tmp/py2 --time-limit 12"},
+ "nodes": [
+  [0.0, 0.0, 0.6372995069671054, 0.2666653751572412],
+  [0.7071063531079959, 0.0, 0.15317570943051836, 0.2666669895440232],
+  [0.0, 0.7071063531079959, 0.15317570943051836, 0.2666669895440232],
+  [-0.7071063531079959, 0.0, 0.15317570943051836, 0.2666669895440232],
+  [0.0, -0.7071063531079959, 0.15317570943051836, 0.2666669895440232]
+ ],
+ "residual_reported": 2.220446049250313e-16
+}

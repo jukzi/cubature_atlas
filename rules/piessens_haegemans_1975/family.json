@@ -1,0 +1,21 @@
+{
+  "id": "piessens_haegemans_1975",
+  "tag": "PH",
+  "role": "literature",
+  "name": {
+    "en": "Piessens–Haegemans 1975 (square and disk, literature)",
+    "de": "Piessens–Haegemans 1975 (Quadrat und Kreisscheibe, Literatur)"
+  },
+  "short": {
+    "en": "Piessens–Haegemans",
+    "de": "Piessens–Haegemans"
+  },
+  "description": {
+    "en": "Rules of degree 9 with 18 points from the literature, reproduced for comparison: R. Piessens, A. Haegemans: Cubature formulas of degree nine for symmetric planar regions. Math. Comp. 29 (1975) 810–815, doi:10.1090/S0025-5718-1975-0368393-5. Two PI rules for the square and one PO rule for the disk (four points outside), 20 digits as printed (code/import_piessens_haegemans_1975.py); the build re-checks the moment equations.",
+    "de": "Regeln vom Grad 9 mit 18 Punkten aus der Literatur, zum Vergleich übernommen: R. Piessens, A. Haegemans: Cubature formulas of degree nine for symmetric planar regions. Math. Comp. 29 (1975) 810–815, doi:10.1090/S0025-5718-1975-0368393-5. Zwei PI-Regeln für das Quadrat und eine PO-Regel für die Kreisscheibe (vier Punkte außen), 20 Stellen wie gedruckt (code/import_piessens_haegemans_1975.py); der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    60
+  ],
+  "author": "Piessens, Haegemans"
+}

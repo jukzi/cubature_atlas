@@ -1,0 +1,20 @@
+{
+ "id": "CA-B2-02-3-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 2,
+ "points": 3,
+ "quality": "PI",
+ "symmetry": "d3",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "nodes": [
+  [0.11985981947002859, -0.6968741806643522, 1.0471975511965976],
+  [0.5435808339617811, 0.4522387388862375, 1.0471975511965976],
+  [-0.6634406534318098, 0.24463544177811467, 1.0471975511965976]
+ ],
+ "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py disk 2 TW 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 --out /tmp/complete --tries 5"}
+}

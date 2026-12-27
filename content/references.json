@@ -18,6 +18,12 @@
     "u": "https://doi.org/10.1090/S0025-5718-68-99866-9"
   },
   {
+    "y": "1969",
+    "t": "P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Mathematics of Computation 23(108) (1969), 765–779. Fully symmetric rules for the square and the disk of degree 9 to 15.",
+    "u": "https://doi.org/10.1090/S0025-5718-1969-0258281-4",
+    "n": 62
+  },
+  {
     "n": 2,
     "y": "1971",
     "t": "A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). Positive interior rules for the square with 4, 7 and 12 points for the degrees 3, 5 and 7, as listed in Table 1 of [16]; for the cube 6 and 13 points for the degrees 3 and 5, as listed in Table 2 of [31].",
@@ -30,10 +36,28 @@
     "n": 42
   },
   {
+    "y": "1971",
+    "t": "R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Mathematics of Computation 25(116) (1971), 803–813. Square rules of degree 7 and 9 with fewer than m^2 points.",
+    "u": "https://doi.org/10.1090/S0025-5718-1971-0300440-5",
+    "n": 61
+  },
+  {
+    "y": "1975",
+    "t": "R. Piessens, A. Haegemans: Cubature formulas of degree nine for symmetric planar regions. Mathematics of Computation 29(131) (1975), 810–815. Two 18-point rules for the square and one for the disk, 20 digits.",
+    "u": "https://doi.org/10.1090/S0025-5718-1975-0368393-5",
+    "n": 60
+  },
+  {
     "n": 3,
     "y": "1976",
     "t": "H. M. Möller: Kubaturformeln mit minimaler Knotenzahl. Numerische Mathematik 25 (1976), 185–200.",
     "u": "https://doi.org/10.1007/BF01462272"
+  },
+  {
+    "y": "1977",
+    "t": "S. I. Konyaev: Ninth-order quadrature formulas invariant with respect to the icosahedral group. Dokl. Akad. Nauk SSSR 233(5) (1977) 784–787.",
+    "u": "https://www.mathnet.ru/eng/dan40411",
+    "n": 46
   },
   {
     "n": 4,
@@ -204,6 +228,12 @@
     "u": "https://doi.org/10.1016/j.camwa.2022.08.016"
   },
   {
+    "y": "2022",
+    "t": "N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the unit disk found via numerical optimization. Journal of Computational and Applied Mathematics 407 (2022), 114076. Rules for the unit disk with uniform weight, degrees 17 to 77; the data of the supplement are open access (CC BY 4.0).",
+    "u": "https://doi.org/10.1016/j.cam.2021.114076",
+    "n": 45
+  },
+  {
     "n": 26,
     "y": "2023",
     "t": "A. Slobodkins, J. Tausch: A node elimination algorithm for cubature of high-dimensional polytopes. Computers & Mathematics with Applications 144 (2023), 229–236 (arXiv:2207.10737, 2022).",
@@ -244,6 +274,18 @@
     "y": "2026",
     "t": "J. Pinkse: Positive weight Hermite and Legendre quadrature rules. arXiv:2609.26840 (2026). Rules for the uniform weight on the cube up to five dimensions; the data (80 digits, CC BY 4.0) are on Zenodo, doi:10.5281/zenodo.22881864.",
     "u": "https://arxiv.org/abs/2609.26840"
+  },
+  {
+    "y": "2026",
+    "t": "C. Shukla: Two cubature rules for the hypercube, with independent verification. Zenodo dataset (2026), doi:10.5281/zenodo.24085371 (CC BY 4.0). Degree 7 on the 4D cube with 52 nodes, degree 5 on the 5D cube with 31 nodes.",
+    "u": "https://doi.org/10.5281/zenodo.24085371",
+    "n": 49
+  },
+  {
+    "y": "2026",
+    "t": "C. Vander Galien: Twenty-one fully symmetric quadrature rules with positive weights and interior nodes for the tetrahedron and triangular prism. Zenodo dataset, version 1.1 (2026), doi:10.5281/zenodo.25200184 (CC BY 4.0).",
+    "u": "https://doi.org/10.5281/zenodo.25200184",
+    "n": 48
   },
   {
     "n": 32,

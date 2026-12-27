@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-05-15-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 5,
+ "points": 15,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "method": "Orbit elimination with symmetry C4v from CA-P3-07-35-PI-SYM (35 -> 15 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling. C4v centre, axis, diagonal and general orbit counts 3331. Gram-whitened invariant moments with analytic Jacobian and bound penalties.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "reproduce": {"script": "code/pyramid_elim.py", "seed": [3, 0], "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_orbits.py 7 --out results && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/fully_symmetric/pyramid/CA-P3-07-35-PI-SYM.json --degree 5 --moves axis --out /tmp/py5 --time-limit 12"},
+ "nodes": [
+  [0.0, 0.0, 0.0051427608138488136, 0.08480005524908747],
+  [0.0, 0.0, 0.7300733246422824, 0.09094406757130188],
+  [0.0, 0.0, 0.2821996313005511, 0.2315817349966868],
+  [0.7318383692050097, 0.0, 0.12500000000000008, 0.08853576262387995],
+  [0.0, 0.7318383692050097, 0.12500000000000008, 0.08853576262387995],
+  [-0.7318383692050097, 0.0, 0.12500000000000008, 0.08853576262387995],
+  [0.0, -0.7318383692050097, 0.12500000000000008, 0.08853576262387995],
+  [0.6870924333013022, 0.6870924333013022, 0.06383919521705848, 0.059077065100364895],
+  [-0.6870924333013022, 0.6870924333013022, 0.06383919521705848, 0.059077065100364895],
+  [-0.6870924333013022, -0.6870924333013022, 0.06383919521705848, 0.059077065100364895],
+  [0.6870924333013022, -0.6870924333013022, 0.06383919521705848, 0.059077065100364895],
+  [0.42380405607564814, 0.42380405607564814, 0.42256859924977175, 0.08388904115481982],
+  [-0.42380405607564814, 0.42380405607564814, 0.42256859924977175, 0.08388904115481982],
+  [-0.42380405607564814, -0.42380405607564814, 0.42256859924977175, 0.08388904115481982],
+  [0.42380405607564814, -0.42380405607564814, 0.42256859924977175, 0.08388904115481982]
+ ],
+ "residual_reported": 4.3246662170512514e-16
+}

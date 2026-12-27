@@ -2,6 +2,7 @@
 Source files (data tables of published rules, one Fortran subroutine per degree, 16 digits):
   square_os: Omelyan, Solovyan (2006), Tables 2-5, rotationally symmetric square rules of the degrees 15, 17, 19, 21 (generators with 32 digits, embedded in this program).
   triangle_xg: Xiao, Gimbutas (2010), fully symmetric triangle rules of the degrees 0 to 50 (file triangle_symq_rule.f90, barycentric nodes a, b, c and weights w).
+  tetra_vg: Vander Galien (2026), fully symmetric tetrahedron rules (Zenodo dataset 10.5281/zenodo.25200184, CC BY 4.0).
   triangle_wk: Worku, Hicken, Zingg (2024), fully symmetric triangle rules (directory pi_quadrature_data/high_precision/tri/expanded of SummationByParts.jl).
   square_dw: Diallo, Worku (2026), fully symmetric square rules (directory data/published-results/sqr/expanded_hp of SymmetricPositiveInteriorCubatures.jl, 80 digits).
   square_pk: Pinkse (2026), centrally symmetric square rules (file rules.bin of quadriceps-py, binary64).
@@ -272,6 +273,21 @@ def tetra_wk(path, degree):
     return X, w / scale, inside, scale
 
 
+def tetra_vg(path, degree):
+    """Vander Galien tetrahedron rule: directory `path` holds rules/tet<degree>-<N>/decimal/barycentric.txt (one line per node: four barycentric
+    coordinates and the weight, weight sum 1/6, reference tetrahedron with the vertices 0, e1, e2, e3); the nodes are (lambda1, lambda2, lambda3)."""
+    base = os.path.join(path, "rules")
+    names = [n for n in os.listdir(base) if re.fullmatch(r"tet%d-\d+" % degree, n)]
+    if len(names) != 1:
+        raise SystemExit("degree %d: expected one directory, found %s" % (degree, names))
+    t = np.loadtxt(os.path.join(base, names[0], "decimal", "barycentric.txt"))
+    X = t[:, 1:4]
+    w = t[:, 4]
+    inside = float(min(X.min(), (1.0 - X.sum(axis=1)).min()))
+    scale = float(w.sum()) / (1.0 / 6.0)
+    return X, w / scale, inside, scale
+
+
 def triangle_wk(path, degree):
     """Worku-Hicken-Zingg triangle rule: file tri_q<degree>_n<N>_ext.dat in the directory `path`; three header lines, then one block per node
     (x, y, w on separate lines, blank line between blocks) on the triangle with the vertices (-1,-1), (1,-1), (-1,1); mapped by x -> (x+1)/2, weights divided by 4."""
@@ -496,6 +512,18 @@ SOURCES = {
         "author": "Worku–Hicken–Zingg",
         "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra. J. Comput. Appl. Math. 472 (2026) 116782, arXiv:2409.02027; data: github.com/OptimalDesignLab/SummationByParts.jl, pi_quadrature_data/high_precision (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (x -> (x+1)/2, weights divided by 2^d) and rounded to double precision.",
     },
+    "tetra_vg": {
+        "retrieved": "2026-12-27",
+        "family": "vandergalien_2026",
+        "tag": "VG",
+        "domain": "tetra",
+        "letter": "T3",
+        "key": "vg",
+        "reader": tetra_vg,
+        "symmetry": "full",
+        "author": "Vander Galien",
+        "source": "C. Vander Galien: Twenty-one fully symmetric quadrature rules with positive weights and interior nodes for the tetrahedron and triangular prism. Zenodo dataset, version 1.1 (2026), doi:10.5281/zenodo.25200184 (CC BY 4.0; the author states that the rules were found with the help of AI models and certified with interval arithmetic); decimal tables of the rules, mapped to the atlas tetrahedron without change.",
+    },
     "triangle_wk": {
         "retrieved": "2026-11-28",
         "family": "worku_hicken_zingg_2024",
@@ -588,6 +616,7 @@ for _t, _dom, _letter, _sym in XG_TABLES:
 RETRIEVED = "2026-11-20"
 BURKARDT = "https://people.sc.fsu.edu/~jburkardt/f_src/%s/%s.f90"
 DATA = {
+    "tetra_vg": "quadrature-v1.1.zip (Zenodo record 25200184), rules/tet{degree}-<N>/decimal/barycentric.txt",
     "triangle_xg": "J. Burkardt, " + BURKARDT % ("triangle_symq_rule", "triangle_symq_rule") + ", subroutine rule{degree}",
     "tetra_xg": "J. Burkardt, " + BURKARDT % ("tetrahedron_arbq_rule", "tetrahedron_arbq_rule") + ", subroutine rule{degree}",
     "cube_xg": "J. Burkardt, " + BURKARDT % ("cube_arbq_rule", "cube_arbq_rule") + ", subroutine rule{degree}",
@@ -610,11 +639,13 @@ def source_text(cfg, name, degree):
     return "%s Data file: %s. Retrieved %s." % (cfg["source"], DATA[name].replace("{degree}", "%02d" % degree if "subroutine" in DATA[name] else str(degree)), cfg.get("retrieved", RETRIEVED))
 
 
-def build_rule(cfg, degree, root, subs, max_p, name):
+def build_rule(cfg, degree, root, subs, max_p, name, any_count=False):
     X, W, inside, scale = cfg["reader"](subs, degree)
     n = len(W)
     expected = literature_count(root, cfg["domain"], cfg["key"], degree)
-    if cfg.get("better"):
+    if any_count:
+        pass
+    elif cfg.get("better"):
         if expected is None or n >= expected:
             raise SystemExit("degree %d: %d nodes, not fewer than the literature count %s" % (degree, n, expected))
     elif expected is not None and expected != n:
@@ -663,12 +694,13 @@ def main():
     ap.add_argument("--file", default="", help="data file or directory (not needed for sources with the table in this program)")
     ap.add_argument("--degrees", type=int, nargs="+", required=True)
     ap.add_argument("--root", default=os.path.dirname(HERE))
+    ap.add_argument("--any-count", action="store_true", help="do not compare the node count with reference_data/literature_counts.json (rules whose degree has more nodes than the next degree)")
     ap.add_argument("--max-p", type=int, default=4000, help="no numerical_check for rules with more unknowns than this (the check is slow)")
     args = ap.parse_args()
     cfg = SOURCES[args.source]
     subs = None if not args.file else (args.file if os.path.isdir(args.file) or args.file.endswith(".bin") else read_subroutines(args.file))
     for degree in args.degrees:
-        path = write_rule(args.root, build_rule(cfg, degree, args.root, subs, args.max_p, args.source))
+        path = write_rule(args.root, build_rule(cfg, degree, args.root, subs, args.max_p, args.source, args.any_count))
         print("  wrote", path, flush=True)
 
 

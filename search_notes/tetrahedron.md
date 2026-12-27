@@ -67,3 +67,7 @@ Sweep over `--extra-unk` 0, 4, 8, 12 and `--r0` 0.72, 0.76 with `--dr 0.86`, 1 t
 ## Literature
 
 - WHZ, 540@21 to 1564@30, have node data (`code/import_burkardt_rules.py`).
+
+## Prescribed weights in collapsed angles
+
+- Degree 9, facet_weight_search.py with theoretical weights, 74 to 92 nodes in steps of three and 140 iterations per count, best orthonormal residual 0.00845 at 80 nodes. Several nodes coalesced.

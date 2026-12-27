@@ -59,6 +59,18 @@ The product-type rules for the disk of this paper are in the family `stroud_leth
 
 _No abstract available._
 
+### P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Math. Comp. 23 (1969) 765–779. <https://doi.org/10.1090/S0025-5718-1969-0258281-4>
+
+Fully symmetric rules for the square (degree 9 to 15, 20 to 48 points) and the disk (degree 9 to 15, 20 to 44 points), stored in the family `rabinowitz_richter_1969`, made by `code/import_rabinowitz_richter_1969.py`.
+
+Summary in our own words: the paper constructs fully symmetric rules with as few points as possible for several planar regions and weight functions and tabulates generators and weights.
+
+### R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Math. Comp. 25 (1971) 803–813. <https://doi.org/10.1090/S0025-5718-1971-0300440-5>
+
+Square rules of degree 7 (14 points) and 9 (20 to 24 points), stored in the family `franke_1971`, made by `code/import_franke_1971.py`.
+
+Summary in our own words: the paper gives sufficient conditions for cubature rules of degree 2m-1 with fewer than m^2 points built from common zeros of orthogonal polynomials, and tabulates examples for the square (and a triangle and a half-infinite strip).
+
 ### G. H. Golub, V. Pereyra: The differentiation of pseudo-inverses and nonlinear least squares problems whose variables separate. SIAM J. Numer. Anal. 10 (1973) 413–432. <https://doi.org/10.1137/0710036>
 
 Variable projection: the weights are eliminated by a linear least squares solve. Used in code: stage V of `code/cubature_generic.py --weights varpro` (Levenberg–Marquardt on the nodes only, weights by least squares at every step), run before the joint stage; with the single deterministic start it lowers the node counts on square, cube and triangle. Tried before on random starts (2026-11-12, against plain Levenberg–Marquardt with the same batch and iteration cap, GPU and CPU): clearly worse in converged rules per second there. The family stroud_1971 holds its rules for the unit ball (SN:5-4, SN:5-6, a degree 7 and a degree 15 product rule), computed from the closed formulas by `code/import_ball_stroud.py`; its spherical product form is also the pattern of the start rules of `code/ball_symmetric_search.py`.
@@ -71,6 +83,12 @@ Used in code: stage V of `code/cubature_generic.py --weights varpro` takes Kaufm
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper treats separable nonlinear least squares problems, in which a linear and a nonlinear set of parameters appear. Golub and Pereyra reduced the problem to one nonlinear problem in the nonlinear parameters only. The paper proposes a new way of determining these parameters that proved computationally more efficient than the Golub-Pereyra scheme.
 
+### R. Piessens, A. Haegemans: Cubature formulas of degree nine for symmetric planar regions. Math. Comp. 29 (1975) 810–815. <https://doi.org/10.1090/S0025-5718-1975-0368393-5>
+
+Two 18-point rules of degree 9 for the square and one 18-point rule for the disk (four points outside), stored in the family `piessens_haegemans_1975`, made by `code/import_piessens_haegemans_1975.py`.
+
+Summary in our own words: the paper constructs cubature rules of degree 9 with 19 points for planar regions and weight functions that are symmetric in each variable, and with 18 points where they exist; it lists two 18-point rules for the square and one for the disk with 20 digits.
+
 ### H. M. Möller: Kubaturformeln mit minimaler Knotenzahl. Numer. Math. 25 (1976) 185–200. <https://doi.org/10.1007/BF01462272>
 
 Lower bounds for the number of nodes; listed in the references of the documentation (`content/references.json`).
@@ -82,6 +100,12 @@ Summary in our own words, the publisher's abstract is not reproduced: for double
 Lower bound for the number of nodes; listed in the references of the documentation (`content/references.json`).
 
 Summary in our own words, the publisher's abstract is not reproduced: it recalls that Gauss formulae have the fewest nodes among all quadrature formulae of a given degree on an interval, and says that the multidimensional analogue needs lower bounds for the number of nodes together with information on how sharp they are.
+
+### S. I. Konyaev: Ninth-order quadrature formulas invariant with respect to the icosahedral group. Dokl. Akad. Nauk SSSR 233(5) (1977) 784–787. <https://www.mathnet.ru/eng/dan40411>
+
+The 45-point rule of degree 9 for the unit ball (rule 1 for the weight 3/(4π)) is in the family `konyaev_1977`, made by `code/import_ball_konyaev.py` from its closed formulas; its weight of the 20 face-centre nodes follows from the sum of the weights.
+
+_No abstract available._
 
 ### A. Genz: Testing multidimensional integration routines. In: B. Ford, J. C. Rault, F. Thomasset (eds.), Tools, Methods, and Languages for Scientific and Engineering Computation. North-Holland (1984) 81–94. ISBN 0-444-87570-0. <https://people.math.sc.edu/Burkardt/f_src/testpack/testpack.html>
 
@@ -277,6 +301,12 @@ Fully symmetric rules of the triangle and the tetrahedron up to degree 20, store
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper gives fully symmetric quadrature rules with positive weights and nodes inside the simplex (PI type): up to order 20 on the tetrahedron, 16 on the 4-simplex and 10 on the 5- and 6-simplexes. The node counts do not exceed the known ones and most rules are new. They were computed with modified Levenberg-Marquardt methods for nonlinear equations with convex constraints, first in FORTRAN to 25 digits and then refined to 50 digits in MAPLE.
 
+### N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the unit disk found via numerical optimization. J. Comput. Appl. Math. 407 (2022) 114076. <https://doi.org/10.1016/j.cam.2021.114076>
+
+Rules for the unit disk with uniform weight, degrees 17 to 77 (odd), stored in the family `takaki_2022`, made by `code/import_disk_takaki.py`; they are in the column N_Lit of the domain disk.
+
+> Cubature schemes, in this case for uniformly weighted integration over the unit disk, enable exact evaluation of numerical integrals of polynomials but have been explicitly constructed for only low or moderate degrees. In this paper, cubature formulae are discovered for a wider range of degrees by leveraging numerical optimization. These results include a degree-17 cubature scheme with fewer points than existing solutions and up to a degree-77 solution with 1021 cubature points. Optimization heuristics and patterns in the distributions of cubature points are discussed, which serve as vital guides in this work. For example, these heuristics leverage a connection to circle-packing configurations to facilitate the discovery of fully symmetric cubature schemes.
+
 ### A. Slobodkins, J. Tausch: A node elimination algorithm for cubature of high-dimensional polytopes. Comput. Math. Appl. 144 (2023) 229–236 (arXiv:2207.10737, 2022). <https://doi.org/10.1016/j.camwa.2023.06.001>
 
 Ranking of the nodes by the norm of the minimum-norm linearised correction, used in `code/` and in the GPU search. Its tetrahedron counts for degrees 15, 17 and 23 served as search targets.
@@ -330,6 +360,17 @@ Fully symmetric square, cube and pyramid rules, family `diallo_worku_2026` (squa
 Positive-weight Gauss–Legendre rules for the square and the cube (and higher dimensions). Its square and cube counts are in the column N_Lit; the rules that could be proven with interval arithmetic are stored in the family `pinkse_2026` (cube degrees 11, 13, 15, 17, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45 and the square degrees 31 to 77; the square degrees 53 to 77 made by `code/import_burkardt_rules.py` from the file rules.bin of quadriceps-py). The Gauss–Hermite rules and the rules for four and five dimensions are not used (the atlas has no such domains).
 
 > This paper contains new 80-digit positive-weight Gauss-Hermite and positive-weight interior-node Gauss-Legendre quadrature rules for up to five dimensions and varying polynomial degree accuracy (depending on quadrature type and dimension). Some of these rules improve on the best available rules in the literature and some offer rules where none (other than the tensor product) existed. The results were produced by combining methodology developed by previous researchers with new approaches. The full precision rules themselves are at https://doi.org/10.5281/zenodo.22881864. Software in Julia, Python, and R providing the rules is available via a package registry and/or GitHub: Quadriceps.jl (both 64-bit and 128-bit; https://github.com/NittanyLion/Quadriceps.jl), quadriceps-py (64-bit only; https://github.com/NittanyLion/quadriceps-py), and quadriceps-r (64-bit only; https://github.com/NittanyLion/quadriceps-r). The software used to create these rules is available via PositiveWeightQuadratureSolvers.jl (https://github.com/NittanyLion/PositiveWeightQuadratureSolvers.jl). The replication package is at QuadricepsReplicationPackage.jl (https://github.com/NittanyLion/QuadricepsReplicationPackage.jl). A snapshot of all five packages is archived at https://doi.org/10.5281/zenodo.22883240.
+
+### C. Shukla: Two cubature rules for the hypercube, with independent verification. Zenodo dataset (2026). <https://doi.org/10.5281/zenodo.24085371>
+
+Centrally symmetric PI rule of degree 7 on the tesseract with 52 nodes, stored in the family `shukla_2026` (made by `code/import_shukla_2026.py`). The 5D rule of the dataset is not used (the atlas has no 5D domain).
+
+> Explicit nodes and weights for two positive interior cubature rules for the uniform measure on the hypercube: a 31-node rule of degree 5 on [-1,1]^5, which attains Moller's lower bound and is therefore minimal, and a 52-node rule of degree 7 on [-1,1]^4. Both have strictly positive weights and all nodes strictly interior, and both node sets are centrally symmetric. A standard-library checker verifies every monomial of the stated degree against exact rational targets, and a second script evaluates Moller's bound. Priority against the earlier cubature literature has not been established and no novelty is claimed.
+### C. Vander Galien: Twenty-one fully symmetric quadrature rules with positive weights and interior nodes for the tetrahedron and triangular prism. Zenodo dataset, version 1.1 (2026). <https://doi.org/10.5281/zenodo.25200184>
+
+Fully symmetric PI tetrahedron rules; the tetrahedron rules of the degrees 21 and 24 to 40 are stored in the family `vandergalien_2026` (made by `code/import_burkardt_rules.py`, source `tetra_vg`). The author states that AI models found the rules and checked them. The triangular prism rules of the dataset are not used (they guarantee total-degree exactness only).
+
+> Version 1.1 adds 15 fully symmetric tetrahedron rules with positive weights and strictly interior nodes, one for each total degree from 26 through 40. Each uses fewer points than the smallest fully symmetric positive-weight rule we found on the closed tetrahedron as of 14 December 2026. At degrees 26–31 and 40 the saving also holds across all symmetry classes. The six rules from version 1.0 remain unchanged. The triangular prism rules guarantee total-degree exactness only. PyFR and Basix default prism quadrature require tensor-product exactness. The dataset includes symmetry orbits, decimal and binary64 tables, interval certificates and verification code. The certificates prove that exact rules exist near the rounded values.
 
 ### Online collections (no date)
 

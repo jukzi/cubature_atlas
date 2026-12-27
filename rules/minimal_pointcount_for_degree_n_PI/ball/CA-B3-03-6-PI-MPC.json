@@ -1,0 +1,23 @@
+{
+ "id": "CA-B3-03-6-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "ball",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "nodes": [
+  [0.7614429837452215, 0.23247166262193156, 0.355202993624801, 0.5511510522505142],
+  [-0.2694346357906325, 0.6132526524351358, 0.17622387875463608, 0.8731581529473669],
+  [-0.7614429837452215, -0.2324716626219315, -0.355202993624801, 0.5511510522505143],
+  [0.23158320492614778, 0.3010158327105831, -0.6934487098106575, 0.6700858971953154],
+  [0.2694346357906324, -0.6132526524351357, -0.17622387875463605, 0.8731581529473671],
+  [-0.23158320492614776, -0.3010158327105831, 0.6934487098106575, 0.6700858971953154]
+ ],
+ "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 3 MPC 6 --out results --tries 2"},
+ "symmetry": "central"
+}

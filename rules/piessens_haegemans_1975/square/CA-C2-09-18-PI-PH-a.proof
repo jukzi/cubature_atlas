@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-09-18-PI-PH-a",
+ "file": "rules/piessens_haegemans_1975/square/CA-C2-09-18-PI-PH-a.json",
+ "domain": "square",
+ "degree": 9,
+ "points": 18,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "97fbc4fcd1dbb0b2",
+ "stored": {
+  "res_bound": 4.024994401590708e-15,
+  "res_ok": true,
+  "margin_exact": 0.0191430280533594,
+  "minw_exact": 0.042853317248897085,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.653770258588182e-17,
+  "kratio": 0.6666666666667764,
+  "mode": "sym4",
+  "equations": 15,
+  "unknowns": 15,
+  "dist": 1.530754051717637e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
