@@ -196,6 +196,29 @@ def moments(n):
 
 
 MAX_GENERIC = 400
+DEBUG = False
+
+
+def central_orbits(Xq, Wq):
+    """Pairs +-x with equal weights and at most one node at the centre: list of (x, weight, size) or None."""
+    X = np.array([[float(v) for v in p] for p in Xq])
+    W = np.array([float(w) for w in Wq])
+    tree = cKDTree(X)
+    used = np.zeros(len(W), dtype=bool)
+    orbits = []
+    for i in range(len(W)):
+        if used[i]:
+            continue
+        if np.abs(X[i]).max() == 0.0:
+            used[i] = True
+            orbits.append((list(Xq[i]), Wq[i], 1))
+            continue
+        d, j = tree.query(-X[i])
+        if d > 1e-9 or used[j] or j == i or abs(W[j] - W[i]) > 1e-12 * abs(W[i]):
+            return None
+        used[i] = used[j] = True
+        orbits.append((list(Xq[i]), Wq[i], 2))
+    return orbits
 
 
 def sign_orbits(Xq, Wq):
@@ -292,11 +315,15 @@ def ball_generic_proof(n, Xq, Wq):
         return bad("too many nodes for the generic proof (%d)" % len(Wq))
     orbits = sign_orbits(Xq, Wq)
     asym = orbits is None
+    central = False
     if asym:
-        # no sign symmetry: every node is an orbit of its own, all monomials are equations
-        orbits = [(list(Xq[i]), Wq[i], 1) for i in range(len(Wq))]
+        orbits = central_orbits(Xq, Wq)
+        central = orbits is not None
+        if not central:
+            # no symmetry: every node is an orbit of its own, all monomials are equations
+            orbits = [(list(Xq[i]), Wq[i], 1) for i in range(len(Wq))]
     R = len(orbits)
-    mons = [(a, m) for a, m in moments(n) if asym or not (a[0] % 2 or a[1] % 2 or a[2] % 2)]
+    mons = [(a, m) for a, m in moments(n) if (central and (a[0] + a[1] + a[2]) % 2 == 0) or (not central and (asym or not (a[0] % 2 or a[1] % 2 or a[2] % 2)))]
     E = [a for a, _ in mons]
     Mv = [FX.frac(m) for _, m in mons]
     K = len(E)
@@ -307,7 +334,7 @@ def ball_generic_proof(n, Xq, Wq):
     X0 = [[FX.frac(v) for v in o[0]] for o in orbits]
     w0 = [FX.frac(o[1]) * inv_vol for o in orbits]
     sizes = [o[2] for o in orbits]
-    free = [[c for c in range(3) if asym or orbits[r][0][c] != 0] for r in range(R)]
+    free = [[c for c in range(3) if (asym and not (central and orbits[r][2] == 1)) or orbits[r][0][c] != 0] for r in range(R)]
     col = {}
     M = 0
     for r in range(R):
@@ -382,6 +409,8 @@ def ball_generic_proof(n, Xq, Wq):
                 val = val + ((FX1 if r == c else FX0) - cja) * V[c]
             if not (val.lo > -rr and val.hi < rr):
                 ok = False
+                if DEBUG:
+                    print('krawczyk row', r, 'rho', float(rho), 'val', val.lo / ONE, val.hi / ONE)
                 break
         if ok:
             dx = max([max(abs(u[col[(r, c)]].lo), abs(u[col[(r, c)]].hi)) / ONE for r in range(R) for c in free[r]] + [0.0])
@@ -398,6 +427,148 @@ def ball_generic_proof(n, Xq, Wq):
     return stored, dict(proved=False, mode="ball-generic", reason="Krawczyk test failed")
 
 
+ICO_V = None
+
+
+def ico_vertices():
+    """The 12 vertices of the icosahedron of Konyaev (poles, rings at the polar angle arctan 2) and the 20 face centres, in double precision."""
+    th = math.atan(2)
+    V = [(0.0, 0.0, 1.0), (0.0, 0.0, -1.0)]
+    for k in range(5):
+        V.append((math.sin(th) * math.cos(2 * math.pi * k / 5), math.sin(th) * math.sin(2 * math.pi * k / 5), math.cos(th)))
+        V.append((math.sin(th) * math.cos(math.pi * (2 * k + 1) / 5), math.sin(th) * math.sin(math.pi * (2 * k + 1) / 5), -math.cos(th)))
+    V = np.array(V)
+    D = np.linalg.norm(V[:, None] - V[None], axis=2)
+    e = D[D > 1e-9].min()
+    C = []
+    for i in range(12):
+        for j in range(i + 1, 12):
+            for k in range(j + 1, 12):
+                if abs(D[i, j] - e) < 1e-9 and abs(D[j, k] - e) < 1e-9 and abs(D[i, k] - e) < 1e-9:
+                    c = V[i] + V[j] + V[k]
+                    C.append(c / np.linalg.norm(c))
+    return V, np.array(C)
+
+
+def ball_ico_proof(n, Xq, Wq):
+    """Rules of degree 9 invariant under the icosahedral group of Konyaev: the centre, two spheres with the 12 vertices and one
+    sphere with the 20 face centres (orientation of ico_vertices).  By the theorem of Sobolev such a rule is exact to degree 9
+    exactly if it integrates the 7 invariant polynomials 1, r^2, r^4, r^6, r^8, P6 and r^2 P6 (P6 = sum over the vertices v of
+    (v.x)^6, equal to 52/25 at a vertex and 68/45 at a face centre).  Krawczyk test on these 7 equations in the 7 unknowns
+    (weights and squared radii of the four orbits), outward rounded 160 bit intervals.  Returns an exist dictionary or None
+    if the nodes do not have this structure."""
+    if n != 9 or len(Wq) != 45:
+        return None
+    V, C = ico_vertices()
+    X = np.array([[float(v) for v in p] for p in Xq])
+    W = np.array([float(w) for w in Wq])
+    centre = [i for i in range(45) if np.abs(X[i]).max() == 0.0]
+    if len(centre) != 1:
+        return None
+    rest = [i for i in range(45) if i != centre[0]]
+    groups = {}
+    for i in rest:
+        r = float(np.linalg.norm(X[i]))
+        for pts, tag in ((V, "v"), (C, "c")):
+            if np.abs(pts * r - X[i]).max(axis=1).min() < 1e-9:
+                groups.setdefault((tag, round(r, 6)), []).append(i)
+    orb = []
+    for (tag, _), idx in groups.items():
+        want = 12 if tag == "v" else 20
+        if len(idx) != want or max(abs(W[j] - W[idx[0]]) for j in idx) > 1e-12 * W[idx[0]]:
+            return None
+        orb.append((tag, float(np.linalg.norm(X[idx[0]])) ** 2, Wq[idx[0]], want))
+    if sorted(o[0] for o in orb) != ["c", "v", "v"]:
+        return None
+    orb.sort(key=lambda o: (o[0] == "c", o[1]))
+    pi_lo, pi_hi = PI_FR
+    vol = FX.frac(pi_lo * 4 / 3)
+    vol = FX(vol.lo, FX.frac(pi_hi * 4 / 3).hi)
+    inv_vol = FX(ONE * ONE // vol.hi, -((-ONE * ONE) // vol.lo))
+    cst = {"v": FX.frac(Fraction(52, 25)), "c": FX.frac(Fraction(68, 45))}
+    cnt = [FX(o[3] * ONE, o[3] * ONE) for o in orb]
+    # unknowns: w0, then (w, s) of the three orbits
+    u0 = [FX.frac(Wq[centre[0]]) * inv_vol]
+    for o in orb:
+        u0 += [FX.frac(o[2]) * inv_vol, fx_float(o[1])]
+    targets = [FX.frac(Fraction(1))] + [FX.frac(Fraction(3, 2 * k + 3)) for k in range(1, 5)] + [FX.frac(Fraction(4, 7)), FX.frac(Fraction(36, 77))]
+
+    def powk(x, k):
+        out = FX1
+        for _ in range(k):
+            out = out * x
+        return out
+
+    def ev(u, jac):
+        F = []
+        J = []
+        for k in range(7):
+            f = -targets[k]
+            row = [FX0] * 7
+            if k == 0:
+                f = f + u[0]
+                row[0] = FX1
+            for t in range(3):
+                w, sq = u[1 + 2 * t], u[2 + 2 * t]
+                tag = orb[t][0]
+                if k == 0:
+                    f = f + cnt[t] * w
+                    row[1 + 2 * t] = cnt[t]
+                    continue
+                if k <= 4:
+                    e, ce = k, FX1
+                elif k == 5:
+                    e, ce = 3, cst[tag]
+                else:
+                    e, ce = 4, cst[tag]
+                f = f + cnt[t] * ce * w * powk(sq, e)
+                row[1 + 2 * t] = cnt[t] * ce * powk(sq, e)
+                row[2 + 2 * t] = cnt[t] * ce * w * FX(e * ONE, e * ONE) * powk(sq, e - 1)
+            F.append(f)
+            J.append(row)
+        return F, J
+
+    F0, J0 = ev(u0, True)
+    Jm = np.array([[x.mid() for x in row] for row in J0])
+    try:
+        A = np.linalg.inv(Jm)
+    except np.linalg.LinAlgError:
+        return None
+    Cfx = [[fx_float(A[r, c]) for c in range(7)] for r in range(7)]
+
+    def dot(row, vec):
+        acc = FX0
+        for a, b in zip(row, vec):
+            acc = acc + a * b
+        return acc
+
+    CF = [dot(Cfx[r], F0) for r in range(7)]
+    rho = max(v.mag() for v in CF) * 4 + 1e-30
+    for _ in range(40):
+        rf = FX.frac(Fraction(rho))
+        box = [u0[i] + FX(-rf.hi, rf.hi) for i in range(7)]
+        _, Jb = ev(box, True)
+        ok = True
+        for r in range(7):
+            val = -CF[r]
+            for c in range(7):
+                cja = dot(Cfx[r], [Jb[t][c] for t in range(7)])
+                val = val + ((FX1 if r == c else FX0) - cja) * FX(-rf.hi, rf.hi)
+            if not (val.lo > -rf.hi and val.hi < rf.hi):
+                ok = False
+                break
+        if ok:
+            pos = all(box[i].lo > 0 for i in [0, 1, 3, 5])
+            inside = all(box[i].hi < ONE for i in (2, 4, 6))
+            dist = float(rho * 7) * (1 + 1e-9) + 1e-15
+            return dict(proved=True, mode="ball-ico", dist=dist, pos=bool(pos), neg=False, inside=bool(inside), outside=False,
+                        orbits=4, weights_proved="P" if pos else "?", quality_proved=("P" if pos else "?") + ("I" if inside else "?"))
+        rho *= 4
+        if rho > 1e-3:
+            break
+    return None
+
+
 def check(n, Xq, Wq):
     """Entry point of tools/verify_rigorous.py."""
     import verify_rigorous
@@ -405,5 +576,10 @@ def check(n, Xq, Wq):
     verify_sphere.bind(verify_rigorous)
     stored, exist = ball_product_proof(n, Xq, Wq)
     if not exist.get("proved") and len(Wq) <= MAX_GENERIC:
-        return ball_generic_proof(n, Xq, Wq)
+        stored, exist = ball_generic_proof(n, Xq, Wq)
+        if not exist.get("proved"):
+            ico = ball_ico_proof(n, Xq, Wq)
+            if ico is not None:
+                return stored, ico
+        return stored, exist
     return stored, exist

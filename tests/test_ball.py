@@ -128,6 +128,37 @@ class BallTests(unittest.TestCase):
         stored, exist = ball_proof.check(6, X, W)           # exact only to degree 5
         self.assertFalse(stored["res_ok"] and exist["proved"])
 
+    def test_ico_proof_of_konyaev_rule(self):
+        # closed formulas of Konyaev (1977), rule 1 for the ball, in double precision
+        V, C = ball_proof.ico_vertices()
+        r31 = math.sqrt(31)
+        rho = [math.sqrt(81 - 6 * r31) / 11, math.sqrt(81 + 6 * r31) / 11, 3 / math.sqrt(11)]
+        a = [(491691 + 54101 * r31) / 21092400, (491691 - 54101 * r31) / 21092400]
+        a0 = 2096 / 42525
+        c = (1 - a0 - 12 * (a[0] + a[1])) / 20
+        X = [[0.0, 0.0, 0.0]] + [list(rho[0] * v) for v in V] + [list(rho[1] * v) for v in V] + [list(rho[2] * v) for v in C]
+        W = [a0] + [a[0]] * 12 + [a[1]] * 12 + [c] * 20
+        vol = 4 * math.pi / 3
+        Xq = [[Fraction(v) for v in p] for p in X]
+        Wq = [Fraction(w * vol) for w in W]
+        stored, exist = ball_proof.check(9, Xq, Wq)
+        self.assertTrue(stored["res_ok"])
+        self.assertEqual((exist["proved"], exist["mode"]), (True, "ball-ico"))
+        Wq[1] += Fraction(1, 10 ** 6)
+        stored, exist = ball_proof.check(9, Xq, Wq)
+        self.assertFalse(stored["res_ok"] and exist["proved"])
+
+    def test_central_and_asymmetric_generic_proof(self):
+        # six nodes of a regular octahedron plus its centre are centrally symmetric; a rotated copy is not sign symmetric
+        X0, W0 = stroud_sn5_4()
+        c, s_ = math.cos(0.3), math.sin(0.3)
+        R = np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]])
+        X = [[Fraction(v) for v in R @ np.array(p)] for p in X0]
+        W = [Fraction(w * 4 * math.pi / 3) for w in W0]
+        stored, exist = ball_proof.check(5, X, W)
+        self.assertTrue(stored["res_ok"])
+        self.assertEqual(exist["mode"], "ball-generic")
+
     def test_exact_moments_are_normalised(self):
         got = dict(ball_proof.moments(4))
         self.assertEqual(got[(0, 0, 0)], 1)
