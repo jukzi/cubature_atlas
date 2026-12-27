@@ -28,7 +28,7 @@
   "weights_proved": "P",
   "quality_proved": "PO"
  },
- "seconds": 0.01,
+ "seconds": 0.0,
  "ok_stored": true,
  "ok_exist": true
 }

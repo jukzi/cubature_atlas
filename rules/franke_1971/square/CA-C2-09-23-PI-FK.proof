@@ -1,6 +1,6 @@
 {
- "id": "CA-C2-09-23-PI-FR",
- "file": "rules/franke_1971/square/CA-C2-09-23-PI-FR.json",
+ "id": "CA-C2-09-23-PI-FK",
+ "file": "rules/franke_1971/square/CA-C2-09-23-PI-FK.json",
  "domain": "square",
  "degree": 9,
  "points": 23,

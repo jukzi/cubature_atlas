@@ -1,6 +1,6 @@
 {
- "id": "CA-C2-07-14-PO-FR",
- "file": "rules/franke_1971/square/CA-C2-07-14-PO-FR.json",
+ "id": "CA-C2-07-14-PO-FK",
+ "file": "rules/franke_1971/square/CA-C2-07-14-PO-FK.json",
  "domain": "square",
  "degree": 7,
  "points": 14,
