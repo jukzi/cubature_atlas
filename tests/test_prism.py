@@ -58,6 +58,17 @@ class PrismTests(unittest.TestCase):
         res = verify_rigorous.prove("prism", 4, X.tolist(), W.tolist(), Xq, 0.0)
         self.assertTrue(res["proved"])
 
+    def test_orthogonal_basis_proof_at_a_high_degree(self):
+        """The Legendre product proof fails from degree 13 on (ill-conditioned); the orthogonal basis of tools/prism_proof.py proves it."""
+        import prism_proof
+        X, W = product_rule(8)  # exact to degree 14
+        Xq = [list(map(Fraction, p)) for p in X]
+        Wq = list(map(Fraction, W))
+        ex = prism_proof.check(13, Xq, Wq)[1]
+        self.assertTrue(ex["proved"], ex)
+        self.assertTrue(ex["pos"])
+        self.assertLess(ex["dist"], 1e-10)
+
 
 if __name__ == "__main__":
     unittest.main()

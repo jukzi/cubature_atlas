@@ -1,0 +1,215 @@
+"""Interval existence proof for rules on the triangular prism (triangle (0,0), (1,0), (0,1) times z in [-1, 1], volume 1).
+
+The generic proof of tools/verify_rigorous.py evaluates the moment equations in products of Legendre polynomials, whose
+Jacobian is too ill-conditioned from the degree 13 on.  Here the equations are written in the orthogonal basis of the
+prism, the Dubiner basis of the triangle times Legendre polynomials in z (rows scaled by exact rational factors, which does
+not change the solution set), and the Krawczyk test runs in ball arithmetic (python-flint, arb, 160 bits):
+
+  * F(u0): residual of the stored numbers (exact rationals), enclosed by balls;
+  * J(Z): Jacobian over the box Z = u0 +- r of the unknowns (the M columns chosen by pivoting; the other unknowns keep
+    their stored values), evaluated with balls as arguments of the recurrences;
+  * C: floating point inverse of J at the centre (any matrix is allowed);
+  * the test  |C F(u0)|_k + sum_j |I - C J(Z)|_kj r < r  for every row k shows that the box contains an exact solution of
+    the moment equations (a rule with the stored structure) at the distance r of the stored numbers.
+The weights of that rule are positive if min w > r.  Where the nodes lie is checked numerically on the stored numbers (as
+for all other domains).  Entry point: check(n, Xq, Wq) of tools/verify_rigorous.py.
+"""
+import math
+import os
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "code"))
+
+PREC = 160
+INF = float("inf")
+
+
+def _flint():
+    import flint
+    flint.ctx.prec = PREC
+    return flint
+
+
+class D:
+    """Value and gradient (d/dx, d/dy) of a function of the triangle, entries are arb balls."""
+    __slots__ = ("v", "x", "y")
+
+    def __init__(self, v, x, y):
+        self.v, self.x, self.y = v, x, y
+
+    def __add__(self, o):
+        return D(self.v + o.v, self.x + o.x, self.y + o.y)
+
+    def __sub__(self, o):
+        return D(self.v - o.v, self.x - o.x, self.y - o.y)
+
+    def __mul__(self, o):
+        if isinstance(o, D):
+            return D(self.v * o.v, self.x * o.v + self.v * o.x, self.y * o.v + self.v * o.y)
+        return D(self.v * o, self.x * o, self.y * o)
+
+    def __truediv__(self, k):
+        return D(self.v / k, self.x / k, self.y / k)
+
+
+def triangle_basis(n, x, y, one, zero):
+    """Q[i] = (1-y)^i P_i((2x + y - 1) / (1 - y)) and R[i][j] = P_j^(2i+1, 0)(2y - 1), as D objects (R: j <= n - i)."""
+    X = D(x, one, zero)
+    Y = D(y, zero, one)
+    S = D(one, zero, zero) - Y  # s = 1 - y
+    T = X * 2 - S               # 2x - s
+    Q = [D(one, zero, zero), T]
+    for i in range(1, n):
+        Q.append((T * Q[i] * (2 * i + 1) - S * S * Q[i - 1] * i) / (i + 1))
+    Rs = []
+    U = Y * 2 - D(one, zero, zero)  # 2y - 1
+    for i in range(n + 1):
+        a = 2 * i + 1
+        m_max = n - i
+        R = [D(one, zero, zero)]
+        if m_max >= 1:
+            R.append(Y * (a + 2) - D(one, zero, zero))
+        for m in range(1, m_max):
+            an = 2 * (m + 1) * (m + a + 1) * (2 * m + a)
+            c1 = (2 * m + a + 1)
+            c2 = (2 * m + a + 2) * (2 * m + a)
+            c3 = 2 * (m + a) * m * (2 * m + a + 2)
+            first = (U * c2 + D(one * (a * a), zero, zero)) * R[m] * c1
+            R.append((first - R[m - 1] * c3) / an)
+        Rs.append(R)
+    return Q, Rs
+
+
+def legendre_z(n, z, one, zero):
+    L = [(one, zero), (z, one)]
+    for i in range(1, n):
+        L.append((((z * L[i][0]) * (2 * i + 1) - L[i - 1][0] * i) / (i + 1),
+                  ((L[i][0] + z * L[i][1]) * (2 * i + 1) - L[i - 1][1] * i) / (i + 1)))
+    return L
+
+
+def node_rows(n, idx, x, y, z, grad):
+    """Raw basis values (and gradients) at one point (balls): lists val[k] and (gx, gy, gz)[k]."""
+    flint = _flint()
+    one, zero = flint.arb(1), flint.arb(0)
+    Q, Rs = triangle_basis(n, x, y, one, zero)
+    L = legendre_z(n, z, one, zero)
+    val = []
+    gr = []
+    for i, j, k in idx:
+        q, r = Q[i], Rs[i][j]
+        qr_v = q.v * r.v
+        val.append(qr_v * L[k][0])
+        if grad:
+            gx = (q.x * r.v + q.v * r.x) * L[k][0]
+            gy = (q.y * r.v + q.v * r.y) * L[k][0]
+            gz = qr_v * L[k][1]
+            gr.append((gx, gy, gz))
+    return val, gr
+
+
+def row_scale(idx):
+    """Exact (dyadic) row factors close to the normalisation 1 / ||raw_k|| (any positive factors are allowed)."""
+    return [float(np.sqrt((2 * i + 1) * (2 * i + 2 * j + 2) * (2 * k + 1) / 2.0)) for i, j, k in idx]
+
+
+def check(n, Xq, Wq):
+    """(stored, exist) like the other domain proofs of tools/verify_rigorous.py."""
+    import verify_rigorous as V
+    import cubature_atlas as C
+    flint = _flint()
+    arb, arb_mat = flint.arb, flint.arb_mat
+    stored = V.stored_check("prism", n, Xq, Wq)
+    t0 = time.time()
+    bad = lambda why, **kw: (stored, dict(proved=False, mode="prism-orthogonal", reason=why, **kw))
+    idx = C.indices("prism", n)
+    M, N = len(idx), len(Wq)
+    if 4 * N < M:
+        return bad("fewer unknowns (%d) than equations (%d)" % (4 * N, M))
+    sc = row_scale(idx)
+    X0 = [[arb(flint.fmpq(v.numerator, v.denominator)) for v in p] for p in Xq]
+    W0 = [arb(flint.fmpq(v.numerator, v.denominator)) for v in Wq]
+
+    # residual of the stored numbers: F_k = sc_k (sum_p w_p raw_k(x_p) - [k == 0])
+    F = [arb(0)] * M
+    J0 = np.zeros((M, 4 * N))  # float Jacobian at the centre (for the choice of columns and for C)
+    for p in range(N):
+        val, gr = node_rows(n, idx, X0[p][0], X0[p][1], X0[p][2], True)
+        for k in range(M):
+            F[k] = F[k] + W0[p] * val[k]
+            gx, gy, gz = gr[k]
+            s = sc[k]
+            J0[k, 4 * p] = float(gx.mid()) * float(W0[p].mid()) * s
+            J0[k, 4 * p + 1] = float(gy.mid()) * float(W0[p].mid()) * s
+            J0[k, 4 * p + 2] = float(gz.mid()) * float(W0[p].mid()) * s
+            J0[k, 4 * p + 3] = float(val[k].mid()) * s
+    F[0] = F[0] - 1
+    F = [F[k] * sc[k] for k in range(M)]
+    fmax = max(float(abs(f.mid())) + float(f.rad()) for f in F)
+
+    cn = np.linalg.norm(J0, axis=0)
+    cn[cn == 0] = 1.0
+    from scipy.linalg import qr
+    _, _, piv = qr(J0 / cn, pivoting=True, mode="economic")
+    sel = sorted(piv[:M].tolist())
+    A0 = J0[:, sel]
+    try:
+        Cm = np.linalg.inv(A0)
+    except np.linalg.LinAlgError:
+        return bad("singular Jacobian")
+    CF = [sum((arb(float(Cm[a, b])) * F[b] for b in range(M)), arb(0)) for a in range(M)] if M <= 400 else None
+    if CF is None:
+        CFm = arb_mat(M, 1, F)
+        CFm = arb_mat(M, M, [arb(float(v)) for v in Cm.ravel()]) * CFm
+        CF = [CFm[a, 0] for a in range(M)]
+    step = max(abs(float(c.mid())) + float(c.rad()) for c in CF)
+    cols = {}
+    for jj, col in enumerate(sel):
+        cols[col] = jj
+    last = None
+    for factor in (4.0, 40.0, 4e3):
+        r = max(step * factor, 1e-16)
+        minw = min(float(w.mid()) for w in W0)
+        if r >= minw:
+            return bad("box radius %.2e not smaller than the smallest weight" % r)
+        rb = arb(r)
+        Jm = [[arb(0)] * M for _ in range(M)]
+        for p in range(N):
+            need = [c for c in range(4) if 4 * p + c in cols]
+            if not need:
+                continue
+            xb = [X0[p][c] + arb(0, rb) for c in range(3)] if False else [flint.arb(X0[p][c].mid(), rb) for c in range(3)]
+            wb = flint.arb(W0[p].mid(), rb)
+            val, gr = node_rows(n, idx, xb[0], xb[1], xb[2], True)
+            for k in range(M):
+                s = sc[k]
+                for c in need:
+                    jj = cols[4 * p + c]
+                    Jm[k][jj] = (wb * gr[k][c] * s) if c < 3 else (val[k] * s)
+        Jmat = arb_mat(M, M, [e for row in Jm for e in row])
+        Cmat = arb_mat(M, M, [arb(float(v)) for v in Cm.ravel()])
+        E = arb_mat.one(M) if hasattr(arb_mat, "one") else arb_mat(M, M, [arb(1) if a == b else arb(0) for a in range(M) for b in range(M)])
+        E = E - Cmat * Jmat
+        worst = 0.0
+        ok = True
+        for a in range(M):
+            rs = arb(0)
+            for b in range(M):
+                rs = rs + abs(E[a, b])
+            lhs = abs(CF[a]) + rs * rb
+            if not (lhs < rb):
+                ok = False
+                worst = max(worst, float((lhs / rb).mid()))
+                break
+        last = worst
+        if ok:
+            dist = float(r) * (1.0 + 1e-12)
+            pos = minw > r
+            ex = dict(proved=True, mode="prism-orthogonal", dist=dist, pos=bool(pos), neg=False,
+                      weights_proved="P" if pos else "?", equations=M, unknowns=4 * N, seconds=round(time.time() - t0, 1))
+            return stored, ex
+    return bad("Krawczyk test failed (ratio %.3g)" % (last or 0.0), equations=M, unknowns=4 * N)

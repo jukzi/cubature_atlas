@@ -65,9 +65,11 @@ def lattice_start(G):
     return out
 
 
-def solve(n, N, offset, max_nfev=300, verbose=0, ordered=False):
+def solve(n, N, offset, max_nfev=300, verbose=0, ordered=False, init=None):
     B = C.Basis("prism", n, check_ortho=n <= 30)
     G = max(1, (N - 3) // 6)
+    if init is not None:
+        G = (len(init) - 3) // 4
     npar = 4 * G + 2  # + (t_axis, w_axis) + w_centre... centre weight and axis pair (t, w)
     npar = 4 * G + 3
     even = np.array([t[-1] % 2 == 0 for t in B.idx])
@@ -130,11 +132,41 @@ def solve(n, N, offset, max_nfev=300, verbose=0, ordered=False):
     if ordered:
         H[:G] = lattice_start(G)
     x0 = np.r_[H[:G].ravel(), np.full(G, wv), H[G, 2], 2 * wv, wv]
+    if init is not None:
+        x0 = init
     lo = np.zeros(npar)
     hi = np.r_[np.ones(3 * G), np.full(G, np.inf), 1.0, np.inf, np.inf]
     r = least_squares(res, x0, jac=jac, bounds=(lo, hi), xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=max_nfev, tr_solver="lsmr" if n > 30 else "exact", verbose=verbose)
     X, W = expand(r.x)
+    solve.last = r.x
     return X, W, float(np.abs(C.residual(B, X, W)).max())
+
+
+def reduce_orbits(n, x, log=print):
+    """Remove the general orbit of smallest weight (several at a time, halved when the warm solve fails) while the
+    moment equations stay solvable with positive weights inside the prism."""
+    k = 4
+    while True:
+        G = (len(x) - 3) // 4
+        ok = False
+        while k >= 1 and not ok and G - k >= 1:
+            drop = set(np.argsort(x[3 * G:4 * G])[:k].tolist())
+            keep = [i for i in range(G) if i not in drop]
+            x0 = np.r_[x[:3 * G].reshape(G, 3)[keep].ravel(), x[3 * G:4 * G][keep], x[4 * G:]]
+            t0 = time.time()
+            try:
+                X, W, err = solve(n, 6 * len(keep) + 3, 0, max_nfev=60, init=x0)
+                ok = err < 1e-13 and W.min() > 0 and C.margin("prism", X) >= -1e-12
+            except Exception:
+                ok = False
+            log("  drop %d orbits -> %d nodes: %s (%.0f s)" % (k, 6 * len(keep) + 3, "ok" if ok else "fail", time.time() - t0))
+            if ok:
+                x = solve.last
+            else:
+                k //= 2
+        if not ok:
+            return x
+        k = min(k * 2, 8)
 
 
 def main():
@@ -143,6 +175,7 @@ def main():
     ap.add_argument("points", type=int)
     ap.add_argument("--attempts", type=int, default=3)
     ap.add_argument("--ordered", action="store_true", help="ordered angle lattice start instead of Halton")
+    ap.add_argument("--reduce", action="store_true", help="remove orbits before writing the rule")
     ap.add_argument("--out")
     a = ap.parse_args()
     for k in range(a.attempts):
@@ -152,6 +185,11 @@ def main():
         print("degree %d N %d attempt %d residual %.2e min w %.3e margin %.2e (%.0f s)" % (
             a.degree, N, k, err, W.min(), C.margin("prism", X), time.time() - t), flush=True)
         if err < 1e-13 and W.min() > 0 and C.margin("prism", X) >= -1e-12:
+            if a.reduce:
+                xr = reduce_orbits(a.degree, solve.last)
+                X, W, err = solve(a.degree, 0, 0, init=xr)
+                N = len(W)
+                print('reduced to %d nodes' % N, flush=True)
             if a.out:
                 os.makedirs(a.out, exist_ok=True)
                 rid = "CA-W3-%02d-%d-PI-MPC" % (a.degree, N)
