@@ -424,7 +424,8 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
     k_need = invariant_dimension(H, n)
     if k_need > M:
         return dict(proved=False, mode=mode, reason="%d equations but only %d unknowns" % (k_need, M))
-    rows_all = (n + 1) ** 2
+    central = any(np.allclose(g, -np.eye(3)) for g in H)
+    rows_all = sum(2 * l + 1 for l in range(0, n + 1, 2 if central else 1))
     if rows_all * M > MAX_SYSTEM:
         return dict(proved=False, mode=mode, reason="system too large (%d x %d)" % (rows_all, M))
 
@@ -437,7 +438,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
     res0 = None
     prev = None
     for attempt in range(MAX_REFINE + 1):
-        out = _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug)
+        out = _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug, central)
         nw = out.pop("_nw", None)
         if res0 is None:
             res0 = out.get("res_bound")
@@ -462,7 +463,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
     return out
 
 
-def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug):
+def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug, central=False):
     """One Krawczyk attempt at the dyadic centre stored in reps (q["pi"], q["wi"]); on failure "_nw" carries the Newton data."""
     for q in reps:
         q["p"] = np.array([float(Fraction(c, 1 << E)) for c in q["pi"]])
@@ -612,6 +613,9 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
     for m in range(n + 1):
         for old in [k for k in Hm.cache if k < m - 1]:
             del Hm.cache[old]
+        for old in [k for k in Hm.exact if k < m]:
+            del Hm.exact[old]           # the exact integer sums of earlier m are not needed any more (memory)
+        Hm.Tcache.clear()
         Ym = Hm.column(m)
         Yp = Hm.column(m + 1) if m + 1 <= n else None
         Ymm = Hm.column(m - 1) if m >= 1 else None
@@ -653,6 +657,8 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
                 if d is None:
                     d = ((np.zeros_like(y[0][0]), np.zeros_like(y[0][0])), (np.zeros_like(y[0][0]), np.zeros_like(y[0][0])))
                 derivs.append(d)
+            if central and l % 2:
+                continue        # odd degrees vanish identically: the nodes come in pairs x, -x with equal weights
             Fre, Fim = exact_F(m, l)
             finish([y[0], derivs[0][0], derivs[1][0]], l, Fre)
             if m >= 1:
