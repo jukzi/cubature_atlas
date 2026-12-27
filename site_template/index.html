@@ -1047,7 +1047,7 @@ function litOwnCount(dom,n){var c=DOM[dom].cols.filter(function(x){return x.k===
         R[d].forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n))b=r;});var pi=DATA[d]&&DATA[d][n];if(b&&(!pi||b.n<pi.n)){OUTR[d][n]={n:b.n,pts:b.pts,deg:n,rdeg:b.deg,id:b.id,url:b.url,po:true,sym:b.sym};if(b.cert&&b.deg===n){OUTC[d]=OUTC[d]||{};OUTC[d][n]=b.cert;}}}});
       Object.keys(R).forEach(function(d){OUT[d]=[];for(var n=1;n<=MAXN;n++){var o=OUTR[d]&&OUTR[d][n];OUT[d].push(o?o.n:null);}});}
     else if(f.role==='literature'&&Object.keys(R).some(function(d){return d!=='interval';})){ATLAS_SRCN[f.tag]=f.short.en;ATLAS_SRCREF[f.tag]=f.references||[];
-      Object.keys(R).forEach(function(d){R[d].forEach(function(r){LIT[d].push({deg:r.deg,n:r.n,src:f.tag,pts:r.pts,id:r.id,url:r.url,sym:r.sym});});});}
+      Object.keys(R).forEach(function(d){R[d].forEach(function(r){LIT[d].push({deg:r.deg,n:r.n,src:f.tag,reference:r.reference,pts:r.pts,id:r.id,url:r.url,sym:r.sym});});});}
     else if(f.id==='newton_cotes')R.interval?.forEach(function(r){r.kind='nc';});
     else FAMX.push({k:'f:'+f.id,f:f});});
   var doms={};
@@ -1179,7 +1179,7 @@ Object.keys(DOM).forEach(function(k){var m=0;for(var n=1;n<=MAXN;n++){var r=DATA
 function selectLiterature(n,columns,rules,sourceRefs,refs){
   var candidates=[];
   columns.forEach(function(c){var v=c.arr[n-1];if(v!=null)candidates.push({n:v,refs:c.refs||[],sym:(c.groups&&c.groups[n])||c.group||null,rule:null});});
-  rules.forEach(function(r){if(r.deg>=n)candidates.push({n:r.n,refs:sourceRefs[r.src]||[],sym:r.sym||null,rule:r});});
+  rules.forEach(function(r){if(r.deg>=n)candidates.push({n:r.n,refs:r.reference!=null?[r.reference]:(sourceRefs[r.src]||[]),sym:r.sym||null,rule:r});});
   if(!candidates.length)return {n:null,refs:[],sym:null,symRefs:[],rule:null};
   var v=Math.min.apply(null,candidates.map(function(c){return c.n;}));
   var tied=candidates.filter(function(c){return c.n===v;});

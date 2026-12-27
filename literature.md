@@ -35,6 +35,12 @@ Cited in `code/cubature_search.py` for the fact that a rule invariant under a fi
 
 > No abstract available
 
+### A. D. McLaren: Optimal numerical integration on a sphere. Math. Comp. 17(84) (1963) 361–383. <https://doi.org/10.1090/S0025-5718-1963-0159418-2>
+
+Cited by the polyhedral sphere literature families for constructions from finite rotation groups and regular-solid point sets. Published formulas are imported separately after verification.
+
+> No abstract available
+
 ### A. S. Kronrod: Integration with control of accuracy. Dokl. Akad. Nauk SSSR 154(2) (1964) 283–286. <https://www.mathnet.ru/eng/dan29027>
 
 Optimal $(2m+1)$-point extensions $K_{2m+1}$ of the $m$-point Gauss–Legendre rule on $[-1, 1]$ (with sixteen-place tables in A. S. Kronrod: *Nodes and weights of quadrature formulas*, Consultants Bureau, New York, 1965, authorized translation from the Russian edition, Nauka, Moscow, 1964). Basis of the interval family `gauss_kronrod`, recomputed by `code/gauss_kronrod_rules.py`.
@@ -129,11 +135,23 @@ Orthonormal Proriol–Koornwinder–Dubiner basis, used for the independent chec
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper obtains multidimensional spectral methods as warped products of one-dimensional ones, which generalises tensor products. Applications are spectral approximation on a disk and on a triangle, with the disk method used for Navier-Stokes simulation in a periodic pipe and the triangle method in a spectral element scheme; the approximation degree of the triangle method is computed in a new way.
 
+### R. H. Hardin, N. J. A. Sloane: New spherical 4-designs. Discrete Math. 106/107 (1992) 255–264. <https://doi.org/10.1016/0012-365X(92)90552-Q>
+
+Cited by the non-symmetric polyhedral sphere literature family for the published twisted-icosahedron and compound design constructions.
+
+> Summary in our own words: The paper presents constructions of spherical designs, including a continuous family of 12-point spherical 4-designs and exact 16-point spherical 5-designs, with algebraic descriptions of their point sets.
+
 ### R. Cools, P. Rabinowitz: Monomial cubature rules since “Stroud”: a compilation. J. Comput. Appl. Math. 48 (1993) 309–326. <https://doi.org/10.1016/0377-0427(93)90027-9>
 
 Compilation of known rules; cited in the documentation.
 
 Summary in our own words, the publisher's abstract is not reproduced: a bibliography of references to cubature rules that appeared after Stroud's book (1971), for the standard regions n-cube, n-simplex, n-sphere and the whole space.
+
+### R. H. Hardin, N. J. A. Sloane: McLaren’s improved snub cube and other new spherical designs in three dimensions. Discrete Comput. Geom. 15(4) (1996) 429–441. <https://doi.org/10.1007/BF02711518>
+
+Cited by the polyhedral sphere literature families for spherical designs derived from snub solids and their compounds.
+
+> Summary in our own words: The paper presents analytically constructed and numerically computed spherical designs in three dimensions. It relates McLaren's 24-node degree-seven construction to a deformation of the snub cube, gives further examples of designs at higher degrees, and discusses conjectures about possible sizes of such designs.
 
 ### R. Cools: Constructing cubature formulae: the science behind the art. Acta Numerica 6 (1997) 1–54. <https://doi.org/10.1017/S0962492900002701>
 
@@ -307,6 +325,12 @@ Rules for the unit disk with uniform weight, degrees 17 to 77 (odd), stored in t
 
 > Cubature schemes, in this case for uniformly weighted integration over the unit disk, enable exact evaluation of numerical integrals of polynomials but have been explicitly constructed for only low or moderate degrees. In this paper, cubature formulae are discovered for a wider range of degrees by leveraging numerical optimization. These results include a degree-17 cubature scheme with fewer points than existing solutions and up to a degree-77 solution with 1021 cubature points. Optimization heuristics and patterns in the distributions of cubature points are discussed, which serve as vital guides in this work. For example, these heuristics leverage a connection to circle-packing configurations to facilitate the discovery of fully symmetric cubature schemes.
 
+### J.-B. Bellet, M. Brachet, J.-P. Croisille: Quadrature and symmetry on the Cubed Sphere. J. Comput. Appl. Math. 409 (2022) 114142. <https://doi.org/10.1016/j.cam.2022.114142>
+
+Cited by the symmetric polyhedral sphere literature family for quadrature on projected cube grids. A grid alone is not taken as an exact rule.
+
+> Summary in our own words: The article develops integration formulas based on interpolation in a spherical harmonic subspace associated with cubed-sphere nodes and investigates their behavior using the symmetry of the grid.
+
 ### A. Slobodkins, J. Tausch: A node elimination algorithm for cubature of high-dimensional polytopes. Comput. Math. Appl. 144 (2023) 229–236 (arXiv:2207.10737, 2022). <https://doi.org/10.1016/j.camwa.2023.06.001>
 
 Ranking of the nodes by the norm of the minimum-norm linearised correction, used in `code/` and in the GPU search. Its tetrahedron counts for degrees 15, 17 and 23 served as search targets.
@@ -336,6 +360,12 @@ Cited by the `boundary_collocated` (`SBP`) family and `code/sbp_collocated.py` f
 Theorem 3.1 states Möller's bound with the structural matrices of the three-term relation; cited in the documentation.
 
 > In his classical paper [5], Koornwinder studied a family of orthogonal polynomials of two variables, derived from symmetric polynomials. This family possesses a rare property that orthogonal polynomials of degree $n$ have $n(n+1)/2$ real common zeros, which leads to important examples in the theory of minimal cubature rules. This paper aims to give an account of the minimal cubature rules of two variables and examples originating from Koornwinder polynomials, and we will also provide further examples.
+
+### J.-B. Bellet, M. Brachet, J.-P. Croisille: Quadrature on the cubed sphere: the low resolution case. Preprint, 21 November 2024. <https://jeanpierre-croisille.fr/images/document/publication/optimalQuadrature_20241121.pdf>
+
+Cited by the symmetric polyhedral sphere literature family for the explicit low-resolution cubed-sphere rules.
+
+> Summary in our own words: The preprint uses the geometry of the first four equiangular cubed-sphere grids to obtain explicit positive integration weights, establishing exactness through degree four times the grid resolution minus one. The construction uses integrated Lagrange polynomials.
 
 ### C. Langlois, T. van Putten, H. Bériot, E. Deckers: Frugal numerical integration scheme for polytopal domains. Engineering with Computers 41 (2025), 1211–1224 (online 2024). <https://doi.org/10.1007/s00366-024-02080-1>
 

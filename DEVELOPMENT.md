@@ -348,3 +348,28 @@ sphere it uses surface measure (4π), and for the ball the radial volume measure
 references; separated formulas check prism and pyramid cosine and sine. The browser only reads the rounded constants, including the analytic
 (`A`) or numerical-reference (`R`) source flag. This one-time generator is
 not required in a normal site build.
+
+### Polyhedral sphere literature families
+
+The two polyhedral sphere literature families require an individual integer
+`reference` (one of the family's reference IDs) in each rule JSON, in addition
+to the existing literature `source` and `origin` metadata. This identifies the
+actual publication in Table 1 even when a family has several references. The
+ordinary rule schema and interval-proof content hash are unchanged.
+
+`polyhedra_symmetric` admits a weighted orientation-reversing orthogonal
+symmetry (inversion, reflection or rotoreflection), in arbitrary orientation.
+`polyhedra_nonsymmetric` has no such symmetry; chiral compound rules may still
+have proper rotations. The numerical checker `tools/sphere_polyhedra.py`
+enumerates orientation-reversing isometries from two reference nodes and
+requires a bijection of the entire weighted set. This does not replace the
+Atlas symmetry field, whose sphere group is the 48 signed coordinate
+permutations, nor relax any moment or interval proof. For example, an
+icosahedral rule may have an Atlas symmetry key other than `full` even though
+its actual geometric symmetry group is Ih. Describe a published geometric
+group in the rule's method or source text; keep the computed Atlas key.
+
+Both families retain only the smallest verified published candidate at each
+original exact degree, preferring positive weights for equal counts. Do not
+change any published nodes or weights, infer higher degrees from approximate
+point sets, or replace existing literature entries in other families.

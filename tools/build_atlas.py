@@ -1094,6 +1094,9 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
                 "method": r.get("method", "") if f.get("role") == "pi" else "",
                 "sym": symmetry_display(r["domain"], r.get("symmetry") or "none"),
             }
+            # Multi-source literature families specify the publication for each exact rule.
+            if "reference" in r:
+                entry["reference"] = r["reference"]
             if "_bc" not in r:   # normally filled by precompute_derived (build_site)
                 r["_bc"], r["_rec"] = boundary_flags(r["domain"], r["nodes"], r["weights"], r["degree"], r.get("symmetry"))
             if r["_bc"] is not None:
