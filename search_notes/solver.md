@@ -85,3 +85,22 @@ Fixed orbit structure, coordinates and square-root weights carried through risin
 - `tools/minimize_l2.py` works on orbit parameters and invariant moments. The minimum often has a node on the boundary (distance 1e-12); then the rule is kept unless `--allow-closer` is given.
 - Large systems: before the symmetry reduction (2026-12-12) it did not finish on cube S6 from about degree 43 and tetrahedron A4 from about degree 36. Since then tetrahedron 49 to 53 took 16 to 25 minutes for at most 0.4 %; cube 73 (3537 unknowns) ran out of 15 GB. It overflowed on triangle 77/1030 and 146/3636. Overlapping minimisers were killed for lack of memory, so run them one at a time. `code/minimize_cube_orbits.py` handled cube degrees 69 to 75 in orbit variables.
 - Krawczyk failures: nodes close to an edge or very small weights. Remedies in this order: the current verifier; the double-word pass (`SIMPLEX_DW_PAIRS`, raised to 1e8 for tetrahedron 65/12711); a few null-space steps inward (`code/pull_triangle_inward.py`, `code/pull_cube_inward.py`); on the cube, lifting the smallest weight (`--lift-steps`).
+
+### Degrees 1–11 on the prism and round domains
+
+- On the prism, reduce a symmetric triangle times Legendre product by
+  deleting whole D3h orbits. Also try moving them to medians, the axis
+  and the midplane. Pure deletion left 142 and 168 nodes for degrees 10
+  and 11. With specialization, code/prism_full_reduce.py reached 92
+  and 122. The full sequence is 1, 5, 8, 11, 16, 31, 40, 54, 66, 92, 122.
+- On the sphere, specialize the octahedral orbit types and search by
+  increasing total size. Degrees 1, 3, 5, 7, 9, 11 used 6, 6, 14, 26, 38,
+  50 nodes. On the ball, testing removals from the corresponding SYM
+  rules with code/low_degree_orbits.py gave no further reduction.
+- For tetrahedron degree 9 with theoretical weights, direct random starts
+  at 74–94 points failed. Refit in sphere angles from degree 10, dropping
+  low-density points one at a time. This reduced 96 to 73 before the next
+  deletions failed. The degree-10 cube solved from a random start at 98.
+- Ball degree 8 with free weights failed from direct starts at 42–50
+  points. Descending from 51 reached 49. Equal weights at degree 10
+  reduced to 124, with no convergence at 123 in the tried starts.

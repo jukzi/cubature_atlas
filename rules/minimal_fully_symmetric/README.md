@@ -49,3 +49,9 @@ Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-
 ```bash
 python tools/build_atlas.py --base origin/main --changed --numerical-only
 ```
+
+For the prism, start with a fully symmetric triangle rule times a
+Gauss–Legendre rule and reduce under the twelve symmetries of the prism
+using `code/prism_full_reduce.py`. For the sphere and ball use the
+48 signed coordinate permutations and `code/low_degree_orbits.py`.
+An unchanged starting rule is retained if no orbit can be reduced.
