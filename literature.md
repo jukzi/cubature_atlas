@@ -71,6 +71,12 @@ Used in code: stage V of `code/cubature_generic.py --weights varpro` takes Kaufm
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper treats separable nonlinear least squares problems, in which a linear and a nonlinear set of parameters appear. Golub and Pereyra reduced the problem to one nonlinear problem in the nonlinear parameters only. The paper proposes a new way of determining these parameters that proved computationally more efficient than the Golub-Pereyra scheme.
 
+### R. Piessens, A. Haegemans: Cubature formulas of degree nine for symmetric planar regions. Math. Comp. 29 (1975) 810–815. <https://doi.org/10.1090/S0025-5718-1975-0368393-5>
+
+Two 18-point rules of degree 9 for the square and one 18-point rule for the disk (four points outside), stored in the family `piessens_haegemans_1975`, made by `code/import_piessens_haegemans_1975.py`.
+
+Summary in our own words: the paper constructs cubature rules of degree 9 with 19 points for planar regions and weight functions that are symmetric in each variable, and with 18 points where they exist; it lists two 18-point rules for the square and one for the disk with 20 digits.
+
 ### H. M. Möller: Kubaturformeln mit minimaler Knotenzahl. Numer. Math. 25 (1976) 185–200. <https://doi.org/10.1007/BF01462272>
 
 Lower bounds for the number of nodes; listed in the references of the documentation (`content/references.json`).

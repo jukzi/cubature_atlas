@@ -30,6 +30,12 @@
     "n": 42
   },
   {
+    "y": "1975",
+    "t": "R. Piessens, A. Haegemans: Cubature formulas of degree nine for symmetric planar regions. Mathematics of Computation 29(131) (1975), 810–815. Two 18-point rules for the square and one for the disk, 20 digits.",
+    "u": "https://doi.org/10.1090/S0025-5718-1975-0368393-5",
+    "n": 60
+  },
+  {
     "n": 3,
     "y": "1976",
     "t": "H. M. Möller: Kubaturformeln mit minimaler Knotenzahl. Numerische Mathematik 25 (1976), 185–200.",
