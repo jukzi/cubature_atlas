@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-05-15-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "ball",
+ "dimension": 3,
+ "degree": 5,
+ "points": 15,
+ "quality": "PI",
+ "status": "proven",
+ "origin": "found",
+ "symmetry": "full",
+ "method": "Octahedral orbit deletion and specialization with invariant moment refitting. Start CA-B3-05-15-PI-SYM. Orbit removal from the Lebedev x Gauss-Jacobi product rule of the same or next degree, octahedral symmetry, Levenberg-Marquardt on the invariant moments (code/ball_symmetric_search.py).",
+ "reproduce": {"script": "code/low_degree_orbits.py", "seed": null, "command": "python code/ball_symmetric_search.py --degree 5 --out DIR && OPENBLAS_NUM_THREADS=1 python code/low_degree_orbits.py rules/fully_symmetric/ball/CA-B3-05-15-PI-SYM.json --degree 5 --out /tmp/complete"},
+ "nodes": [
+  [-0.9153811372259523, 0.0, 0.0, 0.1704561713036808],
+  [0.0, -0.9153811372259523, 0.0, 0.1704561713036808],
+  [0.0, 0.0, -0.9153811372259523, 0.1704561713036808],
+  [0.0, 0.0, 0.9153811372259523, 0.1704561713036808],
+  [0.0, 0.9153811372259523, 0.0, 0.1704561713036808],
+  [0.9153811372259523, 0.0, 0.0, 0.1704561713036808],
+  [-0.46558765645301425, -0.46558765645301425, -0.46558765645301425, 0.3183645818890536],
+  [-0.46558765645301425, -0.46558765645301425, 0.46558765645301425, 0.3183645818890536],
+  [-0.46558765645301425, 0.46558765645301425, -0.46558765645301425, 0.3183645818890536],
+  [-0.46558765645301425, 0.46558765645301425, 0.46558765645301425, 0.3183645818890536],
+  [0.46558765645301425, -0.46558765645301425, -0.46558765645301425, 0.3183645818890536],
+  [0.46558765645301425, -0.46558765645301425, 0.46558765645301425, 0.3183645818890536],
+  [0.46558765645301425, 0.46558765645301425, -0.46558765645301425, 0.3183645818890536],
+  [0.46558765645301425, 0.46558765645301425, 0.46558765645301425, 0.3183645818890536],
+  [0.0, 0.0, 0.0, 0.6191365218518756]
+ ],
+ "author": "OpenAI Codex (AI-assisted)"
+}

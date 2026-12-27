@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-10-92-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/prism/CA-W3-10-92-PI-MSYM.json",
+ "domain": "prism",
+ "degree": 10,
+ "points": 92,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ddf845fe63c1d685",
+ "stored": {
+  "res_bound": 1.063574272561307e-14,
+  "res_ok": true,
+  "margin_exact": 0.0034436534481956,
+  "minw_exact": 0.0011349111837403063,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.6334322271260656e-16,
+  "kratio": 0.6667164791634598,
+  "mode": "full",
+  "equations": 286,
+  "unknowns": 368,
+  "dist": 3.4187833718194623e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

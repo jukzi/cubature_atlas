@@ -1,0 +1,18 @@
+{
+ "id": "CA-W3-01-1-PI-MSYM",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "family": "minimal_fully_symmetric",
+ "status": "proven",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "method": "D3h orbit deletion from CA-T2-01-1-PI-MSYM times Gauss-Legendre, refitting invariant moments. Trivial 1-node centroid rule carried over unchanged from CA-T2-01-1-PI-SYM (already minimal). Generic deterministic equilibrium-start solver (domain=simplex, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage",
+ "reproduce": {"script": "code/prism_full_reduce.py", "seed": null, "command": "python code/cubature_generic.py --dim 2 --degree 1 --domain simplex --symmetry chiral --points 1 && OPENBLAS_NUM_THREADS=1 python code/prism_full_reduce.py rules/minimal_fully_symmetric/triangle/CA-T2-01-1-PI-MSYM.json --degree 1 --out /tmp/newpr/minimal_fully_symmetric/prism"},
+ "nodes": [
+  [0.3333333333333333, 0.3333333333333333, 0.0, 1.0]
+ ]
+}
