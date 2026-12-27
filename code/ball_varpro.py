@@ -96,11 +96,32 @@ def lm(vp, X, iters=300, log=None):
     return X, w, f
 
 
+def spiral_start(deg, factor):
+    """shells at the Gauss-Jacobi radii (weight r^2), on each a Fibonacci spiral on the upper half sphere, the number of nodes per shell proportional to its radial weight"""
+    from scipy.special import roots_jacobi
+    Z = math.ceil(math.comb(deg + 3, 3) / 4)
+    m = (deg + 2) // 2
+    s, ws = roots_jacobi(m, 2, 0)
+    r = (1 - s) / 2
+    ws = ws / ws.sum()
+    pairs = factor * Z / 2
+    X = []
+    for rj, wj in zip(r, ws):
+        n = max(1, int(round(pairs * wj)))
+        i = np.arange(n) + 0.5
+        z = 1 - i / n
+        ph = i * math.pi * (3 - math.sqrt(5)) * 2
+        rho = np.sqrt(np.maximum(0, 1 - z * z))
+        X.append(rj * np.stack([rho * np.cos(ph), rho * np.sin(ph), z], axis=1))
+    return np.vstack(X)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--degree", type=int, required=True)
     ap.add_argument("--s3", type=float, default=1.15)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--spiral", type=float, default=0, help="start: Fibonacci spirals on Gauss-Jacobi shells, factor times Z nodes")
     ap.add_argument("--chunk", type=float, default=0.05)
     ap.add_argument("--target", type=int, default=0)
     ap.add_argument("--start-iters", dest="start_iters", type=int, default=3000)
@@ -109,7 +130,7 @@ def main():
     deg = a.degree
     sysm = bc.System(deg - 1 if deg % 2 else deg)
     vp = VP(sysm)
-    X, w0 = bc.s3_start(deg, a.s3)
+    X = spiral_start(deg, a.spiral) if a.spiral else bc.s3_start(deg, a.s3)[0]
     t0 = time.time()
     log = lambda it, f, lam, wm: print("it %d res %.2e lam %.1e wmin %.2e t=%.0fs" % (it, math.sqrt(f), lam, wm, time.time() - t0), flush=True)
     X, w, f = lm(vp, X, a.start_iters, log)
