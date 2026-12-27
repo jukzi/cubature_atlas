@@ -6,19 +6,21 @@
  "degree": 4,
  "points": 6,
  "quality": "PI",
- "symmetry": "chiral",
+ "symmetry": "full",
  "origin": "found",
- "method": "Generic deterministic equilibrium-start solver (domain=simplex, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
- "author": "Antigravity (AI-assisted)",
- "reproduce": {"script": "code/cubature_generic.py", "seed": null, "command": "python code/cubature_generic.py --dim 2 --degree 4 --domain simplex --symmetry chiral --points 6"},
- "status": "proven",
- "residual_reported": 3.202107173168708e-14,
+ "author": "ChatGPT (using Polyquad by Witherden and Vincent)",
+ "method": "Exact copy of rules/polyquad_wv/triangle/CA-T2-04-6-PI-PQWV.json; nodes and weights unchanged. PyFR/Polyquad C++ 17da45536a1d4c33e61801a901a40685a41c3a6c, symmetric orbit search with positive weights.",
+ "source": "F. D. Witherden and P. E. Vincent, Comput. Math. Appl. 69 (2015), 1232–1241, DOI: 10.1016/j.camwa.2015.03.017",
+ "reproduce": {"script": "code/generate_polyquad_wv.py", "seed": 12345, "command": "python code/generate_polyquad_wv.py triangle 4 6 --seed 12345 --orbit '0 2 0\n0.091576213509770757\n0.44594849091596489'"},
+ "status": "proposed",
  "nodes": [
-  [0.44322554316009355, 0.4486676745403444, 0.11170077291861408],
-  [0.10810678229956204, 0.44322554316009355, 0.11170077291861408],
-  [0.4486676745403444, 0.10810678229956204, 0.11170077291861408],
-  [0.09036892761612692, 0.8168627690605477, 0.054965893748052594],
-  [0.09276830332332542, 0.09036892761612692, 0.054965893748052594],
-  [0.8168627690605477, 0.09276830332332542, 0.054965893748052594]
- ]
+  [0.09157621350977074, 0.8168475729804585, 0.05497587182766091],
+  [0.8168475729804585, 0.09157621350977074, 0.05497587182766091],
+  [0.09157621350977074, 0.09157621350977074, 0.05497587182766091],
+  [0.4459484909159649, 0.10810301816807022, 0.11169079483900571],
+  [0.10810301816807022, 0.4459484909159649, 0.11169079483900571],
+  [0.4459484909159649, 0.4459484909159649, 0.11169079483900571]
+ ],
+ "copied_from": "rules/polyquad_wv/triangle/CA-T2-04-6-PI-PQWV.json",
+ "reference": 21
 }
