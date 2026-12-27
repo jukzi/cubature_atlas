@@ -118,7 +118,7 @@ def main():
         inside = all(abs(x) <= 1.0 and abs(y) <= 1.0 for x, y, w in nodes)
         positive = all(w > 0 for x, y, w in nodes)
         quality = ("P" if positive else "N") + ("I" if inside else "O")
-        rid = "CA-C2-%02d-%d-%s-FR" % (degree, n, quality)
+        rid = "CA-C2-%02d-%d-%s-FK" % (degree, n, quality)
         k = seen.get(rid, 0)
         seen[rid] = k + 1
         if k:
