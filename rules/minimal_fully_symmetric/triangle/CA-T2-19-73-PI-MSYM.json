@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/chuluunbaatar_2022/triangle/CA-T2-19-73-PI-CH.json; nodes and weights unchanged. taken from the literature, moment equations re-checked by the build",
  "author": "Chuluunbaatar et al.",
  "source": "G. Chuluunbaatar, O. Chuluunbaatar, A. A. Gusev, S. I. Vinitsky: PI-type fully symmetric quadrature rules on the 3-, ..., 6-simplexes. Comput. Math. Appl. 124 (2022) 89-97, supplementary material (weights and nodes to 50 digits).",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "numerical_check": {"N": 73, "M": 210, "p": 219, "res": 8.452246464719605e-16, "sigma": 0.21781959344991694, "h": 1.3500592123810495e-10, "rad": 1.9267660879141006e-15, "cert": true, "inside": true},
  "nodes": [

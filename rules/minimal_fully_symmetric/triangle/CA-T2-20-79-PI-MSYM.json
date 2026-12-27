@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/witherden_vincent_2015/triangle/CA-T2-20-79-PI-WV.json; nodes and weights unchanged. taken from the literature, moment equations re-checked by the build",
  "author": "Witherden–Vincent",
  "source": "F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015).",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "numerical_check": {"N": 79, "M": 231, "p": 237, "res": 1.8784403453325958e-14, "sigma": 0.24914027081157783, "h": 5.419787963558359e-10, "rad": 1.3472011913966796e-14, "cert": true, "inside": true},
  "nodes": [
