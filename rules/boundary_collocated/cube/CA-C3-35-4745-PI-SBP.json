@@ -11,7 +11,7 @@
  "method": "lattice+vp",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": "0", "command": "python code/sbp_collocated.py cube --degree 35 --facet face --lattice-start 0.6"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 4.440892098500626e-16,
  "nodes": [
   [-1.0, -1.0, -1.0, 3.803707988973045e-06],
