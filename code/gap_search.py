@@ -42,7 +42,12 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
         X = p[:, :d]
         if free:
             p[:, d] = np.maximum(0.001, p[:, d])
-        if dom == "prism":
+        if dom == "cube":
+            np.clip(X, -0.9999999, 0.9999999, out=X)
+        elif dom == "tetra":
+            np.maximum(X, 1e-7, out=X)
+            X /= np.maximum(1, X.sum(1, keepdims=True)/0.9999999)
+        elif dom == "prism":
             X[:, :2] = np.maximum(X[:, :2], 1e-7)
             X[:, :2] /= np.maximum(1, X[:, :2].sum(1, keepdims=True)/0.9999999)
             X[:, 2] = X[:, 2].clip(-0.9999999, 0.9999999)
@@ -64,7 +69,17 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
     def evaluate(p, jac):
         X = p[:, :d]
         w = p[:, d]/len(p) if free else np.full(len(p), 1/len(p))
-        if tag == "TW":
+        if tag == "TW" and dom == "cube":
+            rho = np.prod(np.sqrt(1-X*X), axis=1)
+            w = rho/rho.sum()
+        elif tag == "TW" and dom == "tetra":
+            t = 1-X.sum(1)
+            rho = np.sqrt(X.prod(1)*t)
+            w = rho/rho.sum()
+        elif tag == "TW" and dom == "disk":
+            rho = np.maximum(1e-15, np.linalg.norm(X, axis=1))
+            w = rho/rho.sum()
+        elif tag == "TW":
             x, y, z = X.T
             t = 1-x-y
             rho = np.sqrt(x*y*t*(1-z*z))
@@ -89,7 +104,15 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
         if free:
             J[:, :, d] = M/len(p)
         if tag == "TW":
-            grad = np.stack([0.5/x-0.5/t, 0.5/y-0.5/t, -z/(1-z*z)], axis=1)
+            # Differentiate the normalized weights using the log-density.
+            if dom == "cube":
+                grad = -X/(1-X*X)
+            elif dom == "tetra":
+                grad = 0.5/X-0.5/t[:, None]
+            elif dom == "disk":
+                grad = X/rho[:, None]**2
+            else:
+                grad = np.stack([0.5/x-0.5/t, 0.5/y-0.5/t, -z/(1-z*z)], axis=1)
             J += ((M-b[:, None])*w)[:, :, None]*grad
         if central:
             pairs = len(p)//2
@@ -105,6 +128,8 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
             p = rng.uniform(-1, 1, (N, d+int(free)))
             if free:
                 p[:, d] = 1
+            if dom == "tetra":
+                p[:, :3] = rng.dirichlet(np.ones(4), N)[:, :3]
             if dom == "prism":
                 p[:, :2] = rng.dirichlet(np.ones(3), N)[:, :2]
             if dom == "pyramid":
@@ -155,7 +180,7 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("domain", choices=["prism", "pyramid", "ball", "sphere", "disk"])
+    parser.add_argument("domain", choices=["cube", "tetra", "prism", "pyramid", "ball", "sphere", "disk"])
     parser.add_argument("degree", type=int)
     parser.add_argument("tag", choices=families)
     parser.add_argument("counts", type=int, nargs="+")
@@ -171,6 +196,8 @@ if __name__ == "__main__":
     if args.central and (args.domain not in ("ball", "disk", "sphere") or
                          (args.domain == "sphere" and any(k % 2 for k in args.counts))):
         parser.error("central requires ball, disk or even counts on sphere")
-    if args.tag == "TW" and args.domain != "prism":
-        parser.error("TW requires the prism density")
+    if args.tag == "TW" and args.domain not in ("prism", "cube", "tetra", "disk"):
+        parser.error("unsupported TW density")
+    if args.central and args.tag == "TW" and any(k % 2 for k in args.counts):
+        parser.error("The disk center has zero theoretical weight")
     search(args.domain, args.degree, args.tag, args.counts, args.seed, args.tries, args.out, args.central)

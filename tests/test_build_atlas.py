@@ -9,9 +9,21 @@ from unittest.mock import patch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_atlas
+import numpy as np
 
 
 class BuildAtlasTests(unittest.TestCase):
+    def test_round_domain_densities_match_atlas_tooltips(self):
+        deviation = build_atlas.theoretical_weight_deviation
+        for domain in ("sphere", "ball"):
+            points = np.array([[1., 0., 0.], [0., -1., 0.]])
+            self.assertEqual(deviation(domain, points, np.ones(2)), 0)
+            self.assertGreater(deviation(domain, points, np.array([1., 2.])), 0)
+        points = np.array([[0.3, 0.4], [-1., 0.]])
+        self.assertEqual(deviation("disk", points, np.array([1., 2.])), 0)
+        self.assertGreater(deviation("disk", points, np.ones(2)), 0)
+        self.assertTrue(np.isinf(deviation("disk", np.zeros((1, 2)), np.ones(1))))
+
     def test_max_degree_defaults_to_min_maxn(self):
         self.assertEqual(build_atlas.max_degree([]), build_atlas.MIN_MAXN)
 
