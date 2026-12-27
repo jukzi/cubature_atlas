@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-25-1070-PI-TW",
+ "file": "rules/theoretical_weights/cube/CA-C3-25-1070-PI-TW.json",
+ "domain": "cube",
+ "degree": 25,
+ "points": 1070,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "ddaf3506fbbacd21",
+ "stored": {
+  "res_bound": 1.1205394946706032e-14,
+  "res_ok": true,
+  "margin_exact": 6.73338891732e-05,
+  "minw_exact": 6.863373389788682e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.532127449669868e-16,
+  "kratio": 0.6666666855023412,
+  "mode": "sym2",
+  "equations": 1547,
+  "unknowns": 2140,
+  "dist": 2.7857919906367672e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 6.99,
+ "ok_stored": true,
+ "ok_exist": true
+}

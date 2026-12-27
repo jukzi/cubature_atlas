@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), centrally symmetric (x -> -x), only the angles of one node of each pair solved with Levenberg-Marquardt in the even moments; start: angle lattice (i+1/2) pi/14, one node of each pair, nodes with the smallest weight removed",
  "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py"},
- "status": "unproven",
+ "status": "proven",
  "nodes": [
   [0.9919184376341531, 0.8712322960203425, 0.4300562612292922, 0.001508844854345123],
   [0.9961432391302363, 0.7166976232713212, -0.296959606114523, 0.001567955907856916],
