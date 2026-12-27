@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-51-697-PI-TW",
+ "file": "rules/theoretical_weights/triangle/CA-T2-51-697-PI-TW.json",
+ "domain": "triangle",
+ "degree": 51,
+ "points": 697,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3d3ed0178eb78b42",
+ "stored": {
+  "res_bound": 2.668145672212615e-14,
+  "res_ok": true,
+  "margin_exact": 0.0005155671878707,
+  "minw_exact": 1.0849827272464559e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.466356146553875e-16,
+  "kratio": 0.6666666676623767,
+  "mode": "sym3",
+  "equations": 693,
+  "unknowns": 930,
+  "dist": 4.17752294210223e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 14.87,
+ "ok_stored": true,
+ "ok_exist": true
+}

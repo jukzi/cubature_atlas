@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "C3 symmetric, weights w_i = (1/2) sqrt(l1 l2 l3)_i / sum_j sqrt(l1 l2 l3)_j (not unknowns), only the orbit angles solved with Levenberg-Marquardt in the sphere angles (lambda = u^2), analytic Jacobian on the orthonormal Dubiner moments; start: nested rings of code/triangle_ring_start.py scaled to N nodes",
  "reproduce": {"script": "code/theoretical_weights_sym.py", "seed": null, "command": "python code/theoretical_weights_sym.py --domain triangle --degrees 51 --out pilot-results"},
- "status": "proposed",
+ "status": "proven",
   "author": "OpenAI (AI-assisted)",
  "nodes": [
   [0.9974212987561486, 0.0015993235663355873, 1.0849827272464559e-05],
