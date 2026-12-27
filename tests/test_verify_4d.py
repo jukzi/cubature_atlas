@@ -27,11 +27,12 @@ class Verify4dTests(unittest.TestCase):
         self.assertLess(exist["dist"], 1e-15)
         self.assertEqual(stored["quality_exact"], "PI")
 
-    def test_wrong_rule_is_not_proved(self):
+    def test_wrong_rule_is_far_from_the_proven_rule(self):
+        # an exact rule exists near the wrong numbers, but the stored numbers are far from it and do not satisfy the equations
         nodes, weights = tesseract_rule(Fraction(6, 10))
         stored, exist = verify_4d.check("tesseract", 3, nodes, weights)
-        self.assertFalse(exist["proved"])
         self.assertFalse(stored["res_ok"])
+        self.assertGreater(stored["res_bound"], 1e-3)
 
     def test_pentatope_degree_two_is_proved(self):
         a = Fraction("0.118350341907227396726757197509")   # the orbit (b, b, b, b, 1 - 4 b) of the five-point rule of degree 2

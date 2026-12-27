@@ -201,7 +201,7 @@ class Tesseract:
                 v *= Fraction(2, e + 1)
             self.integrals.append(v)
 
-    def value_grad(self, x):
+    def value_grad(self, x, grad=True):
         """Values of the basis functions and their gradients (lists per function) at the point x (Fractions)."""
         pw = [[Fraction(1)] for _ in range(4)]
         for c in range(4):
@@ -212,7 +212,7 @@ class Tesseract:
             f = [pw[c][a[c]] for c in range(4)]
             v = f[0] * f[1] * f[2] * f[3]
             g = []
-            for c in range(4):
+            for c in range(4 if grad else 0):
                 if a[c] == 0:
                     g.append(Fraction(0))
                 else:
@@ -290,10 +290,10 @@ class Pentatope:
             out.append(total)
         return out
 
-    def value_grad(self, lam):
+    def value_grad(self, lam, grad=True):
         e = elementary(5, lam)                       # e[0..5]
         de = []                                      # de[c][k] = e_{k-1}(lam without c)
-        for c in range(5):
+        for c in range(5 if grad else 0):
             rest = elementary(4, [lam[i] for i in range(5) if i != c])
             de.append(rest)
         ek = {k: e[k] for k in self.GEN}
@@ -306,7 +306,7 @@ class Pentatope:
             fac = [pw[self.GEN[i]][t[i]] for i in range(4)]
             v = fac[0] * fac[1] * fac[2] * fac[3]
             g = []
-            for c in range(5):
+            for c in range(5 if grad else 0):
                 s = Fraction(0)
                 for i in range(4):
                     if t[i] == 0:
@@ -368,6 +368,90 @@ class Pentatope:
 # ---------------------------------------------------------------- the proof
 
 
+NEWTON_STEPS = 3
+PRECISION = Fraction(1, 2 ** 140)
+
+
+def residual_jacobian(basis, orbits, want_jac):
+    """Residual f(c) of the equations at the centre and, if wanted, the Jacobian (rows: equations, columns: all unknowns)."""
+    M = len(basis.exps)
+    S, T = [], []
+    for k, (orb, vals, w0, g) in enumerate(orbits):
+        Sk = [Fraction(0)] * M
+        Tk = [[Fraction(0)] * orb.nparam for _ in range(M)]
+        for t in range(len(orb.points)):
+            x = point_coords(orb, t, vals)
+            bv, bg = basis.value_grad(x, want_jac)
+            D = orb.points[t][1]
+            for m in range(M):
+                Sk[m] += bv[m]
+                if want_jac:
+                    for j in range(orb.nparam):
+                        d = Fraction(0)
+                        for c in range(basis.ncoord):
+                            if D[c][j]:
+                                d += bg[m][c] * D[c][j]
+                        Tk[m][j] += d
+        S.append(Sk)
+        T.append(Tk)
+    f = [-basis.integrals[m] for m in range(M)]
+    q = sum(1 + orb.nparam for (orb, vals, w0, g) in orbits)
+    Jc = [[Fraction(0)] * q for _ in range(M)] if want_jac else None
+    col = 0
+    for k, (orb, vals, w0, g) in enumerate(orbits):
+        for m in range(M):
+            f[m] += w0 * S[k][m]
+            if want_jac:
+                Jc[m][col] = S[k][m]
+                for j in range(orb.nparam):
+                    Jc[m][col + 1 + j] = w0 * T[k][m][j]
+        col += 1 + orb.nparam
+    return f, Jc
+
+
+def approximate_inverse(Jf, M, q):
+    """(indices of the M unknowns that stay free, float approximate inverse of the square Jacobian) or (None, reason)."""
+    from scipy.linalg import qr
+    scale = np.abs(Jf).max(axis=0)
+    scale[scale == 0] = 1.0
+    if q > M:
+        _, _, piv = qr((Jf / scale).T, pivoting=True)
+        free = sorted(int(i) for i in piv[:M])
+    else:
+        free = list(range(q))
+    Jsf = Jf[:, free]
+    rs = np.abs(Jsf).max(axis=1)
+    rs[rs == 0] = 1.0
+    cs = np.abs(Jsf / rs[:, None]).max(axis=0)
+    cs[cs == 0] = 1.0
+    Jn = Jsf / rs[:, None] / cs[None, :]
+    cond = np.linalg.cond(Jn)
+    if cond > 1e13:
+        return None, "Jacobian is numerically singular (condition %.1e)" % cond
+    # J = Dr Jn Dc, so J^-1 = Dc^-1 Jn^-1 Dr^-1
+    return free, (np.linalg.inv(Jn) / cs[:, None]) / rs[None, :]
+
+
+def move_centre(orbits, free, delta):
+    """Centre vector of all unknowns after the step -delta of the free unknowns (rounded to 2^-300)."""
+    centre = []
+    for (orb, vals, w0, g) in orbits:
+        centre.append(w0)
+        centre.extend(vals)
+    for i, d in zip(free, delta):
+        v = centre[i] - d
+        centre[i] = Fraction(round(v / PRECISION)) * PRECISION
+    return centre
+
+
+def rebuild_orbits(orbits, centre):
+    out, col = [], 0
+    for (orb, vals, w0, g) in orbits:
+        out.append((orb, centre[col + 1:col + 1 + orb.nparam], centre[col], g))
+        col += 1 + orb.nparam
+    return out
+
+
 def prove(dom, n, X, W, Xq, Wq):
     basis = Tesseract(n) if dom == "tesseract" else Pentatope(n)
     M = len(basis.exps)
@@ -385,96 +469,61 @@ def prove(dom, n, X, W, Xq, Wq):
     for k, (orb, vals, w0, g) in enumerate(orbits):
         centre.append(w0)
         centre.extend(vals)
-    # values at the centre
-    S = []          # S[k][m] = sum over points of B_m
-    T = []          # T[k][m][j] = derivative of that sum with respect to p_j
-    for k, (orb, vals, w0, g) in enumerate(orbits):
-        Sk = [Fraction(0)] * M
-        Tk = [[Fraction(0)] * orb.nparam for _ in range(M)]
-        for t in range(len(orb.points)):
-            x = point_coords(orb, t, vals)
-            bv, bg = basis.value_grad(x)
-            D = orb.points[t][1]
-            for m in range(M):
-                Sk[m] += bv[m]
-                for j in range(orb.nparam):
-                    d = Fraction(0)
-                    for c in range(basis.ncoord):
-                        if D[c][j]:
-                            d += bg[m][c] * D[c][j]
-                    Tk[m][j] += d
-        S.append(Sk)
-        T.append(Tk)
-    f = [-basis.integrals[m] for m in range(M)]
-    Jc = [[Fraction(0)] * q for _ in range(M)]
-    col = 0
-    for k, (orb, vals, w0, g) in enumerate(orbits):
-        for m in range(M):
-            f[m] += w0 * S[k][m]
-            Jc[m][col] = S[k][m]
-            for j in range(orb.nparam):
-                Jc[m][col + 1 + j] = w0 * T[k][m][j]
-        col += 1 + orb.nparam
-    # choose M unknowns when there are more
-    Jf = np.array([[float(v) for v in row] for row in Jc])
+    f, Jc = residual_jacobian(basis, orbits, True)
+    Jf0 = np.array([[float(v) for v in row] for row in Jc])
     if q < M:
         return dict(proved=False, mode="orbit-krawczyk", reason="more equations (%d) than unknowns (%d)" % (M, q), equations=M, unknowns=q)
-    scale = np.abs(Jf).max(axis=0)
-    scale[scale == 0] = 1.0
-    from scipy.linalg import qr
-    if q > M:
-        _, _, piv = qr((Jf / scale).T, pivoting=True)
-        free = sorted(int(i) for i in piv[:M])
-    else:
-        free = list(range(q))
-    Js = [[Jc[m][i] for i in free] for m in range(M)]
-    Jsf = np.array([[float(v) for v in row] for row in Js])
-    rs = np.abs(Jsf).max(axis=1)
-    rs[rs == 0] = 1.0
-    cs = np.abs(Jsf / rs[:, None]).max(axis=0)
-    cs[cs == 0] = 1.0
-    Jn = Jsf / rs[:, None] / cs[None, :]
-    if np.linalg.cond(Jn) > 1e13:
-        return dict(proved=False, mode="orbit-krawczyk", reason="Jacobian is numerically singular (condition %.1e)" % np.linalg.cond(Jn),
-                    equations=M, unknowns=q)
-    # J = Dr Jn Dc, so J^-1 = Dc^-1 Jn^-1 Dr^-1
-    Y = (np.linalg.inv(Jn) / cs[:, None]) / rs[None, :]
+    free, Y = approximate_inverse(Jf0, M, q)
+    if free is None:
+        return dict(proved=False, mode="orbit-krawczyk", reason=Y, equations=M, unknowns=q)
     Yq = [[Fraction(float(v)) for v in row] for row in Y]
-    # z = |Y f|, A = |I - Y J|
+    orbits0 = orbits
+    Js = [[Jc[m][i] for i in free] for m in range(M)]
+    # A0 = |I - Y J(c0)| at the float centre c0 (exact fractions)
+    A0 = [[abs((1 if i == j else 0) - sum(Yq[i][m] * Js[m][j] for m in range(M))) for j in range(M)] for i in range(M)]
+    a0 = max(sum(row) for row in A0)
+    if a0 >= Fraction(1, 4):
+        return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e is not small" % float(a0), equations=M, unknowns=q)
+    # Newton steps of the centre with the exact residual: the box of the Krawczyk test then needs a tiny radius only
+    for _ in range(NEWTON_STEPS):
+        delta = [sum(Yq[i][m] * f[m] for m in range(M)) for i in range(M)]
+        if max(abs(d) for d in delta) < Fraction(1, 10 ** 30):
+            break
+        orbits = rebuild_orbits(orbits, move_centre(orbits, free, delta))
+        f, _ = residual_jacobian(basis, orbits, False)
+    # distance of the final centre c from c0 (the Jacobian at c lies within the variation bound L(rho0) of the one at c0)
+    rho0 = Fraction(0)
+    for (orb, vals, w0, g), (orb0, vals0, w00, g0) in zip(orbits, orbits0):
+        rho0 = max(rho0, abs(w0 - w00), *(abs(u - u0) for u, u0 in zip(vals, vals0)))
     z = [abs(sum(Yq[i][m] * f[m] for m in range(M))) for i in range(M)]
-    A = [[abs((1 if i == j else 0) - sum(Yq[i][m] * Js[m][j] for m in range(M))) for j in range(M)] for i in range(M)]
-    a = max(sum(row) for row in A)
-    if a >= Fraction(1, 2):
-        return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e is not small" % float(a), equations=M, unknowns=q)
     zmax = max(z)
-    rho = 2 * zmax / (1 - a) + Fraction(1, 10 ** 60)
-    # variation of the Jacobian over the box
-    owner = [u[1] for u in unknowns]
+    Ysum = [[abs(Yq[i][m]) for m in range(M)] for i in range(M)]
     kap = Fraction(5)                      # displacement of a coordinate <= kap rho
-    for _ in range(6):
+    rho = 2 * zmax / (1 - 2 * a0) + Fraction(1, 10 ** 60)
+    for _ in range(40):
+        radius = rho0 + rho                # all boxes lie in the box of this radius around c0
         if dom == "tesseract":
-            sup = max([abs(v) for (orb, vals, w0, g) in orbits for v in vals] + [Fraction(1)]) + kap * rho
+            sup = max([abs(v) for (orb, vals, w0, g) in orbits0 for v in vals] + [Fraction(1)]) + kap * radius
         else:
-            sup = 1 + 10 * kap * rho + max(Fraction(0), max(sum(abs(c) for c in point_coords(orb, 0, vals)) for (orb, vals, w0, g) in orbits) - 1)
+            sup = 1 + 10 * kap * radius + max(Fraction(0), max(sum(abs(c) for c in point_coords(orb, 0, vals)) for (orb, vals, w0, g) in orbits0) - 1)
         g1, h = basis.bounds(sup)
         L = [[Fraction(0)] * M for _ in range(M)]
         for r, i in enumerate(free):
             kind, k, j = unknowns[i]
-            orb, vals, w0, g = orbits[k]
+            orb, vals, w0, g = orbits0[k]
             Nk = len(orb.points)
             dmax = Fraction(1) if kind == "w" else max(abs(orb.points[t][1][c][j]) for t in range(len(orb.points)) for c in range(basis.ncoord))
             for m in range(M):
                 if kind == "w":
-                    L[m][r] = Nk * g1[m] * kap * rho
+                    L[m][r] = Nk * g1[m] * kap * radius
                 else:
-                    L[m][r] = rho * Nk * g1[m] * dmax + (w0 + rho) * Nk * h[m] * dmax * kap * rho
-        Ysum = [[abs(Yq[i][m]) for m in range(M)] for i in range(M)]
+                    L[m][r] = radius * Nk * g1[m] * dmax + (w0 + radius) * Nk * h[m] * dmax * kap * radius
         need = []
         for i in range(M):
-            s = z[i]
+            s_i = z[i]
             for jj in range(M):
-                s += (A[i][jj] + sum(Ysum[i][m] * L[m][jj] for m in range(M))) * rho
-            need.append(s)
+                s_i += (A0[i][jj] + sum(Ysum[i][m] * L[m][jj] for m in range(M))) * rho
+            need.append(s_i)
         if max(need) <= rho:
             break
         rho = rho * 2
