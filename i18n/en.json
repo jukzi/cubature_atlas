@@ -704,6 +704,8 @@
   "trigTagBall": "u = lon/π, v = lat/(π/2), w = 2r−1",
   "dom_disk": "Disk",
   "domInfo_disk": "The unit disk: x² + y² ≤ 1, area π, constant weight function.",
-  "symDom_disk": "The disk has the full symmetry of the circle: all rotations and reflections. A rule usually keeps only a rotation group Ck or a dihedral group Dk.",
-  "trigTagDisk": "u = angle/π, v = 2r−1"
+  "symDom_disk": "The disk has the full symmetry of the circle: all rotations and reflections. A rule usually keeps only a rotation group Cₖ or a dihedral group Dₖ.",
+  "trigTagDisk": "u = angle/π, v = 2r−1",
+  "symDiskRead": "Every rule of the disk is listed with its symmetry group: C<sub>k</sub> has the k turns about the centre, D<sub>k</sub> also the k mirrors. The groups are not drawn.",
+  "symDiskDeg": "degrees"
 }
