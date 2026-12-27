@@ -124,19 +124,15 @@ def check_file(folder, path, check):
     if path.is_relative_to(RULES):
         require(path.parent == folder / domain, "wrong family or domain directory")
     task = (folder.name, meta["tag"], meta.get("quality"), domain, path.name, str(path), True, False)
-    rule, errors = atlas._load_and_check_rule(task)
+    rule, errors = atlas._load_and_check_rule(task, keep_nodes=True)
     require(not errors, "\n".join(errors))
     require(rule.get("dimension") == atlas.DIM[domain], "wrong dimension")
     require(math.isfinite(rule["_res"]), "non-finite moment residual")
-    # The Gauss product verifier has already checked the complete grid and
-    # discarded its large arrays. Repeated nodes may be intentional in
-    # equal-weight multisets. Flag them for review without changing the rule.
-    if folder.name != "gauss_legendre":
-        x = np.asarray(rule["nodes"], dtype=float)
-        order = np.lexsort(x.T)
-        kernel = distinct if len(x) >= 1024 else _distinct
-        if not kernel(order, x):
-            print(f"{path}: warning: duplicate node", file=sys.stderr)
+    # Compare complete coordinate tuples exactly, independently of weights.
+    x = np.asarray(rule["nodes"], dtype=float)
+    order = np.lexsort(x.T)
+    kernel = distinct if len(x) >= 1024 else _distinct
+    require(kernel(order, x), "duplicate node")
     # Never trust a cached symmetry key supplied by an input file.
     rule.pop("_symkey", None)
     check(rule)

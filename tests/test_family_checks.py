@@ -122,3 +122,17 @@ class FamilyTests(unittest.TestCase):
         rule = dict(domain="interval", nodes=[[-0.5], [0.5]], weights=[1, 1], degree=1)
         with self.assertRaisesRegex(ValueError, "grid"):
             check(rule)
+
+class DuplicateTests(unittest.TestCase):
+    def test_exact_linear_rule_with_signed_zero_duplicates_fails_cli(self):
+        """Two copies of the midpoint integrate linears but count as one node."""
+        folder = checks.RULES / "equal_weights"
+        source = folder / "interval" / "CA-C1-03-2-PI-EQW.json"
+        rule = json.loads(source.read_text())
+        rule.update(id="CA-C1-01-2-PI-EQW", degree=1, nodes=[[0., 1.], [-0., 1.]])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / (rule["id"] + ".json")
+            path.write_text(json.dumps(rule))
+            result = subprocess.run([sys.executable, folder / "check.py", path], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("duplicate node", result.stderr)

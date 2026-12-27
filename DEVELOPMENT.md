@@ -296,7 +296,7 @@ all families. The separate interval proof workflow still certifies existence.
   point count, finite numbers, moment residuals and numerical quality. P means
   all weights are positive. I means all points are in the closed domain within
   the atlas tolerance. N and O denote the respective failures. Duplicate
-  coordinates produce a warning because a weighted multiset can still be exact.
+  coordinates are an error in every family, even if the moments are exact.
 - Symmetric families use computed symmetries of weighted nodes. Boundary
   families require a positive quadrature on every facet. Recursive families
   also require the vertices and, in three dimensions, the edge rules.

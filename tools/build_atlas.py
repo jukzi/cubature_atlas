@@ -380,7 +380,7 @@ def load_families():
     return fams
 
 
-def _load_and_check_rule(task):
+def _load_and_check_rule(task, *, keep_nodes=False):
     """Worker-safe rule loader and verifier: returns (rule_dict_or_None, error_messages)."""
     if len(task) == 7:
         fam_id, fam_tag, fam_quality, dom, fn, path, do_check = task
@@ -406,7 +406,7 @@ def _load_and_check_rule(task):
     errs = []
     if do_check:
         errs = _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=require_proof)
-    if fam_id == "gauss_legendre":
+    if fam_id == "gauss_legendre" and not keep_nodes:
         # up to 132651 nodes per file and 1.7 million per domain: keep only the metadata in memory
         r["nodes"] = []
         r["weights"] = []
