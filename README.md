@@ -69,7 +69,7 @@ The [atlas tables](https://jukzi.github.io/cubature_atlas/) highlight selected o
 
 > **AI-generated.** The search, the computations, the proofs, the code and the texts were produced by an AI (Claude, Anthropic), commissioned and directed by Dr. rer. nat. Jörg Kubitz (Dipl.-Math.).
 
-The rules come from numerical searches: symmetric orbit searches, node elimination from larger rules, cannonball-packing starts, and combinations of these (see [code/README.md](code/README.md)). Their results are accepted only after the interval proof. The website and the per-rule pages are generated from the rule files on every change.
+The rules come from numerical searches (symmetric orbit searches, node elimination from larger rules, cannonball-packing starts and combinations of these; see [code/README.md](code/README.md)) or from eligible literature rules with the original source retained. Every stored rule is accepted only after the interval proof. The website and the per-rule pages are generated from the rule files on every change.
 
 ## Contributing
 

@@ -3,11 +3,11 @@
   "tag": "MSYM",
   "role": "own",
   "quality": "PI",
-  "name": {"en": "Minimal fully symmetric rules", "de": "Minimale vollsymmetrische Regeln"},
-  "short": {"en": "Minimal symmetric", "de": "Minimal symmetrisch"},
+  "name": {"en": "Best fully symmetric rules", "de": "Beste vollsymmetrische Regeln"},
+  "short": {"en": "Best symmetric", "de": "Beste symmetrische Regeln"},
   "description": {
-    "en": "Positive interior rules with full domain symmetry obtained by removing full-symmetry orbits from rules of the fully symmetric family until no further orbit can be dropped.",
-    "de": "Positive innere Regeln mit voller Gebietssymmetrie, gewonnen durch Entfernen ganzer vollsymmetrischer Orbits aus Regeln der vollsymmetrischen Familie, bis kein weiterer Orbit mehr entfallen kann."
+    "en": "Smallest eligible positive-interior (PI) rules with full domain symmetry, whether found by direct search or orbit elimination, or taken from the literature with the original source retained. All nodes must lie in the closed domain, and every map in the full group used by the atlas for the domain must preserve the weighted nodes.",
+    "de": "Kleinste geeignete PI-Regeln mit voller Gebietssymmetrie, gefunden durch direkte Suche oder Orbit-Elimination oder unter Beibehaltung der Originalquelle aus der Literatur übernommen. Alle Knoten liegen im abgeschlossenen Gebiet; jede Abbildung der vom Atlas für das Gebiet verwendeten vollen Symmetriegruppe erhält die gewichteten Knoten."
   },
   "references": []
 }

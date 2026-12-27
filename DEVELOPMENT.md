@@ -40,8 +40,8 @@ Each family is one directory under `rules/`. The family name, including its tran
 | `boundary_collocated_recursive` | `own` | Like `boundary_collocated`, but every facet is itself a rule of the family (recursively down to Gauss–Lobatto) |
 | `theoretical_weights` | `own` | Rules whose weights are exactly the theoretical weights of their nodes, w_i = W·ρ(x_i)/Σρ(x_j) (only the nodes are unknowns; `TW`, made by `code/theoretical_weights.py`) |
 | `equal_weights` | `own` | Rules whose nodes all have exactly the same weight (volume / N; interval and triangle, made by `code/equal_weights_search.py`) |
-| `minimal_pointcount_for_degree_n_PI` | `pi` | Smallest rules of the atlas's own search: positive weights, nodes in the closed domain |
-| `minimal_pointcount_for_degree_n_PO` | `po` | Positive weights, at least one node genuinely outside the domain |
+| `minimal_pointcount_for_degree_n_PI` | `pi` | Best PI: smallest eligible rules from the atlas search or literature, positive weights, nodes in the closed domain |
+| `minimal_pointcount_for_degree_n_PO` | `po` | Best PO: smallest eligible rules from the atlas search or literature, positive weights, at least one node genuinely outside the domain and fewer nodes than the best PI rule |
 | `minimal_pointcount_for_degree_n_NI` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and all nodes in the closed domain (`MPCNI`, made by `code/neg_weight_search.py`) |
 | `minimal_pointcount_for_degree_n_NO` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and at least one node genuinely outside the domain (`MPCNO`, made by `code/neg_weight_search.py`) |
 | `albrecht_collatz_1958` | `literature` | Positive fully symmetric degree-3 triangle rule (6 nodes), reproduced from Albrecht–Collatz (1958) |
@@ -71,7 +71,7 @@ Quality codes, as used by Cools' encyclopaedia: **PI** = positive weights, all n
 
 The build computes the quality from the numbers and rejects a file whose stored quality is wrong. Example: the PO search had returned a degree-30 square rule with 166 nodes whose nodes all lie inside. That makes it a PI rule, so it now lives in the PI family, one node below the 167-node rule. Both are proven with interval arithmetic.
 
-The `fully_symmetric` (SYM) and `minimal_fully_symmetric` (MSYM) families accept multidimensional PI rules invariant under the full domain group, including reflections. The build checks this from the weighted nodes. Rules in `minimal_fully_symmetric` are produced by full-symmetry orbit removal from `fully_symmetric` rules (`code/minimal_sym_elim.py`).
+The `fully_symmetric` (SYM) and `minimal_fully_symmetric` (MSYM) families accept multidimensional PI rules invariant under the full domain group, including reflections. The build checks this from the weighted nodes. The best symmetric family `minimal_fully_symmetric` can hold eligible rules found by direct search or full-symmetry orbit removal from `fully_symmetric` rules (`code/minimal_sym_elim.py`), as well as suitable published rules with their original source retained. The required full-group symmetry check is unchanged.
 
 The `boundary_collocated` (SBP) family accepts fully symmetric PI rules across all five domains whose boundary nodes coincide with a prescribed facet quadrature rule (such as Gauss–Lobatto on intervals and boxes, or diagonal-E SBP facet rules on triangles and tetrahedra, constructed by `code/sbp_collocated.py`). The build enforces both `full` symmetry and at least one node on the domain boundary (`margin <= INSIDE_TOL`), and `tools/prepare_pr_rules.py` skips unconstrained L2 weight minimisation so fixed boundary nodes are preserved.
 
