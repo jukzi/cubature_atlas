@@ -998,6 +998,7 @@
   "dom_square": "正方形",
   "dom_tetra": "四面体",
   "dom_cube": "立方体",
+  "dom_sphere": "球面（表面）",
   "linkLicense": "许可：CC BY 4.0",
   "rpLicLit": "为比较起见转载自所引文献；不受图集 CC BY 4.0 许可约束，适用原始条款。",
   "linkDoi": "DOI 10.5281/zenodo.24037245",
@@ -1297,5 +1298,7 @@
   "domGoRule": "公式",
   "domGoStats": "概览",
   "domGoSym": "对称性",
-  "domGoIdeas": "构造"
+  "domGoIdeas": "构造",
+  "dom_ball": "球体",
+  "trigTagBall": "u = lon/π, v = lat/(π/2), w = 2r−1"
 }
