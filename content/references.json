@@ -258,6 +258,12 @@
     "u": "https://arxiv.org/abs/2609.26840"
   },
   {
+    "y": "2026",
+    "t": "C. Shukla: Two cubature rules for the hypercube, with independent verification. Zenodo dataset (2026), doi:10.5281/zenodo.24085371 (CC BY 4.0). Degree 7 on the 4D cube with 52 nodes, degree 5 on the 5D cube with 31 nodes.",
+    "u": "https://doi.org/10.5281/zenodo.24085371",
+    "n": 49
+  },
+  {
     "n": 32,
     "y": "",
     "t": "A. Sommariva: Cubature rules on the triangle (simplex). University of Padova, online sets with 26 cited sources; the page shows no date (retrieved 2026-11-06).",
