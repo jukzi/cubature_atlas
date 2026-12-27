@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-80-1261-PI-WHZ",
+ "file": "rules/worku_hicken_zingg_2024/triangle/CA-T2-80-1261-PI-WHZ.json",
+ "domain": "triangle",
+ "degree": 80,
+ "points": 1261,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "a2675060e4ee065e",
+ "stored": {
+  "res_bound": 6.949202073002196e-14,
+  "res_ok": true,
+  "margin_exact": 0.0005415261309664188,
+  "minw_exact": 4.529816179732566e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.7030780394196432e-16,
+  "kratio": 0.6666677160471681,
+  "mode": "sym6",
+  "equations": 805,
+  "unknowns": 882,
+  "dist": 3.923526309116007e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 28.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
