@@ -16,7 +16,7 @@
     "de": "Voll symmetrische PI-Regeln von C. V. Frontin, G. S. Walters, F. D. Witherden, C. W. Lee, D. M. Williams, D. L. Darmofal: Foundations of space-time finite element methods: Polytopes, interpolation, and integration. Applied Numerical Mathematics 166 (2021) 92–113. Tesseract (der 4D-Würfel [−1,1]^4) Grade 3–17 und Pentatop (der 4D-Simplex) Grade 2–16, übernommen aus den ausgeschriebenen Knoten der Zusatzdateien (CC BY 4.0, 32 Stellen). Das Tesseract wird nicht abgebildet; das Pentatop {x_i ≥ −1, Σ x_i ≤ −2} der Dateien wird durch x → (x+1)/2, w → w/16 auf das Atlas-Pentatop {x_i ≥ 0, Σ x_i ≤ 1} vom Volumen 1/24 abgebildet. Alle Zahlen werden einmal auf doppelte Genauigkeit gerundet (code/import_frontin_2021.py), nichts wird verschoben oder verändert; der Build rechnet die Momentengleichungen nach."
   },
   "references": [
-    42
+    43
   ],
   "author": "Frontin et al."
 }

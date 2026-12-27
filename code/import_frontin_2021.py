@@ -64,11 +64,12 @@ def rules(directory, domain):
         sym = rule_symmetry_key(dict(domain=domain, nodes=X, weights=W))
         yield dict(id="CA-%s-%02d-%d-PI-FR" % (PREFIX[domain], degree, count), family="frontin_2021", domain=domain, dimension=4,
                    degree=degree, points=count, quality="PI", origin="literature", symmetry=sym, author="Frontin et al.",
-                   source=SOURCE + ", supplementary file " + FILES[domain],
+                   source=SOURCE + ", supplementary file " + FILES[domain]
+                   + ("; mapped affinely to the atlas pentatope: x -> (x + 1) / 2, w -> w / 16" if domain == "pentatope" else ""),
                    method=("Published expanded nodes and weights (32 digits), rounded once to binary64"
                            + (" after the map x -> (x + 1) / 2, w -> w / 16 to the atlas pentatope" if domain == "pentatope" else "")
                            + ". Imported by code/import_frontin_2021.py."),
-                   nodes=A.tolist() if False else [list(map(float, row)) for row in A[:, :4]], weights=[float(w) for w in W])
+                   nodes=[list(map(float, row)) for row in A[:, :4]], weights=[float(w) for w in W])
 
 
 def main():
