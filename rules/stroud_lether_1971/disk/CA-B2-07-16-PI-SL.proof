@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-07-16-PI-SL",
+ "file": "rules/stroud_lether_1971/disk/CA-B2-07-16-PI-SL.json",
+ "domain": "disk",
+ "degree": 7,
+ "points": 16,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "eb9fcd3d94078b5b",
+ "stored": {
+  "res_bound": 1.320473091344682e-14,
+  "res_ok": true,
+  "margin_exact": 0.045688883702937666,
+  "minw_exact": 0.07551188224029311,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.6011311045757993e-16,
+  "mode": "d2",
+  "equations": 10,
+  "unknowns": 12,
+  "dist": 1.204389723144797e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

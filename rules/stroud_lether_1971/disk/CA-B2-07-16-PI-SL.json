@@ -1,0 +1,33 @@
+{
+ "id": "CA-B2-07-16-PI-SL",
+ "family": "stroud_lether_1971",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 7,
+ "points": 16,
+ "quality": "PI",
+ "symmetry": "d2",
+ "origin": "literature",
+ "method": "taken from the literature (nodes unchanged, weights of the table multiplied by pi), moment equations re-checked by the build",
+ "author": "Stroud, Lether",
+ "source": "A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall (1971), and F. G. Lether: A generalized product rule for the circle. SIAM J. Numer. Anal. 8 (1971) 249-253, doi:10.1137/0708025 (rules 1 to 12 of the circle_xy table of J. Burkardt's stroud collection, https://people.math.sc.edu/Burkardt/c_src/stroud/stroud.html; the nodes are taken unchanged, the weights of the table, which sum to 1, are multiplied by pi). Retrieved 2026-12-26.",
+ "status": "proven",
+ "nodes": [
+  [0.3090169943749474, 0.3233411869182042, 0.3706267757151754],
+  [0.3090169943749474, -0.3233411869182042, 0.3706267757151754],
+  [-0.3090169943749474, 0.3233411869182042, 0.3706267757151754],
+  [-0.3090169943749474, -0.3233411869182042, 0.3706267757151754],
+  [0.3090169943749474, 0.8189893005598975, 0.19769267425956696],
+  [0.3090169943749474, -0.8189893005598975, 0.19769267425956696],
+  [-0.3090169943749474, 0.8189893005598975, 0.19769267425956696],
+  [-0.3090169943749474, -0.8189893005598975, 0.19769267425956696],
+  [0.8090169943749475, 0.199835843478183, 0.14156683118241287],
+  [0.8090169943749475, -0.199835843478183, 0.14156683118241287],
+  [-0.8090169943749475, 0.199835843478183, 0.14156683118241287],
+  [-0.8090169943749475, -0.199835843478183, 0.14156683118241287],
+  [0.8090169943749475, 0.5061632241685199, 0.07551188224029311],
+  [0.8090169943749475, -0.5061632241685199, 0.07551188224029311],
+  [-0.8090169943749475, 0.5061632241685199, 0.07551188224029311],
+  [-0.8090169943749475, -0.5061632241685199, 0.07551188224029311]
+ ]
+}

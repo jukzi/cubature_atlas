@@ -1,0 +1,20 @@
+{
+ "id": "CA-B2-02-3-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 2,
+ "points": 3,
+ "quality": "PI",
+ "symmetry": "d3",
+ "origin": "found",
+ "method": "Symmetric orbit search on the unit disk (code/disk_search.py): group D_3, deterministic ring start, bounded Levenberg-Marquardt on the invariant Zernike equations",
+ "author": "Claude (AI-assisted)",
+ "reproduce": {"script": "code/disk_search.py", "seed": null, "command": "python code/disk_search.py --degree 2 --k 3"},
+ "status": "proven",
+ "nodes": [
+  [0.35355339059327384, 0.6123724356957946, 1.0471975511965976],
+  [-0.7071067811865476, 8.659560562354934e-17, 1.0471975511965976],
+  [0.35355339059327334, -0.6123724356957948, 1.0471975511965976]
+ ]
+}
