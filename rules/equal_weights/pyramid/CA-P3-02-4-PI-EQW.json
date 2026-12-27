@@ -1,0 +1,21 @@
+{
+ "id": "CA-P3-02-4-PI-EQW",
+ "family": "equal_weights",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proposed",
+ "nodes": [
+  [0.2010483090296115, 0.02450044437287134, 0.5737415941945054, 0.3333333333333333],
+  [0.33188671533839764, -0.6136140277227267, 0.10422896817882785, 0.3333333333333333],
+  [0.23722927930823737, 0.6476503672068051, 0.09735379699134449, 0.3333333333333333],
+  [-0.7701643036762464, -0.05853678385694979, 0.2246756406353222, 0.3333333333333333]
+ ],
+ "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py pyramid 2 EQW 4 5 6 --out results --tries 2"},
+ "symmetry": "none"
+}

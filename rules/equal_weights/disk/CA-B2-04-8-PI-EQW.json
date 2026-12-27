@@ -1,0 +1,25 @@
+{
+ "id": "CA-B2-04-8-PI-EQW",
+ "family": "equal_weights",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 4,
+ "points": 8,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proposed",
+ "nodes": [
+  [-0.487082614208057, -0.7057795556893841, 0.39269908169872414],
+  [0.8022012494783518, 0.2747249884126633, 0.39269908169872414],
+  [-0.04361914440523174, 0.8551289451613349, 0.39269908169872414],
+  [0.24769845815489336, 0.2764886352444341, 0.39269908169872414],
+  [0.08345760196499476, -0.35496493062392914, 0.39269908169872414],
+  [-0.8113681773309968, 0.23328165548615223, 0.39269908169872414],
+  [-0.3251215998978109, 0.07848581164711188, 0.39269908169872414],
+  [0.5338342262438562, -0.6573655496383835, 0.39269908169872414]
+ ],
+ "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py disk 4 EQW 7 8 9 --out /tmp/extrares --tries 3"}
+}

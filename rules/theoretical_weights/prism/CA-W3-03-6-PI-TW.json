@@ -1,0 +1,23 @@
+{
+ "id": "CA-W3-03-6-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proposed",
+ "nodes": [
+  [0.5856414345694125, 0.2611044168411124, 0.7304482559196174, 0.17120663364059518],
+  [0.25874561203403773, 0.669352108762018, -0.521156155356373, 0.15595886884775695],
+  [0.7067766006031149, 0.10167218315915369, -0.43669224320258554, 0.1728344975116475],
+  [0.07190227920394263, 0.6693521087620213, 0.5211561553563714, 0.15595886884775517],
+  [0.19155121623773216, 0.10167218315915659, 0.4366922432025872, 0.1728344975116497],
+  [0.153254148589476, 0.26110441684111085, -0.7304482559196166, 0.17120663364059552]
+ ],
+ "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py prism 3 TW 6 7 8 9 --out results --tries 2"},
+ "symmetry": "c2"
+}

@@ -1,0 +1,21 @@
+{
+ "id": "CA-B3-02-4-PI-EQW",
+ "family": "equal_weights",
+ "domain": "ball",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proposed",
+ "nodes": [
+  [0.563309266130535, 0.3332247431175272, 0.414299337756815, 1.0471975511965976],
+  [0.13817386536961251, -0.7598504181066205, -0.05945859931089395, 1.0471975511965976],
+  [-0.020929981864159654, 0.31476203511951856, -0.7074509149803851, 1.0471975511965976],
+  [-0.6805531496359879, 0.11186363986957464, 0.35261017653446414, 1.0471975511965976]
+ ],
+ "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 2 EQW 4 --out results --tries 2"},
+ "symmetry": "none"
+}

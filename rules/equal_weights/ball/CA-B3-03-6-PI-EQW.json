@@ -1,0 +1,23 @@
+{
+ "id": "CA-B3-03-6-PI-EQW",
+ "family": "equal_weights",
+ "domain": "ball",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proposed",
+ "nodes": [
+  [0.46924165848101745, 0.23009733568611246, 0.5717232565290108, 0.6981317007977317],
+  [0.21718954966986226, -0.7342231651308984, 0.11723925664796418, 0.6981317007977317],
+  [0.5767503493368569, 0.08928359253141996, -0.5093009666636192, 0.6981317007977317],
+  [-0.576750349336856, -0.08928359253141654, 0.5093009666636201, 0.6981317007977317],
+  [-0.2171895496698594, 0.7342231651308998, -0.11723925664796464, 0.6981317007977317],
+  [-0.4692416584810173, -0.23009733568611268, -0.5717232565290091, 0.6981317007977317]
+ ],
+ "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 3 EQW 6 --out results --tries 2"},
+ "symmetry": "central"
+}
