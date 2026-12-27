@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/diallo_worku_2026/square/CA-C2-31-177-PI-DW.json; nodes and weights unchanged. taken from the literature, moment equations re-checked by the build",
  "author": "Diallo–Worku",
  "source": "M. Diallo, Z. A. Worku: High-order symmetric positive interior quadrature rules on two and three dimensional domains. arXiv:2601.14488 (2026).",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "numerical_check": {"N": 177, "M": 256, "p": 265, "res": 2.736699755701011e-14, "sigma": 0.003588970303421368, "h": 5.5270936023581826e-06, "rad": 4.7545941187210194e-14, "cert": true, "inside": true},
  "nodes": [
