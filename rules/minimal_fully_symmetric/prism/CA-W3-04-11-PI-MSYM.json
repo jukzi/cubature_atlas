@@ -1,0 +1,28 @@
+{
+ "id": "CA-W3-04-11-PI-MSYM",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 4,
+ "points": 11,
+ "quality": "PI",
+ "symmetry": "full",
+ "family": "minimal_fully_symmetric",
+ "status": "proposed",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "method": "D3h orbit deletion from CA-T2-04-6-PI-MSYM times Gauss-Legendre, refitting invariant moments. F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015).",
+ "reproduce": {"seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/prism_full_reduce.py rules/minimal_fully_symmetric/triangle/CA-T2-04-6-PI-MSYM.json --degree 4 --out /tmp/newpr/minimal_fully_symmetric/prism", "script": "code/prism_full_reduce.py"},
+ "nodes": [
+  [0.3333333333333333, 0.3333333333333333, -0.8668619740090346, 0.10791197481553574],
+  [0.3333333333333333, 0.3333333333333333, 0.8668619740090346, 0.10791197481553574],
+  [0.06268838027600933, 0.4686558098619953, 0.0, 0.13641461260547802],
+  [0.4686558098619953, 0.06268838027600933, 0.0, 0.13641461260547802],
+  [0.4686558098619953, 0.4686558098619953, 0.0, 0.13641461260547802],
+  [0.10074040579891078, 0.10074040579891078, -0.6756398236822602, 0.06248870209208276],
+  [0.10074040579891078, 0.10074040579891078, 0.6756398236822602, 0.06248870209208276],
+  [0.10074040579891078, 0.7985191884021784, -0.6756398236822602, 0.06248870209208276],
+  [0.10074040579891078, 0.7985191884021784, 0.6756398236822602, 0.06248870209208276],
+  [0.7985191884021784, 0.10074040579891078, -0.6756398236822602, 0.06248870209208276],
+  [0.7985191884021784, 0.10074040579891078, 0.6756398236822602, 0.06248870209208276]
+ ]
+}
