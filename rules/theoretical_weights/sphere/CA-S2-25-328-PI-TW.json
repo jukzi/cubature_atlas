@@ -9,7 +9,7 @@
  "symmetry": "central",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Same freshly computed equal-weight sphere degree25 candidate: theoretical density is uniform; classification only, not a separate fit. Warm removal of one antipodal pair from cold Fibonacci equal-weight degree25 rule and stock fixed-weight harmonic fit. Fixed equal weights, damped harmonic moment fitting from a Fibonacci spiral.",
  "reproduce": {
   "script": "code/sphere_equal_search.py",
