@@ -190,6 +190,7 @@ def point_coords(orb, t, p):
 class Tesseract:
     dim = 4
     ncoord = 4
+    invariant = False
 
     def __init__(self, n):
         self.n = n
@@ -248,6 +249,7 @@ def elementary(k, vals):
 class Pentatope:
     dim = 4
     ncoord = 5
+    invariant = True       # every basis function is invariant under the group: one point per orbit suffices
     GEN = (2, 3, 4, 5)
 
     def __init__(self, n):
@@ -379,19 +381,23 @@ def residual_jacobian(basis, orbits, want_jac):
     for k, (orb, vals, w0, g) in enumerate(orbits):
         Sk = [Fraction(0)] * M
         Tk = [[Fraction(0)] * orb.nparam for _ in range(M)]
-        for t in range(len(orb.points)):
+        # an invariant basis function has the same value at all points of an orbit, and the orbit sum is N times the value at one
+        # point as a function of the parameters, so its derivative is N times the derivative at that point
+        pts = range(1) if basis.invariant else range(len(orb.points))
+        mult = len(orb.points) if basis.invariant else 1
+        for t in pts:
             x = point_coords(orb, t, vals)
             bv, bg = basis.value_grad(x, want_jac)
             D = orb.points[t][1]
             for m in range(M):
-                Sk[m] += bv[m]
+                Sk[m] += mult * bv[m]
                 if want_jac:
                     for j in range(orb.nparam):
                         d = Fraction(0)
                         for c in range(basis.ncoord):
                             if D[c][j]:
                                 d += bg[m][c] * D[c][j]
-                        Tk[m][j] += d
+                        Tk[m][j] += mult * d
         S.append(Sk)
         T.append(Tk)
     f = [-basis.integrals[m] for m in range(M)]
