@@ -266,3 +266,64 @@ A single solve of `code/cubature_generic.py` (also called by the start programs 
 English is the source. `i18n/de.json` stores, for each key, a hash of the English text it was translated from (`_source`), and `content/de/documentation.html` does the same in its first line. If an English text changes, the build warns that the German one is stale (`--strict` turns this into an error), and the German page shows a notice. After updating the German text, run `python tools/build_atlas.py --sync-hashes`. Russian (`ru`) and Chinese (`zh`) work the same way, but are lenient: missing or outdated texts only warn, the page shows the English text (family names and descriptions exist only in English and German and also show the English text), and `--sync-hashes ru` or `--sync-hashes zh` marks them as current. The pages use the system fonts for Cyrillic and Chinese characters.
 
 The `equal_weights` family (`"equal_weights": true` in its `family.json`) holds rules whose weights are all exactly the volume divided by the number of nodes (Chebyshev-type rules). The build rejects a rule of the family whose weights differ and `tools/prepare_pr_rules.py` skips the L2 weight minimisation (the weights are fixed). The interval proof is the normal one for every rule (weights free); the equality of the weights is checked numerically by the build, like the theoretical weights.
+
+## Checking family membership
+
+Every directory containing `rules/<family>/family.json` also contains a runnable
+`check.py`. Run it from any directory. With no arguments it checks all stored
+JSON rules of that family. Pass one or more files to check individual candidates,
+including files outside the repository. Keep the final atlas filename so the
+checker can verify its tag, domain, degree, quality and point count.
+
+```sh
+python rules/equal_weights/check.py
+python rules/equal_weights/check.py rules/equal_weights/interval/CA-C1-03-2-PI-EQW.json
+python tools/check_families.py --base origin/main
+python tools/check_families.py
+```
+
+The third command includes tracked additions and modifications relative to
+the base, with renames treated as new files. Pass untracked candidates directly
+to their family program. The last command checks the whole collection.
+Failures include the file and reason and return a nonzero exit code.
+The read-only **Verify atlas rules** job runs the same programs on pull requests
+before the pending-proof shortcut and on pushes to main. Manual runs check
+all families. The separate interval proof workflow still certifies existence.
+
+### What the checks establish
+
+- The shared atlas loader checks the file format, dimension, membership,
+  point count, finite numbers, moment residuals and numerical quality. P means
+  all weights are positive. I means all points are in the closed domain within
+  the atlas tolerance. N and O denote the respective failures. Duplicate
+  coordinates produce a warning because a weighted multiset can still be exact.
+- Symmetric families use computed symmetries of weighted nodes. Boundary
+  families require a positive quadrature on every facet. Recursive families
+  also require the vertices and, in three dimensions, the edge rules.
+- Equal weights must agree within the atlas relative tolerance. The moment of
+  the constant fixes their sum. Theoretical weights use the normalized density
+  of the specified domain. Unsupported densities are rejected.
+- The classical interval families check their defining degree, nodes, nesting
+  or embedded rules as applicable. Newton–Cotes uses decimal arithmetic and
+  Gauss products use the atlas product verification.
+- Literature checks require a source, literature origin and an applicable
+  domain, with additional tests for published symmetry, size or degree where
+  specified. Comparing the data with the publication remains a review task.
+- Point-count families check the numerical quality class. The PO checker
+  compares against same-degree PI files. The interval PI checker uses the
+  Gauss count. These checks cannot establish global minimality in general.
+
+### Adding a family
+
+Define a documented `check(rule)` in its `check.py` and call
+`checks.main(__file__, check)` for the CLI. The CI dispatcher calls that same
+function after the common numerical checks. Use `checks.require` for failures
+so Python optimization flags cannot disable a test. Keep numerical loops in
+`tools/family_checks.py` when multiple families can share them.
+
+NumPy is required. Installing Numba enables lazy compilation of the sorted
+duplicate scan from 1,024 points and the interval Legendre recurrence from
+10,000 point-degree products. Smaller inputs skip compilation. The same Python
+functions run when Numba is absent or `NUMBA_DISABLE_JIT=1` is set. No fast
+math is used. Dense moment products and least-squares solves use NumPy's
+BLAS and LAPACK routines.

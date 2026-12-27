@@ -82,9 +82,11 @@ def _basis(kind, k, deg, P):
     """Rows: orthogonal polynomials of degree <= deg at the points P (len x k); kind box on [-1,1]^k, simplex on the unit simplex."""
     rows = []
     if kind == "box":
+        # Evaluate each Legendre factor once, then reuse it in all products.
+        tables = [np.polynomial.legendre.legvander(P[:, j], deg).T for j in range(k)]
         for idx in itertools.product(range(deg + 1), repeat=k):
             if sum(idx) <= deg:
-                rows.append(np.prod([_legendre(a, P[:, j]) for j, a in enumerate(idx)], axis=0))
+                rows.append(np.prod([tables[j][a] for j, a in enumerate(idx)], axis=0))
     elif k == 1:
         for i in range(deg + 1):
             rows.append(_legendre(i, 2 * P[:, 0] - 1))
@@ -162,6 +164,16 @@ def has_positive_rule(P, kind, k, d, fast=True):
     A = _basis(kind, k, d, P) / nrm[:, None]
     # weights >= eps (strictly positive): substitute w = eps + v with v >= 0
     eps = 1e-13 * (rhs[0] / A[0, 0]) / len(P)     # A[0] is the constant: rhs[0] / A[0, 0] is the facet volume
+    # For large facets, first try the unconstrained minimum-norm weights.
+    # A strictly positive solution with the same residual bound is a witness.
+    # Failure proves nothing, so keep the full nonnegative search as fallback.
+    if len(P) >= 32:
+        candidate = np.linalg.lstsq(A, rhs, rcond=None)[0]
+        # Small negative roundoff is common near zero. Check all moments
+        # again after projection, with exactly the same bound as below.
+        candidate = np.maximum(candidate, eps)
+        if np.abs(A @ candidate - rhs).max() < 1e-9 * max(1.0, np.abs(rhs).max()):
+            return True
     x = nnls(A, rhs - eps * A.sum(1)) + eps
     return bool(np.abs(A @ x - rhs).max() < 1e-9 * max(1.0, np.abs(rhs).max()))
 
