@@ -833,6 +833,13 @@ def check(n, Xq, Wq):
     margin = -float(dev) / 1.0
     minw = min(Wq)
     exist = prove_sphere(n, X, W)
+    if not exist.get("proved") and n <= 14 and len(Wq) == 72:
+        # A proper icosahedral 12+60 orbit has fewer invariant equations than
+        # the signed-permutation subgroup recognized by prove_sphere.
+        import sphere_icosahedral_proof
+        ico = sphere_icosahedral_proof.prove(n, Xq, Wq)
+        if ico is not None:
+            exist = ico
     q = ("P" if minw > 0 else "N") + ("I" if margin >= -INSIDE_TOL else "O")
     res = exist.get("res_bound", float("inf"))
     if res > RES_TOL:
