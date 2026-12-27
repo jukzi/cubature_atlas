@@ -1,0 +1,30 @@
+{
+ "id": "CA-C1-99-50-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/interval/CA-C1-99-50-PI-MPC.json",
+ "domain": "interval",
+ "degree": 99,
+ "points": 50,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "958e8a5b4a57f9b8",
+ "stored": {
+  "res_bound": 6.479163543940622e-13,
+  "res_ok": true,
+  "margin_exact": 0.001133595579929,
+  "minw_exact": 0.002908622553155141,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 2.2191875053368639e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 2.29,
+ "ok_stored": true,
+ "ok_exist": true
+}
