@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "Actual 1-stage octahedral orbit reduction from proven CA-S2-53-974-PI-LEB; exact original orbit representatives (not rounded coordinates); direct spherical-harmonic objective selected by pivoted QR of the analytic orbit Jacobian, no ill-conditioned invariant prefit. Analytic angular derivatives through signed-permutation expansion; full moment validation. Starting literature provenance unchanged: Nodes and weights from scipy.integrate.lebedev_rule (SciPy 1.18.1) as returned, unchanged; imported by code/import_sphere_literature.py.",
  "source": "V. I. Lebedev and D. N. Laikov, A quadrature formula for the sphere of the 131st algebraic order of accuracy, Doklady Mathematics 59(3) (1999) 477-481; starting rule CA-S2-53-974-PI-LEB (reference 40 in the Atlas; derived orbit reduction, not a tabulated Lebedev–Laikov rule).",
