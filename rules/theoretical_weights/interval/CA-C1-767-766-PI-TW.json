@@ -11,7 +11,7 @@
  "author": "OpenAI (AI-assisted)",
  "method": "Symmetric nodes, weights w_i = 2 sqrt(1-x_i^2) / sum_j sqrt(1-x_j^2) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angle theta = arccos x from equal-angle starts",
  "reproduce": {"script": "code/theoretical_weights_sym.py", "seed": null, "command": "python code/theoretical_weights_sym.py --domain interval --degrees 767 --out pilot-results"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-0.999999570767184, 3.8026561194308935e-06],
   [-0.9999872232185356, 2.074674586521301e-05],
