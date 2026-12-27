@@ -11,7 +11,7 @@
  "method": "Classification of the existing own proven 2031-point SBP cube rule as recursive SBR; exact stored nodes and weights unchanged. All six faces coincide with the proven 177-point recursive square rule. Two genuine warm fixed-face interior orbit removal trials did not produce an accepted smaller rule; Full-symmetry boundary-collocated PI rule on [-1, 1]^3 with fixed FACE face nodes and 39 interior orbits solved by Levenberg-Marquardt (large targeted interior start, then interior orbits removed one by one with warm-start re-solves)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py cube --degree 25 --facet face --seed 0 --starts 24 --targeted --big-start --fast-eliminate --lattice-start 1 --out results && python -c 'from pathlib import Path\np=Path('\"'\"'rules/boundary_collocated/cube/CA-C3-25-2031-PI-SBP.json'\"'\"')\ns=p.read_text()\ns=s.replace('\"'\"'CA-C3-25-2031-PI-SBP'\"'\"','\"'\"'CA-C3-25-2031-PI-SBR'\"'\"',1)\ns=s.replace('\"'\"'\"family\": \"boundary_collocated\"'\"'\"','\"'\"'\"family\": \"boundary_collocated_recursive\"'\"'\"',1)\ns=s.replace('\"'\"'\"status\": \"proven\"'\"'\"','\"'\"'\"status\": \"proposed\"'\"'\"',1)\nd=Path('\"'\"'pilot-results'\"'\"')\nd.mkdir(exist_ok=True)\n(d/'\"'\"'CA-C3-25-2031-PI-SBR.json'\"'\"').write_text(s)\n'"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 6.661338147750939e-16,
  "nodes": [
   [-1.0, -1.0, -1.0, 2.5445617067912455e-05],
