@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Exact copy of rules/minimal_fully_symmetric/pyramid/CA-P3-06-23-PI-MSYM.json; nodes and weights unchanged. Orbit elimination with symmetry C4v from CA-P3-08-47-PI-SYM (47 -> 23 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling. C4v centre, axis, diagonal and general orbit counts 3451. Gram-whitened invariant moments with analytic Jacobian and bound penalties.",
  "reproduce": {"script": "code/pyramid_elim.py", "seed": [4, 0], "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_orbits.py 8 --out results && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/fully_symmetric/pyramid/CA-P3-08-47-PI-SYM.json --degree 6 --moves axis --out /tmp/py6 --time-limit 12"},
  "nodes": [
