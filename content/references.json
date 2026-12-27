@@ -204,6 +204,12 @@
     "u": "https://doi.org/10.1016/j.camwa.2022.08.016"
   },
   {
+    "y": "2022",
+    "t": "N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the unit disk found via numerical optimization. Journal of Computational and Applied Mathematics 407 (2022), 114076. Rules for the unit disk with uniform weight, degrees 17 to 77; the data of the supplement are open access (CC BY 4.0).",
+    "u": "https://doi.org/10.1016/j.cam.2021.114076",
+    "n": 44
+  },
+  {
     "n": 26,
     "y": "2023",
     "t": "A. Slobodkins, J. Tausch: A node elimination algorithm for cubature of high-dimensional polytopes. Computers & Mathematics with Applications 144 (2023), 229–236 (arXiv:2207.10737, 2022).",

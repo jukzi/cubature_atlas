@@ -1,0 +1,22 @@
+{
+  "id": "takaki_2022",
+  "tag": "TFR",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Takaki–Forbes–Rolland (disk, literature)",
+    "de": "Takaki–Forbes–Rolland (Kreisscheibe, Literatur)"
+  },
+  "short": {
+    "en": "Takaki et al.",
+    "de": "Takaki et al."
+  },
+  "description": {
+    "en": "PI rules on the unit disk from the literature, reproduced for comparison: N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the unit disk found via numerical optimization. J. Comput. Appl. Math. 407 (2022) 114076, doi:10.1016/j.cam.2021.114076 (open access, CC BY 4.0). Degrees 17 to 77 (odd), six-fold spiral and fully symmetric rules, polar coordinates and weights of the supplement replicated by the symmetry of the file (code/import_disk_takaki.py); the build re-checks the moment equations.",
+    "de": "PI-Regeln auf der Einheitskreisscheibe aus der Literatur, zum Vergleich übernommen: N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the unit disk found via numerical optimization. J. Comput. Appl. Math. 407 (2022) 114076, doi:10.1016/j.cam.2021.114076 (Open Access, CC BY 4.0). Grade 17 bis 77 (ungerade), sechszählige Spiral- und voll symmetrische Regeln; Polarkoordinaten und Gewichte des Zusatzmaterials, nach der Symmetrie der Datei ergänzt (code/import_disk_takaki.py). Der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    44
+  ],
+  "author": "Takaki, Forbes, Rolland"
+}
