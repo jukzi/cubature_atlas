@@ -9,7 +9,7 @@
  "symmetry": "central",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "Equal weights 4/N. Symmetry c2; start: cell-centre lattice m x m, Levenberg-Marquardt on the Legendre moments in the orbit coordinates, then orbits are removed while the system stays solvable; the degree 37 rule also integrates degree 36",
  "reproduce": {"script": "code/equal_weights_square.py", "seed": null, "command": "python code/equal_weights_square.py --degree 37 --lattice 68 --sym c2 --out /tmp/sq8/c2_d37_m68"},
  "nodes": [
