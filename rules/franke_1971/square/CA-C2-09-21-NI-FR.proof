@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-09-21-NI-FR",
+ "file": "rules/franke_1971/square/CA-C2-09-21-NI-FR.json",
+ "domain": "square",
+ "degree": 9,
+ "points": 21,
+ "quality": "NI",
+ "status": "proven",
+ "sha": "e92c16087283fe96",
+ "stored": {
+  "res_bound": 4.266419624451688e-15,
+  "res_ok": true,
+  "margin_exact": 0.032223091023276,
+  "minw_exact": -0.048150359516482104,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2428324633806313e-16,
+  "kratio": 0.6666666666669537,
+  "mode": "sym4",
+  "equations": 15,
+  "unknowns": 18,
+  "dist": 9.412226392915253e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

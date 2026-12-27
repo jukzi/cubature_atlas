@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-07-14-PO-FR",
+ "file": "rules/franke_1971/square/CA-C2-07-14-PO-FR.json",
+ "domain": "square",
+ "degree": 7,
+ "points": 14,
+ "quality": "PO",
+ "status": "proven",
+ "sha": "64c0bbc75b2ebbbf",
+ "stored": {
+  "res_bound": 4.6105895002158654e-15,
+  "res_ok": true,
+  "margin_exact": -0.05784012371275,
+  "minw_exact": 0.043784152087229106,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4126143415002317e-16,
+  "kratio": 0.666666666666748,
+  "mode": "sym4",
+  "equations": 10,
+  "unknowns": 11,
+  "dist": 1.6752698714482744e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

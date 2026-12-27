@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-09-24-PI-FR",
+ "file": "rules/franke_1971/square/CA-C2-09-24-PI-FR.json",
+ "domain": "square",
+ "degree": 9,
+ "points": 24,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "1a71bb96f0fbfe79",
+ "stored": {
+  "res_bound": 4.162043623411799e-15,
+  "res_ok": true,
+  "margin_exact": 0.036981590914604,
+  "minw_exact": 0.049929062306515004,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2277340614880295e-16,
+  "kratio": 0.6666666666667217,
+  "mode": "sym4",
+  "equations": 15,
+  "unknowns": 20,
+  "dist": 6.06369656123265e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
