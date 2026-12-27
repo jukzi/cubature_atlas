@@ -3179,10 +3179,13 @@ function domFigure(dom){
   else{
     if(dom==='sphere'||dom==='ball'){
       var Oc=T(o);
-      mk('circle',{cx:Oc[0],cy:Oc[1],r:sc*1.0,fill:dom==='ball'?'var(--soft)':'none',stroke:'var(--ink)','stroke-width':1.8});
-      [function(a){return [Math.cos(a),Math.sin(a),0];},function(a){return [Math.cos(a),0,Math.sin(a)];}].forEach(function(f,fi){
+      /* true outline of the unit sphere under the oblique projection P: the ellipse p'M^-1 p = 1 with M = A A' (A = matrix of P) */
+      var m11=1+.45*.45,m12=-.45*.3,m22=.3*.3+1,l11=Math.sqrt(m11),l21=m12/l11,l22=Math.sqrt(m22-l21*l21),od='';
+      for(var oi=0;oi<=96;oi++){var oa=2*Math.PI*oi/96,ca=Math.cos(oa),sa=Math.sin(oa);od+=(oi?'L':'M')+(Oc[0]+sc*l11*ca)+' '+(Oc[1]+sc*(l21*ca+l22*sa));}
+      mk('path',{d:od+'Z',fill:dom==='ball'?'var(--soft)':'none',stroke:'var(--ink)','stroke-width':1.8});
+      [function(a){return [Math.cos(a),Math.sin(a),0];}].forEach(function(f,fi){
         var dd='';for(var si=0;si<=64;si++){var q=T(f(2*Math.PI*si/64));dd+=(si?'L':'M')+q[0]+' '+q[1];}
-        mk('path',{d:dd,fill:'none',stroke:'var(--ink)','stroke-width':1,'stroke-dasharray':fi?'3 3':'none',opacity:.55});});
+        mk('path',{d:dd,fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.55});});
     }
     if(d===2)mk('polygon',{points:D.verts.map(function(v){return T(v).join(',');}).join(' '),fill:'var(--soft)',stroke:'none'});
     D.edges.forEach(function(e){var a=T(D.verts[e[0]]),b=T(D.verts[e[1]]);mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--ink)','stroke-width':1.8,'stroke-linecap':'round'});});
