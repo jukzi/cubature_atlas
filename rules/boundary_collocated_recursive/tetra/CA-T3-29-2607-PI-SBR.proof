@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-29-2607-PI-SBR",
+ "file": "rules/boundary_collocated_recursive/tetra/CA-T3-29-2607-PI-SBR.json",
+ "domain": "tetra",
+ "degree": 29,
+ "points": 2607,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0fcddc7aa264c811",
+ "stored": {
+  "res_bound": 1.5516116950706188e-14,
+  "res_ok": true,
+  "margin_exact": -1e-16,
+  "minw_exact": 5.3143529122505774e-08,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8619569864008092e-16,
+  "kratio": 0.6666666676443322,
+  "mode": "sym24",
+  "equations": 438,
+  "unknowns": 672,
+  "dist": 5.192629390945354e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
