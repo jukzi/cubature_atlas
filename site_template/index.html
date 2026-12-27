@@ -1035,7 +1035,10 @@ function exactView(k,dom,n){var key=k+'|'+dom+'|'+n,r=null,b;if(key in VIEWC)ret
 function litOwnCount(dom,n){var c=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0];return c&&c.own?c.own[n-1]:null;}
 (function(){
   var ORDER={pi:0,po:1,literature:2,own:3};
-  ['interval','triangle','square','tetra','cube','pyramid','prism','sphere','ball'].forEach(function(d){DATA[d]={};CERT[d]={};LIT[d]=[];});
+  var KNOWN_DOMAINS=['interval','triangle','square','tetra','cube','pyramid','prism','sphere','ball'];
+  /* rules of a domain this page does not know yet (data may reach main before the page support) are skipped, not fatal */
+  ATLAS.families.forEach(function(f){if(f.rules)Object.keys(f.rules).forEach(function(d){if(KNOWN_DOMAINS.indexOf(d)<0)delete f.rules[d];});});
+  KNOWN_DOMAINS.forEach(function(d){DATA[d]={};CERT[d]={};LIT[d]=[];});
   ATLAS.families.slice().sort(function(a,b){return ORDER[a.role]-ORDER[b.role];}).forEach(function(f){var R=f.rules||{};
     if(f.role==='pi'){Object.keys(R).forEach(function(d){PIRAW[d]=R[d];for(var n=1;n<=MAXN;n++){var b=null;
       R[d].forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n||(r.n===b.n&&r.deg===n&&b.deg!==n)))b=r;});

@@ -44,6 +44,23 @@ assert.strictEqual(comparisonDelta(1,1+Number.EPSILON,false),0);
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_rules_of_unknown_domain_are_skipped(self):
+        """Data of a domain the page does not support yet must not break page start-up."""
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const a=html.indexOf('var KNOWN_DOMAINS=');
+const b=html.indexOf('\n',html.indexOf('KNOWN_DOMAINS.forEach(function(d){DATA[d]'));
+assert.ok(a>0&&b>a,'KNOWN_DOMAINS block missing');
+const ATLAS={families:[{rules:{interval:[{n:1}],disk:[{n:3}],hyper4:[{n:5}]}},{role:'x'}]};
+const DATA={},CERT={},LIT={};
+eval(html.slice(a,b));
+assert.deepStrictEqual(Object.keys(ATLAS.families[0].rules),['interval']);
+assert.ok(DATA.interval&&DATA.sphere&&DATA.ball&&!DATA.disk);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_comparison_symmetry_inclusion(self):
         script = r"""
 const fs=require('fs'), assert=require('assert');
