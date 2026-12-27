@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Orbit elimination with symmetry C4v from CA-P3-03-6-PI-SYM (6 -> 1 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling. C4v orbits ccd (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.",
  "reproduce": {"script": "code/pyramid_elim.py", "seed": 0, "command": "python code/pyramid_symmetric.py --out results && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/fully_symmetric/pyramid/CA-P3-03-6-PI-SYM.json --degree 1 --moves axis --out /tmp/py1 --time-limit 12"},
  "nodes": [

@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-01-2-PI-EQW",
+ "file": "rules/equal_weights/sphere/CA-S2-01-2-PI-EQW.json",
+ "domain": "sphere",
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6ae43a42da9c5322",
+ "stored": {
+  "res_bound": 3.8981718325193804e-17,
+  "res_ok": true,
+  "margin_exact": -2.1215044012642586e-16,
+  "minw_exact": 6.283185307179586,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4095032539122395e-16,
+  "mode": "sym2",
+  "equations": 1,
+  "unknowns": 3,
+  "dist": 1.0305786823857277e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

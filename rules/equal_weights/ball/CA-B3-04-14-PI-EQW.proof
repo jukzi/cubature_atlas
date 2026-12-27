@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-04-14-PI-EQW",
+ "file": "rules/equal_weights/ball/CA-B3-04-14-PI-EQW.json",
+ "domain": "ball",
+ "degree": 4,
+ "points": 14,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "892e97aa8da313ce",
+ "stored": {
+  "res_bound": 1.6127879629869054e-14,
+  "res_ok": true,
+  "margin_exact": 0.1005464013621793,
+  "minw_exact": 0.299199300341885,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 8.522240926654924e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 14,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.13,
+ "ok_stored": true,
+ "ok_exist": true
+}
