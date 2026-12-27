@@ -757,7 +757,8 @@ for (const dom in want) for (const key in want[dom]) {
   if (Math.abs(v * order - full) > 1e-9) throw new Error(dom + " " + key + ": piece " + v);
 }
 """
-        want = {d: {k: list(v) for k, v in keys.items()} for d, keys in SYMMETRY_KEYS.items()}
+        want = {d: {k: list(v) for k, v in keys.items()} for d, keys in SYMMETRY_KEYS.items()
+                if d not in ("tesseract", "pentatope")}   # the website has no symmetry figure of the 4D domains
         proc = subprocess.run([node, "-e", harness, code, json.dumps(want)], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
