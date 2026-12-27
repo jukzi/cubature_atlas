@@ -74,7 +74,7 @@ jobs:
           key: ${{ runner.os }}-pip-3.12-numpy-scipy
           restore-keys: |
             ${{ runner.os }}-pip-3.12-
-      - run: pip install numpy scipy
+      - run: pip install numpy scipy python-flint
       - name: Changed rules (pull request)
         id: pr_changes
         run: |
@@ -121,7 +121,7 @@ jobs:
           key: ${{ runner.os }}-pip-3.12-numpy-scipy
           restore-keys: |
             ${{ runner.os }}-pip-3.12-
-      - run: pip install numpy scipy
+      - run: pip install numpy scipy python-flint
       - name: Random sample of at most 200 rules of degree < 50
         run: |
           # file name CA-<domain>-<degree>-<nodes>-...; Gauss product rules have their own proof
@@ -159,7 +159,7 @@ jobs:
           key: ${{ runner.os }}-pip-3.12-numpy-scipy
           restore-keys: |
             ${{ runner.os }}-pip-3.12-
-      - run: pip install numpy scipy
+      - run: pip install numpy scipy python-flint
       - name: All rules of the shard
         run: |
           # the Gauss product rules have their own proof (tools/verify_gauss_rules.py, shard 0)

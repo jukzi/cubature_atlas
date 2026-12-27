@@ -121,7 +121,10 @@ def check(n, Xq, Wq):
     """(stored, exist) like the other domain proofs of tools/verify_rigorous.py."""
     import verify_rigorous as V
     import cubature_atlas as C
-    flint = _flint()
+    try:
+        flint = _flint()
+    except ImportError:
+        return V.stored_check("prism", n, Xq, Wq), dict(proved=False, mode="prism-orthogonal", reason="python-flint is not installed")
     arb, arb_mat = flint.arb, flint.arb_mat
     stored = V.stored_check("prism", n, Xq, Wq)
     t0 = time.time()

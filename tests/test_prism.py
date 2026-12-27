@@ -60,6 +60,10 @@ class PrismTests(unittest.TestCase):
 
     def test_orthogonal_basis_proof_at_a_high_degree(self):
         """The Legendre product proof fails from degree 13 on (ill-conditioned); the orthogonal basis of tools/prism_proof.py proves it."""
+        try:
+            import flint  # noqa: F401
+        except ImportError:
+            self.skipTest("python-flint is not installed")
         import prism_proof
         X, W = product_rule(8)  # exact to degree 14
         Xq = [list(map(Fraction, p)) for p in X]
