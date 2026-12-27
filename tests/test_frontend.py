@@ -581,6 +581,7 @@ const script = process.argv[1];
 const cases = [
   ["/cubature_atlas/tetra/npi/8/", "", "", "/cubature_atlas/?dom=tetra&src=found&n=8"],
   ["/cubature_atlas/de/square/npo/12/", "?mode=rel", "#tbl", "/cubature_atlas/de/?dom=square&src=out&n=12&mode=rel#tbl"],
+  ["/cubature_atlas/de/square/npi/12/", "?preferredSrc=f%3Aexample", "", "/cubature_atlas/de/?dom=square&src=found&n=12&preferredSrc=f%3Aexample"],
   ["/cubature_atlas/pr-preview/pr-412/cube/npi/53/", "", "", "/cubature_atlas/pr-preview/pr-412/?dom=cube&src=found&n=53"],
   ["/cubature_atlas/pr-preview/pr-412/de/triangle/xiao_gimbutas_2010/10/", "", "", "/cubature_atlas/pr-preview/pr-412/de/?dom=triangle&src=f%3Axiao_gimbutas_2010&n=10"],
   ["/square/", "", "", "/?dom=square"],
@@ -841,6 +842,102 @@ assert.deepStrictEqual(shown('lob','interval'),[]);
 assert.deepStrictEqual(shown('nc','interval'),[1]);
 assert(hasStored('gauss','cube') && !hasStored('lob','interval') && hasStored('found','cube'));
 assert(inRepo('found','cube',5));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_view_domain_switch_preserves_family(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const DOM={interval:{dim:1},triangle:{dim:2},square:{dim:2},disk:{dim:2},cube:{dim:3}};
+const STORED={gauss:{interval:[1,3,5]},cc:{interval:[1,3]},lob:{interval:[1,3]}};
+const OUT={square:[1]}, D1SRC=['nc','cc','lob'];
+const FAMX=['selected','other'].map((id,i)=>({k:'f:'+id,f:{name:{en:id},short:{en:id},rules:
+  i?{disk:[{deg:3}]}:{triangle:[{deg:3}],square:[{deg:5}],cube:[{deg:1}]}}}));
+eval(read('function isF(', 'function famRule('));
+eval(read('var FORMULA=', 'function seriesOf('));
+eval(read('function normSrc(', 'function ruleFor('));
+const st={dom:'triangle',src:'found',n:3,rule:null,preferredSrc:null,hide:{},mode:'abs',fn:'cos'};
+let workspace='rule', dataDomain=null, refreshed=0, buttons={};
+const LANG='en', URLL={en:'/'},URLDEF={dom:'interval',n:2,mode:'abs',fn:'cos',exauto:false,drill:false,tog:{}};
+const URLTOG=[],exV={auto:false},DRILL={on:false};
+const location={search:'',hash:''};const document={createElement:()=>element(),querySelectorAll:()=>[]};
+const history={states:[],replaceState(s,_,u){this.states.push([structuredClone(s),u]);},
+  pushState(s,_,u){this.states.push([structuredClone(s),u]);}};
+function element(){
+  return {children:[],style:{},classList:{add(){}},setAttribute(){},append(...a){this.children.push(...a);},
+    appendChild(a){this.children.push(a);},insertBefore(){},set innerHTML(v){this.children=[];}};
+}
+const elems={'#srcbtns':element(),'#srcinfo':element(),'#tabbar':element(),'#tabbar .tabs':element()};
+const $=id=>elems[id]||element();
+const buildDomainBar=(_,configure)=>Object.keys(DOM).map(d=>{const b=element();buttons[d]=b;configure(b,d);return b;});
+const t=k=>k, refresh=()=>{refreshed++;normSrc();srcButtons();},showWorkspace=w=>workspace=w;
+const viewer=()=>srcButtons(),table=()=>{},drawEx=()=>{},exChart=()=>{},srcCnt=()=>null;
+const exactView=(k,d,n)=>isF(k)?(famOf(k).f.rules[d]||[]).find(r=>r.deg===n)||null:null;
+const gaussRule=()=>({m:2,deg:3}),interpRule=()=>({pts:[],n:3}),symN=n=>n;
+const storedSelection=()=>null,srcLabel=k=>k,MX=()=>100,litOwnCount=()=>null;
+eval(read('function buildTabs(', 'function flag('));
+eval(read('function viewRuleAt(', '/* trophy:'));
+eval(read('function urlDefSrc(', "window.addEventListener('popstate'"));
+function clickSource(label){
+  srcButtons();
+  const b=elems['#srcbtns'].children.find(x=>x.children[0].textContent===label);
+  assert.ok(b,label);
+  b.onclick();
+}
+buildTabs();
+clickSource('selected');
+assert.strictEqual(st.src,'f:selected');
+buttons.square.onclick();
+assert.strictEqual(st.src,'f:selected');  // degree 3 absent here, but the family exists
+assert.strictEqual(st.n,3);
+assert.strictEqual(viewRuleAt(st.n),null);
+assert.strictEqual(st.preferredSrc,'f:selected');
+st.n=5;
+assert.ok(viewRuleAt(st.n));
+assert.strictEqual(st.src,'f:selected');
+buttons.disk.onclick();
+assert.strictEqual(st.src,'found');
+assert.strictEqual(st.preferredSrc,'f:selected');
+assert.ok(urlState().includes('preferredSrc=f%3Aselected'));
+assert.strictEqual(history.states.at(-1)[0].ruleState.preferredSrc,'f:selected');
+location.search='?dom=disk&src=found&n=5&preferredSrc=f%3Aselected';
+st.preferredSrc=null;
+urlRead();
+assert.strictEqual(st.src,'found');
+assert.strictEqual(st.preferredSrc,'f:selected');
+buttons.cube.onclick();
+assert.strictEqual(st.src,'f:selected');
+buttons.interval.onclick();
+assert.strictEqual(st.src,'gauss');
+buttons.square.onclick();
+assert.strictEqual(st.src,'f:selected');
+buttons.disk.onclick();
+clickSource('other');
+assert.strictEqual(st.preferredSrc,'f:other');
+buttons.triangle.onclick();
+assert.strictEqual(st.src,'found');
+buttons.disk.onclick();
+assert.strictEqual(st.src,'f:other');
+// Explicitly selecting the fallback replaces the old preference.
+buttons.square.onclick();
+clickSource('srcFound');
+assert.strictEqual(st.preferredSrc,'found');
+buttons.disk.onclick();
+assert.strictEqual(st.src,'found');
+buttons.interval.onclick();
+clickSource('srcCcB');
+buttons.cube.onclick();
+assert.strictEqual(st.src,'found');
+buttons.interval.onclick();
+assert.strictEqual(st.src,'cc');
+clickSource('srcGaussL');
+buttons.triangle.onclick();
+assert.strictEqual(st.src,'gauss');
+assert.ok(refreshed>10);
+assert.ok(html.includes("selectViewSource(th.getAttribute('data-src'))"));
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 

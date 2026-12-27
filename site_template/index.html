@@ -1277,7 +1277,7 @@ function docHTML(){var h=[];
 var REFS=ATLAS.refs;
 
 /* ---------- Zustand ---------- */
-var st={dom:'interval',n:2,mode:'abs',hide:{},R:rotYP(-.7,.45),auto:true,size:true,edge:true,sym:false,guides:false,cells:false,dance:false,persp:false,pack:false,equi:true,trig:false,R2:rotYP(0,Math.PI/2),fn:'cos',src:'gauss'};
+var st={dom:'interval',n:2,mode:'abs',hide:{},R:rotYP(-.7,.45),auto:true,size:true,edge:true,sym:false,guides:false,cells:false,dance:false,persp:false,pack:false,equi:true,trig:false,R2:rotYP(0,Math.PI/2),fn:'cos',src:'gauss',preferredSrc:null};
 function fmt(x){return x.toLocaleString({de:'de-DE',ru:'ru-RU',zh:'zh-CN'}[LANG]||'en-US',{useGrouping:false});}
 function dec(x,k){var s=x.toFixed(k);return COMMA()?s.replace('.',','):s;}
 function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));return dec(x/Math.pow(10,e),1)+'·10<sup>'+String(e).replace('-','−')+'</sup>';}
@@ -1289,6 +1289,23 @@ function colsOf(dom){return DOM[dom].cols;}
 var FORMULA=['gauss','lob','cc','nc'];
 function formulaDeg(k,n){var N=symN(n);return k==='gauss'?2*Math.ceil((n+1)/2)-1:k==='lob'?2*Math.max(2,Math.ceil((n+3)/2))-3:N===2?1:N;}
 function hasStored(k,dom){if(k==='gauss')dom='interval';return FORMULA.indexOf(k)<0||!!(STORED[k]&&STORED[k][dom]);}
+/* Family availability is a property of the domain, not the current degree. Keep
+   a separate preference so a temporary fallback does not erase the selection. */
+function sourceAvailable(k,dom){
+  if(isF(k))return famHas(k,dom);
+  if(k==='gauss')return hasStored(k,dom);
+  if(DOM[dom].dim===1)return D1SRC.indexOf(k)>=0&&hasStored(k,dom);
+  return k==='found'||k==='lit'||(k==='out'&&!!OUT[dom]);
+}
+function selectViewSource(k){
+  st.rule=null;st.preferredSrc=k;st.src=k;normSrc();
+}
+function changeViewDomain(dom){
+  if(dom===st.dom)return;
+  var preferred=st.preferredSrc||st.src;
+  st.dom=dom;st.rule=null;st.preferredSrc=preferred;
+  st.src=sourceAvailable(preferred,dom)?preferred:urlDefSrc(dom);
+}
 function inRepo(k,dom,n){if(k==='gauss')dom='interval';return FORMULA.indexOf(k)<0||(hasStored(k,dom)&&STORED[k][dom].indexOf(formulaDeg(k,n))>=0);}
 function seriesOf(dom,k){var d=DOM[dom],out=[];for(var n=1;n<=MX(dom);n++){var v;
   if(!inRepo(k,dom,n)){out.push(null);continue;}
@@ -1362,7 +1379,7 @@ function buildDomainBar(bar,configure){
 function buildTabs(){
   var buttons=buildDomainBar($('#tabbar'),function(button,dom){
     button.setAttribute('aria-pressed',workspace!=='domains'&&dom===st.dom);
-    button.onclick=function(){navigate(function(){st.dom=dom;st.rule=null;st.src=DOM[dom].dim===1?'gauss':'found';refresh();if(workspace==='domains')showWorkspace('rule');});};
+    button.onclick=function(){navigate(function(){changeViewDomain(dom);refresh();if(workspace==='domains')showWorkspace('rule');});};
   });
   /* the overview of all domains is the first entry, directly before the domain tabs */
   var ov=document.createElement('button'),title=document.createElement('span');
@@ -1476,7 +1493,7 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
   if(!iv){heads.push(['Δ','delta']);if(lit)heads.push(['colLit','lit']);heads=heads.concat(FH);if(hasStored('gauss',st.dom))heads.push(['colGauss','gauss']);}
   var A={found:'e-found',abz:'e-abz',low:'e-low',gauss:'e-gauss',lit:'e-lit',out:'e-out',delta:'e-delta'};
   $('#tbl thead').innerHTML='<tr>'+heads.map(function(h){var txt=hdr(h,h[1]&&(!iv||isF(h[1]))?'#'+(isF(h[1])?'fam-'+h[1].slice(2):A[h[1]]):null);return '<th'+(h[1]&&(['out','found','lit','gauss','lob','cc','nc'].indexOf(h[1])>=0||isF(h[1]))?' class="'+(st.src===h[1]?'selcol ':'')+'pick" data-src="'+h[1]+'"':'')+'>'+txt+'</th>';}).join('')+'</tr>';
-  document.querySelectorAll('#tbl th.pick').forEach(function(th){th.onclick=function(e){if(e.target.closest&&e.target.closest('a'))return;navigate(function(){st.rule=null;st.src=th.getAttribute('data-src');viewer();table();drawEx();exChart();});};});
+  document.querySelectorAll('#tbl th.pick').forEach(function(th){th.onclick=function(e){if(e.target.closest&&e.target.closest('a'))return;navigate(function(){selectViewSource(th.getAttribute('data-src'));viewer();table();drawEx();exChart();});};});
   var cp=document.createElement('span');cp.className='cap';cp.textContent=t('tabW')+' 1: '+t('tab1')+' – '+d.lab[LANG];$('#tcap1').replaceChildren(cp);  var tb=$('#tbl tbody');tb.innerHTML='';$('#tbl').style.width=iv?'auto':'';$('#tbl').style.minWidth=iv?'260px':'';
   for(var n=1;n<=MX();n++){var i=n-1,tr=document.createElement('tr');tr.className='sel-row';tr.setAttribute('aria-selected',n===st.n);
     var piOwn=f[i]!=null&&!iv&&DATA[st.dom][n].rdeg===n,dl=f[i]==null?null:f[i]-d.abz[i];var dtxt=dl==null?'–':(dl>0?'+'+dl:(dl===0?'0':String(dl).replace('-','−')));
@@ -3271,7 +3288,7 @@ function renderDomains(force){var key=LANG;if(workspace!=='domains'&&!force){dom
       var links=document.createElement('div');links.className='dmlinks';
       [['rule','domGoRule'],['stats','domGoStats'],['sym','domGoSym'],['ideas','domGoIdeas']].forEach(function(l){
         var a=document.createElement('a');a.href='?tab='+l[0];a.textContent=t(l[1]);
-        a.onclick=function(e){e.preventDefault();navigate(function(){st.dom=dom;st.rule=null;st.src=D.dim===1?'gauss':'found';refresh();showWorkspace(l[0]);});};
+        a.onclick=function(e){e.preventDefault();navigate(function(){changeViewDomain(dom);refresh();showWorkspace(l[0]);});};
         links.append(a);});
       var fig=document.createElement('div');
       fig.className='figbox';
@@ -3336,7 +3353,7 @@ function srcButtons(){normSrc();var b=$('#srcbtns');b.innerHTML='';var FBT=FAMX.
   (DOM[st.dom].dim===1?[['gauss','srcGaussL'],['lob','srcLobB'],['cc','srcCcB'],['nc','srcNcB']].concat(FBT):(OUT[st.dom]?[['out','srcOutB']]:[]).concat([['found','srcFound']],
     FBT.filter(function(o){return o[0]==='f:fully_symmetric';}),
     [['lit','srcLitB'],['gauss','srcGaussB']],
-    FBT.filter(function(o){return o[0]!=='f:fully_symmetric';}))).filter(function(o){return hasStored(o[0],st.dom);}).forEach(function(o){var x=document.createElement('div');x.className='btn sbtn';x.setAttribute('role','button');x.tabIndex=0;var sl=document.createElement('span');sl.className='sl';sl.textContent=o[1]?t(o[1]):famShort(o[0]);x.appendChild(sl);var cn=srcCnt(o[0]);if(cn){var sp=document.createElement('span');sp.className='bcnt';sp.innerHTML=cn;sp.querySelectorAll('a.symx').forEach(function(a){a.onclick=symLinkClick;});x.appendChild(sp);}x.setAttribute('aria-pressed',!st.rule&&st.src===o[0]);if((o[0]==='lit'&&!lit)||(o[0]==='out'&&!po)||(o[0]==='found'&&!pi)||!inRepo(o[0],st.dom,st.n)||(isF(o[0])&&!exactView(o[0],st.dom,st.n))){x.classList.add('none');x.setAttribute('aria-label',sl.textContent+' – '+t('srcNoneLbl').replace('{n}',st.n));}var go=function(){navigate(function(){st.rule=null;st.src=o[0];viewer();if(DOM[st.dom].dim===1)table();drawEx();exChart();});};x.onclick=go;x.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('.oq'))){e.preventDefault();go();}};b.appendChild(x);});
+    FBT.filter(function(o){return o[0]!=='f:fully_symmetric';}))).filter(function(o){return hasStored(o[0],st.dom);}).forEach(function(o){var x=document.createElement('div');x.className='btn sbtn';x.setAttribute('role','button');x.tabIndex=0;var sl=document.createElement('span');sl.className='sl';sl.textContent=o[1]?t(o[1]):famShort(o[0]);x.appendChild(sl);var cn=srcCnt(o[0]);if(cn){var sp=document.createElement('span');sp.className='bcnt';sp.innerHTML=cn;sp.querySelectorAll('a.symx').forEach(function(a){a.onclick=symLinkClick;});x.appendChild(sp);}x.setAttribute('aria-pressed',!st.rule&&st.src===o[0]);if((o[0]==='lit'&&!lit)||(o[0]==='out'&&!po)||(o[0]==='found'&&!pi)||!inRepo(o[0],st.dom,st.n)||(isF(o[0])&&!exactView(o[0],st.dom,st.n))){x.classList.add('none');x.setAttribute('aria-label',sl.textContent+' – '+t('srcNoneLbl').replace('{n}',st.n));}var go=function(){navigate(function(){selectViewSource(o[0]);viewer();if(DOM[st.dom].dim===1)table();drawEx();exChart();});};x.onclick=go;x.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('.oq'))){e.preventDefault();go();}};b.appendChild(x);});
   var info=st.src==='found'&&!pi?t('srcInfoFoundNone').replace('{n}',st.n):t('srcInfoFound');$('#srcinfo').style.color=((st.src==='lit'&&!lit)||(st.src==='out'&&!po)||(st.src==='found'&&!pi))?'var(--muted)':'';if(st.src==='out')info=po?t('srcInfoOut'):t('srcInfoOutNone').replace('{n}',st.n);else if(st.src==='lit'&&!lit)info=litOwnCount(st.dom,st.n)!=null?t('srcInfoLitCount').replace('{c}',litOwnCount(st.dom,st.n)):t('srcInfoLitNone').replace('{n}',st.n);if(st.src==='lit'&&lit)info=t('srcInfoLit').replace('{s}',SRCN[lit.src]||lit.src).replace('{d}',lit.deg);
   else if(!inRepo(st.src,st.dom,st.n)){info=t('srcInfoFamNone').replace('{f}',srcLabel(st.src,st.dom)).replace('{n}',st.n);$('#srcinfo').style.color='var(--muted)';}
   else if(st.src==='gauss'){var g=gaussRule(st.dom,st.n);info=t('srcInfoGauss').replace('{m}',g.m).replace('{e}',g.deg);}
@@ -5610,6 +5627,8 @@ function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){re
   var data=q.get('dataDom');if(data&&DOM[data])dataDomain=data;
   var dm=q.get('dom');if(dm&&DOM[dm])st.dom=dm;
   st.src=q.get('src')||urlDefSrc(st.dom);
+  var preferred=q.get('preferredSrc')||q.get('src');
+  st.preferredSrc=preferred&&(isF(preferred)?famOf(preferred):['gauss','found','lit','out'].concat(D1SRC).indexOf(preferred)>=0)?preferred:null;
   st.pair=q.getAll('compare').slice(0,2);
   st.sharedDegree=q.get('sharedDegree')!=='0';
   st.rule=q.get('rule');
@@ -5632,6 +5651,7 @@ function urlState(){var q=[],root=URLL[LANG],path=root;
   }
   if(workspace==='data'&&dataDomain&&dataDomain!==st.dom)q.push('dataDom='+dataDomain);
   if(st.rule)q.push('rule='+encodeURIComponent(st.rule));
+  if(st.preferredSrc&&(st.preferredSrc!==st.src||st.src===urlDefSrc(st.dom)))q.push('preferredSrc='+encodeURIComponent(st.preferredSrc));
   if(st.mode!==URLDEF.mode)q.push('mode='+st.mode);
   if(st.fn!==URLDEF.fn)q.push('fn='+encodeURIComponent(st.fn));
   var hd=Object.keys(st.hide).filter(function(k){return st.hide[k];}).sort();if(hd.length)q.push('hide='+hd.map(encodeURIComponent).join(','));
