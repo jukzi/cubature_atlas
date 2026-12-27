@@ -6,7 +6,7 @@
  "degree": 9,
  "points": 56,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "symmetry": "full",
  "method": "Octahedral orbit deletion and specialization with invariant moment refitting. Start CA-B3-09-56-PI-SYM. Orbit removal from the Lebedev x Gauss-Jacobi product rule of the same or next degree, octahedral symmetry, Levenberg-Marquardt on the invariant moments (code/ball_symmetric_search.py).",

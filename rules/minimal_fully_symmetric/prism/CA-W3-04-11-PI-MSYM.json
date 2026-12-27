@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "minimal_fully_symmetric",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "D3h orbit deletion from CA-T2-04-6-PI-MSYM times Gauss-Legendre, refitting invariant moments. F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015).",

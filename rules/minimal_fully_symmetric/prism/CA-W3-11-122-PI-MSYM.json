@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "minimal_fully_symmetric",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "D3h orbit deletion from CA-T2-11-30-PI-MSYM times Gauss-Legendre, refitting invariant moments. Full-symmetry orbit reduction from CA-T2-11-33-PI-SYM (33 -> 30 nodes in 1 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Spherical angle lattice n=2, m=3, first row parity=0, full S3 orbits, analytic geodesic LM",

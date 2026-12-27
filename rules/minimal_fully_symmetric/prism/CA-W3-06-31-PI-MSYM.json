@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "minimal_fully_symmetric",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "D3h orbit deletion from CA-T2-06-12-PI-MSYM times Gauss-Legendre, refitting invariant moments. Generic deterministic equilibrium-start solver (domain=simplex, dim=2, symmetry=full) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; stage V first: variable projection (weights by linear least squares, LM on the nodes only) Generic solver run with full symmetry for a degree without a minimal fully symmetric rule.",

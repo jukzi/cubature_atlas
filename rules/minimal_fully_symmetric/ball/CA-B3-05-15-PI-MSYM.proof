@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-05-15-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/ball/CA-B3-05-15-PI-MSYM.json",
+ "domain": "ball",
+ "degree": 5,
+ "points": 15,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a148a7c477664690",
+ "stored": {
+  "res_bound": 8.029897014168096e-15,
+  "res_ok": true,
+  "margin_exact": 0.08461886277404773,
+  "minw_exact": 0.1704561713036808,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 4.019383497995984e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 5,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

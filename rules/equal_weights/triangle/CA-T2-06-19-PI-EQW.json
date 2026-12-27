@@ -9,7 +9,7 @@
  "symmetry": "chiral",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Equal weights 1/(2N). Start: centroid lattice of the m^2 sub-triangles (D3 symmetric), Levenberg-Marquardt on the orbit coordinates with analytic Jacobian in the Dubiner basis, then whole orbits are removed while the system stays solvable",
  "reproduce": {"script": "code/equal_weights_search.py", "seed": null, "command": "python code/equal_weights_search.py triangle --degree 6 --symmetry C3 --lattice 5 --out /tmp/tri6small"},
  "nodes": [
