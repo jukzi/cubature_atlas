@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-09-51-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/ball/CA-B3-09-51-PI-MPC.json",
+ "domain": "ball",
+ "degree": 9,
+ "points": 51,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f0be5ab67e145d46",
+ "stored": {
+  "res_bound": 1.207361289276743e-15,
+  "res_ok": true,
+  "margin_exact": 0.017345270428314574,
+  "minw_exact": 0.03247866463850852,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 1.197816452106656e-10,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 26,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.61,
+ "ok_stored": true,
+ "ok_exist": true
+}

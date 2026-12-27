@@ -9,7 +9,7 @@
  "symmetry": "central",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Fixed equal weights, damped harmonic moment fitting from a Fibonacci spiral.",
  "reproduce": {"script": "code/sphere_equal_search.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/sphere_equal_search.py 19 188 190 192 194 196 198 200 --central --out /tmp/seq"},
  "nodes": [
