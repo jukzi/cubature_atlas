@@ -25,9 +25,9 @@ def weights(m):
         yield Fraction((-1)**(m-i) * total, scale * factorial(i) * factorial(m-i))
 
 
-def records():
+def records(intervals=None):
     from mpmath import mp
-    for m in [1, *range(2, 201, 2)]:
+    for m in ([1, *range(2, 201, 2)] if intervals is None else intervals):
         n = m + 1
         degree = 1 if n == 2 else n
         with mp.workdps(110):

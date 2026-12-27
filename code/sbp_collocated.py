@@ -1095,6 +1095,7 @@ def _vp_solve(prob, theta0, max_iter=300, w_floor=0.0):
 
 TARGETED_START = False
 ELIMINATE = False
+START_SIZE = None
 BIG_START = False
 # cube: fraction of the tensor-product node count of the theta-space BCC lattice start (0 = off, --lattice-start)
 LATTICE_START = 0.0
@@ -1879,12 +1880,26 @@ def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=
     else:
         rank_fixed = 0
     structures = _enumerate_interior_structures(domain, dummy.m, rank_fixed, max_extra)
+    prioritize = START_SIZE and START_SIZE[:2] == (domain, degree)
+    if prioritize:
+        # Keep all boundary nodes. Rank feasible interior layouts by the
+        # predicted total size, including the boundary orbits in the count.
+        table = BOX_ORBIT_META if domain in ("square", "cube") else SIMPLEX_ORBIT_META
+        meta = table[DOMAIN_DIM[domain]]
+
+        def distance(kinds):
+            total = dummy.total_nodes + sum(meta[k][0] for k in kinds)
+            return abs(total - START_SIZE[2])
+
+        structures = sorted(structures, key=distance)
     best = None
     best_nodes_count = None
     tried = 0
     for free_kinds in structures:
         prob = CollocatedProblem(domain, degree, fixed_orbits, free_kinds)
         if best_nodes_count is not None and prob.total_nodes >= best_nodes_count:
+            if prioritize:
+                continue
             break
         if not _has_full_generic_rank(prob, rng):
             continue
@@ -1913,6 +1928,8 @@ def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=
                 best_nodes_count = prob.total_nodes
                 if ELIMINATE:
                     best = _eliminate_orbits(domain, degree, fixed_orbits, prob, theta)
+                    if prioritize:
+                        best_nodes_count = len(best["weights"])
                 break
     return best
 
@@ -1992,6 +2009,8 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
         seed,
         starts,
     )
+    if START_SIZE and START_SIZE[:2] == (domain, degree):
+        cmd += " --start-points %d" % START_SIZE[2]
     if max_extra != 16:
         cmd += " --max-extra %d" % max_extra
     if FAMILY_TAG == "SBR":
@@ -2166,6 +2185,7 @@ def parse_args(argv=None):
     parser.add_argument("--tensor", action="store_true", help="construct tensor-product Gauss-Lobatto rule on square/cube")
     parser.add_argument("--seed", type=int, default=0, help="random seed for interior orbit search")
     parser.add_argument("--starts", type=int, default=24, help="random starts per interior orbit structure")
+    parser.add_argument("--start-points", type=int, help="prefer orbit layouts near this total size")
     parser.add_argument("--max-extra", type=int, default=16, help="extra interior node cap above parameter-count estimate")
     parser.add_argument("--targeted", action="store_true", help="deterministic farthest-point start in angle coordinates (square, triangle) instead of random starts")
     parser.add_argument("--eliminate", action="store_true", help="after a solution, remove interior orbits one by one with warm-start re-solves")
@@ -2188,6 +2208,8 @@ def main(argv=None):
     global TARGETED_START
     global ELIMINATE
     TARGETED_START = args.targeted
+    global START_SIZE
+    START_SIZE = (args.domain, args.degree, args.start_points) if args.start_points else None
     ELIMINATE = args.eliminate
     global BIG_START, BIG_START_2D, FAST_ELIMINATE, BIG_START_2D_FACTOR, LATTICE_START, GREEDY_RATIO
     global TETRA_LATTICE, WEIGHT_FLOOR

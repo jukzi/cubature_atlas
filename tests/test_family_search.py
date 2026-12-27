@@ -1,0 +1,136 @@
+"""Integration tests use isolated family folders and real numerical checks."""
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/"tools"))
+import family_search as search
+import gap_search
+
+
+class SearchTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def family(self, name):
+        folder = self.root/name
+        folder.mkdir()
+        for filename in ("family.json", "check.py"):
+            shutil.copyfile(search.RULES/name/filename, folder/filename)
+        return folder
+
+    def test_exactly_nonliterature(self):
+        for meta in search.RULES.glob("*/family.json"):
+            expected = json.loads(meta.read_text())["role"] != "literature"
+            self.assertEqual(meta.parent.name in search.DOMAINS, expected, meta)
+            self.assertEqual(meta.with_name("search.py").exists(), expected, meta)
+
+    def test_odd_sweep_and_explicit_even(self):
+        rows = [search.Entry(Path("sample"), n, n, "PI") for n in (1, 5, 13)]
+        self.assertEqual(search.gaps(rows), [3, 7, 9, 11, 15])
+        self.assertEqual(search.gaps(rows, maximum=6), [3])
+        self.assertEqual(search.gaps(rows, degree=4), [4])
+        self.assertEqual(search.gaps(rows, degree=5), [])
+
+    def test_estimation_scales_local_data(self):
+        rows = [search.Entry(Path("sample"), 3, 12, "PI")]
+        self.assertEqual(search.estimate("equal_weights", "sphere", 7, rows), 48)
+        self.assertEqual(search.estimate("equal_weights", "cube", 7, rows), 72)
+        self.assertEqual(search.estimate("gauss_legendre", "square", 7, rows), 16)
+
+    def test_closest_merge_preserves_mass_and_first_moment(self):
+        x = np.array([[0.], [0.01], [0.9]])
+        w = np.array([0.3, 0.6, 0.1])
+        y, v = next(search.deletion_starts(x, w))
+        self.assertEqual(len(y), 2)
+        self.assertAlmostEqual(v.sum(), w.sum())
+        np.testing.assert_allclose(v@y, w@x)
+
+    def test_write_once_and_skip(self):
+        folder = self.family("equal_weights")
+        args = ["--domain", "Triangle", "--degree", "1"]
+        self.assertEqual(search.main(folder, args+["--dry-run"]), 0)
+        self.assertFalse((folder/"triangle").exists())
+        self.assertEqual(search.main(folder, args), 0)
+        path, = (folder/"triangle").glob("*.json")
+        self.assertEqual(path.name, "CA-T2-01-1-PI-EQW.json")
+        data = json.loads(path.read_text())
+        self.assertEqual(data["status"], "proposed")
+        self.assertIn("--domain triangle", data["reproduce"]["command"])
+        with patch.object(search.Search, "solve", side_effect=AssertionError):
+            self.assertEqual(search.main(folder, args), 0)
+        with self.assertRaises(FileExistsError):
+            search.publish(folder, "triangle", 1, path)
+
+    def test_rejection_does_not_publish(self):
+        folder = self.family(search.PI)
+        with patch.object(search.family_checks, "check_file", side_effect=ValueError("rejected")):
+            self.assertEqual(search.main(folder, ["--domain", "interval", "--degree", "3"]), 1)
+        self.assertFalse((folder/"interval").exists())
+
+    def test_degree_only_visits_all_supported_domains(self):
+        folder = self.family("equal_weights")
+        visited = []
+        def record(job):
+            visited.append(job.dom)
+        with patch.object(search.Search, "solve", record):
+            search.main(folder, ["--grad", "3"])
+        self.assertCountEqual(visited, search.ALL)
+
+    def test_decimal_grid_and_bounded_sweep(self):
+        folder = self.family("newton_cotes")
+        self.assertEqual(search.main(folder, ["--max-degree", "5"]), 0)
+        degrees = [r.degree for r in search.catalog(folder, "interval")]
+        self.assertEqual(degrees, [1, 3, 5])
+
+    def test_actual_deletion_and_refit(self):
+        folder = self.family(search.PI)
+        args = ["--domain", "triangle", "--degree", "1", "--tries", "1"]
+        with patch.object(search, "estimate", return_value=3):
+            self.assertEqual(search.main(folder, args), 0)
+        result, = search.catalog(folder, "triangle")
+        self.assertEqual(result.count, 1)
+
+    def test_signed_search_beats_positive_baseline(self):
+        folder = self.family(search.PI[:-2]+"NI")
+        options = ["--gebiet", "Tetrahedron", "--grad", "3", "--tries", "2"]
+        self.assertEqual(search.main(folder, options), 0)
+        record, = search.catalog(folder, "tetra")
+        self.assertEqual((record.count, record.quality), (5, "NI"))
+        self.assertLess(min(search.load_rule(record.path)["weights"]), 0)
+
+    def test_recursive_boundary_search(self):
+        folder = self.family("boundary_collocated_recursive")
+        args = ["--domain", "triangle", "--degree", "3", "--tries", "2"]
+        self.assertEqual(search.main(folder, args), 0)
+        record, = search.catalog(folder, "triangle")
+        rule = search.load_rule(record.path)
+        self.assertEqual(rule["symmetry"], "full")
+        self.assertEqual(rule["family"], folder.name)
+
+    def test_formula_count_is_exact(self):
+        for family, count in (("gauss_legendre", 3), ("gauss_lobatto", 4), ("clenshaw_curtis", 5)):
+            self.assertEqual(search.estimate(family, "interval", 5, []), count)
+
+    def test_moment_kernel_at_zero_coordinates(self):
+        x = np.array([[0., 0.5], [0.7, 0.]])
+        powers = np.stack([np.ones_like(x), x, x*x])
+        e = np.array([[0, 0], [1, 1], [2, 0]])
+        for kernel in (gap_search._fill_moments, gap_search.compiled_moments):
+            if kernel is None:
+                continue
+            values = np.empty((3, 2))
+            jac = np.empty((3, 2, 2))
+            kernel(powers, e, np.ones(2), values, jac)
+            np.testing.assert_allclose(values, [[1, 1], [0, 0], [0, 0.25]])
+            np.testing.assert_allclose(jac[1], [[0.7, 0], [0, 0.5]])
+            np.testing.assert_allclose(jac[2], [[0, 0], [1, 0]])

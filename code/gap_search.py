@@ -16,12 +16,49 @@ from rule_io import write_rule
 families = dict(EQW="equal_weights", MPC="minimal_pointcount_for_degree_n_PI", TW="theoretical_weights")
 
 
-def search(dom, n, tag, counts, seed, tries, out, central=False):
+def _fill_moments(powers, exponents, weights, values, derivative):
+    """Fill the Vandermonde matrix and optionally its weighted coordinate derivatives.
+
+    Differentiate powers directly so that nodes on coordinate planes are safe.
+    """
+    for row in range(len(exponents)):
+        for i in range(len(weights)):
+            value = 1.0
+            for k in range(exponents.shape[1]):
+                value *= powers[exponents[row, k], k, i]
+            values[row, i] = value
+            if derivative.shape[0] == 0:
+                continue
+            for k in range(exponents.shape[1]):
+                e = exponents[row, k]
+                partial = e*powers[max(e-1, 0), k, i]
+                for j in range(exponents.shape[1]):
+                    if j != k:
+                        partial *= powers[exponents[row, j], j, i]
+                derivative[row, i, k] = partial*weights[i]
+
+
+try:
+    from numba import njit
+except ImportError:
+    compiled_moments = None
+else:
+    compiled_moments = njit(cache=True)(_fill_moments)
+
+
+def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), quality="PI"):
+    """Use optional (nodes, physical weights) starts before random restarts.
+
+    With out=None return the fitted arrays for the family search driver.
+    The original command line retains its deterministic random sequence.
+    """
     rng = np.random.default_rng(seed)
     d = atlas.DIM[dom]
     vol = atlas.VOL[dom]
     free = tag == "MPC"
     sphere = dom == "sphere"
+    if tag == "TW" and dom in ("ball", "sphere"):
+        tag = "EQW"
     E, target = atlas.monomials(dom, n)
     if central:
         keep = E.sum(1) % 2 == 0
@@ -40,11 +77,13 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
 
     def project(p):
         X = p[:, :d]
-        if free:
+        if free and quality.startswith("P"):
             p[:, d] = np.maximum(0.001, p[:, d])
-        if dom == "cube":
+        if quality.endswith("O"):
+            return p
+        if dom in ("interval", "square", "cube"):
             np.clip(X, -0.9999999, 0.9999999, out=X)
-        elif dom == "tetra":
+        elif dom in ("triangle", "tetra"):
             np.maximum(X, 1e-7, out=X)
             X /= np.maximum(1, X.sum(1, keepdims=True)/0.9999999)
         elif dom == "prism":
@@ -52,9 +91,10 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
             X[:, :2] /= np.maximum(1, X[:, :2].sum(1, keepdims=True)/0.9999999)
             X[:, 2] = X[:, 2].clip(-0.9999999, 0.9999999)
         elif dom == "pyramid":
-            X[:, 2] = X[:, 2].clip(0, 0.9999999)
+            floor = 1e-7 if tag == "TW" else 0
+            X[:, 2] = X[:, 2].clip(floor, 0.9999999)
             h = 1-X[:, 2:]
-            X[:, :2] = X[:, :2].clip(-h, h)
+            X[:, :2] = X[:, :2].clip(-h*(1-floor), h*(1-floor))
         else:
             r = np.linalg.norm(X, axis=1, keepdims=True)
             X /= r if sphere else np.maximum(1, r)
@@ -69,15 +109,22 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
     def evaluate(p, jac):
         X = p[:, :d]
         w = p[:, d]/len(p) if free else np.full(len(p), 1/len(p))
-        if tag == "TW" and dom == "cube":
+        if tag == "TW" and dom in ("interval", "square", "cube"):
             rho = np.prod(np.sqrt(1-X*X), axis=1)
             w = rho/rho.sum()
-        elif tag == "TW" and dom == "tetra":
+        elif tag == "TW" and dom in ("triangle", "tetra"):
             t = 1-X.sum(1)
             rho = np.sqrt(X.prod(1)*t)
             w = rho/rho.sum()
         elif tag == "TW" and dom == "disk":
             rho = np.maximum(1e-15, np.linalg.norm(X, axis=1))
+            w = rho/rho.sum()
+        elif tag == "TW" and dom == "pyramid":
+            x, y, z = X.T
+            h = 1-z
+            u = h*h-x*x
+            v = h*h-y*y
+            rho = np.sqrt(z*u*v)
             w = rho/rho.sum()
         elif tag == "TW":
             x, y, z = X.T
@@ -86,31 +133,38 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
             w = rho/rho.sum()
         P = np.ones((n+1, d, len(p)))
         np.cumprod(np.broadcast_to(X.T, P[1:].shape), axis=0, out=P[1:])
-        F = P[E.T, np.arange(d)[:, None]]
-        M = F.prod(0)
+        J = np.empty((len(E) if jac else 0, len(p), p.shape[1]))
+        if out is None and compiled_moments is not None and len(E)*len(p) >= 10000:
+            M = np.empty((len(E), len(p)))
+            compiled_moments(P, E, w, M, J)
+        else:
+            F = P[E.T, np.arange(d)[:, None]]
+            M = F.prod(0)
+            if jac:
+                for k in range(d):
+                    deriv = E[:, k, None]*P[E[:, k]-1, k]
+                    for j in range(d):
+                        if j != k:
+                            deriv *= F[j]
+                    J[:, :, k] = deriv*w
         b = M@w
         residual = A@(b-target)
         if not jac:
             return residual, w
-        J = np.empty((len(E), len(p), p.shape[1]))
-        for k in range(d):
-            deriv = E[:, k, None]*P[E[:, k]-1, k]
-            for j in range(d):
-                if j != k:
-                    deriv *= F[j]
-            J[:, :, k] = deriv*w
         if sphere:
             J[:, :, :d] -= (J[:, :, :d]*X).sum(2, keepdims=True)*X
         if free:
             J[:, :, d] = M/len(p)
         if tag == "TW":
             # Differentiate the normalized weights using the log-density.
-            if dom == "cube":
+            if dom in ("interval", "square", "cube"):
                 grad = -X/(1-X*X)
-            elif dom == "tetra":
+            elif dom in ("triangle", "tetra"):
                 grad = 0.5/X-0.5/t[:, None]
             elif dom == "disk":
                 grad = X/rho[:, None]**2
+            elif dom == "pyramid":
+                grad = np.stack([-x/u, -y/v, 0.5/z-h/u-h/v], axis=1)
             else:
                 grad = np.stack([0.5/x-0.5/t, 0.5/y-0.5/t, -z/(1-z*z)], axis=1)
             J += ((M-b[:, None])*w)[:, :, None]*grad
@@ -128,13 +182,20 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
             p = rng.uniform(-1, 1, (N, d+int(free)))
             if free:
                 p[:, d] = 1
-            if dom == "tetra":
-                p[:, :3] = rng.dirichlet(np.ones(4), N)[:, :3]
+            if dom in ("triangle", "tetra"):
+                p[:, :d] = rng.dirichlet(np.ones(d+1), N)[:, :d]
             if dom == "prism":
                 p[:, :2] = rng.dirichlet(np.ones(3), N)[:, :2]
             if dom == "pyramid":
                 p[:, 2] = rng.beta(1, 3, N)
                 p[:, :2] *= 1-p[:, 2:3]
+            if trial < len(starts):
+                nodes, mass = starts[trial]
+                p[:, :d] = nodes
+                if free:
+                    p[:, d] = mass*N/vol
+            elif quality.startswith("N"):
+                p[0, d] = -0.5
             if best is not None and trial == 0:
                 p = best[np.argsort(weights)[-N:]].copy()
             project(p)
@@ -157,6 +218,8 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
             X = p[:, :d]
             w = vol*evaluate(p, False)[1]
             if atlas.moment_residual(dom, n, X, w) < 3e-14 and (N == 1 or pdist(X).min() > 1e-5):
+                if out is None and atlas.quality(w.min(), atlas.margin(dom, X)) != quality:
+                    continue
                 best = p
                 weights = w
                 break
@@ -165,6 +228,8 @@ def search(dom, n, tag, counts, seed, tries, out, central=False):
             break
     if best is None:
         return
+    if out is None:
+        return best[:, :d], weights
     N = len(best)
     rid = f"CA-{atlas.SYM[dom]}-{n:02}-{N}-PI-{tag}"
     rule = dict(id=rid, family=families[tag], domain=dom, dimension=d, degree=n,

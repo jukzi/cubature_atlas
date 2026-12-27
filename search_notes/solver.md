@@ -104,3 +104,11 @@ Fixed orbit structure, coordinates and square-root weights carried through risin
 - Ball degree 8 with free weights failed from direct starts at 42–50
   points. Descending from 51 reached 49. Equal weights at degree 10
   reduced to 124, with no convergence at 123 in the tried starts.
+
+### Family gap search
+
+For tetrahedron degree 3, seed 42, the negative-weight solver fitted
+five nodes with one negative weight. A four-node refit failed. The five
+nodes passed strict NI verification. Short NO attempts at tetrahedron
+degrees 3 and 6 did not beat the positive comparison counts. A triangle
+degree-6 PO test reached the moment matrix bound of ten nodes.

@@ -349,9 +349,17 @@ def targeted_start(n, ratio, offset=0, recipe="mixed"):
     return orbits
 
 
-def search_targeted(n, log=print, recipe="mixed"):
+def search_targeted(n, log=print, recipe="mixed", start_points=None):
     system = System(n)
-    for ratio in (1.0, 1.15, 1.3, 1.45, 1.6, 1.8, 2.0, 2.4):
+    ratios = (1.0, 1.15, 1.3, 1.45, 1.6, 1.8, 2.0, 2.4)
+    if start_points:
+        # Project the historical count onto realizable octahedral layouts.
+        def distance(ratio):
+            orbits = targeted_start(n, ratio, 0, recipe)
+            count = sum(TYPES[o.kind][2] for o in orbits)
+            return abs(count-start_points)
+        ratios = sorted(ratios, key=distance)
+    for ratio in ratios:
         for offset in range(0, 6):
             orbits = targeted_start(n, ratio, offset * 7, recipe)
             sol, res = solve(system, orbits, max_nfev=1500)
@@ -389,12 +397,13 @@ def main():
     ap.add_argument("--degree", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--recipe", default="mixed", choices=sorted(RECIPES))
+    ap.add_argument("--start-points", type=int, help="preferred total size for targeted layouts")
     ap.add_argument("--targeted", action="store_true", help="start from an orbit count of about 1.0 to 2.4 times the number of invariant equations")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     log = lambda s: print(s, flush=True)
     if a.targeted:
-        sol = search_targeted(a.degree, log, a.recipe)
+        sol = search_targeted(a.degree, log, a.recipe, a.start_points)
         got = expand(polish(a.degree, sol, log)) if sol else None
     else:
         got = search(a.degree, log=log)
@@ -408,6 +417,8 @@ def main():
                 method=("Targeted start with about 1.0 to 2.4 times as many unknowns as invariant moment equations, then orbit removal; " if a.targeted else "Orbit removal from the Lebedev x Gauss-Jacobi product rule of the same or next degree, ") + "octahedral symmetry, Levenberg-Marquardt on the invariant moments (code/ball_symmetric_search.py).",
                 reproduce=dict(script="code/ball_symmetric_search.py", seed=None, command="python code/ball_symmetric_search.py --degree %d%s --out DIR" % (n, " --targeted" if a.targeted else "")),
                 nodes=X.tolist(), weights=W.tolist())
+    if a.targeted and a.start_points:
+        rule["reproduce"]["command"] += f" --start-points {a.start_points}"
     path = a.out / (rule["id"] + ".json")
     path.write_text(dumps_rule(rule), encoding="utf8")
     print(path, len(W), sym)

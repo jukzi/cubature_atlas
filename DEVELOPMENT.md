@@ -373,3 +373,54 @@ Both families retain only the smallest verified published candidate at each
 original exact degree, preferring positive weights for equal counts. Do not
 change any published nodes or weights, infer higher degrees from approximate
 point sets, or replace existing literature entries in other families.
+
+## Searching for missing rules
+
+Every non-literature family has a `search.py`. Run it from a checkout
+with Python, NumPy, SciPy and mpmath. The Gauss, Lobatto and Clenshaw–Curtis
+generators also use python-flint. Numba is optional for large moment and
+derivative tables. For Polyquad WV, follow the external build instructions
+in `rules/polyquad_wv/README.md` and set `POLYQUAD_WV_BINARY` or put
+`polyquad` on PATH. The solver uses the upstream implementation.
+
+```sh
+python rules/equal_weights/search.py --dry-run
+python rules/minimal_fully_symmetric/search.py --domain triangle --max-degree 21
+python rules/theoretical_weights/search.py --degree 13
+python rules/minimal_pointcount_for_degree_n_PI/search.py --domain ball --degree 12 --tries 6
+python rules/boundary_collocated_recursive/search.py
+```
+
+- With no filters, visit every supported domain in order of increasing odd
+  degree. Fill holes through the current highest degree plus the next odd
+  degree, at least through 11 for short or empty series. The list is fixed
+  at startup so a successful run can finish. Repeat to extend it.
+- `--domain` (also `--gebiet`) restricts the domain. Use `tetra` or
+  `tetrahedron`. `--degree` (also `--grad`) selects one exact degree
+  including even degrees for free searches. Fixed families store canonical
+  odd degrees. `--max-degree` sets an inclusive end for an odd sweep.
+  A file of exactly the requested degree is always skipped.
+- `--dry-run` lists the plan. `--tries` adjusts the search budget,
+  `--seed` sets the random seed and `--timeout` limits each external solver
+  in seconds. Internal numerical iterations use their own step limits.
+  Use `--author` to record the contributor. Start long runs with low
+  priority and one BLAS thread as described in AGENTS.md.
+- The initial count scales the median of nearby family counts by the
+  dimension of the moment space for this domain. On the sphere that
+  dimension is (n+1)². Equal interval weights use quadratic growth.
+  When a series is empty the driver uses a related series or a parameter
+  count. Symmetric solvers select feasible orbits, and fixed grids use
+  their exact orders. Signed and exterior searches conservatively require
+  savings over the available positive rules.
+- Small free fits start from neighboring files and seeded starts. The
+  final search merges close pairs, tries low-mass and crowded nodes,
+  refits and tests a second deletion if necessary. Structured solvers
+  remove entire orbits or retry smaller counts. Boundary searches keep
+  the prescribed facet nodes. Formula grids stop at their smallest
+  admissible order. These searches do not prove global minimality.
+- The driver runs the family's `check.py` checks on the serialized proposal
+  before publishing it at `rules/<family>/<domain>/<id>.json`. A failed
+  search publishes nothing for that degree and returns a nonzero exit
+  status after the other jobs. Existing files are preserved. No command
+  stages, commits or pushes changes. Review the JSON and submit it in a
+  rules-only PR. CI still has to generate the interval proofs.

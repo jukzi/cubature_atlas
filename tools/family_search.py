@@ -1,0 +1,550 @@
+"""Plan missing degrees, search with atlas solvers and publish checked proposals."""
+import argparse
+from dataclasses import dataclass
+import json
+from math import ceil, comb
+import os
+from pathlib import Path
+import runpy
+import shlex
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+import build_atlas as atlas
+import family_checks
+from rule_io import load_rule, write_rule
+
+ROOT = Path(__file__).resolve().parents[1]
+RULES = ROOT / "rules"
+CODE = ROOT / "code"
+sys.path.append(str(CODE))
+PI = "minimal_pointcount_for_degree_n_PI"
+BASIC = ("triangle", "square", "tetra", "cube")
+SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
+ALL = SOLIDS + ("disk", "interval")
+BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
+SYMMETRIC = ("fully_symmetric", "minimal_fully_symmetric")
+FIXED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes")
+DOMAINS = {
+    **{f: BASIC for f in BOUNDARY},
+    **{f: SOLIDS for f in SYMMETRIC},
+    **{f: ("interval",) for f in FIXED},
+    "gauss_legendre": ("interval", "square", "triangle"),
+    "polyquad_wv": BASIC + ("pyramid",),
+    "equal_weights": ALL,
+    "theoretical_weights": ALL,
+    PI: ALL,
+    PI[:-2]+"PO": BASIC + ("pyramid",),
+    **{PI[:-2]+q: BASIC for q in ("NI", "NO")},
+}
+
+
+@dataclass(frozen=True)
+class Entry:
+    path: Path
+    degree: int
+    count: int
+    quality: str
+
+
+def catalog(folder, domain):
+    """Read counts from canonical names without loading large coordinate arrays."""
+    rows = []
+    for path in sorted((folder/domain).glob("CA-*.json")):
+        m = atlas.ID_RE.fullmatch(path.stem)
+        if m and m[1] == atlas.SYM[domain]:
+            rows.append(Entry(path, int(m[2]), int(m[3]), m[4]))
+    return rows
+
+
+def gaps(rows, degree=None, maximum=None):
+    """Take a finite snapshot so new files cannot extend a sweep indefinitely."""
+    have = {r.degree for r in rows}
+    if degree is not None:
+        return [] if degree in have else [degree]
+    last = max(have, default=0)
+    end = maximum or max(11, last+1+last%2)
+    return [n for n in range(1, end+1, 2) if n not in have]
+
+
+def size(dom, n):
+    """Independent moments through n, using the sphere relation x²+y²+z²=1."""
+    if dom == "sphere":
+        return (n+1)**2
+    return comb(n+atlas.DIM[dom], atlas.DIM[dom])
+
+
+def estimate(family, dom, n, rows):
+    """Scale nearby same-family counts by moment dimension, favoring like parity."""
+    if family == "gauss_legendre":
+        return ((n+1)//2)**atlas.DIM[dom]
+    if family == "gauss_lobatto":
+        return (n+3)//2
+    if family in FIXED:
+        return max(n, 2)
+    if family == PI and dom == "interval":
+        return n//2+1
+    lower = size(dom, n//2)
+    if not rows:
+        # A new signed or exterior family must improve the PI baseline.
+        if family.startswith("minimal_pointcount") and family != PI:
+            rows = catalog(RULES/PI, dom)
+        elif family in SYMMETRIC:
+            other = SYMMETRIC[1-SYMMETRIC.index(family)]
+            rows = catalog(RULES/other, dom)
+    if rows:
+        near = sorted(rows, key=lambda r: (abs(r.degree-n)+(r.degree-n)%2, r.count))[:5]
+        power = 2 if dom == "interval" and family == "equal_weights" else 1
+        ratios = [r.count/size(dom, r.degree)**power for r in near]
+        return max(lower, round(statistics.median(ratios)*size(dom, n)**power))
+    dof = atlas.DIM[dom] - int(dom == "sphere")
+    if family not in ("equal_weights", "theoretical_weights"):
+        dof += 1
+    return max(lower, ceil(size(dom, n)/dof))
+
+
+def deletion_starts(x, w):
+    """Try merging the closest pair, then dropping weak and crowded nodes."""
+    if len(w) < 2:
+        return
+    distances, neighbors = cKDTree(x).query(x, k=2)
+    i = int(distances[:,1].argmin())
+    j = neighbors[i,1]
+    mass = w[i]+w[j]
+    if abs(mass) > 1e-10*(abs(w[i])+abs(w[j])):
+        points = x.copy()
+        weights = w.copy()
+        points[i] = (w[i]*x[i]+w[j]*x[j])/mass
+        weights[i] = mass
+        yield np.delete(points, j, axis=0), np.delete(weights, j)
+    for k in dict.fromkeys([np.argmin(abs(w)), i, j, *np.argsort(abs(w)*distances[:,1])]):
+        yield np.delete(x, k, axis=0), np.delete(w, k)
+
+
+def resize(rule, count, rng):
+    """Retain high-mass nodes or split the heaviest, then let Newton refit."""
+    x = np.asarray(rule["nodes"], dtype=float)
+    w = np.asarray(rule["weights"], dtype=float)
+    if len(w) > count:
+        keep = np.argsort(abs(w))[-count:]
+        return x[keep], w[keep]
+    while len(w) < count:
+        i = np.argmax(abs(w))
+        delta = rng.normal(0, 0.02, x.shape[1])
+        w[i] *= 0.5
+        w = np.append(w, w[i])
+        x = np.vstack([x, x[i]+delta])
+        x[i] -= delta
+    return x, w
+
+
+def count_order(start, lower, upper, tries):
+    """Try both sides of the estimate, with smaller counts first on a tie."""
+    start = min(start, upper)
+    for delta in range(tries+1):
+        for count in dict.fromkeys([start-delta, start+delta]):
+            if lower <= count <= upper:
+                yield count
+
+
+class Search:
+    def __init__(self, folder, domain, degree, options, scratch):
+        self.folder = folder
+        self.family = folder.name
+        self.dom = domain
+        self.n = degree
+        self.args = options
+        self.tmp = scratch
+        self.meta = json.loads((folder/"family.json").read_text(encoding="utf8"))
+        self.check = runpy.run_path(str(folder/"check.py"))["check"]
+        self.rows = catalog(folder, domain)
+        self.start = estimate(self.family, domain, degree, self.rows)
+        self.lower = size(domain, degree//2)
+        self.upper = self.start + options.tries
+        self.quality = self.meta.get("quality") or "PI"
+        if self.quality != "PI":
+            # Never emit a dominated exterior or signed proposal.
+            classes = ("PI", "PO") if self.quality == "NO" else ("PI",)
+            for path in RULES.glob(f"*/{domain}/CA-*-{degree:02d}-*.json"):
+                m = atlas.ID_RE.fullmatch(path.stem)
+                if m and m[4] in classes:
+                    self.upper = min(self.upper, int(m[3])-1)
+        self.start = min(self.start, self.upper) if self.upper >= self.lower else self.start
+        self.best = None
+        self.count = None
+        self.calls = 0
+        self.last_success = False
+
+    def consider(self, path):
+        """Check the serialized candidate before it can become the incumbent."""
+        m = atlas.ID_RE.fullmatch(path.stem)
+        if not m or int(m[2]) != self.n or m[1] != atlas.SYM[self.dom]:
+            return
+        count = int(m[3])
+        if self.count is not None and count >= self.count:
+            return
+        if self.quality != "PI" and count > self.upper:
+            return
+        try:
+            family_checks.check_file(self.folder, path, self.check)
+        except (ValueError, KeyError, ArithmeticError, IndexError, TypeError) as error:
+            print(f"Rejected {path.name}: {error}", file=sys.stderr)
+            return
+        self.best = path
+        self.count = count
+        print(f"Accepted {path.name}", flush=True)
+
+    def fitted(self, x, w, method):
+        """Generate provenance for a fit performed by this driver."""
+        rid = f"CA-{atlas.SYM[self.dom]}-{self.n:02d}-{len(w)}-{self.quality}-{self.meta['tag']}"
+        script = f"rules/{self.family}/search.py"
+        command = ["python", script, "--domain", self.dom, "--degree", str(self.n),
+                   "--seed", str(self.args.seed), "--tries", str(self.args.tries)]
+        command.extend(["--timeout", str(self.args.timeout), "--author", self.args.author])
+        rule = dict(id=rid, family=self.family, domain=self.dom, degree=self.n,
+                    dimension=atlas.DIM[self.dom], points=len(w), quality=self.quality,
+                    nodes=x.tolist(), weights=w.tolist(), status="proposed", origin="found",
+                    author=self.args.author, method=method,
+                    reproduce=dict(script=script, seed=self.args.seed, command=shlex.join(command)))
+        if self.count is not None and len(w) >= self.count:
+            return
+        path = self.tmp/(rid+".json")
+        write_rule(path, rule)
+        self.consider(path)
+
+    def run(self, script, *args, output="--out", retag=False):
+        """Isolate legacy file writers, including Polyquad's secondary results."""
+        self.last_success = False
+        self.calls += 1
+        work = self.tmp/str(self.calls)
+        work.mkdir()
+        dest = work/"out"
+        dest.mkdir()
+        cmd = [sys.executable, str(CODE/script), *map(str, args), output, str(dest)]
+        try:
+            result = subprocess.run(cmd, cwd=work, timeout=self.args.timeout,
+                                    capture_output=True, text=True)
+            self.last_success = result.returncode == 0 or (
+                script == "minimal_sym_elim.py" and result.returncode == 1
+                and "No orbit removal reduced" in result.stdout
+            )
+            if result.returncode and not self.last_success:
+                print((result.stderr or result.stdout)[-400:], file=sys.stderr)
+        except subprocess.TimeoutExpired:
+            print(f"{script} timed out", file=sys.stderr)
+        if script == "disk_search.py":
+            for path in dest.glob("disk_*.json"):
+                disk = json.loads(path.read_text())
+                self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Cyclic disk orbit search.")
+        for path in sorted(work.rglob("CA-*.json")):
+            if retag:
+                rule = load_rule(path)
+                if rule["domain"] != self.dom or rule["degree"] != self.n:
+                    continue
+                x = np.asarray(rule["nodes"])
+                w = np.asarray(rule["weights"])
+                if atlas.quality(w.min(), atlas.margin(self.dom, x)) != self.quality:
+                    continue
+                self.fitted(x, w, f"Search with {script} and smaller node or orbit trials.")
+            elif self.family in FIXED or self.family == "polyquad_wv":
+                self.consider(path)
+            else:
+                # A solver command in a scratch directory is not a replay command.
+                r = load_rule(path)
+                if r["domain"] == self.dom and r["degree"] == self.n and r["family"] == self.family:
+                    self.fitted(np.asarray(r["nodes"]), np.asarray(r["weights"]), r["method"])
+
+    def formula(self):
+        """The next smaller permitted grid has insufficient exact degree."""
+        if self.family == "newton_cotes":
+            from newton_cotes import records
+            rule = next(records([max(1, self.n-1)]))
+            rule["reproduce"] = dict(script="rules/newton_cotes/search.py", seed=None,
+                                     command=f"python rules/newton_cotes/search.py --degree {self.n}")
+            path = self.tmp/(rule["id"]+".json")
+            write_rule(path, rule)
+            self.consider(path)
+        elif self.family == "gauss_legendre":
+            self.run("gauss_rules.py", "--domain", self.dom, "--orders", (self.n+1)//2)
+        else:
+            self.run("lobatto_clenshaw_curtis.py", "--family", self.family, "--nodes", self.start)
+        print(f"Smaller admissible grids cannot reach degree {self.n}.")
+
+    def fit(self, count, starts=()):
+        """Try the retained coordinates before seeded independent restarts."""
+        import gap_search
+        tag = self.meta["tag"] if self.family in ("equal_weights", "theoretical_weights") else "MPC"
+        result = gap_search.search(self.dom, self.n, tag, [count], self.args.seed+count,
+                                   len(starts)+self.args.tries, None, starts=starts, quality=self.quality)
+        if result is not None:
+            self.fitted(*result, "Neighboring atlas starts and projected Newton fits with normalized weights. "
+                        "Refit after closest-pair merging and low-mass deletions.")
+
+    def free_search(self):
+        from itertools import islice
+        rng = np.random.default_rng(self.args.seed)
+        near = sorted(self.rows, key=lambda r: (abs(r.degree-self.n), r.count))
+        if not near:
+            near = sorted(catalog(RULES/PI, self.dom), key=lambda r: abs(r.degree-self.n))
+        tag = self.meta["tag"]
+        d = self.dom
+        n = self.n
+        if d == "interval" and self.family == PI:
+            x, w = np.polynomial.legendre.leggauss(self.start)
+            self.fitted(x[:,None], w, "Gauss-Legendre, minimal by the polynomial dimension bound.")
+            return
+        dense = size(d, n)**2 + size(d, n)*self.start*(atlas.DIM[d]+1)
+        # Keep dense normal equations within a modest workspace per search.
+        small = dense <= 5_000_000 and n <= 24
+        for count in count_order(self.start, self.lower, self.upper, self.args.tries):
+            if self.quality.startswith("N") and small:
+                self.run("neg_weight_search.py", "--domain", d, "--degree", n, "--points", count,
+                         "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed, "--starts", self.args.tries, "--max-found", 1)
+            if self.count is None and small:
+                starts = [resize(load_rule(r.path), count, rng) for r in near[:2]]
+                try:
+                    self.fit(count, starts)
+                except np.linalg.LinAlgError:
+                    # High-degree monomials can lose rank before orthogonal bases do.
+                    small = False
+            if self.count is not None or not small:
+                break
+        if self.count is None:
+            self.specialist()
+        while self.count is not None and self.count > self.lower:
+            old = self.count
+            if small:
+                r = load_rule(self.best)
+                drops = deletion_starts(np.asarray(r["nodes"]), np.asarray(r["weights"]))
+                try:
+                    self.fit(old-1, list(islice(drops, max(3, self.args.tries))))
+                except np.linalg.LinAlgError:
+                    self.specialist(old-1)
+            else:
+                self.specialist(old-1)
+            if self.count == old:
+                # A failed single deletion need not exclude a smaller symmetric pair.
+                if small and old-2 >= self.lower and old > 2:
+                    x, w = next(deletion_starts(np.asarray(r["nodes"]), np.asarray(r["weights"])))
+                    pairs = list(islice(deletion_starts(x, w), self.args.tries))
+                    try:
+                        self.fit(old-2, pairs)
+                    except np.linalg.LinAlgError:
+                        self.specialist(old-2)
+                if self.count == old:
+                    break
+
+    def generic(self, count, symmetry):
+        shape = {"triangle": "simplex", "tetra": "simplex", "pyramid": "pyramid"}.get(self.dom, "cube")
+        self.run("cubature_generic.py", "--domain", shape, "--dim", atlas.DIM[self.dom],
+                 "--degree", self.n, "--points", count, "--symmetry", symmetry,
+                 "--seed", self.args.seed, retag=True)
+
+    def specialist(self, target=None):
+        """Use a structured solver when the dense fit stalls or becomes too large."""
+        n = self.n
+        d = self.dom
+        count = target or min(self.start, self.upper)
+        if self.quality.startswith("N"):
+            self.run("neg_weight_search.py", "--domain", d, "--degree", n, "--points", count,
+                     "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed, "--starts", self.args.tries, "--max-found", 1)
+        elif self.family == "theoretical_weights" and d not in ("sphere", "ball"):
+            if d in ("disk", "prism"):
+                self.run("gap_search.py", d, n, "TW", count, "--seed", self.args.seed)
+            else:
+                self.run("theoretical_weights.py", "--domain", d, "--degrees", n)
+        elif self.family in ("equal_weights", "theoretical_weights"):
+            if d in ("cube", "tetra"):
+                self.run("equal_weights_search3d.py", d, "--degree", n, "--start", count,
+                         "--max-points", target or self.upper)
+            elif d == "square":
+                self.run("equal_weights_square.py", "--degree", n, "--lattice", ceil(count**0.5))
+            elif d == "triangle":
+                self.run("equal_weights_triangle_sym.py", "--degree", n, "--m", ceil(count**0.5), "--reduce")
+            elif d in ("disk", "sphere"):
+                self.run(d+"_equal_search.py", n, count, retag=self.family == "theoretical_weights")
+            elif d == "interval":
+                self.run("equal_weights_search.py", d, "--degree", n, "--points", count,
+                         "--seed", self.args.seed, "--tries", self.args.tries)
+            else:
+                self.run("gap_search.py", d, n, "EQW", count, "--seed", self.args.seed,
+                         retag=self.family == "theoretical_weights")
+        elif d == "prism":
+            self.run("prism_search.py", n, count, "--attempts", self.args.tries, "--reduce")
+        elif d == "ball":
+            self.run("ball_central_search.py", "--degree", n, "--target", self.lower)
+        elif d == "sphere":
+            self.run("sphere_free_search.py", "--degree", n, "--fibonacci", count, output="--rule-dir")
+        elif d == "disk":
+            self.run("disk_search.py", "--degree", n, "--k", 2, "--max-nodes", target or self.upper)
+        else:
+            self.generic(count, "auto")
+
+    def symmetric(self):
+        """Remove full orbits, with lower-dimensional specializations on stalled fits."""
+        d = self.dom
+        n = self.n
+        if d == "prism":
+            triangles = catalog(RULES/"minimal_fully_symmetric", "triangle")
+            candidates = [r for r in triangles if r.degree >= n]
+            if candidates:
+                if n in (2, 3):
+                    candidates = [r for r in candidates if r.count >= 7] or candidates
+                order = (n+2)//2
+                start = min(candidates, key=lambda r: abs(order*r.count-self.start))
+                self.run("prism_full_reduce.py", start.path, "--degree", n, retag=True)
+            return
+        starts = catalog(RULES/"fully_symmetric", d)
+        starts += self.rows
+        if d == "sphere":
+            starts += catalog(RULES/"lebedev_laikov_1999", d)
+        eligible = [r for r in starts if r.degree >= n and r.quality == "PI"]
+        source = min(eligible, key=lambda r: (abs(r.count-self.start), r.degree), default=None)
+        if d == "sphere":
+            if source:
+                if n <= 11:
+                    large = next((r for r in starts if r.degree == 25 and
+                                  r.path.parent.parent.name == "fully_symmetric"), None)
+                    if large:
+                        self.run("low_degree_orbits.py", large.path, "--degree", n, retag=True)
+                self.run("sphere_orbit_search.py", "--degree", n, "--from-rule", source.path,
+                         output="--rule-dir", retag=True)
+            return
+        if d == "ball":
+            if source and source.path.parent.parent.name == "fully_symmetric":
+                self.run("low_degree_orbits.py", source.path, "--degree", n, retag=True)
+            if not self.best:
+                self.run("ball_symmetric_search.py", "--degree", n, "--targeted",
+                         "--start-points", self.start, retag=True)
+            return
+        if source is None or self.family == "fully_symmetric":
+            for count in count_order(self.start, self.lower, self.upper, self.args.tries):
+                self.generic(count, "full")
+                if self.best:
+                    break
+        start = self.best or (source.path if source else None)
+        if start is None:
+            return
+        if d == "pyramid":
+            self.run("pyramid_elim.py", start, "--degree", n, "--moves", "axis",
+                     "--seed", self.args.seed, retag=True)
+        else:
+            self.run("minimal_sym_elim.py", start, "--degree", n, "--moves", "all",
+                     "--tries", self.args.tries, "--seed", self.args.seed, retag=True)
+        if self.best is None and source and source.degree > n:
+            # At the smallest layout a larger start can free enough parameters
+            # to make a different orbit deletion feasible.
+            for other in sorted(eligible, key=lambda r: r.count):
+                if other.count <= source.count:
+                    continue
+                solver = "pyramid_elim.py" if d == "pyramid" else "minimal_sym_elim.py"
+                self.run(solver, other.path, "--degree", n, "--moves", "all",
+                         "--tries", self.args.tries, "--seed", self.args.seed, retag=True)
+                break
+        if self.best is None and source and source.degree == n and self.last_success:
+            # An irreducible SYM rule also meets MSYM after all attempted moves fail.
+            r = load_rule(start)
+            self.fitted(np.asarray(r["nodes"]), np.asarray(r["weights"]),
+                        f"No smaller full orbit fit from {start.stem} after deletion and specialization.")
+
+    def solve(self):
+        if self.upper < self.lower:
+            print("No admissible count within the point-saving limit.")
+        elif self.family in FIXED:
+            self.formula()
+        elif self.family in BOUNDARY:
+            mode = "recursive" if self.family == BOUNDARY[1] else "base"
+            self.run("sbp_collocated.py", self.dom, "--degree", self.n, "--family", mode,
+                     "--seed", self.args.seed, "--starts", self.args.tries, "--start-points", self.start, "--eliminate")
+        elif self.family in SYMMETRIC:
+            self.symmetric()
+        elif self.family == "polyquad_wv":
+            # Only upstream Polyquad can supply the required orbit provenance.
+            binary = shutil.which(os.environ.get("POLYQUAD_WV_BINARY", "polyquad"))
+            for count in count_order(self.start, self.lower, self.upper, self.args.tries):
+                self.run("generate_polyquad_wv.py", self.dom, self.n, count, "--seed", self.args.seed,
+                         "--binary", Path(binary).resolve())
+                if self.best:
+                    break
+            if self.best:
+                for count in range(self.count-1, max(self.lower-1, self.count-1-self.args.tries), -1):
+                    self.run("generate_polyquad_wv.py", self.dom, self.n, count, "--seed", self.args.seed,
+                         "--binary", Path(binary).resolve())
+        else:
+            self.free_search()
+        if self.count == self.lower:
+            print("No further deletion possible by the moment matrix rank bound.")
+        return self.best
+
+
+def publish(folder, domain, degree, path):
+    """Use a same-filesystem hard link so no concurrent writer can be overwritten."""
+    dest = folder/domain
+    dest.mkdir(exist_ok=True)
+    target = dest/path.name
+    if degree in {r.degree for r in catalog(folder, domain)}:
+        raise FileExistsError(f"Degree {degree} already present in {dest}")
+    with tempfile.TemporaryDirectory(dir=dest) as scratch:
+        ready = Path(scratch)/path.name
+        ready.write_bytes(path.read_bytes())
+        os.link(ready, target)
+    return target
+
+
+def positive(value):
+    count = int(value)
+    if count <= 0:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return count
+
+
+def main(folder, argv=None):
+    """Visit all selected domains in increasing degree order."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--domain", "--gebiet", choices=DOMAINS[folder.name],
+                        type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--degree", "--grad", type=positive)
+    group.add_argument("--max-degree", type=positive, help="inclusive upper limit for the odd-degree sweep")
+    parser.add_argument("--tries", type=positive, default=4, help="start and deletion search budget")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver")
+    parser.add_argument("--author", default="Cubature Atlas numerical search")
+    parser.add_argument("--dry-run", action="store_true", help="list missing degrees and estimates only")
+    options = parser.parse_args(argv)
+    if not 0 <= options.seed < 2**32:
+        parser.error("seed must be in [0, 2**32)")
+    if options.degree and options.degree%2 == 0 and folder.name in FIXED:
+        parser.error("these canonical grids have odd exact degree")
+    domains = [options.domain] if options.domain else DOMAINS[folder.name]
+    jobs = sorted((n, d) for d in domains for n in gaps(catalog(folder, d), options.degree, options.max_degree))
+    if not jobs:
+        print("No missing degrees in the selection.")
+        return 0
+    if folder.name == "polyquad_wv" and not options.dry_run:
+        if not shutil.which(os.environ.get("POLYQUAD_WV_BINARY", "polyquad")):
+            parser.error("Set POLYQUAD_WV_BINARY as described in rules/polyquad_wv/README.md")
+    failed = 0
+    for degree, domain in jobs:
+        try:
+            with tempfile.TemporaryDirectory(prefix="atlas-search-") as directory:
+                job = Search(folder, domain, degree, options, Path(directory))
+                print(f"{folder.name}/{domain} degree={degree} estimate={job.start}", flush=True)
+                if options.dry_run:
+                    continue
+                path = job.solve()
+                if path is None:
+                    print("No valid candidate found.", file=sys.stderr)
+                    failed += 1
+                else:
+                    print(publish(folder, domain, degree, path), flush=True)
+        except (ValueError, ArithmeticError, OSError, np.linalg.LinAlgError) as error:
+            print(f"{domain} {degree}: {error}", file=sys.stderr)
+            failed += 1
+    return int(failed != 0)
