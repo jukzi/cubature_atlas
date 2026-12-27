@@ -47,13 +47,24 @@ class BuildAtlasTests(unittest.TestCase):
                 "nodes": [[0.0, 0.0]], "weights": [4.0],
             }],
         }]
-        chunks, hashes = build_atlas.domain_pts(fams)
-        self.assertEqual(set(chunks.keys()), {"square~low"})
-        self.assertEqual(json.loads(chunks["square~low"]), {"CA-C2-01-1-PI-MPC": [[0.0, 0.0, 4.0]]})
-        self.assertEqual(len(hashes["square~low"]), 8)
-        fams[0]["rules"].append(dict(fams[0]["rules"][0], id="CA-C2-31-300-PI-MPC", degree=31, points=300))
-        high, _ = build_atlas.domain_pts(fams)
-        self.assertEqual(set(high), {"square~low", "square~test_pi"})
+        import gzip, tempfile, os
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["ATLAS_CACHE_DIR"] = tmp
+            try:
+                files = build_atlas.pts_files(fams)
+                self.assertEqual(set(files), {"square~low"})
+                digest, packed = files["square~low"]
+                self.assertEqual(json.loads(gzip.decompress(packed)), {"CA-C2-01-1-PI-MPC": [[0.0, 0.0, 4.0]]})
+                self.assertEqual(len(digest), 8)
+                self.assertEqual(build_atlas.pts_files(fams), files)          # second run comes from the cache
+                self.assertEqual(len(os.listdir(os.path.join(tmp, "blobs"))), 1)
+                fams[0]["rules"].append(dict(fams[0]["rules"][0], id="CA-C2-31-300-PI-MPC", degree=31, points=300))
+                high = build_atlas.pts_files(fams)
+                self.assertEqual(set(high), {"square~low", "square~test_pi"})
+                self.assertEqual(high["square~low"], files["square~low"])      # unchanged chunk keeps name and bytes
+            finally:
+                del os.environ["ATLAS_CACHE_DIR"]
+        hashes = {k: v[0] for k, v in high.items()}
         lazy = build_atlas.payload(fams, {}, {}, {}, "de", include_pts=False, pts_hashes=hashes)
         r_lazy = lazy["families"][0]["rules"]["square"][0]
         self.assertNotIn("pts", r_lazy)

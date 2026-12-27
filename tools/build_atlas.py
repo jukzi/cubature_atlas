@@ -17,6 +17,7 @@ import glob
 import gzip
 import hashlib
 import html
+import io
 import json
 import math
 import multiprocessing
@@ -827,20 +828,79 @@ def pts_file_name(key, digest):
     return "pts-%s-%s.%s.json.gz" % (dom, chunk, digest)
 
 
-def domain_pts(fams):
-    """Return per-chunk JSON strings ({rule_id: [[x, ..., w], ...]}, key 'domain~low' or 'domain~family') and
-    8-char SHA-256 hashes; the hash is part of the file name, so unchanged chunks keep their name and stay cached."""
+_BLOBS_USED = set()
+_CODE_VERSION = []
+
+
+def code_version():
+    """Hash of this file: any change of the build code invalidates the cached blobs (slower, never wrong)."""
+    if not _CODE_VERSION:
+        with open(os.path.abspath(__file__), "rb") as fh:
+            _CODE_VERSION.append(hashlib.sha256(fh.read()).hexdigest()[:12])
+    return _CODE_VERSION[0]
+
+
+def blob_dir():
+    return os.path.join(os.path.dirname(derived_cache_path()), "blobs")
+
+
+def input_key(*parts):
+    h = hashlib.sha256(code_version().encode())
+    for p in parts:
+        h.update(b"\0")
+        h.update(p if isinstance(p, bytes) else str(p).encode("utf8"))
+    return h.hexdigest()[:32]
+
+
+def cached_blob(key, make):
+    """Bytes produced by make(), cached on disk by an input key (hash of everything the bytes depend on)."""
+    path = os.path.join(blob_dir(), key)
+    _BLOBS_USED.add(key)
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
+        pass
+    data = make()
+    os.makedirs(blob_dir(), exist_ok=True)
+    with open(path + ".tmp", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".tmp", path)
+    return data
+
+
+def prune_blobs():
+    """Remove blobs no rule needs any more, so the cache does not grow."""
+    try:
+        for name in os.listdir(blob_dir()):
+            if name not in _BLOBS_USED and not name.endswith(".tmp"):
+                os.remove(os.path.join(blob_dir(), name))
+    except OSError:
+        pass
+
+
+def rule_sha(r):
+    return r.get("_sha") or hashlib.sha256(json.dumps([r["id"], r["nodes"], r["weights"]]).encode()).hexdigest()
+
+
+def pts_files(fams):
+    """Point chunks: {key ('domain~low' or 'domain~family'): (8-char hash, gzip bytes)}. The hash comes from the rule file
+    hashes of the chunk, so it is part of the file name without reading the nodes; unchanged chunks keep name and bytes."""
     by_key = {}
     for f in fams:
         for r in f["rules"]:
-            key = pts_chunk_key(r["domain"], f["id"], r["degree"])
-            by_key.setdefault(key, {})[r["id"]] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
-    chunks, hashes = {}, {}
+            by_key.setdefault(pts_chunk_key(r["domain"], f["id"], r["degree"]), []).append(r)
+    out = {}
     for key in sorted(by_key):
-        raw = json.dumps(by_key[key], ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-        chunks[key] = raw
-        hashes[key] = hashlib.sha256(raw.encode("utf8")).hexdigest()[:8]
-    return chunks, hashes
+        rules = sorted(by_key[key], key=lambda r: r["id"])
+        ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules])
+
+        def make(rules=rules):
+            raw = json.dumps({r["id"]: [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])] for r in rules},
+                             ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+            return gzip.compress(raw.encode("utf8"), compresslevel=6, mtime=0)
+        out[key] = (ck[:8], cached_blob(ck, make))
+    return out
 
 
 def family_text(f, key, lang):
@@ -1065,45 +1125,67 @@ def zip_family_name(fid):
     return "cubature_atlas_%s.zip" % fid
 
 
+def file_sha(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()[:16]
+
+
 def write_rule_zips(fams):
-    """One ZIP per family (all its rules) and one ZIP with the rules up to LOW_DEG of all families."""
+    """One ZIP per family (all its rules) and one ZIP with the rules up to LOW_DEG of all families.
+    ZIPs are cached by the content hashes of their members, so only changed families are packed again."""
     os.makedirs(os.path.join(SITE, "downloads"))
     files = []
 
     def pack(name, members):
-        path = os.path.join(SITE, "downloads", name)
-        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-            for arc, src in members:
-                z.write(src, arc)
-        files.append((name, os.path.getsize(path)))
+        key = input_key("zip", name, *["%s:%s" % (arc, sha) for arc, _, sha in members])
 
-    pack("cubature_atlas_degree_up_to_%d.zip" % LOW_DEG,
-         [(a, b) for f in fams for a, b in
-          [("rules/%s/family.json" % f["id"], os.path.join(RULES, f["id"], "family.json"))] +
-          [(rel(r["_path"]), r["_path"]) for r in f["rules"] if r["degree"] <= LOW_DEG]])
+        def make():
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                for arc, src, _ in members:
+                    z.write(src, arc)
+            return buf.getvalue()
+        data = cached_blob(key, make)
+        with open(os.path.join(SITE, "downloads", name), "wb") as fh:
+            fh.write(data)
+        files.append((name, len(data)))
+
+    def members(f, keep):
+        fj = os.path.join(RULES, f["id"], "family.json")
+        return [("rules/%s/family.json" % f["id"], fj, file_sha(fj))] + \
+               [(rel(r["_path"]), r["_path"], rule_sha(r)) for r in f["rules"] if keep(r)]
+    pack("cubature_atlas_degree_up_to_%d.zip" % LOW_DEG, [m for f in fams for m in members(f, lambda r: r["degree"] <= LOW_DEG)])
     for f in fams:
-        pack(zip_family_name(f["id"]),
-             [("rules/%s/family.json" % f["id"], os.path.join(RULES, f["id"], "family.json"))] +
-             [(rel(r["_path"]), r["_path"]) for r in f["rules"]])
+        pack(zip_family_name(f["id"]), members(f, lambda r: True))
     with open(os.path.join(SITE, "downloads", "index.html"), "w", encoding="utf8") as fh:
         fh.write(download_index("Cubature Atlas: rules (ZIP)", files))
 
 
-def write_data_downloads(full):
-    """atlas-degree-up-to-30.json.gz plus one JSON per family (same layout as the former atlas.json.gz)."""
+def write_data_downloads(fams, light):
+    """atlas-degree-up-to-30.json.gz plus one JSON per family (same layout as the former atlas.json.gz).
+    `light` is the payload without points; points are added from the rules only when a file is not cached."""
     files = []
+    by_id = {r["id"]: r for f in fams for r in f["rules"]}
+    meta = json.dumps([light["refs"], light["litcounts"]], sort_keys=True, ensure_ascii=False)
 
     def pack(name, fams_part):
-        raw = json.dumps({"families": fams_part, "refs": full["refs"], "litcounts": full["litcounts"]}, ensure_ascii=False).encode("utf8")
-        packed = gzip.compress(raw, compresslevel=6, mtime=0)
+        key = input_key("data", name, meta, json.dumps(fams_part, sort_keys=True, ensure_ascii=False),
+                        *[r["id"] + ":" + rule_sha(by_id[r["id"]]) for f in fams_part for rs in f["rules"].values() for r in rs])
+
+        def make():
+            full_part = [f | {"rules": {d: [e | {"pts": [list(p) + [w] for p, w in zip(by_id[e["id"]]["nodes"], by_id[e["id"]]["weights"])]} for e in rs]
+                                         for d, rs in f["rules"].items()}} for f in fams_part]
+            raw = json.dumps({"families": full_part, "refs": light["refs"], "litcounts": light["litcounts"]}, ensure_ascii=False).encode("utf8")
+            return gzip.compress(raw, compresslevel=6, mtime=0)
+        packed = cached_blob(key, make)
         with open(os.path.join(SITE, "data", name), "wb") as fh:
             fh.write(packed)
         files.append((name, len(packed)))
 
     def part(f, keep):
         return f | {"rules": {d: [r for r in rs if keep(r)] for d, rs in f["rules"].items()}}
-    pack("atlas-degree-up-to-%d.json.gz" % LOW_DEG, [part(f, lambda r: r["deg"] <= LOW_DEG) for f in full["families"]])
-    for f in full["families"]:
+    pack("atlas-degree-up-to-%d.json.gz" % LOW_DEG, [part(f, lambda r: r["deg"] <= LOW_DEG) for f in light["families"]])
+    for f in light["families"]:
         pack("atlas-%s.json.gz" % f["id"], [f])
     with open(os.path.join(SITE, "data", "index.html"), "w", encoding="utf8") as fh:
         fh.write(download_index("Cubature Atlas: data (JSON)", files))
@@ -1132,16 +1214,13 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
     precompute_derived(fams)
     print("Preparing point data...", flush=True)
     started = time.perf_counter()
-    pts_chunks, pts_hashes = domain_pts(fams)
-    print("Prepared point data in %.2fs" % (time.perf_counter() - started), flush=True)
+    pts = pts_files(fams)
+    pts_hashes = {k: v[0] for k, v in pts.items()}
     os.makedirs(os.path.join(SITE, "data"))
-    for key, raw in pts_chunks.items():
-        raw_bytes = raw.encode("utf8")
-        started = time.perf_counter()
-        packed = gzip.compress(raw_bytes, compresslevel=6, mtime=0)
-        with open(os.path.join(SITE, "data", pts_file_name(key, pts_hashes[key])), "wb") as fh:
+    for key, (digest, packed) in pts.items():
+        with open(os.path.join(SITE, "data", pts_file_name(key, digest)), "wb") as fh:
             fh.write(packed)
-        print("  %s points: %d -> %d bytes in %.2fs" % (key, len(raw_bytes), len(packed), time.perf_counter() - started), flush=True)
+    print("Prepared point data (%d files, %.1f MB) in %.2fs" % (len(pts), sum(len(v[1]) for v in pts.values()) / 1e6, time.perf_counter() - started), flush=True)
     for lang in LANGS:
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
@@ -1155,8 +1234,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
         if lang == "en" and not preview:
             print("Building atlas data downloads...", flush=True)
             started = time.perf_counter()
-            full = payload(fams, texts, docs, stale_doc, lang, include_pts=True, stored=stored)
-            write_data_downloads(full)
+            write_data_downloads(fams, payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored))
             print("Atlas data downloads in %.2fs" % (time.perf_counter() - started), flush=True)
     urls = [BASE_URL + LANG_DIRS[lang] for lang in LANGS]
     for lang in LANGS:
@@ -1179,6 +1257,8 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
     with open(os.path.join(SITE, ".nojekyll"), "w") as fh:
         fh.write("")
     write_404(fams)
+    if not preview:
+        prune_blobs()
     return len(urls)
 
 
