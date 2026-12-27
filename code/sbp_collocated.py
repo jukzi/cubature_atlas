@@ -935,7 +935,7 @@ def _vp_fit(prob, theta, jac=True):
     return res, w, jp, dw
 
 
-def _vp_solve(prob, theta0, max_iter=300):
+def _vp_solve(prob, theta0, max_iter=300, w_floor=0.0):
     """Levenberg-Marquardt on the interior coordinates only; the weights follow as the linear
     least-squares solution, negative weights are pushed back by a penalty. Returns theta with
     the weights set to sqrt(w) (for the usual _lm_solve polish) and the moment residual."""
@@ -947,7 +947,7 @@ def _vp_solve(prob, theta0, max_iter=300):
         out = _vp_fit(prob, th, jac)
         w = out[1]
         ref = abs(float(np.sum(prob.all_mults * w))) / prob.total_nodes + 1e-300
-        neg = np.minimum(w / ref, 0.0)
+        neg = np.minimum(w / ref - w_floor, 0.0)
         r = np.concatenate([out[0], neg])
         if not jac:
             return r
@@ -1603,10 +1603,121 @@ def _repo_triangle_face(face_degree, recursive):
     return None
 
 
+# ---------------------------------------------------------------- BCC lattice start (tetrahedron)
+
+TETRA_LATTICE = None  # --tetra-lattice: unknowns of the start = ratio * number of invariant moment equations
+WEIGHT_FLOOR = 0.0  # --weight-floor: variable projection pushes every weight above this fraction of the mean weight
+_TETRA_TANGENT = np.array([[1, 1, -1, -1], [1, -1, 1, -1], [1, -1, -1, 1]]) / 2.0
+
+
+def _tetra_lattice_reps(step, fixed_pts, drop=0.4):
+    """Sorted squared unit vectors (barycentric representatives) of the BCC lattice points of spacing step.
+
+    With u = sqrt(barycentric) the tetrahedron is the positive orthant of the unit 3-sphere. The lattice lives in
+    the tangent space at the centroid (exponential map); the three basis vectors are permuted and sign-changed by
+    the tetrahedral group, so the BCC lattice is invariant under the full symmetry group S4.
+    Points closer than 0.3 nearest-neighbour distances to the boundary or 0.4 to a fixed boundary node are dropped.
+    """
+    nn = step * math.sqrt(3.0) / 2.0
+    centre = np.ones(4) / 2.0
+    radius = int(1.9 / step) + 2
+    r = np.arange(-radius, radius + 1)
+    gi, gj, gk = np.meshgrid(r, r, r, indexing="ij")
+    base = np.stack([gi.ravel(), gj.ravel(), gk.ravel()], axis=1).astype(float)
+    reps = {}
+    for off in (0.0, 0.5):
+        v = (base + off) * step
+        nv = np.linalg.norm(v, axis=1)
+        keep = nv < math.pi / 2 * 1.3
+        v, nv = v[keep], nv[keep]
+        w = v @ _TETRA_TANGENT
+        safe = np.where(nv < 1e-12, 1.0, nv)[:, None]
+        pts = np.where(nv[:, None] < 1e-12, centre[None, :],
+                       np.cos(nv)[:, None] * centre[None, :] + np.sin(nv)[:, None] * w / safe)
+        for p in pts[pts.min(axis=1) >= 0.3 * nn]:
+            b = np.sort(p * p)[::-1]
+            reps.setdefault(tuple(np.round(b, 8)), b)
+    out = []
+    for b in reps.values():
+        img = np.sqrt(np.clip(_expand_simplex_orbit(b), 0, None))
+        if np.min(np.linalg.norm(img[:, None] - fixed_pts[None], axis=2)) > drop * nn:
+            out.append(b)
+    return out
+
+
+def _classify_tetra_orbit(b, tol=1e-7):
+    """Orbit kind and unconstrained parameters (see _simplex_orbit_rep_and_jac) of sorted barycentric coordinates b."""
+    groups = []
+    for x in b:
+        if groups and abs(groups[-1][0] - x) < tol:
+            groups[-1][1] += 1
+        else:
+            groups.append([x, 1])
+    counts = sorted(g[1] for g in groups)
+    if len(groups) == 1:
+        return "center", []
+    if counts == [1, 3]:
+        triple = [g[0] for g in groups if g[1] == 3][0]
+        single = [g[0] for g in groups if g[1] == 1][0]
+        return "sym4", [math.log(single / triple)]
+    if counts == [2, 2]:
+        return "sym6", [math.log(2 * groups[0][0] / (1 - 2 * groups[0][0]))]
+    if counts == [1, 1, 2]:
+        pair = [g[0] for g in groups if g[1] == 2][0]
+        other = [g[0] for g in groups if g[1] == 1]
+        return "sym12", [math.log(other[0] / pair), math.log(other[1] / pair)]
+    return "gen24", [math.log(b[1] / b[0]), math.log(b[2] / b[0]), math.log(b[3] / b[0])]
+
+
+def _tetra_lattice_problem(degree, fixed_orbits, ratio):
+    """BCC lattice start whose spacing is bisected so that the unknowns are ratio * (invariant moment equations)."""
+    m = SimplexInvariantBasis(3, degree).m
+    fixed_pts = np.vstack([np.sqrt(np.clip(_expand_simplex_orbit(r), 0, None)) for r, _ in fixed_orbits])
+    extra = {"center": 0, "sym4": 1, "sym6": 1, "sym12": 2, "gen24": 3}
+    lo, hi = 0.01, 1.0
+    for _ in range(14):
+        step = math.sqrt(lo * hi)
+        reps = _tetra_lattice_reps(step, fixed_pts)
+        params = len(fixed_orbits) + sum(1 + extra[_classify_tetra_orbit(b)[0]] for b in reps)
+        if params > ratio * m:
+            lo = step
+        else:
+            hi = step
+    reps = _tetra_lattice_reps(hi, fixed_pts)
+    kinds, coords = ["center"], [[]]
+    for b in reps:
+        kind, q = _classify_tetra_orbit(b)
+        if kind != "center":
+            kinds.append(kind)
+            coords.append(q)
+    prob = CollocatedProblem("tetra", degree, fixed_orbits, kinds)
+    theta = np.zeros(prob.n_params)
+    theta[:prob.n_orbits] = 1.0
+    for sl, q in zip(prob.coord_slices, coords):
+        if q:
+            theta[sl] = q
+    return prob, prob.nnls_init_weights(theta)
+
+
+def _solve_tetra_lattice(degree, fixed_orbits):
+    """One lattice start, variable projection with the weight floor, LM polish; the solution is not reduced."""
+    prob, theta0 = _tetra_lattice_problem(degree, fixed_orbits, TETRA_LATTICE)
+    theta, res = _vp_solve(prob, theta0, max_iter=500, w_floor=WEIGHT_FLOOR)
+    theta, res = _lm_solve(prob, theta, max_iter=800)
+    if res > 1e-12:
+        return None
+    nodes, weights = prob.expand_rule(theta)
+    if float(np.min(weights)) <= 0.0 or min_pair_distance(nodes) < MIN_PAIR_DIST or abs(boundary_margin("tetra", nodes)) > 1e-12:
+        return None
+    return {"nodes": nodes, "weights": weights, "free_kinds": prob.free_kinds}
+
+
 def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=16, max_structures=400):
     """Search minimal interior orbit structures with fixed boundary orbits for a verified PI rule."""
     if LATTICE_START and domain == "triangle":
         return _solve_lattice_start(domain, degree, fixed_orbits)
+    if TETRA_LATTICE and domain == "tetra":
+        return _solve_tetra_lattice(degree, fixed_orbits)
     if GREEDY_RATIO and domain == "tetra":
         return _solve_greedy_start(degree, fixed_orbits)
     if BIG_START_2D and domain in ("square", "triangle"):
@@ -1747,6 +1858,10 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
         cmd += " --big-start-2d"
     if GREEDY_RATIO:
         cmd += " --greedy-start %g" % GREEDY_RATIO
+    if TETRA_LATTICE:
+        cmd += " --tetra-lattice %g" % TETRA_LATTICE
+        if WEIGHT_FLOOR:
+            cmd += " --weight-floor %g" % WEIGHT_FLOOR
     if FAST_ELIMINATE:
         cmd += " --fast-eliminate"
     if LATTICE_START:
@@ -1865,7 +1980,7 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             face_bary = np.array([[1.0, 0.0, 0.0], [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]])
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
         else:
-            face_bary = _repo_triangle_face(face_degree, facet == "recursive") if GREEDY_RATIO else None
+            face_bary = _repo_triangle_face(face_degree, facet == "recursive") if (GREEDY_RATIO or TETRA_LATTICE) else None
             if face_bary is None:
                 face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
@@ -1911,6 +2026,8 @@ def parse_args(argv=None):
     parser.add_argument("--big-start-2d", action="store_true", help="square, triangle: one large targeted interior start (about 1.6 times the number of free unknowns), then remove orbits one by one (implies --targeted)")
     parser.add_argument("--greedy-start", type=float, default=None, metavar="RATIO", help="tetra: deterministic farthest-point interior start in angle space with RATIO times the moment equations as unknowns, faces from the stored triangle rules (no ladder), then orbit elimination")
     parser.add_argument("--lattice-only", action="store_true", help="triangle --lattice-start: keep the lattice solution without removing orbits")
+    parser.add_argument("--tetra-lattice", type=float, default=None, metavar="RATIO", help="tetra: BCC lattice in angle coordinates (Td invariant) with RATIO times the moment equations as unknowns as the deterministic start, faces from the stored triangle rules; no elimination")
+    parser.add_argument("--weight-floor", type=float, default=0.0, metavar="EPS", help="--tetra-lattice: variable projection keeps every weight above EPS times the mean weight")
     parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--lattice-start", type=float, nargs="?", const=1.0, default=0.0, metavar="FRAC", help="triangle: regular lattice in angle coordinates as the large interior start (full symmetry), then remove orbits (use with --fast-eliminate); cube: BCC lattice in angle coordinates with about FRAC times the tensor-product node count (implies --big-start and --fast-eliminate), then remove orbits one by one")
     parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
@@ -1925,7 +2042,10 @@ def main(argv=None):
     TARGETED_START = args.targeted
     ELIMINATE = args.eliminate
     global BIG_START, BIG_START_2D, FAST_ELIMINATE, BIG_START_2D_FACTOR, LATTICE_START, GREEDY_RATIO
+    global TETRA_LATTICE, WEIGHT_FLOOR
     GREEDY_RATIO = args.greedy_start
+    TETRA_LATTICE = args.tetra_lattice
+    WEIGHT_FLOOR = args.weight_floor
     BIG_START_2D_FACTOR = args.big_factor
     FAST_ELIMINATE = args.fast_eliminate
     cube_lattice = args.domain == "cube" and args.lattice_start > 0.0
