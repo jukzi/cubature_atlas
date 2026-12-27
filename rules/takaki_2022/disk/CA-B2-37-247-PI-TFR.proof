@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-37-247-PI-TFR",
+ "file": "rules/takaki_2022/disk/CA-B2-37-247-PI-TFR.json",
+ "domain": "disk",
+ "degree": 37,
+ "points": 247,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "d5a4f5257a6c9062",
+ "stored": {
+  "res_bound": 9.03594401937906e-13,
+  "res_ok": true,
+  "margin_exact": 0.0034704237181609754,
+  "minw_exact": 0.001511352937905,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.892515244976634e-15,
+  "mode": "c6",
+  "equations": 121,
+  "unknowns": 124,
+  "dist": 1.8875962602047903e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,25 @@
+{
+ "id": "CA-B2-53-495-PI-TFR",
+ "file": "rules/takaki_2022/disk/CA-B2-53-495-PI-TFR.json",
+ "domain": "disk",
+ "degree": 53,
+ "points": 495,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "c31a93542f4e926d",
+ "stored": {
+  "res_bound": 1.8979826027413006e-12,
+  "res_ok": true,
+  "margin_exact": 0.0006653570479590032,
+  "minw_exact": 0.000175322281776,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": false,
+  "mode": "d2",
+  "reason": "Krawczyk test failed (|R F| 1.2e-14, norm of the iteration matrix 5.53e-09)"
+ },
+ "seconds": 7.3,
+ "ok_stored": true,
+ "ok_exist": false
+}
