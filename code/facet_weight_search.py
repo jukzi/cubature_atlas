@@ -1,4 +1,4 @@
-"""Fit equal or theoretical weights on the prism and pyramid in collapsed angles."""
+"""Fit equal or theoretical weights on simplices, prisms and pyramids in collapsed angles."""
 import argparse
 from pathlib import Path
 import shlex
@@ -17,12 +17,18 @@ from rule_io import write_rule
 
 def evaluate(B, p, equal):
     X = duffy(B.name, (1-np.cos(p))/2)
-    x, y, z = X.T
     if equal:
         rho = np.ones(len(p))
+    elif B.name == "tetra":
+        rho = np.sqrt((1-X.sum(1))*X.prod(1))
+    elif B.name == "triangle":
+        x, y = X.T
+        rho = np.sqrt((1-(x+y))*x*y)
     elif B.name == "prism":
+        x, y, z = X.T
         rho = np.sqrt((1-(x+y))*x*y*(1-z*z))
     else:
+        x, y, z = X.T
         t = (1-z)**2
         rho = np.sqrt(z*(t-x*x)*(t-y*y))
     return X, rho, B(X)
@@ -39,8 +45,8 @@ def solve(B, p, equal):
         if err < 5e-14 or damping > 1e6:
             break
         # Each basis row and each unnormalised density depends on one node only.
-        J = np.empty((len(r), len(p), 3))
-        for axis in range(3):
+        J = np.empty((len(r), len(p), p.shape[1]))
+        for axis in range(p.shape[1]):
             q = p.astype(complex)
             q[:, axis] += 1e-25j
             _, g, V = evaluate(B, q, equal)
@@ -63,7 +69,7 @@ def solve(B, p, equal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("domain", choices=["pyramid", "prism"])
+    parser.add_argument("domain", choices=["pyramid", "prism", "triangle", "tetra"])
     parser.add_argument("degree", type=int)
     parser.add_argument("tag", choices=["TW", "EQW"])
     parser.add_argument("counts", type=int, nargs="+")
@@ -73,13 +79,16 @@ def main():
     if args.degree < 1 or min(args.counts) < 2:
         parser.error("positive degree and at least two points required")
     dom = args.domain
+    dim = 2 if dom == "triangle" else 3
     equal = args.tag == "EQW"
     B = Basis(dom, args.degree, check_ortho=False)
     rng = np.random.default_rng(args.seed)
     for count in args.counts:
-        u = rng.random((count, 3))
+        u = rng.random((count, dim))
         if equal:
-            if dom == "prism":
+            if dom == "tetra":
+                u[:, 2] = 1-u[:, 2]**(1/3)
+            if dom in ("prism", "triangle", "tetra"):
                 u[:, 1] = 1-u[:, 1]**0.5
             else:
                 u[:, 2] = 1-u[:, 2]**(1/3)
@@ -92,7 +101,7 @@ def main():
             continue
         rid = f"CA-{SYM[dom]}-{args.degree:02}-{count}-PI-{args.tag}"
         data = dict(id=rid, family="equal_weights" if equal else "theoretical_weights",
-                    domain=dom, dimension=3, degree=args.degree, points=count,
+                    domain=dom, dimension=dim, degree=args.degree, points=count,
                     quality="PI", origin="found", author="OpenAI Codex (AI-assisted)", status="proposed",
                     method="Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
                     reproduce=dict(script="code/facet_weight_search.py", seed=args.seed,

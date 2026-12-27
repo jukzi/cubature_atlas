@@ -5,7 +5,7 @@ The programs that produced the rules and checked them numerically, as published 
 | File | Purpose |
 |---|---|
 | `sphere_orbit_search.py` | `python code/sphere_orbit_search.py --degree 25 --from-rule LEBEDEV_29.json --rule-dir rules/fully_symmetric/sphere` searches octahedrally symmetric rules on the sphere (surface of the ball) by orbit elimination: orbit parameters of a Lebedev rule of higher order are the start, orbits of small weight are dropped while the Oh-invariant moment equations stay solvable with positive weights (Levenberg–Marquardt). Deterministic. |
-| `facet_weight_search.py` | `python code/facet_weight_search.py prism 9 TW 74 77 80 83 --seed 28 --out results` fits prescribed weights on the prism or pyramid in angle coordinates. Specify EQW or TW. |
+| `facet_weight_search.py` | `python code/facet_weight_search.py prism 9 TW 74 77 80 83 --seed 28 --out results` fits prescribed weights on the triangle, tetrahedron, prism or pyramid in angle coordinates. Specify EQW or TW. |
 | `disk_equal_search.py` | `python code/disk_equal_search.py 13 60 64 68 --out results` fits even point counts with cyclic symmetry on the disk using Zernike moments and equal weights. |
 | `gap_search.py` | `python code/gap_search.py ball 5 MPC 13 14 --central --out results` fits PI rules on balls, disks, spheres, prisms and pyramids. Use EQW for equal weights or TW for the prism density. Increasing counts stop at the first solution, decreasing counts try deleting nodes. |
 | `sphere_equal_search.py` | `python code/sphere_equal_search.py 9 46 48 50 --central --out results` fits spherical harmonics with fixed equal weights from a Fibonacci spiral. |

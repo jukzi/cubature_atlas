@@ -32,3 +32,7 @@ These are misses of sampled starts, not nonexistence results. Try other ranks, s
 | 6/22, 11/109, 12/135, 14/204, 15/236 | node deletion from the older, larger parents | no PI |
 | 6/22, 7/29, 8/42, 9/52, 10/72 | `pyramid_elim.py`, `--moves all`, about 75 short runs per degree with random parents and C4v, C4 or C2 | no PI |
 | Fully symmetric below 11/92, 12/120, 13/142, 14/175, 15/203, 16/254, 23/665, 24/756, 25/843, 26/942 | `pyramid_elim.py --group C4v --moves axis`, a few runs per degree | no PI |
+
+## Prescribed weights in collapsed angles
+
+- Degree 11, facet_weight_search.py found 151 nodes with theoretical weights after trying 136, 141 and 146. Check separation as well as residuals, since angles may represent nearly coincident nodes.
