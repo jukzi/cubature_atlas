@@ -9,7 +9,7 @@
  "symmetry": "c8",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "C8 spiral start, bounded least squares on Zernike moments with fixed equal weights.",
  "reproduce": {"script": "code/disk_equal_search.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/disk_equal_search.py 15 72 78 84 90 96 102 108 --out /tmp/deq"},
  "nodes": [

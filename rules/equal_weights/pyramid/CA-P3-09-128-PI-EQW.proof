@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-09-128-PI-EQW",
+ "file": "rules/equal_weights/pyramid/CA-P3-09-128-PI-EQW.json",
+ "domain": "pyramid",
+ "degree": 9,
+ "points": 128,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f35abbbd584457b0",
+ "stored": {
+  "res_bound": 6.866336471878531e-15,
+  "res_ok": true,
+  "margin_exact": 2.996132750482383e-05,
+  "minw_exact": 0.010416666666666666,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.5443937789615255e-16,
+  "kratio": 0.6666667671446815,
+  "mode": "full",
+  "equations": 220,
+  "unknowns": 512,
+  "dist": 9.014187629711967e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.44,
+ "ok_stored": true,
+ "ok_exist": true
+}

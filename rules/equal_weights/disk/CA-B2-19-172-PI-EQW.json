@@ -9,7 +9,7 @@
  "symmetry": "c4",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "C4 spiral start, bounded least squares on Zernike moments with fixed equal weights.",
  "reproduce": {"script": "code/disk_equal_search.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/disk_equal_search.py 19 136 148 160 172 184 196 208 --out /tmp/deq"},
  "nodes": [

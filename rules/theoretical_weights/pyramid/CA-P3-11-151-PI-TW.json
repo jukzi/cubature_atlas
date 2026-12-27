@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
  "reproduce": {"script": "code/facet_weight_search.py", "seed": 28, "command": "OPENBLAS_NUM_THREADS=1 python code/facet_weight_search.py pyramid 11 TW 136 141 146 151 156 --seed 28 --out /tmp/angle2"},
  "nodes": [
