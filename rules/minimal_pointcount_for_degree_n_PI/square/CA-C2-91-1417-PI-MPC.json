@@ -11,7 +11,7 @@
  "method": "Deterministic projected-gradient L2 minimisation using unchanged tools/minimize_l2.py with stock SVD projection (--dense-limit 1200), with exact published immutable input and no --allow-closer. Original historical search not rerun. Generic deterministic equilibrium-start solver (domain=cube, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage. Central symmetry integrates all odd-total-degree monomials, so the rule found for degree 90 has degree 91.",
  "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",
  "reproduce": {"script": "tools/minimize_l2.py", "seed": null, "command": "python code/cubature_generic.py --dim 2 --degree 90 --domain cube --symmetry chiral --start-rounds 1 --weights joint && mkdir -p l2-candidate && git show 7c13ba778f661da8caf404592ac136e406aa6051:rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-91-1417-PI-MPC.json > l2-candidate/CA-C2-91-1417-PI-MPC.json && printf '%s  %s\\n' '94e13912a17e2322200244349dc5544d6ff507915a4f7bb8eed6e39517211906' 'l2-candidate/CA-C2-91-1417-PI-MPC.json' | sha256sum -c - && OPENBLAS_NUM_THREADS=1 python tools/minimize_l2.py l2-candidate/CA-C2-91-1417-PI-MPC.json --write --dense-limit 1200 --max-iter 128 --time-limit 240 --verbose"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.0059947722698134144],
   [-0.06364533245304184, 0.0431008247022168, 0.005799812076190267],

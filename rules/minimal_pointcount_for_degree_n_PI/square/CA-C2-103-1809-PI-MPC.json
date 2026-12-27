@@ -11,7 +11,7 @@
  "method": "Deterministic projected-gradient L2 minimisation using unchanged tools/minimize_l2.py with stock SVD projection (--dense-limit 1500), with exact published immutable input and no --allow-closer. Original historical search not rerun. C4 Jacobian-nullspace weight continuation orbit removal from CA-C2-103-1813-PI-MPC (1813 -> 1809, code/square_c4_elim.py)",
  "author": "OpenAI Codex (AI-assisted)",
  "reproduce": {"script": "tools/minimize_l2.py", "seed": 0, "command": "git checkout 6e276642b3ea012ea28f567fb847f2ff712c84fe -- rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-103-1813-PI-MPC.json && OPENBLAS_NUM_THREADS=1 python code/square_c4_elim.py rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-103-1813-PI-MPC.json rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-103-1809-PI-MPC.json --max-steps 1 --trials 100 --lm-iter 300 --time-limit 10000 && mkdir -p l2-candidate && git show 0444850a295ccc5c301d8d9faa732ff3195c8be4:rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-103-1809-PI-MPC.json > l2-candidate/CA-C2-103-1809-PI-MPC.json && printf '%s  %s\\n' '74dbc84be1cbf915948890ec833d739d854b106151b1f3777b65dd76e45792c1' 'l2-candidate/CA-C2-103-1809-PI-MPC.json' | sha256sum -c - && OPENBLAS_NUM_THREADS=1 python tools/minimize_l2.py l2-candidate/CA-C2-103-1809-PI-MPC.json --write --dense-limit 1500 --max-iter 85 --time-limit 240 --verbose"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.9455198046219473e-15,
  "nodes": [
   [0.998725612914104, 0.9710798552132641, 5.965739414188226e-05],

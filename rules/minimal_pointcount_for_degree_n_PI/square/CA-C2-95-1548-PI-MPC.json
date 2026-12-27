@@ -11,7 +11,7 @@
  "method": "Deterministic projected-gradient L2 minimisation using unchanged tools/minimize_l2.py with stock SVD projection (--dense-limit 1400), with exact published immutable input and no --allow-closer. Original historical search not rerun. Deterministic C4-symmetric rotated Chebyshev equilibrium lattice start (angle 49.398705354995535 deg, boundary offset 0.52500000000000002 * 2*pi/n, equilibrium weights) solved directly with geodesic-accelerated Marquardt-scaled Levenberg-Marquardt (no randomness)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "tools/minimize_l2.py", "seed": 0, "command": "python code/square_cheb_c4.py --degree 95 --nodes 1548 --angle 49.398705354995535 --r0 0.52500000000000002 --steps 450 --win 30 --geo-tau 0 --out rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-95-1548-PI-MPC.json && mkdir -p l2-candidate && git show fd8c1b44e445e3ff131f1970d08cc03784f19f2f:rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-95-1548-PI-MPC.json > l2-candidate/CA-C2-95-1548-PI-MPC.json && printf '%s  %s\\n' 'f318329f7c8cf5f85d5f68fc36897f3df5b5dc8093bf469679a0ce497442fbec' 'l2-candidate/CA-C2-95-1548-PI-MPC.json' | sha256sum -c - && OPENBLAS_NUM_THREADS=1 python tools/minimize_l2.py l2-candidate/CA-C2-95-1548-PI-MPC.json --write --dense-limit 1400 --max-iter 128 --time-limit 240 --verbose"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 5.768063977840132e-15,
  "nodes": [
   [-0.0006295866784090724, 0.05879377555892595, 0.006902038096816587],
