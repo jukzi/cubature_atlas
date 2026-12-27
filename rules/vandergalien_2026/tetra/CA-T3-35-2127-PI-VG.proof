@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-35-2127-PI-VG",
+ "file": "rules/vandergalien_2026/tetra/CA-T3-35-2127-PI-VG.json",
+ "domain": "tetra",
+ "degree": 35,
+ "points": 2127,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "9985a4c4ded7a347",
+ "stored": {
+  "res_bound": 1.4730123633976615e-14,
+  "res_ok": true,
+  "margin_exact": 1.199999918538e-05,
+  "minw_exact": 8.476835176585109e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9775406278228748e-16,
+  "kratio": 0.6666666687364562,
+  "mode": "sym24",
+  "equations": 579,
+  "unknowns": 584,
+  "dist": 3.2959317879550906e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 7.75,
+ "ok_stored": true,
+ "ok_exist": true
+}
