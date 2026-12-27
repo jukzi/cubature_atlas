@@ -1,0 +1,20 @@
+{
+ "id": "CA-W3-02-4-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "method": "Bounded least squares from a Halton start in the prism (attempt 0).",
+ "author": "Claude (AI-assisted)",
+ "reproduce": {"script": "code/prism_search.py", "seed": null, "command": "python code/prism_search.py 2 4 --attempts 3 --out results"},
+ "nodes": [
+  [0.40714907888472945, 0.22009318012791224, -0.8645088449399714, 0.287352755111294],
+  [0.06522058180535507, 0.9070131661810824, -0.06231516419298866, 0.14400879329281008],
+  [0.6710256490350174, 0.23320716735908287, 0.5100363827260961, 0.25339552336161864],
+  [0.11708649951826247, 0.2549698047328558, 0.4065182194389314, 0.31524292823427646]
+ ]
+}
