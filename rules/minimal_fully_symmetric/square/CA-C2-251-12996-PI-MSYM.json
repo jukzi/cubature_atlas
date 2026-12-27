@@ -11,7 +11,7 @@
  "method": "Exact copy of rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-251-12996-PI-MPC.json; nodes and weights unchanged. Angle lattice start (folded even angle lattice, 57 angles per axis, no removal), full D4 symmetry, free orbit weights; Levenberg-Marquardt in dual form step J^T(JJ^T+lambda I)^-1 r over orbit angles and log weights (code/square_d4_freeweights.py)",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/square_d4_freeweights.py", "seed": null, "command": "python code/square_d4_freeweights.py --degree 251 --half 57 --out DIR"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.9e-14,
  "nodes": [
   [-0.9983811944129394, 0.9999063057123486, 6.487440713405595e-07],
