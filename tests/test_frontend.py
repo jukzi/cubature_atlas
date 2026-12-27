@@ -16,6 +16,90 @@ import build_atlas
 class FrontendTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_lazy_point_chunks_versioned_stable_paths_and_retry(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), zlib=require('zlib');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const key='tetra~low', version='0123456789abcdef0123456789abcdef';
+const PTS_HASH={[key]:'pts-tetra-low.json.gz?v='+version};
+var PTS_BASE, PTS_ST, PTS_STALE, PTS_CH, PTS_NEED, PTS_ID, VIEWC, exErrCache, exErrExactCache;
+var ATLAS, DATA, OUTR, LIT, st={dom:'tetra'}, calls, queue, reloads;
+const rid='CA-T3-01-1-PI-MPC', map={[rid]:[[.25,.25,.25,1/6]]};
+const location={reload(){reloads++;}};
+function viewer(){ensurePts(st.dom);}
+function exChart(){ensurePts(st.dom);}
+function renderComparison(){ensurePts(st.dom);ensureRule(ATLAS.families[0].rules.tetra[0]);}
+function fetch(url,options){
+  calls.push([url,options.cache]);
+  const response=queue.shift();
+  if(response instanceof Error)return Promise.reject(response);
+  assert.ok(response,'unexpected request');
+  return Promise.resolve(response);
+}
+function decoded(v,points=map){
+  return new Response(JSON.stringify({version:v,points}),{headers:{'content-encoding':'gzip'}});
+}
+function raw(v,points=map){
+  return new Response(zlib.gzipSync(JSON.stringify({version:v,points})));
+}
+eval(read('function hydratePts(dom,map)', '/* true when everything the current figures draw'));
+function reset(base,baseUri){
+  PTS_BASE=new URL(base,baseUri).href;PTS_ST={tetra:'idle'};PTS_STALE={};PTS_CH={};PTS_NEED={};
+  PTS_ID={[rid]:key}; VIEWC={};exErrCache={};exErrExactCache={};calls=[];queue=[];reloads=0;
+  ATLAS={families:[{rules:{tetra:[{id:rid}]}}]};
+  DATA={tetra:{1:{id:rid}}}; OUTR={tetra:{1:{id:rid}}}; LIT={tetra:[{id:rid}]};
+}
+function assertHydrated(){
+  for(const r of [ATLAS.families[0].rules.tetra[0],DATA.tetra[1],OUTR.tetra[1],LIT.tetra[0]])
+    assert.deepStrictEqual(r.pts,map[rid]);
+}
+function assertUnhydrated(){
+  for(const r of [ATLAS.families[0].rules.tetra[0],DATA.tetra[1],OUTR.tetra[1],LIT.tetra[0]])
+    assert.strictEqual(r.pts,undefined);
+}
+(async()=>{
+  for(const [base,uri,prefix] of [
+    ['data/','https://example.test/cubature_atlas/','https://example.test/cubature_atlas/data/'],
+    ['../data/','https://example.test/cubature_atlas/de/','https://example.test/cubature_atlas/data/'],
+    ['data/','https://example.test/cubature_atlas/pr-preview/pr-12/','https://example.test/cubature_atlas/pr-preview/pr-12/data/'],
+    ['../data/','https://example.test/cubature_atlas/pr-preview/pr-12/zh/','https://example.test/cubature_atlas/pr-preview/pr-12/data/']
+  ]){
+    reset(base,uri); queue=[raw(version)];
+    await ensureChunk(key);assertHydrated();
+    assert.deepStrictEqual(calls,[[prefix+PTS_HASH[key],'default']]);assert.equal(PTS_CH[key],'ready');
+  }
+  reset('data/','https://example.test/cubature_atlas/');
+  queue=[decoded('other'),decoded(version)];
+  await ensureChunk(key);assertHydrated();assert.equal(PTS_CH[key],'ready');
+  assert.deepStrictEqual(calls.map(c=>c[1]),['default','reload']);assert.equal(reloads,0);
+
+  reset('data/','https://example.test/cubature_atlas/');
+  queue=[decoded('other'),decoded('other')];
+  await ensureChunk(key);assertUnhydrated();
+  assert.equal(PTS_ST.tetra,'err');assert.equal(PTS_CH[key],'err');assert.equal(PTS_STALE.tetra,true);
+  viewer();exChart();renderComparison();assert.equal(calls.length,2);assert.equal(reloads,0);
+  retryPts('tetra');assert.equal(reloads,1);assert.equal(calls.length,2);assertUnhydrated();
+
+  reset('data/','https://example.test/cubature_atlas/');
+  queue=[new Response('',{status:404}),new Response('',{status:410})];
+  await ensureChunk(key);assertUnhydrated();assert.equal(PTS_STALE.tetra,true);retryPts('tetra');assert.equal(reloads,1);
+
+  reset('data/','https://example.test/cubature_atlas/');
+  queue=[new Error('offline'),new Response('',{status:503})];
+  await ensureChunk(key);assertUnhydrated();assert.equal(PTS_ST.tetra,'err');assert.equal(PTS_STALE.tetra,undefined);
+  viewer();exChart();renderComparison();assert.equal(calls.length,2);
+  queue=[decoded(version)];retryPts('tetra');
+  for(let i=0;i<20&&PTS_CH[key]!=='ready';i++)await new Promise(resolve=>setTimeout(resolve,5));
+  assertHydrated();assert.equal(reloads,0);assert.equal(calls.length,3);
+  assert.ok(html.includes("$('#cmp-retry').onclick=function(){retryPts(st.dom)"));
+  assert.ok(html.includes("if(PTS_ST[st.dom]==='err'){retryPts(st.dom);viewer()"));
+  assert.ok(html.includes("msg.onclick=function(){retryPts(dom)"));
+})().catch(err=>{console.error(err);process.exitCode=1;});
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_chart_hover_symbols_match_plot(self):
         script = r"""
 const fs=require('fs'), assert=require('assert');

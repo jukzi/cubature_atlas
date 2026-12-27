@@ -1009,9 +1009,9 @@ var MAXN=ATLAS.maxn,STORED=ATLAS.stored,GL=ATLAS.gl,PIRAW={},PORAW={},DATA={},CE
 var PTS_BASE=ATLAS.links&&ATLAS.links.ptsBase?new URL(ATLAS.links.ptsBase,document.baseURI).href:null;
 /* Point data is loaded in chunks: 'domain~low' holds all families up to degree PTS_LOW, every higher degree has one chunk per family
    (tools/build_atlas.py, pts_chunk_key). Only the chunks of the shown rules are fetched; charts that need many rules
-   (the error charts of the Examples tab) fetch the chunks of the selected source only. File names carry a content hash. */
+   (the error charts of the Examples tab) fetch the chunks of the selected source only. Stable file names have versioned cache URLs and payloads. */
 function ptsKey(dom,fam,deg){return dom+'~'+(deg<=PTS_LOW?'low':fam);}
-var PTS_HASH=ATLAS.ptsHash||{},PTS_ST={},PTS_CH={},PTS_ID={},PTS_LOW=ATLAS.ptsLow||30,PTS_NEED={};
+var PTS_HASH=ATLAS.ptsHash||{},PTS_ST={},PTS_STALE={},PTS_CH={},PTS_ID={},PTS_LOW=ATLAS.ptsLow||30,PTS_NEED={};
 /* Data loader: every rule comes from rules/<family>/<domain>/<id>.json (see tools/build_atlas.py).
    role pi -> column PI (DATA, CERT), role po -> column PO (OUT, OUTR), role literature -> column Lit (LIT),
    role own -> a family of its own: button in the viewer, column in the table, series in the charts. */
@@ -1068,18 +1068,34 @@ function ensureChunk(key){
   var dom=key.split('~')[0];
   if(!PTS_BASE||PTS_ST[dom]==='ready'||!PTS_HASH[key]||PTS_CH[key])return;
   PTS_CH[key]='loading';
-  function compressed(){return fetch(PTS_BASE+PTS_HASH[key]).then(function(res){
-    if(!res.ok)throw new Error(res.status);
+  var url=new URL(PTS_HASH[key],PTS_BASE),version=url.searchParams.get('v'),stale=false;
+  function compressed(cache){return fetch(url.href,{cache:cache}).then(function(res){
+    if(!res.ok){
+      if(res.status===404||res.status===410)stale=true;
+      throw new Error(res.status);
+    }
     // Fetch transparently decodes HTTP Content-Encoding before exposing the body.
     if((res.headers.get('content-encoding')||'').toLowerCase().includes('gzip'))return res.json();
     return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json();
+  }).then(function(data){
+    // A stable path can return a newer deployment than this open page. Never
+    // attach its nodes to metadata from another version.
+    if(!version||!data||data.version!==version||!data.points||typeof data.points!=='object'||Array.isArray(data.points)){
+      stale=true;throw new Error('point data version mismatch');
+    }
+    return data.points;
   });}
-  compressed()
+  return compressed('default').catch(function(){return compressed('reload');})
     .then(function(map){PTS_CH[key]='ready';hydratePts(dom,map);if(st.dom===dom){viewer();exChart();renderComparison();}})
-    .catch(function(){PTS_CH[key]='err';PTS_ST[dom]='err';if(st.dom===dom){viewer();exChart();renderComparison();}});}
-function ensurePts(dom){
-  if(PTS_ST[dom]==='err'){Object.keys(PTS_CH).forEach(function(k){if(PTS_CH[k]==='err'&&k.split('~')[0]===dom)delete PTS_CH[k];});PTS_ST[dom]='idle';}
-  ensureChunk(dom+'~low');}
+    .catch(function(){PTS_CH[key]='err';PTS_ST[dom]='err';if(stale)PTS_STALE[dom]=true;PTS_NEED={};
+      if(st.dom===dom){viewer();exChart();renderComparison();}});}
+function ensurePts(dom){ensureChunk(dom+'~low');}
+function retryPts(dom){
+  // Only an explicit user action clears a failed chunk. Automatic renders
+  // otherwise loop forever; an old page needs a reload, not new-version nodes.
+  if(PTS_STALE[dom]){location.reload();return;}
+  if(PTS_ST[dom]==='err'){Object.keys(PTS_CH).forEach(function(k){if(PTS_CH[k]==='err'&&k.split('~')[0]===dom)delete PTS_CH[k];});PTS_ST[dom]='idle';PTS_NEED={};}
+  ensurePts(dom);}
 function ensureRule(r){if(r&&r.id&&!r.pts&&PTS_ID[r.id])ensureChunk(PTS_ID[r.id]);}
 /* true when everything the current figures draw is loaded; requests what is missing (the rules of the selected source in the Examples tab) */
 function ptsReady(dom){
@@ -2960,7 +2976,7 @@ function renderComparisonControls(list,pair){
   });
 }
 $('#cmp-angle').oninput=function(){comparisonRotation=rotYP(+this.value*Math.PI/180,.45);drawComparison();};
-$('#cmp-retry').onclick=function(){ensurePts(st.dom);renderComparison();};
+$('#cmp-retry').onclick=function(){retryPts(st.dom);renderComparison();};
 // Group keys describe a symmetry up to orientation. Test whether some
 // domain symmetry Q carries every requested generator into the rule group.
 function comparisonSymmetry(dom,actual,key){
@@ -4782,7 +4798,7 @@ cv.addEventListener('pointerup',function(e){
   if(drag&&drag.id===e.pointerId){wasTap=!drag.moved;drag=null;}
   if(tap&&tap.id===e.pointerId){wasTap=!tap.moved;tap=null;}
   if(wasTap&&!cv.__pinch){
-    if(PTS_ST[st.dom]==='err'){ensurePts(st.dom);viewer();exChart();return;}
+    if(PTS_ST[st.dom]==='err'){retryPts(st.dom);viewer();exChart();return;}
     var hit=hitNode(cv,e,e.pointerType==='touch');
     if(hit>=0){if(hov.pin&&hov.canvas===cv&&hov.i===hit)clearHover();else{hov.canvas=cv;hov.i=hit;hov.pin=true;updateHistSelection();}}
     else if(hov.pin)clearHover();
@@ -5203,7 +5219,7 @@ function cutAt(pts,xmax){
   var k=pts.filter(function(o){return o.N<=xmax;});
   if(k.length&&k.length<pts.length){var a=k[k.length-1],b=pts[k.length],f=(xmax-a.N)/(b.N-a.N);k.push({N:xmax,l:a.l+f*(b.l-a.l),cut:true});}
   return k;}
-function svgMsg(svg,W,H,dom){var msg=el('text',{x:W/2,y:H/2,'text-anchor':'middle',style:'fill:var(--muted);font-size:13px'+(PTS_ST[dom]==='err'?';cursor:pointer':'')},svg);msg.textContent=t(PTS_ST[dom]==='err'?'loadPtsErr':'loadingPts');if(PTS_ST[dom]==='err')msg.onclick=function(){ensurePts(dom);viewer();exChart();};}
+function svgMsg(svg,W,H,dom){var msg=el('text',{x:W/2,y:H/2,'text-anchor':'middle',style:'fill:var(--muted);font-size:13px'+(PTS_ST[dom]==='err'?';cursor:pointer':'')},svg);msg.textContent=t(PTS_ST[dom]==='err'?'loadPtsErr':'loadingPts');if(PTS_ST[dom]==='err')msg.onclick=function(){retryPts(dom);viewer();exChart();};}
 function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#exchartN'),box=$('#fbE'),tip=$('#ctipE');svg.innerHTML='';if(tip)tip.style.display='none';var dom=st.dom,dim=DOM[dom].dim,sz=chartSize(svg,box,900,380),W=sz[0],H=sz[1],m={l:62,r:20,t:14,b:44},pw=W-m.l-m.r,ph=H-m.t-m.b,FLOOR=-16;
   if(!ptsReady(dom)){svgMsg(svg,W,H,dom);return;}
   var res=exErrors(),ev=Math.abs(res.ex.val)||1,f=fdef(dom,st.fn);

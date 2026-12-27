@@ -908,9 +908,14 @@ def pts_chunk_key(dom, fam_id, deg):
     return "%s~%s" % (dom, "low" if deg <= LOW_DEG else fam_id)
 
 
-def pts_file_name(key, digest):
+def pts_file_name(key):
     dom, chunk = key.split("~", 1)
-    return "pts-%s-%s.%s.json.gz" % (dom, chunk, digest)
+    return "pts-%s-%s.json.gz" % (dom, chunk)
+
+
+def pts_file_url(key, digest):
+    """Stable deployment path with a version-specific browser cache key."""
+    return "%s?v=%s" % (pts_file_name(key), digest)
 
 
 _BLOBS_USED = set()
@@ -969,8 +974,9 @@ def rule_sha(r):
 
 
 def pts_files(fams):
-    """Point chunks: {key ('domain~low' or 'domain~family'): (8-char hash, gzip bytes)}. The hash comes from the rule file
-    hashes of the chunk, so it is part of the file name without reading the nodes; unchanged chunks keep name and bytes."""
+    """Point chunks: {key ('domain~low' or 'domain~family'): (version, gzip bytes)}.
+    The input hash versions the cache URL and the payload, so old pages can detect a
+    deployment change without relying on historical content-hashed filenames."""
     by_key = {}
     for f in fams:
         for r in f["rules"]:
@@ -980,12 +986,21 @@ def pts_files(fams):
         rules = sorted(by_key[key], key=lambda r: r["id"])
         ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules])
 
-        def make(rules=rules):
-            raw = json.dumps({r["id"]: [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])] for r in rules},
-                             ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        def make(rules=rules, version=ck):
+            points = {r["id"]: [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])] for r in rules}
+            raw = json.dumps({"version": version, "points": points}, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
             return gzip.compress(raw.encode("utf8"), compresslevel=6, mtime=0)
-        out[key] = (ck[:8], cached_blob(ck, make))
+        out[key] = (ck, cached_blob(ck, make))
     return out
+
+
+def write_pts_files(pts):
+    """Write one deployed file per stable chunk path; queries are only URLs."""
+    directory = os.path.join(SITE, "data")
+    os.makedirs(directory, exist_ok=True)
+    for key, (_, packed) in pts.items():
+        with open(os.path.join(directory, pts_file_name(key)), "wb") as fh:
+            fh.write(packed)
 
 
 def family_text(f, key, lang):
@@ -1108,7 +1123,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
     }
     if not include_pts:
         links["ptsBase"] = pre + "data/"
-        res["ptsHash"] = {k: pts_file_name(k, h) for k, h in (pts_hashes or {}).items()}
+        res["ptsHash"] = {k: pts_file_url(k, h) for k, h in (pts_hashes or {}).items()}
         res["ptsLow"] = LOW_DEG
     return res
 
@@ -1301,10 +1316,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
     started = time.perf_counter()
     pts = pts_files(fams)
     pts_hashes = {k: v[0] for k, v in pts.items()}
-    os.makedirs(os.path.join(SITE, "data"))
-    for key, (digest, packed) in pts.items():
-        with open(os.path.join(SITE, "data", pts_file_name(key, digest)), "wb") as fh:
-            fh.write(packed)
+    write_pts_files(pts)
     print("Prepared point data (%d files, %.1f MB) in %.2fs" % (len(pts), sum(len(v[1]) for v in pts.values()) / 1e6, time.perf_counter() - started), flush=True)
     for lang in LANGS:
         started = time.perf_counter()
