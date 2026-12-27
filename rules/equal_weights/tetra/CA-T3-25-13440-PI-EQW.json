@@ -9,7 +9,7 @@
  "symmetry": "d2",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "numerical",
+ "status": "proven",
  "method": "null-space repulsion of close nodes from a rule of this family, equal weights, Levenberg-Marquardt on the orthonormal moment equations, equal weights, deterministic Halton start, N raised until convergence",
  "reproduce": {"script": "code/equal_weights_spread3d.py", "seed": 0, "command": "python code/equal_weights_spread3d.py tetra CA-T3-25-13440-PI-EQW.json"},
  "nodes": [

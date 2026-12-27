@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-25-13440-PI-EQW",
+ "file": "rules/equal_weights/tetra/CA-T3-25-13440-PI-EQW.json",
+ "domain": "tetra",
+ "degree": 25,
+ "points": 13440,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "b655f4535bb56df8",
+ "stored": {
+  "res_bound": 3.118934535674336e-14,
+  "res_ok": true,
+  "margin_exact": 0.00013097106012711,
+  "minw_exact": 1.240079365079365e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8399623238882328e-13,
+  "kratio": 0.6666733319321111,
+  "mode": "sym4",
+  "equations": 4179,
+  "unknowns": 16800,
+  "dist": 1.8457910005961864e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4379.25,
+ "ok_stored": true,
+ "ok_exist": true
+}
