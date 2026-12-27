@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-767-384-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/interval/CA-C1-767-384-PI-MPC.json",
+ "domain": "interval",
+ "degree": 767,
+ "points": 384,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e1070848b7d74611",
+ "stored": {
+  "res_bound": 4.802448207410427e-12,
+  "res_ok": true,
+  "margin_exact": 1.95588273526e-05,
+  "minw_exact": 5.0194103467809035e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.717333805341748e-16,
+  "kratio": 0.6666892603862499,
+  "mode": "sym2",
+  "equations": 384,
+  "unknowns": 384,
+  "dist": 1.9584454636834746e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 10.77,
+ "ok_stored": true,
+ "ok_exist": true
+}
