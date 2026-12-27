@@ -1251,5 +1251,7 @@
   "domGoRule": "Формулы",
   "domGoStats": "Обзор",
   "domGoSym": "Симметрии",
-  "domGoIdeas": "Построение"
+  "domGoIdeas": "Построение",
+  "dom_ball": "Шар",
+  "trigTagBall": "u = lon/π, v = lat/(π/2), w = 2r−1"
 }

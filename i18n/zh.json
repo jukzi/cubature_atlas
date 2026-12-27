@@ -1251,5 +1251,7 @@
   "domGoRule": "公式",
   "domGoStats": "概览",
   "domGoSym": "对称性",
-  "domGoIdeas": "构造"
+  "domGoIdeas": "构造",
+  "dom_ball": "球体",
+  "trigTagBall": "u = lon/π, v = lat/(π/2), w = 2r−1"
 }
