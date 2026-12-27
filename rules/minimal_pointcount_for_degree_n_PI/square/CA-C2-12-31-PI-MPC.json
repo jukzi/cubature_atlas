@@ -11,7 +11,7 @@
  "method": "Exact copy of rules/taylor_2008/square/CA-C2-12-31-PI-TA.json; nodes and weights unchanged. taken from the literature (printed numbers read verbatim from Appendix A, weights scaled to the domain volume), moment equations re-checked by the build",
  "author": "M. A. Taylor",
  "source": "M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218(1) (2008), 184-191, doi:10.1016/j.cam.2007.04.050; Appendix A (pp. 188-189), 17 digits as printed on [-1,1]^2 with weight sum 4. Retrieved 2026-12-22.",
- "status": "proposed",
+ "status": "proven",
  "numerical_check": {"N": 31, "M": 91, "p": 93, "res": 3.1493233622676547e-15, "sigma": 0.045958767986485786, "h": 1.2641771600363654e-09, "rad": 1.7553894996523948e-14, "cert": true, "inside": true},
  "nodes": [
   [-0.3813111945914879, -0.1539800078419992, 0.2359870129293369],
