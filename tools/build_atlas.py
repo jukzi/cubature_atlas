@@ -1151,6 +1151,11 @@ def page_html(template, data, lang, texts):
     out = template.replace("<!--__HEAD__-->", head)
     out = out.replace("/*__ATLAS__*/null", js)
     out = out.replace("__FONT_DIR__", "fonts/" if lang == "en" else "../fonts/")
+    # Real relative links work on the deployed site, in previews, and without JavaScript.
+    for target in LANGS:
+        href = (("" if lang == "en" else "../") + LANG_DIRS[target]) or "./"
+        out = out.replace("__LANG_%s_HREF__" % target.upper(), href)
+        out = out.replace("__LANG_%s_CURRENT__" % target.upper(), ' aria-current="page"' if lang == target else "")
     out = out.replace('<html lang="en">', '<html lang="%s">' % ("zh-Hans" if lang == "zh" else lang))
     return out
 

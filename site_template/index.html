@@ -267,9 +267,9 @@ header{padding-block:24px 0;display:flex;flex-direction:column;gap:12px}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .eyebrow{font:600 11.5px/1.3 var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .lang{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--surface)}
-.lang button{appearance:none;border:0;background:transparent;color:var(--muted);font:500 12.5px var(--f-body);padding:5px 9px;cursor:pointer;transition:background .12s,color .12s}
-.lang button:hover{color:var(--ink);background:var(--soft)}
-.lang button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:600}
+.lang a{text-decoration:none;border:0;background:transparent;color:var(--muted);font:500 12.5px var(--f-body);padding:5px 9px;cursor:pointer;transition:background .12s,color .12s}
+.lang a:hover{color:var(--ink);background:var(--soft)}
+.lang a[aria-current="page"]{background:var(--soft);color:var(--ink);font-weight:600}
 .topctl{display:flex;align-items:center;gap:6px}
 .thm{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);width:32px;height:30px;border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:color .12s,border-color .12s,background .12s}
 .thm:hover{color:var(--ink);background:var(--soft);border-color:color-mix(in srgb,var(--line) 55%,var(--ink))}
@@ -569,7 +569,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 .app-brand a:hover{color:var(--accent);text-decoration:underline}
 .app-menu .workspace-nav{margin:0;border:0;overflow:visible}
 .app-menu .topctl{justify-self:end;padding-block:8px}
-.app-menu .lang button{display:flex;align-items:center;gap:4px;padding:4px 7px}
+.app-menu .lang a{display:flex;align-items:center;gap:4px;padding:4px 7px}
 .app-menu .lang svg{width:16px;height:11px;border-radius:1px}
 .rule-controls .slider{margin:0}
 .rule-controls details{min-width:0;margin:0;background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
@@ -632,7 +632,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   .workspace-nav button{padding-inline:8px}
   .app-menu .lang span{display:none}
   .app-menu .topctl{gap:4px}
-  .app-menu .lang button{padding-inline:5px}
+  .app-menu .lang a{padding-inline:5px}
   .app-menu .thm{width:28px;height:28px}
 }
 @media(max-width:560px){
@@ -752,10 +752,10 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
     </div>
     <div class="topctl">
       <div class="lang" role="group" data-i-label="workspaceLanguage">
-        <button id="l-de" aria-label="Deutsch" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#171717"/><path d="M0 5.33h24V16H0z" fill="#d00"/><path d="M0 10.67h24V16H0z" fill="#ffce00"/></svg><span>DE</span></button>
-        <button id="l-en" aria-label="English" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#012169"/><path d="M0 0l24 16m0-16L0 16" stroke="#fff" stroke-width="3"/><path d="M0 0l24 16m0-16L0 16" stroke="#c8102e" stroke-width="1"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/></svg><span>EN</span></button>
-        <button id="l-ru" aria-label="Русский" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#fff"/><path d="M0 5.33h24V16H0z" fill="#0039a6"/><path d="M0 10.67h24V16H0z" fill="#d52b1e"/></svg><span>RU</span></button>
-        <button id="l-zh" aria-label="简体中文" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#de2910"/><path d="M4 2l.9 2.7h2.8L5.4 6.3l.9 2.7L4 7.4 1.7 9l.9-2.7L.3 4.7h2.8z" fill="#ffde00"/></svg><span>中文</span></button>
+        <a id="l-de" href="__LANG_DE_HREF__" hreflang="de" lang="de" aria-label="Deutsch"__LANG_DE_CURRENT__><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#171717"/><path d="M0 5.33h24V16H0z" fill="#d00"/><path d="M0 10.67h24V16H0z" fill="#ffce00"/></svg><span>DE</span></a>
+        <a id="l-en" href="__LANG_EN_HREF__" hreflang="en" lang="en" aria-label="English"__LANG_EN_CURRENT__><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#012169"/><path d="M0 0l24 16m0-16L0 16" stroke="#fff" stroke-width="3"/><path d="M0 0l24 16m0-16L0 16" stroke="#c8102e" stroke-width="1"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/></svg><span>EN</span></a>
+        <a id="l-ru" href="__LANG_RU_HREF__" hreflang="ru" lang="ru" aria-label="Русский"__LANG_RU_CURRENT__><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#fff"/><path d="M0 5.33h24V16H0z" fill="#0039a6"/><path d="M0 10.67h24V16H0z" fill="#d52b1e"/></svg><span>RU</span></a>
+        <a id="l-zh" href="__LANG_ZH_HREF__" hreflang="zh" lang="zh-Hans" aria-label="简体中文"__LANG_ZH_CURRENT__><svg aria-hidden="true" viewBox="0 0 24 16"><path d="M0 0h24v16H0z" fill="#de2910"/><path d="M4 2l.9 2.7h2.8L5.4 6.3l.9 2.7L4 7.4 1.7 9l.9-2.7L.3 4.7h2.8z" fill="#ffde00"/></svg><span>中文</span></a>
       </div>
       <button class="thm" id="b-theme" type="button" aria-label="Theme"></button>
     </div>
@@ -1152,7 +1152,7 @@ var DOM={
    verts:[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[0,0,1]],edges:[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]],vol:4/3,
    abz:ABZ3,low:seq(function(n){return binom(Math.floor(n/2)+3,3);}),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),3);}),
    cols:LCOLS("pyramid")},
- prism:{lab:{de:'Prisma',en:'Prism'},range:'(0,0) (1,0) (0,1) × [−1,1]',dim:3,grp:'3D',box:false,c:[1/3,1/3,0],s:1.7,
+ prism:{lab:{de:'Prisma',en:'Prism',ru:'Призма',zh:'三棱柱'},range:'(0,0) (1,0) (0,1) × [−1,1]',dim:3,grp:'3D',box:false,c:[1/3,1/3,0],s:1.7,
    verts:[[0,0,-1],[1,0,-1],[0,1,-1],[0,0,1],[1,0,1],[0,1,1]],edges:[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]],vol:1,
    abz:ABZ3,low:seq(function(n){return binom(Math.floor(n/2)+3,3);}),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),3);}),
    cols:LCOLS("prism")},
@@ -5578,9 +5578,8 @@ var thmSun='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wi
 var thmMoon='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z"/></svg>';
 function updTheme(){drawComparison();var b=$('#b-theme');if(!b)return;var dk=isDark();b.innerHTML=dk?thmSun:thmMoon;var lbl=t(dk?'themeLight':'themeDark');b.title=lbl;b.setAttribute('aria-label',lbl);if(typeof symRedraw==='function')symRedraw();}
 var bTheme=$('#b-theme');if(bTheme)bTheme.onclick=function(){var nxt=isDark()?'light':'dark';document.documentElement.dataset.theme=nxt;try{localStorage.setItem('atlasTheme',nxt);}catch(_){}updTheme();};
-function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTitle');$('#h1').innerHTML=t('titleHtml');$('#repo-link').href=ATLAS.links.repo;$('#links').innerHTML='<a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.24037245">'+t('linkDoi')+'</a> · <a href="'+ATLAS.links.data+'">'+t('linkData')+'</a> · <a href="'+ATLAS.links.zip+'">'+t('linkZip')+'</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/" rel="license">'+t('linkLicense')+'</a>';
+function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;document.title=t('pageTitle');$('#h1').innerHTML=t('titleHtml');$('#repo-link').href=ATLAS.links.repo;$('#links').innerHTML='<a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.24037245">'+t('linkDoi')+'</a> · <a href="'+ATLAS.links.data+'">'+t('linkData')+'</a> · <a href="'+ATLAS.links.zip+'">'+t('linkZip')+'</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/" rel="license">'+t('linkLicense')+'</a>';
   Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(e){var k=e.getAttribute('data-i');if(typeof t(k)==='string'){if(t(k).indexOf('<sup>')>=0)e.innerHTML=t(k);else e.textContent=t(k);}});
-  LANGS.forEach(function(l){$('#l-'+l).setAttribute('aria-pressed',LANG===l);});
   updTheme();
   document.querySelectorAll('[data-i-label]').forEach(function(e){e.setAttribute('aria-label',t(e.dataset.iLabel));if(e.classList.contains('zrb'))e.title=t(e.dataset.iLabel);});
   $('#kw').innerHTML=t('kw').map(function(x){return '<span>'+x+'</span>';}).join('');
@@ -5588,8 +5587,6 @@ function applyLang(){document.documentElement.lang=LANG;document.title=t('pageTi
   $('#doc').querySelectorAll('a[href]').forEach(function(link){
     if(/^https?:$/.test(link.protocol)&&link.origin!==location.origin)markExternalLink(link);
   });}
-function setLang(l){LANG=l;applyLang();fsLabels();refresh();if(workspace==='data')renderRuleIndex();}
-LANGS.forEach(function(l){$('#l-'+l).onclick=function(){navigate(function(){setLang(l);},location.hash);};});
 function exClampDeg(){var lim=EXMX();if(st.n>lim){var m=ruleAt(lim)?lim:degNext(lim,-1);st.n=m==null?lim:m;viewer();}}
 function refresh(){if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2?'':'none';$('#b-dance').style.display='';renderSym();renderIdeas();renderComparison();}
 window.addEventListener('resize',function(){draw();drawEx();});
@@ -5598,8 +5595,8 @@ new MutationObserver(function(){draw();drawEx();}).observe(document.documentElem
 /* ---------- state in the URL ----------
    Language, domain, rule source and degree are in the path (de/, ru/ or zh/ prefix, then for example tetra/npi/8/); the other settings
    are in the query string. Both are written back while the user changes things and are read on load.
-   The pages behind these paths are small stubs (tools/build_atlas.py) that send the browser to this page with the
-   settings in the query string; this page then writes the path again. */
+   Pretty paths are handled by the legacy 404 router, which forwards to the language root with query parameters.
+   Language links navigate directly to an existing language root, passing all selected state as query parameters. */
 var URLROOT=document.baseURI,URLBASE=LANG==='en'?URLROOT:new URL('../',URLROOT).href,URLL={};
 LANGS.forEach(function(l){URLL[l]=l==='en'?URLBASE:URLBASE+l+'/';});
 var URLTOG=['size','edge','sym','guides','dance','persp','pack','auto','equi'],URLDEF={dom:st.dom,n:st.n,mode:st.mode,fn:st.fn,lang:LANG,exauto:exV.auto,drill:DRILL.on,tog:{}};
@@ -5625,8 +5622,12 @@ function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){re
   URLTOG.forEach(function(k){var v=q.get(k);if(v==='0'||v==='1'){st[k]=v==='1';var b=$('#b-'+k);if(b)b.setAttribute('aria-pressed',st[k]);}});
   var e=q.get('exauto');if(e==='0'||e==='1'){exV.auto=e==='1';$('#b-exauto').setAttribute('aria-pressed',exV.auto);}
   var dr=q.get('drill');if(dr==='0'||dr==='1'){DRILL.on=dr==='1';['#b-sub','#b-subE'].forEach(function(x){var b=$(x);if(b)b.setAttribute('aria-pressed',DRILL.on);});}}
-function urlState(){var q=[],root=URLL[LANG],path=root;
-  if(st.dom!==URLDEF.dom||st.src!==urlDefSrc(st.dom)||st.n!==URLDEF.n)path=root+st.dom+'/'+srcCode(st.src)+'/'+st.n+'/';
+function urlState(lang,landing){var q=[],root=URLL[lang||LANG],path=root;
+  if(landing){
+    q.push('dom='+st.dom,'n='+st.n);
+    if(st.src!==urlDefSrc(st.dom)||st.preferredSrc)q.push('src='+encodeURIComponent(st.src));
+  }
+  else if(st.dom!==URLDEF.dom||st.src!==urlDefSrc(st.dom)||st.n!==URLDEF.n)path=root+st.dom+'/'+srcCode(st.src)+'/'+st.n+'/';
   if(workspace!=='rule')q.push('tab='+workspace);
   if(workspace==='comparison'){
     st.pair.forEach(id=>q.push('compare='+encodeURIComponent(id)));
@@ -5642,6 +5643,11 @@ function urlState(){var q=[],root=URLL[LANG],path=root;
   if(exV.auto!==URLDEF.exauto)q.push('exauto='+(exV.auto?1:0));
   if(DRILL.on!==URLDEF.drill)q.push('drill='+(DRILL.on?1:0));
   return path+(q.length?'?'+q.join('&'):'');}
+// Use real anchors and native browser navigation (including modifier keys and new tabs).
+// The fixed document base survives history's pretty URLs, including on PR previews.
+function updateLanguageLinks(hash){
+  Object.keys(URLL).forEach(function(l){$('#l-'+l).href=urlState(l,true)+(hash||'');});
+}
 var urlLast=null;
 function historySnapshot(){
   return {atlas:true,lang:LANG,workspace:workspace,dataDomain:dataDomain,ruleState:st,exauto:exV.auto,drill:DRILL.on};
@@ -5650,6 +5656,7 @@ function urlWrite(){
   var url=urlState()+location.hash;
   if(url===urlLast)return;
   history.replaceState(historySnapshot(),'',url);
+  updateLanguageLinks(location.hash);
   urlLast=url;
 }
 function navigate(action,hash){
@@ -5658,6 +5665,7 @@ function navigate(action,hash){
   var url=urlState()+(hash||'');
   if(url===urlLast)return;
   history.pushState(historySnapshot(),'',url);
+  updateLanguageLinks(hash);
   urlLast=url;
 }
 window.addEventListener('popstate',function(e){
@@ -5665,7 +5673,6 @@ window.addEventListener('popstate',function(e){
   if(!state||!state.atlas)return;
   Object.assign(st,state.ruleState);
   dataDomain=state.dataDomain;
-  LANG=state.lang;
   exV.auto=state.exauto;
   DRILL.on=state.drill;
   document.querySelectorAll('input[name=mode]').forEach(function(input){input.checked=input.value===st.mode;});
@@ -5676,6 +5683,13 @@ window.addEventListener('popstate',function(e){
   showWorkspace(state.workspace);
   refresh();
   urlLast=urlState()+location.hash;
+  updateLanguageLinks(location.hash);
+});
+LANGS.forEach(function(l){
+  var link=$('#l-'+l);
+  ['pointerdown','focus','click','auxclick'].forEach(function(event){
+    link.addEventListener(event,function(){updateLanguageLinks(location.hash);});
+  });
 });
 document.addEventListener('click',function(e){
   var link=e.target.closest&&e.target.closest('a[href]');
