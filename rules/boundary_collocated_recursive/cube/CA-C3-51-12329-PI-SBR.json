@@ -11,7 +11,7 @@
  "method": "Classification of the existing own proven 12329-point SBP cube rule as recursive SBR; exact stored nodes and weights unchanged. All six faces coincide with the proven 609-point recursive square rule. Two genuine warm fixed-face interior orbit removal trials did not produce an accepted smaller rule; lattice+vp",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": "0", "command": "# Historical command (missing --out): python code/sbp_collocated.py cube --degree 51 --facet face --lattice-start 0.6\npython -c 'from pathlib import Path\np=Path('\"'\"'rules/boundary_collocated/cube/CA-C3-51-12329-PI-SBP.json'\"'\"')\ns=p.read_text()\ns=s.replace('\"'\"'CA-C3-51-12329-PI-SBP'\"'\"','\"'\"'CA-C3-51-12329-PI-SBR'\"'\"',1)\ns=s.replace('\"'\"'\"family\": \"boundary_collocated\"'\"'\"','\"'\"'\"family\": \"boundary_collocated_recursive\"'\"'\"',1)\ns=s.replace('\"'\"'\"status\": \"proven\"'\"'\"','\"'\"'\"status\": \"proposed\"'\"'\"',1)\nd=Path('\"'\"'pilot-results'\"'\"')\nd.mkdir(exist_ok=True)\n(d/'\"'\"'CA-C3-51-12329-PI-SBR.json'\"'\"').write_text(s)\n'"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [-1.0, -1.0, -1.0, 2.917528351063879e-07],
