@@ -176,16 +176,35 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
         low = math.inf
         damping = 0.01
         for step in range(180):
-            r, J = evaluate(p, True)
-            err = np.linalg.norm(r)
+            with np.errstate(over="ignore", invalid="ignore"):
+                r, J = evaluate(p, True)
+                err = np.linalg.norm(r)
+            if not np.isfinite(err) or not np.isfinite(J).all():
+                break
             low = min(low, err)
             if err < 3e-15 or damping > 1e7:
                 break
-            H = J@J.T
+            with np.errstate(over="ignore", invalid="ignore"):
+                H = J@J.T
+            if not np.isfinite(H).all():
+                break
             for attempt in range(14):
-                delta = J.T@cho_solve(cho_factor(H+damping*np.eye(len(r))), r)
-                q = project(p-delta.reshape(p.shape))
-                if np.linalg.norm(evaluate(q, False)[0]) < err:
+                # For exterior starts the Gram matrix may have very unequal
+                # scales. A positive diagonal shift can round away, so failed
+                # Cholesky is a rejected trial, not the end of the count search.
+                try:
+                    with np.errstate(over="ignore", invalid="ignore"):
+                        delta = J.T@cho_solve(cho_factor(H+damping*np.eye(len(r))), r)
+                except np.linalg.LinAlgError:
+                    damping *= 5
+                    continue
+                if not np.isfinite(delta).all():
+                    damping *= 5
+                    continue
+                with np.errstate(over="ignore", invalid="ignore"):
+                    q = project(p-delta.reshape(p.shape))
+                    trial_err = np.linalg.norm(evaluate(q, False)[0]) if np.isfinite(q).all() else math.inf
+                if trial_err < err:
                     p = q
                     damping = max(1e-12, damping*0.25)
                     break
@@ -220,9 +239,13 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             p, err = refine(p)
             low = min(low, err)
             X = p[:, :d]
-            w = vol*evaluate(p, False)[1]
-            residual = atlas.moment_residual(dom, n, X, w)
-            if residual >= 3e-14:
+            with np.errstate(over="ignore", invalid="ignore"):
+                w = vol*evaluate(p, False)[1]
+            if not np.isfinite(X).all() or not np.isfinite(w).all():
+                continue
+            with np.errstate(over="ignore", invalid="ignore"):
+                residual = atlas.moment_residual(dom, n, X, w)
+            if not math.isfinite(residual) or residual >= 3e-14:
                 continue
             if N > 1 and pdist(X).min() <= 1e-5:
                 print(f"{dom} {n} {tag} {N}: moment fit has coincident or close nodes", flush=True)

@@ -37,6 +37,44 @@ class NegWeightSearchTests(unittest.TestCase):
         np.testing.assert_array_equal(theta, theta0)
         np.testing.assert_allclose(weights, [0.5, 0.5], atol=1e-14)
 
+    def test_failed_gram_factorization_does_not_abort_signed_fit(self):
+        from unittest.mock import patch
+
+        # A genuine central NO rule of degree 3 on the square, with one
+        # exterior pair and a negative centroid. Perturb its centroid
+        # weight so the solver must actually factor a damped Gram matrix.
+        nodes = np.array([[0., 0.], [.5, 0.], [-.5, 0.], [0., 1.5], [0., -1.5]])
+        weights = np.array([-52/27 + .01, 8/3, 8/3, 8/27, 8/27])
+        original = gap_search.cho_factor
+        calls = 0
+
+        def fail_first(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise np.linalg.LinAlgError("simulated loss of positive definiteness")
+            return original(*args, **kwargs)
+
+        with patch.object(gap_search, "cho_factor", side_effect=fail_first):
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = gap_search.search("square", 3, "MPC", [5], 0, 1, None,
+                                           starts=[(nodes, weights)], quality="NO")
+        self.assertGreater(calls, 1)
+        self.assertIsNotNone(result)
+        X, w = result
+        self.assertLess(build_atlas.moment_residual("square", 3, X, w), 3e-14)
+        self.assertEqual(build_atlas.quality(w.min(), build_atlas.margin("square", X)), "NO")
+
+    def test_outside_square_start_rank_loss_is_budgeted(self):
+        # This seeded N=4 attempt previously raised LinAlgError and stopped
+        # the family driver's whole count ladder before it tried N=5.
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = gap_search.search("square", 3, "MPC", [4], 4, 15, None, quality="NO")
+        if result is not None:
+            X, w = result
+            self.assertLess(build_atlas.moment_residual("square", 3, X, w), 3e-14)
+            self.assertEqual(build_atlas.quality(w.min(), build_atlas.margin("square", X)), "NO")
+
     def test_exact_ni_fit_is_not_a_no_rule(self):
         # Classical degree-three five-point tetrahedron: negative centroid
         # weight but every node is inside, so it must not enter the NO family.
