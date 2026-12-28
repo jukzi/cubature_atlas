@@ -4,6 +4,7 @@ Antipodal fits use positive log weights, or exactly fixed equal weights. The
 solver removes actual pairs and writes every independently validated result.
 """
 import argparse
+import json
 import math
 import shlex
 import sys
@@ -17,7 +18,8 @@ from scipy.special import sph_harm_y
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import build_atlas as atlas
-from rule_io import load_rule,write_rule
+from rule_io import _Number,dumps_rule,load_rule,unpack_rule,write_rule
+from prepare_pr_rules import canonical_rule_path,copy_rule_text,is_proven_and_ready
 from sphere_starts import STARTS
 from sphere_free_search import angles
 TAGS={'minimal_pointcount_for_degree_n_PI':'MPC','equal_weights':'EQW','theoretical_weights':'TW','minimal_fully_symmetric':'MSYM','fully_symmetric':'SYM'}
@@ -161,6 +163,57 @@ def valid(n,X,W,fixed):
     return True
 
 
+def source_label(path):
+    """Use a stable repository-relative source name where possible."""
+    try:
+        return canonical_rule_path(path.resolve().relative_to(ROOT).as_posix())
+    except ValueError:
+        return str(path)
+
+
+def unchanged_warm_text(path, target_id, family, degree, replay, seed):
+    """Keep the original numeric tokens and literal source attribution."""
+    raw=path.read_text(encoding="utf8")
+    original=load_rule(path,parse_float=_Number,parse_int=_Number)
+    label=source_label(path)
+    try:
+        canonical=canonical_rule_path(path.resolve().relative_to(ROOT).as_posix())
+    except ValueError:
+        canonical=None
+    # CI can inherit a copy proof only for an identical core (including
+    # degree) from a canonical, already proven rule.
+    target=f"rules/{family}/sphere/{target_id}.json"
+    if (canonical and canonical!=target and original["family"]!=family
+            and degree==int(original["degree"]) and is_proven_and_ready(path)):
+        data=unpack_rule(json.loads(
+            copy_rule_text(raw,canonical,target_id,family),
+            parse_float=_Number,parse_int=_Number))
+    else:
+        data=original
+        data.pop("copied_from",None)
+        data.update(id=target_id,family=family,degree=degree,status="proposed")
+        data["method"]=(f"Unchanged nodes and weights from {label}; "
+                        f"independently validated at degree {degree}. "
+                        +data.get("method",""))
+    if data.get("reproduce",{}).get("command"):
+        data["reproduce"]["command"]+=" && "+replay
+    else:
+        data["reproduce"]=dict(script="code/sphere_grid_search.py",seed=seed,command=replay)
+    return dumps_rule(data)
+
+
+def initial_source_attribution(rule, source, label):
+    """A refit is a new numerical rule, not a literal literature copy."""
+    if source is None:
+        return
+    original_author=source.get("author")
+    citation=source.get("source") or label
+    rule["source"]="Numerical warm start from "+(str(original_author)+"; " if original_author else "")+str(citation)+"; nodes or weights refitted."
+    for key in ("reference","references","license","title","citation","doi","copyright","url"):
+        if key in source:
+            rule[key]=source[key]
+
+
 def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--degree',type=int,required=True)
@@ -193,24 +246,31 @@ def main(argv=None):
     args.out.mkdir(parents=True,exist_ok=True)
     command=['python','code/sphere_grid_search.py','--degree',str(args.degree),'--family',args.family,'--mode',args.mode,'--grid',args.grid,'--points',str(args.points),'--seed',str(args.seed),'--tries',str(args.tries),'--seconds',str(args.seconds),'--out','DIR']
     if args.from_rule:
-        command+=['--from-rule',str(args.from_rule)]
-    def accept(z,why):
+        command+=['--from-rule',source_label(args.from_rule)]
+    def accept(z,why,unchanged=False):
         nonlocal best,best_count,method
-        X,W=s.nodes(z)
+        if unchanged:
+            X,W=np.asarray(source["nodes"],float),np.asarray(source["weights"],float)
+        else:
+            X,W=s.nodes(z)
         if len(W)>=best_count or not valid(args.degree,X,W,fixed):
             return False
-        best,best_count,method=z,len(W),why
         rid=f'CA-S2-{args.degree:02d}-{len(W)}-PI-{TAGS[args.family]}'
         replay=shlex.join(command)
-        note=method+'; analytical harmonic derivatives, column-scaled damped Newton, '+('exact fixed uniform weights' if fixed else 'positive logarithmic weights')+'; validated incumbent, with node/pair deletion tried separately.'
-        if source and source.get('method'):
-            note+=' '+source['method']
-        if source and source.get('reproduce',{}).get('command'):
-            replay=source['reproduce']['command']+' && '+replay
-        rule=dict(id=rid,family=args.family,domain='sphere',dimension=3,degree=args.degree,points=len(W),quality='PI',origin='found',status='proposed',author='Cubature Atlas numerical search',method=note,reproduce=dict(script='code/sphere_grid_search.py',seed=(source.get('reproduce',{}).get('seed') if source and source.get('reproduce',{}).get('seed') is not None else args.seed),command=replay),nodes=X.tolist(),weights=W.tolist())
+        note=why+'; analytical harmonic derivatives, column-scaled damped Newton, '+('exact fixed uniform weights' if fixed else 'positive logarithmic weights')+'; validated incumbent, with node/pair deletion tried separately.'
         tmp=args.out/(rid+'.tmp')
-        write_rule(tmp,rule)
+        if unchanged:
+            tmp.write_text(unchanged_warm_text(args.from_rule,rid,args.family,args.degree,replay,args.seed),encoding="utf8")
+        else:
+            if source and source.get('method'):
+                note+=' Original warm-start method: '+source['method']
+            if source and source.get('reproduce',{}).get('command'):
+                replay=source['reproduce']['command']+' && '+replay
+            rule=dict(id=rid,family=args.family,domain='sphere',dimension=3,degree=args.degree,points=len(W),quality='PI',origin='found',status='proposed',author='Cubature Atlas numerical search',method=note,reproduce=dict(script='code/sphere_grid_search.py',seed=(source.get('reproduce',{}).get('seed') if source and source.get('reproduce',{}).get('seed') is not None else args.seed),command=replay),nodes=X.tolist(),weights=W.tolist())
+            initial_source_attribution(rule,source,source_label(args.from_rule) if args.from_rule else "")
+            write_rule(tmp,rule)
         tmp.replace(args.out/(rid+'.json'))
+        best,best_count,method=z,len(W),why
         print('Accepted',rid,flush=True)
         return True
     def attempt(v,why):
@@ -230,8 +290,10 @@ def main(argv=None):
             # A higher-degree start is already a valid incumbent when
             # its family constraint also holds after packing. Save it
             # before attempting reductions, even if not one deletion succeeds.
-            if source['degree']<args.degree or not accept(v,'Warm rule '+str(args.from_rule)):
-                attempt(v,'Warm rule '+str(args.from_rule))
+            why='Warm rule '+source_label(args.from_rule)
+            if source['degree']<args.degree or (
+                    not accept(v,why,unchanged=True) and not accept(v,why)):
+                attempt(v,why)
         except ValueError:
             pass
     if best is None:
