@@ -146,3 +146,93 @@ class LatticeStartOptionTests(unittest.TestCase):
                                            "--out", tmp]), 0)
         finally:
             sbp.LATTICE_START, sbp.BIG_START, sbp.FAST_ELIMINATE, sbp.TARGETED_START = saved
+
+
+class StoredFacetReuseTests(unittest.TestCase):
+    def test_tetra_recursive_uses_exact_required_face_degree_without_face_search(self):
+        xy = np.array([[0., 0.], [1., 0.], [0., 1.], [0.5, 0.], [0., 0.5], [0.5, 0.5],
+                       [1/3, 1/3]])
+        # Ordinary solver path, no lattice flag. A mocked failed volume fit exposes the fixed face.
+        with patch.multiple(sbp, GREEDY_RATIO=None, TETRA_LATTICE=None), \
+             patch.object(sbp, "_repo_facet_rule", return_value=(xy, "stored-face.json")) as stored, \
+             patch.object(sbp, "find_compact_tetra_face_rule") as fresh, \
+             patch.object(sbp, "solve_collocated", return_value=None) as fit:
+            with self.assertRaisesRegex(RuntimeError, "no tetra rule found"):
+                sbp.generate_rule("tetra", 19, facet="recursive")
+        stored.assert_called_once_with("triangle", 20, True)
+        fresh.assert_not_called()
+        domain, degree, fixed = fit.call_args.args
+        self.assertEqual((domain, degree), ("tetra", 19))
+        all_bary = np.vstack([sbp._expand_simplex_orbit(rep) for rep, _ in fixed])
+        face_xy = all_bary[abs(all_bary[:, 0]) < 1e-14, 1:3]
+        self.assertEqual(len(face_xy), len(xy))
+        for point in xy:
+            self.assertLess(float(np.max(abs(face_xy - point), axis=1).min()), 1e-14)
+
+    def test_cube_recursive_uses_stored_square_without_face_search(self):
+        face = np.array([[a, b] for a in (-1., 0., 1.) for b in (-1., 0., 1.)])
+        with patch.multiple(sbp, LATTICE_START=0.0), \
+             patch.object(sbp, "_repo_facet_rule", return_value=(face, "stored-face.json")) as stored, \
+             patch.object(sbp, "solve_collocated", return_value=None) as fit:
+            with self.assertRaisesRegex(RuntimeError, "no cube rule found"):
+                sbp.generate_rule("cube", 23, facet="recursive")
+        stored.assert_called_once_with("square", 23, True)
+        self.assertEqual(fit.call_count, 1)
+        domain, degree, fixed = fit.call_args.args
+        self.assertEqual((domain, degree), ("cube", 23))
+        all_xyz = np.vstack([sbp._expand_box_orbit(rep) for rep, _ in fixed])
+        face_xy = all_xyz[abs(all_xyz[:, 0] - 1) < 1e-14, 1:]
+        self.assertEqual(len(face_xy), len(face))
+        for point in face:
+            self.assertLess(float(np.max(abs(face_xy - point), axis=1).min()), 1e-14)
+
+    def test_stored_recursive_face_requires_matching_proof_and_corners(self):
+        from rule_io import content_sha
+        # A tensor-product Lobatto degree-3 square with strictly positive weights.
+        x, w = sbp.gauss_lobatto_1d(3)
+        nodes = [[a, b, wa * wb] for a, wa in zip(x, w) for b, wb in zip(x, w)]
+        base = dict(id="CA-C2-03-9-PI-SBP", family="boundary_collocated", domain="square", dimension=2,
+                    degree=3, points=9, quality="PI", symmetry="full", status="proven", nodes=nodes)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sbp, "ROOT", Path(tmp)):
+            folder = Path(tmp) / "rules" / base["family"] / "square"
+            folder.mkdir(parents=True)
+            path = folder / (base["id"] + ".json")
+            path.write_text(json.dumps(base), encoding="utf8")
+            proof = path.with_suffix(".proof")
+            self.assertIsNone(sbp._repo_facet_rule("square", 3, True))
+            proof.write_text(json.dumps(dict(sha="wrong", ok_stored=True, ok_exist=True,
+                                             exist=dict(quality_proved="PI"))), encoding="utf8")
+            self.assertIsNone(sbp._repo_facet_rule("square", 3, True))
+            proof.write_text(json.dumps(dict(sha=content_sha(path.read_text()), ok_stored=True, ok_exist=True,
+                                             exist=dict(quality_proved="PI"))), encoding="utf8")
+            selected = sbp._repo_facet_rule("square", 3, True)
+            self.assertIsNotNone(selected)
+            np.testing.assert_array_equal(selected[0], np.array(nodes)[:, :2])
+            with patch.object(sbp.boundary_check, "has_corners", return_value=False):
+                self.assertIsNone(sbp._repo_facet_rule("square", 3, True))
+
+    def test_driver_distinguishes_nonconvergence_from_unexpected_errors(self):
+        import contextlib
+        import io
+        import subprocess
+        from types import SimpleNamespace
+        import family_search
+
+        with tempfile.TemporaryDirectory() as tmp:
+            search = family_search.Search.__new__(family_search.Search)
+            search.tmp = Path(tmp)
+            search.calls = 0
+            search.args = SimpleNamespace(timeout=2)
+            search.family = "boundary_collocated_recursive"
+            search.dom = "square"
+            search.n = 23
+            for error in ("RuntimeError: no square rule found for degree 23 (facet=lgl)",
+                          "RuntimeError: failed to construct degree-24 triangle face rule",
+                          "ValueError: unexpected internal error"):
+                stderr = io.StringIO()
+                output = "Traceback (most recent call last):\n" + error + "\n"
+                with patch.object(family_search.subprocess, "run", return_value=subprocess.CompletedProcess(
+                        [], 1, "", output)), contextlib.redirect_stderr(stderr):
+                    search.run("sbp_collocated.py", "square", "--degree", 23)
+                self.assertIn(error.removeprefix("RuntimeError: "), stderr.getvalue())
+                self.assertEqual("Traceback" in stderr.getvalue(), error.startswith("ValueError"))

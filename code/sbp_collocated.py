@@ -14,7 +14,6 @@ Usage:
 """
 import argparse
 import tempfile
-import glob
 import itertools
 import json
 import math
@@ -43,7 +42,9 @@ TOOLS_DIR = ROOT / "tools"
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from rule_io import dumps_rule
+from rule_io import dumps_rule, load_rule
+from prepare_pr_rules import is_proven_and_ready
+import boundary_check
 
 FAMILY_ID = "boundary_collocated"
 FAMILY_TAG = "SBP"
@@ -1739,17 +1740,36 @@ def _solve_greedy_start(degree, fixed_orbits):
     return best
 
 
-def _repo_triangle_face(face_degree, recursive):
-    """Barycentric nodes of the triangle boundary_collocated rule of this degree stored in the repository."""
-    patterns = []
-    if recursive:
-        patterns.append("boundary_collocated_recursive/triangle/CA-T2-%02d-*-PI-SBR.json")
-    patterns.append("boundary_collocated/triangle/CA-T2-%02d-*-PI-SBP.json")
-    for pat in patterns:
-        files = sorted((ROOT / "rules").glob(pat % face_degree))
-        if files:
-            xy = np.array(json.loads(files[0].read_text(encoding="utf8"))["nodes"], dtype=float)[:, :2]
-            return np.column_stack([1.0 - xy.sum(axis=1), xy])
+def _repo_facet_rule(domain, degree, recursive):
+    """Use a smallest proven stored face of the exact required polynomial degree.
+
+    A recursive face must have corners as well as positive edge quadrature.
+    Prefer the recursive family, but a base-family face meeting these same
+    conditions is also admissible. Never depend on a proposed or stale proof.
+    The face weights are independent of the subsequently fitted volume weights.
+    """
+    families = [("boundary_collocated_recursive", "SBR"), ("boundary_collocated", "SBP")] if recursive else [
+        ("boundary_collocated", "SBP")]
+    for family, tag in families:
+        pattern = "CA-%s-%02d-*-PI-%s.json" % (DOMAIN_SYM[domain], degree, tag)
+        folder = ROOT / "rules" / family / domain
+        paths = sorted(folder.glob(pattern), key=lambda path: int(path.stem.split("-")[3]))
+        for path in paths:
+            if not is_proven_and_ready(path):
+                continue
+            rule = load_rule(path)
+            if (rule.get("domain"), rule.get("degree"), rule.get("family"), rule.get("quality")) != (
+                    domain, degree, family, "PI"):
+                continue
+            nodes = np.asarray(rule["nodes"], dtype=float)
+            weights = np.asarray(rule["weights"], dtype=float)
+            if not boundary_check.is_boundary_collocated(domain, nodes, weights, degree, rule["symmetry"]):
+                continue
+            if recursive and not boundary_check.has_corners(domain, nodes):
+                continue
+            source = path.relative_to(ROOT).as_posix()
+            print("Reusing proven %s face: %s" % (domain, source), flush=True)
+            return nodes, source
     return None
 
 
@@ -2090,29 +2110,29 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             method = "%dx%dx%d tensor-product Gauss-Lobatto rule on [-1, 1]^3" % (m, m, m)
             cmd = "python %s cube --degree %d --tensor --out results" % (SCRIPT_REL, degree)
             return build_rule_record(domain, degree, pts, wts, method, None, cmd)
-        if facet in ("face", "recursive") and LATTICE_START > 0.0:
-            # lattice start: the faces carry the stored square rule of the same degree and family
-            sq = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rules",
-                                               FAMILY_ID, "square", "CA-C2-%02d-*-PI-%s.json" % (degree, FAMILY_TAG))))
-            if not sq:
-                raise RuntimeError("--lattice-start needs the stored square rule of degree %d" % degree)
-            with open(sq[0], encoding="utf8") as fh:
-                face_nodes = np.array(json.load(fh)["nodes"], dtype=float)[:, :2]
-            fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_nodes)
-        elif facet in ("face", "recursive"):
-            try:
-                face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts, max_extra=max_extra)
-            except RuntimeError:
-                # plain random-start search found no face rule: deterministic targeted start with orbit removal
-                global TARGETED_START, ELIMINATE
-                saved = (TARGETED_START, ELIMINATE)
-                TARGETED_START, ELIMINATE = True, True
+        face_source = None
+        if facet in ("face", "recursive"):
+            stored = _repo_facet_rule("square", degree, facet == "recursive" or FAMILY_TAG == "SBR")
+            if stored is not None:
+                face_nodes, face_source = stored
+            else:
+                if LATTICE_START > 0.0:
+                    raise RuntimeError("--lattice-start needs a proven square face of degree %d" % degree)
                 try:
                     face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts,
-                                             max_extra=max(max_extra, 40))
-                finally:
-                    TARGETED_START, ELIMINATE = saved
-            fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_rec["nodes"])
+                                             max_extra=max_extra)
+                except RuntimeError:
+                    # Try the deterministic targeted face start only if no stored proof matched.
+                    global TARGETED_START, ELIMINATE
+                    saved = (TARGETED_START, ELIMINATE)
+                    TARGETED_START, ELIMINATE = True, True
+                    try:
+                        face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts,
+                                                 max_extra=max(max_extra, 40))
+                    finally:
+                        TARGETED_START, ELIMINATE = saved
+                face_nodes = face_rec["nodes"]
+            fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_nodes)
         else:
             fixed = build_cube_boundary_orbits(degree, facet)
         sol = solve_collocated("cube", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
@@ -2123,6 +2143,8 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             "and %d interior orbits solved by Levenberg-Marquardt"
             % (facet.upper(), len(sol["free_kinds"]))
         )
+        if face_source:
+            method += "; fixed face nodes from " + face_source
         if BIG_START:
             method += (" (large targeted interior start, then interior orbits removed one by one with warm-start "
                        "re-solves)")
@@ -2146,13 +2168,18 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
     if domain == "tetra":
         p = (degree + 1) // 2
         face_degree = 2 * p
+        face_source = None
         if facet == "recursive" and face_degree <= 2:
             # faces carry vertices + centroid (a positive degree-2 triangle rule), edges the two end points
             face_bary = np.array([[1.0, 0.0, 0.0], [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]])
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
         else:
-            face_bary = _repo_triangle_face(face_degree, facet == "recursive") if (GREEDY_RATIO or TETRA_LATTICE) else None
-            if face_bary is None:
+            stored = _repo_facet_rule("triangle", face_degree, facet == "recursive") if (
+                facet == "recursive" or GREEDY_RATIO or TETRA_LATTICE) else None
+            if stored is not None:
+                xy, face_source = stored
+                face_bary = np.column_stack([1.0 - xy.sum(axis=1), xy])
+            else:
                 face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
         sol = solve_collocated("tetra", degree, fixed, seed=seed + 101, starts=starts, max_extra=max_extra)
@@ -2165,6 +2192,8 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
                 "degree-%d %s face nodes and %d interior orbits solved by Levenberg-Marquardt"
                 % (face_degree, facet.upper(), len(fit["free_kinds"]))
             )
+            if face_source:
+                method += "; fixed face nodes from " + face_source
             cmd = _format_search_cmd("tetra", degree, facet, seed, starts, max_extra)
             return build_rule_record(domain, degree, fit["nodes"], fit["weights"], method, seed, cmd)
 

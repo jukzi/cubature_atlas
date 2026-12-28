@@ -246,8 +246,15 @@ class Search:
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
             )
-            if script == "sbp_collocated.py" and "RuntimeError: no tetra rule found" in result.stderr:
+            last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
+            if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
                 print("Tetrahedral fit did not converge.", file=sys.stderr)
+            elif script == "sbp_collocated.py" and last_error.startswith((
+                    "RuntimeError: no square rule found", "RuntimeError: no triangle rule found",
+                    "RuntimeError: no cube rule found", "RuntimeError: failed to construct degree-")):
+                # A budgeted nonlinear fit may legitimately return no rule. Keep
+                # unexpected exceptions distinguishable from ordinary misses.
+                print(last_error.removeprefix("RuntimeError: ") + ".", file=sys.stderr)
             elif script == "cubature_generic.py" and "--points" in args and "No solution found" in result.stdout:
                 print(f"No fit at {args[args.index('--points')+1]} points.", flush=True)
             elif result.returncode and not success:
