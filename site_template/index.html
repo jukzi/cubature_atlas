@@ -2788,7 +2788,7 @@ var ID_SECTIONS={
   square:[['sq1',1,function(){return idFigLattice('square');}],['sq2',2,function(){return {nodes:[idLatTable('square')],figs:[]};}],['sq4',3,function(){return idJoin(idFigSqTurn(),idFigLattice('square',true));}],['sq3',4,idFigSqRemove]],
   tetra:[['tet1',1,function(){return idFigShells('tetra');}],['tet2',2,function(){return {nodes:[idShellTable('tetra')],figs:[]};}],['tet4',3,idFigTriTurn],['tet3',4,idFigTriRemove]],
   pyramid:[['pyramid',1]],
-  sphere:[],
+  sphere:[['sphere1',1,null],['sphere2',2,null],['sphere3',2,null],['sphere4',4,null]],
   ball:[],
   disk:[['disk1',1,null],['disk2',2,null],['disk3',2,null],['disk4',4,null]],
   cube:[['cube1',1,function(){return idFigLattice('cube');}],['cube2',2,function(){return {nodes:[idLatTable('cube')],figs:[]};}],['cube4',3,function(){return idJoin(idFigSqTurn(),idFigLattice('cube',true));}],['cube3',4,idFigSqRemove]]};
@@ -3732,11 +3732,32 @@ function diskLambertWeight(p,w){var r=Math.hypot(p[0],p[1]),q=Math.sqrt(Math.abs
   // finite one-sided radial cell-average for display only (no weight change).
   if(q<1e-6){var lo=Math.max(0,1-Math.sqrt(w/Math.PI));return w/Math.max(1e-6,Math.sqrt((1-lo)*(1+lo)));}
   return w/(2*q);}
+/* Quadrilateralized spherical cube (QSC), the equal-area six-face sphere map.
+   See https://proj.org/en/stable/operations/projections/qsc.html. The square
+   half-width sqrt(pi/6) gives each face area 2pi/3. Net is centred at x=0.
+   Dominant absolute axis (ties X,Y,Z) assigns each physical node once. */
+var QSC_H=Math.sqrt(Math.PI/6),QSC_C=[[-1,0],[3,0],[1,0],[-3,0],[-1,2],[-1,-2]];
+var QSC_N=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],QSC_U=[[0,1,0],[0,-1,0],[-1,0,0],[1,0,0],[0,1,0],[0,1,0]],QSC_V=[[0,0,1],[0,0,1],[0,0,1],[0,0,1],[-1,0,0],[1,0,0]];
+function qscDot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function sphereQSCFace(p){var k=0;if(Math.abs(p[1])>Math.abs(p[k]))k=1;if(Math.abs(p[2])>Math.abs(p[k]))k=2;return 2*k+(p[k]<0?1:0);}
+function sphereQSC(p){var r=Math.hypot(p[0],p[1],p[2]),f=sphereQSCFace(p),c=QSC_C[f];if(!(r>0))return [c[0]*QSC_H,c[1]*QSC_H,0];
+  var n=qscDot(p,QSC_N[f])/r,u=qscDot(p,QSC_U[f])/r,v=qscDot(p,QSC_V[f])/r,t=Math.atan2(v,u),sector=Math.floor((t+Math.PI/4)/(Math.PI/2)),theta=t-sector*Math.PI/2;
+  var mu=Math.atan((12/Math.PI)*(theta-Math.asin(Math.sin(theta)/Math.sqrt(2)))),den=Math.cos(mu)**2*(1-Math.cos(Math.atan(1/Math.cos(theta)))),rho=Math.sqrt(Math.max(0,(u*u+v*v)/(1+n)/den)),a=mu+sector*Math.PI/2;
+  /* Off-surface data stay visible by scaling their local displacement; the
+     physical inDomain check, weight and hover coordinates are untouched. */
+  return [QSC_H*(c[0]+r*rho*Math.cos(a)),QSC_H*(c[1]+r*rho*Math.sin(a)),0];}
+function sphereQSCInv(p){var X=p[0]/QSC_H,Y=p[1]/QSC_H,f=0,best=Infinity;
+  QSC_C.forEach(function(c,k){var d=Math.max(Math.abs(X-c[0]),Math.abs(Y-c[1]));if(d<best){best=d;f=k;}});
+  var u=X-QSC_C[f][0],v=Y-QSC_C[f][1],r=Math.hypot(u,v),a=Math.atan2(v,u),sector=Math.floor((a+Math.PI/4)/(Math.PI/2)),mu=a-sector*Math.PI/2;
+  var target=Math.PI/12*Math.tan(mu),theta=Math.atan2(Math.sin(target),Math.cos(target)-1/Math.sqrt(2)),d=r*r*Math.cos(mu)**2*(1-Math.cos(theta)/Math.sqrt(1+Math.cos(theta)**2)),n=Math.max(-1,Math.min(1,1-d)),rr=Math.sqrt(Math.max(0,d*(2-d))),alpha=theta+sector*Math.PI/2;
+  return QSC_N[f].map(function(v,k){return n*v+rr*(Math.cos(alpha)*QSC_U[f][k]+Math.sin(alpha)*QSC_V[f][k]);});}
+function qscNetBounds(r){var b=[-4*QSC_H,-3*QSC_H,4*QSC_H,3*QSC_H];exteriorNodes('sphere',r).forEach(function(p){var q=sphereQSC(p);b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[0]);b[3]=Math.max(b[3],q[1]);});return b;}
+function drawQSCNet(ctx,cx,cy,scale){QSC_C.forEach(function(c){var x=cx+QSC_H*(c[0]-1)*scale,y=cy-QSC_H*(c[1]+1)*scale,h=2*QSC_H*scale;ctx.moveTo(x,y);ctx.lineTo(x+h,y);ctx.lineTo(x+h,y+h);ctx.lineTo(x,y+h);ctx.closePath();});}
 function trigPt(dom,p){if(!trigOn(dom))return p;var d=DOM[dom].dim,q=p.slice(),k;
   if(dom==='prism'){var a2=trigPt('triangle',[p[0],p[1]]);return [a2[0],a2[1],asin1(p[2])];}
   if(dom==='ball'){var rp=Math.hypot(p[0],p[1],p[2]);return [Math.atan2(p[1],p[0])/Math.PI,rp>1e-12?Math.asin(Math.max(-1,Math.min(1,p[2]/rp)))/HPI:0,2*rp-1];}
   if(dom==='disk')return diskLambert(p);
-  if(dom==='sphere')return [Math.atan2(p[1],p[0])/Math.PI,Math.asin(Math.max(-1,Math.min(1,p[2])))/HPI,0];
+  if(dom==='sphere')return sphereQSC(p);
   if(dom==='pyramid')return pyramidMap(p,asin1);
   if(DOM[dom].box){for(k=0;k<d;k++)q[k]=asin1(p[k]);return q;}
   var s=1,a=[],tot=0;for(k=0;k<d;k++)s-=p[k];
@@ -3748,7 +3769,7 @@ function trigInv(dom,u){if(!trigOn(dom))return u;var d=DOM[dom].dim,q=u.slice(),
   if(dom==='prism'){var b2=trigInv('triangle',[u[0],u[1]]);return [b2[0],b2[1],sin1(u[2])];}
   if(dom==='ball'){var lo2=u[0]*Math.PI,la2=u[1]*HPI,rr3=(u[2]+1)/2;return [rr3*Math.cos(la2)*Math.cos(lo2),rr3*Math.cos(la2)*Math.sin(lo2),rr3*Math.sin(la2)];}
   if(dom==='disk')return diskLambertInv(u);
-  if(dom==='sphere'){var lo=u[0]*Math.PI,la=u[1]*HPI;return [Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)];}
+  if(dom==='sphere')return sphereQSCInv(u);
   if(dom==='pyramid')return pyramidMap(u,sin1);
   if(DOM[dom].box){for(k=0;k<d;k++)q[k]=sin1(u[k]);return q;}
   var b=[1],bsum=0,umax=0;for(k=0;k<d;k++){b[0]-=u[k];b.push(u[k]);}
@@ -3759,7 +3780,7 @@ function trigInv(dom,u){if(!trigOn(dom))return u;var d=DOM[dom].dim,q=u.slice(),
   for(var it=0;it<14;it++){var f=-1,df=0;for(k=0;k<=d;k++){var th=S*b[k],sn=Math.sin(th);f+=sn*sn;df+=b[k]*Math.sin(2*th);}
     if(Math.abs(df)<1e-15)break;var stp=f/df;S-=stp;if(S<=0)S=.5*hi;if(S>=hi)S=hi-1e-12;if(Math.abs(stp)<1e-14)break;}
   for(k=0;k<d;k++){var s2=Math.sin(S*b[k+1]);q[k]=s2*s2;}return q;}
-function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;if(dom==='disk')return diskLambertWeight(p,aw);if(dom==='ball'){var rq=Math.hypot(p[0],p[1],p[2]),cq=Math.sqrt(Math.max(0,1-(rq>1e-12?p[2]*p[2]/(rq*rq):0)));return aw*4/(Math.PI*Math.PI)/Math.max(1e-6,rq*rq*cq);}if(dom==='sphere')return aw/Math.max(1e-6,Math.sqrt(Math.max(0,1-p[2]*p[2])));var d=DOM[dom].dim,r0=d===1?aw/2:(d===2?Math.sqrt(aw/Math.PI):Math.cbrt(3*aw/(4*Math.PI))),k;
+function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;if(dom==='disk')return diskLambertWeight(p,aw);if(dom==='ball'){var rq=Math.hypot(p[0],p[1],p[2]),cq=Math.sqrt(Math.max(0,1-(rq>1e-12?p[2]*p[2]/(rq*rq):0)));return aw*4/(Math.PI*Math.PI)/Math.max(1e-6,rq*rq*cq);}if(dom==='sphere')return aw;var d=DOM[dom].dim,r0=d===1?aw/2:(d===2?Math.sqrt(aw/Math.PI):Math.cbrt(3*aw/(4*Math.PI))),k;
   if(dom==='prism'){var zj=Math.abs(p[2])<=1?HPI*Math.sqrt(Math.max(1e-12,1-p[2]*p[2])):HPI;return trigWeight('triangle',[p[0],p[1]],aw)/zj;}
   if(dom==='pyramid'){
     var h=1-p[2];
@@ -4196,7 +4217,7 @@ function drawMirrorSides(ctx,project,sides,angular){
       var a=side[i-1],b=side[i],steps=angular?24:1;
       for(var j=1;j<=steps;j++){
         var t=j/steps,q=project(a.map(function(v,k){return v*(1-t)+b[k]*t;}));
-        ctx.lineTo(q.x,q.y);
+        if(first.face!==undefined&&q.face!==first.face)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);first=q;
       }
     }
   });
@@ -4278,7 +4299,7 @@ function drawSymDomain(ctx,project,edges,angular){
     ctx.moveTo(first.x,first.y);
     for(var j=1;j<=steps;j++){
       var t=j/steps,q=project(a.map(function(v,k){return v*(1-t)+b[k]*t;}));
-      ctx.lineTo(q.x,q.y);
+      if(first.face!==undefined&&q.face!==first.face)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);first=q;
     }
   });
   ctx.stroke();ctx.restore();
@@ -4628,12 +4649,13 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
   if(!cw)return;
   if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(chh*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);}
   var zz=zoomCtx(ctx,cv,dpr);
-  var dim=d.dim,is3=dim===3,RM=dim===2?st.R2:st.R,scale=1,cx=0,cy=0,depth=0;
-  // The sphere's longitude/latitude map is planar and stays front-facing in Figure A2.
-  if(st.dom==='sphere'&&cv===cvAlt)RM=rotYP(0,0);
+  var dim=d.dim,is3=dim===3,QSC=st.dom==='sphere'&&trigOn(st.dom),RM=dim===2?st.R2:st.R,scale=1,cx=0,cy=0,depth=0;
+  // The QSC net is planar and remains fixed, independent of rotation/perspective.
+  if(QSC)RM=rotYP(0,0);
   var O=octOn(st.dom);
   var M0=RM[0],M1=RM[1],M2=RM[2];
   function proj(p){
+    if(QSC){var q=sphereQSC(p);return {x:cx+q[0]*scale,y:cy-q[1]*scale,z:0,k:1,face:sphereQSCFace(p)};}
     /* octant view (triangle): R2 initially looks along (1,1,1), giving the three edges equal perspective; dragging rotates the sphere.
        half-circle view (interval): x = cos theta on a half circle */
     if(O&&dim===1){var th=octTheta(p[0]);return {x:cx+OCT1*Math.cos(th)*scale,y:cy+OCT1*scale*.5-OCT1*Math.sin(th)*scale,z:0,k:1};}
@@ -4651,7 +4673,8 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     if(dim===1)return {x:cx+x*scale,y:cy-y*scale,z:0,k:1};
     var x1=M0[0]*x+M0[1]*y+M0[2]*z,y1=M1[0]*x+M1[1]*y+M1[2]*z,z2=M2[0]*x+M2[1]*y+M2[2]*z,k=1;return {x:cx+x1*scale*k,y:cy-y1*scale*k,z:z2,k:k};}
   var pad=Math.min(30,Math.min(cw,chh)*.11);
-  if(is3){
+  if(QSC){var b=qscNetBounds(comparison?comparison.bounds:r);scale=Math.min((cw-2*pad)/(b[2]-b[0]),(chh-2*pad)/(b[3]-b[1]));cx=(cw-scale*(b[0]+b[2]))/2;cy=(chh+scale*(b[1]+b[3]))/2;}
+  else if(is3){
     // Rotation preserves a bounding sphere. With perspective, its projected
     // radius is R/sqrt(1-(depth*R)^2), independent of the rotation.
     var radius=0;
@@ -4671,7 +4694,8 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
   }
   var edge=cssv('--edge'),w0=parse(comparison&&comparison.palette?comparison.palette[0]:cssv('--w0')),w1=parse(comparison&&comparison.palette?comparison.palette[1]:cssv('--w1')),surf=cssv('--surface');
   if(st.edge){ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.beginPath();
-    if(dim===1&&O){for(var oi1=0;oi1<=96;oi1++){var q1=proj([Math.cos(Math.PI*(1-oi1/96))]);if(oi1===0)ctx.moveTo(q1.x,q1.y);else ctx.lineTo(q1.x,q1.y);}var dA=proj([-1]),dB=proj([1]);ctx.moveTo(dA.x,dA.y);ctx.lineTo(dB.x,dB.y);}
+    if(QSC){drawQSCNet(ctx,cx,cy,scale);}
+    else if(dim===1&&O){for(var oi1=0;oi1<=96;oi1++){var q1=proj([Math.cos(Math.PI*(1-oi1/96))]);if(oi1===0)ctx.moveTo(q1.x,q1.y);else ctx.lineTo(q1.x,q1.y);}var dA=proj([-1]),dB=proj([1]);ctx.moveTo(dA.x,dA.y);ctx.lineTo(dB.x,dB.y);}
     else if(dim===1){var a=proj([-1]),b=proj([1]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
     else if(O&&dim===2){for(var oe=0;oe<3;oe++){var va=d.verts[oe],vb=d.verts[(oe+1)%3];for(var oi=0;oi<=64;oi++){var ot=oi/64,oq=proj([va[0]+ot*(vb[0]-va[0]),va[1]+ot*(vb[1]-va[1])]);if(oe===0&&oi===0)ctx.moveTo(oq.x,oq.y);else ctx.lineTo(oq.x,oq.y);}}ctx.closePath();}
     else if(st.dom==='disk'){diskCircle().forEach(function(v,i){var q=proj(v);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();}
@@ -4684,13 +4708,13 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
         for(var si=0;si<4;si++)for(var tt=0;tt<=24;tt++){var e2=[sr[si][0]+(sr[si+1][0]-sr[si][0])*tt/24,sr[si][1]+(sr[si+1][1]-sr[si][1])*tt/24],q4=proj(trigInv(st.dom,[e2[0]*sl,e2[1]*sl,0]));if(si===0&&tt===0)ctx.moveTo(q4.x,q4.y);else ctx.lineTo(q4.x,q4.y);}}
       else{sg(function(c,s2){return [c,s2,0];});sg(function(c,s2){return [0,c,s2];});sg(function(c,s2){return [s2,0,c];});}}
     else d.edges.forEach(function(e){var a=proj(d.verts[e[0]]),b=proj(d.verts[e[1]]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);});
-    ctx.stroke();if(!O)figureTicks(ctx,st.dom,proj);else if(dim===3){}else if(dim===1){drawArcTicks(ctx,proj,(r&&r.deg)||st.n);if(r&&r.pts)drawArcLinks(ctx,proj,r.pts);}else{drawOctTicks(ctx,proj,(r&&r.deg)||st.n);drawOctRightAngles(ctx,proj);}}
+    ctx.stroke();if(!O&&!QSC)figureTicks(ctx,st.dom,proj);else if(dim===3){}else if(dim===1){drawArcTicks(ctx,proj,(r&&r.deg)||st.n);if(r&&r.pts)drawArcLinks(ctx,proj,r.pts);}else{drawOctTicks(ctx,proj,(r&&r.deg)||st.n);drawOctRightAngles(ctx,proj);}}
   if(!r||!r.pts){cv._pts=[];cv._hq=null;clearHover();
     if(r&&!r.pts){ctx.save();ctx.font='500 13px system-ui,sans-serif';ctx.fillStyle=cssv('--muted');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t(PTS_ST[st.dom]==='err'?'loadPtsErr':'loadingPts'),cw/2,chh/2);ctx.restore();}
     drawTrigTag(ctx,st.dom,chh,O,r);return;}
   if(comparison&&comparison.overlay){
     /* Overlay of two rules: first rule dark-blue circles, second rule dark-red crosses, all nodes the same size. */
-    var ovN=Math.max(r.n,comparison.overlay.n),ovBase=Math.max(2.5,Math.min(cw,chh)/(dim===1?24:(is3?Math.pow(ovN,1/3)*26:Math.sqrt(ovN)*13)))/zz;
+    var ovN=Math.max(r.n,comparison.overlay.n),ovBase=Math.max(2.5,Math.min(cw,chh)/(dim===1?24:(is3&&!QSC?Math.pow(ovN,1/3)*26:Math.sqrt(ovN)*13)))/zz;
     var ovPts=function(rule){return rule.pts.map(function(p,k){var q=dim===2?proj([p[0],p[1],0]):proj(p);q.k=k;return q;});};
     var ovA=ovPts(r),ovB=ovPts(comparison.overlay),ovLink=comparison.link,ovRule=[r,comparison.overlay],ovItems=[];
     ctx.save();
@@ -4728,7 +4752,7 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     if(hi>=0){var accC=cssv('--accent');ctx.strokeStyle=accC;ctx.lineWidth=1.8;ctx.globalAlpha=.9;
       cl2.forEach(function(poly,k){if(!visible[k]||!inOrb[k]||poly.length<3)return;ctx.beginPath();poly.forEach(function(v,m){var q=proj(v);if(m===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();ctx.strokeStyle=representatives[k]?accC:'rgb(192,192,192)';ctx.stroke();});}
     ctx.restore();}
-  if(dim===3&&st.dance&&st.cells&&!st.pack&&!st.size&&!O){var cl3d=cells3(r,st.dom),dv3=dancePoly3(r,st.tm||0);drawCells3(ctx,cl3d,dv3,proj,RM,cssv('--ink'));}
+  if(dim===3&&st.dance&&st.cells&&!st.pack&&!st.size&&!O&&!QSC){var cl3d=cells3(r,st.dom),dv3=dancePoly3(r,st.tm||0);drawCells3(ctx,cl3d,dv3,proj,RM,cssv('--ink'));}
   var dv2=null,Hh=.55;
   if(dim===2&&st.dance){dv2=dancePoly2(r,st.tm||0);
     if(!st.pack)drawCols(ctx,cells2(r,d),dv2,function(x,y,v){return proj([x,y,v==null?0:v*Hh]);},.38,.14,cssv('--ink'));}
@@ -4748,13 +4772,13 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     ctx.beginPath();ctx.arc(lx+13,ly+66,6,0,6.2832);ctx.fillStyle=cssv('--w0');ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=ink;ctx.fillText(t('legPts').replace('{N}',r.n),lx+34,ly+66);ctx.restore();}
   var ws=r.pts.map(lastCol),wmin=Math.min.apply(null,ws),wmax=Math.max.apply(null,ws),wavg=ws.reduce(function(a,b){return a+b;},0)/ws.length;
   var items=r.pts.map(function(p,i){var q=dim===2?proj([p[0],p[1],dv2?dv2[i]*Hh:0]):proj(p);q.w=ws[i];q.i=i;if(d1)q.y-=d1.ev(p[0])*H1;return q;}).filter(function(q){return visible[q.i];});items.sort(function(a,b){return a.z-b.z;});
-  var nnr=st.pack?nnRadii(r,d,dim).map(function(v){return v*scale*(dim===1?1.1:1);}):null;
-  var base=Math.max(2.2,Math.min(cw,chh)/(dim===1?24:(is3?Math.pow(r.n,1/3)*26:Math.sqrt(r.n)*13)));
+  var nnr=st.pack?nnRadii(r,d,QSC?2:dim).map(function(v){return v*scale*(dim===1?1.1:1);}):null;
+  var base=Math.max(2.2,Math.min(cw,chh)/(dim===1?24:(is3&&!QSC?Math.pow(r.n,1/3)*26:Math.sqrt(r.n)*13)));
   var ctr=proj(dim===2?[d.c[0],d.c[1],0]:d.c),hq=null,inkC=cssv('--ink');
   // Very large Newton–Cotes weights would make literal-size markers cover the whole plot.
   var oversizedWeights=r.kind==='nc'&&r.n>51;
   if(oversizedWeights)wavg=ws.reduce(function(sum,w){return sum+Math.abs(w);},0)/ws.length;
-  items.forEach(function(q){var hasNeg=wmin<0,tt=hasNeg?Math.max(q.w,0)/(wmax||1):(wmax>wmin?(q.w-wmin)/(wmax-wmin):.5),c=hasNeg&&q.w<0?lerpc(NEGL,NEGD,Math.min(1,q.w/wmin)):lerpc(w0,w1,tt),rad=(dim===1&&d1?.5:1)*base*(st.size?Math.pow(Math.abs(q.w/wavg),dim===3?1/3:.5):1)*q.k;
+  items.forEach(function(q){var hasNeg=wmin<0,tt=hasNeg?Math.max(q.w,0)/(wmax||1):(wmax>wmin?(q.w-wmin)/(wmax-wmin):.5),c=hasNeg&&q.w<0?lerpc(NEGL,NEGD,Math.min(1,q.w/wmin)):lerpc(w0,w1,tt),rad=(dim===1&&d1?.5:1)*base*(st.size?Math.pow(Math.abs(q.w/wavg),dim===3&&!QSC?1/3:.5):1)*q.k;
     var trueSize=st.size&&!st.pack&&!oversizedWeights;
     if(trueSize){var aw=O?(dim===1?octWeight1(r.pts[q.i][0],Math.abs(q.w))*OCT1/1.1:(dim===3?tetWeight(r.pts[q.i],Math.abs(q.w)):octWeight(r.pts[q.i],Math.abs(q.w)))):(trigOn(st.dom)?trigWeight(st.dom,r.pts[q.i],Math.abs(q.w)):Math.abs(q.w))*shpDet(st.dom),R=dim===1?aw/2:(dim===2||st.dom==='sphere'?Math.sqrt(aw/Math.PI):Math.cbrt(3*aw/(4*Math.PI)));rad=Math.max(.8,R*(dim===1?1.1:d.s)*scale*q.k);}
     else{rad=Math.max(1.6,Math.min(rad,base*2.4));if(dim===1&&d1)rad=Math.min(rad,9);rad/=zz;}
@@ -4763,10 +4787,10 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     if(q.i===hi)hq=q;
     var inH=comparison?(!comparison.bins||comparison.bins.has(weightHistBin(q.w))):histSel(r.pts[q.i]);q.act=inH;
     var dimF=(!inH?.1:1)*((hi>=0&&!inOrb[q.i])?.22:1)*(onMirror[q.i]||representatives[q.i]?1:(hAny&&inH?1:.35));
-    if(st.pack){if(onMirror[q.i]){ctx.save();ctx.globalAlpha=.55*dimF;ctx.fillStyle='rgb(120,120,120)';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.2832);ctx.fill();ctx.restore();}else packBall(ctx,q,q.r,c,dimF);return;}
+    if(st.pack){if(QSC){ctx.save();ctx.globalAlpha=.55*dimF;ctx.fillStyle='rgb('+c.map(Math.round).join(',')+')';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.2832);ctx.fill();ctx.restore();return;}if(onMirror[q.i]){ctx.save();ctx.globalAlpha=.55*dimF;ctx.fillStyle='rgb(120,120,120)';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.2832);ctx.fill();ctx.restore();}else packBall(ctx,q,q.r,c,dimF);return;}
     var rgb='rgb('+c.map(Math.round).join(',')+')';
     if(dim>=2&&!inDomain(st.dom,r.pts[q.i])){ctx.save();ctx.setLineDash([3,4]);ctx.lineWidth=1.2;ctx.strokeStyle=inkC;ctx.globalAlpha=.75*dimF;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(ctr.x,ctr.y);ctx.stroke();ctx.restore();}
-    if(trueSize&&dim===3){if(onMirror[q.i]){ctx.save();ctx.globalAlpha=.55*dimF;ctx.fillStyle=rgb;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.restore();}else packBall(ctx,q,rad,c,(representatives[q.i]?1:.55)*dimF);ctx.save();ctx.globalAlpha=dimF;ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=onMirror[q.i]?'rgb(120,120,120)':(representatives[q.i]?rgb:inkC);ctx.fill();ctx.restore();return;}
+    if(trueSize&&dim===3&&!QSC){if(onMirror[q.i]){ctx.save();ctx.globalAlpha=.55*dimF;ctx.fillStyle=rgb;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.restore();}else packBall(ctx,q,rad,c,(representatives[q.i]?1:.55)*dimF);ctx.save();ctx.globalAlpha=dimF;ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=onMirror[q.i]?'rgb(120,120,120)':(representatives[q.i]?rgb:inkC);ctx.fill();ctx.restore();return;}
     ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);
     if(trueSize){ctx.globalAlpha=(onMirror[q.i]?.55:.4)*dimF;ctx.fillStyle=rgb;ctx.fill();ctx.globalAlpha=.9*dimF;ctx.lineWidth=1;ctx.strokeStyle=rgb;ctx.stroke();ctx.globalAlpha=dimF;
       ctx.beginPath();ctx.arc(q.x,q.y,1.5,0,6.2832);ctx.fillStyle=onMirror[q.i]?'rgb(120,120,120)':(representatives[q.i]?rgb:inkC);ctx.fill();ctx.globalAlpha=1;}
@@ -5037,7 +5061,7 @@ function exGeom(){var dom=st.dom,T=trigOn(dom),key=dom+'|'+st.fn+'|'+(T?1:0);if(
     for(var q=0;q<n;q++){var p;
       if(dom==='prism'){var u2=[rng(),rng()].sort(function(a,b){return a-b;});p=[u2[0],u2[1]-u2[0],2*rng()-1];if(T)p=trigInv(dom,p);}
       else if(dom==='ball'){var gb=rng()*2-1,lb=Math.asin(gb),ob=Math.PI*(2*rng()-1),rb2=Math.cbrt(rng());p=[rb2*Math.cos(lb)*Math.cos(ob),rb2*Math.cos(lb)*Math.sin(ob),rb2*gb];if(T)p=trigPt(dom,p);}
-      else if(dom==='sphere'){var gx=rng()*2-1,la=Math.asin(gx),lo=Math.PI*(2*rng()-1);p=[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),gx];if(T)p=trigPt(dom,p);}
+      else if(dom==='sphere'){var gx=rng()*2-1,la=Math.asin(gx),lo=Math.PI*(2*rng()-1);p=[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),gx];}
       else if(dom==='pyramid'){
         var h=Math.cbrt(rng());
         p=[h*(2*rng()-1),h*(2*rng()-1),1-h];
@@ -5094,6 +5118,13 @@ function drawExampleCanvas(ex,r,cells){
     r.pts.forEach(function(p){var v=f([p[0],p[1]]),a=P(p[0],p[1],null),b=P(p[0],p[1],v);ectx.strokeStyle=ink;ectx.lineWidth=1;ectx.globalAlpha=.55;ectx.beginPath();ectx.moveTo(a.x,a.y);ectx.lineTo(b.x,b.y);ectx.stroke();ectx.globalAlpha=1;
       ectx.beginPath();ectx.arc(b.x,b.y,3.2,0,6.2832);ectx.fillStyle=ink;ectx.fill();ectx.strokeStyle=surf;ectx.lineWidth=1;ectx.stroke();});
     drawTrigTag(ectx,dom,chh);return;}
+  if(dom==='sphere'&&trigOn(dom)){
+    var padQ=Math.min(24,Math.min(cw,chh)*.08),sc=Math.min((cw-2*padQ)/(8*QSC_H),(chh-2*padQ)/(6*QSC_H)),xp=cw/2,yp=chh/2;
+    function pQ(p){var q=sphereQSC(p);return {x:xp+q[0]*sc,y:yp-q[1]*sc};}
+    ectx.strokeStyle=edge;ectx.lineWidth=1.5;ectx.beginPath();drawQSCNet(ectx,xp,yp,sc);ectx.stroke();
+    g.C.forEach(function(p){var q=pQ(p);ectx.beginPath();ectx.arc(q.x,q.y,2.1,0,6.2832);ectx.fillStyle=col(p[3],.48);ectx.fill();});
+    r.pts.forEach(function(p){var q=pQ(p);ectx.beginPath();ectx.arc(q.x,q.y,r.pts.length>600?2:3.1,0,6.2832);ectx.fillStyle=ink;ectx.fill();ectx.strokeStyle=surf;ectx.lineWidth=.8;ectx.stroke();});
+    drawTrigTag(ectx,dom,chh);return;}
   var cc=d.c,ss=d.s,Pc=function(p){var q0=trigPt(dom,p);return proj(shp(dom,(q0[0]-cc[0])*ss,(q0[1]-cc[1])*ss,(q0[2]-cc[2])*ss));};
   var cl=g.C.map(function(p){var q=Pc(p);q.v=p[3];return q;});cl.sort(function(a,b){return a.z-b.z;});
   ectx.strokeStyle=edge;ectx.lineWidth=1.5;ectx.beginPath();d.edges.forEach(function(e){var a=Pc(d.verts[e[0]]),b=Pc(d.verts[e[1]]);ectx.moveTo(a.x,a.y);ectx.lineTo(b.x,b.y);});ectx.stroke();
@@ -5104,7 +5135,7 @@ function drawExampleCanvas(ex,r,cells){
   nodes.forEach(function(q){ectx.beginPath();ectx.arc(q.x,q.y,nr*q.k,0,6.2832);ectx.fillStyle=ink;ectx.fill();ectx.strokeStyle=surf;ectx.lineWidth=.8;ectx.stroke();});
   drawTrigTag(ectx,dom,chh);}
 [ex,exAngle].forEach(function(ex){
-ex.addEventListener('pointerdown',function(e){if(DOM[st.dom].dim<2||ex.__pinch)return;if(exDrag&&exDrag.id!==e.pointerId){exDrag=null;return;}exDrag={id:e.pointerId,x:e.clientX,y:e.clientY};try{ex.setPointerCapture(e.pointerId);}catch(_){}});
+ex.addEventListener('pointerdown',function(e){if(DOM[st.dom].dim<2||ex.__pinch||(st.dom==='sphere'&&ex===exAngle))return;if(exDrag&&exDrag.id!==e.pointerId){exDrag=null;return;}exDrag={id:e.pointerId,x:e.clientX,y:e.clientY};try{ex.setPointerCapture(e.pointerId);}catch(_){}});
 ex.addEventListener('pointermove',function(e){if(!exDrag||exDrag.id!==e.pointerId||ex.__pinch){if(ex.__pinch)exDrag=null;return;}var dx=e.clientX-exDrag.x,dy=e.clientY-exDrag.y;exDrag.x=e.clientX;exDrag.y=e.clientY;exV.R=dragR(exV.R,dx,e.pointerType!=='touch'?dy:0);drawEx();});
 ['pointerup','pointercancel'].forEach(function(n){ex.addEventListener(n,function(e){if(exDrag&&exDrag.id===e.pointerId)exDrag=null;});});
 });

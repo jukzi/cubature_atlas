@@ -117,9 +117,10 @@ for(const p of [[0,0],[.2,.3],[.6,-.4],[.9,0],[1.2,.1]]){
 }
 for(const v of diskCircle())near(Math.hypot(...trigPt('disk',v)),1,2e-8);
 assert.equal(diskCircle().length,96);
-// The sphere's existing longitude/latitude coordinates are unchanged.
-near(trigPt('sphere',[0,1,0])[0],.5);
-near(trigPt('sphere',[0,0,1])[1],1);
+// Sphere uses QSC, not longitude/latitude; its equal-area weights are unchanged.
+near(trigPt('sphere',[0,1,0])[0],QSC_H);
+near(trigPt('sphere',[0,0,1])[1],2*QSC_H);
+near(trigWeight('sphere',[0,0,1],.25),.25);
 near(trigPt('square',[.5,0])[0],1/3);
 st.trig=false;
 assert.deepStrictEqual(trigPt('disk',[.2,.3]),[.2,.3]);
@@ -318,6 +319,46 @@ assert.ok(html.includes('chartTipSymbol(selk,rw.err/ev<1e-16||logs[nn-1]<=FLOOR)
 assert.ok(html.includes("chartTipSymbol('noise',false)"));
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_sphere_qsc_coordinates_and_construction(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), crypto=require('crypto');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const st={trig:true,dom:'sphere'}, HPI=Math.PI/2, DOM={sphere:{dim:3}};
+eval(read('function trigOn(', 'function drawTrigTag('));
+const near=(a,b,tol=1e-10)=>assert.ok(Math.abs(a-b)<tol,a+' != '+b);
+const unit=p=>{const r=Math.hypot(...p);return p.map(v=>v/r)};
+const dis=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+for(let f=0;f<6;f++){
+  const p=QSC_N[f],q=sphereQSC(p);near(q[0],QSC_H*QSC_C[f][0]);near(q[1],QSC_H*QSC_C[f][1]);near(dis(sphereQSCInv(q),p),0);
+  for(const a of [-.9,-.3,0,.2,.9])for(const b of [-.8,-.4,0,.6,.95]){
+    const p0=unit(p.map((v,i)=>v+a*QSC_U[f][i]+b*QSC_V[f][i])),q0=trigPt('sphere',p0);
+    assert.equal(sphereQSCFace(p0),f);assert.ok(q0.every(Number.isFinite));
+    assert.ok(Math.abs(q0[0]/QSC_H-QSC_C[f][0])<=1+1e-12);assert.ok(Math.abs(q0[1]/QSC_H-QSC_C[f][1])<=1+1e-12);
+    near(dis(trigInv('sphere',q0),p0),0,1e-9);near(trigWeight('sphere',p0,.01),.01);
+    if(a!==0&&b!==0&&Math.abs(a)!==Math.abs(b)){
+      const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+      const u=unit(cross(p0,QSC_U[f])),v=cross(p0,u),h=1e-6;
+      function diff(t){const ap=sphereQSC(unit(p0.map((v,i)=>v+h*t[i]))),am=sphereQSC(unit(p0.map((v,i)=>v-h*t[i])));return ap.map((v,i)=>(v-am[i])/(2*h))}
+      const dx=diff(u),dy=diff(v);near(Math.abs(dx[0]*dy[1]-dx[1]*dy[0]),1,2e-6);
+    }
+  }
+}
+near(6*4*QSC_H*QSC_H,4*Math.PI);assert.equal(sphereQSCFace([1,1,1]),0);assert.equal(sphereQSCFace([0,1,1]),2);
+for(const p of [[0,0,0],[1.5,0,0],[.5,.4,.3],[1,1,1]])assert.ok(sphereQSC(p).every(Number.isFinite));
+st.trig=false;assert.deepStrictEqual(trigPt('sphere',[0,1,0]),[0,1,0]);
+const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));
+for(const lang of ['en','de','ru','zh']){
+ const T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
+ for(const k of ['trigTagSphere','idea_sphere1_h','idea_sphere1','idea_sphere2_h','idea_sphere2','idea_sphere3_h','idea_sphere3','idea_sphere4_h','idea_sphere4','symDom_sphere','symx_sphere_full','symx_sphere_central']){
+ assert.ok(T[k],lang+' '+k);if(lang!=='en')assert.equal(T._source[k],crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16));}
+ assert.ok(T.idea_sphere1.includes('QSC'));assert.ok(T.idea_sphere3.includes('HEALPix'));assert.ok(T.symx_sphere_full.includes('48'));
+}
+assert.ok(html.includes("sphere:[['sphere1',1,null],['sphere2',2,null],['sphere3',2,null],['sphere4',4,null]]"));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_sphere_angle_view_stays_front_facing(self):
         script = r"""
