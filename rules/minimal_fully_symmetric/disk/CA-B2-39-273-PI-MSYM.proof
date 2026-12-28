@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-39-273-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/disk/CA-B2-39-273-PI-MSYM.json",
+ "domain": "disk",
+ "degree": 39,
+ "points": 273,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c3dadee51be9b24a",
+ "stored": {
+  "res_bound": 9.37531220906479e-13,
+  "res_ok": true,
+  "margin_exact": 0.0005639542098899719,
+  "minw_exact": 0.000772276072839,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.094362276307709e-15,
+  "mode": "d2",
+  "equations": 210,
+  "unknowns": 211,
+  "dist": 1.4105716760547244e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.34,
+ "ok_stored": true,
+ "ok_exist": true
+}

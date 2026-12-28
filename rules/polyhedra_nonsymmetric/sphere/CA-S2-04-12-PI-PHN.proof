@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-04-12-PI-PHN",
+ "file": "rules/polyhedra_nonsymmetric/sphere/CA-S2-04-12-PI-PHN.json",
+ "domain": "sphere",
+ "degree": 4,
+ "points": 12,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d5d4e2246f38a868",
+ "stored": {
+  "res_bound": 1.0966071124660537e-16,
+  "res_ok": true,
+  "margin_exact": -1.4225578693313342e-16,
+  "minw_exact": 1.0471975511965976,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.965118418818509e-16,
+  "mode": "sym2",
+  "equations": 13,
+  "unknowns": 18,
+  "dist": 2.3834136064818945e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.26,
+ "ok_stored": true,
+ "ok_exist": true
+}

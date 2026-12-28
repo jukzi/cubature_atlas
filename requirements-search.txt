@@ -1,0 +1,6 @@
+# Numerical searches, native CPU kernels and formula/interval support.
+numpy
+scipy
+numba
+python-flint
+mpmath==1.3.0

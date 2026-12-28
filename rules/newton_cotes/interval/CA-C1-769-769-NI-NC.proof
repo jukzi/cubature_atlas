@@ -1,0 +1,28 @@
+{
+ "id": "CA-C1-769-769-NI-NC",
+ "file": "rules/newton_cotes/interval/CA-C1-769-769-NI-NC.json",
+ "domain": "interval",
+ "degree": 769,
+ "points": 769,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "a4da7d61eb7fd744",
+ "stored": {
+  "res_bound": 1.596915028868593e-72,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": -1.0330978146537093e+223,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "rational-grid",
+  "dist": 4.5969143963070057e-73,
+  "pos": false,
+  "neg": true,
+  "quality_proved": "NI"
+ },
+ "seconds": 3.39,
+ "ok_stored": true,
+ "ok_exist": true
+}

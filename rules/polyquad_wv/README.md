@@ -2,6 +2,9 @@
 
 This family contains newly computed, fully symmetric positive interior rules.
 It is distinct from `witherden_vincent_2015` (published literature tables).
+The stored rules are retained for historical reference. Polyquad is no longer
+a search backend: neither this family's `search.py` nor the global search
+starts the executable. The instructions below are for reproducing old results.
 
 F. D. Witherden and P. E. Vincent, *On the identification of symmetric
 quadrature rules for finite element methods*, Computers & Mathematics with
@@ -9,7 +12,7 @@ Applications 69 (2015), 1232–1241.
 [DOI: 10.1016/j.camwa.2015.03.017](https://doi.org/10.1016/j.camwa.2015.03.017).
 Official implementation: [PyFR/Polyquad](https://github.com/PyFR/Polyquad).
 
-## Build and reproducibility
+## Historical build and reproducibility
 
 Install CMake, a C++17 compiler, Eigen 3.4+, Boost program_options and
 serialization (1.74+), then build the external GPLv3 upstream separately:
@@ -44,7 +47,7 @@ The upstream code is not vendored in the atlas.
 From the atlas root, with the normal atlas Python dependencies installed:
 
 ```sh
-python code/generate_polyquad_wv.py triangle 5 7 --seed 12345 --seconds 5 --out /tmp/triangle5
+python code/generate_polyquad_wv.py triangle 1 1 --seed 12345 --orbit '1 0 0' --out /tmp/triangle1
 ```
 
 The wrapper uses the official `find -p` and `expand` actions, maps
@@ -54,9 +57,9 @@ noninterior nodes, duplicate nodes, non-full symmetry and rules failing
 the atlas numerical moment tolerance. Every accepted candidate is retained
 (the greatest-margin candidate goes to the requested output directory;
 other candidates go to the local `polyquad_wv_candidates/` directory).
-The numerical check is not an interval proof. Submit only the selected
-rule JSONs in same-domain rule PRs and let the existing CI perform
-minimisation and rigorous proof.
+The numerical check is not an interval proof. Existing stored rules retain
+their ordinary independent validation and proofs. Do not start new Polyquad
+searches through the Atlas search dispatcher.
 
 The supported atlas domains are triangle, square, tetra, cube and
 pyramid. The point count is a search parameter; high degrees may require

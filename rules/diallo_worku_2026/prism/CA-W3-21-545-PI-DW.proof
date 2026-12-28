@@ -1,0 +1,32 @@
+{
+ "id": "CA-W3-21-545-PI-DW",
+ "file": "rules/diallo_worku_2026/prism/CA-W3-21-545-PI-DW.json",
+ "domain": "prism",
+ "degree": 21,
+ "points": 545,
+ "quality": "PI",
+ "status": null,
+ "sha": "51b209102180b9a6",
+ "stored": {
+  "res_bound": 9.189534204576963e-15,
+  "res_ok": true,
+  "margin_exact": 0.0001416710400514,
+  "minw_exact": 7.618421713533623e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-orthogonal",
+  "dist": 2.446856510642157e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "equations": 2024,
+  "unknowns": 2180,
+  "seconds": 50.5,
+  "quality_proved": "PI"
+ },
+ "seconds": 63.82,
+ "ok_stored": true,
+ "ok_exist": true
+}

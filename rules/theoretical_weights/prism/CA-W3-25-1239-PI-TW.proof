@@ -1,0 +1,32 @@
+{
+ "id": "CA-W3-25-1239-PI-TW",
+ "file": "rules/theoretical_weights/prism/CA-W3-25-1239-PI-TW.json",
+ "domain": "prism",
+ "degree": 25,
+ "points": 1239,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e84d86ca8c93fb7a",
+ "stored": {
+  "res_bound": 1.1768146050762482e-14,
+  "res_ok": true,
+  "margin_exact": 0.00025084616172325544,
+  "minw_exact": 2.6967946427206863e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-orthogonal",
+  "dist": 1.3744352024094105e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "equations": 3276,
+  "unknowns": 4956,
+  "seconds": 107.5,
+  "quality_proved": "PI"
+ },
+ "seconds": 199.15,
+ "ok_stored": true,
+ "ok_exist": true
+}

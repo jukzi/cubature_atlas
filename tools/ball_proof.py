@@ -569,17 +569,93 @@ def ball_ico_proof(n, Xq, Wq):
     return None
 
 
+# The pure-Python fixed-point monomial proof is inexpensive for tiny
+# systems, but costs cubic time in the number of moment equations.
+# Keep the existing low-order route, and prefer orthogonal interval
+# proofs for larger exact positive antipodal rules.
+ORTHOGONAL_FIRST_DEGREE = 9
+ORTHOGONAL_FIRST_POINTS = 100
+
+
+def _orthogonal_proofs(n, Xq, Wq, pairs, prefer_oh=False, skip_oversize=False):
+    """Try exact symmetry proof routes without repeating a failed test."""
+    import ball_cartesian_proof
+    import ball_oh_proof
+    rows = sum((d + 1) * (d + 2) // 2 for d in range(0, n + 1, 2))
+    variables = sum(4 if s == 2 else 1 for _, _, s in pairs)
+    oversize = rows * variables > ball_cartesian_proof.MAX_SYSTEM
+    oh_first = prefer_oh or oversize
+    exact_oh = ball_oh_proof.exact_orbits(Xq, Wq) is not None
+
+    oh_result = None
+    if exact_oh and oh_first:
+        oh_result = ball_oh_proof.prove(n, Xq, Wq)
+        if oh_result[1].get("proved"):
+            return oh_result
+    central_result = None
+    if not (oversize and skip_oversize):
+        central_result = ball_cartesian_proof.prove(n, Xq, Wq)
+        if central_result[1].get("proved"):
+            return central_result
+    if exact_oh and not oh_first:
+        oh_result = ball_oh_proof.prove(n, Xq, Wq)
+        if oh_result[1].get("proved"):
+            return oh_result
+    # Prefer the same central diagnostic the old final fallback reported.
+    return central_result or oh_result
+
+
 def check(n, Xq, Wq):
     """Entry point of tools/verify_rigorous.py."""
     import verify_rigorous
     import verify_sphere
+    import ball_cartesian_proof
     verify_sphere.bind(verify_rigorous)
     stored, exist = ball_product_proof(n, Xq, Wq)
-    if not exist.get("proved") and len(Wq) <= MAX_GENERIC:
-        stored, exist = ball_generic_proof(n, Xq, Wq)
-        if not exist.get("proved"):
-            ico = ball_ico_proof(n, Xq, Wq)
-            if ico is not None:
-                return stored, ico
+    if exist.get("proved"):
         return stored, exist
+
+    if n == 9 and len(Wq) == 48:
+        import ball_d5d_proof
+        algebraic = ball_d5d_proof.prove(n, Xq, Wq)
+        if algebraic is not None and algebraic[1].get("proved"):
+            return algebraic
+
+    pairs = ball_cartesian_proof.exact_pairs(Xq, Wq)
+    # Asymmetric equal-weight rules can require all polynomial moments.
+    # Prove them in the orthogonal Cartesian basis with the exact common
+    # normalized mass 1/N before the ill-conditioned monomial fallback.
+    if pairs is None and Wq and n > 0 and all(w == Wq[0] for w in Wq):
+        estored, eexist = ball_cartesian_proof.prove_equal(n, Xq, Wq)
+        if eexist.get("proved"):
+            return estored, eexist
+
+    early = None
+    large = n >= ORTHOGONAL_FIRST_DEGREE or len(Wq) >= ORTHOGONAL_FIRST_POINTS
+    if large and pairs is not None and Wq and all(w > 0 for w in Wq):
+        # The exact rational tests, not floating-point symmetry labels,
+        # decide eligibility. These are the same strict proof routines
+        # normally reached only after the general fixed-point proof.
+        if all(sum(t*t for t in p) < 1 for p in Xq):
+            early = _orthogonal_proofs(n, Xq, Wq, pairs,
+                                       prefer_oh=True, skip_oversize=True)
+            if early is not None and early[1].get("proved"):
+                return early
+
+    # A failed fast route is not a rejection: keep the original generic
+    # monomial and icosahedral fallback, including small-system proofs.
+    if len(Wq) <= MAX_GENERIC:
+        stored, exist = ball_generic_proof(n, Xq, Wq)
+        if exist.get("proved"):
+            return stored, exist
+        ico = ball_ico_proof(n, Xq, Wq)
+        if ico is not None:
+            return stored, ico
+
+    if early is not None:
+        return early
+    if pairs is not None:
+        alternate = _orthogonal_proofs(n, Xq, Wq, pairs)
+        if alternate is not None:
+            return alternate
     return stored, exist

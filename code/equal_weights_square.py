@@ -14,7 +14,8 @@ import os
 import sys
 
 import numpy as np
-from numpy.polynomial import legendre as leg
+from tensor_moment_kernels import square_orbits,square_orbits_fast
+from atlas_kernels import legendre as legendre_tables
 
 TOL = 1e-14
 TAG = "EQW"
@@ -40,22 +41,15 @@ def basis(degree, sym):
 
 
 def leg_tab(t, degree):
-    v = leg.legvander(t, degree).T
-    d = np.zeros_like(v)
-    for k in range(1, degree + 1):
-        c = np.zeros(k + 1)
-        c[k] = 1.0
-        d[k] = leg.legval(t, leg.legder(c))
-    s = np.sqrt((2 * np.arange(degree + 1) + 1) / 2.0)[:, None]
-    return v * s, d * s
+    return legendre_tables(t, degree, measure=2)
 
 
 class Sys:
     def __init__(self, kinds, centre, degree, sym):
         self.kinds, self.centre, self.degree = kinds, centre, degree
         self.idx = basis(degree, sym)
-        self.ii = np.array([i for i, _ in self.idx])
-        self.jj = np.array([j for _, j in self.idx])
+        self.ii = np.array([i for i, _ in self.idx],dtype=int)
+        self.jj = np.array([j for _, j in self.idx],dtype=int)
         o, c = [], []
         for k, kind in enumerate(kinds):
             for im in IMG[kind]:
@@ -66,6 +60,8 @@ class Sys:
         self.cxa, self.cxb, self.cya, self.cyb = c.T
         self.K = len(kinds)
         self.n = len(o) + (1 if centre else 0)
+        if square_orbits_fast is not None:
+            return
         n = len(o)
         self.Sa_x = np.zeros((n, self.K)); self.Sb_x = np.zeros((n, self.K))
         self.Sa_y = np.zeros((n, self.K)); self.Sb_y = np.zeros((n, self.K))
@@ -87,6 +83,12 @@ class Sys:
         y = self.cya * a[self.o] + self.cyb * b[self.o]
         px, dx = leg_tab(x, self.degree)
         py, dy = leg_tab(y, self.degree)
+        if square_orbits_fast is not None:
+            r,jac=square_orbits(px,dx,py,dy,self.ii,self.jj,self.o,self.cxa,self.cxb,self.cya,self.cyb,self.K,self.n)
+            if self.centre:
+                c0=leg_tab(np.zeros(1),self.degree)[0][:,0]
+                r+=c0[self.ii]*c0[self.jj]/self.n
+            return r,jac
         r = (px[self.ii] * py[self.jj]).sum(axis=1)
         if self.centre:
             c0 = leg_tab(np.zeros(1), self.degree)[0][:, 0]

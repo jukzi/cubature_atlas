@@ -40,8 +40,8 @@ Each family is one directory under `rules/`. The family name, including its tran
 | `boundary_collocated_recursive` | `own` | Like `boundary_collocated`, but every facet is itself a rule of the family (recursively down to Gauss–Lobatto) |
 | `theoretical_weights` | `own` | Rules whose weights are exactly the theoretical weights of their nodes, w_i = W·ρ(x_i)/Σρ(x_j) (only the nodes are unknowns; `TW`, made by `code/theoretical_weights.py`) |
 | `equal_weights` | `own` | Rules whose nodes all have exactly the same weight (volume / N; interval and triangle, made by `code/equal_weights_search.py`) |
-| `minimal_pointcount_for_degree_n_PI` | `pi` | Smallest rules of the atlas's own search: positive weights, nodes in the closed domain |
-| `minimal_pointcount_for_degree_n_PO` | `po` | Positive weights, at least one node genuinely outside the domain |
+| `minimal_pointcount_for_degree_n_PI` | `pi` | Best PI: smallest eligible rules from the atlas search or literature, positive weights, nodes in the closed domain |
+| `minimal_pointcount_for_degree_n_PO` | `po` | Best PO: smallest eligible rules from the atlas search or literature, positive weights, at least one node genuinely outside the domain and fewer nodes than the best PI rule |
 | `minimal_pointcount_for_degree_n_NI` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and all nodes in the closed domain (`MPCNI`, made by `code/neg_weight_search.py`) |
 | `minimal_pointcount_for_degree_n_NO` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and at least one node genuinely outside the domain (`MPCNO`, made by `code/neg_weight_search.py`) |
 | `albrecht_collatz_1958` | `literature` | Positive fully symmetric degree-3 triangle rule (6 nodes), reproduced from Albrecht–Collatz (1958) |
@@ -71,7 +71,7 @@ Quality codes, as used by Cools' encyclopaedia: **PI** = positive weights, all n
 
 The build computes the quality from the numbers and rejects a file whose stored quality is wrong. Example: the PO search had returned a degree-30 square rule with 166 nodes whose nodes all lie inside. That makes it a PI rule, so it now lives in the PI family, one node below the 167-node rule. Both are proven with interval arithmetic.
 
-The `fully_symmetric` (SYM) and `minimal_fully_symmetric` (MSYM) families accept multidimensional PI rules invariant under the full domain group, including reflections. The build checks this from the weighted nodes. Rules in `minimal_fully_symmetric` are produced by full-symmetry orbit removal from `fully_symmetric` rules (`code/minimal_sym_elim.py`).
+The `fully_symmetric` (SYM) and `minimal_fully_symmetric` (MSYM) families accept multidimensional PI rules invariant under the full domain group, including reflections. The build checks this from the weighted nodes. The best symmetric family `minimal_fully_symmetric` can hold eligible rules found by direct search or full-symmetry orbit removal from `fully_symmetric` rules (`code/minimal_sym_elim.py`), as well as suitable published rules with their original source retained. The required full-group symmetry check is unchanged.
 
 The `boundary_collocated` (SBP) family accepts fully symmetric PI rules across all five domains whose boundary nodes coincide with a prescribed facet quadrature rule (such as Gauss–Lobatto on intervals and boxes, or diagonal-E SBP facet rules on triangles and tetrahedra, constructed by `code/sbp_collocated.py`). The build enforces both `full` symmetry and at least one node on the domain boundary (`margin <= INSIDE_TOL`), and `tools/prepare_pr_rules.py` skips unconstrained L2 weight minimisation so fixed boundary nodes are preserved.
 
@@ -175,7 +175,7 @@ For every rule the stored numbers pass, and an exact rule with the stored qualit
 
 The page computes the formula rules (Gauss–Legendre and its products, Gauss–Lobatto, Clenshaw–Curtis, Newton–Cotes) in the browser. The page shows one of these interval rules only if it is stored in `rules/` (`stored_formula_degrees` in `tools/build_atlas.py`). The Gauss products of all domains are built in the browser from the stored Gauss–Legendre rules of the interval (`stored_legendre`) and, on triangle, tetrahedron and pyramid, from Gauss–Jacobi rules that the browser computes. To show higher degrees, add the interval rule files.
 
-The build writes `site/`: the English page, the German, Russian and Chinese pages under `de/`, `ru/` and `zh/`, one static page per rule (both languages, for search engines), the point data in chunks (`data/pts-<domain>-low.<hash>.json.gz` for degrees up to 30 of all families, `data/pts-<domain>-<family>.<hash>.json.gz` above; the page fetches only the chunks of the shown rules), `data/atlas-<family>.json.gz` and `data/atlas-degree-up-to-30.json.gz`, one ZIP per family and one for degrees up to 30 in `downloads/`, and `sitemap.xml`. GitHub Actions run the check on every pull request and publish a live preview of the pull request under `pr-preview/pr-<number>/`. On every push to `main` they deploy `site/` to the `gh-pages` branch, which GitHub Pages serves (`.github/workflows/atlas.yml`).
+The build writes `site/`: the English page, the German, Russian and Chinese pages under `de/`, `ru/` and `zh/`, one static page per rule (both languages, for search engines), the point data in chunks (`data/pts-<domain>-low.json.gz` for degrees up to 30 of all families, `data/pts-<domain>-<family>.json.gz` above; the page fetches only the chunks of the shown rules, using a version query parameter and checking the version in the gzip JSON envelope before attaching nodes to the page metadata. If the deployed data version differs, the page retries once bypassing its cache, then offers an explicit retry/reload rather than mixing versions. Pages still open from before this change have the former hashed paths and need a one-time reload), `data/atlas-<family>.json.gz` and `data/atlas-degree-up-to-30.json.gz`, one ZIP per family and one for degrees up to 30 in `downloads/`, and `sitemap.xml`. GitHub Actions run the check on every pull request and publish a live preview of the pull request under `pr-preview/pr-<number>/`. On every push to `main` they deploy `site/` to the `gh-pages` branch, which GitHub Pages serves (`.github/workflows/atlas.yml`).
 
 ## Single-CPU simplex solves
 
@@ -327,3 +327,222 @@ duplicate scan from 1,024 points and the interval Legendre recurrence from
 functions run when Numba is absent or `NUMBA_DISABLE_JIT=1` is set. No fast
 math is used. Dense moment products and least-squares solves use NumPy's
 BLAS and LAPACK routines.
+
+### Numba acceleration for searches
+
+Install Numba in the Python environment used to launch the solvers. The full
+CI unit suite and scheduled/dispatch search workflows install it before running
+search code; the unit suite asserts that compiled nopython signatures are used.
+A separate kernel test pass exercises the reference implementations.
+
+```sh
+python -m pip install -r requirements-search.txt
+python -m unittest discover -s tests -p "test_*numba*.py"
+```
+
+The first call compiles each input signature. Later processes reuse the
+on-disk cache. Set `CUBATURE_NO_NUMBA=1` before starting Python to use the
+reference implementations. Compare timings after warming up each signature.
+For small one-off calculations the compilation cost can exceed the saving.
+
+`code/atlas_kernels.py` shares degree-first Legendre tables and derivative
+recurrences across solvers. Other kernels evaluate directional derivatives,
+simplex and box bases, spherical image forces, orbit sums, point distances
+and triangular facet moments. The same tests cover collapsed vertices,
+coordinate planes and complex perturbations. Matrix products and decompositions
+stay in BLAS and LAPACK. Gauss, Lobatto and Clenshaw–Curtis constructors use
+native Arb/LAPACK routines; Newton–Cotes uses exact rational/decimal arithmetic.
+Polyquad is native C++ (Eigen). These do not benefit from wrapping native calls
+or replacing exact arithmetic with floating-point JIT. Interval enclosures
+retain their directed rounding.
+Search entry points share these accelerated evaluation paths:
+
+| Search family | Compiled numerical work |
+| --- | --- |
+| PI / fully symmetric / best symmetric | Legendre and Dubiner tables, gradients and directional jets, symmetry-orbit moment products, point matching and elimination; specialized prism, pyramid, disk, sphere and ball kernels |
+| NI / NO / PO | Moment powers, values and derivatives, boundary penalty and Jacobian, pair distances, shared orthogonal bases |
+| Boundary collocated / recursive | Triangle/tetrahedron PKD and tensor bases, orbit maps, residual-only and Jacobian assembly (including chunked high-degree evaluation) |
+| Equal / theoretical weights | Tensor and simplex fixed-weight moments, complex-step facet bases, spherical and disk moments, orbit-weight derivatives |
+| Gauss–Legendre (square/triangle) | Native construction and compiled shared binary64 family checks |
+| Interval formulas | Excluded from all search entry points; standalone native/exact constructors retained |
+| Polyquad WV | Retired search backend; historical native C++ replay and ordinary validation retained |
+
+CI's required-Numba tests assert nonempty `nopython_signatures` after real
+solver/checker calls, so a silent Python fallback cannot pass those tests.
+The reference-path tests use the same numerical tolerances with JIT disabled.
+
+Floating-point reductions can differ in the last bits, so iterative solves
+can take different paths. All published candidates still need independent checks.
+
+### Examples reference integrals
+
+The exact/reference values for Figures D and E are precomputed in
+`site_template/index.html` (`REFERENCE_INTEGRALS`), not evaluated when the page
+loads or the function changes. If an example function or domain changes, regenerate
+the table offline and review the changed values:
+
+```sh
+python tools/precompute_reference_integrals.py --out reference-table.js --update-template site_template/index.html
+```
+
+The optional generator needs NumPy with extended-precision `longdouble` (for
+example Linux x86-64) and mpmath. It uses 60-digit analytic formulas where
+available, cross-checks them by product quadrature, and otherwise increases
+extended-precision Gaussian product orders until the values converge. For the
+sphere it uses surface measure (4π), and for the ball the radial volume measure
+(4π/3). Independent Fourier formulas check round-domain cosine, sine and sinc
+references; separated formulas check prism and pyramid cosine and sine. The browser only reads the rounded constants, including the analytic
+(`A`) or numerical-reference (`R`) source flag. This one-time generator is
+not required in a normal site build.
+
+### Polyhedral sphere literature families
+
+The two polyhedral sphere literature families require an individual integer
+`reference` (one of the family's reference IDs) in each rule JSON, in addition
+to the existing literature `source` and `origin` metadata. This identifies the
+actual publication in Table 1 even when a family has several references. The
+ordinary rule schema and interval-proof content hash are unchanged.
+
+`polyhedra_symmetric` admits a weighted orientation-reversing orthogonal
+symmetry (inversion, reflection or rotoreflection), in arbitrary orientation.
+`polyhedra_nonsymmetric` has no such symmetry; chiral compound rules may still
+have proper rotations. The numerical checker `tools/sphere_polyhedra.py`
+enumerates orientation-reversing isometries from two reference nodes and
+requires a bijection of the entire weighted set. This does not replace the
+Atlas symmetry field, whose sphere group is the 48 signed coordinate
+permutations, nor relax any moment or interval proof. For example, an
+icosahedral rule may have an Atlas symmetry key other than `full` even though
+its actual geometric symmetry group is Ih. Describe a published geometric
+group in the rule's method or source text; keep the computed Atlas key.
+
+Both families retain only the smallest verified published candidate at each
+original exact degree, preferring positive weights for equal counts. Do not
+change any published nodes or weights, infer higher degrees from approximate
+point sets, or replace existing literature entries in other families.
+
+## Searching for missing rules
+
+The interval is excluded from all `search.py` entry points, including
+explicit domain requests. Gauss–Legendre still supports its multidimensional
+square/triangle formulas; the other interval-only wrappers are disabled.
+Standalone formula constructors remain available to reproduce stored rules.
+Polyquad WV is retired as a search backend; its existing rules and standalone
+replay code are retained, but neither a global nor a family search invokes it.
+
+Run `rules/search.py` to interleave enabled multidimensional families by degree.
+Only compatible domains and degrees are scheduled. A failed search leaves
+the remaining jobs in the queue and gives the command a nonzero exit status.
+No numerical search can guarantee a solution for every target: a signed or
+exterior family may have no admissible count under the point-saving limit.
+The family check is mandatory before publication.
+
+The family entry points use the same domain restrictions. Disabled families
+return without scheduling work. Install the numerical search dependencies with
+`python -m pip install -r requirements-search.txt`. Existing interval and
+Polyquad files remain independently checked; the search drivers do not generate
+new ones.
+
+```sh
+python rules/search.py --dry-run
+python rules/search.py --domain tetra --max-degree 11
+python rules/gauss_legendre/search.py --domain square --degree 21
+python rules/equal_weights/search.py --dry-run
+python rules/minimal_fully_symmetric/search.py --domain triangle --max-degree 21
+python rules/theoretical_weights/search.py --degree 13
+python rules/minimal_pointcount_for_degree_n_PI/search.py --domain ball --degree 12 --tries 6
+python rules/boundary_collocated_recursive/search.py
+```
+
+- With no filters, visit every supported domain in order of increasing odd
+  degree. Fill holes through the current highest degree plus the next odd
+  degree, at least through 11 for short or empty series. The list is fixed
+  at startup so a successful run can finish. Repeat to extend it.
+- `--domain` (also `--gebiet`) restricts the domain. Use `tetra` or
+  `tetrahedron`. `--degree` (also `--grad`) selects one exact degree
+  including even degrees for free searches. Fixed families store canonical
+  odd degrees. `--max-degree` sets an inclusive end for an odd sweep.
+  A file of exactly the requested degree is always skipped.
+- `--dry-run` lists the plan. `--tries` adjusts the search budget,
+  `--seed` sets the random seed and `--timeout` limits each external solver
+  in seconds. Internal numerical iterations use their own step limits.
+  Use `--author` to record the contributor. Start long runs with low
+  priority and one BLAS thread as described in AGENTS.md.
+- The initial count scales the median of nearby family counts by the
+  dimension of the moment space for this domain. On the sphere that
+  dimension is (n+1)².
+  Only files in the selected family supply starting nodes and count
+  estimates. Empty series use a parameter count. To seed a search, add
+  a valid rule to that family. Symmetric sphere searches can extend a
+  lower-degree rule by adding an orbit when no higher-degree start exists.
+  Prism products need a triangle rule of sufficient degree in the same family. Symmetric solvers select feasible orbits, and fixed grids use
+  their exact orders. Signed and exterior searches conservatively require
+  savings over the available positive rules.
+- From degree 9, equal-weight prism and pyramid searches extrapolate
+  recent same-parity counts when possible. The collapsed-angle solver
+  increases the count by 10% after a failed fit, up to `--tries` attempts.
+  After a success it merges nearby nodes and refits with progressively
+  smaller batches down to a single pair. Equal-weight ball searches try
+  nearby counts before random restarts. A converged fit with coincident
+  nodes gets a small perturbation and a fresh fit with the same checks.
+- For odd degrees 9 through 21 the PI ball search first projects
+  repelling points from the unit 3-sphere into the ball. Antipodal
+  pairs cancel odd moments. After a successful fit the search removes
+  low-weight pairs and refits until no tested removal succeeds.
+- Small free fits start from neighboring files and seeded starts. The
+  final search merges close pairs, tries low-mass and crowded nodes,
+  refits and tests a second deletion if necessary. Structured solvers
+  remove entire orbits or retry smaller counts. Boundary searches keep
+  the prescribed facet nodes. Formula grids stop at their smallest
+  admissible order. These searches do not prove global minimality.
+- The driver runs the family's `check.py` checks on the serialized proposal
+  before publishing it at `rules/<family>/<domain>/<id>.json`. A failed
+  search publishes nothing for that degree and returns a nonzero exit
+  status after the other jobs. Existing files are preserved. No command
+  stages, commits or pushes changes. Review the JSON and submit it in a
+  rules-only PR. CI still has to generate the interval proofs.
+
+### Submitting rules while searches are running
+
+Run the following from the searching checkout. Install Git and the GitHub CLI
+(`gh`) and authenticate once with `gh auth login`.
+
+```sh
+python tools/submit_found_rules.py --dry-run
+python tools/submit_found_rules.py
+```
+
+The script takes a stable snapshot of all new canonical rule JSONs currently
+on disk, excluding literature, proofs, unfinished writes, unrelated files,
+files already on remote `main`, files already present in an open PR, and
+retired Gauss–Lobatto tensor-product fallbacks (left on disk), and candidates
+strictly dominated by a proven compatible rule on remote main (fewer points
+for at least the degree, or the same count at higher degree). Best PI and
+Best symmetric also compare compatible rules in other families; equal-count
+same-degree own improvements remain eligible.
+The newest eligible rule by modification time names the branch
+`search-<rule-id>` (a suffix is added if necessary). One rules-only commit and
+PR contain the whole snapshot by default; pass `--by-domain` to submit
+separate PRs with up to ten rules from one domain each. Newly written rules after the snapshot belong
+to the next run. The normal CI is responsible for validation and proofs.
+
+The commit is built on freshly fetched `origin/main` with a separate temporary
+Git index. There is no checkout, stash, reset, change to your staged files or
+modification of the searching directory. You stay on the same local branch.
+The found rules remain uncommitted on disk so other search processes see them.
+A local receipt under Git's common directory (`atlas-rule-submissions/receipts.json`)
+records submitted paths and PR URLs, and retries an interrupted push/PR
+creation on the same branch. It also remembers matching copies already in open
+PRs or merged onto remote main. The files are deliberately not put in
+`.gitignore`. A path already recorded as submitted is not submitted again,
+even if the PR is closed or the local copy changes. A corrected rule should
+use a new eligible rule filename rather than resubmitting the old snapshot
+accidentally. Only the local submission script is locked, not the searches.
+
+For a previous manual PR, including a closed or superseded one, use
+`--remember-pr NUMBER` (repeat for multiple PRs). This records its rule paths
+locally before selecting new ones.
+
+By default, existing tracked rules are excluded. Explicitly use
+`--include-modified` for intentional replacements of existing rules when their
+remote-main version still matches the local HEAD. The script never force-pushes
+or merges. The dry run fetches and inspects PRs but creates no commit or PR.

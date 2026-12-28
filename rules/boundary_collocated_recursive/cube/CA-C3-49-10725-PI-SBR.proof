@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-49-10725-PI-SBR",
+ "file": "rules/boundary_collocated_recursive/cube/CA-C3-49-10725-PI-SBR.json",
+ "domain": "cube",
+ "degree": 49,
+ "points": 10725,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bb38cb208af054a2",
+ "stored": {
+  "res_bound": 2.7238403823824255e-14,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 4.166666666666666e-09,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.835201316896967e-16,
+  "kratio": 0.6666907503795005,
+  "mode": "sym48",
+  "equations": 575,
+  "unknowns": 993,
+  "dist": 2.56746652312417e-11,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 8.89,
+ "ok_stored": true,
+ "ok_exist": true
+}

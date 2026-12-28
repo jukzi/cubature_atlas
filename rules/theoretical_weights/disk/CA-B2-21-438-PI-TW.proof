@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-21-438-PI-TW",
+ "file": "rules/theoretical_weights/disk/CA-B2-21-438-PI-TW.json",
+ "domain": "disk",
+ "degree": 21,
+ "points": 438,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "791d05357d062f58",
+ "stored": {
+  "res_bound": 1.5250645684706678e-13,
+  "res_ok": true,
+  "margin_exact": 0.01892592485560285,
+  "minw_exact": 0.0016517574543630101,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2683507864045916e-13,
+  "mode": "full",
+  "equations": 253,
+  "unknowns": 1314,
+  "dist": 4.007154880971419e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.63,
+ "ok_stored": true,
+ "ok_exist": true
+}

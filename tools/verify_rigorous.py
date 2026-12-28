@@ -860,6 +860,60 @@ def factor_box_bounds(H, rows, ga, gs, cr):
 PKD_TILE_PAIRS = 32_768
 
 
+def triangle_markov_remainders(idx, c0, cr, crb):
+    """Certified PKD remainder bounds on a slightly enlarged unit triangle.
+
+    This is an alternative to interval Jacobi recurrences, whose dependency
+    blow-up is particularly severe near the edges at high degree. For each
+    triangle PKD polynomial p=psi_ij, k=i+j, its exact squared L2 norm is
+    1/((2*i+1)*(2*k+2)) <= 1/2 = area(T), by the Duffy substitution and
+    Jacobi orthogonality.
+
+    For k>=1, let M=max_T |p| at x*. On every segment from x* to y in T,
+    univariate Markov's inequality on [0,1] bounds the t derivative by
+    2*k**2*M. At t=1/(4*k**2), therefore, |p|>=M/2 on the homothetic
+    triangle x*+t*(T-x*). Integrating p**2 there gives M<=8*k**2.
+
+    Let T' be T dilated about its centroid by lambda=1+2**-24. Every point
+    of T' is c+lambda*(y-c) for some y in T. The Taylor expansion at t=1
+    of p(c+t*(y-c)), using iterated Markov derivatives on [0,1], bounds
+    |p| on T' by M*sum((2*k**2*(lambda-1))**r/r!). For k<=256 this is
+    <2*M (the geometric series has ratio at most 1/128). A box with all
+    three barycentric coordinates >=-2**-26 is contained in T', whose
+    minimum barycentric coordinate is -(lambda-1)/3.
+
+    At any x in T', the directional derivatives along v-x, for each vertex
+    v of T', are bounded by 2*k**2*max_T'|p| by Markov on the segments.
+    Taking differences of the two relevant vertex directions gives the
+    Cartesian partial derivatives, bounded by 4*k**2*max_T'|p|/lambda.
+    Iterating on the derivative polynomials thus bounds every second and
+    third Cartesian partial by 256*k**6 and 1024*k**8, respectively.
+    Contract with h twice using (sum |h_c|)**2 <= (sum cr_c)**2. The
+    third-derivative bound holds for either remaining Cartesian index.
+    No approximation of the point-centre values or derivatives is made.
+    """
+    # Convert NumPy indices to Python integers before forming k**8.
+    degrees = [sum(map(int, a)) for a in idx]
+    if max(degrees, default=0) > 256 or not (np.isfinite(c0).all() and np.isfinite(crb).all()):
+        return None
+    if np.any(cr < 0) or np.any(crb < cr) or not np.isfinite(cr).all():
+        return None
+    if (np.any(dn(c0 - crb) < -2.0 ** -26)
+            or np.any(iv_lin(c0, crb, (-1, -1), 1)[0] < -2.0 ** -26)):
+        return None
+    # The integer coefficients and all nonnegative products are rounded up.
+    # Use exact zero bounds when the derivative is identically zero.
+    b2 = np.array([frac_hi(Fraction(256 * k ** 6)) if k >= 2 else 0.0 for k in degrees])
+    b3 = np.array([frac_hi(Fraction(1024 * k ** 8)) if k >= 3 else 0.0 for k in degrees])
+    rho = up(cr[:, 0] + cr[:, 1])
+    rho2 = up(rho * rho)
+    r2 = up(b2[:, None] * rho2[None, :])
+    r3 = up(b3[:, None] * rho2[None, :])
+    r2[b2 == 0] = 0.0
+    r3[b3 == 0] = 0.0
+    return r2, [r3, r3]
+
+
 def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
     """Rigorous bounds of the second-order Taylor remainders over the boxes, per basis function and point:
     R2 >= |D^2 psi[h, h]| and R3[c] >= |d/dx_c D^2 psi[h, h]| for all |h_e| <= cr_e and all points of the box.
@@ -869,6 +923,13 @@ def pkd_remainders(dom, n, idx, maps, c0, cr, crb=None):
     d = DIM[dom]
     if crb is None:
         crb = cr
+    # Preserve the ordinary low-degree path. At high degrees and sufficiently
+    # near the triangle, the proven polynomial bound avoids catastrophic
+    # interval-dependency growth of the recurrence, including at the edges.
+    if dom == "triangle" and n >= 128:
+        markov = triangle_markov_remainders(idx, c0, cr, crb)
+        if markov is not None:
+            return markov
     unit = (np.ones(c0.shape[0]), np.ones(c0.shape[0]))
     facs = []
     if dom == "triangle":
@@ -3744,6 +3805,17 @@ def check_rule(path):
     X = [[float(v) for v in p] for p in Xq]
     W = [float(v) for v in Wq]
     q = r.get("quality") or ""
+
+    if dom == "prism" and r.get("family") == "equal_weights" and r.get("symmetry") == "full":
+        # A complete D3h decomposition and fixed equal weights avoid the huge
+        # unrestricted Jacobian. The specialized proof validates both itself.
+        import prism_equal_sym_proof
+        alt = prism_equal_sym_proof.prove(n, Xq, Wq)
+        set_quality_proved(alt, out["stored"])
+        out["exist"] = alt
+        if verdict(out) == (True, True):
+            out["seconds"] = round(time.time() - t0, 2)
+            return out
 
     res = prove(dom, n, X, W, Xq, 0.0)
     set_quality_proved(res, out["stored"])

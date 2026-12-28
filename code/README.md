@@ -1,6 +1,6 @@
 # Code
 
-The programs that produced the rules and checked them numerically, as published on the original atlas page. Their floating-point Newton–Kantorovich test is a numerical check, not a proof; the proofs come from `tools/verify_rigorous.py`. They need numpy and scipy.
+The programs that produced the rules and checked them numerically, as published on the original atlas page. Their floating-point Newton–Kantorovich test is a numerical check, not a proof; the proofs come from `tools/verify_rigorous.py`. They need NumPy and SciPy; install Numba for cached native CPU kernels during numerical searches (`python -m pip install -r requirements-search.txt`). Formula constructors also use python-flint or exact arithmetic. Without Numba, the numerical search code retains its reference implementations.
 
 | File | Purpose |
 |---|---|
@@ -12,9 +12,11 @@ The programs that produced the rules and checked them numerically, as published 
 | `sphere_equal_search.py` | `python code/sphere_equal_search.py 9 46 48 50 --central --out results` fits spherical harmonics with fixed equal weights from a Fibonacci spiral. |
 | `sphere_free_search.py` | `python code/sphere_free_search.py --degree 25 --start ss025.00328 --central --rule-dir DIR` removes nodes of a Womersley antipodal design on the sphere (surface of the ball) one pair at a time and re-solves the spherical harmonic moment equations (trust-region least squares, exact Jacobian) while the weights stay positive; centrally symmetric or without symmetry. Deterministic. |
 | `import_sphere_literature.py` | `python code/import_sphere_literature.py lebedev --out DIR` writes the Lebedev–Laikov rules (order 3 to 131, from `scipy.integrate.lebedev_rule`) for the sphere (surface of the ball); `womersley --sf DIR --ss DIR --out DIR` writes Womersley's spherical designs from the author's point files. Nodes and weights are taken unchanged. |
+| `import_nonsymmetric_polyhedra.py` | `python code/import_nonsymmetric_polyhedra.py --author-data DIR --out RESULTS` computes the published analytic Hardin–Sloane and McLaren sphere formulas (including the unequal-weight 30- and 72-point McLaren rules) and imports unchanged, SHA-256-pinned Hardin–Sloane point files (degrees 9–13), verifies full spherical harmonics and reflection-free weighted geometry, and writes candidates for `polyhedra_nonsymmetric`. Add `--equal-weight-alternatives` for direct literature imports of the equal-weight 36- and 108-point alternatives. |
 | `pyramid_symmetric.py` | Run `python code/pyramid_symmetric.py --out results` for fully symmetric square pyramid rules of degrees 1–5. The fixed orbit starts reproduce 1, 5, 6, 10 and 15 nodes. |
 | `pyramid_orbits.py` | Run `OPENBLAS_NUM_THREADS=1 python code/pyramid_orbits.py 6 --out results` with degree 6 through 10 to generate fully symmetric pyramid rules. |
 | `pyramid_elim.py` | Node elimination on the square pyramid from a stored PI rule of at least the target degree: `OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py START.json --degree 20 --group C4 --out results --seed 1 --time-limit 600 --moves axis`. `--group C4v` keeps full symmetry (family `minimal_fully_symmetric`), `C4` and `C2` keep only rotations (family `minimal_pointcount_for_degree_n_PI`). Orbits are ranked by the scaled null-space step that removes them or moves them onto a mirror plane (`--moves all`) and also onto the central axis (`--moves axis`, best). |
+| `pyramid_merge_refit.py` | Positive interior pyramid reduction using local mass-preserving orbit mergers and demotions, with optional whole-orbit deletion, then the analytical orthogonal solver from `pyramid_elim.py`. `OPENBLAS_NUM_THREADS=1 python code/pyramid_merge_refit.py START.json --degree 51 --group C4v --ranking moment --batch 8 --out results`. Use `--ranking geometry` for a cheaper initial pass, then try moment ranking; unsuccessful batches are halved to one. |
 | `moment_ladder.py` | Fully symmetric angular starts for triangle, square, tetrahedron and cube. Run `OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 11 --out results`. For triangle and tetrahedron, n counts rows or triangular layers. For each nonnegative index tuple summing to n−1, add half a step to every component, scale to 90° in total, then normalize the squared sines to unit sum. Use both `--m` and `--parity` only for legacy simplex replay. Set a total degree with `--degree 34`, or compare a direct solve with `--direct`. The output logs degree, iterations, residual norm, boundary margin and candidate acceptance per level. For historical replay of CA-T2-27-162-PI-SYM with `--free-six`, use revision 4cd40947. For each unrotated start (square defaults to equal rows, cube uses odd n and both nonempty phases), count all N nodes and find the largest d with Atlas Z(d) ≤ N. Unless a single degree was specified, try positive targets from d−2 through d+1 in ascending order. Restart each ladder from the same grid. With `--weighted`, use the entire target basis at every stage k and multiply each degree-p residual and derivative by 2^min(0,k−p). The default (`--reciprocal`) weights all degrees by 1/max(1,p−k). Use `--unweighted` for the older truncated ladder. Use `--trio` for both ladders and the direct solve, or `--both` for just the ladders. `--frequency` selects descending frequencies and `--frequency-ascending` retains the ascending order. Both use symmetry-averaged Chebyshev fields and squared orbit weights w² with derivative 2w. Reduced LM runs for up to 30 iterations per warm stage. The first full-rank stage optimizes every independent coordinate and orbit weight for up to 250 iterations without the warm-stage stagnation test. Nonpositive final weights rule out a PI submission. Final checks remain unweighted. Use every even degree starting at 2 strictly below the target, then the target exactly once, including odd targets. Continue through the entire window after misses. An existing Atlas match still counts as a numerical success. Allow 60 iterations per warm stage and 250 at the target. Save only successful targets after checking all monomials. Compare with existing SYM rules before submission. |
 | `import_xiao_wandzura.py` | The rules printed in Wandzura–Xiao (2003, Tables 3–8) and Xiao–Gimbutas (2010, Tables 5–8): expands the printed generator nodes with the symmetry group, maps the triangle to (0,0), (1,0), (0,1), checks the moment equations and writes the rule files and the two `family.json` files |
 | `import_burkardt_rules.py` | Literature rules whose nodes and weights are listed in public data tables or printed in a paper: reads the tables, maps the domain affinely to the atlas domain, scales the weights to its volume, checks the node count against `reference_data/literature_counts.json` (equal; for the sources `xgt_<table>` fewer than the count of the paper) and the moment equations with `po_elim.monomial_error`, writes the rule files with the data file and the retrieval date in `source` (sources `triangle_xg`, `triangle_xg_rot`, `tetra_xg`, `cube_xg`, `square_xg`, `square_fs`, `square_os`, `tetra_wk`, `cube_pk`, `xgt_<table>`) |
@@ -153,3 +155,55 @@ The rule files in `rules/` are the authoritative data. The build (`tools/build_a
 
 Run `OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py cube 5 --both --out results`.
 Count all rows including cell centers across each axis. Use odd n with angle indices −(n−1)/2 through (n−1)/2, spaced π/n apart. Phase 0 uses triples of equal parity. Phase 1 shifts one axis and includes all axis permutations, giving every mixed-parity triple. The populations are a³+b³ and 3abn for a=(n+1)/2, b=(n−1)/2. At n=1 only phase 0 exists. Select one phase with `--parity`. Explicit cube `--m` replays the older grid.
+
+### Specialist family searches
+
+`family_search.py` selects a domain-specific solver automatically for supported
+families. The fallback is the existing generic search; `--solver legacy`
+disables the new dispatch. The specialist command is retained in each candidate's
+reproduction metadata. These are numerical searches, not changes to proof criteria.
+
+* Disk: analytic Zernike moments, Lambert ring and clipped square/staggered lattice
+  starts, D2 orbit reduction for the fully symmetric family.
+* Sphere: harmonic analytic derivatives, QSC, double Lambert, Fibonacci and
+  HEALPix starts; full octahedral orbit fits or central/free fits, with fixed
+  weights retained when the family requires them.
+* Ball: invariant angular harmonics times radial Jacobi polynomials, positive
+  logarithmic masses and an interior parameterization. Mixed angular shells,
+  product, Halton and volume-equal Lambert SC/BCC/FCC lattices are available.
+  The latter normalize the equilibrium density using
+  R³ = (2/π)(asin(r) − r√(1−r²)). Whole lattice shells are clipped, mapped back
+  to physical radii, and weighted initially by the inverse volume Jacobian.
+  Full symmetry is maintained during orbit reductions. In Best PI, explicitly
+  selecting a Lambert lattice permits independent antipodal pair fitting (with
+  deterministic small initial jitter) when the dense system fits the memory
+  budget; this can reduce points further without enforcing full symmetry. At
+  degree 13 and above the pair solver uses an orthonormal solid-harmonic/Jacobi
+  basis to avoid ill-conditioned sampled Legendre Gram factorizations.
+
+For example, to explicitly try a body-centred cubic start:
+
+```sh
+python code/ball_harmonic_search.py --degree 21 --starter lambert-bcc --start-points 520 --seconds 120 --out candidates
+```
+
+All fits are independently checked before writing a candidate. The existing
+rigorous proof and family checks still determine inclusion in the atlas.
+
+### Warm-start orthogonal prism orbit refits
+
+`prism_orthogonal_search.py` projects each exact-degree triangular Dubiner block
+onto its permutation-invariant subspace, then tensors it with even Legendre
+polynomials in height. This avoids the ill-conditioned monomials in elementary
+symmetric invariants. It preserves full D3h symmetry by refitting only free orbit
+coordinates and positive total masses, and tries actual orbit deletions. The
+final rule must pass the ordinary numerical atlas check.
+
+Example:
+
+```sh
+python code/prism_orthogonal_search.py --from-rule rules/diallo_worku_2026/prism/CA-W3-21-545-PI-DW.json --degree 21 --tries 1 --skip 6 --max-nfev 700 --seconds 105 --out candidates
+```
+
+The example reduced the 545-node start to 539 nodes. It is not a minimality
+claim; a further deletion was attempted.

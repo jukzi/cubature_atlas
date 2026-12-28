@@ -68,6 +68,7 @@ for _blas_env_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREAD
         os.environ.setdefault(_blas_env_var, "1")
 
 import numpy as np
+from atlas_kernels import compiled, legendre as legendre_tables
 from scipy import sparse
 from scipy.linalg import cho_factor, cho_solve, qr, solve_triangular
 from scipy.linalg.blas import dsyrk
@@ -82,6 +83,221 @@ import pyramid
 # and a rule is exact if its max monomial error / volume is at most RES_TOL.
 INSIDE_TOL = 1e-12
 RES_TOL = 1e-11
+
+
+
+def _gather_cube_products(tables, indices, values, derivatives, gradients, with_grad):
+    """Fill tensor products and their gradients without large gather temporaries."""
+    dim = indices.shape[1]
+    if dim == 2:
+        for row in range(len(indices)):
+            i, j = indices[row, 0], indices[row, 1]
+            for p in range(values.shape[1]):
+                a, b = tables[0, i, p], tables[1, j, p]
+                values[row, p] = a*b
+                if with_grad:
+                    gradients[0, row, p] = derivatives[0, i, p]*b
+                    gradients[1, row, p] = derivatives[1, j, p]*a
+    elif dim == 3:
+        for row in range(len(indices)):
+            i, j, k = indices[row, 0], indices[row, 1], indices[row, 2]
+            for p in range(values.shape[1]):
+                a, b, c = tables[0, i, p], tables[1, j, p], tables[2, k, p]
+                values[row, p] = a*b*c
+                if with_grad:
+                    gradients[0, row, p] = derivatives[0, i, p]*b*c
+                    gradients[1, row, p] = derivatives[1, j, p]*a*c
+                    gradients[2, row, p] = derivatives[2, k, p]*a*b
+    else:
+        for row in range(len(indices)):
+            for p in range(values.shape[1]):
+                value = tables[0, indices[row, 0], p]
+                for axis in range(1, dim):
+                    value *= tables[axis, indices[row, axis], p]
+                values[row, p] = value
+                if with_grad:
+                    for axis in range(dim):
+                        term = derivatives[axis, indices[row, axis], p]
+                        for other in range(dim):
+                            if other != axis:
+                                term *= tables[other, indices[row, other], p]
+                        gradients[axis, row, p] = term
+
+
+def _gather_simplex_products(table, rows, norms, out):
+    """Products of homogeneous Jacobi factors in the original multiply order."""
+    for r in range(rows.shape[1]):
+        for p in range(table.shape[1]):
+            term = norms[r] * table[rows[0, r], p]
+            for axis in range(1, rows.shape[0]):
+                term *= table[rows[axis, r], p]
+            out[r, p] = term
+
+
+def _gather_simplex_gradients(table, dcoord, dtail, rows, norms, values, gradients, with_values):
+    dim = rows.shape[0]
+    if dim == 2:
+        for r in range(rows.shape[1]):
+            i, j = rows[0, r], rows[1, r]
+            scale = norms[r]
+            for p in range(table.shape[1]):
+                a, b = table[i, p], table[j, p]
+                if with_values:
+                    values[r, p] = scale*a*b
+                common = -(scale*dcoord[i, p]*b)
+                gradients[0, r, p] = common + scale*(dcoord[j, p]+dtail[j, p])*a
+                gradients[1, r, p] = common + scale*dtail[j, p]*a
+    elif dim == 3:
+        for r in range(rows.shape[1]):
+            i, j, k = rows[0, r], rows[1, r], rows[2, r]
+            scale = norms[r]
+            for p in range(table.shape[1]):
+                a, b, c = table[i, p], table[j, p], table[k, p]
+                if with_values:
+                    values[r, p] = scale*a*b*c
+                common = -(scale*dcoord[i, p]*b*c)
+                gradients[0, r, p] = common + scale*(dcoord[j, p]+dtail[j, p])*a*c
+                inner = common + scale*dtail[j, p]*a*c
+                gradients[1, r, p] = inner + scale*(dcoord[k, p]+dtail[k, p])*a*b
+                gradients[2, r, p] = inner + scale*dtail[k, p]*a*b
+    else:
+        for r in range(rows.shape[1]):
+            for p in range(table.shape[1]):
+                if with_values:
+                    term = norms[r] * table[rows[0, r], p]
+                    for axis in range(1, dim):
+                        term *= table[rows[axis, r], p]
+                    values[r, p] = term
+                for coord in range(dim):
+                    term = norms[r] * dcoord[rows[0, r], p]
+                    for axis in range(1, dim):
+                        term *= table[rows[axis, r], p]
+                    grad = -term
+                    for axis in range(1, dim):
+                        if axis > coord + 1:
+                            break
+                        derivative = dtail[rows[axis, r], p]
+                        if axis == coord + 1:
+                            derivative = dcoord[rows[axis, r], p] + derivative
+                        term = norms[r] * derivative
+                        for other in range(dim):
+                            if other != axis:
+                                term *= table[rows[other, r], p]
+                        grad += term
+                    gradients[coord, r, p] = grad
+
+
+def _gather_simplex_jet(table, first, second, rows, norms, values, first_out, second_out):
+    for r in range(rows.shape[1]):
+        for p in range(table.shape[1]):
+            slot = rows[0, r]
+            v = norms[r] * table[slot, p]
+            f = norms[r] * first[slot, p]
+            s = norms[r] * second[slot, p]
+            for axis in range(1, rows.shape[0]):
+                slot = rows[axis, r]
+                fv, ff, fs = table[slot, p], first[slot, p], second[slot, p]
+                s = (fs * v + (2.0 * f) * ff) + s * fv
+                f = ff * v + f * fv
+                v *= fv
+            values[r, p] = v
+            first_out[r, p] = f
+            second_out[r, p] = s
+
+
+def _jacobi_stacked_kernel(coord, tail, alpha, counts, shift, linear_tail, prev,
+                           dlinear_coord, dlinear_tail, values, dcoord, dtail, grad):
+    slots, num_points = coord.shape
+    max_deg = len(values) - 1
+    for s in range(slots):
+        a = alpha[s] + 2.0
+        for p in range(num_points):
+            values[0, s, p] = 1.0
+            if grad:
+                dcoord[0, s, p] = 0.0
+                dtail[0, s, p] = 0.0
+            if max_deg:
+                values[1, s, p] = a * coord[s, p] - tail[s, p]
+                if grad:
+                    dcoord[1, s, p] = a
+                    dtail[1, s, p] = -1.0
+    for k in range(2, max_deg + 1):
+        for s in range(counts[k]):
+            cs, ct, cp = shift[k, s, 0], linear_tail[k, s, 0], prev[k, s, 0]
+            dc, dt = dlinear_coord[k, s, 0], dlinear_tail[k, s, 0]
+            for p in range(num_points):
+                t = tail[s, p]
+                shifted = 2.0 * coord[s, p] - t
+                tsq = t * t
+                lin = cs * shifted + ct * t
+                pv = cp * tsq
+                v1 = values[k - 1, s, p]
+                v2 = values[k - 2, s, p]
+                values[k, s, p] = lin * v1 - pv * v2
+                if grad:
+                    dcoord[k, s, p] = (dc * v1 + lin * dcoord[k - 1, s, p]) - pv * dcoord[k - 2, s, p]
+                    inner = (2.0 * t) * v2 + tsq * dtail[k - 2, s, p]
+                    dtail[k, s, p] = (dt * v1 + lin * dtail[k - 1, s, p]) - cp * inner
+
+
+def _riesz_force_kernel(points, images, softening_sq, power, exclude_self):
+    """Pairwise forces with linear rather than quadratic scratch memory."""
+    force = np.zeros_like(points)
+    for i in range(len(points)):
+        for j in range(len(images)):
+            d2 = 0.0
+            for k in range(points.shape[1]):
+                delta = points[i, k] - images[j, k]
+                d2 += delta * delta
+            if (exclude_self and i == j) or (not exclude_self and d2 < 1e-12):
+                continue
+            factor = (d2 + softening_sq) ** power
+            for k in range(points.shape[1]):
+                force[i, k] += (points[i, k] - images[j, k]) * factor
+    return force
+
+
+def _distinct_image_indices(images, tol):
+    kept = np.empty(len(images), dtype=np.intp)
+    count = 0
+    for i in range(len(images)):
+        distinct = True
+        for j in range(count):
+            d2 = 0.0
+            for d in range(images.shape[1]):
+                delta = images[i, d] - images[kept[j], d]
+                d2 += delta * delta
+            if math.sqrt(d2) < tol:
+                distinct = False
+                break
+        if distinct:
+            kept[count] = i
+            count += 1
+    return kept[:count]
+
+
+def _halton_fill(points, primes, skip):
+    for axis in range(len(primes)):
+        base = primes[axis]
+        for i in range(len(points)):
+            index = i + skip + 1
+            radix_fraction = 1.0
+            radical_inverse = 0.0
+            while index > 0:
+                radix_fraction /= base
+                radical_inverse += radix_fraction * (index % base)
+                index //= base
+            points[i, axis] = radical_inverse
+
+
+_cube_products_fast = compiled(_gather_cube_products)
+_simplex_products_fast = compiled(_gather_simplex_products)
+_simplex_gradients_fast = compiled(_gather_simplex_gradients)
+_simplex_jet_fast = compiled(_gather_simplex_jet)
+_jacobi_stacked_fast = compiled(_jacobi_stacked_kernel)
+_riesz_force_fast = compiled(_riesz_force_kernel)
+_distinct_images_fast = compiled(_distinct_image_indices)
+_halton_fast = compiled(_halton_fill)
 
 
 def is_inside(boundary_distance):
@@ -188,6 +404,9 @@ def generate_halton_points(num_points, dimension, skip=0):
         candidate += 1
 
     points = np.zeros((num_points, dimension), dtype=float)
+    if _halton_fast is not None and num_points >= 32:
+        _halton_fast(points, np.asarray(primes, dtype=np.intp), skip)
+        return points
     for axis, base in enumerate(primes):
         for point_index in range(num_points):
             index = point_index + skip + 1
@@ -204,6 +423,22 @@ def generate_halton_points(num_points, dimension, skip=0):
 # ---------------------------------------------------------------------------
 # Orthonormal polynomial bases with exact 1st and directional 2nd derivatives
 # ---------------------------------------------------------------------------
+
+
+def _jet_rows(x, direction, values, first, second, columns):
+    """Propagate the directional derivatives used by geodesic acceleration."""
+    for k in range(2, len(values)):
+        a = (2 * k - 1) / k
+        b = (k - 1) / k
+        for i in columns:
+            values[k, i] = a * x[i] * values[k - 1, i] - b * values[k - 2, i]
+            first[k, i] = (a * (direction[i] * values[k - 1, i] + x[i] * first[k - 1, i])
+                           - b * first[k - 2, i])
+            second[k, i] = (a * (2.0 * direction[i] * first[k - 1, i] + x[i] * second[k - 1, i])
+                            - b * second[k - 2, i])
+
+
+_jet_fast = compiled(_jet_rows)
 
 
 class CubeBasis:
@@ -228,39 +463,11 @@ class CubeBasis:
 
     def _legendre_1d_values(self, coords):
         """Evaluate orthonormal 1D Legendre polynomials P_0..P_degree at coords."""
-        max_deg = self.degree
-        values = np.empty((max_deg + 1, len(coords)), dtype=float)
-        values[0] = 1.0
-        if max_deg >= 1:
-            values[1] = coords
-        for deg in range(2, max_deg + 1):
-            values[deg] = (
-                (2 * deg - 1) * coords * values[deg - 1]
-                - (deg - 1) * values[deg - 2]
-            ) / deg
-        return values * self.legendre_norms_1d[:, None]
+        return legendre_tables(coords, self.degree, derivative=False, measure=1)
 
     def _legendre_1d_values_and_derivatives(self, coords):
         """Evaluate orthonormal 1D Legendre polynomials and their 1st derivatives."""
-        max_deg = self.degree
-        values = np.empty((max_deg + 1, len(coords)), dtype=float)
-        derivatives = np.empty((max_deg + 1, len(coords)), dtype=float)
-        values[0] = 1.0
-        derivatives[0] = 0.0
-        if max_deg >= 1:
-            values[1] = coords
-            derivatives[1] = 1.0
-        for deg in range(2, max_deg + 1):
-            values[deg] = (
-                (2 * deg - 1) * coords * values[deg - 1]
-                - (deg - 1) * values[deg - 2]
-            ) / deg
-            derivatives[deg] = (
-                (2 * deg - 1) * (values[deg - 1] + coords * derivatives[deg - 1])
-                - (deg - 1) * derivatives[deg - 2]
-            ) / deg
-        scale = self.legendre_norms_1d[:, None]
-        return values * scale, derivatives * scale
+        return legendre_tables(coords, self.degree, measure=1)
 
     def _legendre_1d_second_order_jet(self, coords, coord_directions):
         """Evaluate 2nd-order Taylor jet (f, f', f'') of 1D Legendre polynomials."""
@@ -275,26 +482,12 @@ class CubeBasis:
             values[1] = coords
             first_deriv[1] = coord_directions
             second_deriv[1] = 0.0
-        for deg in range(2, max_deg + 1):
-            coeff_curr = (2 * deg - 1) / deg
-            coeff_prev = (deg - 1) / deg
-            values[deg] = (
-                coeff_curr * coords * values[deg - 1]
-                - coeff_prev * values[deg - 2]
-            )
-            first_deriv[deg] = (
-                coeff_curr
-                * (coord_directions * values[deg - 1] + coords * first_deriv[deg - 1])
-                - coeff_prev * first_deriv[deg - 2]
-            )
-            second_deriv[deg] = (
-                coeff_curr
-                * (
-                    2.0 * coord_directions * first_deriv[deg - 1]
-                    + coords * second_deriv[deg - 1]
-                )
-                - coeff_prev * second_deriv[deg - 2]
-            )
+        use_jit = (_jet_fast is not None and max_deg >= 4
+                   and coords.shape == coord_directions.shape == (len(coords),)
+                   and coords.dtype == coord_directions.dtype == np.float64)
+        fill = _jet_fast if use_jit else _jet_rows
+        columns = np.arange(len(coords)) if use_jit else (slice(None),)
+        fill(coords, coord_directions, values, first_deriv, second_deriv, columns)
         scale = self.legendre_norms_1d[:, None]
         return values * scale, first_deriv * scale, second_deriv * scale
 
@@ -320,6 +513,12 @@ class CubeBasis:
             self._val_workspace = ws
         else:
             _, vals_out, f_buf = ws
+
+        if _cube_products_fast is not None and num_points and num_selected:
+            tables = np.stack(tables_by_axis)
+            empty = np.empty((0, 0, 0), dtype=float)
+            _cube_products_fast(tables, idx_arr, vals_out, empty, empty, False)
+            return vals_out
 
         for start in range(0, num_selected, chunk):
             end = min(start + chunk, num_selected)
@@ -381,6 +580,11 @@ class CubeBasis:
             self._vg_workspace = ws
         else:
             _, vals_out, grads_out, f_bufs, d_bufs = ws
+
+        if _cube_products_fast is not None and num_points and num_selected:
+            _cube_products_fast(np.stack(axis_vals), idx_arr, vals_out,
+                                np.stack(axis_derivs), grads_out, True)
+            return vals_out, grads_out
 
         dim = self.dimension
         for start in range(0, num_selected, chunk):
@@ -739,6 +943,14 @@ class SimplexBasis:
         tail_sum = tail_sums.take(self.stacked_axis, axis=0)
         max_deg = self.degree
         values = np.empty((max_deg + 1,) + coord.shape, dtype=float)
+        if _jacobi_stacked_fast is not None and coord.size:
+            empty = np.empty((0, 0, 0), dtype=float)
+            _jacobi_stacked_fast(coord, tail_sum, self.stacked_alpha,
+                                  np.asarray(self.stacked_count), self.stacked_shift,
+                                  self.stacked_tail, self.stacked_prev,
+                                  self.stacked_dlinear_dcoord, self.stacked_dlinear_dtail,
+                                  values, empty, empty, False)
+            return values
         values[0] = 1.0
         if max_deg >= 1:
             values[1] = (self.stacked_alpha[:, None] + 2.0) * coord - tail_sum
@@ -777,6 +989,13 @@ class SimplexBasis:
         values = np.empty(shape, dtype=float)
         dcoord = np.empty(shape, dtype=float)
         dtail = np.empty(shape, dtype=float)
+        if _jacobi_stacked_fast is not None and coord.size:
+            _jacobi_stacked_fast(coord, tail_sum, self.stacked_alpha,
+                                  np.asarray(self.stacked_count), self.stacked_shift,
+                                  self.stacked_tail, self.stacked_prev,
+                                  self.stacked_dlinear_dcoord, self.stacked_dlinear_dtail,
+                                  values, dcoord, dtail, True)
+            return values, dcoord, dtail
         values[0] = 1.0
         dcoord[0] = 0.0
         dtail[0] = 0.0
@@ -981,6 +1200,11 @@ class SimplexBasis:
     def _values_block(self, val_tab, gather, out=None):
         """values = ((norm * f_0) * f_1) * ... of the gathered basis functions."""
         axis_rows, norm_col = gather
+        if _simplex_products_fast is not None and val_tab.shape[1]:
+            if out is None:
+                out = np.empty((len(axis_rows[0]), val_tab.shape[1]), dtype=float)
+            _simplex_products_fast(val_tab, np.asarray(axis_rows), norm_col[:, 0], out)
+            return out
         values = np.multiply(norm_col, val_tab.take(axis_rows[0], axis=0), out=out)
         for axis in range(1, self.dimension):
             values *= val_tab.take(axis_rows[axis], axis=0)
@@ -992,6 +1216,13 @@ class SimplexBasis:
         axis_rows, norm_col = gather
         num_rows = len(axis_rows[0])
         num_points = val_tab.shape[1]
+        if _simplex_gradients_fast is not None and num_points:
+            values = np.empty((num_rows, num_points), dtype=float) if with_values else np.empty((0, 0))
+            if gradients is None:
+                gradients = np.empty((self.dimension, num_rows, num_points), dtype=float)
+            _simplex_gradients_fast(val_tab, dcoord_tab, dtail_tab, np.asarray(axis_rows),
+                                    norm_col[:, 0], values, gradients, with_values)
+            return (values if with_values else None), gradients
         factor_values_by_axis = []
         factor_dcoord_by_axis = []
         factor_dtail_by_axis = []
@@ -1076,6 +1307,12 @@ class SimplexBasis:
         """
         val_tab, first_tab, second_tab = tables
         axis_rows, norm_col = gather
+        if _simplex_jet_fast is not None and val_tab.shape[1]:
+            shape = (len(axis_rows[0]), val_tab.shape[1])
+            values, first, second = (np.empty(shape, dtype=float) for _ in range(3))
+            _simplex_jet_fast(val_tab, first_tab, second_tab, np.asarray(axis_rows),
+                              norm_col[:, 0], values, first, second)
+            return values, first, second
         prod_val = None
         prod_first = None
         prod_second = None
@@ -1943,6 +2180,8 @@ def _stacked_transforms(group_transforms):
 
 def _distinct_images(all_images, tol):
     """The images in order, each kept if it is at least tol from every kept one."""
+    if _distinct_images_fast is not None and len(all_images) >= 8:
+        return [all_images[idx] for idx in _distinct_images_fast(all_images, tol)]
     differences = all_images[:, None, :] - all_images[None, :, :]
     distances = np.linalg.norm(differences, axis=2)
     kept = []
@@ -2326,10 +2565,13 @@ def _relax_orbits_riesz_cube(
         ]
         all_angles = np.vstack(all_chunks)
 
-        diff = angles[:, None, :] - all_angles[None, :, :]
-        raw_d2 = np.sum(diff * diff, axis=2)
-        dist_sq = np.where(raw_d2 < 1e-12, 1e30, raw_d2 + softening_sq)
-        force = np.sum(diff * (dist_sq ** riesz_power)[:, :, None], axis=1)
+        if _riesz_force_fast is not None and len(angles) * len(all_angles) >= 256:
+            force = _riesz_force_fast(angles, all_angles, softening_sq, riesz_power, False)
+        else:
+            diff = angles[:, None, :] - all_angles[None, :, :]
+            raw_d2 = np.sum(diff * diff, axis=2)
+            dist_sq = np.where(raw_d2 < 1e-12, 1e30, raw_d2 + softening_sq)
+            force = np.sum(diff * (dist_sq ** riesz_power)[:, :, None], axis=1)
 
         # Mirror-image repulsion from all 2d boundary walls theta_j = +/- pi/2
         dist_pos = np.maximum(half_pi - angles, 0.5 * (half_pi - max_angle))
@@ -2446,10 +2688,13 @@ def _relax_orbits_riesz_simplex(
         all_chunks = [sphere[idx][image_perms[idx]] for idx in range(num_orbits)]
         all_sphere = np.vstack(all_chunks)
 
-        diff = sphere[:, None, :] - all_sphere[None, :, :]
-        raw_d2 = np.sum(diff * diff, axis=2)
-        dist_sq = np.where(raw_d2 < 1e-12, 1e30, raw_d2 + softening_sq)
-        force = np.sum(diff * (dist_sq ** riesz_power)[:, :, None], axis=1)
+        if _riesz_force_fast is not None and len(sphere) * len(all_sphere) >= 256:
+            force = _riesz_force_fast(sphere, all_sphere, softening_sq, riesz_power, False)
+        else:
+            diff = sphere[:, None, :] - all_sphere[None, :, :]
+            raw_d2 = np.sum(diff * diff, axis=2)
+            dist_sq = np.where(raw_d2 < 1e-12, 1e30, raw_d2 + softening_sq)
+            force = np.sum(diff * (dist_sq ** riesz_power)[:, :, None], axis=1)
 
         # Mirror-image repulsion across each boundary wall s_m = 0
         wall_dist_sq = (2.0 * np.maximum(sphere, 0.5 * min_coord)) ** 2 + softening_sq
@@ -3109,10 +3354,13 @@ def _riesz_relax_on_positive_sphere(
     riesz_power = -0.5 * float(dimension + riesz_excess)
 
     for _ in range(num_steps):
-        diff = sphere[:, None, :] - sphere[None, :, :]
-        dist_sq = np.sum(diff * diff, axis=2) + softening_sq
-        np.fill_diagonal(dist_sq, 1e30)
-        force = np.sum(diff * (dist_sq ** riesz_power)[:, :, None], axis=1)
+        if _riesz_force_fast is not None and len(sphere) ** 2 >= 256:
+            force = _riesz_force_fast(sphere, sphere, softening_sq, riesz_power, True)
+        else:
+            diff = sphere[:, None, :] - sphere[None, :, :]
+            dist_sq = np.sum(diff * diff, axis=2) + softening_sq
+            np.fill_diagonal(dist_sq, 1e30)
+            force = np.sum(diff * (dist_sq ** riesz_power)[:, :, None], axis=1)
         # Mirror-image repulsion across each boundary wall s_m = 0
         wall_dist_sq = (2.0 * np.maximum(sphere, 0.5 * min_coord)) ** 2 + softening_sq
         force += wall_strength * (2.0 * sphere) * (wall_dist_sq ** riesz_power)

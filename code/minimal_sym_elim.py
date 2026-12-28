@@ -68,6 +68,7 @@ import atlas_symmetry as asym
 import build_atlas
 import cubature_generic as cg
 from rule_io import load_rule, write_rule
+from atlas_kernels import compiled
 
 DOMAIN_SPECS = {
     "triangle": ("simplex", 2, "T2", 0.5),
@@ -97,6 +98,59 @@ def build_basis_and_group(domain, degree):
     return prepared
 
 
+def _match_images(nodes, images):
+    indices = np.empty(len(images), dtype=np.intp)
+    distances = np.empty(len(images), dtype=float)
+    for i in range(len(images)):
+        best = math.inf
+        index = 0
+        for j in range(len(nodes)):
+            d2 = 0.0
+            for d in range(nodes.shape[1]):
+                delta = nodes[j, d] - images[i, d]
+                d2 += delta * delta
+            if d2 < best:
+                best = d2
+                index = j
+        indices[i] = index
+        distances[i] = math.sqrt(best)
+    return indices, distances
+
+
+def _merge_nearby(nodes, weights, tol, prune):
+    visited = np.zeros(len(nodes), dtype=np.bool_)
+    result = np.empty_like(nodes)
+    masses = np.empty(len(weights))
+    count = 0
+    for i in range(len(nodes)):
+        if visited[i]:
+            continue
+        mass = 0.0
+        centroid = np.zeros(nodes.shape[1])
+        for j in range(i, len(nodes)):
+            if visited[j]:
+                continue
+            d2 = 0.0
+            for d in range(nodes.shape[1]):
+                delta = nodes[j, d] - nodes[i, d]
+                d2 += delta * delta
+            if math.sqrt(d2) >= tol:
+                continue
+            visited[j] = True
+            mass += weights[j]
+            for d in range(nodes.shape[1]):
+                centroid[d] += nodes[j, d] * weights[j]
+        if mass > prune:
+            result[count] = centroid / mass
+            masses[count] = mass
+            count += 1
+    return result[:count], masses[:count]
+
+
+_match_images_fast = compiled(_match_images)
+_merge_nearby_fast = compiled(_merge_nearby)
+
+
 def cluster_weighted_orbits(nodes, prob_weights, group_transforms, tol=1e-6):
     """Decompose symmetric (nodes, probability_weights) into SymmetryOrbit objects."""
     num_points = len(nodes)
@@ -109,16 +163,22 @@ def cluster_weighted_orbits(nodes, prob_weights, group_transforms, tol=1e-6):
         orbit_size, origin, basis, images = cg.compute_orbit_subspace(
             point, group_transforms, tol=tol
         )
-        matched_indices = []
-        for image in images:
-            dists = np.linalg.norm(nodes - image[None, :], axis=1)
-            nearest = int(np.argmin(dists))
-            if float(dists[nearest]) > tol:
-                raise ValueError(
-                    f"Rule is not fully symmetric within tol={tol:.1e} "
-                    f"(missing image at distance {float(dists[nearest]):.3e})"
-                )
-            matched_indices.append(nearest)
+        if _match_images_fast is not None and len(nodes) >= 16:
+            matched_indices, dists = _match_images_fast(nodes, np.asarray(images))
+            if np.max(dists) > tol:
+                raise ValueError(f"Rule is not fully symmetric within tol={tol:.1e} "
+                                 f"(missing image at distance {float(np.max(dists)):.3e})")
+        else:
+            matched_indices = []
+            for image in images:
+                dists = np.linalg.norm(nodes - image[None, :], axis=1)
+                nearest = int(np.argmin(dists))
+                if float(dists[nearest]) > tol:
+                    raise ValueError(
+                        f"Rule is not fully symmetric within tol={tol:.1e} "
+                        f"(missing image at distance {float(dists[nearest]):.3e})"
+                    )
+                matched_indices.append(nearest)
         unique_matched = sorted(set(matched_indices))
         if len(unique_matched) != orbit_size:
             raise ValueError(
@@ -155,6 +215,8 @@ def deduplicate_weighted_nodes(nodes, prob_weights, tol=MERGE_TOL):
     keep_mask = prob_weights > PRUNE_WEIGHT_TOL
     nodes = nodes[keep_mask]
     prob_weights = prob_weights[keep_mask]
+    if _merge_nearby_fast is not None and len(nodes) >= 16:
+        return _merge_nearby_fast(nodes, prob_weights, tol, PRUNE_WEIGHT_TOL)
     num_points = len(nodes)
     visited = np.zeros(num_points, dtype=bool)
     merged_nodes = []

@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-51-8713-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/pyramid/CA-P3-51-8713-PI-MPC.json",
+ "domain": "pyramid",
+ "degree": 51,
+ "points": 8713,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b35ee4ec30eb34a8",
+ "stored": {
+  "res_bound": 2.5105939614057222e-14,
+  "res_ok": true,
+  "margin_exact": 8.29679423525e-05,
+  "minw_exact": 4.367492098659655e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.861231780629704e-12,
+  "kratio": 0.6741591750615344,
+  "mode": "sym8",
+  "equations": 3458,
+  "unknowns": 4616,
+  "dist": 8.049910169646692e-09,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 213.31,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -14,6 +14,7 @@ Places where numbers are used and rewritten by --renumber:
     content/references.json                   n, and [n] inside the texts
     content/*/documentation.html              href="#rN">[N]
     rules/*/family.json                       "references": [...]
+    rules/*/*/*.json                          "reference": n (optional individual publication)
     reference_data/literature_counts.json     "refs": [...]
     site_template/index.html                  replace('[N]',cite(N))
     i18n/*.json                               [N] inside the value of the key srcNote
@@ -128,6 +129,13 @@ def main():
         write(doc, html)
     for fam in glob.glob(os.path.join(ROOT, "rules", "*", "family.json")):
         write(fam, remap_list_text(read(fam), "references", mapping))
+    for rule in glob.glob(os.path.join(ROOT, "rules", "*", "*", "*.json")):
+        raw = read(rule)
+        # Only the top-level individual reference; leave all numerical tokens intact.
+        updated = re.sub(r'(?m)^([ 	]*"reference"[ 	]*:[ 	]*)(\d+)([ 	]*,?[ 	]*$)',
+                         lambda m: m.group(1) + str(mapping[int(m.group(2))]) + m.group(3), raw)
+        if updated != raw:
+            write(rule, updated)
     counts = os.path.join(ROOT, "reference_data", "literature_counts.json")
     write(counts, remap_list_text(read(counts), "refs", mapping))
     template = os.path.join(ROOT, "site_template", "index.html")

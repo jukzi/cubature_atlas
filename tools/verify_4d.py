@@ -1,9 +1,10 @@
-"""Interval proof of fully symmetric cubature rules on the 4D domains tesseract ([-1, 1]^4) and pentatope (x_i >= 0, sum <= 1).
+"""Interval proof of symmetric cubature rules on the 4D domains tesseract ([-1, 1]^4) and pentatope (x_i >= 0, sum <= 1).
 
 Like the other proofs of the atlas it shows that an exact rule exists within a certified distance of the stored numbers and
 that its weights have the stored signs; where the nodes lie is checked numerically (exact rational margin, tolerance INSIDE_TOL).
 
-The stored rule must be invariant under the full group of the domain (hyperoctahedral group of order 384 on the tesseract, S5 of
+The tesseract also admits exact four-point orbits under simultaneous quarter turns in both planes.
+Otherwise the stored rule must be invariant under the full group of the domain (hyperoctahedral group of order 384 on the tesseract, S5 of
 order 120 on the pentatope, acting on the barycentric coordinates lambda = (x_1, .., x_4, 1 - sum x)); the proof is a Krawczyk test
 in exact rational arithmetic (Python fractions, no rounding):
   * Unknowns: weight w_k and the free parameters p_k of every orbit k.  The orbit of the parameter vector p_k is generated from a
@@ -422,7 +423,7 @@ def approximate_inverse(Jf, M, q):
     scale = np.abs(Jf).max(axis=0)
     scale[scale == 0] = 1.0
     if q > M:
-        _, _, piv = qr((Jf / scale).T, pivoting=True)
+        _, _, piv = qr(Jf / scale, pivoting=True)
         free = sorted(int(i) for i in piv[:M])
     else:
         free = list(range(q))
@@ -517,10 +518,64 @@ def precise_inverse(Js, M, digits=70, bits=200):
     return [[Fraction(int(mpmath.nint(B[i, j] * scale)), 1 << bits) for j in range(M)] for i in range(M)]
 
 
+class QuarterTurnBasis(Tesseract):
+    """Simultaneously rotate both coordinate pairs by 90 degrees.
+
+    Odd total degrees cancel under the half turn. For even degrees a
+    quarter turn swaps the two exponents in each pair with sign
+    (-1)^(a+c). Keep one representative, dropping negative fixed points.
+    """
+
+    def __init__(self, n):
+        self.n = n
+        self.exps = []
+        self.integrals = []
+        for powers in itertools.product(range(n + 1), repeat=4):
+            if sum(powers) > n or sum(powers) % 2:
+                continue
+            a, b, c, d = powers
+            rotated = (b, a, d, c)
+            if powers > rotated or (powers == rotated and (a + c) % 2):
+                continue
+            self.exps.append(powers)
+            factors = [Fraction(0) if e % 2 else Fraction(2, e + 1) for e in powers]
+            self.integrals.append(math.prod(factors))
+
+
+def quarter_turn_orbits(Xq, Wq):
+    """Require exact, distinct four-point orbits with equal decimal weights."""
+    index = {tuple(p): i for i, p in enumerate(Xq)}
+    if len(index) != len(Xq):
+        return None
+    orb = Orbit("tesseract", None, None, 4)
+    rows = [tuple(Fraction(i == j) for j in range(4)) for i in range(4)]
+    for _ in range(4):
+        orb.points.append(((Fraction(0),) * 4, tuple(rows)))
+        a, b, c, d = rows
+        rows = [tuple(-v for v in b), a, tuple(-v for v in d), c]
+    result = []
+    for i, p in enumerate(Xq):
+        if tuple(p) not in index:
+            continue
+        group = []
+        for t in range(4):
+            j = index.pop(tuple(point_coords(orb, t, p)), None)
+            if j is None or Wq[j] != Wq[i]:
+                return None
+            group.append(j)
+        result.append((orb, list(p), Wq[i], group))
+    return result
+
+
 def prove(dom, n, X, W, Xq, Wq):
     basis = Tesseract(n) if dom == "tesseract" else Pentatope(n)
     M = len(basis.exps)
     orbits, why = detect_orbits(dom, X, W, Xq)
+    if orbits is None and dom == "tesseract":
+        orbits = quarter_turn_orbits(Xq, Wq)
+        if orbits is not None:
+            basis = QuarterTurnBasis(n)
+            M = len(basis.exps)
     if orbits is None:
         return dict(proved=False, mode="orbit-krawczyk", reason=why)
     # unknown vector u = (w_k, p_k...) of all orbits

@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-15-188-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/ball/CA-B3-15-188-PI-MPC.json",
+ "domain": "ball",
+ "degree": 15,
+ "points": 188,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e6eade60f5fa8b17",
+ "stored": {
+  "res_bound": 7.602012853621155e-17,
+  "res_ok": true,
+  "margin_exact": 0.0018276208318313003,
+  "minw_exact": 0.004963740470242714,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-central",
+  "dist": 3.116362719271291e-11,
+  "r": 1.0387875301831172e-11,
+  "equations": 372,
+  "unknowns": 376,
+  "free": 4,
+  "orbits": 94,
+  "contraction": 4.337713069097064e-06,
+  "ratio": 0.5000024610696557,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.47,
+ "ok_stored": true,
+ "ok_exist": true
+}

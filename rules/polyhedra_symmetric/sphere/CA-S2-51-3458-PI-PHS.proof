@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-51-3458-PI-PHS",
+ "file": "rules/polyhedra_symmetric/sphere/CA-S2-51-3458-PI-PHS.json",
+ "domain": "sphere",
+ "degree": 51,
+ "points": 3458,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9e738a157e89aec4",
+ "stored": {
+  "res_bound": 5.597715315153608e-16,
+  "res_ok": true,
+  "margin_exact": -4.1600368209433605e-16,
+  "minw_exact": 0.0030290135091512746,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.024025181589846e-15,
+  "mode": "sym48",
+  "equations": 65,
+  "unknowns": 234,
+  "dist": 1.3839279244956118e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 7.08,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,18 @@
+{
+ "status": "proven",
+ "id": "CA-W3-01-1-PI-WV",
+ "family": "witherden_vincent_2015",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "taken from the literature, mapped to the atlas prism; moment equations re-checked by the build",
+ "author": "Witherden–Vincent",
+ "source": "F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015), electronic supplementary material (CC BY 4.0).",
+ "nodes": [
+  [0.3333333333333333, 0.3333333333333333, 0.0, 1.0]
+ ]
+}

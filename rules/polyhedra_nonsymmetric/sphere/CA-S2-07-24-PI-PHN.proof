@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-07-24-PI-PHN",
+ "file": "rules/polyhedra_nonsymmetric/sphere/CA-S2-07-24-PI-PHN.json",
+ "domain": "sphere",
+ "degree": 7,
+ "points": 24,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ae4f4af28ebc6a77",
+ "stored": {
+  "res_bound": 1.0966071124660537e-16,
+  "res_ok": true,
+  "margin_exact": -2.0828633060887672e-17,
+  "minw_exact": 0.5235987755982988,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.965118418818506e-16,
+  "mode": "sym24",
+  "equations": 3,
+  "unknowns": 3,
+  "dist": 6.531071523965728e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.2,
+ "ok_stored": true,
+ "ok_exist": true
+}

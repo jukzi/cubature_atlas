@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-13-122-PI-TW",
+ "file": "rules/theoretical_weights/disk/CA-B2-13-122-PI-TW.json",
+ "domain": "disk",
+ "degree": 13,
+ "points": 122,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "79f0bff9081163ac",
+ "stored": {
+  "res_bound": 5.177662179237703e-14,
+  "res_ok": true,
+  "margin_exact": 0.04282658408747109,
+  "minw_exact": 0.00862019891327001,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.096309227411614e-15,
+  "mode": "c2",
+  "equations": 49,
+  "unknowns": 183,
+  "dist": 4.096728239558244e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.special import sph_harm_y
+from sphere_harmonic_kernels import real_rows as native_rows,real_rows_fast
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -29,7 +30,7 @@ def lm_pairs(n, central):
 
 
 def angles(X):
-    return np.arccos(np.clip(X[:, 2], -1, 1)), np.arctan2(X[:, 1], X[:, 0])
+    return np.arctan2(np.hypot(X[:, 0], X[:, 1]), X[:, 2]), np.arctan2(X[:, 1], X[:, 0])
 
 
 class Rule:
@@ -44,6 +45,12 @@ class Rule:
         """Real matrix of (Re, Im) of Y_lm at the points: (neq, P) and, if requested, the derivatives in theta and phi.
 
         d/dphi Y_lm = i m Y_lm and d/dtheta Y_lm = m cot(theta) Y_lm + sqrt((l-m)(l+m+1)) exp(-i phi) Y_l,m+1."""
+        # The legacy angular derivative formula is only equivalent to
+        # the normalized recurrence on the physical colatitude interval.
+        # Keep its original extension for unconstrained trial angles.
+        if real_rows_fast is not None and np.all((th>=0)&(th<=math.pi)):
+            Y,Dt,Dp=native_rows(self.n,self.central,th,ph,need_grad,orthonormal=False)
+            return Y,(Dt if need_grad else None),(Dp if need_grad else None)
         P = len(th)
         Y = np.empty((self.neq, P))
         Dt = np.empty((self.neq, P)) if need_grad else None

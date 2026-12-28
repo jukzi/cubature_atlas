@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-11-97-PI-SYM",
+ "file": "rules/fully_symmetric/prism/CA-W3-11-97-PI-SYM.json",
+ "domain": "prism",
+ "degree": 11,
+ "points": 97,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c67a0aa18722ae8a",
+ "stored": {
+  "res_bound": 6.0496030737629815e-15,
+  "res_ok": true,
+  "margin_exact": 0.0020228365752725393,
+  "minw_exact": 0.002681641827505844,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7173061704322554e-16,
+  "kratio": 0.6724494134822278,
+  "mode": "full",
+  "equations": 364,
+  "unknowns": 388,
+  "dist": 2.1807838371886062e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

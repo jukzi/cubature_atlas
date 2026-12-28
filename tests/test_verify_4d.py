@@ -18,6 +18,28 @@ def tesseract_rule(a):
 
 
 class Verify4dTests(unittest.TestCase):
+    def test_quarter_turn_degree_three(self):
+        # Two independent rotated squares have coordinate variance 1/3.
+        a = Fraction("0.81649658092772603273")
+        z = Fraction(0)
+        nodes = [(x, y, z, z) for x, y in product((a, -a), repeat=2)]
+        nodes += [(z, z, x, y) for x, y in product((a, -a), repeat=2)]
+        weights = [Fraction(2)] * 8
+        stored, exist = verify_4d.check("tesseract", 3, nodes, weights)
+        self.assertTrue(exist["proved"], exist)
+        self.assertTrue(stored["res_ok"])
+        self.assertEqual(exist["equations"], 5)
+        weights[0] += Fraction(1, 100)
+        self.assertIsNone(verify_4d.quarter_turn_orbits(nodes, weights))
+        self.assertIsNone(verify_4d.quarter_turn_orbits(nodes[:-1], weights[1:]))
+
+    def test_quarter_turn_degree_seven(self):
+        basis = verify_4d.QuarterTurnBasis(7)
+        self.assertEqual(len(basis.exps), 64)
+        self.assertNotIn((1, 1, 0, 0), basis.exps)
+        self.assertIn((1, 1, 1, 1), basis.exps)
+        self.assertEqual(basis.integrals[basis.exps.index((1, 1, 1, 1))], 0)
+
     def test_tesseract_degree_three_is_proved(self):
         nodes, weights = tesseract_rule(A3)
         stored, exist = verify_4d.check("tesseract", 3, nodes, weights)

@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-09-18-PO-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PO/disk/CA-B2-09-18-PO-MPC.json",
+ "domain": "disk",
+ "degree": 9,
+ "points": 18,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "c833a2e32ea9623e",
+ "stored": {
+  "res_bound": 1.7330969564971798e-12,
+  "res_ok": true,
+  "margin_exact": -0.1484530572054481,
+  "minw_exact": 0.007778554090048335,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.8312346695618056e-16,
+  "mode": "d2",
+  "equations": 15,
+  "unknowns": 15,
+  "dist": 4.043510001938722e-15,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

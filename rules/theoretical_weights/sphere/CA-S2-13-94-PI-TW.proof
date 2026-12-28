@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-13-94-PI-TW",
+ "file": "rules/theoretical_weights/sphere/CA-S2-13-94-PI-TW.json",
+ "domain": "sphere",
+ "degree": 13,
+ "points": 94,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b416ac93f453736c",
+ "stored": {
+  "res_bound": 4.969307585180667e-16,
+  "res_ok": true,
+  "margin_exact": -1.7641949847693583e-16,
+  "minw_exact": 0.13368479376977843,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.7968051466002625e-15,
+  "mode": "sym2",
+  "equations": 91,
+  "unknowns": 141,
+  "dist": 1.5334382754134465e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.63,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -12,6 +12,7 @@ Use OMP_NUM_THREADS=1.
 """
 import sys,time,itertools,json
 import numpy as np
+from atlas_kernels import legendre
 import os
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);sys.path.insert(0,os.path.join(HERE,'..','tools'))
 from numpy.polynomial import legendre as L
@@ -21,15 +22,9 @@ T=np.array([t for t in itertools.combinations_with_replacement(range(H+1),3) if 
 M=len(T)
 perms=np.array(list(itertools.permutations(range(3))))
 def leg(x):  # P_{2n}(x) and derivative, n=0..H ; x shape (...)
-    sh=x.shape; x=x.ravel(); P=np.zeros((H+1,)+x.shape); D=np.zeros_like(P)
-    p0=np.ones_like(x);p1=x.copy();dp0=np.zeros_like(x);dp1=np.ones_like(x)
-    seq=[(p0,dp0),(p1,dp1)]
-    for n in range(1,2*H):
-        pn,dn=seq[-1];pm,dm=seq[-2]
-        seq.append((((2*n+1)*x*pn-n*pm)/(n+1),((2*n+1)*(pn+x*dn)-n*dm)/(n+1)))
-    for n in range(H+1):
-        P[n]=seq[2*n][0];D[n]=seq[2*n][1]
-    return P.reshape((H+1,)+sh),D.reshape((H+1,)+sh)
+    values, derivatives = legendre(x, 2 * H)
+    return values[::2], derivatives[::2]
+
 # orbit types: 0:(a,b,c) 48, 1:(u,u,v) 24, 2:(a,a,a) 8
 NP=[3,2,1];CNT=[48,24,8]
 def coords(th,typ):

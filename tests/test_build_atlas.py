@@ -66,14 +66,41 @@ class BuildAtlasTests(unittest.TestCase):
                 files = build_atlas.pts_files(fams)
                 self.assertEqual(set(files), {"square~low"})
                 digest, packed = files["square~low"]
-                self.assertEqual(json.loads(gzip.decompress(packed)), {"CA-C2-01-1-PI-MPC": [[0.0, 0.0, 4.0]]})
-                self.assertEqual(len(digest), 8)
+                self.assertEqual(json.loads(gzip.decompress(packed)), {
+                    "version": digest, "points": {"CA-C2-01-1-PI-MPC": [[0.0, 0.0, 4.0]]}})
+                self.assertEqual(len(digest), 32)
                 self.assertEqual(build_atlas.pts_files(fams), files)          # second run comes from the cache
                 self.assertEqual(len(os.listdir(os.path.join(tmp, "blobs"))), 1)
                 fams[0]["rules"].append(dict(fams[0]["rules"][0], id="CA-C2-31-300-PI-MPC", degree=31, points=300))
                 high = build_atlas.pts_files(fams)
                 self.assertEqual(set(high), {"square~low", "square~test_pi"})
-                self.assertEqual(high["square~low"], files["square~low"])      # unchanged chunk keeps name and bytes
+                self.assertEqual(high["square~low"], files["square~low"])      # unchanged chunk keeps version and bytes
+                # A second deployment changes only bytes and the query token, not the physical path.
+                from urllib.parse import urlsplit
+                from pathlib import Path
+                site = Path(tmp) / "site"
+                with patch.object(build_atlas, "SITE", site):
+                    build_atlas.write_pts_files(high)
+                    first_url = build_atlas.pts_file_url("square~low", digest)
+                    fams[0]["rules"][0]["weights"] = [3.9]
+                    changed = build_atlas.pts_files(fams)
+                    second_digest, second_packed = changed["square~low"]
+                    second_url = build_atlas.pts_file_url("square~low", second_digest)
+                    self.assertNotEqual(second_digest, digest)
+                    self.assertNotEqual(second_url, first_url)
+                    self.assertEqual(urlsplit(first_url).path, urlsplit(second_url).path)
+                    self.assertEqual(changed["square~test_pi"], high["square~test_pi"])
+                    build_atlas.write_pts_files(changed)
+                    self.assertEqual(set(p.name for p in (site / "data").iterdir()),
+                                     {"pts-square-low.json.gz", "pts-square-test_pi.json.gz"})
+                    written = (site / "data" / "pts-square-low.json.gz").read_bytes()
+                    self.assertEqual(written, second_packed)
+                    self.assertEqual(json.loads(gzip.decompress(written)), {
+                        "version": second_digest, "points": {"CA-C2-01-1-PI-MPC": [[0.0, 0.0, 3.9]]}})
+                    updated = build_atlas.payload(fams, {}, {}, {}, "de", include_pts=False,
+                                                  pts_hashes={k: v[0] for k, v in changed.items()})
+                    self.assertEqual(updated["ptsHash"]["square~low"], second_url)
+                    fams[0]["rules"][0]["weights"] = [4.0]
             finally:
                 del os.environ["ATLAS_CACHE_DIR"]
         hashes = {k: v[0] for k, v in high.items()}
@@ -82,11 +109,13 @@ class BuildAtlasTests(unittest.TestCase):
         self.assertNotIn("pts", r_lazy)
         self.assertEqual(r_lazy["n"], 1)
         self.assertEqual(lazy["links"]["ptsBase"], "../data/")
-        self.assertEqual(lazy["ptsHash"]["square~low"], "pts-square-low.%s.json.gz" % hashes["square~low"])
+        self.assertEqual(lazy["ptsHash"]["square~low"], "pts-square-low.json.gz?v=%s" % hashes["square~low"])
         full = build_atlas.payload(fams, {}, {}, {}, "en", include_pts=True)
         r_full = full["families"][0]["rules"]["square"][0]
         self.assertEqual(r_full["pts"], [[0.0, 0.0, 4.0]])
         self.assertNotIn("ptsBase", full["links"])
+        self.assertNotIn("ptsHash", full)
+        self.assertEqual(lazy["ptsHash"]["square~test_pi"], "pts-square-test_pi.json.gz?v=%s" % hashes["square~test_pi"])
 
     def test_rule_links_point_to_exact_github_revision(self):
         r = {"family": "test_pi", "domain": "square", "id": "CA-C2-01-1-PI-T"}
@@ -125,10 +154,10 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_symmetry_field_must_match_nodes(self):
         import json
-        path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "interval", "CA-C1-01-1-PI-MPC.json")
+        path = os.path.join(ROOT, "rules", "equal_weights", "interval", "CA-C1-01-1-PI-EQW.json")
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
-        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "family.json"))
+        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "equal_weights", "family.json"))
         def errors(symmetry):
             r = build_atlas.unpack_rule(json.loads(raw))
             r["_path"] = path
@@ -203,7 +232,7 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_proof_has_no_symmetry(self):
         import verify_rigorous
-        path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "interval", "CA-C1-01-1-PI-MPC.json")
+        path = os.path.join(ROOT, "rules", "equal_weights", "interval", "CA-C1-01-1-PI-EQW.json")
         result = verify_rigorous.check_rule(path)
         self.assertNotIn("numerical_symmetry", result)
 
@@ -290,10 +319,10 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_numerical_only_skips_status_and_symmetry_but_checks_residual(self):
         import json
-        path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "interval", "CA-C1-01-1-PI-MPC.json")
+        path = os.path.join(ROOT, "rules", "equal_weights", "interval", "CA-C1-01-1-PI-EQW.json")
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
-        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "family.json"))
+        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "equal_weights", "family.json"))
         r = build_atlas.unpack_rule(json.loads(raw))
         r["_path"] = path
         r.pop("symmetry", None)

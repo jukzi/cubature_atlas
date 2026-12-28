@@ -8,6 +8,7 @@ exact product integrals. Inactive bound penalties supply zero rows.
 """
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.optimize import least_squares
 from scipy.linalg import solve_triangular
 from pyramid_symmetric import moment
@@ -23,6 +24,76 @@ CASES = {
     9: ("3552", 29),
     10: ("5664", 26),
 }
+
+
+def _moment_jacobian(n, i, j, k, w, z, x, y, c, a, d, g):
+    """Raw orbit monomials and all derivatives; whitening stays in BLAS."""
+    N = len(w)
+    powers = np.empty((n + 1, 3, N))
+    powers[0] = 1.0
+    for p in range(N):
+        X, Y, Z = x[p] * (1 - z[p]), y[p] * (1 - z[p]), z[p]
+        for q in range(1, n + 1):
+            powers[q, 0, p] = X * powers[q-1, 0, p]
+            powers[q, 1, p] = Y * powers[q-1, 1, p]
+            powers[q, 2, p] = Z * powers[q-1, 2, p]
+    A = np.empty((len(i), N))
+    J = np.empty((len(i), 3*N-c+g))
+    for row in range(len(i)):
+        ii, jj, kk = i[row], j[row], k[row]
+        for p in range(N):
+            Xi, Xj = powers[ii, 0, p], powers[jj, 0, p]
+            Yi, Yj = powers[ii, 1, p], powers[jj, 1, p]
+            Zk = powers[kk, 2, p]
+            F = 0.5 * (Xi*Yj + Xj*Yi)
+            A[row, p] = F*Zk
+            dx = 0.5 * (ii*powers[ii-1, 0, p]*Yj + jj*powers[jj-1, 0, p]*Yi) * Zk * w[p]
+            dy = 0.5 * (ii*powers[ii-1, 1, p]*Xj + jj*powers[jj-1, 1, p]*Xi) * Zk * w[p]
+            dz = kk*powers[kk-1, 2, p]*F*w[p] - dx*x[p] - dy*y[p]
+            J[row, p] = A[row, p]
+            J[row, N+p] = dz
+            if p >= c:
+                if c + a <= p < c + a + d:
+                    dx += dy
+                J[row, 2*N+p-c] = dx * (1-z[p])
+            if p >= N-g:
+                J[row, 3*N-c+p-(N-g)] = dy * (1-z[p])
+    return A, J
+
+
+_moment_jacobian_fast = compiled(_moment_jacobian)
+
+
+def raw_moment_jacobian(n, i, j, k, w, z, x, y, c, a, d, g):
+    N = len(w)
+    if _moment_jacobian_fast is not None:
+        A, J = _moment_jacobian_fast(n, i, j, k, w, z, x, y, c, a, d, g)
+    else:
+        V = np.stack([x * (1 - z), y * (1 - z), z])
+        P = np.empty((n + 1, 3, N))
+        P[0] = 1
+        np.multiply.accumulate(np.broadcast_to(V, (n, 3, N)), axis=0, out=P[1:])
+        X, Y, Z = P.transpose(1, 0, 2)
+        F = 0.5 * (X[i] * Y[j] + X[j] * Y[i])
+        A = F * Z[k]
+        dx = (
+            0.5
+            * (i[:, None] * X[i - 1] * Y[j] + j[:, None] * X[j - 1] * Y[i])
+            * Z[k]
+            * w
+        )
+        dy = (
+            0.5
+            * (i[:, None] * Y[i - 1] * X[j] + j[:, None] * Y[j - 1] * X[i])
+            * Z[k]
+            * w
+        )
+        dz = k[:, None] * Z[k - 1] * F * w - dx * x - dy * y
+        dx[:, c + a : c + a + d] += dy[:, c + a : c + a + d]
+        J = np.concatenate(
+            [A, dz, (dx * (1 - z))[:, c:], (dy * (1 - z))[:, N - g :]], axis=1
+        )
+    return A, J
 
 
 def solve(n, layout, seed):
@@ -70,30 +141,7 @@ def solve(n, layout, seed):
         y = np.zeros(N)
         y[c + a : c + a + d] = x[c + a : c + a + d]
         y[N - g :] = u[3 * N - c :]
-        V = np.stack([x * (1 - z), y * (1 - z), z])
-        P = np.empty((n + 1, 3, N))
-        P[0] = 1
-        np.multiply.accumulate(np.broadcast_to(V, (n, 3, N)), axis=0, out=P[1:])
-        X, Y, Z = P.transpose(1, 0, 2)
-        F = 0.5 * (X[i] * Y[j] + X[j] * Y[i])
-        A = F * Z[k]
-        dx = (
-            0.5
-            * (i[:, None] * X[i - 1] * Y[j] + j[:, None] * X[j - 1] * Y[i])
-            * Z[k]
-            * w
-        )
-        dy = (
-            0.5
-            * (i[:, None] * Y[i - 1] * X[j] + j[:, None] * Y[j - 1] * X[i])
-            * Z[k]
-            * w
-        )
-        dz = k[:, None] * Z[k - 1] * F * w - dx * x - dy * y
-        dx[:, c + a : c + a + d] += dy[:, c + a : c + a + d]
-        J = np.concatenate(
-            [A, dz, (dx * (1 - z))[:, c:], (dy * (1 - z))[:, N - g :]], axis=1
-        )
+        A, J = raw_moment_jacobian(n, i, j, k, w, z, x, y, c, a, d, g)
         residual = np.concatenate([T @ (A @ w - q), pw * (u - np.clip(u, lb, ub))])
         jac = np.vstack((T @ J, np.diag(pw * ((u < lb) | (u > ub)))))
         return (residual, jac)
@@ -161,10 +209,37 @@ def solve(n, layout, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("degree", type=int, choices=CASES)
+    parser.add_argument("degree", type=int)
+    parser.add_argument("--estimate", type=int)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--tries", type=int, default=4)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    rule = solve(args.degree, *CASES[args.degree])
+    if args.estimate:
+        # Project the estimated count onto balanced C4v layouts.
+        layers = (args.degree+1)//2
+        if not 2 <= layers <= 8:
+            parser.error("adaptive layouts require degrees 3 through 16")
+        general = max(1, round((args.estimate-9*layers)/8))
+        rule = None
+        for extra in range(args.tries):
+            cross = layers + (extra+1)//2
+            layout = (layers, cross, cross, general+extra//2)
+            for seed in range(args.seed, args.seed+3*args.tries):
+                try:
+                    rule = solve(args.degree, layout, seed)
+                    break
+                except ValueError:
+                    continue
+            if rule:
+                break
+        if not rule:
+            raise SystemExit("No interior orbit fit")
+        rule["reproduce"]["command"] += f" --estimate {args.estimate} --seed {args.seed} --tries {args.tries}"
+    elif args.degree in CASES:
+        rule = solve(args.degree, *CASES[args.degree])
+    else:
+        parser.error("provide --estimate for a new degree")
     args.out.mkdir(exist_ok=True, parents=True)
     (args.out / (rule["id"] + ".json")).write_text(
         json.dumps(rule, indent=1) + "\n", encoding="utf8"

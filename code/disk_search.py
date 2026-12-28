@@ -18,6 +18,7 @@ from itertools import product
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.special import eval_jacobi
+from disk_moment_kernels import orbit_rows,orbit_rows_fast,ring_rows,ring_rows_fast
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
@@ -71,6 +72,8 @@ class Problem:
     def residual(self, u):
         k = self.k
         wc, A, B, F = self.unpack(u)
+        if orbit_rows_fast is not None:
+            return orbit_rows(self.rows,k,wc,A,B,F,False)[0]
         out = np.zeros(len(self.rows))
         for i, (l, m) in enumerate(self.rows):
             s = 0.0
@@ -245,6 +248,8 @@ def ring_residual_jac(n, k, c, kinds, u):
     """Residual and Jacobian of the rule with centre weight (if c) and rings on the axes: u = [w_c], then (w, r) per ring.
     kinds[i] = 0 for a ring on the positive x axis, 1 for a ring at the angle pi / k."""
     rows = rows_of(n, k)
+    if ring_rows_fast is not None:
+        return ring_rows(rows,k,c,kinds,u)
     R = len(kinds)
     wc = u[:c]
     W = u[c:c + 2 * R:2]

@@ -1,6 +1,9 @@
 """Unit tests for code/neg_weight_search.py."""
 
 import json
+import contextlib
+import io
+import numpy as np
 import os
 import sys
 import tempfile
@@ -12,12 +15,149 @@ sys.path.insert(0, os.path.join(ROOT, "code"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import build_atlas
+import gap_search
 import neg_weight_search as nws
 import verify_rigorous as vr
 from rule_io import load_rule
 
 
+class SignedKernelTests(unittest.TestCase):
+    def test_compiled_gap_tables_match_numpy(self):
+        from unittest.mock import patch
+
+        rng = np.random.default_rng(42)
+        for dom, dim in (("triangle", 2), ("tetra", 3)):
+            exponents, _ = build_atlas.monomials(dom, 9)
+            points = rng.uniform(-0.2, 1.2, (33, dim+1))[:, :dim]
+            points[:dim+1] = np.vstack((np.zeros(dim), np.eye(dim)))
+            weights = rng.uniform(-1, 1, len(points))
+            for jac in (False, True):
+                values, derivatives = gap_search._moment_arrays(points, exponents, weights, 9, dim+1, jac)
+                with patch.multiple(gap_search, compiled_moments=None, compiled_powers=None):
+                    ref, ref_derivatives = gap_search._moment_arrays(points, exponents, weights, 9, dim+1, jac)
+                np.testing.assert_allclose(values, ref, rtol=2e-15, atol=1e-15)
+                np.testing.assert_allclose(derivatives[:, :, :dim], ref_derivatives[:, :, :dim],
+                                           rtol=2e-15, atol=1e-15)
+        if os.environ.get("CUBATURE_TEST_REQUIRE_NUMBA") == "1":
+            self.assertIsNotNone(gap_search.compiled_moments)
+            self.assertIsNotNone(gap_search.compiled_powers)
+        if gap_search.compiled_moments is not None:
+            self.assertTrue(gap_search.compiled_moments.nopython_signatures)
+            self.assertTrue(gap_search.compiled_powers.nopython_signatures)
+
+    def test_packed_boundary_system_matches_reference(self):
+        rng = np.random.default_rng(15)
+        for dom in ("square", "cube", "triangle", "tetra"):
+            group, _ = nws.build_basis_and_group(dom, 3, "full")
+            catalog = nws.orbit_catalog(dom, "full", group)
+            counts = tuple(1 if dof == 0 else 4 for _, _, _, dof in catalog)
+            orbits = nws.build_initial_orbits(dom, catalog, counts, rng)
+            layout = nws.cg.orbit_layout(orbits)
+            reps = rng.uniform(-1.3, 1.3, layout.origins.shape)
+            reps[0] = 0
+            reps[1] = 0
+            reps[1, 0] = 1
+            for margin in (0., -0.8):
+                ref_viol, ref_grad = nws.boundary_violation_and_grad(dom, reps, margin)
+                for include_weights in (False, True):
+                    ref_jac = nws.boundary_penalty_jacobian(orbits, ref_grad, include_weights)
+                    packed = nws._packed_boundary_layout(layout, include_weights)
+                    viol, jac = nws._boundary_system(dom, reps, margin, orbits, include_weights, packed)
+                    np.testing.assert_allclose(viol, ref_viol, atol=1e-15, rtol=1e-15)
+                    np.testing.assert_allclose(jac, ref_jac, atol=1e-15, rtol=1e-15)
+        if os.environ.get("CUBATURE_TEST_REQUIRE_NUMBA") == "1":
+            self.assertIsNotNone(nws._boundary_fast)
+        if nws._boundary_fast is not None:
+            self.assertTrue(nws._boundary_fast.nopython_signatures)
+
+    def test_pair_distance_kernel_matches_tensor_reference(self):
+        from unittest.mock import patch
+
+        rng = np.random.default_rng(42)
+        points = rng.normal(size=(121, 6))[:, ::2]
+        for duplicate in (False, True):
+            if duplicate:
+                points[-1] = points[0]
+            actual = nws.min_pairwise_distance(points)
+            with patch.object(nws, "_distance_fast", None):
+                expected = nws.min_pairwise_distance(points)
+            self.assertAlmostEqual(actual, expected, places=14)
+        if os.environ.get("CUBATURE_TEST_REQUIRE_NUMBA") == "1":
+            self.assertIsNotNone(nws._distance_fast)
+        if nws._distance_fast is not None:
+            self.assertTrue(nws._distance_fast.nopython_signatures)
+
+
 class NegWeightSearchTests(unittest.TestCase):
+    def test_varpro_zero_singular_value_is_masked(self):
+        # Two coincident unrestricted square orbits at the origin: for degree
+        # one, the VarPro matrix has rows [1, 1], [0, 0], [0, 0]. Its second
+        # singular value is exactly zero, not just small.
+        group, basis = nws.build_basis_and_group("square", 1, "none")
+        catalog = nws.orbit_catalog("square", "none", group)
+        orbits = nws.build_initial_orbits("square", catalog, (2,), np.random.default_rng(42))
+        theta0 = np.zeros(4)
+        with np.errstate(divide="raise", invalid="raise"):
+            theta, weights = nws.solve_varpro_stage(
+                "square", basis, orbits, theta0, 0.0, 0.0, max_iter=0
+            )
+        np.testing.assert_array_equal(theta, theta0)
+        np.testing.assert_allclose(weights, [0.5, 0.5], atol=1e-14)
+
+    def test_failed_gram_factorization_does_not_abort_signed_fit(self):
+        from unittest.mock import patch
+
+        # A genuine central NO rule of degree 3 on the square, with one
+        # exterior pair and a negative centroid. Perturb its centroid
+        # weight so the solver must actually factor a damped Gram matrix.
+        nodes = np.array([[0., 0.], [.5, 0.], [-.5, 0.], [0., 1.5], [0., -1.5]])
+        weights = np.array([-52/27 + .01, 8/3, 8/3, 8/27, 8/27])
+        original = gap_search.cho_factor
+        calls = 0
+
+        def fail_first(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise np.linalg.LinAlgError("simulated loss of positive definiteness")
+            return original(*args, **kwargs)
+
+        with patch.object(gap_search, "cho_factor", side_effect=fail_first):
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = gap_search.search("square", 3, "MPC", [5], 0, 1, None,
+                                           starts=[(nodes, weights)], quality="NO")
+        self.assertGreater(calls, 1)
+        self.assertIsNotNone(result)
+        X, w = result
+        self.assertLess(build_atlas.moment_residual("square", 3, X, w), 3e-14)
+        self.assertEqual(build_atlas.quality(w.min(), build_atlas.margin("square", X)), "NO")
+
+    def test_outside_square_start_rank_loss_is_budgeted(self):
+        # This seeded N=4 attempt previously raised LinAlgError and stopped
+        # the family driver's whole count ladder before it tried N=5.
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = gap_search.search("square", 3, "MPC", [4], 4, 15, None, quality="NO")
+        if result is not None:
+            X, w = result
+            self.assertLess(build_atlas.moment_residual("square", 3, X, w), 3e-14)
+            self.assertEqual(build_atlas.quality(w.min(), build_atlas.margin("square", X)), "NO")
+
+    def test_exact_ni_fit_is_not_a_no_rule(self):
+        # Classical degree-three five-point tetrahedron: negative centroid
+        # weight but every node is inside, so it must not enter the NO family.
+        nodes = np.full((5, 3), 1 / 6)
+        nodes[0] = 1 / 4
+        nodes[2:, :] += np.eye(3) / 3
+        weights = np.array([-2 / 15] + [3 / 40] * 4)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = gap_search.search(
+                "tetra", 3, "MPC", [5], 5, 1, None,
+                starts=[(nodes, weights)], quality="NO"
+            )
+        self.assertIsNone(result)
+        self.assertIn("rejected exact distinct fits by quality (NI: 1); requested NO", output.getvalue())
+
     def test_orbit_catalogs_cover_all_domains_and_symmetries(self):
         for dom, syms in nws.DEFAULT_SYMMETRIES.items():
             for sym in syms:

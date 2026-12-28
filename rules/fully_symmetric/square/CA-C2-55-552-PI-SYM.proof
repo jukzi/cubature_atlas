@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-55-552-PI-SYM",
+ "file": "rules/fully_symmetric/square/CA-C2-55-552-PI-SYM.json",
+ "domain": "square",
+ "degree": 55,
+ "points": 552,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "8e4f879d5615635d",
+ "stored": {
+  "res_bound": 2.5886431896515822e-14,
+  "res_ok": true,
+  "margin_exact": 0.0015478501396723,
+  "minw_exact": 0.00023787833229025533,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9457067606241896e-16,
+  "kratio": 0.6666667940075232,
+  "mode": "sym8",
+  "equations": 210,
+  "unknowns": 218,
+  "dist": 9.001821971117861e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.35,
+ "ok_stored": true,
+ "ok_exist": true
+}

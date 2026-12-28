@@ -12,7 +12,7 @@ from cubature_atlas import Basis, duffy, VOL
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
 from build_atlas import SYM, moment_residual, theoretical_weight_deviation
-from rule_io import write_rule
+from rule_io import load_rule, write_rule
 
 
 def evaluate(B, p, equal):
@@ -67,6 +67,26 @@ def solve(B, p, equal):
     return X, w, np.linalg.norm(w@F-B.T)
 
 
+def reduced_angles(dom, nodes, count):
+    """Merge closest pairs and invert the collapsed coordinate map for a refit."""
+    from scipy.spatial import cKDTree
+    x = np.array(nodes, dtype=float)
+    if not 2 <= count < len(x):
+        raise ValueError("expected a smaller target count")
+    while len(x) > count:
+        distances, indices = cKDTree(x).query(x, k=2)
+        i = distances[:, 1].argmin()
+        j = indices[i, 1]
+        x[i] = (x[i]+x[j])/2
+        x = np.delete(x, j, axis=0)
+    if dom == "prism":
+        x[:, 0] /= 1-x[:, 1]
+        x[:, 2] = (1+x[:, 2])/2
+    else:
+        x[:, :2] = (1+x[:, :2]/(1-x[:, 2:]))/2
+    return np.arccos(np.clip(1-2*x, -1, 1))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("domain", choices=["pyramid", "prism", "triangle", "tetra"])
@@ -75,6 +95,7 @@ def main():
     parser.add_argument("counts", type=int, nargs="+")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=13)
+    parser.add_argument("--reduce-from", type=Path, help="merge nearby equal-weight nodes before refitting")
     args = parser.parse_args()
     if args.degree < 1 or min(args.counts) < 2:
         parser.error("positive degree and at least two points required")
@@ -93,6 +114,11 @@ def main():
             else:
                 u[:, 2] = 1-u[:, 2]**(1/3)
         p = np.arccos(1-2*u) if equal else np.pi*(0.05+0.9*u)
+        if args.reduce_from:
+            source = load_rule(args.reduce_from)
+            if not equal or dom not in ("prism", "pyramid") or source["domain"] != dom:
+                parser.error("reduction requires a matching prism or pyramid EQW start")
+            p = reduced_angles(dom, source["nodes"], count)
         X, w, err = solve(B, p, equal)
         print(dom, args.degree, args.tag, count, err, pdist(X).min(), flush=True)
         if err > 1e-12 or moment_residual(dom, args.degree, X, w) > 1e-13 or pdist(X).min() < 1e-5:
