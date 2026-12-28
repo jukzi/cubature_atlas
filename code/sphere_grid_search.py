@@ -194,23 +194,15 @@ def main(argv=None):
     command=['python','code/sphere_grid_search.py','--degree',str(args.degree),'--family',args.family,'--mode',args.mode,'--grid',args.grid,'--points',str(args.points),'--seed',str(args.seed),'--tries',str(args.tries),'--seconds',str(args.seconds),'--out','DIR']
     if args.from_rule:
         command+=['--from-rule',str(args.from_rule)]
-    def attempt(v,why):
+    def accept(z,why):
         nonlocal best,best_count,method
-        if time.monotonic()>=end or len(v)<s.K:
-            return False
-        try:
-            z=s.solve(v,min(end,time.monotonic()+max(8,args.seconds*.3)))
-        except (ValueError,np.linalg.LinAlgError):
-            return False
-        if z is None:
-            return False
         X,W=s.nodes(z)
         if len(W)>=best_count or not valid(args.degree,X,W,fixed):
             return False
         best,best_count,method=z,len(W),why
         rid=f'CA-S2-{args.degree:02d}-{len(W)}-PI-{TAGS[args.family]}'
         replay=shlex.join(command)
-        note=method+'; analytical harmonic derivatives, column-scaled damped Newton, '+('exact fixed uniform weights' if fixed else 'positive logarithmic weights')+'; actual node/pair elimination and refit.'
+        note=method+'; analytical harmonic derivatives, column-scaled damped Newton, '+('exact fixed uniform weights' if fixed else 'positive logarithmic weights')+'; validated incumbent, with node/pair deletion tried separately.'
         if source and source.get('method'):
             note+=' '+source['method']
         if source and source.get('reproduce',{}).get('command'):
@@ -221,19 +213,30 @@ def main(argv=None):
         tmp.replace(args.out/(rid+'.json'))
         print('Accepted',rid,flush=True)
         return True
+    def attempt(v,why):
+        # The constant moment is identically satisfied for exact uniform
+        # weights and therefore contributes no independent equation.
+        if time.monotonic()>=end or len(v)<s.K-int(fixed):
+            return False
+        try:
+            z=s.solve(v,min(end,time.monotonic()+max(8,args.seconds*.3)))
+        except (ValueError,np.linalg.LinAlgError):
+            return False
+        return z is not None and accept(z,why)
     if source and source['domain']=='sphere' and source['quality']=='PI':
         try:
             X,W=representatives(np.asarray(source['nodes']),np.asarray(source['weights']),central)
             v=s.pack(X,W)
-            if source['degree']>=args.degree and valid(args.degree,*s.nodes(v),fixed):
-                best,best_count,method=v,source['points'],'Warm rule '+str(args.from_rule)
-            else:
+            # A higher-degree start is already a valid incumbent when
+            # its family constraint also holds after packing. Save it
+            # before attempting reductions, even if not one deletion succeeds.
+            if source['degree']<args.degree or not accept(v,'Warm rule '+str(args.from_rule)):
                 attempt(v,'Warm rule '+str(args.from_rule))
         except ValueError:
             pass
     if best is None:
         keys=list(STARTS) if args.grid=='auto' else [args.grid]
-        p=max(math.ceil(s.K/(2 if fixed else 3)),math.ceil(args.points/s.factor))
+        p=max(1,math.ceil((s.K-int(fixed))/(2 if fixed else 3)),math.ceil(args.points/s.factor))
         for j,k in enumerate(keys[:args.tries]):
             if time.monotonic()>end:
                 break
