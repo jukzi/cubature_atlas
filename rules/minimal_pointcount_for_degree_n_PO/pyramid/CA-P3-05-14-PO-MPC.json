@@ -93,7 +93,7 @@
    0.26328665746505403
   ]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Reoptimized degree-5 positive exterior rule by imposing a single reflection plane, with four mirrored pairs and six plane nodes; analytic Legendre-product moment Jacobian and Levenberg\u2013Marquardt. Original unrestricted solution was singular.",

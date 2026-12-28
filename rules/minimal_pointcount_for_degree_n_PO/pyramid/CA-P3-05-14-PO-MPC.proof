@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-05-14-PO-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PO/pyramid/CA-P3-05-14-PO-MPC.json",
+ "domain": "pyramid",
+ "degree": 5,
+ "points": 14,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "14afaee0af9ede22",
+ "stored": {
+  "res_bound": 5.033432665405631e-15,
+  "res_ok": true,
+  "margin_exact": -0.022713242456266897,
+  "minw_exact": 0.054543186804971305,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.476980657085686e-17,
+  "kratio": 0.6666666666694896,
+  "mode": "sym2",
+  "equations": 34,
+  "unknowns": 34,
+  "dist": 5.295087833100243e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
