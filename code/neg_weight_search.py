@@ -1130,13 +1130,15 @@ def search_rules(
     if start_index is not None:
         start_indices = [start_index]
     else:
-        # Keep the old start-index range valid for exact historical replays.
-        # Alternate old VarPro starts with explicitly exterior signed starts
-        # while retaining the same total restart budget.
-        # Indices [starts, 2*starts) retain the old unconstrained NO
-        # mixed-start replay. New constrained sign starts use a fresh range.
-        start_indices = [i if quality not in ("NI", "NO") or i % 2 == 0 else 2*starts + i
+        # Preserve the historical start order as well as replay indices:
+        # a known useful mixed NO start must not be replaced by a heuristic.
+        # If those fail, try at most two additional rank-aware sign starts
+        # in a separate replay-index range. Successful old searches stop
+        # before the fallback via max_found.
+        start_indices = [i if quality != "NO" or i % 2 == 0 else starts + i
                          for i in range(starts)]
+        if quality in ("NI", "NO"):
+            start_indices += [2*starts+i for i in range(1,starts,2)][:2]
 
     allow_outside = quality in ("NO", "any")
     margin_floor = -bound if allow_outside else 0.0
