@@ -861,7 +861,7 @@
   [-0.9413628048019164, -0.3358852889546662, -0.03189266999342812, 0.015798032554728437],
   [0.4754724925970973, 0.8797111932707166, 0.005841679357456846, 0.016141308521632237]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Warm rule C:\\projekte\\claude\\cubature_atlas\\rules\\minimal_pointcount_for_degree_n_PI\\sphere\\CA-S2-50-894-PI-MPC.json; deleted 2 nodes 894→892; deleted 2 nodes 892→890; deleted 2 nodes 890→888; deleted 2 nodes 888→886; deleted 2 nodes 886→884; deleted 2 nodes 884→882; deleted 2 nodes 882→880; deleted 2 nodes 880→878; deleted 2 nodes 878→876; deleted 2 nodes 876→874; deleted 2 nodes 874→872; deleted 2 nodes 872→870; deleted 2 nodes 870→868; deleted 2 nodes 868→866; deleted 2 nodes 866→864; deleted 2 nodes 864→862; deleted 2 nodes 862→860; deleted 2 nodes 860→858; deleted 2 nodes 858→856; deleted 2 nodes 856→854; deleted 2 nodes 854→852; analytical harmonic derivatives, column-scaled damped Newton, positive logarithmic weights; actual node/pair elimination and refit. Node elimination on the sphere (surface of the ball) from a Womersley design: remove the node (pair) of smallest weight, re-solve the spherical harmonic moment equations by trust-region least squares, repeat while the weights stay positive.",

@@ -441,7 +441,7 @@
   [-0.4806327394975163, -0.6003557675906176, 0.639190990271134, 0.018140770356460823],
   [-0.4806327394975163, -0.6003557675906176, -0.639190990271134, 0.018140770356460823]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "{'grid': 'staggered Lambert disk', 'step': 0.19179305497880142, 'aspect': 1.0, 'phase': [np.float64(0.7191648388447707), np.float64(0.45110275180164183)], 'N': 394} folded to full octahedral chamber, harmonic continuation allowed; delete-a10; demote-2-bl; delete-a31; faded and removed a2; full signed-permutation harmonic projection, positive log masses and constrained orbit parameters, analytical Jacobian and genuine orbit deletion/demotion/fade trials. Exact copy of rules/lebedev_laikov_1999/sphere/CA-S2-31-350-PI-LEB.json; nodes and weights unchanged. Nodes and weights from scipy.integrate.lebedev_rule (SciPy 1.18.1) as returned, unchanged; imported by code/import_sphere_literature.py.",
