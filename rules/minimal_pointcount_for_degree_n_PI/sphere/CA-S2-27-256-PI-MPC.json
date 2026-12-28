@@ -265,7 +265,7 @@
   [-0.20987548728168084, -0.9684950079978162, -0.1340511071255543, 0.050399923793881286],
   [-0.42260626518465066, -0.9011782521467174, -0.09634159270257223, 0.0448811646534364]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "{'grid': 'staggered Lambert disk', 'step': 0.23697962958385588, 'aspect': 1.0, 'phase': [np.float64(0.7191648388447707), np.float64(0.45110275180164183)], 'N': 264}; deleted 2 nodes 264→262; deleted 2 nodes 262→260; deleted 2 nodes 260→258; deleted 2 nodes 258→256; analytical harmonic derivatives, column-scaled damped Newton, positive logarithmic weights; actual node/pair elimination and refit. Standard HEALPix RING equal-area pixel-center grid (Gorski et al. 2005, doi:10.1086/427976); analytic spherical harmonics with antipodal pairs, positive logarithmic weights and bounded column-scaled dual LM. Genuine antipodal pair deletion trials. Start grid: HEALPix RING nside=5, 300 exact pixel centers, antipodal pairs; reduced to 220. Subsequent 218-node pair-deletion trials were attempted.",

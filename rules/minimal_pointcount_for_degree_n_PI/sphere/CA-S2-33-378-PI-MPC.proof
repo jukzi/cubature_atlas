@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-33-378-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/sphere/CA-S2-33-378-PI-MPC.json",
+ "domain": "sphere",
+ "degree": 33,
+ "points": 378,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5da997c3fe263f81",
+ "stored": {
+  "res_bound": 7.604349740470451e-16,
+  "res_ok": true,
+  "margin_exact": -4.686818189797344e-16,
+  "minw_exact": 0.018006285037777955,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7495852321510744e-15,
+  "mode": "sym2",
+  "equations": 561,
+  "unknowns": 567,
+  "dist": 3.7567977876981934e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.05,
+ "ok_stored": true,
+ "ok_exist": true
+}

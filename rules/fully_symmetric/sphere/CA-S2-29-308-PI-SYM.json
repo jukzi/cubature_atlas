@@ -317,7 +317,7 @@
   [-0.12335485325833276, -0.4127724083168531, 0.9024425295330004, 0.0426290524077215],
   [-0.12335485325833276, -0.4127724083168531, -0.9024425295330004, 0.0426290524077215]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "{'grid': 'staggered Lambert disk', 'step': 0.20465546398895404, 'aspect': 1.0, 'phase': [np.float64(0.7191648388447707), np.float64(0.45110275180164183)], 'N': 350} folded to full octahedral chamber, harmonic continuation allowed; demote-3-bl; demote-7-c; demote-10-bl; delete-a10; full signed-permutation harmonic projection, positive log masses and constrained orbit parameters, analytical Jacobian and genuine orbit deletion/demotion/fade trials. Search with sphere_orbit_search.py and smaller node or orbit trials.",

@@ -387,7 +387,7 @@
   [-0.29525993704873255, -0.9498770525274957, -0.10273828232774657, 0.03321453785037753],
   [-0.4271579742903012, -0.9040318674401974, 0.016200236195674227, 0.03207971427446268]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "{'grid': 'staggered Lambert disk', 'step': 0.19328032143898818, 'aspect': 1.0, 'phase': [np.float64(0.7191648388447707), np.float64(0.45110275180164183)], 'N': 388}; deleted 2 nodes 388→386; deleted 2 nodes 386→384; deleted 2 nodes 384→382; deleted 2 nodes 382→380; deleted 2 nodes 380→378; analytical harmonic derivatives, column-scaled damped Newton, positive logarithmic weights; actual node/pair elimination and refit. Exact copy of rules/lebedev_laikov_1999/sphere/CA-S2-31-350-PI-LEB.json; nodes and weights unchanged. Nodes and weights from scipy.integrate.lebedev_rule (SciPy 1.18.1) as returned, unchanged; imported by code/import_sphere_literature.py.",

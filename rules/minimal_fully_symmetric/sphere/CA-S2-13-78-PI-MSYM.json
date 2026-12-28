@@ -87,7 +87,7 @@
   [0.0, -0.33370053800545624, 0.9426791346661223, 0.18861500631211592],
   [0.0, -0.33370053800545624, -0.9426791346661223, 0.18861500631211592]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with sphere_orbit_search.py and smaller node or orbit trials.",
