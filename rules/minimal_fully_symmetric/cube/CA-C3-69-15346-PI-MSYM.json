@@ -15355,7 +15355,7 @@
   [0.7387705151762043, -0.7387705151762043, 0.9982781602021298, 6.64767728995538e-05],
   [0.7387705151762043, -0.7387705151762043, -0.9982781602021298, 6.64767728995538e-05]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with cubature_generic.py and smaller node or orbit trials.",
