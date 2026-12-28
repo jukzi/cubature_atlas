@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "ChatGPT (OpenAI), commissioned and directed by Joerg Kubitz",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-C2-43-336-PI-DW (336 -> 333 nodes in 1 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). taken from the literature, moment equations re-checked by the build",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/diallo_worku_2026/square/CA-C2-43-336-PI-DW.json --degree 43 --out results --order efficiency --seed 42 --moves all --tries 120 --homotopy 15 --max-steps 350"},
  "residual_reported": 6.106226635438361e-16,
