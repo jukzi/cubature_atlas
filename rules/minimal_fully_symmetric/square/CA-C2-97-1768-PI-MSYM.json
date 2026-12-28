@@ -1777,7 +1777,7 @@
   [-0.9995574900557213, 0.9972853639385888, 9.118668062605092e-06],
   [-0.9995574900557213, -0.9972853639385888, 9.118668062605092e-06]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with minimal_sym_elim.py and smaller node or orbit trials.",
