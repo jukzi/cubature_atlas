@@ -3360,18 +3360,18 @@ var domainsRendered=null;
 function domFigure(dom){
   var D=DOM[dom],d=D.dim,NS='http://www.w3.org/2000/svg',AX=['x','y','z'];
   function P(v){if(d===1)return [v[0],0];if(d===2)return [v[0],-v[1]];return [v[0]+.45*v[1],-(v[2]+.3*v[1])];}
-  function fmt(x){var r=Math.round(x*1e3)/1e3;return String(r).replace('-','\u2212');}
-  var o=dom==='pyramid'?[0,0,0]:(D.box?D.c:D.verts[0]),L=D.box?1.55:1.35,items=[];
-  var ends=[];for(var i=0;i<d;i++){var e=o.slice();e[i]+=(D.box?L:L);ends.push(e);}
-  if(D.box){ends=ends.map(function(e,i){var f=o.slice();f[i]=L;return f;});}
-  else ends=ends.map(function(e,i){var f=o.slice();f[i]=dom==='pyramid'?1.5:(dom==='tetra'&&i===1?1.15:L);return f;});/* tetra: shorter y axis, so its arrow ends clear of the edge (0,0,1)-(1,0,0) */
+  // The axes belong to the mathematical coordinate system, not to the
+  // first plotting vertex (a sample on the disk outline, or a prism corner).
+  var o=Array(d).fill(0),L=D.box?1.55:1.35,ends=[];
+  for(var i=0;i<d;i++){var e=o.slice();e[i]=dom==='pyramid'?1.5:(dom==='tetra'&&i===1?1.15:L);ends.push(e);}
+  /* tetra: shorter y axis, so its arrow ends clear of the edge (0,0,1)-(1,0,0) */
   var pts=D.verts.map(P).concat(ends.map(P));
   if(dom==='sphere'||dom==='ball'){[[-1,-1,-1],[1,1,1],[-1,1,-1],[1,-1,1],[1,1,-1],[-1,-1,1]].forEach(function(v){pts.push(P(v));});}
   var xs=pts.map(function(q){return q[0];}),ys=pts.map(function(q){return q[1];});
   var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
   var W=300,H=Math.max(110,Math.min(300,W*(y1-y0)/Math.max(x1-x0,1e-9)));
   var sc=Math.min(W/Math.max(x1-x0,1e-9),H/Math.max(y1-y0,1e-9));
-  var padX=95,padY=34,ox=padX+(W-sc*(x1-x0))/2,oy=padY+(H-sc*(y1-y0))/2;
+  var padX=28,padY=26,ox=padX+(W-sc*(x1-x0))/2,oy=padY+(H-sc*(y1-y0))/2;
   function T(v){var q=P(v);return [ox+sc*(q[0]-x0),oy+sc*(q[1]-y0)];}
   var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+(W+2*padX)+' '+(H+2*padY));svg.setAttribute('class','dmfig');svg.setAttribute('role','img');
   svg.setAttribute('aria-label',D.lab[LANG]+' '+D.range);
@@ -3400,27 +3400,8 @@ function domFigure(dom){
     mk('line',{x1:O[0],y1:O[1],x2:q[0],y2:q[1],stroke:'var(--muted)','stroke-width':1.2,'marker-end':'url(#dmar-'+dom+')','stroke-dasharray':'4 3'});
     var dx=q[0]-O[0],dy=q[1]-O[1],n=Math.hypot(dx,dy)||1;
     var t=mk('text',{x:q[0]+dx/n*10,y:q[1]+dy/n*10+4,'text-anchor':'middle','font-size':14,'font-style':'italic',fill:'var(--muted)'});t.textContent=AX[i];});
-  /* vertices with coordinates */
-  var cen=T(D.c);
-  var segs=[];D.edges.forEach(function(e){segs.push([T(D.verts[e[0]]),T(D.verts[e[1]])]);});ends.forEach(function(e){segs.push([O,T(e)]);});
-  function dseg(x,y,g){var a=g[0],b=g[1],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0;return Math.hypot(x-a[0]-u*dx,y-a[1]-u*dy);}
-  var placed=[];ends.forEach(function(e){var q=T(e),dx=q[0]-O[0],dy=q[1]-O[1],n=Math.hypot(dx,dy)||1;placed.push([q[0]+dx/n*10,q[1]+dy/n*10]);});
-  D.verts.filter(function(v){return !(dom==='disk'&&v[0]===-1&&v[1]<0);}).forEach(function(v){var q=T(v);mk('circle',{cx:q[0],cy:q[1],r:3.6,fill:'var(--ink)'});
-    var txt='('+v.map(fmt).join(', ')+')',tw=txt.length*6.6,best=null;
-    for(var k=0;k<48;k++){var ang=(k%16)*Math.PI/8,ux=Math.cos(ang),uy=Math.sin(ang),rr=[1,2.2,3.4][Math.floor(k/16)];
-      if(d===1&&(Math.abs(uy)>.01||rr>1))continue;
-      var cx=q[0]+ux*(10+tw/2*Math.abs(ux))*rr,cy=q[1]+uy*14*rr+(d===1?18:0);
-      var sc2=1e9;[-.5,-.25,0,.25,.5].forEach(function(f){var px=cx+f*tw;segs.forEach(function(g){sc2=Math.min(sc2,dseg(px,cy,g)-1);});
-        placed.forEach(function(o){sc2=Math.min(sc2,Math.hypot(px-o[0],cy-o[1])-10);});});
-      sc2=Math.min(sc2,9)-(rr-1)*2.5;
-      if(cy<8||cy>H+2*padY-8)sc2-=100;
-      /* stay inside the picture */
-      if(cx-tw/2<4||cx+tw/2>W+2*padX-4)sc2-=100;
-      if(!best||sc2>best.s)best={s:sc2,x:cx,y:cy};}
-    placed.push([best.x,best.y]);[-.4,0,.4].forEach(function(f){placed.push([best.x+f*tw,best.y]);});
-    var t=mk('text',{x:best.x,y:best.y+4,'text-anchor':'middle','font-size':11,'font-family':'var(--f-mono)',fill:'var(--ink)',stroke:'var(--surface)','stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'});
-    t.textContent=txt;});
-  if(d===1){var m=T([0]);mk('line',{x1:m[0],y1:m[1]-5,x2:m[0],y2:m[1]+5,stroke:'var(--muted)'});var t0=mk('text',{x:m[0],y:m[1]+22,'text-anchor':'middle','font-size':11,'font-family':'var(--f-mono)',fill:'var(--muted)'});t0.textContent='0';}
+  // DOM.verts describes drawing geometry, including sampled curves.
+  // Never draw these as points or label their coordinates in Domains.
   return svg;
 }
 function renderDomains(force){var key=LANG;if(workspace!=='domains'&&!force){domainsRendered=null;return;}

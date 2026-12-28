@@ -15,6 +15,46 @@ import build_atlas
 
 class FrontendTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_domain_figures_show_geometry_and_axes_only(self):
+        script = r"""
+const assert=require('assert'),html=require('fs').readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const INTERVAL_MAXN=200,ABZ2=[],ABZ3=[],seq=()=>[],minSeq=()=>[],zSym=()=>0,
+      tetraLB=()=>0,cubeLB=()=>0,LCOLS=()=>[];
+eval(read('function diskCircle()', '\nfunction '));
+eval(read('var DOM={','Object.keys(OUT)'));
+const LANG='en';
+function element(tag){
+  return {tag,attrs:{},children:[],textContent:'',setAttribute(k,v){this.attrs[k]=v;},
+          appendChild(e){this.children.push(e);}};
+}
+const document={createElementNS:(_,tag)=>element(tag)};
+eval(read('function domFigure(dom)', 'function renderDomains(force)'));
+assert.strictEqual(DOM.disk.verts.length,96);
+for(const [dom,D] of Object.entries(DOM)){
+  const svg=domFigure(dom),nodes=svg.children;
+  assert.strictEqual(svg.attrs['aria-label'],D.lab.en+' '+D.range);
+  assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),
+       ['x','y','z'].slice(0,D.dim),dom+' axis labels only');
+  const circles=nodes.filter(e=>e.tag==='circle');
+  assert.strictEqual(circles.length,dom==='disk'?1:0,dom+' no point markers');
+  if(dom==='disk'){
+    const c=circles[0].attrs;
+    assert.ok(c.r>50 && c.fill==='var(--soft)');
+    const arrows=nodes.filter(e=>e.attrs['marker-end']);
+    assert.ok(arrows.every(e=>e.attrs.x1===c.cx&&e.attrs.y1===c.cy),'disk axes start at center');
+  }
+  const lines=nodes.filter(e=>e.tag==='line'&&!e.attrs['marker-end']);
+  assert.strictEqual(lines.length,dom==='interval'?1:D.edges.length,dom+' geometric edges');
+  assert.strictEqual(nodes.filter(e=>e.tag==='polygon').length,
+      ['triangle','square'].includes(dom)?1:0);
+  assert.strictEqual(nodes.filter(e=>e.tag==='path').length,
+      ['sphere','ball'].includes(dom)?2:0);
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_interval_samples_and_chart_limits(self):
         script = r"""
 const assert=require('assert');
