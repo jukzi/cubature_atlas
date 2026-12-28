@@ -188,3 +188,21 @@ python code/ball_harmonic_search.py --degree 21 --starter lambert-bcc --start-po
 
 All fits are independently checked before writing a candidate. The existing
 rigorous proof and family checks still determine inclusion in the atlas.
+
+### Warm-start orthogonal prism orbit refits
+
+`prism_orthogonal_search.py` projects each exact-degree triangular Dubiner block
+onto its permutation-invariant subspace, then tensors it with even Legendre
+polynomials in height. This avoids the ill-conditioned monomials in elementary
+symmetric invariants. It preserves full D3h symmetry by refitting only free orbit
+coordinates and positive total masses, and tries actual orbit deletions. The
+final rule must pass the ordinary numerical atlas check.
+
+Example:
+
+```sh
+python code/prism_orthogonal_search.py --from-rule rules/diallo_worku_2026/prism/CA-W3-21-545-PI-DW.json --degree 21 --tries 1 --skip 6 --max-nfev 700 --seconds 105 --out candidates
+```
+
+The example reduced the 545-node start to 539 nodes. It is not a minimality
+claim; a further deletion was attempted.
