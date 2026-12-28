@@ -328,6 +328,29 @@ functions run when Numba is absent or `NUMBA_DISABLE_JIT=1` is set. No fast
 math is used. Dense moment products and least-squares solves use NumPy's
 BLAS and LAPACK routines.
 
+### Optional Numba acceleration
+
+Install Numba in the Python environment used to launch the solvers.
+
+```sh
+python -m pip install numba
+python -m unittest discover -s tests -p test_numba_kernels.py
+```
+
+The first call compiles each input signature. Later processes reuse the
+on-disk cache. Set `CUBATURE_NO_NUMBA=1` before starting Python to use the
+reference implementations. Compare timings after warming up each signature.
+For small one-off calculations the compilation cost can exceed the saving.
+
+`code/atlas_kernels.py` shares degree-first Legendre tables and derivative
+recurrences across solvers. Other kernels evaluate directional derivatives,
+simplex and box bases, spherical image forces, orbit sums, point distances
+and triangular facet moments. The same tests cover collapsed vertices,
+coordinate planes and complex perturbations. Matrix products and decompositions
+stay in BLAS and LAPACK. Interval enclosures retain their directed rounding.
+Floating-point reductions can differ in the last bits, so iterative solves
+can take different paths. All published candidates still need independent checks.
+
 ### Examples reference integrals
 
 The exact/reference values for Figures D and E are precomputed in
@@ -376,6 +399,13 @@ point sets, or replace existing literature entries in other families.
 
 ## Searching for missing rules
 
+Interval rules are excluded from both search entry points. Interval-only
+families report that there is nothing to search. Existing files are retained.
+
+Run `rules/search.py` to interleave all non-literature families by degree.
+Only compatible domains and degrees are scheduled. A failed search leaves
+the remaining jobs in the queue and gives the command a nonzero exit status.
+
 Every non-literature family has a `search.py`. Run it from a checkout
 with Python, NumPy, SciPy and mpmath. The Gauss, Lobatto and Clenshaw–Curtis
 generators also use python-flint. Numba is optional for large moment and
@@ -384,6 +414,8 @@ in `rules/polyquad_wv/README.md` and set `POLYQUAD_WV_BINARY` or put
 `polyquad` on PATH. The solver uses the upstream implementation.
 
 ```sh
+python rules/search.py --dry-run
+python rules/search.py --domain tetra --max-degree 11
 python rules/equal_weights/search.py --dry-run
 python rules/minimal_fully_symmetric/search.py --domain triangle --max-degree 21
 python rules/theoretical_weights/search.py --degree 13
@@ -407,14 +439,25 @@ python rules/boundary_collocated_recursive/search.py
   priority and one BLAS thread as described in AGENTS.md.
 - The initial count scales the median of nearby family counts by the
   dimension of the moment space for this domain. On the sphere that
-  dimension is (n+1)². Equal interval weights use quadratic growth.
+  dimension is (n+1)².
   Only files in the selected family supply starting nodes and count
   estimates. Empty series use a parameter count. To seed a search, add
-  a valid rule to that family. Symmetric sphere reduction needs a sphere
-  rule of sufficient degree, and prism products need a triangle rule
-  of sufficient degree in the same family. Symmetric solvers select feasible orbits, and fixed grids use
+  a valid rule to that family. Symmetric sphere searches can extend a
+  lower-degree rule by adding an orbit when no higher-degree start exists.
+  Prism products need a triangle rule of sufficient degree in the same family. Symmetric solvers select feasible orbits, and fixed grids use
   their exact orders. Signed and exterior searches conservatively require
   savings over the available positive rules.
+- From degree 9, equal-weight prism and pyramid searches extrapolate
+  recent same-parity counts when possible. The collapsed-angle solver
+  increases the count by 10% after a failed fit, up to `--tries` attempts.
+  After a success it merges nearby nodes and refits with progressively
+  smaller batches down to a single pair. Equal-weight ball searches try
+  nearby counts before random restarts. A converged fit with coincident
+  nodes gets a small perturbation and a fresh fit with the same checks.
+- For odd degrees 9 through 21 the PI ball search first projects
+  repelling points from the unit 3-sphere into the ball. Antipodal
+  pairs cancel odd moments. After a successful fit the search removes
+  low-weight pairs and refits until no tested removal succeeds.
 - Small free fits start from neighboring files and seeded starts. The
   final search merges close pairs, tries low-mass and crowded nodes,
   refits and tests a second deletion if necessary. Structured solvers

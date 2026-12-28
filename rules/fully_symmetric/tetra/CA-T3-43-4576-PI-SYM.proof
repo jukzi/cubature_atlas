@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-43-4576-PI-SYM",
+ "file": "rules/fully_symmetric/tetra/CA-T3-43-4576-PI-SYM.json",
+ "domain": "tetra",
+ "degree": 43,
+ "points": 4576,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0a3620f84da8ba6a",
+ "stored": {
+  "res_bound": 1.9890798383078302e-14,
+  "res_ok": true,
+  "margin_exact": 0.0006039597886526456,
+  "minw_exact": 1.596285196374694e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7262146358422346e-16,
+  "kratio": 0.6666670558853939,
+  "mode": "sym24",
+  "equations": 1018,
+  "unknowns": 1140,
+  "dist": 1.1330451680915643e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 27.4,
+ "ok_stored": true,
+ "ok_exist": true
+}

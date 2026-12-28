@@ -14,6 +14,94 @@ import build_atlas
 
 
 class FrontendTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_interval_samples_and_chart_limits(self):
+        script = r"""
+const assert=require('assert');
+const html=require('fs').readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const st={dom:'interval',src:'lob',n:768,hide:{}};
+const DOM={interval:{maxn:769,cols:[],lab:{en:'Interval'},low:[],abz:Array(769).fill(1)},
+           triangle:{maxn:300}};
+const samples=[250,251,382,383,500,501,750,751,767,768];
+const degrees=[201,203,251,383,501,751,767,769];
+const FORMULA=['lob'], STORED={lob:{interval:degrees}};
+const FAMX=[{k:'f:equal_weights'},{k:'f:theoretical_weights'}];
+const isF=k=>!!k&&k.startsWith('f:'), famHas=()=>true, hasStored=()=>true;
+const formulaDeg=(k,n)=>n%2?n:n+1;
+const exactView=(k,d,n)=>degrees.includes(n)?{deg:n,n:123}:null;
+const famRule=exactView;
+const seriesOf=(d,k)=>k==='lob'?Array.from({length:769},(_,i)=>
+  degrees.includes(formulaDeg(k,i+1))?(formulaDeg(k,i+1)+3)/2:null):[];
+const LANG='en',t=String,escA=String,fmt=String,dec=String,rlink=String;
+const hpopClose=()=>{},hdr=()=>'',starCell=()=>'',cite=()=>'',trophyOf=()=>({});
+const rows=[], node=()=>({dataset:{},style:{},setAttribute(){},replaceChildren(){},
+  appendChild(row){rows.push(row)},clientWidth:800,clientHeight:400});
+const document={createElement:node,querySelectorAll:()=>[]}, $=node;
+eval(read('function MX(', 'var GROUPS='));
+eval(read('var intervalSamples=', 'function tableSelect('));
+table();
+assert.deepStrictEqual(rows.map(r=>+r.dataset.n),[201,...samples]);
+assert.ok(rows.at(-1).innerHTML.includes('degree 769'));
+assert.ok(rows.at(-1).innerHTML.includes('386'));
+assert.ok(rows.at(-1).innerHTML.includes('123'));
+assert.strictEqual(intervalSampleCell('f:equal_weights',250,0,null),'–');
+assert.strictEqual(EXMX('triangle'),300);
+const isEfficiencySimplex=()=>false,efficiencyKeys=()=>['lob'],allKeys=efficiencyKeys;
+const ownSeriesOf=()=>Array(200).fill(1).concat([9999]),efficiencyCounts=ownSeriesOf;
+const CEIL=Math.ceil,degStep=()=>20,chartPlot=()=>({}),SERSTY={lob:[1,'']},SERCOL={},NO_RULE={};
+let drawn=[],pts=0;
+function el(tag,attrs){drawn.push({tag,attrs});return node();}
+function symEl(){pts++;}
+eval(read('function renderNodeChart(', 'var overviewChartResize'));
+for(const eff of [true,false]){
+  drawn=[];
+  pts=0;
+  renderNodeChart(eff);
+  assert.strictEqual(pts,200);
+  assert.strictEqual(drawn.filter(o=>o.tag==='rect').length,200);
+  assert.ok(!drawn.some(o=>o.attrs.class==='sel'));
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_ball_angle_lambert_coordinates(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), crypto=require('crypto');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const st={trig:true,dom:'ball'},HPI=Math.PI/2,DOM={ball:{dim:3}};
+eval(read('function trigOn(', 'function drawTrigTag('));
+const near=(x,y,tol=1e-10)=>assert.ok(Math.abs(x-y)<tol,x+' != '+y);
+for(const r of [0,1e-10,1e-6,.01,.3,.8,.999999,1,1.00001,1.3,2]){
+  const p=[r/3,2*r/3,-2*r/3],q=trigPt('ball',p),back=trigInv('ball',q);
+  near(Math.hypot(...back.map((x,i)=>x-p[i])),0,2e-9);
+  near(Math.hypot(...q)**3,ballLambertR3(r),1e-8);
+  assert.ok(trigWeight('ball',p,.01)>0 && Number.isFinite(trigWeight('ball',p,.01)));
+  if(r>0)near(q[1],2*q[0]);
+  const m=ballLambert([-p[2],p[0],-p[1]]);
+  near(m[0],-q[2]);near(m[1],q[0]);near(m[2],-q[1]);
+}
+for(const r of [.01,.3,.8,1.2]){
+  const e=1e-6,R=ballLambert([r,0,0])[0],dr=(ballLambert([r+e,0,0])[0]-ballLambert([r-e,0,0])[0])/(2*e);
+  near(dr*(R/r)**2,ballLambertWeight([r,0,0],1),2e-8);
+}
+const rows=JSON.parse(read('var ID_BALL=',';\nvar ID_BALL_GRID=').slice(12));
+const trials=JSON.parse(read('var ID_BALL_GRID=',';\nfunction idBallSlab').slice(17));
+assert.deepStrictEqual(rows.map(d=>d.q),[9,21,25,51]);
+assert.ok(rows.every(d=>d.mapped.radius<d.physical.radius));
+assert.ok(trials.every(d=>d.result<=d.n&&d.start.visible>0&&d.sol.visible>0));
+const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));
+for(const lang of ['en','de','ru','zh']){
+  const T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
+  for(const k of ['idea_ball1_h','idea_ball1','idea_ball2_h','idea_ball2','ideaBallPhysical','ideaBallLambert','ideaBallMetric','trigTagBall','symReadRoundBall']){
+    assert.ok(T[k],k);if(lang!=='en')assert.equal(T._source[k],crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16));
+  }
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_disk_construction_lambert_documentation(self):
@@ -33,7 +121,8 @@ for(const id of ['ideas-cards','ideas-title','ideas-intro','ideas-toc'])els['#'+
 const $=id=>els[id],document={createElement:element};
 let LANG='en',T,ideasRendered=null,ID_FIG=[],workspace='ideas';
 const st={dom:'disk'},DOM={disk:{lab:{en:'Disk',de:'Kreisscheibe',ru:'Круг',zh:'圆盘'}}};
-const t=k=>T[k],idRun=()=>{throw new Error('unexpected figure')};
+const t=k=>T[k],idRun=()=>{};
+const idFigDiskRuns=()=>({nodes:[element('figure')],figs:[{}]}),idFigSphereCoordinates=()=>{},idFigSphereFull=()=>{};
 const idFigInterval=()=>{},idFigTriOctant=()=>{},idFigTriTurn=()=>{},idFigTriRemove=()=>{},idFigTriFills=()=>{},idFigSqRemove=()=>{};
 eval(read('var ID_SECTIONS=', "window.addEventListener('resize',function(){if(workspace==='ideas'"));
 const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));
@@ -55,6 +144,7 @@ for(const lang of ['en','de','ru','zh']){
     assert.equal(cards[i].id,'idea-'+key);
     assert.equal(cards[i].children[0].textContent,T['idea_'+key+'_h']);
     assert.equal(cards[i].children[1].innerHTML,T['idea_'+key]);
+    assert.equal(cards[i].children[2].children[0].tag,'figure');
   }
   for(const s of ['R<sup>2</sup> = 1 − √(1 − r<sup>2</sup>)','w/(2√(1 − r<sup>2</sup>))','486'])
     assert.ok(T.idea_disk1.includes(s),lang+' missing '+s);
@@ -355,7 +445,30 @@ for(const lang of ['en','de','ru','zh']){
  assert.ok(T[k],lang+' '+k);if(lang!=='en')assert.equal(T._source[k],crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16));}
  assert.ok(T.idea_sphere1.includes('QSC'));assert.ok(T.idea_sphere3.includes('HEALPix'));assert.ok(T.symx_sphere_full.includes('48'));
 }
-assert.ok(html.includes("sphere:[['sphere1',1,null],['sphere2',2,null],['sphere3',2,null],['sphere4',4,null]]"));
+assert.ok(html.includes("sphere:[['sphere1',1,idFigSphereCoordinates]"));
+assert.ok(html.includes("['sphere4',4,idFigSphereFull]"));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_round_symmetry_and_construction_figures(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), crypto=require('crypto');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const dot3=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const sySameP=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))<1e-9;
+eval(read('var SY_SQ3=', '/* ---- figures ---- */'));
+eval(read('var SY_KEYS=', 'function symAnchor('));
+eval(read('function syUnit(', 'function sySphericArc('));
+const area=P=>P.reduce((a,p)=>{for(let j=1;j+1<p.length;j++)a+=2*Math.atan2(Math.abs(dot3(p[0],cross3(p[j],p[j+1]))),1+dot3(p[0],p[j])+dot3(p[j],p[j+1])+dot3(p[j+1],p[0]));return a;},0);
+for(const key of SY_KEYS.sphere){const g=syGroup('sphere',key),p=sySphericPiece(g.hs);assert.ok(Math.abs(area(p)*g.G.length-4*Math.PI)<1e-9,key);for(const poly of p)for(const x of poly){assert.ok(Math.abs(Math.hypot(...x)-1)<1e-12);assert.ok(g.hs.every(a=>dot3(a,x)<1e-10));}const n=syUnit([.31,.84,-.23]),front=p.map(v=>sySphericClip(v,n)),back=p.map(v=>sySphericClip(v,n.map(x=>-x)));assert.ok(Math.abs(area(front)+area(back)-area(p))<1e-9);}
+eval(read('function syDiskSpec(', 'function syDrawDisk('));assert.equal(syDiskSpec('c2').order,2);assert.equal(syDiskSpec('d2').order,4);assert.equal(syDiskSpec('d6').order,12);assert.equal(syDiskSpec('none').order,1);
+assert.ok(html.includes("if(dom==='sphere'||dom==='ball')return syDrawRound(fig,grp,ctx,C,sel)"));
+assert.ok(html.includes("if(fig.dom==='disk')return syDrawDisk(fig)"));
+const data=JSON.parse(read('var ID_ROUND=', ';\nfunction idRoundRadius').slice(13));
+for(const [k,n,m] of [['lambert',220,220],['qsc',220,220],['fibonacci',220,220],['healpix',300,220],['full',220,252],['diskUniform',111,111],['diskGauss',225,225],['diskSquare',121,121],['diskInterleaved',231,225]]){const r=data[k],d=k.startsWith('disk')?2:3;assert.equal(r.start.length,n);assert.equal(r.sol.length,m);for(const p of r.start.concat(r.sol)){assert.equal(p.length,d+1);assert.ok(p[d]>0);if(d===3)assert.ok(Math.abs(Math.hypot(...p.slice(0,3))-1)<2e-7);else assert.ok(Math.hypot(...p.slice(0,2))<=1+1e-7);}}
+const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));for(const lang of ['en','de','ru','zh']){const T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));for(const k of Object.keys(en).filter(k=>k.startsWith('ideaRound')||['symReadSphere','symReadRoundBall','symDiskMaps','symDiskNone','symDiskCyclic','symDiskDihedral','symDiskRead'].includes(k))){assert.ok(T[k],lang+' '+k);if(lang!=='en')assert.equal(T._source[k],crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16));}}
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
@@ -554,6 +667,14 @@ changeComparisonDegree(8);
 assert.deepStrictEqual(st.pair,['sym','lit']);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    def test_rule_index_degree_uses_data_cell_typography(self):
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            html = fh.read()
+        # Row headings keep their bold emphasis but inherit the same type size
+        # and line-height as the numeric data cells, not the column header font.
+        self.assertIn('#all-rules tbody th[scope="row"]{font:inherit;font-weight:600;letter-spacing:normal}', html)
+        self.assertIn("degreeHeading.scope='row'", html)
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_rounding_estimate_depends_only_on_the_node_count(self):

@@ -25,16 +25,22 @@ def weights(m):
         yield Fraction((-1)**(m-i) * total, scale * factorial(i) * factorial(m-i))
 
 
+# For even requested degrees the next odd formula also integrates that degree.
+SAMPLE_INTERVALS = (250, 382, 500, 750, 766, 768)
+
+
 def records(intervals=None):
     from mpmath import mp
-    for m in ([1, *range(2, 201, 2)] if intervals is None else intervals):
+    for m in ([1, *range(2, 201, 2), *SAMPLE_INTERVALS] if intervals is None else intervals):
         n = m + 1
         degree = 1 if n == 2 else n
-        with mp.workdps(110):
-            half = [mp.nstr(mp.mpf(w.numerator) / w.denominator, 110) for w in weights(m)]
+        # Alternating weights grow roughly as 2**m. Keep guard digits after cancellation.
+        digits = max(110, m // 3 + 40)
+        with mp.workdps(digits):
+            half = [mp.nstr(mp.mpf(w.numerator) / w.denominator, digits) for w in weights(m)]
         quality = "NI" if any(w.startswith("-") for w in half) else "PI"
         with localcontext() as ctx:
-            ctx.prec = 120
+            ctx.prec = digits + 10
             nodes = [[str(Decimal(2*i-m) / m), half[min(i, m-i)]] for i in range(n)]
         yield {
             "id": f"CA-C1-{degree:02d}-{n}-{quality}-NC",

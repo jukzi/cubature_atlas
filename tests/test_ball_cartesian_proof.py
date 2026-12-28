@@ -134,6 +134,52 @@ class CartesianBallProofTests(unittest.TestCase):
         self.assertTrue(ex["proved"])
         self.assertEqual(ex["unknowns"],1)
 
+    def test_asymmetric_exact_equal_weight_route(self):
+        # A regular tetrahedron of radius sqrt(3/5) is a 2-rule for
+        # the ball with four identical weights, but has nonzero xyz
+        # moment and therefore is not antipodal or a degree-3 rule.
+        t = Fraction(math.sqrt(1/5))
+        X = [[t*s for s in signs] for signs in product((-1,1), repeat=3)
+             if math.prod(signs)==1]
+        W = [Fraction(math.pi/3)]*4
+        self.assertIsNone(bp.exact_pairs(X,W))
+        st,ex = bp.prove_equal(2,X,W)
+        self.assertEqual(vr.verdict(dict(stored=st,exist=ex,quality="PI")),(True,True))
+        self.assertEqual(ex["equations"],9)
+        self.assertEqual(ex["unknowns"],12)
+        self.assertTrue(ex["equal_weights_proved"])
+        self.assertLess(ex["dist"],1e-12)
+        self.assertLess(ex["ratio"],1)
+        with patch.object(ball_proof,"ball_product_proof",return_value=({},{"proved":False})), \
+                patch.object(ball_proof,"ball_generic_proof",side_effect=AssertionError("unexpected generic route")):
+            st,ex=ball_proof.check(2,X,W)
+        self.assertEqual(ex["mode"],"ball-cartesian-equal")
+        self.assertTrue(ex["proved"])
+        # Unequal weights, nonzero odd moments and inaccurate interior
+        # coordinates must not be accepted by the fixed-weight fallback.
+        changed = W.copy()
+        changed[0] += Fraction(1,10**15)
+        self.assertFalse(bp.prove_equal(2,X,changed)[1]["proved"])
+        # Eight distinct nodes give enough coordinate variables for a
+        # putative degree-3 system. Their two tetrahedral shells have
+        # the correct degree-2 moments but a strictly positive xyz
+        # moment, so checking only the even rows would miss the error.
+        X8=[[a*s for s in signs] for a in (Fraction(math.sqrt(.15)), Fraction(1,2))
+            for signs in product((-1,1), repeat=3) if math.prod(signs)==1]
+        W8=[Fraction(math.pi/6)]*8
+        self.assertTrue(bp.prove_equal(2,X8,W8)[1]["proved"])
+        st,ex=bp.prove_equal(3,X8,W8)
+        self.assertFalse(st["res_ok"])
+        self.assertFalse(ex["proved"])
+        self.assertEqual(ex["reason"],"stored monomial residual too large")
+        bad = [p.copy() for p in X]
+        bad[0][0] += Fraction(1,10**4)
+        st,ex=bp.prove_equal(2,bad,W)
+        self.assertFalse(st["res_ok"])
+        self.assertFalse(ex["proved"])
+        bad[0][0]=Fraction(2)
+        self.assertFalse(bp.prove_equal(2,bad,W)[1]["proved"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -161,10 +161,37 @@ def solve(n, layout, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("degree", type=int, choices=CASES)
+    parser.add_argument("degree", type=int)
+    parser.add_argument("--estimate", type=int)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--tries", type=int, default=4)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    rule = solve(args.degree, *CASES[args.degree])
+    if args.estimate:
+        # Project the estimated count onto balanced C4v layouts.
+        layers = (args.degree+1)//2
+        if not 2 <= layers <= 8:
+            parser.error("adaptive layouts require degrees 3 through 16")
+        general = max(1, round((args.estimate-9*layers)/8))
+        rule = None
+        for extra in range(args.tries):
+            cross = layers + (extra+1)//2
+            layout = (layers, cross, cross, general+extra//2)
+            for seed in range(args.seed, args.seed+3*args.tries):
+                try:
+                    rule = solve(args.degree, layout, seed)
+                    break
+                except ValueError:
+                    continue
+            if rule:
+                break
+        if not rule:
+            raise SystemExit("No interior orbit fit")
+        rule["reproduce"]["command"] += f" --estimate {args.estimate} --seed {args.seed} --tries {args.tries}"
+    elif args.degree in CASES:
+        rule = solve(args.degree, *CASES[args.degree])
+    else:
+        parser.error("provide --estimate for a new degree")
     args.out.mkdir(exist_ok=True, parents=True)
     (args.out / (rule["id"] + ".json")).write_text(
         json.dumps(rule, indent=1) + "\n", encoding="utf8"

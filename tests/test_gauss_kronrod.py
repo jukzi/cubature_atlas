@@ -20,6 +20,9 @@ from rule_io import unpack_rule
 DEFAULT_ORDERS = (1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50)
 
 
+SAMPLE_ORDERS = (83, 127, 250, 255, 256)
+
+
 def expected_degree(m):
     """Exact polynomial degree of K_{2m+1}: 3m+1 for even m, 3m+2 for odd m."""
     return 3 * m + (2 if m % 2 else 1)
@@ -76,14 +79,18 @@ class GaussKronrodTests(unittest.TestCase):
             "CA-C1-%02d-%d-PI-GK.json" % (expected_degree(m), 2 * m + 1)
             for m in DEFAULT_ORDERS
         )
-        self.assertEqual(found, expected)
+        optional = {"CA-C1-%02d-%d-PI-GK.json" % (expected_degree(m), 2 * m + 1)
+                    for m in SAMPLE_ORDERS}
+        self.assertEqual(sorted(set(found) - optional), expected)
 
     def test_stored_rules_properties_and_exact_degree(self):
         rule_dir = os.path.join(ROOT, "rules", "gauss_kronrod", "interval")
-        for m in DEFAULT_ORDERS:
+        for m in DEFAULT_ORDERS + SAMPLE_ORDERS:
             deg = expected_degree(m)
             n = 2 * m + 1
             path = os.path.join(rule_dir, "CA-C1-%02d-%d-PI-GK.json" % (deg, n))
+            if m in SAMPLE_ORDERS and not os.path.exists(path):
+                continue
             with open(path, encoding="utf8") as fh:
                 rule = unpack_rule(json.load(fh))
             xs = np.array([row[0] for row in rule["nodes"]], dtype=float)

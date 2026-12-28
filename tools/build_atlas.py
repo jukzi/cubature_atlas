@@ -316,7 +316,8 @@ def newton_cotes_residual(raw, degree):
     from decimal import Decimal, localcontext
 
     with localcontext() as ctx:
-        ctx.prec = 140
+        # High-order closed formulas cancel hundreds of decimal digits.
+        ctx.prec = max(140, degree // 3 + 70)
         data = json.loads(raw, parse_float=Decimal)
         rows = data["nodes"]
         m = len(rows) - 1

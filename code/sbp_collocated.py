@@ -13,7 +13,7 @@ Usage:
     python code/sbp_collocated.py tetra --degree 3 --facet sbp-lgl --out results
 """
 import argparse
-import glob
+import tempfile
 import itertools
 import json
 import math
@@ -33,6 +33,7 @@ for _var in (
     os.environ[_var] = "1"
 
 import numpy as np
+from atlas_kernels import compiled, legendre as legendre_tables
 from scipy.optimize import nnls
 from scipy.sparse import csr_matrix
 from scipy.linalg import qr as scipy_qr, solve_triangular
@@ -42,7 +43,9 @@ TOOLS_DIR = ROOT / "tools"
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from rule_io import dumps_rule
+from rule_io import dumps_rule, load_rule
+from prepare_pr_rules import is_proven_and_ready
+import boundary_check
 
 FAMILY_ID = "boundary_collocated"
 FAMILY_TAG = "SBP"
@@ -175,9 +178,32 @@ def boundary_margin(domain, nodes):
     return float(bary.min())
 
 
+def _minimum_distance(nodes):
+    """Compare squared distances and stop accumulating once the best is exceeded."""
+    best = np.inf
+    for i in range(len(nodes)):
+        for j in range(i):
+            distance = 0.0
+            for c in range(nodes.shape[1]):
+                delta = nodes[i, c] - nodes[j, c]
+                distance += delta * delta
+                if distance >= best:
+                    break
+            if distance < best:
+                best = distance
+                if best == 0.0:
+                    return 0.0
+    return math.sqrt(best)
+
+
+_distance_fast = compiled(_minimum_distance)
+
+
 def min_pair_distance(nodes):
     """Minimum Euclidean distance between distinct nodes."""
     n = len(nodes)
+    if n >= 256 and _distance_fast is not None and nodes.dtype == np.float64:
+        return _distance_fast(nodes)
     if n < 2:
         return float("inf")
     best = float("inf")
@@ -219,43 +245,67 @@ def _clean_box_row(row):
 
 def _legendre_table(x, nmax):
     """Compute P_k(x) and P_k'(x) for k = 0..nmax on a 1D array x."""
-    p = [np.ones_like(x)]
-    dp = [np.zeros_like(x)]
-    if nmax >= 1:
-        p.append(x.copy())
-        dp.append(np.ones_like(x))
-    for k in range(1, nmax):
-        p_next = ((2 * k + 1) * x * p[k] - k * p[k - 1]) / (k + 1)
-        dp_next = ((2 * k + 1) * (p[k] + x * dp[k]) - k * dp[k - 1]) / (k + 1)
-        p.append(p_next)
-        dp.append(dp_next)
-    return p, dp
+    return legendre_tables(x, nmax)
 
 
 def _homog_jacobi_with_deriv(alpha, a, s, nmax):
     """Division-free R_m(a, s) = s^m P_m^(alpha, 0)(a / s) and derivatives wrt a, s."""
-    r = [np.ones_like(a)]
-    da = [np.zeros_like(a)]
-    ds = [np.zeros_like(a)]
-    if nmax == 0:
-        return r, da, ds
-    r.append(0.5 * ((alpha + 2.0) * a + alpha * s))
-    da.append(np.full_like(a, 0.5 * (alpha + 2.0)))
-    ds.append(np.full_like(a, 0.5 * alpha))
+    r = np.empty((nmax + 1, len(a)), dtype=a.dtype)
+    da = np.empty_like(r)
+    ds = np.empty_like(r)
+    r[0] = 1.0
+    da[0] = 0.0
+    ds[0] = 0.0
+    if nmax:
+        r[1] = 0.5 * ((alpha + 2.0) * a + alpha * s)
+        da[1] = 0.5 * (alpha + 2.0)
+        ds[1] = 0.5 * alpha
+    if nmax > 1:
+        if _jacobi_fast is not None and a.dtype == s.dtype == np.float64 and a.shape == s.shape:
+            _jacobi_fast(alpha, a, s, r, da, ds, np.arange(len(a)))
+        else:
+            _jacobi_rows(alpha, a, s, r, da, ds, (slice(None),))
+    return r, da, ds
+
+
+def _jacobi_rows(alpha, a, s, r, da, ds, columns):
+    """Advance the polynomial and both partial derivatives in the same pass."""
+    nmax = len(r) - 1
     for m in range(1, nmax):
         c0 = 2.0 * (m + 1) * (m + alpha + 1) * (2 * m + alpha)
         c1 = (2 * m + alpha + 1) * (2 * m + alpha + 2) * (2 * m + alpha)
         c2 = (2 * m + alpha + 1) * (alpha * alpha)
         c3 = 2.0 * (m + alpha) * m * (2 * m + alpha + 2)
-        lin = c1 * a + c2 * s
-        s2 = s * s
-        r_next = (lin * r[m] - c3 * s2 * r[m - 1]) / c0
-        da_next = (c1 * r[m] + lin * da[m] - c3 * s2 * da[m - 1]) / c0
-        ds_next = (c2 * r[m] + lin * ds[m] - 2.0 * c3 * s * r[m - 1] - c3 * s2 * ds[m - 1]) / c0
-        r.append(r_next)
-        da.append(da_next)
-        ds.append(ds_next)
-    return r, da, ds
+        for i in columns:
+            lin = c1 * a[i] + c2 * s[i]
+            factor = c3 * (s[i] * s[i])
+            r[m + 1, i] = (lin * r[m, i] - factor * r[m - 1, i]) / c0
+            da[m + 1, i] = (c1 * r[m, i] + lin * da[m, i] - factor * da[m - 1, i]) / c0
+            ds[m + 1, i] = (c2 * r[m, i] + lin * ds[m, i]
+                            - 2.0 * c3 * s[i] * r[m - 1, i] - factor * ds[m - 1, i]) / c0
+
+
+def _box_rows(p, dp, permutations, offsets, scales, vals, grads):
+    """Sum symmetric products and their gradients without per-permutation scratch arrays."""
+    dim = p.shape[2]
+    for row in range(len(scales)):
+        for term in range(offsets[row], offsets[row + 1]):
+            powers = permutations[term]
+            for i in range(vals.shape[1]):
+                value = 1.0
+                for c in range(dim):
+                    value *= p[powers[c], i, c]
+                vals[row, i] += scales[row] * value
+                for c in range(dim):
+                    partial = dp[powers[c], i, c]
+                    for k in range(dim):
+                        if k != c:
+                            partial *= p[powers[k], i, k]
+                    grads[row, i, c] += scales[row] * partial
+
+
+_jacobi_fast = compiled(_jacobi_rows)
+_box_fast = compiled(_box_rows)
 
 
 class BoxInvariantBasis:
@@ -278,20 +328,25 @@ class BoxInvariantBasis:
             for a in exps:
                 scale *= math.sqrt((2 * a + 1) / 2.0)
             self.norms.append(scale / math.sqrt(len(unique_perms)))
+        self.offsets = np.cumsum([0] + [len(group) for group in self.perms])
+        self.permutations = np.array(list(itertools.chain.from_iterable(self.perms)))
+        self.scales = np.asarray(self.norms)
         self.exact = np.zeros(self.m)
         self.exact[0] = math.sqrt(2.0 ** dim)
 
     def eval_and_grad(self, pts):
         """Return values (M, P) and coordinate gradients (M, P, dim) at points pts (P, dim)."""
-        p_tabs = []
-        dp_tabs = []
-        for c in range(self.dim):
-            pt, dpt = _legendre_table(pts[:, c], self.degree)
-            p_tabs.append(pt)
-            dp_tabs.append(dpt)
+        p, dp = _legendre_table(pts, self.degree)
         npts = len(pts)
         vals = np.zeros((self.m, npts))
         grads = np.zeros((self.m, npts, self.dim))
+        if _box_fast is not None and pts.dtype == np.float64 and npts * self.m >= 256:
+            if pts.shape[1] != self.dim:
+                raise ValueError("Unexpected box dimension")
+            _box_fast(p, dp, self.permutations, self.offsets, self.scales, vals, grads)
+            return vals, grads
+        p_tabs = p.transpose(2, 0, 1)
+        dp_tabs = dp.transpose(2, 0, 1)
         for row, (perm_list, scale) in enumerate(zip(self.perms, self.norms)):
             for perm in perm_list:
                 prod_v = np.ones(npts)
@@ -323,9 +378,6 @@ def _pkd_raw_fast_2d(degree, bary, degree_major=False, values_only=False):
     s1 = l0 + l1
     a2 = 2.0 * l2 - 1.0
     p1, p1_a, p1_s = _homog_jacobi_with_deriv(0.0, a1, s1, n)
-    p1 = np.array(p1)
-    p1_a = np.array(p1_a)
-    p1_s = np.array(p1_s)
     ii = np.arange(n + 1)
     alpha = (2.0 * ii + 1.0)[:, None]
     offs = np.concatenate(([0], np.cumsum(n - ii + 1)[:-1]))
@@ -346,7 +398,8 @@ def _pkd_raw_fast_2d(degree, bary, degree_major=False, values_only=False):
         c = cc[:k, j][:, None]
         pi, pia, pis = p1[:k], p1_a[:k], p1_s[:k]
         if values_only:
-            vals[dstart[j:j + k] + np.arange(k)] = c * pi * r[:k]
+            rows = dstart[j:j + k] + np.arange(k) if degree_major else offs[:k] + j
+            vals[rows] = c * pi * r[:k]
         elif degree_major:
             rows = dstart[j:j + k] + np.arange(k)
             vals[rows] = c * pi * r[:k]
@@ -380,12 +433,36 @@ def _pkd_raw_fast_2d(degree, bary, degree_major=False, values_only=False):
     return vals, grads
 
 
-def _simplex_pkd_raw(dim, degree, bary):
+def _tetra_block(i, j, row, first, second, third, vals, grads, degrees, columns):
+    """Fill all k for one (i,j) without allocating arrays per basis function."""
+    p1, da1, ds1 = first
+    p2, da2, ds2 = second
+    p3, da3, _ = third
+    for k in range(len(p3)):
+        scale = math.sqrt((2 * i + 1) * (2 * i + 2 * j + 2) * (2 * i + 2 * j + 2 * k + 3))
+        degrees[row + k] = i + j + k
+        for t in columns:
+            x = p1[i, t]
+            y = p2[j, t]
+            z = p3[k, t]
+            vals[row + k, t] = scale * x * y * z
+            if grads is not None:
+                shared = x * (-da2[j, t] + ds2[j, t])
+                grads[row + k, t, 0] = scale * ((-da1[i, t] + ds1[i, t]) * y + shared) * z
+                grads[row + k, t, 1] = scale * ((da1[i, t] + ds1[i, t]) * y + shared) * z
+                grads[row + k, t, 2] = scale * (x * (da2[j, t] + ds2[j, t])) * z
+                grads[row + k, t, 3] = scale * (x * y) * (2.0 * da3[k, t])
+
+
+_tetra_fast = compiled(_tetra_block)
+
+
+def _simplex_pkd_raw(dim, degree, bary, values_only=False):
     """Evaluate division-free orthonormal PKD basis (N_basis, P) and barycentric gradients (N_basis, P, dim+1)."""
     npts = len(bary)
     if dim == 2:
         if FAST_BASIS:
-            v, g = _pkd_raw_fast_2d(degree, bary)
+            v, g = _pkd_raw_fast_2d(degree, bary, values_only=values_only)
             return v, g, _raw_degrees_2d(degree)
         l0 = bary[:, 0]
         l1 = bary[:, 1]
@@ -421,32 +498,22 @@ def _simplex_pkd_raw(dim, degree, bary):
     a2 = l2 - s1
     a3 = 2.0 * l3 - 1.0
     s3 = np.ones(npts)
-    p1, p1_a, p1_s = _homog_jacobi_with_deriv(0.0, a1, s1, degree)
-    vals = []
-    grads = []
-    degs = []
+    first = _homog_jacobi_with_deriv(0.0, a1, s1, degree)
+    count = math.comb(degree + 3, 3)
+    vals = np.empty((count, npts))
+    grads = None if values_only else np.empty((count, npts, 4))
+    degs = np.empty(count, dtype=int)
+    use_jit = _tetra_fast is not None and bary.dtype == np.float64 and count * npts >= 512
+    fill = _tetra_fast if use_jit else _tetra_block
+    columns = np.arange(npts) if use_jit else (slice(None),)
+    row = 0
     for i in range(degree + 1):
-        p2, p2_a, p2_s = _homog_jacobi_with_deriv(2 * i + 1.0, a2, s2, degree - i)
+        second = _homog_jacobi_with_deriv(2 * i + 1.0, a2, s2, degree - i)
         for j in range(degree - i + 1):
-            p3, p3_a, _ = _homog_jacobi_with_deriv(2 * i + 2 * j + 2.0, a3, s3, degree - i - j)
-            for k in range(degree - i - j + 1):
-                c = math.sqrt((2 * i + 1) * (2 * i + 2 * j + 2) * (2 * i + 2 * j + 2 * k + 3))
-                v = c * p1[i] * p2[j] * p3[k]
-                dp1_dl0 = -p1_a[i] + p1_s[i]
-                dp1_dl1 = p1_a[i] + p1_s[i]
-                dp2_dl0 = -p2_a[j] + p2_s[j]
-                dp2_dl1 = -p2_a[j] + p2_s[j]
-                dp2_dl2 = p2_a[j] + p2_s[j]
-                dp3_dl3 = 2.0 * p3_a[k]
-                g = np.zeros((npts, 4))
-                g[:, 0] = c * (dp1_dl0 * p2[j] + p1[i] * dp2_dl0) * p3[k]
-                g[:, 1] = c * (dp1_dl1 * p2[j] + p1[i] * dp2_dl1) * p3[k]
-                g[:, 2] = c * (p1[i] * dp2_dl2) * p3[k]
-                g[:, 3] = c * (p1[i] * p2[j]) * dp3_dl3
-                vals.append(v)
-                grads.append(g)
-                degs.append(i + j + k)
-    return np.array(vals), np.array(grads), np.array(degs, dtype=int)
+            third = _homog_jacobi_with_deriv(2 * i + 2 * j + 2.0, a3, s3, degree - i - j)
+            fill(i, j, row, first, second, third, vals, grads, degs, columns)
+            row += degree - i - j + 1
+    return vals, grads, degs
 
 
 def _count_simplex_invariants(dim, degree):
@@ -491,10 +558,10 @@ class SimplexInvariantBasis:
         self.m = prev
         nprobe = max(60, 4 * max(ranks) + 20)
         bary = rng.dirichlet(np.full(dim + 1, 0.7), size=nprobe)
-        vals0, _, degs = _simplex_pkd_raw(dim, degree, bary)
+        vals0, _, degs = _simplex_pkd_raw(dim, degree, bary, values_only=True)
         avg = np.zeros_like(vals0)
         for sg in perms:
-            v_p, _, _ = _simplex_pkd_raw(dim, degree, bary[:, list(sg)])
+            v_p, _, _ = _simplex_pkd_raw(dim, degree, bary[:, list(sg)], values_only=True)
             avg += v_p
         avg /= len(perms)
         # sparse projection: every invariant combines only raw functions of its own degree
@@ -1347,9 +1414,9 @@ def _eliminate_batches(domain, degree, fixed_orbits, prob, theta):
     return prob, theta
 
 
-def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=8):
+def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=8, single_attempt=False):
     """Warm-start node removal: drop one interior orbit, re-solve, repeat while it converges."""
-    if FAST_ELIMINATE:
+    if FAST_ELIMINATE and not single_attempt:
         prob, theta = _eliminate_batches(domain, degree, fixed_orbits, prob, theta)
     while prob.n_free > 1:
         wts = theta[:prob.n_orbits] ** 2
@@ -1369,7 +1436,7 @@ def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=
                 if j != i:
                     parts.append(theta[sl])
             theta0 = new.nnls_init_weights(np.concatenate(parts))
-            th, res = _lm_solve(new, theta0)
+            th, res = _lm_solve(new, theta0, max_iter=40 if single_attempt else 250)
             if res > 1e-12:
                 continue
             nodes, weights = new.expand_rule(th)
@@ -1377,7 +1444,7 @@ def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=
             if ok:
                 prob, theta, done = new, th, True
                 break
-        if not done:
+        if single_attempt or not done:
             break
     nodes, weights = prob.expand_rule(theta)
     ok, mono = _validate_candidate(domain, degree, nodes, weights, prob.total_nodes)
@@ -1738,17 +1805,36 @@ def _solve_greedy_start(degree, fixed_orbits):
     return best
 
 
-def _repo_triangle_face(face_degree, recursive):
-    """Barycentric nodes of the triangle boundary_collocated rule of this degree stored in the repository."""
-    patterns = []
-    if recursive:
-        patterns.append("boundary_collocated_recursive/triangle/CA-T2-%02d-*-PI-SBR.json")
-    patterns.append("boundary_collocated/triangle/CA-T2-%02d-*-PI-SBP.json")
-    for pat in patterns:
-        files = sorted((ROOT / "rules").glob(pat % face_degree))
-        if files:
-            xy = np.array(json.loads(files[0].read_text(encoding="utf8"))["nodes"], dtype=float)[:, :2]
-            return np.column_stack([1.0 - xy.sum(axis=1), xy])
+def _repo_facet_rule(domain, degree, recursive):
+    """Use a smallest proven stored face of the exact required polynomial degree.
+
+    A recursive face must have corners as well as positive edge quadrature.
+    Prefer the recursive family, but a base-family face meeting these same
+    conditions is also admissible. Never depend on a proposed or stale proof.
+    The face weights are independent of the subsequently fitted volume weights.
+    """
+    families = [("boundary_collocated_recursive", "SBR"), ("boundary_collocated", "SBP")] if recursive else [
+        ("boundary_collocated", "SBP")]
+    for family, tag in families:
+        pattern = "CA-%s-%02d-*-PI-%s.json" % (DOMAIN_SYM[domain], degree, tag)
+        folder = ROOT / "rules" / family / domain
+        paths = sorted(folder.glob(pattern), key=lambda path: int(path.stem.split("-")[3]))
+        for path in paths:
+            if not is_proven_and_ready(path):
+                continue
+            rule = load_rule(path)
+            if (rule.get("domain"), rule.get("degree"), rule.get("family"), rule.get("quality")) != (
+                    domain, degree, family, "PI"):
+                continue
+            nodes = np.asarray(rule["nodes"], dtype=float)
+            weights = np.asarray(rule["weights"], dtype=float)
+            if not boundary_check.is_boundary_collocated(domain, nodes, weights, degree, rule["symmetry"]):
+                continue
+            if recursive and not boundary_check.has_corners(domain, nodes):
+                continue
+            source = path.relative_to(ROOT).as_posix()
+            print("Reusing proven %s face: %s" % (domain, source), flush=True)
+            return nodes, source
     return None
 
 
@@ -1849,7 +1935,7 @@ def _tetra_lattice_problem(degree, fixed_orbits, ratio):
 
 
 def _solve_tetra_lattice(degree, fixed_orbits):
-    """One lattice start, variable projection with the weight floor, LM polish; the solution is not reduced."""
+    """One lattice start, variable projection with the weight floor, LM polish; optionally try dropping the lightest interior orbit."""
     prob, theta0 = _tetra_lattice_problem(degree, fixed_orbits, TETRA_LATTICE)
     theta, res = _vp_solve(prob, theta0, max_iter=500, w_floor=WEIGHT_FLOOR)
     theta, res = _lm_solve(prob, theta, max_iter=800)
@@ -1858,7 +1944,10 @@ def _solve_tetra_lattice(degree, fixed_orbits):
     nodes, weights = prob.expand_rule(theta)
     if float(np.min(weights)) <= 0.0 or min_pair_distance(nodes) < MIN_PAIR_DIST or abs(boundary_margin("tetra", nodes)) > 1e-12:
         return None
-    return {"nodes": nodes, "weights": weights, "free_kinds": prob.free_kinds}
+    sol = {"nodes": nodes, "weights": weights, "free_kinds": prob.free_kinds}
+    if ELIMINATE:
+        sol["lattice_fit"] = (prob, theta)
+    return sol
 
 
 def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=16, max_structures=400):
@@ -2040,7 +2129,7 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
     return cmd + " --out results"
 
 
-def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, max_extra=16):
+def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, max_extra=16, save_start=None):
     """Generate a single boundary-collocated PI rule record for (domain, degree)."""
     if domain == "interval":
         if degree % 2 == 0:
@@ -2086,29 +2175,29 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             method = "%dx%dx%d tensor-product Gauss-Lobatto rule on [-1, 1]^3" % (m, m, m)
             cmd = "python %s cube --degree %d --tensor --out results" % (SCRIPT_REL, degree)
             return build_rule_record(domain, degree, pts, wts, method, None, cmd)
-        if facet in ("face", "recursive") and LATTICE_START > 0.0:
-            # lattice start: the faces carry the stored square rule of the same degree and family
-            sq = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rules",
-                                               FAMILY_ID, "square", "CA-C2-%02d-*-PI-%s.json" % (degree, FAMILY_TAG))))
-            if not sq:
-                raise RuntimeError("--lattice-start needs the stored square rule of degree %d" % degree)
-            with open(sq[0], encoding="utf8") as fh:
-                face_nodes = np.array(json.load(fh)["nodes"], dtype=float)[:, :2]
-            fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_nodes)
-        elif facet in ("face", "recursive"):
-            try:
-                face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts, max_extra=max_extra)
-            except RuntimeError:
-                # plain random-start search found no face rule: deterministic targeted start with orbit removal
-                global TARGETED_START, ELIMINATE
-                saved = (TARGETED_START, ELIMINATE)
-                TARGETED_START, ELIMINATE = True, True
+        face_source = None
+        if facet in ("face", "recursive"):
+            stored = _repo_facet_rule("square", degree, facet == "recursive" or FAMILY_TAG == "SBR")
+            if stored is not None:
+                face_nodes, face_source = stored
+            else:
+                if LATTICE_START > 0.0:
+                    raise RuntimeError("--lattice-start needs a proven square face of degree %d" % degree)
                 try:
                     face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts,
-                                             max_extra=max(max_extra, 40))
-                finally:
-                    TARGETED_START, ELIMINATE = saved
-            fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_rec["nodes"])
+                                             max_extra=max_extra)
+                except RuntimeError:
+                    # Try the deterministic targeted face start only if no stored proof matched.
+                    global TARGETED_START, ELIMINATE
+                    saved = (TARGETED_START, ELIMINATE)
+                    TARGETED_START, ELIMINATE = True, True
+                    try:
+                        face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts,
+                                                 max_extra=max(max_extra, 40))
+                    finally:
+                        TARGETED_START, ELIMINATE = saved
+                face_nodes = face_rec["nodes"]
+            fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_nodes)
         else:
             fixed = build_cube_boundary_orbits(degree, facet)
         sol = solve_collocated("cube", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
@@ -2119,6 +2208,8 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             "and %d interior orbits solved by Levenberg-Marquardt"
             % (facet.upper(), len(sol["free_kinds"]))
         )
+        if face_source:
+            method += "; fixed face nodes from " + face_source
         if BIG_START:
             method += (" (large targeted interior start, then interior orbits removed one by one with warm-start "
                        "re-solves)")
@@ -2142,25 +2233,42 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
     if domain == "tetra":
         p = (degree + 1) // 2
         face_degree = 2 * p
+        face_source = None
         if facet == "recursive" and face_degree <= 2:
             # faces carry vertices + centroid (a positive degree-2 triangle rule), edges the two end points
             face_bary = np.array([[1.0, 0.0, 0.0], [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]])
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
         else:
-            face_bary = _repo_triangle_face(face_degree, facet == "recursive") if (GREEDY_RATIO or TETRA_LATTICE) else None
-            if face_bary is None:
+            stored = _repo_facet_rule("triangle", face_degree, facet == "recursive") if (
+                facet == "recursive" or GREEDY_RATIO or TETRA_LATTICE) else None
+            if stored is not None:
+                xy, face_source = stored
+                face_bary = np.column_stack([1.0 - xy.sum(axis=1), xy])
+            else:
                 face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
         sol = solve_collocated("tetra", degree, fixed, seed=seed + 101, starts=starts, max_extra=max_extra)
         if sol is None:
             raise RuntimeError("no tetra rule found for degree %d (facet=%s)" % (degree, facet))
-        method = (
-            "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed "
-            "degree-%d %s face nodes and %d interior orbits solved by Levenberg-Marquardt"
-            % (face_degree, facet.upper(), len(sol["free_kinds"]))
-        )
-        cmd = _format_search_cmd("tetra", degree, facet, seed, starts, max_extra)
-        return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
+
+        def record(fit):
+            method = (
+                "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed "
+                "degree-%d %s face nodes and %d interior orbits solved by Levenberg-Marquardt"
+                % (face_degree, facet.upper(), len(fit["free_kinds"]))
+            )
+            if face_source:
+                method += "; fixed face nodes from " + face_source
+            cmd = _format_search_cmd("tetra", degree, facet, seed, starts, max_extra)
+            return build_rule_record(domain, degree, fit["nodes"], fit["weights"], method, seed, cmd)
+
+        if "lattice_fit" in sol:
+            if save_start is not None:
+                save_start(record(sol))
+            prob, theta = sol["lattice_fit"]
+            sol = _eliminate_orbits("tetra", degree, fixed, prob, theta,
+                                    max_candidates=1, single_attempt=True)
+        return record(sol)
 
     raise ValueError("unknown domain: %s" % domain)
 
@@ -2194,7 +2302,8 @@ def parse_args(argv=None):
     parser.add_argument("--big-start-2d", action="store_true", help="square, triangle: one large targeted interior start (about 1.6 times the number of free unknowns), then remove orbits one by one (implies --targeted)")
     parser.add_argument("--greedy-start", type=float, default=None, metavar="RATIO", help="tetra: deterministic farthest-point interior start in angle space with RATIO times the moment equations as unknowns, faces from the stored triangle rules (no ladder), then orbit elimination")
     parser.add_argument("--lattice-only", action="store_true", help="triangle --lattice-start: keep the lattice solution without removing orbits")
-    parser.add_argument("--tetra-lattice", type=float, default=None, metavar="RATIO", help="tetra: BCC lattice in angle coordinates (Td invariant) with RATIO times the moment equations as unknowns as the deterministic start, faces from the stored triangle rules; no elimination")
+    parser.add_argument("--save-start", action="store_true", help="save the initial tetra lattice rule before elimination")
+    parser.add_argument("--tetra-lattice", type=float, default=None, metavar="RATIO", help="tetra: BCC lattice in angle coordinates (Td invariant) with RATIO times the moment equations as unknowns as the deterministic start, faces from the stored triangle rules")
     parser.add_argument("--weight-floor", type=float, default=0.0, metavar="EPS", help="--tetra-lattice: variable projection keeps every weight above EPS times the mean weight")
     parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--lattice-start", type=float, nargs="?", const=1.0, default=0.0, metavar="FRAC", help="triangle: regular lattice in angle coordinates as the large interior start (full symmetry), then remove orbits (use with --fast-eliminate); cube: BCC lattice in angle coordinates with about FRAC times the tensor-product node count (implies --big-start and --fast-eliminate), then remove orbits one by one")
@@ -2238,6 +2347,18 @@ def main(argv=None):
             facet = "sbp-lgl"
         else:
             facet = "lgl"
+    out_dir = Path(args.out)
+
+    def save(rule):
+        # The parent can terminate this process at any time. Only expose complete JSON.
+        out_dir.mkdir(parents=True, exist_ok=True)
+        target = out_dir / (rule["id"] + ".json")
+        with tempfile.TemporaryDirectory(dir=out_dir) as scratch:
+            pending = Path(scratch) / "pending.tmp"
+            pending.write_text(dumps_rule(rule), encoding="utf8", newline="\n")
+            pending.replace(target)
+        return target
+
     rule = generate_rule(
         args.domain,
         args.degree,
@@ -2246,11 +2367,9 @@ def main(argv=None):
         seed=args.seed,
         starts=args.starts,
         max_extra=args.max_extra,
+        save_start=save if args.save_start else None,
     )
-    out_dir = Path(args.out)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / (rule["id"] + ".json")
-    out_path.write_text(dumps_rule(rule), encoding="utf8", newline="\n")
+    out_path = save(rule)
     print(
         "%s: degree=%d points=%d res=%.2e -> %s"
         % (rule["id"], rule["degree"], rule["points"], rule["residual_reported"], out_path)

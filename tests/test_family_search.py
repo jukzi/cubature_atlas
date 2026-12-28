@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -32,12 +33,74 @@ class SearchTests(unittest.TestCase):
     def test_empty_series_does_not_import_foreign_starts(self):
         folder = self.family("minimal_fully_symmetric")
         with patch.object(search, "catalog", wraps=search.catalog) as catalog:
-            job = search.Search(folder, "sphere", 3, SimpleNamespace(tries=1), self.root)
+            opts = SimpleNamespace(tries=1, seed=42, timeout=30, solver="auto", starter="auto")
+            job = search.Search(folder, "sphere", 3, opts, self.root)
             with patch.object(job, "run") as run:
                 job.symmetric()
-                run.assert_not_called()
+                run.assert_called_once()
+                self.assertEqual(run.call_args.args[0], "sphere_grid_search.py")
+                self.assertNotIn("--from-rule", run.call_args.args)
             search.estimate("minimal_pointcount_for_degree_n_NI", "sphere", 3, [])
             catalog.assert_called_once_with(folder, "sphere")
+
+    def test_advanced_native_family_search_smoke(self):
+        for family,domain,degree,remaining in (("minimal_fully_symmetric","disk",9,19),
+                                                ("minimal_fully_symmetric","sphere",3,6),
+                                                ("minimal_fully_symmetric","ball",3,6),
+                                                ("equal_weights","sphere",3,6)):
+            with self.subTest(family=family,domain=domain):
+                with tempfile.TemporaryDirectory() as tmp:
+                    folder = Path(tmp)/family
+                    folder.mkdir()
+                    for fn in ("family.json","check.py"):
+                        shutil.copyfile(search.RULES/family/fn,folder/fn)
+                    argv = ["--degree",str(degree),"--domain",domain,"--tries","2","--timeout","25"]
+                    if domain=="disk": argv += ["--starter","rings"]
+                    if domain=="ball": argv += ["--starter","product"]
+                    self.assertEqual(search.main(folder,argv),0)
+                    row,=search.catalog(folder,domain)
+                    self.assertLessEqual(row.count,remaining)
+                    d=search.load_rule(row.path)
+                    self.assertIn("--family",d["reproduce"]["command"])
+                    self.assertTrue(d["reproduce"]["script"].startswith("code/"))
+
+    def test_sphere_extends_a_lower_degree_in_the_same_family(self):
+        folder = self.family("fully_symmetric")
+        job = search.Search(folder, "sphere", 27, SimpleNamespace(seed=42, tries=1, timeout=30, solver="legacy"), self.root)
+        path = folder/"sphere"/"lower.json"
+        job.rows = [search.Entry(path, 25, 264, "PI")]
+        with patch.object(job, "run") as run:
+            job.symmetric()
+        self.assertIn(path, run.call_args.args)
+
+    def test_tetra_timeout_stops_adjacent_retries(self):
+        folder = self.family("fully_symmetric")
+        options = SimpleNamespace(seed=42, tries=4, timeout=1)
+        job = search.Search(folder, "tetra", 43, options, self.root)
+        expired = search.subprocess.TimeoutExpired("moment_ladder.py", 1)
+        with patch.object(search.subprocess, "run", side_effect=expired) as run:
+            job.symmetric()
+        self.assertEqual(run.call_count, 1)
+        self.assertIn("moment_ladder.py", run.call_args.args[0][1])
+
+    def test_elimination_can_save_before_hard_timeout(self):
+        folder = self.family("fully_symmetric")
+        options = SimpleNamespace(tries=1, timeout=180)
+        job = search.Search(folder, "tetra", 33, options, self.root)
+        with patch.object(search.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            job.run("minimal_sym_elim.py", "start.json")
+        command = run.call_args.args[0]
+        self.assertEqual(float(command[command.index("--time-limit")+1]), 144)
+        self.assertEqual(run.call_args.kwargs["timeout"], 180)
+
+    def test_mapped_ball_orbits_preserve_axis_symmetry(self):
+        import ball_symmetric_search as ball
+        start = [ball.Orbit("axis", [0.7], 1/6)]
+        result = ball.mapped_orbits(ball.System(3), start)
+        x, w = ball.expand(result)
+        self.assertEqual(len(w), 6)
+        self.assertTrue(ball.valid(result, x, w, 3))
 
     def test_exactly_nonliterature(self):
         for meta in search.RULES.glob("*/family.json"):
@@ -57,6 +120,57 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(search.estimate("equal_weights", "sphere", 7, rows), 48)
         self.assertEqual(search.estimate("equal_weights", "cube", 7, rows), 72)
         self.assertEqual(search.estimate("gauss_legendre", "square", 7, rows), 16)
+
+    def test_ball_repulsion_and_pair_fit(self):
+        import ball_central_search as ball
+        initial, _ = ball.s3_start(9, 1, steps=0)
+        spread, weights = ball.s3_start(9, 1, steps=20)
+        self.assertFalse(np.allclose(initial, spread))
+        self.assertAlmostEqual(weights.sum(), 0.5)
+        x, w = next(ball.adaptive_pairs(9, 60, 2, 42))
+        np.testing.assert_array_equal(x[:len(x)//2], -x[len(x)//2:])
+        self.assertGreater(w.min(), 0)
+        self.assertLess(search.atlas.moment_residual("ball", 9, x, w), 1e-12)
+
+    def test_equal_weight_growth_uses_recent_like_parity(self):
+        rows = [search.Entry(Path("sample"), n, count, "PI")
+                for n, count in [(9, 118), (10, 215), (11, 275)]]
+        self.assertEqual(search.estimate("equal_weights", "prism", 13, rows), 556)
+
+    def test_equal_weight_collision_is_refitted(self):
+        # A repeated origin solves the linear moments but is not a valid rule.
+        start = (np.zeros((2, 3)), np.ones(2))
+        x, w = gap_search.search("ball", 1, "EQW", [2], 42, 1, None, starts=[start])
+        self.assertGreater(np.linalg.norm(x[0]-x[1]), 1e-5)
+        self.assertEqual(w[0], w[1])
+        self.assertLess(search.atlas.moment_residual("ball", 1, x, w), 3e-14)
+
+    def test_facet_expansion_and_final_single_deletion(self):
+        folder = self.family("equal_weights")
+        options = SimpleNamespace(tries=2, seed=42)
+        job = search.Search(folder, "prism", 9, options, self.root)
+        job.start = 120
+        attempts = []
+
+        def solver(script, domain, degree, tag, count, *args):
+            attempts.append(count)
+            if count >= 125:
+                job.count = count
+                job.best = self.root / str(count)
+
+        with patch.object(job, "run", side_effect=solver):
+            job.solve()
+        self.assertEqual(attempts[:2], [120, 132])
+        self.assertEqual(job.count, 125)
+        self.assertEqual(attempts[-1], 124)
+
+    def test_facet_merge_inverts_duffy_map(self):
+        from facet_weight_search import reduced_angles, duffy
+        nodes = np.array([[0.10, 0.2, 0.3], [0.12, 0.2, 0.3], [0.4, 0.3, 0.2]])
+        for domain in ("prism", "pyramid"):
+            angles = reduced_angles(domain, nodes, 2)
+            points = duffy(domain, (1-np.cos(angles))/2)
+            np.testing.assert_allclose(points, [nodes[:2].mean(axis=0), nodes[2]])
 
     def test_closest_merge_preserves_mass_and_first_moment(self):
         x = np.array([[0.], [0.01], [0.9]])
@@ -85,8 +199,8 @@ class SearchTests(unittest.TestCase):
     def test_rejection_does_not_publish(self):
         folder = self.family(search.PI)
         with patch.object(search.family_checks, "check_file", side_effect=ValueError("rejected")):
-            self.assertEqual(search.main(folder, ["--domain", "interval", "--degree", "3"]), 1)
-        self.assertFalse((folder/"interval").exists())
+            self.assertEqual(search.main(folder, ["--domain", "triangle", "--degree", "1"]), 1)
+        self.assertFalse((folder/"triangle").exists())
 
     def test_degree_only_visits_all_supported_domains(self):
         folder = self.family("equal_weights")
@@ -97,11 +211,48 @@ class SearchTests(unittest.TestCase):
             search.main(folder, ["--grad", "3"])
         self.assertCountEqual(visited, search.ALL)
 
-    def test_decimal_grid_and_bounded_sweep(self):
-        folder = self.family("newton_cotes")
-        self.assertEqual(search.main(folder, ["--max-degree", "5"]), 0)
-        degrees = [r.degree for r in search.catalog(folder, "interval")]
-        self.assertEqual(degrees, [1, 3, 5])
+    def test_no_interval_jobs_or_explicit_interval_override(self):
+        for domains in search.DOMAINS.values():
+            self.assertNotIn("interval", domains)
+        for folder in (None, self.family(search.PI)):
+            with self.assertRaises(SystemExit) as error:
+                search.main(folder, ["--gebiet", "interval"])
+            self.assertEqual(error.exception.code, 2)
+        with patch.object(search, "Search", side_effect=AssertionError):
+            self.assertEqual(search.main(self.family("newton_cotes"), []), 0)
+
+    def test_global_order_and_failure_isolation(self):
+        self.family("equal_weights")
+        self.family("fully_symmetric")
+        self.family("gauss_legendre")
+        (self.root/"literature").mkdir()
+        (self.root/"literature/family.json").write_text('{"role":"literature"}')
+        visited = []
+
+        def record(job):
+            visited.append((job.n, job.family))
+            raise RuntimeError("solver failed")
+
+        with patch.object(search, "RULES", self.root), patch.object(search.Search, "solve", record):
+            self.assertEqual(search.main(None, ["--domain", "ball", "--max-degree", "3"]), 1)
+        self.assertEqual(visited, [(n, f) for n in (1, 3) for f in ("equal_weights", "fully_symmetric")])
+
+    def test_launch_from_every_search_folder(self):
+        for script in search.RULES.rglob("search.py"):
+            with self.subTest(script=script):
+                result = subprocess.run([sys.executable, "search.py", "--max-degree", "1", "--dry-run"],
+                                        cwd=script.parent, capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("/interval ", result.stdout)
+
+    def test_high_tetra_uses_stored_faces_and_retries(self):
+        opts = SimpleNamespace(tries=2, seed=42)
+        job = search.Search(self.family("boundary_collocated"), "tetra", 19, opts, self.root)
+        with patch.object(job, "run") as run:
+            job.solve()
+        self.assertEqual([c.args[c.args.index("--tetra-lattice")+1] for c in run.call_args_list],
+                         [1.4, 1.6])
+        self.assertIn("--eliminate", run.call_args.args)
 
     def test_actual_deletion_and_refit(self):
         folder = self.family(search.PI)

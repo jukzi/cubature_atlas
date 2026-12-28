@@ -6,6 +6,7 @@ import shlex
 import sys
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.linalg import solve_triangular, cho_factor, cho_solve
 from scipy.spatial.distance import pdist
 
@@ -38,12 +39,7 @@ def _fill_moments(powers, exponents, weights, values, derivative):
                 derivative[row, i, k] = partial*weights[i]
 
 
-try:
-    from numba import njit
-except ImportError:
-    compiled_moments = None
-else:
-    compiled_moments = njit(cache=True)(_fill_moments)
+compiled_moments = compiled(_fill_moments)
 
 
 def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), quality="PI"):
@@ -175,9 +171,31 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             J[:, 2*pairs:, :d] = 0
         return residual, A@J.reshape(len(E), -1)
 
+    def refine(p):
+        """Refit one start and report its lowest whitened residual norm."""
+        low = math.inf
+        damping = 0.01
+        for step in range(180):
+            r, J = evaluate(p, True)
+            err = np.linalg.norm(r)
+            low = min(low, err)
+            if err < 3e-15 or damping > 1e7:
+                break
+            H = J@J.T
+            for attempt in range(14):
+                delta = J.T@cho_solve(cho_factor(H+damping*np.eye(len(r))), r)
+                q = project(p-delta.reshape(p.shape))
+                if np.linalg.norm(evaluate(q, False)[0]) < err:
+                    p = q
+                    damping = max(1e-12, damping*0.25)
+                    break
+                damping *= 5
+        return p, low
+
     best = None
     for N in counts:
         low = math.inf
+        quality_rejections = {}
         for trial in range(tries):
             p = rng.uniform(-1, 1, (N, d+int(free)))
             if free:
@@ -199,31 +217,42 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             if best is not None and trial == 0:
                 p = best[np.argsort(weights)[-N:]].copy()
             project(p)
-            damping = 0.01
-            for step in range(180):
-                r, J = evaluate(p, True)
-                err = np.linalg.norm(r)
-                low = min(low, err)
-                if err < 3e-15 or damping > 1e7:
-                    break
-                H = J@J.T
-                for attempt in range(14):
-                    delta = J.T@cho_solve(cho_factor(H+damping*np.eye(len(r))), r)
-                    q = project(p-delta.reshape(p.shape))
-                    if np.linalg.norm(evaluate(q, False)[0]) < err:
-                        p = q
-                        damping = max(1e-12, damping*0.25)
-                        break
-                    damping *= 5
+            p, err = refine(p)
+            low = min(low, err)
             X = p[:, :d]
             w = vol*evaluate(p, False)[1]
-            if atlas.moment_residual(dom, n, X, w) < 3e-14 and (N == 1 or pdist(X).min() > 1e-5):
-                if out is None and atlas.quality(w.min(), atlas.margin(dom, X)) != quality:
+            residual = atlas.moment_residual(dom, n, X, w)
+            if residual >= 3e-14:
+                continue
+            if N > 1 and pdist(X).min() <= 1e-5:
+                print(f"{dom} {n} {tag} {N}: moment fit has coincident or close nodes", flush=True)
+                if tag != "EQW" or out is not None or central:
                     continue
+                # Merging would double a weight. Break the symmetry of the
+                # coincident nodes, then restore the moments by a fresh fit.
+                print("Separating nodes and refitting with equal weights.", flush=True)
+                p, err = refine(project(p + rng.normal(0, 0.003, p.shape)))
+                low = min(low, err)
+                X = p[:, :d]
+                w = vol*evaluate(p, False)[1]
+                residual = atlas.moment_residual(dom, n, X, w)
+            if residual < 3e-14 and (N == 1 or pdist(X).min() > 1e-5):
+                if out is None:
+                    actual_quality = atlas.quality(w.min(), atlas.margin(dom, X))
+                    if actual_quality != quality:
+                        quality_rejections[actual_quality] = quality_rejections.get(actual_quality, 0) + 1
+                        continue
                 best = p
                 weights = w
                 break
-        print(dom, n, tag, N, low, flush=True)
+        if out is None:
+            print(f"{dom} {n} {tag} {N}: best whitened norm {low:.3e}", flush=True)
+            if quality_rejections:
+                details = ", ".join(f"{q}: {count}" for q, count in sorted(quality_rejections.items()))
+                print(f"{dom} {n} {tag} {N}: rejected exact distinct fits by quality "
+                      f"({details}); requested {quality}", flush=True)
+        else:
+            print(dom, n, tag, N, low, flush=True)
         if best is not None and (counts[0] <= counts[-1] or len(best) != N):
             break
     if best is None:

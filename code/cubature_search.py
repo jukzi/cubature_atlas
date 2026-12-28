@@ -127,6 +127,7 @@ import math
 import sys
 import time
 import numpy as np
+from atlas_kernels import legendre as legendre_tables
 from scipy.linalg import cho_factor
 from scipy.linalg import cho_solve
 
@@ -141,31 +142,7 @@ def legendre_table(x, kmax):
     on [-1, 1].  x may have any shape; the result has shape (kmax+1,)+x.shape.
     """
     # Allocate the tables for the classical (unnormalised) Legendre values.
-    p = np.empty((kmax + 1,) + x.shape)
-    # Allocate the table for the derivatives.
-    dp = np.empty((kmax + 1,) + x.shape)
-    # P_0 = 1.
-    p[0] = 1.0
-    # P_0' = 0.
-    dp[0] = 0.0
-    # Only continue if degree 1 is requested.
-    if kmax >= 1:
-        # P_1 = x.
-        p[1] = x
-        # P_1' = 1.
-        dp[1] = 1.0
-    # Three-term recurrence (Bonnet) for k >= 1.
-    for k in range(1, kmax):
-        # (k+1) P_{k+1} = (2k+1) x P_k - k P_{k-1}.
-        p[k + 1] = ((2 * k + 1) * x * p[k] - k * p[k - 1]) / (k + 1)
-        # P'_{k+1} = P'_{k-1} + (2k+1) P_k  (stable, no division by 1-x^2).
-        dp[k + 1] = dp[k - 1] + (2 * k + 1) * p[k]
-    # Normalisation factors sqrt(2k+1).
-    scale = np.sqrt(2.0 * np.arange(kmax + 1) + 1.0)
-    # Reshape so that the factors broadcast over the trailing axes.
-    scale = scale.reshape((kmax + 1,) + (1,) * x.ndim)
-    # Return the normalised values and derivatives.
-    return p * scale, dp * scale
+    return legendre_tables(x, kmax, stable=True, measure=1)
 
 
 # ---------------------------------------------------------------------------

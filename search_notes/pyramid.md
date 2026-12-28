@@ -10,6 +10,8 @@ Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md). deg/N means degree/nodes. Ru
 
 ## What worked
 
+- **Local orbit mergers and demotions** (`code/pyramid_merge_refit.py`): geometry ranking followed by actual orthogonal moment perturbation ranking. Numerical PI improvements from stored rules 46/5143 (C4), 47/5450 (C4v), 51/9020 (C4v) reached at least 5065, 5337, 8725 points respectively; all pass unchanged monomial/family checks. Reject near-coincident points and halve failed batches; more aggressive batches can stall.
+
 - **Degrees 1 to 5.** `python code/pyramid_pi.py --quadratic --out results`: four equal weights on two perpendicular diagonals at z = 1/4 ± sqrt(3/80) (2/4). At degrees 1, 2 and 4 the counts 1, 4 and 10 reach the rank bound dim P_floor(n/2).
 - `python code/pyramid_symmetric.py --out results` solves the independent moments x^(2i) y^(2j) z^k, i >= j. With c = centre-line node, a = axis cross, d = diagonal square the layouts c, cd, ccd, ccad, cccaad give 1, 5, 6, 10, 15 nodes. At degree 5 fix the lower axis cross at z = 0.007 (14 unknowns for 14 equations).
 - **Degrees 6 to 10, C4v** (`code/pyramid_orbits.py`; orbit counts in the order centre, axis, diagonal, general): layouts 3230, 3331, 3451, 3552, 5664 gave 23, 35, 47, 59, 85 nodes (seeds 0, 3, 4, 29, 26).

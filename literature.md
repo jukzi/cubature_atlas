@@ -265,7 +265,7 @@ Summary in our own words: the authors represent a complex Legendre solution usin
 
 ### R. S. Womersley: Efficient spherical designs with good geometric properties. In: Contemporary Computational Mathematics, Springer (2018) 1243–1285. <https://doi.org/10.1007/978-3-319-72456-0_57>
 
-Source of the family `womersley_2018` (domain sphere, i.e. the surface S² of the ball): the point files of the general and the symmetric designs are stored as equal-weight rules (`code/import_sphere_literature.py`) and credited in the column N_Lit.
+Source of the family `womersley_2018` (domain sphere, i.e. the surface S² of the ball): the point files of the general and the symmetric designs are stored as equal-weight rules (`code/import_sphere_literature.py`) and credited in the column N_Lit. The symmetric designs also provide warm starts for fixed equal-weight refits (`code/sphere_design_refit.py`).
 
 Summary in our own words: spherical t-designs with about t²/2 points are computed by numerical optimization, in a general and an antipodally symmetric variant, and their geometric quality is discussed.
 

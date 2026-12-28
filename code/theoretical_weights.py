@@ -22,6 +22,7 @@ import os
 import sys
 
 import numpy as np
+from atlas_kernels import legendre as legendre_tables
 from numpy.polynomial import legendre as L
 from numpy.polynomial.legendre import leggauss
 
@@ -183,14 +184,8 @@ def box_basis_idx(dim,d):
     return [k for k in itertools.product(range(d+1),repeat=dim) if sum(k)<=d and any(k)]
 def box_leg_tables(x,d):
     # x: (N,dim) -> P[a][k] values and derivs, orthonormal scaling
-    N,dim=x.shape
-    P=np.empty((dim,d+1,N));D=np.empty((dim,d+1,N))
-    for a in range(dim):
-        for k in range(d+1):
-            c=np.zeros(k+1);c[k]=1
-            s=np.sqrt((2*k+1)/2)
-            P[a,k]=s*L.legval(x[:,a],c); D[a,k]=s*L.legval(x[:,a],L.legder(c))
-    return P,D
+    values, derivatives = legendre_tables(x.T, d, measure=2)
+    return values.swapaxes(0, 1), derivatives.swapaxes(0, 1)
 def box_resid_jac(th,dim,d,idx,jac=True):
     N=len(th)//dim; th=th.reshape(N,dim)
     x=np.cos(th); g=np.prod(np.sin(th),1); S=g.sum(); W=2.0**dim

@@ -14,7 +14,7 @@ import os
 import sys
 
 import numpy as np
-from numpy.polynomial import legendre as leg
+from atlas_kernels import legendre as legendre_tables
 
 TOL = 1e-14
 TAG = "EQW"
@@ -40,14 +40,7 @@ def basis(degree, sym):
 
 
 def leg_tab(t, degree):
-    v = leg.legvander(t, degree).T
-    d = np.zeros_like(v)
-    for k in range(1, degree + 1):
-        c = np.zeros(k + 1)
-        c[k] = 1.0
-        d[k] = leg.legval(t, leg.legder(c))
-    s = np.sqrt((2 * np.arange(degree + 1) + 1) / 2.0)[:, None]
-    return v * s, d * s
+    return legendre_tables(t, degree, measure=2)
 
 
 class Sys:

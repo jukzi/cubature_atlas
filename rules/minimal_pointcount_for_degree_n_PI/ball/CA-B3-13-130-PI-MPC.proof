@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-13-130-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/ball/CA-B3-13-130-PI-MPC.json",
+ "domain": "ball",
+ "degree": 13,
+ "points": 130,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "276197bd636b5c58",
+ "stored": {
+  "res_bound": 9.393205831488901e-16,
+  "res_ok": true,
+  "margin_exact": 0.003848724622793731,
+  "minw_exact": 0.008150938674149477,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 3.416282813054525e-08,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 65,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 53.37,
+ "ok_stored": true,
+ "ok_exist": true
+}

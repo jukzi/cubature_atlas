@@ -13,10 +13,17 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import prepare_pr_rules as prep
 import verify_rigorous as vr
-from newton_cotes import weights
+from newton_cotes import records, weights
+from build_atlas import newton_cotes_residual
+from rule_io import dumps_rule
 
 
 class FixedRuleTests(unittest.TestCase):
+    def test_high_order_cancellation(self):
+        # The degree-501 weights span more than 140 decimal places.
+        rule, = records([500])
+        self.assertLess(newton_cotes_residual(dumps_rule(rule), 501), 1e-30)
+
     def test_signed_grid_and_perturbations(self):
         m = 28
         x = [[Fraction(2*i-m, m)] for i in range(m+1)]
