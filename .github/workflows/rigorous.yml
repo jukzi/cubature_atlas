@@ -130,7 +130,7 @@ jobs:
       - name: Random sample of at most 200 rules of degree < 50
         run: |
           # file name CA-<domain>-<degree>-<nodes>-...; Gauss product rules have their own proof
-          git ls-files 'rules/*/*/*.json' | grep -v '^rules/gauss_legendre/' \
+          git ls-files 'rules/*/*/*.json' \
             | awk -F/ '{n=split($NF,a,"-"); if (a[3]+0 < 50) print}' | shuf -n 200 > sample.txt
           wc -l sample.txt
           python tools/partition_proof_rules.py --base HEAD^1 --general-list general.txt --copy-list gauss-copies.txt < sample.txt
@@ -138,7 +138,11 @@ jobs:
             mapfile -t general < general.txt
             python tools/verify_rigorous.py --jobs 0 --fail-fast --report interval_proofs.json --summary "$GITHUB_STEP_SUMMARY" "${general[@]}"
           fi
-          python tools/verify_gauss_rules.py --strict --jobs 0
+          # The partitioner omits Gauss originals. An empty argument list would verify all of them.
+          mapfile -t gauss < <(awk -F/ '$2 == "gauss_legendre"' sample.txt)
+          if (( ${#gauss[@]} )); then
+            python tools/verify_gauss_rules.py --strict --jobs 0 "${gauss[@]}"
+          fi
           if [ -s gauss-copies.txt ]; then
             mapfile -t copies < gauss-copies.txt
             python tools/verify_gauss_rules.py --strict --jobs 0 --exact-copies-base HEAD^1 "${copies[@]}"
