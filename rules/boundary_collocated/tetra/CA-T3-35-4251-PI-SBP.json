@@ -4260,7 +4260,7 @@
   [0.31891325935152703, 0.22702891354949098, 0.22702891354949098, 0.0001692669876776971],
   [0.22702891354949098, 0.22702891354949098, 0.22702891354949098, 0.0001692669876776971]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-36 SBP-LGL face nodes and 200 interior orbits solved by Levenberg-Marquardt; fixed face nodes from rules/boundary_collocated/triangle/CA-T2-36-292-PI-SBP.json; compact warm start: stored interior from rules/boundary_collocated_recursive/tetra/CA-T3-36-4453-PI-SBR.json",
