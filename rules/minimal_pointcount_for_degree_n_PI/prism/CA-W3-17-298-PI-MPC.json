@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "mirror_h",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Independent prism node refit from CA-W3-17-299-PI-DW; kept z-reflection pairs. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
  "reproduce": {"script": "code/prism_pi_warm.py", "seed": null, "command": "python code/prism_pi_warm.py --from-rule rules/diallo_worku_2026/prism/CA-W3-17-299-PI-DW.json --degree 17 --target 291 --tries 4 --seconds 24.0 --out results"},
