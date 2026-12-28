@@ -2,7 +2,7 @@
 import argparse
 from dataclasses import dataclass
 import json
-from math import ceil, comb
+from math import ceil, comb, log
 import os
 from pathlib import Path
 import runpy
@@ -91,6 +91,19 @@ def estimate(family, dom, n, rows):
     if family == PI and dom == "interval":
         return n//2+1
     lower = size(dom, n//2)
+    if family == "equal_weights" and dom in ("prism", "pyramid") and n >= 9:
+        # Equal weights near corners can require much faster growth than
+        # the moment count. Extrapolate the last two same-parity degrees.
+        counts = {}
+        for row in rows:
+            if row.degree < n and (n-row.degree) % 2 == 0:
+                counts[row.degree] = min(row.count, counts.get(row.degree, row.count))
+        if len(counts) >= 2:
+            a, b = sorted(counts)[-2:]
+            if a >= 5 and n-b <= 2:
+                slope = log(counts[b]/counts[a])/log(b/a)
+                power = min(6, max(3, slope))
+                return max(lower, round(counts[b]*(n/b)**power))
     if rows:
         near = sorted(rows, key=lambda r: (abs(r.degree-n)+(r.degree-n)%2, r.count))[:5]
         power = 2 if dom == "interval" and family == "equal_weights" else 1
@@ -267,21 +280,43 @@ class Search:
             self.run("lobatto_clenshaw_curtis.py", "--family", self.family, "--nodes", self.start)
         print(f"Smaller admissible grids cannot reach degree {self.n}.")
 
-    def fit(self, count, starts=()):
+    def fit(self, count, starts=(), *, warm_only=False):
         """Try the retained coordinates before seeded independent restarts."""
         import gap_search
         tag = self.meta["tag"] if self.family in ("equal_weights", "theoretical_weights") else "MPC"
         result = gap_search.search(self.dom, self.n, tag, [count], self.args.seed+count,
-                                   len(starts)+self.args.tries, None, starts=starts, quality=self.quality)
+                                   len(starts)+(0 if warm_only else self.args.tries), None, starts=starts, quality=self.quality)
         if result is not None:
             self.fitted(*result, "Neighboring atlas starts and projected Newton fits with normalized weights. "
                         "Refit after closest-pair merging and low-mass deletions.")
+
+    def facet_equal_search(self):
+        """Expand by 10% on failure, then halve the deletion stride down to one."""
+        def attempt(count, *extra):
+            print(f"{self.dom} {self.n} EQW trying {count} nodes", flush=True)
+            self.run("facet_weight_search.py", self.dom, self.n, "EQW", count,
+                     "--seed", self.args.seed, *extra)
+
+        count = self.start
+        for _ in range(self.args.tries):
+            attempt(count)
+            if self.best:
+                break
+            count = ceil(count*1.1)
+        if not self.best:
+            return
+        stride = max(1, self.count//12)
+        while stride:
+            previous = self.count
+            if previous-stride >= self.lower:
+                attempt(previous-stride, "--reduce-from", self.best)
+            if self.count == previous:
+                stride //= 2
 
     def free_search(self):
         from itertools import islice
         rng = np.random.default_rng(self.args.seed)
         near = sorted(self.rows, key=lambda r: (abs(r.degree-self.n), r.count))
-        tag = self.meta["tag"]
         d = self.dom
         n = self.n
         if d == "interval" and self.family == PI:
@@ -291,12 +326,28 @@ class Search:
         dense = size(d, n)**2 + size(d, n)*self.start*(atlas.DIM[d]+1)
         # Keep dense normal equations within a modest workspace per search.
         small = dense <= 5_000_000 and n <= 24
+        deferred = {}
+        # Probe nearby counts with the closest rule before spending the
+        # restart budget on any one large ball fit.
+        if small and near and self.family == "equal_weights" and d == "ball" and n >= 9:
+            for count in count_order(self.start, self.lower, self.upper, self.args.tries):
+                starts = [resize(load_rule(r.path), count, rng) for r in near[:2]]
+                deferred[count] = starts[1:]
+                try:
+                    self.fit(count, starts[:1], warm_only=True)
+                except np.linalg.LinAlgError:
+                    small = False
+                    break
+                if self.best:
+                    break
         for count in count_order(self.start, self.lower, self.upper, self.args.tries):
             if self.quality.startswith("N") and small:
                 self.run("neg_weight_search.py", "--domain", d, "--degree", n, "--points", count,
                          "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed, "--starts", self.args.tries, "--max-found", 1)
             if self.count is None and small:
-                starts = [resize(load_rule(r.path), count, rng) for r in near[:2]]
+                starts = deferred.get(count)
+                if starts is None:
+                    starts = [resize(load_rule(r.path), count, rng) for r in near[:2]]
                 try:
                     self.fit(count, starts)
                 except np.linalg.LinAlgError:
@@ -441,6 +492,8 @@ class Search:
                      "--seed", self.args.seed, "--starts", self.args.tries, "--start-points", self.start, "--eliminate")
         elif self.family in SYMMETRIC:
             self.symmetric()
+        elif self.family == "equal_weights" and self.dom in ("prism", "pyramid") and self.n >= 9:
+            self.facet_equal_search()
         elif self.family == "polyquad_wv":
             # Only upstream Polyquad can supply the required orbit provenance.
             binary = shutil.which(os.environ.get("POLYQUAD_WV_BINARY", "polyquad"))

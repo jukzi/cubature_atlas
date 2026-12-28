@@ -415,6 +415,13 @@ python rules/boundary_collocated_recursive/search.py
   of sufficient degree in the same family. Symmetric solvers select feasible orbits, and fixed grids use
   their exact orders. Signed and exterior searches conservatively require
   savings over the available positive rules.
+- From degree 9, equal-weight prism and pyramid searches extrapolate
+  recent same-parity counts when possible. The collapsed-angle solver
+  increases the count by 10% after a failed fit, up to `--tries` attempts.
+  After a success it merges nearby nodes and refits with progressively
+  smaller batches down to a single pair. Equal-weight ball searches try
+  nearby counts before random restarts. A converged fit with coincident
+  nodes gets a small perturbation and a fresh fit with the same checks.
 - Small free fits start from neighboring files and seeded starts. The
   final search merges close pairs, tries low-mass and crowded nodes,
   refits and tests a second deletion if necessary. Structured solvers

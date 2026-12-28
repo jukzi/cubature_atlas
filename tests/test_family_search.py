@@ -58,6 +58,46 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(search.estimate("equal_weights", "cube", 7, rows), 72)
         self.assertEqual(search.estimate("gauss_legendre", "square", 7, rows), 16)
 
+    def test_equal_weight_growth_uses_recent_like_parity(self):
+        rows = [search.Entry(Path("sample"), n, count, "PI")
+                for n, count in [(9, 118), (10, 215), (11, 275)]]
+        self.assertEqual(search.estimate("equal_weights", "prism", 13, rows), 556)
+
+    def test_equal_weight_collision_is_refitted(self):
+        # A repeated origin solves the linear moments but is not a valid rule.
+        start = (np.zeros((2, 3)), np.ones(2))
+        x, w = gap_search.search("ball", 1, "EQW", [2], 42, 1, None, starts=[start])
+        self.assertGreater(np.linalg.norm(x[0]-x[1]), 1e-5)
+        self.assertEqual(w[0], w[1])
+        self.assertLess(search.atlas.moment_residual("ball", 1, x, w), 3e-14)
+
+    def test_facet_expansion_and_final_single_deletion(self):
+        folder = self.family("equal_weights")
+        options = SimpleNamespace(tries=2, seed=42)
+        job = search.Search(folder, "prism", 9, options, self.root)
+        job.start = 120
+        attempts = []
+
+        def solver(script, domain, degree, tag, count, *args):
+            attempts.append(count)
+            if count >= 125:
+                job.count = count
+                job.best = self.root / str(count)
+
+        with patch.object(job, "run", side_effect=solver):
+            job.solve()
+        self.assertEqual(attempts[:2], [120, 132])
+        self.assertEqual(job.count, 125)
+        self.assertEqual(attempts[-1], 124)
+
+    def test_facet_merge_inverts_duffy_map(self):
+        from facet_weight_search import reduced_angles, duffy
+        nodes = np.array([[0.10, 0.2, 0.3], [0.12, 0.2, 0.3], [0.4, 0.3, 0.2]])
+        for domain in ("prism", "pyramid"):
+            angles = reduced_angles(domain, nodes, 2)
+            points = duffy(domain, (1-np.cos(angles))/2)
+            np.testing.assert_allclose(points, [nodes[:2].mean(axis=0), nodes[2]])
+
     def test_closest_merge_preserves_mass_and_first_moment(self):
         x = np.array([[0.], [0.01], [0.9]])
         w = np.array([0.3, 0.6, 0.1])
