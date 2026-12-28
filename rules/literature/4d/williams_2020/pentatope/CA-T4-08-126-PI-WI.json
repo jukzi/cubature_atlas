@@ -7,6 +7,7 @@
  "points": 126,
  "quality": "PI",
  "origin": "literature",
+ "status": "proven",
  "symmetry": "full",
  "author": "Williams et al.",
  "source": "D. M. Williams, C. V. Frontin, E. A. Miller, D. L. Darmofal, A family of symmetric, optimized quadrature rules for pentatopes, Computers and Mathematics with Applications 80 (2020) 1405-1420, https://doi.org/10.1016/j.camwa.2020.07.004, Section 4",
