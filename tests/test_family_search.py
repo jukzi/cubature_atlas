@@ -421,9 +421,28 @@ class SearchTests(unittest.TestCase):
         result, = search.catalog(folder, "triangle")
         self.assertEqual(result.count, 1)
 
+    def test_fresh_signed_default_seed_and_explicit_replay(self):
+        folder = self.family(search.PI[:-2]+"NI")
+        args = ["--domain", "tetra", "--degree", "3"]
+        seen=[]
+        def record(job):
+            seen.append(job.args.seed)
+        with patch.object(search.secrets,"randbits",side_effect=[1234,5678]) as fresh, patch.object(search.Search,"solve",record):
+            search.main(folder,args)
+            search.main(folder,args)
+            search.main(folder,args+["--seed","1234"])
+            search.main(folder,args+["--dry-run"])
+        self.assertEqual(seen,[1234,5678,1234])
+        self.assertEqual(fresh.call_count,2)
+        ordinary=self.family("equal_weights")
+        with patch.object(search.secrets,"randbits") as fresh, patch.object(search.Search,"solve",record):
+            search.main(ordinary,["--domain","triangle","--degree","1"])
+        fresh.assert_not_called()
+        self.assertEqual(seen[-1],42)
+
     def test_signed_search_beats_positive_baseline(self):
         folder = self.family(search.PI[:-2]+"NI")
-        options = ["--gebiet", "Tetrahedron", "--grad", "3", "--tries", "2"]
+        options = ["--gebiet", "Tetrahedron", "--grad", "3", "--tries", "2", "--seed", "42"]
         self.assertEqual(search.main(folder, options), 0)
         record, = search.catalog(folder, "tetra")
         self.assertEqual((record.count, record.quality), (5, "NI"))
@@ -780,7 +799,7 @@ class SearchTests(unittest.TestCase):
                     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
                     result = subprocess.run(
                         [sys.executable, "search.py", "--domain", domain, "--degree", str(degree),
-                         "--tries", "4", "--timeout", "20"], cwd=folder, env=env,
+                         "--tries", "4", "--timeout", "20", "--seed", "42"], cwd=folder, env=env,
                         capture_output=True, text=True, timeout=100)
                     self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                     rows = search.catalog(folder, domain)

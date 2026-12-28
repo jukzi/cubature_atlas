@@ -9,6 +9,7 @@ from math import ceil, comb, factorial, log, prod
 import os
 from pathlib import Path
 import runpy
+import secrets
 import shlex
 import statistics
 import subprocess
@@ -1122,14 +1123,14 @@ def main(folder, argv=None):
     group.add_argument("--degree", "--grad", type=positive)
     group.add_argument("--max-degree", type=positive, help="inclusive upper limit for the odd-degree sweep")
     parser.add_argument("--tries", type=positive, default=4, help="start and deletion search budget")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=None, help="explicit replay seed; defaults to a fresh seed for NI/NO/PO, 42 otherwise")
     parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver")
     parser.add_argument("--author", default="Cubature Atlas numerical search")
     parser.add_argument("--solver", choices=("auto","legacy"), default="auto", help="specialized harmonic/Lambert solver or legacy route")
     parser.add_argument("--starter", default="auto", help="specialist starter: Lambert/QSC/Fibonacci/HEALPix, mixed-shell, product, rings or grid")
     parser.add_argument("--dry-run", action="store_true", help="list missing degrees and estimates only")
     options = parser.parse_args(argv)
-    if not 0 <= options.seed < 2**32:
+    if options.seed is not None and not 0 <= options.seed < 2**32:
         parser.error("seed must be in [0, 2**32)")
     even = options.degree is not None and options.degree % 2 == 0
     if folder is None:
@@ -1157,11 +1158,23 @@ def main(folder, argv=None):
     if not jobs:
         print("No missing degrees in the selection.")
         return 0
+    # A restarted signed/exterior search should explore fresh randomized
+    # starts instead of reproducing the same failed seed42 sweep. Keep
+    # known good deterministic defaults for other families and preserve
+    # explicit replay seeds; record the actual effective seed in each job.
+    signed_families = {PI[:-2]+q for q in ("NI", "NO", "PO")}
+    signed_seed = 42
+    if options.seed is None and not options.dry_run and any(f.name in signed_families for _,_,f in jobs):
+        signed_seed = secrets.randbits(31)
+        print(f"Signed/exterior search seed: {signed_seed} (use --seed to replay)", flush=True)
     failed = 0
     for degree, domain, folder in sorted(jobs):
         try:
             with tempfile.TemporaryDirectory(prefix="atlas-search-") as directory:
-                job = Search(folder, domain, degree, options, Path(directory))
+                seed = options.seed if options.seed is not None else (signed_seed if folder.name in signed_families else 42)
+                job_options = argparse.Namespace(**vars(options))
+                job_options.seed = seed
+                job = Search(folder, domain, degree, job_options, Path(directory))
                 print(f"{folder.name}/{domain} degree={degree} estimate={job.start}", flush=True)
                 if options.dry_run:
                     if job.skip_reason is not None:
