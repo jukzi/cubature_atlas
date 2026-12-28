@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (OpenAI), commissioned and directed by Joerg Kubitz",
  "method": "Merge nearly coincident nodes from CA-C2-141-3953-PI-MSYM at their weighted centroids; Full-symmetry orbit reduction from Gauss-Legendre 71x71 (5041 -> 3953 nodes in 6 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Tensor product of 2 71-point Gauss-Legendre rules.",
  "reproduce": {"script": "code/square_merge_close_nodes.py", "seed": 1, "command": "OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py --start-gauss square --degree 141 --out results --order yield --seed 1 --jitter 0.25 --batch 64 --max-removals 6 --time-limit 0 && python code/square_merge_close_nodes.py rules/minimal_fully_symmetric/square/CA-C2-141-3953-PI-MSYM.json --tol 1e-06 --out results/CA-C2-141-3949-PI-MSYM.json"},
