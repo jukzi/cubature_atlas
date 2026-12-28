@@ -1,0 +1,20 @@
+{
+  "id": "gauss_legendre",
+  "tag": "GL",
+  "role": "gauss",
+  "quality": "PI",
+  "name": {
+    "en": "Gauss–Legendre and Gauss–Jacobi product rules (fixed)",
+    "de": "Gauß–Legendre- und Gauß–Jacobi-Produktregeln (fest)"
+  },
+  "short": {
+    "en": "Gauss",
+    "de": "Gauß"
+  },
+  "description": {
+    "en": "The classical m-point Gauss–Legendre rule on [-1, 1] has exact degree 2m-1. Only the one-dimensional rules are stored with their proofs. Tensor products and collapsed Gauss–Jacobi products for the multidimensional domains are computed on demand in the browser, never stored as rule files. The interval files are fixed reference rules that CI never changes.",
+    "de": "Die klassische m-Punkt-Gauß–Legendre-Regel auf [-1, 1] hat den exakten Grad 2m-1. Nur die eindimensionalen Regeln werden mit ihren Beweisen gespeichert. Tensorprodukte und kollabierte Gauß–Jacobi-Produkte für mehrdimensionale Gebiete werden bei Bedarf im Browser berechnet, nicht als Regeldateien gespeichert. Die Intervallregeln sind feste Referenzregeln, die CI nie verändert."
+  },
+  "references": [],
+  "author": "C. F. Gauss"
+}

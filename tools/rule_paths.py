@@ -27,7 +27,7 @@ LITERATURE_HOMES = {
     "festa_sommariva_2012": "2d",
     "franke_1971": "2d",
     "frontin_2021": "4d",
-    "gauss_legendre": "2d",
+    "gauss_legendre": "1d",
     "jaskowiec_sukumar_2020": "3d",
     "jaskowiec_sukumar_2020_nonsym": "3d",
     "jaskowiec_sukumar_2021": "3d",

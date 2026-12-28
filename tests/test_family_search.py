@@ -391,21 +391,13 @@ class SearchTests(unittest.TestCase):
             job.assert_not_called()
         self.assertFalse(list(self.root.rglob("CA-*.json")))
 
-    def test_multidimensional_gauss_searches_produce_own_family_rules(self):
-        from importlib.util import find_spec
-        if find_spec("flint") is None:
-            self.skipTest("python-flint missing")
+    def test_gauss_search_does_not_store_product_rules(self):
         folder = self.family("gauss_legendre")
-        for domain in ("triangle", "square"):
-            args = ["--domain", domain, "--degree", "9", "--tries", "1", "--timeout", "30"]
-            with self.subTest(domain=domain):
-                self.assertEqual(search.main(folder, args), 0)
-                row, = search.catalog(folder, domain)
-                self.assertEqual((row.degree, row.count, row.quality), (9, 25, "PI"))
-                self.assertEqual(search.load_rule(row.path)["family"], "gauss_legendre")
-                raw = row.path.read_bytes()
-                self.assertEqual(search.main(folder, args), 0)
-                self.assertEqual(row.path.read_bytes(), raw)
+        with patch.object(search, "Search") as job:
+            self.assertEqual(search.main(folder, []), 0)
+            self.assertEqual(search.main(folder, ["--degree", "9"]), 0)
+            job.assert_not_called()
+        self.assertFalse(list(folder.rglob("CA-*.json")))
 
     def test_continuous_jobs_are_lazy_ordered_and_extend_beyond_preview(self):
         from itertools import islice
@@ -885,8 +877,6 @@ class SearchTests(unittest.TestCase):
         import os
         from importlib.util import find_spec
         cases = [
-            ("gauss_legendre", "square", 9),
-            ("gauss_legendre", "triangle", 9),
             ("boundary_collocated", "triangle", 4),
             ("equal_weights", "disk", 5),
             ("theoretical_weights", "disk", 5),

@@ -1,5 +1,5 @@
-"""gauss_rules: the rule files of the family gauss_legendre (Gauss-Legendre rule on the interval, tensor product on the square,
-collapsed Gauss-Jacobi product rule on the triangle), computed with ball arithmetic (python-flint).
+"""Compute stored one-dimensional Gauss-Legendre rules with ball arithmetic (python-flint).
+Multidimensional products are generated on demand; the repository stores only the interval rules.
 
 The m-point Gauss-Legendre rule on [-1, 1] is exact for the degree 2m - 1.  The product rules use m points per direction:
   interval  [-1, 1]                    m nodes, weights sum to 2
@@ -9,10 +9,10 @@ Every rule is exact for the total degree 2m - 1 and has positive weights and nod
 High interval samples use Arb Legendre roots and weights at 256 bits.
 The regular tables are computed with 800-bit arithmetic (Newton iteration on the Jacobi polynomials)
 and rounded to double precision; the products and the coordinate maps are formed in double precision
-(tools/gauss_proof.py: product_rule, also for cube, tetrahedron and pyramid).  Cube, tetrahedron and pyramid are not stored.
+(tools/gauss_proof.py: product_rule, also for cube, tetrahedron and pyramid).  No multidimensional product is stored in the repository.
 
 Usage:
-    python code/gauss_rules.py --all         # interval (m up to 101), square and triangle (m up to 76)
+    python code/gauss_rules.py --all         # stored interval rules only (m up to 101)
     python code/gauss_rules.py --domain square --orders 1-10 --out /tmp/test
 Proof: python tools/verify_gauss_rules.py --save
 """
@@ -96,7 +96,7 @@ def rule_dict(domain, m, P, W):
     deg = 2 * m - 1
     n = len(W)
     rid = "CA-%s-%02d-%d-PI-GL" % (SYM[domain], deg, n)
-    folder = domain_directory(Path("rules"), "gauss_legendre", domain).as_posix()
+    folder = domain_directory(Path("rules"), "gauss_legendre", domain).as_posix() if domain == "interval" else "DIR"
     cmd = "python code/gauss_rules.py --domain %s --orders %d --out %s" % (domain, m, folder)
     method = ("%d-point Gauss-Legendre rule per direction, %s; one-dimensional nodes and weights from Newton's method on the "
               "Jacobi polynomials in %d-bit ball arithmetic, rounded to double precision"
@@ -146,13 +146,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--domain", choices=sorted(MAX_M))
     ap.add_argument("--orders", help="orders m, e.g. 1-20,25 (default: all up to the limit of the domain)")
-    ap.add_argument("--out", help="output directory (default: rules/literature/2d/gauss_legendre_1814/<domain>)")
-    ap.add_argument("--all", action="store_true", help="interval, square and triangle for the full order range")
+    ap.add_argument("--out", help="output directory (required for a multidimensional export)")
+    ap.add_argument("--all", action="store_true", help="generate the stored interval rules only")
     args = ap.parse_args()
-    doms = sorted(MAX_M) if args.all else [args.domain]
+    doms = ["interval"] if args.all else [args.domain]
     if not doms or doms == [None]:
         ap.error("give --domain or --all")
     for dom in doms:
+        if dom != "interval" and not args.out:
+            ap.error("multidimensional products are computed on demand; an explicit --out is required for export")
         orders = parse_orders(args.orders) if args.orders else range(1, MAX_M[dom] + 1)
         out = args.out or str(domain_directory(os.path.join(HERE, "..", "rules"), "gauss_legendre", dom))
         os.makedirs(out, exist_ok=True)

@@ -1287,8 +1287,8 @@ for(const p of pts){
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
-    def test_browser_gauss_rules_match_stored_rules(self):
-        """The Gauss rules computed in the browser are the stored rules (interval, square, triangle) up to rounding."""
+    def test_browser_gauss_rules_match_on_demand_products(self):
+        """Compare stored interval rules and independently generated multidimensional products."""
         import glob
         import numpy as np
         script = """
@@ -1311,9 +1311,16 @@ process.stdout.write(JSON.stringify(out));
         got = json.loads(proc.stdout)
         for dom, m in cases:
             with self.subTest(domain=dom, m=m):
-                path, = glob.glob(os.path.join(build_atlas.domain_directory(os.path.join(ROOT, "rules"), "gauss_legendre", dom), "CA-*-%02d-%d-PI-GL.json" % (2 * m - 1, m if dom == "interval" else m * m)))
-                with open(path, encoding="utf8") as fh:
-                    want = np.array(json.load(fh)["nodes"])
+                if dom == "interval":
+                    path, = glob.glob(os.path.join(build_atlas.domain_directory(os.path.join(ROOT, "rules"), "gauss_legendre", dom), "CA-*-%02d-%d-PI-GL.json" % (2 * m - 1, m)))
+                    with open(path, encoding="utf8") as fh:
+                        want = np.array(json.load(fh)["nodes"])
+                else:
+                    from gauss_proof import product_rule
+                    from scipy.special import roots_jacobi
+                    table = {a: tuple(map(list, roots_jacobi(m, a, 0))) for a in (0, 1, 2)}
+                    pts, weights = product_rule(dom, m, table)
+                    want = np.column_stack((pts, weights))
                 have = np.array(got[dom + str(m)])
                 order = lambda p: p[np.lexsort(np.round(p[:, :-1], 11).T)]
                 np.testing.assert_allclose(order(have), order(want), rtol=0, atol=2e-15)

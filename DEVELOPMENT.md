@@ -60,7 +60,7 @@ Each family is one directory under `rules/`. The family name, including its tran
 | `xiao_gimbutas_2010` | `literature` | The asymmetric triangle rules of degrees 3–9 from `triaarbq_table.txt` (4, 6, 7, 11, 12, 16 and 19 nodes), the four rules with printed nodes (triangle degrees 10, 30, 50 and the cube rule of degree 5, made by `code/import_xiao_wandzura.py`) and the rules of the authors' data tables (fully symmetric triangle degrees 32 to 49, rotationally symmetric triangle degrees 23, 28, 29, square degrees 16, 20, 22, tetrahedron degrees 11 to 15, cube degrees 9, 11, 12, 13, 15), made by `code/import_burkardt_rules.py`; further rules of the newer data tables of the authors with fewer nodes than the count of the paper (sources `xgt_<table>`) |
 | `patterson_1968` | `literature` | Nested positive interior interval rules of Patterson (1968) with 1, 3, 7, 15, 31, 63, 127, 255 and 511 nodes (degrees 1 to 767), recomputed with ball arithmetic by `code/patterson_rules.py` |
 | `gauss_kronrod` | `literature` | Positive interior Gauss–Kronrod extensions $K_{2m+1}$ of the $m$-point Gauss–Legendre rule on $[-1, 1]$ (Kronrod 1964/1965; $m = 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50$, 3 to 101 nodes, exact degrees 5 to 151), computed with ball arithmetic by `code/gauss_kronrod_rules.py` |
-| `gauss_legendre` | `gauss` | Fixed Gauss–Legendre / Gauss–Jacobi product rules: interval up to degree 201, square and triangle up to degree 151, made by `code/gauss_rules.py`; proof by `tools/gauss_proof.py` through `tools/verify_gauss_rules.py` (the workflow `rigorous.yml` runs it next to `verify_rigorous.py`, which skips this family); read-only like literature rules |
+| `gauss_legendre` | `gauss` | Fixed Gauss–Legendre / Gauss–Jacobi product rules: only interval files are stored; every multidimensional product is computed on demand, made by `code/gauss_rules.py`; proof by `tools/gauss_proof.py` through `tools/verify_gauss_rules.py` (the workflow `rigorous.yml` runs it next to `verify_rigorous.py`, which skips this family); read-only like literature rules |
 | `gauss_lobatto` | `gauss` | Fixed Gauss–Lobatto rules on the interval with 2 to 102 nodes (degrees up to 201), made by `code/lobatto_clenshaw_curtis.py`; ordinary proof by `tools/verify_rigorous.py`; read-only like literature rules |
 | `clenshaw_curtis` | `gauss` | Fixed Clenshaw–Curtis rules on the interval with 2 and every odd number of nodes up to 201 (degrees up to 201), made by `code/lobatto_clenshaw_curtis.py`; ordinary proof by `tools/verify_rigorous.py`; read-only like literature rules |
 | `taylor_2008` | `literature` | Five asymmetric PI rules on the triangle (degrees 10, 11, 12 with 24, 27, 32 nodes) and square (degrees 10, 12 with 22, 31 nodes) from Appendix A of Taylor (2008), made by `code/import_taylor_papanicolopulos.py` |
@@ -445,7 +445,7 @@ new ones.
 ```sh
 python rules/search.py --dry-run
 python rules/search.py --domain tetra --max-degree 11
-python rules/literature/2d/gauss_legendre_1814/search.py --domain square --degree 21
+python code/gauss_rules.py --domain square --orders 11 --out /tmp/gauss-product  # optional export only
 python rules/equal_weights/search.py --dry-run
 python rules/minimal_fully_symmetric/search.py --domain triangle --max-degree 21
 python rules/theoretical_weights/search.py --degree 13

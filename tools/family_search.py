@@ -36,13 +36,12 @@ BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
 SYMMETRIC = ("minimal_fully_symmetric",)
 # Interval formulas remain available as standalone generators; the search
 # dispatcher never visits the interval or calls the retired Polyquad backend.
-FIXED = ("gauss_legendre",)
-DISABLED = ("gauss_lobatto", "clenshaw_curtis", "newton_cotes", "polyquad_wv")
+FIXED = ()
+DISABLED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes", "polyquad_wv")
 DOMAINS = {
     **{f: BASIC for f in BOUNDARY},
     "minimal_fully_symmetric": SOLIDS + ("disk",),
     **{f: () for f in DISABLED},
-    "gauss_legendre": ("square", "triangle"),
     "equal_weights": ALL,
     "theoretical_weights": ALL,
     PI: ALL,

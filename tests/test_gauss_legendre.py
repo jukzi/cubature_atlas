@@ -44,7 +44,7 @@ class GaussLegendreTests(unittest.TestCase):
                 self.assertLess(res, 1e-13, "%s m=%d" % (dom, m))
 
     def test_stored_rule_files_agree_with_the_product_rules(self):
-        for dom, n in (("interval", 7), ("square", 7), ("triangle", 9)):
+        for dom, n in (("interval", 7), ("interval", 9)):
             m = (n + 1) // 2
             P, W = product_rule(dom, m)
             name = "CA-%s-%02d-%d-PI-GL" % ({'interval': 'C1', 'square': 'C2', 'triangle': 'T2'}[dom], n, len(W))
@@ -56,8 +56,21 @@ class GaussLegendreTests(unittest.TestCase):
             self.assertLess(np.abs(np.array([row[:-1] for row in rule["nodes"]]) - np.array(P)).max(), 1e-12)
             self.assertLess(np.abs(np.array([row[-1] for row in rule["nodes"]]) - np.array(W)).max(), 1e-12)
 
+    def test_no_multidimensional_product_files_in_atlas(self):
+        for dom in DOMAINS[1:]:
+            directory = domain_directory(Path(ROOT)/"rules", "gauss_legendre", dom)
+            self.assertFalse(list(directory.glob("CA-*.json")))
+        from prepare_pr_rules import has_matching_proof
+        for dom, code in (("triangle", "T2"), ("square", "C2")):
+            folder = Path(ROOT)/"rules"/"minimal_pointcount_for_degree_n_PI"/dom
+            self.assertFalse((folder/f"CA-{code}-151-5776-PI-MPC.json").exists())
+            candidates = [p for p in folder.glob("CA-*.json")
+                          if int(p.stem.split("-")[2]) >= 151 and int(p.stem.split("-")[3]) < 5776]
+            self.assertTrue(any(has_matching_proof(path) for path in candidates), dom)
+
+
     def test_family_is_protected(self):
-        with open(os.path.join(ROOT, "rules", "literature", "2d", "gauss_legendre_1814", "family.json"), encoding="utf8") as fh:
+        with open(os.path.join(ROOT, "rules", "literature", "1d", "gauss_legendre_1814", "family.json"), encoding="utf8") as fh:
             fam = json.load(fh)
         self.assertEqual(fam["role"], "gauss")
         self.assertEqual(fam["tag"], "GL")

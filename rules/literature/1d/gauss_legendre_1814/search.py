@@ -1,4 +1,4 @@
-"""Find missing multidimensional Gauss-Legendre rules (not interval). Run with --help for filters and budgets."""
+"""Gauss products are generated on demand; search is disabled."""
 from pathlib import Path
 import sys
 

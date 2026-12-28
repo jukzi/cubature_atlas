@@ -70,7 +70,7 @@ class IntervalLayout(unittest.TestCase):
 
     def test_mixed_family_and_links(self):
         rules = ROOT/"rules"
-        self.assertEqual(family_directory(rules, "gauss_legendre"), rules/"literature"/"2d"/"gauss_legendre_1814")
+        self.assertEqual(family_directory(rules, "gauss_legendre"), rules/"literature"/"1d"/"gauss_legendre_1814")
         self.assertEqual(domain_directory(rules, "gauss_legendre", "triangle"),
                          rules/"literature"/"2d"/"gauss_legendre_1814"/"triangle")
         old = "rules/gauss_kronrod/interval/CA-C1-05-3-PI-GK.json"
