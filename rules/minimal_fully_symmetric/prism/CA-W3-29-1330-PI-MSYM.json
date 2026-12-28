@@ -8,7 +8,7 @@
  "family": "minimal_fully_symmetric",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Compact smooth orbit-mass fading from CA-W3-29-1333-PI-MPC, reoptimizing all invariant coordinates with fixed fading mass. Compact smooth orbit-mass fading from CA-W3-29-1374-PI-MPC, reoptimizing all invariant coordinates with fixed fading mass. Compact orthogonal D3h degree continuation from CA-W3-29-1430-PI-MPC with angular farthest and orbit removal; bounded positive orbit refits. Compact orthogonal D3h degree continuation from CA-W3-27-1080-PI-DW with angular farthest and orbit removal; bounded positive orbit refits. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
  "reproduce": {"script": "code/prism_compact_fade.py", "seed": 42, "command": "python code/prism_compact_extend.py --from-rule rules/diallo_worku_2026/prism/CA-W3-27-1080-PI-DW.json --family minimal_pointcount_for_degree_n_PI --degree 29 --target 1321 --max-target 1450 --seconds 153.0 --tries 3 --seed 42 --out results && python code/prism_compact_extend.py --from-rule results/CA-W3-29-1430-PI-MPC.json --family minimal_pointcount_for_degree_n_PI --degree 29 --target 1321 --max-target 1429 --seconds 360.0 --tries 24 --seed 42 --out results && python code/prism_compact_fade.py --from-rule results/CA-W3-29-1374-PI-MPC.json --degree 29 --seconds 115.0 --tries 8 --out results && python code/prism_compact_fade.py --from-rule results/CA-W3-29-1333-PI-MPC.json --degree 29 --seconds 65.0 --tries 8 --out results"},

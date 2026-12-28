@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-29-1330-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/prism/CA-W3-29-1330-PI-MPC.json",
+ "domain": "prism",
+ "degree": 29,
+ "points": 1330,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d17cb00ee5d6cde1",
+ "stored": {
+  "res_bound": 1.2103994408316656e-14,
+  "res_ok": true,
+  "margin_exact": 3.1509085000362045e-08,
+  "minw_exact": 1.7482112702386184e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 3.727127107195688e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 8.03,
+  "equations": 495,
+  "unknowns": 502,
+  "orbits": 141,
+  "quality_proved": "PI"
+ },
+ "seconds": 8.31,
+ "ok_stored": true,
+ "ok_exist": true
+}
