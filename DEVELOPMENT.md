@@ -422,6 +422,10 @@ python rules/boundary_collocated_recursive/search.py
   smaller batches down to a single pair. Equal-weight ball searches try
   nearby counts before random restarts. A converged fit with coincident
   nodes gets a small perturbation and a fresh fit with the same checks.
+- For odd degrees 9 through 21 the PI ball search first projects
+  repelling points from the unit 3-sphere into the ball. Antipodal
+  pairs cancel odd moments. After a successful fit the search removes
+  low-weight pairs and refits until no tested removal succeeds.
 - Small free fits start from neighboring files and seeded starts. The
   final search merges close pairs, tries low-mass and crowded nodes,
   refits and tests a second deletion if necessary. Structured solvers

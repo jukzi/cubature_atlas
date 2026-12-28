@@ -58,6 +58,17 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(search.estimate("equal_weights", "cube", 7, rows), 72)
         self.assertEqual(search.estimate("gauss_legendre", "square", 7, rows), 16)
 
+    def test_ball_repulsion_and_pair_fit(self):
+        import ball_central_search as ball
+        initial, _ = ball.s3_start(9, 1, steps=0)
+        spread, weights = ball.s3_start(9, 1, steps=20)
+        self.assertFalse(np.allclose(initial, spread))
+        self.assertAlmostEqual(weights.sum(), 0.5)
+        x, w = next(ball.adaptive_pairs(9, 60, 2, 42))
+        np.testing.assert_array_equal(x[:len(x)//2], -x[len(x)//2:])
+        self.assertGreater(w.min(), 0)
+        self.assertLess(search.atlas.moment_residual("ball", 9, x, w), 1e-12)
+
     def test_equal_weight_growth_uses_recent_like_parity(self):
         rows = [search.Entry(Path("sample"), n, count, "PI")
                 for n, count in [(9, 118), (10, 215), (11, 275)]]

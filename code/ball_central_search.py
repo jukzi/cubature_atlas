@@ -20,7 +20,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
-from scipy.integrate import lebedev_rule
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -169,6 +169,7 @@ def solve(sysm, X, w, iters=400, tol=1e-14, log=None):
 
 
 def start(deg, shells, product=False):
+    from scipy.integrate import lebedev_rule
     from scipy.special import roots_jacobi
     # Gauss-Jacobi in t = r^2 with weight t^(1/2): use r = (1-s)/2 with weight (1-s)^2 for simplicity
     s, ws = roots_jacobi(shells, 2, 0)
@@ -198,29 +199,24 @@ def start(deg, shells, product=False):
     return X, W
 
 
-def s3_start(deg, factor, steps=400):
+def s3_start(deg, factor, steps=400, seed=1):
     """uniform points on the upper half of S^3 (Riesz energy, images under x -> -x and w -> -w), projected into the ball"""
     Z = math.ceil(math.comb(deg + 3, 3) / 4)
     P = max(2, int(round(factor * Z / 2)))
-    rng = np.random.default_rng(1)
+    rng = np.random.default_rng(seed)
     Q = rng.normal(size=(P, 4))
     Q /= np.linalg.norm(Q, axis=1, keepdims=True)
-    signs = np.array([[a, b, c, d] for a in (1, -1) for b in (1, -1) for c in (1, -1) for d in (1, -1)])
-    signs = signs[[i for i in range(16) if True]]
     group = [np.array(g) for g in ([1, 1, 1, 1], [-1, -1, -1, 1], [1, 1, 1, -1], [-1, -1, -1, -1])]
     step = 0.05 / math.sqrt(P)
-    for it in range(steps):
+    for _ in range(steps):
         imgs = [Q * g for g in group]
         A = np.vstack(imgs)
-        grad = np.zeros_like(Q)
-        for gi, g in enumerate(group):
-            diff = Q[:, None, :] - A[None, :, :]
-            d2 = (diff ** 2).sum(-1)
-            idx = np.arange(P)
-            d2[idx, gi * P + idx] = np.inf if gi == 0 else d2[idx, gi * P + idx]
-            d2 = np.maximum(d2, 1e-12)
-            f = d2 ** (-2.5)
-            grad += (f[:, :, None] * diff).sum(1) * g
+        # Images already occur in A. Summing the same force again with
+        # all four signs would cancel every component.
+        diff = Q[:, None, :] - A[None, :, :]
+        d2 = np.maximum((diff ** 2).sum(-1), 1e-12)
+        np.fill_diagonal(d2, np.inf)
+        grad = np.einsum("ij,ijk->ik", d2 ** (-2.5), diff)
         grad -= (grad * Q).sum(1, keepdims=True) * Q
         gn = np.linalg.norm(grad, axis=1, keepdims=True)
         Q = Q + step * grad / (gn.mean() + 1e-30)
@@ -231,6 +227,103 @@ def s3_start(deg, factor, steps=400):
     w = np.sqrt(np.maximum(1 - (X ** 2).sum(1), 1e-3))
     w = w / (2 * w.sum())
     return X, w
+
+
+class ScaledSystem(System):
+    """Precondition the exact Legendre equations using uniform ball samples."""
+
+    def __init__(self, degree):
+        super().__init__(degree)
+        # Projecting a uniform point on S^4 onto three axes gives uniform
+        # volume on B^3. Only the preconditioner uses these samples.
+        rng = np.random.default_rng(42)
+        points = rng.normal(size=(5 * len(self.B), 5))
+        points /= np.linalg.norm(points, axis=1, keepdims=True)
+        a, b, c = [leg_eval(t, degree)[0] for t in points[:, :3].T]
+        values = a[self.ia] * b[self.ib] * c[self.ic]
+        gram = values @ values.T / len(points)
+        self.scale = np.linalg.inv(np.linalg.cholesky(gram))
+
+    def residual_jac(self, X, w, jac=True):
+        result = super().residual_jac(X, w, jac)
+        if jac:
+            return self.scale @ result[0], self.scale @ result[1]
+        return self.scale @ result
+
+
+def mapped_fit(system, points, weights, steps=220):
+    """Fit one representative per antipodal pair, with positive squared weights."""
+    from scipy.linalg import cho_factor, cho_solve
+
+    count = len(weights)
+    p = points / np.sqrt(np.maximum(1 - (points*points).sum(1, keepdims=True), 0.001))
+    v = np.sqrt(weights)
+    damping = 1e-4
+    for _ in range(steps):
+        # The map x = p / sqrt(1 + |p|^2) keeps iterates inside the ball.
+        scale = 1 / np.sqrt(1 + (p*p).sum(1))
+        x = p * scale[:, None]
+        r, jac = system.residual_jac(x, v*v)
+        cost = r @ r
+        if cost < 1e-28:
+            break
+        # Apply dx/dp = scale * (I - x x^T) to each node's three columns.
+        grad = jac[:, :3*count].reshape(len(r), 3, count)
+        grad -= np.einsum("mdn,nd->mn", grad, x)[:, None, :] * x.T
+        grad *= scale
+        jac[:, 3*count:] *= 2*v
+        normal = jac @ jac.T
+        while damping < 1e5:
+            factor = cho_factor(normal + damping*np.eye(len(r)))
+            step = -jac.T @ cho_solve(factor, r)
+            q = p + step[:3*count].reshape(3, count).T
+            u = v + step[3*count:]
+            z = q / np.sqrt(1 + (q*q).sum(1, keepdims=True))
+            trial = system.residual_jac(z, u*u, False)
+            if trial @ trial < cost:
+                p, v = q, u
+                damping = max(1e-15, damping/4)
+                break
+            damping *= 5
+        else:
+            break
+    return p / np.sqrt(1 + (p*p).sum(1, keepdims=True)), v*v
+
+
+def adaptive_pairs(degree, estimate, tries, seed):
+    """Grow until a fit succeeds. Refit after deleting low-mass pairs."""
+    from build_atlas import moment_residual
+    from scipy.spatial.distance import pdist
+
+    system = ScaledSystem(degree-1)
+    pairs = max(math.ceil(estimate/2), math.ceil(len(system.B)/4))
+    reference = math.ceil(math.comb(degree+3, 3)/4)
+
+    def attempt(x, w):
+        x, w = mapped_fit(system, x, w)
+        full = np.vstack([x, -x])
+        mass = np.tile(w, 2) * VOLUME
+        error = moment_residual("ball", degree, full, mass)
+        print(f"ball {degree} MPC {len(full)}: moment residual {error:.3e}", flush=True)
+        if error < 1e-12 and w.min() > 0 and pdist(full).min() > 1e-5:
+            return x, w
+
+    for trial in range(tries):
+        start = s3_start(degree, 2*pairs/reference, steps=160, seed=seed+trial)
+        best = attempt(*start)
+        if best:
+            break
+        pairs = math.ceil(pairs*1.05)
+    else:
+        return
+    while best:
+        x, w = best
+        yield np.vstack([x, -x]), np.tile(w, 2)*VOLUME
+        best = None
+        for index in np.argsort(w)[:tries]:
+            best = attempt(np.delete(x, index, 0), np.delete(w, index))
+            if best:
+                break
 
 
 def write_rule(path, X, w, deg):

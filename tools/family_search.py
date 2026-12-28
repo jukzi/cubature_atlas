@@ -242,6 +242,11 @@ class Search:
                 print((result.stderr or result.stdout)[-400:], file=sys.stderr)
         except subprocess.TimeoutExpired:
             print(f"{script} timed out", file=sys.stderr)
+        if script == "ball_central_search.py":
+            # The standalone solver saves compact [x,y,z,weight] rows.
+            for path in sorted(dest.glob(f"ball_{self.n}_*.json")):
+                rows = np.asarray(json.loads(path.read_text())["nodes"])
+                self.fitted(rows[:, :3], rows[:, 3], "S3 start and antipodal pair deletion.")
         if script == "disk_search.py":
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
@@ -319,6 +324,15 @@ class Search:
         near = sorted(self.rows, key=lambda r: (abs(r.degree-self.n), r.count))
         d = self.dom
         n = self.n
+        if d == "ball" and self.family == PI and n % 2 and 9 <= n <= 21:
+            from ball_central_search import adaptive_pairs
+            try:
+                for x, w in adaptive_pairs(n, self.start, self.args.tries, self.args.seed):
+                    self.fitted(x, w, "Projected S3 starts, scaled Legendre fit and antipodal pair deletion.")
+            except np.linalg.LinAlgError as error:
+                print(f"Ball pair fit lost numerical rank: {error}", file=sys.stderr)
+            if self.best:
+                return
         if d == "interval" and self.family == PI:
             x, w = np.polynomial.legendre.leggauss(self.start)
             self.fitted(x[:,None], w, "Gauss-Legendre, minimal by the polynomial dimension bound.")
@@ -418,7 +432,8 @@ class Search:
         elif d == "prism":
             self.run("prism_search.py", n, count, "--attempts", self.args.tries, "--reduce")
         elif d == "ball":
-            self.run("ball_central_search.py", "--degree", n, "--target", self.lower)
+            factor = count / ceil(size(d, n)/4)
+            self.run("ball_central_search.py", "--degree", n, "--target", self.lower, "--s3", factor)
         elif d == "sphere":
             self.run("sphere_free_search.py", "--degree", n, "--fibonacci", count, output="--rule-dir")
         elif d == "disk":
