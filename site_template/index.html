@@ -603,6 +603,8 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 #all-rules thead small{display:block;color:var(--muted);font:inherit;font-weight:400}
 #all-rules thead th{min-width:8rem;text-transform:none;letter-spacing:normal}
 #all-rules tr>:first-child{position:sticky;left:0;min-width:0;white-space:nowrap;font-weight:600;color:var(--ink);background:var(--soft)}
+/* A row heading is a numeric entry, not a small column label. */
+#all-rules tbody th[scope="row"]{font:inherit;font-weight:600;letter-spacing:normal}
 #all-rules .data-rule+.data-rule{margin-top:4px}
 [data-workspace]{padding-top:18px}
 .rule-workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}

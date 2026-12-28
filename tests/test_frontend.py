@@ -617,6 +617,14 @@ assert.deepStrictEqual(st.pair,['sym','lit']);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
+    def test_rule_index_degree_uses_data_cell_typography(self):
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            html = fh.read()
+        # Row headings keep their bold emphasis but inherit the same type size
+        # and line-height as the numeric data cells, not the column header font.
+        self.assertIn('#all-rules tbody th[scope="row"]{font:inherit;font-weight:600;letter-spacing:normal}', html)
+        self.assertIn("degreeHeading.scope='row'", html)
+
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_rounding_estimate_depends_only_on_the_node_count(self):
         script = """
