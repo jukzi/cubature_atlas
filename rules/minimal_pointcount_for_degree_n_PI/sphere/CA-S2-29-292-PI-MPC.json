@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Warm rule rules/lebedev_laikov_1999/sphere/CA-S2-29-302-PI-LEB.json; deleted 2 nodes 302→300; deleted 2 nodes 300→298; deleted 2 nodes 298→296; deleted 2 nodes 296→294; deleted 2 nodes 294→292; analytical harmonic derivatives, column-scaled damped Newton, positive logarithmic weights; validated incumbent, with node/pair deletion tried separately. Original warm-start method: Nodes and weights from scipy.integrate.lebedev_rule (SciPy 1.18.1) as returned, unchanged; imported by code/import_sphere_literature.py.",
  "reproduce": {"script": "code/sphere_grid_search.py", "seed": 42, "command": "python code/sphere_grid_search.py --degree 29 --family minimal_pointcount_for_degree_n_PI --mode central --grid auto --points 300 --seed 42 --tries 12 --seconds 240.0 --out DIR --from-rule rules/lebedev_laikov_1999/sphere/CA-S2-29-302-PI-LEB.json"},
