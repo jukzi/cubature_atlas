@@ -29,7 +29,7 @@ def lm_pairs(n, central):
 
 
 def angles(X):
-    return np.arccos(np.clip(X[:, 2], -1, 1)), np.arctan2(X[:, 1], X[:, 0])
+    return np.arctan2(np.hypot(X[:, 0], X[:, 1]), X[:, 2]), np.arctan2(X[:, 1], X[:, 0])
 
 
 class Rule:
