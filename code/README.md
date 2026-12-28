@@ -176,7 +176,9 @@ reproduction metadata. These are numerical searches, not changes to proof criter
   Full symmetry is maintained during orbit reductions. In Best PI, explicitly
   selecting a Lambert lattice permits independent antipodal pair fitting (with
   deterministic small initial jitter) when the dense system fits the memory
-  budget; this can reduce points further without enforcing full symmetry.
+  budget; this can reduce points further without enforcing full symmetry. At
+  degree 13 and above the pair solver uses an orthonormal solid-harmonic/Jacobi
+  basis to avoid ill-conditioned sampled Legendre Gram factorizations.
 
 For example, to explicitly try a body-centred cubic start:
 

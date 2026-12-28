@@ -80,6 +80,20 @@ class ImprovedSolverTests(unittest.TestCase):
         self.assertEqual(len(np.unique(full,axis=0)),len(full))
         self.assertEqual(bp.atlas.rule_symmetry_key(dict(domain="ball",nodes=full,weights=np.tile(W,2))),"central")
 
+    def test_ball_central_harmonic_derivatives(self):
+        X, W, _ = bp.pair_start(9, "fcc", 57, 42)
+        system = bp.CentralHarmonicSystem(8)
+        f, J = system.residual_jac(X,W)
+        m = len(W)
+        self.assertEqual(len(f), sum((l+1)*(l+2)//2 for l in range(0,9,2)))
+        v = np.r_[X.T.ravel(),W]
+        for j in [0,m+2,2*m+2,3*m+5]:
+            e = np.zeros_like(v)
+            e[j] = 1e-7
+            def values(z):
+                return system.residual_jac(z[:3*m].reshape(3,-1).T,z[3*m:],False)
+            np.testing.assert_allclose(J[:,j],(values(v+e)-values(v-e))/(2e-7),atol=2e-8,rtol=2e-5)
+
     def test_ball_harmonic_jacobian(self):
         s=bh.HarmonicSystem(9)
         orbits=[bs.Orbit('center',[],.01),bs.Orbit('axis',[.5],.05),bs.Orbit('aaa',[.3],.02),bs.Orbit('abz',[.5,.2],.01),bs.Orbit('aab',[.4,.15],.01),bs.Orbit('abc',[.6,.3,.2],.01)]

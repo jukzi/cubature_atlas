@@ -7,9 +7,57 @@ import time
 
 import numpy as np
 from scipy.spatial import cKDTree
+from scipy.spatial.transform import Rotation
+from scipy.special import eval_jacobi, sph_harm_y
 
 from ball_harmonic_search import lambert_grid, bs, atlas, V, write_rule
 from ball_central_search import ScaledSystem, mapped_fit
+
+
+class CentralHarmonicSystem:
+    """Orthonormal real solid harmonics times radial Jacobi polynomials."""
+    def __init__(self, degree):
+        self.degree = degree
+        self.K = sum((2*l+1)*((degree-l)//2+1) for l in range(0,degree+1,2))
+        self.rotation = Rotation.from_rotvec([.037,.053,.019])
+
+    def residual_jac(self, X, w, jac=True):
+        Q = self.rotation.apply(X)
+        r = np.linalg.norm(Q,axis=1)
+        xy = np.hypot(Q[:,0],Q[:,1])
+        theta = np.arctan2(xy,Q[:,2])
+        phi = np.arctan2(Q[:,1],Q[:,0])
+        F, G = [], []
+        direction = np.divide(Q,r[:,None],out=np.zeros_like(Q),where=r[:,None]>0)
+        gt, gp = np.zeros_like(Q), np.zeros_like(Q)
+        ok = (r>0)&(xy>1e-14)
+        a,b = theta[ok],phi[ok]
+        gt[ok] = np.c_[np.cos(a)*np.cos(b),np.cos(a)*np.sin(b),-np.sin(a)]/r[ok,None]
+        gp[ok] = np.c_[-Q[ok,1],Q[ok,0],np.zeros(ok.sum())]/xy[ok,None]**2
+        for l in range(0,self.degree+1,2):
+            Y,D = sph_harm_y(l,np.arange(l+1)[:,None],theta[None,:],phi[None,:],diff_n=1)
+            scale = np.sqrt(4*np.pi)*np.r_[1.,np.full(l,np.sqrt(2.))]
+            A = np.concatenate([(Y*scale[:,None]).real,(Y[1:]*scale[1:,None]).imag])
+            DY = np.concatenate([(D*scale[:,None,None]).real,(D[1:]*scale[1:,None,None]).imag])
+            DA = DY[:,:,0,None]*gt + DY[:,:,1,None]*gp
+            rl = r**l
+            for k in range((self.degree-l)//2+1):
+                v = eval_jacobi(k,0,l+.5,2*r*r-1)
+                c = np.sqrt((4*k+2*l+3)/3)
+                radial = c*rl*v
+                dr = np.zeros_like(r) if l==0 else l*r**(l-1)*v
+                if k:
+                    dr += 2*r*rl*(k+l+1.5)*eval_jacobi(k-1,1,l+1.5,2*r*r-1)
+                F.append(A*radial)
+                G.append(DA*radial[None,:,None]+A[:,:,None]*(c*dr)[None,:,None]*direction)
+        F, G = np.concatenate(F), np.concatenate(G)
+        residual = F@(2*w)
+        residual[0] -= 1
+        if not jac:
+            return residual
+        G = G @ self.rotation.as_matrix()
+        J = np.hstack([G[:,:,i]*(2*w) for i in range(3)]+[2*F])
+        return residual,J
 
 
 def pair_start(degree, kind, target, seed):
@@ -35,12 +83,21 @@ def main():
     ap.add_argument('--tries', type=int, default=3)
     ap.add_argument('--seconds', type=float, default=60)
     ap.add_argument('--seed', type=int, default=42)
+    ap.add_argument('--basis',choices=('auto','legendre','harmonic'),default='auto')
     a = ap.parse_args()
     n = a.degree
     K = sum((l+1)*(l+2)//2 for l in range(0,n+1,2))
     if n < 1 or a.points < 2 or a.tries < 1 or a.seconds <= 0 or K*K+2*K*a.points > 5_000_000:
         ap.error('invalid arguments or dense budget exceeded')
-    system = ScaledSystem(n if n%2==0 else n-1)
+    degree = n if n%2==0 else n-1
+    basis = "harmonic" if a.basis == "harmonic" or (a.basis == "auto" and n >= 13) else "legendre"
+    if basis == "legendre":
+        try:
+            system = ScaledSystem(degree)
+        except np.linalg.LinAlgError:
+            basis = "harmonic"
+    if basis == "harmonic":
+        system = CentralHarmonicSystem(degree)
     end = time.monotonic() + a.seconds
     a.out.mkdir(parents=True,exist_ok=True)
     def fit(X,W):
@@ -71,8 +128,8 @@ def main():
         if initial is None:
             initial=N
         rid=f'CA-B3-{n:02d}-{N}-PI-MPC'
-        command=shlex.join(['python','code/ball_lambert_pair_search.py','--degree',str(n),'--points',str(a.points),'--starter',a.starter,'--seed',str(a.seed),'--tries',str(a.tries),'--seconds',str(a.seconds),'--out','DIR'])
-        rule=dict(id=rid,domain='ball',family='minimal_pointcount_for_degree_n_PI',dimension=3,degree=n,points=N,quality='PI',symmetry=atlas.rule_symmetry_key(dict(domain='ball',nodes=P,weights=w)),origin='found',status='proposed',author='Cubature Atlas numerical search',method=method+f'; jittered independent antipodal pairs (not full orbits), positive interior scaled Legendre fit; pair deletion {initial}→{N}.',reproduce=dict(script='code/ball_lambert_pair_search.py',seed=a.seed,command=command),nodes=P.tolist(),weights=w.tolist())
+        command=shlex.join(['python','code/ball_lambert_pair_search.py','--degree',str(n),'--points',str(a.points),'--starter',a.starter,'--seed',str(a.seed),'--tries',str(a.tries),'--seconds',str(a.seconds),'--basis',basis,'--out','DIR'])
+        rule=dict(id=rid,domain='ball',family='minimal_pointcount_for_degree_n_PI',dimension=3,degree=n,points=N,quality='PI',symmetry=atlas.rule_symmetry_key(dict(domain='ball',nodes=P,weights=w)),origin='found',status='proposed',author='Cubature Atlas numerical search',method=method+f'; jittered independent antipodal pairs (not full orbits), positive interior {basis} fit; pair deletion {initial}→{N}.',reproduce=dict(script='code/ball_lambert_pair_search.py',seed=a.seed,command=command),nodes=P.tolist(),weights=w.tolist())
         write_rule(a.out/(rid+'.json'),rule)
         print('Accepted',rid,flush=True)
         best=None
