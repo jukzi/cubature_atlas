@@ -1,12 +1,12 @@
 # Closed Newton–Cotes rules
 
 The interval family uses the trapezoidal rule and the symmetric odd node counts
-from 3 to 201 on [-1, 1]. The degree is 1 for the trapezoidal rule and N for
+from 3 to 201 on [-1, 1], plus samples with 251, 383, 501, 751, 767 and 769 nodes. The degree is 1 for the trapezoidal rule and N for
 odd N. Weights can be negative starting at N = 9 (quality NI).
 
 Run `python tools/newton_cotes.py` with mpmath installed to generate one
 `interval/<id>.json` per rule. The generator integrates the Lagrange basis
-using fractions and records weights with 110 significant digits. Each file stores the decimal coordinates
+using fractions and records weights with at least 110 significant digits. The higher orders use extra digits to allow for cancellation of alternating weights. Each file stores the decimal coordinates
 and weights as JSON numbers in increasing coordinate order.
 
 Run `python tools/verify_rigorous.py --strict rules/newton_cotes/interval/*.json`

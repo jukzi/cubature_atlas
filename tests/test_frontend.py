@@ -14,6 +14,57 @@ import build_atlas
 
 
 class FrontendTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_interval_samples_and_chart_limits(self):
+        script = r"""
+const assert=require('assert');
+const html=require('fs').readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const st={dom:'interval',src:'lob',n:768,hide:{}};
+const DOM={interval:{maxn:769,cols:[],lab:{en:'Interval'},low:[],abz:Array(769).fill(1)},
+           triangle:{maxn:300}};
+const samples=[250,251,382,383,500,501,750,751,767,768];
+const degrees=[201,203,251,383,501,751,767,769];
+const FORMULA=['lob'], STORED={lob:{interval:degrees}};
+const FAMX=[{k:'f:equal_weights'},{k:'f:theoretical_weights'}];
+const isF=k=>!!k&&k.startsWith('f:'), famHas=()=>true, hasStored=()=>true;
+const formulaDeg=(k,n)=>n%2?n:n+1;
+const exactView=(k,d,n)=>degrees.includes(n)?{deg:n,n:123}:null;
+const famRule=exactView;
+const seriesOf=(d,k)=>k==='lob'?Array.from({length:769},(_,i)=>
+  degrees.includes(formulaDeg(k,i+1))?(formulaDeg(k,i+1)+3)/2:null):[];
+const LANG='en',t=String,escA=String,fmt=String,dec=String,rlink=String;
+const hpopClose=()=>{},hdr=()=>'',starCell=()=>'',cite=()=>'',trophyOf=()=>({});
+const rows=[], node=()=>({dataset:{},style:{},setAttribute(){},replaceChildren(){},
+  appendChild(row){rows.push(row)},clientWidth:800,clientHeight:400});
+const document={createElement:node,querySelectorAll:()=>[]}, $=node;
+eval(read('function MX(', 'var GROUPS='));
+eval(read('var intervalSamples=', 'function tableSelect('));
+table();
+assert.deepStrictEqual(rows.map(r=>+r.dataset.n),[201,...samples]);
+assert.ok(rows.at(-1).innerHTML.includes('degree 769'));
+assert.ok(rows.at(-1).innerHTML.includes('386'));
+assert.ok(rows.at(-1).innerHTML.includes('123'));
+assert.strictEqual(intervalSampleCell('f:equal_weights',250,0,null),'–');
+assert.strictEqual(EXMX('triangle'),300);
+const isEfficiencySimplex=()=>false,efficiencyKeys=()=>['lob'],allKeys=efficiencyKeys;
+const ownSeriesOf=()=>Array(200).fill(1).concat([9999]),efficiencyCounts=ownSeriesOf;
+const CEIL=Math.ceil,degStep=()=>20,chartPlot=()=>({}),SERSTY={lob:[1,'']},SERCOL={},NO_RULE={};
+let drawn=[],pts=0;
+function el(tag,attrs){drawn.push({tag,attrs});return node();}
+function symEl(){pts++;}
+eval(read('function renderNodeChart(', 'var overviewChartResize'));
+for(const eff of [true,false]){
+  drawn=[];
+  pts=0;
+  renderNodeChart(eff);
+  assert.strictEqual(pts,200);
+  assert.strictEqual(drawn.filter(o=>o.tag==='rect').length,200);
+  assert.ok(!drawn.some(o=>o.attrs.class==='sel'));
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_ball_angle_lambert_coordinates(self):
