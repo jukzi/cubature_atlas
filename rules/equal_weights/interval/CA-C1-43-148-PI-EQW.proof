@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-43-148-PI-EQW",
+ "file": "rules/equal_weights/interval/CA-C1-43-148-PI-EQW.json",
+ "domain": "interval",
+ "degree": 43,
+ "points": 148,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "48e3f7ed468ed833",
+ "stored": {
+  "res_bound": 1.550940290888503e-14,
+  "res_ok": true,
+  "margin_exact": 0.005303438639005,
+  "minw_exact": 0.013513513513513514,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.1651915039180633e-16,
+  "kratio": 0.6666666672120667,
+  "mode": "sym2",
+  "equations": 22,
+  "unknowns": 148,
+  "dist": 1.8449103418299697e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.13,
+ "ok_stored": true,
+ "ok_exist": true
+}

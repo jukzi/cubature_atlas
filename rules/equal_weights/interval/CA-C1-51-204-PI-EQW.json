@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Exact degree extension of CA-C1-50-204-PI-EQW: exact opposite node and equal weight pairing implies vanishing odd degree-51 moment. Fit odd midpoint grid, drop center, refit even Legendre moments with SLSQP maximizing separation.",
  "reproduce": {"script": "code/interval_equal_reduce.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/interval_equal_reduce.py --points 204 --degree 50 --out results && python tools/build_atlas.py --numerical-only"},
  "nodes": [
