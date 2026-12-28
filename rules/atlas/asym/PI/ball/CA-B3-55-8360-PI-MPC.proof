@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-55-8360-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/ball/CA-B3-55-8360-PI-MPC.json",
+ "domain": "ball",
+ "degree": 55,
+ "points": 8360,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2dd30e492668f338",
+ "stored": {
+  "res_bound": 8.812925442861549e-17,
+  "res_ok": true,
+  "margin_exact": 0.001630341914731659,
+  "minw_exact": 4.341702888474954e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 1.651831382033528e-12,
+  "r": 4.404880216152453e-12,
+  "equations": 785,
+  "unknowns": 874,
+  "free": 89,
+  "orbits": 266,
+  "contraction": 7.485841603915655e-06,
+  "ratio": 0.500006845432282,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 145.25,
+ "ok_stored": true,
+ "ok_exist": true
+}
