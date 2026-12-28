@@ -1,8 +1,11 @@
 """Plan missing degrees, search with atlas solvers and publish checked proposals."""
 import argparse
 from dataclasses import dataclass
+from fractions import Fraction
+from functools import lru_cache
+from itertools import product
 import json
-from math import ceil, comb, log
+from math import ceil, comb, factorial, log, prod
 import os
 from pathlib import Path
 import runpy
@@ -80,6 +83,105 @@ def size(dom, n):
     if dom == "sphere":
         return (n+1)**2
     return comb(n+atlas.DIM[dom], atlas.DIM[dom])
+
+
+
+def _exact_low_moment(dom, a):
+    """Unnormalized rational monomial moments for small rank certificates."""
+    if dom in ("square", "cube"):
+        return prod(Fraction(0 if k % 2 else 2, k+1) for k in a)
+    if dom in ("triangle", "tetra"):
+        return Fraction(prod(factorial(k) for k in a), factorial(sum(a)+len(a)))
+    raise ValueError(dom)
+
+
+def _eliminate(matrix, pivot_columns):
+    """Exact row elimination, returning rank and reduced matrix."""
+    a = [list(row) for row in matrix]
+    row = 0
+    for col in range(pivot_columns):
+        pivot = next((i for i in range(row, len(a)) if a[i][col]), None)
+        if pivot is None:
+            continue
+        a[row], a[pivot] = a[pivot], a[row]
+        v = a[row][col]
+        a[row] = [x/v for x in a[row]]
+        for i in range(len(a)):
+            if i != row and a[i][col]:
+                v = a[i][col]
+                a[i] = [x-v*y for x,y in zip(a[i], a[row])]
+        row += 1
+        if row == len(a):
+            break
+    return row, a
+
+
+@lru_cache(maxsize=None)
+def _commutator_bound(dom, n):
+    """Exact compressed multiplication (Möller-type) rank bound at n=3,5.
+
+    Let E evaluate the degree-s polynomials, W be nonzero signed weights,
+    and G=E.T W E the positive-definite exact moment Gram matrix. At odd
+    degree 2s+1 the compressed multiplication matrices A_i=G^-1 E.T W
+    diag(x_i) E are determined by exact moments. In node space the
+    diagonal coordinate operators commute. Their off-diagonal blocks
+    relative to the nondegenerate polynomial subspace and its
+    W-orthogonal complement (dimension N-m) show
+    rank([A_i,A_j]) <= 2(N-m). No positivity of individual weights or
+    containment of nodes is required.
+    """
+    s = n//2
+    d = atlas.DIM[dom]
+    idx = [a for a in product(range(s+1), repeat=d) if sum(a) <= s]
+    m = len(idx)
+    gram = [[_exact_low_moment(dom, tuple(x+y for x,y in zip(a,b))) for b in idx] for a in idx]
+    mats = []
+    for i in range(d):
+        h = [[_exact_low_moment(dom, tuple(x+y+(k==i) for k,(x,y) in enumerate(zip(a,b)))) for b in idx] for a in idx]
+        rank, reduced = _eliminate([a+b for a,b in zip(gram,h)], m)
+        if rank != m:
+            raise ArithmeticError("singular exact moment Gram matrix")
+        mats.append([row[m:] for row in reduced])
+    best = m
+    for i in range(d):
+        for j in range(i):
+            a,b = mats[i],mats[j]
+            c = [[sum(a[k][l]*b[l][h]-b[k][l]*a[l][h] for l in range(m))
+                  for h in range(m)] for k in range(m)]
+            rank,_ = _eliminate(c,m)
+            best=max(best,m+(rank+1)//2)
+    return best
+
+
+def admissible_lower_bound(family, dom, n, quality):
+    """Only proven necessary bounds, never a heuristic parameter count."""
+    rank = size(dom, n//2)
+    lower = rank + int(quality in ("NI", "NO"))
+    reasons = ["moment matrix rank" + (" + a negative node" if quality in ("NI", "NO") else "")]
+    def strengthen(value, reason):
+        nonlocal lower
+        if value > lower:
+            lower = value
+            reasons.append(reason)
+    if n == 1 and quality == "PO":
+        # A single node exact for constants and linears is the centroid.
+        strengthen(2, "one-node rule must be the interior centroid")
+    if n >= 3 and dom in ("square", "cube", "disk", "ball", "sphere"):
+        # In a centered centrally symmetric measure, all cubic moments
+        # vanish. Linear evaluation vectors span d dimensions (covariance
+        # is nonsingular). Quadratic evaluation vectors span >=d because
+        # d independent node vectors have independent rank-one outer
+        # products. The subspaces are W-orthogonal by cubic exactness;
+        # invertible diagonal W implies their dimensions sum to <=N.
+        strengthen(2*atlas.DIM[dom], "orthogonal linear/quadratic evaluation ranks")
+    if n in (3,5) and dom in ("triangle", "square", "tetra", "cube"):
+        strengthen(_commutator_bound(dom,n), "exact multiplication commutator rank")
+    if dom == "sphere" and family in SYMMETRIC:
+        # A nonzero vector has at least six images under the full signed
+        # permutation group; the only smaller orbit, the origin, is not
+        # on the sphere.
+        strengthen(6, "minimum full-symmetry sphere orbit")
+    return lower, "; ".join(reasons)
 
 
 def estimate(family, dom, n, rows):
@@ -168,14 +270,17 @@ class Search:
         self.check = runpy.run_path(str(folder/"check.py"))["check"]
         self.rows = catalog(folder, domain)
         self.start = estimate(self.family, domain, degree, self.rows)
-        self.lower = size(domain, degree//2)
-        self.upper = self.start + options.tries
         self.quality = self.meta.get("quality") or "PI"
-        if self.quality in ("NI", "NO"):
-            # Exactness through n makes the degree-floor(n/2) moment Gram
-            # matrix positive definite. The positive nodes alone must span
-            # all its rows; at least one additional node must be negative.
-            self.lower += 1
+        self.lower, self.lower_reason = admissible_lower_bound(self.family, domain, degree, self.quality)
+        self.start = max(self.start, self.lower)
+        self.upper = self.start + options.tries
+        self.dominance_cap = None
+        self.dominance_source = None
+        if domain == "sphere" and self.family in SYMMETRIC:
+            self.dominance_source = self.proven_symmetric_dominator()
+            if self.dominance_source is not None:
+                self.dominance_cap = self.dominance_source.count - 1
+                self.upper = min(self.upper, self.dominance_cap)
         if self.quality != "PI":
             # Never emit a dominated exterior or signed proposal.
             classes = ("PI", "PO") if self.quality == "NO" else ("PI",)
@@ -184,10 +289,33 @@ class Search:
                 if m and m[4] in classes:
                     self.upper = min(self.upper, int(m[3])-1)
         self.start = max(self.lower, min(self.start, self.upper)) if self.upper >= self.lower else self.start
+        self.skip_reason = None
+        if self.upper < self.lower:
+            self.skip_reason = (f"No admissible count within the point-saving limit: at least {self.lower} nodes "
+                                f"required ({self.lower_reason}); allowed maximum {self.upper}.")
+            if self.dominance_source is not None:
+                self.skip_reason += f" A proven higher-degree rule {self.dominance_source.path.name} already covers this degree."
         self.best = None
         self.count = None
         self.boundary_cap = None
         self.calls = 0
+
+    def proven_symmetric_dominator(self):
+        """A proved same-family higher-degree sphere rule is a strict cap.
+
+        Do not trust filenames, stale proofs or proposed/unproved rules.
+        """
+        from prepare_pr_rules import is_proven_and_ready
+        for row in sorted(self.rows, key=lambda r: (r.count, -r.degree)):
+            if row.degree <= self.n or row.quality != "PI" or not is_proven_and_ready(row.path):
+                continue
+            source = load_rule(row.path)
+            if (source.get("id"), source.get("family"), source.get("domain"),
+                    source.get("degree"), source.get("quality"), source.get("points"),
+                    source.get("symmetry")) == (
+                    row.path.stem, self.family, self.dom, row.degree, "PI", row.count, "full"):
+                return row
+        return None
 
     def consider(self, path):
         """Check the serialized candidate before it can become the incumbent."""
@@ -198,6 +326,8 @@ class Search:
         if self.count is not None and count >= self.count:
             return
         if self.quality != "PI" and count > self.upper:
+            return
+        if self.dominance_cap is not None and count > self.dominance_cap:
             return
         if self.boundary_cap is not None and count > self.boundary_cap:
             return
@@ -650,13 +780,12 @@ class Search:
         return None
 
     def solve(self):
-        if self.upper < self.lower:
-            if self.quality in ("NI", "NO"):
-                print(f"No admissible count within the point-saving limit: at least {self.lower-1} positive nodes "
-                      f"(moment matrix rank) plus one negative node required; allowed maximum {self.upper}.")
-            else:
-                print("No admissible count within the point-saving limit.")
-        elif self.family in FIXED:
+        if self.skip_reason is not None:
+            print(self.skip_reason)
+            return None
+        if self.dominance_source is not None:
+            print(f"A proven higher-degree sphere rule sets a point-saving cap of {self.dominance_cap} nodes.")
+        if self.family in FIXED:
             self.formula()
         elif self.family in BOUNDARY:
             mode = "recursive" if self.family == BOUNDARY[1] else "base"
@@ -665,7 +794,9 @@ class Search:
                 if self.boundary_cap is not None:
                     print(f"A proven higher-degree SBR rule sets a point-saving cap of {self.boundary_cap} nodes.", flush=True)
                     if self.boundary_cap < self.lower:
-                        print("No admissible count within the point-saving limit.")
+                        self.skip_reason = (f"No admissible count within the point-saving limit: at least {self.lower} "
+                                            f"nodes required ({self.lower_reason}); allowed maximum {self.boundary_cap}.")
+                        print(self.skip_reason)
                         return None
                 self.recursive_boundary_incumbent()
             # A sibling is only an incumbent: still give smaller compact
@@ -699,7 +830,7 @@ class Search:
         else:
             self.free_search()
         if self.count == self.lower:
-            print("No further deletion possible by the moment matrix rank bound.")
+            print(f"No further deletion possible by the proven lower bound ({self.lower_reason}).")
         return self.best
 
 
@@ -775,11 +906,14 @@ def main(folder, argv=None):
                 job = Search(folder, domain, degree, options, Path(directory))
                 print(f"{folder.name}/{domain} degree={degree} estimate={job.start}", flush=True)
                 if options.dry_run:
+                    if job.skip_reason is not None:
+                        print(job.skip_reason, flush=True)
                     continue
                 path = job.solve()
                 if path is None:
-                    print("No valid candidate found.", file=sys.stderr)
-                    failed += 1
+                    if job.skip_reason is None:
+                        print("No valid candidate found.", file=sys.stderr)
+                        failed += 1
                 else:
                     print(publish(folder, domain, degree, path), flush=True)
         except (ValueError, ArithmeticError, OSError, ImportError, RuntimeError, np.linalg.LinAlgError) as error:

@@ -462,12 +462,68 @@ class SearchTests(unittest.TestCase):
                 for degree in (3, 5):
                     with self.subTest(quality=quality, domain=domain, degree=degree):
                         job = search.Search(folder, domain, degree, opts, self.root)
-                        self.assertEqual(job.lower, search.size(domain, degree//2) + (quality in ("NI", "NO")))
+                        self.assertEqual(job.lower, {3: 4, 5: 7}[degree])
                         if quality == "NO":
                             self.assertLess(job.upper, job.lower)
                             with patch.object(job, "free_search") as free:
                                 self.assertIsNone(job.solve())
                             free.assert_not_called()
+
+    def test_low_degree_exact_rank_bounds(self):
+        for quality in ("PI", "PO", "NI", "NO"):
+            for domain, degree, minimum in (
+                    ("square",3,4), ("square",5,7), ("cube",3,6),
+                    ("cube",5,12), ("triangle",3,4), ("triangle",5,7),
+                    ("tetra",3,5), ("tetra",5,12)):
+                with self.subTest(quality=quality, domain=domain, degree=degree):
+                    self.assertEqual(search.admissible_lower_bound("foo",domain,degree,quality)[0], minimum)
+        self.assertEqual(search.admissible_lower_bound("foo","pyramid",1,"PO")[0],2)
+        self.assertEqual(search.admissible_lower_bound("fully_symmetric","sphere",1,"PI")[0],6)
+        self.assertEqual(search.admissible_lower_bound("foo","square",4,"PO")[0],6)
+
+    def test_impossible_caps_skip_without_solver_failure(self):
+        opts = SimpleNamespace(tries=4, seed=42, timeout=30)
+        for q in ("NI","NO","PO"):
+            folder = self.family(search.PI[:-2]+q)
+            for dom, degree, cap in (("cube",3,5),("square",3,3),("square",5,6),("triangle",3,3)):
+                # Synthetic catalog cap deliberately independent of current main.
+                baseline=self.root/"baseline"/dom
+                baseline.mkdir(parents=True,exist_ok=True)
+                name=f"CA-{search.atlas.SYM[dom]}-{degree:02}-{cap+1}-PI-TEST.json"
+                (baseline/name).touch()
+                with patch.object(search,"RULES",self.root):
+                    job=search.Search(folder,dom,degree,opts,self.root)
+                    self.assertEqual(job.upper,cap)
+                    self.assertGreater(job.lower,cap)
+                    with patch.object(job,"free_search") as fit:
+                        self.assertIsNone(job.solve())
+                    fit.assert_not_called()
+                    with patch.object(search.Search,"free_search") as fit:
+                        self.assertEqual(search.main(folder,["--domain",dom,"--degree",str(degree)]),0)
+                    fit.assert_not_called()
+
+    def test_sphere_higher_proven_rule_is_dominance_cap(self):
+        folder=self.family("fully_symmetric")
+        target=folder/"sphere"
+        target.mkdir()
+        source=search.RULES/"fully_symmetric"/"sphere"/"CA-S2-03-6-PI-SYM.json"
+        shutil.copyfile(source,target/source.name)
+        shutil.copyfile(source.with_suffix(".proof"),(target/source.name).with_suffix(".proof"))
+        opts=SimpleNamespace(tries=1,seed=42,timeout=30)
+        job=search.Search(folder,"sphere",1,opts,self.root)
+        self.assertEqual(job.lower,6)
+        self.assertEqual(job.upper,5)
+        self.assertIsNotNone(job.skip_reason)
+        self.assertIn(source.name,job.skip_reason)
+        with patch.object(search.Search,"symmetric") as fit:
+            self.assertEqual(search.main(folder,["--domain","sphere","--degree","1"]),0)
+        fit.assert_not_called()
+        # A stale/missing proof cannot block search.
+        (target/source.name).with_suffix(".proof").unlink()
+        job=search.Search(folder,"sphere",1,opts,self.root)
+        self.assertIsNone(job.dominance_cap)
+        self.assertIsNone(job.skip_reason)
+        self.assertGreaterEqual(job.start,6)
 
     def test_sphere_fixed_weight_uses_eligible_sibling(self):
         folder = self.family("theoretical_weights")
