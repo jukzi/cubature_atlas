@@ -1,4 +1,4 @@
-# Minimal Point Count for Degree n — PI (`minimal_pointcount_for_degree_n_PI`)
+# Best PI Rules (Minimum Point Count for Degree n) (`minimal_pointcount_for_degree_n_PI`)
 
 | Property | Value |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## Goal
 
-This family stores the smallest-known positive-interior (`PI`) cubature rules produced by the Cubature Atlas searches across the following reference domains:
+This family stores the smallest eligible positive-interior (`PI`) cubature rules in the atlas, whether found by its own numerical searches or taken from the literature with the original author and source retained, across the following reference domains:
 
 - `interval` (`C1`): `[-1, 1]` (volume `2`)
 - `triangle` (`T2`): `(0, 0), (1, 0), (0, 1)` (area `1/2`)
@@ -25,8 +25,8 @@ Every rule integrates all polynomials up to its stored `degree` with positive we
 ## Origin
 
 - **Interval (`interval/`)**: Gauss–Legendre rules, which are provably minimal in one dimension.
-- **Multidimensional domains (`triangle/`, `square/`, `tetra/`, `cube/`, `pyramid/`)**: Produced by the atlas's numerical search programs (plus a few low-degree rules matching exact/classical constructions), using deterministic equilibrium/lattice/shell starts, symmetric orbit searches, cannonball packings, geodesic-accelerated Levenberg–Marquardt optimization, variable projection, and node/orbit elimination.
-- Rules proposed via pull requests have the L2 norm of their weights minimized (`tools/minimize_l2.py`) and are rigorously certified with interval arithmetic (`tools/verify_rigorous.py --strict`) by CI (`.github/workflows/rigorous.yml`).
+- **Multidimensional domains (`triangle/`, `square/`, `tetra/`, `cube/`, `pyramid/`)**: Produced by the atlas's numerical search programs using deterministic equilibrium/lattice/shell starts, symmetric orbit searches, cannonball packings, geodesic-accelerated Levenberg–Marquardt optimization, variable projection, and node/orbit elimination. Eligible published rules, including exact/classical constructions, can also be taken unchanged with the original author and source retained.
+- Eligible search-generated rules proposed via pull requests have the L2 norm of their weights minimized (`tools/minimize_l2.py`) and are rigorously certified with interval arithmetic (`tools/verify_rigorous.py --strict`) by CI (`.github/workflows/rigorous.yml`).
 
 ## Generating and Reproducing Rules
 

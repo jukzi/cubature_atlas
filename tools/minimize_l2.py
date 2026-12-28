@@ -245,11 +245,21 @@ class Reduced:
             dims = [int((deg == k).sum()) for k in range(B.n + 1)]
             count = 2 * int(np.ceil(max(dims) / G)) + 32
             Y = probe_points(domain, count, d)
-            A = sum(B(f(Y)) for f, _ in group) / G
-            for k in range(B.n + 1):
-                cols = np.flatnonzero(deg == k)
+            # Measure cancellation relative to the unprojected basis. For a
+            # zero invariant block (e.g. odd degree with central inversion),
+            # the group average consists only of floating-point roundoff.
+            # A threshold relative to its largest singular value alone would
+            # then count that noise as independent moment equations.
+            columns = [np.flatnonzero(deg == k) for k in range(B.n + 1)]
+            A = B(group[0][0](Y))
+            scales = [np.linalg.norm(A[:, cols]) for cols in columns]
+            for f, _ in group[1:]:
+                A += B(f(Y))
+            A /= G
+            for k, (cols, scale) in enumerate(zip(columns, scales)):
                 _, s, Vt = np.linalg.svd(A[:, cols], full_matrices=False)
-                rank = int((s > 1e-9 * s[0]).sum())
+                noise_floor = 64 * G * np.finfo(A.dtype).eps * scale
+                rank = int((s > max(1e-9 * s[0], noise_floor)).sum())
                 if rank == len(s) and len(s) < len(cols):
                     raise RuntimeError("too few probe points for the invariant basis of degree %d" % k)
                 self.blocks.append((cols, Vt[:rank]))
@@ -383,7 +393,10 @@ def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, tim
     s0 = float(np.sum(W ** 2))
 
     def objective(Xq, vq):
-        return float(np.sum(vq ** 4)) / s0 + lam * penalty(domain, Xq, tau)[0]
+        # Overflow in a rejected trial is not a finite objective value.
+        with np.errstate(over="ignore", invalid="ignore"):
+            value = float(np.sum(vq ** 4)) / s0 + lam * penalty(domain, Xq, tau)[0]
+        return value if np.isfinite(value) else np.inf
 
     t0 = time.time()
     f_start = objective(X, np.sqrt(W))
@@ -434,10 +447,11 @@ def minimise(domain, degree, X, W, inside, lam=0.05, tau=0.1, max_iter=1000, tim
                 with np.errstate(over="ignore", invalid="ignore"):
                     qq = correct(R, qq, lin)
                     Xq, vq, r_new = full_ok(R, qq)
-                if not np.isfinite(r_new):
-                    r_new = np.inf
+                if not np.isfinite(r_new) or r_new >= 1e-13:
+                    step *= 0.5
+                    continue
                 f_new = objective(Xq, vq)
-                ok = r_new < 1e-13 and f_new < fval and np.isfinite(f_new) and vq.min() > 0
+                ok = f_new < fval and np.isfinite(f_new) and vq.min() > 0
                 if ok and inside:
                     ok = inside_margin(domain, Xq) > 1e-12
                 if ok:

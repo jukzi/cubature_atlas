@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-751-750-PI-TW",
+ "file": "rules/theoretical_weights/interval/CA-C1-751-750-PI-TW.json",
+ "domain": "interval",
+ "degree": 751,
+ "points": 750,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "47ddac62ac12423a",
+ "stored": {
+  "res_bound": 4.145215638532303e-12,
+  "res_ok": true,
+  "margin_exact": 4.47755505e-07,
+  "minw_exact": 3.9667521416127155e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2528586433149022e-16,
+  "kratio": 0.6667132362339931,
+  "mode": "sym2",
+  "equations": 376,
+  "unknowns": 750,
+  "dist": 3.66201158954927e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 34.55,
+ "ok_stored": true,
+ "ok_exist": true
+}

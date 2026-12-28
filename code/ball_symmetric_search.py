@@ -17,6 +17,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,25 +99,39 @@ DABC = {
 }
 
 
+def _orbit_terms(abc, permutations, exponents, mult, sums, gradients):
+    """Evaluate every distinct permutation, differentiating powers safely at zero."""
+    powers = np.empty(3)
+    for perm in permutations:
+        for i in range(len(exponents)):
+            for c in range(3):
+                powers[c] = abc[perm[c]] ** (2.0 * exponents[i, c])
+            sums[i] += mult * (powers[0] * powers[1] * powers[2])
+            for c in range(3):
+                e = 2.0 * exponents[i, c]
+                if e > 0.0:
+                    others = powers[(c + 1) % 3] * powers[(c + 2) % 3]
+                    gradients[i, perm[c]] += mult * (e * abc[perm[c]] ** (e - 1.0) * others)
+
+
+_orbit_fast = compiled(_orbit_terms)
+
+
 def orbit_sums(orb_abc, kind, E):
     """For the invariant exponents E (K x 3): sum over the orbit of x^2i y^2j z^2k and its derivative with respect to (a, b, c)."""
-    size = TYPES[kind][2]
-    perms = sorted(set(itertools.permutations(orb_abc)))
-    perms = [q for q in perms]
-    nz = sum(1 for v in orb_abc if v != 0.0)
-    mult = 2 ** nz
-    Q = np.array(perms)                                         # distinct permutations
+    mult = 2 ** sum(v != 0.0 for v in orb_abc)
     K = len(E)
     S = np.zeros(K)
     dS = np.zeros((K, 3))
-    # derivative with respect to the abc entries: the permutation that places entry t at position c
-    perm_idx = sorted(set(itertools.permutations(range(3))), key=lambda t: t)
-    seen = set()
-    for pidx in perm_idx:
-        q = tuple(orb_abc[pidx[c]] for c in range(3))
-        if q in seen:
-            continue
-        seen.add(q)
+    # Repeated coordinates share a permutation. Retain the first derivative mapping.
+    unique = {}
+    for perm in itertools.permutations(range(3)):
+        q = tuple(orb_abc[c] for c in perm)
+        unique.setdefault(q, perm)
+    if _orbit_fast is not None and K >= 12 and E.shape == (K, 3):
+        _orbit_fast(np.asarray(orb_abc, dtype=float), np.array(list(unique.values())), E, mult, S, dS)
+        return S, dS
+    for q, pidx in unique.items():
         val = np.ones(K)
         pw = [np.power(q[c], 2.0 * E[:, c]) for c in range(3)]
         for c in range(3):
@@ -349,9 +364,17 @@ def targeted_start(n, ratio, offset=0, recipe="mixed"):
     return orbits
 
 
-def search_targeted(n, log=print, recipe="mixed"):
+def search_targeted(n, log=print, recipe="mixed", start_points=None):
     system = System(n)
-    for ratio in (1.0, 1.15, 1.3, 1.45, 1.6, 1.8, 2.0, 2.4):
+    ratios = (1.0, 1.15, 1.3, 1.45, 1.6, 1.8, 2.0, 2.4)
+    if start_points:
+        # Project the historical count onto realizable octahedral layouts.
+        def distance(ratio):
+            orbits = targeted_start(n, ratio, 0, recipe)
+            count = sum(TYPES[o.kind][2] for o in orbits)
+            return abs(count-start_points)
+        ratios = sorted(ratios, key=distance)
+    for ratio in ratios:
         for offset in range(0, 6):
             orbits = targeted_start(n, ratio, offset * 7, recipe)
             sol, res = solve(system, orbits, max_nfev=1500)
@@ -384,19 +407,123 @@ def polish(n, best, log=print):
     return best
 
 
+def _mapped_values(X,permutations,exponents,N,values):
+    powers=np.empty((3,N+1))
+    for j in range(len(X)):
+        for ax in range(3):
+            powers[ax,0]=1.
+            xx=X[j,ax]*X[j,ax]
+            for k in range(1,N+1):
+                powers[ax,k]=powers[ax,k-1]*xx
+        for i in range(len(exponents)):
+            a,b,c=exponents[i]
+            total=0.
+            for p in permutations:
+                total+=powers[p[0],a]*powers[p[1],b]*powers[p[2],c]
+            values[j,i]=total/len(permutations)
+
+
+_mapped_values_fast=compiled(_mapped_values)
+
+
+def mapped_values(X,permutations,exponents):
+    if _mapped_values_fast is not None:
+        values=np.empty((len(X),len(exponents)))
+        _mapped_values_fast(X,permutations,exponents,int(np.max(exponents)),values)
+        return values
+    squares=np.power(X[:,permutations],2)
+    return (squares[:,:,None,:]**exponents).prod(-1).mean(1)
+
+
+def mapped_orbits(system, orbits, max_nfev=100):
+    """Fit octahedral orbits using a radial map and squared weight parameters."""
+    exponents = system.E.astype(int)
+    permutations = np.array(list(itertools.permutations(range(3))))
+    # Average over all permutations. Even exponents already cancel signs.
+    def product_moment(a, b):
+        return np.mean([exact_moment(tuple(map(int, a+b[p]))) for p in permutations])
+
+    gram = np.array([[product_moment(a, b) for b in exponents] for a in exponents])
+    scale = np.linalg.inv(np.linalg.cholesky(gram))
+    sizes = np.array([TYPES[o.kind][2] for o in orbits])
+    count = int(sizes.sum())
+
+    def unpack(v):
+        result = []
+        for orbit, (w, p) in zip(orbits, system.unpack(orbits, v)):
+            point = orbit._abc(p)
+            params = p / np.sqrt(1 + point @ point)
+            result.append(Orbit(orbit.kind, params, w*w/count))
+        return result
+
+    def residual(v):
+        trial = unpack(v)
+        x = np.array([o._abc(o.params) for o in trial])
+        mass = np.array([o.weight for o in trial]) * sizes
+        values = mapped_values(x,permutations,exponents)
+        return scale @ (mass @ values - system.target)
+
+    initial = []
+    for orbit in orbits:
+        x = orbit._abc(orbit.params)
+        initial.append(np.sqrt(orbit.weight*count))
+        initial.extend(orbit.params/np.sqrt(max(1-x@x, 0.001)))
+    sol = least_squares(residual, initial, max_nfev=max_nfev, gtol=1e-14, ftol=1e-14, xtol=1e-14)
+    return unpack(sol.x)
+
+
+def mapped_search(n, start_points, recipe, log):
+    """Skip redundant starts, then remove complete orbits from a valid fit."""
+    from scipy.spatial.distance import pdist
+
+    system = System(n)
+
+    def try_fit(orbits):
+        if sum(1+len(o.params) for o in orbits) < len(system.E):
+            return None
+        fit = mapped_orbits(system, orbits)
+        x, w = expand(fit)
+        if valid(fit, x, w, n) and pdist(x).min() > 1e-7:
+            return fit
+
+    layouts = {}
+    for ratio in (1.15, 1.3, 1.45, 1.6, 1.8):
+        for offset in range(3):
+            start = targeted_start(n, ratio, 7*offset, recipe)
+            layouts.setdefault(tuple(pack(start)), start)
+    for start in sorted(layouts.values(), key=lambda o: abs(len(expand(o)[1])-start_points)):
+        best = try_fit(start)
+        if not best:
+            continue
+        while True:
+            log(f"Trying orbit removal from {len(expand(best)[1])} nodes")
+            order = sorted(range(len(best)), key=lambda i: best[i].weight*TYPES[best[i].kind][2])
+            for i in order:
+                smaller = try_fit(best[:i]+best[i+1:])
+                if smaller:
+                    best = smaller
+                    break
+            else:
+                return expand(best)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--degree", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--recipe", default="mixed", choices=sorted(RECIPES))
+    ap.add_argument("--start-points", type=int, help="preferred total size for targeted layouts")
     ap.add_argument("--targeted", action="store_true", help="start from an orbit count of about 1.0 to 2.4 times the number of invariant equations")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     log = lambda s: print(s, flush=True)
-    if a.targeted:
-        sol = search_targeted(a.degree, log, a.recipe)
+    got = None
+    if a.targeted and a.start_points and 12 <= a.degree <= 15:
+        got = mapped_search(a.degree, a.start_points, a.recipe, log)
+    if a.targeted and got is None:
+        sol = search_targeted(a.degree, log, a.recipe, a.start_points)
         got = expand(polish(a.degree, sol, log)) if sol else None
-    else:
+    elif not a.targeted:
         got = search(a.degree, log=log)
     if got is None:
         return
@@ -408,6 +535,8 @@ def main():
                 method=("Targeted start with about 1.0 to 2.4 times as many unknowns as invariant moment equations, then orbit removal; " if a.targeted else "Orbit removal from the Lebedev x Gauss-Jacobi product rule of the same or next degree, ") + "octahedral symmetry, Levenberg-Marquardt on the invariant moments (code/ball_symmetric_search.py).",
                 reproduce=dict(script="code/ball_symmetric_search.py", seed=None, command="python code/ball_symmetric_search.py --degree %d%s --out DIR" % (n, " --targeted" if a.targeted else "")),
                 nodes=X.tolist(), weights=W.tolist())
+    if a.targeted and a.start_points:
+        rule["reproduce"]["command"] += f" --start-points {a.start_points}"
     path = a.out / (rule["id"] + ".json")
     path.write_text(dumps_rule(rule), encoding="utf8")
     print(path, len(W), sym)

@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-07-52-PI-SH",
+ "file": "rules/shukla_2026/tesseract/CA-C4-07-52-PI-SH.json",
+ "domain": "tesseract",
+ "degree": 7,
+ "points": 52,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "91d1dd454e7da5d6",
+ "stored": {
+  "res_bound": 4e-17,
+  "res_ok": true,
+  "margin_exact": 0.0040523990594094,
+  "minw_exact": 0.05714050681573436,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 9.281156697404511e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 64,
+  "unknowns": 65,
+  "orbits": 13,
+  "dev": 9.281156697404511e-17,
+  "box": 8.25554658335461e-43,
+  "quality_proved": "PI"
+ },
+ "seconds": 26.98,
+ "ok_stored": true,
+ "ok_exist": true
+}

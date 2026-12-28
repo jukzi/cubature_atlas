@@ -21,6 +21,9 @@ import sys
 import time
 
 import numpy as np
+from tensor_moment_kernels import tensor_rows,tensor_rows_fast
+from simplex_fixed_kernels import tetra_raw as native_tetra_raw,tetra_raw_fast
+from atlas_kernels import legendre as legendre_tables
 from scipy.optimize import least_squares
 from scipy.stats import qmc
 
@@ -32,10 +35,7 @@ H = 1e-30
 
 def legendre_all(x, n):
     """Orthonormal (normalised measure) Legendre values sqrt(2a+1) P_a(x), a = 0..n; x may be complex."""
-    p = [np.ones_like(x), x]
-    for a in range(1, n):
-        p.append(((2 * a + 1) * x * p[a] - a * p[a - 1]) / (a + 1))
-    return [math.sqrt(2 * a + 1) * p[a] for a in range(n + 1)]
+    return list(legendre_tables(x, n, derivative=False, measure=1))
 
 
 def cube_exponents(n, even_only):
@@ -47,6 +47,8 @@ def cube_exponents(n, even_only):
 
 def cube_basis(X, n, ex):
     L = [legendre_all(X[:, d], n) for d in range(3)]
+    if tensor_rows_fast is not None:
+        return tensor_rows(np.asarray(L),ex)
     return np.array([L[0][a] * L[1][b] * L[2][c] for a, b, c in ex])  # (K, npts)
 
 
@@ -67,6 +69,9 @@ def jacobi_hom(i_alpha, u, v, nmax):
 
 def tetra_raw(X, n):
     """Unnormalised Dubiner functions (i, j, k), i+j+k <= n, at points X (complex allowed)."""
+    if tetra_raw_fast is not None and np.asarray(X).dtype.kind in "fc":
+        raw=native_tetra_raw(X,n)
+        return {key:row for key,row in zip(((i,j,k) for i in range(n+1) for j in range(n-i+1) for k in range(n-i-j+1)),raw)}
     x, y, z = X[:, 0], X[:, 1], X[:, 2]
     v1 = 1 - y - z
     u1 = 2 * x - v1

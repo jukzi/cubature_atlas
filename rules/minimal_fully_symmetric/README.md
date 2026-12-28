@@ -1,4 +1,4 @@
-# Minimal Fully Symmetric Rules (`minimal_fully_symmetric`)
+# Best Fully Symmetric Rules (`minimal_fully_symmetric`)
 
 | Property | Value |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## Goal
 
-This family stores positive-interior (`PI`) cubature rules with full domain symmetry (including reflections) obtained by removing full-symmetry orbits from rules in `rules/fully_symmetric/` (`SYM`) until no further orbit can be dropped while preserving polynomial exactness and `PI` quality.
+This family stores the smallest eligible positive-interior (`PI`) cubature rules with full domain symmetry (including reflections), whether found by direct numerical search, by removing full-symmetry orbits from `rules/fully_symmetric/` (`SYM`), or taken from the literature with the original author and source retained. These rules still have to preserve polynomial exactness, `PI` quality, and the full symmetry group used by the atlas for the domain.
 
 As with `fully_symmetric`, `tools/build_atlas.py` verifies `"full"` symmetry directly from the weighted nodes and rejects `interval/` rules.
 
@@ -19,7 +19,7 @@ On the square pyramid, a full orbit contains one node on the central axis, four 
 
 ## Origin
 
-Rules are produced from `rules/fully_symmetric/` starting rules (and full-symmetry solves of `code/cubature_generic.py` and `code/moment_ladder.py`) using full-symmetry orbit elimination in `code/minimal_sym_elim.py`:
+Eligible literature rules retain their original author and source. For rules found by the atlas search, one method uses `rules/fully_symmetric/` starting rules (and full-symmetry solves of `code/cubature_generic.py` and `code/moment_ladder.py`) with full-symmetry orbit elimination in `code/minimal_sym_elim.py`:
 
 1. Decomposes the starting rule into full-symmetry orbits via `code/cubature_generic.py`.
 2. Ranks removable orbits using the scaled moment-Jacobian nullspace (scaling each weight-square-root column by `0.5 * v_i` so `-1` cancels the orbit weight to first order).
@@ -28,7 +28,7 @@ Rules are produced from `rules/fully_symmetric/` starting rules (and full-symmet
 
 ## Generating and Reproducing Rules
 
-Each rule stores its exact replay command and seed in the JSON `reproduce` field (chaining the starting rule's command when derived from an existing rule). Primary command in `code/minimal_sym_elim.py` (see [code/README.md](../../code/README.md)):
+Each rule found by the atlas stores its replay command and seed in the JSON `reproduce` field (chaining the starting rule's command when derived from an existing rule). Primary command in `code/minimal_sym_elim.py` (see [code/README.md](../../code/README.md)):
 
 ```bash
 OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py <start_rule.json> --degree <D> --out <DIR> [--order efficiency|linear|size] [--seed 0] [--tries 12] [--batch 16] [--homotopy 6]

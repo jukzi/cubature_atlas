@@ -38,6 +38,7 @@ for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
 import numpy as np
+from atlas_kernels import compiled, legendre as legendre_tables
 from scipy.linalg import LinAlgError, cho_factor, cho_solve
 from scipy.spatial import cKDTree
 
@@ -52,6 +53,56 @@ FREE = {"C": (2,), "A": (0, 2), "D": (0, 2), "G": (0, 1, 2)}
 SIZE = {"C4v": dict(C=1, A=4, D=4, G=8), "C4": dict(C=1, G=4), "C2": dict(C=1, G=2)}
 FAMILY = {"C4v": ("minimal_fully_symmetric", "MSYM"), "C4": ("minimal_pointcount_for_degree_n_PI", "MPC"),
           "C2": ("minimal_pointcount_for_degree_n_PI", "MPC")}
+
+
+def _vertical_jacobi(z, n, R, D):
+    for m in range(0, n + 1, 2):
+        a = 2.0 * m + 2.0
+        for p in range(len(z)):
+            t = 2 * z[p] - 1
+            q = (1 - z[p]) ** m
+            dq = -m * (1 - z[p]) ** (m - 1) if m else 0.0
+            p0, d0 = 1.0, 0.0
+            R[m, 0, p], D[m, 0, p] = q, dq
+            if n - m < 1:
+                continue
+            p1, d1 = (a + 2) / 2 * t + a / 2, a + 2
+            R[m, 1, p], D[m, 1, p] = q * p1, dq * p1 + q * d1
+            for k in range(2, n - m + 1):
+                c = 2 * k + a
+                a1 = 2 * k * (k + a) * (c - 2)
+                a2 = (c - 1) * a * a
+                a3 = (c - 2) * (c - 1) * c
+                a4 = 2 * (k + a - 1) * (k - 1) * c
+                p0, p1, d0, d1 = (p1, ((a2 + a3 * t) * p1 - a4 * p0) / a1,
+                                  d1, ((a2 + a3 * t) * d1 + 2 * a3 * p1 - a4 * d0) / a1)
+                R[m, k, p] = q * p1
+                D[m, k, p] = dq * p1 + q * d1
+
+
+def _basis_products(Pu, Pv, Du, Dv, R, DR, I, J, K, norm, signs, swap, values, grads, grad):
+    for row in range(len(I)):
+        i, j, k = I[row], J[row], K[row]
+        for p in range(values.shape[1]):
+            r = R[i+j, k, p] * norm[row]
+            h = Pu[i, p] * Pv[j, p]
+            if swap:
+                h += signs[row] * Pu[j, p] * Pv[i, p]
+            values[row, p] = h * r
+            if not grad:
+                continue
+            hu = Du[i, p] * Pv[j, p]
+            hv = Pu[i, p] * Dv[j, p]
+            if swap:
+                hu += signs[row] * Du[j, p] * Pv[i, p]
+                hv += signs[row] * Pu[j, p] * Dv[i, p]
+            grads[0, row, p] = hu * r
+            grads[1, row, p] = hv * r
+            grads[2, row, p] = h * DR[i+j, k, p] * norm[row]
+
+
+_vertical_fast = compiled(_vertical_jacobi)
+_basis_products_fast = compiled(_basis_products)
 
 
 class Basis:
@@ -82,22 +133,16 @@ class Basis:
         self.rhs[first] = 4.0 / 3.0 * self.norm[first, 0] * (2 if self.swap else 1)
 
     def legendre(self, t):
-        P = np.zeros((self.n + 1, len(t)))
-        D = np.zeros_like(P)
-        P[0] = 1
-        if self.n:
-            P[1] = t
-            D[1] = 1
-        for k in range(1, self.n):
-            P[k + 1] = ((2 * k + 1) * t * P[k] - k * P[k - 1]) / (k + 1)
-            D[k + 1] = D[k - 1] + (2 * k + 1) * P[k]
-        return P, D
+        return legendre_tables(t, self.n, stable=True)
 
     def vertical(self, z):
         """R[m, k] = (1-z)^m P_k^(2m+2,0)(2z-1) and its derivative in z."""
         n = self.n
         R = np.zeros((n + 1, n + 1, len(z)))
         D = np.zeros_like(R)
+        if _vertical_fast is not None and len(z):
+            _vertical_fast(z, n, R, D)
+            return R, D
         t = 2 * z - 1
         for m in range(0, n + 1, 2):
             a = 2.0 * m + 2
@@ -125,6 +170,12 @@ class Basis:
         Pv, Dv = self.legendre(X[:, 1])
         R, DR = self.vertical(X[:, 2])
         i, j, k = self.i, self.j, self.k
+        if _basis_products_fast is not None and len(X):
+            values = np.empty((len(i), len(X)), dtype=float)
+            gradients = np.empty((3, len(i), len(X))) if grad else np.empty((0, 0, 0))
+            _basis_products_fast(Pu, Pv, Du, Dv, R, DR, i, j, k,
+                                 self.norm[:, 0], self.sign[:, 0], self.swap, values, gradients, grad)
+            return (values, tuple(gradients)) if grad else values
         r = R[i + j, k] * self.norm
         h = Pu[i] * Pv[j]
         if self.swap:

@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-59-613-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/disk/CA-B2-59-613-PI-MSYM.json",
+ "domain": "disk",
+ "degree": 59,
+ "points": 613,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fdcd19c83dab6acc",
+ "stored": {
+  "res_bound": 2.359881887869532e-12,
+  "res_ok": true,
+  "margin_exact": 9.023746506786612e-05,
+  "minw_exact": 0.00025655351158799134,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.079422436690836e-16,
+  "mode": "d2",
+  "equations": 465,
+  "unknowns": 469,
+  "dist": 2.5339345522139704e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.44,
+ "ok_stored": true,
+ "ok_exist": true
+}

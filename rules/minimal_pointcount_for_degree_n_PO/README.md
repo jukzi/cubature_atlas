@@ -1,4 +1,4 @@
-# Minimal Point Count for Degree n — PO (`minimal_pointcount_for_degree_n_PO`)
+# Best PO Rules (Minimum Point Count for Degree n) (`minimal_pointcount_for_degree_n_PO`)
 
 | Property | Value |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## Goal
 
-This family stores positive-weight cubature rules with at least one node genuinely outside the closed domain (`PO`) found by the Cubature Atlas numerical searches. Allowing nodes outside the domain can reduce the required point count below the best positive-interior (`PI`) rule (provided the integrand is defined at those exterior nodes).
+This family stores the smallest eligible positive-weight cubature rules with at least one node genuinely outside the closed domain (`PO`), whether found by the Cubature Atlas numerical searches or taken from the literature with the original author and source retained. Allowing nodes outside the domain can reduce the required point count below the best positive-interior (`PI`) rule (provided the integrand is defined at those exterior nodes).
 
 Only `PO` rules that use strictly fewer nodes than the corresponding `PI` rule are stored here. Because `tools/build_atlas.py` computes quality directly from the stored coordinates and weights, any rule whose nodes all lie in the closed domain (within the boundary tolerance `1e-12`) is classified as `PI` and belongs in `rules/minimal_pointcount_for_degree_n_PI/` instead.
 
@@ -19,7 +19,7 @@ On the square pyramid, the signed margin is `min(z, 1 − z − max(abs(x), abs(
 
 ## Origin
 
-All rules in this family come from the atlas's numerical searches, primarily:
+Rules can come from eligible publications with their original author and source retained, or from the atlas’s numerical searches, primarily:
 
 - Unconstrained or box-relaxed node elimination starting from `PI` rules (`code/po_elim.py`, `code/square_elim.py --po`).
 - Free-node solves and `PO` fallbacks of the generic solver (`code/cubature_generic.py`, stage B) and domain-specific search scripts (`code/shell_c3_search.py`, `code/shell_asym_search.py`, `code/triangle_orbit_swap.py`, `code/triangle_ring_start.py`, `code/triangle_ring_lattice_start.py`, `code/triangle_row_tensor_start.py`, `code/triangle_sphere_energy_start.py`, `code/square_soft_mode_search.py`).

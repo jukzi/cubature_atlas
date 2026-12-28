@@ -4,16 +4,16 @@
   "role": "pi",
   "quality": "PI",
   "name": {
-    "en": "Minimal point count for degree n (PI)",
-    "de": "Minimale Knotenzahl für Grad n (PI)"
+    "en": "Best PI rules (minimum point count by degree)",
+    "de": "Beste PI-Regeln (minimale Knotenzahl je Grad)"
   },
   "short": {
-    "en": "Numerical search PI",
-    "de": "Numerische Suche PI"
+    "en": "Best PI",
+    "de": "Beste PI"
   },
   "description": {
-    "en": "Smallest rules found by the numerical search of this atlas: positive weights, all nodes in the closed domain (PI). One rule per domain and degree; every rule is proven with interval arithmetic (an exact rule with this quality exists within about 1e-10 of the stored numbers, see the documentation). On the interval these are the Gauss–Legendre rules, which are optimal.",
-    "de": "Kleinste Regeln aus der numerischen Suche dieses Atlas: positive Gewichte, alle Knoten im abgeschlossenen Gebiet (PI). Eine Regel je Gebiet und Grad; jede Regel ist mit Intervallarithmetik bewiesen (eine exakte Regel mit dieser Qualität liegt im Abstand von etwa 1e-10 der gespeicherten Zahlen, siehe Dokumentation). Im Intervall sind es die Gauß-Legendre-Regeln, die optimal sind."
+    "en": "Smallest eligible rules stored in this atlas, whether found by its own numerical search or taken from the literature with the original source retained: positive weights, all nodes in the closed domain (PI). One rule per domain and degree; every rule is proven with interval arithmetic (an exact rule with this quality exists within about 1e-10 of the stored numbers, see the documentation). On the interval these are the Gauss–Legendre rules, which are optimal.",
+    "de": "Kleinste im Atlas gespeicherte geeignete Regeln, aus eigener numerischer Suche oder unter Beibehaltung der Originalquelle aus der Literatur übernommen: positive Gewichte, alle Knoten im abgeschlossenen Gebiet (PI). Eine Regel je Gebiet und Grad; jede Regel ist mit Intervallarithmetik bewiesen (eine exakte Regel mit dieser Qualität liegt im Abstand von etwa 1e-10 der gespeicherten Zahlen, siehe Dokumentation). Im Intervall sind es die Gauß-Legendre-Regeln, die optimal sind."
   },
   "references": [],
   "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz"

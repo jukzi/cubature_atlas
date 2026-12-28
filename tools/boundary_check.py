@@ -1,4 +1,4 @@
-"""Criteria of the families boundary_collocated and boundary_collocated_recursive, checked from the stored rule (numpy only).
+"""Criteria of the families boundary_collocated and boundary_collocated_recursive, checked from the stored rule (NumPy with optional Numba).
 
 A rule is boundary collocated when
   1. it has the full symmetry of its domain,
@@ -10,6 +10,8 @@ Recursive: in addition every facet rule of dimension >= 2 is itself boundary col
 rules of the required degree); the check uses the same facet tests one dimension lower.
 """
 import itertools
+import os
+from functools import lru_cache
 import numpy as np
 
 TOL = 1e-12          # same as INSIDE_TOL in build_atlas.py
@@ -30,7 +32,7 @@ def edge_degree(n):
 
 
 def nnls(A, b, maxiter=None):
-    """Lawson-Hanson active-set solver for min |A x - b| subject to x >= 0 (numpy only)."""
+    """Lawson-Hanson active-set solver for min |A x - b| subject to x >= 0 (NumPy with optional Numba)."""
     m, k = A.shape
     x = np.zeros(k)
     passive = np.zeros(k, bool)
@@ -78,6 +80,44 @@ def _legendre(i, t):
     return np.polynomial.legendre.legval(t, [0] * i + [1])
 
 
+def _facet_rows(deg, linear, z, rows, columns):
+    """Generate each Jacobi row once, in the same (i,j) order as the facet moments."""
+    start = 0
+    for i in range(deg + 1):
+        a = 2 * i + 1
+        rows[start] = 1.0
+        if i < deg:
+            rows[start + 1] = 0.5 * ((a + 2) * z + a)
+        for j in range(2, deg - i + 1):
+            c = 2 * j + a
+            a1 = 2 * j * (j + a) * (c - 2)
+            a2 = (c - 1) * a * a
+            a3 = (c - 2) * (c - 1) * c
+            a4 = 2 * (j + a - 1) * (j - 1) * c
+            for t in columns:
+                rows[start + j, t] = ((a2 + a3 * z[t]) * rows[start + j - 1, t]
+                                      - a4 * rows[start + j - 2, t]) / a1
+        # Multiply only after the recurrence to preserve rounding near vertices.
+        for j in range(deg - i + 1):
+            for t in columns:
+                rows[start + j, t] *= linear[i, t]
+        start += deg - i + 1
+
+
+@lru_cache(maxsize=1)
+def _facet_kernel():
+    """Load Numba only for substantial triangle faces."""
+    if os.environ.get("CUBATURE_NO_NUMBA", "") not in ("", "0"):
+        return None
+    try:
+        from numba import config, njit
+    except ImportError:
+        return None
+    if config.DISABLE_JIT:
+        return None
+    return njit(cache=True)(_facet_rows)
+
+
 def _basis(kind, k, deg, P):
     """Rows: orthogonal polynomials of degree <= deg at the points P (len x k); kind box on [-1,1]^k, simplex on the unit simplex."""
     rows = []
@@ -94,9 +134,14 @@ def _basis(kind, k, deg, P):
         a, b = P[:, 0], P[:, 1]
         den = 1 - b
         u = np.where(den > 1e-14, 2 * a / np.where(den > 1e-14, den, 1) - 1, 0.0)
-        for i in range(deg + 1):
-            for j in range(deg + 1 - i):
-                rows.append(_legendre(i, u) * den ** i * _jacobi(j, 2 * i + 1, 2 * b - 1))
+        factors = np.array([_legendre(i, u) * den ** i for i in range(deg + 1)])
+        table = np.empty(((deg + 1) * (deg + 2) // 2, len(P)))
+        kernel = _facet_kernel() if table.size >= 32768 and P.dtype == np.float64 else None
+        if kernel is None:
+            _facet_rows(deg, factors, 2 * b - 1, table, (slice(None),))
+        else:
+            kernel(deg, factors, 2 * b - 1, table, np.arange(len(P)))
+        return table
     return np.array(rows)
 
 

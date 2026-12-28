@@ -6,6 +6,7 @@ proposals, so symmetry and quality must be derived from the numbers.
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import sys
 
@@ -55,6 +56,8 @@ def _legendre_error(x, w, degree):
 
 
 try:
+    if os.environ.get("CUBATURE_NO_NUMBA", "") not in ("", "0"):
+        raise ImportError("Numba disabled")
     from numba import njit
 except ImportError:
     distinct = _distinct
@@ -68,6 +71,11 @@ else:
 def full(rule):
     """Require every domain symmetry to preserve both nodes and weights."""
     require(atlas.rule_symmetry_key(rule) == "full", "full symmetry required")
+
+def best_symmetric(rule):
+    """Best symmetric admits even dihedral disk rules; other domains keep full symmetry."""
+    message = "even dihedral symmetry D2 or stronger required" if rule["domain"] == "disk" else "full symmetry required"
+    require(atlas.best_symmetric_rule(rule), message)
 
 
 def equal(rule):

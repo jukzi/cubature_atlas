@@ -1,0 +1,3 @@
+# Ball cubature search notes
+
+- Degree 51: warm-started the proven 6292-point O_h rule; normalized C99 harmonic recurrence agrees with SciPy (basis ~2e-13, derivative ~4e-11; ~45–70x faster basis evaluation on this run). Direct deletions, a nearest-orbit merge and linear constraint continuation reached 6087 PI nodes. Reproduce with `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/ball_harmonic_warm_reduce.py --source rules/minimal_fully_symmetric/ball/CA-B3-51-6292-PI-MSYM.json --out results --target 6087`; later attempted orbit constraints at 6087 did not converge (best residual norm ~8.8e-4 during continuation). Rule PR #2248.

@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-13-96-PI-PHN",
+ "file": "rules/polyhedra_nonsymmetric/sphere/CA-S2-13-96-PI-PHN.json",
+ "domain": "sphere",
+ "degree": 13,
+ "points": 96,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ec7736305de3d491",
+ "stored": {
+  "res_bound": 2.9914496985660354e-13,
+  "res_ok": true,
+  "margin_exact": -1.136610140847314e-15,
+  "minw_exact": 0.1308996938995747,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.08165013375476e-12,
+  "mode": "sym12",
+  "equations": 17,
+  "unknowns": 24,
+  "dist": 2.336504976337481e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.26,
+ "ok_stored": true,
+ "ok_exist": true
+}

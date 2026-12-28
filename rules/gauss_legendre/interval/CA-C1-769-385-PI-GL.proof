@@ -1,0 +1,30 @@
+{
+ "id": "CA-C1-769-385-PI-GL",
+ "file": "rules/gauss_legendre/interval/CA-C1-769-385-PI-GL.json",
+ "domain": "interval",
+ "degree": 769,
+ "points": 385,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "8a855b6efd8abbc5",
+ "stored": {
+  "res_bound": 6.342273748649187e-12,
+  "res_ok": true,
+  "margin_exact": 1.94574868342e-05,
+  "minw_exact": 4.993403268200133e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-product",
+  "dist": 9.221049417773492e-17,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.1,
+ "ok_stored": true,
+ "ok_exist": true
+}

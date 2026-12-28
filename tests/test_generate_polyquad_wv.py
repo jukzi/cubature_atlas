@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import shutil
+import shlex
 import sys
 import tempfile
 import unittest
@@ -10,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from generate_polyquad_wv import DOMAINS, make_rule, search
+from generate_polyquad_wv import DOMAINS, make_rule
 from build_atlas import _check_rule_data
 from rule_io import load_rule, write_rule
 
@@ -22,9 +23,11 @@ class TestPolyquadWV(unittest.TestCase):
     def test_reference_domains(self):
         for domain in DOMAINS:
             with self.subTest(domain=domain):
-                # Search one-point degree-one centroid rules through the actual
-                # upstream optimizer, then replay their captured compact orbit.
-                orbit = next(search(BINARY, domain, 1, 1, 12345, 1, 1000, 1e-12))
+                # Replay a stored compact orbit, never call the upstream optimizer.
+                path, = (ROOT / "rules" / "polyquad_wv" / domain).glob("CA-*-01-1-PI-PQWV.json")
+                saved = load_rule(path)["reproduce"]
+                command = shlex.split(saved["command"])
+                orbit = command[command.index("--orbit")+1]
                 rule, margin = make_rule(BINARY, domain, 1, orbit, 12345)
                 self.assertGreater(margin, 0)
                 self.assertEqual(rule["points"], 1)

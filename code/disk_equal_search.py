@@ -9,6 +9,7 @@ from scipy.optimize import least_squares
 from scipy.spatial.distance import pdist
 
 from disk_search import rows_of, radial
+from disk_moment_kernels import equal_rows,equal_rows_fast
 from rule_io import write_rule
 
 
@@ -19,6 +20,8 @@ def fit(n, k, count):
     mask = m[:, 0] > 0
 
     def residual(p, jac=False):
+        if equal_rows_fast is not None:
+            return equal_rows(rows,p,jac)
         r, theta = np.split(p, 2)
         e = np.exp(1j*m*theta)
         R, D = np.array([radial(a, b, r, True) for a, b in rows]).transpose(1, 0, 2)

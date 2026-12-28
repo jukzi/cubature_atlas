@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-53-7133-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/ball/CA-B3-53-7133-PI-MSYM.json",
+ "domain": "ball",
+ "degree": 53,
+ "points": 7133,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3857c6350a60e621",
+ "stored": {
+  "res_bound": 1.6778537581205332e-16,
+  "res_ok": true,
+  "margin_exact": 0.00010515957210854854,
+  "minw_exact": 1.8683865927035757e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 3.4209608281552697e-10,
+  "r": 7.127001698252403e-12,
+  "equations": 710,
+  "unknowns": 752,
+  "free": 42,
+  "orbits": 233,
+  "contraction": 3.781861937936159e-05,
+  "ratio": 0.5000378186193795,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 108.25,
+ "ok_stored": true,
+ "ok_exist": true
+}

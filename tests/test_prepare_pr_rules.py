@@ -218,11 +218,11 @@ class PreparePrRulesTests(unittest.TestCase):
     def test_check_pending_cli_reports_true_until_proof_exists(self):
         import io
         from contextlib import redirect_stdout
-        rule_path = Path(ROOT) / "rules" / "minimal_pointcount_for_degree_n_PI" / "interval" / "CA-C1-01-1-PI-MPC-z.json"
+        rule_path = Path(ROOT) / "rules" / "equal_weights" / "interval" / "CA-C1-01-1-PI-EQW-z.json"
         proof_path = rule_path.with_suffix(".proof")
         rule = {
-            "id": "CA-C1-01-1-PI-MPC-z",
-            "family": "minimal_pointcount_for_degree_n_PI",
+            "id": "CA-C1-01-1-PI-EQW-z",
+            "family": "equal_weights",
             "domain": "interval",
             "dimension": 1,
             "degree": 1,

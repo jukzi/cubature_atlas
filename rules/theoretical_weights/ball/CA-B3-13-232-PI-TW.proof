@@ -1,0 +1,39 @@
+{
+ "id": "CA-B3-13-232-PI-TW",
+ "file": "rules/theoretical_weights/ball/CA-B3-13-232-PI-TW.json",
+ "domain": "ball",
+ "degree": 13,
+ "points": 232,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "8f82eb16624800d3",
+ "stored": {
+  "res_bound": 7.49155423284956e-15,
+  "res_ok": true,
+  "margin_exact": 0.03433353709763631,
+  "minw_exact": 0.018055130193044788,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-equal",
+  "dist": 1.0097049162374377e-10,
+  "r": 1.1411363743662225e-18,
+  "equations": 559,
+  "unknowns": 696,
+  "free": 137,
+  "orbits": 232,
+  "contraction": 1.4070319404608612e-09,
+  "ratio": 0.5000000002077291,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "equal_weights_proved": true
+ },
+ "seconds": 2.38,
+ "ok_stored": true,
+ "ok_exist": true
+}

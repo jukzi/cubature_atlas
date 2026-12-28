@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-55-541-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/disk/CA-B2-55-541-PI-MSYM.json",
+ "domain": "disk",
+ "degree": 55,
+ "points": 541,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7201f073b4d8d641",
+ "stored": {
+  "res_bound": 1.9706227368158076e-12,
+  "res_ok": true,
+  "margin_exact": 0.0032870659521267998,
+  "minw_exact": 0.0006540156230911654,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.999347764253904e-16,
+  "mode": "d2",
+  "equations": 406,
+  "unknowns": 414,
+  "dist": 6.950507452888619e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.55,
+ "ok_stored": true,
+ "ok_exist": true
+}

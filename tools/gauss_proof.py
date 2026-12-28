@@ -4,7 +4,9 @@ The rules are products of three one-dimensional rules (Gauss-Jacobi with the wei
 mapped to the domain (code/gauss_rules.py).  Their exactness for the total degree 2m - 1 is a theorem; what the proof
 has to show is that the stored double precision numbers are the numbers of that exact rule up to a tiny distance.
 
-For every table a the m nodes are the zeros of the Jacobi polynomial P_m^(a,0).  The stored values give a bracket
+For interval orders above 126, python-flint encloses the Legendre roots and
+weights directly to retain precision in the derivative bound.
+For the remaining tables a the m nodes are the zeros of the Jacobi polynomial P_m^(a,0).  The stored values give a bracket
 [lo, hi] around each zero; the exact rational evaluation of the three-term recurrence shows a sign change of P_m^(a,0)
 in every bracket, so, since P_m has exactly m zeros, each bracket contains exactly one zero.  The weights of the
 Gauss-Jacobi rule are w = 2^(a+1) / ((1 - t^2) P'(t)^2) with P' = (m + a + 1) / 2 * P_{m-1}^(a+1,1); the derivative of
@@ -214,12 +216,51 @@ def exact_rule(dom, m, T):
     raise ValueError(dom)
 
 
+def _interval_sample_proof(n, Xq, Wq):
+    """Compare exact stored decimals directly with enclosed Legendre roots and weights.
+
+    Converting the root intervals to binary64 first would amplify rounding by
+    n(n+1)/2 in the derivative bound. Keep these differences in ball arithmetic.
+    """
+    from flint import arb, ctx, fmpq
+
+    def exact(q):
+        return arb(fmpq(q.numerator, q.denominator))
+
+    m = len(Wq)
+    with ctx.workprec(192):
+        total = arb(0)
+        distance = 0.0
+        previous = -1
+        for i, ((x,), w) in enumerate(zip(Xq, Wq)):
+            node, weight = arb.legendre_p_root(m, m - 1 - i, weight=True)
+            if not (previous < node < 1 and weight > 0 and abs(x) <= 1):
+                raise ValueError("Invalid interval node or Gauss-Legendre witness")
+            previous = node
+            dx = abs(exact(x) - node)
+            dw = abs(exact(w) - weight)
+            distance = max(distance, float(dx.upper()), float(dw.upper()))
+            # |P_k| <= 1 and |P'_k| <= n(n+1)/2 for every k <= n.
+            total += dw + abs(exact(w)) * dx * (n * (n + 1) // 2)
+        bound = math.nextafter(float((total / 2).upper()), math.inf)
+    minimum = min(Wq)
+    stored = dict(res_bound=bound, res_ok=bound <= RES_TOL, margin_exact=float(min(1-abs(x) for x, in Xq)),
+                  minw_exact=float(minimum), quality_exact="PI" if minimum > 0 else "NI")
+    exist = dict(proved=True, mode="gauss-product", dist=math.nextafter(distance, math.inf),
+                 pos=True, neg=False, inside=True, outside=False, quality_proved="PI")
+    return stored, exist
+
+
 def gauss_product_proof(dom, n, Xq, Wq):
     """(stored, exist) in the form of tools/verify_rigorous.py for a rule of the family gauss_legendre."""
     d = DIMS[dom]
     m = (n + 1) // 2
     if n != 2 * m - 1 or len(Wq) != m ** d:
         raise ValueError("not a Gauss product rule: degree %d with %d nodes" % (n, len(Wq)))
+    if dom == "interval" and m > 126:
+        if len(Xq) != m:
+            raise ValueError("Inconsistent Gauss-Legendre node count")
+        return _interval_sample_proof(n, Xq, Wq)
     X = [[float(v) for v in p] for p in Xq]
     G = guesses(dom, m, X)
     T = {a: table(m, a, G[a]) for a in G}

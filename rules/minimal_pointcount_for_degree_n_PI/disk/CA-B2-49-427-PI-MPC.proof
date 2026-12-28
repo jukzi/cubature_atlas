@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-49-427-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-49-427-PI-MPC.json",
+ "domain": "disk",
+ "degree": 49,
+ "points": 427,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4e10e024ef2dc11a",
+ "stored": {
+  "res_bound": 1.558302306066406e-12,
+  "res_ok": true,
+  "margin_exact": 7.181856187532532e-07,
+  "minw_exact": 0.00042340569824262465,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.588592076565403e-15,
+  "mode": "d2",
+  "equations": 325,
+  "unknowns": 328,
+  "dist": 2.3607513086150832e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.6,
+ "ok_stored": true,
+ "ok_exist": true
+}

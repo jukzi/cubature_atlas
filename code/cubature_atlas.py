@@ -6,6 +6,7 @@ Domains: interval [-1,1], square [-1,1]^2, cube [-1,1]^3,
 Needs only numpy and scipy."""
 import os
 import numpy as np
+from atlas_kernels import compiled, legendre as legendre_tables
 from itertools import product
 from scipy.optimize import least_squares
 
@@ -33,10 +34,7 @@ def cached_indices(name, n):
 
 
 def legendre(n, x):
-    P = [np.ones_like(x), x]
-    for i in range(1, n):
-        P.append(((2 * i + 1) * x * P[i] - i * P[i - 1]) / (i + 1))
-    return P[: n + 1]
+    return list(legendre_tables(x, n, derivative=False))
 
 
 def homLegendre(n, x, s):
@@ -57,14 +55,35 @@ def homJacobi(n, a, y, t):
     return R[: n + 1]
 
 
+def _box_products(tables, indices, out):
+    for p in range(out.shape[0]):
+        for k in range(out.shape[1]):
+            value = tables[0, indices[k, 0], p]
+            for c in range(1, indices.shape[1]):
+                value *= tables[c, indices[k, c], p]
+            out[p, k] = value
+
+
+_box_products_fast = compiled(_box_products)
+
+
 def raw(name, n, X):
     """Orthogonal polynomials (Legendre products, Dubiner basis), matrix (points x basis). X may be complex."""
     idx, T = cached_indices(name, n)
+    if (_NUMBA_PRODUCT is not None and name in ("triangle", "prism", "pyramid")
+            and X.ndim == 2 and X.shape[1] == DIM[name] and X.dtype in (np.float64, np.complex128)
+            and len(X) * len(idx) >= 1024):
+        out = np.empty((len(X), len(idx)), dtype=X.dtype)
+        _NUMBA_PRODUCT(n, X, T, out, name == "pyramid", bool(np.iscomplexobj(X)))
+        return out
     if name in BOX:
         # one array operation per axis instead of one np.prod call per basis function (the same products in the same order, much faster for large degrees);
         # the output (points x basis) is filled in blocks of columns, so that the temporaries stay small (the cube at degree 71 has 64,824 columns)
-        Ls = [np.stack(legendre(n, X[:, c])) for c in range(X.shape[1])]
+        Ls = [legendre_tables(X[:, c], n, derivative=False) for c in range(X.shape[1])]
         out = np.empty((X.shape[0], len(idx)), dtype=np.result_type(*Ls))
+        if _box_products_fast is not None and out.size >= 1024:
+            _box_products_fast(np.stack(Ls), T, out)
+            return out
         step = max(1, 4_000_000 // max(1, X.shape[0]))
         for a in range(0, len(idx), step):
             Tb = T[a:a + step]
@@ -124,7 +143,8 @@ def _tetra_raw_vectorized(n, x, y, z, idx):
         """homJacobi(n, a[m], yy, t) for every m at once: array (m, j, point); a is an integer column (n + 1, 1)."""
         R = np.empty((n + 1, n + 1, npts), dtype=np.result_type(yy, t))
         R[:, 0] = 1
-        R[:, 1] = (a + 2) * yy - t
+        if n:
+            R[:, 1] = (a + 2) * yy - t
         for m in range(1, n):
             an = 2 * (m + 1) * (m + a + 1) * (2 * m + a)
             R[:, m + 1] = ((2 * m + a + 1) * (((2 * m + a + 2) * (2 * m + a)) * (2 * yy - t) + a * a * t) * R[:, m]
@@ -143,9 +163,12 @@ def _tetra_raw_vectorized(n, x, y, z, idx):
 
 
 _NUMBA_TETRA = None
+_NUMBA_PRODUCT = None
 if os.environ.get("CUBATURE_NO_NUMBA", "") in ("", "0"):
     try:
         import numba as _numba
+        if _numba.config.DISABLE_JIT:
+            raise ImportError("Numba disabled")
 
         @_numba.njit(cache=True, inline="always")
         def _quot(v, d, cplx):
@@ -166,6 +189,50 @@ if os.environ.get("CUBATURE_NO_NUMBA", "") in ("", "0"):
                                     - 2 * (m + a) * m * (2 * m + a + 2) * t * t * row[m - 1]), an, cplx)
 
         @_numba.njit(cache=True)
+        def _legendre_row(row, n, x, scale, cplx):
+            """Homogeneous Legendre factors without division at collapsed vertices."""
+            row[0] = 1.0
+            if n:
+                row[1] = x
+            for i in range(1, n):
+                row[i + 1] = _quot((2 * i + 1) * x * row[i] - i * scale * scale * row[i - 1], i + 1, cplx)
+
+        @_numba.njit(cache=True)
+        def _product_kernel(n, points, indices, out, pyramid, cplx):
+            """Reuse two 1D factors and a triangular Jacobi table across each output row."""
+            first = np.empty(n + 1, dtype=out.dtype)
+            second = np.empty(n + 1, dtype=out.dtype)
+            jacobi = np.empty((n + 1, n + 1), dtype=out.dtype)
+            for p in range(len(points)):
+                x = points[p, 0]
+                y = points[p, 1]
+                if pyramid:
+                    z = points[p, 2]
+                    h = 1.0 - z
+                    _legendre_row(first, n, 2 * ((x + h) / 2) - h, h, cplx)
+                    _legendre_row(second, n, 2 * ((y + h) / 2) - h, h, cplx)
+                    for m in range(n + 1):
+                        _jacobi_row(jacobi[m], n - m, 2 * m + 2, z, 1.0, cplx)
+                else:
+                    _legendre_row(first, n, 2 * x - (1 - y), 1 - y, cplx)
+                    if points.shape[1] == 3:
+                        _legendre_row(second, n, points[p, 2], 1.0, cplx)
+                    for m in range(n + 1):
+                        _jacobi_row(jacobi[m], n - m, 2 * m + 1, y, 1.0, cplx)
+                for col in range(len(indices)):
+                    i = indices[col, 0]
+                    j = indices[col, 1]
+                    if pyramid:
+                        out[p, col] = first[i] * second[j] * jacobi[i + j, indices[col, 2]]
+                    else:
+                        value = first[i] * jacobi[i, j]
+                        if points.shape[1] == 3:
+                            value *= second[indices[col, 2]]
+                        out[p, col] = value
+
+        _NUMBA_PRODUCT = _product_kernel
+
+        @_numba.njit(cache=True)
         def _tetra_kernel(n, x, y, z, T, out, cplx):
             """One pass per point: Q[i], R[i][j] and P[m][k] by the recurrences of homLegendre/homJacobi, then the products Q[i] * R[i][j] * P[i + j][k]."""
             Q = np.empty(n + 1, dtype=out.dtype)
@@ -175,7 +242,8 @@ if os.environ.get("CUBATURE_NO_NUMBA", "") in ("", "0"):
                 xp, yp, zp = x[p], y[p], z[p]
                 s = 1 - yp - zp
                 Q[0] = 1
-                Q[1] = 2 * xp - s
+                if n:
+                    Q[1] = 2 * xp - s
                 for i in range(1, n):
                     Q[i + 1] = _quot((2 * i + 1) * (2 * xp - s) * Q[i] - i * s * s * Q[i - 1], i + 1, cplx)
                 one = 1 + 0 * zp
@@ -240,7 +308,7 @@ class Basis:
         if name in BOX and not check_ortho:
             # the reference rule is a tensor grid and the basis a product of Legendre polynomials, so the sums over the grid factorise into one-dimensional sums: sum_g w_g phi_k(g)^2 = prod_c s2[k_c] and sum_g w_g phi_k(g) = prod_c s1[k_c] (same values up to rounding, without the points x basis matrix)
             g1, w1 = np.polynomial.legendre.leggauss(n + 4)
-            L1 = np.stack(legendre(n, g1))
+            L1 = legendre_tables(g1, n, derivative=False)
             s2 = (L1 * L1 * w1).sum(1)
             s1 = (L1 * w1).sum(1)
             Tidx = cached_indices(name, n)[1]
@@ -268,7 +336,7 @@ def residual(B, X, W, sym=False):
         # large box rule: the moments are sums of products of one-dimensional Legendre values, so they are computed as matrix products over the (n+1)^d array of moments
         # (about 1e10 operations for the cube at degree 71 instead of building the 1e9 x 3 entries of the points x basis matrix) and then picked by multi-index
         n = B.n
-        Ls = [np.stack(legendre(n, X[:, c])) for c in range(X.shape[1])]
+        Ls = [legendre_tables(X[:, c], n, derivative=False) for c in range(X.shape[1])]
         step = 4000
         R = 0
         for a in range(0, len(X), step):

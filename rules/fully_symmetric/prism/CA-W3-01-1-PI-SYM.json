@@ -1,0 +1,18 @@
+{
+ "id": "CA-W3-01-1-PI-SYM",
+ "family": "fully_symmetric",
+ "domain": "prism",
+ "degree": 1,
+ "dimension": 3,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "nodes": [
+  [0.3333333333333333, 0.3333333333333333, 0.0, 1.0]
+ ],
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Search with prism_full_reduce.py and smaller node or orbit trials.",
+ "reproduce": {"script": "rules/fully_symmetric/search.py", "seed": 42, "command": "python rules/fully_symmetric/search.py --domain prism --degree 1 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+}
