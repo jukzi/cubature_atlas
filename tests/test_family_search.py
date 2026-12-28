@@ -502,6 +502,27 @@ class SearchTests(unittest.TestCase):
                         self.assertEqual(search.main(folder,["--domain",dom,"--degree",str(degree)]),0)
                     fit.assert_not_called()
 
+    def test_point_count_cannot_match_requested_degree_in_cap(self):
+        opts=SimpleNamespace(tries=4,seed=42,timeout=30)
+        baseline=self.root/"baseline"/"triangle"
+        baseline.mkdir(parents=True)
+        for filename in ("CA-T2-09-19-PI-TEST.json", "CA-C2-19-20-PI-TEST.json",
+                         "CA-T2-19-90-PI-TEST.json", "CA-T2-19-85-PO-TEST.json"):
+            (baseline/filename).touch()
+        folders={q:self.family(search.PI[:-2]+q) for q in ("PO","NI","NO")}
+        with patch.object(search,"RULES",self.root), patch.object(search,"estimate",return_value=100):
+            for quality, cap in (("PO",89),("NI",89),("NO",84)):
+                job=search.Search(folders[quality],"triangle",19,opts,self.root)
+                self.assertEqual(job.upper,cap)
+                self.assertIsNone(job.skip_reason)
+            # If no matching-degree baseline exists, only the search budget
+            # limits the attempted counts, not a different degree's count.
+            (baseline/"CA-T2-19-90-PI-TEST.json").unlink()
+            (baseline/"CA-T2-19-85-PO-TEST.json").unlink()
+            job=search.Search(self.root/(search.PI[:-2]+"NO"),"triangle",19,opts,self.root)
+            self.assertEqual(job.upper,104)
+            self.assertIsNone(job.skip_reason)
+
     def test_sphere_higher_proven_rule_is_dominance_cap(self):
         folder=self.family("fully_symmetric")
         target=folder/"sphere"

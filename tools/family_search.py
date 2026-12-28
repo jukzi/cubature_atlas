@@ -284,9 +284,12 @@ class Search:
         if self.quality != "PI":
             # Never emit a dominated exterior or signed proposal.
             classes = ("PI", "PO") if self.quality == "NO" else ("PI",)
-            for path in RULES.glob(f"*/{domain}/CA-*-{degree:02d}-*.json"):
+            code = atlas.SYM[domain]
+            # Anchor the domain and degree components: a wildcard before
+            # the degree can also match a lower-degree rule's point count.
+            for path in RULES.glob(f"*/{domain}/CA-{code}-{degree:02d}-*.json"):
                 m = atlas.ID_RE.fullmatch(path.stem)
-                if m and m[4] in classes:
+                if m and m[1] == code and int(m[2]) == degree and m[4] in classes:
                     self.upper = min(self.upper, int(m[3])-1)
         self.start = max(self.lower, min(self.start, self.upper)) if self.upper >= self.lower else self.start
         self.skip_reason = None
