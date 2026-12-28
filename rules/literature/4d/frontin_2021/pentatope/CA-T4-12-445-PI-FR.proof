@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-12-445-PI-FR",
+ "file": "rules/literature/4d/frontin_2021/pentatope/CA-T4-12-445-PI-FR.json",
+ "domain": "pentatope",
+ "degree": 12,
+ "points": 445,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "5bd9f91c4082a47b",
+ "stored": {
+  "res_bound": 1.832e-17,
+  "res_ok": true,
+  "margin_exact": 1.8557990267619479e-09,
+  "minw_exact": 2.774443113906208e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 6.958062928378124e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 47,
+  "unknowns": 49,
+  "orbits": 17,
+  "dev": 6.958062928378124e-17,
+  "box": 6.063251753477795e-36,
+  "quality_proved": "PI"
+ },
+ "seconds": 2.26,
+ "ok_stored": true,
+ "ok_exist": true
+}
