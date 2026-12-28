@@ -310,6 +310,72 @@ def moves(orbits):
             yield orbits[:i]+orbits[i+1:]
 
 
+def provenance_path(path):
+    """Keep replay paths portable when the warm source lives in the atlas."""
+    path=Path(path).resolve()
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+
+
+def higher_warm_sources(n, folders, exclude=()):
+    """Find compact, proven higher-degree full-symmetric PI ball sources.
+
+    Filename prefiltering keeps the catalogue scan bounded; actual rule
+    metadata and geometry are rechecked before using the chosen source.
+    """
+    from prepare_pr_rules import is_proven_and_ready
+
+    excluded={Path(p).resolve() for p in exclude if p is not None}
+    paths={}
+    for folder in folders:
+        if folder is None:
+            continue
+        for path in Path(folder).glob("CA-B3-*-PI-*.json"):
+            m=atlas.ID_RE.fullmatch(path.stem)
+            if m and int(m[2])>n and path.resolve() not in excluded:
+                paths[path.resolve()]=(int(m[3]),int(m[2]),path)
+    valid=[]
+    for _,_,path in sorted(paths.values()):
+        try:
+            r=load_rule(path)
+            if not (r.get("status")=="proven" and r.get("domain")=="ball"
+                    and r.get("quality")=="PI" and r.get("symmetry")=="full"
+                    and r.get("degree",0)>n):
+                continue
+            if not is_proven_and_ready(path):
+                continue
+            X,W=np.asarray(r["nodes"]),np.asarray(r["weights"])
+            if atlas.rule_symmetry_key(dict(domain="ball",nodes=X,weights=W))!="full":
+                continue
+            ob=bs.orbits_of(X,W)
+            if count(ob)!=r["points"] or not all(mass(o)>0 for o in ob):
+                continue
+            valid.append((ob,"Proven higher-degree warm rule "+provenance_path(path),path,r))
+            if len(valid)>=2:
+                break
+        except (ValueError,TypeError,KeyError,OSError):
+            continue
+    return valid
+
+
+def reduction_moves(orbits, equations, strategy):
+    """Prioritize large savings or low-mass deletions, with DOF pruning.
+
+    A single demotion ordering can leave many cheap tiny-weight remnants.
+    Large reductions provide a compact basin; light complete orbit
+    deletion then removes those remnants. Both are independently refitted.
+    """
+    if strategy=="large":
+        old=count(orbits)
+        choices=sorted(moves(orbits),key=lambda ob:(-(old-count(ob)),min(mass(o) for o in ob)))
+    else:
+        choices=[orbits[:i]+orbits[i+1:] for i in sorted(range(len(orbits)),key=lambda i:mass(orbits[i]))
+                 if len(orbits)>1]
+        choices+=list(moves(orbits))
+    for ob in choices:
+        if sum(1+len(o.params) for o in ob)>=equations:
+            yield ob
+
+
 def product_start(n):
     from scipy.integrate import lebedev_rule
     for order in range(n,n+15):
@@ -396,6 +462,9 @@ def main(argv=None):
     best=None
     best_count=10**9
     source=None
+    origin_rule=None
+    origin_path=None
+    warm_candidates=[]
     candidates=[]
     if args.from_rule:
         source=load_rule(args.from_rule)
@@ -404,7 +473,11 @@ def main(argv=None):
         ob=bs.orbits_of(np.asarray(source['nodes']),np.asarray(source['weights']))
         if count(ob)!=source['points']:
             ap.error('warm source orbit grouping changed its count')
-        candidates.append((ob,'Warm rule '+str(args.from_rule)))
+        warm_candidates.append((ob,'Warm rule '+provenance_path(args.from_rule),args.from_rule,source))
+    if args.starter=="auto":
+        folders=[args.from_rule.parent if args.from_rule else None,
+                 (args.sphere_family or ROOT/"rules"/args.family)/"ball"]
+        warm_candidates+=higher_warm_sources(args.degree,folders,[args.from_rule])
     if args.starter in ('auto','mixed-shell'):
         folder=args.sphere_family or ROOT/'rules'/'minimal_fully_symmetric'
         for j in range(2):
@@ -436,17 +509,20 @@ def main(argv=None):
     method=''
     command=['python','code/ball_harmonic_search.py','--degree',str(args.degree),'--family',args.family,'--starter',args.starter,'--seed',str(args.seed),'--tries',str(args.tries),'--seconds',str(args.seconds),'--out','DIR']
     if args.sphere_family:
-        command+=['--sphere-family',str(args.sphere_family)]
+        command+=['--sphere-family',provenance_path(args.sphere_family)]
     if args.from_rule:
-        command+=['--from-rule',str(args.from_rule)]
+        command+=['--from-rule',provenance_path(args.from_rule)]
     if args.start_points:
         command+=['--start-points',str(args.start_points)]
-    def attempt(ob,why,budget):
-        nonlocal best,best_count,method
+    def attempt(ob,why,budget,seed_path=None,seed_rule=None,maxeval=250):
+        nonlocal best,best_count,method,origin_rule,origin_path
         if time.monotonic()>=end or count(ob)>=best_count:
             return False
+        if sum(1+len(o.params) for o in ob)<system.K:
+            print(f"Skipping {why}: {sum(1+len(o.params) for o in ob)} parameters < {system.K} invariant equations",flush=True)
+            return False
         try:
-            sol=system.solve(ob,min(end,time.monotonic()+budget))
+            sol=system.solve(ob,min(end,time.monotonic()+budget),maxeval=maxeval)
         except (ValueError,np.linalg.LinAlgError):
             return False
         if sol is None:
@@ -459,40 +535,69 @@ def main(argv=None):
             return False
         best,best_count=sol,len(W)
         method=why
+        origin_path,origin_rule=seed_path,seed_rule
         rid=f'CA-B3-{args.degree:02d}-{len(W)}-PI-{TAGS[args.family]}'
-        replay=shlex.join(command)
+        replay_command=list(command)
+        if "--from-rule" in replay_command:
+            j=replay_command.index("--from-rule")
+            del replay_command[j:j+2]
+        if origin_path is not None:
+            replay_command+=["--from-rule",provenance_path(origin_path)]
+        replay=shlex.join(replay_command)
         note=method+'; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials.'
-        if source and source.get('method'):
-            note+=' '+source['method']
-        if source and source.get('reproduce',{}).get('command'):
-            replay=source['reproduce']['command']+' && '+replay
-        rule=dict(id=rid,family=args.family,domain='ball',dimension=3,degree=args.degree,points=len(W),quality='PI',symmetry='full',origin='found',status='proposed',author='Cubature Atlas numerical search',method=note,reproduce=dict(script='code/ball_harmonic_search.py',seed=(source.get('reproduce',{}).get('seed') if source and source.get('reproduce',{}).get('seed') is not None else args.seed),command=replay),nodes=X.tolist(),weights=W.tolist())
+        if origin_rule and origin_rule.get('method'):
+            note+=' '+origin_rule['method']
+        rule=dict(id=rid,family=args.family,domain='ball',dimension=3,degree=args.degree,points=len(W),quality='PI',symmetry='full',origin='found',status='proposed',author='Cubature Atlas numerical search',method=note,reproduce=dict(script='code/ball_harmonic_search.py',seed=args.seed,command=replay),nodes=X.tolist(),weights=W.tolist())
         tmp=args.out/(rid+'.tmp')
         write_rule(tmp,rule)
         tmp.replace(args.out/(rid+'.json'))
         print('Accepted',rid,flush=True)
         return True
-    if args.start_points:
-        warm_count = 1 if args.from_rule and candidates else 0
-        candidates = candidates[:warm_count]+sorted(candidates[warm_count:],key=lambda c:abs(count(c[0])-args.start_points))
-    for ob,why in candidates[:args.tries]:
-        # Never publish an untouched higher-degree source as a new independent rule.
-        if args.from_rule and why.startswith('Warm'):
-            data=validated(args.degree,ob)
-            if data is not None:
-                best,best_count=ob,count(ob)
-                method=why
-                break
-        if attempt(ob,why,max(5,args.seconds*.6)):
+    # First try compatible warm layouts. In particular a lower-degree
+    # source with insufficient DOF should not consume the cold restart
+    # budget or prevent a proven higher-degree continuation.
+    for ob,why,path,r in warm_candidates:
+        if time.monotonic()>=end:
             break
+        if len(pack(ob))<system.K:
+            print(f"Skipping {why}: {len(pack(ob))} parameters < {system.K} invariant equations",flush=True)
+            continue
+        data=validated(args.degree,ob) if r["degree"]>=args.degree else None
+        if data is not None:
+            # Never publish an untouched higher-degree source as a new
+            # independent rule: require a real smaller exact-degree refit.
+            best,best_count=ob,count(ob)
+            method=why
+            origin_path,origin_rule=path,r
+            print(f"Warm incumbent {best_count} nodes; trying orbit reductions",flush=True)
+            break
+        if attempt(ob,why,max(5,args.seconds*.6),path,r):
+            break
+    if best is None:
+        if args.start_points:
+            candidates=sorted(candidates,key=lambda c:abs(count(c[0])-args.start_points))
+        for ob,why in candidates[:args.tries]:
+            if attempt(ob,why,max(5,args.seconds*.6)):
+                break
+    # Point-saving moves first; when they stall, remove small orbit masses
+    # first. The overall deadline and restart budget still bound the work.
+    strategy="large" if origin_rule and origin_rule["degree"]>args.degree else "light"
     while best is not None and time.monotonic()<end:
         old=best_count
-        for i,trial in enumerate(moves(best)):
-            if i>=max(args.tries,3) or time.monotonic()>=end:
+        for i,trial in enumerate(reduction_moves(best,system.K,strategy)):
+            if i>=max(12,6*args.tries) or time.monotonic()>=end:
                 break
-            if attempt(trial,method+f'; removed/demoted orbit {old}→{count(trial)}',max(5,args.seconds*.18)):
+            if attempt(trial,method+f'; removed/demoted orbit {old}→{count(trial)}',
+                       max(2,args.seconds*.18),origin_path,origin_rule,maxeval=450):
                 break
         if best_count==old:
+            if strategy=="large":
+                # Canonicalize orbit order for the next (light-removal)
+                # phase, so the sequence is reproducible from saved arrays.
+                X,W=bs.expand(best)
+                best=bs.orbits_of(X,W)
+                strategy="light"
+                continue
             break
 
 if __name__=='__main__':
