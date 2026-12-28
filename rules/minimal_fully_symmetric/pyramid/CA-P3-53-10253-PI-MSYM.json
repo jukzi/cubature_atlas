@@ -10262,7 +10262,7 @@
   [-0.9925546956712793, -0.9925029785915515, 0.002207826151820348, 4.4430256541928355e-07],
   [0.9925029785915515, -0.9925546956712793, 0.002207826151820348, 4.4430256541928355e-07]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with pyramid_elim.py and smaller node or orbit trials.",

@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-31-1613-PI-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PI/ball/CA-B3-31-1613-PI-MPC.json",
+ "domain": "ball",
+ "degree": 31,
+ "points": 1613,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4af1efd6129ee904",
+ "stored": {
+  "res_bound": 1.8219429190976907e-16,
+  "res_ok": true,
+  "margin_exact": 0.00011466183913688699,
+  "minw_exact": 0.0002854341628906956,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 2.468750707723669e-13,
+  "r": 1.316660256045241e-12,
+  "equations": 174,
+  "unknowns": 178,
+  "free": 4,
+  "orbits": 58,
+  "contraction": 1.0166634113977961e-07,
+  "ratio": 0.5000001016663412,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
