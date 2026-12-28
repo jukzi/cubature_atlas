@@ -289,6 +289,12 @@ Non-symmetric tetrahedron rules, degrees 2 to 20. Its node counts are in the col
                     p
                     is increased, though in some cases nonmonotonic convergence is observed.
 
+### D. M. Williams, C. V. Frontin, E. A. Miller, D. L. Darmofal: A family of symmetric, optimized quadrature rules for pentatopes. Comput. Math. Appl. 80 (2020) 1405–1420. <https://doi.org/10.1016/j.camwa.2020.07.004>
+
+Fully symmetric positive interior rules on the pentatope with 1, 5, 15, 35, 70 and 126 points (degrees 1, 2, 3, 5, 6, 8), family `williams_2020`, made by `code/import_williams_2020.py` from the orbit parameters of Section 4; its counts are in the column N_Lit of the domain pentatope.
+
+Summary in our own words, the publisher's abstract is not reproduced: the rules are invariant under the symmetries of the pentatope, have positive weights and interior nodes, and a rule of a given degree has the "pentatopic" number of points for the smallest interpolation space it contains (1, 5, 15, 35, 70, 126), so it also serves for interpolation. The residual of the next higher moments was minimised under the exactness constraints.
+
 ### P. D. Brubeck, Y. Nakatsukasa, L. N. Trefethen: Vandermonde with Arnoldi. SIAM Review 63 (2021) 405–415. <https://doi.org/10.1137/19M130100X>
 
 Idea of the Arnoldi-type construction of the polynomial basis in `code/simplex_cubature.py`.
@@ -315,7 +321,7 @@ Fully symmetric positive interior rules on the tesseract (degrees 3–17) and th
 
 ### G. Chuluunbaatar, O. Chuluunbaatar, A. A. Gusev, S. I. Vinitsky: PI-type fully symmetric quadrature rules on the 3-, …, 6-simplexes. Comput. Math. Appl. 124 (2022) 89–97. <https://doi.org/10.1016/j.camwa.2022.08.016>
 
-Fully symmetric rules of the triangle and the tetrahedron up to degree 20, stored in the family `chuluunbaatar_2022`; the tetrahedron counts are tabulated in `code/simplex_cubature.py` and are in the column N_Lit.
+Fully symmetric rules of the triangle and the tetrahedron up to degree 20 and of the pentatope (4-simplex) up to degree 16, stored in the family `chuluunbaatar_2022` (`code/import_chuluunbaatar_2022.py` for the pentatope); the tetrahedron counts are tabulated in `code/simplex_cubature.py` and are in the column N_Lit.
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper gives fully symmetric quadrature rules with positive weights and nodes inside the simplex (PI type): up to order 20 on the tetrahedron, 16 on the 4-simplex and 10 on the 5- and 6-simplexes. The node counts do not exceed the known ones and most rules are new. They were computed with modified Levenberg-Marquardt methods for nonlinear equations with convex constraints, first in FORTRAN to 25 digits and then refined to 50 digits in MAPLE.
 
