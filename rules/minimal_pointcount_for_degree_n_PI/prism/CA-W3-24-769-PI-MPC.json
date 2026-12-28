@@ -6,6 +6,7 @@
  "degree": 24,
  "points": 769,
  "quality": "PI",
+ "status": "proven",
  "origin": "found",
  "symmetry": "c3v",
  "method": "Start: rule CA-W3-24-772-PI-DW; node reduction with the rotation symmetry C3 (remove the orbit of smallest weight, solve again).",
