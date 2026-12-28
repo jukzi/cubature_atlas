@@ -731,7 +731,7 @@ class SearchTests(unittest.TestCase):
                         target/"CA-C2-03-6-PI-TW.json")
         with patch.object(search, "RULES", self.root):
             self.assertEqual(search.main(folder, ["--domain", "square", "--degree", "3",
-                                                  "--tries", "2", "--timeout", "20"]), 0)
+                                                  "--tries", "2", "--timeout", "20", "--seed", "42"]), 0)
         row, = search.catalog(folder, "square")
         self.assertEqual((row.count, row.quality), (5, "NO"))
         data = search.load_rule(row.path)

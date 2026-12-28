@@ -154,6 +154,56 @@ def _commutator_bound(dom, n):
     return best
 
 
+
+@lru_cache(maxsize=1)
+def _pyramid_cubic_commutators():
+    """Exact compression to centered linear polynomials on the pyramid."""
+    import pyramid
+    idx = [(0,0,0),(1,0,0),(0,1,0),(0,0,1)]
+    def moment(a):
+        i,j,k=a
+        return sum(comb(k,b)*(-Fraction(1,4))**(k-b)*pyramid.moment(i,j,b)
+                   for b in range(k+1))
+    gram=[[moment(tuple(x+y for x,y in zip(a,b))) for b in idx] for a in idx]
+    mats=[]
+    for i in range(3):
+        h=[[moment(tuple(x+y+(k==i) for k,(x,y) in enumerate(zip(a,b)))) for b in idx] for a in idx]
+        rank,reduced=_eliminate([a+b for a,b in zip(gram,h)],4)
+        if rank!=4:
+            raise ArithmeticError("singular pyramid linear moment matrix")
+        mats.append([row[4:] for row in reduced])
+    comm=[]
+    for i,j in ((0,1),(0,2),(1,2)):
+        a,b=mats[i],mats[j]
+        comm.append([[sum(a[k][l]*b[l][h]-b[k][l]*a[l][h] for l in range(4))
+                      for h in range(4)] for k in range(4)])
+    return gram,comm
+
+
+def _pyramid_cubic_positive_lower():
+    """A positive real cubic pyramid cubature must use at least six nodes.
+
+    The centered P1 Gram matrix is positive diagonal, so normalization
+    preserves the signs and support of the compressed commutators.
+    Nonzero commutators exclude N=4. If N=5, the complement is 1D,
+    and commuting actual coordinate multiplication operators imply
+    [A_i,A_j] = -(b_i b_j^T - b_j b_i^T). The three nonzero commutator
+    images are the xy, xz, yz planes; their intersections force b_i
+    along the respective coordinate axes. Their upper-right entries
+    are all positive, so each of three real pairwise products must be
+    negative, a contradiction. Positivity, not containment, is used:
+    an exterior positive formula is subject to the same restriction.
+    """
+    gram,comm=_pyramid_cubic_commutators()
+    if not all(gram[i][i]>0 and all(not gram[i][j] for j in range(4) if j!=i) for i in range(4)):
+        return 4
+    for (i,j),C in zip(((1,2),(1,3),(2,3)),comm):
+        if not (C[i][j]>0 and C[j][i]<0 and all(not C[k][l] for k in range(4)
+                for l in range(4) if (k,l) not in ((i,j),(j,i)))):
+            return 4
+    return 6
+
+
 def admissible_lower_bound(family, dom, n, quality):
     """Only proven necessary bounds, never a heuristic parameter count."""
     rank = size(dom, n//2)
@@ -164,6 +214,8 @@ def admissible_lower_bound(family, dom, n, quality):
         if value > lower:
             lower = value
             reasons.append(reason)
+    if n >= 3 and dom == "pyramid" and quality.startswith("P"):
+        strengthen(_pyramid_cubic_positive_lower(), "positive pyramid cubic commutator sign obstruction")
     if n == 1 and quality == "PO":
         # A single node exact for constants and linears is the centroid.
         strengthen(2, "one-node rule must be the interior centroid")
@@ -433,8 +485,8 @@ class Search:
             success = result.returncode == 0 or (
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
-            )
-            if script in ("prism_full_reduce.py", "prism_pi_warm.py") and result.stdout.strip():
+            ) or (script == "pyramid_po_search.py" and result.returncode == 1 and not result.stderr.strip())
+            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "pyramid_po_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
@@ -696,9 +748,36 @@ class Search:
                 break
         return starts[:4], labels
 
+    def pyramid_po_warm(self):
+        """Try compact proved positive rules with a diagonal reflection."""
+        if self.dom!="pyramid" or self.quality!="PO" or self.n not in (7,9):
+            return False
+        from prepare_pr_rules import is_proven_and_ready
+        paths=[]
+        for family in (PI,"minimal_fully_symmetric","diallo_worku_2026"):
+            paths.extend(row for row in catalog(RULES/family,self.dom)
+                         if row.degree==self.n and row.quality=="PI"
+                         and self.upper < row.count <= self.upper+8)
+        sources=[]
+        for row in sorted(paths,key=lambda r:r.count):
+            if is_proven_and_ready(row.path):
+                sources.append(row.path)
+                if len(sources)>=3:
+                    break
+        if not sources:
+            return False
+        args=["--degree",self.n,"--max-points",self.upper,
+              "--seed",self.args.seed,"--seconds",max(1,self.args.timeout-5)]
+        for source in sources:
+            args += ["--from-rule",source]
+        self.run("pyramid_po_search.py",*args)
+        return self.best is not None
+
     def free_search(self):
         from itertools import islice
         if self.family == PI and self.dom == "prism" and self.prism_pi_warm():
+            return
+        if self.pyramid_po_warm():
             return
         if self.improved() and self.best is not None:
             return
