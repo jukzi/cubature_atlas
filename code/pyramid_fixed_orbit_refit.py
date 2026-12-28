@@ -192,8 +192,10 @@ def main():
     a.add_argument('--tries',type=int,default=8)
     a.add_argument('--positive-gap',action='store_true')
     a.add_argument('--largest-first',action='store_true')
+    a.add_argument('--nearest-first',action='store_true')
+    a.add_argument('--drop-batch',type=int,default=1)
     p=a.parse_args()
-    if not 2<=p.degree<=35 or p.seconds<=0 or p.tries<1:
+    if not 2<=p.degree<=35 or p.seconds<=0 or p.tries<1 or p.drop_batch<1:
         a.error('invalid degree or search budget')
     src=load_rule(p.from_rule)
     X,W=map(np.asarray,(src['nodes'],src['weights']))
@@ -215,6 +217,9 @@ def main():
         cmd+=' --positive-gap'
     if p.largest_first:
         cmd+=' --largest-first'
+    if p.nearest_first:
+        cmd+=' --nearest-first'
+    cmd+=f' --drop-batch {p.drop_batch}'
     def save(X,W):
         n=len(W)
         rid=f'CA-P3-{p.degree:02d}-{n}-PI-{p.mode}'
@@ -224,10 +229,20 @@ def main():
     save(X,W)
     while time.monotonic()<end:
         accepted=False
-        for j in (np.argsort([-len(expand(row[None,:])[1]) for row in rows],kind='stable') if p.largest_first else np.argsort(rows[:,3]))[:p.tries]:
+        if p.nearest_first:
+            expanded=[expand(row[None,:])[0] for row in rows]
+            points=np.vstack(expanded)
+            D=cKDTree(points).query(points,k=2)[0][:,1]
+            score=np.minimum.reduceat(D,np.r_[0,np.cumsum([len(x) for x in expanded])[:-1]])
+            order=np.argsort(score,kind='stable')
+        elif p.largest_first:
+            order=np.argsort([-len(expand(row[None,:])[1]) for row in rows],kind='stable')
+        else:
+            order=np.argsort(rows[:,3])
+        for j in range(min(p.tries,len(order)-p.drop_batch+1)):
             if time.monotonic()>end:
                 break
-            sol=fit(sys,np.delete(rows,j,axis=0),p.mode,min(end,time.monotonic()+40),250,p.positive_gap)
+            sol=fit(sys,np.delete(rows,order[j:j+p.drop_batch],axis=0),p.mode,min(end,time.monotonic()+40),250,p.positive_gap)
             if sol is not None:
                 rows,X,W=sol
                 save(X,W)
