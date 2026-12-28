@@ -1,4 +1,4 @@
-"""Rigorous Cartesian orthogonal-polynomial proof for centrally symmetric ball rules.
+"""Rigorous Cartesian orthogonal-polynomial proofs for ball rules.
 
 Let H_m^lambda(t,s) be the homogeneous Gegenbauer polynomial
 s^(m/2) C_m^lambda(t/sqrt(s)), extended polynomially to s=0. We use T_m=m! H_m:
@@ -13,6 +13,9 @@ Integrating successively in x, y, z gives orthogonality: for equal previous
 indices, the next integration has Gegenbauer weight (1-t^2)^(lambda-1/2).
 In particular all nonconstant rows integrate to zero. The degree parity of
 each row is i+j+k, so exact antipodal pairs cancel the omitted odd rows.
+For independent equal-weight nodes all nonconstant rows are retained,
+and normalized mass 1/N makes the constant moment exact without a
+weight variable.
 
 All values and first derivatives at a dyadic centre are exact integers before
 rounding to binary64 intervals. Independent stored-number monomial bounds use
@@ -109,12 +112,13 @@ def row_value_gradient(factors, row):
     return p, g
 
 
-def stored_residual(n, X, W, sizes, devx, devw):
+def stored_residual(n, X, W, sizes, devx, devw, central=True):
     """Rigorously bound normalized residuals of the *stored* exact decimals.
 
     For any monomial on [-1,1]^3, a coordinatewise perturbation devx
     changes its value by at most n*devx (mean value on that cube).
-    Only even-total-degree moments are required for exact antipodal pairs.
+    Only even-total-degree moments are required for exact antipodal pairs;
+    for independent nodes every total degree is checked.
     """
     from ball_proof import moments
     vol_lo, vol_hi = (v*4/3 for v in PI_FR)
@@ -127,7 +131,7 @@ def stored_residual(n, X, W, sizes, devx, devw):
     err = Fraction(0)
     for (i, j, k), target in moments(n):
         l = i+j+k
-        if l % 2:
+        if central and l % 2:
             continue
         v = powers[0][i]*powers[1][j]*powers[2][k]
         total = sum(wp[r]*v[r] for r in range(R))
@@ -395,3 +399,148 @@ def prove(n, Xq, Wq):
             break
         rho=float(vr.up(rho*2))
     return bad("Krawczyk test failed (|CF| %.3g, contraction %.3g)" % (float(RF.max()),float(contraction.max())))
+
+
+def prove_equal(n, Xq, Wq):
+    """Fixed exact equal-weight proof for arbitrary positive interior ball nodes.
+
+    All nonconstant orthogonal polynomial moments are equations. The
+    constant equation holds identically for normalized masses 1/N; hence
+    the exact physical weight of every node is 4*pi/(3*N). Only coordinate
+    variables are selected by QR, so the resulting existence proof also
+    preserves the exact equal-weight property.
+    """
+    mode = "ball-cartesian-equal"
+    R = len(Wq)
+    minw = min(Wq)
+    r2 = max(sum(t*t for t in p) for p in Xq)
+    stored = dict(res_bound=float("inf"), res_ok=False,
+                  margin_exact=1-math.sqrt(float(r2)), minw_exact=float(minw),
+                  quality_exact=("P" if minw>0 else "N")+("I" if r2<=1 else "O"))
+
+    def bad(reason):
+        return stored, dict(proved=False, mode=mode, reason=reason)
+
+    if minw<=0 or r2>=1 or any(w != Wq[0] for w in Wq):
+        return bad("requires identical positive stored weights and interior nodes")
+    M = math.comb(n+3,3)-1
+    U = 3*R
+    if M<1 or M>U or M*U>MAX_SYSTEM:
+        return bad("unsupported fixed-weight system size %d x %d" % (M,U))
+    X = np.array([[int(round(Fraction(t)*(1 << EX))) for t in p] for p in Xq], dtype=object)
+    W = np.array([int(round(Fraction(w)*(1 << EW))) for w in Wq], dtype=object)
+    devx = max(abs(Fraction(t)-Fraction(int(X[r,a]),1 << EX))
+               for r,p in enumerate(Xq) for a,t in enumerate(p))
+    devw = max(abs(Fraction(w)-Fraction(int(W[r]),1 << EW)) for r,w in enumerate(Wq))
+    if any(abs(t) > (1 << EX) for t in X.flat):
+        return bad("dyadic centre outside coordinate bounds")
+    stored["res_bound"] = stored_residual(n, X, W, np.ones(R,dtype=int), devx, devw, central=False)
+    stored["res_ok"] = bool(stored["res_bound"] <= vr.RES_TOL)
+    if not stored["res_ok"]:
+        return bad("stored monomial residual too large")
+    rr = [(i,j,k) for i in range(n+1) for j in range(n+1-i)
+          for k in range(n+1-i-j) if i+j+k]
+    assert len(rr)==M
+    def centre_system(X):
+        ex = integer_factors(X,n)
+        scale = []
+        Flo,Fhi = np.zeros(M),np.zeros(M)
+        Jlo,Jhi = np.zeros((M,U)),np.zeros((M,U))
+        # Normalized masses are exactly rational; no pi uncertainty in F or J.
+        for j,row in enumerate(rr):
+            l = sum(row)
+            p,g = row_value_gradient(ex,row)
+            e = max(0,max(abs(int(v)).bit_length() for v in p)-EX*l)
+            scale.append(e)
+            Flo[j],Fhi[j] = vr.ratio_lo_hi(sum(int(v) for v in p),R << (EX*l+e))
+            gd = R << (EX*(l-1)+e)
+            for r in range(R):
+                for t in range(3):
+                    Jlo[j,3*r+t],Jhi[j,3*r+t] = vr.ratio_lo_hi(int(g[t][r]),gd)
+        del ex
+        return scale,Flo,Fhi,Jlo,Jhi
+    scale,Flo,Fhi,Jlo,Jhi=centre_system(X)
+    # A numerical recentering is only a way of choosing the dyadic proof
+    # centre; it is not assumed to be accurate. Re-evaluate the exact
+    # interval equations at the new centre and include its displacement
+    # from the original stored decimals in the final existence distance.
+    try:
+        dx0 = np.linalg.lstsq(vr.midpoint(Jlo,Jhi),
+                              vr.midpoint(Flo,Fhi), rcond=None)[0]
+        if np.all(np.isfinite(dx0)) and np.max(np.abs(dx0)) < 1e-8:
+            delta = np.array([int(round(Fraction(float(t))*(1 << EX)))
+                              for t in dx0],dtype=object).reshape(R,3)
+            Xnew=X-delta
+            if all(abs(t) <= (1 << EX) for t in Xnew.flat):
+                sc1,fl1,fh1,jl1,jh1=centre_system(Xnew)
+                if np.max(np.maximum(abs(fl1),abs(fh1))) < np.max(np.maximum(abs(Flo),abs(Fhi))):
+                    X=Xnew
+                    scale,Flo,Fhi,Jlo,Jhi=sc1,fl1,fh1,jl1,jh1
+    except np.linalg.LinAlgError:
+        pass
+    devx = max(abs(Fraction(t)-Fraction(int(X[r,a]),1 << EX))
+               for r,p in enumerate(Xq) for a,t in enumerate(p))
+    Jm = vr.midpoint(Jlo,Jhi)
+    norms = np.linalg.norm(Jm,axis=0)
+    if not np.all(np.isfinite(norms)):
+        return bad("nonfinite Jacobian")
+    _,exponents = np.frexp(np.maximum(norms,2.0**-40))
+    cs = np.exp2(-exponents.astype(float))
+    if not np.all(np.isfinite(cs)):
+        return bad("nonfinite column scaling")
+    try:
+        _,_,piv = qr(Jm*cs,mode="economic",pivoting=True)
+        selected = piv[:M]
+        c = cs[selected]
+        jm,jr = vr.to_midrad(vr.dn(Jlo[:,selected]*c),vr.up(Jhi[:,selected]*c))
+        C = np.linalg.inv(jm)
+    except np.linalg.LinAlgError:
+        return bad("singular coordinate Jacobian")
+    fm,fr = vr.to_midrad(Flo,Fhi)
+    CFm,CFr = vr.mm_iv(fm[None,:],fr[None,:],C.T)
+    RF = vr.up(np.abs(CFm[0])+CFr[0])
+    Qm,Qr = vr.mm_iv(jm.T,jr.T,C.T)
+    Q = vr.up(vr.up(np.abs(np.eye(M)-Qm.T))+Qr.T)
+    Qrows = sum_upper(Q,1)
+    if not np.all(np.isfinite(Qrows)) or Qrows.max()>=1:
+        return bad("cannot enclose inverse (row norm %.3g)" % Qrows.max())
+    Xlo = np.array([[vr.frac_lo(Fraction(int(t),1 << EX)) for t in p] for p in X])
+    Xhi = np.array([[vr.frac_hi(Fraction(int(t),1 << EX)) for t in p] for p in X])
+    # Exact uniform physical weights are 4*pi/(3*N), enclosed by PI_FR.
+    # Include the difference from every original stored decimal in dist.
+    wlo,whi = [v*4/(3*R) for v in PI_FR]
+    weight_dist = max(max(abs(Fraction(w)-wlo),abs(Fraction(w)-whi)) for w in Wq)
+    rho = float(vr.up(max(float(RF.max())*2,1e-30)))
+    for _ in range(6):
+        dx = np.zeros(U)
+        dx[selected] = vr.up(rho*c)
+        dx = dx.reshape(R,3)
+        lo,hi = vr.dn(Xlo-dx),vr.up(Xhi+dx)
+        radius2 = sum_upper(vr.up(np.maximum(abs(lo),abs(hi))**2),1)
+        if np.any(radius2>=1):
+            return bad("Krawczyk box does not stay strictly interior")
+        factors = interval_factors(lo,hi,n)
+        Vrows = np.zeros(M)
+        # Coordinate Hessian bounds from the existing outward interval recurrence.
+        for j,row in enumerate(rr):
+            _,h = row_bounds(factors,row,scale[j])
+            dh = sum_upper(vr.up(h*dx.T[None,:,:]),1)
+            v = vr.up(vr.up(dh.T.reshape(-1)[selected] / R)*c)
+            Vrows[j] = sum_upper(v,0)
+        extra = vr.ab_bound(C,Vrows[:,None],M)[:,0]
+        contraction = vr.up(Qrows+extra)
+        need = vr.up(RF+vr.up(rho*contraction))
+        if np.all(need<rho):
+            dist = max(vr.up(3*vr.up(float(dx.max())+vr.frac_hi(devx))),
+                       vr.frac_hi(weight_dist))
+            return stored, dict(proved=True, mode=mode, dist=float(dist), r=rho,
+                                equations=M, unknowns=U, free=U-M, orbits=R,
+                                contraction=float(contraction.max()),
+                                ratio=float(vr.up((need/rho).max())),
+                                pos=True, neg=False, inside=True, outside=False,
+                                weights_proved="P", quality_proved="PI", equal_weights_proved=True)
+        if not np.isfinite(contraction).all() or contraction.max()>=1:
+            break
+        rho=float(vr.up(rho*2))
+    return bad("Krawczyk test failed (|CF| %.3g, contraction %.3g)" %
+               (float(RF.max()),float(contraction.max())))

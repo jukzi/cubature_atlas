@@ -575,6 +575,15 @@ def check(n, Xq, Wq):
     import verify_sphere
     verify_sphere.bind(verify_rigorous)
     stored, exist = ball_product_proof(n, Xq, Wq)
+    # Asymmetric equal-weight rules can require all polynomial moments.
+    # Prove them in the orthogonal Cartesian basis with the exact common
+    # normalized mass 1/N before the ill-conditioned monomial fallback.
+    if not exist.get("proved") and Wq and n > 0 and all(w == Wq[0] for w in Wq):
+        import ball_cartesian_proof
+        if ball_cartesian_proof.exact_pairs(Xq, Wq) is None:
+            estored, eexist = ball_cartesian_proof.prove_equal(n, Xq, Wq)
+            if eexist.get("proved"):
+                return estored, eexist
     if not exist.get("proved") and len(Wq) <= MAX_GENERIC:
         stored, exist = ball_generic_proof(n, Xq, Wq)
         if not exist.get("proved"):
