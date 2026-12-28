@@ -97,11 +97,20 @@ function load(lang,uri){
   const exV={auto:false},DRILL={on:false},D1SRC=['nc','cc','lob'];
   const isF=x=>typeof x==='string'&&x.startsWith('f:'), famOf=x=>x==='f:selected'?{}:null;
   const storedSelection=()=>st.rule===rule?{rule:{deg:21}}:null, MX=()=>100;
-  const INTERVAL_MAXN=100, seq=()=>[], LCOLS=()=>[], ABZ2=[], ABZ3=[], minSeq=()=>[], zSym=()=>0, tetraLB=()=>0,cubeLB=()=>0;
-  // Real domain definitions, including the prism labels needed by Russian and Chinese pages.
+  const MAXN=ATLAS.maxn, CEIL=Math.ceil, LCOLS=d=>ATLAS.litcounts[d]||[];
+  // Evaluate the real counting bounds, 4D geometry definitions and group list,
+  // rather than duplicating a potentially stale subset of the domain catalog.
+  eval(read('function binom(', '/* ---------- Gauß-Legendre'));
   eval(read('function diskCircle()', 'function diskLambert('));
-  eval(read('var DOM={','Object.keys(OUT).forEach'));
-  const GROUPS=[['1D',['interval']],['2D',['triangle','square','sphere','disk']],['3D',['tetra','cube','pyramid','prism','ball']]];
+  eval(read('var ABZ2=', 'Object.keys(OUT).forEach'));
+  eval(read('var GROUPS=', 'var SERCOL='));
+  // The actual builder fixture has no rules. Other workspaces mock availability
+  // and selection; use the actual default-source and function selection logic.
+  const PIRAW={},LIT=Object.fromEntries(Object.keys(DOM).map(d=>[d,[]])),FAMX=[];
+  const famHas=()=>false, ruleAt=()=>false;
+  eval(read('function sourceAvailable(', 'function selectViewSource('));
+  eval(read('function FNL(', 'function uOf('));
+
   const domIcon=()=>({}), domFigure=()=>({}), fsButton=()=>{};
   const elems={},events={},docEvents={};
   function el(tag){
@@ -176,6 +185,11 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
       assert.equal(prism.children[0].children[1],texts.dom_prism);
       assert.equal(cube.children[3].innerHTML,texts.domInfo_cube);
       assert.equal(cube.children[4].children[0].textContent,texts.domGoRule);
+      const tesseract=cards.find(x=>x.id==='dom-tesseract'),pentatope=cards.find(x=>x.id==='dom-pentatope');
+      assert.ok(tesseract&&pentatope);
+      assert.equal(tesseract.children[3].innerHTML,texts.domInfo_tesseract);
+      assert.equal(pentatope.children[3].innerHTML,texts.domInfo_pentatope);
+      assert.ok(reloaded.elems['#domains-cards'].children.some(e=>e.textContent===texts.domDim4D));
       // The language links have no preventDefault path, work for modifier and auxiliary clicks,
       // and use the latest state even before the URL timer runs.
       original.st.n=22;original.st.rule=null;
@@ -204,6 +218,24 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
         assert.equal(reloaded.st.rule,rule);
         if(tab==='comparison'){assert.deepStrictEqual(reloaded.st.pair,pair);assert.equal(reloaded.st.sharedDegree,false)}
         if(tab==='data')assert.equal(reloaded.dataDomain,'sphere');
+      }
+    }
+    // 4D pretty links also resolve into the language root and preserve domain,
+    // rule family, degree, example function and the selected workspace on reload.
+    for(const dom of ['tesseract','pentatope']){
+      let forwarded4=null;
+      new Function('location',router)({pathname:new URL(fromRoot+dom+'/npi/7/').pathname,
+        search:'?tab=examples&fn=poly4',hash:'',replace(u){forwarded4=new URL(u,base).href}});
+      const state4=load(from,forwarded4);
+      assert.equal(state4.st.dom,dom);assert.equal(state4.st.n,7);
+      assert.equal(state4.st.src,'found');assert.equal(state4.st.fn,'poly4');
+      for(const to of langs){
+        const address=new URL(state4.links[to].href);
+        assert.equal(address.pathname,new URL(rootOf(base,to)).pathname);
+        const reloaded=load(to,address.href);
+        assert.equal(reloaded.workspace,'examples');
+        assert.equal(reloaded.st.dom,dom);assert.equal(reloaded.st.n,7);
+        assert.equal(reloaded.st.src,'found');assert.equal(reloaded.st.fn,'poly4');
       }
     }
     // Native language navigation preserves Disk construction anchors and
