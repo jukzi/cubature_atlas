@@ -615,6 +615,12 @@ def check(n, Xq, Wq):
     if exist.get("proved"):
         return stored, exist
 
+    if n == 9 and len(Wq) == 48:
+        import ball_d5d_proof
+        algebraic = ball_d5d_proof.prove(n, Xq, Wq)
+        if algebraic is not None and algebraic[1].get("proved"):
+            return algebraic
+
     pairs = ball_cartesian_proof.exact_pairs(Xq, Wq)
     # Asymmetric equal-weight rules can require all polynomial moments.
     # Prove them in the orthogonal Cartesian basis with the exact common
