@@ -6,7 +6,8 @@ The m-point Gauss-Legendre rule on [-1, 1] is exact for the degree 2m - 1.  The 
   square    [-1, 1]^2                  m^2 nodes (tensor product)
   triangle  (0,0), (1,0), (0,1)        m^2 nodes (collapsed coordinates, Gauss-Jacobi (1, 0) in the second direction)
 Every rule is exact for the total degree 2m - 1 and has positive weights and nodes inside the domain (quality PI).
-The one-dimensional nodes and weights are computed with 800-bit arithmetic (Newton iteration on the Jacobi polynomials)
+High interval samples use Arb Legendre roots and weights at 256 bits.
+The regular tables are computed with 800-bit arithmetic (Newton iteration on the Jacobi polynomials)
 and rounded to double precision; the products and the coordinate maps are formed in double precision
 (tools/gauss_proof.py: product_rule, also for cube, tetrahedron and pyramid).  Cube, tetrahedron and pyramid are not stored.
 
@@ -94,6 +95,11 @@ def rule_dict(domain, m, P, W):
     n = len(W)
     rid = "CA-%s-%02d-%d-PI-GL" % (SYM[domain], deg, n)
     cmd = "python code/gauss_rules.py --domain %s --orders %d --out rules/gauss_legendre/%s" % (domain, m, domain)
+    method = ("%d-point Gauss-Legendre rule per direction, %s; one-dimensional nodes and weights from Newton's method on the "
+              "Jacobi polynomials in %d-bit ball arithmetic, rounded to double precision"
+              % (m, "tensor product" if domain in ("interval", "square", "cube") else "collapsed coordinates with Gauss-Jacobi rules", PREC))
+    if domain == "interval" and m > MAX_M["interval"]:
+        method = f"{m}-point Gauss-Legendre rule from Arb Legendre roots and weights at 256 bits, rounded to double precision"
     return {
         "id": rid,
         "family": "gauss_legendre",
@@ -103,9 +109,7 @@ def rule_dict(domain, m, P, W):
         "points": n,
         "quality": "PI",
         "origin": "literature",
-        "method": ("%d-point Gauss-Legendre rule per direction, %s; one-dimensional nodes and weights from Newton's method on the "
-                   "Jacobi polynomials in %d-bit ball arithmetic, rounded to double precision"
-                   % (m, "tensor product" if domain in ("interval", "square", "cube") else "collapsed coordinates with Gauss-Jacobi rules", PREC)),
+        "method": method,
         "author": "C. F. Gauss",
         "source": SOURCE,
         "reproduce": {"script": "code/gauss_rules.py", "seed": None, "command": cmd},
@@ -126,6 +130,15 @@ def parse_orders(text):
     return out
 
 
+def interval_sample(m):
+    """High orders can lose precision in the general Jacobi Newton iteration."""
+    with ctx.workprec(256):
+        pairs = [arb.legendre_p_root(m, k, weight=True) for k in reversed(range(m))]
+        if not all(x.is_finite() and w > 0 and abs(x) < 1 for x, w in pairs):
+            raise ArithmeticError("Invalid Gauss-Legendre enclosure")
+        return [[float(x)] for x, w in pairs], [float(w) for x, w in pairs]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--domain", choices=sorted(MAX_M))
@@ -141,7 +154,10 @@ def main():
         out = args.out or os.path.join(HERE, "..", "rules", "gauss_legendre", dom)
         os.makedirs(out, exist_ok=True)
         for m in orders:
-            P, W = product_rule(dom, m, tables(m))
+            if dom == "interval" and m > MAX_M["interval"]:
+                P, W = interval_sample(m)
+            else:
+                P, W = product_rule(dom, m, tables(m))
             rule = rule_dict(dom, m, P, W)
             with open(os.path.join(out, rule["id"] + ".json"), "w", encoding="utf8", newline="\n") as fh:
                 fh.write(dumps_rule(rule))

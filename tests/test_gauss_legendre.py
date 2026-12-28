@@ -60,6 +60,23 @@ class GaussLegendreTests(unittest.TestCase):
         self.assertEqual(fam["role"], "gauss")
         self.assertEqual(fam["tag"], "GL")
 
+    def test_high_interval_sample_and_perturbed_weight(self):
+        sys.path.insert(0, os.path.join(ROOT, "code"))
+        try:
+            from gauss_rules import interval_sample
+        except ImportError:
+            self.skipTest("python-flint is not installed")
+        finally:
+            sys.path.pop(0)
+        x, w = exact(interval_sample(385))
+        stored, exist = gauss_proof.gauss_product_proof("interval", 769, x, w)
+        self.assertTrue(stored["res_ok"] and exist["proved"])
+        self.assertLess(exist["dist"], 1e-15)
+        w[3] += Fraction(1, 10**6)
+        stored, exist = gauss_proof.gauss_product_proof("interval", 769, x, w)
+        self.assertFalse(stored["res_ok"])
+        self.assertGreater(exist["dist"], 5e-7)
+
     def test_product_proof_for_all_domains(self):
         for dom in DOMAINS:
             P, W = product_rule(dom, 6)
