@@ -1501,8 +1501,8 @@ function poSym(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n];re
 function rlink(v,url){return url?'<a class="rl" target="_blank" rel="noopener" href="'+escA(url)+'">'+fmt(v)+'</a>':fmt(v);}
 function poOwn(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n],r=o||p;return r&&r.rdeg===n?r:null;}
 function litOwn(lit,i){var r=lit.rules[i],v=lit.arr[i];if(v==null)return {show:false};if(r)return {show:r.deg===i+1,url:r.url};return {show:!(i+1<lit.arr.length&&lit.arr[i+1]===v)};}
-/* Table 1 shows odd interval degrees only: reflection-symmetric rules integrate
-   every odd moment exactly. The high-degree samples are the actual stored degrees. */
+/* Table 1 also illustrates selected stored degrees beyond the dense interval range.
+   The higher-degree rows use the actual stored degree, not redundant even requests. */
 var intervalSamples=[251,383,501,751,767,769];
 function intervalSampleRule(k,n){
   if(k==='f:equal_weights')return null;
@@ -1535,7 +1535,6 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
   var counts={};
   intervalKeys.forEach(function(k){if(!isF(k))counts[k]=seriesOf('interval',k);});
   for(var n=1;n<=MX();n++){
-    if(iv && n%2===0)continue;
     var sample=iv && n>201;
     if(sample && !intervalSamples.includes(n))continue;
     var i=n-1,tr=document.createElement('tr');

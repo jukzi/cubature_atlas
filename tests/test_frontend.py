@@ -70,7 +70,8 @@ const FORMULA=['lob'], STORED={lob:{interval:degrees}};
 const FAMX=[{k:'f:equal_weights'},{k:'f:theoretical_weights'}];
 const isF=k=>!!k&&k.startsWith('f:'), famHas=()=>true, hasStored=()=>true;
 const formulaDeg=(k,n)=>n%2?n:n+1;
-const exactView=(k,d,n)=>degrees.includes(n)||(k==='f:equal_weights'&&[16,20,50,100].includes(n))?{deg:n,n:123}:null;
+let extraDegree=null;
+const exactView=(k,d,n)=>degrees.includes(n)||(k==='f:equal_weights'&&n===extraDegree)?{deg:n,n:123}:null;
 const famRule=exactView;
 const seriesOf=(d,k)=>k==='lob'?Array.from({length:769},(_,i)=>
   degrees.includes(formulaDeg(k,i+1))?(formulaDeg(k,i+1)+3)/2:null):[];
@@ -89,6 +90,9 @@ assert.strictEqual(intervalSampleRule('f:theoretical_weights',768).deg,769);
 assert.ok(rows.at(-1).innerHTML.includes('386'));
 assert.ok(rows.at(-1).innerHTML.includes('123'));
 assert.strictEqual(intervalSampleCell('f:equal_weights',250,0,null),'–');
+// An actual even-degree record must still be shown, not hidden by a UI filter.
+rows.length=0; extraDegree=16; table();
+assert.deepStrictEqual(rows.map(r=>+r.dataset.n),[16,...denseDegrees,...samples]);
 assert.strictEqual(EXMX('triangle'),300);
 const isEfficiencySimplex=()=>false,efficiencyKeys=()=>['lob'],allKeys=efficiencyKeys;
 const ownSeriesOf=()=>Array(200).fill(1).concat([9999]),efficiencyCounts=ownSeriesOf;
