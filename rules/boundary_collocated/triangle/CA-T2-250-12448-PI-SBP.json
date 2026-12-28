@@ -11,7 +11,7 @@
  "method": "lattice start in angle coordinates (spacing 1), fixed boundary orbits, chunked LM",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated_large.py --degree 250 --lattice-start 1 --work work --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 5.551115123125783e-17,
  "nodes": [
   [0.0, 0.0, 4.4830300171746336e-09],
