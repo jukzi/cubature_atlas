@@ -7,7 +7,7 @@
 | **Role** | `literature` (joins the Literature comparison column on the website) |
 | **Quality** | `PI` (positive weights, all nodes in the closed domain) |
 | **Symmetry** | `full` (S3 on the triangle, S4 on the tetrahedron) |
-| **Domains** | `triangle/`, `tetra/` |
+| **Domains** | `triangle/`, `tetra/`, `pentatope/` |
 
 ## Goal
 
@@ -19,6 +19,7 @@ Reproduces for comparison the fully symmetric positive-interior (`PI`) simplex r
 - **Coverage**:
   - `triangle/`: degrees 4 to 20 (17 rules, fully symmetric).
   - `tetra/`: degrees 4 to 20 (17 rules, fully symmetric).
+  - `pentatope/`: degrees 4 to 16 (13 rules, fully symmetric; the 4-simplex, volume `1/24`), made by `code/import_chuluunbaatar_2022.py` from the files `supp/4d/dd4o*.dat` of the supplementary material (weights `w/24`, nodes from the barycentric orbits).
 - **Source data**: Taken from the paper's supplementary material (published to 50 digits), mapped to the Atlas unit simplices (`triangle`: area `1/2`, `tetra`: volume `1/6`), and rounded to double precision.
 
 ## Importing and Verification
