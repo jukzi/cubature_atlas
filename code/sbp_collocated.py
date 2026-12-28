@@ -19,6 +19,7 @@ import json
 import math
 import os
 import sys
+import time
 from pathlib import Path
 
 # Keep BLAS/OpenMP single-threaded for deterministic, reproducible solves.
@@ -36,6 +37,7 @@ import numpy as np
 from atlas_kernels import compiled, legendre as legendre_tables
 from scipy.optimize import nnls
 from scipy.sparse import csr_matrix
+from scipy.spatial import cKDTree
 from scipy.linalg import qr as scipy_qr, solve_triangular
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1235,13 +1237,15 @@ class CollocatedProblem:
         return out
 
 
-def _lm_solve(prob, theta0, max_iter=250, tol=1e-14):
+def _lm_solve(prob, theta0, max_iter=250, tol=1e-14, deadline=None):
     """Marquardt-scaled Levenberg-Marquardt solver with SVD fallback."""
     theta = theta0.copy()
     r, jac = prob.residual_and_jacobian(theta)
     cost = 0.5 * float(r @ r)
     lam = 1e-3
     for it in range(max_iter):
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         if float(np.max(np.abs(r))) < tol:
             break
         if os.environ.get("SBP_VERBOSE") and it % 10 == 0:
@@ -1253,6 +1257,8 @@ def _lm_solve(prob, theta0, max_iter=250, tol=1e-14):
         g = js.T @ r
         accepted = False
         for _ in range(12):
+            if deadline is not None and time.monotonic() >= deadline:
+                break
             diag = np.maximum(np.diag(jtj), 1e-10)
             lhs = jtj + lam * np.diag(diag)
             try:
@@ -1275,6 +1281,8 @@ def _lm_solve(prob, theta0, max_iter=250, tol=1e-14):
             break
     # Final minimum-norm Gauss-Newton polish steps for full 64-bit accuracy.
     for _ in range(10):
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         r, jac = prob.residual_and_jacobian(theta)
         if float(np.max(np.abs(r))) < 1e-15:
             break
@@ -1315,7 +1323,7 @@ def _vp_fit(prob, theta, jac=True):
     return res, w, jp, dw
 
 
-def _vp_solve(prob, theta0, max_iter=300, w_floor=0.0):
+def _vp_solve(prob, theta0, max_iter=300, w_floor=0.0, deadline=None):
     """Levenberg-Marquardt on the interior coordinates only; the weights follow as the linear
     least-squares solution, negative weights are pushed back by a penalty. Returns theta with
     the weights set to sqrt(w) (for the usual _lm_solve polish) and the moment residual."""
@@ -1337,11 +1345,15 @@ def _vp_solve(prob, theta0, max_iter=300, w_floor=0.0):
     r, j, w = full(x, True)
     cost, lam = 0.5 * float(r @ r), 1e-3
     for _ in range(max_iter):
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         if float(np.max(np.abs(r[:prob.m]))) < 1e-14 and not np.any(r[prob.m:]):
             break
         g, h = j.T @ r, j.T @ j
         accepted = False
         for _ in range(12):
+            if deadline is not None and time.monotonic() >= deadline:
+                break
             try:
                 step = -np.linalg.solve(h + lam * np.diag(np.maximum(np.diag(h), 1e-10)), g)
             except np.linalg.LinAlgError:
@@ -1372,6 +1384,8 @@ LATTICE_START = 0.0
 BIG_START_2D = False
 FAST_ELIMINATE = False
 BIG_START_2D_FACTOR = 1.6
+COMPACT_START = False
+COMPACT_SECONDS = 110.0
 
 # orbit-kind counts (axis-like, diag3, diag2, plane0, plane2, gen) of the large interior starts of --big-start
 BIG_START_SHAPES = [(2, 2, 2, 3, 3, 3), (1, 2, 2, 2, 2, 2), (2, 3, 3, 4, 4, 4), (1, 1, 2, 2, 2, 3), (2, 2, 3, 3, 3, 4)]
@@ -1589,10 +1603,12 @@ def _validate_candidate(domain, degree, nodes, weights, expected_n):
     return True, res
 
 
-def _eliminate_batches(domain, degree, fixed_orbits, prob, theta):
+def _eliminate_batches(domain, degree, fixed_orbits, prob, theta, deadline=None):
     """Drop the k interior orbits with the smallest total weight at once (k halves on failure)."""
     k = max(2, prob.n_free // 8)
     while k >= 2 and prob.n_free > k + 1:
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         wts = theta[:prob.n_orbits] ** 2
         free_w = wts[prob.n_fixed:] * prob.free_mults
         drop = set(i for i in np.argsort(free_w) if prob.free_kinds[i] != "center")
@@ -1606,7 +1622,7 @@ def _eliminate_batches(domain, degree, fixed_orbits, prob, theta):
             for j in keep:
                 parts.append(theta[prob.coord_slices[j]])
             theta0 = new.nnls_init_weights(np.concatenate(parts))
-            th, res = _lm_solve(new, theta0)
+            th, res = _lm_solve(new, theta0, deadline=deadline)
             if res <= 1e-12:
                 nodes, weights = new.expand_rule(th)
                 ok, _ = _validate_candidate(domain, degree, nodes, weights, new.total_nodes)
@@ -1617,17 +1633,21 @@ def _eliminate_batches(domain, degree, fixed_orbits, prob, theta):
     return prob, theta
 
 
-def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=8, single_attempt=False):
+def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=8, single_attempt=False, deadline=None):
     """Warm-start node removal: drop one interior orbit, re-solve, repeat while it converges."""
     if FAST_ELIMINATE and not single_attempt:
-        prob, theta = _eliminate_batches(domain, degree, fixed_orbits, prob, theta)
+        prob, theta = _eliminate_batches(domain, degree, fixed_orbits, prob, theta, deadline=deadline)
     while prob.n_free > 1:
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         wts = theta[:prob.n_orbits] ** 2
         free_w = wts[prob.n_fixed:] * prob.free_mults
         order = [i for i in np.argsort(free_w) if prob.free_kinds[i] != "center"] + \
                 [i for i in np.argsort(free_w) if prob.free_kinds[i] == "center"]
         done = False
         for i in order[:max_candidates]:
+            if deadline is not None and time.monotonic() >= deadline:
+                break
             kinds = [k for j, k in enumerate(prob.free_kinds) if j != i]
             new = CollocatedProblem(domain, degree, fixed_orbits, kinds)
             if new.n_params < new.m:
@@ -1639,7 +1659,7 @@ def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=
                 if j != i:
                     parts.append(theta[sl])
             theta0 = new.nnls_init_weights(np.concatenate(parts))
-            th, res = _lm_solve(new, theta0, max_iter=40 if single_attempt else 250)
+            th, res = _lm_solve(new, theta0, max_iter=40 if single_attempt else 250, deadline=deadline)
             if res > 1e-12:
                 continue
             nodes, weights = new.expand_rule(th)
@@ -1707,6 +1727,220 @@ def _lattice_start_cube(degree, fixed_orbits, frac):
         theta[sl] = [_logit(v) for v in par]
     theta[:prob.n_orbits] = 1.0
     return prob, prob.nnls_init_weights(theta)
+
+
+def _classify_box_rep(rep, tol=1e-8):
+    """Classify a canonical sorted absolute interior box representative."""
+    if len(rep) == 2:
+        a, b = rep
+        if a < tol:
+            return "center", []
+        if b < tol:
+            return "axis", [a]
+        if abs(a - b) < tol:
+            return "diag", [a]
+        return "gen", [a, b]
+    a, b, c = rep
+    if a < tol:
+        return "center", []
+    if b < tol:
+        return "axis", [a]
+    if c < tol:
+        return ("diag2", [a]) if abs(a - b) < tol else ("plane0", [a, b])
+    if abs(a - b) < tol and abs(b - c) < tol:
+        return "diag3", [a]
+    if abs(a - b) < tol:
+        return "plane2", [a, c]
+    if abs(b - c) < tol:
+        return "plane2", [b, a]
+    return "gen", [a, b, c]
+
+
+def _box_orbit_key(rep):
+    return tuple(np.round(np.sort(np.abs(rep))[::-1], 10))
+
+
+def _warm_box_problem(domain, degree, fixed_orbits, source):
+    """Retain proven source interior orbit coordinates; replace only the required boundary.
+
+    If the fixed boundary matches the source, retain its weights as well. If it
+    differs, refit all weights initially by NNLS. No source rule is modified.
+    """
+    dim = DOMAIN_DIM[domain]
+    rows = np.asarray(source["nodes"], dtype=float)
+    weights = np.asarray(source["weights"], dtype=float)
+    groups = {}
+    for i, x in enumerate(rows):
+        groups.setdefault(_box_orbit_key(x), []).append(i)
+    fixed_weights = {}
+    kinds, params, interior_weights = [], [], []
+    for key, ids in groups.items():
+        if np.max(np.abs(rows[ids])) >= 1.0 - 1e-12:
+            fixed_weights[key] = (float(np.mean(weights[ids])), len(ids))
+            continue
+        rep = np.sort(np.abs(rows[ids]), axis=1)[:, ::-1].mean(axis=0)
+        kind, values = _classify_box_rep(rep)
+        mult, npar = BOX_ORBIT_META[dim][kind]
+        if len(ids) != mult or len(values) != npar:
+            return None
+        encoded = np.array([_logit(v) for v in values])
+        representative, _, _ = _box_orbit_rep_and_jac(dim, kind, encoded)
+        expanded = _expand_box_orbit(representative)
+        if len(expanded) != mult or cKDTree(rows[ids]).query(expanded)[0].max() > 1e-8:
+            # A nearly coincident or almost-boundary orbit cannot be reused as
+            # an ordinary full interior orbit with this parameterization.
+            return None
+        kinds.append(kind)
+        params.append(encoded)
+        interior_weights.append(float(np.mean(weights[ids])))
+    prob = CollocatedProblem(domain, degree, fixed_orbits, kinds)
+    theta = np.zeros(prob.n_params)
+    for sl, par in zip(prob.coord_slices, params):
+        theta[sl] = par
+    fw = [fixed_weights.get(_box_orbit_key(rep)) for rep, _ in fixed_orbits]
+    match = (len(fixed_weights) == len(fixed_orbits) and
+             all(v is not None and v[1] == mult for v, (_, mult) in zip(fw, fixed_orbits)))
+    if match:
+        theta[:prob.n_orbits] = np.sqrt([v[0] for v in fw] + interior_weights)
+    else:
+        theta[:prob.n_orbits] = 1.0
+        theta = prob.nnls_init_weights(theta)
+    return prob, theta
+
+
+def _stored_box_sources(domain, degree, limit):
+    """Proven nearby collocated rules, nearest degree first; no tensor fallback sources."""
+    files = []
+    for family, tag in (("boundary_collocated_recursive", "SBR"), ("boundary_collocated", "SBP")):
+        folder = ROOT / "rules" / family / domain
+        for path in folder.glob("CA-%s-*-*-PI-%s.json" % (DOMAIN_SYM[domain], tag)):
+            parts = path.stem.split("-")
+            sd, count = int(parts[2]), int(parts[3])
+            if abs(sd - degree) <= 6 and count <= limit:
+                files.append((abs(sd - degree), count, tag != "SBR", path))
+    for _, _, _, path in sorted(files):
+        if not is_proven_and_ready(path):
+            continue
+        rule = load_rule(path)
+        if (rule.get("domain") != domain or rule.get("quality") != "PI" or
+                rule.get("symmetry") != "full" or "tensor-product Gauss-Lobatto" in rule.get("method", "")):
+            continue
+        yield rule, path.relative_to(ROOT).as_posix()
+
+
+def _compact_lattice_box(domain, degree, fixed_orbits, fraction):
+    """A deterministic staggered angle lattice with a sub-tensor point budget."""
+    dim = DOMAIN_DIM[domain]
+    tensor_count = ((degree + 3) // 2) ** dim
+    target = max(1, int(fraction * tensor_count) - sum(mult for _, mult in fixed_orbits))
+    for m in range(2, 2 * degree + 4):
+        reps = {}
+        for ts in ((np.arange(m) + .5) * math.pi / m, np.arange(1, m) * math.pi / m):
+            coord = np.unique(np.round(np.abs(np.cos(ts)), 12))
+            for values in itertools.combinations_with_replacement(coord, dim):
+                rep = np.asarray(values[::-1])
+                reps[_box_orbit_key(rep)] = rep
+        orbits = [_classify_box_rep(rep) for rep in reps.values()]
+        if sum(BOX_ORBIT_META[dim][k][0] for k, _ in orbits) >= target:
+            break
+    else:
+        return None
+    prob = CollocatedProblem(domain, degree, fixed_orbits, [kind for kind, _ in orbits])
+    if prob.total_nodes >= tensor_count or prob.n_params < prob.m:
+        return None
+    theta = np.zeros(prob.n_params)
+    for sl, (_, par) in zip(prob.coord_slices, orbits):
+        theta[sl] = [_logit(v) for v in par]
+    theta[:prob.n_orbits] = 1.0
+    return prob, prob.nnls_init_weights(theta)
+
+
+def _solve_compact_box(domain, degree, fixed_orbits, save_fit=None):
+    """Try plausible compact warm/lattice layouts rather than axis-only enumeration.
+
+    A valid compact incumbent is checkpointed before bounded interior removal.
+    A failed or oversized start never becomes a candidate, and the Lobatto
+    tensor formula is never used in this search path.
+    """
+    deadline = time.monotonic() + COMPACT_SECONDS
+    dim = DOMAIN_DIM[domain]
+    tensor_count = ((degree + 3) // 2) ** dim
+    if sum(mu for _, mu in fixed_orbits) >= tensor_count:
+        return None
+
+    def starts():
+        for source, path in itertools.islice(_stored_box_sources(domain, degree, tensor_count - 1), 4):
+            if time.monotonic() >= deadline:
+                return
+            yield _warm_box_problem(domain, degree, fixed_orbits, source), "stored interior from " + path
+        for fraction in ((.60, .72, .82) if dim == 3 else (.65, .77, .87)):
+            if time.monotonic() >= deadline:
+                return
+            yield _compact_lattice_box(domain, degree, fixed_orbits, fraction), "staggered angle lattice %.2f" % fraction
+
+    def family_ok(fit):
+        from atlas_symmetry import rule_symmetry_key
+        x, w = fit["nodes"], fit["weights"]
+        symmetry = rule_symmetry_key(dict(domain=domain, nodes=x, weights=w))
+        if FAMILY_TAG == "SBR" and domain == "cube":
+            return boundary_check.is_recursive(domain, x, w, degree, symmetry)
+        if not boundary_check.is_boundary_collocated(domain, x, w, degree, symmetry):
+            return False
+        return FAMILY_TAG != "SBR" or boundary_check.has_corners(domain, x)
+
+    best = None
+    for start, label in starts():
+        if time.monotonic() >= deadline:
+            break
+        if start is None:
+            continue
+        prob, theta0 = start
+        if prob.n_params < prob.m or prob.total_nodes >= tensor_count:
+            continue
+        if best is not None and prob.total_nodes >= len(best["weights"]):
+            continue
+        print("Compact %s start: %s (%d nodes, %d unknowns / %d equations)" % (
+            domain, label, prob.total_nodes, prob.n_params, prob.m), flush=True)
+        theta = theta0
+        res = float(np.max(np.abs(prob.residual_only(theta))))
+        # Preserve time for alternate layouts and for elimination of a good start.
+        trial_deadline = min(deadline, time.monotonic() + max(3.0, (deadline-time.monotonic()) * .35))
+        if res > 1e-12:
+            theta, res = _lm_solve(prob, theta, max_iter=160, deadline=trial_deadline)
+        if res > 1e-12 and time.monotonic() < trial_deadline:
+            theta, res = _vp_solve(prob, theta0, max_iter=100, w_floor=.005, deadline=trial_deadline)
+            if time.monotonic() < trial_deadline:
+                theta, res = _lm_solve(prob, theta, max_iter=100, deadline=trial_deadline)
+        if res > 1e-12:
+            continue
+        nodes, weights = prob.expand_rule(theta)
+        ok, mono = _validate_candidate(domain, degree, nodes, weights, prob.total_nodes)
+        if not ok:
+            continue
+        candidate = dict(nodes=nodes, weights=weights, residual=mono, free_kinds=prob.free_kinds,
+                         compact_source=label)
+        if not family_ok(candidate):
+            continue
+        best = candidate
+        if save_fit is not None:
+            save_fit(best)
+        if ELIMINATE and time.monotonic() < deadline:
+            # Batch weak orbits before single-orbit trials; both preserve all
+            # fixed face nodes and use the original numerical validator.
+            reduced_prob, reduced_theta = _eliminate_batches(domain, degree, fixed_orbits, prob, theta,
+                                                               deadline=deadline)
+            reduced = _eliminate_orbits(domain, degree, fixed_orbits, reduced_prob, reduced_theta,
+                                        max_candidates=6, deadline=deadline)
+            if (len(reduced["weights"]) < len(best["weights"]) and reduced["residual"] <= RES_ACCEPT
+                    and family_ok(reduced)):
+                reduced["compact_source"] = label
+                best = reduced
+                if save_fit is not None:
+                    save_fit(best)
+        # A compact candidate is sufficient; do not burn the full budget trying
+        # unrelated larger layouts after a successful elimination campaign.
+        break
+    return best
 
 
 def _solve_big_start(domain, degree, fixed_orbits):
@@ -2012,32 +2246,34 @@ def _repo_facet_rule(domain, degree, recursive):
     """Use a smallest proven stored face of the exact required polynomial degree.
 
     A recursive face must have corners as well as positive edge quadrature.
-    Prefer the recursive family, but a base-family face meeting these same
-    conditions is also admissible. Never depend on a proposed or stale proof.
+    Use the smallest eligible face across the recursive and base families,
+    preferring the recursive family on equal point count. Never depend on a proposed or stale proof.
     The face weights are independent of the subsequently fitted volume weights.
     """
     families = [("boundary_collocated_recursive", "SBR"), ("boundary_collocated", "SBP")] if recursive else [
         ("boundary_collocated", "SBP")]
+    files = []
     for family, tag in families:
         pattern = "CA-%s-%02d-*-PI-%s.json" % (DOMAIN_SYM[domain], degree, tag)
         folder = ROOT / "rules" / family / domain
-        paths = sorted(folder.glob(pattern), key=lambda path: int(path.stem.split("-")[3]))
-        for path in paths:
-            if not is_proven_and_ready(path):
-                continue
-            rule = load_rule(path)
-            if (rule.get("domain"), rule.get("degree"), rule.get("family"), rule.get("quality")) != (
-                    domain, degree, family, "PI"):
-                continue
-            nodes = np.asarray(rule["nodes"], dtype=float)
-            weights = np.asarray(rule["weights"], dtype=float)
-            if not boundary_check.is_boundary_collocated(domain, nodes, weights, degree, rule["symmetry"]):
-                continue
-            if recursive and not boundary_check.has_corners(domain, nodes):
-                continue
-            source = path.relative_to(ROOT).as_posix()
-            print("Reusing proven %s face: %s" % (domain, source), flush=True)
-            return nodes, source
+        for path in folder.glob(pattern):
+            files.append((int(path.stem.split("-")[3]), tag != "SBR", path, family))
+    for _, _, path, family in sorted(files):
+        if not is_proven_and_ready(path):
+            continue
+        rule = load_rule(path)
+        if (rule.get("domain"), rule.get("degree"), rule.get("family"), rule.get("quality")) != (
+                domain, degree, family, "PI"):
+            continue
+        nodes = np.asarray(rule["nodes"], dtype=float)
+        weights = np.asarray(rule["weights"], dtype=float)
+        if not boundary_check.is_boundary_collocated(domain, nodes, weights, degree, rule["symmetry"]):
+            continue
+        if recursive and not boundary_check.has_corners(domain, nodes):
+            continue
+        source = path.relative_to(ROOT).as_posix()
+        print("Reusing proven %s face: %s" % (domain, source), flush=True)
+        return nodes, source
     return None
 
 
@@ -2329,6 +2565,8 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
             cmd += " --lattice-only"
     if BIG_START_2D_FACTOR != 1.6:
         cmd += " --big-factor %g" % BIG_START_2D_FACTOR
+    if COMPACT_START:
+        cmd += " --compact-start --compact-seconds %g" % COMPACT_SECONDS
     return cmd + " --out results"
 
 
@@ -2356,16 +2594,26 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             cmd = "python %s square --degree %d --tensor --out results" % (SCRIPT_REL, degree)
             return build_rule_record(domain, degree, pts, wts, method, None, cmd)
         fixed = build_square_boundary_orbits(degree, facet)
-        sol = solve_collocated("square", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
+
+        def record(fit):
+            method = (
+                "Full-symmetry boundary-collocated PI rule on [-1, 1]^2 with fixed %s edge nodes "
+                "and %d interior orbits solved by Levenberg-Marquardt"
+                % (facet.upper(), len(fit["free_kinds"]))
+            )
+            if "compact_source" in fit:
+                method += "; compact warm start: " + fit["compact_source"]
+            cmd = _format_search_cmd("square", degree, facet, seed, starts, max_extra)
+            return build_rule_record(domain, degree, fit["nodes"], fit["weights"], method, seed, cmd)
+
+        if COMPACT_START:
+            sol = _solve_compact_box("square", degree, fixed,
+                                     (lambda fit: save_start(record(fit))) if save_start else None)
+        else:
+            sol = solve_collocated("square", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
         if sol is None:
             raise RuntimeError("no square rule found for degree %d (facet=%s)" % (degree, facet))
-        method = (
-            "Full-symmetry boundary-collocated PI rule on [-1, 1]^2 with fixed %s edge nodes "
-            "and %d interior orbits solved by Levenberg-Marquardt"
-            % (facet.upper(), len(sol["free_kinds"]))
-        )
-        cmd = _format_search_cmd("square", degree, facet, seed, starts, max_extra)
-        return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
+        return record(sol)
 
     if domain == "cube":
         if degree % 2 == 0:
@@ -2403,21 +2651,30 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             fixed = build_cube_boundary_orbits(degree, "lgl", face_nodes=face_nodes)
         else:
             fixed = build_cube_boundary_orbits(degree, facet)
-        sol = solve_collocated("cube", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
+        def record(fit):
+            method = (
+                "Full-symmetry boundary-collocated PI rule on [-1, 1]^3 with fixed %s face nodes "
+                "and %d interior orbits solved by Levenberg-Marquardt"
+                % (facet.upper(), len(fit["free_kinds"]))
+            )
+            if face_source:
+                method += "; fixed face nodes from " + face_source
+            if "compact_source" in fit:
+                method += "; compact warm start: " + fit["compact_source"]
+            elif BIG_START:
+                method += (" (large targeted interior start, then interior orbits removed one by one with warm-start "
+                           "re-solves)")
+            cmd = _format_search_cmd("cube", degree, facet, seed, starts, max_extra)
+            return build_rule_record(domain, degree, fit["nodes"], fit["weights"], method, seed, cmd)
+
+        if COMPACT_START:
+            sol = _solve_compact_box("cube", degree, fixed,
+                                     (lambda fit: save_start(record(fit))) if save_start else None)
+        else:
+            sol = solve_collocated("cube", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
         if sol is None:
             raise RuntimeError("no cube rule found for degree %d (facet=%s)" % (degree, facet))
-        method = (
-            "Full-symmetry boundary-collocated PI rule on [-1, 1]^3 with fixed %s face nodes "
-            "and %d interior orbits solved by Levenberg-Marquardt"
-            % (facet.upper(), len(sol["free_kinds"]))
-        )
-        if face_source:
-            method += "; fixed face nodes from " + face_source
-        if BIG_START:
-            method += (" (large targeted interior start, then interior orbits removed one by one with warm-start "
-                       "re-solves)")
-        cmd = _format_search_cmd("cube", degree, facet, seed, starts, max_extra)
-        return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
+        return record(sol)
 
     if domain == "triangle":
         fixed = build_triangle_boundary_orbits(degree, facet)
@@ -2505,13 +2762,20 @@ def parse_args(argv=None):
     parser.add_argument("--big-start-2d", action="store_true", help="square, triangle: one large targeted interior start (about 1.6 times the number of free unknowns), then remove orbits one by one (implies --targeted)")
     parser.add_argument("--greedy-start", type=float, default=None, metavar="RATIO", help="tetra: deterministic farthest-point interior start in angle space with RATIO times the moment equations as unknowns, faces from the stored triangle rules (no ladder), then orbit elimination")
     parser.add_argument("--lattice-only", action="store_true", help="triangle --lattice-start: keep the lattice solution without removing orbits")
-    parser.add_argument("--save-start", action="store_true", help="save the initial tetra lattice rule before elimination")
+    parser.add_argument("--save-start", action="store_true", help="save an initial validated lattice or compact rule before elimination")
+    parser.add_argument("--compact-start", action="store_true", help="square/cube: reuse proven compact interior orbits or a sub-tensor staggered lattice, then bounded elimination")
+    parser.add_argument("--compact-seconds", type=float, default=110.0, help="wall-clock search budget for --compact-start")
     parser.add_argument("--tetra-lattice", type=float, default=None, metavar="RATIO", help="tetra: BCC lattice in angle coordinates (Td invariant) with RATIO times the moment equations as unknowns as the deterministic start, faces from the stored triangle rules")
     parser.add_argument("--weight-floor", type=float, default=0.0, metavar="EPS", help="--tetra-lattice: variable projection keeps every weight above EPS times the mean weight")
     parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--lattice-start", type=float, nargs="?", const=1.0, default=0.0, metavar="FRAC", help="triangle: regular lattice in angle coordinates as the large interior start (full symmetry), then remove orbits (use with --fast-eliminate); cube: BCC lattice in angle coordinates with about FRAC times the tensor-product node count (implies --big-start and --fast-eliminate), then remove orbits one by one")
     parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.compact_start and (args.domain not in ("square", "cube") or args.tensor):
+        parser.error("--compact-start is a non-tensor square/cube search")
+    if not math.isfinite(args.compact_seconds) or args.compact_seconds <= 0:
+        parser.error("--compact-seconds must be positive and finite")
+    return args
 
 
 def main(argv=None):
@@ -2524,7 +2788,8 @@ def main(argv=None):
     START_SIZE = (args.domain, args.degree, args.start_points) if args.start_points else None
     ELIMINATE = args.eliminate
     global BIG_START, BIG_START_2D, FAST_ELIMINATE, BIG_START_2D_FACTOR, LATTICE_START, GREEDY_RATIO
-    global TETRA_LATTICE, WEIGHT_FLOOR
+    global TETRA_LATTICE, WEIGHT_FLOOR, COMPACT_START, COMPACT_SECONDS
+    COMPACT_START, COMPACT_SECONDS = args.compact_start, args.compact_seconds
     GREEDY_RATIO = args.greedy_start
     TETRA_LATTICE = args.tetra_lattice
     WEIGHT_FLOOR = args.weight_floor

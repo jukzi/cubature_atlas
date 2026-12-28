@@ -341,6 +341,134 @@ class SearchTests(unittest.TestCase):
                     self.assertIn("--eliminate", args)
                     self.assertNotIn("--tensor", args)
 
+    def test_recursive_square_uses_exact_compact_sbp_incumbent(self):
+        from prepare_pr_rules import exact_rule_core
+
+        opts = SimpleNamespace(tries=1, seed=42, timeout=20)
+        folder = self.family("boundary_collocated_recursive")
+        for degree in (27, 29, 31):
+            with self.subTest(degree=degree):
+                source, = [
+                    row for row in search.catalog(search.RULES/"boundary_collocated", "square")
+                    if row.degree == degree]
+                raw = source.path.read_text(encoding="utf8")
+                job = search.Search(folder, "square", degree, opts, self.root)
+                with patch.object(job, "run") as run:
+                    candidate = job.solve()
+                self.assertIsNotNone(candidate)
+                self.assertEqual(job.count, source.count)
+                self.assertLess(job.count, ((degree+3)//2)**2)
+                copied = candidate.read_text(encoding="utf8")
+                self.assertEqual(exact_rule_core(copied), exact_rule_core(raw))
+                self.assertEqual(source.path.read_text(encoding="utf8"), raw)
+                data = json.loads(copied)
+                self.assertEqual(data["copied_from"], "rules/" + source.path.relative_to(search.RULES).as_posix())
+                self.assertEqual(data["status"], "proposed")
+                original = json.loads(raw)
+                for key in ("origin", "author", "reproduce"):
+                    self.assertEqual(data[key], original[key])
+                self.assertTrue(data["method"].endswith(original["method"]))
+                run.assert_called_once()
+                args = run.call_args.args
+                self.assertIn("--compact-start", args)
+                self.assertIn("--eliminate", args)
+                self.assertNotIn("--tensor", args)
+                self.assertLess(args[args.index("--start-points")+1], source.count)
+
+    def test_recursive_cube_uses_compatible_exact_sbp_incumbent(self):
+        from prepare_pr_rules import exact_rule_core
+
+        opts = SimpleNamespace(tries=1, seed=42, timeout=20)
+        folder = self.family("boundary_collocated_recursive")
+        degree = 23
+        source, = [row for row in search.catalog(search.RULES/"boundary_collocated", "cube")
+                   if row.degree == degree]
+        job = search.Search(folder, "cube", degree, opts, self.root)
+        with patch.object(job, "run") as run:
+            candidate = job.solve()
+        self.assertIsNotNone(candidate)
+        self.assertEqual(job.count, source.count)
+        self.assertLess(job.count, ((degree+3)//2)**3)
+        copied = candidate.read_text(encoding="utf8")
+        raw = source.path.read_text(encoding="utf8")
+        self.assertEqual(exact_rule_core(copied), exact_rule_core(raw))
+        self.assertEqual(json.loads(copied)["copied_from"], "rules/" + source.path.relative_to(search.RULES).as_posix())
+        run.assert_called_once()
+        self.assertIn("--compact-start", run.call_args.args)
+        self.assertNotIn("--tensor", run.call_args.args)
+
+    def test_higher_proven_sbr_rule_caps_redundant_candidates(self):
+        opts = SimpleNamespace(tries=1, seed=42, timeout=20)
+        folder = self.family("boundary_collocated_recursive")
+        # A genuine independently proven higher-degree SBR rule in an
+        # isolated destination family sets the point cap, not an unproven one.
+        higher, = [row for row in search.catalog(search.RULES/"boundary_collocated_recursive", "square")
+                   if row.degree == 25]
+        dest = folder/"square"
+        dest.mkdir()
+        for path in (higher.path, higher.path.with_suffix(".proof")):
+            shutil.copyfile(path, dest/path.name)
+        job = search.Search(folder, "square", 23, opts, self.root)
+        self.assertEqual(job.recursive_boundary_cap(), higher.count-1)
+        # A redundant hypothetical same-degree source at this count must be
+        # skipped before reading/proving it; this does not claim existence.
+        dominated = search.Entry(self.root/"unused.json", 23, higher.count, "PI")
+        with patch.object(search, "catalog", return_value=[dominated]), patch.object(job, "run") as run:
+            self.assertIsNone(job.solve())
+        args = run.call_args_list[0].args
+        self.assertLessEqual(args[args.index("--start-points")+1], higher.count-1)
+        self.assertIn("--compact-start", args)
+        with patch.object(search.family_checks, "check_file") as check:
+            job.consider(self.root/f"CA-C2-23-{higher.count}-PI-SBR.json")
+        check.assert_not_called()
+        (dest/higher.path.with_suffix(".proof").name).unlink()
+        self.assertIsNone(job.recursive_boundary_cap())
+
+    def test_recursive_square_rejects_stale_sibling(self):
+        opts = SimpleNamespace(tries=1, seed=42, timeout=20)
+        job = search.Search(self.family("boundary_collocated_recursive"), "square", 27, opts, self.root)
+        with patch("prepare_pr_rules.is_proven_and_ready", return_value=False), patch.object(job, "run") as run:
+            self.assertIsNone(job.solve())
+        self.assertEqual(run.call_count, 2)
+        self.assertIn("--compact-start", run.call_args_list[0].args)
+        for call in run.call_args_list:
+            self.assertNotIn("--tensor", call.args)
+
+    def test_recursive_cube_compact_route_without_tensor_fallback(self):
+        opts = SimpleNamespace(tries=1, seed=42, timeout=20)
+        job = search.Search(self.family("boundary_collocated_recursive"), "cube", 13, opts, self.root)
+        with patch.object(job, "recursive_boundary_incumbent", return_value=None), patch.object(job, "run") as run:
+            self.assertIsNone(job.solve())
+        self.assertEqual(run.call_count, 2)
+        first, second = [call.args for call in run.call_args_list]
+        self.assertIn("--compact-start", first)
+        self.assertEqual(first[first.index("--compact-seconds")+1], 15)
+        self.assertNotIn("--compact-start", second)
+        for args in (first, second):
+            self.assertNotIn("--tensor", args)
+            self.assertIn("--eliminate", args)
+        # Do not immediately launch another long solve after timeout.
+        def expire(*args):
+            job.timed_out = True
+        with patch.object(job, "recursive_boundary_incumbent", return_value=None), patch.object(job, "run", side_effect=expire) as run:
+            self.assertIsNone(job.solve())
+        run.assert_called_once()
+
+    def test_signed_rank_lower_bound(self):
+        opts = SimpleNamespace(tries=1, seed=42, timeout=20)
+        for quality in ("NI", "NO", "PO"):
+            folder = self.family(search.PI[:-2]+quality)
+            for domain in ("square", "triangle"):
+                for degree in (3, 5):
+                    with self.subTest(quality=quality, domain=domain, degree=degree):
+                        job = search.Search(folder, domain, degree, opts, self.root)
+                        self.assertEqual(job.lower, search.size(domain, degree//2) + (quality in ("NI", "NO")))
+                        if quality == "NO":
+                            self.assertLess(job.upper, job.lower)
+                            with patch.object(job, "free_search") as free:
+                                self.assertIsNone(job.solve())
+                            free.assert_not_called()
+
     def test_sphere_fixed_weight_uses_eligible_sibling(self):
         folder = self.family("theoretical_weights")
         opts = SimpleNamespace(tries=1, seed=42, timeout=30, solver="auto", starter="auto")

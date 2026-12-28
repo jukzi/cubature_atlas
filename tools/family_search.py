@@ -171,6 +171,11 @@ class Search:
         self.lower = size(domain, degree//2)
         self.upper = self.start + options.tries
         self.quality = self.meta.get("quality") or "PI"
+        if self.quality in ("NI", "NO"):
+            # Exactness through n makes the degree-floor(n/2) moment Gram
+            # matrix positive definite. The positive nodes alone must span
+            # all its rows; at least one additional node must be negative.
+            self.lower += 1
         if self.quality != "PI":
             # Never emit a dominated exterior or signed proposal.
             classes = ("PI", "PO") if self.quality == "NO" else ("PI",)
@@ -178,9 +183,10 @@ class Search:
                 m = atlas.ID_RE.fullmatch(path.stem)
                 if m and m[4] in classes:
                     self.upper = min(self.upper, int(m[3])-1)
-        self.start = min(self.start, self.upper) if self.upper >= self.lower else self.start
+        self.start = max(self.lower, min(self.start, self.upper)) if self.upper >= self.lower else self.start
         self.best = None
         self.count = None
+        self.boundary_cap = None
         self.calls = 0
 
     def consider(self, path):
@@ -192,6 +198,8 @@ class Search:
         if self.count is not None and count >= self.count:
             return
         if self.quality != "PI" and count > self.upper:
+            return
+        if self.boundary_cap is not None and count > self.boundary_cap:
             return
         try:
             family_checks.check_file(self.folder, path, self.check)
@@ -593,15 +601,80 @@ class Search:
                          "--tries", self.args.tries, "--seed", self.args.seed, retag=True)
                 break
 
+    def recursive_boundary_cap(self):
+        """A proven higher-degree SBR rule makes same/larger counts redundant."""
+        from prepare_pr_rules import is_proven_and_ready
+
+        for row in sorted(self.rows, key=lambda r: r.count):
+            if row.degree <= self.n or row.quality != "PI" or not is_proven_and_ready(row.path):
+                continue
+            source = json.loads(row.path.read_text(encoding="utf8"))
+            if (source.get("id"), source.get("family"), source.get("domain"),
+                    source.get("degree"), source.get("quality"), source.get("points")) == (
+                    row.path.stem, self.family, self.dom, row.degree, "PI", row.count):
+                return row.count-1
+        return None
+
+    def recursive_boundary_incumbent(self):
+        """For box domains, a proven compact SBP rule can also satisfy SBR.
+
+        Keep the literal source decimals and provenance. The recursive family
+        checker still checks the candidate, including corners and (in 3D)
+        edge rules. A proven sibling's label alone is not sufficient. Tensor grids are not
+        acceptable substitutes for a compact search result.
+        """
+        from prepare_pr_rules import copy_rule_text, is_proven_and_ready
+
+        tensor_count = ((self.n+3)//2)**atlas.DIM[self.dom]
+        for row in sorted(catalog(RULES/BOUNDARY[0], self.dom), key=lambda r: r.count):
+            if row.degree != self.n or row.quality != "PI" or row.count >= tensor_count:
+                continue
+            if self.boundary_cap is not None and row.count > self.boundary_cap:
+                continue
+            if not is_proven_and_ready(row.path):
+                continue
+            raw = row.path.read_text(encoding="utf8")
+            source = json.loads(raw)
+            if (source.get("id"), source.get("family"), source.get("domain"),
+                    source.get("degree"), source.get("quality"), source.get("points")) != (
+                    row.path.stem, BOUNDARY[0], self.dom, self.n, "PI", row.count):
+                continue
+            source_path = "rules/" + row.path.relative_to(RULES).as_posix()
+            rid = f"CA-{atlas.SYM[self.dom]}-{self.n:02d}-{row.count}-PI-{self.meta['tag']}"
+            candidate = self.tmp/(rid+".json")
+            candidate.write_text(copy_rule_text(raw, source_path, rid, self.family), encoding="utf8")
+            self.consider(candidate)
+            if self.best is not None:
+                print(f"Using proven compact SBP incumbent ({self.count} nodes); trying further reduction.", flush=True)
+                return row.path
+        return None
+
     def solve(self):
         if self.upper < self.lower:
-            print("No admissible count within the point-saving limit.")
+            if self.quality in ("NI", "NO"):
+                print(f"No admissible count within the point-saving limit: at least {self.lower-1} positive nodes "
+                      f"(moment matrix rank) plus one negative node required; allowed maximum {self.upper}.")
+            else:
+                print("No admissible count within the point-saving limit.")
         elif self.family in FIXED:
             self.formula()
         elif self.family in BOUNDARY:
             mode = "recursive" if self.family == BOUNDARY[1] else "base"
+            if self.dom in ("square", "cube") and mode == "recursive":
+                self.boundary_cap = self.recursive_boundary_cap()
+                if self.boundary_cap is not None:
+                    print(f"A proven higher-degree SBR rule sets a point-saving cap of {self.boundary_cap} nodes.", flush=True)
+                    if self.boundary_cap < self.lower:
+                        print("No admissible count within the point-saving limit.")
+                        return None
+                self.recursive_boundary_incumbent()
+            # A sibling is only an incumbent: still give smaller compact
+            # structures a budgeted fit. Equal or larger results cannot replace it.
+            start = min(self.start, self.count-1) if self.count is not None else self.start
+            if self.boundary_cap is not None:
+                start = min(start, self.boundary_cap)
             common = (self.dom, "--degree", self.n, "--family", mode, "--seed", self.args.seed,
-                      "--starts", self.args.tries, "--start-points", self.start, "--eliminate")
+                      "--starts", self.args.tries, "--start-points", start, "--eliminate")
             if self.dom == "tetra" and self.n >= 13:
                 # The fixed face uses degree 2*ceil(n/2). Reuse it before
                 # fitting the interior on a tetrahedrally symmetric BCC grid.
@@ -612,6 +685,11 @@ class Search:
                              "--weight-floor", 0.01, "--save-start")
                     if self.best:
                         break
+            elif mode == "recursive" and self.n >= 13 and self.dom in ("square", "cube"):
+                self.run("sbp_collocated.py", *common, "--compact-start", "--save-start",
+                         "--compact-seconds", max(1, self.args.timeout-5))
+                if self.best is None and not getattr(self, "timed_out", False):
+                    self.run("sbp_collocated.py", *common)
             else:
                 self.run("sbp_collocated.py", *common)
         elif self.family in SYMMETRIC:
