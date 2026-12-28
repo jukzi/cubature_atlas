@@ -225,6 +225,7 @@ class Search:
 
     def run(self, script, *args, output="--out", retag=False):
         """Isolate legacy file writers, including Polyquad's secondary results."""
+        self.timed_out = False
         self.calls += 1
         work = self.tmp/str(self.calls)
         work.mkdir()
@@ -243,10 +244,13 @@ class Search:
             )
             if script == "sbp_collocated.py" and "RuntimeError: no tetra rule found" in result.stderr:
                 print("Tetrahedral fit did not converge.", file=sys.stderr)
+            elif script == "cubature_generic.py" and "--points" in args and "No solution found" in result.stdout:
+                print(f"No fit at {args[args.index('--points')+1]} points.", flush=True)
             elif result.returncode and not success:
                 print((result.stderr or result.stdout)[-400:], file=sys.stderr)
         except subprocess.TimeoutExpired:
-            print(f"{script} timed out", file=sys.stderr)
+            self.timed_out = True
+            print(f"{script} timed out after {self.args.timeout}s", file=sys.stderr)
         if script == "ball_central_search.py":
             # The standalone solver saves compact [x,y,z,weight] rows.
             for path in sorted(dest.glob(f"ball_{self.n}_*.json")):
@@ -508,11 +512,14 @@ class Search:
         eligible = [r for r in self.rows if r.degree >= n and r.quality == "PI"]
         source = min(eligible, key=lambda r: (abs(r.count-self.start), r.degree), default=None)
         if d == "sphere":
+            if source is None:
+                source = max((r for r in self.rows if r.quality == "PI"),
+                             key=lambda r: r.degree, default=None)
             if source:
                 self.run("sphere_orbit_search.py", "--degree", n, "--from-rule", source.path,
-                         output="--rule-dir", retag=True)
+                         "--seed", self.args.seed, output="--rule-dir", retag=True)
             else:
-                print(f"Need a PI sphere rule of degree >= {n} in {self.family}.", file=sys.stderr)
+                print(f"Need a PI sphere rule in {self.family}.", file=sys.stderr)
             return
         if d == "ball":
             if source:
@@ -521,16 +528,27 @@ class Search:
                 self.run("ball_symmetric_search.py", "--degree", n, "--targeted",
                          "--start-points", self.start, retag=True)
             return
-        if source is None or self.family == "fully_symmetric":
+        if d == "pyramid" and 11 <= n <= 16:
+            self.run("pyramid_orbits.py", n, "--estimate", self.start, "--tries", self.args.tries,
+                     "--seed", self.args.seed, retag=True)
+        if d == "tetra" and n >= 31:
+            # Match the angular-layer grid to the family point estimate.
+            layers = 2
+            while comb(layers+2, 3) < self.start:
+                layers += 1
+            self.run("moment_ladder.py", d, layers, "--degree", n, "--reciprocal", retag=True)
+            if self.timed_out and not source and not self.best:
+                return
+        if not self.best and (source is None or self.family == "fully_symmetric"):
             for count in count_order(self.start, self.lower, self.upper, self.args.tries):
                 self.generic(count, "full")
-                if self.best:
+                if self.best or self.timed_out:
                     break
         start = self.best or (source.path if source else None)
         if start is None:
             return
         if d == "pyramid":
-            self.run("pyramid_elim.py", start, "--degree", n, "--moves", "axis",
+            self.run("pyramid_elim.py", start, "--degree", n, "--moves", "all",
                      "--seed", self.args.seed, retag=True)
         else:
             self.run("minimal_sym_elim.py", start, "--degree", n, "--moves", "all",

@@ -263,7 +263,70 @@ def eliminate(degree, X, W, target_nodes=0, log=print):
             return best
 
 
-def write_rule(outdir, degree, X, W, command):
+def extend(degree, nodes, weights, seed):
+    """Continue a lower-degree octahedral rule, adding one orbit at a time."""
+    from scipy.spatial.distance import pdist
+
+    original = orbits_of_rule(nodes, weights)
+    # Test even zonal harmonics along generic directions. Opposite signs
+    # yield identical values, so 24 images suffice for the group average.
+    directions = np.random.default_rng(seed).normal(size=(max(degree//12+3, 6), 3))
+    directions /= np.linalg.norm(directions, axis=1, keepdims=True)
+    rotations = np.array(GROUP).reshape(6, 8, 3, 3)[:, :4].reshape(24, 3, 3)
+    rays = (directions @ rotations).reshape(-1, 3)
+
+    def fit(layout):
+        kinds = [o[0] for o in layout]
+        problem = Problem(degree, kinds)
+        if problem.unknowns < len(problem.ex):
+            return None
+        sizes = np.array([len(orbit_points(base_point(k, p))) for k, p, _ in layout])
+
+        def equations(v):
+            mass, angles = problem.unpack(v)
+            reps = np.array([base_point(k, p) for k, p in zip(kinds, angles)])
+            dots = rays @ reps.T
+            values = np.empty((degree//2+1, *dots.shape))
+            previous = np.ones_like(dots)
+            values[0] = previous
+            current = dots
+            for order in range(2, degree+1):
+                following = ((2*order-1)*dots*current-(order-1)*previous)/order
+                previous, current = current, following
+                if order % 2 == 0:
+                    values[order//2] = current
+            averaged = values.reshape(len(values), 24, len(directions), len(layout)).mean(1)
+            residual = averaged @ (mass*sizes)
+            residual[0] -= 4*math.pi
+            return residual.ravel()
+
+        sol = least_squares(equations, vector_of(layout), method="lm", max_nfev=100,
+                            gtol=1e-14, xtol=1e-14, ftol=1e-14)
+        x, w = problem.nodes(sol.x)
+        # Directional checks only drive the fit. Check every harmonic before saving.
+        if not len(w) or w.min() <= 0 or pdist(x).min() < 1e-7 or np.max(abs(problem.full_residual(sol.x))) > 1e-12:
+            return None
+        return x, w
+
+    additions = [("a1", []), ("a3", []), ("a2", []), ("b", [0.34]), ("c", [0.41]), ("d", [0.4, 0.15])]
+    for kind, params in additions:
+        if not params and any(o[0] == kind for o in original):
+            continue
+        result = fit(original + [(kind, params, min(weights)/4)])
+        if result is None:
+            continue
+        while True:
+            layout = orbits_of_rule(*result)
+            for i in np.argsort([o[2] for o in layout]):
+                smaller = fit(layout[:i]+layout[i+1:])
+                if smaller:
+                    result = smaller
+                    break
+            else:
+                return result
+
+
+def write_rule(outdir, degree, X, W, command, extension_seed=None):
     from atlas_symmetry import rule_symmetry_key
     from build_atlas import margin, moment_residual
     from rule_io import dumps_rule
@@ -275,6 +338,9 @@ def write_rule(outdir, degree, X, W, command):
                 method="Orbit elimination on the sphere (surface of the ball) with octahedral symmetry: start from the supplied rule with its orbit parameters, drop the orbit of the smallest total weight (then the next one) while the moment equations of the Oh-invariant polynomials I2^a I3^b (4a + 6b <= n) remain solvable by Levenberg-Marquardt with positive weights.",
                 reproduce=dict(script="code/sphere_orbit_search.py", seed=None, command=command),
                 nodes=X.tolist(), weights=W.tolist())
+    if extension_seed is not None:
+        rule["method"] = "Add an octahedral orbit to a lower-degree rule, fit zonal harmonics and try orbit deletion."
+        rule["reproduce"]["seed"] = extension_seed
     outdir.mkdir(parents=True, exist_ok=True)
     path = outdir / (rule["id"] + ".json")
     path.write_text(dumps_rule(rule), encoding="utf8", newline="\n")
@@ -288,14 +354,22 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--from-rule", type=Path, help="rule file to start the orbit elimination from; --orbits is then ignored")
     ap.add_argument("--rule-dir", type=Path, help="write the rule file CA-S2-<degree>-<N>-PI-SYM.json here")
+    ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()
     if a.from_rule:
         from rule_io import unpack_rule
         d = unpack_rule(json.loads(a.from_rule.read_text(encoding="utf8")))
         X0, W0 = np.array(d["nodes"], float), np.array(d["weights"], float)
-        Xn, Wn, kinds, x = eliminate(a.degree, X0, W0)
+        if d["degree"] < a.degree:
+            result = extend(a.degree, X0, W0, a.seed)
+            if result is None:
+                return
+            Xn, Wn = result
+        else:
+            Xn, Wn, kinds, x = eliminate(a.degree, X0, W0)
         if a.rule_dir:
-            write_rule(a.rule_dir, a.degree, Xn, Wn, " ".join(sys.argv))
+            write_rule(a.rule_dir, a.degree, Xn, Wn, " ".join(sys.argv),
+                       a.seed if d["degree"] < a.degree else None)
         return
     kinds = a.orbits.split(",")
     pb = Problem(a.degree, kinds)

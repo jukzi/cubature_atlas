@@ -392,6 +392,79 @@ def polish(n, best, log=print):
     return best
 
 
+def mapped_orbits(system, orbits, max_nfev=100):
+    """Fit octahedral orbits using a radial map and squared weight parameters."""
+    exponents = system.E.astype(int)
+    permutations = np.array(list(itertools.permutations(range(3))))
+    # Average over all permutations. Even exponents already cancel signs.
+    def product_moment(a, b):
+        return np.mean([exact_moment(tuple(map(int, a+b[p]))) for p in permutations])
+
+    gram = np.array([[product_moment(a, b) for b in exponents] for a in exponents])
+    scale = np.linalg.inv(np.linalg.cholesky(gram))
+    sizes = np.array([TYPES[o.kind][2] for o in orbits])
+    count = int(sizes.sum())
+
+    def unpack(v):
+        result = []
+        for orbit, (w, p) in zip(orbits, system.unpack(orbits, v)):
+            point = orbit._abc(p)
+            params = p / np.sqrt(1 + point @ point)
+            result.append(Orbit(orbit.kind, params, w*w/count))
+        return result
+
+    def residual(v):
+        trial = unpack(v)
+        x = np.array([o._abc(o.params) for o in trial])
+        mass = np.array([o.weight for o in trial]) * sizes
+        squares = np.power(x[:, permutations], 2)
+        values = (squares[:, :, None, :] ** exponents).prod(-1).mean(1)
+        return scale @ (mass @ values - system.target)
+
+    initial = []
+    for orbit in orbits:
+        x = orbit._abc(orbit.params)
+        initial.append(np.sqrt(orbit.weight*count))
+        initial.extend(orbit.params/np.sqrt(max(1-x@x, 0.001)))
+    sol = least_squares(residual, initial, max_nfev=max_nfev, gtol=1e-14, ftol=1e-14, xtol=1e-14)
+    return unpack(sol.x)
+
+
+def mapped_search(n, start_points, recipe, log):
+    """Skip redundant starts, then remove complete orbits from a valid fit."""
+    from scipy.spatial.distance import pdist
+
+    system = System(n)
+
+    def try_fit(orbits):
+        if sum(1+len(o.params) for o in orbits) < len(system.E):
+            return None
+        fit = mapped_orbits(system, orbits)
+        x, w = expand(fit)
+        if valid(fit, x, w, n) and pdist(x).min() > 1e-7:
+            return fit
+
+    layouts = {}
+    for ratio in (1.15, 1.3, 1.45, 1.6, 1.8):
+        for offset in range(3):
+            start = targeted_start(n, ratio, 7*offset, recipe)
+            layouts.setdefault(tuple(pack(start)), start)
+    for start in sorted(layouts.values(), key=lambda o: abs(len(expand(o)[1])-start_points)):
+        best = try_fit(start)
+        if not best:
+            continue
+        while True:
+            log(f"Trying orbit removal from {len(expand(best)[1])} nodes")
+            order = sorted(range(len(best)), key=lambda i: best[i].weight*TYPES[best[i].kind][2])
+            for i in order:
+                smaller = try_fit(best[:i]+best[i+1:])
+                if smaller:
+                    best = smaller
+                    break
+            else:
+                return expand(best)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--degree", type=int, required=True)
@@ -402,10 +475,13 @@ def main():
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     log = lambda s: print(s, flush=True)
-    if a.targeted:
+    got = None
+    if a.targeted and a.start_points and 12 <= a.degree <= 15:
+        got = mapped_search(a.degree, a.start_points, a.recipe, log)
+    if a.targeted and got is None:
         sol = search_targeted(a.degree, log, a.recipe, a.start_points)
         got = expand(polish(a.degree, sol, log)) if sol else None
-    else:
+    elif not a.targeted:
         got = search(a.degree, log=log)
     if got is None:
         return

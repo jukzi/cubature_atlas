@@ -419,9 +419,9 @@ python rules/boundary_collocated_recursive/search.py
   dimension is (n+1)².
   Only files in the selected family supply starting nodes and count
   estimates. Empty series use a parameter count. To seed a search, add
-  a valid rule to that family. Symmetric sphere reduction needs a sphere
-  rule of sufficient degree, and prism products need a triangle rule
-  of sufficient degree in the same family. Symmetric solvers select feasible orbits, and fixed grids use
+  a valid rule to that family. Symmetric sphere searches can extend a
+  lower-degree rule by adding an orbit when no higher-degree start exists.
+  Prism products need a triangle rule of sufficient degree in the same family. Symmetric solvers select feasible orbits, and fixed grids use
   their exact orders. Signed and exterior searches conservatively require
   savings over the available positive rules.
 - From degree 9, equal-weight prism and pyramid searches extrapolate

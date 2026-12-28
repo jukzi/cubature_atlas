@@ -64,6 +64,33 @@ class SearchTests(unittest.TestCase):
                     self.assertIn("--family",d["reproduce"]["command"])
                     self.assertTrue(d["reproduce"]["script"].startswith("code/"))
 
+    def test_sphere_extends_a_lower_degree_in_the_same_family(self):
+        folder = self.family("fully_symmetric")
+        job = search.Search(folder, "sphere", 27, SimpleNamespace(seed=42, tries=1, timeout=30, solver="legacy"), self.root)
+        path = folder/"sphere"/"lower.json"
+        job.rows = [search.Entry(path, 25, 264, "PI")]
+        with patch.object(job, "run") as run:
+            job.symmetric()
+        self.assertIn(path, run.call_args.args)
+
+    def test_tetra_timeout_stops_adjacent_retries(self):
+        folder = self.family("fully_symmetric")
+        options = SimpleNamespace(seed=42, tries=4, timeout=1)
+        job = search.Search(folder, "tetra", 43, options, self.root)
+        expired = search.subprocess.TimeoutExpired("moment_ladder.py", 1)
+        with patch.object(search.subprocess, "run", side_effect=expired) as run:
+            job.symmetric()
+        self.assertEqual(run.call_count, 1)
+        self.assertIn("moment_ladder.py", run.call_args.args[0][1])
+
+    def test_mapped_ball_orbits_preserve_axis_symmetry(self):
+        import ball_symmetric_search as ball
+        start = [ball.Orbit("axis", [0.7], 1/6)]
+        result = ball.mapped_orbits(ball.System(3), start)
+        x, w = ball.expand(result)
+        self.assertEqual(len(w), 6)
+        self.assertTrue(ball.valid(result, x, w, 3))
+
     def test_exactly_nonliterature(self):
         for meta in search.RULES.glob("*/family.json"):
             expected = json.loads(meta.read_text())["role"] != "literature"
