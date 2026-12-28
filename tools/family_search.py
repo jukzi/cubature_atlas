@@ -32,6 +32,7 @@ PI = "minimal_pointcount_for_degree_n_PI"
 BASIC = ("triangle", "square", "tetra", "cube")
 SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
 ALL = SOLIDS + ("disk",)
+FOUR_D = ("tesseract", "pentatope")
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
 SYMMETRIC = ("minimal_fully_symmetric",)
 # Interval formulas remain available as standalone generators; the search
@@ -40,11 +41,11 @@ FIXED = ()
 DISABLED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes", "polyquad_wv")
 DOMAINS = {
     **{f: BASIC for f in BOUNDARY},
-    "minimal_fully_symmetric": SOLIDS + ("disk",),
+    "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D,
     **{f: () for f in DISABLED},
     "equal_weights": ALL,
     "theoretical_weights": ALL,
-    PI: ALL,
+    PI: ALL + FOUR_D,
     PI[:-2]+"PO": BASIC + ("pyramid",),
     **{PI[:-2]+q: BASIC for q in ("NI", "NO")},
 }
@@ -262,7 +263,7 @@ def admissible_lower_bound(family, dom, n, quality):
     if n == 1 and quality == "PO":
         # A single node exact for constants and linears is the centroid.
         strengthen(2, "one-node rule must be the interior centroid")
-    if n >= 3 and dom in ("square", "cube", "disk", "ball"):
+    if n >= 3 and dom in ("square", "cube", "disk", "ball", "tesseract"):
         # Möller parity bound, valid also for signed/exterior rules:
         # for degree 2s+1 (the preceding odd degree if n is even), let
         # E evaluate all polynomials of degree <=s with parity s. Its
@@ -277,6 +278,10 @@ def admissible_lower_bound(family, dom, n, quality):
         d = atlas.DIM[dom]
         m = sum(comb(k+d-1,d-1) for k in range(s%2,s+1,2))
         strengthen(2*m-int(s%2==0), "central parity evaluation rank (Möller)")
+    if dom == "tesseract" and family in SYMMETRIC and n in (2,3):
+        # B4 orbits of size <16 contain only the centre and axes (8).
+        # Axis radius <=1 yields E[x_i^2] <=1/4, but exactness needs 1/3.
+        strengthen(16, "B4 interior second moment requires a non-axis orbit")
     if n >= 3 and dom == "sphere":
         # The linear/quadratic rank argument remains valid on the sphere;
         # its polynomial relation prevents directly using the full-space
@@ -321,6 +326,12 @@ def estimate(family, dom, n, rows):
     """Scale nearby same-family counts by moment dimension, favoring like parity."""
     if family == "gauss_legendre":
         return ((n+1)//2)**atlas.DIM[dom]
+    if dom == "pentatope" and family in (PI, *SYMMETRIC) and n >= 3:
+        return max(size(dom,n//2), 15 if n==3 else ceil(size(dom,n)/4))
+    if dom == "tesseract" and family in (PI, *SYMMETRIC) and n >= 9:
+        # B4 low-order orbit constraints and room for numerical reductions.
+        # This is an estimate, not a mathematical lower bound.
+        return max(size(dom, n//2), ceil(size(dom,n)/4))
     lower = size(dom, n//2)
     if family == "equal_weights" and dom in ("prism", "pyramid") and n >= 9:
         # Equal weights near corners can require much faster growth than
@@ -534,7 +545,7 @@ class Search:
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
             ) or (script == "pyramid_po_search.py" and result.returncode == 1 and not result.stderr.strip())
-            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py") and result.stdout.strip():
+            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "tesseract_search.py", "pentatope_orbit_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
@@ -561,7 +572,7 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
-        advanced = script in ("ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py")
+        advanced = script in ("ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -1258,13 +1269,40 @@ class Search:
                 return row.path
         return None
 
+    def four_dimensional(self):
+        """Use only stock-proof-compatible native orbit solvers on 4D domains."""
+        self.compatible_symmetric_incumbent(require_full=self.family in SYMMETRIC)
+        cap = min(self.upper, self.count-1) if self.count is not None else self.upper
+        if cap < self.lower:
+            return
+        if self.dom == "tesseract":
+            self.run("tesseract_search.py", "--degree", self.n, "--family", self.family,
+                     "--max-nodes", cap, "--seed", self.args.seed,
+                     "--seconds", max(1, self.args.timeout-5),
+                     "--strategy", "diverse" if self.n >= 9 else "small")
+        else:
+            # Fit exact S5 orbits only; generic unsymmetric 4-simplex proof is unavailable.
+            if self.n > 16:
+                print("Pentatope orbit search currently supports degree through 16; skipping this grade.")
+                return
+            for count in count_order(self.start, self.lower, cap, self.args.tries):
+                if self.count is not None and count >= self.count:
+                    continue
+                self.run("pentatope_orbit_search.py", "--degree", self.n, "--points", count,
+                         "--seed", self.args.seed, "--starts", self.args.tries,
+                         "--family", self.family)
+                if self.count == self.lower or self.timed_out:
+                    break
+
     def solve(self):
         if self.skip_reason is not None:
             print(self.skip_reason)
             return None
         if self.dominance_source is not None:
             print(f"A proven higher-degree sphere rule sets a point-saving cap of {self.dominance_cap} nodes.")
-        if self.family in FIXED:
+        if self.dom in FOUR_D:
+            self.four_dimensional()
+        elif self.family in FIXED:
             self.formula()
         elif self.family in BOUNDARY:
             mode = "recursive" if self.family == BOUNDARY[1] else "base"
@@ -1353,7 +1391,7 @@ def main(folder, argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
         epilog="Without --degree or --max-degree, search odd degrees continuously until interrupted.")
     family_id = None if folder is None else logical_family(folder)
-    parser.add_argument("--domain", "--gebiet", choices=ALL if folder is None else DOMAINS[family_id],
+    parser.add_argument("--domain", "--gebiet", choices=ALL + FOUR_D if folder is None else DOMAINS[family_id],
                         type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)

@@ -429,6 +429,9 @@ Polyquad WV is retired; its historical rules and replay code remain in the
 pre-retirement Git revision, and neither a global nor family search invokes it.
 
 Run `rules/atlas/search.py` to interleave enabled Atlas families by degree.
+The Best PI and fully symmetric searches also accept `tesseract` and
+`pentatope`. The current native 4D solvers cover degrees through 15 and 16,
+respectively; other families do not schedule unsupported 4D searches.
 Literature families are not searched; their rules may be used as read-only
 starting points.
 Only compatible domains and degrees are scheduled. A failed search leaves
