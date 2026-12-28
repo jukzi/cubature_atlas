@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-07-29-PO-MPC",
+ "file": "rules/minimal_pointcount_for_degree_n_PO/pyramid/CA-P3-07-29-PO-MPC.json",
+ "domain": "pyramid",
+ "degree": 7,
+ "points": 29,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "fdbf2dda1f8db542",
+ "stored": {
+  "res_bound": 5.205052878918378e-15,
+  "res_ok": true,
+  "margin_exact": -0.03998930876740575,
+  "minw_exact": 0.012962212316615936,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.729297075193256e-17,
+  "kratio": 0.6666666670382925,
+  "mode": "sym4",
+  "equations": 40,
+  "unknowns": 40,
+  "dist": 9.269222132123243e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}

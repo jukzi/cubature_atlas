@@ -38,7 +38,7 @@
   [0.6411582390849512, -0.641158239084951, 0.19834534818394753, 0.045462079889942386],
   [-0.641158239084951, 0.6411582390849512, 0.19834534818394753, 0.045462079889942386]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive exterior orbit continuation from rules/minimal_pointcount_for_degree_n_PI/pyramid/CA-P3-07-30-PI-MPC.json; diagonal reflection x=y, deletion/demotion of orbit indices (6,), analytic orthogonal pyramid moment Jacobian with strictly positive weights.",
