@@ -518,7 +518,7 @@ class Search:
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
             ) or (script == "pyramid_po_search.py" and result.returncode == 1 and not result.stderr.strip())
-            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "pyramid_po_search.py", "ball_harmonic_search.py") and result.stdout.strip():
+            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
@@ -545,7 +545,7 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
-        advanced = script in ("ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py")
+        advanced = script in ("ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -640,12 +640,15 @@ class Search:
             # Central also supports even degrees, but preserve an explicit unrestricted alternative.
             if starter not in ("auto","lambert","qsc","fibonacci","healpix"):
                 starter="auto"
-            self.run("sphere_grid_search.py", *opts, "--mode", mode, "--grid", starter, "--points", self.start)
+            # For larger PI antipodal fits the measured aggregate workspace
+            # remains bounded; retain the ordinary guard for other modes.
+            cap = ("--max-elements", 16_000_000) if family == PI and mode == "central" and 53 <= n <= 67 else ()
+            self.run("sphere_grid_search.py", *opts, "--mode", mode, "--grid", starter, "--points", self.start, *cap)
             cold_opts = opts[:-2] if source is not None else opts
             if self.best is None and source is not None:
                 # A warm start may be incompatible with the required orbit
                 # structure. Always give the independent grid a chance.
-                self.run("sphere_grid_search.py", *cold_opts, "--mode", mode, "--grid", starter, "--points", self.start)
+                self.run("sphere_grid_search.py", *cold_opts, "--mode", mode, "--grid", starter, "--points", self.start, *cap)
             if self.best is None and mode == "central" and family in (PI, "equal_weights", "theoretical_weights"):
                 self.run("sphere_grid_search.py", *cold_opts, "--mode", "free", "--grid", starter, "--points", self.start)
             return True
@@ -745,10 +748,23 @@ class Search:
             return True
         print(f"Compact D3h prism warm source {source.stem}; target {min(self.start,cap)}, cap {cap}.",
               flush=True)
+        incumbent = self.best
         self.run("prism_compact_extend.py", "--from-rule", source, "--family", self.family,
                  "--degree", self.n, "--target", min(self.start,cap), "--max-target", cap,
                  "--tries", self.args.tries, "--seed", self.args.seed,
                  "--seconds", max(1, self.args.timeout*0.85))
+        if self.n >= 29 and self.best is not None and self.best != incumbent:
+            candidate = load_rule(self.best)
+            if (candidate.get("domain"), candidate.get("degree"), candidate.get("family"),
+                    candidate.get("quality"), candidate.get("symmetry")) == (
+                    "prism", self.n, self.family, "PI", "full"):
+                # The extension writes durable checkpoints. Continue only
+                # from an actually accepted smaller candidate, with a modest
+                # additional budget; consider() retains the incumbent on miss.
+                self.run("prism_compact_fade.py", "--from-rule", self.best,
+                         "--source-label", "results/" + self.best.name, "--family", self.family,
+                         "--degree", self.n, "--tries", max(4, self.args.tries*3),
+                         "--seconds", max(1, min(60, self.args.timeout*0.25)))
         # A miss is not permission to burn another full timeout on a giant,
         # unstructured fit or publish an inefficient tensor-grid result.
         return True

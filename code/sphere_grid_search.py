@@ -25,6 +25,7 @@ from sphere_free_search import angles
 from sphere_harmonic_kernels import real_rows as native_rows,real_rows_fast
 TAGS={'minimal_pointcount_for_degree_n_PI':'MPC','equal_weights':'EQW','theoretical_weights':'TW','minimal_fully_symmetric':'MSYM','fully_symmetric':'SYM'}
 MAX_ELEMENTS=5_000_000
+MAX_EXPLICIT_ELEMENTS=16_000_000
 V=4*math.pi
 
 
@@ -55,7 +56,8 @@ def real_rows(n,central,th,ph,derivative=False):
 
 
 class System:
-    def __init__(self,n,central=True,fixed=False):
+    def __init__(self,n,central=True,fixed=False,max_elements=None):
+        self.max_elements=MAX_ELEMENTS if max_elements is None else max_elements
         self.n=n
         self.central=central
         self.fixed=fixed
@@ -84,7 +86,7 @@ class System:
 
     def residual(self,v,jac=False):
         w,th,ph=self.unpack(v)
-        if self.K*(self.K+len(v)+3*len(w))>MAX_ELEMENTS:
+        if self.K*(self.K+len(v)+3*len(w))>self.max_elements:
             raise ValueError('spherical harmonic system exceeds dense budget')
         Y,Dt,Dp=real_rows(self.n,self.central,th,ph,jac)
         f=self.factor*Y@w
@@ -229,7 +231,11 @@ def main(argv=None):
     ap.add_argument('--seed',type=int,default=42)
     ap.add_argument('--tries',type=int,default=4)
     ap.add_argument('--seconds',type=float,default=180)
+    ap.add_argument('--max-elements',type=int,default=MAX_ELEMENTS,
+                    help='explicit dense search budget (default 5,000,000; max 16,000,000)')
     args=ap.parse_args(argv)
+    if not 1<=args.max_elements<=MAX_EXPLICIT_ELEMENTS:
+        ap.error('--max-elements exceeds bounded search budget')
     if min(args.degree,args.points,args.tries)<1 or args.seconds<=0:
         ap.error('positive degree, count and budget required')
     if args.mode=='full':
@@ -240,7 +246,7 @@ def main(argv=None):
         ap.error('full symmetric family requires --mode full')
     fixed=args.family in ('equal_weights','theoretical_weights')
     central=args.mode=='central'
-    s=System(args.degree,central,fixed)
+    s=System(args.degree,central,fixed,max_elements=args.max_elements)
     end=time.monotonic()+args.seconds
     best=None
     best_count=10**9
@@ -248,6 +254,8 @@ def main(argv=None):
     source=load_rule(args.from_rule) if args.from_rule else None
     args.out.mkdir(parents=True,exist_ok=True)
     command=['python','code/sphere_grid_search.py','--degree',str(args.degree),'--family',args.family,'--mode',args.mode,'--grid',args.grid,'--points',str(args.points),'--seed',str(args.seed),'--tries',str(args.tries),'--seconds',str(args.seconds),'--out','DIR']
+    if args.max_elements!=MAX_ELEMENTS:
+        command+=['--max-elements',str(args.max_elements)]
     if args.from_rule:
         command+=['--from-rule',source_label(args.from_rule)]
     def accept(z,why,unchanged=False):
