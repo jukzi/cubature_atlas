@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI (AI-assisted), directed by Joerg Kubitz",
- "status": "numerical",
+ "status": "proven",
  "method": "Full S4 symmetry; exchange a generic 24-node orbit for one 12-node two-equal and two four-node triplet orbits (605\u2192601), increasing the free variables by three; orthogonal Dubiner warm refit, then positive-interior and L2 polish. Full S4 symmetry; exchange four-node triplet orbit of WHZ616 for the centroid (616 to 613 nodes), then demote a 12-node two-equal barycentric orbit to a four-node triplet orbit (613 to 605). Warm-started analytic orthogonal Dubiner least-squares with scaled Levenberg\u2013Marquardt and null-space ranking. taken from the literature (printed numbers read from the data table, weights scaled to the domain volume), moment equations re-checked by the build",
  "source": "Warm start: Z. A. Worku, J. E. Hicken, D. W. Zingg: Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra. J. Comput. Appl. Math. 472 (2026) 116782, arXiv:2409.02027; data: github.com/OptimalDesignLab/SummationByParts.jl, pi_quadrature_data/high_precision (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (x -> (x+1)/2, weights divided by 2^d) and rounded to double precision. Data file: github.com/OptimalDesignLab/SummationByParts.jl (branch master), file pi_quadrature_data/high_precision/tet/expanded/tet_q22_n<N>_ext.dat. Retrieved 2026-11-20.",
  "reproduce": {
