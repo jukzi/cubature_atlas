@@ -1404,7 +1404,7 @@
   [0.361372622739034, 0.212875792420322, 0.212875792420322, 0.0005969869389110817],
   [0.212875792420322, 0.212875792420322, 0.212875792420322, 0.0005969869389110817]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-24 SBP-LGL face nodes and 70 interior orbits solved by Levenberg-Marquardt",
