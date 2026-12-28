@@ -7,7 +7,7 @@
  "quality": "PI",
  "family": "minimal_fully_symmetric",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Orthogonal D3h Dubiner/Legendre orbit refit from CA-W3-09-60-PI-DW; replace (0, 1) with ((0, 1),) repeat=0. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
  "reproduce": {"script": "code/prism_literature_reduce.py", "seed": 17, "command": "python code/prism_literature_reduce.py --mode symmetric --from-rule rules/diallo_worku_2026/prism/CA-W3-09-60-PI-DW.json --degree 9 --target 59 --seconds 360.0 --tries 200 --seed 17 --out results"},
