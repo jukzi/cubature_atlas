@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "c26",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Radial equal-weight interval start from CA-B2-51-5148-PI-TW, 26 uniformly spaced angles per ring; fixed TW weights, shifted Legendre radial and Zernike angular moment refit with analytic Jacobian; genuine ring deletion 5148 to 5122. Radial equal-weight interval start from CA-C1-50-204-PI-EQW, 26 uniformly spaced angles per ring; fixed TW weights, shifted Legendre radial and Zernike angular moment refit with analytic Jacobian; genuine ring deletion 5304 to 5148. Fit odd midpoint grid, drop center, refit even Legendre moments with SLSQP maximizing separation.",
  "reproduce": {"script": "code/disk_ring_fixed_search.py", "seed": 46, "command": "OPENBLAS_NUM_THREADS=1 python code/interval_equal_reduce.py --points 204 --degree 50 --out results && python code/disk_ring_fixed_search.py --from-rule rules/equal_weights/interval/CA-C1-50-204-PI-EQW.json --mode TW --degree 51 --angles 26 --seed 44 --seconds 200 --out theoretical26repair --repeat 1 --drop-batch 2 --min-points 4032 && python code/disk_ring_fixed_search.py --from-rule theoretical26repair/CA-B2-51-5148-PI-TW.json --mode TW --degree 51 --angles 26 --seed 46 --seconds 150 --out theoreticalsingle --repeat 1 --drop-batch 1 --min-points 4032"},

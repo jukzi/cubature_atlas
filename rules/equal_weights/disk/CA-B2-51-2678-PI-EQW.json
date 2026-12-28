@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "c26",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Radial equal-weight interval start from CA-C1-25-54-PI-EQW, 26 uniformly spaced angles per ring; fixed EQW weights, shifted Legendre radial and Zernike angular moment refit with analytic Jacobian; genuine ring deletion 2808 to 2678. Equal weights 2/N. Symmetric nodes, Levenberg-Marquardt on the even Legendre moments from the noisy lattice start (seeded)",
  "reproduce": {"script": "code/disk_ring_fixed_search.py", "seed": 45, "command": "python code/equal_weights_search.py interval --degree 25 --points 54 --out rules/equal_weights/interval && python code/disk_ring_fixed_search.py --from-rule rules/equal_weights/interval/CA-C1-25-54-PI-EQW.json --mode EQW --degree 51 --angles 26 --seed 45 --seconds 200 --out equal26 --repeat 2 --drop-batch 1 --min-points 2275"},
