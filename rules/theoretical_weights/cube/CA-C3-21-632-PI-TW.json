@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Prescribed theoretical-weight analytic even Legendre moment refit with independently variable antipodal pairs; true deletion chain 1070→1014→958→902→846→790→734→678→650→638→634→632. Six actual 630-node attempts did not converge; smaller counts underdetermination guard rejects. Source CA-C3-25-1070-PI-TW; Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), centrally symmetric (x -> -x), only the angles of one node of each pair solved with Levenberg-Marquardt in the even moments; start: angle lattice (i+1/2) pi/14, one node of each pair, nodes with the smallest weight removed",
  "reproduce": {"script": "code/cube_theoretical_pair_refit.py", "seed": 42, "command": "python code/theoretical_weights.py && python code/cube_theoretical_pair_refit.py --from-rule rules/theoretical_weights/cube/CA-C3-25-1070-PI-TW.json --degree 21 --seconds 260 --seed 42 --maxiter 80 --drops 28 14 6 2 1 --out DIR"},
