@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Full Oh orbit homotopy elimination from Diallo-Worku degree 37, 2506 nodes: 2506 → 2490 → 2466 → 2459; further orbit-deletion attempts performed; L2 weight minimization. taken from the literature, moment equations re-checked by the build",
  "reproduce": {"script": "code/reproduce_cube_warm_start.py", "seed": 41, "command": "python code/reproduce_cube_warm_start.py rules/diallo_worku_2026/cube/CA-C3-37-2506-PI-DW.json --degree 37 --group Oh --moves 15 --seed 41 --out DIR"},
