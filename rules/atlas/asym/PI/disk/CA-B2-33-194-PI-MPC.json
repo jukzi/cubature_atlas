@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "c2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Antipodal pair elimination and analytical Zernike-moment refitting (C2 symmetry), from the canonical Atlas rule rules/atlas/asym/PI/disk/CA-B2-33-197-PI-MPC.json, through 196 nodes to 194. Strictly positive weights and interior nodes maintained.",
  "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 19436, "command": "python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-33-197-PI-MPC.json --degree 33 --target 196 --seed 19436 --seconds 64 --out results/step-196 && python code/disk_cyclic_reduce.py --source results/step-196/CA-B2-33-196-PI-MPC.json --degree 33 --target 194 --seed 19437 --seconds 36 --out results/step-194"},
