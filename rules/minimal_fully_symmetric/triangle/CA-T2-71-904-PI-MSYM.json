@@ -913,7 +913,7 @@
   [0.008044579552339436, 0.9911500975504991, 1.6265137789342766e-05],
   [0.0008053228971615103, 0.9911500975504991, 1.6265137789342766e-05]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/fully_symmetric/triangle/CA-T2-71-904-PI-SYM.json; nodes and weights unchanged. Search with minimal_sym_elim.py and smaller node or orbit trials.",

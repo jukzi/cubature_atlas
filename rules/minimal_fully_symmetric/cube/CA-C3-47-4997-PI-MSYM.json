@@ -5006,7 +5006,7 @@
   [0.24161191643131577, -0.46434088950890967, -0.9979138734247227, 0.00032995811154761965],
   [0.24161191643131577, -0.46434088950890967, 0.9979138734247227, 0.00032995811154761965]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/fully_symmetric/cube/CA-C3-47-4997-PI-SYM.json; nodes and weights unchanged. Search with minimal_sym_elim.py and smaller node or orbit trials.",

@@ -1005,7 +1005,7 @@
   [0.010043555551168124, 0.9896514116376602, 9.500810009798389e-06],
   [0.0003050328111716279, 0.9896514116376602, 9.500810009798389e-06]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/fully_symmetric/triangle/CA-T2-75-996-PI-SYM.json; nodes and weights unchanged. Search with minimal_sym_elim.py and smaller node or orbit trials.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",

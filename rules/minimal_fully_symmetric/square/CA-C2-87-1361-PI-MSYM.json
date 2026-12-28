@@ -1370,7 +1370,7 @@
   [0.9977613801945397, 0.9977613801945399, 3.3342813123505844e-05],
   [0.9977613801945397, -0.9977613801945399, 3.3342813123505844e-05]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/fully_symmetric/square/CA-C2-87-1361-PI-SYM.json; nodes and weights unchanged. Search with cubature_generic.py and smaller node or orbit trials.",
