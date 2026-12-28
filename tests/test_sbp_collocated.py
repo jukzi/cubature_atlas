@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
@@ -121,6 +122,19 @@ class LatticeStartOptionTests(unittest.TestCase):
         self.assertEqual(frac.lattice_start, 1.3)
         off = sbp.parse_args(["cube", "--degree", "9", "--out", "x"])
         self.assertEqual(off.lattice_start, 0.0)
+
+    def test_lattice_start_survives_interrupted_orbit_removal(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.multiple(
+            sbp, TETRA_LATTICE=None, WEIGHT_FLOOR=0, ELIMINATE=False
+        ):
+            with patch.object(sbp, "_eliminate_orbits", side_effect=TimeoutError):
+                with self.assertRaises(TimeoutError):
+                    sbp.main(["tetra", "--degree", "5", "--tetra-lattice", "2",
+                              "--weight-floor", "0.01", "--eliminate", "--save-start", "--out", tmp])
+            path, = Path(tmp).glob("CA-*.json")
+            rule = json.loads(path.read_text())
+            self.assertEqual(rule["degree"], 5)
+            self.assertLess(rule["residual_reported"], 1e-12)
 
     def test_main_starts_for_triangle_and_cube(self):
         saved = (sbp.LATTICE_START, sbp.BIG_START, sbp.FAST_ELIMINATE, sbp.TARGETED_START)

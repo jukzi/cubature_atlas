@@ -562,7 +562,7 @@ class Search:
                     ratio = round(1.4 + 0.2*step, 2)
                     print(f"Trying tetrahedral lattice ratio {ratio}", flush=True)
                     self.run("sbp_collocated.py", *common, "--tetra-lattice", ratio,
-                             "--weight-floor", 0.01)
+                             "--weight-floor", 0.01, "--save-start")
                     if self.best:
                         break
             else:

@@ -13,6 +13,7 @@ Usage:
     python code/sbp_collocated.py tetra --degree 3 --facet sbp-lgl --out results
 """
 import argparse
+import tempfile
 import glob
 import itertools
 import json
@@ -1858,11 +1859,10 @@ def _solve_tetra_lattice(degree, fixed_orbits):
     nodes, weights = prob.expand_rule(theta)
     if float(np.min(weights)) <= 0.0 or min_pair_distance(nodes) < MIN_PAIR_DIST or abs(boundary_margin("tetra", nodes)) > 1e-12:
         return None
+    sol = {"nodes": nodes, "weights": weights, "free_kinds": prob.free_kinds}
     if ELIMINATE:
-        # Keep the large lattice refit bounded so a good start survives the CLI timeout.
-        return _eliminate_orbits("tetra", degree, fixed_orbits, prob, theta,
-                                 max_candidates=1, single_attempt=True)
-    return {"nodes": nodes, "weights": weights, "free_kinds": prob.free_kinds}
+        sol["lattice_fit"] = (prob, theta)
+    return sol
 
 
 def solve_collocated(domain, degree, fixed_orbits, seed=0, starts=24, max_extra=16, max_structures=400):
@@ -2044,7 +2044,7 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
     return cmd + " --out results"
 
 
-def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, max_extra=16):
+def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, max_extra=16, save_start=None):
     """Generate a single boundary-collocated PI rule record for (domain, degree)."""
     if domain == "interval":
         if degree % 2 == 0:
@@ -2158,13 +2158,23 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
         sol = solve_collocated("tetra", degree, fixed, seed=seed + 101, starts=starts, max_extra=max_extra)
         if sol is None:
             raise RuntimeError("no tetra rule found for degree %d (facet=%s)" % (degree, facet))
-        method = (
-            "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed "
-            "degree-%d %s face nodes and %d interior orbits solved by Levenberg-Marquardt"
-            % (face_degree, facet.upper(), len(sol["free_kinds"]))
-        )
-        cmd = _format_search_cmd("tetra", degree, facet, seed, starts, max_extra)
-        return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
+
+        def record(fit):
+            method = (
+                "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed "
+                "degree-%d %s face nodes and %d interior orbits solved by Levenberg-Marquardt"
+                % (face_degree, facet.upper(), len(fit["free_kinds"]))
+            )
+            cmd = _format_search_cmd("tetra", degree, facet, seed, starts, max_extra)
+            return build_rule_record(domain, degree, fit["nodes"], fit["weights"], method, seed, cmd)
+
+        if "lattice_fit" in sol:
+            if save_start is not None:
+                save_start(record(sol))
+            prob, theta = sol["lattice_fit"]
+            sol = _eliminate_orbits("tetra", degree, fixed, prob, theta,
+                                    max_candidates=1, single_attempt=True)
+        return record(sol)
 
     raise ValueError("unknown domain: %s" % domain)
 
@@ -2198,7 +2208,8 @@ def parse_args(argv=None):
     parser.add_argument("--big-start-2d", action="store_true", help="square, triangle: one large targeted interior start (about 1.6 times the number of free unknowns), then remove orbits one by one (implies --targeted)")
     parser.add_argument("--greedy-start", type=float, default=None, metavar="RATIO", help="tetra: deterministic farthest-point interior start in angle space with RATIO times the moment equations as unknowns, faces from the stored triangle rules (no ladder), then orbit elimination")
     parser.add_argument("--lattice-only", action="store_true", help="triangle --lattice-start: keep the lattice solution without removing orbits")
-    parser.add_argument("--tetra-lattice", type=float, default=None, metavar="RATIO", help="tetra: BCC lattice in angle coordinates (Td invariant) with RATIO times the moment equations as unknowns as the deterministic start, faces from the stored triangle rules; no elimination")
+    parser.add_argument("--save-start", action="store_true", help="save the initial tetra lattice rule before elimination")
+    parser.add_argument("--tetra-lattice", type=float, default=None, metavar="RATIO", help="tetra: BCC lattice in angle coordinates (Td invariant) with RATIO times the moment equations as unknowns as the deterministic start, faces from the stored triangle rules")
     parser.add_argument("--weight-floor", type=float, default=0.0, metavar="EPS", help="--tetra-lattice: variable projection keeps every weight above EPS times the mean weight")
     parser.add_argument("--big-start", action="store_true", help="cube, tetra: large targeted interior start, then remove orbits one by one (implies --targeted)")
     parser.add_argument("--lattice-start", type=float, nargs="?", const=1.0, default=0.0, metavar="FRAC", help="triangle: regular lattice in angle coordinates as the large interior start (full symmetry), then remove orbits (use with --fast-eliminate); cube: BCC lattice in angle coordinates with about FRAC times the tensor-product node count (implies --big-start and --fast-eliminate), then remove orbits one by one")
@@ -2242,6 +2253,18 @@ def main(argv=None):
             facet = "sbp-lgl"
         else:
             facet = "lgl"
+    out_dir = Path(args.out)
+
+    def save(rule):
+        # The parent can terminate this process at any time. Only expose complete JSON.
+        out_dir.mkdir(parents=True, exist_ok=True)
+        target = out_dir / (rule["id"] + ".json")
+        with tempfile.TemporaryDirectory(dir=out_dir) as scratch:
+            pending = Path(scratch) / "pending.tmp"
+            pending.write_text(dumps_rule(rule), encoding="utf8", newline="\n")
+            pending.replace(target)
+        return target
+
     rule = generate_rule(
         args.domain,
         args.degree,
@@ -2250,11 +2273,9 @@ def main(argv=None):
         seed=args.seed,
         starts=args.starts,
         max_extra=args.max_extra,
+        save_start=save if args.save_start else None,
     )
-    out_dir = Path(args.out)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / (rule["id"] + ".json")
-    out_path.write_text(dumps_rule(rule), encoding="utf8", newline="\n")
+    out_path = save(rule)
     print(
         "%s: degree=%d points=%d res=%.2e -> %s"
         % (rule["id"], rule["degree"], rule["points"], rule["residual_reported"], out_path)
