@@ -272,7 +272,7 @@ def write_rule(outdir, degree, X, W, command):
     rule = dict(id="CA-S2-%02d-%d-PI-SYM" % (degree, len(W)), family="fully_symmetric", domain="sphere", dimension=3, degree=degree,
                 points=len(W), quality="PI", symmetry=rule_symmetry_key(dict(domain="sphere", nodes=X, weights=W)), origin="found",
                 author="Claude (AI-assisted)",
-                method="Orbit elimination on the sphere (surface of the ball) with octahedral symmetry: start from the Lebedev rule of the next higher order with its orbit parameters, drop the orbit of the smallest total weight (then the next one) while the moment equations of the Oh-invariant polynomials I2^a I3^b (4a + 6b <= n) remain solvable by Levenberg-Marquardt with positive weights.",
+                method="Orbit elimination on the sphere (surface of the ball) with octahedral symmetry: start from the supplied rule with its orbit parameters, drop the orbit of the smallest total weight (then the next one) while the moment equations of the Oh-invariant polynomials I2^a I3^b (4a + 6b <= n) remain solvable by Levenberg-Marquardt with positive weights.",
                 reproduce=dict(script="code/sphere_orbit_search.py", seed=None, command=command),
                 nodes=X.tolist(), weights=W.tolist())
     outdir.mkdir(parents=True, exist_ok=True)
@@ -286,7 +286,7 @@ def main():
     ap.add_argument("--degree", type=int, required=True)
     ap.add_argument("--orbits", default="", help="comma separated orbit kinds a1,a2,a3,b,c,d")
     ap.add_argument("--out", type=Path)
-    ap.add_argument("--from-rule", type=Path, help="rule file (Lebedev) to start the orbit elimination from; --orbits is then ignored")
+    ap.add_argument("--from-rule", type=Path, help="rule file to start the orbit elimination from; --orbits is then ignored")
     ap.add_argument("--rule-dir", type=Path, help="write the rule file CA-S2-<degree>-<N>-PI-SYM.json here")
     a = ap.parse_args()
     if a.from_rule:

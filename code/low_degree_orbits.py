@@ -59,7 +59,7 @@ def main():
         method = "Constant density W/N on the same equal-weight design."
         if np.ptp(w) > 1e-14 * w.max():
             raise ValueError("Unequal weights")
-    elif rule["family"] == "fully_symmetric":
+    elif rule["family"] in ("fully_symmetric", "minimal_fully_symmetric"):
         family = "minimal_fully_symmetric"
         tag = "MSYM"
         method = "Octahedral orbit deletion and specialization with invariant moment refitting."

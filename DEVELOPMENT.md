@@ -408,8 +408,11 @@ python rules/boundary_collocated_recursive/search.py
 - The initial count scales the median of nearby family counts by the
   dimension of the moment space for this domain. On the sphere that
   dimension is (n+1)². Equal interval weights use quadratic growth.
-  When a series is empty the driver uses a related series or a parameter
-  count. Symmetric solvers select feasible orbits, and fixed grids use
+  Only files in the selected family supply starting nodes and count
+  estimates. Empty series use a parameter count. To seed a search, add
+  a valid rule to that family. Symmetric sphere reduction needs a sphere
+  rule of sufficient degree, and prism products need a triangle rule
+  of sufficient degree in the same family. Symmetric solvers select feasible orbits, and fixed grids use
   their exact orders. Signed and exterior searches conservatively require
   savings over the available positive rules.
 - Small free fits start from neighboring files and seeded starts. The

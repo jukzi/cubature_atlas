@@ -91,13 +91,6 @@ def estimate(family, dom, n, rows):
     if family == PI and dom == "interval":
         return n//2+1
     lower = size(dom, n//2)
-    if not rows:
-        # A new signed or exterior family must improve the PI baseline.
-        if family.startswith("minimal_pointcount") and family != PI:
-            rows = catalog(RULES/PI, dom)
-        elif family in SYMMETRIC:
-            other = SYMMETRIC[1-SYMMETRIC.index(family)]
-            rows = catalog(RULES/other, dom)
     if rows:
         near = sorted(rows, key=lambda r: (abs(r.degree-n)+(r.degree-n)%2, r.count))[:5]
         power = 2 if dom == "interval" and family == "equal_weights" else 1
@@ -179,7 +172,6 @@ class Search:
         self.best = None
         self.count = None
         self.calls = 0
-        self.last_success = False
 
     def consider(self, path):
         """Check the serialized candidate before it can become the incumbent."""
@@ -220,7 +212,6 @@ class Search:
 
     def run(self, script, *args, output="--out", retag=False):
         """Isolate legacy file writers, including Polyquad's secondary results."""
-        self.last_success = False
         self.calls += 1
         work = self.tmp/str(self.calls)
         work.mkdir()
@@ -230,11 +221,11 @@ class Search:
         try:
             result = subprocess.run(cmd, cwd=work, timeout=self.args.timeout,
                                     capture_output=True, text=True)
-            self.last_success = result.returncode == 0 or (
+            success = result.returncode == 0 or (
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
             )
-            if result.returncode and not self.last_success:
+            if result.returncode and not success:
                 print((result.stderr or result.stdout)[-400:], file=sys.stderr)
         except subprocess.TimeoutExpired:
             print(f"{script} timed out", file=sys.stderr)
@@ -290,8 +281,6 @@ class Search:
         from itertools import islice
         rng = np.random.default_rng(self.args.seed)
         near = sorted(self.rows, key=lambda r: (abs(r.degree-self.n), r.count))
-        if not near:
-            near = sorted(catalog(RULES/PI, self.dom), key=lambda r: abs(r.degree-self.n))
         tag = self.meta["tag"]
         d = self.dom
         n = self.n
@@ -391,33 +380,26 @@ class Search:
         d = self.dom
         n = self.n
         if d == "prism":
-            triangles = catalog(RULES/"minimal_fully_symmetric", "triangle")
-            candidates = [r for r in triangles if r.degree >= n]
+            triangles = catalog(self.folder, "triangle")
+            candidates = [r for r in triangles if r.degree >= n and r.quality == "PI"]
             if candidates:
-                if n in (2, 3):
-                    candidates = [r for r in candidates if r.count >= 7] or candidates
                 order = (n+2)//2
                 start = min(candidates, key=lambda r: abs(order*r.count-self.start))
                 self.run("prism_full_reduce.py", start.path, "--degree", n, retag=True)
+            else:
+                print(f"Need a PI triangle rule of degree >= {n} in {self.family}.", file=sys.stderr)
             return
-        starts = catalog(RULES/"fully_symmetric", d)
-        starts += self.rows
-        if d == "sphere":
-            starts += catalog(RULES/"lebedev_laikov_1999", d)
-        eligible = [r for r in starts if r.degree >= n and r.quality == "PI"]
+        eligible = [r for r in self.rows if r.degree >= n and r.quality == "PI"]
         source = min(eligible, key=lambda r: (abs(r.count-self.start), r.degree), default=None)
         if d == "sphere":
             if source:
-                if n <= 11:
-                    large = next((r for r in starts if r.degree == 25 and
-                                  r.path.parent.parent.name == "fully_symmetric"), None)
-                    if large:
-                        self.run("low_degree_orbits.py", large.path, "--degree", n, retag=True)
                 self.run("sphere_orbit_search.py", "--degree", n, "--from-rule", source.path,
                          output="--rule-dir", retag=True)
+            else:
+                print(f"Need a PI sphere rule of degree >= {n} in {self.family}.", file=sys.stderr)
             return
         if d == "ball":
-            if source and source.path.parent.parent.name == "fully_symmetric":
+            if source:
                 self.run("low_degree_orbits.py", source.path, "--degree", n, retag=True)
             if not self.best:
                 self.run("ball_symmetric_search.py", "--degree", n, "--targeted",
@@ -447,11 +429,6 @@ class Search:
                 self.run(solver, other.path, "--degree", n, "--moves", "all",
                          "--tries", self.args.tries, "--seed", self.args.seed, retag=True)
                 break
-        if self.best is None and source and source.degree == n and self.last_success:
-            # An irreducible SYM rule also meets MSYM after all attempted moves fail.
-            r = load_rule(start)
-            self.fitted(np.asarray(r["nodes"]), np.asarray(r["weights"]),
-                        f"No smaller full orbit fit from {start.stem} after deletion and specialization.")
 
     def solve(self):
         if self.upper < self.lower:

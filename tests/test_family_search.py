@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
@@ -27,6 +28,16 @@ class SearchTests(unittest.TestCase):
         for filename in ("family.json", "check.py"):
             shutil.copyfile(search.RULES/name/filename, folder/filename)
         return folder
+
+    def test_empty_series_does_not_import_foreign_starts(self):
+        folder = self.family("minimal_fully_symmetric")
+        with patch.object(search, "catalog", wraps=search.catalog) as catalog:
+            job = search.Search(folder, "sphere", 3, SimpleNamespace(tries=1), self.root)
+            with patch.object(job, "run") as run:
+                job.symmetric()
+                run.assert_not_called()
+            search.estimate("minimal_pointcount_for_degree_n_NI", "sphere", 3, [])
+            catalog.assert_called_once_with(folder, "sphere")
 
     def test_exactly_nonliterature(self):
         for meta in search.RULES.glob("*/family.json"):
