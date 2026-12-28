@@ -15,15 +15,46 @@ import build_atlas
 
 class FrontendTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_four_dimensional_rule_projection_and_reference_errors(self):
+        script = r"""
+const assert=require('assert'),fs=require('fs'),html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const DOM={tesseract:{dim:4,box:true,vol:16},pentatope:{dim:4,box:false,vol:1/24}};
+const r=JSON.parse(fs.readFileSync('rules/literature/4d/shukla_2026/tesseract/CA-C4-07-52-PI-SH.json','utf8'));
+const st={dom:'tesseract',size:true}, hov={i:-1}, t=k=>k, cssv=k=>'#666', window={devicePixelRatio:1};
+const zoomCtx=()=>1,lastCol=p=>p.at(-1),OVERLAY_COLORS=['blue','red'];
+eval(read('function inDomain(dm,p)', 'var last=0'));
+eval(read('function drawProjection4(', 'function drawRuleCanvas('));
+eval(read('var DELTA=', 'function exprText('));
+eval(read('var REFERENCE_INTEGRALS=', 'function poRule('));
+eval(read('function evalRulePts(', 'function ruleValue('));
+const pts=r.nodes;assert.strictEqual(pts.length,52);assert.strictEqual(pts[0].length,5);
+assert.ok(pts.every(p=>inDomain('tesseract',p)));
+assert.ok(!inDomain('tesseract',[0,0,0,1.1,1]));
+assert.ok(!inDomain('pentatope',[.2,.2,.2,.5,1]));
+assert.ok(inDomain('pentatope',[.2,.2,.2,.2,1]));
+const q=evalRulePts(pts,4,fdef('tesseract','quad4'));
+assert.ok(Math.abs(q-exactValue('tesseract','quad4').val)<1e-10);
+const ctx=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+const canvas=()=>({clientWidth:320,clientHeight:320});
+const a=canvas(),b=canvas();drawProjection4(a,ctx,{pts},0);drawProjection4(b,ctx,{pts},2);
+assert.strictEqual(a._pts.length,52);assert.strictEqual(b._pts.length,52);
+assert.ok(a._pts.every((p,i)=>p.i===b._pts[i].i&&Number.isFinite(p.x)&&Number.isFinite(b._pts[i].y)));
+assert.ok(a._pts.some((p,i)=>p.x!==b._pts[i].x));
+assert.strictEqual(exactValue('pentatope','poly4').val,4/11880);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_domain_figures_show_geometry_and_axes_only(self):
         script = r"""
 const assert=require('assert'),html=require('fs').readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const INTERVAL_MAXN=200,ABZ2=[],ABZ3=[],seq=()=>[],minSeq=()=>[],zSym=()=>0,
-      tetraLB=()=>0,cubeLB=()=>0,LCOLS=()=>[];
+      tetraLB=()=>0,cubeLB=()=>0,LCOLS=()=>[],evenLB=()=>0;
 eval(read('function diskCircle()', '\nfunction '));
-eval(read('var DOM={','Object.keys(OUT)'));
-const LANG='en';
+eval(read('var V4=','Object.keys(OUT)'));
+const LANG='en',t=k=>k;
 function element(tag){
   return {tag,attrs:{},children:[],textContent:'',setAttribute(k,v){this.attrs[k]=v;},
           appendChild(e){this.children.push(e);}};
@@ -33,9 +64,9 @@ eval(read('function domFigure(dom)', 'function renderDomains(force)'));
 assert.strictEqual(DOM.disk.verts.length,96);
 for(const [dom,D] of Object.entries(DOM)){
   const svg=domFigure(dom),nodes=svg.children;
-  assert.strictEqual(svg.attrs['aria-label'],D.lab.en+' '+D.range);
+  assert.strictEqual(svg.attrs['aria-label'],D.lab.en+' '+D.range+(D.dim===4?' – projection4':''));
   assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),
-       ['x','y','z'].slice(0,D.dim),dom+' axis labels only');
+       ['x','y','z','w'].slice(0,D.dim),dom+' axis labels only');
   const circles=nodes.filter(e=>e.tag==='circle');
   assert.strictEqual(circles.length,dom==='disk'?1:0,dom+' no point markers');
   if(dom==='disk'){
@@ -631,11 +662,11 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const a=html.indexOf('var KNOWN_DOMAINS=');
 const b=html.indexOf('\n',html.indexOf('KNOWN_DOMAINS.forEach(function(d){DATA[d]'));
 assert.ok(a>0&&b>a,'KNOWN_DOMAINS block missing');
-const ATLAS={families:[{rules:{interval:[{n:1}],torus:[{n:3}],hyper4:[{n:5}]}},{role:'x'}]};
+const ATLAS={families:[{rules:{interval:[{n:1}],tesseract:[{n:52}],pentatope:[{n:1}],torus:[{n:3}],hyper4:[{n:5}]}},{role:'x'}]};
 const DATA={},CERT={},LIT={};
 eval(html.slice(a,b));
-assert.deepStrictEqual(Object.keys(ATLAS.families[0].rules),['interval']);
-assert.ok(DATA.interval&&DATA.sphere&&DATA.ball&&DATA.disk&&!DATA.torus);
+assert.deepStrictEqual(Object.keys(ATLAS.families[0].rules),['interval','tesseract','pentatope']);
+assert.ok(DATA.tesseract&&DATA.pentatope&&DATA.interval&&DATA.sphere&&DATA.ball&&DATA.disk&&!DATA.torus);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
@@ -810,7 +841,7 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const DOM={interval:{dim:1,box:true},triangle:{dim:2},square:{dim:2,box:true},
   tetra:{dim:3},cube:{dim:3,box:true},pyramid:{dim:3},prism:{dim:3},
-  sphere:{dim:3},ball:{dim:3},disk:{dim:2}};
+  sphere:{dim:3},ball:{dim:3},disk:{dim:2},tesseract:{dim:4,box:true},pentatope:{dim:4}};
 eval(read('var DELTA=', 'function exprText('));
 eval(read('var REFERENCE_INTEGRALS=', 'function poRule('));
 assert.deepStrictEqual(Object.keys(REFERENCE_INTEGRALS).sort(),Object.keys(DOM).sort());
@@ -823,7 +854,7 @@ for(const dom of Object.keys(DOM)){
     assert.strictEqual(exactValue(dom,k),r);
   }
 }
-assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),91);
+assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),95);
 // 60-digit exponential divided difference and independent one-dimensional integral.
 assert.strictEqual(exactValue('triangle','gosc').val,-0.033213774365191025);
 assert.strictEqual(exactValue('square','cos').val,4);
@@ -1115,6 +1146,9 @@ const cases = [
   ["/cubature_atlas/pr-preview/pr-412/cube/npi/53/", "", "", "/cubature_atlas/pr-preview/pr-412/?dom=cube&src=found&n=53"],
   ["/cubature_atlas/pr-preview/pr-412/de/triangle/xiao_gimbutas_2010/10/", "", "", "/cubature_atlas/pr-preview/pr-412/de/?dom=triangle&src=f%3Axiao_gimbutas_2010&n=10"],
   ["/square/", "", "", "/?dom=square"],
+  ["/cubature_atlas/de/tesseract/lit/7/", "?tab=examples", "", "/cubature_atlas/de/?dom=tesseract&src=lit&n=7&tab=examples"],
+  ["/cubature_atlas/zh/pentatope/npi/3/", "", "", "/cubature_atlas/zh/?dom=pentatope&src=found&n=3"],
+  ["/cubature_atlas/rules/literature/4d/shukla_2026/tesseract/CA-C4-07-52-PI-SH.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/4d/shukla_2026/tesseract/CA-C4-07-52-PI-SH.json"],
   ["/cubature_atlas/interval/lob/5/", "", "", "/cubature_atlas/?dom=interval&src=lob&n=5"],
   ["/cubature_atlas/de/cube/fully_symmetric/29/", "?tab=views", "#tbl", "/cubature_atlas/de/?dom=cube&src=f%3Aminimal_fully_symmetric&n=29&tab=views#tbl"],
   ["/cubature_atlas/ball/fully_symmetric/6/", "", "", "/cubature_atlas/?dom=ball&src=f%3Aminimal_fully_symmetric&n=7"],
