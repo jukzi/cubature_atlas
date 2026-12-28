@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-35-630-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/sphere/CA-S2-35-630-PI-EQW.json",
+ "domain": "sphere",
+ "degree": 35,
+ "points": 630,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0a4ae4dafda48f7a",
+ "stored": {
+  "res_bound": 7.523229222626389e-16,
+  "res_ok": true,
+  "margin_exact": -2.961233532455943e-16,
+  "minw_exact": 0.019946620022792336,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7202536278056084e-15,
+  "mode": "sym2",
+  "equations": 630,
+  "unknowns": 945,
+  "dist": 6.355341233587063e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 5.7,
+ "ok_stored": true,
+ "ok_exist": true
+}
