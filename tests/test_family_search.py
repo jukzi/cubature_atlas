@@ -32,12 +32,36 @@ class SearchTests(unittest.TestCase):
     def test_empty_series_does_not_import_foreign_starts(self):
         folder = self.family("minimal_fully_symmetric")
         with patch.object(search, "catalog", wraps=search.catalog) as catalog:
-            job = search.Search(folder, "sphere", 3, SimpleNamespace(tries=1), self.root)
+            opts = SimpleNamespace(tries=1, seed=42, timeout=30, solver="auto", starter="auto")
+            job = search.Search(folder, "sphere", 3, opts, self.root)
             with patch.object(job, "run") as run:
                 job.symmetric()
-                run.assert_not_called()
+                run.assert_called_once()
+                self.assertEqual(run.call_args.args[0], "sphere_grid_search.py")
+                self.assertNotIn("--from-rule", run.call_args.args)
             search.estimate("minimal_pointcount_for_degree_n_NI", "sphere", 3, [])
             catalog.assert_called_once_with(folder, "sphere")
+
+    def test_advanced_native_family_search_smoke(self):
+        for family,domain,degree,remaining in (("minimal_fully_symmetric","disk",9,19),
+                                                ("minimal_fully_symmetric","sphere",3,6),
+                                                ("minimal_fully_symmetric","ball",3,6),
+                                                ("equal_weights","sphere",3,6)):
+            with self.subTest(family=family,domain=domain):
+                with tempfile.TemporaryDirectory() as tmp:
+                    folder = Path(tmp)/family
+                    folder.mkdir()
+                    for fn in ("family.json","check.py"):
+                        shutil.copyfile(search.RULES/family/fn,folder/fn)
+                    argv = ["--degree",str(degree),"--domain",domain,"--tries","2","--timeout","25"]
+                    if domain=="disk": argv += ["--starter","rings"]
+                    if domain=="ball": argv += ["--starter","product"]
+                    self.assertEqual(search.main(folder,argv),0)
+                    row,=search.catalog(folder,domain)
+                    self.assertLessEqual(row.count,remaining)
+                    d=search.load_rule(row.path)
+                    self.assertIn("--family",d["reproduce"]["command"])
+                    self.assertTrue(d["reproduce"]["script"].startswith("code/"))
 
     def test_exactly_nonliterature(self):
         for meta in search.RULES.glob("*/family.json"):

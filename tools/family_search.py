@@ -34,6 +34,7 @@ FIXED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes")
 DOMAINS = {
     **{f: BASIC for f in BOUNDARY},
     **{f: SOLIDS for f in SYMMETRIC},
+    "minimal_fully_symmetric": SOLIDS + ("disk",),
     **{f: ("interval",) for f in FIXED},
     "gauss_legendre": ("interval", "square", "triangle"),
     "polyquad_wv": BASIC + ("pyramid",),
@@ -205,18 +206,18 @@ class Search:
         self.count = count
         print(f"Accepted {path.name}", flush=True)
 
-    def fitted(self, x, w, method):
+    def fitted(self, x, w, method, reproduce=None):
         """Generate provenance for a fit performed by this driver."""
         rid = f"CA-{atlas.SYM[self.dom]}-{self.n:02d}-{len(w)}-{self.quality}-{self.meta['tag']}"
         script = f"rules/{self.family}/search.py"
         command = ["python", script, "--domain", self.dom, "--degree", str(self.n),
                    "--seed", str(self.args.seed), "--tries", str(self.args.tries)]
-        command.extend(["--timeout", str(self.args.timeout), "--author", self.args.author])
+        command.extend(["--timeout", str(self.args.timeout), "--author", self.args.author, "--solver", getattr(self.args,"solver","auto"), "--starter", getattr(self.args,"starter","auto")])
         rule = dict(id=rid, family=self.family, domain=self.dom, degree=self.n,
                     dimension=atlas.DIM[self.dom], points=len(w), quality=self.quality,
                     nodes=x.tolist(), weights=w.tolist(), status="proposed", origin="found",
                     author=self.args.author, method=method,
-                    reproduce=dict(script=script, seed=self.args.seed, command=shlex.join(command)))
+                    reproduce=reproduce or dict(script=script, seed=self.args.seed, command=shlex.join(command)))
         if self.count is not None and len(w) >= self.count:
             return
         path = self.tmp/(rid+".json")
@@ -232,7 +233,10 @@ class Search:
         dest.mkdir()
         cmd = [sys.executable, str(CODE/script), *map(str, args), output, str(dest)]
         try:
-            result = subprocess.run(cmd, cwd=work, timeout=self.args.timeout,
+            env = dict(os.environ)
+            for variable in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+                env.setdefault(variable, "1")
+            result = subprocess.run(cmd, cwd=work, timeout=self.args.timeout, env=env,
                                     capture_output=True, text=True)
             success = result.returncode == 0 or (
                 script == "minimal_sym_elim.py" and result.returncode == 1
@@ -250,9 +254,14 @@ class Search:
         if script == "disk_search.py":
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
-                self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Cyclic disk orbit search.")
+                self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
+        advanced = script in ("ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py")
         for path in sorted(work.rglob("CA-*.json")):
-            if retag:
+            if advanced:
+                r = load_rule(path)
+                if r.get("family") == self.family and r.get("domain") == self.dom and r.get("degree") == self.n:
+                    self.fitted(np.asarray(r["nodes"]), np.asarray(r["weights"]), r["method"], r.get("reproduce"))
+            elif retag:
                 rule = load_rule(path)
                 if rule["domain"] != self.dom or rule["degree"] != self.n:
                     continue
@@ -295,6 +304,51 @@ class Search:
             self.fitted(*result, "Neighboring atlas starts and projected Newton fits with normalized weights. "
                         "Refit after closest-pair merging and low-mass deletions.")
 
+    def improved(self):
+        """Use the specialist matching the actual family invariant; no fixed-weight relaxation."""
+        if getattr(self.args, "solver", "auto") == "legacy" or self.quality != "PI":
+            return False
+        family, d, n = self.family, self.dom, self.n
+        seconds = max(1, self.args.timeout-5)
+        opts = ["--degree", n, "--family", family, "--seed", self.args.seed, "--tries", self.args.tries, "--seconds", seconds]
+        eligible = sorted((r for r in self.rows if r.quality == "PI"), key=lambda r: (abs(r.degree-n),r.count))
+        source = self.best or (eligible[0].path if eligible else None)
+        if source is not None:
+            opts += ["--from-rule", source]
+        starter = getattr(self.args,"starter","auto")
+        if d == "sphere" and family in (PI, *SYMMETRIC, "equal_weights", "theoretical_weights"):
+            mode = "full" if family in SYMMETRIC else ("central" if n%2 else "free")
+            # Central also supports even degrees, but preserve an explicit unrestricted alternative.
+            if starter not in ("auto","lambert","qsc","fibonacci","healpix"):
+                starter="auto"
+            self.run("sphere_grid_search.py", *opts, "--mode", mode, "--grid", starter, "--points", self.start)
+            if self.best is None and mode == "central" and family == PI and source is None:
+                self.run("sphere_grid_search.py", *opts, "--mode", "free", "--grid", starter, "--points", self.start)
+            return True
+        if d == "disk" and family in (PI,"minimal_fully_symmetric") and (n >= 7 or source is not None):
+            if starter not in ("auto","rings","gauss","square","interleaved"):
+                starter="auto"
+            self.run("disk_lambert_search.py", *opts, "--starter", starter, "--target", self.start, "--max-nodes", max(self.upper, self.start+8))
+            return True
+        if d == "ball" and family in (*SYMMETRIC,PI):
+            central = sum((l+1)*(l+2)//2 for l in range(0,n+1,2))
+            if family == PI and starter in ("lambert-sc", "lambert-bcc", "lambert-fcc") and central*central+central*self.start*2 <= 5_000_000:
+                self.run("ball_lambert_pair_search.py", "--degree", n, "--points", self.start, "--starter", starter,
+                         "--tries", self.args.tries, "--seed", self.args.seed, "--seconds", seconds)
+                return True
+            if family in SYMMETRIC or central*central+central*self.start*2 > 5_000_000:
+                if starter not in ("auto","mixed-shell","product","targeted","lambert-sc","lambert-bcc","lambert-fcc"):
+                    starter="auto"
+                # For PI this is an explicitly full-symmetric restricted candidate, not an unrestricted solution.
+                if family == PI and source is not None:
+                    r = load_rule(source)
+                    if r.get("symmetry") != "full":
+                        opts = opts[:-2]
+                sphere_folder = self.folder if family in SYMMETRIC else RULES/"minimal_fully_symmetric"
+                self.run("ball_harmonic_search.py", *opts, "--starter", starter, "--start-points", self.start, "--sphere-family", sphere_folder)
+                return True
+        return False
+
     def facet_equal_search(self):
         """Expand by 10% on failure, then halve the deletion stride down to one."""
         def attempt(count, *extra):
@@ -320,6 +374,8 @@ class Search:
 
     def free_search(self):
         from itertools import islice
+        if self.improved() and self.best is not None:
+            return
         rng = np.random.default_rng(self.args.seed)
         near = sorted(self.rows, key=lambda r: (abs(r.degree-self.n), r.count))
         d = self.dom
@@ -405,6 +461,11 @@ class Search:
         n = self.n
         d = self.dom
         count = target or min(self.start, self.upper)
+        if d == "ball" and self.quality == "PI" and self.family not in ("equal_weights", "theoretical_weights"):
+            central = sum((l+1)*(l+2)//2 for l in range(0,n+1,2))
+            if central*central+central*count*2 > 5_000_000:
+                print("Central ball system exceeds dense budget.", file=sys.stderr)
+                return
         if self.quality.startswith("N"):
             self.run("neg_weight_search.py", "--domain", d, "--degree", n, "--points", count,
                      "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed, "--starts", self.args.tries, "--max-found", 1)
@@ -445,6 +506,12 @@ class Search:
         """Remove full orbits, with lower-dimensional specializations on stalled fits."""
         d = self.dom
         n = self.n
+        if self.improved():
+            if self.best is not None or d in ("sphere","ball","disk"):
+                return
+        if d == "disk":
+            self.run("disk_search.py", "--degree", n, "--k", 2, "--max-nodes", self.upper)
+            return
         if d == "prism":
             triangles = catalog(self.folder, "triangle")
             candidates = [r for r in triangles if r.degree >= n and r.quality == "PI"]
@@ -561,6 +628,8 @@ def main(folder, argv=None):
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver")
     parser.add_argument("--author", default="Cubature Atlas numerical search")
+    parser.add_argument("--solver", choices=("auto","legacy"), default="auto", help="specialized harmonic/Lambert solver or legacy route")
+    parser.add_argument("--starter", default="auto", help="specialist starter: Lambert/QSC/Fibonacci/HEALPix, mixed-shell, product, rings or grid")
     parser.add_argument("--dry-run", action="store_true", help="list missing degrees and estimates only")
     options = parser.parse_args(argv)
     if not 0 <= options.seed < 2**32:

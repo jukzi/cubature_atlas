@@ -154,3 +154,35 @@ The rule files in `rules/` are the authoritative data. The build (`tools/build_a
 
 Run `OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py cube 5 --both --out results`.
 Count all rows including cell centers across each axis. Use odd n with angle indices −(n−1)/2 through (n−1)/2, spaced π/n apart. Phase 0 uses triples of equal parity. Phase 1 shifts one axis and includes all axis permutations, giving every mixed-parity triple. The populations are a³+b³ and 3abn for a=(n+1)/2, b=(n−1)/2. At n=1 only phase 0 exists. Select one phase with `--parity`. Explicit cube `--m` replays the older grid.
+
+### Specialist family searches
+
+`family_search.py` selects a domain-specific solver automatically for supported
+families. The fallback is the existing generic search; `--solver legacy`
+disables the new dispatch. The specialist command is retained in each candidate's
+reproduction metadata. These are numerical searches, not changes to proof criteria.
+
+* Disk: analytic Zernike moments, Lambert ring and clipped square/staggered lattice
+  starts, D2 orbit reduction for the fully symmetric family.
+* Sphere: harmonic analytic derivatives, QSC, double Lambert, Fibonacci and
+  HEALPix starts; full octahedral orbit fits or central/free fits, with fixed
+  weights retained when the family requires them.
+* Ball: invariant angular harmonics times radial Jacobi polynomials, positive
+  logarithmic masses and an interior parameterization. Mixed angular shells,
+  product, Halton and volume-equal Lambert SC/BCC/FCC lattices are available.
+  The latter normalize the equilibrium density using
+  R³ = (2/π)(asin(r) − r√(1−r²)). Whole lattice shells are clipped, mapped back
+  to physical radii, and weighted initially by the inverse volume Jacobian.
+  Full symmetry is maintained during orbit reductions. In Best PI, explicitly
+  selecting a Lambert lattice permits independent antipodal pair fitting (with
+  deterministic small initial jitter) when the dense system fits the memory
+  budget; this can reduce points further without enforcing full symmetry.
+
+For example, to explicitly try a body-centred cubic start:
+
+```sh
+python code/ball_harmonic_search.py --degree 21 --starter lambert-bcc --start-points 520 --seconds 120 --out candidates
+```
+
+All fits are independently checked before writing a candidate. The existing
+rigorous proof and family checks still determine inclusion in the atlas.
