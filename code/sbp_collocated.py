@@ -1378,6 +1378,7 @@ def _vp_solve(prob, theta0, max_iter=300, w_floor=0.0, deadline=None):
 TARGETED_START = False
 ELIMINATE = False
 START_SIZE = None
+MAX_POINTS = None  # optional hard publication cap from a proven better higher-degree rule
 BIG_START = False
 # cube: fraction of the tensor-product node count of the theta-space BCC lattice start (0 = off, --lattice-start)
 LATTICE_START = 0.0
@@ -1808,6 +1809,97 @@ def _warm_box_problem(domain, degree, fixed_orbits, source):
     return prob, theta
 
 
+
+def _warm_triangle_problem(degree, fixed_orbits, source):
+    """Reuse exact weighted full-S3 orbit structure, changing only fixed edges."""
+    xy = np.asarray(source["nodes"], dtype=float)
+    bary = np.column_stack((1.0 - xy.sum(axis=1), xy))
+    weights = np.asarray(source["weights"], dtype=float)
+    key_of = lambda rep: tuple(np.round(np.sort(rep)[::-1], 10))
+    groups = {}
+    for i, row in enumerate(bary):
+        groups.setdefault(key_of(row), []).append(i)
+    fixed_weights, kinds, params, interior_weights = {}, [], [], []
+    for key, ids in groups.items():
+        if np.min(bary[ids]) <= 1e-12:
+            fixed_weights[key] = (float(np.mean(weights[ids])), len(ids))
+            continue
+        a, b, c = np.sort(bary[ids], axis=1)[:, ::-1].mean(axis=0)
+        if max(abs(a-b), abs(b-c)) < 1e-9:
+            kind, par = "center", []
+        elif abs(a-b) < 1e-9:
+            kind, par = "sym3", [math.log(c / ((a+b)/2))]
+        elif abs(b-c) < 1e-9:
+            kind, par = "sym3", [math.log(a / ((b+c)/2))]
+        else:
+            kind, par = "gen6", [math.log(b/a), math.log(c/a)]
+        mult, npar = SIMPLEX_ORBIT_META[2][kind]
+        if len(ids) != mult or len(par) != npar:
+            return None
+        rep, _, _ = _simplex_orbit_rep_and_jac(2, kind, par)
+        expanded = _expand_simplex_orbit(rep)
+        if len(expanded) != mult or cKDTree(bary[ids]).query(expanded)[0].max() > 1e-8:
+            return None
+        kinds.append(kind)
+        params.append(par)
+        interior_weights.append(float(np.mean(weights[ids])))
+    prob = CollocatedProblem("triangle", degree, fixed_orbits, kinds)
+    theta = np.zeros(prob.n_params)
+    for sl, par in zip(prob.coord_slices, params):
+        theta[sl] = par
+    fw = [fixed_weights.get(key_of(rep)) for rep, _ in fixed_orbits]
+    match = (len(fixed_weights) == len(fixed_orbits) and
+             all(v is not None and v[1] == mult for v, (_, mult) in zip(fw, fixed_orbits)))
+    if match:
+        theta[:prob.n_orbits] = np.sqrt([v[0] for v in fw] + interior_weights)
+    else:
+        theta[:prob.n_orbits] = 1.0
+        theta = prob.nnls_init_weights(theta)
+    return prob, theta
+
+
+
+def _warm_tetra_problem(degree, fixed_orbits, source):
+    """Reuse the actual weighted Td interior orbit layout of a proved rule."""
+    xyz = np.asarray(source["nodes"], dtype=float)
+    bary = np.column_stack((1.0 - xyz.sum(axis=1), xyz))
+    weights = np.asarray(source["weights"], dtype=float)
+    key_of = lambda rep: tuple(np.round(np.sort(rep)[::-1], 10))
+    groups = {}
+    for i, row in enumerate(bary):
+        groups.setdefault(key_of(row), []).append(i)
+    fixed_weights, kinds, params, interior_weights = {}, [], [], []
+    for key, ids in groups.items():
+        if np.min(bary[ids]) <= 1e-12:
+            fixed_weights[key] = (float(np.mean(weights[ids])), len(ids))
+            continue
+        rep = np.sort(bary[ids],axis=1)[:,::-1].mean(axis=0)
+        kind, par = _classify_tetra_orbit(rep, tol=1e-8)
+        mult, npar = SIMPLEX_ORBIT_META[3][kind]
+        if len(ids) != mult or len(par) != npar:
+            return None
+        b, _, _ = _simplex_orbit_rep_and_jac(3,kind,par)
+        expanded = _expand_simplex_orbit(b)
+        if len(expanded) != mult or cKDTree(bary[ids]).query(expanded)[0].max() > 1e-8:
+            return None
+        kinds.append(kind)
+        params.append(par)
+        interior_weights.append(float(np.mean(weights[ids])))
+    prob = CollocatedProblem("tetra",degree,fixed_orbits,kinds)
+    theta = np.zeros(prob.n_params)
+    for sl, par in zip(prob.coord_slices,params):
+        theta[sl] = par
+    fw = [fixed_weights.get(key_of(rep)) for rep,_ in fixed_orbits]
+    match = (len(fixed_weights)==len(fixed_orbits) and
+             all(v is not None and v[1]==mult for v,(_,mult) in zip(fw,fixed_orbits)))
+    if match:
+        theta[:prob.n_orbits] = np.sqrt([v[0] for v in fw]+interior_weights)
+    else:
+        theta[:prob.n_orbits] = 1.0
+        theta = prob.nnls_init_weights(theta)
+    return prob,theta
+
+
 def _stored_box_sources(domain, degree, limit):
     """Proven nearby collocated rules, nearest degree first; no tensor fallback sources."""
     files = []
@@ -1817,7 +1909,10 @@ def _stored_box_sources(domain, degree, limit):
             parts = path.stem.split("-")
             sd, count = int(parts[2]), int(parts[3])
             if abs(sd - degree) <= 6 and count <= limit:
-                files.append((abs(sd - degree), count, tag != "SBR", path))
+                # Prefer the same or higher degree at equal distance on a
+                # tetrahedron; q+1 often has exactly the required q faces.
+                distance = (abs(sd-degree), sd<degree) if domain=="tetra" else (abs(sd-degree), False)
+                files.append((distance, count, tag != "SBR", path))
     for _, _, _, path in sorted(files):
         if not is_proven_and_ready(path):
             continue
@@ -1855,6 +1950,78 @@ def _compact_lattice_box(domain, degree, fixed_orbits, fraction):
     return prob, prob.nnls_init_weights(theta)
 
 
+
+def _triangle_mirror_replacements(prob, theta, deadline):
+    """Use extra mirror orbit parameters to reduce nodes even at square rank.
+
+    A generic six-point orbit carries three parameters. Two three-point
+    mirror orbits carry four at the same node count, so replacing the
+    former permits removing a one-point centroid without reducing the
+    available parameter count. Two generic orbits can also become three
+    mirror orbits, saving three nodes with the same six parameters.
+    Rank nearest-to-mirror generic orbits first.
+    """
+    _, reps, _ = prob.unpack(theta)
+    candidates = []
+    for i, (kind, rep) in enumerate(zip(prob.free_kinds, reps)):
+        if kind != "gen6":
+            continue
+        a,b,c = np.sort(rep)
+        if b-a < c-b:
+            pair, gap = (a+b)/2, b-a
+        else:
+            pair, gap = (b+c)/2, c-b
+        candidates.append((gap, i, pair))
+    w = theta[:prob.n_orbits] ** 2
+
+    def attempt(drop, values):
+        if time.monotonic() >= deadline:
+            return None
+        keep = [j for j in range(prob.n_free) if j not in drop]
+        kinds = [prob.free_kinds[j] for j in keep] + ["sym3"]*len(values)
+        new = CollocatedProblem("triangle", prob.degree, prob.fixed_orbits, kinds)
+        if new.n_params < new.m:
+            return None
+        total = sum(prob.free_mults[j]*w[prob.n_fixed+j] for j in drop)
+        encoded = [math.log((1-2*v)/v) for v in values]
+        guess = np.r_[theta[:prob.n_fixed], theta[prob.n_fixed+np.array(keep,dtype=int)],
+                      np.full(len(values),np.sqrt(total/(3*len(values)))),
+                      *[theta[prob.coord_slices[j]] for j in keep], encoded]
+        local_deadline = min(deadline,time.monotonic()+max(2.,(deadline-time.monotonic())*.25))
+        start = new.nnls_init_weights(guess)
+        th, res = _lm_solve(new,start,max_iter=150,deadline=local_deadline)
+        if res <= 1e-12:
+            x,w_new = new.expand_rule(th)
+            ok, _ = _validate_candidate("triangle",prob.degree,x,w_new,new.total_nodes)
+            if ok:
+                return new,th
+        return None
+
+    # First try the larger 12 -> 9 move on nearby candidate mirror lines.
+    pairs = sorted(itertools.combinations(candidates,2),
+                   key=lambda ab: ab[0][0]+ab[1][0]+abs(ab[0][2]-ab[1][2]))
+    for (g1,i,a),(g2,j,b) in pairs[:8]:
+        if time.monotonic() >= deadline:
+            return None
+        a,b=sorted((a,b))
+        mid=(a+b)/2
+        delta=max(.002,(b-a)/2,(g1+g2)/4)
+        hit=attempt((i,j),(max(1e-5,mid-delta),mid,min(.49999,mid+delta)))
+        if hit is not None:
+            return hit
+    if "center" in prob.free_kinds:
+        center = prob.free_kinds.index("center")
+        for gap,i,pair in sorted(candidates)[:8]:
+            if time.monotonic() >= deadline:
+                return None
+            for factor in (.75,1.5):
+                delta = max(.001, factor*gap/2)
+                hit=attempt((center,i),(max(1e-5,pair-delta),min(.49999,pair+delta)))
+                if hit is not None:
+                    return hit
+    return None
+
+
 def _solve_compact_box(domain, degree, fixed_orbits, save_fit=None):
     """Try plausible compact warm/lattice layouts rather than axis-only enumeration.
 
@@ -1872,7 +2039,20 @@ def _solve_compact_box(domain, degree, fixed_orbits, save_fit=None):
         for source, path in itertools.islice(_stored_box_sources(domain, degree, tensor_count - 1), 4):
             if time.monotonic() >= deadline:
                 return
-            yield _warm_box_problem(domain, degree, fixed_orbits, source), "stored interior from " + path
+            warm = (_warm_triangle_problem(degree, fixed_orbits, source) if domain == "triangle"
+                    else _warm_tetra_problem(degree, fixed_orbits, source) if domain == "tetra"
+                    else _warm_box_problem(domain, degree, fixed_orbits, source))
+            yield warm, "stored interior from " + path
+        if domain == "tetra":
+            # The driver has an independently bounded lattice fallback.
+            # This route specifically reuses a compact proven incumbent.
+            return
+        if domain == "triangle":
+            for ratio in (1.0, .9, .8):
+                if time.monotonic() >= deadline:
+                    return
+                yield _lattice_problem(degree, fixed_orbits, ratio), "triangle angular lattice %.2f" % ratio
+            return
         for fraction in ((.60, .72, .82) if dim == 3 else (.65, .77, .87)):
             if time.monotonic() >= deadline:
                 return
@@ -1882,7 +2062,7 @@ def _solve_compact_box(domain, degree, fixed_orbits, save_fit=None):
         from atlas_symmetry import rule_symmetry_key
         x, w = fit["nodes"], fit["weights"]
         symmetry = rule_symmetry_key(dict(domain=domain, nodes=x, weights=w))
-        if FAMILY_TAG == "SBR" and domain == "cube":
+        if FAMILY_TAG == "SBR" and domain in ("cube","tetra"):
             return boundary_check.is_recursive(domain, x, w, degree, symmetry)
         if not boundary_check.is_boundary_collocated(domain, x, w, degree, symmetry):
             return False
@@ -1929,6 +2109,10 @@ def _solve_compact_box(domain, degree, fixed_orbits, save_fit=None):
             # fixed face nodes and use the original numerical validator.
             reduced_prob, reduced_theta = _eliminate_batches(domain, degree, fixed_orbits, prob, theta,
                                                                deadline=deadline)
+            if domain == "triangle" and time.monotonic() < deadline:
+                replacement = _triangle_mirror_replacements(reduced_prob, reduced_theta, deadline)
+                if replacement is not None:
+                    reduced_prob, reduced_theta = replacement
             reduced = _eliminate_orbits(domain, degree, fixed_orbits, reduced_prob, reduced_theta,
                                         max_candidates=6, deadline=deadline)
             if (len(reduced["weights"]) < len(best["weights"]) and reduced["residual"] <= RES_ACCEPT
@@ -2376,6 +2560,12 @@ def _tetra_lattice_problem(degree, fixed_orbits, ratio):
 def _solve_tetra_lattice(degree, fixed_orbits):
     """One lattice start, variable projection with the weight floor, LM polish; optionally try dropping the lightest interior orbit."""
     prob, theta0 = _tetra_lattice_problem(degree, fixed_orbits, TETRA_LATTICE)
+    # This legacy route tries at most one complete interior orbit deletion.
+    # An orbit has at most 24 nodes; a larger overshoot cannot beat the cap.
+    if MAX_POINTS is not None and prob.total_nodes > MAX_POINTS + (24 if ELIMINATE else 0):
+        print("Skipping %d-node tetra lattice: cannot reach point cap %d in one orbit deletion."
+              % (prob.total_nodes, MAX_POINTS), flush=True)
+        return None
     theta, res = _vp_solve(prob, theta0, max_iter=500, w_floor=WEIGHT_FLOOR)
     theta, res = _lm_solve(prob, theta, max_iter=800)
     if res > 1e-12:
@@ -2539,6 +2729,8 @@ def _format_search_cmd(domain, degree, facet, seed, starts, max_extra):
     )
     if START_SIZE and START_SIZE[:2] == (domain, degree):
         cmd += " --start-points %d" % START_SIZE[2]
+    if MAX_POINTS is not None:
+        cmd += " --max-points %d" % MAX_POINTS
     if max_extra != 16:
         cmd += " --max-extra %d" % max_extra
     if FAMILY_TAG == "SBR":
@@ -2678,17 +2870,27 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
 
     if domain == "triangle":
         fixed = build_triangle_boundary_orbits(degree, facet)
-        sol = solve_collocated("triangle", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
+        p = (degree + 1) // 2
+
+        def record(fit):
+            method = (
+                "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the triangle with fixed %s "
+                "edge nodes (facet degree >= %d) and %d interior orbits solved by Levenberg-Marquardt"
+                % (facet.upper(), 2 * p if facet.startswith("sbp") else degree, len(fit["free_kinds"]))
+            )
+            if "compact_source" in fit:
+                method += "; compact warm start: " + fit["compact_source"]
+            cmd = _format_search_cmd("triangle", degree, facet, seed, starts, max_extra)
+            return build_rule_record(domain, degree, fit["nodes"], fit["weights"], method, seed, cmd)
+
+        if COMPACT_START:
+            sol = _solve_compact_box("triangle", degree, fixed,
+                                    (lambda fit: save_start(record(fit))) if save_start else None)
+        else:
+            sol = solve_collocated("triangle", degree, fixed, seed=seed, starts=starts, max_extra=max_extra)
         if sol is None:
             raise RuntimeError("no triangle rule found for degree %d (facet=%s)" % (degree, facet))
-        p = (degree + 1) // 2
-        method = (
-            "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the triangle with fixed %s "
-            "edge nodes (facet degree >= %d) and %d interior orbits solved by Levenberg-Marquardt"
-            % (facet.upper(), 2 * p if facet.startswith("sbp") else degree, len(sol["free_kinds"]))
-        )
-        cmd = _format_search_cmd("triangle", degree, facet, seed, starts, max_extra)
-        return build_rule_record(domain, degree, sol["nodes"], sol["weights"], method, seed, cmd)
+        return record(sol)
 
     if domain == "tetra":
         p = (degree + 1) // 2
@@ -2700,17 +2902,13 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
         else:
             stored = _repo_facet_rule("triangle", face_degree, facet == "recursive") if (
-                facet == "recursive" or GREEDY_RATIO or TETRA_LATTICE) else None
+                facet == "recursive" or GREEDY_RATIO or TETRA_LATTICE or COMPACT_START) else None
             if stored is not None:
                 xy, face_source = stored
                 face_bary = np.column_stack([1.0 - xy.sum(axis=1), xy])
             else:
                 face_bary = find_compact_tetra_face_rule(face_degree, facet, seed=seed, starts=starts)
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
-        sol = solve_collocated("tetra", degree, fixed, seed=seed + 101, starts=starts, max_extra=max_extra)
-        if sol is None:
-            raise RuntimeError("no tetra rule found for degree %d (facet=%s)" % (degree, facet))
-
         def record(fit):
             method = (
                 "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed "
@@ -2719,9 +2917,18 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             )
             if face_source:
                 method += "; fixed face nodes from " + face_source
+            if "compact_source" in fit:
+                method += "; compact warm start: " + fit["compact_source"]
             cmd = _format_search_cmd("tetra", degree, facet, seed, starts, max_extra)
             return build_rule_record(domain, degree, fit["nodes"], fit["weights"], method, seed, cmd)
 
+        if COMPACT_START:
+            sol = _solve_compact_box("tetra", degree, fixed,
+                                    (lambda fit: save_start(record(fit))) if save_start else None)
+        else:
+            sol = solve_collocated("tetra", degree, fixed, seed=seed + 101, starts=starts, max_extra=max_extra)
+        if sol is None:
+            raise RuntimeError("no tetra rule found for degree %d (facet=%s)" % (degree, facet))
         if "lattice_fit" in sol:
             if save_start is not None:
                 save_start(record(sol))
@@ -2754,6 +2961,7 @@ def parse_args(argv=None):
     parser.add_argument("--seed", type=int, default=0, help="random seed for interior orbit search")
     parser.add_argument("--starts", type=int, default=24, help="random starts per interior orbit structure")
     parser.add_argument("--start-points", type=int, help="prefer orbit layouts near this total size")
+    parser.add_argument("--max-points", type=int, help="avoid tetra lattice starts beyond the proven point-saving cap plus one orbit")
     parser.add_argument("--max-extra", type=int, default=16, help="extra interior node cap above parameter-count estimate")
     parser.add_argument("--targeted", action="store_true", help="deterministic farthest-point start in angle coordinates (square, triangle) instead of random starts")
     parser.add_argument("--eliminate", action="store_true", help="after a solution, remove interior orbits one by one with warm-start re-solves")
@@ -2763,7 +2971,7 @@ def parse_args(argv=None):
     parser.add_argument("--greedy-start", type=float, default=None, metavar="RATIO", help="tetra: deterministic farthest-point interior start in angle space with RATIO times the moment equations as unknowns, faces from the stored triangle rules (no ladder), then orbit elimination")
     parser.add_argument("--lattice-only", action="store_true", help="triangle --lattice-start: keep the lattice solution without removing orbits")
     parser.add_argument("--save-start", action="store_true", help="save an initial validated lattice or compact rule before elimination")
-    parser.add_argument("--compact-start", action="store_true", help="square/cube: reuse proven compact interior orbits or a sub-tensor staggered lattice, then bounded elimination")
+    parser.add_argument("--compact-start", action="store_true", help="reuse proven compact interior orbits (all domains) or an angular lattice (2D/boxes), then bounded elimination")
     parser.add_argument("--compact-seconds", type=float, default=110.0, help="wall-clock search budget for --compact-start")
     parser.add_argument("--tetra-lattice", type=float, default=None, metavar="RATIO", help="tetra: BCC lattice in angle coordinates (Td invariant) with RATIO times the moment equations as unknowns as the deterministic start, faces from the stored triangle rules")
     parser.add_argument("--weight-floor", type=float, default=0.0, metavar="EPS", help="--tetra-lattice: variable projection keeps every weight above EPS times the mean weight")
@@ -2771,8 +2979,8 @@ def parse_args(argv=None):
     parser.add_argument("--lattice-start", type=float, nargs="?", const=1.0, default=0.0, metavar="FRAC", help="triangle: regular lattice in angle coordinates as the large interior start (full symmetry), then remove orbits (use with --fast-eliminate); cube: BCC lattice in angle coordinates with about FRAC times the tensor-product node count (implies --big-start and --fast-eliminate), then remove orbits one by one")
     parser.add_argument("--out", required=True, help="output directory for generated rule JSON")
     args = parser.parse_args(argv)
-    if args.compact_start and (args.domain not in ("square", "cube") or args.tensor):
-        parser.error("--compact-start is a non-tensor square/cube search")
+    if args.compact_start and (args.domain not in ("triangle", "square", "cube", "tetra") or args.tensor):
+        parser.error("--compact-start is a non-tensor triangle/square/cube/tetra search")
     if not math.isfinite(args.compact_seconds) or args.compact_seconds <= 0:
         parser.error("--compact-seconds must be positive and finite")
     return args
@@ -2784,8 +2992,9 @@ def main(argv=None):
     global TARGETED_START
     global ELIMINATE
     TARGETED_START = args.targeted
-    global START_SIZE
+    global START_SIZE, MAX_POINTS
     START_SIZE = (args.domain, args.degree, args.start_points) if args.start_points else None
+    MAX_POINTS = args.max_points
     ELIMINATE = args.eliminate
     global BIG_START, BIG_START_2D, FAST_ELIMINATE, BIG_START_2D_FACTOR, LATTICE_START, GREEDY_RATIO
     global TETRA_LATTICE, WEIGHT_FLOOR, COMPACT_START, COMPACT_SECONDS
