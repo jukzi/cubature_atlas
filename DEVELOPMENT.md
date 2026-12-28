@@ -423,13 +423,14 @@ point sets, or replace existing literature entries in other families.
 ## Searching for missing rules
 
 The interval is excluded from all `search.py` entry points, including
-explicit domain requests. Gauss–Legendre still supports its multidimensional
-square/triangle formulas; the other interval-only wrappers are disabled.
+explicit domain requests. All literature-family search wrappers are disabled.
 Standalone formula constructors remain available to reproduce stored rules.
-Polyquad WV is retired as a search backend; its existing rules and standalone
-replay code are retained, but neither a global nor a family search invokes it.
+Polyquad WV is retired; its historical rules and replay code remain in the
+pre-retirement Git revision, and neither a global nor family search invokes it.
 
-Run `rules/search.py` to interleave enabled multidimensional families by degree.
+Run `rules/atlas/search.py` to interleave enabled Atlas families by degree.
+Literature families are not searched; their rules may be used as read-only
+starting points.
 Only compatible domains and degrees are scheduled. A failed search leaves
 the remaining jobs in the queue and gives the command a nonzero exit status.
 No numerical search can guarantee a solution for every target: a signed or
@@ -438,13 +439,12 @@ The family check is mandatory before publication.
 
 The family entry points use the same domain restrictions. Disabled families
 return without scheduling work. Install the numerical search dependencies with
-`python -m pip install -r requirements-search.txt`. Existing interval and
-Polyquad files remain independently checked; the search drivers do not generate
-new ones.
+`python -m pip install -r requirements-search.txt`. Existing literature rules
+remain independently checked; the search drivers do not generate new ones.
 
 ```sh
-python rules/search.py --dry-run
-python rules/search.py --domain tetra --max-degree 11
+python rules/atlas/search.py --dry-run
+python rules/atlas/search.py --domain tetra --max-degree 11
 python code/gauss_rules.py --domain square --orders 11 --out /tmp/gauss-product  # optional export only
 python rules/atlas/asym/equal_weights/search.py --dry-run
 python rules/atlas/sym/PI/search.py --domain triangle --max-degree 21

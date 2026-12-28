@@ -347,6 +347,8 @@ class SearchTests(unittest.TestCase):
         data = json.loads(path.read_text())
         self.assertEqual(data["status"], "proposed")
         self.assertIn("--domain triangle", data["reproduce"]["command"])
+        self.assertEqual(data["reproduce"]["script"], "rules/atlas/asym/equal_weights/search.py")
+        self.assertTrue((ROOT/data["reproduce"]["script"]).is_file())
         with patch.object(search.Search, "solve", side_effect=AssertionError):
             self.assertEqual(search.main(folder, args), 0)
         with self.assertRaises(FileExistsError):
@@ -475,8 +477,13 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(len(list((folder/"triangle").glob("*.json"))), 1)
 
     def test_global_order_and_failure_isolation(self):
-        self.family("equal_weights")
-        self.family("minimal_fully_symmetric")
+        for fid in ("equal_weights", "minimal_fully_symmetric"):
+            folder = self.family(fid)
+            target = self.root / search.ATLAS_FOLDERS[fid]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            folder.rename(target)
+        # Even a supported, non-literature family outside Atlas is excluded.
+        self.family(search.PI)
         self.family("gauss_legendre")
         (self.root/"literature").mkdir()
         (self.root/"literature/family.json").write_text('{"role":"literature"}')
@@ -489,6 +496,18 @@ class SearchTests(unittest.TestCase):
         with patch.object(search, "RULES", self.root), patch.object(search.Search, "solve", record):
             self.assertEqual(search.main(None, ["--domain", "ball", "--max-degree", "3"]), 1)
         self.assertEqual(visited, [(n, f) for n in (1, 3) for f in ("equal_weights", "minimal_fully_symmetric")])
+
+    def test_atlas_search_entrypoint(self):
+        script = search.RULES / "atlas" / "search.py"
+        self.assertTrue(script.is_file())
+        self.assertFalse((search.RULES / "search.py").exists())
+        for cwd, invocation in ((ROOT, str(script.relative_to(ROOT))),
+                                (script.parent, script.name)):
+            result = subprocess.run([sys.executable, invocation, "--max-degree", "1", "--dry-run"],
+                                    cwd=cwd, capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("/interval ", result.stdout)
+            self.assertNotIn("gauss_legendre/", result.stdout)
 
     def test_launch_from_every_search_folder(self):
         for script in search.RULES.rglob("search.py"):

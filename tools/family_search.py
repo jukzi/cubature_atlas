@@ -22,7 +22,7 @@ from scipy.spatial import cKDTree
 import build_atlas as atlas
 import family_checks
 from rule_io import load_rule, write_rule
-from rule_paths import family_directory, family_directories, domain_directory, domain_rule_files, INTERVAL_IDS, ATLAS_IDS
+from rule_paths import family_directory, family_directories, domain_directory, domain_rule_files, INTERVAL_IDS, ATLAS_IDS, ATLAS_FOLDERS
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "rules"
@@ -496,7 +496,7 @@ class Search:
     def fitted(self, x, w, method, reproduce=None):
         """Generate provenance for a fit performed by this driver."""
         rid = f"CA-{atlas.SYM[self.dom]}-{self.n:02d}-{len(w)}-{self.quality}-{self.meta['tag']}"
-        script = f"rules/{self.family}/search.py"
+        script = f"rules/{ATLAS_FOLDERS[self.family]}/search.py"
         command = ["python", script, "--domain", self.dom, "--degree", str(self.n),
                    "--seed", str(self.args.seed), "--tries", str(self.args.tries)]
         command.extend(["--timeout", str(self.args.timeout), "--author", self.args.author, "--solver", getattr(self.args,"solver","auto"), "--starter", getattr(self.args,"starter","auto")])
@@ -1370,9 +1370,16 @@ def main(folder, argv=None):
         parser.error("seed must be in [0, 2**32)")
     even = options.degree is not None and options.degree % 2 == 0
     if folder is None:
-        folders = [directory for fid, directory in family_directories(RULES)
-                   if fid in DOMAINS and DOMAINS[fid] and
-                   json.loads((directory/"family.json").read_text(encoding="utf-8"))["role"] != "literature"]
+        # Only the Atlas-owned physical directories are search destinations.
+        # Literature remains available as a read-only source of warm starts.
+        folders = []
+        for fid, relative in sorted(ATLAS_FOLDERS.items()):
+            directory = RULES / relative
+            metadata = directory / "family.json"
+            if fid in DOMAINS and DOMAINS[fid] and metadata.is_file():
+                family = json.loads(metadata.read_text(encoding="utf-8"))
+                if family["id"] == fid and family["role"] != "literature":
+                    folders.append(directory)
     else:
         if not DOMAINS[family_id]:
             print("Search is disabled for this family; existing rules are retained.")
