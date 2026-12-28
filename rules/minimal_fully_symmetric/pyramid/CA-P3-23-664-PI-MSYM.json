@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "D4 axis-weight continuation to zero, with null-space walks and analytic orthogonal moment refit from CA-P3-23-665-PI-DW. Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.",
  "reproduce": {"script": "code/pyramid_axis_homotopy.py", "seed": 128, "command": "python code/pyramid_axis_homotopy.py rules/diallo_worku_2026/pyramid/CA-P3-23-665-PI-DW.json --degree 23 --out results --seed 128 --time 220 --repeats 8 --steps 100"},
  "nodes": [
