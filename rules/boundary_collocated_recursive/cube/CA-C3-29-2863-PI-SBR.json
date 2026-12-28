@@ -11,7 +11,7 @@
  "method": "Exact copy of rules/boundary_collocated/cube/CA-C3-29-2863-PI-SBP.json; nodes and weights unchanged. lattice+vp",
  "author": "Antigravity (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": "0", "command": "python code/sbp_collocated.py cube --degree 29 --facet face --lattice-start 0.7"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 4.440892098500626e-16,
  "nodes": [
   [-1.0, -1.0, -1.0, 8.172623288260425e-06],
