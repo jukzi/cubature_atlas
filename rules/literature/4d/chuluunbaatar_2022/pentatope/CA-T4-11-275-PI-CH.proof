@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-11-275-PI-CH",
+ "file": "rules/literature/4d/chuluunbaatar_2022/pentatope/CA-T4-11-275-PI-CH.json",
+ "domain": "pentatope",
+ "degree": 11,
+ "points": 275,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "a163d7e2eabb75e9",
+ "stored": {
+  "res_bound": 1.1120000000000001e-17,
+  "res_ok": true,
+  "margin_exact": 0.0027859768838562,
+  "minw_exact": 7.99408689978835e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 8.129792328163114e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 37,
+  "unknowns": 37,
+  "orbits": 14,
+  "dev": 8.129792328163114e-17,
+  "box": 1.4080163284573226e-36,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.1,
+ "ok_stored": true,
+ "ok_exist": true
+}
