@@ -13,7 +13,7 @@ def check(rule):
     """Check Jaśkowiec–Sukumar 2021 after the atlas moment, dimension and quality tests."""
     # Verify the source declaration and the domains covered by this publication.
     checks.literature(rule)
-    checks.require(rule["domain"] in ('cube',), "domain outside this publication")
+    checks.require(rule["domain"] in ('cube', 'prism'), "domain outside this publication")
     # Include reflections and require equal weights within each symmetry orbit.
     checks.full(rule)
 
