@@ -1,0 +1,39 @@
+{
+ "id": "CA-B3-13-232-PI-EQW",
+ "file": "rules/equal_weights/ball/CA-B3-13-232-PI-EQW.json",
+ "domain": "ball",
+ "degree": 13,
+ "points": 232,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "90b7a7131048e8ad",
+ "stored": {
+  "res_bound": 3.7811136849332795e-15,
+  "res_ok": true,
+  "margin_exact": 0.03433353817369966,
+  "minw_exact": 0.018055130193044788,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-equal",
+  "dist": 9.641524922159816e-11,
+  "r": 1.359638498946011e-18,
+  "equations": 559,
+  "unknowns": 696,
+  "free": 137,
+  "orbits": 232,
+  "contraction": 1.407785814758343e-09,
+  "ratio": 0.5000000009749797,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "equal_weights_proved": true
+ },
+ "seconds": 2.33,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -241,7 +241,7 @@
   [0.2598123858426242, 0.1012916032435697, 0.026717861885439828, 0.018055130193044788],
   [-0.6995561589476664, 0.3422840175025, 0.005911301944126696, 0.018055130193044788]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Neighboring atlas starts and projected Newton fits with normalized weights. Refit after closest-pair merging and low-mass deletions.",
