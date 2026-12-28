@@ -14,7 +14,7 @@ Relaxing weight positivity can strictly reduce the minimum achievable node count
 ## Quality definition (`NI` vs `NO`)
 
 - **`NI` (Negative weight, Inside):** at least one weight is strictly negative ($w_i < 0$) and every node lies in the closed domain (within the atlas tolerance $10^{-12}$ numerically, and rigorously enclosed inside the closed domain by interval arithmetic in `tools/verify_rigorous.py`).
-- **`NO` (Negative weight, Outside):** at least one weight is strictly negative ($w_i < 0$) and at least one node lies strictly outside the closed domain (stored in `rules/minimal_pointcount_for_degree_n_NO/`).
+- **`NO` (Negative weight, Outside):** at least one weight is strictly negative ($w_i < 0$) and at least one node lies strictly outside the closed domain (stored in `rules/atlas/asym/NO/`).
 
 Every rule in this family is proven with `tools/verify_rigorous.py --strict`, which rigorously encloses both the existence of an exact cubature rule near the stored floating-point numbers and the strict `NI` quality (`quality_proved == "NI"`) across the entire Krawczyk box.
 

@@ -36,7 +36,7 @@ The sum in the denominator runs over the nodes of the rule itself, which removes
 
 ```text
 python code/theoretical_weights.py --domain interval --degrees 1-31 --out rules/literature/1d/theoretical_weights_2026/interval
-python code/theoretical_weights.py --domain triangle --degrees 2-14 --out rules/theoretical_weights/triangle
+python code/theoretical_weights.py --domain triangle --degrees 2-14 --out rules/atlas/asym/theoretical_weights/triangle
 ```
 
 Interval: symmetric nodes ±cos θ_j in the angles θ_j, Levenberg–Marquardt from equal angles (deterministic). Triangle: C3 symmetric orbits in sphere angles from the ring start of `code/triangle_ring_start.py` scaled to N nodes, N increased from Z until a solve converges.
@@ -46,8 +46,8 @@ Interval: symmetric nodes ±cos θ_j in the angles θ_j, Levenberg–Marquardt f
 `code/theoretical_weights_sym.py` solves with orbit angles only and symmetry-invariant moments (square D4, triangle C3, interval ±θ); it produced the rules of degree 100 and above (square 100 and 250, triangle 25 to 100, interval 251 and 501).
 
 ```text
-python code/theoretical_weights_sym.py --domain square --degrees 250 --out rules/theoretical_weights/square
-python code/theoretical_weights_sym.py --domain triangle --degrees 100 --out rules/theoretical_weights/triangle
+python code/theoretical_weights_sym.py --domain square --degrees 250 --out rules/atlas/asym/theoretical_weights/square
+python code/theoretical_weights_sym.py --domain triangle --degrees 100 --out rules/atlas/asym/theoretical_weights/triangle
 python code/theoretical_weights_sym.py --domain interval --degrees 500 --out rules/literature/1d/theoretical_weights_2026/interval
 ```
 

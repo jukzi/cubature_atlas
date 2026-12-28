@@ -41,7 +41,7 @@ A4 solve converges reliably (25 / 868, 31 / 1585, 35 / 2235 within minutes; 49 /
 51 / 6573 within 30 minutes). The Td start (--symmetry full) needs about Z + 40 %.
 
 Usage:
-    python code/tetra_shell_start.py --degree 33 --out rules/minimal_pointcount_for_degree_n_PI/tetra
+    python code/tetra_shell_start.py --degree 33 --out rules/atlas/asym/PI/tetra
     python code/tetra_shell_start.py --degree 33 --start-out start33.json --no-solve
 """
 import argparse

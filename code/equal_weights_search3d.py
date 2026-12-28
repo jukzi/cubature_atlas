@@ -315,7 +315,7 @@ def main():
     nodes = prob.nodes(x)
     if a.domain == "cube":
         nodes = np.concatenate([nodes, -nodes] + ([np.zeros((1, 3))] if prob.centre else []))
-    cmd = "python code/equal_weights_search3d.py %s --degree %d --out rules/equal_weights/%s" % (a.domain, a.degree, a.domain)
+    cmd = "python code/equal_weights_search3d.py %s --degree %d --out rules/atlas/asym/equal_weights/%s" % (a.domain, a.degree, a.domain)
     rec = rule_record(a.domain, a.degree, nodes, cmd)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
     from rule_io import write_rule

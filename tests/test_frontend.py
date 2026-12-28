@@ -291,7 +291,7 @@ assert.ok(area>3.1&&area<Math.PI);
 assert.ok(html.includes("else if(st.dom==='disk'){diskCircle().forEach"));
 assert.ok(html.includes("st={...saved,trig:true,edge:true,size:true"));
 // Quantitative regression on the actual atlas PI rule, not a synthetic grid.
-const rule=JSON.parse(fs.readFileSync('rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-51-486-PI-MPC.json','utf8'));
+const rule=JSON.parse(fs.readFileSync('rules/atlas/asym/PI/disk/CA-B2-51-486-PI-MPC.json','utf8'));
 const rows=rule.nodes,cv=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)/m;};
 const oldPt=p=>[Math.atan2(p[1],p[0])/Math.PI,2*Math.hypot(p[0],p[1])-1];
 const oldWeight=p=>{const r=Math.hypot(p[0],p[1]),rw=Math.sqrt(p[2]/Math.PI),ra=Math.max(0,r-rw),rb=Math.min(1,r+rw);return p[2]/Math.max(1e-6,(ra+rb)/2*.5*Math.PI);};
@@ -1149,7 +1149,7 @@ for (const [pathname, search, hash, expected] of cases) {
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
         code = tpl[tpl.index("function polyClip("):tpl.index("function figureTicks(")]
-        rule_path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "triangle", "CA-T2-05-7-PI-MPC.json")
+        rule_path = os.path.join(ROOT, "rules", "atlas/asym/PI", "triangle", "CA-T2-05-7-PI-MPC.json")
         harness = """
 const fs = require("fs");
 const code = process.argv[1];
@@ -1597,7 +1597,7 @@ if (center<0 || !triOrb.onMirror[center]) throw new Error(`triangle degree 28 ce
 if (triOrb.onMirror.filter(Boolean).length!==1) throw new Error("triangle degree 28 should have only one fixed point");
 
 """
-        rule_path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "triangle", "CA-T2-28-145-PI-MPC.json")
+        rule_path = os.path.join(ROOT, "rules", "atlas/asym/PI", "triangle", "CA-T2-28-145-PI-MPC.json")
         proc = subprocess.run([node, "-e", harness, code, rule_path], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"symDomainEdges test failed:\n{proc.stderr}")
 

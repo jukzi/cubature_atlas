@@ -10,6 +10,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_atlas
 
 
+from rule_paths import family_directory
+
 class BestFamilyLabelsTests(unittest.TestCase):
     def test_best_family_names_preserve_roles_and_constraints(self):
         families = [
@@ -19,7 +21,7 @@ class BestFamilyLabelsTests(unittest.TestCase):
         ]
         for family, tag, role, quality, en, de in families:
             with self.subTest(family=family):
-                f = json.loads((ROOT / "rules" / family / "family.json").read_text(encoding="utf8"))
+                f = json.loads((family_directory(ROOT / "rules",family) / "family.json").read_text(encoding="utf8"))
                 self.assertEqual((f["id"], f["tag"], f["role"], f["quality"]),
                                  (family, tag, role, quality))
                 self.assertEqual(f["short"], {"en": en, "de": de})

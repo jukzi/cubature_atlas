@@ -233,7 +233,8 @@ def export_rule(root, found, command):
             "reproduce": {"script": "code/disk_search.py", "seed": None, "command": command},
             "status": "proposed", "nodes": [[float(repr(float(v))) for v in p] for p in found["nodes"]],
             "weights": [float(w) for w in found["weights"]]}
-    d = os.path.join(root, "rules", rule["family"], "disk")
+    from rule_paths import domain_directory
+    d = str(domain_directory(os.path.join(root, "rules"), rule["family"], "disk"))
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, rule["id"] + ".json")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:

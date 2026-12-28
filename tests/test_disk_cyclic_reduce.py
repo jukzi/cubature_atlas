@@ -49,7 +49,7 @@ class CyclicDisk(unittest.TestCase):
 
     def test_cli_can_replace_a_pair_with_the_center(self):
         from rule_io import load_rule
-        source=ROOT/'rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-05-7-PI-MPC.json'
+        source=ROOT/'rules/atlas/asym/PI/disk/CA-B2-05-7-PI-MPC.json'
         with tempfile.TemporaryDirectory() as out:
             subprocess.run([sys.executable,str(ROOT/'code/disk_cyclic_reduce.py'),
                             '--source',str(source),'--degree','3','--target','5',

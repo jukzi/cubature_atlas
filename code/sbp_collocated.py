@@ -1904,7 +1904,8 @@ def _stored_box_sources(domain, degree, limit):
     """Proven nearby collocated rules, nearest degree first; no tensor fallback sources."""
     files = []
     for family, tag in (("boundary_collocated_recursive", "SBR"), ("boundary_collocated", "SBP")):
-        folder = ROOT / "rules" / family / domain
+        from rule_paths import domain_directory
+        folder = domain_directory(ROOT / "rules", family, domain)
         for path in folder.glob("CA-%s-*-*-PI-%s.json" % (DOMAIN_SYM[domain], tag)):
             parts = path.stem.split("-")
             sd, count = int(parts[2]), int(parts[3])
@@ -2439,7 +2440,8 @@ def _repo_facet_rule(domain, degree, recursive):
     files = []
     for family, tag in families:
         pattern = "CA-%s-%02d-*-PI-%s.json" % (DOMAIN_SYM[domain], degree, tag)
-        folder = ROOT / "rules" / family / domain
+        from rule_paths import domain_directory
+        folder = domain_directory(ROOT / "rules", family, domain)
         for path in folder.glob(pattern):
             files.append((int(path.stem.split("-")[3]), tag != "SBR", path, family))
     for _, _, path, family in sorted(files):

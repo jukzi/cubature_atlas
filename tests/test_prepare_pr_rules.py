@@ -138,7 +138,7 @@ class PreparePrRulesTests(unittest.TestCase):
 
     def test_end_to_end_invalid_rule_fails_fast_without_minimizing_or_proving(self):
         # Create a temporary untracked rule file inside rules/ with a bad residual and clean up afterwards.
-        rule_path = Path(ROOT) / "rules" / "minimal_pointcount_for_degree_n_PI" / "triangle" / "CA-T2-01-2-PI-MPC-z.json"
+        rule_path = Path(ROOT) / "rules/atlas/asym/PI" / "triangle" / "CA-T2-01-2-PI-MPC-z.json"
         proof_path = rule_path.with_suffix(".proof")
         bad_rule = {
             "id": "CA-T2-01-2-PI-MPC-z",
@@ -167,7 +167,7 @@ class PreparePrRulesTests(unittest.TestCase):
         # A valid 2-point degree-1 PI square rule on [-1, 1]^2 (area 4) with unequal weights:
         # w1 = 1.0 at (-0.9, 0.0) [margin 0.1], w2 = 3.0 at (0.3, 0.0) [margin 0.7].
         # Equalising the weights pulls (-0.9, 0) inward so both sum(w^2) and boundary margin improve.
-        rule_path = Path(ROOT) / "rules" / "minimal_pointcount_for_degree_n_PI" / "square" / "CA-C2-01-2-PI-MPC-z.json"
+        rule_path = Path(ROOT) / "rules/atlas/asym/PI" / "square" / "CA-C2-01-2-PI-MPC-z.json"
         proof_path = rule_path.with_suffix(".proof")
         proposed = {
             "id": "CA-C2-01-2-PI-MPC-z",
@@ -201,8 +201,8 @@ class PreparePrRulesTests(unittest.TestCase):
                 self.assertLess(sum(w * w for w in weights), 1.0 ** 2 + 3.0 ** 2)
                 self.assertTrue(ppr.is_proven_and_ready(str(rule_path)))
                 listed = changed_list.read_text(encoding="utf8").splitlines()
-                self.assertIn("rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-01-2-PI-MPC-z.json", listed)
-                self.assertIn("rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-01-2-PI-MPC-z.proof", listed)
+                self.assertIn("rules/atlas/asym/PI/square/CA-C2-01-2-PI-MPC-z.json", listed)
+                self.assertIn("rules/atlas/asym/PI/square/CA-C2-01-2-PI-MPC-z.proof", listed)
 
                 # Second run on an already-proven rule must skip minimisation and succeed cleanly.
                 with patch.object(ppr, "minimize_rule_if_applicable", side_effect=AssertionError("should not re-minimize")), \

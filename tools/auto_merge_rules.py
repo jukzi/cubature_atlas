@@ -41,7 +41,7 @@ import threading
 
 from rule_paths import family_directories, path_identity
 
-RULE_FILE = re.compile(r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
+RULE_FILE = re.compile(r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(?:sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
 REQUIRED_CHECKS = ["build", "check", "proofs"]
 OK_CONCLUSIONS = {"success", "skipped", "neutral"}
 OPT_OUT_LABEL = "no-auto-merge"

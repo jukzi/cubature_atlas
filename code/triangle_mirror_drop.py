@@ -5,7 +5,7 @@ From the rule (a, b): one pair is merged into one axis node (a - 1, b + 1: one n
 so the start has a - 1 - k pairs, b + 1 + 2k axis nodes and N - 1 nodes.  The merged node sits at the mirror image mean of the pair with the sum of its weights; a split pair gives two axis nodes at x -+ |y - y'| / 2 with the weight of one pair node each.
 Every choice of the merged pair and of the k split pairs (all combinations, in a fixed order) is solved once with Levenberg-Marquardt (scipy least_squares, method lm) on the D1 parameters,\nor with --bounded by the trust region method with box bounds; no random numbers.
 A solution (residual below --tol) with all weights positive and all nodes inside is a PI rule; every result is appended to <out>/summary.txt, every solution written to <out>/solution_<deg>_<N>_<i>.json with the command.
-Usage: python code/triangle_mirror_drop.py --rule rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-13-35-PI-MPC.json --split 1 --out mirror_drop_out
+Usage: python code/triangle_mirror_drop.py --rule rules/atlas/asym/PI/triangle/CA-T2-13-35-PI-MPC.json --split 1 --out mirror_drop_out
 Needs numpy and scipy (code/cubature_atlas.py)."""
 import argparse
 import itertools
