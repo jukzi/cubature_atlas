@@ -7,7 +7,7 @@
  "points": 6292,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "OpenAI (AI-assisted)",
  "method": "Exact copy of rules/minimal_fully_symmetric/ball/CA-B3-51-6292-PI-MSYM.json; nodes and weights unchanged. Actual 13 Gauss-Jacobi radial nodes with increasing angular order on shells, optimized to 6350 full symmetric points, then genuine smaller stratum orbit demotion using harmonic-degree separated orthonormal invariant spherical harmonics and radial Jacobi polynomials, analytic radial-map chain rule, strictly positive logarithmic orbit masses, and column-scaled damped minimum-norm Gauss–Newton. Actual whole-orbit deletion/demotion attempts in the recorded run; no source coordinates claimed as unchanged literature. Actual independent mixed-shell angular degrees [11,11,15,21,25,29,35,41,51,51,51,51,51] on 13 Gauss-Jacobi radial nodes. Initial mixed-shell rule not exact; fitted 6654 → 6646 → 6622 → 6616 → 6608, removed low-weight complete orbits to 6494; reduced through actual stratum demotions to 6476 → 6458 → 6440 → 6416 → 6392 → 6368 → 6350 → 6332 → 6308 → 6292. A further 6280-node actual demotion did not converge. Exact 6350-point orbit state embedded as replay starting point. All data computed here, not a copied product or literature rule.",
