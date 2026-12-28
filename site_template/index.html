@@ -1501,9 +1501,9 @@ function poSym(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n];re
 function rlink(v,url){return url?'<a class="rl" target="_blank" rel="noopener" href="'+escA(url)+'">'+fmt(v)+'</a>':fmt(v);}
 function poOwn(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n],r=o||p;return r&&r.rdeg===n?r:null;}
 function litOwn(lit,i){var r=lit.rules[i],v=lit.arr[i];if(v==null)return {show:false};if(r)return {show:r.deg===i+1,url:r.url};return {show:!(i+1<lit.arr.length&&lit.arr[i+1]===v)};}
-/* Table 1 also illustrates selected requested degrees beyond the dense interval range.
-   For an even request the next odd formula is the same minimal symmetric grid. */
-var intervalSamples=[250,251,382,383,500,501,750,751,767,768];
+/* Table 1 shows odd interval degrees only: reflection-symmetric rules integrate
+   every odd moment exactly. The high-degree samples are the actual stored degrees. */
+var intervalSamples=[251,383,501,751,767,769];
 function intervalSampleRule(k,n){
   if(k==='f:equal_weights')return null;
   var rule=exactView(k,'interval',n);
@@ -1535,6 +1535,7 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
   var counts={};
   intervalKeys.forEach(function(k){if(!isF(k))counts[k]=seriesOf('interval',k);});
   for(var n=1;n<=MX();n++){
+    if(iv && n%2===0)continue;
     var sample=iv && n>201;
     if(sample && !intervalSamples.includes(n))continue;
     var i=n-1,tr=document.createElement('tr');
@@ -3481,7 +3482,7 @@ function viewRule(){var stored=storedSelection(),r=stored?stored.rule:viewRuleAt
 /* The rule the viewer shows at degree n for the selected source and domain (null where none exists with exactly degree n). */
 function viewRuleAt(n){normSrc();
   if(isF(st.src)){
-    if(st.dom==='interval'&&intervalSamples.includes(n))return intervalSampleRule(st.src,n);
+    if(st.dom==='interval'&&intervalSamples.includes(n%2===0?n+1:n))return intervalSampleRule(st.src,n);
     return exactView(st.src,st.dom,n);
   }
   if(st.src==='out')return exactView('out',st.dom,n);if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0){if(DOM[st.dom].dim!==1)st.src='found';else return inRepo(st.src,st.dom,n)?interpRule(st.src,n):null;}if(st.src==='lit'){return exactView('lit',st.dom,n);}if(st.src==='gauss')return inRepo('gauss',st.dom,n)?gaussRule(st.dom,n):null;return exactView('found',st.dom,n);}
