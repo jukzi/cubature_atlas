@@ -209,7 +209,7 @@
   [0.7435663641315239, 0.2390321496234871, -0.2390321496234871, 0.040261083098830946],
   [0.7435663641315239, 0.2390321496234871, 0.2390321496234871, 0.040261083098830946]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with ball_symmetric_search.py and smaller node or orbit trials.",
