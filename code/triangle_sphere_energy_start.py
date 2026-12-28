@@ -23,7 +23,7 @@ One deterministic solve with code/cubature_generic.py (symmetry chiral = C3), no
 
 Usage:
     python code/triangle_sphere_energy_start.py --degree 21 --start-out s21.json --no-solve
-    python code/triangle_sphere_energy_start.py --degree 21 --beta 1 --out rules/minimal_pointcount_for_degree_n_PI/triangle
+    python code/triangle_sphere_energy_start.py --degree 21 --beta 1 --out rules/atlas/asym/PI/triangle
 """
 import argparse
 import json

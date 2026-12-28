@@ -5,17 +5,15 @@ on:
     branches: [main]
     paths:
       - "code/generate_polyquad_wv.py"
-      - "rules/polyquad_wv/search.py"
+      - "rules/polyquad_wv/**"
       - "tools/family_search.py"
-      - "tests/test_generate_polyquad_wv.py"
       - "tests/test_family_search.py"
       - ".github/workflows/polyquad-smoke.yml"
   pull_request:
     paths:
       - "code/generate_polyquad_wv.py"
-      - "rules/polyquad_wv/search.py"
+      - "rules/polyquad_wv/**"
       - "tools/family_search.py"
-      - "tests/test_generate_polyquad_wv.py"
       - "tests/test_family_search.py"
       - ".github/workflows/polyquad-smoke.yml"
 

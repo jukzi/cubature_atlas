@@ -53,7 +53,7 @@ Every rule is a small JSON file; each row of `nodes` contains the coordinates fo
 ```python
 import json, math
 
-rule = json.load(open("rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-20-78-PI-MPC.json"))
+rule = json.load(open("rules/atlas/asym/PI/triangle/CA-T2-20-78-PI-MPC.json"))
 f = lambda x, y: math.exp(x) * math.cos(y)
 approx = sum(w * f(x, y) for x, y, w in rule["nodes"])
 print(approx)   # 0.668254268891508..., error about 4e-15 with 78 points

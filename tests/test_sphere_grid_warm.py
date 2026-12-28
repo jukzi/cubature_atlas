@@ -68,7 +68,7 @@ class SphereGridWarmTests(unittest.TestCase):
         # CI independently authenticates the real base proof for actual copies.
         with tempfile.TemporaryDirectory() as work:
             folder=Path(work)
-            relative=Path("rules/equal_weights/sphere/CA-S2-02-4-PI-EQW.json")
+            relative=Path("rules/atlas/asym/equal_weights/sphere/CA-S2-02-4-PI-EQW.json")
             source=folder/relative
             source.parent.mkdir(parents=True)
             X=[[_Number(("-" if s<0 else "")+"0.5773502691896257645") for s in signs]

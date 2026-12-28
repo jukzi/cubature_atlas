@@ -7,7 +7,7 @@ symmetry does not make zero; then orbits are removed (batches, then one at a tim
 system is solved again from the previous solution, until it no longer converges.
 
 Usage:
-    python code/equal_weights_square.py --degree 9 --lattice 8 --sym c2 --out rules/equal_weights/square
+    python code/equal_weights_square.py --degree 9 --lattice 8 --sym c2 --out rules/atlas/asym/equal_weights/square
 """
 import argparse
 import os

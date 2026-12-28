@@ -9,8 +9,8 @@ equations are the symmetry-invariant moments, so the Jacobian stays small:
             normal equations accumulated per degree i. Start: nested rings of code/triangle_ring_start.py, N grows by STEP per failure.
   interval: nodes +-cos(theta), N = degree for even and degree - 1 for odd degrees.
 Use OMP_NUM_THREADS=3 for the largest square degrees (2 gave a BLAS crash in tests).
-Usage: python code/theoretical_weights_sym.py --domain square --degrees 100 --out rules/theoretical_weights/square
-       python code/theoretical_weights_sym.py --domain triangle --degrees 100 --out rules/theoretical_weights/triangle [--nfactor 1.5 --step 0.01]
+Usage: python code/theoretical_weights_sym.py --domain square --degrees 100 --out rules/atlas/asym/theoretical_weights/square
+       python code/theoretical_weights_sym.py --domain triangle --degrees 100 --out rules/atlas/asym/theoretical_weights/triangle [--nfactor 1.5 --step 0.01]
 """
 import argparse
 import json

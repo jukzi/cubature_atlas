@@ -38,7 +38,7 @@ class GridShortcutTests(unittest.TestCase):
         self.assertFalse(B.has_positive_rule(P, "box", 2, 9))
 
     def test_stored_cube_rules(self):
-        for f in sorted(glob.glob(os.path.join(ROOT, "rules", "boundary_collocated", "cube", "CA-C3-0[3-9]-*.json")))[:4]:
+        for f in sorted(glob.glob(os.path.join(ROOT, "rules", "atlas/sym/boundary_collocated", "cube", "CA-C3-0[3-9]-*.json")))[:4]:
             with open(f, encoding="utf8") as fh:
                 r = json.load(fh)
             a = np.array(r["nodes"])

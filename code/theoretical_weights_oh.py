@@ -125,7 +125,7 @@ if __name__=="__main__":
         if np.abs(r).max()<1e-13:
             X=expand(th,typ);g=np.prod(np.sqrt(1-X**2),1);w=8*g/g.sum()
             assert len(X)==N,(len(X),N)
-            out=sys.argv[4] if len(sys.argv)>4 else "rules/theoretical_weights/cube"
+            out=sys.argv[4] if len(sys.argv)>4 else "rules/atlas/asym/theoretical_weights/cube"
             meth="Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), full octahedral symmetry, only the orbit angles solved with Levenberg-Marquardt in the invariant moments (code/theoretical_weights_oh.py)"
             print(tw.write_rule(out,"cube",d,X,w,meth,"python code/theoretical_weights_oh.py %d %s %s %s"%(d,sys.argv[2],sys.argv[3],out)),flush=True);break
         target=int(target*(1+step))+1

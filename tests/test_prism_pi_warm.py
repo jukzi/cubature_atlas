@@ -21,7 +21,7 @@ class PrismPIWarmTests(unittest.TestCase):
         np.testing.assert_allclose((s.residual(rows+d)-s.residual(rows-d))/2,J@step,rtol=1e-7,atol=1e-13)
 
     def test_warm_symmetry_and_real_homotopy_reduction(self):
-        source=next((ROOT/'rules/minimal_fully_symmetric/prism').glob('CA-W3-05-*.json'))
+        source=next((ROOT/'rules/atlas/sym/PI/prism').glob('CA-W3-05-*.json'))
         r=load_rule(source);rows,pairs,mirror=p.representatives(r['nodes'],r['weights'])
         self.assertTrue(mirror);self.assertEqual(len(p.expand(rows,pairs)[1]),r['points'])
         self.assertTrue(p.valid(5,rows,pairs,mirror))

@@ -24,7 +24,7 @@ One deterministic solve with code/cubature_generic.py (symmetry chiral = C3), no
 numbers.
 
 Usage:
-    python code/triangle_ring_lattice_start.py --degree 53 --out rules/minimal_pointcount_for_degree_n_PI/triangle
+    python code/triangle_ring_lattice_start.py --degree 53 --out rules/atlas/asym/PI/triangle
     python code/triangle_ring_lattice_start.py --degree 53 --start-out start53.json --no-solve
 """
 import argparse

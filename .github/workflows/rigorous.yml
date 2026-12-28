@@ -130,7 +130,7 @@ jobs:
       - name: Random sample of at most 200 rules of degree < 50
         run: |
           # file name CA-<domain>-<degree>-<nodes>-...; Gauss product rules have their own proof
-          git ls-files ':(glob)rules/*/*/*.json' ':(glob)rules/literature/*d/*/*/*.json' \
+          git ls-files ':(glob)rules/*/*/CA-*.json' ':(glob)rules/literature/*d/*/*/CA-*.json' ':(glob)rules/atlas/*/*/CA-*.json' ':(glob)rules/atlas/*/*/*/CA-*.json' \
             | awk -F/ '{n=split($NF,a,"-"); if (a[3]+0 < 50) print}' | shuf -n 200 > sample.txt
           wc -l sample.txt
           python tools/partition_proof_rules.py --base HEAD^1 --general-list general.txt --copy-list gauss-copies.txt < sample.txt
@@ -181,7 +181,7 @@ jobs:
         run: |
           # Ordinary rules are sharded as before. Gauss products and validated
           # exact copies of those products use their dedicated proof in shard 0.
-          git ls-files ':(glob)rules/*/*/*.json' ':(glob)rules/literature/*d/*/*/*.json' | python tools/partition_proof_rules.py --base HEAD --general-list general.txt --copy-list gauss-copies.txt
+          git ls-files ':(glob)rules/*/*/CA-*.json' ':(glob)rules/literature/*d/*/*/CA-*.json' ':(glob)rules/atlas/*/*/CA-*.json' ':(glob)rules/atlas/*/*/*/CA-*.json' | python tools/partition_proof_rules.py --base HEAD --general-list general.txt --copy-list gauss-copies.txt
           if [ -s general.txt ]; then
             mapfile -t general < general.txt
             python tools/verify_rigorous.py --jobs 0 --shard "${{ matrix.shard }}/8" --report interval_proofs.json --update --read-only-literature --summary "$GITHUB_STEP_SUMMARY" "${general[@]}"
@@ -232,7 +232,7 @@ jobs:
             exit 0
           fi
           while IFS= read -r path; do
-            if ! printf '%s\n' "$path" | grep -Eq '^rules/(literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$'; then
+            if ! printf '%s\n' "$path" | grep -Eq '^rules/(literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$'; then
               echo "Unexpected path in artifact: $path" >&2
               exit 1
             fi

@@ -23,6 +23,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 import ball_symmetric_search as bs
 from sphere_harmonic_kernels import octahedral,octahedral_fast
 import build_atlas as atlas
+from rule_paths import family_directory
 from rule_io import load_rule, write_rule
 
 V=bs.VOLUME
@@ -476,10 +477,10 @@ def main(argv=None):
         warm_candidates.append((ob,'Warm rule '+provenance_path(args.from_rule),args.from_rule,source))
     if args.starter=="auto":
         folders=[args.from_rule.parent if args.from_rule else None,
-                 (args.sphere_family or ROOT/"rules"/args.family)/"ball"]
+                 (args.sphere_family or family_directory(ROOT/"rules",args.family))/"ball"]
         warm_candidates+=higher_warm_sources(args.degree,folders,[args.from_rule])
     if args.starter in ('auto','mixed-shell'):
-        folder=args.sphere_family or ROOT/'rules'/'minimal_fully_symmetric'
+        folder=args.sphere_family or family_directory(ROOT/'rules','minimal_fully_symmetric')
         for j in range(2):
             result=mixed_shell(args.degree,folder,j)
             if result:

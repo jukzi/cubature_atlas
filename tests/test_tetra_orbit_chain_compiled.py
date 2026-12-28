@@ -35,7 +35,7 @@ class CompiledTetraOrbitBasisTests(unittest.TestCase):
                 self.assertTrue(getattr(dispatcher, "nopython_signatures", ()))
 
     def test_invariant_residual_and_jacobian(self):
-        path = ROOT / "rules/minimal_fully_symmetric/tetra/CA-T3-07-35-PI-MSYM.json"
+        path = ROOT / "rules/atlas/sym/PI/tetra/CA-T3-07-35-PI-MSYM.json"
         rule = unpack_rule(json.loads(path.read_text()))
         group = se.make_group(se.GENS["s4"])
         orbits = se.decompose(group, np.asarray(rule["nodes"]), np.asarray(rule["weights"]))
