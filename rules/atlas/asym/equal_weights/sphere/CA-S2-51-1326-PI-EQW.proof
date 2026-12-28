@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-51-1326-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/sphere/CA-S2-51-1326-PI-EQW.json",
+ "domain": "sphere",
+ "degree": 51,
+ "points": 1326,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6176aa8dd02e67ea",
+ "stored": {
+  "res_bound": 1.0721424388357378e-15,
+  "res_ok": true,
+  "margin_exact": -3.334555803024176e-16,
+  "minw_exact": 0.009476900915806314,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.876658908645279e-15,
+  "mode": "sym2",
+  "equations": 1326,
+  "unknowns": 1989,
+  "dist": 2.079161833499724e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 17.68,
+ "ok_stored": true,
+ "ok_exist": true
+}
