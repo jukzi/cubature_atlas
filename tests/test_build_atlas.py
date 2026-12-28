@@ -154,10 +154,10 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_symmetry_field_must_match_nodes(self):
         import json
-        path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "interval", "CA-C1-01-1-PI-MPC.json")
+        path = os.path.join(ROOT, "rules", "equal_weights", "interval", "CA-C1-01-1-PI-EQW.json")
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
-        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "family.json"))
+        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "equal_weights", "family.json"))
         def errors(symmetry):
             r = build_atlas.unpack_rule(json.loads(raw))
             r["_path"] = path
@@ -232,7 +232,7 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_proof_has_no_symmetry(self):
         import verify_rigorous
-        path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "interval", "CA-C1-01-1-PI-MPC.json")
+        path = os.path.join(ROOT, "rules", "equal_weights", "interval", "CA-C1-01-1-PI-EQW.json")
         result = verify_rigorous.check_rule(path)
         self.assertNotIn("numerical_symmetry", result)
 
@@ -319,10 +319,10 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_numerical_only_skips_status_and_symmetry_but_checks_residual(self):
         import json
-        path = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "interval", "CA-C1-01-1-PI-MPC.json")
+        path = os.path.join(ROOT, "rules", "equal_weights", "interval", "CA-C1-01-1-PI-EQW.json")
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
-        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "family.json"))
+        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "equal_weights", "family.json"))
         r = build_atlas.unpack_rule(json.loads(raw))
         r["_path"] = path
         r.pop("symmetry", None)
