@@ -11,7 +11,7 @@
  "method": "Exact copy of rules/takaki_2022/disk/CA-B2-21-85-PI-TFR-a.json; nodes and weights unchanged. taken from the literature (polar coordinates and weights of the supplement, replicated by the stated symmetry), moment equations re-checked by the build",
  "author": "Takaki, Forbes, Rolland",
  "source": "N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the unit disk found via numerical optimization. J. Comput. Appl. Math. 407 (2022) 114076, doi:10.1016/j.cam.2021.114076 (CC BY 4.0), supplement mmc1.zip, file T21_6segment_reflection.txt; points and weights taken unchanged (15 digits as published) and replicated by the symmetry of the file as in the Matlab routine readCubatureScheme.m of the supplement. Retrieved 2026-12-27.",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.082708038698832],
   [0.304262595489041, 0.0, 0.077672710984468],
