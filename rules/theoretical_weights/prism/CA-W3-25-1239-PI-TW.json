@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pri/expanded_hp/(degree,nodes)=(27,1080).csv",
  "method": "Prescribed theoretical-weight D3h orthogonal refit from Diallo–Worku degree27/1080, add 32 farthest angular orbits and enforce positive barycentric gaps/height. Actual orbit deletion 1464→1452→1440→1434→1428→1422→1416→1404→1398→1395→1383→1371→1359→1353→1347→1335→1329→1323→1317→1305→1299→1293→1281→1269→1257→1245→1239. Further 1227 and 1236 refits did not converge. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
