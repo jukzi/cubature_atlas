@@ -297,7 +297,7 @@
   [-0.9899143851276341, -0.10017362456599557, 0.10017362456599557, 0.04035401345545211],
   [-0.9899143851276341, -0.10017362456599557, -0.10017362456599557, 0.04035401345545211]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with sphere_orbit_search.py and smaller node or orbit trials.",
