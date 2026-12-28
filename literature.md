@@ -269,7 +269,7 @@ Summary in our own words, the publisher's abstract is not reproduced: the paper 
 
 ### F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015) 1232–1241. <https://arxiv.org/abs/1409.1865>
 
-Orbit parametrisation and orthonormal-basis moment equations (`code/cubature_search.py`); the family `witherden_vincent_2015` reproduces its triangle rules; its node counts, including the pyramid column of Table 1, are in N_Lit. The separate `polyquad_wv` family computes new rules using the official [C++ Polyquad implementation](https://github.com/PyFR/Polyquad) (`code/generate_polyquad_wv.py`).
+Orbit parametrisation and orthonormal-basis moment equations (`code/cubature_search.py`); the family `witherden_vincent_2015` reproduces its triangle rules; its node counts, including the pyramid column of Table 1, are in N_Lit. The retired Polyquad WV family used the official [C++ Polyquad implementation](https://github.com/PyFR/Polyquad). Its exact pre-retirement rules and replay code remain in [the historical checkout](https://github.com/jukzi/cubature_atlas/tree/2aa215a019117ab6c2579337ce67e684f214953f/rules/polyquad_wv); beneficial proved rules were transferred into the appropriate Atlas families.
 
 
 

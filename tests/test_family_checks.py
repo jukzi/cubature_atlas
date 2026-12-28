@@ -39,7 +39,7 @@ class FamilyTests(unittest.TestCase):
         with patch.object(check_families.runpy, "run_path", return_value={"check": self.fail}) as load:
             with self.assertRaises(AssertionError):
                 check_families.verify([path])
-            load.assert_called_once_with(str(checks.RULES / "equal_weights" / "check.py"))
+            load.assert_called_once_with(str(checks.RULES / "atlas/asym/equal_weights" / "check.py"))
 
     def test_dispatch_fails_closed_for_missing_program(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -47,7 +47,7 @@ class FamilyTests(unittest.TestCase):
                 check_families.verify([Path(tmp) / "square" / "missing.json"])
 
     def test_degree_and_count_are_not_minimality_proofs(self):
-        folder = checks.RULES / "minimal_pointcount_for_degree_n_PO"
+        folder = checks.RULES / "atlas/asym/PO"
         program = runpy.run_path(str(folder / "check.py"))
         with self.assertRaisesRegex(ValueError, "no point saving"):
             program["check"](dict(_q="PO", domain="square", degree=1, points=2))
@@ -60,7 +60,7 @@ class FamilyTests(unittest.TestCase):
             self.assertIn("--diff-filter=AM", git.call_args.args[0])
 
     def test_cli_accepts_proposal_and_rejects_bad_weights(self):
-        folder = checks.RULES / "equal_weights"
+        folder = checks.RULES / "atlas/asym/equal_weights"
         original = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
         data = json.loads(original.read_text())
         data.pop("symmetry", None)
@@ -126,7 +126,7 @@ class FamilyTests(unittest.TestCase):
 class DuplicateTests(unittest.TestCase):
     def test_exact_linear_rule_with_signed_zero_duplicates_fails_cli(self):
         """Two copies of the midpoint integrate linears but count as one node."""
-        folder = checks.RULES / "equal_weights"
+        folder = checks.RULES / "atlas/asym/equal_weights"
         source = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
         rule = json.loads(source.read_text())
         rule.update(id="CA-C1-01-2-PI-EQW", degree=1, nodes=[[0., 1.], [-0., 1.]])

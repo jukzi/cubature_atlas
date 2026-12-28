@@ -13,7 +13,7 @@ Triangle: C3 symmetric orbits, start = nested rings of code/triangle_ring_start.
 
 Usage:
     python code/theoretical_weights.py --domain interval --degrees 1-31 --out rules/literature/1d/theoretical_weights_2026/interval
-    python code/theoretical_weights.py --domain triangle --degrees 2-14 --out rules/theoretical_weights/triangle
+    python code/theoretical_weights.py --domain triangle --degrees 2-14 --out rules/atlas/asym/theoretical_weights/triangle
 """
 import argparse
 import json

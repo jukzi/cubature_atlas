@@ -29,8 +29,8 @@ added one by one at the kite point farthest from all nodes (they land on the kit
 borders), surplus orbits are removed at the vertices.
 
 Usage:
-    python code/triangle_row_tensor_start.py --degree 79 --extra 3 --out rules/minimal_pointcount_for_degree_n_PI/triangle
-    python code/triangle_row_tensor_start.py --degree 90 --extra 2 --seam-free --out rules/minimal_pointcount_for_degree_n_PI/triangle
+    python code/triangle_row_tensor_start.py --degree 79 --extra 3 --out rules/atlas/asym/PI/triangle
+    python code/triangle_row_tensor_start.py --degree 90 --extra 2 --seam-free --out rules/atlas/asym/PI/triangle
 """
 import argparse
 import json

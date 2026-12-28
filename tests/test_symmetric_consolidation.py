@@ -15,7 +15,7 @@ from prepare_pr_rules import has_matching_proof
 class SymmetricConsolidation(unittest.TestCase):
     def test_retired_rules_remain_covered_by_proven_best_symmetric_rules(self):
         manifest = json.loads((ROOT / "tests/fixtures/retired_symmetric_coverage.json").read_text())
-        folder = ROOT / "rules/minimal_fully_symmetric"
+        folder = ROOT / "rules/atlas/sym/PI"
         candidates = defaultdict(list)
         for path in folder.glob("*/*.json"):
             m = ID_RE.fullmatch(path.stem)

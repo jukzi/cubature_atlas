@@ -40,12 +40,12 @@ class SignedParityTests(unittest.TestCase):
         self.assertEqual(s._commutator_bound("triangle",7),12)
 
     def test_compact_proved_sibling_is_not_accepted_without_fit(self):
-        source=s.RULES/(s.PI[:-2]+"PO")/"tetra"/"CA-T3-06-22-PO-MPC.json"
+        source=s.family_directory(s.RULES,s.PI[:-2]+"PO")/"tetra"/"CA-T3-06-22-PO-MPC.json"
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp)/(s.PI[:-2]+"NO")
             folder.mkdir()
             for fn in ("family.json","check.py"):
-                shutil.copyfile(s.RULES/folder.name/fn,folder/fn)
+                shutil.copyfile(s.family_directory(s.RULES,folder.name)/fn,folder/fn)
             opts=SimpleNamespace(tries=1,timeout=10,seed=42)
             job=s.Search(folder,"tetra",6,opts,Path(tmp))
             self.assertEqual(job.upper,21)

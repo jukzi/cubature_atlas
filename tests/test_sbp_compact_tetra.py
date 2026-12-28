@@ -19,7 +19,7 @@ import family_search as search
 
 class CompactTetraTests(unittest.TestCase):
     def source(self):
-        path=sbp.ROOT/"rules/boundary_collocated/tetra/CA-T3-36-4453-PI-SBP.json"
+        path=sbp.ROOT/"rules/atlas/sym/boundary_collocated/tetra/CA-T3-36-4453-PI-SBP.json"
         self.assertTrue(sbp.is_proven_and_ready(path))
         return path,sbp.load_rule(path)
 
@@ -41,7 +41,7 @@ class CompactTetraTests(unittest.TestCase):
             folder=Path(tmp)/"boundary_collocated"
             (folder/"tetra").mkdir(parents=True)
             for fn in ("family.json","check.py"):
-                shutil.copyfile(search.RULES/folder.name/fn,folder/fn)
+                shutil.copyfile(search.family_directory(search.RULES,folder.name)/fn,folder/fn)
             for path in (source,source.with_suffix(".proof")):
                 shutil.copyfile(path,folder/"tetra"/path.name)
             opts=SimpleNamespace(tries=2,seed=42,timeout=30)

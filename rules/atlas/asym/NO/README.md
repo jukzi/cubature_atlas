@@ -14,7 +14,7 @@ Relaxing both weight positivity and domain containment represents the least cons
 ## Quality definition (`NO` vs `NI`)
 
 - **`NO` (Negative weight, Outside):** at least one weight is strictly negative ($w_i < 0$) and at least one node lies strictly outside the closed domain.
-- **`NI` (Negative weight, Inside):** at least one weight is strictly negative ($w_i < 0$) and every node lies in the closed domain (stored in `rules/minimal_pointcount_for_degree_n_NI/`).
+- **`NI` (Negative weight, Inside):** at least one weight is strictly negative ($w_i < 0$) and every node lies in the closed domain (stored in `rules/atlas/asym/NI/`).
 
 Every rule in this family is proven with `tools/verify_rigorous.py --strict`, which rigorously encloses both the existence of an exact cubature rule near the stored floating-point numbers and the strict `NO` quality (`quality_proved == "NO"`) across the entire Krawczyk box.
 

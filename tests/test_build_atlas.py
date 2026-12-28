@@ -157,7 +157,7 @@ class BuildAtlasTests(unittest.TestCase):
         path = os.path.join(ROOT, "rules", "literature", "1d", "equal_weights_1874", "interval", "CA-C1-01-1-PI-EQW.json")
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
-        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "equal_weights", "family.json"))
+        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "atlas/asym/equal_weights", "family.json"))
         def errors(symmetry):
             r = build_atlas.unpack_rule(json.loads(raw))
             r["_path"] = path
@@ -318,7 +318,7 @@ class BuildAtlasTests(unittest.TestCase):
         path = os.path.join(ROOT, "rules", "literature", "1d", "equal_weights_1874", "interval", "CA-C1-01-1-PI-EQW.json")
         with open(path, encoding="utf8") as fh:
             raw = fh.read()
-        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "equal_weights", "family.json"))
+        fam = build_atlas.load_json(os.path.join(ROOT, "rules", "atlas/asym/equal_weights", "family.json"))
         r = build_atlas.unpack_rule(json.loads(raw))
         r["_path"] = path
         r.pop("symmetry", None)

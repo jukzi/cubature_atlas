@@ -56,6 +56,21 @@ LITERATURE_HOMES = {
     "xiao_gimbutas_2010": "2d",
 }
 
+# Physical Atlas-family folder names do not change logical family IDs.
+ATLAS_FOLDERS = {
+    "boundary_collocated": "atlas/sym/boundary_collocated",
+    "boundary_collocated_recursive": "atlas/sym/recursive_collocated",
+    "equal_weights": "atlas/asym/equal_weights",
+    "minimal_fully_symmetric": "atlas/sym/PI",
+    "minimal_pointcount_for_degree_n_NI": "atlas/asym/NI",
+    "minimal_pointcount_for_degree_n_NO": "atlas/asym/NO",
+    "minimal_pointcount_for_degree_n_PI": "atlas/asym/PI",
+    "minimal_pointcount_for_degree_n_PO": "atlas/asym/PO",
+    "theoretical_weights": "atlas/asym/theoretical_weights",
+}
+ATLAS_IDS = {folder: family for family, folder in ATLAS_FOLDERS.items()}
+ATLAS_IDS["atlas/boundary_collocated"] = "boundary_collocated"  # interim migration path
+
 
 INTRINSIC_DIMENSION = {
     "interval": "1d", "triangle": "2d", "square": "2d", "disk": "2d", "sphere": "2d",
@@ -78,6 +93,8 @@ def family_directory(rules, family):
     root = rules / family
     if root.is_dir():
         return root
+    if family in ATLAS_FOLDERS:
+        return rules / ATLAS_FOLDERS[family]
     slug = literature_slug(family)
     for dim in DIMENSIONS:
         path = rules / "literature" / dim / slug
@@ -112,7 +129,14 @@ def family_directories(rules):
     """Yield (logical family ID, unique metadata directory)."""
     rules = Path(rules)
     dirs = {p.name: p for p in rules.iterdir()
-            if p.is_dir() and (p.name != "literature" or (p / "family.json").is_file())}
+            if p.is_dir() and (p.name not in ("literature", "atlas") or (p / "family.json").is_file())}
+    for family, rel in ATLAS_FOLDERS.items():
+        path = rules / rel
+        if not (path / "family.json").is_file():
+            continue
+        if family in dirs:
+            raise ValueError(f"duplicate metadata directory for {family}")
+        dirs[family] = path
     for dim in DIMENSIONS:
         root = rules / "literature" / dim
         if not root.is_dir():
@@ -130,14 +154,14 @@ def family_directories(rules):
 def domain_directories(rules, family):
     rules = Path(rules)
     folder = family_directory(rules, family)
-    dirs = {p.name: p for p in folder.iterdir() if p.is_dir()}
+    dirs = {p.name: p for p in folder.iterdir() if p.is_dir() and p.name != "__pycache__"}
     slug = literature_slug(family)
     for dim in DIMENSIONS:
         root = rules / "literature" / dim / slug
         if not root.is_dir():
             continue
         for path in root.iterdir():
-            if not path.is_dir():
+            if not path.is_dir() or path.name == "__pycache__":
                 continue
             if INTRINSIC_DIMENSION.get(path.name) != dim:
                 raise ValueError(f"wrong intrinsic dimension: {path}")
@@ -152,6 +176,8 @@ def domain_rule_files(rules, domain, pattern="CA-*.json"):
     rules = Path(rules)
     paths = list(rules.glob(f"*/{domain}/{pattern}"))
     paths.extend(rules.glob(f"literature/*d/*/{domain}/{pattern}"))
+    paths.extend(rules.glob(f"atlas/*/{domain}/{pattern}"))
+    paths.extend(rules.glob(f"atlas/*/*/{domain}/{pattern}"))
     return sorted(set(paths))
 
 
@@ -168,8 +194,12 @@ def family_rule_files(rules, family, suffix=".json"):
 def path_identity(path):
     """Return logical (family, domain, name), validating nested dimension."""
     parts = PurePosixPath(str(path).replace("\\", "/")).parts
-    if len(parts) == 4 and parts[0] == "rules":
+    if len(parts) == 4 and parts[0] == "rules" and parts[1] not in ("atlas", "literature"):
         return parts[1], parts[2], parts[3]
+    if len(parts) in (5, 6) and parts[:2] == ("rules", "atlas"):
+        folder = "/".join(parts[1:-2])
+        if folder in ATLAS_IDS and parts[-2] in INTRINSIC_DIMENSION:
+            return ATLAS_IDS[folder], parts[-2], parts[-1]
     if len(parts) == 6 and parts[:2] == ("rules", "literature"):
         dim, slug, domain, name = parts[2:]
         family = INTERVAL_IDS.get(slug, slug)
@@ -186,6 +216,8 @@ def relocated_rule_path(path):
     if dim and ((dim == "1d" and family in INTERVAL_FOLDERS)
                 or (dim != "1d" and family in LITERATURE_HOMES)):
         return str(PurePosixPath("rules", "literature", dim, literature_slug(family), domain, name))
+    if family in ATLAS_FOLDERS:
+        return str(PurePosixPath("rules", ATLAS_FOLDERS[family], domain, name))
     return str(PurePosixPath(path))
 
 

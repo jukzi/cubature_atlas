@@ -8,10 +8,11 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import boundary_check as bc
+from rule_paths import relocated_rule_path
 
 
 def load(path):
-    d = json.load(open(os.path.join(ROOT, "rules", path)))
+    d = json.load(open(os.path.join(ROOT, relocated_rule_path("rules/"+path))))
     A = np.array(d["nodes"])
     return d, A[:, :-1], A[:, -1]
 
@@ -36,7 +37,7 @@ class BoundaryCheckTest(unittest.TestCase):
 
     def test_interior_rule_fails(self):
         import glob
-        path = sorted(glob.glob(os.path.join(ROOT, "rules", "minimal_fully_symmetric", "square", "*.json")))[3]
+        path = sorted(glob.glob(os.path.join(ROOT, "rules", "atlas/sym/PI", "square", "*.json")))[3]
         d = json.load(open(path))
         A = np.array(d["nodes"])
         self.assertFalse(bc.is_boundary_collocated("square", A[:, :-1], A[:, -1], d["degree"], d["symmetry"]))

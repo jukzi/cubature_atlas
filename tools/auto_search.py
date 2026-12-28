@@ -23,7 +23,7 @@ What it does
    degree: moves the checkout to the latest origin/main (the search takes
    hours; main may change the rule format or the checks meanwhile), compares
    again, writes the rule file into
-   rules/minimal_pointcount_for_degree_n_PI/cube/, minimises the L2 norm of
+   rules/atlas/asym/PI/cube/, minimises the L2 norm of
    the weights (tools/minimize_l2.py --write), computes the Newton-Kantorovich
    certificate (code/cube_cert.py), runs
    `python tools/verify_rigorous.py --strict --save <rule>` (interval proof)
@@ -45,7 +45,7 @@ Style rule of this file: one command per line.
 # Imports.
 import argparse
 import glob
-from rule_paths import rule_files
+from rule_paths import rule_files, domain_directory
 import importlib
 import json
 import rule_io
@@ -62,7 +62,7 @@ import numpy as np
 # Repository root (this file lives in tools/).
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Folder of the PI family for the cube.
-PI_DIR = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "cube")
+PI_DIR = str(domain_directory(os.path.join(ROOT, "rules"), "minimal_pointcount_for_degree_n_PI", "cube"))
 # Search program.
 SEARCH = os.path.join(ROOT, "code", "cubature_search.py")
 # Lowest and highest degree that is searched.
