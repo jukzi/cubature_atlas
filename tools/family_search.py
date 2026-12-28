@@ -118,7 +118,7 @@ def _eliminate(matrix, pivot_columns):
 
 @lru_cache(maxsize=None)
 def _commutator_bound(dom, n):
-    """Exact compressed multiplication (Möller-type) rank bound at n=3,5.
+    """Exact compressed multiplication (Möller-type) rank bound at n=3,5,7.
 
     Let E evaluate the degree-s polynomials, W be nonzero signed weights,
     and G=E.T W E the positive-definite exact moment Gram matrix. At odd
@@ -166,16 +166,53 @@ def admissible_lower_bound(family, dom, n, quality):
     if n == 1 and quality == "PO":
         # A single node exact for constants and linears is the centroid.
         strengthen(2, "one-node rule must be the interior centroid")
-    if n >= 3 and dom in ("square", "cube", "disk", "ball", "sphere"):
-        # In a centered centrally symmetric measure, all cubic moments
-        # vanish. Linear evaluation vectors span d dimensions (covariance
-        # is nonsingular). Quadratic evaluation vectors span >=d because
-        # d independent node vectors have independent rank-one outer
-        # products. The subspaces are W-orthogonal by cubic exactness;
-        # invertible diagonal W implies their dimensions sum to <=N.
+    if n >= 3 and dom in ("square", "cube", "disk", "ball"):
+        # Möller parity bound, valid also for signed/exterior rules:
+        # for degree 2s+1 (the preceding odd degree if n is even), let
+        # E evaluate all polynomials of degree <=s with parity s. Its
+        # rank m is their dimension by the positive definite moment Gram
+        # matrix. Multiplying by a generic linear form L gives LE with
+        # rank >=m-1 (only the origin row can vanish); when s is odd the
+        # origin row was already zero, hence rank m. Exactness makes E
+        # and LE W-orthogonal since products have odd degree <=2s+1.
+        # Invertibility of W gives N >= rank(E)+rank(LE). Zero weights
+        # could simply be dropped, so cannot defeat the lower bound.
+        s = (n-1)//2
+        d = atlas.DIM[dom]
+        m = sum(comb(k+d-1,d-1) for k in range(s%2,s+1,2))
+        strengthen(2*m-int(s%2==0), "central parity evaluation rank (Möller)")
+    if n >= 3 and dom == "sphere":
+        # The linear/quadratic rank argument remains valid on the sphere;
+        # its polynomial relation prevents directly using the full-space
+        # dimension in the preceding formula.
         strengthen(2*atlas.DIM[dom], "orthogonal linear/quadratic evaluation ranks")
-    if n in (3,5) and dom in ("triangle", "square", "tetra", "cube"):
+    if n == 3 and dom == "tetra" and quality in ("PI","PO","NO"):
+        # The tetrahedron's homogeneous barycentric cubic moment tensor
+        # has an exact 5-term Hammer decomposition: barycentric columns
+        # v_i = perms(1/2,1/6,1/6,1/6), plus centroid v_5; normalized
+        # weights 9/20 on the first four, -4/5 on the centroid.
+        # The first four columns form I/3 + J/6, invertible, and the
+        # centroid is their average with all four coefficients nonzero.
+        # Hence ANY four columns are independent; all factor matrices
+        # (v,v,w*v) have Kruskal rank 4. Kruskal (1977), Thm 4a,
+        # doi:10.1016/0024-3795(77)90069-6: 4+4+4 >= 2*5+2 implies
+        # unique rank-5 decomposition up to column scaling/permutation.
+        # Every alternative 5-node rule has the same tensor decomposition
+        # since it integrates all products of three barycentric coordinates.
+        # Barycentric sum 1 fixes the first two factors' scaling; the third
+        # fixes the original weights. Thus every such rule is NI, never
+        # exterior. This certificate allows a quality-specific lower bound.
+        strengthen(6,"unique five-node tetrahedral cubic decomposition is NI")
+    if n in (3,5,7) and dom in ("triangle", "square", "tetra", "cube"):
         strengthen(_commutator_bound(dom,n), "exact multiplication commutator rank")
+    if dom == "triangle" and family in SYMMETRIC and n >= 3 and quality == "PI":
+        # S3 orbit sizes are 1 (unique centroid), 3 and 6. Fewer than six
+        # nodes therefore consist of at most the centroid and one orbit
+        # (a,a,1-2a). Write d=a-1/3 and m=its normalized total mass.
+        # Exact E[e2]=1/4 and E[e3]=1/60 imply m*d^2=1/36,
+        # m*d^3=-1/270, hence d=-2/15 and m=25/16>1, incompatible
+        # with positive centroid weight (or no centroid).
+        strengthen(6, "positive S3 cubic invariant bound")
     if dom == "sphere" and family in SYMMETRIC:
         # A nonzero vector has at least six images under the full signed
         # permutation group; the only smaller orbit, the origin, is not
@@ -285,12 +322,20 @@ class Search:
             # Never emit a dominated exterior or signed proposal.
             classes = ("PI", "PO") if self.quality == "NO" else ("PI",)
             code = atlas.SYM[domain]
+            saving_cap = None
             # Anchor the domain and degree components: a wildcard before
             # the degree can also match a lower-degree rule's point count.
             for path in RULES.glob(f"*/{domain}/CA-{code}-{degree:02d}-*.json"):
                 m = atlas.ID_RE.fullmatch(path.stem)
                 if m and m[1] == code and int(m[2]) == degree and m[4] in classes:
-                    self.upper = min(self.upper, int(m[3])-1)
+                    cap = int(m[3])-1
+                    saving_cap = cap if saving_cap is None else min(saving_cap,cap)
+                    self.upper = min(self.upper,cap)
+            # If a compact baseline provides a real point-saving limit
+            # within the budget, try its largest useful count first and
+            # then delete. This gives rare sign classes the most freedom.
+            if saving_cap is not None and saving_cap <= self.upper and saving_cap >= self.lower:
+                self.start = saving_cap
         self.start = max(self.lower, min(self.start, self.upper)) if self.upper >= self.lower else self.start
         self.skip_reason = None
         if self.upper < self.lower:
@@ -301,6 +346,8 @@ class Search:
         self.best = None
         self.count = None
         self.boundary_cap = None
+        self.symmetric_cap = None
+        self.external_sym_source = None
         self.calls = 0
 
     def proven_symmetric_dominator(self):
@@ -333,6 +380,8 @@ class Search:
         if self.dominance_cap is not None and count > self.dominance_cap:
             return
         if self.boundary_cap is not None and count > self.boundary_cap:
+            return
+        if self.symmetric_cap is not None and count > self.symmetric_cap:
             return
         try:
             family_checks.check_file(self.folder, path, self.check)
@@ -384,6 +433,8 @@ class Search:
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
             )
+            if script in ("prism_full_reduce.py", "prism_pi_warm.py") and result.stdout.strip():
+                print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
                 print("Tetrahedral fit did not converge.", file=sys.stderr)
@@ -409,7 +460,7 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
-        advanced = script in ("ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py")
+        advanced = script in ("ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -439,15 +490,18 @@ class Search:
         self.run("gauss_rules.py", "--domain", self.dom, "--orders", (self.n+1)//2)
         print(f"Smaller admissible grids cannot reach degree {self.n}.")
 
-    def fit(self, count, starts=(), *, warm_only=False):
+    def fit(self, count, starts=(), *, warm_only=False, source_labels=()):
         """Try the retained coordinates before seeded independent restarts."""
         import gap_search
         tag = self.meta["tag"] if self.family in ("equal_weights", "theoretical_weights") else "MPC"
         result = gap_search.search(self.dom, self.n, tag, [count], self.args.seed+count,
                                    len(starts)+(0 if warm_only else self.args.tries), None, starts=starts, quality=self.quality)
         if result is not None:
-            self.fitted(*result, "Neighboring atlas starts and projected Newton fits with normalized weights. "
-                        "Refit after closest-pair merging and low-mass deletions.")
+            method = ("Neighboring atlas starts and projected Newton fits with normalized weights. "
+                      "Refit after closest-pair merging and low-mass deletions.")
+            if source_labels:
+                method += " Warm source rules: " + "; ".join(source_labels) + "."
+            self.fitted(*result, method)
 
     def improved(self):
         """Use the specialist matching the actual family invariant; no fixed-weight relaxation."""
@@ -457,6 +511,25 @@ class Search:
         seconds = max(1, self.args.timeout-5)
         opts = ["--degree", n, "--family", family, "--seed", self.args.seed, "--tries", self.args.tries, "--seconds", seconds]
         eligible = [r for r in self.rows if r.quality == "PI"]
+        if self.external_sym_source is not None:
+            eligible.append(self.external_sym_source)
+        if d == "disk" and family == "theoretical_weights":
+            # Use polar orthogonal moments and prescribed radius weights.
+            # A ring layout can seed a refit, but is never published intact.
+            if size(d,n)**2 + size(d,n)*self.start <= 5_000_000:
+                self.run("disk_theoretical_search.py", "--degree", n, "--target", self.start,
+                         "--tries", self.args.tries, "--seed", self.args.seed, "--seconds", seconds)
+            else:
+                print("Disk theoretical-weight system exceeds dense budget.", file=sys.stderr)
+            return True
+        if d in ("prism", "pyramid") and family == "theoretical_weights":
+            if size(d,n)**2 + size(d,n)*self.start*3 <= 5_000_000:
+                self.run("facet_theoretical_search.py", "--domain", d, "--degree", n,
+                         "--target", self.start, "--tries", self.args.tries,
+                         "--seed", self.args.seed, "--seconds", seconds)
+            else:
+                print("Facet theoretical-weight system exceeds dense budget.", file=sys.stderr)
+            return True
         if d == "sphere" and family in ("equal_weights", "theoretical_weights"):
             # On the sphere, theoretical weights are exactly equal. A same-
             # or higher-degree sibling rule is a valid warm start; the
@@ -469,6 +542,14 @@ class Search:
         if source is not None:
             opts += ["--from-rule", source]
         starter = getattr(self.args,"starter","auto")
+        if d == "ball" and family in ("equal_weights", "theoretical_weights") and 13 <= n <= 20:
+            # Both families have exact common masses on the ball. Bound the
+            # dense Cartesian Jacobian before invoking the adaptive solver.
+            M = comb(n+3,3)-1
+            if 3*M*max(self.start,ceil(M/3)) <= 4_000_000:
+                self.run("ball_equal_free_search.py", *opts, "--points", self.start)
+                return True
+            print("Ball fixed-weight system exceeds dense budget.", file=sys.stderr)
         if d == "sphere" and family in (PI, *SYMMETRIC, "equal_weights", "theoretical_weights"):
             mode = "full" if family in SYMMETRIC else ("central" if n%2 else "free")
             # Central also supports even degrees, but preserve an explicit unrestricted alternative.
@@ -530,8 +611,94 @@ class Search:
             if self.count == previous:
                 stride //= 2
 
+    def prism_pi_warm(self):
+        """Use the globally best proven PI prism before a cold monomial fit."""
+        from prepare_pr_rules import is_proven_and_ready
+
+        self.compatible_symmetric_incumbent(require_full=False)
+        if self.symmetric_cap is not None and self.symmetric_cap < self.lower:
+            self.skip_reason = (f"No admissible count within the point-saving limit: at least {self.lower} "
+                                f"nodes required ({self.lower_reason}); allowed maximum {self.symmetric_cap}.")
+            print(self.skip_reason)
+            return True
+        source = self.external_sym_source.path if self.external_sym_source else None
+        if source is None:
+            # Lower degrees supply coordinates only, never a relabelled rule.
+            entries = []
+            for path in RULES.glob("*/prism/CA-*.json"):
+                m = atlas.ID_RE.fullmatch(path.stem)
+                if m and m[1] == atlas.SYM["prism"] and m[4] == "PI" and int(m[2]) < self.n:
+                    entries.append(Entry(path, int(m[2]), int(m[3]), m[4]))
+            for row in sorted(entries, key=lambda r: (-r.degree,r.count)):
+                if is_proven_and_ready(row.path):
+                    source=row.path;break
+        if source is None:
+            return False
+        self.run("prism_pi_warm.py", "--from-rule", source, "--degree", self.n,
+                 "--target", self.start, "--tries", self.args.tries,
+                 "--seconds", max(1, self.args.timeout*0.85))
+        # A compatible proof remains a valid incumbent even if every deletion
+        # fails; a dominating higher-degree rule permits only a smaller result.
+        return self.best is not None or self.external_sym_source is not None or getattr(self,"timed_out",False)
+
+    def cross_quality_starts(self, count, rng):
+        """Compact proved sibling starts for rare sign/containment classes.
+
+        A positive exterior rule may be a much closer starting point for
+        NO than an independent random cloud. For NI, projected PO starts or
+        one-node reductions of PI rules are similarly useful. Keep the
+        attempt budget small and never treat a source as an accepted rule.
+        """
+        from prepare_pr_rules import is_proven_and_ready
+        preferences = {"NO": ("NO","PO","NI","PI"), "NI": ("NI","PO","PI","NO"),
+                       "PO": ("PO","PI","NO","NI")}
+        order=preferences.get(self.quality)
+        if order is None:
+            return [], []
+        candidates=[]
+        for path in RULES.glob(f"*/{self.dom}/CA-{atlas.SYM[self.dom]}-*-*.json"):
+            if path.parent.parent == self.folder:
+                continue
+            m=atlas.ID_RE.fullmatch(path.stem)
+            if not m or m[1]!=atlas.SYM[self.dom] or m[4] not in order:
+                continue
+            degree,nodes=int(m[2]),int(m[3])
+            if abs(degree-self.n)>2 or abs(nodes-count)>max(4,count//10):
+                continue
+            candidates.append((abs(degree-self.n), order.index(m[4]), abs(nodes-count),path))
+        starts, labels=[],[]
+        for _,_,_,path in sorted(candidates):
+            if not is_proven_and_ready(path):
+                continue
+            rule=load_rule(path)
+            if rule.get("domain")!=self.dom or rule.get("id")!=path.stem:
+                continue
+            x,w=np.asarray(rule["nodes"]),np.asarray(rule["weights"])
+            if len(w)==count+1:
+                from itertools import islice
+                trials=list(islice(deletion_starts(x,w),2))
+            else:
+                trials=[resize(rule,count,rng)]
+            # Keep one literal/merged positive start and one explicit
+            # mixed-sign start; neither is accepted without the exact
+            # family checker.
+            for a,b in trials:
+                starts.append((a.copy(),b.copy()))
+                if self.quality.startswith("N") and np.min(b)>=0:
+                    mass=b.copy()
+                    k=int(np.argmin(mass))
+                    mass[k]=-abs(mass[k])
+                    if mass.sum()>0:
+                        starts.append((a.copy(), mass*atlas.VOL[self.dom]/mass.sum()))
+            labels.append("rules/"+path.relative_to(RULES).as_posix())
+            if len(labels)>=2 or len(starts)>=4:
+                break
+        return starts[:4], labels
+
     def free_search(self):
         from itertools import islice
+        if self.family == PI and self.dom == "prism" and self.prism_pi_warm():
+            return
         if self.improved() and self.best is not None:
             return
         rng = np.random.default_rng(self.args.seed)
@@ -567,6 +734,16 @@ class Search:
                 if self.best:
                     break
         for count in count_order(self.start, self.lower, self.upper, self.args.tries):
+            if small and self.quality in ("NI","NO","PO"):
+                starts, labels = self.cross_quality_starts(count,rng)
+                if starts:
+                    print(f"Trying {len(starts)} compact proved sibling starts at {count} nodes.",flush=True)
+                    try:
+                        self.fit(count,starts,warm_only=True,source_labels=labels)
+                    except (np.linalg.LinAlgError,ValueError):
+                        pass
+                    if self.best is not None:
+                        break
             if signed_small:
                 self.run("neg_weight_search.py", "--domain", d, "--degree", n, "--points", count,
                          "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed, "--starts", self.args.tries, "--max-found", 1)
@@ -657,6 +834,56 @@ class Search:
         else:
             self.generic(count, "auto")
 
+    def compatible_symmetric_incumbent(self, *, require_full=True):
+        """Use only already-proven, family-compatible PI sources across the atlas.
+
+        Higher exact degree is a point-saving bound and a possible warm start,
+        never an excuse to relabel a rule with the requested degree. Same-grade
+        copies keep the original numbers, source and reproduction metadata.
+        """
+        from prepare_pr_rules import copy_rule_text, is_proven_and_ready
+
+        candidates = []
+        for path in RULES.glob(f"*/{self.dom}/CA-*.json"):
+            m = atlas.ID_RE.fullmatch(path.stem)
+            if m and m[1] == atlas.SYM[self.dom] and m[4] == "PI" and int(m[2]) >= self.n:
+                candidates.append(Entry(path, int(m[2]), int(m[3]), m[4]))
+        for row in sorted(candidates, key=lambda r: (r.count, -r.degree, str(r.path))):
+            source = load_rule(row.path)
+            # Most rules in the best-PI series are not fully symmetric; avoid
+            # expensive proof/symmetry checks on those known mismatches.
+            if require_full and self.dom != "disk" and source.get("symmetry") != "full":
+                continue
+            if not is_proven_and_ready(row.path):
+                continue
+            raw = row.path.read_text(encoding="utf8")
+            family = row.path.parent.parent.name
+            if (source.get("id"), source.get("family"), source.get("domain"),
+                    source.get("degree"), source.get("quality"), source.get("points")) != (
+                    row.path.stem, family, self.dom, row.degree, "PI", row.count):
+                continue
+            if require_full and not atlas.best_symmetric_rule(source):
+                continue
+            if row.degree > self.n:
+                self.symmetric_cap = row.count-1
+                self.external_sym_source = row
+                self.upper = min(self.upper, self.symmetric_cap)
+                self.start = min(self.start, self.symmetric_cap)
+                print(f"Proven higher-degree compatible rule {source['id']} sets a cap of {self.symmetric_cap} nodes.", flush=True)
+                return
+            if family == self.family:
+                continue
+            rid = f"CA-{atlas.SYM[self.dom]}-{self.n:02d}-{row.count}-PI-{self.meta['tag']}"
+            exact = self.tmp/(rid+".json")
+            source_path = "rules/" + row.path.relative_to(RULES).as_posix()
+            exact.write_text(copy_rule_text(raw, source_path, rid, self.family), encoding="utf8")
+            self.consider(exact)
+            if self.best is not None:
+                self.external_sym_source = row
+                self.start = min(self.start, row.count-1)
+                print(f"Using proven compatible {source['id']} incumbent; trying further orbit reduction.", flush=True)
+                return
+
     def symmetric(self):
         """Remove full orbits, with lower-dimensional specializations on stalled fits."""
         d = self.dom
@@ -668,16 +895,30 @@ class Search:
             self.run("disk_search.py", "--degree", n, "--k", 2, "--max-nodes", self.upper)
             return
         if d == "prism":
+            # Start by reducing the closest proven compact prism rather than
+            # repeatedly building a much larger triangle x interval product.
+            warm = self.best or (self.external_sym_source.path if self.external_sym_source else None)
+            if warm is None:
+                from prepare_pr_rules import is_proven_and_ready
+                nearby = sorted((r for r in self.rows if r.quality == "PI" and r.degree >= n),
+                                key=lambda r: (r.degree-n, r.count))
+                warm = next((r.path for r in nearby if is_proven_and_ready(r.path)), None)
+            budget = ("--time-limit", max(1, self.args.timeout*0.85), "--max-attempts", max(8, self.args.tries*8))
+            if warm is not None:
+                self.run("prism_full_reduce.py", "--from-rule", warm, "--degree", n, *budget, retag=True)
+                return
             triangles = catalog(self.folder, "triangle")
             candidates = [r for r in triangles if r.degree >= n and r.quality == "PI"]
             if candidates:
                 order = (n+2)//2
                 start = min(candidates, key=lambda r: abs(order*r.count-self.start))
-                self.run("prism_full_reduce.py", start.path, "--degree", n, retag=True)
+                self.run("prism_full_reduce.py", start.path, "--degree", n, *budget, retag=True)
             else:
                 print(f"Need a PI triangle rule of degree >= {n} in {self.family}.", file=sys.stderr)
             return
         eligible = [r for r in self.rows if r.degree >= n and r.quality == "PI"]
+        if self.external_sym_source is not None:
+            eligible.append(self.external_sym_source)
         source = min(eligible, key=lambda r: (abs(r.count-self.start), r.degree), default=None)
         if d == "sphere":
             if source is None:
@@ -735,7 +976,7 @@ class Search:
                 break
 
     def recursive_boundary_cap(self):
-        """A proven higher-degree SBR rule makes same/larger counts redundant."""
+        """A proven higher-degree collocated rule makes same/larger counts redundant."""
         from prepare_pr_rules import is_proven_and_ready
 
         for row in sorted(self.rows, key=lambda r: r.count):
@@ -749,7 +990,7 @@ class Search:
         return None
 
     def recursive_boundary_incumbent(self):
-        """For box domains, a proven compact SBP rule can also satisfy SBR.
+        """For triangles and boxes, a proven compact SBP rule can also satisfy SBR.
 
         Keep the literal source decimals and provenance. The recursive family
         checker still checks the candidate, including corners and (in 3D)
@@ -792,15 +1033,15 @@ class Search:
             self.formula()
         elif self.family in BOUNDARY:
             mode = "recursive" if self.family == BOUNDARY[1] else "base"
-            if self.dom in ("square", "cube") and mode == "recursive":
-                self.boundary_cap = self.recursive_boundary_cap()
-                if self.boundary_cap is not None:
-                    print(f"A proven higher-degree SBR rule sets a point-saving cap of {self.boundary_cap} nodes.", flush=True)
-                    if self.boundary_cap < self.lower:
-                        self.skip_reason = (f"No admissible count within the point-saving limit: at least {self.lower} "
-                                            f"nodes required ({self.lower_reason}); allowed maximum {self.boundary_cap}.")
-                        print(self.skip_reason)
-                        return None
+            self.boundary_cap = self.recursive_boundary_cap()
+            if self.boundary_cap is not None:
+                print(f"A proven higher-degree collocated rule sets a point-saving cap of {self.boundary_cap} nodes.", flush=True)
+                if self.boundary_cap < self.lower:
+                    self.skip_reason = (f"No admissible count within the point-saving limit: at least {self.lower} "
+                                        f"nodes required ({self.lower_reason}); allowed maximum {self.boundary_cap}.")
+                    print(self.skip_reason)
+                    return None
+            if self.dom in ("triangle", "square", "cube") and mode == "recursive":
                 self.recursive_boundary_incumbent()
             # A sibling is only an incumbent: still give smaller compact
             # structures a budgeted fit. Equal or larger results cannot replace it.
@@ -810,16 +1051,24 @@ class Search:
             common = (self.dom, "--degree", self.n, "--family", mode, "--seed", self.args.seed,
                       "--starts", self.args.tries, "--start-points", start, "--eliminate")
             if self.dom == "tetra" and self.n >= 13:
+                # A higher proved rule is a warm-start source, not a result;
+                # the attempt must actually reduce below the proved cap.
+                if self.boundary_cap is not None:
+                    self.run("sbp_collocated.py", *common, "--compact-start", "--save-start",
+                             "--compact-seconds", max(1,self.args.timeout-5))
+                    if self.best is not None or getattr(self,"timed_out",False):
+                        return self.best
                 # The fixed face uses degree 2*ceil(n/2). Reuse it before
                 # fitting the interior on a tetrahedrally symmetric BCC grid.
                 for step in range(self.args.tries):
                     ratio = round(1.4 + 0.2*step, 2)
                     print(f"Trying tetrahedral lattice ratio {ratio}", flush=True)
+                    cap = ("--max-points",self.boundary_cap) if self.boundary_cap is not None else ()
                     self.run("sbp_collocated.py", *common, "--tetra-lattice", ratio,
-                             "--weight-floor", 0.01, "--save-start")
+                             "--weight-floor", 0.01, "--save-start", *cap)
                     if self.best:
                         break
-            elif mode == "recursive" and self.n >= 13 and self.dom in ("square", "cube"):
+            elif mode == "recursive" and self.n >= 13 and self.dom in ("triangle", "square", "cube"):
                 self.run("sbp_collocated.py", *common, "--compact-start", "--save-start",
                          "--compact-seconds", max(1, self.args.timeout-5))
                 if self.best is None and not getattr(self, "timed_out", False):
@@ -827,6 +1076,12 @@ class Search:
             else:
                 self.run("sbp_collocated.py", *common)
         elif self.family in SYMMETRIC:
+            self.compatible_symmetric_incumbent()
+            if self.symmetric_cap is not None and self.symmetric_cap < self.lower:
+                self.skip_reason = (f"No admissible count within the point-saving limit: at least {self.lower} "
+                                    f"nodes required ({self.lower_reason}); allowed maximum {self.symmetric_cap}.")
+                print(self.skip_reason)
+                return None
             self.symmetric()
         elif self.family == "equal_weights" and self.dom in ("prism", "pyramid") and self.n >= 9:
             self.facet_equal_search()
