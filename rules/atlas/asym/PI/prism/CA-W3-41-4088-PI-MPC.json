@@ -8,7 +8,7 @@
  "family": "minimal_pointcount_for_degree_n_PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Compact orthogonal D3h degree continuation from CA-W3-27-1080-PI-DW with angular farthest and orbit removal; bounded positive orbit refits. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
  "reproduce": {"script": "code/prism_compact_extend.py", "seed": 42, "command": "python code/prism_compact_extend.py --from-rule rules/diallo_worku_2026/prism/CA-W3-27-1080-PI-DW.json --family minimal_pointcount_for_degree_n_PI --degree 41 --target 4120 --max-target 4530 --seconds 153.0 --tries 4 --seed 42 --out results"},
