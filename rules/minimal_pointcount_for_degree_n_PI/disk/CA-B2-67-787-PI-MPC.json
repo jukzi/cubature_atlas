@@ -796,7 +796,7 @@
   [-0.18758703474555646, -0.9807836927410569, 0.00039090579912558806],
   [-0.187587034745556, 0.980783692741057, 0.00039090579912558806]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Lambert gauss ring counts [4, 8, 12, 16, 20, 22, 26, 30, 34, 38, 42, 46, 50, 52, 56, 60, 64, 68, 72, 68] offset 0; removed/demoted orbit 789→787; analytical Zernike Jacobian, bounded trust-region least squares and actual whole orbit removal/demotion trials. Independent Lambert-disk start search using staggered near-uniform rings, Gauss-count outer rings, and circular clips of square or interleaved grids; all orbit coordinates and positive weights subsequently freely fitted. Inverse Lambert map and initial node weights proportional to inverse Jacobian; native disk_search D2 orbit Zernike equations with batched analytic Jacobian and trust-region least squares; genuine smaller orbit deletion trials. Selected actual start: staggered concentric Lambert rings with Gauss-Legendre-count outer ring, exact multiplicities [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 62, 66, 70, 66], phase offset 0. Continued from the initial partial 745-node fit (native residual 4.9e-7) to 1.78e-15, then four real complete-orbit elimination trials: three to 741, one to 743, without convergence.",

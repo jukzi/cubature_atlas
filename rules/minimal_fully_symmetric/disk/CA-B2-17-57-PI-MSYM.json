@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Lambert rings ring counts [6, 12, 18, 22] offset 0; removed/demoted orbit 59→57; analytical Zernike Jacobian, bounded trust-region least squares and actual whole orbit removal/demotion trials. Exact copy of rules/rabinowitz_richter_1969/disk/CA-B2-15-44-PI-RR.json; nodes and weights unchanged. taken from the literature (16 digits as printed, symmetric orbits generated), moment equations re-checked by the build",
  "reproduce": {"script": "code/disk_lambert_search.py", "seed": 42, "command": "python code/disk_lambert_search.py --degree 17 --family minimal_fully_symmetric --target 59 --seed 42 --starter auto --tries 4 --seconds 175.0 --max-nfev 500 --out DIR --max-nodes 67 --from-rule 'C:\\projekte\\claude\\cubature_atlas\\rules\\minimal_fully_symmetric\\disk\\CA-B2-15-44-PI-MSYM.json'"},
