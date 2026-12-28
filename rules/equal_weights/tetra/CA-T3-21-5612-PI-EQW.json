@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "s4 fixed equal weights, positive ordered barycentric gaps, analytic block-invariant Dubiner refit from CA-T3-21-7020-PI-EQW plus farthest uniform-simplex orbits; true orbit removal 7020 to 5612. s4 fixed equal weights, positive ordered barycentric gaps, analytic block-invariant Dubiner refit from uniform simplex lattice plus farthest uniform-simplex orbits; true orbit removal 7140 to 7020. Uniform positive integer-composition simplex lattice.",
  "reproduce": {"script": "code/tetra_equal_gap_refit.py", "seed": 44, "command": "python code/tetra_equal_gap_refit.py --degree 21 --group s4 --seed 44 --seconds 265 --maxiter 150 --out results --lattice 31 33 && python code/tetra_equal_gap_refit.py --degree 21 --group s4 --seed 44 --seconds 230 --maxiter 150 --out nearest --from-rule results/CA-T3-21-7020-PI-EQW.json --add-orbits 0 --nearest-first --drop-batch 4"},
