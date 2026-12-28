@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Warm start from DIR/CA-S2-35-424-PI-MPC.json; gradual positive mass continuation of one antipodal pair toward zero, actual deleted pair and Newton reoptimization with positive log masses; native analytic harmonic derivatives and independent full validation. Reductions: 424→422 (pair 75)",
  "reproduce": {"script": "code/sphere_antipodal_fade.py", "seed": 42, "command": "python code/sphere_grid_search.py --degree 35 --family minimal_pointcount_for_degree_n_PI --mode central --grid auto --points 432 --seed 42 --tries 12 --seconds 120.0 --out DIR --from-rule rules/lebedev_laikov_1999/sphere/CA-S2-35-434-PI-LEB.json && python code/sphere_antipodal_fade.py --degree 35 --from-rule DIR/CA-S2-35-424-PI-MPC.json --out DIR --seconds 90.0 --pair-seconds 16.0 --max-removals 1"},
