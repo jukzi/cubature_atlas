@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full S3 centroid orbit deletion from CA-T2-43-337-PI-WHZ (337 -> 336 nodes), centroid mass redistributed among the three nearest surviving orbits; then analytic geodesic Levenberg-Marquardt, positive-interior polish and unchanged numerical checks. Taken from the literature, moment equations re-checked by the build.",
  "reproduce": {"script": "code/triangle_s3_restructure.py", "seed": 721, "command": "python code/triangle_s3_restructure.py --source rules/worku_hicken_zingg_2024/triangle/CA-T2-43-337-PI-WHZ.json --out s3_restructure --seed 721 --tries 36 --steps 260 --seconds 195"},
  "residual_reported": 8.881784197001252e-16,
