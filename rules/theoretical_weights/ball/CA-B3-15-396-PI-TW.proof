@@ -1,0 +1,39 @@
+{
+ "id": "CA-B3-15-396-PI-TW",
+ "file": "rules/theoretical_weights/ball/CA-B3-15-396-PI-TW.json",
+ "domain": "ball",
+ "degree": 15,
+ "points": 396,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bb3e3f9c6494c8ca",
+ "stored": {
+  "res_bound": 4.1508468156570847e-16,
+  "res_ok": true,
+  "margin_exact": 0.026937623559763924,
+  "minw_exact": 0.010577753042389875,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-equal",
+  "dist": 3.741757324933864e-13,
+  "r": 1.7733878569513206e-18,
+  "equations": 815,
+  "unknowns": 1188,
+  "free": 373,
+  "orbits": 396,
+  "contraction": 1.9490989966660216e-09,
+  "ratio": 0.5000000007405931,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "equal_weights_proved": true
+ },
+ "seconds": 5.49,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Warm rule rules/equal_weights/sphere/CA-S2-15-124-PI-EQW.json; deleted 2 nodes 124→122; analytical harmonic derivatives, column-scaled damped Newton, exact fixed uniform weights; validated incumbent, with node/pair deletion tried separately. Original warm-start method: Fixed equal weights, damped harmonic moment fitting from a Fibonacci spiral.",
  "reproduce": {"script": "code/sphere_grid_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/sphere_equal_search.py 15 118 120 122 124 126 128 130 --central --out /tmp/seq && python code/sphere_grid_search.py --degree 15 --family theoretical_weights --mode central --grid auto --points 124 --seed 42 --tries 4 --seconds 175.0 --out DIR --from-rule rules/equal_weights/sphere/CA-S2-15-124-PI-EQW.json"},

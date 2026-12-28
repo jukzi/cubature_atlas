@@ -212,7 +212,7 @@
   [-0.34466882058592585, -0.683870955048658, 0.029285237575953582, 0.00882906262666695],
   [0.2938637158632117, -0.5836201644013186, 0.35081561428579666, 0.00804434559378348]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Low-discrepancy inverse-density Duffy coordinates; orthonormal collapsed basis fixed theoretical weight fit and independent node deletion.",

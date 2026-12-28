@@ -171,7 +171,7 @@
   [0.9294617409203212, -0.25929688848640925, 0.033828285371791715],
   [0.12184139875556514, -0.9573357321575602, 0.033831973163960014]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Uniform radial spiral, antipodal pairs, normalized Zernike moments with analytic prescribed-radius mass derivative; complete pair and independent node deletion and refit.",

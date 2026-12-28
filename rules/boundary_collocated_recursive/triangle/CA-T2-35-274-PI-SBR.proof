@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-35-274-PI-SBR",
+ "file": "rules/boundary_collocated_recursive/triangle/CA-T2-35-274-PI-SBR.json",
+ "domain": "triangle",
+ "degree": 35,
+ "points": 274,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b96bbe323e772071",
+ "stored": {
+  "res_bound": 9.710123009767633e-15,
+  "res_ok": true,
+  "margin_exact": -7e-17,
+  "minw_exact": 6.98599870923235e-06,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1102230246251775e-16,
+  "kratio": 0.666666666666686,
+  "mode": "sym6",
+  "equations": 169,
+  "unknowns": 179,
+  "dist": 4.440895429169722e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.95,
+ "ok_stored": true,
+ "ok_exist": true
+}
