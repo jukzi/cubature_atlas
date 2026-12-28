@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (OpenAI), commissioned and directed by Joerg Kubitz",
  "method": "Merge nearly coincident nodes from CA-C2-117-2589-PI-MSYM at their weighted centroids; Full-symmetry orbit reduction from CA-C2-117-2625-PI-MSYM (2625 -> 2589 nodes in 4 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full-symmetry orbit reduction from CA-C2-117-2865-PI-MSYM (2865 -> 2625 nodes in 7 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Full-symmetry orbit reduction from Gauss-Legendre 59x59 (3481 -> 2865 nodes in 7 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Tensor product of 2 59-point Gauss-Legendre rules.",
  "reproduce": {"script": "code/square_merge_close_nodes.py", "seed": [0, 1, 2], "command": "OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py --start-gauss square --degree 117 --out results --order yield --seed 0 --batch 64 && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-C2-117-2865-PI-MSYM.json --degree 117 --out results --order yield --seed 1 --jitter 0.25 --batch 32 && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py results/CA-C2-117-2625-PI-MSYM.json --degree 117 --out results --order yield --seed 2 --jitter 0.25 --batch 32 && python code/square_merge_close_nodes.py rules/minimal_fully_symmetric/square/CA-C2-117-2589-PI-MSYM.json --tol 1e-06 --out results/CA-C2-117-2585-PI-MSYM.json"},
