@@ -75,8 +75,11 @@ class SearchTests(unittest.TestCase):
         with patch.object(job, "run") as run:
             candidate = job.solve()
         self.assertIsNotNone(candidate)
-        self.assertEqual(job.count, 623)
+        # New proved rules may improve the historical 623-node upper bound.
+        self.assertLessEqual(job.count, 623)
         data = json.loads(candidate.read_text())
+        self.assertEqual(job.count, data["points"])
+        self.assertLess(job.start, job.count)
         source = search.ROOT/data["copied_from"]
         self.assertEqual(exact_rule_core(candidate.read_text()), exact_rule_core(source.read_text()))
         self.assertEqual(data["family"], search.PI)
