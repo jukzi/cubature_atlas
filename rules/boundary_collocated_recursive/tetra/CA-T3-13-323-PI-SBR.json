@@ -332,7 +332,7 @@
   [0.4677230977179567, 0.1774256340940144, 0.1774256340940144, 0.0028775311746912385],
   [0.1774256340940144, 0.1774256340940144, 0.1774256340940144, 0.0028775311746912385]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-14 RECURSIVE face nodes and 16 interior orbits solved by Levenberg-Marquardt; fixed face nodes from rules/boundary_collocated_recursive/triangle/CA-T2-14-60-PI-SBR.json",
