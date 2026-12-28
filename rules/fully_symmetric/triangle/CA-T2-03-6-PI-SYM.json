@@ -1,0 +1,23 @@
+{
+ "id": "CA-T2-03-6-PI-SYM",
+ "family": "fully_symmetric",
+ "domain": "triangle",
+ "degree": 3,
+ "dimension": 2,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "full",
+ "nodes": [
+  [0.12057185915641688, 0.7588562816871652, 0.07729623963619761],
+  [0.7588562816871652, 0.12057185915641688, 0.07729623963619761],
+  [0.12057185915641788, 0.12057185915641688, 0.07729623963619761],
+  [0.44581005174893973, 0.10837989650212063, 0.08937042703046905],
+  [0.10837989650212063, 0.44581005174893973, 0.08937042703046905],
+  [0.4458100517489396, 0.44581005174893973, 0.08937042703046905]
+ ],
+ "status": "proposed",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Search with minimal_sym_elim.py and smaller node or orbit trials.",
+ "reproduce": {"script": "rules/fully_symmetric/search.py", "seed": 42, "command": "python rules/fully_symmetric/search.py --domain triangle --degree 3 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search'"}
+}
