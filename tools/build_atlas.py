@@ -49,7 +49,7 @@ import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
 from rule_paths import (INTERVAL_FOLDERS, domain_directory, domain_directories,
-                        family_directory, family_directories, rule_files, relocated_rule_path, LITERATURE_HOMES, INTRINSIC_DIMENSION)
+                        family_directory, family_directories, rule_files, relocated_rule_path, LITERATURE_HOMES, INTRINSIC_DIMENSION, ATLAS_FOLDERS)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = os.path.join(ROOT, "rules")
@@ -1195,7 +1195,7 @@ def render_404(fams):
     folders = {f["id"]: {d: rel(domain_directory(RULES, f["id"], d)).removeprefix("rules/")
                           for d in {r["domain"] for r in f["rules"]}}
                for f in fams}
-    for family in set(INTERVAL_FOLDERS) | set(LITERATURE_HOMES):
+    for family in set(INTERVAL_FOLDERS) | set(LITERATURE_HOMES) | set(ATLAS_FOLDERS):
         folder_map = folders.setdefault(family, {})
         for domain in INTRINSIC_DIMENSION:
             old = f"rules/{family}/{domain}/CA-legacy.json"
@@ -1209,7 +1209,7 @@ def render_404(fams):
         '(function(){\n'
         'var SRC=%s;\n'
         'var FOLDERS=%s;\n'
-        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/(literature\\/[1-4]d\\/[a-z0-9_]+\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/((?:literature\\/[1-4]d\\/[a-z0-9_]+|atlas\\/(?:sym|asym)\\/[A-Za-z0-9_]+|atlas\\/boundary_collocated)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(nested&&Object.values(FOLDERS).some(function(f){return f[nested[2]]===nested[1];})){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+nested[1]+"/"+nested[3]+".json");return;}\n'
         'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(old){var rev=old[1]==="fully_symmetric"?"9866147f5494dcb832a2e3290818e6aca39c4ee9":"main";var folder=(FOLDERS[old[1]]||{})[old[2]]||old[1]+"/"+old[2];location.replace("https://github.com/jukzi/cubature_atlas/blob/"+rev+"/rules/"+folder+"/"+old[3]+".json");return;}\n'

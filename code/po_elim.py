@@ -245,7 +245,7 @@ def solve_lm_stop(pr, x0, N, maxit):
 def atlas_best_pi(name, deg):
     """Smallest PI rule of the atlas for this degree (or higher degree)."""
     best = None
-    pattern = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", name, "*.json")
+    pattern = os.path.join(ROOT, "rules", "atlas/asym/PI", name, "*.json")
     for f in glob.glob(pattern):
         r = unpack_rule(json.load(open(f)))
         if r["degree"] < deg:

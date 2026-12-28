@@ -10,7 +10,7 @@ nullspace inward pulling.
 
 Example:
     python code_gpu/cube_td_prune_gpu.py --degree 71 \\
-      --in rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-72-16845-PI-MPC.json \\
+      --in rules/atlas/asym/PI/cube/CA-C3-72-16845-PI-MPC.json \\
       --out /tmp/cube_td_71_{N}.json
 """
 

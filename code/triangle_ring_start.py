@@ -21,7 +21,7 @@ circle s_i = sin d between the two corners where another D equals d; its length 
 cos d (pi / 2 - 2 asin(tan d)).
 
 Usage:
-    python code/triangle_ring_start.py --degree 53 --out rules/minimal_pointcount_for_degree_n_PI/triangle
+    python code/triangle_ring_start.py --degree 53 --out rules/atlas/asym/PI/triangle
     python code/triangle_ring_start.py --degree 53 --start-out start53.json --no-solve
 """
 import argparse

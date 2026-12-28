@@ -22,7 +22,7 @@ import tri_search as ts
 
 
 ROOT = Path(__file__).resolve().parents[1]
-START = ROOT / "rules/minimal_pointcount_for_degree_n_PO/triangle/CA-T2-12-31-PO-MPC.json"
+START = ROOT / "rules/atlas/asym/PO/triangle/CA-T2-12-31-PO-MPC.json"
 SEEDS = list(range(801, 805))
 TRIES = 6
 HSTEPS = 6

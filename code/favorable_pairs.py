@@ -181,8 +181,9 @@ def atlas_best_counts(domain, dimension):
     """Smallest node count of the atlas per degree, for PI and for PO rules."""
     atlas_domain, _ = cg.get_atlas_domain_info(domain, dimension)
     best = {"PI": {}, "PO": {}}
-    pattern = os.path.join(REPO_ROOT, "rules", "*", atlas_domain, "*.json")
-    for path in glob.glob(pattern):
+    sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
+    from rule_paths import domain_rule_files
+    for path in domain_rule_files(os.path.join(REPO_ROOT, "rules"), atlas_domain):
         with open(path, encoding="utf-8") as handle:
             rule = json.load(handle)
         quality = rule.get("quality")

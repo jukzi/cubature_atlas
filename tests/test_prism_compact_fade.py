@@ -79,7 +79,7 @@ class PrismCompactFadeTests(unittest.TestCase):
                 folder=Path(tmp)/family
                 folder.mkdir()
                 for name in ("family.json","check.py"):
-                    shutil.copyfile(driver.RULES/family/name,folder/name)
+                    shutil.copyfile(driver.family_directory(driver.RULES,family)/name,folder/name)
                 job=driver.Search(folder,"prism",29,opts,Path(tmp))
                 accepted=Path(tmp)/f"CA-W3-29-1330-PI-{tag}.json"
                 load=driver.load_rule

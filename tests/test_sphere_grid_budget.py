@@ -33,7 +33,7 @@ class SphereGridBudgetTests(unittest.TestCase):
             folder=Path(work)/driver.PI
             folder.mkdir()
             for fn in ("family.json","check.py"):
-                shutil.copyfile(driver.RULES/driver.PI/fn,folder/fn)
+                shutil.copyfile(driver.family_directory(driver.RULES,driver.PI)/fn,folder/fn)
             for degree,expected in ((51,False),(53,True),(65,True),(69,False)):
                 with self.subTest(degree=degree):
                     job=driver.Search(folder,"sphere",degree,opts,Path(work))

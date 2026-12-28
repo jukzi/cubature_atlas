@@ -28,23 +28,23 @@ Eligible literature rules retain their original author and source. For rules fou
 
 ## Generating and Reproducing Rules
 
-Each rule found by the atlas stores its replay command and seed in the JSON `reproduce` field (chaining the starting rule's command when derived from an existing rule). Primary command in `code/minimal_sym_elim.py` (see [code/README.md](../../code/README.md)):
+Each rule found by the atlas stores its replay command and seed in the JSON `reproduce` field (chaining the starting rule's command when derived from an existing rule). Primary command in `code/minimal_sym_elim.py` (see [code/README.md](../../../../code/README.md)):
 
 ```bash
 OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py <start_rule.json> --degree <D> --out <DIR> [--order efficiency|linear|size] [--seed 0] [--tries 12] [--batch 16] [--homotopy 6]
 ```
 
-where `<start_rule.json>` is a stored compatible rule, for example `rules/minimal_fully_symmetric/<domain>/`. Pyramid rules come from `code/pyramid_elim.py --group C4v --moves axis` instead; their start rules are from `rules/polyquad_wv/pyramid/` and `rules/literature/3d/diallo_worku_2026/pyramid/`. Some rules in this family are also produced directly by `code/cubature_generic.py` (with `--symmetry full`) or `code/moment_ladder.py`.
+where `<start_rule.json>` is a stored compatible rule, for example `rules/atlas/sym/PI/<domain>/`. Pyramid rules come from `code/pyramid_elim.py --group C4v --moves axis` instead; their start rules are from the archived Polyquad WV pyramid rules (see Atlas README) and `rules/literature/3d/diallo_worku_2026/pyramid/`. Some rules in this family are also produced directly by `code/cubature_generic.py` (with `--symmetry full`) or `code/moment_ladder.py`.
 
 ### File Layout and Verification
 
 Place each rule in its domain subdirectory as:
 
 ```text
-rules/minimal_fully_symmetric/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-MSYM[-a].json
+rules/atlas/sym/PI/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-MSYM[-a].json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) with `family: "minimal_fully_symmetric"`, `quality: "PI"`, and `symmetry: "full"`. Propose only the rule JSON in a pull request; CI performs the numerical check, L2 weight minimization, and interval proof (`tools/verify_rigorous.py --strict`). To check locally:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) with `family: "minimal_fully_symmetric"`, `quality: "PI"`, and `symmetry: "full"`. Propose only the rule JSON in a pull request; CI performs the numerical check, L2 weight minimization, and interval proof (`tools/verify_rigorous.py --strict`). To check locally:
 
 ```bash
 python tools/build_atlas.py --base origin/main --changed --numerical-only

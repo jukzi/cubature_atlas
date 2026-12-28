@@ -46,19 +46,19 @@ class RenderPrRulesTests(unittest.TestCase):
         self.assertFalse(rpr.in_domain("cube", [0.0, 0.0, -1.02]))
 
     def test_is_rule_path(self):
-        self.assertTrue(rpr.is_rule_path("rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-03-4-PI-MPC.json"))
-        self.assertFalse(rpr.is_rule_path("rules/minimal_pointcount_for_degree_n_PI/family.json"))
-        self.assertFalse(rpr.is_rule_path("rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-03-4-PI-MPC.proof"))
-        self.assertFalse(rpr.is_rule_path("rules/minimal_pointcount_for_degree_n_PI/unknown/CA-X-01-1-PI-MPC.json"))
+        self.assertTrue(rpr.is_rule_path("rules/atlas/asym/PI/triangle/CA-T2-03-4-PI-MPC.json"))
+        self.assertFalse(rpr.is_rule_path("rules/atlas/asym/PI/family.json"))
+        self.assertFalse(rpr.is_rule_path("rules/atlas/asym/PI/triangle/CA-T2-03-4-PI-MPC.proof"))
+        self.assertFalse(rpr.is_rule_path("rules/atlas/asym/PI/unknown/CA-X-01-1-PI-MPC.json"))
         self.assertFalse(rpr.is_rule_path("tools/render_pr_rules.py"))
 
     def test_render_rules_and_manifest(self):
         sample_paths = [
             ROOT / "rules/literature/1d/equal_weights_1874/interval/CA-C1-03-2-PI-EQW.json",
-            ROOT / "rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-03-4-PI-MPC.json",
-            ROOT / "rules/minimal_pointcount_for_degree_n_PO/square/CA-C2-08-15-PO-MPC.json",
-            ROOT / "rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-03-6-PI-MPC.json",
-            ROOT / "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-03-6-PI-MPC.json",
+            ROOT / "rules/atlas/asym/PI/triangle/CA-T2-03-4-PI-MPC.json",
+            ROOT / "rules/atlas/asym/PO/square/CA-C2-08-15-PO-MPC.json",
+            ROOT / "rules/atlas/asym/PI/tetra/CA-T3-03-6-PI-MPC.json",
+            ROOT / "rules/atlas/asym/PI/cube/CA-C3-03-6-PI-MPC.json",
         ]
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "rule-images"
