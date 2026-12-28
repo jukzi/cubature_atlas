@@ -1,3 +1,11 @@
-# franke_1971 (tag FK, role literature)
+# Franke rules
 
-Square rules from R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Math. Comp. 25 (1971) 803–813, <https://doi.org/10.1090/S0025-5718-1971-0300440-5>. Tables 2, 3, 7 and 8. Import: `python code/import_franke_1971.py`; digits as printed, symmetric points generated. The rules of Tables 5, 6, 9 and 10 are not imported (the node values are not printed there). Locked, read-only like all literature rules.
+Compact cubature formulas for symmetric planar regions, especially the square.
+
+**Requirements:** Exact polynomial integration through each stated degree. Some formulas have exterior nodes or negative weights, so positivity and containment are not universal requirements.
+
+**Useful for:** Comparisons of low-node formulas and integration of functions that can safely be evaluated at the listed nodes.
+
+## References
+
+- R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Mathematics of Computation 25(116) (1971), 803–813. [Publication](https://doi.org/10.1090/S0025-5718-1971-0300440-5).

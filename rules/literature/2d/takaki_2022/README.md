@@ -1,9 +1,11 @@
-# takaki_2022 (tag TFR, role literature)
+# Takaki–Forbes–Rolland rules
 
-PI rules on the unit disk from N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the unit disk found via
-numerical optimization. J. Comput. Appl. Math. 407 (2022) 114076, <https://doi.org/10.1016/j.cam.2021.114076>
-(open access, CC BY 4.0). Degrees 17 to 77 (odd). The files of the online supplement are in `reference_data/takaki_2022`.
+High-order positive cubature on the unit disk, including spiral and highly symmetric weighted node sets.
 
-Import: `python code/import_disk_takaki.py` replicates the stored segment of each file by its symmetry (six-fold spiral,
-fully symmetric, or reflection-symmetric spiral), as in the Matlab routine `readCubatureScheme.m` of the supplement. Nodes and weights are
-taken unchanged (15 digits as published). Locked, read-only like all literature rules.
+**Requirements:** Positive weights, nodes in the closed integration region, and polynomial exactness through the stated degree.
+
+**Useful for:** Optical pupil integration, circular apertures and efficient evaluation of smooth functions over a disk.
+
+## References
+
+- N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the unit disk found via numerical optimization. Journal of Computational and Applied Mathematics 407 (2022), 114076. [Publication](https://doi.org/10.1016/j.cam.2021.114076).

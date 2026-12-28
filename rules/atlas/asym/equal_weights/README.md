@@ -1,12 +1,7 @@
 # Equal-weight rules
 
-Every node of a rule carries the same weight, the volume of the domain divided by the number of nodes.
-Only the node positions are unknown in the search. Such rules are used for averages and for sampling.
+Each node represents the same fraction of the measure, so integration is simply the region's measure times the arithmetic mean of the function values.
 
-Equal weights are expensive. On the interval real nodes exist with N close to the degree only up to degree 9; for higher degrees N grows roughly with the square of the degree. On the triangle the rules found here need roughly two to four times as many nodes as the best rules with free weights.
+**Requirements:** Exact for every polynomial of total degree at most the stated degree. For N nodes and region measure V, every weight equals V/N. Symmetry is not required.
 
-`code/equal_weights_search.py` finds the rules:
-- interval: symmetric nodes, Levenberg-Marquardt on the even Legendre moments, random starts with a fixed seed;
-- triangle: D3 or C3 orbits, start from the lattice of the centroids of the m^2 sub-triangles, whole orbits are removed one at a time while the system stays solvable.
-
-The interval proof (`tools/verify_rigorous.py`) is the normal one with free weights; the build checks numerically that the stored weights are equal.
+**Useful for:** Unweighted sampling, averaging, spherical designs, and applications where each sample has identical importance. Equal weights usually require more nodes than freely varying weights.
