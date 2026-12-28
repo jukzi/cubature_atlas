@@ -83,6 +83,17 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         self.assertIn("moment_ladder.py", run.call_args.args[0][1])
 
+    def test_elimination_can_save_before_hard_timeout(self):
+        folder = self.family("fully_symmetric")
+        options = SimpleNamespace(tries=1, timeout=180)
+        job = search.Search(folder, "tetra", 33, options, self.root)
+        with patch.object(search.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            job.run("minimal_sym_elim.py", "start.json")
+        command = run.call_args.args[0]
+        self.assertEqual(float(command[command.index("--time-limit")+1]), 144)
+        self.assertEqual(run.call_args.kwargs["timeout"], 180)
+
     def test_mapped_ball_orbits_preserve_axis_symmetry(self):
         import ball_symmetric_search as ball
         start = [ball.Orbit("axis", [0.7], 1/6)]

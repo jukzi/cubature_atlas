@@ -231,6 +231,10 @@ class Search:
         work.mkdir()
         dest = work/"out"
         dest.mkdir()
+        # Leave time for the eliminator to save its last successful reduction
+        # before the hard subprocess deadline.
+        if script == "minimal_sym_elim.py":
+            args = (*args, "--time-limit", self.args.timeout*0.8)
         cmd = [sys.executable, str(CODE/script), *map(str, args), output, str(dest)]
         try:
             env = dict(os.environ)
@@ -536,6 +540,8 @@ class Search:
             layers = 2
             while comb(layers+2, 3) < self.start:
                 layers += 1
+            print(f"Trying {layers} angular layers ({comb(layers+2, 3)} nodes), "
+                  f"timeout {self.args.timeout}s", flush=True)
             self.run("moment_ladder.py", d, layers, "--degree", n, "--reciprocal", retag=True)
             if self.timed_out and not source and not self.best:
                 return
