@@ -30,18 +30,18 @@ Reproduces Patterson's nested positive-interior (`PI`) quadrature sequence on th
 All 9 rules are recomputed from the defining orthogonality conditions in 1500-bit ball arithmetic (`python-flint`) and rounded to double precision (nothing is tuned) using `code/patterson_rules.py`:
 
 ```bash
-python code/patterson_rules.py --out rules/patterson_1968/interval --max-nodes 511
+python code/patterson_rules.py --out rules/literature/1d/patterson_1968/interval --max-nodes 511
 ```
 
 Rules are stored as:
 
 ```text
-rules/patterson_1968/interval/CA-C1-<degree:02d>-<points>-PI-PA.json
+rules/literature/1d/patterson_1968/interval/CA-C1-<degree:02d>-<points>-PI-PA.json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`, with `reproduce` pointing to `code/patterson_rules.py`). To verify and prove:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`, with `reproduce` pointing to `code/patterson_rules.py`). To verify and prove:
 
 ```bash
 python tools/build_atlas.py --check
-python tools/verify_rigorous.py --strict --save rules/patterson_1968/interval/*.json
+python tools/verify_rigorous.py --strict --save rules/literature/1d/patterson_1968/interval/*.json
 ```

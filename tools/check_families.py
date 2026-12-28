@@ -6,13 +6,14 @@ import subprocess
 import sys
 
 import family_checks as checks
+from rule_paths import family_directories, family_directory, path_identity, rule_files
 
 
 def changed(base):
     """Treat renames as additions, even when a file moves between families."""
     command = [
         "git", "diff", "--no-renames", "--diff-filter=AM", "--name-only", "-z",
-        base, "--", ":(glob)rules/*/*/*.json",
+        base, "--", ":(glob)rules/*/*/*.json", ":(glob)rules/literature/1d/*/interval/*.json",
     ]
     names = subprocess.check_output(command, cwd=checks.ROOT).decode().split("\0")
     return [checks.ROOT / name for name in names if name]
@@ -22,7 +23,12 @@ def verify(paths):
     """Load each checker once and select it by directory, never by JSON input."""
     groups = defaultdict(list)
     for path in paths:
-        groups[path.parent.parent].append(path)
+        if path.is_relative_to(checks.ROOT):
+            family, _, _ = path_identity(path.relative_to(checks.ROOT).as_posix())
+            folder = family_directory(checks.RULES, family)
+        else:
+            folder = path.parent.parent
+        groups[folder].append(path)
     failed = 0
     for folder in sorted(groups):
         script = folder / "check.py"
@@ -37,11 +43,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", help="check additions and edits against this revision")
     args = parser.parse_args()
-    for metadata in checks.RULES.glob("*/family.json"):
-        script = metadata.with_name("check.py")
+    for _, folder in family_directories(checks.RULES):
+        script = folder / "check.py"
         if not script.is_file():
             parser.error(f"missing checker: {script}")
-    paths = changed(args.base) if args.base else checks.RULES.glob("*/*/*.json")
+    paths = changed(args.base) if args.base else rule_files(checks.RULES)
     return verify(paths)
 
 

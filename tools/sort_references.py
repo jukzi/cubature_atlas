@@ -127,9 +127,11 @@ def main():
         html = read(doc)
         html = re.sub(r'href="#r(\d+)">\[(\d+)\]', lambda m: 'href="#r%d">[%d]' % (mapping[int(m.group(1))], mapping[int(m.group(2))]), html)
         write(doc, html)
-    for fam in glob.glob(os.path.join(ROOT, "rules", "*", "family.json")):
+    from rule_paths import family_directories, rule_files
+    for _, folder in family_directories(os.path.join(ROOT, "rules")):
+        fam = str(folder / "family.json")
         write(fam, remap_list_text(read(fam), "references", mapping))
-    for rule in glob.glob(os.path.join(ROOT, "rules", "*", "*", "*.json")):
+    for rule in map(str, rule_files(os.path.join(ROOT, "rules"))):
         raw = read(rule)
         # Only the top-level individual reference; leave all numerical tokens intact.
         updated = re.sub(r'(?m)^([ 	]*"reference"[ 	]*:[ 	]*)(\d+)([ 	]*,?[ 	]*$)',

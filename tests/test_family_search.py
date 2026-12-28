@@ -27,7 +27,7 @@ class SearchTests(unittest.TestCase):
         folder = self.root/name
         folder.mkdir()
         for filename in ("family.json", "check.py"):
-            shutil.copyfile(search.RULES/name/filename, folder/filename)
+            shutil.copyfile(search.family_directory(search.RULES,name)/filename, folder/filename)
         return folder
 
     def test_empty_series_does_not_import_foreign_starts(self):
@@ -253,9 +253,10 @@ class SearchTests(unittest.TestCase):
         self.assertIn("minimal_fully_symmetric", search.DOMAINS)
 
     def test_exactly_nonliterature(self):
-        for meta in search.RULES.glob("*/family.json"):
+        for fid, folder in search.family_directories(search.RULES):
+            meta = folder / "family.json"
             expected = json.loads(meta.read_text())["role"] != "literature"
-            self.assertEqual(meta.parent.name in search.DOMAINS, expected, meta)
+            self.assertEqual(fid in search.DOMAINS, expected, meta)
             self.assertEqual(meta.with_name("search.py").exists(), expected, meta)
 
     def test_odd_sweep_and_explicit_even(self):

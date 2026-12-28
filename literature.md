@@ -17,6 +17,30 @@ Every pull request that uses, tests or finds literature adds it here, in the rig
 
 ## 1. Used in the atlas
 
+### R. Cotes: Harmonia mensurarum. Cambridge (1722). <https://catalogues.royalsociety.org/CalmView/Record.aspx?id=CLP%2F22ii%2F5&src=CalmView.Catalog>
+
+Historical reference for the closed equally spaced Newton–Cotes interval family.
+
+> No abstract available
+
+### C. F. Gauss: Methodus nova integralium valores per approximationem inveniendi (presented 1814). <https://www.si.edu/object/siris_sil_414197>
+
+Historical reference for the Gauss–Legendre interval method; the named year is the presentation year.
+
+> No abstract available
+
+### R. Lobatto: Lessen over de differentiaal- en integraalrekening. 1–2, 's Gravenhage (1851–1852). <https://encyclopediaofmath.org/wiki/Lobatto_quadrature_formula>
+
+Historical bibliographic reference for the endpoint-constrained Gauss–Lobatto interval family.
+
+> No abstract available
+
+### P. L. Chebyshev: Sur les quadratures. Journal de mathématiques pures et appliquées, 2e série, 19 (1874) 19–24. <https://www.numdam.org/item/JMPA_1874_2_19__19_0/>
+
+Historical reference for the equal-weight quadrature principle; the Atlas instances are computed numerically.
+
+> No abstract available
+
 ### V. Tchakaloff: Formules de cubature mécanique à coefficients non négatifs. Bull. Sci. Math. (2) 81 (1957) 123–134. <https://arxiv.org/abs/math/0502473>
 
 Tchakaloff's theorem: a positive rule with at most as many nodes as dim P_k exists; the idea behind the non-negative least squares start in `code/simplex_cubature.py`.
@@ -28,6 +52,12 @@ Tchakaloff's theorem: a positive rule with at most as many nodes as dim P_k exis
 The fully symmetric positive-interior degree-3 triangle rule with six nodes is included in the family `albrecht_collatz_1958`.
 
 > No abstract available
+
+### C. W. Clenshaw, A. R. Curtis: A method for numerical integration on an automatic computer. Numerische Mathematik 2 (1960) 197–205. <https://doi.org/10.1007/BF01386223>
+
+Historical reference for the Clenshaw–Curtis interval family. The Chebyshev grid is integrated using its interpolatory weights.
+
+> The method expands a sufficiently smooth integrand in Chebyshev polynomials and integrates the expansion term by term.
 
 ### S. L. Sobolev: The formulas of mechanical cubature on the surface of a sphere. Sibirsk. Mat. Zh. 3 (1962) 769–796. <https://mathnet.ru/eng/smj4866>
 
@@ -161,7 +191,7 @@ Survey of construction methods and of the theory of minimal rules; cited in the 
 
 ### D. P. Laurie: Calculation of Gauss-Kronrod quadrature rules. Math. Comp. 66(219) (1997) 1133–1145. <https://doi.org/10.1090/S0025-5718-97-00861-2>
 
-Five-term recurrence algorithm for the Jacobi–Kronrod matrix of a $(2m+1)$-point Gauss–Kronrod rule; cited in `rules/gauss_kronrod/` and implemented in `code/gauss_kronrod_rules.py` (used to cross-check the ball-arithmetic Stieltjes computation in `tests/test_gauss_kronrod.py`).
+Five-term recurrence algorithm for the Jacobi–Kronrod matrix of a $(2m+1)$-point Gauss–Kronrod rule; cited in `rules/literature/1d/gauss_kronrod_1964/` and implemented in `code/gauss_kronrod_rules.py` (used to cross-check the ball-arithmetic Stieltjes computation in `tests/test_gauss_kronrod.py`).
 
 > The Jacobi matrix of the (2n+1)-point Gauss-Kronrod quadrature rule for a given measure is calculated efficiently by a five-term recurrence relation. The algorithm uses only rational operations and is therefore also useful for obtaining the Jacobi-Kronrod matrix analytically. The nodes and weights can then be computed directly by standard software for Gaussian quadrature formulas.
 

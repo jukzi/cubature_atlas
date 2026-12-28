@@ -4,7 +4,7 @@ Domains: interval (symmetric nodes, Legendre basis) and triangle (C3 or D3 orbit
 Only the node positions are unknowns; every weight is volume / N.
 
 Usage:
-    python code/equal_weights_search.py interval --degree 9 --points 9 --out rules/equal_weights/interval
+    python code/equal_weights_search.py interval --degree 9 --points 9 --out rules/literature/1d/equal_weights_1874/interval
     python code/equal_weights_search.py triangle --degree 12 --symmetry C3 --lattice 9 --out /tmp/eqw
 
 The triangle start is the lattice of the centroids of the m^2 sub-triangles (D3 symmetric), solved with

@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from prepare_pr_rules import ROOT, canonical_rule_path, validate_copied_rule
+from rule_paths import path_identity
 
 FAMILY = "gauss_legendre"
 
@@ -19,7 +20,7 @@ FAMILY = "gauss_legendre"
 def marked_paths():
     """Find files containing the explicit JSON field without decoding every node table."""
     out = subprocess.run(
-        ["git", "grep", "-l", "-z", "-F", '"copied_from"', "--", "rules/*/*/*.json"],
+        ["git", "grep", "-l", "-z", "-F", '"copied_from"', "--", "rules/*/*/*.json", "rules/literature/1d/*/interval/*.json"],
         cwd=ROOT, capture_output=True,
     )
     if out.returncode not in (0, 1):
@@ -33,14 +34,14 @@ def partition(paths, base):
     general, copies = [], []
     for path in paths:
         path = canonical_rule_path(path)
-        if path.split("/")[1] == FAMILY:
+        if path_identity(path)[0] == FAMILY:
             continue
         if path in marked:
             target = Path(ROOT) / path
             rule = json.loads(target.read_text(encoding="utf8"))
             if "copied_from" in rule:
                 source = canonical_rule_path(rule["copied_from"])
-                if source.split("/")[1] == FAMILY:
+                if path_identity(source)[0] == FAMILY:
                     if not validate_copied_rule(str(target), base):
                         raise ValueError("unvalidated Gauss copy: " + path)
                     copies.append(path)

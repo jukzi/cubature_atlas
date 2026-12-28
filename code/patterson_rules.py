@@ -8,7 +8,7 @@ Nothing is tuned: q is the solution of the linear system above (in the Legendre 
 nodes are the zeros of q (one in each interval between neighbouring old nodes and between the old nodes and the ends), the weights are the integrals of
 the Lagrange polynomials. All steps run with 1500 bit precision; the result is rounded to double precision.
 
-Usage: python code/patterson_rules.py --out rules/patterson_1968/interval [--max-nodes 511]
+Usage: python code/patterson_rules.py --out rules/literature/1d/patterson_1968/interval [--max-nodes 511]
 """
 import argparse
 import os
@@ -175,7 +175,7 @@ def main():
             "method": "Patterson's nested extension of Gauss-Legendre rules, recomputed from the defining orthogonality conditions with 1500 bit ball arithmetic and rounded to double precision",
             "author": "T. N. L. Patterson",
             "source": "T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968) 847-856.",
-            "reproduce": {"script": "code/patterson_rules.py", "seed": None, "command": "python code/patterson_rules.py --out rules/patterson_1968/interval"},
+            "reproduce": {"script": "code/patterson_rules.py", "seed": None, "command": "python code/patterson_rules.py --out rules/literature/1d/patterson_1968/interval"},
             "status": "unproven",
             "nodes": [[float(x), float(w)] for x, w in zip(nodes, weights)],
         }

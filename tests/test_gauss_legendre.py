@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import unittest
+from pathlib import Path
 from fractions import Fraction
 
 import numpy as np
@@ -12,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import gauss_proof
+from rule_paths import domain_directory
 from build_atlas import gauss_jacobi, moment_residual
 
 DOMAINS = ("interval", "square", "triangle", "cube", "tetra", "pyramid")
@@ -46,7 +48,7 @@ class GaussLegendreTests(unittest.TestCase):
             m = (n + 1) // 2
             P, W = product_rule(dom, m)
             name = "CA-%s-%02d-%d-PI-GL" % ({'interval': 'C1', 'square': 'C2', 'triangle': 'T2'}[dom], n, len(W))
-            path = os.path.join(ROOT, "rules", "gauss_legendre", dom, name + ".json")
+            path = os.path.join(domain_directory(os.path.join(ROOT, "rules"), "gauss_legendre", dom), name + ".json")
             if not os.path.exists(path):
                 self.skipTest("rule files of the family are not stored yet")
             with open(path, encoding="utf8") as fh:

@@ -8,7 +8,7 @@ All weights are positive and all nodes lie in the closed interval (quality PI).
 Usage:
     python code/lobatto_clenshaw_curtis.py                      # both families, every degree up to 200 is covered
     python code/lobatto_clenshaw_curtis.py --family clenshaw_curtis --nodes 5
-Proof: python tools/verify_rigorous.py --strict --save rules/gauss_lobatto/interval/*.json rules/clenshaw_curtis/interval/*.json
+Proof: python tools/verify_rigorous.py --strict --save rules/literature/1d/gauss_lobatto_1852/interval/*.json rules/literature/1d/clenshaw_curtis_1960/interval/*.json
 """
 import argparse
 import math
@@ -116,10 +116,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--family", choices=sorted(TAG), help="default: both families")
     ap.add_argument("--nodes", type=int, help="one node count (default: all up to degree %d)" % MAX_DEGREE)
-    ap.add_argument("--out", help="output directory (default: rules/<family>/interval)")
+    ap.add_argument("--out", help="output directory (default: rules/literature/1d/<year-labelled-family>/interval)")
     args = ap.parse_args()
     for family in [args.family] if args.family else sorted(TAG):
-        out = args.out or os.path.join(HERE, "..", "rules", family, "interval")
+        from rule_paths import domain_directory
+        out = args.out or str(domain_directory(os.path.join(HERE, "..", "rules"), family, "interval"))
         os.makedirs(out, exist_ok=True)
         for n in [args.nodes] if args.nodes else node_counts(family):
             if n < 2 or (family == "clenshaw_curtis" and n > 2 and n % 2 == 0):

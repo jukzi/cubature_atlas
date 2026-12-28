@@ -53,7 +53,8 @@ def main():
     args = parser.parse_args()
     files = list(args.files)
     if args.all:
-        files += sorted(glob.glob(os.path.join(ROOT, "rules", "*", "*", "*.json")))
+        from rule_paths import rule_files
+        files += sorted(map(str, rule_files(os.path.join(ROOT, "rules"))))
     changed = 0
     for path in files:
         with open(path, encoding="utf8") as fh:

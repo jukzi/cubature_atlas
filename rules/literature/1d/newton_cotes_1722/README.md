@@ -9,7 +9,7 @@ Run `python tools/newton_cotes.py` with mpmath installed to generate one
 using fractions and records weights with at least 110 significant digits. The higher orders use extra digits to allow for cancellation of alternating weights. Each file stores the decimal coordinates
 and weights as JSON numbers in increasing coordinate order.
 
-Run `python tools/verify_rigorous.py --strict rules/newton_cotes/interval/*.json`
+Run `python tools/verify_rigorous.py --strict rules/literature/1d/newton_cotes_1722/interval/*.json`
 to verify the rules without writing files. The proofer checks each monomial
 moment of the rational witness by clearing denominators. For a stored pair
 (x, w) and witness (a, v), the error in the degree k Legendre term is at most

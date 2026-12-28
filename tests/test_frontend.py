@@ -1108,6 +1108,7 @@ const cases = [
   ["/cubature_atlas/rules/fully_symmetric/cube/CA-C3-29-1243-PI-SYM.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/9866147f5494dcb832a2e3290818e6aca39c4ee9/rules/fully_symmetric/cube/CA-C3-29-1243-PI-SYM.json"],
   ["/cubature_atlas/tetra/invalid_src/8/", "", "", null],
   ["/cubature_atlas/rules/foo/square/", "", "", null],
+  ["/cubature_atlas/rules/gauss_kronrod/interval/CA-C1-05-3-PI-GK.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/1d/gauss_kronrod_1964/interval/CA-C1-05-3-PI-GK.json"],
   ["/cubature_atlas/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
   ["/cubature_atlas/de/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
   ["/cubature_atlas/ru/cube/npi/8/", "", "", "/cubature_atlas/ru/?dom=cube&src=found&n=8"],
@@ -1295,13 +1296,13 @@ process.stdout.write(JSON.stringify(out));
         got = json.loads(proc.stdout)
         for dom, m in cases:
             with self.subTest(domain=dom, m=m):
-                path, = glob.glob(os.path.join(ROOT, "rules", "gauss_legendre", dom, "CA-*-%02d-%d-PI-GL.json" % (2 * m - 1, m if dom == "interval" else m * m)))
+                path, = glob.glob(os.path.join(build_atlas.domain_directory(os.path.join(ROOT, "rules"), "gauss_legendre", dom), "CA-*-%02d-%d-PI-GL.json" % (2 * m - 1, m if dom == "interval" else m * m)))
                 with open(path, encoding="utf8") as fh:
                     want = np.array(json.load(fh)["nodes"])
                 have = np.array(got[dom + str(m)])
                 order = lambda p: p[np.lexsort(np.round(p[:, :-1], 11).T)]
                 np.testing.assert_allclose(order(have), order(want), rtol=0, atol=2e-15)
-        with open(os.path.join(ROOT, "rules", "gauss_legendre", "interval", "CA-C1-201-101-PI-GL.json"), encoding="utf8") as fh:
+        with open(os.path.join(ROOT, "rules", "literature", "1d", "gauss_legendre_1814", "interval", "CA-C1-201-101-PI-GL.json"), encoding="utf8") as fh:
             np.testing.assert_allclose(got["stored"], json.load(fh)["nodes"], rtol=0, atol=1e-100)
         for key, (x, w) in got["jacobi"].items():
             a, m = map(int, key.split("|"))

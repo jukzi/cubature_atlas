@@ -12,5 +12,5 @@ The N-point Gauss–Lobatto rule contains both end points; the inner nodes are t
 
 ```text
 python code/lobatto_clenshaw_curtis.py --family gauss_lobatto         # needs python-flint
-python tools/verify_rigorous.py --strict --save rules/gauss_lobatto/interval/*.json
+python tools/verify_rigorous.py --strict --save rules/literature/1d/gauss_lobatto_1852/interval/*.json
 ```

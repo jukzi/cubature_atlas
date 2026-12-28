@@ -48,6 +48,8 @@ from atlas_symmetry import rule_symmetry_key, symmetry_display, best_symmetric_r
 import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
+from rule_paths import (INTERVAL_FOLDERS, domain_directory, domain_directories,
+                        family_directory, family_directories, rule_files)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = os.path.join(ROOT, "rules")
@@ -255,7 +257,7 @@ def stored_legendre():
     """{m: [nodes, weights]} of the stored Gauss-Legendre rules of the interval, only the nodes x >= 0 in descending
     order (the rules are symmetric).  The page builds the Gauss products of all domains from them."""
     out = {}
-    for path in glob.glob(os.path.join(RULES, "gauss_legendre", "interval", "*.json")):
+    for path in glob.glob(os.path.join(domain_directory(RULES, "gauss_legendre", "interval"), "*.json")):
         with open(path, encoding="utf8") as fh:
             # the middle node is stored as a tiny number such as 1e-187
             rows = [[0.0 if abs(x) < 1e-100 else x, w] for x, w in json.load(fh)["nodes"]]
@@ -297,7 +299,7 @@ def gauss_legendre_residual(r, path, raw):
 def load_newton_cotes():
     """Pack decimal tokens from ordinary rule files for the equidistant viewer."""
     table = {}
-    for path in sorted(glob.glob(os.path.join(RULES, "newton_cotes", "interval", "*.json"))):
+    for path in sorted(glob.glob(os.path.join(domain_directory(RULES, "newton_cotes", "interval"), "*.json"))):
         with open(path, encoding="utf8") as fh:
             data = json.load(fh, parse_float=str, parse_int=str)
         rows = data["nodes"]
@@ -339,10 +341,7 @@ def load_families():
     fams = []
     tags = {}
     roles = {}
-    for fid in sorted(os.listdir(RULES)):
-        fdir = os.path.join(RULES, fid)
-        if not os.path.isdir(fdir):
-            continue
+    for fid, fdir in family_directories(RULES):
         fp = os.path.join(fdir, "family.json")
         if not os.path.exists(fp):
             err("rules/%s: family.json missing" % fid)
@@ -415,11 +414,7 @@ def _load_and_check_rule(task, *, keep_nodes=False):
 
 
 def load_rules(fam, only=None):
-    fdir = os.path.join(RULES, fam["id"])
-    for dom in sorted(os.listdir(fdir)):
-        ddir = os.path.join(fdir, dom)
-        if not os.path.isdir(ddir):
-            continue
+    for dom, ddir in domain_directories(RULES, fam["id"]):
         if dom not in DOMAINS:
             err("%s: unknown domain directory (allowed: %s)" % (rel(ddir), ", ".join(DOMAINS)))
             continue
@@ -518,11 +513,7 @@ def load_all_rules(fams, only=None, jobs=None, require_proof=True, changed_only=
     """Load and verify all rules across families, optionally in parallel using single-threaded spawned workers."""
     tasks = []
     for fi, fam in enumerate(fams):
-        fdir = os.path.join(RULES, fam["id"])
-        for dom in sorted(os.listdir(fdir)):
-            ddir = os.path.join(fdir, dom)
-            if not os.path.isdir(ddir):
-                continue
+        for dom, ddir in domain_directories(RULES, fam["id"]):
             if dom not in DOMAINS:
                 err("%s: unknown domain directory (allowed: %s)" % (rel(ddir), ", ".join(DOMAINS)))
                 continue
@@ -727,7 +718,7 @@ def attach_interval_proofs(fams, only=None, for_site=False):
                     "python tools/verify_rigorous.py --strict --save %s" % (rel(r["_path"]), rel(pp), rel(r["_path"])))
             elif not iv["ok"] or iv["q"] != r.get("quality"):
                 err("%s: the interval proof does not prove the stored quality %s (proved: %s)" % (rel(r["_path"]), r.get("quality"), iv["q"]))
-    for pp in glob.glob(os.path.join(RULES, "*", "*", "*.proof")):
+    for pp in map(str, rule_files(RULES, ".proof")):
         if not os.path.exists(os.path.splitext(pp)[0] + ".json"):
             err("%s: proof without a rule file" % rel(pp))
 
@@ -898,11 +889,9 @@ def best_known(fams):
 def rule_url(r, lang="en"):
     """Link to the exact source JSON instead of generating a rule detail page."""
     ref = os.environ.get("GITHUB_SHA") or "main"
-    return "%s/blob/%s/rules/%s/%s/%s.json" % (
-        REPO_URL, urllib.parse.quote(ref, safe=""),
-        urllib.parse.quote(r["family"], safe=""),
-        urllib.parse.quote(r["domain"], safe=""),
-        urllib.parse.quote(r["id"], safe=""))
+    path = r.get("_path") or os.path.join(domain_directory(RULES, r["family"], r["domain"]), r["id"] + ".json")
+    return "%s/blob/%s/%s" % (REPO_URL, urllib.parse.quote(ref, safe=""),
+                            urllib.parse.quote(rel(path), safe="/"))
 
 
 LOW_DEG = 30   # rules up to this degree of all families share one chunk, higher degrees get one chunk per family
@@ -1112,7 +1101,8 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
                 entry["pts"] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
             rules.setdefault(r["domain"], []).append(entry)
         out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references") if k in f} |
-                     {"quality": f.get("quality"), "rules": rules})
+                     {"quality": f.get("quality"), "rules": rules,
+                      "folders": {d: rel(domain_directory(RULES, f["id"], d)) for d in rules}})
     pre = "" if lang == "en" else "../"
     links = {"repo": REPO_URL, "data": pre + "data/index.html",
              "zip": pre + "downloads/index.html"}
@@ -1208,8 +1198,11 @@ def render_404(fams):
         '<title>Cubature Atlas</title><style>%s</style><script>\n'
         '(function(){\n'
         'var SRC=%s;\n'
+        'var INTERVAL=%s;\n'
+        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/literature\\/1d\\/([a-z0-9_]+)\\/interval\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'if(nested&&Object.values(INTERVAL).includes(nested[1])){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/1d/"+nested[1]+"/interval/"+nested[2]+".json");return;}\n'
         'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
-        'if(old){var rev=old[1]==="fully_symmetric"?"9866147f5494dcb832a2e3290818e6aca39c4ee9":"main";location.replace("https://github.com/jukzi/cubature_atlas/blob/"+rev+"/rules/"+old[1]+"/"+old[2]+"/"+old[3]+".json");return;}\n'
+        'if(old){var rev=old[1]==="fully_symmetric"?"9866147f5494dcb832a2e3290818e6aca39c4ee9":"main";var folder=old[2]==="interval"&&INTERVAL[old[1]]?"literature/1d/"+INTERVAL[old[1]]:old[1];location.replace("https://github.com/jukzi/cubature_atlas/blob/"+rev+"/rules/"+folder+"/"+old[2]+"/"+old[3]+".json");return;}\n'
         'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
         'if(!m)return;\n'
         'var base=m[1]+(m[2]||""),dom=m[3],sc=m[4],n=m[5];\n'
@@ -1222,7 +1215,7 @@ def render_404(fams):
         '</script></head><body><h1>404 – Page not found</h1>'
         '<p><a href="%s">Cubature Atlas (EN)</a> · <a href="%sde/">Cubature Atlas (DE)</a> · <a href="%sru/">Cubature Atlas (RU)</a> · <a href="%szh/">Cubature Atlas (ZH)</a></p>'
         '</body></html>\n'
-    ) % (RULE_CSS, src_js, BASE_URL, BASE_URL, BASE_URL, BASE_URL)
+    ) % (RULE_CSS, src_js, json.dumps(INTERVAL_FOLDERS), BASE_URL, BASE_URL, BASE_URL, BASE_URL)
 
 
 def write_404(fams):
@@ -1267,8 +1260,8 @@ def write_rule_zips(fams):
         files.append((name, len(data)))
 
     def members(f, keep):
-        fj = os.path.join(RULES, f["id"], "family.json")
-        return [("rules/%s/family.json" % f["id"], fj, file_sha(fj))] + \
+        fj = os.path.join(family_directory(RULES, f["id"]), "family.json")
+        return [(rel(fj), fj, file_sha(fj))] + \
                [(rel(r["_path"]), r["_path"], rule_sha(r)) for r in f["rules"] if keep(r)]
     pack("cubature_atlas_degree_up_to_%d.zip" % LOW_DEG, [m for f in fams for m in members(f, lambda r: r["degree"] <= LOW_DEG)])
     for f in fams:

@@ -218,7 +218,7 @@ class PreparePrRulesTests(unittest.TestCase):
     def test_check_pending_cli_reports_true_until_proof_exists(self):
         import io
         from contextlib import redirect_stdout
-        rule_path = Path(ROOT) / "rules" / "equal_weights" / "interval" / "CA-C1-01-1-PI-EQW-z.json"
+        rule_path = Path(ROOT) / "rules" / "literature" / "1d" / "equal_weights_1874" / "interval" / "CA-C1-01-1-PI-EQW-z.json"
         proof_path = rule_path.with_suffix(".proof")
         rule = {
             "id": "CA-C1-01-1-PI-EQW-z",

@@ -29,8 +29,9 @@ if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
 from rule_io import _Number, content_sha, dumps_rule, smallest_first, unpack_rule
+from rule_paths import family_directory, path_identity, relocated_rule_path
 
-RULE_OR_PROOF_RE = re.compile(r"^rules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.(json|proof)$")
+RULE_OR_PROOF_RE = re.compile(r"^rules/(?:literature/1d/[A-Za-z0-9_.-]+/interval|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
 STATUS_LINE_RE = re.compile(r'^ "status": .*?(,?)$', re.M)
 AFTER_STATUS_ANCHOR_RE = re.compile(r'^( "(?:symmetry|quality)": .*,)$', re.M)
 
@@ -60,16 +61,18 @@ READ_ONLY_ROLES = ("literature", "gauss")
 
 def family_id(rule_path):
     """Directory name of the family of a rule file."""
-    parts = Path(os.path.relpath(rule_path, ROOT)).parts
-    return parts[1] if len(parts) >= 3 and parts[0] == "rules" else None
+    try:
+        return path_identity(os.path.relpath(rule_path, ROOT))[0]
+    except ValueError:
+        return None
 
 
 def family_role(rule_path):
     """Return the role of the rule's family from rules/<family>/family.json."""
-    rel_parts = Path(os.path.relpath(rule_path, ROOT)).parts
-    if len(rel_parts) < 3 or rel_parts[0] != "rules":
+    family = family_id(rule_path)
+    if family is None:
         return None
-    fam_path = os.path.join(ROOT, "rules", rel_parts[1], "family.json")
+    fam_path = family_directory(Path(ROOT)/"rules", family) / "family.json"
     if not os.path.exists(fam_path):
         return None
     with open(fam_path, encoding="utf8") as fh:
@@ -129,6 +132,7 @@ def canonical_rule_path(path):
         raise ValueError("copied_from must be a canonical rule JSON path")
     if not parts[-1].startswith("CA-"):
         raise ValueError("copied_from must name a rule, not family metadata")
+    path_identity(path)
     return path
 
 
@@ -140,10 +144,15 @@ def base_file(base, path):
         ["git", "rev-parse", "--verify", "--end-of-options", base + "^{commit}"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout.strip()
-    return subprocess.run(
-        ["git", "show", commit + ":" + path],
-        cwd=ROOT, capture_output=True, encoding="utf8", check=True,
-    ).stdout
+    command = ["git", "show", commit + ":" + path]
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, encoding="utf8")
+    if result.returncode:
+        relocated = relocated_rule_path(path)
+        if relocated != path:
+            result = subprocess.run(["git", "show", commit + ":" + relocated], cwd=ROOT,
+                                    capture_output=True, encoding="utf8")
+    result.check_returncode()
+    return result.stdout
 
 
 def exact_rule_core(raw):
@@ -180,7 +189,7 @@ def validate_copied_rule(rule_path, base):
     source_raw = base_file(base, source_path)
     source = json.loads(source_raw)
     proof = json.loads(base_file(base, source_path[:-5] + ".proof"))
-    if source["id"] + ".json" != source_path.rsplit("/", 1)[-1] or source["family"] != source_path.split("/")[1]:
+    if source["id"] + ".json" != source_path.rsplit("/", 1)[-1] or source["family"] != path_identity(source_path)[0]:
         raise ValueError("copy source metadata does not match its path")
     if target["family"] == source["family"]:
         raise ValueError("a copy must belong to a different family")
@@ -456,7 +465,7 @@ def main():
     # Prove the target's actual stored numbers anew, never reuse the source sidecar.
     gauss_files = [f for f in files if family_id(f) == "gauss_legendre"]
     gauss_copies = [f for f in files if f in copies and f not in gauss_files and
-                    json.loads(Path(f).read_text(encoding="utf8"))["copied_from"].split("/")[1] == "gauss_legendre"]
+                    path_identity(json.loads(Path(f).read_text(encoding="utf8"))["copied_from"])[0] == "gauss_legendre"]
     general_files = [f for f in files if f not in gauss_files and f not in gauss_copies]
     if gauss_files:
         rc = run_step([sys.executable, os.path.join(TOOLS, "verify_gauss_rules.py"), "--strict", "--jobs", str(args.jobs)] + gauss_files)

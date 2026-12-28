@@ -52,7 +52,7 @@ The family includes 16 rules on `interval` covering $m \in \{1, 2, 3, 4, 5, 6, 7
 All rules are generated deterministically from the defining orthogonality conditions in 1000-bit ball arithmetic (`python-flint`) and rounded to IEEE 754 double precision:
 
 ```bash
-python code/gauss_kronrod_rules.py --out rules/gauss_kronrod/interval
+python code/gauss_kronrod_rules.py --out rules/literature/1d/gauss_kronrod_1964/interval
 ```
 
 Custom base orders $m$ can be generated with `--orders`, e.g. `--orders 7,10,15,20,25,30`. The unit tests in `tests/test_gauss_kronrod.py` independently cross-check every rule against Laurie's (1997) Jacobi–Kronrod recurrence and verify embedded Gauss–Legendre nodes, interlacing, exact degree $d$, and non-exactness at degree $d + 1$.

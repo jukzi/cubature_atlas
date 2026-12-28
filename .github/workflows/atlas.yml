@@ -41,7 +41,7 @@ jobs:
         if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
         id: rules
         run: |
-          paths=$(git diff --name-only --no-renames --diff-filter=AM HEAD^1 HEAD -- ':(glob)rules/*/*/*.json')
+          paths=$(git diff --name-only --no-renames --diff-filter=AM HEAD^1 HEAD -- ':(glob)rules/*/*/*.json' ':(glob)rules/literature/1d/*/interval/*.json')
           if [ -n "$paths" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi

@@ -25,8 +25,8 @@ class FamilyTests(unittest.TestCase):
                 self.assertTrue(program["check"].__doc__)
 
     def test_one_stored_rule_per_populated_family(self):
-        for folder in checks.RULES.iterdir():
-            paths = list(folder.glob("*/*.json"))
+        for family, folder in checks.atlas.family_directories(checks.RULES):
+            paths = list(checks.family_rule_files(checks.RULES, family))
             if not paths:
                 continue
             with self.subTest(family=folder.name):
@@ -35,11 +35,11 @@ class FamilyTests(unittest.TestCase):
                 checks.check_file(folder, smallest, program["check"])
 
     def test_dispatch_invokes_the_folder_program(self):
-        path = checks.RULES / "equal_weights" / "interval" / "CA-C1-03-2-PI-EQW.json"
+        path = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
         with patch.object(check_families.runpy, "run_path", return_value={"check": self.fail}) as load:
             with self.assertRaises(AssertionError):
                 check_families.verify([path])
-            load.assert_called_once_with(str(path.parents[1] / "check.py"))
+            load.assert_called_once_with(str(checks.RULES / "equal_weights" / "check.py"))
 
     def test_dispatch_fails_closed_for_missing_program(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -53,7 +53,7 @@ class FamilyTests(unittest.TestCase):
             program["check"](dict(_q="PO", domain="square", degree=1, points=2))
 
     def test_changed_rules_only(self):
-        name = "rules/equal_weights/interval/CA-C1-03-2-PI-EQW.json"
+        name = "rules/literature/1d/equal_weights_1874/interval/CA-C1-03-2-PI-EQW.json"
         with patch.object(subprocess, "check_output", return_value=(name + "\0").encode()) as git:
             self.assertEqual(check_families.changed("HEAD^1"), [ROOT / name])
             self.assertIn("--no-renames", git.call_args.args[0])
@@ -61,7 +61,7 @@ class FamilyTests(unittest.TestCase):
 
     def test_cli_accepts_proposal_and_rejects_bad_weights(self):
         folder = checks.RULES / "equal_weights"
-        original = folder / "interval" / "CA-C1-03-2-PI-EQW.json"
+        original = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
         data = json.loads(original.read_text())
         data.pop("symmetry", None)
         data["status"] = "proposed"
@@ -77,9 +77,9 @@ class FamilyTests(unittest.TestCase):
             self.assertIn("equal weights", result.stderr)
 
     def test_family_is_selected_by_directory(self):
-        candidate = checks.RULES / "equal_weights" / "interval" / "CA-C1-03-2-PI-EQW.json"
+        candidate = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
         with self.assertRaisesRegex(ValueError, "wrong family"):
-            checks.check_file(checks.RULES / "gauss_lobatto", candidate, self.fail)
+            checks.check_file(checks.family_directory(checks.RULES, "gauss_lobatto"), candidate, self.fail)
 
     def test_false_symmetry_label_is_not_enough(self):
         rule = dict(domain="square", nodes=[[0.5, 0.0]], weights=[4.0], symmetry="full")
@@ -117,7 +117,7 @@ class FamilyTests(unittest.TestCase):
     def test_literature_and_interval_constraints(self):
         with self.assertRaisesRegex(ValueError, "source"):
             checks.literature(dict(origin="literature"))
-        folder = checks.RULES / "gauss_lobatto"
+        folder = checks.family_directory(checks.RULES, "gauss_lobatto")
         check = runpy.run_path(str(folder / "check.py"))["check"]
         rule = dict(domain="interval", nodes=[[-0.5], [0.5]], weights=[1, 1], degree=1)
         with self.assertRaisesRegex(ValueError, "grid"):
@@ -127,7 +127,7 @@ class DuplicateTests(unittest.TestCase):
     def test_exact_linear_rule_with_signed_zero_duplicates_fails_cli(self):
         """Two copies of the midpoint integrate linears but count as one node."""
         folder = checks.RULES / "equal_weights"
-        source = folder / "interval" / "CA-C1-03-2-PI-EQW.json"
+        source = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
         rule = json.loads(source.read_text())
         rule.update(id="CA-C1-01-2-PI-EQW", degree=1, nodes=[[0., 1.], [-0., 1.]])
         with tempfile.TemporaryDirectory() as directory:

@@ -508,12 +508,13 @@ def render_rule(rule, out_dir, rule_filename=None):
 
 def is_rule_path(rel_path):
     """Return True for paths of the form rules/<family>/<domain>/<id>.json."""
+    from rule_paths import path_identity
     p = PurePosixPath(rel_path)
-    if len(p.parts) != 4:
+    try:
+        _, domain, _ = path_identity(p)
+    except ValueError:
         return False
-    if p.parts[0] != "rules":
-        return False
-    if p.parts[2] not in DOMAIN_ORDER:
+    if domain not in DOMAIN_ORDER:
         return False
     if p.suffix != ".json" or p.name == "family.json":
         return False

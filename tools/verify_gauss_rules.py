@@ -22,13 +22,14 @@ from gauss_proof import gauss_product_proof
 from prepare_pr_rules import (READ_ONLY_ROLES, canonical_rule_path, family_role,
                               validate_copied_rule)
 from rule_io import content_sha, unpack_rule
+from rule_paths import family_rule_files, path_identity
 from verify_rigorous import ROOT, save_proof, verdict
 
 FAMILY = "gauss_legendre"
 
 
 def family_files():
-    return sorted(glob.glob(os.path.join(ROOT, "rules", FAMILY, "*", "*.json")))
+    return sorted(map(str, family_rule_files(os.path.join(ROOT, "rules"), FAMILY)))
 
 
 def check_rule(path, exact_copies_base=None):
@@ -36,13 +37,13 @@ def check_rule(path, exact_copies_base=None):
         raw = fh.read().decode("utf8")
     r = unpack_rule(json.loads(raw, parse_float=Fraction))
     rel = canonical_rule_path(os.path.relpath(path, ROOT).replace(os.sep, "/"))
-    if r.get("family") != rel.split("/")[1] or r.get("id") + ".json" != rel.rsplit("/", 1)[-1]:
+    if r.get("family") != path_identity(rel)[0] or r.get("id") + ".json" != rel.rsplit("/", 1)[-1]:
         raise ValueError("%s: metadata does not match rule path" % path)
     if exact_copies_base is not None:
         # This mode is exclusively for explicit, independently revalidated
         # exact copies from the immutable base's Gauss product family.
         if (r.get("family") == FAMILY or not validate_copied_rule(path, exact_copies_base)
-                or canonical_rule_path(r["copied_from"]).split("/")[1] != FAMILY):
+                or path_identity(canonical_rule_path(r["copied_from"]))[0] != FAMILY):
             raise ValueError("%s: not a validated exact copy of a %s rule" % (path, FAMILY))
     elif r.get("family") != FAMILY:
         raise ValueError("%s: not a rule of the family %s" % (path, FAMILY))

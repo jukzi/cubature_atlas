@@ -39,7 +39,9 @@ import subprocess
 import sys
 import threading
 
-RULE_FILE = re.compile(r"^rules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.(json|proof)$")
+from rule_paths import family_directories, path_identity
+
+RULE_FILE = re.compile(r"^rules/(?:literature/1d/[A-Za-z0-9_.-]+/interval|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
 REQUIRED_CHECKS = ["build", "check", "proofs"]
 OK_CONCLUSIONS = {"success", "skipped", "neutral"}
 OPT_OUT_LABEL = "no-auto-merge"
@@ -184,8 +186,8 @@ def file_problems(files, repo=None):
     Without repo, modified rule files are not compared with main and count as problems."""
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
-    literature = {p.parent.name for p in (root / "rules").glob("*/family.json")
-                  if json.loads(p.read_text(encoding="utf8")).get("role") in ("literature", "gauss")}
+    literature = {family for family, folder in family_directories(root / "rules")
+                  if json.loads((folder/"family.json").read_text(encoding="utf8")).get("role") in ("literature", "gauss")}
     problems = []
     new_rules = set()
     modified_rules = {}
@@ -197,8 +199,14 @@ def file_problems(files, repo=None):
         for name in names:
             if not RULE_FILE.match(name):
                 problems.append("not a rule file: " + name)
-            elif name.split("/")[1] in literature:
-                problems.append("literature family requires manual review: " + name)
+            else:
+                try:
+                    family, _, _ = path_identity(name)
+                except ValueError:
+                    problems.append("not a rule file: " + name)
+                    continue
+                if family in literature:
+                    problems.append("literature family requires manual review: " + name)
         if f["status"] != "removed":
             present.add(f["filename"])
             if f["filename"].endswith(".json"):

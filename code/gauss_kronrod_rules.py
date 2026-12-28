@@ -14,8 +14,8 @@ Legendre moment system. Laurie's (1997) five-term recurrence for the symmetric t
 is also provided for independent verification.
 
 Usage:
-    python code/gauss_kronrod_rules.py --out rules/gauss_kronrod/interval
-    python code/gauss_kronrod_rules.py --out rules/gauss_kronrod/interval --orders 1,2,3,7,10,15,20,25,30
+    python code/gauss_kronrod_rules.py --out rules/literature/1d/gauss_kronrod_1964/interval
+    python code/gauss_kronrod_rules.py --out rules/literature/1d/gauss_kronrod_1964/interval --orders 1,2,3,7,10,15,20,25,30
 """
 import argparse
 import os
@@ -274,7 +274,7 @@ def build_rule_dict(m, nodes, weights, orders_arg=None):
     """Build the Atlas rule dictionary for K_{2m+1}."""
     n = 2 * m + 1
     degree = exact_degree(m)
-    cmd = "python code/gauss_kronrod_rules.py --out rules/gauss_kronrod/interval"
+    cmd = "python code/gauss_kronrod_rules.py --out rules/literature/1d/gauss_kronrod_1964/interval"
     if orders_arg:
         cmd += " --orders %s" % orders_arg
     rule = {

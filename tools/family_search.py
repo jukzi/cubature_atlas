@@ -22,6 +22,7 @@ from scipy.spatial import cKDTree
 import build_atlas as atlas
 import family_checks
 from rule_io import load_rule, write_rule
+from rule_paths import family_directory, family_directories, INTERVAL_IDS
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "rules"
@@ -1335,7 +1336,8 @@ def main(folder, argv=None):
     """Visit selected domains in increasing degree order; continue by default."""
     parser = argparse.ArgumentParser(description=__doc__,
         epilog="Without --degree or --max-degree, search odd degrees continuously until interrupted.")
-    parser.add_argument("--domain", "--gebiet", choices=ALL if folder is None else DOMAINS[folder.name],
+    family_id = None if folder is None else INTERVAL_IDS.get(folder.name, folder.name)
+    parser.add_argument("--domain", "--gebiet", choices=ALL if folder is None else DOMAINS[family_id],
                         type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)
@@ -1352,13 +1354,14 @@ def main(folder, argv=None):
         parser.error("seed must be in [0, 2**32)")
     even = options.degree is not None and options.degree % 2 == 0
     if folder is None:
-        folders = [meta.parent for meta in RULES.glob("*/family.json")
-                   if json.loads(meta.read_text(encoding="utf-8"))["role"] != "literature"]
+        folders = [directory for fid, directory in family_directories(RULES)
+                   if fid in DOMAINS and DOMAINS[fid] and
+                   json.loads((directory/"family.json").read_text(encoding="utf-8"))["role"] != "literature"]
     else:
-        if not DOMAINS[folder.name]:
+        if not DOMAINS[family_id]:
             print("Search is disabled for this family; existing rules are retained.")
             return 0
-        if even and folder.name in FIXED:
+        if even and family_id in FIXED:
             parser.error("these canonical grids have odd exact degree")
         folders = [folder]
 

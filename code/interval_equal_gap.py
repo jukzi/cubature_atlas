@@ -199,7 +199,7 @@ def main():
     if min(check)<a.min_gap*.99 or max(abs(r))>=1e-14:
         raise RuntimeError("invalid fit")
     record=rule_dict("interval",a.degree,x[:,None],
-        "python code/interval_equal_gap.py --degree %d --seed %d --steps %d --min-gap %.12g --max-factor %.12g --out rules/equal_weights/interval"%(a.degree,a.seed,a.steps,a.min_gap,a.max_factor),a.seed,
+        "python code/interval_equal_gap.py --degree %d --seed %d --steps %d --min-gap %.12g --max-factor %.12g --out rules/literature/1d/equal_weights_1874/interval"%(a.degree,a.seed,a.steps,a.min_gap,a.max_factor),a.seed,
         "Reflection-symmetric equal weights, analytic even Legendre moments, ordered positive normalized gaps with a fixed minimum separation; row-scaled damped Newton and actual lower-count trials.")
     record.update(author="OpenAI (AI-assisted)",status="proposed",symmetry="full",residual_reported=float(max(abs(r))))
     record["reproduce"]["script"]="code/interval_equal_gap.py"

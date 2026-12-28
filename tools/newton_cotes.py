@@ -57,7 +57,8 @@ def records(intervals=None):
 
 
 if __name__ == "__main__":
-    folder = Path(__file__).resolve().parents[1] / "rules/newton_cotes/interval"
+    from rule_paths import domain_directory
+    folder = domain_directory(Path(__file__).resolve().parents[1] / "rules", "newton_cotes", "interval")
     folder.mkdir(parents=True, exist_ok=True)
     for record in records():
         write_rule(folder / (record["id"] + ".json"), record)

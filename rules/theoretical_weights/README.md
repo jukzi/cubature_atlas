@@ -35,7 +35,7 @@ The sum in the denominator runs over the nodes of the rule itself, which removes
 ## Reproduce
 
 ```text
-python code/theoretical_weights.py --domain interval --degrees 1-31 --out rules/theoretical_weights/interval
+python code/theoretical_weights.py --domain interval --degrees 1-31 --out rules/literature/1d/theoretical_weights_2026/interval
 python code/theoretical_weights.py --domain triangle --degrees 2-14 --out rules/theoretical_weights/triangle
 ```
 
@@ -48,7 +48,7 @@ Interval: symmetric nodes ±cos θ_j in the angles θ_j, Levenberg–Marquardt f
 ```text
 python code/theoretical_weights_sym.py --domain square --degrees 250 --out rules/theoretical_weights/square
 python code/theoretical_weights_sym.py --domain triangle --degrees 100 --out rules/theoretical_weights/triangle
-python code/theoretical_weights_sym.py --domain interval --degrees 500 --out rules/theoretical_weights/interval
+python code/theoretical_weights_sym.py --domain interval --degrees 500 --out rules/literature/1d/theoretical_weights_2026/interval
 ```
 
 Timings on one CPU: square 100 in 15 s, square 250 in about 20 min (several GB of memory); triangle 50 in 1 min, triangle 100 in a few minutes. The interval proof of square 250 takes 340 s, of triangle 100 about 25 min.

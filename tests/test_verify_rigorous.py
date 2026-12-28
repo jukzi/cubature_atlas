@@ -829,7 +829,7 @@ class NegativeWeightQuality(unittest.TestCase):
         )
 
     def test_newton_cotes_ni_rule_sets_neg_and_passes_verdict(self):
-        nc_path = os.path.join(vr.ROOT, "rules", "newton_cotes", "interval", "CA-C1-09-9-NI-NC.json")
+        nc_path = os.path.join(vr.ROOT, "rules", "literature", "1d", "newton_cotes_1722", "interval", "CA-C1-09-9-NI-NC.json")
         res = vr.check_rule(nc_path)
         ok1, ok2 = vr.verdict(res)
         self.assertTrue(ok1)

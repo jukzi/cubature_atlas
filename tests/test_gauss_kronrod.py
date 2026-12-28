@@ -60,7 +60,7 @@ class GaussKronrodTests(unittest.TestCase):
             self.assertEqual(tuple(gk.DEFAULT_ORDERS), DEFAULT_ORDERS)
 
     def test_family_metadata_and_rule_files_present(self):
-        fam_path = os.path.join(ROOT, "rules", "gauss_kronrod", "family.json")
+        fam_path = os.path.join(ROOT, "rules", "literature", "1d", "gauss_kronrod_1964", "family.json")
         with open(fam_path, encoding="utf8") as fh:
             fam = json.load(fh)
         self.assertEqual(fam["id"], "gauss_kronrod")
@@ -73,7 +73,7 @@ class GaussKronrodTests(unittest.TestCase):
         self.assertIn("de", fam["description"])
         self.assertTrue(fam["references"])
 
-        rule_dir = os.path.join(ROOT, "rules", "gauss_kronrod", "interval")
+        rule_dir = os.path.join(ROOT, "rules", "literature", "1d", "gauss_kronrod_1964", "interval")
         found = sorted(fn for fn in os.listdir(rule_dir) if fn.endswith(".json"))
         expected = sorted(
             "CA-C1-%02d-%d-PI-GK.json" % (expected_degree(m), 2 * m + 1)
@@ -84,7 +84,7 @@ class GaussKronrodTests(unittest.TestCase):
         self.assertEqual(sorted(set(found) - optional), expected)
 
     def test_stored_rules_properties_and_exact_degree(self):
-        rule_dir = os.path.join(ROOT, "rules", "gauss_kronrod", "interval")
+        rule_dir = os.path.join(ROOT, "rules", "literature", "1d", "gauss_kronrod_1964", "interval")
         for m in DEFAULT_ORDERS + SAMPLE_ORDERS:
             deg = expected_degree(m)
             n = 2 * m + 1
@@ -137,8 +137,8 @@ class GaussKronrodTests(unittest.TestCase):
     def test_k3_and_k7_match_patterson(self):
         # K_3 (m=1) and K_7 (m=3) match the 3- and 7-point Patterson rules.
         for deg, n in ((5, 3), (11, 7)):
-            gk_path = os.path.join(ROOT, "rules", "gauss_kronrod", "interval", "CA-C1-%02d-%d-PI-GK.json" % (deg, n))
-            pa_path = os.path.join(ROOT, "rules", "patterson_1968", "interval", "CA-C1-%02d-%d-PI-PA.json" % (deg, n))
+            gk_path = os.path.join(ROOT, "rules", "literature", "1d", "gauss_kronrod_1964", "interval", "CA-C1-%02d-%d-PI-GK.json" % (deg, n))
+            pa_path = os.path.join(ROOT, "rules", "literature", "1d", "patterson_1968", "interval", "CA-C1-%02d-%d-PI-PA.json" % (deg, n))
             with open(gk_path, encoding="utf8") as fh:
                 r_gk = unpack_rule(json.load(fh))
             with open(pa_path, encoding="utf8") as fh:

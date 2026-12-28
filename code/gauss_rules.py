@@ -151,7 +151,8 @@ def main():
         ap.error("give --domain or --all")
     for dom in doms:
         orders = parse_orders(args.orders) if args.orders else range(1, MAX_M[dom] + 1)
-        out = args.out or os.path.join(HERE, "..", "rules", "gauss_legendre", dom)
+        from rule_paths import domain_directory
+        out = args.out or str(domain_directory(os.path.join(HERE, "..", "rules"), "gauss_legendre", dom))
         os.makedirs(out, exist_ok=True)
         for m in orders:
             if dom == "interval" and m > MAX_M["interval"]:

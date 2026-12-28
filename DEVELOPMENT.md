@@ -277,7 +277,7 @@ checker can verify its tag, domain, degree, quality and point count.
 
 ```sh
 python rules/equal_weights/check.py
-python rules/equal_weights/check.py rules/equal_weights/interval/CA-C1-03-2-PI-EQW.json
+python rules/equal_weights/check.py rules/literature/1d/equal_weights_1874/interval/CA-C1-03-2-PI-EQW.json
 python tools/check_families.py --base origin/main
 python tools/check_families.py
 ```

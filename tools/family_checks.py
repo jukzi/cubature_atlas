@@ -14,6 +14,7 @@ import numpy as np
 
 import boundary_check
 import build_atlas as atlas
+from rule_paths import domain_directory, family_directory, family_rule_files
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "rules"
@@ -125,13 +126,14 @@ def check_file(folder, path, check):
     folder = Path(folder).resolve()
     path = Path(path).resolve()
     meta = json.loads((folder / "family.json").read_text(encoding="utf8"))
-    require(meta["id"] == folder.name, "family id disagrees with folder")
+    family = meta["id"]
+    require(folder.name == family or folder == family_directory(RULES, family).resolve(), "family id disagrees with folder")
     match = atlas.ID_RE.fullmatch(path.stem)
     require(path.suffix == ".json" and match, "expected CA-<domain>-<degree>-<count>-<quality>-<tag>.json")
     domain = next(key for key, code in atlas.SYM.items() if code == match[1])
     if path.is_relative_to(RULES):
-        require(path.parent == folder / domain, "wrong family or domain directory")
-    task = (folder.name, meta["tag"], meta.get("quality"), domain, path.name, str(path), True, False)
+        require(path.parent == domain_directory(RULES, family, domain).resolve(), "wrong family or domain directory")
+    task = (family, meta["tag"], meta.get("quality"), domain, path.name, str(path), True, False)
     rule, errors = atlas._load_and_check_rule(task, keep_nodes=True)
     require(not errors, "\n".join(errors))
     require(rule.get("dimension") == atlas.DIM[domain], "wrong dimension")
@@ -165,7 +167,8 @@ def main(script, check):
     parser = argparse.ArgumentParser(description=check.__doc__)
     parser.add_argument("files", nargs="*", type=Path)
     args = parser.parse_args()
-    paths = args.files or sorted(folder.glob("*/*.json"))
+    family = json.loads((folder / "family.json").read_text(encoding="utf8"))["id"]
+    paths = args.files or (list(family_rule_files(RULES, family)) if folder.is_relative_to(RULES) else sorted(folder.glob("*/*.json")))
     return run(folder, paths, check)
 
 
@@ -193,7 +196,7 @@ def patterson_parent(x):
     from rule_io import load_rule
 
     size = len(x) // 2
-    directory = RULES / "patterson_1968" / "interval"
+    directory = domain_directory(RULES, "patterson_1968", "interval")
     parents = list(directory.glob(f"CA-C1-*-{size}-PI-PA.json"))
     require(len(parents) == 1, "missing or ambiguous Patterson parent")
     grid(x[1::2], np.sort(np.asarray(load_rule(parents[0])["nodes"])[:, 0]))
@@ -203,7 +206,7 @@ def beats_pi(rule):
     """An exterior search rule must save points over every PI rule at this degree."""
     degree = rule["degree"]
     domain = rule["domain"]
-    for path in RULES.glob(f"*/{domain}/CA-*-{degree:02}-*-PI-*.json"):
+    for path in (p for family, _ in atlas.family_directories(RULES) for p in domain_directory(RULES, family, domain).glob(f"CA-*-{degree:02}-*-PI-*.json")):
         match = atlas.ID_RE.fullmatch(path.stem)
         if match and int(match[3]) <= rule["points"]:
             raise ValueError(f"no point saving over {path.stem}")

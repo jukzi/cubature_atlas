@@ -18,9 +18,11 @@ import subprocess
 import sys
 import tempfile
 
+from rule_paths import path_identity
+
 
 RULE = re.compile(
-    r"^rules/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/"
+    r"^rules/(?:literature/1d/[A-Za-z0-9_.-]+/interval|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/"
     r"(CA-(?:C1|T2|C2|T3|C3|P3|S2|B3|W3|B2|C4|T4)-\d{2,}-\d+-(?:PI|PO|NI|NO)-[A-Za-z0-9]+(?:-[a-z])?)\.json$"
 )
 
@@ -192,7 +194,8 @@ def snapshot(root, path):
         rule = json.loads(content)
         if not isinstance(rule, dict):
             raise ValueError("not a JSON object")
-        family, domain, ident = match.groups()
+        family, domain, filename = path_identity(path)
+        ident = PurePosixPath(filename).stem
         if family == "fully_symmetric":
             print(f"Skipping {path}: retired family; use minimal_fully_symmetric (file retained).")
             return None
@@ -220,7 +223,11 @@ def rule_key(path):
     match = RULE.fullmatch(path)
     if not match:
         return None
-    family, domain, ident = match.groups()
+    try:
+        family, domain, filename = path_identity(path)
+    except ValueError:
+        return None
+    ident = PurePosixPath(filename).stem
     _, _, degree, points, quality, *_ = ident.split("-")
     return family, domain, int(degree), int(points), quality
 
@@ -465,9 +472,9 @@ def execute(args):
         batches = [selected]
         if args.by_domain:
             batches = []
-            domains = sorted({item.path.split("/")[2] for item in selected})
+            domains = sorted({rule_key(item.path)[1] for item in selected})
             for domain in domains:
-                group = [item for item in selected if item.path.split("/")[2] == domain]
+                group = [item for item in selected if rule_key(item.path)[1] == domain]
                 group.sort(key=lambda item: (item.mtime_ns, item.path))
                 for start in range(0, len(group), 10):
                     batches.append(group[start:start+10])

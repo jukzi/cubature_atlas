@@ -12,5 +12,5 @@ The N nodes are cos(πk / (N − 1)), k = 0 … N − 1; the weights integrate t
 
 ```text
 python code/lobatto_clenshaw_curtis.py --family clenshaw_curtis         # needs python-flint
-python tools/verify_rigorous.py --strict --save rules/clenshaw_curtis/interval/*.json
+python tools/verify_rigorous.py --strict --save rules/literature/1d/clenshaw_curtis_1960/interval/*.json
 ```

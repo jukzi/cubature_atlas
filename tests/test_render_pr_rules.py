@@ -54,7 +54,7 @@ class RenderPrRulesTests(unittest.TestCase):
 
     def test_render_rules_and_manifest(self):
         sample_paths = [
-            ROOT / "rules/equal_weights/interval/CA-C1-03-2-PI-EQW.json",
+            ROOT / "rules/literature/1d/equal_weights_1874/interval/CA-C1-03-2-PI-EQW.json",
             ROOT / "rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-03-4-PI-MPC.json",
             ROOT / "rules/minimal_pointcount_for_degree_n_PO/square/CA-C2-08-15-PO-MPC.json",
             ROOT / "rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-03-6-PI-MPC.json",

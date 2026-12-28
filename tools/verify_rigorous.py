@@ -3906,7 +3906,8 @@ def save_proof(res):
 
 
 def all_rule_files():
-    return sorted(glob.glob(os.path.join(ROOT, "rules", "*", "*", "*.json")))
+    from rule_paths import rule_files
+    return sorted(map(str, rule_files(os.path.join(ROOT, "rules"))))
 
 
 def missing_files():
