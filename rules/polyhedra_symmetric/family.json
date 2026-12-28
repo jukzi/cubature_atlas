@@ -1,0 +1,19 @@
+{
+  "id": "polyhedra_symmetric",
+  "tag": "PHS",
+  "role": "literature",
+  "name": {
+    "en": "Symmetric polyhedral rules (sphere, literature)",
+    "de": "Symmetrische Polyederregeln (Sphäre, Literatur)"
+  },
+  "short": {
+    "en": "Polyhedra sym.",
+    "de": "Polyeder sym."
+  },
+  "description": {
+    "en": "Published cubature formulas on the unit sphere derived from polyhedral nodes, including regular solids, compounds and projected grids. The weighted point set must admit an orientation-reversing orthogonal symmetry (a reflection, inversion or rotoreflection), in any orientation: this includes the full tetrahedral, octahedral and icosahedral groups Td, Oh and Ih. The atlas's separate symmetry field uses the signed coordinate permutations and is not changed by this test. Only verified polynomial degrees are recorded; weights sum to 4π, whether all positive or not. Each degree is represented by the smallest verified published rule found in this family, preferring positive weights at equal counts. Published nodes and weights are not optimized or moved; precise provenance and its individual reference number are stated in each rule.",
+    "de": "Veröffentlichte Kubaturformeln auf der Einheitssphäre mit Knoten aus Polyedern, einschließlich regulärer Körper, zusammengesetzter Polyeder und projizierter Gitter. Die gewichtete Punktmenge muss eine orientierungsumkehrende orthogonale Symmetrie (Spiegelung, Inversion oder Drehspiegelung) in beliebiger Orientierung besitzen: Dazu gehören die vollen Tetraeder-, Oktaeder- und Ikosaedergruppen Td, Oh und Ih. Das separate Symmetriefeld des Atlas verwendet vorzeichenbehaftete Koordinatenpermutationen und bleibt von dieser Prüfung unverändert. Nur überprüfte Polynomgrade werden angegeben; die Gewichte summieren sich auf 4π, unabhängig von ihren Vorzeichen. Pro Grad wird die kleinste in dieser Familie gefundene und überprüfte veröffentlichte Regel gewählt, bei gleicher Knotenzahl werden positive Gewichte bevorzugt. Veröffentlichte Knoten und Gewichte werden nicht optimiert oder verschoben; die genaue Herkunft und individuelle Referenznummer stehen in jeder Regel."
+  },
+  "references": [63, 64, 65, 66],
+  "author": "Polyhedral literature"
+}

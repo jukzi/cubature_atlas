@@ -14,6 +14,419 @@ import build_atlas
 
 
 class FrontendTests(unittest.TestCase):
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_disk_construction_lambert_documentation(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), crypto=require('crypto');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+function element(tag){
+  return {tag,children:[],dataset:{},textContent:'',innerHTML:'',
+    append(...children){for(const c of children){c.parentNode=this;this.children.push(c);}},
+    replaceChildren(){this.children=[];},
+    querySelectorAll(tag){return this.children.filter(c=>c.tag===tag);},
+    remove(){this.parentNode.children=this.parentNode.children.filter(c=>c!==this);}};
+}
+const els={};
+for(const id of ['ideas-cards','ideas-title','ideas-intro','ideas-toc'])els['#'+id]=element('div');
+const $=id=>els[id],document={createElement:element};
+let LANG='en',T,ideasRendered=null,ID_FIG=[],workspace='ideas';
+const st={dom:'disk'},DOM={disk:{lab:{en:'Disk',de:'Kreisscheibe',ru:'Круг',zh:'圆盘'}}};
+const t=k=>T[k],idRun=()=>{throw new Error('unexpected figure')};
+const idFigInterval=()=>{},idFigTriOctant=()=>{},idFigTriTurn=()=>{},idFigTriRemove=()=>{},idFigTriFills=()=>{},idFigSqRemove=()=>{};
+eval(read('var ID_SECTIONS=', "window.addEventListener('resize',function(){if(workspace==='ideas'"));
+const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));
+for(const lang of ['en','de','ru','zh']){
+  LANG=lang;T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
+  renderIdeas(false);
+  const items=els['#ideas-toc'].children[0].children;
+  assert.equal(items.length,3);
+  assert.equal(items[0].children[0].textContent,T.ideaMain1);
+  assert.deepStrictEqual(items[0].children[1].children.map(a=>a.href),['#idea-disk1']);
+  assert.equal(items[1].children[0].textContent,T.ideaMain2);
+  assert.deepStrictEqual(items[1].children[1].children.map(a=>a.href),['#idea-disk2','#idea-disk3']);
+  assert.equal(items[2].children[0].textContent,T.ideaMain4);
+  assert.deepStrictEqual(items[2].children[1].children.map(a=>a.href),['#idea-disk4']);
+  assert.equal(T.idea_disk4_h,T.idea_tri6_h);
+  const cards=els['#ideas-cards'].children;
+  assert.equal(cards.length,4);
+  for(const [i,key] of ['disk1','disk2','disk3','disk4'].entries()){
+    assert.equal(cards[i].id,'idea-'+key);
+    assert.equal(cards[i].children[0].textContent,T['idea_'+key+'_h']);
+    assert.equal(cards[i].children[1].innerHTML,T['idea_'+key]);
+  }
+  for(const s of ['R<sup>2</sup> = 1 − √(1 − r<sup>2</sup>)','w/(2√(1 − r<sup>2</sup>))','486'])
+    assert.ok(T.idea_disk1.includes(s),lang+' missing '+s);
+  for(const s of ['r = R√(2 − R<sup>2</sup>)','√(1 − r<sup>2</sup>) = 1 − R<sup>2</sup>',
+                  '119 → 117 → 116','481 → 479 → 475 → 471 → 469 → 468'])
+    assert.ok(T.idea_disk2.includes(s),lang+' missing '+s);
+  for(const s of ['m = ⌈(d + 1)/2⌉','2m','469','467','465','463','462','458','85'])
+    assert.ok(T.idea_disk3.includes(s),lang+' missing '+s);
+  const proofStatus={
+    en:'The final 462-node PI rule subsequently passed the strict interval proof',
+    de:'Die endgültige PI-Regel mit 462 Knoten bestand anschließend den strengen Intervallbeweis',
+    ru:'Окончательное PI-правило с 462 узлами впоследствии прошло строгую интервальную проверку',
+    zh:'最终的 462 节点 PI 规则随后通过了严格的区间证明'
+  };
+  assert.ok(cards[2].children[1].innerHTML.includes(proofStatus[lang]),lang+' missing proved result');
+  for(const s of ['(ih<sub>x</sub>, jh<sub>y</sub>)','(i + 1/2)h<sub>x</sub>','R = √(X<sup>2</sup> + Y<sup>2</sup>) &lt; 1',
+                  '465','463','461','459','462','231 → 229 → 225'])
+    assert.ok(T.idea_disk4.includes(s),lang+' missing '+s);
+  if(lang!=='en'){
+    for(const k of ['idea_disk1_h','idea_disk1','trigTagDisk','idea_disk2_h','idea_disk2','idea_disk3_h','idea_disk3','idea_disk4_h','idea_disk4']){
+      const hash=crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16);
+      assert.equal(T._source[k],hash,lang+' stale '+k);
+    }
+  }
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_disk_angle_lambert_coordinates(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const st={trig:true,dom:'disk',fn:'test'}, HPI=Math.PI/2;
+const DOM={disk:{dim:2},sphere:{dim:3},ball:{dim:3},square:{dim:2,box:true}};
+eval(read('function trigOn(', 'function drawTrigTag('));
+DOM.disk.verts=diskCircle();
+const near=(a,b,tol=1e-10)=>assert.ok(Math.abs(a-b)<tol,a+' != '+b);
+const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+for(const r of [0,1e-9,.1,.5,.9,.999999,1,1.00001,1.2,2]){
+  for(const a of [0,.5,2,Math.PI,-Math.PI,4]){
+    const p=[r*Math.cos(a),r*Math.sin(a)],q=trigPt('disk',p);
+    assert.ok(q.every(Number.isFinite));
+    near(distance(trigInv('disk',q),p),0);
+    if(r>1)assert.ok(Math.hypot(...q)>1);
+    if(r===1)near(Math.hypot(...q),1,2e-8);
+    assert.ok(Number.isFinite(trigWeight('disk',p,.01)));
+  }
+}
+assert.deepStrictEqual(trigPt('disk',[0,0]),[0,0]);
+near(trigWeight('disk',[0,0],.25),.125);
+assert.ok(distance(trigPt('disk',[-.7,1e-9]),trigPt('disk',[-.7,-1e-9]))<2e-9);
+for(const p of [[0,0],[.2,.3],[.6,-.4],[.9,0],[1.2,.1]]){
+  const h=1e-6;
+  const dx=trigPt('disk',[p[0]+h,p[1]]).map((v,i)=>(v-trigPt('disk',[p[0]-h,p[1]])[i])/(2*h));
+  const dy=trigPt('disk',[p[0],p[1]+h]).map((v,i)=>(v-trigPt('disk',[p[0],p[1]-h])[i])/(2*h));
+  const J=dx[0]*dy[1]-dx[1]*dy[0];
+  near(J,trigWeight('disk',p,1),2e-7);
+}
+for(const v of diskCircle())near(Math.hypot(...trigPt('disk',v)),1,2e-8);
+assert.equal(diskCircle().length,96);
+// Sphere uses QSC, not longitude/latitude; its equal-area weights are unchanged.
+near(trigPt('sphere',[0,1,0])[0],QSC_H);
+near(trigPt('sphere',[0,0,1])[1],2*QSC_H);
+near(trigWeight('sphere',[0,0,1],.25),.25);
+near(trigPt('square',[.5,0])[0],1/3);
+st.trig=false;
+assert.deepStrictEqual(trigPt('disk',[.2,.3]),[.2,.3]);
+assert.equal(trigWeight('disk',[.2,.3],.1),.1);
+st.trig=true;
+// Geometry sampling uses the inverse map, retaining original function coordinates.
+var exCache={};const fdef=()=>p=>p[0]*p[0]+p[1]*p[1];
+eval(read('function lcg(seed)', 'function drawEx'));
+const mesh=exGeom();
+for(const j of [0,5,17,34]){
+  const p=mesh.V[j*35+6];near(Math.hypot(...trigPt('disk',p)),j/34,2e-8);
+  near(p[2],p[0]*p[0]+p[1]*p[1]);
+}
+assert.ok(html.includes("st.dom==='disk'?polyArea(VV)"));
+const cellApi=new Function("$","DOM","st","isBox","lastCol","gl","cssv","t",
+  "function glNodes(m){return gl(m);}" + read("function polyClip(","function figureTicks(") +
+  "\nreturn {cells2,polyArea,trigPt};"
+)(()=>null,DOM,st,d=>!!DOM[d].box,p=>p[p.length-1],()=>({x:[],w:[]}),()=>"#000",k=>k);
+const four={n:4,pts:[[.5,0,Math.PI/4],[0,.5,Math.PI/4],[-.5,0,Math.PI/4],[0,-.5,Math.PI/4]]};
+const polys=cellApi.cells2(four,DOM.disk);
+const area=polys.reduce((a,p)=>a+cellApi.polyArea(p.map(q=>cellApi.trigPt("disk",q))),0);
+near(area,cellApi.polyArea(DOM.disk.verts),1e-6);
+assert.ok(area>3.1&&area<Math.PI);
+
+assert.ok(html.includes("else if(st.dom==='disk'){diskCircle().forEach"));
+assert.ok(html.includes("st={...saved,trig:true,edge:true,size:true"));
+// Quantitative regression on the actual atlas PI rule, not a synthetic grid.
+const rule=JSON.parse(fs.readFileSync('rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-51-486-PI-MPC.json','utf8'));
+const rows=rule.nodes,cv=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)/m;};
+const oldPt=p=>[Math.atan2(p[1],p[0])/Math.PI,2*Math.hypot(p[0],p[1])-1];
+const oldWeight=p=>{const r=Math.hypot(p[0],p[1]),rw=Math.sqrt(p[2]/Math.PI),ra=Math.max(0,r-rw),rb=Math.min(1,r+rw);return p[2]/Math.max(1e-6,(ra+rb)/2*.5*Math.PI);};
+const nearD=points=>points.map((p,i)=>Math.min(...points.map((q,j)=>i===j?Infinity:distance(p,q))));
+const oldCV=cv(rows.map(p=>Math.sqrt(oldWeight(p)))),newCV=cv(rows.map(p=>Math.sqrt(trigWeight('disk',p,p[2]))));
+const oldNN=cv(nearD(rows.map(oldPt))),newNN=cv(nearD(rows.map(p=>trigPt('disk',p))));
+assert.equal(rows.length,486);
+assert.ok(newCV<.12&&newCV<oldCV/4,[oldCV,newCV]);
+assert.ok(newNN<.19&&newNN<oldNN/3,[oldNN,newNN]);
+// Real rule canvas rendering: projected circle, physical marker area, hit testing,
+// zoom/pan, and exterior-aware fit through the existing common drawing entry.
+Object.assign(DOM.disk,{c:[0,0],s:1.1,vol:Math.PI});
+Object.assign(st,{R2:[[1,0,0],[0,0,-1],[0,1,0]],edge:true,size:true,sym:false,pack:false,cells:false,dance:false});
+const window={devicePixelRatio:1},hov={i:-1},workspace='rule';
+const r={n:rows.length,deg:51,pts:rows,_orb:{onMirror:rows.map(()=>false)}};
+const canvas={clientWidth:400,clientHeight:400,width:400,height:400,getBoundingClientRect:()=>({left:0,top:0})},cvAlt={};
+const paths=[];let path=[];
+const ctx=new Proxy({}, {get:(o,k)=>k==='beginPath'?()=>{path=[];}:k==='moveTo'||k==='lineTo'?(x,y)=>path.push([x,y]):k==='closePath'?()=>{}:k==='stroke'?()=>{if(path.length)paths.push(path.slice());}:()=>{},set:()=>true});
+const zoomCtx=()=>1, octOn=()=>false, shpOn=()=>false, shpDet=()=>1;
+const dot3=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cssv=()=>'',parse=()=>[0,0,0];
+const drawTrigTag=()=>{},figureTicks=()=>{},viewRule=()=>r,figureRepresentatives=()=>rows.map(()=>1),drawMirrorSides=()=>{},histAny=()=>false,histSel=()=>true,lerpc=(a,b,t)=>a;
+const lastCol=p=>p[p.length-1],clearHover=()=>{},inDomain=(dom,p)=>Math.hypot(p[0],p[1])<=1+1e-12;
+eval(read('var angleBoundaryCache=', 'function inDomain('));
+eval(read('function hitNode(', '/* One deterministic'));
+drawRuleCanvas(canvas,ctx);
+assert.equal(paths[0].length,96);
+for(const p of paths[0])near(Math.hypot(p[0]-200,p[1]-200),170,2e-5);
+for(const p of canvas._pts){
+  const u=trigPt('disk',rows[p.i]);
+  near(p.x,200+170*u[0],2e-5);near(p.y,200-170*u[1],2e-5);
+  near(p.r,Math.max(.8,170*Math.sqrt(trigWeight('disk',rows[p.i],rows[p.i][2])/Math.PI)),2e-5);
+}
+assert.ok(cv(canvas._pts.map(p=>p.r))<.12);
+canvas.__zm={z:2,x:12,y:-7};const hit=canvas._pts[100];
+assert.equal(hitNode(canvas,{clientX:2*hit.x+12,clientY:2*hit.y-7},false),hit.i);
+const bounds=ruleViewBounds('disk',false,p=>{const q=trigPt('disk',p);return{x:q[0],y:q[1]};},{pts:[[1.2,0,1]]});
+assert.ok(bounds[2]>1&&bounds[0]<-.99999);
+console.log({oldCV,newCV,oldNN,newNN});
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_lazy_point_chunks_versioned_stable_paths_and_retry(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), zlib=require('zlib');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const key='tetra~low', version='0123456789abcdef0123456789abcdef';
+const PTS_HASH={[key]:'pts-tetra-low.json.gz?v='+version};
+var PTS_BASE, PTS_ST, PTS_STALE, PTS_CH, PTS_NEED, PTS_ID, VIEWC, exErrCache, exErrExactCache;
+var ATLAS, DATA, OUTR, LIT, st={dom:'tetra'}, calls, queue, reloads;
+const rid='CA-T3-01-1-PI-MPC', map={[rid]:[[.25,.25,.25,1/6]]};
+const location={reload(){reloads++;}};
+function viewer(){ensurePts(st.dom);}
+function exChart(){ensurePts(st.dom);}
+function renderComparison(){ensurePts(st.dom);ensureRule(ATLAS.families[0].rules.tetra[0]);}
+function fetch(url,options){
+  calls.push([url,options.cache]);
+  const response=queue.shift();
+  if(response instanceof Error)return Promise.reject(response);
+  assert.ok(response,'unexpected request');
+  return Promise.resolve(response);
+}
+function decoded(v,points=map){
+  return new Response(JSON.stringify({version:v,points}),{headers:{'content-encoding':'gzip'}});
+}
+function raw(v,points=map){
+  return new Response(zlib.gzipSync(JSON.stringify({version:v,points})));
+}
+eval(read('function hydratePts(dom,map)', '/* true when everything the current figures draw'));
+function reset(base,baseUri){
+  PTS_BASE=new URL(base,baseUri).href;PTS_ST={tetra:'idle'};PTS_STALE={};PTS_CH={};PTS_NEED={};
+  PTS_ID={[rid]:key}; VIEWC={};exErrCache={};exErrExactCache={};calls=[];queue=[];reloads=0;
+  ATLAS={families:[{rules:{tetra:[{id:rid}]}}]};
+  DATA={tetra:{1:{id:rid}}}; OUTR={tetra:{1:{id:rid}}}; LIT={tetra:[{id:rid}]};
+}
+function assertHydrated(){
+  for(const r of [ATLAS.families[0].rules.tetra[0],DATA.tetra[1],OUTR.tetra[1],LIT.tetra[0]])
+    assert.deepStrictEqual(r.pts,map[rid]);
+}
+function assertUnhydrated(){
+  for(const r of [ATLAS.families[0].rules.tetra[0],DATA.tetra[1],OUTR.tetra[1],LIT.tetra[0]])
+    assert.strictEqual(r.pts,undefined);
+}
+(async()=>{
+  for(const [base,uri,prefix] of [
+    ['data/','https://example.test/cubature_atlas/','https://example.test/cubature_atlas/data/'],
+    ['../data/','https://example.test/cubature_atlas/de/','https://example.test/cubature_atlas/data/'],
+    ['data/','https://example.test/cubature_atlas/pr-preview/pr-12/','https://example.test/cubature_atlas/pr-preview/pr-12/data/'],
+    ['../data/','https://example.test/cubature_atlas/pr-preview/pr-12/zh/','https://example.test/cubature_atlas/pr-preview/pr-12/data/']
+  ]){
+    reset(base,uri); queue=[raw(version)];
+    await ensureChunk(key);assertHydrated();
+    assert.deepStrictEqual(calls,[[prefix+PTS_HASH[key],'default']]);assert.equal(PTS_CH[key],'ready');
+  }
+  reset('data/','https://example.test/cubature_atlas/');
+  queue=[decoded('other'),decoded(version)];
+  await ensureChunk(key);assertHydrated();assert.equal(PTS_CH[key],'ready');
+  assert.deepStrictEqual(calls.map(c=>c[1]),['default','reload']);assert.equal(reloads,0);
+
+  reset('data/','https://example.test/cubature_atlas/');
+  queue=[decoded('other'),decoded('other')];
+  await ensureChunk(key);assertUnhydrated();
+  assert.equal(PTS_ST.tetra,'err');assert.equal(PTS_CH[key],'err');assert.equal(PTS_STALE.tetra,true);
+  viewer();exChart();renderComparison();assert.equal(calls.length,2);assert.equal(reloads,0);
+  retryPts('tetra');assert.equal(reloads,1);assert.equal(calls.length,2);assertUnhydrated();
+
+  reset('data/','https://example.test/cubature_atlas/');
+  queue=[new Response('',{status:404}),new Response('',{status:410})];
+  await ensureChunk(key);assertUnhydrated();assert.equal(PTS_STALE.tetra,true);retryPts('tetra');assert.equal(reloads,1);
+
+  reset('data/','https://example.test/cubature_atlas/');
+  queue=[new Error('offline'),new Response('',{status:503})];
+  await ensureChunk(key);assertUnhydrated();assert.equal(PTS_ST.tetra,'err');assert.equal(PTS_STALE.tetra,undefined);
+  viewer();exChart();renderComparison();assert.equal(calls.length,2);
+  queue=[decoded(version)];retryPts('tetra');
+  for(let i=0;i<20&&PTS_CH[key]!=='ready';i++)await new Promise(resolve=>setTimeout(resolve,5));
+  assertHydrated();assert.equal(reloads,0);assert.equal(calls.length,3);
+  assert.ok(html.includes("$('#cmp-retry').onclick=function(){retryPts(st.dom)"));
+  assert.ok(html.includes("if(PTS_ST[st.dom]==='err'){retryPts(st.dom);viewer()"));
+  assert.ok(html.includes("msg.onclick=function(){retryPts(dom)"));
+})().catch(err=>{console.error(err);process.exitCode=1;});
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_chart_hover_symbols_match_plot(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const SERCOL={noise:'--unused'}, SERSYM={noise:'plus'}, SERSTY={};
+const shapes=['circle','square','diamond','tri','hex','tria','cross','plus',
+              'pent','star','left','right','ring','box'];
+for(const shape of shapes){
+  SERSYM[shape]=shape;
+  SERCOL[shape]='--'+shape;
+}
+function el(tag,attrs,parent){
+  const node={tag,attrs,children:[],
+    setAttribute(k,v){this.attrs[k]=v;},
+    get innerHTML(){return this.children.map(c=>c.outerHTML).join('');},
+    get outerHTML(){return '<'+tag+Object.entries(this.attrs).map(([k,v])=>' '+k+'="'+v+'"').join('')+'>'+this.innerHTML+'</'+tag+'>';}};
+  if(parent)parent.children.push(node);
+  return node;
+}
+eval(html.slice(html.indexOf('function symD('),html.indexOf('function legSvg(')));
+for(const shape of shapes.concat(['noise'])){
+  for(const hollow of [false,true]){
+    const plotted=symEl(null,shape,6,6,3.2,hollow);
+    assert.ok(chartTipSymbol(shape,hollow).includes(plotted.outerHTML),shape);
+  }
+}
+assert.ok(chartTipSymbol('tria',false).includes('fill="var(--tria)"'));
+assert.ok(chartTipSymbol('tria',true).includes('fill="var(--surface)"'));
+assert.ok(chartTipSymbol('ring',false).includes('fill="var(--surface)"'));
+assert.ok(chartTipSymbol('box',false).includes('fill="var(--surface)"'));
+assert.ok(chartTipSymbol('cross',false).includes('fill="none"'));
+assert.ok(chartTipSymbol('noise',false).includes('stroke="var(--s-abz)"'));
+assert.ok(chartTipSymbol('tria',true,false,.32).includes('opacity="0.32"'));
+SERSTY.low=[2,'2 4']; SERCOL.low='--s-low';
+const line=chartTipSymbol('low',false,true);
+assert.ok(line.includes('<line ')&&line.includes('stroke-dasharray="2 4"'));
+assert.ok(!line.includes('<path ')&&!line.includes('<circle '));
+assert.ok(!html.includes('<span class="csw" style="background:'));
+assert.ok(html.includes('chartTipSymbol(o.k,false,!eff&&NO_RULE[o.k])'));
+assert.ok(html.includes('chartTipSymbol(best.key,best.hollow,false,best.opacity)'));
+assert.ok(html.includes('chartTipSymbol(selk,rw.err/ev<1e-16||logs[nn-1]<=FLOOR)'));
+assert.ok(html.includes("chartTipSymbol('noise',false)"));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_sphere_qsc_coordinates_and_construction(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), crypto=require('crypto');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const st={trig:true,dom:'sphere'}, HPI=Math.PI/2, DOM={sphere:{dim:3}};
+eval(read('function trigOn(', 'function drawTrigTag('));
+const near=(a,b,tol=1e-10)=>assert.ok(Math.abs(a-b)<tol,a+' != '+b);
+const unit=p=>{const r=Math.hypot(...p);return p.map(v=>v/r)};
+const dis=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+for(let f=0;f<6;f++){
+  const p=QSC_N[f],q=sphereQSC(p);near(q[0],QSC_H*QSC_C[f][0]);near(q[1],QSC_H*QSC_C[f][1]);near(dis(sphereQSCInv(q),p),0);
+  for(const a of [-.9,-.3,0,.2,.9])for(const b of [-.8,-.4,0,.6,.95]){
+    const p0=unit(p.map((v,i)=>v+a*QSC_U[f][i]+b*QSC_V[f][i])),q0=trigPt('sphere',p0);
+    assert.equal(sphereQSCFace(p0),f);assert.ok(q0.every(Number.isFinite));
+    assert.ok(Math.abs(q0[0]/QSC_H-QSC_C[f][0])<=1+1e-12);assert.ok(Math.abs(q0[1]/QSC_H-QSC_C[f][1])<=1+1e-12);
+    near(dis(trigInv('sphere',q0),p0),0,1e-9);near(trigWeight('sphere',p0,.01),.01);
+    if(a!==0&&b!==0&&Math.abs(a)!==Math.abs(b)){
+      const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+      const u=unit(cross(p0,QSC_U[f])),v=cross(p0,u),h=1e-6;
+      function diff(t){const ap=sphereQSC(unit(p0.map((v,i)=>v+h*t[i]))),am=sphereQSC(unit(p0.map((v,i)=>v-h*t[i])));return ap.map((v,i)=>(v-am[i])/(2*h))}
+      const dx=diff(u),dy=diff(v);near(Math.abs(dx[0]*dy[1]-dx[1]*dy[0]),1,2e-6);
+    }
+  }
+}
+near(6*4*QSC_H*QSC_H,4*Math.PI);assert.equal(sphereQSCFace([1,1,1]),0);assert.equal(sphereQSCFace([0,1,1]),2);
+for(const p of [[0,0,0],[1.5,0,0],[.5,.4,.3],[1,1,1]])assert.ok(sphereQSC(p).every(Number.isFinite));
+st.trig=false;assert.deepStrictEqual(trigPt('sphere',[0,1,0]),[0,1,0]);
+const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));
+for(const lang of ['en','de','ru','zh']){
+ const T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
+ for(const k of ['trigTagSphere','idea_sphere1_h','idea_sphere1','idea_sphere2_h','idea_sphere2','idea_sphere3_h','idea_sphere3','idea_sphere4_h','idea_sphere4','symDom_sphere','symx_sphere_full','symx_sphere_central']){
+ assert.ok(T[k],lang+' '+k);if(lang!=='en')assert.equal(T._source[k],crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16));}
+ assert.ok(T.idea_sphere1.includes('QSC'));assert.ok(T.idea_sphere3.includes('HEALPix'));assert.ok(T.symx_sphere_full.includes('48'));
+}
+assert.ok(html.includes("sphere:[['sphere1',1,null],['sphere2',2,null],['sphere3',2,null],['sphere4',4,null]]"));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_sphere_angle_view_stays_front_facing(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const HPI=Math.PI/2, DOM={
+  sphere:{dim:3,c:[0,0,0],s:1,verts:[[0,0,0]]},
+  cube:{dim:3,c:[0,0,0],s:1,verts:[[-1,-1,-1],[1,1,1]],box:true}
+};
+eval(read('function rotYP(', '/* Canvas zoom'));
+eval(read('function trigOn(', 'function trigInv('));
+eval(read('function draw(){', 'var last=0,drag=null'));
+function canvas(){
+  const handlers={};
+  return {clientWidth:400,clientHeight:400,width:400,height:400,
+    getContext:()=>ctx,addEventListener:(name,fn)=>handlers[name]=fn,
+    fire:(name,e)=>handlers[name](e),setPointerCapture(){}};
+}
+const ctx=new Proxy({}, {get:()=>()=>{},set:()=>true});
+const cv=canvas(), alt=canvas(), $=id=>alt;
+const st={dom:'sphere',R:rotYP(-.7,.45),auto:true,trig:false};
+const r={n:3,pts:[[1,0,0,1],[0,1,0,1],[0,0,1,1]],_orb:{onMirror:[false,false,false]}};
+const workspace='rule', window={devicePixelRatio:1}, hov={i:-1,pin:false};
+const zoomCtx=()=>1, octOn=()=>false, shp=(dom,x,y,z)=>[x,y,z];
+const dot3=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cssv=()=>'', parse=()=>[0,0,0];
+const drawTrigTag=()=>{}, viewRule=()=>r, figureRepresentatives=()=>[1,1,1];
+const inSymDomain=()=>true,histAny=()=>false,histSel=()=>true,lerpc=(a,b,t)=>a;
+const lastCol=p=>p[p.length-1],visA=true,visC=false,requestAnimationFrame=()=>{};
+const PTS_ST={}, hitNode=()=>1, updateHistSelection=()=>{}, clearHover=()=>{hov.i=-1;hov.pin=false;};
+const ruleOrbits=()=>({oid:[0,1,2],orbits:[[0],[1],[2]]}), renderTip=()=>{}, placeTip=()=>{};
+eval(read('var last=0,drag=null',"document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(hov.pin"));
+const positions=c=>c._pts.slice().sort((a,b)=>a.i-b.i).map(q=>[q.x,q.y,q.z]);
+const pointer=(x,y)=>({pointerId:1,clientX:x,clientY:y,pointerType:'mouse'});
+draw();
+const cart=positions(cv), angles=positions(alt);
+assert.deepStrictEqual(angles.map(p=>p[2]),[0,0,0]);
+assert.ok(angles[1][0]>angles[0][0]&&angles[2][1]<angles[0][1]);
+assert.strictEqual(angles[0][1],angles[1][1]);
+cv.fire('pointerdown',pointer(10,10));
+cv.fire('pointermove',pointer(60,40));
+cv.fire('pointerup',pointer(60,40));
+assert.notDeepStrictEqual(positions(cv),cart);
+assert.deepStrictEqual(positions(alt),angles);
+const turned=positions(cv);
+loop(100);
+assert.notDeepStrictEqual(positions(cv),turned);
+assert.deepStrictEqual(positions(alt),angles);
+const before=JSON.stringify(st.R);
+alt.fire('pointerdown',pointer(10,10));
+alt.fire('pointermove',pointer(60,40));
+alt.fire('pointerup',pointer(60,40));
+assert.strictEqual(JSON.stringify(st.R),before);
+alt.fire('pointerdown',pointer(10,10));
+alt.fire('pointerup',pointer(10,10));
+assert.strictEqual(hov.i,1);
+assert.strictEqual(hov.pin,true);
+clearHover();
+st.dom='cube';
+draw();
+const cubeAngles=positions(alt);
+cv.fire('pointerdown',pointer(10,10));
+cv.fire('pointermove',pointer(60,40));
+cv.fire('pointerup',pointer(60,40));
+assert.notDeepStrictEqual(positions(alt),cubeAngles);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_comparison_distances_effective_counts_and_deltas(self):
         script = """
@@ -214,6 +627,62 @@ for(const n of [1,3,27,29,51,201]){
 """
         table = build_atlas.load_newton_cotes()
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True, input=table, text=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_example_reference_integrals_are_precomputed(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const DOM={interval:{dim:1,box:true},triangle:{dim:2},square:{dim:2,box:true},
+  tetra:{dim:3},cube:{dim:3,box:true},pyramid:{dim:3},prism:{dim:3},
+  sphere:{dim:3},ball:{dim:3},disk:{dim:2}};
+eval(read('var DELTA=', 'function exprText('));
+eval(read('var REFERENCE_INTEGRALS=', 'function poRule('));
+assert.deepStrictEqual(Object.keys(REFERENCE_INTEGRALS).sort(),Object.keys(DOM).sort());
+for(const dom of Object.keys(DOM)){
+  assert.deepStrictEqual(Object.keys(REFERENCE_INTEGRALS[dom]).sort(),FNL(dom).sort());
+  for(const k of FNL(dom)){
+    const r=exactValue(dom,k);
+    assert.ok(Number.isFinite(r.val),dom+'/'+k);
+    assert.ok(r.src==='A'||r.src==='R');
+    assert.strictEqual(exactValue(dom,k),r);
+  }
+}
+assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),91);
+// 60-digit exponential divided difference and independent one-dimensional integral.
+assert.strictEqual(exactValue('triangle','gosc').val,-0.033213774365191025);
+assert.strictEqual(exactValue('square','cos').val,4);
+assert.strictEqual(exactValue('cube','cos').val,8);
+// Independent Fourier formulas for the true 4*pi surface and 4*pi/3 volume.
+const R=2*Math.hypot(1,Math.PI,2), phase=1+Math.PI+2;
+const sphere=r=>4*Math.PI*Math.sin(r)/r;
+const ball=r=>4*Math.PI*(Math.sin(r)-r*Math.cos(r))/(r*r*r);
+const near=(a,b)=>assert.ok(Math.abs(a-b)<2e-15*Math.max(1,Math.abs(b)),[a,b]);
+near(exactValue('sphere','cos').val,4*Math.PI+Math.cos(phase)*sphere(R));
+near(exactValue('ball','cos').val,4*Math.PI/3+Math.cos(phase)*ball(R));
+near(exactValue('sphere','sin').val,Math.sin(1)*sphere(4*Math.sqrt(3)));
+near(exactValue('ball','sin').val,Math.sin(1)*ball(4*Math.sqrt(3)));
+const shifted=Math.sin(7*Math.sqrt(3))/(7*Math.sqrt(3));
+near(exactValue('sphere','sinc').val,sphere(14)*shifted);
+near(exactValue('ball','sinc').val,ball(14)*shifted);
+near(exactValue('disk','sinc').val,2*Math.PI*(1-Math.cos(7))/49);
+assert.strictEqual(exactValue('prism','runge').val,0.051216089063281366);
+assert.strictEqual(exactValue('pyramid','runge').val,0.04516870174128487);
+
+assert.ok(!html.includes('function refIntegral(')&&!html.includes('function analytic('));
+assert.ok(!html.includes('refCache')&&!html.includes('window.__selftest='));
+const st={dom:'triangle',fn:'gosc',src:'found'}, normSrc=()=>st.src, EXMX=()=>1;
+const ruleFor=()=>({n:1,pts:[[0,0,1]]}), viewRuleAt=()=>ruleFor();
+eval(read('function evalRulePts(', '/* Estimate of the relative rounding'));
+eval(read('var exErrCache=', 'function fnButtons('));
+for(const fn of [exErrors,exErrorsExact]){
+  const r=fn(),q=fdef(st.dom,st.fn)([0,0]);
+  assert.strictEqual(r.ex,exactValue(st.dom,st.fn));
+  assert.strictEqual(r.rows[0].err,Math.abs(q-r.ex.val));
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     def test_template_scripts_parse_cleanly_in_node(self):
         node = shutil.which("node")
@@ -467,6 +936,7 @@ const script = process.argv[1];
 const cases = [
   ["/cubature_atlas/tetra/npi/8/", "", "", "/cubature_atlas/?dom=tetra&src=found&n=8"],
   ["/cubature_atlas/de/square/npo/12/", "?mode=rel", "#tbl", "/cubature_atlas/de/?dom=square&src=out&n=12&mode=rel#tbl"],
+  ["/cubature_atlas/de/square/npi/12/", "?preferredSrc=f%3Aexample", "", "/cubature_atlas/de/?dom=square&src=found&n=12&preferredSrc=f%3Aexample"],
   ["/cubature_atlas/pr-preview/pr-412/cube/npi/53/", "", "", "/cubature_atlas/pr-preview/pr-412/?dom=cube&src=found&n=53"],
   ["/cubature_atlas/pr-preview/pr-412/de/triangle/xiao_gimbutas_2010/10/", "", "", "/cubature_atlas/pr-preview/pr-412/de/?dom=triangle&src=f%3Axiao_gimbutas_2010&n=10"],
   ["/square/", "", "", "/?dom=square"],
@@ -727,6 +1197,102 @@ assert.deepStrictEqual(shown('lob','interval'),[]);
 assert.deepStrictEqual(shown('nc','interval'),[1]);
 assert(hasStored('gauss','cube') && !hasStored('lob','interval') && hasStored('found','cube'));
 assert(inRepo('found','cube',5));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_view_domain_switch_preserves_family(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const DOM={interval:{dim:1},triangle:{dim:2},square:{dim:2},disk:{dim:2},cube:{dim:3}};
+const STORED={gauss:{interval:[1,3,5]},cc:{interval:[1,3]},lob:{interval:[1,3]}};
+const OUT={square:[1]}, D1SRC=['nc','cc','lob'];
+const FAMX=['selected','other'].map((id,i)=>({k:'f:'+id,f:{name:{en:id},short:{en:id},rules:
+  i?{disk:[{deg:3}]}:{triangle:[{deg:3}],square:[{deg:5}],cube:[{deg:1}]}}}));
+eval(read('function isF(', 'function famRule('));
+eval(read('var FORMULA=', 'function seriesOf('));
+eval(read('function normSrc(', 'function ruleFor('));
+const st={dom:'triangle',src:'found',n:3,rule:null,preferredSrc:null,hide:{},mode:'abs',fn:'cos'};
+let workspace='rule', dataDomain=null, refreshed=0, buttons={};
+const LANG='en', URLL={en:'/'},URLDEF={dom:'interval',n:2,mode:'abs',fn:'cos',exauto:false,drill:false,tog:{}};
+const URLTOG=[],exV={auto:false},DRILL={on:false};
+const location={search:'',hash:''};const document={createElement:()=>element(),querySelectorAll:()=>[]};
+const history={states:[],replaceState(s,_,u){this.states.push([structuredClone(s),u]);},
+  pushState(s,_,u){this.states.push([structuredClone(s),u]);}};
+function element(){
+  return {children:[],style:{},classList:{add(){}},setAttribute(){},append(...a){this.children.push(...a);},
+    appendChild(a){this.children.push(a);},insertBefore(){},set innerHTML(v){this.children=[];}};
+}
+const elems={'#srcbtns':element(),'#srcinfo':element(),'#tabbar':element(),'#tabbar .tabs':element()};
+const $=id=>elems[id]||element();
+const buildDomainBar=(_,configure)=>Object.keys(DOM).map(d=>{const b=element();buttons[d]=b;configure(b,d);return b;});
+const t=k=>k, refresh=()=>{refreshed++;normSrc();srcButtons();},showWorkspace=w=>workspace=w;
+const viewer=()=>srcButtons(),table=()=>{},drawEx=()=>{},exChart=()=>{},srcCnt=()=>null;
+const exactView=(k,d,n)=>isF(k)?(famOf(k).f.rules[d]||[]).find(r=>r.deg===n)||null:null;
+const gaussRule=()=>({m:2,deg:3}),interpRule=()=>({pts:[],n:3}),symN=n=>n;
+const storedSelection=()=>null,srcLabel=k=>k,MX=()=>100,litOwnCount=()=>null;
+eval(read('function buildTabs(', 'function flag('));
+eval(read('function viewRuleAt(', '/* trophy:'));
+eval(read('function urlDefSrc(', "window.addEventListener('popstate'"));
+function clickSource(label){
+  srcButtons();
+  const b=elems['#srcbtns'].children.find(x=>x.children[0].textContent===label);
+  assert.ok(b,label);
+  b.onclick();
+}
+buildTabs();
+clickSource('selected');
+assert.strictEqual(st.src,'f:selected');
+buttons.square.onclick();
+assert.strictEqual(st.src,'f:selected');  // degree 3 absent here, but the family exists
+assert.strictEqual(st.n,3);
+assert.strictEqual(viewRuleAt(st.n),null);
+assert.strictEqual(st.preferredSrc,'f:selected');
+st.n=5;
+assert.ok(viewRuleAt(st.n));
+assert.strictEqual(st.src,'f:selected');
+buttons.disk.onclick();
+assert.strictEqual(st.src,'found');
+assert.strictEqual(st.preferredSrc,'f:selected');
+assert.ok(urlState().includes('preferredSrc=f%3Aselected'));
+assert.strictEqual(history.states.at(-1)[0].ruleState.preferredSrc,'f:selected');
+location.search='?dom=disk&src=found&n=5&preferredSrc=f%3Aselected';
+st.preferredSrc=null;
+urlRead();
+assert.strictEqual(st.src,'found');
+assert.strictEqual(st.preferredSrc,'f:selected');
+buttons.cube.onclick();
+assert.strictEqual(st.src,'f:selected');
+buttons.interval.onclick();
+assert.strictEqual(st.src,'gauss');
+buttons.square.onclick();
+assert.strictEqual(st.src,'f:selected');
+buttons.disk.onclick();
+clickSource('other');
+assert.strictEqual(st.preferredSrc,'f:other');
+buttons.triangle.onclick();
+assert.strictEqual(st.src,'found');
+buttons.disk.onclick();
+assert.strictEqual(st.src,'f:other');
+// Explicitly selecting the fallback replaces the old preference.
+buttons.square.onclick();
+clickSource('srcFound');
+assert.strictEqual(st.preferredSrc,'found');
+buttons.disk.onclick();
+assert.strictEqual(st.src,'found');
+buttons.interval.onclick();
+clickSource('srcCcB');
+buttons.cube.onclick();
+assert.strictEqual(st.src,'found');
+buttons.interval.onclick();
+assert.strictEqual(st.src,'cc');
+clickSource('srcGaussL');
+buttons.triangle.onclick();
+assert.strictEqual(st.src,'gauss');
+assert.ok(refreshed>10);
+assert.ok(html.includes("selectViewSource(th.getAttribute('data-src'))"));
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 

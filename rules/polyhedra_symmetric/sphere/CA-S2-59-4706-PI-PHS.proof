@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-59-4706-PI-PHS",
+ "file": "rules/polyhedra_symmetric/sphere/CA-S2-59-4706-PI-PHS.json",
+ "domain": "sphere",
+ "degree": 59,
+ "points": 4706,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "35b3005e0af7ce94",
+ "stored": {
+  "res_bound": 5.625489685010776e-16,
+  "res_ok": true,
+  "margin_exact": -3.5291685298475123e-16,
+  "minw_exact": 0.002225385678750227,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.0340678545070506e-15,
+  "mode": "sym48",
+  "equations": 85,
+  "unknowns": 315,
+  "dist": 1.4138660344376822e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 12.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

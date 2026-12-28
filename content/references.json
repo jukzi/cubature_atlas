@@ -6,6 +6,12 @@
     "u": "https://doi.org/10.1002/zamm.19580380102"
   },
   {
+    "n": 63,
+    "y": "1963",
+    "t": "A. D. McLaren: Optimal numerical integration on a sphere. Math. Comp. 17(84) (1963), 361–383.",
+    "u": "https://doi.org/10.1090/S0025-5718-1963-0159418-2"
+  },
+  {
     "y": "1964",
     "t": "A. S. Kronrod: Integration with control of accuracy. Dokl. Akad. Nauk SSSR 154(2) (1964), 283–286; tables in A. S. Kronrod: Nodes and weights of quadrature formulas. Sixteen-place tables. Consultants Bureau, New York (1965) (authorized translation from the Russian, Nauka, Moscow, 1964).",
     "u": "https://www.mathnet.ru/eng/dan29027",
@@ -96,10 +102,22 @@
     "u": "https://doi.org/10.1007/BF01060030"
   },
   {
+    "n": 67,
+    "y": "1992",
+    "t": "R. H. Hardin, N. J. A. Sloane: New spherical 4-designs. Discrete Mathematics 106/107 (1992), 255–264.",
+    "u": "https://doi.org/10.1016/0012-365X(92)90552-Q"
+  },
+  {
     "n": 10,
     "y": "1993",
     "t": "R. Cools, P. Rabinowitz: Monomial cubature rules since “Stroud”: a compilation. Journal of Computational and Applied Mathematics 48(3) (1993), 309–326.",
     "u": "https://doi.org/10.1016/0377-0427(93)90027-9"
+  },
+  {
+    "n": 64,
+    "y": "1996",
+    "t": "R. H. Hardin, N. J. A. Sloane: McLaren’s improved snub cube and other new spherical designs in three dimensions. Discrete Comput. Geom. 15(4) (1996), 429–441.",
+    "u": "https://doi.org/10.1007/BF02711518"
   },
   {
     "n": 11,
@@ -234,6 +252,12 @@
     "n": 45
   },
   {
+    "n": 65,
+    "y": "2022",
+    "t": "J.-B. Bellet, M. Brachet, J.-P. Croisille: Quadrature and symmetry on the Cubed Sphere. J. Comput. Appl. Math. 409 (2022), 114142.",
+    "u": "https://doi.org/10.1016/j.cam.2022.114142"
+  },
+  {
     "n": 26,
     "y": "2023",
     "t": "A. Slobodkins, J. Tausch: A node elimination algorithm for cubature of high-dimensional polytopes. Computers & Mathematics with Applications 144 (2023), 229–236 (arXiv:2207.10737, 2022).",
@@ -256,6 +280,12 @@
     "t": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. Journal of Scientific Computing 101(1) (2024), article 24.",
     "u": "https://doi.org/10.1007/s10915-024-02656-5",
     "n": 39
+  },
+  {
+    "n": 66,
+    "y": "2024",
+    "t": "J.-B. Bellet, M. Brachet, J.-P. Croisille: Quadrature on the cubed sphere: the low resolution case. Preprint, 21 November 2024.",
+    "u": "https://jeanpierre-croisille.fr/images/document/publication/optimalQuadrature_20241121.pdf"
   },
   {
     "n": 29,

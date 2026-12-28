@@ -759,6 +759,69 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
 # ---------------------------------------------------------------- driver interface of tools/verify_rigorous.py
 
 
+def exact_stored_residual(n, Xq, Wq):
+    """Bound all stored monomials and normalized projected spherical harmonics.
+
+    No orbit fitting or weight averaging: all exact decimal fractions enter
+    integer sums with common denominators. For harmonics the homogeneous
+    Gegenbauer recurrence is the one used by Harmonics, with common coordinate
+    denominator D instead of 2**E. Division by |p|**l is bounded separately.
+    The returned maximum retains the existing relative harmonic criterion and
+    additionally checks the monomials of the actual (unprojected) stored nodes.
+    """
+    if len(Wq)*math.comb(n+3,3)>2_000_000:
+        return float("inf")
+    D = math.lcm(*(v.denominator for p in Xq for v in p))
+    WD = math.lcm(*(v.denominator for v in Wq))
+    X, Y, Z = [[int(p[a]*D) for p in Xq] for a in range(3)]
+    W = [int(w*WD) for w in Wq]
+    R2 = [x*x+y*y+z*z for x,y,z in zip(X,Y,Z)]
+    delta = max(abs(Fraction(r,D*D)-1) for r in R2)
+    if delta>=1:
+        return float("inf")
+    area_lo, area_hi = (4*p for p in PI_FR)
+    weight_sum = Fraction(sum(W),WD)
+    bound = max(abs(weight_sum-area_lo),abs(weight_sum-area_hi))/area_lo
+
+    def df(k):
+        return math.prod(range(k,0,-2))
+
+    # Sphere moment divided by 4 pi: product (a-1)!! / (sum(a)+1)!!.
+    powers = [[[x**e for x in c] for e in range(n+1)] for c in (X,Y,Z)]
+    for i in range(n+1):
+        for j in range(n+1-i):
+            for k in range(n+1-i-j):
+                l = i+j+k
+                target = Fraction(0) if i%2 or j%2 or k%2 else Fraction(df(i-1)*df(j-1)*df(k-1),df(l+1))
+                q = Fraction(sum(w*x*y*z for w,x,y,z in zip(W,powers[0][i],powers[1][j],powers[2][k])),WD*D**l)
+                bound = max(bound,abs(q-target*area_lo)/area_lo,abs(q-target*area_hi)/area_lo)
+    # Exact homogeneous harmonics: retain both real and imaginary rows.
+    # (1 +/- delta)^(-ceil(l/2)) encloses r^(-l); the maximum deviation
+    # from 1 is attained on the lower-radius side, by convexity.
+    radial = [(1-delta)**(-((l+1)//2))-1 for l in range(n+1)]
+    re, im = [1]*len(W), [0]*len(W)
+    fact = [math.factorial(l) for l in range(2*n+1)]
+    for m in range(n+1):
+        old = [0]*len(W)
+        t = [1]*len(W)
+        for l in range(m,n+1):
+            if l:
+                den = WD*D**l*fact[l-m]
+                # sqrt((2l+1)(l-m)!/(l+m)!) times (2m-1)!! / (4 pi).
+                # Bound the square root with exact fixed-point integer arithmetic.
+                num = (2*l+1)*fact[l-m]*df(2*m-1)**2
+                root = Fraction(math.isqrt((num << 240)//fact[l+m])+1,1 << 120)
+                coef = root/area_lo
+                for c in (re, im) if m else (re,):
+                    terms = [w*a*b for w,a,b in zip(W,c,t)]
+                    mag = Fraction(abs(sum(terms)),den)+radial[l]*Fraction(sum(abs(v) for v in terms),den)
+                    bound = max(bound,coef*mag)
+            # T_(l+1)=(2l+1) Z T_l - (l+m)(l-m) R2 T_(l-1).
+            old,t = t,[(2*l+1)*z*v-(l+m)*(l-m)*r*u for z,v,r,u in zip(Z,t,R2,old)]
+        re,im = [a*x-b*y for a,b,x,y in zip(re,im,X,Y)],[a*y+b*x for a,b,x,y in zip(re,im,X,Y)]
+    return vr.frac_hi(bound)
+
+
 def check(n, Xq, Wq):
     """(stored, exist) of a sphere rule from exact decimals Xq (nodes) and Wq (weights)."""
     if vr is None:
@@ -770,8 +833,19 @@ def check(n, Xq, Wq):
     margin = -float(dev) / 1.0
     minw = min(Wq)
     exist = prove_sphere(n, X, W)
+    if not exist.get("proved") and n <= 14 and len(Wq) == 72:
+        # A proper icosahedral 12+60 orbit has fewer invariant equations than
+        # the signed-permutation subgroup recognized by prove_sphere.
+        import sphere_icosahedral_proof
+        ico = sphere_icosahedral_proof.prove(n, Xq, Wq)
+        if ico is not None:
+            exist = ico
     q = ("P" if minw > 0 else "N") + ("I" if margin >= -INSIDE_TOL else "O")
     res = exist.get("res_bound", float("inf"))
+    if res > RES_TOL:
+        # The existence system uses orbit representatives, not the original
+        # decimals. A direct, independent stored-number test can be sharper.
+        res = min(res, exact_stored_residual(n, Xq, Wq))
     stored = dict(res_bound=float(res), res_ok=bool(res <= RES_TOL), margin_exact=float(margin), minw_exact=float(minw),
                   quality_exact=q)
     exist.pop("res_bound", None)

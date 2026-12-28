@@ -1,0 +1,31 @@
+{
+ "id": "CA-S2-05-12-PI-PHS",
+ "family": "polyhedra_symmetric",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 5,
+ "points": 12,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proven",
+ "symmetry": "th",
+ "author": "McLaren",
+ "reference": 63,
+ "source": "A. D. McLaren, Optimal numerical integration on a sphere, Math. Comp. 17 (1963), 361–383, Table 2; https://doi.org/10.1090/S0025-5718-1963-0159418-2",
+ "method": "icosahedron; McLaren Table 2. Normalized polyhedral vertices and aligned dual face/edge centres or stated signed-permutation orbit, per-node relative weights [1] scaled by 4 pi over their multiplicity-weighted sum. Exact formulas evaluated in binary64, no fit; source terms apply.",
+ "numerical_check": {"monomial_max_normalized": 1.1308638867425838e-15, "harmonic_max_normalized": 1.595176820597618e-16, "next_degree_harmonic_max_normalized": 0.3204417493853022},
+ "nodes": [
+  [-0.85065080835204, 0.0, -0.5257311121191336, 1.0471975511965976],
+  [-0.85065080835204, 0.0, 0.5257311121191336, 1.0471975511965976],
+  [-0.5257311121191336, -0.85065080835204, 0.0, 1.0471975511965976],
+  [-0.5257311121191336, 0.85065080835204, 0.0, 1.0471975511965976],
+  [0.0, -0.5257311121191336, -0.85065080835204, 1.0471975511965976],
+  [0.0, -0.5257311121191336, 0.85065080835204, 1.0471975511965976],
+  [0.0, 0.5257311121191336, -0.85065080835204, 1.0471975511965976],
+  [0.0, 0.5257311121191336, 0.85065080835204, 1.0471975511965976],
+  [0.5257311121191336, -0.85065080835204, 0.0, 1.0471975511965976],
+  [0.5257311121191336, 0.85065080835204, 0.0, 1.0471975511965976],
+  [0.85065080835204, 0.0, -0.5257311121191336, 1.0471975511965976],
+  [0.85065080835204, 0.0, 0.5257311121191336, 1.0471975511965976]
+ ]
+}

@@ -44,7 +44,7 @@ for _v in BLAS_THREAD_VARS:
     os.environ[_v] = "1"
 
 import numpy as np
-from atlas_symmetry import rule_symmetry_key, symmetry_display
+from atlas_symmetry import rule_symmetry_key, symmetry_display, best_symmetric_rule
 import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
@@ -644,7 +644,11 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
             errs.append("%s: boundary_collocated_recursive requires the corner nodes (Gauss-Lobatto edges)" % where)
     if require_proof:
         key = rule_symmetry_key(r)
-        if fam_id in ("fully_symmetric", "minimal_fully_symmetric", "boundary_collocated", "boundary_collocated_recursive") and key != "full":
+        if fam_id == "minimal_fully_symmetric":
+            if not best_symmetric_rule(r):
+                requirement = "even dihedral symmetry D2 or stronger" if dom == "disk" else "full symmetry"
+                errs.append("%s: %s requires %s, computed %s" % (where, fam_id, requirement, key))
+        elif fam_id in ("fully_symmetric", "boundary_collocated", "boundary_collocated_recursive") and key != "full":
             errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
         if r.get("symmetry") != key:
             errs.append("%s: field symmetry is %s but the nodes and weights have the symmetry %s; run python tools/set_symmetry.py %s"
@@ -908,9 +912,14 @@ def pts_chunk_key(dom, fam_id, deg):
     return "%s~%s" % (dom, "low" if deg <= LOW_DEG else fam_id)
 
 
-def pts_file_name(key, digest):
+def pts_file_name(key):
     dom, chunk = key.split("~", 1)
-    return "pts-%s-%s.%s.json.gz" % (dom, chunk, digest)
+    return "pts-%s-%s.json.gz" % (dom, chunk)
+
+
+def pts_file_url(key, digest):
+    """Stable deployment path with a version-specific browser cache key."""
+    return "%s?v=%s" % (pts_file_name(key), digest)
 
 
 _BLOBS_USED = set()
@@ -969,8 +978,9 @@ def rule_sha(r):
 
 
 def pts_files(fams):
-    """Point chunks: {key ('domain~low' or 'domain~family'): (8-char hash, gzip bytes)}. The hash comes from the rule file
-    hashes of the chunk, so it is part of the file name without reading the nodes; unchanged chunks keep name and bytes."""
+    """Point chunks: {key ('domain~low' or 'domain~family'): (version, gzip bytes)}.
+    The input hash versions the cache URL and the payload, so old pages can detect a
+    deployment change without relying on historical content-hashed filenames."""
     by_key = {}
     for f in fams:
         for r in f["rules"]:
@@ -980,12 +990,21 @@ def pts_files(fams):
         rules = sorted(by_key[key], key=lambda r: r["id"])
         ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules])
 
-        def make(rules=rules):
-            raw = json.dumps({r["id"]: [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])] for r in rules},
-                             ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        def make(rules=rules, version=ck):
+            points = {r["id"]: [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])] for r in rules}
+            raw = json.dumps({"version": version, "points": points}, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
             return gzip.compress(raw.encode("utf8"), compresslevel=6, mtime=0)
-        out[key] = (ck[:8], cached_blob(ck, make))
+        out[key] = (ck, cached_blob(ck, make))
     return out
+
+
+def write_pts_files(pts):
+    """Write one deployed file per stable chunk path; queries are only URLs."""
+    directory = os.path.join(SITE, "data")
+    os.makedirs(directory, exist_ok=True)
+    for key, (_, packed) in pts.items():
+        with open(os.path.join(directory, pts_file_name(key)), "wb") as fh:
+            fh.write(packed)
 
 
 def family_text(f, key, lang):
@@ -1079,6 +1098,9 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
                 "method": r.get("method", "") if f.get("role") == "pi" else "",
                 "sym": symmetry_display(r["domain"], r.get("symmetry") or "none"),
             }
+            # Multi-source literature families specify the publication for each exact rule.
+            if "reference" in r:
+                entry["reference"] = r["reference"]
             if "_bc" not in r:   # normally filled by precompute_derived (build_site)
                 r["_bc"], r["_rec"] = boundary_flags(r["domain"], r["nodes"], r["weights"], r["degree"], r.get("symmetry"))
             if r["_bc"] is not None:
@@ -1108,7 +1130,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
     }
     if not include_pts:
         links["ptsBase"] = pre + "data/"
-        res["ptsHash"] = {k: pts_file_name(k, h) for k, h in (pts_hashes or {}).items()}
+        res["ptsHash"] = {k: pts_file_url(k, h) for k, h in (pts_hashes or {}).items()}
         res["ptsLow"] = LOW_DEG
     return res
 
@@ -1133,6 +1155,11 @@ def page_html(template, data, lang, texts):
     out = template.replace("<!--__HEAD__-->", head)
     out = out.replace("/*__ATLAS__*/null", js)
     out = out.replace("__FONT_DIR__", "fonts/" if lang == "en" else "../fonts/")
+    # Real relative links work on the deployed site, in previews, and without JavaScript.
+    for target in LANGS:
+        href = (("" if lang == "en" else "../") + LANG_DIRS[target]) or "./"
+        out = out.replace("__LANG_%s_HREF__" % target.upper(), href)
+        out = out.replace("__LANG_%s_CURRENT__" % target.upper(), ' aria-current="page"' if lang == target else "")
     out = out.replace('<html lang="en">', '<html lang="%s">' % ("zh-Hans" if lang == "zh" else lang))
     return out
 
@@ -1301,10 +1328,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
     started = time.perf_counter()
     pts = pts_files(fams)
     pts_hashes = {k: v[0] for k, v in pts.items()}
-    os.makedirs(os.path.join(SITE, "data"))
-    for key, (digest, packed) in pts.items():
-        with open(os.path.join(SITE, "data", pts_file_name(key, digest)), "wb") as fh:
-            fh.write(packed)
+    write_pts_files(pts)
     print("Prepared point data (%d files, %.1f MB) in %.2fs" % (len(pts), sum(len(v[1]) for v in pts.values()) / 1e6, time.perf_counter() - started), flush=True)
     for lang in LANGS:
         started = time.perf_counter()

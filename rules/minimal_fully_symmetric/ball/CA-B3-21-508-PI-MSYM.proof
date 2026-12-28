@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-21-508-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/ball/CA-B3-21-508-PI-MSYM.json",
+ "domain": "ball",
+ "degree": 21,
+ "points": 508,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ae3d0edbdca1e658",
+ "stored": {
+  "res_bound": 1.0044140675897498e-16,
+  "res_ok": true,
+  "margin_exact": 0.0024357271090408306,
+  "minw_exact": 0.001665042796284387,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-central",
+  "dist": 3.786901659367551e-12,
+  "r": 6.311500633240092e-13,
+  "equations": 946,
+  "unknowns": 1016,
+  "free": 70,
+  "orbits": 254,
+  "contraction": 3.1181993400207763e-07,
+  "ratio": 0.5000002369174166,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 6.33,
+ "ok_stored": true,
+ "ok_exist": true
+}

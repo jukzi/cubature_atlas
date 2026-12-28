@@ -326,3 +326,22 @@ def rule_symmetry_key(r):
         r["_symkey"] = symmetry_key(r["domain"], h)
         r["_symorder"] = len(h)
     return r["_symkey"]
+
+
+def best_symmetric_rule(rule):
+    """Eligibility for Best symmetric; the disk uses the finite D2 convention.
+
+    Takaki, Forbes and Rolland (2022), section 3.2, use two perpendicular
+    reflection axes for their fully symmetric disk rules. An even dihedral
+    subgroup D_k contains D2, whereas C_k or odd D_k does not. The exact
+    single node at the centre is invariant under every rotation/reflection.
+    The actual stored symmetry key is intentionally not relabelled "full".
+    """
+    if rule["domain"] != "disk":
+        return rule_symmetry_key(rule) == "full"
+    nodes = rule["nodes"]
+    if len(nodes) == 1 and len(nodes[0]) == 2 and all(v == 0 for v in nodes[0]):
+        return True
+    key = rule_symmetry_key(rule)
+    return (key.startswith("d") and key[1:].isdigit()
+            and int(key[1:]) >= 2 and int(key[1:]) % 2 == 0)

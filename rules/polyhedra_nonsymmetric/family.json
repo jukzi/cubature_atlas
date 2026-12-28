@@ -1,0 +1,19 @@
+{
+  "id": "polyhedra_nonsymmetric",
+  "tag": "PHN",
+  "role": "literature",
+  "name": {
+    "en": "Non-symmetric polyhedral rules (sphere, literature)",
+    "de": "Nicht symmetrische Polyederregeln (Sphäre, Literatur)"
+  },
+  "short": {
+    "en": "Polyhedra non-sym.",
+    "de": "Polyeder nicht sym."
+  },
+  "description": {
+    "en": "Published cubature formulas on the unit sphere derived from polyhedral nodes without orientation-reversing weighted orthogonal symmetry in any orientation, including chiral polyhedral compounds with proper rotations. “Non-symmetric” here does not mean that no rotations are present. The atlas's independent symmetry field uses signed coordinate permutations and does not determine membership of this family. Only verified polynomial degrees are recorded; weights sum to 4π, whether all positive or not. Each degree is represented by the smallest verified published rule found in this family, preferring positive weights at equal counts. Published nodes and weights are not optimized or moved; precise provenance and its individual reference number are stated in each rule.",
+    "de": "Veröffentlichte Kubaturformeln auf der Einheitssphäre mit Knoten aus Polyedern ohne orientierungsumkehrende gewichtete orthogonale Symmetrie in beliebiger Orientierung, darunter chirale zusammengesetzte Polyeder mit eigentlichen Rotationen. „Nicht symmetrisch“ bedeutet hier nicht, dass keine Rotationen vorhanden sind. Das unabhängige Symmetriefeld des Atlas verwendet vorzeichenbehaftete Koordinatenpermutationen und entscheidet nicht über die Familienzugehörigkeit. Nur überprüfte Polynomgrade werden angegeben; die Gewichte summieren sich auf 4π, unabhängig von ihren Vorzeichen. Pro Grad wird die kleinste in dieser Familie gefundene und überprüfte veröffentlichte Regel gewählt, bei gleicher Knotenzahl werden positive Gewichte bevorzugt. Veröffentlichte Knoten und Gewichte werden nicht optimiert oder verschoben; die genaue Herkunft und individuelle Referenznummer stehen in jeder Regel."
+  },
+  "references": [63, 67, 64],
+  "author": "Polyhedral literature"
+}

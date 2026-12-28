@@ -4,16 +4,16 @@
   "role": "po",
   "quality": "PO",
   "name": {
-    "en": "Minimal point count for degree n (PO)",
-    "de": "Minimale Knotenzahl für Grad n (PO)"
+    "en": "Best PO rules (minimum point count by degree)",
+    "de": "Beste PO-Regeln (minimale Knotenzahl je Grad)"
   },
   "short": {
-    "en": "Numerical search PO",
-    "de": "Numerische Suche PO"
+    "en": "Best PO",
+    "de": "Beste PO"
   },
   "description": {
-    "en": "Rules with positive weights whose nodes may also lie outside the domain (PO), found by the numerical search of this atlas. Only rules with fewer nodes than the PI rule are stored.",
-    "de": "Regeln mit positiven Gewichten, deren Knoten auch außerhalb des Gebiets liegen dürfen (PO), gefunden von der numerischen Suche dieses Atlas. Gespeichert sind nur Regeln mit weniger Knoten als die PI-Regel."
+    "en": "Smallest eligible rules with positive weights and at least one node genuinely outside the closed domain (PO), whether found by the atlas search or taken from the literature with the original source retained. Only rules with fewer nodes than the best PI rule are stored.",
+    "de": "Kleinste geeignete Regeln mit positiven Gewichten und mindestens einem Knoten tatsächlich außerhalb des abgeschlossenen Gebiets (PO), aus eigener Suche oder unter Beibehaltung der Originalquelle aus der Literatur übernommen. Gespeichert sind nur Regeln mit weniger Knoten als die beste PI-Regel."
   },
   "references": [],
   "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz"

@@ -40,8 +40,8 @@ Each family is one directory under `rules/`. The family name, including its tran
 | `boundary_collocated_recursive` | `own` | Like `boundary_collocated`, but every facet is itself a rule of the family (recursively down to Gauss–Lobatto) |
 | `theoretical_weights` | `own` | Rules whose weights are exactly the theoretical weights of their nodes, w_i = W·ρ(x_i)/Σρ(x_j) (only the nodes are unknowns; `TW`, made by `code/theoretical_weights.py`) |
 | `equal_weights` | `own` | Rules whose nodes all have exactly the same weight (volume / N; interval and triangle, made by `code/equal_weights_search.py`) |
-| `minimal_pointcount_for_degree_n_PI` | `pi` | Smallest rules of the atlas's own search: positive weights, nodes in the closed domain |
-| `minimal_pointcount_for_degree_n_PO` | `po` | Positive weights, at least one node genuinely outside the domain |
+| `minimal_pointcount_for_degree_n_PI` | `pi` | Best PI: smallest eligible rules from the atlas search or literature, positive weights, nodes in the closed domain |
+| `minimal_pointcount_for_degree_n_PO` | `po` | Best PO: smallest eligible rules from the atlas search or literature, positive weights, at least one node genuinely outside the domain and fewer nodes than the best PI rule |
 | `minimal_pointcount_for_degree_n_NI` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and all nodes in the closed domain (`MPCNI`, made by `code/neg_weight_search.py`) |
 | `minimal_pointcount_for_degree_n_NO` | `own` | Smallest rules of the atlas's own search with at least one strictly negative weight and at least one node genuinely outside the domain (`MPCNO`, made by `code/neg_weight_search.py`) |
 | `albrecht_collatz_1958` | `literature` | Positive fully symmetric degree-3 triangle rule (6 nodes), reproduced from Albrecht–Collatz (1958) |
@@ -71,7 +71,7 @@ Quality codes, as used by Cools' encyclopaedia: **PI** = positive weights, all n
 
 The build computes the quality from the numbers and rejects a file whose stored quality is wrong. Example: the PO search had returned a degree-30 square rule with 166 nodes whose nodes all lie inside. That makes it a PI rule, so it now lives in the PI family, one node below the 167-node rule. Both are proven with interval arithmetic.
 
-The `fully_symmetric` (SYM) and `minimal_fully_symmetric` (MSYM) families accept multidimensional PI rules invariant under the full domain group, including reflections. The build checks this from the weighted nodes. Rules in `minimal_fully_symmetric` are produced by full-symmetry orbit removal from `fully_symmetric` rules (`code/minimal_sym_elim.py`).
+The `fully_symmetric` (SYM) and `minimal_fully_symmetric` (MSYM) families accept multidimensional PI rules invariant under the full domain group, including reflections. The build checks this from the weighted nodes. The best symmetric family `minimal_fully_symmetric` can hold eligible rules found by direct search or full-symmetry orbit removal from `fully_symmetric` rules (`code/minimal_sym_elim.py`), as well as suitable published rules with their original source retained. The required full-group symmetry check is unchanged.
 
 The `boundary_collocated` (SBP) family accepts fully symmetric PI rules across all five domains whose boundary nodes coincide with a prescribed facet quadrature rule (such as Gauss–Lobatto on intervals and boxes, or diagonal-E SBP facet rules on triangles and tetrahedra, constructed by `code/sbp_collocated.py`). The build enforces both `full` symmetry and at least one node on the domain boundary (`margin <= INSIDE_TOL`), and `tools/prepare_pr_rules.py` skips unconstrained L2 weight minimisation so fixed boundary nodes are preserved.
 
@@ -175,7 +175,7 @@ For every rule the stored numbers pass, and an exact rule with the stored qualit
 
 The page computes the formula rules (Gauss–Legendre and its products, Gauss–Lobatto, Clenshaw–Curtis, Newton–Cotes) in the browser. The page shows one of these interval rules only if it is stored in `rules/` (`stored_formula_degrees` in `tools/build_atlas.py`). The Gauss products of all domains are built in the browser from the stored Gauss–Legendre rules of the interval (`stored_legendre`) and, on triangle, tetrahedron and pyramid, from Gauss–Jacobi rules that the browser computes. To show higher degrees, add the interval rule files.
 
-The build writes `site/`: the English page, the German, Russian and Chinese pages under `de/`, `ru/` and `zh/`, one static page per rule (both languages, for search engines), the point data in chunks (`data/pts-<domain>-low.<hash>.json.gz` for degrees up to 30 of all families, `data/pts-<domain>-<family>.<hash>.json.gz` above; the page fetches only the chunks of the shown rules), `data/atlas-<family>.json.gz` and `data/atlas-degree-up-to-30.json.gz`, one ZIP per family and one for degrees up to 30 in `downloads/`, and `sitemap.xml`. GitHub Actions run the check on every pull request and publish a live preview of the pull request under `pr-preview/pr-<number>/`. On every push to `main` they deploy `site/` to the `gh-pages` branch, which GitHub Pages serves (`.github/workflows/atlas.yml`).
+The build writes `site/`: the English page, the German, Russian and Chinese pages under `de/`, `ru/` and `zh/`, one static page per rule (both languages, for search engines), the point data in chunks (`data/pts-<domain>-low.json.gz` for degrees up to 30 of all families, `data/pts-<domain>-<family>.json.gz` above; the page fetches only the chunks of the shown rules, using a version query parameter and checking the version in the gzip JSON envelope before attaching nodes to the page metadata. If the deployed data version differs, the page retries once bypassing its cache, then offers an explicit retry/reload rather than mixing versions. Pages still open from before this change have the former hashed paths and need a one-time reload), `data/atlas-<family>.json.gz` and `data/atlas-degree-up-to-30.json.gz`, one ZIP per family and one for degrees up to 30 in `downloads/`, and `sitemap.xml`. GitHub Actions run the check on every pull request and publish a live preview of the pull request under `pr-preview/pr-<number>/`. On every push to `main` they deploy `site/` to the `gh-pages` branch, which GitHub Pages serves (`.github/workflows/atlas.yml`).
 
 ## Single-CPU simplex solves
 
@@ -327,3 +327,49 @@ duplicate scan from 1,024 points and the interval Legendre recurrence from
 functions run when Numba is absent or `NUMBA_DISABLE_JIT=1` is set. No fast
 math is used. Dense moment products and least-squares solves use NumPy's
 BLAS and LAPACK routines.
+
+### Examples reference integrals
+
+The exact/reference values for Figures D and E are precomputed in
+`site_template/index.html` (`REFERENCE_INTEGRALS`), not evaluated when the page
+loads or the function changes. If an example function or domain changes, regenerate
+the table offline and review the changed values:
+
+```sh
+python tools/precompute_reference_integrals.py --out reference-table.js --update-template site_template/index.html
+```
+
+The optional generator needs NumPy with extended-precision `longdouble` (for
+example Linux x86-64) and mpmath. It uses 60-digit analytic formulas where
+available, cross-checks them by product quadrature, and otherwise increases
+extended-precision Gaussian product orders until the values converge. For the
+sphere it uses surface measure (4π), and for the ball the radial volume measure
+(4π/3). Independent Fourier formulas check round-domain cosine, sine and sinc
+references; separated formulas check prism and pyramid cosine and sine. The browser only reads the rounded constants, including the analytic
+(`A`) or numerical-reference (`R`) source flag. This one-time generator is
+not required in a normal site build.
+
+### Polyhedral sphere literature families
+
+The two polyhedral sphere literature families require an individual integer
+`reference` (one of the family's reference IDs) in each rule JSON, in addition
+to the existing literature `source` and `origin` metadata. This identifies the
+actual publication in Table 1 even when a family has several references. The
+ordinary rule schema and interval-proof content hash are unchanged.
+
+`polyhedra_symmetric` admits a weighted orientation-reversing orthogonal
+symmetry (inversion, reflection or rotoreflection), in arbitrary orientation.
+`polyhedra_nonsymmetric` has no such symmetry; chiral compound rules may still
+have proper rotations. The numerical checker `tools/sphere_polyhedra.py`
+enumerates orientation-reversing isometries from two reference nodes and
+requires a bijection of the entire weighted set. This does not replace the
+Atlas symmetry field, whose sphere group is the 48 signed coordinate
+permutations, nor relax any moment or interval proof. For example, an
+icosahedral rule may have an Atlas symmetry key other than `full` even though
+its actual geometric symmetry group is Ih. Describe a published geometric
+group in the rule's method or source text; keep the computed Atlas key.
+
+Both families retain only the smallest verified published candidate at each
+original exact degree, preferring positive weights for equal counts. Do not
+change any published nodes or weights, infer higher degrees from approximate
+point sets, or replace existing literature entries in other families.

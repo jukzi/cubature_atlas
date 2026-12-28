@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-39-1946-PI-PHS",
+ "file": "rules/polyhedra_symmetric/sphere/CA-S2-39-1946-PI-PHS.json",
+ "domain": "sphere",
+ "degree": 39,
+ "points": 1946,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7df0623dc7473752",
+ "stored": {
+  "res_bound": 7.284099255227103e-16,
+  "res_ok": true,
+  "margin_exact": -2.519695942197416e-16,
+  "minw_exact": 0.005384696924029314,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.6337888741622928e-15,
+  "mode": "sym48",
+  "equations": 40,
+  "unknowns": 135,
+  "dist": 1.623244814399132e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 3.14,
+ "ok_stored": true,
+ "ok_exist": true
+}
