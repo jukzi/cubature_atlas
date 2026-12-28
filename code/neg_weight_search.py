@@ -79,7 +79,7 @@ FAMILY_BY_QUALITY = {
 DEFAULT_SYMMETRIES = {
     "triangle": ("full", "chiral", "mirror", "none"),
     "square": ("full", "demi", "chiral", "central", "mirror", "none"),
-    "tetra": ("full", "chiral", "central", "mirror", "none"),
+    "tetra": ("full", "chiral", "c3", "central", "mirror", "none"),
     "cube": ("full", "demi", "chiral", "central", "mirror", "none"),
 }
 
@@ -146,6 +146,11 @@ PROTOTYPE_POINTS = {
         (0.15, 0.15, 0.35),
         (0.11, 0.19, 0.29),
     ),
+    # Three cyclically permuted barycentric coordinates, fourth fixed.
+    ("tetra", "c3"): (
+        (0.2, 0.2, 0.2),
+        (0.11, 0.19, 0.29),
+    ),
     ("tetra", "central"): (
         (0.15, 0.15, 0.35),
         (0.11, 0.19, 0.29),
@@ -205,6 +210,13 @@ def build_basis_and_group(domain, degree, symmetry_name):
         base_basis = cg.SimplexBasis(dim, degree)
     else:
         base_basis = cg.CubeBasis(dim, degree)
+    if domain == "tetra" and symmetry_name == "c3":
+        # The tetrahedral A4 chiral group is not C3. Rotate three vertices
+        # around the axis through the fourth vertex and opposite face centre.
+        G = [cg.AffineTransform(np.roll(np.eye(3), i, axis=0), np.zeros(3)) for i in range(3)]
+        return G, cg.SymmetricBasis(base_basis, symmetry_name, G)
+    if symmetry_name == "c3":
+        raise ValueError("C3 mode here is specific to the tetrahedron")
     prepared = cg.prepare_symmetry(base_basis, symmetry_name)
     if prepared is None:
         raise ValueError(
@@ -307,7 +319,29 @@ def exterior_ray_point(domain, point, margin):
     return center + direction * ((radius + margin) / face_slope)
 
 
-def mixed_exterior_start(domain, orbits, rng, bound):
+def sign_start_indices(orbits, max_negative_nodes):
+    """Eligible single negative orbits by the exact positive-node rank bound.
+
+    This is only start selection: the subsequent unrestricted solver may
+    freely change signs and is accepted only by the independent rule checker.
+    """
+    return [i for i, orbit in enumerate(orbits) if max_negative_nodes is None or orbit.size <= max_negative_nodes]
+
+
+def mixed_negative_start(orbits, rng, max_negative_nodes):
+    """Start NI with one eligible strictly negative mass, all nodes unchanged."""
+    eligible = sign_start_indices(orbits, max_negative_nodes)
+    if len(orbits) < 2 or not eligible:
+        return None
+    fixed = [i for i in eligible if orbits[i].spatial_dof == 0]
+    negative = int(rng.choice(fixed or eligible)) if rng.random() < .75 else int(rng.choice(eligible))
+    sizes = np.asarray([o.size for o in orbits], dtype=float)
+    weights = np.full(len(orbits), 1.2/(sizes.sum()-sizes[negative]))
+    weights[negative] = -.2/sizes[negative]
+    return pack_unconstrained(orbits, weights)
+
+
+def mixed_exterior_start(domain, orbits, rng, bound, max_negative_nodes=None):
     """Exterior/sign-mixed joint start; coordinates and weights are independent.
 
     At least one representative is genuinely exterior; the negative orbit
@@ -315,6 +349,9 @@ def mixed_exterior_start(domain, orbits, rng, bound):
     to total mass one. No quality constraint is relaxed during acceptance.
     """
     if len(orbits) < 2 or bound <= 0:
+        return None
+    eligible = sign_start_indices(orbits, max_negative_nodes)
+    if not eligible:
         return None
     movable = [i for i, o in enumerate(orbits) if o.spatial_dof > 0]
     for i in rng.permutation(movable):
@@ -327,9 +364,14 @@ def mixed_exterior_start(domain, orbits, rng, bound):
         # A negative centroid is natural for many centrally symmetric
         # rules. Otherwise vary the negative orbit independently, favoring
         # a different orbit from the exterior one.
-        fixed = [j for j, orbit in enumerate(orbits) if orbit.spatial_dof == 0]
-        other = [j for j in range(len(orbits)) if j != i]
-        negative = int(rng.choice(fixed or other)) if rng.random() < 0.75 else int(rng.integers(len(orbits)))
+        fixed = [j for j in eligible if orbits[j].spatial_dof == 0]
+        other = [j for j in eligible if j != i]
+        if rng.random() < .75:
+            negative = int(rng.choice(fixed or other or eligible))
+        elif max_negative_nodes is None:
+            negative = int(rng.integers(len(orbits)))  # historical replay stream
+        else:
+            negative = int(rng.choice(eligible))
         sizes = np.asarray([o.size for o in orbits], dtype=float)
         weights = np.full(len(orbits), 1.2 / (sizes.sum() - sizes[negative]))
         weights[negative] = -0.2 / sizes[negative]
@@ -1091,7 +1133,9 @@ def search_rules(
         # Keep the old start-index range valid for exact historical replays.
         # Alternate old VarPro starts with explicitly exterior signed starts
         # while retaining the same total restart budget.
-        start_indices = [i if quality != "NO" or i % 2 == 0 else starts + i
+        # Indices [starts, 2*starts) retain the old unconstrained NO
+        # mixed-start replay. New constrained sign starts use a fresh range.
+        start_indices = [i if quality not in ("NI", "NO") or i % 2 == 0 else 2*starts + i
                          for i in range(starts)]
 
     allow_outside = quality in ("NO", "any")
@@ -1114,7 +1158,13 @@ def search_rules(
             # The ordinary VarPro solve may erase the sign and exterior
             # branch before the joint optimization. Explicit mixed starts
             # enter the joint solver directly.
-            param1 = mixed_exterior_start(domain, orbits, rng, bound) if quality == "NO" and r_idx >= starts else None
+            param1 = None
+            max_negative_nodes = points - lower + 1
+            if quality == "NO" and r_idx >= starts:
+                param1 = mixed_exterior_start(domain, orbits, rng, bound,
+                    max_negative_nodes if r_idx >= 2*starts else None)
+            elif quality == "NI" and r_idx >= 2*starts:
+                param1 = mixed_negative_start(orbits, rng, max_negative_nodes)
             if param1 is None:
                 theta1, w1 = solve_varpro_stage(
                     domain,
@@ -1215,7 +1265,7 @@ def parse_args(argv=None):
     parser.add_argument(
         "--symmetry",
         default="full",
-        choices=("full", "demi", "chiral", "central", "mirror", "none", "auto"),
+        choices=("full", "demi", "chiral", "c3", "central", "mirror", "none", "auto"),
         help="Symmetry group to search in (or 'auto' to try all applicable groups).",
     )
     parser.add_argument("--seed", type=int, default=0, help="Base RNG seed.")
