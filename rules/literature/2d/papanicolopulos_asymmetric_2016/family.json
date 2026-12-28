@@ -1,0 +1,21 @@
+{
+  "id": "papanicolopulos_asymmetric_2016",
+  "tag": "PPA",
+  "role": "literature",
+  "name": {
+    "en": "Papanicolopulos 2016 (asymmetric triangle, literature)",
+    "de": "Papanicolopulos 2016 (asymmetrische Dreiecksregeln, Literatur)"
+  },
+  "short": {
+    "en": "Papanicolopulos 2016 asymmetric",
+    "de": "Papanicolopulos 2016 asymmetrisch"
+  },
+  "description": {
+    "en": "Original published numerical tables, independent full-moment and interval proof checks. Literature, positive weights and some exterior nodes (PO). The numerical data are unchanged except any exact normalization of weights to the reference domain.",
+    "de": "Originale veröffentlichte numerische Tabellen mit unabhängigen Momenten- und Intervallbeweisen. Literaturregeln mit positiven Gewichten und einzelnen außenliegenden Knoten (PO). Die numerischen Daten sind unverändert, abgesehen von einer gegebenenfalls exakten Normierung der Gewichte auf das Referenzgebiet."
+  },
+  "references": [
+    69
+  ],
+  "author": "Stefanos-Aldo Papanicolopulos"
+}

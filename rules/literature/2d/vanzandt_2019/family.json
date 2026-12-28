@@ -1,0 +1,21 @@
+{
+  "id": "vanzandt_2019",
+  "tag": "VZ",
+  "role": "literature",
+  "name": {
+    "en": "Van Zandt 2019 (disk and ball, literature)",
+    "de": "Van Zandt 2019 (Kreisscheibe und Kugel, Literatur)"
+  },
+  "short": {
+    "en": "Van Zandt 2019",
+    "de": "Van Zandt 2019"
+  },
+  "description": {
+    "en": "Original published numerical tables, independent full-moment and interval proof checks. Literature, positive weights and some exterior nodes (PO). The numerical data are unchanged except any exact normalization of weights to the reference domain.",
+    "de": "Originale veröffentlichte numerische Tabellen mit unabhängigen Momenten- und Intervallbeweisen. Literaturregeln mit positiven Gewichten und einzelnen außenliegenden Knoten (PO). Die numerischen Daten sind unverändert, abgesehen von einer gegebenenfalls exakten Normierung der Gewichte auf das Referenzgebiet."
+  },
+  "references": [
+    68
+  ],
+  "author": "James R. Van Zandt"
+}
