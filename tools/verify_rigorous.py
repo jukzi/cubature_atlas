@@ -3806,6 +3806,17 @@ def check_rule(path):
     W = [float(v) for v in Wq]
     q = r.get("quality") or ""
 
+    if dom == "prism" and r.get("family") == "equal_weights" and r.get("symmetry") == "full":
+        # A complete D3h decomposition and fixed equal weights avoid the huge
+        # unrestricted Jacobian. The specialized proof validates both itself.
+        import prism_equal_sym_proof
+        alt = prism_equal_sym_proof.prove(n, Xq, Wq)
+        set_quality_proved(alt, out["stored"])
+        out["exist"] = alt
+        if verdict(out) == (True, True):
+            out["seconds"] = round(time.time() - t0, 2)
+            return out
+
     res = prove(dom, n, X, W, Xq, 0.0)
     set_quality_proved(res, out["stored"])
     out["exist"] = res
