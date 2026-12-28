@@ -11,7 +11,7 @@
  "method": "Warm degree extension from proven CA-T2-150-3916-PI-MPC: split 150 separated C3 orbits (450 additional nodes), column-scaled joint damped Newton in physical coordinates, then positive log-barycentric/log-weight polish; saved physical checkpoints. Start of nested triangles (rings at distance (0.75 + 0.96 k) pi / (n + 2) from the boundary) outside and a C3 symmetric hexagonal lattice inside, in square-root barycentric angle space; one solve with code/cubature_generic.py (variable projection, geodesic LM, boundary penalty)",
  "author": "OpenAI (AI-assisted)",
  "reproduce": {"script": "code/triangle_warm_degree.py", "seed": 71, "command": "python code/triangle_ring_lattice_start.py --degree 150 --extra 90 --first-row 0.75 --spacing 0.96 --inner-fraction 0.6 && python code/triangle_warm_degree.py --source rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-150-3916-PI-MPC.json --degree 151 --add 450 --physical --steps 92 --resume warm151-plus450.npz --out results && python code/triangle_warm_degree.py --source rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-150-3916-PI-MPC.json --degree 151 --add 450 --from-physical warm151-plus450.npz --resume warm151-plus450-log.npz --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 3.3306690738754696e-16,
  "nodes": [
   [0.9995223377243639, 0.00023761909691203718, 3.752514839984114e-07],
