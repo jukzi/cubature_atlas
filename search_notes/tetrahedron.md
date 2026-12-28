@@ -72,3 +72,8 @@ Sweep over `--extra-unk` 0, 4, 8, 12 and `--r0` 0.72, 0.76 with `--dr 0.86`, 1 t
 
 - Degree 9, facet_weight_search.py with theoretical weights, 74 to 92 nodes in steps of three and 140 iterations per count, best orthonormal residual 0.00845 at 80 nodes. Several nodes coalesced.
 - Equal weights, degree 21: fixed D2 refits from 3376–4176 nodes stalled at 0.0017; S4 uniform lattices 3276–4960 stalled at 0.00079. Unrestricted Duffy logits at 5984 satisfied moments but coalesced. Ordered barycentric gaps with the S4 invariant Dubiner basis and nearest-orbit removal yielded distinct PI nodes; use `code/tetra_equal_gap_refit.py`.
+
+## Whole-orbit exchanges and degree lowering
+
+- Full S4 q22/616 (WHZ) →613 (4→centroid) →605 (12→4) →601 (24→12+4+4), with analytic Dubiner LM and inward/L2 polish (`code/tetra_orbit_exchange.py`, `code/tetra_orbit_recombine.py`, `code/tetra_orbit_chain.py`). Recombining large orbits can gain free variables while reducing points. Further ranked moves missed.
+- q24/740→737 by 4→centroid and analytic bounded trust-region reflective refit plus LM (`code/tetra_orbit_center_trf.py`); higher-degree warm descent from q24/737 to q23/668, then inward/L2 polish. q17/284, q19/383, q20/441 and q21/504 extensive first/second-pass exchange and continuation not improved; don't restart identical streams.

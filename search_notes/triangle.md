@@ -121,3 +121,8 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - Degree 4, facet_weight_search.py found TW with 7 nodes and EQW with 8. At degree 6, EQW with 14–18 nodes stalled at residual 0.0037 over three starts per count (140 iterations each).
 
 - Degree 151 warm extension: start from proven q150/N3916, split 150 separated C3 orbits (N4366), joint physical LM then log-barycentric/log-weight polish with `triangle_warm_degree.py`; full invariant norm 3.2e-13, monomial 3.3e-16. N3916 and N4006 time-limited attempts did not converge; a further 3-node deletion was attempted.
+
+## Recent literature reductions and failed starts
+
+- Full S3 q43: WHZ337 →336 by deleting the centroid, distributing its mass over three nearest surviving orbits, then geodesic LM (`code/triangle_s3_restructure.py` or `code/triangle_centroid_reduce.py`). Further 333/334 layouts missed. q45: stock `minimal_sym_elim.py` from higher q46/382 reduced to364 (literature367); q361/363 missed.
+- q42/319: near-coincident 3-orbits produced a near-singular fold; smallest residual norm 2.66e-7 while interior. Pseudo-arclength continuation held the other 168 invariant equations to ~1e-14 but did not remove the last residual. q10 PI23 and q11 PI26 lower-count fits did not converge to interior rules.

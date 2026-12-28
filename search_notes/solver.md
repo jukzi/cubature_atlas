@@ -112,3 +112,8 @@ five nodes with one negative weight. A four-node refit failed. The five
 nodes passed strict NI verification. Short NO attempts at tetrahedron
 degrees 3 and 6 did not beat the positive comparison counts. A triangle
 degree-6 PO test reached the moment matrix bound of ten nodes.
+
+## Literature counts and continuation
+
+- Distinguish a known dimension/point lower bound from a heuristic estimate. A small moment residual, timeout, rank-deficient Jacobian, and failed interval enclosure are distinct outcomes. Record the actual target and residual. Use a proved equal/higher-degree rule as a compact start or count cap; don't relabel it as an independently found record. Search limits must bound real workspace and approximate point-count growth, not just memory allocations; avoid a large tensor or dense fallback that cannot reasonably reach the target.
+- Orbit exchanges can increase degrees of freedom without increasing point count: in S3, splitting a 6-orbit into two 3-orbits adds a free variable at fixed N; in S4, 24→12+4+4 reduces N by4 while increasing free variables by3. Combine exchanges with centroid swaps and fixed-mass continuation. Refit and apply full exactness, quality and symmetry checks, especially when dropping symmetry for Best PI.

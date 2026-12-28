@@ -1,3 +1,9 @@
 # Prism search notes
 
 - Equal weights, degree 21: angular farthest-orbit densification, 2280 nodes (0.0181 residual), 3240 and 4200 timed out; scaled row-space fits at 6120 and 8040 stalled at 0.253 and 0.169. Allocate integer full D3h orbit copies proportional to the source rule mass instead, then jitter and refit with ordered barycentric gaps (`code/prism_equal_mass_search.py`); 6513 distinct interior nodes, nearest-orbit removal yielded 6495.
+
+## Compact variable-weight rules
+
+- D3h q9: DW60→59 by merging centroid plus axial pair into one axial pair. q16: DW264→255 via z-reflected smooth interior mass fading; vanishing-node coordinates move during the fade (`code/prism_literature_reduce.py`). Further removal attempts missed.
+- High-degree `code/prism_compact_extend.py`: degree elevation from compact q27/1080, add farthest angular orbits and solve invariant projected Dubiner/Legendre equations (q29: 495 instead of roughly 2500 mirror equations; ~35 MiB for 1430 points). Real family wrappers q29/1430 and q31/1750; bounded 10% growth, no oversized tensor fallback. The old dense warm backend exceeded its workspace at q29+ and the naive fallback timed out. Use a proved lower-degree compact start, not a triangle × interval grid of ~2400 points.
+- Full D3h variable orbit weights can be rigorously proved via exact rational orbit matching, invariant polynomial equations including the constant and interval Krawczyk inclusion, rather than a huge unrestricted prism matrix; local q29/1430 in44.5s, q31/1750 in24.5s. No tolerances changed; fallback unchanged. See `tools/prism_equal_sym_proof.py` variable-weights route.

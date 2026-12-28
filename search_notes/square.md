@@ -60,3 +60,9 @@ Combine four coincident pairs in CA-C2-95-1896-PI-MSYM with
 `code/merge_duplicate_nodes.py` before ranking orbits. Six elimination
 steps with all moves, eight tries and two homotopy steps reached 1736
 distinct nodes from 1892 in about 122 seconds. Strict verification passed.
+
+## Recent D4 record reductions
+
+- Full symmetry: stock center swap q43/336→333, axis demotion q49/433→429, center swap q61/660→657. q75/1001 has a nearly axis-coincident 8-orbit; `code/square_snap_near_axis.py` coalesces four pairs (997), then stock orbit elimination yields988. Further elimination stalled.
+- `code/square_merge_close_nodes.py`: mass-weighted coalescence preserves D4 symmetry when close pairs are symmetric. Strictly verified q105/2121→2117, q111/2317→2309, q117/2589→2585, q119/2625→2609, q125/3017→2993, q141/3953→3949. Check same/higher-degree dominance first; q99 and129 merges were dominated.
+- q25/117: simultaneous center insertion, orbit demotion and stratum replacement reached invariant norm9.75e-6 but an outer orbit, not exact PI. Unrestricted q12/30 best residual ~1.8e-3; NO15/42 not found.

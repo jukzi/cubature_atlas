@@ -38,3 +38,7 @@ These are misses of sampled starts, not nonexistence results. Try other ranks, s
 ## Prescribed weights in collapsed angles
 
 - Degree 11, facet_weight_search.py found 151 nodes with theoretical weights after trying 136, 141 and 146. Check separation as well as residuals, since angles may represent nearly coincident nodes.
+
+## Axis-weight continuation
+
+- Full D4: `code/pyramid_axis_homotopy.py` gradually fixes one positive central-axis orbit weight toward zero while refitting others. DW q16/254→253 and q23/665→664; follow-up 252/663 axis trials did not converge. q11/92→91 direct deletion is overdetermined; splitting/demotion attempts reached two alternative exact 92-point layouts but no lower count.

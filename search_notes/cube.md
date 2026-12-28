@@ -76,3 +76,7 @@ A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trim
 - Xiao–Gimbutas (2010): 74@10 has no node data (the published code has 73 nodes).
 - Pinkse (2026): 82@11, 128@13, 188@15, 266@17, 612@23, 964@27 have node data; even degrees are covered by the next odd degree.
 - One cube weight pair was wrong in print and was recomputed by least squares: always run the moment check.
+
+## Full Oh literature warm reductions
+
+- DW q37/2506→2490→2466→2459 with `code/reproduce_cube_warm_start.py --degree 37 --group Oh --moves 15 --seed 41`; strict PI proof passed. Same stock warm reductions at q13/15/17/19/21/23/27/31/33/39 did not reduce the literature count. Replacing large single orbits by multiple smaller strata at q15/17/21/23 also missed; change starts/layouts rather than repeating.
