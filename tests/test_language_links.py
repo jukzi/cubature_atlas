@@ -120,7 +120,8 @@ function load(lang,uri){
   const window={addEventListener:(k,fn)=>events[k]=fn};
   const applyLang=()=>{},refresh=()=>{}, requestAnimationFrame=()=>{},loop=()=>{},setInterval=()=>{};
   var ideasRendered=null,ID_FIG=[];
-  const idRun=()=>{throw new Error('unexpected disk figure')};
+  const idRun=()=>{};
+  const idFigDiskRuns=()=>({nodes:[el('figure')],figs:[{}]}),idFigSphereCoordinates=()=>{},idFigSphereFull=()=>{};
   const idFigInterval=()=>{},idFigTriOctant=()=>{},idFigTriTurn=()=>{},idFigTriRemove=()=>{},idFigTriFills=()=>{},idFigSqRemove=()=>{};
   const showWorkspace=k=>{workspace=k;if(k==='domains')renderDomains();if(k==='ideas'&&st.dom==='disk')renderIdeas()};
   eval(read('function renderDomains(', 'function showWorkspace('));

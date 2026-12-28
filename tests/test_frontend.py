@@ -33,7 +33,8 @@ for(const id of ['ideas-cards','ideas-title','ideas-intro','ideas-toc'])els['#'+
 const $=id=>els[id],document={createElement:element};
 let LANG='en',T,ideasRendered=null,ID_FIG=[],workspace='ideas';
 const st={dom:'disk'},DOM={disk:{lab:{en:'Disk',de:'Kreisscheibe',ru:'Круг',zh:'圆盘'}}};
-const t=k=>T[k],idRun=()=>{throw new Error('unexpected figure')};
+const t=k=>T[k],idRun=()=>{};
+const idFigDiskRuns=()=>({nodes:[element('figure')],figs:[{}]}),idFigSphereCoordinates=()=>{},idFigSphereFull=()=>{};
 const idFigInterval=()=>{},idFigTriOctant=()=>{},idFigTriTurn=()=>{},idFigTriRemove=()=>{},idFigTriFills=()=>{},idFigSqRemove=()=>{};
 eval(read('var ID_SECTIONS=', "window.addEventListener('resize',function(){if(workspace==='ideas'"));
 const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));
@@ -55,6 +56,7 @@ for(const lang of ['en','de','ru','zh']){
     assert.equal(cards[i].id,'idea-'+key);
     assert.equal(cards[i].children[0].textContent,T['idea_'+key+'_h']);
     assert.equal(cards[i].children[1].innerHTML,T['idea_'+key]);
+    assert.equal(cards[i].children[2].children[0].tag,'figure');
   }
   for(const s of ['R<sup>2</sup> = 1 − √(1 − r<sup>2</sup>)','w/(2√(1 − r<sup>2</sup>))','486'])
     assert.ok(T.idea_disk1.includes(s),lang+' missing '+s);
@@ -355,7 +357,30 @@ for(const lang of ['en','de','ru','zh']){
  assert.ok(T[k],lang+' '+k);if(lang!=='en')assert.equal(T._source[k],crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16));}
  assert.ok(T.idea_sphere1.includes('QSC'));assert.ok(T.idea_sphere3.includes('HEALPix'));assert.ok(T.symx_sphere_full.includes('48'));
 }
-assert.ok(html.includes("sphere:[['sphere1',1,null],['sphere2',2,null],['sphere3',2,null],['sphere4',4,null]]"));
+assert.ok(html.includes("sphere:[['sphere1',1,idFigSphereCoordinates]"));
+assert.ok(html.includes("['sphere4',4,idFigSphereFull]"));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_round_symmetry_and_construction_figures(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), crypto=require('crypto');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const dot3=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const sySameP=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))<1e-9;
+eval(read('var SY_SQ3=', '/* ---- figures ---- */'));
+eval(read('var SY_KEYS=', 'function symAnchor('));
+eval(read('function syUnit(', 'function sySphericArc('));
+const area=P=>P.reduce((a,p)=>{for(let j=1;j+1<p.length;j++)a+=2*Math.atan2(Math.abs(dot3(p[0],cross3(p[j],p[j+1]))),1+dot3(p[0],p[j])+dot3(p[j],p[j+1])+dot3(p[j+1],p[0]));return a;},0);
+for(const key of SY_KEYS.sphere){const g=syGroup('sphere',key),p=sySphericPiece(g.hs);assert.ok(Math.abs(area(p)*g.G.length-4*Math.PI)<1e-9,key);for(const poly of p)for(const x of poly){assert.ok(Math.abs(Math.hypot(...x)-1)<1e-12);assert.ok(g.hs.every(a=>dot3(a,x)<1e-10));}const n=syUnit([.31,.84,-.23]),front=p.map(v=>sySphericClip(v,n)),back=p.map(v=>sySphericClip(v,n.map(x=>-x)));assert.ok(Math.abs(area(front)+area(back)-area(p))<1e-9);}
+eval(read('function syDiskSpec(', 'function syDrawDisk('));assert.equal(syDiskSpec('c2').order,2);assert.equal(syDiskSpec('d2').order,4);assert.equal(syDiskSpec('d6').order,12);assert.equal(syDiskSpec('none').order,1);
+assert.ok(html.includes("if(dom==='sphere'||dom==='ball')return syDrawRound(fig,grp,ctx,C,sel)"));
+assert.ok(html.includes("if(fig.dom==='disk')return syDrawDisk(fig)"));
+const data=JSON.parse(read('var ID_ROUND=', ';\nfunction idRoundRadius').slice(13));
+for(const [k,n,m] of [['lambert',220,220],['qsc',220,220],['fibonacci',220,220],['healpix',300,220],['full',220,252],['diskUniform',111,111],['diskGauss',225,225],['diskSquare',121,121],['diskInterleaved',231,225]]){const r=data[k],d=k.startsWith('disk')?2:3;assert.equal(r.start.length,n);assert.equal(r.sol.length,m);for(const p of r.start.concat(r.sol)){assert.equal(p.length,d+1);assert.ok(p[d]>0);if(d===3)assert.ok(Math.abs(Math.hypot(...p.slice(0,3))-1)<2e-7);else assert.ok(Math.hypot(...p.slice(0,2))<=1+1e-7);}}
+const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));for(const lang of ['en','de','ru','zh']){const T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));for(const k of Object.keys(en).filter(k=>k.startsWith('ideaRound')||['symReadSphere','symReadRoundBall','symDiskMaps','symDiskNone','symDiskCyclic','symDiskDihedral','symDiskRead'].includes(k))){assert.ok(T[k],lang+' '+k);if(lang!=='en')assert.equal(T._source[k],crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16));}}
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
