@@ -11,7 +11,7 @@
  "method": "Exact copy of rules/boundary_collocated/square/CA-C2-63-1065-PI-SBP.json; nodes and weights unchanged. Full-symmetry boundary-collocated PI rule on [-1, 1]^2 with fixed LGL edge nodes and 124 interior orbits solved by Levenberg-Marquardt",
  "author": "Claude (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": 0, "command": "python code/sbp_collocated.py square --degree 63 --facet lgl --seed 0 --starts 24 --targeted --big-start-2d --fast-eliminate --big-factor 2 --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 8.326672684688674e-17,
  "nodes": [
   [-1.0, -1.0, 1.6117081156008737e-05],

@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-55-1094-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/sphere/CA-S2-55-1094-PI-MSYM.json",
+ "domain": "sphere",
+ "degree": 55,
+ "points": 1094,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "69212336ab9bc6d0",
+ "stored": {
+  "res_bound": 7.511538843202533e-16,
+  "res_ok": true,
+  "margin_exact": -4.232734831126349e-16,
+  "minw_exact": 0.002395770954412145,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7160266135676324e-15,
+  "mode": "sym48",
+  "equations": 75,
+  "unknowns": 78,
+  "dist": 3.6538272845864254e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 5.17,
+ "ok_stored": true,
+ "ok_exist": true
+}
