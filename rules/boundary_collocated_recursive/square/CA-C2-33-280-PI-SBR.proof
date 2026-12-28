@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-33-280-PI-SBR",
+ "file": "rules/boundary_collocated_recursive/square/CA-C2-33-280-PI-SBR.json",
+ "domain": "square",
+ "degree": 33,
+ "points": 280,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d018798dee87f172",
+ "stored": {
+  "res_bound": 8.912663021367964e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 1.5784764576932897e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4840603736306714e-16,
+  "kratio": 0.6666666674349924,
+  "mode": "sym8",
+  "equations": 81,
+  "unknowns": 98,
+  "dist": 1.9106995195957418e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.21,
+ "ok_stored": true,
+ "ok_exist": true
+}
