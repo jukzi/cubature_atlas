@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Reflection-symmetric equal weights, analytic even Legendre moments, ordered positive normalized gaps with a fixed minimum separation; row-scaled damped Newton and actual lower-count trials.",
  "reproduce": {"script": "code/interval_equal_gap.py", "seed": 71, "command": "python code/interval_equal_gap.py --degree 23 --seed 71 --steps 180 --min-gap 2e-06 --max-factor 1.25 --out rules/equal_weights/interval"},
  "nodes": [
