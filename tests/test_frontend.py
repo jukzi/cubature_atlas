@@ -1122,6 +1122,8 @@ const cases = [
   ["/cubature_atlas/tetra/invalid_src/8/", "", "", null],
   ["/cubature_atlas/rules/foo/square/", "", "", null],
   ["/cubature_atlas/rules/gauss_kronrod/interval/CA-C1-05-3-PI-GK.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/1d/gauss_kronrod_1964/interval/CA-C1-05-3-PI-GK.json"],
+  ["/cubature_atlas/rules/womersley_2018/sphere/CA-S2-03-6-PI-WO.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/2d/womersley_2018/sphere/CA-S2-03-6-PI-WO.json"],
+  ["/cubature_atlas/de/rules/literature/3d/diallo_worku_2026/prism/CA-W3-05-16-PI-DW.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/3d/diallo_worku_2026/prism/CA-W3-05-16-PI-DW.json"],
   ["/cubature_atlas/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
   ["/cubature_atlas/de/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
   ["/cubature_atlas/ru/cube/npi/8/", "", "", "/cubature_atlas/ru/?dom=cube&src=found&n=8"],

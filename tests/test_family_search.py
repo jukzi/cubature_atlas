@@ -904,7 +904,7 @@ class SearchTests(unittest.TestCase):
                     folder = Path(tmp)/"rules"/family
                     folder.mkdir(parents=True)
                     for name in ("family.json", "check.py", "search.py"):
-                        shutil.copyfile(ROOT/"rules"/family/name, folder/name)
+                        shutil.copyfile(search.family_directory(ROOT/"rules",family)/name, folder/name)
                     env = dict(os.environ)
                     env["PYTHONPATH"] = os.pathsep.join([str(ROOT/"tools"), env.get("PYTHONPATH", "")])
                     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
@@ -931,7 +931,7 @@ class SearchTests(unittest.TestCase):
         folder = self.root/"rules"/family
         folder.mkdir(parents=True)
         for name in ("family.json", "check.py", "search.py"):
-            shutil.copyfile(ROOT/"rules"/family/name, folder/name)
+            shutil.copyfile(search.family_directory(ROOT/"rules",family)/name, folder/name)
         env = dict(os.environ)
         env["PYTHONPATH"] = os.pathsep.join([str(ROOT/"tools"), env.get("PYTHONPATH", "")])
         env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")

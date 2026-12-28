@@ -26,12 +26,12 @@ Reproduces for comparison the classical fully symmetric positive-interior degree
 There is no separate import script in `code/` for this single-rule family; the rule file was constructed directly from the exact rational barycentric orbit coordinates and weights in the paper, stored in double precision in:
 
 ```text
-rules/albrecht_collatz_1958/triangle/CA-T2-03-6-PI-AC.json
+rules/literature/2d/albrecht_collatz_1958/triangle/CA-T2-03-6-PI-AC.json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). Both the floating-point check and the rigorous interval proof are verified by:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). Both the floating-point check and the rigorous interval proof are verified by:
 
 ```bash
 python tools/build_atlas.py --check
-python tools/verify_rigorous.py rules/albrecht_collatz_1958/triangle/CA-T2-03-6-PI-AC.json
+python tools/verify_rigorous.py rules/literature/2d/albrecht_collatz_1958/triangle/CA-T2-03-6-PI-AC.json
 ```

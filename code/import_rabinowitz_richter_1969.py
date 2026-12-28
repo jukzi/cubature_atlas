@@ -13,6 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from rule_paths import domain_directory, family_directory
 from rule_io import dumps_rule  # noqa: E402
 
 FAMILY = "rabinowitz_richter_1969"
@@ -147,7 +148,7 @@ def main():
                 "origin": "literature", "method": "taken from the literature (16 digits as printed, symmetric orbits generated), moment equations re-checked by the build",
                 "author": "Rabinowitz, Richter", "source": SOURCE % ("Table %d" % (1 if domain == "square" else 2)), "status": "proven",
                 "nodes": [[x, y] for x, y, w in nodes], "weights": [w for x, y, w in nodes]}
-        d = os.path.join(root, "rules", FAMILY, domain)
+        d = str(domain_directory(os.path.join(root, "rules"), FAMILY, domain))
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, rid + ".json"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(dumps_rule(rule).rstrip("\n") + "\n")

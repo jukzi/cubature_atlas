@@ -40,12 +40,12 @@ The script verifies the node counts against `reference_data/literature_counts.js
 Rules are stored as:
 
 ```text
-rules/diallo_worku_2026/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-DW.json
+rules/literature/2d/diallo_worku_2026/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-DW.json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). To check and prove:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). To check and prove:
 
 ```bash
 python tools/build_atlas.py --check
-python tools/verify_rigorous.py --strict --save rules/diallo_worku_2026/<domain>/<id>.json
+python tools/verify_rigorous.py --strict --save rules/literature/2d/diallo_worku_2026/<domain>/<id>.json
 ```

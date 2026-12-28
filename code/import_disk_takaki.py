@@ -16,6 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from rule_paths import domain_directory, family_directory
 from rule_io import dumps_rule  # noqa: E402
 
 FAMILY = "takaki_2022"
@@ -106,7 +107,7 @@ def replicate(rows, mode):
 
 def main():
     root = os.path.join(HERE, "..")
-    outdir = os.path.join(root, "rules", FAMILY, "disk")
+    outdir = str(domain_directory(os.path.join(root, "rules"), FAMILY, "disk"))
     os.makedirs(outdir, exist_ok=True)
     seen = {}
     for name in sorted(os.listdir(DATA)):

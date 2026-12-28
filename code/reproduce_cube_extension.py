@@ -11,7 +11,7 @@ from scipy.linalg import qr, solve_triangular
 from cubature_search import actual_points, augment, canonicalize, eliminate, load_rule_for, solve_rule
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "rules/diallo_worku_2026/cube/CA-C3-45-4414-PI-DW.json"
+SOURCE = ROOT / "rules/literature/3d/diallo_worku_2026/cube/CA-C3-45-4414-PI-DW.json"
 COUNTS = (0, 4, 8, 12, 20, 30)
 
 

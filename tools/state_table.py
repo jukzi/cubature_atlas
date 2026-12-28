@@ -10,6 +10,7 @@ Counts of literature rules without stored points are not included
 """
 import argparse
 import glob
+from rule_paths import rule_files
 import json
 import os
 
@@ -45,8 +46,7 @@ def counting_value(domain, degree):
 
 def load_rules(root):
     best = {}
-    pattern = os.path.join(root, "rules", "*", "*", "*.json")
-    for path in sorted(glob.glob(pattern)):
+    for path in map(str, rule_files(os.path.join(root, "rules"))):
         if path.endswith("family.json"):
             continue
         with open(path, encoding="utf-8") as handle:

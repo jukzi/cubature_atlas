@@ -35,12 +35,12 @@ The importer checks node counts against `reference_data/literature_counts.json`,
 Rules are stored as:
 
 ```text
-rules/worku_hicken_zingg_2024/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-WHZ.json
+rules/literature/2d/worku_hicken_zingg_2024/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-WHZ.json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). To verify and prove:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). To verify and prove:
 
 ```bash
 python tools/build_atlas.py --check
-python tools/verify_rigorous.py --strict --save rules/worku_hicken_zingg_2024/<domain>/<id>.json
+python tools/verify_rigorous.py --strict --save rules/literature/2d/worku_hicken_zingg_2024/<domain>/<id>.json
 ```

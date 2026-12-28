@@ -15,6 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from rule_paths import domain_directory, family_directory
 from rule_io import dumps_rule  # noqa: E402
 
 FAMILY = "franke_1971"
@@ -107,7 +108,7 @@ def expand_fs(rows):
 
 def main():
     root = os.path.join(HERE, "..")
-    outdir = os.path.join(root, "rules", FAMILY, "square")
+    outdir = str(domain_directory(os.path.join(root, "rules"), FAMILY, "square"))
     os.makedirs(outdir, exist_ok=True)
     jobs = [("Table 2, first formula", 7, expand_rows(TABLE2A)), ("Table 2, second formula", 7, expand_rows(TABLE2B)),
             ("Table 3, 23 points", 9, expand_rows(TABLE3_23)), ("Table 3, 24 points", 9, expand_rows(TABLE3_24)),

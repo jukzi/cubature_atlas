@@ -10,11 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"code"), str(ROOT/"tools")]
 import prism_full_reduce as prism
 from rule_io import load_rule
+from rule_paths import domain_directory
 
 
 class PrismReductionTests(unittest.TestCase):
     def rule(self, family, domain, degree):
-        return next((ROOT/"rules"/family/domain).glob(f"CA-*-{degree:02d}-*.json"))
+        return next(domain_directory(ROOT/"rules",family,domain).glob(f"CA-*-{degree:02d}-*.json"))
 
     def test_analytic_invariants_match_independent_product(self):
         r = load_rule(self.rule("minimal_fully_symmetric", "triangle", 9))

@@ -18,6 +18,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from rule_paths import domain_directory, family_directory
 import cubature_atlas as C
 import po_elim
 
@@ -385,7 +387,7 @@ def rule_dict(fam, tag, dom, dim, deg, X, W, author, source, method, sym):
 
 
 def write_rule(root, r):
-    d = os.path.join(root, "rules", r["family"], r["domain"])
+    d = str(domain_directory(os.path.join(root, "rules"), r["family"], r["domain"]))
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, r["id"] + ".json")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
@@ -454,7 +456,7 @@ def main():
     fams = [family_json("wandzura_xiao_2003", "WX", "Wandzura–Xiao (triangle, literature)", "Wandzura–Xiao (Dreieck, Literatur)", "Wandzura–Xiao", desc_wx_en, desc_wx_de, [9], "Wandzura–Xiao"),
             family_json("xiao_gimbutas_2010", "XG", "Xiao–Gimbutas (printed rules, literature)", "Xiao–Gimbutas (gedruckte Regeln, Literatur)", "Xiao–Gimbutas", desc_xg_en, desc_xg_de, [14], "Xiao–Gimbutas")]
     for f in fams:
-        path = os.path.join(root, "rules", f["id"], "family.json")
+        path = str(family_directory(os.path.join(root, "rules"), f["id"]) / "family.json")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(json.dumps(f, ensure_ascii=False, indent=2) + "\n")

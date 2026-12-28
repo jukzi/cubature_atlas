@@ -13,7 +13,7 @@ def changed(base):
     """Treat renames as additions, even when a file moves between families."""
     command = [
         "git", "diff", "--no-renames", "--diff-filter=AM", "--name-only", "-z",
-        base, "--", ":(glob)rules/*/*/*.json", ":(glob)rules/literature/1d/*/interval/*.json",
+        base, "--", ":(glob)rules/*/*/*.json", ":(glob)rules/literature/*d/*/*/*.json",
     ]
     names = subprocess.check_output(command, cwd=checks.ROOT).decode().split("\0")
     return [checks.ROOT / name for name in names if name]

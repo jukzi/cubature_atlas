@@ -10,7 +10,7 @@ its mass, then refit with the analytic invariant Dubiner and scaled LM solver
 from tetra_orbit_chain.py.
 
 Example: python code/tetra_orbit_exchange.py 22 \
-    rules/worku_hicken_zingg_2024/tetra/CA-T3-22-616-PI-WHZ.json --out run
+    rules/literature/3d/worku_hicken_zingg_2024/tetra/CA-T3-22-616-PI-WHZ.json --out run
 """
 import argparse
 import json

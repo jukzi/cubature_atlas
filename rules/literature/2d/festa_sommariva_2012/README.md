@@ -32,12 +32,12 @@ The importer parses the `smr<degree>` Fortran subroutines without altering the p
 Rules are stored as:
 
 ```text
-rules/festa_sommariva_2012/square/CA-C2-<degree:02d>-<points>-PI-FS.json
+rules/literature/2d/festa_sommariva_2012/square/CA-C2-<degree:02d>-<points>-PI-FS.json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`). To verify and prove:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`). To verify and prove:
 
 ```bash
 python tools/build_atlas.py --check
-python tools/verify_rigorous.py --strict --save rules/festa_sommariva_2012/square/<id>.json
+python tools/verify_rigorous.py --strict --save rules/literature/2d/festa_sommariva_2012/square/<id>.json
 ```

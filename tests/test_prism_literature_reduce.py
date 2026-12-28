@@ -42,7 +42,7 @@ class PrismLiteratureReduceTests(unittest.TestCase):
         self.assertIn(((0, 1), (1, 0)), list(reduce.combinations_at_count(5)))
 
     def test_real_bounded_mirror_fit(self):
-        source = ROOT / "rules/diallo_worku_2026/prism/CA-W3-05-16-PI-DW.json"
+        source = ROOT / "rules/literature/3d/diallo_worku_2026/prism/CA-W3-05-16-PI-DW.json"
         with tempfile.TemporaryDirectory() as tmp:
             args = ["python", "--mode", "mirror", "--from-rule", str(source),
                     "--degree", "3", "--target", "15", "--seconds", "20",

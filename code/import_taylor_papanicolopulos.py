@@ -55,6 +55,7 @@ if TOOLS not in sys.path:
 
 import cubature_atlas as C
 import po_elim
+from rule_paths import domain_directory, family_directory
 from rule_io import dumps_rule
 
 RETRIEVED = "2026-12-22"
@@ -953,7 +954,7 @@ def build_rule_dict(family, tag, domain, degree, X, W, author, source, method, s
 
 def write_rule_file(root, rule):
     """Write a rule dictionary to rules/<family>/<domain>/<id>.json."""
-    out_dir = os.path.join(root, "rules", rule["family"], rule["domain"])
+    out_dir = str(domain_directory(os.path.join(root, "rules"), rule["family"], rule["domain"]))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, rule["id"] + ".json")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:

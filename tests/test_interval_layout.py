@@ -46,11 +46,33 @@ class IntervalLayout(unittest.TestCase):
                                     and prep.has_matching_proof(path)
                                     for path, rule in candidates))
 
+    def test_multidimensional_literature_layout_and_matching_proofs(self):
+        from rule_paths import LITERATURE_HOMES, INTRINSIC_DIMENSION, domain_directories
+        rules = ROOT / "rules"
+        families = dict(family_directories(rules))
+        for family in LITERATURE_HOMES:
+            self.assertFalse((rules/family).exists())
+            folder = families[family]
+            self.assertEqual(folder.parent.name, LITERATURE_HOMES[family])
+            for domain, directory in domain_directories(rules, family):
+                self.assertEqual(directory.parent.parent.name, INTRINSIC_DIMENSION[domain])
+                for path in directory.glob("CA-*.json"):
+                    rel = path.relative_to(ROOT).as_posix()
+                    self.assertEqual(path_identity(rel)[:2], (family, domain))
+                    self.assertTrue(prep.has_matching_proof(path), rel)
+        self.assertEqual(domain_directory(rules, "womersley_2018", "sphere").parent.parent.name, "2d")
+        self.assertEqual(family_directory(rules, "diallo_worku_2026").parent.name, "2d")
+        self.assertEqual(domain_directory(rules, "diallo_worku_2026", "prism").parent.parent.name, "3d")
+        self.assertEqual(relocated_rule_path("rules/diallo_worku_2026/prism/CA-W3-05-16-PI-DW.json"),
+                         "rules/literature/3d/diallo_worku_2026/prism/CA-W3-05-16-PI-DW.json")
+        with self.assertRaises(ValueError):
+            path_identity("rules/literature/3d/womersley_2018/sphere/CA-S2-03-6-PI-WO.json")
+
     def test_mixed_family_and_links(self):
         rules = ROOT/"rules"
-        self.assertEqual(family_directory(rules, "gauss_legendre"), rules/"gauss_legendre")
+        self.assertEqual(family_directory(rules, "gauss_legendre"), rules/"literature"/"2d"/"gauss_legendre_1814")
         self.assertEqual(domain_directory(rules, "gauss_legendre", "triangle"),
-                         rules/"gauss_legendre"/"triangle")
+                         rules/"literature"/"2d"/"gauss_legendre_1814"/"triangle")
         old = "rules/gauss_kronrod/interval/CA-C1-05-3-PI-GK.json"
         new = "rules/literature/1d/gauss_kronrod_1964/interval/CA-C1-05-3-PI-GK.json"
         self.assertEqual(relocated_rule_path(old), new)

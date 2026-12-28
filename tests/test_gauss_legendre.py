@@ -57,7 +57,7 @@ class GaussLegendreTests(unittest.TestCase):
             self.assertLess(np.abs(np.array([row[-1] for row in rule["nodes"]]) - np.array(W)).max(), 1e-12)
 
     def test_family_is_protected(self):
-        with open(os.path.join(ROOT, "rules", "gauss_legendre", "family.json"), encoding="utf8") as fh:
+        with open(os.path.join(ROOT, "rules", "literature", "2d", "gauss_legendre_1814", "family.json"), encoding="utf8") as fh:
             fam = json.load(fh)
         self.assertEqual(fam["role"], "gauss")
         self.assertEqual(fam["tag"], "GL")

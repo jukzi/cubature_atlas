@@ -4,6 +4,7 @@ The check is numerical, not a proof.  Needs numpy and scipy (code/cubature_atlas
 Usage: python tools/add_numerical_check.py [--max-p 4000] [--dry-run] <rule files>   (without files: every rule without numerical_check)"""
 import argparse
 import glob
+from rule_paths import rule_files
 import json
 from rule_io import unpack_rule
 import os
@@ -47,7 +48,7 @@ def main():
     ap.add_argument("--max-p", type=int, default=4000, help="skip rules with more unknowns than this (the test needs 40 Jacobians and singular values)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    files = a.files or sorted(glob.glob(os.path.join(ROOT, "rules", "*", "*", "CA-*.json")))
+    files = a.files or sorted(str(p) for p in rule_files(os.path.join(ROOT, "rules")) if p.name.startswith("CA-"))
     for f in files:
         r = unpack_rule(json.load(open(f, encoding="utf-8")))
         if r.get("numerical_check"):

@@ -22,7 +22,7 @@ from scipy.spatial import cKDTree
 import build_atlas as atlas
 import family_checks
 from rule_io import load_rule, write_rule
-from rule_paths import family_directory, family_directories, INTERVAL_IDS
+from rule_paths import family_directory, family_directories, domain_directory, domain_rule_files, INTERVAL_IDS
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "rules"
@@ -59,10 +59,20 @@ class Entry:
     quality: str
 
 
+def logical_family(folder):
+    return INTERVAL_IDS.get(folder.name, folder.name)
+
+
+def catalog_directory(folder, domain):
+    if folder.is_relative_to(RULES):
+        return domain_directory(RULES, logical_family(folder), domain)
+    return folder/domain
+
+
 def catalog(folder, domain):
     """Read counts from canonical names without loading large coordinate arrays."""
     rows = []
-    for path in sorted((folder/domain).glob("CA-*.json")):
+    for path in sorted(catalog_directory(folder, domain).glob("CA-*.json")):
         m = atlas.ID_RE.fullmatch(path.stem)
         if m and m[1] == atlas.SYM[domain]:
             rows.append(Entry(path, int(m[2]), int(m[3]), m[4]))
@@ -375,10 +385,10 @@ def count_order(start, lower, upper, tries):
 
 class Search:
     def __init__(self, folder, domain, degree, options, scratch):
-        if domain not in DOMAINS.get(folder.name, ()):
+        if domain not in DOMAINS.get(logical_family(folder), ()):
             raise ValueError(f"Search is disabled for {folder.name}/{domain}.")
         self.folder = folder
-        self.family = folder.name
+        self.family = logical_family(folder)
         self.dom = domain
         self.n = degree
         self.args = options
@@ -405,7 +415,7 @@ class Search:
             saving_cap = None
             # Anchor the domain and degree components: a wildcard before
             # the degree can also match a lower-degree rule's point count.
-            for path in RULES.glob(f"*/{domain}/CA-{code}-{degree:02d}-*.json"):
+            for path in domain_rule_files(RULES, domain, f"CA-{code}-{degree:02d}-*.json"):
                 m = atlas.ID_RE.fullmatch(path.stem)
                 if m and m[1] == code and int(m[2]) == degree and m[4] in classes:
                     cap = int(m[3])-1
@@ -719,7 +729,7 @@ class Search:
                 self.skip_reason = f"No admissible compact prism count below cap {cap}."
             return True
         candidates = []
-        for path in RULES.glob("*/prism/CA-*.json"):
+        for path in domain_rule_files(RULES, "prism"):
             m = atlas.ID_RE.fullmatch(path.stem)
             if not m or m[1] != atlas.SYM["prism"] or m[4] != "PI":
                 continue
@@ -785,7 +795,7 @@ class Search:
         if source is None:
             # Lower degrees supply coordinates only, never a relabelled rule.
             entries = []
-            for path in RULES.glob("*/prism/CA-*.json"):
+            for path in domain_rule_files(RULES, "prism"):
                 m = atlas.ID_RE.fullmatch(path.stem)
                 if m and m[1] == atlas.SYM["prism"] and m[4] == "PI" and int(m[2]) < self.n:
                     entries.append(Entry(path, int(m[2]), int(m[3]), m[4]))
@@ -816,7 +826,7 @@ class Search:
         if order is None:
             return [], []
         candidates=[]
-        for path in RULES.glob(f"*/{self.dom}/CA-{atlas.SYM[self.dom]}-*-*.json"):
+        for path in domain_rule_files(RULES, self.dom, f"CA-{atlas.SYM[self.dom]}-*-*.json"):
             if path.parent.parent == self.folder:
                 continue
             m=atlas.ID_RE.fullmatch(path.stem)
@@ -1056,7 +1066,7 @@ class Search:
         from prepare_pr_rules import copy_rule_text, is_proven_and_ready
 
         candidates = []
-        for path in RULES.glob(f"*/{self.dom}/CA-*.json"):
+        for path in domain_rule_files(RULES, self.dom):
             m = atlas.ID_RE.fullmatch(path.stem)
             if m and m[1] == atlas.SYM[self.dom] and m[4] == "PI" and int(m[2]) >= self.n:
                 candidates.append(Entry(path, int(m[2]), int(m[3]), m[4]))
@@ -1313,8 +1323,8 @@ class Search:
 
 def publish(folder, domain, degree, path):
     """Use a same-filesystem hard link so no concurrent writer can be overwritten."""
-    dest = folder/domain
-    dest.mkdir(exist_ok=True)
+    dest = catalog_directory(folder, domain)
+    dest.mkdir(parents=True, exist_ok=True)
     target = dest/path.name
     if degree in {r.degree for r in catalog(folder, domain)}:
         raise FileExistsError(f"Degree {degree} already present in {dest}")
@@ -1336,7 +1346,7 @@ def main(folder, argv=None):
     """Visit selected domains in increasing degree order; continue by default."""
     parser = argparse.ArgumentParser(description=__doc__,
         epilog="Without --degree or --max-degree, search odd degrees continuously until interrupted.")
-    family_id = None if folder is None else INTERVAL_IDS.get(folder.name, folder.name)
+    family_id = None if folder is None else logical_family(folder)
     parser.add_argument("--domain", "--gebiet", choices=ALL if folder is None else DOMAINS[family_id],
                         type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
     group = parser.add_mutually_exclusive_group()
@@ -1368,8 +1378,8 @@ def main(folder, argv=None):
     # Keep one shared degree cursor for all active series: a difficult or
     # impossible family must not make us retry its failed grade indefinitely.
     series = [(domain, family) for family in folders
-              if not (even and family.name in FIXED)
-              for domain in DOMAINS[family.name]
+              if not (even and logical_family(family) in FIXED)
+              for domain in DOMAINS[logical_family(family)]
               if not options.domain or options.domain == domain]
     continuous = options.degree is None and options.max_degree is None and not options.dry_run
     if continuous and series:

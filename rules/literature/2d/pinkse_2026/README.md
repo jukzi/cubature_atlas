@@ -36,12 +36,12 @@ The importer validates node counts against `reference_data/literature_counts.jso
 Rules are stored as:
 
 ```text
-rules/pinkse_2026/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-PK.json
+rules/literature/2d/pinkse_2026/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-PK.json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "central"`). To verify and prove:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "central"`). To verify and prove:
 
 ```bash
 python tools/build_atlas.py --check
-python tools/verify_rigorous.py --strict --save rules/pinkse_2026/<domain>/<id>.json
+python tools/verify_rigorous.py --strict --save rules/literature/2d/pinkse_2026/<domain>/<id>.json
 ```

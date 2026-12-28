@@ -32,7 +32,7 @@ class PrismCompactTests(unittest.TestCase):
                                    J@d, rtol=1e-7, atol=1e-12)
 
     def test_compact_angular_extension_has_exact_orbit_count(self):
-        src = compact.load_rule(ROOT/"rules/diallo_worku_2026/prism/CA-W3-27-1080-PI-DW.json")
+        src = compact.load_rule(ROOT/"rules/literature/3d/diallo_worku_2026/prism/CA-W3-27-1080-PI-DW.json")
         rows = old.orbits(src["nodes"], src["weights"])
         trial = compact.augment(rows, 1450, np.random.default_rng(42), "farthest")
         self.assertEqual(compact.count(trial), 1450)

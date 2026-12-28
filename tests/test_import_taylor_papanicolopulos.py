@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import build_atlas
 from rule_io import unpack_rule
+from rule_paths import family_directory, domain_directory
 
 
 class TaylorPapanicolopulosTests(unittest.TestCase):
@@ -23,7 +24,7 @@ class TaylorPapanicolopulosTests(unittest.TestCase):
             "papanicolopulos_2016": ("PP16", "literature", "PI"),
         }
         for fid, (tag, role, qual) in expected.items():
-            fdir = os.path.join(ROOT, "rules", fid)
+            fdir = str(family_directory(os.path.join(ROOT, "rules"), fid))
             fp = os.path.join(fdir, "family.json")
             rp = os.path.join(fdir, "README.md")
             self.assertTrue(os.path.isfile(fp), fp)
@@ -45,7 +46,7 @@ class TaylorPapanicolopulosTests(unittest.TestCase):
             ("papanicolopulos_2016", "triangle"): 13,
         }
         for (fid, dom), count in expected_counts.items():
-            ddir = os.path.join(ROOT, "rules", fid, dom)
+            ddir = str(domain_directory(os.path.join(ROOT, "rules"), fid, dom))
             jsons = sorted(f for f in os.listdir(ddir) if f.endswith(".json"))
             self.assertEqual(len(jsons), count, f"{fid}/{dom}")
             for fn in jsons:

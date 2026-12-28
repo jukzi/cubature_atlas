@@ -20,6 +20,7 @@ import argparse
 import json
 import math
 import os
+from pathlib import Path
 import sys
 
 import numpy as np
@@ -28,6 +29,7 @@ from flint import arb, ctx
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 from rule_io import dumps_rule
+from rule_paths import domain_directory
 from gauss_proof import product_rule
 
 PREC = 800
@@ -94,7 +96,8 @@ def rule_dict(domain, m, P, W):
     deg = 2 * m - 1
     n = len(W)
     rid = "CA-%s-%02d-%d-PI-GL" % (SYM[domain], deg, n)
-    cmd = "python code/gauss_rules.py --domain %s --orders %d --out rules/gauss_legendre/%s" % (domain, m, domain)
+    folder = domain_directory(Path("rules"), "gauss_legendre", domain).as_posix()
+    cmd = "python code/gauss_rules.py --domain %s --orders %d --out %s" % (domain, m, folder)
     method = ("%d-point Gauss-Legendre rule per direction, %s; one-dimensional nodes and weights from Newton's method on the "
               "Jacobi polynomials in %d-bit ball arithmetic, rounded to double precision"
               % (m, "tensor product" if domain in ("interval", "square", "cube") else "collapsed coordinates with Gauss-Jacobi rules", PREC))
@@ -143,7 +146,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--domain", choices=sorted(MAX_M))
     ap.add_argument("--orders", help="orders m, e.g. 1-20,25 (default: all up to the limit of the domain)")
-    ap.add_argument("--out", help="output directory (default: rules/gauss_legendre/<domain>)")
+    ap.add_argument("--out", help="output directory (default: rules/literature/2d/gauss_legendre_1814/<domain>)")
     ap.add_argument("--all", action="store_true", help="interval, square and triangle for the full order range")
     args = ap.parse_args()
     doms = sorted(MAX_M) if args.all else [args.domain]
@@ -151,7 +154,6 @@ def main():
         ap.error("give --domain or --all")
     for dom in doms:
         orders = parse_orders(args.orders) if args.orders else range(1, MAX_M[dom] + 1)
-        from rule_paths import domain_directory
         out = args.out or str(domain_directory(os.path.join(HERE, "..", "rules"), "gauss_legendre", dom))
         os.makedirs(out, exist_ok=True)
         for m in orders:

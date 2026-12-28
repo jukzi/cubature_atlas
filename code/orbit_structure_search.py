@@ -46,6 +46,8 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from rule_paths import family_directories, domain_directory
 
 import cubature_generic as cg  # noqa: E402
 
@@ -439,8 +441,8 @@ def load_atlas_rules(repo_root, domain, quality="PI"):
     atlas_domain = "cube" if domain == "cube" else "tetra"
     rules = []
     rules_dir = os.path.join(repo_root, "rules")
-    for family in sorted(os.listdir(rules_dir)):
-        folder = os.path.join(rules_dir, family, atlas_domain)
+    for family, _ in family_directories(rules_dir):
+        folder = domain_directory(rules_dir, family, atlas_domain)
         if not os.path.isdir(folder):
             continue
         for name in sorted(os.listdir(folder)):
@@ -457,8 +459,8 @@ def load_best_atlas_rules(repo_root, domain, quality="PI"):
     atlas_domain = "cube" if domain == "cube" else "tetra"
     rules = []
     rules_dir = os.path.join(repo_root, "rules")
-    for family in sorted(os.listdir(rules_dir)):
-        folder = os.path.join(rules_dir, family, atlas_domain)
+    for family, _ in family_directories(rules_dir):
+        folder = domain_directory(rules_dir, family, atlas_domain)
         if not os.path.isdir(folder):
             continue
         for name in sorted(os.listdir(folder)):

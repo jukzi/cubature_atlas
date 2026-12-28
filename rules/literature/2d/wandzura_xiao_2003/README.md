@@ -30,12 +30,12 @@ python code/import_xiao_wandzura.py --root .
 Rules are stored as:
 
 ```text
-rules/wandzura_xiao_2003/triangle/CA-T2-<degree:02d>-<points>-PI-WX.json
+rules/literature/2d/wandzura_xiao_2003/triangle/CA-T2-<degree:02d>-<points>-PI-WX.json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). To verify and prove:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). To verify and prove:
 
 ```bash
 python tools/build_atlas.py --check
-python tools/verify_rigorous.py --strict --save rules/wandzura_xiao_2003/triangle/*.json
+python tools/verify_rigorous.py --strict --save rules/literature/2d/wandzura_xiao_2003/triangle/*.json
 ```

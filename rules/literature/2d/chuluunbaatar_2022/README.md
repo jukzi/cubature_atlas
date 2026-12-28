@@ -27,12 +27,12 @@ Reproduces for comparison the fully symmetric positive-interior (`PI`) simplex r
 No standalone import script for this family lives in `code/`; the rule files were converted directly from the journal's supplementary material without re-optimization. Each rule is stored as:
 
 ```text
-rules/chuluunbaatar_2022/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-CH.json
+rules/literature/2d/chuluunbaatar_2022/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-CH.json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). The build re-checks all monomial moment equations, and every rule has an interval proof (`<id>.proof`):
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). The build re-checks all monomial moment equations, and every rule has an interval proof (`<id>.proof`):
 
 ```bash
 python tools/build_atlas.py --check
-python tools/verify_rigorous.py rules/chuluunbaatar_2022/*/*.json
+python tools/verify_rigorous.py rules/literature/2d/chuluunbaatar_2022/*/*.json
 ```

@@ -2,9 +2,9 @@
 
 Examples:
     python code/prism_literature_reduce.py --mode symmetric --degree 9 --target 59 \
-        --from-rule rules/diallo_worku_2026/prism/CA-W3-09-60-PI-DW.json --out results
+        --from-rule rules/literature/3d/diallo_worku_2026/prism/CA-W3-09-60-PI-DW.json --out results
     python code/prism_literature_reduce.py --mode mirror --degree 16 --target 263 \
-        --from-rule rules/diallo_worku_2026/prism/CA-W3-16-264-PI-DW.json --out results
+        --from-rule rules/literature/3d/diallo_worku_2026/prism/CA-W3-16-264-PI-DW.json --out results
 """
 import argparse
 import itertools

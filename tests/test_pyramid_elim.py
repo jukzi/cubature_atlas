@@ -86,7 +86,7 @@ class PyramidElimination(unittest.TestCase):
             self.assertGreater(A[:, 3].min(), 0)
 
     def test_elimination_removes_nodes(self):
-        start = sorted((ROOT / "rules/diallo_worku_2026/pyramid").glob("CA-P3-07-*.json"))[0]
+        start = sorted((ROOT / "rules/literature/3d/diallo_worku_2026/pyramid").glob("CA-P3-07-*.json"))[0]
         for group, tag in (("C4v", "MSYM"), ("C4", "MPC")):
             with tempfile.TemporaryDirectory() as tmp:
                 pe.main([str(start), "--degree", "5", "--group", group, "--out", tmp, "--time-limit", "20"])
@@ -100,7 +100,7 @@ class PyramidElimination(unittest.TestCase):
 
     def test_collapsed_orbit_moves_onto_the_axis(self):
         """An orbit very close to the axis is replaced by one axis node at almost no cost."""
-        start = load_rule(sorted((ROOT / "rules/diallo_worku_2026/pyramid").glob("CA-P3-07-*.json"))[0])
+        start = load_rule(sorted((ROOT / "rules/literature/3d/diallo_worku_2026/pyramid").glob("CA-P3-07-*.json"))[0])
         for group in ("C4v", "C4"):
             r = pe.from_nodes([list(x) + [w] for x, w in zip(start["nodes"], start["weights"])], group)
             o = r.typ.index("C")

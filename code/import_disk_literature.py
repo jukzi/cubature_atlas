@@ -13,6 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from rule_paths import domain_directory, family_directory
 from rule_io import dumps_rule  # noqa: E402
 
 DEGREE = {1: 1, 3: 3, 5: 3, 6: 5, 7: 5, 8: 5, 9: 7, 10: 7, 11: 9, 12: 9}
@@ -175,7 +176,7 @@ def main():
         seen[base] = k + 1
         if k:
             rule["id"] = base + "-" + "abcdefgh"[k - 1]
-        d = os.path.join(root, "rules", FAMILY, "disk")
+        d = str(domain_directory(os.path.join(root, "rules"), FAMILY, "disk"))
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, rule["id"] + ".json"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(dumps_rule(rule).rstrip("\n") + "\n")

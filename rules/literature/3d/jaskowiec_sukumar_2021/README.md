@@ -8,7 +8,7 @@ Fully symmetric positive-interior (PI) cubature rules on the reference cube $[-1
 
 - **Supplementary archive:** <http://dilbert.engr.ucdavis.edu/~suku/quadrature/supplement_cubatures_symm_nsymm_prismcubepyr.tar.gz> (inner archive `cubatures_symm_repository_addendum.tar.gz`, directory `cubatures_hex_sym_repository/`).
 - **Convention:** The published 128-digit tables use the biunit cube $[-1, 1]^3$ with weights normalized to sum to $1$. Coordinates are rounded to IEEE 754 binary64 without modification; weights are multiplied by $8$ in decimal arithmetic before rounding to binary64 so that $\sum_i w_i = 8$.
-- **Importer:** [`code/import_jaskowiec_2021_cube.py`](../../code/import_jaskowiec_2021_cube.py):
+- **Importer:** [`code/import_jaskowiec_2021_cube.py`](../../../../code/import_jaskowiec_2021_cube.py):
   ```bash
   python code/import_jaskowiec_2021_cube.py --archive supplement_cubatures_symm_nsymm_prismcubepyr.tar.gz --variant sym
   ```

@@ -29,9 +29,9 @@ if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
 from rule_io import _Number, content_sha, dumps_rule, smallest_first, unpack_rule
-from rule_paths import family_directory, path_identity, relocated_rule_path
+from rule_paths import family_directory, path_identity, relocated_rule_path, legacy_rule_path
 
-RULE_OR_PROOF_RE = re.compile(r"^rules/(?:literature/1d/[A-Za-z0-9_.-]+/interval|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
+RULE_OR_PROOF_RE = re.compile(r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
 STATUS_LINE_RE = re.compile(r'^ "status": .*?(,?)$', re.M)
 AFTER_STATUS_ANCHOR_RE = re.compile(r'^( "(?:symmetry|quality)": .*,)$', re.M)
 
@@ -147,10 +147,14 @@ def base_file(base, path):
     command = ["git", "show", commit + ":" + path]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, encoding="utf8")
     if result.returncode:
-        relocated = relocated_rule_path(path)
-        if relocated != path:
-            result = subprocess.run(["git", "show", commit + ":" + relocated], cwd=ROOT,
+        # A recorded source can refer to either side of the physical migration.
+        for alternative in dict.fromkeys((relocated_rule_path(path), legacy_rule_path(path))):
+            if alternative == path:
+                continue
+            result = subprocess.run(["git", "show", commit + ":" + alternative], cwd=ROOT,
                                     capture_output=True, encoding="utf8")
+            if result.returncode == 0:
+                break
     result.check_returncode()
     return result.stdout
 

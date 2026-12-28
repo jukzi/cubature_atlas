@@ -167,7 +167,7 @@ class ImportJaskowiec2021CubeTests(unittest.TestCase):
             "jaskowiec_sukumar_2021_nonsym": ("JN21", 17),
         }
         for fam_id, (tag, count) in expected_counts.items():
-            fam_dir = os.path.join(ROOT, "rules", fam_id)
+            fam_dir = os.path.join(ROOT, "rules", "literature", "3d", fam_id)
             with open(os.path.join(fam_dir, "family.json"), encoding="utf-8") as fh:
                 meta = json.load(fh)
             self.assertEqual(meta["id"], fam_id)

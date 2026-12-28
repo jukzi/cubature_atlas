@@ -23,6 +23,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from rule_paths import domain_directory, family_directory
 import cubature_atlas as C
 import po_elim
 
@@ -680,7 +682,7 @@ def build_rule(cfg, degree, root, subs, max_p, name, any_count=False):
 
 
 def write_rule(root, r):
-    d = os.path.join(root, "rules", r["family"], r["domain"])
+    d = str(domain_directory(os.path.join(root, "rules"), r["family"], r["domain"]))
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, r["id"] + ".json")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:

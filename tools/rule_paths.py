@@ -1,9 +1,8 @@
-"""Physical locations of rules, independent of their stable logical family IDs.
+"""Physical rule storage, independent of stable logical family IDs.
 
-One-dimensional rules are stored below rules/literature/1d. Families which
-also hold multidimensional rules retain a single family.json and checker at
-the original family root. Archived path strings can be mapped to the new
-physical location without changing a rule's ID, numbers or proof.
+Published families live in intrinsic-dimension folders (the sphere is 2D).
+A family spanning dimensions keeps exactly one metadata/checker directory.
+Historical flat paths continue to identify the same rule and proof.
 """
 from pathlib import Path, PurePosixPath
 
@@ -19,62 +18,146 @@ INTERVAL_FOLDERS = {
 }
 INTERVAL_IDS = {folder: family for family, folder in INTERVAL_FOLDERS.items()}
 
+# Explicit migration aliases for existing families; the files, not these
+# aliases, determine which rule degrees are available.
+LITERATURE_HOMES = {
+    "albrecht_collatz_1958": "2d",
+    "chuluunbaatar_2022": "2d",
+    "diallo_worku_2026": "2d",
+    "festa_sommariva_2012": "2d",
+    "franke_1971": "2d",
+    "frontin_2021": "4d",
+    "gauss_legendre": "2d",
+    "jaskowiec_sukumar_2020": "3d",
+    "jaskowiec_sukumar_2020_nonsym": "3d",
+    "jaskowiec_sukumar_2021": "3d",
+    "jaskowiec_sukumar_2021_nonsym": "3d",
+    "konyaev_1977": "3d",
+    "lebedev_laikov_1999": "2d",
+    "omelyan_solovyan_2006": "2d",
+    "papanicolopulos_2015": "2d",
+    "papanicolopulos_2016": "2d",
+    "piessens_haegemans_1975": "2d",
+    "pinkse_2026": "2d",
+    "polyhedra_nonsymmetric": "2d",
+    "polyhedra_symmetric": "2d",
+    "rabinowitz_richter_1969": "2d",
+    "shukla_2026": "4d",
+    "stroud_1971": "3d",
+    "stroud_lether_1971": "2d",
+    "takaki_2022": "2d",
+    "taylor_2008": "2d",
+    "vandergalien_2026": "3d",
+    "wandzura_xiao_2003": "2d",
+    "williams_2020": "4d",
+    "witherden_vincent_2015": "2d",
+    "womersley_2018": "2d",
+    "worku_hicken_zingg_2024": "2d",
+    "xiao_gimbutas_2010": "2d",
+}
+
+
+INTRINSIC_DIMENSION = {
+    "interval": "1d", "triangle": "2d", "square": "2d", "disk": "2d", "sphere": "2d",
+    "tetra": "3d", "cube": "3d", "pyramid": "3d", "prism": "3d", "ball": "3d",
+    "tesseract": "4d", "pentatope": "4d",
+}
+DIMENSIONS = ("1d", "2d", "3d", "4d")
+
 
 def interval_root(rules):
     return Path(rules) / "literature" / "1d"
 
 
+def literature_slug(family):
+    return INTERVAL_FOLDERS.get(family, family)
+
+
 def family_directory(rules, family):
-    root = Path(rules) / family
-    if root.is_dir() or family not in INTERVAL_FOLDERS:
+    rules = Path(rules)
+    root = rules / family
+    if root.is_dir():
         return root
-    return interval_root(rules) / INTERVAL_FOLDERS[family]
+    slug = literature_slug(family)
+    for dim in DIMENSIONS:
+        path = rules / "literature" / dim / slug
+        if (path / "family.json").is_file():
+            return path
+    if family in LITERATURE_HOMES:
+        return rules / "literature" / LITERATURE_HOMES[family] / slug
+    if family in INTERVAL_FOLDERS:
+        return interval_root(rules) / slug
+    return root
 
 
 def domain_directory(rules, family, domain):
-    if domain == "interval" and family in INTERVAL_FOLDERS:
-        nested = interval_root(rules) / INTERVAL_FOLDERS[family] / domain
-        old = Path(rules) / family / domain
-        if nested.is_dir() or not old.is_dir():
+    rules = Path(rules)
+    old = rules / family / domain
+    dim = INTRINSIC_DIMENSION.get(domain)
+    folder = family_directory(rules, family)
+    if dim:
+        nested = rules / "literature" / dim / literature_slug(family) / domain
+        if nested.is_dir():
             return nested
-        # Isolated fixtures and historical checkouts still use the old layout.
-        return old
-    return family_directory(rules, family) / domain
+        # Older checkouts and isolated fixtures may have the original layout.
+        if (rules / family).is_dir() and (domain != "interval" or old.is_dir()):
+            return old
+        if ((domain == "interval" and family in INTERVAL_FOLDERS)
+                or (dim != "1d" and (family in LITERATURE_HOMES or folder.parent.name in DIMENSIONS))):
+            return nested
+    return folder / domain
 
 
 def family_directories(rules):
-    """Yield (logical family ID, metadata directory), not storage categories."""
+    """Yield (logical family ID, unique metadata directory)."""
     rules = Path(rules)
-    dirs = {p.name: p for p in rules.iterdir() if p.is_dir() and (p.name != "literature" or (p/"family.json").is_file())}
-    nested = interval_root(rules)
-    if nested.is_dir():
-        for path in nested.iterdir():
-            if not path.is_dir():
+    dirs = {p.name: p for p in rules.iterdir()
+            if p.is_dir() and (p.name != "literature" or (p / "family.json").is_file())}
+    for dim in DIMENSIONS:
+        root = rules / "literature" / dim
+        if not root.is_dir():
+            continue
+        for path in root.iterdir():
+            if not (path / "family.json").is_file():
                 continue
             family = INTERVAL_IDS.get(path.name, path.name)
-            if (path / "family.json").is_file() or family not in dirs:
-                if family in dirs:
-                    raise ValueError(f"duplicate metadata directory for {family}")
-                dirs[family] = path
+            if family in dirs:
+                raise ValueError(f"duplicate metadata directory for {family}")
+            dirs[family] = path
     return sorted(dirs.items())
 
 
 def domain_directories(rules, family):
+    rules = Path(rules)
     folder = family_directory(rules, family)
     dirs = {p.name: p for p in folder.iterdir() if p.is_dir()}
-    if family in INTERVAL_FOLDERS:
-        nested = interval_root(rules) / INTERVAL_FOLDERS[family] / "interval"
-        if nested.is_dir():
-            if "interval" in dirs and dirs["interval"] != nested:
-                raise ValueError(f"duplicate interval directories for {family}")
-            dirs["interval"] = nested
+    slug = literature_slug(family)
+    for dim in DIMENSIONS:
+        root = rules / "literature" / dim / slug
+        if not root.is_dir():
+            continue
+        for path in root.iterdir():
+            if not path.is_dir():
+                continue
+            if INTRINSIC_DIMENSION.get(path.name) != dim:
+                raise ValueError(f"wrong intrinsic dimension: {path}")
+            if path.name in dirs and dirs[path.name] != path:
+                raise ValueError(f"duplicate domain directories for {family}/{path.name}")
+            dirs[path.name] = path
     return sorted(dirs.items())
+
+
+def domain_rule_files(rules, domain, pattern="CA-*.json"):
+    """Read both current and legacy layouts, including isolated fixtures."""
+    rules = Path(rules)
+    paths = list(rules.glob(f"*/{domain}/{pattern}"))
+    paths.extend(rules.glob(f"literature/*d/*/{domain}/{pattern}"))
+    return sorted(set(paths))
 
 
 def rule_files(rules, suffix=".json"):
     for family, _ in family_directories(rules):
-        for _, directory in domain_directories(rules, family):
-            yield from sorted(directory.glob("*" + suffix))
+        yield from family_rule_files(rules, family, suffix)
 
 
 def family_rule_files(rules, family, suffix=".json"):
@@ -83,18 +166,29 @@ def family_rule_files(rules, family, suffix=".json"):
 
 
 def path_identity(path):
-    """Return logical (family, domain, name) for canonical old or new rule paths."""
+    """Return logical (family, domain, name), validating nested dimension."""
     parts = PurePosixPath(str(path).replace("\\", "/")).parts
     if len(parts) == 4 and parts[0] == "rules":
         return parts[1], parts[2], parts[3]
-    if (len(parts) == 6 and parts[:3] == ("rules", "literature", "1d")
-            and parts[3] in INTERVAL_IDS and parts[4] == "interval"):
-        return INTERVAL_IDS[parts[3]], parts[4], parts[5]
+    if len(parts) == 6 and parts[:2] == ("rules", "literature"):
+        dim, slug, domain, name = parts[2:]
+        family = INTERVAL_IDS.get(slug, slug)
+        if (INTRINSIC_DIMENSION.get(domain) == dim
+                and ((dim == "1d" and slug in INTERVAL_IDS)
+                     or (dim != "1d" and literature_slug(family) == slug))):
+            return family, domain, name
     raise ValueError(f"not a canonical rule path: {path}")
 
 
 def relocated_rule_path(path):
     family, domain, name = path_identity(path)
-    if domain == "interval" and family in INTERVAL_FOLDERS:
-        return str(PurePosixPath("rules", "literature", "1d", INTERVAL_FOLDERS[family], domain, name))
+    dim = INTRINSIC_DIMENSION.get(domain)
+    if dim and ((dim == "1d" and family in INTERVAL_FOLDERS)
+                or (dim != "1d" and family in LITERATURE_HOMES)):
+        return str(PurePosixPath("rules", "literature", dim, literature_slug(family), domain, name))
     return str(PurePosixPath(path))
+
+
+def legacy_rule_path(path):
+    family, domain, name = path_identity(path)
+    return str(PurePosixPath("rules", family, domain, name))

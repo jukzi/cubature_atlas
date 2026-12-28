@@ -39,6 +39,7 @@ Style rule of this file: one command per line.
 # Imports.
 import argparse
 import glob
+from rule_paths import rule_files
 import importlib
 import json
 import rule_io
@@ -70,7 +71,7 @@ def atlas_tet_rules():
     # Result list.
     out = []
     # All rule files of all families for the tetrahedron.
-    for path in glob.glob(os.path.join(ROOT, "rules", "*", "tetra", "*.json")):
+    for path in (str(p) for p in rule_files(os.path.join(ROOT, "rules")) if p.parent.name == "tetra"):
         # Load the rule.
         with open(path) as fh:
             rule = json.load(fh)

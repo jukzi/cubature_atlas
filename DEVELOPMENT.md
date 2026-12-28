@@ -445,7 +445,7 @@ new ones.
 ```sh
 python rules/search.py --dry-run
 python rules/search.py --domain tetra --max-degree 11
-python rules/gauss_legendre/search.py --domain square --degree 21
+python rules/literature/2d/gauss_legendre_1814/search.py --domain square --degree 21
 python rules/equal_weights/search.py --dry-run
 python rules/minimal_fully_symmetric/search.py --domain triangle --max-degree 21
 python rules/theoretical_weights/search.py --degree 13

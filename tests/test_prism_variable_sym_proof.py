@@ -26,7 +26,7 @@ class PrismVariableD3hTests(unittest.TestCase):
     def test_existing_literature_rules_and_wrong_orbit_weights(self):
         for degree,count in [(9,60),(17,299)]:
             with self.subTest(degree=degree):
-                path=ROOT/f"rules/diallo_worku_2026/prism/CA-W3-{degree:02d}-{count}-PI-DW.json"
+                path=ROOT/f"rules/literature/3d/diallo_worku_2026/prism/CA-W3-{degree:02d}-{count}-PI-DW.json"
                 x,w=load_exact(path)
                 result=P.prove(degree,x,w,variable_weights=True)
                 self.assertTrue(result["proved"],result)
@@ -44,7 +44,7 @@ class PrismVariableD3hTests(unittest.TestCase):
                 self.assertFalse(P.prove(degree,x,wrong,variable_weights=True)["proved"])
 
     def test_strict_verifier_selects_variable_weight_route(self):
-        path=ROOT/"rules/diallo_worku_2026/prism/CA-W3-09-60-PI-DW.json"
+        path=ROOT/"rules/literature/3d/diallo_worku_2026/prism/CA-W3-09-60-PI-DW.json"
         with patch.object(V,"prove",side_effect=AssertionError("unexpected full-system proof")):
             result=V.check_rule(path)
         self.assertEqual(V.verdict(result),(True,True))

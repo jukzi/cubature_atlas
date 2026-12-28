@@ -24,12 +24,12 @@ Reproduces for comparison the fully symmetric positive-interior (`PI`) cubature 
 No standalone import script for this family lives in `code/`; the rule files were converted directly from the published rule tables without re-optimization. Each rule is stored as:
 
 ```text
-rules/jaskowiec_sukumar_2020/tetra/CA-T3-<degree:02d>-<points>-PI-JS.json
+rules/literature/3d/jaskowiec_sukumar_2020/tetra/CA-T3-<degree:02d>-<points>-PI-JS.json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). The build re-checks all monomial moment equations, and every rule has an interval proof (`<id>.proof`):
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (`origin: "literature"`, `quality: "PI"`, `symmetry: "full"`). The build re-checks all monomial moment equations, and every rule has an interval proof (`<id>.proof`):
 
 ```bash
 python tools/build_atlas.py --check
-python tools/verify_rigorous.py rules/jaskowiec_sukumar_2020/tetra/*.json
+python tools/verify_rigorous.py rules/literature/3d/jaskowiec_sukumar_2020/tetra/*.json
 ```

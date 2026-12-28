@@ -12,6 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from rule_paths import domain_directory, family_directory
 from rule_io import dumps_rule  # noqa: E402
 
 FAMILY = "piessens_haegemans_1975"
@@ -71,7 +72,7 @@ def main():
                 "author": "Piessens, Haegemans", "source": SOURCE % name, "status": "proven",
                 "nodes": [[x, y] for x, y, w in nodes], "weights": [w for x, y, w in nodes]}
         # the second square rule shares degree, count and quality with the first
-        d = os.path.join(root, "rules", FAMILY, domain)
+        d = str(domain_directory(os.path.join(root, "rules"), FAMILY, domain))
         os.makedirs(d, exist_ok=True)
         rid = rule["id"] + ("-a" if name == "Table 2" else "")
         rule["id"] = rid

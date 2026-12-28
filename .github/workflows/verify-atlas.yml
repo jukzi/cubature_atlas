@@ -57,7 +57,7 @@ jobs:
       - name: Verify changed rules (pull request)
         if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
         run: |
-          if git diff --quiet HEAD^1 HEAD -- tools/build_atlas.py tools/rule_io.py tools/atlas_symmetry.py ':(glob)rules/*/family.json' ':(glob)rules/literature/1d/*/family.json'; then
+          if git diff --quiet HEAD^1 HEAD -- tools/build_atlas.py tools/rule_io.py tools/atlas_symmetry.py ':(glob)rules/*/family.json' ':(glob)rules/literature/*d/*/family.json'; then
             python tools/build_atlas.py --base HEAD^1 --changed
           else
             python tools/build_atlas.py --check

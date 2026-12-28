@@ -50,6 +50,7 @@ if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
 import build_atlas
+from rule_paths import domain_directory, family_directory
 from rule_io import dumps_rule
 
 PAPER_CITATION = (
@@ -330,7 +331,7 @@ def build_rule(variant, degree, expected_points, filename, text, retrieved=DEFAU
 def write_family_json(root, variant):
     """Write rules/<family>/family.json for the given variant."""
     meta = VARIANTS[variant]["family_meta"]
-    fam_dir = os.path.join(root, "rules", meta["id"])
+    fam_dir = str(family_directory(os.path.join(root, "rules"), meta["id"]))
     os.makedirs(fam_dir, exist_ok=True)
     path = os.path.join(fam_dir, "family.json")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
@@ -340,7 +341,7 @@ def write_family_json(root, variant):
 
 def write_rule_file(root, rule):
     """Write a single Atlas rule JSON file using tools/rule_io.dumps_rule."""
-    out_dir = os.path.join(root, "rules", rule["family"], rule["domain"])
+    out_dir = str(domain_directory(os.path.join(root, "rules"), rule["family"], rule["domain"]))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, rule["id"] + ".json")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:

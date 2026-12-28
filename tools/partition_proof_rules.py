@@ -20,7 +20,7 @@ FAMILY = "gauss_legendre"
 def marked_paths():
     """Find files containing the explicit JSON field without decoding every node table."""
     out = subprocess.run(
-        ["git", "grep", "-l", "-z", "-F", '"copied_from"', "--", "rules/*/*/*.json", "rules/literature/1d/*/interval/*.json"],
+        ["git", "grep", "-l", "-z", "-F", '"copied_from"', "--", "rules/*/*/*.json", "rules/literature/*d/*/*/*.json"],
         cwd=ROOT, capture_output=True,
     )
     if out.returncode not in (0, 1):
