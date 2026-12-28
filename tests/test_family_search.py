@@ -357,9 +357,11 @@ class SearchTests(unittest.TestCase):
             with self.subTest(family=family), patch.object(search, "Search") as job:
                 self.assertEqual(search.main(folder, ["--degree", "9"]), 0)
                 self.assertEqual(search.main(folder, ["--dry-run"]), 0)
+                self.assertEqual(search.main(folder, []), 0)
                 job.assert_not_called()
         with patch.object(search, "RULES", self.root), patch.object(search, "Search") as job:
             self.assertEqual(search.main(None, ["--max-degree", "11"]), 0)
+            self.assertEqual(search.main(None, []), 0)
             job.assert_not_called()
         self.assertFalse(list(self.root.rglob("CA-*.json")))
 
@@ -378,6 +380,76 @@ class SearchTests(unittest.TestCase):
                 raw = row.path.read_bytes()
                 self.assertEqual(search.main(folder, args), 0)
                 self.assertEqual(row.path.read_bytes(), raw)
+
+    def test_continuous_jobs_are_lazy_ordered_and_extend_beyond_preview(self):
+        from itertools import islice
+        a, b = self.family("equal_weights"), self.family(search.PI)
+        series = [("triangle", b), ("square", b), ("triangle", a)]
+        existing = {("square", b): {1, 3}, ("triangle", a): {1, 7},
+                    ("triangle", b): {5}}
+        def rows(folder, domain):
+            return [search.Entry(Path("stored"), n, 1, "PI")
+                    for n in existing[domain, folder]]
+        with patch.object(search, "catalog", side_effect=rows):
+            actual = list(islice(search.iter_jobs(series, continuous=True), 40))
+        expected = [(n, dom, folder) for n in range(1, 100, 2)
+                    for dom, folder in sorted(series)
+                    if n not in existing[dom, folder]]
+        self.assertEqual(actual, expected[:40])
+        self.assertGreater(actual[-1][0], 11)
+        self.assertEqual(len(actual), len(set(actual)))
+
+    def test_continuous_interrupt_preserves_rules_and_skips_concurrent_grade(self):
+        folder = self.family(search.PI)
+        visited = []
+        concurrent = next((search.RULES/search.PI/"triangle").glob("CA-T2-05-*.json"))
+        def solve(job):
+            visited.append(job.n)
+            if job.n == 1:
+                job.fitted(np.array([[1/3, 1/3]]), np.array([0.5]), "unit test")
+                return job.best
+            if job.n == 3:
+                # The original snapshot did not include degree five.
+                shutil.copyfile(concurrent, folder/"triangle"/concurrent.name)
+            if job.n == 15:
+                raise KeyboardInterrupt
+            return None
+        with patch.object(search.Search, "solve", solve):
+            self.assertEqual(search.main(folder, ["--domain", "triangle", "--tries", "1"]), 130)
+        self.assertEqual(visited, [1, 3, 7, 9, 11, 13, 15])
+        saved, = (folder/"triangle").glob("CA-T2-01-*.json")
+        self.assertEqual(search.load_rule(saved)["degree"], 1)
+        self.assertEqual((folder/"triangle"/concurrent.name).read_bytes(), concurrent.read_bytes())
+
+    def test_default_dry_run_is_finite_and_limits_remain_finite(self):
+        folder = self.family("equal_weights")
+        visited = []
+        def job(_folder, _domain, degree, _options, _scratch):
+            visited.append(degree)
+            return SimpleNamespace(start=1, skip_reason=None)
+        with patch.object(search, "Search", side_effect=job):
+            self.assertEqual(search.main(folder, ["--domain", "triangle", "--dry-run"]), 0)
+            self.assertEqual(visited, [1, 3, 5, 7, 9, 11])
+            visited.clear()
+            self.assertEqual(search.main(folder, ["--domain", "triangle", "--max-degree", "3", "--dry-run"]), 0)
+            self.assertEqual(visited, [1, 3])
+            visited.clear()
+            self.assertEqual(search.main(folder, ["--domain", "triangle", "--degree", "4", "--dry-run"]), 0)
+            self.assertEqual(visited, [4])
+
+    def test_concurrent_publication_is_not_a_search_failure(self):
+        folder = self.family(search.PI)
+        def solve(job):
+            job.fitted(np.array([[1/3, 1/3]]), np.array([0.5]), "unit test")
+            return job.best
+        def race(target, domain, degree, path):
+            dest = target/domain
+            dest.mkdir()
+            shutil.copyfile(path, dest/path.name)
+            raise FileExistsError("another worker published this degree")
+        with patch.object(search.Search, "solve", solve), patch.object(search, "publish", side_effect=race):
+            self.assertEqual(search.main(folder, ["--domain", "triangle", "--degree", "1"]), 0)
+        self.assertEqual(len(list((folder/"triangle").glob("*.json"))), 1)
 
     def test_global_order_and_failure_isolation(self):
         self.family("equal_weights")
@@ -439,6 +511,19 @@ class SearchTests(unittest.TestCase):
             search.main(ordinary,["--domain","triangle","--degree","1"])
         fresh.assert_not_called()
         self.assertEqual(seen[-1],42)
+
+    def test_empty_signed_default_continues_with_one_replay_seed(self):
+        folder = self.family(search.PI[:-2]+"NO")
+        seen = []
+        def record(job):
+            seen.append((job.n, job.args.seed))
+            if job.n == 15:
+                raise KeyboardInterrupt
+        with patch.object(search.secrets, "randbits", return_value=12345) as fresh, patch.object(search.Search, "solve", record):
+            self.assertEqual(search.main(folder, ["--domain", "triangle", "--tries", "1"]), 130)
+        self.assertEqual(seen, [(n, 12345) for n in range(1, 16, 2)])
+        fresh.assert_called_once_with(31)
+        self.assertFalse(list(folder.rglob("CA-*.json")))
 
     def test_signed_search_beats_positive_baseline(self):
         folder = self.family(search.PI[:-2]+"NI")

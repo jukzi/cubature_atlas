@@ -3,7 +3,7 @@ import argparse
 from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache
-from itertools import product
+from itertools import count, product
 import json
 from math import ceil, comb, factorial, log, prod
 import os
@@ -77,6 +77,33 @@ def gaps(rows, degree=None, maximum=None):
     last = max(have, default=0)
     end = maximum or max(11, last+1+last%2)
     return [n for n in range(1, end+1, 2) if n not in have]
+
+
+def iter_jobs(series, degree=None, maximum=None, *, continuous=False):
+    """Plan finite previews or visit every odd degree in a fair, lazy sweep.
+
+    Each (degree, domain, family) is visited at most once in a continuous
+    run, whether it succeeds, fails or has no admissible count. The caller
+    rechecks the live catalog immediately before attempting a missing degree.
+    """
+    series = sorted(series)
+    if not series:
+        return
+    snapshots = {(domain, folder): catalog(folder, domain) for domain, folder in series}
+    if not continuous:
+        yield from sorted((n, domain, folder) for domain, folder in series
+                          for n in gaps(snapshots[domain, folder], degree, maximum))
+        return
+    present = {key: {r.degree for r in rows} for key, rows in snapshots.items()}
+    for n in count(1, 2):
+        for domain, folder in series:
+            if n not in present[domain, folder]:
+                yield n, domain, folder
+
+
+def degree_present(folder, domain, degree):
+    """Consult current storage, including rules written by another search."""
+    return any(row.degree == degree for row in catalog(folder, domain))
 
 
 def size(dom, n):
@@ -1194,8 +1221,9 @@ def positive(value):
 
 
 def main(folder, argv=None):
-    """Visit all selected domains in increasing degree order."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    """Visit selected domains in increasing degree order; continue by default."""
+    parser = argparse.ArgumentParser(description=__doc__,
+        epilog="Without --degree or --max-degree, search odd degrees continuously until interrupted.")
     parser.add_argument("--domain", "--gebiet", choices=ALL if folder is None else DOMAINS[folder.name],
                         type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
     group = parser.add_mutually_exclusive_group()
@@ -1223,50 +1251,62 @@ def main(folder, argv=None):
             parser.error("these canonical grids have odd exact degree")
         folders = [folder]
 
-    # Snapshot all series before publishing anything, then fill lower degrees first.
-    jobs = []
-    for family in folders:
-        if even and family.name in FIXED:
-            continue
-        for domain in DOMAINS[family.name]:
-            if options.domain and options.domain != domain:
-                continue
-            rows = catalog(family, domain)
-            for degree in gaps(rows, options.degree, options.max_degree):
-                jobs.append((degree, domain, family))
-    if not jobs:
-        print("No missing degrees in the selection.")
-        return 0
+    # Keep one shared degree cursor for all active series: a difficult or
+    # impossible family must not make us retry its failed grade indefinitely.
+    series = [(domain, family) for family in folders
+              if not (even and family.name in FIXED)
+              for domain in DOMAINS[family.name]
+              if not options.domain or options.domain == domain]
+    continuous = options.degree is None and options.max_degree is None and not options.dry_run
+    if continuous and series:
+        print("Continuous odd-degree search; press Ctrl+C to stop.", flush=True)
     # A restarted signed/exterior search should explore fresh randomized
-    # starts instead of reproducing the same failed seed42 sweep. Keep
-    # known good deterministic defaults for other families and preserve
-    # explicit replay seeds; record the actual effective seed in each job.
+    # starts. Generate the seed once, lazily at the first actual signed job;
+    # never consume the continuous job generator to look for one.
     signed_families = {PI[:-2]+q for q in ("NI", "NO", "PO")}
-    signed_seed = 42
-    if options.seed is None and not options.dry_run and any(f.name in signed_families for _,_,f in jobs):
-        signed_seed = secrets.randbits(31)
-        print(f"Signed/exterior search seed: {signed_seed} (use --seed to replay)", flush=True)
+    signed_seed = None
     failed = 0
-    for degree, domain, folder in sorted(jobs):
-        try:
-            with tempfile.TemporaryDirectory(prefix="atlas-search-") as directory:
-                seed = options.seed if options.seed is not None else (signed_seed if folder.name in signed_families else 42)
-                job_options = argparse.Namespace(**vars(options))
-                job_options.seed = seed
-                job = Search(folder, domain, degree, job_options, Path(directory))
-                print(f"{folder.name}/{domain} degree={degree} estimate={job.start}", flush=True)
-                if options.dry_run:
-                    if job.skip_reason is not None:
-                        print(job.skip_reason, flush=True)
+    attempted = False
+    try:
+        for degree, domain, job_folder in iter_jobs(
+                series, options.degree, options.max_degree, continuous=continuous):
+            try:
+                if not options.dry_run and degree_present(job_folder, domain, degree):
+                    # Planning is lazy, but another worker may have finished the grade.
                     continue
-                path = job.solve()
-                if path is None:
-                    if job.skip_reason is None:
-                        print("No valid candidate found.", file=sys.stderr)
-                        failed += 1
-                else:
-                    print(publish(folder, domain, degree, path), flush=True)
-        except (ValueError, ArithmeticError, OSError, ImportError, RuntimeError, np.linalg.LinAlgError) as error:
-            print(f"{folder.name}/{domain} {degree}: {error}", file=sys.stderr)
-            failed += 1
+                attempted = True
+                with tempfile.TemporaryDirectory(prefix="atlas-search-") as directory:
+                    if (options.seed is None and not options.dry_run
+                            and job_folder.name in signed_families and signed_seed is None):
+                        signed_seed = secrets.randbits(31)
+                        print(f"Signed/exterior search seed: {signed_seed} (use --seed to replay)", flush=True)
+                    job_options = argparse.Namespace(**vars(options))
+                    job_options.seed = options.seed if options.seed is not None else (
+                        signed_seed if job_folder.name in signed_families and signed_seed is not None else 42)
+                    job = Search(job_folder, domain, degree, job_options, Path(directory))
+                    print(f"{job_folder.name}/{domain} degree={degree} estimate={job.start}", flush=True)
+                    if options.dry_run:
+                        if job.skip_reason is not None:
+                            print(job.skip_reason, flush=True)
+                        continue
+                    path = job.solve()
+                    if path is None:
+                        if job.skip_reason is None:
+                            print("No valid candidate found.", file=sys.stderr)
+                            failed += 1
+                    else:
+                        try:
+                            print(publish(job_folder, domain, degree, path), flush=True)
+                        except FileExistsError:
+                            if not degree_present(job_folder, domain, degree):
+                                raise
+                            print(f"{job_folder.name}/{domain} degree={degree} already published concurrently.", flush=True)
+            except (ValueError, ArithmeticError, OSError, ImportError, RuntimeError, np.linalg.LinAlgError) as error:
+                print(f"{job_folder.name}/{domain} {degree}: {error}", file=sys.stderr)
+                failed += 1
+    except KeyboardInterrupt:
+        print("Search interrupted; published rules retained.", file=sys.stderr, flush=True)
+        return 130
+    if not attempted and not failed:
+        print("No missing degrees in the selection.")
     return int(failed != 0)
