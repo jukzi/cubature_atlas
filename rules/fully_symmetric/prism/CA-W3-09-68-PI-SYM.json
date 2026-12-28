@@ -77,7 +77,7 @@
   [0.5100074043079427, 0.12390630987037461, 0.0, 0.028204350134070088],
   [0.5100074043079427, 0.36608628582168296, 0.0, 0.028204350134070088]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with prism_full_reduce.py and smaller node or orbit trials.",

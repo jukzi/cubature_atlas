@@ -10,7 +10,7 @@
  "nodes": [
   [0.3333333333333333, 0.3333333333333333, 0.0, 1.0]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with prism_full_reduce.py and smaller node or orbit trials.",
