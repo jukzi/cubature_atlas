@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-57-1148-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/sphere/CA-S2-57-1148-PI-MSYM.json",
+ "domain": "sphere",
+ "degree": 57,
+ "points": 1148,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1e0a214b4198c6a8",
+ "stored": {
+  "res_bound": 8.698844666307738e-16,
+  "res_ok": true,
+  "margin_exact": -3.0371186455414727e-16,
+  "minw_exact": 0.007640214873496268,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.1453333483544077e-15,
+  "mode": "sym48",
+  "equations": 80,
+  "unknowns": 80,
+  "dist": 4.4024674205773625e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 5.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
