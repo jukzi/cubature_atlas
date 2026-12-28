@@ -87,7 +87,7 @@
   [0.0, -0.33370053800545624, 0.9426791346661223, 0.18861500631211592],
   [0.0, -0.33370053800545624, -0.9426791346661223, 0.18861500631211592]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/minimal_fully_symmetric/sphere/CA-S2-13-78-PI-MSYM.json; nodes and weights unchanged. Search with sphere_orbit_search.py and smaller node or orbit trials.",

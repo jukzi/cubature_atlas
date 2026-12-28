@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Proven higher-degree warm rule rules\\minimal_pointcount_for_degree_n_PI\\ball\\CA-B3-51-6087-PI-MPC.json; removed/demoted orbit 6087→6039; removed/demoted orbit 6039→5991; removed/demoted orbit 5991→5943; removed/demoted orbit 5943→5895; removed/demoted orbit 5895→5847; removed/demoted orbit 5847→5799; removed/demoted orbit 5799→5751; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials. Analytic positive O_h warm-start from proven ball degree 51/6292 (main 3192b02f993c89dfef10b72d592bdd0e64dcc6a4); normalized C99 spherical-harmonic recurrence with radial Jacobi polynomials and analytic derivatives, ranked genuine orbit removals/demotions, nearest-orbit merge, and linear-nullspace constraint continuation to smaller orbit strata. Accepted counts 6292,6286,6262,6256,6232,6214,6206,6188,6182,6158,6140,6135,6117,6099,6087; lower trials did not converge. No verifier tolerance changed.",
  "reproduce": {"script": "code/ball_harmonic_search.py", "seed": 42, "command": "python code/ball_harmonic_search.py --degree 49 --family minimal_pointcount_for_degree_n_PI --starter auto --seed 42 --tries 4 --seconds 175.0 --out DIR --sphere-family 'rules\\minimal_fully_symmetric' --start-points 6347 --from-rule 'rules\\minimal_pointcount_for_degree_n_PI\\ball\\CA-B3-51-6087-PI-MPC.json'"},
