@@ -15,7 +15,7 @@ before the relaxation and stay fixed. One deterministic solve with code/cubature
 (symmetry chiral = A4).
 
 Usage:
-    python code/tetra_sphere_energy_start.py --degree 25 --out rules/minimal_pointcount_for_degree_n_PI/tetra
+    python code/tetra_sphere_energy_start.py --degree 25 --out rules/atlas/asym/PI/tetra
 """
 import argparse
 import itertools

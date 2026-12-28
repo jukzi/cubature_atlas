@@ -62,7 +62,7 @@ class GaussLegendreTests(unittest.TestCase):
             self.assertFalse(list(directory.glob("CA-*.json")))
         from prepare_pr_rules import has_matching_proof
         for dom, code in (("triangle", "T2"), ("square", "C2")):
-            folder = Path(ROOT)/"rules"/"minimal_pointcount_for_degree_n_PI"/dom
+            folder = Path(ROOT)/"rules/atlas/asym/PI"/dom
             self.assertFalse((folder/f"CA-{code}-151-5776-PI-MPC.json").exists())
             candidates = [p for p in folder.glob("CA-*.json")
                           if int(p.stem.split("-")[2]) >= 151 and int(p.stem.split("-")[3]) < 5776]

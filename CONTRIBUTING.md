@@ -4,15 +4,18 @@ The maintainer owns `main`. All other changes, including those made by AI agents
 
 ## Workflow
 
+Use the canonical family/domain paths from `tools/rule_paths.py`. Atlas own families reside in `rules/atlas/{sym,asym}/`; their logical IDs remain unchanged.
+
+
 1. Branch from the latest `main` (`ai/<topic>` for AI agents, any name otherwise).
 2. Open a ready-for-review pull request directly against `main` for each improvement, e.g. "tetrahedron degree 21: 509 → 505 nodes".
-3. Rule pull requests contain only rule files (`.json`, `.proof`); code and Markdown go into a separate pull request, and rules are never added to a pull request that is already open. Propose only the rule file (`rules/<family>/<domain>/<id>.json`). Optionally run `python tools/build_atlas.py --base origin/main --changed --numerical-only` locally for a fast numerical check (or without `--numerical-only` if you also generated `.proof` locally).
+3. Rule pull requests contain only rule files (`.json`, `.proof`); code and Markdown go into a separate pull request, and rules are never added to a pull request that is already open. Propose only the rule file (`<family-directory>/<domain>/<id>.json`). Optionally run `python tools/build_atlas.py --base origin/main --changed --numerical-only` locally for a fast numerical check (or without `--numerical-only` if you also generated `.proof` locally).
 4. Open the pull request. In CI, `.github/workflows/rigorous.yml` (`tools/prepare_pr_rules.py`) runs a fast numerical check first. If the proposed rule satisfies the moment equations numerically, CI minimises the rule (`tools/minimize_l2.py`, for atlas rules), computes the interval proof (`tools/verify_rigorous.py --strict`), and pushes a commit on top of the pull request branch updating the rule and adding `<id>.proof` (for branches in this repository; fork pull requests receive the updates as a workflow artifact). Once that commit is pushed, all checks run on the final commit and a live preview is published at `https://jukzi.github.io/cubature_atlas/pr-preview/pr-<number>/`. The link appears as a comment in the pull request; the preview is removed when the pull request is closed or merged.
 5. After the merge, the website updates automatically.
 
 ## Rules for rule files
 
-- One rule per file, in `rules/<family>/<domain>/<id>.json`. See [DEVELOPMENT.md](DEVELOPMENT.md) for the format and the id scheme.
+- One rule per file, in `<family-directory>/<domain>/<id>.json`. See [DEVELOPMENT.md](DEVELOPMENT.md) for the format and the id scheme.
 - **Overwrite a rule only if the new one is better:** fewer nodes always wins; with the same number of nodes the smaller sum of the squared weights wins (the quantity that CI minimises with `tools/minimize_l2.py`, so compare after that step); only if the sums are equal, symmetric instead of unsymmetric, larger weights and a larger distance of the nodes to the boundary decide. Otherwise a rule is a new file with a new id; the old one stays and the page shows the best one automatically.
 - Do not store "best known" flags. They are computed.
 - Store at least 15 significant digits. The check requires all monomial moments to be correct to 1e-11 per volume.

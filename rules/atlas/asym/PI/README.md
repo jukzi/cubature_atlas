@@ -45,10 +45,10 @@ Each found rule stores its exact replay script, seed, and command in its JSON `r
 Place each rule in its domain subdirectory as:
 
 ```text
-rules/minimal_pointcount_for_degree_n_PI/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-MPC[-a].json
+rules/atlas/asym/PI/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-MPC[-a].json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) (with `family: "minimal_pointcount_for_degree_n_PI"`, `quality: "PI"`, and `reproduce` for newly found rules). On pull requests, propose only the rule JSON; CI runs the fast numerical check, weight L2 minimization, and interval proof automatically. To check locally:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) (with `family: "minimal_pointcount_for_degree_n_PI"`, `quality: "PI"`, and `reproduce` for newly found rules). On pull requests, propose only the rule JSON; CI runs the fast numerical check, weight L2 minimization, and interval proof automatically. To check locally:
 
 ```bash
 python tools/build_atlas.py --base origin/main --changed --numerical-only

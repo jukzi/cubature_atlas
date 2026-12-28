@@ -23,7 +23,7 @@ from rule_io import content_sha
 
 class CompactTriangleTests(unittest.TestCase):
     def source(self):
-        path=sbp.ROOT/"rules/boundary_collocated/triangle/CA-T2-31-220-PI-SBP.json"
+        path=sbp.ROOT/"rules/atlas/sym/boundary_collocated/triangle/CA-T2-31-220-PI-SBP.json"
         self.assertTrue(sbp.is_proven_and_ready(path))
         return path,sbp.load_rule(path)
 
@@ -66,7 +66,7 @@ class CompactTriangleTests(unittest.TestCase):
             folder=Path(tmp)/"boundary_collocated_recursive"
             folder.mkdir()
             for fn in ("family.json","check.py"):
-                shutil.copyfile(search.RULES/folder.name/fn,folder/fn)
+                shutil.copyfile(search.family_directory(search.RULES,folder.name)/fn,folder/fn)
             opts=SimpleNamespace(tries=2,seed=42,timeout=30)
             with patch.object(search,"estimate",return_value=227):
                 job=search.Search(folder,"triangle",31,opts,Path(tmp))

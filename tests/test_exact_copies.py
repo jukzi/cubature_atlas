@@ -15,7 +15,7 @@ from rule_io import content_sha
 
 class ExactCopyTests(unittest.TestCase):
     source = "rules/published/square/CA-C2-01-2-PI-LIT.json"
-    target = "rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-01-2-PI-MPC.json"
+    target = "rules/atlas/asym/PI/square/CA-C2-01-2-PI-MPC.json"
     # The long decimal token deliberately exceeds binary64 precision.
     source_raw = """{
  "id": "CA-C2-01-2-PI-LIT",

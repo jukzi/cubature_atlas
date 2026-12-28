@@ -52,7 +52,7 @@ class PrismCompactTests(unittest.TestCase):
                 folder = Path(d)/family
                 folder.mkdir()
                 for name in ("family.json", "check.py"):
-                    shutil.copyfile(driver.RULES/family/name,folder/name)
+                    shutil.copyfile(driver.family_directory(driver.RULES,family)/name,folder/name)
                 job = driver.Search(folder,"prism",29,opts,Path(d))
                 src = driver.RULES/"literature/3d/diallo_worku_2026/prism/CA-W3-27-1080-PI-DW.json"
                 with patch.object(driver.Search,"compatible_symmetric_incumbent"), \
@@ -76,7 +76,7 @@ class PrismCompactTests(unittest.TestCase):
                 folder = Path(d)/family
                 folder.mkdir()
                 for name in ("family.json", "check.py"):
-                    shutil.copyfile(driver.RULES/family/name,folder/name)
+                    shutil.copyfile(driver.family_directory(driver.RULES,family)/name,folder/name)
                 job = driver.Search(folder,"prism",29,opts,Path(d))
                 original_cap = job.prism_compact_cap
                 huge = Path(d)/"CA-W3-29-2406-PI-MSYM.json"

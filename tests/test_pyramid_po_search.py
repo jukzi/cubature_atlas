@@ -20,7 +20,7 @@ import pyramid_po_search as po
 
 class PyramidPOTests(unittest.TestCase):
     def source(self):
-        return ROOT/"rules/minimal_pointcount_for_degree_n_PI/pyramid/CA-P3-07-30-PI-MPC.json"
+        return ROOT/"rules/atlas/asym/PI/pyramid/CA-P3-07-30-PI-MPC.json"
 
     def test_exact_cubic_positive_commutator_certificate(self):
         gram,C=search._pyramid_cubic_commutators()
@@ -39,7 +39,7 @@ class PyramidPOTests(unittest.TestCase):
             folder=Path(tmp)/"minimal_pointcount_for_degree_n_PO"
             folder.mkdir()
             for fn in ("family.json","check.py"):
-                shutil.copyfile(search.RULES/folder.name/fn,folder/fn)
+                shutil.copyfile(search.family_directory(search.RULES,folder.name)/fn,folder/fn)
             job=search.Search(folder,"pyramid",3,SimpleNamespace(tries=1,timeout=10,seed=42),Path(tmp))
             self.assertEqual((job.lower,job.upper),(6,5))
             with patch.object(job,"free_search") as fit:
@@ -77,7 +77,7 @@ class PyramidPOTests(unittest.TestCase):
             folder=Path(tmp)/"minimal_pointcount_for_degree_n_PO"
             folder.mkdir()
             for fn in ("family.json","check.py"):
-                shutil.copyfile(search.RULES/folder.name/fn,folder/fn)
+                shutil.copyfile(search.family_directory(search.RULES,folder.name)/fn,folder/fn)
             job=search.Search(folder,"pyramid",7,SimpleNamespace(tries=1,timeout=50,seed=42),Path(tmp))
             with patch.object(job,"run") as run:
                 self.assertFalse(job.pyramid_po_warm())

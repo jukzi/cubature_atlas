@@ -22,7 +22,7 @@ from scipy.spatial import cKDTree
 import build_atlas as atlas
 import family_checks
 from rule_io import load_rule, write_rule
-from rule_paths import family_directory, family_directories, domain_directory, domain_rule_files, INTERVAL_IDS
+from rule_paths import family_directory, family_directories, domain_directory, domain_rule_files, INTERVAL_IDS, ATLAS_IDS
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "rules"
@@ -59,6 +59,13 @@ class Entry:
 
 
 def logical_family(folder):
+    metadata = folder / "family.json"
+    if metadata.is_file():
+        return json.loads(metadata.read_text(encoding="utf8"))["id"]
+    if folder.is_relative_to(RULES):
+        rel = folder.relative_to(RULES).as_posix()
+        if rel in ATLAS_IDS:
+            return ATLAS_IDS[rel]
     return INTERVAL_IDS.get(folder.name, folder.name)
 
 
@@ -629,7 +636,7 @@ class Search:
             # or higher-degree sibling rule is a valid warm start; the
             # specialist still independently validates and reduces it.
             sibling = "theoretical_weights" if family == "equal_weights" else "equal_weights"
-            eligible += [r for r in catalog(RULES/sibling,d)
+            eligible += [r for r in catalog(family_directory(RULES,sibling),d)
                          if r.quality == "PI" and r.degree >= n]
         eligible.sort(key=lambda r: (abs(r.degree-n),r.count))
         source = self.best or (eligible[0].path if eligible else None)
@@ -680,7 +687,7 @@ class Search:
                     r = load_rule(source)
                     if r.get("symmetry") != "full":
                         opts = opts[:-2]
-                sphere_folder = self.folder if family in SYMMETRIC else RULES/"minimal_fully_symmetric"
+                sphere_folder = self.folder if family in SYMMETRIC else family_directory(RULES,"minimal_fully_symmetric")
                 self.run("ball_harmonic_search.py", *opts, "--starter", starter, "--start-points", self.start, "--sphere-family", sphere_folder)
                 return True
         return False
@@ -871,7 +878,7 @@ class Search:
         from prepare_pr_rules import is_proven_and_ready
         paths=[]
         for family in (PI,"minimal_fully_symmetric","diallo_worku_2026"):
-            paths.extend(row for row in catalog(RULES/family,self.dom)
+            paths.extend(row for row in catalog(family_directory(RULES,family),self.dom)
                          if row.degree==self.n and row.quality=="PI"
                          and self.upper < row.count <= self.upper+8)
         sources=[]
@@ -909,7 +916,7 @@ class Search:
                  "--seed", self.args.seed, "--tries", max(4, self.args.tries),
                  "--seconds", max(1, self.args.timeout*0.85),
                  "--from-rule", source.path, "--starter", "auto",
-                 "--start-points", self.start, "--sphere-family", RULES/"minimal_fully_symmetric")
+                 "--start-points", self.start, "--sphere-family", family_directory(RULES,"minimal_fully_symmetric"))
         return self.best is not None or self.external_sym_source is not None
 
     def free_search(self):
@@ -1082,7 +1089,7 @@ class Search:
             if not is_proven_and_ready(row.path):
                 continue
             raw = row.path.read_text(encoding="utf8")
-            family = row.path.parent.parent.name
+            family = logical_family(row.path.parent.parent)
             if (source.get("id"), source.get("family"), source.get("domain"),
                     source.get("degree"), source.get("quality"), source.get("points")) != (
                     row.path.stem, family, self.dom, row.degree, "PI", row.count):
@@ -1228,7 +1235,7 @@ class Search:
         from prepare_pr_rules import copy_rule_text, is_proven_and_ready
 
         tensor_count = ((self.n+3)//2)**atlas.DIM[self.dom]
-        for row in sorted(catalog(RULES/BOUNDARY[0], self.dom), key=lambda r: r.count):
+        for row in sorted(catalog(family_directory(RULES,BOUNDARY[0]), self.dom), key=lambda r: r.count):
             if row.degree != self.n or row.quality != "PI" or row.count >= tensor_count:
                 continue
             if self.boundary_cap is not None and row.count > self.boundary_cap:
@@ -1400,14 +1407,14 @@ def main(folder, argv=None):
                 attempted = True
                 with tempfile.TemporaryDirectory(prefix="atlas-search-") as directory:
                     if (options.seed is None and not options.dry_run
-                            and job_folder.name in signed_families and signed_seed is None):
+                            and logical_family(job_folder) in signed_families and signed_seed is None):
                         signed_seed = secrets.randbits(31)
                         print(f"Signed/exterior search seed: {signed_seed} (use --seed to replay)", flush=True)
                     job_options = argparse.Namespace(**vars(options))
                     job_options.seed = options.seed if options.seed is not None else (
-                        signed_seed if job_folder.name in signed_families and signed_seed is not None else 42)
+                        signed_seed if logical_family(job_folder) in signed_families and signed_seed is not None else 42)
                     job = Search(job_folder, domain, degree, job_options, Path(directory))
-                    print(f"{job_folder.name}/{domain} degree={degree} estimate={job.start}", flush=True)
+                    print(f"{logical_family(job_folder)}/{domain} degree={degree} estimate={job.start}", flush=True)
                     if options.dry_run:
                         if job.skip_reason is not None:
                             print(job.skip_reason, flush=True)
@@ -1423,9 +1430,9 @@ def main(folder, argv=None):
                         except FileExistsError:
                             if not degree_present(job_folder, domain, degree):
                                 raise
-                            print(f"{job_folder.name}/{domain} degree={degree} already published concurrently.", flush=True)
+                            print(f"{logical_family(job_folder)}/{domain} degree={degree} already published concurrently.", flush=True)
             except (ValueError, ArithmeticError, OSError, ImportError, RuntimeError, np.linalg.LinAlgError) as error:
-                print(f"{job_folder.name}/{domain} {degree}: {error}", file=sys.stderr)
+                print(f"{logical_family(job_folder)}/{domain} {degree}: {error}", file=sys.stderr)
                 failed += 1
     except KeyboardInterrupt:
         print("Search interrupted; published rules retained.", file=sys.stderr, flush=True)

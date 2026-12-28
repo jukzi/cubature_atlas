@@ -26,8 +26,13 @@ class SearchTests(unittest.TestCase):
     def family(self, name):
         folder = self.root/name
         folder.mkdir()
-        for filename in ("family.json", "check.py"):
-            shutil.copyfile(search.family_directory(search.RULES,name)/filename, folder/filename)
+        if name == "polyquad_wv":
+            # Historical name is reserved and never scheduled, but no live family remains.
+            (folder/"family.json").write_text(json.dumps({"id":name,"role":"own","quality":"PI"}))
+            (folder/"check.py").write_text("raise AssertionError('retired Polyquad checker must not run')\n")
+        else:
+            for filename in ("family.json", "check.py"):
+                shutil.copyfile(search.family_directory(search.RULES,name)/filename, folder/filename)
         return folder
 
     def test_empty_series_does_not_import_foreign_starts(self):
@@ -53,7 +58,7 @@ class SearchTests(unittest.TestCase):
                     folder = Path(tmp)/family
                     folder.mkdir()
                     for fn in ("family.json","check.py"):
-                        shutil.copyfile(search.RULES/family/fn,folder/fn)
+                        shutil.copyfile(search.family_directory(search.RULES,family)/fn,folder/fn)
                     argv = ["--degree",str(degree),"--domain",domain,"--tries","2","--timeout","25"]
                     if domain=="disk": argv += ["--starter","rings"]
                     if domain=="ball": argv += ["--starter","product"]
@@ -420,7 +425,7 @@ class SearchTests(unittest.TestCase):
     def test_continuous_interrupt_preserves_rules_and_skips_concurrent_grade(self):
         folder = self.family(search.PI)
         visited = []
-        concurrent = next((search.RULES/search.PI/"triangle").glob("CA-T2-05-*.json"))
+        concurrent = next((search.family_directory(search.RULES,search.PI)/"triangle").glob("CA-T2-05-*.json"))
         def solve(job):
             visited.append(job.n)
             if job.n == 1:
@@ -596,7 +601,7 @@ class SearchTests(unittest.TestCase):
         for degree in (27, 29, 31):
             with self.subTest(degree=degree):
                 source, = [
-                    row for row in search.catalog(search.RULES/"boundary_collocated", "square")
+                    row for row in search.catalog(search.RULES/"atlas/sym/boundary_collocated", "square")
                     if row.degree == degree]
                 raw = source.path.read_text(encoding="utf8")
                 job = search.Search(folder, "square", degree, opts, self.root)
@@ -628,7 +633,7 @@ class SearchTests(unittest.TestCase):
         opts = SimpleNamespace(tries=1, seed=42, timeout=20)
         folder = self.family("boundary_collocated_recursive")
         degree = 23
-        source, = [row for row in search.catalog(search.RULES/"boundary_collocated", "cube")
+        source, = [row for row in search.catalog(search.RULES/"atlas/sym/boundary_collocated", "cube")
                    if row.degree == degree]
         job = search.Search(folder, "cube", degree, opts, self.root)
         with patch.object(job, "run") as run:
@@ -649,7 +654,7 @@ class SearchTests(unittest.TestCase):
         folder = self.family("boundary_collocated_recursive")
         # A genuine independently proven higher-degree SBR rule in an
         # isolated destination family sets the point cap, not an unproven one.
-        higher, = [row for row in search.catalog(search.RULES/"boundary_collocated_recursive", "square")
+        higher, = [row for row in search.catalog(search.RULES/"atlas/sym/recursive_collocated", "square")
                    if row.degree == 25]
         dest = folder/"square"
         dest.mkdir()
@@ -776,7 +781,7 @@ class SearchTests(unittest.TestCase):
         folder=self.family("minimal_fully_symmetric")
         target=folder/"sphere"
         target.mkdir()
-        source=search.RULES/"minimal_fully_symmetric"/"sphere"/"CA-S2-03-6-PI-MSYM.json"
+        source=search.RULES/"atlas/sym/PI"/"sphere"/"CA-S2-03-6-PI-MSYM.json"
         shutil.copyfile(source,target/source.name)
         shutil.copyfile(source.with_suffix(".proof"),(target/source.name).with_suffix(".proof"))
         opts=SimpleNamespace(tries=1,seed=42,timeout=30)
@@ -808,6 +813,7 @@ class SearchTests(unittest.TestCase):
         self.assertNotIn("--from-rule", run.call_args_list[1].args)
 
     def test_polyquad_search_disabled_even_with_binary(self):
+        self.assertFalse((search.RULES/"polyquad_wv").exists())
         folder = self.family("polyquad_wv")
         # A supplied binary must not override the retired backend policy.
         with patch.dict("os.environ", {"POLYQUAD_WV_BINARY": "/does/not/run"}), \
@@ -830,7 +836,7 @@ class SearchTests(unittest.TestCase):
         baseline = self.family("theoretical_weights")
         target = baseline/"square"
         target.mkdir()
-        shutil.copyfile(ROOT/"rules/theoretical_weights/square/CA-C2-03-6-PI-TW.json",
+        shutil.copyfile(ROOT/"rules/atlas/asym/theoretical_weights/square/CA-C2-03-6-PI-TW.json",
                         target/"CA-C2-03-6-PI-TW.json")
         with patch.object(search, "RULES", self.root):
             self.assertEqual(search.main(folder, ["--domain", "square", "--degree", "3",

@@ -124,6 +124,6 @@ if __name__=="__main__":
                 pts+=list({tuple(np.round(x,15)) for x in (u*u)[PERM]})
             Lm=np.array(pts);assert len(Lm)==N,(len(Lm),N)
             g=np.sqrt(Lm.prod(1));w=g/g.sum()/6
-            out=sys.argv[4] if len(sys.argv)>4 else "rules/theoretical_weights/tetra"
+            out=sys.argv[4] if len(sys.argv)>4 else "rules/atlas/asym/theoretical_weights/tetra"
             print(tw.write_rule(out,"tetra",d,Lm[:,1:],w,"Weights w_i = (1/6) sqrt(l1 l2 l3 l4)_i / sum_j sqrt(...)_j (not unknowns), full S4 symmetry, orbit parameters solved with Levenberg-Marquardt in the invariant moments (code/theoretical_weights_s4.py)","python code/theoretical_weights_s4.py %d %s %s %s"%(d,sys.argv[2],sys.argv[3],out)),flush=True);break
         target=int(target*(1+step))+1
