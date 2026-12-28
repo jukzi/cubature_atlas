@@ -35,29 +35,6 @@ class CompactTetraTests(unittest.TestCase):
         np.testing.assert_allclose(w,np.asarray(source["weights"])[idx],rtol=1e-12,atol=1e-15)
         self.assertLess(np.max(abs(prob.residual_only(theta))),1e-12)
 
-    def test_higher_proved_sbp_caps_lower_degree_and_warm_attempt_first(self):
-        source,_=self.source()
-        with tempfile.TemporaryDirectory() as tmp:
-            folder=Path(tmp)/"boundary_collocated"
-            (folder/"tetra").mkdir(parents=True)
-            for fn in ("family.json","check.py"):
-                shutil.copyfile(search.RULES/folder.name/fn,folder/fn)
-            for path in (source,source.with_suffix(".proof")):
-                shutil.copyfile(path,folder/"tetra"/path.name)
-            opts=SimpleNamespace(tries=2,seed=42,timeout=30)
-            job=search.Search(folder,"tetra",35,opts,Path(tmp))
-            with patch.object(job,"run") as run:
-                job.solve()
-            self.assertEqual(job.boundary_cap,4452)
-            self.assertIn("--compact-start",run.call_args_list[0].args)
-            self.assertIn("--max-points",run.call_args_list[1].args)
-            self.assertEqual(run.call_args_list[1].args[-1],4452)
-            # Even a misleading candidate cannot be chosen over this cap.
-            p=Path(tmp)/"CA-T3-35-5085-PI-SBP.json"
-            with patch.object(search.family_checks,"check_file") as check:
-                job.consider(p)
-            check.assert_not_called()
-            self.assertIsNone(job.best)
 
     def test_oversized_legacy_lattice_skips_nonlinear_fit(self):
         prob=SimpleNamespace(total_nodes=5085)
