@@ -326,15 +326,20 @@ class SearchTests(unittest.TestCase):
         counts = [c.args[c.args.index("--points")+1] for c in run.call_args_list]
         self.assertEqual(counts, [4, 3, 5])
 
-    def test_recursive_tensor_fallback(self):
-        folder = self.family("boundary_collocated_recursive")
+    def test_boundary_search_does_not_fall_back_to_tensor(self):
         opts = SimpleNamespace(tries=1, seed=42, timeout=20)
-        job = search.Search(folder, "cube", 5, opts, self.root)
-        with patch.object(job, "run") as run:
-            job.solve()
-        self.assertEqual(run.call_count, 2)
-        self.assertNotIn("--tensor", run.call_args_list[0].args)
-        self.assertIn("--tensor", run.call_args_list[-1].args)
+        for family in search.BOUNDARY:
+            folder = self.family(family)
+            for domain in ("square", "cube"):
+                with self.subTest(family=family, domain=domain):
+                    job = search.Search(folder, domain, 5, opts, self.root)
+                    with patch.object(job, "run") as run:
+                        self.assertIsNone(job.solve())
+                    run.assert_called_once()
+                    args = run.call_args.args
+                    self.assertEqual(args[0], "sbp_collocated.py")
+                    self.assertIn("--eliminate", args)
+                    self.assertNotIn("--tensor", args)
 
     def test_sphere_fixed_weight_uses_eligible_sibling(self):
         folder = self.family("theoretical_weights")
@@ -388,7 +393,6 @@ class SearchTests(unittest.TestCase):
             ("gauss_legendre", "square", 9),
             ("gauss_legendre", "triangle", 9),
             ("boundary_collocated", "triangle", 4),
-            ("boundary_collocated_recursive", "square", 7),
             ("equal_weights", "disk", 5),
             ("theoretical_weights", "disk", 5),
             ("fully_symmetric", "triangle", 3),
@@ -421,6 +425,56 @@ class SearchTests(unittest.TestCase):
                     self.assertEqual(data["family"], family)
                     check = search.runpy.run_path(str(folder/"check.py"))["check"]
                     search.family_checks.check_file(folder, rows[0].path, check)
+
+    def test_compact_recursive_square_wrapper(self):
+        import os
+
+        # This known compact start converges to 24 nodes, strictly fewer
+        # than the 5x5 LGL tensor product. Do not rely on an automatic
+        # tensor fallback to make the real wrapper smoke test pass.
+        family = "boundary_collocated_recursive"
+        folder = self.root/"rules"/family
+        folder.mkdir(parents=True)
+        for name in ("family.json", "check.py", "search.py"):
+            shutil.copyfile(ROOT/"rules"/family/name, folder/name)
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.pathsep.join([str(ROOT/"tools"), env.get("PYTHONPATH", "")])
+        env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+        result = subprocess.run(
+            [sys.executable, "search.py", "--domain", "square", "--degree", "7",
+             "--seed", "0", "--tries", "12", "--timeout", "20"], cwd=folder, env=env,
+            capture_output=True, text=True, timeout=100)
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        row, = search.catalog(folder, "square")
+        self.assertEqual(row.degree, 7)
+        self.assertLess(row.count, 25)
+        data = search.load_rule(row.path)
+        self.assertEqual(data["family"], family)
+        self.assertIn("fixed LGL edge nodes", data["method"])
+        self.assertNotIn("tensor-product", data["method"])
+        check = search.runpy.run_path(str(folder/"check.py"))["check"]
+        search.family_checks.check_file(folder, row.path, check)
+
+    def test_explicit_tensor_reproduction_still_works(self):
+        # The standalone historical reproduction command remains available;
+        # only automatic family searches are prohibited from using it.
+        for domain, family, degree, count in (("square", "base", 7, 25),
+                                               ("cube", "recursive", 5, 64)):
+            with self.subTest(domain=domain, family=family):
+                out = self.root/(domain+"-tensor")
+                result = subprocess.run(
+                    [sys.executable, str(ROOT/"code/sbp_collocated.py"), domain,
+                     "--degree", str(degree), "--family", family, "--tensor", "--out", str(out)],
+                    capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+                path, = out.glob("CA-*.json")
+                data = search.load_rule(path)
+                self.assertEqual(len(data["weights"]), count)
+                self.assertIn("tensor-product Gauss-Lobatto", data["method"])
+                self.assertIn("--tensor", data["reproduce"]["command"])
+                self.assertLess(search.atlas.moment_residual(domain, degree,
+                                                            np.asarray(data["nodes"]),
+                                                            np.asarray(data["weights"])), 1e-12)
 
     def test_formula_count_is_exact(self):
         for domain in ("square", "triangle"):

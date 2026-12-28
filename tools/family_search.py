@@ -614,10 +614,6 @@ class Search:
                         break
             else:
                 self.run("sbp_collocated.py", *common)
-            if self.best is None and self.dom in ("square", "cube") and self.n % 2:
-                # The LGL tensor product is an exact positive recursively
-                # collocated rule even when the compact nonlinear fit stalls.
-                self.run("sbp_collocated.py", *common, "--tensor")
         elif self.family in SYMMETRIC:
             self.symmetric()
         elif self.family == "equal_weights" and self.dom in ("prism", "pyramid") and self.n >= 9:
