@@ -1,6 +1,9 @@
 """Unit tests for code/neg_weight_search.py."""
 
 import json
+import contextlib
+import io
+import numpy as np
 import os
 import sys
 import tempfile
@@ -12,12 +15,44 @@ sys.path.insert(0, os.path.join(ROOT, "code"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import build_atlas
+import gap_search
 import neg_weight_search as nws
 import verify_rigorous as vr
 from rule_io import load_rule
 
 
 class NegWeightSearchTests(unittest.TestCase):
+    def test_varpro_zero_singular_value_is_masked(self):
+        # Two coincident unrestricted square orbits at the origin: for degree
+        # one, the VarPro matrix has rows [1, 1], [0, 0], [0, 0]. Its second
+        # singular value is exactly zero, not just small.
+        group, basis = nws.build_basis_and_group("square", 1, "none")
+        catalog = nws.orbit_catalog("square", "none", group)
+        orbits = nws.build_initial_orbits("square", catalog, (2,), np.random.default_rng(42))
+        theta0 = np.zeros(4)
+        with np.errstate(divide="raise", invalid="raise"):
+            theta, weights = nws.solve_varpro_stage(
+                "square", basis, orbits, theta0, 0.0, 0.0, max_iter=0
+            )
+        np.testing.assert_array_equal(theta, theta0)
+        np.testing.assert_allclose(weights, [0.5, 0.5], atol=1e-14)
+
+    def test_exact_ni_fit_is_not_a_no_rule(self):
+        # Classical degree-three five-point tetrahedron: negative centroid
+        # weight but every node is inside, so it must not enter the NO family.
+        nodes = np.full((5, 3), 1 / 6)
+        nodes[0] = 1 / 4
+        nodes[2:, :] += np.eye(3) / 3
+        weights = np.array([-2 / 15] + [3 / 40] * 4)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = gap_search.search(
+                "tetra", 3, "MPC", [5], 5, 1, None,
+                starts=[(nodes, weights)], quality="NO"
+            )
+        self.assertIsNone(result)
+        self.assertIn("rejected exact distinct fits by quality (NI: 1); requested NO", output.getvalue())
+
     def test_orbit_catalogs_cover_all_domains_and_symmetries(self):
         for dom, syms in nws.DEFAULT_SYMMETRIES.items():
             for sym in syms:

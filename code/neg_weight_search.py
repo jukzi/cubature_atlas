@@ -460,7 +460,9 @@ def solve_varpro_stage(
             w_sol = np.zeros(len(orbits), dtype=float)
         else:
             cutoff = max(1e-12 * s_vals[0], 1e-14)
-            inv_s = np.where(s_vals > cutoff, 1.0 / s_vals, 0.0)
+            # np.where evaluates both branches, including reciprocals of zero.
+            inv_s = np.zeros_like(s_vals)
+            np.divide(1.0, s_vals, out=inv_s, where=s_vals > cutoff)
             w_sol = vt_mat.T @ (inv_s * (u_mat.T @ sym_basis.exact_moments))
         # Clamp extreme initial weights to keep VarPro well-conditioned.
         max_abs = float(np.max(np.abs(w_sol))) if w_sol.size else 0.0
