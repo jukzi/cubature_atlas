@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-73-933-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/square/CA-C2-73-933-PI-MSYM.json",
+ "domain": "square",
+ "degree": 73,
+ "points": 933,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0ced569b9d2842ee",
+ "stored": {
+  "res_bound": 4.3588507999894827e-14,
+  "res_ok": true,
+  "margin_exact": 0.0009228262839404,
+  "minw_exact": 8.270861609436745e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6576463367972599e-16,
+  "kratio": 0.6666685456476023,
+  "mode": "sym8",
+  "equations": 361,
+  "unknowns": 363,
+  "dist": 7.154500362071593e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.88,
+ "ok_stored": true,
+ "ok_exist": true
+}
