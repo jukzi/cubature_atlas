@@ -16,6 +16,43 @@ import build_atlas
 class FrontendTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_ball_angle_lambert_coordinates(self):
+        script = r"""
+const fs=require('fs'), assert=require('assert'), crypto=require('crypto');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+const st={trig:true,dom:'ball'},HPI=Math.PI/2,DOM={ball:{dim:3}};
+eval(read('function trigOn(', 'function drawTrigTag('));
+const near=(x,y,tol=1e-10)=>assert.ok(Math.abs(x-y)<tol,x+' != '+y);
+for(const r of [0,1e-10,1e-6,.01,.3,.8,.999999,1,1.00001,1.3,2]){
+  const p=[r/3,2*r/3,-2*r/3],q=trigPt('ball',p),back=trigInv('ball',q);
+  near(Math.hypot(...back.map((x,i)=>x-p[i])),0,2e-9);
+  near(Math.hypot(...q)**3,ballLambertR3(r),1e-8);
+  assert.ok(trigWeight('ball',p,.01)>0 && Number.isFinite(trigWeight('ball',p,.01)));
+  if(r>0)near(q[1],2*q[0]);
+  const m=ballLambert([-p[2],p[0],-p[1]]);
+  near(m[0],-q[2]);near(m[1],q[0]);near(m[2],-q[1]);
+}
+for(const r of [.01,.3,.8,1.2]){
+  const e=1e-6,R=ballLambert([r,0,0])[0],dr=(ballLambert([r+e,0,0])[0]-ballLambert([r-e,0,0])[0])/(2*e);
+  near(dr*(R/r)**2,ballLambertWeight([r,0,0],1),2e-8);
+}
+const rows=JSON.parse(read('var ID_BALL=',';\nvar ID_BALL_GRID=').slice(12));
+const trials=JSON.parse(read('var ID_BALL_GRID=',';\nfunction idBallSlab').slice(17));
+assert.deepStrictEqual(rows.map(d=>d.q),[9,21,25,51]);
+assert.ok(rows.every(d=>d.mapped.radius<d.physical.radius));
+assert.ok(trials.every(d=>d.result<=d.n&&d.start.visible>0&&d.sol.visible>0));
+const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));
+for(const lang of ['en','de','ru','zh']){
+  const T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
+  for(const k of ['idea_ball1_h','idea_ball1','idea_ball2_h','idea_ball2','ideaBallPhysical','ideaBallLambert','ideaBallMetric','trigTagBall','symReadRoundBall']){
+    assert.ok(T[k],k);if(lang!=='en')assert.equal(T._source[k],crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16));
+  }
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_disk_construction_lambert_documentation(self):
         script = r"""
 const fs=require('fs'), assert=require('assert'), crypto=require('crypto');
