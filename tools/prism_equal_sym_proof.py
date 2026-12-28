@@ -1,4 +1,4 @@
-"""Bounded interval existence proof for full D3h equal-weight triangular prisms.
+"""Bounded interval existence proof for full D3h triangular prisms.
 
 Every invariant polynomial is a polynomial in the elementary symmetric
 barycentric invariants e2,e3 and even powers of z. Their weighted degrees are
@@ -8,8 +8,10 @@ Krawczyk test implies independence of the selected nonconstant invariant rows
 (their integrals vanish), hence proves every invariant, and therefore every
 polynomial of the requested degree, by averaging over D3h.
 
-Weights are exactly 1/N (prism volume 1); the constant equation is automatic.
-Stored points are matched one-to-one to exact rational symmetric orbits.
+For equal weights, weights are exactly 1/N and the constant equation is
+automatic. Variable positive weights have one additional independent weight
+per orbit and include the constant equation. Stored points and weights are
+matched one-to-one to exact rational symmetric orbits.
 Neither the input rule nor the generic proof tolerance is changed.
 """
 from fractions import Fraction
@@ -119,15 +121,22 @@ def invariant_rows(n):
     return rows if len(rows) == count and len(set(rows)) == count else None
 
 
-def prove(n, Xq, Wq):
+def prove(n, Xq, Wq, *, variable_weights=False):
     """Return strict existence result, or a conservative failure reason."""
-    mode = "prism-d3h-equal"
+    mode = "prism-d3h-variable" if variable_weights else "prism-d3h-equal"
     bad = lambda why, **kw: dict(proved=False, mode=mode, reason=why, **kw)
-    if not Wq or len(Xq) != len(Wq) or len(set(Wq)) != 1 or Wq[0] <= 0:
-        return bad("not an exactly equal positive-weight stored rule")
-    weight = Fraction(1, len(Wq))
-    if abs(Wq[0]-weight) > TOL:
-        return bad("stored equal weights do not match prism volume")
+    if not Wq or len(Xq) != len(Wq) or min(Wq) <= 0:
+        return bad("not a positive-weight stored rule")
+    if not variable_weights:
+        if len(set(Wq)) != 1:
+            return bad("not an exactly equal positive-weight stored rule")
+        weight = Fraction(1, len(Wq))
+        if abs(Wq[0]-weight) > TOL:
+            return bad("stored equal weights do not match prism volume")
+    else:
+        stored_weight = {tuple(p): w for p, w in zip(Xq, Wq)}
+        if len(stored_weight) != len(Xq):
+            return bad("duplicate stored points")
     try:
         F = _flint()
     except ImportError:
@@ -141,8 +150,17 @@ def prove(n, Xq, Wq):
     idx = invariant_rows(n)
     if idx is None:
         return bad("could not select invariant basis rows")
+    if variable_weights:
+        idx = [(0, 0, 0)] + idx
+        orbit_weights = []
+        for o in orbits:
+            supplied = [stored_weight[tuple(stored)] for _, stored in o.match]
+            mean = sum(supplied)/len(supplied)
+            if any(abs(w-mean) > TOL for w in supplied):
+                return bad("weights differ inside a reconstructed D3h orbit")
+            orbit_weights.append(mean)
     M = len(idx)
-    offsets = np.cumsum([0]+[len(o.params) for o in orbits])
+    offsets = np.cumsum([0]+[len(o.params)+int(variable_weights) for o in orbits])
     q = int(offsets[-1])
     info = dict(equations=M, unknowns=q, orbits=len(orbits))
     if q < M or q*M > MAX_ENTRIES:
@@ -151,8 +169,12 @@ def prove(n, Xq, Wq):
         return bad("constant case handled by generic proof", **info)
     scales = row_scale(idx)
     by_q = lambda x: arb(F.fmpq(x.numerator, x.denominator))
-    w = by_q(weight)
-    centre = [arb(by_q(v).mid()) for o in orbits for v in o.params]
+    if variable_weights:
+        centre = [arb(by_q(v).mid()) for o, w0 in zip(orbits, orbit_weights)
+                  for v in o.params+[w0]]
+    else:
+        w = by_q(weight)
+        centre = [arb(by_q(v).mid()) for o in orbits for v in o.params]
 
     def evaluate(params, jac=False, selected=None):
         # Jacobian is a float proposal at centre; selected interval columns on a box.
@@ -166,8 +188,10 @@ def prove(n, Xq, Wq):
                 continue
             op = params[start:end]
             lam = o.bary(op, one)
-            z = op[-1] if o.active_z else arb(0)
-            mult = w * (2 if o.active_z else 1)
+            z = op[o.n_bary] if o.active_z else arb(0)
+            copies = 2 if o.active_z else 1
+            weight_here = op[-1] if variable_weights else w
+            mult = weight_here * copies
             for p in o.points:
                 val, gr = node_rows(n,idx,lam[p[1]],lam[p[2]],z,jac)
                 chains = {j: (by_q(o.derivative(p[1],j)), by_q(o.derivative(p[2],j)))
@@ -179,16 +203,22 @@ def prove(n, Xq, Wq):
                         continue
                     gx,gy,gz=gr[k]
                     for j in need:
-                        if j < o.n_bary:
-                            dx,dy=chains[j]
-                            g=gx*dx+gy*dy
+                        if variable_weights and j == len(o.params):
+                            term = copies*val[k]*sc
                         else:
-                            g=gz
-                        term=mult*g*sc
+                            if j < o.n_bary:
+                                dx,dy=chains[j]
+                                g=gx*dx+gy*dy
+                            else:
+                                g=gz
+                            term=mult*g*sc
                         if selected is None:
                             matrix[k,start+j] += float(term.mid())
                         else:
                             matrix[k][selected[start+j]] += term
+        if residual is not None and variable_weights:
+            # First invariant is the constant; its exact integral is 1.
+            residual[0] -= 1
         return residual,matrix
 
     try:
@@ -243,14 +273,21 @@ def prove(n, Xq, Wq):
             continue
         # Bound distance of *all* generated coordinates including dependent
         # barycentric values, not just independent selected parameters.
-        distance=upper_float(by_q(abs(Wq[0]-weight)))
+        distance=0. if variable_weights else upper_float(by_q(abs(Wq[0]-weight)))
         for oi,o in enumerate(orbits):
             start,end=int(offsets[oi]),int(offsets[oi+1])
-            lam=o.bary(box[start:end],one)
-            z=box[end-1] if o.active_z else arb(0)
+            op = box[start:end]
+            lam=o.bary(op,one)
+            z=op[o.n_bary] if o.active_z else arb(0)
+            if variable_weights:
+                weight_box=op[-1]
+                if not weight_box > 0:
+                    return bad("strict positive weight enclosure failed", **info)
             for (p,sg),stored in o.match:
                 coords=(lam[p[1]],lam[p[2]],sg*z)
                 distance=max(distance,*(upper_float(a-by_q(b)) for a,b in zip(coords,stored)))
+                if variable_weights:
+                    distance=max(distance,upper_float(weight_box-by_q(stored_weight[tuple(stored)])))
         return dict(proved=True,mode=mode,dist=distance,pos=True,neg=False,weights_proved="P",
                     seconds=round(time.time()-t0,2),**info)
     return bad("invariant Krawczyk test failed (ratio %.3g)"%last, **info)
