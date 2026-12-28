@@ -1010,7 +1010,7 @@
   [0.1452478739021476, 0.1452478739021476, 0.1452478739021476, 0.011686470333977083],
   [0.0, 0.0, 0.0, 0.01248666292022289]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Inverse volume-equal Lambert BCC clipped lattice, start N=1139; removed/demoted orbit 1139→1121; removed/demoted orbit 1121→1097; removed/demoted orbit 1097→1081; removed/demoted orbit 1081→1079; removed/demoted orbit 1079→1055; removed/demoted orbit 1055→1043; removed/demoted orbit 1043→1019; removed/demoted orbit 1019→1003; removed/demoted orbit 1003→1001; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials. Direct octahedral orbit fit from a strictly shrunken radial Lebedev product or distinct targeted Halton orbit starts, using genuinely orthonormal Cartesian ball Gegenbauer polynomials projected to the invariant range by a numerical rank check, analytic radial-map chain rule, strictly positive logarithmic orbit masses, and column-scaled damped minimum-norm Gauss–Newton. Actual whole-orbit deletion/demotion attempts in the recorded run; no source coordinates claimed as unchanged literature.",

@@ -385,7 +385,7 @@
   [-0.021472545482949853, 0.3079302724393181, 0.10827667365645292, 0.024037956678158907],
   [-0.12504556983533038, -0.057956959728867614, 0.04230687494386065, 0.026213171499046683]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Projected S3 starts, scaled Legendre fit and antipodal pair deletion.",

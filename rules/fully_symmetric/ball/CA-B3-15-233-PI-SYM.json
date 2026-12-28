@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Inverse volume-equal Lambert FCC clipped lattice, start N=249; removed/demoted orbit 249→233; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials. Search with ball_symmetric_search.py and smaller node or orbit trials.",
  "reproduce": {"script": "code/ball_harmonic_search.py", "seed": 42, "command": "python rules/fully_symmetric/search.py --domain ball --degree 13 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' && python code/ball_harmonic_search.py --degree 15 --family fully_symmetric --starter auto --seed 42 --tries 4 --seconds 175.0 --out DIR --sphere-family 'C:\\projekte\\claude\\cubature_atlas\\rules\\fully_symmetric' --from-rule 'C:\\projekte\\claude\\cubature_atlas\\rules\\fully_symmetric\\ball\\CA-B3-13-200-PI-SYM.json' --start-points 242"},
