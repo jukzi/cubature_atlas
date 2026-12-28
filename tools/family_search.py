@@ -417,6 +417,11 @@ class Search:
             if saving_cap is not None and saving_cap <= self.upper and saving_cap >= self.lower:
                 self.start = saving_cap
         self.start = max(self.lower, min(self.start, self.upper)) if self.upper >= self.lower else self.start
+        # Save the original high-degree prism growth budget before compatible
+        # incumbents can adjust self.start. It also guards exact sibling copies.
+        self.prism_compact_cap = None
+        if domain == "prism" and degree >= 25 and self.quality == "PI":
+            self.prism_compact_cap = max(self.start, (int(1.10*self.start)//10)*10)
         self.skip_reason = None
         if self.upper < self.lower:
             self.skip_reason = (f"No admissible count within the point-saving limit: at least {self.lower} nodes "
@@ -513,7 +518,7 @@ class Search:
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
             ) or (script == "pyramid_po_search.py" and result.returncode == 1 and not result.stderr.strip())
-            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "pyramid_po_search.py") and result.stdout.strip():
+            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "pyramid_po_search.py", "ball_harmonic_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
@@ -540,7 +545,7 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
-        advanced = script in ("ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py")
+        advanced = script in ("ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -691,6 +696,63 @@ class Search:
             if self.count == previous:
                 stride //= 2
 
+    def prism_compact_warm(self):
+        """High-degree PI/full-symmetry searches use a compact D3h system.
+
+        Above the ordinary dense-prism search budget, try degree elevation
+        from nearby proved full-symmetry rules in a compact orthogonal basis.
+        Limit growth to 10% of the point estimate and never fall back to a
+        much larger triangle x interval tensor construction.
+        """
+        from prepare_pr_rules import is_proven_and_ready
+
+        cap = self.prism_compact_cap
+        if self.symmetric_cap is not None:
+            cap = min(cap, self.symmetric_cap)
+        if self.count is not None:
+            cap = min(cap, self.count-1)
+        if cap < self.lower:
+            if self.best is None:
+                self.skip_reason = f"No admissible compact prism count below cap {cap}."
+            return True
+        candidates = []
+        for path in RULES.glob("*/prism/CA-*.json"):
+            m = atlas.ID_RE.fullmatch(path.stem)
+            if not m or m[1] != atlas.SYM["prism"] or m[4] != "PI":
+                continue
+            degree, count = int(m[2]), int(m[3])
+            # An equal/higher-degree source can be reduced if it is already
+            # compact; otherwise use the highest available lower-degree rule.
+            if degree >= self.n and count <= cap + 12:
+                rank = (0, count, -degree)
+            elif degree < self.n and count < cap:
+                rank = (1, -degree, count)
+            else:
+                continue
+            candidates.append((rank, path))
+        source = None
+        for _, path in sorted(candidates):
+            row = load_rule(path)
+            if row.get("domain") != "prism" or row.get("symmetry") != "full":
+                continue
+            if row.get("quality") != "PI" or not is_proven_and_ready(path):
+                continue
+            source = path
+            break
+        if source is None:
+            print("No compact proved full-symmetric prism warm start; skipping dense/tensor fallback.",
+                  file=sys.stderr)
+            return True
+        print(f"Compact D3h prism warm source {source.stem}; target {min(self.start,cap)}, cap {cap}.",
+              flush=True)
+        self.run("prism_compact_extend.py", "--from-rule", source, "--family", self.family,
+                 "--degree", self.n, "--target", min(self.start,cap), "--max-target", cap,
+                 "--tries", self.args.tries, "--seed", self.args.seed,
+                 "--seconds", max(1, self.args.timeout*0.85))
+        # A miss is not permission to burn another full timeout on a giant,
+        # unstructured fit or publish an inefficient tensor-grid result.
+        return True
+
     def prism_pi_warm(self):
         """Use the globally best proven PI prism before a cold monomial fit."""
         from prepare_pr_rules import is_proven_and_ready
@@ -701,6 +763,8 @@ class Search:
                                 f"nodes required ({self.lower_reason}); allowed maximum {self.symmetric_cap}.")
             print(self.skip_reason)
             return True
+        if self.n >= 25:
+            return self.prism_compact_warm()
         source = self.external_sym_source.path if self.external_sym_source else None
         if source is None:
             # Lower degrees supply coordinates only, never a relabelled rule.
@@ -800,8 +864,33 @@ class Search:
         self.run("pyramid_po_search.py",*args)
         return self.best is not None
 
+    def ball_pi_warm(self):
+        """Try a compact proven sibling before a dense independent ball fit."""
+        if (self.family != PI or self.dom != "ball" or self.n < 23
+                or getattr(self.args, "solver", "auto") == "legacy"):
+            return False
+        self.compatible_symmetric_incumbent(require_full=False)
+        if self.symmetric_cap is not None and self.symmetric_cap < self.lower:
+            self.skip_reason = (f"No admissible count within the point-saving limit: at least {self.lower} "
+                                f"nodes required ({self.lower_reason}); allowed maximum {self.symmetric_cap}.")
+            print(self.skip_reason)
+            return True
+        source = self.external_sym_source
+        if source is None or load_rule(source.path).get("symmetry") != "full":
+            return False
+        # A same-degree proven rule is already a legitimate incumbent; the
+        # harmonic solver must perform a genuine orbit reduction to replace it.
+        self.run("ball_harmonic_search.py", "--degree", self.n, "--family", self.family,
+                 "--seed", self.args.seed, "--tries", max(4, self.args.tries),
+                 "--seconds", max(1, self.args.timeout*0.85),
+                 "--from-rule", source.path, "--starter", "auto",
+                 "--start-points", self.start, "--sphere-family", RULES/"minimal_fully_symmetric")
+        return self.best is not None or self.external_sym_source is not None
+
     def free_search(self):
         from itertools import islice
+        if self.ball_pi_warm():
+            return
         if self.family == PI and self.dom == "prism" and self.prism_pi_warm():
             return
         if self.pyramid_po_warm():
@@ -956,6 +1045,10 @@ class Search:
             if m and m[1] == atlas.SYM[self.dom] and m[4] == "PI" and int(m[2]) >= self.n:
                 candidates.append(Entry(path, int(m[2]), int(m[3]), m[4]))
         for row in sorted(candidates, key=lambda r: (r.count, -r.degree, str(r.path))):
+            if self.prism_compact_cap is not None and row.count > self.prism_compact_cap:
+                # The large-degree prism route deliberately avoids bloated
+                # same-grade copies as well as oversized newly fitted rules.
+                continue
             source = load_rule(row.path)
             # Most rules in the best-PI series are not fully symmetric; avoid
             # expensive proof/symmetry checks on those known mismatches.
@@ -1002,6 +1095,9 @@ class Search:
             self.run("disk_search.py", "--degree", n, "--k", 2, "--max-nodes", self.upper)
             return
         if d == "prism":
+            if n >= 25:
+                self.prism_compact_warm()
+                return
             # Start by reducing the closest proven compact prism rather than
             # repeatedly building a much larger triangle x interval product.
             warm = self.best or (self.external_sym_source.path if self.external_sym_source else None)
@@ -1310,3 +1406,4 @@ def main(folder, argv=None):
     if not attempted and not failed:
         print("No missing degrees in the selection.")
     return int(failed != 0)
+

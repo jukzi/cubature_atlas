@@ -67,6 +67,23 @@ class SearchTests(unittest.TestCase):
                     self.assertIn("--family",d["reproduce"]["command"])
                     self.assertTrue(d["reproduce"]["script"].startswith("code/"))
 
+    def test_ball_pi_large_degree_uses_proven_sibling_and_attempts_real_reduction(self):
+        from prepare_pr_rules import exact_rule_core
+        folder = self.family(search.PI)
+        opts = SimpleNamespace(tries=1, seed=42, timeout=20, solver="auto")
+        job = search.Search(folder, "ball", 23, opts, self.root)
+        with patch.object(job, "run") as run:
+            candidate = job.solve()
+        self.assertIsNotNone(candidate)
+        self.assertEqual(job.count, 623)
+        data = json.loads(candidate.read_text())
+        source = search.ROOT/data["copied_from"]
+        self.assertEqual(exact_rule_core(candidate.read_text()), exact_rule_core(source.read_text()))
+        self.assertEqual(data["family"], search.PI)
+        run.assert_called_once()
+        self.assertEqual(run.call_args.args[0], "ball_harmonic_search.py")
+        self.assertEqual(run.call_args.args[run.call_args.args.index("--from-rule")+1], source)
+
     def test_prism_pi_uses_global_proven_incumbent_without_full_symmetry_requirement(self):
         from prepare_pr_rules import exact_rule_core
         folder=self.family(search.PI)
