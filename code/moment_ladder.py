@@ -17,6 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.linalg import cho_factor, cho_solve
 
 import cubature_generic as cg
@@ -42,7 +43,24 @@ def simplex_grid(n, dim):
         yield values[:-1] / values.sum()
 
 
+def _triangle_grid_rows(n, m, parity):
+    result = np.empty((n*m, 2))
+    for i in range(n):
+        for j in range(m):
+            phi = (j + 1 - ((i + parity) % 2) / 2) * math.pi / (4 * m)
+            theta = (i + 0.65) / n * math.atan(1 / math.cos(phi))
+            result[i*m+j, 0] = (math.sin(theta) * math.cos(phi)) ** 2
+            result[i*m+j, 1] = (math.sin(theta) * math.sin(phi)) ** 2
+    return result
+
+
+_triangle_grid_fast = compiled(_triangle_grid_rows)
+
+
 def triangle_grid(n, m, parity):
+    if _triangle_grid_fast is not None and n*m >= 16:
+        yield from _triangle_grid_fast(n, m, parity)
+        return
     for i in range(n):
         for j in range(m):
             phi = (j + 1 - ((i + parity) % 2) / 2) * math.pi / (4 * m)

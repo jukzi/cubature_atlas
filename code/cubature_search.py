@@ -127,7 +127,7 @@ import math
 import sys
 import time
 import numpy as np
-from atlas_kernels import legendre as legendre_tables
+from atlas_kernels import compiled, legendre as legendre_tables
 from scipy.linalg import cho_factor
 from scipy.linalg import cho_solve
 
@@ -135,6 +135,53 @@ from scipy.linalg import cho_solve
 # ---------------------------------------------------------------------------
 # One-dimensional orthonormal Legendre polynomials
 # ---------------------------------------------------------------------------
+def _invariant_products(L, dL, alphas, permutations, coefficients, values, gradients, deriv):
+    """Accumulate invariant products and derivatives without factor gather arrays."""
+    dim = alphas.shape[1]
+    for u in range(len(permutations)):
+        if dim == 2:
+            c0, c1 = permutations[u]
+            for k in range(len(alphas)):
+                i, j = alphas[k]
+                coefficient = coefficients[k, u]
+                for p in range(values.shape[1]):
+                    a, b = L[i, p, c0], L[j, p, c1]
+                    values[k, p] += coefficient * (a*b)
+                    if deriv:
+                        gradients[k, p, c0] += coefficient * (dL[i, p, c0]*b)
+                        gradients[k, p, c1] += coefficient * (dL[j, p, c1]*a)
+        elif dim == 3:
+            c0, c1, c2 = permutations[u]
+            for k in range(len(alphas)):
+                i, j, l = alphas[k]
+                coefficient = coefficients[k, u]
+                for p in range(values.shape[1]):
+                    a, b, c = L[i, p, c0], L[j, p, c1], L[l, p, c2]
+                    values[k, p] += coefficient * (a*b*c)
+                    if deriv:
+                        gradients[k, p, c0] += coefficient * (dL[i, p, c0]*b*c)
+                        gradients[k, p, c1] += coefficient * (dL[j, p, c1]*a*c)
+                        gradients[k, p, c2] += coefficient * (dL[l, p, c2]*a*b)
+        else:
+            for k in range(len(alphas)):
+                coefficient = coefficients[k, u]
+                for p in range(values.shape[1]):
+                    factor = L[alphas[k, 0], p, permutations[u, 0]]
+                    for i in range(1, dim):
+                        factor *= L[alphas[k, i], p, permutations[u, i]]
+                    values[k, p] += coefficient * factor
+                    if deriv:
+                        for i in range(dim):
+                            term = dL[alphas[k, i], p, permutations[u, i]]
+                            for j in range(dim):
+                                if j != i:
+                                    term *= L[alphas[k, j], p, permutations[u, j]]
+                            gradients[k, p, permutations[u, i]] += coefficient * term
+
+
+_invariant_products_fast = compiled(_invariant_products)
+
+
 def legendre_table(x, kmax):
     """Return (L, dL) with L[k] = sqrt(2k+1) P_k(x) and dL[k] its derivative.
 
@@ -497,13 +544,21 @@ class Problem:
         L_a(-t) = (-1)^a L_a(t)).
         """
         # Legendre tables at the generator coordinates: (n+1, O, d).
-        L, dL = legendre_table(pts, self.n)
+        if deriv:
+            L, dL = legendre_table(pts, self.n)
+        else:
+            L = legendre_tables(pts, self.n, derivative=False, stable=True, measure=1)
+            dL = np.empty((0, 0, 0))
         # Number of orbits.
         O = pts.shape[0]
         # Values accumulator.
         F = np.zeros((self.neq, O))
         # Gradient accumulator.
         dF = np.zeros((self.neq, O, self.d)) if deriv else None
+        if _invariant_products_fast is not None and O:
+            _invariant_products_fast(L, dL, self.alphas, self.uperms, self.coef, F,
+                                     dF if deriv else np.empty((0, 0, 0)), deriv)
+            return F, dF
         # Gather tables once: T[i][c][k, o] = L_{alpha_ki}(p_o[c]) (d*d gathers instead of |perms|*d).
         T = [[L[self.alphas[:, i], :, c] for c in range(self.d)] for i in range(self.d)]
         # Same for the derivatives.

@@ -22,12 +22,15 @@ from rule_io import _Number,dumps_rule,load_rule,unpack_rule,write_rule
 from prepare_pr_rules import canonical_rule_path,copy_rule_text,is_proven_and_ready
 from sphere_starts import STARTS
 from sphere_free_search import angles
+from sphere_harmonic_kernels import real_rows as native_rows,real_rows_fast
 TAGS={'minimal_pointcount_for_degree_n_PI':'MPC','equal_weights':'EQW','theoretical_weights':'TW','minimal_fully_symmetric':'MSYM','fully_symmetric':'SYM'}
 MAX_ELEMENTS=5_000_000
 V=4*math.pi
 
 
 def real_rows(n,central,th,ph,derivative=False):
+    if real_rows_fast is not None:
+        return native_rows(n,central,th,ph,derivative,orthonormal=True)
     rows=[]
     dt=[]
     dp=[]

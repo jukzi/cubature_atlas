@@ -14,6 +14,7 @@ import sys
 import time
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.optimize import least_squares
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +23,75 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
 import cubature_atlas as C
 
 FAMILY = "minimal_pointcount_for_degree_n_PI"
+
+
+def _duffy_jacobian(J, Q):
+    for i in range(len(Q)):
+        u, v = Q[i, 0], Q[i, 1]
+        for r in range(J.shape[0]):
+            x, y, z = J[r, 3*i], J[r, 3*i+1], J[r, 3*i+2]
+            J[r, 3*i] = x * (1-v)
+            J[r, 3*i+1] = -x*u + y
+            J[r, 3*i+2] = 2*z
+
+
+def _mirror_jacobian(J, pr, sg, out):
+    P, S = len(pr), len(sg)
+    N = 2*P+S
+    for i in range(P):
+        u, v = pr[i, 0], pr[i, 1]
+        for r in range(J.shape[0]):
+            xp, yp, zp = J[r, 3*i], J[r, 3*i+1], J[r, 3*i+2]
+            xm, ym, zm = J[r, 3*(P+i)], J[r, 3*(P+i)+1], J[r, 3*(P+i)+2]
+            out[r, 3*i] = xp*(1-v) + xm*(1-v)
+            out[r, 3*i+1] = (-u*xp + yp) + (-u*xm + ym)
+            out[r, 3*i+2] = zp-zm
+            out[r, 3*P+i] = J[r, 3*N+i] + J[r, 3*N+P+i]
+    for j in range(S):
+        k = 2*P+j
+        u, v = sg[j, 0], sg[j, 1]
+        for r in range(J.shape[0]):
+            x, y = J[r, 3*k], J[r, 3*k+1]
+            out[r, 4*P+3*j] = x*(1-v)
+            out[r, 4*P+3*j+1] = -u*x+y
+            out[r, 4*P+3*j+2] = J[r, 3*N+k]
+
+
+_duffy_jacobian_fast = compiled(_duffy_jacobian)
+_mirror_jacobian_fast = compiled(_mirror_jacobian)
+
+
+def collapse_jacobian(J, Q):
+    if _duffy_jacobian_fast is not None and len(Q):
+        _duffy_jacobian_fast(J, Q)
+        return J
+    for i in range(len(Q)):
+        u, v = Q[i, 0], Q[i, 1]
+        D = np.array([[1-v, -u, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 2.0]])
+        J[:, 3*i:3*i+3] = J[:, 3*i:3*i+3] @ D
+    return J
+
+
+def mirror_jacobian(J, pr, sg):
+    P, S = len(pr), len(sg)
+    N = 2*P+S
+    out = np.zeros((J.shape[0], 4*P+3*S))
+    if _mirror_jacobian_fast is not None:
+        _mirror_jacobian_fast(J, pr, sg, out)
+        return out
+    for i in range(P):
+        u, v = pr[i, 0], pr[i, 1]
+        for k, sgn in ((i, 1.0), (P+i, -1.0)):
+            D = np.array([[1-v, -u, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, sgn]])
+            out[:, 3*i:3*i+3] += J[:, 3*k:3*k+3] @ D
+            out[:, 3*P+i] += J[:, 3*N+k]
+    for j in range(S):
+        k = 2*P+j
+        u, v = sg[j, 0], sg[j, 1]
+        D = np.array([[1-v, -u], [0.0, 1.0], [0.0, 0.0]])
+        out[:, 4*P+3*j:4*P+3*j+2] = J[:, 3*k:3*k+3] @ D
+        out[:, 4*P+3*j+2] = J[:, 3*N+k]
+    return out
 
 
 def halton(count, d, offset):
@@ -60,12 +130,7 @@ def solve(n, N, offset, max_nfev=300, init=None):
         Q, W = split(x)
         X = C.duffy("prism", Q)
         J = C.jacobian(B, X, W)
-        # chain rule of the collapse map, per node: d(x, y, z) / d(u, v, t)
-        for i in range(N):
-            u, v = Q[i, 0], Q[i, 1]
-            D = np.array([[1 - v, -u, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 2.0]])
-            J[:, 3 * i:3 * i + 3] = J[:, 3 * i:3 * i + 3] @ D
-        return J
+        return collapse_jacobian(J, Q)
 
     x0 = np.r_[Q0.ravel(), np.full(N, C.VOL["prism"] / N)]
     if init is not None:
@@ -113,20 +178,7 @@ def solve_z2(n, N, offset, max_nfev=300, init=None):
         pr = x[:3 * P].reshape(P, 3)
         sg = x[4 * P:].reshape(S, 3)
         J = C.jacobian(B, X, W)[even]
-        out = np.zeros((J.shape[0], npar))
-        for i in range(P):
-            u, v = pr[i, 0], pr[i, 1]
-            for k, sgn in ((i, 1.0), (P + i, -1.0)):
-                D = np.array([[1 - v, -u, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, sgn]])
-                out[:, 3 * i:3 * i + 3] += J[:, 3 * k:3 * k + 3] @ D
-                out[:, 3 * P + i] += J[:, 3 * N + k]
-        for j in range(S):
-            k = 2 * P + j
-            u, v = sg[j, 0], sg[j, 1]
-            D = np.array([[1 - v, -u], [0.0, 1.0], [0.0, 0.0]])
-            out[:, 4 * P + 3 * j:4 * P + 3 * j + 2] = J[:, 3 * k:3 * k + 3] @ D
-            out[:, 4 * P + 3 * j + 2] = J[:, 3 * N + k]
-        return out
+        return mirror_jacobian(J, pr, sg)
 
     wv = C.VOL["prism"] / N
     x0 = np.r_[H[:P].ravel(), np.full(P, wv), np.c_[H[P:, :2], np.full(S, wv)].ravel()]

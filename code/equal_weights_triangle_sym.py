@@ -12,6 +12,7 @@ Usage: python code/equal_weights_triangle_sym.py --degree 25 --m 30 --out /tmp/e
 """
 import argparse, json, math, os, sys, time
 import numpy as np
+from simplex_fixed_kernels import dubiner_blocks,dubiner_blocks_fast
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 
@@ -100,10 +101,10 @@ def _residual(p, d, cent):
     for lo in range(0, O, CHUNK):
         lam = build(par[lo:lo + CHUNK], False)
         w = slot_weights(par[lo:lo + CHUNK]).reshape(-1)
-        part = np.concatenate([(R * w).sum(1) for R in dubiner_rows(lam, d)])
+        part = dubiner_blocks(lam,w,d,len(lam))[:,0] if dubiner_blocks_fast is not None else np.concatenate([(R * w).sum(1) for R in dubiner_rows(lam, d)])
         r = part if r is None else r + part
     if cent:
-        r = r + np.concatenate([R.sum(1) for R in dubiner_rows(np.full((1, 3), 1 / 3), d)])
+        r = r + (dubiner_blocks(np.full((1,3),1/3),np.ones(1),d,1)[:,0] if dubiner_blocks_fast is not None else np.concatenate([R.sum(1) for R in dubiner_rows(np.full((1, 3), 1 / 3), d)]))
     return r / N
 
 
@@ -116,6 +117,8 @@ def _jac_block(par, d, N):
     la, lb = build(pa, False), build(pb, False)
     w = slot_weights(par).reshape(-1)
     free = (par[:, 1] != MIRROR_B).astype(float)  # a mirror orbit keeps b = pi/4
+    if dubiner_blocks_fast is not None:
+        return dubiner_blocks(la,w,d,6,True)/h/N,dubiner_blocks(lb,w,d,6,True)/h/N*free
     Ja, Jb = [], []
     for Ra, Rb in zip(dubiner_rows(la, d), dubiner_rows(lb, d)):
         Ja.append((Ra.imag / h * w).reshape(len(Ra), O, 6).sum(2) / N)

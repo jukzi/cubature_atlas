@@ -1,5 +1,6 @@
 """Numerical parity tests. These evaluate fixed arrays without launching a search."""
 from pathlib import Path
+import os
 import sys
 import unittest
 from unittest.mock import patch
@@ -11,6 +12,7 @@ sys.path[:0] = [str(ROOT / "code"), str(ROOT / "tools")]
 import atlas_kernels as kernels
 import ball_symmetric_search as ball
 import boundary_check
+import family_checks
 import cubature_atlas as atlas
 import cubature_generic
 import sbp_collocated as sbp
@@ -20,6 +22,14 @@ import tri_search
 class KernelTests(unittest.TestCase):
     def setUp(self):
         self.rng = np.random.default_rng(42)
+
+    def require_compiled(self, *dispatchers):
+        if os.environ.get("CUBATURE_TEST_REQUIRE_NUMBA") == "1":
+            from numba import config
+            self.assertFalse(config.DISABLE_JIT)
+            for dispatcher in dispatchers:
+                self.assertTrue(getattr(dispatcher, "nopython_signatures", ()),
+                                f"Numba kernel was not executed: {dispatcher}")
 
     def test_legendre_shapes_endpoints_and_derivatives(self):
         x = self.rng.uniform(-1, 1, (12, 31))[:, ::2]
@@ -32,6 +42,7 @@ class KernelTests(unittest.TestCase):
                     poly = np.polynomial.Legendre.basis(k) * np.sqrt((2 * k + 1) / 2)
                     np.testing.assert_allclose(p[k], poly(x), atol=1e-13)
                     np.testing.assert_allclose(dp[k], poly.deriv()(x), atol=1e-11)
+        self.require_compiled(kernels._fill_fast)
         complex_x = x + 1e-25j
         values = kernels.legendre(complex_x, 18, derivative=False, measure=2)
         np.testing.assert_allclose(values.imag / 1e-25, dp, atol=1e-11)
@@ -46,6 +57,7 @@ class KernelTests(unittest.TestCase):
                 with patch.multiple(atlas, _NUMBA_PRODUCT=None, _NUMBA_TETRA=None):
                     expected = atlas.raw(domain, degree, points)
                 np.testing.assert_allclose(actual, expected, atol=1e-14)
+        self.require_compiled(atlas._NUMBA_PRODUCT, atlas._NUMBA_TETRA)
 
     def test_directional_jet(self):
         basis = cubature_generic.CubeBasis(2, 14)
@@ -54,6 +66,7 @@ class KernelTests(unittest.TestCase):
         with patch.object(cubature_generic, "_jet_fast", None):
             expected = basis._legendre_1d_second_order_jet(x, v)
         np.testing.assert_allclose(actual, expected, rtol=2e-14, atol=1e-13)
+        self.require_compiled(cubature_generic._jet_fast)
 
     def test_simplex_order_and_gradients(self):
         for dim in (2, 3):
@@ -68,6 +81,7 @@ class KernelTests(unittest.TestCase):
             np.testing.assert_array_equal(degrees, d)
             np.testing.assert_allclose(values, v, atol=1e-12)
             np.testing.assert_allclose(grads, g, atol=1e-11)
+        self.require_compiled(sbp._jacobi_fast, sbp._tetra_fast)
 
     def test_box_and_distances(self):
         x = self.rng.uniform(-1, 1, (300, 3))
@@ -82,6 +96,7 @@ class KernelTests(unittest.TestCase):
         self.assertAlmostEqual(sbp.min_pair_distance(x), distance)
         x[-1] = x[0]
         self.assertEqual(sbp.min_pair_distance(x), 0)
+        self.require_compiled(sbp._box_fast, sbp._distance_fast)
 
     def test_triangle_and_face_moments(self):
         pts = self.rng.dirichlet(np.ones(3), 180)[:, :2]
@@ -99,6 +114,7 @@ class KernelTests(unittest.TestCase):
             factor = boundary_check._legendre(i, u) * (1 - y) ** i
             reference = factor * boundary_check._jacobi(j, 2 * i + 1, 2 * y - 1)
             np.testing.assert_allclose(face[row], reference, atol=1e-13)
+        self.require_compiled(tri_search._triangle_fast, boundary_check._facet_kernel())
 
     def test_orbit_multiplicities_and_image_forces(self):
         exponents = ball.System(15).E
@@ -116,3 +132,16 @@ class KernelTests(unittest.TestCase):
         expected = np.einsum("ij,ijk->ik", d2 ** (-2.5), diff)
         force = kernels.repulsion or kernels._repulsion
         np.testing.assert_allclose(force(points, images), expected, atol=1e-12, rtol=1e-12)
+        self.require_compiled(ball._orbit_fast, kernels.repulsion)
+
+    def test_family_checker_kernels(self):
+        # Large, real-valued formula/checker inputs exercise both cached
+        # dispatchers without running any numerical rule search.
+        x, w = np.polynomial.legendre.leggauss(128)
+        order = np.arange(len(x), dtype=np.int64)
+        points = x[:, None]
+        self.assertTrue(family_checks.distinct(order, points))
+        self.assertAlmostEqual(family_checks.legendre_error(x, w, 255),
+                               family_checks._legendre_error(x, w, 255), places=13)
+        self.require_compiled(family_checks.distinct, family_checks.legendre_error)
+

@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.special import eval_jacobi
+from disk_moment_kernels import orbit_rows,orbit_rows_fast
 from scipy.spatial import cKDTree
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -138,6 +139,10 @@ def residual_jacobian(P,u):
     """Batched analytic residual/Jacobian in the native per-node weight convention."""
     c,a,b,f=P.unpack(u)
     k=P.k
+    if len(P.rows)*len(u)>MAX_ELEMENTS:
+        raise ValueError('disk Jacobian exceeds dense budget')
+    if orbit_rows_fast is not None:
+        return orbit_rows(P.rows,k,c,a,b,f)
     na,nb,nf=len(a),len(b),len(f)
     ci=len(c)
     A=np.vstack([a,b,f[:,:2]])

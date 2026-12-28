@@ -6,6 +6,7 @@ import shlex
 from pathlib import Path
 import numpy as np
 from scipy.special import sph_harm_y,expit,logit
+from sphere_harmonic_kernels import octahedral,octahedral_fast
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 import sphere_orbit_search as so
@@ -65,6 +66,11 @@ def unpack(kinds,v):
     return m,np.array(ps),ds
 
 def basis(d,P,grad=False):
+    if octahedral_fast is not None:
+        angular=octahedral(P,d,perm)
+        F=np.concatenate([angular[l//2,:l//4+1,:,0] for l in range(0,d+1,2)])
+        G=np.concatenate([angular[l//2,:l//4+1,:,1:] for l in range(0,d+1,2)]) if grad else None
+        return F,G
     Q=P[:,perm].reshape(-1,3);R=len(P);th=np.arccos(np.clip(Q[:,2],-1,1));phi=np.arctan2(Q[:,1],Q[:,0]);den=Q[:,0]**2+Q[:,1]**2
     rows=[];gr=[]
     for l in range(0,d+1,2):

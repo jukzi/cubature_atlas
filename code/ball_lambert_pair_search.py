@@ -6,6 +6,7 @@ import shlex
 import time
 
 import numpy as np
+from sphere_harmonic_kernels import real_rows as native_rows,real_rows_fast
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 from scipy.special import eval_jacobi, sph_harm_y
@@ -34,28 +35,42 @@ class CentralHarmonicSystem:
         a,b = theta[ok],phi[ok]
         gt[ok] = np.c_[np.cos(a)*np.cos(b),np.cos(a)*np.sin(b),-np.sin(a)]/r[ok,None]
         gp[ok] = np.c_[-Q[ok,1],Q[ok,0],np.zeros(ok.sum())]/xy[ok,None]**2
+        native = native_rows(self.degree,True,theta,phi,jac,orthonormal=True) if real_rows_fast is not None else None
+        off=0
         for l in range(0,self.degree+1,2):
-            Y,D = sph_harm_y(l,np.arange(l+1)[:,None],theta[None,:],phi[None,:],diff_n=1)
-            scale = np.sqrt(4*np.pi)*np.r_[1.,np.full(l,np.sqrt(2.))]
-            A = np.concatenate([(Y*scale[:,None]).real,(Y[1:]*scale[1:,None]).imag])
-            DY = np.concatenate([(D*scale[:,None,None]).real,(D[1:]*scale[1:,None,None]).imag])
-            DA = DY[:,:,0,None]*gt + DY[:,:,1,None]*gp
+            if native is None:
+                if jac:
+                    Y,D = sph_harm_y(l,np.arange(l+1)[:,None],theta[None,:],phi[None,:],diff_n=1)
+                else:
+                    Y = sph_harm_y(l,np.arange(l+1)[:,None],theta[None,:],phi[None,:])
+                scale = np.sqrt(4*np.pi)*np.r_[1.,np.full(l,np.sqrt(2.))]
+                A = np.concatenate([(Y*scale[:,None]).real,(Y[1:]*scale[1:,None]).imag])
+                if jac:
+                    DY = np.concatenate([(D*scale[:,None,None]).real,(D[1:]*scale[1:,None,None]).imag])
+                    DA = DY[:,:,0,None]*gt + DY[:,:,1,None]*gp
+            else:
+                ids=off+np.r_[0,np.arange(1,2*l,2),np.arange(2,2*l+1,2)]
+                A=native[0][ids]*np.sqrt(4*np.pi)
+                if jac:
+                    DA=np.sqrt(4*np.pi)*(native[1][ids,:,None]*gt+native[2][ids,:,None]*gp)
+                off+=2*l+1
             rl = r**l
             for k in range((self.degree-l)//2+1):
                 v = eval_jacobi(k,0,l+.5,2*r*r-1)
                 c = np.sqrt((4*k+2*l+3)/3)
                 radial = c*rl*v
-                dr = np.zeros_like(r) if l==0 else l*r**(l-1)*v
-                if k:
-                    dr += 2*r*rl*(k+l+1.5)*eval_jacobi(k-1,1,l+1.5,2*r*r-1)
                 F.append(A*radial)
-                G.append(DA*radial[None,:,None]+A[:,:,None]*(c*dr)[None,:,None]*direction)
-        F, G = np.concatenate(F), np.concatenate(G)
+                if jac:
+                    dr = np.zeros_like(r) if l==0 else l*r**(l-1)*v
+                    if k:
+                        dr += 2*r*rl*(k+l+1.5)*eval_jacobi(k-1,1,l+1.5,2*r*r-1)
+                    G.append(DA*radial[None,:,None]+A[:,:,None]*(c*dr)[None,:,None]*direction)
+        F = np.concatenate(F)
         residual = F@(2*w)
         residual[0] -= 1
         if not jac:
             return residual
-        G = G @ self.rotation.as_matrix()
+        G = np.concatenate(G) @ self.rotation.as_matrix()
         J = np.hstack([G[:,:,i]*(2*w) for i in range(3)]+[2*F])
         return residual,J
 

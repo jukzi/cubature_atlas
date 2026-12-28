@@ -8,6 +8,7 @@ import numpy as np
 from scipy.linalg import cho_factor, cho_solve
 from scipy.spatial import cKDTree
 from scipy.special import eval_legendre, eval_jacobi, expit
+from disk_moment_kernels import fixed_ring_tables,fixed_ring_fast
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
 import build_atlas as atlas
@@ -15,24 +16,27 @@ from rule_io import load_rule,write_rule
 
 
 def values(r,angles,m,mode,degree):
-    t=r*r
-    k=np.arange(1,degree//2+1)[:,None]
-    norm=np.sqrt(2*k+1)
-    F=norm*eval_legendre(k,2*t-1)
-    D=norm*(k+1)*eval_jacobi(k-1,1,1,2*t-1)*2*r
-    E=np.zeros_like(F)
-    if m<=degree:
-        k=np.arange((degree-m)//2+1)[:,None]
-        norm=np.sqrt(2*k+m+1)
-        P=eval_jacobi(k,0,m,2*t-1)
-        dP=np.where(k>0,(k+m+1)*eval_jacobi(np.maximum(k-1,0),1,m+1,2*t-1),0)
-        H=norm*r**m*P
-        dH=norm*(m*r**(m-1)*P+2*r**(m+1)*dP)
-        cs=np.cos(angles)
-        sn=np.sin(angles)
-        F=np.vstack((F,H*cs,H*sn))
-        D=np.vstack((D,dH*cs,dH*sn))
-        E=np.vstack((E,-H*sn,H*cs))
+    if fixed_ring_fast is not None:
+        F,D,E=fixed_ring_tables(r,angles,m,degree)
+    else:
+        t=r*r
+        k=np.arange(1,degree//2+1)[:,None]
+        norm=np.sqrt(2*k+1)
+        F=norm*eval_legendre(k,2*t-1)
+        D=norm*(k+1)*eval_jacobi(k-1,1,1,2*t-1)*2*r
+        E=np.zeros_like(F)
+        if m<=degree:
+            k=np.arange((degree-m)//2+1)[:,None]
+            norm=np.sqrt(2*k+m+1)
+            P=eval_jacobi(k,0,m,2*t-1)
+            dP=np.where(k>0,(k+m+1)*eval_jacobi(np.maximum(k-1,0),1,m+1,2*t-1),0)
+            H=norm*r**m*P
+            dH=norm*(m*r**(m-1)*P+2*r**(m+1)*dP)
+            cs=np.cos(angles)
+            sn=np.sin(angles)
+            F=np.vstack((F,H*cs,H*sn))
+            D=np.vstack((D,dH*cs,dH*sn))
+            E=np.vstack((E,-H*sn,H*cs))
     w=r/r.sum() if mode=="TW" else np.full(len(r),1/len(r))
     residual=F@w
     J=D*w

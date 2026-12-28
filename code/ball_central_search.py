@@ -20,6 +20,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+from tensor_moment_kernels import ball_pair,ball_pair_fast,tensor_rows,tensor_rows_fast
 from atlas_kernels import legendre as legendre_tables, repulsion
 
 
@@ -98,6 +99,7 @@ class System:
         self.ia = np.array([b[0] for b in self.B])
         self.ib = np.array([b[1] for b in self.B])
         self.ic = np.array([b[2] for b in self.B])
+        self.indices=np.asarray(self.B,dtype=np.int64)
 
     def residual_jac(self, X, w, jac=True):
         """X (P,3) one node per pair, w (P,) weights of each node (a pair carries 2w).  sum_i 2 w_i phi(x_i) = t"""
@@ -105,6 +107,10 @@ class System:
         Px, Dx = leg_eval(X[:, 0], d)
         Py, Dy = leg_eval(X[:, 1], d)
         Pz, Dz = leg_eval(X[:, 2], d)
+        if ball_pair_fast is not None:
+            F,J=ball_pair(np.array([Px,Py,Pz]),np.array([Dx,Dy,Dz]),self.indices,w,jac)
+            r=F@(2*w)-self.t
+            return (r,J) if jac else r
         F = Px[self.ia] * Py[self.ib] * Pz[self.ic]  # (K,P)
         r = F @ (2 * w) - self.t
         if not jac:
@@ -236,7 +242,7 @@ class ScaledSystem(System):
         points = rng.normal(size=(5 * len(self.B), 5))
         points /= np.linalg.norm(points, axis=1, keepdims=True)
         a, b, c = [leg_eval(t, degree)[0] for t in points[:, :3].T]
-        values = a[self.ia] * b[self.ib] * c[self.ic]
+        values = tensor_rows(np.array([a,b,c]),self.indices) if tensor_rows_fast is not None else a[self.ia] * b[self.ib] * c[self.ic]
         gram = values @ values.T / len(points)
         self.scale = np.linalg.inv(np.linalg.cholesky(gram))
 

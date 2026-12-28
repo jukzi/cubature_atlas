@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from sphere_harmonic_kernels import real_rows as native_rows,real_rows_fast
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,6 +103,8 @@ class Problem:
         from scipy.special import sph_harm_y
         th = np.arccos(np.clip(X[:, 2], -1, 1))
         ph = np.arctan2(X[:, 1], X[:, 0])
+        if real_rows_fast is not None:
+            return native_rows(self.n,True,th,ph,False,orthonormal=False)[0]
         rows = []
         for l in range(0, self.n + 1, 2):
             for m in range(l + 1):

@@ -6,7 +6,7 @@ Domains: interval [-1,1], square [-1,1]^2, cube [-1,1]^3,
 Needs only numpy and scipy."""
 import os
 import numpy as np
-from atlas_kernels import legendre as legendre_tables
+from atlas_kernels import compiled, legendre as legendre_tables
 from itertools import product
 from scipy.optimize import least_squares
 
@@ -55,20 +55,35 @@ def homJacobi(n, a, y, t):
     return R[: n + 1]
 
 
+def _box_products(tables, indices, out):
+    for p in range(out.shape[0]):
+        for k in range(out.shape[1]):
+            value = tables[0, indices[k, 0], p]
+            for c in range(1, indices.shape[1]):
+                value *= tables[c, indices[k, c], p]
+            out[p, k] = value
+
+
+_box_products_fast = compiled(_box_products)
+
+
 def raw(name, n, X):
     """Orthogonal polynomials (Legendre products, Dubiner basis), matrix (points x basis). X may be complex."""
     idx, T = cached_indices(name, n)
     if (_NUMBA_PRODUCT is not None and name in ("triangle", "prism", "pyramid")
-            and X.ndim == 2 and X.shape[1] == DIM[name] and X.dtype == np.float64
+            and X.ndim == 2 and X.shape[1] == DIM[name] and X.dtype in (np.float64, np.complex128)
             and len(X) * len(idx) >= 1024):
-        out = np.empty((len(X), len(idx)))
-        _NUMBA_PRODUCT(n, X, T, out, name == "pyramid")
+        out = np.empty((len(X), len(idx)), dtype=X.dtype)
+        _NUMBA_PRODUCT(n, X, T, out, name == "pyramid", bool(np.iscomplexobj(X)))
         return out
     if name in BOX:
         # one array operation per axis instead of one np.prod call per basis function (the same products in the same order, much faster for large degrees);
         # the output (points x basis) is filled in blocks of columns, so that the temporaries stay small (the cube at degree 71 has 64,824 columns)
         Ls = [legendre_tables(X[:, c], n, derivative=False) for c in range(X.shape[1])]
         out = np.empty((X.shape[0], len(idx)), dtype=np.result_type(*Ls))
+        if _box_products_fast is not None and out.size >= 1024:
+            _box_products_fast(np.stack(Ls), T, out)
+            return out
         step = max(1, 4_000_000 // max(1, X.shape[0]))
         for a in range(0, len(idx), step):
             Tb = T[a:a + step]
@@ -174,36 +189,36 @@ if os.environ.get("CUBATURE_NO_NUMBA", "") in ("", "0"):
                                     - 2 * (m + a) * m * (2 * m + a + 2) * t * t * row[m - 1]), an, cplx)
 
         @_numba.njit(cache=True)
-        def _legendre_row(row, n, x, scale):
+        def _legendre_row(row, n, x, scale, cplx):
             """Homogeneous Legendre factors without division at collapsed vertices."""
             row[0] = 1.0
             if n:
                 row[1] = x
             for i in range(1, n):
-                row[i + 1] = ((2 * i + 1) * x * row[i] - i * scale * scale * row[i - 1]) / (i + 1)
+                row[i + 1] = _quot((2 * i + 1) * x * row[i] - i * scale * scale * row[i - 1], i + 1, cplx)
 
         @_numba.njit(cache=True)
-        def _product_kernel(n, points, indices, out, pyramid):
+        def _product_kernel(n, points, indices, out, pyramid, cplx):
             """Reuse two 1D factors and a triangular Jacobi table across each output row."""
-            first = np.empty(n + 1)
-            second = np.empty(n + 1)
-            jacobi = np.empty((n + 1, n + 1))
+            first = np.empty(n + 1, dtype=out.dtype)
+            second = np.empty(n + 1, dtype=out.dtype)
+            jacobi = np.empty((n + 1, n + 1), dtype=out.dtype)
             for p in range(len(points)):
                 x = points[p, 0]
                 y = points[p, 1]
                 if pyramid:
                     z = points[p, 2]
                     h = 1.0 - z
-                    _legendre_row(first, n, 2 * ((x + h) / 2) - h, h)
-                    _legendre_row(second, n, 2 * ((y + h) / 2) - h, h)
+                    _legendre_row(first, n, 2 * ((x + h) / 2) - h, h, cplx)
+                    _legendre_row(second, n, 2 * ((y + h) / 2) - h, h, cplx)
                     for m in range(n + 1):
-                        _jacobi_row(jacobi[m], n - m, 2 * m + 2, z, 1.0, False)
+                        _jacobi_row(jacobi[m], n - m, 2 * m + 2, z, 1.0, cplx)
                 else:
-                    _legendre_row(first, n, 2 * x - (1 - y), 1 - y)
+                    _legendre_row(first, n, 2 * x - (1 - y), 1 - y, cplx)
                     if points.shape[1] == 3:
-                        _legendre_row(second, n, points[p, 2], 1.0)
+                        _legendre_row(second, n, points[p, 2], 1.0, cplx)
                     for m in range(n + 1):
-                        _jacobi_row(jacobi[m], n - m, 2 * m + 1, y, 1.0, False)
+                        _jacobi_row(jacobi[m], n - m, 2 * m + 1, y, 1.0, cplx)
                 for col in range(len(indices)):
                     i = indices[col, 0]
                     j = indices[col, 1]

@@ -1,6 +1,6 @@
 # Code
 
-The programs that produced the rules and checked them numerically, as published on the original atlas page. Their floating-point Newton–Kantorovich test is a numerical check, not a proof; the proofs come from `tools/verify_rigorous.py`. They need numpy and scipy.
+The programs that produced the rules and checked them numerically, as published on the original atlas page. Their floating-point Newton–Kantorovich test is a numerical check, not a proof; the proofs come from `tools/verify_rigorous.py`. They need NumPy and SciPy; install Numba for cached native CPU kernels during numerical searches (`python -m pip install -r requirements-search.txt`). Formula constructors also use python-flint or exact arithmetic. Without Numba, the numerical search code retains its reference implementations.
 
 | File | Purpose |
 |---|---|

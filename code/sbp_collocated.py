@@ -296,12 +296,13 @@ def _box_rows(p, dp, permutations, offsets, scales, vals, grads):
                 for c in range(dim):
                     value *= p[powers[c], i, c]
                 vals[row, i] += scales[row] * value
-                for c in range(dim):
-                    partial = dp[powers[c], i, c]
-                    for k in range(dim):
-                        if k != c:
-                            partial *= p[powers[k], i, k]
-                    grads[row, i, c] += scales[row] * partial
+                if grads is not None:
+                    for c in range(dim):
+                        partial = dp[powers[c], i, c]
+                        for k in range(dim):
+                            if k != c:
+                                partial *= p[powers[k], i, k]
+                        grads[row, i, c] += scales[row] * partial
 
 
 _jacobi_fast = compiled(_jacobi_rows)
@@ -333,6 +334,25 @@ class BoxInvariantBasis:
         self.scales = np.asarray(self.norms)
         self.exact = np.zeros(self.m)
         self.exact[0] = math.sqrt(2.0 ** dim)
+
+    def eval_values(self, pts):
+        """Evaluate the invariant basis without forming unused derivatives."""
+        p = legendre_tables(pts, self.degree, derivative=False)
+        npts = len(pts)
+        vals = np.zeros((self.m, npts))
+        if _box_fast is not None and pts.dtype == np.float64 and npts * self.m >= 256:
+            if pts.shape[1] != self.dim:
+                raise ValueError("Unexpected box dimension")
+            _box_fast(p, None, self.permutations, self.offsets, self.scales, vals, None)
+            return vals
+        p_tabs = p.transpose(2, 0, 1)
+        for row, (perm_list, scale) in enumerate(zip(self.perms, self.norms)):
+            for perm in perm_list:
+                value = np.ones(npts)
+                for c in range(self.dim):
+                    value *= p_tabs[c][perm[c]]
+                vals[row] += scale * value
+        return vals
 
     def eval_and_grad(self, pts):
         """Return values (M, P) and coordinate gradients (M, P, dim) at points pts (P, dim)."""
@@ -369,6 +389,56 @@ def _raw_degrees_2d(degree):
     return np.array([i + j for i in range(degree + 1) for j in range(degree - i + 1)], dtype=int)
 
 
+def _triangle_rows(n, p1, p1_a, p1_s, a2, vals, grads, degree_major):
+    """Fill the triangular PKD rows with scalar Jacobi recurrences, no row temporaries."""
+    npts = len(a2)
+    offset = 0
+    for i in range(n + 1):
+        alpha = 2.0 * i + 1.0
+        for t in range(npts):
+            prev = 1.0
+            dprev = 0.0
+            r = 1.0
+            da = 0.0
+            for j in range(n - i + 1):
+                degree = i + j
+                row = degree * (degree + 1) // 2 + i if degree_major else offset + j
+                c = math.sqrt((2.0 * i + 1.0) * (2.0 * i + 2.0 * j + 2.0))
+                pi = p1[i, t]
+                vals[row, t] = c * pi * r
+                if grads is not None:
+                    g0 = c * (-p1_a[i, t] + p1_s[i, t]) * r
+                    g1 = c * (p1_a[i, t] + p1_s[i, t]) * r
+                    g2 = c * pi * (2.0 * da)
+                    if degree_major:
+                        grads[0, row, t] = g0
+                        grads[1, row, t] = g1
+                        grads[2, row, t] = g2
+                    else:
+                        grads[row, t, 0] = g0
+                        grads[row, t, 1] = g1
+                        grads[row, t, 2] = g2
+                if j == n - i:
+                    break
+                if j == 0:
+                    next_r = 0.5 * ((alpha + 2.0) * a2[t] + alpha)
+                    next_da = 0.5 * (alpha + 2.0)
+                else:
+                    c0 = 2.0 * (j + 1) * (j + alpha + 1) * (2 * j + alpha)
+                    c1 = (2 * j + alpha + 1) * (2 * j + alpha + 2) * (2 * j + alpha)
+                    c2 = (2 * j + alpha + 1) * (alpha * alpha)
+                    c3 = 2.0 * (j + alpha) * j * (2 * j + alpha + 2)
+                    lin = c1 * a2[t] + c2
+                    next_r = (lin * r - c3 * prev) / c0
+                    next_da = (c1 * r + lin * da - c3 * dprev) / c0 if grads is not None else 0.0
+                prev, r = r, next_r
+                dprev, da = da, next_da
+        offset += n - i + 1
+
+
+_triangle_fast = compiled(_triangle_rows)
+
+
 def _pkd_raw_fast_2d(degree, bary, degree_major=False, values_only=False):
     """Vectorised version of _simplex_pkd_raw for the triangle: the Jacobi recursion over j runs for all i at once."""
     n = degree
@@ -378,6 +448,12 @@ def _pkd_raw_fast_2d(degree, bary, degree_major=False, values_only=False):
     s1 = l0 + l1
     a2 = 2.0 * l2 - 1.0
     p1, p1_a, p1_s = _homog_jacobi_with_deriv(0.0, a1, s1, n)
+    total = (n + 1) * (n + 2) // 2
+    if _triangle_fast is not None and bary.dtype == np.float64 and total * npts >= 256:
+        vals = np.empty((total, npts))
+        grads = None if values_only else (np.empty((3, total, npts)) if degree_major else np.empty((total, npts, 3)))
+        _triangle_fast(n, p1, p1_a, p1_s, a2, vals, grads, degree_major)
+        return vals, grads
     ii = np.arange(n + 1)
     alpha = (2.0 * ii + 1.0)[:, None]
     offs = np.concatenate(([0], np.cumsum(n - ii + 1)[:-1]))
@@ -506,12 +582,15 @@ def _simplex_pkd_raw(dim, degree, bary, values_only=False):
     use_jit = _tetra_fast is not None and bary.dtype == np.float64 and count * npts >= 512
     fill = _tetra_fast if use_jit else _tetra_block
     columns = np.arange(npts) if use_jit else (slice(None),)
+    # The third factor depends only on i+j, not on the individual indices.
+    # Reuse these O(n^2 * points) tables instead of recalculating them O(n^2) times.
+    third_tables = [_homog_jacobi_with_deriv(2 * m + 2.0, a3, s3, degree - m)
+                    for m in range(degree + 1)]
     row = 0
     for i in range(degree + 1):
         second = _homog_jacobi_with_deriv(2 * i + 1.0, a2, s2, degree - i)
         for j in range(degree - i + 1):
-            third = _homog_jacobi_with_deriv(2 * i + 2 * j + 2.0, a3, s3, degree - i - j)
-            fill(i, j, row, first, second, third, vals, grads, degs, columns)
+            fill(i, j, row, first, second, third_tables[i + j], vals, grads, degs, columns)
             row += degree - i - j + 1
     return vals, grads, degs
 
@@ -609,7 +688,10 @@ class SimplexInvariantBasis:
         return vals, grads
 
     def eval_values(self, bary):
-        """Triangle: invariant values (M, P) only (no gradients)."""
+        """Invariant values (M, P), without unused gradients."""
+        if self.dim != 2 or not FAST_BASIS:
+            raw_v, _, _ = _simplex_pkd_raw(self.dim, self.degree, bary, values_only=True)
+            return self.proj @ raw_v
         raw_v, _ = _pkd_raw_fast_2d(self.degree, bary, degree_major=True, values_only=True)
         vals = np.empty((self.m, len(bary)))
         for deg, r0, r1, q in self.blocks:
@@ -788,6 +870,103 @@ SIMPLEX_ORBIT_META = {
 }
 
 
+# Static coordinate-to-parameter maps for the existing orbit parametrizations.
+_BOX_PARAM_MAP = {
+    2: {"center": [-1, -1], "axis": [0, -1], "diag": [0, 0], "gen": [0, 1]},
+    3: {"center": [-1, -1, -1], "axis": [0, -1, -1], "diag3": [0, 0, 0],
+        "diag2": [0, 0, -1], "plane0": [0, 1, -1], "plane2": [0, 0, 1], "gen": [0, 1, 2]},
+}
+_SIMPLEX_PARAM_MAP = {
+    2: {"center": [-1, -1, -1], "sym3": [-1, -1, 0], "gen6": [-1, 0, 1]},
+    3: {"center": [-1, -1, -1, -1], "sym4": [-1, -1, -1, 0], "sym6": [-1, -1, -1, -1],
+        "sym12": [-1, -1, 0, 1], "gen24": [-1, 0, 1, 2]},
+}
+
+
+def _map_orbits(theta, starts, sizes, coordinates, modes, reps, jacs):
+    """Batch the existing sigmoid/softmax maps and their small analytic Jacobians.
+
+    Mode 0 is a box, mode 1 an ordinary simplex softmax, mode 2 the tetrahedral
+    pair-pair orbit. No approximation or additional clipping is introduced.
+    """
+    ncoords = reps.shape[1]
+    for i in range(len(starts)):
+        start = starts[i]
+        if modes[i] == 0:
+            for c in range(ncoords):
+                k = coordinates[i, c]
+                if k < 0:
+                    reps[i, c] = 0.0
+                else:
+                    u = theta[start + k]
+                    if u >= 0.0:
+                        z = math.exp(-u)
+                        a = 1.0 / (1.0 + z)
+                    else:
+                        z = math.exp(u)
+                        a = z / (1.0 + z)
+                    reps[i, c] = a
+                    if jacs is not None:
+                        jacs[i, c, k] = a * (1.0 - a)
+        elif modes[i] == 2:
+            u = theta[start]
+            if u >= 0.0:
+                z = math.exp(-u)
+                sig = 1.0 / (1.0 + z)
+            else:
+                z = math.exp(u)
+                sig = z / (1.0 + z)
+            a = 0.5 * sig
+            da = 0.5 * (sig * (1.0 - sig))
+            for c in range(4):
+                reps[i, c] = a if c < 2 else 0.5 - a
+                if jacs is not None:
+                    jacs[i, c, 0] = da if c < 2 else -da
+        else:
+            if sizes[i] == 0:
+                for c in range(ncoords):
+                    reps[i, c] = 1.0 / ncoords
+                continue
+            largest = 0.0
+            for k in range(sizes[i]):
+                largest = max(largest, theta[start + k])
+            total = 0.0
+            for c in range(ncoords):
+                k = coordinates[i, c]
+                val = theta[start + k] if k >= 0 else 0.0
+                e = math.exp(val - largest)
+                reps[i, c] = e
+                total += e
+            for c in range(ncoords):
+                reps[i, c] /= total
+            if jacs is not None:
+                for c in range(ncoords):
+                    for d in range(ncoords):
+                        k = coordinates[i, d]
+                        if k >= 0:
+                            z = reps[i, c] * reps[i, d]
+                            jacs[i, c, k] = reps[i, c] - z if c == d else -z
+
+
+def _assemble_jacobian(all_vals, free_grads, packed, v, weights, mults, starts, sizes, nfixed, jac):
+    """Fill coordinate and weight derivatives in one sweep over the equation rows."""
+    norbits = len(v)
+    for row in range(jac.shape[0]):
+        for i in range(norbits):
+            jac[row, i] = all_vals[row, i] * (2.0 * mults[i] * v[i])
+        for i in range(len(starts)):
+            scale = mults[nfixed + i] * weights[nfixed + i]
+            for j in range(sizes[i]):
+                value = 0.0
+                for c in range(packed.shape[1]):
+                    value += free_grads[row, i, c] * packed[i, c, j]
+                jac[row, starts[i] + j] = scale * value
+
+
+_map_orbits_fast = compiled(_map_orbits)
+_assemble_fast = compiled(_assemble_jacobian)
+
+
 # ---------------------------------------------------------------- boundary orbit builders
 
 def build_square_boundary_orbits(degree, facet_kind):
@@ -941,59 +1120,82 @@ class CollocatedProblem:
             self.coord_slices.append(slice(offset, offset + n_p))
             offset += n_p
         self.n_params = offset
+        ncoords = self.dim if self.is_box else self.dim + 1
+        maps = (_BOX_PARAM_MAP if self.is_box else _SIMPLEX_PARAM_MAP)[self.dim]
+        self.free_coordinates = np.array([maps[k] for k in self.free_kinds], dtype=np.int64).reshape(-1, ncoords)
+        self.free_modes = np.array([0 if self.is_box else 2 if k == "sym6" else 1
+                                    for k in self.free_kinds], dtype=np.int64)
+        self.free_starts = np.array([sl.start for sl in self.coord_slices], dtype=np.int64)
+        self.free_sizes = np.array([sl.stop - sl.start for sl in self.coord_slices], dtype=np.int64)
         # Precompute invariant basis values at the fixed boundary representatives.
         if self.n_fixed > 0:
             fixed_reps = np.array([rep for rep, _ in fixed_orbits], dtype=float)
-            self.fixed_vals, _ = self.basis.eval_and_grad(fixed_reps)
+            self.fixed_vals = self.basis.eval_values(fixed_reps)
         else:
             self.fixed_vals = np.zeros((self.m, 0))
 
+    def _representatives(self, theta, start=0, stop=None, grad=True):
+        """Map a block of free orbits; large-degree solvers can keep a bounded chunk."""
+        stop = self.n_free if stop is None else stop
+        count = stop - start
+        ncoords = self.dim if self.is_box else self.dim + 1
+        reps = np.empty((count, ncoords))
+        packed = np.zeros((count, ncoords, 3)) if grad else None
+        if _map_orbits_fast is not None and theta.dtype == np.float64 and count >= 4:
+            _map_orbits_fast(theta, self.free_starts[start:stop], self.free_sizes[start:stop],
+                             self.free_coordinates[start:stop], self.free_modes[start:stop], reps, packed)
+        else:
+            for i, index in enumerate(range(start, stop)):
+                kind, sl = self.free_kinds[index], self.coord_slices[index]
+                if self.is_box:
+                    rep, _, j_rep = _box_orbit_rep_and_jac(self.dim, kind, theta[sl])
+                else:
+                    rep, _, j_rep = _simplex_orbit_rep_and_jac(self.dim, kind, theta[sl])
+                reps[i] = rep
+                if grad:
+                    packed[i, :, :self.free_sizes[index]] = j_rep
+        return reps, packed
+
+    def _unpack_packed(self, theta, grad=True):
+        """Return weights, representative array and optionally packed parameter derivatives."""
+        v = theta[:self.n_orbits]
+        reps, packed = self._representatives(theta, grad=grad)
+        return v * v, reps, packed
+
     def unpack(self, theta):
         """Map unconstrained vector theta -> (weights_per_orbit, free_reps, free_jacs)."""
-        v = theta[:self.n_orbits]
-        weights = v * v
-        reps = []
-        jacs = []
-        for kind, sl in zip(self.free_kinds, self.coord_slices):
-            p = theta[sl]
-            if self.is_box:
-                rep, _, j_rep = _box_orbit_rep_and_jac(self.dim, kind, p)
-            else:
-                rep, _, j_rep = _simplex_orbit_rep_and_jac(self.dim, kind, p)
-            reps.append(rep)
-            jacs.append(j_rep)
-        return weights, reps, jacs
+        weights, reps, packed = self._unpack_packed(theta)
+        return weights, list(reps), [packed[i, :, :size] for i, size in enumerate(self.free_sizes)]
 
     def residual_and_jacobian(self, theta):
         """Return moment residual vector r (M,) and exact Jacobian J (M, n_params)."""
         v = theta[:self.n_orbits]
-        weights, reps, jacs = self.unpack(theta)
+        weights, reps, packed = self._unpack_packed(theta)
         if self.n_free > 0:
-            free_arr = np.array(reps, dtype=float)
-            free_vals, free_grads = self.basis.eval_and_grad(free_arr)
+            free_vals, free_grads = self.basis.eval_and_grad(reps)
             all_vals = np.hstack([self.fixed_vals, free_vals])
         else:
             free_grads = np.zeros((self.m, 0, self.dim if self.is_box else self.dim + 1))
             all_vals = self.fixed_vals
         r = all_vals @ (self.all_mults * weights) - self.basis.exact
         jac = np.zeros((self.m, self.n_params))
-        for i in range(self.n_orbits):
-            jac[:, i] = all_vals[:, i] * (2.0 * self.all_mults[i] * v[i])
-        for idx, (sl, j_rep) in enumerate(zip(self.coord_slices, jacs)):
-            if sl.start == sl.stop:
-                continue
-            orbit_idx = self.n_fixed + idx
-            scale = self.free_mults[idx] * weights[orbit_idx]
-            jac[:, sl] = scale * (free_grads[:, idx, :] @ j_rep)
+        if (_assemble_fast is not None and theta.dtype == np.float64 and self.m * self.n_params >= 256):
+            _assemble_fast(all_vals, free_grads, packed, v, weights, self.all_mults, self.free_starts,
+                           self.free_sizes, self.n_fixed, jac)
+        else:
+            jac[:, :self.n_orbits] = all_vals * (2.0 * self.all_mults * v)[None, :]
+            for idx, sl in enumerate(self.coord_slices):
+                if sl.start == sl.stop:
+                    continue
+                scale = self.free_mults[idx] * weights[self.n_fixed + idx]
+                jac[:, sl] = scale * (free_grads[:, idx, :] @ packed[idx, :, :self.free_sizes[idx]])
         return r, jac
 
     def residual_only(self, theta):
-        """Return moment residual vector r (M,)."""
-        weights, reps, _ = self.unpack(theta)
+        """Return moment residual vector r (M,), avoiding derivatives at rejected trial steps."""
+        weights, reps, _ = self._unpack_packed(theta, grad=False)
         if self.n_free > 0:
-            free_arr = np.array(reps, dtype=float)
-            free_vals, _ = self.basis.eval_and_grad(free_arr)
-            all_vals = np.hstack([self.fixed_vals, free_vals])
+            all_vals = np.hstack([self.fixed_vals, self.basis.eval_values(reps)])
         else:
             all_vals = self.fixed_vals
         return all_vals @ (self.all_mults * weights) - self.basis.exact
@@ -1019,11 +1221,9 @@ class CollocatedProblem:
 
     def nnls_init_weights(self, theta):
         """Replace weight parameters in theta with NNLS weights for the current interior positions."""
-        _, reps, _ = self.unpack(theta)
+        _, reps, _ = self._unpack_packed(theta, grad=False)
         if self.n_free > 0:
-            free_arr = np.array(reps, dtype=float)
-            free_vals, _ = self.basis.eval_and_grad(free_arr)
-            all_vals = np.hstack([self.fixed_vals, free_vals])
+            all_vals = np.hstack([self.fixed_vals, self.basis.eval_values(reps)])
         else:
             all_vals = self.fixed_vals
         mat = all_vals * self.all_mults[None, :]
@@ -1090,8 +1290,11 @@ def _lm_solve(prob, theta0, max_iter=250, tol=1e-14):
 
 def _vp_fit(prob, theta, jac=True):
     """Weights by linear least squares at fixed positions (variable projection, Kaufman Jacobian)."""
-    _, reps, jacs = prob.unpack(theta)
-    free_vals, free_grads = prob.basis.eval_and_grad(np.array(reps))
+    _, reps, packed = prob._unpack_packed(theta, grad=jac)
+    if jac:
+        free_vals, free_grads = prob.basis.eval_and_grad(reps)
+    else:
+        free_vals = prob.basis.eval_values(reps)
     design = np.hstack([prob.fixed_vals, free_vals]) * prob.all_mults[None, :]
     q, r_fac, piv = scipy_qr(design, mode="economic", pivoting=True)
     diag = np.abs(np.diag(r_fac))
@@ -1103,9 +1306,9 @@ def _vp_fit(prob, theta, jac=True):
     if not jac:
         return res, w
     jc = np.zeros((design.shape[0], prob.n_params - prob.n_orbits))
-    for i, (sl, j_rep) in enumerate(zip(prob.coord_slices, jacs)):
+    for i, sl in enumerate(prob.coord_slices):
         jc[:, sl.start - prob.n_orbits:sl.stop - prob.n_orbits] = (
-            prob.free_mults[i] * w[prob.n_fixed + i] * (free_grads[:, i, :] @ j_rep))
+            prob.free_mults[i] * w[prob.n_fixed + i] * (free_grads[:, i, :] @ packed[i, :, :prob.free_sizes[i]]))
     jp = jc - qk @ (qk.T @ jc)
     dw = np.zeros((design.shape[1], jc.shape[1]))
     dw[piv[:k]] = -solve_triangular(rk, qk.T @ jc)

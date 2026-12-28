@@ -21,6 +21,73 @@ import verify_rigorous as vr
 from rule_io import load_rule
 
 
+class SignedKernelTests(unittest.TestCase):
+    def test_compiled_gap_tables_match_numpy(self):
+        from unittest.mock import patch
+
+        rng = np.random.default_rng(42)
+        for dom, dim in (("triangle", 2), ("tetra", 3)):
+            exponents, _ = build_atlas.monomials(dom, 9)
+            points = rng.uniform(-0.2, 1.2, (33, dim+1))[:, :dim]
+            points[:dim+1] = np.vstack((np.zeros(dim), np.eye(dim)))
+            weights = rng.uniform(-1, 1, len(points))
+            for jac in (False, True):
+                values, derivatives = gap_search._moment_arrays(points, exponents, weights, 9, dim+1, jac)
+                with patch.multiple(gap_search, compiled_moments=None, compiled_powers=None):
+                    ref, ref_derivatives = gap_search._moment_arrays(points, exponents, weights, 9, dim+1, jac)
+                np.testing.assert_allclose(values, ref, rtol=2e-15, atol=1e-15)
+                np.testing.assert_allclose(derivatives[:, :, :dim], ref_derivatives[:, :, :dim],
+                                           rtol=2e-15, atol=1e-15)
+        if os.environ.get("CUBATURE_TEST_REQUIRE_NUMBA") == "1":
+            self.assertIsNotNone(gap_search.compiled_moments)
+            self.assertIsNotNone(gap_search.compiled_powers)
+        if gap_search.compiled_moments is not None:
+            self.assertTrue(gap_search.compiled_moments.nopython_signatures)
+            self.assertTrue(gap_search.compiled_powers.nopython_signatures)
+
+    def test_packed_boundary_system_matches_reference(self):
+        rng = np.random.default_rng(15)
+        for dom in ("square", "cube", "triangle", "tetra"):
+            group, _ = nws.build_basis_and_group(dom, 3, "full")
+            catalog = nws.orbit_catalog(dom, "full", group)
+            counts = tuple(1 if dof == 0 else 4 for _, _, _, dof in catalog)
+            orbits = nws.build_initial_orbits(dom, catalog, counts, rng)
+            layout = nws.cg.orbit_layout(orbits)
+            reps = rng.uniform(-1.3, 1.3, layout.origins.shape)
+            reps[0] = 0
+            reps[1] = 0
+            reps[1, 0] = 1
+            for margin in (0., -0.8):
+                ref_viol, ref_grad = nws.boundary_violation_and_grad(dom, reps, margin)
+                for include_weights in (False, True):
+                    ref_jac = nws.boundary_penalty_jacobian(orbits, ref_grad, include_weights)
+                    packed = nws._packed_boundary_layout(layout, include_weights)
+                    viol, jac = nws._boundary_system(dom, reps, margin, orbits, include_weights, packed)
+                    np.testing.assert_allclose(viol, ref_viol, atol=1e-15, rtol=1e-15)
+                    np.testing.assert_allclose(jac, ref_jac, atol=1e-15, rtol=1e-15)
+        if os.environ.get("CUBATURE_TEST_REQUIRE_NUMBA") == "1":
+            self.assertIsNotNone(nws._boundary_fast)
+        if nws._boundary_fast is not None:
+            self.assertTrue(nws._boundary_fast.nopython_signatures)
+
+    def test_pair_distance_kernel_matches_tensor_reference(self):
+        from unittest.mock import patch
+
+        rng = np.random.default_rng(42)
+        points = rng.normal(size=(121, 6))[:, ::2]
+        for duplicate in (False, True):
+            if duplicate:
+                points[-1] = points[0]
+            actual = nws.min_pairwise_distance(points)
+            with patch.object(nws, "_distance_fast", None):
+                expected = nws.min_pairwise_distance(points)
+            self.assertAlmostEqual(actual, expected, places=14)
+        if os.environ.get("CUBATURE_TEST_REQUIRE_NUMBA") == "1":
+            self.assertIsNotNone(nws._distance_fast)
+        if nws._distance_fast is not None:
+            self.assertTrue(nws._distance_fast.nopython_signatures)
+
+
 class NegWeightSearchTests(unittest.TestCase):
     def test_varpro_zero_singular_value_is_masked(self):
         # Two coincident unrestricted square orbits at the origin: for degree

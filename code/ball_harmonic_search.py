@@ -21,6 +21,7 @@ from scipy.spatial import cKDTree
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import ball_symmetric_search as bs
+from sphere_harmonic_kernels import octahedral,octahedral_fast
 import build_atlas as atlas
 from rule_io import load_rule, write_rule
 
@@ -70,11 +71,12 @@ class HarmonicSystem:
         probe=rng.normal(size=(max(64,n+2),3))
         probe/=np.linalg.norm(probe,axis=1)[:,None]
         self.blocks=[]
+        angular=octahedral(probe,n,PERM) if octahedral_fast is not None else None
         for l in range(0,n+1,2):
             h=sum(1 for b in range(l//6+1) if (l-6*b)%4==0)
             if not h:
                 continue
-            A=angular_l(probe,l,False)
+            A=angular[l//2,:l//4+1,:,0] if angular is not None else angular_l(probe,l,False)
             if l==0:
                 P=np.ones((1,1))
             else:
@@ -90,8 +92,13 @@ class HarmonicSystem:
         t=2*r*r-1
         gr=np.divide(X,r[:,None],out=np.zeros_like(X),where=r[:,None]>0)
         Fs,Gs=[],[]
+        angular=octahedral(X,self.n,PERM) if octahedral_fast is not None else None
         for l,P in self.blocks:
-            A,D=angular_l(X,l,True)
+            if angular is None:
+                A,D=angular_l(X,l,True)
+            else:
+                A=angular[l//2,:l//4+1,:,0]
+                D=angular[l//2,:l//4+1,:,1:]
             A=P@A
             D=np.einsum('am,mri->ari',P,D,optimize=True)
             rl=r**l

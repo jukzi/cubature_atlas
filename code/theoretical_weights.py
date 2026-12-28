@@ -22,6 +22,7 @@ import os
 import sys
 
 import numpy as np
+from tensor_moment_kernels import tensor_rows,tensor_rows_fast,tensor_axis,tensor_axis_fast,density_tensor_jac,density_tensor_fast
 from atlas_kernels import legendre as legendre_tables
 from numpy.polynomial import legendre as L
 from numpy.polynomial.legendre import leggauss
@@ -121,6 +122,9 @@ def _basis(degree):
     def cols(P):
         T1 = np.cos(np.outer(np.arccos(np.clip(2 * P[:, 0] - 1, -1, 1)), np.arange(degree + 1)))
         T2 = np.cos(np.outer(np.arccos(np.clip(2 * P[:, 1] - 1, -1, 1)), np.arange(degree + 1)))
+        if tensor_rows_fast is not None:
+            idx=[(i,j) for i in range(degree+1) for j in range(degree+1-i)]
+            return tensor_rows(np.array([T1.T,T2.T]),idx).T
         return np.stack([T1[:, i] * T2[:, j] for i in range(degree + 1) for j in range(degree + 1 - i)], 1)
 
     def symcols(P):
@@ -191,17 +195,26 @@ def box_resid_jac(th,dim,d,idx,jac=True):
     x=np.cos(th); g=np.prod(np.sin(th),1); S=g.sum(); W=2.0**dim
     P,D=box_leg_tables(x,d)
     K=len(idx)
-    Phi=np.ones((K,N))
-    for a in range(dim):
-        Phi*=P[a,[k[a] for k in idx]]
+    if tensor_rows_fast is not None:
+        Phi=tensor_rows(P,idx)
+    else:
+        Phi=np.ones((K,N))
+        for a in range(dim):
+            Phi*=P[a,[k[a] for k in idx]]
     r=W*(Phi@g)/S   # constant basis excluded; targets zero
     if not jac: return r
     A=Phi@g  # (K,)
+    if density_tensor_fast is not None:
+        J=density_tensor_jac(P,D,idx,Phi,g,g[:,None]*np.cos(th)/np.sin(th),-np.sin(th),A,S,W)
+        return r,J.reshape(K,N*dim)
     J=np.zeros((K,N,dim))
     for a in range(dim):
-        dPhi=np.ones((K,N))
-        for b in range(dim):
-            dPhi*= (D[b,[k[b] for k in idx]]*(-np.sin(th[:,b]))) if b==a else P[b,[k[b] for k in idx]]
+        if tensor_axis_fast is not None:
+            dPhi=tensor_axis(P,D,idx,a)*(-np.sin(th[:,a]))
+        else:
+            dPhi=np.ones((K,N))
+            for b in range(dim):
+                dPhi*= (D[b,[k[b] for k in idx]]*(-np.sin(th[:,b]))) if b==a else P[b,[k[b] for k in idx]]
         dg=g*np.cos(th[:,a])/np.sin(th[:,a])
         J[:,:,a]=W*((dPhi*g+Phi*dg)/S - np.outer(A,dg)/S**2)
     return r,J.reshape(K,N*dim)
@@ -254,6 +267,8 @@ def tetra_setup(d):
     _texps[d]=exps
     def cols(P):
         T=[np.cos(np.outer(np.arccos(np.clip(2*P[:,a]-1,-1,1)),np.arange(d+1))) for a in range(3)]
+        if tensor_rows_fast is not None:
+            return tensor_rows(np.asarray(T).transpose(0,2,1),exps).T
         return np.stack([T[0][:,i]*T[1][:,j]*T[2][:,k] for i,j,k in exps],1)
     A=np.sqrt(W)[:,None]*cols(P)
     Uu,S,Vt=np.linalg.svd(A,full_matrices=False)
@@ -314,15 +329,18 @@ def tetra_resid_jac(p, d, raw=False):
         for m in range(1, d + 1):
             Td[ax, m] = 2 * m * Uv[m - 1]
     ei = np.array(exps)
-    Phi_raw = Tv[0][ei[:, 0]] * Tv[1][ei[:, 1]] * Tv[2][ei[:, 2]]          # (E, n)
+    Phi_raw = tensor_rows(Tv,ei) if tensor_rows_fast is not None else Tv[0][ei[:, 0]] * Tv[1][ei[:, 1]] * Tv[2][ei[:, 2]]          # (E, n)
     Phi = T.T @ Phi_raw                                                     # (k, n)
     A = Phi @ g
     r = (Phi @ g) / S - tgt
     J = np.empty((Phi.shape[0], n, 3))
     dPhi_dlam = []
     for ax in range(3):
-        others = [x for x in range(3) if x != ax]
-        raw = Td[ax][ei[:, ax]] * Tv[others[0]][ei[:, others[0]]] * Tv[others[1]][ei[:, others[1]]]
+        if tensor_axis_fast is not None:
+            raw=tensor_axis(Tv,Td,ei,ax)
+        else:
+            others = [x for x in range(3) if x != ax]
+            raw = Td[ax][ei[:, ax]] * Tv[others[0]][ei[:, others[0]]] * Tv[others[1]][ei[:, others[1]]]
         dPhi_dlam.append(T.T @ raw)                                         # (k, n)
     for pp in range(3):
         dPhi = sum(dPhi_dlam[ax] * dlam[:, ax, pp] for ax in range(3))
@@ -452,6 +470,8 @@ def pyramid_setup(d):
 
     def cols(X):
         T = [np.cos(np.outer(np.arccos(np.clip(t, -1, 1)), np.arange(d + 1))) for t in (X[:, 0], X[:, 1], 2 * X[:, 2] - 1)]
+        if tensor_rows_fast is not None:
+            return tensor_rows(np.asarray(T).transpose(0,2,1),exps).T
         return np.stack([T[0][:, i] * T[1][:, j] * T[2][:, k] for i, j, k in exps], 1)
 
     A = np.sqrt(W)[:, None] * cols(np.stack([x, y, z], 1))

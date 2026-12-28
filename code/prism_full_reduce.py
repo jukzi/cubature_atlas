@@ -6,6 +6,7 @@ import shlex
 import sys
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.optimize import least_squares
 from scipy.spatial.distance import pdist
 
@@ -65,14 +66,74 @@ def candidates(rows):
                 yield trial
 
 
+def _prism_invariants(rows, powers, values, matrix, jac):
+    for p in range(len(rows)):
+        a, b, c, z, w = rows[p]
+        base0 = 3*(a*b+b*c+c*a)
+        base1 = 27*a*b*c
+        base2 = z*z
+        for r in range(len(powers)):
+            i, j, k = powers[r]
+            term0, term1, term2 = base0**i, base1**j, base2**k
+            value = (term0*term1)*term2
+            values[r, p] = value
+            if not jac:
+                continue
+            d0 = i * base0**max(i-1, 0)
+            d0 *= term1*term2*w
+            d1 = j * base1**max(j-1, 0)
+            d1 *= term2*term0*w
+            d2 = k * base2**max(k-1, 0)
+            d2 *= term0*term1*w
+            matrix[r, p, 0] = d0*(3*(b+c)) + d1*(27*b*c)
+            matrix[r, p, 1] = d0*(3*(a+c)) + d1*(27*a*c)
+            matrix[r, p, 2] = d0*(3*(a+b)) + d1*(27*a*b)
+            matrix[r, p, 3] = d2*(2*z)
+            matrix[r, p, 4] = value
+
+
+_prism_invariants_fast = compiled(_prism_invariants)
+
+
+def invariant_moments(rows, powers):
+    if _prism_invariants_fast is not None:
+        values = np.empty((len(powers), len(rows)))
+        _prism_invariants_fast(rows, powers, values, np.empty((0, 0, 0)), False)
+        return values @ rows[:, 4]
+    a, b, c, z, w = rows.T
+    base = np.array([3*(a*b+b*c+c*a), 27*a*b*c, z*z])
+    return np.prod(base[None,:,:]**powers[:,:,None], axis=1) @ w
+
+
+def invariant_jacobian(rows, powers):
+    if _prism_invariants_fast is not None:
+        values = np.empty((len(powers), len(rows)))
+        matrix = np.empty((len(powers), len(rows), 5))
+        _prism_invariants_fast(rows, powers, values, matrix, True)
+        return matrix
+    a, b, c, z, w = rows.T
+    zero = np.zeros_like(z)
+    base = np.array([3*(a*b+b*c+c*a), 27*a*b*c, z*z])
+    grad = np.array([[3*(b+c), 3*(a+c), 3*(a+b), zero],
+                     [27*b*c, 27*a*c, 27*a*b, zero],
+                     [zero, zero, zero, 2*z]])
+    terms = base[None,:,:]**powers[:,:,None]
+    matrix = np.zeros((len(powers), len(w), 5))
+    matrix[:,:,4] = terms.prod(1)
+    for k in range(3):
+        e = powers[:,k,None]
+        derivative = e*base[k]**np.maximum(e-1, 0)
+        derivative *= terms[:,(k+1)%3]*terms[:,(k+2)%3]*w
+        matrix[:,:,:4] += derivative[:,:,None]*grad[k].T
+    return matrix
+
+
 def reduce_product(rows, n):
     """Match the elementary symmetric invariants e2, e3 and z² of the exact product."""
     powers = np.array([(i,j,k) for i in range(n//2+1) for j in range(n//3+1)
                        for k in range(n//2+1) if 2*i+3*j+2*k <= n])
     def moments(r):
-        a, b, c, z, w = r.T
-        base = np.array([3*(a*b+b*c+c*a), 27*a*b*c, z*z])
-        return np.prod(base[None,:,:]**powers[:,:,None], axis=1) @ w
+        return invariant_moments(r, powers)
 
     target = moments(rows)
     while len(rows) > 1:
@@ -103,20 +164,7 @@ def reduce_product(rows, n):
 
             def jacobian(v):
                 """Chain rule for the three invariants, then restrict to orbit directions."""
-                a, b, c, z, w = unpack(v).T
-                zero = np.zeros_like(z)
-                base = np.array([3*(a*b+b*c+c*a), 27*a*b*c, z*z])
-                grad = np.array([[3*(b+c), 3*(a+c), 3*(a+b), zero],
-                                 [27*b*c, 27*a*c, 27*a*b, zero],
-                                 [zero, zero, zero, 2*z]])
-                terms = base[None,:,:]**powers[:,:,None]
-                matrix = np.zeros((len(powers), len(w), 5))
-                matrix[:,:,4] = terms.prod(1)
-                for k in range(3):
-                    e = powers[:,k,None]
-                    derivative = e*base[k]**np.maximum(e-1, 0)
-                    derivative *= terms[:,(k+1)%3]*terms[:,(k+2)%3]*w
-                    matrix[:,:,:4] += derivative[:,:,None]*grad[k].T
+                matrix = invariant_jacobian(unpack(v), powers)
                 return (matrix.reshape(len(powers), -1) @ basis.T)/target[:,None]
 
             fit = least_squares(residual, np.zeros(len(basis)), jac=jacobian, max_nfev=150,

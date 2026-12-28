@@ -407,6 +407,34 @@ def polish(n, best, log=print):
     return best
 
 
+def _mapped_values(X,permutations,exponents,N,values):
+    powers=np.empty((3,N+1))
+    for j in range(len(X)):
+        for ax in range(3):
+            powers[ax,0]=1.
+            xx=X[j,ax]*X[j,ax]
+            for k in range(1,N+1):
+                powers[ax,k]=powers[ax,k-1]*xx
+        for i in range(len(exponents)):
+            a,b,c=exponents[i]
+            total=0.
+            for p in permutations:
+                total+=powers[p[0],a]*powers[p[1],b]*powers[p[2],c]
+            values[j,i]=total/len(permutations)
+
+
+_mapped_values_fast=compiled(_mapped_values)
+
+
+def mapped_values(X,permutations,exponents):
+    if _mapped_values_fast is not None:
+        values=np.empty((len(X),len(exponents)))
+        _mapped_values_fast(X,permutations,exponents,int(np.max(exponents)),values)
+        return values
+    squares=np.power(X[:,permutations],2)
+    return (squares[:,:,None,:]**exponents).prod(-1).mean(1)
+
+
 def mapped_orbits(system, orbits, max_nfev=100):
     """Fit octahedral orbits using a radial map and squared weight parameters."""
     exponents = system.E.astype(int)
@@ -432,8 +460,7 @@ def mapped_orbits(system, orbits, max_nfev=100):
         trial = unpack(v)
         x = np.array([o._abc(o.params) for o in trial])
         mass = np.array([o.weight for o in trial]) * sizes
-        squares = np.power(x[:, permutations], 2)
-        values = (squares[:, :, None, :] ** exponents).prod(-1).mean(1)
+        values = mapped_values(x,permutations,exponents)
         return scale @ (mass @ values - system.target)
 
     initial = []

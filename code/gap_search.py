@@ -22,24 +22,89 @@ def _fill_moments(powers, exponents, weights, values, derivative):
 
     Differentiate powers directly so that nodes on coordinate planes are safe.
     """
-    for row in range(len(exponents)):
-        for i in range(len(weights)):
-            value = 1.0
-            for k in range(exponents.shape[1]):
-                value *= powers[exponents[row, k], k, i]
-            values[row, i] = value
-            if derivative.shape[0] == 0:
-                continue
-            for k in range(exponents.shape[1]):
-                e = exponents[row, k]
-                partial = e*powers[max(e-1, 0), k, i]
-                for j in range(exponents.shape[1]):
-                    if j != k:
-                        partial *= powers[exponents[row, j], j, i]
-                derivative[row, i, k] = partial*weights[i]
+    dim = exponents.shape[1]
+    want_jac = derivative.shape[0] != 0
+    # The common 2D and 3D domains have short products. Hoist their degrees
+    # out of the node loop and avoid repeated coordinate-index branches.
+    if dim == 2:
+        for row in range(len(exponents)):
+            a, b = exponents[row, 0], exponents[row, 1]
+            for i in range(len(weights)):
+                x, y = powers[a, 0, i], powers[b, 1, i]
+                values[row, i] = x*y
+                if want_jac:
+                    derivative[row, i, 0] = a*powers[max(a-1, 0), 0, i]*y*weights[i]
+                    derivative[row, i, 1] = b*powers[max(b-1, 0), 1, i]*x*weights[i]
+    elif dim == 3:
+        for row in range(len(exponents)):
+            a, b, c = exponents[row, 0], exponents[row, 1], exponents[row, 2]
+            for i in range(len(weights)):
+                x, y, z = powers[a, 0, i], powers[b, 1, i], powers[c, 2, i]
+                values[row, i] = x*y*z
+                if want_jac:
+                    derivative[row, i, 0] = a*powers[max(a-1, 0), 0, i]*y*z*weights[i]
+                    derivative[row, i, 1] = b*powers[max(b-1, 0), 1, i]*x*z*weights[i]
+                    derivative[row, i, 2] = c*powers[max(c-1, 0), 2, i]*x*y*weights[i]
+    else:
+        for row in range(len(exponents)):
+            for i in range(len(weights)):
+                value = 1.0
+                for k in range(dim):
+                    value *= powers[exponents[row, k], k, i]
+                values[row, i] = value
+                if not want_jac:
+                    continue
+                for k in range(dim):
+                    e = exponents[row, k]
+                    partial = e*powers[max(e-1, 0), k, i]
+                    for j in range(dim):
+                        if j != k:
+                            partial *= powers[exponents[row, j], j, i]
+                    derivative[row, i, k] = partial*weights[i]
 
 
 compiled_moments = compiled(_fill_moments)
+
+
+def _fill_powers(points, powers):
+    """Degree-first powers with contiguous node columns and no broadcast temporary."""
+    for c in range(points.shape[1]):
+        for i in range(len(points)):
+            powers[0, c, i] = 1.0
+        for k in range(1, len(powers)):
+            for i in range(len(points)):
+                powers[k, c, i] = powers[k - 1, c, i] * points[i, c]
+
+
+compiled_powers = compiled(_fill_powers)
+
+
+def _moment_arrays(points, exponents, weights, degree, num_parameters, jac):
+    """Moment tables and weighted coordinate derivatives, leaving BLAS outside.
+
+    Use the same compiled evaluation for independent CLI and family-wrapper
+    searches. Tiny arrays keep the NumPy path to avoid cold JIT overhead.
+    """
+    dim = points.shape[1]
+    powers = np.empty((degree + 1, dim, len(points)))
+    J = np.empty((len(exponents) if jac else 0, len(points), num_parameters))
+    if compiled_moments is not None and compiled_powers is not None and len(exponents)*len(points) >= 512:
+        M = np.empty((len(exponents), len(points)))
+        compiled_powers(points, powers)
+        compiled_moments(powers, exponents, weights, M, J)
+    else:
+        powers[0] = 1.0
+        np.cumprod(np.broadcast_to(points.T, powers[1:].shape), axis=0, out=powers[1:])
+        factors = powers[exponents.T, np.arange(dim)[:, None]]
+        M = factors.prod(0)
+        if jac:
+            for k in range(dim):
+                deriv = exponents[:, k, None]*powers[np.maximum(exponents[:, k]-1, 0), k]
+                for j in range(dim):
+                    if j != k:
+                        deriv *= factors[j]
+                J[:, :, k] = deriv*weights
+    return M, J
 
 
 def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), quality="PI"):
@@ -127,22 +192,7 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             t = 1-x-y
             rho = np.sqrt(x*y*t*(1-z*z))
             w = rho/rho.sum()
-        P = np.ones((n+1, d, len(p)))
-        np.cumprod(np.broadcast_to(X.T, P[1:].shape), axis=0, out=P[1:])
-        J = np.empty((len(E) if jac else 0, len(p), p.shape[1]))
-        if out is None and compiled_moments is not None and len(E)*len(p) >= 10000:
-            M = np.empty((len(E), len(p)))
-            compiled_moments(P, E, w, M, J)
-        else:
-            F = P[E.T, np.arange(d)[:, None]]
-            M = F.prod(0)
-            if jac:
-                for k in range(d):
-                    deriv = E[:, k, None]*P[E[:, k]-1, k]
-                    for j in range(d):
-                        if j != k:
-                            deriv *= F[j]
-                    J[:, :, k] = deriv*w
+        M, J = _moment_arrays(X, E, w, n, p.shape[1], jac)
         b = M@w
         residual = A@(b-target)
         if not jac:

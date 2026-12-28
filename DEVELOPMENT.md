@@ -328,13 +328,16 @@ functions run when Numba is absent or `NUMBA_DISABLE_JIT=1` is set. No fast
 math is used. Dense moment products and least-squares solves use NumPy's
 BLAS and LAPACK routines.
 
-### Optional Numba acceleration
+### Numba acceleration for searches
 
-Install Numba in the Python environment used to launch the solvers.
+Install Numba in the Python environment used to launch the solvers. The full
+CI unit suite and scheduled/dispatch search workflows install it before running
+search code; the unit suite asserts that compiled nopython signatures are used.
+A separate kernel test pass exercises the reference implementations.
 
 ```sh
-python -m pip install numba
-python -m unittest discover -s tests -p test_numba_kernels.py
+python -m pip install -r requirements-search.txt
+python -m unittest discover -s tests -p "test_*numba*.py"
 ```
 
 The first call compiles each input signature. Later processes reuse the
@@ -347,7 +350,26 @@ recurrences across solvers. Other kernels evaluate directional derivatives,
 simplex and box bases, spherical image forces, orbit sums, point distances
 and triangular facet moments. The same tests cover collapsed vertices,
 coordinate planes and complex perturbations. Matrix products and decompositions
-stay in BLAS and LAPACK. Interval enclosures retain their directed rounding.
+stay in BLAS and LAPACK. Gauss, Lobatto and Clenshaw–Curtis constructors use
+native Arb/LAPACK routines; Newton–Cotes uses exact rational/decimal arithmetic.
+Polyquad is native C++ (Eigen). These do not benefit from wrapping native calls
+or replacing exact arithmetic with floating-point JIT. Interval enclosures
+retain their directed rounding.
+Search entry points share these accelerated evaluation paths:
+
+| Search family | Compiled numerical work |
+| --- | --- |
+| PI / fully symmetric / best symmetric | Legendre and Dubiner tables, gradients and directional jets, symmetry-orbit moment products, point matching and elimination; specialized prism, pyramid, disk, sphere and ball kernels |
+| NI / NO / PO | Moment powers, values and derivatives, boundary penalty and Jacobian, pair distances, shared orthogonal bases |
+| Boundary collocated / recursive | Triangle/tetrahedron PKD and tensor bases, orbit maps, residual-only and Jacobian assembly (including chunked high-degree evaluation) |
+| Equal / theoretical weights | Tensor and simplex fixed-weight moments, complex-step facet bases, spherical and disk moments, orbit-weight derivatives |
+| Gauss / Lobatto / Clenshaw–Curtis / Newton–Cotes | Native or exact-arithmetic construction; compiled shared binary64 family checks |
+| Polyquad WV | Native upstream C++ solver; compiled shared binary64 family checks where applicable |
+
+CI's required-Numba tests assert nonempty `nopython_signatures` after real
+solver/checker calls, so a silent Python fallback cannot pass those tests.
+The reference-path tests use the same numerical tolerances with JIT disabled.
+
 Floating-point reductions can differ in the last bits, so iterative solves
 can take different paths. All published candidates still need independent checks.
 

@@ -45,6 +45,7 @@ for _blas_var in (
     os.environ[_blas_var] = "1"
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.linalg import lstsq
 from scipy.linalg import qr
 
@@ -425,6 +426,101 @@ def boundary_penalty_jacobian(orbits, grad_reps, include_weights):
     return jac
 
 
+def _packed_boundary_layout(layout, include_weights):
+    """Pack the small fixed-subspace bases once, not at every residual call."""
+    num_orbits, dim = layout.origins.shape
+    bases = np.zeros((num_orbits, dim, dim))
+    columns = np.full((num_orbits, dim), -1, dtype=np.intp)
+    for dof, indices, group_bases, group_columns in layout.groups:
+        bases[indices, :, :dof] = group_bases
+        if not include_weights:
+            group_columns = group_columns - np.searchsorted(layout.weight_columns, group_columns)
+        columns[indices, :dof] = group_columns
+    num_cols = layout.num_unknowns if include_weights else len(layout.spatial_columns)
+    return bases, columns, num_cols
+
+
+def _boundary_system_kernel(reps, margin_floor, cube, bases, columns, num_cols):
+    """Directly assemble penalty residuals/Jacobian in orbit coordinates.
+
+    The previous code allocated one mostly-zero representative-gradient
+    tensor and projected it with a Python loop over orbits at every LM step.
+    Each boundary face acts on only one orbit, so write its columns in place.
+    Preserve the cube's zero rows and the simplex's active-only row order.
+    """
+    num_orbits, dim = reps.shape
+    if cube:
+        num_rows = 2 * num_orbits * dim
+    else:
+        num_rows = 0
+        for i in range(num_orbits):
+            total = 0.0
+            for c in range(dim):
+                total += reps[i, c]
+                if margin_floor - reps[i, c] > 0.0:
+                    num_rows += 1
+            if margin_floor - (1.0 - total) > 0.0:
+                num_rows += 1
+    viol = np.zeros(num_rows)
+    jac = np.zeros((num_rows, num_cols))
+    if cube:
+        limit = 1.0 - margin_floor
+        half = num_orbits * dim
+        for i in range(num_orbits):
+            for c in range(dim):
+                row = i * dim + c
+                positive = reps[i, c] - limit
+                negative = -reps[i, c] - limit
+                if positive > 0.0:
+                    viol[row] = positive
+                    for j in range(dim):
+                        col = columns[i, j]
+                        if col >= 0:
+                            jac[row, col] = bases[i, c, j]
+                if negative > 0.0:
+                    viol[half + row] = negative
+                    for j in range(dim):
+                        col = columns[i, j]
+                        if col >= 0:
+                            jac[half + row, col] = -bases[i, c, j]
+    else:
+        row = 0
+        for i in range(num_orbits):
+            total = 0.0
+            for c in range(dim):
+                total += reps[i, c]
+                gap = margin_floor - reps[i, c]
+                if gap > 0.0:
+                    viol[row] = gap
+                    for j in range(dim):
+                        col = columns[i, j]
+                        if col >= 0:
+                            jac[row, col] = -bases[i, c, j]
+                    row += 1
+            gap = margin_floor - (1.0 - total)
+            if gap > 0.0:
+                viol[row] = gap
+                for j in range(dim):
+                    col = columns[i, j]
+                    if col >= 0:
+                        value = 0.0
+                        for c in range(dim):
+                            value += bases[i, c, j]
+                        jac[row, col] = value
+                row += 1
+    return viol, jac
+
+
+_boundary_fast = compiled(_boundary_system_kernel)
+
+
+def _boundary_system(domain, reps, margin_floor, orbits, include_weights, packed):
+    if _boundary_fast is not None:
+        return _boundary_fast(reps, margin_floor, DOMAIN_SPECS[domain][0] == "cube", *packed)
+    viol, grads = boundary_violation_and_grad(domain, reps, margin_floor)
+    return viol, boundary_penalty_jacobian(orbits, grads, include_weights)
+
+
 def solve_varpro_stage(
     domain,
     sym_basis,
@@ -438,6 +534,7 @@ def solve_varpro_stage(
     """Stage 1: unconstrained variable-projection LM over spatial coordinates."""
     layout = cg.orbit_layout(orbits)
     spatial_cols = layout.spatial_columns
+    packed = _packed_boundary_layout(layout, include_weights=False) if penalty_weight > 0.0 else None
     if len(spatial_cols) == 0:
         reps = layout.origins.copy()
         vals = sym_basis.evaluate_values(reps)
@@ -482,14 +579,13 @@ def solve_varpro_stage(
                 jac_vp = jac_spatial
         else:
             jac_vp = jac_spatial
-        viol, grad_reps = boundary_violation_and_grad(domain, reps, margin_floor)
-        if penalty_weight > 0.0 and viol.size > 0:
-            res_pen = penalty_weight * viol
-            jac_pen = penalty_weight * boundary_penalty_jacobian(
-                orbits, grad_reps, include_weights=False
-            )
-            res_all = np.concatenate((res_mom, res_pen))
-            jac_all = np.vstack((jac_vp, jac_pen))
+        if penalty_weight > 0.0:
+            viol, jac_pen = _boundary_system(domain, reps, margin_floor, orbits, False, packed)
+        else:
+            viol = np.zeros(0)
+        if viol.size > 0:
+            res_all = np.concatenate((res_mom, penalty_weight * viol))
+            jac_all = np.vstack((jac_vp, penalty_weight * jac_pen))
         else:
             res_all = res_mom
             jac_all = jac_vp
@@ -543,6 +639,7 @@ def solve_joint_lm(
 ):
     """Stage 2: joint Marquardt-scaled LM over coordinates and unconstrained real weights."""
     layout = cg.orbit_layout(orbits)
+    packed = _packed_boundary_layout(layout, include_weights=True) if penalty_weight > 0.0 else None
     param = param0.copy()
     lam = 1e-3
 
@@ -556,13 +653,10 @@ def solve_joint_lm(
         res_parts = [res_mom]
         jac_parts = [jac_mom]
         if penalty_weight > 0.0:
-            viol, grad_reps = boundary_violation_and_grad(domain, reps, margin_floor)
+            viol, jac_pen = _boundary_system(domain, reps, margin_floor, orbits, True, packed)
             if viol.size > 0:
                 res_parts.append(penalty_weight * viol)
-                jac_parts.append(
-                    penalty_weight
-                    * boundary_penalty_jacobian(orbits, grad_reps, include_weights=True)
-                )
+                jac_parts.append(penalty_weight * jac_pen)
         # Soft leash on total orbit weight magnitude to prevent ill-conditioned cancellation.
         if weight_leash > 0.0:
             excess = np.maximum(0.0, np.abs(sizes * weights) - weight_leash)
@@ -571,11 +665,8 @@ def solve_joint_lm(
                 w_scale = 0.25
                 res_w = w_scale * excess[active]
                 jac_w = np.zeros((active.size, layout.num_unknowns), dtype=float)
-                for row_idx, orb_idx in enumerate(active):
-                    sgn = 1.0 if weights[orb_idx] >= 0.0 else -1.0
-                    jac_w[row_idx, layout.weight_columns[orb_idx]] = (
-                        w_scale * sgn * sizes[orb_idx]
-                    )
+                signs = np.where(weights[active] >= 0.0, 1.0, -1.0)
+                jac_w[np.arange(active.size), layout.weight_columns[active]] = w_scale * signs * sizes[active]
                 res_parts.append(res_w)
                 jac_parts.append(jac_w)
         res_all = np.concatenate(res_parts)
@@ -689,10 +780,29 @@ def expand_unconstrained_orbits(orbits, param_vector, group_transforms, volume):
     return np.asarray(all_nodes, dtype=float), np.asarray(all_weights, dtype=float)
 
 
+def _min_distance_kernel(nodes):
+    """Pairwise node distance without a quadratic distance tensor."""
+    best = math.inf
+    for i in range(len(nodes)):
+        for j in range(i):
+            squared = 0.0
+            for c in range(nodes.shape[1]):
+                delta = nodes[i, c] - nodes[j, c]
+                squared += delta * delta
+            if squared < best:
+                best = squared
+    return math.sqrt(best)
+
+
+_distance_fast = compiled(_min_distance_kernel)
+
+
 def min_pairwise_distance(nodes):
     """Minimum Euclidean distance between distinct nodes."""
     if len(nodes) < 2:
         return math.inf
+    if _distance_fast is not None and len(nodes) >= 64 and np.isfinite(nodes).all():
+        return float(_distance_fast(nodes))
     diffs = nodes[:, None, :] - nodes[None, :, :]
     dists = np.linalg.norm(diffs, axis=2)
     np.fill_diagonal(dists, np.inf)

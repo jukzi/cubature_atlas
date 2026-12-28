@@ -105,13 +105,7 @@ class Large:
         p = self.prob
         v = theta[:p.n_orbits]
         w = v * v
-        reps, jacs = [], []
-        for i in range(a, b):
-            kind = p.free_kinds[i]
-            rep, _, j_rep = S._simplex_orbit_rep_and_jac(2, kind, theta[p.coord_slices[i]])
-            reps.append(rep)
-            jacs.append(j_rep)
-        reps = np.array(reps)
+        reps, packed = p._representatives(theta, a, b, grad=jac and not self.weights_only)
         mult = p.free_mults[a:b]
         wf = w[p.n_fixed + a:p.n_fixed + b]
         if not jac:
@@ -126,13 +120,18 @@ class Large:
         vals, grads = p.basis.eval_and_grad(reps)
         res = vals @ (mult * wf)
         jc = np.empty((self.m, len(cols)))
-        jc[:, :b - a] = vals * (2.0 * mult * v[p.n_fixed + a:p.n_fixed + b])[None, :]
-        off = b - a
-        for k, i in enumerate(range(a, b if not self.weights_only else a)):
-            npar = jacs[k].shape[1]
-            if npar:
-                jc[:, off:off + npar] = (mult[k] * wf[k]) * (grads[:, k, :] @ jacs[k])
-            off += npar
+        sizes = p.free_sizes[a:b]
+        vfree = v[p.n_fixed + a:p.n_fixed + b]
+        if S._assemble_fast is not None and theta.dtype == np.float64 and jc.size >= 256:
+            starts = (b - a) + np.concatenate(([0], np.cumsum(sizes[:-1])))
+            S._assemble_fast(vals, grads, packed, vfree, wf, mult, starts, sizes, 0, jc)
+        else:
+            jc[:, :b - a] = vals * (2.0 * mult * vfree)[None, :]
+            off = b - a
+            for k, npar in enumerate(sizes):
+                if npar:
+                    jc[:, off:off + npar] = (mult[k] * wf[k]) * (grads[:, k, :] @ packed[k, :, :npar])
+                off += npar
         return res, jc
 
     def residual(self, theta):
