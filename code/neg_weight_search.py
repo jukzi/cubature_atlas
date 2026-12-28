@@ -1012,6 +1012,32 @@ def build_replay_command(
     return " ".join(shlex.quote(p) if " " in p else p for p in parts)
 
 
+def candidate_orbit_structures(catalog, points, num_eq, degree, max_structures=64):
+    """Keep normal layouts first, then a short list of near-square alternatives.
+
+    Equation count is a search-priority heuristic, never a proof of
+    nonexistence. Preserve the old ordering/indices, including the small
+    relaxed shortlist. In moderately sized systems (e.g. cube degree 9,
+    47 central nodes: 93 unknowns, 95 invariant equations), a slight
+    parameter deficit can still admit special exact roots. Restrict new
+    layouts by deficit and size to bound the extra enumeration and fit cost.
+    """
+    structures = enumerate_orbit_structures(catalog, points, min_unknowns=num_eq,
+                                            max_structures=max_structures)
+    if degree <= 9 and points <= 30:
+        minimum = 0  # keep every historical small-system replay index
+    elif degree <= 11 and points <= 96 and num_eq <= 300:
+        minimum = max(0, num_eq - min(8, max(2, num_eq // 20)))
+    else:
+        return structures
+    relaxed = enumerate_orbit_structures(catalog, points, minimum, max_structures=0)
+    def unknowns(counts):
+        return sum(c * (orbit[3] + 1) for c, orbit in zip(counts, catalog))
+    relaxed = sorted((c for c in relaxed if minimum <= unknowns(c) < num_eq),
+                     key=lambda c: (-unknowns(c), c))
+    return structures + relaxed[:min(8, max_structures or 8)]
+
+
 def search_rules(
     domain,
     degree,
@@ -1039,19 +1065,8 @@ def search_rules(
     group_transforms, sym_basis = build_basis_and_group(domain, degree, symmetry)
     catalog = orbit_catalog(domain, symmetry, group_transforms)
     num_eq = sym_basis.num_basis
-    structures = enumerate_orbit_structures(
-        catalog, points, min_unknowns=num_eq, max_structures=max_structures
-    )
-    # Parameter count is an estimate, not a nonexistence proof. For small
-    # systems also try closest below-equation layouts (special exact roots
-    # can exist), keeping historical structure indices intact.
-    if degree <= 9 and points <= 30:
-        relaxed = enumerate_orbit_structures(catalog, points, 0, max_structures=0)
-        def unknowns(counts):
-            return sum(c * (orbit[3] + 1) for c, orbit in zip(counts, catalog))
-        relaxed = sorted((c for c in relaxed if unknowns(c) < num_eq),
-                         key=lambda c: (-unknowns(c), c))
-        structures += relaxed[:min(8, max_structures or 8)]
+    structures = candidate_orbit_structures(catalog, points, num_eq, degree,
+                                           max_structures=max_structures)
     if not structures:
         if verbose:
             print(
