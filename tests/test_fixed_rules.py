@@ -49,7 +49,8 @@ class FixedRuleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, patch.object(prep, "ROOT", root), patch.object(vr, "ROOT", root):
             paths = []
             for role in ["literature", "own"]:
-                folder = Path(root) / "rules" / role / "interval"
+                folder = (Path(root) / "rules" / "literature" / "1d" / "gauss_legendre_1814" / "interval"
+                          if role == "literature" else Path(root) / "rules" / role / "interval")
                 folder.mkdir(parents=True)
                 (folder.parent / "family.json").write_text(json.dumps(dict(role=role)))
                 path = folder / "test.json"

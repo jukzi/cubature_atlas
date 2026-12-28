@@ -867,7 +867,7 @@ class PyramidExactCentreResidual(unittest.TestCase):
         import json
         from fractions import Fraction
         from rule_io import unpack_rule
-        path = sorted(glob.glob(os.path.join(ROOT, "rules", "*", "pyramid", "CA-P3-10-*-PI-MPC.json")))[0]
+        path = sorted(glob.glob(os.path.join(ROOT, "rules", "atlas", "asym", "PI", "pyramid", "CA-P3-10-*-PI-MPC.json")))[0]
         r = unpack_rule(json.loads(open(path).read(), parse_float=Fraction))
         Xq = [[Fraction(v) for v in p] for p in r["nodes"]]
         Wq = [Fraction(v) for v in r["weights"]]

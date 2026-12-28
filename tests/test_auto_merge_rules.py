@@ -29,8 +29,8 @@ def _make_pr(number, sha, author="jukzi", base="main", state="open", draft=False
 class TestAutoMergeRules(unittest.TestCase):
     def test_file_problems_valid_rule_and_proof(self):
         files = [
-            {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-49-5363-PI-MPC.json", "status": "added"},
-            {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-49-5363-PI-MPC.proof", "status": "added"},
+            {"filename": "rules/atlas/asym/PI/cube/CA-C3-49-5363-PI-MPC.json", "status": "added"},
+            {"filename": "rules/atlas/asym/PI/cube/CA-C3-49-5363-PI-MPC.proof", "status": "added"},
         ]
         self.assertEqual(amr.file_problems(files), [])
 
@@ -44,8 +44,8 @@ class TestAutoMergeRules(unittest.TestCase):
 
     def test_file_problems_rejects_non_rule_file(self):
         files = [
-            {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-49-5363-PI-MPC.json", "status": "added"},
-            {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/CA-C3-49-5363-PI-MPC.proof", "status": "added"},
+            {"filename": "rules/atlas/asym/PI/cube/CA-C3-49-5363-PI-MPC.json", "status": "added"},
+            {"filename": "rules/atlas/asym/PI/cube/CA-C3-49-5363-PI-MPC.proof", "status": "added"},
             {"filename": "tools/auto_merge_rules.py", "status": "modified"},
         ]
         problems = amr.file_problems(files)
@@ -65,7 +65,7 @@ class TestAutoMergeRules(unittest.TestCase):
         self.assertIn("degree", amr.improvement_problem(old, rule([0.5, 0.5], degree=7)))
 
     def test_file_problems_modified_rule_compared_with_main(self):
-        path = "rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-08-16-PI-MPC"
+        path = "rules/atlas/asym/PI/square/CA-C2-08-16-PI-MPC"
         files = [
             {"filename": path + ".json", "status": "modified", "sha": "newblob"},
             {"filename": path + ".proof", "status": "modified", "sha": "proofblob"},
@@ -107,8 +107,8 @@ class TestAutoMergeRules(unittest.TestCase):
                 return [{"filename": "code/tri_search.py", "status": "modified"}]
             if path.startswith(f"repos/{repo}/pulls/859/files") or path.startswith(f"repos/{repo}/pulls/860/files"):
                 return [
-                    {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/rule.json", "status": "added"},
-                    {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/rule.proof", "status": "added"},
+                    {"filename": "rules/atlas/asym/PI/cube/rule.json", "status": "added"},
+                    {"filename": "rules/atlas/asym/PI/cube/rule.proof", "status": "added"},
                 ]
             if "/check-runs" in path:
                 return {
@@ -154,8 +154,8 @@ class TestAutoMergeRules(unittest.TestCase):
                 return [pr_pending]
             if path.startswith(f"repos/{repo}/pulls/901/files"):
                 return [
-                    {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/rule.json", "status": "added"},
-                    {"filename": "rules/minimal_pointcount_for_degree_n_PI/cube/rule.proof", "status": "added"},
+                    {"filename": "rules/atlas/asym/PI/cube/rule.json", "status": "added"},
+                    {"filename": "rules/atlas/asym/PI/cube/rule.proof", "status": "added"},
                 ]
             if "/check-runs" in path:
                 return {

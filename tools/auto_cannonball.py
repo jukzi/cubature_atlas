@@ -22,7 +22,7 @@ What it does
    (code/cubature_atlas.py), moves the checkout to the latest origin/main
    (main may change the rule format or the checks during the search) and
    compares again, writes the rule file into
-   rules/minimal_pointcount_for_degree_n_PI/tetra/, runs
+   rules/atlas/asym/PI/tetra/, runs
    `python tools/verify_rigorous.py --strict --save <rule>` (interval proof)
    and `python tools/build_atlas.py --base origin/main`, and requires both to succeed.
 4. Writes the pull-request title and body and, for GitHub Actions, the step
@@ -39,7 +39,7 @@ Style rule of this file: one command per line.
 # Imports.
 import argparse
 import glob
-from rule_paths import rule_files
+from rule_paths import rule_files, domain_directory
 import importlib
 import json
 import rule_io
@@ -53,7 +53,7 @@ import numpy as np
 # Repository root (this file lives in tools/).
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Folder of the PI family for the tetrahedron.
-PI_DIR = os.path.join(ROOT, "rules", "minimal_pointcount_for_degree_n_PI", "tetra")
+PI_DIR = str(domain_directory(os.path.join(ROOT, "rules"), "minimal_pointcount_for_degree_n_PI", "tetra"))
 # Search program.
 SEARCH = os.path.join(ROOT, "code", "cannonball_start.py")
 # Largest moment error accepted for a candidate (the build check is stricter in its own way).

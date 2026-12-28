@@ -223,7 +223,7 @@ class SubmitTests(unittest.TestCase):
         good = self.rule(5, 7)
         self.prs.append(dict(branch="search", number=1, url="https://github.com/test/atlas/pull/1",
                              files=[old], open=False))
-        target = self.root / "rules/boundary_collocated_recursive/cube/CA-C3-03-27-PI-SBR.json"
+        target = self.root / "rules/atlas/sym/recursive_collocated/cube/CA-C3-03-27-PI-SBR.json"
         target.parent.mkdir(parents=True)
         target.write_text(json.dumps({"id": target.stem, "family": "boundary_collocated_recursive",
                                       "domain": "cube", "points": 27, "nodes": [[0,0,0,1]]*27,
@@ -250,7 +250,7 @@ class SubmitTests(unittest.TestCase):
 
     def test_grouped_batches(self):
         paths = [self.rule(n, n+1) for n in range(3, 14)]
-        target = self.root / "rules/minimal_fully_symmetric/square/CA-C2-03-4-PI-MSYM.json"
+        target = self.root / "rules/atlas/sym/PI/square/CA-C2-03-4-PI-MSYM.json"
         target.parent.mkdir(parents=True)
         target.write_text(json.dumps({"id": target.stem, "family": "minimal_fully_symmetric",
                                       "domain": "square", "points": 4,

@@ -8,7 +8,7 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 |---|---|
 | `rules/<family>/family.json` | Name and description of a rule family, in English and German |
 | `rules/<family>/README.md` | Family documentation: goal, role, quality and symmetry constraints, origin, and generation/import instructions |
-| `rules/<family>/<domain>/<id>.json` | One rule per file: metadata, nodes, weights |
+| `<family-directory>/<domain>/<id>.json` | One rule per file: metadata, nodes, weights |
 | `literature.md` | Literature on the topic: used in the atlas, tried but not worthwhile, not used yet (with links and abstracts) |
 | `SEARCH_PROMPT.md`, `search_notes/` | Prompt for search agents, and per domain what worked and what was tried without gain |
 | `reference_data/literature_counts.json` | Node counts from the literature without stored points (Xiao–Gimbutas, symmetric rules, Pinkse) |
@@ -22,7 +22,7 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 | `tools/build_atlas.py` | Verifier and site generator (Python 3.9+, numpy) |
 | `tools/verify_rigorous.py`, `.github/workflows/rigorous.yml` | Rigorous check with interval arithmetic: stored numbers and existence of an exact rule (Krawczyk test) |
 | `tools/prepare_pr_rules.py` | Pull-request rule pipeline: fast numerical check, L2 weight minimisation (`tools/minimize_l2.py`), interval proof (`tools/verify_rigorous.py --strict`), and metadata finalisation so committers only need to propose the rule file |
-| `rules/<family>/<domain>/<id>.proof` | Result of the rigorous check of one rule, next to the rule file (same name, extension `.proof`) |
+| `<family-directory>/<domain>/<id>.proof` | Result of the rigorous check of one rule, next to the rule file (same name, extension `.proof`) |
 | `tools/make_readme_gif.py`, `tools/make_readme_figures.py`, `assets/` | Figures of the README: figure A of the built page as an animated GIF (Playwright, Pillow), and illustrations of fixed rule examples (matplotlib) |
 | `tools/render_pr_rules.py`, `tools/assemble_pages.py` | Renders new or changed PR rules in angle coordinates on the regular domain (light and dark PNGs) and posts/replaces the rule pictures in a PR comment alongside the live preview |
 | `tools/auto_search.py`, `.github/workflows/auto_search.yml` | Scheduled automatic search for smaller cube rules; opens a pull request when it finds one |
@@ -31,7 +31,7 @@ Everything needed to add rules, run the checks and the proofs, and work on the w
 
 ## Rule families
 
-Each family is one directory under `rules/`. The family name, including its translation, is stored in the directory's `family.json`, and a `rules/<family>/README.md` documents the family's goal, role, quality and symmetry constraints, origin (citation or search methodology), and how to generate, reproduce, or import its rules.
+A family has one metadata/checker directory, located via `tools/rule_paths.py`. Atlas-generated families live under `rules/atlas/{sym,asym}/`; published rules are grouped by intrinsic dimension under `rules/literature/`. The family name, including its translation, is stored in the directory's `family.json`, and a `rules/<family>/README.md` documents the family's goal, role, quality and symmetry constraints, origin (citation or search methodology), and how to generate, reproduce, or import its rules.
 
 | Directory | Role | Content |
 |---|---|---|
@@ -164,7 +164,7 @@ Basis: Legendre products on boxes, the orthogonal Dubiner (PKD) basis on triangl
 python tools/verify_rigorous.py                                   # all rules
 python tools/verify_rigorous.py --changed origin/main             # only added or changed rule files
 python tools/verify_rigorous.py --strict --save rules/.../<id>.json   # prove new rules and write rules/.../<id>.proof
-python tools/verify_rigorous.py rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-20-78-PI-MPC.json
+python tools/verify_rigorous.py rules/atlas/asym/PI/triangle/CA-T2-20-78-PI-MPC.json
 ```
 
 The result of each rule is in its `.proof` file next to the rule file (so pull requests that prove different rules never touch the same file; per rule: residual bound, exact quality of the stored numbers, proof mode, distance within which the exact rule lies, proven quality). The build requires a proof file for every rule, and refuses a `.proof` file without a rule file (delete the proof together with the rule) and shows it on the website (table "Proofs", column "interval proof") and on every rule page. The proof file stores a hash of what the proof depends on (domain, degree, quality and the exact decimal strings of nodes and weights), so a proof stays valid when only metadata change. On pull requests, `.github/workflows/rigorous.yml` runs `tools/prepare_pr_rules.py` for the changed rule files (or `tools/verify_rigorous.py` for all rules if the proof program itself changed): it first runs a fast numerical check (`tools/build_atlas.py --changed --numerical-only`); if valid, it minimises newly proposed/unproven atlas rules (`tools/minimize_l2.py --write`), computes the interval proofs (`tools/verify_rigorous.py --strict`), sets `symmetry` and `status: "proven"`, and commits the updated rule(s) and `.proof` file(s) on top of the pull request branch (same-repo PRs; fork PRs receive the updates as an artifact). When started by hand (`workflow_dispatch`), it checks all rules and opens or updates a pull request from `auto/interval-report` if any `.proof` file changes. A pull request fails if a changed rule does not pass; there are no exceptions, every rule needs a proof.
@@ -276,8 +276,8 @@ including files outside the repository. Keep the final atlas filename so the
 checker can verify its tag, domain, degree, quality and point count.
 
 ```sh
-python rules/equal_weights/check.py
-python rules/equal_weights/check.py rules/literature/1d/equal_weights_1874/interval/CA-C1-03-2-PI-EQW.json
+python rules/atlas/asym/equal_weights/check.py
+python rules/atlas/asym/equal_weights/check.py rules/literature/1d/equal_weights_1874/interval/CA-C1-03-2-PI-EQW.json
 python tools/check_families.py --base origin/main
 python tools/check_families.py
 ```
@@ -446,11 +446,11 @@ new ones.
 python rules/search.py --dry-run
 python rules/search.py --domain tetra --max-degree 11
 python code/gauss_rules.py --domain square --orders 11 --out /tmp/gauss-product  # optional export only
-python rules/equal_weights/search.py --dry-run
-python rules/minimal_fully_symmetric/search.py --domain triangle --max-degree 21
-python rules/theoretical_weights/search.py --degree 13
-python rules/minimal_pointcount_for_degree_n_PI/search.py --domain ball --degree 12 --tries 6
-python rules/boundary_collocated_recursive/search.py
+python rules/atlas/asym/equal_weights/search.py --dry-run
+python rules/atlas/sym/PI/search.py --domain triangle --max-degree 21
+python rules/atlas/asym/theoretical_weights/search.py --degree 13
+python rules/atlas/asym/PI/search.py --domain ball --degree 12 --tries 6
+python rules/atlas/sym/recursive_collocated/search.py
 ```
 
 - With no filters, visit every supported domain in order of increasing odd
@@ -495,7 +495,7 @@ python rules/boundary_collocated_recursive/search.py
   the prescribed facet nodes. Formula grids stop at their smallest
   admissible order. These searches do not prove global minimality.
 - The driver runs the family's `check.py` checks on the serialized proposal
-  before publishing it at `rules/<family>/<domain>/<id>.json`. A failed
+  before publishing it at `<family-directory>/<domain>/<id>.json`. A failed
   search publishes nothing for that degree and returns a nonzero exit
   status after the other jobs. Existing files are preserved. No command
   stages, commits or pushes changes. Review the JSON and submit it in a

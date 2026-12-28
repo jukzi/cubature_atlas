@@ -37,9 +37,9 @@ The facet rule that the boundary nodes must carry (positive weights, `tools/boun
 
 ## Origin and Reproduction
 
-All rules in this family are constructed and reproduced by [`code/sbp_collocated.py`](../../code/sbp_collocated.py) (pure Python with NumPy/SciPy, deterministic seeded starts, exact invariant Legendre/Dubiner bases, and Levenberg–Marquardt optimization with minimum-norm Gauss–Newton polish). Every rule file records its exact replay command and seed in the JSON `reproduce` field.
+All rules in this family are constructed and reproduced by [`code/sbp_collocated.py`](../../../../code/sbp_collocated.py) (pure Python with NumPy/SciPy, deterministic seeded starts, exact invariant Legendre/Dubiner bases, and Levenberg–Marquardt optimization with minimum-norm Gauss–Newton polish). Every rule file records its exact replay command and seed in the JSON `reproduce` field.
 
-Example commands (see [code/README.md](../../code/README.md)):
+Example commands (see [code/README.md](../../../../code/README.md)):
 
 ```bash
 python code/sbp_collocated.py interval --degree 7 --out results
@@ -60,12 +60,12 @@ python code/sbp_collocated.py cube --degree 25 --facet face --seed 0 --starts 24
 Place each rule in its domain subdirectory as:
 
 ```text
-rules/boundary_collocated/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-SBP[-a].json
+rules/atlas/sym/boundary_collocated/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-SBP[-a].json
 ```
 
-Rule files follow the JSON schema in [DEVELOPMENT.md](../../DEVELOPMENT.md#rule-files) with `family: "boundary_collocated"`, `quality: "PI"`, and `symmetry: "full"`. On pull requests, propose only the rule JSON; CI verifies the moments and produces `<id>.proof` via `tools/verify_rigorous.py --strict`. To run the local checks without writing `.proof` files:
+Rule files follow the JSON schema in [DEVELOPMENT.md](../../../../DEVELOPMENT.md#rule-files) with `family: "boundary_collocated"`, `quality: "PI"`, and `symmetry: "full"`. On pull requests, propose only the rule JSON; CI verifies the moments and produces `<id>.proof` via `tools/verify_rigorous.py --strict`. To run the local checks without writing `.proof` files:
 
 ```bash
 python tools/build_atlas.py --base origin/main --changed --numerical-only
-python tools/verify_rigorous.py --strict rules/boundary_collocated/*/*.json
+python tools/verify_rigorous.py --strict rules/atlas/sym/boundary_collocated/*/*.json
 ```

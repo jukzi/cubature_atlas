@@ -5,7 +5,7 @@ The orbit to remove is taken in the order of --order (ratio: smallest w / w_theo
 The other orbits keep their nodes (no noise, deterministic); then Levenberg-Marquardt on the C3 reduced system (code/shell_c3_search.py, `lm`).
 A solution (residual below 1e-12) is written with all digits to <out>/solution_<deg>_<N-2>_PI.json (or _PO when a node is outside; the search goes on then) (with command); every try is appended to <out>/summary.txt.
 A solution may have nodes outside of the triangle or non-positive weights (weights are w = v^2, so they are positive); the file says whether all nodes are inside.
-Usage: python code/triangle_orbit_swap.py --rule rules/minimal_pointcount_for_degree_n_PI/triangle/CA-T2-57-573-PI-MPC.json --out swap_out [--order ratio] [--max-orbits 20] [--steps 400]
+Usage: python code/triangle_orbit_swap.py --rule rules/atlas/asym/PI/triangle/CA-T2-57-573-PI-MPC.json --out swap_out [--order ratio] [--max-orbits 20] [--steps 400]
 Needs numpy and scipy (code/cubature_atlas.py, code/shell_c3_search.py)."""
 import argparse
 import json

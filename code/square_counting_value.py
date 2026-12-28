@@ -26,6 +26,7 @@ from square_elim import Problem
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"tools"))
 SOURCES = {
     35: ('festa_sommariva_2012', 'CA-C2-35-220-PI-FS', None),
     38: ('minimal_pointcount_for_degree_n_PI', 'CA-C2-38-261-PI-MPC', 166),
@@ -220,7 +221,8 @@ def main():
     args = parser.parse_args()
     degree = args.degree
     family, source_id, default_node = SOURCES[degree]
-    source = unpack_rule(json.loads((ROOT / 'rules' / family / 'square' / (source_id + '.json')).read_text(encoding='utf-8')))
+    from rule_paths import domain_directory
+    source = unpack_rule(json.loads((domain_directory(ROOT / 'rules', family, 'square') / (source_id + '.json')).read_text(encoding='utf-8')))
     points, weights = np.array(source['nodes']), np.array(source['weights'])
     node = args.node if args.node is not None else default_node
     target = ((degree + 1) * (degree + 2) // 2 + 2) // 3

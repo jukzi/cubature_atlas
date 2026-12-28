@@ -50,4 +50,4 @@ python code/sbp_collocated.py cube --degree 7 --family recursive --starts 12 --o
 python code/sbp_collocated.py tetra --degree 5 --family recursive --starts 12 --out results
 ```
 
-Rule files: `rules/boundary_collocated_recursive/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-SBR.json`. `tools/build_atlas.py` enforces full symmetry and at least one boundary node; `tools/prepare_pr_rules.py` does not minimise the weights.
+Rule files: `rules/atlas/sym/recursive_collocated/<domain>/CA-<domain_code>-<degree:02d>-<points>-PI-SBR.json`. `tools/build_atlas.py` enforces full symmetry and at least one boundary node; `tools/prepare_pr_rules.py` does not minimise the weights.

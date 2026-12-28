@@ -12,7 +12,7 @@ import atlas_symmetry as sym
 import build_atlas as atlas
 import family_checks as checks
 
-FAMILY_CHECK=runpy.run_path(str(ROOT/"rules/minimal_fully_symmetric/check.py"),run_name="best_symmetric_check")["check"]
+FAMILY_CHECK=runpy.run_path(str(ROOT/"rules/atlas/sym/PI/check.py"),run_name="best_symmetric_check")["check"]
 
 
 def disk(points, weights=None):
@@ -22,7 +22,7 @@ def disk(points, weights=None):
                 points=n,dimension=2,quality="PI",origin="found",status="proven",
                 nodes=[list(p) for p in points],
                 weights=weights if weights is not None else [math.pi/n]*n,
-                _path=str(ROOT/"rules/minimal_fully_symmetric/disk"/(rid+".json")))
+                _path=str(ROOT/"rules/atlas/sym/PI/disk"/(rid+".json")))
 
 
 def regular(k):
