@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-05-24-PI-FR",
+ "file": "rules/literature/4d/frontin_2021/tesseract/CA-C4-05-24-PI-FR.json",
+ "domain": "tesseract",
+ "degree": 5,
+ "points": 24,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "c5d53b829e1b9a26",
+ "stored": {
+  "res_bound": 5.203848360471208e-17,
+  "res_ok": true,
+  "margin_exact": 0.1055728090000841,
+  "minw_exact": 0.4444444444444444,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 8.888888888889037e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 4,
+  "unknowns": 4,
+  "orbits": 2,
+  "dev": 8.888888888888873e-17,
+  "box": 3.2595294347674017e-31,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
