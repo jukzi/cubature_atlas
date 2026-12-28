@@ -242,11 +242,7 @@ class BuildAtlasTests(unittest.TestCase):
         # Check a small deterministic subset (6 real rules across domains) sequentially vs in parallel
         only = set()
         for f in fams1:
-            fdir = os.path.join(build_atlas.RULES, f["id"])
-            for dom in sorted(os.listdir(fdir)):
-                ddir = os.path.join(fdir, dom)
-                if not os.path.isdir(ddir):
-                    continue
+            for dom, ddir in build_atlas.domain_directories(build_atlas.RULES, f["id"]):
                 for fn in sorted(os.listdir(ddir)):
                     if fn.endswith(".json") and os.path.exists(os.path.join(ddir, fn[:-5] + ".proof")):
                         only.add(os.path.abspath(os.path.join(ddir, fn)))
