@@ -112,6 +112,8 @@ class SubmitTests(unittest.TestCase):
         return git(self.origin, "for-each-ref", "--format=%(refname)", "refs/heads").splitlines()
 
     def test_two_submissions_leave_worktree_head_and_real_index_untouched(self):
+        git(self.root, "branch", "search")
+        git(self.root, "push", "origin", "search")
         a = self.rule(3, 4)
         b = self.rule(5, 7)
         os.utime(self.root / a, ns=(1000000000, 1000000000))
@@ -137,7 +139,7 @@ class SubmitTests(unittest.TestCase):
             self.assertEqual((self.root / p).read_bytes(), raw[p])
             self.assertEqual(subprocess.check_output(
                 ["git", "-C", str(self.origin), "show", f"refs/heads/{self.prs[0]['branch']}:{p}"]), raw[p])
-        self.assertEqual(self.prs[0]["branch"], "search/CA-T2-05-7-PI-MPC")
+        self.assertEqual(self.prs[0]["branch"], "search-CA-T2-05-7-PI-MPC")
         self.assertCountEqual(self.prs[0]["files"], [a, b])
         # Closed/merged or not, the local uncommitted copies are not repushed.
         self.prs[0]["open"] = False
@@ -215,6 +217,38 @@ class SubmitTests(unittest.TestCase):
         self.assertEqual(self.prs, [])
         self.run_script("--include-modified")
         self.assertEqual(self.prs[0]["files"], [self.base_rule])
+
+    def test_retired_tensor_and_closed_pr_receipt(self):
+        old = self.rule(3, 4)
+        good = self.rule(5, 7)
+        self.prs.append(dict(branch="search", number=1, url="https://github.com/test/atlas/pull/1",
+                             files=[old], open=False))
+        target = self.root / "rules/boundary_collocated_recursive/cube/CA-C3-03-27-PI-SBR.json"
+        target.parent.mkdir(parents=True)
+        target.write_text(json.dumps({"id": target.stem, "family": "boundary_collocated_recursive",
+                                      "domain": "cube", "points": 27, "nodes": [[0,0,0,1]]*27,
+                                      "method": "3x3x3 tensor-product Gauss-Lobatto rule on [-1, 1]^3",
+                                      "origin": "found"}))
+        out, _ = self.run_script("--remember-pr", "1")
+        self.assertIn("retired Lobatto tensor-product fallback", out)
+        self.assertEqual(self.prs[-1]["files"], [good])
+        self.assertTrue(target.exists())
+        self.run_script()
+        self.assertEqual(len(self.prs), 2)
+
+    def test_grouped_batches(self):
+        paths = [self.rule(n, n+1) for n in range(3, 14)]
+        target = self.root / "rules/fully_symmetric/square/CA-C2-03-4-PI-SYM.json"
+        target.parent.mkdir(parents=True)
+        target.write_text(json.dumps({"id": target.stem, "family": "fully_symmetric",
+                                      "domain": "square", "points": 4,
+                                      "nodes": [[0,0,1]]*4, "origin": "found"}))
+        self.run_script("--by-domain")
+        self.assertEqual(sorted(len(p["files"]) for p in self.prs), [1,1,10])
+        self.assertCountEqual([f for p in self.prs for f in p["files"]],
+                              paths+[target.relative_to(self.root).as_posix()])
+        for pr in self.prs:
+            self.assertEqual(len({f.split("/")[2] for f in pr["files"]}), 1)
 
     def test_origin_parsing(self):
         for url in ("https://github.com/test/atlas.git", "git@github.com:test/atlas.git",

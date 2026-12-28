@@ -513,10 +513,12 @@ python tools/submit_found_rules.py
 
 The script takes a stable snapshot of all new canonical rule JSONs currently
 on disk, excluding literature, proofs, unfinished writes, unrelated files,
-files already on remote `main` and files already present in an open PR.
+files already on remote `main`, files already present in an open PR, and
+retired Gauss–Lobatto tensor-product fallbacks (left on disk).
 The newest eligible rule by modification time names the branch
-`search/<rule-id>` (a suffix is added if necessary). One rules-only commit and
-PR contain the whole snapshot; newly written rules after the snapshot belong
+`search-<rule-id>` (a suffix is added if necessary). One rules-only commit and
+PR contain the whole snapshot by default; pass `--by-domain` to submit
+separate PRs with up to ten rules from one domain each. Newly written rules after the snapshot belong
 to the next run. The normal CI is responsible for validation and proofs.
 
 The commit is built on freshly fetched `origin/main` with a separate temporary
@@ -531,6 +533,10 @@ PRs or merged onto remote main. The files are deliberately not put in
 even if the PR is closed or the local copy changes. A corrected rule should
 use a new eligible rule filename rather than resubmitting the old snapshot
 accidentally. Only the local submission script is locked, not the searches.
+
+For a previous manual PR, including a closed or superseded one, use
+`--remember-pr NUMBER` (repeat for multiple PRs). This records its rule paths
+locally before selecting new ones.
 
 By default, existing tracked rules are excluded. Explicitly use
 `--include-modified` for intentional replacements of existing rules when their

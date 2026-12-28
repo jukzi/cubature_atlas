@@ -151,6 +151,12 @@ def repository_name(root, override):
     return match.group(1)
 
 
+def pr_rule_paths(root, repo, number):
+    names = gh(root, "api", "--paginate", f"repos/{repo}/pulls/{number}/files?per_page=100",
+               "--jq", ".[].filename")
+    return [path for path in names.splitlines() if RULE.fullmatch(path)]
+
+
 def open_pr_paths(root, repo):
     prs = json.loads(gh(root, "pr", "list", "--repo", repo, "--state", "open", "--base", "main",
                         "--limit", "1000", "--json", "number"))
@@ -159,11 +165,8 @@ def open_pr_paths(root, repo):
     paths = {}
     for pr in prs:
         number = pr["number"]
-        names = gh(root, "api", "--paginate", f"repos/{repo}/pulls/{number}/files?per_page=100",
-                   "--jq", ".[].filename")
-        for path in names.splitlines():
-            if RULE.fullmatch(path):
-                paths[path] = number
+        for path in pr_rule_paths(root, repo, number):
+            paths[path] = number
     return paths
 
 
@@ -193,6 +196,14 @@ def snapshot(root, path):
             raise ValueError("rule metadata does not match path")
         if rule.get("origin") == "literature":
             return None
+        if family in ("boundary_collocated", "boundary_collocated_recursive"):
+            method = str(rule.get("method", ""))
+            replay = rule.get("reproduce") or {}
+            command_line = str(replay.get("command", "")) if isinstance(replay, dict) else ""
+            if (re.match(r"^\d+x\d+(?:x\d+)? tensor-product Gauss-Lobatto rule", method, re.I)
+                    or re.search(r"(?:^|\s)--tensor(?:\s|$)", command_line)):
+                print(f"Skipping {path}: retired Lobatto tensor-product fallback (file retained).")
+                return None
         if not isinstance(rule.get("nodes"), list) or not rule["nodes"] or len(rule["nodes"]) != rule.get("points"):
             raise ValueError("incomplete nodes")
         return Snapshot(path, content, before.st_mtime_ns)
@@ -242,12 +253,16 @@ def remote_head(root, branch):
 
 
 def free_branch(root, ident):
-    stem = "search/" + ident
+    # A flat reference is essential: a pre-existing branch named "search"
+    # cannot coexist with "search/CA-...".
+    stem = "search-" + ident
     suffix = 1
     while True:
         branch = stem if suffix == 1 else f"{stem}-{suffix}"
-        local = git(root, "show-ref", "--verify", "--quiet", "refs/heads/" + branch, check=False)
-        if local.returncode and not remote_head(root, branch):
+        ref = "refs/heads/" + branch
+        local = output(git(root, "for-each-ref", "--format=%(refname)", ref))
+        remote = output(git(root, "ls-remote", "--heads", "origin", ref, ref+"/*"))
+        if not local and not remote:
             return branch
         suffix += 1
 
@@ -319,6 +334,12 @@ def execute(args):
                 print(f"Previous submission pending: {state['pending']['branch']} (run without --dry-run to resume).")
                 return 0
             finish_pending(root, repo, receipt, state)
+        for number in args.remember_pr:
+            for name in pr_rule_paths(root, repo, number):
+                state["submitted"].setdefault(name, {"existing_pr": number})
+            print(f"Remembered rule paths from PR #{number}.")
+        if args.remember_pr and not args.dry_run:
+            write_state(receipt, state)
         # Fetch only main; do not merge it into the active search checkout.
         git(root, "fetch", "--no-tags", "--no-write-fetch-head", "origin", "+refs/heads/main:refs/remotes/origin/main")
         base = output(git(root, "rev-parse", "refs/remotes/origin/main"))
@@ -336,18 +357,29 @@ def execute(args):
               f"{skipped['modified']} existing tracked rules.")
         if not selected:
             return 0
-        latest = max(selected, key=lambda rule: (rule.mtime_ns, rule.path))
-        ident = PurePosixPath(latest.path).stem
-        branch = free_branch(root, ident)
-        title = f"Search: {ident}" + (f" and {len(selected)-1} other rules" if len(selected) > 1 else "")
-        print(f"Branch: {branch}\n" + "\n".join(rule.path for rule in selected))
+        batches = [selected]
+        if args.by_domain:
+            batches = []
+            domains = sorted({item.path.split("/")[2] for item in selected})
+            for domain in domains:
+                group = [item for item in selected if item.path.split("/")[2] == domain]
+                group.sort(key=lambda item: (item.mtime_ns, item.path))
+                for start in range(0, len(group), 10):
+                    batches.append(group[start:start+10])
+        for batch in batches:
+            latest = max(batch, key=lambda rule: (rule.mtime_ns, rule.path))
+            ident = PurePosixPath(latest.path).stem
+            branch = free_branch(root, ident)
+            title = f"Search: {ident}" + (f" and {len(batch)-1} other rules" if len(batch) > 1 else "")
+            print(f"Branch: {branch}\n" + "\n".join(rule.path for rule in batch))
+            if args.dry_run:
+                continue
+            commit, blobs = make_commit(root, directory, base, branch, title, batch)
+            state["pending"] = {"branch": branch, "commit": commit, "title": title, "blobs": blobs}
+            write_state(receipt, state)
+            finish_pending(root, repo, receipt, state)
         if args.dry_run:
             print("Dry run: no commit, push or PR.")
-            return 0
-        commit, blobs = make_commit(root, directory, base, branch, title, selected)
-        state["pending"] = {"branch": branch, "commit": commit, "title": title, "blobs": blobs}
-        write_state(receipt, state)
-        finish_pending(root, repo, receipt, state)
     return 0
 
 
@@ -356,6 +388,10 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true", help="Preview the next PR without creating it.")
     parser.add_argument("--include-modified", action="store_true",
                         help="Also include edited tracked rules only if remote main has not changed them.")
+    parser.add_argument("--by-domain", action="store_true",
+                        help="Split the snapshot into separate same-domain PRs of at most 10 rules.")
+    parser.add_argument("--remember-pr", action="append", type=int, default=[], metavar="NUMBER",
+                        help="Remember paths from an older PR, including closed ones; repeat as needed.")
     parser.add_argument("--repo", help="Override GitHub OWNER/REPO (default: origin).")
     args = parser.parse_args(argv)
     try:
