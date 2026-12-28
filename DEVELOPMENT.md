@@ -500,3 +500,39 @@ python rules/boundary_collocated_recursive/search.py
   status after the other jobs. Existing files are preserved. No command
   stages, commits or pushes changes. Review the JSON and submit it in a
   rules-only PR. CI still has to generate the interval proofs.
+
+### Submitting rules while searches are running
+
+Run the following from the searching checkout. Install Git and the GitHub CLI
+(`gh`) and authenticate once with `gh auth login`.
+
+```sh
+python tools/submit_found_rules.py --dry-run
+python tools/submit_found_rules.py
+```
+
+The script takes a stable snapshot of all new canonical rule JSONs currently
+on disk, excluding literature, proofs, unfinished writes, unrelated files,
+files already on remote `main` and files already present in an open PR.
+The newest eligible rule by modification time names the branch
+`search/<rule-id>` (a suffix is added if necessary). One rules-only commit and
+PR contain the whole snapshot; newly written rules after the snapshot belong
+to the next run. The normal CI is responsible for validation and proofs.
+
+The commit is built on freshly fetched `origin/main` with a separate temporary
+Git index. There is no checkout, stash, reset, change to your staged files or
+modification of the searching directory. You stay on the same local branch.
+The found rules remain uncommitted on disk so other search processes see them.
+A local receipt under Git's common directory (`atlas-rule-submissions/receipts.json`)
+records submitted paths and PR URLs, and retries an interrupted push/PR
+creation on the same branch. It also remembers matching copies already in open
+PRs or merged onto remote main. The files are deliberately not put in
+`.gitignore`. A path already recorded as submitted is not submitted again,
+even if the PR is closed or the local copy changes. A corrected rule should
+use a new eligible rule filename rather than resubmitting the old snapshot
+accidentally. Only the local submission script is locked, not the searches.
+
+By default, existing tracked rules are excluded. Explicitly use
+`--include-modified` for intentional replacements of existing rules when their
+remote-main version still matches the local HEAD. The script never force-pushes
+or merges. The dry run fetches and inspects PRs but creates no commit or PR.
