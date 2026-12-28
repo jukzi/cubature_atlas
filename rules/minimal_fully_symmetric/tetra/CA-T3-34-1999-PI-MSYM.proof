@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-34-1999-PI-MSYM",
+ "file": "rules/minimal_fully_symmetric/tetra/CA-T3-34-1999-PI-MSYM.json",
+ "domain": "tetra",
+ "degree": 34,
+ "points": 1999,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "cbf5bb6dbf22965e",
+ "stored": {
+  "res_bound": 1.4396386086092487e-14,
+  "res_ok": true,
+  "margin_exact": 1.0138770578649314e-07,
+  "minw_exact": 2.30634394883768e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.0955219636768646e-14,
+  "kratio": 0.6666749730727806,
+  "mode": "sym24",
+  "equations": 540,
+  "unknowns": 545,
+  "dist": 3.1177264463738295e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 5.3,
+ "ok_stored": true,
+ "ok_exist": true
+}
