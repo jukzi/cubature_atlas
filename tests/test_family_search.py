@@ -497,6 +497,46 @@ class SearchTests(unittest.TestCase):
             self.assertEqual(search.main(None, ["--domain", "ball", "--max-degree", "3"]), 1)
         self.assertEqual(visited, [(n, f) for n in (1, 3) for f in ("equal_weights", "minimal_fully_symmetric")])
 
+    def test_relocated_search_ignores_stale_flat_folders(self):
+        from rule_paths import domain_rule_files, family_directories, domain_directory
+        fixtures = []
+        for fid in (search.PI, "theoretical_weights", "minimal_fully_symmetric"):
+            folder = self.family(fid)
+            target = self.root / search.ATLAS_FOLDERS[fid]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            folder.rename(target)
+            stale = self.root / fid / "ball"
+            stale.mkdir(parents=True)
+            # Old local jobs can have left rule files without metadata.
+            # Retain those exact bytes, without reading them as the new family.
+            source, = search.family_directory(search.RULES, fid).glob("ball/CA-B3-01-*.json")
+            old = stale / source.name
+            old.write_bytes(source.read_bytes())
+            fixtures.append((fid, target, old, old.read_bytes()))
+        # Also cover a stale directory containing obsolete metadata.
+        first, folder, _, _ = fixtures[0]
+        shutil.copyfile(folder/"family.json", self.root/first/"family.json")
+        with patch.object(search, "RULES", self.root), patch.object(search.family_checks, "RULES", self.root):
+            self.assertEqual(dict(family_directories(self.root)), {fid:target for fid,target,_,_ in fixtures})
+            self.assertEqual(domain_rule_files(self.root, "ball"), [])
+            for fid, target, _, _ in fixtures:
+                self.assertEqual(search.family_directory(self.root, fid), target)
+                self.assertEqual(domain_directory(self.root, fid, "ball"), target/"ball")
+            # Exercise the actual global degree-one search, including the
+            # family checker and publication to the physical new paths.
+            self.assertEqual(search.main(None, ["--domain", "ball", "--degree", "1",
+                                               "--tries", "1", "--seed", "42"]), 0)
+            for fid, target, old, data in fixtures:
+                rows = search.catalog(target, "ball")
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0].path.parent, target/"ball")
+                self.assertEqual(search.load_rule(rows[0].path)["family"], fid)
+                self.assertEqual(old.read_bytes(), data)
+                self.assertNotIn(old, domain_rule_files(self.root, "ball"))
+            # Existing canonical rules are now discovered; no duplicate search.
+            with patch.object(search.Search, "solve", side_effect=AssertionError):
+                self.assertEqual(search.main(None, ["--domain", "ball", "--degree", "1"]), 0)
+
     def test_atlas_search_entrypoint(self):
         script = search.RULES / "atlas" / "search.py"
         self.assertTrue(script.is_file())

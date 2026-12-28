@@ -68,6 +68,35 @@ class IntervalLayout(unittest.TestCase):
         with self.assertRaises(ValueError):
             path_identity("rules/literature/3d/womersley_2018/sphere/CA-S2-03-6-PI-WO.json")
 
+    def test_relocated_literature_and_split_interval_ignore_old_folders(self):
+        import tempfile
+        from rule_paths import domain_rule_files
+        with tempfile.TemporaryDirectory() as tmp:
+            rules = Path(tmp)/"rules"
+            own = rules/"atlas/asym/equal_weights"
+            interval = rules/"literature/1d/equal_weights_1874/interval"
+            home = rules/"literature/2d/diallo_worku_2026"
+            solid = rules/"literature/3d/diallo_worku_2026/prism"
+            old_own = rules/"equal_weights/interval"
+            old_lit = rules/"diallo_worku_2026/prism"
+            for folder in (own, interval, home, solid, old_own, old_lit):
+                folder.mkdir(parents=True, exist_ok=True)
+            for folder in (own, home, old_own.parent, old_lit.parent):
+                (folder/"family.json").write_text("{}")
+            eq = "CA-C1-03-2-PI-EQW.json"
+            dw = "CA-W3-05-16-PI-DW.json"
+            for folder, name in ((interval,eq),(old_own,eq),(solid,dw),(old_lit,dw)):
+                (folder/name).write_text("{}")
+            self.assertEqual(dict(family_directories(rules)), {
+                "equal_weights": own, "diallo_worku_2026": home})
+            self.assertEqual(family_directory(rules, "diallo_worku_2026"), home)
+            self.assertEqual(domain_directory(rules, "diallo_worku_2026", "prism"), solid)
+            self.assertEqual(domain_directory(rules, "equal_weights", "interval"), interval)
+            self.assertEqual(domain_rule_files(rules, "interval"), [interval/eq])
+            self.assertEqual(domain_rule_files(rules, "prism"), [solid/dw])
+            self.assertTrue((old_own/eq).is_file())
+            self.assertTrue((old_lit/dw).is_file())
+
     def test_mixed_family_and_links(self):
         rules = ROOT/"rules"
         self.assertEqual(family_directory(rules, "gauss_legendre"), rules/"literature"/"1d"/"gauss_legendre_1814")

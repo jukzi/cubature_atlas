@@ -91,15 +91,21 @@ def literature_slug(family):
 def family_directory(rules, family):
     rules = Path(rules)
     root = rules / family
-    if root.is_dir():
-        return root
     if family in ATLAS_FOLDERS:
-        return rules / ATLAS_FOLDERS[family]
+        canonical = rules / ATLAS_FOLDERS[family]
+        # A local search may have recreated the old flat directory after a
+        # git pull. It must not shadow the relocated family or its rules.
+        if (canonical / "family.json").is_file() or not root.is_dir():
+            return canonical
+        # Historical checkouts and isolated fixtures still use flat storage.
+        return root
     slug = literature_slug(family)
     for dim in DIMENSIONS:
         path = rules / "literature" / dim / slug
         if (path / "family.json").is_file():
             return path
+    if root.is_dir():
+        return root
     if family in LITERATURE_HOMES:
         return rules / "literature" / LITERATURE_HOMES[family] / slug
     if family in INTERVAL_FOLDERS:
@@ -113,11 +119,15 @@ def domain_directory(rules, family, domain):
     dim = INTRINSIC_DIMENSION.get(domain)
     folder = family_directory(rules, family)
     if dim:
+        # Atlas multidimensional destinations belong only to their selected
+        # metadata directory, even when an old flat family still exists.
+        if family in ATLAS_FOLDERS and domain != "interval":
+            return folder / domain
         nested = rules / "literature" / dim / literature_slug(family) / domain
         if nested.is_dir():
             return nested
         # Older checkouts and isolated fixtures may have the original layout.
-        if (rules / family).is_dir() and (domain != "interval" or old.is_dir()):
+        if folder == rules / family and folder.is_dir() and (domain != "interval" or old.is_dir()):
             return old
         if ((domain == "interval" and family in INTERVAL_FOLDERS)
                 or (dim != "1d" and (family in LITERATURE_HOMES or folder.parent.name in DIMENSIONS))):
@@ -126,17 +136,18 @@ def domain_directory(rules, family, domain):
 
 
 def family_directories(rules):
-    """Yield (logical family ID, unique metadata directory)."""
+    """Yield (logical family ID, unique metadata directory).
+
+    A relocated family takes precedence over obsolete flat local folders.
+    No obsolete files are modified or removed.
+    """
     rules = Path(rules)
     dirs = {p.name: p for p in rules.iterdir()
             if p.is_dir() and (p.name not in ("literature", "atlas") or (p / "family.json").is_file())}
     for family, rel in ATLAS_FOLDERS.items():
         path = rules / rel
-        if not (path / "family.json").is_file():
-            continue
-        if family in dirs:
-            raise ValueError(f"duplicate metadata directory for {family}")
-        dirs[family] = path
+        if (path / "family.json").is_file():
+            dirs[family] = path
     for dim in DIMENSIONS:
         root = rules / "literature" / dim
         if not root.is_dir():
@@ -145,7 +156,7 @@ def family_directories(rules):
             if not (path / "family.json").is_file():
                 continue
             family = INTERVAL_IDS.get(path.name, path.name)
-            if family in dirs:
+            if family in dirs and dirs[family] != rules / family:
                 raise ValueError(f"duplicate metadata directory for {family}")
             dirs[family] = path
     return sorted(dirs.items())
@@ -178,7 +189,23 @@ def domain_rule_files(rules, domain, pattern="CA-*.json"):
     paths.extend(rules.glob(f"literature/*d/*/{domain}/{pattern}"))
     paths.extend(rules.glob(f"atlas/*/{domain}/{pattern}"))
     paths.extend(rules.glob(f"atlas/*/*/{domain}/{pattern}"))
-    return sorted(set(paths))
+    # Do not let stale local rule files become canonical warm starts or
+    # point-count bounds. Historical flat layouts remain readable when they
+    # really are the selected layout.
+    selected = []
+    directories = {}
+    for path in set(paths):
+        try:
+            family, actual_domain, _ = path_identity("rules/" + path.relative_to(rules).as_posix())
+        except ValueError:
+            continue
+        if actual_domain != domain:
+            continue
+        if family not in directories:
+            directories[family] = domain_directory(rules, family, domain)
+        if path.parent == directories[family]:
+            selected.append(path)
+    return sorted(selected)
 
 
 def rule_files(rules, suffix=".json"):
