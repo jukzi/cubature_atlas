@@ -1347,9 +1347,9 @@ def _eliminate_batches(domain, degree, fixed_orbits, prob, theta):
     return prob, theta
 
 
-def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=8):
+def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=8, single_attempt=False):
     """Warm-start node removal: drop one interior orbit, re-solve, repeat while it converges."""
-    if FAST_ELIMINATE:
+    if FAST_ELIMINATE and not single_attempt:
         prob, theta = _eliminate_batches(domain, degree, fixed_orbits, prob, theta)
     while prob.n_free > 1:
         wts = theta[:prob.n_orbits] ** 2
@@ -1369,7 +1369,7 @@ def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=
                 if j != i:
                     parts.append(theta[sl])
             theta0 = new.nnls_init_weights(np.concatenate(parts))
-            th, res = _lm_solve(new, theta0)
+            th, res = _lm_solve(new, theta0, max_iter=40 if single_attempt else 250)
             if res > 1e-12:
                 continue
             nodes, weights = new.expand_rule(th)
@@ -1377,7 +1377,7 @@ def _eliminate_orbits(domain, degree, fixed_orbits, prob, theta, max_candidates=
             if ok:
                 prob, theta, done = new, th, True
                 break
-        if not done:
+        if single_attempt or not done:
             break
     nodes, weights = prob.expand_rule(theta)
     ok, mono = _validate_candidate(domain, degree, nodes, weights, prob.total_nodes)
@@ -1849,7 +1849,7 @@ def _tetra_lattice_problem(degree, fixed_orbits, ratio):
 
 
 def _solve_tetra_lattice(degree, fixed_orbits):
-    """One lattice start, variable projection with the weight floor, LM polish; the solution is not reduced."""
+    """One lattice start, variable projection with the weight floor, LM polish; optionally try dropping the lightest interior orbit."""
     prob, theta0 = _tetra_lattice_problem(degree, fixed_orbits, TETRA_LATTICE)
     theta, res = _vp_solve(prob, theta0, max_iter=500, w_floor=WEIGHT_FLOOR)
     theta, res = _lm_solve(prob, theta, max_iter=800)
@@ -1858,6 +1858,10 @@ def _solve_tetra_lattice(degree, fixed_orbits):
     nodes, weights = prob.expand_rule(theta)
     if float(np.min(weights)) <= 0.0 or min_pair_distance(nodes) < MIN_PAIR_DIST or abs(boundary_margin("tetra", nodes)) > 1e-12:
         return None
+    if ELIMINATE:
+        # Keep the large lattice refit bounded so a good start survives the CLI timeout.
+        return _eliminate_orbits("tetra", degree, fixed_orbits, prob, theta,
+                                 max_candidates=1, single_attempt=True)
     return {"nodes": nodes, "weights": weights, "free_kinds": prob.free_kinds}
 
 

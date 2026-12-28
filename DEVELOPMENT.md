@@ -376,6 +376,13 @@ point sets, or replace existing literature entries in other families.
 
 ## Searching for missing rules
 
+Interval rules are excluded from both search entry points. Interval-only
+families report that there is nothing to search. Existing files are retained.
+
+Run `rules/search.py` to interleave all non-literature families by degree.
+Only compatible domains and degrees are scheduled. A failed search leaves
+the remaining jobs in the queue and gives the command a nonzero exit status.
+
 Every non-literature family has a `search.py`. Run it from a checkout
 with Python, NumPy, SciPy and mpmath. The Gauss, Lobatto and Clenshaw–Curtis
 generators also use python-flint. Numba is optional for large moment and
@@ -384,6 +391,8 @@ in `rules/polyquad_wv/README.md` and set `POLYQUAD_WV_BINARY` or put
 `polyquad` on PATH. The solver uses the upstream implementation.
 
 ```sh
+python rules/search.py --dry-run
+python rules/search.py --domain tetra --max-degree 11
 python rules/equal_weights/search.py --dry-run
 python rules/minimal_fully_symmetric/search.py --domain triangle --max-degree 21
 python rules/theoretical_weights/search.py --degree 13
@@ -407,7 +416,7 @@ python rules/boundary_collocated_recursive/search.py
   priority and one BLAS thread as described in AGENTS.md.
 - The initial count scales the median of nearby family counts by the
   dimension of the moment space for this domain. On the sphere that
-  dimension is (n+1)². Equal interval weights use quadratic growth.
+  dimension is (n+1)².
   Only files in the selected family supply starting nodes and count
   estimates. Empty series use a parameter count. To seed a search, add
   a valid rule to that family. Symmetric sphere reduction needs a sphere

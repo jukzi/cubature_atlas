@@ -27,7 +27,7 @@ sys.path.append(str(CODE))
 PI = "minimal_pointcount_for_degree_n_PI"
 BASIC = ("triangle", "square", "tetra", "cube")
 SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
-ALL = SOLIDS + ("disk", "interval")
+ALL = SOLIDS + ("disk",)
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
 SYMMETRIC = ("fully_symmetric", "minimal_fully_symmetric")
 FIXED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes")
@@ -35,8 +35,8 @@ DOMAINS = {
     **{f: BASIC for f in BOUNDARY},
     **{f: SOLIDS for f in SYMMETRIC},
     "minimal_fully_symmetric": SOLIDS + ("disk",),
-    **{f: ("interval",) for f in FIXED},
-    "gauss_legendre": ("interval", "square", "triangle"),
+    **{f: () for f in FIXED},
+    "gauss_legendre": ("square", "triangle"),
     "polyquad_wv": BASIC + ("pyramid",),
     "equal_weights": ALL,
     "theoretical_weights": ALL,
@@ -89,8 +89,6 @@ def estimate(family, dom, n, rows):
         return (n+3)//2
     if family in FIXED:
         return max(n, 2)
-    if family == PI and dom == "interval":
-        return n//2+1
     lower = size(dom, n//2)
     if family == "equal_weights" and dom in ("prism", "pyramid") and n >= 9:
         # Equal weights near corners can require much faster growth than
@@ -107,9 +105,8 @@ def estimate(family, dom, n, rows):
                 return max(lower, round(counts[b]*(n/b)**power))
     if rows:
         near = sorted(rows, key=lambda r: (abs(r.degree-n)+(r.degree-n)%2, r.count))[:5]
-        power = 2 if dom == "interval" and family == "equal_weights" else 1
-        ratios = [r.count/size(dom, r.degree)**power for r in near]
-        return max(lower, round(statistics.median(ratios)*size(dom, n)**power))
+        ratios = [r.count/size(dom, r.degree) for r in near]
+        return max(lower, round(statistics.median(ratios)*size(dom, n)))
     dof = atlas.DIM[dom] - int(dom == "sphere")
     if family not in ("equal_weights", "theoretical_weights"):
         dof += 1
@@ -162,6 +159,8 @@ def count_order(start, lower, upper, tries):
 
 class Search:
     def __init__(self, folder, domain, degree, options, scratch):
+        if domain == "interval":
+            raise ValueError("Interval rules are excluded from search.")
         self.folder = folder
         self.family = folder.name
         self.dom = domain
@@ -242,7 +241,9 @@ class Search:
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
             )
-            if result.returncode and not success:
+            if script == "sbp_collocated.py" and "RuntimeError: no tetra rule found" in result.stderr:
+                print("Tetrahedral fit did not converge.", file=sys.stderr)
+            elif result.returncode and not success:
                 print((result.stderr or result.stdout)[-400:], file=sys.stderr)
         except subprocess.TimeoutExpired:
             print(f"{script} timed out", file=sys.stderr)
@@ -280,18 +281,7 @@ class Search:
 
     def formula(self):
         """The next smaller permitted grid has insufficient exact degree."""
-        if self.family == "newton_cotes":
-            from newton_cotes import records
-            rule = next(records([max(1, self.n-1)]))
-            rule["reproduce"] = dict(script="rules/newton_cotes/search.py", seed=None,
-                                     command=f"python rules/newton_cotes/search.py --degree {self.n}")
-            path = self.tmp/(rule["id"]+".json")
-            write_rule(path, rule)
-            self.consider(path)
-        elif self.family == "gauss_legendre":
-            self.run("gauss_rules.py", "--domain", self.dom, "--orders", (self.n+1)//2)
-        else:
-            self.run("lobatto_clenshaw_curtis.py", "--family", self.family, "--nodes", self.start)
+        self.run("gauss_rules.py", "--domain", self.dom, "--orders", (self.n+1)//2)
         print(f"Smaller admissible grids cannot reach degree {self.n}.")
 
     def fit(self, count, starts=(), *, warm_only=False):
@@ -389,10 +379,6 @@ class Search:
                 print(f"Ball pair fit lost numerical rank: {error}", file=sys.stderr)
             if self.best:
                 return
-        if d == "interval" and self.family == PI:
-            x, w = np.polynomial.legendre.leggauss(self.start)
-            self.fitted(x[:,None], w, "Gauss-Legendre, minimal by the polynomial dimension bound.")
-            return
         dense = size(d, n)**2 + size(d, n)*self.start*(atlas.DIM[d]+1)
         # Keep dense normal equations within a modest workspace per search.
         small = dense <= 5_000_000 and n <= 24
@@ -484,9 +470,6 @@ class Search:
                 self.run("equal_weights_triangle_sym.py", "--degree", n, "--m", ceil(count**0.5), "--reduce")
             elif d in ("disk", "sphere"):
                 self.run(d+"_equal_search.py", n, count, retag=self.family == "theoretical_weights")
-            elif d == "interval":
-                self.run("equal_weights_search.py", d, "--degree", n, "--points", count,
-                         "--seed", self.args.seed, "--tries", self.args.tries)
             else:
                 self.run("gap_search.py", d, n, "EQW", count, "--seed", self.args.seed,
                          retag=self.family == "theoretical_weights")
@@ -570,8 +553,20 @@ class Search:
             self.formula()
         elif self.family in BOUNDARY:
             mode = "recursive" if self.family == BOUNDARY[1] else "base"
-            self.run("sbp_collocated.py", self.dom, "--degree", self.n, "--family", mode,
-                     "--seed", self.args.seed, "--starts", self.args.tries, "--start-points", self.start, "--eliminate")
+            common = (self.dom, "--degree", self.n, "--family", mode, "--seed", self.args.seed,
+                      "--starts", self.args.tries, "--start-points", self.start, "--eliminate")
+            if self.dom == "tetra" and self.n >= 13:
+                # The fixed face uses degree 2*ceil(n/2). Reuse it before
+                # fitting the interior on a tetrahedrally symmetric BCC grid.
+                for step in range(self.args.tries):
+                    ratio = round(1.4 + 0.2*step, 2)
+                    print(f"Trying tetrahedral lattice ratio {ratio}", flush=True)
+                    self.run("sbp_collocated.py", *common, "--tetra-lattice", ratio,
+                             "--weight-floor", 0.01)
+                    if self.best:
+                        break
+            else:
+                self.run("sbp_collocated.py", *common)
         elif self.family in SYMMETRIC:
             self.symmetric()
         elif self.family == "equal_weights" and self.dom in ("prism", "pyramid") and self.n >= 9:
@@ -619,7 +614,7 @@ def positive(value):
 def main(folder, argv=None):
     """Visit all selected domains in increasing degree order."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--domain", "--gebiet", choices=DOMAINS[folder.name],
+    parser.add_argument("--domain", "--gebiet", choices=ALL if folder is None else DOMAINS[folder.name],
                         type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)
@@ -634,18 +629,42 @@ def main(folder, argv=None):
     options = parser.parse_args(argv)
     if not 0 <= options.seed < 2**32:
         parser.error("seed must be in [0, 2**32)")
-    if options.degree and options.degree%2 == 0 and folder.name in FIXED:
-        parser.error("these canonical grids have odd exact degree")
-    domains = [options.domain] if options.domain else DOMAINS[folder.name]
-    jobs = sorted((n, d) for d in domains for n in gaps(catalog(folder, d), options.degree, options.max_degree))
+    even = options.degree is not None and options.degree % 2 == 0
+    if folder is None:
+        folders = [meta.parent for meta in RULES.glob("*/family.json")
+                   if json.loads(meta.read_text(encoding="utf-8"))["role"] != "literature"]
+    else:
+        if not DOMAINS[folder.name]:
+            print("This family only covers intervals. Interval rules are excluded from search.")
+            return 0
+        if even and folder.name in FIXED:
+            parser.error("these canonical grids have odd exact degree")
+        folders = [folder]
+
+    # Snapshot all series before publishing anything, then fill lower degrees first.
+    jobs = []
+    for family in folders:
+        if even and family.name in FIXED:
+            continue
+        for domain in DOMAINS[family.name]:
+            if options.domain and options.domain != domain:
+                continue
+            rows = catalog(family, domain)
+            for degree in gaps(rows, options.degree, options.max_degree):
+                jobs.append((degree, domain, family))
     if not jobs:
         print("No missing degrees in the selection.")
         return 0
-    if folder.name == "polyquad_wv" and not options.dry_run:
-        if not shutil.which(os.environ.get("POLYQUAD_WV_BINARY", "polyquad")):
-            parser.error("Set POLYQUAD_WV_BINARY as described in rules/polyquad_wv/README.md")
     failed = 0
-    for degree, domain in jobs:
+    if not options.dry_run and any(f.name == "polyquad_wv" for _, _, f in jobs):
+        if not shutil.which(os.environ.get("POLYQUAD_WV_BINARY", "polyquad")):
+            message = "Set POLYQUAD_WV_BINARY as described in rules/polyquad_wv/README.md"
+            if folder is not None:
+                parser.error(message)
+            print(f"Skipping polyquad_wv. {message}", file=sys.stderr)
+            jobs = [job for job in jobs if job[2].name != "polyquad_wv"]
+            failed += 1
+    for degree, domain, folder in sorted(jobs):
         try:
             with tempfile.TemporaryDirectory(prefix="atlas-search-") as directory:
                 job = Search(folder, domain, degree, options, Path(directory))
@@ -658,7 +677,7 @@ def main(folder, argv=None):
                     failed += 1
                 else:
                     print(publish(folder, domain, degree, path), flush=True)
-        except (ValueError, ArithmeticError, OSError, np.linalg.LinAlgError) as error:
-            print(f"{domain} {degree}: {error}", file=sys.stderr)
+        except (ValueError, ArithmeticError, OSError, ImportError, RuntimeError, np.linalg.LinAlgError) as error:
+            print(f"{folder.name}/{domain} {degree}: {error}", file=sys.stderr)
             failed += 1
     return int(failed != 0)

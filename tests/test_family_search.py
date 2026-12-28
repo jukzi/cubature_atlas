@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -160,8 +161,8 @@ class SearchTests(unittest.TestCase):
     def test_rejection_does_not_publish(self):
         folder = self.family(search.PI)
         with patch.object(search.family_checks, "check_file", side_effect=ValueError("rejected")):
-            self.assertEqual(search.main(folder, ["--domain", "interval", "--degree", "3"]), 1)
-        self.assertFalse((folder/"interval").exists())
+            self.assertEqual(search.main(folder, ["--domain", "triangle", "--degree", "1"]), 1)
+        self.assertFalse((folder/"triangle").exists())
 
     def test_degree_only_visits_all_supported_domains(self):
         folder = self.family("equal_weights")
@@ -172,11 +173,48 @@ class SearchTests(unittest.TestCase):
             search.main(folder, ["--grad", "3"])
         self.assertCountEqual(visited, search.ALL)
 
-    def test_decimal_grid_and_bounded_sweep(self):
-        folder = self.family("newton_cotes")
-        self.assertEqual(search.main(folder, ["--max-degree", "5"]), 0)
-        degrees = [r.degree for r in search.catalog(folder, "interval")]
-        self.assertEqual(degrees, [1, 3, 5])
+    def test_no_interval_jobs_or_explicit_interval_override(self):
+        for domains in search.DOMAINS.values():
+            self.assertNotIn("interval", domains)
+        for folder in (None, self.family(search.PI)):
+            with self.assertRaises(SystemExit) as error:
+                search.main(folder, ["--gebiet", "interval"])
+            self.assertEqual(error.exception.code, 2)
+        with patch.object(search, "Search", side_effect=AssertionError):
+            self.assertEqual(search.main(self.family("newton_cotes"), []), 0)
+
+    def test_global_order_and_failure_isolation(self):
+        self.family("equal_weights")
+        self.family("fully_symmetric")
+        self.family("gauss_legendre")
+        (self.root/"literature").mkdir()
+        (self.root/"literature/family.json").write_text('{"role":"literature"}')
+        visited = []
+
+        def record(job):
+            visited.append((job.n, job.family))
+            raise RuntimeError("solver failed")
+
+        with patch.object(search, "RULES", self.root), patch.object(search.Search, "solve", record):
+            self.assertEqual(search.main(None, ["--domain", "ball", "--max-degree", "3"]), 1)
+        self.assertEqual(visited, [(n, f) for n in (1, 3) for f in ("equal_weights", "fully_symmetric")])
+
+    def test_launch_from_every_search_folder(self):
+        for script in search.RULES.rglob("search.py"):
+            with self.subTest(script=script):
+                result = subprocess.run([sys.executable, "search.py", "--max-degree", "1", "--dry-run"],
+                                        cwd=script.parent, capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("/interval ", result.stdout)
+
+    def test_high_tetra_uses_stored_faces_and_retries(self):
+        opts = SimpleNamespace(tries=2, seed=42)
+        job = search.Search(self.family("boundary_collocated"), "tetra", 19, opts, self.root)
+        with patch.object(job, "run") as run:
+            job.solve()
+        self.assertEqual([c.args[c.args.index("--tetra-lattice")+1] for c in run.call_args_list],
+                         [1.4, 1.6])
+        self.assertIn("--eliminate", run.call_args.args)
 
     def test_actual_deletion_and_refit(self):
         folder = self.family(search.PI)
