@@ -585,6 +585,27 @@ def check(n, Xq, Wq):
         # Exact antipodal pairs allow a well-conditioned Cartesian orthogonal
         # system even for non-product rules larger than the generic FX limit.
         import ball_cartesian_proof
-        if ball_cartesian_proof.exact_pairs(Xq, Wq) is not None:
-            return ball_cartesian_proof.prove(n, Xq, Wq)
+        pairs = ball_cartesian_proof.exact_pairs(Xq, Wq)
+        if pairs is not None:
+            # Keep the existing central proof route for systems that fit. For
+            # larger exact O_h rules, avoid building the unsupported central
+            # system by using the independent complete invariant proof.
+            import ball_oh_proof
+            central_rows = sum((d + 1) * (d + 2) // 2 for d in range(0, n + 1, 2))
+            central_vars = sum(4 if s == 2 else 1 for _, _, s in pairs)
+            if central_rows * central_vars > ball_cartesian_proof.MAX_SYSTEM:
+                if ball_oh_proof.exact_orbits(Xq, Wq) is not None:
+                    ostored, oexist = ball_oh_proof.prove(n, Xq, Wq)
+                    if oexist.get("proved"):
+                        return ostored, oexist
+            cstored, cexist = ball_cartesian_proof.prove(n, Xq, Wq)
+            if cexist.get("proved"):
+                return cstored, cexist
+            # An independently valid invariant enclosure may succeed even
+            # when the existing central enclosure does not.
+            if central_rows * central_vars <= ball_cartesian_proof.MAX_SYSTEM and ball_oh_proof.exact_orbits(Xq, Wq) is not None:
+                ostored, oexist = ball_oh_proof.prove(n, Xq, Wq)
+                if oexist.get("proved"):
+                    return ostored, oexist
+            return cstored, cexist
     return stored, exist
