@@ -57,41 +57,41 @@ class MinimalSymElimTests(unittest.TestCase):
             self.assertEqual(asym.rule_symmetry_key(unpacked), "full")
 
     def test_reduces_cube_degree_7(self):
-        self._run_case("rules/fully_symmetric/cube/CA-C3-07-35-PI-SYM.json", 34)
+        self._run_case("tests/fixtures/retired_symmetric_starts/CA-C3-07-35-PI-SYM.json", 34)
 
     def test_reduces_triangle_degree_13(self):
-        self._run_case("rules/fully_symmetric/triangle/CA-T2-13-45-PI-SYM.json", 39)
+        self._run_case("tests/fixtures/retired_symmetric_starts/CA-T2-13-45-PI-SYM.json", 39)
 
     def test_reduces_square_degree_15(self):
-        self._run_case("rules/fully_symmetric/square/CA-C2-15-60-PI-SYM.json", 56)
+        self._run_case("tests/fixtures/retired_symmetric_starts/CA-C2-15-60-PI-SYM.json", 56)
 
     def test_reduces_tetra_degree_9(self):
-        self._run_case("rules/fully_symmetric/tetra/CA-T3-09-84-PI-SYM.json", 72)
+        self._run_case("tests/fixtures/retired_symmetric_starts/CA-T3-09-84-PI-SYM.json", 72)
 
     def test_demote_and_center_swap_square_degree_9(self):
         self._run_case(
-            "rules/fully_symmetric/square/CA-C2-09-24-PI-SYM.json",
+            "tests/fixtures/retired_symmetric_starts/CA-C2-09-24-PI-SYM.json",
             20,
             ("--moves", "all", "--order", "yield"),
         )
 
     def test_demote_and_center_swap_tetra_degree_7(self):
         self._run_case(
-            "rules/fully_symmetric/tetra/CA-T3-07-48-PI-SYM.json",
+            "tests/fixtures/retired_symmetric_starts/CA-T3-07-48-PI-SYM.json",
             35,
             ("--moves", "all", "--order", "yield"),
         )
 
     def test_demote_and_center_swap_square_degree_15(self):
         self._run_case(
-            "rules/fully_symmetric/square/CA-C2-15-60-PI-SYM.json",
+            "tests/fixtures/retired_symmetric_starts/CA-C2-15-60-PI-SYM.json",
             48,
             ("--moves", "all", "--order", "yield"),
         )
 
     def test_demote_triangle_degree_11(self):
         self._run_case(
-            "rules/fully_symmetric/triangle/CA-T2-11-33-PI-SYM.json",
+            "tests/fixtures/retired_symmetric_starts/CA-T2-11-33-PI-SYM.json",
             30,
             ("--moves", "all", "--order", "yield"),
         )
@@ -101,7 +101,7 @@ class MinimalSymElimTests(unittest.TestCase):
 
         rng = np.random.default_rng(7)
         gt, sb = mse.build_basis_and_group("square", 9)
-        src = load_rule(ROOT / "rules/fully_symmetric/square/CA-C2-09-24-PI-SYM.json")
+        src = load_rule(ROOT / "tests/fixtures/retired_symmetric_starts/CA-C2-09-24-PI-SYM.json")
         nodes = np.asarray(src["nodes"], dtype=float)
         weights = np.asarray(src["weights"], dtype=float) / 4.0
         orbits = mse.cluster_weighted_orbits(nodes, weights, gt, tol=1e-6)
@@ -119,7 +119,7 @@ class MinimalSymElimTests(unittest.TestCase):
         # Verify CLI --reinsert-outer runs cleanly and emits --reinsert-outer in reproduce.command.
         with tempfile.TemporaryDirectory() as tmp:
             rc = mse.main([
-                str(ROOT / "rules/fully_symmetric/cube/CA-C3-07-35-PI-SYM.json"),
+                str(ROOT / "tests/fixtures/retired_symmetric_starts/CA-C3-07-35-PI-SYM.json"),
                 "--out",
                 tmp,
                 "--moves",

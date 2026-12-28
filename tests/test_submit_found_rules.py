@@ -236,11 +236,23 @@ class SubmitTests(unittest.TestCase):
         self.run_script()
         self.assertEqual(len(self.prs), 2)
 
-    def test_grouped_batches(self):
-        paths = [self.rule(n, n+1) for n in range(3, 14)]
+    def test_retired_fully_symmetric_is_not_resubmitted(self):
         target = self.root / "rules/fully_symmetric/square/CA-C2-03-4-PI-SYM.json"
         target.parent.mkdir(parents=True)
         target.write_text(json.dumps({"id": target.stem, "family": "fully_symmetric",
+                                      "domain": "square", "points": 4,
+                                      "nodes": [[0,0,1]]*4, "origin": "found"}))
+        good = self.rule(5, 7)
+        out, _ = self.run_script()
+        self.assertIn("retired family", out)
+        self.assertEqual(self.prs[-1]["files"], [good])
+        self.assertTrue(target.exists())
+
+    def test_grouped_batches(self):
+        paths = [self.rule(n, n+1) for n in range(3, 14)]
+        target = self.root / "rules/minimal_fully_symmetric/square/CA-C2-03-4-PI-MSYM.json"
+        target.parent.mkdir(parents=True)
+        target.write_text(json.dumps({"id": target.stem, "family": "minimal_fully_symmetric",
                                       "domain": "square", "points": 4,
                                       "nodes": [[0,0,1]]*4, "origin": "found"}))
         self.run_script("--by-domain")

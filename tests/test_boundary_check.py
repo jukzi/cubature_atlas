@@ -36,7 +36,7 @@ class BoundaryCheckTest(unittest.TestCase):
 
     def test_interior_rule_fails(self):
         import glob
-        path = sorted(glob.glob(os.path.join(ROOT, "rules", "fully_symmetric", "square", "*.json")))[3]
+        path = sorted(glob.glob(os.path.join(ROOT, "rules", "minimal_fully_symmetric", "square", "*.json")))[3]
         d = json.load(open(path))
         A = np.array(d["nodes"])
         self.assertFalse(bc.is_boundary_collocated("square", A[:, :-1], A[:, -1], d["degree"], d["symmetry"]))

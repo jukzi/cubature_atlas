@@ -1640,7 +1640,7 @@ def format_replay_command(args, start_path, max_removals_override=0):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("start_rule", help="Path to a starting rule JSON from rules/fully_symmetric/")
+    parser.add_argument("start_rule", help="Path to a fully symmetric PI starting rule JSON")
     parser.add_argument("--degree", type=int, default=None, help="Target degree (default: start rule degree)")
     parser.add_argument("--out", required=True, help="Output directory or .json file path")
     parser.add_argument("--family", default="minimal_fully_symmetric", help="Target rule family ID")

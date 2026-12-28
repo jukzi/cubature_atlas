@@ -170,7 +170,7 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_fully_symmetric_requires_invariance_of_weighted_nodes(self):
         # This positive rule integrates linear functions but lacks full symmetry.
-        for fam_id, tag in (("fully_symmetric", "SYM"), ("minimal_fully_symmetric", "MSYM")):
+        for fam_id, tag in (("minimal_fully_symmetric", "MSYM"),):
             rid = f"CA-C2-01-2-PI-{tag}"
             rule = dict(id=rid, family=fam_id, domain="square", dimension=2,
                         degree=1, points=2, quality="PI", symmetry="mirror", status="proven",

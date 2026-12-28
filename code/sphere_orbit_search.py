@@ -335,7 +335,7 @@ def write_rule(outdir, degree, X, W, command, extension_seed=None):
     from rule_io import dumps_rule
     res = moment_residual("sphere", degree, X, W)
     assert res < 1e-11 and W.min() > 0 and margin("sphere", X) > -1e-12, (res, W.min())
-    rule = dict(id="CA-S2-%02d-%d-PI-SYM" % (degree, len(W)), family="fully_symmetric", domain="sphere", dimension=3, degree=degree,
+    rule = dict(id="CA-S2-%02d-%d-PI-MSYM" % (degree, len(W)), family="minimal_fully_symmetric", domain="sphere", dimension=3, degree=degree,
                 points=len(W), quality="PI", symmetry=rule_symmetry_key(dict(domain="sphere", nodes=X, weights=W)), origin="found",
                 author="Claude (AI-assisted)",
                 method="Orbit elimination on the sphere (surface of the ball) with octahedral symmetry: start from the supplied rule with its orbit parameters, drop the orbit of the smallest total weight (then the next one) while the moment equations of the Oh-invariant polynomials I2^a I3^b (4a + 6b <= n) remain solvable by Levenberg-Marquardt with positive weights.",
@@ -356,7 +356,7 @@ def main():
     ap.add_argument("--orbits", default="", help="comma separated orbit kinds a1,a2,a3,b,c,d")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--from-rule", type=Path, help="rule file to start the orbit elimination from; --orbits is then ignored")
-    ap.add_argument("--rule-dir", type=Path, help="write the rule file CA-S2-<degree>-<N>-PI-SYM.json here")
+    ap.add_argument("--rule-dir", type=Path, help="write the rule file CA-S2-<degree>-<N>-PI-MSYM.json here")
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()
     if a.from_rule:

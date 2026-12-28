@@ -77,7 +77,7 @@ def generate(degree):
             orbit = list(product([r, -r], repeat=2))
         nodes.extend([x, y, z, mass/len(orbit)] for x, y in orbit)
     script = "code/pyramid_symmetric.py"
-    return dict(id=f"CA-P3-{degree:02d}-{len(nodes)}-PI-SYM", family="fully_symmetric",
+    return dict(id=f"CA-P3-{degree:02d}-{len(nodes)}-PI-MSYM", family="minimal_fully_symmetric",
                 domain="pyramid", dimension=3, degree=degree, points=len(nodes),
                 quality="PI", symmetry="full", origin="found", author="OpenAI Codex (AI-assisted)",
                 method=f"C4v orbits {kinds} (c centre line, a axis cross, d diagonals). "

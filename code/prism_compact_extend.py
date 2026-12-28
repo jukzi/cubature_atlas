@@ -248,8 +248,7 @@ def checkpoint(args, source, rows, start_label):
     if n > args.max_target:
         return
     family_tag = {"minimal_pointcount_for_degree_n_PI": "MPC",
-                  "minimal_fully_symmetric": "MSYM",
-                  "fully_symmetric": "SYM"}[args.family]
+                  "minimal_fully_symmetric": "MSYM"}[args.family]
     rid = f"CA-W3-{args.degree:02d}-{n}-PI-{family_tag}"
     # Use a relative repository source path even when invoked in a worker temp directory.
     root = Path(__file__).resolve().parents[1]
@@ -293,7 +292,7 @@ def main(argv=None):
     p.add_argument("--tries", type=int, default=3)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--family", choices=("minimal_pointcount_for_degree_n_PI",
-                   "minimal_fully_symmetric", "fully_symmetric"),
+                   "minimal_fully_symmetric"),
                    default="minimal_pointcount_for_degree_n_PI")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)

@@ -152,7 +152,7 @@ def main():
     parser.add_argument("--tries", type=int, default=12,
                         help="maximum completed fades; up to six orbit trials per fade")
     parser.add_argument("--family", choices=("minimal_pointcount_for_degree_n_PI",
-                                            "minimal_fully_symmetric", "fully_symmetric"),
+                                            "minimal_fully_symmetric"),
                         default="minimal_pointcount_for_degree_n_PI")
     parser.add_argument("--source-label", help="replay path for a driver scratch candidate")
     parser.add_argument("--out", type=Path, required=True)
@@ -182,7 +182,7 @@ def main():
         if n>=best:
             break
         tag = {"minimal_pointcount_for_degree_n_PI": "MPC",
-               "minimal_fully_symmetric": "MSYM", "fully_symmetric": "SYM"}[args.family]
+               "minimal_fully_symmetric": "MSYM"}[args.family]
         rid=f"CA-W3-{args.degree:02d}-{n}-PI-{tag}"
         replay_path = args.source_label or str(args.from_rule)
         cmd=shlex.join(["python","code/prism_compact_fade.py","--from-rule",replay_path,

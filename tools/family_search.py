@@ -32,14 +32,13 @@ BASIC = ("triangle", "square", "tetra", "cube")
 SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
 ALL = SOLIDS + ("disk",)
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
-SYMMETRIC = ("fully_symmetric", "minimal_fully_symmetric")
+SYMMETRIC = ("minimal_fully_symmetric",)
 # Interval formulas remain available as standalone generators; the search
 # dispatcher never visits the interval or calls the retired Polyquad backend.
 FIXED = ("gauss_legendre",)
 DISABLED = ("gauss_lobatto", "clenshaw_curtis", "newton_cotes", "polyquad_wv")
 DOMAINS = {
     **{f: BASIC for f in BOUNDARY},
-    **{f: SOLIDS for f in SYMMETRIC},
     "minimal_fully_symmetric": SOLIDS + ("disk",),
     **{f: () for f in DISABLED},
     "gauss_legendre": ("square", "triangle"),
@@ -1169,7 +1168,7 @@ class Search:
             self.run("moment_ladder.py", d, layers, "--degree", n, "--reciprocal", retag=True)
             if self.timed_out and not source and not self.best:
                 return
-        if not self.best and (source is None or self.family == "fully_symmetric"):
+        if not self.best and source is None:
             for count in count_order(self.start, self.lower, self.upper, self.args.tries):
                 self.generic(count, "full")
                 if self.best or self.timed_out:

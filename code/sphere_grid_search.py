@@ -23,7 +23,7 @@ from prepare_pr_rules import canonical_rule_path,copy_rule_text,is_proven_and_re
 from sphere_starts import STARTS
 from sphere_free_search import angles
 from sphere_harmonic_kernels import real_rows as native_rows,real_rows_fast
-TAGS={'minimal_pointcount_for_degree_n_PI':'MPC','equal_weights':'EQW','theoretical_weights':'TW','minimal_fully_symmetric':'MSYM','fully_symmetric':'SYM'}
+TAGS={'minimal_pointcount_for_degree_n_PI':'MPC','equal_weights':'EQW','theoretical_weights':'TW','minimal_fully_symmetric':'MSYM'}
 MAX_ELEMENTS=5_000_000
 MAX_EXPLICIT_ELEMENTS=16_000_000
 V=4*math.pi
@@ -242,7 +242,7 @@ def main(argv=None):
         from sphere_full_harmonic_search import run
         run(args)
         return
-    if args.family in ('minimal_fully_symmetric','fully_symmetric'):
+    if args.family == 'minimal_fully_symmetric':
         ap.error('full symmetric family requires --mode full')
     fixed=args.family in ('equal_weights','theoretical_weights')
     central=args.mode=='central'

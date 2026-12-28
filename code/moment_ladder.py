@@ -322,7 +322,7 @@ def _attempt(domain, n, m, parity, out, orbits, target, direct=False,
         record['error'] = float(err)
         if err < 1e-11:
             record['degree'] = d
-            rid = f"CA-{DOMAINS[domain]}-{d:02}-{count}-PI-SYM"
+            rid = f"CA-{DOMAINS[domain]}-{d:02}-{count}-PI-MSYM"
             script = 'code/moment_ladder.py'
             options = '' if m is None else f' --m {m} --parity {parity}'
             layout = (f'{n} equally spaced angular layers, normalized squared sines'
@@ -351,7 +351,7 @@ def _attempt(domain, n, m, parity, out, orbits, target, direct=False,
             else:
                 cmd += ' --weight-teleport off'
                 method += ' Weight barrier below 1/8 of the theoretical corner weight, projected at 1/16.'
-            write_rule(out/(rid+'.json'), dict(id=rid, family='fully_symmetric', domain=domain,
+            write_rule(out/(rid+'.json'), dict(id=rid, family='minimal_fully_symmetric', domain=domain,
                 dimension=sb.dimension, degree=d, points=count, quality='PI', origin='found',
                 author='OpenAI Codex (AI-assisted)', status='numerical',
                 method=method,

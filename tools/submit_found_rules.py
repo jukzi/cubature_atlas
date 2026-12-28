@@ -193,6 +193,9 @@ def snapshot(root, path):
         if not isinstance(rule, dict):
             raise ValueError("not a JSON object")
         family, domain, ident = match.groups()
+        if family == "fully_symmetric":
+            print(f"Skipping {path}: retired family; use minimal_fully_symmetric (file retained).")
+            return None
         if (rule.get("id"), rule.get("family"), rule.get("domain")) != (ident, family, domain):
             raise ValueError("rule metadata does not match path")
         if rule.get("origin") == "literature":

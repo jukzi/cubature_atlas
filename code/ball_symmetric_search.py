@@ -530,7 +530,7 @@ def main():
     X, W = got
     n = a.degree
     sym = rule_symmetry_key(dict(domain="ball", nodes=X, weights=W))
-    rule = dict(id="CA-B3-%02d-%d-PI-SYM" % (n, len(W)), family="fully_symmetric", domain="ball", dimension=3, degree=n,
+    rule = dict(id="CA-B3-%02d-%d-PI-MSYM" % (n, len(W)), family="minimal_fully_symmetric", domain="ball", dimension=3, degree=n,
                 points=len(W), quality="PI", origin="found", symmetry=sym,
                 method=("Targeted start with about 1.0 to 2.4 times as many unknowns as invariant moment equations, then orbit removal; " if a.targeted else "Orbit removal from the Lebedev x Gauss-Jacobi product rule of the same or next degree, ") + "octahedral symmetry, Levenberg-Marquardt on the invariant moments (code/ball_symmetric_search.py).",
                 reproduce=dict(script="code/ball_symmetric_search.py", seed=None, command="python code/ball_symmetric_search.py --degree %d%s --out DIR" % (n, " --targeted" if a.targeted else "")),

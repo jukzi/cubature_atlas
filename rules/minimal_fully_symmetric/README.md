@@ -11,15 +11,15 @@
 
 ## Goal
 
-This family stores the smallest eligible positive-interior (`PI`) cubature rules with full domain symmetry (including reflections), whether found by direct numerical search, by removing full-symmetry orbits from `rules/fully_symmetric/` (`SYM`), or taken from the literature with the original author and source retained. These rules still have to preserve polynomial exactness, `PI` quality, and the full symmetry group used by the atlas for the domain.
+This family stores the smallest eligible positive-interior (`PI`) cubature rules with full domain symmetry (including reflections), whether found by direct numerical search, by removing full-symmetry orbits from compatible warm starts, or taken from the literature with the original author and source retained. These rules still have to preserve polynomial exactness, `PI` quality, and the full symmetry group used by the atlas for the domain.
 
-As with `fully_symmetric`, `tools/build_atlas.py` verifies `"full"` symmetry directly from the weighted nodes and rejects `interval/` rules.
+`tools/build_atlas.py` verifies `"full"` symmetry directly from the weighted nodes and rejects `interval/` rules.
 
 On the square pyramid, a full orbit contains one node on the central axis, four on the horizontal coordinate axes or diagonals away from the centre, or eight in general position. All nodes in an orbit have the same height and weight.
 
 ## Origin
 
-Eligible literature rules retain their original author and source. For rules found by the atlas search, one method uses `rules/fully_symmetric/` starting rules (and full-symmetry solves of `code/cubature_generic.py` and `code/moment_ladder.py`) with full-symmetry orbit elimination in `code/minimal_sym_elim.py`:
+Eligible literature rules retain their original author and source. For rules found by the atlas search, one method uses compatible full-symmetry starting rules (and full-symmetry solves of `code/cubature_generic.py` and `code/moment_ladder.py`) with full-symmetry orbit elimination in `code/minimal_sym_elim.py`:
 
 1. Decomposes the starting rule into full-symmetry orbits via `code/cubature_generic.py`.
 2. Ranks removable orbits using the scaled moment-Jacobian nullspace (scaling each weight-square-root column by `0.5 * v_i` so `-1` cancels the orbit weight to first order).
@@ -34,7 +34,7 @@ Each rule found by the atlas stores its replay command and seed in the JSON `rep
 OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py <start_rule.json> --degree <D> --out <DIR> [--order efficiency|linear|size] [--seed 0] [--tries 12] [--batch 16] [--homotopy 6]
 ```
 
-where `<start_rule.json>` is a stored rule from `rules/fully_symmetric/<domain>/`. Pyramid rules come from `code/pyramid_elim.py --group C4v --moves axis` instead; their start rules are from `rules/polyquad_wv/pyramid/` and `rules/diallo_worku_2026/pyramid/`. Some rules in this family are also produced directly by `code/cubature_generic.py` (with `--symmetry full`) or `code/moment_ladder.py`.
+where `<start_rule.json>` is a stored compatible rule, for example `rules/minimal_fully_symmetric/<domain>/`. Pyramid rules come from `code/pyramid_elim.py --group C4v --moves axis` instead; their start rules are from `rules/polyquad_wv/pyramid/` and `rules/diallo_worku_2026/pyramid/`. Some rules in this family are also produced directly by `code/cubature_generic.py` (with `--symmetry full`) or `code/moment_ladder.py`.
 
 ### File Layout and Verification
 
@@ -55,3 +55,5 @@ Gauss–Legendre rule and reduce under the twelve symmetries of the prism
 using `code/prism_full_reduce.py`. For the sphere and ball use the
 48 signed coordinate permutations and `code/low_degree_orbits.py`.
 An unchanged starting rule is retained if no orbit can be reduced.
+
+The retired `fully_symmetric` family (SYM) is no longer searched, published or counted separately. Its historical exact rules, proofs and replay inputs are preserved in [the pre-consolidation revision](https://github.com/jukzi/cubature_atlas/tree/9866147f5494dcb832a2e3290818e6aca39c4ee9/rules/fully_symmetric). Use that revision for old replay commands that name removed SYM files; new commands use MSYM.

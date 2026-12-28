@@ -150,11 +150,11 @@ class SearchTests(unittest.TestCase):
                 self.assertLess(args[args.index("--time-limit")+1], opts.timeout)
                 self.assertIn("--max-attempts", args)
 
-    def test_both_symmetric_families_copy_full_sources_before_search(self):
+    def test_best_symmetric_copies_full_sources_before_search(self):
         from prepare_pr_rules import exact_rule_core
 
         opts = SimpleNamespace(tries=1, seed=42, timeout=20)
-        folder = self.family("fully_symmetric")
+        folder = self.family("minimal_fully_symmetric")
         for domain, degree, count, backend in (("sphere",9,38,"sphere_grid_search.py"),
                                                 ("prism",11,97,"prism_full_reduce.py")):
             with self.subTest(domain=domain,degree=degree):
@@ -165,14 +165,14 @@ class SearchTests(unittest.TestCase):
                 self.assertLessEqual(job.count,count)
                 raw = candidate.read_text(encoding="utf8")
                 data = json.loads(raw)
-                self.assertEqual(data["family"], "fully_symmetric")
+                self.assertEqual(data["family"], "minimal_fully_symmetric")
                 self.assertEqual(data["symmetry"], "full")
                 self.assertEqual(exact_rule_core(raw), exact_rule_core((search.ROOT/data["copied_from"]).read_text(encoding="utf8")))
                 self.assertEqual(run.call_args.args[0], backend)
                 self.assertEqual(run.call_args.args[run.call_args.args.index("--from-rule")+1], candidate)
 
-    def test_fully_symmetric_entrypoint_retains_compatible_incumbent(self):
-        folder = self.family("fully_symmetric")
+    def test_best_symmetric_entrypoint_retains_compatible_incumbent(self):
+        folder = self.family("minimal_fully_symmetric")
         for domain,degree,count in (("sphere",9,38),("prism",11,97)):
             with self.subTest(domain=domain,degree=degree):
                 rc = search.main(folder, ["--domain",domain,"--degree",str(degree),"--tries","1","--timeout","1"])
@@ -210,7 +210,7 @@ class SearchTests(unittest.TestCase):
         search.family_checks.check_file(folder, row.path, check)
 
     def test_sphere_extends_a_lower_degree_in_the_same_family(self):
-        folder = self.family("fully_symmetric")
+        folder = self.family("minimal_fully_symmetric")
         job = search.Search(folder, "sphere", 27, SimpleNamespace(seed=42, tries=1, timeout=30, solver="legacy"), self.root)
         path = folder/"sphere"/"lower.json"
         job.rows = [search.Entry(path, 25, 264, "PI")]
@@ -219,7 +219,7 @@ class SearchTests(unittest.TestCase):
         self.assertIn(path, run.call_args.args)
 
     def test_tetra_timeout_stops_adjacent_retries(self):
-        folder = self.family("fully_symmetric")
+        folder = self.family("minimal_fully_symmetric")
         options = SimpleNamespace(seed=42, tries=4, timeout=1)
         job = search.Search(folder, "tetra", 43, options, self.root)
         expired = search.subprocess.TimeoutExpired("moment_ladder.py", 1)
@@ -229,7 +229,7 @@ class SearchTests(unittest.TestCase):
         self.assertIn("moment_ladder.py", run.call_args.args[0][1])
 
     def test_elimination_can_save_before_hard_timeout(self):
-        folder = self.family("fully_symmetric")
+        folder = self.family("minimal_fully_symmetric")
         options = SimpleNamespace(tries=1, timeout=180)
         job = search.Search(folder, "tetra", 33, options, self.root)
         with patch.object(search.subprocess, "run") as run:
@@ -246,6 +246,11 @@ class SearchTests(unittest.TestCase):
         x, w = ball.expand(result)
         self.assertEqual(len(w), 6)
         self.assertTrue(ball.valid(result, x, w, 3))
+
+    def test_retired_symmetric_family_is_not_searched(self):
+        self.assertNotIn("fully_symmetric", search.DOMAINS)
+        self.assertFalse((search.RULES/"fully_symmetric").exists())
+        self.assertIn("minimal_fully_symmetric", search.DOMAINS)
 
     def test_exactly_nonliterature(self):
         for meta in search.RULES.glob("*/family.json"):
@@ -473,7 +478,7 @@ class SearchTests(unittest.TestCase):
 
     def test_global_order_and_failure_isolation(self):
         self.family("equal_weights")
-        self.family("fully_symmetric")
+        self.family("minimal_fully_symmetric")
         self.family("gauss_legendre")
         (self.root/"literature").mkdir()
         (self.root/"literature/family.json").write_text('{"role":"literature"}')
@@ -485,7 +490,7 @@ class SearchTests(unittest.TestCase):
 
         with patch.object(search, "RULES", self.root), patch.object(search.Search, "solve", record):
             self.assertEqual(search.main(None, ["--domain", "ball", "--max-degree", "3"]), 1)
-        self.assertEqual(visited, [(n, f) for n in (1, 3) for f in ("equal_weights", "fully_symmetric")])
+        self.assertEqual(visited, [(n, f) for n in (1, 3) for f in ("equal_weights", "minimal_fully_symmetric")])
 
     def test_launch_from_every_search_folder(self):
         for script in search.RULES.rglob("search.py"):
@@ -729,7 +734,7 @@ class SearchTests(unittest.TestCase):
                 with self.subTest(quality=quality, domain=domain, degree=degree):
                     self.assertEqual(search.admissible_lower_bound("foo",domain,degree,quality)[0], minimum)
         self.assertEqual(search.admissible_lower_bound("foo","pyramid",1,"PO")[0],2)
-        self.assertEqual(search.admissible_lower_bound("fully_symmetric","sphere",1,"PI")[0],6)
+        self.assertEqual(search.admissible_lower_bound("minimal_fully_symmetric","sphere",1,"PI")[0],6)
         self.assertEqual(search.admissible_lower_bound("foo","square",4,"PO")[0],6)
 
     def test_impossible_caps_skip_without_solver_failure(self):
@@ -775,10 +780,10 @@ class SearchTests(unittest.TestCase):
             self.assertIsNone(job.skip_reason)
 
     def test_sphere_higher_proven_rule_is_dominance_cap(self):
-        folder=self.family("fully_symmetric")
+        folder=self.family("minimal_fully_symmetric")
         target=folder/"sphere"
         target.mkdir()
-        source=search.RULES/"fully_symmetric"/"sphere"/"CA-S2-03-6-PI-SYM.json"
+        source=search.RULES/"minimal_fully_symmetric"/"sphere"/"CA-S2-03-6-PI-MSYM.json"
         shutil.copyfile(source,target/source.name)
         shutil.copyfile(source.with_suffix(".proof"),(target/source.name).with_suffix(".proof"))
         opts=SimpleNamespace(tries=1,seed=42,timeout=30)
@@ -865,10 +870,10 @@ class SearchTests(unittest.TestCase):
                 self.assertEqual(run.call_args.args[0], script)
 
     def test_full_positive_triangle_cubic_bound(self):
-        n, why = search.admissible_lower_bound("fully_symmetric", "triangle", 3, "PI")
+        n, why = search.admissible_lower_bound("minimal_fully_symmetric", "triangle", 3, "PI")
         self.assertEqual(n, 6)
         self.assertIn("S3", why)
-        folder = self.family("fully_symmetric")
+        folder = self.family("minimal_fully_symmetric")
         job = search.Search(folder, "triangle", 3, SimpleNamespace(tries=4,seed=42,timeout=20), self.root)
         with patch.object(job, "run") as run:
             self.assertIsNone(job.solve())
@@ -884,7 +889,7 @@ class SearchTests(unittest.TestCase):
             ("boundary_collocated", "triangle", 4),
             ("equal_weights", "disk", 5),
             ("theoretical_weights", "disk", 5),
-            ("fully_symmetric", "triangle", 4),
+            ("minimal_fully_symmetric", "triangle", 4),
             ("minimal_fully_symmetric", "square", 5),
             (search.PI, "tetra", 3),
             (search.PI[:-2]+"PO", "triangle", 6),

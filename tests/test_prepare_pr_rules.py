@@ -29,7 +29,7 @@ class PreparePrRulesTests(unittest.TestCase):
         self.assertFalse(ppr.should_minimize("po", "square", "NO"))
         self.assertFalse(ppr.should_minimize("own", "triangle", "PI", family="boundary_collocated"))
         self.assertFalse(ppr.should_minimize("own", "square", "PI", family="boundary_collocated"))
-        self.assertTrue(ppr.should_minimize("own", "square", "PI", family="fully_symmetric"))
+        self.assertTrue(ppr.should_minimize("own", "square", "PI", family="minimal_fully_symmetric"))
 
     def test_minimize_timeout_keeps_original_rule(self):
         import subprocess

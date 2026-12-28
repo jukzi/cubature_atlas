@@ -186,8 +186,8 @@ def solve(n, layout, seed):
         raise ValueError("Moment error")
     script = "code/pyramid_orbits.py"
     return dict(
-        id=f"CA-P3-{n:02d}-{len(nodes)}-PI-SYM",
-        family="fully_symmetric",
+        id=f"CA-P3-{n:02d}-{len(nodes)}-PI-MSYM",
+        family="minimal_fully_symmetric",
         domain="pyramid",
         dimension=3,
         degree=n,

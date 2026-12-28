@@ -570,7 +570,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
     if not m:
         errs.append("%s: id '%s' does not match CA-<domain>-<degree 2 digits>-<points>-<quality>-<tag>[-a]" % (where, rid))
         return errs
-    if fam_id in ("fully_symmetric", "minimal_fully_symmetric") and dom == "interval":
+    if fam_id == "minimal_fully_symmetric" and dom == "interval":
         errs.append("%s: use Gauss–Legendre for the interval instead of %s" % (where, fam_tag))
     if r.get("family") != fam_id:
         errs.append("%s: family must be '%s'" % (where, fam_id))
@@ -649,7 +649,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
             if not best_symmetric_rule(r):
                 requirement = "even dihedral symmetry D2 or stronger" if dom == "disk" else "full symmetry"
                 errs.append("%s: %s requires %s, computed %s" % (where, fam_id, requirement, key))
-        elif fam_id in ("fully_symmetric", "boundary_collocated", "boundary_collocated_recursive") and key != "full":
+        elif fam_id in ("boundary_collocated", "boundary_collocated_recursive") and key != "full":
             errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
         if r.get("symmetry") != key:
             errs.append("%s: field symmetry is %s but the nodes and weights have the symmetry %s; run python tools/set_symmetry.py %s"
@@ -1197,6 +1197,9 @@ def render_404(fams):
         for f in fams:
             if f["role"] not in ("pi", "po") and any(r["domain"] == dom for r in f["rules"]):
                 m[f["id"]] = "f:" + f["id"]
+        # Legacy deep links still select Best symmetric without restoring the retired family.
+        if "minimal_fully_symmetric" in m:
+            m["fully_symmetric"] = m["minimal_fully_symmetric"]
         srcs[dom] = m
     src_js = json.dumps(srcs, separators=(",", ":"), sort_keys=True)
     return (
@@ -1206,13 +1209,13 @@ def render_404(fams):
         '(function(){\n'
         'var SRC=%s;\n'
         'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
-        'if(old){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+old[1]+"/"+old[2]+"/"+old[3]+".json");return;}\n'
+        'if(old){var rev=old[1]==="fully_symmetric"?"9866147f5494dcb832a2e3290818e6aca39c4ee9":"main";location.replace("https://github.com/jukzi/cubature_atlas/blob/"+rev+"/rules/"+old[1]+"/"+old[2]+"/"+old[3]+".json");return;}\n'
         'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
         'if(!m)return;\n'
         'var base=m[1]+(m[2]||""),dom=m[3],sc=m[4],n=m[5];\n'
         'var q=["dom="+dom];\n'
         'if(sc){var sm=SRC[dom];if(!sm||!Object.prototype.hasOwnProperty.call(sm,sc))return;q.push("src="+encodeURIComponent(sm[sc]));}\n'
-        'if(n){if(parseInt(n,10)<1)return;q.push("n="+n);}\n'
+        'if(n){if(parseInt(n,10)<1)return;if(sc==="fully_symmetric"&&dom==="ball"&&["2","4","6","8","10"].includes(n))n=String(Number(n)+1);q.push("n="+n);}\n'
         'var extra=location.search?location.search.slice(1):"";\n'
         'location.replace(base+"?"+q.join("&")+(extra?"&"+extra:"")+location.hash);\n'
         '})();\n'

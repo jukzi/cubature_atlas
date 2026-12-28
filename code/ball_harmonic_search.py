@@ -27,7 +27,7 @@ from rule_io import load_rule, write_rule
 
 V=bs.VOLUME
 PERM=np.array(list(itertools.permutations(range(3))))
-TAGS={'fully_symmetric':'SYM','minimal_fully_symmetric':'MSYM','minimal_pointcount_for_degree_n_PI':'MPC'}
+TAGS={'minimal_fully_symmetric':'MSYM','minimal_pointcount_for_degree_n_PI':'MPC'}
 MAX_ELEMENTS=5_000_000
 
 

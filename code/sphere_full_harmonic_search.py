@@ -252,11 +252,11 @@ def fade(n,proj,k,v,j,end):
 
 
 def run(args):
-    if args.family not in ('fully_symmetric','minimal_fully_symmetric'):
+    if args.family != 'minimal_fully_symmetric':
         raise ValueError('full mode intended for full symmetric family')
     n=args.degree;proj=project(n,args.seed);K=len(proj);end=time.monotonic()+args.seconds
     source=load_rule(args.from_rule) if args.from_rule else None
-    best=None;bestN=10**9;method='';tag='MSYM' if args.family=='minimal_fully_symmetric' else 'SYM'
+    best=None;bestN=10**9;method='';tag='MSYM'
     command=['python','code/sphere_grid_search.py','--degree',str(n),'--family',args.family,'--mode','full','--grid',args.grid,'--points',str(args.points),'--seed',str(args.seed),'--tries',str(args.tries),'--seconds',str(args.seconds),'--out','DIR']
     if args.from_rule:command+=['--from-rule',str(args.from_rule)]
     def save(k,v,why):

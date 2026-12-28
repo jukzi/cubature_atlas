@@ -59,6 +59,7 @@ def main():
         method = "Constant density W/N on the same equal-weight design."
         if np.ptp(w) > 1e-14 * w.max():
             raise ValueError("Unequal weights")
+    # Historical SYM inputs remain valid warm starts, but only MSYM is emitted.
     elif rule["family"] in ("fully_symmetric", "minimal_fully_symmetric"):
         family = "minimal_fully_symmetric"
         tag = "MSYM"

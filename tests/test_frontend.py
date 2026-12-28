@@ -1087,6 +1087,7 @@ for(const dim of [2,3]){
         fams = [
             {"id": "xiao_gimbutas_2010", "role": "literature", "rules": [{"domain": "triangle"}]},
             {"id": "minimal_pi", "role": "pi", "rules": [{"domain": "tetra"}]},
+            {"id": "minimal_fully_symmetric", "role": "own", "rules": [{"domain": "ball"}, {"domain": "cube"}]},
         ]
         page = build_atlas.render_404(fams)
         m = re.search(r"<script>([\s\S]*?)</script>", page)
@@ -1102,6 +1103,9 @@ const cases = [
   ["/cubature_atlas/pr-preview/pr-412/de/triangle/xiao_gimbutas_2010/10/", "", "", "/cubature_atlas/pr-preview/pr-412/de/?dom=triangle&src=f%3Axiao_gimbutas_2010&n=10"],
   ["/square/", "", "", "/?dom=square"],
   ["/cubature_atlas/interval/lob/5/", "", "", "/cubature_atlas/?dom=interval&src=lob&n=5"],
+  ["/cubature_atlas/de/cube/fully_symmetric/29/", "?tab=views", "#tbl", "/cubature_atlas/de/?dom=cube&src=f%3Aminimal_fully_symmetric&n=29&tab=views#tbl"],
+  ["/cubature_atlas/ball/fully_symmetric/6/", "", "", "/cubature_atlas/?dom=ball&src=f%3Aminimal_fully_symmetric&n=7"],
+  ["/cubature_atlas/rules/fully_symmetric/cube/CA-C3-29-1243-PI-SYM.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/9866147f5494dcb832a2e3290818e6aca39c4ee9/rules/fully_symmetric/cube/CA-C3-29-1243-PI-SYM.json"],
   ["/cubature_atlas/tetra/invalid_src/8/", "", "", null],
   ["/cubature_atlas/rules/foo/square/", "", "", null],
   ["/cubature_atlas/rules/foo/square/CA-C2-01-1-PI-T.html", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/foo/square/CA-C2-01-1-PI-T.json"],
