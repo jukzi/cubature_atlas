@@ -6,6 +6,7 @@ The private index and persistent submission receipts live under Git's common
 directory, never in the checked-out files.
 """
 import argparse
+import hashlib
 from contextlib import contextmanager
 from dataclasses import dataclass
 import json
@@ -212,12 +213,107 @@ def snapshot(root, path):
         return None
 
 
-def collect(root, state, remote, head, pending_paths, include_modified):
+def rule_key(path):
+    match = RULE.fullmatch(path)
+    if not match:
+        return None
+    family, domain, ident = match.groups()
+    _, _, degree, points, quality, *_ = ident.split("-")
+    return family, domain, int(degree), int(points), quality
+
+
+def full_symmetry(domain, symmetry):
+    if symmetry == "full":
+        return True
+    # The disk Best symmetric convention is D2 or a stronger even D_k.
+    match = re.fullmatch(r"d(\d+)", str(symmetry)) if domain == "disk" else None
+    return bool(match and int(match.group(1)) >= 2 and int(match.group(1)) % 2 == 0)
+
+
+def rule_checksum(raw):
+    # Match tools/rule_io.content_sha without importing repository code: the
+    # script can be run from a stale checkout while inspecting remote main.
+    data = json.loads(raw, parse_float=str, parse_int=str)
+    rows = data["nodes"]
+    if "weights" in data or not rows:
+        raise ValueError("invalid packed rule")
+    dim = int(data.get("dimension", len(rows[0])-1))
+    if any(not isinstance(row, list) or len(row) != dim+1 for row in rows):
+        raise ValueError("invalid packed rule dimension")
+    core = {key: data.get(key) for key in ("domain", "degree", "quality")}
+    core["nodes"] = [row[:-1] for row in rows]
+    core["weights"] = [row[-1] for row in rows]
+    encoded = json.dumps(core, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()[:16]
+
+
+class ProvenCatalog:
+    """Only use matching certified rule files from immutable remote main."""
+
+    def __init__(self, root, base, remote):
+        self.root, self.base = root, base
+        self.rows = []
+        self.checked = {}
+        for path in remote:
+            key = rule_key(path)
+            if key and path[:-5]+".proof" in remote:
+                self.rows.append((key, path))
+        self.rows.sort(key=lambda row: (row[0][3], -row[0][2], row[1]))
+
+    def verified(self, path, key):
+        if path not in self.checked:
+            family, domain, degree, count, quality = key
+            try:
+                raw = git(self.root, "show", f"{self.base}:{path}").stdout
+                rule = json.loads(raw)
+                proof = json.loads(git(self.root, "show", f"{self.base}:{path[:-5]}.proof").stdout)
+                ident = PurePosixPath(path).stem
+                matches = (rule.get("id"), rule.get("family"), rule.get("domain"),
+                           rule.get("degree"), rule.get("points"), rule.get("quality")) == (
+                               ident, family, domain, degree, count, quality)
+                if (matches and rule.get("status") == "proven"
+                        and proof.get("id") == ident and proof.get("quality") == quality
+                        and proof.get("sha") == rule_checksum(raw)
+                        and proof.get("ok_stored") is True and proof.get("ok_exist") is True
+                        and proof.get("exist", {}).get("quality_proved") == quality):
+                    self.checked[path] = rule
+                else:
+                    self.checked[path] = None
+            except (ValueError, KeyError, TypeError):
+                self.checked[path] = None
+        return self.checked[path]
+
+    def dominates(self, path):
+        target = rule_key(path)
+        family, domain, degree, count, quality = target
+        for key, other in self.rows:
+            f, d, n, N, q = key
+            if d != domain or n < degree or N > count:
+                continue
+            strict = N < count or n > degree
+            signed_cap = ((quality in ("PO", "NI") and q == "PI")
+                          or (quality == "NO" and q in ("PI", "PO")))
+            same_family = f == family and q == quality and strict
+            best_pi = family == "minimal_pointcount_for_degree_n_PI" and q == "PI" and strict
+            best_sym = family == "minimal_fully_symmetric" and q == "PI" and strict
+            uniform = (family in ("theoretical_weights", "equal_weights") and d in ("sphere", "ball")
+                       and f in ("theoretical_weights", "equal_weights") and q == "PI" and strict)
+            if not (same_family or best_pi or best_sym or signed_cap or uniform):
+                continue
+            rule = self.verified(other, key)
+            if rule is not None and (same_family or best_pi or signed_cap or uniform
+                                     or (best_sym and full_symmetry(d, rule.get("symmetry")))):
+                return other
+        return None
+
+
+def collect(root, state, remote, head, pending_paths, include_modified, base):
     paths = git_paths(git(root, "ls-files", "-z", "--others", "--exclude-standard", "--", "rules"))
     paths |= git_paths(git(root, "diff", "-z", "--name-only", "--no-renames", "--diff-filter=AM", "HEAD", "--", "rules"))
     selected = []
     observed = {}
-    skipped = {"submitted": 0, "open_pr": 0, "main": 0, "modified": 0}
+    catalog = ProvenCatalog(root, base, remote)
+    skipped = {"submitted": 0, "open_pr": 0, "main": 0, "modified": 0, "dominated": 0}
     for path in sorted(paths):
         if not RULE.fullmatch(path):
             continue
@@ -242,6 +338,12 @@ def collect(root, state, remote, head, pending_paths, include_modified):
             # Hash the captured bytes, not a path that searches could overwrite.
             oid = output(git(root, "hash-object", "--stdin", data=item.content))
             if oid != remote.get(path):
+                better = catalog.dominates(path)
+                if better is not None:
+                    skipped["dominated"] += 1
+                    observed[path] = {"dominated_by": better}
+                    print(f"Skipping {path}: dominated by proven {better}.")
+                    continue
                 selected.append(item)
     return selected, skipped, observed
 
@@ -345,7 +447,7 @@ def execute(args):
         base = output(git(root, "rev-parse", "refs/remotes/origin/main"))
         remote, head = tree_files(root, base), tree_files(root, "HEAD")
         open_paths = open_pr_paths(root, repo)
-        selected, skipped, observed = collect(root, state, remote, head, open_paths, args.include_modified)
+        selected, skipped, observed = collect(root, state, remote, head, open_paths, args.include_modified, base)
         # Also remember local copies that were submitted manually or merged
         # while this checkout was still searching. A later closed PR or a
         # deleted main rule must not resurrect the stale local copy.
@@ -354,7 +456,7 @@ def execute(args):
             write_state(receipt, state)
         print(f"{len(selected)} new rules; skipped {skipped['submitted']} already submitted, "
               f"{skipped['open_pr']} in open PRs, {skipped['main']} already on remote main, "
-              f"{skipped['modified']} existing tracked rules.")
+              f"{skipped['modified']} existing tracked rules, {skipped['dominated']} proven-dominated.")
         if not selected:
             return 0
         batches = [selected]

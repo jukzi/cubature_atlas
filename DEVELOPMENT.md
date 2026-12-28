@@ -514,7 +514,11 @@ python tools/submit_found_rules.py
 The script takes a stable snapshot of all new canonical rule JSONs currently
 on disk, excluding literature, proofs, unfinished writes, unrelated files,
 files already on remote `main`, files already present in an open PR, and
-retired Gauss–Lobatto tensor-product fallbacks (left on disk).
+retired Gauss–Lobatto tensor-product fallbacks (left on disk), and candidates
+strictly dominated by a proven compatible rule on remote main (fewer points
+for at least the degree, or the same count at higher degree). Best PI and
+Best symmetric also compare compatible rules in other families; equal-count
+same-degree own improvements remain eligible.
 The newest eligible rule by modification time names the branch
 `search-<rule-id>` (a suffix is added if necessary). One rules-only commit and
 PR contain the whole snapshot by default; pass `--by-domain` to submit

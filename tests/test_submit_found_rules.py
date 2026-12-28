@@ -250,6 +250,29 @@ class SubmitTests(unittest.TestCase):
         for pr in self.prs:
             self.assertEqual(len({f.split("/")[2] for f in pr["files"]}), 1)
 
+    def test_proven_higher_degree_dominance(self):
+        # Synthetic metadata/proof fixture; theorem concerns the point counts,
+        # not these fake node values. Only genuinely certified main records
+        # can exclude a local candidate.
+        candidate = self.rule(3, 8)
+        winner = self.rule(5, 7)
+        other = self.rule(7, 12)
+        record = json.loads((self.root / winner).read_text())
+        record.update(status="proven", symmetry="full", quality="PI")
+        (self.root / winner).write_text(json.dumps(record))
+        proof_path = (self.root / winner).with_suffix(".proof")
+        proof_path.write_text(json.dumps({"id": record["id"], "quality": "PI",
+                                          "sha": submit.rule_checksum((self.root / winner).read_bytes()),
+                                          "ok_stored": True, "ok_exist": True,
+                                          "exist": {"quality_proved": "PI"}}))
+        git(self.root, "add", winner, proof_path.relative_to(self.root).as_posix())
+        git(self.root, "commit", "-m", "already proven higher degree")
+        git(self.root, "push", "origin", "main")
+        out, _ = self.run_script()
+        self.assertIn("dominated by proven", out)
+        self.assertEqual(self.prs[-1]["files"], [other])
+        self.assertTrue((self.root / candidate).exists())
+
     def test_origin_parsing(self):
         for url in ("https://github.com/test/atlas.git", "git@github.com:test/atlas.git",
                     "ssh://git@github.com/test/atlas.git", "https://github.com/test/atlas"):
