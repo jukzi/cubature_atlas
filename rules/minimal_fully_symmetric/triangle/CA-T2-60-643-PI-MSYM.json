@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T2-60-649-PI-WHZ (649 -> 643 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). taken from the literature (printed numbers read from the data table, weights scaled to the domain volume), moment equations re-checked by the build",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 123, "command": "OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/worku_hicken_zingg_2024/triangle/CA-T2-60-649-PI-WHZ.json --degree 60 --out results --order size --seed 123 --moves all --tries 20 --homotopy 8 --max-steps 220"},
  "residual_reported": 4.440892098500626e-16,
