@@ -19,7 +19,7 @@ class IntervalLayout(unittest.TestCase):
         rules = ROOT / "rules"
         families = dict(family_directories(rules))
         paths = [p for p in rule_files(rules) if p.parent.name == "interval"]
-        self.assertGreaterEqual(len(paths), 616)
+        self.assertGreaterEqual(len(paths), 612)
         self.assertEqual(len(paths), len({p.name for p in paths}))
         self.assertEqual({path_identity(p.relative_to(ROOT))[0] for p in paths},
                          set(INTERVAL_FOLDERS))
@@ -33,6 +33,18 @@ class IntervalLayout(unittest.TestCase):
                 data = json.loads(path.read_text())
                 self.assertEqual(data["family"], path_identity(path.relative_to(ROOT))[0])
                 self.assertTrue(prep.has_matching_proof(path), path)
+
+    def test_removed_even_degree_equal_weight_rules_have_proven_replacements(self):
+        folder = domain_directory(ROOT / "rules", "equal_weights", "interval")
+        candidates = [(path, json.loads(path.read_text())) for path in folder.glob("CA-*.json")]
+        for degree, old_count in [(16, 27), (20, 39), (50, 204), (100, 784)]:
+            with self.subTest(degree=degree):
+                old = folder / f"CA-C1-{degree}-{old_count}-PI-EQW.json"
+                self.assertFalse(old.exists())
+                self.assertFalse(old.with_suffix(".proof").exists())
+                self.assertTrue(any(rule["degree"] >= degree+1 and rule["points"] <= old_count
+                                    and prep.has_matching_proof(path)
+                                    for path, rule in candidates))
 
     def test_mixed_family_and_links(self):
         rules = ROOT/"rules"

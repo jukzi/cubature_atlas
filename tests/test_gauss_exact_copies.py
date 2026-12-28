@@ -136,7 +136,7 @@ class GaussExactCopyTests(unittest.TestCase):
         source_tools = Path(ppr.__file__).parent
         for filename in ("verify_gauss_rules.py", "prepare_pr_rules.py", "gauss_proof.py",
                          "verify_rigorous.py", "pyramid.py", "rule_io.py", "atlas_symmetry.py",
-                         "partition_proof_rules.py"):
+                         "partition_proof_rules.py", "rule_paths.py"):
             shutil.copyfile(source_tools / filename, tools / filename)
 
         def invoke(*args):
