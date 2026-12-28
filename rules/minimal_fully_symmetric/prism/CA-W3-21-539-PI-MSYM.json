@@ -8,7 +8,7 @@
  "family": "minimal_fully_symmetric",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pri/expanded_hp/(degree,nodes)=(21,545).csv",
  "method": "Orthogonal D3h Dubiner/Legendre orbit refit from CA-W3-21-545-PI-DW, actual orbit deletion 545→539. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
