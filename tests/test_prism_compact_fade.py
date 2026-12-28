@@ -72,7 +72,7 @@ class PrismCompactFadeTests(unittest.TestCase):
         from unittest.mock import patch
         import family_search as driver
 
-        source=driver.RULES/"diallo_worku_2026/prism/CA-W3-27-1080-PI-DW.json"
+        source=driver.RULES/"literature/3d/diallo_worku_2026/prism/CA-W3-27-1080-PI-DW.json"
         opts=SimpleNamespace(tries=3, seed=42, timeout=180, solver="auto", starter="auto")
         for family,tag in ((driver.PI,"MPC"),("minimal_fully_symmetric","MSYM")):
             with self.subTest(family=family), tempfile.TemporaryDirectory() as tmp:
