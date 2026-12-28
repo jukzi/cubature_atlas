@@ -41,6 +41,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import numpy as np
+from atlas_kernels import legendre as legendre_tables
 from scipy.linalg import cho_factor
 from scipy.linalg import cho_solve
 from scipy.linalg import solve
@@ -49,35 +50,12 @@ from scipy.linalg import svd
 
 def legendre_values(n, x):
     """Evaluate orthonormal Legendre polynomials P_k(x) on [-1, 1] (residual-only)."""
-    count = x.size
-    P = np.zeros((n + 1, count))
-    P[0] = 1.0
-    if n >= 1:
-        P[1] = x
-    for k in range(2, n + 1):
-        c1 = 2 * k - 1
-        c2 = k - 1
-        P[k] = (c1 * x * P[k - 1] - c2 * P[k - 2]) / k
-    sc = np.sqrt((2 * np.arange(n + 1) + 1) / 2.0)[:, None]
-    return P * sc
+    return legendre_tables(x, n, derivative=False, measure=2)
 
 
 def legendre_eval(n, x):
     """Evaluate orthonormal Legendre polynomials P_k(x) and derivatives on [-1, 1]."""
-    count = x.size
-    P = np.zeros((n + 1, count))
-    dP = np.zeros((n + 1, count))
-    P[0] = 1.0
-    if n >= 1:
-        P[1] = x
-        dP[1] = 1.0
-    for k in range(2, n + 1):
-        c1 = 2 * k - 1
-        c2 = k - 1
-        P[k] = (c1 * x * P[k - 1] - c2 * P[k - 2]) / k
-        dP[k] = (c1 * (P[k - 1] + x * dP[k - 1]) - c2 * dP[k - 2]) / k
-    sc = np.sqrt((2 * np.arange(n + 1) + 1) / 2.0)[:, None]
-    return P * sc, dP * sc
+    return legendre_tables(x, n, measure=2)
 
 
 def legendre_eval2(n, x):

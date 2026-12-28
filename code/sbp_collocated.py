@@ -34,6 +34,7 @@ for _var in (
     os.environ[_var] = "1"
 
 import numpy as np
+from atlas_kernels import compiled, legendre as legendre_tables
 from scipy.optimize import nnls
 from scipy.sparse import csr_matrix
 from scipy.linalg import qr as scipy_qr, solve_triangular
@@ -176,9 +177,32 @@ def boundary_margin(domain, nodes):
     return float(bary.min())
 
 
+def _minimum_distance(nodes):
+    """Compare squared distances and stop accumulating once the best is exceeded."""
+    best = np.inf
+    for i in range(len(nodes)):
+        for j in range(i):
+            distance = 0.0
+            for c in range(nodes.shape[1]):
+                delta = nodes[i, c] - nodes[j, c]
+                distance += delta * delta
+                if distance >= best:
+                    break
+            if distance < best:
+                best = distance
+                if best == 0.0:
+                    return 0.0
+    return math.sqrt(best)
+
+
+_distance_fast = compiled(_minimum_distance)
+
+
 def min_pair_distance(nodes):
     """Minimum Euclidean distance between distinct nodes."""
     n = len(nodes)
+    if n >= 256 and _distance_fast is not None and nodes.dtype == np.float64:
+        return _distance_fast(nodes)
     if n < 2:
         return float("inf")
     best = float("inf")
@@ -220,43 +244,67 @@ def _clean_box_row(row):
 
 def _legendre_table(x, nmax):
     """Compute P_k(x) and P_k'(x) for k = 0..nmax on a 1D array x."""
-    p = [np.ones_like(x)]
-    dp = [np.zeros_like(x)]
-    if nmax >= 1:
-        p.append(x.copy())
-        dp.append(np.ones_like(x))
-    for k in range(1, nmax):
-        p_next = ((2 * k + 1) * x * p[k] - k * p[k - 1]) / (k + 1)
-        dp_next = ((2 * k + 1) * (p[k] + x * dp[k]) - k * dp[k - 1]) / (k + 1)
-        p.append(p_next)
-        dp.append(dp_next)
-    return p, dp
+    return legendre_tables(x, nmax)
 
 
 def _homog_jacobi_with_deriv(alpha, a, s, nmax):
     """Division-free R_m(a, s) = s^m P_m^(alpha, 0)(a / s) and derivatives wrt a, s."""
-    r = [np.ones_like(a)]
-    da = [np.zeros_like(a)]
-    ds = [np.zeros_like(a)]
-    if nmax == 0:
-        return r, da, ds
-    r.append(0.5 * ((alpha + 2.0) * a + alpha * s))
-    da.append(np.full_like(a, 0.5 * (alpha + 2.0)))
-    ds.append(np.full_like(a, 0.5 * alpha))
+    r = np.empty((nmax + 1, len(a)), dtype=a.dtype)
+    da = np.empty_like(r)
+    ds = np.empty_like(r)
+    r[0] = 1.0
+    da[0] = 0.0
+    ds[0] = 0.0
+    if nmax:
+        r[1] = 0.5 * ((alpha + 2.0) * a + alpha * s)
+        da[1] = 0.5 * (alpha + 2.0)
+        ds[1] = 0.5 * alpha
+    if nmax > 1:
+        if _jacobi_fast is not None and a.dtype == s.dtype == np.float64 and a.shape == s.shape:
+            _jacobi_fast(alpha, a, s, r, da, ds, np.arange(len(a)))
+        else:
+            _jacobi_rows(alpha, a, s, r, da, ds, (slice(None),))
+    return r, da, ds
+
+
+def _jacobi_rows(alpha, a, s, r, da, ds, columns):
+    """Advance the polynomial and both partial derivatives in the same pass."""
+    nmax = len(r) - 1
     for m in range(1, nmax):
         c0 = 2.0 * (m + 1) * (m + alpha + 1) * (2 * m + alpha)
         c1 = (2 * m + alpha + 1) * (2 * m + alpha + 2) * (2 * m + alpha)
         c2 = (2 * m + alpha + 1) * (alpha * alpha)
         c3 = 2.0 * (m + alpha) * m * (2 * m + alpha + 2)
-        lin = c1 * a + c2 * s
-        s2 = s * s
-        r_next = (lin * r[m] - c3 * s2 * r[m - 1]) / c0
-        da_next = (c1 * r[m] + lin * da[m] - c3 * s2 * da[m - 1]) / c0
-        ds_next = (c2 * r[m] + lin * ds[m] - 2.0 * c3 * s * r[m - 1] - c3 * s2 * ds[m - 1]) / c0
-        r.append(r_next)
-        da.append(da_next)
-        ds.append(ds_next)
-    return r, da, ds
+        for i in columns:
+            lin = c1 * a[i] + c2 * s[i]
+            factor = c3 * (s[i] * s[i])
+            r[m + 1, i] = (lin * r[m, i] - factor * r[m - 1, i]) / c0
+            da[m + 1, i] = (c1 * r[m, i] + lin * da[m, i] - factor * da[m - 1, i]) / c0
+            ds[m + 1, i] = (c2 * r[m, i] + lin * ds[m, i]
+                            - 2.0 * c3 * s[i] * r[m - 1, i] - factor * ds[m - 1, i]) / c0
+
+
+def _box_rows(p, dp, permutations, offsets, scales, vals, grads):
+    """Sum symmetric products and their gradients without per-permutation scratch arrays."""
+    dim = p.shape[2]
+    for row in range(len(scales)):
+        for term in range(offsets[row], offsets[row + 1]):
+            powers = permutations[term]
+            for i in range(vals.shape[1]):
+                value = 1.0
+                for c in range(dim):
+                    value *= p[powers[c], i, c]
+                vals[row, i] += scales[row] * value
+                for c in range(dim):
+                    partial = dp[powers[c], i, c]
+                    for k in range(dim):
+                        if k != c:
+                            partial *= p[powers[k], i, k]
+                    grads[row, i, c] += scales[row] * partial
+
+
+_jacobi_fast = compiled(_jacobi_rows)
+_box_fast = compiled(_box_rows)
 
 
 class BoxInvariantBasis:
@@ -279,20 +327,25 @@ class BoxInvariantBasis:
             for a in exps:
                 scale *= math.sqrt((2 * a + 1) / 2.0)
             self.norms.append(scale / math.sqrt(len(unique_perms)))
+        self.offsets = np.cumsum([0] + [len(group) for group in self.perms])
+        self.permutations = np.array(list(itertools.chain.from_iterable(self.perms)))
+        self.scales = np.asarray(self.norms)
         self.exact = np.zeros(self.m)
         self.exact[0] = math.sqrt(2.0 ** dim)
 
     def eval_and_grad(self, pts):
         """Return values (M, P) and coordinate gradients (M, P, dim) at points pts (P, dim)."""
-        p_tabs = []
-        dp_tabs = []
-        for c in range(self.dim):
-            pt, dpt = _legendre_table(pts[:, c], self.degree)
-            p_tabs.append(pt)
-            dp_tabs.append(dpt)
+        p, dp = _legendre_table(pts, self.degree)
         npts = len(pts)
         vals = np.zeros((self.m, npts))
         grads = np.zeros((self.m, npts, self.dim))
+        if _box_fast is not None and pts.dtype == np.float64 and npts * self.m >= 256:
+            if pts.shape[1] != self.dim:
+                raise ValueError("Unexpected box dimension")
+            _box_fast(p, dp, self.permutations, self.offsets, self.scales, vals, grads)
+            return vals, grads
+        p_tabs = p.transpose(2, 0, 1)
+        dp_tabs = dp.transpose(2, 0, 1)
         for row, (perm_list, scale) in enumerate(zip(self.perms, self.norms)):
             for perm in perm_list:
                 prod_v = np.ones(npts)
@@ -324,9 +377,6 @@ def _pkd_raw_fast_2d(degree, bary, degree_major=False, values_only=False):
     s1 = l0 + l1
     a2 = 2.0 * l2 - 1.0
     p1, p1_a, p1_s = _homog_jacobi_with_deriv(0.0, a1, s1, n)
-    p1 = np.array(p1)
-    p1_a = np.array(p1_a)
-    p1_s = np.array(p1_s)
     ii = np.arange(n + 1)
     alpha = (2.0 * ii + 1.0)[:, None]
     offs = np.concatenate(([0], np.cumsum(n - ii + 1)[:-1]))
@@ -347,7 +397,8 @@ def _pkd_raw_fast_2d(degree, bary, degree_major=False, values_only=False):
         c = cc[:k, j][:, None]
         pi, pia, pis = p1[:k], p1_a[:k], p1_s[:k]
         if values_only:
-            vals[dstart[j:j + k] + np.arange(k)] = c * pi * r[:k]
+            rows = dstart[j:j + k] + np.arange(k) if degree_major else offs[:k] + j
+            vals[rows] = c * pi * r[:k]
         elif degree_major:
             rows = dstart[j:j + k] + np.arange(k)
             vals[rows] = c * pi * r[:k]
@@ -381,12 +432,36 @@ def _pkd_raw_fast_2d(degree, bary, degree_major=False, values_only=False):
     return vals, grads
 
 
-def _simplex_pkd_raw(dim, degree, bary):
+def _tetra_block(i, j, row, first, second, third, vals, grads, degrees, columns):
+    """Fill all k for one (i,j) without allocating arrays per basis function."""
+    p1, da1, ds1 = first
+    p2, da2, ds2 = second
+    p3, da3, _ = third
+    for k in range(len(p3)):
+        scale = math.sqrt((2 * i + 1) * (2 * i + 2 * j + 2) * (2 * i + 2 * j + 2 * k + 3))
+        degrees[row + k] = i + j + k
+        for t in columns:
+            x = p1[i, t]
+            y = p2[j, t]
+            z = p3[k, t]
+            vals[row + k, t] = scale * x * y * z
+            if grads is not None:
+                shared = x * (-da2[j, t] + ds2[j, t])
+                grads[row + k, t, 0] = scale * ((-da1[i, t] + ds1[i, t]) * y + shared) * z
+                grads[row + k, t, 1] = scale * ((da1[i, t] + ds1[i, t]) * y + shared) * z
+                grads[row + k, t, 2] = scale * (x * (da2[j, t] + ds2[j, t])) * z
+                grads[row + k, t, 3] = scale * (x * y) * (2.0 * da3[k, t])
+
+
+_tetra_fast = compiled(_tetra_block)
+
+
+def _simplex_pkd_raw(dim, degree, bary, values_only=False):
     """Evaluate division-free orthonormal PKD basis (N_basis, P) and barycentric gradients (N_basis, P, dim+1)."""
     npts = len(bary)
     if dim == 2:
         if FAST_BASIS:
-            v, g = _pkd_raw_fast_2d(degree, bary)
+            v, g = _pkd_raw_fast_2d(degree, bary, values_only=values_only)
             return v, g, _raw_degrees_2d(degree)
         l0 = bary[:, 0]
         l1 = bary[:, 1]
@@ -422,32 +497,22 @@ def _simplex_pkd_raw(dim, degree, bary):
     a2 = l2 - s1
     a3 = 2.0 * l3 - 1.0
     s3 = np.ones(npts)
-    p1, p1_a, p1_s = _homog_jacobi_with_deriv(0.0, a1, s1, degree)
-    vals = []
-    grads = []
-    degs = []
+    first = _homog_jacobi_with_deriv(0.0, a1, s1, degree)
+    count = math.comb(degree + 3, 3)
+    vals = np.empty((count, npts))
+    grads = None if values_only else np.empty((count, npts, 4))
+    degs = np.empty(count, dtype=int)
+    use_jit = _tetra_fast is not None and bary.dtype == np.float64 and count * npts >= 512
+    fill = _tetra_fast if use_jit else _tetra_block
+    columns = np.arange(npts) if use_jit else (slice(None),)
+    row = 0
     for i in range(degree + 1):
-        p2, p2_a, p2_s = _homog_jacobi_with_deriv(2 * i + 1.0, a2, s2, degree - i)
+        second = _homog_jacobi_with_deriv(2 * i + 1.0, a2, s2, degree - i)
         for j in range(degree - i + 1):
-            p3, p3_a, _ = _homog_jacobi_with_deriv(2 * i + 2 * j + 2.0, a3, s3, degree - i - j)
-            for k in range(degree - i - j + 1):
-                c = math.sqrt((2 * i + 1) * (2 * i + 2 * j + 2) * (2 * i + 2 * j + 2 * k + 3))
-                v = c * p1[i] * p2[j] * p3[k]
-                dp1_dl0 = -p1_a[i] + p1_s[i]
-                dp1_dl1 = p1_a[i] + p1_s[i]
-                dp2_dl0 = -p2_a[j] + p2_s[j]
-                dp2_dl1 = -p2_a[j] + p2_s[j]
-                dp2_dl2 = p2_a[j] + p2_s[j]
-                dp3_dl3 = 2.0 * p3_a[k]
-                g = np.zeros((npts, 4))
-                g[:, 0] = c * (dp1_dl0 * p2[j] + p1[i] * dp2_dl0) * p3[k]
-                g[:, 1] = c * (dp1_dl1 * p2[j] + p1[i] * dp2_dl1) * p3[k]
-                g[:, 2] = c * (p1[i] * dp2_dl2) * p3[k]
-                g[:, 3] = c * (p1[i] * p2[j]) * dp3_dl3
-                vals.append(v)
-                grads.append(g)
-                degs.append(i + j + k)
-    return np.array(vals), np.array(grads), np.array(degs, dtype=int)
+            third = _homog_jacobi_with_deriv(2 * i + 2 * j + 2.0, a3, s3, degree - i - j)
+            fill(i, j, row, first, second, third, vals, grads, degs, columns)
+            row += degree - i - j + 1
+    return vals, grads, degs
 
 
 def _count_simplex_invariants(dim, degree):
@@ -492,10 +557,10 @@ class SimplexInvariantBasis:
         self.m = prev
         nprobe = max(60, 4 * max(ranks) + 20)
         bary = rng.dirichlet(np.full(dim + 1, 0.7), size=nprobe)
-        vals0, _, degs = _simplex_pkd_raw(dim, degree, bary)
+        vals0, _, degs = _simplex_pkd_raw(dim, degree, bary, values_only=True)
         avg = np.zeros_like(vals0)
         for sg in perms:
-            v_p, _, _ = _simplex_pkd_raw(dim, degree, bary[:, list(sg)])
+            v_p, _, _ = _simplex_pkd_raw(dim, degree, bary[:, list(sg)], values_only=True)
             avg += v_p
         avg /= len(perms)
         # sparse projection: every invariant combines only raw functions of its own degree

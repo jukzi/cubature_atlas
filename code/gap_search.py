@@ -6,6 +6,7 @@ import shlex
 import sys
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.linalg import solve_triangular, cho_factor, cho_solve
 from scipy.spatial.distance import pdist
 
@@ -38,12 +39,7 @@ def _fill_moments(powers, exponents, weights, values, derivative):
                 derivative[row, i, k] = partial*weights[i]
 
 
-try:
-    from numba import njit
-except ImportError:
-    compiled_moments = None
-else:
-    compiled_moments = njit(cache=True)(_fill_moments)
+compiled_moments = compiled(_fill_moments)
 
 
 def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), quality="PI"):

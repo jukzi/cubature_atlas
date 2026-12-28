@@ -6,6 +6,7 @@ proposals, so symmetry and quality must be derived from the numbers.
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import sys
 
@@ -55,6 +56,8 @@ def _legendre_error(x, w, degree):
 
 
 try:
+    if os.environ.get("CUBATURE_NO_NUMBA", "") not in ("", "0"):
+        raise ImportError("Numba disabled")
     from numba import njit
 except ImportError:
     distinct = _distinct

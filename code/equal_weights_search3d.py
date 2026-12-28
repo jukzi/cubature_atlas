@@ -21,6 +21,7 @@ import sys
 import time
 
 import numpy as np
+from atlas_kernels import legendre as legendre_tables
 from scipy.optimize import least_squares
 from scipy.stats import qmc
 
@@ -32,10 +33,7 @@ H = 1e-30
 
 def legendre_all(x, n):
     """Orthonormal (normalised measure) Legendre values sqrt(2a+1) P_a(x), a = 0..n; x may be complex."""
-    p = [np.ones_like(x), x]
-    for a in range(1, n):
-        p.append(((2 * a + 1) * x * p[a] - a * p[a - 1]) / (a + 1))
-    return [math.sqrt(2 * a + 1) * p[a] for a in range(n + 1)]
+    return list(legendre_tables(x, n, derivative=False, measure=1))
 
 
 def cube_exponents(n, even_only):

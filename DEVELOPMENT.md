@@ -328,6 +328,29 @@ functions run when Numba is absent or `NUMBA_DISABLE_JIT=1` is set. No fast
 math is used. Dense moment products and least-squares solves use NumPy's
 BLAS and LAPACK routines.
 
+### Optional Numba acceleration
+
+Install Numba in the Python environment used to launch the solvers.
+
+```sh
+python -m pip install numba
+python -m unittest discover -s tests -p test_numba_kernels.py
+```
+
+The first call compiles each input signature. Later processes reuse the
+on-disk cache. Set `CUBATURE_NO_NUMBA=1` before starting Python to use the
+reference implementations. Compare timings after warming up each signature.
+For small one-off calculations the compilation cost can exceed the saving.
+
+`code/atlas_kernels.py` shares degree-first Legendre tables and derivative
+recurrences across solvers. Other kernels evaluate directional derivatives,
+simplex and box bases, spherical image forces, orbit sums, point distances
+and triangular facet moments. The same tests cover collapsed vertices,
+coordinate planes and complex perturbations. Matrix products and decompositions
+stay in BLAS and LAPACK. Interval enclosures retain their directed rounding.
+Floating-point reductions can differ in the last bits, so iterative solves
+can take different paths. All published candidates still need independent checks.
+
 ### Examples reference integrals
 
 The exact/reference values for Figures D and E are precomputed in

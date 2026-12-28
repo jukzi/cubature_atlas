@@ -20,6 +20,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+from atlas_kernels import legendre as legendre_tables, repulsion
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,15 +87,7 @@ def exact_targets(B, deg):
 
 def leg_eval(t, deg):
     """P_0..P_deg and derivatives at t (array), shapes (deg+1, len)"""
-    P = np.ones((deg + 1,) + t.shape)
-    D = np.zeros_like(P)
-    if deg >= 1:
-        P[1] = t
-        D[1] = 1
-    for n in range(1, deg):
-        P[n + 1] = ((2 * n + 1) * t * P[n] - n * P[n - 1]) / (n + 1)
-        D[n + 1] = D[n - 1] + (2 * n + 1) * P[n]
-    return P, D
+    return legendre_tables(t, deg, stable=True)
 
 
 class System:
@@ -213,10 +206,13 @@ def s3_start(deg, factor, steps=400, seed=1):
         A = np.vstack(imgs)
         # Images already occur in A. Summing the same force again with
         # all four signs would cancel every component.
-        diff = Q[:, None, :] - A[None, :, :]
-        d2 = np.maximum((diff ** 2).sum(-1), 1e-12)
-        np.fill_diagonal(d2, np.inf)
-        grad = np.einsum("ij,ijk->ik", d2 ** (-2.5), diff)
+        if repulsion is not None and P >= 32:
+            grad = repulsion(Q, A)
+        else:
+            diff = Q[:, None, :] - A[None, :, :]
+            d2 = np.maximum((diff ** 2).sum(-1), 1e-12)
+            np.fill_diagonal(d2, np.inf)
+            grad = np.einsum("ij,ijk->ik", d2 ** (-2.5), diff)
         grad -= (grad * Q).sum(1, keepdims=True) * Q
         gn = np.linalg.norm(grad, axis=1, keepdims=True)
         Q = Q + step * grad / (gn.mean() + 1e-30)

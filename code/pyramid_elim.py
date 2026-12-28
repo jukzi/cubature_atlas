@@ -38,6 +38,7 @@ for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
 import numpy as np
+from atlas_kernels import legendre as legendre_tables
 from scipy.linalg import LinAlgError, cho_factor, cho_solve
 from scipy.spatial import cKDTree
 
@@ -82,16 +83,7 @@ class Basis:
         self.rhs[first] = 4.0 / 3.0 * self.norm[first, 0] * (2 if self.swap else 1)
 
     def legendre(self, t):
-        P = np.zeros((self.n + 1, len(t)))
-        D = np.zeros_like(P)
-        P[0] = 1
-        if self.n:
-            P[1] = t
-            D[1] = 1
-        for k in range(1, self.n):
-            P[k + 1] = ((2 * k + 1) * t * P[k] - k * P[k - 1]) / (k + 1)
-            D[k + 1] = D[k - 1] + (2 * k + 1) * P[k]
-        return P, D
+        return legendre_tables(t, self.n, stable=True)
 
     def vertical(self, z):
         """R[m, k] = (1-z)^m P_k^(2m+2,0)(2z-1) and its derivative in z."""

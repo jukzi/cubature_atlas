@@ -17,6 +17,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,25 +99,39 @@ DABC = {
 }
 
 
+def _orbit_terms(abc, permutations, exponents, mult, sums, gradients):
+    """Evaluate every distinct permutation, differentiating powers safely at zero."""
+    powers = np.empty(3)
+    for perm in permutations:
+        for i in range(len(exponents)):
+            for c in range(3):
+                powers[c] = abc[perm[c]] ** (2.0 * exponents[i, c])
+            sums[i] += mult * (powers[0] * powers[1] * powers[2])
+            for c in range(3):
+                e = 2.0 * exponents[i, c]
+                if e > 0.0:
+                    others = powers[(c + 1) % 3] * powers[(c + 2) % 3]
+                    gradients[i, perm[c]] += mult * (e * abc[perm[c]] ** (e - 1.0) * others)
+
+
+_orbit_fast = compiled(_orbit_terms)
+
+
 def orbit_sums(orb_abc, kind, E):
     """For the invariant exponents E (K x 3): sum over the orbit of x^2i y^2j z^2k and its derivative with respect to (a, b, c)."""
-    size = TYPES[kind][2]
-    perms = sorted(set(itertools.permutations(orb_abc)))
-    perms = [q for q in perms]
-    nz = sum(1 for v in orb_abc if v != 0.0)
-    mult = 2 ** nz
-    Q = np.array(perms)                                         # distinct permutations
+    mult = 2 ** sum(v != 0.0 for v in orb_abc)
     K = len(E)
     S = np.zeros(K)
     dS = np.zeros((K, 3))
-    # derivative with respect to the abc entries: the permutation that places entry t at position c
-    perm_idx = sorted(set(itertools.permutations(range(3))), key=lambda t: t)
-    seen = set()
-    for pidx in perm_idx:
-        q = tuple(orb_abc[pidx[c]] for c in range(3))
-        if q in seen:
-            continue
-        seen.add(q)
+    # Repeated coordinates share a permutation. Retain the first derivative mapping.
+    unique = {}
+    for perm in itertools.permutations(range(3)):
+        q = tuple(orb_abc[c] for c in perm)
+        unique.setdefault(q, perm)
+    if _orbit_fast is not None and K >= 12 and E.shape == (K, 3):
+        _orbit_fast(np.asarray(orb_abc, dtype=float), np.array(list(unique.values())), E, mult, S, dS)
+        return S, dS
+    for q, pidx in unique.items():
         val = np.ones(K)
         pw = [np.power(q[c], 2.0 * E[:, c]) for c in range(3)]
         for c in range(3):

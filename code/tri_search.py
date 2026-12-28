@@ -83,6 +83,7 @@ import sys
 import time
 
 import numpy as np
+from atlas_kernels import compiled
 from scipy.optimize import least_squares
 
 
@@ -103,6 +104,39 @@ def jacobi_a0(q_max, a, z):
         P[n] = ((c1 * z + c2) * P[n - 1] - c3 * P[n - 2]) / c0
         D[n] = (c1 * P[n - 1] + (c1 * z + c2) * D[n - 1] - c3 * D[n - 2]) / c0
     return P, D
+
+
+def _triangle_rows(n, z, A, Ax, Ay, B, Bx, By):
+    """Reuse one Jacobi sequence per p and node, including its derivative."""
+    row = 0
+    for p in range(n + 1):
+        a = 2.0 * p + 1.0
+        for i in range(len(z)):
+            previous = 0.0
+            d_previous = 0.0
+            value = 1.0
+            deriv = 0.0
+            for q in range(n - p + 1):
+                if q == 1:
+                    previous = value
+                    value = (a + 1) + (a + 2) * (z[i] - 1) / 2
+                    deriv = (a + 2) / 2
+                elif q >= 2:
+                    c = 2 * q + a
+                    c0 = 2 * q * (q + a) * (c - 2)
+                    c1 = (c - 1) * c * (c - 2)
+                    c2 = (c - 1) * a * a
+                    c3 = 2 * (q + a - 1) * (q - 1) * c
+                    linear = c1 * z[i] + c2
+                    d_previous, deriv = deriv, (c1 * value + linear * deriv - c3 * d_previous) / c0
+                    previous, value = value, (linear * value - c3 * previous) / c0
+                B[row + q, i] = A[p, i] * value
+                Bx[row + q, i] = Ax[p, i] * value
+                By[row + q, i] = Ay[p, i] * value + 2 * A[p, i] * deriv
+        row += n - p + 1
+
+
+_triangle_fast = compiled(_triangle_rows)
 
 
 def index_pairs(n):
@@ -146,14 +180,17 @@ class Basis:
         B = np.empty((self.M, N))
         Bx = np.empty_like(B)
         By = np.empty_like(B)
-        cache = {}
-        for k, (p, q) in enumerate(self.pq):
-            if p not in cache:
-                cache[p] = jacobi_a0(n - p, 2 * p + 1, z)
-            P, D = cache[p]
-            B[k] = A[p] * P[q]
-            Bx[k] = Ax[p] * P[q]
-            By[k] = Ay[p] * P[q] + 2 * A[p] * D[q]
+        if _triangle_fast is not None and N * self.M >= 512 and z.shape == (N,) and z.dtype == np.float64:
+            _triangle_fast(n, z, A, Ax, Ay, B, Bx, By)
+        else:
+            row = 0
+            for p in range(n + 1):
+                P, D = jacobi_a0(n - p, 2 * p + 1, z)
+                block = slice(row, row + len(P))
+                B[block] = A[p] * P
+                Bx[block] = Ax[p] * P
+                By[block] = Ay[p] * P + 2 * A[p] * D
+                row += len(P)
         sc = self.scale[:, None]
         return B * sc, Bx * sc, By * sc
 

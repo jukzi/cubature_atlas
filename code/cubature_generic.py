@@ -68,6 +68,7 @@ for _blas_env_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREAD
         os.environ.setdefault(_blas_env_var, "1")
 
 import numpy as np
+from atlas_kernels import compiled, legendre as legendre_tables
 from scipy import sparse
 from scipy.linalg import cho_factor, cho_solve, qr, solve_triangular
 from scipy.linalg.blas import dsyrk
@@ -206,6 +207,22 @@ def generate_halton_points(num_points, dimension, skip=0):
 # ---------------------------------------------------------------------------
 
 
+def _jet_rows(x, direction, values, first, second, columns):
+    """Propagate the directional derivatives used by geodesic acceleration."""
+    for k in range(2, len(values)):
+        a = (2 * k - 1) / k
+        b = (k - 1) / k
+        for i in columns:
+            values[k, i] = a * x[i] * values[k - 1, i] - b * values[k - 2, i]
+            first[k, i] = (a * (direction[i] * values[k - 1, i] + x[i] * first[k - 1, i])
+                           - b * first[k - 2, i])
+            second[k, i] = (a * (2.0 * direction[i] * first[k - 1, i] + x[i] * second[k - 1, i])
+                            - b * second[k - 2, i])
+
+
+_jet_fast = compiled(_jet_rows)
+
+
 class CubeBasis:
     """Orthonormal tensor-Legendre basis on [-1, 1]^d (probability measure)."""
 
@@ -228,39 +245,11 @@ class CubeBasis:
 
     def _legendre_1d_values(self, coords):
         """Evaluate orthonormal 1D Legendre polynomials P_0..P_degree at coords."""
-        max_deg = self.degree
-        values = np.empty((max_deg + 1, len(coords)), dtype=float)
-        values[0] = 1.0
-        if max_deg >= 1:
-            values[1] = coords
-        for deg in range(2, max_deg + 1):
-            values[deg] = (
-                (2 * deg - 1) * coords * values[deg - 1]
-                - (deg - 1) * values[deg - 2]
-            ) / deg
-        return values * self.legendre_norms_1d[:, None]
+        return legendre_tables(coords, self.degree, derivative=False, measure=1)
 
     def _legendre_1d_values_and_derivatives(self, coords):
         """Evaluate orthonormal 1D Legendre polynomials and their 1st derivatives."""
-        max_deg = self.degree
-        values = np.empty((max_deg + 1, len(coords)), dtype=float)
-        derivatives = np.empty((max_deg + 1, len(coords)), dtype=float)
-        values[0] = 1.0
-        derivatives[0] = 0.0
-        if max_deg >= 1:
-            values[1] = coords
-            derivatives[1] = 1.0
-        for deg in range(2, max_deg + 1):
-            values[deg] = (
-                (2 * deg - 1) * coords * values[deg - 1]
-                - (deg - 1) * values[deg - 2]
-            ) / deg
-            derivatives[deg] = (
-                (2 * deg - 1) * (values[deg - 1] + coords * derivatives[deg - 1])
-                - (deg - 1) * derivatives[deg - 2]
-            ) / deg
-        scale = self.legendre_norms_1d[:, None]
-        return values * scale, derivatives * scale
+        return legendre_tables(coords, self.degree, measure=1)
 
     def _legendre_1d_second_order_jet(self, coords, coord_directions):
         """Evaluate 2nd-order Taylor jet (f, f', f'') of 1D Legendre polynomials."""
@@ -275,26 +264,12 @@ class CubeBasis:
             values[1] = coords
             first_deriv[1] = coord_directions
             second_deriv[1] = 0.0
-        for deg in range(2, max_deg + 1):
-            coeff_curr = (2 * deg - 1) / deg
-            coeff_prev = (deg - 1) / deg
-            values[deg] = (
-                coeff_curr * coords * values[deg - 1]
-                - coeff_prev * values[deg - 2]
-            )
-            first_deriv[deg] = (
-                coeff_curr
-                * (coord_directions * values[deg - 1] + coords * first_deriv[deg - 1])
-                - coeff_prev * first_deriv[deg - 2]
-            )
-            second_deriv[deg] = (
-                coeff_curr
-                * (
-                    2.0 * coord_directions * first_deriv[deg - 1]
-                    + coords * second_deriv[deg - 1]
-                )
-                - coeff_prev * second_deriv[deg - 2]
-            )
+        use_jit = (_jet_fast is not None and max_deg >= 4
+                   and coords.shape == coord_directions.shape == (len(coords),)
+                   and coords.dtype == coord_directions.dtype == np.float64)
+        fill = _jet_fast if use_jit else _jet_rows
+        columns = np.arange(len(coords)) if use_jit else (slice(None),)
+        fill(coords, coord_directions, values, first_deriv, second_deriv, columns)
         scale = self.legendre_norms_1d[:, None]
         return values * scale, first_deriv * scale, second_deriv * scale
 
