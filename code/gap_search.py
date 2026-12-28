@@ -113,6 +113,13 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
     With out=None return the fitted arrays for the family search driver.
     The original command line retains its deterministic random sequence.
     """
+    if quality in ("NI", "NO") and dom in ("triangle", "square", "tetra", "cube"):
+        from neg_weight_search import signed_point_lower_bound, exterior_ray_point
+        lower = signed_point_lower_bound(dom, n)
+        counts = [count for count in counts if count >= lower]
+        if not counts:
+            print(f"No signed rule: all counts < {lower} (positive moment-rank plus one negative node)", flush=True)
+            return
     rng = np.random.default_rng(seed)
     d = atlas.DIM[dom]
     vol = atlas.VOL[dom]
@@ -283,6 +290,14 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
                     p[:, d] = mass*N/vol
             elif quality.startswith("N"):
                 p[0, d] = -0.5
+                if quality == "NO" and dom in ("triangle", "square", "tetra", "cube") and trial % 2:
+                    # Do not start every exterior fit with interior nodes.
+                    # Normalize signed mass, then force a distinct exterior
+                    # node on half of the random starts.
+                    p[1:, d] = (N + 0.5) / (N - 1)
+                    exterior = exterior_ray_point(dom, p[-1, :d], 0.2)
+                    if exterior is not None:
+                        p[-1, :d] = exterior
             if best is not None and trial == 0:
                 p = best[np.argsort(weights)[-N:]].copy()
             project(p)

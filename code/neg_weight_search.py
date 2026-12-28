@@ -13,13 +13,15 @@ Usage:
 Algorithm:
     1. Build the orthonormal polynomial basis and symmetry-reduced Reynolds
        projection from code/cubature_generic.py.
-    2. Enumerate valid orbit-count partitions summing to the target point count
-       whose total unknowns are at least the number of invariant moment
-       equations.
+    2. Reject counts below the positive moment rank plus one negative node.
+       Enumerate orbit-count partitions, preferring enough unknowns for the
+       invariant moment equations and trying near-deficit small layouts.
     3. For each seeded start, run unconstrained variable-projection
        Levenberg-Marquardt (solving linearly for real weights at every step),
        followed by joint Levenberg-Marquardt on coordinates and real weights
        with domain-containment (NI) or bounding-leash (NO) penalties.
+       Some NO starts deliberately seed an exterior orbit and signed masses
+       directly into the joint optimization.
     4. Polish converged candidates with pure unweighted minimum-norm
        Gauss-Newton steps on the exact moment equations, verify the full
        monomial residual and quality strictly, and write every accepted rule
@@ -277,6 +279,62 @@ def enumerate_orbit_structures(catalog, target_points, min_unknowns, max_structu
     if max_structures > 0 and len(results) > max_structures:
         return results[:max_structures]
     return results
+
+
+def signed_point_lower_bound(domain, degree):
+    """Rank/inertia bound: >= dim(P_floor(degree/2)) positive nodes plus one negative."""
+    dim = DOMAIN_SPECS[domain][1]
+    return math.comb(dim + degree // 2, dim) + 1
+
+
+def exterior_ray_point(domain, point, margin):
+    """Extend a noncentral ray to a point with prescribed negative face margin.
+
+    All affine orbit subspaces contain the domain centre, so this preserves
+    orbit membership without a random chance of crossing the boundary.
+    """
+    kind, dim, _, _ = DOMAIN_SPECS[domain]
+    center = np.zeros(dim) if kind == "cube" else np.full(dim, 1.0 / (dim + 1))
+    direction = np.asarray(point) - center
+    if kind == "cube":
+        face_slope = np.max(np.abs(direction))
+        radius = 1.0
+    else:
+        face_slope = max(-np.min(direction), np.sum(direction))
+        radius = 1.0 / (dim + 1)
+    if face_slope <= 1e-12:
+        return None
+    return center + direction * ((radius + margin) / face_slope)
+
+
+def mixed_exterior_start(domain, orbits, rng, bound):
+    """Exterior/sign-mixed joint start; coordinates and weights are independent.
+
+    At least one representative is genuinely exterior; the negative orbit
+    can be a different orbit. Keep one negative mass and normalize the rest
+    to total mass one. No quality constraint is relaxed during acceptance.
+    """
+    if len(orbits) < 2 or bound <= 0:
+        return None
+    movable = [i for i, o in enumerate(orbits) if o.spatial_dof > 0]
+    for i in rng.permutation(movable):
+        o = orbits[i]
+        point = o.subspace_origin + o.subspace_basis @ o.subspace_coords
+        exterior = exterior_ray_point(domain, point, min(0.25, 0.5 * bound))
+        if exterior is None:
+            continue
+        o.subspace_coords = o.subspace_basis.T @ (exterior - o.subspace_origin)
+        # A negative centroid is natural for many centrally symmetric
+        # rules. Otherwise vary the negative orbit independently, favoring
+        # a different orbit from the exterior one.
+        fixed = [j for j, orbit in enumerate(orbits) if orbit.spatial_dof == 0]
+        other = [j for j in range(len(orbits)) if j != i]
+        negative = int(rng.choice(fixed or other)) if rng.random() < 0.75 else int(rng.integers(len(orbits)))
+        sizes = np.asarray([o.size for o in orbits], dtype=float)
+        weights = np.full(len(orbits), 1.2 / (sizes.sum() - sizes[negative]))
+        weights[negative] = -0.2 / sizes[negative]
+        return pack_unconstrained(orbits, weights)
+    return None
 
 
 def sample_random_point(domain, rng, exterior_scale=0.0):
@@ -973,17 +1031,32 @@ def search_rules(
     verbose=True,
 ):
     """Run seeded negative-weight cubature search and return list of accepted solutions."""
+    lower = signed_point_lower_bound(domain, degree)
+    if points < lower:
+        if verbose:
+            print(f"No signed rule: N={points} < {lower} (positive moment-rank plus one negative node)", flush=True)
+        return []
     group_transforms, sym_basis = build_basis_and_group(domain, degree, symmetry)
     catalog = orbit_catalog(domain, symmetry, group_transforms)
     num_eq = sym_basis.num_basis
     structures = enumerate_orbit_structures(
         catalog, points, min_unknowns=num_eq, max_structures=max_structures
     )
+    # Parameter count is an estimate, not a nonexistence proof. For small
+    # systems also try closest below-equation layouts (special exact roots
+    # can exist), keeping historical structure indices intact.
+    if degree <= 9 and points <= 30:
+        relaxed = enumerate_orbit_structures(catalog, points, 0, max_structures=0)
+        def unknowns(counts):
+            return sum(c * (orbit[3] + 1) for c, orbit in zip(counts, catalog))
+        relaxed = sorted((c for c in relaxed if unknowns(c) < num_eq),
+                         key=lambda c: (-unknowns(c), c))
+        structures += relaxed[:min(8, max_structures or 8)]
     if not structures:
         if verbose:
             print(
-                f"No feasible orbit structure for {domain} deg={degree} N={points} "
-                f"sym={symmetry} (need >= {num_eq} unknowns)",
+                f"No enumerated orbit structure for {domain} deg={degree} N={points} "
+                f"sym={symmetry} ({num_eq} invariant equations)",
                 flush=True,
             )
         return []
@@ -1000,7 +1073,11 @@ def search_rules(
     if start_index is not None:
         start_indices = [start_index]
     else:
-        start_indices = list(range(starts))
+        # Keep the old start-index range valid for exact historical replays.
+        # Alternate old VarPro starts with explicitly exterior signed starts
+        # while retaining the same total restart budget.
+        start_indices = [i if quality != "NO" or i % 2 == 0 else starts + i
+                         for i in range(starts)]
 
     allow_outside = quality in ("NO", "any")
     margin_floor = -bound if allow_outside else 0.0
@@ -1019,22 +1096,24 @@ def search_rules(
                 [o.subspace_coords for o in orbits if o.spatial_dof > 0]
             ) if layout.spatial_columns.size > 0 else np.zeros(0, dtype=float)
 
-            # Stage 1: unconstrained VarPro on spatial coordinates.
-            theta1, w1 = solve_varpro_stage(
-                domain,
-                sym_basis,
-                orbits,
-                theta0,
-                margin_floor=margin_floor,
-                penalty_weight=penalty_weight,
-                max_iter=50,
-            )
-
-            # Pack Stage 1 result into joint parameter vector.
-            param1 = np.zeros(layout.num_unknowns, dtype=float)
-            if layout.spatial_columns.size > 0:
-                param1[layout.spatial_columns] = theta1
-            param1[layout.weight_columns] = w1
+            # The ordinary VarPro solve may erase the sign and exterior
+            # branch before the joint optimization. Explicit mixed starts
+            # enter the joint solver directly.
+            param1 = mixed_exterior_start(domain, orbits, rng, bound) if quality == "NO" and r_idx >= starts else None
+            if param1 is None:
+                theta1, w1 = solve_varpro_stage(
+                    domain,
+                    sym_basis,
+                    orbits,
+                    theta0,
+                    margin_floor=margin_floor,
+                    penalty_weight=penalty_weight,
+                    max_iter=50,
+                )
+                param1 = np.zeros(layout.num_unknowns, dtype=float)
+                if layout.spatial_columns.size > 0:
+                    param1[layout.spatial_columns] = theta1
+                param1[layout.weight_columns] = w1
 
             # Stage 2: joint LM on coordinates + unconstrained real weights.
             param2, res2 = solve_joint_lm(
