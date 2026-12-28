@@ -108,7 +108,7 @@
   [0.40944557465552145, 0.6642225543642297, 0.19746694437075918, 0.022362609784359055],
   [-0.6642225543642297, 0.40944557465552145, 0.19746694437075918, 0.022362609784359055]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with pyramid_elim.py and smaller node or orbit trials.",
