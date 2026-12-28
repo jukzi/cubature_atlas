@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "source": "R. S. Womersley, Efficient Spherical Designs with Good Geometric Properties, arXiv:1709.01624; starting design ss051.01328, https://web.maths.unsw.edu.au/~rsw/Sphere/Points/SS/SS31-Mar-2016/ss051.01328",
  "method": "Exact copy of rules/equal_weights/sphere/CA-S2-51-1328-PI-EQW.json; nodes and weights unchanged. Seeded from Womersley published antipodal design; reproducible angular perturbation of scale 1e-5 then genuine fixed equal weight harmonic refit; attempted pair deletion to 1326 did not converge. Source file SHA256 e040ff7b2ae31e2f7bc521731ad8368d3a8b04e4be16e4aa499efa1b7f6e6eba.",
