@@ -1501,23 +1501,19 @@ function poSym(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n];re
 function rlink(v,url){return url?'<a class="rl" target="_blank" rel="noopener" href="'+escA(url)+'">'+fmt(v)+'</a>':fmt(v);}
 function poOwn(dom,n){var o=OUTR[dom]&&OUTR[dom][n],p=DATA[dom]&&DATA[dom][n],r=o||p;return r&&r.rdeg===n?r:null;}
 function litOwn(lit,i){var r=lit.rules[i],v=lit.arr[i];if(v==null)return {show:false};if(r)return {show:r.deg===i+1,url:r.url};return {show:!(i+1<lit.arr.length&&lit.arr[i+1]===v)};}
-/* Table 1 also illustrates selected stored degrees beyond the dense interval range.
-   The higher-degree rows use the actual stored degree, not redundant even requests. */
-var intervalSamples=[251,383,501,751,767,769];
-function intervalSampleRule(k,n){
-  if(k==='f:equal_weights')return null;
-  var rule=exactView(k,'interval',n);
-  if(!rule && n%2===0)rule=exactView(k,'interval',n+1);
-  return rule;
-}
-function intervalSampleCell(k,n,low,count){
-  var rule=isF(k)?intervalSampleRule(k,n):null;
-  var nodes=isF(k)?rule&&rule.n:count;
-  if(nodes==null)return '–';
-  var degree=rule?rule.deg:formulaDeg(k,n);
-  var label=rlink(nodes,rule&&rule.url)+starCell(nodes,low,n);
-  if(degree===n)return label;
-  return '<span title="'+escA(t('degree')+' '+degree)+'">'+label+'<sup>↑</sup></span>';
+/* Derive the interval rows exclusively from stored formula and family degrees.
+   A higher-degree rule may supply a comparison count, but never invents a row. */
+function intervalRuleDegrees(keys){
+  var degrees=new Set();
+  keys.forEach(function(k){
+    if(isF(k)){
+      var family=famOf(k);
+      ((family&&family.f.rules.interval)||[]).forEach(function(r){degrees.add(r.deg);});
+    }else if(hasStored(k,'interval')){
+      STORED[k].interval.forEach(function(n){degrees.add(n);});
+    }
+  });
+  return Array.from(degrees).sort(function(a,b){return a-b;});
 }
 function famCell(k,dom,n,low){var fr=famRule(k,dom,n);if(!fr)return '–';if(fr.deg!==n)return '';return rlink(fr.n,fr.url)+starCell(fr.n,low,n);}
 function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.dom==='interval',FK=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return x.k;}),FH=FK.map(function(k){return [k,k];});
@@ -1534,9 +1530,8 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
   var intervalKeys=iv?heads.slice(1).map(function(h){return h[1];}):[];
   var counts={};
   intervalKeys.forEach(function(k){if(!isF(k))counts[k]=seriesOf('interval',k);});
-  for(var n=1;n<=MX();n++){
-    var sample=iv && n>201;
-    if(sample && !intervalSamples.includes(n))continue;
+  var rows=iv?intervalRuleDegrees(intervalKeys):Array.from({length:MX()},function(_,i){return i+1;});
+  for(var n of rows){
     var i=n-1,tr=document.createElement('tr');
     tr.className='sel-row';tr.setAttribute('aria-selected',n===st.n);
     var piOwn=f[i]!=null&&!iv&&DATA[st.dom][n].rdeg===n,dl=f[i]==null?null:f[i]-d.abz[i];var dtxt=dl==null?'–':(dl>0?'+'+dl:(dl===0?'0':String(dl).replace('-','−')));
@@ -1550,8 +1545,10 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
       intervalKeys.forEach(function(k){
         var sv=counts[k]&&counts[k][i];
         var label;
-        if(sample)label=intervalSampleCell(k,n,d.low[i],sv);
-        else if(isF(k))label=famCell(k,'interval',n,d.low[i]);
+        if(isF(k)){
+          var exact=exactView(k,'interval',n);
+          label=exact?rlink(exact.n,exact.url)+starCell(exact.n,d.low[i],n):famCell(k,'interval',n,d.low[i]);
+        }
         else label=sv==null?'–':fmt(sv)+starCell(sv,d.low[i],n);
         cells+='<td class="'+(st.src===k?'selcol':'')+'">'+label+'</td>';
       });
@@ -1562,19 +1559,13 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
     if(!iv){cells+='<td class="'+(dl==null||!piOwn?'dim':(dl<=0?'delta-ok':'delta-up'))+'">'+(dl!=null&&!piOwn?'':dtxt)+'</td>';
       if(lit){var lo=litOwn(lit,i);cells+='<td class="dim litn">'+(lit.arr[i]==null?'–':!lo.show?'':TR('lit')+rlink(lit.arr[i],lo.url)+litSymSup(lit,i)+'<span class="mk">'+optStar(lit.arr[i],d.low[i],n)+'<span class="ml">'+cite.apply(null,lit.src[i])+'</span></span>')+'</td>';}
       FK.forEach(function(k){cells+='<td class="dim">'+famCell(k,st.dom,n,d.low[i])+'</td>';});if(hasStored('gauss',st.dom))cells+='<td class="dim">'+(inRepo('gauss',st.dom,n)?fmt(d.gauss[i])+starCell(d.gauss[i],d.low[i],n):'–')+'</td>';}
-    /* Gauss counts are comparisons only. A higher-degree interval formula
-       can supply a count, but only its stored degree qualifies for a row. */
-    var hasRule=piOwn || (!iv && po && po.arr[i]!=null && pr) || (!iv && lit && lo.show) ||
+    /* Interval rows were selected from actual stored degrees above.
+       In other domains Gauss counts are comparisons only. */
+    var hasRule=iv || piOwn || (!iv && po && po.arr[i]!=null && pr) || (!iv && lit && lo.show) ||
       FK.some(function(k){
         var fr=famRule(k,st.dom,n);
         return fr && fr.deg===n;
-      }) ||
-      (iv && FORMULA.some(function(k){
-        return k!=='gauss' && hasStored(k,'interval') && STORED[k].interval.includes(n);
-      }));
-    if(sample)hasRule=intervalKeys.some(function(k){
-      return isF(k)?!!intervalSampleRule(k,n):k!=='gauss' && counts[k][i]!=null;
-    });
+      });
     if(!hasRule)continue;
     tr.dataset.n=n;
     tr.innerHTML=cells;(function(nn){tr.onclick=function(e){if(e.target.closest&&e.target.closest('a'))return;navigate(function(){setDeg(nn);showWorkspace('rule');});};})(n);tb.appendChild(tr);}
@@ -1867,6 +1858,9 @@ ATLAS.families.forEach(function(f){
 Object.keys(ruleCatalog).forEach(function(dom){
   var list=ruleCatalog[dom];
   list.forEach(function(item){DOM[dom].maxn=Math.max(DOM[dom].maxn,item.rule.deg);});
+});
+FORMULA.forEach(function(k){
+  if(hasStored(k,'interval'))STORED[k].interval.forEach(function(n){DOM.interval.maxn=Math.max(DOM.interval.maxn,n);});
 });
 function storedSelection(){
   return st.rule?(ruleCatalog[st.dom]||[]).find(function(item){return item.rule.id===st.rule;})||null:null;
@@ -3480,10 +3474,7 @@ bindTabKeys(dataTabs);
 function viewRule(){var stored=storedSelection(),r=stored?stored.rule:viewRuleAt(st.n);ensureRule(r);return r;}
 /* The rule the viewer shows at degree n for the selected source and domain (null where none exists with exactly degree n). */
 function viewRuleAt(n){normSrc();
-  if(isF(st.src)){
-    if(st.dom==='interval'&&intervalSamples.includes(n%2===0?n+1:n))return intervalSampleRule(st.src,n);
-    return exactView(st.src,st.dom,n);
-  }
+  if(isF(st.src))return exactView(st.src,st.dom,n);
   if(st.src==='out')return exactView('out',st.dom,n);if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0){if(DOM[st.dom].dim!==1)st.src='found';else return inRepo(st.src,st.dom,n)?interpRule(st.src,n):null;}if(st.src==='lit'){return exactView('lit',st.dom,n);}if(st.src==='gauss')return inRepo('gauss',st.dom,n)?gaussRule(st.dom,n):null;return exactView('found',st.dom,n);}
 function ruleAt(n){return n>=1&&n<=MX()&&!!viewRuleAt(n);}
 function srcButtons(){normSrc();var b=$('#srcbtns');b.innerHTML='';var FBT=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return [x.k,null];});if(isF(st.src)&&!famHas(st.src,st.dom))st.src=DOM[st.dom].dim===1?'gauss':'found';if(DOM[st.dom].dim===1&&st.src!=='gauss'&&D1SRC.indexOf(st.src)<0&&!isF(st.src))st.src='gauss';if(D1SRC.indexOf(st.src)>=0&&DOM[st.dom].dim!==1)st.src='found';var lit=exactView('lit',st.dom,st.n),po=OUT[st.dom]?exactView('out',st.dom,st.n):null,pi=DOM[st.dom].dim===1?null:exactView('found',st.dom,st.n);

@@ -61,38 +61,44 @@ const assert=require('assert');
 const html=require('fs').readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const st={dom:'interval',src:'lob',n:768,hide:{}};
-const DOM={interval:{maxn:769,cols:[],lab:{en:'Interval'},low:[],abz:Array(769).fill(1)},
+const DOM={interval:{maxn:901,cols:[],lab:{en:'Interval'},low:[],abz:Array(901).fill(1)},
            triangle:{maxn:300}};
-const samples=[251,383,501,751,767,769];
-const denseDegrees=[17,21,51,101,201];
-const degrees=[...denseDegrees,203,...samples];
-const FORMULA=['lob'], STORED={lob:{interval:degrees}};
-const FAMX=[{k:'f:equal_weights'},{k:'f:theoretical_weights'}];
-const isF=k=>!!k&&k.startsWith('f:'), famHas=()=>true, hasStored=()=>true;
+const formulaDegrees=[17,21,51,101,201,203,251,383,501,751,767,769];
+const gaussDegrees=[17,21,901],familyRules=[{deg:307,n:155},{deg:769,n:400}];
+const FORMULA=['gauss','lob'], STORED={lob:{interval:formulaDegrees},gauss:{interval:gaussDegrees}};
+const FAMX=[{k:'f:equal_weights',f:{rules:{interval:[]}}},
+            {k:'f:theoretical_weights',f:{rules:{interval:familyRules}}}];
+const isF=k=>!!k&&k.startsWith('f:'), famHas=()=>true;
+const famOf=k=>FAMX.find(f=>f.k===k), hasStored=k=>!!STORED[k];
 const formulaDeg=(k,n)=>n%2?n:n+1;
-let extraDegree=null;
-const exactView=(k,d,n)=>degrees.includes(n)||(k==='f:equal_weights'&&n===extraDegree)?{deg:n,n:123}:null;
-const famRule=exactView;
-const seriesOf=(d,k)=>k==='lob'?Array.from({length:769},(_,i)=>
-  degrees.includes(formulaDeg(k,i+1))?(formulaDeg(k,i+1)+3)/2:null):[];
+const exactView=(k,d,n)=>(famOf(k).f.rules.interval.find(r=>r.deg===n)||null);
+const famRule=(k,d,n)=>(famOf(k).f.rules.interval.find(r=>r.deg>=n)||null);
+const seriesOf=(d,k)=>STORED[k]?Array.from({length:901},(_,i)=>
+  STORED[k].interval.includes(formulaDeg(k,i+1))?(formulaDeg(k,i+1)+(k==='lob'?3:1))/2:null):[];
 const LANG='en',t=String,escA=String,fmt=String,dec=String,rlink=String;
 const hpopClose=()=>{},hdr=()=>'',starCell=()=>'',cite=()=>'',trophyOf=()=>({});
 const rows=[], node=()=>({dataset:{},style:{},setAttribute(){},replaceChildren(){},
   appendChild(row){rows.push(row)},clientWidth:800,clientHeight:400});
 const document={createElement:node,querySelectorAll:()=>[]}, $=node;
 eval(read('function MX(', 'var GROUPS='));
-eval(read('var intervalSamples=', 'function tableSelect('));
+eval(read('function intervalRuleDegrees(', 'function tableSelect('));
+const stored=[...new Set([...formulaDegrees,...gaussDegrees,...familyRules.map(r=>r.deg)])].sort((a,b)=>a-b);
 table();
-assert.deepStrictEqual(rows.map(r=>+r.dataset.n),[...denseDegrees,...samples]);
+assert.deepStrictEqual(rows.map(r=>+r.dataset.n),stored);
 assert.ok(rows.every(r=>+r.dataset.n%2===1));
-assert.ok(!rows.at(-1).innerHTML.includes('<sup>↑</sup>'));
-assert.strictEqual(intervalSampleRule('f:theoretical_weights',768).deg,769);
-assert.ok(rows.at(-1).innerHTML.includes('386'));
-assert.ok(rows.at(-1).innerHTML.includes('123'));
-assert.strictEqual(intervalSampleCell('f:equal_weights',250,0,null),'–');
-// An actual even-degree record must still be shown, not hidden by a UI filter.
-rows.length=0; extraDegree=16; table();
-assert.deepStrictEqual(rows.map(r=>+r.dataset.n),[16,...denseDegrees,...samples]);
+assert.ok(rows.find(r=>+r.dataset.n===307).innerHTML.includes('155'));
+assert.ok(rows.find(r=>+r.dataset.n===769).innerHTML.includes('386'));
+assert.ok(rows.at(-1).innerHTML.includes('451'));
+// Newly stored degrees are shown automatically, including actual even rules,
+// formula-only degrees and high EQW records. A removed degree disappears.
+rows.length=0;
+FAMX[0].f.rules.interval.push({deg:16,n:27},{deg:812,n:1000});
+formulaDegrees.splice(formulaDegrees.indexOf(383),1);
+formulaDegrees.push(777);
+table();
+const changed=[...stored.filter(n=>n!==383),16,812,777].sort((a,b)=>a-b);
+assert.deepStrictEqual(rows.map(r=>+r.dataset.n),changed);
+assert.ok(rows.find(r=>+r.dataset.n===812).innerHTML.includes('1000'));
 assert.strictEqual(EXMX('triangle'),300);
 const isEfficiencySimplex=()=>false,efficiencyKeys=()=>['lob'],allKeys=efficiencyKeys;
 const ownSeriesOf=()=>Array(200).fill(1).concat([9999]),efficiencyCounts=ownSeriesOf;
