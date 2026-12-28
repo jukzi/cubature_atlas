@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-45-5025-PI-MSYM",
+ "file": "rules/atlas/sym/PI/pyramid/CA-P3-45-5025-PI-MSYM.json",
+ "domain": "pyramid",
+ "degree": 45,
+ "points": 5025,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7227b5a6dca485ac",
+ "stored": {
+  "res_bound": 1.98969883485568e-14,
+  "res_ok": true,
+  "margin_exact": 9.736856157976e-05,
+  "minw_exact": 1.018774110187022e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4363117574633071e-12,
+  "kratio": 0.6669158766320259,
+  "mode": "sym8",
+  "equations": 2444,
+  "unknowns": 2829,
+  "dist": 9.19248632083873e-11,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 72.75,
+ "ok_stored": true,
+ "ok_exist": true
+}
