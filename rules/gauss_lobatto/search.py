@@ -1,4 +1,4 @@
-"""Find missing gauss_lobatto rules. Run with --help for filters and budgets."""
+"""Disabled search entry point; retain existing rules and standalone reproduction."""
 from pathlib import Path
 import sys
 

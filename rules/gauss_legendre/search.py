@@ -1,4 +1,4 @@
-"""Find missing gauss_legendre rules. Run with --help for filters and budgets."""
+"""Find missing multidimensional Gauss-Legendre rules (not interval). Run with --help for filters and budgets."""
 from pathlib import Path
 import sys
 

@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 import runpy
 import shlex
-import shutil
 import statistics
 import subprocess
 import sys
@@ -30,14 +29,16 @@ SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
 ALL = SOLIDS + ("disk",)
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
 SYMMETRIC = ("fully_symmetric", "minimal_fully_symmetric")
-FIXED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes")
+# Interval formulas remain available as standalone generators; the search
+# dispatcher never visits the interval or calls the retired Polyquad backend.
+FIXED = ("gauss_legendre",)
+DISABLED = ("gauss_lobatto", "clenshaw_curtis", "newton_cotes", "polyquad_wv")
 DOMAINS = {
     **{f: BASIC for f in BOUNDARY},
     **{f: SOLIDS for f in SYMMETRIC},
     "minimal_fully_symmetric": SOLIDS + ("disk",),
-    **{f: ("interval",) for f in FIXED},
-    "gauss_legendre": ("interval", "square", "triangle"),
-    "polyquad_wv": BASIC + ("pyramid",),
+    **{f: () for f in DISABLED},
+    "gauss_legendre": ("square", "triangle"),
     "equal_weights": ALL,
     "theoretical_weights": ALL,
     PI: ALL,
@@ -85,10 +86,6 @@ def estimate(family, dom, n, rows):
     """Scale nearby same-family counts by moment dimension, favoring like parity."""
     if family == "gauss_legendre":
         return ((n+1)//2)**atlas.DIM[dom]
-    if family == "gauss_lobatto":
-        return (n+3)//2
-    if family in FIXED:
-        return max(n, 2)
     lower = size(dom, n//2)
     if family == "equal_weights" and dom in ("prism", "pyramid") and n >= 9:
         # Equal weights near corners can require much faster growth than
@@ -159,8 +156,8 @@ def count_order(start, lower, upper, tries):
 
 class Search:
     def __init__(self, folder, domain, degree, options, scratch):
-        if domain == "interval" and folder.name not in FIXED:
-            raise ValueError("Only fixed formula families support interval search.")
+        if domain not in DOMAINS.get(folder.name, ()):
+            raise ValueError(f"Search is disabled for {folder.name}/{domain}.")
         self.folder = folder
         self.family = folder.name
         self.dom = domain
@@ -288,7 +285,7 @@ class Search:
                 if atlas.quality(w.min(), atlas.margin(self.dom, x)) != self.quality:
                     continue
                 self.fitted(x, w, f"Search with {script} and smaller node or orbit trials.")
-            elif self.family in FIXED or self.family == "polyquad_wv":
+            elif self.family in FIXED:
                 self.consider(path)
             else:
                 # A solver command in a scratch directory is not a replay command.
@@ -298,21 +295,7 @@ class Search:
 
     def formula(self):
         """The next smaller permitted grid has insufficient exact degree."""
-        if self.family == "gauss_legendre":
-            self.run("gauss_rules.py", "--domain", self.dom, "--orders", (self.n+1)//2)
-        elif self.family in ("gauss_lobatto", "clenshaw_curtis"):
-            self.run("lobatto_clenshaw_curtis.py", "--family", self.family, "--nodes", self.start)
-        else:
-            # Newton-Cotes has signed weights at larger degrees, and the
-            # decimal tokens must survive serialization without float conversion.
-            from newton_cotes import records
-            rule, = records([self.start-1])
-            script = "rules/newton_cotes/search.py"
-            rule["reproduce"] = dict(script=script, seed=None,
-                                     command=f"python {script} --domain interval --degree {self.n}")
-            path = self.tmp/(rule["id"]+".json")
-            write_rule(path, rule)
-            self.consider(path)
+        self.run("gauss_rules.py", "--domain", self.dom, "--orders", (self.n+1)//2)
         print(f"Smaller admissible grids cannot reach degree {self.n}.")
 
     def fit(self, count, starts=(), *, warm_only=False):
@@ -639,18 +622,6 @@ class Search:
             self.symmetric()
         elif self.family == "equal_weights" and self.dom in ("prism", "pyramid") and self.n >= 9:
             self.facet_equal_search()
-        elif self.family == "polyquad_wv":
-            # Only upstream Polyquad can supply the required orbit provenance.
-            binary = shutil.which(os.environ.get("POLYQUAD_WV_BINARY", "polyquad"))
-            for count in count_order(self.start, self.lower, self.upper, self.args.tries):
-                self.run("generate_polyquad_wv.py", self.dom, self.n, count, "--seed", self.args.seed,
-                         "--binary", Path(binary).resolve())
-                if self.best:
-                    break
-            if self.best:
-                for count in range(self.count-1, max(self.lower-1, self.count-1-self.args.tries), -1):
-                    self.run("generate_polyquad_wv.py", self.dom, self.n, count, "--seed", self.args.seed,
-                         "--binary", Path(binary).resolve())
         else:
             self.free_search()
         if self.count == self.lower:
@@ -682,7 +653,7 @@ def positive(value):
 def main(folder, argv=None):
     """Visit all selected domains in increasing degree order."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--domain", "--gebiet", choices=ALL+("interval",) if folder is None else DOMAINS[folder.name],
+    parser.add_argument("--domain", "--gebiet", choices=ALL if folder is None else DOMAINS[folder.name],
                         type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)
@@ -703,7 +674,7 @@ def main(folder, argv=None):
                    if json.loads(meta.read_text(encoding="utf-8"))["role"] != "literature"]
     else:
         if not DOMAINS[folder.name]:
-            print("This family has no supported search domains.")
+            print("Search is disabled for this family; existing rules are retained.")
             return 0
         if even and folder.name in FIXED:
             parser.error("these canonical grids have odd exact degree")
@@ -715,10 +686,6 @@ def main(folder, argv=None):
         if even and family.name in FIXED:
             continue
         for domain in DOMAINS[family.name]:
-            # Global sweeps still exclude interval unless explicitly requested.
-            # The fixed-family wrappers naturally search their interval formulas.
-            if folder is None and domain == "interval" and options.domain != "interval":
-                continue
             if options.domain and options.domain != domain:
                 continue
             rows = catalog(family, domain)
@@ -728,14 +695,6 @@ def main(folder, argv=None):
         print("No missing degrees in the selection.")
         return 0
     failed = 0
-    if not options.dry_run and any(f.name == "polyquad_wv" for _, _, f in jobs):
-        if not shutil.which(os.environ.get("POLYQUAD_WV_BINARY", "polyquad")):
-            message = "Set POLYQUAD_WV_BINARY as described in rules/polyquad_wv/README.md"
-            if folder is not None:
-                parser.error(message)
-            print(f"Skipping polyquad_wv. {message}", file=sys.stderr)
-            jobs = [job for job in jobs if job[2].name != "polyquad_wv"]
-            failed += 1
     for degree, domain, folder in sorted(jobs):
         try:
             with tempfile.TemporaryDirectory(prefix="atlas-search-") as directory:

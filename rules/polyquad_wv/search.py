@@ -1,4 +1,4 @@
-"""Find missing polyquad_wv rules. Run with --help for filters and budgets."""
+"""Disabled search entry point; retain existing rules and standalone reproduction."""
 from pathlib import Path
 import sys
 

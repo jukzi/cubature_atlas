@@ -363,8 +363,9 @@ Search entry points share these accelerated evaluation paths:
 | NI / NO / PO | Moment powers, values and derivatives, boundary penalty and Jacobian, pair distances, shared orthogonal bases |
 | Boundary collocated / recursive | Triangle/tetrahedron PKD and tensor bases, orbit maps, residual-only and Jacobian assembly (including chunked high-degree evaluation) |
 | Equal / theoretical weights | Tensor and simplex fixed-weight moments, complex-step facet bases, spherical and disk moments, orbit-weight derivatives |
-| Gauss / Lobatto / Clenshaw–Curtis / Newton–Cotes | Native or exact-arithmetic construction; compiled shared binary64 family checks |
-| Polyquad WV | Native upstream C++ solver; compiled shared binary64 family checks where applicable |
+| Gauss–Legendre (square/triangle) | Native construction and compiled shared binary64 family checks |
+| Interval formulas | Excluded from all search entry points; standalone native/exact constructors retained |
+| Polyquad WV | Retired search backend; historical native C++ replay and ordinary validation retained |
 
 CI's required-Numba tests assert nonempty `nopython_signatures` after real
 solver/checker calls, so a silent Python fallback cannot pass those tests.
@@ -421,30 +422,30 @@ point sets, or replace existing literature entries in other families.
 
 ## Searching for missing rules
 
-The fixed formula families (Gauss–Legendre, Gauss–Lobatto, Clenshaw–Curtis,
-Newton–Cotes) can construct missing interval rules through their own search
-entry points. The global search still excludes intervals unless explicitly
-requested with `--domain interval`; numerical search families keep their
-existing multidimensional domain selection. Existing files are retained.
+The interval is excluded from all `search.py` entry points, including
+explicit domain requests. Gauss–Legendre still supports its multidimensional
+square/triangle formulas; the other interval-only wrappers are disabled.
+Standalone formula constructors remain available to reproduce stored rules.
+Polyquad WV is retired as a search backend; its existing rules and standalone
+replay code are retained, but neither a global nor a family search invokes it.
 
-Run `rules/search.py` to interleave all non-literature families by degree.
+Run `rules/search.py` to interleave enabled multidimensional families by degree.
 Only compatible domains and degrees are scheduled. A failed search leaves
 the remaining jobs in the queue and gives the command a nonzero exit status.
 No numerical search can guarantee a solution for every target: a signed or
 exterior family may have no admissible count under the point-saving limit.
 The family check is mandatory before publication.
 
-Every non-literature family has a `search.py`. Run it from a checkout
-with Python, NumPy, SciPy and mpmath. The Gauss, Lobatto and Clenshaw–Curtis
-generators also use python-flint. Numba is optional for large moment and
-derivative tables. For Polyquad WV, follow the external build instructions
-in `rules/polyquad_wv/README.md` and set `POLYQUAD_WV_BINARY` or put
-`polyquad` on PATH. The solver uses the upstream implementation.
+The family entry points use the same domain restrictions. Disabled families
+return without scheduling work. Install the numerical search dependencies with
+`python -m pip install -r requirements-search.txt`. Existing interval and
+Polyquad files remain independently checked; the search drivers do not generate
+new ones.
 
 ```sh
 python rules/search.py --dry-run
 python rules/search.py --domain tetra --max-degree 11
-python rules/gauss_lobatto/search.py --domain interval --degree 203
+python rules/gauss_legendre/search.py --domain square --degree 21
 python rules/equal_weights/search.py --dry-run
 python rules/minimal_fully_symmetric/search.py --domain triangle --max-degree 21
 python rules/theoretical_weights/search.py --degree 13

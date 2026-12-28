@@ -1,4 +1,4 @@
-"""Find missing rules in all non-literature families. Run with --help for filters and budgets."""
+"""Find missing rules in enabled multidimensional families. Run with --help for filters and budgets."""
 from pathlib import Path
 import sys
 
