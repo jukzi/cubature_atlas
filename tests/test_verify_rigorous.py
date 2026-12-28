@@ -181,6 +181,112 @@ class TetraEnclosures(unittest.TestCase):
                     np.testing.assert_array_equal(np.array(values)[:, :, row], scalar[order])
 
 
+class TriangleMarkovRemainders(unittest.TestCase):
+    @staticmethod
+    def jacobi_on_unit_interval(n, alpha, beta, y):
+        """Independent exact binomial expansion of P_n^(alpha,beta)(2y-1)."""
+        from math import comb
+        return sum((comb(n + alpha, j) * comb(n + beta, n - j)
+                    * (y - 1) ** (n - j) * y ** j for j in range(n + 1)), vr.Fraction())
+
+    def jacobi_derivative(self, n, alpha, order, y):
+        from math import prod
+        return (prod(n + alpha + k for k in range(1, order + 1))
+                * self.jacobi_on_unit_interval(n - order, alpha + order, order, y))
+
+    def test_degree_200_endpoint_and_perturbed_box(self):
+        # psi_0,200(x,y) = P_200^(1,0)(2y-1), the catastrophic recurrence
+        # at A=-1, S=1. The exact third derivative in A is ~1.37e12,
+        # but ordinary outward interval recurrence gives >1e60 even there.
+        from unittest.mock import patch
+        F = vr.Fraction
+        idx = [(0, 200)]
+        x = np.array([[0., 0.]])
+        cr = np.array([[2.0 ** -40, 2.0 ** -41]])
+        old = vr.homog_jacobi_box(1, (np.array([-1.]), np.array([-1.])),
+                                  (np.ones(1), np.ones(1)), 200, s_partials=False)
+        exact = abs(self.jacobi_derivative(200, 1, 3, F(0))) / 8
+        self.assertEqual(exact, F(1373360650200))
+        self.assertGreater(float(vr.absb(old[(3, 0)][200])[0]), 1e60)
+        with patch.object(vr, "homog_jacobi_box", side_effect=AssertionError("unstable recurrence")):
+            r2, r3 = vr.pkd_remainders("triangle", 200, idx, vr.pkd_index_maps("triangle", idx), x, cr)
+            val, grad = vr.pkd_enclosure(SimpleNamespace(dom="triangle", idx=idx), 200, x, cr, True)
+        ry = F(float(cr[0, 1]))
+        # NumPy integer indices must not overflow the integer k**8 bound.
+        n2, n3 = vr.triangle_markov_remainders(np.array(idx, dtype=np.int64), x, cr, cr)
+        np.testing.assert_array_equal(n2, r2)
+        np.testing.assert_array_equal(n3[0], r3[0])
+        self.assertLess(float(r3[1][0, 0]), 0.01)
+        for y in (-ry, F(0), ry):
+            v = self.jacobi_derivative(200, 1, 0, y)
+            dy = self.jacobi_derivative(200, 1, 1, y)
+            dyy = self.jacobi_derivative(200, 1, 2, y)
+            dyyy = self.jacobi_derivative(200, 1, 3, y)
+            self.assertLessEqual(abs(dyy) * ry ** 2, F(float(r2[0, 0])))
+            self.assertLessEqual(abs(dyyy) * ry ** 2, F(float(r3[1][0, 0])))
+            self.assertLessEqual(F(float(val[0][0, 0])), v)
+            self.assertLessEqual(v, F(float(val[1][0, 0])))
+            self.assertLessEqual(F(float(grad[1][0][0, 0])), dy)
+            self.assertLessEqual(dy, F(float(grad[1][1][0, 0])))
+
+    def test_high_degree_mixed_pkd_factors_at_box_corners(self):
+        from math import comb
+        from itertools import product
+        F = vr.Fraction
+        idx = [(100, 100)]
+        x = np.array([[.25, .75]])  # on the third edge (x+y=1)
+        cr = np.array([[2.0 ** -41, 2.0 ** -42]])
+        val, grad = vr.pkd_enclosure(SimpleNamespace(dom="triangle", idx=idx), 200, x, cr, True)
+        rx, ry = map(F, cr[0])
+        for sx, sy in product((-1, 1), repeat=2):
+            X, Y = F(1, 4) + sx * rx, F(3, 4) + sy * ry
+            u, v = X + Y - 1, X
+            q = sum((comb(100, k) ** 2 * u ** (100-k) * v ** k for k in range(101)), F())
+            qu = sum((comb(100, k) ** 2 * (100-k) * u ** (99-k) * v ** k for k in range(100)), F())
+            qv = sum((comb(100, k) ** 2 * k * u ** (100-k) * v ** (k-1) for k in range(1, 101)), F())
+            r = self.jacobi_derivative(100, 201, 0, Y)
+            ry0 = self.jacobi_derivative(100, 201, 1, Y)
+            exact = [q*r, (qu+qv)*r, qu*r+q*ry0]
+            for bound, truth in zip([val, *grad], exact):
+                self.assertLessEqual(F(float(bound[0][0, 0])), truth)
+                self.assertLessEqual(truth, F(float(bound[1][0, 0])))
+
+    def test_low_degree_exact_derivatives_against_both_bounds(self):
+        # psi_1,2 = (2x+y-1)*(21y**2-12y+1).
+        from itertools import product
+        from unittest.mock import patch
+        F = vr.Fraction
+        idx = [(1, 2), (1, 0), (0, 0)]
+        x = np.array([[.25, .25]])
+        cr = np.array([[2.0 ** -6, 2.0 ** -7]])
+        markov = vr.triangle_markov_remainders(idx, x, cr, cr)
+        with patch.object(vr, "triangle_markov_remainders", side_effect=AssertionError("low-degree path changed")):
+            recurrence = vr.pkd_remainders("triangle", 3, idx, vr.pkd_index_maps("triangle", idx), x, cr)
+        rx, ry = map(F, cr[0])
+        for (sx, sy), (hx, hy) in product(product((-1, 1), repeat=2), repeat=2):
+            px, py = F(1, 4) + sx * rx, F(1, 4) + sy * ry
+            hx, hy = hx * rx, hy * ry
+            d2 = 2 * hx * hy * (84 * py - 24) + hy ** 2 * (84 * px + 126 * py - 66)
+            d3x = 84 * hy ** 2
+            d3y = 168 * hx * hy + 126 * hy ** 2
+            for r2, r3 in (markov, recurrence):
+                self.assertLessEqual(abs(d2), F(float(r2[0, 0])))
+                self.assertLessEqual(abs(d3x), F(float(r3[0][0, 0])))
+                self.assertLessEqual(abs(d3y), F(float(r3[1][0, 0])))
+        np.testing.assert_array_equal(markov[0][1:], 0.)
+        np.testing.assert_array_equal(markov[1][0][1:], 0.)
+
+    def test_guard_rejects_exterior_or_inconsistent_boxes(self):
+        idx = [(0, 200)]
+        r = np.array([[2.0 ** -40, 2.0 ** -40]])
+        self.assertIsNone(vr.triangle_markov_remainders(idx, np.array([[-1e-5, .2]]), r, r))
+        self.assertIsNone(vr.triangle_markov_remainders(idx, np.array([[.5, .50001]]), r, r))
+        self.assertIsNone(vr.triangle_markov_remainders(idx, np.array([[.2, .2]]), r, r / 2))
+        # All barycentric coordinates of the entire expanded centre box,
+        # not just the centre, must satisfy the guard.
+        self.assertIsNone(vr.triangle_markov_remainders(idx, np.array([[0., 0.]]), r, r * 2.0 ** 20))
+
+
 class CertifiedJacobi(unittest.TestCase):
     def assert_same_floats(self, actual, expected):
         self.assertEqual(len(actual), len(expected))
