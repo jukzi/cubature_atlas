@@ -211,15 +211,45 @@ class SearchTests(unittest.TestCase):
             search.main(folder, ["--grad", "3"])
         self.assertCountEqual(visited, search.ALL)
 
-    def test_no_interval_jobs_or_explicit_interval_override(self):
-        for domains in search.DOMAINS.values():
-            self.assertNotIn("interval", domains)
-        for folder in (None, self.family(search.PI)):
-            with self.assertRaises(SystemExit) as error:
-                search.main(folder, ["--gebiet", "interval"])
-            self.assertEqual(error.exception.code, 2)
-        with patch.object(search, "Search", side_effect=AssertionError):
-            self.assertEqual(search.main(self.family("newton_cotes"), []), 0)
+    def test_interval_search_is_only_for_fixed_families(self):
+        for family, domains in search.DOMAINS.items():
+            self.assertEqual("interval" in domains, family in search.FIXED)
+        folder = self.family(search.PI)
+        with self.assertRaises(SystemExit) as error:
+            search.main(folder, ["--gebiet", "interval"])
+        self.assertEqual(error.exception.code, 2)
+        for family in search.FIXED:
+            self.family(family)
+        visited = []
+        def record(job):
+            visited.append((job.family, job.dom))
+        with patch.object(search, "RULES", self.root), patch.object(search.Search, "solve", record):
+            search.main(None, ["--max-degree", "1"])
+            self.assertNotIn("interval", [domain for _, domain in visited])
+            visited.clear()
+            search.main(None, ["--domain", "interval", "--max-degree", "1"])
+            self.assertCountEqual(visited, [(f, "interval") for f in search.FIXED])
+
+    def test_fixed_formula_searches_produce_own_family_rules(self):
+        from importlib.util import find_spec
+        for family, count, quality in (("gauss_legendre", 5, "PI"),
+                                       ("gauss_lobatto", 6, "PI"),
+                                       ("clenshaw_curtis", 9, "PI"),
+                                       ("newton_cotes", 9, "NI")):
+            with self.subTest(family=family):
+                if family != "newton_cotes" and find_spec("flint") is None:
+                    continue
+                folder = self.family(family)
+                self.assertEqual(search.main(folder, ["--domain", "interval", "--degree", "9",
+                                                      "--tries", "1", "--timeout", "30"]), 0)
+                row, = search.catalog(folder, "interval")
+                self.assertEqual((row.degree, row.count, row.quality), (9, count, quality))
+                rule = search.load_rule(row.path)
+                self.assertEqual(rule["family"], family)
+                # Repeated searches must not overwrite an existing fixed rule.
+                raw = row.path.read_bytes()
+                self.assertEqual(search.main(folder, ["--domain", "interval", "--degree", "9"]), 0)
+                self.assertEqual(row.path.read_bytes(), raw)
 
     def test_global_order_and_failure_isolation(self):
         self.family("equal_weights")
@@ -243,7 +273,8 @@ class SearchTests(unittest.TestCase):
                 result = subprocess.run([sys.executable, "search.py", "--max-degree", "1", "--dry-run"],
                                         cwd=script.parent, capture_output=True, text=True, timeout=30)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertNotIn("/interval ", result.stdout)
+                if script.parent.name not in search.FIXED:
+                    self.assertNotIn("/interval ", result.stdout)
 
     def test_high_tetra_uses_stored_faces_and_retries(self):
         opts = SimpleNamespace(tries=2, seed=42)
@@ -278,6 +309,112 @@ class SearchTests(unittest.TestCase):
         rule = search.load_rule(record.path)
         self.assertEqual(rule["symmetry"], "full")
         self.assertEqual(rule["family"], folder.name)
+
+    def test_signed_ladder_continues_after_dense_rank_failure(self):
+        folder = self.family(search.PI[:-2]+"NO")
+        opts = SimpleNamespace(tries=2, seed=42, timeout=30, solver="legacy")
+        job = search.Search(folder, "square", 3, opts, self.root)
+        # Isolated count schedule: in production the undominated cap is
+        # derived from actual PI/PO rules, not from this test.
+        job.start, job.lower, job.upper = 4, 3, 5
+        with patch.object(job, "run") as run, patch.object(
+                job, "fit", side_effect=np.linalg.LinAlgError("rank")):
+            job.free_search()
+        counts = [c.args[c.args.index("--points")+1] for c in run.call_args_list]
+        self.assertEqual(counts, [4, 3, 5])
+
+    def test_recursive_tensor_fallback(self):
+        folder = self.family("boundary_collocated_recursive")
+        opts = SimpleNamespace(tries=1, seed=42, timeout=20)
+        job = search.Search(folder, "cube", 5, opts, self.root)
+        with patch.object(job, "run") as run:
+            job.solve()
+        self.assertEqual(run.call_count, 2)
+        self.assertNotIn("--tensor", run.call_args_list[0].args)
+        self.assertIn("--tensor", run.call_args_list[-1].args)
+
+    def test_sphere_fixed_weight_uses_eligible_sibling(self):
+        folder = self.family("theoretical_weights")
+        opts = SimpleNamespace(tries=1, seed=42, timeout=30, solver="auto", starter="auto")
+        job = search.Search(folder, "sphere", 12, opts, self.root)
+        source = self.root/"equal_weights"/"sphere"/"source.json"
+        sibling = [search.Entry(source, 12, 84, "PI")]
+        with patch.object(search, "catalog", return_value=sibling), patch.object(job, "run") as run:
+            self.assertTrue(job.improved())
+        first = run.call_args_list[0].args
+        self.assertEqual(first[first.index("--from-rule")+1], source)
+        self.assertNotIn("--from-rule", run.call_args_list[1].args)
+
+    @unittest.skipUnless(shutil.which(__import__("os").environ.get("POLYQUAD_WV_BINARY", "polyquad")),
+                         "optional pinned C++ Polyquad executable")
+    def test_polyquad_family_wrapper_real_result(self):
+        folder = self.family("polyquad_wv")
+        args = ["--domain", "triangle", "--degree", "1", "--tries", "1", "--timeout", "15"]
+        self.assertEqual(search.main(folder, args), 0)
+        row, = search.catalog(folder, "triangle")
+        self.assertEqual((row.count, row.quality), (1, "PI"))
+        self.assertEqual(search.load_rule(row.path)["family"], "polyquad_wv")
+
+    def test_no_search_on_admissible_isolated_baseline(self):
+        # The real atlas has a better PI4, so a square degree-3 NO5 must
+        # NOT be published there. Test the actual signed solver in a catalog
+        # containing only the existing, valid PI6 baseline instead.
+        folder = self.family(search.PI[:-2]+"NO")
+        baseline = self.family("theoretical_weights")
+        target = baseline/"square"
+        target.mkdir()
+        shutil.copyfile(ROOT/"rules/theoretical_weights/square/CA-C2-03-6-PI-TW.json",
+                        target/"CA-C2-03-6-PI-TW.json")
+        with patch.object(search, "RULES", self.root):
+            self.assertEqual(search.main(folder, ["--domain", "square", "--degree", "3",
+                                                  "--tries", "2", "--timeout", "20"]), 0)
+        row, = search.catalog(folder, "square")
+        self.assertEqual((row.count, row.quality), (5, "NO"))
+        data = search.load_rule(row.path)
+        self.assertLess(min(data["weights"]), 0)
+
+    def test_family_wrappers_write_real_rules(self):
+        import os
+        from importlib.util import find_spec
+        cases = [
+            ("gauss_legendre", "interval", 9),
+            ("gauss_lobatto", "interval", 9),
+            ("clenshaw_curtis", "interval", 9),
+            ("newton_cotes", "interval", 9),
+            ("boundary_collocated", "triangle", 4),
+            ("boundary_collocated_recursive", "square", 7),
+            ("equal_weights", "disk", 5),
+            ("theoretical_weights", "disk", 5),
+            ("fully_symmetric", "triangle", 3),
+            ("minimal_fully_symmetric", "square", 5),
+            (search.PI, "tetra", 3),
+            (search.PI[:-2]+"PO", "triangle", 6),
+            (search.PI[:-2]+"NI", "tetra", 3),
+        ]
+        for family, domain, degree in cases:
+            with self.subTest(family=family):
+                if family in search.FIXED and family != "newton_cotes" and find_spec("flint") is None:
+                    continue
+                with tempfile.TemporaryDirectory() as tmp:
+                    folder = Path(tmp)/"rules"/family
+                    folder.mkdir(parents=True)
+                    for name in ("family.json", "check.py", "search.py"):
+                        shutil.copyfile(ROOT/"rules"/family/name, folder/name)
+                    env = dict(os.environ)
+                    env["PYTHONPATH"] = os.pathsep.join([str(ROOT/"tools"), env.get("PYTHONPATH", "")])
+                    env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+                    result = subprocess.run(
+                        [sys.executable, "search.py", "--domain", domain, "--degree", str(degree),
+                         "--tries", "4", "--timeout", "20"], cwd=folder, env=env,
+                        capture_output=True, text=True, timeout=100)
+                    self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+                    rows = search.catalog(folder, domain)
+                    self.assertEqual(len(rows), 1)
+                    self.assertEqual(rows[0].degree, degree)
+                    data = search.load_rule(rows[0].path)
+                    self.assertEqual(data["family"], family)
+                    check = search.runpy.run_path(str(folder/"check.py"))["check"]
+                    search.family_checks.check_file(folder, rows[0].path, check)
 
     def test_formula_count_is_exact(self):
         for family, count in (("gauss_legendre", 3), ("gauss_lobatto", 4), ("clenshaw_curtis", 5)):

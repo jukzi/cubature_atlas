@@ -399,12 +399,18 @@ point sets, or replace existing literature entries in other families.
 
 ## Searching for missing rules
 
-Interval rules are excluded from both search entry points. Interval-only
-families report that there is nothing to search. Existing files are retained.
+The fixed formula families (Gauss–Legendre, Gauss–Lobatto, Clenshaw–Curtis,
+Newton–Cotes) can construct missing interval rules through their own search
+entry points. The global search still excludes intervals unless explicitly
+requested with `--domain interval`; numerical search families keep their
+existing multidimensional domain selection. Existing files are retained.
 
 Run `rules/search.py` to interleave all non-literature families by degree.
 Only compatible domains and degrees are scheduled. A failed search leaves
 the remaining jobs in the queue and gives the command a nonzero exit status.
+No numerical search can guarantee a solution for every target: a signed or
+exterior family may have no admissible count under the point-saving limit.
+The family check is mandatory before publication.
 
 Every non-literature family has a `search.py`. Run it from a checkout
 with Python, NumPy, SciPy and mpmath. The Gauss, Lobatto and Clenshaw–Curtis
@@ -416,6 +422,7 @@ in `rules/polyquad_wv/README.md` and set `POLYQUAD_WV_BINARY` or put
 ```sh
 python rules/search.py --dry-run
 python rules/search.py --domain tetra --max-degree 11
+python rules/gauss_lobatto/search.py --domain interval --degree 203
 python rules/equal_weights/search.py --dry-run
 python rules/minimal_fully_symmetric/search.py --domain triangle --max-degree 21
 python rules/theoretical_weights/search.py --degree 13

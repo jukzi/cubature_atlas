@@ -1,0 +1,52 @@
+name: Polyquad wrapper smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "code/generate_polyquad_wv.py"
+      - "rules/polyquad_wv/search.py"
+      - "tools/family_search.py"
+      - "tests/test_generate_polyquad_wv.py"
+      - "tests/test_family_search.py"
+      - ".github/workflows/polyquad-smoke.yml"
+  pull_request:
+    paths:
+      - "code/generate_polyquad_wv.py"
+      - "rules/polyquad_wv/search.py"
+      - "tools/family_search.py"
+      - "tests/test_generate_polyquad_wv.py"
+      - "tests/test_family_search.py"
+      - ".github/workflows/polyquad-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  polyquad-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libeigen3-dev libboost-program-options-dev libboost-serialization-dev
+          python -m pip install numpy scipy matplotlib python-flint mpmath==1.3.0
+      - name: Build pinned external Polyquad
+        run: |
+          git clone --no-checkout https://github.com/PyFR/Polyquad.git "$RUNNER_TEMP/polyquad"
+          git -C "$RUNNER_TEMP/polyquad" checkout 17da45536a1d4c33e61801a901a40685a41c3a6c
+          cmake -S "$RUNNER_TEMP/polyquad" -B "$RUNNER_TEMP/polyquad/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_DISABLE_FIND_PACKAGE_MPI=TRUE -DPOLYQUAD_USE_MULTIPRECISION=OFF
+          cmake --build "$RUNNER_TEMP/polyquad/build" -j1
+          echo "POLYQUAD_WV_BINARY=$RUNNER_TEMP/polyquad/build/polyquad" >> "$GITHUB_ENV"
+      - name: Run real external executable tests
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+        run: |
+          python -m unittest discover -s tests -p test_generate_polyquad_wv.py -v
+          python -m unittest discover -s tests -p test_family_search.py -k polyquad_family_wrapper -v

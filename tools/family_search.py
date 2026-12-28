@@ -35,8 +35,8 @@ DOMAINS = {
     **{f: BASIC for f in BOUNDARY},
     **{f: SOLIDS for f in SYMMETRIC},
     "minimal_fully_symmetric": SOLIDS + ("disk",),
-    **{f: () for f in FIXED},
-    "gauss_legendre": ("square", "triangle"),
+    **{f: ("interval",) for f in FIXED},
+    "gauss_legendre": ("interval", "square", "triangle"),
     "polyquad_wv": BASIC + ("pyramid",),
     "equal_weights": ALL,
     "theoretical_weights": ALL,
@@ -159,8 +159,8 @@ def count_order(start, lower, upper, tries):
 
 class Search:
     def __init__(self, folder, domain, degree, options, scratch):
-        if domain == "interval":
-            raise ValueError("Interval rules are excluded from search.")
+        if domain == "interval" and folder.name not in FIXED:
+            raise ValueError("Only fixed formula families support interval search.")
         self.folder = folder
         self.family = folder.name
         self.dom = domain
@@ -276,7 +276,9 @@ class Search:
             if advanced:
                 r = load_rule(path)
                 if r.get("family") == self.family and r.get("domain") == self.dom and r.get("degree") == self.n:
-                    self.fitted(np.asarray(r["nodes"]), np.asarray(r["weights"]), r["method"], r.get("reproduce"))
+                    # These native specialists already emit canonical family
+                    # records, including literal-copy provenance where relevant.
+                    self.consider(path)
             elif retag:
                 rule = load_rule(path)
                 if rule["domain"] != self.dom or rule["degree"] != self.n:
@@ -296,7 +298,21 @@ class Search:
 
     def formula(self):
         """The next smaller permitted grid has insufficient exact degree."""
-        self.run("gauss_rules.py", "--domain", self.dom, "--orders", (self.n+1)//2)
+        if self.family == "gauss_legendre":
+            self.run("gauss_rules.py", "--domain", self.dom, "--orders", (self.n+1)//2)
+        elif self.family in ("gauss_lobatto", "clenshaw_curtis"):
+            self.run("lobatto_clenshaw_curtis.py", "--family", self.family, "--nodes", self.start)
+        else:
+            # Newton-Cotes has signed weights at larger degrees, and the
+            # decimal tokens must survive serialization without float conversion.
+            from newton_cotes import records
+            rule, = records([self.start-1])
+            script = "rules/newton_cotes/search.py"
+            rule["reproduce"] = dict(script=script, seed=None,
+                                     command=f"python {script} --domain interval --degree {self.n}")
+            path = self.tmp/(rule["id"]+".json")
+            write_rule(path, rule)
+            self.consider(path)
         print(f"Smaller admissible grids cannot reach degree {self.n}.")
 
     def fit(self, count, starts=(), *, warm_only=False):
@@ -316,7 +332,15 @@ class Search:
         family, d, n = self.family, self.dom, self.n
         seconds = max(1, self.args.timeout-5)
         opts = ["--degree", n, "--family", family, "--seed", self.args.seed, "--tries", self.args.tries, "--seconds", seconds]
-        eligible = sorted((r for r in self.rows if r.quality == "PI"), key=lambda r: (abs(r.degree-n),r.count))
+        eligible = [r for r in self.rows if r.quality == "PI"]
+        if d == "sphere" and family in ("equal_weights", "theoretical_weights"):
+            # On the sphere, theoretical weights are exactly equal. A same-
+            # or higher-degree sibling rule is a valid warm start; the
+            # specialist still independently validates and reduces it.
+            sibling = "theoretical_weights" if family == "equal_weights" else "equal_weights"
+            eligible += [r for r in catalog(RULES/sibling,d)
+                         if r.quality == "PI" and r.degree >= n]
+        eligible.sort(key=lambda r: (abs(r.degree-n),r.count))
         source = self.best or (eligible[0].path if eligible else None)
         if source is not None:
             opts += ["--from-rule", source]
@@ -327,8 +351,13 @@ class Search:
             if starter not in ("auto","lambert","qsc","fibonacci","healpix"):
                 starter="auto"
             self.run("sphere_grid_search.py", *opts, "--mode", mode, "--grid", starter, "--points", self.start)
-            if self.best is None and mode == "central" and family == PI and source is None:
-                self.run("sphere_grid_search.py", *opts, "--mode", "free", "--grid", starter, "--points", self.start)
+            cold_opts = opts[:-2] if source is not None else opts
+            if self.best is None and source is not None:
+                # A warm start may be incompatible with the required orbit
+                # structure. Always give the independent grid a chance.
+                self.run("sphere_grid_search.py", *cold_opts, "--mode", mode, "--grid", starter, "--points", self.start)
+            if self.best is None and mode == "central" and family in (PI, "equal_weights", "theoretical_weights"):
+                self.run("sphere_grid_search.py", *cold_opts, "--mode", "free", "--grid", starter, "--points", self.start)
             return True
         if d == "disk" and family in (PI,"minimal_fully_symmetric") and (n >= 7 or source is not None):
             if starter not in ("auto","rings","gauss","square","interleaved"):
@@ -397,6 +426,8 @@ class Search:
         dense = size(d, n)**2 + size(d, n)*self.start*(atlas.DIM[d]+1)
         # Keep dense normal equations within a modest workspace per search.
         small = dense <= 5_000_000 and n <= 24
+        signed_small = self.quality.startswith("N") and small
+        signed_completed = set()
         deferred = {}
         # Probe nearby counts with the closest rule before spending the
         # restart budget on any one large ball fit.
@@ -412,9 +443,11 @@ class Search:
                 if self.best:
                     break
         for count in count_order(self.start, self.lower, self.upper, self.args.tries):
-            if self.quality.startswith("N") and small:
+            if signed_small:
                 self.run("neg_weight_search.py", "--domain", d, "--degree", n, "--points", count,
                          "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed, "--starts", self.args.tries, "--max-found", 1)
+                if not getattr(self, "timed_out", False):
+                    signed_completed.add(count)
             if self.count is None and small:
                 starts = deferred.get(count)
                 if starts is None:
@@ -424,9 +457,9 @@ class Search:
                 except np.linalg.LinAlgError:
                     # High-degree monomials can lose rank before orthogonal bases do.
                     small = False
-            if self.count is not None or not small:
+            if self.count is not None or (not small and not signed_small):
                 break
-        if self.count is None:
+        if self.count is None and min(self.start, self.upper) not in signed_completed:
             self.specialist()
         while self.count is not None and self.count > self.lower:
             old = self.count
@@ -598,6 +631,10 @@ class Search:
                         break
             else:
                 self.run("sbp_collocated.py", *common)
+            if self.best is None and self.dom in ("square", "cube") and self.n % 2:
+                # The LGL tensor product is an exact positive recursively
+                # collocated rule even when the compact nonlinear fit stalls.
+                self.run("sbp_collocated.py", *common, "--tensor")
         elif self.family in SYMMETRIC:
             self.symmetric()
         elif self.family == "equal_weights" and self.dom in ("prism", "pyramid") and self.n >= 9:
@@ -645,7 +682,7 @@ def positive(value):
 def main(folder, argv=None):
     """Visit all selected domains in increasing degree order."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--domain", "--gebiet", choices=ALL if folder is None else DOMAINS[folder.name],
+    parser.add_argument("--domain", "--gebiet", choices=ALL+("interval",) if folder is None else DOMAINS[folder.name],
                         type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)
@@ -666,7 +703,7 @@ def main(folder, argv=None):
                    if json.loads(meta.read_text(encoding="utf-8"))["role"] != "literature"]
     else:
         if not DOMAINS[folder.name]:
-            print("This family only covers intervals. Interval rules are excluded from search.")
+            print("This family has no supported search domains.")
             return 0
         if even and folder.name in FIXED:
             parser.error("these canonical grids have odd exact degree")
@@ -678,6 +715,10 @@ def main(folder, argv=None):
         if even and family.name in FIXED:
             continue
         for domain in DOMAINS[family.name]:
+            # Global sweeps still exclude interval unless explicitly requested.
+            # The fixed-family wrappers naturally search their interval formulas.
+            if folder is None and domain == "interval" and options.domain != "interval":
+                continue
             if options.domain and options.domain != domain:
                 continue
             rows = catalog(family, domain)
