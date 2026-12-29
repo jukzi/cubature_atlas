@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-11-28-PI-DR84",
+ "file": "rules/literature/2d/triangle/sym/dedoncker_robinson_1984/CA-T2-11-28-PI-DR84.json",
+ "domain": "triangle",
+ "degree": 11,
+ "points": 28,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ba195b96fb618a26",
+ "stored": {
+  "res_bound": 4.457545443870039e-15,
+  "res_ok": true,
+  "margin_exact": 9.607646213176733e-17,
+  "minw_exact": 0.0036811918916502934,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.551115123125797e-17,
+  "kratio": 0.6666666666666695,
+  "mode": "sym6",
+  "equations": 24,
+  "unknowns": 25,
+  "dist": 4.71845146288175e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.06,
+ "ok_stored": true,
+ "ok_exist": true
+}

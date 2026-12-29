@@ -1,0 +1,22 @@
+{
+ "id": "CA-T2-02-3-PI-HI77",
+ "family": "hillion_1977",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 2,
+ "points": 3,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Published rule, standard coordinates as tabulated in Sommariva public university archive; no numerical fitting.",
+ "author": "P. Hillion",
+ "source": "P. Hillion, \"Numerical Integration on a Triangle\", International Journal for Numerical Methods in Engineering, Vol. 11, (1977),  pp.797-815. Numerical transcription: https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html , archive member SETS_CUBATURE_TRIANGLE/hillion/III/set_hillion_III_standard.m",
+ "status": "proven",
+ "_symkey": "mirror",
+ "_symorder": 2,
+ "symmetry": "mirror",
+ "nodes": [
+  [0.00000000000000000000000000000000e+00, 0.00000000000000000000000000000000e+00, 5.55555555555555524716027093745652e-02],
+  [5.91506350946109593635924284171779e-01, 1.58493649053890350852924484570394e-01, 2.22222222222222209886410837498261e-01],
+  [1.58493649053890350852924484570394e-01, 5.91506350946109593635924284171779e-01, 2.22222222222222209886410837498261e-01]
+ ]
+}
