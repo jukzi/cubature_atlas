@@ -2657,8 +2657,17 @@ function sySphereCircle(n){n=syUnit(n);var a=syUnit(cross3(n,Math.abs(n[0])<.9?[
 /* Draw contiguous front/back segments independently; never connect points across the horizon. */
 function syDepthPath(ctx,p,Q,col,lw,dashFront){var a=p.map(Q);[false,true].forEach(function(front){ctx.save();ctx.strokeStyle=front?col:syRGBA(col,.38);ctx.lineWidth=lw;ctx.setLineDash(front?(dashFront?[5,3]:[]):[3,4]);ctx.beginPath();var started=false;
   for(var i=0;i<a.length;i++){var v=a[i],side=v.z>=-1e-10;if(side===front){if(started)ctx.lineTo(v.x,v.y);else ctx.moveTo(v.x,v.y);started=true;}else started=false;}ctx.stroke();ctx.restore();});return a;}
-function syRoundBase(ctx,Q,cx,cy,r,C){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);var g=ctx.createRadialGradient(cx-r*.35,cy-r*.38,r*.08,cx,cy,r);g.addColorStop(0,syRGBA(C.acc,.035));g.addColorStop(1,syRGBA(C.acc,.13));ctx.fillStyle=g;ctx.fill();ctx.restore();
-  [[1,0,0],[0,1,0],[0,0,1]].forEach(function(n){syDepthPath(ctx,sySphereCircle(n),Q,syRGBA(C.muted,.48),.85,false);});}
+/* The six QSC charts meet along the radial images of the twelve cube edges.
+   Two signed coordinates are fixed at ±1, and the third ranges from −1 to 1.
+   Normalizing keeps each arc on S² and on the boundary of its two QSC faces. */
+function syQSCEdges(){var edges=[];
+  for(var k=0;k<3;k++)for(var a=-1;a<=1;a+=2)for(var b=-1;b<=1;b+=2){var arc=[];
+    for(var i=0;i<=64;i++){var p=[0,0,0];p[k]=-1+i/32;p[(k+1)%3]=a;p[(k+2)%3]=b;arc.push(syUnit(p));}
+    edges.push(arc);}
+  return edges;}
+function syRoundBase(ctx,Q,cx,cy,r,C,qscFaces){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);var g=ctx.createRadialGradient(cx-r*.35,cy-r*.38,r*.08,cx,cy,r);g.addColorStop(0,syRGBA(C.acc,.035));g.addColorStop(1,syRGBA(C.acc,.13));ctx.fillStyle=g;ctx.fill();ctx.restore();
+  if(qscFaces)syQSCEdges().forEach(function(arc){syDepthPath(ctx,arc,Q,C.muted,1.35,false);});
+  else [[1,0,0],[0,1,0],[0,0,1]].forEach(function(n){syDepthPath(ctx,sySphereCircle(n),Q,syRGBA(C.muted,.48),.85,false);});}
 function syRoundOutline(ctx,cx,cy,r,C){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.strokeStyle=C.ink;ctx.lineWidth=1.6;ctx.stroke();ctx.restore();}
 function syDrawRound(fig,grp,ctx,C,sel){var R=fig.view.R,W=fig.w,H=fig.h,r=Math.min(W,H)*.39,cx=W/2,cy=H/2,surface=fig.dom==='sphere';
   var Q=function(p){return {x:cx+r*dot3(R[0],p),y:cy-r*dot3(R[1],p),z:dot3(R[2],p)};};
@@ -3396,7 +3405,7 @@ function idRoundRadius(p,d,scale,mean,area){var w=p[d],factor=area||1;return Mat
 function idRoundDisc(ctx,W,C,center,r){var x=center?center[0]:W/2,y=center?center[1]:W/2,R=r||W*.43;ctx.save();ctx.beginPath();ctx.arc(x,y,R,0,2*Math.PI);ctx.fillStyle=syRGBA(C.acc,.035);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();ctx.restore();return function(p){return {x:x+R*p[0],y:y-R*p[1]};};}
 function idSphereNet(ctx,W,C,faceColor){var s=W/8.5,x=W/2,y=W/2,lab=['+x','−x','+y','−y','+z','−z'];QSC_C.forEach(function(a,f){ctx.fillStyle=faceColor?syRGBA(C.pal[f],.13):syRGBA(C.acc,.035);ctx.fillRect(x+(a[0]-1)*s,y-(a[1]+1)*s,2*s,2*s);ctx.strokeStyle=C.edge;ctx.lineWidth=1.3;ctx.strokeRect(x+(a[0]-1)*s,y-(a[1]+1)*s,2*s,2*s);idText(ctx,lab[f],x+a[0]*s,y-(a[1]+.76)*s,C.muted,'center',11);});return function(p){var u=sphereQSC(p);return {x:x+s*u[0]/QSC_H,y:y-s*u[1]/QSC_H};};}
 function idDoubleLambert(ctx,W,C){var r=W*.225,l=idRoundDisc(ctx,W,C,[W*.25,W*.53],r),m=idRoundDisc(ctx,W,C,[W*.75,W*.53],r);idText(ctx,'+z',W*.25,W*.2,C.muted,'center',13);idText(ctx,'−z',W*.75,W*.2,C.muted,'center',13);return function(p){var f=1/Math.sqrt(1+Math.abs(p[2]));return (p[2]>=0?l:m)([p[0]*f,p[1]*f]);};}
-function idRoundSpherePanel(ctx,W,C,R,pts,kind,scale){var r=W*.42,cx=W/2,cy=W/2,P=function(p){return idProj(R,p,cx,cy,r);};syRoundBase(ctx,P,cx,cy,r,C);var mean=4*Math.PI/pts.length;idOctPts(ctx,R,cx,cy,r,pts.map(function(p){return {s:p.slice(0,3),r:kind==='face'?3: idRoundRadius(p,3,scale,mean,1),c:kind==='face'?C.pal[sphereQSCFace(p)]:kind==='start'?C.acc:C.img};}));syRoundOutline(ctx,cx,cy,r,C);}
+function idRoundSpherePanel(ctx,W,C,R,pts,kind,scale){var r=W*.42,cx=W/2,cy=W/2,P=function(p){return idProj(R,p,cx,cy,r);};syRoundBase(ctx,P,cx,cy,r,C,kind==='face');var mean=4*Math.PI/pts.length;idOctPts(ctx,R,cx,cy,r,pts.map(function(p){return {s:p.slice(0,3),r:kind==='face'?3: idRoundRadius(p,3,scale,mean,1),c:kind==='face'?C.pal[sphereQSCFace(p)]:kind==='start'?C.acc:C.img};}));syRoundOutline(ctx,cx,cy,r,C);}
 function idRoundSpherePlanar(ctx,W,C,pts,kind,projection,scale){var P=projection==='lambert'?idDoubleLambert(ctx,W,C):idSphereNet(ctx,W,C,kind==='face'),mean=4*Math.PI/pts.length;
   pts.forEach(function(p){var q=P(p),col=kind==='face'?C.pal[sphereQSCFace(p)]:kind==='start'?C.acc:C.img;idDot(ctx,q.x,q.y,kind==='face'?3:idRoundRadius(p,3,scale,mean,1),col);});}
 function idRoundTitle(name,deg,N,phase){return t(name)+' · '+t('ideaRoundDegree').replace('{n}',deg)+' · '+t(phase).replace('{N}',N);}
