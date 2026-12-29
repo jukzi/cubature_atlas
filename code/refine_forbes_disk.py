@@ -21,7 +21,9 @@ from scipy.special import eval_jacobi
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build_atlas as atlas
-from rule_io import write_rule
+from rule_io import write_rule, _Number
+from flint import arb, acb, arb_mat, ctx
+from verify_disk import q_coefficients
 
 SHA256 = "6f254374f8266156458a0cdaccabd6f399e63c29703972b8f60e698a7a8b1fcc"
 SOURCE = ("G. W. Forbes: Comment re: Schemes for cubature over the unit disk "
@@ -116,6 +118,46 @@ def remove_trial(degree, u, n, k, center):
     return fit.x,float(np.max(np.abs(fit.fun)))
 
 
+def high_precision_cartesian(x,w,cw,degree):
+    ctx.prec = 220
+    n=len(w)
+    rows=[(l,m,s) for l in range(0,degree+1,2) for m in range(0,l+1,6) for s in range(1+(m>0))]
+    # Fixed first representative angle: y[0] = 0.
+    z=[acb(str(a),str(b)) for a,b in x]
+    z[0]=acb(z[0].real,0)
+    w=[arb(str(a)) for a in w]; cw=arb(str(cw))
+    for it in range(2):
+        t=[a.real*a.real+a.imag*a.imag for a in z]
+        pw=[[acb(1)] for a in z]
+        for j in range(degree):
+            for i,a in enumerate(z): pw[i].append(pw[i][-1]*a)
+        f=[]; jac=[]
+        for l,m,s in rows:
+            q=q_coefficients(l,m)
+            v=[]; dx=[]; dy=[]
+            for i,a in enumerate(z):
+                h=arb(q[-1]); hd=arb(0)
+                for c in q[-2::-1]:
+                    hd=hd*t[i]+h; h=h*t[i]+c
+                g=pw[i][m]*h
+                d=m*pw[i][m-1]*h if m else acb(0)
+                e=pw[i][m]*hd*2
+                gx=d+a.real*e; gy=acb(0,1)*d+a.imag*e
+                v.append(g.imag if s else g.real);dx.append(gx.imag if s else gx.real);dy.append(gy.imag if s else gy.real)
+            c0=arb((-1)**(l//2) if m==0 else 0)
+            f.append(6*sum(a*b for a,b in zip(w,v))+cw*c0-(arb.pi() if l==0 else 0))
+            jac.append([6*a*b for a,b in zip(w,dx)]+[6*w[i]*dy[i] for i in range(1,n)]+[6*a for a in v]+[c0])
+        print('arb residual',degree,it,max(float(abs(a)) for a in f),flush=True)
+        delta=arb_mat(jac).solve(arb_mat([[a] for a in f]))
+        z=[acb((a.real-delta[i,0]).mid(),(a.imag-delta[n+i-1,0]).mid() if i else arb(0)) for i,a in enumerate(z)]
+        w=[(a-delta[2*n-1+i,0]).mid() for i,a in enumerate(w)]
+        cw=(cw-delta[3*n-1,0]).mid()
+    return z,w,cw
+
+def decimal(a):
+    s=a.mid().str(45,radius=False)
+    return _Number(s)
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--xlsx",type=Path,required=True)
@@ -172,6 +214,30 @@ def main():
           "origin":"found","status":"proposed","author":"OpenAI Codex (AI-assisted)",
           "method":detail,"source":SOURCE,"reproduce":{"script":"code/refine_forbes_disk.py",
           "command":cmd},"nodes":x.tolist(),"weights":weights.tolist()}
+    # The binary64 residual is insufficient for the highly conditioned C6
+    # existence problem. Refine the orbit representatives in 220-bit Arb,
+    # then expand using high-precision rotations and retain decimal tokens.
+    if k == 6 and center:
+        z, ww, center_w = high_precision_cartesian(x[:n], weights[:n], weights[-1], degree)
+        points = []; refined_weights = []
+        for j in range(6):
+            a = 2 * arb.pi() * j / 6
+            rotation = acb(a.cos(), a.sin())
+            for p, weight in zip(z, ww):
+                c = p * rotation
+                points.append([decimal(c.real), decimal(c.imag)])
+                refined_weights.append(decimal(weight))
+        points.append([_Number("0"), _Number("0")])
+        refined_weights.append(decimal(center_w))
+        rule["nodes"] = points
+        rule["weights"] = refined_weights
+        rule["method"] += " Additional 220-bit Arb Newton refinement, decimal output."
+    check_x = np.asarray(rule["nodes"], dtype=float)
+    check_w = np.asarray(rule["weights"], dtype=float)
+    if (atlas.moment_residual("disk", degree, check_x, check_w) > atlas.RES_TOL
+            or atlas.margin("disk", check_x) <= 0 or check_w.min() <= 0
+            or cKDTree(check_x).query(check_x,k=2)[0][:,1].min() <= 0):
+        raise RuntimeError("refined candidate failed unchanged PI checks")
     args.out.mkdir(parents=True,exist_ok=True)
     write_rule(args.out/(rid+".json"),rule)
     print(rid,"stock residual",err,"minw",weights.min(),"margin",margin,"sep",sep)

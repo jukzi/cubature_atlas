@@ -11,8 +11,7 @@ Method (Krawczyk test on a square system):
     so the unknowns are written u = u0 + A v with the minimum-norm matrix A = pinv(J0) of the Jacobian J0 at the stored
     numbers; the square system is F(u0 + A v) = 0 in the M equations.  Rules whose Jacobian has no full row rank, and rules
     with fewer than M unknowns, are not proven here.
-  * Values and Jacobian at the stored numbers: exact integer arithmetic (nodes rounded to 2^-60, weights to 2^-90, both much
-    smaller than the stored precision; the rounding is part of the certified distance), rounded once to floating point
+  * Values and Jacobian at the stored numbers: exact integer arithmetic (nodes rounded to 2^-60, weights to 2^-90, or a finer grid for high-precision stored decimals if the first proof fails; the rounding is part of the certified distance), rounded once to floating point
     intervals.
   * Variation of the Jacobian over the box: no interval evaluation on boxes, but the bounds sup |Z| <= 1 on the unit disk,
     |Z(x)| <= (r + sqrt(r^2 - 1))^l for |x| <= r (restriction to a line through the centre and the Chebyshev bound), the
@@ -108,7 +107,7 @@ def horner(q, T, e):
 class Exact:
     """Exact numerators of the rows at the points (X_i, Y_i) / 2^EX: value over 2^(EX l), gradient over 2^(EX (l - 1))."""
 
-    def __init__(self, rows, X, Y):
+    def __init__(self, rows, X, Y, coord_bits=EX):
         n = max(r[0] for r in rows)
         self.rows = rows
         self.N = len(X)
@@ -119,7 +118,7 @@ class Exact:
         mmax = max(r[1] for r in rows)
         pw = [gauss_powers(x, y, mmax) for x, y in zip(X, Y)]
         qc = {}
-        e = 2 * EX
+        e = 2 * coord_bits
         for k, (l, m, part) in enumerate(rows):
             if (l, m) not in qc:
                 q = q_coefficients(l, m)
@@ -208,7 +207,7 @@ def find_orbits(Xf, Wf, group, tol=1e-7, kforce=None):
     return k, refl, orbits
 
 
-def prove_group(n, Xq, Wq, group):
+def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW):
     """Krawczyk proof with the symmetry group `group`; (stored, exist)."""
     N = len(Wq)
     Xf = np.array([[float(v) for v in p] for p in Xq])
@@ -230,9 +229,9 @@ def prove_group(n, Xq, Wq, group):
     for o in orbits:
         i = o["index"]
         if o["kind"] == "axis":
-            gx_pts.append((int(round(Fraction(math.hypot(float(Xq[i][0]), float(Xq[i][1]))) * (1 << EX))), 0))
+            gx_pts.append((int(round(Fraction(math.hypot(float(Xq[i][0]), float(Xq[i][1]))) * (1 << coord_bits))), 0))
         else:
-            gx_pts.append((int(round(Fraction(Xq[i][0]) * (1 << EX))), int(round(Fraction(Xq[i][1]) * (1 << EX)))))
+            gx_pts.append((int(round(Fraction(Xq[i][0]) * (1 << coord_bits))), int(round(Fraction(Xq[i][1]) * (1 << coord_bits)))))
     # distance of the stored nodes from the images of the dyadic representatives under the group (floating point, 1e-16 level)
     # (the maps found by disk_maps are fitted to the nodes; the ideal rotations are used here)
     ideal = []
@@ -245,17 +244,17 @@ def prove_group(n, Xq, Wq, group):
     for o, (x, y) in zip(orbits, gx_pts):
         i = o["index"]
         if o["kind"] == "axis":
-            r = x / 2.0 ** EX
+            r = x / 2.0 ** coord_bits
             t = o["par"] * math.pi / k
             rep = r * np.array([math.cos(t), math.sin(t)])
         else:
-            rep = np.array([x / 2.0 ** EX, y / 2.0 ** EX])
+            rep = np.array([x / 2.0 ** coord_bits, y / 2.0 ** coord_bits])
         for g in ideal:
             q = g @ rep
             dev = max(dev, float(np.hypot(Xf[:, 0] - q[0], Xf[:, 1] - q[1]).min()))
     devx = Fraction(dev * 1.01 + 2e-16)
-    Wt = [int(round(Fraction(Wq[o["index"]]) * (1 << EW))) for o in orbits]
-    devw = max(abs(Fraction(Wq[o["index"]]) - Fraction(t, 1 << EW)) for o, t in zip(orbits, Wt))
+    Wt = [int(round(Fraction(Wq[o["index"]]) * (1 << weight_bits))) for o in orbits]
+    devw = max(abs(Fraction(Wq[o["index"]]) - Fraction(t, 1 << weight_bits)) for o, t in zip(orbits, Wt))
     devx_f, devw_f = float(vr.frac_hi(devx)), float(vr.frac_hi(devw))
     r2max = max(Fraction(p[0]) ** 2 + Fraction(p[1]) ** 2 for p in Xq)
     margin = 1.0 - math.sqrt(float(r2max))
@@ -266,8 +265,8 @@ def prove_group(n, Xq, Wq, group):
         return stored, dict(proved=False, mode=mode, reason="%d equations but only %d unknowns" % (M, U))
     if M * U > MAX_SYSTEM:
         return stored, dict(proved=False, mode=mode, reason="system too large (%d x %d)" % (M, U))
-    rmax0 = math.sqrt(float(max(Fraction(x, 1 << EX) ** 2 + Fraction(y, 1 << EX) ** 2 for x, y in gx_pts))) * (1 + 1e-12)
-    ex = Exact(rows, [p[0] for p in gx_pts], [p[1] for p in gx_pts])
+    rmax0 = math.sqrt(float(max(Fraction(x, 1 << coord_bits) ** 2 + Fraction(y, 1 << coord_bits) ** 2 for x, y in gx_pts))) * (1 + 1e-12)
+    ex = Exact(rows, [p[0] for p in gx_pts], [p[1] for p in gx_pts], coord_bits=coord_bits)
     pi_lo, pi_hi = PI_FR
     col = []
     c = R
@@ -280,10 +279,10 @@ def prove_group(n, Xq, Wq, group):
     J_hi = np.zeros((M, U))
     sizes = [o["size"] for o in orbits]
     for kk, (l, m, part) in enumerate(rows):
-        den = 1 << (EX * l)
+        den = 1 << (coord_bits * l)
         sig = [(-1) ** ((m // k) * o["par"]) if o["kind"] == "axis" else 1 for o in orbits]
         total = sum(sizes[i] * sig[i] * Wt[i] * ex.val[kk][i] for i in range(R))
-        tot = Fraction(total, den << EW)
+        tot = Fraction(total, den << weight_bits)
         if l == 0:
             a, b = tot - pi_hi, tot - pi_lo
         else:
@@ -292,11 +291,11 @@ def prove_group(n, Xq, Wq, group):
         for i in range(R):
             J_lo[kk, i], J_hi[kk, i] = rnd(sizes[i] * sig[i] * ex.val[kk][i], den)
             if l >= 1 and npar[i] >= 1:
-                d1 = (den >> EX) << EW
+                d1 = (den >> coord_bits) << weight_bits
                 J_lo[kk, col[i]], J_hi[kk, col[i]] = rnd(sizes[i] * sig[i] * Wt[i] * ex.gx[kk][i], d1)
                 if npar[i] == 2:
                     J_lo[kk, col[i] + 1], J_hi[kk, col[i] + 1] = rnd(sizes[i] * Wt[i] * ex.gy[kk][i], d1)
-    Wrep = np.array([float(vr.frac_lo(Fraction(t, 1 << EW))) for t in Wt])
+    Wrep = np.array([float(vr.frac_lo(Fraction(t, 1 << weight_bits))) for t in Wt])
     size_a = np.array(sizes, dtype=float)
     ls = np.array([r[0] for r in rows])
     # residual bound of the stored decimals: centre residual plus first-order variation (Kellogg bound)
@@ -397,10 +396,23 @@ def prove_disk(n, Xq, Wq):
     if len(rots) > 1:
         tries.append([np.eye(2)])
     best = None
+    # High-precision input can lose its useful digits when rounded to the
+    # ordinary dyadic grid. Retry the *same* enclosure test on a finer grid
+    # before discarding symmetry. Neither acceptance tolerance nor the
+    # interval bounds are relaxed. Ordinary binary64 data need no retry.
+    has_extra_precision = any(Fraction(v).denominator.bit_length() > 80
+                              for p in Xq for v in p)
     for g in tries:
         stored, exist = prove_group(n, Xq, Wq, g)
         if stored is None:
             continue
+        if (has_extra_precision and stored.get("res_ok")
+                and not exist.get("proved")
+                and exist.get("reason", "").startswith("Krawczyk test failed")):
+            refined_stored, refined_exist = prove_group(
+                n, Xq, Wq, g, coord_bits=110, weight_bits=140)
+            if refined_exist.get("proved"):
+                return refined_stored, refined_exist
         if best is None:
             best = (stored, exist)
         if exist.get("proved"):
