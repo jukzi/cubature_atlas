@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-40-291-PI-SLT",
+ "file": "rules/literature/2d/square/asym/slobodkins_tausch_2023/CA-C2-40-291-PI-SLT.json",
+ "domain": "square",
+ "degree": 40,
+ "points": 291,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "814f8a38a66c8541",
+ "stored": {
+  "res_bound": 1.4020157296088433e-14,
+  "res_ok": true,
+  "margin_exact": 0.0017074831676874,
+  "minw_exact": 0.0004368471919066897,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.198657628979115e-16,
+  "kratio": 0.6666666827780388,
+  "mode": "full",
+  "equations": 861,
+  "unknowns": 873,
+  "dist": 1.5897847500458896e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.29,
+ "ok_stored": true,
+ "ok_exist": true
+}
