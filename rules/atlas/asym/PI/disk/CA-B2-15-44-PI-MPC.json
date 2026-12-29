@@ -59,5 +59,6 @@
   [-0.7074387449600663, -0.2930307227106603, 0.0815395916164132]
  ],
  "copied_from": "rules/rabinowitz_richter_1969/disk/CA-B2-15-44-PI-RR.json",
- "reference": 62
+ "reference": 62,
+ "interpolation": {"degree": 7, "condition": 2.686695796342824}
 }

@@ -17,5 +17,6 @@
   [-0.4318055965816745, -0.5599499323696219, 0.7853981633974483]
  ],
  "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
- "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py disk 3 TW 4 6 --central --out /tmp/centraldisk --tries 3"}
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py disk 3 TW 4 6 --central --out /tmp/centraldisk --tries 3"},
+ "interpolation": {"degree": 1, "condition": 1.0}
 }

@@ -288,5 +288,6 @@
   [-0.4360042656406573, -0.8993179026171568, 0.000772276072839]
  ],
  "copied_from": "rules/takaki_2022/disk/CA-B2-39-273-PI-TFR.json",
- "reference": 45
+ "reference": 45,
+ "interpolation": {"degree": 21, "condition": 70.9730179840359}
 }

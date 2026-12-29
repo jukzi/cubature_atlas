@@ -175,5 +175,6 @@
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Uniform radial spiral, antipodal pairs, normalized Zernike moments with analytic prescribed-radius mass derivative; complete pair and independent node deletion and refit.",
- "reproduce": {"script": "rules/theoretical_weights/search.py", "seed": 42, "command": "python rules/theoretical_weights/search.py --domain disk --degree 15 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/theoretical_weights/search.py", "seed": 42, "command": "python rules/theoretical_weights/search.py --domain disk --degree 15 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "interpolation": {"degree": 15, "condition": 8313868591.429665}
 }

@@ -130,5 +130,6 @@
   [-0.10728533948842196, -0.979899590208094, 0.007814296191820978],
   [-0.10728533948842128, 0.9798995902080941, 0.007814296191820978]
  ],
- "copied_from": "rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-25-116-PI-MPC.json"
+ "copied_from": "rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-25-116-PI-MPC.json",
+ "interpolation": {"degree": 13, "condition": 42.45258690369832}
 }

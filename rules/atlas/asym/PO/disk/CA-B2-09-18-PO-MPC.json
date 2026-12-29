@@ -33,5 +33,6 @@
   [0.0, -0.3533551736935301, 0.36089243784037733]
  ],
  "copied_from": "rules/piessens_haegemans_1975/disk/CA-B2-09-18-PO-PH.json",
- "reference": 60
+ "reference": 60,
+ "interpolation": {"degree": 4, "condition": 6.811448117194191}
 }

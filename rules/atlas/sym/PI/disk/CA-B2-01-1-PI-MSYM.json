@@ -16,5 +16,6 @@
   [0.0, 0.0, 3.141592653589793]
  ],
  "copied_from": "rules/stroud_lether_1971/disk/CA-B2-01-1-PI-SL.json",
- "reference": 42
+ "reference": 42,
+ "interpolation": {"degree": 0, "condition": 1.0}
 }
