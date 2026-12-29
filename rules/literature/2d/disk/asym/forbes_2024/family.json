@@ -1,0 +1,22 @@
+{
+  "id": "forbes_2024",
+  "tag": "FOR24",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Forbes 2024 (disk, literature)",
+    "de": "Forbes 2024 (Kreisscheibe, Literatur)"
+  },
+  "short": {
+    "en": "Forbes",
+    "de": "Forbes"
+  },
+  "description": {
+    "en": "Positive interior cubature on the disk with sixfold rotational symmetry, suitable for efficient high-degree polynomial integration.",
+    "de": "Kubatur auf der Kreisscheibe mit positiven Gewichten, inneren Knoten und sechsfacher Drehsymmetrie zur effizienten Integration hochgradiger Polynome."
+  },
+  "references": [
+    118
+  ],
+  "author": "G. W. Forbes"
+}

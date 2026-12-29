@@ -50,6 +50,7 @@ LITERATURE_HOMES = {
     "chuluunbaatar_2022": "2d",
     "diallo_worku_2026": "2d",
     "festa_sommariva_2012": "2d",
+    "forbes_2024": "2d",
     "franke_1971": "2d",
     "frontin_2021": "4d",
     "gauss_legendre": "1d",
