@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-07-46-PI-GR13",
+ "file": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-07-46-PI-GR13.json",
+ "domain": "sphere3",
+ "degree": 7,
+ "points": 46,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "588ec7eca8d29887",
+ "stored": {
+  "res_bound": 1.9999939240029005e-12,
+  "res_ok": true,
+  "margin_exact": -1.306830018071296e-16,
+  "minw_exact": 0.274155677810231,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-sphere3-ring-product",
+  "dist": 6.598297402671139e-11,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
