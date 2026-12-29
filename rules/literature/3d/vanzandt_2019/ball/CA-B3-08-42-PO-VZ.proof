@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-08-42-PO-VZ",
+ "file": "rules/literature/3d/vanzandt_2019/ball/CA-B3-08-42-PO-VZ.json",
+ "domain": "ball",
+ "degree": 8,
+ "points": 42,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "b4e2e6cde0bde6d0",
+ "stored": {
+  "res_bound": 1.0237626751773258e-16,
+  "res_ok": true,
+  "margin_exact": -0.6172702231106069,
+  "minw_exact": 0.00017726025824702475,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 4.522853463863545e-10,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 42,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 11.8,
+ "ok_stored": true,
+ "ok_exist": true
+}
