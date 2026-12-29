@@ -1,0 +1,45 @@
+{
+ "id": "CA-W3-03-21-PI-LM25",
+ "domain": "prism",
+ "family": "libmesh_2025",
+ "dimension": 3,
+ "degree": 3,
+ "points": 21,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proposed",
+ "symmetry": "full",
+ "author": "libMesh contributors",
+ "source": "libMesh v1.8.4 release (2025-10-06), quadrature_nodal_3D.C, PRISM21 nodal quadrature: https://github.com/libMesh/libmesh/blob/v1.8.4/src/quadrature/quadrature_nodal_3D.C. Published software source, not a journal table.",
+ "method": "Exact published nodal weight expressions and decimal constants on the same reference element, no refit. Interpolation metadata describes largest complete full-column-rank total-degree polynomial reconstruction (unweighted L2-orthonormal Vandermonde 2-norm), not the full finite-element shape-function space.",
+ "interpolation": {
+  "degree": 2,
+  "condition": 4.122006242110712
+ },
+ "references": [
+  142
+ ],
+ "nodes": [
+  [0,0,-1,0.008333333333333333],
+  [0,0,1,0.008333333333333333],
+  [1,0,-1,0.008333333333333333],
+  [1,0,1,0.008333333333333333],
+  [0,1,-1,0.008333333333333333],
+  [0,1,1,0.008333333333333333],
+  [0.5,0,-1,0.022222222222222223],
+  [0.5,0,1,0.022222222222222223],
+  [0.5,0.5,-1,0.022222222222222223],
+  [0.5,0.5,1,0.022222222222222223],
+  [0,0.5,-1,0.022222222222222223],
+  [0,0.5,1,0.022222222222222223],
+  [0,0,0,0.03333333333333333],
+  [1,0,0,0.03333333333333333],
+  [0,1,0,0.03333333333333333],
+  [0.3333333333333333,0.3333333333333333,-1,0.075],
+  [0.3333333333333333,0.3333333333333333,1,0.075],
+  [0.5,0,0,0.08888888888888889],
+  [0.5,0.5,0,0.08888888888888889],
+  [0,0.5,0,0.08888888888888889],
+  [0.3333333333333333,0.3333333333333333,0,0.3]
+ ]
+}
