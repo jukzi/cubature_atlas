@@ -36,6 +36,7 @@ SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
 ALL = SOLIDS + ("disk",)
 FOUR_D = ("tesseract", "pentatope")
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
+COLLOCATED_4D_MAX_DEGREE = 11
 SYMMETRIC = ("minimal_fully_symmetric",)
 # Interval formulas remain available as standalone generators; the search
 # dispatcher never visits the interval or calls the retired Polyquad backend.
@@ -103,12 +104,14 @@ def gaps(rows, degree=None, maximum=None):
     return [n for n in range(1, end+1, 2) if n not in have]
 
 
-def iter_jobs(series, degree=None, maximum=None, *, continuous=False):
-    """Plan finite previews or visit every odd degree in a fair, lazy sweep.
+def iter_jobs(series, degree=None, maximum=None, *, continuous=False, blocked=None):
+    """Plan finite previews or fairly revisit gaps in continuous rounds.
 
-    Each (degree, domain, family) is visited at most once in a continuous
-    run, whether it succeeds, fails or has no admissible count. The caller
-    rechecks the live catalog immediately before attempting a missing degree.
+    A round offers at most one attempt per domain/family. Retry the least
+    attempted gaps near demonstrated degrees before spending more time far
+    beyond the known frontier. Probe one new odd degree with exponential
+    backoff until success extends that frontier; there is no degree ceiling
+    other than a backend's actual supported range.
     """
     series = sorted(series)
     if not series:
@@ -118,11 +121,61 @@ def iter_jobs(series, degree=None, maximum=None, *, continuous=False):
         yield from sorted((n, domain, folder) for domain, folder in series
                           for n in gaps(snapshots[domain, folder], degree, maximum))
         return
-    present = {key: {r.degree for r in rows} for key, rows in snapshots.items()}
-    for n in count(1, 2):
-        for domain, folder in series:
-            if n not in present[domain, folder]:
-                yield n, domain, folder
+
+    blocked = blocked if blocked is not None else set()
+    attempted = {key: {} for key in series}
+    highest = {key: max((r.degree for r in rows), default=0) for key, rows in snapshots.items()}
+    frontier = {key: max(11, n+1+n%2) for key, n in highest.items()}
+    probe_after = {key: 4 for key in series}
+    probe_delay = {key: 4 for key in series}
+    # This is a solver capability, not a user-imposed degree limit.
+    limits = {key: (COLLOCATED_4D_MAX_DEGREE
+                    if key[0] in FOUR_D and logical_family(key[1]) in BOUNDARY else None)
+              for key in series}
+
+    for sweep in count(1):
+        active = False
+        for key in series:
+            domain, folder = key
+            rows = snapshots[key] if sweep == 1 else catalog(folder, domain)
+            have = {r.degree for r in rows}
+            last = max(have, default=0)
+            if last > highest[key]:
+                highest[key] = last
+                frontier[key] = max(frontier[key], last+1+last%2)
+                probe_delay[key] = 4
+                probe_after[key] = sweep+4
+
+            limit = limits[key]
+            if sweep >= probe_after[key]:
+                probe = frontier[key]+2
+                if limit is None or probe <= limit:
+                    frontier[key] = probe
+                probe_delay[key] *= 2
+                probe_after[key] = sweep+probe_delay[key]
+
+            top = frontier[key] if limit is None else min(frontier[key], limit)
+            choices = [n for n in range(1, top+1, 2)
+                       if n not in have and (n, domain, folder) not in blocked]
+            if not choices:
+                continue
+            visits = attempted[key]
+            # Distance is a proxy for availability of warm starts; the
+            # attempt count prevents an awkward low-degree gap monopolizing
+            # a family. Every eligible gap is eventually revisited.
+            def priority(n):
+                distance = min((abs(n-d) for d in have), default=n)
+                return visits.get(n, 0), distance, n
+            n = min(choices, key=priority)
+            visits[n] = visits.get(n, 0)+1
+            active = True
+            yield n, domain, folder
+
+        if not active:
+            # All currently available work is filled or mathematically
+            # ruled out. Don't spin while waiting for a later probe or a
+            # concurrent catalog update; Ctrl+C still interrupts normally.
+            time.sleep(1)
 
 
 def degree_present(folder, domain, degree):
@@ -1559,8 +1612,8 @@ class Search:
     def four_dimensional(self):
         """Use only stock-proof-compatible native orbit solvers on 4D domains."""
         if self.family in BOUNDARY:
-            if self.n > 11:
-                print("The 4D collocated grid supports degrees through 11.")
+            if self.n > COLLOCATED_4D_MAX_DEGREE:
+                print(f"The 4D collocated grid supports degrees through {COLLOCATED_4D_MAX_DEGREE}.")
                 return
             mode = ("--recursive",) if self.family == BOUNDARY[1] else ()
             if self.dom == "tesseract" and self.n >= 4:
@@ -1685,9 +1738,9 @@ def positive(value):
 
 
 def main(folder, argv=None):
-    """Visit selected domains in increasing degree order; continue by default."""
+    """Visit selected domain/family gaps; retry continuously by default."""
     parser = argparse.ArgumentParser(description=__doc__,
-        epilog="Without --degree or --max-degree, search odd degrees continuously until interrupted.")
+        epilog="Without --degree or --max-degree, revisit odd-degree gaps and probe higher degrees until interrupted.")
     family_id = None if folder is None else logical_family(folder)
     parser.add_argument("--domain", "--gebiet", choices=ALL + FOUR_D if folder is None else DOMAINS[family_id],
                         type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
@@ -1695,7 +1748,7 @@ def main(folder, argv=None):
     group.add_argument("--degree", "--grad", type=positive)
     group.add_argument("--max-degree", type=positive, help="inclusive upper limit for the odd-degree sweep")
     parser.add_argument("--tries", type=positive, default=4, help="start and deletion search budget")
-    parser.add_argument("--seed", type=int, default=None, help="explicit replay seed; defaults to a fresh seed for NI/NO/PO, 42 otherwise")
+    parser.add_argument("--seed", type=int, default=None, help="explicit replay seed (sequence start in continuous mode); fresh defaults for continuous and signed searches")
     parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver (shared across all attempts for one NI/NO/PO job)")
     parser.add_argument("--max-dense-elements", type=positive, default=None,
                         help="optional additional principal matrix entry limit for full-symmetry tetra/cube fits; default derives from half of available RAM")
@@ -1726,8 +1779,7 @@ def main(folder, argv=None):
             parser.error("these canonical grids have odd exact degree")
         folders = [folder]
 
-    # Keep one shared degree cursor for all active series: a difficult or
-    # impossible family must not make us retry its failed grade indefinitely.
+    # Give every selected domain/family a turn before revisiting another gap.
     series = [(domain, family) for family in folders
               if not (even and logical_family(family) in FIXED)
               for domain in DOMAINS[logical_family(family)]
@@ -1740,26 +1792,38 @@ def main(folder, argv=None):
     # never consume the continuous job generator to look for one.
     signed_families = {PI[:-2]+q for q in ("NI", "NO", "PO")}
     signed_seed = None
+    continuous_seed = None
+    continuous_index = 0
+    blocked = set()
     failed = 0
     attempted = False
     try:
         for degree, domain, job_folder in iter_jobs(
-                series, options.degree, options.max_degree, continuous=continuous):
+                series, options.degree, options.max_degree, continuous=continuous, blocked=blocked):
             try:
                 if not options.dry_run and degree_present(job_folder, domain, degree):
                     # Planning is lazy, but another worker may have finished the grade.
                     continue
                 attempted = True
                 with tempfile.TemporaryDirectory(prefix="atlas-search-") as directory:
-                    if (options.seed is None and not options.dry_run
+                    if (not continuous and options.seed is None and not options.dry_run
                             and logical_family(job_folder) in signed_families and signed_seed is None):
                         signed_seed = secrets.randbits(31)
                         print(f"Signed/exterior search seed: {signed_seed} (use --seed to replay)", flush=True)
                     job_options = argparse.Namespace(**vars(options))
-                    job_options.seed = options.seed if options.seed is not None else (
-                        signed_seed if logical_family(job_folder) in signed_families and signed_seed is not None else 42)
+                    if continuous:
+                        if continuous_seed is None:
+                            continuous_seed = options.seed if options.seed is not None else secrets.randbits(31)
+                        # Unique deterministic seeds until the 32-bit sequence wraps.
+                        # Replay any single job with --degree and its logged seed.
+                        job_options.seed = (continuous_seed + continuous_index) % 2**32
+                        continuous_index += 1
+                    else:
+                        job_options.seed = options.seed if options.seed is not None else (
+                            signed_seed if logical_family(job_folder) in signed_families and signed_seed is not None else 42)
                     job = Search(job_folder, domain, degree, job_options, Path(directory))
-                    print(f"{logical_family(job_folder)}/{domain} degree={degree} estimate={job.start}", flush=True)
+                    suffix = f" seed={job_options.seed}" if continuous else ""
+                    print(f"{logical_family(job_folder)}/{domain} degree={degree} estimate={job.start}{suffix}", flush=True)
                     if options.dry_run:
                         if job.skip_reason is not None:
                             print(job.skip_reason, flush=True)
@@ -1772,6 +1836,10 @@ def main(folder, argv=None):
                         print("Insufficient available RAM during fit; continuing search.", file=sys.stderr)
                         path = job.best
                     if path is None:
+                        if continuous and job.skip_reason is not None:
+                            # Bounds and point-saving caps cannot be improved by a
+                            # different random start. Replan on the next invocation.
+                            blocked.add((degree, domain, job_folder))
                         if job.skip_reason is None:
                             print("No valid candidate found.", file=sys.stderr)
                             failed += 1

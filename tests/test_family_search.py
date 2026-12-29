@@ -454,7 +454,7 @@ class SearchTests(unittest.TestCase):
             job.assert_not_called()
         self.assertFalse(list(folder.rglob("CA-*.json")))
 
-    def test_continuous_jobs_are_lazy_ordered_and_extend_beyond_preview(self):
+    def test_continuous_rounds_revisit_gaps_fairly_and_probe_higher(self):
         from itertools import islice
         a, b = self.family("equal_weights"), self.family(search.PI)
         series = [("triangle", b), ("square", b), ("triangle", a)]
@@ -464,13 +464,39 @@ class SearchTests(unittest.TestCase):
             return [search.Entry(Path("stored"), n, 1, "PI")
                     for n in existing[domain, folder]]
         with patch.object(search, "catalog", side_effect=rows):
-            actual = list(islice(search.iter_jobs(series, continuous=True), 40))
-        expected = [(n, dom, folder) for n in range(1, 100, 2)
-                    for dom, folder in sorted(series)
-                    if n not in existing[dom, folder]]
-        self.assertEqual(actual, expected[:40])
-        self.assertGreater(actual[-1][0], 11)
-        self.assertEqual(len(actual), len(set(actual)))
+            actual = list(islice(search.iter_jobs(series, continuous=True), 60))
+        for i in range(0, len(actual), len(series)):
+            self.assertEqual([(dom, folder) for _, dom, folder in actual[i:i+len(series)]],
+                             sorted(series))
+        self.assertEqual([n for n, _, _ in actual[:3]], [5, 3, 3])
+        self.assertGreater(max(n for n, _, _ in actual), 11)
+        self.assertLessEqual(max(n for n, _, _ in actual), 15)
+        self.assertLess(len(set(actual)), len(actual))
+        self.assertTrue(all(n not in existing[dom, folder] for n, dom, folder in actual))
+
+    def test_continuous_replans_concurrent_frontier_and_blocks_impossible_jobs(self):
+        folder = self.family(search.PI)
+        have = {1, 3}
+        blocked = set()
+        def rows(*_):
+            return [search.Entry(Path("stored"), n, 1, "PI") for n in have]
+        with patch.object(search, "catalog", side_effect=rows):
+            jobs = search.iter_jobs([("triangle", folder)], continuous=True, blocked=blocked)
+            first = next(jobs)
+            self.assertEqual(first[0], 5)
+            blocked.add(first)
+            self.assertEqual(next(jobs)[0], 7)
+            have.update({7, 9, 11, 13, 15})
+            remaining = [next(jobs) for _ in range(7)]
+        self.assertEqual(remaining[0][0], 17)
+        self.assertTrue(all(n not in have and (n, dom, f) not in blocked for n, dom, f in remaining))
+
+    def test_continuous_respects_4d_collocated_backend_range(self):
+        from itertools import islice
+        folder = self.family("boundary_collocated")
+        with patch.object(search, "catalog", return_value=[]):
+            jobs = list(islice(search.iter_jobs([("pentatope", folder)], continuous=True), 30))
+        self.assertEqual({n for n, _, _ in jobs}, set(range(1, 12, 2)))
 
     def test_continuous_interrupt_preserves_rules_and_skips_concurrent_grade(self):
         folder = self.family(search.PI)
@@ -484,12 +510,15 @@ class SearchTests(unittest.TestCase):
             if job.n == 3:
                 # The original snapshot did not include degree five.
                 shutil.copyfile(concurrent, folder/"triangle"/concurrent.name)
-            if job.n == 15:
+            if len(visited) == 12:
                 raise KeyboardInterrupt
             return None
         with patch.object(search.Search, "solve", solve):
             self.assertEqual(search.main(folder, ["--domain", "triangle", "--tries", "1"]), 130)
-        self.assertEqual(visited, [1, 3, 7, 9, 11, 13, 15])
+        self.assertEqual(visited[:2], [1, 3])
+        self.assertNotIn(5, visited)
+        self.assertLess(len(set(visited)), len(visited))
+        self.assertGreater(max(visited), 11)
         saved, = (folder/"triangle").glob("CA-T2-01-*.json")
         self.assertEqual(search.load_rule(saved)["degree"], 1)
         self.assertEqual((folder/"triangle"/concurrent.name).read_bytes(), concurrent.read_bytes())
@@ -654,17 +683,24 @@ class SearchTests(unittest.TestCase):
         fresh.assert_not_called()
         self.assertEqual(seen[-1],42)
 
-    def test_empty_signed_default_continues_with_one_replay_seed(self):
-        folder = self.family(search.PI[:-2]+"NO")
+    def test_continuous_seeds_are_fresh_and_explicit_replayable(self):
+        folder = self.family("equal_weights")
+        args = ["--domain", "triangle", "--tries", "1"]
         seen = []
         def record(job):
             seen.append((job.n, job.args.seed))
-            if job.n == 15:
+            if len(seen) == 12:
                 raise KeyboardInterrupt
         with patch.object(search.secrets, "randbits", return_value=12345) as fresh, patch.object(search.Search, "solve", record):
-            self.assertEqual(search.main(folder, ["--domain", "triangle", "--tries", "1"]), 130)
-        self.assertEqual(seen, [(n, 12345) for n in range(1, 16, 2)])
-        fresh.assert_called_once_with(31)
+            self.assertEqual(search.main(folder, args), 130)
+            fresh.assert_called_once_with(31)
+            original = list(seen)
+            self.assertEqual([seed for _, seed in seen], list(range(12345, 12357)))
+            self.assertLess(len({n for n, _ in seen}), len(seen))
+            seen.clear()
+            self.assertEqual(search.main(folder, args+["--seed", "12345"]), 130)
+            self.assertEqual(seen, original)
+            fresh.assert_called_once_with(31)
         self.assertFalse(list(folder.rglob("CA-*.json")))
 
     def test_signed_search_beats_positive_baseline(self):
