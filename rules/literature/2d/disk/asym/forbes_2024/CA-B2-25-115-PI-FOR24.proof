@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-25-115-PI-FOR24",
+ "file": "rules/literature/2d/disk/asym/forbes_2024/CA-B2-25-115-PI-FOR24.json",
+ "domain": "disk",
+ "degree": 25,
+ "points": 115,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9d3d645592819ef0",
+ "stored": {
+  "res_bound": 2.0256118500310477e-12,
+  "res_ok": true,
+  "margin_exact": 0.005876587549999868,
+  "minw_exact": 0.00451667917,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.352337759807672e-12,
+  "mode": "c6",
+  "equations": 57,
+  "unknowns": 58,
+  "dist": 7.758412348175052e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
