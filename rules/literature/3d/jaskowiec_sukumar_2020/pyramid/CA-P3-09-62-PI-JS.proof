@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-09-62-PI-JS",
+ "file": "rules/literature/3d/jaskowiec_sukumar_2020/pyramid/CA-P3-09-62-PI-JS.json",
+ "domain": "pyramid",
+ "degree": 9,
+ "points": 62,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "31153f664d691ea8",
+ "stored": {
+  "res_bound": 5.9279544509784546e-15,
+  "res_ok": true,
+  "margin_exact": 0.01570840570495663,
+  "minw_exact": 0.0046906432776283764,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.921310413174557e-17,
+  "kratio": 0.6666667340964675,
+  "mode": "sym8",
+  "equations": 44,
+  "unknowns": 45,
+  "dist": 6.892160397963739e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

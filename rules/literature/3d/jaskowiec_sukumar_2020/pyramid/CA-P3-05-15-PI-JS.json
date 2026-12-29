@@ -10,7 +10,7 @@
  "author": "Jaśkowiec–Sukumar",
  "source": "J. Jaśkowiec, N. Sukumar: High-order symmetric cubature rules for tetrahedra and pyramids. Int. J. Numer. Methods Eng. 122(1) (2021), 148–171, doi:10.1002/nme.6528; numerical transcription by John Burkardt, https://people.sc.fsu.edu/~jburkardt/py_src/pyramid_jaskowiec_rule/pyramid_jaskowiec_rule.py; data function rule05 explicitly MIT licensed; file SHA256 3baa7b771c1cbd24bd47a23934a099b4a00e0bc3d6fe86f3cb834bf34a2d4640",
  "method": "MIT numeric-data transcription (20 decimal places), rounded to binary64, not original 128-digit supplement; original coordinates; normalized weights multiplied by 4/3 in rational arithmetic before binary64; no fitting or modifications",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.7307094695547904, 0.09031256924049484],
   [0.0, 0.0, 0.0061972328581905885, 0.08627858024200773],
