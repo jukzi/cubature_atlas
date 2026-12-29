@@ -1,0 +1,34 @@
+{
+ "id": "CA-C2-501-63504-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/square/CA-C2-501-63504-PI-SBP.json",
+ "domain": "square",
+ "degree": 501,
+ "points": 63504,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5428423674ce3522",
+ "stored": {
+  "res_bound": 2.1973962298804413e-12,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 9.997961655569508e-10,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.116185067944861e-16,
+  "kratio": 0.6666730344269413,
+  "mode": "tensor2 (1D rule with 252 nodes, exact product structure)",
+  "equations": 251,
+  "unknowns": 251,
+  "dist": 1.0008452818405585e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 2.67,
+  "quality_proved": "PI"
+ },
+ "seconds": 146.07,
+ "ok_stored": true,
+ "ok_exist": true
+}
