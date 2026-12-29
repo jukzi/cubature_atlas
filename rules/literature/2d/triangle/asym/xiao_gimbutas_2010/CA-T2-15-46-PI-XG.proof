@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-15-46-PI-XG",
+ "file": "rules/literature/2d/triangle/asym/xiao_gimbutas_2010/CA-T2-15-46-PI-XG.json",
+ "domain": "triangle",
+ "degree": 15,
+ "points": 46,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ea2f2239a5441e8f",
+ "stored": {
+  "res_bound": 4.609220530796579e-15,
+  "res_ok": true,
+  "margin_exact": 0.012066073191538077,
+  "minw_exact": 0.0023224295379006997,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.564709353458062e-17,
+  "kratio": 0.666666666709768,
+  "mode": "full",
+  "equations": 136,
+  "unknowns": 138,
+  "dist": 3.3034397750952716e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.2,
+ "ok_stored": true,
+ "ok_exist": true
+}
