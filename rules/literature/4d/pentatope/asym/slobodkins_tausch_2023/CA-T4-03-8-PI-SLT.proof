@@ -1,0 +1,28 @@
+{
+ "id": "CA-T4-03-8-PI-SLT",
+ "file": "rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-03-8-PI-SLT.json",
+ "domain": "pentatope",
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b7627ea346b09fe8",
+ "stored": {
+  "res_bound": 1.8843048189844806e-15,
+  "res_ok": true,
+  "margin_exact": 0.03013768843840148,
+  "minw_exact": 0.004498000381957911,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-cubic-simplex-curve",
+  "dist": 3.049984706850171e-14,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.43,
+ "ok_stored": true,
+ "ok_exist": true
+}
