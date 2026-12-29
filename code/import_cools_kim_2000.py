@@ -12,7 +12,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
-from rule_io import dumps_rule  # noqa: E402
+from rule_paths import rule_destination  # noqa: E402
+from rule_io import dumps_rule, pack_rule  # noqa: E402
 
 FAMILY = "cools_kim_2000"
 SOURCE = ("R. Cools, K. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7(3) "
@@ -72,8 +73,7 @@ def orbit(kind, x, y):
 
 
 def main():
-    outdir = os.path.join(HERE, "..", "rules", FAMILY, "disk")
-    os.makedirs(outdir, exist_ok=True)
+    root = os.path.join(HERE, "..")
     for (name, degree, n), text in TABLES.items():
         nodes = []
         for line in text.splitlines():
@@ -88,6 +88,8 @@ def main():
                 "origin": "literature", "method": "taken from the literature (17 digits as printed, symmetric orbits generated), moment equations re-checked by the build",
                 "author": "Cools, Kim", "source": SOURCE % name, "status": "proven",
                 "nodes": [[x, y] for x, y, w in nodes], "weights": [w for x, y, w in nodes]}
+        outdir = str(rule_destination(os.path.join(root, "rules"), pack_rule(rule)))
+        os.makedirs(outdir, exist_ok=True)
         with open(os.path.join(outdir, rid + ".json"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(dumps_rule(rule).rstrip("\n") + "\n")
         print(rid, n, "sum w =", sum(w for x, y, w in nodes))
