@@ -797,7 +797,10 @@
     "qualityInterpolationDetail": "78f370f8e2cac7df",
     "cmpInterpolationDegree": "8a471e53f661a3ba",
     "cmpInterpolationCondition": "7343d7538fa501ef",
-    "cmpInterpolationTip": "27399d9164d10761"
+    "cmpInterpolationTip": "27399d9164d10761",
+    "cmpWinner": "f87dfe95d11dba7a",
+    "cmpWinnerLegend": "039aab14ea512220",
+    "cmpSymmetryGroup": "0730316664c8bf11"
   },
   "workspaceLabel": "图集工作区",
   "workspaceOverview": "概览",
@@ -1622,5 +1625,8 @@
   "qualityInterpolationDetail": "节点可进行给定次数的多项式插值，在所声明的基下插值范德蒙德矩阵的条件数有限。插值不必对称；此有序筛选将插值和边界配点规则列在对称规则之后。",
   "cmpInterpolationDegree": "插值次数",
   "cmpInterpolationCondition": "插值条件数 κ₂",
-  "cmpInterpolationTip": "声明的正交归一基下范德蒙德矩阵的已记录插值次数和二范数条件数。节点多于基函数时，表示满列秩的多项式重构，而非任意数据插值。没有记录的数据不会估算。"
+  "cmpInterpolationTip": "声明的正交归一基下范德蒙德矩阵的已记录插值次数和二范数条件数。节点多于基函数时，表示满列秩的多项式重构，而非任意数据插值。没有记录的数据不会估算。",
+  "cmpWinner": "此指标的较优值",
+  "cmpWinnerLegend": "★ 单项指标的较优值。相同、未知或不可比较的值，以及没有统一优劣标准的特征不标星。",
+  "cmpSymmetryGroup": "对称群"
 }

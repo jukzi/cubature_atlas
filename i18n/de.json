@@ -797,7 +797,10 @@
     "qualityInterpolationDetail": "78f370f8e2cac7df",
     "cmpInterpolationDegree": "8a471e53f661a3ba",
     "cmpInterpolationCondition": "7343d7538fa501ef",
-    "cmpInterpolationTip": "27399d9164d10761"
+    "cmpInterpolationTip": "27399d9164d10761",
+    "cmpWinner": "f87dfe95d11dba7a",
+    "cmpWinnerLegend": "039aab14ea512220",
+    "cmpSymmetryGroup": "0730316664c8bf11"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1623,5 +1626,8 @@
   "qualityInterpolationDetail": "Die Knoten ermöglichen Polynominterpolation bis zum angegebenen Grad mit endlicher Konditionszahl der Interpolations-Vandermonde-Matrix in der angegebenen Basis. Interpolation muss nicht symmetrisch sein: Dieser geordnete Filter gruppiert Interpolations- und randkollokierte Regeln oberhalb symmetrischer Regeln.",
   "cmpInterpolationDegree": "Interpolationsgrad",
   "cmpInterpolationCondition": "Interpolations-Konditionszahl κ₂",
-  "cmpInterpolationTip": "Angegebener Interpolationsgrad und 2-Norm-Konditionszahl der Vandermonde-Matrix in der angegebenen orthonormalen Basis. Bei mehr Knoten als Basisfunktionen beschreibt dies eine polynomiale Rekonstruktion mit vollem Spaltenrang, keine Interpolation beliebiger Daten. Fehlende Angaben werden nicht geschätzt."
+  "cmpInterpolationTip": "Angegebener Interpolationsgrad und 2-Norm-Konditionszahl der Vandermonde-Matrix in der angegebenen orthonormalen Basis. Bei mehr Knoten als Basisfunktionen beschreibt dies eine polynomiale Rekonstruktion mit vollem Spaltenrang, keine Interpolation beliebiger Daten. Fehlende Angaben werden nicht geschätzt.",
+  "cmpWinner": "Besserer Wert für dieses Kriterium",
+  "cmpWinnerLegend": "★ Besserer Wert des einzelnen Kriteriums. Kein Stern bei Gleichstand, unbekannten oder unvergleichbaren Werten oder Merkmalen ohne allgemeingültige Präferenz.",
+  "cmpSymmetryGroup": "Symmetriegruppe"
 }

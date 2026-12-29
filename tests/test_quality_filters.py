@@ -99,8 +99,8 @@ assert.strictEqual(b.interpolationCondition,1.75);
 assert.strictEqual(comparisonNumbers('interval',{n:2}).interpolationDegree,undefined);
 """)
         subprocess.run(["node","-e",script],cwd=ROOT,check=True)
-        self.assertIn("numeric('cmpInterpolationDegree','interpolationDegree')",html)
-        self.assertIn("numeric('cmpInterpolationCondition','interpolationCondition')",html)
+        self.assertIn("numeric('cmpInterpolationDegree','interpolationDegree','',false,1)",html)
+        self.assertIn("numeric('cmpInterpolationCondition','interpolationCondition','',false,-1)",html)
 
     def test_formula_metadata_and_family_validation(self):
         fams = atlas.load_families()
