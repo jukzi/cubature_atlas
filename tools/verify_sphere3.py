@@ -237,6 +237,15 @@ def polygon_design(n, Xq, Wq):
 
 
 def prove_design(n, Xq, Wq):
+    # Non-template published configurations: exact products and group
+    # invariant existence certificates. No dependence on source metadata.
+    from sphere3_ring46 import prove_ring46
+    from sphere3_octa_cyclic import prove_octa_cyclic
+    from sphere3_tetrahedral import prove_tetrahedral
+    for verifier in (prove_ring46, prove_octa_cyclic):
+        result = verifier(n, Xq, Wq)
+        if result is not None:
+            return result
     # Every prototype has exact unit norm by construction. Full sign symmetry
     # cancels every monomial with an odd component.
     if len(Xq)==2 and n<=1:
@@ -248,6 +257,12 @@ def prove_design(n, Xq, Wq):
         out=verifier(n,Xq,Wq)
         if out is not None:
             return out
+    # For larger non-template rules, exploit exact rational group orbits
+    # before trying the signed regular-pattern templates of small sizes.
+    if n >= 8:
+        result = prove_tetrahedral(n, Xq, Wq)
+        if result is not None:
+            return result
     for ks in [(1,), (2,), (3,), (4,), (1,4), (1,2,4)]:
         result=signed_design(n,Xq,Wq,ks)
         if result is not None:
