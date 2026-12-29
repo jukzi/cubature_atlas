@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-24-120-PI-VR14",
+ "file": "rules/literature/2d/triangle/interpolation/vioreanu_rokhlin_2014/CA-T2-24-120-PI-VR14.json",
+ "domain": "triangle",
+ "degree": 24,
+ "points": 120,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5deb65634f63aea8",
+ "stored": {
+  "res_bound": 5.691003224228711e-15,
+  "res_ok": true,
+  "margin_exact": 0.004626007851922312,
+  "minw_exact": 0.0001689571588362151,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.146116189611088e-16,
+  "kratio": 0.6666666667202881,
+  "mode": "sym6",
+  "equations": 85,
+  "unknowns": 88,
+  "dist": 8.330270216837652e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.26,
+ "ok_stored": true,
+ "ok_exist": true
+}

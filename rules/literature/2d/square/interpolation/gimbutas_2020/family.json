@@ -1,0 +1,29 @@
+{
+  "id": "gimbutas_2020",
+  "tag": "GI20",
+  "role": "literature",
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  },
+  "quality": "PI",
+  "name": {
+    "en": "Gimbutas interpolation rules (2020)",
+    "de": "Gimbutas-Interpolationsregeln (2020)"
+  },
+  "short": {
+    "en": "Gimbutas 2020",
+    "de": "Gimbutas 2020"
+  },
+  "description": {
+    "en": "Positive-interior square formulas with exactly dim Pₖ nodes for well-conditioned total-degree polynomial interpolation and elevated cubature degree.",
+    "de": "Positive innere Quadratregeln mit genau dim Pₖ Knoten für gut konditionierte Polynominterpolation und erhöhten Kubaturgrad."
+  },
+  "author": "Zydrunas Gimbutas",
+  "references": [
+    130,
+    109
+  ]
+}

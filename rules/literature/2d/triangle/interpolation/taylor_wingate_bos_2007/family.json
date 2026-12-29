@@ -1,0 +1,27 @@
+{
+  "id": "taylor_wingate_bos_2007",
+  "tag": "TWB",
+  "role": "literature",
+  "name": {
+    "en": "Taylor–Wingate–Bos (literature)",
+    "de": "Taylor–Wingate–Bos (Literatur)"
+  },
+  "short": {
+    "en": "Taylor–Wingate–Bos",
+    "de": "Taylor–Wingate–Bos"
+  },
+  "description": {
+    "en": "Positive-weight triangular cubature with unisolvent total-degree cardinal-function interpolation nodes, including some on the boundary.",
+    "de": "Dreieckskubatur mit positiven Gewichten und unisolventen Kardinalfunktions-Knoten zur Polynominterpolation, einschließlich einiger Randknoten."
+  },
+  "author": "M. A. Taylor, B. A. Wingate, L. P. Bos",
+  "references": [
+    121
+  ],
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  }
+}

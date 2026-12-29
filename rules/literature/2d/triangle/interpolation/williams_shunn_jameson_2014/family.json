@@ -1,0 +1,29 @@
+{
+  "id": "williams_shunn_jameson_2014",
+  "tag": "WSJ14",
+  "role": "literature",
+  "name": {
+    "en": "D. M. Williams, L. Shunn, A. Jameson (literature)",
+    "de": "D. M. Williams, L. Shunn, A. Jameson (Literatur)"
+  },
+  "short": {
+    "en": "D. M. Williams, L. Shunn, A. Jameson",
+    "de": "D. M. Williams, L. Shunn, A. Jameson"
+  },
+  "description": {
+    "en": "Fully symmetric positive-interior triangle and tetrahedron quadrature nodes used for polynomial interpolation.",
+    "de": "Vollsymmetrische positive innere Dreiecks- und Tetraederregeln für Polynominterpolation und Integration."
+  },
+  "author": "D. M. Williams, L. Shunn, A. Jameson",
+  "references": [
+    110,
+    32,
+    134
+  ],
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  }
+}

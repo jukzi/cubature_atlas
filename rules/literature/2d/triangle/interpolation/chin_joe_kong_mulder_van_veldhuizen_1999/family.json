@@ -1,0 +1,28 @@
+{
+  "id": "chin_joe_kong_mulder_van_veldhuizen_1999",
+  "tag": "KMV99",
+  "role": "literature",
+  "quality": "PI",
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  },
+  "name": {
+    "en": "Chin–Joe–Kong–Mulder–van Veldhuizen (1999)",
+    "de": "Chin–Joe–Kong–Mulder–van Veldhuizen (1999)"
+  },
+  "short": {
+    "en": "KMV (1999)",
+    "de": "KMV (1999)"
+  },
+  "description": {
+    "en": "Symmetric nodal quadrature for triangular mass-lumped finite elements, based on a Lagrange polynomial space enriched with bubble functions. Positive weights yield diagonal mass matrices.",
+    "de": "Symmetrische Knotenquadratur für Dreiecks-Finite-Elemente mit Massenlumpung; der Lagrange-Polynomraum ist durch Bubble-Funktionen erweitert. Positive Gewichte ergeben diagonale Massenmatrizen."
+  },
+  "author": "M. J. S. Chin-Joe-Kong, W. A. Mulder, M. van Veldhuizen",
+  "references": [
+    136
+  ]
+}

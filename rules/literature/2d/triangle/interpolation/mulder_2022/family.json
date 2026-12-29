@@ -1,0 +1,28 @@
+{
+  "id": "mulder_2022",
+  "tag": "ML22",
+  "role": "literature",
+  "quality": "PI",
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  },
+  "name": {
+    "en": "Mulder mass-lumped interpolation (2022)",
+    "de": "Mulder mass-lumped interpolation (2022)"
+  },
+  "short": {
+    "en": "Mulder (2022)",
+    "de": "Mulder (2022)"
+  },
+  "description": {
+    "en": "Symmetric nodal quadrature for triangular mass-lumped finite elements, based on a Lagrange polynomial space enriched with bubble functions. Positive weights yield diagonal mass matrices.",
+    "de": "Symmetrische Knotenquadratur für Dreiecks-Finite-Elemente mit Massenlumpung; der Lagrange-Polynomraum ist durch Bubble-Funktionen erweitert. Positive Gewichte ergeben diagonale Massenmatrizen."
+  },
+  "author": "W. A. Mulder",
+  "references": [
+    137
+  ]
+}

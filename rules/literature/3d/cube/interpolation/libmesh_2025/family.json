@@ -1,0 +1,28 @@
+{
+  "id": "libmesh_2025",
+  "tag": "LM25",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "libMesh 2025 nodal formulas",
+    "de": "libMesh 2025 Knotenformeln"
+  },
+  "short": {
+    "en": "libMesh",
+    "de": "libMesh"
+  },
+  "description": {
+    "en": "Positive nodal rules supplied by the libMesh finite-element library. They use interpolation nodes of finite-element shape-function spaces and support diagonal mass matrices. They may have low polynomial quadrature degree.",
+    "de": "Positive Knotenregeln der Finite-Elemente-Bibliothek libMesh. Ihre Knoten stimmen mit Interpolationsknoten von Formfunktionen überein und erlauben diagonale Massenmatrizen. Der polynomiale Quadraturgrad kann niedrig sein."
+  },
+  "references": [
+    142
+  ],
+  "author": "libMesh contributors",
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  }
+}

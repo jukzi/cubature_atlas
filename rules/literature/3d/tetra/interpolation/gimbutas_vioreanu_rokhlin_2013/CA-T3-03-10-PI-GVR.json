@@ -1,0 +1,28 @@
+{
+ "id": "CA-T3-03-10-PI-GVR",
+ "family": "gimbutas_vioreanu_rokhlin_2013",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 3,
+ "points": 10,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Public Gimbutas Modepy table; documented affine map from equilateral tetrahedron to unit simplex and constant weight normalization to the reference volume; no refit.",
+ "author": "Zydrunas Gimbutas (Vioreanu–Rokhlin method)",
+ "source": "Gimbutas numerical data in Modepy (MIT), based on the Vioreanu–Rokhlin method, https://doi.org/10.1137/110860082; regenerated independently from original published nodes, not claimed to be the original paper tables. Modepy pinned source: https://github.com/inducer/modepy/blob/23c6d91370932348915b2d7ca52be8a08b367315/modepy/quadrature/vr_quad_data_tet.py; SHA-256 85e28a270028b001b633a0949c90f8928aa0c5372cf5ddfdd2ea8ad2dc6770fc",
+ "status": "proven",
+ "symmetry": "full",
+ "nodes": [
+  [0.07714091970968887, 0.07714091970968881, 0.07714091970968887, 0.008403127078534032],
+  [0.40597452087424457, 0.09402547912575537, 0.0940254791257554, 0.022175693058755084],
+  [0.7685772408709335, 0.07714091970968878, 0.07714091970968887, 0.008403127078534035],
+  [0.0940254791257554, 0.4059745208742447, 0.09402547912575535, 0.022175693058755084],
+  [0.4059745208742447, 0.40597452087424457, 0.0940254791257554, 0.022175693058755084],
+  [0.07714091970968881, 0.7685772408709336, 0.07714091970968887, 0.008403127078534033],
+  [0.0940254791257554, 0.09402547912575537, 0.4059745208742445, 0.022175693058755098],
+  [0.4059745208742446, 0.09402547912575537, 0.4059745208742445, 0.022175693058755098],
+  [0.0940254791257554, 0.4059745208742447, 0.4059745208742445, 0.022175693058755098],
+  [0.07714091970968881, 0.07714091970968881, 0.7685772408709335, 0.008403127078534035]
+ ],
+ "interpolation": {"degree": 2, "condition": 1.624419055144117}
+}

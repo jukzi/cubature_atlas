@@ -1,0 +1,25 @@
+{
+  "id": "kozak_vitrih_2009",
+  "tag": "KV09",
+  "role": "literature",
+  "name": {
+    "en": "Kozak–Vitrih 2009",
+    "de": "Kozak–Vitrih 2009"
+  },
+  "short": {
+    "en": "Kozak–Vitrih",
+    "de": "Kozak–Vitrih"
+  },
+  "description": {
+    "en": "Interpolatory Newton–Cotes rules on simplex principal lattices. All nodes are unisolvent for complete polynomial interpolation; weights need not be positive.",
+    "de": "Interpolierende Newton–Cotes-Regeln auf Hauptgittern des Simplex. Alle Knoten sind eindeutig für die vollständige polynomiale Interpolation; Gewichte dürfen negativ sein."
+  },
+  "references": [
+    140
+  ],
+  "author": "J. Kozak, V. Vitrih",
+  "filter": {
+    "geometry": 3,
+    "weights": []
+  }
+}

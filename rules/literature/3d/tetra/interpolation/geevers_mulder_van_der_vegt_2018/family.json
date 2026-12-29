@@ -1,0 +1,28 @@
+{
+  "id": "geevers_mulder_van_der_vegt_2018",
+  "tag": "GMV18",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Geevers–Mulder–van der Vegt 2018",
+    "de": "Geevers–Mulder–van der Vegt 2018"
+  },
+  "short": {
+    "en": "Geevers et al.",
+    "de": "Geevers et al."
+  },
+  "description": {
+    "en": "Nodal rules with bubble-enriched Lagrange spaces and positive weights for mass-lumped tetrahedral finite elements. Their collocation supports explicit wave solvers with diagonal mass matrices.",
+    "de": "Knotenregeln mit Blasenfunktionen-erweiterten Lagrange-Räumen und positiven Gewichten für massegelumpte tetraedrische finite Elemente. Ihre Kollokation ermöglicht explizite Wellengleichungslöser mit diagonaler Massenmatrix."
+  },
+  "references": [
+    141
+  ],
+  "author": "Geevers, Mulder and van der Vegt",
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  }
+}

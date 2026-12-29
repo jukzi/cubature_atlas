@@ -1,0 +1,25 @@
+{
+  "id": "taylor_wingate_vincent_2000",
+  "tag": "TWV00",
+  "role": "literature",
+  "filter": {
+    "geometry": 3,
+    "weights": []
+  },
+  "name": {
+    "en": "Taylor–Wingate–Vincent Fekete interpolation (2000)",
+    "de": "Taylor–Wingate–Vincent Fekete-Interpolation (2000)"
+  },
+  "short": {
+    "en": "Fekete (2000)",
+    "de": "Fekete (2000)"
+  },
+  "description": {
+    "en": "Interpolation on approximately Fekete-optimal triangular nodes. The rule integrates the unique polynomial interpolant; published decimal nodes are retained and cardinal weights recomputed. Boundary nodes are included; weights may be signed.",
+    "de": "Interpolation auf näherungsweise optimalen Fekete-Dreiecksknoten. Die Regel integriert das eindeutige Interpolationspolynom; publizierte Dezimalknoten werden beibehalten, Kardinalgewichte neu berechnet. Randknoten werden eingeschlossen; Gewichte dürfen negativ sein."
+  },
+  "author": "M. Taylor, B. Wingate, R. Vincent",
+  "references": [
+    135
+  ]
+}

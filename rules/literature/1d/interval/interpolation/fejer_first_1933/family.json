@@ -1,0 +1,29 @@
+{
+  "id": "fejer_first_1933",
+  "tag": "FJ1",
+  "role": "literature",
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  },
+  "quality": "PI",
+  "name": {
+    "en": "Fejér first quadrature",
+    "de": "Fejér-Regel 1. Art"
+  },
+  "short": {
+    "en": "Fejér 1",
+    "de": "Fejér 1"
+  },
+  "description": {
+    "en": "Open interpolatory quadrature on Chebyshev points of the first kind; positive weights and no endpoints.",
+    "de": "Offene Interpolationsquadratur auf Tschebyscheff-Punkten 1. Art; positive Gewichte, ohne Randpunkte."
+  },
+  "author": "L. Fejér",
+  "references": [
+    138,
+    139
+  ]
+}

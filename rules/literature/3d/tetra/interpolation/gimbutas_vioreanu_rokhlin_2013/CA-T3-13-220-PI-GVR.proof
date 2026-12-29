@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-13-220-PI-GVR",
+ "file": "rules/literature/3d/tetra/interpolation/gimbutas_vioreanu_rokhlin_2013/CA-T3-13-220-PI-GVR.json",
+ "domain": "tetra",
+ "degree": 13,
+ "points": 220,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e6a740c3786770cf",
+ "stored": {
+  "res_bound": 7.50240813758154e-15,
+  "res_ok": true,
+  "margin_exact": 0.01330521685089398,
+  "minw_exact": 7.466655770716542e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0942555552948357e-15,
+  "kratio": 0.6666666667926541,
+  "mode": "sym24",
+  "equations": 57,
+  "unknowns": 71,
+  "dist": 3.0926589980215627e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.28,
+ "ok_stored": true,
+ "ok_exist": true
+}

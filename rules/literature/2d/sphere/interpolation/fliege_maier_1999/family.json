@@ -1,0 +1,28 @@
+{
+  "id": "fliege_maier_1999",
+  "tag": "FM99",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Fliege–Maier interpolation rules",
+    "de": "Fliege–Maier-Interpolationsregeln"
+  },
+  "short": {
+    "en": "Fliege–Maier",
+    "de": "Fliege–Maier"
+  },
+  "description": {
+    "en": "Positive interpolatory cubature on the sphere using nearly uniformly distributed optimally dispersed points, with the dimension of the spherical polynomial space as node count.",
+    "de": "Positive interpolatorische Kubatur auf der Sphäre mit nahezu gleichmäßig verteilten, optimal separierten Punkten und einer Knotenzahl gleich der Dimension des sphärischen Polynomraums."
+  },
+  "author": "Jörg Fliege and Ulrike Maier",
+  "references": [
+    145
+  ],
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  }
+}

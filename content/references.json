@@ -1,5 +1,11 @@
 [
   {
+    "n": 138,
+    "y": "1933",
+    "t": "L. Fejér: On the infinite sequences arising in the theories of harmonic analysis, of interpolation, and of mechanical quadratures. Bulletin of the American Mathematical Society 39 (1933), 521–534.",
+    "u": "https://doi.org/10.1090/S0002-9904-1933-05677-X"
+  },
+  {
     "n": 1,
     "y": "1958",
     "t": "J. Albrecht, L. Collatz: Zur numerischen Auswertung mehrdimensionaler Integrale. ZAMM 38 (1958), 1–15.",
@@ -228,6 +234,24 @@
     "u": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.lebedev_rule.html"
   },
   {
+    "n": 145,
+    "y": "1999",
+    "t": "J. Fliege, U. Maier: The distribution of points on the sphere and corresponding cubature formulae. IMA Journal of Numerical Analysis 19 (1999), 317–334. Author-published numerical tables.",
+    "u": "https://doi.org/10.1093/imanum/19.2.317"
+  },
+  {
+    "n": 136,
+    "y": "1999",
+    "t": "M. J. S. Chin-Joe-Kong, W. A. Mulder, M. van Veldhuizen: Higher-order triangular and tetrahedral finite elements with mass lumping for solving the wave equation. Journal of Engineering Mathematics 35 (1999), 405–426.",
+    "u": "https://doi.org/10.1023/A:1004420829610"
+  },
+  {
+    "n": 135,
+    "y": "2000",
+    "t": "M. Taylor, B. Wingate, R. Vincent: An Algorithm for Computing Fekete Points in the Triangle. SIAM Journal on Numerical Analysis 38(5) (2000), 1707–1720.",
+    "u": "https://doi.org/10.1137/S0036142998337247"
+  },
+  {
     "n": 13,
     "y": "2003",
     "t": "S. Wandzura, H. Xiao: Symmetric quadrature rules on a triangle. Computers & Mathematics with Applications 45(12) (2003), 1829–1840.",
@@ -244,6 +268,12 @@
     "y": "2003",
     "t": "N. J. A. Sloane, R. H. Hardin, P. Cara: Spherical Designs in Four Dimensions. IEEE Information Theory Workshop (2003).",
     "u": "https://doi.org/10.1109/ITW.2003.1216742"
+  },
+  {
+    "n": 131,
+    "y": "2004",
+    "t": "I. H. Sloan, R. S. Womersley: Extremal Systems of Points and Numerical Integration on the Sphere. Advances in Computational Mathematics 21 (2004), 107–125. Author maximum-determinant tables, GNU LGPL numerical data mirror by J. Burkardt.",
+    "u": "https://doi.org/10.1023/B:ACOM.0000016428.25905.da"
   },
   {
     "n": 15,
@@ -264,6 +294,12 @@
     "u": "https://doi.org/10.1137/040615572"
   },
   {
+    "n": 139,
+    "y": "2006",
+    "t": "J. Waldvogel: Fast Construction of the Fejér and Clenshaw–Curtis Quadrature Rules. BIT Numerical Mathematics 46 (2006), 195–202; Eq. (2.3).",
+    "u": "https://people.math.ethz.ch/~waldvoge/Papers/fejer.pdf"
+  },
+  {
     "n": 103,
     "y": "2007",
     "t": "D.M. Day and M.A. Taylor, \"A new 11 point degree 6 formula for the triangle\", PAMM Proc. Appl. Math. Mech. 7 1022501-1022502 (2007).",
@@ -282,10 +318,22 @@
     "u": "https://doi.org/10.1016/j.cam.2007.04.050"
   },
   {
+    "n": 133,
+    "y": "2008",
+    "t": "A. Sommariva, M. Vianello, R. Zanovello, Nontensorial Clenshaw–Curtis cubature, Numer. Algorithms 49, 409–427 (2008), Section 3.2.1, Eqs. 19, 24, 25, 33 and 36.",
+    "u": "https://www.math.unipd.it/~marcov/pdf/hyperquad.pdf"
+  },
+  {
     "n": 96,
     "y": "2009",
     "t": "L. Zhang, T. Cui, H. Liu: A set of symmetric quadrature rules on triangles and tetrahedra. Journal of Computational Mathematics 27(1) (2009), 89–96.",
     "u": "https://doi.org/10.4208/jcm.v27.n1.p89"
+  },
+  {
+    "n": 140,
+    "y": "2009",
+    "t": "J. Kozak, V. Vitrih: Newton–Cotes cubature rules over (d+1)-pencil lattices. Journal of Computational and Applied Mathematics 231 (2009), 392–402.",
+    "u": "https://osebje.famnit.upr.si/~vito.vitrih/papers/CubatureRules_rev.pdf"
   },
   {
     "n": 18,
@@ -384,10 +432,22 @@
     "u": "https://doi.org/10.1016/j.cam.2016.03.013"
   },
   {
+    "n": 132,
+    "y": "2017",
+    "t": "Z. Gimbutas, Fully symmetric triangle interpolation/quadrature nodes (triaintq), regenerated after Vioreanu–Rokhlin, version 1.8 (2017).",
+    "u": "https://github.com/zgimbutas/triasymq/blob/7cc61227a347dd334bf328c667b2dd1681f04386/tables/triaintq/data_post.m"
+  },
+  {
     "n": 41,
     "y": "2018",
     "t": "R. S. Womersley: Efficient spherical designs with good geometric properties. In: Contemporary Computational Mathematics – A Celebration of the 80th Birthday of Ian Sloan, Springer (2018) 1243–1285.",
     "u": "https://doi.org/10.1007/978-3-319-72456-0_57"
+  },
+  {
+    "n": 141,
+    "y": "2018",
+    "t": "S. Geevers, W. A. Mulder, J. J. W. van der Vegt: New Higher-Order Mass-Lumped Tetrahedral Elements for Wave Propagation Modelling. SIAM Journal on Scientific Computing 40(5), A2830–A2857 (2018). Tables 1–3, 8–9.",
+    "u": "https://doi.org/10.1137/18M1175549"
   },
   {
     "n": 68,
@@ -406,6 +466,12 @@
     "y": "2020",
     "t": "D. M. Williams, C. V. Frontin, E. A. Miller, D. L. Darmofal: A family of symmetric, optimized quadrature rules for pentatopes. Computers and Mathematics with Applications 80 (2020), 1405–1420.",
     "u": "https://doi.org/10.1016/j.camwa.2020.07.004"
+  },
+  {
+    "n": 130,
+    "y": "2020",
+    "t": "Z. Gimbutas, Square interpolation and cubature tables (squareintq), original and extended author data, 2020.",
+    "u": "https://github.com/zgimbutas/triasymq/commit/8e756e0d5e2a0edc0bf656cc5e7a7a10c290682c"
   },
   {
     "n": 23,
@@ -442,6 +508,12 @@
     "y": "2022",
     "t": "J.-B. Bellet, M. Brachet, J.-P. Croisille: Quadrature and symmetry on the Cubed Sphere. J. Comput. Appl. Math. 409 (2022), 114142.",
     "u": "https://doi.org/10.1016/j.cam.2022.114142"
+  },
+  {
+    "n": 137,
+    "y": "2022",
+    "t": "W. A. Mulder: More Continuous Mass-Lumped Triangular Finite Elements. Journal of Scientific Computing 92 (2022), 38.",
+    "u": "https://doi.org/10.1007/s10915-022-01890-z"
   },
   {
     "n": 26,
@@ -484,6 +556,18 @@
     "y": "2025",
     "t": "V. Kaarnioja: Explicit solutions of Genz test integrals. Applied Mathematics Letters 163 (2025), 109444. DOI: 10.1016/j.aml.2024.109444.",
     "u": "https://doi.org/10.1016/j.aml.2024.109444"
+  },
+  {
+    "n": 134,
+    "y": "2025",
+    "t": "T. J. Gobel, L. Larose, D. M. Williams: An explicit construction of optimized interpolation points on the 4-simplex. Journal of Engineering Mathematics 152, article 16 (2025).",
+    "u": "https://doi.org/10.1007/s10665-025-10456-5"
+  },
+  {
+    "n": 142,
+    "y": "2025",
+    "t": "libMesh contributors: libMesh v1.8.4 (6 October 2025), published nodal quadrature definitions for prism, hexahedron and pyramid elements.",
+    "u": "https://github.com/libMesh/libmesh/releases/tag/v1.8.4"
   },
   {
     "n": 30,

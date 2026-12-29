@@ -1,0 +1,28 @@
+{
+  "id": "shunn_ham_2012",
+  "tag": "SH12",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Shunn–Ham",
+    "de": "Shunn–Ham"
+  },
+  "short": {
+    "en": "Shunn–Ham",
+    "de": "Shunn–Ham"
+  },
+  "description": {
+    "en": "Symmetric positive-weight tetrahedral rules based on close-packed lattices. The quadrature-optimized nodes also uniquely interpolate all polynomials of total interpolation degree p; condition is the unweighted orthonormal Dubiner Vandermonde matrix's 2-norm condition number.",
+    "de": "Symmetrische Tetraederregeln mit positiven Gewichten auf dicht gepackten Gittern. Die quadraturoptimierten Knoten ermöglichen die eindeutige Interpolation aller Polynome des Gesamtinterpolationsgrades p; die Konditionszahl ist die 2-Norm-Kondition der ungewichteten orthonormalen Dubiner-Vandermonde-Matrix."
+  },
+  "references": [
+    98
+  ],
+  "author": "Lee Shunn, Frank Ham",
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  }
+}

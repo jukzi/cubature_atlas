@@ -1,0 +1,29 @@
+{
+  "id": "fejer_second_1933",
+  "tag": "FJ2",
+  "role": "literature",
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  },
+  "quality": "PI",
+  "name": {
+    "en": "Fejér second quadrature",
+    "de": "Fejér-Regel 2. Art"
+  },
+  "short": {
+    "en": "Fejér 2",
+    "de": "Fejér 2"
+  },
+  "description": {
+    "en": "Open interpolatory quadrature on Chebyshev points of the second kind; positive weights and no endpoints.",
+    "de": "Offene Interpolationsquadratur auf Tschebyscheff-Punkten 2. Art; positive Gewichte, ohne Randpunkte."
+  },
+  "author": "L. Fejér",
+  "references": [
+    138,
+    139
+  ]
+}

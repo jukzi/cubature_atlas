@@ -1,0 +1,28 @@
+{
+  "id": "gimbutas_vioreanu_rokhlin_2013",
+  "tag": "GVR",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Gimbutas (Vioreanu–Rokhlin method)",
+    "de": "Gimbutas (Vioreanu–Rokhlin method)"
+  },
+  "short": {
+    "en": "Gimbutas (Vioreanu–Rokhlin method)",
+    "de": "Gimbutas (Vioreanu–Rokhlin method)"
+  },
+  "description": {
+    "en": "Fully symmetric positive-weight tetrahedral cubatures based on the Vioreanu–Rokhlin interpolation approach. Nodes are unisolvent for all polynomials of total interpolation degree p; condition is the 2-norm condition number of the unweighted orthonormal total-degree Dubiner Vandermonde matrix on the reference tetrahedron.",
+    "de": "Vollsymmetrische Tetraederregeln mit positiven Gewichten nach dem Interpolationsansatz von Vioreanu–Rokhlin. Die Knoten bestimmen jedes Polynom des Gesamtinterpolationsgrades p eindeutig; die Konditionszahl ist die 2-Norm-Kondition der ungewichteten Vandermonde-Matrix der orthonormalen Dubiner-Basis."
+  },
+  "references": [
+    99
+  ],
+  "author": "Zydrunas Gimbutas",
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  }
+}

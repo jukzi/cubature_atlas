@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-05-35-PI-WI",
+ "file": "rules/literature/4d/pentatope/interpolation/williams_2020/CA-T4-05-35-PI-WI.json",
+ "domain": "pentatope",
+ "degree": 5,
+ "points": 35,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "726b83a890f5ee0a",
+ "stored": {
+  "res_bound": 1.184e-16,
+  "res_ok": true,
+  "margin_exact": 0.024014967200620196,
+  "minw_exact": 0.00044825444679951176,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 7.439799283226166e-13,
+  "pos": true,
+  "neg": false,
+  "equations": 7,
+  "unknowns": 7,
+  "orbits": 3,
+  "dev": 7.439799283226166e-13,
+  "box": 3.21483259188983e-32,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

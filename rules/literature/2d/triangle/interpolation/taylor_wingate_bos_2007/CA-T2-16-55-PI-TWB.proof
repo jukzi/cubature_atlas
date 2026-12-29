@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-16-55-PI-TWB",
+ "file": "rules/literature/2d/triangle/interpolation/taylor_wingate_bos_2007/CA-T2-16-55-PI-TWB.json",
+ "domain": "triangle",
+ "degree": 16,
+ "points": 55,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "84277653aee1d409",
+ "stored": {
+  "res_bound": 1.5478618387021415e-13,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.000155064996275,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.700516222040874e-17,
+  "kratio": 0.6666666669131677,
+  "mode": "full",
+  "equations": 153,
+  "unknowns": 159,
+  "dist": 5.1640375678867615e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.32,
+ "ok_stored": true,
+ "ok_exist": true
+}

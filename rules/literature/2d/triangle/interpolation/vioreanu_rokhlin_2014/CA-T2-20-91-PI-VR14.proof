@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-20-91-PI-VR14",
+ "file": "rules/literature/2d/triangle/interpolation/vioreanu_rokhlin_2014/CA-T2-20-91-PI-VR14.json",
+ "domain": "triangle",
+ "degree": 20,
+ "points": 91,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "246511c3eb4ef6ff",
+ "stored": {
+  "res_bound": 5.244693568329358e-15,
+  "res_ok": true,
+  "margin_exact": 0.008570772385299037,
+  "minw_exact": 0.0004952790779191631,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2787305383769359e-16,
+  "kratio": 0.6666666666731504,
+  "mode": "sym6",
+  "equations": 63,
+  "unknowns": 68,
+  "dist": 6.829851212617843e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.28,
+ "ok_stored": true,
+ "ok_exist": true
+}

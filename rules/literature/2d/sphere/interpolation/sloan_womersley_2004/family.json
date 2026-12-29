@@ -1,0 +1,28 @@
+{
+  "id": "sloan_womersley_2004",
+  "tag": "SW04",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Sloan–Womersley extremal interpolation rules",
+    "de": "Sloan–Womersley-Extremalpunkte"
+  },
+  "short": {
+    "en": "Sloan–Womersley",
+    "de": "Sloan–Womersley"
+  },
+  "description": {
+    "en": "Positive interpolatory cubature on the sphere from maximum-determinant point sets; one node per dimension of the spherical polynomial space.",
+    "de": "Positive interpolatorische Kubatur auf der Sphäre mit Maximum-Determinanten-Punktmengen; ein Knoten pro Dimension des sphärischen Polynomraums."
+  },
+  "author": "Ian H. Sloan and Robert S. Womersley",
+  "references": [
+    131
+  ],
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  }
+}

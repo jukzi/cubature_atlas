@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-05-20-PI-SH12",
+ "file": "rules/literature/3d/tetra/interpolation/shunn_ham_2012/CA-T3-05-20-PI-SH12.json",
+ "domain": "tetra",
+ "degree": 5,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6508e040f796b467",
+ "stored": {
+  "res_bound": 7.190724656682377e-15,
+  "res_ok": true,
+  "margin_exact": 0.0323525947272439,
+  "minw_exact": 0.00117784579907825,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.980629614703376e-17,
+  "kratio": 0.6666666666667187,
+  "mode": "sym24",
+  "equations": 9,
+  "unknowns": 10,
+  "dist": 1.3147369423126695e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

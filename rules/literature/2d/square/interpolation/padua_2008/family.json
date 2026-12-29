@@ -1,0 +1,25 @@
+{
+  "id": "padua_2008",
+  "tag": "PAD08",
+  "role": "literature",
+  "filter": {
+    "geometry": 3,
+    "weights": []
+  },
+  "name": {
+    "en": "Padua interpolatory cubature (2008)",
+    "de": "Interpolierende Padua-Kubatur (2008)"
+  },
+  "short": {
+    "en": "Padua",
+    "de": "Padua"
+  },
+  "description": {
+    "en": "Nontensorial Clenshaw–Curtis cubature for the ordinary square area measure, using the unisolvent Padua nodes. Boundary nodes are included; some cubature weights are negative.",
+    "de": "Nichttensorielle Clenshaw-Curtis-Kubatur für das gewöhnliche Flächenmaß des Quadrats mit unisolventen Padua-Knoten. Die Randknoten werden eingeschlossen; manche Gewichte sind negativ."
+  },
+  "author": "A. Sommariva, M. Vianello, R. Zanovello",
+  "references": [
+    133
+  ]
+}
