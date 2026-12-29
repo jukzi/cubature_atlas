@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-09-84-PI-WSJ14",
+ "file": "rules/literature/3d/tetra/interpolation/williams_shunn_jameson_2014/CA-T3-09-84-PI-WSJ14.json",
+ "domain": "tetra",
+ "degree": 9,
+ "points": 84,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bfeec42c7c8e8f8a",
+ "stored": {
+  "res_bound": 5.131879241227474e-12,
+  "res_ok": true,
+  "margin_exact": 0.011844417749498,
+  "minw_exact": 0.00035748919071933334,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.580209656256227e-17,
+  "kratio": 0.6666666666673658,
+  "mode": "sym24",
+  "equations": 27,
+  "unknowns": 32,
+  "dist": 3.936890875158034e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
