@@ -713,7 +713,7 @@ THEO_WEIGHT_TOL = 1e-13
 
 def theoretical_weight_deviation(dom, X, W):
     """Largest |w_i - W rho(x_i) / sum_j rho(x_j)| / max w of the rule (the same density as theoWeight on the page:
-    prod sqrt(1 - x^2) on interval, square and cube, sqrt(prod lambda) on triangle and tetrahedron,
+    prod sqrt(1 - x^2) on interval, square, cube and tesseract, sqrt(prod lambda) on triangle, tetrahedron and pentatope,
     sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid)."""
     if dom in ("sphere", "ball", "sphere3", "hyperball"):
         # The atlas uses uniform density on both spherical domains.
@@ -729,7 +729,7 @@ def theoretical_weight_deviation(dom, X, W):
     elif dom == "prism":
         lam = np.c_[1.0 - X[:, :2].sum(axis=1), X[:, :2]]
         rho = np.sqrt(np.prod(np.maximum(lam, 0.0), axis=1)) * np.sqrt(np.maximum(1.0 - X[:, 2] ** 2, 0.0))
-    elif dom in ("interval", "square", "cube"):
+    elif dom in BOX:
         rho = np.prod(np.sqrt(np.maximum(1.0 - X * X, 0.0)), axis=1)
     else:
         lam = np.concatenate([1.0 - X.sum(axis=1, keepdims=True), X], axis=1)

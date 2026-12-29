@@ -11,7 +11,8 @@ import family_checks as checks
 
 def check(rule):
     """Check Theoretical weights after the atlas moment, dimension and quality tests."""
-    supported = ("interval", "triangle", "square", "cube", "tetra", "pyramid", "prism", "sphere", "ball", "disk")
+    supported = ("interval", "triangle", "square", "cube", "tetra", "pyramid", "prism", "sphere", "ball", "disk",
+                 "tesseract", "pentatope", "hyperball", "sphere3")
     checks.require(rule["domain"] in supported, "no density defined for this domain")
     checks.density(rule)
 

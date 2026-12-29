@@ -6,11 +6,11 @@ The node positions determine their weights through a prescribed density. This ex
 
 | Geometry | Density $\rho$ |
 |---|---|
-| Interval, square, cube | $\prod_k\sqrt{1-x_k^2}$ |
-| Triangle, tetrahedron | $\sqrt{\prod_i\lambda_i}$ (barycentric coordinates) |
+| Interval, square, cube, tesseract | $\prod_k\sqrt{1-x_k^2}$ |
+| Triangle, tetrahedron, pentatope | $\sqrt{\prod_i\lambda_i}$ (barycentric coordinates) |
 | Prism | Triangle density times $\sqrt{1-z^2}$ |
 | Pyramid | $\sqrt{z((1-z)^2-x^2)((1-z)^2-y^2)}$ |
 | Disk | $\sqrt{x^2+y^2}$ |
-| Sphere and ball | $1$ |
+| Sphere, ball, hypersphere and hyperball | $1$ |
 
 **Useful for:** Quadrature with geometrically prescribed weights, comparison of node distributions, and understanding the cost of fixing weights rather than choosing them freely.

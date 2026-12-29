@@ -13,6 +13,17 @@ import numpy as np
 
 
 class BuildAtlasTests(unittest.TestCase):
+    def test_four_dimensional_densities(self):
+        deviation = build_atlas.theoretical_weight_deviation
+        box = np.array([[0., 0., 0., 0.], [0., 0., 0., .8]])
+        self.assertLess(deviation("tesseract", box, np.array([5., 3.])), 1e-14)
+        simplex = np.array([[.2, .2, .2, .2], [.2, .2, .2, .1]])
+        self.assertLess(deviation("pentatope", simplex, np.sqrt([4., 3.])), 1e-14)
+        for domain in ("sphere3", "hyperball"):
+            points = np.eye(4)
+            self.assertEqual(deviation(domain, points, np.ones(4)), 0)
+            self.assertGreater(deviation(domain, points, np.arange(1., 5.)), 0)
+
     def test_round_domain_densities_match_atlas_tooltips(self):
         deviation = build_atlas.theoretical_weight_deviation
         for domain in ("sphere", "ball"):
