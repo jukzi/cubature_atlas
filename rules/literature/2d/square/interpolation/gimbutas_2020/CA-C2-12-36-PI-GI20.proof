@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-12-36-PI-GI20",
+ "file": "rules/literature/2d/square/interpolation/gimbutas_2020/CA-C2-12-36-PI-GI20.json",
+ "domain": "square",
+ "degree": 12,
+ "points": 36,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c6e2cc32b98e23c6",
+ "stored": {
+  "res_bound": 4.391237041709136e-15,
+  "res_ok": true,
+  "margin_exact": 0.005015885449503949,
+  "minw_exact": 0.018974777335263895,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1117488833997633e-16,
+  "kratio": 0.6666666666708251,
+  "mode": "sym2",
+  "equations": 49,
+  "unknowns": 56,
+  "dist": 4.446995533599055e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

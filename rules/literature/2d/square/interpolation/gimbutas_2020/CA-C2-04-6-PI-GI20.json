@@ -1,28 +1,25 @@
 {
-  "id": "CA-C2-04-6-PI-GI20",
-  "family": "gimbutas_2020",
-  "domain": "square",
-  "dimension": 2,
-  "degree": 4,
-  "points": 6,
-  "quality": "PI",
-  "origin": "literature",
-  "method": "Author-distributed squareintq interpolation and cubature table, no numerical fitting. Interpolation condition is the 2-norm condition number of the unweighted evaluation matrix of the orthonormal total-degree Legendre basis on [-1,1]^2.",
-  "author": "Zydrunas Gimbutas",
-  "source": "Gimbutas (2020), squareintq, author dataset based on Vioreanu–Rokhlin interpolation method (2014), BSD-3-Clause. Original table https://github.com/zgimbutas/triasymq/blob/8e756e0d5e2a0edc0bf656cc5e7a7a10c290682c/tables/squareintq/squareintq_data.m (SHA-256 b80b3abafe740eb34cff08ffa4f3e263897925a61ccffde0776d9c5cc695139c); interpolation degree 2, quadrature degree 4.",
-  "reference": 130,
-  "status": "proposed",
-  "symmetry": "axis_mirror",
-  "interpolation": {
-    "degree": 2,
-    "condition": 1.800438352156526
-  },
-  "nodes": [
-    [-7.4355173740887549503477857280307605E-01, -8.3541415654662288477583505902531489E-01, 3.8976342016629085481487767422360080E-01],
-    [7.4355173740887549503477857280307605E-01, -8.3541415654662288477583505902531489E-01, 3.8976342016629085481487767422360080E-01],
-    [0.0000000000000000000000000000000000E+00, -3.1382082165071530111235037349679057E-01, 1.2634486293215953050069198168052650E+00],
-    [-7.8899317785811785886900651080057806E-01, 3.9900369262503708859157155093907787E-01, 7.2477279343037185333668592680701366E-01],
-    [7.8899317785811785886900651080057806E-01, 3.9900369262503708859157155093907787E-01, 7.2477279343037185333668592680701366E-01],
-    [0.0000000000000000000000000000000000E+00, 9.2486635953814165763359925814846970E-01, 5.0747894348507927868995298113350606E-01]
-  ]
+ "id": "CA-C2-04-6-PI-GI20",
+ "family": "gimbutas_2020",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 4,
+ "points": 6,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Author-distributed squareintq interpolation and cubature table, no numerical fitting. Interpolation condition is the 2-norm condition number of the unweighted evaluation matrix of the orthonormal total-degree Legendre basis on [-1,1]^2.",
+ "author": "Zydrunas Gimbutas",
+ "source": "Gimbutas (2020), squareintq, author dataset based on Vioreanu–Rokhlin interpolation method (2014), BSD-3-Clause. Original table https://github.com/zgimbutas/triasymq/blob/8e756e0d5e2a0edc0bf656cc5e7a7a10c290682c/tables/squareintq/squareintq_data.m (SHA-256 b80b3abafe740eb34cff08ffa4f3e263897925a61ccffde0776d9c5cc695139c); interpolation degree 2, quadrature degree 4.",
+ "reference": 130,
+ "status": "proven",
+ "symmetry": "axis_mirror",
+ "interpolation": {"degree": 2, "condition": 1.800438352156526},
+ "nodes": [
+  [-7.4355173740887549503477857280307605E-01, -8.3541415654662288477583505902531489E-01, 3.8976342016629085481487767422360080E-01],
+  [7.4355173740887549503477857280307605E-01, -8.3541415654662288477583505902531489E-01, 3.8976342016629085481487767422360080E-01],
+  [0.0000000000000000000000000000000000E+00, -3.1382082165071530111235037349679057E-01, 1.2634486293215953050069198168052650E+00],
+  [-7.8899317785811785886900651080057806E-01, 3.9900369262503708859157155093907787E-01, 7.2477279343037185333668592680701366E-01],
+  [7.8899317785811785886900651080057806E-01, 3.9900369262503708859157155093907787E-01, 7.2477279343037185333668592680701366E-01],
+  [0.0000000000000000000000000000000000E+00, 9.2486635953814165763359925814846970E-01, 5.0747894348507927868995298113350606E-01]
+ ]
 }
