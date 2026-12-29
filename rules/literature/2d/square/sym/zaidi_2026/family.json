@@ -1,0 +1,22 @@
+{
+  "id": "zaidi_2026",
+  "tag": "ZAI26",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Zaidi 2026 (square, literature)",
+    "de": "Zaidi 2026 (Quadrat, Literatur)"
+  },
+  "short": {
+    "en": "Zaidi",
+    "de": "Zaidi"
+  },
+  "description": {
+    "en": "Fully symmetric positive-interior cubature rules for the square, certified by Zaidi.",
+    "de": "Vollsymmetrische Kubaturregeln für das Quadrat mit positiven Gewichten und inneren Knoten, von Zaidi zertifiziert."
+  },
+  "references": [
+    117
+  ],
+  "author": "Abdelhamid Taieb Zaidi"
+}

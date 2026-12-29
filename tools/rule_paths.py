@@ -22,6 +22,7 @@ INTERVAL_IDS = {folder: family for family, folder in INTERVAL_FOLDERS.items()}
 # Explicit migration aliases for existing families; the files, not these
 # aliases, determine which rule degrees are available.
 LITERATURE_HOMES = {
+    "zaidi_2026": "2d",
     "berntsen_espelid_1990": "2d",
     "cools_haegemans_1987": "2d",
     "cowper_1973": "2d",
@@ -154,6 +155,7 @@ POLYHEDRAL_REFERENCES = {
 }
 NEW_LITERATURE_SLUG = re.compile(r"[a-z0-9_]+_[0-9]{4}")
 EXPLICIT_SYMMETRIC = {
+    "zaidi_2026",
     "berntsen_espelid_1990",
     "cowper_1973",
     "dedoncker_robinson_1984",
