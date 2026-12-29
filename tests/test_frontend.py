@@ -1321,6 +1321,60 @@ for(const p of pts){
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_four_dimensional_gauss_products(self):
+        """Generate 4D products on demand and check every advertised low-degree moment."""
+        script = r"""
+const assert=require('assert'),fs=require('fs'),html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const GL=JSON.parse(fs.readFileSync(0,'utf8'));
+const DOM={tesseract:{dim:4,box:true,vol:16},pentatope:{dim:4,box:false,vol:1/24}},st={fn:'test'};
+const isBox=dom=>DOM[dom].box;
+const STORED={gauss:{interval:[1,3,5,7,9,31,33]},lob:{interval:[1]}};
+const symN=n=>n%2?n:n+1;
+eval(read('var FORMULA=', '/* Family availability'));
+eval(read('function inRepo(', 'function seriesOf('));
+eval(read('var grc={};','var irc={};'));
+eval(read('var glc={};','function noiseSeries('));
+eval(read('function evalRulePts(', 'function ruleValue('));
+eval(read('var gpCache={};','var litCache={};'));
+const fact=n=>n<2?1:n*fact(n-1);
+const ex=(dom,a)=>dom==='tesseract'?a.reduce((p,k)=>p*(k%2?0:2/(k+1)),1):a.reduce((p,k)=>p*fact(k),1)/fact(a.reduce((p,k)=>p+k,4));
+let maxError=0;
+for(const dom of Object.keys(DOM)){
+  assert(hasStored('gauss',dom));assert(inRepo('gauss',dom,33));assert(!inRepo('lob',dom,1));
+  assert(!inRepo('gauss',dom,11));
+  for(const m of [1,2,3,4,5,16]){
+    const r=gaussRule(dom,2*m-1);
+    assert.strictEqual(r.n,m**4);assert.strictEqual(r.pts.length,m**4);
+    assert(r.pts.every(p=>p.length===5&&p[4]>0&&(dom==='tesseract'?p.slice(0,4).every(x=>Math.abs(x)<1):p.slice(0,4).every(x=>x>0)&&p.slice(0,4).reduce((a,b)=>a+b,0)<1)));
+    const n=2*m-1, powers=[];
+    if(m<6){for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++)for(let c=0;c<=n-a-b;c++)for(let d=0;d<=n-a-b-c;d++)powers.push([a,b,c,d]);}
+    else powers.push([0,0,0,0],[30,0,0,0],[0,31,0,0],[0,0,30,0],[0,0,0,31],[4,6,8,12]);
+    for(const a of powers){
+      const f=x=>a.reduce((z,k,i)=>z*x[i]**k,1);
+      const err=Math.abs(evalRulePts(r.pts,4,f)-ex(dom,a))/DOM[dom].vol;
+      maxError=Math.max(maxError,err);assert(err<2e-12,dom+' '+a+' '+err);
+    }
+    const f=x=>x[3]**2;
+    assert(Math.abs(gaussProduct(dom,m,f)-evalRulePts(r.pts,4,f))<1e-14);
+  }
+  const cap=gaussRule(dom,33);assert.strictEqual(cap.n,17**4);assert.strictEqual(cap.pts,null);assert(cap.tooLarge);
+}
+const jacobi={};for(const a of [1,2,3])for(const m of [1,2,5,10,16])jacobi[a+'|'+m]=gaussJacobiInterlaced(m,a);
+process.stdout.write(JSON.stringify({jacobi,maxError}));
+"""
+        import numpy as np
+        from scipy.special import roots_jacobi
+        proc = subprocess.run(["node", "-e", script], cwd=ROOT, check=True,
+                              capture_output=True, text=True, input=json.dumps(build_atlas.stored_legendre()))
+        out = json.loads(proc.stdout)
+        for key, (x, w) in out["jacobi"].items():
+            a, m = map(int, key.split("|"))
+            X, W = roots_jacobi(m, a, 0)
+            np.testing.assert_allclose(x, X, atol=1e-14, rtol=0)
+            np.testing.assert_allclose(w, W, atol=2e-13, rtol=0)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_browser_gauss_rules_match_on_demand_products(self):
         """Compare stored interval rules and independently generated multidimensional products."""
         import glob

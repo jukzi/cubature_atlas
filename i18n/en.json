@@ -767,5 +767,6 @@
   "ideas4_pentatope": "The standard simplex uses five barycentric coordinates summing to one. A collapsed-coordinate transformation gives product rules; numerical optimization can reduce the node count. The paired coordinate projections show the same nodes.",
   "fnQuad4": "Quadratic polynomial",
   "fnPoly4": "Degree-eight polynomial",
-  "exampleProjection4": "The two projections show integration nodes, not a surface of the four-variable function. Errors use all four coordinates."
+  "exampleProjection4": "The two projections show integration nodes, not a surface of the four-variable function. Errors use all four coordinates.",
+  "productTooLarge": "Too many points for browser rendering."
 }

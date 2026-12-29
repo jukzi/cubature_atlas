@@ -1512,5 +1512,6 @@
   "ideas4_pentatope": "Der Standard-Simplex verwendet fünf baryzentrische Koordinaten mit Summe eins. Eine Koordinatentransformation liefert Produktregeln; numerische Optimierung kann die Knotenzahl senken. Beide Koordinatenprojektionen zeigen dieselben Knoten.",
   "fnQuad4": "Quadratisches Polynom",
   "fnPoly4": "Polynom achten Grades",
-  "exampleProjection4": "Die beiden Projektionen zeigen Quadraturknoten, keine Fläche der vierdimensionalen Funktion. Der Fehler wird mit allen vier Koordinaten berechnet."
+  "exampleProjection4": "Die beiden Projektionen zeigen Quadraturknoten, keine Fläche der vierdimensionalen Funktion. Der Fehler wird mit allen vier Koordinaten berechnet.",
+  "productTooLarge": "Zu viele Punkte für die Browserdarstellung."
 }

@@ -107,7 +107,7 @@ function load(lang,uri){
   // The actual builder fixture has no rules. Other workspaces mock availability
   // and selection; use the actual default-source and function selection logic.
   const PIRAW={},LIT=Object.fromEntries(Object.keys(DOM).map(d=>[d,[]])),FAMX=[];
-  const famHas=()=>false, ruleAt=()=>false;
+  const famHas=()=>false, ruleAt=()=>false, hasStored=()=>false;
   eval(read('function sourceAvailable(', 'function selectViewSource('));
   eval(read('function FNL(', 'function uOf('));
 
