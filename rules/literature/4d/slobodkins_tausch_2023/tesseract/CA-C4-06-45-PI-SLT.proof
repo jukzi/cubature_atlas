@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-06-45-PI-SLT",
+ "file": "rules/literature/4d/slobodkins_tausch_2023/tesseract/CA-C4-06-45-PI-SLT.json",
+ "domain": "tesseract",
+ "degree": 6,
+ "points": 45,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e0658905bc252a1a",
+ "stored": {
+  "res_bound": 1.1661796197409933e-15,
+  "res_ok": true,
+  "margin_exact": 0.0160105669647745,
+  "minw_exact": 0.1224271356625696,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 3.611397049902117e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 210,
+  "unknowns": 225,
+  "orbits": 45,
+  "dev": 3.611397049902117e-14,
+  "box": 1.288155294771316e-39,
+  "quality_proved": "PI"
+ },
+ "seconds": 4.4,
+ "ok_stored": true,
+ "ok_exist": true
+}
