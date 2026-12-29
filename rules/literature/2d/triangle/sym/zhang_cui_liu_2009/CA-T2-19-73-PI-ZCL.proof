@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-19-73-PI-ZCL",
+ "file": "rules/literature/2d/triangle/sym/zhang_cui_liu_2009/CA-T2-19-73-PI-ZCL.json",
+ "domain": "triangle",
+ "degree": 19,
+ "points": 73,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "727334762f588a64",
+ "stored": {
+  "res_bound": 5.741964531036053e-15,
+  "res_ok": true,
+  "margin_exact": 0.002861120350566677,
+  "minw_exact": 0.0010396810137423905,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2606782565918503e-16,
+  "kratio": 0.666666666690776,
+  "mode": "sym6",
+  "equations": 57,
+  "unknowns": 58,
+  "dist": 1.885179332443953e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.2,
+ "ok_stored": true,
+ "ok_exist": true
+}
