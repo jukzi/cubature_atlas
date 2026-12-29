@@ -11,7 +11,7 @@
  "method": "252x252 tensor-product Gauss-Lobatto rule on [-1, 1]^2",
  "author": "Claude (AI-assisted)",
  "reproduce": {"script": "code/sbp_collocated.py", "seed": null, "command": "python code/sbp_collocated.py square --degree 501 --tensor --out results"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.7755575615628914e-16,
  "nodes": [
   [-1.0, -1.0, 9.997961655569508e-10],
