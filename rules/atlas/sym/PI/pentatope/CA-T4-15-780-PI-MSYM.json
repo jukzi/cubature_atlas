@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "Full S5 orbit elimination and nonlinear refit, initialized from rules/literature/4d/chuluunbaatar_2022/pentatope/CA-T4-15-781-PI-CH.json; whitened invariant moment system and analytic Jacobian.",
  "reproduce": {"script": "code/pentatope_center_remove.py", "seed": 413, "command": "python code/pentatope_center_remove.py --from-rule rules/literature/4d/chuluunbaatar_2022/pentatope/CA-T4-15-781-PI-CH.json --family minimal_fully_symmetric --out results"},
