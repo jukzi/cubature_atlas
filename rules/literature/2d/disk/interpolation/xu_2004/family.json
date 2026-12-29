@@ -1,0 +1,25 @@
+{
+  "id": "xu_2004",
+  "tag": "XU04",
+  "role": "literature",
+  "name": {
+    "en": "Xu disk interpolation rules",
+    "de": "Xu-Interpolationsregeln für die Kreisscheibe"
+  },
+  "short": {
+    "en": "Xu",
+    "de": "Xu"
+  },
+  "description": {
+    "en": "Interpolatory cubature on nested circles in the disk, with one node per dimension of the total-degree polynomial space.",
+    "de": "Interpolatorische Kubatur auf konzentrischen Kreisen der Scheibe mit einem Knoten pro Dimension des Polynomraums vom Gesamtgrad."
+  },
+  "author": "Yuan Xu",
+  "references": [
+    146
+  ],
+  "filter": {
+    "geometry": 3,
+    "weights": []
+  }
+}
