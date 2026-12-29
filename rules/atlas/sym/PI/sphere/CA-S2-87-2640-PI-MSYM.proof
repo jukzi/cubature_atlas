@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-87-2640-PI-MSYM",
+ "file": "rules/atlas/sym/PI/sphere/CA-S2-87-2640-PI-MSYM.json",
+ "domain": "sphere",
+ "degree": 87,
+ "points": 2640,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "00eef239c34a8140",
+ "stored": {
+  "res_bound": 1.0014498843545502e-15,
+  "res_ok": true,
+  "margin_exact": -2.8412667335489285e-16,
+  "minw_exact": 0.0028502129484781467,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.621048356189405e-15,
+  "mode": "sym48",
+  "equations": 176,
+  "unknowns": 178,
+  "dist": 7.39432225808422e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 16.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

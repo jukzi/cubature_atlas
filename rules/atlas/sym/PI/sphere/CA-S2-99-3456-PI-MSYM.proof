@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-99-3456-PI-MSYM",
+ "file": "rules/atlas/sym/PI/sphere/CA-S2-99-3456-PI-MSYM.json",
+ "domain": "sphere",
+ "degree": 99,
+ "points": 3456,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3080ebcc8ec989c6",
+ "stored": {
+  "res_bound": 1.0348681429926004e-15,
+  "res_ok": true,
+  "margin_exact": -2.868147125461072e-16,
+  "minw_exact": 0.0009572127766146292,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.7418822914920645e-15,
+  "mode": "sym48",
+  "equations": 225,
+  "unknowns": 232,
+  "dist": 2.844642524843457e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 26.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

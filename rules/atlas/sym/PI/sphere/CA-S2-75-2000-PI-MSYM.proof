@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-75-2000-PI-MSYM",
+ "file": "rules/atlas/sym/PI/sphere/CA-S2-75-2000-PI-MSYM.json",
+ "domain": "sphere",
+ "degree": 75,
+ "points": 2000,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3a02bf7c002ad58c",
+ "stored": {
+  "res_bound": 9.329266093418523e-16,
+  "res_ok": true,
+  "margin_exact": -4.0290695627702157e-16,
+  "minw_exact": 0.0008571457430804884,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4728354653618668e-23,
+  "mode": "sym48",
+  "equations": 133,
+  "unknowns": 138,
+  "dist": 5.286882230825569e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 21.54,
+ "ok_stored": true,
+ "ok_exist": true
+}

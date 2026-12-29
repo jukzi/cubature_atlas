@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Warm full rule C:\\projekte\\claude\\cubature_atlas\\rules\\literature\\2d\\lebedev_laikov_1999\\sphere\\CA-S2-77-2030-PI-LEB.json; delete-a10; demote-25-c; full signed-permutation harmonic projection, positive log masses and constrained orbit parameters, analytical Jacobian and genuine orbit deletion/demotion/fade trials. Nodes and weights from scipy.integrate.lebedev_rule (SciPy 1.18.1) as returned, unchanged; imported by code/import_sphere_literature.py.",
  "reproduce": {"script": "code/sphere_grid_search.py", "seed": 42, "command": "python code/sphere_grid_search.py --degree 75 --family minimal_fully_symmetric --mode full --grid auto --points 1929 --seed 42 --tries 4 --seconds 175.0 --out DIR --from-rule 'C:\\projekte\\claude\\cubature_atlas\\rules\\literature\\2d\\lebedev_laikov_1999\\sphere\\CA-S2-77-2030-PI-LEB.json'"},
