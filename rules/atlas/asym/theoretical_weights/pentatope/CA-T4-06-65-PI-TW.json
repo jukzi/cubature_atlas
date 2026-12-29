@@ -74,7 +74,7 @@
   [0.13587223223658118, 0.186319900310473, 0.13167700579405134, 0.5147647234773253, 0.0009362449509991898],
   [0.06074724927106251, 0.2972365323805296, 0.4328882966823882, 0.1305117691205894, 0.001142845917907934]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "method": "Remove low-weight nodes from rules/atlas/asym/theoretical_weights/pentatope/CA-T4-06-75-PI-TW.json and refit. Least squares on scaled monomial moments with density-normalized weights and interior coordinates.",
  "reproduce": {"script": "code/reduce_theoretical_4d.py", "seed": 1, "command": "python code/theoretical_4d.py pentatope 6 75 1 && python code/reduce_theoretical_4d.py rules/atlas/asym/theoretical_weights/pentatope/CA-T4-06-75-PI-TW.json --steps 25 --attempts 3 --out results"}
