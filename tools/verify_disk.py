@@ -446,9 +446,13 @@ def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW):
     if not proved:
         return stored, dict(proved=False, mode=mode, reason="Krawczyk test failed (|R F| %.1e, norm of the iteration matrix %.2e)"
                             % (float(RF.max()), float(Qabs.sum(axis=1).max())))
-    dw = rho * sW
-    pos = bool(np.all(Wrep - dw > 0))
-    neg = bool(np.all(Wrep + dw < 0))
+    # A signed rule has *at least one* strictly negative weight.  Enclose
+    # both ends of each dyadic weight interval: Wrep is a lower bound and
+    # cannot serve as an upper bound when proving a negative weight.
+    dw = up(rho * sW * (1.0 + gamma(M + 2)))
+    Wrep_hi = np.array([vr.frac_hi(Fraction(t, 1 << weight_bits)) for t in Wt])
+    pos = bool(np.all(Wrep > dw))
+    neg = bool(np.any(Wrep_hi < -dw))
     dist = float(up(rho * float(sA.max()) * 2.0 + devx_f * 2.0 + devw_f + 1e-16))
     exist = dict(proved=True, r=float(rho), mode=mode, equations=int(M), unknowns=int(U), dist=dist, pos=pos, neg=neg,
                  inside=bool(margin >= -INSIDE_TOL), outside=bool(margin < -INSIDE_TOL), weights_proved="P" if pos else ("N" if neg else "?"))
