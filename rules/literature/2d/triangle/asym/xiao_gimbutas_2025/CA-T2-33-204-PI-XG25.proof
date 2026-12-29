@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-33-204-PI-XG25",
+ "file": "rules/literature/2d/triangle/asym/xiao_gimbutas_2025/CA-T2-33-204-PI-XG25.json",
+ "domain": "triangle",
+ "degree": 33,
+ "points": 204,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b189ffde20df8532",
+ "stored": {
+  "res_bound": 1.5556638545840207e-14,
+  "res_ok": true,
+  "margin_exact": 0.00014185263154041963,
+  "minw_exact": 8.174429986478586e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8426179114379717e-16,
+  "kratio": 0.6666666706465637,
+  "mode": "full",
+  "equations": 595,
+  "unknowns": 612,
+  "dist": 1.4740943291503777e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

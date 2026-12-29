@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-44-348-PI-XG25",
+ "file": "rules/literature/2d/triangle/asym/xiao_gimbutas_2025/CA-T2-44-348-PI-XG25.json",
+ "domain": "triangle",
+ "degree": 44,
+ "points": 348,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "268e528c2acf0f0f",
+ "stored": {
+  "res_bound": 2.7318506668227278e-14,
+  "res_ok": true,
+  "margin_exact": 0.00021532653011895912,
+  "minw_exact": 1.8492855026825815e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4689574340002426e-16,
+  "kratio": 0.6666669652138459,
+  "mode": "full",
+  "equations": 1035,
+  "unknowns": 1044,
+  "dist": 1.2861883606850127e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 6.09,
+ "ok_stored": true,
+ "ok_exist": true
+}
