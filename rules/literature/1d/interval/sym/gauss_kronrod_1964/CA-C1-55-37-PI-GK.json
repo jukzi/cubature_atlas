@@ -12,7 +12,7 @@
  "author": "A. S. Kronrod",
  "source": "A. S. Kronrod: Integration with control of accuracy. Dokl. Akad. Nauk SSSR 154(2) (1964) 283-286; Nodes and weights of quadrature formulas, Consultants Bureau, New York (1965).",
  "reproduce": {"script": "code/gauss_kronrod_rules.py", "seed": null, "command": "python code/gauss_kronrod_rules.py --out rules/literature/1d/interval/sym/gauss_kronrod_1964 --orders 18 --prec 1000"},
- "status": "unproven",
+ "status": "proven",
  "nodes": [
   [-0.9985991654126828, 0.003773510128440151],
   [-0.9915651684209309, 0.010554430567544666],

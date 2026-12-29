@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-175-117-PI-GK",
+ "file": "rules/literature/1d/interval/sym/gauss_kronrod_1964/CA-C1-175-117-PI-GK.json",
+ "domain": "interval",
+ "degree": 175,
+ "points": 117,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "0afa6772a3be12a8",
+ "stored": {
+  "res_bound": 2.758855255606169e-13,
+  "res_ok": true,
+  "margin_exact": 0.0001401735509798,
+  "minw_exact": 0.00037764742724321514,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.053078217189909e-16,
+  "kratio": 0.6666667052432912,
+  "mode": "sym2",
+  "equations": 88,
+  "unknowns": 117,
+  "dist": 8.522490484947888e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.58,
+ "ok_stored": true,
+ "ok_exist": true
+}
