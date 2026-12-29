@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-20-231-NI-PAD08",
+ "file": "rules/literature/2d/square/interpolation/padua_2008/CA-C2-20-231-NI-PAD08.json",
+ "domain": "square",
+ "degree": 20,
+ "points": 231,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "5d3b53971057fe1f",
+ "stored": {
+  "res_bound": 6.514292533778934e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": -5.9799819519975523e-05,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.3304211446128267e-17,
+  "kratio": 0.6666666667119419,
+  "mode": "sym2",
+  "equations": 121,
+  "unknowns": 330,
+  "dist": 1.7404292704901105e-15,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.16,
+ "ok_stored": true,
+ "ok_exist": true
+}
