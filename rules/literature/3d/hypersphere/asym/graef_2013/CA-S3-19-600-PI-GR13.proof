@@ -1,0 +1,32 @@
+{
+ "id": "CA-S3-19-600-PI-GR13",
+ "file": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-19-600-PI-GR13.json",
+ "domain": "sphere3",
+ "degree": 19,
+ "points": 600,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b3d0cf5d67bbe6e4",
+ "stored": {
+  "res_bound": 2.0119461652257333e-12,
+  "res_ok": true,
+  "margin_exact": -1.8711883029901697e-16,
+  "minw_exact": 0.03166288745228854,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ico-sphere3-krawczyk",
+  "dist": 5.832139324544294e-11,
+  "pos": true,
+  "neg": false,
+  "equations": 19,
+  "unknowns": 25,
+  "orbits": 5,
+  "box": 1e-30,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.63,
+ "ok_stored": true,
+ "ok_exist": true
+}

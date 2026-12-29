@@ -1,0 +1,32 @@
+{
+ "id": "CA-S3-17-624-PI-GR13",
+ "file": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-17-624-PI-GR13.json",
+ "domain": "sphere3",
+ "degree": 17,
+ "points": 624,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fa0ad4f6309e699f",
+ "stored": {
+  "res_bound": 1.1430092983211197e-13,
+  "res_ok": true,
+  "margin_exact": -1.4372508430889064e-16,
+  "minw_exact": 0.03163334743938897,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "tetrahedral-sphere3-krawczyk",
+  "dist": 4.532918397084437e-09,
+  "pos": true,
+  "neg": false,
+  "equations": 101,
+  "unknowns": 130,
+  "orbits": 26,
+  "box": 1.1481927850334757e-10,
+  "quality_proved": "PI"
+ },
+ "seconds": 3.22,
+ "ok_stored": true,
+ "ok_exist": true
+}
