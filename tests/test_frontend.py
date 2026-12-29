@@ -1179,6 +1179,7 @@ for(const dim of [2,3]){
         fams = [
             {"id": "xiao_gimbutas_2010", "role": "literature", "rules": [{"domain": "triangle"}]},
             {"id": "minimal_pi", "role": "pi", "rules": [{"domain": "tetra"}]},
+            {"id": "polytopes_s3_2010", "role": "literature", "rules": [{"domain": "sphere3", "id": "CA-S3-03-8-PI-PS3"}]},
             {"id": "shukla_2026", "role": "literature", "rules": [{"domain": "tesseract", "id": "CA-C4-07-52-PI-SH"}]},
             {"id": "womersley_2018", "role": "literature", "rules": [{"domain": "sphere", "id": "CA-S2-03-6-PI-WO"}]},
             {"id": "gauss_kronrod", "role": "literature", "rules": [{"domain": "interval", "id": "CA-C1-05-3-PI-GK"}]},
@@ -1202,6 +1203,9 @@ const cases = [
   ["/cubature_atlas/zh/pentatope/npi/3/", "", "", "/cubature_atlas/zh/?dom=pentatope&src=found&n=3"],
   ["/cubature_atlas/de/hyperball/npi/5/", "?tab=domains", "", "/cubature_atlas/de/?dom=hyperball&src=found&n=5&tab=domains"],
   ["/cubature_atlas/zh/sphere3/npi/7/", "", "", "/cubature_atlas/zh/?dom=sphere3&src=found&n=7"],
+  ["/cubature_atlas/zh/hypersphere/npi/7/", "", "", "/cubature_atlas/zh/?dom=sphere3&src=found&n=7"],
+  ["/cubature_atlas/rules/literature/3d/sphere3/sym/polytopes_s3_2010/CA-S3-03-8-PI-PS3.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-03-8-PI-PS3.json"],
+  ["/cubature_atlas/rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-03-8-PI-PS3.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-03-8-PI-PS3.json"],
   ["/cubature_atlas/rules/literature/4d/shukla_2026/tesseract/CA-C4-07-52-PI-SH.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/4d/tesseract/asym/shukla_2026/CA-C4-07-52-PI-SH.json"],
   ["/cubature_atlas/rules/literature/4d/tesseract/asym/shukla_2026/CA-C4-07-52-PI-SH.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/4d/tesseract/asym/shukla_2026/CA-C4-07-52-PI-SH.json"],
   ["/cubature_atlas/interval/lob/5/", "", "", "/cubature_atlas/?dom=interval&src=lob&n=5"],

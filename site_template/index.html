@@ -6105,8 +6105,8 @@ URLTOG.forEach(function(k){URLDEF.tog[k]=st[k];});
 function urlDefSrc(dom){if(DOM[dom].dim===4){if(sourceAvailable('found',dom))return 'found';if(sourceAvailable('lit',dom))return 'lit';var f=FAMX.find(function(x){return famHas(x.k,dom);});if(f)return f.k;if(sourceAvailable('gauss',dom))return 'gauss';}return DOM[dom].dim===1?'gauss':'found';}
 function srcCode(k){return k==='found'?'npi':(k==='out'?'npo':(isF(k)?k.slice(2):k));}
 function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){return;}
-  var data=q.get('dataDom');if(data&&DOM[data])dataDomain=data;
-  var dm=q.get('dom');if(dm&&DOM[dm])st.dom=dm;
+  var data=q.get('dataDom');if(data==='hypersphere')data='sphere3';if(data&&DOM[data])dataDomain=data;
+  var dm=q.get('dom');if(dm==='hypersphere')dm='sphere3';if(dm&&DOM[dm])st.dom=dm;
   var oldSym=q.get('src')==='f:fully_symmetric';
   st.src=oldSym?'f:minimal_fully_symmetric':(q.get('src')||urlDefSrc(st.dom));
   var preferred=q.get('preferredSrc')||q.get('src');

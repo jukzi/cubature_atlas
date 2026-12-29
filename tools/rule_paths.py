@@ -107,6 +107,28 @@ INTRINSIC_DIMENSION = {
 DIMENSIONS = ("1d", "2d", "3d", "4d")
 
 
+# The domain identifier in rule JSON, proof hashes, and numerical programs
+# stays sphere3; only physical directory names have changed.
+DOMAIN_FOLDERS = {"sphere3": "hypersphere"}
+DOMAIN_IDS = {folder: domain for domain, folder in DOMAIN_FOLDERS.items()}
+
+
+def logical_domain(folder):
+    return DOMAIN_IDS.get(folder, folder)
+
+
+def physical_domain(domain):
+    return DOMAIN_FOLDERS.get(domain, domain)
+
+
+def domain_child(parent, domain):
+    """Prefer the new spelling, accepting old isolated checkouts."""
+    canonical = parent / physical_domain(domain)
+    legacy = parent / domain
+    return canonical if canonical.is_dir() or not legacy.is_dir() else legacy
+
+
+
 def interval_root(rules):
     return Path(rules) / "literature" / "1d"
 
@@ -171,10 +193,10 @@ def literature_folders(rules, family=None, domain=None):
         dimension = root / dim
         if not dimension.is_dir():
             continue
-        domains = [dimension / domain] if domain else sorted(dimension.iterdir())
+        domains = [domain_child(dimension, domain)] if domain else sorted(dimension.iterdir())
         for ddir in domains:
-            dom = ddir.name
-            if not ddir.is_dir() or INTRINSIC_DIMENSION.get(dom) != dim:
+            dom = logical_domain(ddir.name)
+            if ddir != domain_child(dimension, dom) or not ddir.is_dir() or INTRINSIC_DIMENSION.get(dom) != dim:
                 continue
             for sym in ("sym", "asym"):
                 group = ddir / sym
@@ -209,7 +231,7 @@ def new_literature_directory(rules, family, domain, symmetry=None, reference=Non
         if slug is None:
             raise ValueError(f"{family}: a publication reference is required")
     slug = {"stroud_1967_ball": "stroud_ball_1967", "stenger_1971_ball": "stenger_ball_1971"}.get(slug, slug)
-    return Path(rules) / "literature" / INTRINSIC_DIMENSION[domain] / domain / sym / slug
+    return Path(rules) / "literature" / INTRINSIC_DIMENSION[domain] / physical_domain(domain) / sym / slug
 
 
 def rule_destination(rules, rule):
@@ -263,7 +285,7 @@ def family_directory(rules, family):
 
 def domain_directory(rules, family, domain):
     rules = Path(rules)
-    old = rules / family / domain
+    old = domain_child(rules / family, domain)
     dim = INTRINSIC_DIMENSION.get(domain)
     folder = family_directory(rules, family)
     leaves = [path for _, _, path in literature_folders(rules, family, domain)]
@@ -280,8 +302,8 @@ def domain_directory(rules, family, domain):
         # Atlas multidimensional destinations belong only to their selected
         # metadata directory, even when an old flat family still exists.
         if family in ATLAS_FOLDERS and domain != "interval":
-            return folder / domain
-        nested = rules / "literature" / dim / literature_slug(family) / domain
+            return domain_child(folder, domain)
+        nested = domain_child(rules / "literature" / dim / literature_slug(family), domain)
         if nested.is_dir():
             return nested
         # Older checkouts and isolated fixtures may have the original layout.
@@ -290,7 +312,7 @@ def domain_directory(rules, family, domain):
         if ((domain == "interval" and family in INTERVAL_FOLDERS)
                 or (dim != "1d" and (family in LITERATURE_HOMES or folder.parent.name in DIMENSIONS))):
             return nested
-    return folder / domain
+    return domain_child(folder, domain)
 
 
 def family_directories(rules):
@@ -332,7 +354,7 @@ def domain_directories(rules, family):
     rules = Path(rules)
     folder = family_directory(rules, family)
     leaves = [(dom, path) for _, dom, path in literature_folders(rules, family)]
-    dirs = {p.name: p for p in folder.iterdir() if p.is_dir() and p.name != "__pycache__"} if folder.is_dir() else {}
+    dirs = {logical_domain(p.name): p for p in folder.iterdir() if p.is_dir() and p.name != "__pycache__" and p == domain_child(folder, logical_domain(p.name))} if folder.is_dir() else {}
     # A family may span multiple symmetry buckets in one domain. Each leaf
     # is scanned exactly once; a stale pre-migration directory cannot shadow it.
     if leaves:
@@ -348,24 +370,29 @@ def domain_directories(rules, family):
         for path in root.iterdir():
             if not path.is_dir() or path.name == "__pycache__":
                 continue
-            if INTRINSIC_DIMENSION.get(path.name) != dim:
-                raise ValueError(f"wrong intrinsic dimension: {path}")
-            if path.name in seen_domains:
+            dom = logical_domain(path.name)
+            if path != domain_child(root, dom):
                 continue
-            if path.name in dirs and dirs[path.name] != path:
-                raise ValueError(f"duplicate domain directories for {family}/{path.name}")
-            dirs[path.name] = path
+            if INTRINSIC_DIMENSION.get(dom) != dim:
+                raise ValueError(f"wrong intrinsic dimension: {path}")
+            if dom in seen_domains:
+                continue
+            if dom in dirs and dirs[dom] != path:
+                raise ValueError(f"duplicate domain directories for {family}/{dom}")
+            dirs[dom] = path
     return sorted([*dirs.items(), *leaves], key=lambda item: (item[0], str(item[1])))
 
 
 def domain_rule_files(rules, domain, pattern="CA-*.json"):
     """Read both current and legacy layouts, including isolated fixtures."""
     rules = Path(rules)
-    paths = list(rules.glob(f"*/{domain}/{pattern}"))
-    paths.extend(rules.glob(f"literature/*d/*/{domain}/{pattern}"))
-    paths.extend(rules.glob(f"literature/*d/{domain}/*/*/{pattern}"))
-    paths.extend(rules.glob(f"atlas/*/{domain}/{pattern}"))
-    paths.extend(rules.glob(f"atlas/*/*/{domain}/{pattern}"))
+    paths = []
+    for name in {domain, physical_domain(domain)}:
+        paths.extend(rules.glob(f"*/{name}/{pattern}"))
+        paths.extend(rules.glob(f"literature/*d/*/{name}/{pattern}"))
+        paths.extend(rules.glob(f"literature/*d/{name}/*/*/{pattern}"))
+        paths.extend(rules.glob(f"atlas/*/{name}/{pattern}"))
+        paths.extend(rules.glob(f"atlas/*/*/{name}/{pattern}"))
     # Do not let stale local rule files become canonical warm starts or
     # point-count bounds. Historical flat layouts remain readable when they
     # really are the selected layout.
@@ -399,13 +426,14 @@ def path_identity(path):
     """Return logical (family, domain, name), validating nested dimension."""
     parts = PurePosixPath(str(path).replace("\\", "/")).parts
     if len(parts) == 4 and parts[0] == "rules" and parts[1] not in ("atlas", "literature"):
-        return parts[1], parts[2], parts[3]
+        return parts[1], logical_domain(parts[2]), parts[3]
     if len(parts) in (5, 6) and parts[:2] == ("rules", "atlas"):
         folder = "/".join(parts[1:-2])
-        if folder in ATLAS_IDS and parts[-2] in INTRINSIC_DIMENSION:
-            return ATLAS_IDS[folder], parts[-2], parts[-1]
+        if folder in ATLAS_IDS and logical_domain(parts[-2]) in INTRINSIC_DIMENSION:
+            return ATLAS_IDS[folder], logical_domain(parts[-2]), parts[-1]
     if len(parts) == 7 and parts[:2] == ("rules", "literature"):
         dim, domain, sym, slug, name = parts[2:]
+        domain = logical_domain(domain)
         if (INTRINSIC_DIMENSION.get(domain) == dim and sym in ("sym", "asym")
                 and NEW_LITERATURE_SLUG.fullmatch(slug)):
             family = literature_family(domain, sym, slug)
@@ -413,6 +441,7 @@ def path_identity(path):
                 return family, domain, name
     if len(parts) == 6 and parts[:2] == ("rules", "literature"):
         dim, slug, domain, name = parts[2:]
+        domain = logical_domain(domain)
         family = INTERVAL_IDS.get(slug, slug)
         if (INTRINSIC_DIMENSION.get(domain) == dim
                 and ((dim == "1d" and slug in INTERVAL_IDS)
@@ -450,7 +479,7 @@ def relocated_rule_path(path):
                 folder = domain_directory(REPO_RULES, family, domain)
                 return "rules/" + (folder / name).relative_to(REPO_RULES).as_posix()
     if family in ATLAS_FOLDERS:
-        return str(PurePosixPath("rules", ATLAS_FOLDERS[family], domain, name))
+        return "rules/" + (domain_child(REPO_RULES / ATLAS_FOLDERS[family], domain) / name).relative_to(REPO_RULES).as_posix()
     return old_nested_rule_path(path)
 
 
@@ -460,6 +489,18 @@ def equivalent_rule_paths(path):
     candidates = [str(PurePosixPath(path)), relocated_rule_path(path), old_nested_rule_path(path), legacy_rule_path(path)]
     for _, _, folder in literature_folders(REPO_RULES, family, domain):
         candidates.append("rules/" + (folder / name).relative_to(REPO_RULES).as_posix())
+    if domain in DOMAIN_FOLDERS:
+        # Exact-copy/proof references may point to a revision before the
+        # physical rename, even when the working tree is already relocated.
+        for candidate in list(candidates):
+            parts = list(PurePosixPath(candidate).parts)
+            if len(parts) == 7 and parts[1] == "literature":
+                index = 3
+            else:
+                index = len(parts)-2
+            for spelling in (domain, physical_domain(domain)):
+                parts[index] = spelling
+                candidates.append(str(PurePosixPath(*parts)))
     return list(dict.fromkeys(candidates))
 
 
