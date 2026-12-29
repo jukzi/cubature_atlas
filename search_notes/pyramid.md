@@ -42,3 +42,5 @@ These are misses of sampled starts, not nonexistence results. Try other ranks, s
 ## Axis-weight continuation
 
 - Full D4: `code/pyramid_axis_homotopy.py` gradually fixes one positive central-axis orbit weight toward zero while refitting others. DW q16/254→253 and q23/665→664; follow-up 252/663 axis trials did not converge. q11/92→91 direct deletion is overdetermined; splitting/demotion attempts reached two alternative exact 92-point layouts but no lower count.
+
+- q25 from q27/1044 (seed129, axis null-space ranking) reached alternative C4v 843, tying the incumbent; further elimination and axis homotopy failed (best axis mass fraction0.681). q24 from q26/942 (seed130) reached761; q25/843→q24/766 (seed731), both above756. Moment-ranked merging from q26/942 stalled at894 (trial838 residual8.03e-3).

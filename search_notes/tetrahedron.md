@@ -77,3 +77,5 @@ Sweep over `--extra-unk` 0, 4, 8, 12 and `--r0` 0.72, 0.76 with `--dr 0.86`, 1 t
 
 - Full S4 q22/616 (WHZ) →613 (4→centroid) →605 (12→4) →601 (24→12+4+4), with analytic Dubiner LM and inward/L2 polish (`code/tetra_orbit_exchange.py`, `code/tetra_orbit_recombine.py`, `code/tetra_orbit_chain.py`). Recombining large orbits can gain free variables while reducing points. Further ranked moves missed.
 - q24/740→737 by 4→centroid and analytic bounded trust-region reflective refit plus LM (`code/tetra_orbit_center_trf.py`); higher-degree warm descent from q24/737 to q23/668, then inward/L2 polish. q17/284, q19/383, q20/441 and q21/504 extensive first/second-pass exchange and continuation not improved; don't restart identical streams.
+
+- q22/579 full S4 from q23/648 via demote-first `tetra_orbit_chain_compiled.py` (seed109): 645→623→611→593→585→579; interior polish margin 1.53e-5, monomial residual 9.99e-16, candidate PR #2871. Further 20 orbit trials and 80 recombination fits to 575/577 missed (best recombination cost 4.81e-6).
