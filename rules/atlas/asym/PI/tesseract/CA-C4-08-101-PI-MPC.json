@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "One-node elimination from CA-C4-08-102-PI-SLT with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
  "source": "Slobodkins–Tausch (2023), doi:10.1016/j.camwa.2023.06.001, CA-C4-08-102-PI-SLT; https://doi.org/10.1016/j.camwa.2023.06.001. Newly refitted nodes, not original literature data.",
