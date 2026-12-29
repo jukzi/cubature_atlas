@@ -7,7 +7,7 @@
  "points": 193,
  "quality": "NO",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "Frank Stenger",
  "source": "Stenger, Tabulation of Certain Fully Symmetric Numerical Integration Formulas of Degree 7, 9 and 11 (1971), Math. Comput. 25(116), 935+s58\u2013s125; review DOI 10.1090/S0025-5718-71-99709-2; reprinted in Stroud 1971 S_n:9-1 and S_n:11-1. Numeric orbit parameters transcribed in legacy-quadpy src/quadpy/sn/_stenger.py, original supplementary table not directly accessed.",
