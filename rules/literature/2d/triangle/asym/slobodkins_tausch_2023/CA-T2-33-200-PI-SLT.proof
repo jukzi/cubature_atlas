@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-33-200-PI-SLT",
+ "file": "rules/literature/2d/triangle/asym/slobodkins_tausch_2023/CA-T2-33-200-PI-SLT.json",
+ "domain": "triangle",
+ "degree": 33,
+ "points": 200,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "71aaddf0341a543b",
+ "stored": {
+  "res_bound": 1.2631855631569875e-14,
+  "res_ok": true,
+  "margin_exact": 0.00365937593744575,
+  "minw_exact": 0.00014917682724485874,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.706343266374146e-16,
+  "kratio": 0.6666666781789881,
+  "mode": "full",
+  "equations": 595,
+  "unknowns": 600,
+  "dist": 4.140634950219771e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.4,
+ "ok_stored": true,
+ "ok_exist": true
+}
