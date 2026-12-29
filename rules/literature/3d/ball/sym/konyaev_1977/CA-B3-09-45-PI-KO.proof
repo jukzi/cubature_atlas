@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-09-45-PI-KO",
+ "file": "rules/literature/3d/ball/sym/konyaev_1977/CA-B3-09-45-PI-KO.json",
+ "domain": "ball",
+ "degree": 9,
+ "points": 45,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "685c5096518dde05",
+ "stored": {
+  "res_bound": 1.6344023557512447e-16,
+  "res_ok": true,
+  "margin_exact": 0.02762714112884801,
+  "minw_exact": 0.03782577014094461,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-ico",
+  "dist": 2.703802691993488e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 4,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.42,
+ "ok_stored": true,
+ "ok_exist": true
+}

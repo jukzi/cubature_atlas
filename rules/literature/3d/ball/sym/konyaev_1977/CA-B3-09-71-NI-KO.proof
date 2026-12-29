@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-09-71-NI-KO",
+ "file": "rules/literature/3d/ball/sym/konyaev_1977/CA-B3-09-71-NI-KO.json",
+ "domain": "ball",
+ "degree": 9,
+ "points": 71,
+ "quality": "NI",
+ "status": "proven",
+ "sha": "1831fd47c7215ae4",
+ "stored": {
+  "res_bound": 2.0402474606359837e-16,
+  "res_ok": true,
+  "margin_exact": 0.095465966266709,
+  "minw_exact": -0.20557185789720908,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 1.0731574071429237e-11,
+  "pos": false,
+  "neg": true,
+  "inside": true,
+  "outside": false,
+  "orbits": 36,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 2.52,
+ "ok_stored": true,
+ "ok_exist": true
+}
