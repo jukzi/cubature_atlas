@@ -68,7 +68,7 @@ PI_FR = _pi_fractions()
 RES_TOL = 1e-11
 INSIDE_TOL = 1e-12
 MAX_REFINE = 6
-MAX_SYSTEM = 6e7        # rows x unknowns of the Jacobian that is built (memory about 10 times as many bytes)
+MAX_SYSTEM = 6e7        # legacy dense path; larger positive full systems use a RAM-budgeted blocked path
 
 
 # ---------------------------------------------------------------- interval helpers (tuples of arrays lo, hi)
@@ -147,6 +147,7 @@ class Harmonics:
         self.cache = {}
         self.exact = {}
         self.Tcache = {}
+        self.stream_data = None
         self.pair_keys = {}
         for k in range(self.N):
             self.pair_keys.setdefault((self.X[k], self.Y[k]), []).append(k)
@@ -250,13 +251,34 @@ class Harmonics:
         # Q_lm(|Z|, R2) per distinct (|Z|, R2) as float intervals, sign (-1)^(l-m) for negative Z
         qlo = np.empty((L, N))
         qhi = np.empty((L, N))
+        stream = self.stream_data is not None
+        if stream:
+            wint, Ew, Wlo, Whi, xr_lo, xr_hi = self.stream_data
+            total_re = [0] * L
+            total_im = [0] * L
         for (za, r2), ks in self.zkeys.items():
             T = [1 << (m * E)]
             if L > 1:
                 T.append((2 * m + 1) * za * T[0])
             for l in range(m + 2, n + 1):
                 T.append((2 * l - 1) * za * T[-1] - (l + m - 1) * (l - m - 1) * r2 * T[-2])
-            self.Tcache[(za, r2)] = T
+            if stream:
+                # The full system has one representative per point. Accumulate
+                # weighted integer numerators immediately instead of retaining
+                # an O(N*n) table of multi-kilobit exact integers per m.
+                pr = [0, 0, 0, 0]
+                for k in ks:
+                    a, b = self.wcur[(self.X[k], self.Y[k])]
+                    w = wint[int(self.rep[k])]
+                    j = 2 if self.Z[k] < 0 else 0
+                    pr[j] += w*a
+                    pr[j+1] += w*b
+                for i, t in enumerate(T):
+                    sg = -1 if i % 2 else 1
+                    total_re[i] += t * (pr[0] + sg * pr[2])
+                    total_im[i] += t * (pr[1] + sg * pr[3])
+            else:
+                self.Tcache[(za, r2)] = T
             ks_arr = np.array(ks)
             for i, t in enumerate(T):
                 l = m + i
@@ -264,27 +286,28 @@ class Harmonics:
                 qlo[i, ks_arr] = lo
                 qhi[i, ks_arr] = hi
         zneg = np.array([self.Z[k] < 0 for k in range(N)])
-        # exact sums over the images of every representative: numerators over the common denominator 2^((m+l)E) (l-m)!
-        nrep = len(self.r2)
-        ex_re = [[0] * nrep for _ in range(L)]
-        ex_im = [[0] * nrep for _ in range(L)]
-        for (za, r2), ks in self.zkeys.items():
-            rep = int(self.rep[ks[0]])
-            pr = [0, 0, 0, 0]       # sums of a, b over images with Z >= 0 and with Z < 0
-            for k in ks:
-                a, b = self.wcur[(self.X[k], self.Y[k])]
-                if self.Z[k] < 0:
-                    pr[2] += a
-                    pr[3] += b
-                else:
-                    pr[0] += a
-                    pr[1] += b
-            Tz = self.Tcache[(za, r2)]
-            for i, t in enumerate(Tz):
-                sg = -1 if i % 2 else 1
-                ex_re[i][rep] += t * (pr[0] + sg * pr[2])
-                ex_im[i][rep] += t * (pr[1] + sg * pr[3])
-        self.exact[m] = (ex_re, ex_im)
+        if not stream:
+            # exact sums over the images of every representative
+            nrep = len(self.r2)
+            ex_re = [[0] * nrep for _ in range(L)]
+            ex_im = [[0] * nrep for _ in range(L)]
+            for (za, r2), ks in self.zkeys.items():
+                rep = int(self.rep[ks[0]])
+                pr = [0, 0, 0, 0]
+                for k in ks:
+                    a, b = self.wcur[(self.X[k], self.Y[k])]
+                    if self.Z[k] < 0:
+                        pr[2] += a
+                        pr[3] += b
+                    else:
+                        pr[0] += a
+                        pr[1] += b
+                Tz = self.Tcache[(za, r2)]
+                for i, t in enumerate(Tz):
+                    sg = -1 if i % 2 else 1
+                    ex_re[i][rep] += t * (pr[0] + sg * pr[2])
+                    ex_im[i][rep] += t * (pr[1] + sg * pr[3])
+            self.exact[m] = (ex_re, ex_im)
         for i in range(L):
             if i % 2 == 1:
                 lo = np.where(zneg, -qhi[i], qlo[i])
@@ -295,6 +318,9 @@ class Harmonics:
         out_re_hi = np.empty((L, N))
         out_im_lo = np.empty((L, N))
         out_im_hi = np.empty((L, N))
+        if stream:
+            corr_re = []
+            corr_im = []
         for i in range(L):
             l = m + i
             c_lo, c_hi = self.ccoef(l, m)
@@ -302,6 +328,20 @@ class Harmonics:
             fac = iv_mul(fac[0], fac[1], np.float64(c_lo), np.float64(c_hi))
             out_re_lo[i], out_re_hi[i] = iv_mul(fac[0], fac[1], wre_lo, wre_hi)
             out_im_lo[i], out_im_hi[i] = iv_mul(fac[0], fac[1], wim_lo, wim_hi)
+            if stream:
+                # Correct the weighted homogeneous moment for exact radial
+                # normalization: Y_lm(p)(r^-l-1). The correction uses outward
+                # arithmetic, while its tiny multiplier avoids cancellation.
+                raw = iv_mul(qlo[i], qhi[i], np.float64(c_lo), np.float64(c_hi))
+                for wl,wh,dest in ((wre_lo,wre_hi,corr_re),(wim_lo,wim_hi,corr_im)):
+                    v = iv_mul(raw[0],raw[1],wl,wh)
+                    v = iv_mul(v[0],v[1],xr_lo[self.rep,l],xr_hi[self.rep,l])
+                    v = iv_mul(v[0],v[1],Wlo[self.rep],Whi[self.rep])
+                    mag = float(np.sum(np.maximum(np.abs(v[0]),np.abs(v[1]))))
+                    err = float(up((N+2)*U2*mag*(1.0+gamma(N+2))+N*TINY))
+                    dest.append((float(dn(np.sum(v[0])-err)),float(up(np.sum(v[1])+err))))
+        if stream:
+            self.exact[m] = ((total_re,corr_re),(total_im,corr_im))
         out = ((out_re_lo, out_re_hi), (out_im_lo, out_im_hi))
         if not (np.all(np.isfinite(out_re_lo)) and np.all(np.isfinite(out_re_hi))):
             raise ValueError("overflow in the spherical harmonics")
@@ -403,7 +443,7 @@ def build_orbits(X, W, H):
 # ---------------------------------------------------------------- the system
 
 
-def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
+def prove_sphere(n, X, W, force_trivial_group=False, debug=None, force_blocked=False):
     """Existence proof; returns the dict stored under "exist"."""
     X = np.asarray(X, dtype=float)
     W = np.asarray(W, dtype=float)
@@ -426,7 +466,14 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
         return dict(proved=False, mode=mode, reason="%d equations but only %d unknowns" % (k_need, M))
     central = any(np.allclose(g, -np.eye(3)) for g in H)
     rows_all = sum(2 * l + 1 for l in range(0, n + 1, 2 if central else 1))
-    if rows_all * M > MAX_SYSTEM:
+    blocked = (force_blocked or rows_all * M > MAX_SYSTEM) and len(H)==1 and rows_all==k_need and np.all(W>0)
+    if blocked:
+        from sphere_block_proof import memory_fits
+        fits,need,free=memory_fits(rows_all,M,n,R)
+        if not fits:
+            return dict(proved=False, mode=mode, reason="blocked sphere workspace %.2f GiB exceeds half available RAM (%s)" %
+                        (need/2**30,"unknown" if free is None else "%.2f GiB"%(free/2**30)))
+    elif rows_all * M > MAX_SYSTEM:
         return dict(proved=False, mode=mode, reason="system too large (%d x %d)" % (rows_all, M))
 
     E = 110
@@ -438,18 +485,23 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
     res0 = None
     prev = None
     for attempt in range(MAX_REFINE + 1):
-        out = _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug, central)
+        out = _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug, central, blocked)
         nw = out.pop("_nw", None)
         if res0 is None:
             res0 = out.get("res_bound")
         if out.get("proved") or nw is None:
             break
-        A, fm, tcol = nw
+        A, fm, tcol = nw[:3]
         size = float(np.max(np.abs(fm)))
         if prev is not None and size > 0.5 * prev:
             break
         prev = size
-        step = -(A @ fm)
+        if len(nw)==4:
+            step = np.zeros(M)
+            step[nw[3]] = -(A @ fm)
+            del A,nw
+        else:
+            step = -(A @ fm)
         for i, q in enumerate(reps):
             q["wi"] += int(round(Fraction(float(step[i])) * (1 << Ew)))
             pi = list(q["pi"])
@@ -463,7 +515,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None):
     return out
 
 
-def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug, central=False):
+def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debug, central=False, blocked=False):
     """One Krawczyk attempt at the dyadic centre stored in reps (q["pi"], q["wi"]); on failure "_nw" carries the Newton data."""
     for q in reps:
         q["p"] = np.array([float(Fraction(c, 1 << E)) for c in q["pi"]])
@@ -540,8 +592,8 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
     Wr = np.array([q["w"] for q in reps])
     Wlo = dn(Wr * (1.0 - 3e-16))
     Whi = up(Wr * (1.0 + 3e-16))
-    rows_mid = []
-    rows_rad = []
+    rows_mid = np.empty((k_need,M),dtype=np.float64) if blocked else []
+    rows_rad = np.empty((k_need,M),dtype=np.float32) if blocked else []
     rows_l = []
     F_lo = []
     F_hi = []
@@ -566,14 +618,21 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
                 if d_r[i] > j:
                     mid[tcol[(i, j)]] = m2[i]
                     rad[tcol[(i, j)]] = r2[i]
-        rows_mid.append(mid)
-        rows_rad.append(rad)
+        if blocked:
+            from sphere_block_proof import outward_radius32
+            rows_mid[len(rows_l)] = mid
+            rows_rad[len(rows_l)] = outward_radius32(rad)
+        else:
+            rows_mid.append(mid)
+            rows_rad.append(rad)
         rows_l.append(l)
 
     wint = [q["wi"] for q in reps]
     xm1 = Hm.inv_rpow_minus1()
     xr_lo = np.array([xm1[i][0] for i in range(R)])        # (R, n + 1)
     xr_hi = np.array([xm1[i][1] for i in range(R)])
+    if blocked:
+        Hm.stream_data = wint,Ew,Wlo,Whi,xr_lo,xr_hi
     pi_lo, pi_hi = PI_FR
     sumw = sum(w * int(c) for w, c in zip(wint, counts))     # sum of the weights times 2^Ew
 
@@ -584,7 +643,13 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
         D = (1 << ((m + l) * E)) * Hm.fact[l - m]
         c = Hm.ccoef(l, m)
         out = []
-        for ex in (ex_re, ex_im):
+        if blocked:
+            for totals,corrections in (ex_re,ex_im):
+                lo,hi = vr.ratio_lo_hi(totals[i],D << Ew)
+                cl,ch = iv_mul(np.float64(lo),np.float64(hi),np.float64(c[0]),np.float64(c[1]))
+                cl,ch = iadd((cl,ch),corrections[i])
+                out.append((float(cl),float(ch)))
+        for ex in (() if blocked else (ex_re, ex_im)):
             Nr = ex[i]
             total = sum(w * v for w, v in zip(wint, Nr))
             lo, hi = vr.ratio_lo_hi(total, D << Ew)
@@ -663,8 +728,8 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
             finish([y[0], derivs[0][0], derivs[1][0]], l, Fre)
             if m >= 1:
                 finish([y[1], derivs[0][1], derivs[1][1]], l, Fim)
-    Jm = np.array(rows_mid)
-    Jr = np.array(rows_rad)
+    Jm = rows_mid if blocked else np.array(rows_mid)
+    Jr = rows_rad if blocked else np.array(rows_rad)
     lrow = np.array(rows_l)
     Flo = np.array(F_lo)
     Fhi = np.array(F_hi)
@@ -674,6 +739,10 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
     Fabs = np.maximum(np.abs(Flo), np.abs(Fhi))
     res_bound = float(up(np.max(Fabs) / sq4pi[0]))
     out = dict(res_bound=res_bound, nodes=len(W), orbits=R)
+    if blocked:
+        from sphere_block_proof import certify
+        proof=certify(Jm,Jr,Flo,Fhi,lrow,reps,R,counts,tcol,Wr,X,W,vr,debug)
+        return dict(mode="full-blocked",**out,**proof)
     # select k_need independent rows
     Q, Rr, piv = qr(Jm.T, mode="economic", pivoting=True)
     sel = np.sort(piv[:k_need])
