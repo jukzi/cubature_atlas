@@ -1080,5 +1080,6 @@
   [0.6739013014904145, -0.9826186066747289, 0.001510301858493353],
   [0.6739013014904145, 0.9826186066747289, 0.001510301858493353]
  ],
- "copied_from": "rules/boundary_collocated/square/CA-C2-63-1065-PI-SBP.json"
+ "copied_from": "rules/boundary_collocated/square/CA-C2-63-1065-PI-SBP.json",
+ "interpolation": {"degree": 43, "condition": 785.9119219490158}
 }

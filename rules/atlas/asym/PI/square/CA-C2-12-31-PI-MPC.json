@@ -47,5 +47,6 @@
   [0.9255721233512986, 0.4742588043433086, 0.09681470110956134]
  ],
  "copied_from": "rules/taylor_2008/square/CA-C2-12-31-PI-TA.json",
- "reference": 17
+ "reference": 17,
+ "interpolation": {"degree": 6, "condition": 3.3160885931797868}
 }

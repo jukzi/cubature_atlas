@@ -14,5 +14,6 @@
  "reproduce": {"script": "code/equal_weights_square.py", "seed": null, "command": "midpoint"},
  "nodes": [
   [0.0, 0.0, 4.0]
- ]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0}
 }

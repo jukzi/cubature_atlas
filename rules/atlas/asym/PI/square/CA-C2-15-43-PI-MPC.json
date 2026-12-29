@@ -58,5 +58,6 @@
   [0.0, 0.0, 0.1894035296399061]
  ],
  "copied_from": "rules/xiao_gimbutas_2010/square/CA-C2-15-43-PI-XG.json",
- "reference": 18
+ "reference": 18,
+ "interpolation": {"degree": 7, "condition": 4.079730784068422}
 }

@@ -1781,5 +1781,6 @@
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with minimal_sym_elim.py and smaller node or orbit trials.",
- "reproduce": {"script": "rules/minimal_fully_symmetric/search.py", "seed": 42, "command": "python rules/minimal_fully_symmetric/search.py --domain square --degree 97 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/minimal_fully_symmetric/search.py", "seed": 42, "command": "python rules/minimal_fully_symmetric/search.py --domain square --degree 97 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "interpolation": {"degree": 57, "condition": 286202.39647018135}
 }

@@ -5321,5 +5321,6 @@
   [-0.9995389022347305, -0.9955227202194538, 6.697085322017237e-06]
  ],
  "copied_from": "rules/polyquad_wv/square/CA-C2-150-5305-PI-PQWV.json",
- "reference": 21
+ "reference": 21,
+ "interpolation": {"degree": 101, "condition": 133.5365289319148}
 }
