@@ -217,6 +217,23 @@ def unchanged_proven_copy(rule_path, raw, target_path, base):
         return False
 
 
+def interpolation_metadata_only(rule_path, base):
+    """Reuse a trusted strict proof only for an actual valid metric change."""
+    from add_interpolation import valid_metrics
+    raw = Path(rule_path).read_text(encoding="utf8")
+    target = os.path.relpath(rule_path, ROOT).replace(os.sep, "/")
+    try:
+        metrics = json.loads(raw).get("interpolation")
+        if not valid_metrics(metrics):
+            return False
+        prior = json.loads(base_file(base, target))
+        if prior.get("interpolation") == metrics:
+            return False
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
+        return False
+    return unchanged_proven_copy(rule_path, raw, target, base)
+
+
 def validate_copied_rule(rule_path, base):
     """Return whether this is an explicit copy, or fail for an invalid declaration.
 
@@ -536,8 +553,7 @@ def main():
     # A pure interpolation metadata update keeps the exact previously proved
     # rule, status, every non-interpolation field and the identical sidecar.
     # The trusted main blob, not a proof supplied by the PR, is the evidence.
-    metadata_only = [f for f in files if unchanged_proven_copy(
-        f, Path(f).read_text(encoding="utf8"), os.path.relpath(f, ROOT).replace(os.sep, "/"), args.base)]
+    metadata_only = [f for f in files if interpolation_metadata_only(f, args.base)]
     proof_files = [f for f in files if f not in metadata_only]
     needs_prep = [f for f in proof_files if not is_proven_and_ready(f)]
     print("Changed rule files: %d (%d need preparation; %d retain exact trusted proofs)" %

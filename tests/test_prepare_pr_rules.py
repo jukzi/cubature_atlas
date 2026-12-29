@@ -354,6 +354,7 @@ class PreparePrRulesTests(unittest.TestCase):
                 before.pop("status")
                 self.assertEqual(after.pop("status"), "proven")
                 self.assertEqual(after.pop("symmetry"), "full")
+                self.assertEqual(after.pop("interpolation"), {"degree": 0, "condition": 1.0})
                 self.assertEqual(before, after)
                 self.assertEqual(set(changed_list.read_text().splitlines()),
                                  {path.relative_to(repo).as_posix(), sidecar.relative_to(repo).as_posix()})

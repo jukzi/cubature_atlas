@@ -215,7 +215,10 @@ class ExactCopyTests(unittest.TestCase):
              patch.object(ppr, "run_step", return_value=0) as run, \
              patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD"]):
             self.assertEqual(ppr.main(), 0)
-        self.assertTrue(any("--strict" in call.args[0] for call in run.call_args_list))
+        # Only interpolation metadata changed. The identical strict proof
+        # already admitted on main is retained, and numerical checks still run.
+        self.assertFalse(any("--strict" in call.args[0] for call in run.call_args_list))
+        self.assertTrue(any("--numerical-only" in call.args[0] for call in run.call_args_list))
         for bad in (
             annotated.replace("0.90000000000000000000001", "0.90000000000000000000002"),
             annotated.replace("Original Author", "Other Author"),

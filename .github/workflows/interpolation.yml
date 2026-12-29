@@ -117,7 +117,8 @@ jobs:
               assert p.name.startswith("CA-") and p.suffix==".json"
               old=subprocess.check_output(["git","show","HEAD:"+name],text=True)
               new=p.read_text()
-              a,b=json.loads(old,parse_float=str,parse_int=str),json.loads(new,parse_float=str,parse_int=str)
+              number=lambda token: ('number',token)
+              a,b=json.loads(old,parse_float=number,parse_int=number),json.loads(new,parse_float=number,parse_int=number)
               a.pop("interpolation",None); b.pop("interpolation",None)
               assert a==b and content_sha(old)==content_sha(new), name
               assert valid_metrics(json.loads(new).get("interpolation")), name
