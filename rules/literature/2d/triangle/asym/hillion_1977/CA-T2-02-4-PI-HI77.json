@@ -1,23 +1,23 @@
 {
-  "id": "CA-T2-02-4-PI-HI77",
-  "family": "hillion_1977",
-  "domain": "triangle",
-  "dimension": 2,
-  "degree": 2,
-  "points": 4,
-  "quality": "PI",
-  "origin": "literature",
-  "method": "Published rule, standard coordinates as tabulated in Sommariva public university archive; no numerical fitting.",
-  "author": "P. Hillion",
-  "source": "P. Hillion, \"Numerical Integration on a Triangle\", International Journal for Numerical Methods in Engineering, Vol. 11, (1977),  pp.797-815. Numerical transcription: https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html , archive member SETS_CUBATURE_TRIANGLE/hillion/V/set_hillion_V_standard.m",
-  "status": "proposed",
-  "_symkey": "mirror",
-  "_symorder": 2,
-  "symmetry": "mirror",
-  "nodes": [
-    [6.55308608763022770737904920679284e-01, 2.47060318299159753507865389110520e-01, 1.25000000000000000000000000000000e-01],
-    [2.47060318299159753507865389110520e-01, 6.55308608763022770737904920679284e-01, 1.25000000000000000000000000000000e-01],
-    [1.13580579036438589213275918154977e-02, 4.19606348367506876151367123384262e-01, 1.25000000000000000000000000000000e-01],
-    [4.19606348367506876151367123384262e-01, 1.13580579036438589213275918154977e-02, 1.25000000000000000000000000000000e-01]
-  ]
+ "id": "CA-T2-02-4-PI-HI77",
+ "family": "hillion_1977",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Published rule, standard coordinates as tabulated in Sommariva public university archive; no numerical fitting.",
+ "author": "P. Hillion",
+ "source": "P. Hillion, \"Numerical Integration on a Triangle\", International Journal for Numerical Methods in Engineering, Vol. 11, (1977),  pp.797-815. Numerical transcription: https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html , archive member SETS_CUBATURE_TRIANGLE/hillion/V/set_hillion_V_standard.m",
+ "status": "proven",
+ "_symkey": "mirror",
+ "_symorder": 2,
+ "symmetry": "mirror",
+ "nodes": [
+  [6.55308608763022770737904920679284e-01, 2.47060318299159753507865389110520e-01, 1.25000000000000000000000000000000e-01],
+  [2.47060318299159753507865389110520e-01, 6.55308608763022770737904920679284e-01, 1.25000000000000000000000000000000e-01],
+  [1.13580579036438589213275918154977e-02, 4.19606348367506876151367123384262e-01, 1.25000000000000000000000000000000e-01],
+  [4.19606348367506876151367123384262e-01, 1.13580579036438589213275918154977e-02, 1.25000000000000000000000000000000e-01]
+ ]
 }

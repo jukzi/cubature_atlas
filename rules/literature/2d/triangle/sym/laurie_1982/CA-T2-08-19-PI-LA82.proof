@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-08-19-PI-LA82",
+ "file": "rules/literature/2d/triangle/sym/laurie_1982/CA-T2-08-19-PI-LA82.json",
+ "domain": "triangle",
+ "degree": 8,
+ "points": 19,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e068c9c4b407983e",
+ "stored": {
+  "res_bound": 4.4553249978207795e-15,
+  "res_ok": true,
+  "margin_exact": 0.029480860884439547,
+  "minw_exact": 0.006722133687582753,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.551115123125793e-17,
+  "kratio": 0.6666666666666686,
+  "mode": "sym6",
+  "equations": 16,
+  "unknowns": 18,
+  "dist": 1.9515647518147964e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
