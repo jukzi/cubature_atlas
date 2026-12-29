@@ -40,6 +40,15 @@ Purpose: track what has actually been examined so subsequent searches do not rep
 | 2026-12-29 | <https://github.com/NittanyLion/quadriceps-r/blob/main/inst/extdata/rules.bin> | Uniform cube binary, data compared | Exact blob/record SHA above; 15 proposed rules #2749–2750. |
 | 2026-12-29 | <https://github.com/NittanyLion/quadriceps-r/blob/main/inst/extdata/index.tsv> | Uniform vs Gaussian data indexes, reviewed | Filters dimension, strength and source attribution. |
 | 2026-12-29 | <https://github.com/NittanyLion/quadriceps-r/blob/main/README.md> | Package docs, reviewed | See also RULES.md, FORMAT.md, NOTICE.md, LICENSE.md in same repository; documented author records, MIT notice, normalization. |
+| 2026-12-29 | <https://sampotter.github.io/papers/cut-cell-quadrature.pdf> | General domain efficiency, §§2.2–2.4 reviewed | Eq. (2.6), generic equation counting (not hard bound); compare to actual Atlas values. |
+| 2026-12-29 | <https://arxiv.org/pdf/2409.02027> | Triangle/tetrahedron full-symmetry estimates reviewed | Worku–Hicken–Zingg; already used by Figure F; compare with alternatives. |
+| 2026-12-29 | <https://www.preprints.org/manuscript/202612.0607> | Square, Thms. 6.6 and 7.1 reviewed | Explicit proven lower bound and balanced configuration estimate. Preprint; distinguish evidence type. |
+| 2026-12-29 | <https://link.springer.com/article/10.1007/s00366-023-01845-4> | Tetrahedron symmetric consistencies reviewed | Non-overdetermined orbit structures, not guaranteed lower bounds. |
+| 2026-12-29 | <https://arxiv.org/pdf/0903.4625> | Equal weights, Thm. 1.6 reviewed | Bernstein bound using outer Gaussian weights; derive projection to other domains. |
+| 2026-12-29 | <https://arxiv.org/pdf/1705.04864> | Equal weights on spheres, balls, simplexes | Asymptotic cardinality with unknown constants; no exact numerical target asserted. |
+| 2026-12-29 | <https://arxiv.org/pdf/1507.01505> | Equal weights, doubling/Jacobi weights | Asymptotic counts and extension to affine marginals. |
+| 2026-12-29 | <https://arxiv.org/pdf/2311.15576> | Boundary-collocated simplex rules, §2 reviewed | Use actual facet conditions for rigorously derived stratum bounds. |
+| 2026-12-29 | <https://arxiv.org/pdf/2601.14488> | Product reference savings, §6.1 | Alternative baseline measures savings vs constructed reference, not lower bound. |
 
 ## Baseline: publication links already in the repository
 
