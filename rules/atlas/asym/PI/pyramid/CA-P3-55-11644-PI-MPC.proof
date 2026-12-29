@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-55-11644-PI-MPC",
+ "file": "rules/atlas/asym/PI/pyramid/CA-P3-55-11644-PI-MPC.json",
+ "domain": "pyramid",
+ "degree": 55,
+ "points": 11644,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "48f76ff2de73c7d8",
+ "stored": {
+  "res_bound": 2.885724451748975e-14,
+  "res_ok": true,
+  "margin_exact": 4.8683184765044e-05,
+  "minw_exact": 6.248441580662752e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.016954432598596e-13,
+  "kratio": 0.666866740779196,
+  "mode": "sym8",
+  "equations": 4270,
+  "unknowns": 6140,
+  "dist": 3.6933457568389343e-09,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 969.47,
+ "ok_stored": true,
+ "ok_exist": true
+}
