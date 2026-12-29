@@ -32,5 +32,6 @@
   [0.008394777409958, 0.263112829634638, 0.013615157087217]
  ],
  "copied_from": "rules/witherden_vincent_2015/triangle/CA-T2-08-16-PI-WV.json",
- "reference": 21
+ "reference": 21,
+ "interpolation": {"degree": 4, "condition": 2.1144405207406147}
 }

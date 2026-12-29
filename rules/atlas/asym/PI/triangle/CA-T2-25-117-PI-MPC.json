@@ -132,5 +132,6 @@
   [0.9846967759655307, 0.0077230122974679405, 0.0003841947167241607]
  ],
  "copied_from": "rules/xiao_gimbutas_2010/triangle/CA-T2-25-117-PI-XG.json",
- "reference": 18
+ "reference": 18,
+ "interpolation": {"degree": 13, "condition": 6.185214589028043}
 }

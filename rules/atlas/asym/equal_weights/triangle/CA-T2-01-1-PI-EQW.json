@@ -14,5 +14,6 @@
  "reproduce": {"script": "code/equal_weights_search.py", "seed": null, "command": "python /tmp/w/repo/code/equal_weights_search.py triangle --degree 1 --symmetry D3 --lattice 3 --out /tmp/w/tri_out"},
  "nodes": [
   [0.3333333333333333, 0.3333333333333333, 0.5]
- ]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0}
 }

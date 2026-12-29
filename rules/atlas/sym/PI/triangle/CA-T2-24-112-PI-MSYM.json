@@ -128,5 +128,6 @@
   [0.5207841193177407, 0.31632883636136616, 0.00961539155871834]
  ],
  "copied_from": "rules/papanicolopulos_2016/triangle/CA-T2-24-112-PI-PP16.json",
- "reference": 38
+ "reference": 38,
+ "interpolation": {"degree": 13, "condition": 13.699134457226464}
 }

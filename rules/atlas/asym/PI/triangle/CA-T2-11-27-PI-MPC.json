@@ -43,5 +43,6 @@
   [0.02525270463830448, 0.17400571673032256, 0.012035150250304116]
  ],
  "copied_from": "rules/taylor_2008/triangle/CA-T2-11-27-PI-TA.json",
- "reference": 17
+ "reference": 17,
+ "interpolation": {"degree": 5, "condition": 2.1820646399481194}
 }

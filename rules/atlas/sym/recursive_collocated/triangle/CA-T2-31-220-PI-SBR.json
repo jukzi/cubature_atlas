@@ -235,5 +235,6 @@
   [0.9447163769142296, 0.04319866784695877, 0.0007694075639055463],
   [0.04319866784695877, 0.9447163769142296, 0.0007694075639055463]
  ],
- "copied_from": "rules/boundary_collocated/triangle/CA-T2-31-220-PI-SBP.json"
+ "copied_from": "rules/boundary_collocated/triangle/CA-T2-31-220-PI-SBP.json",
+ "interpolation": {"degree": 19, "condition": 581.4310095603881}
 }

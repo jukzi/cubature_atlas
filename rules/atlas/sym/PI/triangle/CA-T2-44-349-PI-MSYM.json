@@ -364,5 +364,6 @@
   [0.3274962866692266, 0.2308080653911055, 0.003575167217735833],
   [0.3333333333333333, 0.3333333333333333, 0.0038047333759176002]
  ],
- "copied_from": "rules/literature/2d/triangle/sym/worku_hicken_zingg_2024/CA-T2-44-349-PI-WHZ.json"
+ "copied_from": "rules/literature/2d/triangle/sym/worku_hicken_zingg_2024/CA-T2-44-349-PI-WHZ.json",
+ "interpolation": {"degree": 24, "condition": 55.008143117461536}
 }

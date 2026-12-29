@@ -44,5 +44,6 @@
   [0.29172887735721886, 0.0461974751684453, 0.02013340312970807]
  ],
  "copied_from": "rules/polyquad_wv/triangle/CA-T2-11-28-PI-PQWV.json",
- "reference": 21
+ "reference": 21,
+ "interpolation": {"degree": 5, "condition": 2.677669805265149}
 }

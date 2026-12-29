@@ -208,5 +208,6 @@
   [0.31266404287980554, 0.2277590666148105, 0.005435481628061073]
  ],
  "copied_from": "rules/worku_hicken_zingg_2024/triangle/CA-T2-32-192-PI-WHZ.json",
- "reference": 28
+ "reference": 28,
+ "interpolation": {"degree": 17, "condition": 20.50981689637796}
 }
