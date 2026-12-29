@@ -1,0 +1,22 @@
+{
+  "id": "gimbutas_vioreanu_rokhlin_2013",
+  "tag": "GVR",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Gimbutas (Vioreanu–Rokhlin method)",
+    "de": "Gimbutas (Vioreanu–Rokhlin method)"
+  },
+  "short": {
+    "en": "Gimbutas (Vioreanu–Rokhlin method)",
+    "de": "Gimbutas (Vioreanu–Rokhlin method)"
+  },
+  "description": {
+    "en": "Symmetric positive-weight tetrahedral cubatures based on the Vioreanu–Rokhlin interpolation approach.",
+    "de": "Symmetrische Tetraederregeln mit positiven Gewichten nach dem Interpolationsansatz von Vioreanu–Rokhlin."
+  },
+  "references": [
+    99
+  ],
+  "author": "Zydrunas Gimbutas"
+}

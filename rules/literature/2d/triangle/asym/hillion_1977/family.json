@@ -1,0 +1,22 @@
+{
+  "id": "hillion_1977",
+  "tag": "HI77",
+  "role": "literature",
+  "name": {
+    "en": "P. Hillion (literature)",
+    "de": "P. Hillion (Literatur)"
+  },
+  "short": {
+    "en": "P. Hillion",
+    "de": "P. Hillion"
+  },
+  "description": {
+    "en": "Low-degree asymmetric triangle formulas, including positive rules with interior or exterior nodes.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "P. Hillion",
+  "references": [
+    105,
+    32
+  ]
+}

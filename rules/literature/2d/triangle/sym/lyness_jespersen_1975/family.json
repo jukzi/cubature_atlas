@@ -1,0 +1,22 @@
+{
+  "id": "lyness_jespersen_1975",
+  "tag": "LJ75",
+  "role": "literature",
+  "name": {
+    "en": "J. N. Lyness, D. Jespersen (literature)",
+    "de": "J. N. Lyness, D. Jespersen (Literatur)"
+  },
+  "short": {
+    "en": "J. N. Lyness, D. Jespersen",
+    "de": "J. N. Lyness, D. Jespersen"
+  },
+  "description": {
+    "en": "Moderate-degree fully symmetric triangle formulas with compact positive or signed weights.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "J. N. Lyness, D. Jespersen",
+  "references": [
+    108,
+    32
+  ]
+}

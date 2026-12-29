@@ -1,0 +1,22 @@
+{
+  "id": "cools_haegemans_1987",
+  "tag": "CH87",
+  "role": "literature",
+  "name": {
+    "en": "R. Cools, A. Haegemans (literature)",
+    "de": "R. Cools, A. Haegemans (Literatur)"
+  },
+  "short": {
+    "en": "R. Cools, A. Haegemans",
+    "de": "R. Cools, A. Haegemans"
+  },
+  "description": {
+    "en": "Rotationally symmetric compact triangle rules, including exterior points.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "R. Cools, A. Haegemans",
+  "references": [
+    101,
+    32
+  ]
+}

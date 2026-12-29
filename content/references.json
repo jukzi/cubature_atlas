@@ -72,10 +72,22 @@
     "u": "https://doi.org/10.1090/S0025-5718-71-99709-2"
   },
   {
+    "n": 102,
+    "y": "1973",
+    "t": "G.R. Cowper, \"Gaussian quadrature formulas for triangles\", Numerical Methods in Engineering, Volume 7, Issue 3, (1973), pp. 405-408.",
+    "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
+  },
+  {
     "y": "1975",
     "t": "R. Piessens, A. Haegemans: Cubature formulas of degree nine for symmetric planar regions. Mathematics of Computation 29(131) (1975), 810–815. Two 18-point rules for the square and one for the disk, 20 digits.",
     "u": "https://doi.org/10.1090/S0025-5718-1975-0368393-5",
     "n": 60
+  },
+  {
+    "n": 108,
+    "y": "1975",
+    "t": "J.N. Lyness, D. Jespersen, \"Moderate Degree Symmetric Quadrature Rules for the Triangle\" J. Inst. Maths Applies, 15 (1975), pp.19-32.",
+    "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
   },
   {
     "n": 3,
@@ -90,10 +102,22 @@
     "n": 46
   },
   {
+    "n": 105,
+    "y": "1977",
+    "t": "P. Hillion, \"Numerical Integration on a Triangle\", International Journal for Numerical Methods in Engineering, Vol. 11, (1977),  pp.797-815.",
+    "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
+  },
+  {
     "n": 72,
     "y": "1978",
     "t": "Grundmann–Möller: Invariant Integration Formulas for the n-Simplex by Combinatorial Methods (1978).",
     "u": "https://doi.org/10.1137/0715019"
+  },
+  {
+    "n": 107,
+    "y": "1978",
+    "t": "M.E. Laursen, M. Gellert, \"Some criteria for numerically integrated matrices and quadrature formulas for triangles\" International Journal for Numerical Methods in Engineering, Volume 12, Issue 1 (1978), pp. 67-76.",
+    "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
   },
   {
     "n": 4,
@@ -102,10 +126,22 @@
     "u": "https://doi.org/10.1007/978-3-0348-6288-2_17"
   },
   {
+    "n": 106,
+    "y": "1982",
+    "t": "D.P. Laurie \"Algorithm 584: CUBTRI: Automatic Cubature over a Triangle\". ACM Trans. Math. Softw., June 1982.",
+    "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
+  },
+  {
     "n": 5,
     "y": "1984",
     "t": "A. Genz: Testing multidimensional integration routines. In: B. Ford, J. C. Rault, F. Thomasset (eds.), Tools, Methods, and Languages for Scientific and Engineering Computation. North-Holland (1984), 81–94. ISBN 0-444-87570-0.",
     "u": "https://people.math.sc.edu/Burkardt/f_src/testpack/testpack.html"
+  },
+  {
+    "n": 104,
+    "y": "1984",
+    "t": "E. de Doncker and I. Robinson, Algorithm 612: TRIEX: Integration Over a TRIangle Using Nonlinear Extrapolation. ACM Trans. Math. Softw., March 1984.",
+    "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
   },
   {
     "n": 6,
@@ -126,10 +162,22 @@
     "u": "https://doi.org/10.1007/978-1-4613-1997-9"
   },
   {
+    "n": 101,
+    "y": "1987",
+    "t": "R. Cools, A. Haegemans, Construction of minimal cubature formulae for the square and the triangle using invariant theory, Department of Computer Science, K.U.Leuven, TW Reports vol.TW96, Sept. 1987.",
+    "u": "https://www.cs.kuleuven.be/publicaties/lirias/TEST2/numapub.php?year=1987"
+  },
+  {
     "n": 8,
     "y": "1988",
     "t": "R. Cools, A. Haegemans: Another step forward in searching for cubature formulae with a minimal number of knots for the square. Computing 40 (1988) 139–146. Positive interior rules with 24 and 33 points for the degrees 11 and 13, as listed in Table 1 of [16].",
     "u": "https://doi.org/10.1007/bf02247942"
+  },
+  {
+    "n": 100,
+    "y": "1990",
+    "t": "J. Berntsen, T.O. Espelid, \"Degree 13 symmetric quadrature rules for the triangle\", Reports in Informatics, Dept. of Informatics, University of Bergen, (1990).",
+    "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
   },
   {
     "n": 9,
@@ -216,6 +264,12 @@
     "u": "https://doi.org/10.1137/040615572"
   },
   {
+    "n": 103,
+    "y": "2007",
+    "t": "D.M. Day and M.A. Taylor, \"A new 11 point degree 6 formula for the triangle\", PAMM Proc. Appl. Math. Mech. 7 1022501-1022502 (2007).",
+    "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
+  },
+  {
     "n": 17,
     "y": "2008",
     "t": "M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. Positive interior rules with 24, 27, 32 points on the triangle (degrees 10, 11, 12) and 22, 31 points on the square (degrees 10, 12).",
@@ -252,10 +306,40 @@
     "u": "https://doi.org/10.1016/j.cam.2012.05.021"
   },
   {
+    "n": 98,
+    "y": "2012",
+    "t": "L. Shunn, F. Ham: Symmetric quadrature rules for tetrahedra based on a cubic close-packed lattice arrangement. Journal of Computational and Applied Mathematics 236 (2012), 4348–4364.",
+    "u": "https://doi.org/10.1016/j.cam.2012.03.032"
+  },
+  {
+    "n": 99,
+    "y": "2013",
+    "t": "Z. Gimbutas: independently generated numerical tables using the Vioreanu–Rokhlin method, released in Modepy (introduced 2013.3).",
+    "u": "https://documen.tician.de/modepy/quadrature.html"
+  },
+  {
+    "n": 116,
+    "y": "2013",
+    "t": "M. Gräf: Efficient Algorithms for the Computation of Optimal Quadrature Points on Riemannian Manifolds. PhD thesis, Technische Universität Chemnitz, 2013, ISBN 978-3-941003-89-7. Author rotation-group quadrature tables and antipodal S³ correspondence.",
+    "u": "https://www-user.tu-chemnitz.de/~potts/workgroup/graef/quadrature/index.php.en"
+  },
+  {
     "n": 73,
     "y": "2014",
     "t": "Sawa–Xu: On positive cubature rules on the simplex and isometric embeddings (2014).",
     "u": "https://doi.org/10.1090/S0025-5718-2013-02762-7"
+  },
+  {
+    "n": 109,
+    "y": "2014",
+    "t": "B. Vioreanu and V. Rokhlin, \"Spectra of Multiplication Operators as a Numerical Tool\", Methods and Algorithms for Scientific Computing, SIAM J. Sci. Comput., 36,1 (2014), pp.267-288.",
+    "u": "https://doi.org/10.1137/110860082"
+  },
+  {
+    "n": 110,
+    "y": "2014",
+    "t": "D.M. Williams, L. Shunn, A. Jameson, \"Symmetric quadrature rules for simplexes based on sphere close packed lattice arrangements\", Journal of Computational and Applied Mathematics, 266 (2014), pp.18-38,",
+    "u": "https://doi.org/10.1016/j.cam.2014.01.007"
   },
   {
     "n": 21,

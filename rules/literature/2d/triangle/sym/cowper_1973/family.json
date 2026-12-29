@@ -1,0 +1,22 @@
+{
+  "id": "cowper_1973",
+  "tag": "CW",
+  "role": "literature",
+  "name": {
+    "en": "G. R. Cowper (literature)",
+    "de": "G. R. Cowper (Literatur)"
+  },
+  "short": {
+    "en": "G. R. Cowper",
+    "de": "G. R. Cowper"
+  },
+  "description": {
+    "en": "Low-degree symmetric Gaussian triangle quadrature for integrating polynomial finite-element terms.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "G. R. Cowper",
+  "references": [
+    102,
+    32
+  ]
+}

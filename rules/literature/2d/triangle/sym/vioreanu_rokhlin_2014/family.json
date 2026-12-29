@@ -1,0 +1,22 @@
+{
+  "id": "vioreanu_rokhlin_2014",
+  "tag": "VR14",
+  "role": "literature",
+  "name": {
+    "en": "B. Vioreanu, V. Rokhlin (literature)",
+    "de": "B. Vioreanu, V. Rokhlin (Literatur)"
+  },
+  "short": {
+    "en": "B. Vioreanu, V. Rokhlin",
+    "de": "B. Vioreanu, V. Rokhlin"
+  },
+  "description": {
+    "en": "Symmetric positive-interior quadrature nodes suited to stable polynomial interpolation on triangles.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "B. Vioreanu, V. Rokhlin",
+  "references": [
+    109,
+    32
+  ]
+}

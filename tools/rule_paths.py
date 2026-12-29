@@ -22,6 +22,20 @@ INTERVAL_IDS = {folder: family for family, folder in INTERVAL_FOLDERS.items()}
 # Explicit migration aliases for existing families; the files, not these
 # aliases, determine which rule degrees are available.
 LITERATURE_HOMES = {
+    "berntsen_espelid_1990": "2d",
+    "cools_haegemans_1987": "2d",
+    "cowper_1973": "2d",
+    "day_taylor_2007": "2d",
+    "dedoncker_robinson_1984": "2d",
+    "hillion_1977": "2d",
+    "laurie_1982": "2d",
+    "laursen_gellert_1978": "2d",
+    "lyness_jespersen_1975": "2d",
+    "vioreanu_rokhlin_2014": "2d",
+    "williams_shunn_jameson_2014": "2d",
+    "graef_2013": "3d",
+    "gimbutas_vioreanu_rokhlin_2013": "3d",
+    "shunn_ham_2012": "3d",
     "zhang_cui_liu_2009": "2d", "dunavant_1985": "2d", "keast_1986": "3d",
     "stenger_1971_ball": "4d",
     "stroud_1967_ball": "4d",
@@ -118,6 +132,16 @@ POLYHEDRAL_REFERENCES = {
 }
 NEW_LITERATURE_SLUG = re.compile(r"[a-z0-9_]+_[0-9]{4}")
 EXPLICIT_SYMMETRIC = {
+    "berntsen_espelid_1990",
+    "cowper_1973",
+    "dedoncker_robinson_1984",
+    "laurie_1982",
+    "laursen_gellert_1978",
+    "lyness_jespersen_1975",
+    "vioreanu_rokhlin_2014",
+    "williams_shunn_jameson_2014",
+    "gimbutas_vioreanu_rokhlin_2013",
+    "shunn_ham_2012",
     "zhang_cui_liu_2009", "dunavant_1985", "keast_1986",
     "jaskowiec_sukumar_2020", "jaskowiec_sukumar_2021", "papanicolopulos_2015",
     "papanicolopulos_2016", "polyhedra_symmetric", "chuluunbaatar_2022",
@@ -125,7 +149,7 @@ EXPLICIT_SYMMETRIC = {
     "witherden_vincent_2015", "worku_hicken_zingg_2024", "williams_2020",
     "vandergalien_2026", "konyaev_1977", "gauss_legendre", "polytopes_s3_2010",
 }
-EXPLICIT_ASYMMETRIC = set(ASYM_SLUG_IDS.values()) | {"polyhedra_nonsymmetric", "taylor_2008"}
+EXPLICIT_ASYMMETRIC = set(ASYM_SLUG_IDS.values()) | {"cools_haegemans_1987", "day_taylor_2007", "hillion_1977", "graef_2013", "polyhedra_nonsymmetric", "taylor_2008"}
 REPO_RULES = Path(__file__).resolve().parents[1] / "rules"
 
 

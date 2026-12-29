@@ -1,0 +1,22 @@
+{
+  "id": "williams_shunn_jameson_2014",
+  "tag": "WSJ14",
+  "role": "literature",
+  "name": {
+    "en": "D. M. Williams, L. Shunn, A. Jameson (literature)",
+    "de": "D. M. Williams, L. Shunn, A. Jameson (Literatur)"
+  },
+  "short": {
+    "en": "D. M. Williams, L. Shunn, A. Jameson",
+    "de": "D. M. Williams, L. Shunn, A. Jameson"
+  },
+  "description": {
+    "en": "Symmetric positive-interior triangle rules suited to simplex interpolation and integration.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "D. M. Williams, L. Shunn, A. Jameson",
+  "references": [
+    110,
+    32
+  ]
+}

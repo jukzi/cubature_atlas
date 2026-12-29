@@ -1,0 +1,22 @@
+{
+  "id": "dedoncker_robinson_1984",
+  "tag": "DR84",
+  "role": "literature",
+  "name": {
+    "en": "E. de Doncker, I. Robinson (literature)",
+    "de": "E. de Doncker, I. Robinson (Literatur)"
+  },
+  "short": {
+    "en": "E. de Doncker, I. Robinson",
+    "de": "E. de Doncker, I. Robinson"
+  },
+  "description": {
+    "en": "A fully symmetric triangle rule suitable for adaptive integration.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "E. de Doncker, I. Robinson",
+  "references": [
+    104,
+    32
+  ]
+}

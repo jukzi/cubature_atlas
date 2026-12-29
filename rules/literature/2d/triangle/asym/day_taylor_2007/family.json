@@ -1,0 +1,22 @@
+{
+  "id": "day_taylor_2007",
+  "tag": "DT",
+  "role": "literature",
+  "name": {
+    "en": "D. M. Day, M. A. Taylor (literature)",
+    "de": "D. M. Day, M. A. Taylor (Literatur)"
+  },
+  "short": {
+    "en": "D. M. Day, M. A. Taylor",
+    "de": "D. M. Day, M. A. Taylor"
+  },
+  "description": {
+    "en": "An 11-node degree-six rule for compact positive-interior integration on triangles.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "D. M. Day, M. A. Taylor",
+  "references": [
+    103,
+    32
+  ]
+}

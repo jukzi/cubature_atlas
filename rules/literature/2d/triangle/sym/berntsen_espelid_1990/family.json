@@ -1,0 +1,22 @@
+{
+  "id": "berntsen_espelid_1990",
+  "tag": "BE",
+  "role": "literature",
+  "name": {
+    "en": "J. Berntsen, T. O. Espelid (literature)",
+    "de": "J. Berntsen, T. O. Espelid (Literatur)"
+  },
+  "short": {
+    "en": "J. Berntsen, T. O. Espelid",
+    "de": "J. Berntsen, T. O. Espelid"
+  },
+  "description": {
+    "en": "Fully symmetric degree-13 rules for comparing compact positive and signed triangle integration.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "J. Berntsen, T. O. Espelid",
+  "references": [
+    100,
+    32
+  ]
+}

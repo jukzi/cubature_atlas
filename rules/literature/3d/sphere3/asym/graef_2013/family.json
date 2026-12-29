@@ -1,0 +1,22 @@
+{
+  "id": "graef_2013",
+  "tag": "GR13",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Gräf rotation-group quadratures",
+    "de": "Gräf-Quadraturen auf der Drehgruppe"
+  },
+  "short": {
+    "en": "Gräf",
+    "de": "Gräf"
+  },
+  "description": {
+    "en": "Positive quadrature rules on the 3-sphere obtained from corresponding antipodal rotation-group quadratures.",
+    "de": "Positive Quadraturregeln auf der 3-Sphäre aus entsprechenden antipodalen Quadraturen auf der Drehgruppe."
+  },
+  "author": "Manuel Gräf",
+  "references": [
+    116
+  ]
+}

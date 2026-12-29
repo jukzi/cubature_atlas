@@ -1,0 +1,22 @@
+{
+  "id": "laursen_gellert_1978",
+  "tag": "LG78",
+  "role": "literature",
+  "name": {
+    "en": "M. E. Laursen, M. Gellert (literature)",
+    "de": "M. E. Laursen, M. Gellert (Literatur)"
+  },
+  "short": {
+    "en": "M. E. Laursen, M. Gellert",
+    "de": "M. E. Laursen, M. Gellert"
+  },
+  "description": {
+    "en": "Fully symmetric triangle integration rules for finite-element matrices.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "M. E. Laursen, M. Gellert",
+  "references": [
+    107,
+    32
+  ]
+}

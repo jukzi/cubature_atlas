@@ -1,0 +1,22 @@
+{
+  "id": "laurie_1982",
+  "tag": "LA82",
+  "role": "literature",
+  "name": {
+    "en": "D. P. Laurie (literature)",
+    "de": "D. P. Laurie (Literatur)"
+  },
+  "short": {
+    "en": "D. P. Laurie",
+    "de": "D. P. Laurie"
+  },
+  "description": {
+    "en": "A fully symmetric triangle rule suitable for adaptive cubature.",
+    "de": "Veröffentlichte Kubaturformeln zur Integration auf einem Dreieck."
+  },
+  "author": "D. P. Laurie",
+  "references": [
+    106,
+    32
+  ]
+}
