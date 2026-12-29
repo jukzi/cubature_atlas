@@ -838,5 +838,20 @@
   "effMethod_boundary": "Boundary reference: facet constraints (Worku–Hicken–Zingg), bubble rank and fewer free boundary coordinates",
   "effMethod_rank": "Polynomial moment-rank count used as an estimate floor",
   "effMethod_fallback": "Generic McLaren or fixed-weight estimate (specialized data unavailable)",
-  "effMethod_incompatible": "No estimate: prescribed theoretical density vanishes at the required boundary, incompatible with positive boundary weights"
+  "effMethod_incompatible": "No estimate: prescribed theoretical density vanishes at the required boundary, incompatible with positive boundary weights",
+  "dom_shell": "Spherical shell",
+  "dom_torus": "Torus (surface)",
+  "dom_cylinder": "Cylinder",
+  "dom_cone": "Cone",
+  "domInfo_shell": "The spherical shell ¼ ≤ x² + y² + z² ≤ 1 (inner radius ½, outer radius 1), volume 7π/6.",
+  "domInfo_torus": "The surface of the torus (√(x²+y²) − 2)² + z² = 1: ring radius 2, tube radius 1, area 8π². Only the surface, not the solid torus.",
+  "domInfo_cylinder": "The solid cylinder x² + y² ≤ 1, |z| ≤ 1, volume 2π.",
+  "domInfo_cone": "The solid cone x² + y² ≤ z², 0 ≤ z ≤ 1 (apex at the origin, base radius 1), volume π/3.",
+  "symDom_shell": "The spherical shell has the full symmetry of the sphere: all rotations and reflections about the centre. The diagrams for it are not drawn yet; the list shows which symmetry groups the stored rules have.",
+  "symDom_torus": "The torus surface is symmetric under all rotations about the z-axis, the reflection z → −z and the reflections in planes through the axis. The diagrams are not drawn yet; the list shows which symmetry groups the stored rules have.",
+  "symDom_cylinder": "The cylinder is symmetric under all rotations about its axis, the reflection z → −z and the reflections in planes through the axis. The diagrams are not drawn yet; the list shows which symmetry groups the stored rules have.",
+  "symDom_cone": "The cone is symmetric under all rotations about its axis and the reflections in planes through the axis. The diagrams are not drawn yet; the list shows which symmetry groups the stored rules have.",
+  "trigTagShell": "R³ = (r³ − ⅛)/(⅞): volume-equalised ball",
+  "trigTagTorus": "chart (u, v) / π: angle around the axis and around the tube",
+  "trigTagCyl": "Lambert disk × arcsine height (cone: of (x,y)/z)"
 }

@@ -1455,7 +1455,7 @@ function litOwnCount(dom,n){var c=DOM[dom].cols.filter(function(x){return x.k===
 function initRuleData(){
   PIRAW={};PORAW={};OUT={};OUTR={};OUTC={};FAMX=[];VIEWC={};
   var ORDER={pi:0,po:1,literature:2,own:3};
-  var KNOWN_DOMAINS=['interval','triangle','square','tetra','cube','pyramid','prism','sphere','ball','disk','tesseract','pentatope','sphere3','hyperball'];
+  var KNOWN_DOMAINS=['interval','triangle','square','tetra','cube','pyramid','prism','sphere','ball','disk','shell','torus','cylinder','cone','tesseract','pentatope','sphere3','hyperball'];
   /* rules of a domain this page does not know yet (data may reach main before the page support) are skipped, not fatal */
   ATLAS.families.forEach(function(f){if(f.rules)Object.keys(f.rules).forEach(function(d){if(KNOWN_DOMAINS.indexOf(d)<0)delete f.rules[d];});});
   KNOWN_DOMAINS.forEach(function(d){DATA[d]={};CERT[d]={};LIT[d]=[];});
@@ -1561,6 +1561,8 @@ var E4=[];V4.forEach(function(_,i){for(var j=0;j<4;j++)if(!(i&(1<<j)))E4.push([i
 var S4=[[0,0,0,0],[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],SE4=[];
 S4.forEach(function(_,i){for(var j=i+1;j<5;j++)SE4.push([i,j]);});
 var ABZ4=seq(function(n){return CEIL(binom(n+4,4)/5);});
+var CYL_V=Array.from({length:48},function(_,i){var a=2*Math.PI*i/48;return [1*Math.cos(a),1*Math.sin(a),-1];}).concat(Array.from({length:48},function(_,i){var a=2*Math.PI*i/48;return [1*Math.cos(a),1*Math.sin(a),1];})),CYL_E=Array.from({length:48},function(_,i){return [i,(i+1)%48];}).concat(Array.from({length:48},function(_,i){return [48+i,48+(i+1)%48];}),[0,12,24,36].map(function(i){return [i,48+i];}));
+var CONE_V=Array.from({length:48},function(_,i){var a=2*Math.PI*i/48;return [1*Math.cos(a),1*Math.sin(a),1];}).concat([[0,0,0]]),CONE_E=Array.from({length:48},function(_,i){return [i,(i+1)%48];}).concat([0,12,24,36].map(function(i){return [i,48];}));
 var DOM={
  interval:{lab:{de:'Intervall',en:'Interval',ru:'Отрезок',zh:'区间'},range:'[−1,1]',dim:1,grp:'1D',box:true,c:[0],s:1,verts:[[-1],[1]],edges:[],vol:2,
    abz:seq(function(n){return CEIL((n+1)/2);},INTERVAL_MAXN),low:seq(function(n){return CEIL((n+1)/2);},INTERVAL_MAXN),gauss:seq(function(n){return CEIL((n+1)/2);},INTERVAL_MAXN),cols:LCOLS("interval")},
@@ -1597,6 +1599,22 @@ var DOM={
    verts:[[0,0,0]],edges:[],vol:4*Math.PI/3,
    abz:seq(function(n){return CEIL(binom(n+3,3)/4);}),low:seq(function(n){return binom(Math.floor(n/2)+3,3);}),gauss:seq(function(n){var m=Math.ceil((n+1)/2);return 2*m*m*m;}),
    cols:LCOLS("ball")},
+ shell:{lab:{de:'Kugelschale',en:'Spherical shell',ru:'Шаровой слой',zh:'球壳'},short:{de:'Schale',en:'Shell',ru:'Слой',zh:'球壳'},range:'¼ ≤ x² + y² + z² ≤ 1',dim:3,grp:'3D',box:false,c:[0,0,0],s:1,
+   verts:[[0,0,0]],edges:[],vol:7*Math.PI/6,
+   abz:seq(function(n){return CEIL(binom(n+3,3)/4);}),low:seq(function(n){return binom(Math.floor(n/2)+3,3);}),gauss:seq(function(n){var m=Math.ceil((n+1)/2);return (m+1)*2*m*m;}),
+   cols:LCOLS("shell")},
+ torus:{lab:{de:'Torus (Oberfläche)',en:'Torus (surface)',ru:'Тор (поверхность)',zh:'环面（表面）'},short:{de:'Torus',en:'Torus',ru:'Тор',zh:'环面'},range:'(√(x²+y²) − 2)² + z² = 1',dim:3,grp:'2D',box:false,c:[0,0,0],s:1,
+   verts:[[0,0,0]],edges:[],vol:8*Math.PI*Math.PI,
+   abz:seq(function(n){return CEIL((binom(n+3,3)-(n>=4?binom(n-1,3):0))/4);}),low:seq(function(n){return CEIL((binom(n+3,3)-(n>=4?binom(n-1,3):0))/4);}),gauss:seq(function(n){var m=Math.ceil((n+1)/2);return 2*m*(2*m+2);}),
+   cols:LCOLS("torus")},
+ cylinder:{lab:{de:'Zylinder',en:'Cylinder',ru:'Цилиндр',zh:'圆柱'},range:'x² + y² ≤ 1, |z| ≤ 1',dim:3,grp:'3D',box:false,c:[0,0,0],s:1.3,
+   verts:CYL_V,edges:CYL_E,vol:2*Math.PI,
+   abz:seq(function(n){return CEIL(binom(n+3,3)/4);}),low:seq(function(n){return binom(Math.floor(n/2)+3,3);}),gauss:seq(function(n){var m=Math.ceil((n+1)/2);return Math.ceil((2*m+1)/4)*2*m*m;}),
+   cols:LCOLS("cylinder")},
+ cone:{lab:{de:'Kegel',en:'Cone',ru:'Конус',zh:'圆锥'},range:'x² + y² ≤ z², 0 ≤ z ≤ 1',dim:3,grp:'3D',box:false,c:[0,0,.5],s:1.5,
+   verts:CONE_V,edges:CONE_E,vol:Math.PI/3,
+   abz:seq(function(n){return CEIL(binom(n+3,3)/4);}),low:seq(function(n){return binom(Math.floor(n/2)+3,3);}),gauss:seq(function(n){var m=Math.ceil((n+1)/2);return Math.ceil((2*m+1)/4)*2*m*m;}),
+   cols:LCOLS("cone")},
  tesseract:{lab:{en:'Tesseract',de:'Tesserakt',ru:'Тессеракт',zh:'四维超立方体'},range:'[−1,1]⁴',dim:4,grp:'4D',box:true,c:[0,0,0,0],s:1,verts:V4,edges:E4,vol:16,abz:minSeq(ABZ4,seq(zSym(4))),low:seq(evenLB(4)),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),4);}),cols:LCOLS('tesseract')},
  pentatope:{lab:{en:'Pentatope',de:'Pentatop',ru:'Пентатоп',zh:'四维单纯形'},range:'x,y,z,w ≥ 0; x+y+z+w ≤ 1',dim:4,grp:'4D',box:false,c:[.2,.2,.2,.2],s:1,verts:S4,edges:SE4,vol:1/24,abz:ABZ4,low:seq(evenLB(4)),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),4);}),cols:LCOLS('pentatope')},
  sphere3:{lab:{en:'Hypersphere',de:'Hypersphere',ru:'Hypersphere',zh:'Hypersphere'},range:'x²+y²+z²+w² = 1',dim:4,grp:'3D',box:false,c:[0,0,0,0],s:1,verts:[[0,0,0,0]],edges:[],vol:2*Math.PI**2,abz:seq(function(n){return CEIL((binom(n+4,4)-binom(n+2,4))/4);}),low:seq(function(n){var k=Math.floor(n/2);return binom(k+4,4)-binom(k+2,4);}),gauss:seq(function(n){return gaussCount4('sphere3',CEIL((n+1)/2));}),cols:LCOLS('sphere3')},
@@ -1646,7 +1664,7 @@ Object.keys(DOM).forEach(function(k){var cs=DOM[k].cols,columns=cs.filter(functi
   /* the table also covers the degrees for which only a published rule is known (no N_PI yet) */
   var lm=0;arr.forEach(function(v,i){if(v!=null)lm=i+1;});DOM[k].maxpi=DOM[k].maxn;if(lm>DOM[k].maxn)DOM[k].maxn=lm;});
 // All stored families contribute to the available degree range, including literature-only domains.
-Object.keys(DOM).forEach(function(dom){ATLAS.families.forEach(function(f){(f.rules?.[dom]||[]).forEach(function(r){DOM[dom].maxn=Math.max(DOM[dom].maxn,r.deg);});});DOM[dom].maxn=Math.max(1,DOM[dom].maxn);});
+Object.keys(DOM).forEach(function(dom){ATLAS.families.forEach(function(f){((ALL_FAMILY_RULES.get(f)||f.rules||{})[dom]||[]).forEach(function(r){DOM[dom].maxn=Math.max(DOM[dom].maxn,r.deg);});});DOM[dom].maxn=Math.max(1,DOM[dom].maxn);});
 // On-demand product rules use the domain range and stored interval degrees.
 DOM.interval.maxn=Math.max(DOM.interval.maxn,200);
 
@@ -1655,7 +1673,7 @@ rebuildColumns();
 function MX(dom){return DOM[dom||st.dom].maxn;}
 /* Figures B, D, E and F stop at degree 200 on the interval. */
 function EXMX(dom){dom=dom||st.dom;return dom==='interval'?Math.min(DOM[dom].maxn,200):DOM[dom].maxn;}
-var GROUPS=[['1D',['interval']],['2D',['triangle','square','disk','sphere']],['3D',['tetra','cube','pyramid','prism','ball','sphere3']],['4D',['tesseract','pentatope','hyperball']]];
+var GROUPS=[['1D',['interval']],['2D',['triangle','square','disk','sphere','torus']],['3D',['tetra','cube','pyramid','prism','ball','shell','cylinder','cone','sphere3']],['4D',['tesseract','pentatope','hyperball']]];
 var SERCOL={found:'--s-found',abz:'--s-abz',low:'--s-low',gauss:'--s-gauss',xg:'--s-xg',sym:'--s-sym',lit:'--s-sym',out:'--s-out',lob:'--s-abz',cc:'--s-xg',nc:'--s-low'};
 var SERSYM={found:'circle',abz:'tri',low:'tria',gauss:'cross',xg:'square',sym:'diamond',lit:'diamond',out:'hex',noise:'plus',lob:'tri',cc:'square',nc:'hex'};
 function symD(s,x,y,r){var q=r*1.25;
@@ -1823,6 +1841,10 @@ var DOM_ICON={
   sphere:'<circle cx="8" cy="8" r="6"/><path d="M2 8A6 2.4 0 0 0 14 8"/><path d="M2 8A6 2.4 0 0 1 14 8" stroke-dasharray="1.6 1.4"/>',
   ball:'<circle cx="8" cy="8" r="6"/><path d="M2 8A6 2.4 0 0 0 14 8"/><path d="M2 8A6 2.4 0 0 1 14 8" stroke-dasharray="1.6 1.4"/><path d="M8 2A2.4 6 0 0 0 8 14"/><path d="M8 2A2.4 6 0 0 1 8 14" stroke-dasharray="1.6 1.4"/>',
   disk:'<circle cx="8" cy="8" r="6"/>',
+  shell:'<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3" stroke-dasharray="1.6 1.4"/><path d="M2 8A6 2.4 0 0 0 14 8"/>',
+  torus:'<ellipse cx="8" cy="8" rx="6.5" ry="4.5"/><path d="M4.5 8.3A3.5 2 0 0 0 11.5 8.3"/><path d="M5.2 7.6A3 1.7 0 0 1 10.8 7.6" stroke-dasharray="1.6 1.4"/>',
+  cylinder:'<ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8M13 4v8M3 12A5 2 0 0 0 13 12"/>',
+  cone:'<path d="M8 2L3 12M8 2l5 10M3 12A5 2 0 0 0 13 12"/><path d="M3 12A5 2 0 0 1 13 12" stroke-dasharray="1.6 1.4"/>',
   tesseract:'<path d="M1 1h14v14H1zM5 5h6v6H5zM1 1l4 4M15 1l-4 4M1 15l4-4M15 15l-4-4"/>',
   pentatope:'<path d="M8 1L1 7l3 8h8l3-8zM8 1L4 15M8 1L12 15M1 7h14M1 7l11 8M15 7L4 15"/>',
   sphere3:'<circle cx="8" cy="8" r="7"/><ellipse cx="8" cy="8" rx="3.5" ry="7"/><ellipse cx="8" cy="8" rx="7" ry="3.5"/>',
@@ -2241,6 +2263,21 @@ function gaussRule(dom,n){var m=Math.ceil((n+1)/2),key=dom+'|'+m;if(grc[key])ret
     /* triangle by the collapsed Gauss-Jacobi rule (m^2 nodes), z by Gauss-Legendre */
     var J1p=gaussJacobi(m,1);
     for(i=0;i<m;i++)for(j=0;j<m;j++)for(k=0;k<m;k++){var vp=(1+J1p[0][j])/2;P.push([(1+L[0][i])/2*(1-vp),vp,L[0][k],L[1][i]/2*J1p[1][j]/4*L[1][k]]);}
+  }
+  else if(dom==='cylinder'){
+    gaussRule('disk',2*m-1).pts.forEach(function(q){for(k=0;k<m;k++)P.push([q[0],q[1],L[0][k],q[2]*L[1][k]]);});
+  }
+  else if(dom==='cone'){
+    var JC=gaussJacobi(m,2);
+    gaussRule('disk',2*m-1).pts.forEach(function(q){for(k=0;k<m;k++){var zc=(1-JC[0][k])/2;P.push([zc*q[0],zc*q[1],zc,q[2]*JC[1][k]/8]);}});
+  }
+  else if(dom==='shell'){
+    var GR=gaussJacobi(m+1,0);
+    for(k=0;k<=m;k++){var rs=.75+.25*GR[0][k];gaussRule('sphere',2*m-1).pts.forEach(function(q){P.push([rs*q[0],rs*q[1],rs*q[2],q[3]*GR[1][k]*.25*rs*rs]);});}
+  }
+  else if(dom==='torus'){
+    var Nu=2*m,Nv=2*m+2;
+    for(i=0;i<Nu;i++)for(j=0;j<Nv;j++){var tu=2*Math.PI*(i+.5)/Nu,tv=2*Math.PI*(j+.5)/Nv,rt=2+Math.cos(tv);P.push([rt*Math.cos(tu),rt*Math.sin(tu),Math.sin(tv),4*Math.PI*Math.PI/(Nu*Nv)*rt]);}
   }
   else if(dom==='disk'){
     /* Gauss-Legendre in t = r^2 (weight dt/2), n+1 equally spaced angles: exact up to degree n */
@@ -2898,6 +2935,12 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
     var a=document.createElement('span');a.id=symAnchor(dom,'none');box.prepend(a);
     return;
   }
+  if(['shell','torus','cylinder','cone'].indexOf(dom)>=0){
+    /* no symmetry diagrams for these domains yet: the stored groups of the rules are listed with their counts */
+    $('#sym-read').textContent='';
+    Object.keys(cnt).sort().forEach(function(k){var card=document.createElement('article');card.className='panel symcard';card.id=symAnchor(dom,k);
+      var h=document.createElement('h3');h.textContent=k;var c=document.createElement('p');c.className='sub';c.textContent=fmt(cnt[k])+' / '+fmt(tot);card.append(h,c);box.append(card);});
+    return;}
   if(dom==='disk'){ $('#sym-intro').innerHTML=t('symIntro');$('#sym-read').innerHTML=t('symDiskRead');syDiskCards(box,toc,cnt);return;}
   /* simple groups first: by the number of images, and at the same number the groups with more mirrors first */
   var keys=SY_KEYS[dom].slice(),rank=function(k){var g=syGroup(dom,k),mir=0;g.cls.forEach(function(c){if(c.t==='mir1'||c.t==='mir2'||c.t==='mir3')mir+=c.maps.length;});return g.G.length*100-mir;};
@@ -4201,7 +4244,7 @@ function nodeHistBin(){if(typeof hov==='undefined'||hov.i<0)return null;var r=vi
    The distance to the centre is C = D_c - D, D_c the value of D at the centre (pi/2, arcsin sqrt(1/3), arcsin(1/2)), so 0 is the centre.
    The bars are counted from the edge: bar k holds the shell k, (k + phi - 0.5) u <= D < (k + phi + 0.5) u (u, phi from shellUnit, nodes nearer
    to the edge go to bar 0); drawn on the axis C, the centre on the left, numbered from the centre. Nodes outside the domain (PO rules) go to bar -1, right of the edge. */
-function edgeDist(dom,p){if(dom==='hyperball'||dom==='sphere3'){var r=Math.hypot(...p.slice(0,4));return dom==='sphere3'?(Math.abs(r-1)<1e-9?Math.PI/2:-1):(r>1+1e-12?-1:Math.PI/2*(1-Math.min(1,r)));}if(dom==='disk'){var rdk=Math.hypot(p[0],p[1]);return rdk>1+1e-12?-1:Math.acos(Math.min(1,Math.max(-1,2*rdk-1)));}if(dom==='prism'){var dt=edgeDist('triangle',[p[0],p[1]]);if(dt<0||Math.abs(p[2])>1+1e-12)return -1;return Math.min(dt,Math.acos(Math.min(1,Math.abs(p[2]))));}if(dom==='ball'){var rb=Math.hypot(p[0],p[1],p[2]);return rb>1+1e-12?-1:Math.PI/2*(1-Math.min(1,rb));}if(dom==='sphere')return Math.abs(Math.hypot(p[0],p[1],p[2])-1)<1e-9?Math.PI/2:-1;if(dom==='pyramid')return Math.min(p[2],(1-p[2]-Math.max(Math.abs(p[0]),Math.abs(p[1])))/Math.SQRT2);var d=DOM[dom],i,m=Infinity;
+function edgeDist(dom,p){if(dom==='shell'){var rh=Math.hypot(p[0],p[1],p[2]);return rh>1+1e-12||rh<.5-1e-12?-1:Math.PI/2*Math.min(1-rh,rh-.5)*2;}if(dom==='torus'){var tq=Math.hypot(p[0],p[1])-2;return Math.abs(tq*tq+p[2]*p[2]-1)<1e-9?Math.PI/2:-1;}if(dom==='cylinder'){var rc=Math.hypot(p[0],p[1]);return rc>1+1e-12||Math.abs(p[2])>1+1e-12?-1:Math.PI/2*Math.min(1-rc,1-Math.abs(p[2]));}if(dom==='cone'){var rk=Math.hypot(p[0],p[1]);return rk>p[2]+1e-12||p[2]>1+1e-12?-1:Math.PI/2*Math.min(p[2]-rk,1-p[2]);}if(dom==='hyperball'||dom==='sphere3'){var r=Math.hypot(...p.slice(0,4));return dom==='sphere3'?(Math.abs(r-1)<1e-9?Math.PI/2:-1):(r>1+1e-12?-1:Math.PI/2*(1-Math.min(1,r)));}if(dom==='disk'){var rdk=Math.hypot(p[0],p[1]);return rdk>1+1e-12?-1:Math.acos(Math.min(1,Math.max(-1,2*rdk-1)));}if(dom==='prism'){var dt=edgeDist('triangle',[p[0],p[1]]);if(dt<0||Math.abs(p[2])>1+1e-12)return -1;return Math.min(dt,Math.acos(Math.min(1,Math.abs(p[2]))));}if(dom==='ball'){var rb=Math.hypot(p[0],p[1],p[2]);return rb>1+1e-12?-1:Math.PI/2*(1-Math.min(1,rb));}if(dom==='sphere')return Math.abs(Math.hypot(p[0],p[1],p[2])-1)<1e-9?Math.PI/2:-1;if(dom==='pyramid')return Math.min(p[2],(1-p[2]-Math.max(Math.abs(p[0]),Math.abs(p[1])))/Math.SQRT2);var d=DOM[dom],i,m=Infinity;
   if(d.box||dom==='interval'){for(i=0;i<d.dim;i++){var a=Math.abs(p[i]);if(a>1+1e-12)return -1;m=Math.min(m,Math.acos(Math.min(1,a)));}return m;}
   var l0=1;for(i=0;i<d.dim;i++){l0-=p[i];if(p[i]<-1e-12)return -1;m=Math.min(m,Math.asin(Math.sqrt(Math.max(0,p[i]))));}
   if(l0<-1e-12)return -1;return Math.min(m,Math.asin(Math.sqrt(Math.max(0,l0))));}
@@ -4581,7 +4624,20 @@ function sphereQSCInv(p){var X=p[0]/QSC_H,Y=p[1]/QSC_H,f=0,best=Infinity;
   return QSC_N[f].map(function(v,k){return n*v+rr*(Math.cos(alpha)*QSC_U[f][k]+Math.sin(alpha)*QSC_V[f][k]);});}
 function qscNetBounds(r){var b=[-4*QSC_H,-3*QSC_H,4*QSC_H,3*QSC_H];exteriorNodes('sphere',r).forEach(function(p){var q=sphereQSC(p);b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[0]);b[3]=Math.max(b[3],q[1]);});return b;}
 function drawQSCNet(ctx,cx,cy,scale){QSC_C.forEach(function(c){var x=cx+QSC_H*(c[0]-1)*scale,y=cy-QSC_H*(c[1]+1)*scale,h=2*QSC_H*scale;ctx.moveTo(x,y);ctx.lineTo(x+h,y);ctx.lineTo(x+h,y+h);ctx.lineTo(x,y+h);ctx.closePath();});}
+/* New domains: shell -> volume-equalised ball (R^3 = (r^3 - 1/8)/(7/8)); torus -> flat (u,v) chart (angles / pi);
+   cylinder -> Lambert disk x arcsine height; cone -> Lambert disk of (x,y)/z x arcsine of 2z-1. */
+function cbrtS(x){return x<0?-Math.cbrt(-x):Math.cbrt(x);}
+function shellMap(p){var r=Math.hypot(p[0],p[1],p[2]);if(!(r>0))return [0,0,0];var f=cbrtS((r*r*r-.125)/.875)/r;return [p[0]*f,p[1]*f,p[2]*f];}
+function shellMapInv(u){var R=Math.hypot(u[0],u[1],u[2]);if(!(R>0))return [.5,0,0];var r=Math.cbrt(.125+.875*R*R*R),f=r/R;return [u[0]*f,u[1]*f,u[2]*f];}
+function torusChart(p){return [Math.atan2(p[1],p[0])/Math.PI,Math.atan2(p[2],Math.hypot(p[0],p[1])-2)/Math.PI,0];}
+function torusChartInv(u){var a=u[0]*Math.PI,b=u[1]*Math.PI,rr=2+Math.cos(b);return [rr*Math.cos(a),rr*Math.sin(a),Math.sin(b)];}
+function coneMap(p){var z=p[2],h=z>1e-12?z:1e-12,q=diskLambert([p[0]/h,p[1]/h]);return [q[0],q[1],asin1(2*z-1)];}
+function coneMapInv(u){var q=diskLambertInv([u[0],u[1]]),z=(1+sin1(u[2]))/2;return [q[0]*z,q[1]*z,z];}
 function trigPt(dom,p){if(!trigOn(dom))return p;var d=DOM[dom].dim,q=p.slice(),k;
+  if(dom==='shell')return shellMap(p);
+  if(dom==='torus')return torusChart(p);
+  if(dom==='cylinder'){var c2=diskLambert([p[0],p[1]]);return [c2[0],c2[1],asin1(p[2])];}
+  if(dom==='cone')return coneMap(p);
   if(dom==='prism'){var a2=trigPt('triangle',[p[0],p[1]]);return [a2[0],a2[1],asin1(p[2])];}
   if(dom==='ball')return ballLambert(p);
   if(dom==='disk')return diskLambert(p);
@@ -4594,6 +4650,10 @@ function trigPt(dom,p){if(!trigOn(dom))return p;var d=DOM[dom].dim,q=p.slice(),k
   if(!(Math.abs(tot)>1e-12))return q;
   for(k=0;k<d;k++)q[k]=a[k+1]/tot;return q;}
 function trigInv(dom,u){if(!trigOn(dom))return u;var d=DOM[dom].dim,q=u.slice(),k;
+  if(dom==='shell')return shellMapInv(u);
+  if(dom==='torus')return torusChartInv(u);
+  if(dom==='cylinder'){var c3=diskLambertInv([u[0],u[1]]);return [c3[0],c3[1],sin1(u[2])];}
+  if(dom==='cone')return coneMapInv(u);
   if(dom==='prism'){var b2=trigInv('triangle',[u[0],u[1]]);return [b2[0],b2[1],sin1(u[2])];}
   if(dom==='ball')return ballLambertInv(u);
   if(dom==='disk')return diskLambertInv(u);
@@ -4608,7 +4668,7 @@ function trigInv(dom,u){if(!trigOn(dom))return u;var d=DOM[dom].dim,q=u.slice(),
   for(var it=0;it<14;it++){var f=-1,df=0;for(k=0;k<=d;k++){var th=S*b[k],sn=Math.sin(th);f+=sn*sn;df+=b[k]*Math.sin(2*th);}
     if(Math.abs(df)<1e-15)break;var stp=f/df;S-=stp;if(S<=0)S=.5*hi;if(S>=hi)S=hi-1e-12;if(Math.abs(stp)<1e-14)break;}
   for(k=0;k<d;k++){var s2=Math.sin(S*b[k+1]);q[k]=s2*s2;}return q;}
-function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;if(dom==='disk')return diskLambertWeight(p,aw);if(dom==='ball')return ballLambertWeight(p,aw);if(dom==='sphere')return aw;var d=DOM[dom].dim,r0=d===1?aw/2:(d===2?Math.sqrt(aw/Math.PI):Math.cbrt(3*aw/(4*Math.PI))),k;
+function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;if(dom==='shell')return aw*8/7;if(dom==='torus')return aw/((2+Math.cos(Math.atan2(p[2],Math.hypot(p[0],p[1])-2)))*Math.PI*Math.PI);if(dom==='cylinder')return diskLambertWeight([p[0],p[1]],aw)*2/(Math.PI*Math.sqrt(Math.max(1-p[2]*p[2],1e-4)));if(dom==='cone')return aw;if(dom==='disk')return diskLambertWeight(p,aw);if(dom==='ball')return ballLambertWeight(p,aw);if(dom==='sphere')return aw;var d=DOM[dom].dim,r0=d===1?aw/2:(d===2?Math.sqrt(aw/Math.PI):Math.cbrt(3*aw/(4*Math.PI))),k;
   if(dom==='prism'){var zj=Math.abs(p[2])<=1?HPI*Math.sqrt(Math.max(1e-12,1-p[2]*p[2])):HPI;return trigWeight('triangle',[p[0],p[1]],aw)/zj;}
   if(dom==='pyramid'){
     var h=1-p[2];
@@ -4633,7 +4693,7 @@ function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;if(dom==='disk'
     var dl=hi-lo,ci=dl>1e-15?Math.abs(aSimp(hi)-aSimp(lo))/dl:1;if(ci<1e-12)ci=1e-12;
     prod*=ci;sumac+=Math.abs(av[k])/ci;}
   return aw*prod*sumac/Math.pow(Math.abs(tot),d+1);}
-function drawTrigTag(c,dom,chh,oct,rule){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?(DOM[dom].dim===1?'octTag1':(DOM[dom].dim===3?'octTag3':'octTag')):(dom==='ball'?'trigTagBall':dom==='disk'?'trigTagDisk':dom==='sphere'?'trigTagSphere':DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);if(oct&&DOM[dom].dim<3&&(DOM[dom].dim===1?st.edge:st.guides)){var m=Math.ceil(((rule||viewRule()||{}).deg||st.n)/2+.5);c.fillStyle=cssv('--s-gauss');var tl=t(DOM[dom].dim===1?'octTicks1':'octTicks').replace('{m}',m).split('; ');for(var li=0;li<tl.length;li++)c.fillText(tl[li],10,chh-24-16*(tl.length-1-li));}c.restore();}
+function drawTrigTag(c,dom,chh,oct,rule){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?(DOM[dom].dim===1?'octTag1':(DOM[dom].dim===3?'octTag3':'octTag')):(dom==='ball'?'trigTagBall':dom==='shell'?'trigTagShell':dom==='torus'?'trigTagTorus':dom==='cylinder'||dom==='cone'?'trigTagCyl':dom==='disk'?'trigTagDisk':dom==='sphere'?'trigTagSphere':DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);if(oct&&DOM[dom].dim<3&&(DOM[dom].dim===1?st.edge:st.guides)){var m=Math.ceil(((rule||viewRule()||{}).deg||st.n)/2+.5);c.fillStyle=cssv('--s-gauss');var tl=t(DOM[dom].dim===1?'octTicks1':'octTicks').replace('{m}',m).split('; ');for(var li=0;li<tl.length;li++)c.fillText(tl[li],10,chh-24-16*(tl.length-1-li));}c.restore();}
 /* Octant view of the triangle in Figure A (button "Octant", triangle only):
    barycentric lambda -> s = (sqrt lambda_0, sqrt lambda_1, sqrt lambda_2), a point of the octant of the unit sphere,
    shown flat by the equal-area Lambert azimuthal projection about c = (1, 1, 1)/sqrt 3 (edges become circular arcs).
@@ -4705,7 +4765,7 @@ function guidePen(c,proj,keep){var last=null,lastIn=false;
    Drawn as polygon edges sampled in S steps (curved views and the symmetry clip need samples); on 3D domains edges behind the centre
    at a third of the opacity; the opacity falls from the outermost shell inward. */
 // Keep the stored guide preference, but circular domains have no Gauss guides.
-function gaussGuidesAvailable(dom){var dim=DOM[dom].dim;return dim>=2&&dim<4&&['sphere','disk','ball','hyperball'].indexOf(dom)<0;}
+function gaussGuidesAvailable(dom){var dim=DOM[dom].dim;return dim>=2&&dim<4&&['sphere','disk','ball','hyperball','shell','torus','cylinder','cone'].indexOf(dom)<0;}
 function drawRuleGaussGuides(ctx,proj,r,O){
   if(!st.guides||!gaussGuidesAvailable(st.dom))return;
   var gKeep=st.sym?function(p){return inSymDomain(st.dom,p,r._orb.symPlanes);}:null;
@@ -5168,7 +5228,7 @@ function clearHover(){hov.i=-1;hov.pin=false;hov.canvas=null;if(ntip){ntip.style
 function fmtCoord(v){if(Math.abs(v)<1e-13)v=0;return dec(v,9).replace('-','−');}
 function fmtWeight(w){if(w===0)return '0';var aw=Math.abs(w);if(aw<1e-4){var e=Math.floor(Math.log10(aw));return dec(w/Math.pow(10,e),6).replace('-','−')+'·10<sup>'+String(e).replace('-','−')+'</sup>';}return dec(w,10).replace('-','−');}
 /* Barycentric coordinates of a node of the triangle or tetrahedron (lambda_0 = 1 - x - y (- z)); null for other domains. */
-function baryOf(dom,p){if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'||dom==='disk')return null;var d=DOM[dom];if(d.box)return null;var l=[1],s=0;for(var a=0;a<d.dim;a++){s+=p[a];l.push(p[a]);}l[0]=1-s;return l;}
+function baryOf(dom,p){if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'||dom==='disk'||['shell','torus','cylinder','cone'].indexOf(dom)>=0)return null;var d=DOM[dom];if(d.box)return null;var l=[1],s=0;for(var a=0;a<d.dim;a++){s+=p[a];l.push(p[a]);}l[0]=1-s;return l;}
 /* Theoretical weight of a node if the nodes were spread evenly in angle coordinates: the density of evenly spread
    angles, scaled so that these weights sum to W (the sum of the actual weights) over the nodes of the rule.
    box: x = cos(theta), rho = prod sqrt(1 - x_i^2); pyramid: rho = sqrt(z ((1-z)^2-x^2) ((1-z)^2-y^2)), the product of the five facet distances under the root; simplex: lambda_i = u_i^2 with u on the unit sphere, rho = sqrt(prod lambda_i).
@@ -5177,7 +5237,7 @@ function baryOf(dom,p){if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==
 function theoDensity(dom,p){
   if(dom==='hyperball')return Math.hypot(...p.slice(0,4))<=1+1e-9?1:null;
   if(dom==='sphere3')return Math.abs(Math.hypot(...p.slice(0,4))-1)<1e-9?1:null;
-  if(dom==='disk'){var rdn=Math.hypot(p[0],p[1]);return rdn<=1+1e-9?rdn:null;}if(dom==='prism'){var l0=1-p[0]-p[1],qz=1-p[2]*p[2];if(l0<0||p[0]<0||p[1]<0||qz<0)return null;return Math.sqrt(l0*p[0]*p[1]*qz);}if(dom==='ball')return Math.hypot(p[0],p[1],p[2])<=1+1e-9?1:null;if(dom==='sphere')return Math.abs(Math.hypot(p[0],p[1],p[2])-1)<1e-9?1:null;if(dom==='pyramid'){var t=1-p[2],q1=t*t-p[0]*p[0],q2=t*t-p[1]*p[1];if(p[2]<0||q1<0||q2<0)return null;return Math.sqrt(p[2]*q1*q2);}var d=DOM[dom],f=1;
+  if(dom==='disk'){var rdn=Math.hypot(p[0],p[1]);return rdn<=1+1e-9?rdn:null;}if(dom==='prism'){var l0=1-p[0]-p[1],qz=1-p[2]*p[2];if(l0<0||p[0]<0||p[1]<0||qz<0)return null;return Math.sqrt(l0*p[0]*p[1]*qz);}if(dom==='ball')return Math.hypot(p[0],p[1],p[2])<=1+1e-9?1:null;if(dom==='shell'||dom==='torus'||dom==='cylinder'||dom==='cone')return null;if(dom==='sphere')return Math.abs(Math.hypot(p[0],p[1],p[2])-1)<1e-9?1:null;if(dom==='pyramid'){var t=1-p[2],q1=t*t-p[0]*p[0],q2=t*t-p[1]*p[1];if(p[2]<0||q1<0||q2<0)return null;return Math.sqrt(p[2]*q1*q2);}var d=DOM[dom],f=1;
   if(d.box){for(var a=0;a<d.dim;a++){var q=1-p[a]*p[a];if(q<0)return null;f*=Math.sqrt(q);}return f;}
   var lam=baryOf(dom,p);for(var i=0;i<lam.length;i++){if(lam[i]<0)return null;f*=lam[i];}return Math.sqrt(f);}
 function theoWeight(r,dom,p){var n=r.pts.length;if(!n)return undefined;
@@ -5334,7 +5394,7 @@ function figureScaleTicks(kind,n){
 /* Cube edges are chosen to be on the initial view's silhouette. */
 function figureAxes(dom,d){
   if(dom==='prism')return [{a:d.verts[0],b:d.verts[1],outer:true,coord:0},{a:d.verts[0],b:d.verts[2],outer:true,coord:1},{a:d.verts[0],b:d.verts[3],outer:true,coord:2}];
-  if((dom==='sphere'||dom==='ball'||dom==='disk'))return [];
+  if((dom==='sphere'||dom==='ball'||dom==='disk'||['shell','torus','cylinder','cone'].indexOf(dom)>=0))return [];
   if(dom==='pyramid')return [{a:d.verts[0],b:d.verts[1],outer:true,coord:0},
     {a:d.verts[1],b:d.verts[2],outer:true,coord:1}];
   if(dom==='square')return [
@@ -5684,12 +5744,13 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
   if(!cw)return;
   if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(chh*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);}
   var zz=zoomCtx(ctx,cv,dpr);
-  var dim=d.dim,is3=dim===3,QSC=st.dom==='sphere'&&trigOn(st.dom),RM=dim===2?st.R2:st.R,scale=1,cx=0,cy=0,depth=0;
+  var dim=d.dim,is3=dim===3,QSC=st.dom==='sphere'&&trigOn(st.dom),TOR=st.dom==='torus'&&trigOn(st.dom),RM=dim===2?st.R2:st.R,scale=1,cx=0,cy=0,depth=0;
   // The QSC net is planar and remains fixed, independent of rotation/perspective.
-  if(QSC)RM=rotYP(0,0);
+  if(QSC||TOR)RM=rotYP(0,0);
   var O=octOn(st.dom);
   var M0=RM[0],M1=RM[1],M2=RM[2];
   function proj(p){
+    if(TOR){var qt=torusChart(p);return {x:cx+qt[0]*scale,y:cy-qt[1]*scale,z:0,k:1};}
     if(QSC){var q=sphereQSC(p);return {x:cx+q[0]*scale,y:cy-q[1]*scale,z:0,k:1,face:sphereQSCFace(p)};}
     /* octant view (triangle): R2 initially looks along (1,1,1), giving the three edges equal perspective; dragging rotates the sphere.
        half-circle view (interval): x = cos theta on a half circle */
@@ -5708,7 +5769,8 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     if(dim===1)return {x:cx+x*scale,y:cy-y*scale,z:0,k:1};
     var x1=M0[0]*x+M0[1]*y+M0[2]*z,y1=M1[0]*x+M1[1]*y+M1[2]*z,z2=M2[0]*x+M2[1]*y+M2[2]*z,k=1;return {x:cx+x1*scale*k,y:cy-y1*scale*k,z:z2,k:k};}
   var pad=Math.min(30,Math.min(cw,chh)*.11);
-  if(QSC){var b=qscNetBounds(comparison?comparison.bounds:r);scale=Math.min((cw-2*pad)/(b[2]-b[0]),(chh-2*pad)/(b[3]-b[1]));cx=(cw-scale*(b[0]+b[2]))/2;cy=(chh+scale*(b[1]+b[3]))/2;}
+  if(TOR){scale=Math.min((cw-2*pad)/2.2,(chh-2*pad)/2.2);cx=cw/2;cy=chh/2;}
+  else if(QSC){var b=qscNetBounds(comparison?comparison.bounds:r);scale=Math.min((cw-2*pad)/(b[2]-b[0]),(chh-2*pad)/(b[3]-b[1]));cx=(cw-scale*(b[0]+b[2]))/2;cy=(chh+scale*(b[1]+b[3]))/2;}
   else if(is3){
     // Rotation preserves a bounding sphere. With perspective, its projected
     // radius is R/sqrt(1-(depth*R)^2), independent of the rotation.
@@ -5717,6 +5779,7 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
       radius=Math.max(radius,Math.hypot.apply(null,ruleViewPoint3(st.dom,p,O)));
     });
     if((st.dom==='sphere'||st.dom==='ball'))radius=Math.max(radius,1);
+    if(st.dom==='shell')radius=Math.max(radius,1);if(st.dom==='torus')radius=Math.max(radius,3.1);
     depth=st.persp?Math.min(.18,.8/radius):0;
     scale=(Math.min(cw,chh)/2-pad)*Math.sqrt(1-(depth*radius)**2)/radius;
     cx=cw/2;cy=chh/2;
@@ -5729,12 +5792,16 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
   }
   var edge=cssv('--edge'),w0=parse(comparison&&comparison.palette?comparison.palette[0]:cssv('--w0')),w1=parse(comparison&&comparison.palette?comparison.palette[1]:cssv('--w1')),surf=cssv('--surface');
   if(st.edge){ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.beginPath();
-    if(QSC){drawQSCNet(ctx,cx,cy,scale);}
+    if(TOR){ctx.rect(cx-scale,cy-scale,2*scale,2*scale);}
+    else if(QSC){drawQSCNet(ctx,cx,cy,scale);}
     else if(dim===1&&O){for(var oi1=0;oi1<=96;oi1++){var q1=proj([Math.cos(Math.PI*(1-oi1/96))]);if(oi1===0)ctx.moveTo(q1.x,q1.y);else ctx.lineTo(q1.x,q1.y);}var dA=proj([-1]),dB=proj([1]);ctx.moveTo(dA.x,dA.y);ctx.lineTo(dB.x,dB.y);}
     else if(dim===1){var a=proj([-1]),b=proj([1]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}
     else if(O&&dim===2){for(var oe=0;oe<3;oe++){var va=d.verts[oe],vb=d.verts[(oe+1)%3];for(var oi=0;oi<=64;oi++){var ot=oi/64,oq=proj([va[0]+ot*(vb[0]-va[0]),va[1]+ot*(vb[1]-va[1])]);if(oe===0&&oi===0)ctx.moveTo(oq.x,oq.y);else ctx.lineTo(oq.x,oq.y);}}ctx.closePath();}
     else if(st.dom==='disk'){diskCircle().forEach(function(v,i){var q=proj(v);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();}
     else if(!is3){d.verts.forEach(function(v,i){var q=proj(v);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();}
+    else if(st.dom==='shell'||st.dom==='torus'){var sg2=function(f){for(var si=0;si<=96;si++){var sa=2*Math.PI*si/96,sq=proj(f(Math.cos(sa),Math.sin(sa)));if(si===0)ctx.moveTo(sq.x,sq.y);else ctx.lineTo(sq.x,sq.y);}};
+      if(st.dom==='shell'){var rads=trigOn('shell')?[1]:[1,.5];rads.forEach(function(rs){sg2(function(c,s2){return [rs*c,rs*s2,0];});sg2(function(c,s2){return [0,rs*c,rs*s2];});sg2(function(c,s2){return [rs*s2,0,rs*c];});});}
+      else{[0,Math.PI/2,Math.PI,3*Math.PI/2].forEach(function(a0){sg2(function(c,s2){return [(2+c)*Math.cos(a0),(2+c)*Math.sin(a0),s2];});});[0,Math.PI/2,Math.PI,3*Math.PI/2].forEach(function(b0){sg2(function(c,s2){return [(2+Math.cos(b0))*c,(2+Math.cos(b0))*s2,Math.sin(b0)];});});}}
     else if(O)d.edges.forEach(function(e){var va=d.verts[e[0]],vb=d.verts[e[1]];for(var ti=0;ti<=48;ti++){var tt=ti/48,qe=proj([va[0]+tt*(vb[0]-va[0]),va[1]+tt*(vb[1]-va[1]),va[2]+tt*(vb[2]-va[2])]);if(ti===0)ctx.moveTo(qe.x,qe.y);else ctx.lineTo(qe.x,qe.y);}});
     else if(st.dom==='sphere'){
       // The Cartesian sphere uses the same face boundaries as its fixed QSC angle net.
@@ -5746,7 +5813,7 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     else if(st.dom==='ball'){var sg=function(f){for(var si=0;si<=96;si++){var sa=2*Math.PI*si/96,sq=proj(f(Math.cos(sa),Math.sin(sa)));if(si===0)ctx.moveTo(sq.x,sq.y);else ctx.lineTo(sq.x,sq.y);}};
       sg(function(c,s2){return [c,s2,0];});sg(function(c,s2){return [0,c,s2];});sg(function(c,s2){return [s2,0,c];});}
     else d.edges.forEach(function(e){var a=proj(d.verts[e[0]]),b=proj(d.verts[e[1]]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);});
-    ctx.stroke();if(!O&&!QSC)figureTicks(ctx,st.dom,proj);else if(dim===3){}else if(dim===1){drawArcTicks(ctx,proj,(r&&r.deg)||st.n);if(r&&r.pts)drawArcLinks(ctx,proj,r.pts);}else{drawOctTicks(ctx,proj,(r&&r.deg)||st.n);drawOctRightAngles(ctx,proj);}}
+    ctx.stroke();if(!O&&!QSC&&!TOR)figureTicks(ctx,st.dom,proj);else if(dim===3){}else if(dim===1){drawArcTicks(ctx,proj,(r&&r.deg)||st.n);if(r&&r.pts)drawArcLinks(ctx,proj,r.pts);}else{drawOctTicks(ctx,proj,(r&&r.deg)||st.n);drawOctRightAngles(ctx,proj);}}
   if(!r||!r.pts){cv._pts=[];cv._hq=null;clearHover();
     if(r&&!r.pts){ctx.save();ctx.font='500 13px system-ui,sans-serif';ctx.fillStyle=cssv('--muted');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t(PTS_ST[st.dom]==='err'?'loadPtsErr':'loadingPts'),cw/2,chh/2);ctx.restore();}
     drawTrigTag(ctx,st.dom,chh,O,r);return;}
@@ -5810,8 +5877,8 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     ctx.beginPath();ctx.arc(lx+13,ly+66,6,0,6.2832);ctx.fillStyle=cssv('--w0');ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=ink;ctx.fillText(t('legPts').replace('{N}',r.n),lx+34,ly+66);ctx.restore();}
   var ws=r.pts.map(lastCol),wmin=Math.min.apply(null,ws),wmax=Math.max.apply(null,ws),wavg=ws.reduce(function(a,b){return a+b;},0)/ws.length;
   var items=r.pts.map(function(p,i){var q=dim===2?proj([p[0],p[1],dv2?dv2[i]*Hh:0]):proj(p);q.w=ws[i];q.i=i;if(d1)q.y-=d1.ev(p[0])*H1;return q;}).filter(function(q){return visible[q.i];});items.sort(function(a,b){return a.z-b.z;});
-  var nnr=st.pack?nnRadii(r,d,QSC?2:dim).map(function(v){return v*scale*(dim===1?1.1:1);}):null;
-  var base=Math.max(2.2,Math.min(cw,chh)/(dim===1?24:(is3&&!QSC?Math.pow(r.n,1/3)*26:Math.sqrt(r.n)*13)));
+  var nnr=st.pack?nnRadii(r,d,QSC||TOR?2:dim).map(function(v){return v*scale*(dim===1?1.1:1);}):null;
+  var base=Math.max(2.2,Math.min(cw,chh)/(dim===1?24:(is3&&!QSC&&!TOR?Math.pow(r.n,1/3)*26:Math.sqrt(r.n)*13)));
   var ctr=proj(dim===2?[d.c[0],d.c[1],0]:d.c),hq=null,inkC=cssv('--ink');
   // Very large Newton–Cotes weights would make literal-size markers cover the whole plot.
   var oversizedWeights=r.kind==='nc'&&r.n>51;
@@ -5867,6 +5934,10 @@ function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
   if(dm==='sphere')return Math.abs(x*x+y*y+z*z-1)<=1e-9+e;
   if(dm==='ball')return x*x+y*y+z*z<=1+1e-9+e;
   if(dm==='disk')return x*x+y*y<=1+1e-9+e;
+  if(dm==='shell'){var rq=x*x+y*y+z*z;return rq>=.25-1e-9-e&&rq<=1+1e-9+e;}
+  if(dm==='torus'){var tq=Math.hypot(x,y)-2;return Math.abs(tq*tq+z*z-1)<=1e-9+e;}
+  if(dm==='cylinder')return x*x+y*y<=1+1e-9+e&&Math.abs(z)<=1+e;
+  if(dm==='cone')return Math.hypot(x,y)<=z+1e-9+e&&z<=1+e;
   return true;}
 var last=0,drag=null,tap=null,cvAlt=$('#cv-alt');
 function loop(ts){requestAnimationFrame(loop);var dt=ts-last;last=ts;if(dt>200)dt=16;
@@ -5947,7 +6018,7 @@ var DELTA=0.1,OM=4;
 function isBox(dom){return DOM[dom].box;}
 function sOf(dom,x){var s=0,d=DOM[dom].dim;for(var i=0;i<d;i++)s+=x[i];return isBox(dom)||dom==='disk'?s+d:s;}
 function tOf(dom,x){return isBox(dom)||dom==='disk'?x:x.map(function(v){return 2*v-1;});}
-function FNL(dom){if(DOM[dom].dim===4)return ['quad4','poly4'];if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'||dom==='disk')return ['cos','sin','runge','banana','sinc'];var d=DOM[dom].dim,l=['cos','sqrt','log','sin','runge','banana','sinc'];var G=['ackley','gosc','gprod','gcorner','ggauss'];if(d===2)l=['cos','zsin','rez2','pole','sinc'].concat(G,['sqrt','log','sin','runge','banana']);else l=['cos','sinc'].concat(G,['sqrt','log','sin','runge','banana']);return l;}
+function FNL(dom){if(DOM[dom].dim===4)return ['quad4','poly4'];if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'||dom==='disk'||['shell','torus','cylinder','cone'].indexOf(dom)>=0)return ['cos','sin','runge','banana','sinc'];var d=DOM[dom].dim,l=['cos','sqrt','log','sin','runge','banana','sinc'];var G=['ackley','gosc','gprod','gcorner','ggauss'];if(d===2)l=['cos','zsin','rez2','pole','sinc'].concat(G,['sqrt','log','sin','runge','banana']);else l=['cos','sinc'].concat(G,['sqrt','log','sin','runge','banana']);return l;}
 function uOf(dom,x){return isBox(dom)||dom==='disk'?x.map(function(v){return (v+1)/2;}):x;}
 var GZ={w0:.3,w:[.35,.6,.5],osc:[3,5,7],prod:[4,4,4],corner:[2,3,4],gauss:[3,3,3]};
 function cosA(dim){return dim===1?[1]:(dim===2?[1,Math.PI]:[1,Math.PI,2]);}
@@ -6084,7 +6155,7 @@ function gaussJacobiInterlaced(m,a){
 function glProduct(dom,m){
   /* Tensor Gauss-Legendre rule with m points per direction; simplices via the Duffy map. N = m^dim. */
   if(DOM[dom].dim===4)return gaussRule(dom,2*m-1).pts||[];
-  if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'||dom==='disk')return gaussRule(dom,2*m-1).pts;
+  if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'||dom==='disk'||['shell','torus','cylinder','cone'].indexOf(dom)>=0)return gaussRule(dom,2*m-1).pts;
   var d=DOM[dom].dim,g=glNodes(m),P=[],i,j,k;
   var u=g.x.map(function(v){return (v+1)/2;}),wu=g.w.map(function(v){return v/2;});
   if(d===1){for(i=0;i<m;i++)P.push([g.x[i],g.w[i]]);return P;}
@@ -6222,7 +6293,7 @@ function gaussProduct(dom,m,f){var key=dom+'|'+st.fn+'|'+m;if(gpCache[key]!==und
   if(dim===4){var r=gaussRule(dom,2*m-1);return gpCache[key]=r.pts?evalRulePts(r.pts,dim,f):NaN;}
   if(dim===1){for(i=0;i<m;i++)s+=w[i]*f([x[i]]);return gpCache[key]=s;}
   if(dom==='disk'){gaussRule(dom,2*m-1).pts.forEach(function(p){s+=p[2]*f(p.slice(0,2));});return gpCache[key]=s;}
-  if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'){
+  if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'||['shell','torus','cylinder','cone'].indexOf(dom)>=0){
     gaussRule(dom,2*m-1).pts.forEach(function(p){s+=p[3]*f(p.slice(0,3));});
     return gpCache[key]=s;
   }
@@ -6293,7 +6364,7 @@ function compRuleValue(dom,pts,f,cells){
     s+=c.s*sc;});
   return s;}
 function compSeriesE(dom,piK,I,xmax){
-  if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'||dom==='disk')return [];
+  if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==='ball'||dom==='disk'||['shell','torus','cylinder','cone'].indexOf(dom)>=0)return [];
   /* Composite variants of the PI rules and of the Gauss product, up to the first node count beyond xmax
      (the axis of figure E keeps its length; the curves are cut at the edge). */
   var key=dom+'|'+st.fn+'|'+piK+'|'+xmax;

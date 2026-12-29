@@ -774,11 +774,39 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const a=html.indexOf('var KNOWN_DOMAINS=');
 const b=html.indexOf('\n',html.indexOf('KNOWN_DOMAINS.forEach(function(d){DATA[d]'));
 assert.ok(a>0&&b>a,'KNOWN_DOMAINS block missing');
-const ATLAS={families:[{rules:{interval:[{n:1}],tesseract:[{n:52}],pentatope:[{n:1}],sphere3:[{n:8}],hyperball:[{n:1}],torus:[{n:3}],hyper4:[{n:5}]}},{role:'x'}]};
+const ATLAS={families:[{rules:{interval:[{n:1}],tesseract:[{n:52}],pentatope:[{n:1}],sphere3:[{n:8}],hyperball:[{n:1}],torus:[{n:3}],knot:[{n:3}],hyper4:[{n:5}]}},{role:'x'}]};
 const DATA={},CERT={},LIT={};
 eval(html.slice(a,b));
-assert.deepStrictEqual(Object.keys(ATLAS.families[0].rules),['interval','tesseract','pentatope','sphere3','hyperball']);
-assert.ok(DATA.tesseract&&DATA.pentatope&&DATA.interval&&DATA.sphere&&DATA.ball&&DATA.disk&&!DATA.torus);
+assert.deepStrictEqual(Object.keys(ATLAS.families[0].rules),['interval','tesseract','pentatope','sphere3','hyperball','torus']);
+assert.ok(DATA.tesseract&&DATA.pentatope&&DATA.interval&&DATA.sphere&&DATA.ball&&DATA.disk&&DATA.shell&&DATA.torus&&DATA.cylinder&&DATA.cone&&!DATA.knot);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_gauss_product_rules_of_new_domains(self):
+        """The on-demand product rules of shell, cylinder, cone and torus integrate monomials exactly."""
+        script = r"""
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const a=html.indexOf('var grc={}'),b=html.indexOf('var irc={}'),c0=html.indexOf('function gaussJacobi('),c1=html.indexOf('\nfunction ',html.indexOf('function gaussJacobiInterlaced(')+10);
+const DOM={shell:{dim:3},torus:{dim:3},cylinder:{dim:3},cone:{dim:3},sphere:{dim:3},disk:{dim:2}};
+const isBox=()=>false;var gjc={},gic={},glc={};var MAX_PRODUCT_4D_POINTS=65536;function gaussCount4(){return 0;}const HPI=Math.PI/2;
+eval(html.slice(html.indexOf('function glNodes('),html.indexOf('\nfunction ',html.indexOf('function glNodes(')+10)));eval(html.slice(c0,c1));eval(html.slice(a,b));
+function df(n){return n<=0?1:n*df(n-2);}
+const PI=Math.PI;
+var GL={};function mkGL(m){const z=[],w=[];for(let i=0;i<Math.ceil(m/2);i++){let x=Math.cos(PI*(i+.75)/(m+.5));for(let it=0;it<100;it++){let p0=1,p1=x;for(let k=2;k<=m;k++){const p2=((2*k-1)*x*p1-(k-1)*p0)/k;p0=p1;p1=p2;}const dp=m*(x*p1-p0)/(x*x-1);const dx=p1/dp;x-=dx;if(Math.abs(dx)<1e-16)break;}let p0=1,p1=x;for(let k=2;k<=m;k++){const p2=((2*k-1)*x*p1-(k-1)*p0)/k;p0=p1;p1=p2;}const dp=m*(x*p1-p0)/(x*x-1);z.push(Math.abs(x)<1e-15?0:-x);w.push(2/((1-x*x)*dp*dp));}return [z,w];}for(let m=1;m<=30;m++)GL[m]=mkGL(m);
+function diskI(a,b){return a%2||b%2?0:2*PI*df(a-1)*df(b-1)/(df(a+b)*(a+b+2));}
+const exact={
+ cylinder:(a,b,c)=>c%2?0:diskI(a,b)*2/(c+1),
+ cone:(a,b,c)=>diskI(a,b)/(a+b+c+3),
+ shell:(a,b,c)=>{if(a%2||b%2||c%2)return 0;const k=a+b+c;const ang=4*PI*df(a-1)*df(b-1)*df(c-1)/df(k+1);return ang*(1-Math.pow(.5,k+3))/(k+3);},
+};
+for(const d of Object.keys(exact)){const g=gaussRule(d,9);let worst=0;
+ for(let a=0;a<=9;a++)for(let b=0;a+b<=9;b++)for(let c=0;a+b+c<=9;c++){let s=0;g.pts.forEach(p=>s+=p[3]*p[0]**a*p[1]**b*p[2]**c);worst=Math.max(worst,Math.abs(s-exact[d](a,b,c)));}
+ console.log(d,g.n,worst);assert.ok(worst<1e-12);}
+// torus: area 8 pi^2, int (x^2+y^2) = 44 pi^2 (see tests/test_torus.py)
+const t=gaussRule('torus',9);let A=0,Q=0;t.pts.forEach(p=>{A+=p[3];Q+=p[3]*(p[0]**2+p[1]**2);});
+console.log('torus',t.n,A/(PI*PI),Q/(PI*PI));assert.ok(Math.abs(A-8*PI*PI)<1e-9&&Math.abs(Q-44*PI*PI)<1e-8);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
