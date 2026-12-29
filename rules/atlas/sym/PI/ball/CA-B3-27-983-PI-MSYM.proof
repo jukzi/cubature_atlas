@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-27-983-PI-MSYM",
+ "file": "rules/atlas/sym/PI/ball/CA-B3-27-983-PI-MSYM.json",
+ "domain": "ball",
+ "degree": 27,
+ "points": 983,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "3c94386980bb85d0",
+ "stored": {
+  "res_bound": 6.810615861112333e-17,
+  "res_ok": true,
+  "margin_exact": 6.55596246026402e-05,
+  "minw_exact": 0.00042166442984189177,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 1.3492375855481822e-14,
+  "r": 7.195255498782829e-14,
+  "equations": 123,
+  "unknowns": 127,
+  "free": 4,
+  "orbits": 46,
+  "contraction": 1.3313075200900588e-09,
+  "ratio": 0.500000000780332,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
