@@ -530,7 +530,14 @@ pre.pts{white-space:pre}
 #comparison th.cmp-section{padding-top:12px;font-weight:600;color:var(--ink)}
 #comparison .cmp-check{font-size:16px;font-weight:700;line-height:1;color:var(--good)}
 #comparison .cmp-cross{color:var(--bad)}
-#comparison .cmp-winner{display:inline-block;margin-inline-start:.35em;font-size:.95em;color:var(--accent);line-height:1}
+/* Reserve the same trailing slot in both value columns, including their headings.
+   The winner mark is out of flow, so numeric alignment and check marks never move. */
+#comparison .cmp-results{--cmp-cell-inline:clamp(4px,1vw,16px);--cmp-star-width:1.35em;--cmp-star-gold:#b8860b}
+#comparison .cmp-results :is(td,thead th):is(:nth-child(2),:nth-child(3)){position:relative;padding-inline-end:calc(var(--cmp-cell-inline) + var(--cmp-star-width))}
+#comparison .cmp-winner{position:absolute;inset-inline-end:var(--cmp-cell-inline);top:50%;transform:translateY(-50%);inline-size:var(--cmp-star-width);text-align:center;font-size:.95em;color:var(--cmp-star-gold);line-height:1}
+@container(max-width:560px){#comparison .cmp-results{--cmp-cell-inline:3px;--cmp-star-width:1em}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #comparison .cmp-results{--cmp-star-gold:#ffd166}}
+:root[data-theme="dark"] #comparison .cmp-results{--cmp-star-gold:#ffd166}
 #comparison .sub,#cmp-rotation{text-align:center}
 .cmp-overlay{margin:16px 0 0;padding:0 12px;text-align:center;min-width:0}
 .cmp-overlay figcaption{font:500 12px var(--f-mono);color:var(--muted);margin-bottom:4px}

@@ -8,6 +8,18 @@ ROOT=Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(shutil.which("node"), "node not installed")
 class ComparisonWinners(unittest.TestCase):
+    def test_gold_stars_reserve_shared_trailing_space(self):
+        page=(ROOT / "site_template/index.html").read_text(encoding="utf8")
+        self.assertIn("--cmp-star-gold:#b8860b", page)
+        self.assertIn("--cmp-star-gold:#ffd166", page)
+        # Both data and header cells get the same gutter, even for ties.
+        self.assertIn(".cmp-results :is(td,thead th):is(:nth-child(2),:nth-child(3)){position:relative;padding-inline-end:calc(var(--cmp-cell-inline) + var(--cmp-star-width))}", page)
+        style=page.split("#comparison .cmp-winner{",1)[1].split("}",1)[0]
+        self.assertIn("position:absolute",style)
+        self.assertIn("inset-inline-end:var(--cmp-cell-inline)",style)
+        self.assertIn("color:var(--cmp-star-gold)",style)
+        self.assertNotIn("margin-inline-start",style)
+
     def test_numeric_quality_symmetry_and_star(self):
         script=r"""
 const fs=require('fs'), assert=require('assert'),html=fs.readFileSync('site_template/index.html','utf8');
