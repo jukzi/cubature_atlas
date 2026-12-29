@@ -6,6 +6,7 @@
  "degree": 100,
  "points": 3456,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "o",
  "origin": "found",
  "author": "Claude (AI-assisted)",
