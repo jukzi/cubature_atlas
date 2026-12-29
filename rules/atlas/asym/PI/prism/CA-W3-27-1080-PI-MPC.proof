@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-27-1080-PI-MPC",
+ "file": "rules/atlas/asym/PI/prism/CA-W3-27-1080-PI-MPC.json",
+ "domain": "prism",
+ "degree": 27,
+ "points": 1080,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "eea78d0e1a40346f",
+ "stored": {
+  "res_bound": 1.1205424410133537e-14,
+  "res_ok": true,
+  "margin_exact": 6.530979471335273e-15,
+  "minw_exact": 8.43287556069406e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 4.94295995016639e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 8.13,
+  "equations": 410,
+  "unknowns": 431,
+  "orbits": 127,
+  "quality_proved": "PI"
+ },
+ "seconds": 8.51,
+ "ok_stored": true,
+ "ok_exist": true
+}
