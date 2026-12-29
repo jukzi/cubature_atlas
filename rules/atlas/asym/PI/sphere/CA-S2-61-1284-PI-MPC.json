@@ -1298,5 +1298,6 @@
   [-0.012196934067438173, 0.028336877070357504, -0.9995240148176802, 0.010578944732896165],
   [-0.020140325019044256, -0.08145437538246367, -0.9964735581234356, 0.010512593785892577]
  ],
- "source": "Numerical warm start from Cubature Atlas numerical search; rules/minimal_pointcount_for_degree_n_PI/sphere/CA-S2-59-1186-PI-MPC.json; nodes or weights refitted."
+ "source": "Numerical warm start from Cubature Atlas numerical search; rules/minimal_pointcount_for_degree_n_PI/sphere/CA-S2-59-1186-PI-MPC.json; nodes or weights refitted.",
+ "interpolation": {"degree": 34, "condition": 40.28375114794717}
 }

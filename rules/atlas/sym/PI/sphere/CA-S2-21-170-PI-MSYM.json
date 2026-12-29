@@ -185,5 +185,6 @@
   [-0.1446630744325115, -0.8544158046846588, -0.4990453161796037, 0.0750009251580083]
  ],
  "copied_from": "rules/lebedev_laikov_1999/sphere/CA-S2-21-170-PI-LEB.json",
- "reference": 40
+ "reference": 40,
+ "interpolation": {"degree": 11, "condition": 1.3445668738741843}
 }

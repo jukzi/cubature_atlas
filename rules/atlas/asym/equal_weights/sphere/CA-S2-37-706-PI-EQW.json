@@ -720,5 +720,6 @@
   [-0.9672056001030295, 0.253593657922834, -0.014268279176395098, 0.01779939180504132],
   [-0.9924686901506033, 0.12231524461082675, -0.006699254177833241, 0.01779939180504132]
  ],
- "copied_from": "rules/literature/2d/sphere/asym/womersley_2018/CA-S2-37-706-PI-WOM.json"
+ "copied_from": "rules/literature/2d/sphere/asym/womersley_2018/CA-S2-37-706-PI-WOM.json",
+ "interpolation": {"degree": 25, "condition": 51.80208823076188}
 }

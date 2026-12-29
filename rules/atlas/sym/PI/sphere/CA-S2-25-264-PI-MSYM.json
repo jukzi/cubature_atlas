@@ -278,5 +278,6 @@
   [-0.1075512845987814, -0.3805097407006754, 0.9185015288027868, 0.04422028735528049],
   [-0.1075512845987814, -0.3805097407006754, -0.9185015288027868, 0.04422028735528049]
  ],
- "copied_from": "rules/fully_symmetric/sphere/CA-S2-25-264-PI-SYM.json"
+ "copied_from": "rules/fully_symmetric/sphere/CA-S2-25-264-PI-SYM.json",
+ "interpolation": {"degree": 14, "condition": 2.9634662122376407}
 }

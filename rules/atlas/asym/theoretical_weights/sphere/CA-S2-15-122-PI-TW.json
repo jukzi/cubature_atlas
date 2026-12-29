@@ -136,5 +136,6 @@
   [-0.8735112207277704, 0.47692936461249963, -0.09755269567263573, 0.10300303782261616],
   [0.9819331541574506, -0.1747918419461921, -0.07249201856382129, 0.10300303782261616]
  ],
- "source": "Numerical warm start from OpenAI Codex (AI-assisted); rules/equal_weights/sphere/CA-S2-15-124-PI-EQW.json; nodes or weights refitted."
+ "source": "Numerical warm start from OpenAI Codex (AI-assisted); rules/equal_weights/sphere/CA-S2-15-124-PI-EQW.json; nodes or weights refitted.",
+ "interpolation": {"degree": 9, "condition": 2.994719378066763}
 }
