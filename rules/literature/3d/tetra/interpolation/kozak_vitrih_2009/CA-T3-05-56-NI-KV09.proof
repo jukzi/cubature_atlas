@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-05-56-NI-KV09",
+ "file": "rules/literature/3d/tetra/interpolation/kozak_vitrih_2009/CA-T3-05-56-NI-KV09.json",
+ "domain": "tetra",
+ "degree": 5,
+ "points": 56,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "133d9e2171fad6a7",
+ "stored": {
+  "res_bound": 9.417475146619652e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": -0.0031001984126984125,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.1633363423443426e-17,
+  "kratio": 0.6666666666666683,
+  "mode": "sym24",
+  "equations": 12,
+  "unknowns": 17,
+  "dist": 1.1102233021809142e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
