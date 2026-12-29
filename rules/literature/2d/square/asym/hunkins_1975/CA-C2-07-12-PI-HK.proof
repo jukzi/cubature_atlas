@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-07-12-PI-HK",
+ "file": "rules/literature/2d/square/asym/hunkins_1975/CA-C2-07-12-PI-HK.json",
+ "domain": "square",
+ "degree": 7,
+ "points": 12,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "27c3f928f0ceb1df",
+ "stored": {
+  "res_bound": 4.033919448819575e-15,
+  "res_ok": true,
+  "margin_exact": 0.0257442502820364,
+  "minw_exact": 0.11369484855758359,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.012453075395593e-17,
+  "kratio": 0.666666666666743,
+  "mode": "sym2",
+  "equations": 16,
+  "unknowns": 18,
+  "dist": 2.673764571658729e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

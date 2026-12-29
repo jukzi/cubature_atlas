@@ -1,0 +1,29 @@
+{
+ "id": "CA-C2-07-12-PI-HK",
+ "family": "hunkins_1975",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 7,
+ "points": 12,
+ "quality": "PI",
+ "symmetry": "central",
+ "origin": "literature",
+ "method": "taken from the literature (construction of Theorem 3.2 recomputed to full precision; the printed table has 5 to 6 decimals), moment equations re-checked by the build",
+ "author": "Hunkins",
+ "source": "D. R. Hunkins: Cubatures of precision 2k and 2k+1 for hyperrectangles. Math. Comp. 29 (1975) 1098-1104, doi:10.1090/S0025-5718-1975-0388738-X, Table I (the printed nodes have 5 to 6 decimals; recomputed to full precision from the construction of Theorem 3.2 and checked against the printed values). Retrieved 2026-12-29.",
+ "status": "proven",
+ "nodes": [
+  [0.8611363115940526, 0.9053245239432562, 0.11369484855758384],
+  [0.8611363115940526, 0.21237478047660757, 0.3361043039591085],
+  [0.8611363115940526, -0.7088383198410964, 0.24591053775821514],
+  [0.33998104358485626, 0.6941386769723673, 0.4842259591310806],
+  [0.33998104358485626, -0.2722740045595728, 0.6593226181025391],
+  [0.33998104358485626, -0.974255749717962, 0.16074173249147286],
+  [-0.33998104358485626, 0.9742557497179636, 0.16074173249147186],
+  [-0.33998104358485626, 0.27227400455957296, 0.6593226181025391],
+  [-0.33998104358485626, -0.6941386769723672, 0.48422595913108063],
+  [-0.8611363115940526, 0.7088383198410962, 0.24591053775821525],
+  [-0.8611363115940526, -0.21237478047660777, 0.3361043039591087],
+  [-0.8611363115940526, -0.9053245239432567, 0.11369484855758359]
+ ]
+}
