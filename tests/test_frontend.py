@@ -202,7 +202,11 @@ const FORMULA=['gauss','lob'], STORED={lob:{interval:formulaDegrees},gauss:{inte
 const FAMX=[{k:'f:equal_weights',f:{rules:{interval:[]}}},
             {k:'f:theoretical_weights',f:{rules:{interval:familyRules}}}];
 const isF=k=>!!k&&k.startsWith('f:'), famHas=()=>true;
-const famOf=k=>FAMX.find(f=>f.k===k), hasStored=k=>!!STORED[k];
+const famOf=k=>FAMX.find(f=>f.k===k);
+const blockedFormulas=new Set();
+const formulaFilterMatch=k=>!blockedFormulas.has(k);
+eval(read('function hasStored(', '/* Family availability'));
+assert.strictEqual(hasStored('abz','interval'),true);
 const formulaDeg=(k,n)=>n%2?n:n+1;
 const exactView=(k,d,n)=>isF(k)?(famOf(k).f.rules.interval.find(r=>r.deg===n)||null):null;
 const famRule=(k,d,n)=>(famOf(k).f.rules.interval.find(r=>r.deg>=n)||null);
@@ -240,11 +244,18 @@ assert.strictEqual(famCell('f:gauss_kronrod','interval',201), '');
 assert.strictEqual(famCell('f:gauss_kronrod','interval',203), '135');
 assert.strictEqual(famCell('f:gauss_kronrod','interval',501), '');
 assert.strictEqual(EXMX('triangle'),300);
+// Changing the quality filter can hide every stored formula. The estimate
+// column is not a formula and cannot supply any interval degrees.
+blockedFormulas.add('gauss');blockedFormulas.add('lob');
+rows.length=0;table();
+assert.deepStrictEqual(rows.map(r=>+r.dataset.n),[16,203,307,503,769,812]);
+blockedFormulas.clear();
 const isEfficiencySimplex=()=>false,efficiencyKeys=()=>['lob'],allKeys=efficiencyKeys;
-const ownSeriesOf=()=>Array(200).fill(1).concat([9999]),efficiencyCounts=ownSeriesOf;
+let plotted=Array(200).fill(1).concat([9999]);
+const ownSeriesOf=()=>plotted,efficiencyCounts=ownSeriesOf;
 const CEIL=Math.ceil,degStep=()=>20,chartPlot=()=>({}),SERSTY={lob:[1,'']},SERCOL={},NO_RULE={};
 let drawn=[],pts=0;
-function el(tag,attrs){drawn.push({tag,attrs});return node();}
+function el(tag,attrs){const elem=node();drawn.push({tag,attrs,elem});return elem;}
 function symEl(){pts++;}
 eval(read('function renderNodeChart(', 'var overviewChartResize'));
 for(const eff of [true,false]){
@@ -255,6 +266,20 @@ for(const eff of [true,false]){
   assert.strictEqual(drawn.filter(o=>o.tag==='rect').length,200);
   assert.ok(!drawn.some(o=>o.attrs.class==='sel'));
 }
+// With only degree 1, the clickable rectangle spans the plot, not -Infinity.
+DOM.interval.maxn=1;st.n=1;plotted=[1];
+for(const eff of [true,false]){
+  drawn=[];renderNodeChart(eff);
+  const hit=drawn.filter(o=>o.tag==='rect');
+  assert.strictEqual(hit.length,1);
+  assert.strictEqual(hit[0].attrs.x,48);
+  assert.strictEqual(hit[0].attrs.width,688);
+  assert.ok(drawn.every(o=>Object.values(o.attrs).every(v=>typeof v!=='number'||Number.isFinite(v))));
+}
+// No results satisfy the filter: relative axes must still be finite and sane.
+plotted=[null];st.mode='rel';drawn=[];renderNodeChart(false);
+assert.ok(drawn.every(o=>Object.values(o.attrs).every(v=>typeof v!=='number'||Number.isFinite(v))));
+assert.ok(drawn.filter(o=>o.tag==='text'&&o.attrs['text-anchor']==='end').every(o=>Number(o.elem.textContent)<2));
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
