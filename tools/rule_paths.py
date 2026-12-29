@@ -82,6 +82,7 @@ LITERATURE_HOMES = {
     "womersley_2018": "2d",
     "worku_hicken_zingg_2024": "2d",
     "xiao_gimbutas_2010": "2d",
+    "xiao_gimbutas_2025": "2d",
 }
 
 # Physical Atlas-family folder names do not change logical family IDs.
