@@ -126,7 +126,7 @@
   [-0.21049260992465021, -0.6934443070404227, -0.6127807859823201, 0.014888168506767373],
   [-0.10413897767629207, 0.7262064567760972, -0.47771017943667393, 0.04070950970957619]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive interior weighted Cartesian orthonormal moment fit with Numba analytic derivatives. Warm deletion from CA-B3-13-130-PI-MPC; merged closest neighbor by weight, ranked by weight-distance and weight; seed 20261242; 250 damped iterations per attempt.; original source blob f81aa6a0dd0eabff0e9367df4b2fcc86986dd68d; accepted deletion sequence 130→129→128→127→126→125→124→123→122→121→120→119→118→117."
