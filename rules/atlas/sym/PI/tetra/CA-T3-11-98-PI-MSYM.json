@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/literature/3d/tetra/sym/chuluunbaatar_2022/CA-T3-11-98-PI-CH.json; nodes and weights unchanged. taken from the literature, moment equations re-checked by the build",
  "author": "Chuluunbaatar et al.",
  "source": "G. Chuluunbaatar, O. Chuluunbaatar, A. A. Gusev, S. I. Vinitsky: PI-type fully symmetric quadrature rules on the 3-, ..., 6-simplexes. Comput. Math. Appl. 124 (2022) 89-97, supplementary material (weights and nodes to 50 digits).",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "numerical_check": {"N": 98, "M": 364, "p": 392, "res": 6.106226635438361e-16, "sigma": 0.0828757508154501, "h": 2.6660436633081478e-09, "rad": 4.037997304976824e-15, "cert": true, "inside": true},
  "nodes": [
