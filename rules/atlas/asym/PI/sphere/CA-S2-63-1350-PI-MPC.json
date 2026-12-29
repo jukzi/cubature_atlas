@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Warm rule DIR/CA-S2-63-1354-PI-MPC.json; deleted 2 nodes 1354→1352; deleted 2 nodes 1352→1350; analytical harmonic derivatives, column-scaled damped Newton, positive logarithmic weights; validated incumbent, with node/pair deletion tried separately. Original warm-start method: {'grid': 'antipodal Fibonacci', 'N': 1380, 'seed': 44}; deleted 2 nodes 1380→1378; deleted 2 nodes 1378→1376; deleted 2 nodes 1376→1374; deleted 2 nodes 1374→1372; deleted 2 nodes 1372→1370; deleted 2 nodes 1370→1368; deleted 2 nodes 1368→1366; deleted 2 nodes 1366→1364; deleted 2 nodes 1364→1362; deleted 2 nodes 1362→1360; deleted 2 nodes 1360→1358; deleted 2 nodes 1358→1356; deleted 2 nodes 1356→1354; analytical harmonic derivatives, column-scaled damped Newton, positive logarithmic weights; validated incumbent, with node/pair deletion tried separately.",
  "reproduce": {"script": "code/sphere_grid_search.py", "seed": 44, "command": "python code/sphere_grid_search.py --degree 63 --family minimal_pointcount_for_degree_n_PI --mode central --grid fibonacci --points 1380 --seed 44 --tries 1 --seconds 100.0 --out DIR --max-elements 15000000 && python code/sphere_grid_search.py --degree 63 --family minimal_pointcount_for_degree_n_PI --mode central --grid fibonacci --points 1354 --seed 44 --tries 1 --seconds 45.0 --out DIR --max-elements 15000000 --from-rule DIR/CA-S2-63-1354-PI-MPC.json"},

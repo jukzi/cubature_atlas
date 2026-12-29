@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "{'grid': 'antipodal Fibonacci', 'N': 842, 'seed': 44}; deleted 2 nodes 842→840; deleted 2 nodes 840→838; deleted 2 nodes 838→836; deleted 2 nodes 836→834; deleted 2 nodes 834→832; deleted 2 nodes 832→830; deleted 2 nodes 830→828; deleted 2 nodes 828→826; deleted 2 nodes 826→824; deleted 2 nodes 824→822; deleted 2 nodes 822→820; analytical harmonic derivatives, column-scaled damped Newton, positive logarithmic weights; validated incumbent, with node/pair deletion tried separately.",
  "reproduce": {"script": "code/sphere_grid_search.py", "seed": 44, "command": "python code/sphere_grid_search.py --degree 49 --family minimal_pointcount_for_degree_n_PI --mode central --grid fibonacci --points 842 --seed 44 --tries 1 --seconds 65.0 --out DIR --max-elements 10000000"},
