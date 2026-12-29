@@ -244,6 +244,11 @@ def prove_design(n, Xq, Wq):
         out=match_intervals(Xq,Wq,pts)
         if out is not None:
             return out
+    if n >= 12:
+        from sphere3_icosahedral import prove_quadratic_group
+        result = prove_quadratic_group(n, Xq, Wq)
+        if result is not None:
+            return result
     for verifier in (simplex_design,cell600,polygon_design):
         out=verifier(n,Xq,Wq)
         if out is not None:
