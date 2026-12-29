@@ -3785,6 +3785,36 @@ def newton_cotes_proof(n, Xq, Wq):
                         pos=positive, neg=negative, quality_proved=exact_quality)
 
 
+def rational_witness(dom, n, Xq, Wq):
+    """Bounded exact rational reconstruction for degenerate low-degree rules.
+
+    Rational guesses are accepted only after checking every monomial over
+    the physical reference domain in exact arithmetic. No rank or numerical
+    residual condition is used as a substitute for polynomial exactness.
+    """
+    if dom not in ("interval", "square", "cube", "triangle", "tetra") or n > 12 or len(Wq) > 128:
+        return None
+    d = DIM[dom]
+    X = [tuple(v.limit_denominator(10**6) for v in p) for p in Xq]
+    W = [v.limit_denominator(10**6) for v in Wq]
+    distance = max([abs(u-v) for p,q in zip(Xq,X) for u,v in zip(p,q)] +
+                   [abs(u-v) for u,v in zip(Wq,W)])
+    if distance > Fraction(1,10**12) or len(set(X)) != len(X) or 0 in W:
+        return None
+    for a in full_indices(d,n):
+        if dom in ("triangle","tetra"):
+            target = Fraction(math.prod(math.factorial(k) for k in a),
+                              math.factorial(sum(a)+d))
+        else:
+            target = math.prod(Fraction(0) if k % 2 else Fraction(2,k+1) for k in a)
+        if sum(w*math.prod(v**k for v,k in zip(p,a)) for p,w in zip(X,W)) != target:
+            return None
+    pos = min(W)>0
+    neg = min(W)<0
+    return dict(proved=True, mode="exact-rational-witness", dist=frac_hi(distance),
+                pos=pos, neg=neg, weights_proved="P" if pos else "N")
+
+
 def set_quality_proved(ex, stored):
     """Quality of a proven rule: the weight signs come from the interval proof, the location of the nodes from
     the numerical check of the stored nodes (exact rational margin, tolerance INSIDE_TOL). The proof does not
@@ -3865,6 +3895,17 @@ def check_rule(path):
     res = prove(dom, n, X, W, Xq, 0.0)
     set_quality_proved(res, out["stored"])
     out["exist"] = res
+    if verdict(out) == (True, False) and r.get("origin") == "literature":
+        # Degenerate exact boundary rules can have fewer free parameters than
+        # invariant equations. Check a bounded rational witness instead.
+        exact = rational_witness(dom, n, Xq, Wq)
+        if exact is not None:
+            set_quality_proved(exact, out["stored"])
+            out["exist"] = exact
+            if verdict(out) == (True, True):
+                out["seconds"] = round(time.time() - t0, 2)
+                return out
+            out["exist"] = res
     if dom == "pyramid" and verdict(out) == (True, False):
         # A tensor Legendre Jacobian on the enclosing box becomes ill-conditioned
         # at higher degrees. Retry existence alone in a basis orthogonal under
