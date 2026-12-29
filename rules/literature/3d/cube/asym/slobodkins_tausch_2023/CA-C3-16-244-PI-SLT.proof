@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-16-244-PI-SLT",
+ "file": "rules/literature/3d/cube/asym/slobodkins_tausch_2023/CA-C3-16-244-PI-SLT.json",
+ "domain": "cube",
+ "degree": 16,
+ "points": 244,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6f10a13de5a278b7",
+ "stored": {
+  "res_bound": 7.39596731874188e-15,
+  "res_ok": true,
+  "margin_exact": 0.0022885565519004,
+  "minw_exact": 0.002772948825298214,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.702817090864765e-16,
+  "kratio": 0.6666666681597527,
+  "mode": "full",
+  "equations": 969,
+  "unknowns": 976,
+  "dist": 5.437414870493948e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.46,
+ "ok_stored": true,
+ "ok_exist": true
+}
