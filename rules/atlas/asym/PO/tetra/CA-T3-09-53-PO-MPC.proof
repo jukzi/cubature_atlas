@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-09-53-PO-MPC",
+ "file": "rules/atlas/asym/PO/tetra/CA-T3-09-53-PO-MPC.json",
+ "domain": "tetra",
+ "degree": 9,
+ "points": 53,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "f3f8500f4a20be14",
+ "stored": {
+  "res_bound": 7.652800346133053e-15,
+  "res_ok": true,
+  "margin_exact": -0.026820849916273322,
+  "minw_exact": 0.0003725552170580444,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.352768322643314e-16,
+  "kratio": 0.6666666667350051,
+  "mode": "sym6",
+  "equations": 72,
+  "unknowns": 73,
+  "dist": 3.7119946091957003e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.13,
+ "ok_stored": true,
+ "ok_exist": true
+}
