@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-123-3100-PI-SBR",
+ "file": "rules/atlas/sym/recursive_collocated/triangle/CA-T2-123-3100-PI-SBR.json",
+ "domain": "triangle",
+ "degree": 123,
+ "points": 3100,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9f17b15d2b94be7e",
+ "stored": {
+  "res_bound": 1.5701869935367016e-13,
+  "res_ok": true,
+  "margin_exact": -1e-16,
+  "minw_exact": 6.236818198338516e-08,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.3969706236431582e-32,
+  "kratio": 0.6666666716899597,
+  "mode": "sym6+dw-centre",
+  "equations": 1858,
+  "unknowns": 2071,
+  "dist": 4.439298115627621e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 395.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
