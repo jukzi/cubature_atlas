@@ -1,0 +1,27 @@
+{
+ "id": "CA-W3-04-10-PI-JN21",
+ "family": "jaskowiec_sukumar_2021_nonsym",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 4,
+ "points": 10,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "Jaśkowiec–Sukumar",
+ "source": "J. Jaśkowiec, N. Sukumar: Addendum to the paper “High-order symmetric cubature rules for tetrahedra and pyramids”. Int. J. Numer. Methods Eng. 122(7) (2021), 1875–1883, doi:10.1002/nme.6600; author supplemental table http://dilbert.engr.ucdavis.edu/~suku/quadrature/supplement_cubatures_symm_nsymm_prismcubepyr.tar.gz; SHA256 b3230ac527e1171567e6fff28af34e5d9d5870c26d98329206aaf6c68bf0cb34; cubatures_nsymm_repository_addendum.tar.gz / cubatures_prism_nsym_repository/cubature_prism_nsym_p4_n10.txt",
+ "method": "128-digit author data rounded to binary64; original coordinates; normalized weights multiplied by 1 in rational arithmetic before binary64; no fitting or modifications",
+ "status": "proposed",
+ "nodes": [
+  [0.17386355067432824, 0.10899860054146317, -0.5719089089240942, 0.12423750633446384],
+  [0.4777051855925897, 0.45782227019842797, -0.009832079617186714, 0.13794707039599555],
+  [0.20117262975004735, 0.6147394262881167, 0.9184418651650307, 0.0858473373034065],
+  [0.7205985080010752, 0.10029331526828325, -0.6020010927839732, 0.11428310024284896],
+  [0.02550963685922034, 0.09770230629722478, 0.7860665094705384, 0.03576367751202089],
+  [0.0619042676728552, 0.4799973911864136, 0.055025809023882044, 0.1358859705862239],
+  [0.22170489520856237, 0.5474932279307627, -0.9171191701375933, 0.10068116115323315],
+  [0.89371860376713, 0.09340321525303279, 0.772927073703345, 0.033001870116593265],
+  [0.04058075609849551, 0.928005547963552, -0.11562106857480707, 0.04313337170735233],
+  [0.440347295016381, 0.13449476471972147, 0.5210231845006316, 0.1892189346478616]
+ ],
+ "symmetry": "none"
+}
