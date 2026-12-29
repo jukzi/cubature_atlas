@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-34-410-PI-TAN23",
+ "file": "rules/literature/2d/sphere/asym/tanaka_2023/CA-S2-34-410-PI-TAN23.json",
+ "domain": "sphere",
+ "degree": 34,
+ "points": 410,
+ "quality": "PI",
+ "status": null,
+ "sha": "b5c0c99447af54d1",
+ "stored": {
+  "res_bound": 4.1993542283951707e-16,
+  "res_ok": true,
+  "margin_exact": -3.151120609267941e-16,
+  "minw_exact": 0.018459269879207204,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5184049609825196e-15,
+  "mode": "full",
+  "equations": 1225,
+  "unknowns": 1230,
+  "dist": 1.6783979819638343e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 7.46,
+ "ok_stored": true,
+ "ok_exist": true
+}
