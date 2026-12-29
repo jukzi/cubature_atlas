@@ -252,6 +252,12 @@
     "u": "https://doi.org/10.1137/S0036142998337247"
   },
   {
+    "y": "2000",
+    "t": "R. Cools, K.-J. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7 (2000) 477–485, doi:10.1007/BF03012263 (preprint of 1 February 2000 used). Survey of all known disk rules (Table 1) and new rules of degree 17, 19 and 21 with 57, 69 and 88 nodes (Tables 2 to 4).",
+    "u": "https://doi.org/10.1007/BF03012263",
+    "n": 47
+  },
+  {
     "n": 13,
     "y": "2003",
     "t": "S. Wandzura, H. Xiao: Symmetric quadrature rules on a triangle. Computers & Mathematics with Applications 45(12) (2003), 1829–1840.",

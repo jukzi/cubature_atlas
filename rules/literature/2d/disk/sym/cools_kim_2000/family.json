@@ -1,0 +1,22 @@
+{
+  "id": "cools_kim_2000",
+  "tag": "CK",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Cools–Kim (disk, literature)",
+    "de": "Cools–Kim (Kreisscheibe, Literatur)"
+  },
+  "short": {
+    "en": "Cools–Kim",
+    "de": "Cools–Kim"
+  },
+  "description": {
+    "en": "PI rules on the unit disk from the literature, reproduced for comparison: the new formula of R. Cools and K.-J. Kim (2000), Table 2 (degree 17, 57 nodes), as printed (nodes and weights unchanged, orbits of the symmetry group of the square expanded by code/import_disk_cools_kim.py). The build re-checks the moment equations.",
+    "de": "PI-Regeln auf der Einheitskreisscheibe aus der Literatur, zum Vergleich übernommen: die neue Formel von R. Cools und K.-J. Kim (2000), Tabelle 2 (Grad 17, 57 Knoten), wie gedruckt (Knoten und Gewichte unverändert, Orbits der Symmetriegruppe des Quadrats von code/import_disk_cools_kim.py ergänzt). Der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    47
+  ],
+  "author": "Cools, Kim"
+}

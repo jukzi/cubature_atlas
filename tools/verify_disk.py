@@ -207,6 +207,77 @@ def find_orbits(Xf, Wf, group, tol=1e-7, kforce=None):
     return k, refl, orbits
 
 
+EXACT_DEV_MAX_NODES = 400   # up to this many nodes the deviation from the symmetric orbits is computed with exact fractions
+
+
+def _pi_fraction(digits=60):
+    """pi to about `digits` decimals (Machin), as a Fraction"""
+    scale = 10 ** (digits + 10)
+
+    def atan_inv(n):
+        x = scale // n
+        total, term, kk = x, x, 1
+        while term:
+            term = -term // (n * n)
+            kk += 2
+            total += term // kk
+        return total
+    return Fraction(16 * atan_inv(5) - 4 * atan_inv(239), scale)
+
+
+_PI60 = _pi_fraction()
+
+
+def _cos_sin(num, den):
+    """cos and sin of 2 pi num / den, as Fractions accurate to about 1e-50 (Taylor series after reduction to [-pi, pi])"""
+    num %= den
+    if 2 * num > den:
+        num -= den
+    a = 2 * _PI60 * num / den
+    c = sn = Fraction(0)
+    term = Fraction(1)
+    for j in range(0, 120):
+        if j % 4 == 0:
+            c += term
+        elif j % 4 == 1:
+            sn += term
+        elif j % 4 == 2:
+            c -= term
+        else:
+            sn -= term
+        term = term * a / (j + 1)
+        if abs(term) < Fraction(1, 10 ** 60):
+            break
+    return c.limit_denominator(10 ** 55), sn.limit_denominator(10 ** 55)
+
+
+def exact_deviation(Xq, orbits, gx_pts, k, refl, coord_bits):
+    """Upper bound (Fraction) of the distance of the stored nodes from the images of the dyadic representatives under the
+    ideal group maps (rotations by 2 pi j / k, with the mirror at the x axis if refl), computed with fractions."""
+    maps = []
+    for j in range(k):
+        cj, sj = _cos_sin(j, k)
+        maps.append(((cj, -sj), (sj, cj)))
+        if refl:
+            maps.append(((cj, sj), (sj, -cj)))
+    pts = [(Fraction(p[0]), Fraction(p[1])) for p in Xq]
+    worst = Fraction(0)
+    for o, (x, y) in zip(orbits, gx_pts):
+        if o["kind"] == "axis":
+            ct, st_ = _cos_sin(o["par"], 2 * k)
+            r = Fraction(x, 1 << coord_bits)
+            rep = (r * ct, r * st_)
+        else:
+            rep = (Fraction(x, 1 << coord_bits), Fraction(y, 1 << coord_bits))
+        for (a, b), (c, d) in maps:
+            q = (a * rep[0] + b * rep[1], c * rep[0] + d * rep[1])
+            best = min((px - q[0]) ** 2 + (py - q[1]) ** 2 for px, py in pts)
+            worst = max(worst, best)
+    # square root with a slightly larger rational (relative 1e-9 plus 1e-45)
+    root = Fraction(math.isqrt(int(worst * 10 ** 80)) + 1, 10 ** 40)
+    return root * Fraction(1000000001, 1000000000) + Fraction(1, 10 ** 40)
+
+
 def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW):
     """Krawczyk proof with the symmetry group `group`; (stored, exist)."""
     N = len(Wq)
@@ -229,7 +300,7 @@ def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW):
     for o in orbits:
         i = o["index"]
         if o["kind"] == "axis":
-            gx_pts.append((int(round(Fraction(math.hypot(float(Xq[i][0]), float(Xq[i][1]))) * (1 << coord_bits))), 0))
+            gx_pts.append((math.isqrt(int((Fraction(Xq[i][0]) ** 2 + Fraction(Xq[i][1]) ** 2) * (1 << (2 * coord_bits)))), 0))
         else:
             gx_pts.append((int(round(Fraction(Xq[i][0]) * (1 << coord_bits))), int(round(Fraction(Xq[i][1]) * (1 << coord_bits)))))
     # distance of the stored nodes from the images of the dyadic representatives under the group (floating point, 1e-16 level)
@@ -240,19 +311,22 @@ def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW):
         ideal.append(np.array([[cj, -sj], [sj, cj]]))
         if refl:
             ideal.append(np.array([[cj, sj], [sj, -cj]]))
-    dev = 0.0
-    for o, (x, y) in zip(orbits, gx_pts):
-        i = o["index"]
-        if o["kind"] == "axis":
-            r = x / 2.0 ** coord_bits
-            t = o["par"] * math.pi / k
-            rep = r * np.array([math.cos(t), math.sin(t)])
-        else:
-            rep = np.array([x / 2.0 ** coord_bits, y / 2.0 ** coord_bits])
-        for g in ideal:
-            q = g @ rep
-            dev = max(dev, float(np.hypot(Xf[:, 0] - q[0], Xf[:, 1] - q[1]).min()))
-    devx = Fraction(dev * 1.01 + 2e-16)
+    if N <= EXACT_DEV_MAX_NODES:
+        devx = exact_deviation(Xq, orbits, gx_pts, k, refl, coord_bits)
+    else:
+        dev = 0.0
+        for o, (x, y) in zip(orbits, gx_pts):
+            i = o["index"]
+            if o["kind"] == "axis":
+                r = x / 2.0 ** coord_bits
+                t = o["par"] * math.pi / k
+                rep = r * np.array([math.cos(t), math.sin(t)])
+            else:
+                rep = np.array([x / 2.0 ** coord_bits, y / 2.0 ** coord_bits])
+            for g in ideal:
+                q = g @ rep
+                dev = max(dev, float(np.hypot(Xf[:, 0] - q[0], Xf[:, 1] - q[1]).min()))
+        devx = Fraction(dev * 1.01 + 2e-16)
     Wt = [int(round(Fraction(Wq[o["index"]]) * (1 << weight_bits))) for o in orbits]
     devw = max(abs(Fraction(Wq[o["index"]]) - Fraction(t, 1 << weight_bits)) for o, t in zip(orbits, Wt))
     devx_f, devw_f = float(vr.frac_hi(devx)), float(vr.frac_hi(devw))

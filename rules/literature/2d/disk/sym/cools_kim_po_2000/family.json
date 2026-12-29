@@ -1,0 +1,22 @@
+{
+  "id": "cools_kim_po_2000",
+  "tag": "CKO",
+  "role": "literature",
+  "quality": "PO",
+  "name": {
+    "en": "Cools–Kim (disk, literature, PO)",
+    "de": "Cools–Kim (Kreisscheibe, Literatur, PO)"
+  },
+  "short": {
+    "en": "Cools–Kim PO",
+    "de": "Cools–Kim PO"
+  },
+  "description": {
+    "en": "PO rules (positive weights, some nodes outside the disk) on the unit disk from the literature, reproduced for comparison: the new formulas of R. Cools and K.-J. Kim (2000), Tables 3 and 4 (degree 19 with 69 nodes, degree 21 with 88 nodes), as printed (nodes and weights unchanged, orbits of the symmetry group of the square expanded by code/import_disk_cools_kim.py). The build re-checks the moment equations.",
+    "de": "PO-Regeln (positive Gewichte, einige Knoten außerhalb der Scheibe) auf der Einheitskreisscheibe aus der Literatur, zum Vergleich übernommen: die neuen Formeln von R. Cools und K.-J. Kim (2000), Tabellen 3 und 4 (Grad 19 mit 69 Knoten, Grad 21 mit 88 Knoten), wie gedruckt (Knoten und Gewichte unverändert, Orbits der Symmetriegruppe des Quadrats von code/import_disk_cools_kim.py ergänzt). Der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    47
+  ],
+  "author": "Cools, Kim"
+}
