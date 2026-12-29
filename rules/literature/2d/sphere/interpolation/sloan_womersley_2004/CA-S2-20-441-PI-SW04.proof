@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-20-441-PI-SW04",
+ "file": "rules/literature/2d/sphere/interpolation/sloan_womersley_2004/CA-S2-20-441-PI-SW04.json",
+ "domain": "sphere",
+ "degree": 20,
+ "points": 441,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fe3f83b2e17a8f28",
+ "stored": {
+  "res_bound": 8.973248167297377e-15,
+  "res_ok": true,
+  "margin_exact": -2.660810229794937e-16,
+  "minw_exact": 0.019878550436605403,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.244552326928611e-14,
+  "mode": "full",
+  "equations": 441,
+  "unknowns": 1323,
+  "dist": 2.6816131308303777e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.92,
+ "ok_stored": true,
+ "ok_exist": true
+}
