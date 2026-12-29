@@ -252,4 +252,5 @@ def prove_design(n, Xq, Wq):
         result=signed_design(n,Xq,Wq,ks)
         if result is not None:
             return result
-    return dict(proved=False, mode="exact-spherical-design", reason="no supported exact S^3 configuration matches")
+    from sphere3_antipodal_proof import prove_antipodal
+    return prove_antipodal(n, Xq, Wq)
