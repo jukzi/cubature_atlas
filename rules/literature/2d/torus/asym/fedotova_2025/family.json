@@ -1,0 +1,22 @@
+{
+  "id": "fedotova_2025",
+  "tag": "FD",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Fedotova–Medvedeva–Katsunova 2025 (torus, literature)",
+    "de": "Fedotova–Medvedeva–Katsunova 2025 (Torus, Literatur)"
+  },
+  "short": {
+    "en": "Fedotova",
+    "de": "Fedotova"
+  },
+  "description": {
+    "en": "Minimal rule of degree 2 with 4 nodes of I. M. Fedotova, M. I. Medvedeva and A. S. Katsunova for the surface of the torus with ring radius 2 and tube radius 1 (CC BY). The publication prints the nodes with 4 digits, so the printed values are refined by Newton iteration on the exact moment equations; the weights are scaled to the surface area 8π².",
+    "de": "Minimale Regel vom Grad 2 mit 4 Knoten von I. M. Fedotova, M. I. Medvedeva und A. S. Katsunova für die Oberfläche des Torus mit Ringradius 2 und Rohrradius 1 (CC BY). Die Veröffentlichung druckt die Knoten mit 4 Stellen, daher werden die gedruckten Werte durch Newton-Iteration auf den exakten Momentengleichungen verfeinert; die Gewichte sind auf die Oberfläche 8π² skaliert."
+  },
+  "references": [
+    155
+  ],
+  "author": "Fedotova, Medvedeva, Katsunova"
+}

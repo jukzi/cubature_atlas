@@ -1,0 +1,23 @@
+{
+  "id": "fedotova_2024",
+  "tag": "FE",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Fedotova–Medvedeva–Katsunova 2024 (torus, literature)",
+    "de": "Fedotova–Medvedeva–Katsunova 2024 (Torus, Literatur)"
+  },
+  "short": {
+    "en": "Fedotova",
+    "de": "Fedotova"
+  },
+  "description": {
+    "en": "Invariant rules of I. M. Fedotova, M. I. Medvedeva and A. S. Katsunova for the surface of the torus with ring radius 2 and tube radius 1 (ratio R/a = 2), degrees 5, 7 and 11 (CC BY). The publications print the numbers with 4 digits (exact radicals for some entries), so the orbit structures and printed values are refined by Newton iteration on the exact moment equations and the weights are scaled to the surface area 8π². All of these rules have negative weights.",
+    "de": "Invariante Regeln von I. M. Fedotova, M. I. Medvedeva und A. S. Katsunova für die Oberfläche des Torus mit Ringradius 2 und Rohrradius 1 (Verhältnis R/a = 2), Grade 5, 7 und 11 (CC BY). Die Veröffentlichungen drucken die Zahlen mit 4 Stellen (teils exakte Wurzeln), daher werden Bahnstruktur und gedruckte Werte durch Newton-Iteration auf den exakten Momentengleichungen verfeinert und die Gewichte auf die Oberfläche 8π² skaliert. Alle diese Regeln haben negative Gewichte."
+  },
+  "references": [
+    153,
+    154
+  ],
+  "author": "Fedotova, Medvedeva, Katsunova"
+}

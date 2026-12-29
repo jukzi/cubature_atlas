@@ -520,6 +520,24 @@ Fully symmetric PI tetrahedron rules; the tetrahedron rules of the degrees 21 an
 
 > Version 1.1 adds 15 fully symmetric tetrahedron rules with positive weights and strictly interior nodes, one for each total degree from 26 through 40. Each uses fewer points than the smallest fully symmetric positive-weight rule we found on the closed tetrahedron as of 14 December 2026. At degrees 26–31 and 40 the saving also holds across all symmetry classes. The six rules from version 1.0 remain unchanged. The triangular prism rules guarantee total-degree exactness only. PyFR and Basix default prism quadrature require tensor-product exactness. The dataset includes symmetry orbits, decimal and binary64 tables, interval certificates and verification code. The certificates prove that exact rules exist near the rounded values.
 
+### I. M. Fedotova, M. I. Medvedeva, A. S. Katsunova: Methods for constructing invariant cubature formulas for integrals over the surface of a torus in R^3. Vestnik Rossiiskikh Universitetov. Matematika 29(146) (2024) 218-228. <https://doi.org/10.20310/2686-9667-2024-29-146-218-228>
+
+Invariant degree 5 and 7 rules with 18 and 36 nodes for the torus surface; the atlas torus has ring radius 2 and tube radius 1 (ratio 2), the paper tabulates ratios 1, 2 and 100. The rules of ratio 2 are stored in the family `fedotova_2024` (made by `code/import_torus_fedotova.py`). The printed numbers have 4 digits, so they are refined by Newton iteration on the exact moment equations. Together with the following two papers (same authors, CC BY).
+
+> The article proposes invariant cubature formulas of degree 5 and 7 for the surface of a torus with a number of nodes close to the minimum, and studies how nodes and coefficients depend on the ratio of the radii.
+
+### I. M. Fedotova, M. I. Medvedeva, A. S. Katsunova: Features of constructing invariant cubature formulas of high degree of accuracy for approximate integration over the surface of a torus. Mat. Struct. Model. 2024, No. 2 (70), 29-41. <https://doi.org/10.24147/2222-8772.2024.2.29-41>
+
+Invariant degree 11 rule with 112 nodes (group D8 x Z2) and degree 13 rules with 144 nodes for several ratios of the radii; the degree 11 rule of ratio 2 is stored in the family `fedotova_2024`. The degree 13 rules exist only for small ratios (1 and 1.25) and are not stored.
+
+> Invariant cubature formulas of degree 11 and 13 for the torus in R^3 are constructed and an algorithm is described.
+
+### I. M. Fedotova, M. I. Medvedeva, A. S. Katsunova: An algorithm for constructing minimal cubature formulas of degree 2 for integrals over the surface of a torus in R^3. Mat. Struct. Model. 2025, No. 3 (75), 80-89. <https://doi.org/10.24147/2222-8772.2025.3.80-89>
+
+Minimal degree 2 rule with 4 nodes for the ratio 2, stored in the family `fedotova_2025` (made by `code/import_torus_fedotova.py`).
+
+> A general algorithm for minimal degree 2 cubature formulas with 4 nodes for the torus surface by the reproducing kernel method, for ratios of the radii from 1 up to 8000.
+
 ### A. T. Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23. Preprint (2026). <https://www.preprints.org/manuscript/202612.0607>
 
 Reference for certified fully symmetric square cubature formulas. Theorems 6.6 and 7.1 distinguish a proven lower bound and a balanced feasible orbit-count estimate.

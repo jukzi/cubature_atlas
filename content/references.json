@@ -582,6 +582,18 @@
     "u": "https://doi.org/10.1016/j.cam.2023.115643"
   },
   {
+    "y": "2024",
+    "t": "I. M. Fedotova, M. I. Medvedeva, A. S. Katsunova: Methods for constructing invariant cubature formulas for integrals over the surface of a torus in R^3. Vestnik Rossiiskikh Universitetov. Matematika 29(146) (2024) 218–228 (CC BY). Degree 5 and 7 rules, ratio of the radii R/a = 1, 2, 100.",
+    "u": "https://doi.org/10.20310/2686-9667-2024-29-146-218-228",
+    "n": 153
+  },
+  {
+    "y": "2024",
+    "t": "I. M. Fedotova, M. I. Medvedeva, A. S. Katsunova: Features of constructing invariant cubature formulas of high degree of accuracy for approximate integration over the surface of a torus. Mat. Struct. Model. 2024, No. 2 (70), 29–41 (CC BY). Degree 11 and 13 rules.",
+    "u": "https://doi.org/10.24147/2222-8772.2024.2.29-41",
+    "n": 154
+  },
+  {
     "n": 29,
     "y": "2025",
     "t": "V. Kaarnioja: Explicit solutions of Genz test integrals. Applied Mathematics Letters 163 (2025), 109444. DOI: 10.1016/j.aml.2024.109444.",
@@ -598,6 +610,12 @@
     "y": "2025",
     "t": "libMesh contributors: libMesh v1.8.4 (6 October 2025), published nodal quadrature definitions for prism, hexahedron and pyramid elements.",
     "u": "https://github.com/libMesh/libmesh/releases/tag/v1.8.4"
+  },
+  {
+    "y": "2025",
+    "t": "I. M. Fedotova, M. I. Medvedeva, A. S. Katsunova: An algorithm for constructing minimal cubature formulas of degree 2 for integrals over the surface of a torus in R^3. Mat. Struct. Model. 2025, No. 3 (75), 80–89 (CC BY).",
+    "u": "https://doi.org/10.24147/2222-8772.2025.3.80-89",
+    "n": 155
   },
   {
     "n": 30,
