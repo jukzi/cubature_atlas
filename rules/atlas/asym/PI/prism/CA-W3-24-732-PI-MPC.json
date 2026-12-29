@@ -746,5 +746,6 @@
   [0.11478919228933127, 0.8765847013568219, 0.9817844933265034, 0.0001322078278888224],
   [0.01123114018143545, 0.9825109113948344, 0.9966996268411923, 2.4030589572763045e-05]
  ],
- "copied_from": "rules/literature/3d/prism/asym/slobodkins_tausch_2023/CA-W3-24-732-PI-SLT.json"
+ "copied_from": "rules/literature/3d/prism/asym/slobodkins_tausch_2023/CA-W3-24-732-PI-SLT.json",
+ "interpolation": {"degree": 14, "condition": 103.24089528956895}
 }
