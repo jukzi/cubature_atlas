@@ -2551,7 +2551,7 @@
   [0.011566585726327199, 0.4942167071368364, 1.1686018810765194e-05],
   [0.4942167071368364, 0.4942167071368364, 1.1686018810765194e-05]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the triangle with fixed SBP-LGL edge nodes (facet degree >= 112) and 411 interior orbits solved by Levenberg-Marquardt; compact warm start: triangle angular lattice 1.00",
