@@ -156,7 +156,7 @@ for(const [dom,D] of Object.entries(DOM)){
   assert.strictEqual(nodes.filter(e=>e.tag==='polygon').length,
       ['triangle','square'].includes(dom)?1:0);
   assert.strictEqual(nodes.filter(e=>e.tag==='path').length,
-      D.dim===4?(D.edges.length||18):['sphere','ball'].includes(dom)?2:0);
+      D.dim===4?(D.edges.length||18):dom==='sphere'?3:dom==='ball'?5:0);  # outline plus a solid and a dashed arc per great circle
 }
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
