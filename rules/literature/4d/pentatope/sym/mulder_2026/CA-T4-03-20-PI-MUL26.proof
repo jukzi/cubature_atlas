@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-03-20-PI-MUL26",
+ "file": "rules/literature/4d/pentatope/sym/mulder_2026/CA-T4-03-20-PI-MUL26.json",
+ "domain": "pentatope",
+ "degree": 3,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d7104b7f22bccbee",
+ "stored": {
+  "res_bound": 1.6e-17,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.0003968253968253968,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 3.9754079657802425e-19,
+  "pos": true,
+  "neg": false,
+  "equations": 3,
+  "unknowns": 6,
+  "orbits": 3,
+  "dev": 3.9754079657801885e-19,
+  "box": 1.0757084545530332e-33,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.29,
+ "ok_stored": true,
+ "ok_exist": true
+}
