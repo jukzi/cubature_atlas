@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-01-2-PI-PS3",
+ "family": "polytopes_s3_2010",
+ "domain": "sphere3",
+ "dimension": 4,
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "Classical; Womersley (2018)",
+ "source": "R. S. Womersley, Efficient Spherical Designs with Good Geometric Properties, Contemporary Computational Mathematics (2018), pp.1243\u20131285, https://doi.org/10.1007/978-3-319-72456-0_57. Known regular set sdr001.00002, author S3 table https://web.maths.unsw.edu.au/~rsw/Sphere/EffSphDes/S3SD.html",
+ "method": "Antipodal pair; exact geometric construction, coordinates evaluated at 80 decimal digits and rounded once; weights 2\u03c0\u00b2/N.",
+ "status": "proposed",
+ "symmetry": "g96",
+ "nodes": [
+  [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   9.869604401089358
+  ],
+  [
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   9.869604401089358
+  ]
+ ]
+}

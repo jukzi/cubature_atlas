@@ -1,0 +1,73 @@
+{
+ "id": "CA-S3-03-8-PI-PS3",
+ "family": "polytopes_s3_2010",
+ "domain": "sphere3",
+ "dimension": 4,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "Mamone\u2013Pileio\u2013Levitt (2010)",
+ "source": "S. Mamone, G. Pileio, M. H. Levitt, Orientational Sampling Schemes Based on Four Dimensional Polytopes, Symmetry 2(3), 1423\u20131449 (2010), table 3 and sec. 4\u20135, https://doi.org/10.3390/sym2031423 (CC BY 3.0).",
+ "method": "16-cell (orthoplex): \u00b1 coordinate unit vectors; exact geometric construction, coordinates evaluated at 80 decimal digits and rounded once; weights 2\u03c0\u00b2/N.",
+ "status": "proposed",
+ "symmetry": "full",
+ "nodes": [
+  [
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   2.4674011002723395
+  ],
+  [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   2.4674011002723395
+  ],
+  [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   2.4674011002723395
+  ],
+  [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   2.4674011002723395
+  ],
+  [
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.4674011002723395
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.4674011002723395
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   2.4674011002723395
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   2.4674011002723395
+  ]
+ ]
+}
