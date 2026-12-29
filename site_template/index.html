@@ -733,12 +733,12 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 .qg-note{margin-top:14px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);font-size:14px;max-width:90ch}
 /* workspace Domains */
 .dmgroup{margin:22px 0 8px;font:600 15px var(--f-body);color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
-.dmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
-.dmcard{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.dmcard h3{margin:0;font-size:18px}
+.dmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.dmcard{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dmcard h3{margin:0;font-size:16px}
 .dmcard .ticon{width:18px;height:18px;margin-right:6px;vertical-align:-3px;opacity:.7;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
 .dmcard h3 .tdim{font-weight:400;font-size:.8em;color:var(--muted)}
-.dmcard svg.dmfig{width:100%;height:auto;max-height:340px;display:block}
+.dmcard svg.dmfig{width:100%;height:auto;max-height:200px;display:block}
 .dmcard .figbox.fs svg.dmfig{flex:1 1 0;min-height:0;max-height:none}
 .dmcard .dmrange{font:400 13px var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
 .dmcard p{margin:0}
@@ -1651,7 +1651,7 @@ rebuildColumns();
 function MX(dom){return DOM[dom||st.dom].maxn;}
 /* Figures B, D, E and F stop at degree 200 on the interval. */
 function EXMX(dom){dom=dom||st.dom;return dom==='interval'?Math.min(DOM[dom].maxn,200):DOM[dom].maxn;}
-var GROUPS=[['1D',['interval']],['2D',['triangle','square','sphere','disk']],['3D',['tetra','cube','pyramid','prism','ball','sphere3']],['4D',['tesseract','pentatope','hyperball']]];
+var GROUPS=[['1D',['interval']],['2D',['triangle','square','disk','sphere']],['3D',['tetra','cube','pyramid','prism','ball','sphere3']],['4D',['tesseract','pentatope','hyperball']]];
 var SERCOL={found:'--s-found',abz:'--s-abz',low:'--s-low',gauss:'--s-gauss',xg:'--s-xg',sym:'--s-sym',lit:'--s-sym',out:'--s-out',lob:'--s-abz',cc:'--s-xg',nc:'--s-low'};
 var SERSYM={found:'circle',abz:'tri',low:'tria',gauss:'cross',xg:'square',sym:'diamond',lit:'diamond',out:'hex',noise:'plus',lob:'tri',cc:'square',nc:'hex'};
 function symD(s,x,y,r){var q=r*1.25;
@@ -1793,8 +1793,8 @@ var DOM_ICON={
   cube:'<path d="M2.5 5.5h8v8h-8zM2.5 5.5l3-3h8v8l-3 3M10.5 5.5l3-3"/>',
   pyramid:'<path d="M8 2L2 11l4 3h6l2-4zM8 2l4 8M8 2L6 14M2 11l10-1"/>',
   prism:'<path d="M3 4.5l5-2.5 5 2.5-5 2.5zM3 4.5v7l5 2.5 5-2.5v-7M8 7v7"/>',
-  sphere:'<circle cx="8" cy="8" r="6"/><ellipse cx="8" cy="8" rx="6" ry="2.4"/>',
-  ball:'<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.2"/>',
+  sphere:'<circle cx="8" cy="8" r="6"/><path d="M2 8A6 2.4 0 0 0 14 8"/><path d="M2 8A6 2.4 0 0 1 14 8" stroke-dasharray="1.6 1.4"/>',
+  ball:'<circle cx="8" cy="8" r="6"/><path d="M2 8A6 2.4 0 0 0 14 8"/><path d="M2 8A6 2.4 0 0 1 14 8" stroke-dasharray="1.6 1.4"/><path d="M8 2A2.4 6 0 0 0 8 14"/><path d="M8 2A2.4 6 0 0 1 8 14" stroke-dasharray="1.6 1.4"/>',
   disk:'<circle cx="8" cy="8" r="6"/>',
   tesseract:'<path d="M1 1h14v14H1zM5 5h6v6H5zM1 1l4 4M15 1l-4 4M1 15l4-4M15 15l-4-4"/>',
   pentatope:'<path d="M8 1L1 7l3 8h8l3-8zM8 1L4 15M8 1L12 15M1 7h14M1 7l11 8M15 7L4 15"/>',
@@ -3988,9 +3988,16 @@ function domFigure(dom){
       var m11=1+.45*.45,m12=-.45*.3,m22=.3*.3+1,l11=Math.sqrt(m11),l21=m12/l11,l22=Math.sqrt(m22-l21*l21),od='';
       for(var oi=0;oi<=96;oi++){var oa=2*Math.PI*oi/96,ca=Math.cos(oa),sa=Math.sin(oa);od+=(oi?'L':'M')+(Oc[0]+sc*l11*ca)+' '+(Oc[1]+sc*(l21*ca+l22*sa));}
       mk('path',{d:od+'Z',fill:dom==='ball'?'var(--soft)':'none',stroke:'var(--ink)','stroke-width':1.8});
-      [function(a){return [Math.cos(a),Math.sin(a),0];}].forEach(function(f,fi){
-        var dd='';for(var si=0;si<=64;si++){var q=T(f(2*Math.PI*si/64));dd+=(si?'L':'M')+q[0]+' '+q[1];}
-        mk('path',{d:dd,fill:'none',stroke:'var(--ink)','stroke-width':1,opacity:.55});});
+      /* great circles: the half facing the viewer is solid, the hidden half dashed; viewing direction (-.45,1,-.3) is the kernel of P */
+      var circs=[function(a){return [Math.cos(a),Math.sin(a),0];}];
+      if(dom==='ball')circs.push(function(a){return [0,Math.cos(a),Math.sin(a)];});
+      circs.forEach(function(f){
+        var fr='',bk='',NP=96,pr=null,pd=0;
+        for(var si=0;si<=NP;si++){var v3=f(2*Math.PI*si/NP),q=T(v3),dp=-.45*v3[0]+v3[1]-.3*v3[2];
+          if(pr){var seg='M'+pr[0]+' '+pr[1]+'L'+q[0]+' '+q[1];if(dp+pd<0)fr+=seg;else bk+=seg;}
+          pr=q;pd=dp;}
+        mk('path',{d:bk,fill:'none',stroke:'var(--ink)','stroke-width':1.2,'stroke-dasharray':'5 4',opacity:.7});
+        mk('path',{d:fr,fill:'none',stroke:'var(--ink)','stroke-width':1.6});});
     }
     if(dom==='disk'){var oc=T([0,0]);mk('circle',{cx:oc[0],cy:oc[1],r:sc,fill:'var(--soft)',stroke:'var(--ink)','stroke-width':1.8});}
     else if(d===2)mk('polygon',{points:D.verts.map(function(v){return T(v).join(',');}).join(' '),fill:'var(--soft)',stroke:'none'});
