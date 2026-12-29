@@ -105,7 +105,7 @@ ATLAS_IDS["atlas/boundary_collocated"] = "boundary_collocated"  # interim migrat
 
 
 INTRINSIC_DIMENSION = {
-    "interval": "1d", "triangle": "2d", "square": "2d", "disk": "2d", "sphere": "2d",
+    "interval": "1d", "triangle": "2d", "square": "2d", "disk": "2d", "sphere": "2d", "torus": "2d",
     "tetra": "3d", "cube": "3d", "pyramid": "3d", "prism": "3d", "ball": "3d", "shell": "3d",
     "tesseract": "4d", "pentatope": "4d", "hyperball": "4d", "sphere3": "3d",
 }

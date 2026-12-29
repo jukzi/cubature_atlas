@@ -29,7 +29,7 @@ HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
 DPI = 150
-DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "shell", "prism", "disk", "tesseract", "pentatope", "sphere3", "hyperball")
+DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "tesseract", "pentatope", "sphere3", "hyperball")
 DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
     "interval": "Interval",
@@ -43,6 +43,7 @@ LABEL = {
     "shell": "Spherical shell",
     "prism": "Prism",
     "disk": "Disk",
+    "torus": "Torus",
     "tesseract": "Tesseract",
     "pentatope": "Pentatope",
     "sphere3": "Hypersphere",
@@ -60,12 +61,14 @@ DIM = {
     "shell": 3,
     "prism": 3,
     "disk": 2,
+    "torus": 3,
     "tesseract": 4,
     "pentatope": 4,
     "sphere3": 4,
     "hyperball": 4,
 }
 BOX = {"interval", "square", "cube", "tesseract"}
+TORUS_R = 2.0  # ring radius of the torus surface (tube radius 1), as in build_atlas.TORUS_R
 # Colors match tools/make_readme_figures.py for light and dark GitHub themes.
 THEMES = {
     "light": {
@@ -121,6 +124,10 @@ def angle_point(domain, p):
         # longitude / pi, latitude / (pi / 2) and the radius mapped from [1/2, 1] to [-1, 1]
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
         return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.asin(max(-1.0, min(1.0, float(p[2]) / r))) / HPI, 4.0 * r - 3.0]
+    if domain == "torus":
+        # angle around the axis / pi and angle around the tube / pi: the torus as the square [-1, 1]^2
+        rho = math.hypot(float(p[0]), float(p[1]))
+        return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.atan2(float(p[2]), rho - TORUS_R) / math.pi]
     if domain == "ball":
         # longitude / pi, latitude / (pi / 2) and 2 radius - 1: the ball as the cube [-1, 1]^3
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
@@ -186,6 +193,10 @@ def trig_weight(domain, p, aw):
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
         cphi = math.sqrt(max(1e-12, 1.0 - (float(p[2]) / max(r, 1e-14)) ** 2))
         return aw / max(1e-6, r * r * cphi)
+    if domain == "torus":
+        # area element (R + cos v) du dv of the square (u, v) / pi
+        rho = math.hypot(float(p[0]), float(p[1]))
+        return aw / max(1e-6, rho * math.pi * math.pi)
     if domain == "sphere":
         # area element cos(latitude) d lon d lat of the longitude / latitude rectangle
         cphi = math.sqrt(max(1e-12, 1.0 - float(p[2]) ** 2))
@@ -265,6 +276,8 @@ def in_domain(domain, p, tol=1e-12):
         return 0.5 - tol <= math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) <= 1.0 + tol
     if domain == "ball":
         return math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) <= 1.0 + tol
+    if domain == "torus":
+        return abs(math.sqrt((math.hypot(float(p[0]), float(p[1])) - TORUS_R) ** 2 + float(p[2]) ** 2) - 1.0) <= tol
     if domain == "sphere":
         return abs(math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) - 1.0) <= tol
     if domain == "disk":
@@ -321,7 +334,7 @@ def marker_sizes(domain, nodes, weights):
     rel = scaled / mean_w
     if domain == "interval":
         base = max(18.0, min(180.0, 900.0 / max(n, 1) ** 0.75))
-    elif DIM[domain] == 2 or domain == "sphere":
+    elif DIM[domain] == 2 or domain in ("sphere", "torus"):
         base = max(6.0, min(220.0, 2200.0 / max(n, 1) ** 0.82))
     else:
         base = max(4.5, min(160.0, 1600.0 / max(n, 1) ** 0.72))
@@ -395,7 +408,7 @@ def draw_rule(ax, rule, theme):
         pad = 0.08 * span
         ax.set_xlim(float(np.min(all_xy[:, 0])) - pad, float(np.max(all_xy[:, 0])) + pad)
         ax.set_ylim(float(np.min(all_xy[:, 1])) - pad, float(np.max(all_xy[:, 1])) + pad)
-    elif dom in ("square", "sphere", "disk"):
+    elif dom in ("square", "sphere", "disk", "torus"):
         ax.add_patch(Rectangle((-1.0, -1.0), 2.0, 2.0, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
         q = transformed
         centroid = np.array([0.0, 0.0])

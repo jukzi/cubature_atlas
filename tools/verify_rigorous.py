@@ -3852,6 +3852,12 @@ def check_rule(path):
         out["stored"], out["exist"] = shell_proof.check(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
+    if dom == "torus":
+        # rules on the torus surface have their own proof (tools/torus_proof.py)
+        import torus_proof
+        out["stored"], out["exist"] = torus_proof.check(n, Xq, Wq)
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     if dom == "disk":
         # the unit disk has its own proof (tools/verify_disk.py): exact integer evaluation of the Zernike functions
         import verify_disk

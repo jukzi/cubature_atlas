@@ -3,7 +3,7 @@ import itertools
 from itertools import product
 import numpy as np
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
 SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball", "shell", "tesseract", "hyperball", "sphere3"}
 
 def domain_maps(dom):
@@ -219,6 +219,9 @@ def symmetry_key(dom, h):
             return "none"
         k, refl = disk_group(h)
         return ("d%d" if refl else "c%d") % k if k > 1 else "mirror"
+    if dom == "torus":
+        # infinite group (rotations about the axis, vertical mirrors, the mirror z -> -z): finite subgroup g<order>
+        return "none" if n <= 1 else "g%d" % n
     full = len(domain_maps(dom))
     if n <= 1:
         return "none"
@@ -297,6 +300,34 @@ def disk_maps(x, w, sc):
     return maps
 
 
+def torus_maps(x, w, sc, R=2.0):
+    """Symmetry maps of a rule on the torus: rotations about the z axis, mirrors in vertical planes through the axis and the
+    sign change of z, in all combinations.  Candidates map the first node of largest weight and radius onto nodes of the same
+    weight, distance from the axis and |z|."""
+    z0 = sorted_rows(np.hstack([x, w[:, None] * sc]))
+    rho = np.hypot(x[:, 0], x[:, 1])
+    i0 = int(np.argmax(rho + 1e-9 * np.abs(x[:, 2])))
+    a0 = np.arctan2(x[i0, 1], x[i0, 0])
+    maps = []
+    for j in range(len(w)):
+        if abs(rho[j] - rho[i0]) > 1e-6 or abs(abs(x[j, 2]) - abs(x[i0, 2])) > 1e-6 or abs(w[j] - w[i0]) * sc > 1e-5:
+            continue
+        a1 = np.arctan2(x[j, 1], x[j, 0])
+        c, s = np.cos(a1 - a0), np.sin(a1 - a0)
+        rot = np.array([[c, -s], [s, c]])
+        t = a0 + a1
+        ref = np.array([[np.cos(t), np.sin(t)], [np.sin(t), -np.cos(t)]])
+        for g2 in (rot, ref):
+            for sz in (1.0, -1.0):
+                g = np.zeros((3, 3))
+                g[:2, :2] = g2
+                g[2, 2] = sz
+                z = sorted_rows(np.hstack([x @ g.T, w[:, None] * sc]))
+                if float(np.abs(z - z0).max()) < 1e-5 and not any(np.allclose(g, h, atol=1e-7) for h in maps):
+                    maps.append(g)
+    return maps or [np.eye(3)]
+
+
 def disk_group(h):
     """(number of rotations, has reflections) of a finite subgroup h of O(2)."""
     rots = [m for m in h if np.linalg.det(m) > 0]
@@ -312,6 +343,8 @@ def symmetry_maps(r):
     sc = 1e3 / max(float(np.abs(w).max()), 1e-300)
     if dom == "disk":
         return disk_maps(x, w, sc)
+    if dom == "torus":
+        return torus_maps(x, w, sc)
     z0 = sorted_rows(np.hstack([x, w[:, None] * sc]))
     h = []
     for g in domain_maps(dom):

@@ -59,11 +59,12 @@ REPO_URL = "https://github.com/jukzi/cubature_atlas"
 CONCEPT_DOI = "10.5281/zenodo.24037245"
 MIN_MAXN = 50
 
-DOMAINS = ["interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "shell", "prism", "disk", "tesseract", "pentatope", "hyperball", "sphere3"]
+DOMAINS = ["interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "tesseract", "pentatope", "hyperball", "sphere3"]
 SHELL_R = 0.5  # inner radius of the spherical shell (outer radius 1)
-SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "shell": "H3", "prism": "W3", "disk": "B2", "tesseract": "C4", "pentatope": "T4", "hyperball": "B4", "sphere3": "S3"}
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
-VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3, "shell": 4 * math.pi / 3 * (1 - SHELL_R**3), "prism": 1.0, "disk": math.pi, "tesseract": 16.0, "pentatope": 1.0 / 24.0, "hyperball": math.pi**2 / 2, "sphere3": 2 * math.pi**2}
+TORUS_R = 2.0  # ring radius R of the torus surface; the tube radius is a = 1 (ratio R / a = 2)
+SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "shell": "H3", "prism": "W3", "disk": "B2", "torus": "Q3", "tesseract": "C4", "pentatope": "T4", "hyperball": "B4", "sphere3": "S3"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
+VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3, "shell": 4 * math.pi / 3 * (1 - SHELL_R**3), "prism": 1.0, "disk": math.pi, "torus": 4 * math.pi ** 2 * TORUS_R, "tesseract": 16.0, "pentatope": 1.0 / 24.0, "hyperball": math.pi**2 / 2, "sphere3": 2 * math.pi**2}
 BOX = {"interval", "square", "cube", "tesseract"}
 ROLES = {"pi", "po", "literature", "own", "gauss"}
 QUALITIES = {"PI", "PO", "NI", "NO"}
@@ -71,7 +72,7 @@ QUALITIES = {"PI", "PO", "NI", "NO"}
 # Tolerances of the build check
 RES_TOL = 1e-11          # max |sum w x^a - int x^a| / volume over all monomials up to the degree
 INSIDE_TOL = 1e-12       # a node counts as inside if its distance to the domain is below this
-ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3|H3|W3|B2|C4|T4|B4|S3)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
+ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3|H3|Q3|W3|B2|C4|T4|B4|S3)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
 FAMILY_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
 errors = []
@@ -97,6 +98,33 @@ def rel(path):
 # ---------------------------------------------------------------- exact monomial integrals
 
 _mono_cache = {}
+
+
+def _dfact(k):
+    r = 1
+    while k > 1:
+        r *= k
+        k -= 2
+    return r
+
+
+def torus_moment(t):
+    """Surface integral of x^a y^b z^c over the torus (R + cos v) cos u, (R + cos v) sin u, sin v (tube radius 1, ring radius
+    TORUS_R): the surface element is (R + cos v) du dv; the integrals of cos^p sin^q over the circle are 2 pi (p-1)!! (q-1)!! / (p+q)!!
+    for even p, q and zero otherwise."""
+    from fractions import Fraction
+    a, b, c = (int(k) for k in t)
+    if a % 2 or b % 2 or c % 2:
+        return 0.0
+    Rq = Fraction(TORUS_R).limit_denominator(10 ** 6)
+    ang = Fraction(_dfact(a - 1) * _dfact(b - 1), _dfact(a + b))      # (1 / 2 pi) * integral over u
+    tot = Fraction(0)
+    n = a + b + 1
+    for j in range(n + 1):                                            # (R + cos v)^n = sum C(n, j) R^(n-j) cos^j v
+        if j % 2:
+            continue
+        tot += math.comb(n, j) * Rq ** (n - j) * Fraction(_dfact(j - 1) * _dfact(c - 1), _dfact(j + c))
+    return float(ang * tot) * 4 * math.pi ** 2
 
 
 def monomials(dom, n):
@@ -132,6 +160,8 @@ def monomials(dom, n):
             else:
                 k = sum(t)
                 v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((k + 3) / 2)) * (1 - SHELL_R**(k + 3)) / (k + 3)
+        elif dom == "torus":
+            v = torus_moment(t)
         elif dom == "sphere":
             # surface integral of x^a y^b z^c over the unit sphere
             if any(a % 2 for a in t):
@@ -203,6 +233,9 @@ def margin(dom, X):
     if dom == "shell":
         r = np.sqrt((X * X).sum(1))
         return float(min(1.0 - r.max(), r.min() - SHELL_R))
+    if dom == "torus":
+        # the nodes must lie on the torus: 0 for a point on it, negative by the largest distance from the tube circle otherwise
+        return -float(np.abs(np.sqrt((np.sqrt(X[:, 0] ** 2 + X[:, 1] ** 2) - TORUS_R) ** 2 + X[:, 2] ** 2) - 1.0).max())
     if dom == "prism":
         return float(min(np.c_[X[:, :2], 1 - X[:, :2].sum(1)].min(), (1 - np.abs(X[:, 2])).min()))
     if dom == "disk":
@@ -726,7 +759,7 @@ def theoretical_weight_deviation(dom, X, W):
     """Largest |w_i - W rho(x_i) / sum_j rho(x_j)| / max w of the rule (the same density as theoWeight on the page:
     prod sqrt(1 - x^2) on interval, square, cube and tesseract, sqrt(prod lambda) on triangle, tetrahedron and pentatope,
     sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid)."""
-    if dom in ("sphere", "ball", "shell", "sphere3", "hyperball"):
+    if dom in ("sphere", "ball", "shell", "torus", "sphere3", "hyperball"):
         # The atlas uses uniform density on both spherical domains.
         rho = np.ones(len(X))
     elif dom == "disk":

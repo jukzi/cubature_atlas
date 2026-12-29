@@ -25,7 +25,7 @@ from rule_paths import path_identity
 
 RULE = re.compile(
     r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/(?:sym|asym|interpolation)/[A-Za-z0-9_.-]+|literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(?:sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/"
-    r"(CA-(?:C1|T2|C2|T3|C3|P3|S2|B3|H3|W3|B2|C4|T4|B4|S3)-\d{2,}-\d+-(?:PI|PO|NI|NO)-[A-Za-z0-9]+(?:-[a-z])?)\.json$"
+    r"(CA-(?:C1|T2|C2|T3|C3|P3|S2|B3|H3|Q3|W3|B2|C4|T4|B4|S3)-\d{2,}-\d+-(?:PI|PO|NI|NO)-[A-Za-z0-9]+(?:-[a-z])?)\.json$"
 )
 
 
