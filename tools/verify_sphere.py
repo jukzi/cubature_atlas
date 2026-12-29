@@ -68,7 +68,8 @@ PI_FR = _pi_fractions()
 RES_TOL = 1e-11
 INSIDE_TOL = 1e-12
 MAX_REFINE = 6
-MAX_SYSTEM = 6e7        # legacy dense path; larger positive full systems use a RAM-budgeted blocked path
+MAX_SYSTEM = 1.1e8      # legacy dense path
+BLOCKED_SYSTEM = 6e7    # larger positive full systems use the RAM-budgeted blocked path
 
 
 # ---------------------------------------------------------------- interval helpers (tuples of arrays lo, hi)
@@ -466,7 +467,7 @@ def prove_sphere(n, X, W, force_trivial_group=False, debug=None, force_blocked=F
         return dict(proved=False, mode=mode, reason="%d equations but only %d unknowns" % (k_need, M))
     central = any(np.allclose(g, -np.eye(3)) for g in H)
     rows_all = sum(2 * l + 1 for l in range(0, n + 1, 2 if central else 1))
-    blocked = (force_blocked or rows_all * M > MAX_SYSTEM) and len(H)==1 and rows_all==k_need and np.all(W>0)
+    blocked = (force_blocked or rows_all * M > BLOCKED_SYSTEM) and len(H)==1 and rows_all==k_need and np.all(W>0)
     if blocked:
         from sphere_block_proof import memory_fits
         fits,need,free=memory_fits(rows_all,M,n,R)
@@ -730,6 +731,7 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
                 finish([y[1], derivs[0][1], derivs[1][1]], l, Fim)
     Jm = rows_mid if blocked else np.array(rows_mid)
     Jr = rows_rad if blocked else np.array(rows_rad)
+    del rows_mid, rows_rad
     lrow = np.array(rows_l)
     Flo = np.array(F_lo)
     Fhi = np.array(F_hi)
@@ -744,20 +746,29 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
         proof=certify(Jm,Jr,Flo,Fhi,lrow,reps,R,counts,tcol,Wr,X,W,vr,debug)
         return dict(mode="full-blocked",**out,**proof)
     # select k_need independent rows
-    Q, Rr, piv = qr(Jm.T, mode="economic", pivoting=True)
-    sel = np.sort(piv[:k_need])
-    J0 = Jm[sel]
-    Jr0 = Jr[sel]
+    if Jm.shape[0] == k_need and debug is None:
+        sel = np.arange(k_need)                 # square system: every row is used (saves the pivoted QR and the copies)
+        J0, Jr0 = Jm, Jr
+    else:
+        Q, Rr, piv = qr(Jm.T, mode="economic", pivoting=True)
+        del Q, Rr
+        sel = np.sort(piv[:k_need])
+        J0 = Jm[sel]
+        Jr0 = Jr[sel]
     F0 = (Flo[sel], Fhi[sel])
     ls = lrow[sel]
-    A = np.linalg.pinv(J0)
+    A = np.linalg.inv(J0) if J0.shape[0] == J0.shape[1] else np.linalg.pinv(J0)
     JA_m, JA_r = mm_iv(J0, Jr0, A)
+    del Jm, Jr, J0, Jr0
     Rinv = np.linalg.inv(JA_m)
-    I = np.eye(k_need)
     E_m, E_r = mm_iv(Rinv, np.zeros_like(Rinv), JA_m)
+    del JA_m
     E_r = up(E_r + np.abs(Rinv) @ JA_r * (1.0 + gamma(k_need + 2)))
-    Qm = I - E_m
-    Qabs = up(np.abs(Qm) + E_r + TINY)
+    del JA_r
+    np.negative(E_m, out=E_m)
+    E_m[np.diag_indices(k_need)] += 1.0         # I - E_m (the exact identity entries are added in floating point as before)
+    Qabs = up(np.abs(E_m) + E_r + TINY)
+    del E_m, E_r
     fm = 0.5 * F0[0] + 0.5 * F0[1]
     fr = up(np.maximum(F0[1] - fm, fm - F0[0]))
     RF = up(np.abs(Rinv) @ (np.abs(fm) + fr) * (1.0 + gamma(k_need + 2)) + TINY)
