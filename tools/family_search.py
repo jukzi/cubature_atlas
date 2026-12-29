@@ -671,11 +671,23 @@ class Search:
         """Isolate legacy file writers, including Polyquad's secondary results."""
         self.timed_out = False
         timeout = self.args.timeout
-        if self.quality in ("NI","NO","PO"):
+        if getattr(self, "quality", "PI") in ("NI","NO","PO"):
             timeout = min(timeout,getattr(self,"signed_deadline",float("inf"))-time.monotonic())
             if timeout <= 0:
                 self.timed_out = True
                 return
+        if script == "sbp_collocated.py":
+            self.facet_unavailable = False
+            remaining = min(timeout, getattr(self, "boundary_deadline", float("inf")) - time.monotonic())
+            if remaining <= 0:
+                self.timed_out = True
+                return
+            timeout = remaining
+            if "--compact-seconds" in args:
+                i = args.index("--compact-seconds") + 1
+                seconds = min(float(args[i]), max(.1, remaining - 5))
+                args = tuple(seconds if j == i else arg for j, arg in enumerate(args))
+                timeout = min(remaining, seconds + 5)
         if script == "neg_weight_search.py":
             remaining = min(timeout, getattr(self, "signed_deadline", float("inf")) - time.monotonic())
             if remaining <= 0:
@@ -715,11 +727,16 @@ class Search:
             if script == "neg_weight_search.py" and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
-            if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
+            if script == "sbp_collocated.py" and last_error.startswith((
+                    "RuntimeError: failed to construct degree-", "RuntimeError: --lattice-start needs a proven")):
+                self.facet_unavailable = True
+                print(last_error.removeprefix("RuntimeError: ") +
+                      "; changing the volume start cannot change the facet.", file=sys.stderr)
+            elif script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
                 print("Tetrahedral fit did not converge.", file=sys.stderr)
             elif script == "sbp_collocated.py" and last_error.startswith((
                     "RuntimeError: no square rule found", "RuntimeError: no triangle rule found",
-                    "RuntimeError: no cube rule found", "RuntimeError: failed to construct degree-")):
+                    "RuntimeError: no cube rule found")):
                 # A budgeted nonlinear fit may legitimately return no rule. Keep
                 # unexpected exceptions distinguishable from ordinary misses.
                 print(last_error.removeprefix("RuntimeError: ") + ".", file=sys.stderr)
@@ -1657,6 +1674,10 @@ class Search:
             self.formula()
         elif self.family in BOUNDARY:
             mode = "recursive" if self.family == BOUNDARY[1] else "base"
+            budget = getattr(self.args, "timeout", 180)
+            self.boundary_deadline = time.monotonic() + budget
+            self.facet_unavailable = False
+            self.timed_out = False
             self.boundary_cap = self.recursive_boundary_cap()
             if self.boundary_cap is not None:
                 print(f"A proven higher-degree collocated rule sets a point-saving cap of {self.boundary_cap} nodes.", flush=True)
@@ -1674,17 +1695,22 @@ class Search:
                 start = min(start, self.boundary_cap)
             common = (self.dom, "--degree", self.n, "--family", mode, "--seed", self.args.seed,
                       "--starts", self.args.tries, "--start-points", start, "--eliminate")
+            if self.dom == "cube" and mode == "base" and self.n >= 13:
+                # A compact proven square face can be much smaller than a tensor face.
+                common += ("--facet", "face")
             if self.dom == "tetra" and self.n >= 13:
                 # A higher proved rule is a warm-start source, not a result;
                 # the attempt must actually reduce below the proved cap.
                 if self.boundary_cap is not None:
                     self.run("sbp_collocated.py", *common, "--compact-start", "--save-start",
-                             "--compact-seconds", max(1,self.args.timeout-5))
-                    if self.best is not None or getattr(self,"timed_out",False):
+                             "--compact-seconds", max(.1,budget*.55-5))
+                    if self.best is not None or self.facet_unavailable or self.timed_out or time.monotonic() >= self.boundary_deadline:
                         return self.best
                 # The fixed face uses degree 2*ceil(n/2). Reuse it before
                 # fitting the interior on a tetrahedrally symmetric BCC grid.
                 for step in range(self.args.tries):
+                    if self.facet_unavailable or self.timed_out or time.monotonic() >= self.boundary_deadline:
+                        break
                     ratio = round(1.4 + 0.2*step, 2)
                     print(f"Trying tetrahedral lattice ratio {ratio}", flush=True)
                     cap = ("--max-points",self.boundary_cap) if self.boundary_cap is not None else ()
@@ -1692,10 +1718,10 @@ class Search:
                              "--weight-floor", 0.01, "--save-start", *cap)
                     if self.best:
                         break
-            elif mode == "recursive" and self.n >= 13 and self.dom in ("triangle", "square", "cube"):
+            elif self.n >= 13 and self.dom in ("triangle", "square", "cube"):
                 self.run("sbp_collocated.py", *common, "--compact-start", "--save-start",
-                         "--compact-seconds", max(1, self.args.timeout-5))
-                if self.best is None and not getattr(self, "timed_out", False):
+                         "--compact-seconds", max(.1, min(budget-5, budget*.8)))
+                if self.best is None and not (self.facet_unavailable or self.timed_out) and time.monotonic() < self.boundary_deadline:
                     self.run("sbp_collocated.py", *common)
             else:
                 self.run("sbp_collocated.py", *common)
@@ -1749,7 +1775,7 @@ def main(folder, argv=None):
     group.add_argument("--max-degree", type=positive, help="inclusive upper limit for the odd-degree sweep")
     parser.add_argument("--tries", type=positive, default=4, help="start and deletion search budget")
     parser.add_argument("--seed", type=int, default=None, help="explicit replay seed (sequence start in continuous mode); fresh defaults for continuous and signed searches")
-    parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver (shared across all attempts for one NI/NO/PO job)")
+    parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver (shared across all attempts for one NI/NO/PO or boundary job)")
     parser.add_argument("--max-dense-elements", type=positive, default=None,
                         help="optional additional principal matrix entry limit for full-symmetry tetra/cube fits; default derives from half of available RAM")
     parser.add_argument("--author", default="Cubature Atlas numerical search")

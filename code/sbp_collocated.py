@@ -2427,38 +2427,40 @@ def _solve_greedy_start(degree, fixed_orbits):
     return best
 
 
-def _repo_facet_rule(domain, degree, recursive):
-    """Use a smallest proven stored face of the exact required polynomial degree.
+def _repo_facet_rule(domain, degree, recursive, require_corners=False):
+    """Reuse the smallest proven face meeting at least the required degree.
 
-    A recursive face must have corners as well as positive edge quadrature.
-    Use the smallest eligible face across the recursive and base families,
-    preferring the recursive family on equal point count. Never depend on a proposed or stale proof.
-    The face weights are independent of the subsequently fitted volume weights.
+    Higher-degree rules integrate every required lower-degree polynomial. A
+    recursive facet additionally needs corners and the prescribed edge rule.
+    The latter is checked at the source's (at least as high) degree, never by
+    relabeling or dropping any source nodes.
     """
-    families = [("boundary_collocated_recursive", "SBR"), ("boundary_collocated", "SBP")] if recursive else [
-        ("boundary_collocated", "SBP")]
     files = []
-    for family, tag in families:
-        pattern = "CA-%s-%02d-*-PI-%s.json" % (DOMAIN_SYM[domain], degree, tag)
+    for family, tag in (("boundary_collocated_recursive", "SBR"), ("boundary_collocated", "SBP")):
+        pattern = "CA-%s-*-*-PI-%s.json" % (DOMAIN_SYM[domain], tag)
         from rule_paths import domain_directory
         folder = domain_directory(ROOT / "rules", family, domain)
         for path in folder.glob(pattern):
-            files.append((int(path.stem.split("-")[3]), tag != "SBR", path, family))
-    for _, _, path, family in sorted(files):
+            parts = path.stem.split("-")
+            source_degree, count = int(parts[2]), int(parts[3])
+            if source_degree >= degree:
+                files.append((count, source_degree, tag != "SBR", path, family))
+    for _, source_degree, _, path, family in sorted(files):
         if not is_proven_and_ready(path):
             continue
         rule = load_rule(path)
         if (rule.get("domain"), rule.get("degree"), rule.get("family"), rule.get("quality")) != (
-                domain, degree, family, "PI"):
+                domain, source_degree, family, "PI"):
             continue
         nodes = np.asarray(rule["nodes"], dtype=float)
         weights = np.asarray(rule["weights"], dtype=float)
-        if not boundary_check.is_boundary_collocated(domain, nodes, weights, degree, rule["symmetry"]):
+        if not boundary_check.is_boundary_collocated(domain, nodes, weights, source_degree, rule["symmetry"]):
             continue
-        if recursive and not boundary_check.has_corners(domain, nodes):
+        if (recursive or require_corners) and not boundary_check.has_corners(domain, nodes):
             continue
         source = path.relative_to(ROOT).as_posix()
-        print("Reusing proven %s face: %s" % (domain, source), flush=True)
+        print("Reusing proven %s face (degree %d >= %d): %s" % (
+            domain, source_degree, degree, source), flush=True)
         return nodes, source
     return None
 
@@ -2498,9 +2500,12 @@ def _tetra_lattice_reps(step, fixed_pts, drop=0.4):
             b = np.sort(p * p)[::-1]
             reps.setdefault(tuple(np.round(b, 8)), b)
     out = []
+    # The nearest fixed boundary point is the same exact Euclidean query,
+    # without allocating an orbit-by-boundary dense distance matrix each time.
+    tree = cKDTree(fixed_pts)
     for b in reps.values():
         img = np.sqrt(np.clip(_expand_simplex_orbit(b), 0, None))
-        if np.min(np.linalg.norm(img[:, None] - fixed_pts[None], axis=2)) > drop * nn:
+        if np.min(tree.query(img, k=1)[0]) > drop * nn:
             out.append(b)
     return out
 
@@ -2839,6 +2844,8 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
                     try:
                         face_rec = generate_rule("square", degree, facet="lgl", tensor=False, seed=seed, starts=starts,
                                                  max_extra=max(max_extra, 40))
+                    except RuntimeError as exc:
+                        raise RuntimeError("failed to construct degree-%d square face rule" % degree) from exc
                     finally:
                         TARGETED_START, ELIMINATE = saved
                 face_nodes = face_rec["nodes"]
@@ -2903,8 +2910,12 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
             face_bary = np.array([[1.0, 0.0, 0.0], [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]])
             fixed = build_tetra_boundary_orbits_from_face(face_bary)
         else:
-            stored = _repo_facet_rule("triangle", face_degree, facet == "recursive") if (
-                facet == "recursive" or GREEDY_RATIO or TETRA_LATTICE or COMPACT_START) else None
+            if facet == "recursive":
+                stored = _repo_facet_rule("triangle", face_degree, True)
+            elif facet in ("sbp-lgl", "lgl", "face") and (GREEDY_RATIO or TETRA_LATTICE or COMPACT_START):
+                stored = _repo_facet_rule("triangle", face_degree, False, require_corners=True)
+            else:
+                stored = None
             if stored is not None:
                 xy, face_source = stored
                 face_bary = np.column_stack([1.0 - xy.sum(axis=1), xy])
@@ -2914,7 +2925,7 @@ def generate_rule(domain, degree, facet="lgl", tensor=False, seed=0, starts=24, 
         def record(fit):
             method = (
                 "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed "
-                "degree-%d %s face nodes and %d interior orbits solved by Levenberg-Marquardt"
+                "degree-at-least-%d %s face nodes and %d interior orbits solved by Levenberg-Marquardt"
                 % (face_degree, facet.upper(), len(fit["free_kinds"]))
             )
             if face_source:
