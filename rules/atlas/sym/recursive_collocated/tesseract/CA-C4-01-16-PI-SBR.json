@@ -1,0 +1,32 @@
+{
+ "id": "CA-C4-01-16-PI-SBR",
+ "domain": "tesseract",
+ "family": "boundary_collocated_recursive",
+ "degree": 1,
+ "dimension": 4,
+ "points": 16,
+ "quality": "PI",
+ "origin": "found",
+ "symmetry": "full",
+ "status": "proposed",
+ "nodes": [
+  [-1.0, -1.0, -1.0, -1.0, 1.0],
+  [-1.0, -1.0, -1.0, 1.0, 1.0],
+  [-1.0, -1.0, 1.0, -1.0, 1.0],
+  [-1.0, -1.0, 1.0, 1.0, 1.0],
+  [-1.0, 1.0, -1.0, -1.0, 1.0],
+  [-1.0, 1.0, -1.0, 1.0, 1.0],
+  [-1.0, 1.0, 1.0, -1.0, 1.0],
+  [-1.0, 1.0, 1.0, 1.0, 1.0],
+  [1.0, -1.0, -1.0, -1.0, 1.0],
+  [1.0, -1.0, -1.0, 1.0, 1.0],
+  [1.0, -1.0, 1.0, -1.0, 1.0],
+  [1.0, -1.0, 1.0, 1.0, 1.0],
+  [1.0, 1.0, -1.0, -1.0, 1.0],
+  [1.0, 1.0, -1.0, 1.0, 1.0],
+  [1.0, 1.0, 1.0, -1.0, 1.0],
+  [1.0, 1.0, 1.0, 1.0, 1.0]
+ ],
+ "method": "Mixed-integer orbit selection with independent positive trace weights.",
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py tesseract --degree 1 --recursive --out results"}
+}

@@ -1,0 +1,24 @@
+{
+ "id": "CA-C4-01-8-PI-SBP",
+ "domain": "tesseract",
+ "family": "boundary_collocated",
+ "degree": 1,
+ "dimension": 4,
+ "points": 8,
+ "quality": "PI",
+ "origin": "found",
+ "symmetry": "full",
+ "status": "proposed",
+ "nodes": [
+  [0.0, 0.0, 0.0, -1.0, 2.0],
+  [0.0, 0.0, 0.0, 1.0, 2.0],
+  [0.0, 0.0, -1.0, 0.0, 2.0],
+  [0.0, 0.0, 1.0, 0.0, 2.0],
+  [0.0, -1.0, 0.0, 0.0, 2.0],
+  [0.0, 1.0, 0.0, 0.0, 2.0],
+  [-1.0, 0.0, 0.0, 0.0, 2.0],
+  [1.0, 0.0, 0.0, 0.0, 2.0]
+ ],
+ "method": "Mixed-integer orbit selection with independent positive trace weights.",
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py tesseract --degree 1 --out results"}
+}
