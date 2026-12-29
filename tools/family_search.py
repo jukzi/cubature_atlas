@@ -434,6 +434,24 @@ def count_order(start, lower, upper, tries):
                 yield count
 
 
+@lru_cache(maxsize=32)
+def numerical_prism_warm_ready(folder, path, mtime_ns, size_bytes):
+    """Recheck a locally proposed prism once per file revision.
+
+    The ordinary numerical/family checks govern use as a coordinate start.
+    The fingerprint invalidates the cache when another search changes a file.
+    """
+    try:
+        check = runpy.run_path(str(folder / "check.py"))["check"]
+        family_checks.check_file(folder, path, check)
+        if not atlas.best_symmetric_rule(load_rule(path)):
+            return False
+    except (OSError, ValueError, KeyError, ArithmeticError, IndexError, TypeError):
+        return False
+    stamp = path.stat()
+    return (stamp.st_mtime_ns, stamp.st_size) == (mtime_ns, size_bytes)
+
+
 class Search:
     def __init__(self, folder, domain, degree, options, scratch):
         if domain not in DOMAINS.get(logical_family(folder), ()):
@@ -782,7 +800,7 @@ class Search:
         """High-degree PI/full-symmetry searches use a compact D3h system.
 
         Above the ordinary dense-prism search budget, try degree elevation
-        from nearby proved full-symmetry rules in a compact orthogonal basis.
+        from nearby compatible full-symmetry rules in a compact orthogonal basis.
         Limit growth to 10% of the point estimate and never fall back to a
         much larger triangle x interval tensor construction.
         """
@@ -813,23 +831,49 @@ class Search:
                 continue
             candidates.append((rank, path))
         source = None
+        source_count = 0
+        source_kind = ""
         for _, path in sorted(candidates):
-            row = load_rule(path)
-            if row.get("domain") != "prism" or row.get("symmetry") != "full":
+            try:
+                row = load_rule(path)
+                if (row.get("id"), row.get("domain"), row.get("quality"),
+                        row.get("symmetry")) != (path.stem, "prism", "PI", "full"):
+                    continue
+                m = atlas.ID_RE.fullmatch(path.stem)
+                if (row.get("degree"), row.get("points")) != (int(m[2]), int(m[3])):
+                    continue
+                if is_proven_and_ready(path):
+                    source_kind = "proven"
+                elif row.get("status") == "proposed" and int(m[2]) < self.n:
+                    # A locally accepted earlier grade has not yet been
+                    # submitted to CI. It is a useful coordinate start, not
+                    # a proved incumbent or a source for an unchanged copy.
+                    family = path_identity("rules/" + path.relative_to(RULES).as_posix())[0]
+                    if family not in (PI, *SYMMETRIC) or row.get("family") != family:
+                        continue
+                    folder = family_directory(RULES, family)
+                    stamp = path.stat()
+                    if not numerical_prism_warm_ready(folder, path, stamp.st_mtime_ns, stamp.st_size):
+                        continue
+                    source_kind = "numerically checked, proof pending"
+                else:
+                    continue
+                source = path
+                source_count = row["points"] if row["degree"] < self.n else 0
+                break
+            except (OSError, ValueError, KeyError, TypeError, ArithmeticError):
                 continue
-            if row.get("quality") != "PI" or not is_proven_and_ready(path):
-                continue
-            source = path
-            break
         if source is None:
-            print("No compact proved full-symmetric prism warm start; skipping dense/tensor fallback.",
+            print("No compact compatible full-symmetric prism warm start; skipping dense/tensor fallback.",
                   file=sys.stderr)
             return True
-        print(f"Compact D3h prism warm source {source.stem}; target {min(self.start,cap)}, cap {cap}.",
+        # A lower-degree start cannot be enlarged to a count below itself.
+        target = min(cap, max(self.start, source_count))
+        print(f"Compact D3h prism warm source {source.stem} ({source_kind}); target {target}, cap {cap}.",
               flush=True)
         incumbent = self.best
         self.run("prism_compact_extend.py", "--from-rule", source, "--family", self.family,
-                 "--degree", self.n, "--target", min(self.start,cap), "--max-target", cap,
+                 "--degree", self.n, "--target", target, "--max-target", cap,
                  "--tries", self.args.tries, "--seed", self.args.seed,
                  "--seconds", max(1, self.args.timeout*0.85))
         if self.n >= 29 and self.best is not None and self.best != incumbent:

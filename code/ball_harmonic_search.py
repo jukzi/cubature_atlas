@@ -385,6 +385,42 @@ def higher_warm_sources(n, folders, exclude=()):
     return valid
 
 
+def extend_warm_layout(orbits, equations, seed):
+    """Split orbit masses to supply the missing independent variables.
+
+    Preserve the old lower-degree geometry and use small generic-orbit
+    perturbations as new degrees of freedom rather than repeating an
+    underdetermined fit. The smallest viable layout is preferred when
+    memory is tight; this is only an initial guess.
+    """
+    unknowns, _ = layout_budget(orbits, equations)
+    if unknowns >= equations:
+        return orbits
+    # Leave a little more freedom than the dimension count whenever RAM
+    # permits it; four parameters per generic octahedral orbit.
+    needed = max(1, math.ceil((equations - unknowns) / 4))
+    slack = math.ceil((1.03 * equations - unknowns) / 4)
+    for extra in dict.fromkeys((max(needed, slack), needed)):
+        elements = dense_elements(equations, unknowns + 4*extra, len(orbits) + extra)
+        if elements <= memory_limit():
+            break
+    else:
+        return None
+    rng = np.random.default_rng(seed)
+    trial = [bs.Orbit(o.kind, o.params.copy(), o.weight) for o in orbits]
+    # The donor orbit remains intact. A nearby generic orbit obtains part
+    # of its mass, with a reproducible perturbation that breaks degeneracy.
+    for _ in range(extra):
+        i = max(range(len(trial)), key=lambda j: mass(trial[j]))
+        donor = trial[i]
+        p = np.sort(np.abs(donor._abc(donor.params)) + rng.uniform(.002, .025, 3))
+        p *= min(1., .995 / np.linalg.norm(p))
+        new_mass = .3 * mass(donor)
+        donor.weight *= .7
+        trial.append(bs.Orbit("abc", p, new_mass / bs.TYPES["abc"][2]))
+    return trial
+
+
 def reduction_moves(orbits, equations, strategy):
     """Prioritize large savings or low-mass deletions, with DOF pruning.
 
@@ -513,34 +549,6 @@ def main(argv=None):
         folders=[args.from_rule.parent if args.from_rule else None,
                  (args.sphere_family or family_directory(ROOT/"rules",args.family))/"ball"]
         warm_candidates+=higher_warm_sources(args.degree,folders,[args.from_rule])
-    if args.starter in ('auto','mixed-shell'):
-        folder=args.sphere_family or family_directory(ROOT/'rules','minimal_fully_symmetric')
-        for j in range(2):
-            result=mixed_shell(args.degree,folder,j)
-            if result:
-                candidates.append(result)
-    if args.starter in ('auto','product'):
-        try:
-            candidates.append(product_start(args.degree))
-        except (ValueError,ImportError,FileNotFoundError):
-            pass
-    if args.starter == 'auto' or args.starter.startswith('lambert-'):
-        target = args.start_points or max(7, round((args.degree+1)*(args.degree+2)*(args.degree+3)/24*1.12))
-        kinds = ('fcc','bcc','sc') if args.starter == 'auto' else (args.starter.split('-')[1],)
-        for kind in kinds:
-            for factor in (1.,1.12,1.3):
-                try:
-                    candidates.append(lambert_grid(args.degree,kind,round(target*factor)))
-                except ValueError:
-                    pass
-    if args.starter in ('auto','targeted'):
-        for ratio in (1.3,1.55,1.8):
-            ob=bs.targeted_start(args.degree,ratio,args.seed%97,'mixed')
-            for i,o in enumerate(ob):
-                r=np.linalg.norm(o._abc(o.params))
-                if r>=1:
-                    ob[i]=bs.Orbit(o.kind,o.params*.95/r,o.weight)
-            candidates.append((ob,f'Targeted Halton orbit start ratio {ratio}, offset {args.seed%97}'))
     method=''
     command=['python','code/ball_harmonic_search.py','--degree',str(args.degree),'--family',args.family,'--starter',args.starter,'--seed',str(args.seed),'--tries',str(args.tries),'--seconds',str(args.seconds),'--out','DIR']
     if args.sphere_family:
@@ -598,8 +606,24 @@ def main(argv=None):
     for ob,why,path,r in warm_candidates:
         if time.monotonic()>=end:
             break
-        if len(pack(ob))<system.K:
-            print(f"Skipping {why}: {len(pack(ob))} parameters < {system.K} invariant equations",flush=True)
+        unknowns, elements = layout_budget(ob, system.K)
+        if unknowns < system.K:
+            if r["degree"] >= args.degree:
+                # A higher-grade source may be exact with fewer variables.
+                # Any reduction must independently satisfy the DOF guard.
+                continue
+            extended = extend_warm_layout(ob, system.K, args.seed)
+            if extended is None:
+                print(f"Skipping {why}: {unknowns} parameters < {system.K} equations; "
+                      "even the augmented layout exceeds available RAM", flush=True)
+                continue
+            print(f"Extending {why}: {unknowns} → {layout_budget(extended, system.K)[0]} "
+                  f"parameters, {count(ob)} → {count(extended)} points.", flush=True)
+            ob = extended
+            why += "; split orbit masses for higher-degree continuation"
+        elif elements > memory_limit():
+            print(f"Skipping {why}: {elements:,} dense workspace elements > {memory_limit():,} limit",
+                  flush=True)
             continue
         data=validated(args.degree,ob) if r["degree"]>=args.degree else None
         if data is not None:
@@ -612,11 +636,50 @@ def main(argv=None):
             break
         if attempt(ob,why,max(5,args.seconds*.6),path,r):
             break
-    if best is None:
+    if best is None and time.monotonic() < end:
+        # Construct independent grids only after a useful warm attempt;
+        # at high degrees their setup can otherwise eat the entire timeout.
+        if args.starter in ('auto','mixed-shell'):
+            folder=args.sphere_family or family_directory(ROOT/'rules','minimal_fully_symmetric')
+            for j in range(2):
+                result=mixed_shell(args.degree,folder,j)
+                if result:
+                    candidates.append(result)
+        if args.starter in ('auto','product'):
+            try:
+                candidates.append(product_start(args.degree))
+            except (ValueError,ImportError,FileNotFoundError):
+                pass
+        if args.starter == 'auto' or args.starter.startswith('lambert-'):
+            target = args.start_points or max(7, round((args.degree+1)*(args.degree+2)*(args.degree+3)/24*1.12))
+            kinds = ('fcc','bcc','sc') if args.starter == 'auto' else (args.starter.split('-')[1],)
+            for kind in kinds:
+                for factor in (1.,1.12,1.3):
+                    try:
+                        candidates.append(lambert_grid(args.degree,kind,round(target*factor)))
+                    except ValueError:
+                        pass
+        if args.starter in ('auto','targeted'):
+            for ratio in (1.3,1.55,1.8):
+                ob=bs.targeted_start(args.degree,ratio,args.seed%97,'mixed')
+                for i,o in enumerate(ob):
+                    r=np.linalg.norm(o._abc(o.params))
+                    if r>=1:
+                        ob[i]=bs.Orbit(o.kind,o.params*.95/r,o.weight)
+                candidates.append((ob,f'Targeted Halton orbit start ratio {ratio}, offset {args.seed%97}'))
+        feasible = []
+        for ob, why in candidates:
+            unknowns, elements = layout_budget(ob, system.K)
+            if unknowns >= system.K and elements <= memory_limit():
+                feasible.append((ob, why))
+            else:
+                print(f"Skipping {why}: {unknowns} parameters, {elements:,} workspace elements",
+                      flush=True)
         if args.start_points:
-            candidates=sorted(candidates,key=lambda c:abs(count(c[0])-args.start_points))
-        for ob,why in candidates[:args.tries]:
-            if attempt(ob,why,max(5,args.seconds*.6)):
+            feasible.sort(key=lambda c: abs(count(c[0])-args.start_points))
+        # Invalid layouts do not consume the actual fit-attempt allowance.
+        for ob, why in feasible[:args.tries]:
+            if attempt(ob, why, max(5, args.seconds*.6)):
                 break
     # Point-saving moves first; when they stall, remove small orbit masses
     # first. The overall deadline and restart budget still bound the work.
