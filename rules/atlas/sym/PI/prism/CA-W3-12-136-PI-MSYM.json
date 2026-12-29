@@ -150,5 +150,6 @@
   [0.3186769086970216, 0.5641016399337317, 0.9443120180277191, 0.004663778699523011]
  ],
  "symmetry": "full",
- "copied_from": "rules/literature/3d/jaskowiec_sukumar_2021/prism/CA-W3-12-136-PI-JS21.json"
+ "copied_from": "rules/literature/3d/jaskowiec_sukumar_2021/prism/CA-W3-12-136-PI-JS21.json",
+ "interpolation": {"degree": 7, "condition": 57.508788158821666}
 }
