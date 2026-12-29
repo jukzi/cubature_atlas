@@ -7,7 +7,7 @@
  "points": 12,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "A. H. Stroud",
  "source": "Approximate Integration Formulas of Degree 3 for Simplexes, Math. Comp. 18 (1964), 590\u2013597, DOI 10.1090/S0025-5718-1964-0169378-7, \u00a73 Eq. 17 and Table 1 first variant.",
