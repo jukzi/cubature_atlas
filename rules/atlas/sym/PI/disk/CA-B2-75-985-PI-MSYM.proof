@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-75-985-PI-MSYM",
+ "file": "rules/atlas/sym/PI/disk/CA-B2-75-985-PI-MSYM.json",
+ "domain": "disk",
+ "degree": 75,
+ "points": 985,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "41242e308fa373ab",
+ "stored": {
+  "res_bound": 2.4682305704923974e-12,
+  "res_ok": true,
+  "margin_exact": 0.00042857569610099677,
+  "minw_exact": 0.00018023914247163164,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.679492094997352e-18,
+  "mode": "d2",
+  "equations": 741,
+  "unknowns": 751,
+  "dist": 3.848327056175807e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 5.66,
+ "ok_stored": true,
+ "ok_exist": true
+}
