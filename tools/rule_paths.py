@@ -77,8 +77,6 @@ LITERATURE_HOMES = {
     "stroud_1971": "3d",
     "stroud_lether_1971": "2d",
     "takaki_2022": "2d",
-    "cools_kim_2000": "2d",
-    "cools_kim_po_2000": "2d",
     "taylor_2008": "2d",
     "vandergalien_2026": "3d",
     "vanzandt_2019": "2d",
