@@ -1,0 +1,32 @@
+{
+ "id": "CA-T3-02-15-PI-WHS-a",
+ "family": "worku_hicken_zingg_sbp_2024",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 2,
+ "points": 15,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "taken from the literature (printed numbers read from the data table, weights scaled to the domain volume), moment equations re-checked by the build",
+ "author": "Worku–Hicken–Zingg",
+ "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24, doi:10.1007/s10915-024-02656-5, arXiv:2311.15576; tetrahedron rules with boundary nodes and positive weights; data: github.com/OptimalDesignLab/SummationByParts.jl (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (weights divided by 2^d); the build re-checks the moment equations. Data file: github.com/OptimalDesignLab/SummationByParts.jl (commit ed2a9bc), file pb_quadrature_data/tet/expanded/tet_q<degree>_n<N>_ext.dat. Retrieved 2026-12-29.",
+ "status": "proven",
+ "symmetry": "full",
+ "nodes": [
+  [0.0, 0.0, 0.0, 0.0060601681012504415],
+  [1.0, 0.0, 0.0, 0.0060601681012504415],
+  [0.0, 1.0, 0.0, 0.0060601681012504415],
+  [0.0, 0.0, 1.0, 0.0060601681012504415],
+  [0.5, 0.0, 0.0, 1.4954579686675011e-05],
+  [0.5, 0.5, 0.0, 1.4954579686675011e-05],
+  [0.0, 0.5, 0.0, 1.4954579686675011e-05],
+  [0.0, 0.0, 0.5, 1.4954579686675011e-05],
+  [0.5, 0.0, 0.5, 1.4954579686675011e-05],
+  [0.0, 0.5, 0.5, 1.4954579686675011e-05],
+  [0.33333333333333337, 0.33333333333333337, 0.0, 0.020391191480155963],
+  [0.33333333333333337, 0.0, 0.33333333333333337, 0.020391191480155963],
+  [0.33333333333333337, 0.33333333333333337, 0.33333333333333337, 0.020391191480155963],
+  [0.0, 0.33333333333333337, 0.33333333333333337, 0.020391191480155963],
+  [0.25, 0.25, 0.25, 0.060771500862921005]
+ ]
+}

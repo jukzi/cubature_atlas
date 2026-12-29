@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-26-169-PI-WHS-b",
+ "file": "rules/literature/2d/triangle/sym/worku_hicken_zingg_sbp_2024/CA-T2-26-169-PI-WHS-b.json",
+ "domain": "triangle",
+ "degree": 26,
+ "points": 169,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "ea2445c695269810",
+ "stored": {
+  "res_bound": 7.079108761673205e-15,
+  "res_ok": true,
+  "margin_exact": -4e-17,
+  "minw_exact": 2.2673095475424988e-05,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1872152325654286e-16,
+  "kratio": 0.6666666667442429,
+  "mode": "sym6",
+  "equations": 106,
+  "unknowns": 120,
+  "dist": 1.1179232446199061e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.85,
+ "ok_stored": true,
+ "ok_exist": true
+}

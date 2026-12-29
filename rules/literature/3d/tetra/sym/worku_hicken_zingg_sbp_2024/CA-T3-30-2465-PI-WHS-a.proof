@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-30-2465-PI-WHS-a",
+ "file": "rules/literature/3d/tetra/sym/worku_hicken_zingg_sbp_2024/CA-T3-30-2465-PI-WHS-a.json",
+ "domain": "tetra",
+ "degree": 30,
+ "points": 2465,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "a2a81d8d62c7ce55",
+ "stored": {
+  "res_bound": 1.568569253698268e-14,
+  "res_ok": true,
+  "margin_exact": -1.1e-16,
+  "minw_exact": 4.9568271762499914e-08,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1204338699160545e-16,
+  "kratio": 0.6666666701934084,
+  "mode": "sym24",
+  "equations": 462,
+  "unknowns": 645,
+  "dist": 1.926565957384102e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 15.41,
+ "ok_stored": true,
+ "ok_exist": true
+}
