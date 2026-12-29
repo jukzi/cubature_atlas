@@ -7,7 +7,7 @@
  "points": 22,
  "quality": "PO",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g48",
  "author": "Hammer–Stroud / A. H. Stroud",
  "source": "A. H. Stroud, Some fifth degree integration formulas for symmetric regions II, Numer. Math. 9 (1967), 460–468, DOI10.1007/BF02162160; Stroud 1971 S4:5-1; checked against public mathematical transcription at https://github.com/zfergus/legacy-quadpy/tree/main/src/quadpy/sn (GPL-3.0 source; numerical/analytic facts reproduced independently).",
