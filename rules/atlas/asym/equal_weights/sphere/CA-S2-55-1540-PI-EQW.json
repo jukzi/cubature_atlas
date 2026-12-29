@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "154 generic 10-node orbits under cyclic C5 rotations and antipodal inversion; exact uniform masses, analytical reduced harmonic moments, one rotational gauge fixed, independent all-moment check.",
  "reproduce": {"script": "code/sphere_equal_cyclic_search.py", "seed": 42, "command": "python code/sphere_equal_cyclic_search.py --degree 55 --cyclic-order 5 --orbits 154 --seed 42 --seconds 900 --max-starts 9 --out DIR"},
