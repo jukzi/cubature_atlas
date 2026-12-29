@@ -24,6 +24,7 @@ from scipy.linalg import qr
 from scipy.spatial import cKDTree
 
 from prism_proof import _flint, triangle_basis, legendre_z, row_scale, krawczyk_row_sums
+from prism_basis_enclosure import centered_triangle_basis, centered_legendre_z
 from search_memory import workspace_budget_bytes
 
 TOL = Fraction(1, 10**10)
@@ -84,7 +85,7 @@ def float_row_sums(inverse, blocks):
     return sums
 
 
-def triangle_orbit_factors(n, pairs, lam, orbit, one, by_q, need):
+def triangle_orbit_factors(n, pairs, lam, orbit, one, by_q, need, *, box=False):
     """Sum the triangle factor over exact barycentric permutations first.
 
     The height factor is common to every permutation. Differentiating this
@@ -95,7 +96,8 @@ def triangle_orbit_factors(n, pairs, lam, orbit, one, by_q, need):
     vals = [zero]*len(pairs)
     gradients = {j: [zero]*len(pairs) for j in need if j < orbit.n_bary}
     for p in orbit.points:
-        Q, R = triangle_basis(n, lam[p[1]], lam[p[2]], one, zero)
+        basis = centered_triangle_basis if box else triangle_basis
+        Q, R = basis(n, lam[p[1]], lam[p[2]], one, zero)
         chains = {j: (by_q(orbit.derivative(p[1],j)), by_q(orbit.derivative(p[2],j)))
                   for j in gradients}
         for a,(i,j) in enumerate(pairs):
@@ -279,8 +281,8 @@ def prove(n, Xq, Wq, *, variable_weights=False):
             copies=2 if o.active_z else 1
             weight_here=op[-1] if variable_weights else w
             mult=weight_here*copies
-            vals,gradients=triangle_orbit_factors(n,pairs,lam,o,one,by_q,need)
-            L=legendre_z(n,z,one,arb(0))
+            vals,gradients=triangle_orbit_factors(n,pairs,lam,o,one,by_q,need,box=selected is not None)
+            L=(centered_legendre_z if selected is not None else legendre_z)(n,z,one,arb(0))
             for k,(a,h,sc) in enumerate(rows):
                 v=vals[a]*L[h][0]*sc
                 if residual is not None:
