@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-07-330-NI-KV09",
+ "file": "rules/literature/4d/pentatope/interpolation/kozak_vitrih_2009/CA-T4-07-330-NI-KV09.json",
+ "domain": "pentatope",
+ "degree": 7,
+ "points": 330,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "f72dc1a8dbfc2adf",
+ "stored": {
+  "res_bound": 9.520000000000001e-17,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": -0.0007067638187429854,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 7.959624521243767e-17,
+  "pos": false,
+  "neg": true,
+  "equations": 13,
+  "unknowns": 38,
+  "orbits": 13,
+  "dev": 7.959624521243767e-17,
+  "box": 6.8713283068697276e-43,
+  "quality_proved": "NI"
+ },
+ "seconds": 0.14,
+ "ok_stored": true,
+ "ok_exist": true
+}
