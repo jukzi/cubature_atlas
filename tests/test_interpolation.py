@@ -1,5 +1,6 @@
 """Numerical reconstruction metrics for every canonical domain."""
 import contextlib
+import hashlib
 import io
 import itertools
 import json
@@ -63,6 +64,24 @@ def reference_rule(domain,n):
         return np.vstack([np.c_[x*(1-z),np.full(len(x),z)] for z in t]),np.concatenate([w*a for a in v])
     if domain in SURFACE:
         return sphere_rule(d,n)
+    if domain == 'shell':
+        x,w=sphere_rule(3,n)
+        t,v=roots_legendre(n)
+        r=(3+t)/4
+        return np.vstack([x*a for a in r]),np.concatenate([w*b*a*a/4 for a,b in zip(r,v)])
+    if domain == 'cylinder':
+        x,w=reference_rule('disk',n)
+        t,v=roots_legendre(n)
+        return np.vstack([np.c_[x,np.full(len(x),z)] for z in t]),np.concatenate([w*a for a in v])
+    if domain == 'cone':
+        x,w=reference_rule('disk',n)
+        t,v=jac01(n,0,2)
+        return np.vstack([np.c_[x*z,np.full(len(x),z)] for z in t]),np.concatenate([w*a for a in v])
+    if domain == 'torus':
+        u,v=np.meshgrid(np.arange(4*n)*2*np.pi/(4*n),np.arange(4*n)*2*np.pi/(4*n))
+        rho=2+np.cos(v)
+        x=np.c_[(rho*np.cos(u)).ravel(),(rho*np.sin(u)).ravel(),np.sin(v).ravel()]
+        return x,rho.ravel()*(2*np.pi/(4*n))**2
     x,w=sphere_rule(d,n)
     t,v=jac01(n,0,d/2-1)
     return np.vstack([x*np.sqrt(z) for z in t]),np.concatenate([w*a/2 for a in v])
@@ -75,7 +94,16 @@ class InterpolationTest(unittest.TestCase):
                 x,w=reference_rule(domain,6)
                 A=evaluation_matrix(domain,4,x)
                 self.assertEqual(A.shape,(len(w),space_dimension(domain,4)))
-                np.testing.assert_allclose(A.T@(w[:,None]*A),np.eye(A.shape[1]),atol=2e-13,rtol=0)
+                np.testing.assert_allclose(A.T@(w[:,None]*A),np.eye(A.shape[1]),atol=3e-12 if domain in ('shell','torus','cone','cylinder') else 2e-13,rtol=0)
+
+    def test_new_domain_dimensions_and_rank(self):
+        self.assertEqual(space_dimension('torus',4),34)
+        self.assertEqual(space_dimension('torus',5),52)
+        for domain in ('shell','torus','cylinder','cone'):
+            x,w=reference_rule(domain,2)
+            metrics=interpolation_metrics(domain,x[:4],10**8)
+            self.assertTrue(metrics['degree']>=0)
+            self.assertTrue(metrics['condition']>=1)
 
     def test_gauss(self):
         for n in (1,2,8,50):
@@ -147,6 +175,34 @@ class InterpolationTest(unittest.TestCase):
         self.assertEqual(data,json.loads(original))
         self.assertEqual(replace_interpolation(modified,metrics),modified)
         self.assertEqual(json.loads(replace_interpolation(modified,{'degree':1,'condition':2.}))['interpolation']['degree'],1)
+
+    def test_known_measurement_requires_exact_node_and_proof_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            path=root/'rules'/'CA-I1-1-1-PI-X.json'
+            path.parent.mkdir()
+            raw='{"id":"CA-I1-1-1-PI-X","domain":"interval","quality":"PI","degree":1,"points":1,"dimension":1,"nodes":[[0.0,2.000]]}\n'
+            path.write_text(raw)
+            proof={'id':'CA-I1-1-1-PI-X','sha':content_sha(raw),'ok_stored':True,'ok_exist':True}
+            sidecar=path.with_suffix('.proof')
+            sidecar.write_text(json.dumps(proof))
+            manifest=root/'known.json'
+            entry={'id':proof['id'],'core_sha':proof['sha'],
+                   'node_sha256':hashlib.sha256(np.array([[0.]],dtype='<f8').tobytes()).hexdigest(),
+                   'interpolation':{'degree':0,'condition':1.}}
+            manifest.write_text(json.dumps({'rules/'+path.name:entry}))
+            args=['--root',str(root),'--known-metrics',str(manifest),'--known-only']
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(args),0)
+            self.assertEqual(json.loads(path.read_text())['interpolation'],entry['interpolation'])
+            self.assertEqual(content_sha(path.read_text()),proof['sha'])
+            self.assertEqual(json.loads(sidecar.read_text()),proof)
+            path.write_text(raw)
+            entry['node_sha256']='bad'
+            manifest.write_text(json.dumps({'rules/'+path.name:entry}))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(args),1)
+            self.assertEqual(path.read_text(),raw)
 
     def test_cli_is_atomic_and_resumable(self):
         with tempfile.TemporaryDirectory() as temp:

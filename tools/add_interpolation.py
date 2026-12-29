@@ -30,6 +30,7 @@ large asymmetrical 3D rules may require considerably more RAM.
 """
 import argparse
 import hashlib
+from functools import lru_cache
 import itertools
 import json
 import math
@@ -47,11 +48,13 @@ from rule_io import content_sha, points_of
 DIM = {'interval': 1, 'triangle': 2, 'square': 2, 'disk': 2,
        'tetra': 3, 'cube': 3, 'pyramid': 3, 'prism': 3, 'sphere': 3,
        'ball': 3, 'pentatope': 4, 'tesseract': 4, 'hyperball': 4,
-       'hypersphere': 4, 'sphere3': 4}
+       'hypersphere': 4, 'sphere3': 4, 'shell': 3, 'torus': 3,
+       'cylinder': 3, 'cone': 3}
 BOX = {'interval', 'square', 'cube', 'tesseract'}
 SIMPLEX = {'triangle', 'tetra', 'pentatope'}
 SURFACE = {'sphere', 'sphere3', 'hypersphere'}
 RADIAL = {'disk', 'ball', 'hyperball'} | SURFACE
+GENERAL = {'shell', 'torus', 'cylinder', 'cone'}
 
 
 class Unavailable(Exception):
@@ -63,6 +66,9 @@ def space_dimension(domain, degree):
     count = math.comb(degree + d, d)
     if domain in SURFACE and degree >= 2:
         count -= math.comb(degree + d - 2, d)
+    if domain == 'torus' and degree >= 4:
+        # The ring torus is the degree-four algebraic surface; eliminate z^4.
+        count -= math.comb(degree - 1, 3)
     return count
 
 
@@ -251,7 +257,91 @@ def radial_basis(domain, degree, x, columns=None):
     return B
 
 
+def general_reference_rule(domain, degree):
+    """Positive product quadratures exact on products up to degree 2*degree.
+
+    They give a discrete realization of the continuous L2 product, without
+    forming a squared-condition monomial Gram matrix.
+    """
+    m = degree+1
+    t, w = special.roots_legendre(m)
+    phi = 2*np.pi*np.arange(2*m)/(2*m)
+    if domain == 'torus':
+        u,v = np.meshgrid(phi,phi)
+        rho = 2+np.cos(v)
+        x = np.c_[(rho*np.cos(u)).ravel(),(rho*np.sin(u)).ravel(),np.sin(v).ravel()]
+        return x, rho.ravel()*(2*np.pi/(2*m))**2
+    if domain == 'shell':
+        # Gauss-Legendre in radius needs one additional node for the r^2 Jacobian.
+        rt,rw = special.roots_legendre(m+1)
+        rr = (3+rt)/4
+        angular = np.array([[np.sqrt(1-z*z)*np.cos(a),
+                             np.sqrt(1-z*z)*np.sin(a),z] for z in t for a in phi])
+        aw = np.repeat(w,2*m)*2*np.pi/(2*m)
+        return (np.vstack([r*angular for r in rr]),
+                np.concatenate([aw*a*r*r/4 for r,a in zip(rr,rw)]))
+    # Cylinder/cone: circular cross-section and z-dependent radius.
+    radii = np.sqrt((t+1)/2)
+    disk = np.array([[r*np.cos(a),r*np.sin(a)] for r in radii for a in phi])
+    dw = np.repeat(w,2*m)*np.pi/(4*m)
+    if domain == 'cylinder':
+        return (np.vstack([np.c_[disk,np.full(len(disk),z)] for z in t]),
+                np.concatenate([dw*a for a in w]))
+    z,v = special.roots_jacobi(m,0,2)
+    z = (z+1)/2
+    return (np.vstack([np.c_[disk*a,np.full(len(disk),a)] for a in z]),
+            np.concatenate([dw*a/8 for a in v]))
+
+
+def general_monomials(domain, degree, x):
+    idx = [a for a in indices(degree,3) if domain != 'torus' or a[2] < 4]
+    B = np.empty((len(x),len(idx)),order='F')
+    for j,a in enumerate(idx):
+        B[:,j] = np.prod(x**a,axis=1)
+    return B
+
+
+@lru_cache(maxsize=2)
+def general_basis_factor(domain, degree):
+    m = degree+1
+    M = space_dimension(domain,degree)
+    N = 4*m*m if domain == 'torus' else 2*m*m*(m+1 if domain == 'shell' else m)
+    needed = 8*(3*N*M+4*M*M)
+    available = memory_budget()
+    if available is not None and needed > available:
+        raise Unavailable('orthogonal reference quadrature exceeds available workspace')
+    x,w = general_reference_rule(domain,degree)
+    B = general_monomials(domain,degree,x)
+    B *= np.sqrt(w[:,None])
+    scale = np.linalg.norm(B,axis=0)
+    if not np.all(np.isfinite(scale)) or np.any(scale <= 0):
+        raise Unavailable('invalid reference polynomial scale')
+    B /= scale
+    R, = linalg.qr(B,mode='r',overwrite_a=True,check_finite=False)
+    R = np.asfortranarray(R[:M])
+    sv = linalg.svdvals(R,check_finite=False)
+    if sv[-1] <= 1e4*np.finfo(float).eps*sv[0]:
+        raise Unavailable('reference basis too ill-conditioned for float64 orthonormalization')
+    return scale,R
+
+
+def general_basis(domain, degree, x):
+    """L2-orthonormal basis for shell, torus, cylinder and cone.
+
+    Use a weighted QR of an exact reference product rule, rather than a
+    monomial Gram matrix (which squares the condition number).
+    """
+    scale,R = general_basis_factor(domain,degree)
+    B = general_monomials(domain,degree,x)
+    B /= scale
+    return np.asfortranarray(linalg.solve_triangular(R.T,B.T,lower=True,check_finite=False).T)
+
+
 def evaluation_matrix(domain, degree, x, columns=None, swapped=False):
+    if domain in GENERAL:
+        if columns is not None:
+            raise ValueError('general basis does not use symmetry blocks')
+        return general_basis(domain, degree, x)
     if domain in BOX:
         return box_basis(domain, degree, x, columns)
     if domain in RADIAL:
@@ -583,10 +673,18 @@ def main(argv=None):
     parser.add_argument('--max-work',type=float,help='optional N*M^2 work limit; skipped rules retry later')
     parser.add_argument('--report',type=Path,help='append per-rule results and unavailable reasons to JSONL')
     parser.add_argument('--retry-report',type=Path,help='only retry unavailable/invalid files from a previous JSONL report')
+    parser.add_argument('--known-metrics', type=Path, help='reuse measured metrics only for matching proof core and exact node hash')
+    parser.add_argument('--known-only', action='store_true', help='apply matching known metrics without new computations')
+    parser.add_argument('--seconds', type=float, help='soft time budget, checked between rules')
     args = parser.parse_args(argv)
     if (args.limit is not None and args.limit < 1 or args.memory_mib is not None and args.memory_mib <= 0
-            or args.max_work is not None and args.max_work <= 0):
+            or args.max_work is not None and args.max_work <= 0
+            or args.seconds is not None and args.seconds <= 0):
         parser.error('limits must be positive')
+    if args.known_only and not args.known_metrics:
+        parser.error('--known-only requires --known-metrics')
+    known = json.loads(args.known_metrics.read_text(encoding='utf-8')) if args.known_metrics else {}
+    deadline = time.monotonic() + args.seconds if args.seconds else math.inf
     if args.retry_report and args.files:
         parser.error('use either explicit files or --retry-report')
     if args.report and args.report.suffix != '.jsonl':
@@ -623,6 +721,9 @@ def main(argv=None):
 
     try:
         for path in files:
+            if time.monotonic() >= deadline:
+                print('Time budget reached; rerun to resume.', flush=True)
+                break
             info = {}
             try:
                 if path.is_symlink() or not path.is_file() or not path.name.startswith('CA-'):
@@ -641,19 +742,36 @@ def main(argv=None):
                     continue
                 if args.limit is not None and attempted >= args.limit:
                     break
+                rel = path.resolve().relative_to(args.root.resolve()).as_posix() if path.resolve().is_relative_to(args.root.resolve()) else str(path)
+                cached = known.get(rel)
+                if args.known_only and not cached:
+                    continue
                 attempted += 1
                 data, x = proved_rule(path, raw)
+                measured = cached.get('interpolation') if cached else None
+                if (cached and cached.get('id') == data['id'] and cached.get('core_sha') == content_sha(raw)
+                        and cached.get('node_sha256') == hashlib.sha256(np.ascontiguousarray(x,dtype='<f8')).hexdigest()
+                        and valid_metrics(measured) and measured['degree'] <= dimension_cap(data['domain'],len(x))):
+                    metrics = measured
+                else:
+                    metrics = None
+                    if args.known_only:
+                        record(path,'unavailable',reason='known measurement does not match current proven nodes',**info)
+                        skipped += 1
+                        continue
                 budget = memory_budget()
                 if args.memory_mib is not None:
                     manual = int(args.memory_mib*1024**2)
                     budget = manual if budget is None else min(budget,manual)
-                if budget is None:
+                if budget is None and metrics is None:
                     raise Unavailable('available RAM unknown; specify --memory-mib')
-                info['budget_mib'] = round(budget/1024**2,1)
+                if budget is not None:
+                    info['budget_mib'] = round(budget/1024**2,1)
                 info['dimension_cap'] = dimension_cap(data['domain'],len(x))
                 key = (data['domain'], x.shape,hashlib.sha256(np.ascontiguousarray(x)).digest())
                 t = time.monotonic()
-                metrics = cache.get(key)
+                if metrics is None:
+                    metrics = cache.get(key)
                 if metrics is None:
                     metrics = interpolation_metrics(data['domain'],x,budget,args.max_work)
                     cache[key] = metrics

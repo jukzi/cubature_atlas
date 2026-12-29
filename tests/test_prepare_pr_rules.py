@@ -80,6 +80,47 @@ class PreparePrRulesTests(unittest.TestCase):
             with self.subTest(path=invalid), self.assertRaises(ValueError):
                 ppr.canonical_rule_path(invalid)
 
+    def test_metadata_only_proof_reuse_preserves_every_other_field_and_sidecar(self):
+        raw = '{"id":"CA-C1-01-1-PI-MPC","domain":"interval","degree":1,"quality":"PI","status":"proven","dimension":1,"points":1,"nodes":[[0.000,2.0]]}\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"CA-C1-01-1-PI-MPC.json"
+            proof = json.dumps({"sha":content_sha(raw),"ok_stored":True,"ok_exist":True,
+                                "exist":{"quality_proved":"PI"}})
+            path.with_suffix(".proof").write_text(proof)
+            def base_file(_base,name):
+                return proof if name.endswith(".proof") else raw
+            new = raw.rstrip()[:-1]+',"interpolation":{"degree":0,"condition":1.0}}\n'
+            path.write_text(new)
+            with patch.object(ppr,"base_file",side_effect=base_file):
+                self.assertTrue(ppr.unchanged_proven_copy(str(path),new,"rules/test/interval/"+path.name,"HEAD"))
+                for wrong in (new.replace("0.000","0.0"),new.replace('"proven"','"proposed"'),new.replace("2.0","1.99")):
+                    path.write_text(wrong)
+                    self.assertFalse(ppr.unchanged_proven_copy(str(path),wrong,"rules/test/interval/"+path.name,"HEAD"))
+                path.write_text(new)
+                path.with_suffix(".proof").write_text(proof+"\n")
+                self.assertFalse(ppr.unchanged_proven_copy(str(path),new,"rules/test/interval/"+path.name,"HEAD"))
+
+    def test_metadata_only_main_retains_trusted_proof_without_reverification(self):
+        raw = '{"id":"CA-C1-01-1-PI-MPC","domain":"interval","degree":1,"quality":"PI","status":"proven","dimension":1,"points":1,"nodes":[[0.000,2.0]]}\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"CA-C1-01-1-PI-MPC.json"
+            proof = json.dumps({"sha":content_sha(raw),"ok_stored":True,"ok_exist":True,
+                                "exist":{"quality_proved":"PI"}})
+            path.with_suffix(".proof").write_text(proof)
+            path.write_text(raw.rstrip()[:-1]+',"interpolation":{"degree":0,"condition":1.0}}\n')
+            report=Path(tmp)/"report.json"
+            with patch.object(ppr,"ROOT",tmp), \
+                 patch.object(ppr,"changed_rule_files",return_value=[str(path)]), \
+                 patch.object(ppr,"validate_copied_rule",return_value=False), \
+                 patch.object(ppr,"base_file",side_effect=lambda _base,name:proof if name.endswith(".proof") else raw), \
+                 patch.object(ppr,"run_step",return_value=0) as runner, \
+                 patch.object(sys,"argv",["prepare_pr_rules.py","--base","HEAD","--report",str(report)]):
+                self.assertEqual(ppr.main(),0)
+                self.assertEqual(runner.call_count,1)
+                self.assertIn("build_atlas.py",runner.call_args.args[0][1])
+            self.assertEqual(path.with_suffix(".proof").read_text(),proof)
+            self.assertEqual(json.loads(report.read_text())["reused_metadata_only"],[path.name])
+
     def test_should_minimize_rules(self):
         self.assertTrue(ppr.should_minimize("pi", "triangle", "PI"))
         self.assertTrue(ppr.should_minimize("po", "square", "PO"))

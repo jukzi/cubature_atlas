@@ -9,12 +9,13 @@ Flow for rule files added or modified against --base:
   2. For each changed rule that does not already have a matching valid .proof file (with status "proven" and matching symmetry):
      - Minimise the L2 norm of its weights (tools/minimize_l2.py --write), unless it is a validated exact copy, a literature or Gauss rule, an interval rule, or has negative weights.
      - Keep the pre-minimisation file if minimisation would change the rule's quality (e.g. pulling a PO rule inside the domain).
-  3. Prove all changed rules with interval arithmetic (tools/verify_rigorous.py --strict); write/update .proof files for rules that needed preparation.
+  3. Prove changed rules with interval arithmetic (tools/verify_rigorous.py --strict); retain only byte-identical strict proofs from the trusted base for pure interpolation metadata updates.
   Published literature files stay read-only; CI may add proof and status/symmetry metadata for new literature rules, never change their numbers.
   4. Set symmetry and status "proven" on prepared rules (preserving exact decimal tokens so the proof checksum is unchanged) and run the full changed-rule check.
-  5. Optionally write the working-tree rule/proof files modified or created during this run to --changed-list so CI can commit them on top of the pull request.
+  5. Measure affordable interpolation metrics on the final proved nodes (the independent backfill handles larger cases), then optionally write the changed rule/proof paths to --changed-list.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -532,8 +533,15 @@ def main():
             Path(args.changed_list).write_text("", encoding="utf8")
         return 0
 
-    needs_prep = [f for f in files if not is_proven_and_ready(f)]
-    print("Changed rule files: %d (%d need preparation)" % (len(files), len(needs_prep)), flush=True)
+    # A pure interpolation metadata update keeps the exact previously proved
+    # rule, status, every non-interpolation field and the identical sidecar.
+    # The trusted main blob, not a proof supplied by the PR, is the evidence.
+    metadata_only = [f for f in files if unchanged_proven_copy(
+        f, Path(f).read_text(encoding="utf8"), os.path.relpath(f, ROOT).replace(os.sep, "/"), args.base)]
+    proof_files = [f for f in files if f not in metadata_only]
+    needs_prep = [f for f in proof_files if not is_proven_and_ready(f)]
+    print("Changed rule files: %d (%d need preparation; %d retain exact trusted proofs)" %
+          (len(files), len(needs_prep), len(metadata_only)), flush=True)
 
     # Step 1: fast numerical check on all changed rule files before any heavy work.
     print("Step 1/4: Fast numerical check...", flush=True)
@@ -546,6 +554,14 @@ def main():
         return rc
 
     editable = [path for path in needs_prep if family_role(path) not in READ_ONLY_ROLES]
+    def node_signature(raw):
+        nodes = unpack_rule(json.loads(raw))["nodes"]
+        return hashlib.sha256(json.dumps(nodes, separators=(",", ":")).encode("utf8")).digest()
+    before_metrics = {}
+    for path in editable:
+        raw = Path(path).read_text(encoding="utf8")
+        if json.loads(raw).get("interpolation") is not None:
+            before_metrics[path] = node_signature(raw)
     new_literature = [path for path in needs_prep if is_new_literature(path, args.base)]
 
     # Step 2: minimise newly proposed / modified rules that are not yet proven.
@@ -582,10 +598,10 @@ def main():
         verify_cmd.extend(["--summary", args.summary])
     # The Gauss product theorem is also applicable to a validated exact copy.
     # Prove the target's actual stored numbers anew, never reuse the source sidecar.
-    gauss_files = [f for f in files if family_id(f) == "gauss_legendre"]
-    gauss_copies = [f for f in files if f in copies and f not in gauss_files and
+    gauss_files = [f for f in proof_files if family_id(f) == "gauss_legendre"]
+    gauss_copies = [f for f in proof_files if f in copies and f not in gauss_files and
                     path_identity(json.loads(Path(f).read_text(encoding="utf8"))["copied_from"])[0] == "gauss_legendre"]
-    general_files = [f for f in files if f not in gauss_files and f not in gauss_copies]
+    general_files = [f for f in proof_files if f not in gauss_files and f not in gauss_copies]
     if gauss_files:
         rc = run_step([sys.executable, os.path.join(TOOLS, "verify_gauss_rules.py"), "--strict", "--jobs", str(args.jobs)] + gauss_files)
         if rc != 0:
@@ -626,6 +642,18 @@ def main():
             return 1
     if report_tmp:
         report_tmp.cleanup()
+    if metadata_only:
+        print("Reused %d unchanged successful proofs from the comparison revision." % len(metadata_only), flush=True)
+        if args.report:
+            report = Path(args.report)
+            result = json.loads(report.read_text(encoding="utf8")) if report.is_file() else {"tool": "tools/prepare_pr_rules.py", "rules": []}
+            result["rules"].extend(json.loads(Path(f).with_suffix(".proof").read_text(encoding="utf8")) for f in metadata_only)
+            result["reused_metadata_only"] = [os.path.relpath(f, ROOT) for f in metadata_only]
+            report.parent.mkdir(parents=True, exist_ok=True)
+            report.write_text(json.dumps(result, indent=1) + "\n", encoding="utf8")
+        if args.summary:
+            with open(args.summary, "a", encoding="utf8") as summary:
+                summary.write("\nRetained %d byte-identical strict proofs from the comparison revision (interpolation-only metadata).\n" % len(metadata_only))
 
     # Step 4: finalise metadata (symmetry and status 'proven') and run the full changed-rule check.
     if needs_prep:
@@ -641,8 +669,29 @@ def main():
     else:
         print("Step 4/4: All changed rules already finalised.", flush=True)
 
+    # Derive numerical reconstruction metrics from the final proved numbers.
+    # Keep the ordinary rule CI fast; the separate backfill handles costly cases.
+    from add_interpolation import valid_metrics, replace_interpolation
+    for path, before_nodes in before_metrics.items():
+        raw = Path(path).read_text(encoding="utf8")
+        if node_signature(raw) != before_nodes:
+            # The minimizer can move nodes. Never retain a condition measured
+            # on a different node set, even if computing the new one is costly.
+            updated = replace_interpolation(raw, None)
+            if content_sha(updated) != content_sha(raw):
+                raise ValueError('interpolation edit changed proved rule core')
+            Path(path).write_text(updated, encoding="utf8")
+    metric_targets = [f for f in proof_files if has_matching_proof(f) and not
+                      valid_metrics(json.loads(Path(f).read_text(encoding="utf8")).get("interpolation"))]
+    if metric_targets:
+        cmd = [sys.executable, os.path.join(TOOLS, "add_interpolation.py"),
+               "--max-work", "2e9", "--seconds", "75"] + metric_targets
+        try:
+            subprocess.run(cmd, cwd=ROOT, timeout=100, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            print("Interpolation calculation deferred to the independent backfill.", flush=True)
     if args.changed_list:
-        updates = working_tree_rule_updates(new_literature)
+        updates = working_tree_rule_updates(new_literature + metric_targets)
         Path(args.changed_list).write_text("\n".join(updates) + ("\n" if updates else ""), encoding="utf8")
         print("Updated/created files for commit: %d" % len(updates), flush=True)
     return 0
