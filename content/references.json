@@ -24,6 +24,18 @@
     "u": "https://doi.org/10.1090/S0025-5718-1964-0169378-7"
   },
   {
+    "n": 78,
+    "y": "1967",
+    "t": "A. H. Stroud: Some fifth degree integration formulas for symmetric regions II. Numerische Mathematik 9 (1967), 460–468.",
+    "u": "https://doi.org/10.1007/BF02162160"
+  },
+  {
+    "n": 79,
+    "y": "1967",
+    "t": "A. H. Stroud: Some seventh degree integration formulas for symmetric regions. SIAM J. Numer. Anal. (1967).",
+    "u": "https://doi.org/10.1137/0704004"
+  },
+  {
     "n": 34,
     "y": "1968",
     "t": "T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968), 847–856.",
@@ -52,6 +64,12 @@
     "t": "R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Mathematics of Computation 25(116) (1971), 803–813. Square rules of degree 7 and 9 with fewer than m^2 points.",
     "u": "https://doi.org/10.1090/S0025-5718-1971-0300440-5",
     "n": 61
+  },
+  {
+    "n": 80,
+    "y": "1971",
+    "t": "F. Stenger: Tabulation of Certain Fully Symmetric Numerical Integration Formulas of Degree 7, 9 and 11. Math. Comput. 25 (1971), 935, supplement S58–S125 (review).",
+    "u": "https://doi.org/10.1090/S0025-5718-71-99709-2"
   },
   {
     "y": "1975",
@@ -174,6 +192,12 @@
     "u": "https://doi.org/10.1016/S0885-064X(03)00011-6"
   },
   {
+    "n": 77,
+    "y": "2003",
+    "t": "N. J. A. Sloane, R. H. Hardin, P. Cara: Spherical Designs in Four Dimensions. IEEE Information Theory Workshop (2003).",
+    "u": "https://doi.org/10.1109/ITW.2003.1216742"
+  },
+  {
     "n": 15,
     "y": "2005",
     "t": "A. Hinrichs, E. Novak: Cubature formulas for symmetric measures in higher dimensions with few points. arXiv:math/0509101 (2005). Section 2 gives Möller's bound for centrally symmetric weights in explicit form.",
@@ -208,6 +232,12 @@
     "y": "2010",
     "t": "H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Computers & Mathematics with Applications 59(2) (2010), 663–676.",
     "u": "https://doi.org/10.1016/j.camwa.2009.10.027"
+  },
+  {
+    "n": 76,
+    "y": "2010",
+    "t": "S. Mamone, G. Pileio, M. H. Levitt: Orientational Sampling Schemes Based on Four Dimensional Polytopes. Symmetry 2 (2010), 1423–1449.",
+    "u": "https://doi.org/10.3390/sym2031423"
   },
   {
     "n": 19,

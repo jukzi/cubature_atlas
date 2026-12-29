@@ -10,8 +10,8 @@ from atlas_kernels import compiled, legendre as legendre_tables
 from itertools import product
 from scipy.optimize import least_squares
 
-DIM = {"interval": 1, "square": 2, "cube": 3, "triangle": 2, "tetra": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4}
-VOL = {"interval": 2.0, "square": 4.0, "cube": 8.0, "triangle": 0.5, "tetra": 1 / 6, "pyramid": 4 / 3, "sphere": 4 * np.pi, "ball": 4 * np.pi / 3, "prism": 1.0, "disk": np.pi, "tesseract": 16.0, "pentatope": 1 / 24}
+DIM = {"interval": 1, "square": 2, "cube": 3, "triangle": 2, "tetra": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
+VOL = {"interval": 2.0, "square": 4.0, "cube": 8.0, "triangle": 0.5, "tetra": 1 / 6, "pyramid": 4 / 3, "sphere": 4 * np.pi, "ball": 4 * np.pi / 3, "prism": 1.0, "disk": np.pi, "tesseract": 16.0, "pentatope": 1 / 24, "hyperball": np.pi**2 / 2, "sphere3": 2 * np.pi**2}
 BOX = ("interval", "square", "cube", "tesseract")
 
 
@@ -69,6 +69,8 @@ _box_products_fast = compiled(_box_products)
 
 def raw(name, n, X):
     """Orthogonal polynomials (Legendre products, Dubiner basis), matrix (points x basis). X may be complex."""
+    if name in ("hyperball", "sphere3"):
+        raise NotImplementedError("native orthogonal basis for 4D radial domains is not yet available")
     idx, T = cached_indices(name, n)
     if (_NUMBA_PRODUCT is not None and name in ("triangle", "prism", "pyramid")
             and X.ndim == 2 and X.shape[1] == DIM[name] and X.dtype in (np.float64, np.complex128)
@@ -283,6 +285,22 @@ def reference_rule(name, m):
         wt = np.prod(np.array(list(product(w, repeat=d))), axis=1)
         return pts, wt
     u, wu = (g + 1) / 2, w / 2
+    if name in ("sphere3", "hyperball"):
+        # Hopf coordinates: t uniform on [0,1], two independent uniform
+        # angles. The S^3 area element is 1/2 dt dtheta dphi. The t-rule
+        # is exact on the surviving even powers; odd powers cancel angularly.
+        theta = 2*np.pi*np.arange(2*m)/ (2*m)
+        t, a, b = np.meshgrid(u, theta, theta, indexing="ij")
+        X = np.stack([np.sqrt(t)*np.cos(a), np.sqrt(t)*np.sin(a),
+                      np.sqrt(1-t)*np.cos(b), np.sqrt(1-t)*np.sin(b)],axis=-1).reshape(-1,4)
+        W = np.repeat(wu,(2*m)**2)/(2*m)**2
+        if name == "sphere3":
+            return X, W*VOL[name]
+        # With s=r^2, normalized B^4 radial measure is 2s ds.
+        from scipy.special import roots_jacobi
+        z, wz = roots_jacobi(m,0,1)
+        radii = np.sqrt((z+1)/2)
+        return (radii[:,None,None]*X[None,:,:]).reshape(-1,4), (wz[:,None]*W[None,:]).ravel()*VOL[name]/2
     if name == "triangle":
         P = np.array(list(product(u, u))); W = np.array(list(product(wu, wu)))
         return np.c_[P[:, 0] * (1 - P[:, 1]), P[:, 1]], W[:, 0] * W[:, 1] * (1 - P[:, 1])
@@ -377,6 +395,8 @@ def jacobian(B, X, W, sym=False):
 
 
 def duffy(name, Q):
+    if name in ("hyperball", "sphere3"):
+        raise NotImplementedError("use a dedicated constrained radial solver")
     if name in BOX:
         return Q
     if name == "triangle":
@@ -409,6 +429,10 @@ def search(name, n, N, tries=50, seed=0, tol=1e-26):
 
 def margin(name, X):
     """Distance of the points to the domain boundary (negative = outside)."""
+    if name in ("hyperball", "ball", "disk"):
+        return 1 - np.linalg.norm(X, axis=1).max()
+    if name in ("sphere3", "sphere"):
+        return -np.abs(np.linalg.norm(X, axis=1)-1).max()
     if name in BOX:
         return (1 - np.abs(X)).min()
     if name == "pyramid":

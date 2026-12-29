@@ -23,13 +23,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
-from matplotlib.patches import Rectangle
+from matplotlib.patches import Rectangle, Circle
 
 HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
 DPI = 150
-DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism", "disk", "tesseract", "pentatope")
+DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism", "disk", "tesseract", "pentatope", "sphere3", "hyperball")
 DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
     "interval": "Interval",
@@ -44,6 +44,8 @@ LABEL = {
     "disk": "Disk",
     "tesseract": "Tesseract",
     "pentatope": "Pentatope",
+    "sphere3": "3-Sphere",
+    "hyperball": "Hyperball",
 }
 DIM = {
     "interval": 1,
@@ -58,6 +60,8 @@ DIM = {
     "disk": 2,
     "tesseract": 4,
     "pentatope": 4,
+    "sphere3": 4,
+    "hyperball": 4,
 }
 BOX = {"interval", "square", "cube", "tesseract"}
 # Colors match tools/make_readme_figures.py for light and dark GitHub themes.
@@ -321,6 +325,8 @@ def marker_sizes(domain, nodes, weights):
 def angles_4d(dom, nodes):
     """Angle coordinates of the 4D nodes: arcsin(x) / (pi / 2) on the tesseract, arcsin(sqrt(lambda)) / (pi / 2) with the four
     barycentric coordinates x_1 .. x_4 on the pentatope; four columns in [-1, 1] resp. [0, 1]."""
+    if dom in ("hyperball", "sphere3"):
+        return nodes
     if dom == "tesseract":
         return np.arcsin(np.clip(nodes, -1.0, 1.0)) / HPI
     return np.arcsin(np.sqrt(np.clip(nodes, 0.0, 1.0))) / HPI
@@ -331,18 +337,22 @@ def draw_rule_4d(fig, rule, theme):
     dom = rule["domain"]
     weights = np.asarray(rule["weights"], dtype=float)
     a = angles_4d(dom, np.asarray(rule["nodes"], dtype=float).reshape(len(weights), 4))
-    lo = -1.0 if dom == "tesseract" else 0.0
+    round4 = dom in ("sphere3", "hyperball")
+    lo = -1.0 if dom == "tesseract" or round4 else 0.0
     sizes = 2.0 + 60.0 * np.abs(weights) / max(float(np.abs(weights).max()), 1e-300)
     for k, (i, j) in enumerate(((0, 1), (2, 3))):
         ax = fig.add_subplot(1, 2, k + 1)
         ax.set_facecolor(theme["bg"])
-        ax.add_patch(Rectangle((lo, lo), 1.0 - lo, 1.0 - lo, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
+        if round4:
+            ax.add_patch(Circle((0, 0), 1, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
+        else:
+            ax.add_patch(Rectangle((lo, lo), 1.0 - lo, 1.0 - lo, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
         color = np.where(weights < 0.0, theme["neg"], theme["atlas"])
         ax.scatter(a[:, i], a[:, j], s=sizes, c=color, linewidths=0.0, zorder=2)
         ax.set_aspect("equal")
         ax.set_xlim(lo - 0.08, 1.08)
         ax.set_ylim(lo - 0.08, 1.08)
-        ax.set_title("angles %d, %d" % (i + 1, j + 1), color=theme["ink2"], fontsize=9.0)
+        ax.set_title(("projection (%s, %s)" % ("xyzw"[i], "xyzw"[j])) if round4 else "angles %d, %d" % (i + 1, j + 1), color=theme["ink2"], fontsize=9.0)
         ax.axis("off")
 
 

@@ -14,7 +14,7 @@ from rule_paths import rule_files
 import json
 import os
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
 DEFAULT_MAX_DEGREE = 30
 
 
@@ -33,6 +33,10 @@ def counting_value(domain, degree):
     # centrally symmetric rule, ceil(2 E / (dim + 1)), E = number of moments
     # of even degree (odd moments vanish by symmetry).
     dim = DIM[domain]
+    if domain == "sphere3":
+        # Restrictions to S^3 satisfy r^2=1; each node has 3 angular freedoms plus weight.
+        m = moment_count(4, degree) - (moment_count(4, degree-2) if degree >= 2 else 0)
+        return -(-m // 4)
     m = moment_count(dim, degree)
     z = -(-m // (dim + 1))
     if domain in ("square", "cube"):

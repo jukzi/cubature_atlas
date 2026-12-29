@@ -67,6 +67,8 @@ const h=angleMap4('sphere3',[.5,.5,.5,.5]);assert.ok(Math.abs(h[0]-.25)<1e-12&&M
 assert.deepStrictEqual(viewCoordinates4('sphere3',[.5,.5,.5,.5],true,0),viewCoordinates4('sphere3',[.5,.5,.5,.5],true,1));
 
 assert.strictEqual(exactValue('pentatope','poly4').val,4/11880);
+assert.ok(inDomain('hyperball',[0,0,0,0,1]));assert.ok(!inDomain('hyperball',[0,0,0,1.1,1]));
+assert.ok(inDomain('sphere3',[.5,.5,.5,.5,1]));assert.ok(!inDomain('sphere3',[0,0,0,0,1]));
 for(const dom of ['hyperball','sphere3']){
   st.dom=dom;let arcs=[];
   const cv=canvas(),ctx2=new Proxy({arc:(...args)=>arcs.push(args)},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
@@ -708,10 +710,10 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const a=html.indexOf('var KNOWN_DOMAINS=');
 const b=html.indexOf('\n',html.indexOf('KNOWN_DOMAINS.forEach(function(d){DATA[d]'));
 assert.ok(a>0&&b>a,'KNOWN_DOMAINS block missing');
-const ATLAS={families:[{rules:{interval:[{n:1}],tesseract:[{n:52}],pentatope:[{n:1}],torus:[{n:3}],hyper4:[{n:5}]}},{role:'x'}]};
+const ATLAS={families:[{rules:{interval:[{n:1}],tesseract:[{n:52}],pentatope:[{n:1}],sphere3:[{n:8}],hyperball:[{n:1}],torus:[{n:3}],hyper4:[{n:5}]}},{role:'x'}]};
 const DATA={},CERT={},LIT={};
 eval(html.slice(a,b));
-assert.deepStrictEqual(Object.keys(ATLAS.families[0].rules),['interval','tesseract','pentatope']);
+assert.deepStrictEqual(Object.keys(ATLAS.families[0].rules),['interval','tesseract','pentatope','sphere3','hyperball']);
 assert.ok(DATA.tesseract&&DATA.pentatope&&DATA.interval&&DATA.sphere&&DATA.ball&&DATA.disk&&!DATA.torus);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
@@ -887,7 +889,7 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const DOM={interval:{dim:1,box:true},triangle:{dim:2},square:{dim:2,box:true},
   tetra:{dim:3},cube:{dim:3,box:true},pyramid:{dim:3},prism:{dim:3},
-  sphere:{dim:3},ball:{dim:3},disk:{dim:2},tesseract:{dim:4,box:true},pentatope:{dim:4}};
+  sphere:{dim:3},ball:{dim:3},disk:{dim:2},tesseract:{dim:4,box:true},pentatope:{dim:4},hyperball:{dim:4},sphere3:{dim:4}};
 eval(read('var DELTA=', 'function exprText('));
 eval(read('var REFERENCE_INTEGRALS=', 'function poRule('));
 assert.deepStrictEqual(Object.keys(REFERENCE_INTEGRALS).sort(),Object.keys(DOM).sort());
@@ -900,7 +902,7 @@ for(const dom of Object.keys(DOM)){
     assert.strictEqual(exactValue(dom,k),r);
   }
 }
-assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),95);
+assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),99);
 // 60-digit exponential divided difference and independent one-dimensional integral.
 assert.strictEqual(exactValue('triangle','gosc').val,-0.033213774365191025);
 assert.strictEqual(exactValue('square','cos').val,4);
@@ -1198,6 +1200,8 @@ const cases = [
   ["/square/", "", "", "/?dom=square"],
   ["/cubature_atlas/de/tesseract/lit/7/", "?tab=examples", "", "/cubature_atlas/de/?dom=tesseract&src=lit&n=7&tab=examples"],
   ["/cubature_atlas/zh/pentatope/npi/3/", "", "", "/cubature_atlas/zh/?dom=pentatope&src=found&n=3"],
+  ["/cubature_atlas/de/hyperball/npi/5/", "?tab=domains", "", "/cubature_atlas/de/?dom=hyperball&src=found&n=5&tab=domains"],
+  ["/cubature_atlas/zh/sphere3/npi/7/", "", "", "/cubature_atlas/zh/?dom=sphere3&src=found&n=7"],
   ["/cubature_atlas/rules/literature/4d/shukla_2026/tesseract/CA-C4-07-52-PI-SH.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/4d/tesseract/asym/shukla_2026/CA-C4-07-52-PI-SH.json"],
   ["/cubature_atlas/rules/literature/4d/tesseract/asym/shukla_2026/CA-C4-07-52-PI-SH.json", "", "", "https://github.com/jukzi/cubature_atlas/blob/main/rules/literature/4d/tesseract/asym/shukla_2026/CA-C4-07-52-PI-SH.json"],
   ["/cubature_atlas/interval/lob/5/", "", "", "/cubature_atlas/?dom=interval&src=lob&n=5"],
@@ -1378,7 +1382,7 @@ for(const p of pts){
 const assert=require('assert'),fs=require('fs'),html=fs.readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const GL=JSON.parse(fs.readFileSync(0,'utf8'));
-const DOM={tesseract:{dim:4,box:true,vol:16},pentatope:{dim:4,box:false,vol:1/24}},st={fn:'test'};
+const DOM={tesseract:{dim:4,box:true,vol:16},pentatope:{dim:4,box:false,vol:1/24},hyperball:{dim:4,box:false,vol:Math.PI**2/2},sphere3:{dim:4,box:false,vol:2*Math.PI**2}},st={fn:'test'};
 const isBox=dom=>DOM[dom].box;
 const STORED={gauss:{interval:[1,3,5,7,9,31,33]},lob:{interval:[1]}};
 const symN=n=>n%2?n:n+1;
@@ -1389,15 +1393,18 @@ eval(read('var glc={};','function noiseSeries('));
 eval(read('function evalRulePts(', 'function ruleValue('));
 eval(read('var gpCache={};','var litCache={};'));
 const fact=n=>n<2?1:n*fact(n-1);
-const ex=(dom,a)=>dom==='tesseract'?a.reduce((p,k)=>p*(k%2?0:2/(k+1)),1):a.reduce((p,k)=>p*fact(k),1)/fact(a.reduce((p,k)=>p+k,4));
+const round=dom=>['hyperball','sphere3'].includes(dom);
+const ex=(dom,a)=>round(dom)?
+  (a.some(k=>k%2)?0:a.reduce((p,k)=>p*fact(k)/(4**(k/2)*fact(k/2)),1)*Math.PI**2*(dom==='sphere3'?2:1)/fact(a.reduce((p,k)=>p+k/2,dom==='sphere3'?1:2))):
+  dom==='tesseract'?a.reduce((p,k)=>p*(k%2?0:2/(k+1)),1):a.reduce((p,k)=>p*fact(k),1)/fact(a.reduce((p,k)=>p+k,4));
 let maxError=0;
 for(const dom of Object.keys(DOM)){
   assert(hasStored('gauss',dom));assert(inRepo('gauss',dom,33));assert(!inRepo('lob',dom,1));
   assert(!inRepo('gauss',dom,11));
   for(const m of [1,2,3,4,5,16]){
     const r=gaussRule(dom,2*m-1);
-    assert.strictEqual(r.n,m**4);assert.strictEqual(r.pts.length,m**4);
-    assert(r.pts.every(p=>p.length===5&&p[4]>0&&(dom==='tesseract'?p.slice(0,4).every(x=>Math.abs(x)<1):p.slice(0,4).every(x=>x>0)&&p.slice(0,4).reduce((a,b)=>a+b,0)<1)));
+    assert.strictEqual(r.n,gaussCount4(dom,m));assert.strictEqual(r.pts.length,gaussCount4(dom,m));
+    assert(r.pts.every(p=>p.length===5&&p[4]>0&&(round(dom)?(dom==='sphere3'?Math.abs(p.slice(0,4).reduce((a,b)=>a+b*b,0)-1)<1e-12:p.slice(0,4).reduce((a,b)=>a+b*b,0)<1):dom==='tesseract'?p.slice(0,4).every(x=>Math.abs(x)<1):p.slice(0,4).every(x=>x>0)&&p.slice(0,4).reduce((a,b)=>a+b,0)<1)));
     const n=2*m-1, powers=[];
     if(m<6){for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++)for(let c=0;c<=n-a-b;c++)for(let d=0;d<=n-a-b-c;d++)powers.push([a,b,c,d]);}
     else powers.push([0,0,0,0],[30,0,0,0],[0,31,0,0],[0,0,30,0],[0,0,0,31],[4,6,8,12]);
@@ -1409,7 +1416,7 @@ for(const dom of Object.keys(DOM)){
     const f=x=>x[3]**2;
     assert(Math.abs(gaussProduct(dom,m,f)-evalRulePts(r.pts,4,f))<1e-14);
   }
-  const cap=gaussRule(dom,33);assert.strictEqual(cap.n,17**4);assert.strictEqual(cap.pts,null);assert(cap.tooLarge);
+  const cm=dom==='sphere3'?40:17;const cap=gaussRule(dom,2*cm-1);assert.strictEqual(cap.n,gaussCount4(dom,cm));assert.strictEqual(cap.pts,null);assert(cap.tooLarge);
 }
 const jacobi={};for(const a of [1,2,3])for(const m of [1,2,5,10,16])jacobi[a+'|'+m]=gaussJacobiInterlaced(m,a);
 process.stdout.write(JSON.stringify({jacobi,maxError}));
@@ -1651,7 +1658,7 @@ for (const dom in want) for (const key in want[dom]) {
 }
 """
         want = {d: {k: list(v) for k, v in keys.items()} for d, keys in SYMMETRY_KEYS.items()
-                if d not in ("tesseract", "pentatope")}   # the website has no symmetry figure of the 4D domains
+                if d not in ("tesseract", "pentatope", "hyperball", "sphere3")}   # the website has no symmetry figure of the 4D domains
         proc = subprocess.run([node, "-e", harness, code, json.dumps(want)], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
 

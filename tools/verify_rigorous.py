@@ -67,7 +67,7 @@ import pyramid
 from rule_io import unpack_rule, content_sha, smallest_first
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "prism": 3, "tesseract": 4, "pentatope": 4}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "prism": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
 VOL = {"interval": Fraction(2), "triangle": Fraction(1, 2), "square": Fraction(4), "tetra": Fraction(1, 6), "cube": Fraction(8), "pyramid": Fraction(4, 3), "prism": Fraction(1)}
 LEGENDRE = {"interval", "square", "cube", "pyramid", "prism", "tesseract"}
 RES_TOL = 1e-11
@@ -3823,7 +3823,7 @@ def check_rule(path):
         out["stored"], out["exist"] = verify_disk.check(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
-    if dom in ("tesseract", "pentatope"):
+    if dom in ("tesseract", "pentatope", "hyperball", "sphere3"):
         # fully symmetric rules on the 4D domains have their own proof (tools/verify_4d.py)
         import verify_4d
         out["stored"], out["exist"] = verify_4d.check(dom, n, Xq, Wq)

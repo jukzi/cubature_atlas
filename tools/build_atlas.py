@@ -59,10 +59,10 @@ REPO_URL = "https://github.com/jukzi/cubature_atlas"
 CONCEPT_DOI = "10.5281/zenodo.24037245"
 MIN_MAXN = 50
 
-DOMAINS = ["interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism", "disk", "tesseract", "pentatope"]
-SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "prism": "W3", "disk": "B2", "tesseract": "C4", "pentatope": "T4"}
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4}
-VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3, "prism": 1.0, "disk": math.pi, "tesseract": 16.0, "pentatope": 1.0 / 24.0}
+DOMAINS = ["interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism", "disk", "tesseract", "pentatope", "hyperball", "sphere3"]
+SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "prism": "W3", "disk": "B2", "tesseract": "C4", "pentatope": "T4", "hyperball": "B4", "sphere3": "S3"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "prism": 3, "disk": 2, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
+VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3, "prism": 1.0, "disk": math.pi, "tesseract": 16.0, "pentatope": 1.0 / 24.0, "hyperball": math.pi**2 / 2, "sphere3": 2 * math.pi**2}
 BOX = {"interval", "square", "cube", "tesseract"}
 ROLES = {"pi", "po", "literature", "own", "gauss"}
 QUALITIES = {"PI", "PO", "NI", "NO"}
@@ -70,7 +70,7 @@ QUALITIES = {"PI", "PO", "NI", "NO"}
 # Tolerances of the build check
 RES_TOL = 1e-11          # max |sum w x^a - int x^a| / volume over all monomials up to the degree
 INSIDE_TOL = 1e-12       # a node counts as inside if its distance to the domain is below this
-ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3|W3|B2|C4|T4)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
+ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3|W3|B2|C4|T4|B4|S3)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
 FAMILY_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
 errors = []
@@ -111,6 +111,13 @@ def monomials(dom, n):
     for t in exps:
         if dom == "pyramid":
             v = float(pyramid.moment(*t))
+        elif dom in ("hyperball", "sphere3"):
+            if any(a % 2 for a in t):
+                v = 0.0
+            else:
+                v = 2 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 4) / 2))
+                if dom == "hyperball":
+                    v /= sum(t) + 4
         elif dom == "ball":
             # volume integral of x^a y^b z^c over the unit ball: the surface integral divided by (a + b + c + 3)
             if any(a % 2 for a in t):
@@ -179,10 +186,10 @@ def margin(dom, X):
     """Distance of the nodes to the domain boundary (negative = outside)."""
     if dom == "pyramid":
         return float(min(pyramid.margin(*p) for p in X))
-    if dom == "ball":
+    if dom in ("ball", "hyperball"):
         # distance of the farthest node from the origin to the sphere (negative = outside the ball)
         return float(1.0 - np.sqrt((X * X).sum(1)).max())
-    if dom == "sphere":
+    if dom in ("sphere", "sphere3"):
         # the nodes must lie on the unit sphere: 0 for a point on it, negative by its distance otherwise
         return -float(np.abs(np.sqrt((X * X).sum(1)) - 1.0).max())
     if dom == "prism":
@@ -659,7 +666,7 @@ def theoretical_weight_deviation(dom, X, W):
     """Largest |w_i - W rho(x_i) / sum_j rho(x_j)| / max w of the rule (the same density as theoWeight on the page:
     prod sqrt(1 - x^2) on interval, square and cube, sqrt(prod lambda) on triangle and tetrahedron,
     sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid)."""
-    if dom in ("sphere", "ball"):
+    if dom in ("sphere", "ball", "sphere3", "hyperball"):
         # The atlas uses uniform density on both spherical domains.
         rho = np.ones(len(X))
     elif dom == "disk":
@@ -1218,13 +1225,13 @@ def render_404(fams):
         'var SRC=%s;\n'
         'var FOLDERS=%s;\n'
         'var RULE_PATHS=%s;\n'
-        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/((?:literature\\/[1-4]d\\/[a-z0-9_]+|atlas\\/(?:sym|asym)\\/[A-Za-z0-9_]+|atlas\\/boundary_collocated)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/((?:literature\\/[1-4]d\\/[a-z0-9_]+|atlas\\/(?:sym|asym)\\/[A-Za-z0-9_]+|atlas\\/boundary_collocated)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|hyperball|sphere3))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'var newer=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/(literature\\/[1-4]d\\/[a-z0-9_]+\\/(?:sym|asym)\\/[a-z0-9_]+)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(newer&&RULE_PATHS[newer[2]]===newer[1]+"/"+newer[2]+".json"){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+RULE_PATHS[newer[2]]);return;}\n'
         'if(nested){var target=RULE_PATHS[nested[3]];if(!target&&Object.values(FOLDERS).some(function(f){return f[nested[2]]===nested[1];}))target=nested[1]+"/"+nested[3]+".json";if(!target&&nested[1].startsWith("literature/")){var slug=nested[1].split("/")[2];var f=Object.values(FOLDERS).find(function(f){return f[nested[2]]&&f[nested[2]].endsWith("/"+slug);});if(f)target=f[nested[2]]+"/"+nested[3]+".json";}if(target){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+target);return;}}\n'
-        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|hyperball|sphere3)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(old){var rev=old[1]==="fully_symmetric"?"9866147f5494dcb832a2e3290818e6aca39c4ee9":"main";var folder=(FOLDERS[old[1]]||{})[old[2]]||old[1]+"/"+old[2];var path=rev==="main"&&RULE_PATHS[old[3]]||folder+"/"+old[3]+".json";location.replace("https://github.com/jukzi/cubature_atlas/blob/"+rev+"/rules/"+path);return;}\n'
-        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
+        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|hyperball|sphere3)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
         'if(!m)return;\n'
         'var base=m[1]+(m[2]||""),dom=m[3],sc=m[4],n=m[5];\n'
         'var q=["dom="+dom];\n'

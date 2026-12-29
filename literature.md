@@ -83,6 +83,18 @@ The symmetric degree-three simplex rules are included in the Stroud 1964 family.
 
 > No abstract available
 
+### A. H. Stroud: Some fifth degree integration formulas for symmetric regions II. Numerische Mathematik 9 (1967), 460–468. <https://doi.org/10.1007/BF02162160>
+
+The published hyperball cubature formulas are included in a literature family.
+
+> No abstract available
+
+### A. H. Stroud: Some seventh degree integration formulas for symmetric regions. SIAM J. Numer. Anal. (1967). <https://doi.org/10.1137/0704004>
+
+The published hyperball cubature formulas are included in a literature family.
+
+> No abstract available
+
 ### T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968) 847–856. <https://doi.org/10.1090/S0025-5718-68-99866-9>
 
 Nested positive interior rules on the interval with 1, 3, 7, 15, 31, 63, 127, 255 and 511 nodes (degrees 1, 5, 11, 23, 47, 95, 191, 383, 767), family `patterson_1968`, recomputed by `code/patterson_rules.py`. The paper tabulates the rules with 7 to 127 nodes; the rules with 255 and 511 nodes continue the same construction.
@@ -91,7 +103,7 @@ Nested positive interior rules on the interval with 1, 3, 7, 15, 31, 63, 127, 25
 
 ### A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). <https://archive.org/details/approximatecalcu0000stro_b8j7/>
 
-Conical product rule used as the reference quadrature in `code/simplex_cubature.py`; its rules for the low degrees of the square and the cube are credited in the column N_Lit. Its formulas for the disk are in the family `stroud_lether_1971` (made by `code/import_disk_literature.py`).
+Conical product rule used as the reference quadrature in `code/simplex_cubature.py`; its rules for the low degrees of the square and the cube are credited in the column N_Lit. Its formulas for the disk are in the family `stroud_lether_1971` (made by `code/import_disk_literature.py`). Selected hyperball formulas are included in the Stroud literature family.
 
 _No abstract: it is a book, and the Internet Archive record has no description._
 
@@ -112,6 +124,12 @@ Summary in our own words: the paper constructs fully symmetric rules with as few
 Square rules of degree 7 (14 points) and 9 (20 to 24 points), stored in the family `franke_1971`, made by `code/import_franke_1971.py`.
 
 Summary in our own words: the paper gives sufficient conditions for cubature rules of degree 2m-1 with fewer than m^2 points built from common zeros of orthogonal polynomials, and tabulates examples for the square (and a triangle and a half-infinite strip).
+
+### F. Stenger: Tabulation of Certain Fully Symmetric Numerical Integration Formulas of Degree 7, 9 and 11. Math. Comput. 25 (1971), 935, supplement S58–S125 (review). <https://doi.org/10.1090/S0025-5718-71-99709-2>
+
+The published hyperball cubature formulas are included in a literature family.
+
+> No abstract available
 
 ### G. H. Golub, V. Pereyra: The differentiation of pseudo-inverses and nonlinear least squares problems whose variables separate. SIAM J. Numer. Anal. 10 (1973) 413–432. <https://doi.org/10.1137/0710036>
 
@@ -235,6 +253,12 @@ Symmetric triangle rules; cited in the documentation. The six rules of its Table
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper constructs quadrature rules on triangles that have positive weights, full symmetry and rapid convergence, comparable to Gauss rules on intervals. A scheme that combines simple group theory with numerical optimisation gives such rules up to order 30; the approach formalises an older one by Lyness and Jespersen and extends to other regions, and example formulae and numerical results are shown.
 
+### N. J. A. Sloane, R. H. Hardin, P. Cara: Spherical Designs in Four Dimensions. IEEE Information Theory Workshop (2003). <https://doi.org/10.1109/ITW.2003.1216742>
+
+The published four-dimensional spherical designs are included in the literature families.
+
+> No abstract available
+
 ### A. Hinrichs, E. Novak: Cubature formulas for symmetric measures in higher dimensions with few points. arXiv:math/0509101 (2005). <https://arxiv.org/abs/math/0509101>
 
 Section 2 gives Möller's lower bound for centrally symmetric weights in explicit form; cited in the documentation.
@@ -270,6 +294,12 @@ The symmetric positive-interior triangle and tetrahedron rules are included as a
 Cited in the docstrings of `code/cubature_search.py` and `code/simplex_cubature.py` for the node elimination idea; the tetrahedron counts in `code/simplex_cubature.py` are taken from its rules. Its node counts are in the column N_Lit (triangle, square, cube and tetrahedron); for the triangle degrees 31 to 50 these are the counts of its fully symmetric rules. The four rules with printed nodes (Tables 5–8: cube degree 5, triangle degrees 10, 30, 50) are the family `xiao_gimbutas_2010` (made by `code/import_xiao_wandzura.py`); in Table 8 the printed weights of the orbits of six are twice the weight of each node, and in Table 5 one printed weight does not satisfy the moment equations and is recomputed from them (both are recorded in the rule files). The asymmetric triangle rules of degrees 3–9 (4, 6, 7, 11, 12, 16 and 19 nodes) from the authors' original `triaarbq_table.txt` are also in the family `xiao_gimbutas_2010`; their coordinates and weights are mapped to the Atlas reference triangle. The other rules of its data tables are in the same family, made by `code/import_burkardt_rules.py` (including rules of the more recent tables of the authors that have fewer nodes than the counts of the paper): fully symmetric triangle rules of the degrees 32 to 49, rotationally symmetric triangle rules of the degrees 23, 28 and 29, square rules of the degrees 16, 20 and 22, tetrahedron rules of the degrees 11 to 15 and cube rules of the degrees 9, 11, 12, 13 and 15.
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper presents a numerical algorithm that constructs efficient high-order quadrature rules in two and more dimensions. The rules have positive weights and interior nodes, like Gauss rules in one dimension, and can be generated with different degrees of symmetry adapted to the domain. Examples are rules for polynomials on triangles, squares and cubes up to degree 50, which are described as near optimal in the number of nodes, many of them new.
+
+### S. Mamone, G. Pileio, M. H. Levitt: Orientational Sampling Schemes Based on Four Dimensional Polytopes. Symmetry 2 (2010), 1423–1449. <https://doi.org/10.3390/sym2031423>
+
+The published four-dimensional spherical designs are included in the literature families.
+
+> No abstract available
 
 ### Z. Meng, Z. Luo: Constructing cubature formulae of degree 5 with few points. J. Comput. Appl. Math. 237 (2013) 354–362 (arXiv:1111.5094, 2011). <https://arxiv.org/abs/1111.5094>
 
@@ -332,6 +362,12 @@ Summary in our own words: the authors represent a complex Legendre solution usin
 Source of the family `womersley_2018` (domain sphere, i.e. the surface S² of the ball): the point files of the general and the symmetric designs are stored as equal-weight rules (`code/import_sphere_literature.py`) and credited in the column N_Lit. The symmetric designs also provide warm starts for fixed equal-weight refits (`code/sphere_design_refit.py`).
 
 Summary in our own words: spherical t-designs with about t²/2 points are computed by numerical optimization, in a general and an antipodally symmetric variant, and their geometric quality is discussed.
+
+### J. R. Van Zandt: Efficient Cubature Rules. ETNA 51 (2019), 219–239. <https://doi.org/10.1553/etna_vol51s219>
+
+The published rules for disk, ball and hyperball are collected in the Van Zandt literature family.
+
+> No abstract available
 
 ### J. Jaśkowiec, N. Sukumar: High-order cubature rules for tetrahedra. Int. J. Numer. Methods Eng. 121 (2020) 2418–2436. <https://doi.org/10.1002/nme.6313>
 

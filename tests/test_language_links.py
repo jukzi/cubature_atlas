@@ -102,6 +102,7 @@ function load(lang,uri){
   // rather than duplicating a potentially stale subset of the domain catalog.
   eval(read('function binom(', '/* ---------- Gauß-Legendre'));
   eval(read('function diskCircle()', 'function diskLambert('));
+  eval(read('function gaussCount4(', 'function gaussRule('));
   eval(read('var ABZ2=', 'Object.keys(OUT).forEach'));
   eval(read('var GROUPS=', 'var SERCOL='));
   // The actual builder fixture has no rules. Other workspaces mock availability
@@ -187,6 +188,10 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
       assert.equal(cube.children[4].children[0].textContent,texts.domGoRule);
       const tesseract=cards.find(x=>x.id==='dom-tesseract'),pentatope=cards.find(x=>x.id==='dom-pentatope');
       assert.ok(tesseract&&pentatope);
+      for(const [dom,name] of [['hyperball','Hyperball'],['sphere3','3-Sphere']]){
+        const card=cards.find(x=>x.id==='dom-'+dom);assert.ok(card);assert.equal(card.children[0].children[1],name);
+        assert.equal(card.children[3].innerHTML,texts['domInfo_'+dom]);
+      }
       assert.equal(tesseract.children[3].innerHTML,texts.domInfo_tesseract);
       assert.equal(pentatope.children[3].innerHTML,texts.domInfo_pentatope);
       assert.ok(reloaded.elems['#domains-cards'].children.some(e=>e.textContent===texts.domDim4D));

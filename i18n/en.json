@@ -769,7 +769,7 @@
   "domInfo_tesseract": "The tesseract [−1,1]⁴ has hypervolume 16. The drawing is a 4D projection, not a 3D domain.",
   "domInfo_pentatope": "The standard 4-simplex has five vertices and hypervolume 1/24. The drawing is a 4D projection.",
   "projection4": "4D → 3D perspective",
-  "sym4": "The two 4D domains have full symmetry groups of order 384 (signed coordinate permutations of the tesseract) and 120 (permutations of the five simplex vertices). Interactive subgroup diagrams are not available yet.",
+  "sym4": "The tesseract has 384 signed coordinate permutations and the pentatope has 120 vertex permutations. The Hyperball and 3-Sphere are invariant under all orthogonal maps, including the 384 signed coordinate permutations. Interactive subgroup diagrams are not available yet.",
   "symDom_tesseract": "All 384 signed coordinate permutations preserve the tesseract.",
   "symDom_pentatope": "Permuting the five barycentric coordinates gives 120 simplex symmetries.",
   "ideas4_tesseract": "Four interval rules can be combined by tensor product. Numerical rules can instead optimize all four coordinates and weights simultaneously. In the angular view each coordinate uses the centered angle 2 arcsin(x)/π, equivalent to arccos(x) up to reflection and translation. Both views project 4D into 3D: points farther along the fourth coordinate are reduced toward the center. Rotate the 4D frame with the optional animation; drag to rotate the 3D camera.",
@@ -788,5 +788,8 @@
   "edgeDist4Tip": "Distance from the centre in angular coordinates, with bin width h = π/(n+2). Tesseract: C = max_i arcsin|x_i|. Pentatope: C = arcsin √(1/5) − min_j arcsin √λ_j (all five barycentric coordinates). Hyperball: C = (π/2)R, where R⁴ = ½t²(3−t), t = 1−√(1−r²), r = ‖x‖. Bin 0 begins at the centre, empty bins remain visible. This is a node count, not a weighted density or an assumed lattice. For n = {n}, h = {uv}.",
   "sphere3DistTitle": "Distance to centre (radius)",
   "sphere3DistShell": "radius 1",
-  "sphere3DistTip": "Every valid node of the unit 3-sphere has radius 1 in four-dimensional space. There is no intrinsic centre or radial subdivision on its surface. All such nodes therefore occupy one bar; invalid nodes are counted separately."
+  "sphere3DistTip": "Every valid node of the unit 3-sphere has radius 1 in four-dimensional space. There is no intrinsic centre or radial subdivision on its surface. All such nodes therefore occupy one bar; invalid nodes are counted separately.",
+  "srcInfoGaussPolar4": "Polar-plane product rule with 2m equally spaced points per angle, m = {m} (exact up to degree {e}).",
+  "symDom_hyperball": "All orthogonal maps preserve the Hyperball; signed coordinate permutations form a finite subgroup of order 384.",
+  "symDom_sphere3": "All orthogonal maps preserve the 3-Sphere; signed coordinate permutations form a finite subgroup of order 384."
 }

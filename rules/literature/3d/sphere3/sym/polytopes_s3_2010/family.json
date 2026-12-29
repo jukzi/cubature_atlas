@@ -1,0 +1,24 @@
+{
+  "id": "polytopes_s3_2010",
+  "tag": "PS3",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Classical polytopic designs on the 3-sphere",
+    "de": "Klassische Polytop-Designs auf der 3-Sphäre"
+  },
+  "short": {
+    "en": "Polytopes S³",
+    "de": "Polytope S³"
+  },
+  "description": {
+    "en": "Equal-weight vertex sets of regular four-dimensional polytopes and their compounds, integrated on the unit 3-sphere. Each degree selects the smallest configuration of the published class.",
+    "de": "Gleichgewichtete Eckpunktmengen regulärer vierdimensionaler Polytope und ihrer Zusammensetzungen auf der Einheits-3-Sphäre. Pro Grad wird die kleinste Konfiguration der veröffentlichten Klasse gewählt."
+  },
+  "references": [
+    41,
+    76,
+    77
+  ],
+  "author": "Classical polytopic literature"
+}

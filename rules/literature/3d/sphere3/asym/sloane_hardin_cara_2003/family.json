@@ -1,0 +1,22 @@
+{
+  "id": "sloane_hardin_cara_2003",
+  "tag": "SHC",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Sloane–Hardin–Cara 3-sphere designs",
+    "de": "Sloane–Hardin–Cara-Designs auf der 3-Sphäre"
+  },
+  "short": {
+    "en": "Sloane–Hardin–Cara",
+    "de": "Sloane–Hardin–Cara"
+  },
+  "description": {
+    "en": "Equal-weight spherical designs formed by regular polygons on isoclinic two-dimensional planes in four dimensions.",
+    "de": "Gleichgewichtete sphärische Designs aus regulären Polygonen auf isoklinen zweidimensionalen Ebenen im vierdimensionalen Raum."
+  },
+  "references": [
+    77
+  ],
+  "author": "Sloane–Hardin–Cara"
+}

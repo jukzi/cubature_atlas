@@ -1,0 +1,22 @@
+{
+  "id": "stenger_1971_ball",
+  "tag": "STEN",
+  "role": "literature",
+  "name": {
+    "en": "Frank Stenger (hyperball, literature)",
+    "de": "Frank Stenger (Hyperkugel, Literatur)"
+  },
+  "short": {
+    "en": "Frank Stenger",
+    "de": "Frank Stenger"
+  },
+  "description": {
+    "en": "Published high-degree signed ball cubature formulas, fully symmetric and with exterior nodes.",
+    "de": "Vollsymmetrische Kugelregeln höheren Grades mit negativen Gewichten und außenliegenden Knoten."
+  },
+  "author": "Frank Stenger",
+  "quality": "NO",
+  "references": [
+    80
+  ]
+}

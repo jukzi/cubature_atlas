@@ -1,4 +1,9 @@
-"""Interval proof of symmetric cubature rules on the 4D domains tesseract ([-1, 1]^4) and pentatope (x_i >= 0, sum <= 1).
+"""Interval proof of cubature rules on the tesseract, pentatope and 4D unit ball.
+
+For the 4D ball and 3-sphere the normalized monomial moments are rational.
+The ball uses the same Krawczyk machinery, with a radial interiority check;
+the sphere uses exact algebraic surface designs in verify_sphere3.py.
+A proved rational enclosure of pi converts normalized results to physical weights.
 
 Like the other proofs of the atlas it shows that an exact rule exists within a certified distance of the stored numbers and
 that its weights have the stored signs; where the nodes lie is checked numerically (exact rational margin, tolerance INSIDE_TOL).
@@ -119,7 +124,7 @@ def detect_orbits(dom, X, W, Xq):
     """Orbits of the stored rule: list of (Orbit, parameter centre, weight centre, [(stored point index, generated point index)]).
     Returns None with a reason if the rule is not invariant under the full group."""
     n = len(W)
-    if dom == "tesseract":
+    if dom in ("tesseract", "hyperball"):
         keyvals = np.sort(np.abs(X), axis=1)[:, ::-1]
     else:
         lam = np.hstack([X, 1.0 - X.sum(1, keepdims=True)])
@@ -136,7 +141,7 @@ def detect_orbits(dom, X, W, Xq):
     out = []
     for g in groups:
         rep = keyvals[g].mean(axis=0)
-        if dom == "tesseract":
+        if dom in ("tesseract", "hyperball"):
             ids, items = classes([v if v >= CLASS_TOL else 0.0 for v in rep])
             zero = [i for i, items_i in enumerate(items) if items_i[0] == 0.0]
             cid, nxt = {}, 0
@@ -156,7 +161,7 @@ def detect_orbits(dom, X, W, Xq):
             return None, "orbit of %d points with pattern %s has %d stored points or unequal weights" % (len(orb.points), orb.template, len(g))
         # exact centre: class means of the stored values (Fractions)
         sub = [Xq[i] for i in g]
-        if dom == "tesseract":
+        if dom in ("tesseract", "hyperball"):
             vals = []
             nclass = max(orb.template) + 1 if max(orb.template) >= 0 else 0
             acc = [[] for _ in range(nclass)]
@@ -820,10 +825,11 @@ class GeneralSimplexBasis(GeneralBoxBasis):
 
 
 def singleton_orbits(dom,Xq,Wq):
-    if len(set(map(tuple,Xq)))!=len(Xq) or any(w<=0 for w in Wq):return None
+    if len(set(map(tuple,Xq)))!=len(Xq):return None
+    if dom != "hyperball" and any(w<=0 for w in Wq):return None
     if dom=="pentatope":
         if any(min(min(p),1-sum(p))<=0 for p in Xq):return None
-    elif any(max(map(abs,p))>=1 for p in Xq):return None
+    elif dom != "hyperball" and any(max(map(abs,p))>=1 for p in Xq):return None
     orb=Orbit(dom,None,None,4)
     orb.fixed_match=True
     orb.points.append(((Fraction(0),)*4,tuple(tuple(Fraction(i==j) for j in range(4)) for i in range(4))))
@@ -831,15 +837,15 @@ def singleton_orbits(dom,Xq,Wq):
 
 
 def prove(dom, n, X, W, Xq, Wq):
-    basis = Tesseract(n) if dom == "tesseract" else Pentatope(n)
+    basis = Tesseract(n) if dom in ("tesseract", "hyperball") else Pentatope(n)
     M = len(basis.exps)
     orbits, why = detect_orbits(dom, X, W, Xq)
-    if orbits is None and dom == "tesseract":
+    if orbits is None and dom in ("tesseract", "hyperball"):
         orbits = quarter_turn_orbits(Xq, Wq)
         if orbits is not None:
             basis = QuarterTurnBasis(n)
             M = len(basis.exps)
-    if orbits is None and dom == "tesseract":
+    if orbits is None and dom in ("tesseract", "hyperball"):
         orbits = central_orbits(Xq, Wq)
         if orbits is not None:
             basis = CentralBasis(n)
@@ -847,10 +853,12 @@ def prove(dom, n, X, W, Xq, Wq):
     if orbits is None:
         orbits=singleton_orbits(dom,Xq,Wq)
         if orbits is not None:
-            basis=GeneralBoxBasis(n) if dom=="tesseract" else GeneralSimplexBasis(n)
+            basis=GeneralBoxBasis(n) if dom in ("tesseract", "hyperball") else GeneralSimplexBasis(n)
             M=len(basis.exps)
         else:
             return dict(proved=False, mode="orbit-krawczyk", reason=why)
+    if dom == "hyperball":
+        basis.integrals = [radial_moment(a, False) for a in basis.exps]
     # unknown vector u = (w_k, p_k...) of all orbits
     unknowns = []
     for k, (orb, vals, w0, g) in enumerate(orbits):
@@ -915,7 +923,7 @@ def prove(dom, n, X, W, Xq, Wq):
     rho = 2 * zmax / (1 - 2 * a0) + Fraction(1, 10 ** 60)
     for _ in range(40):
         radius = rho0 + rho                # all boxes lie in the box of this radius around c0
-        if dom == "tesseract":
+        if dom in ("tesseract", "hyperball"):
             sup = max([abs(v) for (orb, vals, w0, g) in orbits0 for v in vals] + [Fraction(1)]) + kap * radius
         else:
             sup = 1 + 10 * kap * radius + max(Fraction(0), max(sum(abs(c) for c in point_coords(orb, 0, vals)) for (orb, vals, w0, g) in orbits0) - 1)
@@ -930,7 +938,8 @@ def prove(dom, n, X, W, Xq, Wq):
                 if kind == "w":
                     Lrows[m] += Nk * g1[m] * kap * radius
                 else:
-                    Lrows[m] += radius * Nk * g1[m] * dmax + (w0 + radius) * Nk * h[m] * dmax * kap * radius
+                    wbound = (abs(w0) if dom == "hyperball" else w0) + radius
+                    Lrows[m] += radius * Nk * g1[m] * dmax + wbound * Nk * h[m] * dmax * kap * radius
         YL = _arb_l_rows(Ysum,Lrows) if fast else [_upper(v) for v in (_ivmat(Ysum)*_ivmat([[x] for x in Lrows]))]
         need = [z[i] + (A0sum[i] + YL[i]) * rho for i in range(M)]
         if os.environ.get('V4D_DEBUG'):
@@ -947,9 +956,10 @@ def prove(dom, n, X, W, Xq, Wq):
     # distance between the stored numbers and the proven rule: box + deviation of the stored values from the centre
     dev = Fraction(0)
     for (orb, vals, w0, g) in orbits:
+        used = set()
         stored = {}
         for i in g:
-            key = tuple(round(float(v), 6) for v in (Xq[i] if dom == "tesseract" else Xq[i]))
+            key = tuple(round(float(v), 6) for v in (Xq[i] if dom in ("tesseract", "hyperball") else Xq[i]))
             stored[key] = i
         for t in range(len(orb.points)):
             x = point_coords(orb, t, vals)
@@ -960,11 +970,17 @@ def prove(dom, n, X, W, Xq, Wq):
             if i is None:
                 # rounding to six digits can separate two values: look for the nearest stored point
                 i = min(g, key=lambda s: max(abs(float(Xq[s][c]) - float(x[c])) for c in range(4)))
+            if dom == "hyperball" and i in used:
+                return dict(proved=False, mode="hyperball-krawczyk", reason="orbit reconstruction is not bijective")
+            used.add(i)
             dev = max(dev, *(abs(Xq[i][c] - x[c]) for c in range(4)), abs(Wq[i] - w0))
     dist = kap * rho + dev
     singleton=isinstance(basis,GeneralBoxBasis)
-    if singleton:
-        margin=min(1-abs(v) for p in Xq for v in p) if dom=="tesseract" else min(min(min(p),1-sum(p)) for p in Xq)
+    # For B^4, like the general atlas proof, the location component of
+    # quality is checked on the stored numbers (closed domain, including the
+    # boundary). Existence and weight signs are certified for a nearby rule.
+    if singleton and dom != "hyperball":
+        margin=min(1-abs(v) for p in Xq for v in p) if dom == "tesseract" else min(min(min(p),1-sum(p)) for p in Xq)
         if dist*(4 if dom=="pentatope" else 1)>=margin or not pos:
             return dict(proved=False,mode="singleton-krawczyk",reason="certified interior/positive margin not established")
     wsum_stored = sum(abs(w) for w in Wq)
@@ -972,9 +988,17 @@ def prove(dom, n, X, W, Xq, Wq):
                 dev=up(dev), box=up(rho), wsum=wsum_stored, dist_exact=dist)
 
 
-def stored_residual(dom, n, Xq, Wq):
-    """Largest |sum w x^a - integral of x^a| / volume over all monomials of the degree <= n (the numbers are decimals taken
-    exactly; integer arithmetic on the common denominator 10^digits, a Fraction as result)."""
+def stored_residual(dom, n, Xq, Wq, *, normalized=False):
+    """Certified normalized residual of all stored monomials through degree n.
+
+    The numbers are represented by exact integer numerators on a common
+    denominator. Radial domains enclose their irrational physical volume;
+    normalized=True is used only by radial_check after rational rescaling.
+    """
+    if dom in ("hyperball", "sphere3") and not normalized:
+        lo, hi, V0, errV = radial_volume_scale(dom == "sphere3")
+        raw = stored_residual(dom, n, Xq, [w/V0 for w in Wq], normalized=True)
+        return (V0*raw+errV)/lo
     scale = 1
     for v in list(Wq) + [c for p in Xq for c in p]:
         scale = scale * v.denominator // math.gcd(scale, v.denominator)
@@ -996,7 +1020,9 @@ def stored_residual(dom, n, Xq, Wq):
                     total = int((t3 * powers[3][a4]).sum())
                     a = (a1, a2, a3, a4)
                     got = Fraction(total, scale ** (1 + sum(a)))
-                    if dom == "tesseract":
+                    if dom in ("hyperball", "sphere3"):
+                        exact = radial_moment(a, dom == "sphere3")
+                    elif dom == "tesseract":
                         exact = Fraction(1)
                         for e in a:
                             exact *= 0 if e % 2 else Fraction(2, e + 1)
@@ -1005,11 +1031,13 @@ def stored_residual(dom, n, Xq, Wq):
                     d = abs(got - exact)
                     if d > worst:
                         worst = d
-    return worst / VOLUME[dom]
+    return worst if dom in ("hyperball", "sphere3") else worst / VOLUME[dom]
 
 
 def check(dom, n, Xq, Wq):
     """(stored, exist) of a 4D rule from exact decimals Xq (nodes, 4 coordinates) and Wq (weights)."""
+    if dom in ("hyperball", "sphere3"):
+        return radial_check(dom, n, Xq, Wq)
     X = np.array([[float(v) for v in p] for p in Xq])
     W = np.array([float(v) for v in Wq])
     if dom == "tesseract":
@@ -1030,4 +1058,89 @@ def check(dom, n, Xq, Wq):
     res = stored_residual(dom, n, Xq, Wq)
     stored = dict(res_bound=up(res), res_ok=bool(res <= Fraction(RES_TOL)), **base)
     ex["quality_proved"] = ("P" if ex["pos"] else ("N" if ex["neg"] else "?")) + ("I" if marg >= -INSIDE_TOL else "O")
+    return stored, ex
+
+
+def radial_moment(a, surface):
+    """Moment divided by the volume/area of B^4 or S^3, exactly rational."""
+    if any(e % 2 for e in a):
+        return Fraction(0)
+    k = sum(a)//2
+    numerator = math.prod(math.prod(range(1, e, 2)) for e in a)
+    start = 4 if surface else 6
+    return Fraction(numerator, math.prod(range(start, start+2*k, 2)))
+
+
+def arctan_bounds(inverse, terms=50):
+    """Alternating arctan(1/m) series, bounded by two consecutive sums."""
+    s = sum((Fraction((-1)**k, (2*k+1)*inverse**(2*k+1)) for k in range(terms)), Fraction(0))
+    next_sum = s + Fraction((-1)**terms, (2*terms+1)*inverse**(2*terms+1))
+    return min(s, next_sum), max(s, next_sum)
+
+
+def radial_volume_bounds(surface):
+    # Machin's identity pi = 16 arctan(1/5) - 4 arctan(1/239).
+    a, b = arctan_bounds(5), arctan_bounds(239)
+    lo, hi = 16*a[0]-4*b[1], 16*a[1]-4*b[0]
+    factor = Fraction(2) if surface else Fraction(1, 2)
+    return factor*lo*lo, factor*hi*hi
+
+
+def sqrt_bounds(s):
+    """Certified rational enclosing interval of a nonnegative rational sqrt."""
+    scale = 10**40
+    a = math.isqrt((s.numerator*scale**2)//s.denominator)
+    return Fraction(a, scale), Fraction(a+1, scale)
+
+
+def radial_margin(Xq, surface):
+    bounds = [sqrt_bounds(sum(v*v for v in x)) for x in Xq]
+    if surface:
+        return -max(max(abs(lo-1), abs(hi-1)) for lo, hi in bounds)
+    return 1-max(hi for lo, hi in bounds)
+
+
+def radial_volume_scale(surface):
+    lo, hi = radial_volume_bounds(surface)
+    # Use a rational scaling for exact polynomial arithmetic. The difference
+    # to the true irrational volume is retained in both reported enclosures.
+    scale = 10**40
+    V0 = Fraction(int((lo+hi)*scale/2), scale)
+    return lo, hi, V0, max(abs(lo-V0), abs(hi-V0))
+
+
+def radial_check(dom, n, Xq, Wq):
+    surface = dom == "sphere3"
+    lo, hi, V0, errV = radial_volume_scale(surface)
+    Wnorm = [w/V0 for w in Wq]
+    raw = stored_residual(dom, n, Xq, Wnorm, normalized=True)
+    res = (V0*raw+errV)/lo
+    marg = radial_margin(Xq, surface)
+    minw = min(Wq)
+    quality = ("P" if minw > 0 else "N") + ("I" if marg >= -Fraction(INSIDE_TOL) else "O")
+    stored = dict(res_bound=up(res), res_ok=res <= Fraction(RES_TOL),
+                  margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
+    if not stored["res_ok"]:
+        return stored, dict(proved=False, mode="radial", reason="stored residual exceeds tolerance")
+    if len(set(map(tuple,Xq))) != len(Xq):
+        return stored, dict(proved=False, mode="radial", reason="duplicate nodes")
+    if surface:
+        from verify_sphere3 import prove_design
+        ex = prove_design(n, Xq, Wnorm)
+    else:
+        X = np.array(Xq, dtype=float)
+        W = np.array(Wnorm, dtype=float)
+        try:
+            ex = prove(dom, n, X, W, Xq, Wnorm)
+        except (ArithmeticError, ValueError) as e:
+            ex = dict(proved=False, mode="hyperball-krawczyk", reason=str(e))
+        if not ex.get("proved"):
+            from verify_hyperball import prove_radial
+            ex = prove_radial(n,Xq,Wnorm) or ex
+    if ex.get("proved"):
+        d = ex.pop("dist_exact")
+        ex.pop("wsum", None)
+        # Exact solution weights are multiplied by true V, not V0.
+        ex["dist"] = up(max(Fraction(1), hi)*d + errV*max(map(abs, Wnorm)))
+        ex["quality_proved"] = ("P" if ex["pos"] else ("N" if ex["neg"] else "?")) + quality[1]
     return stored, ex

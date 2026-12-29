@@ -744,7 +744,7 @@
     "domInfo_tesseract": "e704a74916b1f52a",
     "domInfo_pentatope": "797ad94570ed5469",
     "projection4": "a526d5b5ae40abdb",
-    "sym4": "1000f89df61c3ed9",
+    "sym4": "c749f40496981dba",
     "symDom_tesseract": "c2074579739f0f62",
     "symDom_pentatope": "a2e310b52be57a74",
     "ideas4_tesseract": "4795e099df685af8",
@@ -762,7 +762,10 @@
     "edgeDist4Tip": "ccd191d6d0fc0dad",
     "sphere3DistTitle": "3efb5728a51f44d8",
     "sphere3DistShell": "2c986cc77de110e0",
-    "sphere3DistTip": "4c98f356e3a81c92"
+    "sphere3DistTip": "4c98f356e3a81c92",
+    "srcInfoGaussPolar4": "eaabb66fee313ecb",
+    "symDom_hyperball": "d4195cdd34260bd4",
+    "symDom_sphere3": "0911103d007747a1"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1534,7 +1537,7 @@
   "domInfo_tesseract": "Der Tesserakt [−1,1]⁴ hat das Hypervolumen 16. Die Zeichnung ist eine 4D-Projektion, kein dreidimensionales Gebiet.",
   "domInfo_pentatope": "Der Standard-4-Simplex hat fünf Ecken und das Hypervolumen 1/24. Die Zeichnung ist eine 4D-Projektion.",
   "projection4": "4D → 3D Perspektive",
-  "sym4": "Die vollen Symmetriegruppen haben Ordnung 384 (Vorzeichenwechsel und Koordinatenpermutationen des Tesserakts) bzw. 120 (Permutationen der fünf Simplex-Ecken). Interaktive Untergruppendiagramme fehlen noch.",
+  "sym4": "Der Tesserakt besitzt 384 vorzeichenbehaftete Koordinatenpermutationen, das Pentatop 120 Eckenpermutationen. Hyperball und 3-Sphäre sind unter allen orthogonalen Abbildungen invariant, darunter den 384 vorzeichenbehafteten Koordinatenpermutationen. Interaktive Untergruppendiagramme fehlen noch.",
   "symDom_tesseract": "Alle 384 vorzeichenbehafteten Koordinatenpermutationen erhalten den Tesserakt.",
   "symDom_pentatope": "Die Permutation der fünf baryzentrischen Koordinaten ergibt 120 Simplex-Symmetrien.",
   "ideas4_tesseract": "Vier Intervallregeln lassen sich durch ein Tensorprodukt kombinieren. Numerische Regeln können alle vier Koordinaten und Gewichte gleichzeitig optimieren. Die Winkelansicht benutzt die zentrierten Winkel 2 arcsin(x)/π, eine gespiegelte und verschobene Form von arccos(x). Beide Ansichten projizieren 4D nach 3D: Punkte in größerer Tiefe der vierten Koordinate werden zur Mitte verkleinert. Die optionale Animation dreht den 4D-Raum. Ziehen dreht die 3D-Kamera.",
@@ -1553,5 +1556,8 @@
   "edgeDist4Tip": "Abstand zur Mitte in Winkelkoordinaten, Balkenbreite h = π/(n+2). Tesserakt: C = max_i arcsin|x_i|. Pentatop: C = arcsin √(1/5) − min_j arcsin √λ_j (alle fünf baryzentrischen Koordinaten). Hyperball: C = (π/2)R mit R⁴ = ½t²(3−t), t = 1−√(1−r²), r = ‖x‖. Balken 0 beginnt in der Mitte; leere Balken bleiben sichtbar. Gezeigt werden Knotenzahlen, keine gewichtete Dichte und kein angenommenes Gitter. Für n = {n} ist h = {uv}.",
   "sphere3DistTitle": "Abstand zur Mitte (Radius)",
   "sphere3DistShell": "Radius 1",
-  "sphere3DistTip": "Jeder gültige Knoten der Einheits-3-Sphäre hat im vierdimensionalen Raum Radius 1. Auf ihrer Oberfläche gibt es weder eine intrinsische Mitte noch radiale Schalen. Alle solchen Knoten liegen daher in einem Balken; ungültige Knoten werden separat gezählt."
+  "sphere3DistTip": "Jeder gültige Knoten der Einheits-3-Sphäre hat im vierdimensionalen Raum Radius 1. Auf ihrer Oberfläche gibt es weder eine intrinsische Mitte noch radiale Schalen. Alle solchen Knoten liegen daher in einem Balken; ungültige Knoten werden separat gezählt.",
+  "srcInfoGaussPolar4": "Produktregel in zwei Polarebenen mit 2m äquidistanten Knoten pro Winkel, m = {m} (exakt bis Grad {e}).",
+  "symDom_hyperball": "Alle orthogonalen Abbildungen erhalten den Hyperball. Die vorzeichenbehafteten Koordinatenpermutationen bilden eine endliche Untergruppe der Ordnung 384.",
+  "symDom_sphere3": "Alle orthogonalen Abbildungen erhalten die 3-Sphäre. Die vorzeichenbehafteten Koordinatenpermutationen bilden eine endliche Untergruppe der Ordnung 384."
 }

@@ -744,7 +744,7 @@
     "domInfo_tesseract": "e704a74916b1f52a",
     "domInfo_pentatope": "797ad94570ed5469",
     "projection4": "a526d5b5ae40abdb",
-    "sym4": "1000f89df61c3ed9",
+    "sym4": "c749f40496981dba",
     "symDom_tesseract": "c2074579739f0f62",
     "symDom_pentatope": "a2e310b52be57a74",
     "ideas4_tesseract": "4795e099df685af8",
@@ -762,7 +762,10 @@
     "edgeDist4Tip": "ccd191d6d0fc0dad",
     "sphere3DistTitle": "3efb5728a51f44d8",
     "sphere3DistShell": "2c986cc77de110e0",
-    "sphere3DistTip": "4c98f356e3a81c92"
+    "sphere3DistTip": "4c98f356e3a81c92",
+    "srcInfoGaussPolar4": "eaabb66fee313ecb",
+    "symDom_hyperball": "d4195cdd34260bd4",
+    "symDom_sphere3": "0911103d007747a1"
   },
   "workspaceLabel": "图集工作区",
   "workspaceOverview": "概览",
@@ -1533,7 +1536,7 @@
   "domInfo_tesseract": "四维超立方体 [−1,1]⁴ 的超体积为 16。图示为四维投影，而非三维区域。",
   "domInfo_pentatope": "标准四维单纯形有五个顶点，超体积为 1/24。图示为四维投影。",
   "projection4": "4D → 3D 透视投影",
-  "sym4": "完整对称群的阶分别为 384（超立方体的带符号坐标置换）和 120（单纯形五个顶点的置换）。暂未提供交互式子群图。",
+  "sym4": "四维超立方体有 384 种带符号坐标置换，四维单纯形有 120 种顶点置换。Hyperball 与三维球面在所有正交变换下保持不变，包括 384 种带符号坐标置换。目前没有交互式子群图。",
   "symDom_tesseract": "全部 384 个带符号的坐标置换均保持超立方体不变。",
   "symDom_pentatope": "五个重心坐标的置换给出 120 个单纯形对称变换。",
   "ideas4_tesseract": "四个区间公式可通过张量积组合，数值优化则可同时优化四个坐标与权重。角度视图使用中心化的角度 2 arcsin(x)/π，相当于反射和平移后的 arccos(x)。两个视图均将四维空间透视投影到三维，沿第四坐标变远的点缩向中心。动画旋转四维空间，拖动旋转三维相机。",
@@ -1552,5 +1555,8 @@
   "edgeDist4Tip": "角坐标中到中心的距离，柱宽 h = π/(n+2)。超立方体：C = max_i arcsin|x_i|。四维单纯形：C = arcsin √(1/5) − min_j arcsin √λ_j（全部五个重心坐标）。Hyperball：C = (π/2)R，其中 R⁴ = ½t²(3−t)，t = 1−√(1−r²)，r = ‖x‖。第 0 柱从中心开始，空柱仍可见。图中是节点数，而非加权密度或假设的格点。n = {n} 时，h = {uv}。",
   "sphere3DistTitle": "到中心的距离（半径）",
   "sphere3DistShell": "半径 1",
-  "sphere3DistTip": "单位三维球面上的每个有效节点在四维空间中的半径均为 1。球面自身没有内部中心或径向分层，因此所有有效节点都位于同一柱内；无效节点单独计数。"
+  "sphere3DistTip": "单位三维球面上的每个有效节点在四维空间中的半径均为 1。球面自身没有内部中心或径向分层，因此所有有效节点都位于同一柱内；无效节点单独计数。",
+  "srcInfoGaussPolar4": "两个极坐标平面上的乘积公式，每个角度有 2m 个等距节点，m = {m}（精确到 {e} 次）。",
+  "symDom_hyperball": "所有正交变换均保持 Hyperball 不变；带符号坐标置换构成阶为 384 的有限子群。",
+  "symDom_sphere3": "所有正交变换均保持三维球面不变；带符号坐标置换构成阶为 384 的有限子群。"
 }

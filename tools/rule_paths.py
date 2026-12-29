@@ -23,6 +23,10 @@ INTERVAL_IDS = {folder: family for family, folder in INTERVAL_FOLDERS.items()}
 # aliases, determine which rule degrees are available.
 LITERATURE_HOMES = {
     "zhang_cui_liu_2009": "2d", "dunavant_1985": "2d", "keast_1986": "3d",
+    "stenger_1971_ball": "4d",
+    "stroud_1967_ball": "4d",
+    "sloane_hardin_cara_2003": "3d",
+    "polytopes_s3_2010": "3d",
     "kuperberg_2006": "4d",
     "stroud_1964": "3d",
     "sawa_xu_2014": "4d",
@@ -119,7 +123,7 @@ EXPLICIT_SYMMETRIC = {
     "papanicolopulos_2016", "polyhedra_symmetric", "chuluunbaatar_2022",
     "diallo_worku_2026", "frontin_2021", "wandzura_xiao_2003",
     "witherden_vincent_2015", "worku_hicken_zingg_2024", "williams_2020",
-    "vandergalien_2026", "konyaev_1977", "gauss_legendre",
+    "vandergalien_2026", "konyaev_1977", "gauss_legendre", "polytopes_s3_2010",
 }
 EXPLICIT_ASYMMETRIC = set(ASYM_SLUG_IDS.values()) | {"polyhedra_nonsymmetric", "taylor_2008"}
 REPO_RULES = Path(__file__).resolve().parents[1] / "rules"

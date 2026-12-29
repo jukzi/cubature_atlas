@@ -242,6 +242,17 @@ def generate():
                 src="R"
                 print(dom,k,repr(val),"order",n,"delta",str(abs(numeric-last)),flush=True)
             result[dom][k]={"val":val,"src":src}
+    # Exact fourth-dimensional polynomial moments, evaluated offline at high precision.
+    with mp.workdps(60):
+        p2 = mp.pi**2
+        for dom, quad, poly in (
+            ("tesseract", mp.mpf(64)/3, mp.mpf(64)/9),
+            ("pentatope", mp.mpf(1)/90, mp.mpf(4)/11880),
+            ("hyperball", p2/3, 7*p2/192),
+            ("sphere3", 2*p2, 7*p2/16),
+        ):
+            result[dom] = {"quad4":{"val":float(quad),"src":"A"},
+                           "poly4":{"val":float(poly),"src":"A"}}
     check_round_domains(result)
     check_prism_pyramid(result)
     return result

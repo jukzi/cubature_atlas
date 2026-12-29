@@ -1,0 +1,23 @@
+{
+  "id": "stroud_1967_ball",
+  "tag": "ST67B",
+  "role": "literature",
+  "name": {
+    "en": "A. H. Stroud (hyperball, literature)",
+    "de": "A. H. Stroud (Hyperkugel, Literatur)"
+  },
+  "short": {
+    "en": "A. H. Stroud",
+    "de": "A. H. Stroud"
+  },
+  "description": {
+    "en": "Published fifth- and seventh-degree symmetric ball cubature, PO variants with exterior nodes.",
+    "de": "Symmetrische Kugelregeln fünften und siebten Grades mit positiven Gewichten und außenliegenden Knoten."
+  },
+  "author": "A. H. Stroud",
+  "quality": "PO",
+  "references": [
+    78,
+    79
+  ]
+}
