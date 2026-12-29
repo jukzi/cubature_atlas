@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-99-2177-PI-SBR",
+ "file": "rules/atlas/sym/recursive_collocated/square/CA-C2-99-2177-PI-SBR.json",
+ "domain": "square",
+ "degree": 99,
+ "points": 2177,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bd2ba123b9bee99a",
+ "stored": {
+  "res_bound": 7.955045261696832e-14,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 1.5068319233494684e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.4302234448013743e-16,
+  "kratio": 0.6666933008749985,
+  "mode": "sym8",
+  "equations": 650,
+  "unknowns": 814,
+  "dist": 1.1438516630490737e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4.87,
+ "ok_stored": true,
+ "ok_exist": true
+}
