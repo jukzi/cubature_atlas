@@ -365,7 +365,7 @@ def valid_family_filter(spec):
     if not geometry(spec.get("geometry")) or not weights(spec.get("weights")):
         return False
     for name, validator, extra in (("geometryByDomain", geometry, set()), ("weightsByDomain", weights, set()),
-                                    ("productGeometry", geometry, {"default"})):
+                                    ("productGeometry", geometry, {"default"}), ("geometryLimitByDomain", geometry, set())):
         overrides = spec.get(name, {})
         if not isinstance(overrides, dict) or any(
                 k not in set(DOMAINS) | extra or not validator(v) for k, v in overrides.items()):
@@ -541,9 +541,10 @@ def save_rule_meta_cache(meta, keys, results, tasks):
         # Old metadata caches predate the quality filter. Compute its base
         # predicates once from the actual rule, then keep the compact result.
         # Never turn a lazy cache entry into a permanently hydrated rule.
-        if "_filter_base_v1" not in r:
+        r.pop("_filter_base_v1", None)
+        if "_filter_base_v2" not in r:
             had_points = "nodes" in r
-            r["_filter_base_v1"] = rule_filter_base(r)
+            r["_filter_base_v2"] = rule_filter_base(r)
             if not had_points:
                 r.pop("nodes", None)
                 r.pop("weights", None)
@@ -1131,6 +1132,10 @@ def rule_filter_base(rule):
             weights.append("equal")
         if geometry >= 1:
             x = np.asarray(rule["nodes"], dtype=float)
+            # In 1D the facets are the two endpoints. The family-specific
+            # multidimensional checker intentionally returns None for this case.
+            if geometry == 2 and rule["domain"] == "interval" and (                    np.any(np.abs(x[:, 0] + 1) <= INSIDE_TOL) and                    np.any(np.abs(x[:, 0] - 1) <= INSIDE_TOL)):
+                geometry = 3
             with np.errstate(divide="ignore", invalid="ignore"):
                 deviation = theoretical_weight_deviation(rule["domain"], x, w)
             if np.isfinite(deviation) and deviation <= THEO_WEIGHT_TOL:
@@ -1140,7 +1145,7 @@ def rule_filter_base(rule):
 
 def rule_filter_properties(rule):
     """Use compact cache predicates and add the independently cached facet flag."""
-    base = rule.get("_filter_base_v1")
+    base = rule.get("_filter_base_v2")
     if base is None:
         base = rule_filter_base(rule)
     geometry = base["geometry"]

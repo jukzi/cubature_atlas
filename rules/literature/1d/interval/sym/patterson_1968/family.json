@@ -2,6 +2,7 @@
   "id": "patterson_1968",
   "tag": "PA",
   "role": "literature",
+  "filter": {"geometry": 2, "weights": ["positive"]},
   "quality": "PI",
   "name": {
     "en": "Patterson (interval, literature)",

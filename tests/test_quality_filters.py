@@ -28,6 +28,8 @@ class QualityFilters(unittest.TestCase):
         self.assertEqual(props("sphere", "PI", "full", [[0, 0, 1], [0, 0, -1]], [2, 2])["weights"],
                          ["positive", "equal", "theoretical"])
         theory = props("interval", "PI", "full", [[0], [.6]], [1, .8])
+        self.assertEqual(props("interval", "PI", "full", [[-1], [1]], [1, 1])["geometry"], 3)
+        self.assertEqual(props("interval", "NI", "full", [[-1], [1]], [-1, -1])["geometry"], 2)
         self.assertIn("theoretical", theory["weights"])
         self.assertNotIn("equal", theory["weights"])
 
@@ -45,7 +47,7 @@ class QualityFilters(unittest.TestCase):
                 saved = json.loads(path.read_text())["old"]
             self.assertNotIn("nodes", old)
             self.assertNotIn("weights", old)
-            self.assertEqual(saved["_filter_base_v1"]["geometry"], 2)
+            self.assertEqual(saved["_filter_base_v2"]["geometry"], 2)
             cached = atlas.LazyRule(dict(saved, _path=str(p)))
             p.unlink()  # a warm filter must not need to reopen the rule data
             self.assertEqual(atlas.rule_filter_properties(cached),

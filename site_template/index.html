@@ -287,17 +287,18 @@ h1 em{font-style:normal;color:inherit}
 .kw{display:flex;flex-wrap:wrap;gap:6px}
 .kw span{font:400 12.5px var(--f-body);border:1px solid var(--line);border-radius:4px;padding:2px 9px;color:var(--muted);background:transparent}
 /* Reiter */
-.quality-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;padding:8px 0 12px;border-bottom:1px solid var(--line)}
+.quality-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:0 0 8px;border-bottom:1px solid var(--line)}
 .quality-filters[hidden]{display:none}
-.quality-axis{min-width:0;margin:0;padding:0;border:0}
-.quality-axis label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:600}
-.quality-axis output{font-weight:500;color:var(--muted);text-align:right}
-.quality-axis input{width:100%;margin:5px 0 2px;accent-color:var(--accent)}
-.quality-ticks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:11px;color:var(--muted);text-align:center}
-.quality-ticks button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:2px;overflow-wrap:anywhere}
-.quality-ticks button:first-child{text-align:left}.quality-ticks button:last-child{text-align:right}
-.quality-ticks button[aria-pressed=true]{color:var(--accent);font-weight:700}
-@media(max-width:540px){.quality-filters{grid-template-columns:1fr;gap:8px}}
+.quality-axis{display:flex;align-items:center;gap:8px;flex:1 1 420px;min-width:0;margin:0;padding:0;border:0}
+.quality-axis:last-child{flex-basis:340px}
+.quality-axis-label{flex:none;font:600 12px/1.2 var(--f-body);color:var(--muted);white-space:nowrap}
+.quality-segments{display:grid;grid-template-columns:repeat(4,minmax(0,auto));flex:1;min-width:0;gap:2px;padding:2px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.quality-segments[data-count="3"]{grid-template-columns:repeat(3,minmax(0,auto))}
+.quality-segments button{appearance:none;min-width:0;border:0;border-radius:5px;padding:5px 7px;background:transparent;color:var(--muted);font:500 12px/1.15 var(--f-body);text-align:center;cursor:pointer;overflow-wrap:anywhere;transition:background .12s,color .12s}
+.quality-segments button:hover{background:var(--surface);color:var(--ink)}
+.quality-segments button[aria-checked=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.quality-segments button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:540px){.quality-filters{gap:5px}.quality-axis{flex-basis:100%;gap:5px}.quality-segments button{padding:5px 3px;font-size:11px}}
 .tabbar{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .tgroup{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
 .tgroup+.tgroup{padding-left:16px;border-left:1px solid var(--line)}
@@ -776,16 +777,14 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="tabbar" id="tabbar" role="group"></div>
   <div class="tabbar" id="data-domains" role="tablist" data-i-label="rpDomain" hidden></div>
   <div class="quality-filters" id="quality-filters" role="group" data-i-label="qualityFilter">
-    <fieldset class="quality-axis">
-      <label for="quality-geometry"><span data-i="qualityGeometry"></span><output id="quality-geometry-out"></output></label>
-      <input id="quality-geometry" type="range" min="0" max="3" step="1" value="2">
-      <div class="quality-ticks" id="quality-geometry-ticks"></div>
-    </fieldset>
-    <fieldset class="quality-axis">
-      <label for="quality-weights"><span data-i="qualityWeights"></span><output id="quality-weights-out"></output></label>
-      <input id="quality-weights" type="range" min="0" max="3" step="1" value="1">
-      <div class="quality-ticks" id="quality-weights-ticks"></div>
-    </fieldset>
+    <div class="quality-axis">
+      <span class="quality-axis-label" id="quality-geometry-label" data-i="qualityGeometry"></span>
+      <div class="quality-segments" id="quality-geometry" role="radiogroup" aria-labelledby="quality-geometry-label"></div>
+    </div>
+    <div class="quality-axis">
+      <span class="quality-axis-label" id="quality-weights-label" data-i="qualityWeights"></span>
+      <div class="quality-segments" id="quality-weights" role="radiogroup" aria-labelledby="quality-weights-label"></div>
+    </div>
   </div>
 </header>
 <main>
@@ -1042,6 +1041,13 @@ var QUALITY_WEIGHTS=[null,'positive','equal','theoretical'];
 var QUALITY_DEFAULT={geometry:2,weights:1};
 var quality=Object.assign({},QUALITY_DEFAULT),ALL_FAMILY_RULES=new Map(),FORMULA_FILTERS=Object.assign({},ATLAS.formulaFilters||{});
 function filterLevel(v,fallback){return /^[0-3]$/.test(v||'')?Number(v):fallback;}
+// Some geometry restrictions are not defined on every domain. Metadata
+// declares the upper level; a round domain uses the nearest meaningful level
+// without forgetting the user's preference when switching back to a polygon.
+function qualityGeometryLimit(dom){
+  return ATLAS.families.reduce((v,f)=>Math.min(v,f.filter?.geometryLimitByDomain?.[dom]??3),3);
+}
+function qualityForDomain(selection,dom){return {geometry:Math.min(selection.geometry,qualityGeometryLimit(dom)),weights:selection.weights};}
 function qualityMatches(spec,selection){
   if(!spec)return selection.geometry===0&&selection.weights===0;
   return spec.geometry>=selection.geometry&&(!selection.weights||(spec.weights||[]).includes(QUALITY_WEIGHTS[selection.weights]));
@@ -1055,13 +1061,21 @@ function formulaFilterMatch(k,dom){
   var spec=FORMULA_FILTERS[k];
   if(!spec)return true;
   if(dom!=='interval'&&spec.productGeometry)spec={geometry:spec.productGeometry[dom]??spec.productGeometry.default,weights:spec.weights};
-  return qualityMatches(spec,quality);
+  return qualityMatches(spec,qualityForDomain(quality,dom));
 }
+function familyAllRulesMatch(f,dom,rules,selection){
+  selection=qualityForDomain(selection,dom);
+  if(!rules.length)return false;
+  // Named families are guarantees, not lucky examples. Literature without
+  // an explicit guarantee is eligible only when every stored rule matches.
+  return (f.role==='literature'&&!f.filter||qualityMatches(familyFilterSpec(f,dom),selection))&&
+    rules.every(r=>qualityMatches(ruleFilterSpec(r),selection));
+}
+function namedFamilyMatch(f,dom){return familyAllRulesMatch(f,dom,(ALL_FAMILY_RULES.get(f)||{})[dom]||[],quality);}
 function filterFamilyRules(f,dom,rules,selection){
-  if(f.role==='literature')return rules.filter(r=>qualityMatches(ruleFilterSpec(r),selection));
-  // An Atlas-family button is a guarantee, not a selection of lucky examples.
-  // Also verify every stored instance in case metadata and data ever disagree.
-  return qualityMatches(familyFilterSpec(f,dom),selection)&&rules.every(r=>qualityMatches(ruleFilterSpec(r),selection))?rules:[];
+  // The aggregate Literature selector is the only rule-wise exception.
+  if(f.role==='literature'){var effective=qualityForDomain(selection,dom);return rules.filter(r=>qualityMatches(ruleFilterSpec(r),effective));}
+  return familyAllRulesMatch(f,dom,rules,selection)?rules:[];
 }
 function readQuality(q){
   var result={geometry:filterLevel(q.get('geometry'),2),weights:filterLevel(q.get('weights'),1)};
@@ -1107,7 +1121,7 @@ function LCOLS(d){
 function isF(k){return typeof k==='string'&&k.indexOf('f:')===0;}
 function famOf(k){for(var i=0;i<FAMX.length;i++)if(FAMX[i].k===k)return FAMX[i];return null;}
 function famShort(k){var x=famOf(k);return x?x.f.short[LANG]:k;}
-function famHas(k,dom){var x=famOf(k);return !!(x&&x.f.rules[dom]&&x.f.rules[dom].length);}
+function famHas(k,dom){var x=famOf(k);return !!(x&&x.f.rules[dom]&&x.f.rules[dom].length&&(x.f.role!=='literature'||namedFamilyMatch(x.f,dom)));}
 function famRule(k,dom,n){var x=famOf(k),b=null;if(!x)return null;(x.f.rules[dom]||[]).forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n))b=r;});return b?{n:b.n,pts:b.pts,deg:b.deg,id:b.id,q:b.q,url:b.url,sym:b.sym}:null;}
 /* The viewer shows only rules that exist with exactly the selected degree (no rule of a higher degree in its place).
    exactView(source,dom,n): the rule with the fewest nodes of that source and exactly degree n, or null. */
@@ -2018,6 +2032,12 @@ FORMULA.forEach(function(k){
 });
 }
 rebuildRuleCatalog();
+// Preserve the individual citation/ID in ruleCatalog. Only group partial
+// literature families under the general Literature heading in selectors.
+var LITERATURE_GROUP={id:'literature',role:'literature',references:[],short:{},name:{},folders:{}};
+LANGS.forEach(function(l){LITERATURE_GROUP.short[l]=LITERATURE_GROUP.name[l]=T[l].srcLitB;});
+function displayedRuleFamily(f,dom){return f.role==='literature'&&!namedFamilyMatch(f,dom)?LITERATURE_GROUP:f;}
+function displayedCatalog(dom){var groups=new Map();return (ruleCatalog[dom]||[]).map(function(item){if(!groups.has(item.family))groups.set(item.family,displayedRuleFamily(item.family,dom));return {rule:item.rule,family:groups.get(item.family),source:item.family};});}
 function storedSelection(){
   return st.rule?(ruleCatalog[st.dom]||[]).find(function(item){return item.rule.id===st.rule;})||null:null;
 }
@@ -2036,6 +2056,7 @@ function markExternalLink(link){
 }
 function renderRuleIndex(){
   if(!dataDomain)dataDomain=st.dom;
+  renderQualityControls();
   dataTabs.forEach(function(tab){
     var active=tab.dataset.domain===dataDomain;
     tab.setAttribute('aria-selected',active);
@@ -2047,9 +2068,8 @@ function renderRuleIndex(){
   table.tHead.replaceChildren();
   var body=table.tBodies[0],header=table.tHead.insertRow();
   body.replaceChildren();
-  var families=ATLAS.families.filter(function(family){
-    return family.rules[dataDomain]&&family.rules[dataDomain].length;
-  }).map(function(family){
+  var entries=displayedCatalog(dataDomain);
+  var families=Array.from(new Set(entries.map(function(entry){return entry.family;}))).map(function(family){
     var ref=REFS.find(function(r){return r.n===(family.references||[])[0];});
     var atlasName={pi:'Atlas PI',po:'Atlas PO'}[family.role];
     return {family:family,ref:ref,atlasName:atlasName,year:atlasName?2026:ref?parseInt(ref.y,10)||0:0};
@@ -2082,10 +2102,10 @@ function renderRuleIndex(){
       comment.textContent=note;
       heading.append(comment);
     }
-    var countLine=document.createElement('small'),count=(ruleCatalog[dataDomain]||[]).filter(function(e){return e.family===family;}).length;
+    var countLine=document.createElement('small'),count=entries.filter(function(e){return e.family===family;}).length;
     countLine.textContent=t('dataRuleCount').replace('{n}',fmt(count));
     heading.append(countLine);
-    var folderLine=document.createElement('small'),paths=family.allFolders?.[dataDomain]||[(family.folders||{})[dataDomain]||('rules/'+encodeURIComponent(family.id)+'/'+encodeURIComponent(dataDomain))];
+    var folderLine=document.createElement('small'),paths=family===LITERATURE_GROUP?['rules/literature']:family.allFolders?.[dataDomain]||[(family.folders||{})[dataDomain]||('rules/'+encodeURIComponent(family.id)+'/'+encodeURIComponent(dataDomain))];
     paths.forEach(function(path,i){var folder=document.createElement('a');
       folder.href=ATLAS.links.repo+'/tree/main/'+path;markExternalLink(folder);
       folder.textContent=paths.length===1?t('dataFolder'):path.split('/').slice(-2).join('/');
@@ -2096,12 +2116,12 @@ function renderRuleIndex(){
     header.append(heading);
   });
   var degrees=new Map();
-  (ruleCatalog[dataDomain]||[]).forEach(function(entry){
+  entries.forEach(function(entry){
     var degree=entry.rule.deg;
     if(!degrees.has(degree))degrees.set(degree,new Map());
     var byFamily=degrees.get(degree);
     if(!byFamily.has(entry.family))byFamily.set(entry.family,[]);
-    byFamily.get(entry.family).push(entry.rule);
+    byFamily.get(entry.family).push(entry);
   });
   Array.from(degrees.keys()).sort(function(a,b){return a-b;}).forEach(function(degree){
     var row=body.insertRow(),byFamily=degrees.get(degree);
@@ -2111,13 +2131,14 @@ function renderRuleIndex(){
     row.append(degreeHeading);
     families.forEach(function(entry){
       var cell=row.insertCell();
-      (byFamily.get(entry.family)||[]).forEach(function(rule){
-        var item=document.createElement('div'),link=document.createElement('a');
+      (byFamily.get(entry.family)||[]).forEach(function(record){
+        var rule=record.rule,item=document.createElement('div'),link=document.createElement('a');
         item.className='data-rule';
         link.href=rule.url;
         markExternalLink(link);
         link.textContent=fmt(rule.n);
         link.setAttribute('aria-label',fmt(rule.n)+' '+t('nodes')+' · '+rule.id);
+        if(record.family!==record.source)link.title=record.source.name[LANG];
         item.append(link);
         cell.append(item);
       });
@@ -3123,7 +3144,7 @@ function symHref(dom,s){return '#'+symAnchor(dom,s&&SY_KEYS[dom]&&SY_KEYS[dom].i
 // A formula from the viewer may have no stored rule ID. Keep its degrees
 // local to Comparison and construct points only for the selected degree.
 function comparisonCatalog(dom,ids){
-  var list=ruleCatalog[dom]||[],dim=DOM[dom].dim;
+  var list=typeof displayedCatalog==='function'?displayedCatalog(dom):(ruleCatalog[dom]||[]),dim=DOM[dom].dim;
   for(var kind of (dim===1?['gauss','cc','lob']:['gauss'])){
     var prefix='formula-'+dom+'-'+kind;
     if(!ids.some(id=>id.startsWith(prefix+'@'))||!hasStored(kind,dom))continue;
@@ -3629,6 +3650,7 @@ function renderDomains(force){var key=LANG;if(workspace!=='domains'&&!force){dom
 function showWorkspace(key){
   if(key!=='domains'&&!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
   workspace=key;
+  renderQualityControls();
   var ovb=document.getElementById('tab-domains');if(ovb)ovb.setAttribute('aria-pressed',key==='domains');
   document.querySelectorAll('#tabbar .tab[data-dom]').forEach(function(b){b.setAttribute('aria-pressed',key!=='domains'&&b.dataset.dom===st.dom);});
   $('#tabbar').hidden=key==='help'||key==='data';
@@ -6253,7 +6275,7 @@ function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;do
     if(/^https?:$/.test(link.protocol)&&link.origin!==location.origin)markExternalLink(link);
   });}
 function exClampDeg(){var lim=EXMX();if(st.n>lim){var m=ruleAt(lim)?lim:degNext(lim,-1);st.n=m==null?lim:m;viewer();}}
-function refresh(){syncRotation4();if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2&&DOM[st.dom].dim<4?'':'none';$('#b-dance').style.display=DOM[st.dom].dim===4?'none':'';['#b-pack','#b-sym','#b-cells'].forEach(function(q){$(q).style.display=DOM[st.dom].dim===4?'none':'';});if(DOM[st.dom].dim===4)$('#b-guides').hidden=true;$('#b-compE').hidden=DOM[st.dom].dim===4;$('#dhist').hidden=false;renderSym();renderIdeas();renderComparison();}
+function refresh(){renderQualityControls();syncRotation4();if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2&&DOM[st.dom].dim<4?'':'none';$('#b-dance').style.display=DOM[st.dom].dim===4?'none':'';['#b-pack','#b-sym','#b-cells'].forEach(function(q){$(q).style.display=DOM[st.dom].dim===4?'none':'';});if(DOM[st.dom].dim===4)$('#b-guides').hidden=true;$('#b-compE').hidden=DOM[st.dom].dim===4;$('#dhist').hidden=false;renderSym();renderIdeas();renderComparison();}
 window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -6397,13 +6419,28 @@ function rebuildQualityModel(){
   renderQualityControls();
 }
 function renderQualityControls(){
+  var dom=workspace==='data'?(dataDomain||st.dom):st.dom,effective=qualityForDomain(quality,dom);
   Object.keys(QUALITY_LABELS).forEach(function(axis){
-    var input=$('#quality-'+axis),out=$('#quality-'+axis+'-out'),ticks=$('#quality-'+axis+'-ticks');
-    input.value=quality[axis];out.textContent=t(QUALITY_LABELS[axis][quality[axis]]);input.setAttribute('aria-valuetext',out.textContent);
-    ticks.replaceChildren();
-    QUALITY_LABELS[axis].forEach(function(label,i){
-      var b=document.createElement('button');b.type='button';b.textContent=t(label);b.setAttribute('aria-pressed',i===quality[axis]);
-      b.onclick=function(){changeQuality(axis,i);};ticks.append(b);
+    var group=$('#quality-'+axis),labels=QUALITY_LABELS[axis],count=axis==='geometry'?qualityGeometryLimit(dom)+1:labels.length;
+    group.dataset.count=String(count);
+    labels.forEach(function(label,i){
+      var b=group.children[i];
+      if(!b){
+        b=document.createElement('button');b.type='button';b.setAttribute('role','radio');
+        b.onclick=function(){changeQuality(axis,i);};
+        b.onkeydown=function(e){
+          var next,n=Number(group.dataset.count);
+          if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%n;
+          else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i+n-1)%n;
+          else if(e.key==='Home')next=0;
+          else if(e.key==='End')next=n-1;
+          else return;
+          e.preventDefault();changeQuality(axis,next);group.children[next].focus();
+        };
+        group.append(b);
+      }
+      b.hidden=i>=count;b.textContent=t(label);b.setAttribute('aria-checked',String(i===effective[axis]));
+      b.tabIndex=i===effective[axis]?0:-1;
     });
   });
 }
@@ -6411,9 +6448,6 @@ function changeQuality(axis,level){
   if(quality[axis]===level)return;
   navigate(function(){quality[axis]=level;rebuildQualityModel();refresh();if(workspace==='data')renderRuleIndex();});
 }
-Object.keys(QUALITY_LABELS).forEach(function(axis){
-  $('#quality-'+axis).oninput=function(){changeQuality(axis,Number(this.value));};
-});
 urlRead();
 applyLang();
 renderQualityControls();

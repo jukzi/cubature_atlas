@@ -2,6 +2,7 @@
   "id": "gauss_kronrod",
   "tag": "GK",
   "role": "literature",
+  "filter": {"geometry": 2, "weights": ["positive"]},
   "quality": "PI",
   "name": {
     "en": "Gauss–Kronrod (interval, literature)",
