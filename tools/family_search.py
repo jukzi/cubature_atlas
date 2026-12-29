@@ -1378,7 +1378,7 @@ class Search:
                     print(f"Trying tetrahedral lattice ratio {ratio}", flush=True)
                     cap = ("--max-points",self.boundary_cap) if self.boundary_cap is not None else ()
                     self.run("sbp_collocated.py", *common, "--tetra-lattice", ratio,
-                             "--weight-floor", 0.01, "--save-start")
+                             "--weight-floor", 0.01, "--save-start", *cap)
                     if self.best:
                         break
             elif mode == "recursive" and self.n >= 13 and self.dom in ("triangle", "square", "cube"):
