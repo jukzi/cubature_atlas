@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Antipodal Halton volume grid with nearest-node relaxation, degree continuation, exact equal-weight Cartesian Gegenbauer/Jacobi orthogonal fit and unrestricted fixed-weight polish.",
  "reproduce": {"script": "code/ball_equal_free_search.py", "seed": 42, "command": "python code/ball_equal_free_search.py --degree 19 --points 882 --family theoretical_weights --seed 42 --seconds 175.0 --max-removals 0 --out DIR"},
