@@ -9,6 +9,7 @@ Like the other proofs of the atlas it shows that an exact rule exists within a c
 that its weights have the stored signs; where the nodes lie is checked numerically (exact rational margin, tolerance INSIDE_TOL).
 
 The tesseract also admits exact four-point orbits under simultaneous quarter turns in both planes and central inversion pairs (plus the origin).
+For hyperball rules an exact coordinate-plane reflection can also reduce the independent monomial system.
 For small-degree pentatope rules the verifier also checks exact orbits under two independent barycentric coordinate swaps; one representative
 of each homogeneous barycentric monomial orbit suffices because the rule and exact measure share this symmetry.
 Otherwise the stored rule must be invariant under the full group of the domain (hyperoctahedral group of order 384 on the tesseract, S5 of
@@ -935,8 +936,62 @@ def singleton_orbits(dom,Xq,Wq):
     return [(orb,list(p),w,[i]) for i,(p,w) in enumerate(zip(Xq,Wq))]
 
 
-def prove(dom, n, X, W, Xq, Wq, paired=False):
-    if paired:
+class ReflectionBasis(Tesseract):
+    """All monomials even in the reflected coordinate, no other symmetry."""
+    invariant = True
+
+    def __init__(self,n,axis):
+        self.n = n
+        self.exps = [a for a in itertools.product(range(n+1),repeat=4)
+                     if sum(a)<=n and a[axis]%2==0]
+        self.integrals = [radial_moment(a,False) for a in self.exps]
+
+
+def reflection_orbits(Xq,Wq):
+    """Exact coordinate-plane reflection; no approximate matches or missing nodes."""
+    by_point = {tuple(p):i for i,p in enumerate(Xq)}
+    if len(by_point)!=len(Xq):
+        return None,None
+    for axis in range(4):
+        if not any(p[axis] for p in Xq):
+            continue
+        partners=[]
+        for i,p in enumerate(Xq):
+            q=list(p);q[axis]=-q[axis]
+            j=by_point.get(tuple(q))
+            if j is None or Wq[j]!=Wq[i]:
+                break
+            partners.append(j)
+        if len(partners)!=len(Xq):
+            continue
+        out=[]
+        for i,j in enumerate(partners):
+            if j<i:
+                continue
+            active=[k for k in range(4) if j!=i or k!=axis]
+            orb=Orbit("hyperball",None,None,len(active))
+            orb.fixed_match=True
+            const=(Fraction(0),)*4
+            D=tuple(tuple(Fraction(k==a) for a in active) for k in range(4))
+            orb.points.append((const,D))
+            group=[i]
+            if j!=i:
+                D2=tuple(tuple(-v if k==axis else v for v in row) for k,row in enumerate(D))
+                orb.points.append((const,D2))
+                group.append(j)
+            out.append((orb,[Xq[i][k] for k in active],Wq[i],group))
+        return out,axis
+    return None,None
+
+
+def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False):
+    if reflected:
+        orbits, axis = reflection_orbits(Xq,Wq)
+        if orbits is None or dom!="hyperball":
+            return dict(proved=False, mode="orbit-krawczyk", reason="no bijective exact coordinate reflection")
+        basis = ReflectionBasis(n,axis)
+        why = None
+    elif paired:
         orbits, pairs = detect_paired_simplex_orbits(Xq,Wq)
         if orbits is None:
             return dict(proved=False, mode="orbit-krawczyk", reason="no bijective pair-swap symmetry")
@@ -1248,6 +1303,14 @@ def radial_check(dom, n, Xq, Wq):
             ex = prove(dom, n, X, W, Xq, Wnorm)
         except (ArithmeticError, ValueError) as e:
             ex = dict(proved=False, mode="hyperball-krawczyk", reason=str(e))
+
+        if not ex.get("proved"):
+            try:
+                reflected = prove(dom,n,X,W,Xq,Wnorm,reflected=True)
+                if reflected.get("proved"):
+                    ex = reflected
+            except (ArithmeticError,ValueError):
+                pass
         if not ex.get("proved"):
             from verify_hyperball import prove_radial
             ex = prove_radial(n,Xq,Wnorm) or ex
