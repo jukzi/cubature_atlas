@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-02-4-PI-FD",
+ "file": "rules/literature/2d/torus/asym/fedotova_2025/CA-Q3-02-4-PI-FD.json",
+ "domain": "torus",
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": null,
+ "sha": "8547789e4fec896a",
+ "stored": {
+  "res_bound": 1.084763601747283e-16,
+  "res_ok": true,
+  "margin_exact": -5.551115123125783e-16,
+  "minw_exact": 17.111123866794433,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-krawczyk",
+  "dist": 9.726428195198536e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 10,
+  "unknowns": 12,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.69883430278124e-15,
+  "dw": 9.726428185472105e-15
+ },
+ "seconds": 0.21,
+ "ok_stored": true,
+ "ok_exist": true
+}

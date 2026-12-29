@@ -1,0 +1,20 @@
+{
+ "id": "CA-Q3-02-4-PI-FD",
+ "family": "fedotova_2025",
+ "domain": "torus",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "none",
+ "author": "Fedotova, Medvedeva, Katsunova",
+ "source": "Fedotova, Medvedeva, Katsunova, Mat. Struct. Model. 2025 No. 3 (75) 80-89, doi 10.24147/2222-8772.2025.3.80-89, Table 2 (r = 2); CC BY",
+ "method": "Orbit structure and the printed 4-digit values of the publication, refined by Gauss-Newton on the exact moment equations (code/import_torus_fedotova.py); weights multiplied by the surface area 8 pi^2.",
+ "nodes": [
+  [2.866025403697152, -2.2367989062444106e-05, 0.5000000000000001, 17.597010187320826],
+  [-0.7112699701325713, -2.87939749763187, -0.2587442192890433, 18.223277223120316],
+  [-0.18332318637520717, 1.4001457748411446, -0.8089308262969347, 26.025423931479285],
+  [-1.9110810600434536, 0.9369966118729968, 0.9917192092141776, 17.111123866794433]
+ ]
+}
