@@ -1430,5 +1430,6 @@
   [0.06692839945324867, 0.0, 0.06692839945324867, 0.0029581851728717446],
   [0.06692839945324867, 0.06692839945324867, 0.0, 0.0029581851728717446]
  ],
- "copied_from": "rules/equal_weights/ball/CA-B3-21-1416-PI-EQW.json"
+ "copied_from": "rules/equal_weights/ball/CA-B3-21-1416-PI-EQW.json",
+ "interpolation": {"degree": 17, "condition": 20332.06423903774}
 }

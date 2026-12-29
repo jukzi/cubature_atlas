@@ -28,5 +28,6 @@
   [0.46558765645301425, 0.46558765645301425, 0.46558765645301425, 0.3183645818890536],
   [0.0, 0.0, 0.0, 0.6191365218518756]
  ],
- "author": "OpenAI Codex (AI-assisted)"
+ "author": "OpenAI Codex (AI-assisted)",
+ "interpolation": {"degree": 2, "condition": 1.805254252887022}
 }

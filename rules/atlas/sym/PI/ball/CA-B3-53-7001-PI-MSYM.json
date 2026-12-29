@@ -7015,5 +7015,6 @@
   [0.07544276531093744, 0.07544276531093744, 0.07544276531093744, 0.001728000154657281],
   [0.0, 0.0, 0.0, 0.0017464294547409516]
  ],
- "copied_from": "rules/atlas/asym/PI/ball/CA-B3-53-7001-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/ball/CA-B3-53-7001-PI-MPC.json",
+ "interpolation": {"degree": 31, "condition": 127.9405743287376}
 }

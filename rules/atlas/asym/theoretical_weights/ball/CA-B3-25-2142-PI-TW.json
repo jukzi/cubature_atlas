@@ -2158,5 +2158,6 @@
  ],
  "_symkey": "full",
  "_symorder": 48,
- "copied_from": "rules/equal_weights/ball/CA-B3-25-2142-PI-EQW.json"
+ "copied_from": "rules/equal_weights/ball/CA-B3-25-2142-PI-EQW.json",
+ "interpolation": {"degree": 20, "condition": 7768.854378458453}
 }

@@ -6306,5 +6306,6 @@
   [0.7144434524279251, 0.5658774197072729, -0.4019434328457491, 0.00014613869602105132],
   [0.7144434524279251, 0.5658774197072729, 0.4019434328457491, 0.00014613869602105132]
  ],
- "copied_from": "rules/minimal_fully_symmetric/ball/CA-B3-51-6292-PI-MSYM.json"
+ "copied_from": "rules/minimal_fully_symmetric/ball/CA-B3-51-6292-PI-MSYM.json",
+ "interpolation": {"degree": 30, "condition": 932.5546041988897}
 }
