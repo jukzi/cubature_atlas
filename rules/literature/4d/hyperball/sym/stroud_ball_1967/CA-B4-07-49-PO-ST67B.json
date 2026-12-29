@@ -7,7 +7,7 @@
  "points": 49,
  "quality": "PO",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "A. H. Stroud",
  "source": "A. H. Stroud, Some Seventh Degree Integration Formulas for Symmetric Regions, SIAM J. Numer. Anal. 4 (1967), 37\u201344, DOI10.1137/0704004; Stroud 1971 S_n:7-1; checked against public mathematical transcription at https://github.com/zfergus/legacy-quadpy/tree/main/src/quadpy/sn (GPL-3.0 source; numerical/analytic facts reproduced independently).",
