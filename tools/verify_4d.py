@@ -1195,6 +1195,95 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
                 dev=up(dev), box=up(rho), wsum=wsum_stored, dist_exact=dist)
 
 
+def exact_square_grid(n, Xq, Wq):
+    """Prove a fully symmetric tesseract rule on a nearby rational-square grid.
+
+    A Lobatto grid can have dependent moment equations: the polynomial
+    vanishing on its nodes may also integrate to zero. A singular Newton
+    system is then unnecessary. Reconstruct the squared abscissae as rational
+    proposals, enclose their square roots, and solve the exact linear system
+    for the orbit weights. All independent AND dependent rows are checked.
+    """
+    if n > 15 or not Wq or len(Xq) != len(Wq) or min(Wq) <= 0:
+        return None
+    if len(set(map(tuple, Xq))) != len(Xq):
+        return None
+    groups = {}
+    for p, w in zip(Xq, Wq):
+        if len(p) != 4:
+            return None
+        key = tuple(sorted(abs(x) for x in p))
+        groups.setdefault(key, []).append((tuple(p), w))
+    # The candidate is accepted only with an exact full signed-permutation
+    # orbit at every representative, with no duplicates or missing members.
+    squared = {}
+    distance = Fraction(0)
+    for v in {x for p in groups for x in p}:
+        a = (v * v).limit_denominator(10**6)
+        if a < 0 or a > 1 or (a == 0) != (v == 0) or (a == 1) != (v == 1):
+            return None
+        lo, hi = sqrt_bounds(a) if a not in (0, 1) else (a, a)
+        distance = max(distance, abs(lo - v), abs(hi - v))
+        squared[v] = a
+    if len(set(squared.values())) != len(squared) or distance > Fraction(1, 10**10):
+        return None
+
+    basis = Tesseract(n)
+    orbits, weights, columns = [], [], []
+    for key, rows in groups.items():
+        expected = {p for perm in set(itertools.permutations(key))
+                    for p in itertools.product(*[(-v, v) if v else (v,) for v in perm])}
+        if expected != {p for p, _ in rows} or len({w for _, w in rows}) != 1:
+            return None
+        weights.append(rows[0][1])
+        orbits.append(len(rows))
+        # Sign flips vanish in every odd monomial. For each sorted even
+        # multi-index, the exact orbit moment is a rational sum of powers
+        # of the reconstructed squared abscissae.
+        powers = [tuple(squared[abs(v)] for v in p) for p in expected]
+        columns.append([sum(math.prod(v**(e//2) for v, e in zip(p, a)) for p in powers)
+                        for a in basis.exps])
+
+    # Work with weight corrections, prioritizing large weights as pivots;
+    # small unconstrained orbit weights then stay exactly as stored instead
+    # of losing their positive sign through an arbitrary nullspace choice.
+    order = sorted(range(len(weights)), key=lambda j: abs(weights[j]), reverse=True)
+    original = [[col[i] for col in columns] for i in range(len(basis.exps))]
+    matrix = [[row[j] for j in order] + [b - sum(a*w for a, w in zip(row, weights))]
+              for row, b in zip(original, basis.integrals)]
+    pivots = []
+    rank = 0
+    for j in range(len(order)):
+        i = next((i for i in range(rank, len(matrix)) if matrix[i][j]), None)
+        if i is None:
+            continue
+        matrix[rank], matrix[i] = matrix[i], matrix[rank]
+        pivot = matrix[rank][j]
+        matrix[rank] = [v / pivot for v in matrix[rank]]
+        for k, row in enumerate(matrix):
+            if k != rank and row[j]:
+                matrix[k] = [v - row[j] * p for v, p in zip(row, matrix[rank])]
+        pivots.append(j)
+        rank += 1
+        if rank == len(matrix):
+            break
+
+    witness = list(weights)
+    for k, j in enumerate(pivots):
+        witness[order[j]] += matrix[k][-1]
+    # Even if the rows were dependent, every invariant moment must be
+    # satisfied exactly by the proposed weights, and all must be positive.
+    if min(witness) <= 0 or any(sum(a*w for a, w in zip(row, witness)) != b
+                               for row, b in zip(original, basis.integrals)):
+        return None
+    distance = max(distance, max(abs(v-w) for v, w in zip(witness, weights)))
+    if distance > Fraction(1, 10**10):
+        return None
+    return dict(proved=True, mode="exact-square-grid", dist=up(distance), pos=True, neg=False,
+                equations=len(basis.exps), unknowns=len(weights), orbits=len(orbits), rank=rank,
+                dev=up(distance), box=0.0, wsum=sum(Wq), dist_exact=distance)
+
+
 def stored_residual(dom, n, Xq, Wq, *, normalized=False):
     """Certified normalized residual of all stored monomials through degree n.
 
@@ -1258,6 +1347,11 @@ def check(dom, n, Xq, Wq):
         ex = prove(dom, n, X, W, Xq, Wq)
     except (ArithmeticError, ValueError) as e:
         ex = dict(proved=False, mode="orbit-krawczyk", reason=str(e))
+    if dom == "tesseract" and minw > 0 and not (ex.get("proved") and ex.get("pos")):
+        try:
+            ex = exact_square_grid(n, Xq, Wq) or ex
+        except (ArithmeticError, ValueError):
+            pass
     # The unrestricted Jacobian of a compact, partially symmetric cubic
     # simplex rule can be singular. Only after the usual proof fails, try
     # the exact pair-swap invariant equations for small-degree simplex rules.
