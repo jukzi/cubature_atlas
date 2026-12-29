@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-10-73-PI-JN21",
+ "file": "rules/literature/3d/jaskowiec_sukumar_2021_nonsym/pyramid/CA-P3-10-73-PI-JN21.json",
+ "domain": "pyramid",
+ "degree": 10,
+ "points": 73,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c4ebb813d93ac60a",
+ "stored": {
+  "res_bound": 5.988152626082583e-15,
+  "res_ok": true,
+  "margin_exact": 0.0009387591319786836,
+  "minw_exact": 0.0011736288141552505,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3445940434603397e-16,
+  "kratio": 0.6666687488396994,
+  "mode": "full",
+  "equations": 286,
+  "unknowns": 292,
+  "dist": 2.1791060729077487e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.11,
+ "ok_stored": true,
+ "ok_exist": true
+}
