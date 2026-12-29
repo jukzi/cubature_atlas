@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-07-54-PI-PK",
+ "file": "rules/literature/4d/pinkse_2026/tesseract/CA-C4-07-54-PI-PK.json",
+ "domain": "tesseract",
+ "degree": 7,
+ "points": 54,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d7f9b70b89dec117",
+ "stored": {
+  "res_bound": 2.1683281650325983e-17,
+  "res_ok": true,
+  "margin_exact": 9.994930134e-07,
+  "minw_exact": 0.050261335260041604,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.869348012679525e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 130,
+  "unknowns": 135,
+  "orbits": 27,
+  "dev": 2.869348012679525e-16,
+  "box": 8.07265159374e-43,
+  "quality_proved": "PI"
+ },
+ "seconds": 31.76,
+ "ok_stored": true,
+ "ok_exist": true
+}
