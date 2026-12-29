@@ -32,6 +32,10 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+          # The publisher downloads finished site artifacts through the API.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/assemble_pages.py
       - name: Assemble main site and open same-repository previews
         env:
           GH_TOKEN: ${{ github.token }}

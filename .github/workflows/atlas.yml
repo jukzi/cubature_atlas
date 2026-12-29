@@ -22,8 +22,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         with:
           # A pull_request checkout is the test merge; its first parent is the base.
+          # The first pass needs only the pending-proof checker and changed rules.
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+      - uses: actions/checkout@v4
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+        with:
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
       - uses: actions/setup-python@v5
         with:
@@ -32,10 +41,17 @@ jobs:
         id: pending
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
+          python tools/checkout_pending.py --base HEAD^1
           out=$(python tools/prepare_pr_rules.py --base HEAD^1 --check-pending)
           echo "$out" >> "$GITHUB_OUTPUT"
           if [ "$out" = "pending=true" ]; then
             echo "Skipping site preview until Interval proofs minimises the proposed rule(s) and commits their .proof file(s)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Materialize full tree before building the preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.pending.outputs.pending != 'true'
+        run: |
+          if [ "$(git config --bool core.sparseCheckout || true)" = true ]; then
+            git sparse-checkout disable
           fi
       - name: Detect changed rule files
         if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
