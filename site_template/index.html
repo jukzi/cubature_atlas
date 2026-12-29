@@ -2298,6 +2298,10 @@ var SY_KEYS={prism:['full','c3h','c3v','d3','c2v','c3','mirror_h','mirror_v','c2
 SY_KEYS.disk=[];SY_SCH.disk={};SY_GEN.disk={};SY_SEED.disk=[.5,.2];SY_EX.disk=[.5,.2];SY_SEEDK.disk={};
 SY_KEYS.sphere=SY_KEYS.cube;SY_GEN.sphere=SY_GEN.cube;SY_SCH.sphere=SY_SCH.cube;SY_SEED.sphere=SY_SEED.cube;SY_EX.sphere=SY_EX.cube;SY_SEEDK.sphere=SY_SEEDK.cube;
 SY_KEYS.ball=SY_KEYS.cube;SY_GEN.ball=SY_GEN.cube;SY_SCH.ball=SY_SCH.cube;SY_SEED.ball=SY_SEED.cube;SY_EX.ball=SY_EX.cube;SY_SEEDK.ball=SY_SEEDK.cube;
+// Finite full-symmetry groups also used by the numerical classifier in 4D.
+var SY_FULL4={tesseract:[384,'B4'],pentatope:[120,'S5'],hyperball:[384,'B4'],sphere3:[384,'B4']};
+Object.keys(SY_FULL4).forEach(function(dom){SY_KEYS[dom]=['full','none'];});
+
 function symAnchor(dom,key){return 'sym-'+dom+'-'+key;}
 function symCounts(dom){var c={};(ruleCatalog[dom]||[]).forEach(function(it){var k=it.rule.sym?it.rule.sym[0]:'none';c[k]=(c[k]||0)+1;});return c;}
 /* degrees of the atlas rules of the domain with the symmetry key k, written with ranges ("4, 7, 20-23") */
@@ -2405,7 +2409,24 @@ function renderSym(force){var dom=st.dom,key=dom+'|'+LANG;if(!force&&symRendered
   $('#sym-intro').innerHTML=t('symIntro');$('#sym-read').innerHTML=t(dom==='sphere'?'symReadSphere':dom==='ball'?'symReadRoundBall':DOM[dom].dim===3?'symRead3':'symRead');
   $('#sym-domain').textContent=t('symDom_'+dom);
   var cnt=symCounts(dom),tot=(ruleCatalog[dom]||[]).length,toc=$('#sym-toc'),d3=DOM[dom].dim===3;toc.replaceChildren();
-  if(DOM[dom].dim===4){$('#sym-intro').textContent=t('sym4');$('#sym-read').textContent='';var a=document.createElement('article');a.id=symAnchor(dom,'none');box.append(a);return;}
+  if(DOM[dom].dim===4){
+    $('#sym-read').textContent=t('symRead4');
+    var spec=SY_FULL4[dom],lab=symLabel(dom,['full',spec[0],spec[1]]);
+    var link=document.createElement('a');link.href='#'+symAnchor(dom,'full');link.textContent=lab;toc.append(link);
+    var card=document.createElement('article');card.className='panel symcard';card.id=symAnchor(dom,'full');
+    var head=document.createElement('div');head.className='symhead';
+    var h=document.createElement('h3');h.textContent=lab;head.append(h);
+    var txt=document.createElement('div');txt.className='symtxt';
+    var p=document.createElement('p');p.innerHTML=t('symx_'+dom+'_full');txt.append(p);
+    var count=document.createElement('p');count.className='sub';
+    var pct=tot?100*(cnt.full||0)/tot:0;
+    count.textContent=(!cnt.full?t('symCount0'):pct<1?t('symPctLow'):t('symPct').replace('{p}',fmt(Math.round(pct)))).replace('{g}',symDegrees(dom,'full'));
+    txt.append(count);card.append(head,txt);box.append(card);
+    // Links from other stored symmetry groups lead to the overview, not to
+    // an incorrectly labelled full-symmetry diagram.
+    var a=document.createElement('span');a.id=symAnchor(dom,'none');box.prepend(a);
+    return;
+  }
   if(dom==='disk'){ $('#sym-intro').innerHTML=t('symIntro');$('#sym-read').innerHTML=t('symDiskRead');syDiskCards(box,toc,cnt);return;}
   /* simple groups first: by the number of images, and at the same number the groups with more mirrors first */
   var keys=SY_KEYS[dom].slice(),rank=function(k){var g=syGroup(dom,k),mir=0;g.cls.forEach(function(c){if(c.t==='mir1'||c.t==='mir2'||c.t==='mir3')mir+=c.maps.length;});return g.G.length*100-mir;};
@@ -3165,6 +3186,7 @@ $('#cmp-retry').onclick=function(){retryPts(st.dom);renderComparison();};
 function comparisonSymmetry(dom,actual,key){
   if(key==='none')return actual==='none';
   if(actual==='full'||actual===key)return true;
+  if(key==='full')return false;
   var group=syGroup(dom,actual).G;
   if(group.length%syGroup(dom,key).G.length)return false;
   return syGroup(dom,'full').G.some(function(Q){
@@ -4835,9 +4857,10 @@ function drawProjection4(canvas,c,rule,a,comparison){
   c.strokeStyle=cssv('--ink');c.fillStyle=cssv('--soft');c.lineWidth=1.5;c.beginPath();outline.forEach(function(q,i){if(i)c.lineTo(px(q[0]),py(q[1]));else c.moveTo(px(q[0]),py(q[1]));});c.closePath();c.fill();c.stroke();
   var names=['x','y','z','w'];c.font='13px sans-serif';c.fillStyle=cssv('--ink');c.textAlign='center';c.fillText(t('projection4')+' ('+names[a]+', '+names[a+1]+')',cw/2,36);c.fillText(names[a],cw-13,ch/2);c.fillText(names[a+1],cw/2,55);
   var hits=[],avg=d.vol/Math.max(1,pts.length),ws=pts.map(lastCol),wmin=ws.reduce(function(a,b){return Math.min(a,b);},Infinity),wmax=ws.reduce(function(a,b){return Math.max(a,b);},-Infinity),bins=comparison?comparison.bins:(typeof activeHistBin==='function'?activeHistBin():null),base=Math.max(2,Math.min(7,scale/(2*Math.sqrt(Math.max(pts.length,1))))),hover=comparison?comparison.hover:hov.i;
+  var palette=comparison?.palette||[cssv('--w0'),cssv('--w1')];
   function nodes(rows,alt){rows.forEach(function(p,i){var x=px(p[a]),y=py(p[a+1]),w=lastCol(p),rad=st.size?Math.max(2,Math.min(12,base*Math.sqrt(Math.abs(w)/avg))):base,out=!inDomain(st.dom,p);
     var tt=wmin<0?Math.max(w,0)/(wmax||1):wmax>wmin?(w-wmin)/(wmax-wmin):.5,active=!bins||bins.has(weightHistBin(w));c.globalAlpha=active?1:.15;
-    c.fillStyle=alt?OVERLAY_COLORS[1]:(comparison?.overlay?OVERLAY_COLORS[0]:w<0?cssv('--bad'):typeof lerpc==='function'?'rgb('+lerpc(parse(cssv('--w0')),parse(cssv('--w1')),tt).map(Math.round).join(',')+')':cssv('--s-found'));c.strokeStyle=out||w<0?'#d84646':cssv('--ink');c.lineWidth=i===hover&&!alt?2.5:out||w<0?2:0.65;c.beginPath();if(alt){c.moveTo(x-rad,y-rad);c.lineTo(x+rad,y+rad);c.moveTo(x-rad,y+rad);c.lineTo(x+rad,y-rad);c.strokeStyle=OVERLAY_COLORS[1];c.stroke();}else{c.arc(x,y,rad,0,2*Math.PI);c.fill();c.stroke();hits.push({x:x,y:y,r:rad,i:i,act:active});}c.globalAlpha=1;
+    c.fillStyle=alt?OVERLAY_COLORS[1]:(comparison?.overlay?OVERLAY_COLORS[0]:w<0?cssv('--bad'):typeof lerpc==='function'?'rgb('+lerpc(parse(palette[0]),parse(palette[1]),tt).map(Math.round).join(',')+')':cssv('--s-found'));c.strokeStyle=out||w<0?'#d84646':cssv('--ink');c.lineWidth=i===hover&&!alt?2.5:out||w<0?2:0.65;c.beginPath();if(alt){c.moveTo(x-rad,y-rad);c.lineTo(x+rad,y+rad);c.moveTo(x-rad,y+rad);c.lineTo(x+rad,y-rad);c.strokeStyle=OVERLAY_COLORS[1];c.stroke();}else{c.arc(x,y,rad,0,2*Math.PI);c.fill();c.stroke();hits.push({x:x,y:y,r:rad,i:i,act:active});}c.globalAlpha=1;
   });}
   nodes(pts,false);nodes(other,true);canvas._pts=hits;
   if(rule&&!rule.pts){c.fillStyle=cssv('--muted');c.fillText(t(rule.tooLarge?'productTooLarge':PTS_ST[st.dom]==='err'?'loadPtsErr':'loadingPts'),cw/2,ch/2);}
