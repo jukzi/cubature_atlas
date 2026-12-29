@@ -597,7 +597,7 @@ class Search:
                 and "No orbit removal reduced" in result.stdout
             ) or (script in ("pyramid_po_search.py", "neg_weight_search.py")
                   and result.returncode == 1 and not result.stderr.strip())
-            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "disk_lambert_search.py", "tesseract_search.py", "pentatope_orbit_search.py") and result.stdout.strip():
+            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "disk_lambert_search.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             if script == "neg_weight_search.py" and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
@@ -626,7 +626,7 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
-        advanced = script in ("collocated_4d.py", "ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py")
+        advanced = script in ("collocated_4d.py", "ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -1351,6 +1351,49 @@ class Search:
                 return row.path
         return None
 
+    def four_dimensional_warm(self, cap):
+        """Use proven full-symmetry sources and the bounded invariant solver."""
+        from four_d_warm_search import budget_reason
+        from prepare_pr_rules import is_proven_and_ready
+
+        explicit = getattr(self.args, "max_dense_elements", None)
+        reason = budget_reason(self.dom, self.n, cap, explicit)
+        if reason:
+            print(reason, flush=True)
+            return
+        candidates = []
+        for path in domain_rule_files(RULES, self.dom):
+            match = atlas.ID_RE.fullmatch(path.stem)
+            if not match or match[1] != atlas.SYM[self.dom] or match[4] != "PI":
+                continue
+            degree, count = int(match[2]), int(match[3])
+            # A higher-degree start is useful for actual orbit reduction.
+            # Otherwise elevate the closest lower degree within the cap.
+            orbit = 384 if self.dom == "tesseract" else 120
+            if degree >= self.n and count <= cap + orbit:
+                rank = (0, count, -degree)
+            elif degree < self.n and count <= cap:
+                rank = (1, -degree, count)
+            else:
+                continue
+            candidates.append((rank,path))
+        for _, source in sorted(candidates):
+            row = load_rule(source)
+            if (row.get("domain"),row.get("quality"),row.get("symmetry")) != (self.dom,"PI","full"):
+                continue
+            if not is_proven_and_ready(source):
+                continue
+            budget = ("--max-dense-elements",explicit) if explicit is not None else ()
+            print(f"4D warm source {source.stem}; node cap {cap}.",flush=True)
+            self.run("four_d_warm_search.py", "--domain", self.dom, "--degree", self.n,
+                     "--family", self.family, "--from-rule", source,
+                     "--source-label", source.relative_to(RULES.parent).as_posix(),
+                     "--max-nodes", cap, "--seed", self.args.seed,
+                     "--seconds", max(1, self.args.timeout*0.85),
+                     "--tries", max(8,self.args.tries), *budget)
+            return
+        print("No compact proved full-symmetry 4D warm source within the point-saving budget.",flush=True)
+
     def four_dimensional(self):
         """Use only stock-proof-compatible native orbit solvers on 4D domains."""
         if self.family in BOUNDARY:
@@ -1367,16 +1410,17 @@ class Search:
         cap = min(self.upper, self.count-1) if self.count is not None else self.upper
         if cap < self.lower:
             return
+        if ((self.dom == "tesseract" and self.n > 15)
+                or (self.dom == "pentatope" and self.n > 16)):
+            self.four_dimensional_warm(cap)
+            return
         if self.dom == "tesseract":
             self.run("tesseract_search.py", "--degree", self.n, "--family", self.family,
                      "--max-nodes", cap, "--seed", self.args.seed,
                      "--seconds", max(1, self.args.timeout-5),
                      "--strategy", "diverse" if self.n >= 9 else "small")
         else:
-            # Fit exact S5 orbits only; generic unsymmetric 4-simplex proof is unavailable.
-            if self.n > 16:
-                print("Pentatope orbit search currently supports degree through 16; skipping this grade.")
-                return
+            # The small-degree route fits exact S5 orbits only.
             for count in count_order(self.start, self.lower, cap, self.args.tries):
                 if self.count is not None and count >= self.count:
                     continue

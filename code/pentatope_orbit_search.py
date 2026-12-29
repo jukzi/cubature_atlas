@@ -160,8 +160,10 @@ def main(argv=None):
     p.add_argument('--max-structures', type=int, default=60)
     p.add_argument('--out', type=Path, required=True)
     a=p.parse_args(argv)
-    if not 1 <= a.degree <= 16 or a.points < 1:
-        p.error("supported degree range is 1..16 and points must be positive")
+    if a.degree < 1 or a.points < 1:
+        p.error("degree and points must be positive")
+    if a.degree > 16:
+        p.error("Use four_d_warm_search.py with a proved source for higher degrees; this is the small cold-enumeration route.")
     basis=Pentatope(a.degree)
     rng=np.random.default_rng(a.seed)
     best=float('inf')

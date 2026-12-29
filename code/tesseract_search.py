@@ -140,7 +140,7 @@ def save(out,degree,family,X,W,method,seed,seconds=60,cap=None,jacobian='complex
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--degree',type=int,required=True);p.add_argument('--family',choices=('minimal_fully_symmetric','minimal_pointcount_for_degree_n_PI'),default='minimal_fully_symmetric');p.add_argument('--max-nodes',type=int,required=True);p.add_argument('--seconds',type=float,default=30);p.add_argument('--jacobian',choices=('analytic','complex'),default='analytic');p.add_argument('--strategy',choices=('small','diverse'),default='small');p.add_argument('--seed',type=int,default=42);p.add_argument('--out',type=Path,required=True);a=p.parse_args(argv);
     if a.degree<1 or a.max_nodes<1 or a.seconds<=0:p.error('positive degree, count and time required')
-    if a.degree>15:print('4D proof workspace currently supports degree <= 15 for search.',flush=True);return
+    if a.degree>15:print('Use four_d_warm_search.py with a proved source for higher degrees; this is the small cold-enumeration route.',flush=True);return
     rng=np.random.default_rng(a.seed);end=time.monotonic()+a.seconds;best=a.max_nodes+1
     if a.degree==1 and a.max_nodes>=1:save(a.out,a.degree,a.family,np.zeros((1,4)),np.array([16.]),'B4 centroid rule',a.seed);return
     if a.degree==3 and a.family=='minimal_fully_symmetric' and a.max_nodes>=16:
