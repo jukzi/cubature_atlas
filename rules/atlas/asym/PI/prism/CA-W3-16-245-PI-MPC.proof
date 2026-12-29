@@ -1,0 +1,32 @@
+{
+ "id": "CA-W3-16-245-PI-MPC",
+ "file": "rules/atlas/asym/PI/prism/CA-W3-16-245-PI-MPC.json",
+ "domain": "prism",
+ "degree": 16,
+ "points": 245,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4083c91d0719f1a6",
+ "stored": {
+  "res_bound": 7.397046836646147e-15,
+  "res_ok": true,
+  "margin_exact": 0.0009561793547608035,
+  "minw_exact": 0.0003140587012703434,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-orthogonal",
+  "dist": 2.7916363904504933e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "equations": 969,
+  "unknowns": 980,
+  "seconds": 7.4,
+  "quality_proved": "PI"
+ },
+ "seconds": 8.33,
+ "ok_stored": true,
+ "ok_exist": true
+}
