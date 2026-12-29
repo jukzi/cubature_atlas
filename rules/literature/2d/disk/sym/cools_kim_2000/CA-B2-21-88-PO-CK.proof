@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-21-88-PO-CK",
+ "file": "rules/literature/2d/disk/sym/cools_kim_2000/CA-B2-21-88-PO-CK.json",
+ "domain": "disk",
+ "degree": 21,
+ "points": 88,
+ "quality": "PO",
+ "status": "proven",
+ "sha": "48744750298165c0",
+ "stored": {
+  "res_bound": 1.889832666854456e-12,
+  "res_ok": true,
+  "margin_exact": -0.09409769037878424,
+  "minw_exact": 4.6214466764876135e-05,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.7373807348887943e-16,
+  "mode": "d4",
+  "equations": 36,
+  "unknowns": 36,
+  "dist": 9.688239811830305e-15,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.14,
+ "ok_stored": true,
+ "ok_exist": true
+}
