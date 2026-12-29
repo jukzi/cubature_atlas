@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-01-2-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/hypersphere/CA-S3-01-2-PI-EQW.json",
+ "domain": "sphere3",
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b092a4d849d45c0d",
+ "stored": {
+  "res_bound": 6.270104310681108e-17,
+  "res_ok": true,
+  "margin_exact": -1e-40,
+  "minw_exact": 9.869604401089358,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-spherical-design",
+  "dist": 6.188344909998762e-16,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}

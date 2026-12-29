@@ -7,7 +7,7 @@
  "points": 5,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g4",
  "author": "A. H. Stroud",
  "source": "Remarks on the Disposition of Points in Numerical Integration Formulas, Math. Tables Aids Comput. 11 (1957), 257–261, DOI10.2307/2001945; Stroud 1971 S_n:2-1; checked against public mathematical transcription at https://github.com/zfergus/legacy-quadpy/tree/main/src/quadpy/sn (GPL-3.0 source; numerical/analytic facts reproduced independently).",

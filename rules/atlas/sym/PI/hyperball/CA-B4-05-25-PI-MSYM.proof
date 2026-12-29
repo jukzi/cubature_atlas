@@ -1,0 +1,28 @@
+{
+ "id": "CA-B4-05-25-PI-MSYM",
+ "file": "rules/atlas/sym/PI/hyperball/CA-B4-05-25-PI-MSYM.json",
+ "domain": "hyperball",
+ "degree": 5,
+ "points": 25,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fa5cbddb990b5d86",
+ "stored": {
+  "res_bound": 4.243680637834352e-17,
+  "res_ok": true,
+  "margin_exact": 0.13397459621556138,
+  "minw_exact": 0.18277045187202515,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-radial-product",
+  "dist": 1.2114604338484243e-16,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

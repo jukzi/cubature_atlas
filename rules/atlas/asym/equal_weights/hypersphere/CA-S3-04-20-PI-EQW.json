@@ -10,7 +10,7 @@
  "author": "Sloane–Hardin–Cara (2003)",
  "source": "N. J. A. Sloane, R. H. Hardin, P. Cara: Spherical Designs in Four Dimensions. Proceedings of the 2003 IEEE Information Theory Workshop. DOI https://doi.org/10.1109/ITW.2003.1216742, Theorem 1, formula (8), phase angles zero.",
  "method": "Exact copy of rules/literature/3d/hypersphere/asym/sloane_hardin_cara_2003/CA-S3-04-20-PI-SHC.json; nodes and weights unchanged. Exact published regular-polygon construction, the specified orthonormal plane bases, 5-gon per plane; coordinates evaluated at 80 decimal digits and rounded once; weights 2π²/N.",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g3",
  "nodes": [
   [1.0, 0.0, 0.0, 0.0, 0.9869604401089358],
