@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-22-578-PI-SLT",
+ "file": "rules/literature/3d/tetra/asym/slobodkins_tausch_2023/CA-T3-22-578-PI-SLT.json",
+ "domain": "tetra",
+ "degree": 22,
+ "points": 578,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b3b0d276330f2d4e",
+ "stored": {
+  "res_bound": 9.802423623194854e-15,
+  "res_ok": true,
+  "margin_exact": 0.0014759211141732384,
+  "minw_exact": 2.785070836052374e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8613059728128942e-16,
+  "kratio": 0.6666667093197378,
+  "mode": "full",
+  "equations": 2300,
+  "unknowns": 2312,
+  "dist": 7.391230492522154e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 8.3,
+ "ok_stored": true,
+ "ok_exist": true
+}
