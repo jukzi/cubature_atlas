@@ -1,0 +1,22 @@
+{
+  "id": "CA-T2-02-3-PI-CW",
+  "family": "cowper_1973",
+  "domain": "triangle",
+  "dimension": 2,
+  "degree": 2,
+  "points": 3,
+  "quality": "PI",
+  "origin": "literature",
+  "method": "Published rule, standard coordinates as tabulated in Sommariva public university archive; no numerical fitting.",
+  "author": "G. R. Cowper",
+  "source": "G.R. Cowper, \"Gaussian quadrature formulas for triangles\", Numerical Methods in Engineering, Volume 7, Issue 3, (1973), pp. 405-408. Numerical transcription: https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html , archive member SETS_CUBATURE_TRIANGLE/cowper/set_cowper_standard.m",
+  "status": "proposed",
+  "_symkey": "full",
+  "_symorder": 6,
+  "symmetry": "full",
+  "nodes": [
+    [5.00000000000000000000000000000000e-01, 5.00000000000000000000000000000000e-01, 1.66666666666666657414808128123695e-01],
+    [5.00000000000000000000000000000000e-01, 0.00000000000000000000000000000000e+00, 1.66666666666666657414808128123695e-01],
+    [0.00000000000000000000000000000000e+00, 5.00000000000000000000000000000000e-01, 1.66666666666666657414808128123695e-01]
+  ]
+}
