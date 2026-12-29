@@ -19,12 +19,17 @@ class FrontendTests(unittest.TestCase):
         script = r"""
 const assert=require('assert'),fs=require('fs'),html=fs.readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-const DOM={tesseract:{dim:4,box:true,vol:16},pentatope:{dim:4,box:false,vol:1/24}};
+const DOM={tesseract:{dim:4,box:true,vol:16},pentatope:{dim:4,box:false,vol:1/24},hyperball:{dim:4,box:false,vol:Math.PI**2/2},sphere3:{dim:4,box:false,vol:2*Math.PI**2}};
 const r=JSON.parse(fs.readFileSync('rules/literature/4d/tesseract/asym/shukla_2026/CA-C4-07-52-PI-SH.json','utf8'));
 const st={dom:'tesseract',size:true}, hov={i:-1}, t=k=>k, cssv=k=>'#666', window={devicePixelRatio:1};
 const zoomCtx=()=>1,lastCol=p=>p.at(-1),OVERLAY_COLORS=['blue','red'];
 eval(read('function inDomain(dm,p)', 'var last=0'));
-eval(read('function drawProjection4(', 'function drawRuleCanvas('));
+eval(read('function rotate4(', 'function inDomain(dm,p)'));
+const V=Array.from({length:16},(_,i)=>[0,1,2,3].map(k=>i&(1<<k)?1:-1));
+DOM.tesseract.verts=V;DOM.tesseract.edges=V.flatMap((_,i)=>[1,2,4,8].filter(k=>i<(i^k)).map(k=>[i,i^k]));
+DOM.pentatope.verts=[[0,0,0,0],...Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>i===j?1:0))];
+DOM.pentatope.edges=DOM.pentatope.verts.flatMap((_,i)=>Array.from({length:4-i},(_,j)=>[i,i+j+1]));
+
 eval(read('var DELTA=', 'function exprText('));
 eval(read('var REFERENCE_INTEGRALS=', 'function poRule('));
 eval(read('function evalRulePts(', 'function ruleValue('));
@@ -37,11 +42,51 @@ const q=evalRulePts(pts,4,fdef('tesseract','quad4'));
 assert.ok(Math.abs(q-exactValue('tesseract','quad4').val)<1e-10);
 const ctx=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const canvas=()=>({clientWidth:320,clientHeight:320});
-const a=canvas(),b=canvas();drawProjection4(a,ctx,{pts},0);drawProjection4(b,ctx,{pts},2);
+const viewRule=()=>({pts});
+const a=canvas(),b=canvas();st.trig=false;drawRuleCanvas(a,ctx);st.trig=true;drawRuleCanvas(b,ctx);
 assert.strictEqual(a._pts.length,52);assert.strictEqual(b._pts.length,52);
-assert.ok(a._pts.every((p,i)=>p.i===b._pts[i].i&&Number.isFinite(p.x)&&Number.isFinite(b._pts[i].y)));
-assert.ok(a._pts.some((p,i)=>p.x!==b._pts[i].x));
+assert.ok(a._pts.every(p=>Number.isFinite(p.x)&&Number.isFinite(b._pts.find(q=>q.i===p.i).y)));
+assert.ok(a._pts.some(p=>Math.abs(p.x-b._pts.find(q=>q.i===p.i).x)>1e-9));
+assert.ok(perspective4([1,0,0,1],4).p[0]<perspective4([1,0,0,-1],4).p[0]);
+const norm=p=>Math.hypot(...p),x=[.4,.2,.1,.8];
+assert.ok(Math.abs(norm(x)-norm(rotate4(x,2.1)))<1e-12);
+const a4=canvas(),b4=canvas();st.phase4=0;drawProjection4(a4,ctx,{pts},0);st.phase4=.6;drawProjection4(b4,ctx,{pts},0);
+assert.ok(a4._pts.some(p=>Math.abs(p.x-b4._pts.find(q=>q.i===p.i).x)>1e-6));
+assert.ok(Math.abs(angleMap4('hyperball',[1,0,0,0])[0]-1)<1e-12);
+assert.ok(angleMap4('hyperball',[1.1,0,0,0])[0]>1);
+assert.ok(angleMap4('tesseract',[1.1,0,0,0])[0]>1);
+assert.ok(norm(simplex4Map([1.2,0,0,0],true))>norm(simplex4Map([1.1,0,0,0],true)));
+
+assert.ok(angleMap4('hyperball',[.99,0,0,0])[0]<.99); // volumetric Lambert radial map
+for(const ang of [false,true]){
+ const vs=DOM.pentatope.verts.map(p=>simplex4Map(p,ang)),dst=(p,q)=>norm(p.map((x,i)=>x-q[i]));
+ assert.ok(vs.every(p=>Math.abs(norm(p)-1)<1e-12));
+ const d=dst(vs[0],vs[1]);assert.ok(vs.every((p,i)=>vs.every((q,j)=>i===j||Math.abs(dst(p,q)-d)<1e-12)));
+}
+const h=angleMap4('sphere3',[.5,.5,.5,.5]);assert.ok(Math.abs(h[0]-.25)<1e-12&&Math.abs(h[1]-.25)<1e-12&&h[2]===0);
+assert.deepStrictEqual(viewCoordinates4('sphere3',[.5,.5,.5,.5],true,0),viewCoordinates4('sphere3',[.5,.5,.5,.5],true,1));
+
 assert.strictEqual(exactValue('pentatope','poly4').val,4/11880);
+for(const dom of ['hyperball','sphere3']){
+  st.dom=dom;let arcs=[];
+  const cv=canvas(),ctx2=new Proxy({arc:(...args)=>arcs.push(args)},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+  drawProjection4(cv,ctx2,{pts:[[.5,.5,.5,.5,1]]},0);
+  assert.strictEqual(arcs.length,1);assert.strictEqual(cv._pts.length,1);assert.strictEqual(cv._pts[0].i,0);
+}
+// Exercise the actual accessible controls and animation loop; no auto-run until enabled.
+st.dom='tesseract';st.auto4=false;st.phase4=0;
+const buttons={},$=id=>buttons[id]||(buttons[id]={setAttribute(k,v){this[k]=v;}});
+eval(read('function syncRotation4()', "toggle('#b-dance'"));
+syncRotation4();assert.strictEqual($('#b-rotate4')['aria-pressed'],false);
+assert.strictEqual($('#b-rotate4').hidden,false);
+let last=0,drag=null,exDrag=null,visA=true,visC=false,workspace='rule',draws=0;
+const document={hidden:false},requestAnimationFrame=()=>{},draw=()=>draws++,drawEx=()=>{},drawComparison=()=>{},exV={auto:false};
+eval(read('function loop(ts)', 'function bindRulePointers('));
+loop(20);assert.strictEqual(st.phase4,0);assert.strictEqual(draws,0);
+$('#b-rotate4').onclick();loop(40);assert.ok(st.phase4>0);assert.strictEqual(draws,1);
+assert.strictEqual($('#b-exrotate4')['aria-pressed'],true);
+$('#b-exrotate4').onclick();const phase=st.phase4;loop(60);assert.strictEqual(st.phase4,phase);assert.strictEqual(draws,1);
+st.dom='sphere3';syncRotation4();assert.strictEqual($('#cmp-rotate4').hidden,true);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
@@ -60,6 +105,7 @@ function element(tag){
           appendChild(e){this.children.push(e);}};
 }
 const document={createElementNS:(_,tag)=>element(tag)};
+eval(read('function rotate4(', 'function drawProjection4('));
 eval(read('function domFigure(dom)', 'function renderDomains(force)'));
 assert.strictEqual(DOM.disk.verts.length,96);
 for(const [dom,D] of Object.entries(DOM)){
@@ -76,11 +122,11 @@ for(const [dom,D] of Object.entries(DOM)){
     assert.ok(arrows.every(e=>e.attrs.x1===c.cx&&e.attrs.y1===c.cy),'disk axes start at center');
   }
   const lines=nodes.filter(e=>e.tag==='line'&&!e.attrs['marker-end']);
-  assert.strictEqual(lines.length,dom==='interval'?1:D.edges.length,dom+' geometric edges');
+  assert.strictEqual(lines.length,D.dim===4?0:dom==='interval'?1:D.edges.length,dom+' geometric edges');
   assert.strictEqual(nodes.filter(e=>e.tag==='polygon').length,
       ['triangle','square'].includes(dom)?1:0);
   assert.strictEqual(nodes.filter(e=>e.tag==='path').length,
-      ['sphere','ball'].includes(dom)?2:0);
+      D.dim===4?(D.edges.length||18):['sphere','ball'].includes(dom)?2:0);
 }
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)

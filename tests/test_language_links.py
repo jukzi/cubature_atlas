@@ -225,17 +225,17 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
     for(const dom of ['tesseract','pentatope']){
       let forwarded4=null;
       new Function('location',router)({pathname:new URL(fromRoot+dom+'/npi/7/').pathname,
-        search:'?tab=examples&fn=poly4',hash:'',replace(u){forwarded4=new URL(u,base).href}});
+        search:'?tab=examples&fn=poly4&auto4=1',hash:'',replace(u){forwarded4=new URL(u,base).href}});
       const state4=load(from,forwarded4);
       assert.equal(state4.st.dom,dom);assert.equal(state4.st.n,7);
-      assert.equal(state4.st.src,'found');assert.equal(state4.st.fn,'poly4');
+      assert.equal(state4.st.src,'found');assert.equal(state4.st.fn,'poly4');assert.equal(state4.st.auto4,true);
       for(const to of langs){
         const address=new URL(state4.links[to].href);
         assert.equal(address.pathname,new URL(rootOf(base,to)).pathname);
         const reloaded=load(to,address.href);
         assert.equal(reloaded.workspace,'examples');
         assert.equal(reloaded.st.dom,dom);assert.equal(reloaded.st.n,7);
-        assert.equal(reloaded.st.src,'found');assert.equal(reloaded.st.fn,'poly4');
+        assert.equal(reloaded.st.src,'found');assert.equal(reloaded.st.fn,'poly4');assert.equal(reloaded.st.auto4,true);
       }
     }
     // Native language navigation preserves Disk construction anchors and
