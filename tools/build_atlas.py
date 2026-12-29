@@ -538,10 +538,16 @@ def save_rule_meta_cache(meta, keys, results, tasks):
         r = results[i][0]
         if r is None:
             continue
-        if key in meta:
-            out[key] = meta[key]
-        else:
-            out[key] = {k: v for k, v in r.items() if k not in ("nodes", "weights", "_path")}
+        # Old metadata caches predate the quality filter. Compute its base
+        # predicates once from the actual rule, then keep the compact result.
+        # Never turn a lazy cache entry into a permanently hydrated rule.
+        if "_filter_base_v1" not in r:
+            had_points = "nodes" in r
+            r["_filter_base_v1"] = rule_filter_base(r)
+            if not had_points:
+                r.pop("nodes", None)
+                r.pop("weights", None)
+        out[key] = {k: v for k, v in r.items() if k not in ("nodes", "weights", "_path")}
     os.makedirs(os.path.dirname(rule_meta_path()), exist_ok=True)
     with open(rule_meta_path(), "w", encoding="utf8") as fh:
         json.dump(out, fh, separators=(",", ":"))
@@ -1099,21 +1105,24 @@ def precompute_derived(fams, jobs=None):
         json.dump(cache, fh, separators=(",", ":"), sort_keys=True)
 
 
-def rule_filter_properties(rule):
+def rule_filter_base(rule):
     """Geometry capability and independent weight predicates for the website.
 
     The same closed-domain quality, finite disk symmetry convention and
     equal/theoretical-weight tolerances as the existing family checks are used.
-    Boundary collocation comes from the cached facet tests.
+    Boundary collocation is added separately from the cached facet tests.
     """
     quality = rule.get("_q", rule.get("quality", "NO"))
     geometry = int(quality.endswith("I"))
     if geometry and rule.get("symmetry"):
         # Stored/proven symmetry has already been checked; avoid recomputing it.
-        if best_symmetric_rule(dict(rule, _symkey=rule["symmetry"])):
+        # LazyRule only hydrates on __getitem__, not when copied into dict.
+        # The disk centre exception requires its actual point coordinates.
+        symmetry_rule = {"domain": rule["domain"], "_symkey": rule["symmetry"]}
+        if rule["domain"] == "disk":
+            symmetry_rule["nodes"] = rule["nodes"]
+        if best_symmetric_rule(symmetry_rule):
             geometry = 2
-    if geometry == 2 and rule.get("_bc"):
-        geometry = 3
     weights = []
     if quality.startswith("P"):
         weights.append("positive")
@@ -1127,6 +1136,17 @@ def rule_filter_properties(rule):
             if np.isfinite(deviation) and deviation <= THEO_WEIGHT_TOL:
                 weights.append("theoretical")
     return {"geometry": geometry, "weights": weights}
+
+
+def rule_filter_properties(rule):
+    """Use compact cache predicates and add the independently cached facet flag."""
+    base = rule.get("_filter_base_v1")
+    if base is None:
+        base = rule_filter_base(rule)
+    geometry = base["geometry"]
+    if geometry == 2 and rule.get("_bc"):
+        geometry = 3
+    return {"geometry": geometry, "weights": list(base["weights"])}
 
 
 def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None):

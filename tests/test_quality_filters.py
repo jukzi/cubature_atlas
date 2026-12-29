@@ -5,6 +5,8 @@ import shutil
 import subprocess
 import sys
 import unittest
+import tempfile
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -28,6 +30,28 @@ class QualityFilters(unittest.TestCase):
         theory = props("interval", "PI", "full", [[0], [.6]], [1, .8])
         self.assertIn("theoretical", theory["weights"])
         self.assertNotIn("equal", theory["weights"])
+
+    def test_old_and_new_lazy_rule_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "CA-D2-01-1-PI-test.json"
+            full = dict(id=p.stem, family="test", degree=1, points=1, domain="disk",
+                        dimension=2, quality="PI", symmetry="full", nodes=[[0, 0, 3.141592653589793]])
+            p.write_text(json.dumps(full))
+            metadata = {k: v for k, v in full.items() if k not in ("nodes", "weights")}
+            old = atlas.LazyRule(dict(metadata, _path=str(p)))
+            path = Path(tmp) / "rules-meta.json"
+            with patch.object(atlas, "rule_meta_path", return_value=str(path)):
+                atlas.save_rule_meta_cache({"old": metadata}, {0: "old"}, [(old, [])], [])
+                saved = json.loads(path.read_text())["old"]
+            self.assertNotIn("nodes", old)
+            self.assertNotIn("weights", old)
+            self.assertEqual(saved["_filter_base_v1"]["geometry"], 2)
+            cached = atlas.LazyRule(dict(saved, _path=str(p)))
+            p.unlink()  # a warm filter must not need to reopen the rule data
+            self.assertEqual(atlas.rule_filter_properties(cached),
+                             {"geometry": 2, "weights": ["positive", "equal"]})
+            cached["_bc"] = True
+            self.assertEqual(atlas.rule_filter_properties(cached)["geometry"], 3)
 
     def test_formula_metadata_and_family_validation(self):
         fams = atlas.load_families()
