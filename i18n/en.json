@@ -825,7 +825,7 @@
   "cmpInterpolationCondition": "Interpolation condition number κ₂",
   "cmpInterpolationTip": "The recorded interpolation degree and 2-norm condition number of its Vandermonde matrix in the declared orthonormal basis. With more nodes than basis functions this describes full-column-rank polynomial reconstruction, not arbitrary-data interpolation. Missing data are not inferred.",
   "cmpWinner": "Better value for this metric",
-  "cmpWinnerLegend": "★ Better value for the individual metric. No star for ties, unknown or incomparable values, or characteristics with no universal preference.",
+  "cmpWinnerLegend": "🏆 Better value for the individual metric. No trophy for ties, unknown or incomparable values, or characteristics with no universal preference.",
   "cmpSymmetryGroup": "Symmetry group",
   "effEstimateLabel": "Filter-specific estimate and sources",
   "effEstimateTip": "Z_F: reference node count rounded up. The diagram uses the unrounded estimate. It depends on the active geometry and weights filters; it is not the proven lower bound L.",

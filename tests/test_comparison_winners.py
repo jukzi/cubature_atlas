@@ -1,4 +1,6 @@
 """Objective, per-metric comparison winners with no arbitrary total ordering."""
+import hashlib
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -8,19 +10,29 @@ ROOT=Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(shutil.which("node"), "node not installed")
 class ComparisonWinners(unittest.TestCase):
-    def test_gold_stars_reserve_shared_trailing_space(self):
+    def test_gold_trophies_reserve_shared_trailing_space(self):
         page=(ROOT / "site_template/index.html").read_text(encoding="utf8")
-        self.assertIn("--cmp-star-gold:#b8860b", page)
-        self.assertIn("--cmp-star-gold:#ffd166", page)
+        self.assertIn("--cmp-trophy-gold:#b8860b", page)
+        self.assertIn("--cmp-trophy-gold:#ffd166", page)
         # Both data and header cells get the same gutter, even for ties.
-        self.assertIn(".cmp-results :is(td,thead th):is(:nth-child(2),:nth-child(3)){position:relative;padding-inline-end:calc(var(--cmp-cell-inline) + var(--cmp-star-width))}", page)
+        self.assertIn(".cmp-results :is(td,thead th):is(:nth-child(2),:nth-child(3)){position:relative;padding-inline-end:calc(var(--cmp-cell-inline) + var(--cmp-trophy-width))}", page)
         style=page.split("#comparison .cmp-winner{",1)[1].split("}",1)[0]
         self.assertIn("position:absolute",style)
         self.assertIn("inset-inline-end:var(--cmp-cell-inline)",style)
-        self.assertIn("color:var(--cmp-star-gold)",style)
+        self.assertIn("color:var(--cmp-trophy-gold)",style)
         self.assertNotIn("margin-inline-start",style)
+        self.assertIn(".cmp-winner svg{display:block;inline-size:1em;block-size:1em;margin-inline:auto}",page)
+        en=json.loads((ROOT / "i18n/en.json").read_text(encoding="utf8"))
+        digest=hashlib.sha256(json.dumps(en["cmpWinnerLegend"], ensure_ascii=False,
+                                        sort_keys=True).encode("utf8")).hexdigest()[:16]
+        for lang in ("en", "de", "ru", "zh"):
+            texts=json.loads((ROOT / ("i18n/"+lang+".json")).read_text(encoding="utf8"))
+            self.assertTrue(texts["cmpWinnerLegend"].startswith("🏆"))
+            self.assertNotIn("★", texts["cmpWinnerLegend"])
+            if lang!="en":
+                self.assertEqual(texts["_source"]["cmpWinnerLegend"],digest)
 
-    def test_numeric_quality_symmetry_and_star(self):
+    def test_numeric_quality_symmetry_and_trophy(self):
         script=r"""
 const fs=require('fs'), assert=require('assert'),html=fs.readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
@@ -63,11 +75,16 @@ comparisonMarkWinner(row,null);
 assert(row.cells.every(c=>c.children.length===0));
 comparisonMarkWinner(row,1);
 assert.equal(row.cells[2].children.length,1);
-const star=row.cells[2].children[0];
-assert.equal(star.textContent,'★');
-assert.equal(star.attrs['aria-label'],'cmpWinner');
-assert.equal(star.title,'cmpWinner');
-assert.equal(star.attrs.role,'img');
+const trophy=row.cells[2].children[0];
+assert.equal(trophy.className,'cmp-winner');
+assert.ok(trophy.innerHTML.includes('<svg viewBox="0 0 16 16" aria-hidden="true"'));
+assert.ok(trophy.innerHTML.includes('fill="currentColor"'));
+assert.ok(trophy.innerHTML.includes('stroke="currentColor"'));
+assert.ok(trophy.innerHTML.includes('M4 2h8v4'));
+assert.ok(!trophy.innerHTML.includes('★'));
+assert.equal(trophy.attrs['aria-label'],'cmpWinner');
+assert.equal(trophy.title,'cmpWinner');
+assert.equal(trophy.attrs.role,'img');
 assert.equal(row.cells[1].children.length,0);
 assert.equal(row.cells[3].children.length,0);
 assert(html.includes("numeric('rpPoints','count','',false,-1)"));

@@ -532,12 +532,13 @@ pre.pts{white-space:pre}
 #comparison .cmp-cross{color:var(--bad)}
 /* Reserve the same trailing slot in both value columns, including their headings.
    The winner mark is out of flow, so numeric alignment and check marks never move. */
-#comparison .cmp-results{--cmp-cell-inline:clamp(4px,1vw,16px);--cmp-star-width:1.35em;--cmp-star-gold:#b8860b}
-#comparison .cmp-results :is(td,thead th):is(:nth-child(2),:nth-child(3)){position:relative;padding-inline-end:calc(var(--cmp-cell-inline) + var(--cmp-star-width))}
-#comparison .cmp-winner{position:absolute;inset-inline-end:var(--cmp-cell-inline);top:50%;transform:translateY(-50%);inline-size:var(--cmp-star-width);text-align:center;font-size:.95em;color:var(--cmp-star-gold);line-height:1}
-@container(max-width:560px){#comparison .cmp-results{--cmp-cell-inline:3px;--cmp-star-width:1em}}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #comparison .cmp-results{--cmp-star-gold:#ffd166}}
-:root[data-theme="dark"] #comparison .cmp-results{--cmp-star-gold:#ffd166}
+#comparison .cmp-results{--cmp-cell-inline:clamp(4px,1vw,16px);--cmp-trophy-width:1.35em;--cmp-trophy-gold:#b8860b}
+#comparison .cmp-results :is(td,thead th):is(:nth-child(2),:nth-child(3)){position:relative;padding-inline-end:calc(var(--cmp-cell-inline) + var(--cmp-trophy-width))}
+#comparison .cmp-winner{position:absolute;inset-inline-end:var(--cmp-cell-inline);top:50%;transform:translateY(-50%);inline-size:var(--cmp-trophy-width);text-align:center;font-size:.95em;color:var(--cmp-trophy-gold);line-height:1}
+#comparison .cmp-winner svg{display:block;inline-size:1em;block-size:1em;margin-inline:auto}
+@container(max-width:560px){#comparison .cmp-results{--cmp-cell-inline:3px;--cmp-trophy-width:1em}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #comparison .cmp-results{--cmp-trophy-gold:#ffd166}}
+:root[data-theme="dark"] #comparison .cmp-results{--cmp-trophy-gold:#ffd166}
 #comparison .sub{text-align:center}
 .cmp-overlay{margin:16px 0 0;padding:0 12px;text-align:center;min-width:0}
 .cmp-overlay figcaption{font:500 12px var(--f-mono);color:var(--muted);margin-bottom:4px}
@@ -3746,13 +3747,13 @@ function comparisonSymmetryWinner(dom,a,b){
 }
 function comparisonMarkWinner(row,winner){
   if(winner!==0&&winner!==1)return;
-  var star=document.createElement('span');
-  star.className='cmp-winner';
-  star.setAttribute('role','img');
-  star.setAttribute('aria-label',t('cmpWinner'));
-  star.title=t('cmpWinner');
-  star.textContent='★';
-  row.cells[winner+1].append(star);
+  var trophy=document.createElement('span');
+  trophy.className='cmp-winner';
+  trophy.setAttribute('role','img');
+  trophy.setAttribute('aria-label',t('cmpWinner'));
+  trophy.title=t('cmpWinner');
+  trophy.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 4H2v1.5A3.5 3.5 0 0 0 6 9m5-5h3v1.5A3.5 3.5 0 0 1 10 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 2h8v4a4 4 0 0 1-3 3.87V12h2.5v2h-7v-2H7V9.87A4 4 0 0 1 4 6z" fill="currentColor"/></svg>';
+  row.cells[winner+1].append(trophy);
 }
 function comparisonHint(th,label,tip){
   var wrap=document.createElement('span'),info=document.createElement('span');
