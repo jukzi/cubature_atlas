@@ -15,5 +15,6 @@
  "nodes": [
   [0.2, 0.2, 0.2, 0.2, 0.041666666666666664]
  ],
- "copied_from": "rules/literature/4d/williams_2020/pentatope/CA-T4-01-1-PI-WI.json"
+ "copied_from": "rules/literature/4d/williams_2020/pentatope/CA-T4-01-1-PI-WI.json",
+ "interpolation": {"degree": 0, "condition": 1.0}
 }

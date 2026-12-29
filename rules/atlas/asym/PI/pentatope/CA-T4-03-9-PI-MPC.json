@@ -22,5 +22,6 @@
   [0.3972332215604887, 0.2555809143795724, 0.08564337445082564, 0.00596157522953594, 0.004629629629629629],
   [0.1428571428571434, 0.011853006961700484, 0.14285714285714596, 0.1428571428571449, 0.004629629629629629]
  ],
- "copied_from": "rules/atlas/asym/equal_weights/pentatope/CA-T4-03-9-PI-EQW.json"
+ "copied_from": "rules/atlas/asym/equal_weights/pentatope/CA-T4-03-9-PI-EQW.json",
+ "interpolation": {"degree": 1, "condition": 1.0000000000000022}
 }

@@ -391,5 +391,6 @@
    0.19199406059681215
   ]
  ],
- "symmetry": "g2"
+ "symmetry": "g2",
+ "interpolation": {"degree": 3, "condition": 3.565168459250962}
 }

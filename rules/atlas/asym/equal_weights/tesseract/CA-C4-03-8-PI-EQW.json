@@ -22,5 +22,6 @@
   [0.5773502691896257, 0.5773502691896257, -0.5773502691896257, -0.5773502691896257, 2.0],
   [0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 2.0]
  ],
- "copied_from": "rules/literature/4d/tesseract/asym/kuperberg_2006/CA-C4-03-8-PI-KUP.json"
+ "copied_from": "rules/literature/4d/tesseract/asym/kuperberg_2006/CA-C4-03-8-PI-KUP.json",
+ "interpolation": {"degree": 1, "condition": 1.0}
 }

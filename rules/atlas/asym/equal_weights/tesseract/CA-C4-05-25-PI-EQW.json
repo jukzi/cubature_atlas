@@ -191,5 +191,6 @@
    0.0,
    0.64
   ]
- ]
+ ],
+ "interpolation": {"degree": 2, "condition": 1.0000000000000004}
 }

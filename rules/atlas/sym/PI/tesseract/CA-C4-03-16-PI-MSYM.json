@@ -30,5 +30,6 @@
   [0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 1.0],
   [-0.5773502691896257, 0.5773502691896257, -0.5773502691896257, 0.5773502691896257, 1.0]
  ],
- "copied_from": "rules/literature/4d/frontin_2021/tesseract/CA-C4-03-16-PI-FR.json"
+ "copied_from": "rules/literature/4d/frontin_2021/tesseract/CA-C4-03-16-PI-FR.json",
+ "interpolation": {"degree": 1, "condition": 1.0}
 }

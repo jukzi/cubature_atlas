@@ -82,5 +82,6 @@
   [0.04853293524294444, 0.04935097617243234, 0.3130444001770466, 0.5388596713529991, 0.0005306827692076076],
   [0.05861322587170425, 0.06067165133146635, 0.07005589986295813, 0.7983882340646924, 0.00020627352450414987]
  ],
- "copied_from": "rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-07-68-PI-SLT.json"
+ "copied_from": "rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-07-68-PI-SLT.json",
+ "interpolation": {"degree": 3, "condition": 2.56917160061662}
 }

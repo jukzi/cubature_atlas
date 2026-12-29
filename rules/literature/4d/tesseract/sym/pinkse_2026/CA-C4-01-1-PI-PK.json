@@ -20,5 +20,6 @@
    16.0
   ]
  ],
- "symmetry": "full"
+ "symmetry": "full",
+ "interpolation": {"degree": 0, "condition": 1.0}
 }
