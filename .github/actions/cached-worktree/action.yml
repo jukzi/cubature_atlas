@@ -11,7 +11,7 @@ runs:
       shell: bash
       run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
     - id: cache
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       continue-on-error: true
       with:
         path: ${{ runner.temp }}/atlas-git-packs
@@ -39,7 +39,7 @@ runs:
     - name: Save main pack snapshot
       if: steps.snapshot.outcome == 'success'
       continue-on-error: true
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v5
       with:
         path: ${{ runner.temp }}/atlas-git-packs
         key: atlas-git-packs-v1-${{ runner.os }}-${{ steps.key.outputs.day }}

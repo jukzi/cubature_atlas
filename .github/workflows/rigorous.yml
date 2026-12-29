@@ -42,7 +42,7 @@ jobs:
     outputs:
       full: ${{ steps.plan.outputs.full }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
           # Planning only compares these four paths in the two commit trees.
@@ -71,16 +71,16 @@ jobs:
     outputs:
       has_updates: ${{ steps.pr_changes.outputs.has_updates }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # A pull_request checkout is the test merge; its first parent is the base.
           fetch-depth: 2
           sparse-checkout: .github/actions/cached-worktree
       - uses: ./.github/actions/cached-worktree
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-3.12-numpy-scipy
@@ -102,12 +102,12 @@ jobs:
           else
             echo "has_updates=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: interval-proofs
           path: interval_proofs.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: steps.pr_changes.outputs.has_updates == 'true'
         with:
           name: pr-updates
@@ -123,15 +123,15 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 2
           sparse-checkout: .github/actions/cached-worktree
       - uses: ./.github/actions/cached-worktree
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-3.12-numpy-scipy
@@ -158,7 +158,7 @@ jobs:
             mapfile -t copies < gauss-copies.txt
             python tools/verify_gauss_rules.py --strict --jobs 0 --exact-copies-base HEAD^1 "${copies[@]}"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: interval-proofs
@@ -177,14 +177,14 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           sparse-checkout: .github/actions/cached-worktree
       - uses: ./.github/actions/cached-worktree
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-3.12-numpy-scipy
@@ -209,12 +209,12 @@ jobs:
           fi
           git ls-files --modified --others --exclude-standard rules | grep "\.proof$" > changed_proofs.txt || true
           if [ -s changed_proofs.txt ]; then tar czf proofs-${{ matrix.shard }}.tgz -T changed_proofs.txt; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: interval-proofs-${{ matrix.shard }}
           path: interval_proofs.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: interval-report-${{ matrix.shard }}
           path: proofs-${{ matrix.shard }}.tgz
@@ -231,7 +231,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.head_ref }}
           token: ${{ secrets.AUTO_SEARCH_TOKEN || github.token }}
@@ -239,7 +239,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/rule_paths.py
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pr-updates
           path: .
@@ -278,10 +278,10 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           token: ${{ secrets.AUTO_SEARCH_TOKEN || github.token }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: interval-report-*
           merge-multiple: true
