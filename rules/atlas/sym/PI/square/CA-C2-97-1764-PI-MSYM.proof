@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-97-1764-PI-MSYM",
+ "file": "rules/atlas/sym/PI/square/CA-C2-97-1764-PI-MSYM.json",
+ "domain": "square",
+ "degree": 97,
+ "points": 1764,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "471589ef17da3730",
+ "stored": {
+  "res_bound": 7.621949781130992e-14,
+  "res_ok": true,
+  "margin_exact": 0.0001389538190266,
+  "minw_exact": 9.118668040367566e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.7325772837672117e-16,
+  "kratio": 0.6667254808940601,
+  "mode": "sym8",
+  "equations": 625,
+  "unknowns": 675,
+  "dist": 1.0872336733422672e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 3.2,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "ChatGPT (OpenAI), commissioned and directed by Joerg Kubitz",
- "status": "proposed",
+ "status": "proven",
  "method": "Mass-weighted centroid merge of close D4 nodes and stock orthogonal moment refit from CA-C2-97-1768-PI-MSYM (1768 -> 1764 nodes). Search with minimal_sym_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "code/square_merge_refit.py", "seed": [42, 0], "command": "python rules/minimal_fully_symmetric/search.py --domain square --degree 97 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/square_merge_refit.py rules/atlas/sym/PI/square/CA-C2-97-1768-PI-MSYM.json --tol 5e-06 --out results/CA-C2-97-1764-PI-MSYM.json"},
  "residual_reported": 2.220446049250313e-16,

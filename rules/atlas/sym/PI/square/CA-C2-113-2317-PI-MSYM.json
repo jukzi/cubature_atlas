@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "ChatGPT (OpenAI), commissioned and directed by Joerg Kubitz",
- "status": "proposed",
+ "status": "proven",
  "method": "Mass-weighted centroid merge of close D4 nodes and stock orthogonal moment refit from CA-C2-113-2337-PI-MSYM (2337 -> 2317 nodes). Full-symmetry orbit reduction from Gauss-Legendre 57x57 (3249 -> 2337 nodes in 12 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Tensor product of 2 57-point Gauss-Legendre rules.",
  "reproduce": {"script": "code/square_merge_refit.py", "seed": [0, 0], "command": "OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py --start-gauss square --degree 113 --out results --order yield --seed 0 --batch 64 && python code/square_merge_refit.py rules/atlas/sym/PI/square/CA-C2-113-2337-PI-MSYM.json --tol 0.0003 --out results/CA-C2-113-2317-PI-MSYM.json"},
  "residual_reported": 3.3306690738754696e-16,
