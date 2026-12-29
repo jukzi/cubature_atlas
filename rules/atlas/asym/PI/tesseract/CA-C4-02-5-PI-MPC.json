@@ -1,0 +1,23 @@
+{
+ "id": "CA-C4-02-5-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "tesseract",
+ "dimension": 4,
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "none",
+ "status": "proposed",
+ "author": "Slobodkins–Tausch",
+ "source": "A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/CUBE/C4/quad_cube_deg2_dim4.txt",
+ "method": "Exact copy of rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-02-5-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
+ "nodes": [
+  [-0.3839885954624016, -0.5115754954419317, -0.7692560658320777, 0.6533590385422285, 3.0283707398449256],
+  [-0.7737190737384063, -0.18798942692088783, 0.31787724145973706, -0.7378399828190044, 3.3069432156483254],
+  [-0.16260774913006482, 0.7536184863864241, 0.5973324514638907, 0.6876181105928794, 3.0348895761134322],
+  [0.7737517347892915, -0.6084372029241163, 0.43834446587472575, -0.0157400679894073, 3.5683671095971383],
+  [0.4749321377891962, 0.6712188312144614, -0.685503790879158, -0.512602768467312, 3.061429358796178]
+ ],
+ "copied_from": "rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-02-5-PI-SLT.json"
+}
