@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-02-20-PI-LM25",
+ "file": "rules/literature/3d/prism/interpolation/libmesh_2025/CA-W3-02-20-PI-LM25.json",
+ "domain": "prism",
+ "degree": 2,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "35ce96aef28b5f0c",
+ "stored": {
+  "res_bound": 5.0596639795433465e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.00854675483978271,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 7.735229610586562e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 0.0,
+  "equations": 3,
+  "unknowns": 12,
+  "orbits": 5,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

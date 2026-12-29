@@ -7,7 +7,7 @@
  "points": 20,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "libMesh contributors",
  "source": "libMesh v1.8.4 release (2025-10-06), quadrature_nodal_3D.C, PRISM20 nodal quadrature: https://github.com/libMesh/libmesh/blob/v1.8.4/src/quadrature/quadrature_nodal_3D.C. Published software source, not a journal table.",
