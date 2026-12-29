@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]/subdir) for subdir in ('tools', 'code')]
 import ball_oh_proof as oh
 import ball_cartesian_proof as central
 import ball_proof
@@ -115,6 +115,52 @@ class OctahedralBallProofTests(unittest.TestCase):
                         self.assertGreaterEqual(F(float(gb[i,r])),abs(ev(derivative(p,i),q)))
                         for j in range(3):
                             self.assertGreaterEqual(F(float(hb[i,j,r])),abs(ev(derivative(derivative(p,i),j),q)))
+
+    def test_memory_budget_and_degree_stream(self):
+        # Actual #2601 layout formerly exceeded the four-million-entry cap.
+        # Neither the test nor the workspace check allocates the real matrix.
+        import search_memory
+        with patch.object(search_memory, "available_ram_bytes", return_value=8 * 2**30):
+            self.assertTrue(oh.invariant_system_fits(79, 717, 2128, 2464))
+        with patch.object(search_memory, "available_ram_bytes", return_value=2**30):
+            self.assertFalse(oh.invariant_system_fits(79, 717, 2128, 2464))
+        with patch.object(search_memory, "available_ram_bytes", return_value=None):
+            self.assertFalse(oh.invariant_system_fits(79, 717, 2128, 2464))
+        rows = oh.invariant_rows(25)
+        seen = {}
+        for l, by_k in oh.degree_groups(rows):
+            for k, members in by_k.items():
+                for j, r in members:
+                    self.assertEqual((l, k), r[:2])
+                    self.assertNotIn(j, seen)
+                    seen[j] = r
+        self.assertEqual([seen[j] for j in range(len(rows))], rows)
+
+    def test_integer_radial_jet(self):
+        for ss in ([F(0), F(123456789, 2**120), F(63, 64), F(1, 16)],
+                   [F(1, 3), F(2, 7)]):
+            for l, k in ((0, 0), (0, 7), (12, 9), (24, 4)):
+                c, den = oh.radial_jacobi(l, k)
+                exact = []
+                while c:
+                    exact.append([oh.poly_value(c, den, s) for s in ss])
+                    c = oh.derivative(c)
+                coeff, den = oh.radial_jacobi(l, k)
+                self.assertEqual(oh.radial_centers(coeff, den, ss), exact)
+                self.assertEqual(oh.radial_centers(coeff, den, ss, max_order=1), exact[:2])
+
+    def test_streamed_inverse_defect_contains_exact_rational_product(self):
+        rng = np.random.default_rng(42)
+        jm = rng.normal(size=(6, 6)) + np.eye(6) * 5
+        jr = rng.random((6, 6)) * 1e-8
+        C = np.linalg.inv(jm)
+        af, rf, cf = (np.vectorize(F, otypes=[object])(a) for a in (jm, jr, C))
+        for size in (1, 2, 5, 6):
+            bound = oh.inverse_defect_rows(jm, jr, C, block_size=size)
+            exact = np.sum(np.abs(np.eye(6, dtype=int) - cf @ af) + np.abs(cf) @ rf,
+                           axis=1)
+            for b, e in zip(bound, exact):
+                self.assertGreaterEqual(F(float(b)), e)
 
     def test_exact_orbits_proof_and_dispatch(self):
         x=F(str(math.sqrt(3/5)))

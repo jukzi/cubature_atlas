@@ -88,8 +88,19 @@ def odd_double(k):
     return a
 
 def sphere_inner(a, b, l):
+    """Exact inner product with permutation reduction when both inputs are symmetric."""
+    # The integrand and measure are symmetric. Keep one representative of
+    # every exponent orbit for the first factor, weighting it by orbit size.
+    # Fall back to the general sum for callers supplying nonsymmetric polys.
+    def symmetric(p):
+        return all(all(p.get(q) == c for q in set(permutations(u))) for u, c in p.items())
+    if symmetric(a) and symmetric(b):
+        aa = [(u, v * len(set(permutations(u)))) for u, v in a.items()
+              if u[0] >= u[1] >= u[2]]
+    else:
+        aa = list(a.items())
     numerator = 0
-    for u, v in a.items():
+    for u, v in aa:
         for q, w in b.items():
             numerator += v * w * odd_double(u[0] + q[0]) * odd_double(u[1] + q[1]) * odd_double(u[2] + q[2])
     return F(numerator, odd_double(l + 1))
@@ -176,7 +187,42 @@ import verify_rigorous as vr
 from verify_sphere import PI_FR
 from ball_cartesian_proof import EX, EW, sum_upper, product_bounds
 MODE = 'ball-octahedral-harmonic'
-MAX_SYSTEM = 4000000.0
+MAX_SYSTEM = 4000000.0  # fallback when the OS cannot report available physical memory
+
+
+def invariant_system_fits(n, orbits, equations, variables):
+    """Budget QR, selected inverse, interval matrices and streamed exact factors."""
+    from pathlib import Path
+    import sys
+    code_dir = str(Path(__file__).resolve().parents[1] / "code")
+    if code_dir not in sys.path:
+        sys.path.insert(0, code_dir)
+    from search_memory import available_ram_bytes
+    available = available_ram_bytes()
+    entries = equations * variables
+    if available is None:
+        return entries <= MAX_SYSTEM
+    # We retain only one angular degree's exact centre factors and one
+    # radial jet at a time. Include Python bignums, rational denominators,
+    # angular coefficients, all transient dense QR/BLAS arrays, and blocks.
+    dense = 20 * 8 * entries
+    factors = 8 * (n + 1) * orbits * (256 + 24 * n)
+    return dense + factors <= available // 2
+
+
+def degree_groups(rows):
+    """Yield the row indices grouped by angular degree, then radial degree.
+
+    All existing row order and exact equations are retained. The temporary
+    values/gradients of the harmonics are shared only within their degree.
+    """
+    from itertools import groupby
+    for l, group in groupby(enumerate(rows), key=lambda v: v[1][0]):
+        by_k = defaultdict(list)
+        for j, row in group:
+            by_k[row[1]].append((j, row))
+        yield l, by_k
+
 
 def stored_residual(n, X, W, sizes, devx, devw):
     """All stored monomials follow from sorted even powers by exact symmetry."""
@@ -197,22 +243,43 @@ def stored_residual(n, X, W, sizes, devx, devw):
     return vr.frac_hi((err + variation) / vl)
 
 def center_h(h, l, powers):
-    """Exact homogeneous Cartesian H and its gradient, dyadic centre."""
+    """Exact homogeneous H and gradient using nested integer Horner.
+
+    The coefficients are in squared coordinates. Homogeneous Horner
+    evaluates the value and derivatives in those variables without any
+    floating-point arithmetic; the chain rule gives the Cartesian gradient.
+    """
+    d = l // 2
+    if not d:
+        R = len(powers[0][0])
+        return [F(h.get(Z, 0))] * R, [[F(0)] * R for _ in range(3)]
     z = np.zeros_like(powers[0][0])
+    x, y = powers[0][2], powers[1][2]
     V = z.copy()
     G = [z.copy() for _ in range(3)]
-    for (a, b, c), v in h.items():
-        ex = (2 * a, 2 * b, 2 * c)
-        f = [powers[i][e] for i, e in enumerate(ex)]
-        V += int(v) * f[0] * f[1] * f[2]
-        for i, k in enumerate(ex):
-            if k:
-                x = f.copy()
-                x[i] = powers[i][k - 1]
-                G[i] += int(v) * k * x[0] * x[1] * x[2]
-    ds = 1 << EX * l
-    dg = 1 << EX * max(l - 1, 0)
-    return ([F(int(x), ds) for x in V], [[F(int(x), dg) for x in g] for g in G])
+    for a in range(d, -1, -1):
+        g = z.copy()
+        gy = z.copy()
+        gz = z.copy()
+        for b in range(d - a, -1, -1):
+            c = d - a - b
+            v = h.get((a, b, c), 0)
+            gy = gy * y + g
+            gz = gz * y
+            g = g * y
+            if v:
+                g += int(v) * powers[2][2 * c]
+                if c:
+                    gz += int(v) * c * powers[2][2 * c - 2]
+        G[0] = G[0] * x + V
+        G[1] = G[1] * x + gy
+        G[2] = G[2] * x + gz
+        V = V * x + g
+    ds = 1 << (EX * l)
+    dg = 1 << (EX * max(l - 1, 0))
+    return ([F(int(x), ds) for x in V],
+            [[F(int(g * 2 * t), dg) for g, t in zip(G[i], powers[i][1])]
+             for i in range(3)])
 
 def derivative(coeff):
     return tuple((i * v for i, v in enumerate(coeff) if i))
@@ -224,12 +291,44 @@ def poly_value(coeff, den, s):
         p = p * s + v
     return p / den
 
-def radial_centers(coeff, den, ss):
+def radial_centers(coeff, den, ss, max_order=None):
+    """Exact radial derivatives, with integer Horner on common dyadic centres.
+
+    For general rational inputs the original exact Fraction evaluation is
+    used. Limiting the order avoids computing unused derivatives of the
+    centre Jacobian. Bounds later use the complete finite Taylor jet.
+    """
     out = []
-    while coeff:
-        out.append([poly_value(coeff, den, s) for s in ss])
-        coeff = derivative(coeff)
+    if all(s.denominator & (s.denominator - 1) == 0 for s in ss):
+        shift = max(s.denominator.bit_length() - 1 for s in ss)
+        num = np.array([s.numerator << (shift - s.denominator.bit_length() + 1)
+                        for s in ss], dtype=object)
+        while coeff and (max_order is None or len(out) <= max_order):
+            p = np.zeros_like(num)
+            for j, v in enumerate(reversed(coeff)):
+                p = p * num + (int(v) << (j * shift))
+            div = den << ((len(coeff) - 1) * shift)
+            out.append([F(int(v), div) for v in p])
+            coeff = derivative(coeff)
+    else:
+        while coeff and (max_order is None or len(out) <= max_order):
+            out.append([poly_value(coeff, den, s) for s in ss])
+            coeff = derivative(coeff)
     return out
+
+
+def inverse_defect_rows(jm, jr, C, block_size=128):
+    """Outward enclosure of row sums of |I - C*(jm ± jr)| by column blocks."""
+    M = jm.shape[0]
+    rows = np.zeros(M)
+    for start in range(0, M, block_size):
+        stop = min(start + block_size, M)
+        q, r = vr.mm_iv(jm[:, start:stop].T, jr[:, start:stop].T, C.T)
+        identity = np.zeros((M, stop - start))
+        identity[np.arange(start, stop), np.arange(stop - start)] = 1.0
+        defect = vr.up(vr.up(np.abs(identity - q.T)) + r.T)
+        rows = vr.up(rows + sum_upper(defect, 1))
+    return rows
 
 def upper_power(x, k):
     p = np.ones_like(x)
@@ -306,8 +405,8 @@ def prove(n, Xq, Wq):
     blocks = [b for p,w,s,b in orbits]
     variables = [(r,k) for r in range(R) for k in range(len(blocks[r])+1)]
     U = len(variables)
-    if M > U or M*U > MAX_SYSTEM:
-        return bad('unsupported invariant system %d x %d' % (M,U))
+    if M > U or not invariant_system_fits(n, R, M, U):
+        return bad('invariant system %d x %d does not fit available workspace' % (M,U))
     X = np.array([[int(round(F(t) * (1 << EX))) for t in p] for p, w, s, b in orbits], dtype=object)
     W = np.array([int(round(F(w) * (1 << EW))) for p, w, s, b in orbits], dtype=object)
     sizes = np.array([s for p, w, s, b in orbits], dtype=int)
@@ -324,38 +423,38 @@ def prove(n, Xq, Wq):
     Wf = [F(w, 1 << EW) for w in Ws]
     powers = [[np.array([int(x) ** e for x in X[:, a]], dtype=object) for e in range(n + 1)] for a in range(3)]
     ss = [F(sum((int(t) ** 2 for t in p)), 1 << 2 * EX) for p in X]
-    H = {}
-    Rad = {}
     norms = {id(h): norm for l, g in harmonic_basis(n) for h, norm in g}
     FLo = np.zeros(M)
     FHi = np.zeros(M)
     JLo = np.zeros((M, U))
     JHi = np.zeros((M, U))
-    for j, (l, k, h, c, den, e) in enumerate(rr):
-        if id(h) not in H:
-            H[id(h)] = center_h(h, l, powers)
-        if (l, k) not in Rad:
-            Rad[l, k] = radial_centers(c, den, ss)
-        V, G = H[id(h)]
-        T = Rad[l, k]
-        scale = F(2) ** e
-        f = [scale * a * b for a, b in zip(V, T[0])]
-        total = sum((a * b for a, b in zip(f, Wf)))
-        if l == 0 and k == 0:
-            FLo[j] = vr.frac_lo(total - scale * PI_FR[1] * 4 / 3)
-            FHi[j] = vr.frac_hi(total - scale * PI_FR[0] * 4 / 3)
-        else:
-            FLo[j], FHi[j] = (vr.frac_lo(total), vr.frac_hi(total))
-        for r in range(R):
-            a = col[r, 0]
-            JLo[j, a] = vr.frac_lo(f[r])
-            JHi[j, a] = vr.frac_hi(f[r])
-            rad_der = T[1][r] if len(T) > 1 else F(0)
-            for i, block in enumerate(blocks[r], 1):
-                b = col[r, i]
-                gg = sum((G[t][r] * T[0][r] + V[r] * rad_der * 2 * F(int(X[r, t]), 1 << EX) for t in block)) * scale * Wf[r]
-                JLo[j, b] = vr.frac_lo(gg)
-                JHi[j, b] = vr.frac_hi(gg)
+    for l, by_k in degree_groups(rr):
+        H = {}
+        for k, members in by_k.items():
+            c, den = members[0][1][3:5]
+            T = radial_centers(c, den, ss, max_order=1)
+            for j, (_, _, h, _, _, e) in members:
+                if id(h) not in H:
+                    H[id(h)] = center_h(h, l, powers)
+                V, G = H[id(h)]
+                scale = F(2) ** e
+                f = [scale * a * b for a, b in zip(V, T[0])]
+                total = sum((a * b for a, b in zip(f, Wf)))
+                if l == 0 and k == 0:
+                    FLo[j] = vr.frac_lo(total - scale * PI_FR[1] * 4 / 3)
+                    FHi[j] = vr.frac_hi(total - scale * PI_FR[0] * 4 / 3)
+                else:
+                    FLo[j], FHi[j] = (vr.frac_lo(total), vr.frac_hi(total))
+                for r in range(R):
+                    a = col[r, 0]
+                    JLo[j, a] = vr.frac_lo(f[r])
+                    JHi[j, a] = vr.frac_hi(f[r])
+                    rad_der = T[1][r] if len(T) > 1 else F(0)
+                    for i, block in enumerate(blocks[r], 1):
+                        b = col[r, i]
+                        gg = sum((G[t][r] * T[0][r] + V[r] * rad_der * 2 * F(int(X[r, t]), 1 << EX) for t in block)) * scale * Wf[r]
+                        JLo[j, b] = vr.frac_lo(gg)
+                        JHi[j, b] = vr.frac_hi(gg)
     Jm = vr.midpoint(JLo, JHi)
     norm = np.linalg.norm(Jm, axis=0)
     _, exponents = np.frexp(np.maximum(norm, 2.0 ** (-40)))
@@ -364,18 +463,20 @@ def prove(n, Xq, Wq):
         return bad('nonfinite column scaling')
     try:
         _, _, piv = qr(Jm * cs, mode='economic', pivoting=True)
+        del _
         selected = piv[:M]
         c = cs[selected]
+        del Jm
         jm, jr = vr.to_midrad(vr.dn(JLo[:, selected] * c), vr.up(JHi[:, selected] * c))
+        del JLo, JHi
         C = np.linalg.inv(jm)
     except np.linalg.LinAlgError:
         return bad('singular invariant Jacobian')
     fm, fr = vr.to_midrad(FLo, FHi)
     CFm, CFr = vr.mm_iv(fm[None, :], fr[None, :], C.T)
     RF = vr.up(np.abs(CFm[0]) + CFr[0])
-    Qm, Qr = vr.mm_iv(jm.T, jr.T, C.T)
-    Q = vr.up(vr.up(np.abs(np.eye(M) - Qm.T)) + Qr.T)
-    Qrows = sum_upper(Q, 1)
+    Qrows = inverse_defect_rows(jm, jr, C)
+    del jm, jr
     if not np.all(np.isfinite(Qrows)) or Qrows.max() >= 1:
         return bad('cannot enclose invariant inverse %.3g' % Qrows.max())
     Xlo = np.array([[vr.frac_lo(F(int(t), 1 << EX)) for t in p] for p in X])
@@ -411,28 +512,32 @@ def prove(n, Xq, Wq):
         x0 = np.maximum(abs(Xlo), abs(Xhi))
         ds = sum_upper(vr.up(vr.up(2 * vr.up(x0 * dx)) + vr.up(dx * dx)), 1)
         Vrows = np.zeros(M)
-        HB = {}
-        RB = {}
-        for j, (l, k, h, coeff, den, e) in enumerate(rr):
-            if id(h) not in HB:
-                HB[id(h)] = harmonic_bounds(l, norms[id(h)], rmax)
-            if (l, k) not in RB:
-                RB[l, k] = radial_bounds(Rad[l, k], ds, xmax.T)
-            _, g, hess = product_bounds(HB[id(h)], RB[l, k])
-            g = vr.up(np.ldexp(g, e))
-            hess = vr.up(np.ldexp(hess, e))
-            dg = sum_upper(vr.up(g.T * dx), 1)
-            dh = sum_upper(vr.up(hess * dx.T[None, :, :]), 1)
-            v = np.zeros(M)
-            for q, a in enumerate(selected):
-                r, i = variables[a]
-                if i == 0:
-                    b = dg[r]
-                else:
-                    block = list(blocks[r][i - 1])
-                    b = vr.up(vr.up(dw[r] * sum_upper(g[block, r], 0)) + vr.up(Wabs[r] * sum_upper(dh[block, r], 0)))
-                v[q] = vr.up(b * c[q])
-            Vrows[j] = sum_upper(v, 0)
+        for l, by_k in degree_groups(rr):
+            HB = {}
+            for k, members in by_k.items():
+                coeff, den = members[0][1][3:5]
+                radial = radial_bounds(radial_centers(coeff, den, ss), ds, xmax.T)
+                for j, (_, _, h, _, _, e) in members:
+                    # Scale the exact norm *before* converting to a float.
+                    # At high angular degrees the primitive integer harmonic
+                    # norm can overflow binary64, even though its normalized
+                    # derivatives are moderate.
+                    key = (id(h), e)
+                    if key not in HB:
+                        HB[key] = harmonic_bounds(l, norms[id(h)] * F(2) ** (2 * e), rmax)
+                    _, g, hess = product_bounds(HB[key], radial)
+                    dg = sum_upper(vr.up(g.T * dx), 1)
+                    dh = sum_upper(vr.up(hess * dx.T[None, :, :]), 1)
+                    v = np.zeros(M)
+                    for q, a in enumerate(selected):
+                        r, i = variables[a]
+                        if i == 0:
+                            b = dg[r]
+                        else:
+                            block = list(blocks[r][i - 1])
+                            b = vr.up(vr.up(dw[r] * sum_upper(g[block, r], 0)) + vr.up(Wabs[r] * sum_upper(dh[block, r], 0)))
+                        v[q] = vr.up(b * c[q])
+                    Vrows[j] = sum_upper(v, 0)
         extra = vr.ab_bound(C, Vrows[:, None], M)[:, 0]
         contr = vr.up(Qrows + extra)
         need = vr.up(RF + vr.up(rho * contr))
