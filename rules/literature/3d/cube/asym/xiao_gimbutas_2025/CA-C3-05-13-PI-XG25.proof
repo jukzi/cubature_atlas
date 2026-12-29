@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-05-13-PI-XG25",
+ "file": "rules/literature/3d/cube/asym/xiao_gimbutas_2025/CA-C3-05-13-PI-XG25.json",
+ "domain": "cube",
+ "degree": 5,
+ "points": 13,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f384611c3c6e376c",
+ "stored": {
+  "res_bound": 4.728148149817843e-15,
+  "res_ok": true,
+  "margin_exact": 0.028475936435995615,
+  "minw_exact": 0.44169641467269244,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.709202244304331e-16,
+  "kratio": 0.666666666666811,
+  "mode": "sym2",
+  "equations": 22,
+  "unknowns": 25,
+  "dist": 3.418404488608663e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
