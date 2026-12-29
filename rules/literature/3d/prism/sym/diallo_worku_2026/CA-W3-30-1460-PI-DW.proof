@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-30-1460-PI-DW",
+ "file": "rules/literature/3d/prism/sym/diallo_worku_2026/CA-W3-30-1460-PI-DW.json",
+ "domain": "prism",
+ "degree": 30,
+ "points": 1460,
+ "quality": "PI",
+ "status": null,
+ "sha": "14eccf73ac6406f1",
+ "stored": {
+  "res_bound": 1.2438705675492837e-14,
+  "res_ok": true,
+  "margin_exact": 7.401486764e-09,
+  "minw_exact": 6.16648600720046e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 4.1061947729639954e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 11.0,
+  "equations": 546,
+  "unknowns": 566,
+  "orbits": 163,
+  "quality_proved": "PI"
+ },
+ "seconds": 11.48,
+ "ok_stored": true,
+ "ok_exist": true
+}
