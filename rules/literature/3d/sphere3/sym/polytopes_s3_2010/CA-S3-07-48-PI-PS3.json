@@ -10,7 +10,7 @@
  "author": "Sloane\u2013Hardin\u2013Cara (2003)",
  "source": "N. J. A. Sloane, R. H. Hardin, P. Cara, Spherical designs in four dimensions, Proceedings 2003 IEEE Information Theory Workshop, https://doi.org/10.1109/ITW.2003.1216742; dual 24-cells p=8. See also https://web.maths.unsw.edu.au/~rsw/Sphere/EffSphDes/S3SD.html.",
  "method": "Normalized roots of F4: 24-cell and its dual; axes, two-coordinate signed and hypercube orbits; exact geometric construction, coordinates evaluated at 80 decimal digits and rounded once; weights 2\u03c0\u00b2/N.",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [
