@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-08-42-PI-XG",
+ "file": "rules/literature/3d/cube/asym/xiao_gimbutas_2010/CA-C3-08-42-PI-XG.json",
+ "domain": "cube",
+ "degree": 8,
+ "points": 42,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5566172e0d0280d8",
+ "stored": {
+  "res_bound": 5.27133617153872e-15,
+  "res_ok": true,
+  "margin_exact": 7.145259994901564e-05,
+  "minw_exact": 0.026673768796879733,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.3177119032474026e-16,
+  "kratio": 0.6666666666783041,
+  "mode": "full",
+  "equations": 165,
+  "unknowns": 168,
+  "dist": 9.409625629845637e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}
