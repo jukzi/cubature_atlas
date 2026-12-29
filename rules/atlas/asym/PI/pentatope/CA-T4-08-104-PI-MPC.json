@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "g6",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "One-node elimination from CA-T4-08-105-PI-FR with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
  "source": "Frontin et al. (2021), arXiv:2012.08701, CA-T4-08-105-PI-FR; https://arxiv.org/abs/2012.08701. Newly refitted nodes, not original literature data.",
