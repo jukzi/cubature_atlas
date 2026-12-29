@@ -899,7 +899,8 @@ DOC_HASH_RE = r"<!-- source: en/documentation.html source_hash: ([0-9a-f]+) -->\
 def check_i18n(strict):
     """Return (texts, docs, stale): texts[lang] and docs[lang] for every language, stale[lang] if the documentation is outdated."""
     en = load_json(os.path.join(ROOT, "i18n", "en.json")) or {}
-    doc_en = open(os.path.join(ROOT, "content", "en", "documentation.html"), encoding="utf8").read()
+    with open(os.path.join(ROOT, "content", "en", "documentation.html"), encoding="utf8") as fh:
+        doc_en = fh.read()
     texts, docs, stale = {"en": en}, {"en": doc_en}, {"en": False}
     for lang in TRANSLATED:
         tr = load_json(os.path.join(ROOT, "i18n", lang + ".json")) or {}
@@ -920,7 +921,8 @@ def check_i18n(strict):
         for k in tr:
             if k != "_source" and k not in en:
                 warn("i18n/%s.json: key '%s' has no English source" % (lang, k))
-        doc = open(os.path.join(ROOT, "content", lang, "documentation.html"), encoding="utf8").read()
+        with open(os.path.join(ROOT, "content", lang, "documentation.html"), encoding="utf8") as fh:
+            doc = fh.read()
         mm = re.match(DOC_HASH_RE, doc)
         if not mm:
             err("content/%s/documentation.html: first line must be the source_hash comment" % lang)
@@ -942,7 +944,8 @@ def check_i18n(strict):
 def sync_hashes(lang):
     """Mark every text of one language as translated from the current English text. Run only after checking the translation."""
     en = load_json(os.path.join(ROOT, "i18n", "en.json"))
-    doc_en = open(os.path.join(ROOT, "content", "en", "documentation.html"), encoding="utf8").read()
+    with open(os.path.join(ROOT, "content", "en", "documentation.html"), encoding="utf8") as fh:
+        doc_en = fh.read()
     for lang in [lang]:
         dp = os.path.join(ROOT, "i18n", lang + ".json")
         tr = load_json(dp)
@@ -952,7 +955,8 @@ def sync_hashes(lang):
         with open(dp, "w", encoding="utf8") as fh:
             fh.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
         pp = os.path.join(ROOT, "content", lang, "documentation.html")
-        doc = open(pp, encoding="utf8").read()
+        with open(pp, encoding="utf8") as fh:
+            doc = fh.read()
         doc = re.sub("^" + DOC_HASH_RE, "", doc)
         with open(pp, "w", encoding="utf8") as fh:
             fh.write("<!-- source: en/documentation.html source_hash: %s -->\n" % sha(doc_en) + doc)
@@ -1517,7 +1521,8 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
     for lang in LANGS:
         for dom in DOMAINS:
             texts[lang].setdefault("dom_" + dom, dom)
-    template = open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8").read()
+    with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+        template = fh.read()
     template = template.replace("/*__NEWTON_COTES__*/null", load_newton_cotes())
     # Files in site_template/static/ are copied unchanged to the site root
     # (for example the Google Search Console verification file).

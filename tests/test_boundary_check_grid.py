@@ -25,6 +25,25 @@ class GridShortcutTests(unittest.TestCase):
         self.assertIsNone(B._grid_axes(P[1:]))                 # one point missing
         self.assertIsNone(B._grid_axes(np.vstack([P, [[0.123, 0.456]]])))   # extra point
 
+    def test_real_and_genuinely_complex_coordinates(self):
+        # Polynomial root routines may use a complex dtype even for an
+        # exactly real Lobatto grid. Only zero imaginary parts are admissible.
+        real = lobatto_grid(5).real
+        as_complex = real.astype(complex)
+        self.assertEqual([len(a) for a in B._grid_axes(as_complex)], [5, 5])
+        for fast in (True, False):
+            self.assertTrue(B.has_positive_rule(as_complex, "box", 2, 7, fast=fast))
+        nonreal = as_complex.copy()
+        nonreal[0, 0] += 1e-16j
+        self.assertIsNone(B._grid_axes(nonreal))
+        for fast in (True, False):
+            self.assertFalse(B.has_positive_rule(nonreal, "box", 2, 7, fast=fast))
+        # The nonnegative solver has a real moment system; it must not
+        # silently discard imaginary components either.
+        self.assertTrue(np.array_equal(B.nnls(np.eye(2, dtype=complex), np.ones(2)), np.ones(2)))
+        with self.assertRaises(ValueError):
+            B.nnls(np.eye(2, dtype=complex) * (1 + 1j), np.ones(2))
+
     def test_same_answer_as_general_computation(self):
         P = lobatto_grid(6)                                    # exact to degree 2*6-3 = 9 per axis
         for d in (3, 7, 9, 10, 12):

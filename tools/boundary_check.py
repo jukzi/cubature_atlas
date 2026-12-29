@@ -31,8 +31,21 @@ def edge_degree(n):
     return 2 * ((n + 1) // 2) - 1
 
 
+def _real_array(values):
+    """Return real data, including complex dtypes with exactly zero imaginary parts."""
+    values = np.asarray(values)
+    if np.iscomplexobj(values):
+        if np.any(values.imag != 0):
+            return None
+        values = values.real
+    return values
+
+
 def nnls(A, b, maxiter=None):
     """Lawson-Hanson active-set solver for min |A x - b| subject to x >= 0 (NumPy with optional Numba)."""
+    A, b = _real_array(A), _real_array(b)
+    if A is None or b is None:
+        raise ValueError("NNLS requires real-valued moment data")
     m, k = A.shape
     x = np.zeros(k)
     passive = np.zeros(k, bool)
@@ -179,6 +192,9 @@ GRID_TOL = 1e-12
 def _grid_axes(P):
     """The sorted distinct coordinates (one array per axis) when the rows of P are exactly the full product grid X x Y,
     else None."""
+    P = _real_array(P)
+    if P is None:
+        return None
     keys = np.round(P / GRID_TOL).astype(np.int64)
     axes = [np.unique(keys[:, j]) for j in range(P.shape[1])]
     n = 1
@@ -199,7 +215,8 @@ def has_positive_rule(P, kind, k, d, fast=True):
     Shortcut (fast=True): on a box with k >= 2 whose points are exactly a full product grid X1 x ... x Xk, positive rules
     on every Xi that are exact to degree d give the product rule, which is positive and exact to total degree d. If any
     one-dimensional test fails, the general computation below decides."""
-    if len(P) == 0:
+    P = _real_array(P)
+    if P is None or len(P) == 0:
         return False
     if fast and kind == "box" and k >= 2:
         axes = _grid_axes(P)

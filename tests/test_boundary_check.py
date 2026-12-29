@@ -12,7 +12,8 @@ from rule_paths import relocated_rule_path
 
 
 def load(path):
-    d = json.load(open(os.path.join(ROOT, relocated_rule_path("rules/"+path))))
+    with open(os.path.join(ROOT, relocated_rule_path("rules/"+path)), encoding="utf8") as fh:
+        d = json.load(fh)
     A = np.array(d["nodes"])
     return d, A[:, :-1], A[:, -1]
 
@@ -38,7 +39,8 @@ class BoundaryCheckTest(unittest.TestCase):
     def test_interior_rule_fails(self):
         import glob
         path = sorted(glob.glob(os.path.join(ROOT, "rules", "atlas/sym/PI", "square", "*.json")))[3]
-        d = json.load(open(path))
+        with open(path, encoding="utf8") as fh:
+            d = json.load(fh)
         A = np.array(d["nodes"])
         self.assertFalse(bc.is_boundary_collocated("square", A[:, :-1], A[:, -1], d["degree"], d["symmetry"]))
 
