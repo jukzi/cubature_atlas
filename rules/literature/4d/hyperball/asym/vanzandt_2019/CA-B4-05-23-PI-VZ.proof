@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-05-23-PI-VZ",
+ "file": "rules/literature/4d/hyperball/asym/vanzandt_2019/CA-B4-05-23-PI-VZ.json",
+ "domain": "hyperball",
+ "degree": 5,
+ "points": 23,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "238291760c4d378f",
+ "stored": {
+  "res_bound": 2.9648443939693795e-16,
+  "res_ok": true,
+  "margin_exact": 0.13397459621556138,
+  "minw_exact": 0.13707783890401895,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 1.6516043295679435e-15,
+  "pos": true,
+  "neg": false,
+  "equations": 46,
+  "unknowns": 56,
+  "orbits": 12,
+  "dev": 3.3468501116126753e-16,
+  "box": 6.601093676826768e-43,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.8,
+ "ok_stored": true,
+ "ok_exist": true
+}
