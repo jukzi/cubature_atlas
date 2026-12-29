@@ -463,7 +463,7 @@ def approximate_inverse(Jf, M, q):
     scale = np.abs(Jf).max(axis=0)
     scale[scale == 0] = 1.0
     if q > M:
-        _, _, piv = qr(Jf / scale, pivoting=True)
+        _, piv = qr(Jf / scale, mode="r", pivoting=True)
         free = sorted(int(i) for i in piv[:M])
     else:
         free = list(range(q))
@@ -503,9 +503,10 @@ def rebuild_orbits(orbits, centre):
 def _aq(v):
     import flint
     if isinstance(v,(float,np.floating)):
-        num,den=float(v).as_integer_ratio()
-    else:num,den=v.numerator,v.denominator
-    return flint.arb(flint.fmpq(num,den))
+        # Arb's double constructor represents the exact binary64 value.
+        # Avoid creating an intermediate fmpq for every inverse entry.
+        return flint.arb(float(v))
+    return flint.arb(flint.fmpq(v.numerator,v.denominator))
 
 
 def _amat(rows):
@@ -571,7 +572,18 @@ def central_integer_rows(Yq,basis,orbits,unknowns,free,block_size=768,column_blo
     M=len(free);den=1<<(precision+left_precision);totals=[0]*M
     def leftblock(start):
         data=[];sums=[]
-        for row in Yq[start:start+block_size]:
+        rows=Yq[start:start+block_size]
+        if isinstance(rows,np.ndarray) and rows.dtype==np.float64 and left_precision>=0:
+            with np.errstate(over="ignore"):
+                scaled=np.ldexp(rows,left_precision)
+            # Binary64 times a power of two is exact if finite (positive
+            # exponent cannot underflow). floor is exact on its dyadic value;
+            # convert to arbitrary integers, never fixed-width int64.
+            if np.all(np.isfinite(scaled)):
+                for row in np.floor(scaled):
+                    a=list(map(int,row));sums.append(sum(map(abs,a)));data.extend(a)
+                return flint.fmpz_mat(len(sums),M,data),sums
+        for row in rows:
             a=[]
             for v in row:
                 if isinstance(v,(float,np.floating)):num,d=float(v).as_integer_ratio()
@@ -984,7 +996,46 @@ def reflection_orbits(Xq,Wq):
     return None,None
 
 
-def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False):
+def lipschitz_rows(dom,basis,orbits,unknowns,free,radius,kap,g1,h):
+    """Exactly the existing Jacobian-variation row bound, factored.
+
+    The coefficients multiplying each basis gradient and Hessian bound
+    depend only on the free unknown, orbit and box radius, never on the
+    equation index. Sum these two rational coefficients once, then apply
+    them to all equations. This is algebraically identical to adding a
+    separate bound for each (unknown, equation) pair, not a weaker bound.
+    """
+    cg=Fraction(0)
+    ch=Fraction(0)
+    for i in free:
+        kind,k,j=unknowns[i]
+        orb,vals,w0,g=orbits[k]
+        Nk=len(orb.points)
+        if kind=="w":
+            cg+=Nk*kap*radius
+        else:
+            dmax=max(abs(orb.points[t][1][c][j]) for t in range(Nk) for c in range(basis.ncoord))
+            wbound=(abs(w0) if dom=="hyperball" else w0)+radius
+            cg+=radius*Nk*dmax
+            ch+=wbound*Nk*dmax*kap*radius
+    return [cg*a+ch*b for a,b in zip(g1,h)]
+
+
+def newton_proposal(Yq,f,M):
+    """An uncertified Newton *centre proposal*, not a proof quantity.
+
+    The exact residual and certified row bounds are recomputed at the
+    resulting dyadic centre. A binary64 proposal can therefore only
+    affect convergence, never the truth of the certificate.
+    """
+    if isinstance(Yq,np.ndarray):
+        d=Yq@np.array(f,dtype=float)
+        if np.all(np.isfinite(d)):
+            return [Fraction(float(v)) for v in d]
+    return apply_vector(Yq,f,M)[0]
+
+
+def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=False):
     if reflected:
         orbits, axis = reflection_orbits(Xq,Wq)
         if orbits is None or dom!="hyperball":
@@ -1031,7 +1082,9 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False):
     for k, (orb, vals, w0, g) in enumerate(orbits):
         centre.append(w0)
         centre.extend(vals)
-    streamed=isinstance(basis,CentralBasis)
+    # Singleton orbits also have direct monomial coordinates (identity map),
+    # so the inversion-orbit streamed kernels apply without modification.
+    streamed=isinstance(basis,(CentralBasis,GeneralBoxBasis))
     if streamed:
         f,_=residual_jacobian(basis,orbits,False);Jc=None;Jf0=central_jf(basis,orbits)
     else:
@@ -1059,7 +1112,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False):
         return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e is not small" % float(a0), equations=M, unknowns=q)
     # Newton steps of the centre with the exact residual: the box of the Krawczyk test then needs a tiny radius only
     for _ in range(NEWTON_STEPS):
-        delta, _ = apply_vector(Yq, f, M)
+        delta = apply_vector(Yq, f, M)[0] if accurate_steps else newton_proposal(Yq, f, M)
         if max(abs(d) for d in delta) < Fraction(1, 10 ** 30):
             break
         orbits = rebuild_orbits(orbits, move_centre(orbits, free, delta))
@@ -1072,6 +1125,8 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False):
         A0sum=_arb_residual_rows(Yq,Js,M)
     a0=max(A0sum)
     if a0 >= Fraction(1, 4):
+        if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
+            return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True)
         return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e at the refined centre is not small" % float(a0), equations=M, unknowns=q)
     orbits0 = orbits
     rho0 = Fraction(0)
@@ -1087,18 +1142,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False):
         else:
             sup = 1 + 10 * kap * radius + max(Fraction(0), max(sum(abs(c) for c in point_coords(orb, 0, vals)) for (orb, vals, w0, g) in orbits0) - 1)
         g1, h = basis.bounds(sup)
-        Lrows = [Fraction(0)] * M
-        for r, i in enumerate(free):
-            kind, k, j = unknowns[i]
-            orb, vals, w0, g = orbits0[k]
-            Nk = len(orb.points)
-            dmax = Fraction(1) if kind == "w" else max(abs(orb.points[t][1][c][j]) for t in range(len(orb.points)) for c in range(basis.ncoord))
-            for m in range(M):
-                if kind == "w":
-                    Lrows[m] += Nk * g1[m] * kap * radius
-                else:
-                    wbound = (abs(w0) if dom == "hyperball" else w0) + radius
-                    Lrows[m] += radius * Nk * g1[m] * dmax + wbound * Nk * h[m] * dmax * kap * radius
+        Lrows = lipschitz_rows(dom,basis,orbits0,unknowns,free,radius,kap,g1,h)
         YL = _arb_l_rows(Ysum,Lrows)
         need = [z[i] + (A0sum[i] + YL[i]) * rho for i in range(M)]
         if os.environ.get('V4D_DEBUG'):
@@ -1107,6 +1151,8 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False):
             break
         rho = rho * 2
     else:
+        if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
+            return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True)
         return dict(proved=False, mode="orbit-krawczyk", reason="the Krawczyk operator does not map the box into itself", equations=M, unknowns=q)
     # weights positive over the box
     wmin = min(w0 for (orb, vals, w0, g) in orbits) - rho
@@ -1141,6 +1187,8 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False):
     if (singleton or isinstance(basis,PairSimplexBasis)) and dom != "hyperball":
         margin=min(1-abs(v) for p in Xq for v in p) if dom == "tesseract" else min(min(min(p),1-sum(p)) for p in Xq)
         if dist*(4 if dom=="pentatope" else 1)>=margin or not pos:
+            if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
+                return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True)
             return dict(proved=False,mode="singleton-krawczyk",reason="certified interior/positive margin not established")
     wsum_stored = sum(abs(w) for w in Wq)
     return dict(proved=True, mode="singleton-krawczyk" if singleton else "orbit-krawczyk", dist=up(dist), pos=pos, neg=neg, equations=M, unknowns=q, orbits=len(orbits),

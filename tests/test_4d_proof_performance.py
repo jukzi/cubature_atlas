@@ -1,0 +1,71 @@
+"""Regression tests for the faster, rigorously bounded 4D proof kernels."""
+from fractions import Fraction as F
+import numpy as np
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
+import verify_4d as V
+
+
+def unknowns(orbits):
+    return [(kind,k,j) for k,(o,v,w,g) in enumerate(orbits)
+            for kind,j in [('w',0)]+[('p',i) for i in range(o.nparam)]]
+
+
+class Verify4DPerformanceTests(unittest.TestCase):
+    def test_factored_lipschitz_row_bound_is_identical(self):
+        # Include signed hyperball weights and multiple orbit points.
+        x=(F(1,3),F(1,5),F(1,7),F(1,11))
+        X=[x,tuple(-v for v in x),(F(0),)*4]
+        W=[F(5),F(5),F(-1)]
+        orb=V.central_orbits(X,W)
+        b=V.CentralBasis(4)
+        u=unknowns(orb)
+        kap=F(5);radius=F(1,2**91)
+        g1,h=b.bounds(1+kap*radius)
+        free=list(range(len(u)))[1:]  # omit one weight column
+        old=[F(0)]*len(g1)
+        for i in free:
+            kind,k,j=u[i]
+            o,vals,w,g=orb[k]
+            N=len(o.points)
+            dm=F(1) if kind=="w" else max(abs(o.points[t][1][c][j]) for t in range(N) for c in range(b.ncoord))
+            for m in range(len(old)):
+                if kind=="w": old[m]+=N*g1[m]*kap*radius
+                else:old[m]+=radius*N*g1[m]*dm+(abs(w)+radius)*N*h[m]*dm*kap*radius
+        self.assertEqual(V.lipschitz_rows("hyperball",b,orb,u,free,radius,kap,g1,h),old)
+
+    def test_exact_streamed_singleton_float_bounds(self):
+        X=[(F(1,3),F(1,5),F(1,7),F(1,11)),(F(-1,4),F(-1,5),F(1,8),F(-1,9))]
+        W=[F(5),F(11)]
+        b=V.GeneralBoxBasis(1)
+        orb=V.singleton_orbits("tesseract",X,W)
+        u=unknowns(orb)
+        _,J=V.residual_jacobian(b,orb,True)
+        M=len(b.exps)
+        free=[0,2,4,6,9]
+        # Include scaled values outside int64; the exact arbitrary-integer
+        # quantizer must enclose the true binary64 preconditioner.
+        Y=np.array([[float((i-j)/(j+3))*2.0**(i*5) for j in range(M)] for i in range(M)])
+        Yq=[[F(float(v)) for v in row] for row in Y]
+        expected=[sum(abs(F(i==j)-sum(Yq[i][k]*J[k][free[j]] for k in range(M))) for j in range(M)) for i in range(M)]
+        rows=V.central_integer_rows(Y,b,orb,u,free,block_size=3,column_block=2)
+        self.assertTrue(all(g>=e for g,e in zip(rows,expected)))
+        self.assertEqual(rows,V.central_integer_rows(Yq,b,orb,u,free,block_size=3,column_block=2))
+        np.testing.assert_allclose(V.central_jf(b,orb),np.array(J,dtype=float),rtol=1e-14,atol=1e-14)
+
+    def test_arb_float_is_exact(self):
+        import flint
+        values=[0.1,-0.1,0.,float.fromhex("0x0.0000000000001p-1022"),float.fromhex("0x1.fffffffffffffp1023")]
+        with flint.ctx.workprec(180):
+            for x in values:
+                a=V._aq(x)
+                self.assertTrue(a.is_exact())
+                self.assertTrue(a.contains(flint.fmpq(*x.as_integer_ratio())))
+                self.assertEqual(a,V._aq(F(x)))
+
+
+if __name__=="__main__":
+    unittest.main()
