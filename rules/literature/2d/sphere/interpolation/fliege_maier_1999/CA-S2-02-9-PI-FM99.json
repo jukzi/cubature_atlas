@@ -1,1 +1,28 @@
-{"id":"CA-S2-02-9-PI-FM99","family":"fliege_maier_1999","domain":"sphere","dimension":3,"degree":2,"points":9,"quality":"PI","origin":"literature","status":"proposed","author":"Jörg Fliege and Ulrike Maier","reference":145,"source":"J. Fliege and U. Maier, The distribution of points on the sphere and corresponding cubature formulae, IMA Journal of Numerical Analysis 19 (1999), 317–334, DOI 10.1093/imanum/19.2.317. Public numerical tables from the author’s archive https://www.personal.soton.ac.uk/jf1w07/nodes/nodes.html (copyright notice, no explicit separate data license; numerical facts only); direct data file https://www.personal.soton.ac.uk/jf1w07/nodes/9.txt; SHA256 50b44c940bde3b8cf77e96b6293daea390fd2e7e7da10cb80e0eeb80b18a2dc9.","method":"Fliege–Maier optimally dispersed point system for square interpolation on the sphere using restrictions of all polynomials of total degree ≤ q, equivalently harmonics of degrees 0 through q. Cubature nodes and weights are supplied together in the author’s published numeric table. Source Cartesian coordinates and weights are transcribed unchanged. κ₂ is the unweighted evaluation matrix singular-value ratio in an L²(surface area)-orthonormal complex spherical harmonic basis, equivalent to any real orthonormal basis.","interpolation":{"degree":2,"condition":1.4283007083708978},"symmetry":"none","nodes":[[0.00000000000000e+00,0.00000000000000e+00,1.00000000000000e+00,1.41002219158553e+00],[7.03648529172000e-01,0.00000000000000e+00,-7.10548202020000e-01,1.36874571484487e+00],[-3.51823383300000e-01,-8.66025719041000e-01,3.55274205259000e-01,1.36874584394098e+00],[-3.51825207762000e-01,8.66024999286000e-01,3.55274153007000e-01,1.36874598063878e+00],[-2.49987432648000e-01,-6.15353391443000e-01,-7.47560356866000e-01,1.41002213011677e+00],[-9.99952392804000e-01,-8.99465000000000e-07,9.75767001300000e-03,1.41002213695321e+00],[-2.49988528495000e-01,6.15352399182000e-01,-7.47560807187000e-01,1.41002229757798e+00],[7.49963476078000e-01,6.15354121088000e-01,2.42681046250000e-01,1.41002222800700e+00],[7.49965039914000e-01,-6.15351747641000e-01,2.42682231699000e-01,1.41002209069953e+00]]}
+{
+ "id": "CA-S2-02-9-PI-FM99",
+ "family": "fliege_maier_1999",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 2,
+ "points": 9,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proven",
+ "author": "Jörg Fliege and Ulrike Maier",
+ "reference": 145,
+ "source": "J. Fliege and U. Maier, The distribution of points on the sphere and corresponding cubature formulae, IMA Journal of Numerical Analysis 19 (1999), 317–334, DOI 10.1093/imanum/19.2.317. Public numerical tables from the author’s archive https://www.personal.soton.ac.uk/jf1w07/nodes/nodes.html (copyright notice, no explicit separate data license; numerical facts only); direct data file https://www.personal.soton.ac.uk/jf1w07/nodes/9.txt; SHA256 50b44c940bde3b8cf77e96b6293daea390fd2e7e7da10cb80e0eeb80b18a2dc9.",
+ "method": "Fliege–Maier optimally dispersed point system for square interpolation on the sphere using restrictions of all polynomials of total degree ≤ q, equivalently harmonics of degrees 0 through q. Cubature nodes and weights are supplied together in the author’s published numeric table. Source Cartesian coordinates and weights are transcribed unchanged. κ₂ is the unweighted evaluation matrix singular-value ratio in an L²(surface area)-orthonormal complex spherical harmonic basis, equivalent to any real orthonormal basis.",
+ "interpolation": {"degree": 2, "condition": 1.4283007083708978},
+ "symmetry": "none",
+ "nodes": [
+  [0.00000000000000e+00, 0.00000000000000e+00, 1.00000000000000e+00, 1.41002219158553e+00],
+  [7.03648529172000e-01, 0.00000000000000e+00, -7.10548202020000e-01, 1.36874571484487e+00],
+  [-3.51823383300000e-01, -8.66025719041000e-01, 3.55274205259000e-01, 1.36874584394098e+00],
+  [-3.51825207762000e-01, 8.66024999286000e-01, 3.55274153007000e-01, 1.36874598063878e+00],
+  [-2.49987432648000e-01, -6.15353391443000e-01, -7.47560356866000e-01, 1.41002213011677e+00],
+  [-9.99952392804000e-01, -8.99465000000000e-07, 9.75767001300000e-03, 1.41002213695321e+00],
+  [-2.49988528495000e-01, 6.15352399182000e-01, -7.47560807187000e-01, 1.41002229757798e+00],
+  [7.49963476078000e-01, 6.15354121088000e-01, 2.42681046250000e-01, 1.41002222800700e+00],
+  [7.49965039914000e-01, -6.15351747641000e-01, 2.42682231699000e-01, 1.41002209069953e+00]
+ ]
+}
