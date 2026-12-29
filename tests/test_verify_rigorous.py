@@ -886,3 +886,43 @@ class PyramidExactCentreResidual(unittest.TestCase):
         hm, hr = vr.exact_centre_residual(par, n, u, exact, lo)
         self.assertLess(float(np.max(np.abs(hm - fm))), 1e-14)
         self.assertLess(float(np.max(fr)), 1e-15)
+
+
+class SimplexCloseOrbitRegression(unittest.TestCase):
+    @staticmethod
+    def close_orbits():
+        from fractions import Fraction as F
+        from itertools import permutations
+        # Exactly dyadic barycentrics, two 4-node orbits within the original
+        # 1e-9 hash bin but resolvable by the finer proposal.
+        a, b = F(1, 2**18), F(1, 2**18) + F(1, 2**34)
+        Xq = [p[1:] for x in (a, b) for p in sorted(set(permutations((1-3*x, x, x, x))))]
+        X = [list(map(float, p)) for p in Xq]
+        W = [1/48] * len(X)
+        return X, W, Xq
+
+    def test_close_distinct_orbits_retry_bijective(self):
+        from fractions import Fraction as F
+        from itertools import permutations
+        X, W, Xq = self.close_orbits()
+        self.assertIsNone(vr._simplex_sym_param('tetra', 3, X, W, Xq, 1e-9, 0.0))
+        par, dev, size = vr.simplex_sym_param('tetra', 3, X, W, Xq)
+        self.assertEqual(size, 24)
+        self.assertEqual(len(par.cons), 2)
+        self.assertEqual(len(par.idx), 3)
+        uq = [F(float(x)) for x in par.u0]
+        self.assertTrue(all(sum(c*uq[k] for k,c in row) == 1 for row in par.cons))
+        coords = vr.exact_coords(par, par.u0)
+        self.assertEqual(sorted(map(tuple, coords)), sorted(map(tuple, Xq)))
+        full = {(1-sum(p), *p) for p in coords}
+        self.assertEqual(len(full), 8)
+        self.assertTrue(all(tuple(q) in full for p in full for q in permutations(p)))
+        self.assertLess(dev, 1e-15)
+
+    def test_asymmetric_perturbation_not_full_group(self):
+        from fractions import Fraction as F
+        X, W, Xq = self.close_orbits()
+        Xq[0] = tuple(x + F(1, 2**20)*(i+1) for i,x in enumerate(Xq[0]))
+        X[0] = list(map(float, Xq[0]))
+        sp = vr.simplex_sym_param('tetra', 3, X, W, Xq)
+        self.assertTrue(sp is None or sp[2] < 24)

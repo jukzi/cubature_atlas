@@ -1882,6 +1882,19 @@ def choose_equations_by_degree(G, d, n, seed=1):
 
 
 def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
+    """Retry hash-based orbit proposals at smaller scales if close distinct nodes alias.
+
+    This is only a numerical proposal; the exact invariant count, barycentric
+    constraints, full stored-number check and Krawczyk test remain unchanged.
+    """
+    for scale in (1, .1, .01, .001):
+        par = _simplex_sym_param(dom, n, X, W, Xq, tol * scale, zero_tol)
+        if par is not None:
+            return par
+    return None
+
+
+def _simplex_sym_param(dom, n, X, W, Xq, tol, zero_tol):
     """Symmetry-reduced parametrisation for the simplex: G = permutations of the barycentric
     coordinates that map the stored rule onto itself. Unknowns per orbit: a weight and one barycentric
     value per class of the stabiliser; a linear equation per orbit keeps the barycentric sum at 1."""
@@ -1890,6 +1903,9 @@ def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
     where = {}
     for p in range(len(W)):
         where.setdefault(keyof(X[p]), []).append(p)
+    # One stored point per key is necessary for bijective orbit matching.
+    if any(len(indices) != 1 for indices in where.values()):
+        return None
     G = []
     for sg in permutations(range(d + 1)):
         ok = True
@@ -1901,6 +1917,11 @@ def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
         if ok:
             G.append(sg)
     if len(G) <= 1:
+        return None
+    # Hash proposals need not be a group: require exact closure of the
+    # candidate permutations before counting invariant equations.
+    group = set(G)
+    if any(tuple(g[h[i]] for i in range(d + 1)) not in group for g in G for h in G):
         return None
     dim = count_invariants(G, d, n)
     idx = choose_equations_by_degree(G, d, n)
@@ -1926,6 +1947,8 @@ def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
         orbit = set()
         for sg in G:
             orbit.update(where[keyof(apply_s(sg, rep))])
+        if done.intersection(orbit):
+            return None
         done.update(orbit)
         stab = [sg for sg in G if keyof(apply_s(sg, rep)) == keyof(rep)]
         parent = list(range(d + 1))
@@ -1960,12 +1983,21 @@ def simplex_sym_param(dom, n, X, W, Xq, tol=1e-9, zero_tol=0.0):
                 row.append((k, len(mem)))
         cons.append(row)
         pts = {}
+        reverse = {}
         for sg in G:
             pt = tuple(of[find(sg[c])] for c in range(1, d + 1))
-            pts[pt] = True
+            match = where[keyof(apply_s(sg, rep))][0]
+            # Exact parameter tuples must correspond bijectively to stored
+            # nodes, including when stabilizers identify several permutations.
+            if (pt in pts and pts[pt] != match) or (match in reverse and reverse[match] != pt):
+                return None
+            pts[pt] = match
+            reverse[match] = pt
         if len(pts) != len(orbit):
             return None
-        for pt in pts:
+        for pt, match in pts.items():
+            dev = max(dev, max(abs(X[match][c] - (u0[k] if k is not None else 0.0))
+                               for c, k in enumerate(pt)))
             widx.append(wi)
             cidx.append([-1 if k is None else k for k in pt])
             csgn.append([1.0] * d)
