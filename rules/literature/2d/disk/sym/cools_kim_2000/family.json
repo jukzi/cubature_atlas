@@ -1,0 +1,21 @@
+{
+  "id": "cools_kim_2000",
+  "tag": "CK",
+  "role": "literature",
+  "name": {
+    "en": "Cools and Kim 2000 (disk, literature)",
+    "de": "Cools und Kim 2000 (Kreisscheibe, Literatur)"
+  },
+  "short": {
+    "en": "Cools, Kim",
+    "de": "Cools, Kim"
+  },
+  "description": {
+    "en": "Rules for the disk from the literature, reproduced for comparison: R. Cools, K. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7(3) (2000) 477–485. doi:10.1007/BF03012263. Three rules with the symmetry of the square, degree 17 (57 points), 19 (69 points, some outside) and 21 (88 points, some outside), 17 digits as printed (code/import_cools_kim_2000.py); the build re-checks the moment equations.",
+    "de": "Regeln für die Kreisscheibe aus der Literatur, zum Vergleich übernommen: R. Cools, K. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7(3) (2000) 477–485. doi:10.1007/BF03012263. Drei Regeln mit der Symmetrie des Quadrats, Grad 17 (57 Punkte), 19 (69 Punkte, einige außen) und 21 (88 Punkte, einige außen), 17 Stellen wie gedruckt (code/import_cools_kim_2000.py); der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    47
+  ],
+  "author": "Cools, Kim"
+}
