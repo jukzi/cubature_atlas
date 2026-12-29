@@ -106,6 +106,7 @@ def fit(sys, orbits, maxeval=500, deadline=math.inf):
 def main():
     a=argparse.ArgumentParser()
     a.add_argument('--degree',type=int,required=True)
+    a.add_argument('--family',choices=('equal_weights','theoretical_weights'),default='equal_weights')
     a.add_argument('--points',type=int,nargs='+',required=True)
     a.add_argument('--seed',type=int,default=42)
     a.add_argument('--out',type=Path,required=True)
@@ -182,14 +183,22 @@ def main():
 def save(p,orbits,method):
     X,W=bh.validated(p.degree,orbits)
     N=len(W)
-    rid=f'CA-B3-{p.degree:02d}-{N}-PI-EQW'
-    command=shlex.join(["python","code/ball_equal_gap_search.py","--degree",str(p.degree),"--points",*map(str,p.points),"--seed",str(p.seed),"--seconds",str(p.seconds),"--skip-fits",str(p.skip_fits),"--max-removals",str(p.max_removals),"--out",str(p.out)])
+    tag = 'EQW' if p.family == 'equal_weights' else 'TW'
+    rid=f'CA-B3-{p.degree:02d}-{N}-PI-{tag}'
+    command=shlex.join(["python","code/ball_equal_gap_search.py","--degree",str(p.degree),"--family",p.family,"--points",*map(str,p.points),"--seed",str(p.seed),"--seconds",str(p.seconds),"--skip-fits",str(p.skip_fits),"--max-removals",str(p.max_removals),"--out","DIR"])
     if p.largest_first:
         command+=" --largest-first"
     if p.from_rule:
         src=load_rule(p.from_rule)
-        command=src["reproduce"]["command"]+" && "+command+" --from-rule "+str(p.from_rule)
-    r=dict(id=rid,domain='ball',family='equal_weights',dimension=3,degree=p.degree,points=N,quality='PI',symmetry='full',origin='found',status='proposed',author='Cubature Atlas numerical search',method=method+'; fixed equal weights, analytic complete invariant orthogonal moments, interior orbit parameters with positive coordinate-gap bounds.',reproduce=dict(script='code/ball_equal_gap_search.py',seed=p.seed,command=command),nodes=X.tolist(),weights=W.tolist())
+        prior=src.get("reproduce", {})
+        command=command+" --from-rule "+shlex.quote(bh.provenance_path(p.from_rule))
+        if prior.get("command"):
+            command=prior["command"]+" && "+command
+        seed=prior.get("seed")
+        seeds=([seed] if isinstance(seed,int) else seed or [])+[p.seed]
+    else:
+        seeds=p.seed
+    r=dict(id=rid,domain='ball',family=p.family,dimension=3,degree=p.degree,points=N,quality='PI',symmetry='full',origin='found',status='proposed',author='Cubature Atlas numerical search',method='Fixed equal weights, analytic complete invariant orthogonal moments, interior orbit parameters with positive coordinate-gap bounds. '+method,reproduce=dict(script='code/ball_equal_gap_search.py',seed=seeds,command=command),nodes=X.tolist(),weights=W.tolist())
     write_rule(p.out/(rid+'.json'),r)
     print("Accepted",rid,flush=True)
 if __name__=='__main__':

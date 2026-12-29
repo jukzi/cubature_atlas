@@ -1,5 +1,6 @@
 """Warm thinning of near-antipodal fixed weight ball rules."""
 import argparse
+from math import comb
 import os
 import time
 import shlex
@@ -9,8 +10,27 @@ for var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_
 
 import numpy as np
 from scipy.spatial import cKDTree
-from ball_equal_free_search import System, fit, good, fixed_weights, load_rule, write_rule
+from ball_equal_free_search import System, fit, good, fixed_weights, load_rule, write_rule, ROOT
 from search_memory import dense_element_budget
+
+def paired_halves(X):
+    """Return averaged antipodal representatives, or None for an unpaired rule."""
+    if len(X) % 2:
+        return None
+    half = len(X) // 2
+    if half == 0:
+        return None
+    # Keep the original deterministic half ordering when it is available.
+    if np.max(np.linalg.norm(X[:half] + X[half:], axis=1)) <= 1e-3:
+        return (X[:half] - X[half:]) / 2
+    distance, partner = cKDTree(X).query(-X)
+    indices = np.arange(len(X))
+    if (np.max(distance) > 1e-3 or np.any(partner == indices)
+            or np.any(partner[partner] != indices)):
+        return None
+    keep = indices < partner
+    return (X[keep] - X[partner[keep]]) / 2
+
 
 def thin(X,N,degree,mode,seed):
     """Select a moment-balanced subset of antipodal pairs."""
@@ -44,6 +64,7 @@ def main():
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument('--from-rule',type=Path,required=True)
     a.add_argument('--degree',type=int,default=17)
+    a.add_argument('--family',choices=('equal_weights','theoretical_weights'),default='equal_weights')
     a.add_argument('--points',type=int,nargs='+',default=[780,840,860])
     a.add_argument('--mode',choices=('balanced','close','random','nearest'),default='balanced')
     a.add_argument('--seconds',type=float,default=110)
@@ -58,15 +79,15 @@ def main():
     src=load_rule(args.from_rule)
     if src.get('domain') != 'ball' or src.get('quality') != 'PI':
         a.error('expected an equal-weight PI ball rule')
-    X=np.asarray(src['nodes'])
-    if len(X)%2 or np.max(np.linalg.norm(X[:len(X)//2]+X[len(X)//2:],axis=1))>1e-3:
-        raise ValueError('source must store approximately paired halves')
+    X=paired_halves(np.asarray(src['nodes']))
+    if X is None:
+        raise ValueError('source must have approximately antipodal pairs')
     if len(set(src['weights'])) != 1 or src['degree'] < args.degree:
         a.error('source must have exactly equal weights and sufficient degree')
-    X=(X[:len(X)//2]-X[len(X)//2:])/2
-    sys=System(args.degree,central=True)
-    if len(sys.rows)*3*len(X) > dense_element_budget(copies=5):
+    equations = sum(comb(k + 2, 2) for k in range(2, args.degree + 1, 2))
+    if equations * max(3 * len(X), equations) > dense_element_budget(copies=5):
         a.error('dense system exceeds available RAM budget')
+    sys=System(args.degree,central=True)
     deadline=time.monotonic()+args.seconds
     args.out.mkdir(exist_ok=True,parents=True)
     best=len(X)*2
@@ -79,20 +100,23 @@ def main():
         # Exact antipodal P is itself a valid fixed-weight rule. A full-polish
         # may be attempted separately; don't perturb exact moments needlessly.
         N=len(P)
+        path = args.from_rule.resolve()
+        source_path = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
         command = shlex.join([
-            "python", "code/ball_equal_warm_thin.py", "--from-rule", str(args.from_rule),
-            "--degree", str(args.degree), "--points", *map(str, args.points),
+            "python", "code/ball_equal_warm_thin.py", "--from-rule", source_path,
+            "--degree", str(args.degree), "--family", args.family, "--points", *map(str, args.points),
             "--mode", args.mode, "--seed", str(args.seed), "--seconds", str(args.seconds),
-            "--max-removals", str(args.max_removals), "--step", str(args.step), "--out", str(args.out)
+            "--max-removals", str(args.max_removals), "--step", str(args.step), "--out", "DIR"
         ])
         previous = src.get("reproduce", {})
         seed = previous.get("seed")
         seeds = ([seed] if isinstance(seed, int) else seed or []) + [args.seed]
         if previous.get("command"):
             command = previous["command"] + " && " + command
-        rid = f"CA-B3-{args.degree:02d}-{N}-PI-EQW"
+        tag = "EQW" if args.family == "equal_weights" else "TW"
+        rid = f"CA-B3-{args.degree:02d}-{N}-PI-{tag}"
         rule = dict(
-            id=rid, domain="ball", family="equal_weights", dimension=3,
+            id=rid, domain="ball", family=args.family, dimension=3,
             degree=args.degree, points=N, quality="PI", origin="found",
             status="proposed", author="Cubature Atlas numerical search",
             method=f"Near-antipodal projection of {src['id']}, moment-balanced pair thinning {history}, "

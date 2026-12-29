@@ -228,3 +228,7 @@ claim; a further deletion was attempted.
 ### Free-weight disk warm deletion
 
 `python code/disk_pi_warm_reduce.py --degree 18 --source rules/atlas/asym/PI/disk/CA-B2-19-68-PI-MPC.json --seed 20261248 --seconds 145 --out candidates` releases source antipodal symmetry and fits all real Zernike moments. A weighted nearest-neighbor centroid merge removes one node, followed by a scaled damped Gauss–Newton fit with analytic Zernike derivatives, logistic radii and logarithmic masses. Actual point deletions and failed counts are reported; each accepted candidate retains the source method and replay command. The ordinary numerical and family checks are unchanged.
+
+### Fixed-weight Ball warm search
+
+The EQW/TW Ball family entry points use a proved same-degree equal-mass sibling directly. For missing degrees they choose a compatible proved higher-degree source: `ball_equal_gap_search.py --from-rule ... --family equal_weights|theoretical_weights` removes complete full-symmetry orbits; `ball_equal_warm_thin.py --from-rule ... --family ...` performs moment-balanced antipodal pair deletion (including reordered pairs). Both retain exact common physical weights, their normal geometry checks and provenance. If a warm deletion is unavailable or misses, one budgeted, widely spaced cold ladder replaces the narrow repeated estimate window. The higher-degree source gives a strict point-saving cap, and dense fits retain available-RAM checks.

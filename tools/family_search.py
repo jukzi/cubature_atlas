@@ -712,7 +712,7 @@ class Search:
                   and result.returncode == 1 and not result.stderr.strip())
             if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "disk_lambert_search.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
-            if script == "neg_weight_search.py" and result.stdout.strip():
+            if script in ("neg_weight_search.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
@@ -739,7 +739,7 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
-        advanced = script in ("collocated_4d.py", "ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
+        advanced = script in ("collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -1176,6 +1176,119 @@ class Search:
                  "--from-rule", source.path, "--starter", "auto",
                  "--start-points", self.start, "--sphere-family", family_directory(RULES,"minimal_fully_symmetric"))
         return self.best is not None or self.external_sym_source is not None
+
+    def ball_fixed_search(self):
+        """Use constant-density siblings and warm deletion before cold counts.
+
+        The estimate is a starting guess, not an upper bound. Equal masses
+        need more nodes than unrestricted weights, particularly near the
+        boundary. A proven higher degree is the useful point-saving cap.
+        """
+        from prepare_pr_rules import copy_rule_text, is_proven_and_ready
+        from ball_equal_warm_thin import paired_halves
+
+        sibling = "theoretical_weights" if self.family == "equal_weights" else "equal_weights"
+        sibling_folder = (family_directory(RULES, sibling) if self.folder.is_relative_to(RULES)
+                          else self.folder.parent / sibling)
+        rows = self.rows + catalog(sibling_folder, "ball")
+        sources = []
+        for row in sorted(rows, key=lambda r: (r.count, -r.degree, str(r.path))):
+            if row.quality != "PI" or row.degree < self.n:
+                continue
+            if row.count < self.lower or not is_proven_and_ready(row.path):
+                continue
+            source = load_rule(row.path)
+            if (source.get("id"), source.get("domain"), source.get("degree"),
+                    source.get("points"), source.get("quality")) != (
+                    row.path.stem, "ball", row.degree, row.count, "PI"):
+                continue
+            if max(source["weights"]) != min(source["weights"]):
+                continue
+            sources.append((row, source))
+            if (row.degree == self.n
+                    or (source.get("symmetry") == "full" and self.n <= 35)
+                    or (paired_halves(np.asarray(source["nodes"])) is not None)):
+                break
+        # Same-degree compatible sibling: no numerical search is necessary.
+        # Only adopt it if it also improves on any higher-degree incumbent.
+        if sources and sources[0][0].degree == self.n:
+            row, source = sources[0]
+            if source.get("family") != self.family and row.path.is_relative_to(RULES):
+                rid = f"CA-B3-{self.n:02d}-{row.count}-PI-{self.meta['tag']}"
+                candidate = self.tmp / (rid + ".json")
+                source_path = "rules/" + row.path.relative_to(RULES).as_posix()
+                raw = row.path.read_text(encoding="utf8")
+                candidate.write_text(copy_rule_text(raw, source_path, rid, self.family), encoding="utf8")
+                self.consider(candidate)
+                if self.best is not None:
+                    print(f"Using proven equal-density sibling {source['id']}; no repeated search.", flush=True)
+                    return
+            elif source.get("family") == self.family:
+                return
+        if self.n < 13:
+            self.free_search()
+            return
+        cap = min((row.count - 1 for row, _ in sources), default=None)
+        if cap is not None:
+            self.dominance_cap = cap
+            if cap < self.lower:
+                self.skip_reason = f"No admissible fixed-weight count below proven higher-degree cap {cap}."
+                print(self.skip_reason, flush=True)
+                return
+        deadline = time.monotonic() + self.args.timeout
+        # Reserve time for an independent adaptive ladder if warm fitting misses.
+        # The specialist saves every successful reduction before its deadline.
+        supported = []
+        for row, source in sources:
+            if source.get("symmetry") == "full" and self.n <= 35:
+                supported.append((row, source, "full"))
+            elif paired_halves(np.asarray(source["nodes"])) is not None:
+                supported.append((row, source, "pairs"))
+        if supported:
+            row, source, mode = supported[0]
+            seconds = max(1, int((deadline - time.monotonic()) * .8))
+            print(f"Ball fixed-weight warm source {source['id']}; {mode} deletion, cap {cap}.", flush=True)
+            opts = ("--degree", self.n, "--family", self.family, "--from-rule", row.path,
+                    "--seed", self.args.seed, "--seconds", seconds,
+                    "--max-removals", max(10, self.args.tries * 3))
+            if mode == "full":
+                self.run("ball_equal_gap_search.py", *opts, "--points", row.count, "--largest-first")
+            else:
+                counts = list(dict.fromkeys(
+                    min(cap // 2 * 2, 2 * round(row.count * ratio / 2))
+                    for ratio in (.885, .94, 1.0)))
+                counts = [k for k in counts if k >= self.lower and k < row.count]
+                if counts:
+                    self.run("ball_equal_warm_thin.py", *opts, "--points", *counts, "--mode", "balanced")
+            if self.best is not None:
+                return
+        seconds = int(deadline - time.monotonic()) - 3
+        if seconds <= 0:
+            return
+        # A cold ladder explores materially different counts, not the old
+        # estimate ±4 window. Start above the often-too-low estimate, and\n        # seek smaller counts only after giving viable ones a chance. The\n        # proven cap and real RAM limits still apply.
+        counts = list(dict.fromkeys(2 * ceil(self.start * factor / 2)
+                                   for factor in (1.40, 1.60, 2.0, 1.25, 1.1, 1.0)))
+        if cap is not None:
+            counts = list(dict.fromkeys(min(k, cap // 2 * 2) for k in counts))
+        counts = [k for k in counts if k >= self.lower]
+        if not counts:
+            return
+        common = ("--degree", self.n, "--family", self.family, "--points", *counts,
+                  "--seed", self.args.seed, "--seconds", seconds,
+                  "--max-removals", max(3, self.args.tries))
+        if self.n <= 23:
+            # A proven lower-degree rule can seed a split at a larger count.
+            lower_source = next((r.path for r in sorted(rows, key=lambda r: (-r.degree,r.count))
+                                 if r.degree < self.n and r.quality == "PI"
+                                 and is_proven_and_ready(r.path)), None)
+            opts = ("--from-rule", lower_source) if lower_source is not None else ()
+            # The Cartesian solver performs its own available-RAM admission.
+            self.run("ball_equal_free_search.py", *common, "--tries", self.args.tries, *opts)
+        elif self.n <= 35:
+            self.run("ball_equal_gap_search.py", *common, "--largest-first")
+        else:
+            print("Fixed-weight Ball search currently supports degree through 35; no dense fallback.", flush=True)
 
     def free_search(self):
         from itertools import islice
@@ -1707,6 +1820,9 @@ class Search:
                 print(self.skip_reason)
                 return None
             self.symmetric()
+        elif (self.dom == "ball" and self.family in ("equal_weights", "theoretical_weights")
+              and getattr(self.args, "solver", "auto") != "legacy"):
+            self.ball_fixed_search()
         elif self.family == "equal_weights" and self.dom in ("prism", "pyramid") and self.n >= 9:
             self.facet_equal_search()
         else:
