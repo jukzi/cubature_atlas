@@ -118,7 +118,7 @@ function load(lang,uri){
   const LANG=ATLAS.lang, LANGS=langs, t=k=>ATLAS.i18n[LANG][k];
   const st={dom:'interval',n:2,src:'gauss',preferredSrc:null,rule:null,hide:{},mode:'abs',fn:'cos',
     size:true,edge:true,sym:false,guides:false,dance:false,persp:false,pack:false,auto:true,equi:true};
-  var workspace='rule', dataDomain=null, domainsRendered=null;
+  var workspace='rule', dataDomain=null, domainsRendered=null, comparisonPhase4=0;
   const exV={auto:false},DRILL={on:false},D1SRC=['nc','cc','lob'];
   const isF=x=>typeof x==='string'&&x.startsWith('f:'), famOf=x=>x==='f:selected'?{}:null;
   const storedSelection=()=>st.rule===rule?{rule:{deg:21}}:null, MX=()=>100;
@@ -166,7 +166,7 @@ function load(lang,uri){
   eval(read('var URLROOT=', 'function rebuildQualityModel('));
   eval(read('urlRead();\napplyLang();', '})();\n\n</script>'));
   return {st,links:Object.fromEntries(langs.map(l=>[l,$('#l-'+l)])),get workspace(){return workspace},
-    get dataDomain(){return dataDomain},exV,DRILL,location,document,history,
+    get dataDomain(){return dataDomain},get comparisonPhase4(){return comparisonPhase4},exV,DRILL,location,document,history,
     elems,events,docEvents, navigate, urlState, urlWrite};
 }
 const router=fs.readFileSync(path.join(site,'404.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -259,19 +259,31 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
     for(const dom of ['tesseract','pentatope']){
       let forwarded4=null;
       new Function('location',router)({pathname:new URL(fromRoot+dom+'/npi/7/').pathname,
-        search:'?tab=examples&fn=poly4&auto4=1',hash:'',replace(u){forwarded4=new URL(u,base).href}});
+        search:'?tab=examples&fn=poly4&auto4=1&angle4=90',hash:'',replace(u){forwarded4=new URL(u,base).href}});
       const state4=load(from,forwarded4);
       assert.equal(state4.st.dom,dom);assert.equal(state4.st.n,7);
-      assert.equal(state4.st.src,'found');assert.equal(state4.st.fn,'poly4');assert.equal(state4.st.auto4,true);
+      assert.equal(state4.st.src,'found');assert.equal(state4.st.fn,'poly4');assert.equal(state4.st.phase4,Math.PI/2);assert.equal(state4.st.auto4,undefined);
       for(const to of langs){
         const address=new URL(state4.links[to].href);
         assert.equal(address.pathname,new URL(rootOf(base,to)).pathname);
         const reloaded=load(to,address.href);
         assert.equal(reloaded.workspace,'examples');
         assert.equal(reloaded.st.dom,dom);assert.equal(reloaded.st.n,7);
-        assert.equal(reloaded.st.src,'found');assert.equal(reloaded.st.fn,'poly4');assert.equal(reloaded.st.auto4,true);
+        assert.equal(reloaded.st.src,'found');assert.equal(reloaded.st.fn,'poly4');assert.equal(reloaded.st.phase4,Math.PI/2);assert.equal(reloaded.st.auto4,undefined);
       }
     }
+    // Manual 4D comparison rotation survives language navigation independently of A/C.
+    const manual=load(from,fromRoot+'?dom=tesseract&tab=comparison&angle4=30&cmpAngle4=-120');
+    assert.ok(Math.abs(manual.st.phase4-Math.PI/6)<1e-12);
+    assert.ok(Math.abs(manual.comparisonPhase4+2*Math.PI/3)<1e-12);
+    for(const to of langs){
+      const reloaded=load(to,manual.links[to].href);
+      assert.ok(Math.abs(reloaded.st.phase4-Math.PI/6)<1e-12);
+      assert.ok(Math.abs(reloaded.comparisonPhase4+2*Math.PI/3)<1e-12);
+    }
+    const legacy4=load(from,fromRoot+'?dom=tesseract&tab=examples&auto4=1');
+    assert.strictEqual(legacy4.st.phase4,0);
+    assert.strictEqual(legacy4.st.auto4,undefined);
     // Native language navigation preserves Disk construction anchors and
     // renders all three start strategies in the destination language.
     for(const anchor of ['#idea-disk3','#idea-disk4']){

@@ -779,7 +779,7 @@
   "exampleProjection4": "The two views show integration nodes in a 3D projection of four coordinates and in angular coordinates, not the four-variable function surface. Errors use all four coordinates.",
   "productTooLarge": "Too many points for browser rendering.",
   "angleProjection4": "Angular view",
-  "rotate4": "Rotate fourth coordinate",
+  "rotate4": "Rotate 4D",
   "domInfo_hyperball": "The Hyperball is the solid unit 4-ball B<sup>4</sup> (four-dimensional ball, unit n-ball with n = 4). Its hypervolume is π<sup>2</sup>/2. Its boundary is the 3-sphere S<sup>3</sup>, which has zero four-dimensional volume. The wireframe shows spherical cross-sections and meridians projected into 3D.",
   "domInfo_sphere3": "The unit 3-sphere S<sup>3</sup> is a hypersphere in four-dimensional space, the boundary of the Hyperball. Its three-dimensional surface measure is 2π<sup>2</sup>, not a four-dimensional volume. The wireframe shows spherical cross-sections and meridians of the surface projected into 3D.",
   "ideas4_hyperball": "Split the four coordinates into two polar planes. Squared radii u and v range over the triangle u+v≤1. A weighted product rule in the triangle and equidistant angular nodes integrate polynomials exactly. The angular view stretches the radial coordinate using R^4 = ½t^2(3−t), t = 1−√(1−r^2), the normalized cumulative measure r^3 dr/√(1−r^2); directions remain unchanged. Both views project 4D into 3D and can rotate the fourth coordinate.",

@@ -92,7 +92,7 @@ drawProjection4(sn,ctx,{pts:snpts},2);
 assert.strictEqual(sn._pts.length,8);
 assert.ok(sn._pts.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=320&&p.y>=0&&p.y<=320));
 st.dom='tesseract';
-assert.deepStrictEqual(viewCoordinates4('sphere3',[.5,.5,.5,.5],true,0),viewCoordinates4('sphere3',[.5,.5,.5,.5],true,1));
+assert.notDeepStrictEqual(viewCoordinates4('sphere3',[.5,.5,.5,.5],true,0),viewCoordinates4('sphere3',[.5,.5,.5,.5],true,1));
 
 assert.strictEqual(exactValue('pentatope','poly4').val,4/11880);
 assert.ok(inDomain('hyperball',[0,0,0,0,1]));assert.ok(!inDomain('hyperball',[0,0,0,1.1,1]));
@@ -103,26 +103,46 @@ for(const dom of ['hyperball','sphere3']){
   drawProjection4(cv,ctx2,{pts:[[.5,.5,.5,.5,1]]},0);
   assert.strictEqual(arcs.length,1);assert.strictEqual(cv._pts.length,1);assert.strictEqual(cv._pts[0].i,0);
 }
-// Exercise the actual accessible controls and animation loop; no auto-run until enabled.
-st.dom='tesseract';st.auto4=false;st.phase4=0;
+// Exercise the actual manual sliders, shared A/C state, and independent comparison.
+st.dom='tesseract';st.phase4=0;
 const buttons={},$=id=>buttons[id]||(buttons[id]={setAttribute(k,v){this[k]=v;}});
-let comparisonAuto4=false,comparisonPhase4=0,comparisonRotation=null;
-const rotYP=(a,b)=>[a,b];
-eval(read("$('#cmp-angle').oninput=", "$('#cmp-retry').onclick="));
+let comparisonPhase4=0,comparisonRotation=null;
+eval(read('function syncComparisonRotation4(', "$('#cmp-retry').onclick="));
 eval(read('function syncRotation4()', "toggle('#b-dance'"));
-syncRotation4();assert.strictEqual($('#b-rotate4')['aria-pressed'],false);
-assert.strictEqual($('#b-rotate4').hidden,false);
-let last=0,drag=null,exDrag=null,visA=true,visC=false,workspace='rule',draws=0;
-const document={hidden:false},requestAnimationFrame=()=>{},draw=()=>draws++,drawEx=()=>{},drawComparison=()=>{},exV={auto:false};
+let last=0,drag=null,exDrag=null,visA=true,visC=false,workspace='rule',draws=0,exampleDraws=0;
+const document={hidden:false},requestAnimationFrame=()=>{},draw=()=>draws++,drawEx=()=>exampleDraws++,drawComparison=()=>{},exV={auto:false};
 eval(read('function loop(ts)', 'function bindRulePointers('));
-loop(20);assert.strictEqual(st.phase4,0);assert.strictEqual(draws,0);
-$('#b-rotate4').onclick();loop(40);assert.ok(st.phase4>0);assert.strictEqual(draws,1);
-assert.strictEqual($('#b-exrotate4')['aria-pressed'],true);
-$('#b-exrotate4').onclick();const phase=st.phase4;loop(60);assert.strictEqual(st.phase4,phase);assert.strictEqual(draws,1);
+syncRotation4();assert.strictEqual($('#rotation4-rule').hidden,false);
+assert.strictEqual($('#rotation4-example').hidden,false);
+$('#angle4-rule').value=90;$('#angle4-rule').oninput();assert.strictEqual(st.phase4,Math.PI/2);
+assert.strictEqual(draws,1);assert.strictEqual($('#angle4-example').value,90);
+loop(20);assert.strictEqual(st.phase4,Math.PI/2);assert.strictEqual(draws,1);
+workspace='examples';$('#angle4-example').value=-180;$('#angle4-example').oninput();
+assert.strictEqual(exampleDraws,1);assert.strictEqual(st.phase4,-Math.PI);assert.strictEqual($('#angle4-rule').value,-180);
+assert.strictEqual(comparisonPhase4,0);
 st.dom='sphere3';syncRotation4();assert.strictEqual($('#cmp-rotation4-controls').hidden,false);
 st.dom='hyperball';syncRotation4();assert.strictEqual($('#cmp-rotation4-controls').hidden,false);
 st.dom='disk';DOM.disk={dim:2};syncRotation4();assert.strictEqual($('#cmp-rotation4-controls').hidden,true);
-assert.strictEqual($('#cmp-rotation').hidden,true);
+assert.strictEqual($('#rotation4-rule').hidden,true);assert.strictEqual($('#rotation4-example').hidden,true);
+// Figure C actually passes the same manual phase through both 4D renderers.
+st.dom='tesseract';workspace='examples';st.phase4=0;
+const ex={...canvas(),getContext:()=>ctx},exAngle={...canvas(),getContext:()=>ctx};
+exV.R=[[1,0,0],[0,1,0],[0,0,1]];
+const setTx=()=>{},exprText=()=>'';let dirtyC=true;
+eval(read('function drawEx(){','function drawExampleCanvas(').replace('function drawEx(){','function drawExActual(){'));
+drawExActual();const cpts=ex._pts.map(p=>[p.x,p.y]),cang=exAngle._pts.map(p=>[p.x,p.y]);
+st.phase4=Math.PI/2;drawExActual();
+assert.notDeepStrictEqual(ex._pts.map(p=>[p.x,p.y]),cpts);
+assert.notDeepStrictEqual(exAngle._pts.map(p=>[p.x,p.y]),cang);
+// Each 4D domain rotates in its actual world/chart coordinates, before the 3D camera.
+for(const [dom,p] of [['tesseract',[.3,.2,.1,.8]],['pentatope',[.1,.2,.1,.3]],['hyperball',[.2,.1,.1,.7]],['sphere3',[0,0,0,1]]]){
+ for(const angle of [false,true]){
+   const m=camera4(dom,angle,0,exV.R,320,320,[]),n=camera4(dom,angle,Math.PI/2,exV.R,320,320,[]);
+   assert.notDeepStrictEqual(m.point(p),n.point(p));
+ }
+}
+
+
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 

@@ -1595,7 +1595,7 @@
   "exampleProjection4": "Die beiden Ansichten zeigen Integrationsknoten in einer 3D-Projektion aus vier Koordinaten und in Winkelkoordinaten, nicht die Funktionsfläche der vier Variablen. Die Fehler verwenden alle vier Koordinaten.",
   "productTooLarge": "Zu viele Punkte für die Browserdarstellung.",
   "angleProjection4": "Winkelansicht",
-  "rotate4": "Vierte Koordinate drehen",
+  "rotate4": "Drehen 4d",
   "domInfo_hyperball": "Der Hyperball ist die volle vierdimensionale Einheitskugel B<sup>4</sup> (4-Ball, 4-dimensionale Kugel, Einheits-n-Kugel mit n = 4). Ihr Hypervolumen ist π<sup>2</sup>/2. Ihr Rand ist die 3-Sphäre S<sup>3</sup> und hat vierdimensionales Volumen null. Das Drahtmodell zeigt in 3D projizierte Kugelquerschnitte und Meridiane.",
   "domInfo_sphere3": "Die Einheits-3-Sphäre S<sup>3</sup> ist eine Hypersphäre im vierdimensionalen Raum, der Rand des Hyperballs. Ihr dreidimensionales Oberflächenmaß beträgt 2π<sup>2</sup>, kein vierdimensionales Volumen. Das Drahtmodell zeigt in 3D projizierte Kugelquerschnitte und Meridiane der Oberfläche.",
   "ideas4_hyperball": "Die vier Koordinaten werden in zwei Polarebenen aufgeteilt. Die Quadrate der Radien u und v liegen im Dreieck u+v≤1. Eine gewichtete Produktregel im Dreieck mit äquidistanten Winkelknoten integriert Polynome exakt. Die Winkelansicht streckt den Radius durch R^4 = ½t^2(3−t), t = 1−√(1−r^2), das normierte kumulative Maß r^3 dr/√(1−r^2). Die Richtung bleibt erhalten. Beide Ansichten projizieren nach 3D; die Animation dreht die vierte Koordinate.",
