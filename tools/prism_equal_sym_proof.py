@@ -9,7 +9,7 @@ Krawczyk test implies independence of the selected nonconstant invariant rows
 polynomial of the requested degree, by averaging over D3h.
 
 For equal weights, weights are exactly 1/N and the constant equation is
-automatic. Variable positive weights have one additional independent weight
+automatic. Variable weights have one additional independent weight
 per orbit and include the constant equation. Stored points and weights are
 matched one-to-one to exact rational symmetric orbits.
 Neither the input rule nor the generic proof tolerance is changed.
@@ -205,9 +205,11 @@ def prove(n, Xq, Wq, *, variable_weights=False):
     """Return strict existence result, or a conservative failure reason."""
     mode = "prism-d3h-variable" if variable_weights else "prism-d3h-equal"
     bad = lambda why, **kw: dict(proved=False, mode=mode, reason=why, **kw)
-    if not Wq or len(Xq) != len(Wq) or min(Wq) <= 0:
-        return bad("not a positive-weight stored rule")
+    if not Wq or len(Xq) != len(Wq) or 0 in Wq:
+        return bad("missing or zero stored weights")
     if not variable_weights:
+        if min(Wq) <= 0:
+            return bad("not a positive-weight stored rule")
         if len(set(Wq)) != 1:
             return bad("not an exactly equal positive-weight stored rule")
         weight = Fraction(1, len(Wq))
@@ -379,6 +381,7 @@ def prove(n, Xq, Wq, *, variable_weights=False):
             # Bound distance of *all* generated coordinates including dependent
             # barycentric values, not just independent selected parameters.
             distance=0. if variable_weights else upper_float(by_q(abs(Wq[0]-weight)))
+            pos, neg = True, False
             for oi,o in enumerate(orbits):
                 start,end=int(offsets[oi]),int(offsets[oi+1])
                 op = box[start:end]
@@ -386,13 +389,17 @@ def prove(n, Xq, Wq, *, variable_weights=False):
                 z=op[o.n_bary] if o.active_z else arb(0)
                 if variable_weights:
                     weight_box=op[-1]
-                    if not weight_box > 0:
-                        return bad("strict positive weight enclosure failed", **info)
+                    pos = pos and bool(weight_box > 0)
+                    neg = neg or bool(weight_box < 0)
                 for (p,sg),stored in o.match:
                     coords=(lam[p[1]],lam[p[2]],sg*z)
                     distance=max(distance,*(upper_float(a-by_q(b)) for a,b in zip(coords,stored)))
                     if variable_weights:
                         distance=max(distance,upper_float(weight_box-by_q(stored_weight[tuple(stored)])))
-            return dict(proved=True,mode=mode,dist=distance,pos=True,neg=False,weights_proved="P",
+            # Prove the stored sign class over the exact solution box.
+            if (min(Wq)>0 and not pos) or (min(Wq)<0 and not neg):
+                return bad("strict weight sign enclosure failed", **info)
+            return dict(proved=True,mode=mode,dist=distance,pos=pos,neg=neg,
+                        weights_proved="P" if pos else "N",
                         seconds=round(time.time()-t0,2),**info)
     return bad("invariant Krawczyk test failed (ratio %.3g)"%last, **info)

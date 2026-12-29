@@ -3885,8 +3885,8 @@ def check_rule(path):
             out["seconds"] = round(time.time() - t0, 2)
             return out
 
-    if dom == "prism" and q == "PI" and r.get("symmetry") == "full" and r.get("family") != "equal_weights":
-        # Full D3h prism rules with free positive orbit masses have a much
+    if dom == "prism" and q in ("PI", "PO", "NI", "NO") and r.get("symmetry") == "full" and r.get("family") != "equal_weights":
+        # Full D3h prism rules with free orbit masses have a much
         # smaller invariant system. Reconstruct the exact orbits and prove
         # all invariant equations (including the constant) before trying
         # the unchanged unrestricted proof.
