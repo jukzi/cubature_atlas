@@ -3823,6 +3823,27 @@ def set_quality_proved(ex, stored):
         ex["quality_proved"] = ex["weights_proved"] + ("I" if stored["margin_exact"] >= -INSIDE_TOL else "O")
 
 
+def disk_witness(path, rule):
+    """Load a proof centre within the rule tree, never its cached proof."""
+    rel = rule.get("proof_witness")
+    if not isinstance(rel, str) or not rel.startswith("rules/") or not rel.endswith(".json"):
+        raise ValueError("disk proof_witness must name a rule JSON file")
+    rules = os.path.realpath(os.path.join(ROOT, "rules"))
+    witness_path = os.path.realpath(os.path.join(ROOT, rel))
+    if (os.path.commonpath([rules, witness_path]) != rules
+            or witness_path == os.path.realpath(path)):
+        raise ValueError("invalid disk witness path")
+    with open(witness_path, encoding="utf8") as fh:
+        witness = unpack_rule(json.load(fh, parse_float=Fraction))
+    for key in ("domain", "dimension", "degree", "points", "quality"):
+        if witness.get(key) != rule.get(key):
+            raise ValueError("disk witness disagrees on " + key)
+    if rule.get("quality") != "PI":
+        raise ValueError("nearby disk witness currently requires PI")
+    return ([[Fraction(v) for v in p] for p in witness["nodes"]],
+            [Fraction(v) for v in witness["weights"]])
+
+
 def check_rule(path):
     with open(path, "rb") as fh:
         raw = fh.read()
@@ -3856,7 +3877,11 @@ def check_rule(path):
         # the unit disk has its own proof (tools/verify_disk.py): exact integer evaluation of the Zernike functions
         import verify_disk
         verify_disk.bind(sys.modules[__name__])
-        out["stored"], out["exist"] = verify_disk.check(n, Xq, Wq)
+        if "proof_witness" in r:
+            witness_Xq, witness_Wq = disk_witness(path, r)
+            out["stored"], out["exist"] = verify_disk.check_nearby(n, Xq, Wq, witness_Xq, witness_Wq)
+        else:
+            out["stored"], out["exist"] = verify_disk.check(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
     if dom in ("tesseract", "pentatope", "hyperball", "sphere3"):

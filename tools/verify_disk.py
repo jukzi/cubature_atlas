@@ -278,7 +278,7 @@ def exact_deviation(Xq, orbits, gx_pts, k, refl, coord_bits):
     return root * Fraction(1000000001, 1000000000) + Fraction(1, 10 ** 40)
 
 
-def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW):
+def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW, *, stored_only=False):
     """Krawczyk proof with the symmetry group `group`; (stored, exist)."""
     N = len(Wq)
     Xf = np.array([[float(v) for v in p] for p in Xq])
@@ -382,6 +382,8 @@ def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW):
         print('Fabs max', Fabs.max(), 'var max', var.max(), 'devx', devx_f, 'wsum', wsum)
     stored["res_bound"] = res_bound
     stored["res_ok"] = bool(res_bound <= RES_TOL)
+    if stored_only:
+        return stored, dict(proved=False, mode=mode, reason="stored numbers only")
 
     Jm, Jr = vr.to_midrad(J_lo, J_hi)
     Fm, Fr = vr.to_midrad(F_lo, F_hi)
@@ -502,3 +504,70 @@ def check(n, Xq, Wq):
         import verify_rigorous
         bind(verify_rigorous)
     return prove_disk(n, Xq, Wq)
+
+
+def check_nearby(n, Xq, Wq, Yq, Vq):
+    """Certify a rounded, positive interior rule via a separately proven nearby centre.
+
+    Neither the supplied tuples nor a tolerance is changed. The ordinary
+    stored-number check is mandatory. The witness is checked from scratch,
+    not via its cached .proof. Exact rational L1 coordinate distances and
+    absolute weight differences bound the index-by-index correspondence.
+    The existing exact-rule enclosure is added by the triangle inequality.
+    """
+    if vr is None:
+        import verify_rigorous
+        bind(verify_rigorous)
+    from atlas_symmetry import disk_maps
+    x = np.array([[float(v) for v in p] for p in Xq])
+    w = np.array([float(v) for v in Wq])
+    group = disk_maps(x, w, 1e3 / max(float(np.abs(w).max()), 1e-300))
+    stored, _ = prove_group(n, Xq, Wq, group, stored_only=True)
+    # The normal verifier also tries an unrestricted group if a detected
+    # reflection structure is unsupported.
+    if stored is None:
+        stored, _ = prove_group(n, Xq, Wq, [np.eye(2)], stored_only=True)
+    if stored is None:
+        raise ValueError("no usable symmetry group for stored disk rule")
+    fail = lambda reason: (stored, dict(proved=False, mode="disk-nearby", reason=reason))
+    if not stored.get("res_ok") or stored.get("quality_exact") != "PI":
+        return fail("original stored-number check or strict PI quality failed")
+    if len(Yq) != len(Xq) or len(Vq) != len(Wq) or any(len(p) != 2 for p in Yq):
+        return fail("witness shape or point count differs")
+    if (len(set(map(tuple, Xq))) != len(Xq) or
+            len(set(map(tuple, Yq))) != len(Yq) or not Vq or min(Vq) <= 0):
+        return fail("witness is not distinct and positive")
+    # Same row order is required. This is a bijection of distinct rows;
+    # neither nearest-neighbour estimates nor binary64 distances are used.
+    delta = max(max(sum(abs(a-b) for a,b in zip(p,q)) for p,q in zip(Xq,Yq)),
+                max(abs(a-b) for a,b in zip(Wq,Vq)))
+    # The existing proof has no global distance cap, but this fallback is
+    # allowed only inside the stricter unchanged residual tolerance.
+    if delta >= Fraction(str(RES_TOL)):
+        return fail("witness is too far from the original tuples")
+    witness_stored, witness = prove_disk(n, Yq, Vq)
+    if not (witness_stored.get("res_ok") and witness_stored.get("quality_exact") == "PI"
+            and witness.get("proved") and witness.get("pos")):
+        return fail("nearby witness was not independently proven PI")
+    if not math.isfinite(witness.get("dist", math.inf)) or witness["dist"] < 0:
+        return fail("invalid witness distance")
+    d = Fraction(float(witness["dist"]))
+    total = delta+d
+    if total > Fraction(str(RES_TOL)):
+        return fail("certified total distance exceeds the original tolerance")
+    # A true interior proof, not merely the stored-number INSIDE_TOL check.
+    # The witness radius is in the existing coordinate distance bound. The
+    # positive minimum weight and separation ensure a distinct PI exact rule.
+    if (d >= 1 or min(Vq) <= d or
+            any(sum(v*v for v in p) >= (1-d)**2 for p in Yq)):
+        return fail("exact witness enclosure is not strictly PI")
+    # Distinct exact nodes: the simple rational infinity-distance test is
+    # sufficient, and is cheap for the small reference batches.
+    for i, p in enumerate(Yq):
+        for q in Yq[:i]:
+            if max(abs(a-b) for a,b in zip(p,q)) <= 2*d:
+                return fail("exact witness enclosure may contain coincident nodes")
+    out = dict(witness, mode="disk-nearby-" + witness["mode"],
+               dist=vr.frac_hi(total), center_distance=vr.frac_hi(delta),
+               witness_distance=witness["dist"], quality_proved="PI")
+    return stored, out
