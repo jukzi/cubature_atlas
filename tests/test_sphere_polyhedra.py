@@ -115,7 +115,7 @@ class SpherePolyhedraTests(unittest.TestCase):
     def test_individual_literature_citation(self):
         html = (ROOT / "site_template" / "index.html").read_text(encoding="utf8")
         fn = html[html.index("function selectLiterature("):
-                  html.index("Object.keys(DOM).forEach", html.index("function selectLiterature("))]
+                  html.index("\nfunction rebuildColumns(", html.index("function selectLiterature("))]
         script = fn + r"""
 const assert=require('assert');
 const refs=[{n:63,y:'1963'},{n:66,y:'2024'},{n:70,y:'2000'}];
