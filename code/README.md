@@ -232,3 +232,7 @@ claim; a further deletion was attempted.
 ### Fixed-weight Ball warm search
 
 The EQW/TW Ball family entry points use a proved same-degree equal-mass sibling directly. For missing degrees they choose a compatible proved higher-degree source: `ball_equal_gap_search.py --from-rule ... --family equal_weights|theoretical_weights` removes complete full-symmetry orbits; `ball_equal_warm_thin.py --from-rule ... --family ...` performs moment-balanced antipodal pair deletion (including reordered pairs). Both retain exact common physical weights, their normal geometry checks and provenance. If a warm deletion is unavailable or misses, one budgeted, widely spaced cold ladder replaces the narrow repeated estimate window. The higher-degree source gives a strict point-saving cap, and dense fits retain available-RAM checks.
+
+### Closest-orbit triangle warm reductions
+
+`python code/triangle_warm_degree.py --source rules/atlas/asym/PI/triangle/CA-T2-151-4366-PI-MPC.json --degree 151 --merge-remove 1 --physical --resume warm151-merge.npz --out candidate.json` merges nearby C3 orbits in square-root barycentric angle space, preserving their total mass before joint analytic-Jacobian fitting. Small batches retain much more of the warm solution than large deletions; each new run admits dense work only against available RAM.

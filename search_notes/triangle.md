@@ -126,3 +126,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 
 - Full S3 q43: WHZ337 →336 by deleting the centroid, distributing its mass over three nearest surviving orbits, then geodesic LM (`code/triangle_s3_restructure.py` or `code/triangle_centroid_reduce.py`). Further 333/334 layouts missed. q45: stock `minimal_sym_elim.py` from higher q46/382 reduced to364 (literature367); q361/363 missed.
 - q42/319: near-coincident 3-orbits produced a near-singular fold; smallest residual norm 2.66e-7 while interior. Pseudo-arclength continuation held the other 168 invariant equations to ~1e-14 but did not remove the last residual. q10 PI23 and q11 PI26 lower-count fits did not converge to interior rules.
+
+- Same-degree q151 closest-angle C3 pair mergers (`triangle_warm_degree.py --merge-remove`): 4366→4363→4354 (norm 6.65e-14); aggressive 20-orbit batch to4303 remained far from exact. Prefer small batches and resume from each converged rule. q250/11599 is full D3 hexagonal-lattice chunked-LM, not a C3 ring result; a separate full-D3 warm route is needed.

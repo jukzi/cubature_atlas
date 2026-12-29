@@ -17,7 +17,44 @@ import numpy as np
 from scipy.linalg import cho_factor, cho_solve
 from scipy.linalg.blas import dsyrk
 from scipy.spatial import cKDTree
-from rule_io import unpack_rule
+from rule_io import unpack_rule, dumps_rule
+from search_memory import workspace_budget_bytes
+import shlex
+
+def merge_nearest_orbits(reps, ww, count):
+    """Merge distinct C3 orbits by the mass-weighted chord distance in angle space."""
+    for step in range(count):
+        X=np.asarray(reps)
+        L=np.column_stack((1-X.sum(axis=1),X))
+        if np.min(L) <= 0 or np.min(ww) <= 0:
+            raise ValueError("nearest-angle merges require interior positive orbits")
+        S=np.sqrt(L)
+        W=np.asarray(ww)
+        generic=np.max(abs(L-1/3),axis=1)>1e-8
+        expanded=np.vstack([np.roll(S,k,axis=1) for k in range(3)])
+        tree=cKDTree(expanded)
+        d,j=tree.query(S,k=min(8,len(expanded)))
+        best=None
+        for i in np.flatnonzero(generic):
+            for dist,ind in zip(d[i],j[i]):
+                h=int(ind%len(S))
+                k=int(ind//len(S))
+                if i==h or not generic[h]:
+                    continue
+                cost=dist*dist*W[i]*W[h]/(W[i]+W[h])
+                if best is None or cost<best[0]:
+                    best=(cost,i,h,k,dist)
+                break
+        if best is None:
+            raise ValueError("no distinct noncentroid C3 orbit pair to merge")
+        cost,i,h,k,dist=best
+        # Geodesic near-neighbor merge; preserve the two orbit masses.
+        v=W[i]*S[i]+W[h]*np.roll(S[h],k)
+        v=(v/np.linalg.norm(v))**2
+        reps[i]=v[1:]
+        ww[i]=W[i]+W[h]
+        del reps[h],ww[h]
+        print("merge",step,"distance",dist,"cost",cost,flush=True)
 
 def main():
     p=argparse.ArgumentParser()
@@ -25,6 +62,7 @@ def main():
     p.add_argument("--out", default="results")
     p.add_argument("--resume",default="warm151.npz")
     p.add_argument("--remove",type=int,default=0)
+    p.add_argument("--merge-remove",type=int,default=0,help="merge this many closest mass-weighted C3 orbit pairs before fitting")
     p.add_argument("--add",type=int,default=0)
     p.add_argument("--seed",type=int,default=71)
     p.add_argument("--from-physical",default=None)
@@ -32,7 +70,7 @@ def main():
     p.add_argument("--physical",action="store_true",help="joint LM in physical barycentric coordinates before log-space polish")
     p.add_argument("--degree",type=int,default=151)
     a=p.parse_args()
-    if a.add < 0 or a.remove < 0 or a.steps < 1:
+    if a.add < 0 or a.remove < 0 or a.merge_remove < 0 or a.steps < 1:
         p.error("add, remove and steps must be nonnegative (steps must be positive)")
     with open(a.source, encoding="utf-8") as handle:
         rule=unpack_rule(json.load(handle))
@@ -87,10 +125,19 @@ def main():
             if len(chosen)==a.add//3:
                 break
         assert len(reps)==original_count+a.add//3
+    if a.merge_remove:
+        merge_nearest_orbits(reps, ww, a.merge_remove)
+    # Account for full basis values/derivatives, reduced Jacobian, and dense normals/copies.
+    full=(q+1)*(q+2)//2
+    norbit=len(reps)
+    params_count=3*norbit
+    required=8*(8*full*norbit+4*params_count*params_count)
+    if required > workspace_budget_bytes():
+        p.error(f"estimated workspace {required/2**30:.2f} GiB exceeds half available RAM")
     base=cg.SimplexBasis(2,q)
     group,basis=cg.prepare_symmetry(base,"chiral")
     orbits=cg._initialize_simplex_orbits_from_points(reps,group)
-    assert sum(x.size for x in orbits)==len(nodes)+a.add
+    assert sum(x.size for x in orbits)==len(nodes)+a.add-3*a.merge_remove
     for o,w in zip(orbits,ww):
         o.weight_sqrt=np.sqrt(w)
     if a.remove:
@@ -163,7 +210,19 @@ def main():
                     command+=" --physical"
                 if a.from_physical:
                     command+=" --from-physical "+a.from_physical
-                print(cg.save_atlas_rule_json(a.out,"simplex",2,q,sol,"chiral",command,seed=a.seed),flush=True)
+                if a.merge_remove:
+                    command="python code/triangle_warm_degree.py "+" ".join(shlex.quote(s) for s in sys.argv[1:])
+                result=cg.save_atlas_rule_json(a.out,"simplex",2,q,sol,"chiral",command,seed=a.seed)
+                if a.merge_remove and result[0] is not None:
+                    with open(result[0],encoding="utf-8") as handle:
+                        record=unpack_rule(json.load(handle))
+                    original=rule.get("reproduce",{})
+                    prev=original.get("command")
+                    record["method"]=(f"Mass-weighted nearest-angle merge of {a.merge_remove} C3 orbit pairs from {rule['id']}, joint damped Newton fit. "+rule.get("method",""))
+                    record["reproduce"]={"script":"code/triangle_warm_degree.py","seed":original.get("seed") if original.get("seed") is not None else a.seed,"command":(prev+" && " if prev else "")+command}
+                    with open(result[0],"w",encoding="utf-8") as handle:
+                        handle.write(dumps_rule(record))
+                print(result,flush=True)
                 break
         scale=np.sqrt(np.einsum("ij,ij->j",J,J))
         scale=np.maximum(scale,1e-12*scale.max())
