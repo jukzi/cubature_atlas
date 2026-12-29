@@ -140,6 +140,39 @@ class ExactCopyTests(unittest.TestCase):
         self.target_file.write_text(json.dumps(plain), encoding="utf8")
         self.assertFalse(ppr.validate_copied_rule(str(self.target_file), "HEAD"))
 
+    def test_retired_source_allows_only_interpolation_metadata_on_proven_copy(self):
+        proven = self.copy.replace('"status": "proposed"', '"status": "proven"')
+        self.target_file.write_text(proven, encoding="utf8")
+        sidecar = self.target_file.with_suffix(".proof")
+        sidecar.write_text(json.dumps(self.proof), encoding="utf8")
+        self.git("add", str(self.target_file), str(sidecar))
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "admitted copy")
+        self.git("rm", str(self.source_file), str(self.proof_file))
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "retired source")
+
+        annotated = proven.replace('"status": "proven"', '"interpolation": {"degree": 1, "condition": 2.0},\n "status": "proven"')
+        self.target_file.write_text(annotated, encoding="utf8")
+        self.assertTrue(ppr.validate_copied_rule(str(self.target_file), "HEAD"))
+        with patch.object(ppr, "changed_rule_files", return_value=[str(self.target_file)]), \
+             patch.object(ppr, "is_proven_and_ready", return_value=True), \
+             patch.object(ppr, "run_step", return_value=0) as run, \
+             patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD"]):
+            self.assertEqual(ppr.main(), 0)
+        self.assertTrue(any("--strict" in call.args[0] for call in run.call_args_list))
+        for bad in (
+            annotated.replace("0.90000000000000000000001", "0.90000000000000000000002"),
+            annotated.replace("Original Author", "Other Author"),
+            annotated.replace('"reference": 42', '"reference": "42"'),
+            annotated.replace('"status": "proven"', '"status": "proposed"'),
+        ):
+            self.target_file.write_text(bad, encoding="utf8")
+            with self.assertRaises(subprocess.CalledProcessError):
+                ppr.validate_copied_rule(str(self.target_file), "HEAD")
+        self.target_file.write_text(annotated, encoding="utf8")
+        sidecar.write_text(json.dumps(self.proof) + "\n", encoding="utf8")
+        with self.assertRaises(subprocess.CalledProcessError):
+            ppr.validate_copied_rule(str(self.target_file), "HEAD")
+
     def test_prepare_skips_copy_minimisation_but_runs_checks(self):
         path = str(self.target_file)
         with patch.object(ppr, "changed_rule_files", return_value=[path]), \

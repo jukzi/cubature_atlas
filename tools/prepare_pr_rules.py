@@ -174,6 +174,31 @@ def exact_rule_core(raw):
     return core
 
 
+def unchanged_proven_copy(rule_path, raw, target_path, base):
+    """Allow metadata-only interpolation updates to a previously admitted copy.
+
+    Some historical sources were retired from the atlas. A matching trusted
+    base rule and its unchanged proof establish the prior admission; the PR
+    must preserve every field and exact numeric token except interpolation.
+    This does not admit a new copy, or bypass the target's strict proof.
+    """
+    try:
+        prior_raw = base_file(base, target_path)
+        prior_proof_raw = base_file(base, target_path[:-5] + ".proof")
+        # Tag number tokens so neither changed precision nor a JSON string
+        # containing the same token can compare equal.
+        number = lambda token: ("number", token)
+        prior = json.loads(prior_raw, parse_float=number, parse_int=number)
+        current = json.loads(raw, parse_float=number, parse_int=number)
+        prior.pop("interpolation", None)
+        current.pop("interpolation", None)
+        if prior != current or not has_matching_proof(rule_path):
+            return False
+        return Path(rule_path).with_suffix(".proof").read_text(encoding="utf8") == prior_proof_raw
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
+        return False
+
+
 def validate_copied_rule(rule_path, base):
     """Return whether this is an explicit copy, or fail for an invalid declaration.
 
@@ -192,9 +217,14 @@ def validate_copied_rule(rule_path, base):
     if source_path == target_path:
         raise ValueError("a rule cannot declare itself as its copy source")
 
-    source_raw = base_file(base, source_path)
-    source = json.loads(source_raw)
-    proof = json.loads(base_file(base, source_path[:-5] + ".proof"))
+    try:
+        source_raw = base_file(base, source_path)
+        source = json.loads(source_raw)
+        proof = json.loads(base_file(base, source_path[:-5] + ".proof"))
+    except subprocess.CalledProcessError:
+        if unchanged_proven_copy(rule_path, raw, target_path, base):
+            return True
+        raise
     if source["id"] + ".json" != source_path.rsplit("/", 1)[-1] or source["family"] != path_identity(source_path)[0]:
         raise ValueError("copy source metadata does not match its path")
     if target["family"] == source["family"]:
