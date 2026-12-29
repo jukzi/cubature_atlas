@@ -7,7 +7,7 @@
  "points": 690,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "author": "Pinkse",
  "source": "J. Pinkse: Positive weight Hermite and Legendre quadrature rules, arXiv:2609.26840 (2026), data doi:10.5281/zenodo.22881864 (CC BY 4.0); author package quadriceps-py, rules.bin, family Le,d=4,source_id=0, sha256 887a93c7c75087bdb93f419e12f38bb76ddca1d9a8aa269e553612ef64703eec.",
  "method": "Exact copy of rules/literature/4d/tesseract/asym/pinkse_2026/CA-C4-15-690-PI-PK.json; nodes and weights unchanged. Published binary64 values transformed from [0,1]^4 to [-1,1]^4; weights multiplied by 16, no refit.",

@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-04-20-PI-MPC",
+ "file": "rules/atlas/asym/PI/hypersphere/CA-S3-04-20-PI-MPC.json",
+ "domain": "sphere3",
+ "degree": 4,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "29b0753b66ed4d1d",
+ "stored": {
+  "res_bound": 6.270104310681108e-17,
+  "res_ok": true,
+  "margin_exact": -6.584745818659632e-17,
+  "minw_exact": 0.9869604401089358,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-spherical-design",
+  "dist": 1.4981606778447225e-15,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
