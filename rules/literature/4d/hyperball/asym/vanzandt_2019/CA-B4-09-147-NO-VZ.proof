@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-09-147-NO-VZ",
+ "file": "rules/literature/4d/hyperball/asym/vanzandt_2019/CA-B4-09-147-NO-VZ.json",
+ "domain": "hyperball",
+ "degree": 9,
+ "points": 147,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "bc82816c0039692f",
+ "stored": {
+  "res_bound": 2.9648443939693795e-16,
+  "res_ok": true,
+  "margin_exact": -1.7263533387181067,
+  "minw_exact": -1.3650207377038495,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 1.9452712429486035e-13,
+  "pos": false,
+  "neg": true,
+  "equations": 715,
+  "unknowns": 735,
+  "orbits": 147,
+  "dev": 3.941943696819082e-14,
+  "box": 4.093558657678887e-34,
+  "quality_proved": "NO"
+ },
+ "seconds": 80.6,
+ "ok_stored": true,
+ "ok_exist": true
+}
