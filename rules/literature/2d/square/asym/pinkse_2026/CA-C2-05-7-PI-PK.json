@@ -1,0 +1,28 @@
+{
+ "id": "CA-C2-05-7-PI-PK",
+ "family": "pinkse_2026",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 5,
+ "points": 7,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proposed",
+ "symmetry": "central",
+ "author": "Pinkse",
+ "source": "J. Pinkse: Positive weight Hermite and Legendre quadrature rules (2026), arXiv:2609.26840, DOI 10.5281/zenodo.22904159; data DOI 10.5281/zenodo.22881864. Author-owned uniform-weight rule (Le,d=2,source_id=0), published in quadriceps-r inst/extdata/rules.bin (MIT), Git blob 226f400b99a9802884b2945f9130d7b98698a884, SHA256 887a93c7c75087bdb93f419e12f38bb76ddca1d9a8aa269e553612ef64703eec. https://github.com/NittanyLion/quadriceps-r/blob/main/inst/extdata/rules.bin",
+ "method": "Published binary64 numbers transformed from [0,1]^2 to [-1,1]^2; weights multiplied by 4, no refit. Interpolation metric is the unweighted L2-orthonormal total-degree Legendre Vandermonde 2-norm, largest complete numerically full-column-rank space.",
+ "interpolation": {
+  "degree": 2,
+  "condition": 1.7078783541896172
+ },
+ "nodes": [
+  [0,0,1.1428571428571428],
+  [-0.4163854900344557,0.871754814739844,0.4423550379083072],
+  [0.4163854900344557,-0.8717548147398438,0.4423550379083072],
+  [-0.6693125253278234,-0.6966735797865634,0.5944040790021207],
+  [0.6693125253278234,0.6966735797865633,0.5944040790021207],
+  [-0.9089224549547373,0.3274038854570711,0.39181231166100067],
+  [0.9089224549547372,-0.327403885457071,0.39181231166100067]
+ ]
+}
