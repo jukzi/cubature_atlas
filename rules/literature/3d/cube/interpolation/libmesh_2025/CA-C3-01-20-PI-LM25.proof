@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-01-20-PI-LM25",
+ "file": "rules/literature/3d/cube/interpolation/libmesh_2025/CA-C3-01-20-PI-LM25.json",
+ "domain": "cube",
+ "degree": 1,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "503b7d9e1c9e06c6",
+ "stored": {
+  "res_bound": 4.7915582024513715e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.22580645161290322,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7755575615628975e-17,
+  "kratio": 0.6666666666666695,
+  "mode": "sym48",
+  "equations": 1,
+  "unknowns": 2,
+  "dist": 2.775557561562899e-17,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
