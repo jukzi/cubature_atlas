@@ -22,6 +22,10 @@ jobs:
         with:
           # A pull_request checkout is the test merge; its first parent is the base.
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+          sparse-checkout: .github/actions/cached-worktree
+      - uses: ./.github/actions/cached-worktree
+        with:
+          publish: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

@@ -1,0 +1,45 @@
+name: Cached Git worktree
+description: Restore trusted main-branch Git packs, then materialize the exact checked-out commit
+inputs:
+  publish:
+    description: Save today's immutable cache from trusted main only
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache/restore@v4
+      continue-on-error: true
+      with:
+        path: ${{ runner.temp }}/atlas-git-packs
+        key: atlas-git-packs-v1-${{ runner.os }}-${{ steps.key.outputs.day }}
+        restore-keys: |
+          atlas-git-packs-v1-${{ runner.os }}-
+    - name: Materialize exact commit using cached Git objects
+      shell: bash
+      env:
+        PACK_CACHE: ${{ runner.temp }}/atlas-git-packs
+        ACTION_DIR: ${{ github.action_path }}
+      run: bash "$ACTION_DIR/materialize.sh" "$PACK_CACHE"
+    - name: Prepare today's main pack snapshot
+      id: snapshot
+      if: inputs.publish == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      shell: bash
+      env:
+        PACK_CACHE: ${{ runner.temp }}/atlas-git-packs
+      run: |
+        rm -rf "$PACK_CACHE"
+        mkdir -p "$PACK_CACHE"
+        # Pack only objects reachable from the shallow, trusted main HEAD.
+        printf '%s\n' HEAD | git pack-objects --revs --threads=2 "$PACK_CACHE/pack"
+    - name: Save main pack snapshot
+      if: steps.snapshot.outcome == 'success'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/atlas-git-packs
+        key: atlas-git-packs-v1-${{ runner.os }}-${{ steps.key.outputs.day }}
