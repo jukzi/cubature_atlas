@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-22-579-PI-MSYM",
+ "file": "rules/atlas/sym/PI/tetra/CA-T3-22-579-PI-MSYM.json",
+ "domain": "tetra",
+ "degree": 22,
+ "points": 579,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ffcbf8d2b1140bc8",
+ "stored": {
+  "res_bound": 9.805604913946788e-15,
+  "res_ok": true,
+  "margin_exact": 1.5334846790312538e-05,
+  "minw_exact": 3.6295629425728526e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2254399284961195e-16,
+  "kratio": 0.6666666694073311,
+  "mode": "sym24",
+  "equations": 183,
+  "unknowns": 184,
+  "dist": 4.725155851715491e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.36,
+ "ok_stored": true,
+ "ok_exist": true
+}
