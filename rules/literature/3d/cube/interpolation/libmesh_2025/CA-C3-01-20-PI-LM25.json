@@ -1,0 +1,44 @@
+{
+ "id": "CA-C3-01-20-PI-LM25",
+ "domain": "cube",
+ "family": "libmesh_2025",
+ "dimension": 3,
+ "degree": 1,
+ "points": 20,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proposed",
+ "symmetry": "full",
+ "author": "libMesh contributors",
+ "source": "libMesh v1.8.4 release (2025-10-06), quadrature_nodal_3D.C, HEX20 nodal quadrature: https://github.com/libMesh/libmesh/blob/v1.8.4/src/quadrature/quadrature_nodal_3D.C. Published software source, not a journal table.",
+ "method": "Exact published nodal weight expressions and decimal constants on the same reference element, no refit. Interpolation metadata describes largest complete full-column-rank total-degree polynomial reconstruction (unweighted L2-orthonormal Vandermonde 2-norm), not the full finite-element shape-function space.",
+ "interpolation": {
+  "degree": 2,
+  "condition": 9.646693658385466
+ },
+ "references": [
+  142
+ ],
+ "nodes": [
+  [-1,-1,-1,0.22580645161290322],
+  [-1,-1,1,0.22580645161290322],
+  [-1,1,-1,0.22580645161290322],
+  [-1,1,1,0.22580645161290322],
+  [1,-1,-1,0.22580645161290322],
+  [1,-1,1,0.22580645161290322],
+  [1,1,-1,0.22580645161290322],
+  [1,1,1,0.22580645161290322],
+  [-1,-1,0,0.5161290322580645],
+  [-1,0,-1,0.5161290322580645],
+  [-1,0,1,0.5161290322580645],
+  [-1,1,0,0.5161290322580645],
+  [0,-1,-1,0.5161290322580645],
+  [0,-1,1,0.5161290322580645],
+  [0,1,-1,0.5161290322580645],
+  [0,1,1,0.5161290322580645],
+  [1,-1,0,0.5161290322580645],
+  [1,0,-1,0.5161290322580645],
+  [1,0,1,0.5161290322580645],
+  [1,1,0,0.5161290322580645]
+ ]
+}
