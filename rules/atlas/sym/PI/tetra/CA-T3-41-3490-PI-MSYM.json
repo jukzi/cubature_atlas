@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "numerical",
+ "status": "proven",
  "author": "OpenAI (AI-assisted), directed by Joerg Kubitz",
  "method": "Full S4 symmetry; repeated analytic Numba-compiled invariant Dubiner whole-orbit deletion and stratum demotion from CA-T3-41-3538-PI-MSYM (3538→3526→3514→3502→3490); inward and L2 polish.",
  "source": "Atlas CA-T3-41-3538-PI-MSYM",
