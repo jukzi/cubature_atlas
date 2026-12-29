@@ -425,6 +425,32 @@ def resize(rule, count, rng):
     return x, w
 
 
+def negative_addition_starts(domain, x, w, count, rng, tries=3):
+    """Continue a positive interior rule with a distinctly negative new mass.
+
+    Choosing well-separated new points avoids artificial duplicates; the
+    exact solver still has to restore every required moment. At least one
+    added mass is pinned negative during these special warm fits.
+    """
+    extra = count-len(w)
+    if extra < 1 or np.min(w) <= 0 or domain not in ("triangle", "square", "tetra", "cube"):
+        return
+    dim = atlas.DIM[domain]
+    for _ in range(tries):
+        points = x.copy()
+        mass = np.full(extra, float(w.sum())*1e-4)
+        mass[0] = -mass[0]
+        for _ in range(extra):
+            if domain in ("triangle", "tetra"):
+                sample = rng.dirichlet(np.ones(dim+1),128)[:, :dim]
+            else:
+                sample = rng.uniform(-.95,.95,(128,dim))
+            distances = cKDTree(points).query(sample)[0]
+            points = np.vstack((points, sample[int(distances.argmax())]))
+        weights = np.r_[w*(1-mass.sum()/w.sum()), mass]
+        yield points, weights
+
+
 def count_order(start, lower, upper, tries):
     """Try both sides of the estimate, with smaller counts first on a tie."""
     start = min(start, upper)
@@ -459,8 +485,8 @@ class Search:
             if self.dominance_source is not None:
                 self.dominance_cap = self.dominance_source.count - 1
                 self.upper = min(self.upper, self.dominance_cap)
-        if self.quality != "PI":
-            # Never emit a dominated exterior or signed proposal.
+        if self.quality in ("NO", "PO"):
+            # Exterior families must save points compared with positive baselines.
             classes = ("PI", "PO") if self.quality == "NO" else ("PI",)
             code = atlas.SYM[domain]
             saving_cap = None
@@ -477,6 +503,17 @@ class Search:
             # then delete. This gives rare sign classes the most freedom.
             if saving_cap is not None and saving_cap <= self.upper and saving_cap >= self.lower:
                 self.start = saving_cap
+        if self.quality == "NI":
+            # NI is its own family, not a point-saving exterior rule. A
+            # nearby positive formula plus a pinned negative node is a
+            # practical continuation start, even when N exceeds Best PI.
+            counts = []
+            for path in domain_rule_files(RULES, domain, f"CA-{atlas.SYM[domain]}-{degree:02d}-*.json"):
+                m = atlas.ID_RE.fullmatch(path.stem)
+                if m and m[1] == atlas.SYM[domain] and int(m[2]) == degree and m[4] == "PI":
+                    counts.append(int(m[3]))
+            if counts:
+                self.upper = max(self.upper, min(counts)+1)
         self.start = max(self.lower, min(self.start, self.upper)) if self.upper >= self.lower else self.start
         # Save the original high-degree prism growth budget before compatible
         # incumbents can adjust self.start. It also guards exact sibling copies.
@@ -563,6 +600,11 @@ class Search:
         """Isolate legacy file writers, including Polyquad's secondary results."""
         self.timed_out = False
         timeout = self.args.timeout
+        if self.quality in ("NI","NO","PO"):
+            timeout = min(timeout,getattr(self,"signed_deadline",float("inf"))-time.monotonic())
+            if timeout <= 0:
+                self.timed_out = True
+                return
         if script == "neg_weight_search.py":
             remaining = min(timeout, getattr(self, "signed_deadline", float("inf")) - time.monotonic())
             if remaining <= 0:
@@ -656,16 +698,19 @@ class Search:
         self.run("gauss_rules.py", "--domain", self.dom, "--orders", (self.n+1)//2)
         print(f"Smaller admissible grids cannot reach degree {self.n}.")
 
-    def fit(self, count, starts=(), *, warm_only=False, source_labels=()):
+    def fit(self, count, starts=(), *, warm_only=False, source_labels=(), deadline=None, pin_negative=False):
         """Try the retained coordinates before seeded independent restarts."""
         import gap_search
         tag = self.meta["tag"] if self.family in ("equal_weights", "theoretical_weights") else "MPC"
         result = gap_search.search(self.dom, self.n, tag, [count], self.args.seed+count,
                                    len(starts)+(0 if warm_only else self.args.tries), None, starts=starts, quality=self.quality,
-                                   deadline=getattr(self,"signed_deadline",float("inf")))
+                                   deadline=min(getattr(self,"signed_deadline",float("inf")), deadline if deadline is not None else float("inf")),
+                                   pin_negative=pin_negative)
         if result is not None:
             method = ("Neighboring atlas starts and projected Newton fits with normalized weights. "
                       "Refit after closest-pair merging and low-mass deletions.")
+            if pin_negative:
+                method += " One strictly negative mass remains fixed during this refinement."
             if source_labels:
                 method += " Warm source rules: " + "; ".join(source_labels) + "."
             self.fitted(*result, method)
@@ -894,17 +939,20 @@ class Search:
         order=preferences.get(self.quality)
         if order is None:
             return [], []
-        candidates=[]
-        for path in domain_rule_files(RULES, self.dom, f"CA-{atlas.SYM[self.dom]}-*-*.json"):
-            if path_identity("rules/" + path.relative_to(RULES).as_posix())[0] == self.family:
-                continue
-            m=atlas.ID_RE.fullmatch(path.stem)
-            if not m or m[1]!=atlas.SYM[self.dom] or m[4] not in order:
-                continue
-            degree,nodes=int(m[2]),int(m[3])
-            if abs(degree-self.n)>2 or abs(nodes-count)>max(4,count//10):
-                continue
-            candidates.append((abs(degree-self.n), order.index(m[4]), abs(nodes-count),path))
+        if not hasattr(self,"cross_quality_catalog"):
+            self.cross_quality_catalog = []
+            for path in domain_rule_files(RULES, self.dom, f"CA-{atlas.SYM[self.dom]}-*-*.json"):
+                if path_identity("rules/" + path.relative_to(RULES).as_posix())[0] == self.family:
+                    continue
+                m=atlas.ID_RE.fullmatch(path.stem)
+                if not m or m[1]!=atlas.SYM[self.dom] or m[4] not in order:
+                    continue
+                degree,nodes=int(m[2]),int(m[3])
+                if abs(degree-self.n)<=2:
+                    self.cross_quality_catalog.append((degree,nodes,m[4],path))
+        candidates=[(abs(degree-self.n),order.index(q),abs(nodes-count),path)
+                    for degree,nodes,q,path in self.cross_quality_catalog
+                    if abs(nodes-count)<=max(4,count//10)]
         starts, labels=[],[]
         for _,_,_,path in sorted(candidates):
             if not is_proven_and_ready(path):
@@ -934,16 +982,66 @@ class Search:
                 break
         return starts[:4], labels
 
+    def ni_continuation(self, rng, deadline):
+        """Try the positive incumbent plus up to three new signed nodes."""
+        from prepare_pr_rules import is_proven_and_ready
+        if self.quality != "NI" or self.dom not in ("triangle", "square", "tetra", "cube"):
+            return
+        candidates = []
+        code = atlas.SYM[self.dom]
+        for path in domain_rule_files(RULES, self.dom, f"CA-{code}-{self.n:02d}-*.json"):
+            m = atlas.ID_RE.fullmatch(path.stem)
+            if m and m[1] == code and int(m[2]) == self.n and m[4] == "PI":
+                candidates.append((int(m[3]), path))
+        sources = []
+        for count, path in sorted(candidates):
+            if time.monotonic() >= deadline:
+                return
+            if count+1 > self.upper or not is_proven_and_ready(path):
+                continue
+            r = load_rule(path)
+            if (r.get("domain"),r.get("degree"),r.get("quality")) != (self.dom,self.n,"PI"):
+                continue
+            x, w = np.asarray(r["nodes"]), np.asarray(r["weights"])
+            if len(w) != count:
+                continue
+            if any(np.array_equal(x, old_x) and np.array_equal(w, old_w) for _,_,old_x,old_w in sources):
+                continue
+            sources.append((count, path, x, w))
+            if len(sources) >= 2:
+                break
+        for extra in range(1,4):
+            for count, path, x, w in sources:
+                target = count+extra
+                if target < self.lower or target > self.upper:
+                    continue
+                if time.monotonic() >= deadline:
+                    return
+                if size(self.dom,self.n)**2 + size(self.dom,self.n)*target*(atlas.DIM[self.dom]+1) > dense_element_budget():
+                    continue
+                starts = list(negative_addition_starts(self.dom,x,w,target,rng))
+                if not starts:
+                    continue
+                label = "rules/"+path.relative_to(RULES).as_posix()
+                print(f"Trying pinned negative continuation from {path.stem} at {target} nodes.",flush=True)
+                try:
+                    self.fit(target,starts,warm_only=True,source_labels=[label],deadline=deadline,pin_negative=True)
+                except (np.linalg.LinAlgError,ValueError):
+                    continue
+                if self.best is not None:
+                    return
+
     def pyramid_po_warm(self):
         """Try compact proved positive rules with a diagonal reflection."""
-        if self.dom!="pyramid" or self.quality!="PO" or self.n not in (7,9):
+        if self.dom!="pyramid" or self.quality!="PO":
             return False
         from prepare_pr_rules import is_proven_and_ready
         paths=[]
         for family in (PI,"minimal_fully_symmetric","diallo_worku_2026"):
             paths.extend(row for row in catalog(family_directory(RULES,family),self.dom)
                          if row.degree==self.n and row.quality=="PI"
-                         and self.upper < row.count <= self.upper+8)
+                         and self.upper < row.count <= self.upper+8
+                         and size(self.dom,self.n)**2 + size(self.dom,self.n)*row.count*4 <= dense_element_budget())
         sources=[]
         for row in sorted(paths,key=lambda r:r.count):
             if is_proven_and_ready(row.path):
@@ -953,7 +1051,7 @@ class Search:
         if not sources:
             return False
         args=["--degree",self.n,"--max-points",self.upper,
-              "--seed",self.args.seed,"--seconds",max(1,self.args.timeout-5)]
+              "--seed",self.args.seed,"--seconds",max(0.1,self.args.timeout*0.25)]
         for source in sources:
             args += ["--from-rule",source]
         self.run("pyramid_po_search.py",*args)
@@ -984,6 +1082,8 @@ class Search:
 
     def free_search(self):
         from itertools import islice
+        if self.quality in ("NI","NO","PO"):
+            self.signed_deadline = time.monotonic() + self.args.timeout
         if self.ball_pi_warm():
             return
         if self.family == PI and self.dom == "prism" and self.prism_pi_warm():
@@ -1007,11 +1107,11 @@ class Search:
                 return
         dense = size(d, n)**2 + size(d, n)*self.start*(atlas.DIM[d]+1)
         # Keep dense normal equations within a modest workspace per search.
-        small = dense <= dense_element_budget() and n <= 24
+        small = dense <= dense_element_budget() and (n <= 24 or self.quality in ("NI","NO","PO"))
         signed_small = self.quality.startswith("N") and small
         signed_completed = set()
-        if self.quality.startswith("N"):
-            self.signed_deadline = time.monotonic() + self.args.timeout
+        if small and self.quality == "NI" and n >= 11:
+            self.ni_continuation(rng,min(self.signed_deadline,time.monotonic()+self.args.timeout*.2))
         deferred = {}
         # Probe nearby counts with the closest rule before spending the
         # restart budget on any one large ball fit.
@@ -1026,26 +1126,31 @@ class Search:
                     break
                 if self.best:
                     break
-        schedule = list(count_order(self.start, self.lower, self.upper, self.args.tries))
+        schedule = [] if self.best is not None and self.quality == "NI" else list(count_order(self.start, self.lower, self.upper, self.args.tries))
         for index, count in enumerate(schedule):
             if time.monotonic() >= getattr(self, "signed_deadline", float("inf")):
                 break
+            count_deadline = getattr(self,"signed_deadline",float("inf"))
+            if self.quality in ("NI","NO","PO"):
+                now = time.monotonic()
+                count_deadline = now + (count_deadline-now)/min(4,len(schedule)-index)
             if small and self.quality in ("NI","NO","PO"):
                 starts, labels = self.cross_quality_starts(count,rng)
                 if starts:
                     print(f"Trying {len(starts)} compact proved sibling starts at {count} nodes.",flush=True)
                     try:
-                        self.fit(count,starts,warm_only=True,source_labels=labels)
+                        warm_deadline = time.monotonic() + max(0,count_deadline-time.monotonic())*.4
+                        self.fit(count,starts,warm_only=True,source_labels=labels,deadline=warm_deadline)
                     except (np.linalg.LinAlgError,ValueError):
                         pass
                     if self.best is not None:
                         break
             if signed_small:
-                remaining = self.signed_deadline - time.monotonic()
+                remaining = count_deadline - time.monotonic()
                 if remaining <= 0:
-                    break
+                    continue
                 # Spend the job budget across point counts as well as symmetry groups.
-                seconds = remaining*0.8/min(3, len(schedule)-index)
+                seconds = max(.01,remaining*.6)
                 self.run("neg_weight_search.py", "--domain", d, "--degree", n, "--points", count,
                          "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed,
                          "--starts", self.args.tries, "--max-found", 1, "--time-limit", seconds)
@@ -1054,12 +1159,12 @@ class Search:
                     break
                 if time.monotonic() >= self.signed_deadline:
                     break
-            if self.count is None and small:
+            if self.count is None and small and time.monotonic()<count_deadline:
                 starts = deferred.get(count)
                 if starts is None:
                     starts = [resize(load_rule(r.path), count, rng) for r in near[:2]]
                 try:
-                    self.fit(count, starts)
+                    self.fit(count, starts, deadline=count_deadline)
                 except np.linalg.LinAlgError:
                     # High-degree monomials can lose rank before orthogonal bases do.
                     small = False
@@ -1077,7 +1182,15 @@ class Search:
                 r = load_rule(self.best)
                 drops = deletion_starts(np.asarray(r["nodes"]), np.asarray(r["weights"]))
                 try:
-                    self.fit(old-1, list(islice(drops, max(3, self.args.tries))))
+                    if self.quality == "NI":
+                        # Do not delete the only negative mass in the first
+                        # warm deletion, then rediscover a positive rule.
+                        drops = (z for z in drops if np.min(z[1])<0)
+                        stop = time.monotonic() + max(0,self.signed_deadline-time.monotonic())*.35
+                        self.fit(old-1, list(islice(drops,max(3,self.args.tries))),warm_only=True,
+                                 pin_negative=True,deadline=stop)
+                    else:
+                        self.fit(old-1, list(islice(drops, max(3, self.args.tries))))
                 except np.linalg.LinAlgError:
                     self.specialist(old-1)
             else:
@@ -1088,7 +1201,12 @@ class Search:
                     x, w = next(deletion_starts(np.asarray(r["nodes"]), np.asarray(r["weights"])))
                     pairs = list(islice(deletion_starts(x, w), self.args.tries))
                     try:
-                        self.fit(old-2, pairs)
+                        if self.quality == "NI":
+                            pairs = [z for z in pairs if np.min(z[1])<0]
+                            stop = time.monotonic() + max(0,self.signed_deadline-time.monotonic())*.35
+                            self.fit(old-2,pairs,warm_only=True,pin_negative=True,deadline=stop)
+                        else:
+                            self.fit(old-2, pairs)
                     except np.linalg.LinAlgError:
                         self.specialist(old-2)
                 if self.count == old:
@@ -1490,7 +1608,7 @@ def main(folder, argv=None):
     group.add_argument("--max-degree", type=positive, help="inclusive upper limit for the odd-degree sweep")
     parser.add_argument("--tries", type=positive, default=4, help="start and deletion search budget")
     parser.add_argument("--seed", type=int, default=None, help="explicit replay seed; defaults to a fresh seed for NI/NO/PO, 42 otherwise")
-    parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver (shared across all attempts for one NI/NO job)")
+    parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver (shared across all attempts for one NI/NO/PO job)")
     parser.add_argument("--max-dense-elements", type=positive, default=None,
                         help="optional additional principal matrix entry limit for full-symmetry tetra/cube fits; default derives from half of available RAM")
     parser.add_argument("--author", default="Cubature Atlas numerical search")

@@ -108,7 +108,7 @@ def _moment_arrays(points, exponents, weights, degree, num_parameters, jac):
     return M, J
 
 
-def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), quality="PI", deadline=math.inf):
+def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), quality="PI", deadline=math.inf, pin_negative=False):
     """Use optional (nodes, physical weights) starts before random restarts.
 
     With out=None return the fitted arrays for the family search driver.
@@ -130,26 +130,38 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
     sphere = dom == "sphere"
     if tag == "TW" and dom in ("ball", "sphere"):
         tag = "EQW"
-    E, target = atlas.monomials(dom, n)
-    if central:
-        keep = E.sum(1) % 2 == 0
-        E, target = E[keep], target[keep]
-    if sphere:
-        keep = E[:, 2] <= 1
-        E, target = E[keep], target[keep]
-    target = target / vol
-    # Whiten the moment system using the Gram matrix of the monomials.
-    powers, moments = atlas.monomials(dom, 2*n)
-    table = np.zeros((2*n+1,)*d)
-    table[tuple(powers.T)] = moments / vol
-    gram = table[tuple((E[:, None] + E).transpose(2, 0, 1))]
-    L = np.linalg.cholesky(gram + np.eye(len(E))*1e-16)
-    A = solve_triangular(L, np.eye(len(E)), lower=True)
+    basis = None
+    if free and quality in ("NI", "NO", "PO") and not central and dom in ("triangle", "square", "tetra", "cube"):
+        # The exact orthogonal polynomial basis avoids an ill-conditioned
+        # monomial Gram factorization on high-degree signed/exterior fits.
+        from cubature_generic import CubeBasis, SimplexBasis
+        basis = (SimplexBasis if dom in ("triangle", "tetra") else CubeBasis)(d, n)
+    else:
+        E, target = atlas.monomials(dom, n)
+        if central:
+            keep = E.sum(1) % 2 == 0
+            E, target = E[keep], target[keep]
+        if sphere:
+            keep = E[:, 2] <= 1
+            E, target = E[keep], target[keep]
+        target = target / vol
+        # Whiten the moment system using the Gram matrix of the monomials.
+        powers, moments = atlas.monomials(dom, 2*n)
+        table = np.zeros((2*n+1,)*d)
+        table[tuple(powers.T)] = moments / vol
+        gram = table[tuple((E[:, None] + E).transpose(2, 0, 1))]
+        L = np.linalg.cholesky(gram + np.eye(len(E))*1e-16)
+        A = solve_triangular(L, np.eye(len(E)), lower=True)
+
+    negative_pin = None
 
     def project(p):
         X = p[:, :d]
         if free and quality.startswith("P"):
             p[:, d] = np.maximum(0.001, p[:, d])
+        if negative_pin is not None:
+            index, mass = negative_pin
+            p[index, d] = mass
         if quality.endswith("O"):
             return p
         if dom in ("interval", "square", "cube"):
@@ -180,6 +192,20 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
     def evaluate(p, jac):
         X = p[:, :d]
         w = p[:, d]/len(p) if free else np.full(len(p), 1/len(p))
+        if basis is not None:
+            if jac:
+                values, gradients = basis.evaluate_values_and_gradients(X)
+            else:
+                values = basis.evaluate_values(X)
+            residual = values @ w - basis.exact_moments
+            if not jac:
+                return residual, w
+            J = np.empty((basis.num_basis, len(p), d+1))
+            J[:, :, :d] = np.moveaxis(gradients, 0, -1) * w[None, :, None]
+            J[:, :, d] = values / len(p)
+            if negative_pin is not None:
+                J[:, negative_pin[0], d] = 0
+            return residual, J.reshape(basis.num_basis, -1)
         if tag == "TW" and dom in ("interval", "square", "cube"):
             rho = np.prod(np.sqrt(1-X*X), axis=1)
             w = rho/rho.sum()
@@ -211,6 +237,8 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             J[:, :, :d] -= (J[:, :, :d]*X).sum(2, keepdims=True)*X
         if free:
             J[:, :, d] = M/len(p)
+            if negative_pin is not None:
+                J[:, negative_pin[0], d] = 0
         if tag == "TW":
             # Differentiate the normalized weights using the log-density.
             if dom in ("interval", "square", "cube"):
@@ -231,12 +259,12 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             J[:, 2*pairs:, :d] = 0
         return residual, A@J.reshape(len(E), -1)
 
-    def refine(p):
-        """Refit one start and report its lowest whitened residual norm."""
+    def refine(p, stop=deadline):
+        """Refit one start and report its lowest scaled residual norm."""
         low = math.inf
         damping = 0.01
         for step in range(180):
-            if time.monotonic() >= deadline:
+            if time.monotonic() >= stop:
                 break
             with np.errstate(over="ignore", invalid="ignore"):
                 r, J = evaluate(p, True)
@@ -251,7 +279,7 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             if not np.isfinite(H).all():
                 break
             for attempt in range(14):
-                if time.monotonic() >= deadline:
+                if time.monotonic() >= stop:
                     break
                 # For exterior starts the Gram matrix may have very unequal
                 # scales. A positive diagonal shift can round away, so failed
@@ -307,10 +335,29 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
                     exterior = exterior_ray_point(dom, p[-1, :d], 0.2)
                     if exterior is not None:
                         p[-1, :d] = exterior
+            elif quality == "PO" and trial % 2:
+                # A positive exterior search should not restart exclusively
+                # inside the domain. Geometry is still checked independently.
+                if dom in ("triangle", "square", "tetra", "cube"):
+                    from neg_weight_search import exterior_ray_point
+                    outside = exterior_ray_point(dom,p[-1,:d],0.1)
+                    if outside is not None:
+                        p[-1,:d] = outside
+                elif dom == "pyramid":
+                    p[-1,0] = 1-p[-1,2]+0.1
             if best is not None and trial == 0:
                 p = best[np.argsort(weights)[-N:]].copy()
+            negative_pin = None
+            if pin_negative and quality == "NI" and free and trial < len(starts):
+                index = int(np.argmin(p[:, d]))
+                if p[index, d] < 0:
+                    negative_pin = index, p[index, d]
             project(p)
-            p, err = refine(p)
+            stop = deadline
+            if quality in ("NI","NO","PO") and math.isfinite(deadline):
+                now = time.monotonic()
+                stop = now + max(0,deadline-now)/min(3,tries-trial)
+            p, err = refine(p, stop)
             low = min(low, err)
             X = p[:, :d]
             with np.errstate(over="ignore", invalid="ignore"):

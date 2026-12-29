@@ -185,6 +185,27 @@ class NegWeightSearchTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertIn("rejected exact distinct fits by quality (NI: 1); requested NO", output.getvalue())
 
+    def test_modest_high_degree_deficit_admits_special_central_layout(self):
+        # Cube degree 17 central invariants: 525 equations; 131 paired
+        # generic representatives carry 524 unknowns. Counting is a search
+        # priority, not a proof of nonexistence.
+        catalog = [(1,None,None,0),(2,None,None,3)]
+        self.assertEqual(nws.enumerate_orbit_structures(catalog,262,525),[])
+        self.assertEqual(nws.candidate_orbit_structures(catalog,262,525,17),[(0,131)])
+
+    def test_rank_inadmissible_negative_orbit_is_not_randomized(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        # Degree-three triangle rank is 3; N=4 permits at most one negative
+        # node, incompatible with a single four-point orbit.
+        catalog=[(4,None,None,2)]
+        with patch.object(nws,"build_basis_and_group",return_value=([],SimpleNamespace(num_basis=10))), \
+                patch.object(nws,"orbit_catalog",return_value=catalog), \
+                patch.object(nws,"build_initial_orbits") as initialize:
+            found=nws.search_rules("triangle",3,4,quality="NI",symmetry="full",verbose=False)
+        self.assertEqual(found,[])
+        initialize.assert_not_called()
+
     def test_orbit_catalogs_cover_all_domains_and_symmetries(self):
         for dom, syms in nws.DEFAULT_SYMMETRIES.items():
             for sym in syms:

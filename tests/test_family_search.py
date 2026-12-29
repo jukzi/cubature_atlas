@@ -884,7 +884,7 @@ class SearchTests(unittest.TestCase):
 
     def test_impossible_caps_skip_without_solver_failure(self):
         opts = SimpleNamespace(tries=4, seed=42, timeout=30)
-        for q in ("NI","NO","PO"):
+        for q in ("NO","PO"):
             folder = self.family(search.PI[:-2]+q)
             for dom, degree, cap in (("cube",3,5),("square",3,3),("square",5,6),("triangle",3,3)):
                 # Synthetic catalog cap deliberately independent of current main.
@@ -912,7 +912,7 @@ class SearchTests(unittest.TestCase):
             (baseline/filename).touch()
         folders={q:self.family(search.PI[:-2]+q) for q in ("PO","NI","NO")}
         with patch.object(search,"RULES",self.root), patch.object(search,"estimate",return_value=100):
-            for quality, cap in (("PO",89),("NI",89),("NO",84)):
+            for quality, cap in (("PO",89),("NI",104),("NO",84)):
                 job=search.Search(folders[quality],"triangle",19,opts,self.root)
                 self.assertEqual(job.upper,cap)
                 self.assertIsNone(job.skip_reason)
@@ -923,6 +923,23 @@ class SearchTests(unittest.TestCase):
             job=search.Search(self.root/(search.PI[:-2]+"NO"),"triangle",19,opts,self.root)
             self.assertEqual(job.upper,104)
             self.assertIsNone(job.skip_reason)
+
+    def test_ni_pinned_negative_continuation(self):
+        # Four interior tensor Gauss nodes integrate every cubic exactly.
+        a = 1/np.sqrt(3.)
+        x = np.array([[-a,-a],[-a,a],[a,-a],[a,a]])
+        w = np.ones(4)
+        starts = list(search.negative_addition_starts("square",x,w,5,np.random.default_rng(42),tries=1))
+        self.assertEqual(len(starts),1)
+        self.assertEqual(len(starts[0][1]),5)
+        self.assertLess(starts[0][1].min(),-1e-4)
+        result = gap_search.search("square",3,"MPC",[5],42,1,None,starts=starts,quality="NI",pin_negative=True)
+        self.assertIsNotNone(result)
+        xx,ww=result
+        self.assertAlmostEqual(ww.min(),starts[0][1].min(),places=12)
+        self.assertLess(search.atlas.moment_residual("square",3,xx,ww),3e-14)
+        self.assertEqual(search.atlas.quality(ww.min(),search.atlas.margin("square",xx)),"NI")
+        np.testing.assert_array_equal(w,np.ones(4))
 
     def test_sphere_higher_proven_rule_is_dominance_cap(self):
         folder=self.family("minimal_fully_symmetric")

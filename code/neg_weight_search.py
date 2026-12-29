@@ -1078,6 +1078,10 @@ def candidate_orbit_structures(catalog, points, num_eq, degree, max_structures=6
         minimum = 0  # keep every historical small-system replay index
     elif degree <= 11 and points <= 96 and num_eq <= 300:
         minimum = max(0, num_eq - min(8, max(2, num_eq // 20)))
+    elif not structures and degree <= 24 and points <= 512 and num_eq <= 2000:
+        # A modest parameter deficit does not prove a special rule impossible.
+        # Only extend the shortlist when no regular higher-degree layout exists.
+        minimum = max(0, num_eq - min(12, max(2,num_eq//25)))
     else:
         return structures
     relaxed = enumerate_orbit_structures(catalog, points, minimum, max_structures=0)
@@ -1166,97 +1170,133 @@ def search_rules(
                   + (" (time slice exhausted)" if time.monotonic() >= deadline else ""), flush=True)
         return found
 
-    for s_idx in struct_indices:
+    # A signed exact rule needs at least dim(P_floor(n/2)) positive nodes.
+    # An orbit larger than the maximum number of negative nodes cannot be
+    # the negative orbit. Keep replay structure indices, but skip layouts
+    # with no admissible negative orbit before expensive random starts.
+    max_negative_nodes = points-lower+1
+    allowed = [i for i in struct_indices
+               if any(count and orbit[0] <= max_negative_nodes
+                      for count, orbit in zip(structures[i],catalog))]
+    if verbose and len(allowed) != len(struct_indices):
+        print(f"Skipped {len(struct_indices)-len(allowed)} orbit layouts with no rank-admissible negative orbit.",flush=True)
+    if degree >= 12 and structure_index is None and start_index is None:
+        # Spread early work across layouts; direct mixed signs need not wait
+        # behind dozens of unconstrained projections of the first layout.
+        explicit = [i for i in start_indices if i >= 2*starts]
+        regular = [i for i in start_indices if i < 2*starts]
+        head = regular[:1]+explicit[:1] if explicit else regular[:2]
+        tail = [i for i in explicit+regular if i not in head]
+
+        def diverse_attempts():
+            for s_idx in allowed:
+                for r_idx in head:
+                    yield s_idx,r_idx
+            for r_idx in tail:
+                for s_idx in allowed:
+                    yield s_idx,r_idx
+
+        attempts = diverse_attempts()
+    else:
+        attempts = ((s_idx,r_idx) for s_idx in allowed for r_idx in start_indices)
+    total_attempts = len(allowed)*len(start_indices)
+    for s_idx,r_idx in attempts:
         counts = structures[s_idx]
-        for r_idx in start_indices:
-            if time.monotonic() >= deadline:
-                return finish()
-            attempted += 1
-            rng = np.random.default_rng([int(seed), int(s_idx), int(r_idx)])
-            orbits = build_initial_orbits(
-                domain, catalog, counts, rng, allow_outside=allow_outside
-            )
-            layout = cg.orbit_layout(orbits)
-            theta0 = np.concatenate(
-                [o.subspace_coords for o in orbits if o.spatial_dof > 0]
-            ) if layout.spatial_columns.size > 0 else np.zeros(0, dtype=float)
+        now = time.monotonic()
+        if now >= deadline:
+            return finish()
+        attempt_deadline = deadline
+        varpro_deadline = deadline
+        if degree >= 12 and structure_index is None and start_index is None and math.isfinite(deadline):
+            # One difficult random start must not consume the whole group.
+            slice_seconds = (deadline-now)/min(4,total_attempts-attempted)
+            attempt_deadline = now+slice_seconds
+            varpro_deadline = now+slice_seconds*.4
+        attempted += 1
+        rng = np.random.default_rng([int(seed), int(s_idx), int(r_idx)])
+        orbits = build_initial_orbits(
+            domain, catalog, counts, rng, allow_outside=allow_outside
+        )
+        layout = cg.orbit_layout(orbits)
+        theta0 = np.concatenate(
+            [o.subspace_coords for o in orbits if o.spatial_dof > 0]
+        ) if layout.spatial_columns.size > 0 else np.zeros(0, dtype=float)
 
-            # The ordinary VarPro solve may erase the sign and exterior
-            # branch before the joint optimization. Explicit mixed starts
-            # enter the joint solver directly.
-            param1 = None
-            max_negative_nodes = points - lower + 1
-            if quality == "NO" and r_idx >= starts:
-                param1 = mixed_exterior_start(domain, orbits, rng, bound,
-                    max_negative_nodes if r_idx >= 2*starts else None)
-            elif quality == "NI" and r_idx >= 2*starts:
-                param1 = mixed_negative_start(orbits, rng, max_negative_nodes)
-            if param1 is None:
-                theta1, w1 = solve_varpro_stage(
-                    domain,
-                    sym_basis,
-                    orbits,
-                    theta0,
-                    margin_floor=margin_floor,
-                    penalty_weight=penalty_weight,
-                    max_iter=50,
-                    deadline=deadline,
-                )
-                param1 = np.zeros(layout.num_unknowns, dtype=float)
-                if layout.spatial_columns.size > 0:
-                    param1[layout.spatial_columns] = theta1
-                param1[layout.weight_columns] = w1
-
-            if time.monotonic() >= deadline:
-                return finish()
-            # Stage 2: joint LM on coordinates + unconstrained real weights.
-            param2, res2 = solve_joint_lm(
+        # The ordinary VarPro solve may erase the sign and exterior
+        # branch before the joint optimization. Explicit mixed starts
+        # enter the joint solver directly.
+        param1 = None
+        if quality == "NO" and r_idx >= starts:
+            param1 = mixed_exterior_start(domain, orbits, rng, bound,
+                max_negative_nodes if r_idx >= 2*starts else None)
+        elif quality == "NI" and r_idx >= 2*starts:
+            param1 = mixed_negative_start(orbits, rng, max_negative_nodes)
+        if param1 is None:
+            theta1, w1 = solve_varpro_stage(
                 domain,
                 sym_basis,
                 orbits,
-                param1,
+                theta0,
                 margin_floor=margin_floor,
                 penalty_weight=penalty_weight,
-                max_iter=max_iter,
-                deadline=deadline,
+                max_iter=50,
+                deadline=varpro_deadline,
             )
-            best_norm = min(best_norm, res2)
-            if res2 > 1e-4:
-                continue
+            param1 = np.zeros(layout.num_unknowns, dtype=float)
+            if layout.spatial_columns.size > 0:
+                param1[layout.spatial_columns] = theta1
+            param1[layout.weight_columns] = w1
 
-            # Stage 3: pure unweighted Gauss-Newton polishing.
-            param3, res3 = polish_moment_equations(sym_basis, orbits, param2, deadline=deadline)
-            if res3 > 1e-11:
-                continue
+        if time.monotonic() >= attempt_deadline:
+            continue
+        # Stage 2: joint LM on coordinates + unconstrained real weights.
+        param2, res2 = solve_joint_lm(
+            domain,
+            sym_basis,
+            orbits,
+            param1,
+            margin_floor=margin_floor,
+            penalty_weight=penalty_weight,
+            max_iter=max_iter,
+            deadline=attempt_deadline,
+        )
+        best_norm = min(best_norm, res2)
+        if res2 > 1e-4:
+            continue
 
-            candidate = evaluate_candidate(
-                domain,
-                degree,
-                orbits,
-                param3,
-                group_transforms,
-                target_quality=quality,
-                min_neg_weight=min_neg_weight,
-                min_outside_margin=min_outside_margin,
+        # Stage 3: pure unweighted Gauss-Newton polishing.
+        param3, res3 = polish_moment_equations(sym_basis, orbits, param2, deadline=attempt_deadline)
+        if res3 > 1e-11:
+            continue
+
+        candidate = evaluate_candidate(
+            domain,
+            degree,
+            orbits,
+            param3,
+            group_transforms,
+            target_quality=quality,
+            min_neg_weight=min_neg_weight,
+            min_outside_margin=min_outside_margin,
+        )
+        if candidate is None:
+            continue
+
+        candidate["structure_index"] = s_idx
+        candidate["start_index"] = r_idx
+        candidate["orbit_counts"] = counts
+        found.append(candidate)
+        if verbose:
+            print(
+                f"FOUND {domain} deg={degree} N={points} {candidate['quality']} "
+                f"sym={candidate['symmetry']} struct={s_idx} start={r_idx} "
+                f"res={candidate['monomial_residual']:.2e} "
+                f"minw={candidate['min_weight']:.4e} "
+                f"margin={candidate['margin']:.4e}",
+                flush=True,
             )
-            if candidate is None:
-                continue
-
-            candidate["structure_index"] = s_idx
-            candidate["start_index"] = r_idx
-            candidate["orbit_counts"] = counts
-            found.append(candidate)
-            if verbose:
-                print(
-                    f"FOUND {domain} deg={degree} N={points} {candidate['quality']} "
-                    f"sym={candidate['symmetry']} struct={s_idx} start={r_idx} "
-                    f"res={candidate['monomial_residual']:.2e} "
-                    f"minw={candidate['min_weight']:.4e} "
-                    f"margin={candidate['margin']:.4e}",
-                    flush=True,
-                )
-            if max_found > 0 and len(found) >= max_found:
-                return finish()
+        if max_found > 0 and len(found) >= max_found:
+            return finish()
     return finish()
 
 
