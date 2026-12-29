@@ -7,8 +7,8 @@
  "points": 9,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
- "symmetry": "none",
+ "status": "proven",
+ "symmetry": "g2",
  "method": "Equal weights with whitened monomial residual, min norm Newton, positive interior parametrization.",
  "reproduce": {
   "script": "code/equal_recover_4d.py",
