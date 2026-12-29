@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/literature/3d/tetra/sym/vandergalien_2026/CA-T3-35-2127-PI-VG.json; nodes and weights unchanged. taken from the literature (printed numbers read from the data table, weights scaled to the domain volume), moment equations re-checked by the build",
  "author": "Vander Galien",
  "source": "C. Vander Galien: Twenty-one fully symmetric quadrature rules with positive weights and interior nodes for the tetrahedron and triangular prism. Zenodo dataset, version 1.1 (2026), doi:10.5281/zenodo.25200184 (CC BY 4.0; the author states that the rules were found with the help of AI models and certified with interval arithmetic); decimal tables of the rules, mapped to the atlas tetrahedron without change. Data file: quadrature-v1.1.zip (Zenodo record 25200184), rules/tet35-<N>/decimal/barycentric.txt. Retrieved 2026-12-27.",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [0.039311874449264914, 0.039311874449264914, 0.8820643766522053, 3.837095024944482e-05],
