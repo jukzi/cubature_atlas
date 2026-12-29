@@ -630,6 +630,7 @@ def solve_varpro_stage(
     penalty_weight,
     max_iter=50,
     weight_cap=4.0,
+    deadline=math.inf,
 ):
     """Stage 1: unconstrained variable-projection LM over spatial coordinates."""
     layout = cg.orbit_layout(orbits)
@@ -694,13 +695,15 @@ def solve_varpro_stage(
 
     cost, mom_norm, best_w, res_all, jac_all = eval_state(theta)
     for _ in range(max_iter):
-        if mom_norm < 1e-11 and cost < 1e-22:
+        if time.monotonic() >= deadline or (mom_norm < 1e-11 and cost < 1e-22):
             break
         jtj = jac_all.T @ jac_all
         jtr = jac_all.T @ res_all
         diag = np.maximum(np.diag(jtj), 1e-8)
         accepted = False
         for _try in range(8):
+            if time.monotonic() >= deadline:
+                break
             lhs = jtj + lam * np.diag(diag)
             try:
                 step = np.linalg.solve(lhs, -jtr)
@@ -736,6 +739,7 @@ def solve_joint_lm(
     penalty_weight,
     weight_leash=3.0,
     max_iter=200,
+    deadline=math.inf,
 ):
     """Stage 2: joint Marquardt-scaled LM over coordinates and unconstrained real weights."""
     layout = cg.orbit_layout(orbits)
@@ -778,13 +782,15 @@ def solve_joint_lm(
     prev_cost = cost
     stall = 0
     for _ in range(max_iter):
-        if mom_norm < 1e-14 and cost < 1e-27:
+        if time.monotonic() >= deadline or (mom_norm < 1e-14 and cost < 1e-27):
             break
         jtj = jac_all.T @ jac_all
         jtr = jac_all.T @ res_all
         diag = np.maximum(np.diag(jtj), 1e-10)
         accepted = False
         for _try in range(10):
+            if time.monotonic() >= deadline:
+                break
             lhs = jtj + lam * np.diag(diag)
             try:
                 step = np.linalg.solve(lhs, -jtr)
@@ -818,7 +824,7 @@ def solve_joint_lm(
     return param, mom_norm
 
 
-def polish_moment_equations(sym_basis, orbits, param0, max_iter=25):
+def polish_moment_equations(sym_basis, orbits, param0, max_iter=25, deadline=math.inf):
     """Stage 3: pure unweighted minimum-norm Gauss-Newton polishing on exact moments."""
     param = param0.copy()
     best_param = param.copy()
@@ -829,7 +835,7 @@ def polish_moment_equations(sym_basis, orbits, param0, max_iter=25):
         )
     )
     for _ in range(max_iter):
-        if best_norm < 1e-15:
+        if time.monotonic() >= deadline or best_norm < 1e-15:
             break
         reps, weights, sizes = decode_unconstrained(orbits, param)
         vals, grads = sym_basis.evaluate_values_and_gradients(reps, copy=False)
@@ -845,6 +851,8 @@ def polish_moment_equations(sym_basis, orbits, param0, max_iter=25):
         improved = False
         alpha = 1.0
         for _ls in range(8):
+            if time.monotonic() >= deadline:
+                break
             cand = param + alpha * step
             c_reps, c_weights, c_sizes = decode_unconstrained(orbits, cand)
             c_res = (
@@ -1097,8 +1105,11 @@ def search_rules(
     start_index=None,
     max_found=1,
     verbose=True,
+    deadline=math.inf,
 ):
     """Run seeded negative-weight cubature search and return list of accepted solutions."""
+    if time.monotonic() >= deadline:
+        return []
     lower = signed_point_lower_bound(domain, degree)
     if points < lower:
         if verbose:
@@ -1145,9 +1156,22 @@ def search_rules(
     penalty_weight = 2.0 if quality == "NI" else 0.5
 
     found = []
+    attempted = 0
+    best_norm = math.inf
+
+    def finish():
+        if verbose:
+            print(f"{domain} {degree} {quality} N={points} sym={symmetry}: "
+                  f"{attempted} starts, best moment norm {best_norm:.3e}"
+                  + (" (time slice exhausted)" if time.monotonic() >= deadline else ""), flush=True)
+        return found
+
     for s_idx in struct_indices:
         counts = structures[s_idx]
         for r_idx in start_indices:
+            if time.monotonic() >= deadline:
+                return finish()
+            attempted += 1
             rng = np.random.default_rng([int(seed), int(s_idx), int(r_idx)])
             orbits = build_initial_orbits(
                 domain, catalog, counts, rng, allow_outside=allow_outside
@@ -1176,12 +1200,15 @@ def search_rules(
                     margin_floor=margin_floor,
                     penalty_weight=penalty_weight,
                     max_iter=50,
+                    deadline=deadline,
                 )
                 param1 = np.zeros(layout.num_unknowns, dtype=float)
                 if layout.spatial_columns.size > 0:
                     param1[layout.spatial_columns] = theta1
                 param1[layout.weight_columns] = w1
 
+            if time.monotonic() >= deadline:
+                return finish()
             # Stage 2: joint LM on coordinates + unconstrained real weights.
             param2, res2 = solve_joint_lm(
                 domain,
@@ -1191,12 +1218,14 @@ def search_rules(
                 margin_floor=margin_floor,
                 penalty_weight=penalty_weight,
                 max_iter=max_iter,
+                deadline=deadline,
             )
+            best_norm = min(best_norm, res2)
             if res2 > 1e-4:
                 continue
 
             # Stage 3: pure unweighted Gauss-Newton polishing.
-            param3, res3 = polish_moment_equations(sym_basis, orbits, param2)
+            param3, res3 = polish_moment_equations(sym_basis, orbits, param2, deadline=deadline)
             if res3 > 1e-11:
                 continue
 
@@ -1227,8 +1256,8 @@ def search_rules(
                     flush=True,
                 )
             if max_found > 0 and len(found) >= max_found:
-                return found
-    return found
+                return finish()
+    return finish()
 
 
 def write_solution(out_arg, rule_dict):
@@ -1335,6 +1364,8 @@ def parse_args(argv=None):
         required=True,
         help="Output directory or .json file path for saved rule(s).",
     )
+    parser.add_argument("--time-limit", type=float, default=None,
+                        help="soft wall-clock budget shared across all requested symmetry groups")
     parser.add_argument("--quiet", action="store_true", help="Suppress progress logs.")
     return parser.parse_args(argv)
 
@@ -1342,14 +1373,22 @@ def parse_args(argv=None):
 def main(argv=None):
     """CLI entry point."""
     args = parse_args(argv)
+    if args.time_limit is not None and (not math.isfinite(args.time_limit) or args.time_limit <= 0):
+        raise SystemExit("--time-limit must be finite and positive")
     t0 = time.perf_counter()
+    deadline = time.monotonic() + args.time_limit if args.time_limit is not None else math.inf
     if args.symmetry == "auto":
         symmetries = DEFAULT_SYMMETRIES[args.domain]
     else:
         symmetries = (args.symmetry,)
 
     saved_paths = []
-    for sym_name in symmetries:
+    for index, sym_name in enumerate(symmetries):
+        now = time.monotonic()
+        if now >= deadline:
+            break
+        # A difficult first group must not consume the entire auto search.
+        group_deadline = now + (deadline - now) / (len(symmetries) - index)
         found = search_rules(
             domain=args.domain,
             degree=args.degree,
@@ -1367,6 +1406,7 @@ def main(argv=None):
             start_index=args.start_index,
             max_found=args.max_found,
             verbose=not args.quiet,
+            deadline=group_deadline,
         )
         for cand in found:
             cmd = build_replay_command(

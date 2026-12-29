@@ -89,6 +89,33 @@ class SignedKernelTests(unittest.TestCase):
 
 
 class NegWeightSearchTests(unittest.TestCase):
+    def test_expired_deadline_avoids_expensive_basis_construction(self):
+        from unittest.mock import patch
+        with patch.object(nws,"build_basis_and_group") as build:
+            self.assertEqual(nws.search_rules("cube",13,125,deadline=0),[])
+        build.assert_not_called()
+        with patch.object(build_atlas,"monomials") as moments:
+            self.assertIsNone(gap_search.search("cube",13,"MPC",[125],42,4,None,
+                                                quality="NI",deadline=0))
+        moments.assert_not_called()
+
+    def test_auto_shares_time_across_symmetry_groups(self):
+        from unittest.mock import patch
+        current = [100.]
+        visited = []
+        def fit(**kwargs):
+            visited.append((kwargs["symmetry"], kwargs["deadline"]-current[0]))
+            current[0] = kwargs["deadline"]
+            return []
+        with tempfile.TemporaryDirectory() as output, \
+                patch.object(nws.time,"monotonic",side_effect=lambda:current[0]), \
+                patch.object(nws,"search_rules",side_effect=fit):
+            nws.main(["--domain","cube","--degree","13","--points","125",
+                      "--symmetry","auto","--time-limit","12","--out",output])
+        self.assertEqual([x[0] for x in visited],list(nws.DEFAULT_SYMMETRIES["cube"]))
+        np.testing.assert_allclose([x[1] for x in visited],2.)
+        self.assertEqual(current[0],112.)
+
     def test_varpro_zero_singular_value_is_masked(self):
         # Two coincident unrestricted square orbits at the origin: for degree
         # one, the VarPro matrix has rows [1, 1], [0, 0], [0, 0]. Its second

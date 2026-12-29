@@ -685,6 +685,34 @@ class SearchTests(unittest.TestCase):
         counts = [c.args[c.args.index("--points")+1] for c in run.call_args_list]
         self.assertEqual(counts, [4, 3, 5])
 
+    def test_signed_hard_timeout_does_not_repeat_adjacent_counts(self):
+        folder = self.family(search.PI[:-2]+"NO")
+        opts = SimpleNamespace(tries=4, seed=42, timeout=30, solver="legacy")
+        job = search.Search(folder, "square", 9, opts, self.root)
+        job.start, job.lower, job.upper = 20, 15, 24
+        def expire(*args, **kwargs):
+            job.timed_out = True
+        with patch.object(job,"run",side_effect=expire) as run, \
+                patch.object(job,"fit"), patch.object(job,"specialist") as specialist:
+            job.free_search()
+        run.assert_called_once()
+        specialist.assert_not_called()
+        self.assertIn("--time-limit",run.call_args.args)
+
+    def test_signed_subprocess_uses_remaining_job_budget(self):
+        folder = self.family(search.PI[:-2]+"NO")
+        opts = SimpleNamespace(tries=1, seed=42, timeout=180, solver="legacy")
+        job = search.Search(folder, "square", 9, opts, self.root)
+        job.signed_deadline = search.time.monotonic() + 30
+        with patch.object(search.subprocess,"run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = ""
+            run.return_value.stderr = ""
+            job.run("neg_weight_search.py","--domain","square","--degree",9,"--points",20)
+        command = run.call_args.args[0]
+        self.assertLess(float(command[command.index("--time-limit")+1]),30)
+        self.assertLess(run.call_args.kwargs["timeout"],30)
+
     def test_boundary_search_does_not_fall_back_to_tensor(self):
         opts = SimpleNamespace(tries=1, seed=42, timeout=20)
         for family in search.BOUNDARY:

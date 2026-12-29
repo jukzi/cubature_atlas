@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 import shlex
 import sys
+import time
 
 import numpy as np
 from atlas_kernels import compiled
@@ -107,12 +108,14 @@ def _moment_arrays(points, exponents, weights, degree, num_parameters, jac):
     return M, J
 
 
-def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), quality="PI"):
+def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), quality="PI", deadline=math.inf):
     """Use optional (nodes, physical weights) starts before random restarts.
 
     With out=None return the fitted arrays for the family search driver.
     The original command line retains its deterministic random sequence.
     """
+    if time.monotonic() >= deadline:
+        return
     if quality in ("NI", "NO") and dom in ("triangle", "square", "tetra", "cube"):
         from neg_weight_search import signed_point_lower_bound, exterior_ray_point
         lower = signed_point_lower_bound(dom, n)
@@ -233,6 +236,8 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
         low = math.inf
         damping = 0.01
         for step in range(180):
+            if time.monotonic() >= deadline:
+                break
             with np.errstate(over="ignore", invalid="ignore"):
                 r, J = evaluate(p, True)
                 err = np.linalg.norm(r)
@@ -246,6 +251,8 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             if not np.isfinite(H).all():
                 break
             for attempt in range(14):
+                if time.monotonic() >= deadline:
+                    break
                 # For exterior starts the Gram matrix may have very unequal
                 # scales. A positive diagonal shift can round away, so failed
                 # Cholesky is a rejected trial, not the end of the count search.
@@ -273,6 +280,8 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
         low = math.inf
         quality_rejections = {}
         for trial in range(tries):
+            if time.monotonic() >= deadline:
+                break
             p = rng.uniform(-1, 1, (N, d+int(free)))
             if free:
                 p[:, d] = 1

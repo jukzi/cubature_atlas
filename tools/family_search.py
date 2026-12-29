@@ -15,6 +15,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import time
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -556,6 +557,20 @@ class Search:
     def run(self, script, *args, output="--out", retag=False):
         """Isolate legacy file writers, including Polyquad's secondary results."""
         self.timed_out = False
+        timeout = self.args.timeout
+        if script == "neg_weight_search.py":
+            remaining = min(timeout, getattr(self, "signed_deadline", float("inf")) - time.monotonic())
+            if remaining <= 0:
+                self.timed_out = True
+                return
+            if "--time-limit" in args:
+                seconds = min(float(args[args.index("--time-limit")+1]), remaining*0.8)
+                args = tuple(seconds if i == args.index("--time-limit")+1 else arg for i,arg in enumerate(args))
+            else:
+                seconds = remaining*0.8
+                args = (*args, "--time-limit", seconds)
+            # Leave startup and checkpoint time, without renewing the overall budget.
+            timeout = min(remaining, seconds + max(2, seconds*0.15))
         self.calls += 1
         work = self.tmp/str(self.calls)
         work.mkdir()
@@ -570,13 +585,16 @@ class Search:
             env = dict(os.environ)
             for variable in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
                 env.setdefault(variable, "1")
-            result = subprocess.run(cmd, cwd=work, timeout=self.args.timeout, env=env,
+            result = subprocess.run(cmd, cwd=work, timeout=timeout, env=env,
                                     capture_output=True, text=True)
             success = result.returncode == 0 or (
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
-            ) or (script == "pyramid_po_search.py" and result.returncode == 1 and not result.stderr.strip())
+            ) or (script in ("pyramid_po_search.py", "neg_weight_search.py")
+                  and result.returncode == 1 and not result.stderr.strip())
             if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "disk_lambert_search.py", "tesseract_search.py", "pentatope_orbit_search.py") and result.stdout.strip():
+                print(result.stdout.strip(), flush=True)
+            if script == "neg_weight_search.py" and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
@@ -593,7 +611,7 @@ class Search:
                 print((result.stderr or result.stdout)[-400:], file=sys.stderr)
         except subprocess.TimeoutExpired:
             self.timed_out = True
-            print(f"{script} timed out after {self.args.timeout}s", file=sys.stderr)
+            print(f"{script} timed out after {timeout:g}s", file=sys.stderr)
         if script == "ball_central_search.py":
             # The standalone solver saves compact [x,y,z,weight] rows.
             for path in sorted(dest.glob(f"ball_{self.n}_*.json")):
@@ -638,7 +656,8 @@ class Search:
         import gap_search
         tag = self.meta["tag"] if self.family in ("equal_weights", "theoretical_weights") else "MPC"
         result = gap_search.search(self.dom, self.n, tag, [count], self.args.seed+count,
-                                   len(starts)+(0 if warm_only else self.args.tries), None, starts=starts, quality=self.quality)
+                                   len(starts)+(0 if warm_only else self.args.tries), None, starts=starts, quality=self.quality,
+                                   deadline=getattr(self,"signed_deadline",float("inf")))
         if result is not None:
             method = ("Neighboring atlas starts and projected Newton fits with normalized weights. "
                       "Refit after closest-pair merging and low-mass deletions.")
@@ -986,6 +1005,8 @@ class Search:
         small = dense <= dense_element_budget() and n <= 24
         signed_small = self.quality.startswith("N") and small
         signed_completed = set()
+        if self.quality.startswith("N"):
+            self.signed_deadline = time.monotonic() + self.args.timeout
         deferred = {}
         # Probe nearby counts with the closest rule before spending the
         # restart budget on any one large ball fit.
@@ -1000,7 +1021,10 @@ class Search:
                     break
                 if self.best:
                     break
-        for count in count_order(self.start, self.lower, self.upper, self.args.tries):
+        schedule = list(count_order(self.start, self.lower, self.upper, self.args.tries))
+        for index, count in enumerate(schedule):
+            if time.monotonic() >= getattr(self, "signed_deadline", float("inf")):
+                break
             if small and self.quality in ("NI","NO","PO"):
                 starts, labels = self.cross_quality_starts(count,rng)
                 if starts:
@@ -1012,10 +1036,19 @@ class Search:
                     if self.best is not None:
                         break
             if signed_small:
+                remaining = self.signed_deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                # Spend the job budget across point counts as well as symmetry groups.
+                seconds = remaining*0.8/min(3, len(schedule)-index)
                 self.run("neg_weight_search.py", "--domain", d, "--degree", n, "--points", count,
-                         "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed, "--starts", self.args.tries, "--max-found", 1)
-                if not getattr(self, "timed_out", False):
-                    signed_completed.add(count)
+                         "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed,
+                         "--starts", self.args.tries, "--max-found", 1, "--time-limit", seconds)
+                signed_completed.add(count)
+                if getattr(self, "timed_out", False):
+                    break
+                if time.monotonic() >= self.signed_deadline:
+                    break
             if self.count is None and small:
                 starts = deferred.get(count)
                 if starts is None:
@@ -1027,9 +1060,13 @@ class Search:
                     small = False
             if self.count is not None or (not small and not signed_small):
                 break
-        if self.count is None and min(self.start, self.upper) not in signed_completed:
+        if (self.count is None and min(self.start, self.upper) not in signed_completed
+                and not (self.quality.startswith("N") and getattr(self,"timed_out",False))
+                and time.monotonic() < getattr(self,"signed_deadline",float("inf"))):
             self.specialist()
         while self.count is not None and self.count > self.lower:
+            if time.monotonic() >= getattr(self,"signed_deadline",float("inf")):
+                break
             old = self.count
             if small:
                 r = load_rule(self.best)
@@ -1438,7 +1475,7 @@ def main(folder, argv=None):
     group.add_argument("--max-degree", type=positive, help="inclusive upper limit for the odd-degree sweep")
     parser.add_argument("--tries", type=positive, default=4, help="start and deletion search budget")
     parser.add_argument("--seed", type=int, default=None, help="explicit replay seed; defaults to a fresh seed for NI/NO/PO, 42 otherwise")
-    parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver")
+    parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver (shared across all attempts for one NI/NO job)")
     parser.add_argument("--max-dense-elements", type=positive, default=None,
                         help="optional additional principal matrix entry limit for full-symmetry tetra/cube fits; default derives from half of available RAM")
     parser.add_argument("--author", default="Cubature Atlas numerical search")
