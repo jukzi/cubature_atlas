@@ -220,3 +220,7 @@ python code/prism_orthogonal_search.py --from-rule rules/literature/3d/prism/sym
 
 The example reduced the 545-node start to 539 nodes. It is not a minimality
 claim; a further deletion was attempted.
+
+### Free-weight Ball warm deletion
+
+`python code/ball_pi_warm_reduce.py --degree 14 --source rules/atlas/asym/PI/ball/CA-B3-15-188-PI-MPC.json --seed 20261244 --seconds 180 --out candidates` reduces strictly interior PI rules by one node at a time, using a weighted nearest-neighbor centroid merge followed by damped Gauss–Newton in the Cartesian orthonormal basis. Logarithmic weights and a radial map preserve positivity and interiority; the memory guard follows available RAM. Each accepted rule is saved with the original method and reproduction chain.
