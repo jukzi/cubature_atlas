@@ -18,6 +18,12 @@
     "n": 35
   },
   {
+    "n": 74,
+    "y": "1964",
+    "t": "Stroud: Approximate Integration Formulas of Degree 3 for Simplexes (1964).",
+    "u": "https://doi.org/10.1090/S0025-5718-1964-0169378-7"
+  },
+  {
     "n": 34,
     "y": "1968",
     "t": "T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968), 847–856.",
@@ -64,6 +70,12 @@
     "t": "S. I. Konyaev: Ninth-order quadrature formulas invariant with respect to the icosahedral group. Dokl. Akad. Nauk SSSR 233(5) (1977) 784–787.",
     "u": "https://www.mathnet.ru/eng/dan40411",
     "n": 46
+  },
+  {
+    "n": 72,
+    "y": "1978",
+    "t": "Grundmann–Möller: Invariant Integration Formulas for the n-Simplex by Combinatorial Methods (1978).",
+    "u": "https://doi.org/10.1137/0715019"
   },
   {
     "n": 4,
@@ -168,6 +180,12 @@
     "u": "https://doi.org/10.1016/j.cam.2005.04.005"
   },
   {
+    "n": 75,
+    "y": "2006",
+    "t": "Kuperberg: Numerical Cubature Using Error-Correcting Codes (2006).",
+    "u": "https://doi.org/10.1137/040615572"
+  },
+  {
     "n": 17,
     "y": "2008",
     "t": "M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. Positive interior rules with 24, 27, 32 points on the triangle (degrees 10, 11, 12) and 22, 31 points on the square (degrees 10, 12).",
@@ -190,6 +208,12 @@
     "y": "2012",
     "t": "M. Festa, A. Sommariva: Computing almost minimal formulas on the square. J. Comput. Appl. Math. 236 (2012) 4296–4302. Rules for the degrees 24 to 55 and new rules for the degrees 15, 17, 19, 23 (Tables 1 and 2).",
     "u": "https://doi.org/10.1016/j.cam.2012.05.021"
+  },
+  {
+    "n": 73,
+    "y": "2014",
+    "t": "Sawa–Xu: On positive cubature rules on the simplex and isometric embeddings (2014).",
+    "u": "https://doi.org/10.1090/S0025-5718-2013-02762-7"
   },
   {
     "n": 21,

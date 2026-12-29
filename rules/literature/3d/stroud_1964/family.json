@@ -1,0 +1,22 @@
+{
+  "id": "stroud_1964",
+  "tag": "ST64",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Stroud 1964 (literature)",
+    "de": "Stroud 1964 (Literatur)"
+  },
+  "short": {
+    "en": "Stroud",
+    "de": "Stroud"
+  },
+  "description": {
+    "en": "Fully symmetric equal-weight degree-three simplex formulas.",
+    "de": "Vollsymmetrische Simplexregeln dritten Grades mit gleichen Gewichten."
+  },
+  "references": [
+    74
+  ],
+  "author": "Stroud"
+}

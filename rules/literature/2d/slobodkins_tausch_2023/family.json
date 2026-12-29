@@ -1,0 +1,22 @@
+{
+  "id": "slobodkins_tausch_2023",
+  "tag": "SLT",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Slobodkins–Tausch (literature)",
+    "de": "Slobodkins–Tausch (Literatur)"
+  },
+  "short": {
+    "en": "Slobodkins–Tausch",
+    "de": "Slobodkins–Tausch"
+  },
+  "description": {
+    "en": "Positive interior rules for polytopes from the author archive.",
+    "de": "Positive innere Regeln für Polytope aus dem Autorenarchiv."
+  },
+  "references": [
+    26
+  ],
+  "author": "Slobodkins–Tausch"
+}

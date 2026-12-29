@@ -1,0 +1,22 @@
+{
+  "id": "kuperberg_2006",
+  "tag": "KUP",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Kuperberg 2006 (literature)",
+    "de": "Kuperberg 2006 (Literatur)"
+  },
+  "short": {
+    "en": "Kuperberg",
+    "de": "Kuperberg"
+  },
+  "description": {
+    "en": "Positive-interior degree-three cube quadrature, constructed using a parity code and equal weights.",
+    "de": "Positive innere Würfelregeln dritten Grades mit gleichen Gewichten aus einem Paritätscode."
+  },
+  "references": [
+    75
+  ],
+  "author": "Kuperberg"
+}

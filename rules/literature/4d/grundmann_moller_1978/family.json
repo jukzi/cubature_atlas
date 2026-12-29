@@ -1,0 +1,22 @@
+{
+  "id": "grundmann_moller_1978",
+  "tag": "GM",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Grundmann–Möller 1978 (literature)",
+    "de": "Grundmann–Möller 1978 (Literatur)"
+  },
+  "short": {
+    "en": "Grundmann–Möller",
+    "de": "Grundmann–Möller"
+  },
+  "description": {
+    "en": "Fully symmetric simplex formulas with positive and negative weights, all nodes inside.",
+    "de": "Vollsymmetrische Simplexregeln mit positiven und negativen Gewichten und inneren Knoten."
+  },
+  "references": [
+    72
+  ],
+  "author": "Grundmann–Möller"
+}

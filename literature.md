@@ -77,6 +77,12 @@ Optimal $(2m+1)$-point extensions $K_{2m+1}$ of the $m$-point Gauss–Legendre r
 
 > No abstract available
 
+### A. H. Stroud: Approximate Integration Formulas of Degree 3 for Simplexes (1964). <https://doi.org/10.1090/S0025-5718-1964-0169378-7>
+
+The symmetric degree-three simplex rules are included in the Stroud 1964 family.
+
+> No abstract available
+
 ### T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968) 847–856. <https://doi.org/10.1090/S0025-5718-68-99866-9>
 
 Nested positive interior rules on the interval with 1, 3, 7, 15, 31, 63, 127, 255 and 511 nodes (degrees 1, 5, 11, 23, 47, 95, 191, 383, 767), family `patterson_1968`, recomputed by `code/patterson_rules.py`. The paper tabulates the rules with 7 to 127 nodes; the rules with 255 and 511 nodes continue the same construction.
@@ -130,6 +136,12 @@ Summary in our own words: the paper constructs cubature rules of degree 9 with 1
 Lower bounds for the number of nodes; listed in the references of the documentation (`content/references.json`).
 
 Summary in our own words, the publisher's abstract is not reproduced: for double integrals the paper derives a lower bound for the number of nodes of a cubature formula of degree 2s-1. A formula of that degree attaining the bound exists exactly when a certain condition holds, and under this condition all such minimal formulas can be constructed. Examples and a generalisation to n dimensions are given.
+
+### A. Grundmann, H.-M. Möller: Invariant Integration Formulas for the n-Simplex by Combinatorial Methods. SIAM J. Numer. Anal. 15 (1978), 282–290. <https://doi.org/10.1137/0715019>
+
+Fully symmetric simplex rules with signed weights are included in the Grundmann–Möller family.
+
+> No abstract available
 
 ### H. M. Möller: Lower bounds for the number of nodes in cubature formulae. In: G. Hämmerlin (ed.), Numerische Integration, ISNM 45, Birkhäuser, Basel (1979) 221–230. <https://doi.org/10.1007/978-3-0348-6288-2_17>
 
@@ -231,6 +243,12 @@ Its node counts for the square are in the column N_Lit (together with the earlie
 
 > The method of constructing minimal cubature rules with high algebraic degrees of exactness is developed by adapting a powerful algorithm for solving the system of nonlinear equations. As a result, new cubature formulae of degrees 15, 17, 19, 21, and 23 are derived for the square. They lead to lower numbers of knots and/or to better quality with respect to those known previously. The formulae obtained should be considered as the most efficient for the calculation of two-dimensional integrals with a high precision.
 
+### G. Kuperberg: Numerical Cubature Using Error-Correcting Codes (2006). <https://doi.org/10.1137/040615572>
+
+The equal-weight parity-code construction is included for the tesseract.
+
+> No abstract available
+
 ### M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. <https://doi.org/10.1016/j.cam.2007.04.050>
 
 Asymmetric rules on the triangle and square; its node counts (triangle degrees 10 to 12, square degrees 10 and 12) are in the column N_Lit, and the five rules printed in Appendix A are stored in the family `taylor_2008` (made by `code/import_taylor_papanicolopulos.py`).
@@ -260,6 +278,12 @@ Summary in our own words, the publisher's abstract is not reproduced: the paper 
 Exact analytic geodesic acceleration, delayed gratification, and bold uphill acceptance used in the Levenberg–Marquardt solvers of `code/square_cheb_c4.py` and `code/cube_cheb_s6.py`.
 
 > When minimizing a nonlinear least-squares function, the Levenberg-Marquardt algorithm can suffer from a slow convergence, particularly when it must navigate a narrow canyon en route to a best fit. On the other hand, when the least-squares function is very flat, the algorithm may easily become lost in parameter space. We introduce several improvements to the Levenberg-Marquardt algorithm in order to improve both its convergence speed and robustness to initial parameter guesses. We update the usual step to include a geodesic acceleration correction term, explore a systematic way of accepting uphill steps that may increase the residual sum of squares due to Umrigar and Nightingale, and employ the Broyden method to update the Jacobian matrix. We test these changes by comparing their performance on a number of test problems with standard implementations of the algorithm. We suggest that these two particular challenges, slow convergence and robustness to initial guesses, are complimentary problems. Schemes that improve convergence speed often make the algorithm less robust to the initial guess, and vice versa. We provide an open source implementation of our improvements that allow the user to adjust the algorithm parameters to suit particular needs.
+
+### M. Sawa, Y. Xu: On positive cubature rules on the simplex and isometric embeddings (2014). <https://doi.org/10.1090/S0025-5718-2013-02762-7>
+
+The positive symmetric simplex rules are included in the Sawa–Xu family.
+
+> No abstract available
 
 ### S.-A. Papanicolopulos: Computation of moderate-degree fully-symmetric cubature rules on the triangle using symmetric polynomials and algebraic solving. Comput. Math. Appl. 69(7) (2015) 650–666. <https://doi.org/10.1016/j.camwa.2015.02.014>
 
@@ -369,7 +393,7 @@ Cited by the symmetric polyhedral sphere literature family for quadrature on pro
 
 ### A. Slobodkins, J. Tausch: A node elimination algorithm for cubature of high-dimensional polytopes. Comput. Math. Appl. 144 (2023) 229–236 (arXiv:2207.10737, 2022). <https://doi.org/10.1016/j.camwa.2023.06.001>
 
-Ranking of the nodes by the norm of the minimum-norm linearised correction, used in `code/` and in the GPU search. Its tetrahedron counts for degrees 15, 17 and 23 served as search targets.
+Ranking of the nodes by the norm of the minimum-norm linearised correction, used in `code/` and in the GPU search. The published cubature rules are included in the literature family for polytopes.
 
 > Node elimination is a numerical approach to obtain cubature rules for the approximation of multivariate integrals. Beginning with a known cubature rule, nodes are selected for elimination, and a new, more efficient rule is constructed by iteratively solving the moment equations. This paper introduces a new criterion for selecting which nodes to eliminate that is based on a linearization of the moment equation. In addition, a penalized iterative solver is introduced, that ensures that weights are positive and nodes are inside the integration domain. A strategy for constructing an initial quadrature rule for various polytopes in several space dimensions is described. High efficiency rules are presented for two, three and four dimensional polytopes. The new rules are compared with rules that are obtained by combining tensor products of one dimensional quadrature rules and domain transformations, as well as with known analytically constructed cubature rules.
 

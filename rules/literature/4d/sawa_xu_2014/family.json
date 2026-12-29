@@ -1,0 +1,22 @@
+{
+  "id": "sawa_xu_2014",
+  "tag": "SX",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Sawa–Xu 2014 (literature)",
+    "de": "Sawa–Xu 2014 (Literatur)"
+  },
+  "short": {
+    "en": "Sawa–Xu",
+    "de": "Sawa–Xu"
+  },
+  "description": {
+    "en": "Fully symmetric positive-weight simplex formulas, allowing boundary nodes.",
+    "de": "Vollsymmetrische Simplexregeln mit positiven Gewichten, auch mit Randknoten."
+  },
+  "references": [
+    73
+  ],
+  "author": "Sawa–Xu"
+}
