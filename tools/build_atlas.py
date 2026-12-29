@@ -260,6 +260,14 @@ def stored_formula_degrees(fams):
     return {key: {d: sorted(v) for d, v in doms.items()} for key, doms in out.items()}
 
 
+def stored_formula_interpolation(fams):
+    """Interpolation metadata of exact stored formula rules (not products)."""
+    return {key: {str(r["degree"]): r["interpolation"] for f in fams
+                  if f["id"] == family for r in f["rules"]
+                  if r["domain"] == "interval" and valid_interpolation(r.get("interpolation"))}
+            for family, key in FORMULA_FAMILIES.items()}
+
+
 def formula_filter_properties(fams):
     """The compact page omits fixed formula families, but retains their guarantees."""
     return {FORMULA_FAMILIES[f["id"]]: f["filter"] for f in fams
@@ -356,7 +364,7 @@ def valid_family_filter(spec):
         return False
 
     def geometry(value):
-        return type(value) is int and 0 <= value <= 3
+        return type(value) is int and 0 <= value <= 4
 
     def weights(value):
         return (isinstance(value, list) and all(w in ("positive", "equal", "theoretical") for w in value)
@@ -542,9 +550,10 @@ def save_rule_meta_cache(meta, keys, results, tasks):
         # predicates once from the actual rule, then keep the compact result.
         # Never turn a lazy cache entry into a permanently hydrated rule.
         r.pop("_filter_base_v1", None)
-        if "_filter_base_v2" not in r:
+        r.pop("_filter_base_v2", None)
+        if "_filter_base_v3" not in r:
             had_points = "nodes" in r
-            r["_filter_base_v2"] = rule_filter_base(r)
+            r["_filter_base_v3"] = rule_filter_base(r)
             if not had_points:
                 r.pop("nodes", None)
                 r.pop("weights", None)
@@ -612,6 +621,8 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: family must be '%s'" % (where, fam_id))
     if r.get("domain") != dom:
         errs.append("%s: domain must be '%s' (directory)" % (where, dom))
+    if r.get("interpolation") is not None and not valid_interpolation(r["interpolation"]):
+        errs.append("%s: interpolation needs a nonnegative integer degree and finite condition >= 1" % where)
     d = DIM[dom]
     nodes = r.get("nodes")
     weights = r.get("weights")
@@ -1106,6 +1117,14 @@ def precompute_derived(fams, jobs=None):
         json.dump(cache, fh, separators=(",", ":"), sort_keys=True)
 
 
+def valid_interpolation(info):
+    """Both interpolation degree and finite condition number are stored together."""
+    return (isinstance(info, dict)
+            and type(info.get("degree")) is int and info["degree"] >= 0
+            and type(info.get("condition")) in (int, float)
+            and math.isfinite(info["condition"]) and info["condition"] >= 1)
+
+
 def rule_filter_base(rule):
     """Geometry capability and independent weight predicates for the website.
 
@@ -1134,8 +1153,8 @@ def rule_filter_base(rule):
             x = np.asarray(rule["nodes"], dtype=float)
             # In 1D the facets are the two endpoints. The family-specific
             # multidimensional checker intentionally returns None for this case.
-            if geometry == 2 and rule["domain"] == "interval" and (                    np.any(np.abs(x[:, 0] + 1) <= INSIDE_TOL) and                    np.any(np.abs(x[:, 0] - 1) <= INSIDE_TOL)):
-                geometry = 3
+            if geometry >= 2 and rule["domain"] == "interval" and (                    np.any(np.abs(x[:, 0] + 1) <= INSIDE_TOL) and                    np.any(np.abs(x[:, 0] - 1) <= INSIDE_TOL)):
+                geometry = 4
             with np.errstate(divide="ignore", invalid="ignore"):
                 deviation = theoretical_weight_deviation(rule["domain"], x, w)
             if np.isfinite(deviation) and deviation <= THEO_WEIGHT_TOL:
@@ -1143,18 +1162,25 @@ def rule_filter_base(rule):
     return {"geometry": geometry, "weights": weights}
 
 
-def rule_filter_properties(rule):
+def rule_filter_properties(rule, family=None):
     """Use compact cache predicates and add the independently cached facet flag."""
-    base = rule.get("_filter_base_v2")
+    base = rule.get("_filter_base_v3")
     if base is None:
         base = rule_filter_base(rule)
     geometry = base["geometry"]
-    if geometry == 2 and rule.get("_bc"):
-        geometry = 3
+    # The metric alone is not a declaration of interpolation purpose.
+    # Only the source family guarantee or its explicit literature bucket is.
+    spec = (family or {}).get("filter") or {}
+    declared = spec.get("geometryByDomain", {}).get(rule["domain"], spec.get("geometry")) == 3
+    path = rule.get("_path")
+    if geometry >= 1 and (declared or (path and os.path.basename(os.path.dirname(os.path.dirname(path))) == "interpolation")):
+        geometry = max(geometry, 3)
+    if geometry >= 2 and rule.get("_bc"):
+        geometry = 4
     return {"geometry": geometry, "weights": list(base["weights"])}
 
 
-def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None):
+def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None, formula_interpolation=None):
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
     maxn = max_degree(fams, lc)
@@ -1190,7 +1216,9 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
                 entry["bc"] = int(r["_bc"])
             if r["_rec"] is not None:
                 entry["rec"] = int(r["_rec"])
-            entry["filter"] = rule_filter_properties(r)
+            entry["filter"] = rule_filter_properties(r, f)
+            if valid_interpolation(r.get("interpolation")):
+                entry["interpolation"] = r["interpolation"]
             if include_pts:
                 entry["pts"] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
             rules.setdefault(r["domain"], []).append(entry)
@@ -1210,6 +1238,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
         "docStale": stale_doc,
         "refs": refs,
         "stored": stored or {},
+        "formulaInterpolation": formula_interpolation if formula_interpolation is not None else stored_formula_interpolation(fams),
         "formulaFilters": formula_filters if formula_filters is not None else formula_filter_properties(fams),
         "gl": stored_legendre(),
         "litcounts": lc,
@@ -1417,7 +1446,7 @@ def write_data_downloads(fams, light):
         fh.write(download_index("Cubature Atlas: data (JSON)", files))
 
 
-def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, formula_filters=None):
+def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, formula_filters=None, formula_interpolation=None):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -1447,7 +1476,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
     for lang in LANGS:
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
-        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters)
+        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation)
         maxn = data["maxn"]
         target = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(target, exist_ok=True)
@@ -1457,7 +1486,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
         if lang == "en" and not preview:
             print("Building atlas data downloads...", flush=True)
             started = time.perf_counter()
-            write_data_downloads(fams, payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters))
+            write_data_downloads(fams, payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation))
             print("Atlas data downloads in %.2fs" % (time.perf_counter() - started), flush=True)
     urls = [BASE_URL + LANG_DIRS[lang] for lang in LANGS]
     for lang in LANGS:
@@ -1559,7 +1588,8 @@ def main():
         # the fixed formula rules are far too large for the page: it computes them and only needs to know which are stored
         site_fams = [f for f in fams if f["role"] != "gauss"]
         n = build_site(site_fams, texts, docs, stale_doc, preview=args.preview,
-                       stored=stored_formula_degrees(fams), formula_filters=formula_filter_properties(fams))
+                       stored=stored_formula_degrees(fams), formula_filters=formula_filter_properties(fams),
+                       formula_interpolation=stored_formula_interpolation(fams))
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 

@@ -390,7 +390,7 @@ python tools/precompute_reference_integrals.py --out reference-table.js --update
 ```
 
 The optional generator needs NumPy with extended-precision `longdouble` (for
-example Linux x86-64) and python-flint (Arb/Acb). It uses 60-digit analytic formulas where
+example Linux x86-64) and mpmath. It uses 60-digit analytic formulas where
 available, cross-checks them by product quadrature, and otherwise increases
 extended-precision Gaussian product orders until the values converge. For the
 sphere it uses surface measure (4π), and for the ball the radial volume measure
@@ -557,3 +557,7 @@ By default, existing tracked rules are excluded. Explicitly use
 `--include-modified` for intentional replacements of existing rules when their
 remote-main version still matches the local HEAD. The script never force-pushes
 or merges. The dry run fetches and inspects PRs but creates no commit or PR.
+
+### Interpolation metadata
+
+Optional per-rule metadata: `"interpolation": {"degree": 4, "condition": 12.5}`. Degree is a nonnegative integer, and condition is the finite 2-norm condition number of the interpolation Vandermonde matrix in the declared basis (state the basis in method/provenance). Store both together; omit the object when unknown. This metadata does not alter cubature exactness verification. Interpolation-specific publications can live in `rules/literature/<dim>/<domain>/interpolation/<source_year>/`; their family metadata can declare `filter.geometry: 3`. Recording interpolation metrics on another rule does not assign interpolation purpose. Geometry levels 0/1/2/3/4 represent outside, inside, symmetric, interpolation, boundary-collocated. The UI ordering is cumulative, so interpolating rules may be asymmetric and boundary-collocated rules need not be interpolatory. Round-domain limits hide boundary collocation only.

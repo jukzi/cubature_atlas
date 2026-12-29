@@ -183,7 +183,7 @@ REPO_RULES = Path(__file__).resolve().parents[1] / "rules"
 
 def literature_family(dom, symmetry, slug):
     if dom == "interval":
-        return INTERVAL_IDS.get(slug)
+        return INTERVAL_IDS.get(slug, slug if symmetry == "interpolation" else None)
     if dom == "sphere" and slug in POLYHEDRAL_SLUGS:
         return "polyhedra_symmetric" if symmetry == "sym" else "polyhedra_nonsymmetric"
     if symmetry == "asym" and slug in ASYM_SLUG_IDS:
@@ -204,7 +204,7 @@ def literature_folders(rules, family=None, domain=None):
             dom = logical_domain(ddir.name)
             if ddir != domain_child(dimension, dom) or not ddir.is_dir() or INTRINSIC_DIMENSION.get(dom) != dim:
                 continue
-            for sym in ("sym", "asym"):
+            for sym in ("sym", "asym", "interpolation"):
                 group = ddir / sym
                 if not group.is_dir():
                     continue
@@ -220,10 +220,12 @@ def new_layout(rules):
     return (Path(rules) / "literature" / "1d" / "interval").is_dir()
 
 
-def new_literature_directory(rules, family, domain, symmetry=None, reference=None):
+def new_literature_directory(rules, family, domain, symmetry=None, reference=None, interpolation=False):
     """Destination for a new literature rule, using source's declared family
     class, then the atlas symmetry convention for mixed literature."""
-    if family in EXPLICIT_SYMMETRIC or domain == "interval":
+    if interpolation:
+        sym = "interpolation"
+    elif family in EXPLICIT_SYMMETRIC or domain == "interval":
         sym = "sym"
     elif family in EXPLICIT_ASYMMETRIC:
         sym = "asym"
@@ -249,6 +251,11 @@ def rule_destination(rules, rule):
         if d == dom and (folder / name).is_file():
             return folder
     if new_layout(rules) and (dom == "interval" or family not in ATLAS_FOLDERS):
+        # Respect the predeclared interpolation-family folder. Existing ordinary
+        # literature families keep their source buckets.
+        declared = [folder for d, folder in domain_directories(rules, family) if d == dom and folder.parent.name == "interpolation"]
+        if declared:
+            return declared[0]
         symmetry = rule.get("symmetry")
         if not symmetry and family not in EXPLICIT_SYMMETRIC | EXPLICIT_ASYMMETRIC and dom != "interval":
             from atlas_symmetry import rule_symmetry_key
@@ -440,7 +447,7 @@ def path_identity(path):
     if len(parts) == 7 and parts[:2] == ("rules", "literature"):
         dim, domain, sym, slug, name = parts[2:]
         domain = logical_domain(domain)
-        if (INTRINSIC_DIMENSION.get(domain) == dim and sym in ("sym", "asym")
+        if (INTRINSIC_DIMENSION.get(domain) == dim and sym in ("sym", "asym", "interpolation")
                 and NEW_LITERATURE_SLUG.fullmatch(slug)):
             family = literature_family(domain, sym, slug)
             if family is not None:

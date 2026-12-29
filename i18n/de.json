@@ -778,7 +778,7 @@
     "qualityEqual": "96b86a41ecbdbc6a",
     "qualityTheoretical": "4a12b70617588574",
     "qualityGuideTitle": "3ee4a857599de540",
-    "qualityGuideIntro": "8d3eb63439144056",
+    "qualityGuideIntro": "9112f461d973b946",
     "qualityOuterDetail": "636e33981ed3654a",
     "qualityInnerDetail": "8dca5ab3fa63a163",
     "qualitySymmetricDetail": "2936bd15df869699",
@@ -792,7 +792,12 @@
     "qualityGuideNeg": "12d5a15413cc6320",
     "qualityGuideOut": "87ab91a9b8d72974",
     "qualityGuideSize": "16ea6ab49229dd13",
-    "qualityGuideFamily": "dceec5b07fc65b08"
+    "qualityGuideFamily": "dceec5b07fc65b08",
+    "qualityInterpolation": "52287ee5d556ba49",
+    "qualityInterpolationDetail": "78f370f8e2cac7df",
+    "cmpInterpolationDegree": "8a471e53f661a3ba",
+    "cmpInterpolationCondition": "7343d7538fa501ef",
+    "cmpInterpolationTip": "27399d9164d10761"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1599,7 +1604,7 @@
   "qualityEqual": "Gleich",
   "qualityTheoretical": "Theoretisch",
   "qualityGuideTitle": "Regelqualität: Filter erklärt",
-  "qualityGuideIntro": "Kombiniere eine Geometrie- mit einer Gewichtsbedingung. Von Außen bis Randkollokiert werden die Geometriebedingungen immer strenger. Negativ erlaubt auch positive Gewichte; Gleich und Theoretisch sind zwei verschiedene Spezialfälle von Positiv, keine aufeinanderfolgenden Bedingungen. Die Abbildungen zeigen tatsächlich bewiesene Quadraturregeln.",
+  "qualityGuideIntro": "Kombiniere eine Geometriekategorie mit einer Gewichtsbedingung. Die Geometrieauswahl ist kumulativ geordnet; Interpolationsregeln können asymmetrisch sein, und randkollokierte Regeln müssen nicht interpolatorisch sein. Negativ erlaubt auch positive Gewichte; Gleich und Theoretisch sind zwei verschiedene Spezialfälle von Positiv. Die Abbildungen zeigen tatsächlich bewiesene Quadraturregeln.",
   "qualityOuterDetail": "Äußere Knoten sind erlaubt, aber nicht erforderlich. Regeln mit allen Knoten im Inneren oder auf dem Rand sind ebenfalls enthalten. Gestrichelte Linien und Ringe markieren die drei äußeren Knoten dieses Beispiels.",
   "qualityInnerDetail": "Alle Knoten müssen im abgeschlossenen Gebiet liegen, einschließlich seines Randes. Volle Symmetrie ist nicht erforderlich: Dieses Beispiel hat nur eine Spiegelachse.",
   "qualitySymmetricDetail": "Alle Knoten liegen im abgeschlossenen Gebiet und die gewichtete Punktmenge besitzt die im Atlas für dieses Gebiet definierte volle Symmetrie. Symmetrieäquivalente Punkte haben gleiche Gewichte. Das Dreieck hat drei Spiegelachsen; bei der Scheibe gilt die D₂-Konvention.",
@@ -1613,5 +1618,10 @@
   "qualityGuideNeg": "Negatives Gewicht",
   "qualityGuideOut": "Äußerer Knoten",
   "qualityGuideSize": "Kreisfläche entspricht |Gewicht| pro Abbildung (Mindestgröße für Sichtbarkeit).",
-  "qualityGuideFamily": "Benannte Familien werden nur angezeigt, wenn jede Regel dieser Familie im ausgewählten Gebiet die Filterbedingungen erfüllt. Die allgemeine Literatur-Auswahl bleibt verfügbar und filtert einzelne veröffentlichte Regeln. Deshalb kann eine Familie ausgeblendet sein, obwohl eine ihrer Regeln weiterhin unter Literatur erscheint."
+  "qualityGuideFamily": "Benannte Familien werden nur angezeigt, wenn jede Regel dieser Familie im ausgewählten Gebiet die Filterbedingungen erfüllt. Die allgemeine Literatur-Auswahl bleibt verfügbar und filtert einzelne veröffentlichte Regeln. Deshalb kann eine Familie ausgeblendet sein, obwohl eine ihrer Regeln weiterhin unter Literatur erscheint.",
+  "qualityInterpolation": "Interpolation",
+  "qualityInterpolationDetail": "Die Knoten ermöglichen Polynominterpolation bis zum angegebenen Grad mit endlicher Konditionszahl der Interpolations-Vandermonde-Matrix in der angegebenen Basis. Interpolation muss nicht symmetrisch sein: Dieser geordnete Filter gruppiert Interpolations- und randkollokierte Regeln oberhalb symmetrischer Regeln.",
+  "cmpInterpolationDegree": "Interpolationsgrad",
+  "cmpInterpolationCondition": "Interpolations-Konditionszahl κ₂",
+  "cmpInterpolationTip": "Angegebener Interpolationsgrad und 2-Norm-Konditionszahl der Vandermonde-Matrix in der angegebenen orthonormalen Basis. Bei mehr Knoten als Basisfunktionen beschreibt dies eine polynomiale Rekonstruktion mit vollem Spaltenrang, keine Interpolation beliebiger Daten. Fehlende Angaben werden nicht geschätzt."
 }

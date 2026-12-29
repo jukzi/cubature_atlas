@@ -778,7 +778,7 @@
     "qualityEqual": "96b86a41ecbdbc6a",
     "qualityTheoretical": "4a12b70617588574",
     "qualityGuideTitle": "3ee4a857599de540",
-    "qualityGuideIntro": "8d3eb63439144056",
+    "qualityGuideIntro": "9112f461d973b946",
     "qualityOuterDetail": "636e33981ed3654a",
     "qualityInnerDetail": "8dca5ab3fa63a163",
     "qualitySymmetricDetail": "2936bd15df869699",
@@ -792,7 +792,12 @@
     "qualityGuideNeg": "12d5a15413cc6320",
     "qualityGuideOut": "87ab91a9b8d72974",
     "qualityGuideSize": "16ea6ab49229dd13",
-    "qualityGuideFamily": "dceec5b07fc65b08"
+    "qualityGuideFamily": "dceec5b07fc65b08",
+    "qualityInterpolation": "52287ee5d556ba49",
+    "qualityInterpolationDetail": "78f370f8e2cac7df",
+    "cmpInterpolationDegree": "8a471e53f661a3ba",
+    "cmpInterpolationCondition": "7343d7538fa501ef",
+    "cmpInterpolationTip": "27399d9164d10761"
   },
   "workspaceLabel": "图集工作区",
   "workspaceOverview": "概览",
@@ -1598,7 +1603,7 @@
   "qualityEqual": "等权重",
   "qualityTheoretical": "理论权重",
   "qualityGuideTitle": "规则质量：筛选说明",
-  "qualityGuideIntro": "分别选择一个几何限制和一个权重限制。几何限制从外部到边界配置逐渐加强。负权重也允许正权重；等权重和理论权重是正权重的两个不同特例，而非连续的限制。下图均为已经证明的求积规则。",
+  "qualityGuideIntro": "选择一个几何类别和一个权重限制。几何类别为累积顺序：插值规则可以不对称，边界配点规则也不一定具有插值性质。负权重也允许正权重；等权重和理论权重是正权重的两个不同特例。图中展示的是已证明的求积规则。",
   "qualityOuterDetail": "允许外部节点，但不要求存在外部节点。所有节点均在区域内部或边界上的规则也包括在内。虚线和虚线圆环标出了示例中的三个外部节点。",
   "qualityInnerDetail": "所有节点必须位于闭区域内，包括其边界。不要求完全对称；此示例仅有一条镜像对称轴。",
   "qualitySymmetricDetail": "所有节点位于闭区域内，且带权节点集具有图谱为该区域规定的完全对称性。对称等价的节点权重相同。三角形有三条镜像对称轴；圆盘采用 D₂ 约定。",
@@ -1612,5 +1617,10 @@
   "qualityGuideNeg": "负权重",
   "qualityGuideOut": "外部节点",
   "qualityGuideSize": "每幅图的圆面积表示 |权重|（设有最小尺寸以便看清）。",
-  "qualityGuideFamily": "只有当某个命名规则族在所选区域上的所有规则均满足当前条件时，才显示该规则族。总的文献选项始终可用，并逐条筛选已发表的规则。因此，一个规则族可能不显示，而它的某条规则仍在文献选项中。"
+  "qualityGuideFamily": "只有当某个命名规则族在所选区域上的所有规则均满足当前条件时，才显示该规则族。总的文献选项始终可用，并逐条筛选已发表的规则。因此，一个规则族可能不显示，而它的某条规则仍在文献选项中。",
+  "qualityInterpolation": "插值",
+  "qualityInterpolationDetail": "节点可进行给定次数的多项式插值，在所声明的基下插值范德蒙德矩阵的条件数有限。插值不必对称；此有序筛选将插值和边界配点规则列在对称规则之后。",
+  "cmpInterpolationDegree": "插值次数",
+  "cmpInterpolationCondition": "插值条件数 κ₂",
+  "cmpInterpolationTip": "声明的正交归一基下范德蒙德矩阵的已记录插值次数和二范数条件数。节点多于基函数时，表示满列秩的多项式重构，而非任意数据插值。没有记录的数据不会估算。"
 }

@@ -804,7 +804,7 @@
   "qualityEqual": "Equal",
   "qualityTheoretical": "Theoretical",
   "qualityGuideTitle": "Rule quality: filter guide",
-  "qualityGuideIntro": "Combine one geometry restriction with one weight restriction. From Outside to Boundary-collocated the geometry restriction becomes progressively stronger. Negative permits positive weights as well; Equal and Theoretical are two different special cases of Positive, not successive requirements. The figures below show actual proven quadrature rules.",
+  "qualityGuideIntro": "Combine one geometry category with one weight restriction. The geometry selector uses a cumulative order; interpolation may be asymmetric, and a boundary-collocated rule need not be interpolatory. Negative permits positive weights as well; Equal and Theoretical are two different special cases of Positive. The figures show actual proven quadrature rules.",
   "qualityOuterDetail": "Exterior nodes are allowed, not required. Rules with all nodes inside or on the boundary are included as well. The dotted lines and dashed rings mark the three exterior nodes in this example.",
   "qualityInnerDetail": "All nodes must lie in the closed domain, including its boundary. Full symmetry is not required: this example has just one mirror symmetry.",
   "qualitySymmetricDetail": "All nodes lie in the closed domain and the weighted point set has the full symmetry used by the Atlas for this domain. Equivalent points have equal weights. The triangle has three mirror axes; on the disk the Atlas uses the D₂ convention.",
@@ -818,5 +818,10 @@
   "qualityGuideNeg": "Negative weight",
   "qualityGuideOut": "Exterior node",
   "qualityGuideSize": "Circle area represents |weight| within each figure (minimum marker size for visibility).",
-  "qualityGuideFamily": "Named families are only shown if every rule of that family on the selected domain fulfils the current restrictions. The general Literature selection remains available and filters individual published rules. A family can therefore disappear even when one rule of that family still appears in Literature."
+  "qualityGuideFamily": "Named families are only shown if every rule of that family on the selected domain fulfils the current restrictions. The general Literature selection remains available and filters individual published rules. A family can therefore disappear even when one rule of that family still appears in Literature.",
+  "qualityInterpolation": "Interpolation",
+  "qualityInterpolationDetail": "Nodes support polynomial interpolation through a recorded degree, with a finite condition number of the interpolation Vandermonde matrix in its stated basis. Interpolation need not be symmetric: this ordered filter groups interpolation and boundary-collocated rules above symmetric rules.",
+  "cmpInterpolationDegree": "Interpolation degree",
+  "cmpInterpolationCondition": "Interpolation condition number κ₂",
+  "cmpInterpolationTip": "The recorded interpolation degree and 2-norm condition number of its Vandermonde matrix in the declared orthonormal basis. With more nodes than basis functions this describes full-column-rank polynomial reconstruction, not arbitrary-data interpolation. Missing data are not inferred."
 }

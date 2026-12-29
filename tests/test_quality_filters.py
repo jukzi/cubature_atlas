@@ -22,13 +22,13 @@ class QualityFilters(unittest.TestCase):
         self.assertEqual(props("square", "NI", "full", [[0, 0]], [-1])["weights"], [])
         self.assertEqual(props("square", "PI", "full", [[0, 0]], [4]),
                          {"geometry": 2, "weights": ["positive", "equal", "theoretical"]})
-        self.assertEqual(props("square", "PI", "full", [[1, 1], [-1, -1]], [2, 2], True)["geometry"], 3)
+        self.assertEqual(props("square", "PI", "full", [[1, 1], [-1, -1]], [2, 2], True)["geometry"], 4)
         self.assertEqual(props("disk", "PI", "d2", [[.5, 0], [-.5, 0]], [1, 1])["geometry"], 2)
         self.assertEqual(props("disk", "PI", "c2", [[.5, 0], [-.5, 0]], [1, 1])["geometry"], 1)
         self.assertEqual(props("sphere", "PI", "full", [[0, 0, 1], [0, 0, -1]], [2, 2])["weights"],
                          ["positive", "equal", "theoretical"])
         theory = props("interval", "PI", "full", [[0], [.6]], [1, .8])
-        self.assertEqual(props("interval", "PI", "full", [[-1], [1]], [1, 1])["geometry"], 3)
+        self.assertEqual(props("interval", "PI", "full", [[-1], [1]], [1, 1])["geometry"], 4)
         self.assertEqual(props("interval", "NI", "full", [[-1], [1]], [-1, -1])["geometry"], 2)
         self.assertIn("theoretical", theory["weights"])
         self.assertNotIn("equal", theory["weights"])
@@ -47,13 +47,60 @@ class QualityFilters(unittest.TestCase):
                 saved = json.loads(path.read_text())["old"]
             self.assertNotIn("nodes", old)
             self.assertNotIn("weights", old)
-            self.assertEqual(saved["_filter_base_v2"]["geometry"], 2)
+            self.assertEqual(saved["_filter_base_v3"]["geometry"], 2)
             cached = atlas.LazyRule(dict(saved, _path=str(p)))
             p.unlink()  # a warm filter must not need to reopen the rule data
             self.assertEqual(atlas.rule_filter_properties(cached),
                              {"geometry": 2, "weights": ["positive", "equal"]})
             cached["_bc"] = True
-            self.assertEqual(atlas.rule_filter_properties(cached)["geometry"], 3)
+            self.assertEqual(atlas.rule_filter_properties(cached)["geometry"], 4)
+
+    def test_interpolation_is_declared_not_inferred_from_metrics(self):
+        r=dict(domain="square", _q="PI", symmetry="none", nodes=[[0,0]], weights=[4],
+               interpolation={"degree":0,"condition":1.0})
+        self.assertTrue(atlas.valid_interpolation(r["interpolation"]))
+        self.assertFalse(atlas.valid_interpolation({"degree": 2}))
+        self.assertFalse(atlas.valid_interpolation({"degree":2,"condition":float("inf")}))
+        self.assertEqual(atlas.rule_filter_properties(r)["geometry"],1)
+        self.assertEqual(atlas.rule_filter_properties(r,{"filter":{"geometry":3}})["geometry"],3)
+        r["_path"]="rules/literature/2d/square/interpolation/example_2026/r.json"
+        self.assertEqual(atlas.rule_filter_properties(r)["geometry"],3)
+        self.assertEqual(atlas.stored_formula_interpolation([
+            {"id":"gauss_legendre","rules":[{"degree":1,"domain":"interval","interpolation":r["interpolation"]}]}
+        ])["gauss"],{"1":r["interpolation"]})
+
+    def test_interpolation_tree_and_destination(self):
+        import rule_paths
+        with tempfile.TemporaryDirectory() as tmp:
+            rules=Path(tmp)/"rules"
+            (rules/"literature/1d/interval").mkdir(parents=True)
+            folder=rules/"literature/3d/tetra/interpolation/example_2026"
+            folder.mkdir(parents=True)
+            (folder/"family.json").write_text(json.dumps({"id":"example_2026"}))
+            rule=dict(id="CA-T3-02-4-PI-EX",family="example_2026",domain="tetra")
+            self.assertIn(("example_2026","tetra",folder),list(rule_paths.literature_folders(rules)))
+            self.assertEqual(rule_paths.path_identity(str((folder/(rule["id"]+".json")).relative_to(rules.parent))),
+                             ("example_2026","tetra",rule["id"]+".json"))
+            self.assertEqual(rule_paths.rule_destination(rules,rule),folder)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_comparison_interpolation_metrics(self):
+        html=(ROOT/"site_template/index.html").read_text()
+        start=html.index("function comparisonNumbers(")
+        end=html.index("function comparisonDelta(",start)
+        script=html[start:end]+("""
+const assert=require('assert');
+const DOM={interval:{vol:2}},lastCol=p=>p.at(-1),edgeDist=(dom,p)=>1-Math.abs(p[0]);
+const a=comparisonNumbers('interval',{n:2,interpolation:{degree:1,condition:1.75}});
+assert.strictEqual(a.interpolationDegree,1);
+assert.strictEqual(a.interpolationCondition,1.75);
+const b=comparisonNumbers('interval',{n:2,pts:[[-.5,1],[.5,1]],interpolation:{degree:1,condition:1.75}});
+assert.strictEqual(b.interpolationCondition,1.75);
+assert.strictEqual(comparisonNumbers('interval',{n:2}).interpolationDegree,undefined);
+""")
+        subprocess.run(["node","-e",script],cwd=ROOT,check=True)
+        self.assertIn("numeric('cmpInterpolationDegree','interpolationDegree')",html)
+        self.assertIn("numeric('cmpInterpolationCondition','interpolationCondition')",html)
 
     def test_formula_metadata_and_family_validation(self):
         fams = atlas.load_families()
@@ -62,7 +109,7 @@ class QualityFilters(unittest.TestCase):
         self.assertEqual(configs["gauss"]["productGeometry"]["default"], 1)
         self.assertEqual(configs["gauss"]["productGeometry"]["cube"], 2)
         self.assertEqual(configs["nc"]["weights"], [])
-        self.assertFalse(atlas.valid_family_filter({"geometry": 4, "weights": []}))
+        self.assertFalse(atlas.valid_family_filter({"geometry": 5, "weights": []}))
         self.assertFalse(atlas.valid_family_filter({"geometry": 2, "weights": ["equal"]}))
         self.assertTrue(all(atlas.valid_family_filter(f["filter"]) for f in fams if "filter" in f))
 
@@ -74,13 +121,13 @@ const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const a=(geometry,weights)=>({geometry,weights});
 const r=(id,deg,n,geom,weights,q='PI')=>({id,deg,n,q,sym:['full',8,'D4'],filter:a(geom,weights),pts:[[0,0,1]]});
 const inside=r('inside',1,1,1,['positive']),sym=r('sym',3,4,2,['positive']),
-      boundary=r('boundary',3,8,3,['positive']),neg=r('neg',2,3,1,[],'NI'),
+      boundary=r('boundary',3,8,4,['positive']),neg=r('neg',2,3,1,[],'NI'),
       eq=r('eq',5,9,2,['positive','equal']),theory=r('theory',5,10,2,['positive','theoretical']),
       outside=r('out',3,2,0,['positive'],'PO');
 const own=(id,filter,rs,role='own')=>({id,tag:id,short:{en:id},role,filter,rules:{square:rs}});
 const ATLAS={maxn:12,refs:[],formulaFilters:{gauss:{geometry:2,weights:['positive'],productGeometry:{default:1,square:2}}},families:[own('pi',a(1,['positive']),[inside],'pi'),
   own('po',a(0,['positive']),[outside],'po'),own('sym',a(2,['positive']),[sym]),
-  own('boundary',a(3,['positive']),[boundary]),own('eq',a(1,['positive','equal']),[eq]),
+  own('boundary',a(4,['positive']),[boundary]),own('eq',a(1,['positive','equal']),[eq]),
   own('theory',a(1,['positive','theoretical']),[theory]),
   own('lit',null,[inside,sym,boundary,neg,eq,theory,outside],'literature')]};
 const location={search:''}; let MAXN=ATLAS.maxn,PIRAW={},PORAW={},DATA={},CERT={},LIT={},OUT={},OUTR={},OUTC={},FAMX=[],ATLAS_SRCN={},ATLAS_SRCREF={},VIEWC={};
@@ -103,10 +150,12 @@ quality={geometry:1,weights:2};applyQualityData();
 assert.deepStrictEqual(ATLAS.families.at(-1).rules.square.map(r=>r.id),['eq']);
 quality={geometry:1,weights:3};applyQualityData();
 assert.deepStrictEqual(ATLAS.families.at(-1).rules.square.map(r=>r.id),['theory']);
-quality={geometry:3,weights:1};applyQualityData();
+quality={geometry:4,weights:1};applyQualityData();
 assert.deepStrictEqual(ATLAS.families.at(-1).rules.square.map(r=>r.id),['boundary']);
 assert(ATLAS.families[3].rules.square);
 assert.strictEqual(ALL_FAMILY_RULES.get(ATLAS.families.at(-1)).square.length,7);
+assert.deepStrictEqual(readQuality(new URLSearchParams('geometry=3&weights=1')),{geometry:4,weights:1});
+assert.deepStrictEqual(readQuality(new URLSearchParams('geometry=3&weights=1&qualityVersion=2')),{geometry:3,weights:1});
 assert.deepStrictEqual(readQuality(new URLSearchParams('geometry=0&weights=3')),{geometry:0,weights:3});
 quality={geometry:0,weights:0};applyQualityData();
 assert.deepStrictEqual(readQuality(new URLSearchParams('dom=square&rule=out')),{geometry:0,weights:1});

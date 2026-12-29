@@ -295,6 +295,7 @@ h1 em{font-style:normal;color:inherit}
 .quality-axis:last-child{flex-basis:340px}
 .quality-axis-label{flex:none;font:600 12px/1.2 var(--f-body);color:var(--muted);white-space:nowrap}
 .quality-segments{display:grid;grid-template-columns:repeat(4,minmax(0,auto));flex:1;min-width:0;gap:2px;padding:2px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.quality-segments[data-count="5"]{grid-template-columns:repeat(5,minmax(0,auto))}
 .quality-segments[data-count="3"]{grid-template-columns:repeat(3,minmax(0,auto))}
 .quality-segments button{appearance:none;min-width:0;border:0;border-radius:5px;padding:5px 7px;background:transparent;color:var(--muted);font:500 12px/1.15 var(--f-body);text-align:center;cursor:pointer;overflow-wrap:anywhere;transition:background .12s,color .12s}
 .quality-segments button:hover{background:var(--surface);color:var(--ink)}
@@ -1141,6 +1142,10 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
           <p data-i="qualitySymmetricDetail"></p>
         </article>
         <article class="qg-card">
+          <h4 data-i="qualityInterpolation"></h4>
+          <p data-i="qualityInterpolationDetail"></p>
+        </article>
+        <article class="qg-card">
           <h4 data-i="qualityBoundary"></h4>
           <figure>
             <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityBoundaryDetail" data-rule="CA-T2-03-10-PI-SBP">
@@ -1297,17 +1302,17 @@ var MAXN=ATLAS.maxn,STORED=ATLAS.stored,GL=ATLAS.gl,PIRAW={},PORAW={},DATA={},CE
 /* Family guarantees are provided by family.json; published rules use the
    actual per-rule capabilities emitted by the build. Equal and theoretical
    weights are independent subsets of positive weights, not subsets of each other. */
-var QUALITY_LABELS={geometry:['qualityOuter','qualityInner','qualitySymmetric','qualityBoundary'],
+var QUALITY_LABELS={geometry:['qualityOuter','qualityInner','qualitySymmetric','qualityInterpolation','qualityBoundary'],
                     weights:['qualityNegative','qualityPositive','qualityEqual','qualityTheoretical']};
 var QUALITY_WEIGHTS=[null,'positive','equal','theoretical'];
 var QUALITY_DEFAULT={geometry:2,weights:1};
 var quality=Object.assign({},QUALITY_DEFAULT),ALL_FAMILY_RULES=new Map(),FORMULA_FILTERS=Object.assign({},ATLAS.formulaFilters||{});
-function filterLevel(v,fallback){return /^[0-3]$/.test(v||'')?Number(v):fallback;}
+function filterLevel(v,fallback,max=3){return /^[0-4]$/.test(v||'')&&Number(v)<=max?Number(v):fallback;}
 // Some geometry restrictions are not defined on every domain. Metadata
 // declares the upper level; a round domain uses the nearest meaningful level
 // without forgetting the user's preference when switching back to a polygon.
 function qualityGeometryLimit(dom){
-  return ATLAS.families.reduce((v,f)=>Math.min(v,f.filter?.geometryLimitByDomain?.[dom]??3),3);
+  return ATLAS.families.reduce((v,f)=>Math.min(v,f.filter?.geometryLimitByDomain?.[dom]??4),4);
 }
 function qualityForDomain(selection,dom){return {geometry:Math.min(selection.geometry,qualityGeometryLimit(dom)),weights:selection.weights};}
 function qualityMatches(spec,selection){
@@ -1318,7 +1323,7 @@ function familyFilterSpec(f,dom){
   var spec=f.filter||{geometry:f.quality?.endsWith('I')?1:0,weights:f.quality?.startsWith('P')?['positive']:[]};
   return Object.assign({},spec,{geometry:spec.geometryByDomain?.[dom]??spec.geometry,weights:spec.weightsByDomain?.[dom]??spec.weights});
 }
-function ruleFilterSpec(r){return r.filter||{geometry:r.q?.endsWith('I')?(r.bc?3:r.sym?.[0]==='full'?2:1):0,weights:r.q?.startsWith('P')?['positive']:[]};}
+function ruleFilterSpec(r){return r.filter||{geometry:r.q?.endsWith('I')?(r.bc?4:r.sym?.[0]==='full'?2:1):0,weights:r.q?.startsWith('P')?['positive']:[]};}
 function formulaFilterMatch(k,dom){
   var spec=FORMULA_FILTERS[k];
   if(!spec)return true;
@@ -1340,7 +1345,9 @@ function filterFamilyRules(f,dom,rules,selection){
   return familyAllRulesMatch(f,dom,rules,selection)?rules:[];
 }
 function readQuality(q){
-  var result={geometry:filterLevel(q.get('geometry'),2),weights:filterLevel(q.get('weights'),1)};
+  var result={geometry:filterLevel(q.get('geometry'),2,4),weights:filterLevel(q.get('weights'),1)};
+  // Previous links used index 3 for boundary collocation.
+  if(q.get('qualityVersion')!=='2'&&result.geometry===3)result.geometry=4;
   // A legacy direct link to a specific rule or source still opens that rule.
   // Explicit filter settings always take precedence.
   if(!q.has('geometry')&&!q.has('weights')){
@@ -3415,7 +3422,7 @@ function comparisonCatalog(dom,ids){
     var degrees=STORED[kind].interval.filter(n=>n<=formulaDeg(kind,MX(dom)));
     list=list.concat(degrees.map(function(deg){
       var n=kind==='gauss'?(dim===4?gaussCount4(dom,(deg+1)/2):((deg+1)/2)**dim):kind==='lob'?(deg+3)/2:symN(deg);
-      var rule={id:prefix+'@'+deg,deg,n,kind,sym:srcSym(kind),tooLarge:dim===4&&n>MAX_PRODUCT_4D_POINTS,
+      var rule={id:prefix+'@'+deg,deg,n,kind,sym:srcSym(kind),interpolation:dom==='interval'?ATLAS.formulaInterpolation?.[kind]?.[deg]:undefined,tooLarge:dim===4&&n>MAX_PRODUCT_4D_POINTS,
         get pts(){return (this.kind==='gauss'?gaussRule(dom,deg):interpRule(this.kind,deg)).pts;}};
       return {family,rule};
     }));
@@ -3602,7 +3609,8 @@ function comparisonSymmetry(dom,actual,key){
   });
 }
 function comparisonNumbers(dom,r){
-  if(!r.pts)return {count:r.n};
+  var interpol={interpolationDegree:r.interpolation?.degree,interpolationCondition:r.interpolation?.condition};
+  if(!r.pts)return Object.assign({count:r.n},interpol);
   // The weight sum equals the domain volume. Use it directly to avoid
   // catastrophic cancellation for high-degree closed Newton–Cotes rules.
   var norm=0,min=Infinity,distance=Infinity;
@@ -3612,8 +3620,8 @@ function comparisonNumbers(dom,r){
     min=Math.min(min,w);
     distance=Math.min(distance,edgeDist(dom,p));
   }
-  return {count:r.n,norm,min,effective:(DOM[dom].vol/norm)**2,
-    distance:dom==='pyramid'||distance<0?distance:distance*180/Math.PI};
+  return Object.assign({count:r.n,norm,min,effective:(DOM[dom].vol/norm)**2,
+    distance:dom==='pyramid'||distance<0?distance:distance*180/Math.PI},interpol);
 }
 function comparisonDelta(a,b,percent){
   if(!Number.isFinite(a)||!Number.isFinite(b)||(percent&&a===0))return null;
@@ -3688,10 +3696,13 @@ function renderComparison(){
       return outside(v)?t('tipOut'):number.format(v)+unit;
     });
     if(key==='effective')comparisonHint(row.cells[0],t(label),'cmpEffectiveTip');
+    if(key==='interpolationDegree'||key==='interpolationCondition')comparisonHint(row.cells[0],t(label),'cmpInterpolationTip');
     var diff=outside(a)||outside(b)?null:comparisonDelta(a,b,percent);
     row.cells[3].textContent=diff===null?'—':signed.format(diff)+(percent?'%':unit);
   }
   numeric('rpPoints','count');
+  numeric('cmpInterpolationDegree','interpolationDegree');
+  numeric('cmpInterpolationCondition','interpolationCondition');
   numeric('cmpEffective','effective');
   numeric('cmpNorm','norm','',true);
   numeric('cmpMin','min','',true);
@@ -6591,7 +6602,7 @@ function urlState(lang,landing){var q=[],root=URLL[lang||LANG],path=root;
     if(st.src!==urlDefSrc(st.dom)||st.preferredSrc)q.push('src='+encodeURIComponent(st.src));
   }
   else if(st.dom!==URLDEF.dom||st.src!==urlDefSrc(st.dom)||st.n!==URLDEF.n)path=root+st.dom+'/'+srcCode(st.src)+'/'+st.n+'/';
-  q.push('geometry='+quality.geometry,'weights='+quality.weights);
+  q.push('geometry='+quality.geometry,'weights='+quality.weights,'qualityVersion=2');
   if(workspace!=='rule')q.push('tab='+workspace);
   if(workspace==='comparison'){
     st.pair.forEach(id=>q.push('compare='+encodeURIComponent(id)));

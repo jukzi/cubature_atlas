@@ -38,7 +38,7 @@ class QualityGuide(unittest.TestCase):
     def test_short_labels_and_translated_hover_guide(self):
         en=json.loads((ROOT/'i18n'/'en.json').read_text(encoding='utf8'))
         self.assertEqual((en['qualityOuter'],en['qualityInner'],en['qualityNegative']),('Outside','Inside','Negative'))
-        keys=['quality'+name+'Detail' for name in ('Outer','Inner','Symmetric','Boundary','Negative','Positive','Equal','Theoretical')]
+        keys=['quality'+name+'Detail' for name in ('Outer','Inner','Symmetric','Interpolation','Boundary','Negative','Positive','Equal','Theoretical')]
         keys+=['qualityGuideTitle','qualityGuideIntro','qualityGuideFamily','qualityGuideLegend','qualityGuidePos','qualityGuideNeg','qualityGuideOut','qualityGuideSize']
         for lang in ('de','ru','zh'):
             tr=json.loads((ROOT/'i18n'/f'{lang}.json').read_text(encoding='utf8'))
