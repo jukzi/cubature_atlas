@@ -1569,6 +1569,17 @@ def node_deviation(X, centres, tol):
     return dev
 
 
+def equal_pyramid_param(n, X, W):
+    """Use a single common weight; the constant moment fixes it exactly."""
+    u0 = [W[0]]
+    cidx = []
+    for p in X:
+        cidx.append(list(range(len(u0), len(u0) + 3)))
+        u0.extend(p)
+    return Param("pyramid", "equal-pyramid", u0, [0] * len(W), cidx,
+                 np.ones_like(X), np.zeros_like(X), full_indices(3, n))
+
+
 def sym_param(dom, n, X, W, tol=1e-9, zero_tol=0.0):
     """Symmetry-reduced parametrisation for box domains and the pyramid.
 
@@ -3418,10 +3429,19 @@ def greedy_pivots(B, k):
 def pivot_columns(J, M):
     """M columns of the M x q matrix J that form a well-conditioned square matrix.
 
-    The q - M columns to leave out are chosen by pivoting on the rows of a null-space basis
-    (a heuristic; the proof itself does not depend on the choice)."""
+    For small null spaces, choose q - M columns to leave out by pivoting on
+    their basis rows. For wide systems choose M columns directly by pivoted
+    QR. Both are heuristics; the proof itself does not depend on the choice."""
     q = J.shape[1]
     Js = J / np.maximum(np.linalg.norm(J, axis=0), 1e-300)
+    if q >= 2 * M:
+        # A highly redundant system has a much wider null space than its
+        # row space. Direct column-pivoted QR selects M columns without
+        # allocating the q x (q-M) null-space matrix. Selection is only
+        # heuristic; the complete selected Jacobian is enclosed below.
+        from scipy.linalg import qr
+        _, _, order = qr(Js, mode="economic", pivoting=True, overwrite_a=True, check_finite=False)
+        return np.sort(order[:M])
     # orthonormal basis of the null space of Js: the last q - M columns of Q in Js^T = Q R, obtained by
     # applying the Householder reflectors to unit vectors (Q, a q x q matrix, is not formed)
     h, tau = np.linalg.qr(Js.T, mode="raw")
@@ -3633,10 +3653,13 @@ def stored_check(dom, n, Xq, Wq):
 # ---------------------------------------------------------------- driver
 
 
-def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False):
+def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False, equal_pyramid=False):
     """Existence proof: symmetry-reduced if the rule has symmetries, otherwise in all unknowns."""
     cands = []
-    if dom == "prism":
+    if equal_pyramid:
+        assert dom == "pyramid" and pyramid_basis and len(set(W)) == 1
+        sp = (equal_pyramid_param(n, X, W), 0.0, 1)
+    elif dom == "prism":
         sp = None      # no symmetry reduction on the prism: all weights and coordinates are unknowns
     elif dom in LEGENDRE:
         sp = sym_param(dom, n, X, W, zero_tol=zero_tol)
@@ -3928,6 +3951,22 @@ def check_rule(path):
         if verdict(out) == (True, True):
             out["seconds"] = round(time.time() - t0, 2)
             return out
+
+    if dom == "pyramid" and r.get("family") == "equal_weights" and len(set(Wq)) == 1:
+        # Use the orthogonal pyramid moments and fix the equal-weight
+        # constraint algebraically rather than refine thousands of weights
+        # independently. If it cannot certify, the old route remains intact.
+        try:
+            alt = prove(dom, n, X, W, Xq, 0.0, pyramid_basis=True, equal_pyramid=True)
+            set_quality_proved(alt, out["stored"])
+            out["exist"] = alt
+            if verdict(out) == (True, True):
+                alt["basis"] = "pyramid-jacobi"
+                alt["equal_weights_proved"] = True
+                out["seconds"] = round(time.time() - t0, 2)
+                return out
+        finally:
+            _pyramid_factor_centre.cache_clear()
 
     prism_full_fits = True
     generic_fits = True
