@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-04-17-PI-SLT",
+ "file": "rules/literature/4d/slobodkins_tausch_2023/pentatope/CA-T4-04-17-PI-SLT.json",
+ "domain": "pentatope",
+ "degree": 4,
+ "points": 17,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "329d88c2d1767ebe",
+ "stored": {
+  "res_bound": 2.1168743046321703e-14,
+  "res_ok": true,
+  "margin_exact": 0.00151656671772371,
+  "minw_exact": 0.0008045247801064513,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 2.484500021356095e-13,
+  "pos": true,
+  "neg": false,
+  "equations": 70,
+  "unknowns": 85,
+  "orbits": 17,
+  "dev": 2.484500021356095e-13,
+  "box": 6.847697711163714e-36,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.44,
+ "ok_stored": true,
+ "ok_exist": true
+}
