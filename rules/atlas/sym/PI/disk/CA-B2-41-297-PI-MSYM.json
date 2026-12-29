@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "D2 orbit exchange and bounded analytic Zernike refit: 299→297 (split F58 then demote F65). Warm-started from the cited Takaki–Forbes–Rolland D2 rule with 299 nodes; the new nodes and weights were independently optimized.",
  "reproduce": {"script": "code/disk_orbit_exchange.py", "seed": null, "command": "python code/disk_orbit_exchange.py --source rules/atlas/sym/PI/disk/CA-B2-41-299-PI-MSYM.json --degree 41 --seconds 150 --out DIR"},
