@@ -65,11 +65,11 @@ jobs:
         if: steps.pending.outputs.pending != 'true'
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-3.12-numpy${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}
+          key: ${{ runner.os }}-pip-3.12-numpy-scipy${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}
           restore-keys: |
             ${{ runner.os }}-pip-3.12-
       - if: steps.pending.outputs.pending != 'true'
-        run: pip install numpy
+        run: pip install numpy scipy
       - name: Restore derived rule data and cached site files
         if: steps.pending.outputs.pending != 'true'
         uses: actions/cache/restore@v4

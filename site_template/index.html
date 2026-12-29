@@ -1761,9 +1761,32 @@ function changeViewDomain(dom){
   if(DOM[dom].dim===4&&!ruleAt(st.n)){var ns=Array.from({length:MX(dom)},function(_,i){return i+1;}).filter(ruleAt);if(ns.length)st.n=ns.reduce(function(a,b){return Math.abs(b-st.n)<Math.abs(a-st.n)?b:a;});}
 }
 function inRepo(k,dom,n){if(typeof formulaFilterMatch==='function'&&!formulaFilterMatch(k,dom))return false;if((['tesseract','pentatope','sphere3','hyperball'].includes(dom))&&FORMULA.indexOf(k)>=0&&k!=='gauss')return false;if(k==='gauss')dom='interval';return FORMULA.indexOf(k)<0||(hasStored(k,dom)&&STORED[k][dom].indexOf(formulaDeg(k,n))>=0);}
+/* One active-filter reference for all tables and charts. The publisher
+   precomputes orbit and marginal estimates; use the intrinsic dimension.
+   Interpolation is a separate capability, not a full-symmetry requirement. */
+function efficiencyReference(dom,n,selection){
+  var q=qualityForDomain(selection||quality,dom),g=q.geometry===4?2:q.geometry===2?1:0,
+      w=q.weights>=2?q.weights-1:0;
+  var row=ATLAS.efficiencyReferences?.[dom]?.[n-1]?.[3*g+w];
+  if(row)return {value:row[0],count:row[0]==null?null:Math.ceil(row[0]-1e-10),kind:row[1]};
+  // Older payloads: label the generic fallback honestly, never use the
+  // sphere's embedded dimension or silently reuse the old counting value.
+  var d=DOM[dom].dim-(dom==='sphere'||dom==='sphere3'?1:0),
+      M=dom==='sphere'||dom==='sphere3'?binom(n+d+1,d+1)-(n>=2?binom(n+d-1,d+1):0):binom(n+d,d),
+      fixed=q.weights>=2,r=Math.max(1,(M-(fixed?1:0))/(d+(fixed?0:1)));
+  return {value:r,count:Math.ceil(r-1e-10),kind:'fallback'};
+}
+function efficiencyRefText(ref){
+  return t('effMethod_'+ref.kind)+(ref.value==null?'':'; '+t('effReference').replace('{n}',dec(ref.value,2)));
+}
+function efficiencyRefCell(dom,n){
+  var ref=efficiencyReference(dom,n);
+  return '<span class="oq" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('effEstimateLabel'))+
+    '" data-tip="'+escA(efficiencyRefText(ref))+'">ⓘ</span>'+(ref.count==null?'–':fmt(ref.count));
+}
 function seriesOf(dom,k){var d=DOM[dom],out=[];for(var n=1;n<=MX(dom);n++){var v;
   if(!inRepo(k,dom,n)){out.push(null);continue;}
-  if(k==='lob')v=Math.max(2,Math.ceil((n+3)/2));else if(k==='cc'||k==='nc')v=symN(n);else if(isF(k)){var fr=famRule(k,dom,n);v=fr?fr.n:null;}else if(k==='found')v=foundN(dom,n);else if(k==='abz'||k==='low'||k==='gauss')v=d[k][n-1];
+  if(k==='lob')v=Math.max(2,Math.ceil((n+3)/2));else if(k==='cc'||k==='nc')v=symN(n);else if(isF(k)){var fr=famRule(k,dom,n);v=fr?fr.n:null;}else if(k==='found')v=foundN(dom,n);else if(k==='abz')v=efficiencyReference(dom,n).count;else if(k==='low'||k==='gauss')v=d[k][n-1];
   else{var c=d.cols.filter(function(x){return x.k===k;})[0];v=c?c.arr[n-1]:null;}out.push(v);}return out;}
 /* Figure B: only rules of exactly degree n; no counts carried over from a rule of higher degree. */
 function famExactSeries(k,dom){var out=[];for(var n=1;n<=MX(dom);n++){var v=null;(famOf(k).f.rules[dom]||[]).forEach(function(x){if(x.deg===n&&(v==null||x.n<v))v=x.n;});out.push(v);}return out;}
@@ -1851,11 +1874,12 @@ function buildTabs(){
 
 /* ---------- Fakten, Tabelle, Diagramm ---------- */
 function flag(dom,n){var r=DATA[dom][n];var mk=function(sym,k){return '<sup class="dag oq" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t(k))+'" data-tip="'+escA(t(k))+'">'+sym+'</sup>';};if(r&&r.src==='sym')return mk('‡','symTip');return r&&r.src&&r.src!=='found'&&r.src!=='search'?mk('†',r.src==='search'?'srcTipS':'srcTip'):'';}
-var HSYM={n:'n',found:'N<sub>PI</sub>',abz:'Z',delta:'Δ',low:'L',gauss:'N<sub>G</sub>',lit:'N<sub>Lit</sub>',out:'N<sub>PO</sub>',lob:'N<sub>GL</sub>',cc:'N<sub>CC</sub>',nc:'N<sub>NC</sub>'};
+var HSYM={n:'n',found:'N<sub>PI</sub>',abz:'Z<sub>F</sub>',delta:'Δ',low:'L',gauss:'N<sub>G</sub>',lit:'N<sub>Lit</sub>',out:'N<sub>PO</sub>',lob:'N<sub>GL</sub>',cc:'N<sub>CC</sub>',nc:'N<sub>NC</sub>'};
 FAMX.forEach(function(x){HSYM[x.k]='N<sub>'+x.f.tag+'</sub>';});
 /* closed formulas for Table 1 headers: a = approximation shown under the label, x = exact forms for the tooltip.
    Odd/even (and mod 3, mod 4, mod 8) cases are exact without rounding; checked for n = 1..300. */
 function fml(k,dom){var O='{odd}: ',E='{even}: ',d=DOM[dom].dim;
+  if(k==='abz')return {a:'Z_F',x:[t('effEstimateTip'),efficiencyRefText(efficiencyReference(dom,st.n))]};
   if(dom==='interval'){
     if(k==='gauss')return {a:'(n+2)/2',x:['N_G = Z = L = ⌈(n+1)/2⌉',O+'N_G = (n+1)/2',E+'N_G = (n+2)/2']};
     if(k==='lob')return {a:'(n+4)/2',x:['N_GL = ⌈(n+3)/2⌉',O+'N_GL = (n+3)/2',E+'N_GL = (n+4)/2']};
@@ -1866,32 +1890,27 @@ function fml(k,dom){var O='{odd}: ',E='{even}: ',d=DOM[dom].dim;
   if(d===2){
     if(k==='low'){if(dom==='square'||dom==='triangle')return {a:'(n²+6n+8)/8',x:['n ≡ 1 (mod 4): L = (n²+6n+1)/8','n ≡ 3 (mod 4): L = (n²+6n+5)/8',E+'L = (n²+6n+8)/8']};
       return {a:'(n²+6n+8)/8',x:[O+'L = (n²+4n+3)/8',E+'L = (n²+6n+8)/8']};}
-    if(k==='abz'&&dom==='square')return {a:'(n²+3n+6)/6',x:['Z = min(⌈(n²+3n+2)/6⌉, ⌈(n²+2n+1)/6⌉)','n ≡ 1, 3 (mod 6): Z = (n²+2n+3)/6','n ≡ 5 (mod 6): Z = (n²+2n+1)/6','n ≡ 0 (mod 6): Z = (n²+3n+6)/6','n ≡ 2, 4 (mod 6): Z = (n²+3n+2)/6']};
-    if(k==='abz')return {a:'(n²+3n+6)/6',x:['Z = ⌈(n²+3n+2)/6⌉','n ≡ 0 (mod 3): Z = (n²+3n+6)/6','n ≢ 0 (mod 3): Z = (n²+3n+2)/6']};
     if(k==='gauss')return {a:'(n²+4n+4)/4',x:['N_G = ⌈(n+1)/2⌉²',O+'N_G = (n²+2n+1)/4',E+'N_G = (n²+4n+4)/4']};
     return null;}
-  if(k==='abz'&&dom==='disk')return {a:'⌈(n+1)(n+2)/6⌉',x:['Z = ⌈(n+1)(n+2)/6⌉: the (n+1)(n+2)/2 moments, three unknowns (weight and two coordinates) per node']};
   if(k==='low'&&dom==='disk')return {a:'(m+1)(m+2)/2',x:['m = ⌊n/2⌋: N ≥ dim P_m, the polynomials of degree at most m are linearly independent on the nodes']};
   if(k==='gauss'&&dom==='disk')return {a:'(n+1)·⌈(n+2)/4⌉',x:['Gauss–Legendre in t = r² with ⌈(n+2)/4⌉ nodes, n+1 equally spaced angles']};
-  if((k==='low'||k==='abz')&&dom==='sphere')return {a:'(⌊n/2⌋+1)²',x:['N ≥ (⌊n/2⌋+1)²: the spherical harmonics of degree at most ⌊n/2⌋ are linearly independent on the nodes']};
-  if((k==='low'||k==='abz')&&dom==='ball')return {a:k==='abz'?'⌈(n+1)(n+2)(n+3)/24⌉':'(⌊n/2⌋+1)(⌊n/2⌋+2)(⌊n/2⌋+3)/6',x:[k==='abz'?'Z = ⌈dim P_n / 4⌉: the fully symmetric rules have 1/48 of the unknowns per node, a quarter is a realistic expectation':'N ≥ dim P_⌊n/2⌋: the polynomials of degree at most ⌊n/2⌋ are linearly independent on the nodes']};
+  if(k==='low'&&dom==='sphere')return {a:'(⌊n/2⌋+1)²',x:['N ≥ (⌊n/2⌋+1)²: the spherical harmonics of degree at most ⌊n/2⌋ are linearly independent on the nodes']};
+  if(k==='low'&&dom==='ball')return {a:'(⌊n/2⌋+1)(⌊n/2⌋+2)(⌊n/2⌋+3)/6',x:['N ≥ dim P_⌊n/2⌋: the polynomials of degree at most ⌊n/2⌋ are linearly independent on the nodes']};
   if(k==='gauss'&&dom==='ball')return {a:'2·⌈(n+1)/2⌉³',x:['Gauss–Legendre in z, Gauss–Jacobi in the radius (weight r²), m = ⌈(n+1)/2⌉ nodes each and 2m equally spaced longitudes']};
   if(k==='gauss'&&dom==='sphere')return {a:'2·⌈(n+1)/2⌉²',x:['Gauss–Legendre in z with m = ⌈(n+1)/2⌉ nodes, 2m equally spaced longitudes']};
   if(k==='low'&&(dom==='pyramid'||dom==='prism'))return {a:'(m+1)(m+2)(m+3)/6',x:['m = ⌊n/2⌋']};
   if(k==='low'&&dom==='tetra')return {a:'(n³+12n²+44n+48)/48',x:['n ≡ 1 (mod 4): L = (n³+12n²+29n+6)/48','n ≡ 3 (mod 4): L = (n³+12n²+29n+18)/48','n = 5: L = 13 (exact proof)',E+'L = (n³+12n²+44n+48)/48']};
   if(k==='low')return {a:'(n³+12n²+44n+48)/48',x:['n ≡ 1 (mod 4): L = (n³+12n²+41n−6)/48','n ≡ 3 (mod 4): L = (n³+12n²+41n+30)/48',E+'L = (n³+12n²+44n+48)/48']};
-  if(k==='abz'&&dom==='cube')return {a:'(n³+6n²+11n+24)/24',x:['Z = min(⌈(n³+6n²+11n+6)/24⌉, ⌈(2n³+9n²+10n+3)/48⌉)','n ≡ 1, 3 (mod 8): Z = (2n³+9n²+10n+27)/48','n ≡ 5, 7 (mod 8): Z = (2n³+9n²+10n+3)/48','n ≡ 0 (mod 8): Z = (n³+6n²+11n+24)/24','n ≡ 2 (mod 8): Z = (n³+6n²+11n+18)/24','n ≡ 4 (mod 8): Z = (n³+6n²+11n+12)/24','n ≡ 6 (mod 8): Z = (n³+6n²+11n+6)/24']};
-  if(k==='abz')return {a:'(n³+6n²+11n+24)/24',x:['Z = ⌈(n³+6n²+11n+6)/24⌉',O+'Z = (n³+6n²+11n+6)/24','n ≡ 0 (mod 8): Z = (n³+6n²+11n+24)/24','n ≡ 2 (mod 8): Z = (n³+6n²+11n+18)/24','n ≡ 4 (mod 8): Z = (n³+6n²+11n+12)/24','n ≡ 6 (mod 8): Z = (n³+6n²+11n+6)/24']};
   if(k==='gauss')return {a:'(n³+6n²+12n+8)/8',x:['N_G = ⌈(n+1)/2⌉³',O+'N_G = (n³+3n²+3n+1)/8',E+'N_G = (n³+6n²+12n+8)/8']};
   return null;}
 /* Header symbols link to the documentation. Columns with formulas also have an info button. */
 function hdr(h,href){var key=h[1]||'n',f=h[1]?fml(h[1],st.dom):null;
   var sym='<span class="hs">'+HSYM[key]+'</span>';
   if(href)sym='<a href="'+href+'">'+sym+'</a>';
-  var txt=(h[0]==='Δ'?'N − Z':(isF(h[1])?famShort(h[1]):t(h[0])));
+  var txt=(h[0]==='Δ'?'N − Z_F':(isF(h[1])?famShort(h[1]):t(h[0])));
   if(!f)return '<span class="hw-symbol">'+sym+'</span><small class="hl">'+txt+'</small>';
   var compact=['low','abz','gauss'].includes(key);
-  var tip=(compact?['≈ '+f.a].concat(f.x):f.x).join('&#10;').replace(/\{odd\}/g,t('nOdd')).replace(/\{even\}/g,t('nEven'));
+  var tip=(key==='abz'?f.x:compact?['≈ '+f.a].concat(f.x):f.x).map(function(x){return escA(x.replace(/\{odd\}/g,t('nOdd')).replace(/\{even\}/g,t('nEven')));}).join('&#10;');
   return '<span class="hw" data-tip="'+tip+'"><span class="hw-symbol">'+sym+'<span class="hi" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+t('fmlBtn')+'">ⓘ</span></span><small class="hl">'+txt+'</small>'+(compact?'':'<small class="hf">≈ '+f.a+'</small>')+'</span>';}
 /* formula popup: opens on hover over the explanatory header lines like a tooltip,
    and stays open (pinned) after a click on the info symbol beside the column symbol */
@@ -1922,10 +1941,6 @@ document.addEventListener('mouseover',function(e){var hw=e.target.closest&&e.tar
 document.addEventListener('mouseout',function(e){var hw=e.target.closest&&e.target.closest(HPSEL);if(!hw||hpopPin||hpopFor!==hw)return;var to=e.relatedTarget;if(to&&to.closest&&(to.closest(HPSEL)===hw||to.closest('#hpop')))return;hpopClose();});
 document.addEventListener('click',function(e){var oq=e.target.closest&&e.target.closest('td .oq, .sbtn .oq, .whist .oq');if(oq&&oq.classList.contains('symx')){hpopClose();return;}if(oq){e.stopPropagation();e.preventDefault();hpopToggle(oq);return;}var hi=e.target.closest&&e.target.closest('th .hi');if(hi){e.stopPropagation();e.preventDefault();hpopToggle(hi.closest('.hw'));return;}if(hpopPin&&!(e.target.closest&&e.target.closest('#hpop')))hpopClose();},true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')hpopClose();var oq=e.target.closest&&e.target.closest('td .oq, .sbtn .oq, .whist .oq');if(oq&&!oq.classList.contains('symx')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hpopToggle(oq);return;}var hi=e.target.closest&&e.target.closest('th .hi');if(hi&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hpopToggle(hi.closest('.hw'));}});
-/* column Z: a superscript "asym" in front of Z where no rule that is symmetric under the rotation group of the domain can have exactly Z nodes: the nodes form orbits plus at most the centre,
-   so the number of nodes is 0 or 1 modulo 3 (triangle: C3, S3) or modulo 4 (square: C4, D4); same popup as the other symbols */
-function asymMark(dom,z){var k=null;if(z==null)return '';if(dom==='triangle'&&z%3===2)k='asymTri';else if(dom==='square'&&z%4>=2)k='asymSq';
-  return k?'<sup class="oq asym" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('asymBtn'))+'" data-tip="'+escA(t(k))+'">asym</sup>':'';}
 /* Table 1, columns N_PO, N_PI and N_Lit: the symmetry group of the rule as a superscript behind the number (s = [name, order], computed by tools/build_atlas.py); same popup as the other symbols */
 /* s = [stored key, order, Schoenflies symbol]; the label is the description for the domain, the order and the symbol */
 function symLabel(dom,s){var d=t('sym_'+dom+'_'+s[0]);if(!d)d=s[2];return t('grpLabel').replace('{d}',d).replace('{o}',s[1]==null?'?':s[1]).replace('{g}',s[2]);}
@@ -1972,13 +1987,13 @@ function famCell(k,dom,n,low){
 function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.dom==='interval',FK=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return x.k;}),FH=FK.map(function(k){return [k,k];});
   var po=d.cols.filter(function(c){return c.k==='out';})[0],lit=d.cols.filter(function(c){return c.k==='lit';})[0];
   var heads=[['colN',null]];
-  if(iv){heads=[['colN',null]].concat([['srcGaussL','gauss'],['srcLobB','lob'],['srcCcB','cc'],['srcNcB','nc']].filter(function(h){return hasStored(h[1],'interval');})).concat([['colLit','lit']],FH);}
+  if(iv){heads=[['colN',null],['colAbz','abz']].concat([['srcGaussL','gauss'],['srcLobB','lob'],['srcCcB','cc'],['srcNcB','nc']].filter(function(h){return hasStored(h[1],'interval');})).concat([['colLit','lit']],FH);}
   if(!iv){heads.push(['colLow','low']);heads.push(['colAbz','abz']);if(po)heads.push(['colOut','out']);}
   var showPI=!iv&&sourceAvailable('found',st.dom);
   if(showPI)heads.push(['colFound','found']);
   if(!iv){if(showPI)heads.push(['Δ','delta']);if(lit)heads.push(['colLit','lit']);heads=heads.concat(FH);if(hasStored('gauss',st.dom))heads.push(['colGauss','gauss']);}
   var A={found:'e-found',abz:'e-abz',low:'e-low',gauss:'e-gauss',lit:'e-lit',out:'e-out',delta:'e-delta'};
-  $('#tbl thead').innerHTML='<tr>'+heads.map(function(h){var txt=hdr(h,h[1]&&(!iv||isF(h[1]))?'#'+(isF(h[1])?'fam-'+h[1].slice(2):A[h[1]]):null);return '<th'+(h[1]&&(['out','found','lit','gauss','lob','cc','nc'].indexOf(h[1])>=0||isF(h[1]))?' class="'+(st.src===h[1]?'selcol ':'')+'pick" data-src="'+h[1]+'"':'')+'>'+txt+'</th>';}).join('')+'</tr>';
+  $('#tbl thead').innerHTML='<tr>'+heads.map(function(h){var txt=hdr(h,h[1]&&(!iv||isF(h[1])||h[1]==='abz')?'#'+(isF(h[1])?'fam-'+h[1].slice(2):A[h[1]]):null);return '<th'+(h[1]&&(['out','found','lit','gauss','lob','cc','nc'].indexOf(h[1])>=0||isF(h[1]))?' class="'+(st.src===h[1]?'selcol ':'')+'pick" data-src="'+h[1]+'"':'')+'>'+txt+'</th>';}).join('')+'</tr>';
   document.querySelectorAll('#tbl th.pick').forEach(function(th){th.onclick=function(e){if(e.target.closest&&e.target.closest('a'))return;navigate(function(){selectViewSource(th.getAttribute('data-src'));viewer();table();drawEx();exChart();});};});
   var cp=document.createElement('span');cp.className='cap';cp.textContent=t('tabW')+' 1: '+t('tab1')+' – '+d.lab[LANG];$('#tcap1').replaceChildren(cp);  var tb=$('#tbl tbody');tb.innerHTML='';$('#tbl').style.width=iv?'auto':'';$('#tbl').style.minWidth=iv?'260px':'';
   var intervalKeys=iv?heads.slice(1).map(function(h){return h[1];}):[];
@@ -1988,18 +2003,19 @@ function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.
   for(var n of rows){
     var i=n-1,tr=document.createElement('tr');
     tr.className='sel-row';tr.setAttribute('aria-selected',n===st.n);
-    var piOwn=f[i]!=null&&!iv&&DATA[st.dom][n].rdeg===n,dl=f[i]==null?null:f[i]-d.abz[i];var dtxt=dl==null?'–':(dl>0?'+'+dl:(dl===0?'0':String(dl).replace('-','−')));
+    var piOwn=f[i]!=null&&!iv&&DATA[st.dom][n].rdeg===n,ref=efficiencyReference(st.dom,n),dl=f[i]==null||iv||ref.count==null?null:f[i]-ref.count;var dtxt=dl==null?'–':(dl>0?'+'+dl:(dl===0?'0':String(dl).replace('-','−')));
     var cells='<td>'+n+'</td>';
     /* trophy: the fewest nodes of the row among N_Lit, N_PI and N_PO; on a tie the first of these wins */
     var tt0=trophyOf(i),tw=tt0.tw,tv=tt0.tv;
     /* smiley: in front of the trophy when the rule with the fewest nodes has at most the counting value Z nodes */
     var TR=function(k){return trHtml(k,i,tt0);};
-    if(!iv){cells+='<td class="dim">'+fmt(d.low[i])+'</td><td class="dim">'+asymMark(st.dom,d.abz[i])+fmt(d.abz[i])+'</td>';if(po){var pr=poOwn(st.dom,n);cells+='<td class="dim">'+(po.arr[i]==null?'–':(!pr?'':TR('out')+isoMark(st.dom,n,'PO')+rlink(po.arr[i],pr.url)+symSup(poSym(st.dom,n))+starCell(po.arr[i],d.low[i],n)))+'</td>';}}
+    if(!iv){cells+='<td class="dim">'+fmt(d.low[i])+'</td><td class="dim">'+efficiencyRefCell(st.dom,n)+'</td>';if(po){var pr=poOwn(st.dom,n);cells+='<td class="dim">'+(po.arr[i]==null?'–':(!pr?'':TR('out')+isoMark(st.dom,n,'PO')+rlink(po.arr[i],pr.url)+symSup(poSym(st.dom,n))+starCell(po.arr[i],d.low[i],n)))+'</td>';}}
     if(iv){
       intervalKeys.forEach(function(k){
         var sv=counts[k]&&counts[k][i];
         var label;
-        if(k==='lit'){var lr=exactView('lit','interval',n);label=lr?rlink(lr.n,lr.url)+symSup(lr.sym):'–';}
+        if(k==='abz')label=efficiencyRefCell('interval',n);
+        else if(k==='lit'){var lr=exactView('lit','interval',n);label=lr?rlink(lr.n,lr.url)+symSup(lr.sym):'–';}
         else if(isF(k)){
           var exact=exactView(k,'interval',n);
           label=exact?rlink(exact.n,exact.url)+starCell(exact.n,d.low[i],n):famCell(k,'interval',n,d.low[i]);
@@ -2065,18 +2081,24 @@ ATLAS.families.forEach(function(f,i){
   var series=f.id==='newton_cotes'?'nc':f.role==='pi'?'found':f.role==='po'?'out':f.role==='own'?'f:'+f.id:null;
   if(series){SERCOL[series]=color;SERSYM[series]=style[2];SERSTY[series]=[2,style[3]];}
 });
-function efficiencyKeys(){if(st.dom==='interval')return allKeys(st.dom);return Object.keys(EFF_FAMILIES).filter(function(k){
-  return (EFF_FAMILIES[k].rules[st.dom]||[]).length;
-}).sort(function(a,b){return efficiencyMean(b)-efficiencyMean(a);});}
+function efficiencyKeys(){if(st.dom==='interval')return allKeys(st.dom);var keys=Object.keys(EFF_FAMILIES).filter(function(k){
+  var f=EFF_FAMILIES[k];return (f.rules[st.dom]||[]).length&&(f.role!=='literature'||namedFamilyMatch(f,st.dom));
+});
+  if(DOM[st.dom].cols.some(function(c){return c.k==='lit'&&c.own&&c.own.some(v=>v!=null);}))keys.push('lit');
+  return keys.sort(function(a,b){return efficiencyMean(b)-efficiencyMean(a);});}
 function efficiencyMean(k){var sum=0,count=0;
   efficiencyCounts(k).forEach(function(n,i){
-    if(i>=MX())return;
-    var ref=isEfficiencySimplex()?efficiencyEstimate(st.dom,i+1):DOM[st.dom].abz[i];
-    sum+=ref/n;count++;
+    if(i>=MX()||n==null||!(n>0))return;
+    var ref=efficiencyReference(st.dom,i+1);if(ref.value==null)return;sum+=ref.value/n;count++;
   });
   return count?sum/count:0;
 }
-function efficiencyCounts(k){if(st.dom==='interval')return isF(k)?famExactSeries(k,st.dom):seriesOf(st.dom,k);
+function efficiencyCounts(k){if(st.dom==='interval'){
+  if(isF(k))return famExactSeries(k,st.dom);
+  if(k==='lit'){var lit=DOM.interval.cols.find(c=>c.k==='lit');return lit?.own||[];}
+  return seriesOf(st.dom,k).map((v,i)=>formulaDeg(k,i+1)===i+1?v:null);
+}
+  if(k==='lit')return ownSeriesOf(st.dom,k);
   var counts=new Array(MX()).fill(null);
   EFF_FAMILIES[k].rules[st.dom].forEach(function(r){
     // Only the degree of the rule itself; no values carried over from higher degrees.
@@ -2108,37 +2130,17 @@ function placeBoxTip(box,tip,sx,sy){if(!box||!tip||tip.style.display==='none')re
   ly=Math.max(8,Math.min(bh-th-8,ly));
   tip.style.left=Math.round(lx)+'px';tip.style.top=Math.round(ly)+'px';}
 function fmtErr(v){if(!isFinite(v))return '–';if(v===0)return '0';var av=Math.abs(v);if(av<1e-16)return '&lt; 10<sup>−16</sup>';if(av>=0.01&&av<100)return dec(v,3).replace('-','−');var e=Math.floor(Math.log10(av));return dec(v/Math.pow(10,e),2).replace('-','−')+'·10<sup>'+String(e).replace('-','−')+'</sup>';}
-function isEfficiencySimplex(){return st.dom==='triangle'||st.dom==='tetra';}
-/* Worku, Hicken & Zingg, equations (7)–(12). These symmetry-based estimates differ from Z and L. */
-function efficiencyEstimate(dom,q){
-  if(dom==='triangle'){
-    var alpha=[3,-4,-1,0,-1,-4][q%6],eq=((q+3)*(q+3)+alpha)/12;
-    var s111=q<6?0:Math.floor((((q-3)*(q-3)+alpha)/12+2)/3);
-    var s21=Math.floor((eq-3*s111)/2),s1=eq-2*s21-3*s111;
-    return s1+3*s21+6*s111;
-  }
-  function moments(q){var a=q+4;return Math.round((a*a*a+3*a*a-9*a*(a%2))/144);}
-  var m2=q<4?0:Math.floor(q/2-1),m3=q<6?0:Math.floor(Math.pow(q/2-2,2));
-  var m4=q<12?0:moments(q-12),me=moments(q);
-  var s1111=Math.ceil(m4/4),s211=Math.ceil((m4+m3-4*s1111)/3);
-  var s22=Math.ceil((m4+m3+m2-3*s211-4*s1111)/2);
-  var remaining=me-2*s22-3*s211-4*s1111;
-  return remaining%2+4*Math.floor(remaining/2)+6*s22+12*s211+24*s1111;
-}
 function chart(){
   if(workspace!=='stats')return;
   renderNodeChart(false);
-  var ref=REFS.find(function(r){return r.u==='https://doi.org/10.1016/j.cam.2025.116782';});
-  var source=ref?cite(ref.n):'';
-  var interval=st.dom==='interval';
-  $('#effNote').innerHTML=t(interval?'effNoteInterval':(isEfficiencySimplex()?'effNote':'effNoteOther')).replace('{ref}',source);
-  $('#eff-range').hidden=interval;
+  $('#effNote').innerHTML=t('effNote')+' <a href="#e-abz">'+escA(t('effEstimateLabel'))+'</a>';
+  $('#eff-range').hidden=false;
   renderNodeChart(true);
 }
 function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF':'#fbB'),tip=$(eff?'#ctipF':'#ctipB');svg.innerHTML='';if(tip)tip.style.display='none';svg.setAttribute('aria-label',t(eff?'figF':'chartLbl'));var W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute('viewBox','0 0 '+W+' '+H);var m={l:48,r:64,t:33,b:20},pw=W-m.l-m.r,ph=H-m.t-m.b,d=DOM[st.dom],rel=!eff&&st.mode==='rel',data=[];
   var limit=EXMX();
-  var estimates=eff&&isEfficiencySimplex()?seq(function(q){return efficiencyEstimate(st.dom,q);}):d.abz;
-  function value(x,i){return x==null?null:eff?100*estimates[i]/x:rel?x/d.abz[i]:x;}
+  var estimates=Array.from({length:limit},function(_,i){return efficiencyReference(st.dom,i+1);});
+  function value(x,i){return x==null||((eff||rel)&&estimates[i]?.value==null)?null:eff?100*estimates[i].value/x:rel?x/estimates[i].count:x;}
   function label(x,precision){return eff?dec(x,precision)+'%':rel?dec(x,precision):fmt(x);}
   (eff?efficiencyKeys():allKeys(st.dom)).forEach(function(k){
     if(st.hide[k])return;
@@ -2149,7 +2151,7 @@ function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF'
   var mx=0,mn=rel?1e9:0,others=data.filter(function(o){return o.k!=='gauss';}),scaleOn=eff?data:others.length?others:data;
   scaleOn.forEach(function(o){o.v.forEach(function(x){if(x!=null){mx=Math.max(mx,x);if(rel)mn=Math.min(mn,x);}});});
   var step=1;
-  if(eff){mn=50;step=10;mx=Math.max(100,Math.ceil(mx/step)*step);}
+  if(eff){mn=0;step=Math.max(10,10*Math.ceil(mx/100));mx=Math.max(100,Math.ceil(mx/step)*step);}
   else if(rel){mn=Math.floor(mn*10)/10;mx=Math.ceil(mx*10)/10;if(mx-mn<.2)mx=mn+.2;step=(mx-mn)/5;}
   else{outer:for(var e=0;e<5;e++){for(var q=0;q<3;q++){step=[1,2,5][q]*Math.pow(10,e);if(mx/step<=6)break outer;}}mx=CEIL(mx/step)*step||1;}
   var X=function(n){return m.l+(n-1)/Math.max(1,limit-1)*pw;},Y=function(v){return m.t+ph-(v-mn)/(mx-mn)*ph;};
@@ -2179,7 +2181,7 @@ function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF'
     var nn=Math.max(1,Math.min(limit,Math.round(1+(vx-m.l)/pw*(limit-1))));
     var xnn=X(nn);hv.setAttribute('x1',xnn);hv.setAttribute('x2',xnn);hv.style.display='';
     var rows='<div class="cth">'+t('degree')+' = '+nn+'</div>';
-    if(eff)rows+='<div class="ctr">'+t('effReference').replace('{n}',fmt(estimates[nn-1]))+'</div>';
+    if(eff)rows+='<div class="ctr">'+escA(efficiencyRefText(estimates[nn-1]))+'</div>';
     (eff?data.slice().sort(function(a,b){return (a.counts[nn-1]||Infinity)-(b.counts[nn-1]||Infinity);}):data).forEach(function(o){var v=o.v[nn-1];if(v==null)return;
       var detail=label(v,eff?1:3);
       if(eff)detail=t('effHover').replace('{eff}',detail).replace('{n}',fmt(o.counts[nn-1]));
@@ -4113,7 +4115,7 @@ function trophyOf(i){var d=DOM[st.dom],f=seriesOf(st.dom,'found'),po=d.cols.filt
   [['lit',lit?lit.arr[i]:null],['found',f[i]],['out',po?po.arr[i]:null]].forEach(function(c){if(c[1]!=null&&(tv==null||c[1]<tv)){tv=c[1];tw=c[0];}});return {tw:tw,tv:tv};}
 /* smiley in front of the trophy when the rule with the fewest nodes has at most the counting value Z nodes */
 function trHtml(k,i,tt){var d=DOM[st.dom];if(st.dom==='interval'||tt.tw!==k)return '';
-  var sm=(tt.tv!=null&&d.abz[i]!=null&&tt.tv<=d.abz[i])?'<span class="oq smile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('smileBtn'))+'" data-tip="'+escA(t('smileTip'))+'">🙂</span>':'';
+  var ref=efficiencyReference(st.dom,i+1),sm=(tt.tv!=null&&ref.count!=null&&tt.tv<=ref.count)?'<span class="oq smile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('smileBtn'))+'" data-tip="'+escA(t('smileTip'))+'">🙂</span>':'';
   return sm+'<span class="oq trophy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('trophyBtn'))+'" data-tip="'+escA(t('trophy'))+'">🏆</span>';}
 /* the node count of a source button with the symbols of Table 1: in front of the number the smiley, trophy and isolated-solution marker, behind it the symmetry key, the stars and flags */
 /* symmetry [key, order, symbol] of the rule that a source button shows for the selected degree (null if unknown) */
@@ -4149,10 +4151,10 @@ function srcCnt(k){var d=DOM[st.dom],i=st.n-1,n=st.n,v=null,c,pre='',post='',tt=
   return pre+fmt(v)+sx+(post?'<span class="mk">'+post+'</span>':'');}
 /* all numbers of the row of Table 1 for the selected degree, shown beside Figure A (first fact: nodes of the rule shown) */
 function rowFacts(r){var d=DOM[st.dom],i=st.n-1,items=[],nd=[r?fmt(r.n):(st.src==='lit'&&litOwnCount(st.dom,st.n)!=null?fmt(litOwnCount(st.dom,st.n)):'–'),t('nodes')];
-  if(st.dom!=='interval'){var pe=exactView('found',st.dom,st.n),dl=pe==null||d.abz[i]==null?null:pe.n-d.abz[i];
-    items.push([d.low[i]==null?'–':fmt(d.low[i]),t('colLow')]);items.push([d.abz[i]==null?'–':fmt(d.abz[i]),t('colAbz')]);items.push(nd);
+  if(st.dom!=='interval'){var pe=exactView('found',st.dom,st.n),ref=efficiencyReference(st.dom,st.n),dl=pe==null||ref.count==null?null:pe.n-ref.count;
+    items.push([d.low[i]==null?'–':fmt(d.low[i]),t('colLow')]);items.push([ref.count==null?'–':fmt(ref.count),t('colAbz')]);items.push(nd);
     items.push([dl==null?'–':(dl>0?'+'+dl:(dl===0?'0':String(dl).replace('-','−'))),'Δ']);}
-  else items.push(nd);
+  else{var ir=efficiencyReference(st.dom,st.n);items.push([ir.count==null?'–':fmt(ir.count),t('colAbz')]);items.push(nd);}
   return items.map(function(x){return '<div class="fact"><b style="font-size:17px">'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');}
 /* weight histogram on a fixed logarithmic axis from 1e-6 to 1 (4 bins per decade); lighter or heavier weights fall into the outer bins, negative weights get their own bar at the left.
    The bars have the colour the nodes of that weight have in Figure A; the dashed line is the mean weight. */

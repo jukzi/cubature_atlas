@@ -184,6 +184,8 @@ const seriesOf=(d,k)=>STORED[k]?Array.from({length:901},(_,i)=>
   STORED[k].interval.includes(formulaDeg(k,i+1))?(formulaDeg(k,i+1)+(k==='lob'?3:1))/2:null):[];
 const LANG='en',t=String,escA=String,fmt=String,dec=String,rlink=String;
 const hpopClose=()=>{},hdr=()=>'',starCell=()=>'',cite=()=>'',trophyOf=()=>({});
+const efficiencyReference=(_dom,n)=>({value:(n+1)/2,count:Math.ceil((n+1)/2),kind:'mclaren'});
+const efficiencyRefCell=(dom,n)=>String(efficiencyReference(dom,n).count);
 const rows=[], node=()=>({dataset:{},style:{},setAttribute(){},replaceChildren(){},
   appendChild(row){rows.push(row)},clientWidth:800,clientHeight:400});
 const document={createElement:node,querySelectorAll:()=>[]}, $=node;

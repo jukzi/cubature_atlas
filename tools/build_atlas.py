@@ -9,7 +9,7 @@ Usage:
     python tools/build_atlas.py --sync-hashes        # after updating German texts: mark them as current
     python tools/build_atlas.py --sync-hashes ru     # the same for another language (de, ru or zh)
 
-Needs only Python 3.9+ and numpy.
+Verification needs Python 3.9+ and numpy. Site generation also uses scipy for reference estimates.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -1184,6 +1184,21 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
     maxn = max_degree(fams, lc)
+    # Calculate mathematical references once per domain/degree at build time,
+    # cached across languages by the reference module, never from browser nodes.
+    from efficiency_reference import build_tables
+    ref_degrees = {dom: MIN_MAXN for dom in DOMAINS}
+    ref_degrees["interval"] = 200
+    for family in fams:
+        for rule in family["rules"]:
+            dom = rule["domain"]
+            ref_degrees[dom] = max(ref_degrees[dom], rule["degree"])
+    for dom, columns in lc.items():
+        for column in columns:
+            available = [i for i, count in enumerate(column.get("arr") or [], 1) if count is not None]
+            if available:
+                ref_degrees[dom] = max(ref_degrees[dom], max(available))
+    efficiency_references = build_tables(ref_degrees)
     # symmetry keys of the literature counts -> [key, order, Schoenflies symbol] for the page
     for dom, cols in lc.items():
         for c in cols:
@@ -1233,6 +1248,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
     res = {
         "lang": lang,
         "maxn": maxn,
+        "efficiencyReferences": efficiency_references,
         "i18n": texts,
         "doc": docs,
         "docStale": stale_doc,
