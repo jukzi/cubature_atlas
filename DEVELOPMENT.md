@@ -386,7 +386,7 @@ python tools/precompute_reference_integrals.py --out reference-table.js --update
 ```
 
 The optional generator needs NumPy with extended-precision `longdouble` (for
-example Linux x86-64) and mpmath. It uses 60-digit analytic formulas where
+example Linux x86-64) and python-flint (Arb/Acb). It uses 60-digit analytic formulas where
 available, cross-checks them by product quadrature, and otherwise increases
 extended-precision Gaussian product orders until the values converge. For the
 sphere it uses surface measure (4π), and for the ball the radial volume measure

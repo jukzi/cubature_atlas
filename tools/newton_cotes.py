@@ -1,4 +1,4 @@
-"""Regenerate the interval rules with python tools/newton_cotes.py (requires mpmath)."""
+"""Regenerate the interval rules with python tools/newton_cotes.py (exact rational weights, high-precision Arb serialization)."""
 
 from decimal import Decimal, localcontext
 from fractions import Fraction
@@ -30,14 +30,15 @@ SAMPLE_INTERVALS = (250, 382, 500, 750, 766, 768)
 
 
 def records(intervals=None):
-    from mpmath import mp
+    from flint import arb, fmpq, ctx
     for m in ([1, *range(2, 201, 2), *SAMPLE_INTERVALS] if intervals is None else intervals):
         n = m + 1
         degree = 1 if n == 2 else n
         # Alternating weights grow roughly as 2**m. Keep guard digits after cancellation.
         digits = max(110, m // 3 + 40)
-        with mp.workdps(digits):
-            half = [mp.nstr(mp.mpf(w.numerator) / w.denominator, digits) for w in weights(m)]
+        with ctx.workdps(digits + 20):
+            half = [arb(fmpq(w.numerator, w.denominator)).str(digits, radius=False, more=True)
+                    for w in weights(m)]
         quality = "NI" if any(w.startswith("-") for w in half) else "PI"
         with localcontext() as ctx:
             ctx.prec = digits + 10

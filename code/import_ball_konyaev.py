@@ -16,7 +16,8 @@ import math
 import sys
 from pathlib import Path
 
-import mpmath
+from flint import arb, arb_mat, ctx
+from arb_helpers import sqrt, sin, cos, atan
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,37 +27,39 @@ from atlas_symmetry import rule_symmetry_key
 from build_atlas import margin, moment_residual
 from rule_io import dumps_rule
 
-mpmath.mp.dps = 60
+ctx.dps = 60
 VOLUME = 4.0 * math.pi / 3.0
 
 
 def build():
-    mp = mpmath
-    th = mp.atan(2)
-    V = [(mp.mpf(0), mp.mpf(0), mp.mpf(1)), (mp.mpf(0), mp.mpf(0), mp.mpf(-1))]
+    th = atan(2)
+    V = [(arb(0), arb(0), arb(1)), (arb(0), arb(0), arb(-1))]
     for k in range(5):
-        V.append((mp.sin(th) * mp.cos(2 * mp.pi * k / 5), mp.sin(th) * mp.sin(2 * mp.pi * k / 5), mp.cos(th)))
-        V.append((mp.sin(th) * mp.cos(mp.pi * (2 * k + 1) / 5), mp.sin(th) * mp.sin(mp.pi * (2 * k + 1) / 5), -mp.cos(th)))
-    edge = min(mp.sqrt(sum((a - b) ** 2 for a, b in zip(p, q))) for p, q in itertools.combinations(V, 2))
-    adj = lambda i, j: abs(mp.sqrt(sum((a - b) ** 2 for a, b in zip(V[i], V[j]))) - edge) < mp.mpf(10) ** -40
+        V.append((sin(th) * cos(2 * arb.pi() * k / 5), sin(th) * sin(2 * arb.pi() * k / 5), cos(th)))
+        V.append((sin(th) * cos(arb.pi() * (2 * k + 1) / 5), sin(th) * sin(arb.pi() * (2 * k + 1) / 5), -cos(th)))
+    def distance(p, q):
+        delta=[a-b for a,b in zip(p,q)]
+        return sqrt(sum(v*v for v in delta))
+    edge = min((distance(p,q) for p,q in itertools.combinations(V,2)),key=float)
+    adj = lambda i,j: abs(distance(V[i],V[j])-edge)<arb(10)**-40
     C = []
     for f in itertools.combinations(range(12), 3):
         if adj(f[0], f[1]) and adj(f[1], f[2]) and adj(f[0], f[2]):
             c = [sum(V[i][k] for i in f) for k in range(3)]
-            n = mp.sqrt(sum(x * x for x in c))
+            n = sqrt(sum(x * x for x in c))
             C.append([x / n for x in c])
-    s31 = mp.sqrt(31)
-    rho = [mp.sqrt(81 - 6 * s31) / 11, mp.sqrt(81 + 6 * s31) / 11]
+    s31 = sqrt(31)
+    rho = [sqrt(81 - 6 * s31) / 11, sqrt(81 + 6 * s31) / 11]
     a = [(491691 + 54101 * s31) / 21092400, (491691 - 54101 * s31) / 21092400]
-    a0 = mp.mpf(2096) / 42525
+    a0 = arb(2096) / 42525
     c = (1 - a0 - 12 * (a[0] + a[1])) / 20
-    assert abs(c - mp.mpf(1331) / 68040) < mp.mpf(10) ** -50
+    assert abs(c - arb(1331) / 68040) < arb(10) ** -50
     X, W = [[0.0, 0.0, 0.0]], [a0]
     for r, w in zip(rho, a):
         for p in V:
             X.append([r * x for x in p])
             W.append(w)
-    rc = 3 / mp.sqrt(11)
+    rc = 3 / sqrt(11)
     for p in C:
         X.append([rc * x for x in p])
         W.append(c)

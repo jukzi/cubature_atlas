@@ -38,10 +38,11 @@ for (q,quality),(n,data,s,method) in candidates.items():
  p=out/(id+'.json');p.write_text(raw+'\n')
  rows.append(dict(file=str(p),degree=q,points=n,**s))
 # Exact Table 4.4 in S4: origin weight zero. Evaluate with high precision.
-import mpmath as mp
-mp.mp.dps=70
-a,b,c=mp.sqrt(mp.mpf(1)/8),mp.sqrt(mp.mpf(3)/8),mp.sqrt(mp.mpf(1)/2)
-w1,w2=mp.pi**2/18,mp.pi**2/54
+from flint import arb, ctx
+from arb_helpers import sqrt, sin, cos, atan
+ctx.dps=70
+a,b,c=sqrt(arb(1)/8),sqrt(arb(3)/8),sqrt(arb(1)/2)
+w1,w2=arb.pi()**2/18,arb.pi()**2/54
 r1=[(0,0,0,-c),(0,0,c,0)]+[(s*b,0,-a,0) for s in (-1,1)]+[(0,s*b,0,a) for s in (-1,1)]
 r2=[(s*b,t*b,a,-a) for s in (-1,1) for t in (-1,1)]+[(0,s*b,-c,-a) for s in (-1,1)]+[(s*b,0,a,c) for s in (-1,1)]+[(0,0,-c,c)]
 data=[[float(v) for v in x]+[float(w)] for rr,w in ((r1,w1),(r2,w2)) for x in rr]

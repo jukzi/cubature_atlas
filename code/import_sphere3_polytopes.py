@@ -5,28 +5,29 @@ Womersley files, if available, retain exactly their published coordinate values.
 import itertools as it,json,pathlib,math,hashlib
 from fractions import Fraction
 import numpy as np
-import mpmath as mp
+from flint import arb, ctx
+from arb_helpers import sqrt, sin, cos, atan
 from scipy.spatial import cKDTree
-mp.mp.dps=80
+ctx.dps=80
 root=pathlib.Path(__file__).resolve().parent
-area=float(2*mp.pi**2)
+area=float(2*arb.pi()**2)
 
 def signed_orbit(k):
- return [(tuple(float(s[j]/mp.sqrt(k)) if j in inds else 0. for j in range(4))) for inds in it.combinations(range(4),k) for signs in it.product((-1,1), repeat=k) for s in ({j:v for j,v in zip(inds,signs)},)]
+ return [(tuple(float(s[j]/sqrt(k)) if j in inds else 0. for j in range(4))) for inds in it.combinations(range(4),k) for signs in it.product((-1,1), repeat=k) for s in ({j:v for j,v in zip(inds,signs)},)]
 
 def perms_even(p):return sum(p[i]>p[j] for i in range(4) for j in range(i+1,4))%2==0
 
 def poly600():
- phi=(1+mp.sqrt(5))/2
+ phi=(1+sqrt(5))/2
  x=signed_orbit(1)+signed_orbit(4)
  for p in it.permutations(range(4)):
   if not perms_even(p):continue
   for a,b,c in it.product((-1,1),repeat=3):
-   t=(mp.mpf(0),mp.mpf(a)/2,b*phi/2,c/(2*phi));x.append(tuple(float(t[j]) for j in p))
+   t=(arb(0),arb(a)/2,b*phi/2,c/(2*phi));x.append(tuple(float(t[j]) for j in p))
  return x
 
 def simplex():
- a=mp.sqrt(15);b=mp.sqrt(mp.mpf(5)/6);c=mp.sqrt(mp.mpf(5)/8)
+ a=sqrt(15);b=sqrt(arb(5)/6);c=sqrt(arb(5)/8)
  return [(1.,0.,0.,0.),(-.25,float(a/4),0.,0.),(-.25,float(-a/12),float(b),0.),(-.25,float(-a/12),float(-b/2),float(c)),(-.25,float(-a/12),float(-b/2),float(-c))]
 
 def exps(d):

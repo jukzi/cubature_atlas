@@ -3,9 +3,9 @@
 The ball rule of the degree n has the nodes rho_j u_i and the weights omega_j v_i.  (u_i, v_i) is a Lebedev-Laikov rule
 (positive weights, octahedral symmetry with inversion) on the unit sphere, taken unchanged from SciPy's
 `scipy.integrate.lebedev_rule`; (rho_j, omega_j) is the Gauss-Jacobi rule with the weight r^2 on [0, 1] with m = floor((floor(n / 2)
-+ 2) / 2) nodes (the Gauss rule with the weight t^(1/2) on [0, 1] in t = r^2, exact for t^k, k < 2m), computed with mpmath at 60 digits.
++ 2) / 2) nodes (the Gauss rule with the weight t^(1/2) on [0, 1] in t = r^2, exact for t^k, k < 2m), computed with Arb at 60 digits.
 
-    python code/import_ball_literature.py --out DIR [--max-degree 59]      (needs mpmath for the radial rule)
+    python code/import_ball_literature.py --out DIR [--max-degree 59]      (uses python-flint for the radial rule)
 """
 import argparse
 import math
@@ -25,28 +25,28 @@ VOLUME = 4.0 * math.pi / 3.0
 
 def radial_rule(m):
     """Nodes rho_j (ascending) and weights omega_j of the m-point rule for the weight r^2 on [0, 1], sum omega = 1 / 3."""
-    import mpmath
-    mpmath.mp.dps = 60
-    # zeros of P_m^(1/2, 0)(y), y = 1 - 2 t, by Newton from the Chebyshev-like start, weights omega = 1 / (2 (1 - y^2) P'(y)^2)
-    a, b = mpmath.mpf(1) / 2, mpmath.mpf(0)
-    f = lambda y: mpmath.jacobi(m, a, b, y)
-    df = lambda y: mpmath.diff(f, y)
-    ys = []
-    for k in range(1, m + 1):
-        y = mpmath.cos(mpmath.pi * (k - mpmath.mpf(1) / 4) / (m + mpmath.mpf(1) / 2))
-        for _ in range(60):
-            step = f(y) / (m + a + b + 1) * 2 / mpmath.jacobi(m - 1, a + 1, b + 1, y)
-            y -= step
-            if abs(step) < mpmath.mpf(10) ** -55:
-                break
-        ys.append(y)
-    ys.sort(reverse=True)           # t = (1 - y) / 2 ascending
-    rho, om = [], []
-    for y in ys:
-        dp = (m + a + b + 1) / 2 * mpmath.jacobi(m - 1, a + 1, b + 1, y)
-        rho.append(mpmath.sqrt((1 - y) / 2))
-        om.append(1 / (2 * (1 - y * y) * dp * dp))
-    return np.array([float(v) for v in rho]), np.array([float(v) for v in om])
+    from flint import arb, fmpq, fmpq_poly, ctx
+    from arb_helpers import real_roots
+    # For rational Jacobi parameters, form the exact polynomial and isolate
+    # its real roots. This avoids numerical differentiation and uncertified
+    # iterative root selection; final radial values are rounded once.
+    def binomial(a, k):
+        v = fmpq(1)
+        for j in range(k):
+            v *= (a-j)/(j+1)
+        return v
+    a, b = fmpq(1,2), fmpq(0)
+    xm, xp = fmpq_poly([-1,1]), fmpq_poly([1,1])
+    polynomial=sum(binomial(m+a,j)*binomial(m+b,m-j)*xm**(m-j)*xp**j
+                   for j in range(m+1))/(2**m)
+    with ctx.workdps(60):
+        ys=real_roots(polynomial.coeffs()[::-1])[::-1]
+        rho, om = [], []
+        for y in ys:
+            dp=(m+arb(a)+arb(b)+1)/2*y.jacobi_p(m-1,arb(a+1),arb(b+1))
+            rho.append(((1-y)/2).sqrt())
+            om.append(1/(2*(1-y*y)*dp*dp))
+        return np.array([float(v) for v in rho]), np.array([float(v) for v in om])
 
 
 def rules(max_degree):

@@ -1,4 +1,4 @@
-"""Generate the Examples reference table offline; run with Python/NumPy/mpmath.
+"""Generate the Examples reference table offline; run with Python/NumPy/python-flint.
 
 The function definitions match fdef and FNL in site_template/index.html.
 Analytic formulas use 60 decimal digits. Other functions use independent
@@ -11,7 +11,8 @@ import itertools
 import json
 from pathlib import Path
 import math
-import mpmath as mp
+from flint import arb, acb, ctx
+from math import prod
 import numpy as np
 
 L = np.longdouble
@@ -132,89 +133,91 @@ def analytic(dom,k):
     if dom in SPECIAL:
         return None
     box=dom in BOX
-    a=[mp.mpf(1),mp.pi,mp.mpf(2)][:d]
+    a=[arb(1),arb.pi(),arb(2)][:d]
     if k=="cos" and box:
-        return 2**d+mp.fprod(2*mp.sin(v)/v for v in a)
+        return 2**d+prod(2*v.sin()/v for v in a)
     if k=="zsin" and box:
-        return (mp.sinh(4)-mp.sin(4))/2
+        return (arb(4).sinh()-arb(4).sin())/2
     if k=="gosc":
         c=[3,5,7][:d]
-        phase=mp.exp(2j*mp.pi*mp.mpf(".3"))
+        phase=acb(0,2*arb.pi()*arb(".3")).exp()
         if box:
-            return 2**d*mp.re(phase*mp.fprod(mp.expm1(1j*v)/(1j*v) for v in c))
+            return (2**d*phase*prod(acb(0,v).expm1()/acb(0,v) for v in c)).real
         # Integral of exp(linear form) over the simplex = exponential divided difference.
-        t=[0]+[1j*v for v in c]
-        return mp.re(phase*sum(mp.exp(v)/mp.fprod(v-u for u in t if u!=v) for v in t))
-    w=list(map(mp.mpf,[".35",".6",".5"]))[:d]
+        t=[0]+c
+        return (phase*sum(acb(0,v).exp()/prod(acb(0,v-u) for u in t if u!=v) for v in t)).real
+    w=list(map(arb,[".35",".6",".5"]))[:d]
     if box and k=="gprod":
-        return 2**d*mp.fprod(4*(mp.atan(4*(1-v))+mp.atan(4*v)) for v in w)
+        return 2**d*prod(4*((4*(1-v)).atan()+(4*v).atan()) for v in w)
     if box and k=="gcorner":
         c=[2,3,4][:d]
-        return mp.mpf(2)**d*sum(mp.mpf((-1)**sum(s))/(1+sum(v*b for v,b in zip(c,s))) for s in itertools.product([0,1],repeat=d))/(math.factorial(d)*math.prod(c))
+        return arb(2)**d*sum(arb((-1)**sum(s))/(1+sum(v*b for v,b in zip(c,s))) for s in itertools.product([0,1],repeat=d))/(math.factorial(d)*math.prod(c))
     if box and k=="ggauss":
-        return 2**d*mp.fprod(mp.sqrt(mp.pi)/6*(mp.erf(3*v)+mp.erf(3*(1-v))) for v in w)
+        return 2**d*prod(arb.pi().sqrt()/6*((3*v).erf()+(3*(1-v)).erf()) for v in w)
     if k=="sin":
         if box:
-            return mp.sin(1)*(mp.sin(4)/2)**d
-        return mp.quad(lambda s: s**(d-1)*mp.sin(4*s+1),[0,1])/math.factorial(d-1)
+            return arb(1).sin()*(arb(4).sin()/2)**d
+        return acb.integral(lambda s,_:s**(d-1)*(4*s+1).sin(),0,1).real/math.factorial(d-1)
     if k in {"sqrt","log"}:
-        f=mp.sqrt if k=="sqrt" else mp.log
         if not box:
-            return mp.quad(lambda s:s**(d-1)*f(s+mp.mpf(".1")),[0,1])/math.factorial(d-1)
+            # Forward the analyticity flag to check the branch cut even when
+            # Arb evaluates the integrand on a complex neighborhood.
+            if k=="sqrt":
+                f=lambda s,analytic:s**(d-1)*(s+arb(".1")).sqrt(analytic=analytic)
+            else:
+                f=lambda s,analytic:s**(d-1)*(s+arb(".1")).log(analytic=analytic)
+            return acb.integral(f,0,1).real/math.factorial(d-1)
         # Repeated primitive evaluated at the corners (box sum density).
         if k=="sqrt":
-            F=lambda u:u**(d+mp.mpf(".5"))/mp.fprod(j+mp.mpf(".5") for j in range(1,d+1))
+            F=lambda u:u**(d+arb(".5"))/prod(j+arb(".5") for j in range(1,d+1))
         else:
-            F=lambda u:u**d/math.factorial(d)*(mp.log(u)-sum(mp.mpf(1)/j for j in range(1,d+1)))
-        return sum((-1)**j*math.comb(d,j)*F(2*d-2*j+mp.mpf(".1")) for j in range(d+1))
+            F=lambda u:u**d/math.factorial(d)*(u.log()-sum(arb(1)/j for j in range(1,d+1)))
+        return sum((-1)**j*math.comb(d,j)*F(2*d-2*j+arb(".1")) for j in range(d+1))
     return None
 
 def check_round_domains(table):
     """Independent Fourier integrals of the unit disk, sphere and ball."""
     for dom in ("sphere", "ball", "disk"):
         d=DOMAINS[dom]
-        a=[mp.mpf(1),mp.pi,mp.mpf(2)][:d]
+        a=[arb(1),arb.pi(),arb(2)][:d]
         def transform(r):
             if dom=="sphere":
-                return 4*mp.pi*mp.sin(r)/r
+                return 4*arb.pi()*r.sin()/r
             if dom=="ball":
-                return 4*mp.pi*(mp.sin(r)-r*mp.cos(r))/r**3
-            return 2*mp.pi*mp.besselj(1,r)/r
-        volume={"sphere":4*mp.pi,"ball":4*mp.pi/3,"disk":mp.pi}[dom]
-        # fdef uses t=2*x-1 on sphere/ball and t=x on disk.
-        r=mp.sqrt(sum(v*v for v in a))
+                return 4*arb.pi()*(r.sin()-r*r.cos())/r**3
+            return 2*arb.pi()*r.bessel_j(1)/r
+        volume={"sphere":4*arb.pi(),"ball":4*arb.pi()/3,"disk":arb.pi()}[dom]
+        r=sum(v*v for v in a).sqrt()
         cos_expected=(volume+transform(r) if dom=="disk" else
-                      volume+mp.cos(sum(a))*transform(2*r))
-        sin_expected=mp.sin(1)*transform(4*mp.sqrt(d))
-        # Spherical average of plane waves gives sinc on the shifted sphere/ball.
-        # The disk has the simpler one-dimensional radial antiderivative.
-        sinc_expected=(2*mp.pi*(1-mp.cos(7))/49 if dom=="disk" else
-                       transform(14)*mp.sin(7*mp.sqrt(3))/(7*mp.sqrt(3)))
+                      volume+sum(a).cos()*transform(2*r))
+        sin_expected=arb(1).sin()*transform(4*arb(d).sqrt())
+        sinc_expected=(2*arb.pi()*(1-arb(7).cos())/49 if dom=="disk" else
+                       transform(arb(14))*(7*arb(3).sqrt()).sin()/(7*arb(3).sqrt()))
         for k,expected in (("cos",cos_expected),("sin",sin_expected),("sinc",sinc_expected)):
             actual=table[dom][k]["val"]
-            assert abs(mp.mpf(actual)-expected)<=abs(expected)*mp.mpf("1e-16")+mp.mpf("1e-19"),(dom,k,actual,expected)
+            assert abs(arb(actual)-expected)<=abs(expected)*arb("1e-16")+arb("1e-19"),(dom,k,actual,expected)
 
 def check_prism_pyramid(table):
     """Independent separated integrals for cos and sin on prism and pyramid."""
     def tri(a,b):
-        t=[0,1j*a,1j*b]
-        return sum(mp.exp(v)/mp.fprod(v-u for u in t if u!=v) for v in t)
+        t=[arb(0),arb(a),arb(b)]
+        return sum(acb(0,v).exp()/prod(acb(0,v-u) for j,u in enumerate(t) if i!=j) for i,v in enumerate(t))
     def line(c,h):
-        return 2*mp.sin(c*h)/c
-    phase=mp.exp(-1j*(3+mp.pi))
-    prism_cos=1+mp.re(phase*tri(2,2*mp.pi)*line(4,1))
-    prism_sin=mp.im(mp.exp(1j)*mp.quad(lambda u:u*mp.exp(4j*u),[0,1])*line(4,1))
-    pyramid_cos=mp.mpf(4)/3+mp.re(phase*mp.quad(
-        lambda z:mp.exp(4j*z)*line(2,1-z)*line(2*mp.pi,1-z),[0,1]))
-    pyramid_sin=mp.im(mp.exp(1j)*mp.quad(
-        lambda z:mp.exp(4j*z)*line(4,1-z)**2,[0,1]))
+        return 2*(c*h).sin()/c
+    phase=acb(0,-(3+arb.pi())).exp()
+    prism_cos=1+(phase*tri(2,2*arb.pi())*line(arb(4),1)).real
+    prism_sin=(acb(0,1).exp()*acb.integral(lambda u,_:u*(acb(0,4)*u).exp(),0,1)*line(arb(4),1)).imag
+    pyramid_cos=arb(4)/3+(phase*acb.integral(
+        lambda z,_:(acb(0,4)*z).exp()*line(2,1-z)*line(2*arb.pi(),1-z),0,1)).real
+    pyramid_sin=(acb(0,1).exp()*acb.integral(
+        lambda z,_:(acb(0,4)*z).exp()*line(4,1-z)**2,0,1)).imag
     for dom,k,expected in (("prism","cos",prism_cos),("prism","sin",prism_sin),
                            ("pyramid","cos",pyramid_cos),("pyramid","sin",pyramid_sin)):
         actual=table[dom][k]["val"]
-        assert abs(mp.mpf(actual)-expected)<=abs(expected)*mp.mpf("1e-16")+mp.mpf("1e-19"),(dom,k,actual,expected)
+        assert abs(arb(actual)-expected)<=abs(expected)*arb("1e-16")+arb("1e-19"),(dom,k,actual,expected)
 
 def generate():
-    mp.mp.dps=60
+    ctx.dps=60
     if np.finfo(L).eps>=1e-18:
         raise RuntimeError("Generating the reference table needs extended precision NumPy longdouble (e.g. Linux x86-64).")
     result={}
@@ -225,10 +228,10 @@ def generate():
             if exact is not None:
                 # The closed formula is independent of the product integration.
                 numeric=integrate(dom,k,80)
-                assert abs(numeric-L(str(exact)))<=L("3e-14")*max(L(1),abs(numeric)),(dom,k,numeric,exact)
+                assert abs(numeric-L(exact.str(60,radius=False,more=True)))<=L("3e-14")*max(L(1),abs(numeric)),(dom,k,numeric,exact)
                 val=float(exact)
                 src="A"
-                print(dom,k,repr(val),"analytic cross-check",str(abs(numeric-L(str(exact)))),flush=True)
+                print(dom,k,repr(val),"analytic cross-check",str(abs(numeric-L(exact.str(60,radius=False,more=True)))),flush=True)
             else:
                 last=None
                 for n in (48,80,112,160,224,320):
@@ -243,11 +246,11 @@ def generate():
                 print(dom,k,repr(val),"order",n,"delta",str(abs(numeric-last)),flush=True)
             result[dom][k]={"val":val,"src":src}
     # Exact fourth-dimensional polynomial moments, evaluated offline at high precision.
-    with mp.workdps(60):
-        p2 = mp.pi**2
+    with ctx.workdps(60):
+        p2 = arb.pi()**2
         for dom, quad, poly in (
-            ("tesseract", mp.mpf(64)/3, mp.mpf(64)/9),
-            ("pentatope", mp.mpf(1)/90, mp.mpf(4)/11880),
+            ("tesseract", arb(64)/3, arb(64)/9),
+            ("pentatope", arb(1)/90, arb(4)/11880),
             ("hyperball", p2/3, 7*p2/192),
             ("sphere3", 2*p2, 7*p2/16),
         ):

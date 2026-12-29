@@ -22,7 +22,8 @@ from pathlib import Path
 import shlex
 import sys
 
-import mpmath as mp
+from flint import arb, arb_mat, fmpq, ctx
+from arb_helpers import sqrt, sin, cos, real_roots
 import numpy as np
 from scipy.special import sph_harm_y
 
@@ -49,23 +50,22 @@ AUTHOR_FILES = {
 
 def twisted_icosahedron():
     """Theorem 3, rotate one pentagonal half by pi/10; the poles are fixed."""
-    z = 1 / mp.sqrt(5)
-    r = 2 / mp.sqrt(5)
+    z = 1 / sqrt(5)
+    r = 2 / sqrt(5)
     rows = [[0, 0, 1], [0, 0, -1]]
     for k in range(5):
-        a = 2 * mp.pi * k / 5 + mp.pi / 10
-        b = 2 * mp.pi * k / 5 + mp.pi / 5
-        rows.extend(([r * mp.cos(a), r * mp.sin(a), z],
-                     [r * mp.cos(b), r * mp.sin(b), -z]))
+        a = 2 * arb.pi() * k / 5 + arb.pi() / 10
+        b = 2 * arb.pi() * k / 5 + arb.pi() / 5
+        rows.extend(([r * cos(a), r * sin(a), z],
+                     [r * cos(b), r * sin(b), -z]))
     return np.array(rows, dtype=float)
 
 
 def tetrahedral_sixteen():
     """Four tetrahedral and twelve opposite-parity cyclic points."""
-    a = 1 / mp.sqrt(3)
-    roots = mp.polyroots([1, -1, mp.mpf(7) / 45, -mp.mpf(1) / 243],
-                         maxsteps=1000, extraprec=40)
-    v = [mp.sqrt(x) for x in sorted(roots)]
+    a = 1 / sqrt(3)
+    roots = real_roots([1, -1, fmpq(7,45), fmpq(-1,243)])
+    v = [sqrt(x) for x in sorted(roots)]
     rows = [[a * x, a * y, a * z] for x, y, z in
             itertools.product((-1, 1), repeat=3) if x * y * z == 1]
     for j in range(3):
@@ -77,8 +77,8 @@ def tetrahedral_sixteen():
 
 def improved_snub_cube(coefficients=(105, -105, 21, -1)):
     """McLaren: proper octahedral orbit of the three positive roots."""
-    roots = mp.polyroots(coefficients, maxsteps=1000, extraprec=40)
-    v = [mp.sqrt(t) for t in sorted(roots)]
+    roots = real_roots(coefficients)
+    v = [sqrt(t) for t in sorted(roots)]
     rows = []
     for p in itertools.permutations(range(3)):
         parity = (-1) ** sum(p[i] > p[j] for i in range(3) for j in range(i + 1, 3))
@@ -96,33 +96,37 @@ def weighted_octahedron():
 
 def weighted_icosahedron():
     """McLaren §§6.3,6.42: vertices and proper icosahedral orbit, weights 125:143."""
-    phi = (1 + mp.sqrt(5)) / 2
-    lam = 1 / mp.sqrt(1 + phi**2)
+    phi = (1 + sqrt(5)) / 2
+    lam = 1 / sqrt(1 + phi**2)
     rho = phi * lam
     six = [(0, lam, rho), (0, -lam, rho), (-rho, 0, lam),
            (rho, 0, lam), (-lam, rho, 0), (lam, rho, 0)]
-    vertices = [mp.matrix(v) for v in six] + [-mp.matrix(v) for v in six]
-    mu = [mp.sqrt(k) for k in sorted(mp.polyroots(
-        [2556125, -5112250, 3578575, -1043900, 115115, -3562, 9],
-        maxsteps=1000, extraprec=40), reverse=True)]
-    rep = mp.matrix([(mu[3]-mu[2])/(2*rho), (mu[0]-mu[1])/(2*lam),
-                     (mu[0]+mu[1])/(2*rho)])
-    assert abs(mp.norm(rep)-1) < mp.mpf('1e-60')
-    assert max(abs(mp.fdot(vertices[j], rep)-mu[j]) for j in range(6)) < mp.mpf('1e-60')
+    vertices = [arb_mat([[x] for x in v]) for v in six]
+    vertices += [-v for v in vertices]
+    mu = [sqrt(k) for k in sorted(real_roots([2556125, -5112250, 3578575, -1043900, 115115, -3562, 9]), reverse=True)]
+    rep = arb_mat([[(mu[3]-mu[2])/(2*rho)], [(mu[0]-mu[1])/(2*lam)],
+                   [(mu[0]+mu[1])/(2*rho)]])
+    def dot(a,b): return sum(x*y for x,y in zip(a,b))
+    def norm(a): return sqrt(dot(a,a))
+    def distance_upper(a):
+        return sqrt(sum(abs(x).upper()**2 for x in a))
+    assert abs(norm(rep)-1) < arb('1e-60')
+    assert max(abs(dot(vertices[j], rep)-mu[j]) for j in range(6)) < arb('1e-60')
     def pair_frame(a,b):
-        cross = mp.matrix([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2],
-                           a[0]*b[1]-a[1]*b[0]])
-        return mp.matrix([[a[i], b[i], cross[i]] for i in range(3)])
-    source = pair_frame(vertices[0], vertices[1])**-1
-    dot = mp.fdot(vertices[0], vertices[1])
+        a,b=list(a),list(b)
+        cross = [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2],
+                 a[0]*b[1]-a[1]*b[0]]
+        return arb_mat([[a[i], b[i], cross[i]] for i in range(3)])
+    source = pair_frame(vertices[0], vertices[1]).inv()
+    target_dot = dot(vertices[0], vertices[1])
     orbit = []
     for a in vertices:
         for b in vertices:
-            if abs(mp.fdot(a,b)-dot)>mp.mpf('1e-60'):
+            if abs(dot(a,b)-target_dot)>arb('1e-60'):
                 continue
             rotation = pair_frame(a,b)*source
-            assert abs(mp.det(rotation)-1) < mp.mpf('1e-60')
-            assert all(min(mp.norm(rotation*v-u) for u in vertices) < mp.mpf('1e-60')
+            assert abs(rotation.det()-1) < arb('1e-60')
+            assert all(min(distance_upper(rotation*v-u) for u in vertices) < arb('1e-60')
                        for v in vertices)
             orbit.append(rotation*rep)
     assert len(orbit)==60
@@ -176,7 +180,7 @@ def make_rule(degree, x, author, source, method, reference, command, w=None):
 
 
 def rules(directory, command):
-    with mp.workdps(70):
+    with ctx.workdps(70):
         yield make_rule(4, twisted_icosahedron(), "Hardin, Sloane", HARDIN92 + "; theorem 3, twist pi/10",
                         "Published analytic twisted icosahedral 4-design (opposite poles and two pentagons), evaluated at 70 digits; equal weights.", 67, command)
         yield make_rule(5, tetrahedral_sixteen(), "Hardin, Sloane", HARDIN92 + "; exact 16-point 5-design",

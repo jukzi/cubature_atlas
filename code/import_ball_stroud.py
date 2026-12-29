@@ -14,7 +14,8 @@ import math
 import sys
 from pathlib import Path
 
-import mpmath
+from flint import arb, arb_mat, ctx
+from arb_helpers import sqrt, sin, cos, atan
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +26,7 @@ from build_atlas import margin, moment_residual
 from rule_io import dumps_rule
 from import_ball_literature import radial_rule
 
-mpmath.mp.dps = 60
+ctx.dps = 60
 VOLUME = 4.0 * math.pi / 3.0
 SOURCE = "A. H. Stroud, Approximate Calculation of Multiple Integrals, Prentice-Hall (1971), "
 
@@ -41,11 +42,11 @@ def signs(p):
 def sn5_4():
     n = 3
     X, W = [[0.0, 0.0, 0.0]], [4.0 / (n + 2) ** 2]
-    s = 1 / mpmath.sqrt(n + 4)
+    s = 1 / sqrt(n + 4)
     for i in range(n):
-        ri = mpmath.sqrt(mpmath.mpf(i + 3) / (n + 4))
+        ri = sqrt(arb(i + 3) / (n + 4))
         base = [0] * i + [ri] + [s] * (n - i - 1)
-        w = mpmath.mpf(2) ** (i + 1 - n) * (n + 4) / ((i + 2) * (i + 3) * (n + 2))
+        w = arb(2) ** (i + 1 - n) * (n + 4) / ((i + 2) * (i + 3) * (n + 2))
         for p in signs([float(c) for c in base]):
             pass
         for sg in signs([1] * (n - i)):
@@ -56,11 +57,11 @@ def sn5_4():
 
 def sn5_6():
     n = 3
-    sq = mpmath.sqrt(n + 4)
-    u = mpmath.sqrt((1 - 2 / sq) / (n + 2))
-    t = mpmath.sqrt(mpmath.mpf(2 * (n + 1)) / (n + 2)) / (n * sq)
+    sq = sqrt(n + 4)
+    u = sqrt((1 - 2 / sq) / (n + 2))
+    t = sqrt(arb(2 * (n + 1)) / (n + 2)) / (n * sq)
     y = (1 + 2 / (n * sq)) / (n + 2)
-    v, ub = mpmath.sqrt(y - t), mpmath.sqrt(y + (n - 1) * t)
+    v, ub = sqrt(y - t), sqrt(y + (n - 1) * t)
     X, W = [], []
     w = 1.0 / ((n + 1) * 2 ** n)
     for sg in signs([1, 1, 1]):
@@ -76,34 +77,28 @@ def sn5_6():
 
 
 def gauss_legendre(m):
-    xs, ws = [], []
-    for x0 in np.polynomial.legendre.leggauss(m)[0]:
-        x = mpmath.mpf(float(x0))
-        for _ in range(8):
-            x -= mpmath.legendre(m, x) / mpmath.diff(lambda z: mpmath.legendre(m, z), x)
-        xs.append(x)
-        dp = mpmath.diff(lambda z: mpmath.legendre(m, z), x)
-        ws.append(2 / ((1 - x * x) * dp * dp))
-    return xs, ws
+    # Arb isolates Legendre roots and returns their weights directly.
+    pairs = [arb.legendre_p_root(m, k, weight=True) for k in range(m-1, -1, -1)]
+    return [x for x,w in pairs], [w for x,w in pairs]
 
 
 def s3_7():
     # radial rule for the weight x^2 on [-1, 1]: nodes +-a, +-b with a^2, b^2 the roots of 63 y^2 - 70 y + 15
-    y1, y2 = [(35 + s * mpmath.sqrt(280)) / 63 for s in (1, -1)]
-    a, b = mpmath.sqrt(y1), mpmath.sqrt(y2)
+    y1, y2 = [(35 + s * sqrt(280)) / 63 for s in (1, -1)]
+    a, b = sqrt(y1), sqrt(y2)
     # weights from x^0 and x^2: 2 wa + 2 wb = 2/3, 2 wa a^2 + 2 wb b^2 = 2/5
-    A = mpmath.matrix([[1, 1], [a * a, b * b]])
-    wa, wb = mpmath.lu_solve(A, mpmath.matrix([mpmath.mpf(1) / 3, mpmath.mpf(1) / 5]))
+    A = arb_mat([[1, 1], [a * a, b * b]])
+    wa, wb = list(A.solve(arb_mat([[arb(1) / 3], [arb(1) / 5]])))
     radial = [(-a, wa), (-b, wb), (b, wb), (a, wa)]
     zs, zw = gauss_legendre(4)
     X, W = [], []
     for r, wr in radial:
         for j in range(4):
-            c = mpmath.cos(mpmath.pi * (2 * j + 1) / 8)
+            c = cos(arb.pi() * (2 * j + 1) / 8)
             for k in range(4):
-                s = mpmath.sqrt(1 - zs[k] ** 2)
-                X.append([float(r * mpmath.sqrt(1 - c * c) * s), float(r * c * s), float(r * zs[k])])
-                W.append(float(mpmath.mpf(3) / 16 * wr * zw[k]))
+                s = sqrt(1 - zs[k] ** 2)
+                X.append([float(r * sqrt(1 - c * c) * s), float(r * c * s), float(r * zs[k])])
+                W.append(float(arb(3) / 16 * wr * zw[k]))
     tot = math.fsum(W)
     return X, [w / tot for w in W], "S3 degree 7 (64 points)", 7
 
@@ -117,7 +112,7 @@ def s3_15():
             cj = math.sqrt(1 - float(zs[j]) ** 2)
             for k in range(1, 17):
                 X.append([r * cj * math.cos(k * math.pi / 8), r * cj * math.sin(k * math.pi / 8), r * float(zs[j])])
-                W.append(float(wr * zw[j] * mpmath.mpf(3) / 32))
+                W.append(float(wr * zw[j] * arb(3) / 32))
     tot = math.fsum(W)
     return X, [w / tot for w in W], "S3 degree 15 (512 points)", 15
 
