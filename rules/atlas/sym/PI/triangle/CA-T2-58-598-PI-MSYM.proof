@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-58-598-PI-MSYM",
+ "file": "rules/atlas/sym/PI/triangle/CA-T2-58-598-PI-MSYM.json",
+ "domain": "triangle",
+ "degree": 58,
+ "points": 598,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "22e588f951f704e9",
+ "stored": {
+  "res_bound": 3.4719777700969e-14,
+  "res_ok": true,
+  "margin_exact": 0.00060166263669403,
+  "minw_exact": 1.783420126549451e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1102230246252093e-16,
+  "kratio": 0.6666666666667143,
+  "mode": "sym6",
+  "equations": 423,
+  "unknowns": 425,
+  "dist": 3.330671294321573e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 3.85,
+ "ok_stored": true,
+ "ok_exist": true
+}
