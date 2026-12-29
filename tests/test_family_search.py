@@ -598,13 +598,25 @@ class SearchTests(unittest.TestCase):
             self.assertNotIn("gauss_legendre/", result.stdout)
 
     def test_launch_from_every_search_folder(self):
-        for script in search.RULES.rglob("search.py"):
-            with self.subTest(script=script):
-                result = subprocess.run([sys.executable, "search.py", "--max-degree", "1", "--dry-run"],
-                                        cwd=script.parent, capture_output=True, text=True, timeout=30)
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertNotIn("/interval ", result.stdout)
-                self.assertNotIn("polyquad_wv/", result.stdout)
+        from concurrent.futures import ThreadPoolExecutor
+
+        scripts = sorted(search.RULES.rglob("search.py"))
+
+        def launch(script):
+            return subprocess.run([sys.executable, "search.py", "--max-degree", "1", "--dry-run"],
+                                  cwd=script.parent, capture_output=True, text=True, timeout=30)
+
+        # Every wrapper still starts in a fresh interpreter from its own cwd.
+        # Dry runs are independent and do not write rule files; overlap two
+        # processes so repeated imports and filesystem scanning don't serialize.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(launch, script) for script in scripts]
+            for script, future in zip(scripts, futures):
+                with self.subTest(script=script):
+                    result = future.result()
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertNotIn("/interval ", result.stdout)
+                    self.assertNotIn("polyquad_wv/", result.stdout)
 
     def test_high_tetra_uses_stored_faces_and_retries(self):
         opts = SimpleNamespace(tries=2, seed=42)
@@ -1016,7 +1028,10 @@ class SearchTests(unittest.TestCase):
 
     def test_family_wrappers_write_real_rules(self):
         import os
+        from concurrent.futures import ThreadPoolExecutor
+        from contextlib import ExitStack
         from importlib.util import find_spec
+
         cases = [
             ("boundary_collocated", "triangle", 4),
             ("equal_weights", "disk", 5),
@@ -1027,30 +1042,45 @@ class SearchTests(unittest.TestCase):
             (search.PI[:-2]+"PO", "triangle", 6),
             (search.PI[:-2]+"NI", "tetra", 3),
         ]
-        for family, domain, degree in cases:
-            with self.subTest(family=family):
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.pathsep.join([str(ROOT/"tools"), env.get("PYTHONPATH", "")])
+        env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+
+        def launch(job):
+            family, domain, degree, folder = job
+            return subprocess.run(
+                [sys.executable, "search.py", "--domain", domain, "--degree", str(degree),
+                 "--tries", "4", "--timeout", "20", "--seed", "42"], cwd=folder, env=env,
+                capture_output=True, text=True, timeout=100)
+
+        with ExitStack() as stack:
+            jobs = []
+            for family, domain, degree in cases:
                 if family in search.FIXED and find_spec("flint") is None:
                     continue
-                with tempfile.TemporaryDirectory() as tmp:
-                    folder = Path(tmp)/"rules"/family
-                    folder.mkdir(parents=True)
-                    for name in ("family.json", "check.py", "search.py"):
-                        shutil.copyfile(search.family_directory(ROOT/"rules",family)/name, folder/name)
-                    env = dict(os.environ)
-                    env["PYTHONPATH"] = os.pathsep.join([str(ROOT/"tools"), env.get("PYTHONPATH", "")])
-                    env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
-                    result = subprocess.run(
-                        [sys.executable, "search.py", "--domain", domain, "--degree", str(degree),
-                         "--tries", "4", "--timeout", "20", "--seed", "42"], cwd=folder, env=env,
-                        capture_output=True, text=True, timeout=100)
-                    self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
-                    rows = search.catalog(folder, domain)
-                    self.assertEqual(len(rows), 1)
-                    self.assertEqual(rows[0].degree, degree)
-                    data = search.load_rule(rows[0].path)
-                    self.assertEqual(data["family"], family)
-                    check = search.runpy.run_path(str(folder/"check.py"))["check"]
-                    search.family_checks.check_file(folder, rows[0].path, check)
+                tmp = stack.enter_context(tempfile.TemporaryDirectory())
+                folder = Path(tmp)/"rules"/family
+                folder.mkdir(parents=True)
+                for name in ("family.json", "check.py", "search.py"):
+                    shutil.copyfile(search.family_directory(ROOT/"rules",family)/name, folder/name)
+                jobs.append((family, domain, degree, folder))
+
+            # Each command uses its own temporary catalog and one BLAS thread.
+            # Run two independent subprocesses concurrently, but keep the
+            # assertions and family checker calls in the main test thread.
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [pool.submit(launch, job) for job in jobs]
+                for (family, domain, degree, folder), future in zip(jobs, futures):
+                    with self.subTest(family=family, domain=domain, degree=degree):
+                        result = future.result()
+                        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+                        rows = search.catalog(folder, domain)
+                        self.assertEqual(len(rows), 1)
+                        self.assertEqual(rows[0].degree, degree)
+                        data = search.load_rule(rows[0].path)
+                        self.assertEqual(data["family"], family)
+                        check = search.runpy.run_path(str(folder/"check.py"))["check"]
+                        search.family_checks.check_file(folder, rows[0].path, check)
 
     def test_compact_recursive_square_wrapper(self):
         import os

@@ -248,31 +248,68 @@ class BuildAtlasTests(unittest.TestCase):
         self.assertNotIn("numerical_symmetry", result)
 
     def test_parallel_and_sequential_rule_checking_agree(self):
-        fams1 = build_atlas.load_families()
-        fams2 = build_atlas.load_families()
-        # Check a small deterministic subset (6 real rules across domains) sequentially vs in parallel
-        only = set()
-        for f in fams1:
-            for dom, ddir in build_atlas.domain_directories(build_atlas.RULES, f["id"]):
-                for fn in sorted(os.listdir(ddir)):
-                    if fn.endswith(".json") and os.path.exists(os.path.join(ddir, fn[:-5] + ".proof")):
-                        only.add(os.path.abspath(os.path.join(ddir, fn)))
-                        break
-                if len(only) >= 6:
-                    break
-            if len(only) >= 6:
-                break
-        build_atlas.errors.clear()
-        build_atlas.load_all_rules(fams1, only=only, jobs=1)
-        errs1 = list(build_atlas.errors)
-        build_atlas.errors.clear()
-        build_atlas.load_all_rules(fams2, only=only, jobs=2)
-        errs2 = list(build_atlas.errors)
-        self.assertEqual(errs1, [])
-        self.assertEqual(errs2, [])
-        ids1 = [(r["id"], r.get("_res"), r.get("_q")) for f in fams1 for r in f["rules"]]
-        ids2 = [(r["id"], r.get("_res"), r.get("_q")) for f in fams2 for r in f["rules"]]
-        self.assertEqual(ids1, ids2)
+        from pathlib import Path
+        import shutil
+
+        # The parallel loader parses *all* files, even when only a few are
+        # numerically checked. Keep a bounded, real on-disk fixture rather
+        # than parsing the entire growing Atlas twice in a unit test.
+        source = Path(build_atlas.RULES)
+        cases = [
+            ("gauss_legendre", "interval"),
+            ("minimal_pointcount_for_degree_n_PI", "triangle"),
+            ("minimal_pointcount_for_degree_n_PI", "tetra"),
+            ("minimal_pointcount_for_degree_n_PI", "ball"),
+            ("minimal_fully_symmetric", "disk"),
+            ("minimal_fully_symmetric", "cube"),
+        ]
+        homes = dict(build_atlas.family_directories(source))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "rules"
+
+            def copy(path):
+                target = root / path.relative_to(source)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, target)
+                return target
+
+            only, unchecked = set(), set()
+            for family, domain in cases:
+                copy(homes[family] / "family.json")
+                candidates = sorted(
+                    p for d, folder in build_atlas.domain_directories(source, family)
+                    if d == domain for p in folder.glob("CA-*.json")
+                    if p.with_suffix(".proof").is_file()
+                )
+                self.assertGreaterEqual(len(candidates), 2, (family, domain))
+                # The first two proved rules have the lowest degrees.
+                for i, p in enumerate(candidates[:2]):
+                    target = copy(p)
+                    copy(p.with_suffix(".proof"))
+                    (only if i == 0 else unchecked).add(str(target.resolve()))
+
+            def load(jobs):
+                with patch.object(build_atlas, "RULES", str(root)):
+                    build_atlas.errors.clear()
+                    fams = build_atlas.load_families()
+                    build_atlas.load_all_rules(fams, only=only, jobs=jobs)
+                    self.assertEqual(build_atlas.errors, [])
+                rules = [r for f in fams for r in f["rules"]]
+                self.assertEqual(len(rules), len(only) + len(unchecked))
+                self.assertEqual({r["_path"] for r in rules if "_res" in r}, only)
+                self.assertEqual({r["_path"] for r in rules if "_res" not in r}, unchecked)
+                return [(r["id"], r.get("_res"), r.get("_q")) for r in rules]
+
+            # Six checked tasks deliberately exceed the spawn threshold (4);
+            # both real sequential and ProcessPoolExecutor paths run.
+            self.assertEqual(len(only), 6)
+            with patch.object(build_atlas, "ProcessPoolExecutor", wraps=build_atlas.ProcessPoolExecutor) as pool:
+                sequential = load(1)
+                pool.assert_not_called()
+                parallel = load(2)
+                pool.assert_called_once()
+                self.assertEqual(pool.call_args.kwargs["max_workers"], 2)
+            self.assertEqual(sequential, parallel)
 
     def test_site_load_from_cache_gives_the_same_rules(self):
         import tempfile

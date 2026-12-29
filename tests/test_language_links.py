@@ -88,11 +88,25 @@ class LanguageLinkTests(unittest.TestCase):
 const fs=require('fs'), assert=require('assert'), path=require('path');
 const site=process.argv[1], langs=['en','de','ru','zh'];
 const pages=Object.fromEntries(langs.map(l=>[l,fs.readFileSync(path.join(site,l==='en'?'':l,'index.html'),'utf8')]));
+// The generated page is immutable during this test. Extract the payload and
+// source slices once per language, but parse a fresh ATLAS and evaluate the
+// actual code for every simulated reload so no document state is shared.
+const atlasJSON=Object.fromEntries(langs.map(l=>[l,pages[l].match(/var ATLAS=(.*?);\nvar MAXN=/s)[1]]));
+const textsByLang=Object.fromEntries(langs.map(l=>[l,JSON.parse(atlasJSON[l]).i18n[l]]));
+const fragments=Object.fromEntries(langs.map(l=>[l,new Map()]));
 const rootOf=(base,l)=>base+(l==='en'?'':l+'/');
 const rule='CA-C3-21-99-PI-X', pair=['minimal_fully_symmetric@21','lit@25'];
 function load(lang,uri){
-  const html=pages[lang], read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-  const ATLAS=JSON.parse(html.match(/var ATLAS=(.*?);\nvar MAXN=/s)[1]);
+  const html=pages[lang], read=(a,b)=>{
+    const key=a+'\0'+b, cache=fragments[lang];
+    if(!cache.has(key)){
+      const start=html.indexOf(a),end=html.indexOf(b,start);
+      assert.ok(start>=0&&end>start,'missing source fragment '+a);
+      cache.set(key,html.slice(start,end));
+    }
+    return cache.get(key);
+  };
+  const ATLAS=JSON.parse(atlasJSON[lang]);
   assert.equal(ATLAS.lang,lang);
   const LANG=ATLAS.lang, LANGS=langs, t=k=>ATLAS.i18n[LANG][k];
   const st={dom:'interval',n:2,src:'gauss',preferredSrc:null,rule:null,hide:{},mode:'abs',fn:'cos',
@@ -185,7 +199,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
       assert.equal(reloaded.st.fn,'sin');assert.deepStrictEqual(reloaded.st.hide,{found:true,lit:true});
       assert.equal(reloaded.st.auto,false);assert.equal(reloaded.st.persp,true);assert.equal(reloaded.st.pack,true);
       assert.equal(reloaded.exV.auto,true);assert.equal(reloaded.DRILL.on,true);
-      const texts=JSON.parse(pages[to].match(/var ATLAS=(.*?);\nvar MAXN=/s)[1]).i18n[to];
+      const texts=textsByLang[to];
       assert.equal(reloaded.elems['#domains-title'].textContent,texts.domainsH);
       assert.equal(reloaded.elems['#domains-intro'].innerHTML,texts.domainsIntro);
       const cards=reloaded.elems['#domains-cards'].children.flatMap(e=>e.children).filter(x=>x.id);
@@ -262,7 +276,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
         assert.equal(address.searchParams.get('tab'),'ideas');
         const reloaded=load(to,address.href);
         assert.equal(reloaded.workspace,'ideas');assert.equal(reloaded.st.dom,'disk');
-        const texts=JSON.parse(pages[to].match(/var ATLAS=(.*?);\nvar MAXN=/s)[1]).i18n[to];
+        const texts=textsByLang[to];
         const groups=reloaded.elems['#ideas-toc'].children[0].children;
         assert.equal(groups[1].children[0].textContent,texts.ideaMain2);
         assert.deepStrictEqual(groups[1].children[1].children.map(a=>a.href),['#idea-disk2','#idea-disk3']);
