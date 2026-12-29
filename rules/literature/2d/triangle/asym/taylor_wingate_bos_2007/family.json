@@ -1,0 +1,21 @@
+{
+  "id": "taylor_wingate_bos_2007",
+  "tag": "TWB",
+  "role": "literature",
+  "name": {
+    "en": "Taylor–Wingate–Bos (literature)",
+    "de": "Taylor–Wingate–Bos (Literatur)"
+  },
+  "short": {
+    "en": "Taylor–Wingate–Bos",
+    "de": "Taylor–Wingate–Bos"
+  },
+  "description": {
+    "en": "Compact polynomial triangle cubature, useful for numerical integration in finite elements. All weights positive; some nodes lie on the boundary.",
+    "de": "Kompakte Dreieckskubatur zur Polynomintegration in finiten Elementen, mit positiven Gewichten und teilweise Randknoten."
+  },
+  "author": "M. A. Taylor, B. A. Wingate, L. P. Bos",
+  "references": [
+    121
+  ]
+}

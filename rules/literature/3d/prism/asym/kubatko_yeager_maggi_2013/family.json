@@ -1,0 +1,21 @@
+{
+  "id": "kubatko_yeager_maggi_2013",
+  "tag": "KYM13",
+  "role": "literature",
+  "name": {
+    "en": "Kubatko–Yeager–Maggi (literature)",
+    "de": "Kubatko–Yeager–Maggi (Literatur)"
+  },
+  "short": {
+    "en": "Kubatko–Yeager–Maggi",
+    "de": "Kubatko–Yeager–Maggi"
+  },
+  "description": {
+    "en": "Compact prism cubature for discontinuous Galerkin and polynomial integration, including asymmetric, symmetric, boundary and signed-weight formulas.",
+    "de": "Kompakte Prismen-Kubatur für diskontinuierliche Galerkin-Verfahren und Polynomintegration, auch mit Randpunkten oder negativen Gewichten."
+  },
+  "author": "E. J. Kubatko, B. A. Yeager, A. L. Maggi",
+  "references": [
+    120
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "graef_s2_2013",
+  "tag": "GR13S",
+  "role": "literature",
+  "name": {
+    "en": "Gräf (literature)",
+    "de": "Gräf (Literatur)"
+  },
+  "short": {
+    "en": "Gräf",
+    "de": "Gräf"
+  },
+  "description": {
+    "en": "Efficient Gaussian weighted integration over the unit sphere; nodes on the surface, positive weights, no required full symmetry.",
+    "de": "Effiziente Gauß-Kubatur auf der Einheitssphäre mit positiven Gewichten; volle Symmetrie ist nicht vorausgesetzt."
+  },
+  "author": "M. Gräf",
+  "references": [
+    122
+  ]
+}

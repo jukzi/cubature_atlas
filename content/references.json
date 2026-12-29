@@ -270,6 +270,12 @@
     "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
   },
   {
+    "n": 121,
+    "y": "2007",
+    "t": "M. A. Taylor, B. A. Wingate, L. P. Bos: Several new quadrature formulas for polynomial integration in the triangle. arXiv:math/0501496v2 (2007); four of the formulas also published in SIAM Journal on Numerical Analysis, doi:10.1137/050625801.",
+    "u": "https://arxiv.org/abs/math/0501496"
+  },
+  {
     "n": 17,
     "y": "2008",
     "t": "M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. Positive interior rules with 24, 27, 32 points on the triangle (degrees 10, 11, 12) and 22, 31 points on the square (degrees 10, 12).",
@@ -321,6 +327,18 @@
     "n": 116,
     "y": "2013",
     "t": "M. Gräf: Efficient Algorithms for the Computation of Optimal Quadrature Points on Riemannian Manifolds. PhD thesis, Technische Universität Chemnitz, 2013, ISBN 978-3-941003-89-7. Author rotation-group quadrature tables and antipodal S³ correspondence.",
+    "u": "https://www-user.tu-chemnitz.de/~potts/workgroup/graef/quadrature/index.php.en"
+  },
+  {
+    "n": 120,
+    "y": "2013",
+    "t": "E. J. Kubatko, B. A. Yeager, A. L. Maggi: New computationally efficient quadrature formulas for triangular prism elements. Computers & Fluids 73 (2013), 187–201, doi:10.1016/j.compfluid.2013.01.002.",
+    "u": "https://doi.org/10.1016/j.compfluid.2013.01.002"
+  },
+  {
+    "n": 122,
+    "y": "2013",
+    "t": "M. Gräf: Efficient Algorithms for the Computation of Optimal Quadrature Points on Riemannian Manifolds. PhD thesis, TU Chemnitz (2013). S² Gaussian weighted angular data transcribed by OpenQuad (2024), doi:10.1063/5.0230569.",
     "u": "https://www-user.tu-chemnitz.de/~potts/workgroup/graef/quadrature/index.php.en"
   },
   {

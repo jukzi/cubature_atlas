@@ -22,6 +22,9 @@ INTERVAL_IDS = {folder: family for family, folder in INTERVAL_FOLDERS.items()}
 # Explicit migration aliases for existing families; the files, not these
 # aliases, determine which rule degrees are available.
 LITERATURE_HOMES = {
+    "kubatko_yeager_maggi_2013": "3d",
+    "taylor_wingate_bos_2007": "2d",
+    "graef_s2_2013": "2d",
     "zaidi_2026": "2d",
     "berntsen_espelid_1990": "2d",
     "cools_haegemans_1987": "2d",
