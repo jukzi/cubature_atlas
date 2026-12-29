@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-16-52-PO-DU",
+ "file": "rules/literature/2d/triangle/sym/dunavant_1985/CA-T2-16-52-PO-DU.json",
+ "domain": "triangle",
+ "degree": 16,
+ "points": 52,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "f8d0e31f28ed3b33",
+ "stored": {
+  "res_bound": 6.841419498716447e-15,
+  "res_ok": true,
+  "margin_exact": -0.004341002614139,
+  "minw_exact": 0.0011931220964195,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.283647763692642e-17,
+  "kratio": 0.6666666666721934,
+  "mode": "sym6",
+  "equations": 43,
+  "unknowns": 43,
+  "dist": 1.7481726799091984e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}
