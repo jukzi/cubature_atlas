@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-17-171-NI-XU04",
+ "file": "rules/literature/2d/disk/interpolation/xu_2004/CA-B2-17-171-NI-XU04.json",
+ "domain": "disk",
+ "degree": 17,
+ "points": 171,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "791ed217b1071300",
+ "stored": {
+  "res_bound": 3.037940673133175e-13,
+  "res_ok": true,
+  "margin_exact": 0.007991875157358774,
+  "minw_exact": -0.00026142528478101563,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6316864962454452e-15,
+  "mode": "mirror",
+  "equations": 90,
+  "unknowns": 261,
+  "dist": 1.0342596623190038e-14,
+  "pos": false,
+  "neg": true,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.32,
+ "ok_stored": true,
+ "ok_exist": true
+}
