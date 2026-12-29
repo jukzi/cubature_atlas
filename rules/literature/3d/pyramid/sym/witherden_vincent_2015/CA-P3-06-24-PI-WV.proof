@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-06-24-PI-WV",
+ "file": "rules/literature/3d/pyramid/sym/witherden_vincent_2015/CA-P3-06-24-PI-WV.json",
+ "domain": "pyramid",
+ "degree": 6,
+ "points": 24,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1e05dfac29129ecb",
+ "stored": {
+  "res_bound": 5.2720348018450176e-15,
+  "res_ok": true,
+  "margin_exact": 5e-39,
+  "minw_exact": 0.005786880848993164,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.054018823565841e-17,
+  "kratio": 0.666666666667519,
+  "mode": "sym8",
+  "equations": 20,
+  "unknowns": 23,
+  "dist": 1.135581912613336e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
