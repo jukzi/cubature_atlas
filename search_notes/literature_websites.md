@@ -1,0 +1,174 @@
+# Literature website review ledger
+
+Purpose: track what has actually been examined so subsequent searches do not repeat the same work. This operational ledger complements [literature.md](../literature.md) (bibliography and research outcomes) and [references.json](../content/references.json) (stable citations). It is not a claim that every rule on a cited site has been evaluated.
+
+## How to maintain this file
+
+- Before a search, scan the existing URLs and DOIs, including the bibliography and current rule families/PRs. Prefer previously unexamined sources or unresolved concrete leads over repeating identical queries. Check changed datasets again when the version/date changes.
+- Record each reviewed page, data download or query with review date, domain, candidate family/quality, coverage (degree/node count where known), evidence/access and outcome: `lead`, `index reviewed`, `data compared`, `imported/proposed`, `duplicate`, `no usable rules`, `blocked`, or `failed validation`. Explicitly distinguish checking bibliographic metadata from inspecting source nodes and weights. Add the PR/reference link or the reason for not importing. Never mark a whole site exhausted if only some tables were checked.
+- Keep the existing bibliography rules: verify original sources, exact numerical provenance and reuse terms, add a reference to literature.md and references.json as appropriate; no reconstructed or adjusted original published tuples. Derived rules must be explicitly distinguished from originals.
+- Rotate research across every Atlas region and eligible family, including interval (literature only; no numerical search), triangle, square, disk, sphere S², tetrahedron, cube, pyramid, prism, ball, hypersphere S³, pentatope, tesseract and hyperball. Include positive/negative and interior/exterior, full symmetry, interpolation, boundary and recursive collocation, equal weights and theoretical weights; look for efficient new rules rather than product-rule duplicates. Record excluded weights/domains or unavailable data.
+
+## Source websites and concrete follow-up leads
+
+| Reviewed | URL | Coverage / status | Outcome and next step |
+|---|---|---|---|
+| 2026-12-29 | <https://nines.cs.kuleuven.be/ecf/> | Cubature encyclopedia, all dimensions; index reviewed | Public overview and references identified. The site says actual nodes and weights require login; do not bypass or assume reviewed. Public table endpoint below. |
+| 2026-12-29 | <https://nines.cs.kuleuven.be/ecf/mtables.html> | Cubes, balls, simplices, 2D–4D; blocked by unreadable frames | Review individual public table links or original referenced publications; no new tuples obtained. |
+| 2026-12-29 | <https://nines.cs.kuleuven.be/ecf/datafiles.html> | Data-file description; blocked | Not readable via current fetch; points/weights protected according to index. |
+| 2026-12-29 | <https://dlmf.nist.gov/3.5#x> | Disk/square, index and Table 3.5.21 reviewed | Stroud (1971) formulas with normalized weights; compare exact low-degree rules against existing Stroud family before considering import. |
+| 2026-12-29 | <https://www.math.unipd.it/~alvise/sets.html> | Interval/triangle/square/disk/sphere/tetrahedron/cube; index discoverable, redirected direct fetch | Relevant author-maintained pointsets. Several Padua, Festa–Sommariva and other families already known; check remaining individual tables, not all exhausted. |
+| 2026-12-29 | <https://github.com/zgimbutas/triasymq> | Triangle/square/tetrahedron/cube, published source tables | Previously imported/compared several table series; latest square/interpolation PRs #2686–2691 and existing Xiao–Gimbutas families. Check newly released or not-yet-covered tables before import. |
+| 2026-12-29 | <https://people.sc.fsu.edu/~jburkardt/py_src/pyramid_jaskowiec_rule/pyramid_jaskowiec_rule.html> | Pyramid, degree ≤20; index reviewed | Jaśkowiec–Sukumar source already represented; check for genuinely uncovered variants, not mirrors. |
+| 2026-12-29 | <https://people.sc.fsu.edu/~jburkardt/c_src/prism_jaskowiec_rule/prism_jaskowiec_rule.html> | Prism, degree ≤20; index reviewed | Known Jaśkowiec–Sukumar family. Avoid duplicating source. |
+| 2026-12-29 | <https://people.sc.fsu.edu/~jburkardt/py_src/tetrahedron_jaskowiec_rule/tetrahedron_jaskowiec_rule.html> | Tetrahedron, degree ≤20; index reviewed | Known Jaśkowiec–Sukumar family. |
+| 2026-12-29 | <https://people.math.sc.edu/Burkardt/c_src/cube_arbq_rule/cube_arbq_rule.html> | Cube, degree ≤15; index reviewed | Xiao–Gimbutas transcription; compare original source, not a new paper. |
+| 2026-12-29 | <https://people.math.sc.edu/Burkardt/f_src/sandia_cubature/sandia_cubature.html> | Higher-dimensional weighted/unweighted rules, index reviewed | Filter constant-weight domains, compare with Stroud/Sandia references. Not all data evaluated. |
+| 2026-12-29 | <https://people.math.sc.edu/burkardt/datasets/quadrature_rules_pyramid/quadrature_rules_pyramid.html> | Pyramid, index reviewed | Check Felippa named formulas against Atlas; do not import redundant tensor products. |
+| 2026-12-29 | <https://people.sc.fsu.edu/~jburkardt/datasets/quadrature_rules_tri/quadrature_rules_tri.html> | Triangle, index reviewed | Multiple old table variants; cross-check citations and exact nodes. |
+| 2026-12-29 | <https://people.math.sc.edu/Burkardt/datasets/sphere_design_rule/sphere_design_rule.html> | S² equal weights, index reviewed | Hardin–Sloane designs already represented in Atlas; check uncovered designs/version. |
+| 2026-12-29 | <https://zenodo.org/records/10042399> | S² positive weights, Tanaka/Gräf; lead | Earlier downloads blocked; indexed dataset with coordinate/weight normalization stated. Retry only actual available data. |
+| 2026-12-29 | <https://hal.archives-ouvertes.fr/hal-03223150/file/xyzwCSN.zip> | S² cubed-sphere quadrature, lead | Published 2022 article links archive; compare against existing cubed-sphere families before import. |
+| 2026-12-29 | <https://github.com/NittanyLion/quadriceps-r> | 2D–5D cube, lead | Pinkse 2026 package documentation identifies uniform and Gaussian-weight rules; inspect uniform 2D/3D/4D only, compare existing Pinkse source. |
+| 2026-12-29 | <https://doi.org/10.5281/zenodo.22904159> | Pinkse cube datasets, lead | Exact source/versions, verify 4D availability. |
+| 2026-12-29 | <https://github.com/FEniCS/basix/blob/main/cpp/basix/quadrature.cpp> | Simplex/box/prism/pyramid, index reviewed | Source implementation identifies rules; trace back to original publications; skip duplicate product rules. |
+| 2026-12-29 | <https://api.openalex.org/works?filter=title_and_abstract.search:cubature,publication_year:%3E2000,is_oa:true> | Multi-domain research discovery query, lead/blocked previously | Earlier anonymous API received HTTP 429; resume by domain and year if available, or use indexed public results. Record pages/cursors actually inspected. |
+
+## Baseline: publication links already in the repository
+
+The following 132 distinct URLs are seeded from the existing bibliography and citations at commit `40c6ddc1bc8b6b7f9f80a5062105ab74c4c6c349`. `used in Atlas`, `tried` and `not used yet` reflect the existing bibliography sections, not a fresh exhaustive reading of the whole website or every supplement. Reference numbers are stable. Do not import a second copy of already represented rules; inspect unresolved data only.
+
+| URL | Existing bibliography / citation status |
+|---|---|
+| <https://archive.org/details/approximatecalcu0000stro_b8j7/> | used in Atlas; reference [2] |
+| <https://arxiv.org/abs/1105.0410> | not used yet |
+| <https://arxiv.org/abs/1111.5094> | used in Atlas |
+| <https://arxiv.org/abs/1201.5885> | used in Atlas |
+| <https://arxiv.org/abs/1409.1865> | used in Atlas |
+| <https://arxiv.org/abs/1701.03958> | used in Atlas |
+| <https://arxiv.org/abs/1803.03889> | not used yet |
+| <https://arxiv.org/abs/2011.05000> | not used yet |
+| <https://arxiv.org/abs/2108.02848> | not used yet |
+| <https://arxiv.org/abs/2311.15576> | used in Atlas |
+| <https://arxiv.org/abs/2407.09903> | used in Atlas; reference [27] |
+| <https://arxiv.org/abs/2409.02027> | used in Atlas |
+| <https://arxiv.org/abs/2511.13778> | not used yet |
+| <https://arxiv.org/abs/2511.15425> | not used yet |
+| <https://arxiv.org/abs/2601.14488> | used in Atlas; reference [30] |
+| <https://arxiv.org/abs/2609.26840> | used in Atlas; reference [31] |
+| <https://arxiv.org/abs/math/0501496> | tried; reference [121] |
+| <https://arxiv.org/abs/math/0502473> | used in Atlas |
+| <https://arxiv.org/abs/math/0509101> | used in Atlas; reference [15] |
+| <https://catalogues.royalsociety.org/CalmView/Record.aspx?id=CLP%2F22ii%2F5&src=CalmView.Catalog> | used in Atlas |
+| <https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.lebedev_rule.html> | used in Atlas; reference [40] |
+| <https://documen.tician.de/modepy/quadrature.html> | reference [99] |
+| <https://doi.org/10.1002/nme.1620210612> | used in Atlas |
+| <https://doi.org/10.1002/nme.6313> | used in Atlas; reference [22] |
+| <https://doi.org/10.1002/nme.6528> | used in Atlas; reference [23] |
+| <https://doi.org/10.1002/nme.6600> | used in Atlas; reference [24] |
+| <https://doi.org/10.1002/zamm.19580380102> | used in Atlas; reference [1] |
+| <https://doi.org/10.1007/978-1-4613-1997-9> | used in Atlas; reference [7] |
+| <https://doi.org/10.1007/978-3-0348-6288-2_17> | used in Atlas; reference [4] |
+| <https://doi.org/10.1007/978-3-319-72456-0_57> | used in Atlas; reference [41] |
+| <https://doi.org/10.1007/BF01060030> | used in Atlas; reference [9] |
+| <https://doi.org/10.1007/BF01386223> | used in Atlas |
+| <https://doi.org/10.1007/BF01462272> | used in Atlas; reference [3] |
+| <https://doi.org/10.1007/BF01932995> | used in Atlas |
+| <https://doi.org/10.1007/BF02162160> | used in Atlas; reference [78] |
+| <https://doi.org/10.1007/bf02247942> | reference [8] |
+| <https://doi.org/10.1007/BF02711518> | used in Atlas; reference [64] |
+| <https://doi.org/10.1007/s00366-024-02080-1> | used in Atlas |
+| <https://doi.org/10.1007/s10665-025-10456-5> | reference [134] |
+| <https://doi.org/10.1007/s10915-022-01890-z> | reference [137] |
+| <https://doi.org/10.1007/s10915-024-02656-5> | used in Atlas; reference [39] |
+| <https://doi.org/10.1007/s10957-005-6389-0> | not used yet |
+| <https://doi.org/10.1016/0012-365X(92> | used in Atlas |
+| <https://doi.org/10.1016/0012-365X(92)90552-Q> | reference [67] |
+| <https://doi.org/10.1016/0045-7825(86> | used in Atlas |
+| <https://doi.org/10.1016/0045-7825(86)90059-9> | reference [97] |
+| <https://doi.org/10.1016/0377-0427(93> | used in Atlas |
+| <https://doi.org/10.1016/0377-0427(93)90027-9> | reference [10] |
+| <https://doi.org/10.1016/j.aml.2024.109444> | reference [29] |
+| <https://doi.org/10.1016/j.apnum.2021.03.019> | used in Atlas; reference [43] |
+| <https://doi.org/10.1016/j.cam.2005.04.005> | used in Atlas; reference [16] |
+| <https://doi.org/10.1016/j.cam.2007.04.050> | used in Atlas; reference [17] |
+| <https://doi.org/10.1016/j.cam.2012.03.032> | reference [98] |
+| <https://doi.org/10.1016/j.cam.2012.05.021> | used in Atlas; reference [20] |
+| <https://doi.org/10.1016/j.cam.2012.06.004> | reference [19] |
+| <https://doi.org/10.1016/j.cam.2014.01.007> | reference [110] |
+| <https://doi.org/10.1016/j.cam.2015.08.001> | used in Atlas; reference [38] |
+| <https://doi.org/10.1016/j.cam.2016.03.013> | not used yet; reference [69] |
+| <https://doi.org/10.1016/j.cam.2021.114076> | used in Atlas; reference [45] |
+| <https://doi.org/10.1016/j.cam.2022.114142> | used in Atlas; reference [65] |
+| <https://doi.org/10.1016/j.cam.2023.115643> | reference [118] |
+| <https://doi.org/10.1016/j.cam.2025.116782> | used in Atlas; reference [28] |
+| <https://doi.org/10.1016/j.camwa.2009.10.027> | used in Atlas; reference [18] |
+| <https://doi.org/10.1016/j.camwa.2015.02.014> | used in Atlas; reference [37] |
+| <https://doi.org/10.1016/j.camwa.2015.03.017> | reference [21] |
+| <https://doi.org/10.1016/j.camwa.2020.07.004> | used in Atlas; reference [44] |
+| <https://doi.org/10.1016/j.camwa.2022.08.016> | used in Atlas; reference [25] |
+| <https://doi.org/10.1016/j.camwa.2023.06.001> | used in Atlas; reference [26] |
+| <https://doi.org/10.1016/j.compfluid.2013.01.002> | reference [120] |
+| <https://doi.org/10.1016/j.jcp.2017.08.041> | used in Atlas |
+| <https://doi.org/10.1016/j.procs.2016.05.303> | not used yet |
+| <https://doi.org/10.1016/S0377-0427(99> | used in Atlas |
+| <https://doi.org/10.1016/S0377-0427(99)00229-0> | reference [12] |
+| <https://doi.org/10.1016/S0885-064X(03> | used in Atlas |
+| <https://doi.org/10.1016/S0885-064X(03)00011-6> | reference [14] |
+| <https://doi.org/10.1016/S0898-1221(03> | used in Atlas |
+| <https://doi.org/10.1016/S0898-1221(03)90004-6> | reference [13] |
+| <https://doi.org/10.1017/S0962492900002701> | used in Atlas; reference [11] |
+| <https://doi.org/10.1023/A:1004420829610> | reference [136] |
+| <https://doi.org/10.1023/B:ACOM.0000016428.25905.da> | reference [131] |
+| <https://doi.org/10.1090/S0002-9904-1933-05677-X> | reference [138] |
+| <https://doi.org/10.1090/S0025-5718-1963-0159418-2> | used in Atlas; reference [63] |
+| <https://doi.org/10.1090/S0025-5718-1964-0169378-7> | used in Atlas; reference [74] |
+| <https://doi.org/10.1090/S0025-5718-1969-0258281-4> | used in Atlas; reference [62] |
+| <https://doi.org/10.1090/S0025-5718-1971-0300440-5> | used in Atlas; reference [61] |
+| <https://doi.org/10.1090/S0025-5718-1975-0368393-5> | used in Atlas; reference [60] |
+| <https://doi.org/10.1090/S0025-5718-2013-02762-7> | used in Atlas; reference [73] |
+| <https://doi.org/10.1090/S0025-5718-68-99866-9> | used in Atlas; reference [34] |
+| <https://doi.org/10.1090/S0025-5718-71-99709-2> | used in Atlas; reference [80] |
+| <https://doi.org/10.1090/S0025-5718-97-00861-2> | used in Atlas; reference [36] |
+| <https://doi.org/10.1093/imanum/19.2.317> | reference [145] |
+| <https://doi.org/10.1093/imanum/drz016> | not used yet |
+| <https://doi.org/10.1109/ITW.2003.1216742> | used in Atlas; reference [77] |
+| <https://doi.org/10.1109/SAMPTA.2017.8024337> | used in Atlas |
+| <https://doi.org/10.1137/040615572> | used in Atlas; reference [75] |
+| <https://doi.org/10.1137/050625801> | not used yet |
+| <https://doi.org/10.1137/0704004> | used in Atlas; reference [79] |
+| <https://doi.org/10.1137/0708025> | used in Atlas; reference [42] |
+| <https://doi.org/10.1137/0710036> | used in Atlas |
+| <https://doi.org/10.1137/0715019> | used in Atlas; reference [72] |
+| <https://doi.org/10.1137/0731013> | not used yet |
+| <https://doi.org/10.1137/090780882> | not used yet |
+| <https://doi.org/10.1137/110860082> | not used yet; reference [109] |
+| <https://doi.org/10.1137/18M1175549> | reference [141] |
+| <https://doi.org/10.1137/19M130100X> | used in Atlas |
+| <https://doi.org/10.1137/S0036142998337247> | reference [135] |
+| <https://doi.org/10.1553/etna_vol51s219> | used in Atlas; reference [68] |
+| <https://doi.org/10.3390/sym2031423> | used in Atlas; reference [76] |
+| <https://doi.org/10.4208/jcm.v27.n1.p89> | used in Atlas; reference [96] |
+| <https://doi.org/10.5281/zenodo.24085371> | used in Atlas; reference [49] |
+| <https://doi.org/10.5281/zenodo.25200184> | used in Atlas; reference [48] |
+| <https://encyclopediaofmath.org/wiki/Lobatto_quadrature_formula> | used in Atlas |
+| <https://github.com/libMesh/libmesh/releases/tag/v1.8.4> | reference [142] |
+| <https://github.com/zgimbutas/triasymq/blob/7cc61227a347dd334bf328c667b2dd1681f04386/tables/triaintq/data_post.m> | reference [132] |
+| <https://github.com/zgimbutas/triasymq/commit/8e756e0d5e2a0edc0bf656cc5e7a7a10c290682c> | reference [130] |
+| <https://jeanpierre-croisille.fr/images/document/publication/optimalQuadrature_20241121.pdf> | used in Atlas; reference [66] |
+| <https://mathnet.ru/eng/smj4866> | used in Atlas |
+| <https://osebje.famnit.upr.si/~vito.vitrih/papers/CubatureRules_rev.pdf> | reference [140] |
+| <https://pages.uoregon.edu/yuan/paper/ball-inter.pdf> | reference [146] |
+| <https://people.math.ethz.ch/~waldvoge/Papers/fejer.pdf> | reference [139] |
+| <https://people.math.sc.edu/Burkardt/f_src/cube_arbq_rule/cube_arbq_rule.html> | reference [33] |
+| <https://people.math.sc.edu/Burkardt/f_src/testpack/testpack.html> | used in Atlas; reference [5] |
+| <https://people.math.sc.edu/Burkardt/f_src/triangle_dunavant_rule/triangle_dunavant_rule.html> | reference [6] |
+| <https://www-user.tu-chemnitz.de/~potts/workgroup/graef/quadrature/index.php.en> | reference [116]; reference [122] |
+| <https://www.cs.kuleuven.be/publicaties/lirias/TEST2/numapub.php?year=1987> | reference [101] |
+| <https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html> | reference [102]; reference [108]; reference [105]; reference [107]; reference [106]; reference [104]; reference [100]; reference [103]; reference [32] |
+| <https://www.math.unipd.it/~marcov/pdf/hyperquad.pdf> | reference [133] |
+| <https://www.mathnet.ru/eng/dan29027> | used in Atlas; reference [35] |
+| <https://www.mathnet.ru/eng/dan40411> | used in Atlas; reference [46] |
+| <https://www.numdam.org/item/JMPA_1874_2_19__19_0/> | used in Atlas |
+| <https://www.preprints.org/manuscript/202612.0607> | reference [117] |
+| <https://www.si.edu/object/siris_sil_414197> | used in Atlas |
