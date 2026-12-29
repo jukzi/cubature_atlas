@@ -2758,7 +2758,7 @@
   [0.9627345545249291, -0.9627345545249291, 0.0002470899171244577],
   [0.9627345545249291, 0.9627345545249291, 0.0002470899171244577]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry boundary-collocated PI rule on [-1, 1]^2 with fixed LGL edge nodes and 341 interior orbits solved by Levenberg-Marquardt; compact warm start: staggered angle lattice 0.77",

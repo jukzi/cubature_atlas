@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-125-3213-PI-SBR",
+ "file": "rules/atlas/sym/recursive_collocated/square/CA-C2-125-3213-PI-SBR.json",
+ "domain": "square",
+ "degree": 125,
+ "points": 3213,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2e1e924ba0418286",
+ "stored": {
+  "res_bound": 1.2543941747984926e-13,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 6.633512816700501e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.524295366630914e-16,
+  "kratio": 0.6666914234562961,
+  "mode": "sym8",
+  "equations": 1024,
+  "unknowns": 1202,
+  "dist": 9.116565190037238e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 7.13,
+ "ok_stored": true,
+ "ok_exist": true
+}
