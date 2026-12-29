@@ -14,6 +14,7 @@ from urllib.parse import urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build_atlas
+import rule_paths
 
 
 class LanguageLinks(HTMLParser):
@@ -50,8 +51,14 @@ class LanguageLinkTests(unittest.TestCase):
                 texts[lang].setdefault(k, v)
         docs = {lang: "<p>" + lang + "</p>" for lang in build_atlas.LANGS}
         site = root / "site"
-        with patch.multiple(build_atlas, ROOT=str(root), RULES=str(root / "rules"), SITE=str(site),
-                            _BLOBS_USED=set()), patch.dict(os.environ, {"ATLAS_CACHE_DIR": str(root / "cache")}):
+        rules = root / "rules"
+        # The alias router also resolves relocated paths through rule_paths'
+        # repository root. Point it at this empty *canonical* fixture, not the
+        # live, growing Atlas tree (the language test needs no actual rules).
+        (rules / "literature" / "1d" / "interval").mkdir(parents=True)
+        with (patch.multiple(build_atlas, ROOT=str(root), RULES=str(rules), SITE=str(site),
+                            _BLOBS_USED=set()), patch.object(rule_paths, "REPO_RULES", rules),
+                patch.dict(os.environ, {"ATLAS_CACHE_DIR": str(root / "cache")})):
             self.assertEqual(build_atlas.build_site([], texts, docs, {}, preview=preview), 8)
         return site
 
