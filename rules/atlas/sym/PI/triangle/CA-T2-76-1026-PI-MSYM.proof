@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-76-1026-PI-MSYM",
+ "file": "rules/atlas/sym/PI/triangle/CA-T2-76-1026-PI-MSYM.json",
+ "domain": "triangle",
+ "degree": 76,
+ "points": 1026,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f56cee11bacb6493",
+ "stored": {
+  "res_bound": 6.299301280578488e-14,
+  "res_ok": true,
+  "margin_exact": 0.0002240790019124907,
+  "minw_exact": 8.598178341634023e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1239433253976194e-16,
+  "kratio": 0.6667387756557464,
+  "mode": "sym6",
+  "equations": 703,
+  "unknowns": 708,
+  "dist": 1.5724673253112767e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 21.3,
+ "ok_stored": true,
+ "ok_exist": true
+}
