@@ -290,6 +290,27 @@ def tetra_vg(path, degree):
     return X, w / scale, inside, scale
 
 
+def sbp_rule(directory, prefix, dim):
+    """Worku-Hicken-Zingg SBP quadrature rule (positive weights, nodes on the boundary allowed): file <prefix><degree>_n<N>_ext.dat in the directory `directory`
+    (a table of the orbits, a blank line, then one node per line (some files continue with the data of the facet rule after a line of "="): x, y, (z), w on the simplex with the vertex coordinates -1 and 1); mapped by x -> (x+1)/2,
+    weights divided by 2^dim."""
+    def reader(path, degree):
+        base = os.path.join(path, directory)
+        names = [n for n in os.listdir(base) if re.fullmatch(re.escape(prefix) + r"%d_n\d+_ext\.dat" % degree, n)]
+        if len(names) != 1:
+            raise SystemExit("degree %d: expected one file, found %s" % (degree, names))
+        with open(os.path.join(base, names[0]), encoding="utf-8") as fh:
+            text = fh.read()
+        body = text.split("\n\n", 1)[1].split("=====")[0]
+        t = np.array([float(v) for v in body.split()]).reshape(-1, dim + 1)
+        X = (t[:, :dim] + 1.0) / 2.0
+        w = t[:, dim] / 2.0 ** dim
+        inside = float(min(X.min(), (1.0 - X.sum(axis=1)).min()))
+        scale = float(w.sum()) / (1.0 / 2.0 if dim == 2 else 1.0 / 6.0)
+        return X, w / scale, inside, scale
+    return reader
+
+
 def triangle_wk(path, degree):
     """Worku-Hicken-Zingg triangle rule: file tri_q<degree>_n<N>_ext.dat in the directory `path`; three header lines, then one block per node
     (x, y, w on separate lines, blank line between blocks) on the triangle with the vertices (-1,-1), (1,-1), (-1,1); mapped by x -> (x+1)/2, weights divided by 4."""
@@ -526,6 +547,69 @@ SOURCES = {
         "author": "Vander Galien",
         "source": "C. Vander Galien: Twenty-one fully symmetric quadrature rules with positive weights and interior nodes for the tetrahedron and triangular prism. Zenodo dataset, version 1.1 (2026), doi:10.5281/zenodo.25200184 (CC BY 4.0; the author states that the rules were found with the help of AI models and certified with interval arithmetic); decimal tables of the rules, mapped to the atlas tetrahedron without change.",
     },
+    "sbp_tri_lg": {
+        "retrieved": "2026-12-29",
+        "family": "worku_hicken_zingg_sbp_2024",
+        "tag": "WHS",
+        "domain": "triangle",
+        "letter": "T2",
+        "key": "whs",
+        "reader": sbp_rule("quadrature_data/tri/expanded", "tri_lg_q", 2),
+        "symmetry": "full",
+        "author": "Worku–Hicken–Zingg",
+        "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24, doi:10.1007/s10915-024-02656-5, arXiv:2311.15576; triangle rules with the Legendre-Gauss facet rule on the edges; data: github.com/OptimalDesignLab/SummationByParts.jl (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (weights divided by 2^d); the build re-checks the moment equations.",
+    },
+    "sbp_tri_lgl": {
+        "suffix": "-a",
+        "retrieved": "2026-12-29",
+        "family": "worku_hicken_zingg_sbp_2024",
+        "tag": "WHS",
+        "domain": "triangle",
+        "letter": "T2",
+        "key": "whs",
+        "reader": sbp_rule("quadrature_data/tri/expanded", "tri_lgl_q", 2),
+        "symmetry": "full",
+        "author": "Worku–Hicken–Zingg",
+        "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24, doi:10.1007/s10915-024-02656-5, arXiv:2311.15576; triangle rules with the Legendre-Gauss-Lobatto facet rule on the edges; data: github.com/OptimalDesignLab/SummationByParts.jl (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (weights divided by 2^d); the build re-checks the moment equations.",
+    },
+    "sbp_tet": {
+        "retrieved": "2026-12-29",
+        "family": "worku_hicken_zingg_sbp_2024",
+        "tag": "WHS",
+        "domain": "tetra",
+        "letter": "T3",
+        "key": "whs",
+        "reader": sbp_rule("quadrature_data/tet/expanded", "tet_q", 3),
+        "symmetry": "full",
+        "author": "Worku–Hicken–Zingg",
+        "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24, doi:10.1007/s10915-024-02656-5, arXiv:2311.15576; tetrahedron rules for diagonal-E operators; data: github.com/OptimalDesignLab/SummationByParts.jl (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (weights divided by 2^d); the build re-checks the moment equations.",
+    },
+    "sbp_pbtri": {
+        "suffix": "-b",
+        "retrieved": "2026-12-29",
+        "family": "worku_hicken_zingg_sbp_2024",
+        "tag": "WHS",
+        "domain": "triangle",
+        "letter": "T2",
+        "key": "whs",
+        "reader": sbp_rule("pb_quadrature_data/tri/expanded", "tri_linelgl_q", 2),
+        "symmetry": "full",
+        "author": "Worku–Hicken–Zingg",
+        "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24, doi:10.1007/s10915-024-02656-5, arXiv:2311.15576; triangle rules with the nodes of the Legendre-Gauss-Lobatto rule on the edges (positive weights, boundary nodes); data: github.com/OptimalDesignLab/SummationByParts.jl (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (weights divided by 2^d); the build re-checks the moment equations.",
+    },
+    "sbp_pbtet": {
+        "suffix": "-a",
+        "retrieved": "2026-12-29",
+        "family": "worku_hicken_zingg_sbp_2024",
+        "tag": "WHS",
+        "domain": "tetra",
+        "letter": "T3",
+        "key": "whs",
+        "reader": sbp_rule("pb_quadrature_data/tet/expanded", "tet_q", 3),
+        "symmetry": "full",
+        "author": "Worku–Hicken–Zingg",
+        "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24, doi:10.1007/s10915-024-02656-5, arXiv:2311.15576; tetrahedron rules with boundary nodes and positive weights; data: github.com/OptimalDesignLab/SummationByParts.jl (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (weights divided by 2^d); the build re-checks the moment equations.",
+    },
     "triangle_wk": {
         "retrieved": "2026-11-28",
         "family": "worku_hicken_zingg_2024",
@@ -618,6 +702,11 @@ for _t, _dom, _letter, _sym in XG_TABLES:
 RETRIEVED = "2026-11-20"
 BURKARDT = "https://people.sc.fsu.edu/~jburkardt/f_src/%s/%s.f90"
 DATA = {
+    "sbp_tri_lg": "github.com/OptimalDesignLab/SummationByParts.jl (commit ed2a9bc), file quadrature_data/tri/expanded/tri_lg_q<degree>_n<N>_ext.dat",
+    "sbp_tri_lgl": "github.com/OptimalDesignLab/SummationByParts.jl (commit ed2a9bc), file quadrature_data/tri/expanded/tri_lgl_q<degree>_n<N>_ext.dat",
+    "sbp_tet": "github.com/OptimalDesignLab/SummationByParts.jl (commit ed2a9bc), file quadrature_data/tet/expanded/tet_q<degree>_n<N>_ext.dat",
+    "sbp_pbtri": "github.com/OptimalDesignLab/SummationByParts.jl (commit ed2a9bc), file pb_quadrature_data/tri/expanded/tri_linelgl_q<degree>_n<N>_ext.dat",
+    "sbp_pbtet": "github.com/OptimalDesignLab/SummationByParts.jl (commit ed2a9bc), file pb_quadrature_data/tet/expanded/tet_q<degree>_n<N>_ext.dat",
     "tetra_vg": "quadrature-v1.1.zip (Zenodo record 25200184), rules/tet{degree}-<N>/decimal/barycentric.txt",
     "triangle_xg": "J. Burkardt, " + BURKARDT % ("triangle_symq_rule", "triangle_symq_rule") + ", subroutine rule{degree}",
     "tetra_xg": "J. Burkardt, " + BURKARDT % ("tetrahedron_arbq_rule", "tetrahedron_arbq_rule") + ", subroutine rule{degree}",
@@ -669,9 +758,10 @@ def build_rule(cfg, degree, root, subs, max_p, name, any_count=False):
         cert = C.certificate(cfg["domain"], degree, X, W)
         nc = {"N": int(n), "M": int(cert["M"]), "p": int(cert["p"]), "res": float(cert["resid"]), "sigma": float(cert["sigma"]),
               "h": float(cert["h"]), "rad": float(cert["radius"]), "cert": bool(cert["certified"]), "inside": bool(cert["inside"])}
-    rid = "CA-%s-%02d-%d-PI-%s" % (cfg["letter"], degree, n, cfg["tag"])
+    quality = "PI"
+    rid = "CA-%s-%02d-%d-%s-%s%s" % (cfg["letter"], degree, n, quality, cfg["tag"], cfg.get("suffix", ""))
     rule = {"id": rid, "family": cfg["family"], "domain": cfg["domain"], "dimension": X.shape[1], "degree": degree, "points": int(n),
-            "quality": "PI", "origin": "literature",
+            "quality": quality, "origin": "literature",
             "method": "taken from the literature (printed numbers read from the data table, weights scaled to the domain volume), moment equations re-checked by the build",
             "author": cfg["author"], "source": source_text(cfg, name, degree), "status": "proven", "symmetry": symmetry}
     if nc is not None:
