@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-20-77-PO-PPA",
+ "file": "rules/literature/2d/papanicolopulos_asymmetric_2016/triangle/CA-T2-20-77-PO-PPA.json",
+ "domain": "triangle",
+ "degree": 20,
+ "points": 77,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "7491ea5cdf20333b",
+ "stored": {
+  "res_bound": 7.913835496728269e-15,
+  "res_ok": true,
+  "margin_exact": -0.2139722826185561,
+  "minw_exact": 1.6636015949965154e-09,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4385985033688257e-16,
+  "kratio": 0.6666666670508683,
+  "mode": "full",
+  "equations": 231,
+  "unknowns": 231,
+  "dist": 4.7145376242650616e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.27,
+ "ok_stored": true,
+ "ok_exist": true
+}
