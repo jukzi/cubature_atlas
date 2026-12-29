@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "All real Zernike moments, analytic derivatives; warm unrestricted one-node deletion from CA-B2-19-68-PI-MPC (git blob 2169289d601da7feb407b256bc4fc8b28f0c1392), accepted counts [68, 67, 66, 65]; weighted nearest-neighbor centroid merge, damped Gauss-Newton in logistic radius and positive log-mass variables. Antipodal pair elimination and analytical Zernike-moment refitting (C2 symmetry), from the canonical Atlas rule rules/atlas/sym/PI/disk/CA-B2-19-72-PI-MSYM.json, through 70 nodes to 68. Strictly positive weights and interior nodes maintained.",
  "reproduce": {"script": "code/disk_pi_warm_reduce.py", "seed": [19436, 20261248], "command": "python code/disk_cyclic_reduce.py --source rules/atlas/sym/PI/disk/CA-B2-19-72-PI-MSYM.json --degree 19 --target 70 --seed 19436 --seconds 64 --out results/step-70 && python code/disk_cyclic_reduce.py --source results/step-70/CA-B2-19-70-PI-MPC.json --degree 19 --target 68 --seed 19437 --seconds 36 --out results/step-68 && python code/disk_pi_warm_reduce.py --degree 18 --source rules/atlas/asym/PI/disk/CA-B2-19-68-PI-MPC.json --seed 20261248 --seconds 145.0 --out DIR"},
  "nodes": [
