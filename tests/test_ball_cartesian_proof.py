@@ -62,6 +62,17 @@ def evaluate(poly, p):
 
 
 class CartesianBallProofTests(unittest.TestCase):
+    def test_equal_weight_proof_budget_uses_available_memory(self):
+        # Degree 19, 882 equal-weight nodes needs 4.07M entries, slightly
+        # above the old static 4M cap. Keep a real RAM guard instead.
+        bp.equal_system_fits(19, 882, 1539)  # load shared memory helper
+        with patch("search_memory.available_ram_bytes", return_value=8*2**30):
+            self.assertTrue(bp.equal_system_fits(19, 882, 1539))
+        with patch("search_memory.available_ram_bytes", return_value=256*2**20):
+            self.assertFalse(bp.equal_system_fits(19, 882, 1539))
+        with patch("search_memory.available_ram_bytes", return_value=None):
+            self.assertFalse(bp.equal_system_fits(19, 882, 1539))
+
     def test_cartesian_basis_orthogonality_exact_monomials(self):
         rr = [(i,j,k) for i in range(4) for j in range(4-i) for k in range(4-i-j)]
         polys = [expansion(r) for r in rr]

@@ -62,6 +62,15 @@ class BallProofDispatchTests(unittest.TestCase):
             c.assert_called_once()
             g.assert_called_once()
 
+    def test_large_equal_failure_reports_actual_fixed_weight_reason(self):
+        X=[(Fraction(1,2),Fraction(0),Fraction(0))]
+        W=[Fraction(4,1)]
+        fixed=({"res_ok": True}, {"proved":False, "reason":"fixed-weight budget"})
+        with patch.object(ball_proof,"MAX_GENERIC",0), \
+             patch.object(ball_proof,"ball_product_proof",return_value=({},dict(proved=False,reason="not product"))), \
+             patch.object(cart,"prove_equal",return_value=fixed):
+            self.assertEqual(ball_proof.check(1,X,W),fixed)
+
     def test_tiny_positive_weight_not_declared_proven_by_dispatch(self):
         X,W=axes(rotated=True)
         W[0]=W[1]=Fraction(1,10**13)

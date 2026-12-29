@@ -622,6 +622,7 @@ def check(n, Xq, Wq):
             return algebraic
 
     pairs = ball_cartesian_proof.exact_pairs(Xq, Wq)
+    equal_failure = None
     # Asymmetric equal-weight rules can require all polynomial moments.
     # Prove them in the orthogonal Cartesian basis with the exact common
     # normalized mass 1/N before the ill-conditioned monomial fallback.
@@ -629,6 +630,7 @@ def check(n, Xq, Wq):
         estored, eexist = ball_cartesian_proof.prove_equal(n, Xq, Wq)
         if eexist.get("proved"):
             return estored, eexist
+        equal_failure = (estored, eexist)
 
     early = None
     large = n >= ORTHOGONAL_FIRST_DEGREE or len(Wq) >= ORTHOGONAL_FIRST_POINTS
@@ -658,4 +660,4 @@ def check(n, Xq, Wq):
         alternate = _orthogonal_proofs(n, Xq, Wq, pairs)
         if alternate is not None:
             return alternate
-    return stored, exist
+    return equal_failure or (stored, exist)

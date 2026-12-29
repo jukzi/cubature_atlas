@@ -26,6 +26,8 @@ unselected variables are fixed. The approximate inverse is arbitrary: the
 strict Krawczyk inclusion is checked with outward-rounded matrix products.
 """
 import math
+from pathlib import Path
+import sys
 from fractions import Fraction
 
 import numpy as np
@@ -38,6 +40,30 @@ EX = 60
 EW = 90
 MAX_SYSTEM = 4e6
 MODE = "ball-cartesian-central"
+
+
+def equal_system_fits(n, nodes, equations):
+    """Budget the fixed-weight proof, including dense and exact-factor workspaces.
+
+    Coordinate-only equations have a smaller working set than the central
+    weighted solver. Keep a conservative allowance for simultaneous dense
+    BLAS/interval temporaries and the two families of triangular factor
+    tables (exact Python integers and interval jets). On platforms where
+    available RAM cannot be queried, retain the previous fixed cap.
+    """
+    code_dir = str(Path(__file__).resolve().parents[1] / "code")
+    if code_dir not in sys.path:
+        sys.path.insert(0, code_dir)
+    from search_memory import available_ram_bytes
+    available = available_ram_bytes()
+    entries = equations * 3 * nodes
+    if available is None:
+        return entries <= MAX_SYSTEM
+    # Includes two centre systems during recentering, QR, inverse and
+    # outward matrix products. Integer bit lengths grow with degree.
+    dense_bytes = 24 * 8 * entries
+    factor_bytes = 6 * (n + 1) * (n + 2) * nodes * (128 + 16 * n)
+    return dense_bytes + factor_bytes <= available // 2
 
 
 def exact_pairs(Xq, Wq):
@@ -425,8 +451,8 @@ def prove_equal(n, Xq, Wq):
         return bad("requires identical positive stored weights and interior nodes")
     M = math.comb(n+3,3)-1
     U = 3*R
-    if M<1 or M>U or M*U>MAX_SYSTEM:
-        return bad("unsupported fixed-weight system size %d x %d" % (M,U))
+    if M<1 or M>U or not equal_system_fits(n, R, M):
+        return bad("fixed-weight system exceeds workspace budget or has too few variables (%d x %d)" % (M,U))
     X = np.array([[int(round(Fraction(t)*(1 << EX))) for t in p] for p in Xq], dtype=object)
     W = np.array([int(round(Fraction(w)*(1 << EW))) for w in Wq], dtype=object)
     devx = max(abs(Fraction(t)-Fraction(int(X[r,a]),1 << EX))
