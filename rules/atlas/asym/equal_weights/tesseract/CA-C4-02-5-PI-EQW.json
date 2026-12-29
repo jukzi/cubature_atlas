@@ -7,8 +7,8 @@
  "points": 5,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
- "symmetry": "none",
+ "status": "proven",
+ "symmetry": "g4",
  "author": "Cubature Atlas",
  "method": "Equal-weight Fourier simplex construction, five points; degree-one moment Gram rank lower bound five.",
  "reproduce": {

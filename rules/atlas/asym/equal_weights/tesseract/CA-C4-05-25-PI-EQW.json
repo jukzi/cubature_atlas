@@ -7,8 +7,8 @@
  "points": 25,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
- "symmetry": "central",
+ "status": "proven",
+ "symmetry": "g2",
  "method": "Equal weights with antipodal pairs and origin, whitened even monomial residual, min norm Newton, positive interior parametrization.",
  "reproduce": {
   "script": "code/equal_central_4d.py",
