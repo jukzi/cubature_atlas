@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "c2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Antipodal pair refit in complete even Zernike basis (center=True), reflection symmetry released, warm source rules/atlas/asym/PI/disk/CA-B2-37-244-PI-MPC.json. Antipodal pair refit in complete even Zernike basis, reflection symmetry released, warm source rules/takaki_2022/disk/CA-B2-37-245-PI-TFR.json.",
  "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 7311, "command": "python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-37-244-PI-MPC.json --degree 37 --target 243 --seed 7311 --seconds 60 --out DIR"},
