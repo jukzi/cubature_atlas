@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "c6",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "C6 sixfold rotational warm start, one analytic Newton step in all invariant Zernike moments; orientation fixed. Additional 220-bit Arb Newton refinement, decimal output.",
  "source": "G. W. Forbes: Comment re: Schemes for cubature over the unit disk found via numerical optimization. JCAM 441 (2024), 115643, https://doi.org/10.1016/j.cam.2023.115643; CC BY 4.0. Published spreadsheet https://ars.els-cdn.com/content/image/1-s2.0-S0377042723005873-mmc1.xlsx; SHA256 6f254374f8266156458a0cdaccabd6f399e63c29703972b8f60e698a7a8b1fcc. Original 12-digit data used as start only.",
