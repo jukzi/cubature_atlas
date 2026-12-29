@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-13-171-PI-ZCL",
+ "file": "rules/literature/3d/tetra/sym/zhang_cui_liu_2009/CA-T3-13-171-PI-ZCL.json",
+ "domain": "tetra",
+ "degree": 13,
+ "points": 171,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e42229cdf86fd09b",
+ "stored": {
+  "res_bound": 7.170462759127543e-15,
+  "res_ok": true,
+  "margin_exact": 0.0008443403189050398,
+  "minw_exact": 6.774197332736304e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.638050779859751e-17,
+  "kratio": 0.6666666666761344,
+  "mode": "sym24",
+  "equations": 54,
+  "unknowns": 56,
+  "dist": 1.8480277191820358e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.24,
+ "ok_stored": true,
+ "ok_exist": true
+}

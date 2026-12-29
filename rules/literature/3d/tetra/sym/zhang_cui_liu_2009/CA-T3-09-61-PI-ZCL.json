@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "method": "Original PHG orbit coefficients, expanded in Cartesian coordinates; weights scaled by reference simplex volume, no refit.",
  "author": "Zhang–Cui–Liu",
  "source": "L. Zhang, T. Cui, H. Liu: A set of symmetric quadrature rules on triangles and tetrahedra. J. Comput. Math. 27(1) (2009), 89–96, DOI:10.4208/jcm.v27.n1.p89. Author PHG 0.7.0 (2009-01-13), src/quad.c revision 1.166 (2008-08-05); Tables 4.1 and 4.2.",
