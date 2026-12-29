@@ -765,7 +765,18 @@
     "sphere3DistTip": "4c98f356e3a81c92",
     "srcInfoGaussPolar4": "eaabb66fee313ecb",
     "symDom_hyperball": "d4195cdd34260bd4",
-    "symDom_sphere3": "0911103d007747a1"
+    "symDom_sphere3": "0911103d007747a1",
+    "qualityFilter": "da936bd75e99d597",
+    "qualityGeometry": "523b9912e283b644",
+    "qualityWeights": "ac248bc0e637a961",
+    "qualityOuter": "241424cc9466fcf1",
+    "qualityInner": "dc9534f93a1be0cf",
+    "qualitySymmetric": "75e69bd26c77c708",
+    "qualityBoundary": "19e79d654c3149bc",
+    "qualityNegative": "15e850505d51544c",
+    "qualityPositive": "f344166335514961",
+    "qualityEqual": "96b86a41ecbdbc6a",
+    "qualityTheoretical": "4a12b70617588574"
   },
   "workspaceLabel": "Рабочая область атласа",
   "workspaceOverview": "Обзор",
@@ -1558,5 +1569,16 @@
   "sphere3DistTip": "Каждый допустимый узел единичной 3-сферы имеет радиус 1 в четырёхмерном пространстве. На её поверхности нет внутреннего центра или радиальных слоёв. Все такие узлы поэтому попадают в один столбец; недопустимые узлы считаются отдельно.",
   "srcInfoGaussPolar4": "Формула произведения в двух полярных плоскостях с 2m равномерными узлами по каждому углу, m = {m} (точна до степени {e}).",
   "symDom_hyperball": "Все ортогональные преобразования сохраняют гипершар. Знаковые перестановки координат образуют конечную подгруппу порядка 384.",
-  "symDom_sphere3": "Все ортогональные преобразования сохраняют 3-сферу. Знаковые перестановки координат образуют конечную подгруппу порядка 384."
+  "symDom_sphere3": "Все ортогональные преобразования сохраняют 3-сферу. Знаковые перестановки координат образуют конечную подгруппу порядка 384.",
+  "qualityFilter": "Качество правил",
+  "qualityGeometry": "Геометрия",
+  "qualityWeights": "Веса",
+  "qualityOuter": "Внешние разрешены",
+  "qualityInner": "Внутри, включая границу",
+  "qualitySymmetric": "Симметричные",
+  "qualityBoundary": "Граничная коллокация",
+  "qualityNegative": "Отрицательные разрешены",
+  "qualityPositive": "Положительные",
+  "qualityEqual": "Равные",
+  "qualityTheoretical": "Теоретические"
 }

@@ -128,7 +128,7 @@ const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const INTERVAL_MAXN=200,ABZ2=[],ABZ3=[],seq=()=>[],minSeq=()=>[],zSym=()=>0,
       tetraLB=()=>0,cubeLB=()=>0,LCOLS=()=>[],evenLB=()=>0;
 eval(read('function diskCircle()', '\nfunction '));
-eval(read('var V4=','Object.keys(OUT)'));
+eval(read('var V4=','/* One selection for the literature count'));
 const LANG='en',t=k=>k;
 function element(tag){
   return {tag,attrs:{},children:[],textContent:'',setAttribute(k,v){this.attrs[k]=v;},
@@ -172,13 +172,13 @@ const DOM={interval:{maxn:901,cols:[],lab:{en:'Interval'},low:[],abz:Array(901).
            triangle:{maxn:300}};
 const formulaDegrees=[17,21,51,101,201,203,251,383,501,751,767,769];
 const gaussDegrees=[17,21,901],familyRules=[{deg:307,n:155},{deg:769,n:400}];
-const FORMULA=['gauss','lob'], STORED={lob:{interval:formulaDegrees},gauss:{interval:gaussDegrees}};
+const FORMULA=['gauss','lob'], STORED={lob:{interval:formulaDegrees},gauss:{interval:gaussDegrees}},LIT={interval:[]};
 const FAMX=[{k:'f:equal_weights',f:{rules:{interval:[]}}},
             {k:'f:theoretical_weights',f:{rules:{interval:familyRules}}}];
 const isF=k=>!!k&&k.startsWith('f:'), famHas=()=>true;
 const famOf=k=>FAMX.find(f=>f.k===k), hasStored=k=>!!STORED[k];
 const formulaDeg=(k,n)=>n%2?n:n+1;
-const exactView=(k,d,n)=>(famOf(k).f.rules.interval.find(r=>r.deg===n)||null);
+const exactView=(k,d,n)=>isF(k)?(famOf(k).f.rules.interval.find(r=>r.deg===n)||null):null;
 const famRule=(k,d,n)=>(famOf(k).f.rules.interval.find(r=>r.deg>=n)||null);
 const seriesOf=(d,k)=>STORED[k]?Array.from({length:901},(_,i)=>
   STORED[k].interval.includes(formulaDeg(k,i+1))?(formulaDeg(k,i+1)+(k==='lob'?3:1))/2:null):[];
@@ -1583,7 +1583,7 @@ eval(read('function normSrc(', 'function ruleFor('));
 const st={dom:'triangle',src:'found',n:3,rule:null,preferredSrc:null,hide:{},mode:'abs',fn:'cos'};
 let workspace='rule', dataDomain=null, refreshed=0, buttons={};
 const LANG='en', URLL={en:'/'},URLDEF={dom:'interval',n:2,mode:'abs',fn:'cos',exauto:false,drill:false,tog:{}};
-const URLTOG=[],exV={auto:false},DRILL={on:false};
+const URLTOG=[],exV={auto:false},DRILL={on:false},quality={geometry:0,weights:0};
 const location={search:'',hash:''};const document={createElement:()=>element(),querySelectorAll:()=>[]};
 const history={states:[],replaceState(s,_,u){this.states.push([structuredClone(s),u]);},
   pushState(s,_,u){this.states.push([structuredClone(s),u]);}};

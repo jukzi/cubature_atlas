@@ -2,6 +2,7 @@
   "id": "clenshaw_curtis",
   "tag": "CC",
   "role": "gauss",
+  "filter": {"geometry": 2, "weights": ["positive"]},
   "quality": "PI",
   "name": {
     "en": "Clenshaw–Curtis rules (fixed)",

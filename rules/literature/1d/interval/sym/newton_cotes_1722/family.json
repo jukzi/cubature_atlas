@@ -2,6 +2,7 @@
   "id": "newton_cotes",
   "tag": "NC",
   "role": "own",
+  "filter": {"geometry": 2, "weights": []},
   "name": {"en": "Closed Newton–Cotes rules", "de": "Geschlossene Newton-Cotes-Regeln"},
   "short": {"en": "Equidistant", "de": "Äquidistant"},
   "description": {

@@ -2,6 +2,7 @@
   "id": "equal_weights",
   "tag": "EQW",
   "role": "own",
+  "filter": {"geometry": 1, "weights": ["positive", "equal"], "geometryByDomain": {"interval": 2}, "weightsByDomain": {"sphere": ["positive", "equal", "theoretical"], "ball": ["positive", "equal", "theoretical"], "sphere3": ["positive", "equal", "theoretical"], "hyperball": ["positive", "equal", "theoretical"]}},
   "equal_weights": true,
   "name": {"en": "Equal-weight rules (Chebyshev type)", "de": "Regeln mit gleichen Gewichten (Tschebyscheff-Typ)"},
   "short": {"en": "Equal weights", "de": "Gleiche Gewichte"},

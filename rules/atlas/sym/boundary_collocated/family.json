@@ -2,6 +2,7 @@
   "id": "boundary_collocated",
   "tag": "SBP",
   "role": "own",
+  "filter": {"geometry": 3, "weights": ["positive"]},
   "quality": "PI",
   "name": {
     "en": "Boundary-collocated (SBP) rules",

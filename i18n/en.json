@@ -791,5 +791,16 @@
   "sphere3DistTip": "Every valid node of the unit 3-sphere has radius 1 in four-dimensional space. There is no intrinsic centre or radial subdivision on its surface. All such nodes therefore occupy one bar; invalid nodes are counted separately.",
   "srcInfoGaussPolar4": "Polar-plane product rule with 2m equally spaced points per angle, m = {m} (exact up to degree {e}).",
   "symDom_hyperball": "All orthogonal maps preserve the Hyperball; signed coordinate permutations form a finite subgroup of order 384.",
-  "symDom_sphere3": "All orthogonal maps preserve the 3-Sphere; signed coordinate permutations form a finite subgroup of order 384."
+  "symDom_sphere3": "All orthogonal maps preserve the 3-Sphere; signed coordinate permutations form a finite subgroup of order 384.",
+  "qualityFilter": "Rule quality",
+  "qualityGeometry": "Geometry",
+  "qualityWeights": "Weights",
+  "qualityOuter": "Outside allowed",
+  "qualityInner": "Inside incl. boundary",
+  "qualitySymmetric": "Symmetric",
+  "qualityBoundary": "Boundary-collocated",
+  "qualityNegative": "Negative allowed",
+  "qualityPositive": "Positive",
+  "qualityEqual": "Equal",
+  "qualityTheoretical": "Theoretical"
 }

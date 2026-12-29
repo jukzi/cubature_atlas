@@ -2,6 +2,7 @@
   "id": "minimal_fully_symmetric",
   "tag": "MSYM",
   "role": "own",
+  "filter": {"geometry": 2, "weights": ["positive"]},
   "quality": "PI",
   "name": {
     "en": "Best fully symmetric rules",

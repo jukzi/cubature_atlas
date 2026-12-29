@@ -260,6 +260,12 @@ def stored_formula_degrees(fams):
     return {key: {d: sorted(v) for d, v in doms.items()} for key, doms in out.items()}
 
 
+def formula_filter_properties(fams):
+    """The compact page omits fixed formula families, but retains their guarantees."""
+    return {FORMULA_FAMILIES[f["id"]]: f["filter"] for f in fams
+            if f["id"] in FORMULA_FAMILIES and "filter" in f}
+
+
 def stored_legendre():
     """{m: [nodes, weights]} of the stored Gauss-Legendre rules of the interval, only the nodes x >= 0 in descending
     order (the rules are symmetric).  The page builds the Gauss products of all domains from them."""
@@ -344,6 +350,29 @@ def newton_cotes_residual(raw, degree):
         return float(worst / 2)
 
 
+def valid_family_filter(spec):
+    """Validate optional UI guarantees without changing rule acceptance."""
+    if not isinstance(spec, dict):
+        return False
+
+    def geometry(value):
+        return type(value) is int and 0 <= value <= 3
+
+    def weights(value):
+        return (isinstance(value, list) and all(w in ("positive", "equal", "theoretical") for w in value)
+                and ("positive" in value or not value))
+
+    if not geometry(spec.get("geometry")) or not weights(spec.get("weights")):
+        return False
+    for name, validator, extra in (("geometryByDomain", geometry, set()), ("weightsByDomain", weights, set()),
+                                    ("productGeometry", geometry, {"default"})):
+        overrides = spec.get(name, {})
+        if not isinstance(overrides, dict) or any(
+                k not in set(DOMAINS) | extra or not validator(v) for k, v in overrides.items()):
+            return False
+    return True
+
+
 def load_families():
     fams = []
     tags = {}
@@ -381,6 +410,8 @@ def load_families():
         q = f.get("quality")
         if q is not None and q not in QUALITIES:
             err("rules/%s/family.json: quality must be one of %s" % (fid, sorted(QUALITIES)))
+        if "filter" in f and not valid_family_filter(f["filter"]):
+            err("rules/%s/family.json: invalid quality filter metadata" % fid)
         f["references"] = f.get("references", [])
         f["rules"] = []
         fams.append(f)
@@ -1068,7 +1099,37 @@ def precompute_derived(fams, jobs=None):
         json.dump(cache, fh, separators=(",", ":"), sort_keys=True)
 
 
-def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None):
+def rule_filter_properties(rule):
+    """Geometry capability and independent weight predicates for the website.
+
+    The same closed-domain quality, finite disk symmetry convention and
+    equal/theoretical-weight tolerances as the existing family checks are used.
+    Boundary collocation comes from the cached facet tests.
+    """
+    quality = rule.get("_q", rule.get("quality", "NO"))
+    geometry = int(quality.endswith("I"))
+    if geometry and rule.get("symmetry"):
+        # Stored/proven symmetry has already been checked; avoid recomputing it.
+        if best_symmetric_rule(dict(rule, _symkey=rule["symmetry"])):
+            geometry = 2
+    if geometry == 2 and rule.get("_bc"):
+        geometry = 3
+    weights = []
+    if quality.startswith("P"):
+        weights.append("positive")
+        w = np.asarray(rule["weights"], dtype=float)
+        if np.ptp(w) <= 1e-15 * w.max():
+            weights.append("equal")
+        if geometry >= 1:
+            x = np.asarray(rule["nodes"], dtype=float)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                deviation = theoretical_weight_deviation(rule["domain"], x, w)
+            if np.isfinite(deviation) and deviation <= THEO_WEIGHT_TOL:
+                weights.append("theoretical")
+    return {"geometry": geometry, "weights": weights}
+
+
+def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None):
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
     maxn = max_degree(fams, lc)
@@ -1104,11 +1165,13 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
                 entry["bc"] = int(r["_bc"])
             if r["_rec"] is not None:
                 entry["rec"] = int(r["_rec"])
+            entry["filter"] = rule_filter_properties(r)
             if include_pts:
                 entry["pts"] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
             rules.setdefault(r["domain"], []).append(entry)
         out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references") if k in f} |
-                     {"quality": f.get("quality"), "rules": rules,
+                     {"quality": f.get("quality"), "filter": f.get("filter"),
+                      "formula": FORMULA_FAMILIES.get(f["id"]), "rules": rules,
                       "folders": {d: rel(domain_directory(RULES, f["id"], d)) for d in rules},
                       "allFolders": {d: [rel(p) for dom, p in domain_directories(RULES, f["id"]) if dom == d] for d in rules}})
     pre = "" if lang == "en" else "../"
@@ -1122,6 +1185,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
         "docStale": stale_doc,
         "refs": refs,
         "stored": stored or {},
+        "formulaFilters": formula_filters if formula_filters is not None else formula_filter_properties(fams),
         "gl": stored_legendre(),
         "litcounts": lc,
         "links": links,
@@ -1191,7 +1255,7 @@ def render_404(fams):
     codes = {"npi": "found", "npo": "out", "lit": "lit", "gauss": "gauss"}
     srcs = {}
     for dom in DOMAINS:
-        m = {"gauss": "gauss", "lob": "lob", "cc": "cc", "nc": "nc"} if dom == "interval" else dict(codes)
+        m = {"gauss": "gauss", "lob": "lob", "cc": "cc", "nc": "nc", "lit": "lit"} if dom == "interval" else dict(codes)
         for f in fams:
             if f["role"] not in ("pi", "po") and any(r["domain"] == dom for r in f["rules"]):
                 m[f["id"]] = "f:" + f["id"]
@@ -1328,7 +1392,7 @@ def write_data_downloads(fams, light):
         fh.write(download_index("Cubature Atlas: data (JSON)", files))
 
 
-def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
+def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, formula_filters=None):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -1358,7 +1422,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
     for lang in LANGS:
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
-        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored)
+        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters)
         maxn = data["maxn"]
         target = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(target, exist_ok=True)
@@ -1368,7 +1432,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None):
         if lang == "en" and not preview:
             print("Building atlas data downloads...", flush=True)
             started = time.perf_counter()
-            write_data_downloads(fams, payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored))
+            write_data_downloads(fams, payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters))
             print("Atlas data downloads in %.2fs" % (time.perf_counter() - started), flush=True)
     urls = [BASE_URL + LANG_DIRS[lang] for lang in LANGS]
     for lang in LANGS:
@@ -1470,7 +1534,7 @@ def main():
         # the fixed formula rules are far too large for the page: it computes them and only needs to know which are stored
         site_fams = [f for f in fams if f["role"] != "gauss"]
         n = build_site(site_fams, texts, docs, stale_doc, preview=args.preview,
-                       stored=stored_formula_degrees(fams))
+                       stored=stored_formula_degrees(fams), formula_filters=formula_filter_properties(fams))
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 

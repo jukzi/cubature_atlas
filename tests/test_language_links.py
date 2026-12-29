@@ -103,7 +103,7 @@ function load(lang,uri){
   eval(read('function binom(', '/* ---------- Gauß-Legendre'));
   eval(read('function diskCircle()', 'function diskLambert('));
   eval(read('function gaussCount4(', 'function gaussRule('));
-  eval(read('var ABZ2=', 'Object.keys(OUT).forEach'));
+  eval(read('var ABZ2=', '/* One selection for the literature count'));
   eval(read('var GROUPS=', 'var SERCOL='));
   // The actual builder fixture has no rules. Other workspaces mock availability
   // and selection; use the actual default-source and function selection logic.
@@ -124,6 +124,7 @@ function load(lang,uri){
   }
   const $=id=>elems[id]||(elems[id]=el());
   const location=new URL(uri);
+  let quality={geometry:Number(location.searchParams.get('geometry')??2),weights:Number(location.searchParams.get('weights')??1)};
   const document={baseURI:new URL('.',uri).href,querySelectorAll:()=>[],getElementById:()=>null,
     createElement:tag=>el(tag),createTextNode:x=>String(x),addEventListener:(k,fn)=>docEvents[k]=fn};
   const history={replaceState(s,_,u){this.last=structuredClone(s);location.href=u},pushState(s,_,u){this.last=structuredClone(s);location.href=u}};
@@ -136,7 +137,9 @@ function load(lang,uri){
   const showWorkspace=k=>{workspace=k;if(k==='domains')renderDomains();if(k==='ideas'&&st.dom==='disk')renderIdeas()};
   eval(read('function renderDomains(', 'function showWorkspace('));
   eval(read('var ID_SECTIONS=', "window.addEventListener('resize',function(){if(workspace==='ideas'"));
-  eval(read('var URLROOT=', '})();\n\n</script>'));
+  const rebuildQualityModel=()=>{},renderQualityControls=()=>{};
+  eval(read('var URLROOT=', 'function rebuildQualityModel('));
+  eval(read('urlRead();\napplyLang();', '})();\n\n</script>'));
   return {st,links:Object.fromEntries(langs.map(l=>[l,$('#l-'+l)])),get workspace(){return workspace},
     get dataDomain(){return dataDomain},exV,DRILL,location,document,history,
     elems,events,docEvents, navigate, urlState, urlWrite};
@@ -146,7 +149,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
   const base='https://example.test'+prefix;
   for(const from of langs){
     const fromRoot=rootOf(base,from);
-    const q='?dom=cube&src=f%3Aselected&n=21&preferredSrc=f%3Aselected&rule='+rule+'&mode=rel&fn=sin&hide=found,lit&auto=0&persp=1&pack=1&drill=1&exauto=1';
+    const q='?dom=cube&src=f%3Aselected&n=21&preferredSrc=f%3Aselected&rule='+rule+'&mode=rel&fn=sin&hide=found,lit&auto=0&persp=1&pack=1&drill=1&exauto=1&geometry=1&weights=3';
     // Starting from a pretty link still runs the existing router to the real page.
     let forwarded=null;
     new Function('location',router)({pathname:new URL(fromRoot+'cube/npi/21/').pathname,
@@ -169,6 +172,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
       assert.equal(dest.hash,'#dom-cube');
       assert.equal(dest.searchParams.get('tab'),'domains');
       assert.equal(dest.searchParams.get('src'),'f:selected');
+      assert.equal(dest.searchParams.get('geometry'),'1');assert.equal(dest.searchParams.get('weights'),'3');
       const reloaded=load(to,dest.href);
       assert.equal(reloaded.workspace,'domains');
       assert.equal(reloaded.st.dom,'cube');assert.equal(reloaded.st.n,21);

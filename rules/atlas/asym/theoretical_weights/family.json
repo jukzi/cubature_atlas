@@ -2,6 +2,7 @@
   "id": "theoretical_weights",
   "tag": "TW",
   "role": "own",
+  "filter": {"geometry": 1, "weights": ["positive", "theoretical"], "geometryByDomain": {"interval": 2}, "weightsByDomain": {"sphere": ["positive", "equal", "theoretical"], "ball": ["positive", "equal", "theoretical"], "sphere3": ["positive", "equal", "theoretical"], "hyperball": ["positive", "equal", "theoretical"]}},
   "quality": "PI",
   "name": {
     "en": "Theoretical-weight rules",

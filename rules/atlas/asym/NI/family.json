@@ -2,6 +2,7 @@
   "id": "minimal_pointcount_for_degree_n_NI",
   "tag": "MPCNI",
   "role": "own",
+  "filter": {"geometry": 1, "weights": []},
   "quality": "NI",
   "name": {
     "en": "Minimal point count for degree n (NI)",

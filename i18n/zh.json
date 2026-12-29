@@ -765,7 +765,18 @@
     "sphere3DistTip": "4c98f356e3a81c92",
     "srcInfoGaussPolar4": "eaabb66fee313ecb",
     "symDom_hyperball": "d4195cdd34260bd4",
-    "symDom_sphere3": "0911103d007747a1"
+    "symDom_sphere3": "0911103d007747a1",
+    "qualityFilter": "da936bd75e99d597",
+    "qualityGeometry": "523b9912e283b644",
+    "qualityWeights": "ac248bc0e637a961",
+    "qualityOuter": "241424cc9466fcf1",
+    "qualityInner": "dc9534f93a1be0cf",
+    "qualitySymmetric": "75e69bd26c77c708",
+    "qualityBoundary": "19e79d654c3149bc",
+    "qualityNegative": "15e850505d51544c",
+    "qualityPositive": "f344166335514961",
+    "qualityEqual": "96b86a41ecbdbc6a",
+    "qualityTheoretical": "4a12b70617588574"
   },
   "workspaceLabel": "图集工作区",
   "workspaceOverview": "概览",
@@ -1558,5 +1569,16 @@
   "sphere3DistTip": "单位三维球面上的每个有效节点在四维空间中的半径均为 1。球面自身没有内部中心或径向分层，因此所有有效节点都位于同一柱内；无效节点单独计数。",
   "srcInfoGaussPolar4": "两个极坐标平面上的乘积公式，每个角度有 2m 个等距节点，m = {m}（精确到 {e} 次）。",
   "symDom_hyperball": "所有正交变换均保持 Hyperball 不变；带符号坐标置换构成阶为 384 的有限子群。",
-  "symDom_sphere3": "所有正交变换均保持三维球面不变；带符号坐标置换构成阶为 384 的有限子群。"
+  "symDom_sphere3": "所有正交变换均保持三维球面不变；带符号坐标置换构成阶为 384 的有限子群。",
+  "qualityFilter": "规则质量",
+  "qualityGeometry": "几何",
+  "qualityWeights": "权重",
+  "qualityOuter": "允许外部节点",
+  "qualityInner": "内部及边界",
+  "qualitySymmetric": "对称",
+  "qualityBoundary": "边界配置",
+  "qualityNegative": "允许负权重",
+  "qualityPositive": "正权重",
+  "qualityEqual": "等权重",
+  "qualityTheoretical": "理论权重"
 }

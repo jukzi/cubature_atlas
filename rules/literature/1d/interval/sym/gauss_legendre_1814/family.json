@@ -2,6 +2,7 @@
   "id": "gauss_legendre",
   "tag": "GL",
   "role": "gauss",
+  "filter": {"geometry": 2, "weights": ["positive"], "productGeometry": {"default": 1, "square": 2, "cube": 2, "tesseract": 2, "pyramid": 2}},
   "quality": "PI",
   "name": {
     "en": "Gauss–Legendre and Gauss–Jacobi product rules (fixed)",

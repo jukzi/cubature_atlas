@@ -2,6 +2,7 @@
   "id": "minimal_pointcount_for_degree_n_PI",
   "tag": "MPC",
   "role": "pi",
+  "filter": {"geometry": 1, "weights": ["positive"]},
   "quality": "PI",
   "name": {
     "en": "Best PI rules (minimum point count by degree)",

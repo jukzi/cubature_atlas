@@ -1,0 +1,94 @@
+"""Data-driven quality filters, including the actual rule payload predicates."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import build_atlas as atlas
+
+
+class QualityFilters(unittest.TestCase):
+    def test_rule_properties(self):
+        def props(domain, quality, symmetry, points, weights, bc=False):
+            return atlas.rule_filter_properties(dict(domain=domain, _q=quality, symmetry=symmetry,
+                                                     nodes=points, weights=weights, _bc=bc))
+        self.assertEqual(props("square", "PO", "full", [[1.1, 0]], [4])["geometry"], 0)
+        self.assertEqual(props("square", "NI", "full", [[0, 0]], [-1])["weights"], [])
+        self.assertEqual(props("square", "PI", "full", [[0, 0]], [4]),
+                         {"geometry": 2, "weights": ["positive", "equal", "theoretical"]})
+        self.assertEqual(props("square", "PI", "full", [[1, 1], [-1, -1]], [2, 2], True)["geometry"], 3)
+        self.assertEqual(props("disk", "PI", "d2", [[.5, 0], [-.5, 0]], [1, 1])["geometry"], 2)
+        self.assertEqual(props("disk", "PI", "c2", [[.5, 0], [-.5, 0]], [1, 1])["geometry"], 1)
+        self.assertEqual(props("sphere", "PI", "full", [[0, 0, 1], [0, 0, -1]], [2, 2])["weights"],
+                         ["positive", "equal", "theoretical"])
+        theory = props("interval", "PI", "full", [[0], [.6]], [1, .8])
+        self.assertIn("theoretical", theory["weights"])
+        self.assertNotIn("equal", theory["weights"])
+
+    def test_formula_metadata_and_family_validation(self):
+        fams = atlas.load_families()
+        configs = atlas.formula_filter_properties(fams)
+        self.assertEqual(configs["gauss"]["geometry"], 2)
+        self.assertEqual(configs["gauss"]["productGeometry"]["default"], 1)
+        self.assertEqual(configs["gauss"]["productGeometry"]["cube"], 2)
+        self.assertEqual(configs["nc"]["weights"], [])
+        self.assertFalse(atlas.valid_family_filter({"geometry": 4, "weights": []}))
+        self.assertFalse(atlas.valid_family_filter({"geometry": 2, "weights": ["equal"]}))
+        self.assertTrue(all(atlas.valid_family_filter(f["filter"]) for f in fams if "filter" in f))
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_frontend_predicates_and_model(self):
+        script = r"""
+const assert=require('assert'), fs=require('fs'), html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const a=(geometry,weights)=>({geometry,weights});
+const r=(id,deg,n,geom,weights,q='PI')=>({id,deg,n,q,sym:['full',8,'D4'],filter:a(geom,weights),pts:[[0,0,1]]});
+const inside=r('inside',1,1,1,['positive']),sym=r('sym',3,4,2,['positive']),
+      boundary=r('boundary',3,8,3,['positive']),neg=r('neg',2,3,1,[],'NI'),
+      eq=r('eq',5,9,2,['positive','equal']),theory=r('theory',5,10,2,['positive','theoretical']),
+      outside=r('out',3,2,0,['positive'],'PO');
+const own=(id,filter,rs,role='own')=>({id,tag:id,short:{en:id},role,filter,rules:{square:rs}});
+const ATLAS={maxn:12,refs:[],formulaFilters:{gauss:{geometry:2,weights:['positive'],productGeometry:{default:1,square:2}}},families:[own('pi',a(1,['positive']),[inside],'pi'),
+  own('po',a(0,['positive']),[outside],'po'),own('sym',a(2,['positive']),[sym]),
+  own('boundary',a(3,['positive']),[boundary]),own('eq',a(1,['positive','equal']),[eq]),
+  own('theory',a(1,['positive','theoretical']),[theory]),
+  own('lit',null,[inside,sym,boundary,neg,eq,theory,outside],'literature')]};
+const location={search:''}; let MAXN=ATLAS.maxn,PIRAW={},PORAW={},DATA={},CERT={},LIT={},OUT={},OUTR={},OUTC={},FAMX=[],ATLAS_SRCN={},ATLAS_SRCREF={},VIEWC={};
+eval(read('var QUALITY_LABELS=', 'var PTS_BASE='));
+assert.deepStrictEqual(quality,{geometry:2,weights:1});
+assert(formulaFilterMatch('gauss','square'));assert(!formulaFilterMatch('gauss','triangle'));
+assert.deepStrictEqual(ATLAS.families[0].rules,{});
+assert.deepStrictEqual(ATLAS.families.at(-1).rules.square.map(r=>r.id),['sym','boundary','eq','theory']);
+assert(!ATLAS.families[4].rules.square,'equal family does not promise symmetry');
+assert(qualityMatches(boundary.filter,quality));
+assert(!qualityMatches(neg.filter,quality));
+quality={geometry:0,weights:0};applyQualityData();
+assert.strictEqual(ATLAS.families.at(-1).rules.square.length,7);
+assert.strictEqual(ATLAS.families[1].rules.square.length,1);
+quality={geometry:1,weights:1};applyQualityData();
+assert(!ATLAS.families[1].rules.square);
+assert(ATLAS.families[4].rules.square);
+assert.deepStrictEqual(ATLAS.families.at(-1).rules.square.map(r=>r.id),['inside','sym','boundary','eq','theory']);
+quality={geometry:1,weights:2};applyQualityData();
+assert.deepStrictEqual(ATLAS.families.at(-1).rules.square.map(r=>r.id),['eq']);
+quality={geometry:1,weights:3};applyQualityData();
+assert.deepStrictEqual(ATLAS.families.at(-1).rules.square.map(r=>r.id),['theory']);
+quality={geometry:3,weights:1};applyQualityData();
+assert.deepStrictEqual(ATLAS.families.at(-1).rules.square.map(r=>r.id),['boundary']);
+assert(ATLAS.families[3].rules.square);
+assert.strictEqual(ALL_FAMILY_RULES.get(ATLAS.families.at(-1)).square.length,7);
+assert.deepStrictEqual(readQuality(new URLSearchParams('geometry=0&weights=3')),{geometry:0,weights:3});
+quality={geometry:0,weights:0};applyQualityData();
+assert.deepStrictEqual(readQuality(new URLSearchParams('dom=square&rule=out')),{geometry:0,weights:1});
+assert.deepStrictEqual(readQuality(new URLSearchParams('dom=square&rule=neg')),{geometry:1,weights:0});
+assert.deepStrictEqual(readQuality(new URLSearchParams('dom=triangle&src=gauss')),{geometry:1,weights:1});
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

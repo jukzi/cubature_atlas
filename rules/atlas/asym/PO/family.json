@@ -2,6 +2,7 @@
   "id": "minimal_pointcount_for_degree_n_PO",
   "tag": "MPC",
   "role": "po",
+  "filter": {"geometry": 0, "weights": ["positive"]},
   "quality": "PO",
   "name": {
     "en": "Best PO rules (minimum point count by degree)",
