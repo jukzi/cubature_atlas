@@ -757,7 +757,12 @@
     "domInfo_hyperball": "ad25c443e8b8d6ee",
     "domInfo_sphere3": "f031083126144b14",
     "ideas4_hyperball": "9454d519a28201d8",
-    "ideas4_sphere3": "20e5b0c2faf292d5"
+    "ideas4_sphere3": "20e5b0c2faf292d5",
+    "edgeDist4Shell": "04202247902c7b77",
+    "edgeDist4Tip": "ccd191d6d0fc0dad",
+    "sphere3DistTitle": "3efb5728a51f44d8",
+    "sphere3DistShell": "2c986cc77de110e0",
+    "sphere3DistTip": "4c98f356e3a81c92"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1543,5 +1548,10 @@
   "domInfo_hyperball": "Der Hyperball ist die volle vierdimensionale Einheitskugel B<sup>4</sup> (4-Ball, 4-dimensionale Kugel, Einheits-n-Kugel mit n = 4). Ihr Hypervolumen ist π<sup>2</sup>/2. Ihr Rand ist die 3-Sphäre S<sup>3</sup> und hat vierdimensionales Volumen null. Das Drahtmodell zeigt in 3D projizierte Kugelquerschnitte und Meridiane.",
   "domInfo_sphere3": "Die Einheits-3-Sphäre S<sup>3</sup> ist eine Hypersphäre im vierdimensionalen Raum, der Rand des Hyperballs. Ihr dreidimensionales Oberflächenmaß beträgt 2π<sup>2</sup>, kein vierdimensionales Volumen. Das Drahtmodell zeigt in 3D projizierte Kugelquerschnitte und Meridiane der Oberfläche.",
   "ideas4_hyperball": "Die vier Koordinaten werden in zwei Polarebenen aufgeteilt. Die Quadrate der Radien u und v liegen im Dreieck u+v≤1. Eine gewichtete Produktregel im Dreieck mit äquidistanten Winkelknoten integriert Polynome exakt. Die Winkelansicht streckt den Radius durch R^4 = ½t^2(3−t), t = 1−√(1−r^2), das normierte kumulative Maß r^3 dr/√(1−r^2). Die Richtung bleibt erhalten. Beide Ansichten projizieren nach 3D; die Animation dreht die vierte Koordinate.",
-  "ideas4_sphere3": "Die Koordinaten werden in zwei Polarebenen mit quadrierten Radien u und v aufgeteilt, wobei u+v=1 gilt. Gauß-Legendre in u und äquidistante Knoten in beiden Winkeln ergeben eine polynomexakte Regel. Die kartesische Ansicht projiziert 4D perspektivisch nach 3D. Die feste, flächentreue Hopf-Winkelansicht hat die Koordinaten (φ1/π, φ2/π, u−v); die Azimute haben Nähte bei ±π und sind bei Radius null undefiniert. Die 4D-Animation dreht nur die kartesische Ansicht."
+  "ideas4_sphere3": "Die Koordinaten werden in zwei Polarebenen mit quadrierten Radien u und v aufgeteilt, wobei u+v=1 gilt. Gauß-Legendre in u und äquidistante Knoten in beiden Winkeln ergeben eine polynomexakte Regel. Die kartesische Ansicht projiziert 4D perspektivisch nach 3D. Die feste, flächentreue Hopf-Winkelansicht hat die Koordinaten (φ1/π, φ2/π, u−v); die Azimute haben Nähte bei ±π und sind bei Radius null undefiniert. Die 4D-Animation dreht nur die kartesische Ansicht.",
+  "edgeDist4Shell": "Schale {k} von der Mitte",
+  "edgeDist4Tip": "Abstand zur Mitte in Winkelkoordinaten, Balkenbreite h = π/(n+2). Tesserakt: C = max_i arcsin|x_i|. Pentatop: C = arcsin √(1/5) − min_j arcsin √λ_j (alle fünf baryzentrischen Koordinaten). Hyperball: C = (π/2)R mit R⁴ = ½t²(3−t), t = 1−√(1−r²), r = ‖x‖. Balken 0 beginnt in der Mitte; leere Balken bleiben sichtbar. Gezeigt werden Knotenzahlen, keine gewichtete Dichte und kein angenommenes Gitter. Für n = {n} ist h = {uv}.",
+  "sphere3DistTitle": "Abstand zur Mitte (Radius)",
+  "sphere3DistShell": "Radius 1",
+  "sphere3DistTip": "Jeder gültige Knoten der Einheits-3-Sphäre hat im vierdimensionalen Raum Radius 1. Auf ihrer Oberfläche gibt es weder eine intrinsische Mitte noch radiale Schalen. Alle solchen Knoten liegen daher in einem Balken; ungültige Knoten werden separat gezählt."
 }

@@ -3655,9 +3655,57 @@ var distN=1;
    (on the box the nodes form clear shells only near the edge, a bar further in is a band).
    lab: the unit as written in the title. */
 function shellUnit(dom,n){var h=Math.PI/(n+2);if(dom==='interval')return {u:2*h,phi:.75,lab:'2·π/(n+2)'};if(dom==='square')return {u:Math.sqrt(3)*h,phi:.66,lab:'√3·π/(n+2)'};if(dom==='cube')return {u:Math.cbrt(6)*h,phi:.59,lab:'∛6·π/(n+2)'};return {u:h,phi:.7,lab:'π/(n+2)'};}
-function distHistBin(p){var su=shellUnit(st.dom,distN),D=edgeDist(st.dom,p);if(D<0)return -1;return Math.max(0,Math.floor(D/su.u-su.phi+.5));}
+/* For the four-coordinate domains use centre-indexed bins, anchored at the
+   actual centre even when there is no node there. h is a plotting width,
+   not an empirically measured lattice spacing. */
+function centreBin4(dom,p,n){
+  var h=Math.PI/(n+2),c,dc;
+  if(dom==='sphere3')return Math.abs(Math.hypot(...p.slice(0,4))-1)<=1e-9+1e-12?0:-1;
+  if(dom==='hyperball'){
+    var r=Math.hypot(...p.slice(0,4));if(r>1+1e-12)return -1;
+    r=Math.min(1,r);var t=r*r/(1+Math.sqrt(1-r*r));
+    dc=Math.PI/2;c=dc*Math.pow(.5*t*t*(3-t),.25);
+  }else{
+    dc=centreEdgeDist(dom);var d=edgeDist(dom,p);if(d<0)return -1;c=dc-d;
+  }
+  // The endpoint belongs to the last shell, including when dc/h is integral.
+  return Math.max(0,Math.min(Math.max(0,Math.ceil(dc/h-1e-12)-1),Math.floor(Math.max(0,c)/h)));
+}
+function distHist4(r,svg){
+  var dom=st.dom,surface=dom==='sphere3',h=Math.PI/(distN+2),dc=surface?1:dom==='hyperball'?Math.PI/2:centreEdgeDist(dom),
+      R=surface?1:dc/h,K=Math.max(1,Math.ceil(R-1e-12)),cnt=new Array(K).fill(0),out=0,mx=1;
+  for(var p of r.pts){var j=centreBin4(dom,p,distN);if(j<0)out++;else cnt[j]++;}
+  for(var count of cnt)mx=Math.max(mx,count);mx=Math.max(mx,out);
+  var X0=6,X1=294,Y0=24,Y1=68,AE=X1-(out?16:0),markup='';
+  function cx(k){return X0+(AE-X0)*Math.min(R,k)/R;}
+  for(var j=0;j<K;j++){
+    var xa=cx(j),xb=cx(j+1),bw=xb-xa,count=cnt[j];
+    if(!count)continue;
+    var bh=(Y1-Y0)*count/mx,gap=bw>3?.5:0,label=surface?t('sphere3DistShell'):t('edgeDist4Shell').replace('{k}',j);
+    markup+='<rect class="hhit" data-bin="'+j+'" x="'+xa+'" y="0" width="'+Math.max(1,bw)+'" height="'+Y1+'"/>';
+    markup+='<rect class="hbar" data-bin="'+j+'" tabindex="0" role="button" aria-pressed="false" x="'+(xa+gap)+'" y="'+(Y1-bh)+'" width="'+Math.max(.8,bw-2*gap)+'" height="'+bh+'" style="fill:color-mix(in srgb,var(--w1) 70%,var(--w0))"><title>'+count+' · '+label+'</title></rect>'+barCount(xa,bw,Y1-bh,count);
+  }
+  if(out){
+    var bh=(Y1-Y0)*out/mx;
+    markup+='<rect class="hhit" data-bin="-1" x="'+(AE+1)+'" y="0" width="14" height="'+Y1+'"/>';
+    markup+='<rect class="hbar" data-bin="-1" tabindex="0" role="button" aria-pressed="false" x="'+(AE+3)+'" y="'+(Y1-bh)+'" width="12" height="'+bh+'" style="fill:rgb('+NEGD.join(',')+')"><title>'+out+' '+t('edgeDistOut')+'</title></rect>'+barCount(AE+3,12,Y1-bh,out)+'<text x="'+(AE+9)+'" y="82" text-anchor="middle">out</text>';
+  }
+  markup+='<line class="ax" x1="'+X0+'" x2="'+AE+'" y1="'+Y1+'" y2="'+Y1+'"/>';
+  var step=Math.max(1,Math.ceil(K/24));
+  for(var k=0;k<K;k+=step){
+    var x=(cx(k)+cx(k+1))/2;
+    markup+='<line class="ax" x1="'+x+'" x2="'+x+'" y1="'+Y1+'" y2="'+(Y1+3)+'"/><text x="'+x+'" y="82" text-anchor="middle">'+(surface?'1':k)+'</text>';
+  }
+  var uv=Math.round(h*1e4)/1e4,uvs=COMMA()?String(uv).replace('.',','):String(uv),
+      title=surface?t('sphere3DistTitle'):t('edgeDist').replace('{u}','π/(n+2)'),
+      tip=surface?t('sphere3DistTip'):t('edgeDist4Tip').replace('{n}',distN).replace('{uv}',uvs);
+  svg.setAttribute('aria-label',title);
+  markup+='<text x="'+(X1-14)+'" y="10" text-anchor="end">'+title+'</text><text class="oq" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('edgeDistBtn'))+'" data-tip="'+escA(tip)+'" x="'+X1+'" y="10" text-anchor="end">ⓘ</text>';
+  svg.innerHTML=markup;updateHistSelection();
+}
+function distHistBin(p){if(DOM[st.dom].dim===4)return centreBin4(st.dom,p,distN);var su=shellUnit(st.dom,distN),D=edgeDist(st.dom,p);if(D<0)return -1;return Math.max(0,Math.floor(D/su.u-su.phi+.5));}
 function activeDistBin(){return activeBins(histSelD,distHover);}
-function nodeDistBin(){if(DOM[st.dom].dim===4)return null;if(typeof hov==='undefined'||hov.i<0)return null;var r=viewRule();if(!r||!r.pts||hov.i>=r.pts.length)return null;return distHistBin(r.pts[hov.i]);}
+function nodeDistBin(){if(typeof hov==='undefined'||hov.i<0)return null;var r=viewRule();if(!r||!r.pts||hov.i>=r.pts.length)return null;return distHistBin(r.pts[hov.i]);}
 function histAny(){return activeHistBin()!==null||activeDistBin()!==null;}
 function histSel(p){var hb=activeHistBin(),db=activeDistBin();return (hb===null||hb.has(weightHistBin(lastCol(p))))&&(db===null||db.has(distHistBin(p)));}
 function markHist(svg,ab,nb,pinned){if(!svg)return;svg.classList.toggle('has-sel',ab!==null||nb!==null);
@@ -3675,6 +3723,7 @@ function clearHistSel(){histSelW.clear();histSelD.clear();histHover=null;distHov
 /* the count written on top of a bar, in a font that fits the bar width */
 function barCount(x,w,ytop,c){var s=String(c),fs=Math.min(9,w/(.62*s.length));if(fs<4)return '';return '<text class="hcnt" x="'+(x+w/2)+'" y="'+(ytop-2)+'" text-anchor="middle" style="font-size:'+fs.toFixed(1)+'px">'+s+'</text>';}
 function distHist(r){var svg=$('#dhist');if(!svg)return;distN=(r&&r.deg)||st.n;if(!r||!r.pts||DOM[st.dom].dim<1){svg.innerHTML='';return;}
+  if(DOM[st.dom].dim===4){distHist4(r,svg);return;}
   var bins=r.pts.map(distHistBin),out=0,cnt={},mx=0,k,h='',su=shellUnit(st.dom,distN),R=centreEdgeDist(st.dom)/su.u,ph=su.phi;
   bins.forEach(function(b){if(b<0)out+=1;else cnt[b]=(cnt[b]||0)+1;});
   Object.keys(cnt).forEach(function(b){mx=Math.max(mx,cnt[b]);});mx=Math.max(mx,out,1);
@@ -3786,7 +3835,7 @@ function viewer(){degSteps();clearHover();clearHistSel();srcButtons();figTitles(
   var ws=r.pts.map(lastCol),wmin=Math.min.apply(null,ws),wmax=Math.max.apply(null,ws);
   var c=CERT[st.dom]&&CERT[st.dom][st.n];
   weightHist(ws,wmin,wmax,r.kind);
-  if(d.dim!==4)distHist(r);else $('#dhist').innerHTML='';
+  distHist(r);
   renderPtxt();
   if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;}
 
@@ -4975,7 +5024,7 @@ function drawProjection4(canvas,c,rule,a,comparison){
   var items=[];
   for(var group of [[pts,false],[other,true]])group[0].forEach(function(p,i){
     var q=cam.point(p),w=lastCol(p),rad=(st.size?Math.max(1.7,Math.min(12,base*Math.sqrt(Math.abs(w)/avg))):base)*Math.sqrt(q.k);
-    items.push({p:p,i:i,alt:group[1],x:q.x,y:q.y,z:q.z,r:rad,w:w,act:!bins||bins.has(weightHistBin(w)),k:q.k});
+    items.push({p:p,i:i,alt:group[1],x:q.x,y:q.y,z:q.z,r:rad,w:w,act:!comparison&&typeof histSel==='function'?histSel(p):!bins||bins.has(weightHistBin(w)),k:q.k});
   });
   items.sort((a,b)=>a.z-b.z);
   for(var q of items){
@@ -6018,7 +6067,7 @@ function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;do
     if(/^https?:$/.test(link.protocol)&&link.origin!==location.origin)markExternalLink(link);
   });}
 function exClampDeg(){var lim=EXMX();if(st.n>lim){var m=ruleAt(lim)?lim:degNext(lim,-1);st.n=m==null?lim:m;viewer();}}
-function refresh(){syncRotation4();if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2&&DOM[st.dom].dim<4?'':'none';$('#b-dance').style.display=DOM[st.dom].dim===4?'none':'';['#b-pack','#b-sym','#b-cells'].forEach(function(q){$(q).style.display=DOM[st.dom].dim===4?'none':'';});if(DOM[st.dom].dim===4)$('#b-guides').hidden=true;$('#b-compE').hidden=DOM[st.dom].dim===4;$('#dhist').hidden=DOM[st.dom].dim===4;renderSym();renderIdeas();renderComparison();}
+function refresh(){syncRotation4();if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2&&DOM[st.dom].dim<4?'':'none';$('#b-dance').style.display=DOM[st.dom].dim===4?'none':'';['#b-pack','#b-sym','#b-cells'].forEach(function(q){$(q).style.display=DOM[st.dom].dim===4?'none':'';});if(DOM[st.dom].dim===4)$('#b-guides').hidden=true;$('#b-compE').hidden=DOM[st.dom].dim===4;$('#dhist').hidden=false;renderSym();renderIdeas();renderComparison();}
 window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
