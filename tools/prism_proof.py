@@ -117,6 +117,34 @@ def row_scale(idx):
     return [float(np.sqrt((2 * i + 1) * (2 * i + 2 * j + 2) * (2 * k + 1) / 2.0)) for i, j, k in idx]
 
 
+
+def krawczyk_row_sums(Cmat, blocks):
+    """Outward row sums of |I-CJ| from consecutive certified Jacobian columns.
+
+    Blocks partition the full Jacobian; splitting the product by columns does
+    not change any dot product or the Krawczyk inclusion criterion.
+    """
+    flint = _flint()
+    M = Cmat.nrows()
+    sums = [flint.arb(0) for _ in range(M)]
+    offset = 0
+    for start, Jblock in blocks:
+        if start != offset or Jblock.nrows() != M:
+            raise ValueError("Jacobian blocks must partition consecutive columns")
+        width = Jblock.ncols()
+        if width <= 0 or start + width > M:
+            raise ValueError("invalid Jacobian block width")
+        P = Cmat * Jblock
+        for i in range(M):
+            for j in range(width):
+                sums[i] += abs((1 if i == start + j else 0) - P[i, j])
+        offset += width
+        del P
+    if offset != M:
+        raise ValueError("incomplete Jacobian partition")
+    return sums
+
+
 def check(n, Xq, Wq):
     """(stored, exist) like the other domain proofs of tools/verify_rigorous.py."""
     import verify_rigorous as V
@@ -171,9 +199,6 @@ def check(n, Xq, Wq):
         Cm = np.linalg.inv(A0)
     except np.linalg.LinAlgError:
         return bad("singular Jacobian")
-    cols = {}
-    for jj, col in enumerate(sel):
-        cols[col] = jj
     Cmat = arb_mat(M, M, [arb(float(v)) for v in Cm.ravel()])
 
     def newton_vector(F):
@@ -207,28 +232,29 @@ def check(n, Xq, Wq):
         if r + dev >= minw:
             return bad("box radius %.2e not smaller than the smallest weight" % r)
         rb = arb(r)
-        Jm = [[arb(0)] * M for _ in range(M)]
-        for p in range(N):
-            need = [c for c in range(4) if 4 * p + c in cols]
-            if not need:
-                continue
-            xb = [flint.arb(Xc[p][c].mid(), rb) for c in range(3)]
-            wb = flint.arb(Wc[p].mid(), rb)
-            val, gr = node_rows(n, idx, xb[0], xb[1], xb[2], True)
-            for k in range(M):
-                s = sc[k]
-                for c in need:
-                    jj = cols[4 * p + c]
-                    Jm[k][jj] = (wb * gr[k][c] * s) if c < 3 else (val[k] * s)
-        Jmat = arb_mat(M, M, [e for row in Jm for e in row])
-        E = arb_mat.one(M) if hasattr(arb_mat, "one") else arb_mat(M, M, [arb(1) if a == b else arb(0) for a in range(M) for b in range(M)])
-        E = E - Cmat * Jmat
+        def jacobian_blocks(block_size=128):
+            # sel is increasing, so each block touches consecutive points;
+            # evaluate only the columns in that block, then discard it.
+            for start in range(0, M, block_size):
+                stop = min(start + block_size, M)
+                Jblock = arb_mat(M, stop - start)
+                entries = {}
+                for jj in range(start, stop):
+                    p, c = divmod(sel[jj], 4)
+                    entries.setdefault(p, []).append((jj - start, c))
+                for p, need in entries.items():
+                    xb = [flint.arb(Xc[p][c].mid(), rb) for c in range(3)]
+                    wb = flint.arb(Wc[p].mid(), rb)
+                    val, gr = node_rows(n, idx, xb[0], xb[1], xb[2], True)
+                    for k in range(M):
+                        s_ = sc[k]
+                        for jj, c in need:
+                            Jblock[k, jj] = (wb * gr[k][c] * s_) if c < 3 else (val[k] * s_)
+                yield start, Jblock
+        row_sums = krawczyk_row_sums(Cmat, jacobian_blocks())
         worst = 0.0
         ok = True
-        for a in range(M):
-            rs = arb(0)
-            for b in range(M):
-                rs = rs + abs(E[a, b])
+        for a, rs in enumerate(row_sums):
             lhs = abs(CF[a]) + rs * rb
             if not (lhs < rb):
                 ok = False
