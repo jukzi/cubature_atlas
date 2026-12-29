@@ -15,6 +15,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 import disk_search as ds
 import build_atlas as atlas
 from rule_io import load_rule,write_rule
+from disk_lm import lm_solve
 TAGS={'minimal_fully_symmetric':'MSYM','minimal_pointcount_for_degree_n_PI':'MPC'}
 from search_memory import dense_element_budget
 
@@ -227,6 +228,40 @@ def from_rule(rule):
     return normalize(o)
 
 
+def merge_collapsed(o,eps=1e-4):
+    """Free orbits that collapsed onto an axis or the centre (and axis orbits that met) become axis/centre orbits."""
+    C=sum(a[0] for a in o['C'])
+    ax={'A':[],'B':[]}
+    F=[]
+    for k in 'AB':
+        for a in o[k]:
+            if abs(a[1])>eps:
+                ax[k].append(list(a))
+            else:
+                C+=2*a[0]
+    for w,r,t in o['F']:
+        x,y=abs(r*math.cos(t)),abs(r*math.sin(t))
+        if r<eps:
+            C+=4*w
+        elif y<eps:
+            ax['A'].append([2*w,x])
+        elif x<eps:
+            ax['B'].append([2*w,y])
+        else:
+            F.append([w,r,t])
+    out={'C':[[C]] if C>0 else [],'A':[],'B':[],'F':F}
+    for k in 'AB':
+        for a in sorted(ax[k],key=lambda a:a[1]):
+            if out[k] and abs(out[k][-1][1]-a[1])<eps:
+                out[k][-1][0]+=a[0]
+            else:
+                out[k].append(a)
+    return out
+
+
+LM_MIN_UNKNOWNS=2500   # above this many unknowns the Cholesky Levenberg-Marquardt (code/disk_lm.py) replaces scipy's SVD-based trf
+
+
 def fit(n,o,deadline,max_nfev):
     P,u=pack(n,o)
     if len(u)<len(P.rows):
@@ -246,13 +281,20 @@ def fit(n,o,deadline,max_nfev):
             cache[:]=[x.copy(),v,J]
         return cache[1:]
     try:
-        sol=least_squares(lambda x:get(x)[0],u,jac=lambda x:get(x)[1],bounds=(lo,hi),method='trf',x_scale='jac',max_nfev=max_nfev,ftol=1e-15,gtol=1e-15,xtol=1e-15)
-        u=sol.x
+        if len(u)>LM_MIN_UNKNOWNS:
+            u,_=lm_solve(lambda x:residual_jacobian(P,x),u,lo,hi,deadline,max_nfev)
+        else:
+            sol=least_squares(lambda x:get(x)[0],u,jac=lambda x:get(x)[1],bounds=(lo,hi),method='trf',x_scale='jac',max_nfev=max_nfev,ftol=1e-15,gtol=1e-15,xtol=1e-15)
+            u=sol.x
     except TimeoutError:
         if cache[0] is None:
             return None
         u=cache[0]
     X,W=map(np.asarray,P.nodes(u))
+    if len(W)>1 and cKDTree(X).query(X,k=2)[0][:,1].min()<1e-5:
+        merged=merge_collapsed(unpack(P,u))
+        if orbit_count(merged)<orbit_count(o):
+            return fit(n,merged,deadline,max_nfev)
     if len(W)!=orbit_count(o) or np.max(abs(P.residual(u)))>atlas.RES_TOL or np.min(W)<=0 or np.max(np.linalg.norm(X,axis=1))>=1 or len(np.unique(X,axis=0))!=len(W):
         return None
     if len(W)>1 and cKDTree(X).query(X,k=2)[0][:,1].min()<1e-5:
