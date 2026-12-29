@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Gemini (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T2-73-936-PI-WHZ (936 -> 933 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). taken from the literature (printed numbers read from the data table, weights scaled to the domain volume), moment equations re-checked by the build",
  "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 811, "command": "OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/literature/2d/worku_hicken_zingg_2024/triangle/CA-T2-73-936-PI-WHZ.json --degree 73 --out results --order efficiency --seed 811 --moves all --tries 24 --batch 3"},
  "residual_reported": 1.3322676295501878e-15,
