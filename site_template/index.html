@@ -1180,7 +1180,7 @@ var DOM={
    cols:LCOLS("ball")},
  tesseract:{lab:{en:'Tesseract',de:'Tesserakt',ru:'Тессеракт',zh:'四维超立方体'},range:'[−1,1]⁴',dim:4,grp:'4D',box:true,c:[0,0,0,0],s:1,verts:V4,edges:E4,vol:16,abz:minSeq(ABZ4,seq(zSym(4))),low:seq(evenLB(4)),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),4);}),cols:LCOLS('tesseract')},
  pentatope:{lab:{en:'Pentatope',de:'Pentatop',ru:'Пентатоп',zh:'四维单纯形'},range:'x,y,z,w ≥ 0; x+y+z+w ≤ 1',dim:4,grp:'4D',box:false,c:[.2,.2,.2,.2],s:1,verts:S4,edges:SE4,vol:1/24,abz:ABZ4,low:seq(evenLB(4)),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),4);}),cols:LCOLS('pentatope')},
- sphere3:{lab:{en:'3-Sphere',de:'3-Sphere',ru:'3-Sphere',zh:'3-Sphere'},range:'x²+y²+z²+w² = 1',dim:4,grp:'3D',box:false,c:[0,0,0,0],s:1,verts:[[0,0,0,0]],edges:[],vol:2*Math.PI**2,abz:seq(function(n){return CEIL((binom(n+4,4)-binom(n+2,4))/4);}),low:seq(function(n){var k=Math.floor(n/2);return binom(k+4,4)-binom(k+2,4);}),gauss:seq(function(n){return gaussCount4('sphere3',CEIL((n+1)/2));}),cols:LCOLS('sphere3')},
+ sphere3:{lab:{en:'Hypersphere',de:'Hypersphäre',ru:'Гиперсфера',zh:'超球面'},range:'x²+y²+z²+w² = 1',dim:4,grp:'3D',box:false,c:[0,0,0,0],s:1,verts:[[0,0,0,0]],edges:[],vol:2*Math.PI**2,abz:seq(function(n){return CEIL((binom(n+4,4)-binom(n+2,4))/4);}),low:seq(function(n){var k=Math.floor(n/2);return binom(k+4,4)-binom(k+2,4);}),gauss:seq(function(n){return gaussCount4('sphere3',CEIL((n+1)/2));}),cols:LCOLS('sphere3')},
  hyperball:{lab:{en:'Hyperball',de:'Hyperball',ru:'Hyperball',zh:'Hyperball'},range:'x²+y²+z²+w² ≤ 1',dim:4,grp:'4D',box:false,c:[0,0,0,0],s:1,verts:[[0,0,0,0]],edges:[],vol:Math.PI**2/2,abz:minSeq(ABZ4,seq(zSym(4))),low:seq(evenLB(4)),gauss:seq(function(n){return gaussCount4('hyperball',CEIL((n+1)/2));}),cols:LCOLS('hyperball')}
 };
 Object.keys(OUT).forEach(function(k){DOM[k].cols.unshift({k:'out',a:'e-out',refs:[],arr:OUT[k].slice()});});
@@ -4960,6 +4960,49 @@ function simplex4Map(p,angle){
   var theta=Math.acos(dot),f=theta<1e-8?1:theta/Math.sin(theta);
   return simplex4Tangent(q).map(v=>v*f*ext/Math.acos(c));
 }
+// The eight charts of S³ correspond to the eight cubic facets of [-1,1]^4.
+function sphere3Face(p){
+  var axis=3;for(var i=0;i<3;i++)if(Math.abs(p[i])>Math.abs(p[axis]))axis=i;
+  return 2*axis+(p[axis]<0?0:1);
+}
+function sphere3Cell(face){
+  var axis=Math.floor(face/2),sign=face%2?1:-1,c=[0,0,-1];
+  if(axis<3)c[axis]+=2*sign;else if(sign<0)c[2]+=4;
+  return c;
+}
+// In the quotient chart (u,v,w), surface density is (1+u²+v²+w²)^−2.
+// Integrate the marginal in u by 12-point Gaussian quadrature, then use
+// analytic rectangular and line integrals for the conditional CDFs in v,w.
+// The triangular Jacobian therefore converts uniform S³ measure to uniform
+// volume in each cube (up to quadrature roundoff).
+function sphere3Rect(A,x,y){
+  var b=Math.sqrt(A+x*x),c=Math.sqrt(A+y*y);
+  return (x/b*Math.atan(y/b)+y/c*Math.atan(x/c))/(2*A);
+}
+function sphere3Line(A,x){
+  return x/(2*A*(A+x*x))+Math.atan(x/Math.sqrt(A))/(2*A*Math.sqrt(A));
+}
+function sphere3EqualVolume(q){
+  var u=q[0],v=q[1],w=q[2],sum=0;
+  var nodes=[.1252334085114689,.3678314989981802,.5873179542866175,.7699026741943047,.9041172563704748,.9815606342467192],
+      weights=[.2491470458134027,.2334925365383546,.20316742672306573,.16007832854334642,.10693932599531907,.04717533638651141];
+  for(var i=0;i<6;i++)for(var sign of [-1,1]){
+    var x=u*(1+sign*nodes[i])/2,A=1+x*x;
+    sum+=weights[i]*4*sphere3Rect(A,1,1);
+  }
+  var A=1+u*u,B=A+v*v;
+  return [sum*u*4/(Math.PI*Math.PI),sphere3Rect(A,v,1)/sphere3Rect(A,1,1),sphere3Line(B,w)/sphere3Line(B,1)].map(x=>Math.max(-1,Math.min(1,x)));
+}
+function sphere3CubeNet(p){
+  var face=sphere3Face(p),axis=Math.floor(face/2),sign=face%2?1:-1,d=Math.abs(p[axis]),c=sphere3Cell(face);
+  if(!d)return c.concat(0);
+  var q=p.slice(0,3).map(v=>v/d);
+  if(axis<3)q[axis]=-sign*p[3]/d;else if(sign<0)q[2]*=-1;
+  q=sphere3EqualVolume(q);
+  // Invalid radial lengths remain visibly invalid by the normal red outline.
+  // Keep the angular point inside its chart rather than hiding it.
+  return c.map((v,i)=>v+q[i]).concat(0);
+}
 function angleMap4(dom,p){
   var a=p.slice(0,4),r=Math.hypot(...a);
   if(dom==='tesseract')return a.map(v=>Math.abs(v)>1?Math.sign(v)*(1+Math.sqrt(Math.abs(v)-1)):2*Math.asin(v)/Math.PI);
@@ -4971,13 +5014,11 @@ function angleMap4(dom,p){
     var t=Math.min(1,r)**2/(1+Math.sqrt(Math.max(0,1-r*r)));
     var R=Math.pow(.5*t*t*(3-t),.25);return a.map(v=>v*R/r);
   }
-  // Hopf angular coordinates, with uniform surface measure in the squared-radius split.
-  var u=a[0]*a[0]+a[1]*a[1],v=a[2]*a[2]+a[3]*a[3];
-  return [Math.atan2(a[1],a[0])/Math.PI*r,Math.atan2(a[3],a[2])/Math.PI*r,(u-v)/(u+v||1)*r,0];
+  return sphere3CubeNet(a);
 }
 function viewCoordinates4(dom,p,angle,phase){
   var q=angle?angleMap4(dom,p):dom==='pentatope'?simplex4Map(p,false):p.slice(0,4);
-  // Hopf coordinates give a fixed 3D angular chart, not rotated 4D positions.
+  // The unfolded cubic charts stay fixed under 4D rotation.
   return angle&&dom==='sphere3'?q:rotate4(q,phase);
 }
 function perspective4(q,distance){
@@ -4987,9 +5028,11 @@ function perspective4(q,distance){
 function geometry4(dom,angle){
   var wire=[],V=[],D=DOM[dom],i,j;
   if(angle&&dom==='sphere3'){
-    // Seams at ±π in each azimuth and degenerate end faces of the Hopf chart.
-    for(i=0;i<8;i++)V.push([0,1,2].map(k=>i&(1<<k)?1:-1).concat(0));
-    for(i=0;i<8;i++)for(j=i+1;j<8;j++)if([1,2,4].includes(i^j))wire.push([V[i],V[j]]);
+    for(var f=0;f<8;f++){
+      V=[];var c=sphere3Cell(f);
+      for(i=0;i<8;i++)V.push([0,1,2].map(k=>c[k]+(i&(1<<k)?1:-1)).concat(0));
+      for(i=0;i<8;i++)for(j=i+1;j<8;j++)if([1,2,4].includes(i^j))wire.push([V[i],V[j]]);
+    }
   }else if(dom==='hyperball'||dom==='sphere3'){
     // Iso-w spherical cross-sections of the S3 boundary, plus w-plane meridians;
     // these are sampled geometry only, not integration points.
@@ -5008,19 +5051,27 @@ function geometry4(dom,angle){
   return wire;
 }
 function camera4(dom,angle,phase,R,cw,ch,rows){
-  var hopf=angle&&dom==='sphere3';
+  var net=angle&&dom==='sphere3';
   function view(p){return viewCoordinates4(dom,p,angle,phase);}
-  var wire=geometry4(dom,angle).map(path=>hopf?path:path.map(view));
-  var radius=dom==='tesseract'?2:hopf?Math.sqrt(3):dom==='pentatope'?1.1:1;
+  var wire=geometry4(dom,angle).map(path=>net?path:path.map(view));
+  var radius=dom==='tesseract'?2:net?Math.sqrt(18):dom==='pentatope'?1.1:1;
   for(var path of wire)for(var q of path)radius=Math.max(radius,Math.hypot(...q));
   for(var p of rows||[])radius=Math.max(radius,Math.hypot(...view(p)));
-  var distance=2*radius,scale=Math.max(1,Math.min(cw-46,ch-62))/(2*radius*(hopf?1:2/Math.sqrt(3)));
+  var distance=2*radius,scale=Math.max(1,Math.min(cw-46,ch-62))/(2*radius*(net?1:2/Math.sqrt(3)));
+  var offset=[cw/2,ch/2];
+  if(net){
+    var xs=[],ys=[];
+    for(var path of wire)for(var q of path){xs.push(R[0][0]*q[0]+R[0][1]*q[1]+R[0][2]*q[2]);ys.push(R[1][0]*q[0]+R[1][1]*q[1]+R[1][2]*q[2]);}
+    var l=Math.min(...xs),r=Math.max(...xs),b=Math.min(...ys),t=Math.max(...ys);
+    scale=Math.max(1,Math.min((cw-38)/(r-l||1),(ch-42)/(t-b||1)));
+    offset=[cw/2-scale*(l+r)/2,ch/2+scale*(b+t)/2];
+  }
   function project(q){
     var s=perspective4(q,distance),p=s.p;
     function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
-    return {x:cw/2+scale*dot(R[0],p),y:ch/2-scale*dot(R[1],p),z:dot(R[2],p),k:s.k};
+    return {x:offset[0]+scale*dot(R[0],p),y:offset[1]-scale*dot(R[1],p),z:dot(R[2],p),k:s.k};
   }
-  return {wire:wire.map(path=>path.map(project)),point:p=>project(view(p)),scale:scale,project:project,hopf:hopf};
+  return {wire:wire.map(path=>path.map(project)),point:p=>project(view(p)),scale:scale,project:project,net:net};
 }
 function drawProjection4(canvas,c,rule,a,comparison){
   var d=DOM[st.dom],cw=canvas.clientWidth,ch=canvas.clientHeight;if(!cw||!ch)return;
@@ -5034,6 +5085,14 @@ function drawProjection4(canvas,c,rule,a,comparison){
   c.strokeStyle=cssv('--ink');c.lineWidth=1.1;c.globalAlpha=.48;
   if(st.edge!==false||comparison)for(var path of cam.wire){c.beginPath();path.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();}
   c.globalAlpha=1;
+  if(cam.net&&(st.edge!==false||comparison)){
+    c.font='bold 11px sans-serif';c.textAlign='center';c.fillStyle=cssv('--muted');c.globalAlpha=.72;
+    for(var f=0;f<8;f++){
+      var q=cam.project(sphere3Cell(f).concat(0));
+      c.fillText((f%2?'+':'−')+['x','y','z','w'][Math.floor(f/2)],q.x,q.y+4);
+    }
+    c.globalAlpha=1;
+  }
   var hits=[],avg=d.vol/Math.max(1,pts.length),wmin=Infinity,wmax=-Infinity;
   for(var p of pts){var w=lastCol(p);wmin=Math.min(wmin,w);wmax=Math.max(wmax,w);}
   var bins=comparison?comparison.bins:(typeof activeHistBin==='function'?activeHistBin():null),

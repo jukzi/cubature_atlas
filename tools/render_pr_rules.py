@@ -44,7 +44,7 @@ LABEL = {
     "disk": "Disk",
     "tesseract": "Tesseract",
     "pentatope": "Pentatope",
-    "sphere3": "3-Sphere",
+    "sphere3": "Hypersphere",
     "hyperball": "Hyperball",
 }
 DIM = {

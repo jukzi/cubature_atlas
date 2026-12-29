@@ -28,7 +28,7 @@ DOMAIN_LABEL = {
     "disk": "Disk",
     "tesseract": "Tesseract",
     "pentatope": "Pentatope",
-    "sphere3": "3-Sphere",
+    "sphere3": "Hypersphere",
     "hyperball": "Hyperball",
 }
 SAFE_IMAGE_NAME = re.compile(r"^[A-Za-z0-9._-]+\.png$")

@@ -63,7 +63,35 @@ for(const ang of [false,true]){
  assert.ok(vs.every(p=>Math.abs(norm(p)-1)<1e-12));
  const d=dst(vs[0],vs[1]);assert.ok(vs.every((p,i)=>vs.every((q,j)=>i===j||Math.abs(dst(p,q)-d)<1e-12)));
 }
-const h=angleMap4('sphere3',[.5,.5,.5,.5]);assert.ok(Math.abs(h[0]-.25)<1e-12&&Math.abs(h[1]-.25)<1e-12&&h[2]===0);
+// The eight unit axis directions are the eight cube centres; ties go to
+// a single chart, with the fourth coordinate taking precedence.
+for(let f=0;f<8;f++){
+ const p=[0,0,0,0];p[Math.floor(f/2)]=f%2?1:-1;
+ assert.strictEqual(sphere3Face(p),f);
+ assert.deepStrictEqual(angleMap4('sphere3',p),sphere3Cell(f).concat(0));
+}
+assert.strictEqual(sphere3Face([.5,.5,.5,.5]),7);
+assert.ok(angleMap4('sphere3',[0,0,0,0]).every(Number.isFinite));
+assert.strictEqual(geometry4('sphere3',true).length,96);
+const centers=Array.from({length:8},(_,f)=>sphere3Cell(f));
+assert.equal(centers.flatMap((p,i)=>centers.slice(i+1).filter(q=>norm(p.map((x,j)=>x-q[j]))===2)).length,7);
+for(const q of [[.2,-.4,.6],[-.7,.1,.8],[.99,-.98,.2]]){
+ const u=sphere3EqualVolume(q);assert.ok(u.every(x=>Math.abs(x)<=1));
+ const step=1e-5;
+ let det=1;for(let i=0;i<3;i++){
+  const a=q.slice(),b=q.slice();a[i]+=step;b[i]-=step;
+  det*=(sphere3EqualVolume(a)[i]-sphere3EqualVolume(b)[i])/(2*step);
+ }
+ const expected=32/(Math.PI*Math.PI)*(1+q.reduce((s,x)=>s+x*x,0))**-2;
+ assert.ok(Math.abs(det/expected-1)<1e-8,'equal volume Jacobian');
+}
+assert.ok(sphere3EqualVolume([1,1,1]).every(x=>Math.abs(x-1)<1e-10));
+st.dom='sphere3';
+const sn=canvas(),snpts=centers.map((_,f)=>{let p=[0,0,0,0];p[Math.floor(f/2)]=f%2?1:-1;return p.concat(1);});
+drawProjection4(sn,ctx,{pts:snpts},2);
+assert.strictEqual(sn._pts.length,8);
+assert.ok(sn._pts.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=320&&p.y>=0&&p.y<=320));
+st.dom='tesseract';
 assert.deepStrictEqual(viewCoordinates4('sphere3',[.5,.5,.5,.5],true,0),viewCoordinates4('sphere3',[.5,.5,.5,.5],true,1));
 
 assert.strictEqual(exactValue('pentatope','poly4').val,4/11880);
