@@ -138,6 +138,12 @@
     "u": "https://doi.org/10.1007/978-3-0348-6288-2_17"
   },
   {
+    "n": 152,
+    "y": "1980",
+    "t": "A. C. Genz, A. A. Malik: Remarks on algorithm 006: An adaptive algorithm for numerical integration over an N-dimensional rectangular region. J. Comput. Appl. Math. 6(4) (1980), 295–302. Exact formulas independently available in Faria–Moitier, HAdaptiveIntegration.jl (2026, MIT).",
+    "u": "https://doi.org/10.1016/0771-050X(80)90039-X"
+  },
+  {
     "n": 106,
     "y": "1982",
     "t": "D.P. Laurie \"Algorithm 584: CUBTRI: Automatic Cubature over a Triangle\". ACM Trans. Math. Softw., June 1982.",

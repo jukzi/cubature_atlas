@@ -1,0 +1,22 @@
+{
+  "id": "genz_malik_1980",
+  "tag": "GM80",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Genz–Malik (1980)",
+    "de": "Genz–Malik (1980)"
+  },
+  "short": {
+    "en": "Genz–Malik",
+    "de": "Genz–Malik"
+  },
+  "description": {
+    "en": "Fully symmetric embedded cubature pair on the four-dimensional cube, sharing points for adaptive error estimation; signed weights.",
+    "de": "Vollsymmetrisches eingebettetes Kubaturpaar auf dem vierdimensionalen Würfel mit gemeinsamen Punkten zur adaptiven Fehlerschätzung; negative Gewichte."
+  },
+  "author": "A. C. Genz and A. A. Malik",
+  "references": [
+    152
+  ]
+}
