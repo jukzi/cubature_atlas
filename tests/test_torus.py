@@ -58,6 +58,20 @@ class TorusTest(unittest.TestCase):
             Xq[0][2] += Fraction(1, 10 ** 6)
             self.assertFalse(torus_proof.check(n, Xq, Wq)[1]["proved"])
 
+    def test_symmetric_rules_with_negative_weights_are_proved_in_the_orbit_space(self):
+        import import_torus_fedotova
+        for n in (5, 7, 11):
+            X, W, _ = import_torus_fedotova.solve(n)
+            Xq = [[Fraction(float(c)) for c in p] for p in X]
+            Wq = [Fraction(float(w)) for w in W]
+            stored, exist = torus_proof.check(n, Xq, Wq)
+            self.assertTrue(exist["proved"], exist)
+            self.assertTrue(exist["neg"] and not exist["pos"], exist)
+            self.assertTrue(stored["res_ok"], stored)
+        # a perturbed node breaks the symmetry: no proof
+        Xq[0][2] += Fraction(1, 10 ** 6)
+        self.assertFalse(torus_proof.check(n, Xq, Wq)[1]["proved"])
+
 
 if __name__ == "__main__":
     unittest.main()

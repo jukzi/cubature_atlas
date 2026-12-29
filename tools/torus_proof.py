@@ -58,7 +58,7 @@ def point(u, v):
     return r * u.cos(), r * u.sin(), v.sin()
 
 
-def prove(n, Xq, Wq):
+def prove_full(n, Xq, Wq):
     from flint import arb, arb_mat, ctx
     from scipy.linalg import qr
     ctx.prec = 200
@@ -200,9 +200,287 @@ def prove(n, Xq, Wq):
         dist_x = max(dist_x, mis + (R + 1) * du[i] + dv[i] + 1e-300)
     dw_max = float(dw.max())
     pos = bool(float(Wf.min()) - dw_max > 0)
-    return dict(proved=True, mode="torus-krawczyk", dist=float(np.nextafter(max(dist_x, dw_max) * (1 + 1e-9), INF)), pos=pos, neg=False,
-                inside=True, outside=False, equations=M, unknowns=q, weights_proved="P" if pos else "?",
-                quality_proved="PI" if pos else "?I", dx=float(dist_x), dw=float(dw_max))
+    neg = bool(float(Wf.min()) + dw_max < 0)
+    wp = "P" if pos else ("N" if neg else "?")
+    return dict(proved=True, mode="torus-krawczyk", dist=float(np.nextafter(max(dist_x, dw_max) * (1 + 1e-9), INF)), pos=pos, neg=neg,
+                inside=True, outside=False, equations=M, unknowns=q, weights_proved=wp,
+                quality_proved=wp + "I", dx=float(dist_x), dw=float(dw_max))
+
+
+def orbit_structure(Xf, Wf, ang):
+    """Largest group D_m x Z2 (m = 8, 4, 2: rotations about the axis by 2 pi / m, the mirror u -> -u, the flip v -> -v) that maps the
+    stored nodes onto nodes of the same weight, as (m, rep, node_map): node_map[i] = (rep index, su, k, sv) with
+    u_i = su * u_rep + 2 pi k / m and v_i = sv * v_rep; and the frozen angles of the representatives (integers: u = kk pi / m, v = kk pi)."""
+    N = len(Wf)
+    tol = 1e-8
+    twopi = 2 * math.pi
+
+    def same(a, b):
+        d = (a - b + math.pi) % twopi - math.pi
+        return abs(d) < tol
+
+    for m in (8, 4, 2):
+        group = [(su, k, sv) for su in (1, -1) for k in range(m) for sv in (1, -1)]
+        owner = [None] * N
+        reps = []
+        ok = True
+        for i in range(N):
+            if owner[i] is not None:
+                continue
+            reps.append(i)
+            for g in group:
+                u = g[0] * ang[i, 0] + twopi * g[1] / m
+                v = g[2] * ang[i, 1]
+                hit = [j for j in range(N) if same(ang[j, 0], u) and same(ang[j, 1], v) and abs(Wf[j] - Wf[i]) <= 1e-9 * max(1.0, abs(Wf[i]))]
+                if not hit:
+                    ok = False
+                    break
+                j = hit[0]
+                if owner[j] is None:
+                    owner[j] = (len(reps) - 1, g[0], g[1], g[2])
+            if not ok:
+                break
+        if not ok:
+            continue
+        # a node whose class was assigned by an element is mapped by that element; the representative by the identity
+        for r, i in enumerate(reps):
+            owner[i] = (r, 1, 0, 1)
+        frozen = []
+        for r, i in enumerate(reps):
+            fu = fv = None
+            for g in group:
+                u = g[0] * ang[i, 0] + twopi * g[1] / m
+                v = g[2] * ang[i, 1]
+                if same(u, ang[i, 0]) and same(v, ang[i, 1]):
+                    if g[0] == -1:
+                        fu = int(round(ang[i, 0] * m / math.pi))
+                    if g[2] == -1:
+                        fv = int(round(ang[i, 1] / math.pi))
+            frozen.append((fu, fv))
+        return m, reps, owner, frozen
+    return None
+
+
+def prove(n, Xq, Wq):
+    ex = prove_full(n, Xq, Wq)
+    if ex.get("proved"):
+        return ex
+    try:
+        red = prove_orbits(n, Xq, Wq)
+    except (ArithmeticError, ValueError, ZeroDivisionError, np.linalg.LinAlgError) as e:
+        red = dict(proved=False, mode="torus-orbit-krawczyk", reason=str(e))
+    if red.get("proved"):
+        return red
+    ex["orbit_reason"] = red.get("reason")
+    return ex
+
+
+def prove_orbits(n, Xq, Wq):
+    """Krawczyk test in the space of symmetric rules.  The stored rule is invariant under a group G (see orbit_structure); the unknowns
+    are the angles and the weight of one node per orbit.  The exactness of the rule for all monomials is the exactness for the
+    G-invariant polynomials, whose number d is the dimension of the span of the moment vectors of all G-invariant rules; the test proves
+    a square subsystem of r = rank equations in r unknowns, and r = d is checked numerically (the remaining equations are then
+    combinations of the proven ones for every invariant rule)."""
+    from flint import arb, arb_mat, ctx
+    from scipy.linalg import qr
+    ctx.prec = 200
+    N = len(Wq)
+    Xf = np.array([[float(c) for c in p] for p in Xq])
+    Wf = np.array([float(w) for w in Wq])
+    ang = np.array([angles(p) for p in Xf])
+    st = orbit_structure(Xf, Wf, ang)
+    if st is None:
+        return dict(proved=False, mode="torus-orbit-krawczyk", reason="no symmetry group found")
+    m, reps, owner, frozen = st
+    exps = basis(n)
+    M = len(exps)
+    Ea = np.array(exps)
+    scale_m = np.array([3.0 ** (a + b) for a, b, c in exps])
+    R_ = len(reps)
+    # reduced unknowns: (rep, 0 = u / 1 = v / 2 = w); frozen angles are constants
+    base = np.zeros((R_, 3))
+    cols = []
+    for r, i in enumerate(reps):
+        fu, fv = frozen[r]
+        base[r, 0] = ang[i, 0] if fu is None else fu * math.pi / m
+        base[r, 1] = ang[i, 1] if fv is None else fv * math.pi
+        base[r, 2] = Wf[i]
+        if fu is None:
+            cols.append((r, 0))
+        if fv is None:
+            cols.append((r, 1))
+        cols.append((r, 2))
+    Q = len(cols)
+    rep_of = np.array([o[0] for o in owner])
+    su = np.array([o[1] for o in owner], dtype=float)
+    kk = np.array([o[2] for o in owner], dtype=float)
+    sv = np.array([o[3] for o in owner], dtype=float)
+
+    def nodes_float(par):
+        Uu = su * par[rep_of, 0] + 2 * math.pi * kk / m
+        Vv = sv * par[rep_of, 1]
+        return Uu, Vv, par[rep_of, 2]
+
+    def f_float(par):
+        U, V, W = nodes_float(par)
+        r = R + np.cos(V)
+        x, y, z = r * np.cos(U), r * np.sin(U), np.sin(V)
+        return (np.array([np.sum(W * x ** a * y ** b * z ** c) for a, b, c in exps]) - target_f) / scale_m
+
+    target_f = np.array([float(moment_over_pi2(*e)) * math.pi ** 2 for e in exps])
+
+    def jac_float(par):
+        U, V, W = nodes_float(par)
+        r = R + np.cos(V)
+        x, y, z = r * np.cos(U), r * np.sin(U), np.sin(V)
+        dx = np.stack([-r * np.sin(U), -np.sin(V) * np.cos(U)], 1)
+        dy = np.stack([r * np.cos(U), -np.sin(V) * np.sin(U)], 1)
+        dz = np.stack([0 * U, np.cos(V)], 1)
+        J = np.zeros((M, Q))
+        sign = {0: su, 1: sv}
+        for m_, e in enumerate(exps):
+            val = x ** e[0] * y ** e[1] * z ** e[2]
+            gx = e[0] * x ** max(e[0] - 1, 0) * y ** e[1] * z ** e[2]
+            gy = e[1] * x ** e[0] * y ** max(e[1] - 1, 0) * z ** e[2]
+            gz = e[2] * x ** e[0] * y ** e[1] * z ** max(e[2] - 1, 0)
+            for c, (rr, t) in enumerate(cols):
+                sel = rep_of == rr
+                if t == 2:
+                    J[m_, c] = val[sel].sum()
+                else:
+                    J[m_, c] = np.sum((W * (gx * dx[:, t] + gy * dy[:, t] + gz * dz[:, t]) * sign[t])[sel])
+        return J / scale_m[:, None]
+
+    J0 = jac_float(base)
+    # dimension d of the space of moment vectors of the invariant rules
+    rng = np.random.default_rng(1)
+    samples = []
+    f0 = f_float(base)
+    for _ in range(2 * Q + 10):
+        par = base.copy()
+        for c, (rr, t) in enumerate(cols):
+            par[rr, t] += rng.normal() * (0.3 if t < 2 else 0.3 * max(abs(base[rr, 2]), 1.0))
+        samples.append(f_float(par) - f0)
+    sv_d = np.linalg.svd(np.array(samples), compute_uv=False)
+    d = int((sv_d > 1e-9 * sv_d[0]).sum())
+    cs0 = np.abs(J0).max(axis=0)
+    cs0[cs0 == 0] = 1.0
+    sv_j = np.linalg.svd(J0 / cs0, compute_uv=False)
+    rank = int((sv_j > 1e-9 * sv_j[0]).sum())
+    if rank != d:
+        return dict(proved=False, mode="torus-orbit-krawczyk", reason="rank of the symmetric Jacobian (%d) differs from the number of invariant equations (%d)" % (rank, d))
+    _, _, pc = qr(J0 / cs0, pivoting=True)
+    free = sorted(int(i) for i in pc[:rank])
+    _, _, pr = qr((J0[:, free] / np.abs(J0[:, free]).max(axis=0)).T, pivoting=True)
+    rows = sorted(int(i) for i in pr[:rank])
+    Js = J0[np.ix_(rows, free)]
+    rs = np.abs(Js).max(axis=1)
+    rs[rs == 0] = 1.0
+    cs = np.abs(Js / rs[:, None]).max(axis=0)
+    cs[cs == 0] = 1.0
+    Jn = Js / rs[:, None] / cs[None, :]
+    cond = np.linalg.cond(Jn)
+    if cond > 1e13:
+        return dict(proved=False, mode="torus-orbit-krawczyk", reason="symmetric Jacobian is numerically singular (condition %.1e)" % cond)
+    Yf = (np.linalg.inv(Jn) / cs[:, None]) / rs[None, :]
+    pi2 = arb.pi() ** 2
+    target = [arb(moment_over_pi2(*exps[k]).numerator) / moment_over_pi2(*exps[k]).denominator * pi2 for k in rows]
+    colpos = {cols[c]: k for k, c in enumerate(free)}
+    pi_a = arb.pi()
+    shifts = [pi_a * 2 * int(kk[i]) / m for i in range(N)]
+
+    def evaluate(offsets, want_jac):
+        par = [[arb(float(base[r, t])) for t in range(3)] for r in range(R_)]
+        for (rr, t), k in colpos.items():
+            par[rr][t] = par[rr][t] + offsets[k]
+        for r in range(R_):
+            fu, fv = frozen[r]
+            if fu is not None:
+                par[r][0] = pi_a * fu / m
+            if fv is not None:
+                par[r][1] = pi_a * fv
+        f = [-t for t in target]
+        Jm = [[arb(0)] * len(free) for _ in rows] if want_jac else None
+        for i in range(N):
+            rr = int(rep_of[i])
+            u = int(su[i]) * par[rr][0] + shifts[i]
+            v = int(sv[i]) * par[rr][1]
+            w = par[rr][2]
+            x, y, z = point(u, v)
+            rad = R + v.cos()
+            dpt = {0: (-rad * u.sin(), rad * u.cos(), arb(0)), 1: (-v.sin() * u.cos(), -v.sin() * u.sin(), v.cos())}
+            xp = [[arb(1)], [arb(1)], [arb(1)]]
+            for k_, c in enumerate((x, y, z)):
+                for _ in range(n):
+                    xp[k_].append(xp[k_][-1] * c)
+            for mi, mm in enumerate(rows):
+                e = exps[mm]
+                val = xp[0][e[0]] * xp[1][e[1]] * xp[2][e[2]]
+                f[mi] += w * val
+                if want_jac:
+                    if (rr, 2) in colpos:
+                        Jm[mi][colpos[(rr, 2)]] += val
+                    gx = e[0] * xp[0][e[0] - 1] * xp[1][e[1]] * xp[2][e[2]] if e[0] else arb(0)
+                    gy = e[1] * xp[0][e[0]] * xp[1][e[1] - 1] * xp[2][e[2]] if e[1] else arb(0)
+                    gz = e[2] * xp[0][e[0]] * xp[1][e[1]] * xp[2][e[2] - 1] if e[2] else arb(0)
+                    for t, sg in ((0, int(su[i])), (1, int(sv[i]))):
+                        if (rr, t) in colpos:
+                            d_ = dpt[t]
+                            Jm[mi][colpos[(rr, t)]] += sg * w * (gx * d_[0] + gy * d_[1] + gz * d_[2])
+        for mi, mm in enumerate(rows):
+            inv = arb(1) / arb(float(scale_m[mm]))
+            f[mi] = f[mi] * inv
+            if want_jac:
+                Jm[mi] = [v_ * inv for v_ in Jm[mi]]
+        return f, Jm
+
+    zero = [arb(0)] * len(free)
+    f0a, _ = evaluate(zero, False)
+    Y = arb_mat([[arb(float(v)) for v in row] for row in Yf])
+    step = Y * arb_mat(len(rows), 1, f0a)
+    s_mid = np.array([abs(float(step[k, 0].mid())) for k in range(len(free))])
+    radius = np.maximum(s_mid * 4, 1e-15) * 2
+    ok = False
+    worst = float("inf")
+    for attempt in range(6):
+        box = [arb(0, float(radius[k])) for k in range(len(free))]
+        f, Jb = evaluate(box, True)
+        Jm = arb_mat(Jb)
+        I = arb_mat(len(free), len(free), [1 if a == b else 0 for a in range(len(free)) for b in range(len(free))])
+        C = I - Y * Jm
+        K = -step + C * arb_mat(len(free), 1, box)
+        ok = True
+        worst = 0.0
+        for k in range(len(free)):
+            lo, hi = float(K[k, 0].lower()), float(K[k, 0].upper())
+            if not (-radius[k] < lo and hi < radius[k]):
+                ok = False
+            worst = max(worst, max(abs(lo), abs(hi)) / radius[k])
+        if ok:
+            break
+        radius = np.maximum(radius * 4, np.array([max(abs(float(K[k, 0].lower())), abs(float(K[k, 0].upper()))) for k in range(len(free))]) * 2)
+        if radius.max() > 1e-6:
+            break
+    if not ok:
+        return dict(proved=False, mode="torus-orbit-krawczyk", reason="the Krawczyk operator does not map the box into itself (ratio %.2g)" % worst)
+    rk = np.zeros((R_, 3))
+    for (rr, t), k in colpos.items():
+        rk[rr, t] = max(abs(float(K[k, 0].lower())), abs(float(K[k, 0].upper())))
+    dist_x = 0.0
+    dw = np.array([rk[int(rep_of[i]), 2] for i in range(N)])
+    for i in range(N):
+        rr = int(rep_of[i])
+        uu = arb(float(su[i] * base[rr, 0] + 2 * math.pi * kk[i] / m))
+        vv = arb(float(sv[i] * base[rr, 1]))
+        x, y, z = point(uu, vv)
+        mis = math.sqrt(sum((float((c - arb(float(s))).abs_upper())) ** 2 for c, s in zip((x, y, z), Xf[i])))
+        dist_x = max(dist_x, mis + (R + 1) * rk[rr, 0] + rk[rr, 1] + 1e-300)
+    dw_max = float(dw.max())
+    pos = bool(float(Wf.min()) - dw_max > 0)
+    neg = bool(any(Wf[i] + dw[i] < 0 for i in range(N)))
+    return dict(proved=True, mode="torus-orbit-krawczyk", dist=float(np.nextafter(max(dist_x, dw_max) * (1 + 1e-9), INF)), pos=pos, neg=neg,
+                inside=True, outside=False, equations=rank, unknowns=len(free), weights_proved="P" if pos else ("N" if neg else "?"),
+                quality_proved=("P" if pos else ("N" if neg else "?")) + "I", dx=float(dist_x), dw=float(dw_max))
 
 
 def stored_residual(n, Xf, Wf):
