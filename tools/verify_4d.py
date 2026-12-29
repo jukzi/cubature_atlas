@@ -9,6 +9,8 @@ Like the other proofs of the atlas it shows that an exact rule exists within a c
 that its weights have the stored signs; where the nodes lie is checked numerically (exact rational margin, tolerance INSIDE_TOL).
 
 The tesseract also admits exact four-point orbits under simultaneous quarter turns in both planes and central inversion pairs (plus the origin).
+For small-degree pentatope rules the verifier also checks exact orbits under two independent barycentric coordinate swaps; one representative
+of each homogeneous barycentric monomial orbit suffices because the rule and exact measure share this symmetry.
 Otherwise the stored rule must be invariant under the full group of the domain (hyperoctahedral group of order 384 on the tesseract, S5 of
 order 120 on the pentatope, acting on the barycentric coordinates lambda = (x_1, .., x_4, 1 - sum x)); the proof is a Krawczyk test
 in exact rational arithmetic (Python fractions, no rounding):
@@ -807,6 +809,120 @@ class GeneralSimplexBasis(GeneralBoxBasis):
         self.integrals=[Fraction(math.prod(math.factorial(k) for k in a),math.factorial(sum(a)+4)) for a in self.exps]
 
 
+class PairSimplexBasis:
+    """Degree-n homogeneous barycentric monomials, one per swap orbit.
+
+    The degree-n homogeneous monomials on sum(lambda)=1 span all polynomials
+    of degree at most n, by insertion of powers of sum(lambda). Since the
+    integral and the candidate rule are invariant under the two coordinate
+    swaps, verifying just one representative of each orbit is sufficient.
+    """
+    dim = 4
+    ncoord = 5
+    invariant = False
+
+    def __init__(self, n, pairs):
+        self.n = n
+        self.exps = [a + (n-sum(a),) for a in itertools.product(range(n+1), repeat=4)
+                     if sum(a) <= n]
+        self.exps = [a for a in self.exps if all(a[i] <= a[j] for i,j in pairs)]
+        self.integrals = [Fraction(math.prod(math.factorial(k) for k in a),
+                                   math.factorial(n+4)) for a in self.exps]
+
+    def value_grad(self, x, grad=True):
+        pw = [[v**j for j in range(self.n+1)] for v in x]
+        vals = [math.prod(pw[i][a[i]] for i in range(5)) for a in self.exps]
+        grads = [[a[j]*math.prod(pw[i][a[i]-(i==j)] for i in range(5)) if a[j]
+                  else Fraction(0) for j in range(5)] for a in self.exps] if grad else []
+        return vals, grads
+
+    def bounds(self, sup):
+        # On sum(abs(lambda)) <= sup every |lambda_i| <= sup.
+        # Row l1 gradient and Hessian bounds are the sum of monomial factors.
+        d = self.n
+        return ([d*sup**max(d-1, 0)]*len(self.exps),
+                [d*d*sup**max(d-2, 0)]*len(self.exps))
+
+
+def paired_simplex_orbits(Xq, Wq, pairs):
+    """Reconstruct exact orbits for two disjoint barycentric coordinate swaps.
+
+    Each candidate must match every point and weight bijectively; accidental
+    missing permutations are rejected. Only the equalities required by the
+    swap subgroup are imposed. Matching tolerances are the existing class
+    tolerance; final stored residual and certified distance are unchanged.
+    """
+    if any(w <= 0 for w in Wq):
+        return None
+    lambdas = [tuple(x)+(1-sum(x),) for x in Xq]
+    if any(min(lam) <= 0 for lam in lambdas):
+        return None
+    unused = set(range(len(Wq)))
+    out = []
+    tol = Fraction(CLASS_TOL)
+    while unused:
+        i = min(unused)
+        ref = lambdas[i]
+        ids = list(range(5))
+        for a,b in pairs:
+            if abs(ref[a]-ref[b]) < tol:
+                ids[b] = ids[a]
+        distinct = sorted(set(ids))
+        ids = tuple(distinct.index(v) for v in ids)
+        nparam = len(distinct)-1
+        mult = tuple(ids.count(j) for j in range(len(distinct)))
+        templates = {ids}
+        for a,b in pairs:
+            for t in list(templates):
+                u = list(t)
+                u[a],u[b] = u[b],u[a]
+                templates.add(tuple(u))
+        # Match the representatives to distinct stored points and recover
+        # shared class means. A template maps all equal-coordinate classes
+        # through precisely the same permutation as the point.
+        means = [[] for _ in distinct]
+        matched = []
+        orb = Orbit("pentatope", ids, mult, nparam)
+        orb.fixed_match = True
+        center = [sum(ref[c] for c in range(5) if ids[c]==j)/mult[j]
+                  for j in range(len(distinct))]
+        for t in sorted(templates):
+            target = tuple(center[j] for j in t)
+            candidates = [k for k in unused if max(abs(x-y) for x,y in zip(lambdas[k],target)) < tol
+                          and abs(Wq[k]-Wq[i]) < tol*max(Fraction(1),abs(Wq[i]))]
+            if len(candidates) != 1:
+                return None
+            k = candidates[0]
+            unused.remove(k)
+            matched.append(k)
+            for c,j in enumerate(t):
+                means[j].append(lambdas[k][c])
+            const = tuple(Fraction(0) if j<nparam else Fraction(1,mult[-1]) for j in t)
+            D = tuple(tuple(Fraction(j==q) if j<nparam else Fraction(-mult[q],mult[-1])
+                            for q in range(nparam)) for j in t)
+            orb.points.append((const,D))
+        vals = [sum(v)/len(v) for v in means[:-1]]
+        w0 = sum(Wq[k] for k in matched)/len(matched)
+        out.append((orb, vals, w0, matched))
+    return out
+
+
+def detect_paired_simplex_orbits(Xq, Wq):
+    # There are 15 ways to partition four of five coordinates into two pairs.
+    # Require both swaps to move at least one node, rather than passing only
+    # because a whole rule is contained in a reflection plane.
+    lam = [tuple(x)+(1-sum(x),) for x in Xq]
+    for single in range(5):
+        a,b,c,d = [j for j in range(5) if j!=single]
+        for pairs in (((a,b),(c,d)),((a,c),(b,d)),((a,d),(b,c))):
+            if not all(any(abs(x[i]-x[j])>=CLASS_TOL for x in lam) for i,j in pairs):
+                continue
+            orbits = paired_simplex_orbits(Xq,Wq,pairs)
+            if orbits is not None:
+                return orbits,pairs
+    return None,None
+
+
 def singleton_orbits(dom,Xq,Wq):
     if len(set(map(tuple,Xq)))!=len(Xq):return None
     if dom != "hyperball" and any(w<=0 for w in Wq):return None
@@ -819,10 +935,17 @@ def singleton_orbits(dom,Xq,Wq):
     return [(orb,list(p),w,[i]) for i,(p,w) in enumerate(zip(Xq,Wq))]
 
 
-def prove(dom, n, X, W, Xq, Wq):
-    basis = Tesseract(n) if dom in ("tesseract", "hyperball") else Pentatope(n)
+def prove(dom, n, X, W, Xq, Wq, paired=False):
+    if paired:
+        orbits, pairs = detect_paired_simplex_orbits(Xq,Wq)
+        if orbits is None:
+            return dict(proved=False, mode="orbit-krawczyk", reason="no bijective pair-swap symmetry")
+        basis = PairSimplexBasis(n,pairs)
+        why = None
+    else:
+        basis = Tesseract(n) if dom in ("tesseract", "hyperball") else Pentatope(n)
+        orbits, why = detect_orbits(dom, X, W, Xq)
     M = len(basis.exps)
-    orbits, why = detect_orbits(dom, X, W, Xq)
     if orbits is None and dom in ("tesseract", "hyperball"):
         orbits = quarter_turn_orbits(Xq, Wq)
         if orbits is not None:
@@ -960,7 +1083,7 @@ def prove(dom, n, X, W, Xq, Wq):
     # For B^4, like the general atlas proof, the location component of
     # quality is checked on the stored numbers (closed domain, including the
     # boundary). Existence and weight signs are certified for a nearby rule.
-    if singleton and dom != "hyperball":
+    if (singleton or isinstance(basis,PairSimplexBasis)) and dom != "hyperball":
         margin=min(1-abs(v) for p in Xq for v in p) if dom == "tesseract" else min(min(min(p),1-sum(p)) for p in Xq)
         if dist*(4 if dom=="pentatope" else 1)>=margin or not pos:
             return dict(proved=False,mode="singleton-krawczyk",reason="certified interior/positive margin not established")
@@ -1032,6 +1155,16 @@ def check(dom, n, Xq, Wq):
         ex = prove(dom, n, X, W, Xq, Wq)
     except (ArithmeticError, ValueError) as e:
         ex = dict(proved=False, mode="orbit-krawczyk", reason=str(e))
+    # The unrestricted Jacobian of a compact, partially symmetric cubic
+    # simplex rule can be singular. Only after the usual proof fails, try
+    # the exact pair-swap invariant equations for small-degree simplex rules.
+    if not ex.get("proved") and dom == "pentatope" and n <= 5:
+        try:
+            partial = prove(dom,n,X,W,Xq,Wq,paired=True)
+            if partial.get("proved"):
+                ex = partial
+        except (ArithmeticError, ValueError):
+            pass
     if not ex.get("proved"):
         return dict(res_bound=INF, res_ok=False, **base), ex
     ex.pop("dist_exact")
