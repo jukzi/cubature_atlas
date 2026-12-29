@@ -206,13 +206,11 @@ table();
 const changed=[...stored.filter(n=>n!==383),16,812,777].sort((a,b)=>a-b);
 assert.deepStrictEqual(rows.map(r=>+r.dataset.n),changed);
 assert.ok(rows.find(r=>+r.dataset.n===812).innerHTML.includes('1000'));
+// Every family has the same exact-degree-only table presentation.
 FAMX.push({k:'f:gauss_kronrod',f:{rules:{interval:[{deg:203,n:135},{deg:503,n:335}]}}});
-rows.length=0;
-table();
-assert.ok(rows.find(r=>+r.dataset.n===201).innerHTML.includes('135 <small>(degree=203)'));
-assert.ok(rows.find(r=>+r.dataset.n===501).innerHTML.includes('335 <small>(degree=503)'));
-assert.ok(!rows.find(r=>+r.dataset.n===203).innerHTML.includes('<small>(degree'));
-assert.ok(!rows.find(r=>+r.dataset.n===751).innerHTML.includes('<small>(degree'));
+assert.strictEqual(famCell('f:gauss_kronrod','interval',201), '');
+assert.strictEqual(famCell('f:gauss_kronrod','interval',203), '135');
+assert.strictEqual(famCell('f:gauss_kronrod','interval',501), '');
 assert.strictEqual(EXMX('triangle'),300);
 const isEfficiencySimplex=()=>false,efficiencyKeys=()=>['lob'],allKeys=efficiencyKeys;
 const ownSeriesOf=()=>Array(200).fill(1).concat([9999]),efficiencyCounts=ownSeriesOf;

@@ -1959,16 +1959,7 @@ function intervalRuleDegrees(keys){
   });
   return Array.from(degrees).sort(function(a,b){return a-b;});
 }
-function famCell(k,dom,n,low){
-  var fr=famRule(k,dom,n);
-  if(!fr)return '–';
-  if(fr.deg!==n){
-    // Kronrod orders skip degrees. Link the smallest stored covering formula.
-    if(dom!=='interval'||k!=='f:gauss_kronrod')return '';
-    return rlink(fr.n,fr.url)+starCell(fr.n,low,n)+' <small>('+escA(t('degree'))+'='+fr.deg+')</small>';
-  }
-  return rlink(fr.n,fr.url)+starCell(fr.n,low,n);
-}
+function famCell(k,dom,n,low){var fr=famRule(k,dom,n);if(!fr)return '–';if(fr.deg!==n)return '';return rlink(fr.n,fr.url)+starCell(fr.n,low,n);}
 function table(){hpopClose();var d=DOM[st.dom],f=seriesOf(st.dom,'found'),iv=st.dom==='interval',FK=FAMX.filter(function(x){return famHas(x.k,st.dom);}).map(function(x){return x.k;}),FH=FK.map(function(k){return [k,k];});
   var po=d.cols.filter(function(c){return c.k==='out';})[0],lit=d.cols.filter(function(c){return c.k==='lit';})[0];
   var heads=[['colN',null]];
