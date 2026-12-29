@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-02-5-PI-ST",
+ "file": "rules/literature/4d/hyperball/asym/stroud_1971/CA-B4-02-5-PI-ST.json",
+ "domain": "hyperball",
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "39446e47f81d2e4c",
+ "stored": {
+  "res_bound": 3.8620140535526705e-17,
+  "res_ok": true,
+  "margin_exact": 0.183503419072274,
+  "minw_exact": 0.9869604401089359,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 3.919363095936813e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 15,
+  "unknowns": 25,
+  "orbits": 5,
+  "dev": 7.942290160088291e-17,
+  "box": 3.1092654229545344e-32,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.38,
+ "ok_stored": true,
+ "ok_exist": true
+}

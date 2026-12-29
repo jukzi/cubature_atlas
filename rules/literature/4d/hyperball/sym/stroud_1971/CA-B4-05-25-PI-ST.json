@@ -7,7 +7,7 @@
  "points": 25,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "Hammer\u2013Stroud / A. H. Stroud",
  "source": "P. C. Hammer and A. H. Stroud, Numerical Evaluation of Multiple Integrals II, Math. Comp. 12 (1958), 272\u2013280, DOI10.1090/S0025-5718-1958-0102176-6; Stroud 1971; checked against public mathematical transcription at https://github.com/zfergus/legacy-quadpy/tree/main/src/quadpy/sn (GPL-3.0 source; numerical/analytic facts reproduced independently).",
