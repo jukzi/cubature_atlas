@@ -443,6 +443,12 @@ Ranking of the nodes by the norm of the minimum-norm linearised correction, used
 
 > Node elimination is a numerical approach to obtain cubature rules for the approximation of multivariate integrals. Beginning with a known cubature rule, nodes are selected for elimination, and a new, more efficient rule is constructed by iteratively solving the moment equations. This paper introduces a new criterion for selecting which nodes to eliminate that is based on a linearization of the moment equation. In addition, a penalized iterative solver is introduced, that ensures that weights are positive and nodes are inside the integration domain. A strategy for constructing an initial quadrature rule for various polytopes in several space dimensions is described. High efficiency rules are presented for two, three and four dimensional polytopes. The new rules are compared with rules that are obtained by combining tensor products of one dimensional quadrature rules and domain transformations, as well as with known analytically constructed cubature rules.
 
+### T. Tanaka: Efficient spherical quadrature rules with positive weights. Zenodo dataset (2023), version 1. <https://doi.org/10.5281/zenodo.10042399>
+
+Positive-weight rules on the unit sphere; the published dataset refers to the work of Gräf (2013). The atlas uses its tabulated polar and azimuthal angles and corresponding weights.
+
+> No abstract available (dataset description: the deposit provides positive spherical quadrature with tabulated angular points and weights for even algebraic degrees up to 100).
+
 ### Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24. <https://doi.org/10.1007/s10915-024-02656-5> (Preprint: <https://arxiv.org/abs/2311.15576>).
 
 Cited by the `boundary_collocated` (`SBP`) family and `code/sbp_collocated.py` for the diagonal-E summation-by-parts boundary-collocated quadrature formulation on triangles and tetrahedra (facet nodes coinciding with Gauss–Lobatto or Gauss–Legendre facet rules).

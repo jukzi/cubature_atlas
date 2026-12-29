@@ -1,0 +1,14 @@
+{
+  "id": "tanaka_2023",
+  "tag": "TAN23",
+  "role": "literature",
+  "quality": "PI",
+  "name": {"en": "Tanaka (2023)", "de": "Tanaka (2023)"},
+  "short": {"en": "Tanaka", "de": "Tanaka"},
+  "description": {
+    "en": "Positive cubature rules on the unit sphere from the published Tanaka dataset, based on Gräf's spherical quadrature work.",
+    "de": "Positive Kubaturregeln auf der Einheitssphäre aus dem veröffentlichten Datensatz von Tanaka, aufbauend auf Gräfs Arbeiten."
+  },
+  "author": "T. Tanaka",
+  "references": [147, 122]
+}
