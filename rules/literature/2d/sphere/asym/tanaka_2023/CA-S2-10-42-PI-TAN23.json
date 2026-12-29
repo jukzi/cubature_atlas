@@ -6,6 +6,7 @@
  "degree": 10,
  "points": 42,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "none",
  "origin": "literature",
  "author": "Tatsuhiro Tanaka",
