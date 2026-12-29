@@ -75,6 +75,6 @@ assert.ok(red.every(c=>{const [r,g,b]=rgb(c);return r>b;}));
 assert.ok(new Set(red).size>1,'weight palette must retain gradient');
 const oc=canvas();drawProjection4(oc,ctx,r,0,{overlay:r});
 assert.ok(fills.slice().every(c=>c===OVERLAY_COLORS[0]),'overlay still uses fixed blue circles');
-assert.strictEqual(oc._pts.filter(q=>q.i>=OV_SECOND).length,272,'red crosses remain hit-testable');
+assert.strictEqual(oc._pts.filter(q=>q.i>=OV_SECOND).length,272,'red rings remain hit-testable');
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
