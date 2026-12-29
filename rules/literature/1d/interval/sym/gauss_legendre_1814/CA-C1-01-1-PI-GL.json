@@ -15,5 +15,6 @@
  "status": "proven",
  "nodes": [
   [0.0, 2.0]
- ]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0}
 }

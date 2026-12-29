@@ -14,5 +14,6 @@
  "reproduce": {"script": "code/equal_weights_search.py", "seed": 1, "command": "python code/equal_weights_search.py interval --degree 1 --points 1 --seed 1 --tries 150 --out /tmp/w/int"},
  "nodes": [
   [0.0, 2.0]
- ]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0}
 }
