@@ -23,3 +23,13 @@ class Theoretical4DTests(unittest.TestCase):
                 self.assertTrue(np.all(w > 0))
                 self.assertLess(theoretical_weight_deviation(dom, x, w), 1e-13)
                 self.assertLess(moment_residual(dom, degree, x, w), 1e-12)
+
+    def test_elimination_preserves_density_and_exactness(self):
+        from reduce_theoretical_4d import reduce_nodes
+
+        x, w = solve(True, 2, 7, 1)
+        rule = dict(domain="pentatope", degree=2, nodes=x, weights=w)
+        smaller, weights = reduce_nodes(rule, attempts=3, steps=1)
+        self.assertEqual(len(weights), 6)
+        self.assertLess(moment_residual("pentatope", 2, smaller, weights), 1e-12)
+        self.assertLess(theoretical_weight_deviation("pentatope", smaller, weights), 1e-13)

@@ -7,7 +7,7 @@ from itertools import product
 from math import factorial as fac, prod
 
 
-def solve(simplex, d, n, seed):
+def solve(simplex, d, n, seed, initial=None):
     """Eliminate weights by normalization and fit all nonconstant moments."""
     E = np.array([e for e in product(range(d + 1), repeat=4) if 0 < sum(e) <= d])
     # Antipodal pairs satisfy every odd moment without solving for it.
@@ -61,12 +61,18 @@ def solve(simplex, d, n, seed):
             :, None
         ]
 
-    z = np.random.default_rng(seed).normal(size=(n // 2 if paired else n) * 4)
+    if initial is None:
+        z = np.random.default_rng(seed).normal(size=(n // 2 if paired else n) * 4)
+    elif simplex:
+        # Invert softmax relative to the omitted barycentric coordinate.
+        z = np.log(initial / (1 - initial.sum(axis=1, keepdims=True))).ravel()
+    else:
+        z = np.arctanh(initial).ravel()
     res = least_squares(
         lambda z: calc(z, 0),
         z,
         jac=lambda z: calc(z, 1),
-        max_nfev=450,
+        max_nfev=450 if initial is None else 110,
         gtol=1e-14,
         ftol=None,
         xtol=1e-14,
@@ -100,6 +106,7 @@ def main():
     parser.add_argument("degree", type=int)
     parser.add_argument("points", type=int)
     parser.add_argument("seed", type=int)
+    parser.add_argument("--out", type=Path, help="directory for new JSON files")
     a = parser.parse_args()
     simplex = a.domain == "pentatope"
     x, w = solve(simplex, a.degree, a.points, a.seed)
@@ -121,7 +128,13 @@ def main():
         nodes=x.tolist(),
         weights=w.tolist(),
     )
-    print(dumps_rule(rule), end="")
+    if a.out:
+        a.out.mkdir(parents=True, exist_ok=True)
+        rule["reproduce"]["command"] += " --out results"
+        with (a.out / (name + ".json")).open("x", encoding="utf8") as stream:
+            stream.write(dumps_rule(rule))
+    else:
+        print(dumps_rule(rule), end="")
 
 
 if __name__ == "__main__":
