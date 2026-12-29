@@ -1614,7 +1614,7 @@ eval(read('function isF(', 'function famRule('));
 eval(read('var FORMULA=', 'function seriesOf('));
 eval(read('function normSrc(', 'function ruleFor('));
 const st={dom:'triangle',src:'found',n:3,rule:null,preferredSrc:null,hide:{},mode:'abs',fn:'cos'};
-let workspace='rule', dataDomain=null, refreshed=0, buttons={};
+let workspace='rule', dataDomain=null, refreshed=0, buttons={}, comparisonPhase4=0;
 const LANG='en', URLL={en:'/'},URLDEF={dom:'interval',n:2,mode:'abs',fn:'cos',exauto:false,drill:false,tog:{}};
 const URLTOG=[],exV={auto:false},DRILL={on:false},quality={geometry:0,weights:0};
 const location={search:'',hash:''};const document={createElement:()=>element(),querySelectorAll:()=>[]};
