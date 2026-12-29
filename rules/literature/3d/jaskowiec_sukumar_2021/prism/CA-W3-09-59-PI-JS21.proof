@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-09-59-PI-JS21",
+ "file": "rules/literature/3d/jaskowiec_sukumar_2021/prism/CA-W3-09-59-PI-JS21.json",
+ "domain": "prism",
+ "degree": 9,
+ "points": 59,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "dba71039a8080d33",
+ "stored": {
+  "res_bound": 5.595967398890532e-15,
+  "res_ok": true,
+  "margin_exact": 0.012273872206086289,
+  "minw_exact": 0.005722460846448911,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 7.281004331189933e-17,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 0.04,
+  "equations": 29,
+  "unknowns": 29,
+  "orbits": 10,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}
