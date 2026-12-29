@@ -11,7 +11,7 @@
  "author": "Diallo–Worku",
  "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488, Table 6. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pyr/expanded_hp/(degree,nodes)=(24,756).csv",
  "method": "Exact copy of rules/literature/3d/pyramid/sym/diallo_worku_2026/CA-P3-24-756-PI-DW.json; nodes and weights unchanged. Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.8865290298550776, 0.0007023075311627309],
   [0.0, 0.0, 0.9452789372302843, 0.00020539726961176164],

@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-15-203-PI-MSYM",
+ "file": "rules/atlas/sym/PI/pyramid/CA-P3-15-203-PI-MSYM.json",
+ "domain": "pyramid",
+ "degree": 15,
+ "points": 203,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4155698866c977de",
+ "stored": {
+  "res_bound": 7.391365921517684e-15,
+  "res_ok": true,
+  "margin_exact": 0.0006052350247417682,
+  "minw_exact": 0.0003979421299649769,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4221798322355466e-13,
+  "kratio": 0.6666669780836195,
+  "mode": "sym8",
+  "equations": 140,
+  "unknowns": 141,
+  "dist": 4.551308530394205e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 2.06,
+ "ok_stored": true,
+ "ok_exist": true
+}
