@@ -223,6 +223,41 @@ class SearchTests(unittest.TestCase):
             job.symmetric()
         self.assertIn(path, run.call_args.args)
 
+    def test_exact_full_symmetric_dimension(self):
+        self.assertEqual(search.full_symmetric_equations("tetra", 4), 5)
+        self.assertEqual(search.full_symmetric_equations("cube", 4), 4)
+        self.assertEqual(search.full_symmetric_equations("tetra", 119), 13230)
+        self.assertEqual(search.full_symmetric_equations("cube", 121), 7106)
+
+    def test_high_symmetric_jobs_skip_dense_launches(self):
+        folder = self.family("minimal_fully_symmetric")
+        for domain, degree in (("tetra",119),("cube",121)):
+            with self.subTest(domain=domain):
+                opts = SimpleNamespace(seed=42, tries=4, timeout=180, solver="auto")
+                job = search.Search(folder, domain, degree, opts, self.root)
+                with patch.object(job, "compatible_symmetric_incumbent") as incumbent, \
+                        patch.object(job, "run") as run, patch("sys.stderr") as stderr:
+                    self.assertIsNone(job.solve())
+                incumbent.assert_called_once()
+                run.assert_not_called()
+                self.assertIn("exceeds budget", "".join(c.args[0] for c in stderr.write.call_args_list))
+
+    def test_dense_guard_preserves_incumbent_and_explicit_budget(self):
+        folder = self.family("minimal_fully_symmetric")
+        opts = SimpleNamespace(seed=42, tries=1, timeout=180, solver="auto")
+        job = search.Search(folder, "tetra", 119, opts, self.root)
+        job.best = self.root/"incumbent.json"
+        job.count = job.start
+        with patch.object(job, "compatible_symmetric_incumbent"), patch.object(job, "run") as run:
+            self.assertEqual(job.solve(), job.best)
+        run.assert_not_called()
+        opts.max_dense_elements = 200_000_000
+        job = search.Search(folder, "tetra", 119, opts, self.root)
+        job.timed_out = True
+        with patch.object(job, "run") as run:
+            job.symmetric()
+        self.assertEqual(run.call_args.args[0], "moment_ladder.py")
+
     def test_tetra_timeout_stops_adjacent_retries(self):
         folder = self.family("minimal_fully_symmetric")
         options = SimpleNamespace(seed=42, tries=4, timeout=1)

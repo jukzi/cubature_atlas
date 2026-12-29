@@ -32,6 +32,30 @@ TAGS={'minimal_fully_symmetric':'MSYM','minimal_pointcount_for_degree_n_PI':'MPC
 MAX_ELEMENTS=5_000_000
 
 
+def invariant_count(n):
+    """Count i>=j>=k>=0 with i+j+k<=n//2, without building exponents."""
+    m=n//2
+    return sum(m-k-2*j+1 for k in range(m//3+1)
+               for j in range(k,(m-k)//2+1))
+
+
+def dense_elements(K, unknowns, orbits):
+    """Existing dense budget: Jacobian, normal matrix, invariant values/gradients."""
+    return K*unknowns+K*K+4*K*orbits
+
+
+def minimum_dense_elements(K):
+    """Necessary budget for a free-weight fit, even with maximal-size generic orbits."""
+    # Each orbit contributes at most one mass and three coordinate parameters.
+    # A full-rank solve needs at least K unknowns, hence at least ceil(K/4) orbits.
+    return dense_elements(K,K,(K+3)//4)
+
+
+def layout_budget(orbits,K):
+    unknowns=sum(1+len(o.params) for o in orbits)
+    return unknowns,dense_elements(K,unknowns,len(orbits))
+
+
 def angular_l(X,l,grad=True):
     R=len(X)
     Q=X[:,PERM].reshape(-1,3)
@@ -64,7 +88,7 @@ def angular_l(X,l,grad=True):
 class HarmonicSystem:
     def __init__(self,n,seed=20261227):
         self.n=n
-        self.K=len(bs.invariant_exponents(n))
+        self.K=invariant_count(n)
         if self.K*self.K>MAX_ELEMENTS:
             raise ValueError('invariant system exceeds dense budget')
         self.target=np.r_[1.,np.zeros(self.K-1)]
@@ -116,7 +140,7 @@ class HarmonicSystem:
 
     def residual_jacobian(self,orbits,u):
         R=len(orbits)
-        if self.K*len(u)+self.K*self.K+4*self.K*R>MAX_ELEMENTS:
+        if dense_elements(self.K,len(u),R)>MAX_ELEMENTS:
             raise ValueError('invariant Jacobian exceeds dense budget')
         parts=unpack(orbits,u)
         X=np.array([p[0] for p in parts])
@@ -457,6 +481,13 @@ def main(argv=None):
     args=ap.parse_args(argv)
     if args.degree<1 or args.tries<1 or args.seconds<=0:
         ap.error('positive degree, tries and seconds required')
+    K=invariant_count(args.degree)
+    minimum=minimum_dense_elements(K)
+    if minimum>MAX_ELEMENTS:
+        print(f"Ball degree {args.degree}: no dense harmonic fit attempted; {K} invariant equations "
+              f"need at least {minimum:,} workspace elements (limit {MAX_ELEMENTS:,}). "
+              "A block/matrix-free solver is required at this degree.",flush=True)
+        return
     args.out.mkdir(parents=True,exist_ok=True)
     system=HarmonicSystem(args.degree,args.seed)
     end=time.monotonic()+args.seconds
@@ -519,8 +550,12 @@ def main(argv=None):
         nonlocal best,best_count,method,origin_rule,origin_path
         if time.monotonic()>=end or count(ob)>=best_count:
             return False
-        if sum(1+len(o.params) for o in ob)<system.K:
-            print(f"Skipping {why}: {sum(1+len(o.params) for o in ob)} parameters < {system.K} invariant equations",flush=True)
+        unknowns,elements=layout_budget(ob,system.K)
+        if unknowns<system.K:
+            print(f"Skipping {why}: {unknowns} parameters < {system.K} invariant equations",flush=True)
+            return False
+        if elements>MAX_ELEMENTS:
+            print(f"Skipping {why}: {elements:,} dense workspace elements > {MAX_ELEMENTS:,} limit",flush=True)
             return False
         try:
             sol=system.solve(ob,min(end,time.monotonic()+budget),maxeval=maxeval)

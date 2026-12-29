@@ -131,6 +131,40 @@ def size(dom, n):
 
 
 
+
+# A dense symmetric solver uses several float64 matrices of these sizes
+# simultaneously (Jacobian, normal equations / projection, factorization).
+# The default bounds each such matrix at 128 MB; larger explicit experiments
+# can opt in, but the continuous sweep should not repeatedly launch them.
+SYMMETRIC_DENSE_ELEMENTS = 16_000_000
+
+
+@lru_cache(maxsize=256)
+def full_symmetric_equations(dom, n):
+    """Invariant polynomial dimension through degree n, without building a basis.
+
+    S4 on tetrahedral barycentrics has elementary generators of degrees
+    2,3,4 (the sum of barycentrics is fixed). B3 on a cube has generators
+    of degrees 2,4,6 (symmetric polynomials in the squared coordinates).
+    """
+    generators = {"tetra": (2, 3, 4), "cube": (2, 4, 6)}[dom]
+    counts = [1] + [0]*n
+    for g in generators:
+        for k in range(g, n+1):
+            counts[k] += counts[k-g]
+    return sum(counts)
+
+
+def full_symmetric_workspace(dom, n):
+    """Estimate principal dense matrix size, not total process RSS."""
+    M = full_symmetric_equations(dom, n)
+    # The simplex basis additionally constructs a degree-block Reynolds/SVD
+    # projection with max_block+16 probes before any fit begins.
+    if dom == "tetra":
+        block = comb(n+2, 2)
+        return M, max(M*M, block*max(block+16, 40))
+    return M, M*M
+
 def _exact_low_moment(dom, a):
     """Unnormalized rational monomial moments for small rank certificates."""
     if dom in ("square", "cube"):
@@ -511,6 +545,9 @@ class Search:
         command = ["python", script, "--domain", self.dom, "--degree", str(self.n),
                    "--seed", str(self.args.seed), "--tries", str(self.args.tries)]
         command.extend(["--timeout", str(self.args.timeout), "--author", self.args.author, "--solver", getattr(self.args,"solver","auto"), "--starter", getattr(self.args,"starter","auto")])
+        cap = getattr(self.args, "max_dense_elements", SYMMETRIC_DENSE_ELEMENTS)
+        if cap != SYMMETRIC_DENSE_ELEMENTS:
+            command.extend(["--max-dense-elements", str(cap)])
         rule = dict(id=rid, family=self.family, domain=self.dom, degree=self.n,
                     dimension=atlas.DIM[self.dom], points=len(w), quality=self.quality,
                     nodes=x.tolist(), weights=w.tolist(), status="proposed", origin="found",
@@ -545,7 +582,7 @@ class Search:
                 script == "minimal_sym_elim.py" and result.returncode == 1
                 and "No orbit removal reduced" in result.stdout
             ) or (script == "pyramid_po_search.py" and result.returncode == 1 and not result.stderr.strip())
-            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "tesseract_search.py", "pentatope_orbit_search.py") and result.stdout.strip():
+            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "disk_lambert_search.py", "tesseract_search.py", "pentatope_orbit_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith("RuntimeError: no tetra rule found"):
@@ -1186,6 +1223,18 @@ class Search:
         if d == "pyramid" and 11 <= n <= 16:
             self.run("pyramid_orbits.py", n, "--estimate", self.start, "--tries", self.args.tries,
                      "--seed", self.args.seed, retag=True)
+        if d in ("tetra", "cube"):
+            # Only these remaining routes construct a dense full-symmetry
+            # basis and dense Newton systems. A compatible incumbent was
+            # already considered by solve(); preserve it on a budget miss.
+            equations, elements = full_symmetric_workspace(d, n)
+            cap = getattr(self.args, "max_dense_elements", SYMMETRIC_DENSE_ELEMENTS)
+            if elements > cap:
+                print(f"Skipping dense {d} degree {n}: {equations} invariant equations, "
+                      f"estimated largest matrix {elements:,} entries exceeds budget {cap:,}. "
+                      "No numerical fit attempted; use --max-dense-elements to opt in.",
+                      file=sys.stderr, flush=True)
+                return
         if d == "tetra" and n >= 31:
             # Match the angular-layer grid to the family point estimate.
             layers = 2
@@ -1399,6 +1448,8 @@ def main(folder, argv=None):
     parser.add_argument("--tries", type=positive, default=4, help="start and deletion search budget")
     parser.add_argument("--seed", type=int, default=None, help="explicit replay seed; defaults to a fresh seed for NI/NO/PO, 42 otherwise")
     parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver")
+    parser.add_argument("--max-dense-elements", type=positive, default=SYMMETRIC_DENSE_ELEMENTS,
+                        help="principal dense matrix entry budget for full-symmetry tetra/cube fits (raise only with sufficient RAM)")
     parser.add_argument("--author", default="Cubature Atlas numerical search")
     parser.add_argument("--solver", choices=("auto","legacy"), default="auto", help="specialized harmonic/Lambert solver or legacy route")
     parser.add_argument("--starter", default="auto", help="specialist starter: Lambert/QSC/Fibonacci/HEALPix, mixed-shell, product, rings or grid")

@@ -25,6 +25,10 @@ def lambert(X):
 def start(n,counts,offset=0):
     # Near-uniform radial spacing and angle spacing in the display disk;
     # alternating half-step staggering; all multiplicities even for D2.
+    if any(not isinstance(c,(int,np.integer)) or c<2 or c%2 for c in counts):
+        raise ValueError('Lambert ring counts must be positive even integers (D2 symmetry)')
+    if offset not in (0,1):
+        raise ValueError('Lambert ring offset must be 0 or 1')
     orbits={"C":[[2.]],"A":[],"B":[],"F":[]}
     layers=[]
     L=len(counts)
@@ -33,15 +37,16 @@ def start(n,counts,offset=0):
         r=R*np.sqrt(2-R*R)
         weight=2*(1-R*R)
         phase=(j+offset)%2
-        keys={}
-        for i in range(count):
-            th=(2*i+phase)*math.pi/count
-            folded=abs((th+math.pi/2)%math.pi-math.pi/2)
-            keys[round(folded,12)]=folded
-        for th in keys.values():
-            if th<1e-10:orbits["A"].append([weight,r])
-            elif abs(th-math.pi/2)<1e-10:orbits["B"].append([weight,r])
-            else:orbits["F"].append([weight,r,th])
+        # Angles are integer multiples of pi/count. Modulo pi removes
+        # the half turn; reflection folds residue q to min(q,count-q).
+        # Do not deduplicate rounded floating-point angles: two copies
+        # of the same orbit may round to opposite sides of a bin.
+        keys=dict.fromkeys(min(q,count-q) for i in range(count)
+                           for q in [(2*i+phase)%count])
+        for q in keys:
+            if q==0:orbits["A"].append([weight,r])
+            elif 2*q==count:orbits["B"].append([weight,r])
+            else:orbits["F"].append([weight,r,q*math.pi/count])
         layers.append(dict(R=R,r=r,multiplicity=count,phase=phase))
     norm=sum(v[0]*{"C":1,"A":2,"B":2,"F":4}[k] for k,vs in orbits.items() for v in vs)
     for vs in orbits.values():
@@ -66,7 +71,8 @@ def config(n,scheme,target,exclude):
     options=[]
     for L0 in range(L-1,L+2):
         for offset in range(2):
-            for N in range(target-4,target+5,2):
+            # A centre plus D2 orbits always has odd cardinality.
+            for N in range((target-4)|1,target+5,2):
                 counts=[max(4,2*round((N-1)*j/(L0*(L0+1)))) for j in range(1,L0+1)]
                 if scheme=="gl":counts[-1]=2*m
                 allowed=list(range(L0-1 if scheme=="gl" else L0))
@@ -81,6 +87,7 @@ def config(n,scheme,target,exclude):
                     if not cand:break
                     i=min(cand,key=lambda i:(counts[i]+step-ideal[i])**2-(counts[i]-ideal[i])**2)
                     counts[i]+=step
+                if 1+sum(counts)!=N:continue
                 if (tuple(counts),offset) in exclude:continue
                 if len(set(counts))<3 or any(a>b+4 for a,b in zip(counts,counts[1:])):continue
                 o,layers=start(n,counts,offset)
@@ -221,6 +228,11 @@ def fit(n,o,deadline,max_nfev):
     P,u=pack(n,o)
     if len(u)<len(P.rows):
         return None
+    elements=len(P.rows)*len(u)
+    if elements>MAX_ELEMENTS:
+        print(f"Skipping disk layout: {len(P.rows)} equations x {len(u)} unknowns "
+              f"requires {elements:,} dense Jacobian entries (limit {MAX_ELEMENTS:,}).",flush=True)
+        return None
     lo,hi=P.bounds()
     cache=[None,None,None]
     def get(x):
@@ -281,6 +293,14 @@ def main(argv=None):
     n=args.degree
     if min(n,args.target,args.tries,args.max_nfev)<1 or args.seconds<=0:
         ap.error('positive degree, target and budget required')
+    # Any fit needs at least as many free unknowns as equations, so
+    # even the smallest admissible dense Jacobian requires M*M entries.
+    equations=len(ds.rows_of(n,2))
+    if equations*equations>MAX_ELEMENTS:
+        print(f"Disk degree {n}: {equations} invariant equations need at least "
+              f"{equations*equations:,} dense Jacobian entries (limit {MAX_ELEMENTS:,}); "
+              "no admissible dense D2 fit within the workspace budget.",flush=True)
+        return
     args.out.mkdir(parents=True,exist_ok=True)
     end=time.monotonic()+args.seconds
     best=None
