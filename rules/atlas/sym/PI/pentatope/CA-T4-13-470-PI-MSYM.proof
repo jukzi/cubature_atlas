@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-13-470-PI-MSYM",
+ "file": "rules/atlas/sym/PI/pentatope/CA-T4-13-470-PI-MSYM.json",
+ "domain": "pentatope",
+ "degree": 13,
+ "points": 470,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e6e752811b433146",
+ "stored": {
+  "res_bound": 5.776000000000001e-18,
+  "res_ok": true,
+  "margin_exact": 0.0006701806053362959,
+  "minw_exact": 2.8378990711417396e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 6.741532131944431e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 57,
+  "unknowns": 57,
+  "orbits": 21,
+  "dev": 6.74153213194443e-17,
+  "box": 4.3051228893818196e-33,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -7,7 +7,7 @@
  "points": 151,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "Frontin et al.",
  "source": "C. V. Frontin, G. S. Walters, F. D. Witherden, C. W. Lee, D. M. Williams, D. L. Darmofal, Foundations of space-time finite element methods: Polytopes, interpolation, and integration, Applied Numerical Mathematics 166 (2021) 92-113, https://doi.org/10.1016/j.apnum.2021.03.019, arXiv:2012.08701, arXiv v2 ancillary file Pentatope_Rules_Expanded.txt; mapped affinely to the atlas pentatope: x -> (x + 1) / 2, w -> w / 16; CC BY 4.0, https://arxiv.org/src/2012.08701v2/anc/Pentatope_Rules_Expanded.txt",

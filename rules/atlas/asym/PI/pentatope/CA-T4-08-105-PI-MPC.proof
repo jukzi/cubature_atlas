@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-08-105-PI-MPC",
+ "file": "rules/atlas/asym/PI/pentatope/CA-T4-08-105-PI-MPC.json",
+ "domain": "pentatope",
+ "degree": 8,
+ "points": 105,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7fd68dc70daa484e",
+ "stored": {
+  "res_bound": 3.4e-18,
+  "res_ok": true,
+  "margin_exact": 0.011705607894257623,
+  "minw_exact": 1.9067872365418885e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 8.367235127475056e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 18,
+  "unknowns": 19,
+  "orbits": 8,
+  "dev": 8.367235127475056e-17,
+  "box": 3.9537465145636255e-40,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.07,
+ "ok_stored": true,
+ "ok_exist": true
+}

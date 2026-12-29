@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-12-370-PI-MPC",
+ "file": "rules/atlas/asym/PI/pentatope/CA-T4-12-370-PI-MPC.json",
+ "domain": "pentatope",
+ "degree": 12,
+ "points": 370,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "66f2dc36366a6880",
+ "stored": {
+  "res_bound": 4.5200000000000006e-18,
+  "res_ok": true,
+  "margin_exact": 5.949778124643407e-05,
+  "minw_exact": 6.89118652142932e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 7.138675130413629e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 47,
+  "unknowns": 48,
+  "orbits": 18,
+  "dev": 7.138675130413628e-17,
+  "box": 1.4010965758893528e-33,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.64,
+ "ok_stored": true,
+ "ok_exist": true
+}
