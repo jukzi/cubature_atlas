@@ -3,6 +3,8 @@
 Lessons on the numerical methods that hold for more than one domain. Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md). "Sum" is the sum of N − atlas over the PI cells of a test range; smaller is better. deg/N means degree/nodes.
 
 ## `code/cubature_generic.py`
+- **4D pentatope**: degree 3, 8 nodes, symmetry none, seed 41, variable projection reached PI (normalized monomial residual 4.2e-17). All eight one-node deletions followed by 100 LM steps on relative monomial errors stalled above 4.7e-3.
+
 
 - **Automatic N** (no `--points`): the ladder takes N from dim P_{floor(n/2)} upward, all groups per N, stops at the first PI rule, then retries N − 1, N − 2, ... with more Halton starts. It reached the atlas count in every cell tested: square and triangle 1 to 20, cube 1 to 12, tetrahedron 1 to 11 (up to 21 minutes per cell on 4 cores). Do not start the ladder at Z: cube degree 10 has a Td rule with 71 < Z = 72 nodes. Extra start rounds matter (cube 9/48 appears only in round 2).
 - **Stratum test** (in the solver): for every stratum S (axis, mirror plane, centre) the orbits outside G.S need at least M_G − dim P_n(S) unknowns. It skips hopeless starts and made the ladder 2.9 times faster on 78 cells.

@@ -5179,9 +5179,9 @@ def get_atlas_domain_info(domain, dimension):
     if domain == "pyramid":
         return "pyramid", "P3"
     if domain == "cube":
-        cube_names = {1: "interval", 2: "square", 3: "cube"}
+        cube_names = {1: "interval", 2: "square", 3: "cube", 4: "tesseract"}
         return cube_names.get(dimension, f"cube{dimension}"), f"C{dimension}"
-    simplex_names = {1: "simplex1", 2: "triangle", 3: "tetra"}
+    simplex_names = {1: "simplex1", 2: "triangle", 3: "tetra", 4: "pentatope"}
     return simplex_names.get(dimension, f"simplex{dimension}"), f"T{dimension}"
 
 

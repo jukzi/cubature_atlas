@@ -347,6 +347,18 @@ class GenericCubatureTests(unittest.TestCase):
             )
             self.assertLess(monomial_err, 1e-13)
 
+            # Saving calls the atlas symmetry classifier with the canonical domain.
+            expected = "tesseract" if domain == "cube" else "pentatope"
+            with tempfile.TemporaryDirectory() as output:
+                path, rule_id, _ = cubature_generic.save_atlas_rule_json(
+                    output, domain, 4, degree, solution, symmetry,
+                    "python code/cubature_generic.py",
+                )
+                with open(path, encoding="utf8") as handle:
+                    record = json.load(handle)
+                self.assertEqual(record["domain"], expected)
+                self.assertEqual(record["id"], rule_id)
+
     def test_demi_and_simplex_central_symmetries(self):
         # 3D cube degree 10 with 71 nodes (< Z = 72) via demihypercube (Td) symmetry
         cube_basis = cubature_generic.CubeBasis(3, 10)
