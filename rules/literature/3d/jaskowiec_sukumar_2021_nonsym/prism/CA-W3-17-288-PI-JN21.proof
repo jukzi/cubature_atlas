@@ -1,0 +1,32 @@
+{
+ "id": "CA-W3-17-288-PI-JN21",
+ "file": "rules/literature/3d/jaskowiec_sukumar_2021_nonsym/prism/CA-W3-17-288-PI-JN21.json",
+ "domain": "prism",
+ "degree": 17,
+ "points": 288,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "91936dd1179e2f0d",
+ "stored": {
+  "res_bound": 7.620124610458399e-15,
+  "res_ok": true,
+  "margin_exact": 0.0005606945289030456,
+  "minw_exact": 0.0001584429351092985,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-orthogonal",
+  "dist": 5.162771484207164e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "equations": 1140,
+  "unknowns": 1152,
+  "seconds": 14.8,
+  "quality_proved": "PI"
+ },
+ "seconds": 16.1,
+ "ok_stored": true,
+ "ok_exist": true
+}

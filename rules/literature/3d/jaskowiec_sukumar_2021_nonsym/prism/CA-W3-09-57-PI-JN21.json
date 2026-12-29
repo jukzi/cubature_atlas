@@ -10,7 +10,7 @@
  "author": "Jaśkowiec–Sukumar",
  "source": "J. Jaśkowiec, N. Sukumar: Addendum to the paper “High-order symmetric cubature rules for tetrahedra and pyramids”. Int. J. Numer. Methods Eng. 122(7) (2021), 1875–1883, doi:10.1002/nme.6600; author supplemental table http://dilbert.engr.ucdavis.edu/~suku/quadrature/supplement_cubatures_symm_nsymm_prismcubepyr.tar.gz; SHA256 b3230ac527e1171567e6fff28af34e5d9d5870c26d98329206aaf6c68bf0cb34; cubatures_nsymm_repository_addendum.tar.gz / cubatures_prism_nsym_repository/cubature_prism_nsym_p9_n57.txt",
  "method": "128-digit author data rounded to binary64; original coordinates; normalized weights multiplied by 1 in rational arithmetic before binary64; no fitting or modifications",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.43765296616020555, 0.38709307362784656, -0.6118426455726536, 0.02236358479217356],
   [0.04845526544529764, 0.1453757192862344, 0.9492555832218706, 0.006351404689758963],
