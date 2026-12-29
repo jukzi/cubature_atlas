@@ -3912,6 +3912,12 @@ def check_rule(path):
         # the failed rule still fails strict verification.
         res = out.get("exist") or dict(proved=False, mode="prism", reason="unrestricted prism system exceeds available workspace")
         res["unrestricted_fallback"] = "unrestricted prism system exceeds available workspace"
+    if dom in ("square", "cube") and not res.get("proved"):
+        # exact tensor products of one 1D rule: the 1D interval proof replaces the large product system
+        import tensor_proof
+        alt = tensor_proof.prove(dom, n, X, W, Xq, prove)
+        if alt is not None and alt.get("proved"):
+            res = alt
     set_quality_proved(res, out["stored"])
     out["exist"] = res
     if verdict(out) == (True, False) and r.get("origin") == "literature":
