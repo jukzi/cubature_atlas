@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-05-36-PI-SX",
+ "file": "rules/literature/4d/sawa_xu_2014/pentatope/CA-T4-05-36-PI-SX.json",
+ "domain": "pentatope",
+ "degree": 5,
+ "points": 36,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f3f640f38588fb28",
+ "stored": {
+  "res_bound": 1e-17,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 5.787037037037037e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 9.273503516488721e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 7,
+  "unknowns": 11,
+  "orbits": 6,
+  "dev": 9.273503516488526e-17,
+  "box": 3.9035669071944847e-31,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

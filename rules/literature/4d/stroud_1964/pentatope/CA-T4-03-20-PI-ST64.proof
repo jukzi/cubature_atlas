@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-03-20-PI-ST64",
+ "file": "rules/literature/4d/stroud_1964/pentatope/CA-T4-03-20-PI-ST64.json",
+ "domain": "pentatope",
+ "degree": 3,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1b1db4a07badff89",
+ "stored": {
+  "res_bound": 1.6e-17,
+  "res_ok": true,
+  "margin_exact": 0.08413783240923357,
+  "minw_exact": 0.0020833333333333333,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 3.629470626659285e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 3,
+  "unknowns": 3,
+  "orbits": 1,
+  "dev": 3.629470626659277e-17,
+  "box": 1.5823214481447074e-32,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}
