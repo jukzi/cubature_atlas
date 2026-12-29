@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-21-85-PI-WV",
+ "file": "rules/literature/2d/square/sym/witherden_vincent_2015/CA-C2-21-85-PI-WV.json",
+ "domain": "square",
+ "degree": 21,
+ "points": 85,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f09abaf5238a98e3",
+ "stored": {
+  "res_bound": 5.162202439384327e-15,
+  "res_ok": true,
+  "margin_exact": 0.009544532470475847,
+  "minw_exact": 0.007528482130401646,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.354384226148647e-17,
+  "kratio": 0.6666666666866294,
+  "mode": "sym8",
+  "equations": 36,
+  "unknowns": 36,
+  "dist": 6.68350738091892e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
