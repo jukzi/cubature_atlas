@@ -15,6 +15,22 @@ from rule_paths import (INTERVAL_FOLDERS, domain_directory, family_directories,
 
 
 class IntervalLayout(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # The layout tests intentionally cover every published rule, but many
+        # of those rules occur in two or more of the independent path checks.
+        # Read/verify each immutable fixture once per suite, retain only the
+        # small metadata tuple (not the full node arrays).
+        cls._checked_rules = {}
+
+    def checked_rule(self, path):
+        if path not in self._checked_rules:
+            data = json.loads(path.read_text())
+            self._checked_rules[path] = (
+                data["family"], data["domain"], prep.has_matching_proof(path)
+            )
+        return self._checked_rules[path]
+
     def test_all_interval_rules_are_discovered_and_proofs_match(self):
         rules = ROOT / "rules"
         families = dict(family_directories(rules))
@@ -41,9 +57,10 @@ class IntervalLayout(unittest.TestCase):
             self.assertTrue((families[family]/"family.json").is_file())
         for path in paths:
             with self.subTest(path=path.name):
-                data = json.loads(path.read_text())
-                self.assertEqual(data["family"], path_identity(path.relative_to(ROOT))[0])
-                self.assertTrue(prep.has_matching_proof(path), path)
+                family, domain, proven = self.checked_rule(path)
+                self.assertEqual(family, path_identity(path.relative_to(ROOT))[0])
+                self.assertEqual(domain, "interval")
+                self.assertTrue(proven, path)
 
     def test_symmetry_leaves_and_exact_copy_paths(self):
         from rule_paths import domain_directories, equivalent_rule_paths
@@ -60,9 +77,9 @@ class IntervalLayout(unittest.TestCase):
         self.assertEqual(path_identity(path)[0], "polyhedra_symmetric")
         self.assertIn(path, equivalent_rule_paths("rules/literature/2d/polyhedra_symmetric/sphere/CA-S2-02-4-PI-PHS.json"))
         for p in paths:
-            r = json.loads(p.read_text())
-            self.assertEqual(path_identity(p.relative_to(ROOT))[:2], (r["family"], r["domain"]))
-            self.assertTrue(prep.has_matching_proof(p))
+            family, domain, proven = self.checked_rule(p)
+            self.assertEqual(path_identity(p.relative_to(ROOT))[:2], (family, domain))
+            self.assertTrue(proven, p)
 
     def test_removed_even_degree_equal_weight_rules_have_proven_replacements(self):
         folder = domain_directory(ROOT / "rules", "equal_weights", "interval")
@@ -73,7 +90,7 @@ class IntervalLayout(unittest.TestCase):
                 self.assertFalse(old.exists())
                 self.assertFalse(old.with_suffix(".proof").exists())
                 self.assertTrue(any(rule["degree"] >= degree+1 and rule["points"] <= old_count
-                                    and prep.has_matching_proof(path)
+                                    and self.checked_rule(path)[2]
                                     for path, rule in candidates))
 
     def test_multidimensional_literature_layout_and_matching_proofs(self):
@@ -89,7 +106,9 @@ class IntervalLayout(unittest.TestCase):
                 for path in directory.glob("CA-*.json"):
                     rel = path.relative_to(ROOT).as_posix()
                     self.assertEqual(path_identity(rel)[:2], (family, domain))
-                    self.assertTrue(prep.has_matching_proof(path), rel)
+                    actual_family, actual_domain, proven = self.checked_rule(path)
+                    self.assertEqual((actual_family, actual_domain), (family, domain))
+                    self.assertTrue(proven, rel)
         self.assertEqual(domain_directory(rules, "womersley_2018", "sphere").relative_to(rules).parts[1], "2d")
         self.assertEqual(family_directory(rules, "diallo_worku_2026").relative_to(rules).parts[1], "2d")
         self.assertEqual(domain_directory(rules, "diallo_worku_2026", "prism").relative_to(rules).parts[1], "3d")

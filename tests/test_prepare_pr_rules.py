@@ -16,6 +16,52 @@ from rule_io import content_sha, dumps_rule
 
 
 class PreparePrRulesTests(unittest.TestCase):
+    def isolated_repo(self):
+        """A real, clean Git repository with the actual preparation programs.
+
+        Keep subprocesses on the small fixture too; using the live catalog
+        makes each changed-rule check scan the complete collection, and a
+        developer's unrelated uncommitted rules must not become test inputs.
+        """
+        import shutil
+        import subprocess
+        import rule_paths
+
+        repo = Path(self.enterContext(tempfile.TemporaryDirectory())) / "repo"
+        repo.mkdir()
+        for directory in ("tools", "code", "content", "i18n"):
+            shutil.copytree(Path(ROOT) / directory, repo / directory,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.nbc", "*.nbi"))
+        # Three genuine family definitions, one already-published literature
+        # rule and its matching proof. The latter must stay byte-for-byte
+        # unchanged; all new rule files are created by the tests below.
+        files = (
+            "rules/atlas/asym/PI/family.json",
+            "rules/atlas/asym/equal_weights/family.json",
+            "rules/literature/2d/triangle/asym/taylor_2008/family.json",
+            "rules/literature/2d/triangle/asym/taylor_2008/CA-T2-10-24-PI-TA.json",
+            "rules/literature/2d/triangle/asym/taylor_2008/CA-T2-10-24-PI-TA.proof",
+        )
+        for name in files:
+            dest = repo / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(ROOT) / name, dest)
+        for domain in ("triangle", "square"):
+            (repo / "rules/atlas/asym/PI" / domain).mkdir()
+        (repo / "rules/literature/1d/interval/sym/equal_weights_1874").mkdir(parents=True)
+
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=Atlas test", "-c", "user.email=atlas-test@example.invalid",
+                            "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/no-hooks", *args],
+                           cwd=repo, check=True, capture_output=True, text=True)
+
+        git("init", "--quiet", "--template=")
+        git("add", "rules")
+        git("commit", "--quiet", "-m", "Published baseline")
+        self.enterContext(patch.multiple(ppr, ROOT=str(repo), TOOLS=str(repo / "tools")))
+        self.enterContext(patch.object(rule_paths, "REPO_RULES", repo / "rules"))
+        return repo
+
     def test_interpolation_rule_paths_are_canonical(self):
         path = "rules/literature/2d/square/interpolation/gimbutas_2020/CA-C2-04-6-PI-GI20.json"
         self.assertEqual(ppr.canonical_rule_path(path), path)
@@ -155,8 +201,9 @@ class PreparePrRulesTests(unittest.TestCase):
             self.assertFalse(ppr.is_proven_and_ready(str(rule_path)))
 
     def test_end_to_end_invalid_rule_fails_fast_without_minimizing_or_proving(self):
-        # Create a temporary untracked rule file inside rules/ with a bad residual and clean up afterwards.
-        rule_path = Path(ROOT) / "rules/atlas/asym/PI" / "triangle" / "CA-T2-01-2-PI-MPC-z.json"
+        # Create an untracked rule with a bad residual in the isolated repository.
+        repo = self.isolated_repo()
+        rule_path = repo / "rules/atlas/asym/PI" / "triangle" / "CA-T2-01-2-PI-MPC-z.json"
         proof_path = rule_path.with_suffix(".proof")
         bad_rule = {
             "id": "CA-T2-01-2-PI-MPC-z",
@@ -185,7 +232,8 @@ class PreparePrRulesTests(unittest.TestCase):
         # A valid 2-point degree-1 PI square rule on [-1, 1]^2 (area 4) with unequal weights:
         # w1 = 1.0 at (-0.9, 0.0) [margin 0.1], w2 = 3.0 at (0.3, 0.0) [margin 0.7].
         # Equalising the weights pulls (-0.9, 0) inward so both sum(w^2) and boundary margin improve.
-        rule_path = Path(ROOT) / "rules/atlas/asym/PI" / "square" / "CA-C2-01-2-PI-MPC-z.json"
+        repo = self.isolated_repo()
+        rule_path = repo / "rules/atlas/asym/PI" / "square" / "CA-C2-01-2-PI-MPC-z.json"
         proof_path = rule_path.with_suffix(".proof")
         proposed = {
             "id": "CA-C2-01-2-PI-MPC-z",
@@ -235,7 +283,8 @@ class PreparePrRulesTests(unittest.TestCase):
 
     def test_new_literature_is_prepared_without_changing_source_values(self):
         # Ephemeral test fixture, never an actual published rule.
-        path = Path(ROOT) / "rules/literature/2d/triangle/asym/taylor_2008/CA-T2-01-1-PI-TA-z.json"
+        repo = self.isolated_repo()
+        path = repo / "rules/literature/2d/triangle/asym/taylor_2008/CA-T2-01-1-PI-TA-z.json"
         sidecar = path.with_suffix(".proof")
         raw = ('{"id":"CA-T2-01-1-PI-TA-z","family":"taylor_2008",'
                '"domain":"triangle","dimension":2,"degree":1,"points":1,"quality":"PI",'
@@ -250,6 +299,7 @@ class PreparePrRulesTests(unittest.TestCase):
                 existing = path.parent / "CA-T2-10-24-PI-TA.json"
                 self.assertFalse(ppr.is_new_literature(str(existing), "HEAD"))
                 original = existing.read_bytes()
+                original_proof = existing.with_suffix(".proof").read_bytes()
                 self.assertFalse(ppr.finalize_rule_metadata(str(existing)))
                 self.assertEqual(existing.read_bytes(), original)
                 with patch.object(ppr, "minimize_rule_if_applicable", side_effect=AssertionError("no literature minimisation")), \
@@ -265,13 +315,15 @@ class PreparePrRulesTests(unittest.TestCase):
                 self.assertEqual(after.pop("symmetry"), "full")
                 self.assertEqual(before, after)
                 self.assertEqual(set(changed_list.read_text().splitlines()),
-                                 {str(path.relative_to(ROOT)), str(sidecar.relative_to(ROOT))})
-                self.assertNotIn(str(path.relative_to(ROOT)), ppr.working_tree_rule_updates())
-                self.assertNotIn(str(sidecar.relative_to(ROOT)), ppr.working_tree_rule_updates())
+                                 {path.relative_to(repo).as_posix(), sidecar.relative_to(repo).as_posix()})
+                self.assertNotIn(path.relative_to(repo).as_posix(), ppr.working_tree_rule_updates())
+                self.assertNotIn(sidecar.relative_to(repo).as_posix(), ppr.working_tree_rule_updates())
                 same_proof = sidecar.read_bytes()
                 with patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD", "--jobs", "1"]):
                     self.assertEqual(ppr.main(), 0)
                 self.assertEqual(sidecar.read_bytes(), same_proof)
+                self.assertEqual(existing.read_bytes(), original)
+                self.assertEqual(existing.with_suffix(".proof").read_bytes(), original_proof)
             finally:
                 path.unlink(missing_ok=True)
                 sidecar.unlink(missing_ok=True)
@@ -295,7 +347,8 @@ class PreparePrRulesTests(unittest.TestCase):
     def test_check_pending_cli_reports_true_until_proof_exists(self):
         import io
         from contextlib import redirect_stdout
-        rule_path = Path(ROOT) / "rules" / "literature" / "1d" / "interval" / "sym" / "equal_weights_1874" / "CA-C1-01-1-PI-EQW-z.json"
+        repo = self.isolated_repo()
+        rule_path = repo / "rules" / "literature" / "1d" / "interval" / "sym" / "equal_weights_1874" / "CA-C1-01-1-PI-EQW-z.json"
         proof_path = rule_path.with_suffix(".proof")
         rule = {
             "id": "CA-C1-01-1-PI-EQW-z",
