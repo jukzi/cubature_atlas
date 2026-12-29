@@ -1,8 +1,8 @@
 # Konyaev rules
 
-An icosahedrally invariant degree-nine cubature formula with 45 nodes in the solid unit ball.
+The seven icosahedrally invariant degree-nine cubature formulas with 45, 53, 55, 63, 71, 73 and 81 nodes in the solid unit ball.
 
-**Requirements:** Positive weights, nodes inside the ball, icosahedral symmetry and polynomial exactness through degree 9.
+**Requirements:** Icosahedral symmetry and polynomial exactness through degree 9 (the rules with 71 and 81 nodes have negative weights, in the rule with 55 nodes nodes lie outside the ball).
 
 **Useful for:** Isotropic volume integration and compact radial-angular sampling in three dimensions.
 

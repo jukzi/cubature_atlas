@@ -130,7 +130,7 @@ class BallTests(unittest.TestCase):
 
     def test_ico_proof_of_konyaev_rule(self):
         # closed formulas of Konyaev (1977), rule 1 for the ball, in double precision
-        V, C = ball_proof.ico_vertices()
+        V, C, _ = ball_proof.ico_vertices()
         r31 = math.sqrt(31)
         rho = [math.sqrt(81 - 6 * r31) / 11, math.sqrt(81 + 6 * r31) / 11, 3 / math.sqrt(11)]
         a = [(491691 + 54101 * r31) / 21092400, (491691 - 54101 * r31) / 21092400]

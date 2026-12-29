@@ -416,10 +416,12 @@ def ball_generic_proof(n, Xq, Wq):
             dx = max([max(abs(u[col[(r, c)]].lo), abs(u[col[(r, c)]].hi)) / ONE for r in range(R) for c in free[r]] + [0.0])
             dw = max((u[col[(r, "w")]] * vol).mag() for r in range(R))
             pos = all((w0[r] + u[col[(r, "w")]]).lo > 0 for r in range(R))
+            neg = any((w0[r] + u[col[(r, "w")]]).hi < 0 for r in range(R))
+            wq = "P" if pos else ("N" if neg else "?")
             dist = max(dx, dw) * (1 + 1e-9)
-            exist = dict(proved=True, mode="ball-generic", dist=float(dist), pos=bool(pos), neg=False, inside=True,
-                         outside=False, orbits=R, weights_proved="P" if pos else "?",
-                         quality_proved=("P" if pos else "?") + ("I" if marg >= -INSIDE_TOL else "O"))
+            exist = dict(proved=True, mode="ball-generic", dist=float(dist), pos=bool(pos), neg=bool(neg), inside=True,
+                         outside=False, orbits=R, weights_proved=wq,
+                         quality_proved=wq + ("I" if marg >= -INSIDE_TOL else "O"))
             return stored, exist
         rho *= 4
         if rho > 1e-3:
@@ -447,45 +449,57 @@ def ico_vertices():
                 if abs(D[i, j] - e) < 1e-9 and abs(D[j, k] - e) < 1e-9 and abs(D[i, k] - e) < 1e-9:
                     c = V[i] + V[j] + V[k]
                     C.append(c / np.linalg.norm(c))
-    return V, np.array(C)
+    E = []
+    for i in range(12):
+        for j in range(i + 1, 12):
+            if abs(D[i, j] - e) < 1e-9:
+                m = V[i] + V[j]
+                E.append(m / np.linalg.norm(m))
+    return V, np.array(C), np.array(E)
 
 
 def ball_ico_proof(n, Xq, Wq):
-    """Rules of degree 9 invariant under the icosahedral group of Konyaev: the centre, two spheres with the 12 vertices and one
-    sphere with the 20 face centres (orientation of ico_vertices).  By the theorem of Sobolev such a rule is exact to degree 9
+    """Rules of degree 9 invariant under the icosahedral group of Konyaev: the centre and three spheres, each carrying the 12
+    vertices, the 30 edge midpoints or the 20 face centres (orientation of ico_vertices).  By the theorem of Sobolev such a rule is exact to degree 9
     exactly if it integrates the 7 invariant polynomials 1, r^2, r^4, r^6, r^8, P6 and r^2 P6 (P6 = sum over the vertices v of
-    (v.x)^6, equal to 52/25 at a vertex and 68/45 at a face centre).  Krawczyk test on these 7 equations in the 7 unknowns
+    (v.x)^6, equal to 52/25 at a vertex, 8/5 at an edge midpoint and 68/45 at a face centre).  Krawczyk test on these 7 equations in the 7 unknowns
     (weights and squared radii of the four orbits), outward rounded 160 bit intervals.  Returns an exist dictionary or None
     if the nodes do not have this structure."""
-    if n != 9 or len(Wq) != 45:
+    if n != 9:
         return None
-    V, C = ico_vertices()
+    V, C, E = ico_vertices()
+    sets = {"v": V, "e": E, "c": C}
+    N = len(Wq)
     X = np.array([[float(v) for v in p] for p in Xq])
     W = np.array([float(w) for w in Wq])
-    centre = [i for i in range(45) if np.abs(X[i]).max() == 0.0]
+    centre = [i for i in range(N) if np.abs(X[i]).max() == 0.0]
     if len(centre) != 1:
         return None
-    rest = [i for i in range(45) if i != centre[0]]
+    rest = [i for i in range(N) if i != centre[0]]
     groups = {}
     for i in rest:
         r = float(np.linalg.norm(X[i]))
-        for pts, tag in ((V, "v"), (C, "c")):
+        found = False
+        for tag, pts in sets.items():
             if np.abs(pts * r - X[i]).max(axis=1).min() < 1e-9:
                 groups.setdefault((tag, round(r, 6)), []).append(i)
+                found = True
+        if not found:
+            return None
     orb = []
     for (tag, _), idx in groups.items():
-        want = 12 if tag == "v" else 20
-        if len(idx) != want or max(abs(W[j] - W[idx[0]]) for j in idx) > 1e-12 * W[idx[0]]:
+        want = len(sets[tag])
+        if len(idx) != want or max(abs(W[j] - W[idx[0]]) for j in idx) > 1e-12 * abs(W[idx[0]]):
             return None
         orb.append((tag, float(np.linalg.norm(X[idx[0]])) ** 2, Wq[idx[0]], want))
-    if sorted(o[0] for o in orb) != ["c", "v", "v"]:
+    if len(orb) != 3 or N != 1 + sum(o[3] for o in orb):
         return None
-    orb.sort(key=lambda o: (o[0] == "c", o[1]))
+    orb.sort(key=lambda o: ("vec".index(o[0]), o[1]))
     pi_lo, pi_hi = PI_FR
     vol = FX.frac(pi_lo * 4 / 3)
     vol = FX(vol.lo, FX.frac(pi_hi * 4 / 3).hi)
     inv_vol = FX(ONE * ONE // vol.hi, -((-ONE * ONE) // vol.lo))
-    cst = {"v": FX.frac(Fraction(52, 25)), "c": FX.frac(Fraction(68, 45))}
+    cst = {"v": FX.frac(Fraction(52, 25)), "e": FX.frac(Fraction(8, 5)), "c": FX.frac(Fraction(68, 45))}
     cnt = [FX(o[3] * ONE, o[3] * ONE) for o in orb]
     # unknowns: w0, then (w, s) of the three orbits
     u0 = [FX.frac(Wq[centre[0]]) * inv_vol]
@@ -558,11 +572,15 @@ def ball_ico_proof(n, Xq, Wq):
                 ok = False
                 break
         if ok:
-            pos = all(box[i].lo > 0 for i in [0, 1, 3, 5])
+            wb = [box[i] for i in (0, 1, 3, 5)]
+            pos = all(b.lo > 0 for b in wb)
+            neg = any(b.hi < 0 for b in wb)
             inside = all(box[i].hi < ONE for i in (2, 4, 6))
+            outside = any(box[i].lo > ONE for i in (2, 4, 6))
             dist = float(rho * 7) * (1 + 1e-9) + 1e-15
-            return dict(proved=True, mode="ball-ico", dist=dist, pos=bool(pos), neg=False, inside=bool(inside), outside=False,
-                        orbits=4, weights_proved="P" if pos else "?", quality_proved=("P" if pos else "?") + ("I" if inside else "?"))
+            wq = "P" if pos else ("N" if neg else "?")
+            return dict(proved=True, mode="ball-ico", dist=dist, pos=bool(pos), neg=bool(neg), inside=bool(inside), outside=bool(outside),
+                        orbits=4, weights_proved=wq, quality_proved=wq + ("I" if inside else ("O" if outside else "?")))
         rho *= 4
         if rho > 1e-3:
             break

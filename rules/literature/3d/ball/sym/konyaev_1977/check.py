@@ -14,7 +14,7 @@ def check(rule):
     # Verify the source declaration and the domains covered by this publication.
     checks.literature(rule)
     checks.require(rule["domain"] in ('ball',), "domain outside this publication")
-    checks.require((rule["degree"], rule["points"]) == (9, 45), "incorrect degree or size for this publication")
+    checks.require((rule["degree"], rule["points"]) in {(9, n) for n in (45, 53, 55, 63, 71, 73, 81)}, "incorrect degree or size for this publication")
 
 
 if __name__ == "__main__":
