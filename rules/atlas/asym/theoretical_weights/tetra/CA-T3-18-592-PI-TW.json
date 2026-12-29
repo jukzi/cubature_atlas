@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = (1/6) sqrt(l1 l2 l3 l4)_i / sum_j sqrt(...)_j (not unknowns), full S4 symmetry, orbit parameters solved with Levenberg-Marquardt in the invariant moments (code/theoretical_weights_s4.py)",
  "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights_s4.py 18 1.7 0.05 /tmp/fill2/t18"},
- "status": "unproven",
+ "status": "proven",
  "nodes": [
   [0.102551551586314, 0.299149482804562, 0.299149482804562, 0.0007820216415305864],
   [0.299149482804562, 0.102551551586314, 0.299149482804562, 0.0007820216415305864],
