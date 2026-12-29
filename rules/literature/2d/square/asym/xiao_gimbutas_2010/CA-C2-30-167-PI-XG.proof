@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-30-167-PI-XG",
+ "file": "rules/literature/2d/square/asym/xiao_gimbutas_2010/CA-C2-30-167-PI-XG.json",
+ "domain": "square",
+ "degree": 30,
+ "points": 167,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "99c12c1dd32b4321",
+ "stored": {
+  "res_bound": 9.141413179717746e-15,
+  "res_ok": true,
+  "margin_exact": 0.000463979506372409,
+  "minw_exact": 0.0009337253743562213,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.2000461161845428e-16,
+  "kratio": 0.6666666710559144,
+  "mode": "full",
+  "equations": 496,
+  "unknowns": 501,
+  "dist": 3.5200737858952693e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.43,
+ "ok_stored": true,
+ "ok_exist": true
+}
