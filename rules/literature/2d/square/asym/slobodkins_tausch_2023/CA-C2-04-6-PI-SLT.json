@@ -1,0 +1,47 @@
+{
+ "id": "CA-C2-04-6-PI-SLT",
+ "family": "slobodkins_tausch_2023",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 4,
+ "points": 6,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "none",
+ "status": "proposed",
+ "author": "Slobodkins–Tausch",
+ "source": "A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/CUBE/C2/quad_cube_deg4_dim2.txt",
+ "method": "Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
+ "nodes": [
+  [
+   -0.8740227146642605,
+   -0.24275138153034248,
+   0.5876696448156961
+  ],
+  [
+   -0.5622470256054038,
+   0.8003963280914719,
+   0.5918343908690948
+  ],
+  [
+   -0.24025101398608284,
+   -0.8747642200290255,
+   0.5865758472268748
+  ],
+  [
+   0.14756857774809595,
+   0.1474042446898891,
+   1.2051335108480865
+  ],
+  [
+   0.8012429657800699,
+   -0.5614488203998286,
+   0.5909769850956399
+  ],
+  [
+   0.7673728022791579,
+   0.7679882496167525,
+   0.4378096211446076
+  ]
+ ]
+}
