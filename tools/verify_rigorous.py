@@ -3892,7 +3892,20 @@ def check_rule(path):
             out["seconds"] = round(time.time() - t0, 2)
             return out
 
-    res = prove(dom, n, X, W, Xq, 0.0)
+    prism_full_fits = True
+    generic_fits = True
+    if dom == "prism":
+        import prism_proof
+        generic_fits = prism_proof.full_system_fits(n,len(Wq),exact_product=False)
+        prism_full_fits = prism_proof.full_system_fits(n,len(Wq))
+    if generic_fits:
+        res = prove(dom, n, X, W, Xq, 0.0)
+    else:
+        # Keep the actual reduced-proof failure, rather than allocate the
+        # much larger unreduced Jacobian. This does not certify anything;
+        # the failed rule still fails strict verification.
+        res = out.get("exist") or dict(proved=False, mode="prism", reason="unrestricted prism system exceeds available workspace")
+        res["unrestricted_fallback"] = "unrestricted prism system exceeds available workspace"
     set_quality_proved(res, out["stored"])
     out["exist"] = res
     if verdict(out) == (True, False) and r.get("origin") == "literature":
@@ -3921,10 +3934,10 @@ def check_rule(path):
                     out["exist"] = res
         finally:
             _pyramid_factor_centre.cache_clear()
-    if dom == "prism" and verdict(out) == (True, False):
+    if dom == "prism" and prism_full_fits and verdict(out) == (True, False):
         # The Legendre products on the prism are too ill-conditioned from degree 13 on; retry in the orthogonal basis.
         import prism_proof
-        alt = prism_proof.check(n, Xq, Wq)[1]
+        alt = prism_proof.check(n, Xq, Wq, stored=out["stored"])[1]
         set_quality_proved(alt, out["stored"])
         if alt.get("proved"):
             out["exist"] = alt

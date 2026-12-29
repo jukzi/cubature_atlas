@@ -145,22 +145,39 @@ def krawczyk_row_sums(Cmat, blocks):
     return sums
 
 
-def check(n, Xq, Wq):
+def full_system_fits(n, nodes, *, exact_product=True):
+    """The unrestricted proof needs dense float Jacobian/QR/inverse arrays.
+
+    Use a current RAM allowance instead of initiating an impossible fallback
+    after a reduced proof fails. A refused proof is still a failure.
+    """
+    from search_memory import workspace_budget_bytes
+    m, q = math.comb(n+3,3), 4*nodes
+    width=min(m,128)
+    float_bytes = 8*(5*m*q+5*m*m+12*m*width)
+    arb_bytes = 192*(m*m+4*m*width) if exact_product else 0
+    return float_bytes + arb_bytes <= workspace_budget_bytes()
+
+
+def check(n, Xq, Wq, *, stored=None):
     """(stored, exist) like the other domain proofs of tools/verify_rigorous.py."""
     import verify_rigorous as V
     import cubature_atlas as C
     try:
         flint = _flint()
     except ImportError:
-        return V.stored_check("prism", n, Xq, Wq), dict(proved=False, mode="prism-orthogonal", reason="python-flint is not installed")
+        return (stored if stored is not None else V.stored_check("prism", n, Xq, Wq)), dict(proved=False, mode="prism-orthogonal", reason="python-flint is not installed")
     arb, arb_mat = flint.arb, flint.arb_mat
-    stored = V.stored_check("prism", n, Xq, Wq)
+    if stored is None:
+        stored = V.stored_check("prism", n, Xq, Wq)
     t0 = time.time()
     bad = lambda why, **kw: (stored, dict(proved=False, mode="prism-orthogonal", reason=why, **kw))
     idx = C.indices("prism", n)
     M, N = len(idx), len(Wq)
     if 4 * N < M:
         return bad("fewer unknowns (%d) than equations (%d)" % (4 * N, M))
+    if not full_system_fits(n,N):
+        return bad("unrestricted orthogonal prism system exceeds available workspace", equations=M, unknowns=4*N)
     sc = row_scale(idx)
     X0 = [[arb(flint.fmpq(v.numerator, v.denominator)) for v in p] for p in Xq]
     W0 = [arb(flint.fmpq(v.numerator, v.denominator)) for v in Wq]

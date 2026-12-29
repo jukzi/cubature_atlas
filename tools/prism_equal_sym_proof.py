@@ -23,10 +23,90 @@ import numpy as np
 from scipy.linalg import qr
 from scipy.spatial import cKDTree
 
-from prism_proof import _flint, node_rows, row_scale
+from prism_proof import _flint, triangle_basis, legendre_z, row_scale, krawczyk_row_sums
+from search_memory import workspace_budget_bytes
 
 TOL = Fraction(1, 10**10)
-MAX_ENTRIES = 5_000_000
+COLUMN_BLOCK = 128
+
+
+def system_workspace_bytes(equations, unknowns, *, exact_product=False):
+    """Estimate peak memory for QR/inversion and streamed interval columns.
+
+    Float Jacobian/QR arrays are released before the interval check. Allow
+    for simultaneous LAPACK copies, inverse, midpoint/radius blocks, and
+    Arb objects (including the optional exact matrix-product fallback).
+    """
+    m, q = equations, unknowns
+    width = min(m, COLUMN_BLOCK)
+    float_bytes = 8 * (5*m*q + 5*m*m + 12*m*width)
+    arb_bytes = 192 * (4*m*width + (m*m if exact_product else 0))
+    return float_bytes + arb_bytes
+
+
+def system_fits(equations, unknowns, *, exact_product=False):
+    return equations <= unknowns and system_workspace_bytes(
+        equations, unknowns, exact_product=exact_product) <= workspace_budget_bytes()
+
+
+def float_row_sums(inverse, blocks):
+    """Certified outward row bounds for |I - C J|, in column blocks.
+
+    The Arb endpoints are widened to binary64 intervals. Use the same
+    outward BLAS product enclosure (gamma bound) as verify_rigorous.py.
+    No approximate product is used without its rounding and width bounds.
+    """
+    import verify_rigorous as V
+    m = inverse.shape[0]
+    sums = np.zeros(m)
+    offset = 0
+    for start, block in blocks:
+        width = block.ncols()
+        if start != offset or block.nrows() != m or not 0 < width <= m - start:
+            raise ValueError("Jacobian blocks must partition consecutive columns")
+        lo, hi = np.empty((m, width)), np.empty((m, width))
+        for i in range(m):
+            for j in range(width):
+                v = block[i, j]
+                lo[i, j] = np.nextafter(float(v.lower()), -np.inf)
+                hi[i, j] = np.nextafter(float(v.upper()), np.inf)
+        mid, rad = V.to_midrad(lo, hi)
+        # (J^T C^T)^T; mm_iv encloses interval by exact float matrix.
+        P, W = V.mm_iv(mid.T, rad.T, inverse.T)
+        P = -P.T
+        W = W.T
+        P[np.arange(start, start+width), np.arange(width)] += 1.
+        terms = V.up(V.up(np.abs(P)) + W)
+        sums = V.up(sums + V.up(terms.sum(axis=1)*(1+V.gamma(width+2)) + width*V.TINY))
+        offset += width
+    if offset != m:
+        raise ValueError("incomplete Jacobian partition")
+    return sums
+
+
+def triangle_orbit_factors(n, pairs, lam, orbit, one, by_q, need):
+    """Sum the triangle factor over exact barycentric permutations first.
+
+    The height factor is common to every permutation. Differentiating this
+    product after summing is algebraically identical to the expanded orbit,
+    and avoids repeating the same interval operations for each height mode.
+    """
+    zero = one*0
+    vals = [zero]*len(pairs)
+    gradients = {j: [zero]*len(pairs) for j in need if j < orbit.n_bary}
+    for p in orbit.points:
+        Q, R = triangle_basis(n, lam[p[1]], lam[p[2]], one, zero)
+        chains = {j: (by_q(orbit.derivative(p[1],j)), by_q(orbit.derivative(p[2],j)))
+                  for j in gradients}
+        for a,(i,j) in enumerate(pairs):
+            q,r = Q[i],R[i][j]
+            vals[a] += q.v*r.v
+            if chains:
+                gx = q.x*r.v + q.v*r.x
+                gy = q.y*r.v + q.v*r.y
+                for col,(dx,dy) in chains.items():
+                    gradients[col][a] += gx*dx+gy*dy
+    return vals,gradients
 
 
 class Orbit:
@@ -163,8 +243,8 @@ def prove(n, Xq, Wq, *, variable_weights=False):
     offsets = np.cumsum([0]+[len(o.params)+int(variable_weights) for o in orbits])
     q = int(offsets[-1])
     info = dict(equations=M, unknowns=q, orbits=len(orbits))
-    if q < M or q*M > MAX_ENTRIES:
-        return bad("invariant system outside bounded size", **info)
+    if not system_fits(M, q):
+        return bad("invariant system exceeds available workspace or has too few variables", **info)
     if M == 0:
         return bad("constant case handled by generic proof", **info)
     scales = row_scale(idx)
@@ -176,46 +256,46 @@ def prove(n, Xq, Wq, *, variable_weights=False):
         w = by_q(weight)
         centre = [arb(by_q(v).mid()) for o in orbits for v in o.params]
 
+    pairs = sorted(set((i,j) for i,j,_ in idx))
+    pair_index = {p:a for a,p in enumerate(pairs)}
+    rows = [(pair_index[i,j], k, sc) for (i,j,k),sc in zip(idx,scales)]
+
     def evaluate(params, jac=False, selected=None):
-        # Jacobian is a float proposal at centre; selected interval columns on a box.
+        # Centre: float Jacobian proposal, rigorous residual. Box: only the
+        # requested interval columns; no dense Python matrix of Arb objects.
         residual = [arb(0) for _ in idx] if selected is None else None
-        matrix = np.zeros((M,q)) if jac and selected is None else (
-            [[arb(0) for _ in idx] for _ in idx] if selected is not None else None)
+        matrix = (np.empty((M,q)) if jac and selected is None else
+                  arb_mat(M,len(selected)) if selected is not None else None)
         for oi,o in enumerate(orbits):
-            start, end = int(offsets[oi]), int(offsets[oi+1])
-            need = list(range(end-start)) if selected is None else [j for j in range(end-start) if start+j in selected]
-            if selected is not None and not need:
+            start,end=int(offsets[oi]),int(offsets[oi+1])
+            need = (list(range(end-start)) if selected is None and jac else
+                    [j for j in range(end-start) if start+j in selected]
+                    if selected is not None else [])
+            if residual is None and not need:
                 continue
-            op = params[start:end]
-            lam = o.bary(op, one)
-            z = op[o.n_bary] if o.active_z else arb(0)
-            copies = 2 if o.active_z else 1
-            weight_here = op[-1] if variable_weights else w
-            mult = weight_here * copies
-            for p in o.points:
-                val, gr = node_rows(n,idx,lam[p[1]],lam[p[2]],z,jac)
-                chains = {j: (by_q(o.derivative(p[1],j)), by_q(o.derivative(p[2],j)))
-                          for j in need if jac and j < o.n_bary}
-                for k,sc in enumerate(scales):
-                    if residual is not None:
-                        residual[k] += mult*val[k]*sc
-                    if not jac:
-                        continue
-                    gx,gy,gz=gr[k]
-                    for j in need:
-                        if variable_weights and j == len(o.params):
-                            term = copies*val[k]*sc
-                        else:
-                            if j < o.n_bary:
-                                dx,dy=chains[j]
-                                g=gx*dx+gy*dy
-                            else:
-                                g=gz
-                            term=mult*g*sc
-                        if selected is None:
-                            matrix[k,start+j] += float(term.mid())
-                        else:
-                            matrix[k][selected[start+j]] += term
+            op=params[start:end]
+            lam=o.bary(op,one)
+            z=op[o.n_bary] if o.active_z else arb(0)
+            copies=2 if o.active_z else 1
+            weight_here=op[-1] if variable_weights else w
+            mult=weight_here*copies
+            vals,gradients=triangle_orbit_factors(n,pairs,lam,o,one,by_q,need)
+            L=legendre_z(n,z,one,arb(0))
+            for k,(a,h,sc) in enumerate(rows):
+                v=vals[a]*L[h][0]*sc
+                if residual is not None:
+                    residual[k] += mult*v
+                for j in need:
+                    if variable_weights and j==len(o.params):
+                        term=copies*v
+                    elif j<o.n_bary:
+                        term=mult*gradients[j][a]*L[h][0]*sc
+                    else:
+                        term=mult*vals[a]*L[h][1]*sc
+                    if selected is None:
+                        matrix[k,start+j]=float(term.mid())
+                    else:
+                        matrix[k,selected[start+j]]=term
         if residual is not None and variable_weights:
             # First invariant is the constant; its exact integral is 1.
             residual[0] -= 1
@@ -225,17 +305,26 @@ def prove(n, Xq, Wq, *, variable_weights=False):
         res,J=evaluate(centre,True)
         cn=np.linalg.norm(J,axis=0)
         cn[cn==0]=1
-        _,_,piv=qr(J/cn,pivoting=True,mode="economic")
+        _,R,piv=qr(J/cn,pivoting=True,mode="economic")
         sel=sorted(piv[:M].tolist())
+        del _,R,piv,cn
         inverse=np.linalg.inv(J[:,sel])
-        C=arb_mat(M,M,[arb(float(x)) for x in inverse.ravel()])
-    except (ValueError,ArithmeticError,np.linalg.LinAlgError) as exc:
+        del J
+        if not np.all(np.isfinite(inverse)):
+            return bad("nonfinite invariant inverse", **info)
+    except (ValueError,ArithmeticError,np.linalg.LinAlgError,MemoryError) as exc:
         return bad("initial invariant Jacobian: %s"%exc, **info)
-    selected={col:j for j,col in enumerate(sel)}
 
     def vector(f):
-        a=C*arb_mat(M,1,f)
-        return [a[i,0] for i in range(M)]
+        # Keep the precise Arb residual through centre refinement; even
+        # the preconditioner columns are streamed rather than a full Arb copy.
+        column=arb_mat(M,1,f)
+        result=[]
+        for start in range(0,M,COLUMN_BLOCK):
+            cb=inverse[start:start+COLUMN_BLOCK]
+            a=arb_mat(len(cb),M,map(float,cb.ravel()))*column
+            result.extend(a[i,0] for i in range(len(cb)))
+        return result
 
     def upper_float(a):
         return float(np.nextafter(float(abs(a).upper()),math.inf))
@@ -251,43 +340,59 @@ def prove(n, Xq, Wq, *, variable_weights=False):
     step=max(map(upper_float,cf))
     if not math.isfinite(step):
         return bad("nonfinite invariant correction", **info)
-    identity=arb_mat(M,M,[arb(int(i==j)) for i in range(M) for j in range(M)])
     last=math.inf
-    for factor in (4.,40.,4000.):
-        radius=max(step*factor,1e-40)
-        rb=arb(radius)
-        box=list(centre)
-        for col in sel:
-            box[col]=arb(centre[col].mid(),rb)
-        _,mat=evaluate(box,True,selected)
-        E=identity-C*arb_mat(M,M,[v for row in mat for v in row])
-        ratios=[]
-        ok=True
-        for i in range(M):
-            lhs=abs(cf[i])+sum((abs(E[i,j]) for j in range(M)),arb(0))*rb
-            ratios.append(upper_float(lhs/rb))
-            if not lhs < rb:
-                ok=False
-        last=max(ratios)
-        if not ok:
-            continue
-        # Bound distance of *all* generated coordinates including dependent
-        # barycentric values, not just independent selected parameters.
-        distance=0. if variable_weights else upper_float(by_q(abs(Wq[0]-weight)))
-        for oi,o in enumerate(orbits):
-            start,end=int(offsets[oi]),int(offsets[oi+1])
-            op = box[start:end]
-            lam=o.bary(op,one)
-            z=op[o.n_bary] if o.active_z else arb(0)
-            if variable_weights:
-                weight_box=op[-1]
-                if not weight_box > 0:
-                    return bad("strict positive weight enclosure failed", **info)
-            for (p,sg),stored in o.match:
-                coords=(lam[p[1]],lam[p[2]],sg*z)
-                distance=max(distance,*(upper_float(a-by_q(b)) for a,b in zip(coords,stored)))
+    # The binary64 interval products are rigorous and fast. On a tight
+    # enclosure the exact Arb product remains available if RAM permits it.
+    backends = [False] if M >= COLUMN_BLOCK else []
+    if system_fits(M,q,exact_product=True):
+        backends.append(True)
+    if not backends:
+        backends.append(False)
+    for exact_product in backends:
+        C = arb_mat(M,M,map(float,inverse.ravel())) if exact_product else None
+        for factor in (4.,40.,4000.):
+            radius=max(step*factor,1e-40)
+            rb=arb(radius)
+            box=list(centre)
+            for col in sel:
+                box[col]=arb(centre[col].mid(),rb)
+            def jacobian_blocks():
+                for start in range(0,M,COLUMN_BLOCK):
+                    selected={col:j for j,col in enumerate(sel[start:start+COLUMN_BLOCK])}
+                    yield start,evaluate(box,True,selected)[1]
+            if exact_product:
+                row_sums=krawczyk_row_sums(C,jacobian_blocks())
+            else:
+                row_sums=float_row_sums(inverse,jacobian_blocks())
+                if not np.all(np.isfinite(row_sums)):
+                    continue
+            ratios=[]
+            ok=True
+            for i in range(M):
+                lhs=abs(cf[i])+arb(row_sums[i])*rb
+                ratios.append(upper_float(lhs/rb))
+                if not lhs < rb:
+                    ok=False
+            last=max(ratios)
+            if not ok:
+                continue
+            # Bound distance of *all* generated coordinates including dependent
+            # barycentric values, not just independent selected parameters.
+            distance=0. if variable_weights else upper_float(by_q(abs(Wq[0]-weight)))
+            for oi,o in enumerate(orbits):
+                start,end=int(offsets[oi]),int(offsets[oi+1])
+                op = box[start:end]
+                lam=o.bary(op,one)
+                z=op[o.n_bary] if o.active_z else arb(0)
                 if variable_weights:
-                    distance=max(distance,upper_float(weight_box-by_q(stored_weight[tuple(stored)])))
-        return dict(proved=True,mode=mode,dist=distance,pos=True,neg=False,weights_proved="P",
-                    seconds=round(time.time()-t0,2),**info)
+                    weight_box=op[-1]
+                    if not weight_box > 0:
+                        return bad("strict positive weight enclosure failed", **info)
+                for (p,sg),stored in o.match:
+                    coords=(lam[p[1]],lam[p[2]],sg*z)
+                    distance=max(distance,*(upper_float(a-by_q(b)) for a,b in zip(coords,stored)))
+                    if variable_weights:
+                        distance=max(distance,upper_float(weight_box-by_q(stored_weight[tuple(stored)])))
+            return dict(proved=True,mode=mode,dist=distance,pos=True,neg=False,weights_proved="P",
+                        seconds=round(time.time()-t0,2),**info)
     return bad("invariant Krawczyk test failed (ratio %.3g)"%last, **info)
