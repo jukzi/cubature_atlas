@@ -1,0 +1,36 @@
+{
+  "id": "CA-T2-05-12-PI-KMV99",
+  "family": "chin_joe_kong_mulder_van_veldhuizen_1999",
+  "domain": "triangle",
+  "dimension": 2,
+  "degree": 5,
+  "points": 12,
+  "quality": "PI",
+  "symmetry": "full",
+  "origin": "literature",
+  "method": "Published numerical mass-lumped KMV element of edge degree 3, for a bubble-enriched Lagrange interpolation space. The reported interpolation metric instead uses the largest complete full-rank polynomial space (degree 3), unweighted orthonormal total-degree basis; rectangular Vandermonde describes least-squares reconstruction when not square. Quadrature degree 5 verified independently. FIAT numerical table of barycentric orbits read verbatim, expanded via exact decimal and rational arithmetic; no fitting.",
+  "author": "M. J. S. Chin-Joe-Kong, W. A. Mulder, M. van Veldhuizen",
+  "source": "M. J. S. Chin-Joe-Kong, W. A. Mulder, M. van Veldhuizen, Higher-order triangular and tetrahedral finite elements with mass lumping for solving the wave equation, J. Eng. Math. 35 (1999), 405–426, doi:10.1023/A:1004420829610. Explicit table: https://raw.githubusercontent.com/firedrakeproject/fiat/20a8dd320058843c57290cc5f35f3af6985681b6/FIAT/quadrature_schemes.py (_kmv_lump_scheme, triangle element degree 3, LGPL-3.0-or-later).",
+  "reference": 136,
+  "status": "proposed",
+  "interpolation": {
+    "degree": 3,
+    "condition": 4.907278158799571
+  },
+  "_symkey": "full",
+  "_symorder": 6,
+  "nodes": [
+    [0, 0, 0.007436456512410291],
+    [0, 1, 0.007436456512410291],
+    [1, 0, 0.007436456512410291],
+    [0, 0.2934695559090401, 0.02442084061702551],
+    [0, 0.7065304440909599, 0.02442084061702551],
+    [0.2934695559090401, 0, 0.02442084061702551],
+    [0.2934695559090401, 0.7065304440909599, 0.02442084061702551],
+    [0.7065304440909599, 0, 0.02442084061702551],
+    [0.7065304440909599, 0.2934695559090401, 0.02442084061702551],
+    [0.2073451756635909, 0.2073451756635909, 0.1103885289202054],
+    [0.2073451756635909, 0.5853096486728182, 0.1103885289202054],
+    [0.5853096486728182, 0.2073451756635909, 0.1103885289202054]
+  ]
+}
