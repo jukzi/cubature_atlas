@@ -1,0 +1,33 @@
+{
+ "id": "CA-H3-07-64-PI-MU",
+ "file": "rules/literature/3d/shell/sym/mustard_1964/CA-H3-07-64-PI-MU.json",
+ "domain": "shell",
+ "degree": 7,
+ "points": 64,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "b0264f3fc9f969f4",
+ "stored": {
+  "res_bound": 4.549922397472247e-15,
+  "res_ok": true,
+  "margin_exact": 0.07557079448792325,
+  "minw_exact": 0.035663155996740505,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-product",
+  "dist": 1.892581338910856e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "shells": 2,
+  "directions": 32,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,25 @@
+{
+ "id": "CA-H3-03-8-PI-MU",
+ "family": "mustard_1964",
+ "domain": "shell",
+ "dimension": 3,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "d4h",
+ "author": "Mustard",
+ "source": "D. Mustard, Numerical integration over the n-dimensional spherical shell, Math. Comp. 18 (1964) 578-589, Theorem and Tables I, II, n = 3, m = 0 (inner radius 1/2, outer radius 1)",
+ "method": "Nodes and weights computed from the theorem (60 digits, rounded to double precision); imported by code/import_shell_mustard.py.",
+ "nodes": [
+  [0.0, 0.6654751256486924, 0.4705619740571601, 0.45814892864851153],
+  [-0.6654751256486924, 0.0, 0.4705619740571601, 0.45814892864851153],
+  [0.0, -0.6654751256486924, 0.4705619740571601, 0.45814892864851153],
+  [0.6654751256486924, 0.0, 0.4705619740571601, 0.45814892864851153],
+  [0.0, 0.6654751256486924, -0.4705619740571601, 0.45814892864851153],
+  [-0.6654751256486924, 0.0, -0.4705619740571601, 0.45814892864851153],
+  [0.0, -0.6654751256486924, -0.4705619740571601, 0.45814892864851153],
+  [0.6654751256486924, 0.0, -0.4705619740571601, 0.45814892864851153]
+ ],
+ "status": "proven"
+}
