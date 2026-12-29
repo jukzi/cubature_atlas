@@ -96,6 +96,12 @@
     "u": "https://people.math.sc.edu/Burkardt/f_src/triangle_dunavant_rule/triangle_dunavant_rule.html"
   },
   {
+    "n": 97,
+    "y": "1986",
+    "t": "P. Keast: Moderate-degree tetrahedral quadrature formulas. Computer Methods in Applied Mechanics and Engineering 55 (1986), 339–348.",
+    "u": "https://doi.org/10.1016/0045-7825(86)90059-9"
+  },
+  {
     "n": 7,
     "y": "1987",
     "t": "D. H. Ackley: A Connectionist Machine for Genetic Hillclimbing. Kluwer Academic Publishers (1987).",
@@ -190,6 +196,12 @@
     "y": "2008",
     "t": "M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. Positive interior rules with 24, 27, 32 points on the triangle (degrees 10, 11, 12) and 22, 31 points on the square (degrees 10, 12).",
     "u": "https://doi.org/10.1016/j.cam.2007.04.050"
+  },
+  {
+    "n": 96,
+    "y": "2009",
+    "t": "L. Zhang, T. Cui, H. Liu: A set of symmetric quadrature rules on triangles and tetrahedra. Journal of Computational Mathematics 27(1) (2009), 89–96.",
+    "u": "https://doi.org/10.4208/jcm.v27.n1.p89"
   },
   {
     "n": 18,

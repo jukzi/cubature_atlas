@@ -1,0 +1,21 @@
+{
+  "id": "keast_1986",
+  "tag": "KE",
+  "role": "literature",
+  "name": {
+    "en": "Keast (literature)",
+    "de": "Keast (Literatur)"
+  },
+  "short": {
+    "en": "Keast",
+    "de": "Keast"
+  },
+  "description": {
+    "en": "Fully symmetric moderate-degree tetrahedral rules, including positive formulas and compact signed formulas.",
+    "de": "Vollsymmetrische Tetraederregeln mittleren Grades, darunter positive sowie kompakte vorzeichenbehaftete Formeln."
+  },
+  "references": [
+    97
+  ],
+  "author": "Patrick Keast"
+}

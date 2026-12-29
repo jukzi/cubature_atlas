@@ -1,0 +1,21 @@
+{
+  "id": "dunavant_1985",
+  "tag": "DU",
+  "role": "literature",
+  "name": {
+    "en": "Dunavant (literature)",
+    "de": "Dunavant (Literatur)"
+  },
+  "short": {
+    "en": "Dunavant",
+    "de": "Dunavant"
+  },
+  "description": {
+    "en": "Compact, fully symmetric Gaussian rules for the triangle. Some formulas have negative weights or exterior nodes.",
+    "de": "Kompakte, vollsymmetrische Gauß-Regeln für das Dreieck. Einige Formeln enthalten negative Gewichte oder außen liegende Knoten."
+  },
+  "references": [
+    6
+  ],
+  "author": "David Dunavant"
+}

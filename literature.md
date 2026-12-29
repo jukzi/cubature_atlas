@@ -163,9 +163,13 @@ Summary in our own words: the contribution presents a collection of test integra
 
 ### D. A. Dunavant: High degree efficient symmetrical Gaussian quadrature rules for the triangle. Int. J. Numer. Methods Eng. 21 (1985) 1129–1148. <https://doi.org/10.1002/nme.1620210612>
 
-Cited in the documentation as an early symmetric triangle collection.
+Early symmetric triangle collection. Distinct published weighted node sets are included; numerical duplicates are not repeated. The degree-12 and degree-19 node sets also occur in the higher-precision Zhang–Cui–Liu tables.
 
 > Gaussian quadrature is required for the computation of matrices based on the isoparametric formulztion of the finite element method. A brief review of existing quadrature rules for the triangle is given, and the method for the determination of high degree efficient symmetrical rules for the triangle is discussed. New quadrature rules of degree 12–20 are presented, and a short FORTRAN program is included.
+
+### P. Keast: Moderate-degree tetrahedral quadrature formulas. Comput. Methods Appl. Mech. Eng. 55 (1986), 339–348. <https://doi.org/10.1016/0045-7825(86)90059-9>
+
+Fully symmetric tetrahedral formulas of moderate degree, including positive and signed rules. Distinct numerical tables are reproduced from the licensed Burkardt transcription.
 
 ### D. H. Ackley: A Connectionist Machine for Genetic Hillclimbing. Kluwer Academic Publishers (1987). <https://doi.org/10.1007/978-1-4613-1997-9>
 
@@ -254,6 +258,12 @@ The equal-weight parity-code construction is included for the tesseract.
 Asymmetric rules on the triangle and square; its node counts (triangle degrees 10 to 12, square degrees 10 and 12) are in the column N_Lit, and the five rules printed in Appendix A are stored in the family `taylor_2008` (made by `code/import_taylor_papanicolopulos.py`).
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper presents five new cubature formulas for exact integration of polynomials: degrees 10, 11 and 12 on the triangle and degrees 10 and 12 on the square. The points were computed with a cardinal function algorithm that imposes no symmetry. The formulas have positive weights, no points outside the domain, and fewer points than previously known results.
+
+### L. Zhang, T. Cui, H. Liu: A set of symmetric quadrature rules on triangles and tetrahedra. J. Comput. Math. 27(1) (2009), 89–96. <https://doi.org/10.4208/jcm.v27.n1.p89>
+
+The symmetric positive-interior triangle and tetrahedron rules are included as a literature family. Identical weighted node sets already represented in other families are not duplicated.
+
+> Summary: A nonlinear least-squares method employing permutation symmetry constructs positive simplex cubatures through degree 21 on triangles and 14 on tetrahedra.
 
 ### H. Xiao, Z. Gimbutas: A numerical algorithm for the construction of efficient quadrature rules in two and higher dimensions. Comput. Math. Appl. 59 (2010) 663–676. <https://doi.org/10.1016/j.camwa.2009.10.027>
 

@@ -1,0 +1,11 @@
+{
+  "id": "zhang_cui_liu_2009",
+  "tag": "ZCL",
+  "role": "literature",
+  "quality": "PI",
+  "name": {"en": "Zhang–Cui–Liu (literature)", "de": "Zhang–Cui–Liu (Literatur)"},
+  "short": {"en": "Zhang–Cui–Liu", "de": "Zhang–Cui–Liu"},
+  "description": {"en": "Fully symmetric positive-weight simplex quadrature rules with interior nodes, published by Zhang, Cui and Liu (2009).", "de": "Vollsymmetrische Simplex-Quadraturregeln mit positiven Gewichten und inneren Knoten nach Zhang, Cui und Liu (2009)."},
+  "references": [96],
+  "author": "Zhang–Cui–Liu"
+}
