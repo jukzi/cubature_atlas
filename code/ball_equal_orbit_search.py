@@ -16,7 +16,7 @@ def fit(sys, orbits, maxeval=500, deadline=math.inf):
     N=bh.count(orbits)
     mass=np.array([bs.TYPES[o.kind][2]/N for o in orbits])
     u=bh.pack(orbits)[R:]
-    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*R)>bh.MAX_ELEMENTS:
+    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*R)>bh.memory_limit():
         return None,math.inf
     def fun(p):
         if time.monotonic()>deadline:

@@ -46,7 +46,7 @@ def fit(sys, orbits, maxeval=500, deadline=math.inf):
             derivatives.append(M*g)
             off+=k
         return np.array(p),derivatives
-    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*R)>bh.MAX_ELEMENTS:
+    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*R)>bh.memory_limit():
         return None,math.inf
     def fun(p):
         if time.monotonic()>deadline:

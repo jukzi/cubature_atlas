@@ -1,4 +1,5 @@
 """Fixed-weight prism orbit refits with positive barycentric gaps."""
+from search_memory import dense_element_budget
 import argparse
 import itertools
 import sys
@@ -136,7 +137,7 @@ def fit(sys, rows, mode, deadline, maxeval=250, gap=.0002):
             x=np.clip((z-eps)/(1-2*eps),1e-8,1-1e-8)
             variables.append(np.log(x/(1-x)))
     u=np.clip(np.array(variables),-19.9,19.9)
-    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*len(rows))>5_000_000:
+    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*len(rows))>dense_element_budget():
         return None
     def decode(v):
         B,z,grad=[],[],[]

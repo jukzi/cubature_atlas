@@ -1,4 +1,5 @@
 """Refit full D3h prism orbits with orthogonal averaged triangle/Legendre moments."""
+from search_memory import dense_element_budget
 import argparse
 import itertools
 import math
@@ -216,7 +217,7 @@ def main():
     if len(expand(rows)[1])!=len(W):
         raise ValueError('orbit reconstruction changed count')
     sys=System(a.degree)
-    if sys.K*(sys.K+len(rows)*8)>5_000_000:
+    if sys.K*(sys.K+len(rows)*8)>dense_element_budget():
         ap.error("invariant system exceeds dense budget")
     end=time.monotonic()+a.seconds
     n=len(W)

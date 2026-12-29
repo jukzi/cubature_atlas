@@ -1,4 +1,5 @@
 """Release reflection symmetry while preserving antipodal pairs on the disk."""
+from search_memory import dense_element_budget
 import argparse
 import math
 from pathlib import Path
@@ -82,7 +83,7 @@ def main():
         ap.error('target must be smaller and admit the required antipodal pairs')
     rows=np.array([(l,m,s) for l in range(0,a.degree+1,2) for m in range(0,l+1,2) for s in range(1+(m!=0))],dtype=np.int64)
     unknowns=3*N+center
-    if unknowns<len(rows) or unknowns*len(rows)>5_000_000:
+    if unknowns<len(rows) or unknowns*len(rows)>dense_element_budget(copies=6):
         ap.error('too few free variables or dense workspace budget exceeded')
     rng=np.random.default_rng(a.seed)
     a.out.mkdir(exist_ok=True,parents=True)

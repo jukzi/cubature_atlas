@@ -4,6 +4,7 @@ Unlike Halton cold starts, this removes low-mass nodes/pairs from a valid
 incumbent and refits the remaining independent coordinates. The triangle's
 permutation symmetry is not imposed. Accepted reductions are written immediately.
 """
+from search_memory import dense_element_budget
 import argparse
 from pathlib import Path
 import shlex
@@ -162,7 +163,9 @@ def main(argv=None):
     rows,pairs,mirror=representatives(src['nodes'],src['weights'])
     system=System(a.degree,mirror)
     estimated_rows=max(len(rows),a.target if src['degree']<a.degree else len(rows))
-    if system.target.size*(system.target.size+4*estimated_rows)>5_000_000:p.error('dense prism system exceeds workspace budget')
+    if system.target.size*(system.target.size+4*estimated_rows)>dense_element_budget():
+        print('Dense prism system exceeds currently available RAM allowance.', flush=True)
+        return
     initial_count=len(expand(rows,pairs)[1]);best=initial_count
     command=shlex.join(['python','code/prism_pi_warm.py','--from-rule',str(a.from_rule),'--degree',str(a.degree),'--target',str(a.target),'--tries',str(a.tries),'--seconds',str(a.seconds),'--out','results'])
     a.out.mkdir(parents=True,exist_ok=True)

@@ -1,4 +1,5 @@
 """Prescribed-weight D4 pyramid refit using orthogonal polynomial moments."""
+from search_memory import dense_element_budget
 import argparse
 import itertools
 import shlex
@@ -87,7 +88,7 @@ def fit(sys, rows, mode, deadline, maxeval=250, positive_gap=False):
             variables.append(logit((b-eps)/(1-2*eps)) if positive_gap else np.arctanh(b))
         variables.append(np.log(z/(1-z)))
     u=np.clip(np.array(variables),-14.9,14.9)
-    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*len(rows))>5_000_000:
+    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*len(rows))>dense_element_budget():
         return None
     def decode(v):
         p=0

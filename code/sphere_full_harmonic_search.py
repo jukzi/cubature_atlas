@@ -1,4 +1,5 @@
 """Full signed-permutation spherical cubature by analytic harmonic orbit fits."""
+from search_memory import dense_element_budget
 import math
 import itertools
 import time
@@ -127,7 +128,7 @@ class Stop(Exception):
 
 def project(n,seed_value):
     K=len(so.invariant_exponents(n))
-    if K*K>2_000_000 or sum(l//4+1 for l in range(0,n+1,2))*max(32,4*K)>5_000_000:
+    if K*K + sum(l//4+1 for l in range(0,n+1,2))*max(32,4*K)>dense_element_budget(copies=6):
         raise ValueError('full spherical invariant system too large')
     rng=np.random.default_rng(seed_value)
     probe=unit(rng.normal(size=(max(32,4*K),3)))
@@ -143,7 +144,7 @@ def fit(n,proj,k,v,end,goal=None,freeze=None):
     last=[None,None,None]
     K=len(k)
     keep=np.arange(len(v)) if freeze is None else np.delete(np.arange(len(v)),freeze[0])
-    if len(keep)<len(proj) or len(keep)*len(proj)>5_000_000:
+    if len(keep)<len(proj) or len(keep)*len(proj)>dense_element_budget(copies=6):
         return None
     def get(x):
         if time.monotonic()>end:

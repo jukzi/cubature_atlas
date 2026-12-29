@@ -23,7 +23,8 @@ class BallHarmonicBudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)/'out'
             for degree in (67,121):
-                with patch.object(h,'HarmonicSystem',side_effect=AssertionError('unexpected allocation')), \
+                with patch('search_memory.available_ram_bytes',return_value=128*2**20), \
+                     patch.object(h,'HarmonicSystem',side_effect=AssertionError('unexpected allocation')), \
                      patch.object(h,'mixed_shell',side_effect=AssertionError('unexpected start')), \
                      contextlib.redirect_stdout(io.StringIO()) as log:
                     h.main(['--degree',str(degree),'--start-points','84024','--out',str(out),
@@ -38,7 +39,7 @@ class BallHarmonicBudgetTests(unittest.TestCase):
         unknowns,elems=h.layout_budget(orbits,K)
         self.assertEqual(unknowns,len(h.pack(orbits)))
         self.assertEqual(elems,K*unknowns+K*K+4*K*len(orbits))
-        self.assertLess(h.minimum_dense_elements(K),h.MAX_ELEMENTS)
+        self.assertLess(h.minimum_dense_elements(K),h.memory_limit())
         system=h.HarmonicSystem(3)
         r,J=system.residual_jacobian(orbits,h.pack(orbits))
         self.assertEqual(J.shape,(K,unknowns))

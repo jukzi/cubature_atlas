@@ -6,6 +6,7 @@ Examples:
     python code/prism_literature_reduce.py --mode mirror --degree 16 --target 263 \
         --from-rule rules/literature/3d/diallo_worku_2026/prism/CA-W3-16-264-PI-DW.json --out results
 """
+from search_memory import dense_element_budget
 import argparse
 import itertools
 from pathlib import Path
@@ -147,7 +148,7 @@ def symmetric_reduce(args, src, deadline):
     rng = np.random.default_rng(args.seed)
     if len(orthogonal.expand(rows)[1]) != n:
         raise ValueError("source is not a D3h orbit layout")
-    if s.K * (s.K + 8 * len(rows)) > 5_000_000:
+    if s.K * (s.K + 8 * len(rows)) > dense_element_budget():
         raise ValueError("invariant system exceeds dense budget")
     attempts = 0
 
@@ -314,7 +315,7 @@ def mirror_reduce(args, src, deadline):
     if not reflected:
         raise ValueError("mirror reduction needs z-reflection pairs")
     s = mirror.System(args.degree, True)
-    if len(s.target) * (len(s.target) + 4 * len(rows)) > 5_000_000:
+    if len(s.target) * (len(s.target) + 4 * len(rows)) > dense_element_budget():
         raise ValueError("mirror system exceeds dense budget")
     v = encode(rows, pairs)
     J, active = mirror_jacobian(s, rows, pairs, None)

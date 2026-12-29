@@ -1,4 +1,5 @@
 """Lambert lattice initialization with only antipodal symmetry retained."""
+from search_memory import dense_element_budget
 import argparse
 import math
 from pathlib import Path
@@ -102,7 +103,7 @@ def main():
     a = ap.parse_args()
     n = a.degree
     K = sum((l+1)*(l+2)//2 for l in range(0,n+1,2))
-    if n < 1 or a.points < 2 or a.tries < 1 or a.seconds <= 0 or K*K+2*K*a.points > 5_000_000:
+    if n < 1 or a.points < 2 or a.tries < 1 or a.seconds <= 0 or K*K+2*K*a.points > dense_element_budget():
         ap.error('invalid arguments or dense budget exceeded')
     degree = n if n%2==0 else n-1
     basis = "harmonic" if a.basis == "harmonic" or (a.basis == "auto" and n >= 13) else "legendre"
@@ -116,7 +117,7 @@ def main():
     end = time.monotonic() + a.seconds
     a.out.mkdir(parents=True,exist_ok=True)
     def fit(X,W):
-        if len(X)*4 < K or K*K+4*K*len(X)>5_000_000 or time.monotonic()>end:
+        if len(X)*4 < K or K*K+4*K*len(X)>dense_element_budget() or time.monotonic()>end:
             return None
         try:
             X,W = mapped_fit(system,X,W,steps=160)

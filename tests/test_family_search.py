@@ -235,7 +235,8 @@ class SearchTests(unittest.TestCase):
             with self.subTest(domain=domain):
                 opts = SimpleNamespace(seed=42, tries=4, timeout=180, solver="auto")
                 job = search.Search(folder, domain, degree, opts, self.root)
-                with patch.object(job, "compatible_symmetric_incumbent") as incumbent, \
+                with patch("search_memory.available_ram_bytes", return_value=512*2**20), \
+                        patch.object(job, "compatible_symmetric_incumbent") as incumbent, \
                         patch.object(job, "run") as run, patch("sys.stderr") as stderr:
                     self.assertIsNone(job.solve())
                 incumbent.assert_called_once()
@@ -248,13 +249,25 @@ class SearchTests(unittest.TestCase):
         job = search.Search(folder, "tetra", 119, opts, self.root)
         job.best = self.root/"incumbent.json"
         job.count = job.start
-        with patch.object(job, "compatible_symmetric_incumbent"), patch.object(job, "run") as run:
+        with patch("search_memory.available_ram_bytes", return_value=512*2**20), \
+                patch.object(job, "compatible_symmetric_incumbent"), patch.object(job, "run") as run:
             self.assertEqual(job.solve(), job.best)
         run.assert_not_called()
         opts.max_dense_elements = 200_000_000
         job = search.Search(folder, "tetra", 119, opts, self.root)
         job.timed_out = True
-        with patch.object(job, "run") as run:
+        with patch("search_memory.available_ram_bytes", return_value=16*2**30), \
+                patch.object(job, "run") as run:
+            job.symmetric()
+        self.assertEqual(run.call_args.args[0], "moment_ladder.py")
+
+    def test_default_dense_guard_uses_current_available_ram(self):
+        folder = self.family("minimal_fully_symmetric")
+        opts = SimpleNamespace(seed=42, tries=1, timeout=180, solver="auto")
+        job = search.Search(folder, "tetra", 119, opts, self.root)
+        job.timed_out = True
+        with patch("search_memory.available_ram_bytes", return_value=16*2**30), \
+                patch.object(job, "run") as run:
             job.symmetric()
         self.assertEqual(run.call_args.args[0], "moment_ladder.py")
 

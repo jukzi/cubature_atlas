@@ -4,6 +4,7 @@ Reuse the native compact orthogonal invariant basis and its ordered interior
 coordinate map. Fade one orbit mass to zero while its coordinates remain
 variable, then remove that orbit and independently check the smaller rule.
 """
+from search_memory import workspace_budget_bytes
 import argparse
 from pathlib import Path
 import shlex
@@ -84,7 +85,7 @@ class FixedMassFit(compact.Fit):
 def candidate(system, rows, end, tries, seconds):
     f = FixedMassFit(system, rows)
     workspace = compact.workspace_bytes(system, rows, len(f.v))
-    if workspace > 256 * 2**20 or len(f.v) <= system.K:
+    if workspace > workspace_budget_bytes() or len(f.v) <= system.K:
         print("No compact free-direction workspace for mass fading.", flush=True)
         return None
     r, J = f.eval(f.v)

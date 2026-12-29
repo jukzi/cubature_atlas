@@ -29,7 +29,10 @@ from rule_io import load_rule, write_rule
 V=bs.VOLUME
 PERM=np.array(list(itertools.permutations(range(3))))
 TAGS={'minimal_fully_symmetric':'MSYM','minimal_pointcount_for_degree_n_PI':'MPC'}
-MAX_ELEMENTS=5_000_000
+from search_memory import dense_element_budget
+
+def memory_limit():
+    return dense_element_budget(copies=3)
 
 
 def invariant_count(n):
@@ -89,7 +92,7 @@ class HarmonicSystem:
     def __init__(self,n,seed=20261227):
         self.n=n
         self.K=invariant_count(n)
-        if self.K*self.K>MAX_ELEMENTS:
+        if self.K*self.K>memory_limit():
             raise ValueError('invariant system exceeds dense budget')
         self.target=np.r_[1.,np.zeros(self.K-1)]
         rng=np.random.default_rng(seed)
@@ -140,7 +143,7 @@ class HarmonicSystem:
 
     def residual_jacobian(self,orbits,u):
         R=len(orbits)
-        if dense_elements(self.K,len(u),R)>MAX_ELEMENTS:
+        if dense_elements(self.K,len(u),R)>memory_limit():
             raise ValueError('invariant Jacobian exceeds dense budget')
         parts=unpack(orbits,u)
         X=np.array([p[0] for p in parts])
@@ -483,10 +486,10 @@ def main(argv=None):
         ap.error('positive degree, tries and seconds required')
     K=invariant_count(args.degree)
     minimum=minimum_dense_elements(K)
-    if minimum>MAX_ELEMENTS:
+    if minimum>memory_limit():
         print(f"Ball degree {args.degree}: no dense harmonic fit attempted; {K} invariant equations "
-              f"need at least {minimum:,} workspace elements (limit {MAX_ELEMENTS:,}). "
-              "A block/matrix-free solver is required at this degree.",flush=True)
+              f"need at least {minimum:,} workspace elements (limit {memory_limit():,}). "
+              "This fit exceeds the currently available RAM allowance.",flush=True)
         return
     args.out.mkdir(parents=True,exist_ok=True)
     system=HarmonicSystem(args.degree,args.seed)
@@ -554,8 +557,8 @@ def main(argv=None):
         if unknowns<system.K:
             print(f"Skipping {why}: {unknowns} parameters < {system.K} invariant equations",flush=True)
             return False
-        if elements>MAX_ELEMENTS:
-            print(f"Skipping {why}: {elements:,} dense workspace elements > {MAX_ELEMENTS:,} limit",flush=True)
+        if elements>memory_limit():
+            print(f"Skipping {why}: {elements:,} dense workspace elements > {memory_limit():,} limit",flush=True)
             return False
         try:
             sol=system.solve(ob,min(end,time.monotonic()+budget),maxeval=maxeval)

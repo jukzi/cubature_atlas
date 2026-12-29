@@ -1,4 +1,5 @@
 """Prescribed theoretical/equal weight refit of D3h prism orbits."""
+from search_memory import dense_element_budget
 import argparse
 import itertools
 import sys
@@ -124,7 +125,7 @@ def fit(sys, rows, mode, deadline, maxeval=250):
         if z:
             variables.append(np.arctanh(h))
     u=np.array(variables)
-    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*len(rows))>5_000_000:
+    if len(u)<sys.K-1 or sys.K*(len(u)+sys.K+4*len(rows))>dense_element_budget():
         return None
     def decode(v):
         B,z,grad=[],[],[]

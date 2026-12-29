@@ -1,4 +1,5 @@
 """Refit centrally symmetric cube rules with prescribed theoretical weights."""
+from search_memory import dense_element_budget
 import argparse
 import shlex
 import time
@@ -12,7 +13,7 @@ import build_atlas as atlas
 
 def fit(theta, degree, deadline, maxiter):
     idx=[k for k in tw.box_basis_idx(3,degree) if sum(k)%2==0]
-    if len(idx)>theta.size or len(idx)*(len(idx)+theta.size)>5_000_000:
+    if len(idx)>theta.size or len(idx)*(len(idx)+theta.size)>dense_element_budget():
         return None
     t=theta.copy().ravel()
     r,J=tw.box_resid_jac(t,3,degree,idx)

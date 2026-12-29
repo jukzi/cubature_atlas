@@ -17,13 +17,13 @@ class SphereGridBudgetTests(unittest.TestCase):
         low=sg.System(3,True,False,max_elements=71)
         exact=sg.System(3,True,False,max_elements=72)
         v=np.r_[np.log([sg.V/2]),[1.],[.2]]
-        self.assertEqual(default.max_elements,5_000_000)
+        self.assertIsNone(default.max_elements)
         with self.assertRaisesRegex(ValueError,"exceeds dense budget"):
             low.residual(v)
         np.testing.assert_array_equal(default.residual(v),exact.residual(v))
-        self.assertEqual(sg.MAX_ELEMENTS,5_000_000)
+        self.assertIsNone(default.max_elements)
 
-    def test_driver_larger_cap_only_for_central_high_degree_pi(self):
+    def test_driver_has_no_fixed_degree_specific_cap(self):
         import shutil
         from types import SimpleNamespace
         from unittest.mock import patch
@@ -34,7 +34,7 @@ class SphereGridBudgetTests(unittest.TestCase):
             folder.mkdir()
             for fn in ("family.json","check.py"):
                 shutil.copyfile(driver.family_directory(driver.RULES,driver.PI)/fn,folder/fn)
-            for degree,expected in ((51,False),(53,True),(65,True),(69,False)):
+            for degree in (51,53,65,69):
                 with self.subTest(degree=degree):
                     job=driver.Search(folder,"sphere",degree,opts,Path(work))
                     with patch.object(job,"run") as run:
@@ -43,14 +43,13 @@ class SphereGridBudgetTests(unittest.TestCase):
                     free=[call.args for call in run.call_args_list if call.args[call.args.index("--mode")+1]=="free"]
                     self.assertTrue(central)
                     for args in central:
-                        self.assertEqual("--max-elements" in args,expected)
-                        if expected:self.assertEqual(args[args.index("--max-elements")+1],16_000_000)
+                        self.assertNotIn("--max-elements",args)
                     for args in free:
                         self.assertNotIn("--max-elements",args)
 
-    def test_cli_rejects_unbounded_request(self):
+    def test_cli_rejects_nonpositive_request(self):
         with tempfile.TemporaryDirectory() as work:
-            for n in ("0","16000001"):
+            for n in ("0","-1"):
                 with self.assertRaises(SystemExit) as failure:
                     sg.main(["--degree","3","--points","6","--out",work,
                              "--max-elements",n])
@@ -60,12 +59,12 @@ class SphereGridBudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             sg.main(["--degree","3","--points","8","--mode","central",
                      "--grid","fibonacci","--seed","44","--tries","1",
-                     "--seconds","15","--max-elements","10000","--out",work])
+                     "--seconds","15","--max-elements","20000000","--out",work])
             files=list(Path(work).glob("CA-S2-03-*-PI-MPC.json"))
             self.assertTrue(files)
             for path in files:
                 rule=load_rule(path)
-                self.assertIn("--max-elements 10000",rule["reproduce"]["command"])
+                self.assertIn("--max-elements 20000000",rule["reproduce"]["command"])
                 self.assertTrue(sg.valid(3,np.asarray(rule["nodes"]),np.asarray(rule["weights"]),False))
 
 

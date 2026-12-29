@@ -26,11 +26,9 @@ def main():
         parser.error("positive degree, seconds and jitter required")
     if np.max(abs(np.linalg.norm(X,axis=1)-1)) > 1e-9:
         parser.error("points must lie on the sphere")
-    # Explicit, bounded memory allowance for fixed antipodal designs.
-    sg.MAX_ELEMENTS = 7_000_000
     system = sg.System(args.degree, True, True)
     P, Q = sg.representatives(X,W,True)
-    if system.K*(system.K+5*len(P))>sg.MAX_ELEMENTS:
+    if system.K*(system.K+5*len(P))>sg.dense_element_budget():
         parser.error("fixed central system exceeds dense budget")
     v = system.pack(P,Q)
     v += args.jitter*np.random.default_rng(args.seed).normal(size=len(v))

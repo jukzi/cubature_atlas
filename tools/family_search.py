@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "rules"
 CODE = ROOT / "code"
 sys.path.append(str(CODE))
+from search_memory import dense_element_budget
 PI = "minimal_pointcount_for_degree_n_PI"
 BASIC = ("triangle", "square", "tetra", "cube")
 SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
@@ -130,13 +131,6 @@ def size(dom, n):
     return comb(n+atlas.DIM[dom], atlas.DIM[dom])
 
 
-
-
-# A dense symmetric solver uses several float64 matrices of these sizes
-# simultaneously (Jacobian, normal equations / projection, factorization).
-# The default bounds each such matrix at 128 MB; larger explicit experiments
-# can opt in, but the continuous sweep should not repeatedly launch them.
-SYMMETRIC_DENSE_ELEMENTS = 16_000_000
 
 
 @lru_cache(maxsize=256)
@@ -545,8 +539,8 @@ class Search:
         command = ["python", script, "--domain", self.dom, "--degree", str(self.n),
                    "--seed", str(self.args.seed), "--tries", str(self.args.tries)]
         command.extend(["--timeout", str(self.args.timeout), "--author", self.args.author, "--solver", getattr(self.args,"solver","auto"), "--starter", getattr(self.args,"starter","auto")])
-        cap = getattr(self.args, "max_dense_elements", SYMMETRIC_DENSE_ELEMENTS)
-        if cap != SYMMETRIC_DENSE_ELEMENTS:
+        cap = getattr(self.args, "max_dense_elements", None)
+        if cap is not None:
             command.extend(["--max-dense-elements", str(cap)])
         rule = dict(id=rid, family=self.family, domain=self.dom, degree=self.n,
                     dimension=atlas.DIM[self.dom], points=len(w), quality=self.quality,
@@ -665,14 +659,14 @@ class Search:
         if d == "disk" and family == "theoretical_weights":
             # Use polar orthogonal moments and prescribed radius weights.
             # A ring layout can seed a refit, but is never published intact.
-            if size(d,n)**2 + size(d,n)*self.start <= 5_000_000:
+            if size(d,n)**2 + size(d,n)*self.start <= dense_element_budget():
                 self.run("disk_theoretical_search.py", "--degree", n, "--target", self.start,
                          "--tries", self.args.tries, "--seed", self.args.seed, "--seconds", seconds)
             else:
                 print("Disk theoretical-weight system exceeds dense budget.", file=sys.stderr)
             return True
         if d in ("prism", "pyramid") and family == "theoretical_weights":
-            if size(d,n)**2 + size(d,n)*self.start*3 <= 5_000_000:
+            if size(d,n)**2 + size(d,n)*self.start*3 <= dense_element_budget():
                 self.run("facet_theoretical_search.py", "--domain", d, "--degree", n,
                          "--target", self.start, "--tries", self.args.tries,
                          "--seed", self.args.seed, "--seconds", seconds)
@@ -695,7 +689,7 @@ class Search:
             # Both families have exact common masses on the ball. Bound the
             # dense Cartesian Jacobian before invoking the adaptive solver.
             M = comb(n+3,3)-1
-            if 3*M*max(self.start,ceil(M/3)) <= 4_000_000:
+            if 3*M*max(self.start,ceil(M/3)) <= dense_element_budget(copies=5):
                 self.run("ball_equal_free_search.py", *opts, "--points", self.start)
                 return True
             print("Ball fixed-weight system exceeds dense budget.", file=sys.stderr)
@@ -704,15 +698,12 @@ class Search:
             # Central also supports even degrees, but preserve an explicit unrestricted alternative.
             if starter not in ("auto","lambert","qsc","fibonacci","healpix"):
                 starter="auto"
-            # For larger PI antipodal fits the measured aggregate workspace
-            # remains bounded; retain the ordinary guard for other modes.
-            cap = ("--max-elements", 16_000_000) if family == PI and mode == "central" and 53 <= n <= 67 else ()
-            self.run("sphere_grid_search.py", *opts, "--mode", mode, "--grid", starter, "--points", self.start, *cap)
+            self.run("sphere_grid_search.py", *opts, "--mode", mode, "--grid", starter, "--points", self.start)
             cold_opts = opts[:-2] if source is not None else opts
             if self.best is None and source is not None:
                 # A warm start may be incompatible with the required orbit
                 # structure. Always give the independent grid a chance.
-                self.run("sphere_grid_search.py", *cold_opts, "--mode", mode, "--grid", starter, "--points", self.start, *cap)
+                self.run("sphere_grid_search.py", *cold_opts, "--mode", mode, "--grid", starter, "--points", self.start)
             if self.best is None and mode == "central" and family in (PI, "equal_weights", "theoretical_weights"):
                 self.run("sphere_grid_search.py", *cold_opts, "--mode", "free", "--grid", starter, "--points", self.start)
             return True
@@ -723,11 +714,11 @@ class Search:
             return True
         if d == "ball" and family in (*SYMMETRIC,PI):
             central = sum((l+1)*(l+2)//2 for l in range(0,n+1,2))
-            if family == PI and starter in ("lambert-sc", "lambert-bcc", "lambert-fcc") and central*central+central*self.start*2 <= 5_000_000:
+            if family == PI and starter in ("lambert-sc", "lambert-bcc", "lambert-fcc") and central*central+central*self.start*2 <= dense_element_budget():
                 self.run("ball_lambert_pair_search.py", "--degree", n, "--points", self.start, "--starter", starter,
                          "--tries", self.args.tries, "--seed", self.args.seed, "--seconds", seconds)
                 return True
-            if family in SYMMETRIC or central*central+central*self.start*2 > 5_000_000:
+            if family in SYMMETRIC or central*central+central*self.start*2 > dense_element_budget():
                 if starter not in ("auto","mixed-shell","product","targeted","lambert-sc","lambert-bcc","lambert-fcc"):
                     starter="auto"
                 # For PI this is an explicitly full-symmetric restricted candidate, not an unrestricted solution.
@@ -992,7 +983,7 @@ class Search:
                 return
         dense = size(d, n)**2 + size(d, n)*self.start*(atlas.DIM[d]+1)
         # Keep dense normal equations within a modest workspace per search.
-        small = dense <= 5_000_000 and n <= 24
+        small = dense <= dense_element_budget() and n <= 24
         signed_small = self.quality.startswith("N") and small
         signed_completed = set()
         deferred = {}
@@ -1074,7 +1065,7 @@ class Search:
         count = target or min(self.start, self.upper)
         if d == "ball" and self.quality == "PI" and self.family not in ("equal_weights", "theoretical_weights"):
             central = sum((l+1)*(l+2)//2 for l in range(0,n+1,2))
-            if central*central+central*count*2 > 5_000_000:
+            if central*central+central*count*2 > dense_element_budget():
                 print("Central ball system exceeds dense budget.", file=sys.stderr)
                 return
         if self.quality.startswith("N"):
@@ -1228,11 +1219,11 @@ class Search:
             # basis and dense Newton systems. A compatible incumbent was
             # already considered by solve(); preserve it on a budget miss.
             equations, elements = full_symmetric_workspace(d, n)
-            cap = getattr(self.args, "max_dense_elements", SYMMETRIC_DENSE_ELEMENTS)
+            cap = dense_element_budget(getattr(self.args, "max_dense_elements", None), copies=4)
             if elements > cap:
                 print(f"Skipping dense {d} degree {n}: {equations} invariant equations, "
                       f"estimated largest matrix {elements:,} entries exceeds budget {cap:,}. "
-                      "No numerical fit attempted; use --max-dense-elements to opt in.",
+                      "Estimated simultaneous matrices exceed the available RAM allowance.",
                       file=sys.stderr, flush=True)
                 return
         if d == "tetra" and n >= 31:
@@ -1387,7 +1378,7 @@ class Search:
                     print(f"Trying tetrahedral lattice ratio {ratio}", flush=True)
                     cap = ("--max-points",self.boundary_cap) if self.boundary_cap is not None else ()
                     self.run("sbp_collocated.py", *common, "--tetra-lattice", ratio,
-                             "--weight-floor", 0.01, "--save-start", *cap)
+                             "--weight-floor", 0.01, "--save-start")
                     if self.best:
                         break
             elif mode == "recursive" and self.n >= 13 and self.dom in ("triangle", "square", "cube"):
@@ -1448,8 +1439,8 @@ def main(folder, argv=None):
     parser.add_argument("--tries", type=positive, default=4, help="start and deletion search budget")
     parser.add_argument("--seed", type=int, default=None, help="explicit replay seed; defaults to a fresh seed for NI/NO/PO, 42 otherwise")
     parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver")
-    parser.add_argument("--max-dense-elements", type=positive, default=SYMMETRIC_DENSE_ELEMENTS,
-                        help="principal dense matrix entry budget for full-symmetry tetra/cube fits (raise only with sufficient RAM)")
+    parser.add_argument("--max-dense-elements", type=positive, default=None,
+                        help="optional additional principal matrix entry limit for full-symmetry tetra/cube fits; default derives from half of available RAM")
     parser.add_argument("--author", default="Cubature Atlas numerical search")
     parser.add_argument("--solver", choices=("auto","legacy"), default="auto", help="specialized harmonic/Lambert solver or legacy route")
     parser.add_argument("--starter", default="auto", help="specialist starter: Lambert/QSC/Fibonacci/HEALPix, mixed-shell, product, rings or grid")
@@ -1515,7 +1506,13 @@ def main(folder, argv=None):
                         if job.skip_reason is not None:
                             print(job.skip_reason, flush=True)
                         continue
-                    path = job.solve()
+                    try:
+                        path = job.solve()
+                    except MemoryError:
+                        # Other concurrent searches can consume RAM between the
+                        # preflight and allocation. Keep any checked incumbent.
+                        print("Insufficient available RAM during fit; continuing search.", file=sys.stderr)
+                        path = job.best
                     if path is None:
                         if job.skip_reason is None:
                             print("No valid candidate found.", file=sys.stderr)

@@ -16,7 +16,10 @@ import disk_search as ds
 import build_atlas as atlas
 from rule_io import load_rule,write_rule
 TAGS={'minimal_fully_symmetric':'MSYM','minimal_pointcount_for_degree_n_PI':'MPC'}
-MAX_ELEMENTS=5_000_000
+from search_memory import dense_element_budget
+
+def memory_limit():
+    return dense_element_budget(copies=6)
 
 def lambert(X):
     r=np.linalg.norm(X,axis=1)
@@ -146,7 +149,7 @@ def residual_jacobian(P,u):
     """Batched analytic residual/Jacobian in the native per-node weight convention."""
     c,a,b,f=P.unpack(u)
     k=P.k
-    if len(P.rows)*len(u)>MAX_ELEMENTS:
+    if len(P.rows)*len(u)>memory_limit():
         raise ValueError('disk Jacobian exceeds dense budget')
     if orbit_rows_fast is not None:
         return orbit_rows(P.rows,k,c,a,b,f)
@@ -158,7 +161,7 @@ def residual_jacobian(P,u):
     q=(l-m)//2
     r=A[:,1][None,:]
     w=A[:,0][None,:]
-    if len(P.rows)*len(u)>MAX_ELEMENTS:
+    if len(P.rows)*len(u)>memory_limit():
         raise ValueError('disk Jacobian exceeds dense budget')
     x=2*r*r-1
     pol=eval_jacobi(q,0,m,x)
@@ -229,9 +232,9 @@ def fit(n,o,deadline,max_nfev):
     if len(u)<len(P.rows):
         return None
     elements=len(P.rows)*len(u)
-    if elements>MAX_ELEMENTS:
+    if elements>memory_limit():
         print(f"Skipping disk layout: {len(P.rows)} equations x {len(u)} unknowns "
-              f"requires {elements:,} dense Jacobian entries (limit {MAX_ELEMENTS:,}).",flush=True)
+              f"requires {elements:,} dense Jacobian entries (limit {memory_limit():,}).",flush=True)
         return None
     lo,hi=P.bounds()
     cache=[None,None,None]
@@ -296,9 +299,9 @@ def main(argv=None):
     # Any fit needs at least as many free unknowns as equations, so
     # even the smallest admissible dense Jacobian requires M*M entries.
     equations=len(ds.rows_of(n,2))
-    if equations*equations>MAX_ELEMENTS:
+    if equations*equations>memory_limit():
         print(f"Disk degree {n}: {equations} invariant equations need at least "
-              f"{equations*equations:,} dense Jacobian entries (limit {MAX_ELEMENTS:,}); "
+              f"{equations*equations:,} dense Jacobian entries (limit {memory_limit():,}); "
               "no admissible dense D2 fit within the workspace budget.",flush=True)
         return
     args.out.mkdir(parents=True,exist_ok=True)

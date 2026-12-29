@@ -1,4 +1,5 @@
 """Fixed-weight, interior ball cubature using Cartesian orthogonal polynomials."""
+from search_memory import dense_element_budget
 import argparse
 import math
 import os
@@ -207,7 +208,7 @@ def main(argv=None):
     counts=count_ladder(args.points[0],args.tries) if len(args.points)==1 else list(dict.fromkeys(2*math.ceil(N/2) for N in args.points))
     M=math.comb(n+3,3)-1
     # Match the existing strict proof's supported system size.
-    counts=[N for N in counts if M<=3*N and M*3*N<=4_000_000]
+    counts=[N for N in counts if M<=3*N and M*3*N<=dense_element_budget(copies=5)]
     if not counts:
         print("No count within the fixed-weight system budget",flush=True);return 1
     args.out.mkdir(parents=True,exist_ok=True)

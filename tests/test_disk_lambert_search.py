@@ -52,7 +52,8 @@ class LambertRingTests(unittest.TestCase):
             with self.assertRaises(ValueError):d.start(9,counts,offset)
 
     def test_preflight_at_impossible_degree(self):
-        with tempfile.TemporaryDirectory() as out, patch.object(d,'config') as config, \
+        with tempfile.TemporaryDirectory() as out, patch('search_memory.available_ram_bytes',return_value=128*2**20), \
+             patch.object(d,'config') as config, \
              patch.object(d,'grid') as grid, redirect_stdout(StringIO()) as log:
             d.main(['--degree','151','--target','4001','--out',out,'--seconds','1'])
         config.assert_not_called();grid.assert_not_called()
@@ -61,7 +62,7 @@ class LambertRingTests(unittest.TestCase):
 
     def test_overbudget_layout_is_not_fit(self):
         o,_=d.start(9,[6,14],0)
-        with patch.object(d,'MAX_ELEMENTS',1), patch.object(d,'least_squares') as ls, redirect_stdout(StringIO()) as log:
+        with patch.object(d,'memory_limit',return_value=1), patch.object(d,'least_squares') as ls, redirect_stdout(StringIO()) as log:
             self.assertIsNone(d.fit(9,o,float('inf'),10))
         ls.assert_not_called()
         self.assertIn('dense Jacobian entries',log.getvalue())

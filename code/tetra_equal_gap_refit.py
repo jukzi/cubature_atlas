@@ -1,4 +1,5 @@
 """Fixed equal weights on tetrahedra with positive barycentric gaps."""
+from search_memory import dense_element_budget
 import argparse
 import time
 import shlex
@@ -36,7 +37,7 @@ def fit(G,basis,blocks,M,orbs,deadline,maxiter):
     x0=prob.setup(orbs)
     nq=prob.off[-1]
     N=int(prob.size.sum())
-    if nq<M-1 or (M-1)*(M-1+nq)>5_000_000:
+    if nq<M-1 or (M-1)*(M-1+nq)>dense_element_budget():
         return None
     w=np.full(prob.n,1/(6*N))
     P,_=prob.points(x0)

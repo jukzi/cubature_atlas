@@ -1,4 +1,5 @@
 """Warm full-symmetry prism extension/refit in a compact orthogonal basis."""
+from search_memory import workspace_budget_bytes
 import argparse
 import time
 import shlex
@@ -199,8 +200,8 @@ def bounded_fit(system, trial, deadline, label):
     print(f"Compact prism {label}: {n} nodes, {len(trial)} orbits, "
           f"{system.K} equations, {len(fit.v)} variables, workspace {mem/2**20:.1f} MiB",
           flush=True)
-    if mem > 256 * 2**20:
-        print("Compact prism workspace estimate exceeds 256 MiB; skipping layout.", flush=True)
+    if mem > workspace_budget_bytes():
+        print("Compact prism workspace estimate exceeds half of available RAM; skipping layout.", flush=True)
         return None
     if len(fit.v) < system.K:
         print("Too few invariant parameters for this orbit layout.", flush=True)

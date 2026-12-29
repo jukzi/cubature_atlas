@@ -82,6 +82,18 @@ The programs that produced the rules and checked them numerically, as published 
 
 The simplex symmetry projection in `cubature_generic.py` batches complete polynomial degrees and evaluates the same probe points in chunks. This reduces peak memory during basis construction without discarding nodes or moments.
 
+## Memory budgeting for searches
+
+Dense search guards use the estimated simultaneous working arrays (including
+solver temporaries) and half of the currently available physical RAM, not a
+fixed maximum number of matrix entries. On Linux the available RAM is also
+bounded by any container memory limit; on Windows it is queried directly
+from the operating system. The allowance is reevaluated for new fits.
+`search.py --max-dense-elements` remains an optional **additional lower**
+ceiling for the dense full-symmetry tetrahedron and cube routes. It cannot
+override the available-RAM check. Time limits, the numerical acceptance
+tests and the family constraints are independent of this estimate.
+
 ## Compare symmetric ladders
 
 Run `OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py triangle 16 --degree 26 --both --out results`.

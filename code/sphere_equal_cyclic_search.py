@@ -7,6 +7,7 @@ system retains both real and imaginary parts; fix one global rotation.
 No residual or quality tolerance changes: final points are independently
 checked against every spherical harmonic and the atlas numerical moments.
 """
+from search_memory import dense_element_budget
 import argparse
 import math
 import shlex
@@ -37,7 +38,7 @@ class CyclicSystem:
                 for j in range(order, l+1, order):
                     rows.extend([k+2*j-1, k+2*j])
             k += 2*l+1
-        if k*orbits > 1_000_000 or len(rows)*(2*orbits-1) > 1_000_000:
+        if k*orbits + len(rows)*(2*orbits-1) > dense_element_budget(copies=6):
             raise ValueError("cyclic sphere system exceeds dense budget")
         self.rows = rows
         self.target = np.zeros(len(rows))

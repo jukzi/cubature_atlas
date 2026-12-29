@@ -16,31 +16,12 @@ from scipy.spatial import cKDTree
 import square_c2_matrix_free_row as matrixfree
 
 
+from search_memory import available_ram_bytes, workspace_budget_bytes
+
+
 def available():
-    """Available physical memory, avoiding a large allocation on a busy machine."""
-    try:
-        with open("/proc/meminfo") as f:
-            return next(int(line.split()[1]) * 1024 for line in f if line.startswith("MemAvailable:"))
-    except (OSError, StopIteration):
-        pass
-    if sys.platform == "win32":
-        import ctypes
-
-        class MemoryStatus(ctypes.Structure):
-            _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
-                (name, ctypes.c_ulonglong) for name in (
-                    "total_phys", "avail_phys", "total_page", "avail_page",
-                    "total_virtual", "avail_virtual", "avail_extended")
-            ]
-
-        status = MemoryStatus()
-        status.length = ctypes.sizeof(status)
-        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
-            return int(status.avail_phys)
-    try:
-        return os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
-    except (AttributeError, OSError, ValueError):
-        raise RuntimeError("Cannot determine available memory for dense LQ") from None
+    amount = available_ram_bytes()
+    return sys.maxsize if amount is None else amount
 
 
 def dense(sys,p,chunk=128):
@@ -56,7 +37,7 @@ def dense(sys,p,chunk=128):
         inv=1/np.maximum(cn,floors)
     aa,bb,cc=np.split(2*np.tile(w,3)*inv,3)
     bytes_needed=len(r)*len(p)*8
-    if available()<max(2_000_000_000+bytes_needed,3_000_000_000):
+    if bytes_needed > workspace_budget_bytes():
         raise MemoryError("not enough available memory for dense Jacobian")
     A=np.empty((len(r),len(p)),dtype=np.float64,order="F")
     first=0
@@ -94,7 +75,7 @@ def solve(sys,p,out,iters,chunk):
         lwork,info=dgels_lwork(m,nvar,1,trans="N")
         if info != 0:
             raise RuntimeError("DGELS workspace query failed")
-        if available() < 1_200_000_000 + int(lwork) * 8:
+        if int(lwork)*8 > workspace_budget_bytes():
             raise MemoryError("insufficient free memory for LQ")
         start=time.time()
         packed,sol,info=dgels(A,b,trans="N",lwork=int(lwork),overwrite_a=True,overwrite_b=True)
