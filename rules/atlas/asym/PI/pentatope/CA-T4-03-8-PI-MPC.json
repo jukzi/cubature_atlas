@@ -15,7 +15,7 @@
   "seed": 41,
   "command": "python code/cubature_generic.py --dim 4 --degree 3 --domain simplex --symmetry none --points 8 --weights varpro --seed 41"
  },
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 3.2e-17,
  "nodes": [
   [
