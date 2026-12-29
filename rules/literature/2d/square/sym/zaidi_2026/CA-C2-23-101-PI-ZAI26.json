@@ -11,7 +11,7 @@
  "method": "taken from the literature, all original decimal tokens retained; format converted from CSV to Atlas JSON only",
  "author": "Abdelhamid Taieb Zaidi",
  "source": "Abdelhamid Taieb Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23 (preprint, 2026), https://www.preprints.org/manuscript/202612.0607 . Author's supplementary material v1.2.0, December 2026, https://github.com/abdelhamidzaidi/mineur-cubature-square , Zenodo doi:10.5281/zenodo.24595689. Data CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Source file data/nodes_degree23.csv (SHA256 3094f45af790f752dce84ef6b783fe0434103431935d990bdf6fb0e6c0316e5f).",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.1088202298712635443991425923192040828833465157595],
   [0.93885360499894411688363846838614194660047298026749, 0.0, 0.037974820108484966093430255376425907872125386661818],

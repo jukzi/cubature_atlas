@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-19-72-PI-ZAI26",
+ "file": "rules/literature/2d/square/sym/zaidi_2026/CA-C2-19-72-PI-ZAI26.json",
+ "domain": "square",
+ "degree": 19,
+ "points": 72,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "eeaf1fbdabdfd0eb",
+ "stored": {
+  "res_bound": 4.943554170007136e-15,
+  "res_ok": true,
+  "margin_exact": 0.007281914092612818,
+  "minw_exact": 0.007464934086533696,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.071445494969086e-17,
+  "kratio": 0.6666666666722854,
+  "mode": "sym8",
+  "equations": 30,
+  "unknowns": 30,
+  "dist": 6.457156395975271e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
