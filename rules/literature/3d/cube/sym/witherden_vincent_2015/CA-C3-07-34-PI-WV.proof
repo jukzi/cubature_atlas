@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-07-34-PI-WV",
+ "file": "rules/literature/3d/cube/sym/witherden_vincent_2015/CA-C3-07-34-PI-WV.json",
+ "domain": "cube",
+ "degree": 7,
+ "points": 34,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9703a61cda76e1b2",
+ "stored": {
+  "res_bound": 5.15827633476509e-15,
+  "res_ok": true,
+  "margin_exact": 0.01191383881132345,
+  "minw_exact": 0.15379614006595868,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.5974182574865114e-17,
+  "kratio": 0.6666666666666988,
+  "mode": "sym48",
+  "equations": 7,
+  "unknowns": 8,
+  "dist": 1.6297077863454838e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
