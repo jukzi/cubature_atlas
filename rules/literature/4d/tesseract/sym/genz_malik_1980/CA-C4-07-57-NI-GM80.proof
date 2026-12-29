@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-07-57-NI-GM80",
+ "file": "rules/literature/4d/tesseract/sym/genz_malik_1980/CA-C4-07-57-NI-GM80.json",
+ "domain": "tesseract",
+ "degree": 7,
+ "points": 57,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "bc2eaf8882b53fd0",
+ "stored": {
+  "res_bound": 8e-17,
+  "res_ok": true,
+  "margin_exact": 0.0513167019494862,
+  "minw_exact": -14.027130010669106,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 1.5190404253536781e-16,
+  "pos": false,
+  "neg": true,
+  "equations": 7,
+  "unknowns": 9,
+  "orbits": 5,
+  "dev": 1.519040425353673e-16,
+  "box": 1.0250553788732036e-31,
+  "quality_proved": "NI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}
