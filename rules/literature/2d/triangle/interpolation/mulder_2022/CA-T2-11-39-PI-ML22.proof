@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-11-39-PI-ML22",
+ "file": "rules/literature/2d/triangle/interpolation/mulder_2022/CA-T2-11-39-PI-ML22.json",
+ "domain": "triangle",
+ "degree": 11,
+ "points": 39,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f1310a5058c33c45",
+ "stored": {
+  "res_bound": 5.7315971590550646e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.000535113520281665,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.892110385989819e-17,
+  "kratio": 0.6666666666669668,
+  "mode": "sym6",
+  "equations": 25,
+  "unknowns": 27,
+  "dist": 1.7276672032496593e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}
