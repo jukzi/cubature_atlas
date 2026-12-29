@@ -1,0 +1,29 @@
+{
+ "id": "CA-P3-01-5-PI-LM25",
+ "domain": "pyramid",
+ "family": "libmesh_2025",
+ "dimension": 3,
+ "degree": 1,
+ "points": 5,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proposed",
+ "symmetry": "full",
+ "author": "libMesh contributors",
+ "source": "libMesh v1.8.4 release (2025-10-06), quadrature_trap_3D.C, PYRAMID5 nodal quadrature: https://github.com/libMesh/libmesh/blob/v1.8.4/src/quadrature/quadrature_trap_3D.C. Published software source, not a journal table.",
+ "method": "Exact published nodal weight expressions and decimal constants on the same reference element, no refit. Interpolation metadata describes largest complete full-column-rank total-degree polynomial reconstruction (unweighted L2-orthonormal Vandermonde 2-norm), not the full finite-element shape-function space. The source cautions that the inverse element map Jacobian is not well-defined at the apex; valid polynomial integration on the canonical pyramid does not imply suitability for such mapped integrands.",
+ "interpolation": {
+  "degree": 1,
+  "condition": 2.1074910296635316
+ },
+ "references": [
+  142
+ ],
+ "nodes": [
+  [-1,-1,0,0.25],
+  [-1,1,0,0.25],
+  [1,-1,0,0.25],
+  [1,1,0,0.25],
+  [0,0,1,0.3333333333333333]
+ ]
+}
