@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-02-5-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hypersphere/CA-S3-02-5-PI-TW.json",
+ "domain": "sphere3",
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cb4fa3ad55134b7f",
+ "stored": {
+  "res_bound": 1.1336163492797997e-16,
+  "res_ok": true,
+  "margin_exact": -7.620596638421424e-17,
+  "minw_exact": 3.947841760435743,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-spherical-design",
+  "dist": 1.5535780538822465e-15,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

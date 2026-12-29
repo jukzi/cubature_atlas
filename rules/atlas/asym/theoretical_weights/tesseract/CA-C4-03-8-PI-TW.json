@@ -1,0 +1,26 @@
+{
+ "id": "CA-C4-03-8-PI-TW",
+ "domain": "tesseract",
+ "family": "theoretical_weights",
+ "dimension": 4,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proven",
+ "symmetry": "g192",
+ "author": "G. Kuperberg",
+ "source": "Numerical Cubature Using Error-Correcting Codes, SIAM J. Numer. Anal. 44 (2006), 897–907, DOI 10.1137/040615572, §3.",
+ "method": "Exact copy of rules/literature/4d/tesseract/asym/kuperberg_2006/CA-C4-03-8-PI-KUP.json; nodes and weights unchanged. Even-parity sign-code thinning of the two-node Gauss product.",
+ "nodes": [
+  [-0.5773502691896257, -0.5773502691896257, -0.5773502691896257, -0.5773502691896257, 2.0],
+  [-0.5773502691896257, -0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 2.0],
+  [-0.5773502691896257, 0.5773502691896257, -0.5773502691896257, 0.5773502691896257, 2.0],
+  [-0.5773502691896257, 0.5773502691896257, 0.5773502691896257, -0.5773502691896257, 2.0],
+  [0.5773502691896257, -0.5773502691896257, -0.5773502691896257, 0.5773502691896257, 2.0],
+  [0.5773502691896257, -0.5773502691896257, 0.5773502691896257, -0.5773502691896257, 2.0],
+  [0.5773502691896257, 0.5773502691896257, -0.5773502691896257, -0.5773502691896257, 2.0],
+  [0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 2.0]
+ ],
+ "copied_from": "rules/literature/4d/tesseract/asym/kuperberg_2006/CA-C4-03-8-PI-KUP.json"
+}

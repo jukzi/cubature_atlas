@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-05-24-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/tesseract/CA-C4-05-24-PI-TW.json",
+ "domain": "tesseract",
+ "degree": 5,
+ "points": 24,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5ea3e8993c32c982",
+ "stored": {
+  "res_bound": 3.799795270314029e-17,
+  "res_ok": true,
+  "margin_exact": 0.0578272241045412,
+  "minw_exact": 0.23437437743413556,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 7.801530670328357e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 46,
+  "unknowns": 60,
+  "orbits": 12,
+  "dev": 7.801530670328278e-16,
+  "box": 1.5874358614121248e-30,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.11,
+ "ok_stored": true,
+ "ok_exist": true
+}

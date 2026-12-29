@@ -1,0 +1,21 @@
+{
+ "id": "CA-C4-02-5-PI-TW",
+ "domain": "tesseract",
+ "family": "theoretical_weights",
+ "dimension": 4,
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "status": "proven",
+ "method": "Least squares on scaled monomial moments with density-normalized weights and interior coordinates.",
+ "reproduce": {"script": "code/theoretical_4d.py", "seed": 0, "command": "python code/theoretical_4d.py tesseract 2 5 0"},
+ "nodes": [
+  [0.8162934317621966, 0.07056820859954467, 0.24985219703833675, -0.13218541352508054, 4.917566482447307],
+  [-0.17169009669359242, 0.735739382569172, -0.5472587058807528, 0.8198321768275445, 2.8433220509907513],
+  [-0.15325271653894645, -0.6852895910165753, -0.8450209186777339, -0.3877571896564602, 3.154218020875563],
+  [-0.7191187670265586, 0.5969250319610934, 0.4151317173348373, -0.8157714846259382, 2.6084945181592505],
+  [-0.471166873434919, -0.7407896778279652, 0.7712325085446535, 0.6743621938398034, 2.476398927527127]
+ ]
+}

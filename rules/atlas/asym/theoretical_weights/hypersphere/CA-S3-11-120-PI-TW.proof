@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-11-120-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hypersphere/CA-S3-11-120-PI-TW.json",
+ "domain": "sphere3",
+ "degree": 11,
+ "points": 120,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fcdeddd11ba48a2c",
+ "stored": {
+  "res_bound": 1.437579900206813e-16,
+  "res_ok": true,
+  "margin_exact": -6.940536590900887e-17,
+  "minw_exact": 0.16449340668482262,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-spherical-design",
+  "dist": 1.4981606778447225e-15,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.13,
+ "ok_stored": true,
+ "ok_exist": true
+}
