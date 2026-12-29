@@ -1165,6 +1165,9 @@ def check(dom, n, Xq, Wq):
                 ex = partial
         except (ArithmeticError, ValueError):
             pass
+    if not ex.get("proved") and dom == "pentatope" and n == 3 and len(Wq)==8:
+        from verify_pentatope_cubic import prove_cubic8
+        ex = prove_cubic8(Xq,Wq) or ex
     if not ex.get("proved"):
         return dict(res_bound=INF, res_ok=False, **base), ex
     ex.pop("dist_exact")
