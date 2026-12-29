@@ -1,0 +1,74 @@
+{
+ "id": "CA-C1-13-13-PI-FJ2",
+ "family": "fejer_second_1933",
+ "domain": "interval",
+ "dimension": 1,
+ "degree": 13,
+ "points": 13,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "author": "L. Fejér",
+ "source": "Fejér (1933); weight formula Waldvogel (2006), Eq. (2.3): https://people.math.ethz.ch/~waldvoge/Papers/fejer.pdf",
+ "reference": 138,
+ "method": "Analytic Fejér 2 rule from published Chebyshev grid and exact trigonometric weight formula (220-bit ball arithmetic, rounded to binary64); no fitting.",
+ "status": "proposed",
+ "interpolation": {
+  "degree": 12,
+  "condition": 2.5413553161402587
+ },
+ "nodes": [
+  [
+   -0.9749279121818236,
+   0.0589557975514985
+  ],
+  [
+   -0.9009688679024191,
+   0.0875639814196419
+  ],
+  [
+   -0.7818314824680298,
+   0.14992148875201458
+  ],
+  [
+   -0.6234898018587335,
+   0.1653493787446565
+  ],
+  [
+   -0.4338837391175581,
+   0.21230787773879384
+  ],
+  [
+   -0.2225209339563144,
+   0.20862510137416315
+  ],
+  [
+   0.0,
+   0.23455274883846314
+  ],
+  [
+   0.2225209339563144,
+   0.20862510137416315
+  ],
+  [
+   0.4338837391175581,
+   0.21230787773879384
+  ],
+  [
+   0.6234898018587335,
+   0.1653493787446565
+  ],
+  [
+   0.7818314824680298,
+   0.14992148875201458
+  ],
+  [
+   0.9009688679024191,
+   0.0875639814196419
+  ],
+  [
+   0.9749279121818236,
+   0.0589557975514985
+  ]
+ ]
+}
