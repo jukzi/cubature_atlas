@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-29-159-PI-XG",
+ "file": "rules/literature/2d/triangle/sym/xiao_gimbutas_2010/CA-T2-29-159-PI-XG.json",
+ "domain": "triangle",
+ "degree": 29,
+ "points": 159,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e8848d3cce597c0e",
+ "stored": {
+  "res_bound": 1.3209384216118322e-14,
+  "res_ok": true,
+  "margin_exact": 0.00012344681228738954,
+  "minw_exact": 0.00013474611592935058,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.04504678529279e-17,
+  "kratio": 0.6666666666869587,
+  "mode": "sym6",
+  "equations": 117,
+  "unknowns": 117,
+  "dist": 3.024952948225642e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.44,
+ "ok_stored": true,
+ "ok_exist": true
+}
