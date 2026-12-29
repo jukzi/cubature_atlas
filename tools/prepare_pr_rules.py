@@ -119,6 +119,9 @@ def has_matching_proof(rule_path):
 
 # Only exact, explicitly attributed copies of already-proven base rules may
 # bypass L2 minimisation. Never trust a source file or sidecar from the PR.
+# A missing source from these retired families is only historic provenance;
+# it cannot confer exact-copy exemptions on a new or numerically changed rule.
+RETIRED_SOURCE_FAMILIES = ("polyquad_wv", "fully_symmetric")
 COPY_PROVENANCE_FIELDS = (
     "origin", "author", "source", "reference", "references", "license",
     "title", "citation", "doi", "copyright", "url",
@@ -159,6 +162,20 @@ def base_file(base, path):
                 break
     result.check_returncode()
     return result.stdout
+
+
+def base_rule_absent(base, path):
+    """Distinguish a missing rule from an unreadable blob or invalid revision."""
+    if base is None:
+        raise ValueError("an explicit copy requires a trusted comparison revision")
+    commit = subprocess.run(
+        ["git", "rev-parse", "--verify", "--end-of-options", base + "^{commit}"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    candidates = equivalent_rule_paths(path)
+    found = subprocess.run(["git", "ls-tree", "-r", "--name-only", commit, "--", *candidates],
+                           cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    return not any(f in candidates for f in found)
 
 
 def exact_rule_core(raw):
@@ -219,7 +236,17 @@ def validate_copied_rule(rule_path, base):
 
     try:
         source_raw = base_file(base, source_path)
-        source = json.loads(source_raw)
+    except subprocess.CalledProcessError:
+        if unchanged_proven_copy(rule_path, raw, target_path, base):
+            return True
+        if (path_identity(source_path)[0] in RETIRED_SOURCE_FAMILIES
+                and base_rule_absent(base, source_path)):
+            # An absent retired source provides no evidence of exact copying.
+            # Prepare and prove the target as an ordinary rule instead.
+            return False
+        raise
+    source = json.loads(source_raw)
+    try:
         proof = json.loads(base_file(base, source_path[:-5] + ".proof"))
     except subprocess.CalledProcessError:
         if unchanged_proven_copy(rule_path, raw, target_path, base):
@@ -361,8 +388,7 @@ def minimize_rule_if_applicable(rule_path, time_limit=None, base=None):
     rel = os.path.relpath(rule_path, ROOT)
     role = family_role(rule_path)
     data = unpack_rule(json.loads(Path(rule_path).read_text(encoding="utf8")))
-    if "copied_from" in data:
-        validate_copied_rule(rule_path, base)
+    if "copied_from" in data and validate_copied_rule(rule_path, base):
         print("%s: skipping minimisation of validated exact copy" % rel, flush=True)
         return False
     domain = data.get("domain")
@@ -534,7 +560,7 @@ def main():
                 print("%s: minimisation budget of %.0f s used up; keeping the original rule"
                       % (os.path.relpath(path, ROOT), args.minimize_budget), flush=True)
                 continue
-            minimize_rule_if_applicable(path, time_limit=args.minimize_time_limit)
+            minimize_rule_if_applicable(path, time_limit=args.minimize_time_limit, base=args.base)
     else:
         print("Step 2/4: No editable rules need minimisation.", flush=True)
 

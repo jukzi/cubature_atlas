@@ -117,6 +117,63 @@ class ExactCopyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     ppr.validate_copied_rule(str(self.target_file), "HEAD")
 
+    def test_copy_of_retired_family_with_missing_source_is_an_ordinary_rule(self):
+        for family in ppr.RETIRED_SOURCE_FAMILIES:
+            with self.subTest(family=family):
+                self.change_target("copied_from", "rules/%s/square/CA-C2-01-2-PI-OLD.json" % family)
+                self.assertFalse(ppr.validate_copied_rule(str(self.target_file), "HEAD"))
+                with patch.object(ppr, "should_minimize", return_value=False) as should:
+                    self.assertFalse(ppr.minimize_rule_if_applicable(str(self.target_file), base="HEAD"))
+                should.assert_called_once()
+
+    def test_missing_source_of_current_family_is_still_an_error(self):
+        self.change_target("copied_from", "rules/published/square/CA-C2-09-9-PI-LIT.json")
+        with self.assertRaises(subprocess.CalledProcessError):
+            ppr.validate_copied_rule(str(self.target_file), "HEAD")
+
+    def test_retired_source_present_but_unproved_or_invalid_base_is_not_absent(self):
+        retired = "rules/polyquad_wv/square/CA-C2-01-2-PI-OLD.json"
+        path = self.root / retired
+        path.parent.mkdir(parents=True)
+        path.write_text(self.source_raw, encoding="utf8")
+        self.git("add", retired)
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "source without proof")
+        self.change_target("copied_from", retired)
+        with self.assertRaises(subprocess.CalledProcessError):
+            ppr.validate_copied_rule(str(self.target_file), "HEAD")
+        self.change_target("copied_from", "rules/fully_symmetric/square/CA-C2-01-2-PI-OLD.json")
+        with self.assertRaises(subprocess.CalledProcessError):
+            ppr.validate_copied_rule(str(self.target_file), "missing-revision")
+
+    def test_prepare_retired_copy_as_ordinary_with_strict_proof(self):
+        path = str(self.target_file)
+        self.change_target("copied_from", "rules/fully_symmetric/square/CA-C2-01-2-PI-OLD.json")
+        with patch.object(ppr, "changed_rule_files", return_value=[path]), \
+             patch.object(ppr, "is_proven_and_ready", return_value=False), \
+             patch.object(ppr, "minimize_rule_if_applicable", return_value=False) as minimize, \
+             patch.object(ppr, "finalize_rule_metadata"), \
+             patch.object(ppr, "run_step", return_value=0) as run, \
+             patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD"]):
+            self.assertEqual(ppr.main(), 0)
+        minimize.assert_called_once_with(path, time_limit=None, base="HEAD")
+        strict = [call.args[0] for call in run.call_args_list if "--strict" in call.args[0]]
+        self.assertEqual(len(strict), 1)
+        self.assertIn(path, strict[0])
+        self.assertIn("--update", strict[0])
+        self.assertIn("copied_from", json.loads(self.target_file.read_text(encoding="utf8")))
+
+    def test_existing_retired_copy_can_still_use_metadata_only_path(self):
+        retired = "rules/polyquad_wv/square/CA-C2-01-2-PI-OLD.json"
+        self.change_target("copied_from", retired)
+        admitted = self.target_file.read_text(encoding="utf8").replace('"status": "proposed"', '"status": "proven"')
+        self.target_file.write_text(admitted, encoding="utf8")
+        sidecar = self.target_file.with_suffix(".proof")
+        sidecar.write_text(json.dumps(self.proof), encoding="utf8")
+        self.git("add", str(self.target_file), str(sidecar))
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "admitted retired copy")
+        self.target_file.write_text(admitted.replace('"status": "proven"', '"interpolation": {"degree": 1, "condition": 2.0},\n "status": "proven"'), encoding="utf8")
+        self.assertTrue(ppr.validate_copied_rule(str(self.target_file), "HEAD"))
+
     def test_base_source_and_proof_not_worktree(self):
         # The PR cannot supply a different source (or repair a bad base proof).
         self.source_file.write_text("{}", encoding="utf8")
