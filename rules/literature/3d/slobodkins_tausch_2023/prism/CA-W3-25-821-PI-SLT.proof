@@ -1,0 +1,32 @@
+{
+ "id": "CA-W3-25-821-PI-SLT",
+ "file": "rules/literature/3d/slobodkins_tausch_2023/prism/CA-W3-25-821-PI-SLT.json",
+ "domain": "prism",
+ "degree": 25,
+ "points": 821,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ef23a0aeeaf11a73",
+ "stored": {
+  "res_bound": 1.0418697207697073e-14,
+  "res_ok": true,
+  "margin_exact": 3.5418484559e-05,
+  "minw_exact": 3.541848455894799e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-orthogonal",
+  "dist": 1.747450886704409e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "equations": 3276,
+  "unknowns": 3284,
+  "seconds": 213.2,
+  "quality_proved": "PI"
+ },
+ "seconds": 240.79,
+ "ok_stored": true,
+ "ok_exist": true
+}
