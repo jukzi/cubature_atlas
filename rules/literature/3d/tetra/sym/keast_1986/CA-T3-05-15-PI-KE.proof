@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-05-15-PI-KE",
+ "file": "rules/literature/3d/tetra/sym/keast_1986/CA-T3-05-15-PI-KE.json",
+ "domain": "tetra",
+ "degree": 5,
+ "points": 15,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a6f54ec03918fe02",
+ "stored": {
+  "res_bound": 5.033911762146863e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.006026785714285716,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7755575615628944e-17,
+  "kratio": 0.666666666666668,
+  "mode": "sym24",
+  "equations": 10,
+  "unknowns": 10,
+  "dist": 2.22044715947334e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
