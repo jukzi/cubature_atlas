@@ -109,7 +109,58 @@ class Verify4dTests(unittest.TestCase):
         nodes, weights = tesseract_rule(A3)
         nodes[0] = tuple(v * Fraction(99, 100) for v in nodes[0])
         stored, exist = verify_4d.check("tesseract", 3, nodes, weights)
-        self.assertFalse(exist["proved"])
+        self.assertFalse(stored["res_ok"] and exist["proved"])
+
+    def test_singleton_degree_one(self):
+        X=[(Fraction(1,8),)*4,(Fraction(-1,4),)*4]
+        stored, exist=verify_4d.check("tesseract",1,X,[Fraction(32,3),Fraction(16,3)])
+        self.assertTrue(stored["res_ok"] and exist["proved"], exist)
+        self.assertEqual(exist["mode"],"singleton-krawczyk")
+        self.assertIsNone(verify_4d.singleton_orbits("pentatope",[(Fraction(0),)*4],[Fraction(1,24)]))
+
+
+    def test_exact_fmpq_and_arb_row_bound(self):
+        try: import flint
+        except ImportError: self.skipTest("python-flint not installed")
+        from unittest.mock import patch
+        X=[(Fraction(1,7),Fraction(1,5),Fraction(-1,6),Fraction(1,9))]
+        X+= [tuple(-a for a in X[0])]
+        orb=verify_4d.central_orbits(X,[Fraction(8)]*2)
+        basis=verify_4d.CentralBasis(3)
+        got=verify_4d.residual_jacobian(basis,orb,True)
+        with patch.object(verify_4d,"_central_exact_fmpq",return_value=None):
+            exact=verify_4d.residual_jacobian(basis,orb,True)
+        self.assertEqual(got,exact)
+        A=[[Fraction(1,3),Fraction(-2,7)],[Fraction(5,9),Fraction(2,3)]]
+        B=[[Fraction(2,5),Fraction(1,7)],[Fraction(-1,9),Fraction(5,3)]]
+        target=[sum(abs(Fraction(i==j)-sum(A[i][k]*B[k][j] for k in range(2))) for j in range(2)) for i in range(2)]
+        bounds=verify_4d._arb_residual_rows(A,B,2)
+        self.assertTrue(all(b>=t for b,t in zip(bounds,target)))
+
+
+class StreamedIntegerTests(unittest.TestCase):
+    def test_exact_streamed_integer_row_bounds(self):
+        import numpy as np
+        try: import flint
+        except ImportError: self.skipTest('python-flint not installed')
+        basis=verify_4d.CentralBasis(2)
+        X=[tuple(map(Fraction,p)) for p in ((Fraction(1,3),0,Fraction(1,4),0),(-Fraction(1,3),0,-Fraction(1,4),0),(0,Fraction(1,5),0,Fraction(1,7)),(0,-Fraction(1,5),0,-Fraction(1,7)),(0,0,0,0))]
+        W=[Fraction(3),Fraction(3),Fraction(3),Fraction(3),Fraction(4)]
+        orb=verify_4d.central_orbits(X,W)
+        u=[(kind,k,j) for k,(o,v,w,g) in enumerate(orb) for kind,j in [('w',0)]+[('p',i) for i in range(o.nparam)]]
+        _,J=verify_4d.residual_jacobian(basis,orb,True)
+        M=len(basis.exps); free=list(range(M))
+        # The test uses an arbitrary exact inverse candidate, not an actual inverse.
+        Y=[[Fraction((i+1)*(j-2),11) for j in range(M)] for i in range(M)]
+        a=verify_4d.central_integer_rows(Y,basis,orb,u,free,block_size=3,column_block=4,precision=12,left_precision=8)
+        b=verify_4d.central_integer_rows(Y,basis,orb,u,free,block_size=3,column_block=4,precision=12,left_precision=8,cache_entries=0)
+        self.assertEqual(a,b)
+        for i in range(M):
+            target=sum(abs(Fraction(i==j)-sum(Y[i][k]*J[k][free[j]] for k in range(M))) for j in range(M))
+            self.assertGreaterEqual(a[i],target)
+        F=verify_4d.central_jf(basis,orb)
+        np.testing.assert_allclose(F,np.array(J,dtype=float),rtol=1e-14,atol=1e-14)
+        self.assertEqual(verify_4d._dyadic_scaled_floor(flint.arb(-.625),2),-3)
 
 
 if __name__ == "__main__":

@@ -376,8 +376,40 @@ NEWTON_STEPS = 3
 PRECISION = Fraction(1, 2 ** 140)
 
 
+def _central_exact_fmpq(basis, orbits, want_jac):
+    """Exact rational monomial moments for an inversion-invariant basis."""
+    try:
+        import flint
+    except ImportError:
+        return None
+    Q=flint.fmpq
+    def q(v):return Q(v.numerator,v.denominator)
+    def f(v):return Fraction(int(v.numerator),int(v.denominator))
+    M=len(basis.exps)
+    out=[-q(v) for v in basis.integrals]
+    cols=[]
+    for orb,vals,w0,g in orbits:
+        mult=len(orb.points); w=q(w0)*mult
+        x=[q(v) for v in vals] if vals else [Q(0)]*4
+        powers=[[Q(1)] for _ in range(4)]
+        for i in range(4):
+            for k in range(basis.n):powers[i].append(powers[i][-1]*x[i])
+        W=[]; P=[[] for _ in vals]
+        for m,a in enumerate(basis.exps):
+            v=math.prod(powers[i][a[i]] for i in range(4)); out[m]+=w*v
+            if want_jac:
+                W.append(f(mult*v))
+                for j in range(len(vals)):
+                    P[j].append(f(w*a[j]*math.prod(powers[i][a[i]-(i==j)] for i in range(4))) if a[j] else Fraction(0))
+        if want_jac:cols.extend([W]+P)
+    return [f(v) for v in out],[list(r) for r in zip(*cols)] if want_jac else None
+
+
 def residual_jacobian(basis, orbits, want_jac):
     """Residual f(c) of the equations at the centre and, if wanted, the Jacobian (rows: equations, columns: all unknowns)."""
+    if isinstance(basis,(CentralBasis,GeneralBoxBasis)):
+        fast=_central_exact_fmpq(basis,orbits,want_jac)
+        if fast is not None:return fast
     M = len(basis.exps)
     S, T = [], []
     for k, (orb, vals, w0, g) in enumerate(orbits):
@@ -484,6 +516,158 @@ def _upper(x):
     return best
 
 
+def _aq(v):
+    import flint
+    if isinstance(v,(float,np.floating)):
+        num,den=float(v).as_integer_ratio()
+    else:num,den=v.numerator,v.denominator
+    return flint.arb(flint.fmpq(num,den))
+
+
+def _amat(rows):
+    import flint
+    return flint.arb_mat(len(rows),len(rows[0]),[_aq(x) for r in rows for x in r])
+
+
+def _aup(v):
+    m,e=abs(v).upper().man_exp()
+    return Fraction(int(m))*Fraction(2)**int(e)
+
+
+
+def central_jf(basis,orbits):
+    """Float Jacobian ONLY to select the subsequently certified preconditioner."""
+    E=np.array(basis.exps,dtype=int)
+    cols=[]
+    for orb,vals,w0,g in orbits:
+        x=np.array(vals if vals else [0]*4,dtype=float)
+        cols.append(len(orb.points)*np.prod(x[None,:]**E,axis=1))
+        for j in range(len(vals)):
+            powers=E.copy();powers[:,j]=np.maximum(powers[:,j]-1,0)
+            cols.append(float(w0)*len(orb.points)*E[:,j]*np.prod(x[None,:]**powers,axis=1))
+    return np.column_stack(cols)
+
+
+def central_arb_columns(basis,orbits,unknowns,free):
+    """Every entry rigorously encloses exact rational Jacobian at the centre."""
+    import flint
+    cols=[]; cache={}
+    for i in free:
+        kind,k,j=unknowns[i]
+        if k not in cache:
+            orb,vals,w0,g=orbits[k]
+            x=[_aq(v) for v in vals] if vals else [flint.arb(0)]*4
+            p=[]
+            for v in x:
+                pw=[flint.arb(1)]
+                for _ in range(basis.n):pw.append(pw[-1]*v)
+                p.append(pw)
+            m=len(orb.points);cache[k]=(p,m,_aq(w0)*m)
+        pw,m,w=cache[k];out=[]
+        for a in basis.exps:
+            if kind=="w":out.append(m*pw[0][a[0]]*pw[1][a[1]]*pw[2][a[2]]*pw[3][a[3]])
+            elif a[j]:
+                e=list(a);e[j]-=1
+                out.append(w*a[j]*pw[0][e[0]]*pw[1][e[1]]*pw[2][e[2]]*pw[3][e[3]])
+            else:out.append(flint.arb(0))
+        cols.append(out)
+    return flint.arb_mat(len(basis.exps),len(cols),[x for row in zip(*cols) for x in row])
+
+
+def _dyadic_scaled_floor(v, precision):
+    m,e=v.man_exp();m,e=int(m),int(e)+precision
+    return m<<e if e>=0 else m>>(-e)
+
+
+def central_integer_rows(Yq,basis,orbits,unknowns,free,block_size=768,column_block=768,precision=96,left_precision=48,cache_entries=8_000_000):
+    """Exact dyadic product: Y=(A+E)/Sy, J=(B+F)/Sj, |E|<1, |F|<=r.
+    Integer part computed exactly; row error bound width*r*(sum|A_i|+M)+sum|B|.
+    """
+    import flint
+    M=len(free);den=1<<(precision+left_precision);totals=[0]*M
+    def leftblock(start):
+        data=[];sums=[]
+        for row in Yq[start:start+block_size]:
+            a=[]
+            for v in row:
+                if isinstance(v,(float,np.floating)):num,d=float(v).as_integer_ratio()
+                else:num,d=v.numerator,v.denominator
+                a.append((num<<left_precision)//d)
+            sums.append(sum(map(abs,a)));data.extend(a)
+        return flint.fmpz_mat(len(sums),M,data),sums
+    left=[leftblock(i) for i in range(0,M,block_size)] if M*M<=cache_entries else None
+    with flint.ctx.workprec(180):
+        for col in range(0,M,column_block):
+            end=min(M,col+column_block);width=end-col
+            J=central_arb_columns(basis,orbits,unknowns,free[col:end]);vals=[];r=1
+            for i in range(M):
+                for j in range(width):
+                    v=J[i,j];vals.append(_dyadic_scaled_floor(v.mid(),precision));r=max(r,_dyadic_scaled_floor(v.rad(),precision)+2)
+            bsum=sum(map(abs,vals));B=flint.fmpz_mat(M,width,vals);del J,vals
+            for k,start in enumerate(range(0,M,block_size)):
+                A,asums=left[k] if left is not None else leftblock(start);P=A*B
+                for i,asum in enumerate(asums,start):
+                    total=sum(abs((den if i==j else 0)-int(P[i-start,j-col])) for j in range(col,end))
+                    totals[i]+=total+width*r*(asum+M)+bsum
+                del P,A
+            del B
+    return [Fraction(v,den) for v in totals]
+
+
+def central_stream_rows(Yq,basis,orbits,unknowns,free,block_size=384,column_block=384):
+    """Fallback Arb product with the same conservative interval row sum."""
+    import flint
+    M=len(free)
+    with flint.ctx.workprec(180):
+        total=[flint.arb(0) for _ in range(M)]
+        def make_left(i):return _amat(Yq[i:i+block_size])
+        left=[make_left(i) for i in range(0,M,block_size)] if M*M<=8_000_000 else None
+        for col in range(0,M,column_block):
+            stop=min(M,col+column_block);J=central_arb_columns(basis,orbits,unknowns,free[col:stop])
+            for k,start in enumerate(range(0,M,block_size)):
+                A=left[k] if left is not None else make_left(start);P=A*J
+                for i in range(start,min(M,start+block_size)):
+                    total[i]+=sum(abs((1 if i==j else 0)-P[i-start,j-col]) for j in range(col,stop))
+                del P,A
+            del J
+        return [_aup(v) for v in total]
+
+
+def central_integer_rows_adaptive(Yq,basis,orbits,unknowns,free):
+    out=central_integer_rows(Yq,basis,orbits,unknowns,free)
+    if max(out)>=Fraction(1,4):out=central_stream_rows(Yq,basis,orbits,unknowns,free)
+    return out
+
+
+def _arb_residual_rows(Yq,Js,M):
+    import flint
+    with flint.ctx.workprec(180):
+        Y=_amat(Yq)
+        total=[flint.arb(0) for _ in range(M)]
+        for start in range(0,M,128):
+            stop=min(M,start+128)
+            P=Y*_amat([r[start:stop] for r in Js])
+            for i in range(M):
+                total[i]+=sum(abs((1 if i==j else 0)-P[i,j-start]) for j in range(start,stop))
+        return [_aup(v) for v in total]
+
+
+def _arb_apply(Yq,f,M):
+    import flint
+    with flint.ctx.workprec(180):
+        P=_amat(Yq)*_amat([[x] for x in f]); mid=[]; upper=[]
+        for i in range(M):
+            v=P[i,0]; m,e=v.mid().man_exp()
+            mid.append(Fraction(round(Fraction(int(m))*Fraction(2)**(int(e)+200)),1<<200));upper.append(_aup(v))
+        return mid,upper
+
+
+def _arb_l_rows(Ysum,Lrows):
+    import flint
+    with flint.ctx.workprec(180):
+        P=_amat(Ysum)*_amat([[x] for x in Lrows]); return [_aup(P[i,0]) for i in range(len(Lrows))]
+
+
 def residual_product(Yq, Js, M):
     """upper bounds (Fractions) of |I - Y J| entrywise, by interval arithmetic"""
     import mpmath
@@ -493,6 +677,12 @@ def residual_product(Yq, Js, M):
 
 def apply_vector(Yq, f, M):
     """Fractions Y f (rounded to 2^-200; only used for Newton steps) and the upper bounds |Y f| (interval arithmetic)"""
+    try:
+        import flint
+    except ImportError:
+        pass
+    else:
+        return _arb_apply(Yq,f,M)
     import mpmath
     P = _ivmat(Yq) * _ivmat([[x] for x in f])
     mid = [Fraction(int(mpmath.nint(P[i, 0].mid * mpmath.mpf(2) ** 200)), 1 << 200) for i in range(M)]
@@ -616,6 +806,30 @@ def central_orbits(Xq, Wq):
     return result
 
 
+class GeneralBoxBasis(Tesseract):
+    invariant = True
+    def __init__(self,n):
+        self.n=n
+        self.exps=[a for a in itertools.product(range(n+1),repeat=4) if sum(a)<=n]
+        self.integrals=[math.prod(Fraction(0) if e%2 else Fraction(2,e+1) for e in a) for a in self.exps]
+
+class GeneralSimplexBasis(GeneralBoxBasis):
+    def __init__(self,n):
+        super().__init__(n)
+        self.integrals=[Fraction(math.prod(math.factorial(k) for k in a),math.factorial(sum(a)+4)) for a in self.exps]
+
+
+def singleton_orbits(dom,Xq,Wq):
+    if len(set(map(tuple,Xq)))!=len(Xq) or any(w<=0 for w in Wq):return None
+    if dom=="pentatope":
+        if any(min(min(p),1-sum(p))<=0 for p in Xq):return None
+    elif any(max(map(abs,p))>=1 for p in Xq):return None
+    orb=Orbit(dom,None,None,4)
+    orb.fixed_match=True
+    orb.points.append(((Fraction(0),)*4,tuple(tuple(Fraction(i==j) for j in range(4)) for i in range(4))))
+    return [(orb,list(p),w,[i]) for i,(p,w) in enumerate(zip(Xq,Wq))]
+
+
 def prove(dom, n, X, W, Xq, Wq):
     basis = Tesseract(n) if dom == "tesseract" else Pentatope(n)
     M = len(basis.exps)
@@ -631,7 +845,12 @@ def prove(dom, n, X, W, Xq, Wq):
             basis = CentralBasis(n)
             M = len(basis.exps)
     if orbits is None:
-        return dict(proved=False, mode="orbit-krawczyk", reason=why)
+        orbits=singleton_orbits(dom,Xq,Wq)
+        if orbits is not None:
+            basis=GeneralBoxBasis(n) if dom=="tesseract" else GeneralSimplexBasis(n)
+            M=len(basis.exps)
+        else:
+            return dict(proved=False, mode="orbit-krawczyk", reason=why)
     # unknown vector u = (w_k, p_k...) of all orbits
     unknowns = []
     for k, (orb, vals, w0, g) in enumerate(orbits):
@@ -643,24 +862,32 @@ def prove(dom, n, X, W, Xq, Wq):
     for k, (orb, vals, w0, g) in enumerate(orbits):
         centre.append(w0)
         centre.extend(vals)
-    f, Jc = residual_jacobian(basis, orbits, True)
-    Jf0 = np.array([[float(v) for v in row] for row in Jc])
+    try:
+        import flint
+        fast=True
+    except ImportError:
+        fast=False
+    streamed=fast and isinstance(basis,CentralBasis)
+    if streamed:
+        f,_=residual_jacobian(basis,orbits,False);Jc=None;Jf0=central_jf(basis,orbits)
+    else:
+        f,Jc=residual_jacobian(basis,orbits,True);Jf0=np.array([[float(v) for v in row] for row in Jc])
     if q < M:
         return dict(proved=False, mode="orbit-krawczyk", reason="more equations (%d) than unknowns (%d)" % (M, q), equations=M, unknowns=q)
     free, Y = approximate_inverse(Jf0, M, q)
     if free is None:
         return dict(proved=False, mode="orbit-krawczyk", reason=Y, equations=M, unknowns=q)
-    Yq = [[Fraction(float(v)) for v in row] for row in Y]
-    orbits0 = orbits
-    Js = [[Jc[m][i] for i in free] for m in range(M)]
-    # A0 = |I - Y J(c0)| at the float centre c0 (exact fractions)
-    A0 = residual_product(Yq, Js, M)
-    a0 = max(sum(row) for row in A0)
-    if a0 >= Fraction(1, 4):
-        # the float inverse is too inaccurate for a badly conditioned Jacobian: invert in high precision instead
-        Yq = precise_inverse(Js, M)
-        A0 = residual_product(Yq, Js, M)
-        a0 = max(sum(row) for row in A0)
+    Yq = Y if streamed else [[Fraction(float(v)) for v in row] for row in Y]
+    orbits0=orbits
+    Js=None if streamed else [[Jc[m][i] for i in free] for m in range(M)]
+    A0sum=central_integer_rows_adaptive(Yq,basis,orbits,unknowns,free) if streamed else _arb_residual_rows(Yq,Js,M) if fast else [sum(row) for row in residual_product(Yq,Js,M)]
+    a0=max(A0sum)
+    if a0>=Fraction(1,4):
+        if streamed:
+            f,Jc=residual_jacobian(basis,orbits,True);Js=[[Jc[m][i] for i in free] for m in range(M)]
+        Yq=precise_inverse(Js,M)
+        A0sum=_arb_residual_rows(Yq,Js,M) if fast else [sum(row) for row in residual_product(Yq,Js,M)]
+        a0=max(A0sum)
     if a0 >= Fraction(1, 4):
         return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e is not small" % float(a0), equations=M, unknowns=q)
     # Newton steps of the centre with the exact residual: the box of the Krawczyk test then needs a tiny radius only
@@ -671,17 +898,19 @@ def prove(dom, n, X, W, Xq, Wq):
         orbits = rebuild_orbits(orbits, move_centre(orbits, free, delta))
         f, _ = residual_jacobian(basis, orbits, False)
     # the Jacobian is taken again at the final centre c (exact); then the box is centred at c and no distance from c0 enters
-    f, Jc = residual_jacobian(basis, orbits, True)
-    Js = [[Jc[m][i] for i in free] for m in range(M)]
-    A0 = residual_product(Yq, Js, M)
-    a0 = max(sum(row) for row in A0)
+    if streamed:
+        A0sum=central_integer_rows_adaptive(Yq,basis,orbits,unknowns,free);Jc=Js=None
+    else:
+        f,Jc=residual_jacobian(basis,orbits,True);Js=[[Jc[m][i] for i in free] for m in range(M)]
+        A0sum=_arb_residual_rows(Yq,Js,M) if fast else [sum(row) for row in residual_product(Yq,Js,M)]
+    a0=max(A0sum)
     if a0 >= Fraction(1, 4):
         return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e at the refined centre is not small" % float(a0), equations=M, unknowns=q)
     orbits0 = orbits
     rho0 = Fraction(0)
     _, z = apply_vector(Yq, f, M)
     zmax = max(z)
-    Ysum = [[abs(Yq[i][m]) for m in range(M)] for i in range(M)]
+    Ysum = np.abs(Yq) if isinstance(Yq,np.ndarray) else [[abs(Yq[i][m]) for m in range(M)] for i in range(M)]
     kap = Fraction(5)                      # displacement of a coordinate <= kap rho
     rho = 2 * zmax / (1 - 2 * a0) + Fraction(1, 10 ** 60)
     for _ in range(40):
@@ -691,7 +920,7 @@ def prove(dom, n, X, W, Xq, Wq):
         else:
             sup = 1 + 10 * kap * radius + max(Fraction(0), max(sum(abs(c) for c in point_coords(orb, 0, vals)) for (orb, vals, w0, g) in orbits0) - 1)
         g1, h = basis.bounds(sup)
-        L = [[Fraction(0)] * M for _ in range(M)]
+        Lrows = [Fraction(0)] * M
         for r, i in enumerate(free):
             kind, k, j = unknowns[i]
             orb, vals, w0, g = orbits0[k]
@@ -699,13 +928,13 @@ def prove(dom, n, X, W, Xq, Wq):
             dmax = Fraction(1) if kind == "w" else max(abs(orb.points[t][1][c][j]) for t in range(len(orb.points)) for c in range(basis.ncoord))
             for m in range(M):
                 if kind == "w":
-                    L[m][r] = Nk * g1[m] * kap * radius
+                    Lrows[m] += Nk * g1[m] * kap * radius
                 else:
-                    L[m][r] = radius * Nk * g1[m] * dmax + (w0 + radius) * Nk * h[m] * dmax * kap * radius
-        YL = ysum_l(Ysum, L, M)
-        need = [z[i] + sum(A0[i][jj] + YL[i][jj] for jj in range(M)) * rho for i in range(M)]
+                    Lrows[m] += radius * Nk * g1[m] * dmax + (w0 + radius) * Nk * h[m] * dmax * kap * radius
+        YL = _arb_l_rows(Ysum,Lrows) if fast else [_upper(v) for v in (_ivmat(Ysum)*_ivmat([[x] for x in Lrows]))]
+        need = [z[i] + (A0sum[i] + YL[i]) * rho for i in range(M)]
         if os.environ.get('V4D_DEBUG'):
-            print('rho %.2e need %.2e a0 %.2e zmax %.2e YLmax %.2e' % (float(rho), float(max(need)), float(a0), float(zmax), float(max(sum(r) for r in YL))), flush=True)
+            print('rho %.2e need %.2e a0 %.2e zmax %.2e YLmax %.2e' % (float(rho), float(max(need)), float(a0), float(zmax), float(max(YL))), flush=True)
         if max(need) <= rho:
             break
         rho = rho * 2
@@ -733,8 +962,13 @@ def prove(dom, n, X, W, Xq, Wq):
                 i = min(g, key=lambda s: max(abs(float(Xq[s][c]) - float(x[c])) for c in range(4)))
             dev = max(dev, *(abs(Xq[i][c] - x[c]) for c in range(4)), abs(Wq[i] - w0))
     dist = kap * rho + dev
+    singleton=isinstance(basis,GeneralBoxBasis)
+    if singleton:
+        margin=min(1-abs(v) for p in Xq for v in p) if dom=="tesseract" else min(min(min(p),1-sum(p)) for p in Xq)
+        if dist*(4 if dom=="pentatope" else 1)>=margin or not pos:
+            return dict(proved=False,mode="singleton-krawczyk",reason="certified interior/positive margin not established")
     wsum_stored = sum(abs(w) for w in Wq)
-    return dict(proved=True, mode="orbit-krawczyk", dist=up(dist), pos=pos, neg=neg, equations=M, unknowns=q, orbits=len(orbits),
+    return dict(proved=True, mode="singleton-krawczyk" if singleton else "orbit-krawczyk", dist=up(dist), pos=pos, neg=neg, equations=M, unknowns=q, orbits=len(orbits),
                 dev=up(dev), box=up(rho), wsum=wsum_stored, dist_exact=dist)
 
 
