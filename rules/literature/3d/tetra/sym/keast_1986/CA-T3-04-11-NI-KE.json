@@ -1,83 +1,28 @@
 {
-  "id": "CA-T3-04-11-NI-KE",
-  "family": "keast_1986",
-  "domain": "tetra",
-  "dimension": 3,
-  "degree": 4,
-  "points": 11,
-  "quality": "NI",
-  "origin": "literature",
-  "method": "Published barycentric generators expanded by vertex permutations; no numerical fitting. Weights expressed for the reference simplex.",
-  "author": "Patrick Keast",
-  "source": "Patrick Keast: Moderate degree tetrahedral quadrature formulas. Computer Methods in Applied Mechanics and Engineering 55 (1986), 339\u2013348. https://doi.org/10.1016/0045-7825(86)90059-9 Numerical transcription: John Burkardt, tetrahedron_keast_rule, rule 5; GNU LGPL data, https://people.math.sc.edu/Burkardt/cpp_src/tetrahedron_keast_rule/tetrahedron_keast_rule.html",
-  "status": "proposed",
-  "symmetry": "full",
-  "nodes": [
-    [
-      0.25,
-      0.25,
-      0.25,
-      -0.013155555555555556
-    ],
-    [
-      0.07142857142857142,
-      0.07142857142857142,
-      0.07142857142857142,
-      0.007622222222222222
-    ],
-    [
-      0.07142857142857142,
-      0.07142857142857142,
-      0.7857142857142857,
-      0.007622222222222222
-    ],
-    [
-      0.07142857142857142,
-      0.7857142857142857,
-      0.07142857142857142,
-      0.007622222222222222
-    ],
-    [
-      0.7857142857142857,
-      0.07142857142857142,
-      0.07142857142857142,
-      0.007622222222222222
-    ],
-    [
-      0.10059642383320079,
-      0.10059642383320079,
-      0.3994035761667992,
-      0.024888888888888887
-    ],
-    [
-      0.10059642383320079,
-      0.3994035761667992,
-      0.10059642383320079,
-      0.024888888888888887
-    ],
-    [
-      0.10059642383320079,
-      0.3994035761667992,
-      0.3994035761667992,
-      0.024888888888888887
-    ],
-    [
-      0.3994035761667992,
-      0.10059642383320079,
-      0.10059642383320079,
-      0.024888888888888887
-    ],
-    [
-      0.3994035761667992,
-      0.10059642383320079,
-      0.3994035761667992,
-      0.024888888888888887
-    ],
-    [
-      0.3994035761667992,
-      0.3994035761667992,
-      0.10059642383320079,
-      0.024888888888888887
-    ]
-  ]
+ "id": "CA-T3-04-11-NI-KE",
+ "family": "keast_1986",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 4,
+ "points": 11,
+ "quality": "NI",
+ "origin": "literature",
+ "method": "Published barycentric generators expanded by vertex permutations; no numerical fitting. Weights expressed for the reference simplex.",
+ "author": "Patrick Keast",
+ "source": "Patrick Keast: Moderate degree tetrahedral quadrature formulas. Computer Methods in Applied Mechanics and Engineering 55 (1986), 339–348. https://doi.org/10.1016/0045-7825(86)90059-9 Numerical transcription: John Burkardt, tetrahedron_keast_rule, rule 5; GNU LGPL data, https://people.math.sc.edu/Burkardt/cpp_src/tetrahedron_keast_rule/tetrahedron_keast_rule.html",
+ "status": "proven",
+ "symmetry": "full",
+ "nodes": [
+  [0.25, 0.25, 0.25, -0.013155555555555556],
+  [0.07142857142857142, 0.07142857142857142, 0.07142857142857142, 0.007622222222222222],
+  [0.07142857142857142, 0.07142857142857142, 0.7857142857142857, 0.007622222222222222],
+  [0.07142857142857142, 0.7857142857142857, 0.07142857142857142, 0.007622222222222222],
+  [0.7857142857142857, 0.07142857142857142, 0.07142857142857142, 0.007622222222222222],
+  [0.10059642383320079, 0.10059642383320079, 0.3994035761667992, 0.024888888888888887],
+  [0.10059642383320079, 0.3994035761667992, 0.10059642383320079, 0.024888888888888887],
+  [0.10059642383320079, 0.3994035761667992, 0.3994035761667992, 0.024888888888888887],
+  [0.3994035761667992, 0.10059642383320079, 0.10059642383320079, 0.024888888888888887],
+  [0.3994035761667992, 0.10059642383320079, 0.3994035761667992, 0.024888888888888887],
+  [0.3994035761667992, 0.3994035761667992, 0.10059642383320079, 0.024888888888888887]
+ ]
 }
