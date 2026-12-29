@@ -27,6 +27,16 @@ def _make_pr(number, sha, author="jukzi", base="main", state="open", draft=False
 
 
 class TestAutoMergeRules(unittest.TestCase):
+    def test_interpolation_rules_are_recognized_but_still_require_review(self):
+        stem = "rules/literature/2d/triangle/interpolation/vioreanu_rokhlin_2014/CA-T2-33-231-PI-VR"
+        files = [{"filename": stem + suffix, "status": "added"}
+                 for suffix in (".json", ".proof")]
+        self.assertTrue(all(amr.RULE_FILE.fullmatch(f["filename"]) for f in files))
+        problems = amr.file_problems(files)
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(all("literature family requires manual review" in p for p in problems))
+        self.assertFalse(amr.RULE_FILE.fullmatch(stem.replace("/interpolation/", "/other/") + ".json"))
+
     def test_file_problems_valid_rule_and_proof(self):
         files = [
             {"filename": "rules/atlas/asym/PI/cube/CA-C3-49-5363-PI-MPC.json", "status": "added"},

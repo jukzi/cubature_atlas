@@ -16,6 +16,24 @@ from rule_io import content_sha, dumps_rule
 
 
 class PreparePrRulesTests(unittest.TestCase):
+    def test_interpolation_rule_paths_are_canonical(self):
+        path = "rules/literature/2d/square/interpolation/gimbutas_2020/CA-C2-04-6-PI-GI20.json"
+        self.assertEqual(ppr.canonical_rule_path(path), path)
+        self.assertTrue(ppr.RULE_OR_PROOF_RE.fullmatch(path.replace(".json", ".proof")))
+        # Continue rejecting untrusted paths and non-rule files. The sidecar is
+        # accepted by the update whitelist, but not as a copied_from rule.
+        for invalid in (
+            "/" + path,
+            path.replace("/interpolation/", "/other/"),
+            path.replace("/2d/", "/3d/"),
+            path.replace("/interpolation/", "/../interpolation/"),
+            path.replace(".json", ".proof"),
+            path.rsplit("/", 1)[0] + "/family.json",
+            path.replace("gimbutas_2020", ".."),
+        ):
+            with self.subTest(path=invalid), self.assertRaises(ValueError):
+                ppr.canonical_rule_path(invalid)
+
     def test_should_minimize_rules(self):
         self.assertTrue(ppr.should_minimize("pi", "triangle", "PI"))
         self.assertTrue(ppr.should_minimize("po", "square", "PO"))

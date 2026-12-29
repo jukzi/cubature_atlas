@@ -33,7 +33,7 @@ if TOOLS not in sys.path:
 from rule_io import _Number, content_sha, dumps_rule, smallest_first, unpack_rule
 from rule_paths import family_directory, path_identity, relocated_rule_path, legacy_rule_path, equivalent_rule_paths
 
-RULE_OR_PROOF_RE = re.compile(r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/(?:sym|asym)/[A-Za-z0-9_.-]+|literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(?:sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
+RULE_OR_PROOF_RE = re.compile(r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/(?:sym|asym|interpolation)/[A-Za-z0-9_.-]+|literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(?:sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
 STATUS_LINE_RE = re.compile(r'^ "status": .*?(,?)$', re.M)
 AFTER_STATUS_ANCHOR_RE = re.compile(r'^( "(?:symmetry|quality)": .*,)$', re.M)
 

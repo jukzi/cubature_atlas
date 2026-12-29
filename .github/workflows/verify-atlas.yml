@@ -32,8 +32,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-3.12-numpy-numba
-      - run: python -m pip install numpy numba
+          key: ${{ runner.os }}-pip-3.12-numpy-scipy-numba
+      - run: python -m pip install numpy scipy numba
       # Check proposals before the pending-proof shortcut. A push may contain
       # multiple commits, so compare with the previous branch tip.
       - name: Check family membership

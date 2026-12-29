@@ -250,7 +250,7 @@ jobs:
             exit 0
           fi
           while IFS= read -r path; do
-            if ! printf '%s\n' "$path" | grep -Eq '^rules/(literature/[1-4]d/[A-Za-z0-9_.-]+/(sym|asym)/[A-Za-z0-9_.-]+|literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$'; then
+            if ! printf '%s\n' "$path" | grep -Eq '^rules/(literature/[1-4]d/[A-Za-z0-9_.-]+/(sym|asym|interpolation)/[A-Za-z0-9_.-]+|literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$'; then
               echo "Unexpected path in artifact: $path" >&2
               exit 1
             fi
