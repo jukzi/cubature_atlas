@@ -771,6 +771,15 @@ const lastCol=p=>p[p.length-1];
 eval(html.slice(html.indexOf('function edgeDist('),html.indexOf('function centreEdgeDist(')));
 eval(html.slice(html.indexOf('function comparisonNumbers('),html.indexOf('function comparisonHint(')));
 function close(x,y){assert.ok(Math.abs(x-y)<1e-12,[x,y].join(' != '));}
+const measured=comparisonNumbers('interval',{n:3,deg:5,interpolation:{degree:2,condition:1.5}});
+const unmeasured=comparisonNumbers('interval',{n:3,deg:5});
+const missing=comparisonNumbers('interval',{missing:true,n:3,deg:5});
+const number=new Intl.NumberFormat('en');
+assert.strictEqual(comparisonInterpolationDegreeText(measured,number),'2');
+assert.strictEqual(comparisonInterpolationDegreeText(unmeasured,number),'≥ 2');
+assert.strictEqual(comparisonInterpolationDegreeText(missing,number),'—');
+assert.strictEqual(unmeasured.interpolationDegree,undefined);
+assert.strictEqual(unmeasured.interpolationCondition,undefined);
 const equal=comparisonNumbers('interval',{n:2,pts:[[-.5,1],[.5,1]]});
 close(equal.distance,60);
 close(equal.effective,2);

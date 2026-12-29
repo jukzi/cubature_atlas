@@ -3684,7 +3684,8 @@ function comparisonSymmetryRows(dom){
   }));
 }
 function comparisonNumbers(dom,r){
-  var interpol={degree:r.missing?undefined:r.deg,interpolationDegree:r.interpolation?.degree,interpolationCondition:r.interpolation?.condition};
+  var interpol={degree:r.missing?undefined:r.deg,interpolationDegree:r.interpolation?.degree,interpolationCondition:r.interpolation?.condition,
+    interpolationDegreeLowerBound:!r.missing&&Number.isInteger(r.deg)&&r.deg>=0?Math.floor(r.deg/2):undefined};
   if(!r.pts)return Object.assign({count:r.missing?undefined:r.n},interpol);
   // The weight sum equals the domain volume. Use it directly to avoid
   // catastrophic cancellation for high-degree closed Newton–Cotes rules.
@@ -3754,6 +3755,14 @@ function comparisonMarkWinner(row,winner){
   star.textContent='★';
   row.cells[winner+1].append(star);
 }
+// A degree-2k exact cubature rule cannot have a nonzero polynomial of
+// degree <=k vanish at all its nodes: the integral of its square is positive.
+// This is a lower bound on mathematical reconstruction degree, not a measured
+// floating-point rank or condition number; never award a comparison win for it.
+function comparisonInterpolationDegreeText(values,number){
+  if(Number.isFinite(values.interpolationDegree))return number.format(values.interpolationDegree);
+  return Number.isFinite(values.interpolationDegreeLowerBound)?'≥ '+number.format(values.interpolationDegreeLowerBound):'—';
+}
 function comparisonHint(th,label,tip){
   var wrap=document.createElement('span'),info=document.createElement('span');
   wrap.className='hw';
@@ -3819,6 +3828,7 @@ function renderComparison(){
     var [a,b]=values.map(entry=>entry[key]);
     var row=metric(label,(_,i)=>{
       var v=values[i][key];
+      if(key==='interpolationDegree')return comparisonInterpolationDegreeText(values[i],number);
       if(!Number.isFinite(v))return '—';
       return outside(v)?t('tipOut'):number.format(v)+unit;
     });

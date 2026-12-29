@@ -823,7 +823,7 @@
   "qualityInterpolationDetail": "Nodes support polynomial interpolation through a recorded degree, with a finite condition number of the interpolation Vandermonde matrix in its stated basis. Interpolation need not be symmetric: this ordered filter groups interpolation and boundary-collocated rules above symmetric rules.",
   "cmpInterpolationDegree": "Interpolation degree",
   "cmpInterpolationCondition": "Interpolation condition number κ₂",
-  "cmpInterpolationTip": "The recorded interpolation degree and 2-norm condition number of its Vandermonde matrix in the declared orthonormal basis. With more nodes than basis functions this describes full-column-rank polynomial reconstruction, not arbitrary-data interpolation. Missing data are not inferred.",
+  "cmpInterpolationTip": "The recorded interpolation degree and 2-norm condition number of its Vandermonde matrix in the declared orthonormal basis. With more nodes than basis functions this describes full-column-rank polynomial reconstruction, not arbitrary-data interpolation. Where a measurement is missing, ≥ k is a rigorous mathematical lower bound, k = floor(n/2) for cubature degree n: a nonzero polynomial vanishing at every node would otherwise have positive integral of its square but zero quadrature. No condition number is inferred.",
   "cmpWinner": "Better value for this metric",
   "cmpWinnerLegend": "★ Better value for the individual metric. No star for ties, unknown or incomparable values, or characteristics with no universal preference.",
   "cmpSymmetryGroup": "Symmetry group",
