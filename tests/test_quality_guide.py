@@ -19,19 +19,31 @@ class QualityGuide(unittest.TestCase):
         self.assertIn('id="quality-guide"',help_page)
         guide=help_page.split('id="quality-guide"',1)[1].split('</section>',1)[0]
         figures=[ET.fromstring(s) for s in re.findall(r'<svg class="qg-figure".*?</svg>',guide,re.S)]
-        self.assertEqual(len(figures),8)
+        self.assertEqual(len(figures),9)
         def nodes(fig):return [n for n in fig.findall('circle') if 'qg-node' in n.get('class','').split()]
         def elements(fig,cls):return [n for n in fig.iter() if cls in n.get('class','').split()]
-        ids=['CA-T2-06-10-PO-MPC','CA-T2-06-11-PI-MPC','CA-T2-04-6-PI-MSYM','CA-T2-03-10-PI-SBP','CA-T2-03-4-NI-DU','CA-C2-05-7-PI-MPC','CA-T2-03-6-PI-EQW','CA-T2-03-6-PI-TW']
+        ids=['CA-T2-06-10-PO-MPC','CA-T2-06-11-PI-MPC','CA-T2-04-6-PI-MSYM','CA-C1-07-4-PI-GL','CA-T2-03-10-PI-SBP','CA-T2-03-4-NI-DU','CA-C2-05-7-PI-MPC','CA-T2-03-6-PI-EQW','CA-T2-03-6-PI-TW']
         self.assertEqual([f.get('data-rule') for f in figures],ids)
-        self.assertEqual([len(nodes(f)) for f in figures],[10,11,6,10,4,7,6,6])
+        self.assertEqual([len(nodes(f)) for f in figures],[10,11,6,4,10,4,7,6,6])
         self.assertEqual(len(elements(figures[0],'qg-out-ring')),3)
         self.assertEqual(len(elements(figures[2],'qg-mirror')),3)
-        self.assertEqual(len(elements(figures[3],'qg-edge-ring')),9)
-        self.assertEqual([n.get('class') for n in nodes(figures[4])].count('qg-node qg-neg'),1)
-        self.assertEqual(len({n.get('r') for n in nodes(figures[6])}),1)
-        self.assertGreater(len({n.get('r') for n in nodes(figures[7])}),1)
-        self.assertEqual(len(elements(figures[7],'qg-density')),4)
+        self.assertEqual(len(elements(figures[4],'qg-edge-ring')),9)
+        self.assertEqual([n.get('class') for n in nodes(figures[5])].count('qg-node qg-neg'),1)
+        self.assertEqual(len({n.get('r') for n in nodes(figures[7])}),1)
+        self.assertGreater(len({n.get('r') for n in nodes(figures[8])}),1)
+        self.assertEqual(len(elements(figures[8],'qg-density')),4)
+        # The cubic is evaluated at the real four-point Gauss-Legendre nodes.
+        interp=figures[3]
+        samples=elements(interp,'qg-sample')
+        self.assertEqual(len(samples),4)
+        self.assertEqual(len(elements(interp,'qg-interpolation-guide')),4)
+        for node,sample in zip(nodes(interp),samples):
+            self.assertEqual(node.get('cx'),sample.get('cx'))
+            self.assertEqual(node.get('cy'),'140')
+            x=(float(sample.get('cx'))-120)/96
+            self.assertAlmostEqual(float(sample.get('cy')),140-90*(x**3-.65*x+.75),places=2)
+        self.assertEqual(elements(interp,'qg-interpolant')[0].get('d'),'M24 104 C88 -37 152 182 216 41')
+        self.assertIn('n = 7 · N = 4 · p = 3',guide)
         for id in ids:
             self.assertRegex(guide,rf'href="https://github\.com/jukzi/cubature_atlas/blob/[0-9a-f]{{40}}/rules/[^\"]+/{id}\.json"')
 
