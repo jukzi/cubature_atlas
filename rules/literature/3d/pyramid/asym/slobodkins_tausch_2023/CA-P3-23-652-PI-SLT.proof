@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-23-652-PI-SLT",
+ "file": "rules/literature/3d/pyramid/asym/slobodkins_tausch_2023/CA-P3-23-652-PI-SLT.json",
+ "domain": "pyramid",
+ "degree": 23,
+ "points": 652,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4b4f912cf82f77ce",
+ "stored": {
+  "res_bound": 9.971261901646699e-15,
+  "res_ok": true,
+  "margin_exact": 0.00294985607632303,
+  "minw_exact": 9.561402799885116e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.366663658520195e-12,
+  "kratio": 0.6672403575192821,
+  "mode": "full",
+  "equations": 2600,
+  "unknowns": 2608,
+  "dist": 1.7176354619152765e-10,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 24.75,
+ "ok_stored": true,
+ "ok_exist": true
+}
