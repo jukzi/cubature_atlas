@@ -18,6 +18,42 @@ def tesseract_rule(a):
 
 
 class Verify4dTests(unittest.TestCase):
+    def test_central_basis_all_invariants(self):
+        basis = verify_4d.CentralBasis(5)
+        self.assertEqual(len(basis.exps), 46)
+        self.assertIn((1, 1, 0, 0), basis.exps)
+        self.assertEqual(basis.integrals[basis.exps.index((1, 1, 0, 0))], 0)
+        self.assertNotIn((1, 0, 0, 0), basis.exps)
+
+    def test_central_rule_degree_three(self):
+        # Rotated cross-polytope has covariance I/3 and is exact to degree 3.
+        # Rotate coordinates 0,1 by arctan(3/4), breaking full and quarter-turn symmetry.
+        a = Fraction("1.154700538379251529")
+        # Orthogonal 4D Hadamard matrix first spreads cross-polytope axes
+        # through all coordinates; a 3/5,4/5 rotation preserves interiority.
+        cols = [(1,1,1,1),(1,-1,1,-1),(1,1,-1,-1),(1,-1,-1,1)]
+        nodes = []
+        for x,y,z,t in cols:
+            v = (a*(3*x-4*y)/10,a*(4*x+3*y)/10,a*z/2,a*t/2)
+            v = ((24*v[0]-7*v[2])/25,v[1],(7*v[0]+24*v[2])/25,v[3])
+            nodes += [v,tuple(-u for u in v)]
+        weights = [Fraction(2)]*8
+        self.assertIsNotNone(verify_4d.central_orbits(nodes, weights))
+        stored, exist = verify_4d.check("tesseract",3,nodes,weights)
+        self.assertTrue(exist["proved"],exist)
+        self.assertTrue(stored["res_ok"])
+        self.assertEqual(exist["equations"],11)
+        weights[0] += Fraction(1,100)
+        self.assertIsNone(verify_4d.central_orbits(nodes, weights))
+
+    def test_central_origin_and_missing_pair(self):
+        z = (Fraction(0),)*4
+        a = (Fraction(1,3),Fraction(1,5),Fraction(2,7),Fraction(1,2))
+        nodes = [z,a,tuple(-x for x in a)]
+        self.assertEqual(len(verify_4d.central_orbits(nodes,[Fraction(1)]*3)),2)
+        self.assertIsNone(verify_4d.central_orbits(nodes[:-1],[Fraction(1)]*2))
+        self.assertIsNone(verify_4d.central_orbits([z,z]+nodes[1:], [Fraction(1)]*4))
+
     def test_quarter_turn_degree_three(self):
         # Two independent rotated squares have coordinate variance 1/3.
         a = Fraction("0.81649658092772603273")

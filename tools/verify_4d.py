@@ -3,7 +3,7 @@
 Like the other proofs of the atlas it shows that an exact rule exists within a certified distance of the stored numbers and
 that its weights have the stored signs; where the nodes lie is checked numerically (exact rational margin, tolerance INSIDE_TOL).
 
-The tesseract also admits exact four-point orbits under simultaneous quarter turns in both planes.
+The tesseract also admits exact four-point orbits under simultaneous quarter turns in both planes and central inversion pairs (plus the origin).
 Otherwise the stored rule must be invariant under the full group of the domain (hyperoctahedral group of order 384 on the tesseract, S5 of
 order 120 on the pentatope, acting on the barycentric coordinates lambda = (x_1, .., x_4, 1 - sum x)); the proof is a Krawczyk test
 in exact rational arithmetic (Python fractions, no rounding):
@@ -567,6 +567,55 @@ def quarter_turn_orbits(Xq, Wq):
     return result
 
 
+class CentralBasis(Tesseract):
+    """All even-total-degree monomials generate the invariants of inversion."""
+    invariant = True
+
+    def __init__(self, n):
+        self.n = n
+        self.exps = [a for a in itertools.product(range(n + 1), repeat=4)
+                     if sum(a) <= n and sum(a) % 2 == 0]
+        self.integrals = [math.prod(Fraction(0) if e % 2 else Fraction(2, e + 1) for e in a)
+                          for a in self.exps]
+
+
+def central_orbits(Xq, Wq):
+    """Pair every stored point bijectively with a distinct near-antipode.
+    Exact orbit centres are averaged, and the proof's final distance
+    incorporates the full displacement from the stored decimals.
+    """
+    from scipy.spatial import cKDTree
+    X = np.array(Xq, dtype=float)
+    if len(set(map(tuple, Xq))) != len(Xq):
+        return None
+    tree = cKDTree(X)
+    dist, match = tree.query(-X, p=np.inf)
+    if np.max(dist) >= CLASS_TOL or any(match[match[i]] != i for i in range(len(Xq))):
+        return None
+    orb = Orbit("tesseract", None, None, 4)
+    for sign in (1, -1):
+        orb.points.append(((Fraction(0),) * 4,
+                            tuple(tuple(Fraction(sign * (i == j)) for j in range(4)) for i in range(4))))
+    orb.fixed_match = True
+    center = Orbit("tesseract", None, None, 0)
+    center.fixed_match = True
+    center.points.append(((Fraction(0),) * 4, ((),) * 4))
+    result = []
+    for i, j in enumerate(match):
+        if j < i:
+            continue
+        if j == i:
+            if max(abs(x) for x in Xq[i]) >= Fraction(CLASS_TOL):
+                return None
+            result.append((center, [], Wq[i], [i]))
+        else:
+            if abs(Wq[i] - Wq[j]) >= Fraction(CLASS_TOL) * max(1, abs(Wq[i]), abs(Wq[j])):
+                return None
+            vals = [(x-y)/2 for x, y in zip(Xq[i], Xq[j])]
+            result.append((orb, vals, (Wq[i]+Wq[j])/2, [i,j]))
+    return result
+
+
 def prove(dom, n, X, W, Xq, Wq):
     basis = Tesseract(n) if dom == "tesseract" else Pentatope(n)
     M = len(basis.exps)
@@ -575,6 +624,11 @@ def prove(dom, n, X, W, Xq, Wq):
         orbits = quarter_turn_orbits(Xq, Wq)
         if orbits is not None:
             basis = QuarterTurnBasis(n)
+            M = len(basis.exps)
+    if orbits is None and dom == "tesseract":
+        orbits = central_orbits(Xq, Wq)
+        if orbits is not None:
+            basis = CentralBasis(n)
             M = len(basis.exps)
     if orbits is None:
         return dict(proved=False, mode="orbit-krawczyk", reason=why)
@@ -673,7 +727,7 @@ def prove(dom, n, X, W, Xq, Wq):
             if dom == "pentatope":
                 x = x[:4]
             key = tuple(round(float(v), 6) for v in x)
-            i = stored.get(key)
+            i = g[t] if getattr(orb, "fixed_match", False) else stored.get(key)
             if i is None:
                 # rounding to six digits can separate two values: look for the nearest stored point
                 i = min(g, key=lambda s: max(abs(float(Xq[s][c]) - float(x[c])) for c in range(4)))
