@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-03-6-PI-PK",
+ "file": "rules/literature/3d/cube/asym/pinkse_2026/CA-C3-03-6-PI-PK.json",
+ "domain": "cube",
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ec096904428425f1",
+ "stored": {
+  "res_bound": 4.381196140666919e-15,
+  "res_ok": true,
+  "margin_exact": 0.1186766898274363,
+  "minw_exact": 1.1965013496019001,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.148767651624646e-17,
+  "kratio": 0.6666666666666807,
+  "mode": "sym2",
+  "equations": 7,
+  "unknowns": 12,
+  "dist": 4.0502018000212927e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

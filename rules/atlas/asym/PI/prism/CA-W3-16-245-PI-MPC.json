@@ -259,5 +259,6 @@
   [0.3117523333087216, 0.3805289732915956, -0.322653709296245, 0.014359591174545968]
  ],
  "symmetry": "none",
- "copied_from": "rules/literature/3d/jaskowiec_sukumar_2021_nonsym/prism/CA-W3-16-245-PI-JN21.json"
+ "copied_from": "rules/literature/3d/jaskowiec_sukumar_2021_nonsym/prism/CA-W3-16-245-PI-JN21.json",
+ "interpolation": {"degree": 9, "condition": 19.49467867599469}
 }

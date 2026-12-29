@@ -514,6 +514,12 @@ Fully symmetric PI tetrahedron rules; the tetrahedron rules of the degrees 21 an
 
 > Version 1.1 adds 15 fully symmetric tetrahedron rules with positive weights and strictly interior nodes, one for each total degree from 26 through 40. Each uses fewer points than the smallest fully symmetric positive-weight rule we found on the closed tetrahedron as of 14 December 2026. At degrees 26–31 and 40 the saving also holds across all symmetry classes. The six rules from version 1.0 remain unchanged. The triangular prism rules guarantee total-degree exactness only. PyFR and Basix default prism quadrature require tensor-product exactness. The dataset includes symmetry orbits, decimal and binary64 tables, interval certificates and verification code. The certificates prove that exact rules exist near the rounded values.
 
+### A. T. Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23. Preprint (2026). <https://www.preprints.org/manuscript/202612.0607>
+
+Reference for certified fully symmetric square cubature formulas. Theorems 6.6 and 7.1 distinguish a proven lower bound and a balanced feasible orbit-count estimate.
+
+> Revisits symmetric square cubature, derives orbit restrictions and counts, and certifies positive closed-domain rules through degree 23.
+
 ### Online collections (no date)
 
 A. Sommariva: Cubature rules on the triangle (simplex). University of Padova, online sets with 26 cited sources; the page shows no date. <https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html> Online collection used for comparison.
@@ -530,11 +536,23 @@ Asymmetric triangle rules; not used in the atlas.
 
 ## 3. Not used yet
 
+### Ph. Delsarte, J. M. Goethals, J. J. Seidel: Spherical codes and designs. Geometriae Dedicata 6 (1977), 363–388. <https://doi.org/10.1007/BF03187604>
+
+Fisher-type cardinality bounds for spherical designs, a candidate for the equal-weight lower-bound display.
+
+> No abstract available.
+
 ### G. Alefeld, A. Gienger, F. Potra: Efficient numerical validation of solutions of nonlinear systems. SIAM J. Numer. Anal. 31 (1994) 252–260. <https://doi.org/10.1137/0731013>
 
 Numerical validation of solutions of nonlinear systems. `tools/verify_rigorous.py` already contains a Krawczyk test; not used.
 
 > A new stopping criterion for Newton’s method is derived by combining the properties of the Krawczyk operator and a corollary of the Newton–Kantorovich theorem. When this criterion is satisfied the authors use the last three Newton iterates to compute an interval vector that is very likely to contain a solution of the given nonlinear system. The existence of such a solution is tested using Krawczyk’s operator. Furthermore, each element from this interval vector considered as an approximation to the solution has a relative error that is of the order of the machine precision. Extensive numerical testing has shown that the proposed method has very good practical performance.
+
+### J. Korevaar, J. L. H. Meyers: Chebyshev-type quadrature on multidimensional domains. Journal of Approximation Theory 79 (1994), 144–164. <https://doi.org/10.1006/jath.1994.1119>
+
+Equal-weight multidimensional quadrature estimates, a candidate reference for family-dependent node-count bounds.
+
+> Studies the required number of equal-weight quadrature samples as the polynomial degree increases on various regions.
 
 ### J. Eriksson, P.-Å. Wedin, M. E. Gulliksson, I. Söderkvist: Regularization methods for uniformly rank-deficient nonlinear least-squares problems. J. Optim. Theory Appl. 127 (2005) 1–26. <https://doi.org/10.1007/s10957-005-6389-0>
 
@@ -547,6 +565,18 @@ Summary in our own words, the publisher's abstract is not reproduced: Levenberg-
 Different construction of quadrature points (cardinal functions instead of node elimination); not used.
 
 > We present a new algorithm for numerically computing quadrature formulas for arbitrary domains which exactly integrate a given polynomial space. An effective method for constructing quadrature formulas has been to numerically solve a nonlinear set of equations for the quadrature points and their associated weights. Symmetry conditions are often used to reduce the number of equations and unknowns. Our algorithm instead relies on the construction of cardinal functions and thus requires that the number of quadrature points N be equal to the dimension of a prescribed lower dimensional polynomial space. The cardinal functions allow us to treat the quadrature weights as dependent variables and remove them, as well as an equivalent number of equations, from the numerical optimization procedure. We give results for the triangle, where for all degrees $d \le 25$, we find quadrature formulas of this form which have positive weights and contain no points outside the triangle. Seven of these quadrature formulas improve on previously known results.
+
+### C. Ahrens, G. Beylkin: Rotationally invariant quadratures for the sphere. Proc. R. Soc. A 465 (2009), 3103–3125. <https://doi.org/10.1098/rspa.2009.0104>
+
+McLaren efficiency for spherical quadrature (Eq. 3.5), a candidate for the efficiency display.
+
+> Constructs compact quadratures invariant under icosahedral rotations and studies their associated representations and algorithms.
+
+### R. Peled: Simple universal bounds for Chebyshev-type quadratures. Journal of Approximation Theory 162 (2010), 2317–2348. <https://arxiv.org/abs/0903.4625>
+
+Theorem 1.6 states Bernstein's finite Gaussian-weight bound; a candidate for equal-weight node-count lower bounds via affine marginals.
+
+> Derives general upper and lower bounds for equal-weight moment matching and discusses randomized constructions and multivariate examples.
 
 ### J. W. Helton, J. Nie: A semidefinite approach for truncated K-moment problems. arXiv:1105.0410 (2011). <https://arxiv.org/abs/1105.0410>
 
@@ -578,6 +608,24 @@ Batched Cholesky factorisation on GPUs for many small systems; possibly relevant
 
 > Solving a large number of relatively small linear systems has recently drawn more attention in the HPC community, due to the importance of such computational workloads in many scientific applications, including sparse multifrontal solvers. Modern hardware accelerators and their architecture require a set of optimization techniques that are very different from the ones used in solving one relatively large matrix. In order to impose concurrency on such throughput-oriented architectures, a common practice is to batch the solution of these matrices as one task offloaded to the underlying hardware, rather than solving them individually.This paper presents a high performance batched Cholesky factorization on large sets of relatively small matrices using Graphics Processing Units (GPUs), and addresses both fixed and variable size batched problems. We investigate various algorithm designs and optimization techniques, and show that it is essential to combine kernel design with performance tuning in order to achieve the best possible performance. We compare our approaches against state-of-the-art CPU solutions as well as GPU-based solutions using existing libraries, and show that, on a K40c GPU for example, our kernels are more than 2 faster.
 
+### S. Gilboa, R. Peled: Chebyshev-type quadratures for doubling weights. Constructive Approximation 45 (2017), 193–216. <https://arxiv.org/abs/1507.01505>
+
+Sharp asymptotic orders for equal-weight quadrature of doubling weights, including Jacobi weights; a potential reference for projected cubature bounds.
+
+> Determines the order of the number of equiweighted nodes needed for quadrature with doubling weights.
+
+### F. Dai, H. Feng: Chebyshev-type cubature formulas for doubling weights on spheres, balls and simplexes. arXiv:1705.04864 (2017). <https://arxiv.org/abs/1705.04864>
+
+Equal-weight cubature cardinality scaling and existence, candidate context for the efficiency figure.
+
+> Proves matching cardinality estimates for strict equal-weight formulas with doubling measures on spheres and related balls and simplexes.
+
+### M. Collowald, E. Hubert: Algorithms for computing cubatures based on moment theory. Studies in Applied Mathematics (2018). <https://doi.org/10.1111/sapm.12240>
+
+Symmetry-adapted moment theory, a candidate source for rigorous symmetry-dependent lower bounds.
+
+> Derives symbolic and numerical methods for characterizing minimal cubature using moment theory and symmetry-adapted polynomial bases.
+
 ### J. Bremer, H. Yang: Fast algorithms for Jacobi expansions via nonoscillatory phase functions. IMA J. Numer. Anal. 40 (2020) 2019–2051 (arXiv:1803.03889, 2018). <https://doi.org/10.1093/imanum/drz016> (arXiv: <https://arxiv.org/abs/1803.03889>).
 
 A possible extension of the LegendrePhase reference scale to Jacobi-weighted coordinates on simplices; not implemented or tested. The paper's algorithms primarily address parameters $\alpha,\beta\in(-1/2,1/2)$, so their applicability to the simplex weights needs separate examination.
@@ -596,6 +644,12 @@ Least squares construction of cubature formulas that are provably positive and e
 
 > Many applications require multi-dimensional numerical integration, often in the form of a cubature formula. These cubature formulas are desired to be positive and exact for certain finite-dimensional function spaces (and weight functions). Although there are several efficient procedures to construct positive and exact cubature formulas for many standard cases, it remains a challenge to do so in a more general setting. Here, we show how the method of least squares can be used to derive provable positive and exact formulas in a general multi-dimensional setting. Thereby, the procedure only makes use of basic linear algebra operations, such as solving a least squares problem. In particular, it is proved that the resulting least squares cubature formulas are ensured to be positive and exact if a sufficiently large number of equidistributed data points is used. We also discuss the application of provable positive and exact least squares cubature formulas to construct nested stable high-order rules and positive interpolatory formulas. Finally, our findings shed new light on some existing methods for multivariate numerical integration and under which restrictions these are ensured to be successful.
 
+### W. Wang, S.-A. Papanicolopulos: Explicit consistency conditions for fully symmetric cubature on the tetrahedron. Engineering with Computers 39 (2023), 4013–4024. <https://doi.org/10.1007/s00366-023-01845-4>
+
+Consistent orbit structures give counting estimates for fully symmetric tetrahedral rules, rather than a universal existence guarantee.
+
+> Derives a basis of invariant polynomials and consistency conditions for the reduced moment equations, then uses integer programming to identify promising orbit structures.
+
 ### A. Schwarz, A. Anders, C. Brower, H. Bayraktar, J. Gunnels, K. Clark, R. G. Xu, S. Rodriguez, S. Cayrols, P. Tabaszewski, V. Podlozhnyuk: Guaranteed DGEMM accuracy while using reduced precision tensor cores through extensions of the Ozaki scheme. arXiv:2511.13778 (2025); SCA/HPCAsia 2026. <https://arxiv.org/abs/2511.13778>
 
 FP64 emulation on tensor cores. It might speed up the slow float64 polish; not tested.
@@ -607,3 +661,9 @@ FP64 emulation on tensor cores. It might speed up the slow float64 polish; not t
 Generalises Tchakaloff's theorem and bounds the Tchakaloff widths (the smallest possible node counts); not used (for tetrahedron degrees the guaranteed number is dim P_k).
 
 > Tchakaloff's theorem from 1957 asserts the existence of exact quadrature rules with non-negative weights for any polynomial space of finite degree on $\mathbb{R}^d$ if the underlying measure is positive, compactly supported, and absolutely continuous with respect to the Lebesgue measure. This classical result coined the term Tchakaloff quadrature for quadrature that is exact and only uses non-negative weights. It has been a long-standing endeavor, under which conditions such rules exist. A final answer was given in 2012 by Bisgaard with the insight that, in fact, every finite-dimensional space of integrable functions on a positive measure space admits them. In this article we recall this result and provide a major extension to the question of positive discretizability of $\mathbb{C}$-linear functionals on finite-dimensional spaces. We introduce the notion of strict $S$-positivity for such functionals, where $S$ are subsets of the functional's domain, and show the equivalence of positive discretizability to being strictly $S$-positive for a suitable choice of $S$. We further investigate consequences for other discretization problems. One fundamental implication is the guaranteed existence of $L_p$-Marcinkiewicz-Zygmund equalities in finite-dimensional spaces of $p$-integrable functions in case that $p$ is an even integer, another the exact discretizability of any frame in $\mathbb{K}^n$, where $\mathbb{K}\in\{\mathbb{R},\mathbb{C}\}$, if a rescaling of the frame elements is allowed. In addition, we provide bounds for Tchakaloff quadrature widths $κ_n^+$ and, addressing the question of constructibility of discretization points, establish a connection to $D$-optimal design.
+### S. F. Potter: Fast construction of efficient cut cell quadratures. arXiv:2611.38293 (2026). <https://arxiv.org/abs/2611.38293>
+
+General polynomial-degree-of-freedom efficiency ratio and its generic interpretation, candidate context for the figure.
+
+> Studies fast construction of compact positive quadratures for cut cells using moment matching and numerical optimization.
+

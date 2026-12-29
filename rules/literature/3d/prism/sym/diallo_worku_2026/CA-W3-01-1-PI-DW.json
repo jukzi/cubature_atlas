@@ -14,5 +14,6 @@
  "method": "Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
  "nodes": [
   [0.3333333333333333, 0.3333333333333333, 0.0, 1.0]
- ]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0}
 }
