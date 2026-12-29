@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Unrestricted positive node elimination and mass homotopy refit from original author archive rule CA-W3-16-245-PI-SLT; original coordinates mapped exactly as recorded in source rule; resulting nodes/weights independently optimized.",
  "reproduce": {
