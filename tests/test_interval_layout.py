@@ -21,8 +21,19 @@ class IntervalLayout(unittest.TestCase):
         paths = [p for p in rule_files(rules) if path_identity(p.relative_to(ROOT))[1] == "interval"]
         self.assertGreaterEqual(len(paths), 612)
         self.assertEqual(len(paths), len({p.name for p in paths}))
-        self.assertEqual({path_identity(p.relative_to(ROOT))[0] for p in paths},
-                         set(INTERVAL_FOLDERS))
+        # The original year-labelled families remain required, but the
+        # literature catalogue can grow (for example the Fejér interpolation
+        # families). Independently enumerate the canonical storage paths so
+        # discovery cannot silently omit a newly registered interval family.
+        canonical_paths = set((rules / "literature" / "1d" / "interval").glob("*/*/CA-*.json"))
+        self.assertEqual(set(paths), canonical_paths)
+        discovered = {path_identity(p.relative_to(ROOT))[0] for p in paths}
+        self.assertTrue(set(INTERVAL_FOLDERS) <= discovered)
+        self.assertTrue({"fejer_first_1933", "fejer_second_1933"} <= discovered)
+        for family in ("fejer_first_1933", "fejer_second_1933"):
+            folder = rules / "literature" / "1d" / "interval" / "interpolation" / family
+            self.assertEqual(families[family], folder)
+            self.assertEqual(domain_directory(rules, family, "interval"), folder)
         for family, slug in INTERVAL_FOLDERS.items():
             self.assertFalse((rules/family/"interval").exists())
             self.assertEqual(domain_directory(rules, family, "interval"),
