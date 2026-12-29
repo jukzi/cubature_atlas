@@ -434,7 +434,9 @@ const zoomCtx=()=>1, octOn=()=>false, shpOn=()=>false, shpDet=()=>1;
 const dot3=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cssv=()=>'',parse=()=>[0,0,0];
 const drawTrigTag=()=>{},figureTicks=()=>{},viewRule=()=>r,figureRepresentatives=()=>rows.map(()=>1),drawMirrorSides=()=>{},histAny=()=>false,histSel=()=>true,lerpc=(a,b,t)=>a;
 const lastCol=p=>p[p.length-1],clearHover=()=>{},inDomain=(dom,p)=>Math.hypot(p[0],p[1])<=1+1e-12;
+eval(read('function gaussGuidesAvailable(', 'function shellGuideLevels('));
 eval(read('var angleBoundaryCache=', 'function inDomain('));
+st.guides=true;
 eval(read('function hitNode(', '/* One deterministic'));
 drawRuleCanvas(canvas,ctx);
 assert.equal(paths[0].length,96);
@@ -657,6 +659,7 @@ const HPI=Math.PI/2, DOM={
 };
 eval(read('function rotYP(', '/* Canvas zoom'));
 eval(read('function trigOn(', 'function trigInv('));
+eval(read('function gaussGuidesAvailable(', 'function shellGuideLevels('));
 eval(read('function draw(){', 'var last=0,drag=null'));
 function canvas(){
   const handlers={};
@@ -666,7 +669,7 @@ function canvas(){
 }
 const ctx=new Proxy({}, {get:()=>()=>{},set:()=>true});
 const cv=canvas(), alt=canvas(), $=id=>alt;
-const st={dom:'sphere',R:rotYP(-.7,.45),auto:true,trig:false};
+const st={dom:'sphere',R:rotYP(-.7,.45),auto:true,trig:false,guides:true};
 const r={n:3,pts:[[1,0,0,1],[0,1,0,1],[0,0,1,1]],_orb:{onMirror:[false,false,false]}};
 const workspace='rule', window={devicePixelRatio:1}, hov={i:-1,pin:false};
 const zoomCtx=()=>1, octOn=()=>false, shp=(dom,x,y,z)=>[x,y,z];
@@ -703,7 +706,7 @@ alt.fire('pointerup',pointer(10,10));
 assert.strictEqual(hov.i,1);
 assert.strictEqual(hov.pin,true);
 clearHover();
-st.dom='cube';
+st.dom='cube';st.guides=false;
 draw();
 const cubeAngles=positions(alt);
 cv.fire('pointerdown',pointer(10,10));
