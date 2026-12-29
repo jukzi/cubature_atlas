@@ -500,5 +500,6 @@
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
- "reproduce": {"script": "rules/equal_weights/search.py", "seed": 42, "command": "python rules/equal_weights/search.py --domain prism --degree 13 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search'"}
+ "reproduce": {"script": "rules/equal_weights/search.py", "seed": 42, "command": "python rules/equal_weights/search.py --domain prism --degree 13 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search'"},
+ "interpolation": {"degree": 12, "condition": 3766687.4045082675}
 }

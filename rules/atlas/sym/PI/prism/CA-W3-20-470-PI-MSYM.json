@@ -484,5 +484,6 @@
   [0.12720191441189835, 0.280241700176068, -0.9221233471017993, 0.002325581082218366],
   [0.280241700176068, 0.12720191441189835, -0.9221233471017993, 0.002325581082218366]
  ],
- "copied_from": "rules/literature/3d/prism/sym/diallo_worku_2026/CA-W3-20-470-PI-DW.json"
+ "copied_from": "rules/literature/3d/prism/sym/diallo_worku_2026/CA-W3-20-470-PI-DW.json",
+ "interpolation": {"degree": 11, "condition": 10.756084065381437}
 }

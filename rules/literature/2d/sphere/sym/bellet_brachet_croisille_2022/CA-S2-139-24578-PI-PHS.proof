@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-139-24578-PI-PHS",
+ "file": "rules/literature/2d/sphere/sym/bellet_brachet_croisille_2022/CA-S2-139-24578-PI-PHS.json",
+ "domain": "sphere",
+ "degree": 139,
+ "points": 24578,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d8b3e0823b3c2efb",
+ "stored": {
+  "res_bound": 1.5753885397665942e-15,
+  "res_ok": true,
+  "margin_exact": -4.531733297330138e-16,
+  "minw_exact": 0.00042595690483517154,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.6962991073229974e-15,
+  "mode": "sym48",
+  "equations": 432,
+  "unknowns": 1584,
+  "dist": 3.34011267127234e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 338.77,
+ "ok_stored": true,
+ "ok_exist": true
+}

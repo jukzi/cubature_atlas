@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-13-105-PI-XU04",
+ "file": "rules/literature/2d/disk/interpolation/xu_2004/CA-B2-13-105-PI-XU04.json",
+ "domain": "disk",
+ "degree": 13,
+ "points": 105,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f935c4906464044c",
+ "stored": {
+  "res_bound": 1.8104338864982456e-13,
+  "res_ok": true,
+  "margin_exact": 0.012805006003687502,
+  "minw_exact": 0.004803091975018013,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.475391896247653e-15,
+  "mode": "mirror",
+  "equations": 56,
+  "unknowns": 161,
+  "dist": 8.149478416944683e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.06,
+ "ok_stored": true,
+ "ok_exist": true
+}
