@@ -224,6 +224,7 @@ class StoredFacetReuseTests(unittest.TestCase):
             search.calls = 0
             search.args = SimpleNamespace(timeout=2)
             search.family = "boundary_collocated_recursive"
+            search.quality = "PI"  # Set by Search.__init__ for this family.
             search.dom = "square"
             search.n = 23
             for error in ("RuntimeError: no square rule found for degree 23 (facet=lgl)",
