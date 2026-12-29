@@ -14,5 +14,6 @@
  "reproduce": {"script": "code/prism_full_reduce.py", "seed": null, "command": "python code/cubature_generic.py --dim 2 --degree 1 --domain simplex --symmetry chiral --points 1 && OPENBLAS_NUM_THREADS=1 python code/prism_full_reduce.py rules/minimal_fully_symmetric/triangle/CA-T2-01-1-PI-MSYM.json --degree 1 --out /tmp/newpr/minimal_fully_symmetric/prism"},
  "nodes": [
   [0.3333333333333333, 0.3333333333333333, 0.0, 1.0]
- ]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0}
 }

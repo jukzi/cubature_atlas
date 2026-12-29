@@ -554,5 +554,6 @@
   [0.5433898079933, 0.27517328459466, -0.9872588638412001, 0.000646633397087282],
   [0.5433898079933, 0.27517328459466, 0.9872588638412001, 0.000646633397087282]
  ],
- "copied_from": "rules/minimal_fully_symmetric/prism/CA-W3-21-539-PI-MSYM.json"
+ "copied_from": "rules/minimal_fully_symmetric/prism/CA-W3-21-539-PI-MSYM.json",
+ "interpolation": {"degree": 12, "condition": 39.995855033847086}
 }
