@@ -1,0 +1,22 @@
+{
+ "id": "CA-W3-02-4-PI-KYM13",
+ "family": "kubatko_yeager_maggi_2013",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "Kubatko–Yeager–Maggi",
+ "reference": 120,
+ "source": "E. J. Kubatko, B. A. Yeager, A. L. Maggi, New computationally efficient quadrature formulas for triangular prism elements, Computers & Fluids 73 (2013), 187–201, DOI:10.1016/j.compfluid.2013.01.002; published scheme 2a; factual numerical coefficients transcribed in legacy-quadpy https://github.com/zfergus/legacy-quadpy/blob/348870f085ae9bf806a909f4b5647dc1da264da8/src/quadpy/w3/_kubatko_yeager_maggi.py",
+ "method": "Expand the published orbit parameters, converting coordinates (xi,eta) to ((xi+1)/2,(eta+1)/2) and dividing weights by 4, retaining the tabulated coefficients as exact decimals and evaluating symbolic radicals at 45 digits; no refitting.",
+ "status": "proposed",
+ "symmetry": "mirror_h",
+ "nodes":[
+  [0.741581623797196500000000000000000000000000000, 0.129209188101402000000000000000000000000000000, 0, 0.25],
+  [0.197250569845379000000000000000000000000000000, 0.734708048410644000000000000000000000000000000, 0, 0.25],
+  [0.197250569845379000000000000000000000000000000, 0.234708048410644000000000000000000000000000000, 0.816496580927726000000000000000000000000000000, 0.25],
+  [0.197250569845379000000000000000000000000000000, 0.234708048410644000000000000000000000000000000, -0.816496580927726000000000000000000000000000000, 0.25]
+ ]
+}
