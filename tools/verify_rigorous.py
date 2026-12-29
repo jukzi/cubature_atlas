@@ -55,7 +55,8 @@ import os
 import subprocess
 import sys
 import time
-from copy import copy
+from copy import copy, deepcopy
+from collections import OrderedDict
 from fractions import Fraction
 from functools import lru_cache
 from itertools import groupby
@@ -3844,7 +3845,63 @@ def disk_witness(path, rule):
             [Fraction(v) for v in witness["weights"]])
 
 
-def check_rule(path):
+class _ProofNumber(str):
+    """A JSON number token, distinct from a string containing a number."""
+
+
+def exact_ball_proof_key(raw):
+    """Full exact proof input, not the truncated sidecar content hash.
+
+    Ball proof dispatch takes only (degree, Xq, Wq); orbit and weight
+    constraints are derived from those arguments, not from family labels.
+    Other domains can have family- or file-dependent proof dispatch and
+    deliberately do not use this cache.
+    """
+    r = json.loads(raw, parse_int=_ProofNumber, parse_float=_ProofNumber)
+    if r.get("domain") != "ball" or "proof_witness" in r:
+        return None
+    if type(r.get("degree")) is not _ProofNumber or r.get("quality") not in ("PI", "PO", "NI", "NO"):
+        return None
+    dim = r.get("dimension")
+    if dim is not None and type(dim) is not _ProofNumber:
+        return None
+    rows = r["nodes"]
+    if not rows or any(len(row) != 4 or any(type(value) is not _ProofNumber for value in row) for row in rows):
+        return None
+    # Keep the entire canonical ordered tuple data and exact decimal spellings.
+    # Python's bytes-key equality compares the whole key, even on a collision.
+    core = [r["domain"], r["degree"], r["quality"], dim, rows]
+    return json.dumps(core, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+
+
+class BallProofCache:
+    """Bounded, in-process cache of successful proofs, never read from disk."""
+
+    def __init__(self, max_key_bytes=32 * 1024 * 1024):
+        self.entries = OrderedDict()
+        self.key_bytes = 0
+        self.max_key_bytes = max_key_bytes
+
+    def lookup(self, key):
+        if key is None or key not in self.entries:
+            return None
+        self.entries.move_to_end(key)
+        return deepcopy(self.entries[key])
+
+    def remember(self, key, res):
+        if key is None or len(key) > self.max_key_bytes or verdict(res) != (True, True):
+            return
+        if key in self.entries:
+            self.entries.move_to_end(key)
+            return
+        while self.key_bytes + len(key) > self.max_key_bytes:
+            old, _ = self.entries.popitem(last=False)
+            self.key_bytes -= len(old)
+        self.entries[key] = deepcopy((res["id"], res["stored"], res["exist"]))
+        self.key_bytes += len(key)
+
+
+def check_rule(path, proof_cache=None):
     with open(path, "rb") as fh:
         raw = fh.read()
     r = unpack_rule(json.loads(raw.decode("utf8"), parse_float=Fraction))
@@ -3864,7 +3921,14 @@ def check_rule(path):
     if dom == "ball":
         # spherical product rules of the unit ball have their own proof (tools/ball_proof.py)
         import ball_proof
-        out["stored"], out["exist"] = ball_proof.check(n, Xq, Wq)
+        key = exact_ball_proof_key(raw) if proof_cache is not None else None
+        cached = proof_cache.lookup(key) if proof_cache is not None else None
+        if cached is None:
+            out["stored"], out["exist"] = ball_proof.check(n, Xq, Wq)
+            if proof_cache is not None:
+                proof_cache.remember(key, out)
+        else:
+            out["proof_reused_from"], out["stored"], out["exist"] = cached
         out["seconds"] = round(time.time() - t0, 2)
         return out
     if dom == "shell":
@@ -4106,8 +4170,9 @@ def main():
     hard2 = 0
     if not files:
         print("no rule files to check")
+    proof_cache = BallProofCache()
     for f in files:
-        res = check_rule(f)
+        res = check_rule(f, proof_cache)
         ok1, ok2 = verdict(res)
         res["ok_stored"] = ok1
         res["ok_exist"] = ok2
@@ -4119,6 +4184,8 @@ def main():
             info = "%s exact rule within %.1e, proven %s" % (ex["mode"], ex["dist"], ex["quality_proved"])
         else:
             info = "%s not proven: %s" % (ex.get("mode", "-"), ex.get("reason"))
+        if res.get("proof_reused_from"):
+            info += " [identical input proved earlier this run: %s]" % res["proof_reused_from"]
         print("%-34s %s %s  residual <= %.1e  %s  (%.1fs)" % (res["id"], "ok " if ok1 else "BAD", "ok " if ok2 else "-- ", res["stored"]["res_bound"], info, res["seconds"]), flush=True)
         results.append(res)
         if args.fail_fast and (not ok1 or (args.strict and not ok2)):
