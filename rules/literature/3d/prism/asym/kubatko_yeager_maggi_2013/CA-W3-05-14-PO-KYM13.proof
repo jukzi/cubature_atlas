@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-05-14-PO-KYM13",
+ "file": "rules/literature/3d/prism/asym/kubatko_yeager_maggi_2013/CA-W3-05-14-PO-KYM13.json",
+ "domain": "prism",
+ "degree": 5,
+ "points": 14,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "c4d552ed240585e5",
+ "stored": {
+  "res_bound": 3.851690961517438e-14,
+  "res_ok": true,
+  "margin_exact": -0.00853167701932,
+  "minw_exact": 0.0218940466696825,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.421144118234102e-17,
+  "kratio": 0.6666666668359121,
+  "mode": "full",
+  "equations": 56,
+  "unknowns": 56,
+  "dist": 2.863771317646913e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
