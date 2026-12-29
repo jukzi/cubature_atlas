@@ -10,8 +10,8 @@ from atlas_kernels import compiled, legendre as legendre_tables
 from itertools import product
 from scipy.optimize import least_squares
 
-DIM = {"interval": 1, "square": 2, "cube": 3, "triangle": 2, "tetra": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
-VOL = {"interval": 2.0, "square": 4.0, "cube": 8.0, "triangle": 0.5, "tetra": 1 / 6, "pyramid": 4 / 3, "sphere": 4 * np.pi, "ball": 4 * np.pi / 3, "shell": 7 * np.pi / 6, "prism": 1.0, "disk": np.pi, "torus": 8 * np.pi ** 2, "tesseract": 16.0, "pentatope": 1 / 24, "hyperball": np.pi**2 / 2, "sphere3": 2 * np.pi**2}
+DIM = {"interval": 1, "square": 2, "cube": 3, "triangle": 2, "tetra": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
+VOL = {"interval": 2.0, "square": 4.0, "cube": 8.0, "triangle": 0.5, "tetra": 1 / 6, "pyramid": 4 / 3, "sphere": 4 * np.pi, "ball": 4 * np.pi / 3, "shell": 7 * np.pi / 6, "prism": 1.0, "disk": np.pi, "torus": 8 * np.pi ** 2, "cylinder": 2 * np.pi, "cone": np.pi / 3, "tesseract": 16.0, "pentatope": 1 / 24, "hyperball": np.pi**2 / 2, "sphere3": 2 * np.pi**2}
 BOX = ("interval", "square", "cube", "tesseract")
 
 
@@ -434,6 +434,10 @@ def margin(name, X):
     if name == "shell":
         r = np.linalg.norm(X, axis=1)
         return min(1 - r.max(), r.min() - 0.5)
+    if name == "cylinder":
+        return min(1 - np.hypot(X[:, 0], X[:, 1]).max(), (1 - np.abs(X[:, 2])).min())
+    if name == "cone":
+        return min((X[:, 2] - np.hypot(X[:, 0], X[:, 1])).min(), (1 - X[:, 2]).min())
     if name == "torus":
         return -np.abs(np.sqrt((np.hypot(X[:, 0], X[:, 1]) - 2.0) ** 2 + X[:, 2] ** 2) - 1.0).max()
     if name in ("sphere3", "sphere"):

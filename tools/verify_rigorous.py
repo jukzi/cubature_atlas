@@ -3873,6 +3873,12 @@ def check_rule(path):
         out["stored"], out["exist"] = shell_proof.check(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
+    if dom in ("cylinder", "cone"):
+        # rules on the circular cylinder and the cone have their own proof (tools/volume_proof.py)
+        import volume_proof
+        out["stored"], out["exist"] = volume_proof.check(dom, n, Xq, Wq)
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     if dom == "torus":
         # rules on the torus surface have their own proof (tools/torus_proof.py)
         import torus_proof

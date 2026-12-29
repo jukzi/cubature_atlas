@@ -28,6 +28,8 @@ DOMAIN_LABEL = {
     "prism": "Prism",
     "disk": "Disk",
     "torus": "Torus",
+    "cylinder": "Cylinder",
+    "cone": "Cone",
     "tesseract": "Tesseract",
     "pentatope": "Pentatope",
     "sphere3": "Hypersphere",

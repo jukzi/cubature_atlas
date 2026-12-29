@@ -29,7 +29,7 @@ HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
 DPI = 150
-DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "tesseract", "pentatope", "sphere3", "hyperball")
+DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "cylinder", "cone", "tesseract", "pentatope", "sphere3", "hyperball")
 DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
     "interval": "Interval",
@@ -44,6 +44,8 @@ LABEL = {
     "prism": "Prism",
     "disk": "Disk",
     "torus": "Torus",
+    "cylinder": "Cylinder",
+    "cone": "Cone",
     "tesseract": "Tesseract",
     "pentatope": "Pentatope",
     "sphere3": "Hypersphere",
@@ -62,6 +64,8 @@ DIM = {
     "prism": 3,
     "disk": 2,
     "torus": 3,
+    "cylinder": 3,
+    "cone": 3,
     "tesseract": 4,
     "pentatope": 4,
     "sphere3": 4,
@@ -124,6 +128,13 @@ def angle_point(domain, p):
         # longitude / pi, latitude / (pi / 2) and the radius mapped from [1/2, 1] to [-1, 1]
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
         return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.asin(max(-1.0, min(1.0, float(p[2]) / r))) / HPI, 4.0 * r - 3.0]
+    if domain == "cylinder":
+        # angle around the axis / pi, 2 radius - 1 and z: the cylinder as the cube [-1, 1]^3
+        return [math.atan2(float(p[1]), float(p[0])) / math.pi, 2.0 * math.hypot(float(p[0]), float(p[1])) - 1.0, float(p[2])]
+    if domain == "cone":
+        # angle around the axis / pi, 2 radius / z - 1 and 2 z - 1: the cone as the cube [-1, 1]^3
+        z = max(float(p[2]), 1e-14)
+        return [math.atan2(float(p[1]), float(p[0])) / math.pi, 2.0 * math.hypot(float(p[0]), float(p[1])) / z - 1.0, 2.0 * z - 1.0]
     if domain == "torus":
         # angle around the axis / pi and angle around the tube / pi: the torus as the square [-1, 1]^2
         rho = math.hypot(float(p[0]), float(p[1]))
@@ -193,6 +204,11 @@ def trig_weight(domain, p, aw):
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
         cphi = math.sqrt(max(1e-12, 1.0 - (float(p[2]) / max(r, 1e-14)) ** 2))
         return aw / max(1e-6, r * r * cphi)
+    if domain == "cylinder":
+        return aw / max(1e-6, math.hypot(float(p[0]), float(p[1])) * 0.5 * math.pi)
+    if domain == "cone":
+        rho = math.hypot(float(p[0]), float(p[1]))
+        return aw / max(1e-6, rho * float(p[2]) * 0.25 * math.pi)
     if domain == "torus":
         # area element (R + cos v) du dv of the square (u, v) / pi
         rho = math.hypot(float(p[0]), float(p[1]))
@@ -276,6 +292,10 @@ def in_domain(domain, p, tol=1e-12):
         return 0.5 - tol <= math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) <= 1.0 + tol
     if domain == "ball":
         return math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) <= 1.0 + tol
+    if domain == "cylinder":
+        return math.hypot(float(p[0]), float(p[1])) <= 1.0 + tol and abs(float(p[2])) <= 1.0 + tol
+    if domain == "cone":
+        return math.hypot(float(p[0]), float(p[1])) <= float(p[2]) + tol and float(p[2]) <= 1.0 + tol
     if domain == "torus":
         return abs(math.sqrt((math.hypot(float(p[0]), float(p[1])) - TORUS_R) ** 2 + float(p[2]) ** 2) - 1.0) <= tol
     if domain == "sphere":

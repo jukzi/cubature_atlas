@@ -298,7 +298,7 @@ def edges_of_faces_have_rules(dom, X, d):
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
     """None where the family does not exist (interval, pyramid, sphere, ball, prism, disk)."""
-    if dom in ("interval", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "hyperball", "sphere3"):
+    if dom in ("interval", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "cylinder", "cone", "hyperball", "sphere3"):
         return None
     return bool(symmetry == "full" and W.min() > 0 and facets_have_rules(dom, X, facet_degree(dom, n)))
 

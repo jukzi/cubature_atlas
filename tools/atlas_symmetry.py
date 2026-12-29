@@ -3,7 +3,7 @@ import itertools
 from itertools import product
 import numpy as np
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
 SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball", "shell", "tesseract", "hyperball", "sphere3"}
 
 def domain_maps(dom):
@@ -219,7 +219,7 @@ def symmetry_key(dom, h):
             return "none"
         k, refl = disk_group(h)
         return ("d%d" if refl else "c%d") % k if k > 1 else "mirror"
-    if dom == "torus":
+    if dom in ("torus", "cylinder", "cone"):
         # infinite group (rotations about the axis, vertical mirrors, the mirror z -> -z): finite subgroup g<order>
         return "none" if n <= 1 else "g%d" % n
     full = len(domain_maps(dom))
@@ -343,7 +343,7 @@ def symmetry_maps(r):
     sc = 1e3 / max(float(np.abs(w).max()), 1e-300)
     if dom == "disk":
         return disk_maps(x, w, sc)
-    if dom == "torus":
+    if dom in ("torus", "cylinder", "cone"):
         return torus_maps(x, w, sc)
     z0 = sorted_rows(np.hstack([x, w[:, None] * sc]))
     h = []
