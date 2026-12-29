@@ -1,0 +1,21 @@
+{
+  "id": "hunkins_1975",
+  "tag": "HK",
+  "role": "literature",
+  "name": {
+    "en": "Hunkins 1975 (square, literature)",
+    "de": "Hunkins 1975 (Quadrat, Literatur)"
+  },
+  "short": {
+    "en": "Hunkins",
+    "de": "Hunkins"
+  },
+  "description": {
+    "en": "Rules for the square from the literature, reproduced for comparison: D. R. Hunkins: Cubatures of precision 2k and 2k+1 for hyperrectangles. Math. Comp. 29(132) (1975) 1098–1104. doi:10.1090/S0025-5718-1975-0388738-X. The two examples of the paper (k = 3: degree 7, 12 nodes; k = 5: degree 11, 30 nodes, some outside). The paper prints its nodes with only 5 to 6 decimals, so the rules are recomputed to full precision from its construction (Theorem 3.2) and checked against the printed tables (code/import_hunkins_1975.py); the build re-checks the moment equations.",
+    "de": "Regeln für das Quadrat aus der Literatur, zum Vergleich übernommen: D. R. Hunkins: Cubatures of precision 2k and 2k+1 for hyperrectangles. Math. Comp. 29(132) (1975) 1098–1104. doi:10.1090/S0025-5718-1975-0388738-X. Die beiden Beispiele der Arbeit (k = 3: Grad 7, 12 Knoten; k = 5: Grad 11, 30 Knoten, einige außen). Die Arbeit druckt ihre Knoten nur mit 5 bis 6 Nachkommastellen; die Regeln sind deshalb nach ihrer Konstruktion (Satz 3.2) auf volle Genauigkeit nachgerechnet und mit den gedruckten Tabellen verglichen (code/import_hunkins_1975.py); der Build rechnet die Momentengleichungen nach."
+  },
+  "references": [
+    70
+  ],
+  "author": "Hunkins"
+}

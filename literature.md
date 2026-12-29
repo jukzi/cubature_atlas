@@ -149,6 +149,12 @@ Two 18-point rules of degree 9 for the square and one 18-point rule for the disk
 
 Summary in our own words: the paper constructs cubature rules of degree 9 with 19 points for planar regions and weight functions that are symmetric in each variable, and with 18 points where they exist; it lists two 18-point rules for the square and one for the disk with 20 digits.
 
+### D. R. Hunkins: Cubatures of precision 2k and 2k+1 for hyperrectangles. Math. Comp. 29 (1975) 1098–1104. <https://doi.org/10.1090/S0025-5718-1975-0388738-X>
+
+Square rules of degree 7 (12 nodes) and degree 11 (30 nodes), stored in the family `hunkins_1975`, made by `code/import_hunkins_1975.py`. The printed tables have 5 to 6 decimals; the rules are recomputed to full precision from the paper's own construction.
+
+Summary in our own words: the paper builds cubature rules of degree 2k, and for odd k of degree 2k+1, with (k+1)k^(n-1) nodes on the n-cube from generalised Radau and Gauss rules.
+
 ### H. M. Möller: Kubaturformeln mit minimaler Knotenzahl. Numer. Math. 25 (1976) 185–200. <https://doi.org/10.1007/BF01462272>
 
 Lower bounds for the number of nodes; listed in the references of the documentation (`content/references.json`).

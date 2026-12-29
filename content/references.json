@@ -102,6 +102,12 @@
     "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
   },
   {
+    "y": "1975",
+    "t": "D. R. Hunkins: Cubatures of precision 2k and 2k+1 for hyperrectangles. Math. Comp. 29(132) (1975) 1098–1104. Square rules of degree 2k+1 with (k+1)k nodes from generalised Radau rules.",
+    "u": "https://doi.org/10.1090/S0025-5718-1975-0388738-X",
+    "n": 70
+  },
+  {
     "n": 3,
     "y": "1976",
     "t": "H. M. Möller: Kubaturformeln mit minimaler Knotenzahl. Numerische Mathematik 25 (1976), 185–200.",
