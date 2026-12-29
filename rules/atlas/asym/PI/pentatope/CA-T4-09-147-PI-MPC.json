@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "One-node elimination from CA-T4-09-148-PI-SLT with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
  "reproduce": {"script": "code/refit4d.py", "seed": 412, "command": "python code/refit4d.py --source rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-09-148-PI-SLT.json --degree 9 --seed 412 --starts 1 --nfev 180 --seconds 200 --out results"},
