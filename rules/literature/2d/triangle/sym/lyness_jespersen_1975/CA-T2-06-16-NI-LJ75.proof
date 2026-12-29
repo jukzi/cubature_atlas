@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-06-16-NI-LJ75",
+ "file": "rules/literature/2d/triangle/sym/lyness_jespersen_1975/CA-T2-06-16-NI-LJ75.json",
+ "domain": "triangle",
+ "degree": 6,
+ "points": 16,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "47e8bb42c02c650a",
+ "stored": {
+  "res_bound": 9.319190921598383e-15,
+  "res_ok": true,
+  "margin_exact": -4.163336342344337e-17,
+  "minw_exact": -0.2892857142857144,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.387069386733666e-17,
+  "kratio": 0.6666666666671364,
+  "mode": "sym6",
+  "equations": 12,
+  "unknowns": 13,
+  "dist": 2.0488599953388923e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
