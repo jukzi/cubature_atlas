@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-09-59-PI-WV",
+ "file": "rules/literature/3d/tetra/sym/witherden_vincent_2015/CA-T3-09-59-PI-WV.json",
+ "domain": "tetra",
+ "degree": 9,
+ "points": 59,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cc56e8d36cf283ba",
+ "stored": {
+  "res_bound": 5.770420503408144e-15,
+  "res_ok": true,
+  "margin_exact": 6.198169944546509e-10,
+  "minw_exact": 1.0719880293209398e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.8844966212134725e-17,
+  "kratio": 0.6666666666684963,
+  "mode": "sym24",
+  "equations": 27,
+  "unknowns": 29,
+  "dist": 1.887123459090876e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}
