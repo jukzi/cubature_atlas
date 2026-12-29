@@ -29,7 +29,7 @@ HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
 DPI = 150
-DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "prism", "disk", "tesseract", "pentatope", "sphere3", "hyperball")
+DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "shell", "prism", "disk", "tesseract", "pentatope", "sphere3", "hyperball")
 DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
     "interval": "Interval",
@@ -40,6 +40,7 @@ LABEL = {
     "pyramid": "Pyramid",
     "sphere": "Sphere",
     "ball": "Ball",
+    "shell": "Spherical shell",
     "prism": "Prism",
     "disk": "Disk",
     "tesseract": "Tesseract",
@@ -56,6 +57,7 @@ DIM = {
     "pyramid": 3,
     "sphere": 3,
     "ball": 3,
+    "shell": 3,
     "prism": 3,
     "disk": 2,
     "tesseract": 4,
@@ -115,6 +117,10 @@ def angle_point(domain, p):
     if domain == "disk":
         # polar angle / pi and radius as 2 r - 1: the disk as the rectangle [-1, 1]^2
         return [math.atan2(float(p[1]), float(p[0])) / math.pi, 2.0 * math.hypot(float(p[0]), float(p[1])) - 1.0]
+    if domain == "shell":
+        # longitude / pi, latitude / (pi / 2) and the radius mapped from [1/2, 1] to [-1, 1]
+        r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
+        return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.asin(max(-1.0, min(1.0, float(p[2]) / r))) / HPI, 4.0 * r - 3.0]
     if domain == "ball":
         # longitude / pi, latitude / (pi / 2) and 2 radius - 1: the ball as the cube [-1, 1]^3
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
@@ -175,7 +181,7 @@ def trig_weight(domain, p, aw):
     if domain == "disk":
         # area element r dr dphi = r (1/2) (pi) du dv of the rectangle (u, v) = (phi / pi, 2 r - 1)
         return aw / max(1e-6, math.hypot(float(p[0]), float(p[1])) * 0.5 * math.pi)
-    if domain == "ball":
+    if domain in ("ball", "shell"):
         # volume element r^2 cos(latitude) dr d lon d lat of the angle box
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
         cphi = math.sqrt(max(1e-12, 1.0 - (float(p[2]) / max(r, 1e-14)) ** 2))
@@ -255,6 +261,8 @@ def trig_weight(domain, p, aw):
 
 def in_domain(domain, p, tol=1e-12):
     """Return True if the physical node p lies in the closed reference domain."""
+    if domain == "shell":
+        return 0.5 - tol <= math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) <= 1.0 + tol
     if domain == "ball":
         return math.sqrt(float(p[0]) ** 2 + float(p[1]) ** 2 + float(p[2]) ** 2) <= 1.0 + tol
     if domain == "sphere":

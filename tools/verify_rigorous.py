@@ -3846,6 +3846,12 @@ def check_rule(path):
         out["stored"], out["exist"] = ball_proof.check(n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
+    if dom == "shell":
+        # spherical product rules of the spherical shell have their own proof (tools/shell_proof.py)
+        import shell_proof
+        out["stored"], out["exist"] = shell_proof.check(n, Xq, Wq)
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     if dom == "disk":
         # the unit disk has its own proof (tools/verify_disk.py): exact integer evaluation of the Zernike functions
         import verify_disk
