@@ -20,7 +20,10 @@ from rule_io import unpack_rule
 DEFAULT_ORDERS = (1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50)
 
 
-SAMPLE_ORDERS = (83, 127, 250, 255, 256)
+# First Kronrod extension covering each interval row, including 201 and 501.
+TABLE_DEGREES = (*range(1, 202, 2), 251, 383, 501, 751, 767, 769)
+TABLE_ORDERS = {max(1, degree // 3) for degree in TABLE_DEGREES}
+SAMPLE_ORDERS = tuple(sorted(TABLE_ORDERS.difference(DEFAULT_ORDERS)))
 
 
 def expected_degree(m):

@@ -73,7 +73,7 @@ Cited by the polyhedral sphere literature families for constructions from finite
 
 ### A. S. Kronrod: Integration with control of accuracy. Dokl. Akad. Nauk SSSR 154(2) (1964) 283–286. <https://www.mathnet.ru/eng/dan29027>
 
-Optimal $(2m+1)$-point extensions $K_{2m+1}$ of the $m$-point Gauss–Legendre rule on $[-1, 1]$ (with sixteen-place tables in A. S. Kronrod: *Nodes and weights of quadrature formulas*, Consultants Bureau, New York, 1965, authorized translation from the Russian edition, Nauka, Moscow, 1964). Basis of the interval family `gauss_kronrod`, recomputed by `code/gauss_kronrod_rules.py`.
+Optimal $(2m+1)$-point extensions $K_{2m+1}$ of the $m$-point Gauss–Legendre rule on $[-1, 1]$ (with sixteen-place tables in A. S. Kronrod: *Nodes and weights of quadrature formulas*, Consultants Bureau, New York, 1965, authorized translation from the Russian edition, Nauka, Moscow, 1964). Basis of the interval family `gauss_kronrod`, recomputed by `code/gauss_kronrod_rules.py`. For odd target degree $d$, the smallest covering base order is $m=\max(1,\lfloor d/3\rfloor)$, since the exact degree is $3m+1+(m\bmod 2)$.
 
 > No abstract available
 
