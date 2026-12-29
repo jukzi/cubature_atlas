@@ -1,0 +1,22 @@
+{
+  "id": "mulder_2026",
+  "tag": "MUL26",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Mulder (2026)",
+    "de": "Mulder (2026)"
+  },
+  "short": {
+    "en": "Mulder",
+    "de": "Mulder"
+  },
+  "description": {
+    "en": "Fully symmetric pentatope quadrature for mass and stiffness matrices, with positive weights. Degrees refer to ordinary total polynomial exactness, not the enriched finite-element space.",
+    "de": "Vollsymmetrische Pentatop-Quadratur für Massen- und Steifigkeitsmatrizen mit positiven Gewichten. Grade beziehen sich auf die gewöhnliche Polynomexaktheit, nicht auf den angereicherten Finite-Elemente-Raum."
+  },
+  "author": "W. A. Mulder",
+  "references": [
+    151
+  ]
+}
