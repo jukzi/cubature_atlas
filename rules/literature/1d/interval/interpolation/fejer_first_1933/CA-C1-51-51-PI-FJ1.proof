@@ -1,0 +1,33 @@
+{
+ "id": "CA-C1-51-51-PI-FJ1",
+ "file": "rules/literature/1d/interval/interpolation/fejer_first_1933/CA-C1-51-51-PI-FJ1.json",
+ "domain": "interval",
+ "degree": 51,
+ "points": 51,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fe331cf982a49d2c",
+ "stored": {
+  "res_bound": 2.0810767791522095e-14,
+  "res_ok": true,
+  "margin_exact": 0.0004742802866341,
+  "minw_exact": 0.0016552452755502559,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1727491344462364e-16,
+  "kratio": 0.6666666668347304,
+  "mode": "sym2",
+  "equations": 26,
+  "unknowns": 51,
+  "dist": 3.0393883531725873e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.06,
+ "ok_stored": true,
+ "ok_exist": true
+}

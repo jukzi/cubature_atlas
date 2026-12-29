@@ -12,7 +12,7 @@
  "source": "Fejér (1933); weight formula Waldvogel (2006), Eq. (2.3): https://people.math.ethz.ch/~waldvoge/Papers/fejer.pdf",
  "reference": 138,
  "method": "Analytic Fejér 1 rule from published Chebyshev grid and exact trigonometric weight formula (220-bit ball arithmetic, rounded to binary64); no fitting.",
- "status": "proposed",
+ "status": "proven",
  "interpolation": {
   "degree": 100,
   "condition": 9.363147319955814
