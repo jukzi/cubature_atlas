@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-07-15-PI-WSJ14",
+ "file": "rules/literature/2d/triangle/sym/williams_shunn_jameson_2014/CA-T2-07-15-PI-WSJ14.json",
+ "domain": "triangle",
+ "degree": 7,
+ "points": 15,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6006dc66714cf659",
+ "stored": {
+  "res_bound": 1.7252339391363842e-14,
+  "res_ok": true,
+  "margin_exact": 0.03587087769573399,
+  "minw_exact": 0.008957727506151512,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.2101849285312234e-17,
+  "kratio": 0.666666666666823,
+  "mode": "sym6",
+  "equations": 12,
+  "unknowns": 13,
+  "dist": 8.501907123416803e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

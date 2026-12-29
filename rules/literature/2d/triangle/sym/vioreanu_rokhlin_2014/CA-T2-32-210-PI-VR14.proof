@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-32-210-PI-VR14",
+ "file": "rules/literature/2d/triangle/sym/vioreanu_rokhlin_2014/CA-T2-32-210-PI-VR14.json",
+ "domain": "triangle",
+ "degree": 32,
+ "points": 210,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "411ead40a650fbbe",
+ "stored": {
+  "res_bound": 6.253886297713819e-15,
+  "res_ok": true,
+  "margin_exact": 0.0031518213837723914,
+  "minw_exact": 7.154296195388142e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2112036594157061e-16,
+  "kratio": 0.6666666672468401,
+  "mode": "sym6",
+  "equations": 142,
+  "unknowns": 150,
+  "dist": 2.574952933905844e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.69,
+ "ok_stored": true,
+ "ok_exist": true
+}
