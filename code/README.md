@@ -224,3 +224,7 @@ claim; a further deletion was attempted.
 ### Free-weight Ball warm deletion
 
 `python code/ball_pi_warm_reduce.py --degree 14 --source rules/atlas/asym/PI/ball/CA-B3-15-188-PI-MPC.json --seed 20261244 --seconds 180 --out candidates` reduces strictly interior PI rules by one node at a time, using a weighted nearest-neighbor centroid merge followed by damped Gauss–Newton in the Cartesian orthonormal basis. Logarithmic weights and a radial map preserve positivity and interiority; the memory guard follows available RAM. Each accepted rule is saved with the original method and reproduction chain.
+
+### Free-weight disk warm deletion
+
+`python code/disk_pi_warm_reduce.py --degree 18 --source rules/atlas/asym/PI/disk/CA-B2-19-68-PI-MPC.json --seed 20261248 --seconds 145 --out candidates` releases source antipodal symmetry and fits all real Zernike moments. A weighted nearest-neighbor centroid merge removes one node, followed by a scaled damped Gauss–Newton fit with analytic Zernike derivatives, logistic radii and logarithmic masses. Actual point deletions and failed counts are reported; each accepted candidate retains the source method and replay command. The ordinary numerical and family checks are unchanged.
