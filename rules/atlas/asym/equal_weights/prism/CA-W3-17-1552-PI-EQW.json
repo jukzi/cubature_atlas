@@ -1561,7 +1561,7 @@
   [0.07546546828629527, 0.16351480876578872, -0.5030378028854323, 0.0006443298969072165],
   [0.1568763375423028, 0.7623155618680431, -0.32763140419661685, 0.0006443298969072165]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
