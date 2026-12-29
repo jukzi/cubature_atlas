@@ -168,6 +168,37 @@ def evaluate(c,exps,G,free,radius=F(0),residual=False):
     return flint.arb_mat(M+N,1,fs) if residual else None,flint.arb_mat(M+N,len(free),rows)
 
 
+def rigorous_inverse_proposal(c,b,A,M,q):
+    """High precision complete-pivot proposal for ill-conditioned monomials.
+    Every final inverse entry is a dyadic midpoint; the later Arb self-map,
+    not this numerical pivot search, is the certificate.
+    """
+    import flint
+    _,J=evaluate(c,b,A,list(range(q)))
+    R=[[J[i,j].mid() for j in range(q)] for i in range(M)]
+    cols=list(range(q))
+    for i in range(M):
+        v=max(R[i],key=lambda x:float(abs(x)))
+        if v.is_zero():return None,None
+        R[i]=[x/v for x in R[i]]
+    for k in range(M):
+        i,j=max(((i,j) for i in range(k,M) for j in range(k,q)),
+                key=lambda ij:float(abs(R[ij[0]][ij[1]])))
+        if R[i][j].contains(0):return None,None
+        R[k],R[i]=R[i],R[k]
+        for row in R:row[k],row[j]=row[j],row[k]
+        cols[k],cols[j]=cols[j],cols[k]
+        for i in range(k+1,M):
+            a=R[i][k]/R[k][k]
+            for j in range(k+1,q):R[i][j]-=a*R[k][j]
+    free=sorted(cols[:M])
+    mat=flint.arb_mat(M,M,[J[i,j] for i in range(M) for j in free])
+    try:inv=mat.inv()
+    except (ValueError,ZeroDivisionError):return None,None
+    if not all(inv[i,j].is_finite() for i in range(M) for j in range(M)):return None,None
+    return free,flint.arb_mat(M,M,[inv[i,j].mid() for i in range(M) for j in range(M)])
+
+
 def prove_quadratic_group(n,Xq,Wq):
     # Explicit bounded implementation; larger degrees require streamed
     # action/Jacobian evaluation and are left uncertified rather than relaxed.
@@ -190,13 +221,15 @@ def prove_quadratic_group(n,Xq,Wq):
                 if b is None:continue
                 groups,c=s;Jf=numeric(c,b,G)
                 try:free,Y=approximate_inverse(Jf,M,q)
-                except np.linalg.LinAlgError:continue
-                if free is None:continue
+                except np.linalg.LinAlgError:free,Y=None,None
                 import flint
-                with flint.ctx.workprec(160):
+                with flint.ctx.workprec(280 if free is None else 160):
                     root=flint.arb(d).sqrt()
                     A=[[[(_aq(F(int(a)))+_aq(F(int(b0)))*root)/4 for a,b0 in row] for row in mat] for mat in g]
-                    Y=flint.arb_mat(M,M,[_aq(F(float(v))) for v in Y.flat])
+                    if free is None:
+                        free,Y=rigorous_inverse_proposal(c,b,A,M,q)
+                        if free is None:continue
+                    else:Y=flint.arb_mat(M,M,[_aq(F(float(v))) for v in Y.flat])
                     # Refine only the internal proof-box centre, never the
                     # stored source. Dyadic Arb midpoints are exact rationals,
                     # and the final displacement is fully accounted for.
