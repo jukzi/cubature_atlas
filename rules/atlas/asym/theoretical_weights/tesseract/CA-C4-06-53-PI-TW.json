@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Least squares on scaled monomial moments with density-normalized weights and interior coordinates.",
  "reproduce": {"script": "code/theoretical_4d.py", "seed": 1, "command": "python code/theoretical_4d.py tesseract 6 53 1"},
  "nodes": [
