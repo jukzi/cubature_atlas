@@ -7,7 +7,7 @@
  "points": 61,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "S. Geevers, W. A. Mulder, J. J. W. van der Vegt",
  "source": "S. Geevers, W.A. Mulder, J.J.W. van der Vegt, New Higher-Order Mass-Lumped Tetrahedral Elements for Wave Propagation Modelling, SIAM J. Sci. Comput. 40 (2018), A2830–A2857, DOI 10.1137/18M1175549, Table 9 of https://arxiv.org/abs/1803.10065v2.",

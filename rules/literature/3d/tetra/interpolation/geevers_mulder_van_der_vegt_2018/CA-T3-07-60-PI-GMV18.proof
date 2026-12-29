@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-07-60-PI-GMV18",
+ "file": "rules/literature/3d/tetra/interpolation/geevers_mulder_van_der_vegt_2018/CA-T3-07-60-PI-GMV18.json",
+ "domain": "tetra",
+ "degree": 7,
+ "points": 60,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cf1d1fcc778599f8",
+ "stored": {
+  "res_bound": 6.100383811046048e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 9.319146955767177e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.163336342344346e-17,
+  "kratio": 0.6666666666666691,
+  "mode": "sym24",
+  "equations": 19,
+  "unknowns": 22,
+  "dist": 2.6367814875971646e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}
