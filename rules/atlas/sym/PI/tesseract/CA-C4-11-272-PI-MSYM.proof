@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-11-272-PI-MSYM",
+ "file": "rules/atlas/sym/PI/tesseract/CA-C4-11-272-PI-MSYM.json",
+ "domain": "tesseract",
+ "degree": 11,
+ "points": 272,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ea7380df08a29486",
+ "stored": {
+  "res_bound": 1.9088054403531862e-17,
+  "res_ok": true,
+  "margin_exact": 0.0266767935694457,
+  "minw_exact": 0.013722845438847003,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 9.430239595220416e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 18,
+  "unknowns": 18,
+  "orbits": 8,
+  "dev": 9.430239595220416e-17,
+  "box": 7.45270663594569e-43,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.87,
+ "ok_stored": true,
+ "ok_exist": true
+}
