@@ -3652,6 +3652,10 @@ function comparisonSymmetry(dom,actual,key){
   if(key==='none')return actual==='none';
   if(actual==='full'||actual===key)return true;
   if(key==='full')return false;
+  // Disk groups are dynamic C_k/D_k keys, not entries in SY_GEN.
+  // Use the same subgroup criterion as the symmetry winner.
+  if(dom==='disk')return comparisonGroupContains(dom,actual,key);
+  if(!SY_GEN[dom]?.[actual]||!SY_GEN[dom]?.[key]||!SY_GEN[dom]?.full)return false;
   var group=syGroup(dom,actual).G;
   if(group.length%syGroup(dom,key).G.length)return false;
   return syGroup(dom,'full').G.some(function(Q){
@@ -3660,6 +3664,11 @@ function comparisonSymmetry(dom,actual,key){
       return group.some(h=>sySame(image,syMul(h,Q)));
     });
   });
+}
+function comparisonSymmetryRows(dom){
+  return (SY_KEYS[dom]||[]).filter(key=>key!=='none').map(key=>({
+    key,label:dom==='disk'?syDiskSpec(key).name:'sym_'+dom+'_'+key
+  }));
 }
 function comparisonNumbers(dom,r){
   var interpol={degree:r.missing?undefined:r.deg,interpolationDegree:r.interpolation?.degree,interpolationCondition:r.interpolation?.condition};
@@ -3770,9 +3779,9 @@ function renderComparison(){
     if(href){
       var link=document.createElement('a');
       link.href=href;
-      link.textContent=t(label);
+      link.textContent=t(label)||label;
       th.append(link);
-    }else th.textContent=t(label);
+    }else th.textContent=t(label)||label;
     row.append(th);
     var results=pair.map(function(item,i){return value(item.rule,i);});
     pair.forEach(function(item,i){
@@ -3829,9 +3838,8 @@ function renderComparison(){
   body.insertRow().append(heading);
   var groupRow=metric('cmpSymmetryGroup',r=>r.missing?'—':(r.sym?.[2]||'—'));
   comparisonMarkWinner(groupRow,comparisonSymmetryWinner(st.dom,...comparisonRules.map(r=>r.missing?null:r.sym?.[0])));
-  (SY_KEYS[st.dom]||[]).forEach(function(key){
-    if(key==='none')return;
-    metric('sym_'+st.dom+'_'+key,r=>!r.missing&&r.sym?comparisonSymmetry(st.dom,r.sym[0],key):'—',symHref(st.dom,[key]),comparisonBooleanWinner);
+  comparisonSymmetryRows(st.dom).forEach(function({key,label}){
+    metric(label,r=>!r.missing&&r.sym?comparisonSymmetry(st.dom,r.sym[0],key):'—',symHref(st.dom,[key]),comparisonBooleanWinner);
   });
   comparisonBins.clear();
   comparisonLink=null;
