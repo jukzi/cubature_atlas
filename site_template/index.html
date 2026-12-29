@@ -5738,7 +5738,14 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     else if(st.dom==='disk'){diskCircle().forEach(function(v,i){var q=proj(v);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();}
     else if(!is3){d.verts.forEach(function(v,i){var q=proj(v);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});ctx.closePath();}
     else if(O)d.edges.forEach(function(e){var va=d.verts[e[0]],vb=d.verts[e[1]];for(var ti=0;ti<=48;ti++){var tt=ti/48,qe=proj([va[0]+tt*(vb[0]-va[0]),va[1]+tt*(vb[1]-va[1]),va[2]+tt*(vb[2]-va[2])]);if(ti===0)ctx.moveTo(qe.x,qe.y);else ctx.lineTo(qe.x,qe.y);}});
-    else if((st.dom==='sphere'||st.dom==='ball')){var sg=function(f){for(var si=0;si<=96;si++){var sa=2*Math.PI*si/96,sq=proj(f(Math.cos(sa),Math.sin(sa)));if(si===0)ctx.moveTo(sq.x,sq.y);else ctx.lineTo(sq.x,sq.y);}};
+    else if(st.dom==='sphere'){
+      // The Cartesian sphere uses the same face boundaries as its fixed QSC angle net.
+      // Under perspective the visible hemisphere ends at z=depth, not z=0.
+      var surfaceProj=function(p){var q=proj(p);q.z-=depth;return q;};
+      syQSCEdges().forEach(function(arc){syDepthPath(ctx,arc,surfaceProj,edge,1.35,false);});
+      ctx.beginPath();ctx.arc(cx,cy,scale/Math.sqrt(1-depth*depth),0,2*Math.PI);
+    }
+    else if(st.dom==='ball'){var sg=function(f){for(var si=0;si<=96;si++){var sa=2*Math.PI*si/96,sq=proj(f(Math.cos(sa),Math.sin(sa)));if(si===0)ctx.moveTo(sq.x,sq.y);else ctx.lineTo(sq.x,sq.y);}};
       sg(function(c,s2){return [c,s2,0];});sg(function(c,s2){return [0,c,s2];});sg(function(c,s2){return [s2,0,c];});}
     else d.edges.forEach(function(e){var a=proj(d.verts[e[0]]),b=proj(d.verts[e[1]]);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);});
     ctx.stroke();if(!O&&!QSC)figureTicks(ctx,st.dom,proj);else if(dim===3){}else if(dim===1){drawArcTicks(ctx,proj,(r&&r.deg)||st.n);if(r&&r.pts)drawArcLinks(ctx,proj,r.pts);}else{drawOctTicks(ctx,proj,(r&&r.deg)||st.n);drawOctRightAngles(ctx,proj);}}
