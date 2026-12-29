@@ -205,6 +205,12 @@ Cited by the non-symmetric polyhedral sphere literature family for the published
 
 > Summary in our own words: The paper presents constructions of spherical designs, including a continuous family of 12-point spherical 4-designs and exact 16-point spherical 5-designs, with algebraic descriptions of their point sets.
 
+### R. Cools, K. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7(3) (2000) 477–485. <https://doi.org/10.1007/BF03012263>
+
+Disk rules of degree 17 (57 points), 19 (69 points) and 21 (88 points), stored in the family `cools_kim_2000`, made by `code/import_cools_kim_2000.py`.
+
+Summary in our own words: the paper surveys all published cubature rules for the unit disk (Table 1, with quality and references), corrects three wrong rules of Kim and Song 1997 and adds three new rules with fewer points than known before.
+
 ### R. Cools, P. Rabinowitz: Monomial cubature rules since “Stroud”: a compilation. J. Comput. Appl. Math. 48 (1993) 309–326. <https://doi.org/10.1016/0377-0427(93)90027-9>
 
 Compilation of known rules; cited in the documentation.
