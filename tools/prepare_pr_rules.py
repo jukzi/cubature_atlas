@@ -10,7 +10,7 @@ Flow for rule files added or modified against --base:
      - Minimise the L2 norm of its weights (tools/minimize_l2.py --write), unless it is a validated exact copy, a literature or Gauss rule, an interval rule, or has negative weights.
      - Keep the pre-minimisation file if minimisation would change the rule's quality (e.g. pulling a PO rule inside the domain).
   3. Prove all changed rules with interval arithmetic (tools/verify_rigorous.py --strict); write/update .proof files for rules that needed preparation.
-  Literature family files are read-only, including their proof files.
+  Published literature files stay read-only; CI may add proof and status/symmetry metadata for new literature rules, never change their numbers.
   4. Set symmetry and status "proven" on prepared rules (preserving exact decimal tokens so the proof checksum is unchanged) and run the full changed-rule check.
   5. Optionally write the working-tree rule/proof files modified or created during this run to --changed-list so CI can commit them on top of the pull request.
 """
@@ -18,8 +18,10 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -275,9 +277,9 @@ def set_proven_status_text(text):
     return new
 
 
-def finalize_rule_metadata(rule_path):
+def finalize_rule_metadata(rule_path, *, new_literature=False):
     """Ensure symmetry matches the rule data and status is 'proven' without changing stored numbers."""
-    if family_role(rule_path) in READ_ONLY_ROLES:
+    if family_role(rule_path) in READ_ONLY_ROLES and not new_literature:
         return False
     from set_symmetry import symmetry_text
     text = Path(rule_path).read_text(encoding="utf8")
@@ -290,6 +292,14 @@ def finalize_rule_metadata(rule_path):
         new = dumps_rule(data)
         if content_sha(new) != content_sha(text):
             raise ValueError("finalising rule metadata changed the rule checksum")
+    if new_literature:
+        before = unpack_rule(json.loads(text, parse_float=_Number, parse_int=_Number))
+        after = unpack_rule(json.loads(new, parse_float=_Number, parse_int=_Number))
+        for data in (before, after):
+            data.pop("status", None)
+            data.pop("symmetry", None)
+        if before != after or exact_rule_core(text) != exact_rule_core(new):
+            raise ValueError("finalising literature changed source data or provenance")
     if new != text:
         Path(rule_path).write_text(new, encoding="utf8", newline="\n")
         return True
@@ -361,9 +371,11 @@ def minimize_rule_if_applicable(rule_path, time_limit=None, base=None):
     return True
 
 
-def working_tree_rule_updates():
+def working_tree_rule_updates(new_literature=()):
     """Relative paths of rule/proof files modified or created in the working tree since HEAD."""
     paths = set()
+    allowed = {os.path.relpath(f, ROOT).replace(os.sep, "/") for f in new_literature}
+    allowed |= {f[:-5] + ".proof" for f in allowed if f.endswith(".json")}
     mod = subprocess.run(
         ["git", "diff", "--name-only", "--diff-filter=AM", "--", "rules"],
         cwd=ROOT, capture_output=True, text=True, check=True,
@@ -373,9 +385,51 @@ def working_tree_rule_updates():
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     for line in mod.splitlines() + new.splitlines():
-        if RULE_OR_PROOF_RE.match(line) and family_role(os.path.join(ROOT, line)) not in READ_ONLY_ROLES:
+        if RULE_OR_PROOF_RE.match(line) and (line in allowed or family_role(os.path.join(ROOT, line)) not in READ_ONLY_ROLES):
             paths.add(line)
     return sorted(paths)
+
+
+
+def is_new_literature(rule_path, base):
+    """Only additions, not existing or relocated published files, may be prepared."""
+    if family_role(rule_path) != "literature":
+        return False
+    path = os.path.relpath(rule_path, ROOT).replace(os.sep, "/")
+    canonical_rule_path(path)
+    commit = subprocess.run(
+        ["git", "rev-parse", "--verify", "--end-of-options", base + "^{commit}"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    candidates = list(dict.fromkeys((path, relocated_rule_path(path), legacy_rule_path(path))))
+    # ls-tree also succeeds when a path is absent, unlike git show. Errors
+    # therefore fail closed instead of being mistaken for a new file.
+    found = subprocess.run(["git", "ls-tree", "-r", "--name-only", commit, "--", *candidates],
+                           cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    return not any(f in candidates for f in found)
+
+
+def prepare_literature_from_report(report_path, paths):
+    """Persist only the successful fresh strict results for explicitly new literature.
+
+    This is called after verify_rigorous exits successfully. The report is
+    produced by that same process, never read from a PR-supplied sidecar.
+    """
+    entries = json.loads(Path(report_path).read_text(encoding="utf8"))["rules"]
+    by_path = {os.path.abspath(os.path.join(ROOT, e["file"])): e for e in entries}
+    results = []
+    for path in paths:
+        raw = Path(path).read_text(encoding="utf8")
+        data = unpack_rule(json.loads(raw))
+        e = by_path.get(os.path.abspath(path))
+        if (e is None or e.get("id") != data["id"] or e.get("sha") != content_sha(raw)
+                or e.get("ok_stored") is not True or e.get("ok_exist") is not True
+                or e.get("exist", {}).get("quality_proved") != data["quality"]):
+            raise ValueError("no matching successful fresh strict proof for " + path)
+        results.append((path, e))
+    for path, e in results:
+        Path(path).with_suffix(".proof").write_text(json.dumps(e, indent=1) + "\n", encoding="utf8", newline="\n")
+        finalize_rule_metadata(path, new_literature=True)
 
 
 def run_step(cmd):
@@ -436,6 +490,7 @@ def main():
         return rc
 
     editable = [path for path in needs_prep if family_role(path) not in READ_ONLY_ROLES]
+    new_literature = [path for path in needs_prep if is_new_literature(path, args.base)]
 
     # Step 2: minimise newly proposed / modified rules that are not yet proven.
     if editable:
@@ -461,8 +516,12 @@ def main():
     ]
     if editable:
         verify_cmd.extend(["--update", "--read-only-literature"])
-    if args.report:
-        verify_cmd.extend(["--report", args.report])
+    # A fresh report is required for new literature even without --report.
+    # Use a private, newly created report location; never consume stale data.
+    report_tmp = tempfile.TemporaryDirectory() if new_literature else None
+    report_path = str(Path(report_tmp.name) / "proofs.json") if report_tmp else args.report
+    if report_path:
+        verify_cmd.extend(["--report", report_path])
     if args.summary:
         verify_cmd.extend(["--summary", args.summary])
     # The Gauss product theorem is also applicable to a validated exact copy.
@@ -496,9 +555,21 @@ def main():
     if general_files:
         verify_cmd.extend(general_files)
         rc = run_step(verify_cmd)
+        if report_tmp and args.report and Path(report_path).is_file():
+            Path(args.report).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(report_path, args.report)
         if rc != 0:
             print("Interval proof failed; no files will be committed.", flush=True)
             return rc
+
+    if new_literature:
+        try:
+            prepare_literature_from_report(report_path, new_literature)
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            print("Cannot prepare new literature: " + str(exc), file=sys.stderr, flush=True)
+            return 1
+    if report_tmp:
+        report_tmp.cleanup()
 
     # Step 4: finalise metadata (symmetry and status 'proven') and run the full changed-rule check.
     if needs_prep:
@@ -515,7 +586,7 @@ def main():
         print("Step 4/4: All changed rules already finalised.", flush=True)
 
     if args.changed_list:
-        updates = working_tree_rule_updates()
+        updates = working_tree_rule_updates(new_literature)
         Path(args.changed_list).write_text("\n".join(updates) + ("\n" if updates else ""), encoding="utf8")
         print("Updated/created files for commit: %d" % len(updates), flush=True)
     return 0

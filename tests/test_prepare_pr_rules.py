@@ -215,6 +215,65 @@ class PreparePrRulesTests(unittest.TestCase):
                 if proof_path.exists():
                     proof_path.unlink()
 
+    def test_new_literature_is_prepared_without_changing_source_values(self):
+        # Ephemeral test fixture, never an actual published rule.
+        path = Path(ROOT) / "rules/literature/2d/taylor_2008/triangle/CA-T2-01-1-PI-TA-z.json"
+        sidecar = path.with_suffix(".proof")
+        raw = ('{"id":"CA-T2-01-1-PI-TA-z","family":"taylor_2008",'
+               '"domain":"triangle","dimension":2,"degree":1,"points":1,"quality":"PI",'
+               '"status":"proposed","origin":"literature","source":"test fixture only",'
+               '"author":"test","method":"unmodified test data",'
+               '"nodes":[[0.3333333333333333333333,0.3333333333333333333333,0.5000]]}\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            changed_list = Path(tmp) / "changed.txt"
+            try:
+                path.write_text(raw, encoding="utf8")
+                self.assertTrue(ppr.is_new_literature(str(path), "HEAD"))
+                existing = path.parent / "CA-T2-10-24-PI-TA.json"
+                self.assertFalse(ppr.is_new_literature(str(existing), "HEAD"))
+                original = existing.read_bytes()
+                self.assertFalse(ppr.finalize_rule_metadata(str(existing)))
+                self.assertEqual(existing.read_bytes(), original)
+                with patch.object(ppr, "minimize_rule_if_applicable", side_effect=AssertionError("no literature minimisation")), \
+                     patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD", "--jobs", "1", "--changed-list", str(changed_list)]):
+                    self.assertEqual(ppr.main(), 0)
+                self.assertTrue(ppr.is_proven_and_ready(str(path)))
+                final = path.read_text(encoding="utf8")
+                self.assertEqual(ppr.exact_rule_core(raw), ppr.exact_rule_core(final))
+                self.assertEqual(content_sha(raw), content_sha(final))
+                before, after = json.loads(raw), json.loads(final)
+                before.pop("status")
+                self.assertEqual(after.pop("status"), "proven")
+                self.assertEqual(after.pop("symmetry"), "full")
+                self.assertEqual(before, after)
+                self.assertEqual(set(changed_list.read_text().splitlines()),
+                                 {str(path.relative_to(ROOT)), str(sidecar.relative_to(ROOT))})
+                self.assertNotIn(str(path.relative_to(ROOT)), ppr.working_tree_rule_updates())
+                self.assertNotIn(str(sidecar.relative_to(ROOT)), ppr.working_tree_rule_updates())
+                same_proof = sidecar.read_bytes()
+                with patch.object(sys, "argv", ["prepare_pr_rules.py", "--base", "HEAD", "--jobs", "1"]):
+                    self.assertEqual(ppr.main(), 0)
+                self.assertEqual(sidecar.read_bytes(), same_proof)
+            finally:
+                path.unlink(missing_ok=True)
+                sidecar.unlink(missing_ok=True)
+
+    def test_bad_fresh_report_does_not_finalize_literature(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "CA-T2-01-1-PI-TA.json"
+            raw = dumps_rule(dict(id=path.stem, family="taylor_2008", domain="triangle", dimension=2,
+                                  degree=1, points=1, quality="PI", status="proposed",
+                                  nodes=[[1 / 3, 1 / 3]], weights=[0.5]))
+            path.write_text(raw, encoding="utf8")
+            report = Path(tmp) / "report.json"
+            result = dict(id=path.stem, file=str(path), sha=content_sha(raw), ok_stored=True,
+                          ok_exist=False, exist={"quality_proved": "PI"})
+            report.write_text(json.dumps({"rules": [result]}), encoding="utf8")
+            with self.assertRaises(ValueError):
+                ppr.prepare_literature_from_report(report, [str(path)])
+            self.assertEqual(path.read_text(encoding="utf8"), raw)
+            self.assertFalse(path.with_suffix(".proof").exists())
+
     def test_check_pending_cli_reports_true_until_proof_exists(self):
         import io
         from contextlib import redirect_stdout
