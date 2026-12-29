@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-06-35-PI-GVR",
+ "file": "rules/literature/3d/tetra/sym/gimbutas_vioreanu_rokhlin_2013/CA-T3-06-35-PI-GVR.json",
+ "domain": "tetra",
+ "degree": 6,
+ "points": 35,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0a5faabd3f785f66",
+ "stored": {
+  "res_bound": 5.816160643296475e-15,
+  "res_ok": true,
+  "margin_exact": 0.04431548387057303,
+  "minw_exact": 0.0013945222511395341,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.0816681711721716e-17,
+  "kratio": 0.6666666666666686,
+  "mode": "sym24",
+  "equations": 14,
+  "unknowns": 16,
+  "dist": 3.191893971354888e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
