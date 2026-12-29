@@ -1,0 +1,17 @@
+{
+ "id": "CA-B4-01-1-PI-MSYM",
+ "domain": "hyperball",
+ "dimension": 4,
+ "degree": 1,
+ "family": "minimal_fully_symmetric",
+ "points": 1,
+ "quality": "PI",
+ "origin": "found",
+ "status": "proposed",
+ "symmetry": "full",
+ "nodes": [
+  [0.0, 0.0, 0.0, 0.0, 4.934802200544679]
+ ],
+ "method": "Fit invariant moments on signed permutation shells of B4.",
+ "reproduce": {"script": "code/hyperball_shells.py", "seed": 128, "command": "python code/hyperball_shells.py 1 0 --seed 128 --out results"}
+}
