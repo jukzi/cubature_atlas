@@ -4712,6 +4712,15 @@ function guidePen(c,proj,keep){var last=null,lastIn=false;
    tetrahedron: the inner tetrahedra lambda_j >= sin^2 D. The triangle keeps its Gauss-Legendre guides (drawTriangleGuides).
    Drawn as polygon edges sampled in S steps (curved views and the symmetry clip need samples); on 3D domains edges behind the centre
    at a third of the opacity; the opacity falls from the outermost shell inward. */
+// Keep the stored guide preference, but circular domains have no Gauss guides.
+function gaussGuidesAvailable(dom){var dim=DOM[dom].dim;return dim>=2&&dim<4&&['sphere','disk','ball','hyperball'].indexOf(dom)<0;}
+function drawRuleGaussGuides(ctx,proj,r,O){
+  if(!st.guides||!gaussGuidesAvailable(st.dom))return;
+  var gKeep=st.sym?function(p){return inSymDomain(st.dom,p,r._orb.symPlanes);}:null;
+  if(st.dom==='triangle')drawTriangleGuides(ctx,proj,r.deg||st.n,O,gKeep);
+  else if(st.dom==='square')drawSquareCornerGuides(ctx,proj,r.deg||st.n,gKeep);
+  else drawShellGuides(ctx,proj,r.deg||st.n,st.dom,gKeep);
+}
 function shellGuideLevels(dom,n){var su=shellUnit(dom,n),Dc=centreEdgeDist(dom),L=[],k;
   for(k=0;(k+su.phi)*su.u<Dc-1e-9;k++)L.push((k+su.phi)*su.u);return L;}
 function shellGuideEdges(dom,D){var d=DOM[dom],E=[],i,j;
@@ -5841,10 +5850,7 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
     ctx.restore();
     if(hov.canvas===cv){renderTip(r,st.dom,hi,orb);placeTip(hq,cv);}}
   /* with Symmetry on, the Gauss guides are drawn only inside the symmetry domain */
-  var gKeep=st.sym?function(p){return inSymDomain(st.dom,p,r._orb.symPlanes);}:null;
-  if(st.guides&&st.dom==='triangle')drawTriangleGuides(ctx,proj,r.deg||st.n,O,gKeep);
-  else if(st.guides&&st.dom==='square')drawSquareCornerGuides(ctx,proj,r.deg||st.n,gKeep);
-  else if(st.guides&&dim>=2)drawShellGuides(ctx,proj,r.deg||st.n,st.dom,gKeep);
+  drawRuleGaussGuides(ctx,proj,r,O);
   if(comparison&&comparison.cross){
     /* The hovered node of the other plot has no counterpart here: mark where it would be. */
     var cq=dim===2?proj([comparison.cross[0],comparison.cross[1],0]):proj(comparison.cross),acc2=cssv('--accent');
@@ -6709,7 +6715,7 @@ function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;do
     if(/^https?:$/.test(link.protocol)&&link.origin!==location.origin)markExternalLink(link);
   });}
 function exClampDeg(){var lim=EXMX();if(st.n>lim){var m=ruleAt(lim)?lim:degNext(lim,-1);st.n=m==null?lim:m;viewer();}}
-function refresh(){renderQualityControls();syncRotation4();if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=DOM[st.dom].dim<2;$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2&&DOM[st.dom].dim<4?'':'none';$('#b-dance').style.display=DOM[st.dom].dim===4?'none':'';['#b-pack','#b-sym','#b-cells'].forEach(function(q){$(q).style.display=DOM[st.dom].dim===4?'none':'';});if(DOM[st.dom].dim===4)$('#b-guides').hidden=true;$('#b-compE').hidden=DOM[st.dom].dim===4;$('#dhist').hidden=false;renderSym();renderIdeas();renderComparison();}
+function refresh(){renderQualityControls();syncRotation4();if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=!gaussGuidesAvailable(st.dom);$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2&&DOM[st.dom].dim<4?'':'none';$('#b-dance').style.display=DOM[st.dom].dim===4?'none':'';['#b-pack','#b-sym','#b-cells'].forEach(function(q){$(q).style.display=DOM[st.dom].dim===4?'none':'';});$('#b-compE').hidden=DOM[st.dom].dim===4;$('#dhist').hidden=false;renderSym();renderIdeas();renderComparison();}
 window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
