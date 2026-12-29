@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-65-13708-PI-MSYM",
+ "file": "rules/atlas/sym/PI/ball/CA-B3-65-13708-PI-MSYM.json",
+ "domain": "ball",
+ "degree": 65,
+ "points": 13708,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "93defd265a9057cb",
+ "stored": {
+  "res_bound": 1.5735538856140626e-16,
+  "res_ok": true,
+  "margin_exact": 0.001489253160030124,
+  "minw_exact": 1.2964746093752175e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 1.457474720091462e-11,
+  "r": 4.8582486339041544e-12,
+  "equations": 1239,
+  "unknowns": 1398,
+  "free": 159,
+  "orbits": 418,
+  "contraction": 9.958885123776456e-05,
+  "ratio": 0.5000995888512378,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 466.79,
+ "ok_stored": true,
+ "ok_exist": true
+}
