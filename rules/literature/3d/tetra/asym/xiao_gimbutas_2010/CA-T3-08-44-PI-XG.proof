@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-08-44-PI-XG",
+ "file": "rules/literature/3d/tetra/asym/xiao_gimbutas_2010/CA-T3-08-44-PI-XG.json",
+ "domain": "tetra",
+ "degree": 8,
+ "points": 44,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d51288f448622433",
+ "stored": {
+  "res_bound": 5.720217200215947e-15,
+  "res_ok": true,
+  "margin_exact": 0.000591010863814316,
+  "minw_exact": 0.00025232423251917644,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9524012063106735e-16,
+  "kratio": 0.6666666666940806,
+  "mode": "full",
+  "equations": 165,
+  "unknowns": 176,
+  "dist": 1.5619209650485392e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.16,
+ "ok_stored": true,
+ "ok_exist": true
+}
