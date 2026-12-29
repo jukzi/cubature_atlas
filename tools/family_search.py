@@ -42,7 +42,7 @@ SYMMETRIC = ("minimal_fully_symmetric",)
 FIXED = ()
 DISABLED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes", "polyquad_wv")
 DOMAINS = {
-    **{f: BASIC for f in BOUNDARY},
+    **{f: BASIC + FOUR_D for f in BOUNDARY},
     "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D,
     **{f: () for f in DISABLED},
     "equal_weights": ALL,
@@ -626,7 +626,7 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
-        advanced = script in ("ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py")
+        advanced = script in ("collocated_4d.py", "ball_equal_free_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -1353,6 +1353,16 @@ class Search:
 
     def four_dimensional(self):
         """Use only stock-proof-compatible native orbit solvers on 4D domains."""
+        if self.family in BOUNDARY:
+            if self.n > 11:
+                print("The 4D collocated grid supports degrees through 11.")
+                return
+            mode = ("--recursive",) if self.family == BOUNDARY[1] else ()
+            if self.dom == "tesseract" and self.n >= 4:
+                self.run("collocated_4d.py", self.dom, "--degree", self.n, *mode, "--lobatto")
+            sparse = ("--sparse",) if self.dom == "pentatope" and self.n >= 9 else ()
+            self.run("collocated_4d.py", self.dom, "--degree", self.n, *mode, *sparse)
+            return
         self.compatible_symmetric_incumbent(require_full=self.family in SYMMETRIC)
         cap = min(self.upper, self.count-1) if self.count is not None else self.upper
         if cap < self.lower:

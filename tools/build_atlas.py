@@ -728,7 +728,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         if not boundary_check.is_boundary_collocated(r["domain"], Xr, Wr, r["degree"], sym_key):
             errs.append("%s: boundary_collocated_recursive requires the criteria of boundary_collocated (positive weights, a positive "
                         "rule of the volume degree on every facet, see tools/boundary_check.py)" % where)
-        elif r["domain"] in ("cube", "tetra"):
+        elif r["domain"] in ("cube", "tetra", "tesseract", "pentatope"):
             if not boundary_check.is_recursive(r["domain"], Xr, Wr, r["degree"], sym_key):
                 errs.append("%s: boundary_collocated_recursive requires the corner nodes and positive Gauss-Lobatto rules on the edges "
                             "of every face (boundary_check.is_recursive)" % where)
@@ -1106,7 +1106,7 @@ def boundary_flags(dom, nodes, weights, degree, symmetry):
     """(bc, rec) criteria of boundary_collocated (and, in 3D, boundary_collocated_recursive), see tools/boundary_check.py."""
     Xr, Wr = np.array(nodes, dtype=float), np.array(weights, dtype=float)
     bc = boundary_check.is_boundary_collocated(dom, Xr, Wr, degree, symmetry)
-    rec = boundary_check.is_recursive(dom, Xr, Wr, degree, symmetry) if bc else (False if dom in ("cube", "tetra") else None)
+    rec = boundary_check.is_recursive(dom, Xr, Wr, degree, symmetry) if bc else (False if dom in ("cube", "tetra", "tesseract", "pentatope") else None)
     return bc, rec
 
 

@@ -100,7 +100,7 @@ def boundary(rule, recursive):
     require(boundary_check.is_boundary_collocated(*args), "positive quadrature required on every facet")
     if recursive:
         require(boundary_check.has_corners(domain, x), "missing corner")
-        if domain in ("cube", "tetra"):
+        if domain in ("cube", "tetra", "tesseract", "pentatope"):
             require(boundary_check.is_recursive(*args), "missing positive edge quadrature")
 
 

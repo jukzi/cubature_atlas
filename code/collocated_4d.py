@@ -1,0 +1,171 @@
+"""Minimise 4D collocated support on a symmetric candidate grid."""
+
+import argparse
+import itertools
+import math
+from pathlib import Path
+import sys
+
+import numpy as np
+from scipy.optimize import LinearConstraint, milp
+from scipy.sparse import coo_matrix
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import boundary_check as bc
+from rule_io import write_rule
+
+
+def grid(box, n, lobatto=False):
+    """Enumerate whole signed/permuted box or barycentric simplex orbits."""
+    if box:
+        # Standard Lobatto points use order ceil((n+3)/2). The wider grid
+        # adds one extra Lobatto point and two interior Gauss abscissae.
+        degree = (n+2)//2 if lobatto else (n+2)//2+1
+        roots = np.polynomial.legendre.Legendre.basis(degree).deriv().roots()
+        values = {0., 1.} if lobatto else {0., 1., 1/math.sqrt(3), math.sqrt(3/5)}
+        values.update(float(x) for x in roots if x > 1e-10)
+        seeds = itertools.combinations_with_replacement(sorted(values), 4)
+    else:
+        seeds = sorted({tuple(v/m for v in x)
+                        for m in range(1, max(7, 2*n+2)+1)
+                        for x in itertools.combinations_with_replacement(range(m+1), 5)
+                        if sum(x) == m})
+    for seed in seeds:
+        points = sorted(set(itertools.permutations(seed)))
+        if box:
+            points = [p for row in points for p in itertools.product(
+                *((-x, x) if x else (0.,) for x in row))]
+        yield np.array(points)
+
+
+def matrix(orbits, box, k, degree):
+    """One mean per orbit and monomial partition on a representative k-face."""
+    width = k if box else k+1
+    powers = itertools.combinations_with_replacement(range(degree+1), width)
+    if box:
+        powers = [tuple(2*i for i in p) for p in powers if 2*sum(p) <= degree]
+        means = [1/math.prod(i+1 for i in p) for p in powers]
+    else:
+        # Homogeneous barycentric monomials span all lower degrees as well.
+        powers = [p for p in powers if sum(p) == degree]
+        means = [math.factorial(k)*math.prod(math.factorial(i) for i in p)
+                 / math.factorial(k+degree) for p in powers]
+    indices = []
+    columns = []
+    for j, points in enumerate(orbits):
+        face = points[np.all(points[:, width:] == int(box), axis=1), :width]
+        if len(face):
+            indices.append(j)
+            columns.append([np.prod(face**p, axis=1).mean() for p in powers])
+    return np.array(indices), np.array(columns).T / np.array(means)[:, None]
+
+
+def balance(A, masses, sizes):
+    """Move toward the least-L2 node weights while retaining positive orbit masses."""
+    masses = masses + np.linalg.lstsq(A, 1-A@masses, rcond=None)[0]
+    scale = np.sqrt(sizes)
+    target = scale * np.linalg.lstsq(A*scale, np.ones(len(A)), rcond=None)[0]
+    step = 1.
+    for mass, goal in zip(masses, target):
+        if goal <= 0 < mass:
+            step = min(step, 0.95 * mass / (mass-goal))
+    return masses + step*(target-masses)
+
+
+def search(domain, n, recursive, lobatto=False, sparse=False):
+    """Share binary orbit selectors across the volume and every required trace."""
+    box = domain == "tesseract"
+    orbits = list(grid(box, n, lobatto))
+    sizes = [len(o) for o in orbits]
+    count = len(orbits)
+    d = bc.facet_degree(domain, n)
+    degrees = [n, d]
+    if recursive:
+        degrees.extend([d, bc.edge_degree(d), 0])
+    blocks = [matrix(orbits, box, 4-i, order) for i, order in enumerate(degrees)]
+    total = count + sum(len(indices) for indices, _ in blocks)
+    constraints = []
+    start = count
+    for indices, moments in blocks:
+        stop = start + len(indices)
+        rows = np.zeros((len(moments), total))
+        rows[:, start:stop] = moments
+        constraints.append(LinearConstraint(rows, 1, 1))
+        # Nonzero orbit masses must be strictly positive on every incident face.
+        mask = np.arange(len(indices))
+        link = coo_matrix((np.tile([1., -1.], len(indices)),
+                           (np.repeat(mask, 2), np.column_stack((mask+start, indices)).ravel())),
+                          shape=(len(indices), total))
+        minimum = 1e-6 if lobatto else 1e-4
+        constraints.append(LinearConstraint(link, -1+minimum, 0))
+        start = stop
+    objective = np.r_[sizes, np.zeros(total-count)]
+    upper = np.ones(total)
+    if sparse:
+        # Restrict the integer solve to the union of active LP trace supports.
+        # Each retained orbit must still carry positive mass on every trace.
+        relaxed = milp(objective, bounds=(0, 1), constraints=constraints)
+        if relaxed.x is None:
+            return None
+        upper[:count] = relaxed.x[:count] > 1e-10
+    result = milp(objective, integrality=np.arange(total) < count, bounds=(0, upper),
+                  constraints=constraints, options={"time_limit": 30 if n >= 7 else 8})
+    if result.x is None:
+        return None
+    keep = result.x[:count] > 0.5
+    volume = 16 if box else 1/24
+    selected = [o[:, :4] for o, use in zip(orbits, keep) if use]
+    masses = result.x[count:2*count][keep]
+    A = blocks[0][1][:, keep]
+    masses = balance(A, masses, [len(o) for o in selected])
+    if min(masses) <= 0 or np.max(abs(A@masses-1)) > 1e-12:
+        return None
+    nodes = np.vstack(selected)
+    weights = np.concatenate([np.full(len(o), volume*w/len(o)) for o, w in zip(selected, masses)])
+    check = bc.is_recursive if recursive else bc.is_boundary_collocated
+    if check(domain, nodes, weights, n, "full"):
+        return nodes, weights
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("domain", choices=["pentatope", "tesseract"])
+    parser.add_argument("--degree", type=int, required=True, choices=range(1, 12))
+    parser.add_argument("--recursive", action="store_true")
+    parser.add_argument("--lobatto", action="store_true", help="use the smallest Lobatto grid with the origin on boxes")
+    parser.add_argument("--sparse", action="store_true", help="preselect orbits by linear programming")
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    domain = args.domain
+    degree = args.degree
+    if args.lobatto and domain != "tesseract":
+        parser.error("--lobatto applies only to tesseracts")
+    result = search(domain, degree, args.recursive, args.lobatto, args.sparse)
+    if result is None:
+        print("No positive support found on this grid.")
+        return
+    nodes, weights = result
+    tag = "SBR" if args.recursive else "SBP"
+    family = "boundary_collocated_recursive" if args.recursive else "boundary_collocated"
+    symbol = "T4" if domain == "pentatope" else "C4"
+    ident = f"CA-{symbol}-{degree:02d}-{len(nodes)}-PI-{tag}"
+    script = "code/collocated_4d.py"
+    command = f"python {script} {domain} --degree {degree}"
+    if args.recursive:
+        command += " --recursive"
+    if args.lobatto:
+        command += " --lobatto"
+    if args.sparse:
+        command += " --sparse"
+    rule = dict(id=ident, domain=domain, family=family, degree=degree, dimension=4,
+                points=len(nodes), quality="PI", origin="found", symmetry="full",
+                status="proposed", nodes=nodes.tolist(), weights=weights.tolist(),
+                method="Mixed-integer orbit selection with independent positive trace weights.",
+                reproduce=dict(script=script, seed=None, command=command+" --out results"))
+    args.out.mkdir(exist_ok=True, parents=True)
+    write_rule(args.out / (ident+".json"), rule)
+    print(ident)
+
+
+if __name__ == "__main__":
+    main()

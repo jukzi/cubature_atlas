@@ -15,13 +15,13 @@ from functools import lru_cache
 import numpy as np
 
 TOL = 1e-12          # same as INSIDE_TOL in build_atlas.py
-BOX = ("interval", "square", "cube")
+BOX = ("interval", "square", "cube", "tesseract")
 
 
 def facet_degree(dom, n):
     """Required degree of the facet rule for a volume rule of degree n: n on square and cube, 2p with p = floor((n + 1) / 2)
     on triangle and tetrahedron (diagonal-E SBP condition of Worku, Hicken, Zingg 2024), i.e. n + 1 for odd n."""
-    if dom in ("triangle", "tetra"):
+    if dom in ("triangle", "tetra", "pentatope"):
         return 2 * ((n + 1) // 2)
     return n
 
@@ -130,6 +130,19 @@ def _basis(kind, k, deg, P):
     elif k == 1:
         for i in range(deg + 1):
             rows.append(_legendre(i, 2 * P[:, 0] - 1))
+    elif k == 3:
+        # Lift the triangle Dubiner basis to each tetrahedral slice z=constant.
+        z = P[:, 2]
+        scale = 1 - z
+        xy = P[:, :2] / np.where(scale > TOL, scale, 1)[:, None]
+        triangle = _basis(kind, 2, deg, xy)
+        row = 0
+        for i in range(deg + 1):
+            for j in range(deg + 1 - i):
+                face = triangle[row] * scale ** (i + j)
+                row += 1
+                for l in range(deg + 1 - i - j):
+                    rows.append(face * _jacobi(l, 2 * (i + j) + 2, 2 * z - 1))
     else:   # triangle, Dubiner basis on (a, b) with a, b >= 0, a + b <= 1
         a, b = P[:, 0], P[:, 1]
         den = 1 - b
@@ -152,6 +165,20 @@ def _norms_and_rhs(kind, k, deg):
     """Row scale (L2 norm on the facet) and the exact integrals (only the constant has one)."""
     key = (kind, k, deg)
     if key not in _ref:
+        if k == 3:
+            # Analytic squared norms avoid a large 3D reference tensor grid.
+            norms = []
+            for i in range(deg + 1):
+                for j in range(deg + 1 - i):
+                    for l in range(deg + 1 - i - j):
+                        if kind == "box":
+                            norms.append(8 / ((2*i+1)*(2*j+1)*(2*l+1)))
+                        else:
+                            norms.append(1 / ((2*i+1)*(2*i+2*j+2)*(2*i+2*j+2*l+3)))
+            rhs = np.zeros(len(norms))
+            rhs[0] = np.sqrt(norms[0])
+            _ref[key] = (np.sqrt(norms), rhs)
+            return _ref[key]
         m = 2 * deg + 3
         x, w = np.polynomial.legendre.leggauss(m)
         if kind == "box":
@@ -254,14 +281,22 @@ def edges_of_faces_have_rules(dom, X, d):
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
     """None where the family does not exist (interval, pyramid, sphere, ball, prism, disk)."""
-    if dom in ("interval", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "tesseract", "pentatope", "hyperball", "sphere3"):
+    if dom in ("interval", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "hyperball", "sphere3"):
         return None
     return bool(symmetry == "full" and W.min() > 0 and facets_have_rules(dom, X, facet_degree(dom, n)))
 
 
 def is_recursive(dom, X, W, n, symmetry):
-    """None unless 3D. Boundary collocated, and every face is itself boundary collocated: the nodes on its edges carry a
-    positive rule of the Gauss-Lobatto degree edge_degree(n)."""
+    """Check all lower-dimensional traces of a 3D or 4D collocated rule."""
+    if dom in ("tesseract", "pentatope"):
+        if not is_boundary_collocated(dom, X, W, n, symmetry):
+            return False
+        sub = "cube" if dom == "tesseract" else "tetra"
+        degree = facet_degree(dom, n)
+        # Volume weights restricted to a facet are not its quadrature weights.
+        # Only positivity is needed here, since each trace solves for its own.
+        return all(is_recursive(sub, P, np.ones(len(P)), degree, symmetry)
+                   for P in facets(dom, X)[0])
     if dom not in ("cube", "tetra"):
         return None
     V = np.array(list(itertools.product((-1.0, 1.0), repeat=3))) if dom == "cube" else np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1.0]])

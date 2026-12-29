@@ -35,6 +35,27 @@ class BoundaryCheckTest(unittest.TestCase):
         self.assertTrue(bc.is_boundary_collocated("tetra", M, W, 1, "full"))
         self.assertFalse(bc.is_recursive("tetra", M, W, 1, "full"))
 
+    def test_tesseract_traces(self):
+        facets = np.vstack([np.eye(4), -np.eye(4)])
+        self.assertTrue(bc.is_boundary_collocated("tesseract", facets, np.full(8, 2.), 1, "full"))
+        self.assertFalse(bc.is_recursive("tesseract", facets, np.full(8, 2.), 1, "full"))
+        grid = np.indices((3,)*4).reshape(4, -1).T
+        points = grid.astype(float) - 1
+        weights = np.prod(np.array([1., 4., 1.])[grid] / 3, axis=1)
+        self.assertTrue(bc.is_recursive("tesseract", points, weights, 3, "full"))
+        self.assertFalse(bc.is_recursive("tesseract", points, weights, 5, "full"))
+
+    def test_pentatope_traces(self):
+        # Vertices and tetrahedron centres integrate quadratics on every facet,
+        # but their triangular traces have only vertices.
+        vertices = np.eye(5)
+        points = np.vstack([vertices, (1-vertices)/4])[:, :4]
+        weights = np.repeat([1/1080, 1/135], 5)
+        self.assertTrue(bc.is_boundary_collocated("pentatope", points, weights, 2, "full"))
+        self.assertFalse(bc.is_recursive("pentatope", points, weights, 2, "full"))
+        self.assertFalse(bc.is_boundary_collocated("pentatope", points, weights, 3, "full"))
+        self.assertEqual(bc.facet_degree("pentatope", 3), 4)
+
     def test_interior_rule_fails(self):
         import glob
         path = sorted(glob.glob(os.path.join(ROOT, "rules", "atlas/sym/PI", "square", "*.json")))[3]

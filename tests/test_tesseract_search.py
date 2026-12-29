@@ -16,8 +16,8 @@ from fractions import Fraction
 class TesseractSearchTests(unittest.TestCase):
     def test_only_supported_families_register_4d(self):
         for f,domains in search.DOMAINS.items():
-            self.assertEqual('tesseract' in domains, f in (search.PI,*search.SYMMETRIC))
-            self.assertEqual('pentatope' in domains, f in (search.PI,*search.SYMMETRIC))
+            self.assertEqual('tesseract' in domains, f in (search.PI,*search.SYMMETRIC,*search.BOUNDARY))
+            self.assertEqual('pentatope' in domains, f in (search.PI,*search.SYMMETRIC,*search.BOUNDARY))
             self.assertNotIn('interval',domains)
     def test_real_family_entrypoints(self):
         for family,count in [(search.PI,8),('minimal_fully_symmetric',16)]:
