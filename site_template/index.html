@@ -289,6 +289,8 @@ h1 em{font-style:normal;color:inherit}
 /* Reiter */
 .quality-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:0 0 8px;border-bottom:1px solid var(--line)}
 .quality-filters[hidden]{display:none}
+.quality-help{display:inline-flex;flex:none;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--accent);font:700 17px/1 var(--f-body);text-decoration:none}
+.quality-help:hover,.quality-help:focus-visible{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:1px}
 .quality-axis{display:flex;align-items:center;gap:8px;flex:1 1 420px;min-width:0;margin:0;padding:0;border:0}
 .quality-axis:last-child{flex-basis:340px}
 .quality-axis-label{flex:none;font:600 12px/1.2 var(--f-body);color:var(--muted);white-space:nowrap}
@@ -298,7 +300,7 @@ h1 em{font-style:normal;color:inherit}
 .quality-segments button:hover{background:var(--surface);color:var(--ink)}
 .quality-segments button[aria-checked=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .quality-segments button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:540px){.quality-filters{gap:5px}.quality-axis{flex-basis:100%;gap:5px}.quality-segments button{padding:5px 3px;font-size:11px}}
+@media(max-width:540px){.quality-filters{gap:5px}.quality-axis{flex-basis:calc(100% - 35px);gap:5px}.quality-axis:last-child{flex-basis:100%}.quality-segments button{padding:5px 3px;font-size:11px}}
 .tabbar{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .tgroup{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
 .tgroup+.tgroup{padding-left:16px;border-left:1px solid var(--line)}
@@ -695,6 +697,25 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 .sbtn[aria-pressed="true"] a.symx{color:var(--accent)}
 #tbl a.symx{color:var(--accent);text-decoration:none}
 #tbl a.symx:hover,#tbl a.symx:focus-visible{text-decoration:underline}
+/* Filter guide: the figures are actual proved rules, drawn in equilateral or Cartesian coordinates. */
+.quality-guide{margin:28px 0 34px;scroll-margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.quality-guide h2{margin-bottom:8px}.quality-guide h3{margin:22px 0 8px}
+.qg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+.qg-card{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px;display:flex;flex-direction:column;gap:8px}
+.qg-card h4{margin:0;font:600 16px/1.3 var(--f-body);color:var(--ink)}
+.qg-card p{font-size:13px;line-height:1.55;margin:0;color:var(--ink)}
+.qg-card figure{margin:0;display:flex;flex-direction:column;gap:4px}
+.qg-figure{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;max-height:210px}
+.qg-card figcaption{font:400 10.5px/1.45 var(--f-mono);color:var(--muted);display:flex;flex-direction:column;align-items:center;text-align:center;overflow-wrap:anywhere;gap:2px}
+.qg-domain{fill:var(--surface);stroke:var(--edge);stroke-width:1.4;stroke-linejoin:round}
+.qg-density{fill:var(--accent);fill-opacity:.09;stroke:var(--accent);stroke-opacity:.18;stroke-width:.7}
+.qg-mirror,.qg-outside{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;fill:none}
+.qg-boundary{stroke:var(--good);stroke-width:2;fill:none;stroke-linejoin:round}
+.qg-node{fill-opacity:.47;stroke-width:1.1}.qg-pos{fill:var(--w1);stroke:var(--w1)}.qg-neg{fill:#cd5514;stroke:#cd5514}
+.qg-centre{fill-opacity:1;stroke:none}.qg-ring{fill:none;stroke-width:1.15}.qg-out-ring{stroke:var(--s-out);stroke-dasharray:2 2}.qg-edge-ring{stroke:var(--good)}
+.qg-legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12px;color:var(--muted);margin:12px 0}
+.qg-legend>span{display:inline-flex;align-items:center;gap:5px}.qg-swatch{display:inline-block;width:10px;height:10px;border-radius:50%}.qg-swatch-pos{background:var(--w1)}.qg-swatch-neg{background:#cd5514}.qg-swatch-out{border:1.5px dashed var(--s-out)}
+.qg-note{margin-top:14px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);font-size:14px;max-width:90ch}
 /* workspace Domains */
 .dmgroup{margin:22px 0 8px;font:600 15px var(--f-body);color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
 .dmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
@@ -777,6 +798,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="tabbar" id="tabbar" role="group"></div>
   <div class="tabbar" id="data-domains" role="tablist" data-i-label="rpDomain" hidden></div>
   <div class="quality-filters" id="quality-filters" role="group" data-i-label="qualityFilter">
+    <a class="quality-help" id="quality-help" href="#quality-guide" data-i-label="qualityGuideTitle" aria-label="Rule quality guide">?</a>
     <div class="quality-axis">
       <span class="quality-axis-label" id="quality-geometry-label" data-i="qualityGeometry"></span>
       <div class="quality-segments" id="quality-geometry" role="radiogroup" aria-labelledby="quality-geometry-label"></div>
@@ -1014,6 +1036,246 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   <p class="aibadge" data-i="ai"></p>
   <p class="sub" id="links"></p>
   <div class="kw" id="kw"></div>
+  <section class="quality-guide" id="quality-guide" aria-labelledby="quality-guide-title">
+    <h2 id="quality-guide-title" data-i="qualityGuideTitle"></h2>
+    <p class="lede" data-i="qualityGuideIntro"></p>
+    <div class="qg-legend" role="group" data-i-label="qualityGuideLegend">
+      <span><i class="qg-swatch qg-swatch-pos"></i><span data-i="qualityGuidePos"></span></span>
+      <span><i class="qg-swatch qg-swatch-neg"></i><span data-i="qualityGuideNeg"></span></span>
+      <span><i class="qg-swatch qg-swatch-out"></i><span data-i="qualityGuideOut"></span></span>
+      <span data-i="qualityGuideSize"></span>
+    </div>
+    <h3 data-i="qualityGeometry"></h3>
+    <div class="qg-grid">
+        <article class="qg-card">
+          <h4 data-i="qualityOuter"></h4>
+          <figure>
+            <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityOuterDetail" data-rule="CA-T2-06-10-PO-MPC">
+              <polygon class="qg-domain" points="53,147 187,147 120,30.953"/>
+              <line class="qg-outside" x1="79.188" y1="97.768" x2="120" y2="108.318"/>
+              <circle class="qg-node qg-pos" cx="79.188" cy="97.768" r="4.35"/>
+              <circle class="qg-ring qg-out-ring" cx="79.188" cy="97.768" r="6.35"/>
+              <circle class="qg-centre qg-pos" cx="79.188" cy="97.768" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="168.276" cy="142.347" r="5.532"/>
+              <circle class="qg-centre qg-pos" cx="168.276" cy="142.347" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="104.419" cy="104.631" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="104.419" cy="104.631" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="138.398" cy="79.701" r="7.738"/>
+              <circle class="qg-centre qg-pos" cx="138.398" cy="79.701" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="114.726" cy="56.983" r="7.466"/>
+              <circle class="qg-centre qg-pos" cx="114.726" cy="56.983" r="1.3"/>
+              <line class="qg-outside" x1="193.422" y1="120.862" x2="120" y2="108.318"/>
+              <circle class="qg-node qg-pos" cx="193.422" cy="120.862" r="2.4"/>
+              <circle class="qg-ring qg-out-ring" cx="193.422" cy="120.862" r="4.4"/>
+              <circle class="qg-centre qg-pos" cx="193.422" cy="120.862" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="71.114" cy="137.172" r="6.827"/>
+              <circle class="qg-centre qg-pos" cx="71.114" cy="137.172" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="150.863" cy="118.306" r="9.144"/>
+              <circle class="qg-centre qg-pos" cx="150.863" cy="118.306" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="115.783" cy="139.12" r="8.16"/>
+              <circle class="qg-centre qg-pos" cx="115.783" cy="139.12" r="1.3"/>
+              <line class="qg-outside" x1="134.62" y1="21.804" x2="120" y2="108.318"/>
+              <circle class="qg-node qg-pos" cx="134.62" cy="21.804" r="2.4"/>
+              <circle class="qg-ring qg-out-ring" cx="134.62" cy="21.804" r="4.4"/>
+              <circle class="qg-centre qg-pos" cx="134.62" cy="21.804" r="1.3"/>
+            </svg>
+            <figcaption><a href="https://github.com/jukzi/cubature_atlas/blob/a4d7e1e131d39ca0f5881c74b4a8ddb14e237d82/rules/atlas/asym/PO/triangle/CA-T2-06-10-PO-MPC.json" target="_blank" rel="noopener">CA-T2-06-10-PO-MPC</a><span>n = 6 · N = 10</span></figcaption>
+          </figure>
+          <p data-i="qualityOuterDetail"></p>
+        </article>
+        <article class="qg-card">
+          <h4 data-i="qualityInner"></h4>
+          <figure>
+            <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityInnerDetail" data-rule="CA-T2-06-11-PI-MPC">
+              <polygon class="qg-domain" points="53,147 187,147 120,30.953"/>
+              <circle class="qg-node qg-pos" cx="120" cy="117.047" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="117.047" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="158.86" cy="116.579" r="8.938"/>
+              <circle class="qg-centre qg-pos" cx="158.86" cy="116.579" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="81.14" cy="116.579" r="8.938"/>
+              <circle class="qg-centre qg-pos" cx="81.14" cy="116.579" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="139.895" cy="77.236" r="7.755"/>
+              <circle class="qg-centre qg-pos" cx="139.895" cy="77.236" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="144.015" cy="140.47" r="8.053"/>
+              <circle class="qg-centre qg-pos" cx="144.015" cy="140.47" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="47.461" r="6.631"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="47.461" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="62.618" cy="141.678" r="4.795"/>
+              <circle class="qg-centre qg-pos" cx="62.618" cy="141.678" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="177.382" cy="141.678" r="4.795"/>
+              <circle class="qg-centre qg-pos" cx="177.382" cy="141.678" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="100.105" cy="77.236" r="7.755"/>
+              <circle class="qg-centre qg-pos" cx="100.105" cy="77.236" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="88.289" r="8.862"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="88.289" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="95.985" cy="140.47" r="8.053"/>
+              <circle class="qg-centre qg-pos" cx="95.985" cy="140.47" r="1.3"/>
+            </svg>
+            <figcaption><a href="https://github.com/jukzi/cubature_atlas/blob/a4d7e1e131d39ca0f5881c74b4a8ddb14e237d82/rules/atlas/asym/PI/triangle/CA-T2-06-11-PI-MPC.json" target="_blank" rel="noopener">CA-T2-06-11-PI-MPC</a><span>n = 6 · N = 11</span></figcaption>
+          </figure>
+          <p data-i="qualityInnerDetail"></p>
+        </article>
+        <article class="qg-card">
+          <h4 data-i="qualitySymmetric"></h4>
+          <figure>
+            <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualitySymmetricDetail" data-rule="CA-T2-04-6-PI-MSYM">
+              <polygon class="qg-domain" points="53,147 187,147 120,30.953"/>
+              <line class="qg-mirror" x1="53" y1="147" x2="153.5" y2="88.976"/>
+              <line class="qg-mirror" x1="187" y1="147" x2="86.5" y2="88.976"/>
+              <line class="qg-mirror" x1="120" y1="30.953" x2="120" y2="147"/>
+              <circle class="qg-node qg-pos" cx="120" cy="134.455" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="134.455" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="97.364" cy="95.249" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="97.364" cy="95.249" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="142.636" cy="95.249" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="142.636" cy="95.249" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="52.207" r="7.367"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="52.207" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="168.593" cy="136.373" r="7.367"/>
+              <circle class="qg-centre qg-pos" cx="168.593" cy="136.373" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="71.407" cy="136.373" r="7.367"/>
+              <circle class="qg-centre qg-pos" cx="71.407" cy="136.373" r="1.3"/>
+            </svg>
+            <figcaption><a href="https://github.com/jukzi/cubature_atlas/blob/a4d7e1e131d39ca0f5881c74b4a8ddb14e237d82/rules/atlas/sym/PI/triangle/CA-T2-04-6-PI-MSYM.json" target="_blank" rel="noopener">CA-T2-04-6-PI-MSYM</a><span>n = 4 · N = 6</span></figcaption>
+          </figure>
+          <p data-i="qualitySymmetricDetail"></p>
+        </article>
+        <article class="qg-card">
+          <h4 data-i="qualityBoundary"></h4>
+          <figure>
+            <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityBoundaryDetail" data-rule="CA-T2-03-10-PI-SBP">
+              <polygon class="qg-domain" points="53,147 187,147 120,30.953"/>
+              <polygon class="qg-boundary" points="53,147 187,147 120,30.953"/>
+              <circle class="qg-node qg-pos" cx="53" cy="147" r="2.4"/>
+              <circle class="qg-ring qg-edge-ring" cx="53" cy="147" r="4.4"/>
+              <circle class="qg-centre qg-pos" cx="53" cy="147" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="187" cy="147" r="2.4"/>
+              <circle class="qg-ring qg-edge-ring" cx="187" cy="147" r="4.4"/>
+              <circle class="qg-centre qg-pos" cx="187" cy="147" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="30.953" r="2.4"/>
+              <circle class="qg-ring qg-edge-ring" cx="120" cy="30.953" r="4.4"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="30.953" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="90.037" cy="147" r="4.518"/>
+              <circle class="qg-ring qg-edge-ring" cx="90.037" cy="147" r="6.518"/>
+              <circle class="qg-centre qg-pos" cx="90.037" cy="147" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="71.518" cy="114.925" r="4.518"/>
+              <circle class="qg-ring qg-edge-ring" cx="71.518" cy="114.925" r="6.518"/>
+              <circle class="qg-centre qg-pos" cx="71.518" cy="114.925" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="149.963" cy="147" r="4.518"/>
+              <circle class="qg-ring qg-edge-ring" cx="149.963" cy="147" r="6.518"/>
+              <circle class="qg-centre qg-pos" cx="149.963" cy="147" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="101.482" cy="63.027" r="4.518"/>
+              <circle class="qg-ring qg-edge-ring" cx="101.482" cy="63.027" r="6.518"/>
+              <circle class="qg-centre qg-pos" cx="101.482" cy="63.027" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="168.482" cy="114.925" r="4.518"/>
+              <circle class="qg-ring qg-edge-ring" cx="168.482" cy="114.925" r="6.518"/>
+              <circle class="qg-centre qg-pos" cx="168.482" cy="114.925" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="138.518" cy="63.027" r="4.518"/>
+              <circle class="qg-ring qg-edge-ring" cx="138.518" cy="63.027" r="6.518"/>
+              <circle class="qg-centre qg-pos" cx="138.518" cy="63.027" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="108.318" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="108.318" r="1.3"/>
+            </svg>
+            <figcaption><a href="https://github.com/jukzi/cubature_atlas/blob/a4d7e1e131d39ca0f5881c74b4a8ddb14e237d82/rules/atlas/sym/boundary_collocated/triangle/CA-T2-03-10-PI-SBP.json" target="_blank" rel="noopener">CA-T2-03-10-PI-SBP</a><span>n = 3 · N = 10</span></figcaption>
+          </figure>
+          <p data-i="qualityBoundaryDetail"></p>
+        </article>
+    </div>
+    <h3 data-i="qualityWeights"></h3>
+    <div class="qg-grid">
+        <article class="qg-card">
+          <h4 data-i="qualityNegative"></h4>
+          <figure>
+            <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityNegativeDetail" data-rule="CA-T2-03-4-NI-DU">
+              <polygon class="qg-domain" points="53,147 187,147 120,30.953"/>
+              <circle class="qg-node qg-neg" cx="120" cy="108.318" r="10.5"/>
+              <circle class="qg-centre qg-neg" cx="120" cy="108.318" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="93.2" cy="123.791" r="10.104"/>
+              <circle class="qg-centre qg-pos" cx="93.2" cy="123.791" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="77.372" r="10.104"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="77.372" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="146.8" cy="123.791" r="10.104"/>
+              <circle class="qg-centre qg-pos" cx="146.8" cy="123.791" r="1.3"/>
+            </svg>
+            <figcaption><a href="https://github.com/jukzi/cubature_atlas/blob/a4d7e1e131d39ca0f5881c74b4a8ddb14e237d82/rules/literature/2d/triangle/sym/dunavant_1985/CA-T2-03-4-NI-DU.json" target="_blank" rel="noopener">CA-T2-03-4-NI-DU</a><span>n = 3 · N = 4</span></figcaption>
+          </figure>
+          <p data-i="qualityNegativeDetail"></p>
+        </article>
+        <article class="qg-card">
+          <h4 data-i="qualityPositive"></h4>
+          <figure>
+            <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityPositiveDetail" data-rule="CA-C2-05-7-PI-MPC">
+              <polygon class="qg-domain" points="55,148 185,148 185,18 55,18"/>
+              <circle class="qg-node qg-pos" cx="120" cy="83" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="83" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="177.893" cy="107.327" r="6.34"/>
+              <circle class="qg-centre qg-pos" cx="177.893" cy="107.327" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="62.107" cy="58.673" r="6.34"/>
+              <circle class="qg-centre qg-pos" cx="62.107" cy="58.673" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="164.403" cy="38.597" r="7.578"/>
+              <circle class="qg-centre qg-pos" cx="164.403" cy="38.597" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="75.597" cy="127.403" r="7.578"/>
+              <circle class="qg-centre qg-pos" cx="75.597" cy="127.403" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="144.327" cy="140.893" r="6.34"/>
+              <circle class="qg-centre qg-pos" cx="144.327" cy="140.893" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="95.673" cy="25.107" r="6.34"/>
+              <circle class="qg-centre qg-pos" cx="95.673" cy="25.107" r="1.3"/>
+            </svg>
+            <figcaption><a href="https://github.com/jukzi/cubature_atlas/blob/a4d7e1e131d39ca0f5881c74b4a8ddb14e237d82/rules/atlas/asym/PI/square/CA-C2-05-7-PI-MPC.json" target="_blank" rel="noopener">CA-C2-05-7-PI-MPC</a><span>n = 5 · N = 7</span></figcaption>
+          </figure>
+          <p data-i="qualityPositiveDetail"></p>
+        </article>
+        <article class="qg-card">
+          <h4 data-i="qualityEqual"></h4>
+          <figure>
+            <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityEqualDetail" data-rule="CA-T2-03-6-PI-EQW">
+              <polygon class="qg-domain" points="53,147 187,147 120,30.953"/>
+              <circle class="qg-node qg-pos" cx="78.423" cy="132.322" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="78.423" cy="132.322" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="60.309" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="60.309" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="161.577" cy="132.322" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="161.577" cy="132.322" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="97.287" cy="95.204" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="97.287" cy="95.204" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="142.713" cy="95.204" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="142.713" cy="95.204" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="134.544" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="120" cy="134.544" r="1.3"/>
+            </svg>
+            <figcaption><a href="https://github.com/jukzi/cubature_atlas/blob/a4d7e1e131d39ca0f5881c74b4a8ddb14e237d82/rules/atlas/asym/equal_weights/triangle/CA-T2-03-6-PI-EQW.json" target="_blank" rel="noopener">CA-T2-03-6-PI-EQW</a><span>n = 3 · N = 6</span></figcaption>
+          </figure>
+          <p data-i="qualityEqualDetail"></p>
+        </article>
+        <article class="qg-card">
+          <h4 data-i="qualityTheoretical"></h4>
+          <figure>
+            <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityTheoreticalDetail" data-rule="CA-T2-03-6-PI-TW">
+              <polygon class="qg-domain" points="53,147 187,147 120,30.953"/>
+              <polygon class="qg-density" points="163.937,108.318 162.358,105.541 160.872,102.937 159.46,100.468 158.106,98.107 156.797,95.827 155.519,93.605 154.261,91.422 153.013,89.258 151.763,87.094 150.501,84.913 149.216,82.696 147.896,80.422 146.527,78.069 145.096,75.612 143.583,73.023 141.969,70.267 140.226,67.303 138.323,64.083 136.217,60.545 133.853,56.618 131.157,52.227 128.028,47.342 124.33,42.26 120,39.298 115.67,42.26 111.972,47.342 108.843,52.227 106.147,56.618 103.783,60.545 101.677,64.083 99.774,67.303 98.031,70.267 96.417,73.023 94.904,75.612 93.473,78.069 92.104,80.422 90.784,82.696 89.499,84.913 88.237,87.094 86.987,89.258 85.739,91.422 84.481,93.605 83.203,95.827 81.894,98.107 80.54,100.468 79.128,102.937 77.642,105.541 76.063,108.318 74.368,111.308 72.53,114.567 70.519,118.16 68.3,122.17 65.846,126.7 63.18,131.853 60.628,137.597 60.228,142.827 64.957,145.096 71.207,145.758 77.003,146.025 82.153,146.164 86.736,146.248 90.853,146.303 94.594,146.341 98.031,146.368 101.225,146.389 104.224,146.404 107.068,146.415 109.789,146.424 112.419,146.43 114.982,146.434 117.502,146.437 120,146.438 122.498,146.437 125.018,146.434 127.581,146.43 130.211,146.424 132.932,146.415 135.776,146.404 138.775,146.389 141.969,146.368 145.406,146.341 149.147,146.303 153.264,146.248 157.847,146.164 162.997,146.025 168.793,145.758 175.043,145.096 179.772,142.827 179.372,137.597 176.82,131.853 174.154,126.7 171.7,122.17 169.481,118.16 167.47,114.567 165.632,111.308"/>
+              <polygon class="qg-density" points="160.536,108.318 159.177,105.75 157.874,103.331 156.619,101.034 155.401,98.832 154.211,96.704 153.041,94.632 151.881,92.596 150.722,90.58 149.556,88.569 148.373,86.546 147.163,84.496 145.915,82.402 144.618,80.247 143.255,78.01 141.812,75.673 140.268,73.212 138.598,70.604 136.772,67.827 134.751,64.864 132.486,61.719 129.918,58.455 126.983,55.274 123.645,52.7 120,51.649 116.355,52.7 113.017,55.274 110.082,58.455 107.514,61.719 105.249,64.864 103.228,67.827 101.402,70.604 99.732,73.212 98.188,75.673 96.745,78.01 95.382,80.247 94.085,82.402 92.837,84.496 91.627,86.546 90.444,88.569 89.278,90.58 88.119,92.596 86.959,94.632 85.789,96.704 84.599,98.832 83.381,101.034 82.126,103.331 80.823,105.75 79.464,108.318 78.04,111.068 76.548,114.038 74.993,117.27 73.402,120.803 71.858,124.659 70.572,128.791 70.012,132.969 70.923,136.652 73.657,139.283 77.555,140.887 81.777,141.838 85.888,142.43 89.743,142.819 93.32,143.088 96.639,143.28 99.732,143.423 102.635,143.53 105.381,143.611 107.999,143.672 110.514,143.719 112.952,143.752 115.332,143.775 117.675,143.788 120,143.792 122.325,143.788 124.668,143.775 127.048,143.752 129.486,143.719 132.001,143.672 134.619,143.611 137.365,143.53 140.268,143.423 143.361,143.28 146.68,143.088 150.257,142.819 154.112,142.43 158.223,141.838 162.445,140.887 166.343,139.283 169.077,136.652 169.988,132.969 169.428,128.791 168.142,124.659 166.598,120.803 165.007,117.27 163.452,114.038 161.96,111.068"/>
+              <polygon class="qg-density" points="152.75,108.318 151.837,106.231 150.919,104.247 149.999,102.35 149.079,100.526 148.157,98.759 147.231,97.038 146.295,95.35 145.346,93.684 144.377,92.029 143.383,90.375 142.356,88.712 141.288,87.03 140.167,85.321 138.985,83.576 137.726,81.789 136.375,79.955 134.914,78.075 133.321,76.158 131.571,74.229 129.641,72.338 127.508,70.575 125.165,69.085 122.638,68.062 120,67.694 117.362,68.062 114.835,69.085 112.492,70.575 110.359,72.338 108.429,74.229 106.679,76.158 105.086,78.075 103.625,79.955 102.274,81.789 101.015,83.576 99.833,85.321 98.712,87.03 97.644,88.712 96.617,90.375 95.623,92.029 94.654,93.684 93.705,95.35 92.769,97.038 91.843,98.759 90.921,100.526 90.001,102.35 89.081,104.247 88.163,106.231 87.25,108.318 86.352,110.523 85.489,112.861 84.693,115.341 84.02,117.958 83.56,120.687 83.441,123.461 83.819,126.16 84.819,128.629 86.457,130.73 88.606,132.407 91.068,133.691 93.661,134.657 96.264,135.383 98.81,135.933 101.266,136.355 103.625,136.68 105.888,136.933 108.066,137.129 110.168,137.281 112.208,137.397 114.199,137.482 116.153,137.54 118.082,137.573 120,137.584 121.918,137.573 123.847,137.54 125.801,137.482 127.792,137.397 129.832,137.281 131.934,137.129 134.112,136.933 136.375,136.68 138.734,136.355 141.19,135.933 143.736,135.383 146.339,134.657 148.932,133.691 151.394,132.407 153.543,130.73 155.181,128.629 156.181,126.16 156.559,123.461 156.44,120.687 155.98,117.958 155.307,115.341 154.511,112.861 153.648,110.523"/>
+              <polygon class="qg-density" points="141.215,108.318 140.808,106.954 140.356,105.638 139.867,104.366 139.346,103.134 138.797,101.937 138.222,100.77 137.621,99.628 136.993,98.507 136.336,97.402 135.648,96.311 134.925,95.229 134.162,94.155 133.356,93.088 132.499,92.029 131.585,90.979 130.608,89.944 129.559,88.935 128.431,87.964 127.219,87.052 125.919,86.228 124.534,85.526 123.072,84.984 121.552,84.641 120,84.523 118.448,84.641 116.928,84.984 115.466,85.526 114.081,86.228 112.781,87.052 111.569,87.964 110.441,88.935 109.392,89.944 108.415,90.979 107.501,92.029 106.644,93.088 105.838,94.155 105.075,95.229 104.352,96.311 103.664,97.402 103.007,98.507 102.379,99.628 101.778,100.77 101.203,101.937 100.654,103.134 100.133,104.366 99.644,105.638 99.192,106.954 98.785,108.318 98.435,109.731 98.158,111.193 97.975,112.699 97.911,114.236 97.995,115.787 98.257,117.324 98.719,118.812 99.393,120.215 100.271,121.5 101.329,122.644 102.529,123.639 103.83,124.488 105.193,125.202 106.588,125.796 107.993,126.287 109.392,126.691 110.777,127.02 112.143,127.286 113.489,127.499 114.816,127.664 116.127,127.787 117.426,127.872 118.715,127.922 120,127.939 121.285,127.922 122.574,127.872 123.873,127.787 125.184,127.664 126.511,127.499 127.857,127.286 129.223,127.02 130.608,126.691 132.007,126.287 133.412,125.796 134.807,125.202 136.17,124.488 137.471,123.639 138.671,122.644 139.729,121.5 140.607,120.215 141.281,118.812 141.743,117.324 142.005,115.787 142.089,114.236 142.025,112.699 141.842,111.193 141.565,109.731"/>
+              <circle class="qg-node qg-pos" cx="165.446" cy="134.856" r="8.418"/>
+              <circle class="qg-centre qg-pos" cx="165.446" cy="134.856" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="142.884" cy="95.893" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="142.884" cy="95.893" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120.26" cy="55.691" r="8.418"/>
+              <circle class="qg-centre qg-pos" cx="120.26" cy="55.691" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="97.799" cy="94.712" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="97.799" cy="94.712" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="74.294" cy="134.406" r="8.418"/>
+              <circle class="qg-centre qg-pos" cx="74.294" cy="134.406" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="119.318" cy="134.347" r="10.5"/>
+              <circle class="qg-centre qg-pos" cx="119.318" cy="134.347" r="1.3"/>
+            </svg>
+            <figcaption><a href="https://github.com/jukzi/cubature_atlas/blob/a4d7e1e131d39ca0f5881c74b4a8ddb14e237d82/rules/atlas/asym/theoretical_weights/triangle/CA-T2-03-6-PI-TW.json" target="_blank" rel="noopener">CA-T2-03-6-PI-TW</a><span>n = 3 · N = 6</span></figcaption>
+          </figure>
+          <p data-i="qualityTheoreticalDetail"></p>
+        </article>
+    </div>
+    <p class="qg-note" data-i="qualityGuideFamily"></p>
+  </section>
   <h3 data-i="viewH"></h3>
   <p class="sub" data-i="viewSub"></p>
   <h2 data-i="docH"></h2>
@@ -6420,6 +6682,7 @@ function rebuildQualityModel(){
 }
 function renderQualityControls(){
   var dom=workspace==='data'?(dataDomain||st.dom):st.dom,effective=qualityForDomain(quality,dom);
+  var help=$('#quality-help');if(help)help.title=t('qualityGuideTitle');
   Object.keys(QUALITY_LABELS).forEach(function(axis){
     var group=$('#quality-'+axis),labels=QUALITY_LABELS[axis],count=axis==='geometry'?qualityGeometryLimit(dom)+1:labels.length;
     group.dataset.count=String(count);
@@ -6439,7 +6702,7 @@ function renderQualityControls(){
         };
         group.append(b);
       }
-      b.hidden=i>=count;b.textContent=t(label);b.setAttribute('aria-checked',String(i===effective[axis]));
+      b.hidden=i>=count;b.textContent=t(label);b.title=t(label+'Detail');b.setAttribute('aria-description',b.title);b.setAttribute('aria-checked',String(i===effective[axis]));
       b.tabIndex=i===effective[axis]?0:-1;
     });
   });
