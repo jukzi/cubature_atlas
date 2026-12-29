@@ -61,7 +61,11 @@ class LanguageLinkTests(unittest.TestCase):
                 site = self.build(Path(tmp), preview)
                 for lang, langdir in build_atlas.LANG_DIRS.items():
                     page = site / langdir / "index.html"
-                    parser = LanguageLinks(page.read_text(encoding="utf8"))
+                    page_text = page.read_text(encoding="utf8")
+                    tag = '<meta name="msvalidate.01" content="2EA467556359450A9027549C49FDC57F" />'
+                    self.assertEqual(page_text.count(tag), 1)
+                    self.assertIn(tag, page_text.split("</head>", 1)[0])
+                    parser = LanguageLinks(page_text)
                     self.assertEqual(parser.lang, "zh-Hans" if lang == "zh" else lang)
                     self.assertEqual(set(parser.links), set(build_atlas.LANGS))
                     url = "https://example.test" + prefix + langdir

@@ -1261,10 +1261,14 @@ FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
            '%3C/svg%3E">\n')
 
 
+# Permanent Bing Webmaster Tools ownership verification for the generated homepages.
+SITE_VERIFICATION = '<meta name="msvalidate.01" content="2EA467556359450A9027549C49FDC57F" />\n'
+
+
 def page_html(template, data, lang, texts):
     t = texts[lang]
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    head = FAVICON + ('<title>%s</title>\n<meta name="description" content="%s">\n'
+    head = FAVICON + SITE_VERIFICATION + ('<title>%s</title>\n<meta name="description" content="%s">\n'
             '<link rel="canonical" href="%s">\n'
             '%s<link rel="alternate" hreflang="x-default" href="%s">\n') % (
         html.escape(t["pageTitle"]), html.escape(t["metaDesc"]), BASE_URL + LANG_DIRS[lang],
