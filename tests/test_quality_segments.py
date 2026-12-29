@@ -113,6 +113,30 @@ workspace='data';dataDomain='hyperball';renderQualityControls();assert.equal(geo
 """
         subprocess.run(['node','-e',script],cwd=ROOT,check=True)
 
+    @unittest.skipUnless(shutil.which('node'), 'node not installed')
+    def test_quality_segments_intrinsic_common_width_and_colons(self):
+        script = r"""
+const assert=require('assert'),fs=require('fs'),html=fs.readFileSync('site_template/index.html','utf8');
+const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+assert(html.includes(".quality-axis-label::after{content:':'}"));
+assert(html.includes("title.textContent=t('rpDomain')+':'"));
+assert(html.includes('4 * var(--quality-segment-width'));
+assert(html.includes('5 * var(--quality-segment-width'));
+assert(!html.includes('flex:1 1 420px'));
+eval(cut('var QUALITY_LABELS=', 'var QUALITY_WEIGHTS='));
+function qualityGeometryLimit(dom){return dom==='sphere'?3:4;}
+let properties={}, measured=[], removed=false;
+const root={style:{setProperty(k,v){properties[k]=v}}};
+const $=q=>q==='#quality-filters'?root:null;
+const t=k=>k;
+const widths={qualityBoundary:151.25,qualityTheoretical:95.1,qualityInterpolation:113.4};
+const document={body:{append(el){assert(el.className==='quality-size-ruler')}},createElement(){return {setAttribute(k,v){assert.equal(k,'aria-hidden');assert.equal(v,'true')},getBoundingClientRect(){measured.push(this.textContent);return {width:widths[this.textContent]??40}},remove(){removed=true}}}};
+eval(cut('function sizeQualityControls(dom){','function resizeQualityControls('));
+sizeQualityControls('triangle');assert.equal(properties['--quality-segment-width'],'152px');assert.equal(measured.length,9);assert(removed);
+measured=[];sizeQualityControls('sphere');assert.equal(properties['--quality-segment-width'],'114px');assert.equal(measured.length,8);assert(!measured.includes('qualityBoundary'));
+"""
+        subprocess.run(['node','-e',script],cwd=ROOT,check=True)
+
 
 if __name__ == '__main__':
     unittest.main()

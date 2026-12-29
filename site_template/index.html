@@ -291,17 +291,18 @@ h1 em{font-style:normal;color:inherit}
 .quality-filters[hidden]{display:none}
 .quality-help{display:inline-flex;flex:none;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--accent);font:700 17px/1 var(--f-body);text-decoration:none}
 .quality-help:hover,.quality-help:focus-visible{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:1px}
-.quality-axis{display:flex;align-items:center;gap:8px;flex:1 1 420px;min-width:0;margin:0;padding:0;border:0}
-.quality-axis:last-child{flex-basis:340px}
+.quality-axis{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;max-width:100%;margin:0;padding:0;border:0}
 .quality-axis-label{flex:none;font:600 12px/1.2 var(--f-body);color:var(--muted);white-space:nowrap}
-.quality-segments{display:grid;grid-template-columns:repeat(4,minmax(0,auto));flex:1;min-width:0;gap:2px;padding:2px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
-.quality-segments[data-count="5"]{grid-template-columns:repeat(5,minmax(0,auto))}
-.quality-segments[data-count="3"]{grid-template-columns:repeat(3,minmax(0,auto))}
+.quality-axis-label::after{content:':'}
+.quality-segments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:0 1 auto;inline-size:calc(4 * var(--quality-segment-width,9.5em) + 12px);max-inline-size:100%;min-width:0;gap:2px;padding:2px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.quality-segments[data-count="5"]{grid-template-columns:repeat(5,minmax(0,1fr));inline-size:calc(5 * var(--quality-segment-width,9.5em) + 14px)}
+.quality-segments[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr));inline-size:calc(3 * var(--quality-segment-width,9.5em) + 10px)}
+.quality-size-ruler{display:block;position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;white-space:nowrap;inline-size:max-content;max-inline-size:none;padding:5px 7px;font:600 12px/1.15 var(--f-body)}
 .quality-segments button{appearance:none;min-width:0;border:0;border-radius:5px;padding:5px 7px;background:transparent;color:var(--muted);font:500 12px/1.15 var(--f-body);text-align:center;cursor:pointer;overflow-wrap:anywhere;transition:background .12s,color .12s}
 .quality-segments button:hover{background:var(--surface);color:var(--ink)}
 .quality-segments button[aria-checked=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .quality-segments button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:540px){.quality-filters{gap:5px}.quality-axis{flex-basis:calc(100% - 35px);gap:5px}.quality-axis:last-child{flex-basis:100%}.quality-segments button{padding:5px 3px;font-size:11px}}
+@media(max-width:540px){.quality-filters{gap:5px}.quality-axis{gap:5px}.quality-segments button,.quality-size-ruler{padding:5px 3px;font-size:11px}}
 .tabbar{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .tgroup{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
 .tgroup+.tgroup{padding-left:16px;border-left:1px solid var(--line)}
@@ -1800,7 +1801,7 @@ function buildTabs(){
   /* the overview of all domains is the first entry, directly before the domain tabs */
   var ov=document.createElement('button'),title=document.createElement('span');
   ov.type='button';ov.className='tab';ov.id='tab-domains';ov.setAttribute('aria-controls','gebiete');
-  title.className='ttitle';title.textContent=t('workspaceDomains');ov.append(title);
+  title.className='ttitle';title.textContent=t('rpDomain')+':';ov.setAttribute('aria-label',t('workspaceDomains'));ov.append(title);
   ov.setAttribute('aria-pressed',workspace==='domains');
   ov.onclick=function(){navigate(function(){showWorkspace('domains');});};
   var first=$('#tabbar .tabs');first.insertBefore(ov,first.firstChild);
@@ -6778,7 +6779,24 @@ function renderQualityControls(){
       b.tabIndex=i===effective[axis]?0:-1;
     });
   });
+  sizeQualityControls(dom);
 }
+// Measure the widest visible translated label in its selected (semibold) font,
+// then use that same intrinsic button width in both groups. The grid shrinks
+// evenly if a narrow viewport cannot accommodate the preferred width.
+function sizeQualityControls(dom){
+  var root=$('#quality-filters');
+  if(!root||!document.body)return;
+  var ruler=document.createElement('span'),width=0;
+  ruler.className='quality-size-ruler';ruler.setAttribute('aria-hidden','true');
+  document.body.append(ruler);
+  QUALITY_LABELS.geometry.slice(0,qualityGeometryLimit(dom)+1).concat(QUALITY_LABELS.weights).forEach(function(label){
+    ruler.textContent=t(label);width=Math.max(width,ruler.getBoundingClientRect().width);
+  });
+  ruler.remove();
+  if(width>0)root.style.setProperty('--quality-segment-width',Math.ceil(width)+'px');
+}
+function resizeQualityControls(){sizeQualityControls(workspace==='data'?(dataDomain||st.dom):st.dom);}
 function changeQuality(axis,level){
   if(quality[axis]===level)return;
   navigate(function(){quality[axis]=level;rebuildQualityModel();refresh();if(workspace==='data')renderRuleIndex();});
@@ -6786,6 +6804,8 @@ function changeQuality(axis,level){
 urlRead();
 applyLang();
 renderQualityControls();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resizeQualityControls);
+if(window.matchMedia){var qualityNarrow=window.matchMedia('(max-width:540px)');if(qualityNarrow.addEventListener)qualityNarrow.addEventListener('change',resizeQualityControls);}
 var initialTab=new URLSearchParams(location.search).get('tab');
 if(initialTab==='overview')initialTab='stats';
 var hashTarget=document.getElementById(location.hash.slice(1));
