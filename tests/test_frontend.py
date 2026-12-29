@@ -106,6 +106,9 @@ for(const dom of ['hyperball','sphere3']){
 // Exercise the actual accessible controls and animation loop; no auto-run until enabled.
 st.dom='tesseract';st.auto4=false;st.phase4=0;
 const buttons={},$=id=>buttons[id]||(buttons[id]={setAttribute(k,v){this[k]=v;}});
+let comparisonAuto4=false,comparisonPhase4=0,comparisonRotation=null;
+const rotYP=(a,b)=>[a,b];
+eval(read("$('#cmp-angle').oninput=", "$('#cmp-retry').onclick="));
 eval(read('function syncRotation4()', "toggle('#b-dance'"));
 syncRotation4();assert.strictEqual($('#b-rotate4')['aria-pressed'],false);
 assert.strictEqual($('#b-rotate4').hidden,false);
@@ -116,7 +119,10 @@ loop(20);assert.strictEqual(st.phase4,0);assert.strictEqual(draws,0);
 $('#b-rotate4').onclick();loop(40);assert.ok(st.phase4>0);assert.strictEqual(draws,1);
 assert.strictEqual($('#b-exrotate4')['aria-pressed'],true);
 $('#b-exrotate4').onclick();const phase=st.phase4;loop(60);assert.strictEqual(st.phase4,phase);assert.strictEqual(draws,1);
-st.dom='sphere3';syncRotation4();assert.strictEqual($('#cmp-rotate4').hidden,true);
+st.dom='sphere3';syncRotation4();assert.strictEqual($('#cmp-rotation4-controls').hidden,false);
+st.dom='hyperball';syncRotation4();assert.strictEqual($('#cmp-rotation4-controls').hidden,false);
+st.dom='disk';DOM.disk={dim:2};syncRotation4();assert.strictEqual($('#cmp-rotation4-controls').hidden,true);
+assert.strictEqual($('#cmp-rotation').hidden,true);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 

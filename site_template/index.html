@@ -548,9 +548,11 @@ pre.pts{white-space:pre}
 .cmp-side+.cmp-side{--w0:var(--r0);--w1:var(--r1)}
 .cmp-caption>span{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .cmp-caption svg{width:14px;height:14px;flex:none}
-#cmp-rotation:not([hidden]){display:block}
+.cmp-rotation-controls{margin:8px auto 0;max-width:340px}
+#cmp-rotation:not([hidden]),#cmp-rotation4-controls:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:4px 0}
+.cmp-rotation-controls .btn{white-space:normal}
 @media(max-width:820px){#comparison .cmp-side+.cmp-side{border:0;border-top:1px solid var(--line);margin-top:12px;padding-top:8px}}
-#cmp-rotation input{vertical-align:middle;width:min(50%,320px)}
+#cmp-rotation input,#cmp-angle4{vertical-align:middle;width:min(46%,160px);min-width:80px}
 #comparison .sub{max-width:none;margin:10px 0}
 .workspace-stack{display:grid;gap:12px;min-width:0}
 .overview-charts #efficiency,.workspace-stack .exsel{margin-top:0}
@@ -940,6 +942,13 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
     <figure class="cmp-overlay">
       <figcaption id="cmp-overlay-caption" data-i="cmpOverlay"></figcaption>
       <div class="figbox"><canvas id="cmp-overlay-canvas" role="img" width="600" height="600"></canvas></div>
+      <div class="cmp-rotation-controls">
+        <label id="cmp-rotation" hidden><span data-i="rotate"></span> <input id="cmp-angle" type="range" min="-180" max="180" value="-40"></label>
+        <div id="cmp-rotation4-controls" hidden>
+          <button class="btn" id="cmp-rotate4" type="button" aria-pressed="false" data-i="rotate4"></button>
+          <input id="cmp-angle4" type="range" min="-180" max="180" value="0" data-i-label="rotate4">
+        </div>
+      </div>
       </figure>
     <div class="cmp-results">
       <table aria-labelledby="tab-comparison">
@@ -952,8 +961,6 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   <p id="cmp-loading" role="status" data-i="loadingPts" hidden></p>
   <button id="cmp-retry" data-i="loadPtsErr" hidden></button>
   <p class="sub" data-i="cmpLegend"></p>
-  <button class="btn" id="cmp-rotate4" type="button" aria-pressed="false" data-i="rotate4" hidden></button>
-  <label id="cmp-rotation"><span data-i="rotate"></span> <input id="cmp-angle" type="range" min="-180" max="180" value="-40"></label>
 </section>
 <section id="statistik" role="tabpanel" aria-labelledby="tab-stats" data-workspace="stats" hidden>
   <div class="workspace-columns">
@@ -3638,6 +3645,18 @@ function renderComparisonControls(list,pair){
   });
 }
 $('#cmp-angle').oninput=function(){comparisonRotation=rotYP(+this.value*Math.PI/180,.45);drawComparison();};
+function syncComparisonRotation4(){
+  $('#cmp-rotation').hidden=DOM[st.dom].dim<3;
+  $('#cmp-rotation4-controls').hidden=DOM[st.dom].dim!==4;
+  $('#cmp-rotate4').setAttribute('aria-pressed',comparisonAuto4);
+  $('#cmp-angle4').value=Math.round(comparisonPhase4*180/Math.PI);
+}
+$('#cmp-rotate4').onclick=function(){comparisonAuto4=!comparisonAuto4;syncComparisonRotation4();drawComparison();};
+$('#cmp-angle4').oninput=function(){
+  comparisonAuto4=false;
+  comparisonPhase4=+this.value*Math.PI/180;
+  syncComparisonRotation4();drawComparison();
+};
 $('#cmp-retry').onclick=function(){retryPts(st.dom);renderComparison();};
 // Group keys describe a symmetry up to orientation. Test whether some
 // domain symmetry Q carries every requested generator into the rule group.
@@ -3749,6 +3768,7 @@ function comparisonHint(th,label,tip){
 }
 function renderComparison(){
   if(workspace!=='comparison')return;
+  syncComparisonRotation4();
   var ids=st.pair||[],list=comparisonCatalog(st.dom,ids);
   if(!list.length){comparisonRules=[];st.pair=[];$('#cmp-loading').hidden=false;$('#cmp-loading').textContent=t('srcNoneLbl').replace('{n}',st.n);comparisonSides.forEach(function(side){side.querySelector('.cmp-controls').hidden=true;});$('#comparison tbody').replaceChildren();comparisonSides.forEach(function(side){var cv=side.querySelector('canvas');cv.width=cv.width;});var oc=$('#cmp-overlay-canvas');oc.width=oc.width;return;}
   comparisonSides.forEach(function(side){side.querySelector('.cmp-controls').hidden=false;});
@@ -3762,7 +3782,6 @@ function renderComparison(){
   var ready=comparisonRules.every(function(r){return r.pts||r.missing;}),error=PTS_ST[st.dom]==='err';
   $('#cmp-loading').hidden=ready||error;
   $('#cmp-retry').hidden=!error;
-  $('#cmp-rotation').hidden=DOM[st.dom].dim<3;
   var body=$('#comparison tbody');
   body.replaceChildren();
   comparisonHint($('#cmp-delta'),'Δ G2 − G1','cmpDeltaTip');
@@ -3848,6 +3867,8 @@ function renderComparison(){
   drawComparison();
 }
 var comparisonLink=null,comparisonBins=new Set(),comparisonHover=null,comparisonRotation=rotYP(-.7,.45),comparisonPlane=rotYP(0,Math.PI/2);
+// An independent fourth-coordinate phase for all three Comparison canvases.
+var comparisonAuto4=false,comparisonPhase4=0;
 function drawComparison(){
   if(workspace!=='comparison'||!st.pair?.length)return;
   var rules=comparisonRules;
@@ -3856,7 +3877,7 @@ function drawComparison(){
   var bounds={pts:rules.flatMap(r=>exteriorNodes(st.dom,r))};
   var saved=st;
   try{
-    st={...saved,trig:true,edge:true,size:true,sym:false,pack:false,cells:false,dance:false,R:comparisonRotation,R2:comparisonPlane};
+    st={...saved,trig:true,edge:true,size:true,sym:false,pack:false,cells:false,dance:false,R:comparisonRotation,R2:comparisonPlane,phase4:comparisonPhase4};
     comparisonSides.forEach(function(side,i){
       var canvas=side.querySelector('canvas'),context=canvas.getContext('2d');
       markHist(side.querySelector('.whist'),bins,null,comparisonBins);
@@ -5456,9 +5477,9 @@ function ruleNodeNear(rule,p,dim){
   return -1;}
 /* True perspective from R4 into R3, followed by the same rotatable three-dimensional
    camera used for the other solid domains. Positive fourth/depth coordinate recedes. */
-function rotate4(p,phase){
+function rotate4(p,phase,singlePlane){
   var q=p.slice(0,4);phase=phase||0;
-  [[0,phase],[2,.61803398875*phase]].forEach(function(pair){
+  (singlePlane?[[0,phase]]:[[0,phase],[2,.61803398875*phase]]).forEach(function(pair){
     var i=pair[0],a=pair[1],c=Math.cos(a),s=Math.sin(a),v=q[i],w=q[3];
     q[i]=c*v-s*w;q[3]=s*v+c*w;
   });
@@ -5539,10 +5560,13 @@ function angleMap4(dom,p){
   }
   return sphere3CubeNet(a);
 }
-function viewCoordinates4(dom,p,angle,phase){
+function viewCoordinates4(dom,p,angle,phase,comparison4){
+  // Comparison has a controllable x-w rotation (one periodic 4D plane).
+  // For the hypersphere charts, rotate the original points before projecting;
+  // the unfolded cube geometry itself stays fixed.
+  if(angle&&dom==='sphere3')return angleMap4(dom,comparison4?rotate4(p,phase,true):p);
   var q=angle?angleMap4(dom,p):dom==='pentatope'?simplex4Map(p,false):p.slice(0,4);
-  // The unfolded cubic charts stay fixed under 4D rotation.
-  return angle&&dom==='sphere3'?q:rotate4(q,phase);
+  return rotate4(q,phase,comparison4);
 }
 function perspective4(q,distance){
   var k=distance/Math.max(distance+q[3],distance*.05);
@@ -5573,9 +5597,9 @@ function geometry4(dom,angle){
   }
   return wire;
 }
-function camera4(dom,angle,phase,R,cw,ch,rows){
+function camera4(dom,angle,phase,R,cw,ch,rows,comparison4){
   var net=angle&&dom==='sphere3';
-  function view(p){return viewCoordinates4(dom,p,angle,phase);}
+  function view(p){return viewCoordinates4(dom,p,angle,phase,comparison4);}
   var wire=geometry4(dom,angle).map(path=>net?path:path.map(view));
   var radius=dom==='tesseract'?2:net?Math.sqrt(18):dom==='pentatope'?1.1:1;
   for(var path of wire)for(var q of path)radius=Math.max(radius,Math.hypot(...q));
@@ -5604,7 +5628,7 @@ function drawProjection4(canvas,c,rule,a,comparison){
   var angle=a===2,pts=rule?.pts||[],other=comparison?.overlay?.pts||[],phase=st.phase4||0;
   var R=comparison?.rotation||st.R||[[.766,0,-.643],[-.271,.906,-.324],[.582,.423,.694]];
   var exterior=comparison?.bounds?.pts||pts.concat(other).filter(p=>!inDomain(st.dom,p));
-  var cam=camera4(st.dom,angle,phase,R,cw,ch,exterior);
+  var cam=camera4(st.dom,angle,phase,R,cw,ch,exterior,!!comparison);
   c.strokeStyle=cssv('--ink');c.lineWidth=1.1;c.globalAlpha=.48;
   if(st.edge!==false||comparison)for(var path of cam.wire){c.beginPath();path.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();}
   c.globalAlpha=1;
@@ -5834,11 +5858,16 @@ function inDomain(dm,p){var e=1e-12,x=p[0],y=p[1],z=p[2];
   if(dm==='disk')return x*x+y*y<=1+1e-9+e;
   return true;}
 var last=0,drag=null,tap=null,cvAlt=$('#cv-alt');
-function loop(ts){requestAnimationFrame(loop);var dt=ts-last;last=ts;if(dt>200)dt=16;if(DOM[st.dom].dim===4&&st.auto4&&!drag&&!exDrag&&!hov.pin&&!document.hidden){
+function loop(ts){requestAnimationFrame(loop);var dt=ts-last;last=ts;if(dt>200)dt=16;
+  if(workspace==='comparison'&&DOM[st.dom].dim===4&&comparisonAuto4&&!document.hidden){
+    // Rule-view hover/drag/pin state must not suspend the comparison animation.
+    comparisonPhase4=(comparisonPhase4+dt*.00055+Math.PI)%(2*Math.PI)-Math.PI;
+    $('#cmp-angle4').value=Math.round(comparisonPhase4*180/Math.PI);
+    drawComparison();
+  }else if(workspace!=='comparison'&&DOM[st.dom].dim===4&&st.auto4&&!drag&&!exDrag&&!hov.pin&&!document.hidden){
     st.phase4=(st.phase4||0)+dt*.00055;
     if(workspace==='rule'&&visA)draw();
     else if(workspace==='examples'&&visC)drawEx();
-    else if(workspace==='comparison'&&st.dom!=='sphere3')drawComparison();
   }
   if(visA&&!hov.pin){if(DOM[st.dom].dim===3&&(st.auto||st.dance)&&!drag){if(st.auto)st.R=spinR(st.R,dt*.00028);if(st.dance)st.tm=(st.tm||0)+dt*.0009;draw();}if(DOM[st.dom].dim<=2&&st.dance){st.tm=(st.tm||0)+dt*.0009;draw();}}if(visC&&DOM[st.dom].dim>=2&&DOM[st.dom].dim<4&&exV.auto&&!exDrag){exV.R=spinR(exV.R,dt*.00035);drawEx();}}
 function bindRulePointers(cv){
@@ -5872,8 +5901,8 @@ bindRulePointers(cvAlt);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(hov.pin||histAny())){if(hov.pin)clearHover();if(histAny()){clearHistSel();updateHistSelection();}draw();}});
 function toggle(id,key){var b=$(id);b.onclick=function(){st[key]=!st[key];b.setAttribute('aria-pressed',st[key]);
     var other=key==='size'?'pack':(key==='pack'?'size':null);if(other&&st[key]){st[other]=false;$('#b-'+other).setAttribute('aria-pressed',false);}draw();};}
-function syncRotation4(){['#b-rotate4','#b-exrotate4','#cmp-rotate4'].forEach(function(id){var b=$(id);b.hidden=DOM[st.dom].dim!==4||(id==='#cmp-rotate4'&&st.dom==='sphere3');b.setAttribute('aria-pressed',!!st.auto4);});}
-['#b-rotate4','#b-exrotate4','#cmp-rotate4'].forEach(function(id){$(id).onclick=function(){st.auto4=!st.auto4;syncRotation4();};});
+function syncRotation4(){['#b-rotate4','#b-exrotate4'].forEach(function(id){var b=$(id);b.hidden=DOM[st.dom].dim!==4;b.setAttribute('aria-pressed',!!st.auto4);});syncComparisonRotation4();}
+['#b-rotate4','#b-exrotate4'].forEach(function(id){$(id).onclick=function(){st.auto4=!st.auto4;syncRotation4();};});
 toggle('#b-dance','dance');toggle('#b-auto','auto');toggle('#b-size','size');toggle('#b-edge','edge');toggle('#b-sym','sym');toggle('#b-guides','guides');toggle('#b-cells','cells');toggle('#b-persp','persp');toggle('#b-pack','pack');toggle('#b-equi','equi');$('#b-equi').addEventListener('click',function(){if(visC)drawEx();else dirtyC=true;});
 function setDeg(n){st.rule=null;st.n=n;viewer();tableSelect();chart();exChart(true);}
 function degLimit(){return workspace==='examples'?EXMX():MX();}
