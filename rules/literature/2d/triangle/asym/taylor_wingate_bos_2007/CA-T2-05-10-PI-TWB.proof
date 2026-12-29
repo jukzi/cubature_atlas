@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-05-10-PI-TWB",
+ "file": "rules/literature/2d/triangle/asym/taylor_wingate_bos_2007/CA-T2-05-10-PI-TWB.json",
+ "domain": "triangle",
+ "degree": 5,
+ "points": 10,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "af86b8b5940c2ca7",
+ "stored": {
+  "res_bound": 6.146370024203665e-14,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.0065678024876,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.160325240723325e-17,
+  "kratio": 0.6666666666681488,
+  "mode": "full",
+  "equations": 21,
+  "unknowns": 24,
+  "dist": 3.0333487064014654e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
