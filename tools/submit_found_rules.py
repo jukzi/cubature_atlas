@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Publish new Atlas rule JSONs without changing the searching working tree.
+"""Publish new Atlas rule JSONs in same-domain PRs of at most 10 rules.
+
+Never change the searching working tree.
 
 Requires Git and an authenticated GitHub CLI (gh). Run from the checkout.
 The private index and persistent submission receipts live under Git's common
@@ -25,6 +27,9 @@ RULE = re.compile(
     r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/(?:sym|asym)/[A-Za-z0-9_.-]+|literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(?:sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/"
     r"(CA-(?:C1|T2|C2|T3|C3|P3|S2|B3|W3|B2|C4|T4)-\d{2,}-\d+-(?:PI|PO|NI|NO)-[A-Za-z0-9]+(?:-[a-z])?)\.json$"
 )
+
+
+MAX_RULES_PER_PR = 10
 
 
 class SubmissionError(RuntimeError):
@@ -434,6 +439,18 @@ def finish_pending(root, repo, path, state):
     return url
 
 
+def submission_batches(snapshots):
+    """Stable same-domain batches, oldest to newest, with a hard PR size cap."""
+    groups = {}
+    for item in snapshots:
+        domain = rule_key(item.path)[1]
+        groups.setdefault(domain, []).append(item)
+    for domain in sorted(groups):
+        group = sorted(groups[domain], key=lambda item: (item.mtime_ns, item.path))
+        for start in range(0, len(group), MAX_RULES_PER_PR):
+            yield group[start:start + MAX_RULES_PER_PR]
+
+
 def execute(args):
     root = root_directory()
     repo = repository_name(root, args.repo)
@@ -445,6 +462,14 @@ def execute(args):
             if args.dry_run:
                 print(f"Previous submission pending: {state['pending']['branch']} (run without --dry-run to resume).")
                 return 0
+            # A pre-upgrade in-flight batch may already have been pushed or
+            # even created as a PR whose response was lost. Resume it unchanged
+            # exactly once rather than potentially resubmit its files.
+            pending = state["pending"]
+            domains = {path_identity(name)[1] for name in pending["blobs"]}
+            if len(pending["blobs"]) > MAX_RULES_PER_PR or len(domains) > 1:
+                print("Resuming a legacy in-flight submission unchanged; "
+                      "new PR batches will be same-domain and at most 10 rules.")
             finish_pending(root, repo, receipt, state)
         for number in args.remember_pr:
             for name in pr_rule_paths(root, repo, number):
@@ -469,16 +494,7 @@ def execute(args):
               f"{skipped['modified']} existing tracked rules, {skipped['dominated']} proven-dominated.")
         if not selected:
             return 0
-        batches = [selected]
-        if args.by_domain:
-            batches = []
-            domains = sorted({rule_key(item.path)[1] for item in selected})
-            for domain in domains:
-                group = [item for item in selected if rule_key(item.path)[1] == domain]
-                group.sort(key=lambda item: (item.mtime_ns, item.path))
-                for start in range(0, len(group), 10):
-                    batches.append(group[start:start+10])
-        for batch in batches:
+        for batch in submission_batches(selected):
             latest = max(batch, key=lambda rule: (rule.mtime_ns, rule.path))
             ident = PurePosixPath(latest.path).stem
             branch = free_branch(root, ident)
@@ -497,11 +513,11 @@ def execute(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dry-run", action="store_true", help="Preview the next PR without creating it.")
+    parser.add_argument("--dry-run", action="store_true", help="Preview all planned PRs without creating them.")
     parser.add_argument("--include-modified", action="store_true",
                         help="Also include edited tracked rules only if remote main has not changed them.")
     parser.add_argument("--by-domain", action="store_true",
-                        help="Split the snapshot into separate same-domain PRs of at most 10 rules.")
+                        help="Compatibility option; same-domain PRs of at most 10 rules are now the default.")
     parser.add_argument("--remember-pr", action="append", type=int, default=[], metavar="NUMBER",
                         help="Remember paths from an older PR, including closed ones; repeat as needed.")
     parser.add_argument("--repo", help="Override GitHub OWNER/REPO (default: origin).")

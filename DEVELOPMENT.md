@@ -522,11 +522,15 @@ strictly dominated by a proven compatible rule on remote main (fewer points
 for at least the degree, or the same count at higher degree). Best PI and
 Best symmetric also compare compatible rules in other families; equal-count
 same-degree own improvements remain eligible.
-The newest eligible rule by modification time names the branch
-`search-<rule-id>` (a suffix is added if necessary). One rules-only commit and
-PR contain the whole snapshot by default; pass `--by-domain` to submit
-separate PRs with up to ten rules from one domain each. Newly written rules after the snapshot belong
-to the next run. The normal CI is responsible for validation and proofs.
+The snapshot is grouped by domain and split into batches of at most ten
+rules. Each batch becomes one rules-only commit and PR, named by its newest
+eligible rule (by modification time) as `search-<rule-id>` (with a suffix if
+necessary). The `--by-domain` option is retained for compatibility; the
+same-domain grouping and size limit now apply without it. Newly written rules
+after the snapshot belong to the next run. The normal CI is responsible for
+validation and proofs. An interrupted submission saved by an older version
+is resumed unchanged once, even if it exceeds the new batch limit, to avoid
+duplicating a branch or PR that may already have been pushed.
 
 The commit is built on freshly fetched `origin/main` with a separate temporary
 Git index. There is no checkout, stash, reset, change to your staged files or

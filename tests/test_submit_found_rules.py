@@ -248,19 +248,114 @@ class SubmitTests(unittest.TestCase):
         self.assertEqual(self.prs[-1]["files"], [good])
         self.assertTrue(target.exists())
 
-    def test_grouped_batches(self):
-        paths = [self.rule(n, n+1) for n in range(3, 14)]
-        target = self.root / "rules/atlas/sym/PI/square/CA-C2-03-4-PI-MSYM.json"
-        target.parent.mkdir(parents=True)
-        target.write_text(json.dumps({"id": target.stem, "family": "minimal_fully_symmetric",
-                                      "domain": "square", "points": 4,
-                                      "nodes": [[0,0,1]]*4, "origin": "found"}))
+    def square_rule(self, degree, count, *, symmetric):
+        family = "minimal_fully_symmetric" if symmetric else "minimal_pointcount_for_degree_n_PI"
+        directory = "sym/PI" if symmetric else "asym/PI"
+        tag = "MSYM" if symmetric else "MPC"
+        ident = f"CA-C2-{degree:02d}-{count}-PI-{tag}"
+        path = f"rules/atlas/{directory}/square/{ident}.json"
+        p = self.root / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"id": ident, "family": family, "domain": "square",
+                                 "points": count, "nodes": [[0, 0, 4/count]] * count,
+                                 "origin": "found", "degree": degree}))
+        return path
+
+    def test_grouped_batches_by_default(self):
+        triangle = [self.rule(n, n+1) for n in range(3, 15)]
+        # Multiple families of one domain must share the same 10-rule cap.
+        square = [self.square_rule(n, n+1, symmetric=n % 2 == 0) for n in range(3, 16)]
+        paths = triangle + square
+        for i, path in enumerate(paths):
+            os.utime(self.root / path, ns=((i+1)*1000000000,)*2)
+        before = self.index_bytes()
+        raw = {p: (self.root / p).read_bytes() for p in paths}
+
+        preview, _ = self.run_script("--dry-run")
+        legacy, _ = self.run_script("--dry-run", "--by-domain")
+        self.assertEqual(preview, legacy)
+        planned = [[p for p in batch.splitlines()[1:] if submit.RULE.fullmatch(p)]
+                   for batch in preview.split("Branch: ")[1:]]
+        self.assertEqual([len(batch) for batch in planned], [10, 3, 10, 2])
+        self.assertEqual(planned, [square[:10], square[10:], triangle[:10], triangle[10:]])
+        self.assertEqual(self.remote_branches(), ["refs/heads/main"])
+        self.assertFalse((self.root / ".git/atlas-rule-submissions/receipts.json").exists())
+        self.assertEqual(self.index_bytes(), before)
+
+        self.run_script()
+        self.assertEqual(sorted(len(p["files"]) for p in self.prs), [2,3,10,10])
+        self.assertCountEqual([f for p in self.prs for f in p["files"]], paths)
+        for pr, batch in zip(self.prs, planned):
+            self.assertCountEqual(pr["files"], batch)
+            self.assertEqual(len({submit.rule_key(f)[1] for f in pr["files"]}), 1)
+            self.assertLessEqual(len(pr["files"]), submit.MAX_RULES_PER_PR)
+            self.assertEqual(pr["branch"], "search-" + Path(batch[-1]).stem)
+            commit = git(self.origin, "rev-parse", "refs/heads/" + pr["branch"])
+            self.assertEqual(git(self.origin, "rev-list", "--parents", "-n", "1", commit).split(),
+                             [commit, self.base])
+        self.assertEqual(git(self.root, "branch", "--show-current"), "main")
+        self.assertEqual(git(self.root, "rev-parse", "HEAD"), self.base)
+        self.assertEqual(self.index_bytes(), before)
+        self.assertEqual({p: (self.root / p).read_bytes() for p in paths}, raw)
         self.run_script("--by-domain")
-        self.assertEqual(sorted(len(p["files"]) for p in self.prs), [1,1,10])
-        self.assertCountEqual([f for p in self.prs for f in p["files"]],
-                              paths+[target.relative_to(self.root).as_posix()])
-        for pr in self.prs:
-            self.assertEqual(len({f.split("/")[2] for f in pr["files"]}), 1)
+        self.assertEqual(len(self.prs), 4)
+
+    def test_grouped_batches_resume_after_second_pr_response_lost(self):
+        paths = [self.rule(n, n+1) for n in range(3, 26)]
+        for i, path in enumerate(paths):
+            os.utime(self.root / path, ns=((i+1)*1000000000,)*2)
+        before = self.index_bytes()
+        concurrent = []
+        self.on_create = lambda: concurrent.append(self.rule(27, 30))
+        def interrupt_second(root, *args, data=None):
+            if args[:2] == ("pr", "create") and len(self.prs) == 1:
+                self.failure = "after_create"
+            return self.fake_gh(root, *args, data=data)
+        with patch.object(submit, "gh", side_effect=interrupt_second):
+            self.run_script(expected=1)
+        self.assertEqual([len(pr["files"]) for pr in self.prs], [10, 10])
+        receipt = self.root / ".git/atlas-rule-submissions/receipts.json"
+        state = json.loads(receipt.read_text())
+        self.assertEqual(set(state["submitted"]), set(paths[:10]))
+        self.assertEqual(set(state["pending"]["blobs"]), set(paths[10:20]))
+        # A dry run cannot resume the pending PR or create a third one.
+        self.run_script("--dry-run")
+        self.assertEqual(json.loads(receipt.read_text()), state)
+        self.assertEqual(len(self.prs), 2)
+        self.run_script()
+        self.assertEqual([len(pr["files"]) for pr in self.prs], [10, 10, 4])
+        self.assertCountEqual([f for p in self.prs for f in p["files"]], paths + concurrent)
+        self.assertEqual(self.index_bytes(), before)
+        self.assertEqual(git(self.root, "rev-parse", "HEAD"), self.base)
+        state = json.loads(receipt.read_text())
+        self.assertIsNone(state["pending"])
+        self.assertEqual(set(state["submitted"]), set(paths + concurrent))
+        self.run_script()
+        self.assertEqual(len(self.prs), 3)
+
+    def test_legacy_inflight_batch_resumes_once_without_resplitting(self):
+        old_paths = [self.rule(n, n+1) for n in range(3, 16)]
+        directory = self.root / ".git/atlas-rule-submissions"
+        directory.mkdir()
+        state = {"submitted": {}, "pending": None}
+        branch = "search-legacy"
+        commit, blobs = submit.make_commit(self.root, directory, self.base, branch,
+                                            "Legacy search", [submit.snapshot(self.root, p) for p in old_paths])
+        git(self.root, "push", "origin", f"{commit}:refs/heads/{branch}")
+        state["pending"] = {"branch": branch, "commit": commit, "title": "Legacy search", "blobs": blobs}
+        submit.write_state(directory / "receipts.json", state)
+        new_paths = [self.rule(n, n+1) for n in range(16, 28)]
+        before = self.index_bytes()
+        out, _ = self.run_script()
+        self.assertIn("Resuming a legacy in-flight submission unchanged", out)
+        self.assertEqual(self.prs[0]["branch"], branch)
+        self.assertCountEqual(self.prs[0]["files"], old_paths)
+        self.assertEqual([len(pr["files"]) for pr in self.prs[1:]], [10, 2])
+        self.assertCountEqual([p for pr in self.prs[1:] for p in pr["files"]], new_paths)
+        self.assertEqual(git(self.origin, "rev-parse", "refs/heads/" + branch), commit)
+        self.assertEqual(self.index_bytes(), before)
+        self.run_script()
+        self.assertEqual(len(self.prs), 3)
 
     def test_proven_higher_degree_dominance(self):
         # Synthetic metadata/proof fixture; theorem concerns the point counts,
