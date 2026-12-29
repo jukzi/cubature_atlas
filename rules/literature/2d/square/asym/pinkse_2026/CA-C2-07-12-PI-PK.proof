@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-07-12-PI-PK",
+ "file": "rules/literature/2d/square/asym/pinkse_2026/CA-C2-07-12-PI-PK.json",
+ "domain": "square",
+ "degree": 7,
+ "points": 12,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "32d811c0b7852e6a",
+ "stored": {
+  "res_bound": 3.828418412051741e-15,
+  "res_ok": true,
+  "margin_exact": 0.0300370337654411,
+  "minw_exact": 0.16268350800590806,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5246411902426725e-16,
+  "kratio": 0.6666666666668603,
+  "mode": "sym2",
+  "equations": 16,
+  "unknowns": 18,
+  "dist": 5.269730650181709e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

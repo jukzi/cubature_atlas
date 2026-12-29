@@ -7,7 +7,7 @@
  "points": 67,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "central",
  "author": "Pinkse",
  "source": "J. Pinkse: Positive weight Hermite and Legendre quadrature rules (2026), arXiv:2609.26840, DOI 10.5281/zenodo.22904159; data DOI 10.5281/zenodo.22881864. Author-owned uniform-weight rule (Le,d=2,source_id=0), published in quadriceps-r inst/extdata/rules.bin (MIT), Git blob 226f400b99a9802884b2945f9130d7b98698a884, SHA256 887a93c7c75087bdb93f419e12f38bb76ddca1d9a8aa269e553612ef64703eec. https://github.com/NittanyLion/quadriceps-r/blob/main/inst/extdata/rules.bin",
