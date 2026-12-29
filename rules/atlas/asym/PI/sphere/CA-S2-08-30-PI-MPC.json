@@ -44,7 +44,7 @@
   [0.8184130426593823, 0.5164692453066722, -0.25191190971720384, 0.43982297150257105]
  ],
  "reference": 63,
- "status": "proposed",
+ "status": "proven",
  "reproduce": {"script": "code/import_nonsymmetric_polyhedra.py", "seed": null, "command": "python code/import_nonsymmetric_polyhedra.py --author-data author-data --out candidates"},
  "copied_from": "rules/literature/2d/sphere/asym/mclaren_1963/CA-S2-08-30-PI-PHN.json"
 }

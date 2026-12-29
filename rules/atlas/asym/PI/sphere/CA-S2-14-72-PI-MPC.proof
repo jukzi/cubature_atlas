@@ -1,0 +1,36 @@
+{
+ "id": "CA-S2-14-72-PI-MPC",
+ "file": "rules/atlas/asym/PI/sphere/CA-S2-14-72-PI-MPC.json",
+ "domain": "sphere",
+ "degree": 14,
+ "points": 72,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f4fa286e2b0896e1",
+ "stored": {
+  "res_bound": 6.731097777678103e-16,
+  "res_ok": true,
+  "margin_exact": -8.416990417282235e-17,
+  "minw_exact": 0.1558329689280651,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "sphere-icosahedral",
+  "r": 7.2053571977814656e-12,
+  "equations": 4,
+  "unknowns": 4,
+  "dist": 3.1619411436926873e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "contraction": 6.559487689586519e-08,
+  "ratio": 0.250000065594877
+ },
+ "seconds": 0.29,
+ "ok_stored": true,
+ "ok_exist": true
+}
