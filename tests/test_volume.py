@@ -1,4 +1,6 @@
 import sys
+import json
+import tempfile
 import unittest
 from fractions import Fraction
 from pathlib import Path
@@ -49,6 +51,41 @@ class VolumeDomainsTest(unittest.TestCase):
         exps, vals = build_atlas.monomials("cone", 4)
         val = {tuple(int(c) for c in e): v for e, v in zip(exps, vals)}
         self.assertAlmostEqual(val[(0, 0, 1)], np.pi / 4)
+
+    def test_fixed_node_interpolatory_proof(self):
+        points = [[Fraction(1,10),0,Fraction(3,4)],
+                  [0,Fraction(1,10),Fraction(3,4)],
+                  [Fraction(-1,10),Fraction(-1,10),Fraction(7,10)],
+                  [0,0,Fraction(9,10)]]
+        for dom in ("cone","cylinder"):
+            X = points if dom=="cone" else [[x,y,z-Fraction(3,4)] for x,y,z in points]
+            w = volume_proof.fixed_node_weights(dom,1,X)
+            self.assertTrue(all(v>0 for v in w))
+            W = [Fraction(float(v.mid())) for v in w]
+            stored,exist = volume_proof.check(dom,1,X,W)
+            self.assertTrue(stored["res_ok"] and exist["proved"],exist)
+            self.assertEqual(exist["mode"],"volume-fixed-node-arb")
+            self.assertEqual(exist["quality_proved"],"PI")
+            W[0] += Fraction(1,10**5)
+            self.assertFalse(volume_proof.prove_fixed_nodes(dom,1,X,W)["proved"])
+            flat = [[x,y,0] for x,y,z in X]
+            self.assertIsNone(volume_proof.fixed_node_weights(dom,1,flat))
+
+    def test_refine_weights_preserves_coordinates(self):
+        from refine_volume_interpolation import refine
+        data={"id":"CA-K3-01-4-PI-INTP","origin":"found","domain":"cone",
+              "degree":1,"status":"proposed","method":"Test.",
+              "reproduce":{"command":"test","seed":1},
+              "nodes":[[0.1,0,0.75,0.3],[0,0.1,0.75,0.3],[-0.1,-0.1,0.7,0.3],[0,0,0.9,0.1]]}
+        with tempfile.TemporaryDirectory() as tmp:
+            src=Path(tmp)/"candidate.json"
+            dst=Path(tmp)/"refined.json"
+            src.write_text(json.dumps(data))
+            self.assertTrue(refine(src,dst)["proved"])
+            result=json.loads(dst.read_text())
+            self.assertEqual([p[:3] for p in data["nodes"]],[p[:3] for p in result["nodes"]])
+            self.assertTrue(result["reproduce"]["command"].startswith("test && "))
+            self.assertTrue(result["method"].endswith("Test."))
 
     def test_margin(self):
         self.assertAlmostEqual(build_atlas.margin("cylinder", np.array([[0.5, 0, 0.5]])), 0.5)
