@@ -82,14 +82,20 @@ class Fit:
             return np.r_[result, wall * np.maximum(0, excess)]
         return result
 
-    def solve(self, rng, wall, limit):
+    def solve(self, rng, wall, limit, floor=None):
         x = rng.normal(size=(self.size, 4))
         x /= np.linalg.norm(x, axis=1)[:, None]
         x *= rng.random((self.size, 1))**0.25
         q = np.column_stack((x, np.full(len(x), 1 / self.size))).ravel()
         if self.center:
             q = np.r_[q, 0.05]
-        result = least_squares(self.evaluate, q, args=(wall,),
+        # Apply a lower bound only to masses, including the optional origin.
+        lower = np.full_like(q, -np.inf)
+        if floor is not None:
+            lower[4::5] = floor
+            if self.center:
+                lower[-1] = floor
+        result = least_squares(self.evaluate, q, args=(wall,), bounds=(lower, np.inf),
                                jac=lambda z, w: self.evaluate(z, w, True),
                                max_nfev=limit, gtol=1e-13, xtol=1e-13, ftol=1e-13)
         data = result.x[:5*self.size].reshape(-1, 5)
@@ -114,11 +120,12 @@ def main():
     parser.add_argument("--wall", type=float, default=0.0)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--radius2", type=float, default=1.0, help="Soft upper bound on squared radius")
+    parser.add_argument("--floor", type=float, help="Minimum normalized mass per node or antipodal pair")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     fit = Fit(args.degree, args.count, args.radius2)
     for seed in range(args.seed, args.seed + args.starts):
-        x, w, residual = fit.solve(np.random.default_rng(seed), args.wall, args.limit)
+        x, w, residual = fit.solve(np.random.default_rng(seed), args.wall, args.limit, args.floor)
         margin = 1 - np.max(np.linalg.norm(x, axis=1))
         quality = ("P" if min(w) > 0 else "N") + ("I" if margin >= -1e-12 else "O")
         print(args.degree, len(w), seed, quality, residual, margin, min(w), flush=True)
@@ -128,6 +135,8 @@ def main():
         rule_id = f"CA-B4-{args.degree:02d}-{len(w)}-{quality}-{tag}"
         command = (f"python code/round4_fit.py {args.degree} {len(w)} --seed {seed} "
                    f"--wall {args.wall} --radius2 {args.radius2} --limit {args.limit} --out results")
+        if args.floor is not None:
+            command += f" --floor {args.floor}"
         rule = dict(id=rule_id, domain="hyperball", dimension=4, degree=args.degree,
                     points=len(w), quality=quality, origin="found", status="proposed",
                     author="OpenAI Codex (AI-assisted)",
