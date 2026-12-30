@@ -201,11 +201,12 @@ def exact_rule_core(raw):
 
 
 def unchanged_proven_copy(rule_path, raw, target_path, base):
-    """Allow metadata-only interpolation updates to a previously admitted copy.
+    """Allow metadata-only derived metrics on a previously admitted copy.
 
-    Some historical sources were retired from the atlas. A matching trusted
-    base rule and its unchanged proof establish the prior admission; the PR
-    must preserve every field and exact numeric token except interpolation.
+    Some historical sources were retired or had their provenance updated.
+    A matching trusted base rule and its unchanged proof establish the prior
+    admission; the PR must preserve every field and exact numeric token
+    except interpolation and embedding.
     This does not admit a new copy, or bypass the target's strict proof.
     """
     try:
@@ -310,11 +311,16 @@ def validate_copied_rule(rule_path, base):
     if source_path == target_path:
         raise ValueError("a rule cannot declare itself as its copy source")
 
+    # The target's own trusted upper proof and all its unchanged provenance
+    # establish that this pre-existing copy was already admitted. The source
+    # may since have edited its replay command or been replaced by a better
+    # rule. A metadata-only backfill must not rewrite either historical
+    # record, and new/changed copies still undergo the full validation below.
+    if unchanged_proven_copy(rule_path, raw, target_path, base):
+        return True
     try:
         source_raw = base_file(base, source_path)
     except subprocess.CalledProcessError:
-        if unchanged_proven_copy(rule_path, raw, target_path, base):
-            return True
         if (path_identity(source_path)[0] in RETIRED_SOURCE_FAMILIES
                 and base_rule_absent(base, source_path)):
             # An absent retired source provides no evidence of exact copying.
@@ -322,12 +328,7 @@ def validate_copied_rule(rule_path, base):
             return False
         raise
     source = json.loads(source_raw)
-    try:
-        proof = json.loads(base_file(base, source_path[:-5] + ".proof"))
-    except subprocess.CalledProcessError:
-        if unchanged_proven_copy(rule_path, raw, target_path, base):
-            return True
-        raise
+    proof = json.loads(base_file(base, source_path[:-5] + ".proof"))
     if source["id"] + ".json" != source_path.rsplit("/", 1)[-1] or source["family"] != path_identity(source_path)[0]:
         raise ValueError("copy source metadata does not match its path")
     if target["family"] == source["family"]:
