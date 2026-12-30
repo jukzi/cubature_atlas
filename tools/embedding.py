@@ -496,6 +496,61 @@ def _nullspace_support(r, piv, w, rank):
             yield support
 
 
+def tableau_support(r, piv, w, seconds=12):
+    """Positive basic feasible support via QR-tableau pivots.
+
+    Numerical heuristic only. Relabel columns without ever moving a node:
+    R11^{-1} R12 represents extra moment columns in an independent basis.
+    Decrease an extra weight until it or a basis weight reaches zero.
+    The latter event replaces a basis column and updates the tableau.
+    A caller must refit against all exact target moments and validate the
+    candidate; instability or deadline expiry is not a rank claim.
+    """
+    import time
+    from scipy.linalg.blas import dger
+    if np.any(w <= 0):
+        return None
+    rank = r.shape[0]
+    if rank >= len(w) or rank == 0:
+        return None
+    basis = piv[:rank].copy()
+    free = piv[rank:].copy()
+    wb = np.asarray(w[basis],dtype=float)
+    wf = np.asarray(w[free],dtype=float)
+    try:
+        table = np.asfortranarray(linalg.solve_triangular(
+            r[:rank,:rank], r[:rank,rank:], check_finite=False))
+        if not np.all(np.isfinite(table)):
+            return None
+        start = time.monotonic()
+        for j in range(len(free)-1,-1,-1):
+            if time.monotonic()-start > seconds:
+                return None
+            c = table[:,j].copy()
+            mask = c < -1e-14
+            ratio = np.full(rank,np.inf)
+            ratio[mask] = -wb[mask]/c[mask]
+            i = int(np.argmin(ratio))
+            step = min(wf[j],max(0.,ratio[i]))
+            wb += step*c
+            wf[j] -= step
+            if ratio[i] < step+1e-14 and wf[j] > 1e-14:
+                if abs(c[i]) < 1e-12:
+                    return None
+                if j:
+                    row = table[i,:j].copy()/c[i]
+                    block = dger(-1.,c,row,a=np.asfortranarray(table[:,:j]),overwrite_a=1)
+                    block[i,:] = row
+                    table[:,:j] = block
+                basis[i] = free[j]
+                wb[i] = wf[j]
+            if np.min(wb) < -1e-9 or not np.all(np.isfinite(wb)):
+                return None
+        return basis[wb > 1e-14]
+    except (linalg.LinAlgError,ValueError,MemoryError,ArithmeticError):
+        return None
+
+
 def _weight_rank(meta):
     # First the actual number of lower nodes, then the squared weights for a
     # predictable tie-break (the same minimisation principle as the Atlas).

@@ -411,7 +411,14 @@ def interval_weights(dom, n, X, ix, w, qlow, proof, upper_count=None):
     exps = indices(dom, low, independent=True)
     x = np.asarray(Xl, dtype=float)
     ef = np.asarray(exps, dtype=int)
-    A0 = np.prod(x[None,:,:]**ef[:,None,:],axis=2)
+    if dom in BOX:
+        # Exact tensor Legendre polynomials span the same total-degree space.
+        # The normalized RHS is much better conditioned than raw monomials.
+        from numpy.polynomial.legendre import legvander
+        tables = [legvander(x[:,axis],low) for axis in range(x.shape[1])]
+        A0 = np.prod([t[:,ef[:,axis]].T for axis,t in enumerate(tables)],axis=0)
+    else:
+        A0 = np.prod(x[None,:,:]**ef[:,None,:],axis=2)
     _, R, perm = qr(A0, mode='economic', pivoting=True, check_finite=False)
     if not np.all(np.isfinite(R)) or not np.all(np.diag(R[:M,:M]) != 0):
         return None
@@ -419,9 +426,26 @@ def interval_weights(dom, n, X, ix, w, qlow, proof, upper_count=None):
     fixed = list(map(int,perm[M:]))
     xb = [[ball(v)+arb(0,ball(radius).upper()) if i<upper_count else ball(v) for v in p]
           for i,p in zip(ix,Xl)]
-    tab = [powers(p,low) for p in xb]
+    if dom in BOX:
+        def legendre_table(p):
+            result = []
+            for v in p:
+                t = [arb(1)]
+                if low:
+                    t.append(v)
+                for k in range(1,low):
+                    t.append(((2*k+1)*v*t[k]-k*t[k-1])/(k+1))
+                result.append(t)
+            return result
+        tab = [legendre_table(p) for p in xb]
+        def tgt(e):
+            return arb(2)**DIM[dom] if sum(e)==0 else arb(0)
+    else:
+        tab = [powers(p,low) for p in xb]
+        def tgt(e):
+            return target(dom,e)
     A = arb_mat([[ev(tab[j],e) for j in selected] for e in exps])
-    rhs = arb_mat([[target(dom,e)-sum(ball(w[j])*ev(tab[j],e) for j in fixed)] for e in exps])
+    rhs = arb_mat([[tgt(e)-sum(ball(w[j])*ev(tab[j],e) for j in fixed)] for e in exps])
     try:
         sol = A.solve(rhs)
     except (ValueError, ZeroDivisionError):

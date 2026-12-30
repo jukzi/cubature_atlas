@@ -39,6 +39,19 @@ class EmbeddedProofTest(unittest.TestCase):
         self.write(rule)
         self.assertTrue(emb.valid_certificate(unpack_rule(rule),self.path),p)
 
+    def test_interval_legendre_weight_extension(self):
+        # The lower formula on four distinct rational nodes integrates
+        # through degree three, but its fourth moment is different.
+        X = [[Fraction(-1)], [Fraction(-1,2)], [Fraction(1,2)],
+             [Fraction(1)], [Fraction(0)]]
+        weights = [Fraction(1,9), Fraction(8,9), Fraction(8,9), Fraction(1,9)]
+        proof = {"exist":{"dist":1e-16}}
+        p = emb.interval_weights("interval",5,X,list(range(4)),weights,"PI",proof)
+        self.assertEqual(p["mode"],"upper-box-lower-weights")
+        self.assertLess(p["dist"],1e-10)
+        # Exactness beyond the required lower degree still disqualifies.
+        self.assertIsNone(emb.interval_weights("interval",4,X,list(range(4)),weights,"PI",proof))
+
     def test_exact_common_rational_witness_and_binding(self):
         rule = self.rule()
         self.write(rule)
