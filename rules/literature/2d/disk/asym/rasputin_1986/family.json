@@ -1,0 +1,21 @@
+{
+  "id": "rasputin_1986",
+  "tag": "RAS86",
+  "role": "literature",
+  "name": {
+    "en": "Rasputin (1986)",
+    "de": "Rasputin (1986)"
+  },
+  "short": {
+    "en": "Rasputin",
+    "de": "Rasputin"
+  },
+  "description": {
+    "en": "Minimal cubature rules with prescribed nodes from a reproducing-kernel construction. The disk rule permits exterior points; the simplex rules have positive weights and boundary nodes.",
+    "de": "Minimale Kubaturregeln mit vorgegebenen Knoten aus einer Konstruktion mit reproduzierendem Kern. Die Kreisscheibenregel erlaubt äußere Punkte; die Simplexregeln haben positive Gewichte und Randknoten."
+  },
+  "references": [
+    165
+  ],
+  "author": "G. G. Rasputin"
+}

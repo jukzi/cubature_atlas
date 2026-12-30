@@ -195,6 +195,12 @@ Early symmetric triangle collection. Distinct published weighted node sets are i
 
 Fully symmetric tetrahedral formulas of moderate degree, including positive and signed rules. Distinct numerical tables are reproduced from the licensed Burkardt transcription.
 
+### G. G. Rasputin: Construction of cubature formulas containing preassigned nodes. Izv. Vyssh. Uchebn. Zaved. Mat. (1986), no. 11, 44–51; Soviet Math. (Iz. VUZ) 30(11), 58–67. <https://www.mathnet.ru/eng/ivm7652>
+
+Minimal degree-six disk rule with prescribed nodes and a degree-two simplex construction using reproducing kernels. Tables 1–2 and formula (5.5) define the corresponding literature family.
+
+> The paper studies cubature with prescribed nodes, conditions for exactness, evaluation of weights, and reproducing-kernel constructions.
+
 ### D. H. Ackley: A Connectionist Machine for Genetic Hillclimbing. Kluwer Academic Publishers (1987). <https://doi.org/10.1007/978-1-4613-1997-9>
 
 Original book reference for the Ackley benchmark function used in the documentation.

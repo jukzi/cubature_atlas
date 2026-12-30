@@ -13,6 +13,8 @@ Purpose: track what has actually been examined so subsequent searches do not rep
 
 | Reviewed | URL | Coverage / status | Outcome and next step |
 |---|---|---|---|
+| 2026-12-30 | <https://www.mathnet.ru/eng/ivm7652> | Rasputin 1986, disk and simplices; original data compared | Tables 1–2: degree 6/10 PO on disk, two genuine exterior nodes, positive masses, no comparable q6 PO in current disk families; stock normalized residual 4.52e−15 with original printed decimals and pi scaling. Eq. (5.5) gives distinct tetra/pentatope degree 2 with 4/5 nodes and positive weights on included boundary (1.67e−16/1.04e−17). Triangle case is Cowper 1973 midpoint duplicate, omitted. Pending independent strict proofs. |
+| 2026-12-30 | <https://nines.cs.kuleuven.be/ecf/refs.html> | Bibliographic leads reviewed | Weiß (1991) 3-cube degree 4/10 is a master's thesis; no original numerical table retrieved. Rasputin 1983 triangle 6/10 existence lead (exterior point), seek original publication/data, not enough to import. |
 | 2026-12-29 | <https://nines.cs.kuleuven.be/ecf/> | Cubature encyclopedia, all dimensions; index reviewed | Public overview and references identified. The site says actual nodes and weights require login; do not bypass or assume reviewed. Public table endpoint below. |
 | 2026-12-29 | <https://nines.cs.kuleuven.be/ecf/mtables.html> | Cubes, balls, simplices, 2D–4D; blocked by unreadable frames | Review individual public table links or original referenced publications; no new tuples obtained. |
 | 2026-12-29 | <https://nines.cs.kuleuven.be/ecf/datafiles.html> | Data-file description; blocked | Not readable via current fetch; points/weights protected according to index. |
