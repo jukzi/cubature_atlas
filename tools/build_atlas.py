@@ -1417,39 +1417,97 @@ def _sanitize_json(value):
     return value
 
 
-def meta_file_payload(families, efficiency_references):
-    """Build the shared versioned gzip bundle for ATLAS.families and ATLAS.efficiencyReferences."""
+def meta_file_payload(families, efficiency_references, gl=None, refs=None, formula_interpolation=None):
+    """Build the shared versioned gzip bundle for shared ATLAS metadata."""
     clean_families = _sanitize_json(families)
-    clean_refs = _sanitize_json(efficiency_references)
-    families_json = json.dumps(clean_families, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf8")
-    refs_json = json.dumps(clean_refs, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf8")
-    body = b'{"families":' + families_json + b',"efficiencyReferences":' + refs_json + b"}"
+    clean_refs_eff = _sanitize_json(efficiency_references)
+    payload_obj = {
+        "families": clean_families,
+        "efficiencyReferences": clean_refs_eff,
+    }
+    if gl is not None:
+        payload_obj["gl"] = _sanitize_json(gl)
+    if refs is not None:
+        payload_obj["refs"] = _sanitize_json(refs)
+    if formula_interpolation is not None:
+        payload_obj["formulaInterpolation"] = _sanitize_json(formula_interpolation)
+    body = json.dumps(payload_obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf8")
     digest = hashlib.sha256(body).hexdigest()[:32]
 
     def make():
-        envelope = ('{"version":"%s","families":' % digest).encode("utf8") + families_json + b',"efficiencyReferences":' + refs_json + b"}"
+        envelope = ('{"version":"%s",' % digest).encode("utf8") + body[1:]
         return gzip.compress(envelope, compresslevel=6, mtime=0)
 
     return digest, cached_blob(input_key("meta", digest), make)
 
 
-def write_meta_file(digest, packed):
-    """Write site/data/atlas-meta.json.gz and return its versioned query URL relative to data/."""
+def _write_data_gzip(filename, digest, packed):
+    """Write site/data/<filename> and return its versioned query URL relative to data/."""
     data_dir = os.path.join(SITE, "data")
     os.makedirs(data_dir, exist_ok=True)
-    with open(os.path.join(data_dir, "atlas-meta.json.gz"), "wb") as fh:
+    with open(os.path.join(data_dir, filename), "wb") as fh:
         fh.write(packed)
-    return "atlas-meta.json.gz?v=" + digest
+    return filename + "?v=" + digest
 
 
-def strip_meta_for_page(data, lang, meta_url):
-    """Return a lightweight per-page ATLAS payload backed by external atlas-meta.json.gz and inline homepage matrix."""
+def write_meta_file(digest, packed):
+    """Write site/data/atlas-meta.json.gz and return its versioned query URL relative to data/."""
+    return _write_data_gzip("atlas-meta.json.gz", digest, packed)
+
+
+def newton_cotes_file_payload(raw_json=None):
+    """Build the shared versioned gzip bundle for Newton-Cotes decimal tables."""
+    raw = (load_newton_cotes() if raw_json is None else raw_json).encode("utf8")
+    digest = hashlib.sha256(raw).hexdigest()[:32]
+
+    def make():
+        envelope = ('{"version":"%s","table":' % digest).encode("utf8") + raw + b"}"
+        return gzip.compress(envelope, compresslevel=6, mtime=0)
+
+    return digest, cached_blob(input_key("newton_cotes", digest), make)
+
+
+def write_newton_cotes_file(digest, packed):
+    """Write site/data/newton-cotes.json.gz and return its versioned query URL relative to data/."""
+    return _write_data_gzip("newton-cotes.json.gz", digest, packed)
+
+
+def construction_examples_file_payload(raw_json=None):
+    """Build the shared versioned gzip bundle for Construction-tab example figures."""
+    if raw_json is None:
+        path = os.path.join(ROOT, "site_template", "construction_examples.json")
+        with open(path, encoding="utf8") as fh:
+            raw_json = fh.read()
+    raw = raw_json.encode("utf8")
+    digest = hashlib.sha256(raw).hexdigest()[:32]
+
+    def make():
+        envelope = ('{"version":"%s","examples":' % digest).encode("utf8") + raw + b"}"
+        return gzip.compress(envelope, compresslevel=6, mtime=0)
+
+    return digest, cached_blob(input_key("construction_examples", digest), make)
+
+
+def write_construction_examples_file(digest, packed):
+    """Write site/data/construction-examples.json.gz and return its versioned query URL relative to data/."""
+    return _write_data_gzip("construction-examples.json.gz", digest, packed)
+
+
+def strip_meta_for_page(data, lang, meta_url, nc_url=None, ideas_url=None):
+    """Return a lightweight per-page ATLAS payload backed by external versioned data bundles."""
     from home_static import home_matrix_payload
     home_data = home_matrix_payload(data, lang)
     stripped = dict(data)
     stripped["families"] = []
     stripped["efficiencyReferences"] = {}
+    stripped["gl"] = {}
+    stripped["refs"] = []
+    stripped["formulaInterpolation"] = {}
     stripped["metaUrl"] = meta_url
+    if nc_url:
+        stripped["ncUrl"] = nc_url
+    if ideas_url:
+        stripped["ideasUrl"] = ideas_url
     stripped.update(home_data)
     return stripped
 
@@ -1681,7 +1739,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
             texts[lang].setdefault("dom_" + dom, dom)
     with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
         template = fh.read()
-    template = template.replace("/*__NEWTON_COTES__*/null", load_newton_cotes())
+    template = template.replace("/*__NEWTON_COTES__*/null", "{}")
     # Files in site_template/static/ are copied unchanged to the site root
     # (for example the Google Search Console verification file).
     static_dir = os.path.join(ROOT, "site_template", "static")
@@ -1700,6 +1758,14 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
     pts_hashes = {k: v[0] for k, v in pts.items()}
     write_pts_files(pts)
     print("Prepared point data (%d files, %.1f MB) in %.2fs" % (len(pts), sum(len(v[1]) for v in pts.values()) / 1e6, time.perf_counter() - started), flush=True)
+    nc_digest, nc_packed = newton_cotes_file_payload()
+    nc_url = write_newton_cotes_file(nc_digest, nc_packed)
+    ideas_path = os.path.join(ROOT, "site_template", "construction_examples.json")
+    if os.path.isfile(ideas_path):
+        ideas_digest, ideas_packed = construction_examples_file_payload()
+        ideas_url = write_construction_examples_file(ideas_digest, ideas_packed)
+    else:
+        ideas_url = None
     meta_url = None
     for lang in LANGS:
         started = time.perf_counter()
@@ -1707,9 +1773,15 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
         data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation)
         maxn = data["maxn"]
         if meta_url is None and "families" in data and "efficiencyReferences" in data:
-            meta_digest, meta_packed = meta_file_payload(data["families"], data["efficiencyReferences"])
+            meta_digest, meta_packed = meta_file_payload(
+                data["families"],
+                data["efficiencyReferences"],
+                gl=data.get("gl"),
+                refs=data.get("refs"),
+                formula_interpolation=data.get("formulaInterpolation"),
+            )
             meta_url = write_meta_file(meta_digest, meta_packed)
-        page_data = strip_meta_for_page(data, lang, meta_url) if meta_url else data
+        page_data = strip_meta_for_page(data, lang, meta_url, nc_url=nc_url, ideas_url=ideas_url) if meta_url else data
         target = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(target, exist_ok=True)
         with open(os.path.join(target, "index.html"), "w", encoding="utf8") as fh:

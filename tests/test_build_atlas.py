@@ -561,12 +561,24 @@ class BuildAtlasTests(unittest.TestCase):
                 self.assertEqual(data["doc"], {"de": "<p>DE doc</p>"})
                 self.assertEqual(data["docStale"], {"de": True})
 
-                digest, packed = build_atlas.meta_file_payload(data["families"], data["efficiencyReferences"])
+                digest, packed = build_atlas.meta_file_payload(
+                    data["families"],
+                    data["efficiencyReferences"],
+                    gl=data["gl"],
+                    refs=data["refs"],
+                    formula_interpolation=data["formulaInterpolation"],
+                )
                 self.assertEqual(len(digest), 32)
+                nc_digest, nc_packed = build_atlas.newton_cotes_file_payload('{"2":{"w":["1.0"],"x":["-1"],"id":"CA-C1-01-2-PI-NC"}}')
+                ideas_digest, ideas_packed = build_atlas.construction_examples_file_payload()
                 site = Path(tmp) / "site"
                 with patch.object(build_atlas, "SITE", site):
                     meta_url = build_atlas.write_meta_file(digest, packed)
+                    nc_url = build_atlas.write_newton_cotes_file(nc_digest, nc_packed)
+                    ideas_url = build_atlas.write_construction_examples_file(ideas_digest, ideas_packed)
                     self.assertEqual(meta_url, f"atlas-meta.json.gz?v={digest}")
+                    self.assertEqual(nc_url, f"newton-cotes.json.gz?v={nc_digest}")
+                    self.assertEqual(ideas_url, f"construction-examples.json.gz?v={ideas_digest}")
                     raw_meta = gzip.decompress((site / "data" / "atlas-meta.json.gz").read_bytes()).decode("utf8")
                     def reject_constant(token):
                         raise ValueError(f"Non-standard JSON token: {token}")
@@ -575,11 +587,28 @@ class BuildAtlasTests(unittest.TestCase):
                     self.assertIsNone(unpacked["families"][0]["rules"]["square"][0]["cert"]["h"])
                     self.assertIsNone(unpacked["families"][0]["rules"]["square"][0]["cert"]["rad"])
                     self.assertEqual(unpacked["efficiencyReferences"], data["efficiencyReferences"])
+                    self.assertEqual(set(unpacked["gl"]), {str(k) for k in data["gl"]})
+                    self.assertEqual(unpacked["gl"]["1"], data["gl"][1])
+                    self.assertEqual(unpacked["refs"], data["refs"])
+                    self.assertEqual(unpacked["formulaInterpolation"], data["formulaInterpolation"])
 
-                stripped = build_atlas.strip_meta_for_page(data, "de", meta_url)
+                    nc_unpacked = json.loads(gzip.decompress((site / "data" / "newton-cotes.json.gz").read_bytes()).decode("utf8"), parse_constant=reject_constant)
+                    self.assertEqual(nc_unpacked["version"], nc_digest)
+                    self.assertIn("2", nc_unpacked["table"])
+
+                    ideas_unpacked = json.loads(gzip.decompress((site / "data" / "construction-examples.json.gz").read_bytes()).decode("utf8"), parse_constant=reject_constant)
+                    self.assertEqual(ideas_unpacked["version"], ideas_digest)
+                    self.assertEqual(set(ideas_unpacked["examples"]), {"ex", "fills", "round", "ball", "ballGrid"})
+
+                stripped = build_atlas.strip_meta_for_page(data, "de", meta_url, nc_url=nc_url, ideas_url=ideas_url)
                 self.assertEqual(stripped["families"], [])
                 self.assertEqual(stripped["efficiencyReferences"], {})
+                self.assertEqual(stripped["gl"], {})
+                self.assertEqual(stripped["refs"], [])
+                self.assertEqual(stripped["formulaInterpolation"], {})
                 self.assertEqual(stripped["metaUrl"], meta_url)
+                self.assertEqual(stripped["ncUrl"], nc_url)
+                self.assertEqual(stripped["ideasUrl"], ideas_url)
                 self.assertIn("homeRules", stripped)
                 self.assertIn("homeMatrix", stripped)
                 self.assertIn("0,0", stripped["homeMatrix"])

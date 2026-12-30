@@ -420,8 +420,9 @@ for(const r of [.01,.3,.8,1.2]){
   const e=1e-6,R=ballLambert([r,0,0])[0],dr=(ballLambert([r+e,0,0])[0]-ballLambert([r-e,0,0])[0])/(2*e);
   near(dr*(R/r)**2,ballLambertWeight([r,0,0],1),2e-8);
 }
-const rows=JSON.parse(read('var ID_BALL=',';\nvar ID_BALL_GRID=').slice(12));
-const trials=JSON.parse(read('var ID_BALL_GRID=',';\nfunction idBallSlab').slice(17));
+const ideasData=JSON.parse(fs.readFileSync('site_template/construction_examples.json','utf8'));
+const rows=ideasData.ball;
+const trials=ideasData.ballGrid;
 assert.deepStrictEqual(rows.map(d=>d.q),[9,21,25,51]);
 assert.ok(rows.every(d=>d.mapped.radius<d.physical.radius));
 assert.ok(trials.every(d=>d.result<=d.n&&d.start.visible>0&&d.sol.visible>0));
@@ -800,7 +801,7 @@ for(const key of SY_KEYS.sphere){const g=syGroup('sphere',key),p=sySphericPiece(
 eval(read('function syDiskSpec(', 'function syDrawDisk('));assert.equal(syDiskSpec('c2').order,2);assert.equal(syDiskSpec('d2').order,4);assert.equal(syDiskSpec('d6').order,12);assert.equal(syDiskSpec('none').order,1);
 assert.ok(html.includes("if(dom==='sphere'||dom==='ball')return syDrawRound(fig,grp,ctx,C,sel)"));
 assert.ok(html.includes("if(fig.dom==='disk')return syDrawDisk(fig)"));
-const data=JSON.parse(read('var ID_ROUND=', ';\nfunction idRoundRadius').slice(13));
+const data=JSON.parse(fs.readFileSync('site_template/construction_examples.json','utf8')).round;
 for(const [k,n,m] of [['lambert',220,220],['qsc',220,220],['fibonacci',220,220],['healpix',300,220],['full',220,252],['diskUniform',111,111],['diskGauss',225,225],['diskSquare',121,121],['diskInterleaved',231,225]]){const r=data[k],d=k.startsWith('disk')?2:3;assert.equal(r.start.length,n);assert.equal(r.sol.length,m);for(const p of r.start.concat(r.sol)){assert.equal(p.length,d+1);assert.ok(p[d]>0);if(d===3)assert.ok(Math.abs(Math.hypot(...p.slice(0,3))-1)<2e-7);else assert.ok(Math.hypot(...p.slice(0,2))<=1+1e-7);}}
 const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));for(const lang of ['en','de','ru','zh']){const T=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));for(const k of Object.keys(en).filter(k=>k.startsWith('ideaRound')||['symReadSphere','symReadRoundBall','symDiskMaps','symDiskNone','symDiskCyclic','symDiskDihedral','symDiskRead'].includes(k))){assert.ok(T[k],lang+' '+k);if(lang!=='en')assert.equal(T._source[k],crypto.createHash('sha256').update(JSON.stringify(en[k])).digest('hex').slice(0,16));}}
 """
