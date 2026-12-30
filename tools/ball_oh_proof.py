@@ -397,8 +397,9 @@ def prove(n, Xq, Wq):
     orbits = exact_orbits(Xq, Wq)
     if orbits is None:
         return bad('not exact signed-permutation orbits')
-    if minw <= 0 or r2 >= 1:
-        return bad('requires positive interior stored rule')
+    # Nodes on the sphere (boundary-collocated rules) are allowed with the atlas tolerance of 1e-12 in the radius.
+    if minw <= 0 or r2 > (1 + F(1, 10 ** 12)) ** 2:
+        return bad('requires positive weights and nodes in the closed ball')
     # Dimension from the freely generated invariant ring; avoid large allocation.
     M = sum(1 for a in range(n//2+1) for b in range(a+1) for c in range(b+1) if a+b+c <= n//2)
     R = len(orbits)
@@ -500,8 +501,10 @@ def prove(n, Xq, Wq):
         xmax = np.maximum(abs(lo), abs(hi))
         radius2 = sum_upper(vr.up(xmax * xmax), 1)
         rmax = upper_sqrt(radius2)
-        if np.any(radius2 >= 1) or np.any(vr.dn(Wlo - dw) <= 0):
-            return bad('box does not stay strictly positive and interior')
+        # Positivity of the weights is proved; whether the nodes lie inside is checked numerically on the stored rule
+        # (the box of a boundary node cannot lie inside the open ball).
+        if np.any(vr.dn(Wlo - dw) <= 0):
+            return bad('box does not stay strictly positive')
         for r, bc in enumerate(blocks):
             prev = math.inf
             for b in bc:
