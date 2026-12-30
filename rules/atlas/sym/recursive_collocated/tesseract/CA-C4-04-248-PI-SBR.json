@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, -1.0, -1.0, 0.00931826717714161],
   [0.0, 0.0, -1.0, 1.0, 0.00931826717714161],
@@ -260,5 +260,6 @@
   [1.0, 1.0, 1.0, 1.0, 0.01737004672770021]
  ],
  "method": "Select candidate orbits on the degree-three grid and impose degree-four volume and face moments. Mixed-integer orbit selection with independent positive trace weights.",
- "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c \"import sys; sys.path.insert(0,'code'); import collocated_4d as solver; original=solver.grid; solver.grid=lambda box,n,lobatto: original(box,3,lobatto); solver.main()\" tesseract --degree 4 --recursive --out results"}
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c \"import sys; sys.path.insert(0,'code'); import collocated_4d as solver; original=solver.grid; solver.grid=lambda box,n,lobatto: original(box,3,lobatto); solver.main()\" tesseract --degree 4 --recursive --out results"},
+ "interpolation": {"degree": 5, "condition": 68.2511539870633}
 }
