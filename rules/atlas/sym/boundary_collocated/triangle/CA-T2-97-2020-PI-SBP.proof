@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-97-2020-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/triangle/CA-T2-97-2020-PI-SBP.json",
+ "domain": "triangle",
+ "degree": 97,
+ "points": 2020,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0e2a7ee58452cdd0",
+ "stored": {
+  "res_bound": 9.356529389934627e-14,
+  "res_ok": true,
+  "margin_exact": -8e-17,
+  "minw_exact": 1.5302431317423675e-07,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.072592075216156e-16,
+  "kratio": 0.6666884235120492,
+  "mode": "sym6",
+  "equations": 1186,
+  "unknowns": 1353,
+  "dist": 6.513488614608883e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 66.42,
+ "ok_stored": true,
+ "ok_exist": true
+}

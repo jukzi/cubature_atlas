@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-89-1600-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/triangle/CA-T2-89-1600-PI-SBP.json",
+ "domain": "triangle",
+ "degree": 89,
+ "points": 1600,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c49535746b9546dd",
+ "stored": {
+  "res_bound": 8.164989643868511e-14,
+  "res_ok": true,
+  "margin_exact": -1e-16,
+  "minw_exact": 2.2874980181835e-07,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4712766385284097e-16,
+  "kratio": 0.6666666711238721,
+  "mode": "sym6",
+  "equations": 985,
+  "unknowns": 1069,
+  "dist": 7.404036859123379e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 41.23,
+ "ok_stored": true,
+ "ok_exist": true
+}
