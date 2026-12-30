@@ -168,6 +168,40 @@ class BuildAtlasTests(unittest.TestCase):
         self.assertNotIn("ptsHash", full)
         self.assertEqual(lazy["ptsHash"]["square~test_pi"], "pts-square-test_pi.json.gz?v=%s" % hashes["square~test_pi"])
 
+    def test_point_pack_cache_survives_unrelated_build_edits(self):
+        import gzip
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        rule = {"id": "CA-C2-01-1-PI-MPC", "domain": "square", "degree": 1,
+                "nodes": [[0.0, 0.0]], "weights": [4.0], "_sha": "exact-input-hash"}
+        families = [{"id": "test", "rules": [rule]}]
+
+        class MetadataOnly(dict):
+            def __missing__(self, key):
+                raise AssertionError("Cache hit must not read node data: " + key)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"ATLAS_CACHE_DIR": tmp}):
+            with patch.object(build_atlas, "code_version", return_value="unrelated-v1"):
+                before = build_atlas.pts_files(families)
+            metadata = MetadataOnly({k: v for k, v in rule.items() if k not in ("nodes", "weights")})
+            with patch.object(build_atlas, "code_version", return_value="unrelated-v2"):
+                self.assertEqual(build_atlas.pts_files([{"id": "test", "rules": [metadata]}]), before)
+            # Changing the actual serializer version must invalidate the URL
+            # and bytes, even though the rule's exact hash is unaltered.
+            with patch.object(build_atlas, "point_format_version", return_value="new-format"):
+                changed = build_atlas.pts_files(families)["square~low"]
+            self.assertNotEqual(changed[0], before["square~low"][0])
+            self.assertEqual(json.loads(gzip.decompress(changed[1]))["points"],
+                             json.loads(gzip.decompress(before["square~low"][1]))["points"])
+            # New exact stored data gets a new version even across an
+            # unchanged build version.
+            rule["weights"] = [3.9]
+            rule["_sha"] = "different-exact-input-hash"
+            new = build_atlas.pts_files(families)["square~low"]
+            self.assertNotEqual(new[0], before["square~low"][0])
+
     def test_rule_links_point_to_exact_github_revision(self):
         r = {"family": "test_pi", "domain": "square", "id": "CA-C2-01-1-PI-T"}
         with patch.dict(os.environ, {"GITHUB_SHA": "abc123"}):
