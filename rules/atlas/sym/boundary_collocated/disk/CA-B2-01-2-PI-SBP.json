@@ -1,0 +1,18 @@
+{
+ "id": "CA-B2-01-2-PI-SBP",
+ "family": "boundary_collocated",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "symmetry": "d2",
+ "origin": "found",
+ "status": "proposed",
+ "method": "D2 orbits (0 generic, 0+0 on the axes, centre 0) inside an equally spaced boundary ring.",
+ "reproduce": {"script": "code/disk_boundary_collocated_search.py", "seed": 1, "command": "python code/disk_boundary_collocated_search.py 1 --budget 175 --out 'C:\\Users\\joerg\\AppData\\Local\\Temp\\atlas-search-rnvy98jw\\1\\out'"},
+ "nodes": [
+  [1.0, 0.0, 1.5707963267948983],
+  [-1.0, 0.0, 1.5707963267948983]
+ ]
+}
