@@ -83,6 +83,12 @@ The symmetric degree-three simplex rules are included in the Stroud 1964 family.
 
 > No abstract available
 
+### D. Mustard: Numerical integration over the n-dimensional spherical shell. Math. Comp. 18 (1964), 578–589. <https://doi.org/10.1090/S0025-5718-1964-0170474-9>
+
+The spherical shell family uses the radial rule and angular products of Mustard’s construction, including the six-node octahedral formula explicitly collected by Stroud (1971), §8.5.
+
+> The paper develops integration rules for spherical shells in arbitrary dimension by separating radial and angular polynomial integration.
+
 ### A. H. Stroud: Some fifth degree integration formulas for symmetric regions II. Numerische Mathematik 9 (1967), 460–468. <https://doi.org/10.1007/BF02162160>
 
 The published hyperball cubature formulas are included in a literature family.
