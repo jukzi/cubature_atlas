@@ -49,6 +49,10 @@ LABEL = {
     "pentatope": "Pentatope",
     "sphere3": "Hypersphere",
     "hyperball": "Hyperball",
+    "line_gauss": "Line R, weight e^(-r^2)",
+    "plane_gauss": "Plane R^2, weight e^(-r^2)",
+    "space_gauss": "Space R^3, weight e^(-r^2)",
+    "hyperspace_gauss": "Space R^4, weight e^(-r^2)",
 }
 DIM = {
     "interval": 1,
@@ -69,6 +73,10 @@ DIM = {
     "pentatope": 4,
     "sphere3": 4,
     "hyperball": 4,
+    "line_gauss": 1,
+    "plane_gauss": 2,
+    "space_gauss": 3,
+    "hyperspace_gauss": 4,
 }
 BOX = {"interval", "square", "cube", "tesseract"}
 TORUS_R = 2.0  # ring radius of the torus surface (tube radius 1), as in build_atlas.TORUS_R

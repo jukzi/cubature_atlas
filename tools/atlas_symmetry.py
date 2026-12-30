@@ -3,11 +3,15 @@ import itertools
 from itertools import product
 import numpy as np
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
-SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball", "shell", "tesseract", "hyperball", "sphere3"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4, "line_gauss": 1, "plane_gauss": 2, "space_gauss": 3, "hyperspace_gauss": 4}
+# The Gaussian-weight domains (whole space R^d, weight exp(-|x|^2)) have the symmetry group O(d) of the ball
+# (the full group of the interval is its reflection) and share the logic of the matching round domain.
+LIKE = {"line_gauss": "interval", "plane_gauss": "disk", "space_gauss": "ball", "hyperspace_gauss": "hyperball"}
+SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball", "shell", "tesseract", "hyperball", "sphere3", "line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"}
 
 def domain_maps(dom):
     """Symmetry maps of the domain: signed permutation matrices (box domains) or vertex permutations (simplex)."""
+    dom = LIKE.get(dom, dom)
     d = DIM[dom]
     maps = []
     if dom == "prism":
@@ -31,6 +35,7 @@ def domain_maps(dom):
 
 
 def map_nodes(dom, g, x):
+    dom = LIKE.get(dom, dom)
     if dom == "prism":
         p, sz = g
         b = np.hstack([1.0 - x[:, :2].sum(axis=1, keepdims=True), x[:, :2]])
@@ -69,6 +74,7 @@ def perm_order(p):
 def group_name(dom, h):
     """Name of the subgroup h of the symmetry group of the domain.
     Square and cube: Schoenflies symbols. Triangle and tetrahedron: permutation group of the vertices."""
+    dom = LIKE.get(dom, dom)
     n = len(h)
     if n <= 1:
         return "C1"
@@ -196,6 +202,7 @@ SYMMETRY_KEYS = {
 
 def schoenflies(dom, h):
     """Schoenflies symbol of the subgroup h (triangle and tetrahedron as point groups of the regular simplex)."""
+    dom = LIKE.get(dom, dom)
     n = len(h)
     if dom == "triangle":
         return {6: "D3", 3: "C3", 2: "D1", 1: "C1"}.get(n, "G%d" % n)
@@ -212,6 +219,7 @@ def schoenflies(dom, h):
 
 def symmetry_key(dom, h):
     """Stored key of the subgroup h of the symmetry group of the domain (see SYMMETRY_KEYS)."""
+    dom = LIKE.get(dom, dom)
     n = len(h)
     if dom == "disk":
         # the group of the disk is infinite, no rule is "full": rotations C_k, with reflections D_k
@@ -265,6 +273,7 @@ def symmetry_key(dom, h):
 
 def symmetry_display(dom, key, order=None):
     """[key, order, Schoenflies symbol] of a stored key (order and symbol from SYMMETRY_KEYS, else from the key)."""
+    dom = LIKE.get(dom, dom)
     info = SYMMETRY_KEYS.get(dom, {}).get(key)
     if info:
         return [key, info[0], info[1]]
@@ -337,7 +346,7 @@ def disk_group(h):
 def symmetry_maps(r):
     """All maps of the domain that carry the nodes with their weights onto nodes.
     Same matching tolerance as the orbit detection of Figure A: nodes within 1e-5 after weights are scaled to 1e3."""
-    dom = r["domain"]
+    dom = LIKE.get(r["domain"], r["domain"])
     w = np.asarray([float(v) for v in r["weights"]], dtype=float)
     x = np.asarray([[float(v) for v in p] for p in r["nodes"]], dtype=float).reshape(len(w), -1)
     sc = 1e3 / max(float(np.abs(w).max()), 1e-300)
@@ -405,7 +414,7 @@ def best_symmetric_rule(rule):
     """
     if rule["domain"] in AXIAL_DOMAINS:
         return axial_best_symmetric(rule)
-    if rule["domain"] != "disk":
+    if LIKE.get(rule["domain"], rule["domain"]) != "disk":
         return rule_symmetry_key(rule) == "full"
     nodes = rule["nodes"]
     if len(nodes) == 1 and len(nodes[0]) == 2 and all(v == 0 for v in nodes[0]):

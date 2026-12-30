@@ -126,8 +126,14 @@ def gauss_count(domain, degree):
         return ((m + 1) // 2) * (2*m)**2
     if domain == "hyperball":
         return ((m + 1) // 2)**2 * (2*m)**2
-    if domain in ("tesseract", "pentatope"):
+    if domain in ("tesseract", "pentatope", "hyperspace_gauss"):
         return m**4
+    if domain == "line_gauss":
+        return m
+    if domain == "plane_gauss":
+        return m * m
+    if domain == "space_gauss":
+        return m**3
     raise ValueError(domain)
 
 

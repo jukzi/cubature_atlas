@@ -485,7 +485,7 @@ def edges_of_faces_have_rules(dom, X, d):
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
     """None where the family does not exist (interval, sphere and unsupported round domains)."""
-    if dom in ("interval", "sphere", "torus", "sphere3"):
+    if dom in ("interval", "line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss", "sphere", "torus", "sphere3"):
         return None
     symmetric = symmetry == "full"
     if dom == "disk":

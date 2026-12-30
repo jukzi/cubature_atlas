@@ -18,7 +18,7 @@ from rule_paths import INTRINSIC_DIMENSION
 class DomainOrderTests(unittest.TestCase):
     def test_group_order_and_static_matrix(self):
         expected = ("tetra", "cube", "pyramid", "prism", "cone", "cylinder",
-                    "shell", "ball", "sphere3")
+                    "shell", "ball", "sphere3", "space_gauss")
         self.assertEqual(dict(GROUPS)["3D"], expected)
         self.assertEqual(set(DOMAINS), set(INTRINSIC_DIMENSION))
         for dimension, domains in GROUPS:

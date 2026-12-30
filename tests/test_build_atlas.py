@@ -414,6 +414,7 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_moment_residual_matches_direct_sums(self):
         import itertools
+        import math
         import numpy as np
         rng = np.random.default_rng(1)
         for dom, d in build_atlas.DIM.items():
@@ -423,12 +424,15 @@ class BuildAtlasTests(unittest.TestCase):
                 self.assertEqual([tuple(t) for t in exps.tolist()], expected)
                 X, W = rng.uniform(-1, 1, (9, d)), rng.uniform(-1, 1, 9)
                 size = (lambda t: 3.0 ** (t[0] + t[1])) if dom == "torus" else (lambda t: 1.0)    # torus: relative
+                if dom.endswith("_gauss"):    # unbounded domains: relative to the size of the monomial moment
+                    size = lambda t: math.exp(sum(math.lgamma((a + 1) / 2) for a in t))
                 direct = max(abs(float(np.sum(W * np.prod(X ** np.array(t), axis=1))) - v) / size(t)
                              for t, v in zip(expected, exact))
                 self.assertAlmostEqual(build_atlas.moment_residual(dom, n, X, W),
                                        direct / build_atlas.VOL[dom], places=12)
 
     def test_moment_residual_sees_an_error_in_every_monomial(self):
+        import math
         import numpy as np
         for dom, d in build_atlas.DIM.items():
             exps, exact = build_atlas.monomials(dom, 4)
@@ -439,6 +443,8 @@ class BuildAtlasTests(unittest.TestCase):
                 wrong[k] += 1e-6
                 with patch.object(build_atlas, "monomials", return_value=(exps, wrong)):
                     size = 3.0 ** (exps[k][0] + exps[k][1]) if dom == "torus" else 1.0
+                    if dom.endswith("_gauss"):
+                        size = float(np.exp(sum(math.lgamma((a + 1) / 2) for a in exps[k])))
                     self.assertAlmostEqual(build_atlas.moment_residual(dom, 4, X, W) * build_atlas.VOL[dom], 1e-6 / size, places=14)
 
     def test_numerical_only_skips_status_and_symmetry_but_checks_residual(self):
