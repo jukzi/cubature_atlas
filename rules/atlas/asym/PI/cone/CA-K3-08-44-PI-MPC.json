@@ -11,7 +11,7 @@
  "method": "Mass-weighted nearest-node/orbit centroid merges from CA-K3-09-58-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_warm.py", "seed": 20261329, "command": "python code/round_volume_search.py --domain cone --degree 9 --min-n 58 --max-n 63 --basis jacobi --starts 3 --max-evals 220 --seconds 70 --seed 20261329 --out cone9j && python code/round_volume_warm.py --source rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json --degree 8 --margin 1e-7 --seconds 110 --tries 8 --iterations 100 --max-removals 20 --out cone8"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 2.650462234552931e-16,
  "nodes": [
   [0.0194742134336379, -0.03269724972772395, 0.14165513641738503, 0.009664583542540288],
@@ -58,5 +58,6 @@
   [-0.11262000329092597, -0.8141190363133994, 0.8629884585779164, 0.014660063579706527],
   [-0.36472282349495, 0.795934480191612, 0.9283268071469447, 0.013675427636350653],
   [0.6708371193803586, 0.5997927919630219, 0.9405149695607651, 0.011816029485973318]
- ]
+ ],
+ "interpolation": {"degree": 4, "condition": 3.167468259404062}
 }

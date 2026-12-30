@@ -11,7 +11,7 @@
  "method": "Warm start from proven rule in PR #2946 at commit 34ed7ca36fe4180c1ba9af450af00f5ad438b786. Mass-weighted nearest-node/orbit centroid merges from CA-K3-06-26-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Mass-weighted nearest-node/orbit centroid merges from CA-K3-06-28-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/1, deterministic start.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_warm.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 6 --out results && git show 34ed7ca36fe4180c1ba9af450af00f5ad438b786:rules/atlas/asym/PI/cone/CA-K3-06-28-PI-MPC.json > CA-K3-06-28-PI-MPC.json && python code/round_volume_warm.py --source CA-K3-06-28-PI-MPC.json --degree 6 --seconds 90 --tries 8 --max-removals 8 --out cone6 && python code/round_volume_warm.py --source cone6/CA-K3-06-26-PI-MPC.json --degree 6 --margin 1e-7 --seconds 90 --tries 12 --iterations 150 --max-removals 7 --out cone6-in"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 2.1203697876423447e-16,
  "nodes": [
   [-0.37562435815716544, 0.0494869093709644, 0.6288215378449163, 0.06537278856909397],
@@ -37,5 +37,6 @@
   [0.47569297812126743, 0.6796738728931532, 0.9999998999999999, 0.016496890036480444],
   [-0.748483938236102, -0.6543608001039475, 0.9999998999999999, 0.007370424332351222],
   [0.24569146010682746, -0.1781147938476787, 0.9698513582293481, 0.050522268739512495]
- ]
+ ],
+ "interpolation": {"degree": 3, "condition": 3.529724603448705}
 }

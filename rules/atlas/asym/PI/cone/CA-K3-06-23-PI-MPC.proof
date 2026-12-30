@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-06-23-PI-MPC",
+ "file": "rules/atlas/asym/PI/cone/CA-K3-06-23-PI-MPC.json",
+ "domain": "cone",
+ "degree": 6,
+ "points": 23,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "21c6ef4a4715935e",
+ "stored": {
+  "res_bound": 2.9125528336504704e-17,
+  "res_ok": true,
+  "margin_exact": 1.0000000005838672e-07,
+  "minw_exact": 0.007370424332351222,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 4.191795521790182e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 84,
+  "unknowns": 92,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 4.1917955175983856e-16,
+  "dw": 4.2418847255415955e-17
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}
