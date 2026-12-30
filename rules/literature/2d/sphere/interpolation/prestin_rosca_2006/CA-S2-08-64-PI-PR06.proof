@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-08-64-PI-PR06",
+ "file": "rules/literature/2d/sphere/interpolation/prestin_rosca_2006/CA-S2-08-64-PI-PR06.json",
+ "domain": "sphere",
+ "degree": 8,
+ "points": 64,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a776dc3690af3031",
+ "stored": {
+  "res_bound": 1.5688683037161836e-15,
+  "res_ok": true,
+  "margin_exact": -4.1347529105602726e-16,
+  "minw_exact": 0.07950470648587295,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.672723199630138e-15,
+  "mode": "sym8",
+  "equations": 15,
+  "unknowns": 28,
+  "dist": 9.499585973782562e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.06,
+ "ok_stored": true,
+ "ok_exist": true
+}
