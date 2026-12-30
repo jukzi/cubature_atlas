@@ -2454,7 +2454,7 @@
   [0.984498602636216, -0.9974250183826445, 5.334821403340095e-05],
   [0.984498602636216, 0.9974250183826445, 5.334821403340095e-05]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry boundary-collocated PI rule on [-1, 1]^2 with fixed LGL edge nodes and 304 interior orbits solved by Levenberg-Marquardt; compact warm start: stored interior from rules/atlas/sym/recursive_collocated/square/CA-C2-103-2445-PI-SBR.json",
