@@ -68,7 +68,7 @@ PI_FR = _pi_fractions()
 RES_TOL = 1e-11
 INSIDE_TOL = 1e-12
 MAX_REFINE = 6
-MAX_SYSTEM = 1.1e8      # legacy dense path
+MAX_SYSTEM = 2e8      # legacy dense path; rules with symmetry (e.g. sym24 at degree 250: 63001 x 2634, 4.4 GB, 65 min)
 BLOCKED_SYSTEM = 6e7    # larger positive full systems use the RAM-budgeted blocked path
 
 
