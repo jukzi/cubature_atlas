@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-01-4-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/torus/CA-Q3-01-4-PI-INTP.json",
+ "domain": "torus",
+ "degree": 1,
+ "points": 4,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "02d04118195585d4",
+ "stored": {
+  "res_bound": 2.821282638840056e-17,
+  "res_ok": true,
+  "margin_exact": -1.1102230246251565e-16,
+  "minw_exact": 9.464396369037726,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-krawczyk",
+  "dist": 2.3922728726171285e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 4,
+  "unknowns": 12,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.4566917279039363e-15,
+  "dw": 2.392272870224855e-15
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}
