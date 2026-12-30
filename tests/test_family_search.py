@@ -957,6 +957,17 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(search.admissible_lower_bound("minimal_fully_symmetric","sphere",1,"PI")[0],6)
         self.assertEqual(search.admissible_lower_bound("foo","square",4,"PO")[0],6)
 
+    def test_round_volume_parity_bounds(self):
+        for quality in ("PI", "NI", "PO", "NO"):
+            # Only interior shell rules exclude the origin.
+            shell = 14 if quality in ("PI", "NI") else 13
+            self.assertEqual(search.admissible_lower_bound(search.PI,"shell",5,quality)[0],shell)
+            # The stronger Noskov–Schmid bound is only applied to PI.
+            hyperball = 22 if quality == "PI" else 21
+            self.assertEqual(search.admissible_lower_bound(search.PI,"hyperball",5,quality)[0],hyperball)
+        self.assertEqual(search.admissible_lower_bound(search.PI,"shell",3,"PI")[0],6)
+        self.assertEqual(search.admissible_lower_bound(search.PI,"hyperball",3,"PI")[0],8)
+
     def test_positive_sphere_global_bounds(self):
         for family in (search.PI, "equal_weights", "minimal_fully_symmetric"):
             for degree, minimum in ((2, 4), (3, 6), (4, 10), (5, 12),

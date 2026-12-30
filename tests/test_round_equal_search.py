@@ -24,6 +24,29 @@ class RoundEqualTest(unittest.TestCase):
             diff = (solver.torus_eval(n,p+d,blocks)-solver.torus_eval(n,p-d,blocks))/(2*h)
             np.testing.assert_allclose(J[:,j],diff,atol=2e-8,rtol=2e-7)
 
+    def test_torus_high_degree_meridian_basis(self):
+        # The old power basis lost numerical rank at degree 17.
+        # The same independent polynomial space must be retained, and
+        # its Fourier representation must be orthonormal in surface area.
+        for n in (17, 25, 31):
+            blocks = solver.torus_basis(n)
+            v = np.arange(8*n+16)*2*np.pi/(8*n+16)
+            weight = (2+np.cos(v))/(2*len(v))
+            theta = v[:,None]*np.arange(n+1)
+            total = 0
+            for m,C,S,rhs in blocks:
+                count = 2*((n-m-m%2)//2)+1
+                self.assertEqual(len(rhs),count)
+                total += count*(1 if m == 0 else 2)
+                values = np.cos(theta)@C + np.sin(theta)@S
+                np.testing.assert_allclose(values.T@(weight[:,None]*values),
+                                           np.eye(count),atol=5e-12,rtol=0)
+                if m == 0:
+                    np.testing.assert_allclose(values.T@weight,rhs,atol=1e-12,rtol=0)
+            expected = sum(1 for a in solver.interp.indices(n,3)
+                           if sum(a)%2 == 0 and a[2] < 4)
+            self.assertEqual(total,expected)
+
     def test_torus_polishing_checks_all_monomials(self):
         # Four representatives of a degree-three antipodal rule; a
         # deliberately perturbed angle spoils its exactness.
