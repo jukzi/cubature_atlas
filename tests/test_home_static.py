@@ -1,0 +1,125 @@
+"""Initial-HTML SEO tests: default matrix, real links and localized metadata."""
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import build_atlas as atlas
+import home_static as static
+
+
+class HomeStaticTests(unittest.TestCase):
+    def setUp(self):
+        def rule(rid, deg, n, geometry):
+            return {"id": rid, "deg": deg, "n": n, "q": "PI",
+                    "filter": {"geometry": geometry, "weights": ["positive"]}}
+
+        self.data = {
+            "families": [
+                {"id": "lit", "role": "literature", "rules": {
+                    "triangle": [rule("CA-T2-05-7-PI-CH", 5, 7, 2),
+                                 rule("CA-T2-05-6-PI-UNSYM", 5, 6, 1)],
+                    "tetra": [rule("CA-T3-12-123-PI-XG", 12, 123, 2)],
+                }},
+                {"id": "own", "role": "own", "filter": {"geometry": 2, "weights": ["positive"]},
+                 "rules": {"triangle": [rule("bad-guarantee", 5, 6, 2),
+                                        rule("breaks-guarantee", 7, 9, 1)]}},
+            ],
+            "stored": {"gauss": {"interval": [1, 3, 5, 7, 9, 11]}},
+            "formulaFilters": {"gauss": {"geometry": 2, "productGeometry": {"default": 1, "square": 2},
+                                         "weights": ["positive"]}},
+        }
+        self.texts = {l: json.loads((ROOT / "i18n" / (l+".json")).read_text()) for l in atlas.LANGS}
+        self.template = (ROOT / "site_template" / "index.html").read_text()
+
+    def test_best_table_matches_default_filters_and_formula(self):
+        table = static.best_table(self.data)
+        self.assertEqual(table["triangle", 5]["id"], "CA-T2-05-7-PI-CH")
+        self.assertEqual(table["triangle", 3]["deg"], 5)
+        self.assertEqual(table["tetra", 12]["n"], 123)
+        self.assertNotIn(("tetra", 13), table)
+        self.assertEqual(table["square", 4]["n"], 9)
+        self.assertEqual(table["interval", 2]["deg"], 3)
+        self.assertEqual(table["interval", 2]["n"], 2)
+
+    def test_raw_home_is_visible_translated_and_linked(self):
+        for lang in atlas.LANGS:
+            with self.subTest(lang=lang):
+                page = atlas.page_html(self.template, self.data, lang, self.texts)
+                home = re.search(r'<section id="atlas-home"[^>]*>.*?</section>', page, re.S).group()
+                self.assertNotIn('hidden', home.split('>', 1)[0])
+                self.assertIn(self.texts[lang]["homeIntro"], home)
+                self.assertIn(self.texts[lang]["homeNoScript"], home)
+                self.assertIn('href="rules/index.html"', home)
+                self.assertEqual(len(re.findall(r'<th scope="row">\d+</th>', home)), 19)
+                self.assertIn('data-domain="tetra" data-degree="12" data-rule="CA-T3-12-123-PI-XG"', home)
+                self.assertIn('tab=rule&amp;dom=tetra&amp;n=12&amp;src=lit&amp;geometry=2&amp;weights=1', home)
+                self.assertIn('property="og:title"', page)
+                self.assertIn('property="og:description"', page)
+                self.assertIn('property="og:image" content="https://jukzi.github.io/cubature_atlas/social-preview.png"', page)
+                self.assertIn('property="og:url" content="'+atlas.BASE_URL+atlas.LANG_DIRS[lang]+'"', page)
+                self.assertIn('name="twitter:card" content="summary_large_image"', page)
+                self.assertIn('msvalidate.01', page)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
+    def test_initial_matrix_matches_interactive_selection(self):
+        # Exercise the actual browser selector, not a second JS implementation.
+        data = {"template": self.template, "data": self.data,
+                "best": {f"{d}:{n}": r for (d, n), r in static.best_table(self.data).items()}}
+        script = r"""
+const fs=require('fs'),assert=require('assert');
+const input=JSON.parse(fs.readFileSync(0,'utf8'));
+const html=input.template;
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+eval(read('var GROUPS=', 'var SERCOL='));
+const domains=GROUPS.flatMap(g=>g[1]), ATLAS=input.data;
+const FORMULA=['gauss','lob','cc','nc'], FORMULA_FILTERS={...ATLAS.formulaFilters},ALL_FAMILY_RULES=new Map(ATLAS.families.map(f=>[f,f.rules]));
+const QUALITY_WEIGHTS=[null,'positive','equal','theoretical'],quality={geometry:2,weights:1},ruleCatalog={};
+eval(read('function qualityGeometryLimit(', 'function readQuality('));
+for (const f of ATLAS.families) {
+ if(f.formula)FORMULA_FILTERS[f.formula]=familyFilterSpec(f);
+ for(const d of Object.keys(ALL_FAMILY_RULES.get(f)))
+  for(const rule of filterFamilyRules(f,d,ALL_FAMILY_RULES.get(f)[d],quality))
+    (ruleCatalog[d] ||= []).push({rule,family:f});
+}
+const famHas=(k,dom)=>{let f=ATLAS.families.find(x=>'f:'+x.id===k);return f&&Object.keys(f.rules).every(x=>x==='interval')&&namedFamilyMatch(f,dom)};
+const symN=n=>n<2?2:n%2?n:n+1;
+eval(read('function formulaDeg(', 'function hasStored('));
+const inRepo=(k,d,n)=>formulaFilterMatch(k,d)&&(ATLAS.stored[k]?.[k==='gauss'?'interval':d]||[]).includes(formulaDeg(k,n));
+eval(read('function gaussCount4(', 'function gaussRule('));
+const CEIL=Math.ceil,DOM={};
+const block=read('var DOM={','/* One selection for the literature count');
+for (const d of domains) {
+ let start=block.indexOf(' '+d+':{'),p=block.indexOf('gauss:seq(',start),q=block.indexOf('}',p);
+ let fn=eval('('+block.slice(p+'gauss:seq('.length,q+1)+')');
+ DOM[d]={gauss:Array.from({length:20},(_,i)=>fn(i+1))};
+}
+eval(read('var HOME_DEGREES=', 'function homeRuleHref('));
+const py=input.best;
+let mismatches=[];
+for(let n=1;n<=19;n++)for(const d of domains){
+ let b=homeBestRule(d,n),a=py[d+':'+n];
+ if((!a)!==(!b)||a&&['n','deg','id','src'].some(k=>a[k]!==b[k]))mismatches.push([d,n,a,b&&{id:b.id,n:b.n,deg:b.deg,src:b.src}]);
+}
+console.log('comparisons',domains.length*19,'mismatches',mismatches.length,JSON.stringify(mismatches.slice(0,10)));
+assert.equal(mismatches.length,0);
+"""
+        result = subprocess.run(["node", "-e", script], input=json.dumps(data),
+                                text=True, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_social_image_is_shareable_png(self):
+        path = ROOT / "site_template" / "static" / "social-preview.png"
+        png = path.read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(int.from_bytes(png[16:20], "big"), 1200)
+        self.assertEqual(int.from_bytes(png[20:24], "big"), 630)
+
+
+if __name__ == "__main__":
+    unittest.main()

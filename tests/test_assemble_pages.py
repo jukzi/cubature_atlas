@@ -58,6 +58,7 @@ class PagesTests(unittest.TestCase):
             "index.html": b"view", "de/index.html": b"de",
             "fonts/font.woff2": b"font", "rule-images/manifest.json": b"{}",
             "rule-images/rule.png": b"PNG", "data/pts-cube.json.gz": b"gzip",
+            "social-preview.png": b"social",
             "data/pts-cube.json": b"old data", "data/pts-square.json": b"legacy",
             ".nojekyll": b"hidden", "downloads/atlas.zip": b"unselected",
             "rule-images/script.js": b"unselected", "rules/unneeded.html": b"unselected",
@@ -75,7 +76,7 @@ class PagesTests(unittest.TestCase):
                 pass  # Some Windows accounts cannot create symlinks.
             name = p.preview_artifact_name(site)
             artifact = {"name": name, "id": 1}
-            expected = sum(map(len, list(files.values())[:6]))
+            expected = sum(map(len, list(files.values())[:7]))
             self.assertEqual(p.preview_size_hint(artifact), expected)
 
             buf = io.BytesIO()
@@ -89,6 +90,7 @@ class PagesTests(unittest.TestCase):
                     patch.object(p.subprocess, "run", side_effect=download):
                 exact = p.extract(artifact, Path(tmp) / "output", 10000, preview=True)
             self.assertEqual(exact, expected + len(files["data/pts-square.json"]))
+            self.assertEqual((Path(tmp) / "output" / "social-preview.png").read_bytes(), b"social")
 
     def test_preview_artifact_selection_is_compatible_with_legacy_and_bad_hints(self):
         self.assertTrue(p.artifact_matches("site-preview", "site-preview"))

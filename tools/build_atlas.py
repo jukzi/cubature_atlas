@@ -1380,7 +1380,19 @@ def page_html(template, data, lang, texts):
             '%s<link rel="alternate" hreflang="x-default" href="%s">\n') % (
         html.escape(t["pageTitle"]), html.escape(t["metaDesc"]), BASE_URL + LANG_DIRS[lang],
         "".join('<link rel="alternate" hreflang="%s" href="%s">\n' % (l, BASE_URL + LANG_DIRS[l]) for l in LANGS), BASE_URL)
-    out = template.replace("<!--__HEAD__-->", head)
+    social_image = BASE_URL + "social-preview.png"
+    social = {
+        "og:type": "website", "og:site_name": "Cubature Atlas",
+        "og:title": t["pageTitle"], "og:description": t["metaDesc"],
+        "og:url": BASE_URL + LANG_DIRS[lang], "og:image": social_image,
+        "og:image:type": "image/png", "og:image:width": "1200",
+        "og:image:height": "630", "og:image:alt": t.get("ogImageAlt", t["pageTitle"]),
+    }
+    head += "".join('<meta property="%s" content="%s">\n' % (key, html.escape(value, quote=True))
+                    for key, value in social.items())
+    head += '<meta name="twitter:card" content="summary_large_image">\n'
+    from home_static import initial_html
+    out = initial_html(template, data, t).replace("<!--__HEAD__-->", head)
     out = out.replace("/*__ATLAS__*/null", js)
     out = out.replace("__FONT_DIR__", "fonts/" if lang == "en" else "../fonts/")
     # Real relative links work on the deployed site, in previews, and without JavaScript.
@@ -1405,9 +1417,16 @@ def index_page(fams, lang, t):
         parts.append("<h2>%s</h2><p>%s<br><small>rules/%s/</small></p><ul>" % (
             html.escape(family_text(f, "name", lang)), html.escape(family_text(f, "description", lang)), f["id"]))
         for r in sorted(f["rules"], key=lambda x: (DOMAINS.index(x["domain"]), x["degree"], x["points"])):
-            parts.append('<li><a target="_blank" rel="noopener" href="%s">%s</a> – %s, %s %d, %d %s</li>' % (
-                html.escape(rule_url(r, lang), quote=True), html.escape(r["id"]), html.escape(t.get("dom_" + r["domain"], r["domain"])),
-                t["rpDegree"], r["degree"], r["points"], t["nodes"]))
+            # A static search result carries the mathematical information,
+            # not just the internal identifier. Every link opens exact source data.
+            q = r.get("_q", r.get("quality", ""))
+            weight = t.get("seoPositiveWeights", t["qualityPositive"] + " " + t["qualityWeights"]) if q.startswith("P") else t.get("seoNegativeWeights", t["qualityNegative"] + " " + t["qualityWeights"])
+            label = "%s · %s %d · %d %s · %s" % (
+                t.get("dom_" + r["domain"], r["domain"]), t["rpDegree"],
+                r["degree"], r["points"], t["nodes"], weight)
+            parts.append('<li id="%s"><a target="_blank" rel="noopener" href="%s">%s</a> <small>(%s)</small></li>' % (
+                html.escape(r["id"], quote=True), html.escape(rule_url(r, lang), quote=True),
+                html.escape(label), html.escape(r["id"])))
         parts.append("</ul>")
     return """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 %s<title>%s – %s</title><style>%s</style></head><body><p><a href="%s">%s</a></p><h1>%s</h1>%s</body></html>
