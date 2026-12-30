@@ -147,5 +147,6 @@
   ]
  ],
  "symmetry": "central",
- "interpolation": {"degree": 3, "condition": 1.072315557574229}
+ "interpolation": {"degree": 3, "condition": 1.072315557574229},
+ "embedding": {"status":"no_reduction","degree":5,"points":22}
 }

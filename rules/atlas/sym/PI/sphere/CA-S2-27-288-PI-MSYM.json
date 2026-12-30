@@ -303,5 +303,6 @@
  "method": "Exact copy of rules/fully_symmetric/sphere/CA-S2-27-288-PI-SYM.json; nodes and weights unchanged. Search with sphere_orbit_search.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/fully_symmetric/search.py", "seed": 42, "command": "python rules/fully_symmetric/search.py --domain sphere --degree 27 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search'"},
  "copied_from": "rules/fully_symmetric/sphere/CA-S2-27-288-PI-SYM.json",
- "interpolation": {"degree": 14, "condition": 1.7248311387523436}
+ "interpolation": {"degree": 14, "condition": 1.7248311387523436},
+ "embedding": {"status":"no_reduction","degree":25,"points":288}
 }

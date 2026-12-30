@@ -1365,5 +1365,6 @@
   [0.00845068468045803, 0.012932050025876178, -0.9998806668850837, 0.008548727909421091]
  ],
  "source": "Numerical warm start from Cubature Atlas numerical search; DIR/CA-S2-63-1354-PI-MPC.json; nodes or weights refitted.",
- "interpolation": {"degree": 35, "condition": 49.37223962602053}
+ "interpolation": {"degree": 35, "condition": 49.37223962602053},
+ "embedding": {"status":"unavailable","degree":61}
 }

@@ -307,5 +307,6 @@
   [-0.4653141191149633, -0.8809800743398475, 0.08577225173925694, 0.04164874660031015]
  ],
  "source": "Numerical warm start from Lebedev, Laikov; V. I. Lebedev and D. N. Laikov, A quadrature formula for the sphere of the 131st algebraic order of accuracy, Doklady Mathematics 59(3) (1999) 477-481; nodes or weights refitted.",
- "interpolation": {"degree": 15, "condition": 22.690722524277838}
+ "interpolation": {"degree": 15, "condition": 22.690722524277838},
+ "embedding": {"status":"no_reduction","degree":27,"points":292}
 }

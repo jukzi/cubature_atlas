@@ -1470,5 +1470,6 @@
  ],
  "copied_from": "rules/atlas/asym/PI/sphere/CA-S2-65-1454-PI-MPC.json",
  "reference": 40,
- "interpolation": {"degree": 34, "condition": 149263.69838381908}
+ "interpolation": {"degree": 34, "condition": 149263.69838381908},
+ "embedding": {"status":"unavailable","degree":63}
 }
