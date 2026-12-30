@@ -1,0 +1,33 @@
+{
+ "id": "CA-S3-19-720-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hypersphere/CA-S3-19-720-PI-TW.json",
+ "domain": "sphere3",
+ "degree": 19,
+ "points": 720,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d9a8e61fd1dec17f",
+ "stored": {
+  "res_bound": 3.414629690112762e-14,
+  "res_ok": true,
+  "margin_exact": -1.8004523534422395e-16,
+  "minw_exact": 0.027415567780803774,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ico-cyclic-sphere3-krawczyk",
+  "dist": 1.2399672479938443e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 8,
+  "unknowns": 10,
+  "orbits": 2,
+  "cyclic": 3,
+  "box": 1e-30,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.66,
+ "ok_stored": true,
+ "ok_exist": true
+}
