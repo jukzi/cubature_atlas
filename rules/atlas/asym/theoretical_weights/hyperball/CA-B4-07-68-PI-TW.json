@@ -7,7 +7,7 @@
  "points": 68,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "nodes": [
@@ -81,5 +81,6 @@
   [0.14966679411184472, -0.26188759369759745, 0.8589778496103077, -0.05571859044014371, 0.06552553077799987]
  ],
  "method": "Continue central source through density exponent from equal masses to normalized sqrt(1-r^2), then delete pairs with exact Gram-scaled analytic Jacobian. Node deletion and projected Newton refit. Whitened B4 moments with radial projection and equal weights.",
- "reproduce": {"script": "code/hyperball_tw_continue.py", "seed": 615, "command": "python code/hyperball_equal_search.py 7 76 --seed 615 --trials 1 --out results --paired && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-07-76-PI-EQW.json 4 --out results && python code/hyperball_tw_continue.py --degree 7 --source rules/atlas/asym/equal_weights/hyperball/CA-B4-07-74-PI-EQW.json --seed 20261230 --seconds 65 --out results"}
+ "reproduce": {"script": "code/hyperball_tw_continue.py", "seed": 615, "command": "python code/hyperball_equal_search.py 7 76 --seed 615 --trials 1 --out results --paired && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-07-76-PI-EQW.json 4 --out results && python code/hyperball_tw_continue.py --degree 7 --source rules/atlas/asym/equal_weights/hyperball/CA-B4-07-74-PI-EQW.json --seed 20261230 --seconds 65 --out results"},
+ "interpolation": {"degree": 3, "condition": 1.8958294820439445}
 }
