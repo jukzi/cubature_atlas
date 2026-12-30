@@ -16,9 +16,10 @@
   [0.3272848748927523, 0.004830460730476213, 0.3512978374061383, 0.09045909705191904],
   [0.6346256128443124, -0.30814561215524255, 0.9625641167979356, 0.11155812853189709]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
- "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 462582596, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain cone --degree 3 --seed 462582596 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 462582596, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain cone --degree 3 --seed 462582596 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "interpolation": {"degree": 1, "condition": 1.4583990557778257}
 }
