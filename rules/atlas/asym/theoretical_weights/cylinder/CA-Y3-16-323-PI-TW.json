@@ -337,5 +337,6 @@
  ],
  "method": "Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Antipodal warm continuation and orbit deletion in normalized boundary-density moments; density sqrt((1-r^2)(1-z^2)).",
  "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 15 --seed 1825 --source results/CA-Y3-13-168-PI-TW.json --start 290 --seconds 115 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-15-248-PI-TW.json --degree 17 --start 390 --seed 202612302125 --seconds 210 --out results && python code/cylinder_tw_orthogonal.py --source results/CA-Y3-17-350-PI-TW.json --degree 16 --start 350 --seed 202612302126 --seconds 135 --free --out results"},
- "interpolation": {"degree": 10, "condition": 19.41968665170778}
+ "interpolation": {"degree": 10, "condition": 19.41968665170778},
+ "embedding": {"status":"no_reduction","degree":14,"points":323}
 }

@@ -576,5 +576,6 @@
   "seed": null,
   "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 9 --equal --out results"
  },
- "interpolation": {"degree": 6, "condition": 352.80696645113073}
+ "interpolation": {"degree": 6, "condition": 352.80696645113073},
+ "embedding": {"status":"no_reduction","degree":7,"points":93}
 }
