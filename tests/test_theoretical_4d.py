@@ -57,3 +57,16 @@ class Theoretical4DTests(unittest.TestCase):
         np.testing.assert_allclose(w.sum(), 1.)
         self.assertLess(moment_residual("tesseract", 3, x, w * 16), 1e-12)
         self.assertLess(theoretical_weight_deviation("tesseract", x, w), 1e-13)
+
+    def test_homogeneous_pentatope_elimination(self):
+        from pentatope_density_fit import reduce_support
+
+        bary, normalized = reduce_support(3, 15, 501)
+        self.assertLess(len(bary), 15)
+        self.assertTrue(np.all(bary > 0))
+        self.assertTrue(np.all(normalized > 0))
+        np.testing.assert_allclose(bary.sum(axis=1), 1.0, rtol=1e-14)
+        x = bary[:, :4]
+        w = normalized / 24
+        self.assertLess(moment_residual("pentatope", 3, x, w), 1e-12)
+        self.assertLess(theoretical_weight_deviation("pentatope", x, w), 1e-13)
