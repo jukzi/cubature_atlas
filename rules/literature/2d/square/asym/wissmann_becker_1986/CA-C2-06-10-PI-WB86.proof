@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-06-10-PI-WB86",
+ "file": "rules/literature/2d/square/asym/wissmann_becker_1986/CA-C2-06-10-PI-WB86.json",
+ "domain": "square",
+ "degree": 6,
+ "points": 10,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b6fc510f110f58a4",
+ "stored": {
+  "res_bound": 3.828446995673017e-15,
+  "res_ok": true,
+  "margin_exact": 0.0660274550271505,
+  "minw_exact": 0.20616605058827903,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1117260886477942e-16,
+  "kratio": 0.6666666666668304,
+  "mode": "sym2",
+  "equations": 16,
+  "unknowns": 16,
+  "dist": 2.2234521772955894e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
