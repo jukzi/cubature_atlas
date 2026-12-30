@@ -73,6 +73,46 @@ class HomeStaticTests(unittest.TestCase):
                 self.assertIn('name="twitter:card" content="summary_large_image"', page)
                 self.assertIn('msvalidate.01', page)
 
+    def test_external_assets_preserve_cascade_and_script_for_all_languages(self):
+        import hashlib
+        import tempfile
+        from urllib.parse import urlsplit
+        template = self.template.replace("/*__NEWTON_COTES__*/null", "{}")
+        extracted, assets = atlas.shared_page_assets(template)
+        self.assertEqual(set(assets), {"atlas.js", "atlas.css"})
+        css = "\n".join(re.findall(r"<style>(.*?)</style>", template, re.S))
+        self.assertEqual(assets["atlas.css"].decode(), css.replace("__FONT_DIR__", "../fonts/"))
+        original_app = next(m[1] for m in re.finditer(r"<script>(.*?)</script>", template, re.S)
+                            if "/*__ATLAS__*/null" in m[1])
+        self.assertEqual(assets["atlas.js"].decode(), original_app.replace(
+            "var ATLAS=/*__ATLAS__*/null;",
+            "var ATLAS=window.__atlasPageData;delete window.__atlasPageData;"))
+        self.assertNotIn("/*__ATLAS__*/null", assets["atlas.js"].decode())
+        for lang in atlas.LANGS:
+            data = self.data | {"lang": lang, "preview": True}
+            before = atlas.page_html(template, data, lang, self.texts)
+            page = atlas.page_html(extracted, data, lang, self.texts)
+            def home(html):
+                return re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', html, re.S).group()
+            self.assertEqual(home(before), home(page))
+            head = page.split("</head>", 1)[0]
+            self.assertIn("localStorage.getItem('atlasTheme')", head)
+            urls = re.findall(r'(?:href|src)="([^"]+assets/atlas\.(?:js|css)\?v=[0-9a-f]+|assets/atlas\.(?:js|css)\?v=[0-9a-f]+)"', page)
+            self.assertEqual(len(urls), 2)
+            for url in urls:
+                parts = urlsplit(url)
+                filename = Path(parts.path).name
+                self.assertEqual(parts.path, ("" if lang == "en" else "../") + "assets/" + filename)
+                self.assertEqual(parts.query, "v=" + hashlib.sha256(assets[filename]).hexdigest()[:32])
+            self.assertLess(page.index("window.__atlasPageData="), page.index("assets/atlas.js"))
+            inline = re.search(r'window\.__atlasPageData=(.*?);</script>', page, re.S)
+            self.assertEqual(json.loads(inline[1]), data)
+        if shutil.which("node"):
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "atlas.js"
+                path.write_bytes(assets["atlas.js"])
+                subprocess.run(["node", "--check", str(path)], check=True)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
     def test_initial_matrix_matches_interactive_selection(self):
         # Exercise the actual browser selector, not a second JS implementation.

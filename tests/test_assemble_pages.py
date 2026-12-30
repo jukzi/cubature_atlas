@@ -62,6 +62,8 @@ class PagesTests(unittest.TestCase):
             "data/newton-cotes.json.gz": b"nc-gz",
             "data/construction-examples.json.gz": b"ideas-gz",
             "social-preview.png": b"social",
+            "assets/atlas.css": b"css", "assets/atlas.js": b"js",
+            "assets/unrelated.js": b"unselected",
             "data/pts-cube.json": b"old data", "data/pts-square.json": b"legacy",
             ".nojekyll": b"hidden", "downloads/atlas.zip": b"unselected",
             "rule-images/script.js": b"unselected", "rules/unneeded.html": b"unselected",
@@ -79,7 +81,7 @@ class PagesTests(unittest.TestCase):
                 pass  # Some Windows accounts cannot create symlinks.
             name = p.preview_artifact_name(site)
             artifact = {"name": name, "id": 1}
-            expected = sum(map(len, list(files.values())[:10]))
+            expected = sum(map(len, list(files.values())[:12]))
             self.assertEqual(p.preview_size_hint(artifact), expected)
 
             buf = io.BytesIO()
@@ -94,6 +96,9 @@ class PagesTests(unittest.TestCase):
                 exact = p.extract(artifact, Path(tmp) / "output", 10000, preview=True)
             self.assertEqual(exact, expected + len(files["data/pts-square.json"]))
             self.assertEqual((Path(tmp) / "output" / "social-preview.png").read_bytes(), b"social")
+            self.assertEqual((Path(tmp) / "output/assets/atlas.css").read_bytes(), b"css")
+            self.assertEqual((Path(tmp) / "output/assets/atlas.js").read_bytes(), b"js")
+            self.assertFalse((Path(tmp) / "output/assets/unrelated.js").exists())
 
     def test_preview_artifact_selection_is_compatible_with_legacy_and_bad_hints(self):
         self.assertTrue(p.artifact_matches("site-preview", "site-preview"))

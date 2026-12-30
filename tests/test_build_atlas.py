@@ -67,7 +67,7 @@ class BuildAtlasTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "site_template").mkdir()
-            (root / "site_template" / "index.html").write_text("template", encoding="utf8")
+            (root / "site_template" / "index.html").write_text("<style>p{color:red}</style><script>var ATLAS=/*__ATLAS__*/null;</script>", encoding="utf8")
             texts = {lang: {} for lang in build_atlas.LANGS}
             calls = []
             def payload(*args, **kwargs):
@@ -88,12 +88,16 @@ class BuildAtlasTests(unittest.TestCase):
                     patch.object(build_atlas, "prune_blobs"):
                 build_atlas.build_site([], texts, {}, {})
                 self.assertEqual([data["lang"] for data in calls], list(build_atlas.LANGS))
+                self.assertTrue((root / "site/assets/atlas.css").is_file())
+                self.assertTrue((root / "site/assets/atlas.js").is_file())
                 downloads.assert_called_once()
                 self.assertIs(downloads.call_args.args[1], calls[0])
                 calls.clear()
                 downloads.reset_mock()
                 build_atlas.build_site([], texts, {}, {}, preview=True)
                 self.assertEqual([data["lang"] for data in calls], list(build_atlas.LANGS))
+                self.assertFalse((root / "site/assets/atlas.css").exists())
+                self.assertFalse((root / "site/assets/atlas.js").exists())
                 downloads.assert_not_called()
 
     def test_domain_pts_and_lazy_payload(self):
