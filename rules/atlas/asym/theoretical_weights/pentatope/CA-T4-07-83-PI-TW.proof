@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-07-83-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pentatope/CA-T4-07-83-PI-TW.json",
+ "domain": "pentatope",
+ "degree": 7,
+ "points": 83,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b7ac73cb9051c7c8",
+ "stored": {
+  "res_bound": 8.8064e-17,
+  "res_ok": true,
+  "margin_exact": 0.0019172088616535717,
+  "minw_exact": 6.0693073781652916e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 4.2904749865068014e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 330,
+  "unknowns": 415,
+  "orbits": 83,
+  "dev": 4.2904749865068014e-14,
+  "box": 6.293706663239011e-33,
+  "quality_proved": "PI"
+ },
+ "seconds": 2.11,
+ "ok_stored": true,
+ "ok_exist": true
+}
