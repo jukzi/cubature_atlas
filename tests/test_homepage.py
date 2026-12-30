@@ -1,0 +1,131 @@
+"""Homepage uses the actual filtered rule catalogue and navigates to a selected rule."""
+from pathlib import Path
+import shutil
+import subprocess
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class HomepageTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_best_viewable_rule_filters_grid_and_direct_navigation(self):
+        script = r"""
+const assert=require('assert'),fs=require('fs');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+eval(read('var GROUPS=', 'var SERCOL='));
+const domains=GROUPS.flatMap(g=>g[1]);
+const DOM=Object.fromEntries(domains.map(d=>[d,{lab:{en:d},gauss:Array(25).fill(25)}]));
+DOM.interval.gauss=Array.from({length:25},(_,i)=>Math.ceil((i+2)/2));
+DOM.disk.gauss=Array.from({length:25},(_,i)=>(i+2)*Math.ceil((i+3)/4));
+const F=(id,role,geometry,weights,rules,formula)=>({id,role,filter:{geometry,weights},rules,formula,
+  short:{en:id},name:{en:id}});
+const R=(id,deg,n,geometry,weights)=>({id,deg,n,filter:{geometry,weights}});
+const P=['positive'],E=['positive','equal'],T=['positive','theoretical'];
+const families=[
+ F('sym','own',2,P,{triangle:[R('exact-five',5,9,2,P),R('more-exact',7,8,2,P)]}),
+ F('free','own',1,P,{triangle:[R('smaller-but-free',5,7,1,P)]}),
+ F('equal','own',1,E,{triangle:[R('equal',5,12,1,E)]}),
+ F('mixed','literature',0,[],{triangle:[R('lit-sym',5,8,2,P),R('lit-out',5,5,0,[])]}),
+ F('gauss_legendre','own',2,P,{interval:[R('GL3',3,2,2,P)]},'gauss'),
+ F('limit','own',4,P,{})];
+families.at(-1).filter.geometryLimitByDomain={sphere:3};
+const ATLAS={families,formulaFilters:{gauss:{geometry:2,weights:P},lob:{geometry:4,weights:P}}};
+const FORMULA=['gauss','lob','cc','nc'], STUB_FORMULA={gauss:{interval:[1,3,5,7,9,11,13,15,17,19]},lob:{interval:[1,3,5,7,9,11,13,15,17,19]}};
+const FORMULA_FILTERS=ATLAS.formulaFilters,ALL_FAMILY_RULES=new Map(families.map(f=>[f,f.rules]));
+const QUALITY_WEIGHTS=[null,'positive','equal','theoretical'];
+let quality={geometry:2,weights:1},ruleCatalog={};
+eval(read('function qualityGeometryLimit(', 'function readQuality('));
+function rebuild(){
+  ruleCatalog={};
+  for(const f of families)for(const d of Object.keys(ALL_FAMILY_RULES.get(f)))
+    for(const rule of filterFamilyRules(f,d,ALL_FAMILY_RULES.get(f)[d],quality))
+      (ruleCatalog[d] ||= []).push({rule,family:f});
+}
+const famHas=()=>false;
+const formulaDeg=(k,n)=>k==='lob'?2*Math.max(2,Math.ceil((n+3)/2))-3:2*Math.ceil((n+1)/2)-1;
+const symN=n=>n<2?2:n%2?n:n+1;
+const inRepo=(k,d,n)=>!!STUB_FORMULA[k]&&formulaFilterMatch(k,d)&&STUB_FORMULA[k].interval.includes(formulaDeg(k,n));
+// Minimal DOM surface exercised by the real renderer and click handler.
+class Elt {
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.classList={toggle(){},add(){}};this.textContent='';}
+  append(...els){this.children.push(...els);}
+  replaceChildren(...els){this.children=els;}
+  insertRow(){let x=new Elt('tr');this.append(x);return x;}
+  insertCell(){let x=new Elt('td');this.append(x);return x;}
+  setAttribute(k,v){this.attrs[k]=v;}
+  getAttribute(k){return this.attrs[k];}
+}
+const table={tHead:new Elt('thead'),tBodies:[new Elt('tbody')],dataset:{}},$=q=>q==='#home-matrix'?table:null;
+const document={createElement:tag=>new Elt(tag),createTextNode:v=>v},domIcon=d=>new Elt('svg');
+const t=k=>k,fmt=n=>String(n),familyShort=f=>f.id,srcLabel=k=>k,LANG='en',URLL={en:'https://example.test/atlas/'};
+let st={dom:'interval',n:1,src:'gauss'},workspace='home',navs=0;
+const navigate=fn=>{navs++;fn();},changeViewDomain=d=>{st.dom=d;st.rule=null;},
+  selectViewSource=k=>{st.src=k;st.rule=null;},showWorkspace=k=>{workspace=k;};
+eval(read('var HOME_DEGREES=', 'function showWorkspace(key){'));
+rebuild();
+assert.equal(homeBestRule('triangle',5).id,'lit-sym'); // ties prefer matching degree
+assert.equal(homeBestRule('triangle',6).id,'more-exact'); // higher degree covers it
+assert.equal(homeBestRule('interval',2).n,2);
+assert.equal(homeBestRule('interval',2).deg,3);
+assert.equal(homeBestRule('disk',2).n,3);
+assert.equal(homeBestRule('disk',2).deg,2);
+assert.equal(homeBestRule('sphere',5).n,25);
+assert.equal(initialWorkspace(new URLSearchParams(),null),'home');
+assert.equal(initialWorkspace(new URLSearchParams('geometry=2&weights=1'),null),'home');
+assert.equal(initialWorkspace(new URLSearchParams('dom=triangle&n=5'),null),'rule');
+assert.equal(initialWorkspace(new URLSearchParams('tab=overview'),null),'stats');
+assert.equal(initialWorkspace(new URLSearchParams('tab=home'),{dataset:{workspace:'help'}}),'help');
+renderHome();
+assert.equal(table.tHead.children.length,2);
+assert.equal(table.tHead.children[1].children.length,domains.length);
+assert.equal(table.tBodies[0].children.length,19);
+assert.ok(table.tBodies[0].children.every(r=>r.children.length===domains.length+1));
+let a=table.tBodies[0].children[4].children[1+domains.indexOf('triangle')].children[0];
+assert.equal(a.textContent,'8');
+let url=new URL(a.href);assert.equal(url.searchParams.get('rule'),'lit-sym');
+assert.equal(url.searchParams.get('geometry'),'2');assert.equal(url.searchParams.get('weights'),'1');
+assert.equal(url.searchParams.get('tab'),'rule');
+let prevented=false;
+a.onclick({button:0,preventDefault(){prevented=true;}});
+assert.equal(prevented,true);assert.equal(navs,1);assert.equal(workspace,'rule');
+assert.equal(st.dom,'triangle');assert.equal(st.n,5);assert.equal(st.rule,'lit-sym');
+a.onclick({button:0,ctrlKey:true,preventDefault(){throw Error('must allow native navigation')}});
+assert.equal(navs,1);
+quality={geometry:0,weights:0};rebuild();renderHome();
+assert.equal(homeBestRule('triangle',5).id,'lit-out');
+quality={geometry:1,weights:2};rebuild();renderHome();
+assert.equal(homeBestRule('triangle',5).id,'equal');
+assert.equal(homeBestRule('sphere',5),null);
+quality={geometry:4,weights:1};rebuild();renderHome();
+assert.equal(homeBestRule('sphere',5),null); // boundary filter not meaningful on a closed surface
+assert.equal(homeBestRule('triangle',5),null);
+assert.equal(table.tBodies[0].children[4].children[1+domains.indexOf('triangle')].textContent,'–');
+assert.ok(html.indexOf('id="tab-home"')<html.indexOf('id="tab-rule"'));
+assert.ok(html.includes("key==='help'||key==='data'||key==='home'"));
+assert.ok(html.includes("['home','rule','stats','examples','data','comparison']"));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_disk_formula_count_matches_even_and_odd_deep_links(self):
+        script = r"""
+const assert=require('assert'),fs=require('fs');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const DOM={disk:{dim:2}},grc={},MAX_PRODUCT_4D_POINTS=65536;
+const gaussJacobi=(m,k)=>[Array(m).fill(0),Array(m).fill(2/m)];
+eval(read('function gaussRule(', 'var irc='));
+for(const n of [2,3,4,5,6,7,18,19]){
+ const r=gaussRule('disk',n);
+ assert.equal(r.n,(n+1)*Math.ceil((n+2)/4));
+ assert.equal(r.deg,n);
+}
+assert.notStrictEqual(gaussRule('disk',2),gaussRule('disk',3));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

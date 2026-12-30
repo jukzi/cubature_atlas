@@ -783,12 +783,54 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 .idtab th,.idtab td{padding:3px 10px;text-align:right;border-bottom:1px solid var(--line)}
 .idtab th{text-transform:none;letter-spacing:0}
 .idtab td.idpct{font-weight:600}
+/* Start page: compact introduction, exact-rule illustrations and a scrollable all-domain matrix. */
+#atlas-home{max-width:1600px;margin:0 auto}
+.home-intro{max-width:1000px;margin:20px auto 16px;text-align:center}
+.home-intro h2{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:0 0 8px;letter-spacing:-.025em}
+.home-intro p{max-width:78ch;margin:0 auto;color:var(--muted);font-size:15px;line-height:1.5}
+.home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1200px;margin:0 auto 18px}
+.home-card{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.home-card figure{flex:0 0 44%;margin:0;min-width:0}
+.home-card svg{display:block;width:100%;height:auto;max-height:150px;overflow:visible}
+.home-card h3{margin:0 0 6px;font-size:16px}
+.home-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.home-formula{display:block;margin:6px 0 0;font:500 17px var(--f-mono);white-space:nowrap;color:var(--ink)}
+.home-art .home-outline{stroke:var(--ink);stroke-width:1.4;fill:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.home-art .home-dot{fill:var(--accent);fill-opacity:.68;stroke:var(--ink);stroke-width:.7}
+.home-art .home-axis{stroke:var(--muted);stroke-width:1.15;fill:none}
+.home-art .home-curve{stroke:var(--accent);stroke-width:2.2;fill:none}
+.home-art .home-area{fill:var(--accent);fill-opacity:.12}
+.home-art .home-bar{fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-width:.75}
+.home-art text{fill:var(--muted);font:500 11px var(--f-body)}
+.home-section-heading{display:flex;align-items:baseline;gap:10px;justify-content:space-between;margin:10px 0 6px;flex-wrap:wrap}
+.home-section-heading h2{font-size:20px;margin:0}
+.home-section-heading a{font-size:13px}
+.home-matrix-note{margin:0 0 10px;color:var(--muted);font-size:13px}
+.home-matrix-wrap{overflow:auto;max-height:70vh;min-height:180px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+#home-matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content;font-size:13px;white-space:nowrap}
+#home-matrix thead{position:sticky;top:0;z-index:3;background:var(--surface)}
+#home-matrix th,#home-matrix td{padding:0;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
+#home-matrix thead th{padding:5px 7px;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;background:var(--surface)}
+#home-matrix .home-domain-group{background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--muted);text-align:center}
+#home-matrix .home-domain-name{display:flex;flex-direction:column;align-items:center;gap:3px}
+#home-matrix .home-domain-name .ticon{width:19px;height:19px}
+#home-matrix tbody th,#home-matrix thead th.home-degree{position:sticky;left:0;z-index:2;background:var(--surface);padding:5px 9px;text-align:right;font:600 13px var(--f-mono)}
+#home-matrix thead th.home-degree{z-index:4;font:600 12px var(--f-body)}
+#home-matrix td a{display:block;min-width:42px;padding:5px 8px;font:500 13px var(--f-mono);color:var(--accent);text-decoration:none}
+#home-matrix td a:hover,#home-matrix td a:focus-visible{background:color-mix(in srgb,var(--accent) 16%,var(--surface));text-decoration:underline}
+#home-matrix td.home-missing{color:var(--muted);padding:5px 8px}
+#home-matrix tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--accent) 3%,var(--surface))}
+#home-matrix .home-group-end{border-right:2px solid var(--line)}
+.home-endnote{font-size:12px;color:var(--muted);margin:7px 0 18px}
+@media(max-width:800px){.home-cards{grid-template-columns:1fr}.home-card figure{flex-basis:40%}.home-intro{margin:15px auto 12px}}
+@media(max-width:450px){.home-card{padding:10px;gap:8px}.home-card figure{flex-basis:45%}.home-formula{font-size:14px}.home-card p{font-size:12px}.home-matrix-wrap{max-height:62vh}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <div class="wrap">
 <header class="app-header">
   <div class="app-menu">
     <nav class="workspace-nav" id="workspaces" role="tablist" data-i-label="workspaceLabel">
+      <button type="button" role="tab" id="tab-home" aria-controls="atlas-home" data-workspace-tab="home" data-i="workspaceHome"></button>
       <button type="button" role="tab" id="tab-rule" aria-controls="betrachter" data-workspace-tab="rule" data-i="workspaceRule"></button>
       <button type="button" role="tab" id="tab-stats" aria-controls="statistik" data-workspace-tab="stats" data-i="workspaceOverview"></button>
       <button type="button" role="tab" id="tab-examples" aria-controls="beispiele" data-workspace-tab="examples" data-i="workspaceExamples"></button>
@@ -827,6 +869,68 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   </div>
 </header>
 <main>
+
+<section id="atlas-home" role="tabpanel" aria-labelledby="tab-home" data-workspace="home" hidden>
+  <div class="home-intro">
+    <h2 data-i="homeTitle"></h2>
+    <p data-i="homeIntro"></p>
+  </div>
+  <div class="home-cards">
+    <article class="home-card">
+      <figure>
+        <svg class="home-art" viewBox="0 0 250 123" role="img" data-i-label="homeIntegralFigure">
+          <path class="home-area" d="M20 96V79 C45 70 60 30 88 34 S144 54 169 39 S210 22 230 19 V96Z"/>
+          <path class="home-axis" d="M16 96H237 M20 102V12"/>
+          <path class="home-curve" d="M20 79 C45 70 60 30 88 34 S144 54 169 39 S210 22 230 19"/>
+          <path class="home-bar" d="M30 96V61H66V96Z M97 96V40H153V96Z M184 96V26H222V96Z"/>
+          <circle class="home-dot" cx="48" cy="61" r="4"/><circle class="home-dot" cx="125" cy="40" r="4"/><circle class="home-dot" cx="203" cy="26" r="4"/>
+          <text x="20" y="12">f(x)</text><text x="229" y="111">x</text>
+          <text x="48" y="110" text-anchor="middle">x₁</text><text x="125" y="110" text-anchor="middle">x₂</text><text x="203" y="110" text-anchor="middle">x₃</text>
+        </svg>
+      </figure>
+      <div><h3 data-i="homeIntegralTitle"></h3><p data-i="homeIntegralText"></p><span class="home-formula">∫<sub>Ω</sub> f ≈ ∑ w<sub>i</sub> f(x<sub>i</sub>)</span></div>
+    </article>
+    <article class="home-card">
+      <figure>
+        <svg class="home-art" viewBox="0 0 250 125" role="img" data-i-label="homeCompareFigure">
+          <path class="home-outline" d="M8 101 L108 101 L58 14.4 Z"/>
+<circle class="home-dot" cx="22.701" cy="93.328" r="3.099"/>
+<circle class="home-dot" cx="35.129" cy="65.540" r="3.310"/>
+<circle class="home-dot" cx="49.776" cy="32.789" r="1.827"/>
+<circle class="home-dot" cx="58.000" cy="93.328" r="3.920"/>
+<circle class="home-dot" cx="58.000" cy="65.540" r="4.187"/>
+<circle class="home-dot" cx="58.000" cy="32.789" r="2.311"/>
+<circle class="home-dot" cx="93.299" cy="93.328" r="3.099"/>
+<circle class="home-dot" cx="80.871" cy="65.540" r="3.310"/>
+<circle class="home-dot" cx="66.224" cy="32.789" r="1.827"/>
+          <path class="home-outline" d="M142 101 L242 101 L192 14.4 Z"/>
+<circle class="home-dot" cx="192.000" cy="72.133" r="4.400"/>
+<circle class="home-dot" cx="192.000" cy="31.943" r="3.292"/>
+<circle class="home-dot" cx="226.807" cy="92.229" r="3.292"/>
+<circle class="home-dot" cx="157.193" cy="92.229" r="3.292"/>
+<circle class="home-dot" cx="192.000" cy="95.829" r="3.375"/>
+<circle class="home-dot" cx="171.479" cy="60.286" r="3.375"/>
+<circle class="home-dot" cx="212.521" cy="60.286" r="3.375"/>
+          <path class="home-axis" d="M117 60h14m-5-5 5 5-5 5"/>
+          <text x="58" y="116" text-anchor="middle" data-i="homeProductExample"></text>
+          <text x="192" y="116" text-anchor="middle" data-i="homeCompactExample"></text>
+        </svg>
+      </figure>
+      <div><h3 data-i="homeCompactTitle"></h3><p data-i="homeCompactText"></p></div>
+    </article>
+  </div>
+  <div class="home-section-heading">
+    <h2 id="home-matrix-title" data-i="homeMatrixTitle"></h2>
+    <a href="#gebiete" data-i="homeDomainsLink"></a>
+  </div>
+  <p class="home-matrix-note" id="home-matrix-note" data-i="homeMatrixIntro"></p>
+  <div class="home-matrix-wrap" tabindex="0" role="region" aria-labelledby="home-matrix-title">
+    <table id="home-matrix" aria-describedby="home-matrix-note home-matrix-caption"><thead></thead><tbody></tbody></table>
+  </div>
+  <p id="home-matrix-caption" class="home-endnote" data-i="homeMatrixNote"></p>
+  <p class="home-endnote"><span data-i="homeUse"></span> <a href="#comparison" data-i="workspaceComparison"></a> · <a href="#doku" data-i="workspaceHelp"></a> · <a href="#atlas-data" data-i="workspaceData"></a></p>
+</section>
+
 <section id="gebiete" role="tabpanel" aria-labelledby="tab-domains" data-workspace="domains" hidden>
   <h2 id="domains-title"></h2>
   <div class="symintro" id="domains-intro"></div>
@@ -2286,7 +2390,7 @@ var grc={};
 /* Bound only browser point materialization, never the formula's count or degree. */
 var MAX_PRODUCT_4D_POINTS=65536;
 function gaussCount4(dom,m){var a=2*m,r=Math.ceil(m/2);return dom==='hyperball'?r*r*a*a:dom==='sphere3'?r*a*a:m**4;}
-function gaussRule(dom,n){var m=Math.ceil((n+1)/2),key=dom+'|'+m;if(grc[key])return grc[key];var d=DOM[dom].dim,P=[],i,j,k,u,wu;
+function gaussRule(dom,n){var m=Math.ceil((n+1)/2),key=dom+'|'+(dom==='disk'?n:m);if(grc[key])return grc[key];var d=DOM[dom].dim,P=[],i,j,k,u,wu;
   if(d===4&&gaussCount4(dom,m)>MAX_PRODUCT_4D_POINTS)return {n:gaussCount4(dom,m),pts:null,m:m,deg:2*m-1,tooLarge:true};
   var L=gaussJacobi(m,0);
   if(dom==='tesseract'){
@@ -2369,7 +2473,7 @@ function gaussRule(dom,n){var m=Math.ceil((n+1)/2),key=dom+'|'+m;if(grc[key])ret
     if(d===2)for(i=0;i<m;i++)for(j=0;j<m;j++)P.push([u[i]*(1-v1[j]),v1[j],wu[i]*w1[j]]);
     else{var J2=gaussJacobi(m,2),z2=J2[0].map(function(v){return (v+1)/2;}),w2=J2[1].map(function(v){return v/8;});
       for(i=0;i<m;i++)for(j=0;j<m;j++)for(k=0;k<m;k++)P.push([u[i]*(1-v1[j])*(1-z2[k]),v1[j]*(1-z2[k]),z2[k],wu[i]*w1[j]*w2[k]]);}}
-  return grc[key]={n:P.length,pts:P,m:m,deg:2*m-1};}
+  return grc[key]={n:P.length,pts:P,m:m,deg:dom==='disk'?n:2*m-1};}
 var irc={};
 function solveLin(A,b){var n=b.length,i,j,k;for(i=0;i<n;i++){var p=i;for(j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;var tmp=A[i];A[i]=A[p];A[p]=tmp;var tb=b[i];b[i]=b[p];b[p]=tb;
     for(j=i+1;j<n;j++){var f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i];}}
@@ -4379,15 +4483,112 @@ function renderDomains(force){var key=LANG;if(workspace!=='domains'&&!force){dom
     });
   });
 }
+/* Homepage: the smallest *viewable* rule fulfilling at least the requested degree.
+   Count-only bibliography entries and estimates are not quadrature rules. */
+var HOME_DEGREES=19;
+function homeRuleSource(f,dom){
+  if(f.role==='pi')return 'found';
+  if(f.role==='po')return 'out';
+  if(f.formula)return f.formula;
+  if(f.role==='literature')return famHas('f:'+f.id,dom)?'f:'+f.id:'lit';
+  return 'f:'+f.id;
+}
+function homeBestRule(dom,n){
+  if(quality.geometry>qualityGeometryLimit(dom))return null;
+  var best=null;
+  function consider(c){
+    if(c.deg<n||!Number.isFinite(c.n)||c.n<1)return;
+    if(!best||c.n<best.n||c.n===best.n&&(c.deg<best.deg||
+      c.deg===best.deg&&(c.id&&!best.id||c.id&&best.id&&c.id<best.id)))best=c;
+  }
+  (ruleCatalog[dom]||[]).forEach(function(item){
+    var r=item.rule;
+    if(r.id)consider({id:r.id,n:r.n,deg:r.deg,src:homeRuleSource(item.family,dom),family:item.family});
+  });
+  (dom==='interval'?FORMULA:['gauss']).forEach(function(k){
+    if(!inRepo(k,dom,n))return;
+    // The disk's angular grid uses n+1 angles, so an even degree can
+    // genuinely have fewer nodes than the subsequent odd degree.
+    var deg=k==='gauss'&&dom==='disk'?n:formulaDeg(k,n),
+        N=k==='gauss'?DOM[dom].gauss[deg-1]:k==='lob'?Math.max(2,Math.ceil((deg+3)/2)):symN(deg);
+    consider({n:N,deg:deg,src:k,id:null});
+  });
+  return best;
+}
+function homeRuleHref(dom,r){
+  var q=new URLSearchParams({tab:'rule',dom:dom,n:String(r.deg),src:r.src,
+    geometry:String(quality.geometry),weights:String(quality.weights),qualityVersion:'2'});
+  if(r.id)q.set('rule',r.id);
+  return URLL[LANG]+'?'+q.toString();
+}
+function homeSelectRule(dom,r){
+  navigate(function(){
+    st.n=r.deg;
+    changeViewDomain(dom);
+    selectViewSource(r.src);
+    st.n=r.deg;
+    st.rule=r.id||null;
+    showWorkspace('rule');
+  });
+}
+function renderHome(){
+  var table=$('#home-matrix'),key=LANG+'|'+quality.geometry+'|'+quality.weights;
+  if(!table||table.dataset.rendered===key)return;
+  table.tHead.replaceChildren();
+  var top=table.tHead.insertRow(),names=table.tHead.insertRow(),body=table.tBodies[0];
+  body.replaceChildren();
+  var degree=document.createElement('th');
+  degree.className='home-degree';degree.rowSpan=2;degree.scope='col';
+  degree.textContent=t('degree');top.append(degree);
+  var domains=[];
+  GROUPS.forEach(function(group){
+    var h=document.createElement('th');h.scope='colgroup';h.colSpan=group[1].length;
+    h.textContent=group[0];h.className='home-domain-group home-group-end';top.append(h);
+    group[1].forEach(function(dom,i){
+      var th=document.createElement('th'),title=document.createElement('span'),D=DOM[dom],
+          last=i===group[1].length-1;
+      th.scope='col';th.dataset.dom=dom;th.classList.toggle('home-group-end',last);
+      title.className='home-domain-name';title.append(domIcon(dom),document.createTextNode((D.short||D.lab)[LANG]));
+      th.append(title);names.append(th);domains.push({dom:dom,last:last});
+    });
+  });
+  for(var n=1;n<=HOME_DEGREES;n++){
+    var row=body.insertRow(),head=document.createElement('th');head.scope='row';head.textContent=fmt(n);row.append(head);
+    domains.forEach(function(column){
+      var dom=column.dom,cell=row.insertCell(),r=homeBestRule(dom,n);
+      cell.classList.toggle('home-group-end',column.last);
+      if(!r){cell.textContent='–';cell.classList.add('home-missing');cell.setAttribute('aria-label',t('homeMissing'));return;}
+      var a=document.createElement('a');
+      a.href=homeRuleHref(dom,r);a.textContent=fmt(r.n);
+      a.dataset.domain=dom;a.dataset.degree=String(r.deg);if(r.id)a.dataset.rule=r.id;
+      var name=r.family?familyShort(r.family):srcLabel(r.src,dom);
+      a.setAttribute('aria-label',DOM[dom].lab[LANG]+' · '+fmt(r.n)+' '+t('nodes')+' · '+t('degree')+' '+fmt(r.deg)+' · '+name);
+      a.title=a.getAttribute('aria-label');
+      a.onclick=function(e){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();homeSelectRule(dom,r);};
+      cell.append(a);
+    });
+  }
+  table.dataset.rendered=key;
+}
+function initialWorkspace(q,hashPanel){
+  if(hashPanel)return hashPanel.dataset.workspace;
+  var tab=q.get('tab');
+  if(tab==='overview')return 'stats';
+  if(tab)return tab;
+  // Old rule links without an explicit tab must still open the viewer.
+  return ['dom','src','n','rule','compare'].some(k=>q.has(k))?'rule':'home';
+}
+
 function showWorkspace(key){
   if(key!=='domains'&&!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
+  var previous=workspace;
   workspace=key;
   renderQualityControls();
   var ovb=document.getElementById('tab-domains');if(ovb)ovb.setAttribute('aria-pressed',key==='domains');
   document.querySelectorAll('#tabbar .tab[data-dom]').forEach(function(b){b.setAttribute('aria-pressed',key!=='domains'&&b.dataset.dom===st.dom);});
-  $('#tabbar').hidden=key==='help'||key==='data';
+  $('#tabbar').hidden=key==='help'||key==='data'||key==='home';
   $('#data-domains').hidden=key!=='data';
-  $('#quality-filters').hidden=!['rule','stats','examples','data','comparison'].includes(key);
+  $('#quality-filters').hidden=!['home','rule','stats','examples','data','comparison'].includes(key);
   document.getElementById('gebiete').hidden=key!=='domains';
   workspaceTabs.forEach(function(b){
     var active=b.dataset.workspaceTab===key;
@@ -4395,7 +4596,8 @@ function showWorkspace(key){
     b.tabIndex=active?0:-1;
     document.getElementById(b.getAttribute('aria-controls')).hidden=!active;
   });
-  if(key==='rule'){
+  if(key==='home')renderHome();
+  else if(key==='rule'){
     $('.rule-inspector .viewer').before($('#srcbtns'));
     draw();
   }else if(key==='comparison')renderComparison();
@@ -4409,6 +4611,7 @@ function showWorkspace(key){
     exClampDeg();
     drawEx();exChart();
   }
+  if(previous==='home'&&key!=='home')refresh();
 }
 function bindTabKeys(tabs){
   tabs.forEach(function(tab,i){
@@ -7068,7 +7271,7 @@ function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;do
     if(/^https?:$/.test(link.protocol)&&link.origin!==location.origin)markExternalLink(link);
   });}
 function exClampDeg(){var lim=EXMX();if(st.n>lim){var m=ruleAt(lim)?lim:degNext(lim,-1);st.n=m==null?lim:m;viewer();}}
-function refresh(){renderQualityControls();syncRotation4();if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=!gaussGuidesAvailable(st.dom);$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2&&DOM[st.dom].dim<4?'':'none';$('#b-dance').style.display=DOM[st.dom].dim===4?'none':'';['#b-pack','#b-sym','#b-cells'].forEach(function(q){$(q).style.display=DOM[st.dom].dim===4?'none':'';});$('#b-compE').hidden=DOM[st.dom].dim===4;$('#dhist').hidden=false;renderSym();renderIdeas();renderComparison();}
+function refresh(){renderQualityControls();if(workspace==='home'){renderHome();return;}syncRotation4();if(st.n>MX())st.n=MX();if(workspace==='examples')exClampDeg();$('#deg').max=MX();$('#deg2').max=EXMX();ensurePts(st.dom);buildTabs();legend();table();chart();fnButtons();viewer();exChart();$('#b-auto').style.display=DOM[st.dom].dim===3?'':'none';$('#b-persp').style.display=DOM[st.dom].dim===3?'':'none';$('#b-guides').hidden=!gaussGuidesAvailable(st.dom);$('#b-equi').style.display=(st.dom==='triangle'||st.dom==='tetra'||st.dom==='pyramid')?'':'none';$('#b-exauto').style.display=DOM[st.dom].dim>=2&&DOM[st.dom].dim<4?'':'none';$('#b-dance').style.display=DOM[st.dom].dim===4?'none':'';['#b-pack','#b-sym','#b-cells'].forEach(function(q){$(q).style.display=DOM[st.dom].dim===4?'none':'';});$('#b-compE').hidden=DOM[st.dom].dim===4;$('#dhist').hidden=false;renderSym();renderIdeas();renderComparison();}
 window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -7118,6 +7321,7 @@ function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){re
   var e=q.get('exauto');if(e==='0'||e==='1'){exV.auto=e==='1';$('#b-exauto').setAttribute('aria-pressed',exV.auto);}
   var dr=q.get('drill');if(dr==='0'||dr==='1'){DRILL.on=dr==='1';['#b-sub','#b-subE'].forEach(function(x){var b=$(x);if(b)b.setAttribute('aria-pressed',DRILL.on);});}}
 function urlState(lang){var q=['dom='+st.dom,'n='+st.n],path=URLL[lang||LANG];
+  if(workspace==='home')return path+'?tab=home&geometry='+quality.geometry+'&weights='+quality.weights+'&qualityVersion=2';
   if(st.src!==urlDefSrc(st.dom)||st.preferredSrc)q.push('src='+encodeURIComponent(st.src));
   q.push('geometry='+quality.geometry,'weights='+quality.weights,'qualityVersion=2');
   if(workspace!=='rule')q.push('tab='+workspace);
@@ -7211,7 +7415,7 @@ function rebuildQualityModel(){
   renderQualityControls();
 }
 function renderQualityControls(){
-  var dom=workspace==='data'?(dataDomain||st.dom):st.dom,effective=qualityForDomain(quality,dom);
+  var dom=workspace==='home'?null:workspace==='data'?(dataDomain||st.dom):st.dom,effective=qualityForDomain(quality,dom);
   var help=$('#quality-help');if(help)help.title=t('qualityGuideTitle');
   Object.keys(QUALITY_LABELS).forEach(function(axis){
     var group=$('#quality-'+axis),labels=QUALITY_LABELS[axis],count=axis==='geometry'?qualityGeometryLimit(dom)+1:labels.length;
@@ -7253,7 +7457,7 @@ function sizeQualityControls(dom){
   ruler.remove();
   if(width>0)root.style.setProperty('--quality-segment-width',Math.ceil(width)+'px');
 }
-function resizeQualityControls(){sizeQualityControls(workspace==='data'?(dataDomain||st.dom):st.dom);}
+function resizeQualityControls(){sizeQualityControls(workspace==='home'?null:workspace==='data'?(dataDomain||st.dom):st.dom);}
 function changeQuality(axis,level){
   if(quality[axis]===level)return;
   navigate(function(){quality[axis]=level;rebuildQualityModel();refresh();if(workspace==='data')renderRuleIndex();});
@@ -7263,11 +7467,9 @@ applyLang();
 renderQualityControls();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resizeQualityControls);
 if(window.matchMedia){var qualityNarrow=window.matchMedia('(max-width:540px)');if(qualityNarrow.addEventListener)qualityNarrow.addEventListener('change',resizeQualityControls);}
-var initialTab=new URLSearchParams(location.search).get('tab');
-if(initialTab==='overview')initialTab='stats';
 var hashTarget=document.getElementById(location.hash.slice(1));
 var hashPanel=hashTarget&&hashTarget.closest('[data-workspace]');
-showWorkspace(hashPanel?hashPanel.dataset.workspace:(initialTab||'rule'));
+showWorkspace(initialWorkspace(new URLSearchParams(location.search),hashPanel));
 refresh();
 urlWrite();
 if(hashTarget)requestAnimationFrame(function(){hashTarget.scrollIntoView();});

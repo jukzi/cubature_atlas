@@ -858,5 +858,22 @@
   "symDom_cone": "The cone has axial rotations and vertical mirrors but no horizontal mirror. As for the disk, Best symmetric requires two perpendicular vertical mirror planes (D2), or a stronger group containing them.",
   "trigTagShell": "R³ = (r³ − ⅛)/(⅞): volume-equalised ball",
   "trigTagTorus": "chart (u, v) / π: angle around the axis and around the tube",
-  "trigTagCyl": "Lambert disk × arcsine height (cone: of (x,y)/z)"
+  "trigTagCyl": "Lambert disk × arcsine height (cone: of (x,y)/z)",
+  "workspaceHome": "Home",
+  "homeTitle": "Integrate with as few points as possible",
+  "homeIntro": "Cubature Atlas collects published integration formulas and searches for better ones. Find the best known rules for your region, compare them, and download their points and weights. Stored rules are checked with computer-assisted mathematical proofs.",
+  "homeIntegralTitle": "An integral becomes a weighted sum",
+  "homeIntegralText": "Instead of evaluating a function everywhere, sample it at carefully chosen points and multiply by the corresponding weights. The degree tells you which polynomials are integrated exactly.",
+  "homeIntegralFigure": "Illustration of the area under a curve replaced by a weighted sum of sampled function values.",
+  "homeCompactTitle": "Fewer points, same degree",
+  "homeCompactText": "Both triangle rules integrate every polynomial of degree 5 exactly. The compact symmetric rule uses fewer samples, saving work each time it is used. Circle area represents weight.",
+  "homeCompareFigure": "A nine-point Gauss product and a seven-point symmetric rule on a triangle, both exact through degree five.",
+  "homeProductExample": "Product · 9",
+  "homeCompactExample": "Compact · 7",
+  "homeMatrixTitle": "Best known rules by domain and degree",
+  "homeMatrixIntro": "Select a geometry and weight filter above. Each cell gives the fewest points among available, viewable rules exact through at least that degree. Click the number to see the rule.",
+  "homeMatrixNote": "A higher-degree rule can also cover a lower degree. A dash means no viewable rule meets the selected filter (or the filter is not applicable to that domain). Published counts without stored points are not included here.",
+  "homeDomainsLink": "Explore the domains →",
+  "homeMissing": "No matching viewable rule",
+  "homeUse": "Explore more:"
 }

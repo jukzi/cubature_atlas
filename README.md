@@ -4,7 +4,7 @@
 
 **How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects the answers for triangle, square, tetrahedron, cube, square pyramid, the sphere (the surface of the ball) and the solid ball for many degrees. Every rule comes with a computer-assisted proof.
 
-**→ Explore it on the website: <https://jukzi.github.io/cubature_atlas/>** (interactive viewer, tables, charts, downloads)
+**→ Start here: <https://jukzi.github.io/cubature_atlas/>** (illustrated introduction, filterable table of the best available rules across all domains, interactive viewer, charts and downloads)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme_gallery_dark.png">
