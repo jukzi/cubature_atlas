@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Perturbed and re-solved without symmetry to obtain a regular solution. Equal weights, no symmetry; Levenberg-Marquardt on an orthonormal polynomial basis from random starts, then node removal by continuation in the weight of the removed node. Equal weights, orbits of the group c5 (invariant equations only); Levenberg-Marquardt on an orthonormal polynomial basis, multistart and removal of node orbits.",
  "reproduce": {"script": "code/equal_reduce_4d.py", "seed": 1, "command": "python code/equal_lm_4d.py pentatope 7 --group c5 --start 135 --seed 1 --stop 105 --tries 10 --step 5 --maxit 300 --patience 40 --out results && python code/equal_reduce_4d.py pentatope 7 --group none --seed 1 --stop 103 --seconds 170 --candidates 200 --hop 60 --hopit 80 --out results --rule rules/atlas/asym/equal_weights/pentatope/CA-T4-07-105-PI-EQW.json"},
  "nodes": [
@@ -115,5 +115,6 @@
   [0.1471235347624698, 0.07422155282470516, 0.19998597871196186, 0.17888243329515482, 0.00040453074433656954],
   [0.4030951612219216, 0.12780781076045034, 0.10107040668497881, 0.16704925729469636, 0.00040453074433656954],
   [0.09557330784700939, 0.19572876940473735, 0.1769564218254744, 0.39999749057085415, 0.00040453074433656954]
- ]
+ ],
+ "interpolation": {"degree": 4, "condition": 14.037975311512277}
 }

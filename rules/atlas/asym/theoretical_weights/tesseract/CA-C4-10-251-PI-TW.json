@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Levenberg-Marquardt on moments in an orthonormal basis, weights fixed to the theoretical weights, angle coordinates, random start, then nodes deleted one orbit at a time (lightest first) and solved again.",
  "reproduce": {"script": "code/tw4d_drop.py", "seed": 102, "command": "python code/tw4d_drop.py tesseract:10:1:253:102:1:3600:2500"},
  "nodes": [
@@ -263,5 +263,6 @@
   [-0.6752272436205379, 0.8714534654385881, -0.966601776442241, 0.8035391855645162, 0.01722196755348147],
   [-0.8414266646363424, 0.3319837445944465, 0.9681230994432936, -0.5299632031396094, 0.03378482027831811],
   [0.8084138862522513, -0.061601802738634574, -0.664520346719753, -0.5384099114167086, 0.11544177654493427]
- ]
+ ],
+ "interpolation": {"degree": 6, "condition": 14.856578754908874}
 }

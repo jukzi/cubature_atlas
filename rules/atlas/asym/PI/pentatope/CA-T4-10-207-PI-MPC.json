@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "author": "Anthropic Claude (AI-assisted)",
  "method": "Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-T4-10-208-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-T4-10-209-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-T4-10-210-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. Exact copy of rules/literature/4d/chuluunbaatar_2022/pentatope/CA-T4-10-210-PI-CH.json; nodes and weights unchanged. Published compact orbit data (50 digits), expanded to all permutations, weights w/24 for the atlas pentatope (volume 1/24), rounded once to binary64. Imported by code/import_chuluunbaatar_2022.py.",
  "reproduce": {"script": "code/hop_4d.py", "seed": 1, "command": "python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-10-210-PI-MPC.json 209 --group trivial --seed 1 --seconds 500.0 && python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-10-209-PI-MPC.json 208 --group trivial --seed 2 --seconds 250.0 && python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-10-208-PI-MPC.json 207 --group trivial --seed 1 --seconds 165.0"},
@@ -221,5 +221,6 @@
   [0.030342884771637282, 0.4223917152039238, 0.028863184318555134, 0.4179226380572961, 0.00019959231070580246],
   [0.10211872723682709, 0.5854513843597059, 0.2529070675484003, 0.054332426765120095, 0.0001167345930597999]
  ],
- "source": "Start rule: G. Chuluunbaatar, O. Chuluunbaatar, A. A. Gusev, S. I. Vinitsky, PI-type fully symmetric quadrature rules on the 3-, ..., 6-simplexes, Computers and Mathematics with Applications 124 (2022) 89-97, https://doi.org/10.1016/j.camwa.2022.08.016, supplementary file dd4o10_210.dat (publisher electronic supplement, https://ars.els-cdn.com/content/image/1-s2.0-S0898122122003364-mmc1.zip; numerical orbit data only)."
+ "source": "Start rule: G. Chuluunbaatar, O. Chuluunbaatar, A. A. Gusev, S. I. Vinitsky, PI-type fully symmetric quadrature rules on the 3-, ..., 6-simplexes, Computers and Mathematics with Applications 124 (2022) 89-97, https://doi.org/10.1016/j.camwa.2022.08.016, supplementary file dd4o10_210.dat (publisher electronic supplement, https://ars.els-cdn.com/content/image/1-s2.0-S0898122122003364-mmc1.zip; numerical orbit data only).",
+ "interpolation": {"degree": 5, "condition": 7.8584272913574225}
 }

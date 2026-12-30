@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "author": "Anthropic Claude (AI-assisted)",
  "method": "Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-C4-08-101-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. One-node elimination from CA-C4-08-102-PI-SLT with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
  "reproduce": {"script": "code/hop_4d.py", "seed": 1, "command": "python code/refit4d.py --source rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-08-102-PI-SLT.json --degree 8 --seed 412 --starts 1 --nfev 400 --seconds 115 --out results && python code/hop_4d.py rules/atlas/asym/PI/tesseract/CA-C4-08-101-PI-MPC.json 100 --group trivial --seed 1 --seconds 420.0"},
@@ -114,5 +114,6 @@
   [0.6364426947263977, 0.7570684929934537, 0.9414354391580321, -0.8092940131597497, 0.0541281626543663],
   [0.039825853784153445, 0.935675017259398, 0.884075916652716, 0.14114359109598157, 0.12386411813949894]
  ],
- "source": "Start rule: Slobodkins–Tausch (2023), doi:10.1016/j.camwa.2023.06.001, CA-C4-08-102-PI-SLT; https://doi.org/10.1016/j.camwa.2023.06.001. Newly refitted nodes, not original literature data."
+ "source": "Start rule: Slobodkins–Tausch (2023), doi:10.1016/j.camwa.2023.06.001, CA-C4-08-102-PI-SLT; https://doi.org/10.1016/j.camwa.2023.06.001. Newly refitted nodes, not original literature data.",
+ "interpolation": {"degree": 4, "condition": 3.86025621993163}
 }

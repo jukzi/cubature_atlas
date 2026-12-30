@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g4",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Levenberg-Marquardt on moments in an orthonormal basis, weights fixed to the theoretical weights, angle coordinates, random start, invariant under a group of order 4.",
  "reproduce": {"script": "code/tw4d_drop.py", "seed": 7, "command": "python code/tw4d_drop.py tesseract:14:c4:196:7:1:3600:2500"},
  "nodes": [
@@ -796,5 +796,6 @@
   [0.927282238550089, 0.6410015616085261, -0.7167018085696808, 0.25134914359140664, 0.020357149601874302],
   [0.9805745071811948, 0.668032180882072, -0.5003729638187439, -0.933446502690642, 0.004758071418879203],
   [-0.990744715320207, -0.6281877794389138, 0.2889680013164826, 0.6879767343086405, 0.007701656497345973]
- ]
+ ],
+ "interpolation": {"degree": 9, "condition": 111.58060651557818}
 }

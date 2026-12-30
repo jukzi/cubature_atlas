@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "author": "Anthropic Claude (AI-assisted)",
  "method": "Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-C4-09-120-PI-MPC (invariance group: central); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. Exact copy of rules/literature/4d/tesseract/asym/pinkse_2026/CA-C4-09-120-PI-PK.json; nodes and weights unchanged. Published binary64 values transformed from [0,1]^4 to [-1,1]^4; weights multiplied by 16, no refit.",
  "reproduce": {"script": "code/hop_4d.py", "seed": 1, "command": "python code/hop_4d.py rules/atlas/asym/PI/tesseract/CA-C4-09-120-PI-MPC.json 119 --group central --seed 1 --seconds 420.0"},
@@ -133,5 +133,6 @@
   [0.9377343374190469, 0.6674928658091881, 0.7827345165986563, 0.6655130342417207, 0.07402871291005794],
   [0.0, 0.0, 0.0, 0.0, 0.36493962482141484]
  ],
- "source": "Start rule: J. Pinkse: Positive weight Hermite and Legendre quadrature rules, arXiv:2609.26840 (2026), data doi:10.5281/zenodo.22881864 (CC BY 4.0); author package quadriceps-py, rules.bin, family Le,d=4,source_id=0, sha256 887a93c7c75087bdb93f419e12f38bb76ddca1d9a8aa269e553612ef64703eec."
+ "source": "Start rule: J. Pinkse: Positive weight Hermite and Legendre quadrature rules, arXiv:2609.26840 (2026), data doi:10.5281/zenodo.22881864 (CC BY 4.0); author package quadriceps-py, rules.bin, family Le,d=4,source_id=0, sha256 887a93c7c75087bdb93f419e12f38bb76ddca1d9a8aa269e553612ef64703eec.",
+ "interpolation": {"degree": 4, "condition": 3.7462860144481205}
 }

@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-13-520-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/tesseract/CA-C4-13-520-PI-TW.json",
+ "domain": "tesseract",
+ "degree": 13,
+ "points": 520,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b1c85054c0d9e62f",
+ "stored": {
+  "res_bound": 1.089875e-16,
+  "res_ok": true,
+  "margin_exact": 0.0057950819898016,
+  "minw_exact": 0.0024258652560397117,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 1.3152575905706245e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 1036,
+  "unknowns": 1300,
+  "orbits": 260,
+  "dev": 1.3152575905706245e-14,
+  "box": 6.924181575185006e-36,
+  "quality_proved": "PI"
+ },
+ "seconds": 19.31,
+ "ok_stored": true,
+ "ok_exist": true
+}

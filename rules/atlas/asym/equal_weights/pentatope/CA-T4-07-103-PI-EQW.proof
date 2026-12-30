@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-07-103-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/pentatope/CA-T4-07-103-PI-EQW.json",
+ "domain": "pentatope",
+ "degree": 7,
+ "points": 103,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cb9b6d761cf76ed8",
+ "stored": {
+  "res_bound": 9.712e-17,
+  "res_ok": true,
+  "margin_exact": 3.0000000065646975e-05,
+  "minw_exact": 0.00040453074433656954,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 6.980059621237498e-15,
+  "pos": true,
+  "neg": false,
+  "equations": 330,
+  "unknowns": 515,
+  "orbits": 103,
+  "dev": 6.980059621237498e-15,
+  "box": 6.331458844424683e-34,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.61,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "author": "Anthropic Claude (AI-assisted)",
  "method": "Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-T4-07-68-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. Exact copy of rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-07-68-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
  "reproduce": {"script": "code/hop_4d.py", "seed": 1, "command": "python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-07-68-PI-MPC.json 67 --group trivial --seed 1 --seconds 420.0"},
@@ -81,5 +81,6 @@
   [0.0546964003200244, 0.059557071934928686, 0.7811038840985957, 0.05111659980778791, 0.00036090504198910513],
   [0.04215148456743533, 0.059427295226052904, 0.3116327201812882, 0.5436946686926023, 0.0005340843348584151]
  ],
- "source": "Start rule: A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg7_dim4.txt"
+ "source": "Start rule: A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg7_dim4.txt",
+ "interpolation": {"degree": 3, "condition": 2.2996955176089595}
 }

@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Levenberg-Marquardt on moments in an orthonormal basis, weights fixed to the theoretical weights, nodes in orbits of a group of order 8 including orbits on its fixed spaces (angle coordinates), random start.",
  "reproduce": {"script": "code/tw4d_orbit.py", "seed": 0, "command": "python code/tw4d_orbit.py tesseract 7 --generators=\"-1,-2,-3,-4;2,3,4,-1\" --mix 0,0,0,0,0,0,0,0 --seed 0 --seeds 1 --out results"},
  "nodes": [
@@ -76,5 +76,6 @@
   [0.6199630557708927, -0.48691070885619536, -0.175853067296404, -0.14866295784625097, 0.7665597062035758],
   [0.48691070885619536, 0.175853067296404, 0.14866295784625097, 0.6199630557708927, 0.7665597062035758],
   [-0.48691070885619536, -0.175853067296404, -0.14866295784625097, -0.6199630557708927, 0.7665597062035758]
- ]
+ ],
+ "interpolation": {"degree": 3, "condition": 2.8048419494408297}
 }

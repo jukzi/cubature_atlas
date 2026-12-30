@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-11-290-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/tesseract/CA-C4-11-290-PI-TW.json",
+ "domain": "tesseract",
+ "degree": 11,
+ "points": 290,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "aa446e8fd5cb439b",
+ "stored": {
+  "res_bound": 4.307161286391201e-17,
+  "res_ok": true,
+  "margin_exact": 0.0033916436047501,
+  "minw_exact": 0.0036046571935982284,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 1.915205051519033e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 581,
+  "unknowns": 725,
+  "orbits": 145,
+  "dev": 1.915205051519033e-14,
+  "box": 3.063273300383966e-38,
+  "quality_proved": "PI"
+ },
+ "seconds": 5.15,
+ "ok_stored": true,
+ "ok_exist": true
+}
