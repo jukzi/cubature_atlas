@@ -102,6 +102,8 @@ quality={geometry:4,weights:1};rebuild();renderHome();
 assert.equal(homeBestRule('sphere',5),null); // boundary filter not meaningful on a closed surface
 assert.equal(homeBestRule('triangle',5),null);
 assert.equal(table.tBodies[0].children[4].children[1+domains.indexOf('triangle')].textContent,'–');
+assert.ok(html.includes(".ticon{opacity:.7;fill:none;stroke:currentColor;"));
+assert.ok(html.includes("title.append(domIcon(dom),document.createTextNode"));
 assert.ok(html.indexOf('id="tab-home"')<html.indexOf('id="tab-rule"'));
 assert.ok(html.includes("key==='help'||key==='data'||key==='home'"));
 assert.ok(html.includes("['home','rule','stats','examples','data','comparison']"));
