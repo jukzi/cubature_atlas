@@ -6,9 +6,10 @@
  "degree": 15,
  "points": 168,
  "quality": "PI",
+ "symmetry": "g8",
  "origin": "found",
  "author": "OpenAI Dot (AI-assisted), commissioned and directed by Joerg Kubitz",
- "status": "proposed",
+ "status": "proven",
  "numerical_check": {
   "moment_residual": 3.59965155078391e-16
  },
@@ -1030,5 +1031,6 @@
    0.26196742058244293,
    0.24968029040813428
   ]
- ]
+ ],
+ "interpolation": {"degree": 8, "condition": 1843637869167.1848}
 }
