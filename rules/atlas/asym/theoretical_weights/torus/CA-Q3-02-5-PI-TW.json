@@ -1,0 +1,28 @@
+{
+ "id": "CA-Q3-02-5-PI-TW",
+ "family": "theoretical_weights",
+ "copied_from": "rules/atlas/asym/equal_weights/torus/CA-Q3-02-5-PI-EQW.json",
+ "domain": "torus",
+ "dimension": 3,
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "status": "proposed",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "method": "Exact copy of rules/atlas/asym/equal_weights/torus/CA-Q3-02-5-PI-EQW.json; nodes and weights unchanged. Orbit search under a finite symmetry group of order 1 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py); all weights equal.",
+ "reproduce": {
+  "script": "code/orbit_domain_search.py",
+  "seed": 1,
+  "command": "python code/orbit_domain_search.py --domain torus --degrees 2 --equal --seed 1 --min-points 5 --out out"
+ },
+ "nodes": [
+  [-1.0953534448956528, 0.3649661003581242, -0.5340639897245112, 15.791367041742973],
+  [-1.0462046986887608, 2.37984687738701, 0.8002572917013284, 15.791367041742973],
+  [2.328833012421992, -1.2402409692129783, 0.7696251853182935, 15.791367041742973],
+  [1.6405276991831461, 0.8729928117585897, -0.9899161433699052, 15.791367041742973],
+  [-1.8278025680207242, -2.3775648202907456, -0.045902343925205376, 15.791367041742973]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002}
+}
