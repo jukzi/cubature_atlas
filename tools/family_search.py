@@ -381,7 +381,7 @@ def admissible_lower_bound(family, dom, n, quality):
         # Moment rank excludes fewer than ten, and higher degrees inherit
         # this obstruction. Exterior and signed rules are not restricted.
         strengthen(11, "Easwaran–Fialkow–Petrovic disk degree-six bound")
-    if n >= 3 and dom in ("square", "cube", "disk", "ball", "tesseract"):
+    if n >= 3 and dom in ("square", "cube", "disk", "ball", "shell", "hyperball", "tesseract"):
         # Möller parity bound, valid also for signed/exterior rules:
         # for degree 2s+1 (the preceding odd degree if n is even), let
         # E evaluate all polynomials of degree <=s with parity s. Its
@@ -395,7 +395,17 @@ def admissible_lower_bound(family, dom, n, quality):
         s = (n-1)//2
         d = atlas.DIM[dom]
         m = sum(comb(k+d-1,d-1) for k in range(s%2,s+1,2))
-        strengthen(2*m-int(s%2==0), "central parity evaluation rank (Möller)")
+        # In a closed spherical shell, interior rules cannot use the
+        # origin, so the possible one-row rank loss cannot occur.
+        origin_possible = dom != "shell" or quality in ("PO", "NO")
+        strengthen(2*m-int(s%2==0 and origin_possible), "central parity evaluation rank (Möller)")
+    if dom == "hyperball" and n >= 5 and quality == "PI":
+        # Noskov and Schmid (2004), §5 and Table 1,
+        # doi:10.1016/j.cam.2003.12.024. A 21-node degree-five
+        # rule on the four-dimensional ball would yield a tight
+        # spherical 5-design on S^3, which does not exist.
+        # This is a lower bound, not a claim that a 22-node PI rule exists.
+        strengthen(22, "Noskov–Schmid positive hyperball degree-five bound")
     if dom == "tesseract" and family in SYMMETRIC and n in (2,3):
         # B4 orbits of size <16 contain only the centre and axes (8).
         # Axis radius <=1 yields E[x_i^2] <=1/4, but exactness needs 1/3.

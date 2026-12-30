@@ -313,6 +313,12 @@ The explicit degree-five and degree-seven formulas of Examples 1 and 2 are evalu
 
 > The article constructs invariant cubature rules of degrees 5, 7, 9, 11 and 13 on the torus and tabulates coefficients.
 
+### M. V. Noskov, H. J. Schmid: [On the number of nodes in n-dimensional cubature formulae of degree 5 for integrals over the ball](https://doi.org/10.1016/j.cam.2003.12.024). J. Comput. Appl. Math. 169 (2004), 247–254.
+
+Section 5 establishes the degree-five lower bound in four dimensions, used in the positive interior hyperball search; Table 1 credits the earlier Stroud formulae.
+
+> Relates attainment of the classical minimum for ball integration to the existence of tight spherical five-designs and increases the bound in dimensions where those designs do not exist.
+
 ### A. Hinrichs, E. Novak: Cubature formulas for symmetric measures in higher dimensions with few points. arXiv:math/0509101 (2005). <https://arxiv.org/abs/math/0509101>
 
 Section 2 gives Möller's lower bound for centrally symmetric weights in explicit form; cited in the documentation.
@@ -685,6 +691,18 @@ Different construction of quadrature points (cardinal functions instead of node 
 McLaren efficiency for spherical quadrature (Eq. 3.5), a candidate for the efficiency display.
 
 > Constructs compact quadratures invariant under icosahedral rotations and studies their associated representations and algorithms.
+
+### M. Hirao, M. Sawa: [On Minimal Cubature Formulae of Small Degree for Spherically Symmetric Integrals](https://doi.org/10.1137/070711207). SIAM J. Numer. Anal. 47 (2009), 3195–3211.
+
+Structural characterization of minimal radial cubature; not used yet.
+
+> Connects extremal cubature formulas for symmetric radial integrals with Euclidean designs, including restrictions on node radii and examples of nonexistence.
+
+### E. Bannai, E. Bannai, M. Hirao, M. Sawa: [Cubature formulas in numerical analysis and Euclidean tight designs](https://doi.org/10.1016/j.ejc.2009.03.035). European J. Combin. 31 (2010), 423–441.
+
+The designs in Sections 3.3 and 3.4 are candidates for layered shell and ball initializations, not direct uniform-volume cubature imports.
+
+> Discusses the relationship between tight Euclidean designs and minimal cubature, classifies certain two-sphere configurations, and considers the inverse problem of finding a compatible radial measure.
 
 ### R. Peled: Simple universal bounds for Chebyshev-type quadratures. Journal of Approximation Theory 162 (2010), 2317–2348. <https://arxiv.org/abs/0903.4625>
 

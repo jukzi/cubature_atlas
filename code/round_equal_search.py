@@ -38,10 +38,13 @@ def basis(domain,n):
 def torus_basis(n):
     """Stable Fourier representation of the restricted polynomial space.
 
-    For angular mode m, use (2+cos(v))^(m+2k) sin(v)^c, with
-    m+2k+c <= n, c<4 and m+c even (antipodal invariance).
-    Orthogonalize in each one-dimensional meridian block, then store
-    the Fourier coefficients of the orthogonal polynomials themselves.
+    In angular mode m, set p = m % 2. The old meridian basis
+    rho**(m+2*k)*sin(v)**c (c < 4, c % 2 = p) spans precisely
+    rho**m*sin(v)**p times polynomials in rho of degree 2*K,
+    K = floor((n-m-p)/2): sin(v)**2 = -rho**2 + 4*rho - 3
+    makes each missing odd power available. Chebyshev polynomials in
+    cos(v) = rho-2 give that same span without near-dependent powers.
+    Orthogonalize each block in the physical surface measure.
     """
     L = 8*n+16
     v = 2*np.pi*np.arange(L)/L
@@ -49,20 +52,22 @@ def torus_basis(n):
     weight = rho/(2*L)
     blocks = []
     for m in range(n+1):
-        cols = [(k,c) for k in range((n-m)//2+1)
-                for c in range(min(3,n-m-2*k)+1) if (m+c)%2==0]
-        if not cols:
+        parity = m % 2
+        K = (n-m-parity)//2
+        if K < 0:
             continue
-        B = np.array([(rho/3)**(m+2*k)*np.sin(v)**c for k,c in cols]).T
+        count = 2*K+1
+        factor = (rho/3)**m*np.sin(v)**parity
+        B = factor[:,None]*np.polynomial.chebyshev.chebvander(np.cos(v),count-1)
         Q,R = qr(B*np.sqrt(weight[:,None]),mode="economic")
         if np.min(np.abs(np.diag(R)))<1e-13:
             raise ValueError("meridian basis lost numerical rank")
         vals = Q/np.sqrt(weight[:,None])
         F = np.fft.rfft(vals,axis=0)[:n+1]/L
         C = np.vstack([F[0].real,2*F[1:].real])
-        S = np.vstack([np.zeros(len(cols)),-2*F[1:].imag])
+        S = np.vstack([np.zeros(count),-2*F[1:].imag])
         # Each basis function integrates to the weighted meridian mean.
-        rhs = vals.T@weight if m==0 else np.zeros(len(cols))
+        rhs = vals.T@weight if m==0 else np.zeros(count)
         blocks.append((m,C,S,rhs))
     return blocks
 
