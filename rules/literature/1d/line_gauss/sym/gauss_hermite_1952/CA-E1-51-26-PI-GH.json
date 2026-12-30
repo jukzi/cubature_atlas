@@ -41,5 +41,6 @@
   [5.564524981950103, 2.3831486593721606e-14],
   [6.309550385625694, 4.396916094753902e-18]
  ],
- "interpolation": {"degree": 25, "condition": 306124101.3967702}
+ "interpolation": {"degree": 25, "condition": 306124101.3967702},
+ "embedding": {"degree":49,"status":"no_reduction","points":26,"reason":"cardinal polynomials span all fixed-node evaluations"}
 }

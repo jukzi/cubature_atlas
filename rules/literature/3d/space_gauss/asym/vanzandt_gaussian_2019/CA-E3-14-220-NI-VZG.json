@@ -1334,5 +1334,6 @@
    0.000000048760406725650676854215868346443
   ]
  ],
- "interpolation": {"degree": 9, "condition": 54765263.968725696}
+ "interpolation": {"degree": 9, "condition": 54765263.968725696},
+ "embedding": {"degree":12,"status":"no_reduction","points":220,"reason":"stored square interpolation matrix of degree 9 has numerical full column rank"}
 }

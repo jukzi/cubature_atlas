@@ -34,5 +34,6 @@
    0.78539816339744830961566084581983
   ]
  ],
- "interpolation": {"degree": 1, "condition": 1.0}
+ "interpolation": {"degree": 1, "condition": 1.0},
+ "embedding": {"degree":1,"status":"found","points":2,"quality":"PI","weights":[[0,1.570796326794897],[1,1.5707963267948963]]}
 }
