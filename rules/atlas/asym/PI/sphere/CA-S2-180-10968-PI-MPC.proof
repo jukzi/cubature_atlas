@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-180-10968-PI-MPC",
+ "file": "rules/atlas/asym/PI/sphere/CA-S2-180-10968-PI-MPC.json",
+ "domain": "sphere",
+ "degree": 180,
+ "points": 10968,
+ "quality": "PI",
+ "status": null,
+ "sha": "5c0280b76ef75c36",
+ "stored": {
+  "res_bound": 2.8612402479049285e-15,
+  "res_ok": true,
+  "margin_exact": -2.9573457693746313e-16,
+  "minw_exact": 0.00018114881023005035,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0345689243365367e-14,
+  "mode": "sym24",
+  "equations": 1366,
+  "unknowns": 1371,
+  "dist": 4.950159592849232e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 529.65,
+ "ok_stored": true,
+ "ok_exist": true
+}
