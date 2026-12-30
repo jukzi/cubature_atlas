@@ -1526,7 +1526,7 @@ def index_page(fams, lang, t):
                 html.escape(r["id"], quote=True), html.escape(rule_url(r, lang), quote=True),
                 html.escape(label), html.escape(r["id"])))
         parts.append("</ul>")
-    return """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FAF9F6">
 %s<title>%s – %s</title><style>%s</style></head><body><p><a href="%s">%s</a></p><h1>%s</h1>%s</body></html>
 """ % (lang, FAVICON, t["rpIndex"], t["title"], RULE_CSS, up + LANG_DIRS[lang], t["rpBack"], t["rpIndex"], "".join(parts))
 
@@ -1563,6 +1563,7 @@ def render_404(fams):
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="theme-color" content="#FAF9F6">'
         '<title>Cubature Atlas</title><style>%s</style><script>\n'
         '(function(){\n'
         'var SRC=%s;\n'
