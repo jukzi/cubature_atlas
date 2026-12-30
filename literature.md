@@ -295,6 +295,12 @@ The published four-dimensional spherical designs are included in the literature 
 
 > No abstract available
 
+### M. V. Noskov, I. M. Fedotova: On invariant cubature formulas for a torus in R³. Zh. Vychisl. Mat. Mat. Fiz. 43(9) (2003), 1323–1329. <https://www.mathnet.ru/eng/zvmmf960>
+
+The explicit degree-five and degree-seven formulas of Examples 1 and 2 are evaluated for the atlas torus.
+
+> The article constructs invariant cubature rules of degrees 5, 7, 9, 11 and 13 on the torus and tabulates coefficients.
+
 ### A. Hinrichs, E. Novak: Cubature formulas for symmetric measures in higher dimensions with few points. arXiv:math/0509101 (2005). <https://arxiv.org/abs/math/0509101>
 
 Section 2 gives Möller's lower bound for centrally symmetric weights in explicit form; cited in the documentation.
@@ -386,6 +392,12 @@ Orbit parametrisation and orthonormal-basis moment equations (`code/cubature_sea
 
 
 > In this paper we describe a methodology for the identification of symmetric quadrature rules inside of quadrilaterals, triangles, tetrahedra, prisms, pyramids, and hexahedra. The methodology is free from manual intervention and is capable of identifying an ensemble of rules with a given strength and a given number of points. We also present polyquad which is an implementation of our methodology. Using polyquad we proceed to derive a complete set of symmetric rules on the aforementioned domains. All rules possess purely positive weights and have all points inside the domain. Many of the rules appear to be new, and an improvement over those tabulated in the literature.
+
+### M. V. Noskov, I. M. Fedotova: Minimal cubature formulas of degree 3 for a torus in R³. Mat. Tr. 18(2) (2015), 49–60. <https://doi.org/10.17377/mattrudy.2015.18.204>
+
+Theorem 3 supplies the minimal six-node degree-three rule for the atlas torus.
+
+> The authors characterize minimal cubature formulas of degree three for a torus, including both the degenerate and nondegenerate radii.
 
 ### S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. J. Comput. Appl. Math. 294 (2016) 39–48 (arXiv:1411.5631). <https://doi.org/10.1016/j.cam.2015.08.001>
 

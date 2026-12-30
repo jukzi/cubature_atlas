@@ -1,0 +1,22 @@
+{
+  "id": "noskov_fedotova_2003",
+  "tag": "NF03",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Noskov–Fedotova 2003 (torus, literature)",
+    "de": "Noskov–Fedotova 2003 (Torus, Literatur)"
+  },
+  "short": {
+    "en": "Noskov–Fedotova 2003",
+    "de": "Noskov–Fedotova 2003"
+  },
+  "description": {
+    "en": "Positive torus surface rules with finite dihedral symmetry for ring radius 2 and tube radius 1, evaluated from the explicit algebraic constructions in Examples 1 and 2.",
+    "de": "Positive Regeln für die Torusoberfläche mit endlicher Diedersymmetrie bei Ringradius 2 und Rohrradius 1, aus den expliziten algebraischen Konstruktionen der Beispiele 1 und 2 berechnet."
+  },
+  "references": [
+    157
+  ],
+  "author": "M. V. Noskov, I. M. Fedotova"
+}

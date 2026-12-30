@@ -1,0 +1,22 @@
+{
+  "id": "noskov_fedotova_2015",
+  "tag": "NF15",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Noskov–Fedotova 2015 (torus, literature)",
+    "de": "Noskov–Fedotova 2015 (Torus, Literatur)"
+  },
+  "short": {
+    "en": "Noskov–Fedotova 2015",
+    "de": "Noskov–Fedotova 2015"
+  },
+  "description": {
+    "en": "Minimal degree-three torus surface formula with six positive nodes, obtained from the parametric formulas of Theorems 1 and 3 at ring radius 2 and tube radius 1.",
+    "de": "Minimale Regel dritten Grades für die Torusoberfläche mit sechs positiven Knoten, aus den Parameterformeln der Sätze 1 und 3 bei Ringradius 2 und Rohrradius 1."
+  },
+  "references": [
+    158
+  ],
+  "author": "M. V. Noskov, I. M. Fedotova"
+}

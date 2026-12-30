@@ -324,6 +324,12 @@
     "u": "https://doi.org/10.1109/ITW.2003.1216742"
   },
   {
+    "n": 157,
+    "y": "2003",
+    "t": "M. V. Noskov, I. M. Fedotova: On invariant cubature formulas for a torus in R³. Zh. Vychisl. Mat. Mat. Fiz. 43(9) (2003), 1323–1329; Comput. Math. Math. Phys. 43(9), 1270–1276. Examples 1 and 2.",
+    "u": "https://www.mathnet.ru/eng/zvmmf960"
+  },
+  {
     "n": 131,
     "y": "2004",
     "t": "I. H. Sloan, R. S. Womersley: Extremal Systems of Points and Numerical Integration on the Sphere. Advances in Computational Mathematics 21 (2004), 107–125. Author maximum-determinant tables, GNU LGPL numerical data mirror by J. Burkardt.",
@@ -490,6 +496,12 @@
     "y": "2015",
     "t": "S.-A. Papanicolopulos: Computation of moderate-degree fully-symmetric cubature rules on the triangle using symmetric polynomials and algebraic solving. Computers & Mathematics with Applications 69(7) (2015), 650–666.",
     "u": "https://doi.org/10.1016/j.camwa.2015.02.014"
+  },
+  {
+    "n": 158,
+    "y": "2015",
+    "t": "M. V. Noskov, I. M. Fedotova: Minimal cubature formulas of degree 3 for a torus in R³. Mat. Tr. 18(2) (2015), 49–60; English translation Siberian Adv. Math. 26(2) (2016), 90–98. Theorems 1 and 3.",
+    "u": "https://doi.org/10.17377/mattrudy.2015.18.204"
   },
   {
     "n": 38,
