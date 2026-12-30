@@ -1592,7 +1592,8 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
         if lang == "en" and not preview:
             print("Building atlas data downloads...", flush=True)
             started = time.perf_counter()
-            write_data_downloads(fams, payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation))
+            # page_html only serializes the payload; reuse the identical English data.
+            write_data_downloads(fams, data)
             print("Atlas data downloads in %.2fs" % (time.perf_counter() - started), flush=True)
     urls = [BASE_URL + LANG_DIRS[lang] for lang in LANGS]
     for lang in LANGS:

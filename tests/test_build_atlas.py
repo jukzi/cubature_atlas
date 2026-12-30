@@ -58,6 +58,40 @@ class BuildAtlasTests(unittest.TestCase):
         self.assertIsNotNone(build_atlas.ID_RE.match("CA-C3-100-50000-PI-MPC"))
         self.assertIsNone(build_atlas.ID_RE.match("CA-C3-5-13-PI-MPC"))
 
+    def test_site_reuses_english_payload_for_downloads(self):
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "site_template").mkdir()
+            (root / "site_template" / "index.html").write_text("template", encoding="utf8")
+            texts = {lang: {} for lang in build_atlas.LANGS}
+            calls = []
+            def payload(*args, **kwargs):
+                data = {"lang": args[4], "maxn": 123}
+                calls.append(data)
+                return data
+            with patch.multiple(build_atlas, ROOT=str(root), SITE=str(root / "site")), \
+                    patch.object(build_atlas, "load_newton_cotes", return_value="null"), \
+                    patch.object(build_atlas, "precompute_derived"), \
+                    patch.object(build_atlas, "pts_files", return_value={}), \
+                    patch.object(build_atlas, "write_pts_files"), \
+                    patch.object(build_atlas, "payload", side_effect=payload), \
+                    patch.object(build_atlas, "page_html", return_value="page"), \
+                    patch.object(build_atlas, "index_page", return_value="index"), \
+                    patch.object(build_atlas, "write_data_downloads") as downloads, \
+                    patch.object(build_atlas, "write_rule_zips"), \
+                    patch.object(build_atlas, "write_404"), \
+                    patch.object(build_atlas, "prune_blobs"):
+                build_atlas.build_site([], texts, {}, {})
+                self.assertEqual([data["lang"] for data in calls], list(build_atlas.LANGS))
+                downloads.assert_called_once()
+                self.assertIs(downloads.call_args.args[1], calls[0])
+                calls.clear()
+                downloads.reset_mock()
+                build_atlas.build_site([], texts, {}, {}, preview=True)
+                self.assertEqual([data["lang"] for data in calls], list(build_atlas.LANGS))
+                downloads.assert_not_called()
+
     def test_domain_pts_and_lazy_payload(self):
         import json
         fams = [{
