@@ -1,0 +1,22 @@
+{
+ "id": "CA-Y3-01-4-PI-INTP",
+ "family": "interpolation",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 1,
+ "points": 4,
+ "quality": "PI",
+ "status": "proposed",
+ "origin": "found",
+ "symmetry": "none",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive basic feasible polynomial moment representation on an interior mesh; exact square unisolvent Lagrange system with independently checked positive weights.",
+ "reproduce": {"script": "code/interpolatory_search.py", "seed": 1517176053, "command": "python code/interpolatory_search.py --domain cylinder --degree 1 --seed 1517176053 --tries 4 --seconds 175.0 --out results"},
+ "interpolation": {"degree": 1, "condition": 2.930484893583609},
+ "nodes": [
+  [0.4798109407075799, -0.7305368669793634, -0.8937197269044006, 0.8662624838522688],
+  [0.18875922897799405, 0.9641926115337414, 0.12571224320048513, 0.055177036556899435],
+  [-0.48826671045137165, 0.3780365423821743, -0.4676679202241145, 1.8592281010077252],
+  [0.13754157435418546, -0.03518062830771868, 0.4673097832827511, 3.5025176857626934]
+ ]
+}
