@@ -1,0 +1,25 @@
+{
+ "id": "CA-H3-01-2-PI-TW",
+ "family": "theoretical_weights",
+ "copied_from": "rules/atlas/asym/equal_weights/shell/CA-H3-01-2-PI-EQW.json",
+ "domain": "shell",
+ "dimension": 3,
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "status": "proposed",
+ "symmetry": "d4h",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "method": "Exact copy of rules/atlas/asym/equal_weights/shell/CA-H3-01-2-PI-EQW.json; nodes and weights unchanged. Orbit search under a finite symmetry group of order 16 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py); all weights equal.",
+ "reproduce": {
+  "script": "code/orbit_domain_search.py",
+  "seed": 1,
+  "command": "python code/orbit_domain_search.py --domain shell --degrees 1 --equal --seed 1 --min-points 2 --out out"
+ },
+ "nodes": [
+  [-0.8163069700128227, 0.0, 0.0, 1.832595714594046],
+  [0.8163069700128227, 0.0, 0.0, 1.832595714594046]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0}
+}
