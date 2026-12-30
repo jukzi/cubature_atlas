@@ -656,6 +656,12 @@ Equal-weight multidimensional quadrature estimates, a candidate reference for fa
 
 > Studies the required number of equal-weight quadrature samples as the polynomial degree increases on various regions.
 
+### G. Petrova: Cubature formulae for spheres, simplices and balls. J. Comput. Appl. Math. 162 (2004), 483–496. <https://doi.org/10.1016/j.cam.2003.08.036>
+
+Uses integrals over concentric balls or spheres instead of point evaluations. Not a direct point-rule import.
+
+> Derives Gaussian formulas exact on polyharmonic functions and gives error bounds for smooth functions.
+
 ### J. Eriksson, P.-Å. Wedin, M. E. Gulliksson, I. Söderkvist: Regularization methods for uniformly rank-deficient nonlinear least-squares problems. J. Optim. Theory Appl. 127 (2005) 1–26. <https://doi.org/10.1007/s10957-005-6389-0>
 
 Rank-deficient nonlinear least squares problems; not used yet.
