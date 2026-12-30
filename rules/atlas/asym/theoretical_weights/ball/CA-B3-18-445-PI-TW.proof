@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-18-445-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/ball/CA-B3-18-445-PI-TW.json",
+ "domain": "ball",
+ "degree": 18,
+ "points": 445,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c177b3691fe34f1b",
+ "stored": {
+  "res_bound": 1.327846287046789e-16,
+  "res_ok": true,
+  "margin_exact": 0.0005540788672880881,
+  "minw_exact": 0.0006994418848424027,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-free",
+  "dist": 7.715371062311269e-14,
+  "r": 3.2146837468999377e-15,
+  "equations": 1330,
+  "unknowns": 1780,
+  "free": 450,
+  "orbits": 445,
+  "contraction": 6.240758282561114e-09,
+  "ratio": 0.5000000044206936,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 13.32,
+ "ok_stored": true,
+ "ok_exist": true
+}
