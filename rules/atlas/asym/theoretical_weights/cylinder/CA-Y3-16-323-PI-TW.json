@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.8260909578040234, 0.10823765016356506, -0.8997311330990272, 0.013446685869620941],
   [0.17053880751032288, 0.7031584736850355, 0.24228179821145066, 0.037309064696648526],
@@ -336,5 +336,6 @@
   [0.07287138014363438, -0.4511423158989555, 0.31298168456147146, 0.0470621459758982]
  ],
  "method": "Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Antipodal warm continuation and orbit deletion in normalized boundary-density moments; density sqrt((1-r^2)(1-z^2)).",
- "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 15 --seed 1825 --source results/CA-Y3-13-168-PI-TW.json --start 290 --seconds 115 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-15-248-PI-TW.json --degree 17 --start 390 --seed 202612302125 --seconds 210 --out results && python code/cylinder_tw_orthogonal.py --source results/CA-Y3-17-350-PI-TW.json --degree 16 --start 350 --seed 202612302126 --seconds 135 --free --out results"}
+ "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 15 --seed 1825 --source results/CA-Y3-13-168-PI-TW.json --start 290 --seconds 115 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-15-248-PI-TW.json --degree 17 --start 390 --seed 202612302125 --seconds 210 --out results && python code/cylinder_tw_orthogonal.py --source results/CA-Y3-17-350-PI-TW.json --degree 16 --start 350 --seed 202612302126 --seconds 135 --free --out results"},
+ "interpolation": {"degree": 10, "condition": 19.41968665170778}
 }
