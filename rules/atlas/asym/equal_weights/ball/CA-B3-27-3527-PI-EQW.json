@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Fixed equal weights, analytic complete invariant orthogonal moments, interior orbit parameters with positive coordinate-gap bounds. Whole-orbit deletion 3719 to 3527; Inverse volume-equal Lambert BCC clipped lattice, start N=3719",
  "reproduce": {"script": "code/ball_equal_gap_search.py", "seed": 435469684, "command": "python code/ball_equal_gap_search.py --degree 27 --family equal_weights --points 3718 4248 5310 3320 2922 2656 --seed 435469684 --seconds 176 --skip-fits 0 --max-removals 4 --out DIR --largest-first"},
