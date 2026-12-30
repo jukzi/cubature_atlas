@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-33-9680-PI-MSYM",
+ "file": "rules/atlas/sym/PI/hypersphere/CA-S3-33-9680-PI-MSYM.json",
+ "domain": "sphere3",
+ "degree": 33,
+ "points": 9680,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "53435159e9a5963e",
+ "stored": {
+  "res_bound": 1.965094753586564e-14,
+  "res_ok": true,
+  "margin_exact": -2.509558911812644e-16,
+  "minw_exact": 8.622870856297404e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "sphere3-signed-permutation-fixed-orbits",
+  "pos": true,
+  "neg": false,
+  "equations": 64,
+  "unknowns": 64,
+  "orbits": 64,
+  "dist": 1.3272567062558558e-12,
+  "quality_proved": "PI"
+ },
+ "seconds": 7.56,
+ "ok_stored": true,
+ "ok_exist": true
+}
