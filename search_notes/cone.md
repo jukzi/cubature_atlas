@@ -1,4 +1,0 @@
-# Search notes: circular cone
-
-- D4 planar orbit search (`round_volume_search.py`): q5/15 (norm 1.68e-13), q7/33 reduced to32 with direct Zernike–Jacobi basis (1.23e-15); q9/58 (1.79e-15). The first monomial-whitened q9 search plateaued at 8.46e-11/70s; direct collapsed-polynomial basis avoids that numerical cancellation. Stock numerical PI and symmetric Krawczyk checks pass for q5/15, q7/32, q9/58. No external node tables used.
-- Cone D2/D4 invariant collapsed Jacobi warm degree continuation (`cone_sym_continue.py`, seeds 2026123013–17): q13 D4 190→178, D2 166→161→159 with generic-to-special orbit demotion and interior-margin polish; min separation 4.48e-4. Further 155–158 fits stalled (best residual 3.63e-3 at157). q14 D2 199→195 (margin 1e-4, separation 9.41e-5), 191–194 failed (best 5.59e-3 at191). Stock family and independent moments pass, interval proof pending.

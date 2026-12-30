@@ -1,0 +1,24 @@
+{
+ "id": "CA-Y3-03-6-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "cylinder",
+ "degree": 3,
+ "dimension": 3,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "g2",
+ "nodes": [
+  [-0.0686998103492156, -0.6602391144052532, -0.8397104185468939, 0.8101310241540145],
+  [-0.8342390678295221, -0.174800488810474, 0.2742567467080226, 1.0031619445682114],
+  [0.25060229209306234, -0.5498541079247469, 0.549108123769442, 1.3282996848675672],
+  [0.06869981034921566, 0.6602391144052533, 0.8397104185468939, 0.8101310241540143],
+  [0.8342390678295221, 0.174800488810474, -0.2742567467080226, 1.0031619445682114],
+  [-0.25060229209306234, 0.5498541079247469, -0.549108123769442, 1.3282996848675672]
+ ],
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
+ "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 462582603, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain cylinder --degree 3 --seed 462582603 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "interpolation": {"degree": 1, "condition": 1.2804729335756568}
+}

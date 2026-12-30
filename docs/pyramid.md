@@ -1,0 +1,54 @@
+# Search notes: square pyramid
+
+Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md). deg/N means degree/nodes. Rule files: `CA-P3-<degree>-<nodes>-...`.
+
+## Targets
+
+- Degrees 7 to 42: rules from `pyramid_elim.py` have the fewest nodes, from 2 below Z (9/53) to about 2 % above it. With only rotations (family `minimal_pointcount_for_degree_n_PI`) they need fewer nodes than with full symmetry (family `minimal_fully_symmetric`).
+- Fully symmetric, 11 to 16, 18 and 23 to 26: still no rule below Diallo and Worku (family `diallo_worku_2026`) except 18/340.
+- Degrees 43 to 60: historically Polyquad WV rules, far above Z; the useful verified high-degree rules are retained in Best PI/Best symmetric. Not tried: elimination at these degrees. The run from 45/6220 to degree 42 took about 42 minutes; reduced rules make good parents for the degrees below.
+
+## What worked
+
+- **Local orbit mergers and demotions** (`code/pyramid_merge_refit.py`): geometry ranking followed by actual orthogonal moment perturbation ranking. Numerical PI improvements from stored rules 46/5143 (C4), 47/5450 (C4v), 51/9020 (C4v) reached at least 5065, 5337, 8725 points respectively; all pass unchanged monomial/family checks. Reject near-coincident points and halve failed batches; more aggressive batches can stall.
+
+- **Degrees 1 to 5.** `python code/pyramid_pi.py --quadratic --out results`: four equal weights on two perpendicular diagonals at z = 1/4 ± sqrt(3/80) (2/4). At degrees 1, 2 and 4 the counts 1, 4 and 10 reach the rank bound dim P_floor(n/2).
+- `python code/pyramid_symmetric.py --out results` solves the independent moments x^(2i) y^(2j) z^k, i >= j. With c = centre-line node, a = axis cross, d = diagonal square the layouts c, cd, ccd, ccad, cccaad give 1, 5, 6, 10, 15 nodes. At degree 5 fix the lower axis cross at z = 0.007 (14 unknowns for 14 equations).
+- **Degrees 6 to 10, C4v** (`code/pyramid_orbits.py`; orbit counts in the order centre, axis, diagonal, general): layouts 3230, 3331, 3451, 3552, 5664 gave 23, 35, 47, 59, 85 nodes (seeds 0, 3, 4, 29, 26).
+- **Orbit elimination** (`code/pyramid_elim.py`). Always use `--moves axis`: orbits then move onto mirror planes and onto the axis. Without the axis move, orbits collapsed onto the axis; the rules had coinciding nodes and a nearly singular Jacobian, and several interval proofs failed. Degree 34: 2062 without, 2010 with it.
+- Fully symmetric rules: start 2 to 4 degrees higher from archived (or transferred) Polyquad WV rules, or from an already reduced rule of a higher degree (20/455 from 23/1005, 30/1408 from 32/1688). Starting from the best rule of the same degree gains less.
+- Fewest nodes: start C4 or C2 from the best fully symmetric rule of the same degree (30/1380 from 30/1408, 27/1027 from 27/1044). At degrees 7 to 10 many short runs from random parents up to 5 degrees higher worked best (9/53 from 13/142, 10/73 from 11/91).
+- **Node deletion from a parent rule, then refinement without symmetry** (script since removed because of its GPL license): 6/23, 8/44 (from 47), 9/58 (from 59), 10/79 (from 85 via 80), 13/168 (from 180).
+- With the vector hinge (separate weight and coordinate violation residuals) also 7/31 and 9/56 (from a new 9/57 parent): better Gauss–Newton curvature than one scalar boundary norm.
+- A 22-node degree-6 PI rule was reported from a symmetric rule by keeping one mirror and dropping one node, but the atlas stores only 6/23 (state of this split): reproduce it first.
+
+## Tried without gain
+
+These are misses of sampled starts, not nonexistence results. Try other ranks, seeds or continuation instead of the same starts.
+
+| Cells | Method | Best residual |
+|---|---|---|
+| 5/14 | `pyramid_pi.py --search 5 14 --starts 150` (seeds 0–149) | 1.305e-4 |
+| 3/5 | `pyramid_pi.py --search 3 5 --starts 20` (seeds 0–19) | 1.74e-2 |
+| 7/31, C4v layouts 3340 and 3430 | `pyramid_orbits.py`, seeds 0–44, 220 evaluations | above 1e-8 |
+| 6/22, 11/109, 12/135, 14/204, 15/236 | node deletion from the older, larger parents | no PI |
+| 6/22, 7/29, 8/42, 9/52, 10/72 | `pyramid_elim.py`, `--moves all`, about 75 short runs per degree with random parents and C4v, C4 or C2 | no PI |
+| Fully symmetric below 11/92, 12/120, 13/142, 14/175, 15/203, 16/254, 23/665, 24/756, 25/843, 26/942 | `pyramid_elim.py --group C4v --moves axis`, a few runs per degree | no PI |
+
+## Prescribed weights in collapsed angles
+
+- Degree 11, facet_weight_search.py found 151 nodes with theoretical weights after trying 136, 141 and 146. Check separation as well as residuals, since angles may represent nearly coincident nodes.
+
+## Axis-weight continuation
+
+- Full D4: `code/pyramid_axis_homotopy.py` gradually fixes one positive central-axis orbit weight toward zero while refitting others. DW q16/254→253 and q23/665→664; follow-up 252/663 axis trials did not converge. q11/92→91 direct deletion is overdetermined; splitting/demotion attempts reached two alternative exact 92-point layouts but no lower count.
+
+- q25 from q27/1044 (seed129, axis null-space ranking) reached alternative C4v 843, tying the incumbent; further elimination and axis homotopy failed (best axis mass fraction0.681). q24 from q26/942 (seed130) reached761; q25/843→q24/766 (seed731), both above756. Moment-ranked merging from q26/942 stalled at894 (trial838 residual8.03e-3).
+
+## Boundary-collocated pyramid starts
+
+Use the square base at z=0 with a positive rule of degree n. Each slanted triangle uses degree 2 floor((n+1)/2), as for triangular prism faces. The affine side coordinates are ((t+1-z)/2,z). Face and volume weights are independent. `code/pyramid_sbp.py` starts from edge-midpoint layouts, compact symmetric face rules or a collapsed Lobatto lattice and removes complete C4v orbits only if positive volume and all face moment fits remain feasible.
+
+Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (reduced from 44 and 33), 5 / 71, 7 / 120 (reduced from 168). The degree-2 nine-point start with only base edge midpoints fails the square degree-2 trace condition; adding its centre repairs it. Degree 9 and 11 initial lattice-only starts failed positivity; compact face reuse and further lattice variants are next.
+
+- Boundary collocation q12 506→260, q13 347→317 using fixed positive independent face/base traces and interior D4 elimination, stock3.33e-16/1.665e-16. Smaller q12 252/256/259 and q13 313/316 failed; q12/264 and q13/318 robust variants retained for proof repair. `pyramid_sbp_warm.py`.

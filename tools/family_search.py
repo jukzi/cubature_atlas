@@ -38,7 +38,7 @@ FOUR_D = ("tesseract", "pentatope")
 NEW_DOMAINS = ("shell", "torus", "cylinder", "cone", "sphere3", "hyperball")
 NEW_VOLUMES = ("shell", "cylinder", "cone", "hyperball")
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
-INTERPOLATORY_DOMAINS = ("torus", "shell", "cylinder", "cone", "sphere3", "hyperball", "pyramid")
+INTERPOLATORY_DOMAINS = ("torus", "shell", "cylinder", "cone", "sphere3", "hyperball", "pyramid", "prism")
 COLLOCATED_4D_MAX_DEGREE = 11
 COLLOCATED_HYPERBALL_MAX_DEGREE = 7
 SYMMETRIC = ("minimal_fully_symmetric",)
@@ -48,7 +48,7 @@ FIXED = ()
 DISABLED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes", "polyquad_wv")
 DOMAINS = {
     **{f: BASIC + FOUR_D for f in BOUNDARY},
-    BOUNDARY[0]: BASIC + FOUR_D + ("pyramid",),
+    BOUNDARY[0]: BASIC + FOUR_D + ("pyramid", "prism"),
     "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D + NEW_DOMAINS,
     **{f: () for f in DISABLED},
     "equal_weights": ALL + NEW_DOMAINS,
@@ -864,7 +864,7 @@ class Search:
                 self.fitted(rows[:,:-1], rows[:,-1],
                             f"Search with {script}; complete orbit layouts and smaller point-count trials.")
         advanced = script in ("round_equal_search.py", "interpolatory_search.py", "collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
-        advanced = advanced or script in ("new_domain_symmetric.py", "ball_sbp_collocated.py", "disk_boundary_collocated_search.py", "hyperball_sbp.py")
+        advanced = advanced or script in ("new_domain_symmetric.py", "ball_sbp_collocated.py", "disk_boundary_collocated_search.py", "hyperball_sbp.py", "prism_sbp_warm.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced or script == "pyramid_sbp.py":
                 r = load_rule(path)
@@ -2024,6 +2024,10 @@ class Search:
                 self.run("disk_boundary_collocated_search.py",self.n,"--budget",max(1,self.args.timeout-5))
         elif self.family in FIXED:
             self.formula()
+        elif self.family == BOUNDARY[0] and self.dom == "prism":
+            self.boundary_cap = self.recursive_boundary_cap()
+            self.run("prism_sbp_warm.py", "--degree", self.n,
+                     "--seconds", max(1, self.args.timeout-5))
         elif self.family == BOUNDARY[0] and self.dom == "pyramid":
             self.boundary_cap = self.recursive_boundary_cap()
             self.run("pyramid_sbp.py", "--degree", self.n, "--seed", self.args.seed,

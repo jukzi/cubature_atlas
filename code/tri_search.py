@@ -61,7 +61,7 @@ IDEA 17 Mirror shell start (mode mirrorshell): S3 symmetric rings of a C3 patter
         starts are hopeless.
 IDEA 18 Patterns near known successes (--near, shell_pattern_near): successful ring
         patterns of neighbouring degrees are similar; sampling near them focuses the
-        search.  See the measurements in SEARCH_PROMPT.md.
+        search.  See the measurements in docs/SEARCH_PROMPT.md.
 IDEA 14 Variable projection (--vp 1, solve_vp): weights eliminated by linear least
         squares.  MEASURED: no gain (16/52 time to solution equal within noise to the
         full 3N-unknown LM).  Kept as an option, default off.

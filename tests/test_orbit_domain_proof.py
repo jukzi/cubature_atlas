@@ -27,6 +27,22 @@ class OrbitDomainProof(unittest.TestCase):
             self.assertTrue(stored["res_ok"], key)
             self.assertTrue(exist["proved"], (key, exist))
 
+    def test_shell_boundary_frozen_coordinate_witness(self):
+        import numpy as np
+
+        # Two octahedral axis orbits on the actual inner/outer boundary.
+        # Their masses 47/105 and 58/105 give <r^2> = 93/140.
+        axes = np.vstack([np.eye(3), -np.eye(3)])
+        X = np.vstack([axes/2, axes])
+        W = od.VOLUME["shell"] * np.repeat([47/105/6, 58/105/6], 6)
+        with patch.object(od, "inclusion", wraps=od.inclusion) as inclusion:
+            stored, exist = od.check("shell", 3, X.tolist(), W.tolist())
+        self.assertTrue(stored["res_ok"])
+        self.assertTrue(exist["proved"], exist)
+        self.assertEqual(exist["quality_proved"], "PI")
+        self.assertEqual(exist["unknowns"], 2)
+        self.assertTrue(all(slot[1] == -1 for slot in inclusion.call_args.args[1]))
+
     def test_broken_rule_is_rejected(self):
         for key in RULES:
             self.assertFalse(self.check(key, 1.001)[1]["proved"], key)

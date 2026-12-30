@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-08-58-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cone/CA-K3-08-58-PI-TW.json",
+ "domain": "cone",
+ "degree": 8,
+ "points": 58,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ddd5423c52f33bec",
+ "stored": {
+  "res_bound": 4.893177806885189e-15,
+  "res_ok": true,
+  "margin_exact": 0.00016831049609944415,
+  "minw_exact": 0.0009495840967187737,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 1.5055355242632495e-10,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 165,
+  "unknowns": 232,
+  "rotation_order": 1,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.5054355227577135e-10,
+  "dw": 7.714545196927477e-12
+ },
+ "seconds": 0.68,
+ "ok_stored": true,
+ "ok_exist": true
+}

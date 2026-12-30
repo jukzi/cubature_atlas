@@ -285,3 +285,7 @@ with the original reproduction chain. Final rigorous acceptance is unchanged.
 `shell_equal_warm.py` starts with independently rotated antipodal shell rules and balances moment errors while thinning; uses the existing whitened basis and saves numerical equal-weight candidates.
 
 `cone_eqw_gap.py` uses orthonormal collapsed Jacobi moments and damped Newton for equal weights; `cylinder_equal_continue.py` extends cyclic equal-weight rules by stratified orbit additions and removal. `torus_d2h_warm.py` and `torus_d2h_plane_reduce.py` start from midpoint angular products, eliminate generic orbits and promote meridian angles onto symmetry planes. `pentatope_equal_c5.py` and `pentatope_equal_asym.py` use affine inward penalties, then remove individual nodes without enforcing symmetry.
+
+### Low-degree round-domain searches
+
+`cone_collocated_low.py`, `cylinder_sbp_low.py` and `shell_boundary_layers.py` construct compact positive boundary-collocated rules with independent facet traces. `cylinder_d2h_gap.py` and `cylinder_d2h_demote.py` fit and reduce axial mirror orbits; `torus_d2h_gap.py` fits D2h orbits using the stable Fourier basis. All save candidates with reproduction hints; rigorous proofs remain with CI.

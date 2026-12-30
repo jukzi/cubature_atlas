@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-15-452-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/torus/CA-Q3-15-452-PI-INTP.json",
+ "domain": "torus",
+ "degree": 15,
+ "points": 452,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "72dbd6bb2e7b8595",
+ "stored": {
+  "res_bound": 5.286103238048243e-16,
+  "res_ok": true,
+  "margin_exact": -6.661338147750939e-16,
+  "minw_exact": 0.0008308654536310873,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 1.5447602778791113e-12,
+  "equations": 452,
+  "unknowns": 452,
+  "group": 1,
+  "order_m": 1
+ },
+ "seconds": 85.52,
+ "ok_stored": true,
+ "ok_exist": true
+}

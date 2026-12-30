@@ -110,6 +110,26 @@ class VolumeDomainsTest(unittest.TestCase):
             self.assertFalse(volume_proof.check(dom, n, Xq, Wq)[1]["proved"])
 
 
+    def test_axial_equal_weights_constant_is_identity(self):
+        # The cone centroid has height 3/4. Two opposite points integrate
+        # degree one and each weight is exactly volume/2 in the proof.
+        X = [[.2, 0., .75], [-.2, 0., .75]]
+        W = [np.pi/6]*2
+        equal = volume_proof.prove_axial("cone", 1, X, W)
+        self.assertTrue(equal["proved"], equal)
+        self.assertEqual(equal["equations"], 1)
+        self.assertEqual(equal["weights_proved"], "P")
+        # A non-equal-weight orbit system retains its constant equation.
+        # Asymmetric degree-one nodes need two different weights; sum all
+        # masses exactly to the volume, and satisfy the first moments.
+        X2 = [[.2, 0., .75], [-.1, 0., .75]]
+        W2 = [np.pi/9, 2*np.pi/9]
+        unequal = volume_proof.prove_axial("cone", 1, X2, W2)
+        self.assertTrue(unequal["proved"], unequal)
+        self.assertEqual(unequal["equations"], 3)
+        moved = [[.2, 0., .751], [-.2, 0., .751]]
+        self.assertFalse(volume_proof.prove_axial("cone", 1, moved, W)["proved"])
+
     def test_axial_proof(self):
         # five-fold rotation: not a group of signed permutations, so only the orbit system in cylindrical functions applies
         for dom in ("cylinder", "cone"):

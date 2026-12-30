@@ -18,7 +18,7 @@ import add_interpolation as interp
 import build_atlas as atlas
 from rule_io import write_rule
 
-DOMAINS = ("torus","shell","cylinder","cone","sphere3","hyperball","pyramid")
+DOMAINS = ("torus","shell","cylinder","cone","sphere3","hyperball","pyramid","prism")
 
 
 def sample(domain,N,rng):
@@ -36,6 +36,10 @@ def sample(domain,N,rng):
         elif domain=="hyperball":
             X *= rng.random(N)[:,None]**.25
         return X
+    if domain=="prism":
+        xy = rng.random((N,2))
+        xy[xy.sum(axis=1)>1] = 1-xy[xy.sum(axis=1)>1]
+        return np.c_[xy, rng.uniform(-1,1,N)]
     if domain=="pyramid":
         z = 1-rng.random(N)**(1/3)
         return np.c_[rng.uniform(-1,1,(N,2))*(1-z[:,None]),z]

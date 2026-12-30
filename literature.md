@@ -818,6 +818,18 @@ Consistent orbit structures give counting estimates for fully symmetric tetrahed
 
 > Derives a basis of invariant polynomials and consistency conditions for the reduced moment equations, then uses integer programming to identify promising orbit structures.
 
+### T. Lundquist, A. R. Winters, J. Nordström: [Encapsulated generalized summation-by-parts formulations for curvilinear and non-conforming meshes](https://arxiv.org/abs/2305.18195). J. Comput. Phys. 498 (2024), 112699. <https://doi.org/10.1016/j.jcp.2023.112699>.
+
+Generalized SBP operators need not use boundary-conforming volume nodes; this construction does not provide a collocated prism or pyramid rule to import.
+
+> Summary: the authors develop energy-stable generalized summation-by-parts discretizations on non-conforming curvilinear meshes using polynomial bases, tensor products and interpolation/projection.
+
+### Z. A. Worku, J. E. Hicken, D. W. Zingg: [Tensor-product split-simplex summation-by-parts operators](https://arxiv.org/abs/2408.10494). J. Comput. Phys. 527 (2025), 113796. <https://doi.org/10.1016/j.jcp.2025.113796>.
+
+Split-simplex quadrature and sparse SBP operators are an alternative construction for triangle and tetrahedron, not compact standalone prism/pyramid collocation formulas.
+
+> Summary: split simplices are mapped to quadrilateral or hexahedral subdomains, enabling sparse tensor-product operators assembled with shared interface nodes.
+
 ### G. P. Ismatullaev: Construction of cubature formulas for regions symmetrical with respect to coordinate axes. Uzbek Mathematical Journal 69(3) (2025), 93–99. <https://doi.org/10.29229/uzmj.2025-3-9>
 
 The fifth- and seventh-degree source equations concern two variables, with a central node and, in some constructions, derivative evaluations. They do not give a three-dimensional spherical-shell point cubature.

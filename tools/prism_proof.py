@@ -78,8 +78,12 @@ def triangle_basis(n, x, y, one, zero):
             c1 = (2 * m + a + 1)
             c2 = (2 * m + a + 2) * (2 * m + a)
             c3 = 2 * (m + a) * m * (2 * m + a + 2)
-            first = (U * c2 + D(one * (a * a), zero, zero)) * R[m] * c1
-            R.append((first - R[m - 1] * c3) / an)
+            # These factors depend only on y, so the x derivative is exactly
+            # zero; evaluate the value and y derivative directly in Arb.
+            u = U.v * c2 + one * (a * a)
+            v = (u * R[m].v * c1 - R[m - 1].v * c3) / an
+            dy = ((U.y * c2 * R[m].v + u * R[m].y) * c1 - R[m - 1].y * c3) / an
+            R.append(D(v, zero, dy))
         Rs.append(R)
     return Q, Rs
 
@@ -98,17 +102,19 @@ def node_rows(n, idx, x, y, z, grad):
     one, zero = flint.arb(1), flint.arb(0)
     Q, Rs = triangle_basis(n, x, y, one, zero)
     L = legendre_z(n, z, one, zero)
+    # All z orders for a triangle index share the same outward Arb factors.
+    # The Jacobi factor depends only on y, hence its x derivative is zero.
+    factors = [[(q.v * r.v, q.x * r.v, q.y * r.v + q.v * r.y)
+                if grad else (q.v * r.v,) for r in Rs[i]]
+               for i, q in enumerate(Q[:n+1])]
     val = []
     gr = []
     for i, j, k in idx:
-        q, r = Q[i], Rs[i][j]
-        qr_v = q.v * r.v
-        val.append(qr_v * L[k][0])
+        f = factors[i][j]
+        l, dl = L[k]
+        val.append(f[0] * l)
         if grad:
-            gx = (q.x * r.v + q.v * r.x) * L[k][0]
-            gy = (q.y * r.v + q.v * r.y) * L[k][0]
-            gz = qr_v * L[k][1]
-            gr.append((gx, gy, gz))
+            gr.append((f[1] * l, f[2] * l, f[0] * dl))
     return val, gr
 
 
@@ -135,9 +141,12 @@ def krawczyk_row_sums(Cmat, blocks):
         if width <= 0 or start + width > M:
             raise ValueError("invalid Jacobian block width")
         P = Cmat * Jblock
-        for i in range(M):
-            for j in range(width):
-                sums[i] += abs((1 if i == start + j else 0) - P[i, j])
+        # Bulk extraction avoids one Python matrix lookup per entry. Only
+        # diagonal entries need subtraction; |0-P| is exactly |P|.
+        for i, row in enumerate(P.tolist()):
+            if start <= i < start + width:
+                row[i - start] = 1 - row[i - start]
+            sums[i] += sum(map(abs, row), flint.arb(0))
         offset += width
         del P
     if offset != M:
