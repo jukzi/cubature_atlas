@@ -11,6 +11,6 @@ The node positions determine their weights through a prescribed density. This ex
 | Prism | Triangle density times $\sqrt{1-z^2}$ |
 | Pyramid | $\sqrt{z((1-z)^2-x^2)((1-z)^2-y^2)}$ |
 | Disk | $\sqrt{x^2+y^2}$ |
-| Sphere, ball, hypersphere and hyperball | $1$ |
+| Sphere, ball, hypersphere, hyperball, shell, torus, cylinder and cone | $1$ |
 
 **Useful for:** Quadrature with geometrically prescribed weights, comparison of node distributions, and understanding the cost of fixing weights rather than choosing them freely.

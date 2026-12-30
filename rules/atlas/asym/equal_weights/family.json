@@ -3,7 +3,7 @@
   "tag": "EQW",
   "role": "own",
   "tableOrder": 60,
-  "filter": {"geometry": 1, "weights": ["positive", "equal"], "geometryByDomain": {"interval": 2}, "weightsByDomain": {"sphere": ["positive", "equal", "theoretical"], "ball": ["positive", "equal", "theoretical"], "sphere3": ["positive", "equal", "theoretical"], "hyperball": ["positive", "equal", "theoretical"]}},
+  "filter": {"geometry": 1, "weights": ["positive", "equal"], "geometryByDomain": {"interval": 2}, "weightsByDomain": {"sphere": ["positive", "equal", "theoretical"], "ball": ["positive", "equal", "theoretical"], "sphere3": ["positive", "equal", "theoretical"], "hyperball": ["positive", "equal", "theoretical"], "shell": ["positive", "equal", "theoretical"], "torus": ["positive", "equal", "theoretical"], "cylinder": ["positive", "equal", "theoretical"], "cone": ["positive", "equal", "theoretical"]}},
   "equal_weights": true,
   "name": {
     "en": "Equal-weight rules (Chebyshev type)",

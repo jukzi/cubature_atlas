@@ -3,7 +3,7 @@
   "tag": "TW",
   "role": "own",
   "tableOrder": 70,
-  "filter": {"geometry": 1, "weights": ["positive", "theoretical"], "geometryByDomain": {"interval": 2}, "weightsByDomain": {"sphere": ["positive", "equal", "theoretical"], "ball": ["positive", "equal", "theoretical"], "sphere3": ["positive", "equal", "theoretical"], "hyperball": ["positive", "equal", "theoretical"]}},
+  "filter": {"geometry": 1, "weights": ["positive", "theoretical"], "geometryByDomain": {"interval": 2}, "weightsByDomain": {"sphere": ["positive", "equal", "theoretical"], "ball": ["positive", "equal", "theoretical"], "sphere3": ["positive", "equal", "theoretical"], "hyperball": ["positive", "equal", "theoretical"], "shell": ["positive", "equal", "theoretical"], "torus": ["positive", "equal", "theoretical"], "cylinder": ["positive", "equal", "theoretical"], "cone": ["positive", "equal", "theoretical"]}},
   "quality": "PI",
   "name": {
     "en": "Theoretical-weight rules",

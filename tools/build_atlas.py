@@ -780,7 +780,7 @@ def theoretical_weight_deviation(dom, X, W):
     prod sqrt(1 - x^2) on interval, square, cube and tesseract, sqrt(prod lambda) on triangle, tetrahedron and pentatope,
     sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid)."""
     if dom in ("sphere", "ball", "shell", "torus", "cylinder", "cone", "sphere3", "hyperball"):
-        # The atlas uses uniform density on both spherical domains.
+        # The atlas uses uniform density on these round domains.
         rho = np.ones(len(X))
     elif dom == "disk":
         # The polar area element contributes a factor r.
