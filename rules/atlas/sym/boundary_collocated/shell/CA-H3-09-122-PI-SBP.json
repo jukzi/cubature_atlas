@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "boundary_collocated",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Two exact 38-node spherical boundary trace supports and nonlinear fit of four interior orbits.",
@@ -135,5 +135,6 @@
   [0.7694357820824846, 0.0, -0.39828926877259996, 0.06806149703406929],
   [0.7694357820824846, 0.0, 0.39828926877259996, 0.06806149703406929],
   [0.7694357820824846, 0.39828926877259996, 0.0, 0.06806149703406929]
- ]
+ ],
+ "interpolation": {"degree": 4, "condition": 3.25938574137152}
 }
