@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-15-168-PI-MSYM",
+ "file": "rules/atlas/sym/PI/torus/CA-Q3-15-168-PI-MSYM.json",
+ "domain": "torus",
+ "degree": 15,
+ "points": 168,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bcd1defdd172f417",
+ "stored": {
+  "res_bound": 6.837747914241912e-17,
+  "res_ok": true,
+  "margin_exact": -2.220446049250313e-16,
+  "minw_exact": 0.24968029040813428,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-central-krawczyk",
+  "dist": 8.153905167249648e-10,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 211,
+  "unknowns": 252,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 8.153905159095741e-10,
+  "dw": 1.6173582299405275e-10
+ },
+ "seconds": 0.57,
+ "ok_stored": true,
+ "ok_exist": true
+}
