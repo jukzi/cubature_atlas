@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: verify-atlas-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   check:
@@ -29,13 +29,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/cache@v5
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-3.12-numpy-scipy-numba
-          restore-keys: |
-            ${{ runner.os }}-pip-3.12-
-      - run: python -m pip install numpy scipy numba
+          cache: pip
+          cache-dependency-path: requirements-search.txt
+      - run: python -m pip install -r requirements-search.txt
       # Check proposals before the pending-proof shortcut. A push may contain
       # multiple commits, so compare with the previous branch tip.
       - name: Check family membership
