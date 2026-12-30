@@ -66,6 +66,15 @@ class SearchPlanTests(unittest.TestCase):
                                  domains=("triangle",), exact_family=True, copies=False)
             self.assertTrue(any(j.degree == 1 and j.cover == 22 for j in exact))
 
+    def test_hyperball_boundary_solver_capability(self):
+        with patch.object(planner, "inventory", return_value=(defaultdict(list), {})), \
+                patch.object(planner.search, "COLLOCATED_HYPERBALL_MAX_DEGREE", 5, create=True), \
+                patch.dict(planner.search.DOMAINS, {"boundary_collocated": ("hyperball",)}):
+            jobs = planner.plan(maximum=9, families=("boundary-collocated",),
+                                domains=("hyperball",), copies=False)
+        self.assertEqual({j.degree:j.action for j in jobs},
+                         {1:"search", 3:"search", 5:"search", 7:"needs solver", 9:"needs solver"})
+
     def test_order_and_solver_status(self):
         with patch.object(planner, "inventory", return_value=(defaultdict(list), {})):
             jobs = planner.plan(maximum=8, priority=4,

@@ -415,8 +415,9 @@ def plan(root=ROOT, maximum=51, priority=20, families=tuple(FAMILIES),
                     est, model = src.count, "verified same-degree source"
                     action = "copy/check"
                 elif dom not in search.DOMAINS.get(fid, ()) or (
-                        family == "boundary-collocated" and dom in search.FOUR_D
-                        and q > search.COLLOCATED_4D_MAX_DEGREE):
+                        family == "boundary-collocated" and (
+                            (dom in search.FOUR_D and q > search.COLLOCATED_4D_MAX_DEGREE)
+                            or (dom == "hyperball" and q > getattr(search, "COLLOCATED_HYPERBALL_MAX_DEGREE", 0)))):
                     action = "needs solver"
                 else:
                     action = "search"
