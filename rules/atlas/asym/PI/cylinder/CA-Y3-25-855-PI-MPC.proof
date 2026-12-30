@@ -1,0 +1,36 @@
+{
+ "id": "CA-Y3-25-855-PI-MPC",
+ "file": "rules/atlas/asym/PI/cylinder/CA-Y3-25-855-PI-MPC.json",
+ "domain": "cylinder",
+ "degree": 25,
+ "points": 855,
+ "quality": "PI",
+ "status": null,
+ "sha": "7e194e475cb437f8",
+ "stored": {
+  "res_bound": 5.962319266614191e-16,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.0004502550478021383,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 2.0250464464929706e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 558,
+  "unknowns": 574,
+  "rotation_order": 6,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.0250464444679236e-14,
+  "dw": 2.1798951514803037e-16
+ },
+ "seconds": 9.31,
+ "ok_stored": true,
+ "ok_exist": true
+}
