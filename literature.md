@@ -642,6 +642,12 @@ Asymmetric triangle rules; not used in the atlas.
 
 > We present several new quadrature formulas in the triangle for exact integration of polynomials. The points were computed numerically with a cardinal function algorithm which imposes that the number of quadrature points $N$ be equal to the dimension of a lower dimensional polynomial space. Quadrature forumulas are presented for up to degree $d=25$, all which have positive weights and contain no points outside the triangle. Seven of these quadrature formulas improve on previously known results.
 
+### B. Bajnok: [Orbits of the hyperoctahedral group as Euclidean designs](https://arxiv.org/abs/2406.04023). J. Algebraic Combinatorics 25 (2007), 375–397.
+
+Corollary 9, parts 2 and 3, gives candidate orbit layouts for a 3D shell and 4D ball. The necessary radial moment equations for the specified uniform domains are incompatible with those layouts. No direct import.
+
+> Classifies the strengths of weighted Euclidean designs supported on generalized hyperoctahedra, using invariant harmonic polynomials, and exhibits several tight designs on concentric spheres.
+
 ## 3. Not used yet
 
 ### Ph. Delsarte, J. M. Goethals, J. J. Seidel: Spherical codes and designs. Geometriae Dedicata 6 (1977), 363–388. <https://doi.org/10.1007/BF03187604>
