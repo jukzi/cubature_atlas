@@ -44,5 +44,6 @@
    0.31415926535897932384626433832795
   ]
  ],
- "interpolation": {"degree": 2, "condition": 2.236067977499791}
+ "interpolation": {"degree": 2, "condition": 2.236067977499791},
+ "embedding": {"degree":2,"status":"no_reduction","points":6,"reason":"stored square interpolation matrix of degree 2 has numerical full column rank"}
 }
