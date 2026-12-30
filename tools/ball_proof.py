@@ -652,6 +652,14 @@ def check(n, Xq, Wq):
 
     early = None
     large = n >= ORTHOGONAL_FIRST_DEGREE or len(Wq) >= ORTHOGONAL_FIRST_POINTS
+    if (large and pairs is None and Wq and all(w > 0 for w in Wq)
+            and not all(w == Wq[0] for w in Wq)
+            and all(sum(t*t for t in p) < 1 for p in Xq)):
+        # No antipodal assumption or fixed-weight constraint: use the
+        # exact full orthogonal Cartesian moment system before monomials.
+        free_result = ball_cartesian_proof.prove(n,Xq,Wq,central=False)
+        if free_result[1].get("proved"):
+            return free_result
     if large and pairs is not None and Wq and all(w > 0 for w in Wq):
         # The exact rational tests, not floating-point symmetry labels,
         # decide eligibility. These are the same strict proof routines

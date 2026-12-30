@@ -145,6 +145,34 @@ class CartesianBallProofTests(unittest.TestCase):
         self.assertTrue(ex["proved"])
         self.assertEqual(ex["unknowns"],1)
 
+    def test_asymmetric_free_weight_route(self):
+        # A mixture of two tetrahedra with different radii and unequal
+        # positive masses. Its normalized second moments are 1/5.
+        X = [[a*s for s in signs] for a in (Fraction(math.sqrt(.12)),Fraction(math.sqrt(.24)))
+             for signs in product((-1,1),repeat=3) if math.prod(signs)==1]
+        W = [Fraction(math.pi/9)]*4 + [Fraction(2*math.pi/9)]*4
+        self.assertIsNone(bp.exact_pairs(X,W))
+        st,ex=bp.prove(2,X,W,central=False)
+        self.assertEqual(vr.verdict(dict(stored=st,exist=ex,quality="PI")),(True,True))
+        self.assertEqual(ex["equations"],10)
+        self.assertEqual(ex["unknowns"],32)
+        self.assertEqual(ex["mode"],"ball-cartesian-free")
+        with patch.object(ball_proof,"ORTHOGONAL_FIRST_POINTS",0), \
+                patch.object(ball_proof,"ball_product_proof",return_value=({},{"proved":False})), \
+                patch.object(ball_proof,"ball_generic_proof",side_effect=AssertionError("unexpected monomial route")):
+            st,ex=ball_proof.check(2,X,W)
+        self.assertTrue(ex["proved"])
+        self.assertEqual(ex["mode"],"ball-cartesian-free")
+        changed=W.copy()
+        changed[0]+=Fraction(1,10**5)
+        st,ex=bp.prove(2,X,changed,central=False)
+        self.assertFalse(st["res_ok"])
+        self.assertFalse(ex["proved"])
+        # These asymmetric nodes have nonzero odd-total-degree moments.
+        st,ex=bp.prove(3,X,W,central=False)
+        self.assertFalse(st["res_ok"])
+        self.assertFalse(ex["proved"])
+
     def test_asymmetric_exact_equal_weight_route(self):
         # A regular tetrahedron of radius sqrt(3/5) is a 2-rule for
         # the ball with four identical weights, but has nonzero xyz

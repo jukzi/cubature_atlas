@@ -13,9 +13,10 @@ Integrating successively in x, y, z gives orthogonality: for equal previous
 indices, the next integration has Gegenbauer weight (1-t^2)^(lambda-1/2).
 In particular all nonconstant rows integrate to zero. The degree parity of
 each row is i+j+k, so exact antipodal pairs cancel the omitted odd rows.
-For independent equal-weight nodes all nonconstant rows are retained,
-and normalized mass 1/N makes the constant moment exact without a
-weight variable.
+For independent free-weight nodes all polynomial rows and weight variables
+are retained. For independent equal-weight nodes all nonconstant rows are
+retained, and normalized mass 1/N makes the constant moment exact without
+a weight variable.
 
 All values and first derivatives at a dyadic centre are exact integers before
 rounding to binary64 intervals. Independent stored-number monomial bounds use
@@ -42,8 +43,8 @@ MAX_SYSTEM = 4e6
 MODE = "ball-cartesian-central"
 
 
-def equal_system_fits(n, nodes, equations):
-    """Budget the fixed-weight proof, including dense and exact-factor workspaces.
+def equal_system_fits(n, nodes, equations, variables_per_node=3):
+    """Budget the fixed- or free-weight proof, including dense and exact-factor workspaces.
 
     Coordinate-only equations have a smaller working set than the central
     weighted solver. Keep a conservative allowance for simultaneous dense
@@ -56,7 +57,7 @@ def equal_system_fits(n, nodes, equations):
         sys.path.insert(0, code_dir)
     from search_memory import available_ram_bytes
     available = available_ram_bytes()
-    entries = equations * 3 * nodes
+    entries = equations * variables_per_node * nodes
     if available is None:
         return entries <= MAX_SYSTEM
     # Includes two centre systems during recentering, QR, inverse and
@@ -285,8 +286,9 @@ def sum_upper(x, axis):
     return vr.up(x.sum(axis=axis)*(1+vr.gamma(k+2))+k*vr.TINY)
 
 
-def prove(n, Xq, Wq):
+def prove(n, Xq, Wq, *, central=True):
     """Stored-number check and exact-solution enclosure. No stored data is changed."""
+    mode = MODE if central else "ball-cartesian-free"
     minw = min(Wq)
     r2 = max(sum(t*t for t in p) for p in Xq)
     margin = 1-math.sqrt(float(r2))
@@ -294,9 +296,9 @@ def prove(n, Xq, Wq):
                   minw_exact=float(minw), quality_exact=("P" if minw>0 else "N")+("I" if r2<=1 else "O"))
 
     def bad(reason):
-        return stored, dict(proved=False, mode=MODE, reason=reason)
+        return stored, dict(proved=False, mode=mode, reason=reason)
 
-    orbits = exact_pairs(Xq, Wq)
+    orbits = exact_pairs(Xq, Wq) if central else [(list(p),w,1) for p,w in zip(Xq,Wq)]
     if orbits is None:
         return bad("not exact one-to-one antipodal pairs")
     if minw<=0 or r2>=1:
@@ -309,16 +311,17 @@ def prove(n, Xq, Wq):
     devw = max(abs(Fraction(w)-Fraction(int(W[r]),1 << EW)) for r,(_,w,_) in enumerate(orbits))
     if any(abs(t) > (1 << EX) for t in X.flat):
         return bad("dyadic centre outside coordinate bounds")
-    stored["res_bound"] = stored_residual(n, X, W, sizes, devx, devw)
+    stored["res_bound"] = stored_residual(n, X, W, sizes, devx, devw, central=central)
     stored["res_ok"] = bool(stored["res_bound"] <= vr.RES_TOL)
     if not stored["res_ok"]:
         return bad("stored monomial residual too large")
-    rr = rows(n)
+    rr = rows(n) if central else [(i,j,k) for i in range(n+1) for j in range(n+1-i)
+                                 for k in range(n+1-i-j)]
     M = len(rr)
     R = len(orbits)
-    variables = [(r,a) for r in range(R) for a in (range(4) if sizes[r]==2 else (3,))]
+    variables = [(r,a) for r in range(R) for a in (range(4) if not central or sizes[r]==2 else (3,))]
     U = len(variables)
-    if M>U or M*U>MAX_SYSTEM:
+    if M>U or (M*U>MAX_SYSTEM if central else not equal_system_fits(n,R,M,variables_per_node=4)):
         return bad("unsupported system size %d x %d" % (M,U))
     col = {(r,a): j for j,(r,a) in enumerate(variables)}
     Wsz = [int(w)*int(s) for w,s in zip(W,sizes)]
@@ -342,7 +345,7 @@ def prove(n, Xq, Wq):
         for r in range(R):
             a = col[(r,3)]
             Jlo[j,a],Jhi[j,a] = vr.ratio_lo_hi(int(p[r])*int(sizes[r]),den)
-            if l and sizes[r]==2:
+            if l and (not central or sizes[r]==2):
                 gd = 1 << (EX*(l-1)+e+EW)
                 for t in range(3):
                     a = col[(r,t)]
@@ -415,7 +418,7 @@ def prove(n, Xq, Wq):
             # weight deviation separate, both include rounding of stored decimals.
             dist = max(vr.up(3*vr.up(float(dx.max())+vr.frac_hi(devx))),
                        vr.up(float(dw.max())+vr.frac_hi(devw)))
-            exist = dict(proved=True, mode=MODE, dist=float(dist), r=rho,
+            exist = dict(proved=True, mode=mode, dist=float(dist), r=rho,
                          equations=M, unknowns=U, free=U-M, orbits=R,
                          contraction=float(contraction.max()), ratio=float(vr.up((need/rho).max())),
                          pos=True, neg=False, inside=True, outside=False,
