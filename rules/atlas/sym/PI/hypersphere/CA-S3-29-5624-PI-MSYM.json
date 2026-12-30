@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Sparse positive invariant-moment fit on complete symmetry orbits, smallest valid candidate across varied orbit starts.",
  "reproduce": {"script": "code/new_domain_symmetric.py", "seed": 510795041, "command": "python code/new_domain_symmetric.py --domain sphere3 --degree 29 --seed 510795041 --tries 4 --seconds 175.0 --max-points 9248 --out results"},
