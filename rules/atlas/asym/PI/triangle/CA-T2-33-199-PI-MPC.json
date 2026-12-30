@@ -214,5 +214,6 @@
   [0.3333333333333333, 0.3333333333333333, 0.002921229659354452]
  ],
  "reproduce": {"script": "code/shell_c3_bary.py", "seed": null, "command": "python code/shell_c3_bary.py --deg 33 --seq 17,15,13,11,8,6,3,1 --target 199 --turn 2 --steps 600 --win 15 --gain 0.05 --dq 0.001 --pull-inside"},
- "interpolation": {"degree": 18, "condition": 44.17206437291111}
+ "interpolation": {"degree": 18, "condition": 44.17206437291111},
+ "embedding": {"status":"no_reduction","degree":31,"points":199}
 }
