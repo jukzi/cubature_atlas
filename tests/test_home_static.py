@@ -51,10 +51,13 @@ class HomeStaticTests(unittest.TestCase):
         for lang in atlas.LANGS:
             with self.subTest(lang=lang):
                 page = atlas.page_html(self.template, self.data, lang, self.texts)
-                home = re.search(r'<section id="atlas-home"[^>]*>.*?</section>', page, re.S).group()
+                home = re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', page, re.S).group()
                 self.assertNotIn('hidden', home.split('>', 1)[0])
                 self.assertIn(self.texts[lang]["homeIntro"], home)
                 self.assertIn(self.texts[lang]["homeNoScript"], home)
+                self.assertIn(self.texts[lang]["qualityGuideTitle"], home)
+                self.assertIn(self.texts[lang]["qualitySymmetricDetail"], home)
+                self.assertEqual(page.count('id="quality-guide"'), 1)
                 self.assertIn('href="rules/index.html"', home)
                 self.assertIn('class="home-domain-name" href="./?tab=rule&amp;dom=tetra&amp;geometry=2&amp;weights=1', home)
                 self.assertEqual(len(re.findall(r'<th scope="row">\d+</th>', home)), 19)
