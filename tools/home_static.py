@@ -290,7 +290,10 @@ def render_matrix(data, t):
                          (domain, ' class="home-group-end"' if last else "", esc(domain_href(domain)),
                           esc(label+" · "+t.get("domGoStats", "Overview")), esc(label)))
             columns.append((domain, label, last))
-    chunks = ["<thead>", *top, "</tr>", *names, "</tr></thead><tbody>"]
+    # The shared fixed-layout columns cover the degree and every domain.
+    # The browser preserves this group when a filter replaces the rows.
+    chunks = ['<colgroup><col span="%d"></colgroup>' % (len(columns)+1),
+              "<thead>", *top, "</tr>", *names, "</tr></thead><tbody>"]
     for degree in range(1, MAX_DEGREE+1):
         chunks.append('<tr><th scope="row">%d</th>' % degree)
         for domain, label, last in columns:

@@ -25,6 +25,7 @@ class DomainOrderTests(unittest.TestCase):
             self.assertTrue(all(INTRINSIC_DIMENSION[domain] == dimension.lower()
                                 for domain in domains))
         matrix = render_matrix({"families": []}, {"degree": "Degree"})
+        self.assertIn('<colgroup><col span="%d"></colgroup>' % (len(DOMAINS)+1), matrix)
         self.assertEqual(re.findall(r'<th scope="col" data-dom="([^"]+)"', matrix),
                          list(DOMAINS))
 
