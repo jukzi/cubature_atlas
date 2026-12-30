@@ -7,7 +7,7 @@
  "points": 172,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g2",
  "method": "Node deletion and projected Newton refit. Whitened B4 moments with radial projection and equal weights.",
  "reproduce": {"script": "code/hyperball_equal_reduce.py", "seed": 91, "command": "python code/hyperball_equal_search.py 9 174 --seed 91 --trials 1 --out results --paired && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-09-174-PI-EQW.json 40 --out results"},
@@ -184,5 +184,6 @@
   [-0.06279990912498115, -0.07962307591689548, -0.20616404727369647, -0.6481275652764621, 0.028690710468283018],
   [-0.08544796333530737, 0.18056126021882235, 0.37241007213292004, -0.8471678889852373, 0.028690710468283018],
   [0.2597634962811857, -0.58951755691246, 0.20304513475487668, -0.03497430466047179, 0.028690710468283018]
- ]
+ ],
+ "interpolation": {"degree": 5, "condition": 57.16388673215573}
 }
