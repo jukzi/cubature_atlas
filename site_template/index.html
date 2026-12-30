@@ -1041,6 +1041,28 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
           <p data-i="qualitySymmetricDetail"></p>
         </article>
         <article class="qg-card">
+          <h4 data-i="qualityEmbedded"></h4>
+          <figure>
+            <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityEmbeddedDetail" data-rule="CA-C1-05-5-PI-NC">
+              <text class="qg-plot-label" x="120" y="24" text-anchor="middle" data-i="embeddedHigherFigure"></text>
+              <line class="qg-interval" x1="24" y1="58" x2="216" y2="58"/>
+              <path class="qg-interpolation-guide" d="M24 70V119 M120 70V119 M216 70V119"/>
+              <circle class="qg-node qg-pos" cx="24" cy="58" r="3.586"/><circle class="qg-centre qg-pos" cx="24" cy="58" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="72" cy="58" r="7.668"/><circle class="qg-centre qg-pos" cx="72" cy="58" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="58" r="4.696"/><circle class="qg-centre qg-pos" cx="120" cy="58" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="168" cy="58" r="7.668"/><circle class="qg-centre qg-pos" cx="168" cy="58" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="216" cy="58" r="3.586"/><circle class="qg-centre qg-pos" cx="216" cy="58" r="1.3"/>
+              <line class="qg-interval" x1="24" y1="130" x2="216" y2="130"/>
+              <circle class="qg-node qg-pos" cx="24" cy="130" r="5.25"/><circle class="qg-centre qg-pos" cx="24" cy="130" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="120" cy="130" r="10.5"/><circle class="qg-centre qg-pos" cx="120" cy="130" r="1.3"/>
+              <circle class="qg-node qg-pos" cx="216" cy="130" r="5.25"/><circle class="qg-centre qg-pos" cx="216" cy="130" r="1.3"/>
+              <text class="qg-plot-label" x="120" y="160" text-anchor="middle" data-i="embeddedLowerFigure"></text>
+            </svg>
+            <figcaption><a href="https://github.com/jukzi/cubature_atlas/blob/938d9fc92417662fcb1b145a87853d68a9a4ec30/rules/literature/1d/interval/sym/newton_cotes_1722/CA-C1-05-5-PI-NC.json" target="_blank" rel="noopener">CA-C1-05-5-PI-NC</a><a href="https://github.com/jukzi/cubature_atlas/blob/938d9fc92417662fcb1b145a87853d68a9a4ec30/rules/literature/1d/interval/sym/newton_cotes_1722/CA-C1-03-3-PI-NC.json" target="_blank" rel="noopener">CA-C1-03-3-PI-NC</a><span>n = 3/5 · N = 3/5</span></figcaption>
+          </figure>
+          <p data-i="qualityEmbeddedDetail"></p>
+        </article>
+        <article class="qg-card">
           <h4 data-i="qualityInterpolation"></h4>
           <figure>
             <svg class="qg-figure" width="240" height="173" viewBox="0 0 240 173" role="img" data-i-label="qualityInterpolationDetail" data-rule="CA-C1-07-4-PI-GL">
@@ -1462,30 +1484,44 @@ var MAXN=ATLAS.maxn,STORED=ATLAS.stored,GL=ATLAS.gl,PIRAW={},PORAW={},DATA={},CE
 /* Family guarantees are provided by family.json; published rules use the
    actual per-rule capabilities emitted by the build. Equal and theoretical
    weights are independent subsets of positive weights, not subsets of each other. */
-var QUALITY_LABELS={geometry:['qualityOuter','qualityInner','qualitySymmetric','qualityInterpolation','qualityBoundary'],
+var QUALITY_LABELS={geometry:['qualityOuter','qualityInner','qualitySymmetric','qualityEmbedded','qualityInterpolation','qualityBoundary'],
                     weights:['qualityNegative','qualityPositive','qualityEqual','qualityTheoretical']};
 var QUALITY_WEIGHTS=[null,'positive','equal','theoretical'];
 var QUALITY_DEFAULT={geometry:2,weights:1};
 var quality=Object.assign({},QUALITY_DEFAULT),ALL_FAMILY_RULES=new Map(),FORMULA_FILTERS=Object.assign({},ATLAS.formulaFilters||{});
-function filterLevel(v,fallback,max=3){return /^[0-4]$/.test(v||'')&&Number(v)<=max?Number(v):fallback;}
+function filterLevel(v,fallback,max=3){return /^[0-5]$/.test(v||'')&&Number(v)<=max?Number(v):fallback;}
 // Some geometry restrictions are not defined on every domain. Metadata
 // declares the upper level; a round domain uses the nearest meaningful level
 // without forgetting the user's preference when switching back to a polygon.
 function qualityGeometryLimit(dom){
-  var lim=ATLAS.geometryLimits&&ATLAS.geometryLimits[dom]!=null?ATLAS.geometryLimits[dom]:4;
-  return ATLAS.families.reduce((v,f)=>Math.min(v,f.filter?.geometryLimitByDomain?.[dom]??4),lim);
+  var lim=ATLAS.geometryLimits&&ATLAS.geometryLimits[dom]!=null?ATLAS.geometryLimits[dom]:5;
+  return ATLAS.families.reduce((v,f)=>Math.min(v,f.filter?.geometryLimitByDomain?.[dom]??5),lim);
+}
+function pairDegree(n){return quality.geometry===3&&n>=3?fmt(n-2)+'/'+fmt(n):fmt(n);}
+// Keep n as the actual higher-rule node count everywhere. A partially
+// embedded pair also evaluates the function at the lower-only nodes.
+function ruleCost(r){
+  if(!r)return null;
+  return quality.geometry===3?r.embedding?.evaluations??(r.n+(r.embedding?.extra??0)):r.n;
+}
+function ruleRank(a,b){
+  return ruleCost(a)-ruleCost(b)||(quality.geometry===3?(a.embedding?.points??Infinity)-(b.embedding?.points??Infinity):0);
 }
 function qualityForDomain(selection,dom){return {geometry:Math.min(selection.geometry,qualityGeometryLimit(dom)),weights:selection.weights};}
 function qualityMatches(spec,selection){
   if(!spec)return selection.geometry===0&&selection.weights===0;
+  if(selection.geometry===3)return spec.geometry>=1&&spec.embedded===true&&(!selection.weights||(spec.embeddedWeights||[]).includes(QUALITY_WEIGHTS[selection.weights]));
   return spec.geometry>=selection.geometry&&(!selection.weights||(spec.weights||[]).includes(QUALITY_WEIGHTS[selection.weights]));
 }
 function familyFilterSpec(f,dom){
   var spec=f.filter||{geometry:f.quality?.endsWith('I')?1:0,weights:f.quality?.startsWith('P')?['positive']:[]};
   return Object.assign({},spec,{geometry:spec.geometryByDomain?.[dom]??spec.geometry,weights:spec.weightsByDomain?.[dom]??spec.weights});
 }
-function ruleFilterSpec(r){return r.filter||{geometry:r.q?.endsWith('I')?(r.bc?4:r.sym?.[0]==='full'?2:1):0,weights:r.q?.startsWith('P')?['positive']:[]};}
+function ruleFilterSpec(r){return r.filter||{geometry:r.q?.endsWith('I')?(r.bc?5:r.sym?.[0]==='full'?2:1):0,weights:r.q?.startsWith('P')?['positive']:[]};}
 function formulaFilterMatch(k,dom){
+  // An on-demand formula has no validated lower-rule metadata. Stored
+  // instances can still be selected through their exact family entries.
+  if(quality.geometry===3&&['gauss','lob','cc','nc'].includes(k))return false;
   var spec=FORMULA_FILTERS[k];
   if(!spec)return true;
   if(dom!=='interval'&&spec.productGeometry)spec={geometry:spec.productGeometry[dom]??spec.productGeometry.default,weights:spec.weights};
@@ -1493,7 +1529,8 @@ function formulaFilterMatch(k,dom){
 }
 function familyAllRulesMatch(f,dom,rules,selection){
   selection=qualityForDomain(selection,dom);
-  if(!rules.length)return false;
+  if(!rules.length||f.embeddedOnly&&selection.geometry!==3)return false;
+  if(selection.geometry===3)return rules.some(r=>qualityMatches(ruleFilterSpec(r),selection));
   // Named families are guarantees, not lucky examples. Literature without
   // an explicit guarantee is eligible only when every stored rule matches.
   return (f.role==='literature'&&!f.filter||qualityMatches(familyFilterSpec(f,dom),selection))&&
@@ -1501,14 +1538,18 @@ function familyAllRulesMatch(f,dom,rules,selection){
 }
 function namedFamilyMatch(f,dom){return familyAllRulesMatch(f,dom,(ALL_FAMILY_RULES.get(f)||{})[dom]||[],quality);}
 function filterFamilyRules(f,dom,rules,selection){
-  // The aggregate Literature selector is the only rule-wise exception.
-  if(f.role==='literature'){var effective=qualityForDomain(selection,dom);return rules.filter(r=>qualityMatches(ruleFilterSpec(r),effective));}
+  // The aggregate Literature selector and independently measured embeddings
+  // are rule-wise exceptions. Embedded-only stored formulas are hidden otherwise.
+  if(f.embeddedOnly&&selection.geometry!==3)return [];
+  if(f.role==='literature'||selection.geometry===3){var effective=qualityForDomain(selection,dom);return rules.filter(r=>qualityMatches(ruleFilterSpec(r),effective));}
   return familyAllRulesMatch(f,dom,rules,selection)?rules:[];
 }
 function readQuality(q){
-  var result={geometry:filterLevel(q.get('geometry'),2,4),weights:filterLevel(q.get('weights'),1)};
-  // Previous links used index 3 for boundary collocation.
-  if(q.get('qualityVersion')!=='2'&&result.geometry===3)result.geometry=4;
+  var result={geometry:filterLevel(q.get('geometry'),2,5),weights:filterLevel(q.get('weights'),1)};
+  // Preserve old interpolation and boundary links after inserting Embedded.
+  var version=q.get('qualityVersion');
+  if(version==='2'&&result.geometry>=3&&result.geometry<5)result.geometry++;
+  else if(version!=='3'&&(result.geometry===3||result.geometry===4))result.geometry=5;
   // A legacy direct link to a specific rule or source still opens that rule.
   // Explicit filter settings always take precedence.
   if(!q.has('geometry')&&!q.has('weights')){
@@ -1528,7 +1569,7 @@ function readQuality(q){
   }
   return result;
 }
-ATLAS.families.forEach(function(f){ALL_FAMILY_RULES.set(f,f.rules||{});if(f.formula)FORMULA_FILTERS[f.formula]=familyFilterSpec(f);});
+ATLAS.families.forEach(function(f){ALL_FAMILY_RULES.set(f,f.rules||{});if(f.formula&&!f.embeddedOnly)FORMULA_FILTERS[f.formula]=familyFilterSpec(f);});
 quality=readQuality(new URLSearchParams(location.search));
 function applyQualityData(){
   ATLAS.families.forEach(function(f){var raw=ALL_FAMILY_RULES.get(f);f.rules={};Object.keys(raw).forEach(function(dom){var rules=filterFamilyRules(f,dom,raw[dom],quality);if(rules.length)f.rules[dom]=rules;});});
@@ -1553,16 +1594,16 @@ function famOf(k){for(var i=0;i<FAMX.length;i++)if(FAMX[i].k===k)return FAMX[i];
 function familyShort(f){return f?.short?.[LANG]||f?.short?.en||f?.name?.[LANG]||f?.name?.en||f?.id||'';}
 function famShort(k){var x=famOf(k);return x?familyShort(x.f):k;}
 function famHas(k,dom){var x=famOf(k);return !!(x&&x.f.rules[dom]&&x.f.rules[dom].length&&(x.f.role!=='literature'||namedFamilyMatch(x.f,dom)));}
-function famRule(k,dom,n){var x=famOf(k),b=null;if(!x)return null;(x.f.rules[dom]||[]).forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n))b=r;});return b?{n:b.n,pts:b.pts,deg:b.deg,id:b.id,q:b.q,url:b.url,sym:b.sym}:null;}
+function famRule(k,dom,n){var x=famOf(k),b=null;if(!x)return null;(x.f.rules[dom]||[]).forEach(function(r){if((r.deg===n||quality.geometry!==3&&r.deg>=n)&&(!b||ruleRank(r,b)<0))b=r;});return b?{n:b.n,pts:b.pts,deg:b.deg,id:b.id,q:b.q,url:b.url,sym:b.sym,embedding:b.embedding}:null;}
 /* The viewer shows only rules that exist with exactly the selected degree (no rule of a higher degree in its place).
    exactView(source,dom,n): the rule with the fewest nodes of that source and exactly degree n, or null. */
 var VIEWC={};
-function exactBest(list,n){var b=null;(list||[]).forEach(function(r){if(r.deg===n&&(!b||r.n<b.n))b=r;});return b;}
+function exactBest(list,n){var b=null;(list||[]).forEach(function(r){if(r.deg===n&&(!b||ruleRank(r,b)<0))b=r;});return b;}
 function exactView(k,dom,n){var key=k+'|'+dom+'|'+n,r=null,b;if(key in VIEWC)return VIEWC[key];
-  if(k==='found'){var p=DATA[dom]&&DATA[dom][n];if(p&&p.rdeg===n)r=p;else{b=exactBest(PIRAW[dom],n);if(b)r={n:b.n,src:b.origin==='gauss_legendre'?'found':b.origin,pts:b.pts,id:b.id,url:b.url,iv:b.iv,method:b.method,sym:b.sym,rdeg:b.deg};}}
-  else if(k==='out'){var o=OUTR[dom]&&OUTR[dom][n];if(o&&o.rdeg===n)r=o;else{b=exactBest(PORAW[dom],n);if(b)r={n:b.n,pts:b.pts,deg:n,rdeg:b.deg,id:b.id,url:b.url,po:true,sym:b.sym};}}
+  if(k==='found'){var p=DATA[dom]&&DATA[dom][n];if(p&&p.rdeg===n)r=p;else{b=exactBest(PIRAW[dom],n);if(b)r={n:b.n,src:b.origin==='gauss_legendre'?'found':b.origin,pts:b.pts,id:b.id,url:b.url,iv:b.iv,method:b.method,sym:b.sym,rdeg:b.deg,embedding:b.embedding};}}
+  else if(k==='out'){var o=OUTR[dom]&&OUTR[dom][n];if(o&&o.rdeg===n)r=o;else{b=exactBest(PORAW[dom],n);if(b)r={n:b.n,pts:b.pts,deg:n,rdeg:b.deg,id:b.id,url:b.url,po:true,sym:b.sym,embedding:b.embedding};}}
   else if(k==='lit'){var c=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0];r=c&&c.ownRules?c.ownRules[n-1]||null:null;}
-  else if(isF(k)){var x=famOf(k);b=x?exactBest(x.f.rules[dom],n):null;if(b)r={n:b.n,pts:b.pts,deg:b.deg,id:b.id,q:b.q,url:b.url,sym:b.sym};}
+  else if(isF(k)){var x=famOf(k);b=x?exactBest(x.f.rules[dom],n):null;if(b)r={n:b.n,pts:b.pts,deg:b.deg,id:b.id,q:b.q,url:b.url,sym:b.sym,embedding:b.embedding};}
   VIEWC[key]=r;return r;}
 /* literature count of exactly degree n (Table 1 may carry a count over from a higher degree) */
 function litOwnCount(dom,n){var c=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0];return c&&c.own?c.own[n-1]:null;}
@@ -1575,15 +1616,15 @@ function initRuleData(){
   KNOWN_DOMAINS.forEach(function(d){DATA[d]={};CERT[d]={};LIT[d]=[];});
   ATLAS.families.slice().sort(function(a,b){return ORDER[a.role]-ORDER[b.role];}).forEach(function(f){var R=f.rules||{};
     if(f.role==='pi'){Object.keys(R).forEach(function(d){PIRAW[d]=R[d];for(var n=1;n<=MAXN;n++){var b=null;
-      R[d].forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n||(r.n===b.n&&r.deg===n&&b.deg!==n)))b=r;});
-      if(b){DATA[d][n]={n:b.n,src:b.origin==='gauss_legendre'?'found':b.origin,pts:b.pts,id:b.id,url:b.url,iv:b.iv,method:b.method,sym:b.sym,rdeg:b.deg};if(b.cert&&b.deg===n)CERT[d][n]=b.cert;}}});}
+      R[d].forEach(function(r){if((r.deg===n||quality.geometry!==3&&r.deg>=n)&&(!b||ruleRank(r,b)<0||(ruleRank(r,b)===0&&r.deg===n&&b.deg!==n)))b=r;});
+      if(b){DATA[d][n]={n:b.n,src:b.origin==='gauss_legendre'?'found':b.origin,pts:b.pts,id:b.id,url:b.url,iv:b.iv,method:b.method,sym:b.sym,rdeg:b.deg,embedding:b.embedding};if(b.cert&&b.deg===n)CERT[d][n]=b.cert;}}});}
     else if(f.role==='po'){Object.keys(R).forEach(function(d){PORAW[d]=R[d];OUTR[d]={};for(var n=1;n<=MAXN;n++){var b=null;
-        R[d].forEach(function(r){if(r.deg>=n&&(!b||r.n<b.n))b=r;});var pi=DATA[d]&&DATA[d][n];if(b&&(!pi||b.n<pi.n)){OUTR[d][n]={n:b.n,pts:b.pts,deg:n,rdeg:b.deg,id:b.id,url:b.url,po:true,sym:b.sym};if(b.cert&&b.deg===n){OUTC[d]=OUTC[d]||{};OUTC[d][n]=b.cert;}}}});
-      Object.keys(R).forEach(function(d){OUT[d]=[];for(var n=1;n<=MAXN;n++){var o=OUTR[d]&&OUTR[d][n];OUT[d].push(o?o.n:null);}});}
+        R[d].forEach(function(r){if((r.deg===n||quality.geometry!==3&&r.deg>=n)&&(!b||ruleRank(r,b)<0))b=r;});var pi=DATA[d]&&DATA[d][n];if(b&&(!pi||ruleRank(b,pi)<0)){OUTR[d][n]={n:b.n,pts:b.pts,deg:n,rdeg:b.deg,id:b.id,url:b.url,po:true,sym:b.sym,embedding:b.embedding};if(b.cert&&b.deg===n){OUTC[d]=OUTC[d]||{};OUTC[d][n]=b.cert;}}}});
+      Object.keys(R).forEach(function(d){OUT[d]=[];for(var n=1;n<=MAXN;n++){var o=OUTR[d]&&OUTR[d][n];OUT[d].push(ruleCost(o));}});}
     else if(f.role==='literature'){ATLAS_SRCN[f.tag]=f.short.en;ATLAS_SRCREF[f.tag]=f.references||[];
-      Object.keys(R).forEach(function(d){R[d].forEach(function(r){LIT[d].push({deg:r.deg,n:r.n,src:f.tag,reference:r.reference,pts:r.pts,id:r.id,url:r.url,sym:r.sym,q:r.q,bc:r.bc,rec:r.rec,filter:r.filter});});});if(Object.keys(ALL_FAMILY_RULES.get(f)).every(d=>d==='interval'))FAMX.push({k:'f:'+f.id,f:f});}
-    else if(f.id==='newton_cotes')R.interval?.forEach(function(r){r.kind='nc';});
-    else if(!f.formula)FAMX.push({k:'f:'+f.id,f:f});});
+      Object.keys(R).forEach(function(d){R[d].forEach(function(r){LIT[d].push({deg:r.deg,n:r.n,src:f.tag,reference:r.reference,pts:r.pts,id:r.id,url:r.url,sym:r.sym,q:r.q,bc:r.bc,rec:r.rec,filter:r.filter,embedding:r.embedding});});});if(Object.keys(ALL_FAMILY_RULES.get(f)).every(d=>d==='interval'))FAMX.push({k:'f:'+f.id,f:f});}
+    else if(f.id==='newton_cotes'&&quality.geometry!==3)R.interval?.forEach(function(r){r.kind='nc';});
+    else if(!f.formula||quality.geometry===3)FAMX.push({k:'f:'+f.id,f:f});});
 }
 initRuleData();
 var META_ST=(ATLAS.metaUrl&&!ATLAS.families.length)?'idle':'ready',META_STALE=false,META_PROMISE=null,PTS_CACHE={};
@@ -1779,10 +1820,14 @@ var DOM={
 function selectLiterature(n,columns,rules,sourceRefs,refs){
   var candidates=[];
   columns.forEach(function(c){var v=c.arr[n-1];if(v!=null)candidates.push({n:v,refs:c.refs||[],sym:(c.groups&&c.groups[n])||c.group||null,rule:null});});
-  rules.forEach(function(r){if(r.deg>=n)candidates.push({n:r.n,refs:r.reference!=null?[r.reference]:(sourceRefs[r.src]||[]),sym:r.sym||null,rule:r});});
+  rules.forEach(function(r){if(r.deg===n||(typeof quality==='undefined'||quality.geometry!==3)&&r.deg>=n)candidates.push({n:typeof ruleCost==='function'?ruleCost(r):r.n,refs:r.reference!=null?[r.reference]:(sourceRefs[r.src]||[]),sym:r.sym||null,rule:r});});
   if(!candidates.length)return {n:null,refs:[],sym:null,symRefs:[],rule:null};
   var v=Math.min.apply(null,candidates.map(function(c){return c.n;}));
   var tied=candidates.filter(function(c){return c.n===v;});
+  if(typeof quality!=='undefined'&&quality.geometry===3){
+    var low=Math.min(...tied.map(c=>c.rule?.embedding?.points??Infinity));
+    tied=tied.filter(c=>(c.rule?.embedding?.points??Infinity)===low);
+  }
   var yr=function(x){var e=refs.find(function(q){return q.n===x;});return e?parseInt(e.y,10)||9999:9999;};
   var rf=Array.from(new Set(tied.flatMap(function(c){return c.refs;})));
   var ym=Math.min.apply(null,rf.map(yr));
@@ -1792,7 +1837,7 @@ function selectLiterature(n,columns,rules,sourceRefs,refs){
   var stored=tied.filter(function(c){return c.rule;});
   var chosen;
   if(stored.length){
-    stored.sort(function(a,b){return year(a)-year(b)||order(b)-order(a)||a.rule.deg-b.rule.deg||a.rule.id.localeCompare(b.rule.id);});
+    stored.sort(function(a,b){return (typeof quality!=='undefined'&&quality.geometry===3?(a.rule.embedding?.points??Infinity)-(b.rule.embedding?.points??Infinity):0)||year(a)-year(b)||order(b)-order(a)||a.rule.deg-b.rule.deg||a.rule.id.localeCompare(b.rule.id);});
     chosen=stored[0];
   }else{
     tied.sort(function(a,b){return order(b)-order(a)||year(a)-year(b);});
@@ -1900,7 +1945,7 @@ function fmt(x){return x.toLocaleString({de:'de-DE',ru:'ru-RU',zh:'zh-CN'}[LANG]
 function dec(x,k){var s=x.toFixed(k);return COMMA()?s.replace('.',','):s;}
 function sci(x){if(x===0)return '0';var e=Math.floor(Math.log10(Math.abs(x)));return dec(x/Math.pow(10,e),1)+'·10<sup>'+String(e).replace('-','−')+'</sup>';}
 function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
-function foundN(dom,n){var r=DATA[dom][n];return r?r.n:null;}
+function foundN(dom,n){return ruleCost(DATA[dom][n]);}
 function colsOf(dom){return DOM[dom].cols;}
 /* Formula rules (Gauss, Lobatto, Clenshaw-Curtis, equidistant) are computed in the browser, but only rules stored in the repository are shown.
    The Gauss product of every domain is built from the stored rules of the interval, so it needs only those. */
@@ -1933,17 +1978,18 @@ function inRepo(k,dom,n){if(typeof formulaFilterMatch==='function'&&!formulaFilt
    Interpolation is a separate capability, not a full-symmetry requirement. */
 function efficiencyReference(dom,n,selection){
   var q=qualityForDomain(selection||quality,dom),rows=ATLAS.efficiencyReferences?.[dom]?.[n-1],
-      g=q.geometry===4?2:q.geometry===2?1:q.geometry===3&&rows?.length>=12?3:0,
+      g=q.geometry===3&&rows?.length>=15?4:q.geometry===5?2:q.geometry===2?1:q.geometry===4&&rows?.length>=12?3:0,
       w=q.weights>=2?q.weights-1:0;
+  // Old payloads have no pair-specific estimate, so label that fallback honestly.
   var row=rows?.[3*g+w];
-  if(row)return {value:row[0],count:row[0]==null?null:Math.ceil(row[0]-1e-10),kind:row[1],
+  if(row)return {value:row[0],count:row[0]==null?null:Math.ceil(row[0]-1e-10),kind:q.geometry===3&&g!==4?'embeddedSingleRef':row[1],
     baseValue:row[2],baseKind:row[3],factor:row[4]};
   // Older payloads: label the generic fallback honestly, never use the
   // sphere's embedded dimension or silently reuse the old counting value.
   var d=DOM[dom].dim-(dom==='sphere'||dom==='sphere3'?1:0),
       M=dom==='sphere'||dom==='sphere3'?binom(n+d+1,d+1)-(n>=2?binom(n+d-1,d+1):0):binom(n+d,d),
       fixed=q.weights>=2,r=Math.max(1,(M-(fixed?1:0))/(d+(fixed?0:1)));
-  return {value:r,count:Math.ceil(r-1e-10),kind:'fallback'};
+  return {value:r,count:Math.ceil(r-1e-10),kind:q.geometry===3?'embeddedSingleRef':'fallback'};
 }
 function efficiencyRefText(ref){
   var explanation=t('effMethod_'+ref.kind);
@@ -1960,18 +2006,18 @@ function efficiencyRefCell(dom,n){
 }
 function seriesOf(dom,k){var d=DOM[dom],out=[];for(var n=1;n<=MX(dom);n++){var v;
   if(!inRepo(k,dom,n)){out.push(null);continue;}
-  if(k==='lob')v=Math.max(2,Math.ceil((n+3)/2));else if(k==='cc'||k==='nc')v=symN(n);else if(isF(k)){var fr=famRule(k,dom,n);v=fr?fr.n:null;}else if(k==='found')v=foundN(dom,n);else if(k==='abz')v=efficiencyReference(dom,n).count;else if(k==='low'||k==='gauss')v=d[k][n-1];
+  if(k==='lob')v=Math.max(2,Math.ceil((n+3)/2));else if(k==='cc'||k==='nc')v=symN(n);else if(isF(k)){var fr=famRule(k,dom,n);v=ruleCost(fr);}else if(k==='found')v=foundN(dom,n);else if(k==='abz')v=efficiencyReference(dom,n).count;else if(k==='low'||k==='gauss')v=d[k][n-1];
   else{var c=d.cols.filter(function(x){return x.k===k;})[0];v=c?c.arr[n-1]:null;}out.push(v);}return out;}
 /* Figure B: only rules of exactly degree n; no counts carried over from a rule of higher degree. */
-function famExactSeries(k,dom){var out=[];for(var n=1;n<=MX(dom);n++){var v=null;(famOf(k).f.rules[dom]||[]).forEach(function(x){if(x.deg===n&&(v==null||x.n<v))v=x.n;});out.push(v);}return out;}
+function famExactSeries(k,dom){var out=[];for(var n=1;n<=MX(dom);n++){var v=null;(famOf(k).f.rules[dom]||[]).forEach(function(x){if(x.deg===n&&(v==null||ruleCost(x)<v))v=ruleCost(x);});out.push(v);}return out;}
 function ownSeriesOf(dom,k){if(dom==='interval')return isF(k)?famExactSeries(k,dom):seriesOf(dom,k);
   var base=k==='found'||k==='out'||k==='lit'||isF(k)?null:seriesOf(dom,k),lit=DOM[dom].cols.filter(function(x){return x.k==='lit';})[0],out=[];
   for(var n=1;n<=MX(dom);n++){var v=null;
     if(base)v=base[n-1];
-    else if(k==='found'){var r=DATA[dom][n];v=r&&r.rdeg===n?r.n:null;}
-    else if(k==='out'){var o=OUTR[dom]&&OUTR[dom][n];v=o&&o.rdeg===n?o.n:null;}
+    else if(k==='found'){var r=DATA[dom][n];v=r&&r.rdeg===n?ruleCost(r):null;}
+    else if(k==='out'){var o=OUTR[dom]&&OUTR[dom][n];v=o&&o.rdeg===n?ruleCost(o):null;}
     else if(k==='lit')v=lit&&lit.own?lit.own[n-1]:null;
-    else (famOf(k).f.rules[dom]||[]).forEach(function(x){if(x.deg===n&&(v==null||x.n<v))v=x.n;});
+    else (famOf(k).f.rules[dom]||[]).forEach(function(x){if(x.deg===n&&(v==null||ruleCost(x)<v))v=ruleCost(x);});
     out.push(v);}
   /* as in the table: a rule beaten by a rule of higher degree with fewer nodes is not shown */
   var best=seriesOf(dom,k);out.forEach(function(v,i){if(v!=null&&best[i]!=null&&best[i]<v)out[i]=null;});
@@ -2084,7 +2130,8 @@ function fml(k,dom){var O='{odd}: ',E='{even}: ',d=DOM[dom].dim;
   return null;}
 /* Header symbols link to the documentation. Columns with formulas also have an info button. */
 function hdr(h,href){var key=h[1]||'n',f=h[1]?fml(h[1],st.dom):null;
-  var symbol=key==='delta'&&h[2]?HSYM[h[2]]+' − '+HSYM.abz:HSYM[key];
+  var hs=k=>quality.geometry===3?(HSYM[k]||'').replace('N<sub>','E<sub>'):HSYM[k];
+  var symbol=key==='delta'&&h[2]?hs(h[2])+' − '+HSYM.abz:hs(key);
   var sym='<span class="hs">'+symbol+'</span>';
   if(href)sym='<a href="'+href+'">'+sym+'</a>';
   var family=tableFamily(key),txt=key==='delta'?'Δ':family?escA(familyShort(family)):t(h[0]);
@@ -2154,7 +2201,7 @@ function intervalRuleDegrees(keys){
   });
   return Array.from(degrees).sort(function(a,b){return a-b;});
 }
-function famCell(k,dom,n,low){var fr=famRule(k,dom,n);if(!fr)return '–';if(fr.deg!==n)return '';return rlink(fr.n,fr.url)+starCell(fr.n,low,n);}
+function famCell(k,dom,n,low){var fr=famRule(k,dom,n);if(!fr)return '–';if(fr.deg!==n)return '';return rlink(ruleCost(fr),fr.url)+starCell(ruleCost(fr),low,n);}
 /* Table 1 orders atlas families by their metadata, not insertion order.
    PO and PI retain their established source keys and symbols. */
 function tableFamily(k){
@@ -2196,12 +2243,12 @@ function table(){hpopClose();
   }
   var A={found:'e-found',abz:'e-abz',low:'e-low',gauss:'e-gauss',lit:'e-lit',out:'e-out',delta:'e-delta'};
   $('#tbl thead').innerHTML='<tr>'+heads.map(function(h){
-    var k=h[1],txt=hdr(h,k&&(!iv||isF(k)||k==='abz')?'#'+(isF(k)?'fam-'+k.slice(2):A[k]):null);
+    var k=h[1],txt=!k&&quality.geometry===3?t('embeddedDegrees'):hdr(h,k&&(!iv||isF(k)||k==='abz')?'#'+(isF(k)?'fam-'+k.slice(2):A[k]):null);
     var pick=k&&(['out','found','lit','gauss','lob','cc','nc'].indexOf(k)>=0||isF(k))&&(iv||k!=='gauss'||gaussAvailable);
     return '<th'+(pick?' class="'+(st.src===k?'selcol ':'')+'pick" data-src="'+k+'"':'')+'>'+txt+'</th>';
   }).join('')+'</tr>';
   document.querySelectorAll('#tbl th.pick').forEach(function(th){th.onclick=function(e){if(e.target.closest&&e.target.closest('a'))return;navigate(function(){selectViewSource(th.getAttribute('data-src'));viewer();table();drawEx();exChart();});};});
-  var cp=document.createElement('span');cp.className='cap';cp.textContent=t('tabW')+' 1: '+t('tab1')+' – '+d.lab[LANG];$('#tcap1').replaceChildren(cp);
+  var cp=document.createElement('span');cp.className='cap';cp.textContent=t('tabW')+' 1: '+(quality.geometry===3?t('embeddedEvaluations'):t('tab1'))+' – '+d.lab[LANG];$('#tcap1').replaceChildren(cp);
   var tb=$('#tbl tbody');tb.innerHTML='';$('#tbl').style.width=iv?'auto':'';$('#tbl').style.minWidth=iv?'260px':'';
   var intervalKeys=iv?heads.slice(1).map(h=>h[1]):[],counts={};
   intervalKeys.forEach(function(k){if(!isF(k))counts[k]=seriesOf('interval',k);});
@@ -2209,15 +2256,15 @@ function table(){hpopClose();
   for(var n of rows){
     var i=n-1,tr=document.createElement('tr');tr.className='sel-row';tr.setAttribute('aria-selected',n===st.n);
     var piOwn=!iv&&f[i]!=null&&DATA[st.dom][n]?.rdeg===n;
-    var tt0=trophyOf(i),TR=k=>trHtml(k,i,tt0),cells='<td>'+n+'</td>',hasRule=iv;
+    var tt0=trophyOf(i),TR=k=>trHtml(k,i,tt0),cells='<td>'+pairDegree(n)+'</td>',hasRule=iv;
     if(iv){
       intervalKeys.forEach(function(k){
         var sv=counts[k]&&counts[k][i],label;
         if(k==='abz')label=efficiencyRefCell('interval',n);
-        else if(k==='lit'){var lr=exactView('lit','interval',n);label=lr?rlink(lr.n,lr.url)+symSup(lr.sym):'–';}
+        else if(k==='lit'){var lr=exactView('lit','interval',n);label=lr?rlink(ruleCost(lr),lr.url)+symSup(lr.sym):'–';}
         else if(isF(k)){
           var exact=exactView(k,'interval',n);
-          label=exact?rlink(exact.n,exact.url)+starCell(exact.n,d.low[i],n):famCell(k,'interval',n,d.low[i]);
+          label=exact?rlink(ruleCost(exact),exact.url)+starCell(ruleCost(exact),d.low[i],n):famCell(k,'interval',n,d.low[i]);
         }else label=sv==null?'–':fmt(sv)+starCell(sv,d.low[i],n);
         cells+='<td class="'+(st.src===k?'selcol':'')+'">'+label+'</td>';
       });
@@ -2238,8 +2285,8 @@ function table(){hpopClose();
             cell='<td class="found">'+TR('found')+isoMark(st.dom,n,'PI')+rlink(count,DATA[st.dom][n].url)+symSup(DATA[st.dom][n].sym)+(mk?'<span class="mk">'+mk+'</span>':'')+'</td>';
           }
         }else{
-          var fr=famRule(k,st.dom,n);count=fr?.n;exact=!!fr&&fr.deg===n;
-          cell='<td class="dim">'+famCell(k,st.dom,n,low)+'</td>';
+          var fr=famRule(k,st.dom,n);count=ruleCost(fr);exact=!!fr&&fr.deg===n;
+          cell='<td class="dim">'+(quality.geometry===3&&exact?TR(k):'')+famCell(k,st.dom,n,low)+'</td>';
         }
         cells+=cell;
         if(column===0)cells+=tableDeltaCell(count,exact,ref.count);
@@ -2339,10 +2386,10 @@ function efficiencyCounts(k){if(st.dom==='interval'){
   EFF_FAMILIES[k].rules[st.dom].forEach(function(r){
     // Only the degree of the rule itself; no values carried over from higher degrees.
     if(r.deg<1||r.deg>counts.length)return;
-    if(counts[r.deg-1]==null||r.n<counts[r.deg-1])counts[r.deg-1]=r.n;
+    if(counts[r.deg-1]==null||ruleCost(r)<counts[r.deg-1])counts[r.deg-1]=ruleCost(r);
   });
   // As in the table: drop a rule beaten by a rule of higher degree with fewer nodes.
-  for(var i=counts.length-1,best=Infinity;i>=0;i--){var c=counts[i];if(c!=null&&best<c)counts[i]=null;if(c!=null)best=Math.min(best,c);}
+  for(var i=counts.length-1,best=Infinity;i>=0;i--){var c=counts[i];if(quality.geometry!==3&&c!=null&&best<c)counts[i]=null;if(c!=null)best=Math.min(best,c);}
   return counts;
 }
 function chartLabel(k){return EFF_FAMILIES[k]?escA(EFF_FAMILIES[k].short[LANG]):legLabel(k);}
@@ -2393,8 +2440,8 @@ function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF'
   var X=function(n){return m.l+(n-1)/Math.max(1,limit-1)*pw;},Y=function(v){return m.t+ph-(v-mn)/(mx-mn)*ph;};
   for(var v=mn;v<=mx+1e-9;v+=step){el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),'class':'grid'},svg);var tt=el('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'},svg);tt.textContent=eff||rel?label(v,eff?0:1):fmt(Math.round(v));}
   el('line',{x1:m.l,x2:W-m.r,y1:m.t+ph,y2:m.t+ph,'class':'axis'},svg);
-  var xs=degStep(limit)*Math.max(1,Math.ceil(limit/degStep(limit)*24/pw));for(var n=1;n<=limit;n++){if(n===1||n%xs===0||(st.dom==='interval'&&n===limit)){var tx=el('text',{x:X(n),y:H-5,'text-anchor':'middle'},svg);tx.textContent=n;}}
-  var ax=el('text',{x:W-m.r+6,y:H-m.b+4},svg);ax.textContent=t('degree');
+  var xs=degStep(limit)*Math.max(1,Math.ceil(limit/degStep(limit)*24/pw));for(var n=1;n<=limit;n++){if(n===1||n%xs===0||(st.dom==='interval'&&n===limit)){var tx=el('text',{x:X(n),y:H-5,'text-anchor':'middle'},svg);tx.textContent=pairDegree(n);}}
+  var ax=el('text',{x:W-m.r+6,y:H-m.b+4},svg);ax.textContent=t(quality.geometry===3?'embeddedDegrees':'degree');
   if(st.n<=limit)el('line',{x1:X(st.n),x2:X(st.n),y1:m.t,y2:m.t+ph,'class':'sel'},svg);
   var hv=el('line',{x1:m.l,x2:m.l,y1:m.t,y2:m.t+ph,'class':'hv',style:'display:none'},svg);
   var gr=chartPlot(svg,eff?'clipF':'clipB',m.l,m.t,pw,ph);
@@ -2409,14 +2456,14 @@ function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF'
     });});
   for(var n2=1;n2<=limit;n2++){(function(nn){var r=el('rect',{x:limit===1?m.l:X(nn)-pw/(2*Math.max(1,limit-1)),y:m.t,width:pw/Math.max(1,limit-1),height:ph,fill:'transparent',style:'cursor:pointer'},svg);r.onclick=function(){setDeg(nn);};})(n2);}
   var selk=st.dom==='interval'?st.src:'found',fo=ownSeriesOf(st.dom,selk)[st.n-1];
-  if(st.n<=limit&&!eff&&fo!=null&&!st.hide[selk]){var val=value(fo,st.n-1),right=X(st.n)>W-170;var lt=el('text',{x:right?X(st.n)-10:X(st.n)+10,y:Y(val)-10,'text-anchor':right?'end':'start',style:'fill:var(--ink);font-weight:500'},svg);lt.textContent='n='+st.n+': '+label(val,2);}
+  if(st.n<=limit&&!eff&&fo!=null&&!st.hide[selk]){var val=value(fo,st.n-1),right=X(st.n)>W-170;var lt=el('text',{x:right?X(st.n)-10:X(st.n)+10,y:Y(val)-10,'text-anchor':right?'end':'start',style:'fill:var(--ink);font-weight:500'},svg);lt.textContent='n='+pairDegree(st.n)+': '+label(val,2);}
   svg.onpointermove=function(e){if(!tip||!box||e.pointerType==='touch')return;
     var sr=svg.getBoundingClientRect(),br=box.getBoundingClientRect();if(!sr.width)return;
     var vx=(e.clientX-sr.left)/sr.width*W,vy=(e.clientY-sr.top)/sr.height*H;
     if(vx<m.l-6||vx>W-m.r+6||vy<m.t||vy>m.t+ph){hv.style.display='none';tip.style.display='none';return;}
     var nn=Math.max(1,Math.min(limit,Math.round(1+(vx-m.l)/pw*(limit-1))));
     var xnn=X(nn);hv.setAttribute('x1',xnn);hv.setAttribute('x2',xnn);hv.style.display='';
-    var rows='<div class="cth">'+t('degree')+' = '+nn+'</div>';
+    var rows='<div class="cth">'+t(quality.geometry===3?'embeddedDegrees':'degree')+' = '+pairDegree(nn)+'</div>';
     if(eff)rows+='<div class="ctr">'+escA(efficiencyRefText(estimates[nn-1]))+'</div>';
     (eff?data.slice().sort(function(a,b){return (a.counts[nn-1]||Infinity)-(b.counts[nn-1]||Infinity);}):data).forEach(function(o){var v=o.v[nn-1];if(v==null)return;
       var detail=label(v,eff?1:3);
@@ -2536,7 +2583,8 @@ function gaussRule(dom,n){var m=Math.ceil((n+1)/2),key=dom+'|'+(dom==='disk'?n:m
     if(d===2)for(i=0;i<m;i++)for(j=0;j<m;j++)P.push([u[i]*(1-v1[j]),v1[j],wu[i]*w1[j]]);
     else{var J2=gaussJacobi(m,2),z2=J2[0].map(function(v){return (v+1)/2;}),w2=J2[1].map(function(v){return v/8;});
       for(i=0;i<m;i++)for(j=0;j<m;j++)for(k=0;k<m;k++)P.push([u[i]*(1-v1[j])*(1-z2[k]),v1[j]*(1-z2[k]),z2[k],wu[i]*w1[j]*w2[k]]);}}
-  return grc[key]={n:P.length,pts:P,m:m,deg:dom==='disk'?n:2*m-1};}
+  var deg=dom==='disk'?n:2*m-1;
+  return grc[key]={n:P.length,pts:P,m:m,deg:deg,embedding:dom==='interval'&&typeof ATLAS!=='undefined'?ATLAS.formulaEmbedding?.gauss?.[deg]:undefined};}
 var irc={};
 function solveLin(A,b){var n=b.length,i,j,k;for(i=0;i<n;i++){var p=i;for(j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;var tmp=A[i];A[i]=A[p];A[p]=tmp;var tb=b[i];b[i]=b[p];b[p]=tb;
     for(j=i+1;j<n;j++){var f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i];}}
@@ -2597,6 +2645,7 @@ function interpRule(kind,n){var key=kind+'|'+n;if(irc[key])return irc[key];var N
     rule.id=ncTable[N].id;
     rule.deg=N===2?1:N;
   }
+  if(typeof ATLAS!=='undefined')rule.embedding=ATLAS.formulaEmbedding?.[kind]?.[rule.deg];
   return irc[key]=rule;}
 var D1SRC=['nc','cc','lob'];
 var workspace='rule';
@@ -2661,7 +2710,7 @@ function renderRuleIndex(){
   }).sort(function(a,b){return b.year-a.year;});
   var degreeColumn=document.createElement('th');
   degreeColumn.scope='col';
-  degreeColumn.textContent=t('rpDegree');
+  degreeColumn.textContent=t(quality.geometry===3?'embeddedDegrees':'rpDegree');
   header.append(degreeColumn);
   var domainNames=Object.values(DOM).map(function(domain){return domain.lab[LANG].toLowerCase();});
   families.forEach(function(entry){
@@ -2712,7 +2761,7 @@ function renderRuleIndex(){
     var row=body.insertRow(),byFamily=degrees.get(degree);
     var degreeHeading=document.createElement('th');
     degreeHeading.scope='row';
-    degreeHeading.textContent=fmt(degree);
+    degreeHeading.textContent=pairDegree(degree);
     row.append(degreeHeading);
     families.forEach(function(entry){
       var cell=row.insertCell();
@@ -2721,10 +2770,11 @@ function renderRuleIndex(){
         item.className='data-rule';
         link.href=rule.url;
         markExternalLink(link);
-        link.textContent=fmt(rule.n);
-        link.setAttribute('aria-label',fmt(rule.n)+' '+t('nodes')+' · '+rule.id);
+        link.textContent=fmt(ruleCost(rule));
+        link.setAttribute('aria-label',fmt(ruleCost(rule))+' '+t(quality.geometry===3?'embeddedEvaluations':'nodes')+' · '+rule.id+(rule.embedding?.status==='found'?' · '+t('embeddedLowerCount').replace('{n}',fmt(rule.embedding.points)) :''));
         if(record.family!==record.source)link.title=record.source.name[LANG];
         item.append(link);
+        if(quality.geometry===3&&rule.embedding?.status==='found'){var extra=document.createElement('small');extra.textContent=' · '+t('embeddedLowerCount').replace('{n}',fmt(rule.embedding.points))+' · '+t('embeddedHighNodes')+': '+fmt(rule.n);extra.setAttribute('aria-label',t('embeddedLowerCount').replace('{n}',fmt(rule.embedding.points)));item.append(extra);}
         cell.append(item);
       });
     });
@@ -3767,7 +3817,7 @@ function comparisonCatalog(dom,ids){
     var degrees=STORED[kind].interval.filter(n=>n<=formulaDeg(kind,MX(dom)));
     list=list.concat(degrees.map(function(deg){
       var n=kind==='gauss'?(dim===4?gaussCount4(dom,(deg+1)/2):((deg+1)/2)**dim):kind==='lob'?(deg+3)/2:symN(deg);
-      var rule={id:prefix+'@'+deg,deg,n,kind,sym:srcSym(kind),interpolation:dom==='interval'?ATLAS.formulaInterpolation?.[kind]?.[deg]:undefined,tooLarge:dim===4&&n>MAX_PRODUCT_4D_POINTS,
+      var rule={id:prefix+'@'+deg,deg,n,kind,sym:srcSym(kind),interpolation:dom==='interval'?ATLAS.formulaInterpolation?.[kind]?.[deg]:undefined,embedding:dom==='interval'?ATLAS.formulaEmbedding?.[kind]?.[deg]:undefined,tooLarge:dim===4&&n>MAX_PRODUCT_4D_POINTS,
         get pts(){return (this.kind==='gauss'?gaussRule(dom,deg):interpRule(this.kind,deg)).pts;}};
       return {family,rule};
     }));
@@ -3797,14 +3847,14 @@ function comparisonPair(list,ids,degree){
   if(selected[0]&&selected[1])return selected;
   var pinned=selected[0]||selected[1];
   if(pinned)degree=pinned.rule.deg;
-  var choices=list.filter(item=>item.rule.deg===degree).sort((a,b)=>a.rule.n-b.rule.n);
-  if(!choices.length)choices=list;
+  var choices=list.filter(item=>item.rule.deg===degree).sort((a,b)=>(typeof ruleRank==='function'?ruleRank(a.rule,b.rule):a.rule.n-b.rule.n));
+  if(!choices.length)choices=typeof quality!=='undefined'&&quality.geometry===3?list.slice().sort((a,b)=>ruleRank(a.rule,b.rule)):list;
   [0,1].forEach(function(i){
     if(selected[i])return;
     var other=selected[1-i];
     var different=choices.filter(item=>item.family!==other?.family);
     var available=different.length?different:choices.filter(item=>item!==other);
-    selected[i]=available.find(item=>i===0?item.family.id==='minimal_fully_symmetric':item.family.role==='literature')
+    selected[i]=(typeof quality!=='undefined'&&quality.geometry===3?available[0]:null)||available.find(item=>i===0?item.family.id==='minimal_fully_symmetric':item.family.role==='literature')
       ||available.find(item=>item.family.role==='pi')
       ||available[0]||other;
   });
@@ -3877,7 +3927,9 @@ function changeComparisonDegree(degree,index){
 // Keep an unavailable family and degree in shared links and browser history.
 // Resolve it to a real rule if a later atlas release fills the gap.
 function comparisonAtDegree(list,family,deg){
-  return list.find(item=>item.family===family&&item.rule.deg===deg)
+  var choices=list.filter(item=>item.family===family&&item.rule.deg===deg);
+  if(typeof quality!=='undefined'&&quality.geometry===3)choices.sort((a,b)=>ruleRank(a.rule,b.rule));
+  return choices[0]
     ||{family:family,rule:{id:family.id+'@'+deg,deg:deg,missing:true}};
 }
 function comparisonSelection(list,id){
@@ -3915,7 +3967,7 @@ function renderComparisonControls(list,pair){
     var box=input.parentElement;
     input.min=degrees[0];
     input.max=degrees[degrees.length-1];
-    box.querySelector('output').value=fmt(n);
+    box.querySelector('output').value=typeof pairDegree==='function'?pairDegree(n):fmt(n);
     function choose(next){
       if(next!==n)navigate(function(){changeComparisonDegree(next,st.sharedDegree?undefined:index);renderComparison();});
     }
@@ -3936,8 +3988,8 @@ function renderComparisonControls(list,pair){
   comparisonSides.forEach(function(side,i){
     var r=pair[i].rule,degree=side.querySelector('.cmp-degree');
     var column=$('#cmp-col-'+(i+1));
-    var caption=t('cmpCaption').replace('{id}',column.textContent).replace('{family}',pair[i].family.short[LANG]).replace('{degree}',fmt(r.deg));
-    if(!r.missing)caption+=' – '+fmt(r.n)+' '+t(r.n===1?'cmpNode':'cmpNodes');
+    var caption=t('cmpCaption').replace('{id}',column.textContent).replace('{family}',pair[i].family.short[LANG]).replace('{degree}',typeof pairDegree==='function'?pairDegree(r.deg):fmt(r.deg));
+    if(!r.missing){caption+=' – '+fmt(r.n)+' '+t(r.n===1?'cmpNode':'cmpNodes');if(r.embedding?.status==='found')caption+=' · '+t('embeddedEvaluations')+': '+fmt(r.embedding.evaluations??r.n+(r.embedding.extra??0));}
     var captionBox=side.querySelector('.cmp-caption'),captionText=document.createElement('span');
     captionText.innerHTML=overlayMark(i);
     captionText.append(caption);
@@ -4021,8 +4073,18 @@ function comparisonSymmetryRows(dom){
     key,label:dom==='disk'?syDiskSpec(key).name:'sym_'+dom+'_'+key
   }));
 }
+function embeddingStatusLabel(e){
+  if(e?.status==='found')return t(e.certified?'embeddedCertified':'embeddedNumerical');
+  if(e?.status==='no_reduction')return t('embeddedNoReduction');
+  if(e?.status==='unavailable')return t('embeddedUnavailable');
+  return '—';
+}
 function comparisonNumbers(dom,r){
   var interpol={degree:r.missing?undefined:r.deg,interpolationDegree:r.interpolation?.degree,interpolationCondition:r.interpolation?.condition,
+    embeddedDegree:r.embedding?.degree,embeddedPoints:r.embedding?.points,
+    embeddedShared:r.embedding?.status==='found'?(r.embedding.shared??r.embedding.points):undefined,
+    embeddedExtra:r.embedding?.status==='found'?(r.embedding.extra??0):undefined,
+    embeddedEval:r.embedding?.status==='found'?(r.embedding.evaluations??r.n+(r.embedding.extra??0)):undefined,
     interpolationDegreeLowerBound:!r.missing&&Number.isInteger(r.deg)&&r.deg>=0?Math.floor(r.deg/2):undefined};
   if(!r.pts)return Object.assign({count:r.missing?undefined:r.n},interpol);
   // The weight sum equals the domain volume. Use it directly to avoid
@@ -4179,7 +4241,18 @@ function renderComparison(){
       comparisonMarkWinner(row,comparisonNumericWinner(a,b,direction));
   }
   numeric('rpDegree','degree','',false,1);
-  numeric('rpPoints','count','',false,-1);
+  numeric('rpPoints','count','',false,quality.geometry===3?0:-1);
+  if(pair.some(item=>item.rule.embedding&&item.rule.embedding.status!=='not_applicable')){
+    numeric('embeddedLowDegree','embeddedDegree');
+    var provedPair=pair.every(item=>item.rule.embedding?.certified);
+    numeric('embeddedShared','embeddedShared');
+    numeric('embeddedExtra','embeddedExtra');
+    numeric('embeddedEvaluations','embeddedEval','',false,provedPair&&quality.geometry===3?-1:0);
+    // Fewer lower-rule nodes are a secondary tie-break, not a rival win
+    // against a pair with fewer total function evaluations.
+    numeric('embeddedLowNodes','embeddedPoints','',false,provedPair&&quality.geometry===3&&values[0].embeddedEval===values[1].embeddedEval?-1:0);
+    metric('embeddedValidation',r=>r.embedding?embeddingStatusLabel(r.embedding):'—');
+  }
   numeric('cmpInterpolationDegree','interpolationDegree','',false,1);
   numeric('cmpInterpolationCondition','interpolationCondition','',false,-1);
   numeric('cmpEffective','effective','',false,1);
@@ -4572,37 +4645,40 @@ var HOME_DEGREES=19,homeExpanded=false;
 function homeRuleSource(f,dom){
   if(f.role==='pi')return 'found';
   if(f.role==='po')return 'out';
-  if(f.formula)return f.formula;
+  if(f.formula&&quality.geometry!==3)return f.formula;
   if(f.role==='literature')return famHas('f:'+f.id,dom)?'f:'+f.id:'lit';
   return 'f:'+f.id;
 }
+function homeCount(c){return c?(quality.geometry===3?c.evaluations??c.n:c.n):null;}
 function homePreferred(c,best){
-  return !best||c.n<best.n||c.n===best.n&&(c.deg<best.deg||
-    c.deg===best.deg&&(c.id&&!best.id||c.id&&best.id&&c.id<best.id));
+  var an=homeCount(c),bn=homeCount(best);
+  return !best||an<bn||an===bn&&(c.deg<best.deg||
+    c.deg===best.deg&&(quality.geometry===3&&(c.lowerCount??Infinity)<(best.lowerCount??Infinity)||
+    (quality.geometry!==3||(c.lowerCount??Infinity)===(best.lowerCount??Infinity))&&(c.id&&!best.id||c.id&&best.id&&c.id<best.id)));
 }
 function homeBestRule(dom,n,storedBest){
   if(quality.geometry>qualityGeometryLimit(dom))return null;
   var best=null;
   function consider(c){
-    if(c.deg<n||!Number.isFinite(c.n)||c.n<1)return;
+    if(c.deg<n||quality.geometry===3&&c.deg!==n||!Number.isFinite(c.n)||c.n<1)return;
     if(homePreferred(c,best))best=c;
   }
   if(typeof META_ST!=='undefined'&&META_ST!=='ready'&&ATLAS.homeMatrix){
     var hrow=ATLAS.homeMatrix[quality.geometry+','+quality.weights]?.[dom];
     var hidx=hrow?hrow[n-1]:-1,hr=hidx>=0?ATLAS.homeRules[hidx]:null;
-    if(hr)consider({n:hr[0],deg:hr[1],src:hr[2],id:hr[3],label:hr[4]});
+    if(hr)consider({n:hr[0],deg:hr[1],src:hr[2],id:hr[3],label:hr[4],lowerCount:hr[5],evaluations:hr[6],shared:hr[7],extra:hr[8]});
   }else if(storedBest!==undefined){
     if(storedBest)consider(storedBest);
   }else{
     (ruleCatalog[dom]||[]).forEach(function(item){
       var r=item.rule;
-      if(r.id&&(dom==='interval'||item.family.formula!=='gauss'))consider({id:r.id,n:r.n,deg:r.deg,src:homeRuleSource(item.family,dom),family:item.family});
+      if(r.id&&(dom==='interval'||item.family.formula!=='gauss'))consider({id:r.id,n:r.n,deg:r.deg,src:homeRuleSource(item.family,dom),family:item.family,lowerCount:r.embedding?.points,evaluations:r.embedding?.evaluations??(r.embedding?r.n+(r.embedding.extra??0):undefined),shared:r.embedding?.shared,extra:r.embedding?.extra});
     });
   }
   // The Home matrix lists real stored rules. Only the interval's stored
   // formula families may be rendered analytically; multidimensional Gauss
   // products remain available in the dedicated View and Overview tabs.
-  (dom==='interval'?FORMULA:[]).forEach(function(k){
+  (dom==='interval'&&quality.geometry!==3?FORMULA:[]).forEach(function(k){
     if(!inRepo(k,dom,n))return;
     var deg=formulaDeg(k,n),
         N=k==='gauss'?DOM[dom].gauss[deg-1]:k==='lob'?Math.max(2,Math.ceil((deg+3)/2)):symN(deg);
@@ -4623,10 +4699,10 @@ function homeAllRows(domains){
       if(!r.id||!Number.isFinite(r.n)||r.n<1||!Number.isInteger(r.deg)||r.deg<1||
           (dom!=='interval'&&item.family.formula==='gauss'))return;
       degreeSet.add(r.deg);
-      stored.push({id:r.id,n:r.n,deg:r.deg,src:homeRuleSource(item.family,dom),family:item.family});
+      stored.push({id:r.id,n:r.n,deg:r.deg,src:homeRuleSource(item.family,dom),family:item.family,lowerCount:r.embedding?.points,evaluations:r.embedding?.evaluations??(r.embedding?r.n+(r.embedding.extra??0):undefined),shared:r.embedding?.shared,extra:r.embedding?.extra});
     });
     stored.sort(function(a,b){return b.deg-a.deg;});
-    if(dom==='interval')for(var n=1;n<=DOM[dom].gauss.length;n++){
+    if(dom==='interval'&&quality.geometry!==3)for(var n=1;n<=DOM[dom].gauss.length;n++){
       if(FORMULA.some(function(k){return formulaDeg(k,n)===n&&inRepo(k,dom,n);}))degreeSet.add(n);
     }
   });
@@ -4634,8 +4710,9 @@ function homeAllRows(domains){
   domains.forEach(function(column){
     var dom=column.dom,stored=byDomain[dom],i=0,best=null;
     rows.forEach(function(row){
+      if(quality.geometry===3)best=null;
       while(i<stored.length&&stored[i].deg>=row.degree){
-        if(homePreferred(stored[i],best))best=stored[i];
+        if((quality.geometry!==3||stored[i].deg===row.degree)&&homePreferred(stored[i],best))best=stored[i];
         i++;
       }
       row.choices[dom]=homeBestRule(dom,row.degree,best);
@@ -4652,7 +4729,7 @@ function homeLoadAll(){
 }
 function homeDomainHref(dom){
   var q=new URLSearchParams({tab:'stats',dom:dom,geometry:String(quality.geometry),
-    weights:String(quality.weights),qualityVersion:'2'});
+    weights:String(quality.weights),qualityVersion:'3'});
   return URLL[LANG]+'?'+q.toString();
 }
 function homeSelectDomain(dom){
@@ -4661,7 +4738,7 @@ function homeSelectDomain(dom){
 }
 function homeRuleHref(dom,r){
   var q=new URLSearchParams({tab:'rule',dom:dom,n:String(r.deg),src:r.src,
-    geometry:String(quality.geometry),weights:String(quality.weights),qualityVersion:'2'});
+    geometry:String(quality.geometry),weights:String(quality.weights),qualityVersion:'3'});
   if(r.id)q.set('rule',r.id);
   return URLL[LANG]+'?'+q.toString();
 }
@@ -4692,7 +4769,7 @@ function renderHome(){
   body.replaceChildren();
   var degree=document.createElement('th');
   degree.className='home-degree';degree.rowSpan=2;degree.scope='col';
-  degree.textContent=t('degree');top.append(degree);
+  degree.textContent=t(quality.geometry===3?'embeddedDegrees':'degree');top.append(degree);
   var domains=[];
   GROUPS.forEach(function(group){
     var h=document.createElement('th');h.scope='colgroup';h.colSpan=group[1].length;
@@ -4710,16 +4787,18 @@ function renderHome(){
   });
   var rows=expanded?homeAllRows(domains):Array.from({length:HOME_DEGREES},function(_,i){return {degree:i+1};});
   rows.forEach(function(entry){
-    var n=entry.degree,row=body.insertRow(),head=document.createElement('th');head.scope='row';head.textContent=fmt(n);row.append(head);
+    var n=entry.degree;if(quality.geometry===3&&n<3)return;
+    var row=body.insertRow(),head=document.createElement('th');head.scope='row';head.textContent=pairDegree(n);row.append(head);
     domains.forEach(function(column){
       var dom=column.dom,cell=row.insertCell(),r=entry.choices?entry.choices[dom]:homeBestRule(dom,n);
       cell.classList.toggle('home-group-end',column.last);
       if(!r){cell.textContent='–';cell.classList.add('home-missing');cell.setAttribute('aria-label',t('homeMissing'));return;}
       var a=document.createElement('a');
-      a.href=homeRuleHref(dom,r);a.textContent=fmt(r.n);
+      a.href=homeRuleHref(dom,r);a.textContent=fmt(homeCount(r));
       a.dataset.domain=dom;a.dataset.degree=String(r.deg);if(r.id)a.dataset.rule=r.id;
       var name=r.family?familyShort(r.family):(r.label||srcLabel(r.src,dom));
-      a.setAttribute('aria-label',DOM[dom].lab[LANG]+' · '+t('rpDegree')+' '+fmt(r.deg)+' · '+fmt(r.n)+' '+t('nodes')+' · '+name);
+      a.setAttribute('aria-label',DOM[dom].lab[LANG]+' · '+t('rpDegree')+' '+pairDegree(r.deg)+' · '+fmt(r.n)+' '+t('nodes')+' · '+name);
+      if(quality.geometry===3&&Number.isFinite(r.lowerCount))a.setAttribute('aria-label',a.getAttribute('aria-label')+' · '+t('embeddedLowNodes')+': '+fmt(r.lowerCount)+' · '+t('embeddedEvaluations')+': '+fmt(homeCount(r))+(r.extra!=null?' · '+t('embeddedExtra')+': '+fmt(r.extra):''));
       a.title=a.getAttribute('aria-label');
       a.onclick=function(e){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!homeMetaReady())return;e.preventDefault();homeSelectRule(dom,r);};
       cell.append(a);
@@ -4822,12 +4901,21 @@ function srcButtons(){normSrc();var b=$('#srcbtns');b.innerHTML='';var FBT=FAMX.
   }
   $('#srcinfo').textContent=info;}
 /* trophy: the fewest nodes of the row among N_Lit, N_PI and N_PO; on a tie the first of these wins */
-function trophyOf(i){var d=DOM[st.dom],f=seriesOf(st.dom,'found'),po=d.cols.filter(function(c){return c.k==='out';})[0],lit=d.cols.filter(function(c){return c.k==='lit';})[0],tw=null,tv=null;
+function trophyOf(i){
+  if(quality.geometry===3){
+    var best=null,key=null,n=i+1;
+    ['lit','found','out'].concat(FAMX.filter(x=>famHas(x.k,st.dom)).map(x=>x.k)).forEach(function(k){
+      var r=exactView(k,st.dom,n);
+      if(r&&(!best||ruleRank(r,best)<0)){best=r;key=k;}
+    });
+    return {tw:key,tv:ruleCost(best)};
+  }
+  var d=DOM[st.dom],f=seriesOf(st.dom,'found'),po=d.cols.filter(function(c){return c.k==='out';})[0],lit=d.cols.filter(function(c){return c.k==='lit';})[0],tw=null,tv=null;
   [['lit',lit?lit.arr[i]:null],['found',f[i]],['out',po?po.arr[i]:null]].forEach(function(c){if(c[1]!=null&&(tv==null||c[1]<tv)){tv=c[1];tw=c[0];}});return {tw:tw,tv:tv};}
 /* smiley in front of the trophy when the rule with the fewest nodes has at most the counting value Z nodes */
 function trHtml(k,i,tt){var d=DOM[st.dom];if(st.dom==='interval'||tt.tw!==k)return '';
   var ref=efficiencyReference(st.dom,i+1),sm=(tt.tv!=null&&ref.count!=null&&tt.tv<=ref.count)?'<span class="oq smile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('smileBtn'))+'" data-tip="'+escA(t('smileTip'))+'">🙂</span>':'';
-  return sm+'<span class="oq trophy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('trophyBtn'))+'" data-tip="'+escA(t('trophy'))+'">🏆</span>';}
+  return sm+'<span class="oq trophy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('trophyBtn'))+'" data-tip="'+escA(t(quality.geometry===3?'embeddedTrophy':'trophy'))+'">🏆</span>';}
 /* the node count of a source button with the symbols of Table 1: in front of the number the smiley, trophy and isolated-solution marker, behind it the symmetry key, the stars and flags */
 /* symmetry [key, order, symbol] of the rule that a source button shows for the selected degree (null if unknown) */
 function srcSym(k){var dom=st.dom,n=st.n,r;
@@ -4844,12 +4932,12 @@ function symLinkClick(e){e.preventDefault();e.stopPropagation();var href=this.ge
 function srcCnt(k){var d=DOM[st.dom],i=st.n-1,n=st.n,v=null,c,pre='',post='',tt=trophyOf(i),low=d.low[i];
   /* count of the rule the viewer shows: exactly degree n; the marks of Table 1 only when it is also the count of the table */
   var tab=null;
-  if(isF(k)){var fr=exactView(k,st.dom,n);v=fr?fr.n:null;tab=v;}
+  if(isF(k)){var fr=exactView(k,st.dom,n);v=ruleCost(fr);tab=v;}
   else if(DOM[st.dom].dim===1)v=tab=seriesOf(st.dom,k)[i];
-  else if(k==='found'){var pr=exactView('found',st.dom,n);v=pr?pr.n:null;tab=seriesOf(st.dom,'found')[i];}
+  else if(k==='found'){var pr=exactView('found',st.dom,n);v=ruleCost(pr);tab=seriesOf(st.dom,'found')[i];}
   else if(k==='gauss')v=tab=inRepo('gauss',st.dom,n)?d.gauss[i]:null;
   else if(k==='lit'){v=litOwnCount(st.dom,n);c=d.cols.filter(function(x){return x.k===k;})[0];tab=c?c.arr[i]:null;}
-  else if(k==='out'){var orr=exactView('out',st.dom,n);v=orr?orr.n:null;c=d.cols.filter(function(x){return x.k===k;})[0];tab=c?c.arr[i]:null;}
+  else if(k==='out'){var orr=exactView('out',st.dom,n);v=ruleCost(orr);c=d.cols.filter(function(x){return x.k===k;})[0];tab=c?c.arr[i]:null;}
   else{c=d.cols.filter(function(x){return x.k===k;})[0];v=tab=c?c.arr[i]:null;}
   if(v==null)return '';
   /* the symmetry key behind the number, as in Table 1 (hover: popup, click: its explanation in the tab Symmetries) */
@@ -4858,14 +4946,19 @@ function srcCnt(k){var d=DOM[st.dom],i=st.n-1,n=st.n,v=null,c,pre='',post='',tt=
   if(k==='out'){pre=trHtml('out',i,tt)+isoMark(st.dom,n,'PO');post=optStar(v,low,n);}
   else if(k==='found'){pre=trHtml('found',i,tt)+isoMark(st.dom,n,'PI');post=optStar(v,low,n)+flag(st.dom,n)+oqMark(st.dom,n)+methMark(st.dom,n);}
   else if(k==='lit'){pre=trHtml('lit',i,tt);post=optStar(v,low,n);}
-  else post=optStar(v,low,n);
+  else{if(quality.geometry===3)pre=trHtml(k,i,tt);post=optStar(v,low,n);}
   return pre+fmt(v)+sx+(post?'<span class="mk">'+post+'</span>':'');}
 /* all numbers of the row of Table 1 for the selected degree, shown beside Figure A (first fact: nodes of the rule shown) */
-function rowFacts(r){var d=DOM[st.dom],i=st.n-1,items=[],nd=[r?fmt(r.n):(st.src==='lit'&&litOwnCount(st.dom,st.n)!=null?fmt(litOwnCount(st.dom,st.n)):'–'),t('nodes')];
-  if(st.dom!=='interval'){var pe=exactView('found',st.dom,st.n),ref=efficiencyReference(st.dom,st.n),dl=pe==null||ref.count==null?null:pe.n-ref.count;
+function rowFacts(r){var d=DOM[st.dom],i=st.n-1,items=[],nd=[r?fmt(r.n):(st.src==='lit'&&litOwnCount(st.dom,st.n)!=null?fmt(litOwnCount(st.dom,st.n)):'–'),t(quality.geometry===3?'embeddedHighNodes':'nodes')];
+  if(st.dom!=='interval'){var pe=exactView('found',st.dom,st.n),ref=efficiencyReference(st.dom,st.n),dl=pe==null||ref.count==null?null:ruleCost(pe)-ref.count;
     items.push([d.low[i]==null?'–':fmt(d.low[i]),t('colLow')]);items.push([ref.count==null?'–':fmt(ref.count),t('colAbz')]);items.push(nd);
     items.push([dl==null?'–':(dl>0?'+'+dl:(dl===0?'0':String(dl).replace('-','−'))),'Δ']);}
   else{var ir=efficiencyReference(st.dom,st.n);items.push([ir.count==null?'–':fmt(ir.count),t('colAbz')]);items.push(nd);}
+  if(r?.embedding&&r.embedding.status!=='not_applicable'){if(Number.isInteger(r.embedding.points))items.push([fmt(r.embedding.points),t('embeddedLowNodes')+' ('+t('rpDegree')+' '+fmt(r.embedding.degree)+')']);if(r.embedding.status==='found'){
+      items.push([fmt(r.embedding.shared??r.embedding.points),t('embeddedShared')]);
+      items.push([fmt(r.embedding.extra??0),t('embeddedExtra')]);
+      items.push([fmt(r.embedding.evaluations??r.n+(r.embedding.extra??0)),t('embeddedEvaluations')]);
+    }items.push([embeddingStatusLabel(r.embedding),t('embeddedValidation')]);}
   return items.map(function(x){return '<div class="fact"><b style="font-size:17px">'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');}
 /* weight histogram on a fixed logarithmic axis from 1e-6 to 1 (4 bins per decade); lighter or heavier weights fall into the outer bins, negative weights get their own bar at the left.
    The bars have the colour the nodes of that weight have in Figure A; the dashed line is the mean weight. */
@@ -5071,9 +5164,9 @@ function renderPtxt(){var r=viewRule(),d=DOM[st.dom];if(!r){$('#ptxt').textConte
   $('#ptxt').textContent=formatRule(r,d,expFmt);
   ptxtDirty=false;}
 $('#plist').addEventListener('toggle',function(){if(this.open&&ptxtDirty)renderPtxt();});
-function viewer(){degSteps();clearHover();clearHistSel();srcButtons();figTitles();var r=viewRule(),d=DOM[st.dom];if(r&&r.url&&r.id){var ra=document.createElement('a');ra.href=r.url;markExternalLink(ra);ra.textContent=t('ruleDetails');$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=st.n;syncDegreeRange($('#deg'),st.n);syncDegreeRange($('#deg2'),st.n);$('#deg2out').textContent=st.n;
+function viewer(){degSteps();clearHover();clearHistSel();srcButtons();figTitles();var r=viewRule(),d=DOM[st.dom];if(r&&r.url&&r.id){var ra=document.createElement('a');ra.href=r.url;markExternalLink(ra);ra.textContent=t('ruleDetails');$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=pairDegree(st.n);syncDegreeRange($('#deg'),st.n);syncDegreeRange($('#deg2'),st.n);$('#deg2out').textContent=pairDegree(st.n);
   if(!r){$('#rfacts').innerHTML=rowFacts(null);$('#whist').innerHTML='';$('#dhist').innerHTML='';$('#ptxt').textContent='';ptxtDirty=false;if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;return;}
-  $('#degout').textContent=st.n;syncDegreeRange($('#deg'),st.n);syncDegreeRange($('#deg2'),st.n);$('#deg2out').textContent=st.n;
+  $('#degout').textContent=pairDegree(st.n);syncDegreeRange($('#deg'),st.n);syncDegreeRange($('#deg2'),st.n);$('#deg2out').textContent=pairDegree(st.n);
   $('#rfacts').innerHTML=rowFacts(r);
   if(!r.pts){$('#whist').innerHTML='';$('#dhist').innerHTML='';renderPtxt();if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;return;}
   var ws=r.pts.map(lastCol),wmin=Math.min.apply(null,ws),wmax=Math.max.apply(null,ws);
@@ -6806,8 +6899,8 @@ function normSrc(){
 }
 function ruleFor(dom,n,src){var dm=DOM[dom].dim;if(isF(src))return famRule(src,dom,n);if(dm===1&&D1SRC.indexOf(src)>=0)return n>INTERP_MAXDEG||!inRepo(src,dom,n)?null:interpRule(src,n);if(src==='out')return OUT[dom]?poRule(dom,n):null;if(src==='lit')return litShown(dom,n);if(src==='gauss')return inRepo('gauss',dom,n)?gaussRule(dom,n):null;return DATA[dom][n];}
 function srcLabel(src,dom){if(isF(src))return famShort(src);return t(src==='out'?'srcOutB':src==='found'?'srcFound':(src==='lit'?'srcLitB':(src==='gauss'?(DOM[dom].dim===1?'srcGaussL':'srcGaussB'):(src==='lob'?'srcLobB':(src==='cc'?'srcCcB':'srcNcB')))));}
-function figTitles(){try{var d=DOM[st.dom];[['#fbA','ruleCartesian','xy'],['#fbAngle','ruleAngle','zw'],['#fbC','exampleCartesian','xy'],['#fbCAngle','exampleAngle','zw']].forEach(function(q){var e=document.querySelector(q[0]+' .figtag');if(e)e.textContent=d.dim===4?t(q[1]).replace(/([:：]).*$/,'$1 '+(q[2]==='xy'?t('projection4'):t('angleProjection4'))):t(q[1]);var cv=document.querySelector(q[0]+' canvas');if(cv)cv.setAttribute('aria-label',e.textContent);});var s=normSrc(),sl=srcLabel(s,st.dom),nm=t(fnLabelKey(st.fn,st.dom)),nn='n = '+st.n,set=function(k,x){var e=document.querySelector('[data-i='+k+']');if(e)e.textContent=t(k)+' '+x;};
-  set('figA','– '+sl+', '+d.lab[LANG]+', '+nn);set('figB','– '+d.lab[LANG]);set('figF','– '+d.lab[LANG]);
+function figTitles(){try{var d=DOM[st.dom];[['#fbA','ruleCartesian','xy'],['#fbAngle','ruleAngle','zw'],['#fbC','exampleCartesian','xy'],['#fbCAngle','exampleAngle','zw']].forEach(function(q){var e=document.querySelector(q[0]+' .figtag');if(e)e.textContent=d.dim===4?t(q[1]).replace(/([:：]).*$/,'$1 '+(q[2]==='xy'?t('projection4'):t('angleProjection4'))):t(q[1]);var cv=document.querySelector(q[0]+' canvas');if(cv)cv.setAttribute('aria-label',e.textContent);});var s=normSrc(),sl=srcLabel(s,st.dom),nm=t(fnLabelKey(st.fn,st.dom)),nn='n = '+pairDegree(st.n),set=function(k,x){var e=document.querySelector('[data-i='+k+']');if(e)e.textContent=t(k)+' '+x;};
+  set('figA','– '+sl+', '+d.lab[LANG]+', '+nn);if(quality.geometry===3){set('figB','– '+t('embeddedEvaluations')+' · '+d.lab[LANG]);set('figF','– '+t('embeddedEvaluations')+' · '+d.lab[LANG]);}else{set('figB','– '+d.lab[LANG]);set('figF','– '+d.lab[LANG]);}
   set('figD',t('figFor')+' '+nm+' ('+sl+', '+d.lab[LANG]+')');set('figE',t('figFor')+' '+nm+' ('+d.lab[LANG]+')');}catch(_){}}
 function evalRulePts(pts,dim,f){var s=0,N=pts.length,x=new Array(dim),i,a;for(i=0;i<N;i++){var p=pts[i];for(a=0;a<dim;a++)x[a]=p[a];s+=p[dim]*f(x);}return s;}
 function ruleValue(dom,n,k){var f=fdef(dom,k),r=ruleFor(dom,n,normSrc()),dim=DOM[dom].dim;if(!r||!r.pts)return NaN;return evalRulePts(r.pts,dim,f);}
@@ -6895,7 +6988,7 @@ function exErrors(){var key=st.dom+'|'+st.fn+'|'+normSrc();if(exErrCache[key])re
   for(var n=1;n<=EXMX(st.dom);n++){var rr=ruleFor(st.dom,n,st.src),q=NaN;
     if(rr&&rr.pts){if(rr.pts===prevP)q=prevQ;else{prevP=rr.pts;q=prevQ=evalRulePts(rr.pts,dim,f);}}
     else prevP=null;
-    out.push({n:n,q:q,err:Math.abs(q-ex.val),N:rr?rr.n:null,ok:!!rr&&isFinite(q)});}
+    out.push({n:n,q:q,err:Math.abs(q-ex.val),N:rr?rr.n:null,evals:rr?ruleCost(rr):null,ok:!!rr&&isFinite(q)});}
   return exErrCache[key]={ex:ex,rows:out};}
 /* Figure D: error of the rule the viewer shows at each degree; degrees without a rule of exactly that degree stay empty. */
 var exErrExactCache={};
@@ -6903,7 +6996,7 @@ function exErrorsExact(){var key=st.dom+'|'+st.fn+'|'+normSrc();if(exErrExactCac
   var ex=exactValue(st.dom,st.fn),f=fdef(st.dom,st.fn),dim=DOM[st.dom].dim,out=[];
   for(var n=1;n<=EXMX(st.dom);n++){var rr=viewRuleAt(n),q=NaN;
     if(rr&&rr.pts)q=evalRulePts(rr.pts,dim,f);
-    out.push({n:n,q:q,err:Math.abs(q-ex.val),N:rr?rr.n:null,ok:!!rr&&isFinite(q)});}
+    out.push({n:n,q:q,err:Math.abs(q-ex.val),N:rr?rr.n:null,evals:rr?ruleCost(rr):null,ok:!!rr&&isFinite(q)});}
   return exErrExactCache[key]={ex:ex,rows:out};}
 function fnButtons(){var b=$('#fnbtns');b.innerHTML='';if(FNL(st.dom).indexOf(st.fn)<0)st.fn=FNL(st.dom)[0];FNL(st.dom).forEach(function(k){var x=document.createElement('button');x.className='btn';x.setAttribute('aria-pressed',k===st.fn);x.textContent=t(fnLabelKey(k,st.dom));x.onclick=function(){st.fn=k;fnButtons();drawEx();exChart();exStem();};b.appendChild(x);});}
 var ex=$('#ex'),exAngle=$('#ex-angle'),exSvgD=$('#exchart'),exSvgE=$('#exchartN');
@@ -7040,14 +7133,14 @@ function gaussProduct(dom,m,f){var key=dom+'|'+st.fn+'|'+m;if(gpCache[key]!==und
   for(i=0;i<m;i++)for(j=0;j<m;j++)for(k=0;k<m;k++)s+=wu[i]*wu[j]*wu[k]*(1-u[j])*(1-u[k])*(1-u[k])*f([u[i]*(1-u[j])*(1-u[k]),u[j]*(1-u[k]),u[k]]);return gpCache[key]=s;}
 var litCache={};
 function litPoints(dom,f,exv,ev,FLOOR){var out=[],dim=DOM[dom].dim;if(!LIT[dom]||!LIT[dom].length)return out;var key=dom+'|'+st.fn;if(litCache[key])return litCache[key];
-  LIT[dom].forEach(function(r){if(!r.pts)return;var s=evalRulePts(r.pts,dim,f),e=Math.abs(s-exv)/ev;out.push({N:r.n,l:e>0?Math.max(FLOOR,Math.log10(e)):FLOOR,err:e,deg:r.deg});});
+  LIT[dom].forEach(function(r){if(!r.pts)return;var s=evalRulePts(r.pts,dim,f),e=Math.abs(s-exv)/ev;out.push({N:ruleCost(r),l:e>0?Math.max(FLOOR,Math.log10(e)):FLOOR,err:e,deg:r.deg});});
   out.sort(function(a,b){return a.N-b.N;});litCache[key]=out;return out;}
 var tsCache={};
 function typeKeys(dom){var fx=FAMX.filter(function(x){return famHas(x.k,dom);}).map(function(x){return x.k;});return (DOM[dom].dim===1?FORMULA.filter(function(k){return hasStored(k,dom);}):['out','found'].filter(k=>sourceAvailable(k,dom))).concat(fx);}
 function typeSeries(dom,k,f,exv,ev,FLOOR){var key=dom+'|'+st.fn+'|'+k;if(tsCache[key])return tsCache[key];var dim=DOM[dom].dim,pts=[],prevP=null,prevS=NaN;
   for(var n=1;n<=EXMX(dom);n++){var r=ruleFor(dom,n,k);if(!r||!r.pts){prevP=null;continue;}
     var s=(r.pts===prevP)?prevS:(prevP=r.pts,prevS=evalRulePts(r.pts,dim,f));
-    if(!isFinite(s))continue;var e=Math.abs(s-exv)/ev;pts.push({N:r.n,l:e>0?Math.max(FLOOR,Math.log10(e)):FLOOR,err:e,n:n});}
+    if(!isFinite(s))continue;var e=Math.abs(s-exv)/ev;pts.push({N:ruleCost(r),l:e>0?Math.max(FLOOR,Math.log10(e)):FLOOR,err:e,n:n});}
   pts.sort(function(a,b){return a.N-b.N||a.n-b.n;});return tsCache[key]=pts;}
 /* ---------- Abbildung E: zusammengesetzte Regeln ---------- */
 /* Composite rules: the domain is split into k parts per direction (k^dim congruent cells:
@@ -7113,9 +7206,9 @@ function compSeriesE(dom,piK,I,xmax){
       var r=ruleFor(dom,n,piK);
       if(!r||!r.pts||seen.indexOf(r)>=0)continue;
       seen.push(r);
-      if(r.n*c>xmax&&pi.some(function(o){return o.N>xmax;}))continue;
+      if(ruleCost(r)*c>xmax&&pi.some(function(o){return o.N>xmax;}))continue;
       var q=compRuleValue(dom,r.pts,f,cells);
-      if(isFinite(q))pi.push({N:r.n*c,l:lg(q),n:n});}
+      if(isFinite(q))pi.push({N:ruleCost(r)*c,l:lg(q),n:n});}
     pi.sort(function(a,b){return a.N-b.N;});
     out.push({key:piK,k:k,c:c,pts:pi});
     if(dim===1||!hasStored('gauss',dom))return;
@@ -7135,7 +7228,7 @@ function svgMsg(svg,W,H,dom){var msg=el('text',{x:W/2,y:H/2,'text-anchor':'middl
 function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#exchartN'),box=$('#fbE'),tip=$('#ctipE');svg.innerHTML='';if(tip)tip.style.display='none';var dom=st.dom,dim=DOM[dom].dim,sz=chartSize(svg,box,900,380),W=sz[0],H=sz[1],m={l:62,r:20,t:14,b:44},pw=W-m.l-m.r,ph=H-m.t-m.b,FLOOR=-16;
   if(!ptsReady(dom)){svgMsg(svg,W,H,dom);return;}
   var res=exErrors(),ev=Math.abs(res.ex.val)||1,f=fdef(dom,st.fn);
-  var selk=st.src,ours=res.rows.filter(function(r){return r.ok;}).map(function(r){return {N:r.N,l:r.err>0?Math.max(FLOOR,Math.log10(r.err/ev)):FLOOR,err:r.err/ev,n:r.n};});
+  var selk=st.src,ours=res.rows.filter(function(r){return r.ok;}).map(function(r){return {N:r.evals??r.N,l:r.err>0?Math.max(FLOOR,Math.log10(r.err/ev)):FLOOR,err:r.err/ev,n:r.n};});
   var lit=litPoints(dom,f,res.ex.val,ev,FLOOR);var tk=typeKeys(dom),tser={};tk.forEach(function(k){tser[k]=typeSeries(dom,k,f,res.ex.val,ev,FLOOR);});var allp=[].concat(ours);tk.forEach(function(k){allp=allp.concat(tser[k]);});
   var oth=(selk==='gauss'&&dim>1?[]:ours);tk.forEach(function(k){if(k!=='gauss'||dim===1)oth=oth.concat(tser[k]);});var xmax=Math.max.apply(null,oth.concat(lit).map(function(o){return o.N;}).concat([1]));
   var nice=1;outer:for(var e2=0;e2<5;e2++){for(var q2=0;q2<3;q2++){nice=[1,2,5][q2]*Math.pow(10,e2);if(xmax/nice<=Math.max(2,Math.min(8,Math.floor(pw/50))))break outer;}}xmax=CEIL(xmax/nice)*nice;
@@ -7155,7 +7248,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   for(var l=FLOOR;l<=top;l+=Math.max(2,2*Math.ceil((top-FLOOR)/20))){el('line',{x1:m.l,x2:W-m.r,y1:Y(l),y2:Y(l),'class':'grid'},svg);var tx=el('text',{x:m.l-8,y:Y(l)+4,'text-anchor':'end'},svg);tx.textContent='10';var ts=el('tspan',{dy:-5,'font-size':10},tx);ts.textContent=String(l).replace('-','−');}
   el('line',{x1:m.l,x2:W-m.r,y1:m.t+ph,y2:m.t+ph,'class':'axis'},svg);
   for(var v=0;v<=xmax+1e-9;v+=nice){var tt=el('text',{x:X(v),y:H-22,'text-anchor':'middle'},svg);tt.textContent=fmt(v);}
-  var at=el('text',{x:m.l+pw/2,y:H-4,'text-anchor':'middle'},svg);at.textContent=(COMP.on?t('evalsAx'):t('nodes'))+'  ·  '+t('relErr');
+  var at=el('text',{x:m.l+pw/2,y:H-4,'text-anchor':'middle'},svg);at.textContent=(quality.geometry===3?t('embeddedEvaluations'):COMP.on?t('evalsAx'):t('nodes'))+'  ·  '+t('relErr');
   var plot=chartPlot(svg,'clipE',m.l,m.t,pw,ph),hitE=[];
   function line(pts,color,dash,w,key,lab){var pe=el('polyline',{points:pts.map(function(o){return X(o.N)+','+Y(o.l);}).join(' '),fill:'none',stroke:'var('+color+')','stroke-width':w,'stroke-dasharray':dash,'stroke-linejoin':'round'},plot);
     pts.forEach(function(o){if(!o.cut){var px=X(o.N),py=Y(o.l);symEl(plot,key,px,py,3.2,o.l<=FLOOR);hitE.push({x:px,y:py,N:o.N,l:o.l,err:o.err,n:o.n,m:o.m,deg:o.deg,color:color,label:lab,key:key,hollow:o.l<=FLOOR});}});return pe;}
@@ -7197,7 +7290,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
     var meta=best.n!=null?'n = '+best.n:(best.deg!=null?'n = '+best.deg:(best.m!=null?'m = '+best.m:''));
     var evTxt=best.err!=null?fmtErr(best.err):fmtErr(Math.pow(10,best.l));
     tip.innerHTML='<div class="cth"><span class="ctk" style="color:var(--ink)">'+chartTipSymbol(best.key,best.hollow,false,best.opacity)+best.label+'</span></div>'+
-      '<div class="ctr"><span class="ctk">N</span><span class="ctv">'+fmt(best.N)+(meta?' ('+meta+')':'')+'</span></div>'+
+      '<div class="ctr"><span class="ctk">'+(quality.geometry===3?t('embeddedEvaluations'):'N')+'</span><span class="ctv">'+fmt(best.N)+(meta?' ('+meta+')':'')+'</span></div>'+
       '<div class="ctr"><span class="ctk">'+t('relErr')+'</span><span class="ctv">'+evTxt+'</span></div>';
     tip.style.display='block';placeBoxTip(box,tip,e.clientX-br.left,e.clientY-br.top);};
   svg.onpointerleave=function(){ringE.style.display='none';if(tip)tip.style.display='none';};
@@ -7215,7 +7308,7 @@ function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();fi
   for(var l=FLOOR;l<=top;l+=Math.max(2,2*Math.ceil((top-FLOOR)/20))){el('line',{x1:m.l,x2:W-m.r,y1:Y(l),y2:Y(l),'class':'grid'},svg);var tx=el('text',{x:m.l-8,y:Y(l)+4,'text-anchor':'end'},svg);tx.textContent='10';var ts=el('tspan',{dy:-5,'font-size':10},tx);ts.textContent=String(l).replace('-','−');}
   el('line',{x1:m.l,x2:W-m.r,y1:m.t+ph,y2:m.t+ph,'class':'axis'},svg);
   var xs=degStep(EXMX())*Math.max(1,Math.ceil(EXMX()/degStep(EXMX())*24/pw));for(var n=1;n<=EXMX();n++)if(n===1||n%xs===0){var t2=el('text',{x:X(n),y:H-18,'text-anchor':'middle'},svg);t2.textContent=n;}
-  var at=el('text',{x:m.l+pw/2,y:H-3,'text-anchor':'middle'},svg);at.textContent=t('degree')+'  ·  '+t('relErr');
+  var at=el('text',{x:m.l+pw/2,y:H-3,'text-anchor':'middle'},svg);at.textContent=t(quality.geometry===3?'embeddedDegrees':'degree')+'  ·  '+t('relErr');
   el('line',{x1:X(st.n),x2:X(st.n),y1:m.t,y2:m.t+ph,'class':'sel'},svg);
   var hvD=el('line',{x1:m.l,x2:m.l,y1:m.t,y2:m.t+ph,'class':'hv',style:'display:none'},svg);
   var plot=chartPlot(svg,'clipD',m.l,m.t,pw,ph),ng=el('g',{},plot),npg=null,npl=null;var nlp=vp(nl);if(nlp.length){npg=el('polygon',{points:nlp.map(function(p){return p.join(',');}).join(' ')+' '+nlp[nlp.length-1][0]+','+Y(-16)+' '+nlp[0][0]+','+Y(-16),fill:'var(--s-abz)','fill-opacity':.14,stroke:'none'},ng);
@@ -7231,7 +7324,7 @@ function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();fi
     var nn=Math.max(1,Math.min(EXMX(),Math.round(1+(vx-m.l)/pw*(EXMX()-1))));
     var xnn=X(nn);hvD.setAttribute('x1',xnn);hvD.setAttribute('x2',xnn);hvD.style.display='';
     var rw=res.rows[nn-1],nbv=nb[nn-1];
-    var h='<div class="cth">'+t('degree')+' = '+nn+(rw&&rw.ok?' · N = '+fmt(rw.N):'')+'</div>';
+    var h='<div class="cth">'+t(quality.geometry===3?'embeddedDegrees':'degree')+' = '+pairDegree(nn)+(rw&&rw.ok?' · N = '+fmt(rw.N)+(quality.geometry===3?' · '+t('embeddedEvaluations')+': '+fmt(rw.evals??rw.N):''):'')+'</div>';
     if(rw&&rw.ok)h+='<div class="ctr"><span class="ctk">'+chartTipSymbol(selk,rw.err/ev<1e-16||logs[nn-1]<=FLOOR)+t('relErr')+'</span><span class="ctv">'+fmtErr(rw.err/ev)+'</span></div>';
     if(isFinite(nbv))h+='<div class="ctr"><span class="ctk">'+chartTipSymbol('noise',false)+t('noiseLbl')+'</span><span class="ctv">'+fmtErr(nbv)+'</span></div>';
     tip.innerHTML=h;tip.style.display='block';placeBoxTip(box,tip,e.clientX-br.left,e.clientY-br.top);};
@@ -7530,7 +7623,7 @@ URLTOG.forEach(function(k){URLDEF.tog[k]=st[k];});
 function urlDefSrc(dom){
   if(dom==='interval'&&sourceAvailable('gauss',dom))return 'gauss';
   if(sourceAvailable('found',dom))return 'found';
-  var f=FAMX.filter(x=>x.f.role==='own'&&famHas(x.k,dom)).sort(function(a,b){
+  var f=FAMX.filter(x=>(quality.geometry===3||x.f.role==='own')&&famHas(x.k,dom)).sort(function(a,b){
     var aa=familyFilterSpec(a.f,dom),bb=familyFilterSpec(b.f,dom);
     return aa.geometry-bb.geometry||aa.weights.length-bb.weights.length;
   })[0];
@@ -7565,9 +7658,9 @@ function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){re
   var e=q.get('exauto');if(e==='0'||e==='1'){exV.auto=e==='1';$('#b-exauto').setAttribute('aria-pressed',exV.auto);}
   var dr=q.get('drill');if(dr==='0'||dr==='1'){DRILL.on=dr==='1';['#b-sub','#b-subE'].forEach(function(x){var b=$(x);if(b)b.setAttribute('aria-pressed',DRILL.on);});}}
 function urlState(lang){var q=['dom='+st.dom,'n='+st.n],path=URLL[lang||LANG];
-  if(workspace==='home')return path+'?tab=home&geometry='+quality.geometry+'&weights='+quality.weights+'&qualityVersion=2';
+  if(workspace==='home')return path+'?tab=home&geometry='+quality.geometry+'&weights='+quality.weights+'&qualityVersion=3';
   if(st.src!==urlDefSrc(st.dom)||st.preferredSrc)q.push('src='+encodeURIComponent(st.src));
-  q.push('geometry='+quality.geometry,'weights='+quality.weights,'qualityVersion=2');
+  q.push('geometry='+quality.geometry,'weights='+quality.weights,'qualityVersion=3');
   if(workspace!=='rule')q.push('tab='+workspace);
   if(workspace==='comparison'){
     st.pair.forEach(id=>q.push('compare='+encodeURIComponent(id)));
@@ -7651,6 +7744,7 @@ document.addEventListener('click',function(e){
 });
 function rebuildQualityModel(){
   applyQualityData();initRuleData();rebuildColumns();rebuildRuleCatalog();
+  initFamilySeries();initHeaderSymbols();
   VIEWC={};PTS_NEED={};exErrCache={};exErrExactCache={};litCache={};tsCache={};COMP.val={};comparisonRules=[];
   if(st.rule&&!storedSelection())st.rule=null;
   var preferred=st.preferredSrc||st.src;
@@ -7697,9 +7791,10 @@ function hydrateMeta(meta){
   if(meta.gl){ATLAS.gl=meta.gl;GL=meta.gl;glc={};gjc={};gjInterlaced={};grc={};gpCache={};if(typeof tsCache!=='undefined')tsCache={};}
   if(meta.refs){ATLAS.refs=meta.refs;REFS=meta.refs;}
   if(meta.formulaInterpolation){ATLAS.formulaInterpolation=meta.formulaInterpolation;}
+  if(meta.formulaEmbedding){ATLAS.formulaEmbedding=meta.formulaEmbedding;grc={};irc={};}
   META_ST='ready';
   ALL_FAMILY_RULES=new Map();
-  ATLAS.families.forEach(function(f){ALL_FAMILY_RULES.set(f,f.rules||{});if(f.formula)FORMULA_FILTERS[f.formula]=familyFilterSpec(f);});
+  ATLAS.families.forEach(function(f){ALL_FAMILY_RULES.set(f,f.rules||{});if(f.formula&&!f.embeddedOnly)FORMULA_FILTERS[f.formula]=familyFilterSpec(f);});
   if(!USER_INTERACTED)quality=readQuality(new URLSearchParams(INITIAL_SEARCH));
   applyQualityData();
   initRuleData();

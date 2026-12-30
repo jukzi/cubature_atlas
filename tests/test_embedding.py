@@ -1,0 +1,183 @@
+"""Fixed-coordinate companion search and independent numerical validation."""
+import contextlib
+import io
+import itertools
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+from scipy.special import roots_legendre
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+from embedding import compute, replace_embedding, replace_embedding_certificate, validate
+from add_embedding import main
+from rule_io import content_sha, unpack_rule
+
+
+def rule(domain, degree, rows, quality='PI'):
+    return dict(id='CA-C1-03-3-PI-TEST', domain=domain, degree=degree,
+                dimension=len(rows[0])-1, points=len(rows), nodes=rows, quality=quality)
+
+
+def simpson():
+    return rule('interval',3,[[-1,1/3],[0,4/3],[1,1/3]])
+
+
+def product(n):
+    x,w=roots_legendre(n)
+    return [[float(a),float(b),float(u*v)] for (a,u),(b,v) in itertools.product(zip(x,w),repeat=2)]
+
+
+class EmbeddedTests(unittest.TestCase):
+    def test_simpson_midpoint_is_smallest(self):
+        high=simpson()
+        found=compute(high)
+        self.assertEqual(found['status'],'found')
+        self.assertEqual(found['degree'],1)
+        self.assertEqual(found['points'],1)
+        self.assertEqual(found['weights'][0][0],1)
+        self.assertAlmostEqual(found['weights'][0][1],2)
+        self.assertEqual([],validate(dict(high,embedding=found)))
+        self.assertEqual([],validate(dict(unpack_rule(high),embedding=found)))
+        self.assertNotIn('embedding', high)
+
+    def test_signed_upper_can_have_positive_companion(self):
+        x=[[1/4,1/4,1/4,-4/5/6]]
+        for i in range(4):
+            b=[1/2 if i==j else 1/6 for j in range(4)]
+            x.append(b[:3]+[9/20/6])
+        high=rule('tetra',3,x,'NI')
+        found=compute(high)
+        self.assertEqual(found['points'],1)
+        self.assertEqual(found['quality'],'PI')
+        self.assertEqual([],validate(dict(high,embedding=found)))
+
+    def test_antipodal_pair_in_square_product(self):
+        high=rule('square',3,product(2))
+        found=compute(high)
+        self.assertEqual(found['points'],2)
+        self.assertEqual([],validate(dict(high,embedding=found)))
+        self.assertEqual(found,compute(high))
+
+    def test_full_rank_cardinal_polynomials(self):
+        x,w=roots_legendre(4)
+        high=rule('interval',7,[[float(a),float(b)] for a,b in zip(x,w)])
+        found=compute(high)
+        self.assertEqual(found['status'],'no_reduction')
+        self.assertEqual(found['points'],4)
+        self.assertIn('cardinal',found['reason'])
+        self.assertEqual([],validate(dict(high,embedding=found)))
+
+    def test_numerically_independent_nonproduct_nodes(self):
+        # Degree-five seven-node Dunavant triangle. All seven columns are
+        # independent already on the cubic lower moment space.
+        rows=[[1/3,1/3,.1125]]
+        for a,b,w in ((.05971587178977,.470142064105115,.066197076394253),
+                      (.797426985353087,.1012865073234565,.062969590272414)):
+            rows += [[a,b,w],[b,a,w],[b,b,w]]
+        found=compute(rule('triangle',5,rows))
+        self.assertEqual(found['status'],'no_reduction')
+        self.assertIn('full column rank',found['reason'])
+
+    def test_wrong_degree_duplicates_wrong_quality_and_weights(self):
+        high=simpson()
+        meta=dict(degree=1,points=1,status='found',weights=[[1,2.0]],quality='PI')
+        self.assertEqual([],validate(dict(high,embedding=meta)))
+        for patch in (dict(degree=2),dict(points=2),dict(weights=[[1,-2.0]]),dict(weights=[[1,0]]),
+                      dict(weights=[[True,2]]),dict(weights=[[3,2]]),dict(quality='PO'),
+                      dict(points=2,weights=[[1,1.],[1,1.]]),dict(weights=[[0,2.0]]),
+                      dict(weights=[[1,1.0]]),dict(status='no_reduction'),dict(status='unknown')):
+            self.assertTrue(validate(dict(high,embedding=dict(meta,**patch))),patch)
+        # Mixed-sign literature pairs are allowed; only the dedicated
+        # Atlas PI family excludes a signed lower companion.
+        neg=dict(degree=1,points=2,status='found',weights=[[2,-2]],extra_nodes=[[.5,4]],quality='NI')
+        self.assertEqual([],validate(dict(simpson(),embedding=neg)))
+        self.assertIn('Atlas embedded PI family',validate(dict(simpson(),family='embedded',embedding=neg))[0])
+
+    def test_reject_companion_with_smaller_degree_gap(self):
+        rows=product(3)
+        high=rule('square',4,rows)
+        lower=dict(status='found',degree=2,points=5,quality='PI',
+                   weights=[[0,5/9],[2,5/9],[4,16/9],[6,5/9],[8,5/9]])
+        self.assertIn('next degree',validate(dict(high,embedding=lower))[0])
+
+    def test_partial_embedding_requires_strictly_smaller_lower_count(self):
+        high=simpson()
+        # One shared positive abscissa and one low-only node at -1/2.
+        alpha=2/3
+        meta=dict(status='found',degree=1,points=2,quality='PI',weights=[[2,alpha]],
+                  extra_nodes=[[-.5,2-alpha]])
+        self.assertEqual([],validate(dict(high,embedding=meta)))
+        for patch in (dict(points=1),dict(weights=[]),dict(extra_nodes=[[-1,2-alpha]]),
+                      dict(extra_nodes=[[-.5,0]]),dict(extra_nodes=[[-.5,2-alpha,5]]),
+                      dict(extra_nodes=[[-.5,2-alpha],[-.5,.1]],points=3)):
+            self.assertTrue(validate(dict(high,embedding=dict(meta,**patch))),patch)
+        same=dict(status='found',degree=1,points=3,quality='PI',weights=[[0,.5],[1,1.],[2,.5]])
+        self.assertTrue(validate(dict(high,embedding=same)))
+
+    def test_resource_and_not_applicable_status_do_not_claim_count(self):
+        high=rule('square',3,product(2))
+        result=compute(high,budget=1)
+        self.assertEqual(result['status'],'unavailable')
+        self.assertNotIn('points',result)
+        self.assertEqual([],validate(dict(high,embedding=result)))
+        self.assertTrue(validate(dict(high,embedding=dict(result,points=4))))
+        high['degree']=1
+        self.assertEqual(compute(high),{'status':'not_applicable'})
+        self.assertEqual([],validate(dict(high,embedding=compute(high))))
+
+    def test_metadata_preserves_decimal_tokens_and_replaces_exactly(self):
+        raw=json.dumps(simpson(),indent=1).replace('1.3333333333333333','1.3333333333333333333333333333333333333')
+        core=content_sha(raw)
+        result=compute(json.loads(raw))
+        edited=replace_embedding(raw,result)
+        self.assertEqual(content_sha(edited),core)
+        self.assertIn('1.3333333333333333333333333333333333333',edited)
+        self.assertEqual(json.loads(edited)['embedding'],result)
+        self.assertEqual(edited,replace_embedding(edited,result))
+        self.assertTrue(validate(dict(json.loads(edited),embedding=dict(result,degree=2))))
+
+    def test_certificate_update_preserves_exact_lower_weight_tokens(self):
+        raw=json.dumps(simpson(),indent=1)
+        meta=dict(status='found',degree=1,points=1,quality='PI',weights=[[1,2.0]])
+        raw=replace_embedding(raw,meta).replace('[1,2.0]','[1,2.000000000000000000000000000000000000]')
+        tagged=replace_embedding_certificate(raw,{'ok':True,'hash':'example'})
+        self.assertIn('[1,2.000000000000000000000000000000000000]',tagged)
+        self.assertEqual(content_sha(raw),content_sha(tagged))
+        self.assertEqual(json.loads(tagged)['embedding']['certificate']['ok'],True)
+        updated=replace_embedding_certificate(tagged,{'ok':True,'hash':'new'})
+        self.assertEqual(updated,tagged.replace('example','new'))
+        with self.assertRaises(ValueError):
+            replace_embedding_certificate(json.dumps(simpson()),{})
+
+    def test_backfill_entry_point_dry_run_and_replay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'rules'/'CA-C1-03-3-PI-TEST.json'
+            path.parent.mkdir()
+            high=simpson()
+            raw=json.dumps(high,indent=1)
+            path.write_text(raw)
+            proof=dict(id=high['id'],sha=content_sha(raw),ok_stored=True,ok_exist=True)
+            path.with_suffix('.proof').write_text(json.dumps(proof))
+            report=Path(tmp)/'embed.jsonl'
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main([str(path),'--root',tmp,'--dry-run','--report',str(report)]),0)
+            self.assertEqual(path.read_text(),raw)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(['--root',tmp,'--apply-report',str(report)]),0)
+            updated=path.read_text()
+            self.assertEqual(content_sha(raw),content_sha(updated))
+            self.assertEqual(json.loads(updated)['embedding']['points'],1)
+            self.assertEqual(json.loads(path.with_suffix('.proof').read_text()),proof)
+            # Refuse to annotate a modified upper rule using stale proof or report.
+            path.write_text(raw.replace('0.3333333333333333','0.33333333333333'))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertNotEqual(main(['--root',tmp,'--apply-report',str(report)]),0)
+            self.assertNotIn('embedding',json.loads(path.read_text()))
+
+
+if __name__ == '__main__':
+    unittest.main()

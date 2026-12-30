@@ -45,6 +45,7 @@ var visA=true,visC=false,dirtyA=false,dirtyC=false,ptxtDirty=false,CERT={};
 const degSteps=()=>{},clearHover=()=>{hov.i=-1},srcButtons=()=>{},figTitles=()=>{},rowFacts=()=>'',renderPtxt=()=>{};
 const weightHist=()=>{};
 eval(read('var degreeRangeState=new WeakMap();','var comparisonRules='));
+const quality={geometry:2,weights:1},fmt=String;eval(read('function pairDegree(', 'function qualityForDomain('));
 eval(read('function viewer(){','/* ---------- dancing polynomial'));
 for(const [dom,pts] of Object.entries({
   tesseract:[radiusHalf,radius1,[0,0,0,1.01,1]],

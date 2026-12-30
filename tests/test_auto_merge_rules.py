@@ -61,6 +61,17 @@ class TestAutoMergeRules(unittest.TestCase):
         problems = amr.file_problems(files)
         self.assertIn("not a rule file: tools/auto_merge_rules.py", problems)
 
+    def test_embedding_cost_prefers_union_then_lower_count(self):
+        def pair(high,shared,extra):
+            return {"family":"embedded","domain":"square","degree":5,"quality":"PI",
+                    "nodes":[[i,0,1/high] for i in range(high)],
+                    "embedding":{"degree":3,"points":shared+extra,
+                                 "weights":[[i,1/(shared+extra)] for i in range(shared)],
+                                 "extra_nodes":[[i,1,1/(shared+extra)] for i in range(extra)]}}
+        self.assertIsNone(amr.improvement_problem(pair(12,5,0),pair(10,4,1)))
+        self.assertIn("more embedded",amr.improvement_problem(pair(10,4,1),pair(9,4,3)))
+        self.assertIsNone(amr.improvement_problem(pair(10,6,1),pair(10,4,1)))
+
     def test_improvement_problem(self):
         def rule(weights, quality="PI", degree=8, domain="square"):
             return {"domain": domain, "degree": degree, "quality": quality,

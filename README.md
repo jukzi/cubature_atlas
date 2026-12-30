@@ -31,7 +31,7 @@ In one dimension the answer has been known since Gauss. In higher dimensions it 
 
 **Proven, not just computed.** Floating-point searches can be wrong in the last digits, or worse. Here every stored rule is checked with interval arithmetic: the proof shows that an *exact* rule with the declared quality (such as positive or signed weights and interior or exterior nodes) and its nodes where the file says they are exists within a rigorous error bound of the stored numbers (`tools/verify_rigorous.py`). A rule without such a proof is not accepted.
 
-**Compare with published rules and proven bounds.** The [Atlas website](https://jukzi.github.io/cubature_atlas/) shows the current rules by domain, degree and quality filters (interior/exterior, symmetry, interpolation, boundary collocation, positive/equal/theoretical/signed weights) alongside literature results, proven lower bounds and the counting value Z. GitHub Actions rebuilds the tables and charts from the repository data.
+**Compare with published rules and proven bounds.** The [Atlas website](https://jukzi.github.io/cubature_atlas/) shows the current rules by domain, degree and quality filters (interior/exterior, symmetry, embedded cubature, interpolation, boundary collocation, positive/equal/theoretical/signed weights) alongside literature results, proven lower bounds and the counting value Z. GitHub Actions rebuilds the tables and charts from the repository data.
 
 The **counting value Z** estimates the number of nodes from the number of moment equations and unknowns. On domains with symmetry or fixed-weight constraints, the filter-adjusted reference estimates account for the corresponding degrees of freedom.
 

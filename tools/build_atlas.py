@@ -339,6 +339,30 @@ def stored_formula_interpolation(fams):
             for family, key in FORMULA_FAMILIES.items()}
 
 
+def embedding_summary(rule):
+    info = rule.get("embedding")
+    if not isinstance(info, dict):
+        return None
+    from verify_embedding import valid_certificate
+    result = {k: info[k] for k in ("degree", "points", "quality", "status") if k in info}
+    if info.get("status") == "found":
+        result["shared"] = len(info.get("weights", []))
+        result["extra"] = len(info.get("extra_nodes", []))
+        result["evaluations"] = rule["points"] + result["extra"]
+    cert = info.get("certificate")
+    result["certified"] = bool(info.get("status") == "found" and
+                               isinstance(cert, dict) and cert.get("status") == "proven" and
+                               valid_certificate(rule, path=rule.get("_path")))
+    return result
+
+
+def stored_formula_embedding(fams):
+    return {key: {str(r["degree"]): embedding_summary(r) for f in fams
+                  if f["id"] == family for r in f["rules"]
+                  if r["domain"] == "interval" and isinstance(r.get("embedding"), dict)}
+            for family, key in FORMULA_FAMILIES.items()}
+
+
 def formula_filter_properties(fams):
     """The compact page omits fixed formula families, but retains their guarantees."""
     return {FORMULA_FAMILIES[f["id"]]: f["filter"] for f in fams
@@ -435,13 +459,15 @@ def valid_family_filter(spec):
         return False
 
     def geometry(value):
-        return type(value) is int and 0 <= value <= 4
+        return type(value) is int and 0 <= value <= 5
 
     def weights(value):
         return (isinstance(value, list) and all(w in ("positive", "equal", "theoretical") for w in value)
                 and ("positive" in value or not value))
 
     if not geometry(spec.get("geometry")) or not weights(spec.get("weights")):
+        return False
+    if "embedded" in spec and type(spec["embedded"]) is not bool:
         return False
     for name, validator, extra in (("geometryByDomain", geometry, set()), ("weightsByDomain", weights, set()),
                                     ("productGeometry", geometry, {"default"}), ("geometryLimitByDomain", geometry, set())):
@@ -735,6 +761,20 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: quality in the id is %s but the data give %s" % (where, m.group(4), q))
     if fam_quality and q != fam_quality:
         errs.append("%s: family %s holds %s rules, this rule is %s" % (where, fam_id, fam_quality, q))
+    if r.get("embedding") is not None or fam_id == "embedded":
+        from embedding import validate
+        from verify_embedding import valid_certificate
+        errs.extend("%s: %s" % (where, e) for e in validate(r))
+        info = r.get("embedding") or {}
+        if fam_id == "embedded" and (not isinstance(info, dict) or info.get("status") != "found"):
+            errs.append("%s: embedded family requires a smaller lower-degree rule sharing at least one node" % where)
+        if require_proof and fam_id == "embedded" and not valid_certificate(r, path=r["_path"]):
+            errs.append("%s: missing verified shared-node embedding certificate" % where)
+        cert = info.get("certificate") if isinstance(info, dict) else None
+        if cert is not None and not isinstance(cert, dict):
+            errs.append("%s: malformed shared-node certificate" % where)
+        if require_proof and isinstance(cert, dict) and cert.get("status") == "proven" and not valid_certificate(r, path=r["_path"]):
+            errs.append("%s: invalid shared-node embedding certificate" % where)
     if fam_id == "interpolation":
         from add_interpolation import interpolation_metrics, memory_budget, space_dimension, Unavailable
         try:
@@ -1281,7 +1321,7 @@ def rule_filter_base(rule):
             # In 1D the facets are the two endpoints. The family-specific
             # multidimensional checker intentionally returns None for this case.
             if geometry >= 2 and rule["domain"] == "interval" and (                    np.any(np.abs(x[:, 0] + 1) <= INSIDE_TOL) and                    np.any(np.abs(x[:, 0] - 1) <= INSIDE_TOL)):
-                geometry = 4
+                geometry = 5
             with np.errstate(divide="ignore", invalid="ignore"):
                 deviation = theoretical_weight_deviation(rule["domain"], x, w)
             if np.isfinite(deviation) and deviation <= THEO_WEIGHT_TOL:
@@ -1295,20 +1335,47 @@ def rule_filter_properties(rule, family=None):
     base = rule.get(filter_key)
     if base is None:
         base = rule_filter_base(rule)
-    geometry = base["geometry"]
+    geometry = 5 if base["geometry"] == 4 else base["geometry"]
     # The metric alone is not a declaration of interpolation purpose.
     # Only the source family guarantee or its explicit literature bucket is.
     spec = (family or {}).get("filter") or {}
-    declared = spec.get("geometryByDomain", {}).get(rule["domain"], spec.get("geometry")) == 3
+    declared = spec.get("geometryByDomain", {}).get(rule["domain"], spec.get("geometry")) == 4
     path = rule.get("_path")
     if geometry >= 1 and (declared or (path and os.path.basename(os.path.dirname(os.path.dirname(path))) == "interpolation")):
-        geometry = max(geometry, 3)
+        geometry = max(geometry, 4)
     if geometry >= 2 and rule.get("_bc"):
-        geometry = 4
-    return {"geometry": geometry, "weights": list(base["weights"])}
+        geometry = 5
+    result = {"geometry": geometry, "weights": list(base["weights"])}
+    info = rule.get("embedding")
+    if geometry >= 1 and isinstance(info, dict) and info.get("status") == "found" and info.get("quality","").endswith("I"):
+        from verify_embedding import valid_certificate
+        path = rule.get("_path")
+        cert = info.get("certificate")
+        result["embedded"] = bool(isinstance(cert, dict) and cert.get("status") == "proven" and
+                                  valid_certificate(rule, path=path))
+        if result["embedded"]:
+            ids, lower = zip(*info["weights"])
+            x = np.asarray(rule["nodes"], dtype=float)[list(ids)]
+            w = np.asarray(lower, dtype=float)
+            extra = np.asarray(info.get("extra_nodes", []), dtype=float)
+            if extra.size:
+                x = np.vstack((x, extra[:, :-1]))
+                w = np.concatenate((w, extra[:, -1]))
+            both = []
+            if np.all(w > 0) and "positive" in base["weights"]:
+                both.append("positive")
+                if "equal" in base["weights"] and np.ptp(w) <= 1e-15*w.max():
+                    both.append("equal")
+                if "theoretical" in base["weights"]:
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        dev = theoretical_weight_deviation(rule["domain"], x, w)
+                    if dev is not None and np.isfinite(dev) and dev <= THEO_WEIGHT_TOL:
+                        both.append("theoretical")
+            result["embeddedWeights"] = both
+    return result
 
 
-def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None, formula_interpolation=None):
+def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None, formula_interpolation=None, formula_embedding=None):
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
     maxn = max_degree(fams, lc)
@@ -1362,10 +1429,17 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
             entry["filter"] = rule_filter_properties(r, f)
             if valid_interpolation(r.get("interpolation")):
                 entry["interpolation"] = r["interpolation"]
+            if isinstance(r.get("embedding"), dict):
+                info = r["embedding"]
+                entry["embedding"] = embedding_summary(r)
+                entry["embedding"]["certified"] = bool(entry["filter"].get("embedded"))
+
             if include_pts:
+                if isinstance(r.get("embedding"), dict) and r["embedding"].get("status") == "found":
+                    entry["embedding"].update({k: r["embedding"][k] for k in ("weights","extra_nodes") if k in r["embedding"]})
                 entry["pts"] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
             rules.setdefault(r["domain"], []).append(entry)
-        out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references", "tableOrder") if k in f} |
+        out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references", "tableOrder", "embeddedOnly") if k in f} |
                      {"quality": f.get("quality"), "filter": f.get("filter"),
                       "formula": FORMULA_FAMILIES.get(f["id"]), "rules": rules,
                       "folders": {d: rel(domain_directory(RULES, f["id"], d)) for d in rules},
@@ -1395,6 +1469,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
         "stored": stored or {},
         "formulaInterpolation": formula_interpolation if formula_interpolation is not None else stored_formula_interpolation(fams),
         "formulaFilters": formula_filters if formula_filters is not None else formula_filter_properties(fams),
+        "formulaEmbedding": formula_embedding if formula_embedding is not None else stored_formula_embedding(fams),
         "gl": stored_legendre(),
         "litcounts": lc,
         "links": links,
@@ -1627,6 +1702,10 @@ def index_page(fams, lang, t):
             label = "%s · %s %d · %d %s · %s" % (
                 t.get("dom_" + r["domain"], r["domain"]), t["rpDegree"],
                 r["degree"], r["points"], t["nodes"], weight)
+            info = embedding_summary(r)
+            if info and info["certified"]:
+                label += " · %s %d/%d (%d + %d %s)" % (t.get("qualityEmbedded", "Embedded"),
+                    info["degree"], r["degree"], r["points"], info["extra"], t["nodes"])
             parts.append('<li id="%s"><a target="_blank" rel="noopener" href="%s">%s</a> <small>(%s)</small></li>' % (
                 html.escape(r["id"], quote=True), html.escape(rule_url(r, lang), quote=True),
                 html.escape(label), html.escape(r["id"])))
@@ -1674,13 +1753,13 @@ def render_404(fams):
         'var SRC=%s;\n'
         'var FOLDERS=%s;\n'
         'var RULE_PATHS=%s;\n'
-        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/((?:literature\\/[1-4]d\\/[a-z0-9_]+|atlas\\/(?:sym|asym)\\/[A-Za-z0-9_]+|atlas\\/boundary_collocated)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|hyperball|sphere3|hypersphere))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/((?:literature\\/[1-4]d\\/[a-z0-9_]+|atlas\\/(?:sym|asym)\\/[A-Za-z0-9_]+|atlas\\/boundary_collocated)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|sphere3|hypersphere))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'var newer=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/(literature\\/[1-4]d\\/[a-z0-9_]+\\/(?:sym|asym|interpolation)\\/[a-z0-9_]+)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(newer&&[newer[1],newer[1].replace("literature/3d/sphere3/","literature/3d/hypersphere/"),newer[1].replace("literature/3d/hypersphere/","literature/3d/sphere3/")].some(function(p){return RULE_PATHS[newer[2]]===p+"/"+newer[2]+".json";})){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+RULE_PATHS[newer[2]]);return;}\n'
         'if(nested){if(nested[2]==="hypersphere")nested[2]="sphere3";var target=RULE_PATHS[nested[3]];if(!target&&Object.values(FOLDERS).some(function(f){return f[nested[2]]===nested[1];}))target=nested[1]+"/"+nested[3]+".json";if(!target&&nested[1].startsWith("literature/")){var slug=nested[1].split("/")[2];var f=Object.values(FOLDERS).find(function(f){return f[nested[2]]&&f[nested[2]].endsWith("/"+slug);});if(f)target=f[nested[2]]+"/"+nested[3]+".json";}if(target){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+target);return;}}\n'
-        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|hyperball|sphere3|hypersphere)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|sphere3|hypersphere)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(old){if(old[2]==="hypersphere")old[2]="sphere3";var rev=old[1]==="fully_symmetric"?"9866147f5494dcb832a2e3290818e6aca39c4ee9":"main";var folder=(FOLDERS[old[1]]||{})[old[2]]||old[1]+"/"+old[2];var path=rev==="main"&&RULE_PATHS[old[3]]||folder+"/"+old[3]+".json";location.replace("https://github.com/jukzi/cubature_atlas/blob/"+rev+"/rules/"+path);return;}\n'
-        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|hyperball|sphere3|hypersphere)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
+        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|sphere3|hypersphere)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
         'if(!m)return;\n'
         'var base=m[1]+(m[2]||""),dom=m[3]==="hypersphere"?"sphere3":m[3],sc=m[4],n=m[5];\n'
         'var q=["dom="+dom];\n'
@@ -1739,7 +1818,7 @@ def write_rule_zips(fams):
     def members(f, keep):
         fj = os.path.join(family_directory(RULES, f["id"]), "family.json")
         return [(rel(fj), fj, file_sha(fj))] + \
-               [(rel(r["_path"]), r["_path"], rule_sha(r)) for r in f["rules"] if keep(r)]
+               [(rel(r["_path"]), r["_path"], file_sha(r["_path"])) for r in f["rules"] if keep(r)]
     pack("cubature_atlas_degree_up_to_%d.zip" % LOW_DEG, [m for f in fams for m in members(f, lambda r: r["degree"] <= LOW_DEG)])
     for f in fams:
         pack(zip_family_name(f["id"]), members(f, lambda r: True))
@@ -1791,16 +1870,23 @@ def write_data_downloads(fams, light):
             fh.write(packed)
         files.append((name, len(packed)))
 
+    def full_embedding(entry):
+        info = by_id[entry["id"]].get("embedding")
+        if not isinstance(info,dict) or info.get("status") != "found":
+            return entry
+        return entry | {"embedding": entry["embedding"] | {
+            k: info[k] for k in ("weights","extra_nodes") if k in info}}
+
     def part(f, keep):
-        return f | {"rules": {d: [r for r in rs if keep(r)] for d, rs in f["rules"].items()}}
+        return f | {"rules": {d: [full_embedding(r) for r in rs if keep(r)] for d, rs in f["rules"].items()}}
     pack("atlas-degree-up-to-%d.json.gz" % LOW_DEG, [part(f, lambda r: r["deg"] <= LOW_DEG) for f in light["families"]])
     for f in light["families"]:
-        pack("atlas-%s.json.gz" % f["id"], [f])
+        pack("atlas-%s.json.gz" % f["id"], [part(f, lambda r: True)])
     with open(os.path.join(SITE, "data", "index.html"), "w", encoding="utf8") as fh:
         fh.write(download_index("Cubature Atlas: data (JSON)", files))
 
 
-def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, formula_filters=None, formula_interpolation=None):
+def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, formula_filters=None, formula_interpolation=None, formula_embedding=None):
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -1848,7 +1934,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
     for lang in LANGS:
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
-        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation)
+        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation, formula_embedding=formula_embedding)
         maxn = data["maxn"]
         if meta_url is None and "families" in data and "efficiencyReferences" in data:
             meta_digest, meta_packed = meta_file_payload(
@@ -1972,9 +2058,17 @@ def main():
         print("Building site...", flush=True)
         # the fixed formula rules are far too large for the page: it computes them and only needs to know which are stored
         site_fams = [f for f in fams if f["role"] != "gauss"]
+        for f in fams:
+            if f["role"] == "gauss":
+                eligible = [r for r in f["rules"] if
+                            (embedding_summary(r) or {}).get("certified")]
+                if eligible:
+                    site_fams.append(dict(f, rules=eligible, embeddedOnly=True))
+
         n = build_site(site_fams, texts, docs, stale_doc, preview=args.preview,
                        stored=stored_formula_degrees(fams), formula_filters=formula_filter_properties(fams),
-                       formula_interpolation=stored_formula_interpolation(fams))
+                       formula_interpolation=stored_formula_interpolation(fams),
+                       formula_embedding=stored_formula_embedding(fams))
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 

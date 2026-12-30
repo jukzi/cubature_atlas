@@ -1,0 +1,215 @@
+"""The embedded certificate must prove a common exact node set, not just two rules."""
+import json
+import math
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from fractions import Fraction
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+import verify_embedding as emb
+import verify_rigorous as vr
+from rule_io import unpack_rule
+
+
+class EmbeddedProofTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name)/'rule.json'
+
+    def write(self, rule):
+        self.path.write_text(json.dumps(rule),encoding='utf8')
+
+    def rule(self, rational=True, support=1, family='embedded'):
+        if rational:
+            x,w0,w1 = 1,1/3,4/3
+        else:
+            x,w0,w1 = math.sqrt(.5),2/3,2/3
+        lower = [[1,2]] if support == 1 else [[0,1],[2,1]]
+        return {'id':'test','family':family,'domain':'interval','degree':3,
+                'points':3,'dimension':1,'quality':'PI','origin':'found',
+                'nodes':[[-x,w0],[0,w1],[x,w0]],
+                'embedding':{'degree':1,'points':support,'weights':lower,
+                             'status':'found','quality':'PI'}}
+
+    def save_certificate(self, rule, p):
+        rule['embedding']['certificate'] = p
+        self.write(rule)
+        self.assertTrue(emb.valid_certificate(unpack_rule(rule),self.path),p)
+
+    def test_exact_common_rational_witness_and_binding(self):
+        rule = self.rule()
+        self.write(rule)
+        p = emb.certify(self.path)
+        self.assertEqual(p['mode'],'joint-rational-witness')
+        self.assertTrue(p['proved'])
+        self.assertLess(p['dist'],1e-12)
+        self.save_certificate(rule,p)
+        rule['embedding']['weights'][0][1] = 2.00001
+        self.write(rule)
+        self.assertFalse(emb.valid_certificate(unpack_rule(rule),self.path))
+        self.assertFalse(emb.certify(self.path)['proved'])
+
+    def test_joint_nonrational_with_too_few_lower_weights(self):
+        rule = self.rule(rational=False)
+        self.assertLess(rule['embedding']['points'],emb.dimension('interval',1))
+        self.write(rule)
+        p = emb.certify(self.path)
+        self.assertIn(p.get('mode'),('joint-krawczyk','joint-central-krawczyk'),p)
+        self.assertLess(p['dist'],1e-12)
+        self.save_certificate(rule,p)
+        # A separate high certificate cannot establish a compact lower rule.
+        rule['family'] = 'ordinary'
+        self.write(rule)
+        self.assertFalse(emb.certify(self.path,joint=False)['proved'])
+        rule['nodes'][1][0] = 1e-5
+        self.write(rule)
+        self.assertFalse(emb.valid_certificate(unpack_rule(rule),self.path))
+
+    def test_interval_linear_extension_of_real_high_certificate(self):
+        rule = self.rule(rational=False,support=2,family='ordinary')
+        self.write(rule)
+        proof = vr.check_rule(str(self.path))
+        proof['ok_stored'],proof['ok_exist'] = vr.verdict(proof)
+        self.assertTrue(proof['ok_exist'])
+        high_path = self.path.with_suffix('.proof')
+        high_path.write_text(json.dumps(proof),encoding='utf8')
+        p = emb.certify(self.path)
+        self.assertEqual(p.get('mode'),'upper-box-lower-weights',p)
+        self.assertLess(p['dist'],1e-11)
+        self.save_certificate(rule,p)
+        proof['exist']['dist'] *= 1e6
+        high_path.write_text(json.dumps(proof),encoding='utf8')
+        self.assertFalse(emb.valid_certificate(unpack_rule(rule),self.path))
+        proof['sha'] = 'wrong'
+        high_path.write_text(json.dumps(proof),encoding='utf8')
+        self.assertFalse(emb.certify(self.path,joint=False)['proved'])
+
+    def test_invalid_subset_or_quality(self):
+        for mutate in (
+                lambda r:r['embedding'].update(degree=2),
+                lambda r:r['embedding'].update(weights=[[0,1],[0,1]],points=2),
+                lambda r:r['embedding'].update(weights=[[0,-1],[2,3]],points=2,quality='NI'),
+                lambda r:r['embedding'].update(weights=[[3,2]])):
+            rule = self.rule()
+            mutate(rule)
+            self.write(rule)
+            self.assertFalse(emb.certify(self.path)['proved'])
+
+    def test_surface_joint_proofs(self):
+        for d,dom in ((3,'sphere'),(4,'sphere3')):
+            with self.subTest(dom=dom):
+                v = 4*math.pi if d==3 else 2*math.pi**2
+                r = {'id':'test','family':'embedded','domain':dom,'degree':3,
+                     'dimension':d,'points':2*d,'quality':'PI','origin':'found',
+                     'nodes':[[s*int(i==j) for i in range(d)]+[v/(2*d)]
+                              for j in range(d) for s in (-1,1)],
+                     'embedding':{'degree':1,'points':2,'quality':'PI','status':'found',
+                                  'weights':[[0,v/2],[1,v/2]]}}
+                self.write(r)
+                p = emb.certify(self.path)
+                self.assertEqual(p.get('mode'),'joint-surface-krawczyk',p)
+                self.assertTrue(p['antipodal'])
+                self.save_certificate(r,p)
+
+    def test_invalid_cached_certificates_and_redundant_degree(self):
+        r = self.rule()
+        for certificate in (None,[],42,{'status':'proven','reason':[]},'fake'):
+            r['embedding']['certificate'] = certificate
+            self.write(r)
+            self.assertFalse(emb.valid_certificate(unpack_rule(r),self.path))
+        # The lower Simpson formula is itself cubic-exact, so cannot form
+        # the requested d-2/d pair even though its support is a subset.
+        r = {'id':'test','family':'embedded','domain':'interval','degree':3,
+             'dimension':1,'points':5,'quality':'PI','origin':'found',
+             'nodes':[[-1,1/6],[-.5,2/3],[0,1/3],[.5,2/3],[1,1/6]],
+             'embedding':{'degree':1,'points':3,'quality':'PI','status':'found',
+                          'weights':[[0,1/3],[2,4/3],[4,1/3]]}}
+        self.write(r)
+        self.assertFalse(emb.certify(self.path)['proved'])
+
+    def partial_rule(self,rational=True,family='embedded'):
+        rule = self.rule(rational=rational,family=family)
+        x = -rule['nodes'][0][0]
+        # Degree one on two nodes: reuse the negative upper node, while
+        # the positive node 1/2 is exclusive to the lower formula.
+        rule['embedding'] = {'degree':1,'points':2,'quality':'PI','status':'found',
+                             'weights':[[0,2/(1+2*x)]],
+                             'extra_nodes':[[.5,2*x/(.5+x)]]}
+        return rule
+
+    def test_partial_rational_and_joint_nonlinear(self):
+        for rational,mode in ((True,'joint-rational-witness'),(False,'joint-krawczyk')):
+            with self.subTest(mode=mode):
+                rule = self.partial_rule(rational=rational)
+                self.write(rule)
+                p = emb.certify(self.path)
+                self.assertEqual(p.get('mode'),mode,p)
+                self.assertTrue(p['proved'])
+                self.save_certificate(rule,p)
+                rule['embedding']['extra_nodes'][0][0]=.50001
+                self.write(rule)
+                self.assertFalse(emb.valid_certificate(unpack_rule(rule),self.path))
+                self.assertFalse(emb.certify(self.path)['proved'])
+
+    def test_partial_interval_weight_extension(self):
+        rule = self.partial_rule(rational=False,family='ordinary')
+        self.write(rule)
+        proof = vr.check_rule(str(self.path))
+        proof['ok_stored'],proof['ok_exist'] = vr.verdict(proof)
+        self.assertTrue(proof['ok_exist'])
+        self.path.with_suffix('.proof').write_text(json.dumps(proof),encoding='utf8')
+        p = emb.certify(self.path,joint=False)
+        self.assertEqual(p.get('mode'),'upper-box-lower-weights',p)
+        self.save_certificate(rule,p)
+
+    def test_ordinary_pair_can_have_positive_high_and_signed_low(self):
+        rule = self.rule(family='ordinary')
+        rule['embedding'] = {'degree':1,'points':2,'quality':'NI','status':'found',
+                             'weights':[[2,-2]],'extra_nodes':[[.5,4]]}
+        self.write(rule)
+        p = emb.certify(self.path)
+        self.assertEqual(p.get('mode'),'joint-rational-witness',p)
+        self.assertTrue(p['proved'])
+        rule['family'] = 'embedded'
+        self.write(rule)
+        self.assertFalse(emb.certify(self.path)['proved'])
+
+    def test_partial_wrong_count_overlap_and_weight(self):
+        for mutate in (
+                lambda r:r['embedding'].update(points=3,extra_nodes=[[.5,1],[.25,1]]),
+                lambda r:r['embedding'].update(extra_nodes=[[0,1.3]]),
+                lambda r:r['embedding'].update(extra_nodes=[[.5,0]]),
+                lambda r:r['embedding'].update(weights=[],extra_nodes=[[.5,1],[-.5,1]])):
+            rule=self.partial_rule()
+            mutate(rule)
+            self.write(rule)
+            self.assertFalse(emb.certify(self.path)['proved'])
+
+    def test_exact_moments_cover_all_reference_domains(self):
+        volumes = {
+            'interval':(2,0),'triangle':(Fraction(1,2),0),'square':(4,0),
+            'disk':(1,1),'sphere':(4,1),'torus':(8,2),'tetra':(Fraction(1,6),0),
+            'cube':(8,0),'pyramid':(Fraction(4,3),0),'prism':(1,0),
+            'cone':(Fraction(1,3),1),'cylinder':(2,1),'shell':(Fraction(7,6),1),
+            'ball':(Fraction(4,3),1),'hypersphere':(2,2),'sphere3':(2,2),
+            'pentatope':(Fraction(1,24),0),'tesseract':(16,0),'hyperball':(Fraction(1,2),2),
+        }
+        from build_atlas import monomials
+        for dom,(volume,power) in volumes.items():
+            with self.subTest(dom=dom):
+                self.assertEqual(emb.moment(dom,(0,)*emb.DIM[dom]),(volume,power))
+                # Independently compare every moment through degree 4 with
+                # the website's existing moment formula implementation.
+                exps,targets = monomials('sphere3' if dom=='hypersphere' else dom,4)
+                for e,t in zip(exps,targets):
+                    q,k = emb.moment(dom,tuple(map(int,e)))
+                    self.assertAlmostEqual(float(q)*math.pi**k,t,places=11)
+                self.assertEqual(len(emb.indices(dom,4,independent=True)),
+                                 emb.dimension(dom,4,independent=True))
+
+
+if __name__ == '__main__':
+    unittest.main()

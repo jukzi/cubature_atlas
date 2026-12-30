@@ -86,7 +86,7 @@ def should_minimize(role, domain, quality, family=None):
     """True if tools/minimize_l2.py should be run on this rule."""
     if role in ("literature", "gauss"):
         return False
-    if family in ("boundary_collocated", "boundary_collocated_recursive", "theoretical_weights", "interpolation"):
+    if family in ("boundary_collocated", "boundary_collocated_recursive", "theoretical_weights", "interpolation", "embedded"):
         # Interpolatory cubature preserves its selected unisolvent nodes.
         return False
     if family == "equal_weights":
@@ -218,6 +218,8 @@ def unchanged_proven_copy(rule_path, raw, target_path, base):
         current = json.loads(raw, parse_float=number, parse_int=number)
         prior.pop("interpolation", None)
         current.pop("interpolation", None)
+        prior.pop("embedding", None)
+        current.pop("embedding", None)
         if prior != current or not has_matching_proof(rule_path):
             return False
         return Path(rule_path).with_suffix(".proof").read_text(encoding="utf8") == prior_proof_raw
@@ -240,6 +242,54 @@ def interpolation_metadata_only(rule_path, base):
     except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
         return False
     return unchanged_proven_copy(rule_path, raw, target, base)
+
+
+def embedding_metadata_only(rule_path, base):
+    """Reuse only an unchanged trusted upper proof, never a proof of the pair."""
+    raw = Path(rule_path).read_text(encoding="utf8")
+    target = os.path.relpath(rule_path, ROOT).replace(os.sep, "/")
+    try:
+        info = json.loads(raw).get("embedding")
+        prior = json.loads(base_file(base, target))
+        if not isinstance(info, dict) or prior.get("embedding") == info:
+            return False
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
+        return False
+    return unchanged_proven_copy(rule_path, raw, target, base)
+
+
+def certify_embeddings(paths, metadata_only=()):
+    """Independently verify joint exactness; do not infer it from upper proof."""
+    changed = []
+    for path in paths:
+        raw = Path(path).read_text(encoding="utf8")
+        rule = json.loads(raw)
+        info = rule.get("embedding")
+        if not isinstance(info, dict) or info.get("status") != "found":
+            continue
+        claimed = (info.get("certificate") or {}).get("status") == "proven"
+        required = rule.get("family") == "embedded" or claimed
+        if path in metadata_only and not required:
+            # Backfill reports numerical evidence first. Bulk metadata PRs
+            # never start thousands of expensive joint proofs implicitly.
+            continue
+        from embedding import replace_embedding_certificate
+        from verify_embedding import certify
+        result = certify(path, joint=True if required else None)
+        # Numerical metadata may be useful even when shared-node existence
+        # cannot yet be certified; only the dedicated family requires proof.
+        if result.get("status") != "proven":
+            if required:
+                raise ValueError("%s: shared-node proof failed: %s" % (path, result.get("reason")))
+            continue
+        if result != info.get("certificate"):
+            updated = replace_embedding_certificate(raw, result)
+            if content_sha(raw) != content_sha(updated):
+                raise ValueError("embedding edit changed upper rule core")
+            Path(path).write_text(updated, encoding="utf8")
+            changed.append(path)
+        print("%s: shared-node embedding proven (%s)" % (path, result.get("mode")), flush=True)
+    return changed
 
 
 def validate_copied_rule(rule_path, base):
@@ -321,6 +371,9 @@ def copy_rule_text(source_raw, source_path, target_id, target_family):
     source["copied_from"] = source_path
     source["method"] = "Exact copy of " + source_path + "; nodes and weights unchanged. " + old_method
     source["status"] = "proposed"
+    if isinstance(source.get("embedding"), dict):
+        source["embedding"] = dict(source["embedding"])
+        source["embedding"].pop("certificate", None)
     new = dumps_rule(source)
     if content_sha(new) != content_sha(source_raw) or exact_rule_core(new) != exact_rule_core(source_raw):
         raise ValueError("copy changed the exact numeric data")
@@ -420,7 +473,7 @@ def minimize_rule_if_applicable(rule_path, time_limit=None, base=None):
     domain = data.get("domain")
     quality = data.get("quality")
     family = data.get("family")
-    if not should_minimize(role, domain, quality, family=family):
+    if (data.get("embedding") or {}).get("status") == "found" or not should_minimize(role, domain, quality, family=family):
         print("%s: skipping minimisation (role=%s, family=%s, domain=%s, quality=%s)" % (rel, role, family, domain, quality), flush=True)
         return False
     before = Path(rule_path).read_text(encoding="utf8")
@@ -543,7 +596,14 @@ def main():
             print("%s: invalid copy or rule data: %s" % (os.path.relpath(path, ROOT), exc), file=sys.stderr, flush=True)
             return 1
     if args.check_pending:
-        pending = [os.path.relpath(f, ROOT) for f in files if not has_matching_proof(f)]
+        pending = []
+        for f in files:
+            if not has_matching_proof(f):
+                pending.append(os.path.relpath(f, ROOT))
+                continue
+            data = json.loads(Path(f).read_text(encoding="utf8"))
+            if data.get("family") == "embedded" and (data.get("embedding", {}).get("certificate", {}).get("status") != "proven"):
+                pending.append(os.path.relpath(f, ROOT))
         if pending:
             for p in pending:
                 print("pending proof: %s" % p, file=sys.stderr, flush=True)
@@ -561,7 +621,7 @@ def main():
     # A pure interpolation metadata update keeps the exact previously proved
     # rule, status, every non-interpolation field and the identical sidecar.
     # The trusted main blob, not a proof supplied by the PR, is the evidence.
-    metadata_only = [f for f in files if interpolation_metadata_only(f, args.base)]
+    metadata_only = [f for f in files if interpolation_metadata_only(f, args.base) or embedding_metadata_only(f, args.base)]
     proof_files = [f for f in files if f not in metadata_only]
     needs_prep = [f for f in proof_files if not is_proven_and_ready(f)]
     print("Changed rule files: %d (%d need preparation; %d retain exact trusted proofs)" %
@@ -677,13 +737,34 @@ def main():
             report.write_text(json.dumps(result, indent=1) + "\n", encoding="utf8")
         if args.summary:
             with open(args.summary, "a", encoding="utf8") as summary:
-                summary.write("\nRetained %d byte-identical strict proofs from the comparison revision (interpolation-only metadata).\n" % len(metadata_only))
+                summary.write("\nRetained %d byte-identical strict proofs from the comparison revision (metadata-only edits).\n" % len(metadata_only))
+
+    # Scan affordable newly proven rules. The full stock scan is deliberately
+    # a separate resumable operation: do not make high-degree rule CI wait for
+    # a large dense lower-degree solve.
+    for path in editable:
+        finalize_rule_metadata(path)
+    scan_targets = [f for f in proof_files if has_matching_proof(f) and not
+                    json.loads(Path(f).read_text(encoding="utf8")).get("embedding")]
+    if scan_targets:
+        try:
+            subprocess.run([sys.executable, os.path.join(TOOLS, "add_embedding.py"),
+                            "--seconds", "8", "--max-work", "2e7"] + scan_targets,
+                           cwd=ROOT, timeout=15, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            print("Embedding scan deferred to the independent backfill.", flush=True)
+
+    # The upper proof now exists. Verify any proposed lower weights on the
+    # same exact upper nodes before publishing Embedded filter membership.
+    try:
+        embedding_updates = certify_embeddings(files, metadata_only)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        print("Shared-node embedding verification failed: " + str(exc), file=sys.stderr, flush=True)
+        return 1
 
     # Step 4: finalise metadata (symmetry and status 'proven') and run the full changed-rule check.
-    if needs_prep:
+    if needs_prep or embedding_updates:
         print("Step 4/4: Finalising metadata and running full check on changed rules...", flush=True)
-        for path in editable:
-            finalize_rule_metadata(path)
         rc = run_step([
             sys.executable, os.path.join(TOOLS, "build_atlas.py"),
             "--base", args.base, "--changed", "--jobs", str(args.jobs),
@@ -715,7 +796,7 @@ def main():
         except (OSError, subprocess.TimeoutExpired):
             print("Interpolation calculation deferred to the independent backfill.", flush=True)
     if args.changed_list:
-        updates = working_tree_rule_updates(new_literature + metric_targets)
+        updates = working_tree_rule_updates(new_literature + metric_targets + embedding_updates + scan_targets)
         Path(args.changed_list).write_text("\n".join(updates) + ("\n" if updates else ""), encoding="utf8")
         print("Updated/created files for commit: %d" % len(updates), flush=True)
     return 0

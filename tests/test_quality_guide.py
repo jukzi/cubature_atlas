@@ -25,21 +25,26 @@ class QualityGuide(unittest.TestCase):
         self.assertIn("var panel=target.closest('[data-workspace]');",page)
         self.assertIn("if(panel)showWorkspace(panel.dataset.workspace);",page)
         figures=[ET.fromstring(s) for s in re.findall(r'<svg class="qg-figure".*?</svg>',guide,re.S)]
-        self.assertEqual(len(figures),9)
+        self.assertEqual(len(figures),10)
         def nodes(fig):return [n for n in fig.findall('circle') if 'qg-node' in n.get('class','').split()]
         def elements(fig,cls):return [n for n in fig.iter() if cls in n.get('class','').split()]
-        ids=['CA-T2-06-10-PO-MPC','CA-T2-06-11-PI-MPC','CA-T2-04-6-PI-MSYM','CA-C1-07-4-PI-GL','CA-T2-03-10-PI-SBP','CA-T2-03-4-NI-DU','CA-C2-05-7-PI-MPC','CA-T2-03-6-PI-EQW','CA-T2-03-6-PI-TW']
+        ids=['CA-T2-06-10-PO-MPC','CA-T2-06-11-PI-MPC','CA-T2-04-6-PI-MSYM','CA-C1-05-5-PI-NC','CA-C1-07-4-PI-GL','CA-T2-03-10-PI-SBP','CA-T2-03-4-NI-DU','CA-C2-05-7-PI-MPC','CA-T2-03-6-PI-EQW','CA-T2-03-6-PI-TW']
         self.assertEqual([f.get('data-rule') for f in figures],ids)
-        self.assertEqual([len(nodes(f)) for f in figures],[10,11,6,4,10,4,7,6,6])
+        self.assertEqual([len(nodes(f)) for f in figures],[10,11,6,8,4,10,4,7,6,6])
         self.assertEqual(len(elements(figures[0],'qg-out-ring')),3)
         self.assertEqual(len(elements(figures[2],'qg-mirror')),3)
-        self.assertEqual(len(elements(figures[4],'qg-edge-ring')),9)
-        self.assertEqual([n.get('class') for n in nodes(figures[5])].count('qg-node qg-neg'),1)
-        self.assertEqual(len({n.get('r') for n in nodes(figures[7])}),1)
-        self.assertGreater(len({n.get('r') for n in nodes(figures[8])}),1)
-        self.assertEqual(len(elements(figures[8],'qg-density')),4)
+        self.assertEqual(len(elements(figures[5],'qg-edge-ring')),9)
+        self.assertEqual([n.get('class') for n in nodes(figures[6])].count('qg-node qg-neg'),1)
+        self.assertEqual(len({n.get('r') for n in nodes(figures[8])}),1)
+        self.assertGreater(len({n.get('r') for n in nodes(figures[9])}),1)
+        self.assertEqual(len(elements(figures[9],'qg-density')),4)
+        # Boole and Simpson share a proper subset of the high-rule nodes.
+        high=nodes(figures[3])[:5]
+        low=nodes(figures[3])[5:]
+        self.assertEqual({n.get('cx') for n in low},{n.get('cx') for n in high[::2]})
+        self.assertIn('n = 3/5 · N = 3/5',guide)
         # The cubic is evaluated at the real four-point Gauss-Legendre nodes.
-        interp=figures[3]
+        interp=figures[4]
         samples=elements(interp,'qg-sample')
         self.assertEqual(len(samples),4)
         self.assertEqual(len(elements(interp,'qg-interpolation-guide')),4)
@@ -56,7 +61,7 @@ class QualityGuide(unittest.TestCase):
     def test_short_labels_and_translated_hover_guide(self):
         en=json.loads((ROOT/'i18n'/'en.json').read_text(encoding='utf8'))
         self.assertEqual((en['qualityOuter'],en['qualityInner'],en['qualityNegative']),('Outside','Inside','Negative'))
-        keys=['quality'+name+'Detail' for name in ('Outer','Inner','Symmetric','Interpolation','Boundary','Negative','Positive','Equal','Theoretical')]
+        keys=['quality'+name+'Detail' for name in ('Outer','Inner','Symmetric','Embedded','Interpolation','Boundary','Negative','Positive','Equal','Theoretical')]
         keys+=['qualityGuideTitle','qualityGuideIntro','qualityGuideFamily','qualityGuideLegend','qualityGuidePos','qualityGuideNeg','qualityGuideOut','qualityGuideSize']
         for lang in ('de','ru','zh'):
             tr=json.loads((ROOT/'i18n'/f'{lang}.json').read_text(encoding='utf8'))

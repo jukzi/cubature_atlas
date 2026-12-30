@@ -47,6 +47,28 @@ class HomeStaticTests(unittest.TestCase):
         self.assertEqual(table["interval", 2]["deg"], 3)
         self.assertEqual(table["interval", 2]["n"], 2)
 
+    def test_embedded_filter_exact_grade_and_secondary_count(self):
+        def pair(rid, degree, count, lower, certified=True, extra=0):
+            return {"id":rid,"deg":degree,"n":count,"q":"PI",
+                    "filter":{"geometry":1,"weights":["positive"],"embedded":certified,
+                              "embeddedWeights":["positive"] if certified else []},
+                    "embedding":{"status":"found","degree":degree-2,"points":lower,"certified":certified,"shared":lower-extra,"extra":extra,"evaluations":count+extra}}
+        data={"families":[{"id":"own","role":"own","filter":{"geometry":1,"weights":["positive"]},
+               "rules":{"triangle":[pair("more-low",5,12,8),pair("less-low",5,12,6),
+                                     pair("not-certified",5,11,4,False),pair("higher",7,20,7),
+                                     pair("partial",5,9,5,extra=2),pair("expensive-partial",5,8,7,extra=6)]}}]}
+        result=static.best_table(data,geometry=3)
+        self.assertNotIn(("triangle",4),result)
+        self.assertEqual(result["triangle",5]["id"],"partial")
+        self.assertEqual(result["triangle",5]["n"],9)
+        self.assertEqual(result["triangle",5]["evaluations"],11)
+        self.assertEqual(result["triangle",7]["id"],"higher")
+        self.assertEqual(static.best_table(data,geometry=3,weights="equal"),{})
+        matrix=static.home_matrix_payload(data,"en")
+        ix=matrix["homeMatrix"]["3,1"]["triangle"][4]
+        self.assertEqual(matrix["homeRules"][ix][0],9)
+        self.assertEqual(matrix["homeRules"][ix][5:], [5,11,3,2])
+
     def test_raw_home_is_visible_translated_and_linked(self):
         for lang in atlas.LANGS:
             with self.subTest(lang=lang):
@@ -169,6 +191,12 @@ assert.equal(mismatches.length,0);
 
     @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
     def test_home_matrix_payload_matches_all_quality_filters(self):
+        # Positive partial pair with a different high-rule count and total cost.
+        records=self.data["families"][0]["rules"]["triangle"]
+        for r,lower,shared in [(records[0],4,4),(records[1],5,2)]:
+            extra=lower-shared
+            r["filter"].update(embedded=True,embeddedWeights=["positive"])
+            r["embedding"]={"status":"found","degree":3,"points":lower,"shared":shared,"extra":extra,"evaluations":r["n"]+extra,"certified":True}
         home_data = static.home_matrix_payload(self.data, "en")
         payload = {"template": self.template, "data": self.data, "home": home_data}
         script = r"""
@@ -189,7 +217,7 @@ for (const d of domains) {
  let fn=eval('('+block.slice(p+'gauss:seq('.length,q+1)+')');
  DOM[d]={gauss:Array.from({length:20},(_,i)=>fn(i+1))};
 }
-for (let g=0; g<=4; g++) {
+for (let g=0; g<=5; g++) {
   for (let w=0; w<=3; w++) {
     const ATLAS=JSON.parse(JSON.stringify(input.data));
     const FORMULA_FILTERS={...ATLAS.formulaFilters}, ALL_FAMILY_RULES=new Map(ATLAS.families.map(f=>[f,f.rules]));
@@ -211,7 +239,7 @@ for (let g=0; g<=4; g++) {
     for(let n=1;n<=19;n++)for(const d of domains){
       const a=fullResults[d+':'+n], b=homeBestRule(d,n);
       assert.equal(Boolean(a), Boolean(b), `${g},${w},${d},${n}`);
-      if(a)for(const k of ['n','deg','id','src'])assert.equal(a[k],b[k],`${g},${w},${d},${n}:${k}`);
+      if(a)for(const k of (g===3?['n','deg','id','src','lowerCount','evaluations','shared','extra']:['n','deg','id','src']))assert.equal(a[k],b[k],`${g},${w},${d},${n}:${k}`);
     }
   }
 }

@@ -169,6 +169,18 @@ def improvement_problem(old, new):
         return "quality worse: " + str(old.get("quality")) + " -> " + str(new.get("quality"))
     old_n = len(old["nodes"])
     new_n = len(new["nodes"])
+    if old.get("family") == new.get("family") == "embedded":
+        def pair_cost(rule):
+            info = rule.get("embedding") or {}
+            return (len(rule["nodes"]) + len(info.get("extra_nodes", [])),
+                    info.get("points", float("inf")))
+        a, b = pair_cost(old), pair_cost(new)
+        if b < a:
+            return None
+        if b > a:
+            return "more embedded evaluations or lower-rule nodes: %s -> %s" % (a,b)
+        # At equal pair cost keep normal weight-quality tie breaker.
+        old_n = new_n = a[0]
     if new_n < old_n:
         return None
     if new_n > old_n:
