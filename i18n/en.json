@@ -335,7 +335,7 @@
   "title": "Cubature Atlas",
   "titleHtml": "Cubature <em>Atlas</em>",
   "pageTitle": "Cubature Atlas – smallest known quadrature and cubature rules with positive weights",
-  "metaDesc": "Best known quadrature and cubature rules with few points and positive weights on the interval, triangle, square, tetrahedron and cube, each with an interval-arithmetic proof, and source code.",
+  "metaDesc": "Find verified polynomial-exact quadrature and cubature rules by degree for triangle, disk, sphere, tetrahedron, cube and other 1D–4D domains. Download points and weights.",
   "linkRepo": "GitHub repository",
   "linkData": "all data (JSON)",
   "linkZip": "all rules (ZIP)",
@@ -875,5 +875,13 @@
   "homeMatrixNote": "A higher-degree rule can also cover a lower degree. A dash means no viewable rule meets the selected filter (or the filter is not applicable to that domain). Published counts without stored points are not included here.",
   "homeDomainsLink": "Explore the domains →",
   "homeMissing": "No matching viewable rule",
-  "homeBestTitle": "What makes a rule best?"
+  "homeBestTitle": "What makes a rule best?",
+  "homeNoScript": "This overview uses the default filters: symmetric rules with positive weights. Enable JavaScript for interactive views and filters, or browse the static rule index",
+  "ogImageAlt": "Cubature Atlas: a seven-node, degree-five rule on a triangle, with circle sizes representing weights",
+  "seoPositiveWeights": "positive weights",
+  "seoNegativeWeights": "negative weights allowed",
+  "dom_tesseract": "Tesseract",
+  "dom_pentatope": "Pentatope",
+  "dom_hyperball": "Hyperball",
+  "dom_sphere3": "Hypersphere"
 }
