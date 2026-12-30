@@ -102,6 +102,12 @@
     "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
   },
   {
+    "y": "1973",
+    "t": "P. W. Hemker: A sequence of nested cubature rules. Stichting Mathematisch Centrum, report NW 3/73 (1973).",
+    "u": "https://ir.cwi.nl/pub/9067",
+    "n": 174
+  },
+  {
     "y": "1975",
     "t": "R. Piessens, A. Haegemans: Cubature formulas of degree nine for symmetric planar regions. Mathematics of Computation 29(131) (1975), 810–815. Two 18-point rules for the square and one for the disk, 20 digits.",
     "u": "https://doi.org/10.1090/S0025-5718-1975-0368393-5",
