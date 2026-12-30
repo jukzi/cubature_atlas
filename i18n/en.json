@@ -871,9 +871,10 @@
   "homeProductExample": "Product · 9",
   "homeCompactExample": "Compact · 7",
   "homeMatrixTitle": "Best known rules by domain and degree",
-  "homeMatrixIntro": "Select a geometry and weight filter above. Each cell gives the fewest points among available, viewable rules exact through at least that degree. Click the number to see the rule.",
+  "homeMatrixIntro": "For a given degree and the chosen filters, fewer points means fewer function evaluations. We show the smallest known usable rule that is exact through at least that degree, not necessarily a mathematically proven minimum. Choose the filters below and click a number to view its rule.",
   "homeMatrixNote": "A higher-degree rule can also cover a lower degree. A dash means no viewable rule meets the selected filter (or the filter is not applicable to that domain). Published counts without stored points are not included here.",
   "homeDomainsLink": "Explore the domains →",
   "homeMissing": "No matching viewable rule",
-  "homeUse": "Explore more:"
+  "homeUse": "Explore more:",
+  "homeBestTitle": "What makes a rule best?"
 }

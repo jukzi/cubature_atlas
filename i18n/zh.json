@@ -846,11 +846,12 @@
     "homeProductExample": "ba4749e4af942c57",
     "homeCompactExample": "d1b31ee6606abe6c",
     "homeMatrixTitle": "99e45f3816888511",
-    "homeMatrixIntro": "f4409c8aad2d20a4",
+    "homeMatrixIntro": "be6acd13cd74b884",
     "homeMatrixNote": "8b73770b3db2dadf",
     "homeDomainsLink": "82522d55c3d330a5",
     "homeMissing": "ed76848c33b3d5d6",
-    "homeUse": "82e4be56a709677a"
+    "homeUse": "82e4be56a709677a",
+    "homeBestTitle": "107f58ba0d241fff"
   },
   "workspaceLabel": "图集工作区",
   "workspaceOverview": "概览",
@@ -1723,9 +1724,10 @@
   "homeProductExample": "乘积 · 9",
   "homeCompactExample": "紧凑 · 7",
   "homeMatrixTitle": "各积分区域和次数的最佳已知公式",
-  "homeMatrixIntro": "在上方设置几何与权重筛选条件。每个单元格显示可查看且至少达到该次数的公式中最少的节点数。点击数字打开相应公式。",
+  "homeMatrixIntro": "对于指定的次数和筛选条件，节点越少，所需的函数计算就越少。我们展示至少达到该次数的最小已知可用公式，但它不一定是数学上已证明的最小值。在下方设置筛选条件，点击数字打开相应公式。",
   "homeMatrixNote": "较高次数的公式也适用于较低次数。横线表示没有符合筛选条件的可查看公式，或该条件不适用于该区域。不包含没有存储节点的文献计数。",
   "homeDomainsLink": "探索积分区域 →",
   "homeMissing": "没有符合条件的可查看公式",
-  "homeUse": "了解更多："
+  "homeUse": "了解更多：",
+  "homeBestTitle": "什么是最佳公式？"
 }

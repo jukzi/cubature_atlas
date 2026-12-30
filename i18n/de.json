@@ -846,11 +846,12 @@
     "homeProductExample": "ba4749e4af942c57",
     "homeCompactExample": "d1b31ee6606abe6c",
     "homeMatrixTitle": "99e45f3816888511",
-    "homeMatrixIntro": "f4409c8aad2d20a4",
+    "homeMatrixIntro": "be6acd13cd74b884",
     "homeMatrixNote": "8b73770b3db2dadf",
     "homeDomainsLink": "82522d55c3d330a5",
     "homeMissing": "ed76848c33b3d5d6",
-    "homeUse": "82e4be56a709677a"
+    "homeUse": "82e4be56a709677a",
+    "homeBestTitle": "107f58ba0d241fff"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
   "workspaceOverview": "Übersicht",
@@ -1724,9 +1725,10 @@
   "homeProductExample": "Produkt · 9",
   "homeCompactExample": "Kompakt · 7",
   "homeMatrixTitle": "Beste bekannte Regeln nach Gebiet und Grad",
-  "homeMatrixIntro": "Wähle oben den Geometrie- und Gewichtsfilter. Jede Zelle zeigt die kleinste Punktzahl einer verfügbaren, darstellbaren Regel, die mindestens diesen Grad erreicht. Klick auf eine Zahl öffnet die Regel.",
+  "homeMatrixIntro": "Bei vorgegebenem Grad und gewählten Filtern bedeuten weniger Punkte weniger Funktionsauswertungen. Wir zeigen die kleinste bekannte nutzbare Regel, die mindestens diesen Grad erreicht, nicht unbedingt ein mathematisch bewiesenes Minimum. Wähle die Filter und klicke auf eine Zahl, um die Regel zu öffnen.",
   "homeMatrixNote": "Eine Regel höheren Grades gilt auch für niedrigere Grade. Ein Strich bedeutet, dass keine darstellbare Regel den Filter erfüllt oder der Filter für das Gebiet nicht anwendbar ist. Literaturangaben ohne gespeicherte Punkte sind hier nicht enthalten.",
   "homeDomainsLink": "Gebiete entdecken →",
   "homeMissing": "Keine passende darstellbare Regel",
-  "homeUse": "Mehr entdecken:"
+  "homeUse": "Mehr entdecken:",
+  "homeBestTitle": "Was macht eine Regel zur besten?"
 }
