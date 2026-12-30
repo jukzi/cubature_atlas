@@ -1,0 +1,3 @@
+# Search notes: pentatope
+
+- Pentatope EQW q9: q8/256 first 52 approximate C5 representatives + Dirichlet orbit additions, orthonormal moment residual continuation. 325 direct failed max .000916; 350→345→340→335, 330 whole orbit failed best .000105. Asym affine LM removal 335→332, 331 abrupt failed 3.87e-6; weighted continuation 332→331, spread polish .002275→.003064. 330 weighted fade failed best 2.10e-5. Stock family PASS, equal weights exact, independent 715 normalized moments max9.11e-15, stock residual8.33e-16, min barycentric margin1e-4. 331 is 27% above heuristic261; no optimality claim. Scripts pentatope_equal_continue.py and pentatope_equal_release.py.
