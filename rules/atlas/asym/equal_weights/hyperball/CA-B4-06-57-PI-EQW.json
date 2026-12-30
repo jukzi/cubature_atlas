@@ -7,7 +7,7 @@
  "points": 57,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "none",
  "nodes": [
   [
@@ -415,5 +415,6 @@
   "script": "code/hyperball_equal_search.py",
   "command": "python code/hyperball_equal_search.py 6 57 --seed 876 --trials 1 --out results",
   "seed": 876
- }
+ },
+ "interpolation": {"degree": 3, "condition": 1.0000000000000013}
 }

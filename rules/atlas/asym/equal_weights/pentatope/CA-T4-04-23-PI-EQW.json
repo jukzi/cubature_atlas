@@ -7,7 +7,7 @@
  "points": 23,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "none",
  "method": "Equal weights with whitened monomial residual, min norm Newton, positive interior parametrization.",
  "reproduce": {
@@ -177,5 +177,6 @@
    0.13831680076127484,
    0.0018115942028985505
   ]
- ]
+ ],
+ "interpolation": {"degree": 2, "condition": 1.000000000000169}
 }
