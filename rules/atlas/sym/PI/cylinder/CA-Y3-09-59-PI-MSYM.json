@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Demotion of the nearly coincident axial pair to the center followed by invariant moment refit (final orbit counts: gen=5, ringA=2, ringB=2, axis=1, origin=1). Independent D2 axial mirrors and horizontal reflection, invariant polynomial fit by rotsolve; orbit structure [('gen', 5), ('ringA', 2), ('ringB', 2), ('eqA', 0), ('eqB', 0), ('axis', 2), ('origin', 0)].",
  "reproduce": {"script": "code/cylinder_d2h_demote.py", "seed": 20261230, "command": "python code/cylinder_d2h_gap.py --degree 9 --min 47 --max 74 --seconds 115 --out results/cylinder-d2h && python code/cylinder_d2h_demote.py --source results/cylinder-d2h/CA-Y3-09-60-PI-MSYM.json --out results/cylinder-d2h-final"},
@@ -73,5 +73,6 @@
   [0.0, 0.0, -0.8420560871230982, 0.17573691143860787],
   [0.0, 0.0, 0.0, 0.32861359997616596]
  ],
- "residual_reported": 2.8271597168564594e-16
+ "residual_reported": 2.8271597168564594e-16,
+ "interpolation": {"degree": 4, "condition": 2.341153267100433}
 }
