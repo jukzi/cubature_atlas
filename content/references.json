@@ -114,10 +114,22 @@
     "n": 70
   },
   {
+    "y": "1975",
+    "t": "R. Piessens, A. Haegemans: Cubature formulas of degree eleven for symmetric planar regions. Journal of Computational and Applied Mathematics 1(2) (1975), 79–83. Rules of degree 11 with 25 and 26 points for the square and the disk, 10 digits.",
+    "u": "https://doi.org/10.1016/0771-050X(75)90024-8",
+    "n": 71
+  },
+  {
     "n": 3,
     "y": "1976",
     "t": "H. M. Möller: Kubaturformeln mit minimaler Knotenzahl. Numerische Mathematik 25 (1976), 185–200.",
     "u": "https://doi.org/10.1007/BF01462272"
+  },
+  {
+    "y": "1976",
+    "t": "A. Haegemans, R. Piessens: Construction of cubature formulas of degree eleven for symmetric planar regions, using orthogonal polynomials. Numerische Mathematik 25(2) (1976), 139–148. Rules of degree 11 with 25 and 26 points for the square and the disk, 20 digits.",
+    "u": "https://doi.org/10.1007/BF01462267",
+    "n": 81
   },
   {
     "y": "1977",
@@ -208,6 +220,12 @@
     "y": "1987",
     "t": "R. Cools, A. Haegemans, Construction of minimal cubature formulae for the square and the triangle using invariant theory, Department of Computer Science, K.U.Leuven, TW Reports vol.TW96, Sept. 1987.",
     "u": "https://www.cs.kuleuven.be/publicaties/lirias/TEST2/numapub.php?year=1987"
+  },
+  {
+    "y": "1987",
+    "t": "R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k-3 for fully symmetric planar regions. Journal of Computational and Applied Mathematics 17(2) (1987), 173–180. 36-point rule of degree 13 for the disk, 20 digits.",
+    "u": "https://doi.org/10.1016/0377-0427(87)90045-8",
+    "n": 82
   },
   {
     "n": 8,
