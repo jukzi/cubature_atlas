@@ -9,3 +9,6 @@
 - Full D3h variable orbit weights can be rigorously proved via exact rational orbit matching, invariant polynomial equations including the constant and interval Krawczyk inclusion, rather than a huge unrestricted prism matrix; local q29/1430 in44.5s, q31/1750 in24.5s. No tolerances changed; fallback unchanged. See `tools/prism_equal_sym_proof.py` variable-weights route.
 
 - Degree continuation in local continuous searches: a proposed, numerically rechecked full-D3h Atlas PI rule is a seed (not a proof or cap). Previously q61–91 ignored the accepted q59/14762 and repeatedly used q47/6382. A bounded q29/1330 → q31 trial at N1640 stalled (norm 1.29); N1790 converged and orbit removal reached N1772 (monomial residual 1.11e-15), not an improvement over the existing q31 rule.
+
+- Interpolatory q10/286, q11/364, q12/455 with positive LP on reflected-simplex × uniform vertical interior samples, stable Dubiner × Legendre, exact dimensions and stock residual <=8.88e-16. Conditions 982,1257,3821.
+- D3h boundary-collocated q10 triangle-SBP × Lobatto 252→217 (positive minw9.17e-7, old213 fragile), q11 343→262 (minw4.74e-6); independent triangle traces36/49 nodes and square traces45/52. Further q10/214 failed 2.17e-9, q11/259 failed .0004527. `prism_sbp_warm.py` outputs only reduced warm starts.
