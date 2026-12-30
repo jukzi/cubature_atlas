@@ -134,5 +134,6 @@
   [0.7689505284531958, -0.3544752711865961, 0.07016541875007534, 0.013222725326092602],
   [0.7689505284531958, 0.3544752711865961, 0.07016541875007534, 0.013222725326092602]
  ],
- "copied_from": "rules/literature/3d/pyramid/sym/diallo_worku_2026/CA-P3-12-120-PI-DW.json"
+ "copied_from": "rules/literature/3d/pyramid/sym/diallo_worku_2026/CA-P3-12-120-PI-DW.json",
+ "interpolation": {"condition": 9.997980201259738, "degree": 6}
 }

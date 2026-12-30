@@ -9036,5 +9036,6 @@
   [-0.9955655514261869, -0.9819449875336071, 0.0021371051184657652, 1.4655256140017321e-06]
  ],
  "copied_from": "rules/polyquad_wv/pyramid/CA-P3-51-9020-PI-PQWV.json",
- "reference": 21
+ "reference": 21,
+ "interpolation": {"condition": 191984127.34473234, "degree": 35}
 }

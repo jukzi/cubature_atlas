@@ -21,5 +21,6 @@
   [0.5709700774726686, -0.5709700774726686, 0.16666666666666657, 0.20449469354882258]
  ],
  "residual_reported": 2.0412490185299518e-16,
- "copied_from": "rules/minimal_fully_symmetric/pyramid/CA-P3-03-6-PI-MSYM.json"
+ "copied_from": "rules/minimal_fully_symmetric/pyramid/CA-P3-03-6-PI-MSYM.json",
+ "interpolation": {"condition": 1.2992546897517399, "degree": 1}
 }

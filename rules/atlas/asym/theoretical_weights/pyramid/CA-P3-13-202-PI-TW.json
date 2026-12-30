@@ -215,5 +215,6 @@
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Low-discrepancy inverse-density Duffy coordinates; orthonormal collapsed basis fixed theoretical weight fit and independent node deletion.",
- "reproduce": {"script": "rules/theoretical_weights/search.py", "seed": 42, "command": "python rules/theoretical_weights/search.py --domain pyramid --degree 13 --seed 42 --tries 5 --timeout 100 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/theoretical_weights/search.py", "seed": 42, "command": "python rules/theoretical_weights/search.py --domain pyramid --degree 13 --seed 42 --tries 5 --timeout 100 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "interpolation": {"condition": 34.049552946979766, "degree": 8}
 }
