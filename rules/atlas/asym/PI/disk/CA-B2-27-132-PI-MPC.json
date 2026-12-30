@@ -11,7 +11,7 @@
  "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Antipodal pair refit in complete even Zernike basis, reflection symmetry released, warm source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-27-133-PI-MPC.json. Source construction: D2 orbit exchange and bounded analytic Zernike refit: 135→133 (split F9 then demote F25). Exact copy of rules/takaki_2022/disk/CA-B2-27-135-PI-TFR.json; nodes and weights unchanged. taken from the literature (polar coordinates and weights of the supplement, replicated by the stated symmetry), moment equations re-checked by the build",
- "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 515, "command": "python code/disk_orbit_exchange.py --source rules/minimal_fully_symmetric/disk/CA-B2-27-135-PI-MSYM.json --degree 27 --seconds 90 --out results/disk-round5 && python code/disk_cyclic_reduce.py --source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-27-133-PI-MPC.json --degree 27 --target 132 --seed 515 --seconds 65 --out results/disk-round5"},
+ "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 515, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-27-133-PI-MPC.json rules/atlas/sym/PI/disk/CA-B2-27-135-PI-MSYM.json && python code/disk_orbit_exchange.py --source rules/minimal_fully_symmetric/disk/CA-B2-27-135-PI-MSYM.json --degree 27 --seconds 90 --out results/disk-round5 && python code/disk_cyclic_reduce.py --source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-27-133-PI-MPC.json --degree 27 --target 132 --seed 515 --seconds 65 --out results/disk-round5"},
  "nodes": [
   [0.3615061063627804, 0.1674967571236284, 0.02650908413971843],
   [0.4078131111120654, -0.03324030056589474, 0.040609803030720794],

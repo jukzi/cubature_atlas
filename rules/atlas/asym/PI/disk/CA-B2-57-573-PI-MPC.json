@@ -11,7 +11,7 @@
  "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Antipodal pair elimination and analytical Zernike-moment refitting (C2 symmetry) from canonical Atlas source rules/atlas/asym/PI/disk/CA-B2-57-577-PI-MPC.json, with actual node-count sequence 577 -> 575 -> 573.",
- "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 957, "command": "python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-57-577-PI-MPC.json --degree 57 --target 575 --seed 957 --seconds 48 --out results/disk-57-575 && python code/disk_cyclic_reduce.py --source results/disk-57-575/CA-B2-57-575-PI-MPC.json --degree 57 --target 573 --seed 9573 --seconds 50 --out results/disk-57-573"},
+ "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 957, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-57-577-PI-MPC.json && python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-57-577-PI-MPC.json --degree 57 --target 575 --seed 957 --seconds 48 --out results/disk-57-575 && python code/disk_cyclic_reduce.py --source results/disk-57-575/CA-B2-57-575-PI-MPC.json --degree 57 --target 573 --seed 9573 --seconds 50 --out results/disk-57-573"},
  "nodes": [
   [0.13850715929726679, -0.0018904144305464385, 0.010631514278771802],
   [0.24868826933053828, 0.006474847504033355, 0.010374329960083402],

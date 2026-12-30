@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Two A4 orbit deletions from CA-T3-68-14927-PI-MPC (14927 -> 14915 -> 14903), fixed-weight continuation with bounded-memory scaled row-space Gauss-Newton correction",
  "author": "OpenAI (AI-assisted)",
- "reproduce": {"script": "code/tetra_weight_homotopy.py", "seed": 67, "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_weight_homotopy.py 68 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-68-14927-PI-MPC.json 507 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_weight_homotopy.py 68 CA-T3-68-14915-PI-MPC.json 1081"},
+ "reproduce": {"script": "code/tetra_weight_homotopy.py", "seed": 67, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/tetra/CA-T3-68-14927-PI-MPC.json && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_weight_homotopy.py 68 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-68-14927-PI-MPC.json 507 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_weight_homotopy.py 68 CA-T3-68-14915-PI-MPC.json 1081"},
  "status": "proven",
  "residual_reported": 1.1657341758564144e-15,
  "nodes": [

@@ -11,7 +11,7 @@
  "author": "OpenAI (AI-assisted)",
  "status": "proven",
  "method": "Full-symmetry orbit reduction from CA-T2-32-192-PI-MSYM (192 -> 190 nodes in 1 step(s)) using nullspace-ranked orbit deletion, outer-orbit interior reinsertion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). The 192-node warm start was an exact copy of the Worku–Hicken–Zingg 2024 literature rule CA-T2-32-192-PI-WHZ; the new 190-node rule has optimized nodes and weights.",
- "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 953, "command": "python code/minimal_sym_elim.py rules/atlas/sym/PI/triangle/CA-T2-32-192-PI-MSYM.json --degree 32 --out results --moves all --order yield --seed 953 --jitter .2 --tries 16 --batch 1 --homotopy 12 --reinsert-outer 2 --max-steps 180 --pull-margin 1e-6 --time-limit 85 --max-removals 2 --author \"OpenAI (AI-assisted)\""},
+ "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 953, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/sym/PI/triangle/CA-T2-32-192-PI-MSYM.json && python code/minimal_sym_elim.py rules/atlas/sym/PI/triangle/CA-T2-32-192-PI-MSYM.json --degree 32 --out results --moves all --order yield --seed 953 --jitter .2 --tries 16 --batch 1 --homotopy 12 --reinsert-outer 2 --max-steps 180 --pull-margin 1e-6 --time-limit 85 --max-removals 2 --author \"OpenAI (AI-assisted)\""},
  "residual_reported": 5.551115123125783e-17,
  "nodes": [
   [0.3333333333333333, 0.3333333333333333, 0.006697892498531271],

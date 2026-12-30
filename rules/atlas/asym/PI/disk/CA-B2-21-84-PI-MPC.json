@@ -11,7 +11,7 @@
  "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Antipodal pair refit in complete even Zernike basis, reflection symmetry released, warm source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-21-85-PI-MPC.json. Source construction: Exact copy of rules/takaki_2022/disk/CA-B2-21-85-PI-TFR.json; nodes and weights unchanged. taken from the literature (polar coordinates and weights of the supplement, replicated by the stated symmetry), moment equations re-checked by the build",
- "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 515, "command": "python code/disk_cyclic_reduce.py --source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-21-85-PI-MPC.json --degree 21 --target 84 --seed 515 --seconds 65 --out results/disk-round5"},
+ "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 515, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-21-85-PI-MPC.json && python code/disk_cyclic_reduce.py --source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-21-85-PI-MPC.json --degree 21 --target 84 --seed 515 --seconds 65 --out results/disk-round5"},
  "nodes": [
   [0.06981896618839552, 0.10717928174629866, 0.06673743447314372],
   [0.14894082955348562, 0.4157828457704211, 0.06386105921285957],

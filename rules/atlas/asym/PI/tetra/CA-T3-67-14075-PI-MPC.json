@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "A4 orbit deletion from CA-T3-67-14087-PI-MPC, fixed-weight continuation with bounded-memory scaled row-space Gauss-Newton correction, resumed at weight fraction 0.374125 using smaller steps",
  "author": "OpenAI (AI-assisted)",
- "reproduce": {"script": "code/tetra_weight_homotopy.py", "seed": 67, "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_weight_homotopy.py 67 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-67-14087-PI-MPC.json 1056 --stop-fraction 0.37412499999999993 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_weight_homotopy.py 67 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-67-14087-PI-MPC.json 1056 --resume checkpoint-q67.npy --step .06"},
+ "reproduce": {"script": "code/tetra_weight_homotopy.py", "seed": 67, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/tetra/CA-T3-67-14087-PI-MPC.json && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_weight_homotopy.py 67 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-67-14087-PI-MPC.json 1056 --stop-fraction 0.37412499999999993 && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/tetra_weight_homotopy.py 67 rules/minimal_pointcount_for_degree_n_PI/tetra/CA-T3-67-14087-PI-MPC.json 1056 --resume checkpoint-q67.npy --step .06"},
  "status": "proven",
  "residual_reported": 1.6653345369377348e-16,
  "nodes": [
