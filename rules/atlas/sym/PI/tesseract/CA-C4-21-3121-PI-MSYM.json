@@ -8,7 +8,7 @@
  "family": "minimal_fully_symmetric",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Node elimination on fully symmetric orbits (orbit deletion and collapse) from a random linear-programming start, Levenberg-Marquardt with an orthonormal invariant basis of symmetrized Legendre products.",
  "reproduce": {"script": "code/orbit_elim_4d.py", "seed": 40, "command": "python code/orbit_elim_4d.py --domain tesseract --degree 21 --seed 40 --seconds 3200 --hop state.pkl --out results --lp-power 0.8 --basis legendre"},
