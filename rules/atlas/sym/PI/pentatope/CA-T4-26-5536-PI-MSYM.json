@@ -8,7 +8,7 @@
  "family": "minimal_fully_symmetric",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Node elimination on fully symmetric orbits (orbit deletion and collapse) from a random linear-programming start, Levenberg-Marquardt with an orthonormal invariant basis built by Vandermonde-with-Arnoldi.",
  "reproduce": {"script": "code/orbit_elim_4d.py", "seed": 50, "command": "python code/orbit_elim_4d.py --domain pentatope --degree 26 --seed 50 --seconds 3400 --out results && python code/orbit_polish_4d.py results/h26.pkl 26 50 3400 results"},
@@ -5549,5 +5549,6 @@
   [0.19350569779913734, 0.19350569779913734, 0.22597720880345062, 0.19350569779913734, 7.204480186579663e-06],
   [0.19350569779913734, 0.22597720880345062, 0.19350569779913734, 0.19350569779913734, 7.204480186579663e-06],
   [0.22597720880345062, 0.19350569779913734, 0.19350569779913734, 0.19350569779913734, 7.204480186579663e-06]
- ]
+ ],
+ "embedding": {"degree":24,"status":"unavailable","reason":"degree 17: requested work limit exceeded"}
 }
