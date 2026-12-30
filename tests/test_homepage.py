@@ -87,6 +87,8 @@ assert.equal(table.tBodies[0].children.length,19);
 assert.ok(table.tBodies[0].children.every(r=>r.children.length===domains.length+1));
 let a=table.tBodies[0].children[4].children[1+domains.indexOf('triangle')].children[0];
 assert.equal(a.textContent,'8');
+assert.equal(a.attrs['aria-label'],'triangle · rpDegree 5 · 8 nodes · mixed');
+assert.equal(a.title,a.attrs['aria-label']);
 let url=new URL(a.href);assert.equal(url.searchParams.get('rule'),'lit-sym');
 assert.equal(url.searchParams.get('geometry'),'2');assert.equal(url.searchParams.get('weights'),'1');
 assert.equal(url.searchParams.get('tab'),'rule');

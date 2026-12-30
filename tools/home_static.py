@@ -180,7 +180,8 @@ def best_table(data, geometry=GEOMETRY, weights=WEIGHTS):
                 if not selected:
                     continue
                 src = family_source(family, domain, rules, geometry, weights)
-                candidates.extend(dict(id=r["id"], n=r["n"], deg=r["deg"], src=src)
+                label = family_short_label(family, data.get("lang", "en"))
+                candidates.extend(dict(id=r["id"], n=r["n"], deg=r["deg"], src=src, label=label)
                                   for r in selected if r.get("id") and r.get("n", 0) > 0)
 
             for n in range(1, MAX_DEGREE+1):
@@ -294,9 +295,11 @@ def render_matrix(data, t):
                 chunks.append('<td class="home-missing%s" aria-label="%s">–</td>' %
                               (sep, esc(t.get("homeMissing", "No matching rule"))))
                 continue
-            title = "%s · %s %d · %d %s · %s: %s" % (
-                label, t["rpDegree"], rule["deg"], rule["n"], t["nodes"],
-                t["qualityWeights"], t["qualityPositive"])
+            formula_labels = {"gauss": "srcGaussL" if domain == "interval" else "srcGaussB",
+                              "lob": "srcLobB", "cc": "srcCcB", "nc": "srcNcB"}
+            family = rule.get("label") or t.get(formula_labels.get(rule["src"], ""), rule["src"])
+            title = "%s · %s %d · %d %s · %s" % (
+                label, t["rpDegree"], rule["deg"], rule["n"], t["nodes"], family)
             rid = ' data-rule="%s"' % esc(rule["id"]) if rule["id"] else ""
             chunks.append('<td%s><a href="%s" data-domain="%s" data-degree="%d"%s title="%s" aria-label="%s">%d</a></td>' %
                           (' class="home-group-end"' if last else "", esc(home_href(domain, rule)),
