@@ -538,5 +538,6 @@
  "numerical_check": {
   "moment_residual": 4.7402818775755194e-17
  },
- "interpolation": {"degree": 6, "condition": 1317229641256.1062}
+ "interpolation": {"degree": 6, "condition": 1317229641256.1062},
+ "embedding": {"status":"no_reduction","degree":9,"points":86}
 }
