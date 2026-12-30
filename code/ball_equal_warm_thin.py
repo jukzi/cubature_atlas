@@ -64,7 +64,7 @@ def main():
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument('--from-rule',type=Path,required=True)
     a.add_argument('--degree',type=int,default=17)
-    a.add_argument('--family',choices=('equal_weights','theoretical_weights'),default='equal_weights')
+    a.add_argument('--family',choices=('equal_weights',),default='equal_weights')
     a.add_argument('--points',type=int,nargs='+',default=[780,840,860])
     a.add_argument('--mode',choices=('balanced','close','random','nearest'),default='balanced')
     a.add_argument('--seconds',type=float,default=110)

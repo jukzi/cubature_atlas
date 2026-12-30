@@ -799,15 +799,21 @@ def theoretical_weight_deviation(dom, X, W):
     """Largest |w_i - W rho(x_i) / sum_j rho(x_j)| / max w of the rule (the same density as theoWeight on the page:
     prod sqrt(1 - x^2) on interval, square, cube and tesseract, sqrt(prod lambda) on triangle, tetrahedron and pentatope,
     sqrt(1 - x^2 - y^2) on the disk,
-    sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid)."""
-    if dom in ("sphere", "ball", "shell", "torus", "cylinder", "cone", "sphere3", "hyperball"):
-        # The atlas uses uniform density on these round domains.
+    sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid, sqrt(1 - r^2) on disk, ball and hyperball,
+    sqrt((1-r)(r-1/2)) on the shell, sqrt((1-x^2-y^2)(1-z^2)) on the cylinder, sqrt((z^2-x^2-y^2)(1-z)) on the cone;
+    constant on the closed surfaces sphere, torus and sphere3)."""
+    if dom in ("sphere", "torus", "sphere3"):
         rho = np.ones(len(X))
-    elif dom == "disk":
-        # sqrt(1 - r^2): uniform nodes on the hemisphere over the disk, the analogue of the box densities.
+    elif dom in ("disk", "ball", "hyperball"):
+        # sqrt(1 - r^2): uniform nodes on the hemisphere over the ball, the analogue of the box densities.
         rho = np.sqrt(np.maximum(1 - (X * X).sum(axis=1), 0))
-        if not rho.any():
-            return math.inf
+    elif dom == "shell":
+        r = np.linalg.norm(X, axis=1)
+        rho = np.sqrt(np.maximum((1 - r) * (r - SHELL_R), 0))
+    elif dom == "cylinder":
+        rho = np.sqrt(np.maximum(1 - (X[:, :2] ** 2).sum(axis=1), 0) * np.maximum(1 - X[:, 2] ** 2, 0))
+    elif dom == "cone":
+        rho = np.sqrt(np.maximum(X[:, 2] ** 2 - (X[:, :2] ** 2).sum(axis=1), 0) * np.maximum(1 - X[:, 2], 0))
     elif dom == "pyramid":
         t = 1.0 - X[:, 2]
         rho = np.sqrt(np.maximum(X[:, 2] * (t * t - X[:, 0] ** 2) * (t * t - X[:, 1] ** 2), 0.0))
@@ -819,6 +825,8 @@ def theoretical_weight_deviation(dom, X, W):
     else:
         lam = np.concatenate([1.0 - X.sum(axis=1, keepdims=True), X], axis=1)
         rho = np.sqrt(np.prod(np.maximum(lam, 0.0), axis=1))
+    if not rho.any():
+        return math.inf
     theo = W.sum() * rho / rho.sum()
     return float(np.max(np.abs(W - theo)) / np.max(W))
 

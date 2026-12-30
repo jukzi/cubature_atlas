@@ -130,7 +130,7 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
     requested_tag = tag
     free = tag == "MPC"
     sphere = dom in ("sphere", "sphere3") and quality.endswith("I")
-    if tag == "TW" and dom in ("ball", "sphere", *NEW_DOMAINS):
+    if tag == "TW" and dom in ("sphere", "sphere3", "torus"):   # constant density
         tag = "EQW"
     basis = None
     if free and quality in ("NI", "NO", "PO") and not central and dom in ("triangle", "square", "tetra", "cube"):
@@ -193,6 +193,9 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             X[r==0,0] = .75
             r = np.linalg.norm(X,axis=1)
             X *= (np.clip(r,.5000001,.9999999)/r)[:,None]
+        elif tag == "TW" and dom in ("disk", "ball", "hyperball"):
+            # the density sqrt(1-r^2) needs interior nodes
+            X /= np.maximum(1, np.linalg.norm(X, axis=1)/0.9999999)[:, None]
         elif dom == "torus":
             rho = np.linalg.norm(X[:,:2],axis=1)
             u = np.arctan2(X[:,1],X[:,0])
@@ -236,8 +239,20 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             t = 1-X.sum(1)
             rho = np.sqrt(X.prod(1)*t)
             w = rho/rho.sum()
-        elif tag == "TW" and dom == "disk":
+        elif tag == "TW" and dom in ("disk", "ball", "hyperball"):
             rho = np.sqrt(np.maximum(1e-30, 1-(X*X).sum(1)))
+            w = rho/rho.sum()
+        elif tag == "TW" and dom == "shell":
+            r = np.linalg.norm(X, axis=1)
+            rho = np.sqrt(np.maximum(1e-30, (1-r)*(r-atlas.SHELL_R)))
+            w = rho/rho.sum()
+        elif tag == "TW" and dom == "cylinder":
+            s = (X[:, :2]**2).sum(1)
+            rho = np.sqrt(np.maximum(1e-30, (1-s)*(1-X[:, 2]**2)))
+            w = rho/rho.sum()
+        elif tag == "TW" and dom == "cone":
+            s = (X[:, :2]**2).sum(1)
+            rho = np.sqrt(np.maximum(1e-30, (X[:, 2]**2-s)*(1-X[:, 2])))
             w = rho/rho.sum()
         elif tag == "TW" and dom == "pyramid":
             x, y, z = X.T
@@ -272,8 +287,15 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
                 grad = -X/(1-X*X)
             elif dom in ("triangle", "tetra"):
                 grad = 0.5/X-0.5/t[:, None]
-            elif dom == "disk":
+            elif dom in ("disk", "ball", "hyperball"):
                 grad = -X/rho[:, None]**2
+            elif dom == "shell":
+                grad = (0.5*(1/(r-atlas.SHELL_R)-1/(1-r))/r)[:, None]*X
+            elif dom == "cylinder":
+                grad = np.c_[-X[:, :2]/(1-s)[:, None], -X[:, 2]/(1-X[:, 2]**2)]
+            elif dom == "cone":
+                q = X[:, 2]**2-s
+                grad = np.c_[-X[:, :2]/q[:, None], X[:, 2]/q-0.5/(1-X[:, 2])]
             elif dom == "pyramid":
                 grad = np.stack([-x/u, -y/v, 0.5/z-h/u-h/v], axis=1)
             else:
@@ -347,6 +369,9 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             if dom == "pyramid":
                 p[:, 2] = rng.beta(1, 3, N)
                 p[:, :2] *= 1-p[:, 2:3]
+            if tag == "TW" and dom in ("disk", "ball"):
+                p[:, :d] /= np.maximum(1, np.linalg.norm(p[:, :d], axis=1)/0.99)[:, None]
+                p[:, :d] *= 0.98
             if dom in NEW_DOMAINS:
                 from interpolatory_search import sample
                 p[:,:d] = sample(dom,N,rng)
@@ -468,6 +493,6 @@ if __name__ == "__main__":
     if args.central and (args.domain not in ("ball", "disk", "sphere", "sphere3", "torus", "shell", "hyperball", "cylinder") or
                          (args.domain in ("sphere","sphere3","torus","shell") and any(k % 2 for k in args.counts))):
         parser.error("central requires ball, disk or even counts on sphere")
-    if args.tag == "TW" and args.domain not in ("prism", "cube", "tetra", "disk", *NEW_DOMAINS):
+    if args.tag == "TW" and args.domain not in ("prism", "cube", "tetra", "disk", "ball", *NEW_DOMAINS):
         parser.error("unsupported TW density")
     search(args.domain, args.degree, args.tag, args.counts, args.seed, args.tries, args.out, args.central)

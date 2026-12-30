@@ -19,17 +19,20 @@ class BuildAtlasTests(unittest.TestCase):
         self.assertLess(deviation("tesseract", box, np.array([5., 3.])), 1e-14)
         simplex = np.array([[.2, .2, .2, .2], [.2, .2, .2, .1]])
         self.assertLess(deviation("pentatope", simplex, np.sqrt([4., 3.])), 1e-14)
-        for domain in ("sphere3", "hyperball"):
-            points = np.eye(4)
-            self.assertEqual(deviation(domain, points, np.ones(4)), 0)
-            self.assertGreater(deviation(domain, points, np.arange(1., 5.)), 0)
+        points = np.eye(4)
+        self.assertEqual(deviation("sphere3", points, np.ones(4)), 0)
+        self.assertGreater(deviation("sphere3", points, np.arange(1., 5.)), 0)
+        points = np.array([[0.6, 0., 0., 0.], [0., 0., 0., 0.8]])
+        self.assertLess(deviation("hyperball", points, np.array([4., 3.])), 1e-14)
 
     def test_round_domain_densities_match_atlas_tooltips(self):
         deviation = build_atlas.theoretical_weight_deviation
-        for domain in ("sphere", "ball"):
-            points = np.array([[1., 0., 0.], [0., -1., 0.]])
-            self.assertEqual(deviation(domain, points, np.ones(2)), 0)
-            self.assertGreater(deviation(domain, points, np.array([1., 2.])), 0)
+        points = np.array([[1., 0., 0.], [0., -1., 0.]])
+        self.assertEqual(deviation("sphere", points, np.ones(2)), 0)
+        self.assertGreater(deviation("sphere", points, np.array([1., 2.])), 0)
+        points = np.array([[0.6, 0., 0.], [0., 0., 0.8]])
+        self.assertLess(deviation("ball", points, np.array([4., 3.])), 1e-14)
+        self.assertGreater(deviation("ball", points, np.ones(2)), 1e-2)
         # disk: sqrt(1 - r^2); the former density r must be rejected
         points = np.array([[0.6, 0.], [0., 0.8]])
         self.assertLess(deviation("disk", points, np.array([4., 3.])), 1e-14)

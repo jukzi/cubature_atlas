@@ -1,7 +1,7 @@
 """Equal-weight cubature on the shell and torus using antipodal pairs.
 
-The Atlas angle density convention is constant on both domains, so the
-same exact equal-weight nodes also satisfy theoretical_weights.
+The theoretical density is constant on the torus surface only, so only torus
+equal-weight nodes also satisfy theoretical_weights (not on the shell).
 """
 import argparse
 import math
@@ -297,6 +297,8 @@ def main():
     parser.add_argument("--family",choices=("equal_weights","theoretical_weights"),default="equal_weights")
     parser.add_argument("--out",type=Path,required=True)
     args = parser.parse_args()
+    if args.family == "theoretical_weights" and args.domain != "torus":
+        parser.error("the shell density is not constant; use gap_search.py shell ... TW")
     result = search(args.domain,args.degree,args.seed,args.seconds,args.tries)
     if result is None:
         return

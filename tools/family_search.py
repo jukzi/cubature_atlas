@@ -527,7 +527,7 @@ def estimate(family, dom, n, rows):
     if family in BOUNDARY:
         geometry, weights = 4, 1
     elif family == "equal_weights" or (family == "theoretical_weights" and
-                                       dom in ("sphere","sphere3","ball","hyperball", "shell","torus","cylinder","cone")):
+                                       dom in ("sphere","sphere3","torus")):
         geometry, weights = 0, 2
     else:
         return nearby
@@ -949,8 +949,8 @@ class Search:
         if source is not None:
             opts += ["--from-rule", source]
         starter = getattr(self.args,"starter","auto")
-        if d == "ball" and family in ("equal_weights", "theoretical_weights") and 13 <= n <= 20:
-            # Both families have exact common masses on the ball. Bound the
+        if d == "ball" and family == "equal_weights" and 13 <= n <= 20:
+            # Exact common masses. Bound the
             # dense Cartesian Jacobian before invoking the adaptive solver.
             M = comb(n+3,3)-1
             if 3*M*max(self.start,ceil(M/3)) <= dense_element_budget(copies=5):
@@ -1302,9 +1302,13 @@ class Search:
         return self.best is not None or self.external_sym_source is not None
 
     def round_fixed_search(self):
-        """The new round domains have constant density; reuse an exact proven sibling."""
+        """Equal weights, and theoretical weights on closed surfaces: reuse an exact proven sibling."""
         from prepare_pr_rules import copy_rule_text, is_proven_and_ready
 
+        if self.dom not in ("torus", "sphere3"):
+            if self.family == "theoretical_weights":
+                self.new_direct_search()   # non-constant density, no equal-weight sibling
+                return
         sibling = "theoretical_weights" if self.family == "equal_weights" else "equal_weights"
         folder = family_directory(RULES, sibling) if self.folder.is_relative_to(RULES) else self.folder.parent / sibling
         rows = [r for r in catalog(folder,self.dom) if r.degree == self.n and r.quality == "PI"]
@@ -1675,8 +1679,8 @@ class Search:
         if self.quality.startswith("N"):
             self.run("neg_weight_search.py", "--domain", d, "--degree", n, "--points", count,
                      "--quality", self.quality, "--symmetry", "auto", "--seed", self.args.seed, "--starts", self.args.tries, "--max-found", 1)
-        elif self.family == "theoretical_weights" and d not in ("sphere", "ball"):
-            if d in ("disk", "prism"):
+        elif self.family == "theoretical_weights" and d != "sphere":
+            if d in ("disk", "prism", "ball", "shell", "cylinder", "cone", "hyperball"):
                 self.run("gap_search.py", d, n, "TW", count, "--seed", self.args.seed)
             else:
                 self.run("theoretical_weights.py", "--domain", d, "--degrees", n)
@@ -2101,7 +2105,7 @@ class Search:
                 self.new_pi_search()
             else:
                 self.new_direct_search()
-        elif (self.dom == "ball" and self.family in ("equal_weights", "theoretical_weights")
+        elif (self.dom == "ball" and self.family == "equal_weights"
               and getattr(self.args, "solver", "auto") != "legacy"):
             self.ball_fixed_search()
         elif self.family == "equal_weights" and self.dom in ("prism", "pyramid") and self.n >= 9:

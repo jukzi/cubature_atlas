@@ -53,7 +53,9 @@ def main():
     x = np.asarray(rule["nodes"])
     w = np.asarray(rule["weights"])
     if rule["family"] == "equal_weights":
-        # The published theoretical density is constant on both domains.
+        if dom != "sphere":
+            parser.error("only the sphere has a constant theoretical density")
+        # The theoretical density is constant on the sphere.
         family = "theoretical_weights"
         tag = "TW"
         method = "Constant density W/N on the same equal-weight design."
