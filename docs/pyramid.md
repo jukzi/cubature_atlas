@@ -1,6 +1,6 @@
 # Search notes: square pyramid
 
-Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md). deg/N means degree/nodes. Rule files: `CA-P3-<degree>-<nodes>-...`.
+Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md). deg/N means degree/nodes. Rule files: `CA-P3-<degree>-<nodes>-...`.
 
 ## Targets
 

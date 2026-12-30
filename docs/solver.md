@@ -1,6 +1,6 @@
 # Search notes: solver, all domains
 
-Lessons on the numerical methods that hold for more than one domain. Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md). "Sum" is the sum of N − atlas over the PI cells of a test range; smaller is better. deg/N means degree/nodes.
+Lessons on the numerical methods that hold for more than one domain. Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md). "Sum" is the sum of N − atlas over the PI cells of a test range; smaller is better. deg/N means degree/nodes.
 
 ## `code/cubature_generic.py`
 - **4D pentatope**: degree 3, 8 nodes, symmetry none, seed 41, variable projection reached PI (normalized monomial residual 4.2e-17). All eight one-node deletions followed by 100 LM steps on relative monomial errors stalled above 4.7e-3.

@@ -15,7 +15,7 @@ Use the canonical family/domain paths from `tools/rule_paths.py`. Atlas own fami
 
 ## Rules for rule files
 
-- One rule per file, in `<family-directory>/<domain>/<id>.json`. See [DEVELOPMENT.md](DEVELOPMENT.md) for the format and the id scheme.
+- One rule per file, in `<family-directory>/<domain>/<id>.json`. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the format and the id scheme.
 - **Overwrite a rule only if the new one is better:** fewer nodes always wins; with the same number of nodes the smaller sum of the squared weights wins (the quantity that CI minimises with `tools/minimize_l2.py`, so compare after that step); only if the sums are equal, symmetric instead of unsymmetric, larger weights and a larger distance of the nodes to the boundary decide. Otherwise a rule is a new file with a new id; the old one stays and the page shows the best one automatically.
 - Do not store "best known" flags. They are computed.
 - Store at least 15 significant digits. The check requires all monomial moments to be correct to 1e-11 per volume.

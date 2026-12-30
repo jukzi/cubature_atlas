@@ -6,7 +6,7 @@ Worku--Hicken--Zingg / Zaidi estimates. Elsewhere we relax an orbit-count
 integer program. The restrictions count equations, not existence of a rule.
 Equal-weight projection constraints use Bernstein's theorem (Peled 2010,
 Thm. 1.6); the outer Gauss weights here are evaluated in floating point.
-See search_notes/efficiency_reference.md for the references and derivations.
+See docs/efficiency_reference.md for the references and derivations.
 """
 from functools import lru_cache
 import json

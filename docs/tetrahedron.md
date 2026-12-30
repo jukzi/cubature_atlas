@@ -1,6 +1,6 @@
 # Search notes: tetrahedron
 
-Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md); solver lessons are in [solver.md](solver.md). deg/N means degree/nodes. Counts called "stored" are those of the time of the entry. Rule files: `CA-T3-<degree>-<nodes>-...`. WHZ = Worku–Hicken–Zingg (2024).
+Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md); solver lessons are in [solver.md](solver.md). deg/N means degree/nodes. Counts called "stored" are those of the time of the entry. Rule files: `CA-T3-<degree>-<nodes>-...`. WHZ = Worku–Hicken–Zingg (2024).
 
 Best group: A4 (`chiral`), at low degrees also C3 and S4. Full symmetry needs about Z + 40 % from a shell start.
 
