@@ -6,6 +6,8 @@
  "degree": 17,
  "points": 298,
  "quality": "PI",
+ "status": "proven",
+ "symmetry": "g6",
  "origin": "found",
  "author": "Claude (AI-assisted)",
  "nodes": [
@@ -1803,5 +1805,6 @@
   "script": null,
   "seed": null,
   "command": "disk rule x Gauss-Jacobi heights, C6 orbit elimination"
- }
+ },
+ "interpolation": {"degree": 9, "condition": 10.038874635889098}
 }
