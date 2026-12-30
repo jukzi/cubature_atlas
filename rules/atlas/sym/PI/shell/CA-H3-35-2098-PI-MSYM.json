@@ -2112,5 +2112,6 @@
   [-0.9207045023345005, -0.2674176148185911, 0.2674176148185911, 0.0004089332916671965],
   [-0.9207045023345005, -0.2674176148185911, -0.2674176148185911, 0.0004089332916671965]
  ],
- "copied_from": "rules/atlas/asym/PI/shell/CA-H3-35-2098-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/shell/CA-H3-35-2098-PI-MPC.json",
+ "embedding": {"degree":33,"status":"unavailable","reason":"degree 22: requested work limit exceeded"}
 }
