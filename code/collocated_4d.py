@@ -72,7 +72,16 @@ def balance(A, masses, sizes):
     return masses + step*(target-masses)
 
 
-def search(domain, n, recursive, lobatto=False, sparse=False, *, orbit_floor=None, seconds=None):
+def orbit_key(point, box):
+    """Identify a grid orbit independently of permutations and sign changes."""
+    if box:
+        coords = np.abs(point)
+    else:
+        coords = [*point, 1-sum(point)]
+    return tuple(sorted(round(value, 10) for value in coords))
+
+
+def search(domain, n, recursive, lobatto=False, sparse=False, support=None, *, orbit_floor=None, seconds=None):
     """Share binary orbit selectors across the volume and every required trace."""
     minimum = (1e-6 if lobatto else 1e-4) if orbit_floor is None else orbit_floor
     limit = (30 if n >= 7 else 8) if seconds is None else seconds
@@ -80,6 +89,11 @@ def search(domain, n, recursive, lobatto=False, sparse=False, *, orbit_floor=Non
         raise ValueError("Expected an orbit floor in (0,1] and positive finite seconds")
     box = domain == "tesseract"
     orbits = list(grid(box, n, lobatto))
+    if support is not None:
+        # Once lower-dimensional trace constraints are dropped, whole orbits
+        # of the recursive fit may disappear while all facets remain exact.
+        keys = {orbit_key(row, box) for row in support}
+        orbits = [o for o in orbits if orbit_key(o[0, :4], box) in keys]
     sizes = [len(o) for o in orbits]
     count = len(orbits)
     d = bc.facet_degree(domain, n)
@@ -139,13 +153,26 @@ def main():
     parser.add_argument("--sparse", action="store_true", help="preselect orbits by linear programming")
     parser.add_argument("--orbit-floor", type=float, help="minimum selected orbit mass during integer selection")
     parser.add_argument("--seconds", type=float, help="time limit for the integer solve")
+    parser.add_argument("--recursive-start", action="store_true",
+                        help="fit recursive traces first, then reduce to ordinary facet collocation")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     domain = args.domain
     degree = args.degree
     if args.lobatto and domain != "tesseract":
         parser.error("--lobatto applies only to tesseracts")
-    result = search(domain, degree, args.recursive, args.lobatto, args.sparse,
+    support = None
+    if args.recursive_start:
+        if args.recursive:
+            parser.error("--recursive-start produces a nonrecursive rule")
+        start = search(domain, degree, True, args.lobatto, args.sparse,
+                       orbit_floor=args.orbit_floor, seconds=args.seconds)
+        if start is None:
+            print("No positive recursive support found.")
+            return
+        support = start[0]
+    result = search(domain, degree, args.recursive, args.lobatto,
+                    args.sparse and support is None, support,
                     orbit_floor=args.orbit_floor, seconds=args.seconds)
     if result is None:
         print("No positive support found on this grid.")
@@ -167,6 +194,8 @@ def main():
         command += f" --orbit-floor {args.orbit_floor}"
     if args.seconds is not None:
         command += f" --seconds {args.seconds}"
+    if args.recursive_start:
+        command += " --recursive-start"
     rule = dict(id=ident, domain=domain, family=family, degree=degree, dimension=4,
                 points=len(nodes), quality="PI", origin="found", symmetry="full",
                 status="proposed", nodes=nodes.tolist(), weights=weights.tolist(),
