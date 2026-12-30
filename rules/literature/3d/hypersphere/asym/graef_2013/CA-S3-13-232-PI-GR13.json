@@ -1638,5 +1638,6 @@
   ]
  ],
  "symmetry": "g2",
- "reference": 116
+ "reference": 116,
+ "interpolation": {"degree": 6, "condition": 1.1485481594666003}
 }

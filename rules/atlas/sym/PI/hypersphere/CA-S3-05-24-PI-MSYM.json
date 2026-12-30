@@ -38,5 +38,6 @@
   [0.0, 0.0, 0.7071067811865476, -0.7071067811865476, 0.8224670334241132],
   [0.0, 0.0, 0.7071067811865476, 0.7071067811865476, 0.8224670334241132]
  ],
- "copied_from": "rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-05-24-PI-PS3.json"
+ "copied_from": "rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-05-24-PI-PS3.json",
+ "interpolation": {"degree": 2, "condition": 1.0000000000000002}
 }

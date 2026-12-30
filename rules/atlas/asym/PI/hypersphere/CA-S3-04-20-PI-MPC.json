@@ -34,5 +34,6 @@
   [-0.33935797363675146, -0.33935797363675146, 0.33935797363675146, -0.8090169943749475, 0.9869604401089358],
   [-0.5490927356975546, -0.5490927356975546, 0.5490927356975546, 0.30901699437494745, 0.9869604401089358]
  ],
- "copied_from": "rules/literature/3d/hypersphere/asym/sloane_hardin_cara_2003/CA-S3-04-20-PI-SHC.json"
+ "copied_from": "rules/literature/3d/hypersphere/asym/sloane_hardin_cara_2003/CA-S3-04-20-PI-SHC.json",
+ "interpolation": {"degree": 2, "condition": 1.0000000000000004}
 }
