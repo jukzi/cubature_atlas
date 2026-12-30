@@ -2,15 +2,20 @@
   "id": "minimal_pointcount_for_degree_n_PI",
   "tag": "MPC",
   "role": "pi",
+  "tableOrder": 20,
   "filter": {"geometry": 1, "weights": ["positive"]},
   "quality": "PI",
   "name": {
     "en": "Best PI rules (minimum point count by degree)",
-    "de": "Beste PI-Regeln (minimale Knotenzahl je Grad)"
+    "de": "Beste PI-Regeln (minimale Knotenzahl je Grad)",
+    "ru": "Лучшие формулы PI (минимальное число узлов по степени)",
+    "zh": "最佳 PI 公式（各次数的最少节点数）"
   },
   "short": {
     "en": "Best PI",
-    "de": "Beste PI"
+    "de": "Beste PI",
+    "ru": "Лучшая PI",
+    "zh": "最佳 PI"
   },
   "description": {
     "en": "Smallest eligible rules stored in this atlas, whether found by its own numerical search or taken from the literature with the original source retained: positive weights, all nodes in the closed domain (PI). One rule per domain and degree; every rule is proven with interval arithmetic (an exact rule with this quality exists within about 1e-10 of the stored numbers, see the documentation). On the interval these are the Gauss–Legendre rules, which are optimal.",

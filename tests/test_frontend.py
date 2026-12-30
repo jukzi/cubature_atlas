@@ -188,6 +188,71 @@ for(const [dom,D] of Object.entries(DOM)){
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_table_atlas_family_order_and_filter_delta(self):
+        script = r"""
+const assert=require('assert'),html=require('fs').readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const st={dom:'triangle',src:'lit',n:1},LANG='de',t=String,escA=String,fmt=String;
+const make=(id,role,order,tag,de)=>({id,role,tableOrder:order,tag,short:{de,en:id}});
+const po=make('po','po',10,'MPC','Metadaten PO'),pi=make('pi','pi',20,'MPC','Metadaten PI');
+const own=[make('sym','own',30,'MSYM','Symmetrisch'),make('sbp','own',40,'SBP','Randkollokiert'),
+  make('sbr','own',50,'SBR','Rekursiv kollokiert'),make('eq','own',60,'EQW','Gleiche Gewichte'),
+  make('tw','own',70,'TW','Theoretische Gewichte'),make('ni','own',80,'MPCNI','NI'),make('no','own',90,'MPCNO','NO')];
+const ATLAS={families:[...own.slice().reverse(),pi,po]};
+const FAMX=own.slice().reverse().map(f=>({k:'f:'+f.id,f}));
+const isF=k=>typeof k==='string'&&k.startsWith('f:'),famOf=k=>FAMX.find(o=>o.k===k);
+let available=new Set(own.map(f=>'f:'+f.id)),showPI=true,showGauss=true;
+const famHas=k=>available.has(k),sourceAvailable=k=>k==='found'?showPI:true,hasStored=k=>k!=='gauss'||showGauss;
+const HSYM={n:'n',low:'L',abz:'Z<sub>F</sub>',out:'N<sub>PO</sub>',found:'N<sub>PI</sub>',lit:'N<sub>Lit</sub>',gauss:'N<sub>G</sub>',delta:'Δ'};
+FAMX.forEach(x=>HSYM[x.k]='N<sub>'+x.f.tag+'</sub>');
+const fml=()=>null;
+const pp={k:'out',arr:[7,7]},ll={k:'lit',arr:[6,11],rules:[{deg:1},{deg:2}],src:[[],[]],sym:[null,null],symRefs:[[],[]]};
+const DOM={triangle:{cols:[pp,ll],low:[3,4],gauss:[16,25],maxn:2,lab:{de:'Dreieck'}}};
+const OUTR={triangle:{1:{rdeg:1,n:7},2:{rdeg:3,n:7}}};
+const DATA={triangle:{1:{rdeg:1,n:9},2:{rdeg:2,n:12}}};
+const seriesOf=()=>[9,12],MX=()=>2;
+const famRule=(k,d,n)=>({n:own.findIndex(f=>'f:'+f.id===k)+7+n,deg:n});
+const efficiencyReference=(_dom,n)=>({count:n===1?8:10,value:n===1?7.2:9.1});
+const efficiencyRefCell=(dom,n)=>String(efficiencyReference(dom,n).count);
+const hpopClose=()=>{},starCell=()=>'',cite=()=>'',symSup=()=>'',litSymSup=()=>'',poSym=()=>null;
+const trophyOf=()=>({}),trHtml=()=>'',isoMark=()=>'',optStar=()=>'',flag=()=>'',oqMark=()=>'',methMark=()=>'',inRepo=()=>true;
+const node=()=>({dataset:{},style:{},setAttribute(){},replaceChildren(){},cells:[]});
+const head=node(),body={style:{},rows:[],appendChild(r){this.rows.push(r)},set innerHTML(v){this.rows=[]}};
+const other=node(),document={createElement:node,querySelectorAll:()=>[]};
+const $=k=>k==='#tbl thead'?head:k==='#tbl tbody'?body:other;
+eval(read('function familyShort(', 'function famHas('));
+eval(read('function hdr(', '/* formula popup:'));
+eval(read('function rlink(', 'function tableSelect('));
+const headings=()=>head.innerHTML.match(/<th[^>]*>.*?<\/th>/g);
+const cells=i=>body.rows[i].innerHTML.match(/<td[^>]*>.*?<\/td>/g);
+const names=()=>headings().map(h=>h.match(/data-src="([^"]+)"/)?.[1]||null);
+table();
+assert.deepStrictEqual(names(),[null,null,null,'out',null,'found','f:sym','f:sbp','f:sbr','f:eq','f:tw','f:ni','f:no','lit','gauss']);
+assert.ok(headings()[3].includes('Metadaten PO'));
+assert.ok(headings()[4].includes('N<sub>PO</sub> − Z<sub>F</sub>'));
+assert.ok(headings()[6].includes('Symmetrisch'));
+assert.ok(headings()[8].includes('Rekursiv kollokiert'));
+assert.ok(cells(0)[4].includes('−1'));
+assert.ok(cells(1)[4].endsWith('></td>'),'inherited PO count must not display delta');
+// Once PO is filtered out, Best PI becomes the first Atlas column.
+DOM.triangle.cols=[ll];table();
+assert.strictEqual(names()[3],'found');
+assert.ok(headings()[4].includes('N<sub>PI</sub> − Z<sub>F</sub>'));
+assert.ok(cells(0)[4].includes('+1'));
+// The first selected family may be an ordinary Atlas family.
+showPI=false;available=new Set(['f:eq','f:tw']);showGauss=false;table();
+assert.deepStrictEqual(names(),[null,null,null,'f:eq',null,'f:tw','lit',null]);
+assert.ok(headings()[4].includes('N<sub>EQW</sub> − Z<sub>F</sub>'));
+assert.ok(cells(0)[4].includes('+3'));
+assert.ok(headings().at(-1).includes('N<sub>G</sub>'));
+assert.ok(cells(0).at(-1).includes('–'),'filtered Gauss remains a blank, nonselectable comparison column');
+available.clear();table();
+assert.deepStrictEqual(names(),[null,null,null,'lit',null]);
+assert.ok(!headings().some(h=>h.includes(' − Z<sub>F</sub>')));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_interval_samples_and_chart_limits(self):
         script = r"""
 const assert=require('assert');

@@ -61,9 +61,9 @@ class BuildAtlasTests(unittest.TestCase):
     def test_domain_pts_and_lazy_payload(self):
         import json
         fams = [{
-            "id": "test_pi", "tag": "T", "role": "pi",
+            "id": "test_pi", "tag": "T", "role": "pi", "tableOrder": 20,
             "name": {"en": "Test", "de": "Test"},
-            "short": {"en": "T", "de": "T"},
+            "short": {"en": "T", "de": "T", "ru": "Т", "zh": "测试"},
             "rules": [{
                 "id": "CA-C2-01-1-PI-MPC", "family": "test_pi", "domain": "square",
                 "degree": 1, "points": 1, "_q": "PI",
@@ -116,6 +116,8 @@ class BuildAtlasTests(unittest.TestCase):
                 del os.environ["ATLAS_CACHE_DIR"]
         hashes = {k: v[0] for k, v in high.items()}
         lazy = build_atlas.payload(fams, {}, {}, {}, "de", include_pts=False, pts_hashes=hashes)
+        self.assertEqual(lazy["families"][0]["tableOrder"], 20)
+        self.assertEqual(lazy["families"][0]["short"]["zh"], "测试")
         r_lazy = lazy["families"][0]["rules"]["square"][0]
         self.assertNotIn("pts", r_lazy)
         self.assertEqual(r_lazy["n"], 1)

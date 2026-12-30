@@ -2,15 +2,20 @@
   "id": "minimal_pointcount_for_degree_n_NI",
   "tag": "MPCNI",
   "role": "own",
+  "tableOrder": 80,
   "filter": {"geometry": 1, "weights": []},
   "quality": "NI",
   "name": {
     "en": "Minimal point count for degree n (NI)",
-    "de": "Minimale Knotenzahl für Grad n (NI)"
+    "de": "Minimale Knotenzahl für Grad n (NI)",
+    "ru": "Минимальное число узлов по степени (NI)",
+    "zh": "各次数最少节点数（NI）"
   },
   "short": {
     "en": "Numerical search NI",
-    "de": "Numerische Suche NI"
+    "de": "Numerische Suche NI",
+    "ru": "Численный поиск NI",
+    "zh": "NI 数值搜索"
   },
   "description": {
     "en": "Smallest rules with at least one negative weight and all nodes in the closed domain (NI), found by the numerical search of this atlas. Stored when negative weights reduce the node count below the positive interior (PI) rule or reach Möller's lower bound.",

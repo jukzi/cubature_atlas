@@ -2,15 +2,20 @@
   "id": "theoretical_weights",
   "tag": "TW",
   "role": "own",
+  "tableOrder": 70,
   "filter": {"geometry": 1, "weights": ["positive", "theoretical"], "geometryByDomain": {"interval": 2}, "weightsByDomain": {"sphere": ["positive", "equal", "theoretical"], "ball": ["positive", "equal", "theoretical"], "sphere3": ["positive", "equal", "theoretical"], "hyperball": ["positive", "equal", "theoretical"]}},
   "quality": "PI",
   "name": {
     "en": "Theoretical-weight rules",
-    "de": "Regeln mit theoretischen Gewichten"
+    "de": "Regeln mit theoretischen Gewichten",
+    "ru": "Формулы с теоретическими весами",
+    "zh": "理论权重公式"
   },
   "short": {
     "en": "Theoretical weights",
-    "de": "Theor. Gewichte"
+    "de": "Theoretische Gewichte",
+    "ru": "Теоретические веса",
+    "zh": "理论权重"
   },
   "description": {
     "en": "Positive-interior rules whose weights are exactly the theoretical weights of their nodes, w_i = W rho(x_i) / sum_j rho(x_j) with W the volume, rho = prod sqrt(1 - x_k^2) on interval, square and cube (x = cos theta) and rho = sqrt(prod lambda_i) on triangle and tetrahedron (lambda_i = u_i^2, u on the unit sphere): the density of nodes spread evenly in angle coordinates. The weights are no unknowns, only the nodes are; the rules need more nodes than the free-weight rules of the atlas.",

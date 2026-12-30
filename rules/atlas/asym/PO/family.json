@@ -2,15 +2,20 @@
   "id": "minimal_pointcount_for_degree_n_PO",
   "tag": "MPC",
   "role": "po",
+  "tableOrder": 10,
   "filter": {"geometry": 0, "weights": ["positive"]},
   "quality": "PO",
   "name": {
     "en": "Best PO rules (minimum point count by degree)",
-    "de": "Beste PO-Regeln (minimale Knotenzahl je Grad)"
+    "de": "Beste PO-Regeln (minimale Knotenzahl je Grad)",
+    "ru": "Лучшие формулы PO (минимальное число узлов по степени)",
+    "zh": "最佳 PO 公式（各次数的最少节点数）"
   },
   "short": {
     "en": "Best PO",
-    "de": "Beste PO"
+    "de": "Beste PO",
+    "ru": "Лучшая PO",
+    "zh": "最佳 PO"
   },
   "description": {
     "en": "Smallest eligible rules with positive weights and at least one node genuinely outside the closed domain (PO), whether found by the atlas search or taken from the literature with the original source retained. Only rules with fewer nodes than the best PI rule are stored.",

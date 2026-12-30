@@ -2,15 +2,20 @@
   "id": "minimal_pointcount_for_degree_n_NO",
   "tag": "MPCNO",
   "role": "own",
+  "tableOrder": 90,
   "filter": {"geometry": 0, "weights": []},
   "quality": "NO",
   "name": {
     "en": "Minimal point count for degree n (NO)",
-    "de": "Minimale Knotenzahl für Grad n (NO)"
+    "de": "Minimale Knotenzahl für Grad n (NO)",
+    "ru": "Минимальное число узлов по степени (NO)",
+    "zh": "各次数最少节点数（NO）"
   },
   "short": {
     "en": "Numerical search NO",
-    "de": "Numerische Suche NO"
+    "de": "Numerische Suche NO",
+    "ru": "Численный поиск NO",
+    "zh": "NO 数值搜索"
   },
   "description": {
     "en": "Smallest rules with at least one negative weight and at least one node genuinely outside the domain (NO), found by the numerical search of this atlas. Stored when relaxing both weight positivity and node containment reduces the node count below the PI (and PO) rules or reaches Möller's lower bound.",

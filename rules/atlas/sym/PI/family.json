@@ -2,15 +2,20 @@
   "id": "minimal_fully_symmetric",
   "tag": "MSYM",
   "role": "own",
+  "tableOrder": 30,
   "filter": {"geometry": 2, "weights": ["positive"]},
   "quality": "PI",
   "name": {
-    "en": "Best fully symmetric rules",
-    "de": "Beste vollsymmetrische Regeln"
+    "en": "Fully symmetric rules",
+    "de": "Vollsymmetrische Regeln",
+    "ru": "Полностью симметричные формулы",
+    "zh": "全对称公式"
   },
   "short": {
-    "en": "Best symmetric",
-    "de": "Beste symmetrische Regeln"
+    "en": "Symmetric",
+    "de": "Symmetrisch",
+    "ru": "Симметричные",
+    "zh": "对称"
   },
   "description": {
     "en": "Smallest eligible positive-interior (PI) rules with full domain symmetry, whether found by direct search or orbit elimination, or taken from the literature with the original source retained. All nodes must lie in the closed domain, and every map in the full group used by the atlas for the domain must preserve the weighted nodes. For the disk, following Takaki, Forbes and Rolland (2022), section 3.2, the convention is two perpendicular reflection axes (D2 or an even dihedral group D_k containing it), including the exact centre-only rule; rotational symmetry C2 alone is insufficient. The actual symmetry key is retained.",

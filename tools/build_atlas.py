@@ -463,6 +463,8 @@ def load_families():
             v = f.get(key)
             if not isinstance(v, dict) or not v.get("en") or not v.get("de"):
                 err("rules/%s/family.json: '%s' needs an English and a German text (en, de)" % (fid, key))
+        if "tableOrder" in f and (type(f["tableOrder"]) is not int or f["tableOrder"] < 0):
+            err("rules/%s/family.json: tableOrder must be a nonnegative integer" % fid)
         role = f.get("role", "own")
         f["role"] = role
         if role not in ROLES:
@@ -1303,7 +1305,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
             if include_pts:
                 entry["pts"] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
             rules.setdefault(r["domain"], []).append(entry)
-        out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references") if k in f} |
+        out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references", "tableOrder") if k in f} |
                      {"quality": f.get("quality"), "filter": f.get("filter"),
                       "formula": FORMULA_FAMILIES.get(f["id"]), "rules": rules,
                       "folders": {d: rel(domain_directory(RULES, f["id"], d)) for d in rules},
