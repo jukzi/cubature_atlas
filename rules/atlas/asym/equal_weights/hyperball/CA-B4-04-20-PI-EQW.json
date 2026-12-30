@@ -33,5 +33,6 @@
  ],
  "method": "Whitened B4 moments with radial projection and equal weights.",
  "reproduce": {"script": "code/hyperball_equal_search.py", "command": "python code/hyperball_equal_search.py 4 20 --seed 128 --trials 1 --out results", "seed": 128},
- "interpolation": {"degree": 2, "condition": 1.000000000000406}
+ "interpolation": {"degree": 2, "condition": 1.000000000000406},
+ "embedding": {"status":"found","degree":2,"points":15,"quality":"PI","weights":[[1,0.4361125281715712],[2,0.19317483972902755],[3,0.4345457183700835],[4,0.10682121041124888],[6,0.008396942827537699],[7,0.7743852417744013],[8,0.09647655617684554],[10,0.17656498346957153],[11,0.3295445289430863],[12,0.3175963284694786],[14,0.39747006908997046],[15,0.36505510248627243],[17,0.18543436147081235],[18,0.468623983679661],[19,0.6445998054751094]],"certificate":{"status":"proven","proved":true,"sha":"fa3677c36a3eec6c19a7aa68c75f1ac10e07261330ac3bb63ebbeecc1047b060","stored_res_bound":3.1823306825278697e-16,"mode":"upper-box-lower-weights","dist":5.996466163623002e-10,"equations":15,"proof_sha":"713e8029bc1e74e33d0539cf3c480920a492f1ce43ad58950a0df64089f7c15a"}}
 }

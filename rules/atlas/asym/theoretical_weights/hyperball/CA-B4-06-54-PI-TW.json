@@ -68,5 +68,6 @@
  ],
  "method": "Continue unrestricted source through density exponent from equal masses to normalized sqrt(1-r^2), then delete individual nodes with exact Gram-scaled analytic Jacobian. Whitened B4 moments with radial projection and equal weights.",
  "reproduce": {"script": "code/hyperball_tw_continue.py", "seed": 876, "command": "python code/hyperball_equal_search.py 6 57 --seed 876 --trials 1 --out results && python code/hyperball_tw_continue.py --degree 6 --source rules/atlas/asym/equal_weights/hyperball/CA-B4-06-57-PI-EQW.json --seed 20261230 --seconds 50 --free --out results"},
- "interpolation": {"degree": 3, "condition": 2.080128655809712}
+ "interpolation": {"degree": 3, "condition": 2.080128655809712},
+ "embedding": {"status":"no_reduction","degree":4,"points":54}
 }

@@ -164,5 +164,6 @@
  ],
  "method": "Continue central source through density exponent from equal masses to normalized sqrt(1-r^2), then delete pairs with exact Gram-scaled analytic Jacobian. Node deletion and projected Newton refit. Whitened B4 moments with radial projection and equal weights.",
  "reproduce": {"script": "code/hyperball_tw_continue.py", "seed": 91, "command": "python code/hyperball_equal_search.py 9 174 --seed 91 --trials 1 --out results --paired && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-09-174-PI-EQW.json 40 32 --out results && python code/hyperball_tw_continue.py --degree 9 --source rules/atlas/asym/equal_weights/hyperball/CA-B4-09-170-PI-EQW.json --seed 20261230 --seconds 60 --out results"},
- "interpolation": {"degree": 4, "condition": 2.316249108813468}
+ "interpolation": {"degree": 4, "condition": 2.316249108813468},
+ "embedding": {"status":"no_reduction","degree":7,"points":150}
 }

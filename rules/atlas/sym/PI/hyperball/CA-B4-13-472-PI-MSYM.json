@@ -485,5 +485,6 @@
  ],
  "method": "Fit positive orbit masses and invariant moments of the unit 4-ball.",
  "reproduce": {"script": "code/hyperball_orbit_search.py", "command": "python code/hyperball_orbit_search.py 13 1,1,1,2,2,3,3,4,4,5,6,8,10 --seed 1397 --starts 5 --out results", "seed": 1397},
- "interpolation": {"degree": 7, "condition": 5.029381986320108}
+ "interpolation": {"degree": 7, "condition": 5.029381986320108},
+ "embedding": {"status":"unavailable","degree":11}
 }
