@@ -17,11 +17,12 @@ from __future__ import annotations
 
 import argparse
 import json
+from decimal import Decimal
 from pathlib import Path
 import tempfile
 import time
 
-from embedding import compute, replace_embedding, replace_embedding_certificate, validate
+from embedding import compute, exact_json, replace_embedding, replace_embedding_certificate, validate
 from add_interpolation import atomic_write, proved_rule
 from build_atlas import DIM
 from rule_io import content_sha, points_of
@@ -79,7 +80,7 @@ def main(argv=None):
         with args.apply_report.open(encoding='utf-8') as stream:
             for line in stream:
                 try:
-                    entry = json.loads(line)
+                    entry = json.loads(line,parse_float=Decimal)
                     if isinstance(entry.get('embedding'), dict) and isinstance(entry.get('core_sha'), str):
                         known[entry['path']] = entry
                 except (ValueError, KeyError, TypeError, AttributeError):
@@ -102,7 +103,7 @@ def main(argv=None):
     def record(path, status, **fields):
         if args.report:
             with args.report.open('a', encoding='utf-8') as stream:
-                stream.write(json.dumps(dict(path=path,status=status,**fields),allow_nan=False,separators=(',',':'))+'\n')
+                stream.write(exact_json(dict(path=path,status=status,**fields))+'\n')
 
     try:
         for path in files:
@@ -116,6 +117,11 @@ def main(argv=None):
                 original = path.read_bytes()
                 raw = original.decode('utf-8')
                 data = json.loads(raw)
+                nc = data.get('family')=='newton_cotes' and data.get('domain')=='interval'
+                # Preserve all high-precision signed interval weights for
+                # the special exact companion path and its validation.
+                if nc:
+                    data = json.loads(raw,parse_float=Decimal)
                 if args.domain and data.get('domain') not in args.domain:
                     continue
                 existing = False
@@ -140,9 +146,13 @@ def main(argv=None):
                 attempted += 1
                 t0 = time.monotonic()
                 data, _ = proved_rule(path, raw)
+                if nc:
+                    data = json.loads(raw,parse_float=Decimal)
                 core = content_sha(raw)
                 if existing:
-                    result = data['embedding']
+                    # Even a non-NC literature companion may have more
+                    # digits than float64. Reports must preserve them too.
+                    result = json.loads(raw,parse_float=Decimal)['embedding']
                     updated = raw
                 else:
                     if args.apply_report:
@@ -156,7 +166,8 @@ def main(argv=None):
                     else:
                         result = cache.get(core)
                         if result is None:
-                            result = compute(data, budget=budget, max_work=args.max_work, trials=args.trials)
+                            result = compute(data, budget=budget, max_work=args.max_work, trials=args.trials,
+                                         trusted_interpolation=True)
                             # Do not let a temporary RAM shortage suppress a later retry.
                             if result['status'] != 'unavailable':
                                 cache[core] = result
@@ -167,7 +178,7 @@ def main(argv=None):
                     proof_record['certificate_status'] = proof.get('status','unavailable')
                     if proof_record['certificate_status'] == 'proven':
                         counters['certified'] += 1
-                        result = json.loads(updated)['embedding']
+                        result = json.loads(updated,parse_float=Decimal)['embedding']
                     else:
                         counters['proof_unavailable'] += 1
                         proof_record['certificate_reason'] = proof.get('reason','shared-node proof unavailable')
@@ -175,11 +186,14 @@ def main(argv=None):
                             # Only an obsolete claim is revoked, never the numerical data
                             # or either decimal weight vector. New failures are report-only.
                             updated = replace_embedding_certificate(updated,dict(status='unavailable',proved=False))
-                            result = json.loads(updated)['embedding']
+                            result = json.loads(updated,parse_float=Decimal)['embedding']
                 if content_sha(updated) != core:
                     raise ValueError('upper proof hash changed')
-                new_data = json.loads(updated)
-                if new_data.get('embedding') != result:
+                # Compare the exact decimal number values, not the
+                # rounded floats of a signed high-order formula.
+                new_data = json.loads(updated,parse_float=Decimal) if nc else json.loads(updated)
+                expected = json.loads(exact_json(result),parse_float=Decimal) if nc else json.loads(exact_json(result))
+                if new_data.get('embedding') != expected:
                     raise ValueError('metadata roundtrip failed')
                 errors = validate(new_data)
                 if errors:
