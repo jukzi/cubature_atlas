@@ -5794,9 +5794,10 @@
   [0.3332226596957757, 0.34836363284826205, 0.00022418734918950586],
   [0.3333333333333333, 0.3333333333333333, 0.0002242701925085066]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the triangle with fixed SBP-LGL edge nodes (facet degree >= 170) and 946 interior orbits solved by Levenberg-Marquardt; compact warm start: triangle angular lattice 1.00",
- "reproduce": {"script": "rules/atlas/sym/recursive_collocated/search.py", "seed": 1059308911, "command": "python rules/atlas/sym/recursive_collocated/search.py --domain triangle --degree 169 --seed 1059308911 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/sym/recursive_collocated/search.py", "seed": 1059308911, "command": "python rules/atlas/sym/recursive_collocated/search.py --domain triangle --degree 169 --seed 1059308911 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "embedding": {"degree":167,"status":"unavailable","reason":"degree 107: requested work limit exceeded"}
 }
