@@ -13,7 +13,8 @@ class QualityGuide(unittest.TestCase):
     def test_examples_are_actual_rule_diagrams(self):
         page=(ROOT/'site_template'/'index.html').read_text(encoding='utf8')
         toolbar=page.split('id="quality-filters"',1)[1].split('</header>',1)[0]
-        self.assertLess(toolbar.index('href="#quality-guide"'),toolbar.index('id="quality-geometry"'))
+        self.assertLess(toolbar.index('id="quality-geometry"'),toolbar.index('href="#quality-guide"'))
+        self.assertLess(toolbar.index('href="#quality-guide"'),toolbar.index('id="quality-weights"'))
         help_page=page.split('id="doku"',1)[1].split('</main>',1)[0]
         self.assertIn('data-workspace="help"',page)
         self.assertIn('id="quality-guide"',help_page)

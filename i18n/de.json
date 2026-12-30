@@ -850,7 +850,6 @@
     "homeMatrixNote": "8b73770b3db2dadf",
     "homeDomainsLink": "82522d55c3d330a5",
     "homeMissing": "ed76848c33b3d5d6",
-    "homeUse": "82e4be56a709677a",
     "homeBestTitle": "107f58ba0d241fff"
   },
   "workspaceLabel": "Atlas-Arbeitsbereich",
@@ -1729,6 +1728,5 @@
   "homeMatrixNote": "Eine Regel höheren Grades gilt auch für niedrigere Grade. Ein Strich bedeutet, dass keine darstellbare Regel den Filter erfüllt oder der Filter für das Gebiet nicht anwendbar ist. Literaturangaben ohne gespeicherte Punkte sind hier nicht enthalten.",
   "homeDomainsLink": "Gebiete entdecken →",
   "homeMissing": "Keine passende darstellbare Regel",
-  "homeUse": "Mehr entdecken:",
   "homeBestTitle": "Was macht eine Regel zur besten?"
 }
