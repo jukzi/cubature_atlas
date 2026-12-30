@@ -265,5 +265,6 @@
   [0.6923076923076923, 0.07692307692307693, 0.07692307692307693, 0.07692307692307693, -0.020075601513989735],
   [0.7333333333333333, 0.06666666666666667, 0.06666666666666667, 0.06666666666666667, 0.006459580009463716]
  ],
- "copied_from": "rules/literature/4d/pentatope/sym/grundmann_moller_1978/CA-T4-11-251-NI-GM.json"
+ "copied_from": "rules/literature/4d/pentatope/sym/grundmann_moller_1978/CA-T4-11-251-NI-GM.json",
+ "interpolation": {"degree": 5, "condition": 10.406890505509393}
 }
