@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/atlas/asym/equal_weights/ball/CA-B3-17-732-PI-EQW.json; nodes and weights unchanged. Near-antipodal projection of CA-B3-17-738-PI-EQW, moment-balanced pair thinning [738, 736, 734, 732], Cartesian Gegenbauer/Jacobi orthogonal fixed-weight Gauss-Newton refit. Near-antipodal projection of CA-B3-17-746-PI-EQW, moment-balanced pair thinning [746, 744, 742, 740, 738], Cartesian Gegenbauer/Jacobi orthogonal fixed-weight Gauss-Newton refit. Near-antipodal projection of CA-B3-17-748-PI-EQW, moment-balanced pair thinning [748, 746], Cartesian Gegenbauer/Jacobi orthogonal fixed-weight Gauss-Newton refit. Near-antipodal projection of CA-B3-19-882-PI-EQW, moment-balanced pair thinning [882, 780, 778, 776, 774, 772, 770, 768, 766, 764, 762, 760, 758, 756, 754, 752, 750, 748], Cartesian Gegenbauer/Jacobi orthogonal fixed-weight Gauss-Newton refit. Antipodal Halton volume grid with nearest-node relaxation, degree continuation, exact equal-weight Cartesian Gegenbauer/Jacobi orthogonal fit and unrestricted fixed-weight polish.",
  "reproduce": {"script": "code/ball_equal_warm_thin.py", "seed": [201, 202, 203, 205], "command": "python code/ball_equal_warm_thin.py --from-rule rules/atlas/asym/equal_weights/ball/CA-B3-19-882-PI-EQW.json --degree 17 --points 780 --mode balanced --seed 201 --seconds 105 --max-removals 16 --step 2 --out results/ball-warm && python code/ball_equal_warm_thin.py --from-rule results/ball-warm/CA-B3-17-748-PI-EQW.json --degree 17 --points 746 --mode close --seed 202 --seconds 40 --max-removals 0 --step 2 --out results/ball-close && python code/ball_equal_warm_thin.py --from-rule results/ball-close/CA-B3-17-746-PI-EQW.json --degree 17 --points 744 --mode nearest --seed 203 --seconds 32 --max-removals 3 --step 2 --out results/ball-nearest && python code/ball_equal_warm_thin.py --from-rule results/ball-nearest/CA-B3-17-738-PI-EQW.json --degree 17 --points 736 --mode close --seed 205 --seconds 45 --max-removals 2 --step 2 --out results/ball-final"},
@@ -746,5 +746,6 @@
   [0.13338604142335422, -0.14187960569738442, -0.6372935172217041, 0.005722390990145342],
   [-0.4818569297831708, -0.6432211135158622, 0.2901203680886919, 0.005722390990145342]
  ],
- "copied_from": "rules/atlas/asym/equal_weights/ball/CA-B3-17-732-PI-EQW.json"
+ "copied_from": "rules/atlas/asym/equal_weights/ball/CA-B3-17-732-PI-EQW.json",
+ "interpolation": {"degree": 13, "condition": 386.16490719356864}
 }
