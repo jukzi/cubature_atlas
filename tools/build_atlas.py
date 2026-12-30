@@ -1707,16 +1707,39 @@ def write_data_downloads(fams, light):
     by_id = {r["id"]: r for f in fams for r in f["rules"]}
     meta = json.dumps([light["refs"], light["litcounts"]], sort_keys=True, ensure_ascii=False)
 
-    def pack(name, fams_part):
-        key = input_key("data", name, meta, json.dumps(fams_part, sort_keys=True, ensure_ascii=False),
-                        *[r["id"] + ":" + rule_sha(by_id[r["id"]]) for f in fams_part for rs in f["rules"].values() for r in rs])
+    import data_download
 
+    # The point serializer depends on the exact rule bytes, parser, runtime
+    # representation, and fragment format, not revision-specific metadata.
+    try:
+        fragment_source = inspect.getsource(data_download)
+    except (OSError, TypeError):
+        # Do not reuse fragments if the implementation cannot be fingerprinted.
+        fragment_source = os.urandom(16).hex()
+    version = hashlib.sha256((point_format_version(LOW_DEG) +
+                              fragment_source).encode("utf8")).hexdigest()
+
+    def get_point_fragment(rule):
+        key = input_key("download-point-fragment", rule["id"], rule_sha(rule), version=version)
+        return cached_blob(key, lambda: data_download.point_fragment(rule))
+
+    def pack(name, fams_part):
         def make():
             full_part = [f | {"rules": {d: [e | {"pts": [list(p) + [w] for p, w in zip(by_id[e["id"]]["nodes"], by_id[e["id"]]["weights"])]} for e in rs]
                                          for d, rs in f["rules"].items()}} for f in fams_part]
             raw = json.dumps({"families": full_part, "refs": light["refs"], "litcounts": light["litcounts"]}, ensure_ascii=False).encode("utf8")
             return gzip.compress(raw, compresslevel=6, mtime=0)
-        packed = cached_blob(key, make)
+        large = any(r["n"] >= data_download.LARGE_RULE for f in fams_part
+                    for rs in f["rules"].values() for r in rs)
+        if large:
+            # Keep only the reusable large fragments in the cache rather than
+            # retaining a second full compressed copy for each changing SHA.
+            packed = data_download.gzip_from_fragments(data_download.data_fragments(
+                fams_part, light["refs"], light["litcounts"], by_id, get_point_fragment))
+        else:
+            key = input_key("data", name, meta, json.dumps(fams_part, sort_keys=True, ensure_ascii=False),
+                            *[r["id"] + ":" + rule_sha(by_id[r["id"]]) for f in fams_part for rs in f["rules"].values() for r in rs])
+            packed = cached_blob(key, make)
         with open(os.path.join(SITE, "data", name), "wb") as fh:
             fh.write(packed)
         files.append((name, len(packed)))
