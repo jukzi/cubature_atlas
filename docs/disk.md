@@ -24,3 +24,5 @@ The square of a reproducing kernel polynomial has degree 50. Evaluating it in th
 - `code/disk_boundary_collocated_search.py`: D2 orbits plus boundary ring, odd degrees up to 31 found (degree 31: 218 nodes, about 600 s).
 
 - High q97/99/101 boundary-collocated D2 rules: exact dyadic expansion of existing orbits (`snap_disk_d2.py`) removes roundoff between reflected boundary nodes, max coordinate displacement1.21e-15, no float weight changes; stock family unchanged. Strict stored residuals2.5e-16/1.7e-16/1.8e-16 rather than >1e-11; all three strict PI local proofs pass within1.3e-13. No proof tolerance or boundary ring changed.
+
+- Joint fits (degree low/high, K/H) 2/4 3/7, 3/5 4/9, 4/6 9/13, all PI with genuine sharing and local joint proof. q4 H6 K3–5 failed (min residual .103); q5 H8 K4–6 failed (.122), K7 numerical fit invalid; q6 H12 K8–10 failed (.00827), K11 numerical fit invalid. At H13 K8 minimum .004389. q5 needs exact central expansion and high-precision joint correction (`code/embedded_disk_polish.py`): snapping the nearly antipodal layout then solving both even-moment systems in 220-bit arithmetic yields a rigorous joint proof.

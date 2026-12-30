@@ -66,3 +66,5 @@ distinct nodes from 1892 in about 122 seconds. Strict verification passed.
 - Full symmetry: stock center swap q43/336→333, axis demotion q49/433→429, center swap q61/660→657. q75/1001 has a nearly axis-coincident 8-orbit; `code/square_snap_near_axis.py` coalesces four pairs (997), then stock orbit elimination yields988. Further elimination stalled.
 - `code/square_merge_close_nodes.py`: mass-weighted coalescence preserves D4 symmetry when close pairs are symmetric. Strictly verified q105/2121→2117, q111/2317→2309, q117/2589→2585, q119/2625→2609, q125/3017→2993, q141/3953→3949. Check same/higher-degree dominance first; q99 and129 merges were dominated.
 - q25/117: simultaneous center insertion, orbit demotion and stratum replacement reached invariant norm9.75e-6 but an outer orbit, not exact PI. Unrestricted q12/30 best residual ~1.8e-3; NO15/42 not found.
+
+- Embedded q4–8: K/H 3/7,4/9,7/13,8/16,11/22 fully shared PI and joint strict. Smaller H best residual .06017,.04775,.05454,.0594,.009382; K6/H13 .01894, K7/H16 .06105, K10/H22 .004396. `code/embedded_layout_search.py`.
