@@ -7,7 +7,7 @@
  "points": 496,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [
@@ -3488,5 +3488,6 @@
   "script": "code/hyperball_orbit_search.py",
   "command": "python code/hyperball_orbit_search.py 13 1,1,2,2,3,3,4,5,6,6,8,10 --seed 98 --starts 3 --out results",
   "seed": 98
- }
+ },
+ "interpolation": {"degree": 7, "condition": 5.422650693373066}
 }
