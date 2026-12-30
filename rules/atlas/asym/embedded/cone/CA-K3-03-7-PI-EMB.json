@@ -1,0 +1,27 @@
+{
+ "id": "CA-K3-03-7-PI-EMB",
+ "family": "embedded",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 3,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "g2",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint Cartesian high precision Newton correction, QR-selected coordinates. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, vertical mirrors, deterministic start.",
+ "reproduce": {"script": "code/embedded_axial_polish.py", "seed": 2026123036, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 3 --out results && python code/embedded_axial_layouts.py --domain cone --degree 3 --upper rules/atlas/asym/PI/cone/CA-K3-03-6-PI-MPC.json --lower rules/atlas/asym/PI/cone/CA-K3-01-1-PI-MPC.json --high 7 8 --low 1 2 --seconds 60 --seed 2026123036 --out results && python code/embedded_axial_polish.py results/CA-K3-03-7-PI-EMB.json --out results/CA-K3-03-7-PI-EMB.json"},
+ "nodes": [
+  [0.0, 0.0, 0.75, 0.10645840254882022],
+  [-0.057536940732007553, 0.5615465814144568, 0.9572342497910183, 0.15504059580166135],
+  [0.015576626626301373, -0.1520240965314831, 0.39970893811598174, 0.18421647704159325],
+  [0.7146671524907885, 0.07322591385455542, 0.8333333333333334, 0.15217615971414575],
+  [0.06264336719089017, -0.6113840646860462, 0.8942128850056491, 0.1906374983091076],
+  [-0.7146671524907885, -0.07322591385455542, 0.8333333333333334, 0.15217615971414575],
+  [-0.05531936897056938, 0.5399036190700216, 0.5579164300104261, 0.10649225806712385]
+ ],
+ "embedding": {"degree": 1, "points": 1, "weights": [[0, 1.0471975511965979]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"972361220404f2d0419683765dfd2ceaa999f43b09be5c57bdf05c3f7e7b7ed0","stored_res_bound":1.4691190345423594e-16,"mode":"joint-krawczyk","dist":2.461532583486887e-15,"equations":24}},
+ "interpolation": {"degree": 1, "condition": 1.1479491088641434}
+}
