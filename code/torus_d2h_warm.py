@@ -21,7 +21,7 @@ def search(q, seed, seconds, out):
     deadline=time.monotonic()+seconds
     orders=np.arange(q+1)
     # Exact meridian and azimuth product, offset from reflection planes.
-    nu=(q+1)//4
+    nu=(q+4)//4
     nv=(q+1)//2
     P=np.array([(np.pi*(i+0.5)/(2*nu),np.pi*(j+0.5)/nv,(2+np.cos(np.pi*(j+0.5)/nv))/(2*nu*nv)) for i in range(nu) for j in range(nv)])
     def evaluate(z,jac=False):

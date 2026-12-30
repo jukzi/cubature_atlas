@@ -40,7 +40,7 @@ NEW_VOLUMES = ("shell", "cylinder", "cone", "hyperball")
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
 INTERPOLATORY_DOMAINS = ("torus", "shell", "cylinder", "cone", "sphere3", "hyperball", "pyramid")
 COLLOCATED_4D_MAX_DEGREE = 11
-COLLOCATED_HYPERBALL_MAX_DEGREE = 5
+COLLOCATED_HYPERBALL_MAX_DEGREE = 7
 SYMMETRIC = ("minimal_fully_symmetric",)
 # Interval formulas remain available as standalone generators; the search
 # dispatcher never visits the interval or calls the retired Polyquad backend.
@@ -2009,7 +2009,7 @@ class Search:
             if self.n <= COLLOCATED_HYPERBALL_MAX_DEGREE:
                 self.run("hyperball_sbp.py", "--degree", self.n)
             else:
-                print("Compact hyperball boundary-collocated search is currently implemented through degree 5.")
+                print("Compact hyperball boundary-collocated search is currently implemented through degree 7.")
         elif self.family == BOUNDARY[0] and self.dom in ("shell","ball","disk"):
             self.boundary_cap = self.recursive_boundary_cap()
             if self.dom=="shell":

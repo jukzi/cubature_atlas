@@ -14,7 +14,7 @@ from hyperball_sbp import construct
 
 class HyperballSBPTests(unittest.TestCase):
     def test_exact_volume_and_positive_boundary_trace(self):
-        for degree, count in [(1, 8), (3, 9), (5, 40)]:
+        for degree, count in [(1, 8), (3, 9), (5, 40), (7, 73)]:
             X, W = construct(degree)
             self.assertEqual(len(X), count)
             self.assertLess(atlas.moment_residual("hyperball", degree, X, W), atlas.RES_TOL)
@@ -37,7 +37,7 @@ class HyperballSBPTests(unittest.TestCase):
         rng = np.random.default_rng(42)
         X = rng.normal(size=(500, 4))
         X /= np.linalg.norm(X, axis=1, keepdims=True)
-        for degree in (1, 3, 5):
+        for degree in (1, 3, 5, 7):
             A = bc._sphere3_basis(degree, X)
             dim = (degree+1)*(degree+2)*(2*degree+3)//6
             self.assertEqual(len(A), dim)
