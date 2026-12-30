@@ -180,6 +180,37 @@ for (let g=0; g<=4; g++) {
                                 text=True, capture_output=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_theme_color_meta_tags_and_sync(self):
+        for lang in atlas.LANGS:
+            with self.subTest(lang=lang):
+                page = atlas.page_html(self.template, self.data, lang, self.texts)
+                head = page.split("</head>", 1)[0]
+                self.assertIn('<meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)">', head)
+                self.assertIn('<meta name="theme-color" content="#171715" media="(prefers-color-scheme: dark)">', head)
+        self.assertIn('<meta name="theme-color" content="#FAF9F6">', atlas.index_page([], "en", self.texts["en"]))
+        self.assertIn('<meta name="theme-color" content="#FAF9F6">', atlas.render_404([]))
+        if shutil.which("node"):
+            script = r"""
+const assert=require('assert'),fs=require('fs');
+const html=fs.readFileSync(0,'utf8');
+const start=html.indexOf('function syncThemeColor('),end=html.indexOf('function updTheme(',start);
+const metas=[{content:'#FAF9F6'},{content:'#171715'}];
+const document={documentElement:{dataset:{}},querySelectorAll:q=>q==='meta[name="theme-color"]'?metas:[]};
+eval(html.slice(start,end));
+document.documentElement.dataset.theme='dark';
+syncThemeColor();
+assert.deepEqual(metas.map(m=>m.content),['#171715','#171715']);
+document.documentElement.dataset.theme='light';
+syncThemeColor();
+assert.deepEqual(metas.map(m=>m.content),['#FAF9F6','#FAF9F6']);
+delete document.documentElement.dataset.theme;
+syncThemeColor();
+assert.deepEqual(metas.map(m=>m.content),['#FAF9F6','#171715']);
+"""
+            result = subprocess.run(["node", "-e", script], input=self.template,
+                                    text=True, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
