@@ -11,7 +11,7 @@
  "method": "Warm start from proven rule in PR #2946 at commit 34ed7ca36fe4180c1ba9af450af00f5ad438b786. Mass-weighted nearest-node/orbit centroid merges from CA-Y3-09-53-PI-MPC (symmetry central), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_warm.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 9 --out results && git show 34ed7ca36fe4180c1ba9af450af00f5ad438b786:rules/atlas/asym/PI/cylinder/CA-Y3-09-53-PI-MPC.json > CA-Y3-09-53-PI-MPC.json && python code/round_volume_warm.py --source CA-Y3-09-53-PI-MPC.json --degree 9 --symmetry central --margin 1e-7 --seconds 90 --tries 12 --iterations 150 --max-removals 4 --out cyl9"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 7.067899292141149e-17,
  "nodes": [
   [-0.13145775259677195, 0.42205762713396555, -0.5600175841223226, 0.18896833849392378],
@@ -65,5 +65,6 @@
   [-0.09647065592857255, -0.9387936573620569, -0.740114174187202, 0.06661233100547205],
   [0.09647065592857255, 0.9387936573620569, 0.740114174187202, 0.06661233100547205],
   [0.0, 0.0, 0.0, 0.3193966330287275]
- ]
+ ],
+ "interpolation": {"degree": 4, "condition": 2.3882822757965796}
 }
