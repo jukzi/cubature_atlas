@@ -1,78 +1,30 @@
 {
-  "id": "CA-S2-04-10-PI-POP",
-  "family": "popov_1994",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 4,
-  "points": 10,
-  "quality": "PI",
-  "status": "proposed",
-  "origin": "literature",
-  "author": "A. S. Popov",
-  "reference": 162,
-  "source": "A. S. Popov, Cubature formulae for a sphere invariant under cyclic rotation groups, Russ. J. Numer. Anal. Math. Modelling 9(6) (1994) 535–546, DOI 10.1515/rnam.1994.9.6.535; exact formulas reproduced in D. V. Gorbachev, arXiv:2610.14287 (2026), p. 2, equation (2).",
-  "license": "Original publication terms; independent evaluation of explicitly reproduced mathematical formulas.",
-  "method": "Evaluate the published exact antiprism heights and weights and add the two poles. Expand the order-eight rotoreflection orbit; scale normalized weights by 4*pi. No fitting or alteration of formula.",
-  "nodes": [
-    [
-      0,
-      0,
-      -1,
-      1.0471975511965976
-    ],
-    [
-      0,
-      0,
-      1,
-      1.0471975511965976
-    ],
-    [
-      0.8944271909999159,
-      0,
-      0.4472135954999579,
-      1.3089969389957472
-    ],
-    [
-      0.6324555320336758,
-      0.6324555320336758,
-      -0.4472135954999579,
-      1.3089969389957472
-    ],
-    [
-      0,
-      0.8944271909999159,
-      0.4472135954999579,
-      1.3089969389957472
-    ],
-    [
-      -0.6324555320336758,
-      0.6324555320336758,
-      -0.4472135954999579,
-      1.3089969389957472
-    ],
-    [
-      -0.8944271909999159,
-      0,
-      0.4472135954999579,
-      1.3089969389957472
-    ],
-    [
-      -0.6324555320336758,
-      -0.6324555320336758,
-      -0.4472135954999579,
-      1.3089969389957472
-    ],
-    [
-      0,
-      -0.8944271909999159,
-      0.4472135954999579,
-      1.3089969389957472
-    ],
-    [
-      0.6324555320336758,
-      -0.6324555320336758,
-      -0.4472135954999579,
-      1.3089969389957472
-    ]
-  ]
+ "id": "CA-S2-04-10-PI-POP",
+ "family": "popov_1994",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 4,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "c4v",
+ "status": "proven",
+ "origin": "literature",
+ "author": "A. S. Popov",
+ "reference": 162,
+ "source": "A. S. Popov, Cubature formulae for a sphere invariant under cyclic rotation groups, Russ. J. Numer. Anal. Math. Modelling 9(6) (1994) 535–546, DOI 10.1515/rnam.1994.9.6.535; exact formulas reproduced in D. V. Gorbachev, arXiv:2610.14287 (2026), p. 2, equation (2).",
+ "license": "Original publication terms; independent evaluation of explicitly reproduced mathematical formulas.",
+ "method": "Evaluate the published exact antiprism heights and weights and add the two poles. Expand the order-eight rotoreflection orbit; scale normalized weights by 4*pi. No fitting or alteration of formula.",
+ "nodes": [
+  [0, 0, -1, 1.0471975511965976],
+  [0, 0, 1, 1.0471975511965976],
+  [0.8944271909999159, 0, 0.4472135954999579, 1.3089969389957472],
+  [0.6324555320336758, 0.6324555320336758, -0.4472135954999579, 1.3089969389957472],
+  [0, 0.8944271909999159, 0.4472135954999579, 1.3089969389957472],
+  [-0.6324555320336758, 0.6324555320336758, -0.4472135954999579, 1.3089969389957472],
+  [-0.8944271909999159, 0, 0.4472135954999579, 1.3089969389957472],
+  [-0.6324555320336758, -0.6324555320336758, -0.4472135954999579, 1.3089969389957472],
+  [0, -0.8944271909999159, 0.4472135954999579, 1.3089969389957472],
+  [0.6324555320336758, -0.6324555320336758, -0.4472135954999579, 1.3089969389957472]
+ ],
+ "interpolation": {"degree": 2, "condition": 1.1180339887498942}
 }
