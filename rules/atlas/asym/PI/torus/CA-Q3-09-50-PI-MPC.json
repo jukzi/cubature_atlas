@@ -7,7 +7,7 @@
  "points": 50,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "Free torus warm-node elimination from CA-Q3-09-60-PI-MPC, reducing 60 to 50 nodes; analytic orthogonal moments and raw monomial roundoff polish with exact antipodal pairs. Orbit search under a finite symmetry group of order 20 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py).",
  "reproduce": {"script": "code/round_domain_warm_reduce.py", "seed": [1, 907, 51], "command": "python code/orbit_domain_search.py --domain torus --degrees 9 --seed 1 --min-points 60 --out out && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 python code/torus_compact_reduce.py --from-rule rules/atlas/asym/PI/torus/CA-Q3-09-60-PI-MPC.json --degree 9 --seconds 230 --seed 907 --out torus-q9-reduced.json && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 python code/round_domain_warm_reduce.py --domain torus --degree 9 --from-rule torus-q9-reduced.json --central --polish-only --seed 51 --out torus-polished-replay9"},
@@ -66,5 +66,6 @@
  "_symkey": "g2",
  "_symorder": 2,
  "numerical_check": {"normalized_monomial_residual": 2.591749116564415e-14},
- "symmetry": "g2"
+ "symmetry": "g2",
+ "interpolation": {"degree": 4, "condition": 1.2506750951816554}
 }
