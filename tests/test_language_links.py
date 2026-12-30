@@ -169,6 +169,16 @@ function load(lang,uri){
     get dataDomain(){return dataDomain},get comparisonPhase4(){return comparisonPhase4},exV,DRILL,location,document,history,
     elems,events,docEvents, navigate, urlState, urlWrite};
 }
+// Different source languages generate identical destination URLs. Each
+// read-only reload still exercises the real code once per destination;
+// do not recreate the same immutable observation for every source language.
+// The mutable history/link tests continue to use fresh load() instances.
+const observedReloads=new Map();
+function readOnlyReload(lang,uri){
+  const key=lang+'\0'+uri;
+  if(!observedReloads.has(key))observedReloads.set(key,load(lang,uri));
+  return observedReloads.get(key);
+}
 const router=fs.readFileSync(path.join(site,'404.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
   const base='https://example.test'+prefix;
@@ -196,7 +206,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
     assert.equal(original.location.searchParams.get('src'),'f:selected');
     assert.equal(original.location.hash,'#dom-cube');
     assert.equal(deep.location.pathname,new URL(fromRoot).pathname);
-    const directReload=load(from,original.location.href);
+    const directReload=readOnlyReload(from,original.location.href);
     assert.equal(directReload.st.rule,rule);
     assert.equal(directReload.st.n,21);
     assert.equal(directReload.workspace,'domains');
@@ -208,7 +218,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
       assert.equal(dest.searchParams.get('tab'),'domains');
       assert.equal(dest.searchParams.get('src'),'f:selected');
       assert.equal(dest.searchParams.get('geometry'),'1');assert.equal(dest.searchParams.get('weights'),'3');
-      const reloaded=load(to,dest.href);
+      const reloaded=readOnlyReload(to,dest.href);
       assert.equal(reloaded.workspace,'domains');
       assert.equal(reloaded.st.dom,'cube');assert.equal(reloaded.st.n,21);
       assert.equal(reloaded.st.src,'f:selected');assert.equal(reloaded.st.rule,rule);
@@ -257,7 +267,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
       for(const to of langs){
         const address=new URL(state.links[to].href);
         assert.equal(address.pathname,new URL(rootOf(base,to)).pathname);
-        const reloaded=load(to,address.href);
+        const reloaded=readOnlyReload(to,address.href);
         assert.equal(reloaded.workspace,tab);
         assert.equal(reloaded.st.rule,rule);
         if(tab==='comparison'){assert.deepStrictEqual(reloaded.st.pair,pair);assert.equal(reloaded.st.sharedDegree,false)}
@@ -276,7 +286,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
       for(const to of langs){
         const address=new URL(state4.links[to].href);
         assert.equal(address.pathname,new URL(rootOf(base,to)).pathname);
-        const reloaded=load(to,address.href);
+        const reloaded=readOnlyReload(to,address.href);
         assert.equal(reloaded.workspace,'examples');
         assert.equal(reloaded.st.dom,dom);assert.equal(reloaded.st.n,7);
         assert.equal(reloaded.st.src,'found');assert.equal(reloaded.st.fn,'poly4');assert.equal(reloaded.st.phase4,Math.PI/2);assert.equal(reloaded.st.auto4,undefined);
@@ -287,7 +297,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
     assert.ok(Math.abs(manual.st.phase4-Math.PI/6)<1e-12);
     assert.ok(Math.abs(manual.comparisonPhase4+2*Math.PI/3)<1e-12);
     for(const to of langs){
-      const reloaded=load(to,manual.links[to].href);
+      const reloaded=readOnlyReload(to,manual.links[to].href);
       assert.ok(Math.abs(reloaded.st.phase4-Math.PI/6)<1e-12);
       assert.ok(Math.abs(reloaded.comparisonPhase4+2*Math.PI/3)<1e-12);
     }
@@ -303,7 +313,7 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
         const address=new URL(diskIdeas.links[to].href);
         assert.equal(address.hash,anchor);
         assert.equal(address.searchParams.get('tab'),'ideas');
-        const reloaded=load(to,address.href);
+        const reloaded=readOnlyReload(to,address.href);
         assert.equal(reloaded.workspace,'ideas');assert.equal(reloaded.st.dom,'disk');
         const texts=textsByLang[to];
         const groups=reloaded.elems['#ideas-toc'].children[0].children;
