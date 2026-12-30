@@ -1,0 +1,31 @@
+{
+ "id": "CA-B2-06-10-PO-MPC",
+ "domain": "disk",
+ "dimension": 2,
+ "family": "minimal_pointcount_for_degree_n_PO",
+ "copied_from": "rules/literature/2d/disk/asym/easwaran_fialkow_petrovic_2006/CA-B2-06-10-PO-EFP06.json",
+ "degree": 6,
+ "points": 10,
+ "quality": "PO",
+ "symmetry": "none",
+ "origin": "literature",
+ "status": "proposed",
+ "author": "C. Easwaran, L. Fialkow, S. Petrović",
+ "source": "C. Easwaran, L. Fialkow and S. Petrović, Can a minimal degree 6 cubature rule for the disk have all points inside?, J. Comput. Appl. Math. 185 (2006), 144–165, https://doi.org/10.1016/j.cam.2005.02.001; author preprint https://cs.newpaltz.edu/~fialkowl/files/disk10.pdf",
+ "reference": 167,
+ "license": "Original publication terms; mathematical data only.",
+ "method": "Exact copy of rules/literature/2d/disk/asym/easwaran_fialkow_petrovic_2006/CA-B2-06-10-PO-EFP06.json; nodes and weights unchanged. Original author preprint Example 4.3; use real and imaginary parts of the tabulated complex atoms as coordinates and their printed densities directly. No rescaling, refitting or correction.",
+ "nodes": [
+  [6.55358190036050584215, -0.45461134734919122880, 4.99787674016841903155e-7],
+  [0.377460160853596079677, -0.85047970099245546502, 0.17233042535635923651],
+  [-0.63774728185466006389, 0.55375797790346956403, 0.30007237744857386176],
+  [0.040536142246154038554, 0.86086515965431581674, 0.27140951482808930078],
+  [0.73902762187825758550, -0.23128713932410755117, 0.41368199712240079322],
+  [-0.055037616622124389525, -0.51789629817736177821, 0.49336826466067161535],
+  [-0.77661172655481571874, -0.15785899090034694779, 0.38666536428001292860],
+  [-0.47092520388169095707, -0.82402758522954932607, 0.15102457933153305051],
+  [-0.0048344828295364545458, 0.20568997559253167978, 0.64347148861000654824],
+  [0.68246584131955073295, 0.48801404100843079075, 0.30956814216447188665]
+ ],
+ "interpolation": {"degree": 3, "condition": 1134.6760384611694}
+}
