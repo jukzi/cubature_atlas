@@ -162,10 +162,37 @@ function element(tag){
 }
 const document={createElementNS:(_,tag)=>element(tag)};
 eval(read('function rotate4(', 'function drawProjection4('));
-eval(read('function domFigure(dom)', 'function renderDomains(force)'));
+eval(html.split('\n').find(line=>line.startsWith('function dot3(')));
+eval(html.split('\n').find(line=>line.startsWith('function rotYP(')));
+eval(read('function roundDomainFigure(dom)', 'function renderDomains(force)'));
 assert.strictEqual(DOM.disk.verts.length,96);
 for(const [dom,D] of Object.entries(DOM)){
   const svg=domFigure(dom),nodes=svg.children;
+  if(['shell','torus','sphere3','hyperball'].includes(dom)){
+    const caption=dom==='torus'?'':' – domFig_'+dom;
+    assert.strictEqual(svg.attrs['aria-label'],D.lab.en+' '+D.range+caption);
+    const circles=nodes.filter(e=>e.tag==='circle'),paths=nodes.filter(e=>e.tag==='path');
+    const labels=nodes.filter(e=>e.tag==='text').map(e=>e.textContent);
+    assert.ok(paths.every(e=>!(/NaN|Infinity/.test(e.attrs.d))),dom+' finite geometry');
+    if(dom==='shell'){
+      assert.strictEqual(circles.length,1); // dashed full-sphere outline, not a node
+      assert.strictEqual(circles[0].attrs.r,90);
+      assert.strictEqual(circles[0].attrs.fill,'none');
+      assert.ok(circles[0].attrs['stroke-dasharray']);
+      assert.deepStrictEqual(labels,['r = 1/2','r = 1','domFig_shell']);
+      assert.ok(paths.filter(e=>e.attrs.fill.startsWith('color-mix')).length>100);
+    }else if(dom==='torus'){
+      assert.strictEqual(circles.length,0);
+      assert.deepStrictEqual(labels,['R = 2,  r = 1']);
+      assert.ok(paths.filter(e=>e.attrs.fill.startsWith('color-mix')).length>500);
+    }else{
+      assert.strictEqual(circles.length,3);
+      assert.deepStrictEqual(circles.map(c=>c.attrs.r),[-.75,0,.75].map(w=>58*Math.sqrt(1-w*w)));
+      assert.ok(circles.every(c=>c.attrs.fill===(dom==='hyperball'?'url(#dm-section-hyperball)':'none')));
+      assert.deepStrictEqual(labels,['w = −3/4','w = 0','w = 3/4','w','domFig_'+dom]);
+    }
+    continue;
+  }
   assert.strictEqual(svg.attrs['aria-label'],D.lab.en+' '+D.range+(D.dim===4?' – projection4':''));
   assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),
        ['x','y','z','w'].slice(0,D.dim),dom+' axis labels only');

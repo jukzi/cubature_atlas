@@ -4076,7 +4076,105 @@ comparisonSides.forEach(function(side){
 window.addEventListener('resize',function(){if(workspace==='comparison'){drawComparison();}});
 /* ---------- Tab Domains: one card per domain, sorted by dimension ---------- */
 var domainsRendered=null;
+// Round-domain documentation diagrams contain geometry only, never rule nodes.
+// Use an orthographic view of the actual 3D surfaces, and fixed-w sections of R^4.
+function roundDomainFigure(dom){
+  var NS='http://www.w3.org/2000/svg',D=DOM[dom],svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 340 260');svg.setAttribute('class','dmfig');svg.setAttribute('role','img');
+  var caption=dom==='shell'?t('domFig_shell'):dom==='hyperball'?t('domFig_hyperball'):dom==='sphere3'?t('domFig_sphere3'):'';
+  svg.setAttribute('aria-label',D.lab[LANG]+' '+D.range+(caption?' – '+caption:''));
+  function mk(tag,attrs,label,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(label)e.textContent=label;(parent||svg).appendChild(e);return e;}
+  function path(ps){return ps.map((p,i)=>(i?'L':'M')+p[0].toFixed(3)+' '+p[1].toFixed(3)).join('');}
+  function label(x,y,s,align){mk('text',{x:x,y:y,'font-size':12,'text-anchor':align||'middle',fill:'var(--muted)'},s);}
+  function line(a,b,attrs){mk('line',Object.assign({x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--muted)','stroke-width':1},attrs||{}));}
+  if(dom==='sphere3'||dom==='hyperball'){
+    // A slice at fixed w has r=sqrt(1-w*w).  The solid ball and its
+    // spherical boundary differ only in the <= versus = condition.
+    var solid=dom==='hyperball',defs=mk('defs',{}),g=mk('radialGradient',{id:'dm-section-'+dom,cx:'34%',cy:'26%',r:'80%'},null,defs);
+    mk('stop',{offset:'0%','stop-color':'var(--w0)'},null,g);
+    mk('stop',{offset:'100%','stop-color':'color-mix(in srgb,var(--w0) 58%,var(--w1))'},null,g);
+    for(var w of [-.75,0,.75]){
+      var x=170+140*w,y=108,r=58*Math.sqrt(1-w*w);
+      mk('circle',{cx:x,cy:y,r:r,fill:solid?'url(#dm-section-'+dom+')':'none',stroke:'var(--ink)','stroke-width':1.6});
+      // Three perpendicular great circles, with hidden halves dashed.
+      var rot=rotYP(-.5,.45);
+      for(var pair of [[0,1],[0,2],[1,2]]){
+        var front='',back='',prev=null;
+        for(var i=0;i<=96;i++){
+          var a=2*Math.PI*i/96,p=[0,0,0];p[pair[0]]=Math.cos(a);p[pair[1]]=Math.sin(a);
+          var q=[x+r*dot3(rot[0],p),y-r*dot3(rot[1],p),dot3(rot[2],p)];
+          if(prev){var segment=path([prev,q]);if(prev[2]+q[2]>=0)front+=segment;else back+=segment;}
+          prev=q;
+        }
+        mk('path',{d:back,fill:'none',stroke:'var(--muted)','stroke-width':.85,'stroke-dasharray':'3 3',opacity:.65});
+        mk('path',{d:front,fill:'none',stroke:'var(--ink)','stroke-width':1.05,opacity:solid?.65:.9});
+      }
+      line([x,174],[x,185]);label(x,202,w===0?'w = 0':w<0?'w = −3/4':'w = 3/4');
+    }
+    line([24,180],[312,180],{'stroke-dasharray':'4 3'});
+    mk('path',{d:'M306 176L313 180L306 184',fill:'none',stroke:'var(--muted)','stroke-width':1.3});
+    label(320,184,'w','start');
+    label(170,232,caption);
+    return svg;
+  }
+  // Painter's algorithm for an orthographic 3D illustration.  Each small
+  // face is opaque, lit by its analytical normal, and sorted back-to-front.
+  var shell=dom==='shell',az=.28,el=shell?.58:.83,cx=170,cy=shell?112:119,scale=shell?90:39;
+  var right=[Math.cos(az),Math.sin(az),0],vertical=[-Math.sin(az)*Math.sin(el),Math.cos(az)*Math.sin(el),Math.cos(el)],
+      eye=[Math.sin(az)*Math.cos(el),-Math.cos(az)*Math.cos(el),Math.sin(el)],light=[-.35,-.65,.68];
+  function project(p){return [cx+scale*dot3(right,p),cy-scale*dot3(vertical,p),dot3(eye,p)];}
+  var faces=[];
+  function face(p,n,grid){
+    if(dot3(n,eye)<=0)return;
+    var q=p.map(project),z=q.reduce((s,v)=>s+v[2],0)/q.length;
+    var tint=Math.round(30+60*Math.max(0,Math.min(1,dot3(n,light))));
+    faces.push({q:q,z:z,tint:tint,grid:grid});
+  }
+  var N=64,M=shell?24:32;
+  if(shell){
+    // Cut away z>0: two concentric hemispheres and the annular cut face.
+    // The true radii are 1 and 1/2; the dashed circle recalls the full sphere.
+    mk('circle',{cx:cx,cy:cy,r:scale,fill:'none',stroke:'var(--muted)','stroke-width':1.2,'stroke-dasharray':'5 4',opacity:.65});
+    function sp(r,a,b){return [r*Math.sin(b)*Math.cos(a),r*Math.sin(b)*Math.sin(a),-r*Math.cos(b)];}
+    for(var rad of [1,.5])for(var i=0;i<N;i++)for(var j=0;j<M/2;j++){
+      var a=2*Math.PI*i/N,b=2*Math.PI*(i+1)/N,u=Math.PI*j/M,v=Math.PI*(j+1)/M;
+      var n=sp(rad===1?1:-1,(a+b)/2,(u+v)/2);
+      face([sp(rad,a,u),sp(rad,b,u),sp(rad,b,v),sp(rad,a,v)],n,[]);
+    }
+    for(var i=0;i<N;i++){
+      var a=2*Math.PI*i/N,b=2*Math.PI*(i+1)/N,rim=(r,t)=>[r*Math.cos(t),r*Math.sin(t),0];
+      face([rim(.5,a),rim(1,a),rim(1,b),rim(.5,b)],[0,0,1],[1,3]);
+    }
+  }else{
+    // Major radius 2, tube radius 1: the displayed surface is the exact
+    // torus parameterisation in the domain definition, not a solid donut.
+    function tp(a,b){var r=2+Math.cos(b);return [r*Math.cos(a),r*Math.sin(a),Math.sin(b)];}
+    for(var i=0;i<N;i++)for(var j=0;j<M;j++){
+      var a=2*Math.PI*i/N,b=2*Math.PI*(i+1)/N,u=2*Math.PI*j/M,v=2*Math.PI*(j+1)/M;
+      var n=[Math.cos((u+v)/2)*Math.cos((a+b)/2),Math.cos((u+v)/2)*Math.sin((a+b)/2),Math.sin((u+v)/2)];
+      face([tp(a,u),tp(b,u),tp(b,v),tp(a,v)],n,(i%8===0?[3]:[]).concat(j%4===0?[0]:[]));
+    }
+  }
+  faces.sort((a,b)=>a.z-b.z).forEach(function(f){
+    var fill='color-mix(in srgb,var(--w0) '+f.tint+'%,var(--w1))';
+    mk('path',{d:path(f.q)+'Z',fill:fill,stroke:fill,'stroke-width':.4,'stroke-linejoin':'round'});
+    f.grid.forEach(function(k){line(f.q[k],f.q[(k+1)%f.q.length],{stroke:'var(--ink)','stroke-width':shell?.65:.75,opacity:shell?.35:.27});});
+  });
+  if(shell){
+    // Radial labels point to the actual inner and outer rims.
+    var inner=project(right.map(v=>-.5*v)),outer=project(right);
+    line(inner,[78,65]);label(75,61,'r = 1/2','end');
+    line(outer,[280,72]);label(283,68,'r = 1','start');
+    label(170,232,caption);
+  }else{
+    // The two radii are dimensions of the generating circle, not labels
+    // for quadrature weights or nodes.
+    label(170,244,'R = 2,  r = 1');
+  }
+  return svg;
+}
 function domFigure(dom){
+  if(['shell','torus','sphere3','hyperball'].includes(dom))return roundDomainFigure(dom);
   var D=DOM[dom],d=D.dim,NS='http://www.w3.org/2000/svg',AX=['x','y','z','w'];
   function P(v){if(d===1)return [v[0],0];if(d===2)return [v[0],-v[1]];if(d===4)return [v[0]+.38*v[1]-.42*v[3],-(v[2]+.26*v[1]+.51*v[3])];return [v[0]+.45*v[1],-(v[2]+.3*v[1])];}
   if(d===4){
