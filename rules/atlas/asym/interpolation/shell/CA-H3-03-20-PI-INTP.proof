@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-03-20-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/shell/CA-H3-03-20-PI-INTP.json",
+ "domain": "shell",
+ "degree": 3,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "823f4405d086e415",
+ "stored": {
+  "res_bound": 1.3720661202777138e-16,
+  "res_ok": true,
+  "margin_exact": 0.03316544500890917,
+  "minw_exact": 0.01604165746060862,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 1.4401503226798095e-14,
+  "equations": 20,
+  "unknowns": 20,
+  "group": 1
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
