@@ -7,7 +7,7 @@
  "points": 174,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g2",
  "nodes": [
   [0.2427654383936668, 0.370782309528634, -0.76855141623541, -0.3036379140849427, 0.028360932187038387],
@@ -186,5 +186,6 @@
   [0.2284413287293375, -0.5986671188557762, 0.260768506692458, -0.04900459192398743, 0.028360932187038387]
  ],
  "method": "Uniform theoretical density on the hyperball. Same fit as CA-B4-09-174-PI-EQW. Whitened B4 moments with radial projection and equal weights.",
- "reproduce": {"script": "code/hyperball_equal_search.py", "command": "python code/hyperball_equal_search.py 9 174 --seed 91 --trials 1 --out results --paired", "seed": 91}
+ "reproduce": {"script": "code/hyperball_equal_search.py", "command": "python code/hyperball_equal_search.py 9 174 --seed 91 --trials 1 --out results --paired", "seed": 91},
+ "interpolation": {"degree": 5, "condition": 28.801336182354756}
 }
