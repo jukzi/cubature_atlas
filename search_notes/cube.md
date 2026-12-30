@@ -80,3 +80,8 @@ A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trim
 ## Full Oh literature warm reductions
 
 - DW q37/2506→2490→2466→2459 with `code/reproduce_cube_warm_start.py --degree 37 --group Oh --moves 15 --seed 41`; strict PI proof passed. Same stock warm reductions at q13/15/17/19/21/23/27/31/33/39 did not reduce the literature count. Replacing large single orbits by multiple smaller strata at q15/17/21/23 also missed; change starts/layouts rather than repeating.
+
+## Oh orbits with free weights (`code/cube_oh_freeweights.py`)
+
+- Angle-lattice cold start (like the square D4 solver) needs about 1.3 times the equations as unknowns: degree 25 solves with 1095 nodes (the atlas MSYM rule has 815), 1.1 to 1.25 stall at 3e-2 to 6e-2.
+- Orbit elimination from the MSYM rule q97/51389 removes only 8 to 40 nodes in 20 minutes on two cores (51389→51349); q25/815 has no removable orbit among the 6 lightest. Not worth continuing without a structured start.
