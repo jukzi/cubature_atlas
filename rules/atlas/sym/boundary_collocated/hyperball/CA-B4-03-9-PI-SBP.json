@@ -6,7 +6,7 @@
  "dimension": 4,
  "points": 9,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "symmetry": "full",
  "nodes": [
@@ -21,5 +21,6 @@
   [0.0, 0.0, 0.0, 0.0, 1.6449340668482262]
  ],
  "method": "Analytic B4 axis and diagonal orbits with a positive S3 boundary trace; radial moments in the squared radius.",
- "reproduce": {"script": "code/hyperball_sbp.py", "command": "python code/hyperball_sbp.py --degree 3 --out results"}
+ "reproduce": {"script": "code/hyperball_sbp.py", "command": "python code/hyperball_sbp.py --degree 3 --out results"},
+ "interpolation": {"degree": 1, "condition": 1.1547005383792515}
 }
