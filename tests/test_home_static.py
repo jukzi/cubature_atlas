@@ -56,6 +56,7 @@ class HomeStaticTests(unittest.TestCase):
                 self.assertIn(self.texts[lang]["homeIntro"], home)
                 self.assertIn(self.texts[lang]["homeNoScript"], home)
                 self.assertIn('href="rules/index.html"', home)
+                self.assertIn('class="home-domain-name" href="./?tab=rule&amp;dom=tetra&amp;geometry=2&amp;weights=1', home)
                 self.assertEqual(len(re.findall(r'<th scope="row">\d+</th>', home)), 19)
                 self.assertIn('data-domain="tetra" data-degree="12" data-rule="CA-T3-12-123-PI-XG"', home)
                 self.assertIn('tab=rule&amp;dom=tetra&amp;n=12&amp;src=lit&amp;geometry=2&amp;weights=1', home)
