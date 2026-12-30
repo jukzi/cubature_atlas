@@ -26383,5 +26383,6 @@
   [0.3333333333333333, 0.3333333333333333, -0.35071017286647177, 0.0001413336029209812],
   [0.3333333333333333, 0.3333333333333333, 0.35071017286647177, 0.0001413336029209812]
  ],
- "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pri/expanded_hp/(degree,nodes)=(27,1080).csv"
+ "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pri/expanded_hp/(degree,nodes)=(27,1080).csv",
+ "embedding": {"status":"unavailable","degree":74}
 }

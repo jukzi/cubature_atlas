@@ -4158,5 +4158,6 @@
   ]
  ],
  "status": "proven",
- "interpolation": {"degree": 13, "condition": 573.6949130563885}
+ "interpolation": {"degree": 13, "condition": 573.6949130563885},
+ "embedding": {"status":"unavailable","degree":15}
 }

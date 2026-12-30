@@ -112,5 +112,6 @@
   [0.32721589001242346, 0.07048980028069102, -0.954066419978321, 0.005990407747416882]
  ],
  "copied_from": "rules/diallo_worku_2026/prism/CA-W3-11-97-PI-DW.json",
- "interpolation": {"degree": 6, "condition": 5.307106861121128}
+ "interpolation": {"degree": 6, "condition": 5.307106861121128},
+ "embedding": {"status":"no_reduction","degree":9,"points":97}
 }

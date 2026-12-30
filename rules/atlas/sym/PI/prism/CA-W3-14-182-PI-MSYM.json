@@ -197,5 +197,6 @@
   [0.20930041206033664, 0.016114289358693648, -0.9575542699542952, 0.0013114213761092836]
  ],
  "copied_from": "rules/literature/3d/prism/sym/diallo_worku_2026/CA-W3-14-182-PI-DW.json",
- "interpolation": {"degree": 7, "condition": 3.853504001279324}
+ "interpolation": {"degree": 7, "condition": 3.853504001279324},
+ "embedding": {"status":"no_reduction","degree":12,"points":182}
 }
