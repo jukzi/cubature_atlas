@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-85-1357-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/disk/CA-B2-85-1357-PI-SBP.json",
+ "domain": "disk",
+ "degree": 85,
+ "points": 1357,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ada0c2e5a6010a2c",
+ "stored": {
+  "res_bound": 6.053728498821527e-12,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 7.112666136665645e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.349027998308732e-16,
+  "mode": "d2",
+  "equations": 946,
+  "unknowns": 1028,
+  "dist": 7.037141423658564e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 11.29,
+ "ok_stored": true,
+ "ok_exist": true
+}
