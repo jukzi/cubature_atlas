@@ -8,7 +8,7 @@
  "family": "minimal_fully_symmetric",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Node elimination on fully symmetric orbits (orbit deletion and collapse) from a random linear-programming start, Levenberg-Marquardt with an orthonormal invariant basis built by Vandermonde-with-Arnoldi. Final Newton refinement in 360-bit arithmetic on the exact monomial-symmetric moments (code/orbit_polish_4d.py).",
  "reproduce": {"script": "code/orbit_elim_4d.py", "seed": 0, "command": "python code/orbit_elim_4d.py --domain pentatope --degree 25 --seed 0 --seconds 1200 --out results && python code/orbit_polish_4d.py results/state-25-0-4671.pkl 25 0 1200 results"},
