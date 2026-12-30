@@ -7,7 +7,8 @@ A rule is boundary collocated when
      with strictly positive weights that is exact for the polynomials of degree <= facet_degree(domain, n)
      (the weights are free: the boundary operator of a diagonal-E SBP scheme has its own weights).
 On the ball and the spherical shell the facets are the boundary spheres (radius 1, and 1/2 for the shell); each of them
-needs a positive rule on the sphere of degree n.
+needs a positive rule on the sphere of degree n. On the hyperball the facet is the unit 3-sphere,
+with a positive quadrature of degree n for restrictions of four-variable polynomials.
 On the disk the facet is the boundary circle; it needs a positive rule of degree n on the circle.
 On the cylinder the facets are the two end disks and the side surface, on the cone the base disk and the lateral surface
 (the apex belongs to it). Each needs a positive rule of degree n for the polynomials restricted to it. The full symmetry
@@ -245,6 +246,39 @@ def _sphere_reference(deg):
     return T, T @ (B @ W)
 
 
+def _sphere3_basis(deg, P):
+    """L2-orthonormal real Hopf harmonics on S3, degree <= deg.
+
+    In complex coordinates z1 = x+iy, z2 = z+iw, t = |z1|^2 is uniform
+    on [0,1] under normalized surface measure and the two angles are independent
+    uniform. Modes of angular orders a,b have Jacobi factor
+    P_k^(b,a)(2t-1), with a+b+2k <= deg. Products span all polynomial
+    restrictions since even radial powers reduce using |z1|^2+|z2|^2=1.
+    """
+    from scipy.special import eval_jacobi, gammaln
+
+    z1 = P[:, 0] + 1j * P[:, 1]
+    z2 = P[:, 2] + 1j * P[:, 3]
+    t = np.clip(np.abs(z1)**2, 0, 1)
+    # Powers of the complex Cartesian coordinates include the radial factors
+    # and are well-defined even at either degenerate angular coordinate.
+    modes1 = [z1**a for a in range(deg + 1)]
+    modes2 = [z2**b for b in range(deg + 1)]
+    area = 2*np.pi**2
+    rows = []
+    for a in range(deg + 1):
+        m1 = [modes1[a].real] + ([modes1[a].imag] if a else [])
+        for b in range(deg - a + 1):
+            m2 = [modes2[b].real] + ([modes2[b].imag] if b else [])
+            for k in range((deg - a - b)//2 + 1):
+                log_norm = (gammaln(k+a+1)+gammaln(k+b+1)-gammaln(k+1)
+                            -gammaln(k+a+b+1)-np.log(2*k+a+b+1))
+                norm = np.sqrt(area*np.exp(log_norm)/(len(m1)*len(m2)))
+                radial = eval_jacobi(k, b, a, 2*t-1)/norm
+                rows.extend(radial*f*g for f in m1 for g in m2)
+    return np.array(rows)
+
+
 def _surface_quadrature(kind, deg):
     """Reference quadrature (points, weights) on a facet of the cylinder or cone, exact for products of two polynomials."""
     phi = 2 * np.pi * np.arange(2 * deg + 2) / (2 * deg + 2)
@@ -337,6 +371,18 @@ def has_positive_rule(P, kind, k, d, fast=True):
             return False
         A = T @ _sphere_monomials(d, P)
         volume = 4 * np.pi
+    elif kind == "sphere3":
+        # A positive degree-d rule gives the exact Gram matrix through
+        # floor(d/2); its rank cannot exceed the number of trace nodes.
+        half = d//2
+        if len(P) < (half+1)*(half+2)*(2*half+3)//6:
+            return False
+        if P.shape[1] != 4 or np.max(np.abs(np.linalg.norm(P, axis=1)-1)) > TOL:
+            return False
+        A = _sphere3_basis(d, P)
+        volume = 2*np.pi**2
+        rhs = np.zeros(len(A))
+        rhs[0] = np.sqrt(volume)
     elif kind in ("disk", "tube", "mantle"):
         norms, rhs, volume = _surface_reference(kind, d)
         A = _surface_basis(kind, d, P) / norms[:, None]
@@ -366,6 +412,8 @@ def facets(dom, X):
     out = []
     if dom == "disk":
         return [X[np.abs(np.linalg.norm(X, axis=1) - 1) <= TOL]], "circle", 1
+    if dom == "hyperball":
+        return [X[np.abs(np.linalg.norm(X, axis=1) - 1) <= TOL]], "sphere3", 3
     if dom in SPHERE_RADII:
         r = np.linalg.norm(X, axis=1)
         return [X[np.abs(r - R) <= TOL] / R for R in SPHERE_RADII[dom]], "sphere", 2
@@ -437,7 +485,7 @@ def edges_of_faces_have_rules(dom, X, d):
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
     """None where the family does not exist (interval, sphere and unsupported round domains)."""
-    if dom in ("interval", "sphere", "torus", "hyperball", "sphere3"):
+    if dom in ("interval", "sphere", "torus", "sphere3"):
         return None
     symmetric = symmetry == "full"
     if dom == "disk":
