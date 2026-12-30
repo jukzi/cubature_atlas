@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.0, 0.0, 4.373223649572815e-07],
   [0.0, 0.0, 0.0, 1.0, 4.373223649572815e-07],
@@ -868,5 +868,6 @@
   [0.2, 0.2, 0.2, 0.2, 0.0009167957859919852]
  ],
  "method": "Refit a subset of the grid orbits in CA-T4-10-906-PI-SBR. Mixed-integer orbit selection with independent positive trace weights.",
- "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py pentatope --degree 10 --recursive --sparse --out results && python code/collocated_4d.py pentatope --degree 10 --recursive --orbit-floor 1e-05 --seconds 2.0 --out results --support rules/atlas/sym/recursive_collocated/pentatope/CA-T4-10-906-PI-SBR.json"}
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py pentatope --degree 10 --recursive --sparse --out results && python code/collocated_4d.py pentatope --degree 10 --recursive --orbit-floor 1e-05 --seconds 2.0 --out results --support rules/atlas/sym/recursive_collocated/pentatope/CA-T4-10-906-PI-SBR.json"},
+ "interpolation": {"degree": 8, "condition": 84.81182821989688}
 }
