@@ -16,7 +16,6 @@
   "command": "python code/square_lattice_start.py --degree 251 --rows 153 --lattice odd --symmetry full --out runs"
  },
  "status": "numerical",
- "residual_reported": 2.9e-14,
  "nodes": [
   [
    0.9999172110839845,
@@ -58538,10 +58537,5 @@
    -0.0204681593088572,
    0.0008378005902587441
   ]
- ],
- "copied_from": "rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-251-12996-PI-MPC.json",
- "interpolation": {
-  "degree": 157,
-  "condition": 5697.805668803455
- }
+ ]
 }
