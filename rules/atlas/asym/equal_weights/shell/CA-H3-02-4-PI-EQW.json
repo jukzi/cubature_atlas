@@ -1,0 +1,23 @@
+{
+ "id": "CA-H3-02-4-PI-EQW",
+ "family": "equal_weights",
+ "domain": "shell",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "method": "Orbit search under a finite symmetry group of order 4 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py); all weights equal.",
+ "reproduce": {
+  "script": "code/orbit_domain_search.py",
+  "seed": 1,
+  "command": "python code/orbit_domain_search.py --domain shell --degrees 2 --equal --seed 1 --min-points 4 --out out"
+ },
+ "nodes": [
+  [0.5760014751662966, -0.3332858284766886, -0.47056197405716005, 0.916297857297023],
+  [-0.5760014751662966, 0.3332858284766886, -0.47056197405716005, 0.916297857297023],
+  [-0.3332858284766886, -0.5760014751662966, 0.47056197405716005, 0.916297857297023],
+  [0.3332858284766886, 0.5760014751662966, 0.47056197405716005, 0.916297857297023]
+ ]
+}

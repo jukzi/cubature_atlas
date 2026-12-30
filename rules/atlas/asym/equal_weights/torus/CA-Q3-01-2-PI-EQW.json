@@ -1,0 +1,21 @@
+{
+ "id": "CA-Q3-01-2-PI-EQW",
+ "family": "equal_weights",
+ "domain": "torus",
+ "dimension": 3,
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "method": "Orbit search under a finite symmetry group of order 4 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py); all weights equal.",
+ "reproduce": {
+  "script": "code/orbit_domain_search.py",
+  "seed": 1,
+  "command": "python code/orbit_domain_search.py --domain torus --degrees 1 --equal --seed 1 --min-points 2 --out out"
+ },
+ "nodes": [
+  [9.233656337358118e-17, -1.5079705175054472, -0.8705785365813601, 39.47841760435743],
+  [9.233656337358118e-17, 1.5079705175054472, 0.8705785365813601, 39.47841760435743]
+ ]
+}

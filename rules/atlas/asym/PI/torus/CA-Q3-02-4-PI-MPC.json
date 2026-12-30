@@ -1,0 +1,23 @@
+{
+ "id": "CA-Q3-02-4-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "torus",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "method": "Orbit search under a finite symmetry group of order 2 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py).",
+ "reproduce": {
+  "script": "code/orbit_domain_search.py",
+  "seed": 1,
+  "command": "python code/orbit_domain_search.py --domain torus --degrees 2 --seed 1 --min-points 4 --out out"
+ },
+ "nodes": [
+  [1.5347801951262177, -0.571796746620658, -0.9321137979595041, 21.264240513213565],
+  [1.5347801951262177, 0.571796746620658, 0.9321137979595041, 21.264240513213565],
+  [-1.791787520279962, 2.3619485982895427, -0.26343925878104163, 18.21417709114386],
+  [-1.791787520279962, -2.3619485982895427, 0.26343925878104163, 18.21417709114386]
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "CA-H3-01-2-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "shell",
+ "dimension": 3,
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "method": "Orbit search under a finite symmetry group of order 16 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py).",
+ "reproduce": {
+  "script": "code/orbit_domain_search.py",
+  "seed": 1,
+  "command": "python code/orbit_domain_search.py --domain shell --degrees 1 --seed 1 --min-points 2 --out out"
+ },
+ "nodes": [
+  [-0.9443993662536934, 0.0, 0.0, 1.8325957145940455],
+  [0.9443993662536934, 0.0, 0.0, 1.8325957145940455]
+ ]
+}
