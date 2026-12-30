@@ -18,6 +18,8 @@ import gzip
 import hashlib
 import html
 import io
+import inspect
+from functools import lru_cache
 import json
 import math
 import multiprocessing
@@ -29,6 +31,7 @@ import sys
 import time
 import urllib.parse
 import zipfile
+import zlib
 
 # Keep BLAS/OpenMP strictly single-threaded per process so parallel verification
 # does not oversubscribe CPU threads (must be set before importing numpy).
@@ -1081,8 +1084,8 @@ def blob_dir():
     return os.path.join(os.path.dirname(derived_cache_path()), "blobs")
 
 
-def input_key(*parts):
-    h = hashlib.sha256(code_version().encode())
+def input_key(*parts, version=None):
+    h = hashlib.sha256((code_version() if version is None else version).encode())
     for p in parts:
         h.update(b"\0")
         h.update(p if isinstance(p, bytes) else str(p).encode("utf8"))
@@ -1120,6 +1123,29 @@ def rule_sha(r):
     return r.get("_sha") or hashlib.sha256(json.dumps([r["id"], r["nodes"], r["weights"]]).encode()).hexdigest()
 
 
+@lru_cache(maxsize=1)
+def point_format_version(low_degree):
+    """Fingerprint only code that can change the point-chunk bytes.
+
+    The exact per-rule decimal hash and sorted IDs remain the data inputs.
+    Presentation edits, such as a new domain order, do not change these
+    bytes. Keep the loader, rule parser, chunk partition, serializer and
+    runtime representation in the version; fail conservatively if source
+    is unavailable. This is a site cache, never a proof cache.
+    """
+    digest = hashlib.sha256(b"point-format-v2")
+    try:
+        for dependency in (point_format_version.__wrapped__, input_key, pts_files,
+                           pts_chunk_key, rule_sha, _load_and_check_rule, LazyRule):
+            digest.update(inspect.getsource(dependency).encode("utf8"))
+        with open(inspect.getfile(unpack_rule), "rb") as fh:
+            digest.update(fh.read())
+    except (OSError, TypeError):
+        return code_version()
+    digest.update(repr((low_degree, sys.version_info[:3], zlib.ZLIB_RUNTIME_VERSION)).encode())
+    return digest.hexdigest()
+
+
 def pts_files(fams):
     """Point chunks: {key ('domain~low' or 'domain~family'): (version, gzip bytes)}.
     The input hash versions the cache URL and the payload, so old pages can detect a
@@ -1131,7 +1157,8 @@ def pts_files(fams):
     out = {}
     for key in sorted(by_key):
         rules = sorted(by_key[key], key=lambda r: r["id"])
-        ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules])
+        ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules],
+                       version=point_format_version(LOW_DEG))
 
         def make(rules=rules, version=ck):
             points = {r["id"]: [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])] for r in rules}
