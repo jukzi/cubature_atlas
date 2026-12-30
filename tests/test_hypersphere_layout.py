@@ -22,13 +22,13 @@ class HypersphereLayout(unittest.TestCase):
         proven = 0
         for p in paths:
             rel = p.relative_to(ROOT).as_posix()
-            data = json.loads(p.read_text())
+            data, matching = prep.read_rule_proof_status(p)
             self.assertIn("hypersphere", p.parts)
             self.assertEqual(path_identity(rel)[:2], (data["family"], "sphere3"))
             self.assertEqual(data["domain"], "sphere3")
             self.assertEqual(rule_destination(rules, data), p.parent)
             if data.get("status") == "proven":
-                self.assertTrue(prep.has_matching_proof(p))
+                self.assertTrue(matching)
                 proven += 1
             old = rel.replace("/hypersphere/", "/sphere3/")
             self.assertEqual(path_identity(old), path_identity(rel))

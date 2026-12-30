@@ -22,14 +22,17 @@ PROOF_LEAVES = {
     "torus_proof": {"torus", "orbit_domain"},
     "orbit_domain_proof": {"shell", "torus", "orbit_domain"},
     "volume_proof": {"cylinder", "cone", "volume"},
+    "refine_volume_interpolation": {"cylinder", "cone", "volume", "interpolation"},
+    "verify_4d": {"4d", "tesseract", "pentatope", "hyperball", "sphere3", "hypersphere"},
     "prism_proof": {"prism"},
     "prism_equal_sym_proof": {"prism"},
 }
 PROOF_ALWAYS = {"test_verify_rigorous.py", "test_build_atlas.py",
                 "test_prepare_pr_rules.py", "test_unit_test_scope.py"}
 WEB_PREFIXES = ("site_template/", "i18n/", "content/")
+WEB_LEAVES = {"tools/home_static.py", "tools/assemble_pages.py"}
 WEB_MARKERS = ("site_template", "i18n", "index.html", "404.html",
-               "build_site(", "render_site(", "rule_page(")
+               "build_site(", "render_site(", "rule_page(", "home_static", "assemble_pages")
 
 
 def changed_paths(base, root=ROOT):
@@ -53,13 +56,17 @@ def changed_paths(base, root=ROOT):
         return None
 
 
+def web_path(path):
+    return path.startswith(WEB_PREFIXES) or path in WEB_LEAVES
+
+
 def web_test_files(paths, tests_dir):
     """Return a conservative website test subset, or None for a full run."""
-    if not paths or not any(p.startswith(WEB_PREFIXES) for p in paths):
+    if not paths or not any(web_path(p) for p in paths):
         return None
     explicit = set()
     for path in paths:
-        if path.startswith(WEB_PREFIXES):
+        if web_path(path):
             continue
         if path.startswith("tests/test_") and path.endswith(".py") and path.count("/") == 1:
             explicit.add(Path(path).name)

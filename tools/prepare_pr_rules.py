@@ -31,7 +31,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
-from rule_io import _Number, content_sha, dumps_rule, smallest_first, unpack_rule
+from rule_io import _Number, content_sha, exact_content_sha, dumps_rule, smallest_first, unpack_rule
 from rule_paths import family_directory, path_identity, relocated_rule_path, legacy_rule_path, equivalent_rule_paths
 
 RULE_OR_PROOF_RE = re.compile(r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/(?:sym|asym|interpolation)/[A-Za-z0-9_.-]+|literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(?:sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
@@ -96,27 +96,34 @@ def should_minimize(role, domain, quality, family=None):
     return quality in ("PI", "PO")
 
 
-def has_matching_proof(rule_path):
-    """Stdlib-only check: True if rule_path has a matching valid .proof file and status 'proven'."""
+def read_rule_proof_status(rule_path):
+    """Read metadata and check the matching proof with a single exact JSON parse.
+
+    The proof hash still binds every original decimal token, and the same
+    stored/existence/quality/status checks are required. No result is cached
+    across calls: changes to files remain visible.
+    """
     proof_path = os.path.splitext(rule_path)[0] + ".proof"
-    if not os.path.exists(proof_path):
-        return False
     try:
         raw = Path(rule_path).read_text(encoding="utf8")
-        data = unpack_rule(json.loads(raw))
-        sha = content_sha(raw)
+        data = unpack_rule(json.loads(raw, parse_float=str, parse_int=str))
+        metadata = {k: data.get(k) for k in ("family","domain","quality","status","id")}
+        if not os.path.exists(proof_path):
+            return metadata, False
+        sha = exact_content_sha(data)
         proof = json.loads(Path(proof_path).read_text(encoding="utf8"))
     except Exception:  # noqa: BLE001
-        return False
-    if proof.get("sha") != sha:
-        return False
-    if not (proof.get("ok_stored") and proof.get("ok_exist")):
-        return False
-    if proof.get("exist", {}).get("quality_proved") != data.get("quality"):
-        return False
-    if data.get("status") != "proven":
-        return False
-    return True
+        return None, False
+    valid = (proof.get("sha") == sha and proof.get("ok_stored")
+             and proof.get("ok_exist") and metadata["quality"] in ("PI","PO","NI","NO")
+             and proof.get("exist", {}).get("quality_proved") == metadata["quality"]
+             and metadata["status"] == "proven")
+    return metadata, bool(valid)
+
+
+def has_matching_proof(rule_path):
+    """Stdlib-only check: True if rule_path has a matching valid .proof file and status 'proven'."""
+    return read_rule_proof_status(rule_path)[1]
 
 
 # Only exact, explicitly attributed copies of already-proven base rules may
