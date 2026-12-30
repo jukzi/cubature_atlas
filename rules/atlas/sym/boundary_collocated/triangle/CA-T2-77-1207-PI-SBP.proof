@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-77-1207-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/triangle/CA-T2-77-1207-PI-SBP.json",
+ "domain": "triangle",
+ "degree": 77,
+ "points": 1207,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "535656e8257fd07a",
+ "stored": {
+  "res_bound": 6.656009542918278e-14,
+  "res_ok": true,
+  "margin_exact": -1.02e-16,
+  "minw_exact": 3.7230655169690193e-07,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.683878388936397e-16,
+  "kratio": 0.6666666687269701,
+  "mode": "sym6",
+  "equations": 746,
+  "unknowns": 807,
+  "dist": 6.679886995753214e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 19.94,
+ "ok_stored": true,
+ "ok_exist": true
+}
