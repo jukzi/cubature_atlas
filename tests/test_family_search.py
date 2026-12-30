@@ -660,25 +660,31 @@ class SearchTests(unittest.TestCase):
             self.assertNotIn("gauss_legendre/", result.stdout)
 
     def test_launch_from_every_search_folder(self):
-        from concurrent.futures import ThreadPoolExecutor
+        import contextlib
+        import io
+        import os
+        import runpy
 
         scripts = sorted(search.RULES.rglob("search.py"))
-
-        def launch(script):
-            return subprocess.run([sys.executable, "search.py", "--max-degree", "1", "--dry-run"],
-                                  cwd=script.parent, capture_output=True, text=True, timeout=30)
-
-        # Every wrapper still starts in a fresh interpreter from its own cwd.
-        # Dry runs are independent and do not write rule files; overlap two
-        # processes so repeated imports and filesystem scanning don't serialize.
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            futures = [pool.submit(launch, script) for script in scripts]
-            for script, future in zip(scripts, futures):
-                with self.subTest(script=script):
-                    result = future.result()
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertNotIn("/interval ", result.stdout)
-                    self.assertNotIn("polyquad_wv/", result.stdout)
+        # Every wrapper is a small CLI adapter. Verify each from its own cwd
+        # without paying to import the numerical stack repeatedly. A real
+        # fresh-interpreter invocation is covered by test_atlas_search_entrypoint.
+        for script in scripts:
+            with self.subTest(script=script):
+                previous = Path.cwd()
+                try:
+                    os.chdir(script.parent)
+                    output = io.StringIO()
+                    with (patch.object(sys, "argv", [str(script), "--max-degree", "1", "--dry-run"]),
+                          patch.object(sys, "path", list(sys.path)),
+                          contextlib.redirect_stdout(output),
+                          self.assertRaises(SystemExit) as result):
+                        runpy.run_path(str(script), run_name="__main__")
+                    self.assertIn(result.exception.code, (None, 0))
+                    self.assertNotIn("/interval ", output.getvalue())
+                    self.assertNotIn("polyquad_wv/", output.getvalue())
+                finally:
+                    os.chdir(previous)
 
     def test_high_tetra_uses_stored_faces_and_retries(self):
         opts = SimpleNamespace(tries=2, seed=42)
@@ -1127,7 +1133,6 @@ class SearchTests(unittest.TestCase):
 
     def test_family_wrappers_write_real_rules(self):
         import os
-        from concurrent.futures import ThreadPoolExecutor
         from contextlib import ExitStack
         from importlib.util import find_spec
 
@@ -1146,11 +1151,26 @@ class SearchTests(unittest.TestCase):
         env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
 
         def launch(job):
+            import contextlib
+            import io
+            import runpy
+
             family, domain, degree, folder = job
-            return subprocess.run(
-                [sys.executable, "search.py", "--domain", domain, "--degree", str(degree),
-                 "--tries", "4", "--timeout", "20", "--seed", "42"], cwd=folder, env=env,
-                capture_output=True, text=True, timeout=100)
+            script = folder / "search.py"
+            previous = Path.cwd()
+            try:
+                os.chdir(folder)
+                output = io.StringIO()
+                with (patch.object(sys, "argv", [str(script), "--domain", domain, "--degree", str(degree),
+                                                 "--tries", "4", "--timeout", "20", "--seed", "42"]),
+                      patch.object(sys, "path", list(sys.path)),
+                      patch.dict(os.environ, env),
+                      contextlib.redirect_stdout(output),
+                      self.assertRaises(SystemExit) as result):
+                    runpy.run_path(str(script), run_name="__main__")
+                self.assertIn(result.exception.code, (None, 0), output.getvalue())
+            finally:
+                os.chdir(previous)
 
         with ExitStack() as stack:
             jobs = []
@@ -1164,22 +1184,20 @@ class SearchTests(unittest.TestCase):
                     shutil.copyfile(search.family_directory(ROOT/"rules",family)/name, folder/name)
                 jobs.append((family, domain, degree, folder))
 
-            # Each command uses its own temporary catalog and one BLAS thread.
-            # Run two independent subprocesses concurrently, but keep the
-            # assertions and family checker calls in the main test thread.
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                futures = [pool.submit(launch, job) for job in jobs]
-                for (family, domain, degree, folder), future in zip(jobs, futures):
-                    with self.subTest(family=family, domain=domain, degree=degree):
-                        result = future.result()
-                        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
-                        rows = search.catalog(folder, domain)
-                        self.assertEqual(len(rows), 1)
-                        self.assertEqual(rows[0].degree, degree)
-                        data = search.load_rule(rows[0].path)
-                        self.assertEqual(data["family"], family)
-                        check = search.runpy.run_path(str(folder/"check.py"))["check"]
-                        search.family_checks.check_file(folder, rows[0].path, check)
+            # Keep each wrapper and actual solver invocation isolated in its
+            # own temporary catalogue, but execute sequentially and reuse
+            # the loaded Python test process for the tiny wrapper itself.
+            for job in jobs:
+                family, domain, degree, folder = job
+                with self.subTest(family=family, domain=domain, degree=degree):
+                    launch(job)
+                    rows = search.catalog(folder, domain)
+                    self.assertEqual(len(rows), 1)
+                    self.assertEqual(rows[0].degree, degree)
+                    data = search.load_rule(rows[0].path)
+                    self.assertEqual(data["family"], family)
+                    check = search.runpy.run_path(str(folder/"check.py"))["check"]
+                    search.family_checks.check_file(folder, rows[0].path, check)
 
     def test_compact_recursive_square_wrapper(self):
         import os

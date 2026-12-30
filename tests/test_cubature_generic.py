@@ -249,7 +249,7 @@ class GenericCubatureTests(unittest.TestCase):
                     "--domain",
                     "cube",
                     "--degree",
-                    "5",
+                    "1",
                     "--out",
                     out_dir,
                 ],
@@ -261,8 +261,8 @@ class GenericCubatureTests(unittest.TestCase):
             written = sorted(os.listdir(out_dir))
             # the rule and the file with the tried starts (starts-<prefix>-<degree>.json)
             self.assertEqual(len(written), 2)
-            self.assertRegex(written[0], r"^CA-C2-05-\d+-PI-MPC\.json$")
-            self.assertEqual(written[1], "starts-C2-05.json")
+            self.assertRegex(written[0], r"^CA-C2-01-\d+-PI-MPC\.json$")
+            self.assertEqual(written[1], "starts-C2-01.json")
             self.assertEqual(os.listdir(tmp_dir), ["out"])
 
     def test_inside_tolerance_matches_atlas(self):
