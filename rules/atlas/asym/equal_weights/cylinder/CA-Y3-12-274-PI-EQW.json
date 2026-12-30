@@ -7,7 +7,7 @@
  "points": 274,
  "quality": "PI",
  "symmetry": "none",
- "status": "numerical",
+ "status": "proven",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
  "method": "Released C3 symmetry: single-node deletion 276→274. Rotated and height-reflected union, minimum-norm damped Newton and orbit deletion with radial spread, from proven q11/177 EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-13-324-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-13-327-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-11-177-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-10-159-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-09-93-PI-EQW. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/3, deterministic start.",
@@ -288,5 +288,6 @@
   [0.0012135135760616665, -0.007644457344953599, -0.0014628192494513137, 0.022931333237881702],
   [0.010981443895927043, 0.008901067795744122, -0.0013488009636180981, 0.022931333237881702]
  ],
- "residual_reported": 1.4135798584282297e-16
+ "residual_reported": 1.4135798584282297e-16,
+ "interpolation": {"degree": 9, "condition": 474.3661549556177}
 }
