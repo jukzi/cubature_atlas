@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "numerical",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Physical polar constrained orbit deletion and demotion. D4 axial mirrors and horizontal reflection, product of CA-B2-17-57-PI-MSYM and Gauss-Legendre, orbit deletion with stable Jacobi-Legendre invariant moments.",
  "reproduce": {"script": "code/cylinder_sym_refine.py", "seed": 1925, "command": "python code/cylinder_sym_product.py --degree 17 --disk rules/atlas/sym/PI/disk/CA-B2-17-57-PI-MSYM.json --seconds 65 --seed 1925 --out results && python code/cylinder_sym_refine.py --k 2 --source results/CA-Y3-17-362-PI-MSYM.json --seconds 65 --spread .003 --seed 1925 --out results"},
@@ -315,5 +315,6 @@
   [0.0, 0.0, -0.9663398412810914, 0.009300145279660575],
   [0.0, 0.0, 0.0, 0.09163147116389551]
  ],
- "residual_reported": 1.0866895161667016e-15
+ "residual_reported": 1.0866895161667016e-15,
+ "interpolation": {"degree": 9, "condition": 26.326994212576096}
 }

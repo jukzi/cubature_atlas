@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-17-301-PI-MSYM",
+ "file": "rules/atlas/sym/PI/cylinder/CA-Y3-17-301-PI-MSYM.json",
+ "domain": "cylinder",
+ "degree": 17,
+ "points": 301,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "19926e33c535c764",
+ "stored": {
+  "res_bound": 1.0938539410309936e-15,
+  "res_ok": true,
+  "margin_exact": 6.324308742222673e-05,
+  "minw_exact": 0.0024702555589687716,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-symmetric",
+  "dist": 2.4100418040045537e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 165,
+  "unknowns": 174,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.4090418015945112e-12,
+  "dw": 4.7537989069684565e-14
+ },
+ "seconds": 1.16,
+ "ok_stored": true,
+ "ok_exist": true
+}
