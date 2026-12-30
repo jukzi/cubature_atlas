@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-73-2728-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/sphere/CA-S2-73-2728-PI-EQW.json",
+ "domain": "sphere",
+ "degree": 73,
+ "points": 2728,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ae4257f0fa2f866f",
+ "stored": {
+  "res_bound": 1.3251261344619083e-15,
+  "res_ok": true,
+  "margin_exact": -4.322921781314328e-16,
+  "minw_exact": 0.0046064408410407525,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.791398836725184e-15,
+  "mode": "sym2",
+  "equations": 2701,
+  "unknowns": 4092,
+  "dist": 3.4520643623170757e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 86.73,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-70-2534-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/sphere/CA-S2-70-2534-PI-EQW.json",
+ "domain": "sphere",
+ "degree": 70,
+ "points": 2534,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fa3fafeacfa4bbf9",
+ "stored": {
+  "res_bound": 1.7423558242529808e-15,
+  "res_ok": true,
+  "margin_exact": -4.313760501563066e-16,
+  "minw_exact": 0.004959104425556106,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.300020392307291e-15,
+  "mode": "full",
+  "equations": 5041,
+  "unknowns": 7602,
+  "dist": 6.963277376488796e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 260.63,
+ "ok_stored": true,
+ "ok_exist": true
+}
