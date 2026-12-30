@@ -278,6 +278,52 @@ def exact_deviation(Xq, orbits, gx_pts, k, refl, coord_bits):
     return root * Fraction(1000000001, 1000000000) + Fraction(1, 10 ** 40)
 
 
+def axis_group_deviation(Xq, Wq, orbits, gx_pts, Wt, k, refl, coord_bits, weight_bits):
+    """Exact bijective node/weight deviation for C1, C2, D1 and D2.
+
+    These groups use only coordinate signs and the axis representatives
+    have rational coordinates. Match each ideal orbit to its own stored
+    members, checking unique assignments and the complete partition.
+    This avoids the large-rule floating-point angular error floor.
+    """
+    if k not in (1, 2):
+        return None
+    scale = 1 << coord_bits
+    wscale = 1 << weight_bits
+    signs = [(1, 1)]
+    if refl:
+        signs.append((1, -1))
+    if k == 2:
+        signs += [(-sx, -sy) for sx, sy in signs]
+    worst = Fraction(0)
+    devw = Fraction(0)
+    seen = set()
+    for o, (x, y), w in zip(orbits, gx_pts, Wt):
+        if o["kind"] == "axis":
+            rep = (Fraction(x, scale), Fraction(0))
+            if o["par"]:
+                rep = (-rep[0], rep[1]) if k == 1 else (rep[1], rep[0])
+        else:
+            rep = (Fraction(x, scale), Fraction(y, scale))
+        ideal = {(sx * rep[0], sy * rep[1]) for sx, sy in signs}
+        members = set(o["nodes"])
+        if (len(ideal) != o["size"] or len(members) != o["size"]
+                or seen & members):
+            return None
+        seen.update(members)
+        for q in sorted(ideal):
+            # A greedy assignment is sufficient: the exact maximum
+            # distance of any bijection bounds the perturbation.
+            j = min(members, key=lambda i: (Xq[i][0] - q[0]) ** 2 + (Xq[i][1] - q[1]) ** 2)
+            worst = max(worst, (Xq[j][0] - q[0]) ** 2 + (Xq[j][1] - q[1]) ** 2)
+            devw = max(devw, abs(Wq[j] - Fraction(w, wscale)))
+            members.remove(j)
+    if len(seen) != len(Wq):
+        return None
+    root = Fraction(math.isqrt(int(worst * 10 ** 80)) + 1, 10 ** 40)
+    return root, devw
+
+
 def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW, *, stored_only=False):
     """Krawczyk proof with the symmetry group `group`; (stored, exist)."""
     N = len(Wq)
@@ -311,7 +357,13 @@ def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW, *, stored_only=
         ideal.append(np.array([[cj, -sj], [sj, cj]]))
         if refl:
             ideal.append(np.array([[cj, sj], [sj, -cj]]))
-    if N <= EXACT_DEV_MAX_NODES:
+    Wt = [int(round(Fraction(Wq[o["index"]]) * (1 << weight_bits))) for o in orbits]
+    exact_axis = axis_group_deviation(Xq, Wq, orbits, gx_pts, Wt, k, refl, coord_bits, weight_bits)
+    if exact_axis is not None:
+        devx, devw = exact_axis
+    elif k in (1, 2):
+        return None, dict(proved=False, mode=mode, reason="no exact orbit partition")
+    elif N <= EXACT_DEV_MAX_NODES:
         devx = exact_deviation(Xq, orbits, gx_pts, k, refl, coord_bits)
     else:
         dev = 0.0
@@ -327,8 +379,8 @@ def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW, *, stored_only=
                 q = g @ rep
                 dev = max(dev, float(np.hypot(Xf[:, 0] - q[0], Xf[:, 1] - q[1]).min()))
         devx = Fraction(dev * 1.01 + 2e-16)
-    Wt = [int(round(Fraction(Wq[o["index"]]) * (1 << weight_bits))) for o in orbits]
-    devw = max(abs(Fraction(Wq[o["index"]]) - Fraction(t, 1 << weight_bits)) for o, t in zip(orbits, Wt))
+    if exact_axis is None:
+        devw = max(abs(Fraction(Wq[o["index"]]) - Fraction(t, 1 << weight_bits)) for o, t in zip(orbits, Wt))
     devx_f, devw_f = float(vr.frac_hi(devx)), float(vr.frac_hi(devw))
     r2max = max(Fraction(p[0]) ** 2 + Fraction(p[1]) ** 2 for p in Xq)
     margin = 1.0 - math.sqrt(float(r2max))
