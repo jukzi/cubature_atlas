@@ -106,11 +106,11 @@ jobs:
         with:
           name: ${{ steps.preview.outputs.artifact }}
           path: site
-          retention-days: 90
+          retention-days: 7
       - uses: actions/upload-artifact@v6
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           name: site-main
           path: site
-          retention-days: 90
+          retention-days: 30
 

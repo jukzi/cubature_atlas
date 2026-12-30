@@ -80,12 +80,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/cache@v5
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-3.12-numpy-scipy
-          restore-keys: |
-            ${{ runner.os }}-pip-3.12-
+          cache: pip
+          cache-dependency-path: requirements-search.txt
       - run: python -m pip install -r requirements-search.txt
       - name: Changed rules (pull request)
         id: pr_changes
@@ -131,12 +127,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/cache@v5
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-3.12-numpy-scipy
-          restore-keys: |
-            ${{ runner.os }}-pip-3.12-
+          cache: pip
+          cache-dependency-path: requirements-search.txt
       - run: python -m pip install -r requirements-search.txt
       - name: Random sample of at most 200 rules of degree < 50
         run: |
@@ -184,12 +176,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/cache@v5
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-3.12-numpy-scipy
-          restore-keys: |
-            ${{ runner.os }}-pip-3.12-
+          cache: pip
+          cache-dependency-path: requirements-search.txt
       - run: python -m pip install -r requirements-search.txt
       - name: All rules of the shard
         run: |
