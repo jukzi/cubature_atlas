@@ -2,7 +2,7 @@
 
 Stereographic projection from a nearby rational chart yields exact rational
 unit-norm points. Solve the complete restricted polynomial moment system
-over the rationals; the exact solution must be close to every stored value.
+with rigorous Arb intervals; the exact solution must be close to every stored value.
 """
 from fractions import Fraction as F
 import math
@@ -31,13 +31,6 @@ def prove_interpolatory(n,Xq,Wq):
     if len(Xq)!=M or len(Wq)!=M:
         return None
     from add_interpolation import memory_budget
-    # Rational elimination can grow denominators by a determinant's
-    # bit length; account for this as well as the dense matrix entries.
-    bit = max(max(abs(x.numerator).bit_length(),x.denominator.bit_length()) for p in Xq for x in p)
-    required = M*M*max(128,8*bit*max(n,1)*M)//8
-    budget = memory_budget()
-    if budget is not None and required>budget:
-        return None
     pts = [rational_sphere_point(p) for p in Xq]
     if any(p is None or sum(x*x for x in p)!=1 for p in pts):
         return None
@@ -51,24 +44,43 @@ def prove_interpolatory(n,Xq,Wq):
             for b in range(n-d-a+1) for c in range(n-d-a-b+1)]
     if len(exps)!=M:
         return None
+    # Arb's certified linear solve encloses the unique solution of the
+    # exact rational point matrix. Unlike exact rational elimination, its
+    # memory scales with working precision rather than determinant bit size.
     import flint
-    def fq(x):
-        return flint.fmpq(x.numerator,x.denominator)
-    A = flint.fmpq_mat([[fq(math.prod(x**k for x,k in zip(p,e))) for p in pts] for e in exps])
-    rhs = flint.fmpq_mat([[fq(radial_moment(e,True))] for e in exps])
-    try:
-        w = A.solve(rhs)
-    except (ValueError,ZeroDivisionError):
-        return None
-    if A*w!=rhs:
-        return None
-    W = [F(int(w[i,0].p),int(w[i,0].q)) for i in range(M)]
-    dist = max([delta]+[abs(a-b) for a,b in zip(Wq,W)])
-    if dist>F(1,10**12):
-        return None
-    pos = min(W)>0
-    neg = min(W)<0
-    if not pos and not neg:
-        return None
-    return dict(proved=True,mode="exact-sphere3-interpolatory",dist_exact=dist,dist=up(dist),
-                pos=pos,neg=neg,equations=M,unknowns=M)
+    budget = memory_budget()
+
+    def ball(x):
+        return flint.arb(flint.fmpq(x.numerator, x.denominator))
+
+    for precision in (128, 256, 512):
+        # Account for the matrix, its factorisation/preconditioner and
+        # temporary interval matrices; respect half available RAM.
+        required = 8 * M*M * (128 + 4*((precision+7)//8))
+        if budget is not None and required > budget:
+            return None
+        with flint.ctx.workprec(precision):
+            powers = [[[(ball(x)**k) for k in range(n+1)] for x in p] for p in pts]
+            A = flint.arb_mat([[v[0][a]*v[1][b]*v[2][c]*v[3][d] for v in powers]
+                              for a,b,c,d in exps])
+            rhs = flint.arb_mat([[ball(radial_moment(e, True))] for e in exps])
+            try:
+                w = A.solve(rhs)
+            except (ValueError, ZeroDivisionError):
+                continue
+            if not all(w[i,0].is_finite() for i in range(M)):
+                continue
+            # The exact rational solution lies in these balls. The upper
+            # endpoint of the absolute error is a finite exact dyadic.
+            upper = max(abs(w[i,0] - ball(Wq[i])).upper().fmpq() for i in range(M))
+            dist = max(delta, F(int(upper.p), int(upper.q)))
+            if dist > F(1,10**12):
+                continue
+            pos = all(w[i,0] > 0 for i in range(M))
+            neg = any(w[i,0] < 0 for i in range(M))
+            if not pos and not neg:
+                continue
+            return dict(proved=True, mode="arb-sphere3-interpolatory",
+                        dist_exact=dist, dist=up(dist), pos=pos, neg=neg,
+                        equations=M, unknowns=M)
+    return None
