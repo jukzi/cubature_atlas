@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24037245.svg)](https://doi.org/10.5281/zenodo.24037245)
 
-**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects the answers for triangle, square, tetrahedron, cube, square pyramid, the sphere (the surface of the ball) and the solid ball for many degrees. Every rule comes with a computer-assisted proof.
+**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects compact quadrature and cubature rules across standard 1D to 4D domains — from the interval, triangle, square, disk, sphere and torus to the tetrahedron, cube, pyramid, prism, ball, spherical shell, cylinder, cone, hypersphere, tesseract, pentatope and hyperball — alongside published literature rules and computer-assisted proofs.
 
 **→ Start here: <https://jukzi.github.io/cubature_atlas/>** (illustrated introduction, filterable table of the best available rules across all domains, interactive viewer, charts and downloads)
 
@@ -25,15 +25,15 @@ A rule of **degree n** gets this exactly right for every polynomial up to degree
   <sub>Two points are enough for every cubic on an interval: the bars (width = weight, height = value at the node) always enclose the same area as the curve.</sub>
 </p>
 
-In one dimension the answer has been known since Gauss. On triangles, squares, tetrahedra and cubes it is a hard, mostly open search problem, and the published tables stop at moderate degrees.
+In one dimension the answer has been known since Gauss. In higher dimensions it is a hard, mostly open search problem, and the published tables stop at moderate degrees.
 
 ## What makes this atlas different
 
-**Proven, not just computed.** Floating-point searches can be wrong in the last digits, or worse. Here every rule is checked with interval arithmetic: the proof shows that an *exact* rule, with positive weights and with its nodes where the file says they are, exists within about 10<sup>-10</sup> of the stored numbers (`tools/verify_rigorous.py`). A rule without such a proof is not accepted.
+**Proven, not just computed.** Floating-point searches can be wrong in the last digits, or worse. Here every stored rule is checked with interval arithmetic: the proof shows that an *exact* rule with the declared quality (such as positive or signed weights and interior or exterior nodes) and its nodes where the file says they are exists within a rigorous error bound of the stored numbers (`tools/verify_rigorous.py`). A rule without such a proof is not accepted.
 
-**Compare with published rules and proven bounds.** The [Atlas website](https://jukzi.github.io/cubature_atlas/) shows the current rules by domain and degree alongside literature results, proven lower bounds and the counting value Z. GitHub Actions rebuilds the tables and charts from the repository data.
+**Compare with published rules and proven bounds.** The [Atlas website](https://jukzi.github.io/cubature_atlas/) shows the current rules by domain, degree and quality filters (interior/exterior, symmetry, interpolation, boundary collocation, positive/equal/theoretical/signed weights) alongside literature results, proven lower bounds and the counting value Z. GitHub Actions rebuilds the tables and charts from the repository data.
 
-The **counting value Z** estimates the number of nodes from the number of moment equations and unknowns. On the square and cube it also accounts for the reduction available from central symmetry.
+The **counting value Z** estimates the number of nodes from the number of moment equations and unknowns. On domains with symmetry or fixed-weight constraints, the filter-adjusted reference estimates account for the corresponding degrees of freedom.
 
 ### Sometimes the best rule steps outside
 
@@ -48,7 +48,7 @@ Allowing nodes **outside** the domain (quality *PO*) can save nodes. The degree-
 
 ## Use a rule
 
-Every rule is a small JSON file; each row of `nodes` contains the coordinates followed by its weight (`[x, w]`, `[x, y, w]` or `[x, y, z, w]`). The website offers each one as a download (and all of them as a ZIP).
+Every rule is a JSON file; each row of `nodes` contains the coordinates followed by its weight (`[x, w]`, `[x, y, w]`, `[x, y, z, w]` or `[x₁, x₂, x₃, x₄, w]`). The website offers each rule as a direct download as well as domain/family archives. If you clone this repository directly, a shallow or blobless clone (`git clone --depth=1` or `--filter=blob:none`) is recommended because the repository contains a large collection of rule files.
 
 ```python
 import json, math
@@ -59,7 +59,13 @@ approx = sum(w * f(x, y) for x, y, w in rule["nodes"])
 print(approx)   # 0.668254268891508..., error about 4e-15 with 78 points
 ```
 
-Domains: interval [−1,1], triangle (0,0),(1,0),(0,1), square [−1,1]<sup>2</sup>, tetrahedron (0,0,0),(1,0,0),(0,1,0),(0,0,1), cube [−1,1]<sup>3</sup>, square pyramid (0 ≤ z ≤ 1 and |x|, |y| ≤ 1−z), sphere (the surface of the unit ball, x²+y²+z² = 1, not the solid ball), ball (the solid unit ball x²+y²+z² ≤ 1). The weights sum to the volume, on the sphere to the area 4π.
+**Domains:**
+- **1D:** interval [−1, 1]
+- **2D:** triangle (0,0),(1,0),(0,1); square [−1, 1]<sup>2</sup>; unit disk x<sup>2</sup> + y<sup>2</sup> ≤ 1; unit sphere surface x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup> = 1; torus surface (√(x<sup>2</sup> + y<sup>2</sup>) − 2)<sup>2</sup> + z<sup>2</sup> = 1
+- **3D:** tetrahedron (0,0,0),(1,0,0),(0,1,0),(0,0,1); cube [−1, 1]<sup>3</sup>; square pyramid 0 ≤ z ≤ 1, |x|, |y| ≤ 1 − z; triangular prism (triangle × [−1, 1]); unit ball x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup> ≤ 1; spherical shell 1/2 ≤ √(x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup>) ≤ 1; unit cylinder x<sup>2</sup> + y<sup>2</sup> ≤ 1, |z| ≤ 1; unit cone √(x<sup>2</sup> + y<sup>2</sup>) ≤ z ≤ 1; unit hypersphere surface x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup> + x<sub>4</sub><sup>2</sup> = 1
+- **4D:** tesseract [−1, 1]<sup>4</sup>; pentatope (4-simplex x<sub>i</sub> ≥ 0, ∑ x<sub>i</sub> ≤ 1); unit hyperball x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup> + x<sub>4</sub><sup>2</sup> ≤ 1
+
+The weights sum to the domain's volume (or surface area on the sphere, torus and hypersphere).
 
 ## Open questions
 
@@ -87,5 +93,5 @@ The DOI 10.5281/zenodo.24037245 always resolves to the latest version. To cite o
 
 Copyright © 2026 Jörg Kubitz. The Cubature Atlas (rules, data, texts, website and code) is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/), see `LICENSE`. You may use, share and adapt it for any purpose, including commercially, as long as you give appropriate credit (see *Citing*) and indicate if changes were made.
 
-Exception: the rules in the literature families (every directory under `rules/` whose `family.json` has `"role": "literature"`, including `witherden_vincent_2015`, `jaskowiec_sukumar_2020`, `jaskowiec_sukumar_2020_nonsym`, `chuluunbaatar_2022`, `diallo_worku_2026`, `pinkse_2026`, `festa_sommariva_2012`, `omelyan_solovyan_2006`, `worku_hicken_zingg_2024`, `wandzura_xiao_2003`, `xiao_gimbutas_2010`, `albrecht_collatz_1958`) are reproduced from the cited publications for comparison and are not covered by this license; their original terms apply. Exact copies of these published rules in other families retain the same source attribution and original terms.
+Exception: the rules in the literature families (every directory under `rules/` whose `family.json` has `"role": "literature"`) are reproduced from the cited publications for comparison and are not covered by this license; their original terms apply. Exact copies of these published rules in other families retain the same source attribution and original terms.
 
