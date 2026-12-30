@@ -11,7 +11,7 @@
  "method": "Warm start from proven rule in PR #2946 at commit 34ed7ca36fe4180c1ba9af450af00f5ad438b786. Mass-weighted nearest-node/orbit centroid merges from CA-Y3-11-82-PI-MPC (symmetry none), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Adaptive orbit-mass continuation from CA-Y3-11-88-PI-MPC (symmetry central), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Adaptive orbit-mass continuation from CA-Y3-11-90-PI-MPC (symmetry central), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_warm.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 11 --out results && git show 34ed7ca36fe4180c1ba9af450af00f5ad438b786:rules/atlas/asym/PI/cylinder/CA-Y3-11-90-PI-MPC.json > CA-Y3-11-90-PI-MPC.json && python code/round_volume_warm.py --source CA-Y3-11-90-PI-MPC.json --degree 11 --symmetry central --fade --margin 1e-7 --seconds 110 --tries 15 --iterations 180 --max-removals 6 --out cyl11-fade && python code/round_volume_warm.py --source cyl11-fade/CA-Y3-11-88-PI-MPC.json --degree 11 --symmetry central --fade --polar --margin 1e-7 --seconds 90 --tries 8 --iterations 180 --max-removals 3 --out cyl11-polar && python code/round_volume_warm.py --source cyl11-polar/CA-Y3-11-82-PI-MPC.json --degree 10 --symmetry none --polar --margin 1e-7 --seconds 110 --tries 16 --iterations 180 --max-removals 12 --out cyl10-from11"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 7.067899292141149e-17,
  "nodes": [
   [-0.8064376762306803, 0.13536071563921898, -0.20871572555530069, 0.12756551385737908],
@@ -87,5 +87,6 @@
   [0.8052442845751776, 0.38466228652767526, 0.12187659060541586, 0.09980014379517294],
   [-0.5986146428552802, 0.7908087582228138, 0.006858394894616657, 0.03433551458302383],
   [0.4517287354365809, -0.8069403113545849, -0.2642086635547973, 0.0852154398649891]
- ]
+ ],
+ "interpolation": {"degree": 5, "condition": 3.9647578960931464}
 }

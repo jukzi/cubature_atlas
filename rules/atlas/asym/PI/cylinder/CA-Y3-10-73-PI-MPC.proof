@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-10-73-PI-MPC",
+ "file": "rules/atlas/asym/PI/cylinder/CA-Y3-10-73-PI-MPC.json",
+ "domain": "cylinder",
+ "degree": 10,
+ "points": 73,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "c8b222e5d9a09070",
+ "stored": {
+  "res_bound": 2.2363308962212742e-17,
+  "res_ok": true,
+  "margin_exact": 3.492909502744723e-07,
+  "minw_exact": 0.012403385606733085,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 2.310160514998649e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 286,
+  "unknowns": 292,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.310160512688488e-15,
+  "dw": 1.3243676753601052e-16
+ },
+ "seconds": 0.49,
+ "ok_stored": true,
+ "ok_exist": true
+}

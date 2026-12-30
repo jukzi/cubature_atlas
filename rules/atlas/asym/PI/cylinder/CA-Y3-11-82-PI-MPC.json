@@ -11,7 +11,7 @@
  "method": "Warm start from proven rule in PR #2946 at commit 34ed7ca36fe4180c1ba9af450af00f5ad438b786. Adaptive orbit-mass continuation from CA-Y3-11-88-PI-MPC (symmetry central), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Adaptive orbit-mass continuation from CA-Y3-11-90-PI-MPC (symmetry central), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_warm.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 11 --out results && git show 34ed7ca36fe4180c1ba9af450af00f5ad438b786:rules/atlas/asym/PI/cylinder/CA-Y3-11-90-PI-MPC.json > CA-Y3-11-90-PI-MPC.json && python code/round_volume_warm.py --source CA-Y3-11-90-PI-MPC.json --degree 11 --symmetry central --fade --margin 1e-7 --seconds 110 --tries 15 --iterations 180 --max-removals 6 --out cyl11-fade && python code/round_volume_warm.py --source cyl11-fade/CA-Y3-11-88-PI-MPC.json --degree 11 --symmetry central --fade --polar --margin 1e-7 --seconds 90 --tries 8 --iterations 180 --max-removals 3 --out cyl11-polar"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 2.8271597168564594e-16,
  "nodes": [
   [-0.03945244523277454, 0.8229946327497113, -0.47872111785288723, 0.06902598826961283],
@@ -96,5 +96,6 @@
   [0.33863602148268723, -0.902403106228041, 0.16488624762567267, 0.048942102845812935],
   [0.6542450234335233, 0.723374431194609, 0.053139339839814864, 0.043303266187234464],
   [-0.6542450234335233, -0.723374431194609, -0.053139339839814864, 0.043303266187234464]
- ]
+ ],
+ "interpolation": {"degree": 5, "condition": 3.7670786769330165}
 }
