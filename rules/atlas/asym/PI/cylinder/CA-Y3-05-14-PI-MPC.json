@@ -11,7 +11,7 @@
  "method": "Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, whitened moment basis, positive orbit masses and interior radii and heights.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_search.py", "seed": 20261301, "command": "python code/round_volume_search.py --domain cylinder --degree 5 --min-n 11 --max-n 30 --starts 4 --seconds 90 --seed 20261301 --out cyl5"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 1.1102230246251565e-16,
  "nodes": [
   [-0.0, -0.0, -0.6047192943417962, 0.7830929529751975],
@@ -30,5 +30,6 @@
   [0.8295736758628602, -0.0, 0.8295736758628599, 0.27638774396356924]
  ],
  "_symkey": "g16",
- "_symorder": 16
+ "_symorder": 16,
+ "interpolation": {"degree": 2, "condition": 1.6832447454932957}
 }
