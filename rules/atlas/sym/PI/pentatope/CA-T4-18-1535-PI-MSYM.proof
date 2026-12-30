@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-18-1535-PI-MSYM",
+ "file": "rules/atlas/sym/PI/pentatope/CA-T4-18-1535-PI-MSYM.json",
+ "domain": "pentatope",
+ "degree": 18,
+ "points": 1535,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0acadac345eb4d47",
+ "stored": {
+  "res_bound": 6.059704053014786e-17,
+  "res_ok": true,
+  "margin_exact": 0.00018544362813412195,
+  "minw_exact": 3.4255688777414137e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 6.218243905699061e-12,
+  "pos": true,
+  "neg": false,
+  "equations": 141,
+  "unknowns": 148,
+  "orbits": 48,
+  "dev": 6.218243905699061e-12,
+  "box": 8.414044566376419e-31,
+  "quality_proved": "PI"
+ },
+ "seconds": 10.33,
+ "ok_stored": true,
+ "ok_exist": true
+}

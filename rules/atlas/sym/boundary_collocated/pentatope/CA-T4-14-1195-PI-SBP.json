@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.02882970457254174, 0.1426692506071112, 0.1426692506071112, 0.2682257174004852, 0.00011175467288710145],
   [0.02882970457254174, 0.1426692506071112, 0.1426692506071112, 0.41760607681275086, 0.00011175467288710145],
@@ -1207,5 +1207,6 @@
   [0.7791944108466876, 0.07360186305110415, 0.07360186305110415, 0.07360186305110415, 1.4234987155891904e-05]
  ],
  "method": "Projected Levenberg-Marquardt on fully symmetric orbits with volume and facet masses, followed by greedy orbit elimination and orbit specialisation. Newton polish in 300 bit arithmetic.",
- "reproduce": {"script": "code/collocated_4d_lm.py", "seed": 3, "command": "python code/collocated_4d_lm.py pentatope --degrees 14 --seed 3 --seconds 600 --factor 1.3 --out results --init lp --candidates 300"}
+ "reproduce": {"script": "code/collocated_4d_lm.py", "seed": 3, "command": "python code/collocated_4d_lm.py pentatope --degrees 14 --seed 3 --seconds 600 --factor 1.3 --out results --init lp --candidates 300"},
+ "interpolation": {"degree": 10, "condition": 156.2868925188702}
 }

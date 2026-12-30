@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-19-4320-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/tesseract/CA-C4-19-4320-PI-SBP.json",
+ "domain": "tesseract",
+ "degree": 19,
+ "points": 4320,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "404e82f90c6c582e",
+ "stored": {
+  "res_bound": 5.3826696e-17,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 8.333333333333334e-09,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.4537127999322866e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 71,
+  "unknowns": 137,
+  "orbits": 44,
+  "dev": 2.4537127999322866e-10,
+  "box": 6.28525397998828e-36,
+  "quality_proved": "PI"
+ },
+ "seconds": 77.78,
+ "ok_stored": true,
+ "ok_exist": true
+}
