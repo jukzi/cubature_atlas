@@ -62,8 +62,9 @@ class SphereTests(unittest.TestCase):
         self.assertTrue(errors)
 
     def test_angle_coordinates(self):
-        self.assertEqual(render_pr_rules.angle_point("sphere", [0.0, 0.0, 1.0])[1], 1.0)
-        self.assertAlmostEqual(render_pr_rules.angle_point("sphere", [0.0, 1.0, 0.0])[0], 0.5)
+        h = render_pr_rules.QSC_H
+        self.assertAlmostEqual(render_pr_rules.angle_point("sphere", [0.0, 0.0, 1.0])[1], 2 * h)
+        self.assertAlmostEqual(render_pr_rules.angle_point("sphere", [0.0, 1.0, 0.0])[0], h)
         self.assertTrue(render_pr_rules.in_domain("sphere", [0.0, 0.6, 0.8]))
         self.assertFalse(render_pr_rules.in_domain("sphere", [0.0, 0.6, 0.9]))
 
