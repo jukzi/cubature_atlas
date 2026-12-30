@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-60-946-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/disk/CA-B2-60-946-PI-TW.json",
+ "domain": "disk",
+ "degree": 60,
+ "points": 946,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "01f405e57eee452e",
+ "stored": {
+  "res_bound": 2.4274294429276224e-15,
+  "res_ok": true,
+  "margin_exact": 4.3925450509130215e-06,
+  "minw_exact": 1.9643724584376276e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.0021283543088166e-15,
+  "mode": "full",
+  "equations": 1891,
+  "unknowns": 2838,
+  "dist": 2.485472724164272e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 40.99,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Damped minimum-norm Newton steps on all moments with prescribed weights, odd degrees as antipodal pairs.",
  "reproduce": {"script": "code/fixed_weight_design_search.py", "seed": 0, "command": "python code/fixed_weight_design_search.py --domain disk --weights theoretical 50 --out DIR"},
  "nodes": [
@@ -675,5 +675,6 @@
   [-0.9166853400850768, 0.39940428543106776, 0.00012105856722195829],
   [0.4323483860196826, -0.9016361163971597, 0.00010654288886872388],
   [0.3046719718316329, 0.9522931871444058, 0.00016705150041400492]
- ]
+ ],
+ "interpolation": {"degree": 34, "condition": 65.35376475707481}
 }

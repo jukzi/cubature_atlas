@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-97-2406-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/disk/CA-B2-97-2406-PI-TW.json",
+ "domain": "disk",
+ "degree": 97,
+ "points": 2406,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0a3978ccd33b890d",
+ "stored": {
+  "res_bound": 5.5615080735800254e-15,
+  "res_ok": true,
+  "margin_exact": 1.2908038472758676e-05,
+  "minw_exact": 1.3124022864808129e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2881284616733619e-15,
+  "mode": "c2",
+  "equations": 2401,
+  "unknowns": 3609,
+  "dist": 2.0455920363942807e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 110.79,
+ "ok_stored": true,
+ "ok_exist": true
+}
