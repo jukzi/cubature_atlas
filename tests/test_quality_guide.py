@@ -60,12 +60,14 @@ class QualityGuide(unittest.TestCase):
 
     def test_short_labels_and_translated_hover_guide(self):
         en=json.loads((ROOT/'i18n'/'en.json').read_text(encoding='utf8'))
-        self.assertEqual((en['qualityOuter'],en['qualityInner'],en['qualityNegative']),('Outside','Inside','Negative'))
+        self.assertEqual((en['qualityOuter'],en['qualityInner'],en['qualityNegative']),('Any','Inside','Any'))
         keys=['quality'+name+'Detail' for name in ('Outer','Inner','Symmetric','Embedded','Interpolation','Boundary','Negative','Positive','Equal','Theoretical')]
         keys+=['qualityGuideTitle','qualityGuideIntro','qualityGuideFamily','qualityGuideLegend','qualityGuidePos','qualityGuideNeg','qualityGuideOut','qualityGuideSize']
         for lang in ('de','ru','zh'):
             tr=json.loads((ROOT/'i18n'/f'{lang}.json').read_text(encoding='utf8'))
-            for k in keys:
+            expected={'de':'Beliebig','ru':'Любые','zh':'不限'}[lang]
+            self.assertEqual((tr['qualityOuter'],tr['qualityNegative']),(expected,expected))
+            for k in keys+['qualityOuter','qualityNegative']:
                 self.assertTrue(tr[k],(lang,k))
                 self.assertEqual(tr['_source'][k],hashlib.sha256(json.dumps(en[k],ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:16])
         page=(ROOT/'site_template'/'index.html').read_text(encoding='utf8')
