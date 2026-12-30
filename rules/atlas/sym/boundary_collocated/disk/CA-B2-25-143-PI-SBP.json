@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "D2 orbits (24 generic, 4+6 on the axes, centre 1) inside an equally spaced boundary ring.",
  "reproduce": {"script": "code/disk_boundary_collocated_search.py", "seed": 0, "command": "python code/disk_boundary_collocated_search.py 25 --budget 175 --out 'C:\\Users\\joerg\\AppData\\Local\\Temp\\atlas-search-q42l0bld\\1\\out'"},
  "nodes": [
@@ -155,5 +155,6 @@
   [0.7485107481711007, -0.6631226582407955, 0.0024413114792697153],
   [0.88545602565321, -0.4647231720437684, 0.0024413114792697153],
   [0.970941817426052, -0.2393156642875578, 0.0024413114792697153]
- ]
+ ],
+ "interpolation": {"degree": 14, "condition": 8.18946463655253}
 }
