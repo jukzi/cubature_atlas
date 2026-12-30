@@ -1,53 +1,25 @@
 {
-  "id": "CA-T4-02-5-PI-RAS86",
-  "domain": "pentatope",
-  "dimension": 4,
-  "family": "rasputin_1986",
-  "degree": 2,
-  "points": 5,
-  "quality": "PI",
-  "origin": "literature",
-  "status": "proposed",
-  "author": "G. G. Rasputin",
-  "source": "G. G. Rasputin, Construction of cubature formulas containing preassigned nodes, Izv. Vyssh. Uchebn. Zaved. Mat. (1986), no. 11, 44–51, https://www.mathnet.ru/eng/ivm7652",
-  "reference": 165,
-  "license": "Original publication terms; mathematical data and formulas only.",
-  "method": "Evaluate the published exact algebraic simplex formula (5.5), p. 50; no fitting.",
-  "nodes": [
-    [
-      0.591751709536137,
-      0.0,
-      0.0,
-      0.0,
-      0.003966326495188785
-    ],
-    [
-      0.0,
-      0.591751709536137,
-      0.0,
-      0.0,
-      0.003966326495188785
-    ],
-    [
-      0.0,
-      0.0,
-      0.591751709536137,
-      0.0,
-      0.003966326495188785
-    ],
-    [
-      0.0,
-      0.0,
-      0.0,
-      0.591751709536137,
-      0.003966326495188785
-    ],
-    [
-      0.2320130679191507,
-      0.2320130679191507,
-      0.2320130679191507,
-      0.2320130679191507,
-      0.025801360685911524
-    ]
-  ]
+ "id": "CA-T4-02-5-PI-RAS86",
+ "domain": "pentatope",
+ "dimension": 4,
+ "family": "rasputin_1986",
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "symmetry": "g24",
+ "origin": "literature",
+ "status": "proven",
+ "author": "G. G. Rasputin",
+ "source": "G. G. Rasputin, Construction of cubature formulas containing preassigned nodes, Izv. Vyssh. Uchebn. Zaved. Mat. (1986), no. 11, 44–51, https://www.mathnet.ru/eng/ivm7652",
+ "reference": 165,
+ "license": "Original publication terms; mathematical data and formulas only.",
+ "method": "Evaluate the published exact algebraic simplex formula (5.5), p. 50; no fitting.",
+ "nodes": [
+  [0.591751709536137, 0.0, 0.0, 0.0, 0.003966326495188785],
+  [0.0, 0.591751709536137, 0.0, 0.0, 0.003966326495188785],
+  [0.0, 0.0, 0.591751709536137, 0.0, 0.003966326495188785],
+  [0.0, 0.0, 0.0, 0.591751709536137, 0.003966326495188785],
+  [0.2320130679191507, 0.2320130679191507, 0.2320130679191507, 0.2320130679191507, 0.025801360685911524]
+ ],
+ "interpolation": {"degree": 1, "condition": 2.5505102572168226}
 }

@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-02-5-PI-RAS86",
+ "file": "rules/literature/4d/pentatope/asym/rasputin_1986/CA-T4-02-5-PI-RAS86.json",
+ "domain": "pentatope",
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "89b9af5333dd7237",
+ "stored": {
+  "res_bound": 6.4e-17,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.003966326495188785,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 1.7038267027774827e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 15,
+  "unknowns": 25,
+  "orbits": 5,
+  "dev": 1.7038267027774672e-16,
+  "box": 3.0786703191738497e-31,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.25,
+ "ok_stored": true,
+ "ok_exist": true
+}
