@@ -146,5 +146,6 @@
    0.6098837843569491
   ]
  ],
- "symmetry": "central"
+ "symmetry": "central",
+ "interpolation": {"degree": 3, "condition": 1.072315557574229}
 }
