@@ -4096,6 +4096,7 @@ function domFigure(dom){
     });
     return fig;
   }
+  if(dom==='cylinder'||dom==='cone')return axialSolidDomainFigure(dom);
   // The axes belong to the mathematical coordinate system, not to the
   // first plotting vertex (a sample on the disk outline, or a prism corner).
   var o=Array(d).fill(0),L=D.box?1.55:1.35,ends=[];
@@ -4145,6 +4146,61 @@ function domFigure(dom){
     var t=mk('text',{x:q[0]+dx/n*10,y:q[1]+dy/n*10+4,'text-anchor':'middle','font-size':14,'font-style':'italic',fill:'var(--muted)'});t.textContent=AX[i];});
   // DOM.verts describes drawing geometry, including sampled curves.
   // Never draw these as points or label their coordinates in Domains.
+  return svg;
+}
+// Solid surfaces of revolution in the Domains cards.  The cone's apex is
+// at z=0 and its base at z=1, as in the actual reference-domain equation.
+function axialSolidDomainFigure(dom){
+  var NS='http://www.w3.org/2000/svg',D=DOM[dom],cone=dom==='cone',svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 340 260');svg.setAttribute('class','dmfig');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',D.lab[LANG]+' '+D.range);
+  function mk(tag,attrs,label){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(label)e.textContent=label;svg.appendChild(e);return e;}
+  function path(ps){return ps.map((p,i)=>(i?'L':'M')+p[0].toFixed(3)+' '+p[1].toFixed(3)).join('');}
+  function line(a,b,attrs){mk('line',Object.assign({x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--muted)','stroke-width':1},attrs||{}));}
+  function label(x,y,s,align){mk('text',{x:x,y:y,'font-size':12,'text-anchor':align||'middle',fill:'var(--muted)'},s);}
+  var bottom=cone?0:-1,top=1,el=.44,ca=Math.cos(el),sa=Math.sin(el),cx=164,cy=124,scale=cone?88:65,zc=(bottom+top)/2;
+  // Orthographic projection, viewing the top disk and front half of the side.
+  function project(r,a,z){return [cx+scale*r*Math.cos(a),cy-scale*((z-zc)*ca+r*Math.sin(a)*sa),-r*Math.sin(a)*ca+(z-zc)*sa];}
+  var N=96,faces=[];
+  for(var i=0;i<N;i++){
+    var a=i*2*Math.PI/N,b=(i+1)*2*Math.PI/N,m=(a+b)/2;
+    // Outward normals: (cos a,sin a,0) for the cylinder,
+    // (cos a,sin a,-1)/sqrt(2) for the cone.
+    if(-Math.sin(m)*ca-(cone?sa:0)<=0)continue;
+    var lo=cone?0:1,ps=[project(lo,a,bottom),project(1,a,top),project(1,b,top),project(lo,b,bottom)];
+    var shade=Math.round(32+60*Math.max(0,Math.min(1,-.75*Math.cos(m)-.65*Math.sin(m))));
+    faces.push({ps:ps,depth:ps.reduce((s,p)=>s+p[2],0)/4,shade:shade});
+  }
+  faces.sort((a,b)=>a.depth-b.depth).forEach(function(f){
+    var fill='color-mix(in srgb,var(--w0) '+f.shade+'%,var(--w1))';
+    mk('path',{d:path(f.ps)+'Z',fill:fill,stroke:fill,'stroke-width':.45,'stroke-linejoin':'round'});
+  });
+  // A solid circular top cap.  Its radius projects to scale along x and
+  // scale*sin(elevation) vertically, so its ellipse is exact.
+  var centerTop=project(0,0,top),centerBottom=project(0,0,bottom);
+  if(cone){
+    var tangent=Math.asin(Math.tan(el));
+    for(var a of [-tangent,Math.PI+tangent])line(centerBottom,project(1,a,top),{stroke:'var(--ink)','stroke-width':1.4});
+  }else{
+    for(var a of [0,Math.PI])line(project(1,a,bottom),project(1,a,top),{stroke:'var(--ink)','stroke-width':1.4});
+    var rim=[];for(var i=0;i<=96;i++)rim.push(project(1,Math.PI+i*Math.PI/96,bottom));
+    mk('path',{d:path(rim),fill:'none',stroke:'var(--ink)','stroke-width':1.4});
+  }
+  mk('ellipse',{cx:centerTop[0],cy:centerTop[1],rx:scale,ry:scale*sa,
+                fill:'var(--w0)',stroke:'var(--ink)','stroke-width':1.4});
+  // True radius of the disk, and dimension guide for the z-boundaries.
+  var edgeTop=project(1,0,top);
+  line(centerTop,edgeTop,{'stroke-width':1.15});
+  line([centerTop[0],centerTop[1]-3],[centerTop[0],centerTop[1]+3]);
+  line([edgeTop[0],edgeTop[1]-3],[edgeTop[0],edgeTop[1]+3]);
+  label((centerTop[0]+edgeTop[0])/2,centerTop[1]-8,'r = 1');
+  var guide=278,edgeBottom=project(cone?0:1,0,bottom);
+  line(edgeTop,[guide,centerTop[1]],{'stroke-dasharray':'4 3'});
+  line(edgeBottom,[guide,centerBottom[1]],{'stroke-dasharray':'4 3'});
+  line([guide,centerTop[1]],[guide,centerBottom[1]]);
+  for(var y of [centerTop[1],centerBottom[1]])line([guide-4,y],[guide+4,y]);
+  label(guide+9,centerTop[1]+4,'z = 1','start');
+  label(guide+9,centerBottom[1]+4,cone?'z = 0':'z = −1','start');
   return svg;
 }
 function renderDomains(force){var key=LANG;if(workspace!=='domains'&&!force){domainsRendered=null;return;}

@@ -167,6 +167,22 @@ assert.strictEqual(DOM.disk.verts.length,96);
 for(const [dom,D] of Object.entries(DOM)){
   const svg=domFigure(dom),nodes=svg.children;
   assert.strictEqual(svg.attrs['aria-label'],D.lab.en+' '+D.range+(D.dim===4?' – projection4':''));
+  if(dom==='cylinder'||dom==='cone'){
+    const cone=dom==='cone',ellipses=nodes.filter(e=>e.tag==='ellipse'),paths=nodes.filter(e=>e.tag==='path');
+    assert.strictEqual(ellipses.length,1,dom+' solid top disk');
+    const cap=ellipses[0].attrs;
+    assert.strictEqual(cap.rx,cone?88:65);
+    assert.ok(Math.abs(cap.ry/cap.rx-Math.sin(.44))<1e-14);
+    assert.strictEqual(cap.fill,'var(--w0)');
+    assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),
+        ['r = 1','z = 1',cone?'z = 0':'z = −1']);
+    const zLabels=nodes.filter(e=>e.tag==='text'&&e.textContent.startsWith('z = '));
+    assert.ok(Math.abs((zLabels[1].attrs.y-zLabels[0].attrs.y)/cap.rx-(cone?1:2)*Math.cos(.44))<1e-14);
+    assert.ok(paths.filter(e=>e.attrs.fill.startsWith('color-mix')).length>20,dom+' shaded solid side');
+    assert.ok(paths.every(e=>!(/NaN|Infinity/.test(e.attrs.d))));
+    assert.strictEqual(nodes.filter(e=>e.tag==='circle').length,0,dom+' no point markers');
+    continue;
+  }
   assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),
        ['x','y','z','w'].slice(0,D.dim),dom+' axis labels only');
   const circles=nodes.filter(e=>e.tag==='circle');
