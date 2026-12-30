@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-81-26918-PI-MPC",
+ "file": "../../../tmp/p81/CA-B3-81-26918-PI-MPC.json",
+ "domain": "ball",
+ "degree": 81,
+ "points": 26918,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "0954af6562d20817",
+ "stored": {
+  "res_bound": 1.7804582652890588e-16,
+  "res_ok": true,
+  "margin_exact": 0.0012018603452603749,
+  "minw_exact": 9.832503156699578e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 2.3133643941087443e-11,
+  "r": 1.5422428426902808e-11,
+  "equations": 2282,
+  "unknowns": 2632,
+  "free": 350,
+  "orbits": 763,
+  "contraction": 0.0010006806867358393,
+  "ratio": 0.5008294478648101,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1153.79,
+ "ok_stored": true,
+ "ok_exist": true
+}
