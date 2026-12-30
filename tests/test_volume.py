@@ -2,6 +2,7 @@ import sys
 import json
 import tempfile
 import unittest
+import warnings
 from fractions import Fraction
 from pathlib import Path
 
@@ -164,7 +165,9 @@ class SymmetricProofTest(unittest.TestCase):
                     nodes[-1][2] += 1e-6
                 else:
                     weights[0] += 1e-6
-                stored, exist = volume_proof.check(r["domain"], 3, nodes, weights)
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", RuntimeWarning)
+                    stored, exist = volume_proof.check(r["domain"], 3, nodes, weights)
                 self.assertFalse(stored["res_ok"] and exist["proved"], (key, what))
 
 
