@@ -11,7 +11,7 @@
  "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "D2 orbit exchange and bounded analytic Zernike refit: 135→133 (split F9 then demote F25). Exact copy of rules/takaki_2022/disk/CA-B2-27-135-PI-TFR.json; nodes and weights unchanged. taken from the literature (polar coordinates and weights of the supplement, replicated by the stated symmetry), moment equations re-checked by the build",
- "reproduce": {"script": "code/disk_orbit_exchange.py", "seed": null, "command": "python code/disk_orbit_exchange.py --source rules/minimal_fully_symmetric/disk/CA-B2-27-135-PI-MSYM.json --degree 27 --seconds 90 --out DIR"},
+ "reproduce": {"script": "code/disk_orbit_exchange.py", "seed": null, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/sym/PI/disk/CA-B2-27-135-PI-MSYM.json && python code/disk_orbit_exchange.py --source rules/minimal_fully_symmetric/disk/CA-B2-27-135-PI-MSYM.json --degree 27 --seconds 90 --out DIR"},
  "nodes": [
   [0.0, 0.0, 0.044666370922005545],
   [0.21341397866393183, 0.0, 0.03912205944588052],

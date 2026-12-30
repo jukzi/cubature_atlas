@@ -11,7 +11,7 @@
  "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Antipodal pair elimination and analytical Zernike-moment refitting (C2 symmetry), from the canonical Atlas rule rules/atlas/asym/PI/disk/CA-B2-33-197-PI-MPC.json, through 196 nodes to 194. Strictly positive weights and interior nodes maintained.",
- "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 19436, "command": "python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-33-197-PI-MPC.json --degree 33 --target 196 --seed 19436 --seconds 64 --out results/step-196 && python code/disk_cyclic_reduce.py --source results/step-196/CA-B2-33-196-PI-MPC.json --degree 33 --target 194 --seed 19437 --seconds 36 --out results/step-194"},
+ "reproduce": {"script": "code/disk_cyclic_reduce.py", "seed": 19436, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-33-197-PI-MPC.json && python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-33-197-PI-MPC.json --degree 33 --target 196 --seed 19436 --seconds 64 --out results/step-196 && python code/disk_cyclic_reduce.py --source results/step-196/CA-B2-33-196-PI-MPC.json --degree 33 --target 194 --seed 19437 --seconds 36 --out results/step-194"},
  "nodes": [
   [0.09180849117196796, 0.0266258335500447, 0.03413202838359569],
   [0.27642470502563843, 0.0755104965988448, 0.03155995474258114],

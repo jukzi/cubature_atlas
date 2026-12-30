@@ -11,7 +11,7 @@
  "status": "proven",
  "author": "Anthropic Claude (AI-assisted)",
  "method": "Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-C4-08-101-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. One-node elimination from CA-C4-08-102-PI-SLT with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
- "reproduce": {"script": "code/hop_4d.py", "seed": 1, "command": "python code/refit4d.py --source rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-08-102-PI-SLT.json --degree 8 --seed 412 --starts 1 --nfev 400 --seconds 115 --out results && python code/hop_4d.py rules/atlas/asym/PI/tesseract/CA-C4-08-101-PI-MPC.json 100 --group trivial --seed 1 --seconds 420.0"},
+ "reproduce": {"script": "code/hop_4d.py", "seed": 1, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/tesseract/CA-C4-08-101-PI-MPC.json && python code/refit4d.py --source rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-08-102-PI-SLT.json --degree 8 --seed 412 --starts 1 --nfev 400 --seconds 115 --out results && python code/hop_4d.py rules/atlas/asym/PI/tesseract/CA-C4-08-101-PI-MPC.json 100 --group trivial --seed 1 --seconds 420.0"},
  "nodes": [
   [-0.988716776566392, -0.9022486893832415, -0.35766783053370316, -0.9437502827415113, 0.0260154353829972],
   [-0.8230602956454828, -0.8796069684208004, -0.9288334533449244, -0.09425565108587285, 0.06768336292007725],

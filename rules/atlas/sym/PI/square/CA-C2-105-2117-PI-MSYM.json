@@ -11,7 +11,7 @@
  "status": "proven",
  "author": "ChatGPT (OpenAI), commissioned and directed by Joerg Kubitz",
  "method": "Merge nearly coincident nodes from CA-C2-105-2121-PI-MSYM at their weighted centroids; Full-symmetry orbit reduction from Gauss-Legendre 53x53 (2809 -> 2121 nodes in 12 step(s)) using nullspace-ranked orbit deletion, stratum demotion, center swaps and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Tensor product of 2 53-point Gauss-Legendre rules.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
- "reproduce": {"script": "code/square_merge_close_nodes.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py --start-gauss square --degree 105 --out results --order yield --seed 0 --moves all --batch 48 --reinsert-outer 6 && python code/square_merge_close_nodes.py rules/minimal_fully_symmetric/square/CA-C2-105-2121-PI-MSYM.json --tol 1e-06 --out results/CA-C2-105-2117-PI-MSYM.json"},
+ "reproduce": {"script": "code/square_merge_close_nodes.py", "seed": 0, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/sym/PI/square/CA-C2-105-2121-PI-MSYM.json && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py --start-gauss square --degree 105 --out results --order yield --seed 0 --moves all --batch 48 --reinsert-outer 6 && python code/square_merge_close_nodes.py rules/minimal_fully_symmetric/square/CA-C2-105-2121-PI-MSYM.json --tol 1e-06 --out results/CA-C2-105-2117-PI-MSYM.json"},
  "residual_reported": 2.4115170501743118e-15,
  "nodes": [
   [0.998382643734986, 0.998382643734986, 1.8134245219210158e-05],

@@ -11,7 +11,7 @@
  "status": "proven",
  "author": "Anthropic Claude (AI-assisted)",
  "method": "Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-T4-07-68-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. Exact copy of rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-07-68-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
- "reproduce": {"script": "code/hop_4d.py", "seed": 1, "command": "python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-07-68-PI-MPC.json 67 --group trivial --seed 1 --seconds 420.0"},
+ "reproduce": {"script": "code/hop_4d.py", "seed": 1, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/pentatope/CA-T4-07-68-PI-MPC.json && python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-07-68-PI-MPC.json 67 --group trivial --seed 1 --seconds 420.0"},
  "nodes": [
   [0.0557577477334127, 0.058095088371181304, 0.05355731269414381, 0.06200009032406524, 0.0004359951932844501],
   [0.06375064497024836, 0.0493982553818086, 0.003922379999811511, 0.36721543220319736, 0.00022705734089958598],

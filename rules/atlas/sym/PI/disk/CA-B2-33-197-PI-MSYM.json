@@ -11,7 +11,7 @@
  "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Warm D2 rule rules/minimal_fully_symmetric/disk/CA-B2-33-199-PI-MSYM.json; removed/demoted orbit 199→197; analytical Zernike Jacobian, bounded trust-region least squares and actual whole orbit removal/demotion trials. Exact copy of rules/takaki_2022/disk/CA-B2-33-199-PI-TFR.json; nodes and weights unchanged. taken from the literature (polar coordinates and weights of the supplement, replicated by the stated symmetry), moment equations re-checked by the build",
- "reproduce": {"script": "code/disk_lambert_search.py", "seed": 44, "command": "python code/disk_lambert_search.py --degree 33 --family minimal_fully_symmetric --target 198 --seed 44 --starter auto --tries 12 --seconds 60.0 --max-nfev 700 --out DIR --from-rule rules/minimal_fully_symmetric/disk/CA-B2-33-199-PI-MSYM.json"},
+ "reproduce": {"script": "code/disk_lambert_search.py", "seed": 44, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/sym/PI/disk/CA-B2-33-199-PI-MSYM.json && python code/disk_lambert_search.py --degree 33 --family minimal_fully_symmetric --target 198 --seed 44 --starter auto --tries 12 --seconds 60.0 --max-nfev 700 --out DIR --from-rule rules/minimal_fully_symmetric/disk/CA-B2-33-199-PI-MSYM.json"},
  "nodes": [
   [0.0, 0.0, 0.03614234093097518],
   [0.20221258663717004, 0.0, 0.03509392398120652],
