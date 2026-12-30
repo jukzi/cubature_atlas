@@ -72,9 +72,9 @@ assert.equal(homeBestRule('triangle',5).id,'lit-sym'); // ties prefer matching d
 assert.equal(homeBestRule('triangle',6).id,'more-exact'); // higher degree covers it
 assert.equal(homeBestRule('interval',2).n,2);
 assert.equal(homeBestRule('interval',2).deg,3);
-assert.equal(homeBestRule('disk',2).n,3);
-assert.equal(homeBestRule('disk',2).deg,2);
-assert.equal(homeBestRule('sphere',5).n,25);
+assert.equal(homeBestRule('disk',2),null);
+assert.equal(homeBestRule('sphere',5),null);
+assert.equal(homeBestRule('cube',5),null);
 assert.equal(initialWorkspace(new URLSearchParams(),null),'home');
 assert.equal(initialWorkspace(new URLSearchParams('geometry=2&weights=1'),null),'home');
 assert.equal(initialWorkspace(new URLSearchParams('dom=triangle&n=5'),null),'rule');
@@ -156,6 +156,7 @@ const displayedGrades=()=>table.tBodies[0].children.map(r=>Number(r.children[0].
 assert.ok(displayedGrades().includes(37));
 assert.ok(displayedGrades().includes(45));
 assert.ok(!displayedGrades().includes(38)); // no exact-degree source anywhere
+assert.ok(!displayedGrades().includes(2)); // only a virtual disk product had degree two
 assert.ok(!displayedGrades().includes(52)); // filtered out
 assert.ok(table.tBodies[0].children.every(r=>r.children.slice(1).some(c=>c.children.length)));
 assert.ok(displayedGrades().every((n,i,arr)=>!i||n>arr[i-1]));

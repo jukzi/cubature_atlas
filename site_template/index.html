@@ -4556,14 +4556,15 @@ function homeBestRule(dom,n,storedBest){
   }else{
     (ruleCatalog[dom]||[]).forEach(function(item){
       var r=item.rule;
-      if(r.id)consider({id:r.id,n:r.n,deg:r.deg,src:homeRuleSource(item.family,dom),family:item.family});
+      if(r.id&&(dom==='interval'||item.family.formula!=='gauss'))consider({id:r.id,n:r.n,deg:r.deg,src:homeRuleSource(item.family,dom),family:item.family});
     });
   }
-  (dom==='interval'?FORMULA:['gauss']).forEach(function(k){
+  // The Home matrix lists real stored rules. Only the interval's stored
+  // formula families may be rendered analytically; multidimensional Gauss
+  // products remain available in the dedicated View and Overview tabs.
+  (dom==='interval'?FORMULA:[]).forEach(function(k){
     if(!inRepo(k,dom,n))return;
-    // The disk's angular grid uses n+1 angles, so an even degree can
-    // genuinely have fewer nodes than the subsequent odd degree.
-    var deg=k==='gauss'&&dom==='disk'?n:formulaDeg(k,n),
+    var deg=formulaDeg(k,n),
         N=k==='gauss'?DOM[dom].gauss[deg-1]:k==='lob'?Math.max(2,Math.ceil((deg+3)/2)):symN(deg);
     consider({n:N,deg:deg,src:k,id:null});
   });
@@ -4579,16 +4580,14 @@ function homeAllRows(domains){
     if(quality.geometry>qualityGeometryLimit(dom))return;
     (ruleCatalog[dom]||[]).forEach(function(item){
       var r=item.rule;
-      if(!r.id||!Number.isFinite(r.n)||r.n<1||!Number.isInteger(r.deg)||r.deg<1)return;
+      if(!r.id||!Number.isFinite(r.n)||r.n<1||!Number.isInteger(r.deg)||r.deg<1||
+          (dom!=='interval'&&item.family.formula==='gauss'))return;
       degreeSet.add(r.deg);
       stored.push({id:r.id,n:r.n,deg:r.deg,src:homeRuleSource(item.family,dom),family:item.family});
     });
     stored.sort(function(a,b){return b.deg-a.deg;});
-    for(var n=1;n<=DOM[dom].gauss.length;n++){
-      if((dom==='interval'?FORMULA:['gauss']).some(function(k){
-        var deg=k==='gauss'&&dom==='disk'?n:formulaDeg(k,n);
-        return deg===n&&inRepo(k,dom,n);
-      }))degreeSet.add(n);
+    if(dom==='interval')for(var n=1;n<=DOM[dom].gauss.length;n++){
+      if(FORMULA.some(function(k){return formulaDeg(k,n)===n&&inRepo(k,dom,n);}))degreeSet.add(n);
     }
   });
   var rows=Array.from(degreeSet).sort(function(a,b){return b-a;}).map(function(n){return {degree:n,choices:{}};});

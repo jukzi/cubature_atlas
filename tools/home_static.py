@@ -133,24 +133,23 @@ def gauss_count(domain, degree):
 
 
 def formula_candidates(data, domain, n, geometry=GEOMETRY, weights=WEIGHTS):
+    # Only stored interval formula families are represented on Home.
+    # Multidimensional Gauss products are intentionally not candidates.
+    if domain != "interval":
+        return
     stored = data.get("stored", {})
     filters = dict(data.get("formulaFilters", {}))
     for f in data.get("families", []):
         if f.get("formula"):
             filters[f["formula"]] = family_spec(f, None)
-    for k in FORMULA if domain == "interval" else ("gauss",):
+    for k in FORMULA:
         spec = filters.get(k)
         if spec is not None:
-            if domain != "interval" and spec.get("productGeometry"):
-                g = spec["productGeometry"]
-                spec = dict(spec, geometry=g.get(domain, g.get("default", 0)))
             if not matches(spec, geometry, weights):
                 continue
         deg = formula_degree(k, n)
         if deg not in stored.get(k, {}).get("interval" if k == "gauss" else domain, []):
             continue
-        if k == "gauss" and domain == "disk":
-            deg = n
         count = (gauss_count(domain, deg) if k == "gauss" else
                  max(2, (deg+4)//2) if k == "lob" else
                  (2 if deg < 2 else deg + (deg % 2 == 0)))
@@ -171,6 +170,8 @@ def best_table(data, geometry=GEOMETRY, weights=WEIGHTS):
                 continue
             candidates = []
             for family in data.get("families", []):
+                if domain != "interval" and family.get("formula") == "gauss":
+                    continue
                 rules = family.get("rules", {}).get(domain, [])
                 if family.get("role") == "literature":
                     selected = [r for r in rules if matches(rule_spec(r), geometry, weights)]
@@ -211,6 +212,8 @@ def home_matrix_payload(data, lang):
                         continue
                     candidates = []
                     for family in families:
+                        if domain != "interval" and family.get("formula") == "gauss":
+                            continue
                         rules = family.get("rules", {}).get(domain, [])
                         if family.get("role") == "literature":
                             selected = [r for r in rules if matches(rule_spec(r), g, w_name)]
