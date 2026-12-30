@@ -5054,5 +5054,6 @@
   [0.630520684384624, 0.630520684384624, 0.44437478713663586, 0.00018623019055359383]
  ],
  "copied_from": "rules/atlas/asym/PI/ball/CA-B3-45-5039-PI-MPC.json",
- "interpolation": {"degree": 26, "condition": 82.7224472601401}
+ "interpolation": {"degree": 26, "condition": 82.7224472601401},
+ "embedding": {"status":"unavailable","degree":43}
 }

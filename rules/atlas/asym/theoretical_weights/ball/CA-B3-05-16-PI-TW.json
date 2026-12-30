@@ -30,5 +30,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Neighboring atlas starts and projected Newton fits with normalized weights. Refit after closest-pair merging and low-mass deletions.",
  "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 462582623, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain ball --degree 5 --seed 462582623 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 2, "condition": 2.018216759939239}
+ "interpolation": {"degree": 2, "condition": 2.018216759939239},
+ "embedding": {"status":"found","degree":3,"points":14,"quality":"PI","weights":[[0,0.20460493116056516],[1,0.256957061430972],[2,0.1473993686237788],[3,0.43248947409290883],[4,0.256957061430972],[5,0.20460493116056522],[6,0.2435486114436509],[8,0.38622864556082676],[9,0.3862286455608266],[11,0.24354861144365095],[12,0.423167010080494],[13,0.42316701008049384],[14,0.4324894740929087],[15,0.14739936862377886]],"certificate":{"status":"proven","proved":true,"sha":"e48ae9b819a877455d4402a5f8086452afed2dc83be54e1e22d05a4c32a2f3f1","stored_res_bound":3.9041896638483583e-16,"mode":"joint-central-krawczyk","dist":5.169931305287605e-14,"equations":29}}
 }
