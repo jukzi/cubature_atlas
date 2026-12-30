@@ -74,8 +74,9 @@ def full(rule):
     require(atlas.rule_symmetry_key(rule) == "full", "full symmetry required")
 
 def best_symmetric(rule):
-    """Best symmetric admits even dihedral disk rules; other domains keep full symmetry."""
-    message = "even dihedral symmetry D2 or stronger required" if rule["domain"] == "disk" else "full symmetry required"
+    """Best symmetric uses finite reflection subgroups on axial domains."""
+    message = ("axial D2 with the required horizontal reflection" if rule["domain"] in atlas.AXIAL_DOMAINS else
+               "even dihedral symmetry D2 or stronger required" if rule["domain"] == "disk" else "full symmetry required")
     require(atlas.best_symmetric_rule(rule), message)
 
 

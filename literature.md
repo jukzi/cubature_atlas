@@ -588,7 +588,7 @@ Fully symmetric PI tetrahedron rules; the tetrahedron rules of the degrees 21 an
 
 ### I. M. Fedotova, M. I. Medvedeva, A. S. Katsunova: Methods for constructing invariant cubature formulas for integrals over the surface of a torus in R^3. Vestnik Rossiiskikh Universitetov. Matematika 29(146) (2024) 218-228. <https://doi.org/10.20310/2686-9667-2024-29-146-218-228>
 
-Invariant degree 5 and 7 rules with 18 and 36 nodes for the torus surface; the atlas torus has ring radius 2 and tube radius 1 (ratio 2), the paper tabulates ratios 1, 2 and 100. The rules of ratio 2 are stored in the family `fedotova_2024` (made by `code/import_torus_fedotova.py`). The printed numbers have 4 digits, so they are refined by Newton iteration on the exact moment equations. Together with the following two papers (same authors, CC BY).
+Section 1 uses the reflection group D2 × Z2 (two perpendicular vertical mirror planes and the horizontal mirror). The Atlas adopts this finite eligibility convention for symmetric torus rules. Invariant degree 5 and 7 rules with 18 and 36 nodes for the torus surface; the atlas torus has ring radius 2 and tube radius 1 (ratio 2), the paper tabulates ratios 1, 2 and 100. The rules of ratio 2 are stored in the family `fedotova_2024` (made by `code/import_torus_fedotova.py`). The printed numbers have 4 digits, so they are refined by Newton iteration on the exact moment equations. Together with the following two papers (same authors, CC BY).
 
 > The article proposes invariant cubature formulas of degree 5 and 7 for the surface of a torus with a number of nodes close to the minimum, and studies how nodes and coefficients depend on the ratio of the radii.
 

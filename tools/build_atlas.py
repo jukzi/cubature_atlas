@@ -44,7 +44,7 @@ for _v in BLAS_THREAD_VARS:
     os.environ[_v] = "1"
 
 import numpy as np
-from atlas_symmetry import rule_symmetry_key, symmetry_display, best_symmetric_rule
+from atlas_symmetry import rule_symmetry_key, symmetry_display, best_symmetric_rule, AXIAL_DOMAINS
 import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
@@ -620,9 +620,10 @@ def save_rule_meta_cache(meta, keys, results, tasks):
         # Never turn a lazy cache entry into a permanently hydrated rule.
         r.pop("_filter_base_v1", None)
         r.pop("_filter_base_v2", None)
-        if "_filter_base_v3" not in r:
+        filter_key = "_filter_axial_v1" if r["domain"] in AXIAL_DOMAINS else "_filter_base_v3"
+        if filter_key not in r:
             had_points = "nodes" in r
-            r["_filter_base_v3"] = rule_filter_base(r)
+            r[filter_key] = rule_filter_base(r)
             if not had_points:
                 r.pop("nodes", None)
                 r.pop("weights", None)
@@ -773,7 +774,8 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         key = rule_symmetry_key(r)
         if fam_id == "minimal_fully_symmetric":
             if not best_symmetric_rule(r):
-                requirement = "even dihedral symmetry D2 or stronger" if dom == "disk" else "full symmetry"
+                requirement = ("axial D2 symmetry with the required horizontal reflection" if dom in AXIAL_DOMAINS else
+                               "even dihedral symmetry D2 or stronger" if dom == "disk" else "full symmetry")
                 errs.append("%s: %s requires %s, computed %s" % (where, fam_id, requirement, key))
         elif fam_id in ("boundary_collocated", "boundary_collocated_recursive") and key != "full":
             errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
@@ -1222,8 +1224,10 @@ def rule_filter_base(rule):
         # LazyRule only hydrates on __getitem__, not when copied into dict.
         # The disk centre exception requires its actual point coordinates.
         symmetry_rule = {"domain": rule["domain"], "_symkey": rule["symmetry"]}
-        if rule["domain"] == "disk":
+        if rule["domain"] == "disk" or rule["domain"] in AXIAL_DOMAINS:
             symmetry_rule["nodes"] = rule["nodes"]
+        if rule["domain"] in AXIAL_DOMAINS:
+            symmetry_rule["weights"] = rule["weights"]
         if best_symmetric_rule(symmetry_rule):
             geometry = 2
     weights = []
@@ -1247,7 +1251,8 @@ def rule_filter_base(rule):
 
 def rule_filter_properties(rule, family=None):
     """Use compact cache predicates and add the independently cached facet flag."""
-    base = rule.get("_filter_base_v3")
+    filter_key = "_filter_axial_v1" if rule["domain"] in AXIAL_DOMAINS else "_filter_base_v3"
+    base = rule.get(filter_key)
     if base is None:
         base = rule_filter_base(rule)
     geometry = base["geometry"]

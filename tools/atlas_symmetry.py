@@ -363,6 +363,37 @@ def rule_symmetry_key(r):
     return r["_symkey"]
 
 
+AXIAL_DOMAINS = ("torus", "cylinder", "cone")
+
+
+def axial_best_symmetric(rule):
+    """D2 about the axis, and independent horizontal reflection where possible.
+
+    Fedotova, Medvedeva and Katsunova (2024), section 1, use D2 times
+    the horizontal reflection for the torus. The same finite convention
+    applies to the cylinder, and D2 alone to the cone. An order g8
+    does not identify this subgroup (rotations and reflections can couple).
+    """
+    x = np.asarray(rule["nodes"], dtype=float)
+    w = np.asarray(rule["weights"], dtype=float)
+    horizontal = np.diag([1., 1., -1.])
+    if np.max(np.hypot(x[:,0], x[:,1])) < 1e-12:
+        # Every vertical-plane reflection and axial rotation fixes axis nodes.
+        if rule["domain"] == "cone":
+            return True
+        sc = 1e3 / max(float(np.abs(w).max()), 1e-300)
+        A = sorted_rows(np.c_[x,w*sc])
+        B = sorted_rows(np.c_[x@horizontal.T,w*sc])
+        return bool(np.max(np.abs(A-B)) < 1e-5)
+    maps = symmetry_maps(rule)
+    half = np.diag([-1., -1., 1.])
+    if not any(np.allclose(g,half,atol=1e-7) for g in maps):
+        return False
+    if not any(g[2,2] > 0 and np.linalg.det(g[:2,:2]) < 0 for g in maps):
+        return False
+    return rule["domain"] == "cone" or any(np.allclose(g,horizontal,atol=1e-7) for g in maps)
+
+
 def best_symmetric_rule(rule):
     """Eligibility for Best symmetric; the disk uses the finite D2 convention.
 
@@ -372,6 +403,8 @@ def best_symmetric_rule(rule):
     single node at the centre is invariant under every rotation/reflection.
     The actual stored symmetry key is intentionally not relabelled "full".
     """
+    if rule["domain"] in AXIAL_DOMAINS:
+        return axial_best_symmetric(rule)
     if rule["domain"] != "disk":
         return rule_symmetry_key(rule) == "full"
     nodes = rule["nodes"]

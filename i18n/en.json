@@ -853,9 +853,9 @@
   "domInfo_cylinder": "The solid cylinder x² + y² ≤ 1, |z| ≤ 1, volume 2π.",
   "domInfo_cone": "The solid cone x² + y² ≤ z², 0 ≤ z ≤ 1 (apex at the origin, base radius 1), volume π/3.",
   "symDom_shell": "The spherical shell has the full symmetry of the sphere: all rotations and reflections about the centre. The diagrams for it are not drawn yet; the list shows which symmetry groups the stored rules have.",
-  "symDom_torus": "The torus surface is symmetric under all rotations about the z-axis, the reflection z → −z and the reflections in planes through the axis. The diagrams are not drawn yet; the list shows which symmetry groups the stored rules have.",
-  "symDom_cylinder": "The cylinder is symmetric under all rotations about its axis, the reflection z → −z and the reflections in planes through the axis. The diagrams are not drawn yet; the list shows which symmetry groups the stored rules have.",
-  "symDom_cone": "The cone is symmetric under all rotations about its axis and the reflections in planes through the axis. The diagrams are not drawn yet; the list shows which symmetry groups the stored rules have.",
+  "symDom_torus": "The torus surface has axial rotations and vertical and horizontal mirrors. Best symmetric requires two perpendicular vertical mirror planes and the independent horizontal mirror (D2 × Z2), following Fedotova, Medvedeva and Katsunova (2024, section 1). Stronger groups qualify too.",
+  "symDom_cylinder": "The cylinder has axial rotations and vertical and horizontal mirrors. As for the torus, Best symmetric requires D2 about the axis and the independent horizontal mirror z=0; stronger groups qualify too.",
+  "symDom_cone": "The cone has axial rotations and vertical mirrors but no horizontal mirror. As for the disk, Best symmetric requires two perpendicular vertical mirror planes (D2), or a stronger group containing them.",
   "trigTagShell": "R³ = (r³ − ⅛)/(⅞): volume-equalised ball",
   "trigTagTorus": "chart (u, v) / π: angle around the axis and around the tube",
   "trigTagCyl": "Lambert disk × arcsine height (cone: of (x,y)/z)"
