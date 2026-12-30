@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-131-3113-PI-MPC",
+ "file": "rules/atlas/asym/PI/disk/CA-B2-131-3113-PI-MPC.json",
+ "domain": "disk",
+ "degree": 131,
+ "points": 3113,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "eeb426435c802ef1",
+ "stored": {
+  "res_bound": 1.3454456384397472e-14,
+  "res_ok": true,
+  "margin_exact": 0.0001090081955602562,
+  "minw_exact": 2.0790131650429926e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.590636557981272e-18,
+  "mode": "d2",
+  "equations": 2211,
+  "unknowns": 2354,
+  "dist": 1.3825082115754686e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 132.58,
+ "ok_stored": true,
+ "ok_exist": true
+}

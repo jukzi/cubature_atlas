@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Lambert rings ring counts [4, 8, 14, 18, 22, 26, 32, 36, 40, 44, 50, 54, 58, 62, 68, 72, 76, 80, 84, 90, 94, 98, 102, 108, 112, 116, 120, 126, 130, 134, 138, 144, 148, 152, 156, 162, 166] offset 0; removed/demoted orbit 3145→3143; removed/demoted orbit 3143→3141; removed/demoted orbit 3141→3139; removed/demoted orbit 3139→3137; removed/demoted orbit 3137→3135; removed/demoted orbit 3135→3133; removed/demoted orbit 3133→3131; removed/demoted orbit 3131→3129; removed/demoted orbit 3129→3127; removed/demoted orbit 3127→3125; removed/demoted orbit 3125→3123; removed/demoted orbit 3123→3121; removed/demoted orbit 3121→3119; removed/demoted orbit 3119→3117; removed/demoted orbit 3117→3115; removed/demoted orbit 3115→3113; analytical Zernike Jacobian, bounded trust-region least squares and actual whole orbit removal/demotion trials. Dyadic D2 Zernike Newton polishing (110-bit coordinates, 140-bit weights), using exact integer residuals and numerical minimum-norm correction; original Atlas-found candidate SHA256 459ca06eb43379cbb21483129e65b78d63d90f9c9e27277e83da4fb49b7e01b9.",
  "reproduce": {"script": "code/refine_disk_d2.py", "seed": 42, "command": "python code/disk_lambert_search.py --degree 131 --family minimal_pointcount_for_degree_n_PI --target 3146 --seed 42 --starter auto --tries 2 --seconds 550.0 --max-nfev 300 --out DIR --max-nodes 3240 && python code/refine_disk_d2.py --from-rule /tmp/ref131-3113/in.json --out /tmp/ref131-3113/out --steps 4"},
