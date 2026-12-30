@@ -1,0 +1,85 @@
+"""Regression tests for the five-family planning table."""
+from collections import defaultdict
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import search_plan as planner
+
+
+def record(family, domain, degree, count):
+    return planner.Record(family, domain, degree, count, ROOT / "dummy.json", False)
+
+
+class SearchPlanTests(unittest.TestCase):
+    def test_exact_interpolatory_dimensions(self):
+        for dom, q, count in (("triangle", 4, 15), ("tetra", 3, 20),
+                              ("sphere", 5, 36), ("sphere3", 3, 30),
+                              ("torus", 4, 34), ("hyperball", 3, 35)):
+            self.assertEqual(planner.forecast("interpolation", dom, q, [])[0], count)
+
+    def test_parity_and_inapplicable_domains(self):
+        for dom in ("square", "disk", "sphere", "torus", "ball", "shell", "hypersphere"):
+            if dom == "hypersphere":
+                dom = "sphere3"
+            self.assertFalse(planner.meaningful("symmetric", dom, 2))
+            self.assertTrue(planner.meaningful("equal_weights", dom, 2))
+            self.assertTrue(planner.meaningful("interpolation", dom, 2))
+        for dom in ("triangle", "tetra", "pyramid", "prism", "cone", "pentatope"):
+            self.assertTrue(planner.meaningful("symmetric", dom, 2))
+        for dom in ("sphere", "sphere3", "torus", "interval"):
+            self.assertFalse(planner.meaningful("boundary-collocated", dom, 3))
+        self.assertTrue(planner.meaningful("boundary-collocated", "ball", 3))
+
+    def test_calibration_and_structural_minimum(self):
+        self.assertGreaterEqual(planner.forecast("symmetric", "shell", 1, [])[0], 6)
+        self.assertGreaterEqual(planner.forecast("symmetric", "sphere3", 1, [])[0], 8)
+        self.assertGreater(planner.fixed_base("cone", 19, True),
+                           planner.fixed_base("cone", 19, False))
+        observations = [record("equal_weights", "torus", q, n)
+                        for q, n in ((11,112), (13,160), (15,212), (17,274))]
+        n, method = planner.forecast("equal_weights", "torus", 19, observations)
+        self.assertIn("grades", method)
+        self.assertGreater(n, 274)
+        self.assertLess(n, 500)
+
+    def test_filter_coverage_versus_exact_family(self):
+        cat = defaultdict(list, {
+            ("boundary_collocated", "triangle"): [record("boundary_collocated", "triangle", 7, 22)],
+            ("equal_weights", "torus"): [record("equal_weights", "torus", 3, 8)],
+        })
+        meta = {"boundary_collocated": {"filter": {"geometry": 4}}}
+        cover = planner.category_coverage(cat, meta, 20)
+        self.assertEqual(cover["symmetric", "triangle"][7], 22)
+        self.assertEqual(cover["interpolation", "triangle"][7], 22)
+        self.assertEqual(cover["theoretical_weights", "torus"][3], 8)
+        self.assertNotIn(3, cover["symmetric", "torus"])
+        with patch.object(planner, "inventory", return_value=(cat, meta)):
+            jobs = planner.plan(maximum=7, families=("interpolation",),
+                                domains=("triangle",), coverage_only=True, copies=False)
+            self.assertEqual(jobs, [])
+            exact = planner.plan(maximum=7, families=("interpolation",),
+                                 domains=("triangle",), exact_family=True, copies=False)
+            self.assertTrue(any(j.degree == 1 and j.cover == 22 for j in exact))
+
+    def test_order_and_solver_status(self):
+        with patch.object(planner, "inventory", return_value=(defaultdict(list), {})):
+            jobs = planner.plan(maximum=8, priority=4,
+                                families=("equal_weights","interpolation","boundary-collocated"),
+                                domains=("torus","cylinder","triangle"), copies=False)
+        self.assertTrue(jobs)
+        self.assertEqual([j.phase for j in jobs], sorted(j.phase for j in jobs))
+        for phase in (1, 2):
+            costs = [j.estimate for j in jobs if j.phase == phase]
+            self.assertEqual(costs, sorted(costs))
+        self.assertTrue(any(j.family=="boundary-collocated" and j.domain=="cylinder"
+                            and j.action=="needs solver" for j in jobs))
+        self.assertFalse(any(j.family=="boundary-collocated" and j.domain=="torus" for j in jobs))
+
+
+if __name__ == "__main__":
+    unittest.main()
