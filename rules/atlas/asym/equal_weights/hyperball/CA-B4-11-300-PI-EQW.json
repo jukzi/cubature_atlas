@@ -7,7 +7,7 @@
  "points": 300,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g2",
  "method": "Release cyclic rotations to antipodal pairs and remove pairs by minimum-norm Newton. Equal weights with cyclic complex-plane rotation orbits, invariant complex moments, projected minimum-norm Newton and stratified volume starts.",
  "reproduce": {"script": "code/hyperball_cyclic_pair_reduce.py", "seed": 334, "command": "python code/hyperball_cyclic_equal.py --degree 11 --group 10 --frequency 3 --orbits 40 --min-orbits 30 --seed 412 --tries 2 --seconds 130 --out results && python code/hyperball_cyclic_pair_reduce.py --source results/CA-B4-11-310-PI-EQW.json --group 10 --minimum 294 --seed 334 --seconds 65 --out results"},
@@ -312,5 +312,6 @@
   [0.3213123487404384, -0.09541467471723401, 0.23313749440941905, 0.24665520750102193, 0.016449340668482262],
   [0.1391526079990516, 0.021109092243960303, -0.41437916141239456, 0.16789205624834935, 0.016449340668482262],
   [0.19283754867890782, 0.14466953958630868, 0.18663357409366038, -0.3324949646181739, 0.016449340668482262]
- ]
+ ],
+ "interpolation": {"degree": 6, "condition": 15.79974857164116}
 }
