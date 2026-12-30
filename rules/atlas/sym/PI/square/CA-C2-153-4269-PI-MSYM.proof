@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-153-4269-PI-MSYM",
+ "file": "rules/atlas/sym/PI/square/CA-C2-153-4269-PI-MSYM.json",
+ "domain": "square",
+ "degree": 153,
+ "points": 4269,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7e483c97c8e64d53",
+ "stored": {
+  "res_bound": 1.8441796716878943e-13,
+  "res_ok": true,
+  "margin_exact": 0.0001036540042122,
+  "minw_exact": 1.3393881917775628e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.158426766958512e-16,
+  "kratio": 0.6674506398157835,
+  "mode": "sym8",
+  "equations": 1521,
+  "unknowns": 1636,
+  "dist": 5.023812936259223e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 17.87,
+ "ok_stored": true,
+ "ok_exist": true
+}
