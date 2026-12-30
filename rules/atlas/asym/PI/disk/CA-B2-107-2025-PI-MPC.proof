@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-107-2025-PI-MPC",
+ "file": "rules/atlas/asym/PI/disk/CA-B2-107-2025-PI-MPC.json",
+ "domain": "disk",
+ "degree": 107,
+ "points": 2025,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "89ef9b2579cc75a1",
+ "stored": {
+  "res_bound": 7.196599014202707e-12,
+  "res_ok": true,
+  "margin_exact": 0.0007121691987752587,
+  "minw_exact": 6.134852588349143e-09,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.945463522953413e-16,
+  "mode": "d2",
+  "equations": 1485,
+  "unknowns": 1535,
+  "dist": 1.8163663259960807e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 36.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
