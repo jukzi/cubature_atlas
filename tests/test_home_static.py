@@ -43,7 +43,7 @@ class HomeStaticTests(unittest.TestCase):
         self.assertEqual(table["triangle", 3]["deg"], 5)
         self.assertEqual(table["tetra", 12]["n"], 123)
         self.assertNotIn(("tetra", 13), table)
-        self.assertEqual(table["square", 4]["n"], 9)
+        self.assertNotIn(("square", 4), table)  # virtual Gauss product excluded
         self.assertEqual(table["interval", 2]["deg"], 3)
         self.assertEqual(table["interval", 2]["n"], 2)
 
