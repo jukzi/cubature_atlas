@@ -118,5 +118,6 @@
   [0.23586718616437233, 0.21277964797966845, 0.02773241865420971, 1.0011776083226267e-11, 0.00018710230301065628]
  ],
  "source": "Start rule: Frontin et al. (2021), arXiv:2012.08701, CA-T4-08-105-PI-FR; https://arxiv.org/abs/2012.08701. Newly refitted nodes, not original literature data.",
- "interpolation": {"degree": 4, "condition": 9.724769583534115}
+ "interpolation": {"degree": 4, "condition": 9.724769583534115},
+ "embedding": {"status":"no_reduction","degree":6,"points":103}
 }
