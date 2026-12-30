@@ -161,6 +161,71 @@ def prove(dom, n, Xq, Wq):
                 quality_proved=wp + "I", dx=dx, dw=dw)
 
 
+def _nullspace(rows, ncols=3):
+    """Basis (list of Fraction vectors) of the null space of an integer matrix, by exact Gauss-Jordan elimination."""
+    A = [[Fraction(int(v)) for v in r] for r in rows]
+    piv, r = [], 0
+    for c in range(ncols):
+        pr = next((i for i in range(r, len(A)) if A[i][c] != 0), None)
+        if pr is None:
+            continue
+        A[r], A[pr] = A[pr], A[r]
+        A[r] = [v / A[r][c] for v in A[r]]
+        for i in range(len(A)):
+            if i != r and A[i][c] != 0:
+                f = A[i][c]
+                A[i] = [a - f * b for a, b in zip(A[i], A[r])]
+        piv.append(c)
+        r += 1
+    out = []
+    for c in range(ncols):
+        if c in piv:
+            continue
+        v = [Fraction(0)] * ncols
+        v[c] = Fraction(1)
+        for i, pc in enumerate(piv):
+            v[pc] = -A[i][c]
+        out.append(v)
+    return out
+
+
+def _poly_mul(p, q):
+    out = {}
+    for a, x in p.items():
+        for b, y in q.items():
+            k = (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+            out[k] = out.get(k, 0) + x * y
+    return out
+
+
+def _transformed_monomial(g, e):
+    """The polynomial (g x)_0^e0 (g x)_1^e1 (g x)_2^e2 as a dict {exponents: Fraction}."""
+    res = {(0, 0, 0): Fraction(1)}
+    for i in range(3):
+        lin = {tuple(1 if j == k else 0 for j in range(3)): Fraction(int(g[i][k])) for k in range(3) if g[i][k]}
+        for _ in range(e[i]):
+            res = _poly_mul(res, lin)
+    return res
+
+
+def _independent_rows(vectors):
+    """Indices of a maximal linearly independent subset of the rows (exact)."""
+    basis, chosen = [], []
+    for idx, v in enumerate(vectors):
+        w = list(v)
+        for pc, b in basis:
+            if w[pc] != 0:
+                f = w[pc]
+                w = [a - f * c for a, c in zip(w, b)]
+        pc = next((i for i, a in enumerate(w) if a != 0), None)
+        if pc is None:
+            continue
+        w = [a / w[pc] for a in w]
+        basis.append((pc, w))
+        chosen.append(idx)
+    return chosen
+
+
 def _int_maps(dom, Xq, Wq):
     """Symmetry maps of the stored rule with all entries 0 or +-1 (None if some map is not of this kind)."""
     from atlas_symmetry import symmetry_maps
@@ -182,7 +247,6 @@ def prove_symmetric(dom, n, Xq, Wq):
     the equation of its G-average (the domain is invariant); the independent averages are the equations of the reduced system, whose
     unknowns are the parameters t and the weights of the orbits.  A solution of the reduced system is an exactly symmetric exact rule;
     its distance to the stored numbers is bounded by the box radius plus the deviation of the stored nodes from their orbit images."""
-    import sympy as sp
     from flint import arb, arb_mat, ctx
     from scipy.linalg import qr
     ctx.prec = 200
@@ -210,32 +274,25 @@ def prove_symmetric(dom, n, Xq, Wq):
                 mem.append(j)
                 seen[j] = len(orbits)
         orbits.append(dict(rep=i, members=mem))
-    xs = sp.symbols("x y z")
     exps = basis(n)
     # fixed space of the stabiliser of each representative
     for o in orbits:
         p = X0[o["rep"]]
         stab = [g for g in G if np.abs(g @ p - p).max() < 1e-8]
-        A = sp.Matrix(np.vstack([g - np.eye(3, dtype=int) for g in stab]).tolist())
-        ns = A.nullspace()
+        ns = _nullspace(np.vstack([g - np.eye(3, dtype=int) for g in stab]).tolist())
         o["B"] = np.array([[float(v) for v in vec] for vec in ns]).T if ns else np.zeros((3, 0))
-        o["Bs"] = sp.Matrix.hstack(*ns) if ns else sp.zeros(3, 0)
         o["t0"] = np.linalg.lstsq(o["B"], p, rcond=None)[0] if ns else np.zeros(0)
     # independent G-averages of the monomials
-    mons = [xs[0] ** a * xs[1] ** b * xs[2] ** c for a, b, c in exps]
     avg = []
-    for m in mons:
-        tot = 0
+    for e in exps:
+        tot = {}
         for g in G:
-            sub = dict(zip(xs, list(sp.Matrix(g.tolist()) * sp.Matrix(xs))))
-            tot += m.subs(sub, simultaneous=True)
-        avg.append(sp.Poly(sp.expand(tot / len(G)), *xs))
-    allm = sorted({mm for pl in avg for mm in pl.monoms()})
-    C = sp.Matrix([[pl.coeff_monomial(mm) for mm in allm] for pl in avg])
-    rref, piv = C.T.rref()
-    inv = []
-    for k in piv:
-        inv.append({mm: sp.Rational(C[k, c]) for c, mm in enumerate(allm) if C[k, c] != 0})
+            for k, v in _transformed_monomial(g, e).items():
+                tot[k] = tot.get(k, 0) + v / len(G)
+        avg.append({k: v for k, v in tot.items() if v != 0})
+    allm = sorted({mm for pl in avg for mm in pl})
+    vecs = [[pl.get(mm, Fraction(0)) for mm in allm] for pl in avg]
+    inv = [{mm: vecs[k][c] for c, mm in enumerate(allm) if vecs[k][c] != 0} for k in _independent_rows(vecs)]
     # targets: integral of each invariant
     target = []
     pi = arb.pi()
@@ -243,7 +300,7 @@ def prove_symmetric(dom, n, Xq, Wq):
         t = arb(0)
         for mm, cf in poly.items():
             q = moment_over_pi(dom, *mm)
-            t += arb(int(cf.p)) / int(cf.q) * arb(q.numerator) / q.denominator * pi
+            t += arb(cf.numerator) / cf.denominator * arb(q.numerator) / q.denominator * pi
         target.append(t)
     E = len(inv)
     dims = [o["B"].shape[1] for o in orbits]
@@ -275,7 +332,7 @@ def prove_symmetric(dom, n, Xq, Wq):
                 val = arb(0)
                 grad = [arb(0)] * 3
                 for mm, cf in poly.items():
-                    cc = arb(int(cf.p)) / int(cf.q)
+                    cc = arb(cf.numerator) / cf.denominator
                     val += cc * pw[0][mm[0]] * pw[1][mm[1]] * pw[2][mm[2]]
                     if want_jac:
                         for k in range(3):
