@@ -65,12 +65,12 @@ jobs:
         if: steps.pending.outputs.pending != 'true'
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-3.12-numpy-scipy${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}-${{ hashFiles('requirements-search.txt') }}
+          key: ${{ runner.os }}-pip-3.12-numpy-scipy-flint${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}-${{ hashFiles('requirements-search.txt') }}
           restore-keys: |
-            ${{ runner.os }}-pip-3.12-numpy-scipy${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}-
+            ${{ runner.os }}-pip-3.12-numpy-scipy-flint${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}-
             ${{ runner.os }}-pip-3.12-
       - if: steps.pending.outputs.pending != 'true'
-        run: pip install numpy scipy
+        run: pip install numpy scipy "python-flint>=0.9.0,<1"
       - name: Restore derived rule data and cached site files
         if: steps.pending.outputs.pending != 'true'
         uses: actions/cache/restore@v5
