@@ -9,7 +9,7 @@
  "symmetry": "c2",
  "origin": "found",
  "author": "Claude (Anthropic), AI-assisted",
- "status": "proposed",
+ "status": "proven",
  "method": "Damped minimum-norm Newton steps on the Zernike moments with weights proportional to the radius, nodes removed one at a time.",
  "reproduce": {"script": "run_t2.py", "seed": 0, "command": "python3 run_t2.py 120 41"},
  "nodes": [

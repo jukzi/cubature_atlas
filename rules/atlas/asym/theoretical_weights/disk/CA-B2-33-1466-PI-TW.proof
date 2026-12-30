@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-33-1466-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/disk/CA-B2-33-1466-PI-TW.json",
+ "domain": "disk",
+ "degree": 33,
+ "points": 1466,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "80faa737b5b90b2a",
+ "stored": {
+  "res_bound": 6.783369330490824e-16,
+  "res_ok": true,
+  "margin_exact": 0.00876508900954076,
+  "minw_exact": 0.0003750466078893395,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.804741542449403e-16,
+  "mode": "c2",
+  "equations": 289,
+  "unknowns": 2199,
+  "dist": 8.967984837335323e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 3.73,
+ "ok_stored": true,
+ "ok_exist": true
+}
