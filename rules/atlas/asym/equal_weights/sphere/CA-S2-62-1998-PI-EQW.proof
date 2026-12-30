@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-62-1998-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/sphere/CA-S2-62-1998-PI-EQW.json",
+ "domain": "sphere",
+ "degree": 62,
+ "points": 1998,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cf0d5732a8e561b0",
+ "stored": {
+  "res_bound": 1.037173108202622e-15,
+  "res_ok": true,
+  "margin_exact": -4.2368022840004417e-16,
+  "minw_exact": 0.006289474781961547,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.750216598168131e-15,
+  "mode": "full",
+  "equations": 3969,
+  "unknowns": 5994,
+  "dist": 4.313654517712808e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 148.83,
+ "ok_stored": true,
+ "ok_exist": true
+}

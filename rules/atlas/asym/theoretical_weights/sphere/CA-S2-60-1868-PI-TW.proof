@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-60-1868-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/sphere/CA-S2-60-1868-PI-TW.json",
+ "domain": "sphere",
+ "degree": 60,
+ "points": 1868,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5a911a1194df89a5",
+ "stored": {
+  "res_bound": 1.1015051577664537e-15,
+  "res_ok": true,
+  "margin_exact": -4.804579690009377e-16,
+  "minw_exact": 0.0067271791297425975,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.982828799699687e-15,
+  "mode": "full",
+  "equations": 3721,
+  "unknowns": 5604,
+  "dist": 4.102997841690707e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 127.23,
+ "ok_stored": true,
+ "ok_exist": true
+}
