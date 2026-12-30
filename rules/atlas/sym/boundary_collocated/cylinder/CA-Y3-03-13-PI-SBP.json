@@ -1,0 +1,31 @@
+{
+ "id": "CA-Y3-03-13-PI-SBP",
+ "family": "boundary_collocated",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 3,
+ "points": 13,
+ "quality": "PI",
+ "symmetry": "g8",
+ "origin": "found",
+ "status": "proven",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "Explicit D2h boundary orbit construction, positive independent exact end-disk and mantle quadrature masses; volume orbit masses solve all even moments and odd moments cancel by reflection.",
+ "reproduce": {"script": "code/cylinder_sbp_low.py", "seed": null, "command": "python code/cylinder_sbp_low.py --degree 3 --out results"},
+ "nodes": [
+  [-1.0, 0.0, -1.0, 0.1308996938995747],
+  [-1.0, 0.0, 1.0, 0.1308996938995747],
+  [1.0, 0.0, -1.0, 0.1308996938995747],
+  [1.0, 0.0, 1.0, 0.1308996938995747],
+  [0.0, -0.5773502691896258, -1.0, 0.39269908169872414],
+  [0.0, -0.5773502691896258, 1.0, 0.39269908169872414],
+  [0.0, 0.5773502691896258, -1.0, 0.39269908169872414],
+  [0.0, 0.5773502691896258, 1.0, 0.39269908169872414],
+  [-1.0, 0.0, 0.0, 0.5235987755982988],
+  [1.0, 0.0, 0.0, 0.5235987755982988],
+  [0.0, -1.0, 0.0, 0.5235987755982988],
+  [0.0, 1.0, 0.0, 0.5235987755982988],
+  [0.0, 0.0, 0.0, 2.0943951023931953]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.3587324409735146}
+}
