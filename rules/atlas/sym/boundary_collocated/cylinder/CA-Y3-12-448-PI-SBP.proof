@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-12-448-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/cylinder/CA-Y3-12-448-PI-SBP.json",
+ "domain": "cylinder",
+ "degree": 12,
+ "points": 448,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "fc6b749a72f06e89",
+ "stored": {
+  "res_bound": 2.6054678549247783e-16,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.0005008916858402097,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 4.453280373845164e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 455,
+  "unknowns": 1792,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 4.4532803693918827e-13,
+  "dw": 4.927188335360437e-16
+ },
+ "seconds": 3.32,
+ "ok_stored": true,
+ "ok_exist": true
+}
