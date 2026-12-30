@@ -1,0 +1,58 @@
+{
+ "id": "CA-Y3-03-6-PI-EQW",
+ "family": "equal_weights",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g16",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "nodes": [
+  [
+   0.6123724356957946,
+   0.6123724356957945,
+   0.0,
+   1.0471975511965976
+  ],
+  [
+   -0.6123724356957945,
+   0.6123724356957946,
+   0.0,
+   1.0471975511965976
+  ],
+  [
+   -0.6123724356957947,
+   -0.6123724356957945,
+   0.0,
+   1.0471975511965976
+  ],
+  [
+   0.6123724356957945,
+   -0.6123724356957947,
+   0.0,
+   1.0471975511965976
+  ],
+  [
+   0.0,
+   0.0,
+   -0.9999999999999956,
+   1.0471975511965976
+  ],
+  [
+   0.0,
+   0.0,
+   0.9999999999999956,
+   1.0471975511965976
+  ]
+ ],
+ "method": "Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/4, deterministic start.",
+ "reproduce": {
+  "script": "code/rotsolve.py",
+  "seed": null,
+  "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 3 --equal --out results"
+ },
+ "interpolation": {"degree": 1, "condition": 1.000000000000003}
+}

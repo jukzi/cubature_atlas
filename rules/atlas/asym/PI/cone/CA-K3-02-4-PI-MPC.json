@@ -1,0 +1,46 @@
+{
+ "id": "CA-K3-02-4-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g4",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "nodes": [
+  [
+   -0.032749021655802964,
+   0.587666681256951,
+   0.9715990899569373,
+   0.22671545349611366
+  ],
+  [
+   0.03274902165580315,
+   -0.587666681256951,
+   0.9715990899569373,
+   0.22671545349611366
+  ],
+  [
+   0.513545265477274,
+   0.02861844231900025,
+   0.580775478332121,
+   0.29688332210218527
+  ],
+  [
+   -0.513545265477274,
+   -0.02861844231900016,
+   0.580775478332121,
+   0.29688332210218527
+  ]
+ ],
+ "method": "Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
+ "reproduce": {
+  "script": "code/rotsolve.py",
+  "seed": null,
+  "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 2 --out results"
+ },
+ "interpolation": {"degree": 1, "condition": 1.1443327799172505}
+}

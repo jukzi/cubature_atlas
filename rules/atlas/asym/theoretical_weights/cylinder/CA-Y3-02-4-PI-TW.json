@@ -1,0 +1,46 @@
+{
+ "id": "CA-Y3-02-4-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g6",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "nodes": [
+  [
+   -0.5139193221471805,
+   0.6344711159623023,
+   -0.3333333333333373,
+   1.5707963267948966
+  ],
+  [
+   0.8064277654644065,
+   0.12783163049398572,
+   -0.3333333333333373,
+   1.5707963267948966
+  ],
+  [
+   -0.29250844331722614,
+   -0.762302746456288,
+   -0.33333333333333726,
+   1.5707963267948966
+  ],
+  [
+   0.0,
+   0.0,
+   0.9999999999999918,
+   1.5707963267948966
+  ]
+ ],
+ "method": "Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/1, deterministic start.",
+ "reproduce": {
+  "script": "code/rotsolve.py",
+  "seed": null,
+  "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 2 --equal --out results"
+ },
+ "interpolation": {"degree": 1, "condition": 1.000000000000003}
+}

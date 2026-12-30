@@ -1,0 +1,46 @@
+{
+ "id": "CA-K3-02-4-PI-EQW",
+ "family": "equal_weights",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g6",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "nodes": [
+  [
+   0.31622776601683766,
+   0.5477225575051655,
+   0.8618033988749892,
+   0.2617993877991494
+  ],
+  [
+   -0.6324555320336752,
+   0.0,
+   0.8618033988749892,
+   0.2617993877991494
+  ],
+  [
+   0.31622776601683716,
+   -0.5477225575051659,
+   0.8618033988749892,
+   0.2617993877991494
+  ],
+  [
+   0.0,
+   0.0,
+   0.41458980337503015,
+   0.2617993877991494
+  ]
+ ],
+ "method": "Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/3, vertical mirrors, deterministic start.",
+ "reproduce": {
+  "script": "code/rotsolve.py",
+  "seed": null,
+  "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 2 --equal --out results"
+ },
+ "interpolation": {"degree": 1, "condition": 1.0000000000000036}
+}

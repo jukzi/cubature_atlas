@@ -1,0 +1,46 @@
+{
+ "id": "CA-Y3-02-4-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g4",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "nodes": [
+  [
+   -0.031855475375074674,
+   0.6039649835691913,
+   0.39291809611182393,
+   2.14713754543321
+  ],
+  [
+   0.031855475375074736,
+   -0.6039649835691913,
+   0.39291809611182393,
+   2.14713754543321
+  ],
+  [
+   0.8874606420406279,
+   0.04680814517061241,
+   -0.8483532233100994,
+   0.9944551081565838
+  ],
+  [
+   -0.8874606420406279,
+   -0.04680814517061246,
+   -0.8483532233100994,
+   0.9944551081565838
+  ]
+ ],
+ "method": "Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
+ "reproduce": {
+  "script": "code/rotsolve.py",
+  "seed": null,
+  "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 2 --out results"
+ },
+ "interpolation": {"degree": 1, "condition": 1.469390885537918}
+}

@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-02-4-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/cone/CA-K3-02-4-PI-EQW.json",
+ "domain": "cone",
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": null,
+ "sha": "a04cdfbde128f43b",
+ "stored": {
+  "res_bound": 6.632724960761297e-16,
+  "res_ok": true,
+  "margin_exact": 0.13819660112501075,
+  "minw_exact": 0.2617993877991494,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 1.368452017034199e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 10,
+  "unknowns": 16,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.3684520156657466e-15,
+  "dw": 1.148364282799222e-16
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}
