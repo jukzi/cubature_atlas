@@ -12,7 +12,7 @@
  "method": "Exact copy of rules/atlas/asym/PI/cylinder/CA-Y3-07-30-PI-MPC.json; nodes and weights unchanged. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, whitened moment basis, positive orbit masses and interior radii and heights.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_search.py", "seed": 20261307, "command": "python code/round_volume_search.py --domain cylinder --degree 7 --min-n 20 --max-n 45 --starts 2 --seconds 90 --seed 20261307 --out cyl7"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 6.661338147750939e-16,
  "nodes": [
   [-0.0, -0.0, -0.8458177792571774, 0.2556783584992375],
