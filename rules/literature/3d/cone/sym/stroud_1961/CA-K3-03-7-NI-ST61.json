@@ -21,5 +21,6 @@
   [0.0, 0.0, 0.8333333333333334, -0.9047786842338604]
  ],
  "status": "proven",
- "interpolation": {"degree": 1, "condition": 1.51899359081557}
+ "interpolation": {"degree": 1, "condition": 1.51899359081557},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[4,0.31662818672754706],[5,0.7305693644690505]]}
 }

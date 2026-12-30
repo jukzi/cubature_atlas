@@ -33,5 +33,6 @@
  ],
  "_symkey": "g8",
  "_symorder": 8,
- "interpolation": {"degree": 2, "condition": 1.8785406274546184}
+ "interpolation": {"degree": 2, "condition": 1.8785406274546184},
+ "embedding": {"status":"no_reduction","degree":3,"points":15}
 }
