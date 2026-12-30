@@ -17,3 +17,8 @@ The square of a reproducing kernel polynomial has degree 50. Evaluating it in th
 
 For theoretical disk weights, p_i=r_i/S with S=sum r_i. The outermost node gives S >= sqrt(t0) K_25(t0). Also N/S=sum p_i/r_i. The first 26 terms of the binomial series for t^(-1/2), namely sum j=0..25 of binom(2j,j)(1−t)^j/4^j, are a lower bound for t>0. The polynomial integrates exactly by the t-marginal rule, so N/S >= sum j=0..25 of binom(2j,j)/(4^j(j+1)). Multiplying the bounds gives N > 4031, verified using exact rational squaring. Thus N >= 4032.
 - Unrestricted Zernike warm deletion (`code/disk_pi_warm_reduce.py`): proven q19/68 → q18/65; all 65 next q18/64 trials failed, best orthogonal norm 0.00625. Proven q21/84 → q20/79; all 79 next q20/78 trials failed, best 0.03904. Compared with imported applicable PI literature Takaki q21/85 (no same-degree point tables), both are genuine reductions of the previous Atlas upper bounds; numerical checks passed, no minimality claim.
+
+## Prescribed weights and boundary collocation
+
+- `code/fixed_weight_design_search.py` (damped Newton, hemisphere parametrisation, node removal) reaches far fewer nodes than the ring constructions, e.g. degree 51 equal weights 2576. TW collapses nodes near the centre without a uniform-in-radius start and the separation step.
+- `code/disk_boundary_collocated_search.py`: D2 orbits plus boundary ring, odd degrees up to 31 found (degree 31: 218 nodes, about 600 s).
