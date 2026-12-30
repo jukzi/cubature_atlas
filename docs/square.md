@@ -1,6 +1,6 @@
 # Search notes: square
 
-Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md); solver lessons are in [solver.md](solver.md). deg/N means degree/nodes. Counts called "stored" are those of the time of the entry. Rule files: `CA-C2-<degree>-<nodes>-...`.
+Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md); solver lessons are in [solver.md](solver.md). deg/N means degree/nodes. Counts called "stored" are those of the time of the entry. Rule files: `CA-C2-<degree>-<nodes>-...`.
 
 ## Structure of good rules
 

@@ -35,7 +35,7 @@ import sys
 import time
 from pathlib import Path
 
-# Keep BLAS/OpenMP single-threaded before importing NumPy (see DEVELOPMENT.md).
+# Keep BLAS/OpenMP single-threaded before importing NumPy (see docs/DEVELOPMENT.md).
 for _blas_var in (
     "OPENBLAS_NUM_THREADS",
     "OMP_NUM_THREADS",

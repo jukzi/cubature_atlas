@@ -1,0 +1,122 @@
+# Development
+
+Technical reference for adding rules and families, running verification and interval proofs, building the website, and operating searches. See [README.md](../README.md) for the project overview, [CONTRIBUTING.md](../CONTRIBUTING.md) for pull-request rules, [AGENTS.md](../AGENTS.md) for AI agent rules, and [code/README.md](../code/README.md) for search programs.
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `rules/atlas/{sym,asym}/<family>/` | Atlas-generated rule families (`family.json`, `README.md`, `check.py`, optional `search.py`, `<domain>/<id>.json` + `.proof`) |
+| `rules/literature/<dim>/<domain>/<sym\|asym\|interpolation>/<source_year>/` | Published literature rules (read-only copies with original attribution) |
+| `tools/rule_paths.py` | Canonical family and domain directory resolution (`domain_directories`, `rule_destination`) |
+| `tools/build_atlas.py` | Rule verifier and static website generator |
+| `tools/verify_rigorous.py` | Rigorous interval-arithmetic verifier (Krawczyk existence proof) |
+| `tools/prepare_pr_rules.py` | PR rule pipeline: numerical check, L2 weight minimisation (`tools/minimize_l2.py`), strict proof, metadata finalisation |
+| `tools/check_families.py` | Runs per-family `check.py` membership checks |
+| `tools/state_table.py` | Current domain/degree inventory with counting value `Z`, stored counts, and gaps `N - Z` |
+| `tools/sort_references.py` | Sorts `content/references.json` by year and assigns new entries the next free number (`--renumber` renumbers all uses) |
+| `tools/assemble_pages.py`, `tools/render_pr_rules.py` | Assembles GitHub Pages deployment with PR previews and rule plots (`.github/workflows/publish-pages.yml`) |
+| `tools/submit_found_rules.py` | Snapshots newly found local rule JSONs into domain-grouped rules-only PRs |
+| `tools/auto_merge_rules.py` | Rebase auto-merger for verified rules-only PRs (`.github/workflows/auto-merge-rules.yml`) |
+| `site_template/index.html`, `tools/home_static.py` | Interactive website template and static homepage matrix renderer |
+| `i18n/*.json`, `content/*/` | Translations (`en` source, `de`, `ru`, `zh`) and bibliography (`content/references.json`) |
+| `reference_data/` | Literature node counts without stored nodes and efficiency calibration factors |
+| `code/` | Search solvers, orbit eliminators, and literature importers |
+| `docs/` | This guide, [SEARCH_PROMPT.md](SEARCH_PROMPT.md), solver/domain search notes, and [efficiency_reference.md](efficiency_reference.md) |
+| `literature.md` | Annotated bibliography of publications used, tried without gain, or not yet used |
+
+## Rule families and quality filters
+
+Each family has a `family.json`, a `README.md`, and a runnable `check.py`. Always resolve physical paths via `tools/rule_paths.py` (a logical literature family can span multiple directories).
+
+- **Roles:** `pi` (`minimal_pointcount_for_degree_n_PI`), `po` (`minimal_pointcount_for_degree_n_PO`), `own` (atlas families such as `minimal_fully_symmetric`, `boundary_collocated`, `boundary_collocated_recursive`, `equal_weights`, `theoretical_weights`, `minimal_pointcount_for_degree_n_NI`, `minimal_pointcount_for_degree_n_NO`, `newton_cotes`), `gauss` (classical interval formula families; multidimensional Gauss products are constructed on demand), and `literature` (published rules for comparison; never modified).
+- **Quality codes:** `PI` (positive weights, nodes in closed domain within `INSIDE_TOL = 1e-12`), `PO` (positive weights, at least one node outside), `NI` / `NO` (at least one negative weight, nodes inside / outside). The build recomputes quality from the stored numbers and rejects mismatches.
+- **UI filter metadata (`family.json` `filter`):** `geometry` ranks `0` (outside), `1` (inside), `2` (full symmetry; D2 convention on disk), `3` (interpolation), `4` (boundary collocated); `weights` lists guaranteed predicates (`positive`, `equal`, `theoretical`). `tableOrder` controls Table 1 column order for `own` families.
+- **Special family rules:**
+  - `boundary_collocated` / `boundary_collocated_recursive`, `equal_weights`, and `theoretical_weights` skip unconstrained L2 weight minimisation in `tools/prepare_pr_rules.py` so prescribed boundary nodes or fixed weights are preserved.
+  - `polyhedra_symmetric` / `polyhedra_nonsymmetric` sphere literature families require an integer `reference` per rule JSON and check orientation-reversing isometries via `tools/sphere_polyhedra.py` while keeping the standard Atlas `symmetry` key.
+
+### Adding a family
+
+1. Create `family.json` (`id`, `tag`, `role`, optional `quality`/`filter`, `name`/`short`/`description` in at least `en` and `de`, `references`) and `README.md` documenting constraints, provenance, and reproduction/import steps.
+2. Add a `check.py` defining `check(rule)` using `checks.require(...)` and `checks.main(__file__, check)` (shared helpers belong in `tools/family_checks.py`).
+3. Place rule files in the canonical domain directory returned by `tools/rule_paths.py` and verify with `python tools/check_families.py` and `python tools/build_atlas.py --check`.
+
+## Rule files and metadata
+
+Filename = `<id>.json` with `<id>` matching:
+
+```text
+CA-<domain>-<degree (2+ digits)>-<points>-<quality>-<family tag>[-a]
+```
+
+Canonical domain codes (`SYM`), dimensions, volumes, and boundary checks are defined in `tools/build_atlas.py`. Published IDs are never reused or renamed.
+
+```json
+{
+  "id": "CA-T2-03-4-PI-MPC",
+  "family": "minimal_pointcount_for_degree_n_PI",
+  "domain": "triangle",
+  "dimension": 2,
+  "degree": 3,
+  "points": 4,
+  "quality": "PI",
+  "symmetry": "full",
+  "origin": "found",
+  "method": "...",
+  "author": "...",
+  "reproduce": {"script": "code/<program>.py", "seed": 12345, "command": "python code/<program>.py ..."},
+  "status": "proven",
+  "nodes": [[x, y, w], "..."]
+}
+```
+
+- **`symmetry`:** Computed from the weighted nodes (`SYMMETRY_KEYS` in `tools/atlas_symmetry.py`). Set automatically by `tools/rule_io.dumps_rule` and `tools/set_symmetry.py`; verified by the build.
+- **`reproduce`:** Optional for the build, expected on new `origin: "found"` rules as a reproducibility hint (not required to be bit-identical).
+- **`numerical_check`:** Optional floating-point diagnostic (never named `"certificate"` and never a substitute for an interval proof).
+- **`interpolation`:** Optional `{"degree": int, "condition": float}` computed in an L2-orthonormal basis (`tools/add_interpolation.py`, backfilled by `.github/workflows/interpolation.yml`). Does not alter cubature exactness verification.
+- **"Best known" is never stored:** The build and website compute the smallest rule per domain, degree, and filter.
+
+## Verification, interval proofs, and site build
+
+```bash
+python tools/build_atlas.py --base origin/main --changed --numerical-only  # fast local check
+python tools/check_families.py --base origin/main                          # family membership checks
+python tools/verify_rigorous.py --strict --save rules/.../<id>.json        # generate <id>.proof
+python tools/build_atlas.py --check                                        # verify all rules & proofs
+python tools/build_atlas.py --site-only                                    # build site/ from stored proofs
+```
+
+### Family checks
+
+Every family directory has a runnable `check.py`; `tools/check_families.py` dispatches them (used by `.github/workflows/verify-atlas.yml`). They check schema, finite numbers, duplicate nodes, moment residuals (`<= 1e-11` per volume), numerical quality, symmetry, facet/boundary rules, fixed-weight constraints, and literature provenance.
+
+### Rigorous interval proofs
+
+Every stored rule must have a matching `<id>.proof` next to it (hash-bound to domain, degree, quality, and exact decimal coordinates/weights; delete `.proof` together with `.json`). `tools/verify_rigorous.py` performs two checks in interval arithmetic:
+
+1. **Stored numbers:** Exact rational check of node positions and weight signs plus rigorous enclosure of all basis-polynomial moment residuals (`<= 1e-11` per volume).
+2. **Existence (Krawczyk test):** Proves an exact rule with the stored weight signs exists in a rigorous neighbourhood of the stored numbers, using symmetry-reduced systems where applicable, exact integer residual summation for moderate sizes, and double-word centre refinement (`+dw-centre`) on high-degree simplices. Classical Gauss–Legendre interval rules and validated exact copies use `tools/verify_gauss_rules.py`.
+
+Useful environment variables for large proofs: `VR_EXACT_PAIRS` (exact-summation threshold, default `4e6`), `VR_SIMPLEX_DW_PAIRS` (double-word simplex budget, default `150e6`), `VR_TETRA_CACHE_MIB` (optional shared Jacobi cache in MiB for large symmetric tetrahedra, default `0`), `VR_MAX_SYSTEM` (system size cap, default `3e8`), and `OPENBLAS_NUM_THREADS=1`.
+
+On same-repo PRs, `.github/workflows/rigorous.yml` runs `tools/prepare_pr_rules.py`: fast numerical check → L2 weight minimisation (`tools/minimize_l2.py --write`, where eligible) → strict interval proof → commits updated JSON and `.proof` back to the PR branch. Fork PRs receive the updates as a workflow artifact.
+
+### Static website build
+
+`tools/build_atlas.py` generates `site/`: per-language single-page apps (`index.html`, `{de,ru,zh}/index.html` with only the active language embedded), shared versioned metadata (`data/atlas-meta.json.gz?v=<hash>`), chunked node payloads (`data/pts-<domain>-*.json.gz`), static per-rule pages, downloadable archives under `downloads/`, and `sitemap.xml`. `.github/workflows/atlas.yml` builds main and PR preview artifacts; `.github/workflows/publish-pages.yml` publishes them to GitHub Pages.
+
+## Searching and submitting rules
+
+Install search dependencies with `python -m pip install -r requirements-search.txt`. Always set `OPENBLAS_NUM_THREADS=1` and `OMP_NUM_THREADS=1` before importing NumPy in solver scripts (and run long searches at low priority).
+
+- **Numba acceleration:** Solvers and shared kernels (`code/atlas_kernels.py`) use Numba JIT; set `CUBATURE_NO_NUMBA=1` to run reference Python paths. CI verifies compiled `nopython` signatures and reference paths via `tests/test_*numba*.py`.
+- **Family search drivers:** `rules/atlas/search.py` (or `<family>/search.py`) schedules missing degrees across supported domains (interval and literature families are excluded) and validates proposals with `check.py` before writing `<id>.json`. Key flags: `--dry-run`, `--domain`, `--degree`, `--max-degree`, `--tries`, `--seed`, `--timeout`, `--author`.
+- **Long solves:** Set `CUBATURE_CHECKPOINT=<file.npz>` for `code/cubature_generic.py` to checkpoint and resume stages cleanly.
+- **Submitting while searches run:** Run `python tools/submit_found_rules.py --dry-run` (then without `--dry-run`) from a searching checkout. It snapshots newly found canonical rule JSONs without disturbing the working tree, groups them by domain (up to 10 rules per PR), skips rules already on `origin/main` or in open PRs, and tracks receipts under Git's common directory (`--remember-pr <N>` records manual PRs; `--include-modified` includes intentional replacements).
+- **Scheduled / manual search workflows:** `.github/workflows/auto_search.yml` (daily cube search) and `.github/workflows/auto_cannonball.yml` (manual tetrahedron search) open verified PRs automatically when `AUTO_SEARCH_TOKEN` is configured and Actions PR creation is enabled.
+
+## Translations and reference integrals
+
+- **Translations:** English (`i18n/en.json`, `content/en/`) is the source of truth. Non-English files store source hashes (`_source` / header comment). After updating German texts, run `python tools/build_atlas.py --sync-hashes` (or `--sync-hashes ru` / `zh` for optional languages).
+- **Example reference integrals:** Precomputed in `site_template/index.html` (`REFERENCE_INTEGRALS`). Only regenerate if example functions or domains change: `python tools/precompute_reference_integrals.py --out reference-table.js --update-template site_template/index.html` (requires `mpmath` and extended-precision `longdouble`).

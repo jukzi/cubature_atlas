@@ -1,6 +1,6 @@
 # Search notes: triangle
 
-Start with [SEARCH_PROMPT.md](../SEARCH_PROMPT.md); solver lessons, the comparison of weight and node maps and the moment ladder are in [solver.md](solver.md). deg/N means degree/nodes. Counts called "stored" are those of the time of the entry. Rule files: `CA-T2-<degree>-<nodes>-...`.
+Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md); solver lessons, the comparison of weight and node maps and the moment ladder are in [solver.md](solver.md). deg/N means degree/nodes. Counts called "stored" are those of the time of the entry. Rule files: `CA-T2-<degree>-<nodes>-...`.
 
 ## Basics
 
