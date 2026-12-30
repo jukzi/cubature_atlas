@@ -29409,7 +29409,7 @@
    0.0013248671746960816
   ]
  ],
- "status": "numerical",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "D4 orbit angles and free weights on a tensor angle lattice, Levenberg-Marquardt in dual form (code/square_d4_freeweights.py).",
