@@ -1,0 +1,33 @@
+{
+ "id": "CA-S3-47-11760-PI-MPC",
+ "file": "rules/atlas/asym/PI/hypersphere/CA-S3-47-11760-PI-MPC.json",
+ "domain": "sphere3",
+ "degree": 47,
+ "points": 11760,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5d5c276bc1b04868",
+ "stored": {
+  "res_bound": 1.2172728103276919e-13,
+  "res_ok": true,
+  "margin_exact": -2.462507886357065e-16,
+  "minw_exact": 0.0016785041498451289,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ico-cyclic-sphere3-krawczyk",
+  "dist": 2.580045113376873e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 56,
+  "unknowns": 70,
+  "orbits": 14,
+  "cyclic": 7,
+  "box": 1e-30,
+  "quality_proved": "PI"
+ },
+ "seconds": 54.63,
+ "ok_stored": true,
+ "ok_exist": true
+}

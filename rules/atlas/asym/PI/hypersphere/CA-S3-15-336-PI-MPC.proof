@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-15-336-PI-MPC",
+ "file": "rules/atlas/asym/PI/hypersphere/CA-S3-15-336-PI-MPC.json",
+ "domain": "sphere3",
+ "degree": 15,
+ "points": 336,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ffb4daeca9e8cf4d",
+ "stored": {
+  "res_bound": 3.7130021279807686e-14,
+  "res_ok": true,
+  "margin_exact": -1.710681680275751e-16,
+  "minw_exact": 0.05874764524457951,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-sphere3-octahedral-cyclic",
+  "dist": 7.173048537065331e-11,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.76,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-05-22-PI-MPC",
+ "file": "rules/atlas/asym/PI/hypersphere/CA-S3-05-22-PI-MPC.json",
+ "domain": "sphere3",
+ "degree": 5,
+ "points": 22,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "14758f3123f44fbe",
+ "stored": {
+  "res_bound": 1.000072387237888e-12,
+  "res_ok": true,
+  "margin_exact": -1.1394928756789986e-16,
+  "minw_exact": 0.8224670334208233,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "antipodal-sphere3-krawczyk",
+  "dist": 1.7648776899657157e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 46,
+  "unknowns": 55,
+  "box": 8.940974826564056e-12,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.32,
+ "ok_stored": true,
+ "ok_exist": true
+}
