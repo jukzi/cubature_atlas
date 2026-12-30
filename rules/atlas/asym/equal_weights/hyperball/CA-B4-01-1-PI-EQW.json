@@ -14,5 +14,6 @@
  ],
  "method": "Fit invariant moments on signed permutation shells of B4.",
  "reproduce": {"script": "code/hyperball_shells.py", "seed": 128, "command": "python code/hyperball_shells.py 1 0 --equal --out results"},
- "interpolation": {"degree": 0, "condition": 1.0}
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status":"not_applicable"}
 }

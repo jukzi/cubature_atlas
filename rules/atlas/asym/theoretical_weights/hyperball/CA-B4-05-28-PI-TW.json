@@ -42,5 +42,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
  "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 462582637, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain hyperball --degree 5 --seed 462582637 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 2, "condition": 1.9205666566539263}
+ "interpolation": {"degree": 2, "condition": 1.9205666566539263},
+ "embedding": {"status":"found","degree":3,"points":22,"quality":"PI","weights":[[1,0.5309519490040169],[2,0.2363894968052715],[4,0.09109454233058821],[5,0.23638949680527147],[6,0.23791840014587115],[7,0.34577486863548335],[8,0.09109454233058817],[9,0.08002680404039476],[10,0.07123541466755126],[11,0.5309519490040168],[14,0.2013569556223457],[15,0.33668310364063214],[16,0.34577486863548335],[17,0.16952470759489283],[18,0.20135695562234585],[19,0.16644485778529164],[20,0.16644485778529167],[21,0.0712354146675512],[22,0.16952470759489285],[24,0.3366831036406323],[25,0.23791840014587073],[27,0.08002680404039478]],"certificate":{"status":"proven","proved":true,"sha":"2d217289c183ef15aa0049c426d206b21ecd778ef40c984464c8b9fe7cb86e95","stored_res_bound":1.4173156634783456e-16,"mode":"joint-central-krawczyk","dist":2.3141732443831513e-14,"equations":57}}
 }

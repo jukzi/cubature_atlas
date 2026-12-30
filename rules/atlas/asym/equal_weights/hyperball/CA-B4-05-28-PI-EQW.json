@@ -41,5 +41,6 @@
  ],
  "method": "Whitened B4 moments with radial projection and equal weights.",
  "reproduce": {"script": "code/hyperball_equal_search.py", "command": "python code/hyperball_equal_search.py 5 28 --seed 615 --trials 3 --out results --paired", "seed": 615},
- "interpolation": {"degree": 2, "condition": 1.0000000000000007}
+ "interpolation": {"degree": 2, "condition": 1.0000000000000007},
+ "embedding": {"status":"found","degree":3,"points":22,"quality":"PI","weights":[[0,0.2725909440753156],[1,0.19022462907344534],[3,0.21234259765120186],[5,0.06027225500550507],[6,0.2074946606307387],[7,0.3477108872804965],[9,0.3552801117825],[10,0.03999192944343883],[11,0.15747866694143284],[12,0.31711451748156655],[13,0.3068999009066979],[14,0.27259094407531576],[15,0.19022462907344542],[17,0.2123425976512019],[19,0.060272255005504996],[20,0.2074946606307387],[21,0.3477108872804965],[23,0.35528011178249996],[24,0.039991929443438996],[25,0.15747866694143295],[26,0.3171145174815668],[27,0.30689990090669816]],"certificate":{"status":"proven","proved":true,"sha":"696cb3f352e62247c623f0832060b04be83318123cc63ad8d6622e15607f4a66","stored_res_bound":7.366356106250291e-17,"mode":"joint-central-krawczyk","dist":6.793326342072792e-15,"equations":57}}
 }

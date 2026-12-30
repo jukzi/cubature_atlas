@@ -416,5 +416,6 @@
   "command": "python code/hyperball_equal_search.py 6 57 --seed 876 --trials 1 --out results",
   "seed": 876
  },
- "interpolation": {"degree": 3, "condition": 1.0000000000000013}
+ "interpolation": {"degree": 3, "condition": 1.0000000000000013},
+ "embedding": {"status":"no_reduction","degree":4,"points":57}
 }

@@ -162,5 +162,6 @@
   [-0.7256821681009438784150443583230, -1.8846446606965038091065912655156, -0.4515217208742914499949132469099, 1.7750015653307349871429589745757, 0.0000010625544011379217080664677709913]
  ],
  "copied_from": "rules/literature/4d/hyperball/asym/vanzandt_2019/CA-B4-09-147-NO-VZ.json",
- "interpolation": {"degree": 5, "condition": 19240.95322510388}
+ "interpolation": {"degree": 5, "condition": 19240.95322510388},
+ "embedding": {"status":"no_reduction","degree":7,"points":147}
 }
