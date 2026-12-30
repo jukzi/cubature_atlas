@@ -513,20 +513,30 @@ def prove_shell(n, X, W, group, equal):
     if why:
         return None, why
     dx, dw = 0.0, 0.0
+    inside, outside, positive, negative = True, False, True, False
     delta = {slots[c]: bound[k] for k, c in enumerate(free)}
     for o, (coef, basis, w, images, used) in enumerate(orbits):
         x = basis @ coef
         move = sum(np.linalg.norm(basis[:, i]) * delta.get((o, i), 0.0) for i in range(len(coef)))
         for g, j in zip(images, used):
             dx = max(dx, float(np.linalg.norm(g @ x - X[j])) * (1 + 1e-12) + move + 1e-16)
-        dwo = delta.get((o, -1), 0.0) + (abs(float(w) - VOLUME["shell"] / N) if equal else 0.0)
-        dw = max(dw, dwo)
+        centre_weight = VOLUME["shell"] / N if equal else float(w)
+        weight_move = delta.get((o, -1), 0.0)
+        if equal:
+            weight_move += 4 * np.spacing(centre_weight)
+        dw = max(dw, max(abs(float(W[j]) - centre_weight) for j in used) + weight_move)
         r = np.linalg.norm(x)
-        if not (r - move >= SHELL_R - 1e-12 and r + move <= 1 + 1e-12):
-            return None, "a node is outside the shell"
-        if not (equal or w - dwo > 0):
-            return None, "a weight is not positive"
-    return dict(dist=float(np.nextafter(max(dx, dw) * (1 + 1e-9), INF)), equations=len(eqs), unknowns=len(free), group=len(group)), None
+        inside &= bool(r - move >= SHELL_R - 1e-12 and r + move <= 1 + 1e-12)
+        outside |= bool(r + move < SHELL_R - 1e-12 or r - move > 1 + 1e-12)
+        positive &= bool(centre_weight - weight_move > 0)
+        negative |= bool(centre_weight + weight_move < 0)
+    wp = "P" if positive else "N" if negative else "?"
+    qp = "I" if inside else "O" if outside else "?"
+    if "?" in wp + qp:
+        return None, "the stored rule's location or weight sign is not certified"
+    return dict(dist=float(np.nextafter(max(dx, dw) * (1 + 1e-9), INF)), equations=len(eqs), unknowns=len(free),
+                group=len(group), pos=positive, neg=negative, inside=inside, outside=outside,
+                weights_proved=wp, quality_proved=wp + qp), None
 
 
 def prove_torus(n, X, W, m, group, equal):
@@ -622,22 +632,27 @@ def prove_torus(n, X, W, m, group, equal):
 
 
 def stored_residual(dom, n, X, W):
-    """Bound of max |sum w f - integral f| / (max |f| volume) over the monomials f, in ball arithmetic for the stored doubles."""
+    """Bound of max |sum w f - integral f| / (max |f| volume) over the monomials f, in ball arithmetic for the stored numbers."""
     from flint import arb, ctx
     ctx.prec = 200
     if dom == "torus":
         import torus_proof
         return torus_proof.stored_residual(n, X, W)
+    def exact(v):
+        q = Fraction(v)
+        return arb(q.numerator) / q.denominator
+
     pw = []
     for p in X:
         row = []
         for c in p:
             v = [arb(1)]
+            c = exact(c)
             for _ in range(n):
-                v.append(v[-1] * arb(float(c)))
+                v.append(v[-1] * c)
             row.append(v)
         pw.append(row)
-    ws = [arb(float(w)) for w in W]
+    ws = [exact(w) for w in W]
     pi = arb.pi()
     worst = 0.0
     for a in range(n + 1):
@@ -647,7 +662,7 @@ def stored_residual(dom, n, X, W):
                 for i in range(len(ws)):
                     tot += ws[i] * pw[i][0][a] * pw[i][1][b] * pw[i][2][c]
                 q = shell_moment((a, b, c))
-                worst = max(worst, float((tot - arb(q.numerator) / q.denominator * pi).abs_upper()) / VOLUME["shell"])
+                worst = max(worst, float(((tot - arb(q.numerator) / q.denominator * pi) / (arb(7) / 6 * pi)).abs_upper()))
     return float(np.nextafter(worst * (1 + 1e-9) + 1e-300, INF))
 
 
@@ -670,7 +685,7 @@ def check(dom, n, Xq, Wq):
     base = dict(margin_exact=marg, minw_exact=minw, quality_exact=quality)
     mode = dom + "-orbit-group"
     bad = lambda why: (dict(res_bound=INF, res_ok=False, **base), dict(proved=False, mode=mode, reason=why))
-    res = stored_residual(dom, n, X, W)
+    res = stored_residual(dom, n, Xq, Wq) if dom == "shell" else stored_residual(dom, n, X, W)
     if not res <= RES_TOL:
         return dict(res_bound=res, res_ok=False, **base), dict(proved=False, mode=mode, reason="the stored numbers fail")
     reason = "no symmetry group fits"
@@ -680,9 +695,16 @@ def check(dom, n, Xq, Wq):
         else:
             proof, why = prove_torus(n, X, W, m, group, equal)
         if proof:
-            exist = dict(proved=True, mode=mode, pos=minw > 0, neg=minw < 0, inside=True, outside=False,
-                         weights_proved="P", quality_proved="PI", **proof)
+            if dom == "shell":
+                if proof["quality_proved"] != quality:
+                    reason = "certified quality differs from stored quality"
+                    continue
+                exist = dict(proved=True, mode=mode, **proof)
+            else:
+                exist = dict(proved=True, mode=mode, pos=minw > 0, neg=minw < 0, inside=True, outside=False,
+                             weights_proved="P", quality_proved="PI", **proof)
             return dict(res_bound=res, res_ok=True, **base), exist
         if why != "not invariant":
             reason = why
     return bad(reason)
+
