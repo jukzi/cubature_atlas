@@ -707,7 +707,15 @@ def main():
             print(f"  loaded residual {r:.2e} nodes {nodes_of(orbits)}", flush=True)
             if r < 1e-10:
                 current = reduce(prob, orbits, x, rng, deadline)
-                pool.append((nodes_of(current[0]), 0, *current))
+                # Initial reduction can consume the entire budget. Save it before
+                # a randomized restart replaces the support or the deadline exits.
+                lowest = nodes_of(current[0])
+                pool.append((lowest, 0, *current))
+                if lowest < min(best, nodes_of(orbits)):
+                    ident = write(prob, *current, args.out, args.seed, command)
+                    if ident:
+                        best = lowest
+                        print(f"  {ident} after initial reduction", flush=True)
         explore = time.time() + args.seconds * (0.0 if current else args.explore)
         while time.time() < deadline:
             if args.init and args.init[di] == "nnls":
