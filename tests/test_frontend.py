@@ -241,14 +241,20 @@ assert.ok(headings()[4].includes('N<sub>PI</sub> − Z<sub>F</sub>'));
 assert.ok(cells(0)[4].includes('+1'));
 // The first selected family may be an ordinary Atlas family.
 showPI=false;available=new Set(['f:eq','f:tw']);showGauss=false;table();
-assert.deepStrictEqual(names(),[null,null,null,'f:eq',null,'f:tw','lit',null]);
+assert.deepStrictEqual(names(),[null,null,null,'f:eq',null,'f:tw','lit']);
 assert.ok(headings()[4].includes('N<sub>EQW</sub> − Z<sub>F</sub>'));
 assert.ok(cells(0)[4].includes('+3'));
-assert.ok(headings().at(-1).includes('N<sub>G</sub>'));
-assert.ok(cells(0).at(-1).includes('–'),'filtered Gauss remains a blank, nonselectable comparison column');
+assert.ok(!headings().some(h=>h.includes('N<sub>G</sub>')));
+assert.equal(cells(0).length,headings().length,'hidden Gauss must remove its body cells');
 available.clear();table();
-assert.deepStrictEqual(names(),[null,null,null,'lit',null]);
+assert.deepStrictEqual(names(),[null,null,null,'lit']);
 assert.ok(!headings().some(h=>h.includes(' − Z<sub>F</sub>')));
+// An available formula with no usable counts is also hidden.
+showGauss=true;DOM.triangle.gauss=[null,null];table();
+assert.deepStrictEqual(names(),[null,null,null,'lit']);
+DOM.triangle.gauss=[16,25];table();
+assert.deepStrictEqual(names(),[null,null,null,'lit','gauss']);
+assert.equal(cells(0).length,headings().length);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 

@@ -2036,10 +2036,12 @@ function table(){hpopClose();
       heads.push([k,k]);
       if(i===0)heads.push(['Δ','delta',k]);
     });
-    // Both reference columns have fixed positions, even if the current
-    // filter provides no eligible literature or Gauss-product rule.
-    gaussAvailable=Array.isArray(d.gauss)&&hasStored('gauss',st.dom);
-    heads.push(['colLit','lit'],['colGauss','gauss']);
+    // Literature remains available; Gauss products are a comparison only
+    // when the active filter admits at least one stored product degree.
+    gaussAvailable=Array.isArray(d.gauss)&&hasStored('gauss',st.dom)&&
+      d.gauss.some((v,i)=>v!=null&&inRepo('gauss',st.dom,i+1));
+    heads.push(['colLit','lit']);
+    if(gaussAvailable)heads.push(['colGauss','gauss']);
   }
   var A={found:'e-found',abz:'e-abz',low:'e-low',gauss:'e-gauss',lit:'e-lit',out:'e-out',delta:'e-delta'};
   $('#tbl thead').innerHTML='<tr>'+heads.map(function(h){
@@ -2094,7 +2096,7 @@ function table(){hpopClose();
       });
       var lo=lit?litOwn(lit,i):{show:false};
       cells+='<td class="dim litn">'+(!lit||lit.arr[i]==null?'–':!lo.show?'':TR('lit')+rlink(lit.arr[i],lo.url)+litSymSup(lit,i)+'<span class="mk">'+optStar(lit.arr[i],low,n)+'<span class="ml">'+cite.apply(null,lit.src[i])+'</span></span>')+'</td>';
-      cells+='<td class="dim">'+(gaussAvailable&&d.gauss[i]!=null&&inRepo('gauss',st.dom,n)?fmt(d.gauss[i])+starCell(d.gauss[i],low,n):'–')+'</td>';
+      if(gaussAvailable)cells+='<td class="dim">'+(d.gauss[i]!=null&&inRepo('gauss',st.dom,n)?fmt(d.gauss[i])+starCell(d.gauss[i],low,n):'–')+'</td>';
       hasRule=hasRule||!!(lit&&lit.arr[i]!=null&&lo.show);
     }
     /* Interval rows were selected from actual stored degrees above.
