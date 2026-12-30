@@ -1,4 +1,4 @@
-"""Exact rational lower bounds for prescribed-weight degree-51 disk rules."""
+"""Exact rational lower bounds for equal-weight degree-51 disk rules."""
 from fractions import Fraction
 from math import comb,factorial
 
@@ -23,13 +23,4 @@ def bounds():
             value=sum(q[i]*t0**i for i in range(p+1))
             K+=(n+1)*(1 if m==0 else 2)*t0**m*value**2
     assert 2274<K<2275
-    S=sum(Fraction(comb(2*j,j),4**j*(j+1)) for j in range(26))
-    # N>=K for equal weights. For p_i=r_i/sum r, N>=S sqrt(t0) K.
-    # Square both sides to avoid floating-point square roots.
-    assert 4031**2<S*S*t0*K*K<4032**2
-    return 2275,4032,K,S
-
-
-if __name__=="__main__":
-    eq,tw,K,S=bounds()
-    print("EQW",eq,"TW",tw,"K(t0)",float(K),"series",float(S))
+    return 2275,K

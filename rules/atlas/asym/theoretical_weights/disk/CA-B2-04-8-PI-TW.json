@@ -1,0 +1,26 @@
+{
+ "id": "CA-B2-04-8-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 4,
+ "points": 8,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "Claude (Anthropic), AI-assisted",
+ "status": "proven",
+ "method": "Weights proportional to sqrt(1-r^2): damped Newton steps on the Zernike moments with nodes lifted to a hemisphere (odd degrees as antipodal pairs), then node removal and refit.",
+ "reproduce": {"script": "code/fixed_weight_design_search.py", "seed": 0, "command": "python code/fixed_weight_design_search.py --domain disk --weights theoretical 4 --out results"},
+ "nodes": [
+  [0.10669562332202906, -0.13450076642906003, 0.7626911405858287],
+  [-0.5391296521537358, -0.5464186404004531, 0.4961835839345364],
+  [-0.5291290654751295, 0.4694964467742938, 0.5472105649310368],
+  [-0.9830082661468259, 0.11747434277806179, 0.10919733035078541],
+  [0.38610412784631803, -0.8274054412051716, 0.3157348029109804],
+  [0.23764056139284687, 0.7817478653541202, 0.44634832593889656],
+  [-0.5833039201260235, -0.8119936722991086, 0.01591912992578111],
+  [0.8126717922738149, 0.06513444353750585, 0.44830777501194785]
+ ],
+ "interpolation": {"degree": 2, "condition": 2.157373966296966}
+}

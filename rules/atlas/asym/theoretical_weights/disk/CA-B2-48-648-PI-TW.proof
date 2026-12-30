@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-48-648-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/disk/CA-B2-48-648-PI-TW.json",
+ "domain": "disk",
+ "degree": 48,
+ "points": 648,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2936bbf5551ec835",
+ "stored": {
+  "res_bound": 1.5026124941965893e-15,
+  "res_ok": true,
+  "margin_exact": 8.74227754854573e-06,
+  "minw_exact": 4.0219859109465096e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6356425855383256e-15,
+  "mode": "full",
+  "equations": 1225,
+  "unknowns": 1944,
+  "dist": 1.2631142327733055e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 16.78,
+ "ok_stored": true,
+ "ok_exist": true
+}

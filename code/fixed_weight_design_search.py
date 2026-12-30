@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Equal-weight and theoretical-weight rules on the unit sphere and the unit disk.
 
-The weights are prescribed (sphere: equal, which is also the theoretical density; disk: equal or proportional to the
-radius), so only the nodes are unknown.  Damped minimum-norm Newton steps (Cholesky of J J^T) on the orthonormal
+The weights are prescribed (sphere: equal, which is also the theoretical density; disk: equal or proportional to
+sqrt(1 - r^2), the density of nodes spread evenly in angle coordinates), so only the nodes are unknown.  Damped minimum-norm Newton steps (Cholesky of J J^T) on the orthonormal
 spherical harmonics or Zernike polynomials; disk nodes are the projection of points on a hemisphere and therefore never
 leave the disk.  Odd degrees use antipodal pairs.  On the disk, nodes are removed one at a time from a solved rule
 (closest first) and nearly coincident nodes are pushed apart and re-solved.
@@ -144,10 +144,10 @@ def disk_rows(top,step,P,neq,jac):
 def info(deg):
     c=deg%2; top=deg-c; step=2 if c else 1
     return c,top,step,sum(l+1 for l in range(step,top+1,step))
-def disk_solve(deg,M,seed=0,maxit=400,X=None,radial=False):
+def disk_solve(deg,M,seed=0,maxit=400,X=None,theo=False):
     central,top,step,neq=info(deg)
     if X is None:
-        i=np.arange(M)+0.5; r=i/M if radial else np.sqrt(i/M); th=i*np.pi*(3-5**0.5)
+        i=np.arange(M)+0.5; r=np.sqrt(1-(1-i/M)**2) if theo else np.sqrt(i/M); th=i*np.pi*(3-5**0.5)
         x=r*np.cos(th); y=r*np.sin(th)
         X=np.c_[x,y,np.sqrt(np.maximum(1-r*r,0))]
         if seed:
@@ -155,18 +155,21 @@ def disk_solve(deg,M,seed=0,maxit=400,X=None,radial=False):
     if neq==0: return X,0.0
     def res(X):
         F=disk_rows(top,step,X[:,:2],neq,False)[0]
-        if not radial: return F.sum(1)/np.sqrt(M)
-        w=np.hypot(X[:,0],X[:,1]); return F@w/w.sum()*np.sqrt(M)
+        if not theo: return F.sum(1)/np.sqrt(M)
+        w=np.abs(X[:,2]); return F@w/w.sum()*np.sqrt(M)   # |z| = sqrt(1 - r^2)
     lam=1e-2; r=res(X); c=r@r; hist=[]
     for it in range(maxit):
         F,A,B=disk_rows(top,step,X[:,:2],neq,True)
-        if radial:
-            w=np.maximum(np.hypot(X[:,0],X[:,1]),1e-12); S=w.sum(); G0=F-(F@w/S)[:,None]
-            A=(A*w+G0*X[:,0]/w)/S*M; B=(B*w+G0*X[:,1]/w)/S*M
+        C=0.0
+        if theo:
+            # weights |z|/sum|z| depend on the third hemisphere coordinate
+            w=np.abs(X[:,2]); S=w.sum()
+            C=(F-(F@w/S)[:,None])*np.sign(X[:,2])/S*M
+            A=A*w/S*M; B=B*w/S*M
         # tangent basis of the hemisphere parametrisation (nodes stay in the disk)
         a=np.where(np.abs(X[:,2:3])<0.9,[0,0,1.0],[1.0,0,0])
         e1=np.cross(a,X); e1/=np.linalg.norm(e1,axis=1)[:,None]; e2=np.cross(X,e1)
-        J=np.hstack((A*e1[:,0]+B*e1[:,1],A*e2[:,0]+B*e2[:,1]))/np.sqrt(M)
+        J=np.hstack([A*e[:,0]+B*e[:,1]+C*e[:,2] for e in (e1,e2)])/np.sqrt(M)
         G=J@J.T; d=np.mean(np.diag(G))
         while True:
             H=G.copy(); H[np.diag_indices_from(H)]+=lam*d
@@ -190,28 +193,28 @@ def full(X, central):
     return np.vstack((P, -P)) if central else P
 
 
-def separation(X, central, radial):
+def separation(X, central, theo):
     """Smallest node distance in units of the local mean spacing."""
     Q = full(X, central)
     D = cdist(Q, Q)
     np.fill_diagonal(D, np.inf)
-    if not radial:
+    if not theo:
         return D.min() * len(Q) ** 0.5
-    r = np.linalg.norm(Q, axis=1)
-    return (D / np.sqrt((r[:, None] + r[None]) / 2 / len(Q))).min()
+    z = np.sqrt(np.maximum(1 - (Q ** 2).sum(1), 0))
+    return (D / np.sqrt((z[:, None] + z[None]) / 2 / len(Q))).min()
 
 
-def thin(degree, X, radial, budget):
+def thin(degree, X, theo, budget):
     """Remove one node (pair) after the other and re-solve from the remaining ones."""
     central = info(degree)[0]
     start = time.time()
-    while time.time() - start < budget:
+    while len(X) > 1 and time.time() - start < budget:
         M = len(X)
         D = cdist(X[:, :2], full(X, central))
         D[np.arange(M), np.arange(M)] = np.inf
         order = np.argsort(D.min(1))
         for k in list(order[:4]) + list(order[M // 2:M // 2 + 2]) + list(order[-2:]):
-            Y, residual = disk_solve(degree, M - 1, X=np.delete(X, k, 0), maxit=150, radial=radial)
+            Y, residual = disk_solve(degree, M - 1, X=np.delete(X, k, 0), maxit=150, theo=theo)
             if residual < 1e-12:
                 X = Y
                 break
@@ -220,19 +223,19 @@ def thin(degree, X, radial, budget):
     return X
 
 
-def spread(degree, X, radial, rounds=200):
+def spread(degree, X, theo, rounds=200):
     """Push nearly coincident nodes apart and re-solve, so that no node is stored twice."""
     central = info(degree)[0]
     for it in range(rounds):
-        if separation(X, central, radial) > 0.2:
+        if separation(X, central, theo) > 0.2:
             break
         Q = full(X, central)
         M = len(X)
         D = X[:, None, :2] - Q[None]
         d = np.sqrt((D * D).sum(2))
         d[np.arange(M), np.arange(M)] = np.inf
-        rq = np.linalg.norm(Q, axis=1)
-        local = (rq[:M][:, None] + rq[None]) / 2 if radial else np.ones_like(d)
+        zq = np.sqrt(np.maximum(1 - (Q ** 2).sum(1), 0))
+        local = (zq[:M][:, None] + zq[None]) / 2 if theo else np.ones_like(d)
         h = 0.5 * np.sqrt(local / len(Q))
         w = np.maximum(0, 1 - d / h)
         g = (D * (w * h / np.maximum(d, 1e-9))[:, :, None]).sum(1)
@@ -241,7 +244,7 @@ def spread(degree, X, radial, rounds=200):
         Y[:, :2] += 0.3 * g
         Y[:, 2] = np.sqrt(np.maximum(1 - (Y[:, :2] ** 2).sum(1), 0))
         Y /= np.linalg.norm(Y, axis=1)[:, None]
-        Y, residual = disk_solve(degree, M, X=Y, maxit=60, radial=radial)
+        Y, residual = disk_solve(degree, M, X=Y, maxit=60, theo=theo)
         if residual >= 1e-12:
             break
         X = Y
@@ -270,24 +273,24 @@ def search_sphere(degree):
     return None
 
 
-def search_disk(degree, radial, budget):
+def search_disk(degree, theo, budget):
     central, top, step, equations = info(degree)
     bound = lower_bound(degree)
-    base = max(int(1.9 * bound), int(1.5 * equations)) + 8 if radial else max(int(1.12 * bound), int(1.15 * equations)) + 4
-    for factor in (1, 1.1, 1.22, 1.4, 1.6, 1.9, 2.5):
+    base = (equations * (2 if central else 1) + 1) // 2 + 4 if theo else max(int(1.12 * bound), int(1.15 * equations)) + 4
+    for factor in ((1.08, 1.2, 1.35, 1.55, 1.8, 2.2) if theo else (1, 1.1, 1.22, 1.4, 1.6, 1.9, 2.5)):
         count = int(base * factor)
         M = count // 2 if central else count
         for seed in (0, 1):
-            X, residual = disk_solve(degree, M, seed, radial=radial)
+            X, residual = disk_solve(degree, M, seed, theo=theo)
             if residual < 1e-12:
                 break
         if residual < 1e-12:
             break
     else:
         return None
-    X = spread(degree, thin(degree, X, radial, budget), radial)
-    X, residual = disk_solve(degree, len(X), X=X, maxit=20, radial=radial)
-    if residual >= 1e-12 or separation(X, central, radial) < 0.1:
+    X = spread(degree, thin(degree, X, theo, budget), theo)
+    X, residual = disk_solve(degree, len(X), X=X, maxit=20, theo=theo)
+    if residual >= 1e-12 or separation(X, central, theo) < 0.1:
         return None
     return full(X, central)
 
@@ -301,25 +304,26 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    radial = args.weights == "theoretical"
+    theo = args.weights == "theoretical"
     for degree in args.degrees:
         if args.domain == "sphere":
             X = search_sphere(degree)
         else:
-            X = search_disk(degree, radial, args.budget)
+            X = search_disk(degree, theo, args.budget)
         if X is None:
             print(degree, "not found", flush=True)
             continue
         if args.domain == "sphere":
             W = np.full(len(X), 4 * np.pi / len(X))
         else:
-            rho = np.linalg.norm(X, axis=1) if radial else np.ones(len(X))
+            rho = np.sqrt(np.maximum(1 - (X * X).sum(1), 0)) if theo else np.ones(len(X))
             W = np.pi * rho / rho.sum()
-        tag = "TW" if radial else "EQW"
+        tag = "TW" if theo else "EQW"
         prefix = "S2" if args.domain == "sphere" else "B2"
         ident = f"CA-{prefix}-{degree:02d}-{len(X)}-PI-{tag}"
-        rule = dict(id=ident, family="theoretical_weights" if radial else "equal_weights", domain=args.domain,
+        rule = dict(id=ident, family="theoretical_weights" if theo else "equal_weights", domain=args.domain,
                     dimension=X.shape[1], degree=degree, points=len(X), quality="PI", origin="found", status="proposed",
+                    method="Damped minimum-norm Newton steps on all moments with prescribed weights, odd degrees as antipodal pairs.",
                     reproduce=dict(script="code/fixed_weight_design_search.py", seed=0,
                                    command="python code/fixed_weight_design_search.py " + shlex.join(sys.argv[1:])),
                     nodes=X.tolist(), weights=W.tolist())

@@ -237,7 +237,7 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             rho = np.sqrt(X.prod(1)*t)
             w = rho/rho.sum()
         elif tag == "TW" and dom == "disk":
-            rho = np.maximum(1e-15, np.linalg.norm(X, axis=1))
+            rho = np.sqrt(np.maximum(1e-30, 1-(X*X).sum(1)))
             w = rho/rho.sum()
         elif tag == "TW" and dom == "pyramid":
             x, y, z = X.T
@@ -273,7 +273,7 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             elif dom in ("triangle", "tetra"):
                 grad = 0.5/X-0.5/t[:, None]
             elif dom == "disk":
-                grad = X/rho[:, None]**2
+                grad = -X/rho[:, None]**2
             elif dom == "pyramid":
                 grad = np.stack([-x/u, -y/v, 0.5/z-h/u-h/v], axis=1)
             else:
@@ -470,6 +470,4 @@ if __name__ == "__main__":
         parser.error("central requires ball, disk or even counts on sphere")
     if args.tag == "TW" and args.domain not in ("prism", "cube", "tetra", "disk", *NEW_DOMAINS):
         parser.error("unsupported TW density")
-    if args.central and args.tag == "TW" and args.domain == "disk" and any(k % 2 for k in args.counts):
-        parser.error("The disk center has zero theoretical weight")
     search(args.domain, args.degree, args.tag, args.counts, args.seed, args.tries, args.out, args.central)

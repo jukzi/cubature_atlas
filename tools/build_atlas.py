@@ -798,13 +798,14 @@ THEO_WEIGHT_TOL = 1e-13
 def theoretical_weight_deviation(dom, X, W):
     """Largest |w_i - W rho(x_i) / sum_j rho(x_j)| / max w of the rule (the same density as theoWeight on the page:
     prod sqrt(1 - x^2) on interval, square, cube and tesseract, sqrt(prod lambda) on triangle, tetrahedron and pentatope,
+    sqrt(1 - x^2 - y^2) on the disk,
     sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid)."""
     if dom in ("sphere", "ball", "shell", "torus", "cylinder", "cone", "sphere3", "hyperball"):
         # The atlas uses uniform density on these round domains.
         rho = np.ones(len(X))
     elif dom == "disk":
-        # The polar area element contributes a factor r.
-        rho = np.linalg.norm(X, axis=1)
+        # sqrt(1 - r^2): uniform nodes on the hemisphere over the disk, the analogue of the box densities.
+        rho = np.sqrt(np.maximum(1 - (X * X).sum(axis=1), 0))
         if not rho.any():
             return math.inf
     elif dom == "pyramid":
