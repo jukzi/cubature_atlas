@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-17-208-PI-MSYM",
+ "file": "rules/atlas/sym/PI/torus/CA-Q3-17-208-PI-MSYM.json",
+ "domain": "torus",
+ "degree": 17,
+ "points": 208,
+ "quality": "PI",
+ "status": "candidate",
+ "sha": "9c156ad77e8dcfec",
+ "stored": {
+  "res_bound": 7.47296268523824e-17,
+  "res_ok": true,
+  "margin_exact": -4.440892098500626e-16,
+  "minw_exact": 0.18577786705456675,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-krawczyk",
+  "dist": 5.705922797894358e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 81,
+  "unknowns": 81,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 5.705922792188434e-13,
+  "dw": 1.121831803708212e-13
+ },
+ "seconds": 5.22,
+ "ok_stored": true,
+ "ok_exist": true
+}
