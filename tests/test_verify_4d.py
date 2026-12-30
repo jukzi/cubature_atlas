@@ -139,6 +139,70 @@ class Verify4dTests(unittest.TestCase):
 
 
 class StreamedIntegerTests(unittest.TestCase):
+    def test_exact_dyadic_rounding(self):
+        for mantissa in range(-19, 20):
+            for shift in range(-8, 8):
+                with self.subTest(mantissa=mantissa, shift=shift):
+                    self.assertEqual(verify_4d._round_scaled_dyadic(mantissa, shift),
+                                     round(Fraction(mantissa) * Fraction(2)**shift))
+
+    def test_streamed_precise_inverse_fallback_without_rational_matrix(self):
+        from unittest.mock import patch
+        try:
+            import flint
+        except ImportError:
+            self.skipTest("python-flint not installed")
+        nodes = [(Fraction(1,8),)*4, (Fraction(-1,4),)*4]
+        weights = [Fraction(32,3), Fraction(16,3)]
+        row_bounds = verify_4d.central_integer_rows_adaptive
+        residual = verify_4d.residual_jacobian
+        calls = []
+        def force_precise_inverse(Y, basis, orbits, unknowns, free):
+            calls.append(Y)
+            if len(calls) == 1:
+                return [Fraction(1,4)] * len(free)
+            return row_bounds(Y, basis, orbits, unknowns, free)
+        def no_dense_rational_jacobian(basis, orbits, want_jac):
+            self.assertFalse(want_jac)
+            return residual(basis, orbits, want_jac)
+        with patch.object(verify_4d, "central_integer_rows_adaptive", side_effect=force_precise_inverse), \
+             patch.object(verify_4d, "residual_jacobian", side_effect=no_dense_rational_jacobian):
+            stored, exist = verify_4d.check("tesseract", 1, nodes, weights)
+        self.assertTrue(stored["res_ok"] and exist["proved"], exist)
+        self.assertEqual(exist["mode"], "singleton-krawczyk")
+        self.assertGreaterEqual(len(calls), 3)
+        self.assertIsInstance(calls[1][0][0], Fraction)
+
+    def test_streamed_precise_inverse_retains_exact_matrix_fallback(self):
+        from unittest.mock import patch
+        try:
+            import flint
+        except ImportError:
+            self.skipTest("python-flint not installed")
+        nodes = [(Fraction(1,8),)*4, (Fraction(-1,4),)*4]
+        weights = [Fraction(32,3), Fraction(16,3)]
+        row_bounds = verify_4d.central_integer_rows_adaptive
+        inverse = verify_4d.precise_inverse
+        row_calls = []
+        inverse_calls = []
+        def force_precise_inverse(Y, basis, orbits, unknowns, free):
+            row_calls.append(Y)
+            if len(row_calls) == 1:
+                return [Fraction(1,4)] * len(free)
+            return row_bounds(Y, basis, orbits, unknowns, free)
+        def fail_enclosed_inverse(Js, M, *args, **kwargs):
+            inverse_calls.append(Js)
+            if kwargs.get("enclosed_matrix") is not None:
+                raise ZeroDivisionError("synthetic interval inversion failure")
+            return inverse(Js, M, *args, **kwargs)
+        with patch.object(verify_4d, "central_integer_rows_adaptive", side_effect=force_precise_inverse), \
+             patch.object(verify_4d, "precise_inverse", side_effect=fail_enclosed_inverse):
+            stored, exist = verify_4d.check("tesseract", 1, nodes, weights)
+        self.assertTrue(stored["res_ok"] and exist["proved"], exist)
+        self.assertEqual(len(inverse_calls), 2)
+        self.assertIsNone(inverse_calls[0])
+        self.assertIsInstance(inverse_calls[1][0][0], Fraction)
+
     def test_exact_streamed_integer_row_bounds(self):
         import numpy as np
         try: import flint
@@ -165,3 +229,4 @@ class StreamedIntegerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

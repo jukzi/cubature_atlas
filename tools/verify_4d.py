@@ -685,7 +685,19 @@ def ysum_l(Ysum, L, M):
         return [[_aup(P[i, j]) for j in range(M)] for i in range(M)]
 
 
-def precise_inverse(Js, M, digits=70, bits=200):
+def _round_scaled_dyadic(m, shift):
+    """Nearest integer to m*2**shift, with exact ties to even."""
+    if shift >= 0:
+        return m << shift
+    divisor = 1 << (-shift)
+    rounded, remainder = divmod(m, divisor)
+    twice = 2 * remainder
+    if twice > divisor or (twice == divisor and rounded % 2):
+        rounded += 1
+    return rounded
+
+
+def precise_inverse(Js, M, digits=70, bits=200, *, enclosed_matrix=None):
     """Compute an Arb inverse and round its midpoint to exact dyadics.
 
     The inverse is only a candidate preconditioner: the Krawczyk residual
@@ -697,7 +709,7 @@ def precise_inverse(Js, M, digits=70, bits=200):
     for precision in (digits, 2 * digits, 4 * digits):
         with flint.ctx.workdps(precision):
             try:
-                B = _amat(Js).inv()
+                B = (enclosed_matrix() if enclosed_matrix is not None else _amat(Js)).inv()
             except ZeroDivisionError:
                 continue
             result = []
@@ -705,7 +717,8 @@ def precise_inverse(Js, M, digits=70, bits=200):
                 row = []
                 for j in range(M):
                     m, e = B[i, j].mid().man_exp()
-                    row.append(Fraction(round(Fraction(int(m)) * Fraction(2)**(int(e)+bits)), 1 << bits))
+                    scaled = _round_scaled_dyadic(int(m), int(e) + bits)
+                    row.append(Fraction(scaled, 1 << bits))
                 result.append(row)
             return result
     raise ZeroDivisionError("Arb could not enclose the exact Jacobian inverse")
@@ -1100,14 +1113,30 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
     A0sum=central_integer_rows_adaptive(Yq,basis,orbits,unknowns,free) if streamed else _arb_residual_rows(Yq,Js,M)
     a0=max(A0sum)
     if a0>=Fraction(1,4):
-        if streamed:
-            f,Jc=residual_jacobian(basis,orbits,True);Js=[[Jc[m][i] for i in free] for m in range(M)]
         try:
-            Yq=precise_inverse(Js,M)
+            if streamed:
+                # Monomial columns rigorously enclose the exact Jacobian; no
+                # dense Fraction matrix is needed for this candidate inverse.
+                # Independently certify the inverse with the streamed row bound.
+                try:
+                    Yq = precise_inverse(None, M, enclosed_matrix=lambda: central_arb_columns(basis, orbits, unknowns, free))
+                    A0sum = central_integer_rows_adaptive(Yq, basis, orbits, unknowns, free)
+                    a0 = max(A0sum)
+                except ZeroDivisionError:
+                    pass
+                # Preserve the exact-entry fallback if the enclosure is wider
+                # than needed or the first inverse is not a good preconditioner.
+                if a0 >= Fraction(1, 4):
+                    f, Jc = residual_jacobian(basis, orbits, True)
+                    Js = [[Jc[m][i] for i in free] for m in range(M)]
+                    Yq = precise_inverse(Js, M)
+                    A0sum = _arb_residual_rows(Yq, Js, M)
+            else:
+                Yq = precise_inverse(Js, M)
+                A0sum = _arb_residual_rows(Yq, Js, M)
         except ZeroDivisionError as exc:
             return dict(proved=False, mode="orbit-krawczyk", reason=str(exc), equations=M, unknowns=q)
-        A0sum=_arb_residual_rows(Yq,Js,M)
-        a0=max(A0sum)
+        a0 = max(A0sum)
     if a0 >= Fraction(1, 4):
         return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e is not small" % float(a0), equations=M, unknowns=q)
     # Newton steps of the centre with the exact residual: the box of the Krawczyk test then needs a tiny radius only
@@ -1475,3 +1504,4 @@ def radial_check(dom, n, Xq, Wq):
         ex["dist"] = up(max(Fraction(1), hi)*d + errV*max(map(abs, Wnorm)))
         ex["quality_proved"] = ("P" if ex["pos"] else ("N" if ex["neg"] else "?")) + quality[1]
     return stored, ex
+
