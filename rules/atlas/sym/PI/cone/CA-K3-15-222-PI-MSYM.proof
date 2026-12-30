@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-15-222-PI-MSYM",
+ "file": "rules/atlas/sym/PI/cone/CA-K3-15-222-PI-MSYM.json",
+ "domain": "cone",
+ "degree": 15,
+ "points": 222,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "abb41fdae72296b0",
+ "stored": {
+  "res_bound": 8.388654607373193e-17,
+  "res_ok": true,
+  "margin_exact": 0.002428167141901194,
+  "minw_exact": 0.0002622704297138697,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 6.426493039570248e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 240,
+  "unknowns": 241,
+  "rotation_order": 2,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 5.426493033143753e-14,
+  "dw": 4.3105335284124285e-16
+ },
+ "seconds": 1.43,
+ "ok_stored": true,
+ "ok_exist": true
+}
