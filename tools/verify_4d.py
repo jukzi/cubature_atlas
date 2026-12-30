@@ -874,12 +874,23 @@ class PairSimplexBasis:
                 [d*d*sup**max(d-2, 0)]*len(self.exps))
 
 
-def paired_simplex_orbits(Xq, Wq, pairs):
-    """Reconstruct exact orbits for two disjoint barycentric coordinate swaps.
+class CyclicSimplexBasis(PairSimplexBasis):
+    """Each cyclic shift of a homogeneous exponent gives the same moment
+    on the simplex and on every full cyclic orbit, including after refinement.
+    """
+    def __init__(self, n):
+        super().__init__(n, ())
+        self.exps = [a for a in self.exps if a == min(a[i:] + a[:i] for i in range(5))]
+        self.integrals = [Fraction(math.prod(math.factorial(k) for k in a),
+                                   math.factorial(n+4)) for a in self.exps]
+
+
+def paired_simplex_orbits(Xq, Wq, pairs, *, cyclic=False):
+    """Reconstruct barycentric orbits for two swaps or a five-cycle.
 
     Each candidate must match every point and weight bijectively; accidental
     missing permutations are rejected. Only the equalities required by the
-    swap subgroup are imposed. Matching tolerances are the existing class
+    selected subgroup are imposed. Matching tolerances are the existing class
     tolerance; final stored residual and certified distance are unchanged.
     """
     if any(w <= 0 for w in Wq):
@@ -902,6 +913,10 @@ def paired_simplex_orbits(Xq, Wq, pairs):
         nparam = len(distinct)-1
         mult = tuple(ids.count(j) for j in range(len(distinct)))
         templates = {ids}
+        if cyclic:
+            if pairs:
+                raise ValueError("Choose one symmetry group")
+            templates = {ids[i:] + ids[:i] for i in range(5)}
         for a,b in pairs:
             for t in list(templates):
                 u = list(t)
@@ -1054,12 +1069,20 @@ def newton_proposal(Yq,f,M):
     return apply_vector(Yq,f,M)[0]
 
 
-def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=False):
+def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=False, cyclic=False):
     if reflected:
         orbits, axis = reflection_orbits(Xq,Wq)
         if orbits is None or dom!="hyperball":
             return dict(proved=False, mode="orbit-krawczyk", reason="no bijective exact coordinate reflection")
         basis = ReflectionBasis(n,axis)
+        why = None
+    elif cyclic:
+        if dom != "pentatope":
+            raise ValueError("Cyclic barycentric orbits require a pentatope")
+        orbits = paired_simplex_orbits(Xq, Wq, (), cyclic=True)
+        if orbits is None:
+            return dict(proved=False, mode="orbit-krawczyk", reason="no cyclic symmetry")
+        basis = CyclicSimplexBasis(n)
         why = None
     elif paired:
         orbits, pairs = detect_paired_simplex_orbits(Xq,Wq)
@@ -1185,7 +1208,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
     a0=max(A0sum)
     if a0 >= Fraction(1, 4):
         if not accurate_steps and (streamed and isinstance(Yq,np.ndarray) or not streamed and not precise_used):
-            return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True)
+            return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True,cyclic=cyclic)
         return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e at the refined centre is not small" % float(a0), equations=M, unknowns=q)
     orbits0 = orbits
     rho0 = Fraction(0)
@@ -1219,7 +1242,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
         rho = rho * 2
     if not box_proved:
         if not accurate_steps and (streamed and isinstance(Yq,np.ndarray) or not streamed and not precise_used):
-            return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True)
+            return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True,cyclic=cyclic)
         return dict(proved=False, mode="orbit-krawczyk", reason="the Krawczyk operator does not map the box into itself", equations=M, unknowns=q)
     # weights positive over the box
     wmin = min(w0 for (orb, vals, w0, g) in orbits) - rho
@@ -1260,7 +1283,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
         boundary_simplex = isinstance(basis, GeneralSimplexBasis) and -INSIDE_TOL <= margin <= 0
         if (not boundary_simplex and dist*(4 if dom=="pentatope" else 1)>=margin) or not pos:
             if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
-                return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True)
+                return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True,cyclic=cyclic)
             return dict(proved=False,mode="singleton-krawczyk",reason="certified interior/positive margin not established")
     wsum_stored = sum(abs(w) for w in Wq)
     return dict(proved=True, mode="singleton-krawczyk" if singleton else "orbit-krawczyk", dist=up(dist), pos=pos, neg=neg, equations=M, unknowns=q, orbits=len(orbits),
@@ -1416,6 +1439,16 @@ def check(dom, n, Xq, Wq):
     quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
     base = dict(margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
     ex = None
+    if dom == "pentatope" and len(Wq) % 5 == 0 and n >= 12:
+        # At degree 12 the full Cartesian system may already exceed the
+        # condition threshold. Try the smaller system before that solve.
+        try:
+            partial = prove(dom, n, X, W, Xq, Wq, cyclic=True)
+            if partial.get("proved"):
+                ex = partial
+        except (ArithmeticError, ValueError):
+            # Preserve the general proof path for unsuccessful fits.
+            pass
     if dom == "tesseract" and minw > 0 and marg == 0:
         # Boundary product grids often have dependent moment equations.
         # Try their complete exact certificate before Newton refinement.
