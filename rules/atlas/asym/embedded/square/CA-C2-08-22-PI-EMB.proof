@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-08-22-PI-EMB",
+ "file": "rules/atlas/asym/embedded/square/CA-C2-08-22-PI-EMB.json",
+ "domain": "square",
+ "degree": 8,
+ "points": 22,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a76f5e01731389e2",
+ "stored": {
+  "res_bound": 7.921013148369025e-14,
+  "res_ok": true,
+  "margin_exact": 8.01673096e-05,
+  "minw_exact": 4.983521366585092e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.797416201042741e-16,
+  "kratio": 0.6666666672575531,
+  "mode": "full",
+  "equations": 45,
+  "unknowns": 66,
+  "dist": 6.515828797217745e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

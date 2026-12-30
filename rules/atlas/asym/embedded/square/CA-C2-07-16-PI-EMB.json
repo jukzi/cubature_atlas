@@ -7,7 +7,7 @@
  "points": 16,
  "quality": "PI",
  "symmetry": "central",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Generic deterministic equilibrium-start solver (domain=cube, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
@@ -30,5 +30,7 @@
   [0.2880151543839784, 0.2744000913228668, 0.6377136321507941],
   [-0.33929210007132693, 0.8146622520331326, 0.3553305194960588]
  ],
- "embedding": {"degree": 5, "points": 8, "weights": [[0, 0.4150108253070265], [1, 0.41501082530702654], [2, 0.42065006948219347], [3, 0.10579801659274514], [4, 0.10579801659274514], [5, 0.4206500694821934], [6, 1.0585410886180353], [7, 1.058541088618035]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 5, "points": 8, "weights": [[0, 0.4150108253070265], [1, 0.41501082530702654], [2, 0.42065006948219347], [3, 0.10579801659274514], [4, 0.10579801659274514], [5, 0.4206500694821934], [6, 1.0585410886180353], [7, 1.058541088618035]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"f4dd1ae2a7c7c5164aecc87b9ef25b77d69604d01be9a93af045f5940f5ca879","stored_res_bound":1.2250000000000002e-16,"mode":"joint-central-krawczyk","dist":9.698032436354216e-16,"equations":25}},
+ "interpolation": {"degree": 3, "condition": 3.411356663289643}
 }
