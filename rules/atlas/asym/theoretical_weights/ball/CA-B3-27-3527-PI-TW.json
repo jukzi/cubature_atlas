@@ -3541,5 +3541,6 @@
   [0.1165483540659973, 0.1165483540659973, 0.1165483540659973, 0.0011876354422416758],
   [0.0, 0.0, 0.0, 0.0011876354422416758]
  ],
- "copied_from": "rules/atlas/asym/equal_weights/ball/CA-B3-27-3527-PI-EQW.json"
+ "copied_from": "rules/atlas/asym/equal_weights/ball/CA-B3-27-3527-PI-EQW.json",
+ "interpolation": {"degree": 24, "condition": 104045.85560027651}
 }
