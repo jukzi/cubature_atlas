@@ -16,12 +16,14 @@ import time
 from pathlib import Path
 
 import numpy as np
+from numba import njit
 from scipy.linalg import solve_triangular
 from scipy.optimize import linprog
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 
 MARGIN = 6e-5
+TOL = 4e-11  # raised to the round-off level of the basis at high degree; polish.py refines exactly
 VERBOSE = False
 
 
@@ -209,10 +211,18 @@ class Basis:
         self.H[0, 0] = 1
         for j in range(1, m):
             a = ex[j][2]
-            k = next(i for i in range(4) if a[i])
-            b = list(a)
-            b[k] -= 1
-            p = index[tuple(b)]
+            # multiply by the generator that keeps the largest independent part: much less round-off
+            cand = []
+            for k in range(4):
+                if a[k]:
+                    b = list(a)
+                    b[k] -= 1
+                    p = index[tuple(b)]
+                    u = G[:, k]*Q[p]
+                    size = np.linalg.norm(u)
+                    u -= (Q[:j]@u)@Q[:j]
+                    cand.append((np.linalg.norm(u)/size, k, p))
+            _, k, p = max(cand)
             self.parent[j], self.gen[j] = p, k
             v = G[:, k]*Q[p]
             for _ in range(2):
@@ -248,6 +258,74 @@ class Basis:
         if not grad:
             return Q, None
         return Q[:, :n], Q[:, n:].reshape(self.m, nv, n).transpose(0, 2, 1)
+
+
+@njit(cache=False)
+def _perm_eval(T, dT, lam, scale, Q, dQ, grad):
+    """Scaled permanents of M[i,c] = T[lam[j,i], p, c] and their derivatives."""
+    M = np.zeros((4, 4))
+    cof = np.zeros((4, 4))
+    for p in range(T.shape[1]):
+        for j in range(lam.shape[0]):
+            for i in range(4):
+                for c in range(4):
+                    M[i, c] = T[lam[j, i], p, c]
+            ncol = 4 if grad else 1
+            for c in range(ncol):
+                a = 1 if c == 0 else 0
+                b = 2 if c <= 1 else 1
+                d = 3 if c <= 2 else 2
+                for i in range(4):
+                    r = 1 if i == 0 else 0
+                    u = 2 if i <= 1 else 1
+                    v = 3 if i <= 2 else 2
+                    cof[i, c] = (M[r, a]*(M[u, b]*M[v, d]+M[u, d]*M[v, b])
+                                 + M[r, b]*(M[u, a]*M[v, d]+M[u, d]*M[v, a])
+                                 + M[r, d]*(M[u, a]*M[v, b]+M[u, b]*M[v, a]))
+            Q[j, p] = scale[j]*(M[0, 0]*cof[0, 0]+M[1, 0]*cof[1, 0]+M[2, 0]*cof[2, 0]+M[3, 0]*cof[3, 0])
+            if grad:
+                for c in range(4):
+                    g = 0.
+                    for i in range(4):
+                        g += dT[lam[j, i], p, c]*cof[i, c]
+                    dQ[j, p, c] = scale[j]*g
+
+
+class LegendreBasis:
+    """B4 invariant basis of the tesseract as symmetrized products of even Legendre polynomials.
+
+    Orthonormal by construction and evaluated by the stable three-term recurrence,
+    so it stays accurate at degrees where the Arnoldi recurrence loses all digits.
+    """
+
+    def __init__(self, dom, degree):
+        self.dom = dom
+        half = degree//2
+        lam = [a for a in itertools.combinations_with_replacement(range(half+1), 4) if sum(a) <= half]
+        lam.sort(key=lambda a: (sum(a), a[::-1]))
+        self.m = len(lam)
+        self.lam = 2*np.array(lam, np.int64)
+        self.scale = np.array([1/math.sqrt(24*math.prod(math.factorial(a.count(i)) for i in set(a))) for a in lam])
+        self.top = 2*half
+
+    def eval(self, v, grad=True):
+        n = self.top
+        P = np.zeros((n+1,)+v.shape)
+        D = np.zeros((n+1,)+v.shape)
+        P[0] = 1
+        if n:
+            P[1] = v
+            D[1] = 1
+        for k in range(1, n):
+            P[k+1] = ((2*k+1)*v*P[k]-k*P[k-1])/(k+1)
+            D[k+1] = D[k-1]+(2*k+1)*P[k]
+        norm = np.sqrt(2*np.arange(n+1)+1.)[:, None, None]
+        P *= norm
+        D *= norm
+        Q = np.zeros((self.m, len(v)))
+        dQ = np.zeros((self.m, len(v), 4))
+        _perm_eval(P, D, self.lam, self.scale, Q, dQ, grad)
+        return Q, (dQ if grad else None)
 
 
 class Rule:
@@ -300,15 +378,19 @@ def step_for(J, res, mu):
     if n >= m:
         A = J@J.T
         A[np.diag_indices(m)] += mu*mu
-        return -(J.T@np.linalg.solve(A, res))
+        try:
+            return -(J.T@np.linalg.solve(A, res))
+        except np.linalg.LinAlgError:  # dependent equations and a vanishing damping
+            return -np.linalg.lstsq(J, res, rcond=None)[0]
     A = J.T@J
     A[np.diag_indices(n)] += mu*mu
     return -np.linalg.lstsq(A, J.T@res, rcond=None)[0]
 
 
-def solve(B, r, maxit=40, tol=4e-11):
+def solve(B, r, maxit=40, tol=None):
     """Levenberg-Marquardt with an active set for the bounds; returns the solved rule or None."""
     dom = B.dom
+    tol = TOL if tol is None else tol
     res, J, owner = system(B, r)
     norm = np.linalg.norm(res)
     mu = min(1e-2, norm)*.1+1e-10
@@ -419,7 +501,8 @@ def lp_start(B, rng, npool, power):
     b = np.zeros(B.m)
     b[0] = 1
     cost = np.array([dom.types[i]['size'] for i in types], float)**power*rng.uniform(.5, 1.5, len(types))
-    res = linprog(cost, A_eq=Q, b_eq=b, bounds=(0, None), method='highs')
+    # the dual simplex loses feasibility on the large dense systems; interior point with crossover does not
+    res = linprog(cost, A_eq=Q, b_eq=b, bounds=(0, None), method='highs-ipm' if B.m > 260 else 'highs')
     if not res.success:
         return None
     keep = np.flatnonzero(res.x > 1e-12)
@@ -605,15 +688,16 @@ def save(B, r, degree, out, seed, command):
         print('rejected', d, W.min(), mg, res, flush=True)
         return False
     code = 'T4' if B.dom.name == 'pentatope' else 'C4'
-    rid = f'CA-{code}-{degree:02d}-{len(W)}-PI-MPC'
+    rid = f'CA-{code}-{degree:02d}-{len(W)}-PI-MSYM'
     out = Path(out)/'atlas/sym/PI'/B.dom.name
     out.mkdir(parents=True, exist_ok=True)
     write_rule(out/(rid+'.json'), dict(
         id=rid, domain=B.dom.name, dimension=4, degree=degree, points=len(W), quality='PI',
-        family='minimal_pointcount_for_degree_n_PI', symmetry='full', origin='found', status='proposed',
+        family='minimal_fully_symmetric', symmetry='full', origin='found', status='proposed',
         author='Cubature Atlas numerical search',
         method='Node elimination on fully symmetric orbits (orbit deletion and collapse) from a random linear-programming start, '
-               'Levenberg-Marquardt with an orthonormal invariant basis built by Vandermonde-with-Arnoldi.',
+               'Levenberg-Marquardt with an orthonormal invariant basis '
+               + ('of symmetrized Legendre products.' if isinstance(B, LegendreBasis) else 'built by Vandermonde-with-Arnoldi.'),
         reproduce=dict(script='code/orbit_elim_4d.py', seed=seed, command=command),
         nodes=X.tolist(), weights=W.tolist()))
     print('saved', rid, 'residual', res, 'margin', mg, 'mindist', d, flush=True)
@@ -632,24 +716,33 @@ def main():
     p.add_argument('--resume', help='pickle to start the elimination from')
     p.add_argument('--hop', help='after the first elimination run basin hopping until the deadline, state in this pickle')
     p.add_argument('--out', required=True)
+    p.add_argument('--basis', choices=('arnoldi', 'legendre'), default='arnoldi')
+    p.add_argument('--lp-power', type=float, help='fix the node-count exponent of the start cost')
     a = p.parse_args()
     end = time.monotonic()+a.seconds
     dom = Box() if a.domain == 'tesseract' else Simplex()
-    B = Basis(dom, a.degree)
-    print('basis', B.m, flush=True)
+    B = (LegendreBasis if a.basis == 'legendre' else Basis)(dom, a.degree)
+    assert a.basis == 'arnoldi' or a.domain == 'tesseract'
+    global TOL
+    P, W = dom.inner(a.degree+2)
+    Q = B.eval(P, False)[0]
+    noise = np.abs(Q@(W/W.sum())-np.eye(B.m)[0]).max()
+    TOL = max(4e-11, 8*noise, 1e-7 if B.m > 260 and a.basis == 'arnoldi' else 0)
+    del P, W, Q
+    print('basis', B.m, 'noise', noise, 'tol', TOL, flush=True)
     best = a.max_nodes+1
     seed = a.seed
     while time.monotonic() < end:
         rng = np.random.default_rng(seed)
         t0 = time.monotonic()
-        r = lp_start(B, rng, a.pool or 25*B.m, float(rng.choice([0., .5, 1.])))
+        power = .5 if B.m > 260 else float(rng.choice([0., .5, 1.]))
+        r = pickle.load(open(a.resume, 'rb')) if a.resume else lp_start(
+            B, rng, a.pool or (60 if B.m > 260 else 25)*B.m, power if a.lp_power is None else a.lp_power)
         if r is None:
             print('lp failed', flush=True)
             seed += 1
             continue
-        r = solve(B, r, 40, 1e-12) or r
-        if a.resume:
-            r = pickle.load(open(a.resume, 'rb'))
+        r = solve(B, r, 40, min(TOL, 1e-12) if B.m < 150 else TOL) or r
         print('start', seed, points(dom, r), dofs(dom, r), len(r.w), np.linalg.norm(system(B, r, False)[0]), flush=True)
         last = [time.monotonic(), time.monotonic()]
 
@@ -657,7 +750,7 @@ def main():
             if a.checkpoint and time.monotonic()-last[1] > 10:
                 last[1] = time.monotonic()
                 pickle.dump(x, open(a.checkpoint, 'wb'))
-            if time.monotonic()-last[0] > 30:
+            if time.monotonic()-last[0] > 15:
                 last[0] = time.monotonic()
                 print('  ', points(dom, x), dofs(dom, x), flush=True)
         r = eliminate(B, r, rng, end, float(rng.uniform(.0, .8)), log, float(rng.uniform(.4, 1.3)))
@@ -674,8 +767,12 @@ def main():
             r = hop(B, r, rng, end, keep)
             n = points(dom, r)
         print('seed', seed, 'nodes', n, 'dof', dofs(dom, r), 'eq', B.m, f'{time.monotonic()-t0:.0f}s', flush=True)
-        if n < best:
-            command = f'python code/orbit_elim_4d.py --domain {a.domain} --degree {a.degree} --seed {seed} --seconds {int(a.seconds)} --out results'
+        if n < best:  # keep the elimination state as input for orbit_polish_4d.py
+            Path(a.out).mkdir(parents=True, exist_ok=True)
+            with open(f'{a.out}/state-{a.degree}-{seed}-{n}.pkl', 'wb') as f:
+                pickle.dump(r, f)
+        if n < best and TOL < 1e-10:
+            command = f'python code/orbit_elim_4d.py --domain {a.domain} --degree {a.degree} --seed {seed} --seconds {int(a.seconds)} --out results' + ('' if a.lp_power is None else f' --lp-power {a.lp_power}') + ('' if a.basis == 'arnoldi' else f' --basis {a.basis}')
             if save(B, r, a.degree, a.out, seed, command):
                 best = n
         seed += 1

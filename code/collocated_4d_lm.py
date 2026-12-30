@@ -66,33 +66,34 @@ def box_eval(v, perms, start, norm, kmax):
 
 
 @njit(cache=True)
-def simplex_eval(v, expo, C):
-    """Orthonormalised monomials in the centred power sums p2..pd and gradient."""
+def simplex_eval(v, parent, var, H, lo, span):
+    """Orthonormal invariants in the centred power sums p2..pd and gradient, by the stored Arnoldi recurrence."""
     d = len(v)
     mu = v - 1.0 / d
-    m, k = expo.shape
-    p = np.zeros(k)
-    dp = np.zeros((k, d))
+    m, k = len(parent), len(lo)
+    z = np.zeros(k)
+    dz = np.zeros((k, d))
     for a in range(k):
+        p = 0.0
         for i in range(d):
-            p[a] += mu[i] ** (a + 2) * d ** (a + 1)
-            dp[a, i] = (a + 2) * mu[i] ** (a + 1) * d ** (a + 1)
+            p += mu[i] ** (a + 2) * d ** (a + 1)
+            dz[a, i] = (a + 2) * mu[i] ** (a + 1) * d ** (a + 1) * (2.0 / span[a])
+        z[a] = 2.0 * (p - lo[a]) / span[a] - 1.0
     F = np.zeros(m)
     G = np.zeros((m, d))
-    for r in range(m):
-        val = 1.0
-        for a in range(k):
-            val *= p[a] ** expo[r, a]
-        F[r] = val
-        for a in range(k):
-            if expo[r, a] == 0:
-                continue
-            g = float(expo[r, a])
-            for b in range(k):
-                g *= p[b] ** (expo[r, b] - (1 if a == b else 0))
+    F[0] = 1.0 / H[0, 0]
+    for r in range(1, m):
+        a, s = var[r], parent[r]
+        val = z[a] * F[s]
+        g = z[a] * G[s] + F[s] * dz[a]
+        for j in range(r):
+            h = H[j, r]
+            val -= h * F[j]
             for i in range(d):
-                G[r, i] += g * dp[a, i]
-    return C @ F, C @ G
+                g[i] -= h * G[j, i]
+        F[r] = val / H[r, r]
+        G[r] = g / H[r, r]
+    return F, G
 
 
 class BoxBasis:
@@ -144,24 +145,44 @@ def simplex_data(slots, degree):
         V.append([sum(m ** (a + 2) for m in mu) * slots ** (a + 1) for a in range(k)])
         W.append(weight)
     V = np.array(V)
-    expo = np.array(expo, np.int64)
-    A = np.stack([np.prod(V ** e, axis=1) for e in expo], axis=1) * np.sqrt(W)[:, None]
-    norms = np.linalg.norm(A, axis=0)
-    _, R = np.linalg.qr(A / norms)
-    R *= np.sign(np.diag(R))[:, None]
-    C = np.linalg.inv(R).T / norms
-    return expo, np.tril(C)
+    vertex = [((1 - 1 / slots) ** (a + 2) + (slots - 1) * (-1 / slots) ** (a + 2)) * slots ** (a + 1) for a in range(k)]
+    lo = np.minimum(V.min(0), 0.0)
+    span = np.maximum(V.max(0), vertex) - lo
+    Z = 2 * (V - lo) / span - 1
+    # Vandermonde with Arnoldi: every basis function is a variable times an earlier one, orthogonalised
+    index = {e: r for r, e in enumerate(expo)}
+    m = len(expo)
+    parent = np.zeros(m, np.int64)
+    var = np.zeros(m, np.int64)
+    H = np.zeros((m, m))
+    root = np.sqrt(W)
+    Q = np.zeros((len(W), m))
+    H[0, 0] = np.linalg.norm(root)
+    Q[:, 0] = root / H[0, 0]
+    for r in range(1, m):
+        e = expo[r]
+        a = max(i for i in range(k) if e[i])
+        parent[r] = index[e[:a] + (e[a] - 1,) + e[a + 1:]]
+        var[r] = a
+        q = Z[:, a] * Q[:, parent[r]]
+        for _ in range(2):
+            h = Q[:, :r].T @ q
+            q = q - Q[:, :r] @ h
+            H[:r, r] += h
+        H[r, r] = np.linalg.norm(q)
+        Q[:, r] = q / H[r, r]
+    return parent, var, H, lo, span
 
 
 class SimplexBasis:
     def __init__(self, slots, degree):
-        self.expo, self.C = simplex_data(slots, degree)
-        self.size = len(self.expo)
+        self.parent, self.var, self.H, self.lo, self.span = simplex_data(slots, degree)
+        self.size = len(self.parent)
         self.rhs = np.zeros(self.size)
         self.rhs[0] = 1.0
 
     def __call__(self, v):
-        return simplex_eval(v, self.expo, self.C)
+        return simplex_eval(v, self.parent, self.var, self.H, self.lo, self.span)
 
 
 class Kind:
@@ -232,6 +253,8 @@ class Problem:
         else:
             self.vol = SimplexBasis(5, degree)
             self.fac = SimplexBasis(4, 2 * ((degree + 1) // 2))
+        # evaluation noise of the simplex invariants grows with the degree
+        self.tol = (3e-8 if degree >= 16 else 6e-9 if degree >= 15 else 4e-10) if not self.box and degree >= 13 else 1e-10
         self.kinds = all_kinds(self.box)
         self.kmap = {k.key: k for k in self.kinds}
 
@@ -291,18 +314,28 @@ class Problem:
                 break
             g = J.T @ F
             free = ~(((x <= lo) & (g > 0)) | ((x >= hi) & (g < 0)))
-            A = J[:, free]
-            # minimum norm form: (A A^T + lam I) y = F
-            M = A @ A.T
-            M[np.diag_indices_from(M)] += lam
-            try:
-                step = -A.T @ np.linalg.solve(M, F)
-            except np.linalg.LinAlgError:
+            delta = np.zeros_like(x)
+            failed = False
+            # variables that would leave their bounds are put on the bound and the rest is solved again
+            for _ in range(6):
+                A = J[:, free]
+                # minimum norm form: (A A^T + lam I) y = F + J_fixed delta
+                M = A @ A.T
+                M[np.diag_indices_from(M)] += lam
+                try:
+                    delta[free] = -A.T @ np.linalg.solve(M, F + J[:, ~free] @ delta[~free])
+                except np.linalg.LinAlgError:
+                    failed = True
+                    break
+                out = free & ((x + delta < lo) | (x + delta > hi))
+                if not out.any():
+                    break
+                delta[out] = np.clip(x + delta, lo, hi)[out] - x[out]
+                free = free & ~out
+            if failed:
                 lam *= 10
                 continue
-            xn = x.copy()
-            xn[free] += step
-            xn = np.clip(xn, lo, hi)
+            xn = np.clip(x + delta, lo, hi)
             Fn, _ = self.evaluate(orbits, xn, False)
             rn = np.linalg.norm(Fn)
             if rn < r:
@@ -315,7 +348,7 @@ class Problem:
                 if lam > 1e8:
                     break
             history.append(r)
-            if len(history) > 15 and history[-1] > 0.6 * history[-15] and r > 1e-9:
+            if len(history) > 15 and history[-1] > 0.6 * history[-15] and r > max(1e-9, self.tol):
                 break
         return x, r
 
@@ -410,9 +443,9 @@ def reduce(prob, orbits, x, rng, deadline):
                 continue
             orb, y = join(trial)
             y2, r = prob.solve(orb, y, 40)
-            if r > 1e-10 and r < 0.05:
+            if r > prob.tol and r < 0.05:
                 y2, r = prob.solve(orb, y2, 60)
-            if r < 1e-10:
+            if r < prob.tol:
                 y2, r = prob.solve(orb, y2, 20, 1e-15)
                 orbits, x = orb, y2
                 done = True
@@ -563,6 +596,63 @@ def nnls_start(prob, rng, count):
     return orbits, x, r
 
 
+def lp_start(prob, rng, count, rounds=4, elite=()):
+    """Sparse start: reweighted linear programme over random candidate orbits, cost growing with the orbit size."""
+    from scipy.optimize import linprog
+    nv = prob.vol.size
+    pool, columns = [], []
+    candidates = [(k, np.array([rng.random() for _ in range(k.n)])) for k in prob.kinds
+                  for _ in range(1 if k.n == 0 or (not prob.box and k.n == 1) else count * k.n)]
+    # orbits of earlier good solutions, exact and perturbed, compete with the random ones
+    for orbits, x in elite:
+        for k, p in split(orbits, x):
+            if k.n == 0:
+                continue
+            candidates.append((k, p[:k.n].copy()))
+            for scale in (0.003, 0.02):
+                candidates.append((k, np.clip([a + rng.gauss(0, scale) for a in p[:k.n]], 0, 1)))
+    for k, t in candidates:
+            q = np.concatenate((t, [1.0, 1.0] if k.boundary else [1.0]))
+            F, _ = prob.evaluate([k], q, False)
+            F[0] += 1
+            F[nv] += 1
+            vol = F.copy()
+            vol[nv:] = 0
+            columns.append(vol)
+            pool.append((k, t, False, len(pool)))
+            if k.boundary:
+                fac = F.copy()
+                fac[:nv] = 0
+                columns.append(fac)
+                pool.append((k, t, True, len(pool) - 1))
+    A = np.array(columns).T
+    b = np.zeros(len(A))
+    b[0] = b[nv] = 1
+    power = rng.uniform(0.6, 1.1)
+    size = np.array([k.size * (0.2 if facet else 1.0) for k, _, facet, _ in pool])
+    cost = size ** power * np.array([0.3 + rng.random() for _ in pool])
+    mass = None
+    for it in range(rounds):
+        res = linprog(cost, A_eq=A, b_eq=b, bounds=(0, None), method="highs")
+        if res.status != 0:
+            break
+        mass = res.x
+        owner = np.array([p[3] for p in pool])
+        orbit_mass = np.bincount(owner, mass, len(pool))[owner]
+        cost = size / (orbit_mass + 2e-3)
+    if mass is None:
+        return [], np.zeros(0), 1.0
+    chosen = {}
+    for (k, t, facet, own), m in zip(pool, mass):
+        if m > 1e-11:
+            entry = chosen.setdefault(own, [k, t, 1e-6, 1e-6])
+            entry[3 if facet else 2] = max(m, 1e-6)
+    orbits = [e[0] for e in chosen.values()]
+    x = np.concatenate([np.concatenate((e[1], e[2:] if e[0].boundary else e[2:3])) for e in chosen.values()])
+    x, r = prob.solve(orbits, x, 400)
+    return orbits, x, r
+
+
 def load(prob, path):
     """Recover orbits and masses from a stored rule (facet masses from a least squares fit)."""
     if path == "lobatto":
@@ -632,6 +722,123 @@ def expand(prob, orbits, x):
     return np.array(nodes), np.array(weights)
 
 
+def polish(prob, orbits, x, steps=8, bits=300):
+    """Newton (minimum norm) in high precision on elementary symmetric invariants of the pentatope; None if not a true solution."""
+    import flint
+    n = prob.degree
+    old = flint.ctx.prec
+    flint.ctx.prec = bits
+    try:
+        def exps(slots, degree):
+            return [e for e in itertools.product(*(range(degree // k + 1) for k in range(2, slots + 1)))
+                    if sum(k * a for k, a in zip(range(2, slots + 1), e)) <= degree]
+
+        def elementary(v):
+            e = [flint.arb(1)] + [flint.arb(0)] * len(v)
+            for t in v:
+                for i in range(len(v), 0, -1):
+                    e[i] += e[i - 1] * t
+            return e
+
+        def integrals(slots, ex):
+            fact = [math.factorial(i) for i in range(2 * n + 16)]
+            gens = []
+            for k in range(2, slots + 1):
+                gens.append([tuple(1 if i in s else 0 for i in range(slots)) for s in itertools.combinations(range(slots), k)])
+            polys = {tuple([0] * (slots - 1)): {tuple([0] * slots): 1}}
+
+            def poly(t):
+                if t not in polys:
+                    i = next(i for i in range(slots - 1) if t[i])
+                    base = poly(t[:i] + (t[i] - 1,) + t[i + 1:])
+                    res = {}
+                    for a, c in base.items():
+                        for b in gens[i]:
+                            key = tuple(u + v for u, v in zip(a, b))
+                            res[key] = res.get(key, 0) + c
+                    polys[t] = res
+                return polys[t]
+
+            out = []
+            for t in ex:
+                num = {}
+                for a, c in poly(t).items():
+                    d = sum(a)
+                    num[d] = num.get(d, 0) + c * math.prod(fact[i] for i in a)
+                total = sum(flint.fmpq(v * fact[slots - 1], fact[d + slots - 1]) for d, v in num.items())
+                out.append(flint.arb(total))
+            return out
+
+        vex, fex = exps(5, n), exps(4, 2 * ((n + 1) // 2))
+        vi, fi = integrals(5, vex), integrals(4, fex)
+        nv, nf = len(vex), len(fex)
+
+        def values(v, ex):
+            e = elementary(v)[2:]
+            pw = [[flint.arb(1)] for _ in e]
+            for i, t in enumerate(e):
+                for _ in range(n // 2 + 1):
+                    pw[i].append(pw[i][-1] * t)
+            return [math.prod((pw[i][a] for i, a in enumerate(t)), start=flint.arb(1)) for t in ex]
+
+        z = [flint.arb(float(a)) for a in x]
+        h = flint.arb(1) / flint.arb(2) ** (bits // 2)
+        for it in range(steps):
+            F = [-a for a in vi] + [-a for a in fi]
+            columns = []
+            pos = 0
+            for k in orbits:
+                t = z[pos:pos + k.n]
+                mass = z[pos + k.n]
+
+                def point(t):
+                    u = [t[j] if j >= 0 else flint.arb(0) for j in k.idx.tolist()]
+                    s = sum(u, flint.arb(0))
+                    return [a / s for a in u]
+
+                v = point(t)
+                f = values(v, vex)
+                f2 = values([v[i] for i in k.keep], fex) if k.boundary else None
+                fm = z[pos + k.n + 1] if k.boundary else None
+                for r in range(nv):
+                    F[r] += mass * f[r]
+                if k.boundary:
+                    for r in range(nf):
+                        F[nv + r] += fm * f2[r]
+                for j in range(k.n):
+                    tj = list(t)
+                    tj[j] += h
+                    vj = point(tj)
+                    col = [mass * (a - b) / h for a, b in zip(values(vj, vex), f)]
+                    if k.boundary:
+                        col += [fm * (a - b) / h for a, b in zip(values([vj[i] for i in k.keep], fex), f2)]
+                    else:
+                        col += [flint.arb(0)] * nf
+                    columns.append(col)
+                columns.append(f + [flint.arb(0)] * nf)
+                if k.boundary:
+                    columns.append([flint.arb(0)] * nv + f2)
+                pos += k.n + (2 if k.boundary else 1)
+            res = max(float(abs(a).mid()) for a in F)
+            print(f"    polish {it}: {res:.1e}", flush=True)
+            if res < 1e-30:
+                out = np.array([float(a.mid()) for a in z])
+                lo, hi = prob.bounds(orbits)
+                return out if (out >= 0).all() and (out <= hi).all() else None
+            scale = [max(flint.arb(1) / 10 ** 40, sum((col[r] * col[r] for col in columns), flint.arb(0)).sqrt()).mid() for r in range(nv + nf)]
+            J = flint.arb_mat([[(col[r] / scale[r]).mid() for col in columns] for r in range(nv + nf)])
+            M = J * J.transpose()
+            for r in range(nv + nf):
+                M[r, r] += flint.arb(1) / 10 ** 50
+            b = flint.arb_mat([[(F[r] / scale[r]).mid()] for r in range(nv + nf)])
+            y = M.mid().solve(b, algorithm="approx")
+            step = J.transpose() * y
+            z = [(a - step[i, 0]).mid() for i, a in enumerate(z)]
+        return None
+    finally:
+        flint.ctx.prec = old
+
+
 def distinct(nodes):
     a = np.round(nodes, 6)
     return len(np.unique(a, axis=0)) == len(a)
@@ -640,6 +847,10 @@ def distinct(nodes):
 def write(prob, orbits, x, out, seed, command):
     import boundary_check as bc
     from rule_io import write_rule
+    if not prob.box and prob.degree >= 13:
+        x = polish(prob, orbits, x)
+        if x is None:
+            return None
     nodes, weights = expand(prob, orbits, x)
     n = prob.degree
     if not distinct(nodes):
@@ -652,7 +863,8 @@ def write(prob, orbits, x, out, seed, command):
                 points=len(nodes), quality="PI", origin="found", symmetry="full", status="proposed",
                 nodes=nodes.tolist(), weights=weights.tolist(),
                 method="Projected Levenberg-Marquardt on fully symmetric orbits with volume and facet masses, "
-                       "followed by greedy orbit elimination and orbit specialisation.",
+                       "followed by greedy orbit elimination and orbit specialisation."
+                       + ("" if prob.box or n < 13 else " Newton polish in 300 bit arithmetic."),
                 reproduce=dict(script="code/collocated_4d_lm.py", seed=seed, command=command))
     d = Path(out) / "atlas/sym/boundary_collocated" / prob.domain
     d.mkdir(parents=True, exist_ok=True)
@@ -688,9 +900,9 @@ def main():
         if args.init:
             command += f" --init {args.init[di]}"
             previous = None
-            if args.init[di] == "nnls":
+            if args.init[di] in ("nnls", "lp"):
                 command += f" --candidates {args.candidates}"
-            if args.init[di] not in ("lobatto", "nnls"):
+            if args.init[di] not in ("lobatto", "nnls", "lp"):
                 previous = json.load(open(args.init[di])).get("reproduce", {}).get("command")
             if args.ruin:
                 command += " --ruin"
@@ -700,12 +912,13 @@ def main():
                 command = previous + " && " + command
         print(f"degree {n}: equations {prob.vol.size}+{prob.fac.size}", flush=True)
         pool = []
+        elite = []
         current = None
         stall = 0
-        if args.init and args.init[di] != "nnls":
+        if args.init and args.init[di] not in ("nnls", "lp"):
             orbits, x, r = load(prob, args.init[di])
             print(f"  loaded residual {r:.2e} nodes {nodes_of(orbits)}", flush=True)
-            if r < 1e-10:
+            if r < prob.tol:
                 current = reduce(prob, orbits, x, rng, deadline)
                 # Initial reduction can consume the entire budget. Save it before
                 # a randomized restart replaces the support or the deadline exits.
@@ -718,16 +931,22 @@ def main():
                         print(f"  {ident} after initial reduction", flush=True)
         explore = time.time() + args.seconds * (0.0 if current else args.explore)
         while time.time() < deadline:
-            if args.init and args.init[di] == "nnls":
+            if args.init and args.init[di] in ("nnls", "lp"):
                 starts += 1
-                orbits, x, r = nnls_start(prob, rng, args.candidates)
-                if r > 1e-10:
+                if args.init[di] == "nnls":
+                    orbits, x, r = nnls_start(prob, rng, args.candidates)
+                else:
+                    use = [e[1:] for e in elite if rng.random() < 0.6] if starts % 3 else []
+                    orbits, x, r = lp_start(prob, rng, args.candidates, elite=use)
+                if r > prob.tol:
                     print(f"    nnls residual {r:.1e}", flush=True)
                     continue
                 solved += 1
                 print(f"    start {nodes_of(orbits)}", flush=True)
                 orbits, x = reduce(prob, orbits, x, rng, deadline)
                 print(f"    reduced {nodes_of(orbits)}", flush=True)
+                elite.append((nodes_of(orbits), orbits, x))
+                elite = sorted(elite, key=lambda e: e[0])[:8]
             elif args.restart and args.init:
                 starts += 1
                 orbits, x, _ = load(prob, args.init[di])
@@ -737,7 +956,7 @@ def main():
                 orbits, x = enlarge(prob, *current, rng)
                 x, r = prob.solve(orbits, x, 200)
                 stall += 1
-                if r > 1e-10:
+                if r > prob.tol:
                     continue
                 solved += 1
                 orbits, x = reduce(prob, orbits, x, rng, deadline)
@@ -755,7 +974,7 @@ def main():
                 starts += 1
                 orbits, x = random_start(prob, rng, args.factor * rng.uniform(0.85, 1.4))
                 x, r = prob.solve(orbits, x, 120)
-                if r > 1e-10:
+                if r > prob.tol:
                     continue
                 solved += 1
                 if nodes_of(orbits) > 6 * min(best, lowest):
@@ -768,7 +987,7 @@ def main():
                 orbits, x = mutate(prob, *current, rng)
                 x, r = prob.solve(orbits, x, 100)
                 stall += 1
-                if r > 1e-10:
+                if r > prob.tol:
                     if stall > args.stall:
                         stall = 0
                         current = rng.choice(pool)[2:] if pool and rng.random() < 0.7 else None
