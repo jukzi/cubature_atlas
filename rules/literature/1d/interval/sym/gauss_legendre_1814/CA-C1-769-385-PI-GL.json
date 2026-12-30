@@ -400,5 +400,6 @@
   [0.9998974810801919, 0.00011623370485464272],
   [0.9999805425131658, 4.993403268200133e-05]
  ],
- "interpolation": {"degree": 384, "condition": 12.775098045601023}
+ "interpolation": {"degree": 384, "condition": 12.775098045601023},
+ "embedding": {"status":"no_reduction","degree":767,"points":385}
 }

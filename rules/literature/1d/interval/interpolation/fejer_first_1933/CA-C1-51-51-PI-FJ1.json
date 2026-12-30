@@ -222,5 +222,6 @@
    0.9995257197133659,
    0.0016552452755502559
   ]
- ]
+ ],
+ "embedding": {"status":"no_reduction","degree":49,"points":51}
 }
