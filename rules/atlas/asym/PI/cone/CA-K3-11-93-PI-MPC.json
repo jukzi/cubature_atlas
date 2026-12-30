@@ -11,7 +11,7 @@
  "method": "Mass-weighted nearest-node/orbit centroid merges from CA-K3-11-104-PI-MPC (symmetry none), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Degree continuation from CA-K3-10-75-PI-MPC with mass-preserving split nodes, full Zernike-Jacobi moments and physical polar trust region. Adaptive orbit-mass continuation from CA-K3-10-76-PI-MPC (symmetry none), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Mass-weighted nearest-node/orbit centroid merges from CA-K3-10-88-PI-MPC (symmetry none), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Degree continuation from CA-K3-09-57-PI-MPC with mass-preserving split nodes, full Zernike-Jacobi moments and physical polar trust region. Mass-weighted nearest-node/orbit centroid merges from CA-K3-09-58-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_warm.py", "seed": 20261329, "command": "python code/round_volume_search.py --domain cone --degree 9 --min-n 58 --max-n 63 --basis jacobi --starts 3 --max-evals 220 --seconds 70 --seed 20261329 --out cone9j && python code/round_volume_warm.py --source rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json --degree 9 --margin 1e-7 --seconds 90 --tries 12 --iterations 150 --max-removals 3 --out cone9 && python code/cone_degree_extend.py --source rules/atlas/asym/PI/cone/CA-K3-09-57-PI-MPC.json --degree 10 --points 88 --seed 20261352 --seconds 90 --direct --out ext10direct && python code/round_volume_warm.py --source ext10direct/CA-K3-10-88-PI-MPC.json --degree 10 --margin 1e-7 --seconds 120 --max-removals 18 --tries 16 --iterations 180 --out cone10warm && python code/round_volume_warm.py --source cone10warm/CA-K3-10-76-PI-MPC.json --degree 10 --polar --fade --margin 1e-7 --seconds 90 --tries 8 --iterations 150 --max-removals 4 --out cone10polar && python code/cone_degree_extend.py --source cone10polar/CA-K3-10-75-PI-MPC.json --degree 11 --points 104 --seed 20261353 --seconds 90 --direct --out ext11direct && python code/round_volume_warm.py --source ext11direct/CA-K3-11-104-PI-MPC.json --degree 11 --margin 1e-7 --seconds 130 --max-removals 16 --tries 12 --iterations 180 --out cone11warm"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 1.0601848938211723e-16,
  "nodes": [
   [-0.023653249752889238, -0.018983485140403027, 0.07928084208686231, 0.0017222194404408308],
@@ -107,5 +107,6 @@
   [-0.21411709047463587, 0.38048805452637324, 0.7528152314679077, 0.023290765441902585],
   [-0.22852937708568888, 0.22625685466797069, 0.878698268449185, 0.0173485945409508],
   [-0.6141950587920499, 0.2945832839697598, 0.9947867385539545, 0.005266619596221455]
- ]
+ ],
+ "interpolation": {"degree": 6, "condition": 25.395995225680544}
 }
