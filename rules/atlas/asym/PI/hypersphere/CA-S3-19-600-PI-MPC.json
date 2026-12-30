@@ -616,5 +616,6 @@
  "symmetry": "g8",
  "reference": 116,
  "interpolation": {"degree": 10, "condition": 722906687478.5841},
- "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-19-600-PI-GR13.json"
+ "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-19-600-PI-GR13.json",
+ "embedding": {"status":"unavailable","degree":17}
 }

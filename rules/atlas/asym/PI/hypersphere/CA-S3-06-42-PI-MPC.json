@@ -57,5 +57,6 @@
   [-0.7026606421633816, 0.07917084030464813, -0.4408738668949674, 0.5528383429982752, 0.4699811619566361]
  ],
  "copied_from": "rules/literature/3d/hypersphere/asym/sloane_hardin_cara_2003/CA-S3-06-42-PI-SHC.json",
- "interpolation": {"degree": 3, "condition": 1.0000000000000004}
+ "interpolation": {"degree": 3, "condition": 1.0000000000000004},
+ "embedding": {"status":"no_reduction","degree":4,"points":42}
 }

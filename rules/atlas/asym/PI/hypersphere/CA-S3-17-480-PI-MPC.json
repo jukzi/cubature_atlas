@@ -496,5 +496,6 @@
  "symmetry": "g8",
  "reference": 116,
  "interpolation": {"degree": 9, "condition": 12.175270012746106},
- "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-17-480-PI-GR13.json"
+ "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-17-480-PI-GR13.json",
+ "embedding": {"status":"unavailable","degree":15}
 }

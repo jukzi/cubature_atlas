@@ -70,5 +70,6 @@
    2.4674011002723395
   ]
  ],
- "interpolation": {"degree": 1, "condition": 1.0000000000000004}
+ "interpolation": {"degree": 1, "condition": 1.0000000000000004},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[0,9.86960440108936],[1,9.86960440108936]],"certificate":{"status":"proven","proved":true,"sha":"841cd474273d6d13d4d27c9bb8b7c1b4ba0b4bcac567714443f787b3c6cf649e","stored_res_bound":1.399413241778645e-16,"mode":"joint-surface-krawczyk","dist":2.7623310362123974e-15,"equations":11,"antipodal":true}}
 }

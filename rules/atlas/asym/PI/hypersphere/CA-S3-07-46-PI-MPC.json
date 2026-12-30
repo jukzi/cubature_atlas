@@ -62,5 +62,6 @@
  "symmetry": "g4",
  "reference": 116,
  "interpolation": {"degree": 3, "condition": 1.2247448713911637},
- "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-07-46-PI-GR13.json"
+ "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-07-46-PI-GR13.json",
+ "embedding": {"status":"no_reduction","degree":5,"points":46}
 }
