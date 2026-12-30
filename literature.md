@@ -728,6 +728,12 @@ Treats stagnation of Levenberg–Marquardt on ill-conditioned problems and propo
 
 > We examine the local convergence of the Levenberg–Marquardt method for the solution of nonlinear least squares problems that are rank-deficient and have nonzero residual. We show that replacing the Jacobian by a truncated singular value decomposition can be numerically unstable. We recommend instead the use of subset selection. We corroborate our recommendations by perturbation analyses and numerical experiments.
 
+### A. Cuyt, B. Benouahmane, Hamsapriye, I. Yaman: [Symbolic–numeric Gaussian cubature rules](https://doi.org/10.1016/j.apnum.2011.03.003). Applied Numerical Mathematics 61 (2011), 929–945.
+
+Sections 3 and 6 use parameter-dependent directional projections and a polynomial-basis decomposition rather than a fixed set of multivariate evaluation nodes. Section 7 relates these to known Radon disk formulas; useful for projected-moment initialization but not a new independent Atlas rule.
+
+> Summary: the paper constructs parameterized Gaussian formulas using spherical orthogonal polynomials and relates them to multivariate polynomial integration and familiar fixed-node cubatures.
+
 ### S. De Marchi, M. Marchioro, A. Sommariva: Polynomial approximation and cubature at approximate Fekete and Leja points of the cylinder. Applied Mathematics and Computation 218 (2012), 10617–10629. <https://doi.org/10.1016/j.amc.2012.04.023>
 
 Candidate method for cylinder interpolation; the article describes extracting approximate Fekete or Leja points by matrix pivoting, not a prescribed mathematical formula with fixed nodes.

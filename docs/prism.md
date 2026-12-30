@@ -12,3 +12,7 @@
 
 - Interpolatory q10/286, q11/364, q12/455 with positive LP on reflected-simplex × uniform vertical interior samples, stable Dubiner × Legendre, exact dimensions and stock residual <=8.88e-16. Conditions 982,1257,3821.
 - D3h boundary-collocated q10 triangle-SBP × Lobatto 252→217 (positive minw9.17e-7, old213 fragile), q11 343→262 (minw4.74e-6); independent triangle traces36/49 nodes and square traces45/52. Further q10/214 failed 2.17e-9, q11/259 failed .0004527. `prism_sbp_warm.py` outputs only reduced warm starts.
+
+- Prism BC q12 triangle-SBP × Lobatto 392→328, below estimate339; fixed actual face traces 49 triangle/64 square nodes each, D3h and positive volume, stock family PASS, residual1.2768e-14, minw8.44e-7, sep .03467. Earlier near-328 trial failed 5.51e-8, longer fits from 334 failed1.37e-9, another distinct layout succeeded.
+- Prism BC q13 product480→388→385; resume from 388 with longer trust-region fits →382→379 (estimate381), positive independent faces 60 triangle/72 square nodes each. Stock family PASS residual4.44e-16, minw8.34e-7, sep .01246. Further 377 failed .02247. Generator prism_sbp_resume.py; no unchanged product emitted.
+- Direct resume of final q12/328 to 322–327 failed; best 322 residual1.5312e-4. No smaller valid candidate.
