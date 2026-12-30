@@ -8,7 +8,7 @@
  "family": "minimal_fully_symmetric",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "Full-symmetry orbit warm elevation/reduction from CA-C4-19-2177-PI-MSYM, optimized nodes and weights; invariant analytic Jacobian. Source method: Full-symmetry orbit warm elevation/reduction from CA-C4-17-1384-PI-MSYM; optimized nodes and weights; invariant analytic Jacobian. Source method: Exact copy of rules/literature/4d/frontin_2021/tesseract/CA-C4-17-1384-PI-FR.json; nodes and weights unchanged. Published expanded nodes and weights (32 digits), rounded once to binary64. Imported by code/import_frontin_2021.py.",
  "reproduce": {"script": "code/four_d_warm_search.py", "seed": 42, "command": "python code/four_d_warm_search.py --domain tesseract --degree 19 --family minimal_fully_symmetric --from-rule rules/atlas/sym/PI/tesseract/CA-C4-17-1384-PI-MSYM.json --max-nodes 2218 --seed 42 --seconds 30.0 --tries 8 --out results && python code/four_d_warm_search.py --domain tesseract --degree 21 --family minimal_fully_symmetric --from-rule rules/atlas/sym/PI/tesseract/CA-C4-19-2177-PI-MSYM.json --max-nodes 3167 --seed 510795080 --seconds 153.0 --tries 8 --out results"},
