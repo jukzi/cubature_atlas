@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "D4 reflection folding of CA-K3-14-185-PI-MPC followed by weighted orbit centroid merging and bounded orthonormal collapsed Jacobi refit. Gauss-Jacobi product start from disk rule CA-B2-15-44-PI-MPC, then orbit elimination (C4)",
  "reproduce": {"script": "code/cone_sym_fold.py", "seed": null, "command": "disk rule x Gauss-Jacobi heights, C4 orbit elimination && python code/cone_sym_fold.py --degree 12 --target 165 --seed 20261230 --seconds 60 --from-rule rules/atlas/asym/PI/cone/CA-K3-14-185-PI-MPC.json --out results/cone-sym12"},
@@ -171,5 +171,6 @@
   [0.0, 0.0, 0.02270203672409544, 0.0002862260872260817]
  ],
  "residual_reported": 2.650462234552931e-16,
- "id": "CA-K3-12-157-PI-MSYM"
+ "id": "CA-K3-12-157-PI-MSYM",
+ "interpolation": {"degree": 7, "condition": 1795511689460.467}
 }
