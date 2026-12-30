@@ -9,7 +9,7 @@
  "symmetry": "g2",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.7131983581096285, 0.517233685724149, 0.8887226120206162, 0.059146856022564406],
   [0.5509639920510669, -0.17184859264972446, 0.1295727829688993, 0.2208274556114378],
@@ -77,5 +77,6 @@
   [-0.472432151434627, 0.6028776226444005, 0.9810623558117986, 0.0339598936061941]
  ],
  "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
- "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python /home/user/cubature_atlas/code/gap_search.py --out cylinder --central --tries 8 cylinder 9 TW 64"}
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python /home/user/cubature_atlas/code/gap_search.py --out cylinder --central --tries 8 cylinder 9 TW 64"},
+ "interpolation": {"degree": 4, "condition": 3.4767637755020107}
 }
