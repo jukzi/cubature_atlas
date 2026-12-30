@@ -758,6 +758,9 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
             key = rule_symmetry_key(r)
             if not best_symmetric_rule(r):
                 errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
+    if fam_id == "boundary_collocated" and dom == "pyramid":
+        if not boundary_check.is_boundary_collocated(dom, X, W, n, rule_symmetry_key(r)):
+            errs.append("%s: pyramid boundary collocation requires positive quadrature on all five faces" % where)
     if fam_id == "boundary_collocated_recursive":
         Xr, Wr = np.array(r["nodes"], dtype=float), np.array(r["weights"], dtype=float)
         sym_key = rule_symmetry_key(r)
