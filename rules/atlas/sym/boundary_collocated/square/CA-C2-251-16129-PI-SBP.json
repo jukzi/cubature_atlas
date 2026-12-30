@@ -80664,5 +80664,6 @@
    1.562109448229982e-08
   ]
  ],
- "interpolation": {"degree": 126, "condition": 100.77181732833223}
+ "interpolation": {"degree": 126, "condition": 100.77181732833223},
+ "embedding": {"status":"unavailable","degree":249}
 }

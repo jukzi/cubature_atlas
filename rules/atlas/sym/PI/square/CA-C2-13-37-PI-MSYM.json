@@ -53,5 +53,6 @@
  ],
  "copied_from": "rules/rabinowitz_richter_1969/square/CA-C2-13-37-PI-RR.json",
  "reference": 62,
- "interpolation": {"degree": 6, "condition": 3.000131473356265}
+ "interpolation": {"degree": 6, "condition": 3.000131473356265},
+ "embedding": {"status":"no_reduction","degree":11,"points":37}
 }
