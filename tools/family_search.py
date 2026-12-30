@@ -3,7 +3,7 @@ import argparse
 from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache
-from itertools import count, product
+from itertools import product
 import json
 from math import ceil, comb, factorial, log, prod
 import os
@@ -111,13 +111,12 @@ def gaps(rows, degree=None, maximum=None):
 
 
 def iter_jobs(series, degree=None, maximum=None, *, continuous=False, blocked=None):
-    """Plan finite previews or fairly revisit gaps in continuous rounds.
+    """Plan finite previews or prioritize small gaps across every series.
 
-    A round offers at most one attempt per domain/family. Retry the least
-    attempted gaps near demonstrated degrees before spending more time far
-    beyond the known frontier. Probe one new odd degree with exponential
-    backoff until success extends that frontier; there is no degree ceiling
-    other than a backend's actual supported range.
+    A retry carries a degree-equivalent penalty, so persistent small gaps
+    do not starve higher degrees or other families. Probe beyond the known
+    frontier with exponential backoff; refresh catalogs periodically and
+    immediately after each attempted job.
     """
     series = sorted(series)
     if not series:
@@ -139,12 +138,22 @@ def iter_jobs(series, degree=None, maximum=None, *, continuous=False, blocked=No
                     if key[0] in FOUR_D and logical_family(key[1]) in BOUNDARY else None)
               for key in series}
 
-    for sweep in count(1):
-        active = False
+    # A fresh degree 13 is preferred to a second attempt at degree 3,
+    # for example, but a degree 33 job need not precede all retries of
+    # the small new-domain gaps. This is a priority, not a degree limit.
+    retry_penalty = 12
+    step = 0
+    last_epoch = 0
+    while True:
+        sweep = step // len(series) + 1
+        if sweep != last_epoch:
+            if sweep != 1:
+                snapshots = {key: catalog(key[1], key[0]) for key in series}
+            last_epoch = sweep
+        plans = []
         for key in series:
             domain, folder = key
-            rows = snapshots[key] if sweep == 1 else catalog(folder, domain)
-            have = {r.degree for r in rows}
+            have = {r.degree for r in snapshots[key]}
             last = max(have, default=0)
             if last > highest[key]:
                 highest[key] = last
@@ -166,22 +175,24 @@ def iter_jobs(series, degree=None, maximum=None, *, continuous=False, blocked=No
             if not choices:
                 continue
             visits = attempted[key]
-            # Distance is a proxy for availability of warm starts; the
-            # attempt count prevents an awkward low-degree gap monopolizing
-            # a family. Every eligible gap is eventually revisited.
             def priority(n):
-                distance = min((abs(n-d) for d in have), default=n)
-                return visits.get(n, 0), distance, n
+                return n + retry_penalty*visits.get(n, 0), visits.get(n, 0), n
             n = min(choices, key=priority)
-            visits[n] = visits.get(n, 0)+1
-            active = True
-            yield n, domain, folder
+            plans.append((priority(n), domain, folder))
 
-        if not active:
-            # All currently available work is filled or mathematically
-            # ruled out. Don't spin while waiting for a later probe or a
-            # concurrent catalog update; Ctrl+C still interrupts normally.
+        if not plans:
+            # Filled or blocked frontier: wait for a later probe or a
+            # concurrent catalog update instead of spinning.
             time.sleep(1)
+            step += len(series)
+            continue
+        (_, _, n), domain, folder = min(plans)
+        key = (domain, folder)
+        visits = attempted[key]
+        visits[n] = visits.get(n, 0)+1
+        step += 1
+        yield n, domain, folder
+        snapshots[key] = catalog(folder, domain)
 
 
 def degree_present(folder, domain, degree):

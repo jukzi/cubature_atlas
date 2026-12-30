@@ -480,14 +480,32 @@ class SearchTests(unittest.TestCase):
                     for n in existing[domain, folder]]
         with patch.object(search, "catalog", side_effect=rows):
             actual = list(islice(search.iter_jobs(series, continuous=True), 60))
-        for i in range(0, len(actual), len(series)):
-            self.assertEqual([(dom, folder) for _, dom, folder in actual[i:i+len(series)]],
-                             sorted(series))
-        self.assertEqual([n for n, _, _ in actual[:3]], [5, 3, 3])
+        self.assertEqual([n for n, _, _ in actual[:3]], [1, 3, 3])
+        self.assertEqual({(dom, folder) for _, dom, folder in actual}, set(series))
         self.assertGreater(max(n for n, _, _ in actual), 11)
         self.assertLessEqual(max(n for n, _, _ in actual), 15)
         self.assertLess(len(set(actual)), len(actual))
         self.assertTrue(all(n not in existing[dom, folder] for n, dom, folder in actual))
+
+    def test_continuous_prefers_small_new_domain_gaps_to_ball_33(self):
+        from itertools import islice
+        a, b = self.family("equal_weights"), self.family(search.PI)
+        series = [("ball", a), ("cone", b), ("shell", a), ("torus", a)]
+        existing = {("ball", a): set(range(1, 33, 2)), ("cone", b): set(),
+                    ("shell", a): {1, 3, 5, 7}, ("torus", a): {1, 3, 5, 7, 9, 11}}
+        def rows(folder, domain):
+            return [search.Entry(Path("stored"), n, 1, "PI")
+                    for n in existing[domain, folder]]
+        with patch.object(search, "catalog", side_effect=rows):
+            actual = list(islice(search.iter_jobs(series, continuous=True), 120))
+        self.assertEqual(actual[0], (1, "cone", b))
+        first_ball = actual.index((33, "ball", a))
+        for gap in ((3, "cone", b), (5, "cone", b), (9, "shell", a),
+                    (11, "shell", a), (13, "torus", a)):
+            self.assertLess(actual.index(gap), first_ball)
+        # Repeatedly unsuccessful small gaps cannot prevent visiting ball 33.
+        self.assertLess(first_ball, 100)
+        self.assertGreater(actual.count((1, "cone", b)), 1)
 
     def test_continuous_replans_concurrent_frontier_and_blocks_impossible_jobs(self):
         folder = self.family(search.PI)
@@ -1230,3 +1248,4 @@ class SearchTests(unittest.TestCase):
             np.testing.assert_allclose(values, [[1, 1], [0, 0], [0, 0.25]])
             np.testing.assert_allclose(jac[1], [[0.7, 0], [0, 0.5]])
             np.testing.assert_allclose(jac[2], [[0, 0], [1, 0]])
+
