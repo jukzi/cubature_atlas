@@ -1,0 +1,22 @@
+{
+  "id": "stoyanova_1992",
+  "tag": "ST92",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Stoyanova (1992)",
+    "de": "Stoyanova (1992)"
+  },
+  "short": {
+    "en": "Stoyanova 1992",
+    "de": "Stoyanova 1992"
+  },
+  "description": {
+    "en": "Degree-15 formulas for integration on spheres, symmetric under all signed coordinate permutations. Some weights are negative.",
+    "de": "Formeln vom Grad 15 zur Integration auf Kugeloberflächen, symmetrisch unter allen vorzeichenbehafteten Koordinatenpermutationen. Einige Gewichte sind negativ."
+  },
+  "references": [
+    160
+  ],
+  "author": "S. B. Stoyanova"
+}

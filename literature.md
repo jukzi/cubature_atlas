@@ -211,6 +211,12 @@ Cited by the non-symmetric polyhedral sphere literature family for the published
 
 > Summary in our own words: The paper presents constructions of spherical designs, including a continuous family of 12-point spherical 4-designs and exact 16-point spherical 5-designs, with algebraic descriptions of their point sets.
 
+### S. B. Stoyanova: Cubature formulae of the fifteenth degree of accuracy for a hypersphere. Comput. Math. Math. Phys. 32(12) (1992) 1675–1683. <https://www.mathnet.ru/eng/zvmmf2787>
+
+Equation (9) is evaluated algebraically for S² and S³ by `code/import_stoyanova_1992.py`, yielding signed 15th-degree formulas with exact normalized moment identities. The decimal tables are not transcribed.
+
+> No abstract available
+
 ### R. Cools, K. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7(3) (2000) 477–485. <https://doi.org/10.1007/BF03012263>
 
 Disk rules of degree 17 (57 points), 19 (69 points) and 21 (88 points), stored in the family `cools_kim_2000`, made by `code/import_cools_kim_2000.py`.
