@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "boundary_collocated",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Exact rational squared-radius and orbit-mass fit with two interior orbits and positive 26-point spherical traces on both boundaries.",
@@ -79,5 +79,6 @@
   [0.4472135954999579, -0.4472135954999579, 0.4472135954999579, 0.19436309860808124],
   [0.4472135954999579, 0.4472135954999579, -0.4472135954999579, 0.19436309860808124],
   [0.4472135954999579, 0.4472135954999579, 0.4472135954999579, 0.19436309860808124]
- ]
+ ],
+ "interpolation": {"degree": 3, "condition": 1.7435677400724727}
 }
