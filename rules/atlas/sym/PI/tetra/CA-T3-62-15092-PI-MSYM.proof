@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-62-15092-PI-MSYM",
+ "file": "rules/atlas/sym/PI/tetra/CA-T3-62-15092-PI-MSYM.json",
+ "domain": "tetra",
+ "degree": 62,
+ "points": 15092,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "87ac734fe6274b09",
+ "stored": {
+  "res_bound": 3.210007488611753e-14,
+  "res_ok": true,
+  "margin_exact": 0.00010021103218922202,
+  "minw_exact": 1.0368365400638737e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.168607672857298e-29,
+  "kratio": 0.666682650282185,
+  "mode": "sym24+dw-centre",
+  "equations": 2845,
+  "unknowns": 3527,
+  "dist": 2.920998862471663e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 286.81,
+ "ok_stored": true,
+ "ok_exist": true
+}
