@@ -35,5 +35,6 @@
    1.0,
    0.39269908169872586
   ]
- ]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0}
 }
