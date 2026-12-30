@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-12-164-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cone/CA-K3-12-164-PI-TW.json",
+ "domain": "cone",
+ "degree": 12,
+ "points": 164,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "66bb94f42d284d7f",
+ "stored": {
+  "res_bound": 1.7661826503958725e-16,
+  "res_ok": true,
+  "margin_exact": 0.0020739150815776222,
+  "minw_exact": 0.0006629119471080237,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 1.1990169936996984e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 455,
+  "unknowns": 656,
+  "rotation_order": 1,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.990169925006811e-15,
+  "dw": 2.950168440439724e-17
+ },
+ "seconds": 13.47,
+ "ok_stored": true,
+ "ok_exist": true
+}
