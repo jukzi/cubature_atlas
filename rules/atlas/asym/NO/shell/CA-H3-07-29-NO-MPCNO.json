@@ -43,5 +43,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Antipodal warm start with strictly negative fixed central node and whitened moment refit. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
  "reproduce": {"script": "rules/atlas/asym/NO/search.py", "seed": 1051188146, "command": "python rules/atlas/asym/NO/search.py --domain shell --degree 7 --seed 1051188146 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/shell_no_central_refit.py --source results/CA-H3-07-29-NO-MPCNO.json --target results/CA-H3-07-29-NO-MPCNO.json --points 29 --seed 29431 --centre-weight -0.01 --out results"},
- "interpolation": {"degree": 3, "condition": 18.667217274160357}
+ "interpolation": {"degree": 3, "condition": 18.667217274160357},
+ "embedding": {"status":"no_reduction","degree":5,"points":29}
 }
