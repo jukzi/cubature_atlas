@@ -11,6 +11,7 @@ Counts of literature rules without stored points are not included
 import argparse
 import glob
 from rule_paths import rule_files
+from domain_order import DOMAINS
 import json
 import os
 
@@ -80,7 +81,7 @@ def state_rows(best, domain_filter=None, min_degree=1):
             max_degree[domain] = max(max_degree[domain], degree)
 
     rows = []
-    for domain in sorted(DIM):
+    for domain in DOMAINS:
         if domain_filter and domain != domain_filter:
             continue
         for degree in range(max(1, min_degree), max_degree[domain] + 1):

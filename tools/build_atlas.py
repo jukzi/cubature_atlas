@@ -48,6 +48,7 @@ from atlas_symmetry import rule_symmetry_key, symmetry_display, best_symmetric_r
 import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
+from domain_order import DOMAINS, DOMAIN_ORDER
 from rule_paths import (INTERVAL_FOLDERS, domain_directory, domain_directories,
                         family_directory, family_directories, rule_files, rule_file, relocated_rule_path, legacy_redirect_folders, LITERATURE_HOMES, INTRINSIC_DIMENSION, ATLAS_FOLDERS)
 
@@ -59,7 +60,6 @@ REPO_URL = "https://github.com/jukzi/cubature_atlas"
 CONCEPT_DOI = "10.5281/zenodo.24037245"
 MIN_MAXN = 50
 
-DOMAINS = ["interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "cylinder", "cone", "tesseract", "pentatope", "hyperball", "sphere3"]
 SHELL_R = 0.5  # inner radius of the spherical shell (outer radius 1)
 TORUS_R = 2.0  # ring radius R of the torus surface; the tube radius is a = 1 (ratio R / a = 2)
 SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "shell": "H3", "prism": "W3", "disk": "B2", "torus": "Q3", "cylinder": "Y3", "cone": "K3", "tesseract": "C4", "pentatope": "T4", "hyperball": "B4", "sphere3": "S3"}
@@ -1309,7 +1309,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
     out_f = []
     for f in fams:
         rules = {}
-        for r in sorted(f["rules"], key=lambda x: (x["domain"], x["degree"], x["points"])):
+        for r in sorted(f["rules"], key=lambda x: (DOMAIN_ORDER[x["domain"]], x["degree"], x["points"])):
             entry = {
                 "id": r["id"],
                 "deg": r["degree"],
@@ -1487,7 +1487,7 @@ def index_page(fams, lang, t):
     for f in fams:
         parts.append("<h2>%s</h2><p>%s<br><small>rules/%s/</small></p><ul>" % (
             html.escape(family_text(f, "name", lang)), html.escape(family_text(f, "description", lang)), f["id"]))
-        for r in sorted(f["rules"], key=lambda x: (DOMAINS.index(x["domain"]), x["degree"], x["points"])):
+        for r in sorted(f["rules"], key=lambda x: (DOMAIN_ORDER[x["domain"]], x["degree"], x["points"])):
             # A static search result carries the mathematical information,
             # not just the internal identifier. Every link opens exact source data.
             q = r.get("_q", r.get("quality", ""))
@@ -1766,7 +1766,7 @@ def main():
     print("Finished metadata and proof checks in %.2fs" % (time.perf_counter() - started), flush=True)
     total =sum(len(f["rules"]) for f in fams)
     for f in fams:
-        doms = sorted({r["domain"] for r in f["rules"]}, key=DOMAINS.index)
+        doms = sorted({r["domain"] for r in f["rules"]}, key=DOMAIN_ORDER.__getitem__)
         if args.site_only:
             print("%-40s %-10s %4d rules  %s" % (f["id"], f["role"], len(f["rules"]), ",".join(doms)))
         else:

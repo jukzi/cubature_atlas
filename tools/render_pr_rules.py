@@ -13,6 +13,7 @@ Usage:
 import argparse
 import json
 from rule_io import unpack_rule
+from domain_order import DOMAINS, DOMAIN_ORDER
 import math
 from pathlib import Path
 from pathlib import PurePosixPath
@@ -29,8 +30,6 @@ HPI = math.pi / 2.0
 SQ3 = math.sqrt(3.0)
 SQ23 = math.sqrt(2.0 / 3.0)
 DPI = 150
-DOMAINS = ("interval", "triangle", "square", "tetra", "cube", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "cylinder", "cone", "tesseract", "pentatope", "sphere3", "hyperball")
-DOMAIN_ORDER = {name: idx for idx, name in enumerate(DOMAINS)}
 LABEL = {
     "interval": "Interval",
     "triangle": "Triangle",

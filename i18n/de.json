@@ -30,7 +30,7 @@
     "ruleCartesian": "8bf325ad35cbca56",
     "eyebrow": "7fac979f89f2911c",
     "aiNote": "9afb98a3fb33b563",
-    "lede": "6db7922c998eb1c9",
+    "lede": "b3056e630e1e9fe0",
     "ai": "add8220370a7183b",
     "kw": "eeb5953e13ab1c8e",
     "viewH": "4e3ba4c1a693e120",
@@ -890,7 +890,7 @@
   "ruleCartesian": "Abbildung A1: Kartesische Ansicht",
   "eyebrow": "Numerische Integration · Kubaturformeln",
   "aiNote": "KI-generiert: Diese Seite wurde von Claude (Anthropic) erstellt.",
-  "lede": "Quadratur und Kubatur ersetzen ein Integral durch eine gewichtete Summe über wenige Knoten. Der Atlas sammelt kompakte Kubaturformeln für Gebiete in 1D bis 4D — von Intervall, Dreieck, Quadrat, Kreisscheibe, Sphäre und Torus über Tetraeder, Würfel, Pyramide, Prisma, Kugel, Kugelschale, Zylinder, Kegel und Hypersphäre bis zu Tesserakt, Pentatop und Hyperball — zusammen mit veröffentlichten Regeln und Beweisen in Intervallarithmetik bis zum jeweils höchsten abgedeckten Grad. Einsatzgebiete sind die Finite-Elemente-Methode, Mehrfachintegrale und jede Rechnung, in der eine Funktionsauswertung teuer ist.",
+  "lede": "Quadratur und Kubatur ersetzen ein Integral durch eine gewichtete Summe über wenige Knoten. Der Atlas sammelt kompakte Kubaturformeln für Gebiete in 1D bis 4D — von Intervall, Dreieck, Quadrat, Kreisscheibe, Sphäre und Torus über Tetraeder, Würfel, Pyramide, Prisma, Kegel, Zylinder, Kugelschale, Kugel und Hypersphäre bis zu Tesserakt, Pentatop und Hyperball — zusammen mit veröffentlichten Regeln und Beweisen in Intervallarithmetik bis zum jeweils höchsten abgedeckten Grad. Einsatzgebiete sind die Finite-Elemente-Methode, Mehrfachintegrale und jede Rechnung, in der eine Funktionsauswertung teuer ist.",
   "ai": "KI-generiert: Diese Seite, der Code, die Suche und alle Berechnungen stammen von einer KI. Ergebnisse bitte vor einer Verwendung selbst prüfen.",
   "kw": [
     "Numerische Integration",

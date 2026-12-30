@@ -9,12 +9,13 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from state_table import DEFAULT_MAX_DEGREE, DIM, load_rules, state_rows
+from domain_order import DOMAINS
 
 
 class StateTableTests(unittest.TestCase):
     def test_missing_cells_are_listed_in_each_domain(self):
         rows = state_rows({}, min_degree=29)
-        domains = sorted(DIM)
+        domains = DOMAINS
         self.assertEqual(
             [(row[0], row[1]) for row in rows],
             [(domain, degree) for domain in domains
