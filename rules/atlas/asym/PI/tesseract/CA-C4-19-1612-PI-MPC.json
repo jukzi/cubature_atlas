@@ -1626,5 +1626,6 @@
   [-0.9428117277164313, -0.07038236273932852, 0.9908257020925757, 0.9710065378534007, 0.000908346607842919]
  ],
  "symmetry": "g2",
- "copied_from": "rules/literature/4d/tesseract/asym/pinkse_2026/CA-C4-19-1612-PI-PK.json"
+ "copied_from": "rules/literature/4d/tesseract/asym/pinkse_2026/CA-C4-19-1612-PI-PK.json",
+ "interpolation": {"degree": 11, "condition": 213.5510278028845}
 }
