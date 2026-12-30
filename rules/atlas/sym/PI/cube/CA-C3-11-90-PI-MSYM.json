@@ -106,5 +106,6 @@
   [-0.98009949100907, 0.98009949100907, -0.530783831193821, 0.012950569520259]
  ],
  "copied_from": "rules/diallo_worku_2026/cube/CA-C3-11-90-PI-DW.json",
- "reference": 30
+ "reference": 30,
+ "interpolation": {"condition": 3.8510104722184098, "degree": 5}
 }

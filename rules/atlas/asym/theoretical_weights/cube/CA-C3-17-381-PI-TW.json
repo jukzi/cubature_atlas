@@ -394,5 +394,6 @@
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Neighboring atlas starts and projected Newton fits with normalized weights. Refit after closest-pair merging and low-mass deletions.",
- "reproduce": {"script": "rules/theoretical_weights/search.py", "seed": 42, "command": "python rules/theoretical_weights/search.py --domain cube --degree 17 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/theoretical_weights/search.py", "seed": 42, "command": "python rules/theoretical_weights/search.py --domain cube --degree 17 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "interpolation": {"condition": 70.70822460324948, "degree": 11}
 }

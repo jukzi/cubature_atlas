@@ -15,5 +15,6 @@
  "numerical_check": {"N": 1, "M": 1, "p": 1, "res": 4.440892098500626e-16, "sigma": 0.3535533905932738, "h": 0.0, "rad": 2.51214793389404e-15, "cert": true, "inside": true},
  "nodes": [
   [0.0, 0.0, 0.0, 8.0]
- ]
+ ],
+ "interpolation": {"condition": 1.0, "degree": 0}
 }

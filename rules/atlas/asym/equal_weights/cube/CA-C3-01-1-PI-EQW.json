@@ -14,5 +14,6 @@
  "reproduce": {"script": "code/equal_weights_search3d.py", "seed": 0, "command": "python code/equal_weights_search3d.py cube --degree 1 --out rules/equal_weights/cube"},
  "nodes": [
   [0.0, 0.0, 0.0, 8.0]
- ]
+ ],
+ "interpolation": {"condition": 1.0, "degree": 0}
 }

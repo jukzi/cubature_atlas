@@ -2471,5 +2471,6 @@
   [0.0, 0.0, -0.25912468072458084, 0.03354287522634452],
   [0.0, 0.0, 0.25912468072458084, 0.03354287522634452]
  ],
- "copied_from": "rules/boundary_collocated/cube/CA-C3-27-2456-PI-SBP.json"
+ "copied_from": "rules/boundary_collocated/cube/CA-C3-27-2456-PI-SBP.json",
+ "interpolation": {"condition": 627.9602705057712, "degree": 21}
 }

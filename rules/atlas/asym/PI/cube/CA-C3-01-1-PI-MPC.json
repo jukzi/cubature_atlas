@@ -15,5 +15,6 @@
  "residual_reported": 0.0,
  "nodes": [
   [0.0, 0.0, 0.0, 8.0]
- ]
+ ],
+ "interpolation": {"condition": 1.0, "degree": 0}
 }
