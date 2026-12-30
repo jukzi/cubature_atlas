@@ -42,5 +42,6 @@
  "_margin": 9.999976180452563e-09,
  "_minw": 0.08812950895239081,
  "_q": "PI",
- "interpolation": {"condition": 2.7450448695789866, "degree": 3}
+ "interpolation": {"condition": 2.7450448695789866, "degree": 3},
+ "embedding": {"status":"no_reduction","degree":4,"points":22}
 }

@@ -4304,5 +4304,6 @@
  "method": "Exact copy of rules/fully_symmetric/cube/CA-C3-45-4289-PI-SYM.json; nodes and weights unchanged. Search with minimal_sym_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/fully_symmetric/search.py", "seed": 42, "command": "python rules/fully_symmetric/search.py --domain cube --degree 45 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search'"},
  "copied_from": "rules/fully_symmetric/cube/CA-C3-45-4289-PI-SYM.json",
- "interpolation": {"condition": 72.15969195561269, "degree": 25}
+ "interpolation": {"condition": 72.15969195561269, "degree": 25},
+ "embedding": {"status":"unavailable","degree":43}
 }

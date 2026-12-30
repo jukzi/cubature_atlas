@@ -648,5 +648,6 @@
  ],
  "_symkey": "central",
  "_symorder": 2,
- "interpolation": {"condition": 154.98463289035016, "degree": 13}
+ "interpolation": {"condition": 154.98463289035016, "degree": 13},
+ "embedding": {"status":"unavailable","degree":19}
 }

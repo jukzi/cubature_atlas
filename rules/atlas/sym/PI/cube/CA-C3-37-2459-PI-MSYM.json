@@ -2474,5 +2474,6 @@
   [0.9999999748190387, 0.5747519150046424, 0.0, 0.0006785929769887702]
  ],
  "source": "M. Diallo, Z. A. Worku: High-order symmetric positive interior quadrature rules on two and three dimensional domains. arXiv:2601.14488 (2026); data: github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl, data/published-results (MIT license), high-precision files rounded to double precision. (warm start only; newly computed coordinates and weights)",
- "interpolation": {"condition": 12724.326587821342, "degree": 20}
+ "interpolation": {"condition": 12724.326587821342, "degree": 20},
+ "embedding": {"status":"unavailable","degree":35}
 }
