@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-49-528-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/triangle/CA-T2-49-528-PI-SBP.json",
+ "domain": "triangle",
+ "degree": 49,
+ "points": 528,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0aa39d92bc7b199e",
+ "stored": {
+  "res_bound": 2.5184346835946892e-14,
+  "res_ok": true,
+  "margin_exact": -1e-16,
+  "minw_exact": 1.7930917157934195e-06,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.802959858293084e-16,
+  "kratio": 0.6666666681588325,
+  "mode": "sym6",
+  "equations": 319,
+  "unknowns": 350,
+  "dist": 1.9288989982151943e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4.1,
+ "ok_stored": true,
+ "ok_exist": true
+}
