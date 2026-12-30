@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "family": "minimal_pointcount_for_degree_n_PI",
  "method": "Whitened 4-ball moments, analytic Jacobian and trust-region least squares.",
@@ -136,5 +136,6 @@
   [-0.1874443899216907, -0.37422492458544065, 0.6610737166643662, 0.4256635288547562, 0.04360185200231971],
   [0.04855934444285599, -0.1366021503120102, -0.7974759654380432, 0.048847097215311955, 0.043869612564684676],
   [0.0, 0.0, 0.0, 0.0, 0.11732368680114923]
- ]
+ ],
+ "interpolation": {"degree": 4, "condition": 2.4759986495386923}
 }

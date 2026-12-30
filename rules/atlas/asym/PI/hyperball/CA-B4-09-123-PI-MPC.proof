@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-09-123-PI-MPC",
+ "file": "rules/atlas/asym/PI/hyperball/CA-B4-09-123-PI-MPC.json",
+ "domain": "hyperball",
+ "degree": 9,
+ "points": 123,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "99e18dca22d3123c",
+ "stored": {
+  "res_bound": 7.17839187190124e-16,
+  "res_ok": true,
+  "margin_exact": 5.000125005992561e-05,
+  "minw_exact": 0.012668953373842124,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.6087527822727494e-13,
+  "pos": true,
+  "neg": false,
+  "equations": 295,
+  "unknowns": 306,
+  "orbits": 62,
+  "dev": 5.286438394602337e-14,
+  "box": 4.2436799390148646e-38,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.94,
+ "ok_stored": true,
+ "ok_exist": true
+}
