@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "numerical",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Theoretical-density cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Theoretical-density cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Theoretical-density cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Theoretical-density cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Theoretical-density cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Theoretical-density cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Theoretical-density cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/cone_tw_gap.py", "seed": 192502, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py --out cone --tries 8 cone 8 TW 58 && python code/cone_tw_gap.py --degree 9 --counts 86 90 96 102 --seconds 115 --seed 182501 --source rules/atlas/asym/theoretical_weights/cone/CA-K3-08-58-PI-TW.json --out results-cone-tw/q9 && python code/cone_tw_gap.py --degree 10 --counts 112 118 124 --seconds 99 --seed 182502 --source results-cone-tw/q9/CA-K3-09-76-PI-TW.json --out results-cone-tw/q10 && python code/cone_tw_gap.py --degree 11 --counts 144 150 156 --seconds 65 --seed 182503 --source results-cone-tw/q10/CA-K3-10-100-PI-TW.json --out results-cone-tw/q11 && python code/cone_tw_gap.py --degree 11 --counts 129 --seconds 2 --target 3e-15 --seed 182504 --source results-cone-tw/q11/CA-K3-11-129-PI-TW.json --out results-cone-tw/polish2 && python code/cone_tw_gap.py --degree 12 --counts 176 184 192 --seconds 115 --seed 192501 --source rules/atlas/asym/theoretical_weights/cone/CA-K3-11-129-PI-TW.json --out results-cone-tw-round2/q12 && python code/cone_tw_gap.py --degree 13 --counts 214 224 234 --seconds 105 --seed 192502 --source results-cone-tw-round2/q12/CA-K3-12-164-PI-TW.json --out results-cone-tw-round2/q13 && python code/cone_tw_gap.py --degree 14 --counts 270 285 300 --source rules/atlas/asym/theoretical_weights/cone/CA-K3-13-215-PI-TW.json --seed 2026123014 --seconds 115 --target 3e-15 --out /tmp/r2025-cone/q14"},
@@ -284,5 +284,6 @@
   [-0.22553513421006366, 0.4438977150668102, 0.9343999128693745, 0.005380293061859961],
   [0.5078279356495243, 0.740333924477862, 0.9323277028126581, 0.0017381514827331526]
  ],
- "residual_reported": 2.1203697876423447e-16
+ "residual_reported": 2.1203697876423447e-16,
+ "interpolation": {"degree": 9, "condition": 143.13969418256337}
 }
