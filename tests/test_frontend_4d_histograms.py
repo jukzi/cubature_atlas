@@ -44,6 +44,7 @@ assert.strictEqual(centreBin4('sphere3',[0,0,0,1,1e99],10),0); // ignore weight
 var visA=true,visC=false,dirtyA=false,dirtyC=false,ptxtDirty=false,CERT={};
 const degSteps=()=>{},clearHover=()=>{hov.i=-1},srcButtons=()=>{},figTitles=()=>{},rowFacts=()=>'',renderPtxt=()=>{};
 const weightHist=()=>{};
+eval(read('var degreeRangeState=new WeakMap();','var comparisonRules='));
 eval(read('function viewer(){','/* ---------- dancing polynomial'));
 for(const [dom,pts] of Object.entries({
   tesseract:[radiusHalf,radius1,[0,0,0,1.01,1]],

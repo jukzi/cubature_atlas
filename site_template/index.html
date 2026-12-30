@@ -3625,6 +3625,59 @@ function comparisonPair(list,ids,degree){
   });
   return selected;
 }
+/* A native range thumb tracks the raw pointer position while held. The
+   selected rule is snapped separately, so a render cannot fight the drag.
+   Keep the last raw value, not the snapped degree, as the motion reference. */
+var degreeRangeState=new WeakMap();
+function syncDegreeRange(input,n){
+  var state=degreeRangeState.get(input);
+  if(state)state.selected=n;
+  if(!state||!state.drag)input.value=n;
+  input.setAttribute('aria-valuetext',String(n));
+}
+function selectedDegreeRange(input){
+  var state=degreeRangeState.get(input);
+  return state?state.selected:+input.value;
+}
+function bindDegreeRange(input,n,snap,choose){
+  var state=degreeRangeState.get(input);
+  if(!state){
+    state={selected:n,drag:null,snap:snap,choose:choose};
+    degreeRangeState.set(input,state);
+    input.addEventListener('pointerdown',function(e){
+      if(e.button!==0||e.isPrimary===false||state.drag)return;
+      state.drag={id:e.pointerId,raw:+input.value};
+    });
+    function finish(e){
+      if(!state.drag||(e&&e.pointerId!==undefined&&e.pointerId!==state.drag.id))return;
+      state.drag=null;
+      syncDegreeRange(input,state.selected);
+    }
+    // Pointer release outside the range, touch cancellation, and focus loss
+    // all commit its selected degree and restore the normal snapped thumb.
+    window.addEventListener('pointerup',finish,true);
+    window.addEventListener('pointercancel',finish,true);
+    window.addEventListener('blur',finish);
+    input.addEventListener('lostpointercapture',finish);
+    input.addEventListener('change',finish);
+    input.addEventListener('blur',finish);
+    input.oninput=function(){
+      var raw=+input.value,previous=state.drag?state.drag.raw:state.selected;
+      if(raw===previous)return;
+      var dir=raw<previous?-1:1;
+      if(state.drag)state.drag.raw=raw;
+      var next=state.snap(raw,dir);
+      if(next!=null&&next!==state.selected){
+        state.selected=next;
+        state.choose(next);
+      }
+      syncDegreeRange(input,state.selected);
+    };
+  }
+  state.snap=snap;
+  state.choose=choose;
+  syncDegreeRange(input,n);
+}
 var comparisonRules=[];
 var comparisonSides=Array.from(document.querySelectorAll('#comparison .cmp-side'));
 function changeComparisonDegree(degree,index){
@@ -3653,7 +3706,7 @@ function comparisonSelection(list,id){
 $('#cmp-shared').onchange=function(){
   navigate(function(){
     st.sharedDegree=$('#cmp-shared').checked;
-    if(st.sharedDegree&&$('#cmp-degree-a').value!==$('#cmp-degree-b').value)changeComparisonDegree(+$('#cmp-degree-a').value);
+    if(st.sharedDegree&&selectedDegreeRange($('#cmp-degree-a'))!==selectedDegreeRange($('#cmp-degree-b')))changeComparisonDegree(selectedDegreeRange($('#cmp-degree-a')));
     renderComparison();
   });
 };
@@ -3677,15 +3730,14 @@ function renderComparisonControls(list,pair){
     var box=input.parentElement;
     input.min=degrees[0];
     input.max=degrees[degrees.length-1];
-    input.value=n;
     box.querySelector('output').value=fmt(n);
-    function choose(value){
-      // Like the rule viewer, snap across gaps in the direction of travel.
-      var next=value<n?degrees.findLast(d=>d<=value):degrees.find(d=>d>=value);
-      input.value=next;
+    function choose(next){
       if(next!==n)navigate(function(){changeComparisonDegree(next,st.sharedDegree?undefined:index);renderComparison();});
     }
-    input.oninput=function(){choose(+input.value);};
+    // Like the rule viewer, snap across gaps in the raw direction of travel.
+    bindDegreeRange(input,n,function(value,dir){
+      return dir<0?degrees.findLast(d=>d<=value):degrees.find(d=>d>=value);
+    },choose);
     box.querySelectorAll('[data-delta]').forEach(function(button){
       var delta=+button.dataset.delta,target=comparisonStep(list,pair[index].family,n,delta);
       button.disabled=target==null;
@@ -4653,9 +4705,9 @@ function renderPtxt(){var r=viewRule(),d=DOM[st.dom];if(!r){$('#ptxt').textConte
   $('#ptxt').textContent=formatRule(r,d,expFmt);
   ptxtDirty=false;}
 $('#plist').addEventListener('toggle',function(){if(this.open&&ptxtDirty)renderPtxt();});
-function viewer(){degSteps();clearHover();clearHistSel();srcButtons();figTitles();var r=viewRule(),d=DOM[st.dom];if(r&&r.url&&r.id){var ra=document.createElement('a');ra.href=r.url;markExternalLink(ra);ra.textContent=t('ruleDetails');$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=st.n;$('#deg').value=st.n;$('#deg2').value=st.n;$('#deg2out').textContent=st.n;
+function viewer(){degSteps();clearHover();clearHistSel();srcButtons();figTitles();var r=viewRule(),d=DOM[st.dom];if(r&&r.url&&r.id){var ra=document.createElement('a');ra.href=r.url;markExternalLink(ra);ra.textContent=t('ruleDetails');$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=st.n;syncDegreeRange($('#deg'),st.n);syncDegreeRange($('#deg2'),st.n);$('#deg2out').textContent=st.n;
   if(!r){$('#rfacts').innerHTML=rowFacts(null);$('#whist').innerHTML='';$('#dhist').innerHTML='';$('#ptxt').textContent='';ptxtDirty=false;if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;return;}
-  $('#degout').textContent=st.n;$('#deg').value=st.n;$('#deg2').value=st.n;$('#deg2out').textContent=st.n;
+  $('#degout').textContent=st.n;syncDegreeRange($('#deg'),st.n);syncDegreeRange($('#deg2'),st.n);$('#deg2out').textContent=st.n;
   $('#rfacts').innerHTML=rowFacts(r);
   if(!r.pts){$('#whist').innerHTML='';$('#dhist').innerHTML='';renderPtxt();if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;return;}
   var ws=r.pts.map(lastCol),wmin=Math.min.apply(null,ws),wmax=Math.max.apply(null,ws);
@@ -6232,9 +6284,9 @@ function degSteps(){document.querySelectorAll('.degstep button[data-step]').forE
   var txt=(lab<0?'\u2212':'+')+Math.abs(lab);b.textContent=txt;b.setAttribute('aria-label',(lab<0?'-':'+')+Math.abs(lab));b.disabled=m==null;});}
 document.querySelectorAll('.degstep button[data-step]').forEach(function(b){b.onclick=function(){var m=degTarget(b.dataset.step);if(m!=null&&m!==st.n)setDeg(m);};});
 /* The slider snaps to a degree with a rule: first in the direction it moved, else the nearest one the other way. */
-function degSnap(v){if(ruleAt(v))return v;var dir=v<st.n?-1:1,m=degNext(v,dir);if(m==null)m=degNext(v,-dir);return m==null?v:m;}
-function degInput(){var m=degSnap(+this.value);this.value=m;if(m!==st.n)setDeg(m);}
-$('#deg').oninput=degInput;$('#deg2').oninput=degInput;
+function degSnap(v,dir){if(ruleAt(v))return v;var m=degNext(v,dir);if(m==null)m=degNext(v,-dir);return m==null?v:m;}
+bindDegreeRange($('#deg'),st.n,degSnap,setDeg);
+bindDegreeRange($('#deg2'),st.n,degSnap,setDeg);
 Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'),function(i){i.onchange=function(){st.mode=i.value;chart();};});
 function copyFrom(src,msgEl){var txt=src.textContent,done=function(ok){if(msgEl)msgEl.textContent=ok?t('copied'):t('copyFail');};
   var sel=function(){var r=document.createRange();r.selectNodeContents(src);var s=getSelection();s.removeAllRanges();s.addRange(r);done(false);};
