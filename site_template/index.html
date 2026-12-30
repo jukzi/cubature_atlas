@@ -785,11 +785,11 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 .idtab th{text-transform:none;letter-spacing:0}
 .idtab td.idpct{font-weight:600}
 /* Start page: compact introduction, exact-rule illustrations and a scrollable all-domain matrix. */
-#atlas-home{max-width:1600px;margin:0 auto}
-.home-intro{max-width:1000px;margin:20px auto 16px;text-align:center}
+#atlas-home{max-width:1600px;margin:0;text-align:left}
+.home-intro{max-width:1000px;margin:20px 0 16px;text-align:left}
 .home-intro h2{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:0 0 8px;letter-spacing:-.025em}
-.home-intro p{max-width:78ch;margin:0 auto;color:var(--muted);font-size:15px;line-height:1.5}
-.home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1200px;margin:0 auto 18px}
+.home-intro p{max-width:78ch;margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1200px;margin:0 0 18px}
 .home-card{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .home-card figure{flex:0 0 44%;margin:0;min-width:0}
 .home-card svg{display:block;width:100%;height:auto;max-height:150px;overflow:visible}
@@ -803,10 +803,11 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 .home-art .home-area{fill:var(--accent);fill-opacity:.12}
 .home-art .home-bar{fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-width:.75}
 .home-art text{fill:var(--muted);font:500 11px var(--f-body)}
-.home-section-heading{display:flex;align-items:baseline;gap:10px;justify-content:space-between;margin:10px 0 6px;flex-wrap:wrap}
+.home-section-heading{display:flex;align-items:baseline;gap:10px;justify-content:flex-start;margin:10px 0 6px;flex-wrap:wrap}
 .home-section-heading h2{font-size:20px;margin:0}
 .home-section-heading a{font-size:13px}
 .home-matrix-note{margin:0 0 10px;color:var(--muted);font-size:13px}
+#home-filter-slot .quality-filters{margin-bottom:6px;border-bottom:0}
 .home-matrix-wrap{overflow:auto;max-height:70vh;min-height:180px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
 #home-matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content;font-size:13px;white-space:nowrap}
 #home-matrix thead{position:sticky;top:0;z-index:3;background:var(--surface)}
@@ -817,13 +818,13 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 #home-matrix .home-domain-name .ticon{width:19px;height:19px}
 #home-matrix tbody th,#home-matrix thead th.home-degree{position:sticky;left:0;z-index:2;background:var(--surface);padding:5px 9px;text-align:right;font:600 13px var(--f-mono)}
 #home-matrix thead th.home-degree{z-index:4;font:600 12px var(--f-body)}
-#home-matrix td a{display:block;min-width:42px;padding:5px 8px;font:500 13px var(--f-mono);color:var(--accent);text-decoration:none}
+#home-matrix td a{display:block;text-align:right;min-width:42px;padding:5px 8px;font:500 13px var(--f-mono);color:var(--accent);text-decoration:none}
 #home-matrix td a:hover,#home-matrix td a:focus-visible{background:color-mix(in srgb,var(--accent) 16%,var(--surface));text-decoration:underline}
 #home-matrix td.home-missing{color:var(--muted);padding:5px 8px}
 #home-matrix tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--accent) 3%,var(--surface))}
 #home-matrix .home-group-end{border-right:2px solid var(--line)}
 .home-endnote{font-size:12px;color:var(--muted);margin:7px 0 18px}
-@media(max-width:800px){.home-cards{grid-template-columns:1fr}.home-card figure{flex-basis:40%}.home-intro{margin:15px auto 12px}}
+@media(max-width:800px){.home-cards{grid-template-columns:1fr}.home-card figure{flex-basis:40%}.home-intro{margin:15px 0 12px}}
 @media(max-width:450px){.home-card{padding:10px;gap:8px}.home-card figure{flex-basis:45%}.home-formula{font-size:14px}.home-card p{font-size:12px}.home-matrix-wrap{max-height:62vh}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -924,7 +925,8 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
     <h2 id="home-matrix-title" data-i="homeMatrixTitle"></h2>
     <a href="#gebiete" data-i="homeDomainsLink"></a>
   </div>
-  <p class="home-matrix-note" id="home-matrix-note" data-i="homeMatrixIntro"></p>
+  <p class="home-matrix-note" id="home-matrix-note"><strong data-i="homeBestTitle"></strong> <span data-i="homeMatrixIntro"></span></p>
+  <div id="home-filter-slot"></div>
   <div class="home-matrix-wrap" tabindex="0" role="region" aria-labelledby="home-matrix-title">
     <table id="home-matrix" aria-describedby="home-matrix-note home-matrix-caption"><thead></thead><tbody></tbody></table>
   </div>
@@ -4584,6 +4586,9 @@ function showWorkspace(key){
   if(key!=='domains'&&!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
   var previous=workspace;
   workspace=key;
+  var filterBar=$('#quality-filters');
+  if(key==='home')$('#home-filter-slot').append(filterBar);
+  else $('#data-domains').after(filterBar);
   renderQualityControls();
   var ovb=document.getElementById('tab-domains');if(ovb)ovb.setAttribute('aria-pressed',key==='domains');
   document.querySelectorAll('#tabbar .tab[data-dom]').forEach(function(b){b.setAttribute('aria-pressed',key!=='domains'&&b.dataset.dom===st.dom);});
