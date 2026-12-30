@@ -3,6 +3,7 @@
 import argparse
 import itertools
 import math
+import shlex
 from pathlib import Path
 import sys
 
@@ -12,7 +13,7 @@ from scipy.sparse import coo_matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import boundary_check as bc
-from rule_io import write_rule
+from rule_io import load_rule, write_rule
 
 
 def grid(box, n, lobatto=False):
@@ -101,6 +102,8 @@ def search(domain, n, recursive, lobatto=False, sparse=False, support=None, *, o
     if recursive:
         degrees.extend([d, bc.edge_degree(d), 0])
     blocks = [matrix(orbits, box, 4-i, order) for i, order in enumerate(degrees)]
+    if any(len(indices) == 0 for indices, _ in blocks):
+        return None
     total = count + sum(len(indices) for indices, _ in blocks)
     constraints = []
     start = count
@@ -144,6 +147,17 @@ def search(domain, n, recursive, lobatto=False, sparse=False, support=None, *, o
         return nodes, weights
 
 
+def record_source(rule, source, path):
+    """Keep the original search recipe and identify the support reduction."""
+    rule["method"] = f"Refit a subset of the grid orbits in {source['id']}. " + source["method"]
+    previous = source.get("reproduce") or {}
+    recipe = rule["reproduce"]
+    recipe["seed"] = previous.get("seed")
+    recipe["command"] += " --support " + shlex.quote(path.as_posix())
+    if previous.get("command"):
+        recipe["command"] = previous["command"] + " && " + recipe["command"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("domain", choices=["pentatope", "tesseract"])
@@ -155,6 +169,8 @@ def main():
     parser.add_argument("--seconds", type=float, help="time limit for the integer solve")
     parser.add_argument("--recursive-start", action="store_true",
                         help="fit recursive traces first, then reduce to ordinary facet collocation")
+    parser.add_argument("--support", type=Path,
+                        help="limit the candidate grid to orbits present in an existing rule")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     domain = args.domain
@@ -162,6 +178,13 @@ def main():
     if args.lobatto and domain != "tesseract":
         parser.error("--lobatto applies only to tesseracts")
     support = None
+    if args.support:
+        if args.recursive_start or args.sparse:
+            parser.error("--support replaces --recursive-start and --sparse")
+        source = load_rule(args.support)
+        if source["domain"] != domain:
+            parser.error("support rule belongs to a different domain")
+        support = source["nodes"]
     if args.recursive_start:
         if args.recursive:
             parser.error("--recursive-start produces a nonrecursive rule")
@@ -201,6 +224,8 @@ def main():
                 status="proposed", nodes=nodes.tolist(), weights=weights.tolist(),
                 method="Mixed-integer orbit selection with independent positive trace weights.",
                 reproduce=dict(script=script, seed=None, command=command+" --out results"))
+    if args.support:
+        record_source(rule, source, args.support)
     args.out.mkdir(exist_ok=True, parents=True)
     write_rule(args.out / (ident+".json"), rule)
     print(ident)
