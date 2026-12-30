@@ -9,7 +9,7 @@
  "origin": "found",
  "symmetry": "full",
  "author": "OpenAI Dot (AI-assisted), commissioned and directed by Joerg Kubitz",
- "status": "proposed",
+ "status": "proven",
  "method": "Fully symmetric compact shell orbit search using normalized even invariant moments and bounded least squares followed by Newton polishing; two axis radii + edge diagonal + body diagonal. Smaller orbit allocations tried before acceptance.",
  "reproduce": {
   "script": "code/shell_compact_search.py",
@@ -209,5 +209,6 @@
    0.4711255055822819,
    0.15171178165093904
   ]
- ]
+ ],
+ "interpolation": {"degree": 3, "condition": 1.5739849520285145}
 }

@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "literature",
  "reference": 148,
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "D. Mustard",
  "source": "D. Mustard, Numerical integration over the n-dimensional spherical shell, Math. Comp. 18 (1964), 578–589, Table II; explicitly listed as S_n-shell:3-1 (attributed to Mustard) in A. H. Stroud, Approximate Calculation of Multiple Integrals (1971), §8.5, p. 293. Mathematical formula independently evaluated; original publication copyright.",
