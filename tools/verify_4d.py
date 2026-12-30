@@ -457,7 +457,7 @@ def residual_jacobian(basis, orbits, want_jac):
     return f, Jc
 
 
-def approximate_inverse(Jf, M, q):
+def approximate_inverse(Jf, M, q, *, allow_precise=False):
     """(indices of the M unknowns that stay free, float approximate inverse of the square Jacobian) or (None, reason)."""
     from scipy.linalg import qr
     scale = np.abs(Jf).max(axis=0)
@@ -475,6 +475,10 @@ def approximate_inverse(Jf, M, q):
     Jn = Jsf / rs[:, None] / cs[None, :]
     cond = np.linalg.cond(Jn)
     if cond > 1e13:
+        # A floating-point condition estimate cannot establish singularity.
+        # Only the independently certified Arb inverse may pass this case.
+        if allow_precise:
+            return free, None
         return None, "Jacobian is numerically singular (condition %.1e)" % cond
     # J = Dr Jn Dc, so J^-1 = Dc^-1 Jn^-1 Dr^-1
     return free, (np.linalg.inv(Jn) / cs[:, None]) / rs[None, :]
@@ -1106,12 +1110,19 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
         f,Jc=residual_jacobian(basis,orbits,True);Jf0=np.array([[float(v) for v in row] for row in Jc])
     if q < M:
         return dict(proved=False, mode="orbit-krawczyk", reason="more equations (%d) than unknowns (%d)" % (M, q), equations=M, unknowns=q)
-    free, Y = approximate_inverse(Jf0, M, q)
+    free, Y = approximate_inverse(Jf0, M, q, allow_precise=not streamed)
     if free is None:
         return dict(proved=False, mode="orbit-krawczyk", reason=Y, equations=M, unknowns=q)
-    Yq = Y if streamed else [[Fraction(float(v)) for v in row] for row in Y]
     orbits0=orbits
     Js=None if streamed else [[Jc[m][i] for i in free] for m in range(M)]
+    precise_used = not streamed and (Y is None or accurate_steps)
+    if precise_used:
+        try:
+            Yq = precise_inverse(Js, M)
+        except ZeroDivisionError as exc:
+            return dict(proved=False, mode="orbit-krawczyk", reason=str(exc), equations=M, unknowns=q)
+    else:
+        Yq = Y if streamed else [[Fraction(float(v)) for v in row] for row in Y]
     A0sum=central_integer_rows_adaptive(Yq,basis,orbits,unknowns,free) if streamed else _arb_residual_rows(Yq,Js,M)
     a0=max(A0sum)
     if a0>=Fraction(1,4):
@@ -1135,6 +1146,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
                     A0sum = _arb_residual_rows(Yq, Js, M)
             else:
                 Yq = precise_inverse(Js, M)
+                precise_used = True
                 A0sum = _arb_residual_rows(Yq, Js, M)
         except ZeroDivisionError as exc:
             return dict(proved=False, mode="orbit-krawczyk", reason=str(exc), equations=M, unknowns=q)
@@ -1142,7 +1154,10 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
     if a0 >= Fraction(1, 4):
         return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e is not small" % float(a0), equations=M, unknowns=q)
     # Newton steps of the centre with the exact residual: the box of the Krawczyk test then needs a tiny radius only
-    for _ in range(NEWTON_STEPS):
+    # An ill-conditioned orbit system can require more centre refinements
+    # even with a certified inverse. The residual is recomputed exactly.
+    centre_steps = 8 if precise_used else NEWTON_STEPS
+    for _ in range(centre_steps):
         delta = apply_vector(Yq, f, M)[0] if accurate_steps else newton_proposal(Yq, f, M)
         if max(abs(d) for d in delta) < Fraction(1, 10 ** 30):
             break
@@ -1156,7 +1171,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
         A0sum=_arb_residual_rows(Yq,Js,M)
     a0=max(A0sum)
     if a0 >= Fraction(1, 4):
-        if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
+        if not accurate_steps and (streamed and isinstance(Yq,np.ndarray) or not streamed and not precise_used):
             return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True)
         return dict(proved=False, mode="orbit-krawczyk", reason="|I - Y J| = %.2e at the refined centre is not small" % float(a0), equations=M, unknowns=q)
     orbits0 = orbits
@@ -1166,6 +1181,8 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
     Ysum = np.abs(Yq) if isinstance(Yq,np.ndarray) else [[abs(Yq[i][m]) for m in range(M)] for i in range(M)]
     kap = Fraction(5)                      # displacement of a coordinate <= kap rho
     rho = 2 * zmax / (1 - 2 * a0) + Fraction(1, 10 ** 60)
+    nonnegative_centres = all(w0 >= 0 for (orb, vals, w0, g) in orbits0)
+    box_proved = False
     for _ in range(40):
         radius = rho0 + rho                # all boxes lie in the box of this radius around c0
         if dom in ("tesseract", "hyperball"):
@@ -1179,10 +1196,16 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
         if os.environ.get('V4D_DEBUG'):
             print('rho %.2e need %.2e a0 %.2e zmax %.2e YLmax %.2e' % (float(rho), float(max(need)), float(a0), float(zmax), float(max(YL))), flush=True)
         if max(need) <= rho:
+            box_proved = True
+            break
+        # For nonnegative weights all factors in the Jacobian-variation
+        # bound are nonnegative and nondecreasing with radius. Once any
+        # row width reaches one, doubling this box cannot certify it.
+        if nonnegative_centres and max(a+b for a,b in zip(A0sum,YL)) >= 1:
             break
         rho = rho * 2
-    else:
-        if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
+    if not box_proved:
+        if not accurate_steps and (streamed and isinstance(Yq,np.ndarray) or not streamed and not precise_used):
             return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True)
         return dict(proved=False, mode="orbit-krawczyk", reason="the Krawczyk operator does not map the box into itself", equations=M, unknowns=q)
     # weights positive over the box
