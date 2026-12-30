@@ -40,9 +40,10 @@
   [-0.5392060127215488, -0.10177905965747065, -0.07072587142676977, 0.1035661976885587],
   [0.0, 0.0, 0.0, -0.01]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Antipodal warm start with strictly negative fixed central node and whitened moment refit. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
- "reproduce": {"script": "rules/atlas/asym/NO/search.py", "seed": 1517176161, "command": "python rules/atlas/asym/NO/search.py --domain shell --degree 7 --seed 1517176161 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/shell_no_central_refit.py --source results/CA-H3-07-29-NO-MPCNO.json --target results/CA-H3-07-31-NO-MPCNO.json --points 31 --seed 29431 --centre-weight -0.01 --out results"}
+ "reproduce": {"script": "rules/atlas/asym/NO/search.py", "seed": 1517176161, "command": "python rules/atlas/asym/NO/search.py --domain shell --degree 7 --seed 1517176161 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/shell_no_central_refit.py --source results/CA-H3-07-29-NO-MPCNO.json --target results/CA-H3-07-31-NO-MPCNO.json --points 31 --seed 29431 --centre-weight -0.01 --out results"},
+ "interpolation": {"degree": 3, "condition": 18.497485474045078}
 }
