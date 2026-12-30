@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-113-2631-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/triangle/CA-T2-113-2631-PI-SBP.json",
+ "domain": "triangle",
+ "degree": 113,
+ "points": 2631,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0df91a7b819d1554",
+ "stored": {
+  "res_bound": 1.2788609329188355e-13,
+  "res_ok": true,
+  "margin_exact": -5e-17,
+  "minw_exact": 1.08289643125409e-07,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.162185545087316e-33,
+  "kratio": 0.6666666680680801,
+  "mode": "sym6+dw-centre",
+  "equations": 1576,
+  "unknowns": 1757,
+  "dist": 5.749231187898671e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 194.33,
+ "ok_stored": true,
+ "ok_exist": true
+}
