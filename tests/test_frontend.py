@@ -1787,7 +1787,7 @@ const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const DOM={interval:{dim:1},triangle:{dim:2},square:{dim:2},disk:{dim:2},cube:{dim:3}};
 const STORED={gauss:{interval:[1,3,5]},cc:{interval:[1,3]},lob:{interval:[1,3]}};
 const OUT={square:[1]}, D1SRC=['nc','cc','lob'];
-const FAMX=['selected','other'].map((id,i)=>({k:'f:'+id,f:{name:{en:id},short:{en:id},rules:
+const FAMX=['selected','other'].map((id,i)=>({k:'f:'+id,f:{id,role:'own',name:{en:id},short:{en:id},rules:
   i?{disk:[{deg:3}]}:{triangle:[{deg:3}],square:[{deg:5}],cube:[{deg:1}]}}}));
 eval(read('function isF(', 'function famRule('));
 eval(read('var FORMULA=', 'function seriesOf('));
@@ -1800,7 +1800,7 @@ const location={search:'',hash:''};const document={createElement:()=>element(),q
 const history={states:[],replaceState(s,_,u){this.states.push([structuredClone(s),u]);},
   pushState(s,_,u){this.states.push([structuredClone(s),u]);}};
 function element(){
-  return {children:[],style:{},classList:{add(){}},setAttribute(){},append(...a){this.children.push(...a);},
+  return {children:[],style:{},attrs:{},classList:{add(){}},setAttribute(k,v){this.attrs[k]=String(v);},append(...a){this.children.push(...a);},
     appendChild(a){this.children.push(a);},insertBefore(){},set innerHTML(v){this.children=[];}};
 }
 const elems={'#srcbtns':element(),'#srcinfo':element(),'#tabbar':element(),'#tabbar .tabs':element()};
@@ -1810,7 +1810,10 @@ const t=k=>k, refresh=()=>{refreshed++;normSrc();srcButtons();},showWorkspace=w=
 const viewer=()=>srcButtons(),table=()=>{},drawEx=()=>{},exChart=()=>{},srcCnt=()=>null;
 const exactView=(k,d,n)=>isF(k)?(famOf(k).f.rules[d]||[]).find(r=>r.deg===n)||null:null;
 const gaussRule=()=>({m:2,deg:3}),interpRule=()=>({pts:[],n:3}),symN=n=>n;
-const storedSelection=()=>null,srcLabel=k=>k,MX=()=>100,litOwnCount=()=>null;
+let selectedRule=null;
+const storedSelection=()=>st.rule&&selectedRule?.rule.id===st.rule?selectedRule:null,
+  srcLabel=k=>k,MX=()=>100,litOwnCount=()=>null;
+eval(read('function homeRuleSource(', 'function homeBestRule('));
 eval(read('function buildTabs(', 'function flag('));
 eval(read('function viewRuleAt(', '/* trophy:'));
 eval(read('function urlDefSrc(', "window.addEventListener('popstate'"));
@@ -1870,6 +1873,23 @@ clickSource('srcGaussL');
 buttons.triangle.onclick();
 assert.strictEqual(st.src,'gauss');
 assert.ok(refreshed>10);
+// A Home cell passes a specific rule ID in addition to its source.
+// Even a direct URL with a stale source must highlight the real family,
+// without losing the exact rule ID (including ties between rules).
+selectedRule={family:FAMX[0].f,rule:{id:'home-winning-rule',deg:3,n:4,q:'PI'}};
+st.rule=selectedRule.rule.id;st.src='gauss';st.preferredSrc='gauss';st.n=3;
+srcButtons();
+assert.strictEqual(st.src,'f:selected');
+assert.strictEqual(st.preferredSrc,'f:selected');
+assert.strictEqual(st.rule,'home-winning-rule');
+let pressed=elems['#srcbtns'].children.filter(b=>b.attrs['aria-pressed']==='true');
+assert.deepStrictEqual(pressed.map(b=>b.children[0].textContent),['selected']);
+// Selecting a different family explicitly clears the exact-ID override.
+clickSource('srcGaussB');
+assert.strictEqual(st.rule,null);
+srcButtons();
+pressed=elems['#srcbtns'].children.filter(b=>b.attrs['aria-pressed']==='true');
+assert.deepStrictEqual(pressed.map(b=>b.children[0].textContent),['srcGaussB']);
 assert.ok(html.includes("selectViewSource(th.getAttribute('data-src'))"));
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
