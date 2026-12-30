@@ -18,5 +18,6 @@
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Unconstrained real-weight variable-projection and joint Levenberg-Marquardt (full symmetry) followed by minimum-norm Gauss-Newton polishing (code/neg_weight_search.py)",
- "reproduce": {"script": "rules/minimal_pointcount_for_degree_n_NI/search.py", "seed": 42, "command": "python rules/minimal_pointcount_for_degree_n_NI/search.py --domain tetra --degree 3 --seed 42 --tries 2 --timeout 180 --author 'OpenAI Codex (AI-assisted)'"}
+ "reproduce": {"script": "rules/minimal_pointcount_for_degree_n_NI/search.py", "seed": 42, "command": "python rules/minimal_pointcount_for_degree_n_NI/search.py --domain tetra --degree 3 --seed 42 --tries 2 --timeout 180 --author 'OpenAI Codex (AI-assisted)'"},
+ "interpolation": {"condition": 1.4999999999999991, "degree": 1}
 }

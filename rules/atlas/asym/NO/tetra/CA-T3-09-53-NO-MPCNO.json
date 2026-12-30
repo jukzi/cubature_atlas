@@ -66,5 +66,6 @@
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Unconstrained real-weight variable-projection and joint Levenberg-Marquardt (chiral symmetry) followed by minimum-norm Gauss-Newton polishing (code/neg_weight_search.py)",
- "reproduce": {"script": "rules/minimal_pointcount_for_degree_n_NO/search.py", "seed": 319035878, "command": "python rules/minimal_pointcount_for_degree_n_NO/search.py --domain tetra --degree 9 --seed 319035878 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/minimal_pointcount_for_degree_n_NO/search.py", "seed": 319035878, "command": "python rules/minimal_pointcount_for_degree_n_NO/search.py --domain tetra --degree 9 --seed 319035878 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "interpolation": {"condition": 8.966274528330267, "degree": 4}
 }

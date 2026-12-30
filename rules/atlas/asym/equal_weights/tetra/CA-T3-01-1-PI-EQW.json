@@ -14,5 +14,6 @@
  "reproduce": {"script": "code/equal_weights_search3d.py", "seed": 0, "command": "python code/equal_weights_search3d.py tetra --degree 1 --out rules/equal_weights/tetra"},
  "nodes": [
   [0.25, 0.25, 0.25, 0.16666666666666666]
- ]
+ ],
+ "interpolation": {"condition": 1.0, "degree": 0}
 }
