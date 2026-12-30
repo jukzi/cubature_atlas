@@ -261,3 +261,19 @@ The EQW/TW Ball family entry points use a proved same-degree equal-mass sibling 
 ### Circular cylinder and cone orbit search
 
 `python code/round_volume_search.py --domain cone --degree 7 --min-n 32 --max-n 32 --layout 4,4,3,0 --basis jacobi --starts 8 --max-evals 250 --seconds 40 --seed 20261327 --out candidates` fits signed-permutation D4 orbits with the optional cylinder height reflection. Positive masses and bounded radii/heights are enforced. The direct Jacobi basis uses disk Zernike radial factors times Legendre (cylinder) or the collapsed cone height Jacobi polynomials; the checked monomial moments remain unchanged. Layout order for cone is axial, cardinal, diagonal, generic; cylinder is centre, axial pair, equatorial cardinal, diagonal, generic, paired cardinal, diagonal, generic. Explicit layouts and small start batches allow reproducible reductions without tensor-product files.
+
+### Warm cylinder and cone degree extension
+
+The cylinder extension splits heavy central-inversion pairs, preserving their
+masses and symmetry, then continues the invariant Zernike-Legendre moment
+target to the next degree with reflective polar trust regions. For example:
+
+```sh
+python code/cylinder_degree_extend.py --source rules/atlas/asym/PI/cylinder/CA-Y3-11-82-PI-MPC.json --degree 12 --points 136 --seed 20261355 --seconds 150 --out candidates
+```
+
+Use `round_volume_warm.py` afterwards to fade pairs and, optionally, release
+symmetry for single-node elimination. `cone_degree_extend.py` instead splits
+individual nodes and fits the full Zernike/collapsed-Jacobi moments. Both use
+the available-RAM guard and save independently numerically checked candidates
+with the original reproduction chain. Final rigorous acceptance is unchanged.
