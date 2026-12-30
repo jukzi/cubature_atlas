@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-13-159-PI-MSYM",
+ "file": "rules/atlas/sym/PI/cone/CA-K3-13-159-PI-MSYM.json",
+ "domain": "cone",
+ "degree": 13,
+ "points": 159,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "6e9abed0e4333028",
+ "stored": {
+  "res_bound": 1.3517431781701374e-16,
+  "res_ok": true,
+  "margin_exact": 0.0004280602132533673,
+  "minw_exact": 0.0008430842337182111,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-symmetric",
+  "dist": 3.819398120817858e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 168,
+  "unknowns": 173,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 3.719398116998459e-14,
+  "dw": 2.012174129478486e-17
+ },
+ "seconds": 9.97,
+ "ok_stored": true,
+ "ok_exist": true
+}
