@@ -230,7 +230,12 @@ def moment_residual(dom, n, X, W):
             for j in range(n - i + 1):
                 m = n - i - j + 1      # the last two exponents add up to at most n - i - j
                 got[i, j, :m, :m] = (powers[2][:m] * (powers[0][i] * powers[1][j] * W)) @ powers[3][:m].T
-    return float(np.max(np.abs(got[tuple(exps.T)] - exact))) / VOL[dom]
+    err = np.abs(got[tuple(exps.T)] - exact)
+    if dom == "torus":
+        # |x|, |y| reach R + 1 = 3, so compare each monomial relative to its size (as tools/torus_proof.py does); without
+        # this, round-off of the stored doubles alone exceeds the tolerance from about degree 12 on
+        err = err / 3.0 ** (exps[:, 0] + exps[:, 1])
+    return float(np.max(err)) / VOL[dom]
 
 
 def margin(dom, X):

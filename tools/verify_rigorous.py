@@ -3958,6 +3958,11 @@ def check_rule(path, proof_cache=None):
         # spherical product rules of the spherical shell have their own proof (tools/shell_proof.py)
         import shell_proof
         out["stored"], out["exist"] = shell_proof.check(n, Xq, Wq)
+        if not out["exist"].get("proved"):
+            import orbit_domain_proof      # any rule invariant under a finite group of the domain
+            stored, exist = orbit_domain_proof.check("shell", n, Xq, Wq)
+            if exist["proved"]:
+                out["stored"], out["exist"] = stored, exist
         out["seconds"] = round(time.time() - t0, 2)
         return out
     if dom in ("cylinder", "cone"):
@@ -3970,6 +3975,11 @@ def check_rule(path, proof_cache=None):
         # rules on the torus surface have their own proof (tools/torus_proof.py)
         import torus_proof
         out["stored"], out["exist"] = torus_proof.check(n, Xq, Wq)
+        if not out["exist"].get("proved"):
+            import orbit_domain_proof      # any rule invariant under a finite group of the domain
+            stored, exist = orbit_domain_proof.check("torus", n, Xq, Wq)
+            if exist["proved"]:
+                out["stored"], out["exist"] = stored, exist
         out["seconds"] = round(time.time() - t0, 2)
         return out
     if dom == "disk":
