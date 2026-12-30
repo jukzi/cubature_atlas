@@ -1432,7 +1432,6 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
             if isinstance(r.get("embedding"), dict):
                 info = r["embedding"]
                 entry["embedding"] = embedding_summary(r)
-                entry["embedding"]["certified"] = bool(entry["filter"].get("embedded"))
 
             if include_pts:
                 if isinstance(r.get("embedding"), dict) and r["embedding"].get("status") == "found":
