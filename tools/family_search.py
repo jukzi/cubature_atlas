@@ -51,9 +51,9 @@ DOMAINS = {
     BOUNDARY[0]: BASIC + FOUR_D + ("pyramid", "prism"),
     "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D + NEW_DOMAINS,
     **{f: () for f in DISABLED},
-    "equal_weights": ALL + NEW_DOMAINS,
+    "equal_weights": ALL + NEW_DOMAINS + FOUR_D,
     "interpolation": INTERPOLATORY_DOMAINS,
-    "theoretical_weights": ALL + NEW_DOMAINS,
+    "theoretical_weights": ALL + NEW_DOMAINS + FOUR_D,
     PI: ALL + FOUR_D + NEW_DOMAINS,
     PI[:-2]+"PO": BASIC + ("pyramid",) + NEW_VOLUMES,
     PI[:-2]+"NI": BASIC + NEW_DOMAINS,
@@ -638,7 +638,17 @@ class Search:
         self.meta = json.loads((folder/"family.json").read_text(encoding="utf8"))
         self.check = runpy.run_path(str(folder/"check.py"))["check"]
         self.rows = catalog(folder, domain)
-        self.start = estimate(self.family, domain, degree, self.rows)
+        planned = getattr(options, "planned_estimate", None)
+        if planned is None and RULES == ROOT / "rules" and folder.is_relative_to(RULES):
+            from search_plan import FAMILIES, forecast, UNIFORM_WEIGHTS
+            category = next((name for name, fid in FAMILIES.items() if fid == self.family), None)
+            if category is not None:
+                rows = self.rows
+                if domain in UNIFORM_WEIGHTS and category in ("equal_weights", "theoretical_weights"):
+                    sibling = "theoretical_weights" if category == "equal_weights" else "equal_weights"
+                    rows = rows + catalog(family_directory(RULES, sibling), domain)
+                planned = forecast(category, domain, degree, rows)[0]
+        self.start = planned or estimate(self.family, domain, degree, self.rows)
         self.quality = self.meta.get("quality") or "PI"
         self.lower, self.lower_reason = admissible_lower_bound(self.family, domain, degree, self.quality)
         self.start = max(self.start, self.lower)
@@ -818,7 +828,8 @@ class Search:
                   and result.returncode == 1 and not result.stderr.strip())
             if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "disk_lambert_search.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
-            if script in ("neg_weight_search.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py") and result.stdout.strip():
+            if script in ("neg_weight_search.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "equal_lm_4d.py", "tw4d_lm.py",
+                          "cone_tw_gap.py", "ball_tw_continue.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith((
@@ -865,6 +876,7 @@ class Search:
                             f"Search with {script}; complete orbit layouts and smaller point-count trials.")
         advanced = script in ("round_equal_search.py", "interpolatory_search.py", "collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
         advanced = advanced or script in ("new_domain_symmetric.py", "ball_sbp_collocated.py", "disk_boundary_collocated_search.py", "hyperball_sbp.py", "prism_sbp_warm.py")
+        advanced = advanced or script in ("equal_lm_4d.py", "tw4d_lm.py", "cone_tw_gap.py", "ball_tw_continue.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced or script == "pyramid_sbp.py":
                 r = load_rule(path)
@@ -1369,7 +1381,13 @@ class Search:
             return
         cap = min(self.upper, self.count-1 if self.count is not None else self.upper, self.symmetric_cap if self.symmetric_cap is not None else self.upper)
         # New PI rules can be copied from proven matching source families first.
-        near = sorted(self.rows,key=lambda r:(abs(r.degree-self.n),r.count))
+        near = sorted(self.rows, key=lambda r: (abs(r.degree-self.n), r.count))
+        if self.family == "theoretical_weights" and self.dom not in ("sphere", "sphere3", "torus"):
+            # Equal-weight nodes are coordinates only; gap_search recomputes
+            # every weight and fits the moments with the actual TW density.
+            sibling = family_directory(RULES, "equal_weights")
+            other = sorted(catalog(sibling, self.dom), key=lambda r: (abs(r.degree-self.n), r.count))
+            near = near[:1] + other[:1] + near[1:2]
         for count in count_order(min(self.start,cap),self.lower,cap,self.args.tries):
             if time.monotonic()>=deadline:
                 break
@@ -1377,7 +1395,7 @@ class Search:
                 continue
             if size(self.dom,self.n)**2 + size(self.dom,self.n)*count*(atlas.DIM[self.dom]+1)>dense_element_budget():
                 continue
-            central = self.dom in ("sphere3","torus","shell") and count%2==0 and self.quality.endswith("I")
+            central = self.dom in ("sphere3","torus","shell","ball","cylinder","hyperball") and self.n%2==1 and count%2==0 and self.quality.endswith("I")
             # Off-surface projected solutions must respect the algebraic surface,
             # and the available S3 proof supports antipodal or unisolvent systems.
             starts = [resize(load_rule(r.path),count,rng) for r in near[:2]]
@@ -1394,6 +1412,44 @@ class Search:
                     cap = min(cap,self.count-1)
                     if cap < self.lower:
                         break
+
+    def theoretical_round_search(self):
+        """Refit the new physical density, using previous coordinates first."""
+        deadline = time.monotonic()+self.args.timeout
+        near = sorted(self.rows, key=lambda row: (abs(row.degree-self.n), row.count))
+        eqw = sorted(catalog(family_directory(RULES, "equal_weights"), self.dom),
+                     key=lambda row: (abs(row.degree-self.n), row.count))
+        if self.dom == "cone" and self.n > 1:
+            source = ("--weighted-source", near[0].path) if near else ()
+            equal = ("--source", eqw[0].path) if eqw else ()
+            counts = list(count_order(self.start, self.lower, self.upper, self.args.tries))
+            self.run("cone_tw_gap.py", "--degree", self.n, "--counts", *counts,
+                     "--seed", self.args.seed, "--seconds", max(1, self.args.timeout*.6-5),
+                     *source, *equal)
+            if self.best:
+                return
+        if self.dom == "ball" and self.n > 1:
+            # The pair eliminator requires genuinely antipodal input.
+            # Even-degree jobs can release a higher odd-degree solution.
+            warm = None
+            for row in near[:8]:
+                if row.count < 2:
+                    continue
+                x = np.asarray(load_rule(row.path)["nodes"])
+                if np.max(cKDTree(x).query(-x)[0]) < 1e-8:
+                    if self.n%2 or row.degree >= self.n:
+                        warm = row
+                        break
+            if warm is not None:
+                free = ("--free-warm",) if self.n%2 == 0 else ()
+                start = self.start+(self.start%2)
+                self.run("ball_tw_continue.py", "--degree", self.n, "--seed", self.args.seed,
+                         "--start", start, "--source", warm.path,
+                         "--seconds", max(1, self.args.timeout*.6-5), *free)
+                if self.best:
+                    return
+        if time.monotonic() < deadline:
+            self.new_direct_search(end=deadline)
 
     def new_pi_search(self):
         self.compatible_symmetric_incumbent(require_full=False)
@@ -1960,8 +2016,55 @@ class Search:
             return
         print("No compact proved full-symmetry 4D warm source within the point-saving budget.",flush=True)
 
+    def four_d_fixed(self):
+        """Use the native fixed-weight solvers, never the free-weight orbit fit."""
+        from tw4d_lm import group_elements, CUBE_GROUPS, SIMPLEX_GROUPS
+        if self.n == 1:
+            point = .2 if self.dom == "pentatope" else 0.
+            self.fitted(np.full((1, 4), point), np.array([atlas.VOL[self.dom]]),
+                        "Exact centroid rule with the prescribed weights.")
+            return
+        count = max(self.start, self.lower)
+        equations = size(self.dom, self.n)
+        if equations**2 + 4*count*equations > dense_element_budget():
+            print("4D fixed-weight system exceeds available workspace.")
+            return
+        budget = max(1, self.args.timeout-5)
+        if self.family == "equal_weights":
+            group = "central" if self.dom == "tesseract" and self.n%2 else (
+                "c5" if self.dom == "pentatope" else "none")
+            order = {"central": 2, "c5": 5, "none": 1}[group]
+            start = ceil(count/order)*order
+            self.run("equal_lm_4d.py", self.dom, self.n, "--group", group,
+                     "--start", start, "--stop", self.lower, "--tries", self.args.tries,
+                     "--seed", self.args.seed, "--seconds", budget, "--repo", ROOT)
+        else:
+            group = "s4" if self.dom == "tesseract" and self.n <= 3 else (
+                "c" if self.dom == "tesseract" and self.n%2 else (
+                    "c5" if self.dom == "pentatope" else "1"))
+            simplex = self.dom == "pentatope"
+            order = len(group_elements(simplex, (SIMPLEX_GROUPS if simplex else CUBE_GROUPS)[group]))
+            deadline = time.monotonic()+budget
+            # Start at the forecast, then try a smaller orbit if one fits.
+            orbits = ceil(count/order)
+            for attempt in range(2):
+                remaining = deadline-time.monotonic()
+                if remaining < 1 or orbits*order < self.lower:
+                    break
+                self.run("tw4d_lm.py", self.dom, self.n, "--group", group,
+                         "--orbits", orbits, "--seed", self.args.seed+attempt,
+                         "--seeds", self.args.tries, "--budget", max(1, remaining*.48 if attempt == 0 else remaining))
+                if self.best and group == "s4" and self.n == 2:
+                    group, order = "1", 1
+                    orbits = self.count-1
+                else:
+                    orbits += -1 if self.best else 1
+
     def four_dimensional(self):
         """Use only stock-proof-compatible native orbit solvers on 4D domains."""
+        if self.family in ("equal_weights", "theoretical_weights"):
+            self.four_d_fixed()
+            return
         if self.family in BOUNDARY:
             if self.n > COLLOCATED_4D_MAX_DEGREE:
                 print(f"The 4D collocated grid supports degrees through {COLLOCATED_4D_MAX_DEGREE}.")
@@ -2102,6 +2205,8 @@ class Search:
                              "--tries",self.args.tries,"--seconds",max(1,self.args.timeout-5),"--max-points",cap)
             else:
                 self.symmetric()
+        elif self.family == "theoretical_weights" and self.dom in ("ball", "cone", "cylinder", "shell", "hyperball"):
+            self.theoretical_round_search()
         elif self.dom in NEW_DOMAINS and self.family in ("equal_weights", "theoretical_weights"):
             self.round_fixed_search()
         elif self.dom in NEW_DOMAINS:
@@ -2145,13 +2250,13 @@ def positive(value):
 def main(folder, argv=None):
     """Visit selected domain/family gaps; retry continuously by default."""
     parser = argparse.ArgumentParser(description=__doc__,
-        epilog="Without --degree or --max-degree, revisit odd-degree gaps and probe higher degrees until interrupted.")
+        epilog="Without --degree or --max-degree, revisit prioritized degree gaps and probe higher degrees until interrupted.")
     family_id = None if folder is None else logical_family(folder)
     parser.add_argument("--domain", "--gebiet", choices=tuple(dict.fromkeys(ALL + FOUR_D + NEW_DOMAINS + INTERPOLATORY_DOMAINS)) if folder is None else DOMAINS[family_id],
                         type=lambda s: {"tetrahedron":"tetra","hypersphere":"sphere3"}.get(s.lower(),s.lower()))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)
-    group.add_argument("--max-degree", type=positive, help="inclusive upper limit for the odd-degree sweep")
+    group.add_argument("--max-degree", type=positive, help="inclusive upper limit for the degree sweep")
     parser.add_argument("--tries", type=positive, default=4, help="start and deletion search budget")
     parser.add_argument("--seed", type=int, default=None, help="explicit replay seed (sequence start in continuous mode); fresh defaults for continuous and signed searches")
     parser.add_argument("--timeout", type=positive, default=180, help="seconds per external solver (shared across all attempts for one NI/NO/PO or boundary job)")
@@ -2191,7 +2296,7 @@ def main(folder, argv=None):
               if not options.domain or options.domain == domain]
     continuous = options.degree is None and options.max_degree is None and not options.dry_run
     if continuous and series:
-        print("Continuous odd-degree search; press Ctrl+C to stop.", flush=True)
+        print("Continuous prioritized search; press Ctrl+C to stop.", flush=True)
     # A restarted signed/exterior search should explore fresh randomized
     # starts. Generate the seed once, lazily at the first actual signed job;
     # never consume the continuous job generator to look for one.
@@ -2203,8 +2308,34 @@ def main(folder, argv=None):
     failed = 0
     attempted = False
     try:
-        for degree, domain, job_folder in iter_jobs(
-                series, options.degree, options.max_degree, continuous=continuous, blocked=blocked):
+        # For real Atlas checkouts the five requested families share the
+        # exact same ranked plan as plan.py. Explicit --degree still permits
+        # intentional experiments, and other families keep their own sweep.
+        from search_plan import FAMILIES, scheduled_jobs
+        preferred = [(dom, f) for dom, f in series
+                     if RULES == ROOT / "rules" and f.is_relative_to(RULES)
+                     and logical_family(f) in FAMILIES.values()]
+        if preferred and options.degree is None:
+            jobs = scheduled_jobs(preferred, ROOT, maximum=options.max_degree,
+                                  continuous=continuous, blocked=blocked)
+            rest = [key for key in series if key not in preferred]
+            if not continuous:
+                from itertools import chain
+                jobs = chain(jobs, ((*key, None) for key in iter_jobs(
+                    rest, maximum=options.max_degree)))
+            elif rest:
+                # The requested five families dominate the global search;
+                # the other Atlas families still receive occasional turns.
+                def interleave(ranked, other):
+                    for i, candidate in enumerate(ranked, 1):
+                        yield candidate
+                        if i%32 == 0:
+                            yield (*next(other), None)
+                jobs = interleave(jobs, iter_jobs(rest, continuous=True, blocked=blocked))
+        else:
+            jobs = ((*key, None) for key in iter_jobs(
+                series, options.degree, options.max_degree, continuous=continuous, blocked=blocked))
+        for degree, domain, job_folder, planned_estimate in jobs:
             try:
                 if not options.dry_run and degree_present(job_folder, domain, degree):
                     # Planning is lazy, but another worker may have finished the grade.
@@ -2216,6 +2347,7 @@ def main(folder, argv=None):
                         signed_seed = secrets.randbits(31)
                         print(f"Signed/exterior search seed: {signed_seed} (use --seed to replay)", flush=True)
                     job_options = argparse.Namespace(**vars(options))
+                    job_options.planned_estimate = planned_estimate
                     if continuous:
                         if continuous_seed is None:
                             continuous_seed = options.seed if options.seed is not None else secrets.randbits(31)

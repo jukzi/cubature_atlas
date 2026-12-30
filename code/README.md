@@ -252,7 +252,7 @@ claim; a further deletion was attempted.
 
 ### Fixed-weight Ball warm search
 
-The EQW/TW Ball family entry points use a proved same-degree equal-mass sibling directly. For missing degrees they choose a compatible proved higher-degree source: `ball_equal_gap_search.py --from-rule ... --family equal_weights|theoretical_weights` removes complete full-symmetry orbits; `ball_equal_warm_thin.py --from-rule ... --family ...` performs moment-balanced antipodal pair deletion (including reordered pairs). Both retain exact common physical weights, their normal geometry checks and provenance. If a warm deletion is unavailable or misses, one budgeted, widely spaced cold ladder replaces the narrow repeated estimate window. The higher-degree source gives a strict point-saving cap, and dense fits retain available-RAM checks.
+The Ball EQW entry point uses compatible equal-mass warm starts and orbit/antipodal pair thinning. Ball TW instead fixes the normalized density sqrt(1-r²); it tries `ball_tw_continue.py` from an antipodal TW rule, releases symmetry for even degrees, and falls back to a projected fit with recalculated weights. Cone TW uses `cone_tw_gap.py` with the collapsed orthonormal basis; other new volume TW searches use the same physical density in `gap_search.py`. Equal-weight coordinates may seed a TW fit but do not constitute a TW rule. The four-dimensional fixed-weight families dispatch separately to `equal_lm_4d.py` and `tw4d_lm.py`.
 
 ### Closest-orbit triangle warm reductions
 

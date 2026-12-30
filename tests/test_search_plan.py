@@ -75,6 +75,26 @@ class SearchPlanTests(unittest.TestCase):
         self.assertEqual({j.degree:j.action for j in jobs},
                          {1:"search", 3:"search", 5:"search", 7:"needs solver", 9:"needs solver"})
 
+    def test_scheduler_uses_plan_estimates_even_degrees_and_solver_status(self):
+        from itertools import islice
+        tw = ROOT / "rules/atlas/asym/theoretical_weights"
+        eq = ROOT / "rules/atlas/asym/equal_weights"
+        bc = ROOT / "rules/atlas/sym/boundary_collocated"
+        series = [("ball", tw), ("tesseract", eq), ("hyperball", bc)]
+        jobs = [
+            planner.Job(1, "boundary-collocated", "hyperball", 9, 163, None, None, None, "needs solver", ""),
+            planner.Job(1, "theoretical_weights", "ball", 14, 230, None, None, None, "search", ""),
+            planner.Job(1, "equal_weights", "tesseract", 10, 331, None, None, None, "search", ""),
+            planner.Job(2, "theoretical_weights", "ball", 21, 440, None, None, None, "search", ""),
+        ]
+        with patch.object(planner, "plan", return_value=jobs), \
+                patch.object(planner.search, "degree_present", return_value=False):
+            actual = list(islice(planner.scheduled_jobs(series, continuous=True), 4))
+        self.assertEqual(actual, [(14, "ball", tw, 230), (10, "tesseract", eq, 331),
+                                  (21, "ball", tw, 440), (14, "ball", tw, 230)])
+        self.assertTrue(planner.solver_available("equal_weights", "tesseract", 10))
+        self.assertTrue(planner.solver_available("theoretical_weights", "pentatope", 12))
+
     def test_order_and_solver_status(self):
         with patch.object(planner, "inventory", return_value=(defaultdict(list), {})):
             jobs = planner.plan(maximum=8, priority=4,

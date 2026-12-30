@@ -5,6 +5,7 @@ import sys
 import unittest
 import shutil
 from unittest.mock import patch
+from types import SimpleNamespace
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'code')]
@@ -15,10 +16,33 @@ from fractions import Fraction
 
 class TesseractSearchTests(unittest.TestCase):
     def test_only_supported_families_register_4d(self):
+        supported = (search.PI, *search.SYMMETRIC, *search.BOUNDARY,
+                     "equal_weights", "theoretical_weights")
         for f,domains in search.DOMAINS.items():
-            self.assertEqual('tesseract' in domains, f in (search.PI,*search.SYMMETRIC,*search.BOUNDARY))
-            self.assertEqual('pentatope' in domains, f in (search.PI,*search.SYMMETRIC,*search.BOUNDARY))
+            self.assertEqual('tesseract' in domains, f in supported)
+            self.assertEqual('pentatope' in domains, f in supported)
             self.assertNotIn('interval',domains)
+    def test_fixed_weight_backends_dispatch_and_check_real_rules(self):
+        for family in ("equal_weights", "theoretical_weights"):
+            with self.subTest(family=family), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)/family
+                folder.mkdir()
+                for name in ("family.json", "check.py"):
+                    shutil.copyfile(search.family_directory(search.RULES, family)/name, folder/name)
+                work = Path(tmp)/"work"
+                work.mkdir()
+                options = SimpleNamespace(tries=3, seed=42, timeout=18,
+                                          planned_estimate=16, author="test")
+                job = search.Search(folder, "tesseract", 2, options, work)
+                path = job.solve()
+                self.assertIsNotNone(path)
+                rule = search.load_rule(path)
+                self.assertEqual(rule["family"], family)
+                self.assertEqual(rule["degree"], 2)
+                self.assertLessEqual(rule["points"], 16)
+                self.assertGreater(min(rule["weights"]), 0)
+                self.assertEqual(rule["reproduce"]["script"],
+                                 "code/equal_lm_4d.py" if family == "equal_weights" else "code/tw4d_lm.py")
     def test_real_family_entrypoints(self):
         for family,count in [(search.PI,8),('minimal_fully_symmetric',16)]:
             with tempfile.TemporaryDirectory() as tmp:

@@ -15,7 +15,14 @@ def main():
   assert dev<1e-13 and err<3e-14 and min(W)>0 and a.margin('ball',X)>0
   print('SAVE',rid,err,dev,'minsep',pdist(X).min(), 'margin',a.margin('ball',X),flush=True)
   cmd=f'python code/ball_tw_continue.py --degree {z.degree} --seed {z.seed} --start {z.start} --seconds {z.seconds} --out results'+(f' --source {z.source}' if z.source else '')+(' --free-warm' if z.free_warm else '')
-  write_rule(z.out/(rid+'.json'),dict(id=rid,family='theoretical_weights',domain='ball',degree=z.degree,dimension=3,points=N,quality='PI',origin='found',status='proposed',author='Cubature Atlas numerical search',nodes=X.tolist(),weights=W.tolist(),method='Normalized sqrt(1-r^2) theoretical weights; Gram-whitened warm continuation, deletion of central pairs and symmetry release',reproduce=dict(script='code/ball_tw_continue.py',seed=z.seed,command=cmd)))
+  method='Normalized sqrt(1-r^2) theoretical weights; Gram-whitened warm continuation, deletion of central pairs and symmetry release'
+  seed=z.seed
+  if z.source:
+   source=load_rule(z.source);method+=' '+source.get('method','')
+   prior=source.get('reproduce',{})
+   if prior.get('command'):cmd=prior['command']+' && '+cmd
+   if prior.get('seed') is not None:seed=prior['seed']
+  write_rule(z.out/(rid+'.json'),dict(id=rid,family='theoretical_weights',domain='ball',degree=z.degree,dimension=3,points=N,quality='PI',origin='found',status='proposed',author='Cubature Atlas numerical search',nodes=X.tolist(),weights=W.tolist(),method=method,reproduce=dict(script='code/ball_tw_continue.py',seed=seed,command=cmd)))
  if z.source:
   old=load_rule(z.source); X=np.asarray(old['nodes']);W=np.asarray(old['weights']);src=(X,W)
  else: src=None
