@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-75-2878-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/sphere/CA-S2-75-2878-PI-TW.json",
+ "domain": "sphere",
+ "degree": 75,
+ "points": 2878,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2b93cc3cd77b0778",
+ "stored": {
+  "res_bound": 8.940092516691465e-16,
+  "res_ok": true,
+  "margin_exact": -4.641132918711721e-16,
+  "minw_exact": 0.004366355321181088,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.2325638873681122e-15,
+  "mode": "sym2",
+  "equations": 2850,
+  "unknowns": 4317,
+  "dist": 2.5547310255190196e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 99.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

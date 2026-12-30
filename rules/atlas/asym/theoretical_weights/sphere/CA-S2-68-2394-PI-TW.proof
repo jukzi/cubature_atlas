@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-68-2394-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/sphere/CA-S2-68-2394-PI-TW.json",
+ "domain": "sphere",
+ "degree": 68,
+ "points": 2394,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5591d76632d1a8a7",
+ "stored": {
+  "res_bound": 1.889097015547569e-15,
+  "res_ok": true,
+  "margin_exact": -4.226995829393877e-16,
+  "minw_exact": 0.005249110532313773,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.830608051084282e-15,
+  "mode": "full",
+  "equations": 4761,
+  "unknowns": 7182,
+  "dist": 6.876037012671301e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 235.8,
+ "ok_stored": true,
+ "ok_exist": true
+}
