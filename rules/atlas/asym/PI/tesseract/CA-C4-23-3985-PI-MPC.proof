@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-23-3985-PI-MPC",
+ "file": "rules/atlas/asym/PI/tesseract/CA-C4-23-3985-PI-MPC.json",
+ "domain": "tesseract",
+ "degree": 23,
+ "points": 3985,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2448cec070306b4c",
+ "stored": {
+  "res_bound": 1.9882814e-15,
+  "res_ok": true,
+  "margin_exact": 2.9634438e-07,
+  "minw_exact": 1.401903944437376e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 5.31988067359535e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 121,
+  "unknowns": 151,
+  "orbits": 54,
+  "dev": 5.31988067359535e-10,
+  "box": 1.3963707568860075e-34,
+  "quality_proved": "PI"
+ },
+ "seconds": 130.28,
+ "ok_stored": true,
+ "ok_exist": true
+}
