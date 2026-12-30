@@ -725,6 +725,16 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: quality in the id is %s but the data give %s" % (where, m.group(4), q))
     if fam_quality and q != fam_quality:
         errs.append("%s: family %s holds %s rules, this rule is %s" % (where, fam_id, fam_quality, q))
+    if fam_id == "interpolation":
+        from add_interpolation import interpolation_metrics, memory_budget, space_dimension, Unavailable
+        try:
+            info = interpolation_metrics(dom, X, memory_budget())
+            if len(W) != space_dimension(dom, n) or info["degree"] != n:
+                errs.append("%s: interpolatory rule requires exactly dim(P_n) unisolvent nodes" % where)
+            elif not valid_interpolation(r.get("interpolation")) or r["interpolation"]["degree"] != n:
+                errs.append("%s: missing interpolation degree and condition" % where)
+        except (ValueError, Unavailable, np.linalg.LinAlgError) as exc:
+            errs.append("%s: interpolation rank check failed: %s" % (where, exc))
     if fam_id == "theoretical_weights":
         dev = theoretical_weight_deviation(dom, X, W)
         if dev is None:

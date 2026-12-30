@@ -36,6 +36,7 @@ SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
 ALL = SOLIDS + ("disk",)
 FOUR_D = ("tesseract", "pentatope")
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
+INTERPOLATORY_DOMAINS = ("torus", "shell", "cylinder", "cone", "sphere3", "hyperball", "pyramid")
 COLLOCATED_4D_MAX_DEGREE = 11
 SYMMETRIC = ("minimal_fully_symmetric",)
 # Interval formulas remain available as standalone generators; the search
@@ -47,6 +48,7 @@ DOMAINS = {
     "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D,
     **{f: () for f in DISABLED},
     "equal_weights": ALL,
+    "interpolation": INTERPOLATORY_DOMAINS,
     "theoretical_weights": ALL,
     PI: ALL + FOUR_D,
     PI[:-2]+"PO": BASIC + ("pyramid",),
@@ -480,6 +482,9 @@ def estimate(family, dom, n, rows):
     criterion. A larger nearby same-family estimate is retained; smaller
     candidates remain admissible and deletion/cap logic is unchanged.
     """
+    if family == "interpolation":
+        from add_interpolation import space_dimension
+        return space_dimension(dom, n)
     nearby = _catalog_estimate(family, dom, n, rows)
     from efficiency_reference import DIM, reference, applicable_factor
     if dom not in DIM:
@@ -810,7 +815,7 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
-        advanced = script in ("collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
+        advanced = script in ("interpolatory_search.py", "collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -1835,7 +1840,10 @@ class Search:
             return None
         if self.dominance_source is not None:
             print(f"A proven higher-degree sphere rule sets a point-saving cap of {self.dominance_cap} nodes.")
-        if self.dom in FOUR_D:
+        if self.family == "interpolation":
+            self.run("interpolatory_search.py", "--domain", self.dom, "--degree", self.n,
+                     "--seed", self.args.seed, "--tries", self.args.tries, "--seconds", max(1,self.args.timeout-5))
+        elif self.dom in FOUR_D:
             self.four_dimensional()
         elif self.family in FIXED:
             self.formula()
@@ -1938,7 +1946,7 @@ def main(folder, argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
         epilog="Without --degree or --max-degree, revisit odd-degree gaps and probe higher degrees until interrupted.")
     family_id = None if folder is None else logical_family(folder)
-    parser.add_argument("--domain", "--gebiet", choices=ALL + FOUR_D if folder is None else DOMAINS[family_id],
+    parser.add_argument("--domain", "--gebiet", choices=tuple(dict.fromkeys(ALL + FOUR_D + INTERPOLATORY_DOMAINS)) if folder is None else DOMAINS[family_id],
                         type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)

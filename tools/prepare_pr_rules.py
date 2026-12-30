@@ -86,7 +86,8 @@ def should_minimize(role, domain, quality, family=None):
     """True if tools/minimize_l2.py should be run on this rule."""
     if role in ("literature", "gauss"):
         return False
-    if family in ("boundary_collocated", "boundary_collocated_recursive", "theoretical_weights"):
+    if family in ("boundary_collocated", "boundary_collocated_recursive", "theoretical_weights", "interpolation"):
+        # Interpolatory cubature preserves its selected unisolvent nodes.
         return False
     if family == "equal_weights":
         return False

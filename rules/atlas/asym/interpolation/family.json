@@ -1,0 +1,26 @@
+{
+  "id": "interpolation",
+  "tag": "INTP",
+  "role": "own",
+  "tableOrder": 35,
+  "filter": {
+    "geometry": 3,
+    "weights": [
+      "positive"
+    ]
+  },
+  "quality": "PI",
+  "name": {
+    "en": "Interpolatory cubature",
+    "de": "Interpolationsquadratur"
+  },
+  "short": {
+    "en": "Interpolation",
+    "de": "Interpolation"
+  },
+  "description": {
+    "en": "Positive rules with exactly as many distinct unisolvent nodes as the dimension of the complete polynomial space of the integration degree. This permits unique polynomial interpolation of arbitrary data on the nodes and integrates that interpolant exactly.",
+    "de": "Positive Regeln mit genau so vielen eindeutig interpolierenden Knoten wie die Dimension des vollständigen Polynomraums vom Integrationsgrad. Beliebige Knotendaten lassen sich eindeutig polynomial interpolieren; dieses Interpolationspolynom wird exakt integriert."
+  },
+  "references": []
+}

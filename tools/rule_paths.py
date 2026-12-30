@@ -93,6 +93,7 @@ ATLAS_FOLDERS = {
     "boundary_collocated": "atlas/sym/boundary_collocated",
     "boundary_collocated_recursive": "atlas/sym/recursive_collocated",
     "equal_weights": "atlas/asym/equal_weights",
+    "interpolation": "atlas/asym/interpolation",
     "minimal_fully_symmetric": "atlas/sym/PI",
     "minimal_pointcount_for_degree_n_NI": "atlas/asym/NI",
     "minimal_pointcount_for_degree_n_NO": "atlas/asym/NO",
