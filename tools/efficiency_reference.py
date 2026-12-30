@@ -9,6 +9,8 @@ Thm. 1.6); the outer Gauss weights here are evaluated in floating point.
 See search_notes/efficiency_reference.md for the references and derivations.
 """
 from functools import lru_cache
+import json
+from pathlib import Path
 from math import comb, factorial, ceil
 from itertools import product
 import numpy as np
@@ -235,7 +237,7 @@ def boundary_minimum(dom,q):
         return f*face,dimension(dom,(q-f)//2)
     return 0,0
 
-def reference(dom,q,geometry,weights):
+def mathematical_reference(dom,q,geometry,weights):
     """Return unrounded filter target. A display count is ceil(target).
 
     Type codes identify the active model for accessible table/chart tooltips.
@@ -276,6 +278,54 @@ def reference(dom,q,geometry,weights):
             kind="boundary"
     return round(float(val),10),kind
 
+@lru_cache(maxsize=1)
+def empirical_factors():
+    """Frozen calibration; do not refit as the Atlas adds new rules."""
+    path = Path(__file__).resolve().parents[1] / "reference_data" / "efficiency_factors.json"
+    return json.loads(path.read_text(encoding="utf-8"))["factors"]
+
+
+def applicable_factor(dom, q, geometry, weights):
+    """The most restrictive applicable factor, never a product of factors."""
+    factors = empirical_factors()
+    classes = []
+    if geometry == 3:
+        classes.append("interpolation")
+    elif geometry == 4:
+        classes.append("boundary")
+    if weights == 2 or (weights == 3 and dom in ("sphere","sphere3","ball","hyperball")):
+        classes.append("equal")
+    candidates = []
+    for key in classes:
+        row = factors.get(key, {}).get(dom)
+        if row and q >= row["min_degree"]:
+            candidates.append(row["factor"])
+    return max(candidates) if candidates else None
+
+
+def reference_details(dom, q, geometry, weights):
+    """Estimated lower envelope and its mathematical basis for the hover.
+
+    The empirical multiplier is not a certified bound. Preserve the proven
+    moment-rank floor and the numerical illustration of the equal-weight
+    Bernstein/design bound even when a factor is below one.
+    """
+    base, kind = mathematical_reference(dom, q, geometry, weights)
+    if base is None:
+        return (None, kind)
+    factor = applicable_factor(dom, q, geometry, weights)
+    if factor is None:
+        return (base, kind)
+    val = max(1., dimension(dom,q//2), base*factor)
+    if weights == 2 or (weights == 3 and dom in ("sphere","sphere3","ball","hyperball")):
+        val = max(val, ceil(equal_reference(dom,q)-1e-10))
+    return (round(float(val),10), "empirical", base, kind, factor)
+
+
+def reference(dom, q, geometry, weights):
+    return reference_details(dom,q,geometry,weights)[:2]
+
+
 def build_tables(max_degrees):
     """Precompute the reference components once in the site builder.
 
@@ -292,13 +342,12 @@ def _build_tables(max_degrees):
             continue
         rows=[]
         for q in range(1,n+1):
-            # Store a compact grid of references: geometry generic, symmetric,
-            # boundary and three weight states (variable, equal, theoretical).
-            # Inside and interpolation share the generic counting target.
+            # First nine entries retain the original layout for old clients.
+            # Interpolation has its own empirical reference in the last three.
             row=[]
-            for g in (0,2,4):
+            for g in (0,2,4,3):
                 for w in (1,2,3):
-                    row.append(reference(dom,q,g,w))
+                    row.append(reference_details(dom,q,g,w))
             rows.append(row)
         out[dom]=rows
     return out

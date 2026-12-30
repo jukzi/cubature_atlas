@@ -101,3 +101,24 @@ In particular the present Sphere Z is the rank lower bound (121 at q21), not McL
 3. **Both (recommended)**: chart/table reference-mode selector, e.g. classical McLaren, family target, proven bound. In the table show the currently selected reference in a clearly named column (retain existing L where applicable), same reference in chart; labels/tooltips identify source, formula, assumptions, and proof/estimate status. Use the same q and active filter for table and chart. Don't let a filter that merely allows negative or exterior points imply those properties are mandatory, and don't imply all intentionally interpolatory rules have the same interpolation degree. A separate Savings vs product option is possible and is an application-dependent metric, not a substitute for the theoretical optimum. No fabricated reference where knowledge is insufficient.
 
 The efficiency chart should use exact q for plotted rule markers, ignore null/missing counts, and respect the active filter. Keep available actual higher-degree rules as eligible for the requested-degree table, but compute actual-rule efficiency from actual attained degree when describing the rule itself. Never clamp >100% for estimates; never claim an estimate proves impossibility.
+
+## 5. Frozen empirical lower-envelope factors (30 December 2026)
+
+The owner selected a **fixed documented factor per domain/filter**, designed to be approximately a lower envelope, not a typical count or a theorem. The baseline formulas above are unchanged and identified in the hover. The factor table is [reference_data/efficiency_factors.json](../reference_data/efficiency_factors.json), calibrated from main at commit `261fec0a558d5ae97bb2d88a424c5e2fa7ab603d`.
+
+Use the smallest PI rule of each exact degree in the intended interpolation literature folders, the Atlas SBP/SBR families, or the Atlas EQW family (including the interval literature EQW folder). For an explicit interpolation degree include a smaller collocated rule of that degree if present. For each domain/category with at least five distinct grades ≥11, use those grades; otherwise require at least three distinct grades ≥5. Compute the 10th percentile of N / R_math(q) using the unrounded original mathematical reference, then round the factor down to two decimal places. The JSON records grade range, independent sample count and how often the scaled reference is at most the sampled count. Below the calibrated grade range or without enough data use the unmodified model. Use the maximum of applicable multipliers for intersecting filters, not their product; retain the moment-rank and equal-weight projection/design floors. In particular a multiplier below one does not override those necessary constraints. The estimate can exceed an observed count; it is **not a proven lower bound**. No live refitting or use of the current rule count in the webpage. The openly reproducible script `python tools/calibrate_efficiency_factors.py --revision 261fec0a558d5ae97bb2d88a424c5e2fa7ab603d` reproduces the JSON; run manually when revising the calibration.
+
+Examples at degree 21 (smallest count in the above sample):
+| Filter/domain | Original Z | Factor | Revised Z_F | Observed N |
+|---|---:|---:|---:|---:|
+| Interpolation, sphere | 162 | 3.00 | 484 | 484 |
+| Interpolation, triangle | 85 | 1.02 | 87 | 91 |
+| Boundary-collocated, triangle | 96 | 1.12 | 107 | 117 |
+| Boundary-collocated, tetra | 561 | 1.72 | 965 | 1015 |
+| Boundary-collocated, cube | 574 | 1.85 | 1061 | 1349 |
+| Equal weights, triangle | 471 | 1.22 | 575 | 580 |
+| Equal weights, tetra | 3554 | 1.56 | 5545 | 5612 |
+| Equal weights, cube | 1057 | 2.16 | 2284 | 3291 |
+| Equal weights, sphere | 242 | 0.96 | 232 | 234 |
+
+Numerical search: the shared estimate supplements the existing local same-family scaling for equal weights and boundary collocation (and equivalent theoretical weights on round domains). It raises an implausibly low cold-start centre but never changes the independently proved lower bound, real-resource checks, admissibility, incumbent caps or subsequent deletion. Interpolation currently has no dedicated Atlas search family. Exact low-degree or sparse-domain estimates remain unchanged.

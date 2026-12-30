@@ -325,6 +325,21 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(search.estimate("equal_weights", "cube", 7, rows), 72)
         self.assertEqual(search.estimate("gauss_legendre", "square", 7, rows), 16)
 
+    def test_empirical_reference_guides_start_not_lower_bound(self):
+        from efficiency_reference import reference
+        from math import ceil
+        for family, geometry, weights in [
+            ("equal_weights",0,2), ("boundary_collocated",4,1),
+            ("boundary_collocated_recursive",4,1),
+        ]:
+            with self.subTest(family=family):
+                expected=ceil(reference("cube",21,geometry,weights)[0]-1e-10)
+                start=search.estimate(family,"cube",21,[])
+                self.assertEqual(start,expected)
+                lower,_=search.admissible_lower_bound(family,"cube",21,"PI")
+                self.assertLess(lower,start)
+                self.assertIn(start-1,list(search.count_order(start,lower,start+2,2)))
+
     def test_ball_repulsion_and_pair_fit(self):
         import ball_central_search as ball
         initial, _ = ball.s3_start(9, 1, steps=0)

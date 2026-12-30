@@ -838,6 +838,8 @@
   "effMethod_boundary": "Boundary reference: facet constraints (Worku–Hicken–Zingg), bubble rank and fewer free boundary coordinates",
   "effMethod_rank": "Polynomial moment-rank count used as an estimate floor",
   "effMethod_fallback": "Generic McLaren or fixed-weight estimate (specialized data unavailable)",
+  "effMethod_empirical": "Empirical lower-envelope estimate (not a proven lower bound)",
+  "effEmpiricalFactor": "Factor {f} × {n} nodes from the mathematical reference; known rank/projection floors retained",
   "effMethod_incompatible": "No estimate: prescribed theoretical density vanishes at the required boundary, incompatible with positive boundary weights",
   "dom_shell": "Spherical shell",
   "dom_torus": "Torus (surface)",

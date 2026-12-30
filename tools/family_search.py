@@ -409,7 +409,7 @@ def admissible_lower_bound(family, dom, n, quality):
     return lower, "; ".join(reasons)
 
 
-def estimate(family, dom, n, rows):
+def _catalog_estimate(family, dom, n, rows):
     """Scale nearby same-family counts by moment dimension, favoring like parity."""
     if family == "gauss_legendre":
         return ((n+1)//2)**atlas.DIM[dom]
@@ -441,6 +441,30 @@ def estimate(family, dom, n, rows):
     if family not in ("equal_weights", "theoretical_weights"):
         dof += 1
     return max(lower, ceil(size(dom, n)/dof))
+
+
+def estimate(family, dom, n, rows):
+    """Use the shared empirical estimate as an additional cold-start hint.
+
+    It changes the search centre, not admissible_lower_bound or a proof
+    criterion. A larger nearby same-family estimate is retained; smaller
+    candidates remain admissible and deletion/cap logic is unchanged.
+    """
+    nearby = _catalog_estimate(family, dom, n, rows)
+    from efficiency_reference import DIM, reference, applicable_factor
+    if dom not in DIM:
+        return nearby
+    if family in BOUNDARY:
+        geometry, weights = 4, 1
+    elif family == "equal_weights" or (family == "theoretical_weights" and
+                                       dom in ("sphere","sphere3","ball","hyperball")):
+        geometry, weights = 0, 2
+    else:
+        return nearby
+    if applicable_factor(dom, n, geometry, weights) is None:
+        return nearby
+    target, _ = reference(dom, n, geometry, weights)
+    return max(nearby, ceil(target-1e-10)) if target is not None else nearby
 
 
 def deletion_starts(x, w):

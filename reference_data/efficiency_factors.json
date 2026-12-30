@@ -1,0 +1,194 @@
+{
+  "source_revision": "261fec0a558d5ae97bb2d88a424c5e2fa7ab603d",
+  "method": "10th percentile of best exact-degree PI counts / unrounded mathematical reference, rounded down to 0.01; sample q>=11 if >=5 grades, otherwise q>=5 if >=3 grades; for interpolation only degrees with intentional interpolation rules, including a smaller collocated rule at same degree if available.",
+  "factors": {
+    "boundary": {
+      "cube": {
+        "factor": 1.85,
+        "min_degree": 11,
+        "max_degree": 51,
+        "samples": 21,
+        "below": 19
+      },
+      "pentatope": {
+        "factor": 5.23,
+        "min_degree": 5,
+        "max_degree": 11,
+        "samples": 7,
+        "below": 6
+      },
+      "square": {
+        "factor": 1.18,
+        "min_degree": 11,
+        "max_degree": 501,
+        "samples": 57,
+        "below": 54
+      },
+      "tesseract": {
+        "factor": 4.74,
+        "min_degree": 5,
+        "max_degree": 11,
+        "samples": 6,
+        "below": 5
+      },
+      "tetra": {
+        "factor": 1.72,
+        "min_degree": 11,
+        "max_degree": 50,
+        "samples": 33,
+        "below": 29
+      },
+      "triangle": {
+        "factor": 1.12,
+        "min_degree": 11,
+        "max_degree": 250,
+        "samples": 90,
+        "below": 81
+      }
+    },
+    "equal": {
+      "ball": {
+        "factor": 1.24,
+        "min_degree": 11,
+        "max_degree": 27,
+        "samples": 9,
+        "below": 8
+      },
+      "cube": {
+        "factor": 2.16,
+        "min_degree": 11,
+        "max_degree": 21,
+        "samples": 11,
+        "below": 10
+      },
+      "disk": {
+        "factor": 1.25,
+        "min_degree": 11,
+        "max_degree": 51,
+        "samples": 8,
+        "below": 7
+      },
+      "hyperball": {
+        "factor": 0.9,
+        "min_degree": 5,
+        "max_degree": 7,
+        "samples": 3,
+        "below": 2
+      },
+      "interval": {
+        "factor": 1.07,
+        "min_degree": 11,
+        "max_degree": 101,
+        "samples": 46,
+        "below": 44
+      },
+      "prism": {
+        "factor": 2.44,
+        "min_degree": 11,
+        "max_degree": 21,
+        "samples": 6,
+        "below": 5
+      },
+      "pyramid": {
+        "factor": 1.55,
+        "min_degree": 11,
+        "max_degree": 21,
+        "samples": 6,
+        "below": 5
+      },
+      "sphere": {
+        "factor": 0.96,
+        "min_degree": 11,
+        "max_degree": 55,
+        "samples": 33,
+        "below": 32
+      },
+      "sphere3": {
+        "factor": 0.6,
+        "min_degree": 5,
+        "max_degree": 11,
+        "samples": 4,
+        "below": 3
+      },
+      "square": {
+        "factor": 1.64,
+        "min_degree": 11,
+        "max_degree": 40,
+        "samples": 30,
+        "below": 27
+      },
+      "tesseract": {
+        "factor": 0.84,
+        "min_degree": 5,
+        "max_degree": 7,
+        "samples": 3,
+        "below": 2
+      },
+      "tetra": {
+        "factor": 1.56,
+        "min_degree": 11,
+        "max_degree": 25,
+        "samples": 12,
+        "below": 11
+      },
+      "triangle": {
+        "factor": 1.22,
+        "min_degree": 11,
+        "max_degree": 37,
+        "samples": 25,
+        "below": 25
+      }
+    },
+    "interpolation": {
+      "disk": {
+        "factor": 3,
+        "min_degree": 11,
+        "max_degree": 18,
+        "samples": 7,
+        "below": 7
+      },
+      "interval": {
+        "factor": 1.03,
+        "min_degree": 11,
+        "max_degree": 101,
+        "samples": 9,
+        "below": 8
+      },
+      "pentatope": {
+        "factor": 1.29,
+        "min_degree": 5,
+        "max_degree": 8,
+        "samples": 3,
+        "below": 2
+      },
+      "sphere": {
+        "factor": 3,
+        "min_degree": 11,
+        "max_degree": 51,
+        "samples": 41,
+        "below": 41
+      },
+      "square": {
+        "factor": 1.05,
+        "min_degree": 11,
+        "max_degree": 102,
+        "samples": 45,
+        "below": 41
+      },
+      "tetra": {
+        "factor": 1.39,
+        "min_degree": 5,
+        "max_degree": 15,
+        "samples": 9,
+        "below": 8
+      },
+      "triangle": {
+        "factor": 1.02,
+        "min_degree": 11,
+        "max_degree": 33,
+        "samples": 20,
+        "below": 19
+      }
+    }
+  }
+}

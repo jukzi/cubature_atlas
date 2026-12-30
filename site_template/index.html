@@ -1789,10 +1789,12 @@ function inRepo(k,dom,n){if(typeof formulaFilterMatch==='function'&&!formulaFilt
    precomputes orbit and marginal estimates; use the intrinsic dimension.
    Interpolation is a separate capability, not a full-symmetry requirement. */
 function efficiencyReference(dom,n,selection){
-  var q=qualityForDomain(selection||quality,dom),g=q.geometry===4?2:q.geometry===2?1:0,
+  var q=qualityForDomain(selection||quality,dom),rows=ATLAS.efficiencyReferences?.[dom]?.[n-1],
+      g=q.geometry===4?2:q.geometry===2?1:q.geometry===3&&rows?.length>=12?3:0,
       w=q.weights>=2?q.weights-1:0;
-  var row=ATLAS.efficiencyReferences?.[dom]?.[n-1]?.[3*g+w];
-  if(row)return {value:row[0],count:row[0]==null?null:Math.ceil(row[0]-1e-10),kind:row[1]};
+  var row=rows?.[3*g+w];
+  if(row)return {value:row[0],count:row[0]==null?null:Math.ceil(row[0]-1e-10),kind:row[1],
+    baseValue:row[2],baseKind:row[3],factor:row[4]};
   // Older payloads: label the generic fallback honestly, never use the
   // sphere's embedded dimension or silently reuse the old counting value.
   var d=DOM[dom].dim-(dom==='sphere'||dom==='sphere3'?1:0),
@@ -1801,7 +1803,12 @@ function efficiencyReference(dom,n,selection){
   return {value:r,count:Math.ceil(r-1e-10),kind:'fallback'};
 }
 function efficiencyRefText(ref){
-  return t('effMethod_'+ref.kind)+(ref.value==null?'':'; '+t('effReference').replace('{n}',dec(ref.value,2)));
+  var explanation=t('effMethod_'+ref.kind);
+  if(ref.kind==='empirical'&&ref.factor!=null){
+    explanation+='; '+t('effEmpiricalFactor').replace('{f}',dec(ref.factor,2)).replace('{n}',dec(ref.baseValue,2))+
+      '; '+t('effMethod_'+ref.baseKind);
+  }
+  return explanation+(ref.value==null?'':'; '+t('effReference').replace('{n}',dec(ref.value,2)));
 }
 function efficiencyRefCell(dom,n){
   var ref=efficiencyReference(dom,n);
