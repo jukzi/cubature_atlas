@@ -8,7 +8,7 @@
  "family": "minimal_pointcount_for_degree_n_PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/atlas/sym/PI/pentatope/CA-T4-17-1150-PI-MSYM.json; nodes and weights unchanged. Node elimination on fully symmetric orbits (orbit deletion and collapse) from a random linear-programming start, Levenberg-Marquardt with an orthonormal invariant basis built by Vandermonde-with-Arnoldi.",
  "reproduce": {"script": "code/orbit_elim_4d.py", "seed": 302, "command": "python code/orbit_elim_4d.py --domain pentatope --degree 17 --seed 302 --seconds 150 --out results"},
