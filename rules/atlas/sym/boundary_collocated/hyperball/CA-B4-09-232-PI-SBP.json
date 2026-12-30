@@ -6,7 +6,7 @@
  "dimension": 4,
  "points": 232,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "symmetry": "full",
  "nodes": [
@@ -244,5 +244,6 @@
   [0.29525308623200985, 0.29525308623200985, 0.29525308623200985, 0.7171052282379085, 0.038557862752140834]
  ],
  "method": "Use B4 orbit directions of an independent positive degree-nine hypersphere rule as fixed boundary nodes and fit positive independent volume masses and interior B4 orbit shells to exact radial moments. Boundary directions from CA-S3-09-128-PI-MSYM: Analytic four B4 orbits; angular parameter solves 8t² + 24t − 9 = 0 after elimination of invariant moment masses.",
- "reproduce": {"script": "code/hyperball_bc_search.py", "seed": 129, "command": "python code/hyperball_bc_search.py --trace rules/atlas/sym/PI/hypersphere/CA-S3-09-128-PI-MSYM.json --seed 129 --max-nodes 233 --seconds 50 --layouts \"1,3,7;0,1,3,7;1,1,3,7\" --out results"}
+ "reproduce": {"script": "code/hyperball_bc_search.py", "seed": 129, "command": "python code/hyperball_bc_search.py --trace rules/atlas/sym/PI/hypersphere/CA-S3-09-128-PI-MSYM.json --seed 129 --max-nodes 233 --seconds 50 --layouts \"1,3,7;0,1,3,7;1,1,3,7\" --out results"},
+ "interpolation": {"degree": 5, "condition": 3.303804157567962}
 }
