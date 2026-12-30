@@ -25,9 +25,10 @@
   [-0.15417290484044036, 0.43517550878645544, -0.6138883550653806, 0.3383050816444122],
   [-0.6652451269782754, -0.35972428289409747, 0.5614824586946919, 0.17743734668154634]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Neighboring atlas starts and projected Newton fits with normalized weights. Refit after closest-pair merging and low-mass deletions.",
- "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 462582623, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain ball --degree 5 --seed 462582623 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 462582623, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain ball --degree 5 --seed 462582623 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "interpolation": {"degree": 2, "condition": 2.018216759939239}
 }
