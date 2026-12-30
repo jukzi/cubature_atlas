@@ -9896,5 +9896,6 @@
   [0.28137249397285247, 0.1515829216808673, 0.23432397834205165, 9.38249478130457e-05]
  ],
  "copied_from": "rules/polyquad_wv/tetra/CA-T3-53-9880-PI-PQWV.json",
- "interpolation": {"degree": 37, "condition": 4026940781.851474}
+ "interpolation": {"degree": 37, "condition": 4026940781.851474},
+ "embedding": {"status":"unavailable","degree":51}
 }

@@ -669,5 +669,6 @@
  "_minw": 5.430506611362228e-06,
  "_q": "PI",
  "copied_from": "rules/atlas/asym/PI/tetra/CA-T3-23-648-PI-MPC.json",
- "interpolation": {"condition": 33.269082841616566, "degree": 13}
+ "interpolation": {"condition": 33.269082841616566, "degree": 13},
+ "embedding": {"status":"unavailable","degree":21}
 }

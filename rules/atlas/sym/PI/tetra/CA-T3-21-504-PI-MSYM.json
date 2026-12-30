@@ -522,5 +522,6 @@
  "copied_from": "rules/vandergalien_2026/tetra/CA-T3-21-504-PI-VG.json",
  "reference": 48,
  "license": "CC BY 4.0",
- "interpolation": {"condition": 13.606616858874052, "degree": 11}
+ "interpolation": {"condition": 13.606616858874052, "degree": 11},
+ "embedding": {"status":"unavailable","degree":19}
 }

@@ -3110,5 +3110,6 @@
  "copied_from": "rules/atlas/asym/PI/tetra/CA-T3-40-3093-PI-MPC.json",
  "reference": 48,
  "license": "CC BY 4.0",
- "interpolation": {"condition": 36.78009960726004, "degree": 23}
+ "interpolation": {"condition": 36.78009960726004, "degree": 23},
+ "embedding": {"status":"unavailable","degree":38}
 }

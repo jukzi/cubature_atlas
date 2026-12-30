@@ -16,5 +16,6 @@
  "nodes": [
   [0.25, 0.25, 0.25, 0.166666666666667]
  ],
- "interpolation": {"condition": 1.0, "degree": 0}
+ "interpolation": {"condition": 1.0, "degree": 0},
+ "embedding": {"status":"not_applicable"}
 }

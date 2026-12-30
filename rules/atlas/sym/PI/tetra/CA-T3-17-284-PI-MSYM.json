@@ -299,5 +299,6 @@
   [0.6189946129619619, 0.3278215770262602, 0.03941518947330462, 0.00026913539473069045]
  ],
  "copied_from": "rules/atlas/asym/PI/tetra/CA-T3-17-284-PI-MPC.json",
- "interpolation": {"condition": 11.732449518624106, "degree": 9}
+ "interpolation": {"condition": 11.732449518624106, "degree": 9},
+ "embedding": {"status":"no_reduction","degree":15,"points":284}
 }

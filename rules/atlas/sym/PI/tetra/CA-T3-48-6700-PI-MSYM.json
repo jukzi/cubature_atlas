@@ -40219,5 +40219,6 @@
    9.484314289620113e-07
   ]
  ],
- "interpolation": {"condition": 2242.4399249148696, "degree": 31}
+ "interpolation": {"condition": 2242.4399249148696, "degree": 31},
+ "embedding": {"status":"unavailable","degree":46}
 }

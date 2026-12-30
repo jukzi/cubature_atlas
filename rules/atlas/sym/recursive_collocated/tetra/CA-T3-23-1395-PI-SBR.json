@@ -1409,5 +1409,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-24 RECURSIVE face nodes and 70 interior orbits solved by Levenberg-Marquardt; fixed face nodes from rules/boundary_collocated_recursive/triangle/CA-T2-24-148-PI-SBR.json",
  "reproduce": {"script": "rules/boundary_collocated_recursive/search.py", "seed": 42, "command": "python rules/boundary_collocated_recursive/search.py --domain tetra --degree 23 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"condition": 120.85715754988001, "degree": 17}
+ "interpolation": {"condition": 120.85715754988001, "degree": 17},
+ "embedding": {"status":"unavailable","degree":21}
 }
