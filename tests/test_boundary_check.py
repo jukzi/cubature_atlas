@@ -76,6 +76,13 @@ class BoundaryCheckTest(unittest.TestCase):
         # the four vertices are exact for degree 1, but their faces carry no positive degree-2 rule
         self.assertFalse(bc.is_boundary_collocated("tetra", V, np.full(4, 1 / 24), 1, "full"))
 
+    def test_prism_faces(self):
+        # the edge midpoints of both triangles: exact to degree 2 on the triangles, degree 1 on the squares
+        mid = np.array([(x, y, z) for x, y in ((0.5, 0.0), (0.5, 0.5), (0.0, 0.5)) for z in (-1.0, 1.0)])
+        self.assertTrue(bc.is_boundary_collocated("prism", mid, np.ones(6), 1, "full"))
+        self.assertFalse(bc.is_boundary_collocated("prism", mid, np.ones(6), 3, "full"))
+        self.assertFalse(bc.is_boundary_collocated("prism", mid[:4], np.ones(4), 1, "full"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,7 @@ The programs that produced the rules and checked them numerically, as published 
 
 | File | Purpose |
 |---|---|
+| `prism_sbp_collocated.py` | `python code/prism_sbp_collocated.py --degree 5 --out results` searches boundary-collocated D3h rules on the triangular prism (family `boundary_collocated`): start boundary nodes from the atlas triangle rule and Gauss-Lobatto points, interior orbits and positive weights by Levenberg–Marquardt, orbits (interior and boundary) deleted one at a time while every face keeps a positive rule. |
 | `sphere_orbit_search.py` | `python code/sphere_orbit_search.py --degree 25 --from-rule LEBEDEV_29.json --rule-dir rules/atlas/sym/PI/sphere` searches octahedrally symmetric rules on the sphere (surface of the ball) by orbit elimination: orbit parameters of a Lebedev rule of higher order are the start, orbits of small weight are dropped while the Oh-invariant moment equations stay solvable with positive weights (Levenberg–Marquardt). Deterministic. |
 | `cube_equal_reduce.py` | `python code/cube_equal_reduce.py START.json --batch 16 --out results` removes antipodal pairs from a central equal-weight cube rule. Use `--spread 0.007` on a result for a separate repulsion and moment-correction pass. |
 | `facet_weight_search.py` | `python code/facet_weight_search.py prism 9 TW 74 77 80 83 --seed 28 --out results` fits prescribed weights on the triangle, tetrahedron, prism or pyramid in angle coordinates. Specify EQW or TW. |

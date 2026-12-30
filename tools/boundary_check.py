@@ -283,8 +283,21 @@ def facets(dom, X):
     return out, "simplex", d - 1
 
 
+def prism_facets(X):
+    """The five faces of the triangular prism as (points in face coordinates, kind): the triangles z = -1, 1 in (x, y) and
+    the squares x = 0, y = 0, x + y = 1 in (2t - 1, z) with t the coordinate along the triangle edge."""
+    out = [(X[np.abs(X[:, 2] - s) <= TOL][:, :2], "simplex") for s in (-1.0, 1.0)]
+    for on, t in ((np.abs(X[:, 0]) <= TOL, X[:, 1]), (np.abs(X[:, 1]) <= TOL, X[:, 0]), (np.abs(1 - X[:, 0] - X[:, 1]) <= TOL, X[:, 0])):
+        out.append((np.c_[2 * t[on] - 1, X[on, 2]], "box"))
+    return out
+
+
 def facets_have_rules(dom, X, d):
     """Every facet of the domain carries a positive rule of degree d on the nodes that lie on it."""
+    if dom == "prism":
+        # triangles need the simplex degree 2 floor((d + 1) / 2), squares the volume degree d
+        return all(has_positive_rule(P, kind, 2, facet_degree("triangle", d) if kind == "simplex" else d)
+                   for P, kind in prism_facets(X))
     fs, kind, k = facets(dom, X)
     return all(has_positive_rule(P, kind, k, d) for P in fs)
 
@@ -297,8 +310,8 @@ def edges_of_faces_have_rules(dom, X, d):
 
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
-    """None where the family does not exist (interval, pyramid, sphere, ball, prism, disk)."""
-    if dom in ("interval", "pyramid", "sphere", "ball", "shell", "prism", "disk", "torus", "cylinder", "cone", "hyperball", "sphere3"):
+    """None where the family does not exist (interval, pyramid, sphere, ball, disk)."""
+    if dom in ("interval", "pyramid", "sphere", "ball", "shell", "disk", "torus", "cylinder", "cone", "hyperball", "sphere3"):
         return None
     return bool(symmetry == "full" and W.min() > 0 and facets_have_rules(dom, X, facet_degree(dom, n)))
 
