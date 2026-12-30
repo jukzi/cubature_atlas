@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-05-56-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/pyramid/CA-P3-05-56-PI-INTP.json",
+ "domain": "pyramid",
+ "degree": 5,
+ "points": 56,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "feae370176bb284b",
+ "stored": {
+  "res_bound": 6.31900066958177e-15,
+  "res_ok": true,
+  "margin_exact": 0.00332317932705448,
+  "minw_exact": 0.00010571644837510339,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6429757432079108e-16,
+  "kratio": 0.6666666666786425,
+  "mode": "full",
+  "equations": 56,
+  "unknowns": 224,
+  "dist": 1.0605250467487047e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.21,
+ "ok_stored": true,
+ "ok_exist": true
+}
