@@ -4,6 +4,7 @@ import itertools
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -46,7 +47,8 @@ class ExactSquareGridTests(unittest.TestCase):
         self.assertLess(result["dist_exact"], F(1, 10**13))
         # Through the normal verifier, including the independent exact
         # residual of the original decimal nodes and stored weights.
-        stored, exist = check("tesseract", 7, X, W)
+        with patch("verify_4d.precise_inverse",side_effect=AssertionError("exact grid must not require Newton inverse")):
+            stored, exist = check("tesseract", 7, X, W)
         self.assertTrue(stored["res_ok"])
         self.assertLess(stored["res_bound"], 1e-15)
         self.assertEqual(stored["margin_exact"], 0)

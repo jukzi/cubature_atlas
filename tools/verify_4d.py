@@ -1117,6 +1117,13 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
     Js=None if streamed else [[Jc[m][i] for i in free] for m in range(M)]
     precise_used = not streamed and (Y is None or accurate_steps)
     if precise_used:
+        # Recognize the exact grid before an expensive near-singular
+        # Newton solve. The separate witness checks all invariant moments,
+        # positivity and distance, so it is a complete proof, not a bypass.
+        if dom == "tesseract" and min(Wq) > 0:
+            grid = exact_square_grid(n, Xq, Wq)
+            if grid is not None:
+                return grid
         try:
             Yq = precise_inverse(Js, M)
         except ZeroDivisionError as exc:
@@ -1159,8 +1166,14 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
     centre_steps = 8 if precise_used else NEWTON_STEPS
     for _ in range(centre_steps):
         delta = apply_vector(Yq, f, M)[0] if accurate_steps else newton_proposal(Yq, f, M)
-        if max(abs(d) for d in delta) < Fraction(1, 10 ** 30):
+        step = max(abs(d) for d in delta)
+        if step < Fraction(1, 10 ** 30):
             break
+        # A near-singular inverse may propose an enormous Newton step.
+        # The precise retry is for a nearby witness; reject a divergent
+        # centre proposal before raising huge fractions to high powers.
+        if precise_used and step > Fraction(1,100):
+            return dict(proved=False, mode="orbit-krawczyk", reason="precise Newton centre leaves local neighbourhood", equations=M, unknowns=q)
         orbits = rebuild_orbits(orbits, move_centre(orbits, free, delta))
         f, _ = residual_jacobian(basis, orbits, False)
     # the Jacobian is taken again at the final centre c (exact); then the box is centred at c and no distance from c0 enters
@@ -1402,10 +1415,19 @@ def check(dom, n, Xq, Wq):
     minw = min(Wq)
     quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
     base = dict(margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
-    try:
-        ex = prove(dom, n, X, W, Xq, Wq)
-    except (ArithmeticError, ValueError) as e:
-        ex = dict(proved=False, mode="orbit-krawczyk", reason=str(e))
+    ex = None
+    if dom == "tesseract" and minw > 0 and marg == 0:
+        # Boundary product grids often have dependent moment equations.
+        # Try their complete exact certificate before Newton refinement.
+        try:
+            ex = exact_square_grid(n, Xq, Wq)
+        except (ArithmeticError, ValueError):
+            pass
+    if ex is None:
+        try:
+            ex = prove(dom, n, X, W, Xq, Wq)
+        except (ArithmeticError, ValueError) as e:
+            ex = dict(proved=False, mode="orbit-krawczyk", reason=str(e))
     if dom == "tesseract" and minw > 0 and not (ex.get("proved") and ex.get("pos")):
         try:
             ex = exact_square_grid(n, Xq, Wq) or ex
