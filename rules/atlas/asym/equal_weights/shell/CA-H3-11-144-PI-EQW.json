@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "central",
  "family": "equal_weights",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Equal-mass antipodal union of independently rotated lower-degree rules, balanced thinning and moment continuation.",
@@ -157,5 +157,6 @@
   [0.4905664164718305, 0.022244949689258962, -0.6386892038091277, 0.02545271825825064],
   [0.4294590450392759, 0.8604870671893267, -0.11661731176811178, 0.02545271825825064],
   [0.2682289101987531, -0.4670446415774015, -0.5967139950167071, 0.02545271825825064]
- ]
+ ],
+ "interpolation": {"degree": 7, "condition": 279.2900358741921}
 }
