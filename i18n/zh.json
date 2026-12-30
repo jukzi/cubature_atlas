@@ -850,7 +850,6 @@
     "homeMatrixNote": "8b73770b3db2dadf",
     "homeDomainsLink": "82522d55c3d330a5",
     "homeMissing": "ed76848c33b3d5d6",
-    "homeUse": "82e4be56a709677a",
     "homeBestTitle": "107f58ba0d241fff"
   },
   "workspaceLabel": "图集工作区",
@@ -1728,6 +1727,5 @@
   "homeMatrixNote": "较高次数的公式也适用于较低次数。横线表示没有符合筛选条件的可查看公式，或该条件不适用于该区域。不包含没有存储节点的文献计数。",
   "homeDomainsLink": "探索积分区域 →",
   "homeMissing": "没有符合条件的可查看公式",
-  "homeUse": "了解更多：",
   "homeBestTitle": "什么是最佳公式？"
 }

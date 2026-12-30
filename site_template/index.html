@@ -822,7 +822,8 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 #home-matrix td a:hover,#home-matrix td a:focus-visible{background:color-mix(in srgb,var(--accent) 16%,var(--surface));text-decoration:underline}
 #home-matrix td.home-missing{color:var(--muted);padding:5px 8px}
 #home-matrix tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--accent) 3%,var(--surface))}
-#home-matrix .home-group-end{border-right:4px solid var(--edge)}
+#home-matrix .home-group-end,#home-matrix tbody th,#home-matrix thead th.home-degree{border-right:2px solid var(--line)}
+#home-matrix thead th.home-domain-group{border-bottom:2px solid var(--line)}
 .home-endnote{font-size:12px;color:var(--muted);margin:7px 0 18px}
 @media(max-width:800px){.home-cards{grid-template-columns:1fr}.home-card figure{flex-basis:40%}.home-intro{margin:15px 0 12px}}
 @media(max-width:450px){.home-card{padding:10px;gap:8px}.home-card figure{flex-basis:45%}.home-formula{font-size:14px}.home-card p{font-size:12px}.home-matrix-wrap{max-height:62vh}}
@@ -859,11 +860,11 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="tabbar" id="tabbar" role="group"></div>
   <div class="tabbar" id="data-domains" role="tablist" data-i-label="rpDomain" hidden></div>
   <div class="quality-filters" id="quality-filters" role="group" data-i-label="qualityFilter">
-    <a class="quality-help" id="quality-help" href="#quality-guide" data-i-label="qualityGuideTitle" aria-label="Rule quality guide">?</a>
     <div class="quality-axis">
       <span class="quality-axis-label" id="quality-geometry-label" data-i="qualityGeometry"></span>
       <div class="quality-segments" id="quality-geometry" role="radiogroup" aria-labelledby="quality-geometry-label"></div>
     </div>
+    <a class="quality-help" id="quality-help" href="#quality-guide" data-i-label="qualityGuideTitle" aria-label="Rule quality guide">?</a>
     <div class="quality-axis">
       <span class="quality-axis-label" id="quality-weights-label" data-i="qualityWeights"></span>
       <div class="quality-segments" id="quality-weights" role="radiogroup" aria-labelledby="quality-weights-label"></div>
@@ -931,7 +932,6 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
     <table id="home-matrix" aria-describedby="home-matrix-note home-matrix-caption"><thead></thead><tbody></tbody></table>
   </div>
   <p id="home-matrix-caption" class="home-endnote" data-i="homeMatrixNote"></p>
-  <p class="home-endnote"><span data-i="homeUse"></span> <a href="#comparison" data-i="workspaceComparison"></a> · <a href="#doku" data-i="workspaceHelp"></a> · <a href="#atlas-data" data-i="workspaceData"></a></p>
 </section>
 
 <section id="gebiete" role="tabpanel" aria-labelledby="tab-domains" data-workspace="domains" hidden>
