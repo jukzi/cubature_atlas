@@ -423,6 +423,200 @@ def prove_symmetric(dom, n, Xq, Wq):
                 unknowns=nunk, weights_proved=wp, quality_proved=wp + "I", dx=dx, dw=dw)
 
 
+def _rotation_order(X, W, limit):
+    """Largest k such that the rotation by 2 pi / k about the z axis maps the stored rule onto itself (1 if none does)."""
+    for k in range(limit, 1, -1):
+        c, s = math.cos(2 * math.pi / k), math.sin(2 * math.pi / k)
+        if _preserves(X, W, np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])):
+            return k
+    return 1
+
+
+def _preserves(X, W, g):
+    Y = X @ g.T
+    for y, w in zip(Y, W):
+        d = np.abs(X - y).max(axis=1)
+        j = int(np.argmin(d))
+        if d[j] > 1e-10 or abs(W[j] - w) > 1e-10 * abs(w):
+            return False
+    return True
+
+
+def prove_axial(dom, n, Xq, Wq):
+    """Krawczyk test in the orbit parameters of a rule that is invariant under rotations about the z axis.
+
+    The stored rule is invariant (to rounding) under the rotations by 2 pi / k and possibly under y -> -y and z -> -z.  An orbit is
+    given by the distance r from the axis, the height z, the angle t and the weight w; a parameter fixed by a mirror stays fixed.  A
+    rule of this form integrates all polynomials of degree <= n exactly if it integrates the invariant functions r^(m+2j) z^c cos(m t)
+    and, without the mirror y -> -y, r^(m+2j) z^c sin(m t), m a multiple of k and m + 2j + c <= n.  These equations are solved in ball
+    arithmetic with exact angles 2 pi i / k.  Equal weights are fixed to volume / number of nodes."""
+    from flint import arb, arb_mat, ctx
+    from scipy.linalg import qr
+    ctx.prec = 200
+    mode = "volume-krawczyk-axial"
+    X0 = np.array([[float(c) for c in p] for p in Xq])
+    W0 = np.array([float(w) for w in Wq])
+    N = len(W0)
+    off = np.hypot(X0[:, 0], X0[:, 1]) > 1e-9
+    k = _rotation_order(X0, W0, int(off.sum())) if off.any() else n + 1
+    mirror = _preserves(X0, W0, np.diag([1.0, -1.0, 1.0]))
+    zsym = dom == "cylinder" and _preserves(X0, W0, np.diag([1.0, 1.0, -1.0]))
+    equal = bool(np.ptp(W0) <= 1e-15 * np.abs(W0).max())
+    seen = np.zeros(N, bool)
+    orbits = []
+    for i in range(N):
+        if seen[i]:
+            continue
+        x, y, z = X0[i]
+        r = math.hypot(x, y)
+        t = math.atan2(y, x) if r > 1e-9 else 0.0
+        fix_r = r <= 1e-9
+        fix_z = zsym and abs(z) <= 1e-10
+        fix_t = fix_r or (mirror and abs(math.sin(k * t)) <= 1e-9)
+        if fix_t and not fix_r:
+            t = round(t * k / math.pi)                      # integer: the angle is exactly t pi / k
+        angles = [(t, 1)] if fix_r or not mirror or fix_t else [(t, 1), (t, -1)]
+        images = []                                         # (sign of the angle, rotation, sign of z)
+        for _, sg in angles:
+            for j in range(1 if fix_r else k):
+                for sz in ([1, -1] if zsym and not fix_z else [1]):
+                    images.append((sg, j, sz))
+        t0 = t * math.pi / k if fix_t and not fix_r else t
+        members = []
+        for sg, j, sz in images:
+            q = sg * t0 + 2 * math.pi * j / k
+            p = np.array([r * math.cos(q), r * math.sin(q), sz * z])
+            d = np.abs(X0 - p).max(axis=1)
+            d[seen] = INF
+            m = int(np.argmin(d))
+            if d[m] > 1e-8 or abs(W0[m] - W0[i]) > 1e-8 * abs(W0[i]):
+                return dict(proved=False, mode=mode, reason="nodes are not a union of orbits")
+            seen[m] = True
+            members.append(((sg, j, sz), m))
+        orbits.append(dict(r=0.0 if fix_r else r, z=0.0 if fix_z else float(z), t=t, w=float(W0[i]), members=members,
+                           free=[name for name, fixed in (("r", fix_r), ("z", fix_z), ("t", fix_t), ("w", equal)) if not fixed],
+                           fix_t=fix_t and not fix_r))
+    eqs = []
+    for m in range(0, n + 1, k):
+        for j in range((n - m) // 2 + 1):
+            for c in range(0, n - m - 2 * j + 1, 2 if zsym else 1):
+                for sine in ([False] if m == 0 or mirror else [False, True]):
+                    eqs.append((m, j, c, sine))
+    E = len(eqs)
+    pi = arb.pi()
+    target = []
+    for m, j, c, sine in eqs:
+        q = sum((math.comb(j, i) * moment_over_pi(dom, 2 * i, 2 * (j - i), c) for i in range(j + 1)), Fraction(0)) if m == 0 else 0
+        target.append(arb(Fraction(q).numerator) / Fraction(q).denominator * pi)
+    cols = [(oi, name) for oi, o in enumerate(orbits) for name in o["free"]]
+    nunk = len(cols)
+    if nunk < E:
+        return dict(proved=False, mode=mode, reason="more reduced equations (%d) than unknowns (%d)" % (E, nunk))
+    col = {key: i for i, key in enumerate(cols)}
+    volume = (2 if dom == "cylinder" else arb(1) / 3) * pi
+
+    def evaluate(box):
+        """Residual and Jacobian of the equations; box maps a column to the offset of its unknown."""
+        f = [-t for t in target]
+        Jm = [[arb(0)] * nunk for _ in range(E)]
+        for oi, o in enumerate(orbits):
+            def value(name, stored):
+                return stored + box.get(col.get((oi, name)), 0)
+            r = value("r", arb(o["r"]))
+            z = value("z", arb(o["z"]))
+            t = pi * int(o["t"]) / k if o["fix_t"] else value("t", arb(o["t"]))
+            w = volume / N if equal else value("w", arb(o["w"]))
+            # sum of cos(m angle) (or sin) over the angles of the orbit, and its derivative by t; z -> -z only doubles even c
+            angles = sorted({(sg, j) for (sg, j, sz), _ in o["members"]})
+            zmult = 2 if len(o["members"]) == 2 * len(angles) else 1
+            rp, zp = [arb(1)], [arb(1)]
+            for _ in range(n + 1):
+                rp.append(rp[-1] * r)
+                zp.append(zp[-1] * z)
+            trig = {}
+            for e, (m, j, c, sine) in enumerate(eqs):
+                if (m, sine) not in trig:
+                    total, deriv = arb(0), arb(0)
+                    for sg, i in angles:
+                        q = sg * t + 2 * pi * i / k
+                        total += (m * q).sin() if sine else (m * q).cos()
+                        deriv += sg * m * ((m * q).cos() if sine else -(m * q).sin())
+                    trig[m, sine] = (total * zmult, deriv * zmult)
+                total, deriv = trig[m, sine]
+                a = m + 2 * j
+                val = rp[a] * zp[c]
+                f[e] += w * val * total
+                if (oi, "w") in col:
+                    Jm[e][col[oi, "w"]] = val * total
+                if (oi, "r") in col and a:
+                    Jm[e][col[oi, "r"]] = w * a * rp[a - 1] * zp[c] * total
+                if (oi, "z") in col and c:
+                    Jm[e][col[oi, "z"]] = w * c * rp[a] * zp[c - 1] * total
+                if (oi, "t") in col:
+                    Jm[e][col[oi, "t"]] = w * val * deriv
+        return f, Jm
+
+    f0, J0b = evaluate({})
+    J0 = np.array([[float(v.mid()) for v in row] for row in J0b])
+    rows = np.abs(J0).max(axis=1)
+    rows[rows == 0] = 1.0
+    scale = np.abs(J0 / rows[:, None]).max(axis=0)
+    scale[scale == 0] = 1.0
+    if nunk > E:
+        _, _, piv = qr(J0 / rows[:, None] / scale, pivoting=True)
+        free = sorted(int(i) for i in piv[:E])
+    else:
+        free = list(range(nunk))
+    try:
+        eye = arb_mat(E, E, [1 if i == j else 0 for i in range(E) for j in range(E)])
+        # approximate inverse of the midpoint Jacobian (200 bit), then exact numbers as preconditioner
+        Y = arb_mat([[J0b[r][c].mid() for c in free] for r in range(E)]).solve(eye, algorithm="approx")
+    except ZeroDivisionError:
+        return dict(proved=False, mode=mode, reason="reduced Jacobian is singular")
+    step = Y * arb_mat(E, 1, f0)
+    s_mid = np.array([abs(float(step[i, 0].mid())) for i in range(E)])
+    radius = np.maximum(s_mid * 8, 1e-15)
+    ok, worst = False, INF
+    for attempt in range(6):
+        box = {c: arb(0, float(radius[i])) for i, c in enumerate(free)}
+        _, Jb = evaluate(box)
+        Jm = arb_mat([[Jb[r][c] for c in free] for r in range(E)])
+        K = -step + (eye - Y * Jm) * arb_mat(E, 1, [box[c] for c in free])
+        ext = np.array([max(abs(float(K[i, 0].lower())), abs(float(K[i, 0].upper()))) for i in range(E)])
+        worst = float((ext / radius).max())
+        ok = bool((ext < radius).all())
+        if ok:
+            break
+        radius = np.maximum(radius * 4, ext * 2)
+        if not radius.max() <= 1e-6:
+            break
+    if not ok:
+        return dict(proved=False, mode=mode, reason="the Krawczyk operator does not map the box into itself (ratio %.2g)" % worst)
+    rk = np.zeros(nunk)
+    for i, c in enumerate(free):
+        rk[c] = ext[i]
+    dx, dw = 0.0, 0.0
+    vol = float(volume.mid())
+    for oi, o in enumerate(orbits):
+        rad = {name: float(rk[col[oi, name]]) for name in o["free"]}
+        t0 = o["t"] * math.pi / k if o["fix_t"] else o["t"]
+        w = vol / N if equal else o["w"]
+        for (sg, j, sz), m in o["members"]:
+            q = sg * t0 + 2 * math.pi * j / k
+            p = np.array([o["r"] * math.cos(q), o["r"] * math.sin(q), sz * o["z"]])
+            move = rad.get("r", 0.0) + rad.get("z", 0.0) + o["r"] * rad.get("t", 0.0)
+            dx = max(dx, float(np.linalg.norm(X0[m] - p)) + move)
+            dw = max(dw, abs(float(W0[m]) - w) + rad.get("w", 0.0))
+    dist = float(np.nextafter((max(dx, dw) + 1e-14) * (1 + 1e-9), INF))
+    if dist > 1e-9:
+        return dict(proved=False, mode=mode, reason="the exact rule found is too far from the stored numbers (%.1e)" % dist)
+    pos = bool(float(W0.min()) - dw - 1e-14 > 0)
+    neg = bool(float(W0.min()) + dw + 1e-14 < 0)
+    wp = "P" if pos else "N" if neg else "?"
+    return dict(proved=True, mode=mode, dist=dist, pos=pos, neg=neg, inside=True, outside=False, equations=E,
+                unknowns=nunk, rotation_order=k, weights_proved=wp, quality_proved=wp + "I", dx=dx, dw=dw)
+
+
 def stored_residual(dom, n, X0, W0):
     """Rigorous bound of max over all monomials of degree <= n of |sum w x^a - integral| / volume for the stored doubles."""
     from flint import arb, ctx
@@ -462,17 +656,21 @@ def check(dom, n, Xq, Wq):
     minw = min(Wq)
     quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
     base = dict(margin_exact=marg, minw_exact=float(minw), quality_exact=quality)
-    try:
-        ex = prove(dom, n, Xq, Wq)
-    except (ArithmeticError, ValueError, ZeroDivisionError) as e:
-        ex = dict(proved=False, mode="volume-krawczyk", reason=str(e))
-    if not ex.get("proved"):
+    # equal weights: the orbit system keeps them exactly equal, so it is tried first
+    provers = [(prove, "volume-krawczyk"), (prove_symmetric, "volume-krawczyk-symmetric"), (prove_axial, "volume-krawczyk-axial")]
+    if len(set(Wq)) == 1 and len(Wq) > 1:
+        provers.insert(0, provers.pop())
+    failed = None
+    for function, mode in provers:
         try:
-            ex2 = prove_symmetric(dom, n, Xq, Wq)
+            ex = function(dom, n, Xq, Wq)
         except (ArithmeticError, ValueError, ZeroDivisionError, np.linalg.LinAlgError) as e:
-            ex2 = dict(proved=False, mode="volume-krawczyk-symmetric", reason=str(e))
-        if ex2.get("proved"):
-            ex = ex2
+            ex = dict(proved=False, mode=mode, reason=str(e))
+        if ex.get("proved"):
+            break
+        failed = failed or ex
+    else:
+        ex = failed
     if not ex.get("proved"):
         return dict(res_bound=INF, res_ok=False, **base), ex
     res = stored_residual(dom, n, X, W)

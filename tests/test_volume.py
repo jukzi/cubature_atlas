@@ -72,6 +72,19 @@ class VolumeDomainsTest(unittest.TestCase):
             Xq[0][2] += Fraction(1, 10 ** 6)
             self.assertFalse(volume_proof.check(dom, n, Xq, Wq)[1]["proved"])
 
+
+    def test_axial_proof(self):
+        # five-fold rotation: not a group of signed permutations, so only the orbit system in cylindrical functions applies
+        for dom in ("cylinder", "cone"):
+            X, W = product_rule(dom, 4)
+            exist = volume_proof.prove_axial(dom, 4, X, W)
+            self.assertTrue(exist["proved"], exist)
+            self.assertEqual(exist["rotation_order"], 5)
+            moved = [list(p) for p in X]
+            moved[0][2] += 1e-6
+            self.assertFalse(volume_proof.prove_axial(dom, 4, moved, W)["proved"])
+
+
 class SymmetricProofTest(unittest.TestCase):
     """Rules whose plain system is rank deficient are proved in the system reduced by their symmetry group (Stroud 1961)."""
 
