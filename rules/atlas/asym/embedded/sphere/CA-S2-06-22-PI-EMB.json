@@ -7,7 +7,7 @@
  "points": 22,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/2d/sphere/asym/tanaka_2023/CA-S2-06-18-PI-TAN23.json; nodes and weights unchanged. Convert the published polar theta and azimuthal phi directly to Cartesian coordinates, and multiply original weights (sum 1) by 4π for the unit sphere surface measure; no refitting, rotation or alteration.",
@@ -36,5 +36,7 @@
   [-0.45015617541592806, -0.1326296989258788, -0.8830451747774487, 0.6396942335573086],
   [-0.03574800172581283, 0.7144410359788931, 0.6987818590103905, 0.5880170432247892]
  ],
- "embedding": {"degree": 4, "points": 12, "weights": [[0, 1.140519894663081], [1, 1.2764298128682456], [2, 1.3787511394342846], [3, 0.04226507735774681], [4, 1.2048356260989173], [5, 1.1110323380755247], [6, 1.3772507936833849], [7, 1.1114999843578017], [8, 0.36522500992489654], [9, 1.1149011293838638], [10, 1.193254211780205], [11, 1.25040559673122]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 4, "points": 12, "weights": [[0, 1.140519894663081], [1, 1.2764298128682456], [2, 1.3787511394342846], [3, 0.04226507735774681], [4, 1.2048356260989173], [5, 1.1110323380755247], [6, 1.3772507936833849], [7, 1.1114999843578017], [8, 0.36522500992489654], [9, 1.1149011293838638], [10, 1.193254211780205], [11, 1.25040559673122]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"450a75caa3a55fa1c43eb78dc624b9a8bba061e3bdb41f46bb6e0738b7d09893","stored_res_bound":1.8827058395865111e-16,"mode":"joint-surface-krawczyk","dist":4.814815631336835e-13,"equations":74,"antipodal":false}},
+ "interpolation": {"degree": 3, "condition": 1.4456533626020438}
 }
