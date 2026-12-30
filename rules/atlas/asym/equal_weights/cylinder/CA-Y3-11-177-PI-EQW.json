@@ -7,7 +7,7 @@
  "points": 177,
  "quality": "PI",
  "symmetry": "g3",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
  "method": "Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-10-159-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-09-93-PI-EQW. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/3, deterministic start.",
@@ -191,5 +191,6 @@
   [0.04285642904932232, -0.3086299612167936, -0.3282842920361951, 0.03549822207446094],
   [0.24585317225808823, 0.19142973688059525, -0.3282842920361951, 0.03549822207446094]
  ],
- "residual_reported": 3.533949646070574e-17
+ "residual_reported": 3.533949646070574e-17,
+ "interpolation": {"degree": 8, "condition": 3122.3560744016645}
 }
