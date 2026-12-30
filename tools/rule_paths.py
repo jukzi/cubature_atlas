@@ -296,12 +296,13 @@ def family_directory(rules, family):
     return root
 
 
-def domain_directory(rules, family, domain):
+def domain_directory(rules, family, domain, *, family_home=None, leaves=None):
     rules = Path(rules)
     old = domain_child(rules / family, domain)
     dim = INTRINSIC_DIMENSION.get(domain)
-    folder = family_directory(rules, family)
-    leaves = [path for _, _, path in literature_folders(rules, family, domain)]
+    folder = family_directory(rules, family) if family_home is None else family_home
+    if leaves is None:
+        leaves = [path for _, _, path in literature_folders(rules, family, domain)]
     if leaves:
         # Metadata home if it covers this domain, otherwise stable first leaf.
         # Readers of a mixed family must use domain_directories or rule_file.
@@ -481,19 +482,38 @@ def old_nested_rule_path(path):
     return str(PurePosixPath(path))
 
 
-def relocated_rule_path(path):
+def relocated_rule_path(path, *, family_home=None, leaves=None):
     family, domain, name = path_identity(path)
     if new_layout(REPO_RULES):
-        for _, _, folder in literature_folders(REPO_RULES, family, domain):
+        if leaves is None:
+            leaves = [folder for _, _, folder in literature_folders(REPO_RULES, family, domain)]
+        for folder in leaves:
             if (folder / name).is_file():
                 return "rules/" + (folder / name).relative_to(REPO_RULES).as_posix()
         if domain == "interval" and family in INTERVAL_FOLDERS or family in LITERATURE_HOMES and family not in ATLAS_FOLDERS:
             if not family.startswith("polyhedra_"):
-                folder = domain_directory(REPO_RULES, family, domain)
+                folder = domain_directory(REPO_RULES, family, domain, family_home=family_home, leaves=leaves)
                 return "rules/" + (folder / name).relative_to(REPO_RULES).as_posix()
     if family in ATLAS_FOLDERS:
         return "rules/" + (domain_child(REPO_RULES / ATLAS_FOLDERS[family], domain) / name).relative_to(REPO_RULES).as_posix()
     return old_nested_rule_path(path)
+
+
+def legacy_redirect_folders():
+    """Compute historical aliases from one directory snapshot per site build.
+
+    No persistent cache: later search/import operations see new directories.
+    """
+    leaves = {}
+    for family, domain, folder in literature_folders(REPO_RULES):
+        leaves.setdefault((family, domain), []).append(folder)
+    for family in set(INTERVAL_FOLDERS) | set(LITERATURE_HOMES) | set(ATLAS_FOLDERS):
+        home = family_directory(REPO_RULES, family)
+        for domain in INTRINSIC_DIMENSION:
+            old = f"rules/{family}/{domain}/CA-legacy.json"
+            moved = relocated_rule_path(old, family_home=home, leaves=leaves.get((family, domain), []))
+            if moved != old:
+                yield family, domain, moved.removeprefix("rules/").rsplit("/", 1)[0]
 
 
 def equivalent_rule_paths(path):
