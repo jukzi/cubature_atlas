@@ -228,7 +228,7 @@ EMPTY_TRANSLATION = re.compile(r'(<(?P<tag>[a-zA-Z0-9:-]+)\b[^>]*\bdata-i="(?P<k
 def initial_html(template, data, t):
     # Fill text directly at build time, before the script payload is inserted.
     # JS applyLang still replaces it when a view is initialized.
-    match = re.search(r'<section id="atlas-home"[^>]*>.*?</section>', template, re.S)
+    match = re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', template, re.S)
     if not match:
         return template
     home = match.group()
@@ -239,5 +239,9 @@ def initial_html(template, data, t):
     note = ('<noscript><style>#workspaces,#tabbar,#data-domains,#quality-filters,#b-theme{display:none!important}</style>'
             '<p class="home-endnote">%s <a href="rules/index.html">%s</a>.</p></noscript>' %
             (esc(t["homeNoScript"]), esc(t["rpIndex"])))
-    home = home.replace("</section>", note+"</section>", 1)
+    guide = home.find('<section class="quality-guide"')
+    if guide >= 0:
+        home = home[:guide] + note + home[guide:]
+    else:
+        home = home[:-len("</section>")] + note + "</section>"
     return template[:match.start()] + home + template[match.end():]

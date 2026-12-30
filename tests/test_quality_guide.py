@@ -17,8 +17,13 @@ class QualityGuide(unittest.TestCase):
         self.assertLess(toolbar.index('href="#quality-guide"'),toolbar.index('id="quality-weights"'))
         help_page=page.split('id="doku"',1)[1].split('</main>',1)[0]
         self.assertIn('data-workspace="help"',page)
-        self.assertIn('id="quality-guide"',help_page)
-        guide=help_page.split('id="quality-guide"',1)[1].split('</section>',1)[0]
+        home=page.split('id="atlas-home"',1)[1].split('id="gebiete"',1)[0]
+        self.assertNotIn('id="quality-guide"',help_page)
+        self.assertEqual(page.count('id="quality-guide"'),1)
+        self.assertLess(home.index('id="home-matrix-caption"'),home.index('id="quality-guide"'))
+        guide=home.split('id="quality-guide"',1)[1].split('</section>',1)[0]
+        self.assertIn("var panel=target.closest('[data-workspace]');",page)
+        self.assertIn("if(panel)showWorkspace(panel.dataset.workspace);",page)
         figures=[ET.fromstring(s) for s in re.findall(r'<svg class="qg-figure".*?</svg>',guide,re.S)]
         self.assertEqual(len(figures),9)
         def nodes(fig):return [n for n in fig.findall('circle') if 'qg-node' in n.get('class','').split()]
