@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-03-8-PI-ST61",
+ "file": "rules/literature/3d/cone/sym/stroud_1961/CA-K3-03-8-PI-ST61.json",
+ "domain": "cone",
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "32d496583df56b36",
+ "stored": {
+  "res_bound": 5.658561748491816e-17,
+  "res_ok": true,
+  "margin_exact": 0.12251482265544134,
+  "minw_exact": 0.0791570466818867,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 1.7754342316350188e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 20,
+  "unknowns": 32,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.7754342298595843e-16,
+  "dw": 1.8521428212809342e-17
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

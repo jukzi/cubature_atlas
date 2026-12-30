@@ -1,0 +1,25 @@
+{
+ "id": "CA-K3-03-8-PI-ST61",
+ "family": "stroud_1961",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "g8",
+ "author": "Stroud",
+ "source": "A. H. Stroud, Numerical integration formulas of degree 3 for product regions and cones, Math. Comp. 15 (1961) 143-150, Section 3, the 2p = 8 points (xi_j, (1 - xi_j) v_i) with weights b_j' a_i (Hammer, Marlowe, Stroud 1956); z = 1 - x1",
+ "method": "Nodes and weights computed from the construction of the paper (60 digits, rounded to double precision); imported by code/import_stroud_1961.py.",
+ "nodes": [
+  [0.3223333222910457, 0.0, 0.4558481559887747, 0.0791570466818867],
+  [-0.3223333222910457, 0.0, 0.4558481559887747, 0.0791570466818867],
+  [0.0, 0.3223333222910457, 0.4558481559887747, 0.0791570466818867],
+  [0.0, -0.3223333222910457, 0.4558481559887747, 0.0791570466818867],
+  [0.6204757192910176, 0.0, 0.8774851773445587, 0.18264234111726274],
+  [-0.6204757192910176, 0.0, 0.8774851773445587, 0.18264234111726274],
+  [0.0, 0.6204757192910176, 0.8774851773445587, 0.18264234111726274],
+  [0.0, -0.6204757192910176, 0.8774851773445587, 0.18264234111726274]
+ ],
+ "status": "proven"
+}
