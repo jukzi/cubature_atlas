@@ -1,0 +1,28 @@
+{
+  "id": "CA-C2-06-10-PI-WB86",
+  "domain": "square",
+  "dimension": 2,
+  "family": "wissmann_becker_1986",
+  "degree": 6,
+  "points": 10,
+  "quality": "PI",
+  "origin": "literature",
+  "status": "proposed",
+  "author": "J. W. Wissmann, T. Becker",
+  "source": "J. W. Wissmann and T. Becker, Partially Symmetric Cubature Formulas for Even Degrees of Exactness, SIAM J. Numer. Anal. 23 (1986), 676–685, https://doi.org/10.1137/0723043; mathematical table transcription: https://github.com/libMesh/libmesh/blob/bcecf200fc0b576787ac176c9fabe1cbeeaf43d9/src/quadrature/quadrature_monomial_2D.C",
+  "reference": 166,
+  "license": "Original publication terms; mathematical data only, no libMesh source code is reused.",
+  "method": "Published partially symmetric rule 2 at degree 6; original numerical values from the attributed libMesh table, reflecting x to -x for non-axis nodes without refitting.",
+  "nodes": [
+    [0.0000000000000000e+00, 8.6983337525005900e-01, 3.9275059096434794e-01],
+    [0.0000000000000000e+00, -4.7940635161211124e-01, 7.5476288124261053e-01],
+    [8.6374282634615388e-01, 8.0283751620765670e-01, 2.0616605058827902e-01],
+    [-8.6374282634615388e-01, 8.0283751620765670e-01, 2.0616605058827902e-01],
+    [5.1869052139258234e-01, 2.6214366550805818e-01, 6.8999213848986375e-01],
+    [-5.1869052139258234e-01, 2.6214366550805818e-01, 6.8999213848986375e-01],
+    [9.3397254497284950e-01, -3.6309658314806653e-01, 2.6051748873231697e-01],
+    [-9.3397254497284950e-01, -3.6309658314806653e-01, 2.6051748873231697e-01],
+    [6.0897753601635630e-01, -8.9660863276245265e-01, 2.6956758608606100e-01],
+    [-6.0897753601635630e-01, -8.9660863276245265e-01, 2.6956758608606100e-01]
+  ]
+}
