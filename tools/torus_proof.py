@@ -58,7 +58,7 @@ def point(u, v):
     return r * u.cos(), r * u.sin(), v.sin()
 
 
-def prove_full(n, Xq, Wq):
+def prove_full(n, Xq, Wq, *, central=False):
     from flint import arb, arb_mat, ctx
     from scipy.linalg import qr
     ctx.prec = 200
@@ -66,11 +66,13 @@ def prove_full(n, Xq, Wq):
     Xf = np.array([[float(c) for c in p] for p in Xq])
     Wf = np.array([float(w) for w in Wq])
     ang = np.array([angles(p) for p in Xf])
-    exps = basis(n)
+    # A centrally symmetric rule has automatic zero odd total-degree moments.
+    exps = [e for e in basis(n) if not central or sum(e)%2==0]
+    proof_mode = "torus-central-krawczyk" if central else "torus-krawczyk"
     M = len(exps)
     q = 3 * N
     if q < M:
-        return dict(proved=False, mode="torus-krawczyk", reason="more equations (%d) than unknowns (%d)" % (M, q))
+        return dict(proved=False, mode=proof_mode, reason="more equations (%d) than unknowns (%d)" % (M, q))
     pi2 = arb.pi() ** 2
     target = [arb(moment_over_pi2(*e).numerator) / moment_over_pi2(*e).denominator * pi2 for e in exps]
     Ea = np.array(exps)
@@ -110,7 +112,7 @@ def prove_full(n, Xq, Wq):
     Jn = Jsf / rs[:, None] / cs[None, :]
     cond = np.linalg.cond(Jn)
     if cond > 1e13:
-        return dict(proved=False, mode="torus-krawczyk", reason="Jacobian is numerically singular (condition %.1e)" % cond)
+        return dict(proved=False, mode=proof_mode, reason="Jacobian is numerically singular (condition %.1e)" % cond)
     Yf = (np.linalg.inv(Jn) / cs[:, None]) / rs[None, :]
 
     def exact_state(vec_arb):
@@ -185,7 +187,7 @@ def prove_full(n, Xq, Wq):
         if radius.max() > 1e-6:
             break
     if not ok:
-        return dict(proved=False, mode="torus-krawczyk", reason="the Krawczyk operator does not map the box into itself (ratio %.2g)" % worst)
+        return dict(proved=False, mode=proof_mode, reason="the Krawczyk operator does not map the box into itself (ratio %.2g)" % worst)
     # the exact rule has the offsets inside K; distance of the exact nodes from the stored ones
     rk = np.zeros(3 * N)
     for k, c in enumerate(free):
@@ -202,7 +204,7 @@ def prove_full(n, Xq, Wq):
     pos = bool(float(Wf.min()) - dw_max > 0)
     neg = bool(float(Wf.min()) + dw_max < 0)
     wp = "P" if pos else ("N" if neg else "?")
-    return dict(proved=True, mode="torus-krawczyk", dist=float(np.nextafter(max(dist_x, dw_max) * (1 + 1e-9), INF)), pos=pos, neg=neg,
+    return dict(proved=True, mode=proof_mode, dist=float(np.nextafter(max(dist_x, dw_max) * (1 + 1e-9), INF)), pos=pos, neg=neg,
                 inside=True, outside=False, equations=M, unknowns=q, weights_proved=wp,
                 quality_proved=wp + "I", dx=float(dist_x), dw=float(dw_max))
 
@@ -261,7 +263,39 @@ def orbit_structure(Xf, Wf, ang):
     return None
 
 
+def central_representatives(Xq, Wq):
+    """Exact decimal antipodal pairs; return representatives and doubled masses.
+
+    Central inversion preserves the torus and its surface measure. The
+    quotient quadrature integrates all even monomials with doubled weights;
+    odd moments vanish identically, not just numerically. Require a genuine
+    bijection and exact matching of every stored weight.
+    """
+    lookup = {tuple(p): w for p,w in zip(Xq,Wq)}
+    if len(lookup) != len(Wq):
+        return None
+    used, X, W = set(), [], []
+    for p,w in lookup.items():
+        if p in used:
+            continue
+        other = tuple(-x for x in p)
+        if other == p or other in used or lookup.get(other) != w:
+            return None
+        X.append(list(p))
+        W.append(2*w)
+        used.update((p,other))
+    return (X,W) if len(used)==len(Wq) else None
+
+
 def prove(n, Xq, Wq):
+    reps = central_representatives(Xq,Wq)
+    if reps is not None:
+        try:
+            central = prove_full(n,*reps,central=True)
+        except (ArithmeticError,ValueError,ZeroDivisionError,np.linalg.LinAlgError):
+            central = {"proved":False}
+        if central.get("proved"):
+            return central
     ex = prove_full(n, Xq, Wq)
     if ex.get("proved"):
         return ex
