@@ -7,7 +7,7 @@
  "points": 19,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint Cartesian high precision Newton correction, QR-selected coordinates. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, whitened moment basis, positive orbit masses and interior radii and heights.",
@@ -33,5 +33,7 @@
   [0.24005529025747432, 0.7093744436196191, 0.9111040094219405, 0.053108214029324495],
   [0.35021641864263636, 0.3268271955973544, 0.5536282114946717, 0.062143168429203546]
  ],
- "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.16913821248404837], [1, 0.16324112959641907], [2, 0.16324114441569562], [3, 0.16913821248404837], [4, 0.11822275423898139], [5, 0.264216097977405]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.16913821248404837], [1, 0.16324112959641907], [2, 0.16324114441569562], [3, 0.16913821248404837], [4, 0.11822275423898139], [5, 0.264216097977405]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"0b0fe978c426fa8573d9f75a27a86b6af852fe1553b57a8c23c6f947aa7e590c","stored_res_bound":7.051753077012616e-17,"mode":"joint-krawczyk","dist":1.524339599750989e-15,"equations":76}},
+ "interpolation": {"degree": 2, "condition": 1.4196696199800425}
 }
