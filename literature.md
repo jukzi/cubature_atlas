@@ -782,6 +782,12 @@ A possible extension of the LegendrePhase reference scale to Jacobi-weighted coo
 
 Summary in our own words: the authors exploit a slowly varying phase associated with Jacobi's equation to accelerate polynomial evaluation, forward and inverse transforms, and Gaussian quadrature construction; numerical experiments assess the algorithms.
 
+### L. M. M. van den Bos, B. Sanderse, W. Bierbooms, G. van Bussel: [Generating nested quadrature rules with positive weights based on arbitrary sample sets](https://arxiv.org/abs/1809.09842). SIAM/ASA J. Uncertainty Quantification 8 (2020), 139–169. <https://doi.org/10.1137/18M1213373>.
+
+Candidate for positive interpolatory node selection and continuation; the sampling measure is application-specific, not a tabulated constant-density prism or pyramid rule.
+
+> Summary: positive nested formulas are obtained by using null-space directions of the Vandermonde system to select nodes from samples, including dependent distributions.
+
 ### P. Breiding, K. Rose, S. Timme: Certifying zeros of polynomial systems using interval arithmetic. arXiv:2011.05000 (2020). <https://arxiv.org/abs/2011.05000>
 
 Krawczyk's method for certifying solutions of square polynomial systems in HomotopyContinuation.jl. Our proof in `tools/verify_rigorous.py` uses a Krawczyk test for an underdetermined system; not used.
@@ -793,6 +799,12 @@ Krawczyk's method for certifying solutions of square polynomial systems in Homot
 The worked fourth- and fifth-degree constructions concern the positive quadrant with a Laguerre-type product weight; they do not supply constant-density bounded-domain cubature rules for the atlas.
 
 > Summary: the authors use orthogonal polynomials, reproducing kernels and free parameters to construct formulas attaining a node-count lower bound for weighted integration.
+
+### L. M. M. van den Bos, B. Sanderse: [A geometrical interpretation of the addition of nodes to an interpolatory quadrature rule while preserving positive weights](https://arxiv.org/abs/1902.07477). J. Comput. Appl. Math. 391 (2021), 113430. <https://doi.org/10.1016/j.cam.2021.113430>.
+
+Candidate method for nested positive interpolation rules. The explicit examples are univariate; no prescribed prism or pyramid node set is supplied.
+
+> Summary: the geometry of the Vandermonde system determines where new nodes may be added while retaining positive weights, and can be used to construct nested rules.
 
 ### J. Glaubitz: Construction and application of provable positive and exact cubature formulas. IMA J. Numer. Anal. 43 (2023) 1616–1652 (arXiv:2108.02848, 2021). <https://arxiv.org/abs/2108.02848>
 
