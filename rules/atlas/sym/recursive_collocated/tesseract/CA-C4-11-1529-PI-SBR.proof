@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-11-1529-PI-SBR",
+ "file": "rules/atlas/sym/recursive_collocated/tesseract/CA-C4-11-1529-PI-SBR.json",
+ "domain": "tesseract",
+ "degree": 11,
+ "points": 1529,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "eb738f4714a0bd70",
+ "stored": {
+  "res_bound": 3.039497157339285e-17,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 6.250000000025753e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 3.9228501293317635e-11,
+  "pos": true,
+  "neg": false,
+  "equations": 18,
+  "unknowns": 58,
+  "orbits": 21,
+  "dev": 3.9228501293317635e-11,
+  "box": 5.870403120649908e-37,
+  "quality_proved": "PI"
+ },
+ "seconds": 3.92,
+ "ok_stored": true,
+ "ok_exist": true
+}
