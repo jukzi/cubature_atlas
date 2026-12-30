@@ -9,7 +9,7 @@
  "symmetry": "g2",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.5241864484792328, -0.8447375786817508, 0.9136708203405998, 0.007050732034302194],
   [0.29264968244915573, -0.4838947116886316, -0.1958611027486427, 0.12999893860986667],
@@ -121,5 +121,6 @@
   [-0.7148997308764884, 0.40421821592037777, 0.364135010130909, 0.0854120031731152]
  ],
  "method": "Antipodal warm continuation and orbit deletion in normalized boundary-density moments; density sqrt((1-r^2)(1-z^2)).",
- "reproduce": {"script": "code/cylinder_tw_warm.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 11 --seed 1825 --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-10-108-PI-TW.json --seconds 100 --out results"}
+ "reproduce": {"script": "code/cylinder_tw_warm.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 11 --seed 1825 --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-10-108-PI-TW.json --seconds 100 --out results"},
+ "interpolation": {"degree": 6, "condition": 14.338254527367294}
 }
