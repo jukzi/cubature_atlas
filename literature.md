@@ -343,6 +343,18 @@ The equal-weight parity-code construction is included for the tesseract.
 
 > No abstract available
 
+### J. Prestin, D. Roşca: On some cubature formulas on the sphere. J. Approx. Theory 142 (2006), 1–19. <https://doi.org/10.1016/j.jat.2006.02.001>
+
+Theorem 7 gives the positive staggered Gaussian latitude interpolation rules on the sphere: N=M² for M even, cubature exactness M and interpolation degree M−1. Independently evaluate the mathematical formula for the literature family `prestin_rosca_2006`; the companion author publication verifies its maximal exactness.
+
+> Summary: constructs spherical interpolation-based cubatures on symmetric latitude circles, calculates weights and investigates positivity, spherical designs and polynomial exactness.
+
+### D. Roşca: On the degree of exactness of some positive cubature formulas on the sphere. Automation Computers Applied Mathematics 15(1) (2006), 7–11. <https://users.utcluj.ro/~drosca/ACAM15%281%29200620.PDF>
+
+Proposition 1.1 and formula (1) specify fundamental systems on latitude circles, and the proof establishes that positive formulas of this type cannot exceed cubature degree M. Used together with Prestin–Roşca Theorem 7.
+
+> Summary: proves the maximum exactness of positive interpolatory formulas in the alternating latitude construction.
+
 ### M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. <https://doi.org/10.1016/j.cam.2007.04.050>
 
 Asymmetric rules on the triangle and square; its node counts (triangle degrees 10 to 12, square degrees 10 and 12) are in the column N_Lit, and the five rules printed in Appendix A are stored in the family `taylor_2008` (made by `code/import_taylor_papanicolopulos.py`).
