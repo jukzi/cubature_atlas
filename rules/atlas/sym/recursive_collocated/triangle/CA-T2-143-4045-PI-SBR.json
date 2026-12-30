@@ -4054,7 +4054,7 @@
   [0.33317258233182195, 0.3513248979626233, 0.0003205942707492547],
   [0.3333333333333333, 0.3333333333333333, 0.0003209464145819193]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the triangle with fixed SBP-LGL edge nodes (facet degree >= 144) and 658 interior orbits solved by Levenberg-Marquardt; compact warm start: stored interior from rules/atlas/sym/recursive_collocated/triangle/CA-T2-141-4042-PI-SBR.json",
