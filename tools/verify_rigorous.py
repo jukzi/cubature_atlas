@@ -68,7 +68,7 @@ import pyramid
 from rule_io import unpack_rule, content_sha, smallest_first
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "prism": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "prism": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4, "line_gauss": 1, "plane_gauss": 2, "space_gauss": 3, "hyperspace_gauss": 4}
 VOL = {"interval": Fraction(2), "triangle": Fraction(1, 2), "square": Fraction(4), "tetra": Fraction(1, 6), "cube": Fraction(8), "pyramid": Fraction(4, 3), "prism": Fraction(1)}
 LEGENDRE = {"interval", "square", "cube", "pyramid", "prism", "tesseract"}
 RES_TOL = 1e-11
@@ -3984,6 +3984,12 @@ def check_rule(path, proof_cache=None):
             stored, exist = orbit_domain_proof.check("torus", n, Xq, Wq)
             if exist["proved"]:
                 out["stored"], out["exist"] = stored, exist
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
+    if dom in ("line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"):
+        # R^d with the weight exp(-|x|^2) has its own proof (tools/gauss_weight_proof.py)
+        import gauss_weight_proof
+        out["stored"], out["exist"] = gauss_weight_proof.check(dom, n, Xq, Wq)
         out["seconds"] = round(time.time() - t0, 2)
         return out
     if dom == "disk":

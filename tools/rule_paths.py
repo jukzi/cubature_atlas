@@ -107,7 +107,7 @@ ATLAS_IDS["atlas/boundary_collocated"] = "boundary_collocated"  # interim migrat
 
 
 INTRINSIC_DIMENSION = {
-    "interval": "1d", "triangle": "2d", "square": "2d", "disk": "2d", "sphere": "2d", "torus": "2d", "cylinder": "3d", "cone": "3d",
+    "interval": "1d", "line_gauss": "1d", "plane_gauss": "2d", "space_gauss": "3d", "hyperspace_gauss": "4d", "triangle": "2d", "square": "2d", "disk": "2d", "sphere": "2d", "torus": "2d", "cylinder": "3d", "cone": "3d",
     "tetra": "3d", "cube": "3d", "pyramid": "3d", "prism": "3d", "ball": "3d", "shell": "3d",
     "tesseract": "4d", "pentatope": "4d", "hyperball": "4d", "sphere3": "3d",
 }
@@ -229,13 +229,13 @@ def new_literature_directory(rules, family, domain, symmetry=None, reference=Non
     class, then the atlas symmetry convention for mixed literature."""
     if interpolation:
         sym = "interpolation"
-    elif family in EXPLICIT_SYMMETRIC or domain == "interval":
+    elif family in EXPLICIT_SYMMETRIC or domain in ("interval", "line_gauss"):
         sym = "sym"
     elif family in EXPLICIT_ASYMMETRIC:
         sym = "asym"
     else:
         key = symmetry or "none"
-        disk = domain == "disk" and re.fullmatch(r"d[0-9]+", key) and int(key[1:]) % 2 == 0
+        disk = domain in ("disk", "plane_gauss") and re.fullmatch(r"d[0-9]+", key) and int(key[1:]) % 2 == 0
         sym = "sym" if key == "full" or disk else "asym"
     slug = next((name for name, fid in ASYM_SLUG_IDS.items() if fid == family), literature_slug(family))
     if family.startswith("polyhedra_"):

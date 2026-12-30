@@ -1,0 +1,34 @@
+{
+ "id": "CA-E1-55-28-PI-GH",
+ "file": "rules/literature/1d/line_gauss/sym/gauss_hermite_1952/CA-E1-55-28-PI-GH.json",
+ "domain": "line_gauss",
+ "degree": 55,
+ "points": 28,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "ba4830f8ffbeb9f3",
+ "stored": {
+  "res_bound": 4.960570192729129e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 1.1401393479036762e-19,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 4.243425818764613e-16,
+  "equations": 28,
+  "unknowns": 28,
+  "group": 2,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}

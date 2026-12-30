@@ -49,8 +49,10 @@ DIM = {'interval': 1, 'triangle': 2, 'square': 2, 'disk': 2,
        'tetra': 3, 'cube': 3, 'pyramid': 3, 'prism': 3, 'sphere': 3,
        'ball': 3, 'pentatope': 4, 'tesseract': 4, 'hyperball': 4,
        'hypersphere': 4, 'sphere3': 4, 'shell': 3, 'torus': 3,
-       'cylinder': 3, 'cone': 3}
+       'cylinder': 3, 'cone': 3,
+       'line_gauss': 1, 'plane_gauss': 2, 'space_gauss': 3, 'hyperspace_gauss': 4}
 BOX = {'interval', 'square', 'cube', 'tesseract'}
+HERMITE = {'line_gauss', 'plane_gauss', 'space_gauss', 'hyperspace_gauss'}   # R^d with the weight exp(-|x|^2)
 SIMPLEX = {'triangle', 'tetra', 'pentatope'}
 SURFACE = {'sphere', 'sphere3', 'hypersphere'}
 RADIAL = {'disk', 'ball', 'hyperball'} | SURFACE
@@ -125,6 +127,27 @@ def selected_indices(degree, d, columns):
 def box_basis(domain, degree, x, columns=None):
     tabs = [np.polynomial.legendre.legvander(c, degree)
             * np.sqrt((2*np.arange(degree+1)+1)/2) for c in x.T]
+    idxs = selected_indices(degree, x.shape[1], columns)
+    B = np.empty((len(x), len(idxs)), order='F')
+    for col, idx in enumerate(idxs):
+        v = np.ones(len(x))
+        for axis, k in enumerate(idx):
+            v *= tabs[axis][:, k]
+        B[:, col] = v
+    return B
+
+
+def hermite_basis(domain, degree, x, columns=None):
+    """Tensor products of the orthonormal Hermite polynomials (weight exp(-x^2))."""
+    tabs = []
+    for c in x.T:
+        t = np.empty((len(c), degree + 1))
+        t[:, 0] = math.pi ** -0.25
+        if degree:
+            t[:, 1] = math.sqrt(2) * c * t[:, 0]
+        for k in range(1, degree):
+            t[:, k + 1] = math.sqrt(2 / (k + 1)) * c * t[:, k] - math.sqrt(k / (k + 1)) * t[:, k - 1]
+        tabs.append(t)
     idxs = selected_indices(degree, x.shape[1], columns)
     B = np.empty((len(x), len(idxs)), order='F')
     for col, idx in enumerate(idxs):
@@ -490,6 +513,8 @@ def evaluation_matrix(domain, degree, x, columns=None, swapped=False):
         if domain == 'shell':
             return shell_basis(degree,x)
         return general_basis(domain, degree, x)
+    if domain in HERMITE:
+        return hermite_basis(domain, degree, x, columns)
     if domain in BOX:
         return box_basis(domain, degree, x, columns)
     if domain in RADIAL:
@@ -560,7 +585,7 @@ def sign_reduction(domain, x):
     and orbit rows in each block differ only by a sign. They collapse with
     sqrt(multiplicity) factors without altering its singular values.
     """
-    if domain in BOX or domain in RADIAL:
+    if domain in BOX or domain in RADIAL or domain in HERMITE:
         candidates = tuple(range(x.shape[1]))
     elif domain == 'pyramid':
         candidates = (0,1)
@@ -674,7 +699,7 @@ def singular_values(domain, degree, x, budget, reduction=None):
 
 def tensor_cap(domain, x):
     """Exact cartesian-product geometry implies a polynomial vanishes at cap+1."""
-    if domain not in BOX or x.shape[1] == 1:
+    if (domain not in BOX and domain not in HERMITE) or x.shape[1] == 1:
         return None
     counts = [len(np.unique(v)) for v in x.T]
     if math.prod(counts) != len(x) or len(np.unique(x,axis=0)) != len(x):

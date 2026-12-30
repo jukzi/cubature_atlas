@@ -52,6 +52,8 @@ def reference_rule(domain,n):
     d=DIM[domain]
     if domain in BOX:
         return product_rule([roots_legendre(n)]*d)
+    if domain.endswith('_gauss'):
+        return product_rule([np.polynomial.hermite.hermgauss(n+4)]*d)
     if domain in ('triangle','tetra','pentatope'):
         return simplex_rule(d,n)
     if domain=='prism':

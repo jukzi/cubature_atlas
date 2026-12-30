@@ -60,12 +60,12 @@ print(approx)   # 0.668254268891508..., error about 4e-15 with 78 points
 ```
 
 **Domains:**
-- **1D:** interval [−1, 1]
-- **2D:** triangle (0,0),(1,0),(0,1); square [−1, 1]<sup>2</sup>; unit disk x<sup>2</sup> + y<sup>2</sup> ≤ 1; unit sphere surface x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup> = 1; torus surface (√(x<sup>2</sup> + y<sup>2</sup>) − 2)<sup>2</sup> + z<sup>2</sup> = 1
-- **3D:** tetrahedron (0,0,0),(1,0,0),(0,1,0),(0,0,1); cube [−1, 1]<sup>3</sup>; square pyramid 0 ≤ z ≤ 1, |x|, |y| ≤ 1 − z; triangular prism (triangle × [−1, 1]); unit ball x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup> ≤ 1; spherical shell 1/2 ≤ √(x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup>) ≤ 1; unit cylinder x<sup>2</sup> + y<sup>2</sup> ≤ 1, |z| ≤ 1; unit cone √(x<sup>2</sup> + y<sup>2</sup>) ≤ z ≤ 1; unit hypersphere surface x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup> + x<sub>4</sub><sup>2</sup> = 1
-- **4D:** tesseract [−1, 1]<sup>4</sup>; pentatope (4-simplex x<sub>i</sub> ≥ 0, ∑ x<sub>i</sub> ≤ 1); unit hyperball x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup> + x<sub>4</sub><sup>2</sup> ≤ 1
+- **1D:** interval [−1, 1]; line ℝ with the weight e<sup>−x<sup>2</sup></sup> in the integral
+- **2D:** triangle (0,0),(1,0),(0,1); square [−1, 1]<sup>2</sup>; unit disk x<sup>2</sup> + y<sup>2</sup> ≤ 1; unit sphere surface x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup> = 1; torus surface (√(x<sup>2</sup> + y<sup>2</sup>) − 2)<sup>2</sup> + z<sup>2</sup> = 1; plane ℝ<sup>2</sup> with the weight e<sup>−r<sup>2</sup></sup>
+- **3D:** tetrahedron (0,0,0),(1,0,0),(0,1,0),(0,0,1); cube [−1, 1]<sup>3</sup>; square pyramid 0 ≤ z ≤ 1, |x|, |y| ≤ 1 − z; triangular prism (triangle × [−1, 1]); unit ball x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup> ≤ 1; spherical shell 1/2 ≤ √(x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup>) ≤ 1; unit cylinder x<sup>2</sup> + y<sup>2</sup> ≤ 1, |z| ≤ 1; unit cone √(x<sup>2</sup> + y<sup>2</sup>) ≤ z ≤ 1; unit hypersphere surface x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup> + x<sub>4</sub><sup>2</sup> = 1; space ℝ<sup>3</sup> with the weight e<sup>−r<sup>2</sup></sup>
+- **4D:** tesseract [−1, 1]<sup>4</sup>; pentatope (4-simplex x<sub>i</sub> ≥ 0, ∑ x<sub>i</sub> ≤ 1); unit hyperball x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> + x<sub>3</sub><sup>2</sup> + x<sub>4</sub><sup>2</sup> ≤ 1; hyperspace ℝ<sup>4</sup> with the weight e<sup>−r<sup>2</sup></sup>
 
-The weights sum to the domain's volume (or surface area on the sphere, torus and hypersphere).
+The weights sum to the domain's volume (or surface area on the sphere, torus and hypersphere). On the four unbounded domains ℝ, ℝ<sup>2</sup>, ℝ<sup>3</sup>, ℝ<sup>4</sup> the weight e<sup>−r<sup>2</sup></sup> belongs to the integral, so the weights sum to π<sup>d/2</sup>; they have no boundary, so every node counts as inside. Folders: `line_gauss`, `plane_gauss`, `space_gauss`, `hyperspace_gauss`, IDs `E1` to `E4`; see `docs/gauss_weight_domains.md`.
 
 ## Open questions
 

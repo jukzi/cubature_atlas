@@ -41,6 +41,14 @@ Historical reference for the equal-weight quadrature principle; the Atlas instan
 
 > No abstract available
 
+### H. E. Salzer, R. Zucker, R. Capuano: Table of the zeros and weight factors of the first twenty Hermite polynomials. J. Res. Natl. Bur. Stand. 48 (1952) 111–116. <https://nvlpubs.nist.gov/nistpubs/jres/048/jresv48n2p111_A1b.pdf>
+
+Source of the family `gauss_hermite_1952` (domain line_gauss, the real line with the weight e^(−x²)): the Gauss–Hermite rules with m points have the exact degree 2m−1 and are optimal; the atlas computes them with 60 digits (`code/import_gauss_hermite.py`). Products for the plane, the space and the hyperspace are the reference rules of the domains plane_gauss, space_gauss and hyperspace_gauss and are not stored.
+
+Summary in our own words: tables of the zeros and weight factors of the Hermite polynomials up to degree 20, for integrals over the whole real line with the weight e^(−x²), with the formulas used to compute them.
+
+> No abstract available
+
 ### V. Tchakaloff: Formules de cubature mécanique à coefficients non négatifs. Bull. Sci. Math. (2) 81 (1957) 123–134. <https://arxiv.org/abs/math/0502473>
 
 Tchakaloff's theorem: a positive rule with at most as many nodes as dim P_k exists; the idea behind the non-negative least squares start in `code/simplex_cubature.py`.
@@ -497,7 +505,7 @@ Summary in our own words: spherical t-designs with about t²/2 points are comput
 
 ### J. R. Van Zandt: Efficient Cubature Rules. ETNA 51 (2019), 219–239. <https://doi.org/10.1553/etna_vol51s219>
 
-The published rules for disk, ball and hyperball are collected in the Van Zandt literature family.
+The published rules for disk, ball and hyperball are collected in the Van Zandt literature family; its rules for the weight e^(−r²) on the plane, the space and the hyperspace form the family `vanzandt_gaussian_2019`.
 
 > No abstract available
 

@@ -66,17 +66,18 @@ MIN_MAXN = 50
 
 SHELL_R = 0.5  # inner radius of the spherical shell (outer radius 1)
 TORUS_R = 2.0  # ring radius R of the torus surface; the tube radius is a = 1 (ratio R / a = 2)
-SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "shell": "H3", "prism": "W3", "disk": "B2", "torus": "Q3", "cylinder": "Y3", "cone": "K3", "tesseract": "C4", "pentatope": "T4", "hyperball": "B4", "sphere3": "S3"}
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
-VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3, "shell": 4 * math.pi / 3 * (1 - SHELL_R**3), "prism": 1.0, "disk": math.pi, "torus": 4 * math.pi ** 2 * TORUS_R, "cylinder": 2 * math.pi, "cone": math.pi / 3, "tesseract": 16.0, "pentatope": 1.0 / 24.0, "hyperball": math.pi**2 / 2, "sphere3": 2 * math.pi**2}
+SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "shell": "H3", "prism": "W3", "disk": "B2", "torus": "Q3", "cylinder": "Y3", "cone": "K3", "tesseract": "C4", "pentatope": "T4", "hyperball": "B4", "sphere3": "S3", "line_gauss": "E1", "plane_gauss": "E2", "space_gauss": "E3", "hyperspace_gauss": "E4"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4, "line_gauss": 1, "plane_gauss": 2, "space_gauss": 3, "hyperspace_gauss": 4}
+VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3, "shell": 4 * math.pi / 3 * (1 - SHELL_R**3), "prism": 1.0, "disk": math.pi, "torus": 4 * math.pi ** 2 * TORUS_R, "cylinder": 2 * math.pi, "cone": math.pi / 3, "tesseract": 16.0, "pentatope": 1.0 / 24.0, "hyperball": math.pi**2 / 2, "sphere3": 2 * math.pi**2, "line_gauss": math.pi ** 0.5, "plane_gauss": math.pi, "space_gauss": math.pi ** 1.5, "hyperspace_gauss": math.pi ** 2}
 BOX = {"interval", "square", "cube", "tesseract"}
+GAUSSIAN = {"line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"}   # whole R^d with the weight exp(-|x|^2) in the integral
 ROLES = {"pi", "po", "literature", "own", "gauss"}
 QUALITIES = {"PI", "PO", "NI", "NO"}
 
 # Tolerances of the build check
 RES_TOL = 1e-11          # max |sum w x^a - int x^a| / volume over all monomials up to the degree
 INSIDE_TOL = 1e-12       # a node counts as inside if its distance to the domain is below this
-ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3|H3|Q3|Y3|K3|W3|B2|C4|T4|B4|S3)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
+ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3|H3|Q3|Y3|K3|W3|B2|C4|T4|B4|S3|E1|E2|E3|E4)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
 FAMILY_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
 errors = []
@@ -195,6 +196,9 @@ def monomials(dom, n):
                 v = 0.0
             else:
                 v = math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma(sum(t) / 2 + 2))
+        elif dom in GAUSSIAN:
+            # integral of x^a exp(-x^2) over R is Gamma((a + 1) / 2) for even a and 0 for odd a
+            v = 0.0 if any(a % 2 for a in t) else math.exp(sum(math.lgamma((a + 1) / 2) for a in t))
         elif dom in BOX:
             v = 1.0
             for a in t:
@@ -235,6 +239,10 @@ def moment_residual(dom, n, X, W):
                 m = n - i - j + 1      # the last two exponents add up to at most n - i - j
                 got[i, j, :m, :m] = (powers[2][:m] * (powers[0][i] * powers[1][j] * W)) @ powers[3][:m].T
     err = np.abs(got[tuple(exps.T)] - exact)
+    if dom in GAUSSIAN:
+        # the nodes reach about sqrt(2 n), so compare each monomial relative to the integral of |x|^a (the Gaussian moment)
+        scale = np.exp(sum(np.vectorize(math.lgamma)((exps[:, c] + 1) / 2) for c in range(d)))
+        return float(np.max(err / scale)) / VOL[dom]
     if dom == "torus":
         # |x|, |y| reach R + 1 = 3, so compare each monomial relative to its size (as tools/torus_proof.py does); without
         # this, round-off of the stored doubles alone exceeds the tolerance from about degree 12 on
@@ -244,6 +252,8 @@ def moment_residual(dom, n, X, W):
 
 def margin(dom, X):
     """Distance of the nodes to the domain boundary (negative = outside)."""
+    if dom in GAUSSIAN:
+        return 1.0      # the domain is the whole space: every node is inside
     if dom == "pyramid":
         return float(min(pyramid.margin(*p) for p in X))
     if dom in ("ball", "hyperball"):
@@ -849,7 +859,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         if fam_id == "minimal_fully_symmetric":
             if not best_symmetric_rule(r):
                 requirement = ("axial D2 symmetry with the required horizontal reflection" if dom in AXIAL_DOMAINS else
-                               "even dihedral symmetry D2 or stronger" if dom == "disk" else "full symmetry")
+                               "even dihedral symmetry D2 or stronger" if dom in ("disk", "plane_gauss") else "full symmetry")
                 errs.append("%s: %s requires %s, computed %s" % (where, fam_id, requirement, key))
         elif fam_id in ("boundary_collocated", "boundary_collocated_recursive") and not best_symmetric_rule(r):
             errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
@@ -873,6 +883,8 @@ def theoretical_weight_deviation(dom, X, W):
     sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid, sqrt(1 - r^2) on disk, ball and hyperball,
     sqrt((1-r)(r-1/2)) on the shell, sqrt((1-x^2-y^2)(1-z^2)) on the cylinder, sqrt((z^2-x^2-y^2)(1-z)) on the cone;
     constant on the closed surfaces sphere, torus and sphere3)."""
+    if dom in GAUSSIAN:
+        return math.inf        # no theoretical weight is defined for the Gaussian weight function
     if dom in ("sphere", "torus", "sphere3"):
         rho = np.ones(len(X))
     elif dom in ("disk", "ball", "hyperball"):
@@ -1331,7 +1343,7 @@ def rule_filter_base(rule):
         # LazyRule only hydrates on __getitem__, not when copied into dict.
         # The disk centre exception requires its actual point coordinates.
         symmetry_rule = {"domain": rule["domain"], "_symkey": rule["symmetry"]}
-        if rule["domain"] == "disk" or rule["domain"] in AXIAL_DOMAINS:
+        if rule["domain"] in ("disk", "plane_gauss") or rule["domain"] in AXIAL_DOMAINS:
             symmetry_rule["nodes"] = rule["nodes"]
         if rule["domain"] in AXIAL_DOMAINS:
             symmetry_rule["weights"] = rule["weights"]
@@ -1780,13 +1792,13 @@ def render_404(fams):
         'var SRC=%s;\n'
         'var FOLDERS=%s;\n'
         'var RULE_PATHS=%s;\n'
-        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/((?:literature\\/[1-4]d\\/[a-z0-9_]+|atlas\\/(?:sym|asym)\\/[A-Za-z0-9_]+|atlas\\/boundary_collocated)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|sphere3|hypersphere))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/((?:literature\\/[1-4]d\\/[a-z0-9_]+|atlas\\/(?:sym|asym)\\/[A-Za-z0-9_]+|atlas\\/boundary_collocated)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|line_gauss|plane_gauss|space_gauss|hyperspace_gauss|sphere3|hypersphere))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'var newer=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/(literature\\/[1-4]d\\/[a-z0-9_]+\\/(?:sym|asym|interpolation)\\/[a-z0-9_]+)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(newer&&[newer[1],newer[1].replace("literature/3d/sphere3/","literature/3d/hypersphere/"),newer[1].replace("literature/3d/hypersphere/","literature/3d/sphere3/")].some(function(p){return RULE_PATHS[newer[2]]===p+"/"+newer[2]+".json";})){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+RULE_PATHS[newer[2]]);return;}\n'
         'if(nested){if(nested[2]==="hypersphere")nested[2]="sphere3";var target=RULE_PATHS[nested[3]];if(!target&&Object.values(FOLDERS).some(function(f){return f[nested[2]]===nested[1];}))target=nested[1]+"/"+nested[3]+".json";if(!target&&nested[1].startsWith("literature/")){var slug=nested[1].split("/")[2];var f=Object.values(FOLDERS).find(function(f){return f[nested[2]]&&f[nested[2]].endsWith("/"+slug);});if(f)target=f[nested[2]]+"/"+nested[3]+".json";}if(target){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+target);return;}}\n'
-        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|sphere3|hypersphere)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|line_gauss|plane_gauss|space_gauss|hyperspace_gauss|sphere3|hypersphere)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(old){if(old[2]==="hypersphere")old[2]="sphere3";var rev=old[1]==="fully_symmetric"?"9866147f5494dcb832a2e3290818e6aca39c4ee9":"main";var folder=(FOLDERS[old[1]]||{})[old[2]]||old[1]+"/"+old[2];var path=rev==="main"&&RULE_PATHS[old[3]]||folder+"/"+old[3]+".json";location.replace("https://github.com/jukzi/cubature_atlas/blob/"+rev+"/rules/"+path);return;}\n'
-        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|sphere3|hypersphere)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
+        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|line_gauss|plane_gauss|space_gauss|hyperspace_gauss|sphere3|hypersphere)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
         'if(!m)return;\n'
         'var base=m[1]+(m[2]||""),dom=m[3]==="hypersphere"?"sphere3":m[3],sc=m[4],n=m[5];\n'
         'var q=["dom="+dom];\n'

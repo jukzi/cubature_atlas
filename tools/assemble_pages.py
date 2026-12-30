@@ -34,6 +34,10 @@ DOMAIN_LABEL = {
     "pentatope": "Pentatope",
     "sphere3": "Hypersphere",
     "hyperball": "Hyperball",
+    "line_gauss": "Line R, weight e^(-r^2)",
+    "plane_gauss": "Plane R^2, weight e^(-r^2)",
+    "space_gauss": "Space R^3, weight e^(-r^2)",
+    "hyperspace_gauss": "Space R^4, weight e^(-r^2)",
 }
 SAFE_IMAGE_NAME = re.compile(r"^[A-Za-z0-9._-]+\.png$")
 SAFE_RULE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -196,9 +200,9 @@ def repair_preview_links(dest, sha):
         if not path.exists():
             continue
         html = path.read_text(encoding="utf8")
-        html = re.sub(r'(?:"url"\s*:\s*"|href=")(?:(?:de|ru|zh)/)?rules/([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|sphere3|hyperball)/CA-[A-Za-z0-9-]+)\.html"', lambda m: m.group(0).split("rules/", 1)[0].removesuffix("de/").removesuffix("ru/").removesuffix("zh/") + source + m.group(1) + '.json"', html)
+        html = re.sub(r'(?:"url"\s*:\s*"|href=")(?:(?:de|ru|zh)/)?rules/([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|sphere3|hyperball|line_gauss|plane_gauss|space_gauss|hyperspace_gauss)/CA-[A-Za-z0-9-]+)\.html"', lambda m: m.group(0).split("rules/", 1)[0].removesuffix("de/").removesuffix("ru/").removesuffix("zh/") + source + m.group(1) + '.json"', html)
         if name.endswith("rules/index.html"):
-            html = re.sub(r'href="([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|sphere3|hyperball)/CA-[A-Za-z0-9-]+)\.html"', lambda m: 'href="' + source + m.group(1) + '.json"', html)
+            html = re.sub(r'href="([a-z0-9_]+/(?:interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|sphere3|hyperball|line_gauss|plane_gauss|space_gauss|hyperspace_gauss)/CA-[A-Za-z0-9-]+)\.html"', lambda m: 'href="' + source + m.group(1) + '.json"', html)
         html = html.replace(' · <a href="'+ "'+ATLAS.links.zip+'" +'">'+ "'+t('linkZip')+'" +'</a>', '')
         html = html.replace(' · <a href="'+ "'+ATLAS.links.data+'" +'">'+ "'+t('linkData')+'" +'</a>', '')
         path.write_text(html, encoding="utf8")

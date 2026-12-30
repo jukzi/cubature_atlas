@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-02-3-PI-VZG",
+ "file": "rules/literature/2d/plane_gauss/asym/vanzandt_gaussian_2019/CA-E2-02-3-PI-VZG.json",
+ "domain": "plane_gauss",
+ "degree": 2,
+ "points": 3,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "6cac9613829fa500",
+ "stored": {
+  "res_bound": 1.0823839269963093e-32,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 1.0471975511965976,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.5700924612554383e-16,
+  "equations": 4,
+  "unknowns": 4,
+  "group": 2,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.34,
+ "ok_stored": true,
+ "ok_exist": true
+}

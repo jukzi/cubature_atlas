@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        domain: [interval, triangle, square, disk, sphere, tetra, cube, pyramid, prism, ball, shell, torus, cylinder, cone, pentatope, tesseract, hyperball, sphere3]
+        domain: [interval, triangle, square, disk, sphere, tetra, cube, pyramid, prism, ball, shell, torus, cylinder, cone, pentatope, tesseract, hyperball, line_gauss, plane_gauss, space_gauss, hyperspace_gauss, sphere3]
     env:
       DOMAIN: ${{ matrix.domain }}
       GH_TOKEN: ${{ secrets.AUTO_SEARCH_TOKEN || github.token }}

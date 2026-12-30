@@ -221,9 +221,9 @@ for(const [dom,D] of Object.entries(DOM)){
     assert.ok(arrows.every(e=>e.attrs.x1===c.cx&&e.attrs.y1===c.cy),'disk axes start at center');
   }
   const lines=nodes.filter(e=>e.tag==='line'&&!e.attrs['marker-end']);
-  assert.strictEqual(lines.length,D.dim===4?0:dom==='interval'?1:D.edges.length,dom+' geometric edges');
+  assert.strictEqual(lines.length,D.dim===4?0:(dom==='interval'||dom==='line_gauss')?1:D.edges.length,dom+' geometric edges');
   assert.strictEqual(nodes.filter(e=>e.tag==='polygon').length,
-      ['triangle','square'].includes(dom)?1:0);
+      ['triangle','square','plane_gauss'].includes(dom)?1:0);
   assert.strictEqual(nodes.filter(e=>e.tag==='path').length,
       D.dim===4?(D.edges.length||18):dom==='sphere'?3:dom==='ball'?5:0);  /* outline plus a solid and a dashed arc per great circle */
 }
@@ -801,7 +801,7 @@ eval(read('function syUnit(', 'function sySphericArc('));
 const area=P=>P.reduce((a,p)=>{for(let j=1;j+1<p.length;j++)a+=2*Math.atan2(Math.abs(dot3(p[0],cross3(p[j],p[j+1]))),1+dot3(p[0],p[j])+dot3(p[j],p[j+1])+dot3(p[j+1],p[0]));return a;},0);
 for(const key of SY_KEYS.sphere){const g=syGroup('sphere',key),p=sySphericPiece(g.hs);assert.ok(Math.abs(area(p)*g.G.length-4*Math.PI)<1e-9,key);for(const poly of p)for(const x of poly){assert.ok(Math.abs(Math.hypot(...x)-1)<1e-12);assert.ok(g.hs.every(a=>dot3(a,x)<1e-10));}const n=syUnit([.31,.84,-.23]),front=p.map(v=>sySphericClip(v,n)),back=p.map(v=>sySphericClip(v,n.map(x=>-x)));assert.ok(Math.abs(area(front)+area(back)-area(p))<1e-9);}
 eval(read('function syDiskSpec(', 'function syDrawDisk('));assert.equal(syDiskSpec('c2').order,2);assert.equal(syDiskSpec('d2').order,4);assert.equal(syDiskSpec('d6').order,12);assert.equal(syDiskSpec('none').order,1);
-assert.ok(html.includes("if(dom==='sphere'||dom==='ball')return syDrawRound(fig,grp,ctx,C,sel)"));
+assert.ok(html.includes("if(dom==='sphere'||(dom==='ball'||dom==='space_gauss'))return syDrawRound(fig,grp,ctx,C,sel)"));
 assert.ok(html.includes("if(fig.dom==='disk')return syDrawDisk(fig)"));
 const data=JSON.parse(fs.readFileSync('site_template/construction_examples.json','utf8')).round;
 for(const [k,n,m] of [['lambert',220,220],['qsc',220,220],['fibonacci',220,220],['healpix',300,220],['full',220,252],['diskUniform',111,111],['diskGauss',225,225],['diskSquare',121,121],['diskInterleaved',231,225]]){const r=data[k],d=k.startsWith('disk')?2:3;assert.equal(r.start.length,n);assert.equal(r.sol.length,m);for(const p of r.start.concat(r.sol)){assert.equal(p.length,d+1);assert.ok(p[d]>0);if(d===3)assert.ok(Math.abs(Math.hypot(...p.slice(0,3))-1)<2e-7);else assert.ok(Math.hypot(...p.slice(0,2))<=1+1e-7);}}
@@ -1133,7 +1133,8 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const DOM={interval:{dim:1,box:true},triangle:{dim:2},square:{dim:2,box:true},
   tetra:{dim:3},cube:{dim:3,box:true},pyramid:{dim:3},prism:{dim:3},
-  sphere:{dim:3},ball:{dim:3},disk:{dim:2},shell:{dim:3},torus:{dim:3},cylinder:{dim:3},cone:{dim:3},tesseract:{dim:4,box:true},pentatope:{dim:4},hyperball:{dim:4},sphere3:{dim:4}};
+  sphere:{dim:3},ball:{dim:3},disk:{dim:2},shell:{dim:3},torus:{dim:3},cylinder:{dim:3},cone:{dim:3},tesseract:{dim:4,box:true},pentatope:{dim:4},hyperball:{dim:4},sphere3:{dim:4},
+line_gauss:{dim:1},plane_gauss:{dim:2},space_gauss:{dim:3},hyperspace_gauss:{dim:4}};
 eval(read('var DELTA=', 'function exprText('));
 eval(read('var REFERENCE_INTEGRALS=', 'function poRule('));
 assert.deepStrictEqual(Object.keys(REFERENCE_INTEGRALS).sort(),Object.keys(DOM).sort());
@@ -1146,7 +1147,7 @@ for(const dom of Object.keys(DOM)){
     assert.strictEqual(exactValue(dom,k),r);
   }
 }
-assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),119);
+assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),139);
 // 60-digit exponential divided difference and independent one-dimensional integral.
 assert.strictEqual(exactValue('triangle','gosc').val,-0.033213774365191025);
 assert.strictEqual(exactValue('square','cos').val,4);
