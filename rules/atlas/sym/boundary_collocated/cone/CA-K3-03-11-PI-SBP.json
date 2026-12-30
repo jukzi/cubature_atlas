@@ -1,0 +1,29 @@
+{
+ "id": "CA-K3-03-11-PI-SBP",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 3,
+ "points": 11,
+ "quality": "PI",
+ "symmetry": "g8",
+ "family": "boundary_collocated",
+ "status": "proven",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "method": "Analytic D2 orbit construction using independent positive base-disk and mantle quadrature.",
+ "reproduce": {"script": "code/cone_collocated_low.py", "seed": null, "command": "python code/cone_collocated_low.py --degree 3 --out results"},
+ "nodes": [
+  [0.0, 0.0, 0.0, 0.023271056693257727],
+  [0.0, 0.0, 0.75, 0.37233690709212364],
+  [0.0, 0.0, 1.0, 0.10471975511965977],
+  [-0.6, 0.0, 0.6, 0.09090256520803798],
+  [0.6, 0.0, 0.6, 0.09090256520803798],
+  [0.0, -0.6, 0.6, 0.09090256520803798],
+  [0.0, 0.6, 0.6, 0.09090256520803798],
+  [-1.0, 0.0, 1.0, 0.04581489286485115],
+  [1.0, 0.0, 1.0, 0.04581489286485115],
+  [0.0, -1.0, 1.0, 0.04581489286485115],
+  [0.0, 1.0, 1.0, 0.04581489286485115]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.531303667838849}
+}
