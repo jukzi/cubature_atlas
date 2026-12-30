@@ -166,5 +166,6 @@
   [0.4135311897388892, 0.4135311897388892, 0.08578120193286692, 0.08578120193286692, 0.00017987613451746226]
  ],
  "copied_from": "rules/literature/4d/frontin_2021/pentatope/CA-T4-09-151-PI-FR.json",
- "interpolation": {"degree": 5, "condition": 13.32448938777359}
+ "interpolation": {"degree": 5, "condition": 13.32448938777359},
+ "embedding": {"status":"no_reduction","degree":7,"points":151}
 }

@@ -41,5 +41,6 @@
   [0.08678276001267216, 0.08680500829292892, 0.08680340562509781, 0.6546236985253544, 0.0021365686364305794]
  ],
  "copied_from": "rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-05-26-PI-SLT.json",
- "interpolation": {"degree": 2, "condition": 2.1784440901371167}
+ "interpolation": {"degree": 2, "condition": 2.1784440901371167},
+ "embedding": {"status":"no_reduction","degree":3,"points":26}
 }

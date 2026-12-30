@@ -88,5 +88,6 @@
  ],
  "method": "Mixed-integer orbit selection with independent positive trace weights.",
  "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py pentatope --degree 3 --recursive --out results"},
- "interpolation": {"degree": 4, "condition": 19.62876449036288}
+ "interpolation": {"degree": 4, "condition": 19.62876449036288},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[5,0.01666666666666666],[54,0.024999999999999998]],"certificate":{"status":"proven","proved":true,"sha":"93724614447c15a13b42e09dc6c6bea1a408b21149f5f43cebade3cbbca2d2a8","stored_res_bound":2.0800000000000003e-16,"mode":"joint-krawczyk","dist":5.816101576044953e-10,"equations":40}}
 }
