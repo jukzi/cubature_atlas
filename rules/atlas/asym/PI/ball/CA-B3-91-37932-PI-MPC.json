@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Warm rule /tmp/s91/CA-B3-91-38018-PI-MSYM.json; removed/demoted orbit 38018→37994; removed/demoted orbit 37994→37970; removed/demoted orbit 37970→37964; removed/demoted orbit 37964→37956; removed/demoted orbit 37956→37944; removed/demoted orbit 37944→37932; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials. Mixed-shell Gauss-Jacobi start (outer shell Lebedev-Laikov, rules/literature/2d/sphere/sym/lebedev_laikov_1999); harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass damped Gauss-Newton; near-coincident and near-plane orbit coordinates snapped to the symmetry stratum and refitted.",
  "reproduce": {"script": "code/ball_harmonic_search.py", "seed": 3, "command": "python code/ball_harmonic_search.py --degree 91 --family minimal_pointcount_for_degree_n_PI --starter mixed-shell --seed 3 --tries 1 --seconds 1500.0 --out DIR --sphere-family /tmp/sf --from-rule /tmp/s91/CA-B3-91-38018-PI-MSYM.json"},
