@@ -33,7 +33,8 @@ def lm(sys_, z, N_orb, npar, iters):
         try: d=-np.linalg.solve(H+mu*np.eye(len(z)),g)
         except np.linalg.LinAlgError: break
         s=np.linalg.norm(d)
-        if s>2: d*=2/s
+        cap=2.0 if isinstance(sys_, StableTorus) else 0.15*math.sqrt(len(z)/10)   # the shell needs short steps
+        if s>cap: d*=cap/s
         f2,J2=state(z+d); c2=f2@f2
         if c2<cost:
             z,f,J,cost=z+d,f2,J2,c2; mu=max(mu/3,1e-11)
@@ -41,15 +42,85 @@ def lm(sys_, z, N_orb, npar, iters):
         hist.append(cost)
         if cost<1e-24 or mu>1e8: break
         if it==150 and cost>1e-2: break
-        if it>=200 and cost>0.5*hist[-120]: break
-    if cost>1e-18: return None
+        if it>=250 and cost>0.6*hist[-100]: break
+    if cost>1e-15: return None
     for _ in range(6):
         d=-np.linalg.lstsq(J,f,rcond=1e-12)[0]
         f2,J2=state(z+d)
         if not f2@f2<f@f: break
         z,f,J=z+d,f2,J2
-    if np.abs(f).max()>1e-12: return None
+    if np.abs(f).max()>(2e-11 if isinstance(sys_, StableTorus) else 1e-8): return None
     return z
+
+class StableShell(S.Shell):
+    """Same equations, built from Legendre products; monomials lose too many digits from about degree 20 on."""
+
+    def __init__(self, n, group):
+        super().__init__(n, group)
+        self.group = group
+
+    def mono(self, pts, grad=False):
+        """Legendre products instead of monomials: the same invariant span, far better conditioned."""
+        pw, dw = [], []
+        for a in range(3):
+            x = pts[:, a]
+            v = [np.ones_like(x), x]
+            d = [np.zeros_like(x), np.ones_like(x)]
+            for i in range(1, self.n):
+                v.append(((2 * i + 1) * x * v[i] - i * v[i - 1]) / (i + 1))
+                d.append((2 * i + 1) * v[i] + d[i - 1])
+            pw.append(np.array(v[:self.n + 1]))
+            dw.append(np.array(d[:self.n + 1]))
+        E = self.E
+        f = [pw[a][E[:, a]] for a in range(3)]
+        val = f[0] * f[1] * f[2]
+        if not grad:
+            return val, None
+        return val, [dw[0][E[:, 0]] * f[1] * f[2], f[0] * dw[1][E[:, 1]] * f[2], f[0] * f[1] * dw[2][E[:, 2]]]
+
+
+def refine(sy, z, K, steps=12):
+    """Shell only: Newton steps with the residual of the exact monomial equations in extended precision."""
+    L = np.longdouble
+    eqs = od.shell_equations(sy.n, sy.group)
+    col = {tuple(e): i for i, e in enumerate(sy.E)}
+    C = np.zeros((len(eqs), len(sy.E)), L)
+    target = np.zeros(len(eqs), L)
+    for q, eq in enumerate(eqs):
+        for c, e in eq:
+            cf = L(c.numerator) / L(c.denominator)
+            C[q, col[tuple(e)]] = cf
+            m = od.shell_moment(e)
+            target[q] += cf * L(m.numerator) / L(m.denominator) * L(6) / L(7)
+    npar = len(z) - K
+    size = np.array([t[0] for t in sy.types], L)
+    z = z.astype(L)
+    def residual(z):
+        p = z[:npar].reshape(K, 4)
+        r = L(0.75) + L(0.2499) * np.sin(p[:, 0])
+        x = p[:, 1:] / np.sqrt((p[:, 1:] ** 2).sum(1))[:, None] * r[:, None]
+        pw = [np.ones((sy.n + 1, K), L) for _ in range(3)]
+        for a in range(3):
+            for i in range(1, sy.n + 1):
+                pw[a][i] = pw[a][i - 1] * x[:, a]
+        val = pw[0][sy.E[:, 0]] * pw[1][sy.E[:, 1]] * pw[2][sy.E[:, 2]]
+        return C @ (val @ (size * z[npar:] ** 2)) - target, x
+    B = None
+    for _ in range(steps):
+        f, x = residual(z)
+        zd = z.astype(float)
+        w = zd[npar:] ** 2
+        _, J, A = sy.evaluate(zd[:npar], w)
+        J = np.hstack([J, A * (2 * zd[npar:])])
+        d = -np.linalg.lstsq(J, sy.T @ f.astype(float), rcond=1e-15)[0]
+        z2 = z + d
+        f2, _ = residual(z2)
+        if not np.abs(f2).max() < np.abs(f).max():
+            break
+        z = z2
+    f, x = residual(z)
+    return z, float(np.abs(f).max())
+
 
 class StableTorus(S.Torus):
     """Same equations, but built from Chebyshev polynomials of (rho^2, z), which keeps high degrees well conditioned."""
@@ -127,7 +198,8 @@ def reduce(dom, sy, z, K, order, g, save, deadline):
             sy.types = [t for i, t in enumerate(sy.types) if keep[i]]
             z0 = np.concatenate([p[keep].ravel(), np.abs(z[npar:][keep]) * math.sqrt(K / (K - 1))])
             z1 = lm(sy, z0, K - 1, per * (K - 1), 400)
-            if z1 is not None and (z1[per * (K - 1):] ** 2).min() > 1e-5 / (order * K):
+            if (z1 is not None and (z1[per * (K - 1):] ** 2).min() > (1e-5 / (order * K) if dom == "torus" else 0)
+                    and len(sy.expand(z1[:per * (K - 1)], z1[per * (K - 1):] ** 2, g)) == (K - 1) * order):
                 z, K, done = z1, K - 1, True
                 save(z, K)
                 break
@@ -183,16 +255,19 @@ def target(dom, n):
     return math.comb(n + 3, 3) / 4
 
 
-def run(dom, n, budget, out):
+def run(dom, n, budget, out, orders=None):
     t0 = time.time()
     groups = lattice_groups(dom)
+    if orders:
+        every = od.torus_groups(16) if dom == "torus" else S.groups_of("shell")
+        groups = sorted((t for t in every if len(t[1]) in orders), key=lambda t: orders.index(len(t[1])))
     rng = np.random.default_rng([7, n])
     systems = {}
     V = od.VOLUME[dom]
-    N = int(target(dom, n) * 1.12) + 2
+    N = int(target(dom, n) * (1.12 if dom == "torus" else 1.22)) + 2   # the shell needs more slack at the start
     while time.time() - t0 < budget:
         t1 = time.time()
-        for variant in range(10):
+        for variant in (range(10) if dom == "torus" else (4, 9, 2, 3, 0, 1)):
             for gi, (m, g) in enumerate(groups):
                 if time.time() - t1 > budget / 4:
                     break
@@ -202,7 +277,7 @@ def run(dom, n, budget, out):
                 K = N // order
                 if gi not in systems:
                     try:
-                        systems[gi] = StableTorus(n, m, g) if dom == "torus" else S.Shell(n, g)
+                        systems[gi] = StableTorus(n, m, g) if dom == "torus" else StableShell(n, g)
                     except ValueError:
                         systems[gi] = None
                 sy = systems[gi]
@@ -214,11 +289,11 @@ def run(dom, n, budget, out):
                 else:
                     sy.build([(order, np.eye(3), 3, True)] * K)
                     p = shell_start(sy, K, rng, variant)
-                z = lm(sy, np.concatenate([p, np.full(K, 1 / math.sqrt(N))]), K, len(p), 600)
+                z = lm(sy, np.concatenate([p, np.full(K, 1 / math.sqrt(N))]), K, len(p), 800)
                 if z is None:
                     continue
                 w = z[len(p):] ** 2
-                if w.min() < 1e-5 / N:
+                if dom == "torus" and w.min() < 1e-5 / N:     # the shell start has spare orbits, removed below
                     continue
                 pts = sy.expand(z[:len(p)], w, g)
                 X = np.array([x for x, _ in pts])
@@ -226,8 +301,15 @@ def run(dom, n, budget, out):
                     continue
 
                 def save(z2, K2):
+                    if dom == "shell":
+                        zr, residual = refine(sy, z2, K2)
+                        if not residual < 6e-12:
+                            return
+                        z2 = zr.astype(float)
                     npar = len(z2) - K2
                     nodes = sy.expand(z2[:npar], z2[npar:] ** 2, g)
+                    if min(w for _, w in nodes) < 1e-4 / len(nodes):
+                        return                                      # a spare orbit is still in the rule
                     rule = {"degree": n, "points": len(nodes), "group_order": order,
                             "nodes": [[float(v) for v in x] + [float(V * wt)] for x, wt in nodes]}
                     (out / ("%s-pi-%02d-%d.json" % (dom, n, len(nodes)))).write_text(json.dumps(rule))
@@ -247,11 +329,12 @@ def main():
     ap.add_argument("--domain", choices=("shell", "torus"), required=True)
     ap.add_argument("--degrees", required=True, help="comma separated, e.g. 8,9")
     ap.add_argument("--seconds", type=float, default=700, help="per degree")
+    ap.add_argument("--orders", help="symmetry group orders to try, e.g. 4,8 (useful for high degrees)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     for n in (int(a) for a in args.degrees.split(",")):
-        run(args.domain, n, args.seconds, args.out)
+        run(args.domain, n, args.seconds, args.out, [int(a) for a in args.orders.split(",")] if args.orders else None)
 
 
 if __name__ == "__main__":
