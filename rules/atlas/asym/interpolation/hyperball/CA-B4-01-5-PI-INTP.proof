@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-01-5-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/hyperball/CA-B4-01-5-PI-INTP.json",
+ "domain": "hyperball",
+ "degree": 1,
+ "points": 5,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c0ced1069ecd9645",
+ "stored": {
+  "res_bound": 4.69717231803665e-17,
+  "res_ok": true,
+  "margin_exact": 0.086612766486943,
+  "minw_exact": 0.23581381472119373,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 1.9874759079572223e-15,
+  "pos": true,
+  "neg": false,
+  "equations": 5,
+  "unknowns": 25,
+  "orbits": 5,
+  "dev": 4.0274682290971066e-16,
+  "box": 1.5032547382270554e-31,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}
