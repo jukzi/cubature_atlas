@@ -14,7 +14,7 @@ Cone (section 3, n = 3, base the unit disk with the same four points):
     negative weight -(n+3)^2/(n+2)^3 B(1); xi_1, xi_2 as printed, the weights follow from the moment equations of the paper.
   * 8 points, 2p points of Hammer-Marlowe-Stroud (1956) quoted in the paper: (xi_j, (1 - xi_j) v_i) with weights b_j' a_i,
     where xi_j are the nodes of the two-point Gauss rule for the weight (1 - t)^2 on [0, 1].
-Nodes and weights are computed with 50 digits and rounded to double precision.
+Nodes and weights are computed with 60 digits and rounded to double precision.
 
     python code/import_stroud_1961.py --out DIR
 """
@@ -23,7 +23,10 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from mpmath import mp, mpf, matrix, lu_solve, pi, sqrt, factorial
+from fractions import Fraction
+from math import factorial
+
+from flint import arb, ctx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -31,7 +34,20 @@ from atlas_symmetry import rule_symmetry_key
 from build_atlas import margin, moment_residual, VOL
 from rule_io import dumps_rule
 
-mp.dps = 50
+ctx.dps = 60
+pi = arb.pi()
+
+
+def mpf(x):
+    return arb(Fraction(x).numerator) / Fraction(x).denominator
+
+
+def sqrt(x):
+    return arb(x).sqrt()
+
+
+def frac(f):
+    return arb(f.numerator) / f.denominator
 SOURCE = "A. H. Stroud, Numerical integration formulas of degree 3 for product regions and cones, Math. Comp. 15 (1961) 143-150, "
 ID = {"cylinder": "Y3", "cone": "K3"}
 
@@ -39,13 +55,13 @@ ID = {"cylinder": "Y3", "cone": "K3"}
 def cylinder6():
     # disk: R(1) = pi, R(x^2) = pi/4; interval [-1, 1]: Simpson a = (1/3, 4/3, 1/3); orthogonal vectors with 2 b |v|^2 = R(x^2) R_s(1)
     b = pi / 3
-    r = sqrt(mpf(3) / 4)
+    r = sqrt(mpf(Fraction(3, 4)))
     pts = [(r, 0, 0), (-r, 0, 0), (0, r, 0), (0, -r, 0), (0, 0, 1), (0, 0, -1)]
     return pts, [b] * 6, "Section 2, product rule with 2r + q - 1 = 6 points (disk, Simpson); r = sqrt(3)/2, weights pi/3"
 
 
 def cylinder7():
-    r = sqrt(mpf(1) / 2)
+    r = sqrt(mpf(Fraction(1, 2)))
     g = 1 / sqrt(mpf(3))
     pts = [(0, 0, 0), (r, 0, 0), (-r, 0, 0), (0, r, 0), (0, -r, 0), (0, 0, g), (0, 0, -g)]
     w = [-2 * pi] + [pi / 2] * 4 + [pi] * 2
@@ -62,19 +78,19 @@ def cone_axis(n=3):
 def cone7():
     n = 3
     B = pi
-    alpha = mpf((n + 3) ** 2) / (n + 2) ** 3  # from [x_i x_j] and [x_i x_j x_k]: alpha gamma^2 = 1/(n+2)
-    gamma = mpf(n + 2) / (n + 3)
-    eta = mpf(1) / (n + 3)
+    alpha = mpf(Fraction((n + 3) ** 2, (n + 2) ** 3))  # from [x_i x_j] and [x_i x_j x_k]: alpha gamma^2 = 1/(n+2)
+    gamma = mpf(Fraction(n + 2, n + 3))
+    eta = mpf(Fraction(1, n + 3))
     xi1, xi2 = cone_axis()
     xi3 = eta
     b3 = -alpha * B
-    # moment equations [x1^beta], beta = 0..3, for b1, b2 (two unknowns, four equations: consistent by the paper)
-    rhs = [factorial(k) * factorial(n - 1) / factorial(n + k) * B - alpha * eta ** k * B - b3 * xi3 ** k for k in range(4)]
-    A = matrix([[xi1 ** k, xi2 ** k] for k in range(2)])
-    b1, b2 = lu_solve(A, matrix(rhs[:2]))
+    # moment equations [x1^beta], beta = 0, 1 give b1, b2; beta = 2, 3 are checked (consistent by the paper)
+    rhs = [frac(Fraction(factorial(k) * factorial(n - 1), factorial(n + k))) * B - alpha * eta ** k * B - b3 * xi3 ** k for k in range(4)]
+    b1 = (rhs[1] - xi2 * rhs[0]) / (xi1 - xi2)
+    b2 = (xi1 * rhs[0] - rhs[1]) / (xi1 - xi2)
     for k in range(4):
-        assert abs(b1 * xi1 ** k + b2 * xi2 ** k - rhs[k]) < mpf(10) ** -40
-    v = sqrt(mpf(1) / 2)
+        assert abs(float(b1 * xi1 ** k + b2 * xi2 ** k - rhs[k])) < 1e-40
+    v = sqrt(mpf(Fraction(1, 2)))
     base = [(v, 0), (-v, 0), (0, v), (0, -v)]
     pts, w = [], []
     for (x, y) in base:
@@ -89,10 +105,10 @@ def cone7():
 
 def cone8():
     xi1, xi2 = cone_axis()
-    m = [factorial(k) * 2 / factorial(3 + k) for k in range(2)]
-    A = matrix([[xi1 ** k, xi2 ** k] for k in range(2)])
-    b1, b2 = lu_solve(A, matrix(m))
-    v = sqrt(mpf(1) / 2)
+    m = [frac(Fraction(factorial(k) * 2, factorial(3 + k))) for k in range(2)]
+    b1 = (m[1] - xi2 * m[0]) / (xi1 - xi2)
+    b2 = (xi1 * m[0] - m[1]) / (xi1 - xi2)
+    v = sqrt(mpf(Fraction(1, 2)))
     pts, w = [], []
     for xi, b in ((xi1, b1), (xi2, b2)):
         z = 1 - xi
@@ -115,7 +131,7 @@ def rules():
         yield dict(id="CA-%s-03-%d-%s-ST61" % (ID[dom], len(W), q), family="stroud_1961", domain=dom, dimension=3, degree=3,
                    points=len(W), quality=q, origin="literature", symmetry=sym, author="Stroud",
                    source=SOURCE + how,
-                   method="Nodes and weights computed from the construction of the paper (50 digits, rounded to double precision); imported by code/import_stroud_1961.py.",
+                   method="Nodes and weights computed from the construction of the paper (60 digits, rounded to double precision); imported by code/import_stroud_1961.py.",
                    nodes=X.tolist(), weights=W.tolist())
 
 
