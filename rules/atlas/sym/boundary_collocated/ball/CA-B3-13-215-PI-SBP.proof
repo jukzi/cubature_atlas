@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-13-215-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/ball/CA-B3-13-215-PI-SBP.json",
+ "domain": "ball",
+ "degree": 13,
+ "points": 215,
+ "quality": "PI",
+ "status": null,
+ "sha": "dcbe0a4a2de37ae0",
+ "stored": {
+  "res_bound": 2.9411431032022504e-16,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.0009229159025119159,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 9.370553085236272e-10,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 36,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.93,
+ "ok_stored": true,
+ "ok_exist": true
+}
