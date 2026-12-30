@@ -223,6 +223,12 @@ Compilation of known rules; cited in the documentation.
 
 Summary in our own words, the publisher's abstract is not reproduced: a bibliography of references to cubature rules that appeared after Stroud's book (1971), for the standard regions n-cube, n-simplex, n-sphere and the whole space.
 
+### A. S. Popov: Cubature formulae for a sphere invariant under cyclic rotation groups. Russ. J. Numer. Anal. Math. Modelling 9(6) (1994), 535–546. <https://doi.org/10.1515/rnam.1994.9.6.535>
+
+The degree-four and degree-six polar square-antiprism formulas are evaluated from the exact formulas reproduced by Gorbachev (2026, p. 2) in `code/import_popov_1994.py`.
+
+> No abstract available.
+
 ### R. H. Hardin, N. J. A. Sloane: McLaren’s improved snub cube and other new spherical designs in three dimensions. Discrete Comput. Geom. 15(4) (1996) 429–441. <https://doi.org/10.1007/BF02711518>
 
 Cited by the polyhedral sphere literature families for spherical designs derived from snub solids and their compounds.
@@ -551,6 +557,18 @@ Reference for certified fully symmetric square cubature formulas. Theorems 6.6 a
 > Revisits symmetric square cubature, derives orbit restrictions and counts, and certifies positive closed-domain rules through degree 23.
 
 ### Online collections (no date)
+
+### Z. Cheng, D. Yu: Positive cubature on S²: low-degree rigidity and uniform bounds. arXiv:2609.40210 (2026). <https://arxiv.org/abs/2609.40210>
+
+Theorems 1.1–1.2 and Section 4 establish global lower bounds for positive cubature on S², independent of symmetry. In particular, degree-seven and degree-nine minimum node counts are 22 and 32. The stated degree-eight conjecture is not a proven bound.
+
+> Summary: a hemisphere-rank argument excludes one node beyond the Fisher bound, and known constructions give exact low-degree minimum values. The work gives constructive upper bounds and explicit lower bounds using spherical kernels.
+
+### D. V. Gorbachev: Parametric Families of Minimal Positive Cubature Formulas of Degrees 4 and 6 on the 2-Sphere. arXiv:2610.14287 (2026). <https://arxiv.org/abs/2610.14287>
+
+The paper reproduces Popov's exact formulas and proves the minimum positive node count 18 for degree six. Its rational Legendre coefficients and positivity argument are used for that exact lower bound.
+
+> Summary: the paper analyzes deformation families of minimal positive spherical formulas and gives an elementary lower-bound proof for degree six.
 
 A. Sommariva: Cubature rules on the triangle (simplex). University of Padova, online sets with 26 cited sources; the page shows no date. <https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html> Online collection used for comparison.
 

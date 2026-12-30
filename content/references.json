@@ -228,6 +228,12 @@
     "u": "https://doi.org/10.1016/0377-0427(93)90027-9"
   },
   {
+    "n": 162,
+    "y": "1994",
+    "t": "A. S. Popov: Cubature formulae for a sphere invariant under cyclic rotation groups. Russ. J. Numer. Anal. Math. Modelling 9(6) (1994), 535–546. DOI: 10.1515/rnam.1994.9.6.535.",
+    "u": "https://doi.org/10.1515/rnam.1994.9.6.535"
+  },
+  {
     "n": 64,
     "y": "1996",
     "t": "R. H. Hardin, N. J. A. Sloane: McLaren’s improved snub cube and other new spherical designs in three dimensions. Discrete Comput. Geom. 15(4) (1996), 429–441.",
@@ -664,6 +670,18 @@
     "y": "2026",
     "t": "W. A. Mulder: Quadrature rules for the mass and stiffness matrices of finite elements for the wave equation on the 2-, 3- and 4-simplex. arXiv:2607.04995v1 (2026), CC BY 4.0, Tables 8 and 10.",
     "u": "https://arxiv.org/abs/2607.04995"
+  },
+  {
+    "n": 163,
+    "y": "2026",
+    "t": "Z. Cheng, D. Yu: Positive cubature on S²: low-degree rigidity and uniform bounds. arXiv:2609.40210v1 (2026). Theorems 1.1–1.2, 3.4 and Section 4, explicit lower bounds for arbitrary positive sphere cubature.",
+    "u": "https://arxiv.org/abs/2609.40210"
+  },
+  {
+    "n": 164,
+    "y": "2026",
+    "t": "D. V. Gorbachev: Parametric Families of Minimal Positive Cubature Formulas of Degrees 4 and 6 on the 2-Sphere. arXiv:2610.14287 (2026). Popov formulas reproduced on p. 2 and degree-six lower bound in Section 5.",
+    "u": "https://arxiv.org/abs/2610.14287"
   },
   {
     "n": 32,

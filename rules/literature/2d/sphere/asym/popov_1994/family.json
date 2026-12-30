@@ -1,0 +1,23 @@
+{
+  "id": "popov_1994",
+  "tag": "POP",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Popov (1994)",
+    "de": "Popov (1994)"
+  },
+  "short": {
+    "en": "Popov",
+    "de": "Popov"
+  },
+  "description": {
+    "en": "Compact positive sphere cubature with poles and square-antiprism orbits. The weighted configurations are invariant under a rotation combined with equatorial reflection.",
+    "de": "Kompakte positive Kugeloberflächenregeln mit Polen und quadratischen Antiprismen. Die gewichteten Konfigurationen bleiben unter einer Drehung mit Äquatorspiegelung invariant."
+  },
+  "references": [
+    162,
+    164
+  ],
+  "author": "A. S. Popov"
+}
