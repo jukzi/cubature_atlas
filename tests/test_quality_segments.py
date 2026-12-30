@@ -43,7 +43,7 @@ assert(formulaFilterMatch('gauss','interval'));
         p = families['patterson_1968']['filter']
         limits = families['boundary_collocated']['filter']['geometryLimitByDomain']
         self.assertEqual(p, {'geometry':2, 'weights':['positive']})
-        self.assertEqual(set(limits), {'sphere','ball','sphere3','hyperball'})
+        self.assertEqual(set(limits), {'sphere','ball','sphere3'})
         self.assertTrue(atlas.valid_family_filter(families['boundary_collocated']['filter']))
         self.assertFalse(atlas.valid_family_filter({'geometry':3,'weights':['positive'],'geometryLimitByDomain':{'unknown':2}}))
         script = r"""
@@ -66,7 +66,7 @@ assert.deepStrictEqual(displayedCatalog('interval').map(item=>item.family.id),['
 assert.strictEqual(displayedCatalog('interval')[0].source,pat);
 quality={geometry:4,weights:1};applyQualityData();
 assert.deepStrictEqual(qualityForDomain(quality,'sphere'),{geometry:3,weights:1});
-assert.equal(qualityGeometryLimit('interval'),4);assert.equal(qualityGeometryLimit('sphere3'),3);
+assert.equal(qualityGeometryLimit('interval'),4);assert.equal(qualityGeometryLimit('sphere3'),3);assert.equal(qualityGeometryLimit('hyperball'),4);
 assert.equal(round.rules.sphere.length,1);assert.equal(namedFamilyMatch(round,'sphere'),true);
 assert.equal(namedFamilyMatch(pat,'interval'),false);assert.equal(lob.rules.interval.length,1);
 quality={geometry:2,weights:1};applyQualityData();assert.equal(namedFamilyMatch(pat,'interval'),true);assert.equal(pat.rules.interval.length,2);

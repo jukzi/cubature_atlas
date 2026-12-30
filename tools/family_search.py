@@ -40,6 +40,7 @@ NEW_VOLUMES = ("shell", "cylinder", "cone", "hyperball")
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
 INTERPOLATORY_DOMAINS = ("torus", "shell", "cylinder", "cone", "sphere3", "hyperball", "pyramid")
 COLLOCATED_4D_MAX_DEGREE = 11
+COLLOCATED_HYPERBALL_MAX_DEGREE = 5
 SYMMETRIC = ("minimal_fully_symmetric",)
 # Interval formulas remain available as standalone generators; the search
 # dispatcher never visits the interval or calls the retired Polyquad backend.
@@ -58,7 +59,7 @@ DOMAINS = {
     PI[:-2]+"NI": BASIC + NEW_DOMAINS,
     PI[:-2]+"NO": BASIC + NEW_VOLUMES,
 }
-DOMAINS[BOUNDARY[0]] += ("disk", "ball", "shell")
+DOMAINS[BOUNDARY[0]] += ("disk", "ball", "shell", "hyperball")
 
 
 @dataclass(frozen=True)
@@ -135,7 +136,9 @@ def iter_jobs(series, degree=None, maximum=None, *, continuous=False, blocked=No
     probe_after = {key: 4 for key in series}
     probe_delay = {key: 4 for key in series}
     # This is a solver capability, not a user-imposed degree limit.
-    limits = {key: (COLLOCATED_4D_MAX_DEGREE
+    limits = {key: (COLLOCATED_HYPERBALL_MAX_DEGREE
+                    if key[0] == "hyperball" and logical_family(key[1]) == BOUNDARY[0]
+                    else COLLOCATED_4D_MAX_DEGREE
                     if key[0] in FOUR_D and logical_family(key[1]) in BOUNDARY else None)
               for key in series}
 
@@ -861,7 +864,7 @@ class Search:
                 self.fitted(rows[:,:-1], rows[:,-1],
                             f"Search with {script}; complete orbit layouts and smaller point-count trials.")
         advanced = script in ("round_equal_search.py", "interpolatory_search.py", "collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
-        advanced = advanced or script in ("new_domain_symmetric.py", "ball_sbp_collocated.py", "disk_boundary_collocated_search.py")
+        advanced = advanced or script in ("new_domain_symmetric.py", "ball_sbp_collocated.py", "disk_boundary_collocated_search.py", "hyperball_sbp.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced or script == "pyramid_sbp.py":
                 r = load_rule(path)
@@ -2001,6 +2004,12 @@ class Search:
                      "--seed", self.args.seed, "--tries", self.args.tries, "--seconds", max(1,self.args.timeout-5))
         elif self.dom in FOUR_D:
             self.four_dimensional()
+        elif self.family == BOUNDARY[0] and self.dom == "hyperball":
+            self.boundary_cap = self.recursive_boundary_cap()
+            if self.n <= COLLOCATED_HYPERBALL_MAX_DEGREE:
+                self.run("hyperball_sbp.py", "--degree", self.n)
+            else:
+                print("Compact hyperball boundary-collocated search is currently implemented through degree 5.")
         elif self.family == BOUNDARY[0] and self.dom in ("shell","ball","disk"):
             self.boundary_cap = self.recursive_boundary_cap()
             if self.dom=="shell":
