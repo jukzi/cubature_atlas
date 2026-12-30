@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-19-2008-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/tesseract/CA-C4-19-2008-PI-TW.json",
+ "domain": "tesseract",
+ "degree": 19,
+ "points": 2008,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "90e672aca64fbf4a",
+ "stored": {
+  "res_bound": 9.708625e-17,
+  "res_ok": true,
+  "margin_exact": 0.0018970875318387,
+  "minw_exact": 0.00024100127570471407,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 1.1001637772082077e-13,
+  "pos": true,
+  "neg": false,
+  "equations": 4015,
+  "unknowns": 5020,
+  "orbits": 1004,
+  "dev": 1.1001637772082077e-13,
+  "box": 3.299257872940055e-39,
+  "quality_proved": "PI"
+ },
+ "seconds": 360.08,
+ "ok_stored": true,
+ "ok_exist": true
+}

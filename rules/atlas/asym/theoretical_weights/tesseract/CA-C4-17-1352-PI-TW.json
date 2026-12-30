@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Levenberg-Marquardt on the even moments in an orthonormal basis, weights fixed to the theoretical weights, angle coordinates, random start, invariant under a group of order 8 containing -I, then nodes deleted one orbit at a time (lightest first) and solved again.",
  "reproduce": {"script": "code/tw4d_even.py", "seed": 1, "command": "python code/tw4d_even.py 17 r4 8 1"},
  "nodes": [
@@ -1364,5 +1364,6 @@
   [0.8920731619264641, -0.5821269607255344, -0.8572434963760205, 0.8933704339471846, 0.005202377489504574],
   [0.9741408837561544, 0.20930638923578015, 0.8235759905919184, 0.1798859440964613, 0.007544013496760472],
   [0.738859904734763, -0.9610050062111424, 0.9644213452840336, 0.6350954897618678, 0.002328747780815205]
- ]
+ ],
+ "interpolation": {"degree": 10, "condition": 30.643595143351426}
 }

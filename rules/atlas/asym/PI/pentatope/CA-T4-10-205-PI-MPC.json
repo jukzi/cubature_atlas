@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "g5",
- "status": "proposed",
+ "status": "proven",
  "author": "Anthropic Claude (AI-assisted)",
  "method": "Own cold start: random rule invariant under a group of order 5 (subgroup of S5), orbit sizes [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], then fixed-size basin hopping (orbit relocation); Levenberg-Marquardt with geodesic acceleration on the invariant orthonormal moments, interior parametrisation.",
  "reproduce": {"script": "code/group_hop_4d.py", "seed": 1, "command": "python code/group_hop_4d.py pentatope 10 205 --groups 6 --seed 1 --seconds 260.0"},
@@ -218,5 +218,6 @@
   [0.5001528000933819, 0.09594130009605584, 0.03547289272734777, 0.0661894848642801, 0.00025810276016311037],
   [0.09594130009605584, 0.03547289272734777, 0.0661894848642801, 0.30224352221893436, 0.00025810276016311037],
   [0.03547289272734777, 0.0661894848642801, 0.30224352221893436, 0.5001528000933819, 0.00025810276016311037]
- ]
+ ],
+ "interpolation": {"degree": 5, "condition": 4.2980163511053675}
 }
