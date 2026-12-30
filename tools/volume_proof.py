@@ -154,9 +154,216 @@ def prove(dom, n, Xq, Wq):
     dx = float(np.sqrt(rk[0::4] ** 2 + rk[1::4] ** 2 + rk[2::4] ** 2).max())
     dw = float(rk[3::4].max())
     pos = bool(float(W0.min()) - dw > 0)
-    return dict(proved=True, mode="volume-krawczyk", dist=float(np.nextafter(max(dx, dw) * (1 + 1e-9), INF)), pos=pos, neg=False,
-                inside=True, outside=False, equations=M, unknowns=q, weights_proved="P" if pos else "?",
-                quality_proved="PI" if pos else "?I", dx=dx, dw=dw)
+    neg = bool(float(W0.min()) + dw < 0)
+    wp = "P" if pos else "N" if neg else "?"
+    return dict(proved=True, mode="volume-krawczyk", dist=float(np.nextafter(max(dx, dw) * (1 + 1e-9), INF)), pos=pos, neg=neg,
+                inside=True, outside=False, equations=M, unknowns=q, weights_proved=wp,
+                quality_proved=wp + "I", dx=dx, dw=dw)
+
+
+def _int_maps(dom, Xq, Wq):
+    """Symmetry maps of the stored rule with all entries 0 or +-1 (None if some map is not of this kind)."""
+    from atlas_symmetry import symmetry_maps
+    maps = symmetry_maps(dict(domain=dom, nodes=[[float(c) for c in p] for p in Xq], weights=[float(w) for w in Wq]))
+    out = []
+    for g in maps:
+        r = np.rint(g)
+        if float(np.abs(g - r).max()) > 1e-9:
+            return None
+        out.append(r.astype(int))
+    return out
+
+
+def prove_symmetric(dom, n, Xq, Wq):
+    """Krawczyk test of the system reduced by the symmetry group of the rule, for rules whose plain system is rank deficient.
+
+    The rule is invariant under a finite group G of signed permutation matrices.  Its nodes form orbits; a representative of an orbit
+    lies in the fixed space of its stabiliser (parameters t), all nodes of an orbit have one weight.  Every monomial equation reduces to
+    the equation of its G-average (the domain is invariant); the independent averages are the equations of the reduced system, whose
+    unknowns are the parameters t and the weights of the orbits.  A solution of the reduced system is an exactly symmetric exact rule;
+    its distance to the stored numbers is bounded by the box radius plus the deviation of the stored nodes from their orbit images."""
+    import sympy as sp
+    from flint import arb, arb_mat, ctx
+    from scipy.linalg import qr
+    ctx.prec = 200
+    G = _int_maps(dom, Xq, Wq)
+    if not G or len(G) < 2:
+        return dict(proved=False, mode="volume-krawczyk-symmetric", reason="no usable symmetry group")
+    key = lambda g: tuple(int(v) for v in g.ravel())
+    if len({key(g) for g in G}) != len(G) or any(key(g @ h) not in {key(k) for k in G} for g in G for h in G):
+        return dict(proved=False, mode="volume-krawczyk-symmetric", reason="symmetry maps are not a group of signed permutations")
+    X0 = np.array([[float(c) for c in p] for p in Xq])
+    W0 = np.array([float(w) for w in Wq])
+    N = len(W0)
+    seen = [-1] * N
+    orbits = []
+    for i in range(N):
+        if seen[i] >= 0:
+            continue
+        mem = []
+        for g in G:
+            y = g @ X0[i]
+            j = int(np.argmin(np.abs(X0 - y).max(axis=1)))
+            if np.abs(X0[j] - y).max() > 1e-8 or abs(W0[j] - W0[i]) > 1e-8 * max(1.0, abs(W0[i])) or (seen[j] >= 0 and seen[j] != len(orbits)):
+                return dict(proved=False, mode="volume-krawczyk-symmetric", reason="nodes are not a union of orbits")
+            if j not in mem:
+                mem.append(j)
+                seen[j] = len(orbits)
+        orbits.append(dict(rep=i, members=mem))
+    xs = sp.symbols("x y z")
+    exps = basis(n)
+    # fixed space of the stabiliser of each representative
+    for o in orbits:
+        p = X0[o["rep"]]
+        stab = [g for g in G if np.abs(g @ p - p).max() < 1e-8]
+        A = sp.Matrix(np.vstack([g - np.eye(3, dtype=int) for g in stab]).tolist())
+        ns = A.nullspace()
+        o["B"] = np.array([[float(v) for v in vec] for vec in ns]).T if ns else np.zeros((3, 0))
+        o["Bs"] = sp.Matrix.hstack(*ns) if ns else sp.zeros(3, 0)
+        o["t0"] = np.linalg.lstsq(o["B"], p, rcond=None)[0] if ns else np.zeros(0)
+    # independent G-averages of the monomials
+    mons = [xs[0] ** a * xs[1] ** b * xs[2] ** c for a, b, c in exps]
+    avg = []
+    for m in mons:
+        tot = 0
+        for g in G:
+            sub = dict(zip(xs, list(sp.Matrix(g.tolist()) * sp.Matrix(xs))))
+            tot += m.subs(sub, simultaneous=True)
+        avg.append(sp.Poly(sp.expand(tot / len(G)), *xs))
+    allm = sorted({mm for pl in avg for mm in pl.monoms()})
+    C = sp.Matrix([[pl.coeff_monomial(mm) for mm in allm] for pl in avg])
+    rref, piv = C.T.rref()
+    inv = []
+    for k in piv:
+        inv.append({mm: sp.Rational(C[k, c]) for c, mm in enumerate(allm) if C[k, c] != 0})
+    # targets: integral of each invariant
+    target = []
+    pi = arb.pi()
+    for poly in inv:
+        t = arb(0)
+        for mm, cf in poly.items():
+            q = moment_over_pi(dom, *mm)
+            t += arb(int(cf.p)) / int(cf.q) * arb(q.numerator) / q.denominator * pi
+        target.append(t)
+    E = len(inv)
+    dims = [o["B"].shape[1] for o in orbits]
+    nunk = sum(dims) + len(orbits)
+    if nunk < E:
+        return dict(proved=False, mode="volume-krawczyk-symmetric", reason="more reduced equations (%d) than unknowns (%d)" % (E, nunk))
+    offs, c0 = [], 0
+    for d in dims:
+        offs.append(c0)
+        c0 += d
+    u0 = np.concatenate([np.concatenate([o["t0"] for o in orbits]), np.array([W0[o["rep"]] for o in orbits])])
+    sizes = np.array([len(o["members"]) for o in orbits])
+
+    def evaluate(u, want_jac):
+        """f (arb list) and Jacobian (arb rows) at u (list of arb)."""
+        f = [-t for t in target]
+        Jm = [[arb(0)] * nunk for _ in range(E)] if want_jac else None
+        for oi, o in enumerate(orbits):
+            d = dims[oi]
+            t = u[offs[oi]:offs[oi] + d]
+            P = [sum((arb(float(o["B"][k, j])) * t[j] for j in range(d)), arb(0)) for k in range(3)]
+            w = u[sum(dims) + oi]
+            sz = int(sizes[oi])
+            pw = [[arb(1)] for _ in range(3)]
+            for k in range(3):
+                for _ in range(n):
+                    pw[k].append(pw[k][-1] * P[k])
+            for e, poly in enumerate(inv):
+                val = arb(0)
+                grad = [arb(0)] * 3
+                for mm, cf in poly.items():
+                    cc = arb(int(cf.p)) / int(cf.q)
+                    val += cc * pw[0][mm[0]] * pw[1][mm[1]] * pw[2][mm[2]]
+                    if want_jac:
+                        for k in range(3):
+                            if mm[k]:
+                                dd = cc * mm[k] * pw[k][mm[k] - 1]
+                                for j in range(3):
+                                    if j != k:
+                                        dd = dd * pw[j][mm[j]]
+                                grad[k] = grad[k] + dd
+                f[e] += sz * w * val
+                if want_jac:
+                    Jm[e][sum(dims) + oi] = sz * val
+                    for j in range(d):
+                        Jm[e][offs[oi] + j] = sz * w * sum((grad[k] * arb(float(o["B"][k, j])) for k in range(3)), arb(0))
+        return f, Jm
+
+    ub = [arb(float(v)) for v in u0]
+    f0, J0b = evaluate(ub, True)
+    J0 = np.array([[float(v.mid()) for v in row] for row in J0b])
+    scale = np.abs(J0).max(axis=0)
+    scale[scale == 0] = 1.0
+    if nunk > E:
+        _, _, piv = qr(J0 / scale, pivoting=True)
+        free = sorted(int(i) for i in piv[:E])
+    else:
+        free = list(range(nunk))
+    Jsf = J0[:, free]
+    rs = np.abs(Jsf).max(axis=1)
+    rs[rs == 0] = 1.0
+    cs = np.abs(Jsf / rs[:, None]).max(axis=0)
+    cs[cs == 0] = 1.0
+    Jn = Jsf / rs[:, None] / cs[None, :]
+    cond = np.linalg.cond(Jn)
+    if cond > 1e13:
+        return dict(proved=False, mode="volume-krawczyk-symmetric", reason="reduced Jacobian is numerically singular (condition %.1e)" % cond)
+    Yf = (np.linalg.inv(Jn) / cs[:, None]) / rs[None, :]
+    Y = arb_mat([[arb(float(v)) for v in row] for row in Yf])
+    step = Y * arb_mat(E, 1, f0)
+    s_mid = np.array([abs(float(step[i, 0].mid())) for i in range(len(free))])
+    radius = np.maximum(s_mid * 8, 1e-15)
+    ok, worst = False, INF
+    for attempt in range(6):
+        box = {c: arb(0, float(radius[k])) for k, c in enumerate(free)}
+        uu = [ub[i] + box.get(i, 0) for i in range(nunk)]
+        f, Jb = evaluate(uu, True)
+        Jm = arb_mat([[Jb[r][c] for c in free] for r in range(E)])
+        eye = arb_mat(len(free), len(free), [1 if i == j else 0 for i in range(len(free)) for j in range(len(free))])
+        K = -step + (eye - Y * Jm) * arb_mat(len(free), 1, [box[c] for c in free])
+        ok, worst = True, 0.0
+        ext = np.zeros(len(free))
+        for k in range(len(free)):
+            lo, hi = float(K[k, 0].lower()), float(K[k, 0].upper())
+            ext[k] = max(abs(lo), abs(hi))
+            worst = max(worst, ext[k] / radius[k])
+            if not ext[k] < radius[k]:
+                ok = False
+        if ok:
+            break
+        radius = np.maximum(radius * 4, ext * 2)
+        if radius.max() > 1e-6:
+            break
+    if not ok:
+        return dict(proved=False, mode="volume-krawczyk-symmetric", reason="the Krawczyk operator does not map the box into itself (ratio %.2g)" % worst)
+    rk = np.zeros(nunk)
+    for k, c in enumerate(free):
+        rk[c] = ext[k]
+    # distance of every stored node to the exact orbit image of the exact representative, and of every stored weight to the orbit weight
+    dx = 0.0
+    for oi, o in enumerate(orbits):
+        d = dims[oi]
+        rt = rk[offs[oi]:offs[oi] + d]
+        p_rep = o["B"] @ o["t0"]
+        for j in o["members"]:
+            best = INF
+            for g in G:
+                y = g @ p_rep
+                if np.abs(X0[j] - g @ X0[o["rep"]]).max() < 1e-8:
+                    dev = np.linalg.norm(X0[j] - g @ p_rep)
+                    best = min(best, dev + np.linalg.norm((g @ o["B"]) * 1.0, 2) * float(np.linalg.norm(rt)))
+            dx = max(dx, best)
+    dw = max(abs(float(W0[o["rep"]]) - W0[j]) for o in orbits for j in o["members"])
+    dw = max(dw + float(rk[sum(dims) + oi]) for oi in range(len(orbits)))
+    dist = float(np.nextafter((max(dx, dw) + 1e-15) * (1 + 1e-9), INF))
+    pos = bool(float(W0.min()) - dw > 0)
+    neg = bool(float(W0.min()) + dw < 0)
+    wp = "P" if pos else "N" if neg else "?"
+    return dict(proved=True, mode="volume-krawczyk-symmetric", dist=dist, pos=pos, neg=neg, inside=True, outside=False, equations=E,
+                unknowns=nunk, weights_proved=wp, quality_proved=wp + "I", dx=dx, dw=dw)
 
 
 def stored_residual(dom, n, X0, W0):
@@ -202,6 +409,13 @@ def check(dom, n, Xq, Wq):
         ex = prove(dom, n, Xq, Wq)
     except (ArithmeticError, ValueError, ZeroDivisionError) as e:
         ex = dict(proved=False, mode="volume-krawczyk", reason=str(e))
+    if not ex.get("proved"):
+        try:
+            ex2 = prove_symmetric(dom, n, Xq, Wq)
+        except (ArithmeticError, ValueError, ZeroDivisionError, np.linalg.LinAlgError) as e:
+            ex2 = dict(proved=False, mode="volume-krawczyk-symmetric", reason=str(e))
+        if ex2.get("proved"):
+            ex = ex2
     if not ex.get("proved"):
         return dict(res_bound=INF, res_ok=False, **base), ex
     res = stored_residual(dom, n, X, W)

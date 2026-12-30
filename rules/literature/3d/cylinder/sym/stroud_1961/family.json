@@ -1,0 +1,21 @@
+{
+  "id": "stroud_1961",
+  "tag": "ST61",
+  "role": "literature",
+  "name": {
+    "en": "Stroud 1961 (cylinder and cone, literature)",
+    "de": "Stroud 1961 (Zylinder und Kegel, Literatur)"
+  },
+  "short": {
+    "en": "Stroud 1961",
+    "de": "Stroud 1961"
+  },
+  "description": {
+    "en": "Degree 3 rules of A. H. Stroud (Math. Comp. 15, 1961) for two domains. Cylinder x² + y² ≤ 1, |z| ≤ 1 (product of the unit disk and the interval [−1, 1]): 6 points (section 2, disk with four points on two orthogonal axes and Simpson's rule in z, positive weights) and 7 points (formula (3), the origin with the negative weight −R(1)). Cone with apex at the origin and base disk of radius 1 at z = 1: 7 points (formula (5) with n = 3, base the disk with four points, one axis point with negative weight) and the 8 points (ξ_j, (1 − ξ_j) v_i) of Hammer, Marlowe and Stroud quoted in section 3 (positive weights). The paper puts the cone vertex at x₁ = 1 and the base at x₁ = 0; the atlas uses z = 1 − x₁, an affine map. Nodes and weights are computed from the constructions of the paper with 50 digits and rounded to double precision (code/import_stroud_1961.py), nothing else is moved or changed.",
+    "de": "Regeln vom Grad 3 von A. H. Stroud (Math. Comp. 15, 1961) für zwei Gebiete. Zylinder x² + y² ≤ 1, |z| ≤ 1 (Produkt aus Einheitskreisscheibe und Intervall [−1, 1]): 6 Punkte (Abschnitt 2, Kreisscheibe mit vier Punkten auf zwei orthogonalen Achsen und Simpson-Regel in z, positive Gewichte) und 7 Punkte (Formel (3), Ursprung mit dem negativen Gewicht −R(1)). Kegel mit Spitze im Ursprung und Grundkreis vom Radius 1 bei z = 1: 7 Punkte (Formel (5) mit n = 3, Grundfläche die Kreisscheibe mit vier Punkten, ein Achsenpunkt mit negativem Gewicht) und die 8 Punkte (ξ_j, (1 − ξ_j) v_i) von Hammer, Marlowe und Stroud aus Abschnitt 3 (positive Gewichte). Die Arbeit legt die Kegelspitze nach x₁ = 1 und die Grundfläche nach x₁ = 0; der Atlas nutzt z = 1 − x₁, eine affine Abbildung. Knoten und Gewichte werden aus den Konstruktionen der Arbeit mit 50 Stellen berechnet und auf doppelte Genauigkeit gerundet (code/import_stroud_1961.py), sonst wird nichts verschoben oder verändert."
+  },
+  "references": [
+    156
+  ],
+  "author": "A. H. Stroud"
+}

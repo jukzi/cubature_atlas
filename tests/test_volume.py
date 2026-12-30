@@ -72,6 +72,31 @@ class VolumeDomainsTest(unittest.TestCase):
             Xq[0][2] += Fraction(1, 10 ** 6)
             self.assertFalse(volume_proof.check(dom, n, Xq, Wq)[1]["proved"])
 
+class SymmetricProofTest(unittest.TestCase):
+    """Rules whose plain system is rank deficient are proved in the system reduced by their symmetry group (Stroud 1961)."""
+
+    def rules(self):
+        import import_stroud_1961
+        return {(r["domain"], r["points"]): r for r in import_stroud_1961.rules()}
+
+    def test_all_stroud_rules_are_proved(self):
+        for key, r in self.rules().items():
+            stored, exist = volume_proof.check(r["domain"], 3, r["nodes"], r["weights"])
+            self.assertTrue(stored["res_ok"] and exist["proved"], key)
+            self.assertEqual(exist["quality_proved"], r["quality"], key)
+
+    def test_perturbed_rules_are_rejected(self):
+        for key, r in self.rules().items():
+            for what in ("nodes", "weights"):
+                nodes = [list(p) for p in r["nodes"]]
+                weights = list(r["weights"])
+                if what == "nodes":
+                    nodes[-1][2] += 1e-6
+                else:
+                    weights[0] += 1e-6
+                stored, exist = volume_proof.check(r["domain"], 3, nodes, weights)
+                self.assertFalse(stored["res_ok"] and exist["proved"], (key, what))
+
 
 if __name__ == "__main__":
     unittest.main()
