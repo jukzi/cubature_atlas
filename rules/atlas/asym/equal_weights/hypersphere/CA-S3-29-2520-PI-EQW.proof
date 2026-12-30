@@ -1,0 +1,33 @@
+{
+ "id": "CA-S3-29-2520-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/hypersphere/CA-S3-29-2520-PI-EQW.json",
+ "domain": "sphere3",
+ "degree": 29,
+ "points": 2520,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "06d2f6cf89ad7e4e",
+ "stored": {
+  "res_bound": 2.98580604685131e-14,
+  "res_ok": true,
+  "margin_exact": -2.231902744089101e-16,
+  "minw_exact": 0.007833019365943935,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ico-cyclic-sphere3-krawczyk",
+  "dist": 9.759321296587204e-11,
+  "pos": true,
+  "neg": false,
+  "equations": 11,
+  "unknowns": 15,
+  "orbits": 3,
+  "cyclic": 7,
+  "box": 1e-30,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.99,
+ "ok_stored": true,
+ "ok_exist": true
+}

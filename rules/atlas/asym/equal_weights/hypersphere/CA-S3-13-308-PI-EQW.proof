@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-13-308-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/hypersphere/CA-S3-13-308-PI-EQW.json",
+ "domain": "sphere3",
+ "degree": 13,
+ "points": 308,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "77a0d228f115b731",
+ "stored": {
+  "res_bound": 1.177946629127292e-13,
+  "res_ok": true,
+  "margin_exact": -1.6318848214951297e-16,
+  "minw_exact": 0.06408834026681402,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "antipodal-sphere3-krawczyk",
+  "dist": 3.2340785573861855e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 609,
+  "unknowns": 770,
+  "box": 1.6384033371333624e-11,
+  "quality_proved": "PI"
+ },
+ "seconds": 4.57,
+ "ok_stored": true,
+ "ok_exist": true
+}

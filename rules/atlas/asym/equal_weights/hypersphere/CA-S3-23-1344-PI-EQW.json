@@ -7,7 +7,7 @@
  "points": 1344,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "author": "Manuel Gräf",
  "source": "M. Gräf, Efficient Algorithms for the Computation of Optimal Quadrature Points on Riemannian Manifolds, PhD thesis, TU Chemnitz (2013), ISBN 978-3-941003-89-7. Author rotation-group table https://www-user.tu-chemnitz.de/~potts/workgroup/graef/quadrature/SO3designs/N11_M672_OctaC2.dat; SHA256 d75a9a98dff84fe44e61cd6e11bd95d73cd416cbd67373c680fb5caf137361a2. Antipodal S³ lift explicitly described on https://www-user.tu-chemnitz.de/~potts/workgroup/graef/quadrature/index.php.en.",
  "method": "Exact copy of rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-23-1344-PI-GR13.json; nodes and weights unchanged. Published SO(3) equal-weight quadrature. Convert each published rounded rotation matrix to its unit quaternion (SciPy Rotation.from_matrix), duplicate antipodes, multiply normalized rotation weights by π². No cubature fit, no weight renormalization; mathematical coordinate conversion only.",

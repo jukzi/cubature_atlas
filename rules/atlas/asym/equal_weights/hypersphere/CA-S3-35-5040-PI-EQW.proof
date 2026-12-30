@@ -1,0 +1,32 @@
+{
+ "id": "CA-S3-35-5040-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/hypersphere/CA-S3-35-5040-PI-EQW.json",
+ "domain": "sphere3",
+ "degree": 35,
+ "points": 5040,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9ff9c8c8181564a8",
+ "stored": {
+  "res_bound": 3.326245529011769e-14,
+  "res_ok": true,
+  "margin_exact": -2.004339618357185e-16,
+  "minw_exact": 0.0039165096829719675,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ico-sphere3-krawczyk",
+  "dist": 1.691361720358082e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 166,
+  "unknowns": 210,
+  "orbits": 42,
+  "box": 1e-30,
+  "quality_proved": "PI"
+ },
+ "seconds": 39.29,
+ "ok_stored": true,
+ "ok_exist": true
+}
