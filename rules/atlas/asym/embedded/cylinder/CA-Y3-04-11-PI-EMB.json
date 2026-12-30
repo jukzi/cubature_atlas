@@ -7,7 +7,7 @@
  "points": 11,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint Cartesian high precision Newton correction, QR-selected coordinates. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
@@ -25,5 +25,7 @@
   [0.19750597598933908, -0.8099739102488344, -0.9068335636449876, 0.31449338011056904],
   [0.751676597475276, -0.4511680250124559, 0.4543185834066004, 0.5229456107264191]
  ],
- "embedding": {"degree": 2, "points": 5, "weights": [[0, 2.1470941762449116], [1, 0.9539337240418448], [2, 1.029624520193529], [3, 1.081902236057017], [4, 1.0706306506422842]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 2, "points": 5, "weights": [[0, 2.1470941762449116], [1, 0.9539337240418448], [2, 1.029624520193529], [3, 1.081902236057017], [4, 1.0706306506422842]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"99f040b04972bec90552bcf06bc4358ae27900a5e5da9dd623feafea04731385","stored_res_bound":3.3138129555444356e-17,"mode":"joint-krawczyk","dist":1.025195835750353e-15,"equations":45}},
+ "interpolation": {"degree": 2, "condition": 1.7608321616175997}
 }
