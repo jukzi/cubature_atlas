@@ -684,28 +684,44 @@ def prove_axial(dom, n, Xq, Wq):
         Y = arb_mat([[J0b[r][c].mid() for c in free] for r in range(E)]).solve(eye, algorithm="approx")
     except ZeroDivisionError:
         return dict(proved=False, mode=mode, reason="reduced Jacobian is singular")
-    step = Y * arb_mat(E, 1, f0)
-    s_mid = np.array([abs(float(step[i, 0].mid())) for i in range(E)])
-    radius = np.maximum(s_mid * 8, 1e-15)
-    ok, worst = False, INF
-    for attempt in range(6):
-        box = {c: arb(0, float(radius[i])) for i, c in enumerate(free)}
-        _, Jb = evaluate(box)
-        Jm = arb_mat([[Jb[r][c] for c in free] for r in range(E)])
-        K = -step + (eye - Y * Jm) * arb_mat(E, 1, [box[c] for c in free])
-        ext = np.array([max(abs(float(K[i, 0].lower())), abs(float(K[i, 0].upper()))) for i in range(E)])
-        worst = float((ext / radius).max())
-        ok = bool((ext < radius).all())
-        if ok:
-            break
-        radius = np.maximum(radius * 4, ext * 2)
-        if not radius.max() <= 1e-6:
-            break
+    center = {c: arb(0) for c in free}
+
+    def krawczyk(f, floor):
+        step = Y * arb_mat(E, 1, f)
+        s_mid = np.array([abs(float(step[i, 0].mid())) for i in range(E)])
+        radius = np.maximum(s_mid * 8, floor)
+        ok, worst, ext = False, INF, None
+        for _ in range(6):
+            box = {c: arb(0, float(radius[i])) for i, c in enumerate(free)}
+            _, Jb = evaluate({c: center[c] + box[c] for c in free})
+            Jm = arb_mat([[Jb[r][c] for c in free] for r in range(E)])
+            K = -step + (eye - Y * Jm) * arb_mat(E, 1, [box[c] for c in free])
+            ext = np.array([max(abs(float(K[i, 0].lower())), abs(float(K[i, 0].upper()))) for i in range(E)])
+            worst = float((ext / radius).max())
+            ok = bool((ext < radius).all())
+            if ok:
+                break
+            radius = np.maximum(radius * 4, ext * 2)
+            if not radius.max() <= 1e-6:
+                break
+        return ok, worst, ext
+
+    ok, worst, ext = krawczyk(f0, 1e-15)
+    if not ok:
+        # At high degree the recurrences in ball arithmetic widen a box of radius 1e-15 too much.  Move the centre to the solution by
+        # Newton steps in ball arithmetic first; the box around it can then be very small.
+        f = f0
+        for _ in range(3):
+            step = Y * arb_mat(E, 1, f)
+            for i, c in enumerate(free):
+                center[c] = (center[c] - step[i, 0].mid()).mid()
+            f = evaluate(center)[0]
+        ok, worst, ext = krawczyk(f, 1e-30)
     if not ok:
         return dict(proved=False, mode=mode, reason="the Krawczyk operator does not map the box into itself (ratio %.2g)" % worst)
     rk = np.zeros(nunk)
     for i, c in enumerate(free):
-        rk[c] = ext[i]
+        rk[c] = ext[i] + abs(float(center[c]))
     dx, dw = 0.0, 0.0
     vol = float(volume.mid())
     for oi, o in enumerate(orbits):
