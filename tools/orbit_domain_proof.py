@@ -442,7 +442,7 @@ def preconditioner(J):
     return (u / s).T / rs[None, :]
 
 
-def prove_shell(n, X, W, group, equal):
+def prove_shell(n, X, W, group, equal, *, freeze_boundary=False):
     from flint import arb
     orbits = shell_orbits(X, W, group)
     if orbits is None:
@@ -452,7 +452,14 @@ def prove_shell(n, X, W, group, equal):
         eqs = [eq for eq in eqs if not (len(eq) == 1 and eq[0][1] == (0, 0, 0))]
     slots = []                                            # (orbit, coordinate index or -1 for the weight)
     for o, (coef, basis, w, images, used) in enumerate(orbits):
-        slots += [(o, i) for i in range(len(coef))]
+        # Boundary-collocated rules can have enough interior-coordinate and
+        # weight unknowns to prove existence without moving the trace nodes.
+        # Fixing a coordinate only restricts the solution subspace, and the
+        # original independent equations and quality checks are unchanged.
+        radius = np.linalg.norm(basis @ coef)
+        near_boundary = min(abs(radius - SHELL_R), abs(radius - 1)) <= 1e-12
+        if not (freeze_boundary and near_boundary):
+            slots += [(o, i) for i in range(len(coef))]
         if not equal:
             slots.append((o, -1))
     if len(slots) < len(eqs):
@@ -691,7 +698,12 @@ def check(dom, n, Xq, Wq):
     reason = "no symmetry group fits"
     for m, group in groups:
         if dom == "shell":
-            proof, why = prove_shell(n, X, W, group, equal)
+            if np.any(np.minimum(abs(r - SHELL_R), abs(r - 1)) <= 1e-12):
+                proof, why = prove_shell(n, X, W, group, equal, freeze_boundary=True)
+                if proof is None:
+                    proof, why = prove_shell(n, X, W, group, equal)
+            else:
+                proof, why = prove_shell(n, X, W, group, equal)
         else:
             proof, why = prove_torus(n, X, W, m, group, equal)
         if proof:
