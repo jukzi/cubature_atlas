@@ -18,9 +18,10 @@ import numpy as np
 L = np.longdouble
 PI = L("3.1415926535897932384626433832795028841971693993751")
 DOMAINS = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3,
-           "cube": 3, "pyramid": 3, "prism": 3, "sphere": 3, "ball": 3, "disk": 2}
+           "cube": 3, "pyramid": 3, "prism": 3, "sphere": 3, "ball": 3, "disk": 2,
+           "shell": 3, "torus": 3, "cylinder": 3, "cone": 3}
 BOX = {"interval", "square", "cube"}
-SPECIAL = {"pyramid", "prism", "sphere", "ball", "disk"}
+SPECIAL = {"pyramid", "prism", "sphere", "ball", "disk", "shell", "torus", "cylinder", "cone"}
 G = ["ackley", "gosc", "gprod", "gcorner", "ggauss"]
 
 def functions(dom):
@@ -96,7 +97,26 @@ def integrate(dom,k,n):
         r=np.sqrt(u[:,None])
         ph=2*PI*(np.arange(2*n,dtype=L)+L(".5"))/(2*n)
         return np.sum(v[:,None]*PI/(2*n)*value(dom,k,[r*np.cos(ph),r*np.sin(ph)]),dtype=L)
-    if dom in {"sphere","ball"}:
+    if dom in {"cylinder","cone"}:
+        r=np.sqrt(u[:,None])
+        ph=2*PI*(np.arange(2*n,dtype=L)+L(".5"))/(2*n)
+        xx,yy=r*np.cos(ph),r*np.sin(ph)
+        wd=v[:,None]*PI/(2*n)
+        if dom=="cylinder":
+            return np.sum([wz*np.sum(wd*value(dom,k,[xx,yy,z]),dtype=L) for z,wz in zip(x,w)],dtype=L)
+        # cone x^2 + y^2 <= z^2, 0 <= z <= 1: disk of radius z at height z
+        return np.sum([wz*z*z*np.sum(wd*value(dom,k,[z*xx,z*yy,z]),dtype=L) for z,wz in zip(u,v)],dtype=L)
+    if dom=="torus":
+        # surface R = 2, a = 1: periodic midpoint rule in both angles, area element 2 + cos v
+        m=2*n
+        a=2*PI*(np.arange(m,dtype=L)+L(".5"))/m
+        ca,sa=np.cos(a),np.sin(a)
+        vals=[]
+        for cv,sv in zip(ca,sa):
+            rr=2+cv
+            vals.append(rr*np.sum(value(dom,k,[rr*ca,rr*sa,sv+0*ca]),dtype=L))
+        return np.sum(vals,dtype=L)*(2*PI/m)**2
+    if dom in {"sphere","ball","shell"}:
         z=x[:,None]
         ph=2*PI*(np.arange(2*n,dtype=L)+L(".5"))/(2*n)
         c,s=np.cos(ph),np.sin(ph)
@@ -105,6 +125,8 @@ def integrate(dom,k,n):
         weights=w[:,None]*PI/n
         if dom=="sphere":
             return np.sum(weights*value(dom,k,xyz),dtype=L)
+        if dom=="shell":
+            u,v=(3+x)/4,w/4
         return np.sum(np.array([vr*r*r*np.sum(weights*value(dom,k,[r*a for a in xyz]),dtype=L) for r,vr in zip(u,v)],dtype=L),dtype=L)
     # Slice the last dimension, keeping all temporary arrays small.
     if dom=="square":
@@ -197,6 +219,26 @@ def check_round_domains(table):
             actual=table[dom][k]["val"]
             assert abs(arb(actual)-expected)<=abs(expected)*arb("1e-16")+arb("1e-19"),(dom,k,actual,expected)
 
+def check_shell_cylinder(table):
+    """Independent Fourier integrals of the shell 1/2 <= r <= 1 and the cylinder."""
+    a=[arb(1),arb.pi(),arb(2)]
+    def ball(q,radius):
+        return 4*arb.pi()*((q*radius).sin()-q*radius*(q*radius).cos())/q**3
+    def shell(q):
+        return ball(q,arb(1))-ball(q,arb(1)/2)
+    def disk(q):
+        return 2*arb.pi()*q.bessel_j(1)/q
+    norm=sum(v*v for v in a).sqrt()
+    expected={
+        ("shell","cos"):4*arb.pi()/3*(1-arb(1)/8)+sum(a).cos()*shell(2*norm),
+        ("shell","sin"):arb(1).sin()*shell(4*arb(3).sqrt()),
+        ("cylinder","cos"):2*arb.pi()+sum(a).cos()*disk(2*(1+arb.pi()**2).sqrt())*2*arb(4).sin()/4,
+        ("cylinder","sin"):arb(1).sin()*disk(4*arb(2).sqrt())*2*arb(4).sin()/4,
+    }
+    for (dom,k),value_ in expected.items():
+        actual=table[dom][k]["val"]
+        assert abs(arb(actual)-value_)<=abs(value_)*arb("1e-16")+arb("1e-19"),(dom,k,actual,value_)
+
 def check_prism_pyramid(table):
     """Independent separated integrals for cos and sin on prism and pyramid."""
     def tri(a,b):
@@ -234,7 +276,7 @@ def generate():
                 print(dom,k,repr(val),"analytic cross-check",str(abs(numeric-L(exact.str(60,radius=False,more=True)))),flush=True)
             else:
                 last=None
-                for n in (48,80,112,160,224,320):
+                for n in (48,80,112,160,224,320) + ((480,640) if dom=="torus" else ()):
                     numeric=integrate(dom,k,n)
                     if last is not None and abs(numeric-last)<=L("2e-17")*max(abs(numeric),L("0.01")):
                         break
@@ -257,6 +299,7 @@ def generate():
             result[dom] = {"quad4":{"val":float(quad),"src":"A"},
                            "poly4":{"val":float(poly),"src":"A"}}
     check_round_domains(result)
+    check_shell_cylinder(result)
     check_prism_pyramid(result)
     return result
 

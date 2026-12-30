@@ -1129,7 +1129,7 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const DOM={interval:{dim:1,box:true},triangle:{dim:2},square:{dim:2,box:true},
   tetra:{dim:3},cube:{dim:3,box:true},pyramid:{dim:3},prism:{dim:3},
-  sphere:{dim:3},ball:{dim:3},disk:{dim:2},tesseract:{dim:4,box:true},pentatope:{dim:4},hyperball:{dim:4},sphere3:{dim:4}};
+  sphere:{dim:3},ball:{dim:3},disk:{dim:2},shell:{dim:3},torus:{dim:3},cylinder:{dim:3},cone:{dim:3},tesseract:{dim:4,box:true},pentatope:{dim:4},hyperball:{dim:4},sphere3:{dim:4}};
 eval(read('var DELTA=', 'function exprText('));
 eval(read('var REFERENCE_INTEGRALS=', 'function poRule('));
 assert.deepStrictEqual(Object.keys(REFERENCE_INTEGRALS).sort(),Object.keys(DOM).sort());
@@ -1142,7 +1142,7 @@ for(const dom of Object.keys(DOM)){
     assert.strictEqual(exactValue(dom,k),r);
   }
 }
-assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),99);
+assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),119);
 // 60-digit exponential divided difference and independent one-dimensional integral.
 assert.strictEqual(exactValue('triangle','gosc').val,-0.033213774365191025);
 assert.strictEqual(exactValue('square','cos').val,4);
