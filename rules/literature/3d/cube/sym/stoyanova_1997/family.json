@@ -1,0 +1,21 @@
+{
+  "id": "stoyanova_1997",
+  "tag": "STO",
+  "role": "literature",
+  "name": {
+    "en": "Stoyanova 1997 (hypercube, literature)",
+    "de": "Stoyanova 1997 (Hyperwürfel, Literatur)"
+  },
+  "short": {
+    "en": "Stoyanova 1997",
+    "de": "Stoyanova 1997"
+  },
+  "description": {
+    "en": "Degree-nine formulas invariant under signed coordinate permutations. The cube formula has negative weights and exterior nodes; the tesseract formula has negative weights and nodes in the closed domain. The published parameter q=0.6245 is used for four dimensions.",
+    "de": "Regeln neunten Grades, invariant unter Vorzeichenwechseln und Koordinatenpermutationen. Die Würfelregel hat negative Gewichte und äußere Knoten; die Tesseraktregel hat negative Gewichte und Knoten im abgeschlossenen Gebiet. Für vier Dimensionen wird der publizierte Parameter q=0.6245 verwendet."
+  },
+  "references": [
+    159
+  ],
+  "author": "S. B. Stoyanova"
+}

@@ -253,6 +253,12 @@ Cited by the polyhedral sphere literature families for spherical designs derived
 
 > Summary in our own words: The paper presents analytically constructed and numerically computed spherical designs in three dimensions. It relates McLaren's 24-node degree-seven construction to a deformation of the snub cube, gives further examples of designs at higher degrees, and discusses conjectures about possible sizes of such designs.
 
+### S. B. Stoyanova: A cubature formula of the ninth degree of accuracy for a hypercube. Comput. Math. Math. Phys. 37(9) (1997), 1007–1011. <https://www.mathnet.ru/eng/zvmmf2016>
+
+The explicit degree-nine formulas (5)–(16) and parameter choices of Tables 1–2 are included in the literature family for the cube and tesseract.
+
+> Cubature formulas of degree nine invariant under signed coordinate permutations are constructed for the hypercube.
+
 ### R. Cools: Constructing cubature formulae: the science behind the art. Acta Numerica 6 (1997) 1–54. <https://doi.org/10.1017/S0962492900002701>
 
 Survey of construction methods and of the theory of minimal rules; cited in the documentation.
