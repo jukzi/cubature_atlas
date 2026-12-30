@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-07-22-PI-KOT",
+ "file": "rules/literature/2d/sphere/asym/kotelina_2013/CA-S2-07-22-PI-KOT.json",
+ "domain": "sphere",
+ "degree": 7,
+ "points": 22,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "06d09cd52248f7c5",
+ "stored": {
+  "res_bound": 5.66514665555467e-17,
+  "res_ok": true,
+  "margin_exact": -1.3963438906099622e-16,
+  "minw_exact": 0.4654211338651545,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.048407045138806e-16,
+  "mode": "sym16",
+  "equations": 6,
+  "unknowns": 6,
+  "dist": 9.085784813872568e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.2,
+ "ok_stored": true,
+ "ok_exist": true
+}
