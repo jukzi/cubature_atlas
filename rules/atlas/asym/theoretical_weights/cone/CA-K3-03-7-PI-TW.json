@@ -1,0 +1,24 @@
+{
+ "id": "CA-K3-03-7-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "cone",
+ "degree": 3,
+ "dimension": 3,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "none",
+ "nodes": [
+  [-0.6028511001154154, -0.6449916099512507, 0.9730559239816522, 0.059131423399802485],
+  [0.3330414325722084, 0.5258762265565138, 0.8198556266300981, 0.1993981875171061],
+  [-0.38736400382293296, 0.12595197537024053, 0.44593689452462076, 0.11895712723211432],
+  [0.008823859293347626, -0.39451918259645175, 0.720664904966429, 0.2806156335168599],
+  [-0.46804209825022985, 0.3364643353563976, 0.9084186811628797, 0.18707795394689866],
+  [0.3272848748927523, 0.004830460730476213, 0.3512978374061383, 0.09045909705191904],
+  [0.6346256128443124, -0.30814561215524255, 0.9625641167979356, 0.11155812853189709]
+ ],
+ "status": "proposed",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
+ "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 462582596, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain cone --degree 3 --seed 462582596 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+}
