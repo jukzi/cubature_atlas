@@ -13011,5 +13011,6 @@
   [0.2625783018918725, -0.2625783018918725, 0.0006253511063837185],
   [-0.2625783018918725, -0.2625783018918725, 0.0006253511063837185]
  ],
- "copied_from": "rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-251-12996-PI-MPC.json"
+ "copied_from": "rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-251-12996-PI-MPC.json",
+ "interpolation": {"degree": 157, "condition": 5697.805668803455}
 }
