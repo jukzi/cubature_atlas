@@ -257,6 +257,101 @@ def radial_basis(domain, degree, x, columns=None):
     return B
 
 
+def cone_basis(degree, x):
+    """Homogenized disk basis times the correctly weighted vertical Jacobi.
+
+    In the cone (x,y) = z*(u,v). A degree-l disk basis polynomial is
+    homogenized by z^l, including at the apex. The volume Jacobian z^2
+    then leaves the vertical Jacobi weight z^(2*l+2).
+    """
+    z = x[:,2]
+    z2 = z*z
+    r2 = np.sum(x[:,:2]**2,axis=1)
+    harmonics = solid_harmonics(degree,x[:,:2])
+    B = np.empty((len(x),space_dimension('cone',degree)),order='F')
+    col = 0
+    for l in range(degree+1):
+        nv = degree-l+1
+        vertical = np.column_stack([
+            special.eval_jacobi(j,0,2*l+2,2*z-1)*math.sqrt(2*j+2*l+3)
+            for j in range(nv)
+        ])
+        for k in range(l//2+1):
+            h = l-2*k
+            # z^(2*k) P_k^(0,h)(2*r^2/z^2-1), with no division by z.
+            radial = hom_jacobi(k,h,z2-2*r2,z2)[-1]
+            radial *= (-1)**k*math.sqrt(2*(2*k+h+1))
+            for harmonic in harmonics[h]:
+                B[:,col:col+nv] = (radial*harmonic)[:,None]*vertical
+                col += nv
+    assert col == B.shape[1]
+    return B
+
+
+def cylinder_basis(degree, x):
+    """Product of normalized disk and interval polynomials; total degree."""
+    disk = radial_basis('disk',degree,x[:,:2])
+    vertical = np.polynomial.legendre.legvander(x[:,2],degree)
+    vertical *= np.sqrt((2*np.arange(degree+1)+1)/2)
+    B = np.empty((len(x),space_dimension('cylinder',degree)),order='F')
+    col = j = 0
+    for l in range(degree+1):
+        nv = degree-l+1
+        for _ in range(l+1):
+            B[:,col:col+nv] = disk[:,j,None]*vertical[:,:nv]
+            j += 1
+            col += nv
+    assert col == B.shape[1] and j == disk.shape[1]
+    return B
+
+
+@lru_cache(maxsize=8)
+def shell_radial_factors(degree):
+    """Orthogonal radial polynomials on the shell 1/2 <= r <= 1.
+
+    Factor a small weighted Legendre-Vandermonde for each angular degree
+    l. The Legendre coordinate ranges over [-1,1] in r^2; its degree-k
+    polynomial has degree 2*k in r. Gauss-Legendre with degree+2 radial
+    nodes exactly integrates products of total degree <= 2*degree plus
+    the r^2 Jacobian. QR avoids monomials and squared-conditioning.
+    """
+    t, w = special.roots_legendre(degree+2)
+    radius = (3+t)/4
+    s = (8*radius**2-5)/3
+    factors = []
+    for l in range(degree+1):
+        k = (degree-l)//2
+        B = np.polynomial.legendre.legvander(s,k)
+        B *= (np.sqrt(w/4)*radius**(l+1))[:,None]
+        R, = linalg.qr(B,mode='r',check_finite=False)
+        R = np.asfortranarray(R[:k+1])
+        if np.any(np.diag(R)==0) or not np.isfinite(R).all():
+            raise Unavailable('invalid shell radial factor')
+        # Choose the sign of the constant basis function consistently.
+        R *= np.sign(np.diag(R))[:,None]
+        factors.append(R)
+    return factors
+
+
+def shell_basis(degree,x):
+    """Normalized solid harmonics times shell radial polynomials."""
+    r2 = np.sum(x*x,axis=1)
+    s = (8*r2-5)/3
+    harmonics = solid_harmonics(degree,x)
+    factors = shell_radial_factors(degree)
+    B = np.empty((len(x),space_dimension('shell',degree)),order='F')
+    col = 0
+    for l,R in enumerate(factors):
+        nv = len(R)
+        radial = np.polynomial.legendre.legvander(s,nv-1)
+        radial = linalg.solve_triangular(R.T,radial.T,lower=True,check_finite=False).T
+        for harmonic in harmonics[l]:
+            B[:,col:col+nv] = harmonic[:,None]*radial
+            col += nv
+    assert col == B.shape[1]
+    return B
+
+
 def general_reference_rule(domain, degree):
     """Positive product quadratures exact on products up to degree 2*degree.
 
@@ -388,6 +483,12 @@ def evaluation_matrix(domain, degree, x, columns=None, swapped=False):
     if domain in GENERAL:
         if columns is not None:
             raise ValueError('general basis does not use symmetry blocks')
+        if domain == 'cone':
+            return cone_basis(degree,x)
+        if domain == 'cylinder':
+            return cylinder_basis(degree,x)
+        if domain == 'shell':
+            return shell_basis(degree,x)
         return general_basis(domain, degree, x)
     if domain in BOX:
         return box_basis(domain, degree, x, columns)
