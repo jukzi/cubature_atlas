@@ -30,5 +30,6 @@
    0.7071067811865476,
    0.6666666666666666
   ]
- ]
+ ],
+ "embedding": {"status":"found","degree":1,"points":1,"quality":"PI","weights":[[1,1.9999999999999996]],"certificate":{"status":"proven","proved":true,"sha":"8f369a7c7314a3d758f554acd045296de6df4dcda7b318aa33a2fda8e0c7556f","stored_res_bound":2.0000000000000002e-16,"mode":"joint-central-krawczyk","dist":8.000000035637396e-16,"equations":3}}
 }
