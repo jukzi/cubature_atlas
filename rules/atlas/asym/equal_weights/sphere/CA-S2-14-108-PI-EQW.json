@@ -124,5 +124,6 @@
  "reference": 64,
  "status": "proven",
  "reproduce": {"script": "code/import_nonsymmetric_polyhedra.py", "seed": null, "command": "python code/import_nonsymmetric_polyhedra.py --author-data author-data --out eqw-copies --equal-weight-alternatives"},
- "interpolation": {"degree": 9, "condition": 7.359033812639307}
+ "interpolation": {"degree": 9, "condition": 7.359033812639307},
+ "embedding": {"status":"no_reduction","degree":12,"points":108}
 }

@@ -52,5 +52,6 @@
  "reference": 64,
  "status": "proven",
  "reproduce": {"script": "code/import_nonsymmetric_polyhedra.py", "seed": null, "command": "python code/import_nonsymmetric_polyhedra.py --author-data author-data --out eqw-copies --equal-weight-alternatives"},
- "interpolation": {"degree": 5, "condition": 4.441590043631393}
+ "interpolation": {"degree": 5, "condition": 4.441590043631393},
+ "embedding": {"status":"no_reduction","degree":6,"points":36}
 }

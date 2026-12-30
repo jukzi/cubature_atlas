@@ -1194,5 +1194,6 @@
   [-1.0, 0.0, 0.0, 0.012588764849979242],
   [1.0, 0.0, 0.0, 0.012588764849979261]
  ],
- "interpolation": {"degree": 30, "condition": 7627632.615702842}
+ "interpolation": {"degree": 30, "condition": 7627632.615702842},
+ "embedding": {"status":"unavailable","degree":29}
 }

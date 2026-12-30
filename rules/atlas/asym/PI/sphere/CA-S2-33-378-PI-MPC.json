@@ -392,5 +392,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "{'grid': 'staggered Lambert disk', 'step': 0.19328032143898818, 'aspect': 1.0, 'phase': [np.float64(0.7191648388447707), np.float64(0.45110275180164183)], 'N': 388}; deleted 2 nodes 388→386; deleted 2 nodes 386→384; deleted 2 nodes 384→382; deleted 2 nodes 382→380; deleted 2 nodes 380→378; analytical harmonic derivatives, column-scaled damped Newton, positive logarithmic weights; actual node/pair elimination and refit. Exact copy of rules/lebedev_laikov_1999/sphere/CA-S2-31-350-PI-LEB.json; nodes and weights unchanged. Nodes and weights from scipy.integrate.lebedev_rule (SciPy 1.18.1) as returned, unchanged; imported by code/import_sphere_literature.py.",
  "reproduce": {"script": "code/sphere_grid_search.py", "seed": 42, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/sphere/CA-S2-31-350-PI-MPC.json && python code/sphere_grid_search.py --degree 33 --family minimal_pointcount_for_degree_n_PI --mode central --grid auto --points 387 --seed 42 --tries 4 --seconds 175.0 --out DIR --from-rule 'C:\\projekte\\claude\\cubature_atlas\\rules\\minimal_pointcount_for_degree_n_PI\\sphere\\CA-S2-31-350-PI-MPC.json'"},
- "interpolation": {"degree": 17, "condition": 19.856403165039296}
+ "interpolation": {"degree": 17, "condition": 19.856403165039296},
+ "embedding": {"status":"no_reduction","degree":31,"points":378}
 }

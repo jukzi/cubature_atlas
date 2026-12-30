@@ -109,5 +109,6 @@
   [-0.012963709350588656, -0.9986054786935598, 0.051176558726430836, 0.13368479376977843]
  ],
  "copied_from": "rules/equal_weights/sphere/CA-S2-13-94-PI-EQW.json",
- "interpolation": {"degree": 8, "condition": 9.679700264039836}
+ "interpolation": {"degree": 8, "condition": 9.679700264039836},
+ "embedding": {"status":"no_reduction","degree":11,"points":94}
 }
