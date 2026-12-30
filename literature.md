@@ -668,6 +668,12 @@ Equal-weight multidimensional quadrature estimates, a candidate reference for fa
 
 > Studies the required number of equal-weight quadrature samples as the polynomial degree increases on various regions.
 
+### Y. Xu: [Orthogonal polynomials and cubature formulae on spheres and on balls](https://doi.org/10.1137/S0036141096307357). SIAM J. Math. Anal. 29 (1998), 779–793.
+
+Theorems 4.1–4.2 relate cubature on the sphere and ball with reflection-symmetric weights. A uniform full-sphere formula projects to the ball with the inverse square-root boundary density, not directly to uniform-volume cubature with the atlas theoretical weights.
+
+> Summary: orthogonal polynomials and cubature formulas on balls and spheres are linked by coordinate projections and symmetric extensions of the weight function.
+
 ### S. De, K. J. Bathe: [The method of finite spheres](https://doi.org/10.1007/s004660050481). Computational Mechanics 25 (2000), 329–345.
 
 Two-dimensional annular-sector product quadrature; no compact three-dimensional shell rules to import.
@@ -709,6 +715,12 @@ Structural characterization of minimal radial cubature; not used yet.
 The designs in Sections 3.3 and 3.4 are candidates for layered shell and ball initializations, not direct uniform-volume cubature imports.
 
 > Discusses the relationship between tight Euclidean designs and minimal cubature, classifies certain two-sphere configurations, and considers the inverse problem of finding a compatible radial measure.
+
+### G. Kerkyacharian, G. Kyriazis, E. Le Pennec, P. Petrushev, D. Picard: [Inversion of noisy Radon transform by SVD based needlets](https://arxiv.org/abs/0809.3332). Appl. Comput. Harmon. Anal. 28 (2010), 24–45. <https://doi.org/10.1016/j.acha.2009.06.001>.
+
+Section 3.2.5 gives an upper-hemisphere construction for uniform ball cubature, with the projected weights multiplied by the last coordinate. An equal-weight hemisphere formula of precision n+1 would yield degree n with weights proportional to the square root of one minus squared radius, exactly the ball theoretical-weight relation. The existence result allows variable hemisphere weights, so it is not an explicit equal-weight hemisphere table.
+
+> Summary: the authors discretize a localized needlet construction for Radon inversion using positive cubature on the ball, obtained by projecting suitable upper-hemisphere nodes.
 
 ### R. Peled: Simple universal bounds for Chebyshev-type quadratures. Journal of Approximation Theory 162 (2010), 2317–2348. <https://arxiv.org/abs/0903.4625>
 
