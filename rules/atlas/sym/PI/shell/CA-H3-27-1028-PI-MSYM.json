@@ -1043,5 +1043,6 @@
   [0.0, -0.3751349644265474, -0.9250073579233129, 0.0005534807276662673]
  ],
  "interpolation": {"degree": 14, "condition": 4.195800694573752},
- "copied_from": "rules/atlas/asym/PI/shell/CA-H3-27-1028-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/shell/CA-H3-27-1028-PI-MPC.json",
+ "embedding": {"status":"unavailable","degree":25}
 }

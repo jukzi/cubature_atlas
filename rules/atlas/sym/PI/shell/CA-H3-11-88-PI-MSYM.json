@@ -102,5 +102,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Search with orbit_domain_search.py; complete orbit layouts and smaller point-count trials.",
  "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 991102844, "command": "python rules/atlas/sym/PI/search.py --domain shell --degree 11 --seed 991102844 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 5, "condition": 1.7969209046994545}
+ "interpolation": {"degree": 5, "condition": 1.7969209046994545},
+ "embedding": {"status":"no_reduction","degree":9,"points":88}
 }

@@ -20,5 +20,6 @@
   [-0.9443993662536934, 0.0, 0.0, 1.8325957145940455],
   [0.9443993662536934, 0.0, 0.0, 1.8325957145940455]
  ],
- "interpolation": {"degree": 0, "condition": 1.0}
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status":"not_applicable"}
 }
