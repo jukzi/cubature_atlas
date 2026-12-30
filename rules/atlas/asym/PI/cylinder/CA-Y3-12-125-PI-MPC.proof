@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-12-125-PI-MPC",
+ "file": "rules/atlas/asym/PI/cylinder/CA-Y3-12-125-PI-MPC.json",
+ "domain": "cylinder",
+ "degree": 12,
+ "points": 125,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "e32cd4c1a7981f4e",
+ "stored": {
+  "res_bound": 3.249360767935468e-17,
+  "res_ok": true,
+  "margin_exact": 0.0017732305228462808,
+  "minw_exact": 0.0076956728090329255,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 2.850283103566849e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 455,
+  "unknowns": 500,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.850283100716565e-15,
+  "dw": 2.235303714410182e-16
+ },
+ "seconds": 1.23,
+ "ok_stored": true,
+ "ok_exist": true
+}
