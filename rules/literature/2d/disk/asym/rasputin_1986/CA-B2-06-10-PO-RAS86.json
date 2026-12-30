@@ -1,0 +1,68 @@
+{
+  "id": "CA-B2-06-10-PO-RAS86",
+  "domain": "disk",
+  "dimension": 2,
+  "family": "rasputin_1986",
+  "degree": 6,
+  "points": 10,
+  "quality": "PO",
+  "origin": "literature",
+  "status": "proposed",
+  "author": "G. G. Rasputin",
+  "source": "G. G. Rasputin, Construction of cubature formulas containing preassigned nodes, Izv. Vyssh. Uchebn. Zaved. Mat. (1986), no. 11, 44–51, https://www.mathnet.ru/eng/ivm7652",
+  "reference": 165,
+  "license": "Original publication terms; mathematical data and formulas only.",
+  "method": "Original tables 1–2, p. 50; expand each reflected pair and scale printed normalized weights by pi. No alteration of published coordinates or normalized masses.",
+  "nodes": [
+    [
+      0.646913794271456,
+      0.646913794271456,
+      0.192106330409165
+    ],
+    [
+      -0.145915404082213,
+      -0.145915404082213,
+      0.6428831724532335
+    ],
+    [
+      -0.809236842229762,
+      -0.280768053290352,
+      0.28007525674534905
+    ],
+    [
+      -0.280768053290352,
+      -0.809236842229762,
+      0.28007525674534905
+    ],
+    [
+      -0.690294881116657,
+      0.443928443296289,
+      0.340540094500687
+    ],
+    [
+      0.443928443296289,
+      -0.690294881116657,
+      0.340540094500687
+    ],
+    [
+      0.004704645925916,
+      0.652748941215728,
+      0.5023584088123144
+    ],
+    [
+      0.652748941215728,
+      0.004704645925916,
+      0.5023584088123144
+    ],
+    [
+      -0.223365552281347,
+      1.16092190345731,
+      0.03032781530534063
+    ],
+    [
+      1.16092190345731,
+      -0.223365552281347,
+      0.03032781530534063
+    ]
+  ]
+}
