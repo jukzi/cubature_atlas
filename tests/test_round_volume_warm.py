@@ -9,7 +9,8 @@ from scipy.optimize._numdiff import approx_derivative
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "code"), str(ROOT / "tools")]
-from round_volume_warm import System, PolarSystem, modes, merge, transforms, compress, expand, fade_fit
+from round_volume_warm import System, PolarSystem, ConePolar, modes, merge, transforms, compress, expand, fade_fit
+from cone_degree_extend import split
 
 class RoundVolumeWarmTests(unittest.TestCase):
     def test_derivative_with_margin(self):
@@ -64,6 +65,19 @@ class RoundVolumeWarmTests(unittest.TestCase):
         self.assertIsNotNone(y)
         self.assertLess(norm,3e-13)
         self.assertAlmostEqual(w.sum(),1.)
+
+    def test_cone_polar_gradient_and_split_conservation(self):
+        X=np.array([[.2,.3,.5],[-.2,.1,.7],[.01,.01,.3]])
+        W=np.array([.3,.4,.3])
+        S=ConePolar(5,X,W,1e-5)
+        p=S.p
+        _,J=S.evaluate(p,True)
+        Jn=approx_derivative(lambda t:S.evaluate(t,False)[0],p)
+        np.testing.assert_allclose(J,Jn,rtol=1e-6,atol=5e-8)
+        y,w=split(X,W,7,42)
+        self.assertAlmostEqual(w.sum(),W.sum())
+        np.testing.assert_allclose(w@y,W@X,atol=1e-14)
+        self.assertTrue(np.all(np.linalg.norm(y[:,:2],axis=1)<y[:,2]))
 
 if __name__=="__main__":
     unittest.main()

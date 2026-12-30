@@ -212,8 +212,45 @@ class PolarSystem:
         r,th,z,W=p.T
         return np.column_stack((r*np.cos(th),r*np.sin(th),z)),W
 
-def fit_polar(degree,X,W,sizes,symmetry,deadline,max_iters,margin,extra):
-    S=PolarSystem(degree,X,W,sizes,symmetry,margin)
+class ConePolar:
+    """Cone radial fraction and height with explicit physical margin."""
+    def __init__(self,degree,X,W,margin):
+        self.mode=modes(degree,"none")
+        self.target=(self.mode==0).all(axis=1).astype(float)
+        self.margin=margin
+        z=X[:,2]
+        r=np.linalg.norm(X[:,:2],axis=1)/np.maximum(z-margin,1e-12)
+        self.p=np.column_stack((r,np.arctan2(X[:,1],X[:,0]),z,W))
+        self.lo=np.tile([0.,-np.inf,margin,1e-12],len(W))
+        self.hi=np.tile([1.,np.inf,1-margin,1.],len(W))
+        self.p=np.clip(self.p.ravel(),self.lo+1e-10,self.hi-1e-10)
+        self.mask=np.ones_like(self.p,dtype=bool)
+        E=len(self.mode)
+        U=self.mask.sum()
+        if 8*(12*E*U+4*E*E)>workspace_budget_bytes():
+            raise MemoryError("estimated dense workspace exceeds half of available RAM")
+    def evaluate(self,p,jac=False):
+        R,th,z,W=p.reshape(-1,4).T
+        fac=1-self.margin/z
+        r=R*fac
+        c,s=np.cos(th),np.sin(th)
+        xy=np.column_stack((r*c,r*s))
+        V,g=shape("cone",self.mode,xy,z,jac)
+        res=V@W-self.target
+        if not jac:
+            return res,None
+        J=np.empty((len(res),len(z),4))
+        J[:,:,0]=(g[:,:,0]*c+g[:,:,1]*s)*fac*W
+        J[:,:,1]=(-g[:,:,0]*xy[:,1]+g[:,:,1]*xy[:,0])*W
+        J[:,:,2]=(g[:,:,2]+(g[:,:,0]*c+g[:,:,1]*s)*(R*self.margin/z**2))*W
+        J[:,:,3]=V
+        return res,J.reshape(len(res),-1)
+    def expanded(self,p):
+        R,th,z,W=p.reshape(-1,4).T
+        return np.column_stack(((z-self.margin)*R*np.cos(th),(z-self.margin)*R*np.sin(th),z)),W
+
+def fit_polar(domain,degree,X,W,sizes,symmetry,deadline,max_iters,margin,extra):
+    S=PolarSystem(degree,X,W,sizes,symmetry,margin) if domain=="cylinder" else ConePolar(degree,X,W,margin)
     if extra is not None:
         S.target-=extra
     p=S.p[S.mask].copy()
@@ -240,9 +277,9 @@ def fit_polar(degree,X,W,sizes,symmetry,deadline,max_iters,margin,extra):
 
 def fit(domain,degree,X,W,sizes,symmetry,deadline,max_iters,margin=0.,extra=None,polar=False):
     if polar:
-        if domain!="cylinder":
-            raise ValueError("polar fit currently supports cylinder only")
-        return fit_polar(degree,X,W,sizes,symmetry,deadline,max_iters,margin,extra)
+        if domain=="cone" and symmetry!="none":
+            raise ValueError("cone polar fitting currently requires no symmetry")
+        return fit_polar(domain,degree,X,W,sizes,symmetry,deadline,max_iters,margin,extra)
     S=System(domain,degree,X,W,sizes,symmetry,margin)
     if extra is not None:
         S.target-=extra
@@ -428,14 +465,14 @@ def main():
     p.add_argument("--axis-demotion",action="store_true",help="allow C3 ring replacement by its axial point")
     p.add_argument("--center-demotion",action="store_true",help="replace a central pair with the center")
     p.add_argument("--fade",action="store_true",help="adaptive continuation of a removed orbit instead of centroid merges")
-    p.add_argument("--polar",action="store_true",help="physical polar interior bounds for cylinder")
+    p.add_argument("--polar",action="store_true",help="physical polar interior bounds for cylinder or unrestricted cone")
     p.add_argument("--out",required=True)
     a=p.parse_args()
     if not (a.seconds>0 and a.max_removals>0 and a.tries>0 and a.iterations>0 and 0<=a.margin<0.1):
         p.error("positive search budgets and a margin in [0, 0.1) are required")
     source=load_rule(a.source)
     dom=source["domain"]
-    if dom not in ("cylinder","cone") or a.degree>source["degree"] or a.symmetry=="central" and dom!="cylinder" or a.polar and dom!="cylinder":
+    if dom not in ("cylinder","cone") or a.degree>source["degree"] or a.symmetry=="central" and dom!="cylinder" or a.polar and dom=="cone" and a.symmetry!="none":
         p.error("invalid domain, degree or symmetry")
     X,W,sizes=compress(source,a.symmetry)
     deadline=time.monotonic()+a.seconds
