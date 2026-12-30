@@ -189,6 +189,64 @@ def start(d, K, factor, edge, m_forced=0):
     return Orbits(base, slot), p
 
 
+def start_lattice(kind, m, factor, K, edge):
+    """Folded orbits of a centred lattice in angle coordinates: 'bcc' (all indices of equal parity), 'fcc' (even index sum) or 'sc'.
+
+    Angles t_k = (k + edge) pi / (m - 1 + 2 edge), k = 0..m-1 on [0, pi]; folding k -> min(k, m-1-k) gives the Oh orbits.
+    With factor > 0 the orbits with the smallest rho = prod sin t are removed until unknowns / equations = factor."""
+    t = (np.arange(m) + edge) * np.pi / (m - 1 + 2 * edge)
+    seen = set()
+    for k in itertools.product(range(m), repeat=3):
+        if kind == "bcc" and not (k[0] % 2 == k[1] % 2 == k[2] % 2):
+            continue
+        if kind == "fcc" and sum(k) % 2:
+            continue
+        seen.add(tuple(sorted(min(a, m - 1 - a) for a in k)))
+    orbs = sorted(seen)
+    angs = np.array([[t[a] for a in o] for o in orbs])
+    rho = np.prod(np.sin(angs), axis=1)
+
+    def make(o):
+        ang = [t[a] for a in o]
+        slot, base, free, ns = [-1, -1, -1], [0.0, 0.0, 0.0], {}, 0
+        for q, (idx, v) in enumerate(zip(o, ang)):
+            if v < 1e-9 or abs(v - np.pi / 2) < 1e-9:
+                base[q] = v
+            elif idx in free:
+                slot[q] = free[idx]
+            else:
+                free[idx] = ns
+                slot[q] = ns
+                ns += 1
+        return ang, slot, base, ns
+
+    info = [make(o) for o in orbs]
+    keep = np.ones(len(orbs), bool)
+    cost = int(sum(1 + i[3] for i in info))
+    if factor > 0:
+        for o in np.argsort(rho):
+            c = 1 + info[o][3]
+            if cost - c < factor * K:
+                break
+            keep[o] = False
+            cost -= c
+    base, slot, th, w0 = [], [], [], []
+    for o, kp, (ang, sl, bs, ns) in zip(orbs, keep, info):
+        if not kp:
+            continue
+        v = np.zeros(3)
+        for q in range(3):
+            if sl[q] >= 0:
+                v[sl[q]] = ang[q]
+        base.append(bs)
+        slot.append(sl)
+        th.append(v)
+        w0.append(max(np.prod(np.sin(ang)), 1e-3) * len(distinct_images(ang)) / 48.0)
+    w0 = np.array(w0)
+    w0 *= 8.0 / (48.0 * w0).sum()
+    return Orbits(np.array(base), np.array(slot, dtype=int)), np.concatenate([np.array(th).ravel(), np.log(w0)])
+
+
 def distinct_images(ang):
     x = np.cos(ang)
     S = set()
@@ -350,6 +408,7 @@ def main():
     ap.add_argument("--excess", type=float, default=1.2, help="unknowns / equations of the start")
     ap.add_argument("--edge", type=float, default=0.5, help="distance of the first lattice angle to the boundary in spacings")
     ap.add_argument("--m", type=int, default=0, help="force the lattice size (angles over [0, pi])")
+    ap.add_argument("--lat", default="", choices=["", "bcc", "fcc", "sc"], help="centred lattice start with --m rows")
     ap.add_argument("--from-rule", default="")
     ap.add_argument("--target", type=int, default=0)
     ap.add_argument("--tries", type=int, default=6)
@@ -363,7 +422,10 @@ def main():
         print("rule: orbits", orb.no, "nodes", len(nodes(orb, p)[1]), "equations", sysm.K, flush=True)
         eliminate(sysm, orb, p, a.target, a.out, a.degree, a.tries)
         return
-    orb, p = start(a.degree, sysm.K, a.excess, a.edge, a.m)
+    if a.lat:
+        orb, p = start_lattice(a.lat, a.m, a.excess if a.excess > 0 else 0, sysm.K, a.edge)
+    else:
+        orb, p = start(a.degree, sysm.K, a.excess, a.edge, a.m)
     X, W = nodes(orb, p)
     print("degree", a.degree, "equations", sysm.K, "orbits", orb.no, "unknowns", len(p), "nodes", len(W), flush=True)
     os.makedirs(a.out, exist_ok=True)
