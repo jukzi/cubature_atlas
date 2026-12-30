@@ -2,7 +2,7 @@
 
 A rule of degree n is exact if sum_i w_i Y(x_i) = integral of Y over the sphere for the (n+1)^2 spherical harmonics Y_lm
 (l <= n).  The proof shows that an exact rule with nodes on the sphere exists within a certified distance of the stored
-numbers and that its weights are positive; it is an existence proof like the one of tools/verify_rigorous.py for the other
+numbers and certifies the sign of its weights; it is an existence proof like the one of tools/verify_rigorous.py for the other
 domains.
 
 Method (Krawczyk test on a square subsystem):
@@ -591,8 +591,13 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
             coords[a].append(sum(int(round(gm[a, b])) * pi[b] for b in range(3)))
     Hm = Harmonics(n, coords, E, img_rep)
     Wr = np.array([q["w"] for q in reps])
-    Wlo = dn(Wr * (1.0 - 3e-16))
-    Whi = up(Wr * (1.0 + 3e-16))
+    # q["w"] is rounded from the exact dyadic q["wi"] / 2**Ew.
+    # Enclose both positive and negative centres; a relative interval
+    # multiplied by a negative centre would reverse its endpoints.
+    wa = Wr * (1.0 - 3e-16)
+    wb = Wr * (1.0 + 3e-16)
+    Wlo = dn(np.minimum(wa, wb))
+    Whi = up(np.maximum(wa, wb))
     rows_mid = np.empty((k_need,M),dtype=np.float64) if blocked else []
     rows_rad = np.empty((k_need,M),dtype=np.float32) if blocked else []
     rows_l = []
@@ -783,9 +788,10 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
     Gk = ls * s_l * (1.0 + 1e-9)
     Hk = (1.12 * ls * ls + 3.4 * ls) * s_l * (1.0 + 1e-9)
     img = counts
+    wabs = np.maximum(np.abs(Wlo), np.abs(Whi))
 
     def jac_variation(rho):
-        dW = rho * sA[:R]
+        dW = up(rho * sA[:R] * (1.0 + gamma(k_need + 2)))
         dT = np.zeros((R, 2))
         for (i, j), cidx in tcol.items():
             dT[i, j] = rho * sA[cidx]
@@ -795,7 +801,7 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
         V = np.zeros((k_need, M))
         V[:, :R] = (1.06 * Gk[:, None]) * (img * ct)[None, :]
         for (i, j), cidx in tcol.items():
-            V[:, cidx] = img[i] * (dW[i] * 1.06 * cn[i, j] * Gk + (Wr[i] + dW[i]) * Hk * cn[i, j] * ct[i])
+            V[:, cidx] = img[i] * (dW[i] * 1.06 * cn[i, j] * Gk + (wabs[i] + dW[i]) * Hk * cn[i, j] * ct[i])
         return up(V * 1.0001 + TINY)
 
     rho = float(up(max(1.02 * float(RF.max()), 1e-300)))
@@ -820,9 +826,11 @@ def _attempt(n, X, W, reps, mode, R, counts, starts, d_r, M, k_need, E, Ew, debu
             break
     if not proved:
         return dict(proved=False, mode=mode, reason="Krawczyk test failed (|R F| %.1e, norm of the iteration matrix %.2e)" % (float(RF.max()), float(Qabs.sum(axis=1).max())), _nw=(A, fm, tcol), **out)
-    dw = rho * sA[:R]
-    pos = bool(np.all(Wr - dw > 0))
-    neg = bool(np.all(Wr + dw < 0))
+    # The sign of at least one weight suffices for quality N.
+    # Round the maximum change and the resulting endpoints outward.
+    dw = up(rho * sA[:R] * (1.0 + gamma(k_need + 2)))
+    pos = bool(np.all(dn(Wlo - dw) > 0))
+    neg = bool(np.any(up(Whi + dw) < 0))
     # distance of the exact rule's nodes and weights from the stored numbers
     stored_dev = 0.0
     for q in reps:
@@ -922,7 +930,11 @@ def check(n, Xq, Wq):
             exist = ico
     q = ("P" if minw > 0 else "N") + ("I" if margin >= -INSIDE_TOL else "O")
     res = exist.get("res_bound", float("inf"))
-    if res > RES_TOL:
+    if minw < 0:
+        # The signed branch is bounded by the independent stored-decimal
+        # calculation (including absolute weighted projection errors).
+        res = exact_stored_residual(n, Xq, Wq)
+    elif res > RES_TOL:
         # The existence system uses orbit representatives, not the original
         # decimals. A direct, independent stored-number test can be sharper.
         res = min(res, exact_stored_residual(n, Xq, Wq))

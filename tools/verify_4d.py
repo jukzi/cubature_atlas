@@ -949,11 +949,13 @@ def detect_paired_simplex_orbits(Xq, Wq):
     return None,None
 
 
-def singleton_orbits(dom,Xq,Wq):
+def singleton_orbits(dom,Xq,Wq,*,allow_simplex_boundary=False):
     if len(set(map(tuple,Xq)))!=len(Xq):return None
     if dom != "hyperball" and any(w<=0 for w in Wq):return None
     if dom=="pentatope":
-        if any(min(min(p),1-sum(p))<=0 for p in Xq):return None
+        margin = min(min(min(p), 1 - sum(p)) for p in Xq)
+        if margin <= 0 and (not allow_simplex_boundary or margin < -INSIDE_TOL):
+            return None
     elif dom != "hyperball" and any(max(map(abs,p))>=1 for p in Xq):return None
     orb=Orbit(dom,None,None,4)
     orb.fixed_match=True
@@ -1076,7 +1078,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
             basis = CentralBasis(n)
             M = len(basis.exps)
     if orbits is None:
-        orbits=singleton_orbits(dom,Xq,Wq)
+        orbits=singleton_orbits(dom,Xq,Wq,allow_simplex_boundary=dom=="pentatope")
         if orbits is not None:
             basis=GeneralBoxBasis(n) if dom in ("tesseract", "hyperball") else GeneralSimplexBasis(n)
             M=len(basis.exps)
@@ -1215,7 +1217,12 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
     # boundary). Existence and weight signs are certified for a nearby rule.
     if (singleton or isinstance(basis,PairSimplexBasis)) and dom != "hyperball":
         margin=min(1-abs(v) for p in Xq for v in p) if dom == "tesseract" else min(min(min(p),1-sum(p)) for p in Xq)
-        if dist*(4 if dom=="pentatope" else 1)>=margin or not pos:
+        # A non-symmetric boundary simplex rule has zero margin even when
+        # exactness can be certified nearby. As for the full simplex orbits,
+        # classify the stored point locations with the closed-domain tolerance;
+        # the existence test still proves the equations and weight signs.
+        boundary_simplex = isinstance(basis, GeneralSimplexBasis) and -INSIDE_TOL <= margin <= 0
+        if (not boundary_simplex and dist*(4 if dom=="pentatope" else 1)>=margin) or not pos:
             if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
                 return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True)
             return dict(proved=False,mode="singleton-krawczyk",reason="certified interior/positive margin not established")
