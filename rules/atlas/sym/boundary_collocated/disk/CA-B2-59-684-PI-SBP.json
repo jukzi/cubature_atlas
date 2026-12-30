@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "D2 orbits (150 generic, 5+7 on the axes, centre 0) inside an equally spaced boundary ring.",
  "reproduce": {"script": "code/disk_boundary_collocated_search.py", "seed": 0, "command": "python code/disk_boundary_collocated_search.py 59 --out DIR"},
  "nodes": [
@@ -696,5 +696,6 @@
   [0.9510565162951535, -0.3090169943749476, 0.0001763140507177698],
   [0.9781476007338057, -0.20791169081775898, 0.0001763140507177698],
   [0.9945218953682733, -0.10452846326765342, 0.0001763140507177698]
- ]
+ ],
+ "interpolation": {"degree": 34, "condition": 212.63188376905458}
 }

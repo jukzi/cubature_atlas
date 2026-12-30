@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "D2 orbits (229 generic, 6+7 on the axes, centre 1) inside an equally spaced boundary ring.",
  "reproduce": {"script": "code/disk_boundary_collocated_search.py", "seed": 0, "command": "python code/disk_boundary_collocated_search.py 73 --out DIR"},
  "nodes": [
@@ -1029,5 +1029,6 @@
   [0.9677329469334989, -0.25197806138512513, 9.900463757835988e-05],
   [0.9856159103477083, -0.16900082032184968, 9.900463757835988e-05],
   [0.9963974885425264, -0.08480592447550962, 9.900463757835988e-05]
- ]
+ ],
+ "interpolation": {"degree": 43, "condition": 563.1413125489227}
 }
