@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-11-88-PI-MSYM",
+ "file": "rules/atlas/sym/PI/shell/CA-H3-11-88-PI-MSYM.json",
+ "domain": "shell",
+ "degree": 11,
+ "points": 88,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e3238cbc1d8cffac",
+ "stored": {
+  "res_bound": 5.422744735168289e-16,
+  "res_ok": true,
+  "margin_exact": 0.025773746705883616,
+  "minw_exact": 0.0202668662612017,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 4.985599078914473e-13,
+  "equations": 16,
+  "unknowns": 16,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}
