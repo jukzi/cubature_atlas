@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.0, 0.0, 2.419358392844654e-05],
   [0.0, 0.0, 0.0, 1.0, 2.419358392844654e-05],
@@ -177,5 +177,6 @@
   [0.5, 0.125, 0.125, 0.125, 0.004514991181657849]
  ],
  "method": "Use the degree-four barycentric grid (denominators through 10) at the requested exactness. Mixed-integer orbit selection with independent positive trace weights.",
- "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c \"import sys; sys.path.insert(0,'code'); import collocated_4d as solver; original=solver.grid; solver.grid=lambda box,n,lobatto: original(box,4,lobatto); solver.main()\" pentatope --degree 5 --recursive --out results"}
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c \"import sys; sys.path.insert(0,'code'); import collocated_4d as solver; original=solver.grid; solver.grid=lambda box,n,lobatto: original(box,4,lobatto); solver.main()\" pentatope --degree 5 --recursive --out results"},
+ "interpolation": {"degree": 5, "condition": 46.205995280777195}
 }

@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-0.28523151648064515, -0.28523151648064515, -0.28523151648064515, -0.28523151648064515, 0.056417012790495664],
   [-0.28523151648064515, -0.28523151648064515, -0.28523151648064515, 0.28523151648064515, 0.056417012790495664],
@@ -1196,5 +1196,6 @@
   [1.0, 1.0, 1.0, 1.0, 0.002877966386712738]
  ],
  "method": "Mixed-integer orbit selection with independent positive trace weights.",
- "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py tesseract --degree 9 --recursive --lobatto --sparse --out results"}
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py tesseract --degree 9 --recursive --lobatto --sparse --out results"},
+ "interpolation": {"degree": 5, "condition": 12.157339399352285}
 }
