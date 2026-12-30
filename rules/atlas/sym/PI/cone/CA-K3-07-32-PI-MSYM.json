@@ -12,7 +12,7 @@
  "method": "Exact copy of rules/atlas/asym/PI/cone/CA-K3-07-32-PI-MPC.json; nodes and weights unchanged. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_search.py", "seed": 20261327, "command": "python code/round_volume_search.py --domain cone --degree 7 --min-n 32 --max-n 32 --layout 4,4,3,0 --basis jacobi --starts 8 --max-evals 250 --seconds 40 --seed 20261327 --out cone7j"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 2.220446049250313e-16,
  "nodes": [
   [-0.0, -0.0, 0.5698163372828836, 1.1722660303084837e-05],
