@@ -6,6 +6,8 @@
  "degree": 6,
  "points": 37,
  "quality": "PI",
+ "status": "proven",
+ "symmetry": "none",
  "origin": "found",
  "author": "Claude (AI-assisted)",
  "method": "Orbit search under a finite symmetry group of order 1 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py); all weights equal.",
@@ -52,5 +54,6 @@
   [2.083527563772602, -0.06620823574990788, -0.9964167556184378, 2.1339685191544557],
   [-2.356975562728121, 1.232569766545208, 0.7514369648449089, 2.1339685191544557],
   [-0.10985451157974252, -2.9645429130187773, 0.2563741994390291, 2.1339685191544557]
- ]
+ ],
+ "interpolation": {"degree": 4, "condition": 5.194479415014221}
 }

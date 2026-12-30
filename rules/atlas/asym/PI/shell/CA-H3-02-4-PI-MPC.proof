@@ -1,0 +1,33 @@
+{
+ "id": "CA-H3-02-4-PI-MPC",
+ "file": "rules/atlas/asym/PI/shell/CA-H3-02-4-PI-MPC.json",
+ "domain": "shell",
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": null,
+ "sha": "e09f9580012f5e1f",
+ "stored": {
+  "res_bound": 1.98554345711767e-15,
+  "res_ok": true,
+  "margin_exact": 0.18496275282309083,
+  "minw_exact": 0.9162978572970234,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-product",
+  "dist": 1.4743067818829554e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "shells": 1,
+  "directions": 4,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

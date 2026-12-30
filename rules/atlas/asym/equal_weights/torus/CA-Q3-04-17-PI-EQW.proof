@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-04-17-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/torus/CA-Q3-04-17-PI-EQW.json",
+ "domain": "torus",
+ "degree": 4,
+ "points": 17,
+ "quality": "PI",
+ "status": null,
+ "sha": "4b27279de9ef88ae",
+ "stored": {
+  "res_bound": 1.8754347170369803e-14,
+  "res_ok": true,
+  "margin_exact": -5.551115123125783e-16,
+  "minw_exact": 4.644519718159698,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-krawczyk",
+  "dist": 8.248057423536815e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 34,
+  "unknowns": 51,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 8.248057415288756e-13,
+  "dw": 6.36279252794504e-13
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

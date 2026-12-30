@@ -1,0 +1,33 @@
+{
+ "id": "CA-H3-02-4-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/shell/CA-H3-02-4-PI-EQW.json",
+ "domain": "shell",
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": null,
+ "sha": "d7958c373d0dcb93",
+ "stored": {
+  "res_bound": 2.6269581705900916e-15,
+  "res_ok": true,
+  "margin_exact": 0.18496275282309105,
+  "minw_exact": 0.916297857297023,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-product",
+  "dist": 3.1885428216548474e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "shells": 1,
+  "directions": 4,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
