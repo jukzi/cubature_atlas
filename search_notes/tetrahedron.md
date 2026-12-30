@@ -79,3 +79,5 @@ Sweep over `--extra-unk` 0, 4, 8, 12 and `--r0` 0.72, 0.76 with `--dr 0.86`, 1 t
 - q24/740→737 by 4→centroid and analytic bounded trust-region reflective refit plus LM (`code/tetra_orbit_center_trf.py`); higher-degree warm descent from q24/737 to q23/668, then inward/L2 polish. q17/284, q19/383, q20/441 and q21/504 extensive first/second-pass exchange and continuation not improved; don't restart identical streams.
 
 - q22/579 full S4 from q23/648 via demote-first `tetra_orbit_chain_compiled.py` (seed109): 645→623→611→593→585→579; interior polish margin 1.53e-5, monomial residual 9.99e-16, candidate PR #2871. Further 20 orbit trials and 80 recombination fits to 575/577 missed (best recombination cost 4.81e-6).
+
+- Compiled S4 degree lowering (demote-first): q22/579→q21/526 (seed421; incumbent504), q25/821→q24/775 (311;737), q27/1007→q26/923 (327;903), q29/1214→q28/1110 (329;1105). The last 23–24 moves each missed, best costs respectively 1.75e-6, 6.22e-6, 2.09e-6, 8.54e-8 (q28/1104). q26/903 whole-orbit recombination, seed326, 33 fits at 899/901, best cost1.33e-7; no improvement.
