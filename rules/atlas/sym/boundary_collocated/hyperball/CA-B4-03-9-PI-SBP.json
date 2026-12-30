@@ -1,0 +1,25 @@
+{
+ "id": "CA-B4-03-9-PI-SBP",
+ "domain": "hyperball",
+ "family": "boundary_collocated",
+ "degree": 3,
+ "dimension": 4,
+ "points": 9,
+ "quality": "PI",
+ "status": "proposed",
+ "origin": "found",
+ "symmetry": "full",
+ "nodes": [
+  [1.0, 0.0, 0.0, 0.0, 0.41123351671205655],
+  [0.0, 1.0, 0.0, 0.0, 0.41123351671205655],
+  [0.0, 0.0, 1.0, 0.0, 0.41123351671205655],
+  [0.0, 0.0, 0.0, 1.0, 0.41123351671205655],
+  [-1.0, -0.0, -0.0, -0.0, 0.41123351671205655],
+  [-0.0, -1.0, -0.0, -0.0, 0.41123351671205655],
+  [-0.0, -0.0, -1.0, -0.0, 0.41123351671205655],
+  [-0.0, -0.0, -0.0, -1.0, 0.41123351671205655],
+  [0.0, 0.0, 0.0, 0.0, 1.6449340668482262]
+ ],
+ "method": "Analytic B4 axis and diagonal orbits with a positive S3 boundary trace; radial moments in the squared radius.",
+ "reproduce": {"script": "code/hyperball_sbp.py", "command": "python code/hyperball_sbp.py --degree 3 --out results"}
+}
