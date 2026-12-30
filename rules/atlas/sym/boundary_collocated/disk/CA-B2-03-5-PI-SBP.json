@@ -1,0 +1,22 @@
+{
+ "id": "CA-B2-03-5-PI-SBP",
+ "family": "boundary_collocated",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 3,
+ "points": 5,
+ "quality": "PI",
+ "symmetry": "d4",
+ "origin": "found",
+ "author": "Claude (Anthropic), AI-assisted",
+ "status": "proposed",
+ "method": "D2 orbits inside an equally spaced boundary ring, damped minimum-norm Newton steps on the even Zernike moments with positive weights.",
+ "reproduce": {"script": "code/disk_boundary_collocated_search.py", "seed": null, "command": "python code/disk_boundary_collocated_search.py 3 --out DIR"},
+ "nodes": [
+  [0.0, 0.0, 1.5707963267948966],
+  [1.0, 0.0, 0.39269908169872425],
+  [0.0, 1.0, 0.39269908169872425],
+  [-1.0, 0.0, 0.39269908169872425],
+  [0.0, -1.0, 0.39269908169872425]
+ ]
+}
