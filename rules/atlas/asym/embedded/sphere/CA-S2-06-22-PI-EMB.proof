@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-06-22-PI-EMB",
+ "file": "rules/atlas/asym/embedded/sphere/CA-S2-06-22-PI-EMB.json",
+ "domain": "sphere",
+ "degree": 6,
+ "points": 22,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ed2f08b01860770b",
+ "stored": {
+  "res_bound": 5.648298092520085e-16,
+  "res_ok": true,
+  "margin_exact": -1.8330006543556418e-16,
+  "minw_exact": 0.046277041762490395,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.0423149318505176e-15,
+  "mode": "full",
+  "equations": 49,
+  "unknowns": 66,
+  "dist": 1.775216694808509e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
