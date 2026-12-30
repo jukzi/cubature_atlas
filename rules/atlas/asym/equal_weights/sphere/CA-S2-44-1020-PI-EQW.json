@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "Claude (Anthropic), AI-assisted",
- "status": "proposed",
+ "status": "proven",
  "method": "Damped minimum-norm Newton steps on the spherical harmonics with prescribed equal weights, generalized spiral start (antipodal pairs for odd degrees).",
  "reproduce": {"script": "code/fixed_weight_design_search.py", "seed": 0, "command": "python code/fixed_weight_design_search.py --domain sphere --weights equal 44 --out DIR"},
  "nodes": [
@@ -1033,5 +1033,6 @@
   [-0.027410202162442845, -0.08868320385688234, -0.9956826653965072, 0.012319971190548208],
   [0.0996457966329842, 0.015292238871117062, -0.9949054541229969, 0.012319971190548208],
   [-0.010793805623951047, 0.023041160430929894, -0.9996762469350509, 0.012319971190548208]
- ]
+ ],
+ "interpolation": {"degree": 30, "condition": 35.24690766730998}
 }

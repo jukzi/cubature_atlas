@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "Claude (Anthropic), AI-assisted",
- "status": "proposed",
+ "status": "proven",
  "method": "Constant density W/N on the same equal-weight design as CA-S2-48-1208-PI-EQW.",
  "reproduce": {"script": "code/fixed_weight_design_search.py", "seed": 0, "command": "python code/fixed_weight_design_search.py --domain sphere --weights equal 48 --out DIR"},
  "nodes": [
@@ -1221,5 +1221,6 @@
   [-0.09445961932789426, -0.008974635076855881, -0.9954882401322814, 0.010402624680760905],
   [0.03670774208717422, -0.08331102856732918, -0.9958472845722457, 0.010402624680760905],
   [0.012047274662884574, 0.01085103270439738, -0.9998685504917361, 0.010402624680760905]
- ]
+ ],
+ "interpolation": {"degree": 33, "condition": 43.86976520185514}
 }

@@ -9,7 +9,7 @@
  "symmetry": "t",
  "origin": "found",
  "author": "Claude (Anthropic), AI-assisted",
- "status": "proposed",
+ "status": "proven",
  "method": "Constant density W/N on the same equal-weight design as CA-S2-08-36-PI-EQW.",
  "reproduce": {"script": "code/import_nonsymmetric_polyhedra.py", "seed": 0, "command": "python code/import_nonsymmetric_polyhedra.py --author-data author-data --out eqw-copies --equal-weight-alternatives"},
  "nodes": [
@@ -49,5 +49,6 @@
   [0.044523564585421, -0.286248723426034, -0.957120327092458, 0.3490658503988659],
   [-0.286248723426034, -0.957120327092458, 0.044523564585421, 0.3490658503988659],
   [0.286248723426035, 0.957120327092458, 0.044523564585421, 0.3490658503988659]
- ]
+ ],
+ "interpolation": {"degree": 5, "condition": 4.441590043631393}
 }

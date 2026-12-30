@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "Claude (Anthropic), AI-assisted",
- "status": "proposed",
+ "status": "proven",
  "method": "Damped minimum-norm Newton steps on the Zernike moments with prescribed weights, spiral start, node removal from the solved rule and separation of close pairs.",
  "reproduce": {"script": "code/fixed_weight_design_search.py", "seed": 0, "command": "python code/fixed_weight_design_search.py --domain disk --weights theoretical 18 --out DIR"},
  "nodes": [
@@ -303,5 +303,6 @@
   [0.9680272687190388, -0.12705683478391624, 0.019485321298138236],
   [-0.7899744606713368, 0.5742632484892763, 0.019491633602780004],
   [0.11824752673131782, -0.9690428029741187, 0.01948334040209214]
- ]
+ ],
+ "interpolation": {"degree": 21, "condition": 161938696767.09406}
 }

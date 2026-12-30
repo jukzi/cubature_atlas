@@ -9,7 +9,7 @@
  "symmetry": "central",
  "origin": "found",
  "author": "Claude (Anthropic), AI-assisted",
- "status": "proposed",
+ "status": "proven",
  "method": "Constant density W/N on the same equal-weight design as CA-S2-55-1540-PI-EQW.",
  "reproduce": {"script": "code/sphere_equal_cyclic_search.py", "seed": 0, "command": "python code/sphere_equal_cyclic_search.py --degree 55 --cyclic-order 5 --orbits 154 --seed 42 --seconds 900 --max-starts 9 --out DIR"},
  "nodes": [

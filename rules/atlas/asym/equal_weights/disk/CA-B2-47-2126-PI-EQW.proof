@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-47-2126-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/disk/CA-B2-47-2126-PI-EQW.json",
+ "domain": "disk",
+ "degree": 47,
+ "points": 2126,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f352a066784155e1",
+ "stored": {
+  "res_bound": 1.3404050689525952e-15,
+  "res_ok": true,
+  "margin_exact": 0.0045395259192714255,
+  "minw_exact": 0.001477701154087391,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9921326094343661e-16,
+  "mode": "c2",
+  "equations": 576,
+  "unknowns": 3189,
+  "dist": 1.2336879053177695e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 10.32,
+ "ok_stored": true,
+ "ok_exist": true
+}

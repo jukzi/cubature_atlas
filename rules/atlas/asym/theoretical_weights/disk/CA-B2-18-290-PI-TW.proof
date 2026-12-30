@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-18-290-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/disk/CA-B2-18-290-PI-TW.json",
+ "domain": "disk",
+ "degree": 18,
+ "points": 290,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "230a07c8dac0f7d6",
+ "stored": {
+  "res_bound": 2.453416551254464e-16,
+  "res_ok": true,
+  "margin_exact": 0.023309762641697374,
+  "minw_exact": 0.004174349906816409,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.665394315837002e-16,
+  "mode": "full",
+  "equations": 190,
+  "unknowns": 870,
+  "dist": 9.437117247238774e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.52,
+ "ok_stored": true,
+ "ok_exist": true
+}

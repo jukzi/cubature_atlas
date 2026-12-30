@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-23-276-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/sphere/CA-S2-23-276-PI-TW.json",
+ "domain": "sphere",
+ "degree": 23,
+ "points": 276,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7e0705ec570600d6",
+ "stored": {
+  "res_bound": 4.804246606173431e-15,
+  "res_ok": true,
+  "margin_exact": -3.171567341888219e-16,
+  "minw_exact": 0.04553032831289555,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.7371223011536823e-14,
+  "mode": "sym2",
+  "equations": 276,
+  "unknowns": 414,
+  "dist": 2.7881389061623753e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.68,
+ "ok_stored": true,
+ "ok_exist": true
+}

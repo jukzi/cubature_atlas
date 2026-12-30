@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-43-950-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/sphere/CA-S2-43-950-PI-TW.json",
+ "domain": "sphere",
+ "degree": 43,
+ "points": 950,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3e30b687f1c786bf",
+ "stored": {
+  "res_bound": 1.0208375573633601e-15,
+  "res_ok": true,
+  "margin_exact": -4.444146566353098e-16,
+  "minw_exact": 0.013227758541430708,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.6911504177836866e-15,
+  "mode": "sym2",
+  "equations": 946,
+  "unknowns": 1425,
+  "dist": 1.1747879548290358e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 8.32,
+ "ok_stored": true,
+ "ok_exist": true
+}

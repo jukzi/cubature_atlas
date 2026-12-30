@@ -9,7 +9,7 @@
  "symmetry": "t",
  "origin": "found",
  "author": "Claude (Anthropic), AI-assisted",
- "status": "proposed",
+ "status": "proven",
  "method": "Constant density W/N on the same equal-weight design as CA-S2-10-60-PI-EQW.",
  "reproduce": {"script": "code/import_nonsymmetric_polyhedra.py", "seed": 0, "command": "python code/import_nonsymmetric_polyhedra.py --author-data author-data --out candidates && python -c 'from pathlib import Path\nimport json\np=Path('\"'\"'rules/polyhedra_nonsymmetric/sphere/CA-S2-10-60-PI-PHN.json'\"'\"')\ns=p.read_text()\ns=s.replace('\"'\"'\"id\": '\"'\"'+json.dumps('\"'\"'CA-S2-10-60-PI-PHN'\"'\"'),'\"'\"'\"id\": '\"'\"'+json.dumps('\"'\"'CA-S2-10-60-PI-EQW'\"'\"'),1)\ns=s.replace('\"'\"'\"family\": \"polyhedra_nonsymmetric\"'\"'\"','\"'\"'\"family\": \"equal_weights\"'\"'\"',1)\ns=s.replace('\"'\"'\"status\": \"proven\"'\"'\"','\"'\"'\"status\": \"proposed\"'\"'\"',1)\ns=s.replace('\"'\"'\"reference\": 64,'\"'\"','\"'\"'\"copied_from\": '\"'\"'+json.dumps('\"'\"'rules/polyhedra_nonsymmetric/sphere/CA-S2-10-60-PI-PHN.json'\"'\"')+'\"'\"',\\n \"reference\": 64,'\"'\"',1)\nd=Path('\"'\"'eqw-copies'\"'\"')\nd.mkdir(exist_ok=True)\n(d/'\"'\"'CA-S2-10-60-PI-EQW.json'\"'\"').write_text(s)\n'"},
  "nodes": [
@@ -73,5 +73,6 @@
   [-0.120331448866784, -0.338584359959262, 0.933210037239526, 0.20943951023931953],
   [-0.338584359959262, 0.933210037239526, -0.120331448866784, 0.20943951023931953],
   [0.338584359959261, -0.933210037239527, -0.120331448866783, 0.20943951023931953]
- ]
+ ],
+ "interpolation": {"degree": 6, "condition": 1.4238637637503806}
 }

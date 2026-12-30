@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-33-564-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/sphere/CA-S2-33-564-PI-TW.json",
+ "domain": "sphere",
+ "degree": 33,
+ "points": 564,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a3fe34726d6a0dba",
+ "stored": {
+  "res_bound": 7.709231590121443e-16,
+  "res_ok": true,
+  "margin_exact": -3.466459456604167e-16,
+  "minw_exact": 0.02228079896162974,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7875084727645888e-15,
+  "mode": "sym2",
+  "equations": 561,
+  "unknowns": 846,
+  "dist": 7.854141357909796e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.73,
+ "ok_stored": true,
+ "ok_exist": true
+}

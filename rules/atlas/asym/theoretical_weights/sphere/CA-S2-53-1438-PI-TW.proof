@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-53-1438-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/sphere/CA-S2-53-1438-PI-TW.json",
+ "domain": "sphere",
+ "degree": 53,
+ "points": 1438,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cb39728690bae41a",
+ "stored": {
+  "res_bound": 1.3038547114608596e-15,
+  "res_ok": true,
+  "margin_exact": -4.488306571852774e-16,
+  "minw_exact": 0.008738783459220564,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.714485500875043e-15,
+  "mode": "sym2",
+  "equations": 1431,
+  "unknowns": 2157,
+  "dist": 1.8911368518235836e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 20.96,
+ "ok_stored": true,
+ "ok_exist": true
+}

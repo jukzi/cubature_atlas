@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "Claude (Anthropic), AI-assisted",
- "status": "proposed",
+ "status": "proven",
  "method": "Constant density W/N on the same equal-weight design as CA-S2-30-482-PI-EQW.",
  "reproduce": {"script": "code/fixed_weight_design_search.py", "seed": 0, "command": "cp rules/atlas/asym/equal_weights/sphere/CA-S2-30-482-PI-EQW.json"},
  "nodes": [
@@ -495,5 +495,6 @@
   [-0.14049488046355105, -0.0789451438884887, -0.9869290009012596, 0.026071308328546],
   [0.002318593962231718, -0.16686004092860943, -0.9859778653009108, 0.026071308328546],
   [0.030834241725575695, -0.01923078455254567, -0.9993394950979884, 0.026071308328546]
- ]
+ ],
+ "interpolation": {"degree": 20, "condition": 17.557925583485652}
 }

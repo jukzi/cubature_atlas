@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-42-928-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/sphere/CA-S2-42-928-PI-TW.json",
+ "domain": "sphere",
+ "degree": 42,
+ "points": 928,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d8fd25cf5d20e771",
+ "stored": {
+  "res_bound": 6.870758049767504e-16,
+  "res_ok": true,
+  "margin_exact": -4.4331988213975547e-16,
+  "minw_exact": 0.013541347644783592,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.4843327190464835e-15,
+  "mode": "full",
+  "equations": 1849,
+  "unknowns": 2784,
+  "dist": 1.1657634257688778e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 23.61,
+ "ok_stored": true,
+ "ok_exist": true
+}
