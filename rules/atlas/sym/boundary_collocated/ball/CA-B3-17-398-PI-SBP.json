@@ -6,6 +6,7 @@
  "degree": 17,
  "points": 398,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "full",
  "origin": "found",
  "method": "Octahedral boundary-collocated PI rule on the unit ball: Lebedev nodes fixed on the sphere with free volume weights, 16 interior orbits solved by Levenberg-Marquardt on the invariant moments",
@@ -2404,5 +2405,6 @@
    0.1471699567601715,
    0.006509007955202684
   ]
- ]
+ ],
+ "interpolation": {"degree": 10, "condition": 6.94595865744811}
 }
