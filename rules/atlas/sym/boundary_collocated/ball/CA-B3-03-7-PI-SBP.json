@@ -60,5 +60,6 @@
    1.6755160819145563
   ]
  ],
- "interpolation": {"degree": 1, "condition": 1.1952286093343938}
+ "interpolation": {"degree": 1, "condition": 1.1952286093343938},
+ "embedding": {"status":"found","degree":1,"points":1,"quality":"PI","weights":[[6,4.188790204786391]],"certificate":{"status":"proven","proved":true,"sha":"bba33829d8449348b96d239a193e2339a94bf77ff86ff3365576134b6a081734","stored_res_bound":3.6724546715301065e-18,"mode":"joint-central-krawczyk","dist":2.23076629867966e-15,"equations":8}}
 }

@@ -57,5 +57,6 @@
   [-1.1717024602230109172098741691306, 0.4673303653031235844375102817833, -1.0120665239662976502744035123030, 0.00024593043236315941110007440450258]
  ],
  "copied_from": "rules/literature/3d/vanzandt_2019/ball/CA-B3-08-42-PO-VZ.json",
- "interpolation": {"degree": 4, "condition": 29.825743478966015}
+ "interpolation": {"degree": 4, "condition": 29.825743478966015},
+ "embedding": {"status":"no_reduction","degree":6,"points":42}
 }

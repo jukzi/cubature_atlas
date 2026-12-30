@@ -106,5 +106,6 @@
  "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 11 MPC 90 92 94 96 98 100 102 104 106 108 --central --out /tmp/extrares --tries 5"},
  "symmetry": "central",
- "interpolation": {"degree": 5, "condition": 2.40108789623029}
+ "interpolation": {"degree": 5, "condition": 2.40108789623029},
+ "embedding": {"status":"no_reduction","degree":9,"points":92}
 }

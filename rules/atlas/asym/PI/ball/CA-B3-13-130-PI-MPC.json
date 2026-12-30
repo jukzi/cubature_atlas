@@ -144,5 +144,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Projected S3 starts, scaled Legendre fit and antipodal pair deletion.",
  "reproduce": {"script": "rules/minimal_pointcount_for_degree_n_PI/search.py", "seed": 42, "command": "python rules/minimal_pointcount_for_degree_n_PI/search.py --domain ball --degree 13 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search'"},
- "interpolation": {"degree": 6, "condition": 2.5346650408222287}
+ "interpolation": {"degree": 6, "condition": 2.5346650408222287},
+ "embedding": {"status":"no_reduction","degree":11,"points":130}
 }

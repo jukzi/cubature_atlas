@@ -15,5 +15,6 @@
  "method": "Constant density W/N on the same equal-weight design. Start CA-B3-01-1-PI-EQW. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/low_degree_orbits.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 1 EQW 1 --out results --tries 2 && OPENBLAS_NUM_THREADS=1 python code/low_degree_orbits.py rules/equal_weights/ball/CA-B3-01-1-PI-EQW.json --degree 1 --out /tmp/data-low"},
  "symmetry": "full",
- "interpolation": {"degree": 0, "condition": 1.0}
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status":"not_applicable"}
 }

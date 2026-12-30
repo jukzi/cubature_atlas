@@ -2158,5 +2158,6 @@
  ],
  "_symkey": "full",
  "_symorder": 48,
- "interpolation": {"degree": 20, "condition": 7768.854378458453}
+ "interpolation": {"degree": 20, "condition": 7768.854378458453},
+ "embedding": {"status":"unavailable","degree":23}
 }
