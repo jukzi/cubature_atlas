@@ -8,7 +8,7 @@
  "family": "minimal_fully_symmetric",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Start on the body-centred lattice (or one of its two cubic parts) in angle coordinates, bounded least squares with all orbit nodes and weights free in a symmetrized Legendre basis, elimination of fully symmetric orbits and basin hopping.",
  "reproduce": {"script": "code/orbit_lattice_4d.py", "seed": 1, "command": "python code/orbit_lattice_4d.py 27 3300 --seed 1 --out results"},
