@@ -1,0 +1,35 @@
+{
+ "id": "CA-P3-21-5850-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/pyramid/CA-P3-21-5850-PI-EQW.json",
+ "domain": "pyramid",
+ "degree": 21,
+ "points": 5850,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "8045aa2e015064e2",
+ "stored": {
+  "res_bound": 2.131678397910256e-14,
+  "res_ok": true,
+  "margin_exact": 6.249986979178779e-06,
+  "minw_exact": 0.0002279202279202279,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.227194071676939e-11,
+  "kratio": 0.6666723840356658,
+  "mode": "equal-pyramid",
+  "equations": 2024,
+  "unknowns": 17551,
+  "dist": 8.909708874981032e-11,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi",
+  "equal_weights_proved": true
+ },
+ "seconds": 66.39,
+ "ok_stored": true,
+ "ok_exist": true
+}
