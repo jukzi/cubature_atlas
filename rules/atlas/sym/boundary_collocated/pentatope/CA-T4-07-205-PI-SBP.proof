@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-07-205-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/pentatope/CA-T4-07-205-PI-SBP.json",
+ "domain": "pentatope",
+ "degree": 7,
+ "points": 205,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "98bbc8dae845c6ae",
+ "stored": {
+  "res_bound": 1.9588640000000002e-16,
+  "res_ok": true,
+  "margin_exact": -1.6e-16,
+  "minw_exact": 1.0878389151705918e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 5.115307644223671e-12,
+  "pos": true,
+  "neg": false,
+  "equations": 13,
+  "unknowns": 29,
+  "orbits": 11,
+  "dev": 5.115307644223671e-12,
+  "box": 2.8021788446363877e-32,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}

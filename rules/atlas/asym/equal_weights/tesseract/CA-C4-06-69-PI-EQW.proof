@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-06-69-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/tesseract/CA-C4-06-69-PI-EQW.json",
+ "domain": "tesseract",
+ "degree": 6,
+ "points": 69,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5114ade8b186c097",
+ "stored": {
+  "res_bound": 3.627575162976531e-17,
+  "res_ok": true,
+  "margin_exact": 0.0001,
+  "minw_exact": 0.2318840579710145,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 1.3023253088818866e-15,
+  "pos": true,
+  "neg": false,
+  "equations": 210,
+  "unknowns": 345,
+  "orbits": 69,
+  "dev": 1.3023253088818866e-15,
+  "box": 2.9021729229667955e-42,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.66,
+ "ok_stored": true,
+ "ok_exist": true
+}

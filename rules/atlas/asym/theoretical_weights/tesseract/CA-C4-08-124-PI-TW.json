@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Levenberg-Marquardt on moments in an orthonormal basis, weights fixed to the theoretical weights, angle coordinates, random start.",
  "reproduce": {"script": "code/tw4d_lm.py", "seed": 0, "command": "python code/tw4d_lm.py tesseract 8 --group 1 --center 0 --orbits 124 --seed 0 --seeds 1 --out results"},
  "nodes": [
@@ -136,5 +136,6 @@
   [-0.5958684464813507, -0.432268630629153, -0.6385819719311416, -0.30677422177540137, 0.31772432080325347],
   [-0.5124113165365038, -0.5942236800410755, 0.03214680258689472, 0.7008504597024002, 0.2949597034443538],
   [0.36141855307721077, 0.23422066613697054, 0.17760262747692807, 0.5978090479904618, 0.4283524560855478]
- ]
+ ],
+ "interpolation": {"degree": 4, "condition": 4.784999619607098}
 }
