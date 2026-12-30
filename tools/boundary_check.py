@@ -336,8 +336,22 @@ def prism_facets(X):
     return out
 
 
+def pyramid_facets(X):
+    """Square base and four triangular faces in affine reference coordinates."""
+    out = [(X[np.abs(X[:, 2]) <= TOL][:, :2], "box")]
+    for axis in (0, 1):
+        for sign in (-1, 1):
+            P = X[np.abs(sign*X[:, axis]+X[:, 2]-1) <= TOL]
+            z = P[:, 2]
+            out.append((np.c_[(P[:, 1-axis]+1-z)/2, z], "simplex"))
+    return out
+
+
 def facets_have_rules(dom, X, d):
     """Every facet of the domain carries a positive rule of degree d on the nodes that lie on it."""
+    if dom == "pyramid":
+        return all(has_positive_rule(P, kind, 2, facet_degree("triangle", d) if kind == "simplex" else d)
+                   for P, kind in pyramid_facets(X))
     if dom == "prism":
         # triangles need the simplex degree 2 floor((d + 1) / 2), squares the volume degree d
         return all(has_positive_rule(P, kind, 2, facet_degree("triangle", d) if kind == "simplex" else d)
@@ -354,8 +368,8 @@ def edges_of_faces_have_rules(dom, X, d):
 
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
-    """None where the family does not exist (interval, pyramid, sphere and unsupported round domains)."""
-    if dom in ("interval", "pyramid", "sphere", "torus", "cylinder", "cone", "hyperball", "sphere3"):
+    """None where the family does not exist (interval, sphere and unsupported round domains)."""
+    if dom in ("interval", "sphere", "torus", "cylinder", "cone", "hyperball", "sphere3"):
         return None
     symmetric = symmetry == "full"
     if dom == "disk":
