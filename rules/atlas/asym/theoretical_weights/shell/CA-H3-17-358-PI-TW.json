@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "New shell density normalized over antipodal pairs; rotated warm degree continuation and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_density_warm.py", "seed": 182517, "command": "python code/shell_density_warm.py --degree 17 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-15-278-PI-TW.json --counts 400 --seconds 60 --seed 182517 --out results/start && python code/shell_density_warm.py --degree 17 --from-rule results/start/CA-H3-17-400-PI-TW.json --counts 398 396 394 392 390 388 386 384 382 380 378 376 374 372 370 368 366 364 362 360 358 --seconds 180 --seed 182517 --out results"},
@@ -371,5 +371,6 @@
   [-0.2837014732054718, 0.08783329188450625, -0.6629283025124137, 0.015170481771639951],
   [-0.03548588067735702, 0.7923261347509022, 0.174628561752212, 0.014760572351589075],
   [-0.066282778357804, 0.7266910234073706, -0.6720002625665425, 0.0038248522695194993]
- ]
+ ],
+ "interpolation": {"degree": 10, "condition": 21.25400769505846}
 }
