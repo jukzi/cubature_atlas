@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-07-22-PI-MPC-a",
+ "file": "rules/atlas/asym/PI/sphere/CA-S2-07-22-PI-MPC-a.json",
+ "domain": "sphere",
+ "degree": 7,
+ "points": 22,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5653cc5fccc59b1c",
+ "stored": {
+  "res_bound": 8.148599013126383e-12,
+  "res_ok": true,
+  "margin_exact": -3.964352943413569e-16,
+  "minw_exact": 0.5303979936159374,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.9463752028613666e-11,
+  "mode": "sym2",
+  "equations": 28,
+  "unknowns": 33,
+  "dist": 1.2761798930000046e-10,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

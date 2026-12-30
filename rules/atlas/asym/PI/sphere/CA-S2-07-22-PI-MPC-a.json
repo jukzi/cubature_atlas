@@ -8,7 +8,7 @@
  "points": 22,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "author": "Manuel Gräf",
  "reference": 122,
  "source": "M. Gräf, Efficient Algorithms for the Computation of Optimal Quadrature Points on Riemannian Manifolds, PhD thesis, TU Chemnitz (2013), ISBN 978-3-941003-89-7. OpenQuad (2024), J. Chem. Phys. 161, 131501, DOI 10.1063/5.0230569, MPL-2.0, secondary published angular table downloaded by OpenQuad authors January 2024. https://raw.githubusercontent.com/qucontrol/openquad/1cd566f296169300bf9f160ab9fbe6e940cfb39a/src/openquad/data/graef/s2_gauss_size22_degree7.npy; SHA256 07e9b19df45c083f416b6981f1a929651af02586a4c746b444fe4c08a4c1e964",
