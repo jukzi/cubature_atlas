@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-09-114-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hypersphere/CA-S3-09-114-PI-TW.json",
+ "domain": "sphere3",
+ "degree": 9,
+ "points": 114,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4efd152a88dd18cd",
+ "stored": {
+  "res_bound": 7.273403980118388e-17,
+  "res_ok": true,
+  "margin_exact": -2.0707186124789472e-16,
+  "minw_exact": 0.17315095440507647,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "antipodal-sphere3-krawczyk",
+  "dist": 4.672892590306767e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 222,
+  "unknowns": 285,
+  "box": 2.3673150414169568e-15,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.54,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Antipodal pairs fitted to homogeneous octics with uniform surface weights.",
  "reproduce": {"script": "code/sphere3_design9.py", "seed": 71, "command": "python code/sphere3_design9.py 57 71 --out results"},
  "nodes": [
@@ -126,5 +126,6 @@
   [-0.35342327328839235, 0.17338880508778948, -0.2961277769556772, -0.8702509131759849, 0.17315095440507647],
   [-0.18782200456831244, -0.5859497160095081, -0.7716945213390498, 0.16085207690176917, 0.17315095440507647],
   [0.6861997961193859, -0.31459862756786033, -0.2567972596494408, 0.6035003817518841, 0.17315095440507647]
- ]
+ ],
+ "interpolation": {"degree": 5, "condition": 41.638289140603604}
 }
