@@ -85,7 +85,7 @@ Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) describes the work
 
 Please cite the atlas with its DOI and the rule by its id, e.g.
 
-> Jörg Kubitz: *Cubature Atlas: best known quadrature and cubature rules with positive weights*. Zenodo. https://doi.org/10.5281/zenodo.24037245, rule CA-T2-13-35-PI-MPC.
+> Jörg Kubitz: *Cubature Atlas: verified quadrature and cubature rules for 1D–4D domains*. Zenodo. https://doi.org/10.5281/zenodo.24037245, rule CA-T2-13-35-PI-MPC.
 
 The DOI 10.5281/zenodo.24037245 always resolves to the latest version. To cite one exact version, use its version DOI from Zenodo (v1.0.0: [10.5281/zenodo.24037246](https://doi.org/10.5281/zenodo.24037246)). See `CITATION.cff`. Rules taken from the literature must be cited with their original publication (given in the rule file and in `family.json`).
 
