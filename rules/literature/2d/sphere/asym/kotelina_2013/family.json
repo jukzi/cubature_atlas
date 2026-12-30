@@ -1,0 +1,22 @@
+{
+  "id": "kotelina_2013",
+  "tag": "KOT",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Kotelina (2013)",
+    "de": "Kotelina (2013)"
+  },
+  "short": {
+    "en": "Kotelina",
+    "de": "Kotelina"
+  },
+  "description": {
+    "en": "A compact positive rule on the sphere from a weighted spherical semidesign, with axial square symmetry.",
+    "de": "Eine kompakte positive Kugeloberflächenregel aus einem gewichteten sphärischen Halbdesign mit quadratischer Achsensymmetrie."
+  },
+  "references": [
+    161
+  ],
+  "author": "N. O. Kotelina"
+}

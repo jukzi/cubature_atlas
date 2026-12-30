@@ -349,6 +349,12 @@ Exact analytic geodesic acceleration, delayed gratification, and bold uphill acc
 
 > When minimizing a nonlinear least-squares function, the Levenberg-Marquardt algorithm can suffer from a slow convergence, particularly when it must navigate a narrow canyon en route to a best fit. On the other hand, when the least-squares function is very flat, the algorithm may easily become lost in parameter space. We introduce several improvements to the Levenberg-Marquardt algorithm in order to improve both its convergence speed and robustness to initial parameter guesses. We update the usual step to include a geodesic acceleration correction term, explore a systematic way of accepting uphill steps that may increase the residual sum of squares due to Umrigar and Nightingale, and employ the Broyden method to update the Jacobian matrix. We test these changes by comparing their performance on a number of test problems with standard implementations of the algorithm. We suggest that these two particular challenges, slow convergence and robustness to initial guesses, are complimentary problems. Schemes that improve convergence speed often make the algorithm less robust to the initial guess, and vice versa. We provide an open source implementation of our improvements that allow the user to adjust the algorithm parameters to suit particular needs.
 
+### N. O. Kotelina: Spherical semidesigns and cubature formulae for calculating integrals on a sphere. Dissertation abstract, Saint Petersburg State University (2013), pp. 13–14. <https://dha.spb.ru/PDF/abstractKotelina.pdf>
+
+Proposition 5 gives a 22-node degree-seven positive cubature formula derived from Reznick's earlier Waring identity. The exact coordinates and weights are evaluated by `code/import_kotelina_2013.py`.
+
+> Summary: the work studies weighted and unweighted spherical semidesigns and their relation to cubature, using Waring-type identities for even powers of linear forms.
+
 ### M. Sawa, Y. Xu: On positive cubature rules on the simplex and isometric embeddings (2014). <https://doi.org/10.1090/S0025-5718-2013-02762-7>
 
 The positive symmetric simplex rules are included in the Sawa–Xu family.
@@ -650,6 +656,12 @@ Treats stagnation of Levenberg–Marquardt on ill-conditioned problems and propo
 
 > We examine the local convergence of the Levenberg–Marquardt method for the solution of nonlinear least squares problems that are rank-deficient and have nonzero residual. We show that replacing the Jacobian by a truncated singular value decomposition can be numerically unstable. We recommend instead the use of subset selection. We corroborate our recommendations by perturbation analyses and numerical experiments.
 
+### S. De Marchi, M. Marchioro, A. Sommariva: Polynomial approximation and cubature at approximate Fekete and Leja points of the cylinder. Applied Mathematics and Computation 218 (2012), 10617–10629. <https://doi.org/10.1016/j.amc.2012.04.023>
+
+Candidate method for cylinder interpolation; the article describes extracting approximate Fekete or Leja points by matrix pivoting, not a prescribed mathematical formula with fixed nodes.
+
+> Summary: the authors study polynomial interpolation, least-squares approximation and cubature on the product of a unit disk with an interval using discrete extremal point sets extracted from weakly admissible meshes.
+
 ### B. Vioreanu, V. Rokhlin: Spectra of multiplication operators as a numerical tool. SIAM J. Sci. Comput. 36 (2014) A267–A288. <https://doi.org/10.1137/110860082>
 
 A different route to quadratures; not used.
@@ -709,6 +721,12 @@ Least squares construction of cubature formulas that are provably positive and e
 Consistent orbit structures give counting estimates for fully symmetric tetrahedral rules, rather than a universal existence guarantee.
 
 > Derives a basis of invariant polynomials and consistency conditions for the reduced moment equations, then uses integer programming to identify promising orbit structures.
+
+### G. P. Ismatullaev: Construction of cubature formulas for regions symmetrical with respect to coordinate axes. Uzbek Mathematical Journal 69(3) (2025), 93–99. <https://doi.org/10.29229/uzmj.2025-3-9>
+
+The fifth- and seventh-degree source equations concern two variables, with a central node and, in some constructions, derivative evaluations. They do not give a three-dimensional spherical-shell point cubature.
+
+> Summary: construction of cubature formulas on regions symmetric across the coordinate axes using orthogonal polynomials and a reproducing kernel.
 
 ### A. Schwarz, A. Anders, C. Brower, H. Bayraktar, J. Gunnels, K. Clark, R. G. Xu, S. Rodriguez, S. Cayrols, P. Tabaszewski, V. Podlozhnyuk: Guaranteed DGEMM accuracy while using reduced precision tensor cores through extensions of the Ozaki scheme. arXiv:2511.13778 (2025); SCA/HPCAsia 2026. <https://arxiv.org/abs/2511.13778>
 
