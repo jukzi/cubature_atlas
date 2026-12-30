@@ -6,6 +6,7 @@
  "degree": 19,
  "points": 654,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "full",
  "origin": "found",
  "method": "Octahedral boundary-collocated PI rule on the unit ball: Lebedev nodes fixed on the sphere with free volume weights; start from radial Gauss-Radau shells with thinned inner Lebedev rules, then orbit deletion and merging with Levenberg-Marquardt",
@@ -3940,5 +3941,6 @@
    0.14998145075066738,
    0.006696522539007515
   ]
- ]
+ ],
+ "interpolation": {"degree": 11, "condition": 6632.599134632865}
 }

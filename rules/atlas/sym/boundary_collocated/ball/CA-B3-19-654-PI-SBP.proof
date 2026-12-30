@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-19-654-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/ball/CA-B3-19-654-PI-SBP.json",
+ "domain": "ball",
+ "degree": 19,
+ "points": 654,
+ "quality": "PI",
+ "status": null,
+ "sha": "2d6186f4968c211c",
+ "stored": {
+  "res_bound": 8.00044178954351e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.0001571510093386497,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 0.00014546807161131456,
+  "r": 9.697871440754212e-05,
+  "equations": 53,
+  "unknowns": 90,
+  "free": 37,
+  "orbits": 34,
+  "contraction": 0.16456981092186826,
+  "ratio": 0.5854441350652858,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.73,
+ "ok_stored": true,
+ "ok_exist": true
+}
