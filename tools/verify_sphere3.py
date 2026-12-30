@@ -245,6 +245,13 @@ def prove_design(n, Xq, Wq):
         result = prove_stoyanova(n, Xq, Wq)
         if result is not None:
             return result
+    # For fully matched signed-permutation starts the invariant fixed-node
+    # problem may be square even when the unrestricted dense system is huge.
+    if n >= 12:
+        from sphere3_signed_permutation_proof import prove_signed_permutations
+        result = prove_signed_permutations(n, Xq, Wq)
+        if result is not None:
+            return result
     # Non-template published configurations: exact products and group
     # invariant existence certificates. No dependence on source metadata.
     from sphere3_ring46 import prove_ring46
@@ -288,3 +295,4 @@ def prove_design(n, Xq, Wq):
         return out
     from sphere3_interpolatory_proof import prove_interpolatory
     return prove_interpolatory(n, Xq, Wq) or out
+
