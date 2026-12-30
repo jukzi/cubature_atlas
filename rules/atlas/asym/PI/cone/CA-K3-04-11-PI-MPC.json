@@ -84,5 +84,6 @@
   "seed": null,
   "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 4 --out results"
  },
- "interpolation": {"degree": 2, "condition": 1.8212896024003886}
+ "interpolation": {"degree": 2, "condition": 1.8212896024003886},
+ "embedding": {"status":"found","degree":2,"points":10,"quality":"PI","weights":[[0,0.13988654950573964],[1,0.07853889671283207],[3,0.10871583573325415],[4,0.03755338604903928],[5,0.04255113789281699],[6,0.15891634301248683],[7,0.12590961955097701],[8,0.09919452747600395],[9,0.14127458966195505],[10,0.11465666560149262]],"certificate":{"status":"proven","proved":true,"sha":"75dc39e22f45b10bb1b1a96b639f22c5db90d45589deed18dbc395a9f9b52961","stored_res_bound":2.280457552819965e-16,"mode":"upper-box-lower-weights","dist":2.585427029908816e-08,"equations":10,"proof_sha":"2191e772187ea8097dc5412ebc2a7f1709ef3a4a0f04be29d91c2b65e9c066bb"}}
 }

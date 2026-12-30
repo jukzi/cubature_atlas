@@ -54,5 +54,6 @@
   "seed": null,
   "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 3 --out results"
  },
- "interpolation": {"degree": 1, "condition": 1.3000134884749242}
+ "interpolation": {"degree": 1, "condition": 1.3000134884749242},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[4,0.44254619635030085],[5,0.6046513548462968]]}
 }

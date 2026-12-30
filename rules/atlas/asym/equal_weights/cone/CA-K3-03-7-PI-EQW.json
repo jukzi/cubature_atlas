@@ -60,5 +60,6 @@
   "seed": null,
   "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 3 --equal --out results"
  },
- "interpolation": {"degree": 1, "condition": 1.0000000000000067}
+ "interpolation": {"degree": 1, "condition": 1.0000000000000067},
+ "embedding": {"status":"found","degree":1,"points":3,"quality":"PI","weights":[[1,0.3205719411375949],[4,0.5574380374517484],[5,0.16918757260725417]],"certificate":{"status":"proven","proved":true,"sha":"c359d216984e3656df7ba53010e78c379df0eea54379d31d0a5afd3c71d17218","stored_res_bound":3.227063222218202e-16,"mode":"joint-krawczyk","dist":2.315858556228425e-14,"equations":24}}
 }

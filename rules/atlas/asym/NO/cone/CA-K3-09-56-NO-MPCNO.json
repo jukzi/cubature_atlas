@@ -354,5 +354,6 @@
   "seed": 1517176178,
   "command": "python rules/atlas/asym/NO/search.py --domain cone --degree 9 --seed 1517176178 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python tools/refine_axial.py rules/atlas/asym/NO/cone/CA-K3-09-56-NO-MPCNO.json --out rules/atlas/asym/NO/cone/CA-K3-09-56-NO-MPCNO.json"
  },
- "interpolation": {"degree": 5, "condition": 45799.81135696657}
+ "interpolation": {"degree": 5, "condition": 45799.81135696657},
+ "embedding": {"status":"no_reduction","degree":7,"points":56}
 }
