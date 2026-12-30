@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-15-248-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-15-248-PI-TW.json",
+ "domain": "cylinder",
+ "degree": 15,
+ "points": 248,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f22076cb6eea8cf9",
+ "stored": {
+  "res_bound": 2.9468137979075097e-15,
+  "res_ok": true,
+  "margin_exact": 0.0003413845443434038,
+  "minw_exact": 0.0016236297009248847,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 8.835647317526014e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 816,
+  "unknowns": 992,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 8.835647308690364e-12,
+  "dw": 7.041398468641097e-14
+ },
+ "seconds": 4.66,
+ "ok_stored": true,
+ "ok_exist": true
+}
