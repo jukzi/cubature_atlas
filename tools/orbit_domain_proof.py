@@ -546,35 +546,97 @@ def prove_shell(n, X, W, group, equal, *, freeze_boundary=False):
                 weights_proved=wp, quality_proved=wp + qp), None
 
 
+def torus_recurrence(k, parity, count):
+    """Float three-term coefficients of polynomials in cos v that are nearly orthonormal for rho^2k sin^2parity dA.
+
+    Any numbers with b != 0 give a basis of the same polynomial space, so rounding here does not touch the proof."""
+    theta = 2 * math.pi * (np.arange(4 * count + 4 * k + 8) + 0.5) / (4 * count + 4 * k + 8)
+    c = np.cos(theta)
+    mu = ((TORUS_R + c) / (TORUS_R + 1.0)) ** (2 * k) * np.sin(theta) ** (2 * parity) * (TORUS_R + c)
+    mu /= mu.sum()
+    prev, cur, beta, out = np.zeros_like(c), np.ones_like(c), 0.0, []
+    for _ in range(count - 1):
+        alpha = float((mu * c * cur * cur).sum())
+        nxt = (c - alpha) * cur - beta * prev
+        norm = float(np.sqrt((mu * nxt * nxt).sum()))
+        out.append((alpha, beta, norm))
+        prev, cur, beta = cur, nxt / norm, norm
+    return out
+
+
+def torus_blocks(n, eqs):
+    """The invariant equations as blocks (k, trig, parity, degrees): rho^k sin^parity(v) P_i(cos v) trig(ku) for i in degrees.
+
+    rho^(2j) sin^(2i) with i + j <= D spans all polynomials in cos v up to degree 2 D, because rho^2 + sin^2 v = 5 + 4 cos v
+    has degree 1 and sin^2 v has degree 2.  So a block with 2 D + 1 independent equations has exactly that span, and the
+    badly conditioned powers can be replaced by orthogonal polynomials.  None if a block is not complete."""
+    count = {}
+    for k, t, p, c in eqs:
+        count[(k, t, c % 2)] = count.get((k, t, c % 2), 0) + 1
+    blocks = []
+    for (k, t, parity), have in count.items():
+        full = 2 * ((n - k - parity) // 2) + 1
+        if have != full:
+            return None
+        blocks.append((k, t, parity, full))
+    return blocks
+
+
 def prove_torus(n, X, W, m, group, equal):
     from flint import arb
     U, V = torus_angles(X)
     orbits = torus_orbits(U, V, W, m, group)
     if orbits is None:
         return None, "not invariant"
-    eqs = torus_basis(n, m, group)
-    if equal:
-        eqs = [e for e in eqs if e != (0, 0, 0, 0)]
+    blocks = torus_blocks(n, torus_basis(n, m, group))
+    if blocks is None:
+        return None, "incomplete block of invariant equations"
+    # for equal weights the constant equation holds by construction
+    rows = [(k, t, parity, i) for k, t, parity, full in blocks for i in range(full)
+            if not (equal and k == 0 and parity == 0 and i == 0)]
     slots = []
     for o, (rep, frozen, w, images, used) in enumerate(orbits):
         slots += [(o, t) for t in (0, 1) if frozen[t] is None]
         if not equal:
             slots.append((o, 2))
-    if len(slots) < len(eqs):
-        return None, "more invariant equations (%d) than unknowns (%d)" % (len(eqs), len(slots))
+    if len(slots) < len(rows):
+        return None, "more invariant equations (%d) than unknowns (%d)" % (len(rows), len(slots))
     N = len(W)
     pi = arb.pi()
-    target = []
-    for e in eqs:
-        q = torus_moment(*e)
-        target.append(arb(q.numerator) / q.denominator * pi * pi)
     wfix = 4 * pi * pi * TORUS_R / N
-    kmax = max((e[0] for e in eqs), default=0)
+    kmax = max((b[0] for b in blocks), default=0)
+    recurrences = {(k, parity): [(arb(a), arb(b), arb(c)) for a, b, c in torus_recurrence(k, parity, full)]
+                   for k, t, parity, full in blocks}
+
+    def polynomials(key, x, derivative):
+        val, der = [arb(1)], [arb(0)]
+        prev_val, prev_der = arb(0), arb(0)
+        for alpha, beta, norm in recurrences[key]:
+            nxt = ((x - alpha) * val[-1] - beta * prev_val) / norm
+            if derivative:
+                der.append((val[-1] + (x - alpha) * der[-1] - beta * prev_der) / norm)
+                prev_der = der[-2]
+            prev_val = val[-1]
+            val.append(nxt)
+        return val, der
+
+    # exact integrals: only k = 0 and even parity; the trapezoidal rule in v is exact for these trigonometric polynomials
+    target = [arb(0)] * len(rows)
+    points = 2 * n + 8
+    total = None
+    for j in range(points):
+        c = (2 * pi * j / points).cos()
+        val = polynomials((0, 0), c, False)[0]
+        add = [v * (TORUS_R + c) for v in val]
+        total = add if total is None else [x + y for x, y in zip(total, add)]
+    for q, (k, t, parity, i) in enumerate(rows):
+        if k == 0 and parity == 0:
+            target[q] = total[i] * 4 * pi * pi / points
 
     def evaluate(offsets, free, want_jac):
         col = {slots[c]: k for k, c in enumerate(free)}
         f = [-t for t in target]
-        jac = [[arb(0)] * len(free) for _ in eqs] if want_jac else None
+        jac = [[arb(0)] * len(free) for _ in rows] if want_jac else None
         for o, (rep, frozen, w, images, used) in enumerate(orbits):
             base = []
             for t in (0, 1):
@@ -588,36 +650,46 @@ def prove_torus(n, X, W, m, group, equal):
             weight = wfix if equal else arb(float(w))
             if (o, 2) in col:
                 weight = weight + offsets[col[(o, 2)]]
-            for su, kk, sv in images:
-                u = su * base[0] + pi * kk / m
-                v = sv * base[1]
-                rho = TORUS_R + v.cos()
-                sin_v, cos_v = v.sin(), v.cos()
-                trig = [((k * u).cos(), (k * u).sin()) for k in range(kmax + 1)]
-                pr, ps = [arb(1)], [arb(1)]
-                for _ in range(n):
-                    pr.append(pr[-1] * rho)
-                    ps.append(ps[-1] * sin_v)
-                for q, (k, t, p, c) in enumerate(eqs):
-                    fu = trig[k][t]
-                    val = pr[p] * ps[c] * fu
-                    f[q] += weight * val
+            # the basis is invariant, so one image stands for the whole orbit
+            su, kk, sv = images[0]
+            size = len(images)
+            u = su * base[0] + pi * kk / m
+            v = sv * base[1]
+            x = v.cos()
+            sin_v = v.sin()
+            scale = (TORUS_R + x) / (TORUS_R + 1)
+            trig = [((k * u).cos(), (k * u).sin()) for k in range(kmax + 1)]
+            power = [arb(1)]
+            for _ in range(kmax):
+                power.append(power[-1] * scale)
+            cache = {}
+            for q, (k, t, parity, i) in enumerate(rows):
+                if (k, parity) not in cache:
+                    val, der = polynomials((k, parity), x, want_jac)
+                    radial = power[k] * sin_v if parity else power[k]
+                    part = [radial * p for p in val]
                     if want_jac:
-                        if (o, 2) in col:
-                            jac[q][col[(o, 2)]] += val
-                        if (o, 0) in col and k:
-                            du = -k * trig[k][1] if t == 0 else k * trig[k][0]
-                            jac[q][col[(o, 0)]] += weight * su * pr[p] * ps[c] * du
-                        if (o, 1) in col:
-                            dv = arb(0)
-                            if p:
-                                dv -= p * pr[p - 1] * sin_v * ps[c]
-                            if c:
-                                dv += c * ps[c - 1] * cos_v * pr[p]
-                            jac[q][col[(o, 1)]] += weight * sv * dv * fu
+                        dradial = -k * power[k - 1] * sin_v / (TORUS_R + 1) if k else arb(0)
+                        if parity:
+                            dradial = dradial * sin_v + power[k] * x
+                        dpart = [dradial * p - radial * sin_v * d for p, d in zip(val, der)]
+                    else:
+                        dpart = None
+                    cache[(k, parity)] = part, dpart
+                part, dpart = cache[(k, parity)]
+                value = part[i] * trig[k][t] * size
+                f[q] += weight * value
+                if want_jac:
+                    if (o, 2) in col:
+                        jac[q][col[(o, 2)]] += value
+                    if (o, 0) in col and k:
+                        du = -k * trig[k][1] if t == 0 else k * trig[k][0]
+                        jac[q][col[(o, 0)]] += weight * su * part[i] * du * size
+                    if (o, 1) in col:
+                        jac[q][col[(o, 1)]] += weight * sv * dpart[i] * trig[k][t] * size
         return f, jac
 
-    free, bound, why = inclusion(evaluate, slots, eqs)
+    free, bound, why = inclusion(evaluate, slots, rows)
     if why:
         return None, why
     delta = {slots[c]: bound[k] for k, c in enumerate(free)}
@@ -635,7 +707,7 @@ def prove_torus(n, X, W, m, group, equal):
             dx = max(dx, float(np.linalg.norm(p - X[j])) * (1 + 1e-12) + move + 1e-15)
         if not (equal or w - dwo > 0):
             return None, "a weight is not positive"
-    return dict(dist=float(np.nextafter(max(dx, dw) * (1 + 1e-9), INF)), equations=len(eqs), unknowns=len(free), group=len(group), order_m=m), None
+    return dict(dist=float(np.nextafter(max(dx, dw) * (1 + 1e-9), INF)), equations=len(rows), unknowns=len(free), group=len(group), order_m=m), None
 
 
 def stored_residual(dom, n, X, W):

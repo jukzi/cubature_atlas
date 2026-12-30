@@ -3974,9 +3974,13 @@ def check_rule(path, proof_cache=None):
     if dom == "torus":
         # rules on the torus surface have their own proof (tools/torus_proof.py)
         import torus_proof
-        out["stored"], out["exist"] = torus_proof.check(n, Xq, Wq)
-        if not out["exist"].get("proved"):
-            import orbit_domain_proof      # any rule invariant under a finite group of the domain
+        import orbit_domain_proof          # any rule invariant under a finite group of the domain
+        orbit_first = len(Wq) > 400        # the proof on all nodes is far too slow for large rules
+        if orbit_first:
+            out["stored"], out["exist"] = orbit_domain_proof.check("torus", n, Xq, Wq)
+        if not (orbit_first and out["exist"].get("proved")):
+            out["stored"], out["exist"] = torus_proof.check(n, Xq, Wq)
+        if not (orbit_first or out["exist"].get("proved")):
             stored, exist = orbit_domain_proof.check("torus", n, Xq, Wq)
             if exist["proved"]:
                 out["stored"], out["exist"] = stored, exist
