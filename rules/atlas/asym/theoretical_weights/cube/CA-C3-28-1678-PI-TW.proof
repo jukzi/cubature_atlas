@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-28-1678-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cube/CA-C3-28-1678-PI-TW.json",
+ "domain": "cube",
+ "degree": 28,
+ "points": 1678,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "db40f9e22834a38f",
+ "stored": {
+  "res_bound": 1.300105060857314e-14,
+  "res_ok": true,
+  "margin_exact": 0.000382088477768,
+  "minw_exact": 9.28806944263883e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6900650606321653e-15,
+  "kratio": 0.6666668108188847,
+  "mode": "sym2",
+  "equations": 2360,
+  "unknowns": 3356,
+  "dist": 1.570482871608367e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 28.65,
+ "ok_stored": true,
+ "ok_exist": true
+}

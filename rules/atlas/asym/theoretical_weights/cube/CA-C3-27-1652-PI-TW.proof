@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-27-1652-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cube/CA-C3-27-1652-PI-TW.json",
+ "domain": "cube",
+ "degree": 27,
+ "points": 1652,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "fd5dc3c386efdb00",
+ "stored": {
+  "res_bound": 1.3001057742596282e-14,
+  "res_ok": true,
+  "margin_exact": 0.0008439078931235,
+  "minw_exact": 0.00011331845812147194,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2314044544278473e-15,
+  "kratio": 0.6666667071800739,
+  "mode": "sym2",
+  "equations": 1925,
+  "unknowns": 3304,
+  "dist": 1.3403952866936962e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 34.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
