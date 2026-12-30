@@ -220,5 +220,6 @@
  ],
  "_symkey": "none",
  "_symorder": 1,
- "interpolation": {"degree": 5, "condition": 4.288493109223115}
+ "interpolation": {"degree": 5, "condition": 4.288493109223115},
+ "embedding": {"status":"no_reduction","degree":8,"points":203}
 }

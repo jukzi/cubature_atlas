@@ -67,5 +67,6 @@
   [-0.24798329809003633, 0.13479637378130793, 0.3973999661308473, 0.9303626365140805, 0.3586132756383062]
  ],
  "copied_from": "rules/literature/4d/shukla_2026/tesseract/CA-C4-07-52-PI-SH.json",
- "interpolation": {"degree": 3, "condition": 3.270680938132652}
+ "interpolation": {"degree": 3, "condition": 3.270680938132652},
+ "embedding": {"status":"no_reduction","degree":5,"points":52}
 }

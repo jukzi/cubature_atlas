@@ -269,5 +269,6 @@
  ],
  "method": "Mixed-integer orbit selection with independent positive trace weights.",
  "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py tesseract --degree 5 --recursive --lobatto --out results"},
- "interpolation": {"degree": 3, "condition": 5.747096207940052}
+ "interpolation": {"degree": 3, "condition": 5.747096207940052},
+ "embedding": {"status":"found","degree":3,"points":20,"quality":"PI","weights":[[2,0.3934466291663202],[3,2.1529934458343822],[4,2.303276685416841],[7,1.8169499062491241],[8,1.2732200375003415],[9,0.5437298687487795],[10,2.303276685416841],[12,0.39344662916632156],[13,2.1529934458343805],[240,0.3333333333333332],[241,0.3333333333333331],[242,0.15737865166652598],[245,0.20601132958329857],[246,0.30327668541684194],[248,0.04863267791677255],[249,0.2546440075000692],[251,0.20601132958329824],[252,0.15737865166652576],[254,0.3333333333333331],[255,0.33333333333333337]],"certificate":{"status":"proven","proved":true,"sha":"c89ea41b97913022287ffd6716ac14d8996688fe675d5fc00c690bcbf49e5c2a","stored_res_bound":2.1437500000000003e-16,"mode":"joint-krawczyk","dist":1.0976000060144163e-13,"equations":161}}
 }

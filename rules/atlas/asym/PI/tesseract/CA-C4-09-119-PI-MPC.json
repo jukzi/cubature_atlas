@@ -134,5 +134,6 @@
   [0.0, 0.0, 0.0, 0.0, 0.36493962482141484]
  ],
  "source": "Start rule: J. Pinkse: Positive weight Hermite and Legendre quadrature rules, arXiv:2609.26840 (2026), data doi:10.5281/zenodo.22881864 (CC BY 4.0); author package quadriceps-py, rules.bin, family Le,d=4,source_id=0, sha256 887a93c7c75087bdb93f419e12f38bb76ddca1d9a8aa269e553612ef64703eec.",
- "interpolation": {"degree": 4, "condition": 3.7462860144481205}
+ "interpolation": {"degree": 4, "condition": 3.7462860144481205},
+ "embedding": {"status":"no_reduction","degree":7,"points":119}
 }
