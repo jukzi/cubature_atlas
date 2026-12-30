@@ -51,5 +51,6 @@
  "_symkey": "c2",
  "_symorder": 2,
  "symmetry": "c2",
- "interpolation": {"degree": 6, "condition": 2.342504352461115}
+ "interpolation": {"degree": 6, "condition": 2.342504352461115},
+ "embedding": {"status":"no_reduction","degree":11,"points":35}
 }
