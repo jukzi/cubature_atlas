@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-11-364-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/prism/CA-W3-11-364-PI-INTP.json",
+ "domain": "prism",
+ "degree": 11,
+ "points": 364,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b37a95590e195df3",
+ "stored": {
+  "res_bound": 8.623935644297945e-15,
+  "res_ok": true,
+  "margin_exact": 3.414840005566688e-05,
+  "minw_exact": 2.1011436003731196e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.416826370858711e-16,
+  "kratio": 0.6673086152173056,
+  "mode": "full",
+  "equations": 364,
+  "unknowns": 1456,
+  "dist": 3.106721666300473e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.96,
+ "ok_stored": true,
+ "ok_exist": true
+}
