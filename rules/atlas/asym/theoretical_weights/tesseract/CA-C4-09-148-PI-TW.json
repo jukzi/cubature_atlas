@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Damped fit of Legendre moments with density weights and repeated low-weight node deletion.",
  "reproduce": {"script": "code/tesseract_density_fit.py", "command": "python code/tesseract_density_fit.py 9 184 932 --out results", "seed": 932},
  "nodes": [
@@ -160,5 +160,6 @@
   [0.9166419258286851, 0.7391888328832186, -0.7939437077893209, -0.5518836284337444, 0.06666493716003963],
   [-0.5006389882126931, -0.943877333008299, 0.8568369290465572, 0.8643461275992214, 0.036209716171438644],
   [0.8884931758232814, -0.8261988337309356, -0.9616905683533682, 0.4642135541287669, 0.03065980190866396]
- ]
+ ],
+ "interpolation": {"degree": 4, "condition": 4.010811578052412}
 }
