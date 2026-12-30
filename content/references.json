@@ -234,6 +234,24 @@
     "u": "https://doi.org/10.1007/bf02247942"
   },
   {
+    "y": "1988",
+    "t": "R. Cools, A. Haegemans: An embedded pair of cubature formulae of degree 5 and 7 for the triangle. BIT 28 (1988), 357–359.",
+    "u": "https://doi.org/10.1007/BF01934099",
+    "n": 170
+  },
+  {
+    "y": "1988",
+    "t": "J. Berntsen, T. O. Espelid: On the Construction of Higher Degree Three-Dimensional Embedded Integration Rules. SIAM J. Numer. Anal. 25 (1988), 222–234.",
+    "u": "https://doi.org/10.1137/0725016",
+    "n": 171
+  },
+  {
+    "y": "1989",
+    "t": "R. Cools, A. Haegemans: On the construction of multi-dimensional embedded cubature formulae. Numer. Math. 55 (1989), 735–745.",
+    "u": "https://doi.org/10.1007/BF01389339",
+    "n": 172
+  },
+  {
     "n": 100,
     "y": "1990",
     "t": "J. Berntsen, T.O. Espelid, \"Degree 13 symmetric quadrature rules for the triangle\", Reports in Informatics, Dept. of Informatics, University of Bergen, (1990).",
@@ -760,6 +778,12 @@
     "y": "2026",
     "t": "D. V. Gorbachev: Parametric Families of Minimal Positive Cubature Formulas of Degrees 4 and 6 on the 2-Sphere. arXiv:2610.14287 (2026). Popov formulas reproduced on p. 2 and degree-six lower bound in Section 5.",
     "u": "https://arxiv.org/abs/2610.14287"
+  },
+  {
+    "y": "2026",
+    "t": "L. M. Faria, Z. Moitier: HAdaptiveIntegration.jl: Adaptive numerical integration over simplices and orthotopes. Journal of Open Source Software 11(126) (2026), 10833. MIT-licensed source transcription and formula implementations.",
+    "u": "https://doi.org/10.21105/joss.10833",
+    "n": 173
   },
   {
     "n": 32,
