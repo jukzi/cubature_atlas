@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-151-4327-PI-MPC",
+ "file": "rules/atlas/asym/PI/triangle/CA-T2-151-4327-PI-MPC.json",
+ "domain": "triangle",
+ "degree": 151,
+ "points": 4327,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "d21136a3f23412f3",
+ "stored": {
+  "res_bound": 2.3968597075248977e-13,
+  "res_ok": true,
+  "margin_exact": 0.0002271818862911168,
+  "minw_exact": 3.751290423681704e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9002344413215743e-29,
+  "kratio": 0.6667083225129243,
+  "mode": "sym3+dw-centre",
+  "equations": 5319,
+  "unknowns": 5770,
+  "dist": 6.505981425608244e-11,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1525.77,
+ "ok_stored": true,
+ "ok_exist": true
+}
