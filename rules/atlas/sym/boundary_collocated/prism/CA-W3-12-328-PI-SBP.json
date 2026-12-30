@@ -1985,5 +1985,6 @@
    0.008237765295934972
   ]
  ],
- "status": "proposed"
+ "status": "proven",
+ "interpolation": {"degree": 9, "condition": 91.715408302878}
 }
