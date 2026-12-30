@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-08-162-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/prism/CA-W3-08-162-PI-SBP.json",
+ "domain": "prism",
+ "degree": 8,
+ "points": 162,
+ "quality": "PI",
+ "status": null,
+ "sha": "129e8095670465aa",
+ "stored": {
+  "res_bound": 6.9538744760746434e-15,
+  "res_ok": true,
+  "margin_exact": -3e-17,
+  "minw_exact": 3.98767620411654e-05,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 5.389452967038601e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 0.07,
+  "equations": 24,
+  "unknowns": 65,
+  "orbits": 20,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

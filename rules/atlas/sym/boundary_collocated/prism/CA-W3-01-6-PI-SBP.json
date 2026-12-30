@@ -1,0 +1,58 @@
+{
+ "id": "CA-W3-01-6-PI-SBP",
+ "family": "boundary_collocated",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 1,
+ "points": 6,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "D3h boundary-collocated PI rule on the triangular prism: start boundary nodes from the triangle rule CA-T2-02-7-PI-SBP and Gauss-Lobatto points, free volume weights, 0 interior orbits solved by Levenberg-Marquardt on the invariant moments",
+ "author": "Claude (AI-assisted)",
+ "reproduce": {
+  "script": "code/prism_sbp_collocated.py",
+  "seed": 2,
+  "command": "python code/prism_sbp_collocated.py --degree 1 --factor 1.3 --seed 2 --out results"
+ },
+ "nodes": [
+  [
+   0.0,
+   0.5,
+   -1.0,
+   0.1666666666666667
+  ],
+  [
+   0.0,
+   0.5,
+   1.0,
+   0.1666666666666667
+  ],
+  [
+   0.5,
+   0.0,
+   -1.0,
+   0.1666666666666667
+  ],
+  [
+   0.5,
+   0.0,
+   1.0,
+   0.1666666666666667
+  ],
+  [
+   0.5,
+   0.5,
+   -1.0,
+   0.1666666666666667
+  ],
+  [
+   0.5,
+   0.5,
+   1.0,
+   0.1666666666666667
+  ]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.732050807568877}
+}
