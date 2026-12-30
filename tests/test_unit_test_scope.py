@@ -23,6 +23,11 @@ class ScopeTests(unittest.TestCase):
             "test_prepare_pr_rules.py": "def test_pipeline(): pass",
             "test_sphere3_stored_residual.py": "import sphere3_stored_residual",
             "test_misc.py": "import verify_sphere3",
+            "test_home_static.py": "import home_static",
+            "test_assemble_pages.py": "import assemble_pages",
+            "test_volume.py": "import volume_proof",
+            "test_4d.py": "import verify_4d",
+            "test_tesseract.py": "def test_math(): pass",
         }.items():
             (self.root / name).write_text(body)
 
@@ -49,6 +54,24 @@ class ScopeTests(unittest.TestCase):
         self.assertNotIn("test_other.py", files)
         self.assertIsNone(proof_test_files(["tools/verify_sphere3.py", "tools/verify_rigorous.py"], self.root))
         self.assertIsNone(proof_test_files(["tools/verify_sphere3.py", "code/cubature_generic.py"], self.root))
+
+    def test_isolated_new_helpers_select_relevant_tests(self):
+        for path, target in (("tools/home_static.py","test_home_static.py"),
+                             ("tools/assemble_pages.py","test_assemble_pages.py")):
+            scope,files=select_scope([path],self.root)
+            self.assertEqual(scope,"Website-only")
+            self.assertIn(target,files)
+            self.assertNotIn("test_other.py",files)
+        scope,files=select_scope(["tools/volume_proof.py","tools/refine_volume_interpolation.py"],self.root)
+        self.assertEqual(scope,"Domain-proof-only")
+        self.assertIn("test_volume.py",files)
+        self.assertIn("test_verify_rigorous.py",files)
+        scope,files=select_scope(["tools/verify_4d.py"],self.root)
+        self.assertEqual(scope,"Domain-proof-only")
+        self.assertIn("test_4d.py",files)
+        self.assertIn("test_tesseract.py",files)
+        self.assertIn("test_sphere3_stored_residual.py",files)
+        self.assertIsNone(proof_test_files(["tools/verify_4d.py","tools/build_atlas.py"],self.root))
 
     def test_missing_diff_or_test_is_full(self):
         for paths in (None, [], ["tests/test_other.py"], ["site_template/index.html", "tests/test_deleted.py"]):

@@ -210,10 +210,12 @@ def literature_folders(rules, family=None, domain=None):
                 if not group.is_dir():
                     continue
                 for path in sorted(group.iterdir()):
-                    if not path.is_dir() or not NEW_LITERATURE_SLUG.fullmatch(path.name):
+                    if not NEW_LITERATURE_SLUG.fullmatch(path.name):
                         continue
                     fid = literature_family(dom, sym, path.name)
-                    if fid is not None and (family is None or family == fid):
+                    # Resolve the requested logical family before touching
+                    # the filesystem for unrelated literature leaves.
+                    if fid is not None and (family is None or family == fid) and path.is_dir():
                         yield fid, dom, path
 
 

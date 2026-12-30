@@ -102,6 +102,11 @@ def write_rule(path, rule):
 def content_sha(text):
     """Hash the exact stored decimal values in the existing proof canonical form."""
     data = unpack_rule(json.loads(text, parse_float=str, parse_int=str))
+    return exact_content_sha(data)
+
+
+def exact_content_sha(data):
+    """Hash unpacked rule data parsed with exact decimal tokens (strings)."""
     core = {key: data.get(key) for key in ('domain', 'degree', 'quality', 'nodes', 'weights')}
     blob = json.dumps(core, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(blob.encode('utf8')).hexdigest()[:16]

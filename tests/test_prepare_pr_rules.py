@@ -202,6 +202,29 @@ class PreparePrRulesTests(unittest.TestCase):
             self.assertEqual(parsed2["symmetry"], "full")
             self.assertEqual(parsed2["status"], "proven")
 
+    def test_single_parse_proof_status_binds_exact_tokens(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"CA-C1-01-1-PI-MPC.json"
+            raw='{"id":"CA-C1-01-1-PI-MPC","family":"test","domain":"interval","dimension":1,"degree":1,"quality":"PI","status":"proven","nodes":[[-0.0,2.0000000000000000]]}'
+            path.write_text(raw)
+            proof={"sha":content_sha(raw),"ok_stored":True,"ok_exist":True,
+                   "exist":{"quality_proved":"PI"}}
+            path.with_suffix(".proof").write_text(json.dumps(proof))
+            metadata,valid=ppr.read_rule_proof_status(path)
+            self.assertTrue(valid)
+            self.assertEqual(metadata["family"],"test")
+            self.assertTrue(ppr.has_matching_proof(path))
+            # Equal binary64 numbers with different textual tokens must not share a proof.
+            path.write_text(raw.replace("2.0000000000000000","2.0"))
+            self.assertFalse(ppr.has_matching_proof(path))
+            path.write_text(raw)
+            for field in ("ok_stored","ok_exist"):
+                path.with_suffix(".proof").write_text(json.dumps(dict(proof,**{field:False})))
+                self.assertFalse(ppr.has_matching_proof(path))
+            path.with_suffix(".proof").write_text(json.dumps(proof))
+            path.write_text(raw.replace('[-0.0,2.0000000000000000]','[-0.0]'))
+            self.assertFalse(ppr.has_matching_proof(path))
+
     def test_is_proven_and_ready_checks_proof_sha_status_and_symmetry(self):
         with tempfile.TemporaryDirectory() as tmp:
             rule_path = Path(tmp) / "CA-C1-01-1-PI-MPC.json"

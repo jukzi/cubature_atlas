@@ -25,10 +25,8 @@ class IntervalLayout(unittest.TestCase):
 
     def checked_rule(self, path):
         if path not in self._checked_rules:
-            data = json.loads(path.read_text())
-            self._checked_rules[path] = (
-                data["family"], data["domain"], prep.has_matching_proof(path)
-            )
+            data, proven = prep.read_rule_proof_status(path)
+            self._checked_rules[path] = (data["family"], data["domain"], proven)
         return self._checked_rules[path]
 
     def test_all_interval_rules_are_discovered_and_proofs_match(self):
