@@ -7,7 +7,7 @@
  "points": 9,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Generic deterministic equilibrium-start solver (domain=simplex, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage",
@@ -23,5 +23,7 @@
   [0.022330362231881087, 0.5027953001379024, 0.03044622371703199],
   [0.4780443183217803, 0.4829544055705513, 0.04427903920369663]
  ],
- "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.06697450959982859], [1, 0.0577318172828491], [2, 0.08172653349172046], [3, 0.057228437112915705], [4, 0.11836159330724388], [5, 0.11797710920544618]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.06697450959982859], [1, 0.0577318172828491], [2, 0.08172653349172046], [3, 0.057228437112915705], [4, 0.11836159330724388], [5, 0.11797710920544618]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"6cad6ab21ab7746eef301b4873fa8a496548bdcbf6a9f9c0c6272be2787ffa8b","stored_res_bound":7.830000000000001e-15,"mode":"joint-krawczyk","dist":4.170499476362569e-12,"equations":31}},
+ "interpolation": {"degree": 2, "condition": 1.4232427196381865}
 }

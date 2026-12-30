@@ -7,7 +7,7 @@
  "points": 23,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Unrestricted active-face projected tangent-space descent of the sum of squared weights, using the full orthonormal moment Jacobian and compiled Witherden–Vincent variable-projection LM correctors, starting from the Atlas-found CA-T2-08-16-PI-MPC (seed 20270908, iteration 42). Generic deterministic equilibrium-start solver with point-count ladder (domain=simplex, dim=2, symmetry=full) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; weights L2-minimised with tools/minimize_l2.py",
@@ -37,5 +37,7 @@
   [0.01611651778705346, 0.5176530120866503, 0.017836807522799106],
   [0.018375159073606668, 0.9034061703002051, 0.008060432841352147]
  ],
- "embedding": {"degree": 6, "points": 11, "weights": [[0, 0.015323402706282518], [1, 0.014316889468236537], [2, 0.05774123767962725], [3, 0.06339489523153931], [4, 0.060047730349786964], [5, 0.012092592714001303], [6, 0.100069497247606], [7, 0.05640031724536267], [8, 0.05505852579326816], [9, 0.057363016117783536], [10, 0.00819189544650575]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 6, "points": 11, "weights": [[0, 0.015323402706282518], [1, 0.014316889468236537], [2, 0.05774123767962725], [3, 0.06339489523153931], [4, 0.060047730349786964], [5, 0.012092592714001303], [6, 0.100069497247606], [7, 0.05640031724536267], [8, 0.05505852579326816], [9, 0.057363016117783536], [10, 0.00819189544650575]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"b1fa6387fd9d3d974977749395e4db4c2eb20b706543c56f332066aff0d39f3c","stored_res_bound":1.643883198201257e-17,"mode":"joint-krawczyk","dist":6.883406681356731e-15,"equations":73}},
+ "interpolation": {"degree": 4, "condition": 2.821523383509832}
 }

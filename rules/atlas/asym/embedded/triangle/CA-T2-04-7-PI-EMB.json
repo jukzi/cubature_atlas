@@ -7,7 +7,7 @@
  "points": 7,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: carried over unchanged from CA-T2-04-6-PI-SYM (already minimal; the generic full-symmetry solver finds no smaller fully symmetric rule). taken from the literature, moment equations re-checked by the build",
@@ -21,5 +21,7 @@
   [0.06780263888808075, 0.10238237205483179, 0.04559511452146503],
   [0.36656277986105107, 0.45182072999736866, 0.13078367335366634]
  ],
- "embedding": {"degree": 2, "points": 3, "weights": [[0, 0.08977740170708699], [1, 0.2968598104540588], [2, 0.11336278783885496]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 2, "points": 3, "weights": [[0, 0.08977740170708699], [1, 0.2968598104540588], [2, 0.11336278783885496]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"5a8277ad96dc223e7c0ffc67e0f0ad55319e3edb708f80de853e5c183fb633cf","stored_res_bound":1.4314632187886782e-14,"mode":"joint-krawczyk","dist":3.375140932796589e-12,"equations":21}},
+ "interpolation": {"degree": 2, "condition": 1.8553299426936654}
 }
