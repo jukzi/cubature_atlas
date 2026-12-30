@@ -39,6 +39,21 @@ def ev(poly,p):
 
 
 class OctahedralBallProofTests(unittest.TestCase):
+    def test_integer_projection_matches_rational_projection(self):
+        # Independent rational partial sums, including mixed e2/e3 terms.
+        for a,b in [(0,0),(2,1),(4,1),(3,3)]:
+            l=4*a+6*b
+            p=oh.mul(oh.power(oh.E2,a),oh.power(oh.E3,b))
+            h=p
+            c=F(1)
+            E=oh.ONE
+            for j in range(1,l//2+1):
+                p=oh.laplacian(p)
+                E=oh.mul(E,oh.E1)
+                c=-c/F(2*j*(2*l-2*j+1))
+                h=oh.add(h,oh.scale(oh.mul(E,p),c))
+            self.assertEqual(oh.harmonic(a,b),oh.primitive(h))
+
     def test_exact_basis(self):
         for n,M in [(3,2),(9,11),(21,67),(25,102),(51,640)]:
             rows=oh.invariant_rows(n)

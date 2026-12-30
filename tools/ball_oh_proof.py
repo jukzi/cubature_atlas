@@ -35,9 +35,9 @@ def scale(a, c):
 
 def mul(a, b):
     p = defaultdict(int)
-    for u, v in a.items():
-        for q, w in b.items():
-            p[tuple((x + y for x, y in zip(u, q)))] += v * w
+    for (u0, u1, u2), v in a.items():
+        for (q0, q1, q2), w in b.items():
+            p[u0 + q0, u1 + q1, u2 + q2] += v * w
     return {u: v for u, v in p.items() if v}
 
 def power(a, k):
@@ -67,15 +67,21 @@ def harmonic(a, b):
     """Homogeneous solid harmonic projection of e2**a e3**b, l=4a+6b."""
     l = 4 * a + 6 * b
     p = mul(power(E2, a), power(E3, b))
+    # Accumulate the harmonic projection with a common positive integer
+    # denominator. At step j, h is the original rational partial sum
+    # times product(2*i*(2*l-2*i+1), i=1..j). Clearing that
+    # denominator at the end yields the same primitive integer polynomial.
     h = p
-    c = F(1)
     E = ONE
+    sign = 1
     for j in range(1, l // 2 + 1):
         p = laplacian(p)
         E = mul(E, E1)
-        c = -c / F(2 * j * (2 * l - 2 * j + 1))
-        h = add(h, scale(mul(E, p), c))
-    h = primitive(h)
+        sign = -sign
+        factor = 2 * j * (2 * l - 2 * j + 1)
+        h = add(scale(h, factor), scale(mul(E, p), sign))
+    common = gcd(*h.values())
+    h = {u: v // common for u, v in h.items()}
     assert not laplacian(h)
     return h
 
