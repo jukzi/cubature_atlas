@@ -17,6 +17,7 @@ import numpy as np
 INF = float("inf")
 RES_TOL = 1e-11
 INSIDE_TOL = 1e-12
+LARGE_SYSTEM = 1500  # number of moment equations above which only the orbit system is tried
 VOLUME = {"cylinder": 2.0 * math.pi, "cone": math.pi / 3.0}
 
 
@@ -442,14 +443,42 @@ def _preserves(X, W, g):
     return True
 
 
+def _jacobi_table(count, beta, s, u, ds, du):
+    """u^n P_n^(0,beta)(s / u) for n < count with the derivatives by the two variables behind s and u.
+
+    s, u are ball numbers, ds and du the pairs of their derivatives; the homogenised three-term recurrence is used."""
+    zero = s * 0
+    out = [(zero + 1, zero, zero)]
+    if count > 1:
+        h = (s - u) * (beta + 2) / 2 + u
+        out.append((h, (ds[0] - du[0]) * (beta + 2) / 2 + du[0], (ds[1] - du[1]) * (beta + 2) / 2 + du[1]))
+    for n in range(2, count):
+        c = 2 * n + beta
+        c1 = 2 * n * (n + beta) * (c - 2)
+        c2, c3, c4 = (c - 1) * c * (c - 2), -(c - 1) * beta * beta, 2 * (n - 1) * (n + beta - 1) * c
+        p, q = out[n - 1], out[n - 2]
+        a = s * c2 + u * c3
+        b = u * u * c4
+        val = (a * p[0] - b * q[0]) / c1
+        der = []
+        for i in (0, 1):
+            da = ds[i] * c2 + du[i] * c3
+            db = u * du[i] * (2 * c4)
+            der.append((da * p[0] + a * p[1 + i] - db * q[0] - b * q[1 + i]) / c1)
+        out.append((val, der[0], der[1]))
+    return out
+
+
 def prove_axial(dom, n, Xq, Wq):
     """Krawczyk test in the orbit parameters of a rule that is invariant under rotations about the z axis.
 
     The stored rule is invariant (to rounding) under the rotations by 2 pi / k and possibly under y -> -y and z -> -z.  An orbit is
     given by the distance r from the axis, the height z, the angle t and the weight w; a parameter fixed by a mirror stays fixed.  A
-    rule of this form integrates all polynomials of degree <= n exactly if it integrates the invariant functions r^(m+2j) z^c cos(m t)
-    and, without the mirror y -> -y, r^(m+2j) z^c sin(m t), m a multiple of k and m + 2j + c <= n.  These equations are solved in ball
-    arithmetic with exact angles 2 pi i / k.  Equal weights are fixed to volume / number of nodes."""
+    rule of this form integrates all polynomials of degree <= n exactly if it integrates the invariant functions
+    r^m H_j J_c cos(m t) and, without the mirror y -> -y, r^m H_j J_c sin(m t), m a multiple of k and m + 2j + c <= n, where H_j and J_c are
+    Jacobi polynomials that make these functions orthogonal on the domain (cylinder: H_j = P_j^(0,m)(2 r^2 - 1), J_c = P_c(z); cone:
+    H_j = z^(2j) P_j^(0,m)(2 r^2 / z^2 - 1), J_c = P_c^(0,2m+4j+2)(2 z - 1)).  All integrals but that of the constant vanish.  These equations
+    are solved in ball arithmetic with exact angles 2 pi i / k.  Equal weights are fixed to volume / number of nodes."""
     from flint import arb, arb_mat, ctx
     from scipy.linalg import qr
     ctx.prec = 200
@@ -504,16 +533,14 @@ def prove_axial(dom, n, Xq, Wq):
                     eqs.append((m, j, c, sine))
     E = len(eqs)
     pi = arb.pi()
-    target = []
-    for m, j, c, sine in eqs:
-        q = sum((math.comb(j, i) * moment_over_pi(dom, 2 * i, 2 * (j - i), c) for i in range(j + 1)), Fraction(0)) if m == 0 else 0
-        target.append(arb(Fraction(q).numerator) / Fraction(q).denominator * pi)
     cols = [(oi, name) for oi, o in enumerate(orbits) for name in o["free"]]
     nunk = len(cols)
     if nunk < E:
         return dict(proved=False, mode=mode, reason="more reduced equations (%d) than unknowns (%d)" % (E, nunk))
     col = {key: i for i, key in enumerate(cols)}
     volume = (2 if dom == "cylinder" else arb(1) / 3) * pi
+
+    target = [volume if m == 0 and j == 0 and c == 0 else arb(0) for m, j, c, sine in eqs]
 
     def evaluate(box):
         """Residual and Jacobian of the equations; box maps a column to the offset of its unknown."""
@@ -529,10 +556,11 @@ def prove_axial(dom, n, Xq, Wq):
             # sum of cos(m angle) (or sin) over the angles of the orbit, and its derivative by t; z -> -z only doubles even c
             angles = sorted({(sg, j) for (sg, j, sz), _ in o["members"]})
             zmult = 2 if len(o["members"]) == 2 * len(angles) else 1
-            rp, zp = [arb(1)], [arb(1)]
+            zero, one = arb(0), arb(1)
+            rp = [one]
             for _ in range(n + 1):
                 rp.append(rp[-1] * r)
-                zp.append(zp[-1] * z)
+            radial, height = {}, {}
             trig = {}
             for e, (m, j, c, sine) in enumerate(eqs):
                 if (m, sine) not in trig:
@@ -543,15 +571,30 @@ def prove_axial(dom, n, Xq, Wq):
                         deriv += sg * m * ((m * q).cos() if sine else -(m * q).sin())
                     trig[m, sine] = (total * zmult, deriv * zmult)
                 total, deriv = trig[m, sine]
-                a = m + 2 * j
-                val = rp[a] * zp[c]
+                if m not in radial:
+                    count = (n - m) // 2 + 1
+                    if dom == "cone":
+                        radial[m] = _jacobi_table(count, m, 2 * r * r - z * z, z * z, (4 * r, -2 * z), (zero, 2 * z))
+                    else:
+                        radial[m] = _jacobi_table(count, m, 2 * r * r - 1, one, (4 * r, zero), (zero, zero))
+                key = (m, j) if dom == "cone" else 0
+                if key not in height:
+                    if dom == "cone":
+                        height[key] = _jacobi_table(n - m - 2 * j + 1, 2 * m + 4 * j + 2, 2 * z - 1, one, (zero, 2 * one), (zero, zero))
+                    else:
+                        height[key] = _jacobi_table(n + 1, 0, z, one, (zero, one), (zero, zero))
+                h, hr, hz = radial[m][j]
+                g, _, gz = height[key][c]
+                val = rp[m] * h * g
+                dr = rp[m] * hr * g + (m * rp[m - 1] * h * g if m else zero)
+                dz = rp[m] * (hz * g + h * gz)
                 f[e] += w * val * total
                 if (oi, "w") in col:
                     Jm[e][col[oi, "w"]] = val * total
-                if (oi, "r") in col and a:
-                    Jm[e][col[oi, "r"]] = w * a * rp[a - 1] * zp[c] * total
-                if (oi, "z") in col and c:
-                    Jm[e][col[oi, "z"]] = w * c * rp[a] * zp[c - 1] * total
+                if (oi, "r") in col:
+                    Jm[e][col[oi, "r"]] = w * dr * total
+                if (oi, "z") in col:
+                    Jm[e][col[oi, "z"]] = w * dz * total
                 if (oi, "t") in col:
                     Jm[e][col[oi, "t"]] = w * val * deriv
         return f, Jm
@@ -660,6 +703,9 @@ def check(dom, n, Xq, Wq):
     provers = [(prove, "volume-krawczyk"), (prove_symmetric, "volume-krawczyk-symmetric"), (prove_axial, "volume-krawczyk-axial")]
     if len(set(Wq)) == 1 and len(Wq) > 1:
         provers.insert(0, provers.pop())
+    if len(basis(n)) > LARGE_SYSTEM:
+        # the ball arithmetic of the full system would run for hours at this size; only the orbit system is practical
+        provers = [(prove_axial, "volume-krawczyk-axial")]
     failed = None
     for function, mode in provers:
         try:
