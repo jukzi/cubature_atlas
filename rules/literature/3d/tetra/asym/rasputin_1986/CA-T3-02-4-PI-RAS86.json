@@ -1,42 +1,24 @@
 {
-  "id": "CA-T3-02-4-PI-RAS86",
-  "domain": "tetra",
-  "dimension": 3,
-  "family": "rasputin_1986",
-  "degree": 2,
-  "points": 4,
-  "quality": "PI",
-  "origin": "literature",
-  "status": "proposed",
-  "author": "G. G. Rasputin",
-  "source": "G. G. Rasputin, Construction of cubature formulas containing preassigned nodes, Izv. Vyssh. Uchebn. Zaved. Mat. (1986), no. 11, 44–51, https://www.mathnet.ru/eng/ivm7652",
-  "reference": 165,
-  "license": "Original publication terms; mathematical data and formulas only.",
-  "method": "Evaluate the published exact algebraic simplex formula (5.5), p. 50; no fitting.",
-  "nodes": [
-    [
-      0.552786404500042,
-      0.0,
-      0.0,
-      0.027271187382811406
-    ],
-    [
-      0.0,
-      0.552786404500042,
-      0.0,
-      0.027271187382811406
-    ],
-    [
-      0.0,
-      0.0,
-      0.552786404500042,
-      0.027271187382811406
-    ],
-    [
-      0.3133830541363598,
-      0.3133830541363598,
-      0.3133830541363598,
-      0.08485310451823246
-    ]
-  ]
+ "id": "CA-T3-02-4-PI-RAS86",
+ "domain": "tetra",
+ "dimension": 3,
+ "family": "rasputin_1986",
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "c3v",
+ "origin": "literature",
+ "status": "proven",
+ "author": "G. G. Rasputin",
+ "source": "G. G. Rasputin, Construction of cubature formulas containing preassigned nodes, Izv. Vyssh. Uchebn. Zaved. Mat. (1986), no. 11, 44–51, https://www.mathnet.ru/eng/ivm7652",
+ "reference": 165,
+ "license": "Original publication terms; mathematical data and formulas only.",
+ "method": "Evaluate the published exact algebraic simplex formula (5.5), p. 50; no fitting.",
+ "nodes": [
+  [0.552786404500042, 0.0, 0.0, 0.027271187382811406],
+  [0.0, 0.552786404500042, 0.0, 0.027271187382811406],
+  [0.0, 0.0, 0.552786404500042, 0.027271187382811406],
+  [0.3133830541363598, 0.3133830541363598, 0.3133830541363598, 0.08485310451823246]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.7639320225002104}
 }

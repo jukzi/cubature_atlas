@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-02-4-PI-RAS86",
+ "file": "rules/literature/3d/tetra/asym/rasputin_1986/CA-T3-02-4-PI-RAS86.json",
+ "domain": "tetra",
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d89a99dd82ff5641",
+ "stored": {
+  "res_bound": 4.427770989639168e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.027271187382811406,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.589938196084974e-17,
+  "kratio": 0.6666666666666974,
+  "mode": "sym6",
+  "equations": 6,
+  "unknowns": 6,
+  "dist": 6.589938196084977e-17,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
