@@ -957,5 +957,6 @@
   [0.7311670070360885, 0.38911709866839594, 0.005981960154358417, 0.0008283448601439896]
  ],
  "copied_from": "rules/literature/3d/pyramid/sym/diallo_worku_2026/CA-P3-26-942-PI-DW.json",
- "interpolation": {"condition": 243.20011735887365, "degree": 15}
+ "interpolation": {"condition": 243.20011735887365, "degree": 15},
+ "embedding": {"status":"unavailable","degree":24}
 }

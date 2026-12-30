@@ -130,5 +130,6 @@
   [0.7553139956201396, 0.17837456214470634, 0.23728938797120505, 0.00674611013050797]
  ],
  "symmetry": "none",
- "interpolation": {"condition": 6.9772358451557235, "degree": 6}
+ "interpolation": {"condition": 6.9772358451557235, "degree": 6},
+ "embedding": {"status":"no_reduction","degree":10,"points":116}
 }

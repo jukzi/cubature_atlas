@@ -71,5 +71,6 @@
   [0.45804376736688124, -0.8231091147175453, 0.08333333333333341, 0.02227594245283275]
  ],
  "residual_reported": 5.872466156049605e-16,
- "interpolation": {"condition": 3.050568070637598, "degree": 4}
+ "interpolation": {"condition": 3.050568070637598, "degree": 4},
+ "embedding": {"status":"no_reduction","degree":7,"points":56}
 }

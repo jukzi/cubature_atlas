@@ -680,5 +680,6 @@
  ],
  "residual_reported": 1.6653345369377348e-16,
  "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488, Table 6. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pyr/expanded_hp/(degree,nodes)=(23,665).csv",
- "interpolation": {"condition": 88.37282692669531, "degree": 13}
+ "interpolation": {"condition": 88.37282692669531, "degree": 13},
+ "embedding": {"status":"unavailable","degree":21}
 }

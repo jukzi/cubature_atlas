@@ -5864,5 +5864,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
  "reproduce": {"script": "rules/atlas/asym/equal_weights/search.py", "seed": 42, "command": "python rules/atlas/asym/equal_weights/search.py --domain pyramid --degree 21 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 29, "condition": 40568439754.26767}
+ "interpolation": {"degree": 29, "condition": 40568439754.26767},
+ "embedding": {"status":"unavailable","degree":19}
 }
