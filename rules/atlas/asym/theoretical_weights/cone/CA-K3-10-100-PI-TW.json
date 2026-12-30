@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Theoretical-density cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Theoretical-density cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/cone_tw_gap.py", "seed": 182502, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py --out cone --tries 8 cone 8 TW 58 && python code/cone_tw_gap.py --degree 9 --counts 86 90 96 102 --seconds 115 --seed 182501 --source rules/atlas/asym/theoretical_weights/cone/CA-K3-08-58-PI-TW.json --out results-cone-tw/q9 && python code/cone_tw_gap.py --degree 10 --counts 112 118 124 --seconds 99 --seed 182502 --source results-cone-tw/q9/CA-K3-09-76-PI-TW.json --out results-cone-tw/q10"},
@@ -114,5 +114,6 @@
   [0.4363141277575985, 0.5102674863967437, 0.9646448554609216, 0.008966433715149312],
   [0.36715809396998494, 0.20350642270330765, 0.7382855601717311, 0.021389515224017917]
  ],
- "residual_reported": 2.1203697876423447e-16
+ "residual_reported": 2.1203697876423447e-16,
+ "interpolation": {"degree": 6, "condition": 17.331587859338104}
 }
