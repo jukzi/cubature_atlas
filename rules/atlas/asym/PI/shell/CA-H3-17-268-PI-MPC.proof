@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-17-268-PI-MPC",
+ "file": "rules/atlas/asym/PI/shell/CA-H3-17-268-PI-MPC.json",
+ "domain": "shell",
+ "degree": 17,
+ "points": 268,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "206cd07821430765",
+ "stored": {
+  "res_bound": 1.726915972878408e-15,
+  "res_ok": true,
+  "margin_exact": 9.999999999998899e-05,
+  "minw_exact": 0.002329479692542119,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 4.085685633654817e-10,
+  "equations": 525,
+  "unknowns": 525,
+  "group": 2
+ },
+ "seconds": 82.37,
+ "ok_stored": true,
+ "ok_exist": true
+}
