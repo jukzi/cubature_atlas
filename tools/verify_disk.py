@@ -154,6 +154,15 @@ def rnd(num, den):
 
 def disk_bounds(l, rho0):
     """(sup |Z|, sup |grad Z|, sup |D^2 Z|) of a row of degree l on the disk of radius rho0 (floats, rounded up)."""
+    if rho0 > 1.5:
+        # On radius R >= 1, restriction to a radial line and the Chebyshev
+        # bound give sup |Z| <= (R + sqrt(R**2 - 1))**l <= (2 R)**l.
+        # Apply Markov--Kellogg on the radius-R disk, scaling derivatives
+        # by 1/R and 1/R**2; dropping these factors is conservative.
+        # Evaluate the simpler upper bound exactly for exterior boxes.
+        g = (2 * Fraction(rho0)) ** l
+        return (vr.frac_hi(g), vr.frac_hi(l*l*g),
+                vr.frac_hi(l*l*max(l-1, 0)**2*g))
     g = 1.0 if rho0 <= 1.0 else (rho0 + math.sqrt(rho0 * rho0 - 1.0)) ** l
     g = g * (1.0 + 1e-9)
     return g, float(l * l) * g * (1.0 + 1e-9), float(l * l * max(l - 1, 0) ** 2) * g * (1.0 + 1e-9)
@@ -324,6 +333,34 @@ def axis_group_deviation(Xq, Wq, orbits, gx_pts, Wt, k, refl, coord_bits, weight
     return root, devw
 
 
+def exact_stored_residual(rows, Xq, Wq):
+    """Bound the full Zernike residual directly at the exact stored decimals.
+
+    The common coordinate denominator converts the evaluations to integer
+    polynomial arithmetic; no float or dyadic approximation enters the sum.
+    The constant target pi and the normalisation use its rational enclosure.
+    """
+    d = math.lcm(*(Fraction(v).denominator for p in Xq for v in p))
+    n = max(l for l, _, _ in rows)
+    xy = [(int(Fraction(x)*d), int(Fraction(y)*d)) for x, y in Xq]
+    powers = [gauss_powers(x, y, n) for x, y in xy]
+    radii2 = [x*x+y*y for x, y in xy]
+    weights = [Fraction(w) for w in Wq]
+    pi_lo, pi_hi = PI_FR
+    worst = Fraction(0)
+    for l, m, part in rows:
+        q = q_coefficients(l, m)
+        h = len(q)-1
+        den = d**l
+        total = Fraction(0)
+        for t, pw, w in zip(radii2, powers, weights):
+            radial = sum(a*t**j*d**(2*(h-j)) for j, a in enumerate(q))
+            total += w*Fraction(pw[m][part]*radial, den)
+        absolute = max(abs(total-pi_lo), abs(total-pi_hi)) if l == 0 else abs(total)
+        worst = max(worst, absolute)
+    return float(vr.frac_hi(worst/pi_lo))
+
+
 def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW, *, stored_only=False):
     """Krawczyk proof with the symmetry group `group`; (stored, exist)."""
     N = len(Wq)
@@ -432,6 +469,11 @@ def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW, *, stored_only=
     res_bound = float(up(np.max(up(Fabs + var)) / math.pi))
     if DEBUG:
         print('Fabs max', Fabs.max(), 'var max', var.max(), 'devx', devx_f, 'wsum', wsum)
+    if k == 1 and not refl and res_bound > RES_TOL and rmax0 > 1.5:
+        # A global gradient bound can apply the farthest node's radius to
+        # every weight, excessively inflating decimal-to-dyadic rounding.
+        # The full set of stored Zernike moments is rational (except pi).
+        res_bound = exact_stored_residual(rows, Xq, Wq)
     stored["res_bound"] = res_bound
     stored["res_ok"] = bool(res_bound <= RES_TOL)
     if stored_only:
@@ -467,9 +509,12 @@ def prove_group(n, Xq, Wq, group, coord_bits=EX, weight_bits=EW, *, stored_only=
         dW = rho * sW
         dX = rho * sP
         rho0 = rmax0 + math.sqrt(2.0) * float(dX.max()) + 1e-9
-        if rho0 > 1.5:
+        # Limit the attempted displacement, not the radius of the input.
+        # Interior rules retain the original limit; exterior rules may
+        # already start at radii greater than 1.5.
+        if not math.isfinite(rho0) or rho0 > max(1.5, 2*rmax0):
             return None
-        gh = np.array([disk_bounds(int(l), rho0) for l in ls])          # (M, 3): sup, gradient, hessian
+        gh = np.array([disk_bounds(int(l), rho0) for l in ls])
         V = np.zeros((M, U))
         V[:, :R] = 1.06 * gh[:, 1:2] * (size_a * math.sqrt(2.0) * dX)[None, :]
         w_abs = np.abs(Wrep) + 1e-18
