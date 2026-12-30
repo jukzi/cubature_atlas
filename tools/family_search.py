@@ -350,6 +350,13 @@ def admissible_lower_bound(family, dom, n, quality):
     if n == 1 and quality == "PO":
         # A single node exact for constants and linears is the centroid.
         strengthen(2, "one-node rule must be the interior centroid")
+    if dom == "disk" and n >= 6 and quality == "PI":
+        # Easwaran, Fialkow and Petrovic (2006), Theorem 1.1,
+        # doi:10.1016/j.cam.2005.02.001: no ten-node positive rule
+        # supported on the closed unit disk is exact through degree six.
+        # Moment rank excludes fewer than ten, and higher degrees inherit
+        # this obstruction. Exterior and signed rules are not restricted.
+        strengthen(11, "Easwaran–Fialkow–Petrovic disk degree-six bound")
     if n >= 3 and dom in ("square", "cube", "disk", "ball", "tesseract"):
         # Möller parity bound, valid also for signed/exterior rules:
         # for degree 2s+1 (the preceding odd degree if n is even), let

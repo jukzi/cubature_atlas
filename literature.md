@@ -201,6 +201,12 @@ Minimal degree-six disk rule with prescribed nodes and a degree-two simplex cons
 
 > The paper studies cubature with prescribed nodes, conditions for exactness, evaluation of weights, and reproducing-kernel constructions.
 
+### J. W. Wissmann, T. Becker: Partially Symmetric Cubature Formulas for Even Degrees of Exactness. SIAM J. Numer. Anal. 23 (1986), 676–685. <https://doi.org/10.1137/0723043>
+
+The family `wissmann_becker_1986` contains the partially symmetric square rules for even degrees.
+
+> Summary: Additional symmetry assumptions reduce the moment equations and allow numerical construction of cubature rules of even degree for several planar regions.
+
 ### D. H. Ackley: A Connectionist Machine for Genetic Hillclimbing. Kluwer Academic Publishers (1987). <https://doi.org/10.1007/978-1-4613-1997-9>
 
 Original book reference for the Ackley benchmark function used in the documentation.
@@ -294,6 +300,12 @@ The published four-dimensional spherical designs are included in the literature 
 Section 2 gives Möller's lower bound for centrally symmetric weights in explicit form; cited in the documentation.
 
 > We study cubature formulas for d-dimensional integrals with an arbitrary symmetric weight function of tensor product form. We present a construction that yields a high polynomial exactness: for fixed degree l=5 or l=7 and large dimension, the number of knots is only slightly larger than the lower bound of Möller and much smaller compared to the known constructions. We also show, for any odd degree l=2k+1, that the minimal number of points is almost independent of the weight function. This is also true for the integration over the (Euclidean) sphere.
+
+### C. Easwaran, L. Fialkow, S. Petrović: Can a minimal degree 6 cubature rule for the disk have all points inside? J. Comput. Appl. Math. 185 (2006), 144–165. <https://doi.org/10.1016/j.cam.2005.02.001>
+
+Theorem 1.1 supplies the positive inside lower bound for degree six on the disk. The family `easwaran_fialkow_petrovic_2006` contains optimal-size exterior rules on the disk and triangle.
+
+> Summary: A moment-matrix obstruction excludes ten positive interior nodes on the closed disk at degree six. The authors construct ten-node formulas with just one exterior node, also for the triangle.
 
 ### I. P. Omelyan, V. B. Solovyan: Improved cubature formulae of high degrees of exactness for the square. J. Comput. Appl. Math. 188 (2006) 190–204. <https://doi.org/10.1016/j.cam.2005.04.005>
 

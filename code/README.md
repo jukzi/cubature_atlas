@@ -248,6 +248,10 @@ The EQW/TW Ball family entry points use a proved same-degree equal-mass sibling 
 
 `python code/triangle_warm_degree.py --source rules/atlas/asym/PI/triangle/CA-T2-151-4366-PI-MPC.json --degree 151 --merge-remove 1 --physical --resume warm151-merge.npz --out candidate.json` merges nearby C3 orbits in square-root barycentric angle space, preserving their total mass before joint analytic-Jacobian fitting. Small batches retain much more of the warm solution than large deletions; each new run admits dense work only against available RAM.
 
+### Even-degree published planar formulas
+
+`python code/import_even_degree_sources.py --rule CA-C2-08-16-PI-WB86.json --out /tmp/CA-C2-08-16-PI-WB86.json` reproduces the selected published mathematical tuples for Wissmann–Becker (1986) and Easwaran–Fialkow–Petrović (2006), with the original decimal tokens and attribution. No fitting is performed.
+
 ### Circular cylinder and cone orbit search
 
 `python code/round_volume_search.py --domain cone --degree 7 --min-n 32 --max-n 32 --layout 4,4,3,0 --basis jacobi --starts 8 --max-evals 250 --seconds 40 --seed 20261327 --out candidates` fits signed-permutation D4 orbits with the optional cylinder height reflection. Positive masses and bounded radii/heights are enforced. The direct Jacobi basis uses disk Zernike radial factors times Legendre (cylinder) or the collapsed cone height Jacobi polynomials; the checked monomial moments remain unchanged. Layout order for cone is axial, cardinal, diagonal, generic; cylinder is centre, axial pair, equatorial cardinal, diagonal, generic, paired cardinal, diagonal, generic. Explicit layouts and small start batches allow reproducible reductions without tensor-product files.

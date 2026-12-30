@@ -1,0 +1,21 @@
+{
+  "id": "easwaran_fialkow_petrovic_2006",
+  "tag": "EFP06",
+  "role": "literature",
+  "name": {
+    "en": "Easwaran–Fialkow–Petrović (2006)",
+    "de": "Easwaran–Fialkow–Petrović (2006)"
+  },
+  "short": {
+    "en": "Easwaran–Fialkow–Petrović",
+    "de": "Easwaran–Fialkow–Petrović"
+  },
+  "description": {
+    "en": "Minimal degree-six formulas on the disk and triangle with positive weights and exactly one exterior node.",
+    "de": "Minimale Formeln vom Grad sechs auf Kreisscheibe und Dreieck mit positiven Gewichten und genau einem äußeren Knoten."
+  },
+  "references": [
+    167
+  ],
+  "author": "C. Easwaran, L. Fialkow, S. Petrović"
+}

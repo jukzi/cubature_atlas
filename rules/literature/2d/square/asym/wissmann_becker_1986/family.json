@@ -1,0 +1,21 @@
+{
+  "id": "wissmann_becker_1986",
+  "tag": "WB86",
+  "role": "literature",
+  "name": {
+    "en": "Wissmann–Becker (1986)",
+    "de": "Wissmann–Becker (1986)"
+  },
+  "short": {
+    "en": "Wissmann–Becker",
+    "de": "Wissmann–Becker"
+  },
+  "description": {
+    "en": "Positive quadrature rules on the square, symmetric under one mirror only. Partial symmetry permits efficient formulas of even degree.",
+    "de": "Positive Quadraturregeln auf dem Quadrat mit einer Spiegelachse. Partielle Symmetrie ermöglicht effiziente Formeln geraden Grades."
+  },
+  "references": [
+    166
+  ],
+  "author": "J. W. Wissmann, T. Becker"
+}
