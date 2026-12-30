@@ -1,4 +1,4 @@
-"""Regression tests for the five-family planning table."""
+"""Regression tests for the six-family planning table."""
 from collections import defaultdict
 from pathlib import Path
 import sys
@@ -52,7 +52,7 @@ class SearchPlanTests(unittest.TestCase):
             ("boundary_collocated", "triangle"): [record("boundary_collocated", "triangle", 7, 22)],
             ("equal_weights", "torus"): [record("equal_weights", "torus", 3, 8)],
         })
-        meta = {"boundary_collocated": {"filter": {"geometry": 4}}}
+        meta = {"boundary_collocated": {"filter": {"geometry": 5}}}
         cover = planner.category_coverage(cat, meta, 20)
         self.assertEqual(cover["symmetric", "triangle"][7], 22)
         self.assertEqual(cover["interpolation", "triangle"][7], 22)
@@ -65,6 +65,37 @@ class SearchPlanTests(unittest.TestCase):
             exact = planner.plan(maximum=7, families=("interpolation",),
                                  domains=("triangle",), exact_family=True, copies=False)
             self.assertTrue(any(j.degree == 1 and j.cover == 22 for j in exact))
+
+    def test_embedded_is_exact_degree_and_independent_geometry(self):
+        cat = defaultdict(list, {
+            ("embedded", "triangle"): [record("embedded", "triangle", 7, 18)],
+            ("interpolation", "triangle"): [record("interpolation", "triangle", 5, 21)],
+        })
+        meta = {"embedded": {"filter": {"geometry": 1, "embedded": True}},
+                "interpolation": {"filter": {"geometry": 4}}}
+        cover = planner.category_coverage(cat, meta, 9)
+        self.assertEqual(cover["embedded", "triangle"][7], 18)
+        self.assertNotIn(5, cover["embedded", "triangle"])
+        self.assertNotIn(7, cover["symmetric", "triangle"])
+        with patch.object(planner,"inventory",return_value=(cat,meta)):
+            jobs = planner.plan(maximum=7,families=("embedded",),
+                                domains=("triangle",),coverage_only=True,copies=False)
+        self.assertEqual({j.degree for j in jobs},{3,4,5,6})
+
+    def test_partial_pair_total_cost(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"pair.json"
+            path.write_text(json.dumps({"points":12,"embedding":{"extra_nodes":[[0,0,1],[1,1,1]]}}))
+            row = planner.Record("embedded","triangle",7,12,path,False)
+            self.assertEqual(planner.best_by_degree([row]),{7:14})
+            cat = defaultdict(list,{
+                ("embedded","triangle"): [row],
+                ("PI","triangle"): [record("PI","triangle",7,13)],
+            })
+            with patch.object(planner,"embedded_record",return_value=13):
+                self.assertEqual(planner.category_coverage(cat,{},10)["embedded","triangle"][7],13)
 
     def test_hyperball_boundary_solver_capability(self):
         with patch.object(planner, "inventory", return_value=(defaultdict(list), {})), \

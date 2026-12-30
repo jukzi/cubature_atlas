@@ -479,6 +479,12 @@ Non-symmetric tetrahedron rules, degrees 2 to 20. Its node counts are in the col
                     p
                     is increased, though in some cases nonmonotonic convergence is observed.
 
+### L. M. M. van den Bos, B. Sanderse, W. Bierbooms, G. van Bussel: [Generating nested quadrature rules with positive weights based on arbitrary sample sets](https://arxiv.org/abs/1809.09842). SIAM/ASA J. Uncertainty Quantification 8 (2020), 139–169. <https://doi.org/10.1137/18M1213373>.
+
+The positive null-space elimination idea is used for fixed-node lower-degree companions in `tools/embedding.py`, with the exact reference moments of the Atlas domains rather than empirical sample moments.
+
+> Summary: positive nested formulas are obtained by using null-space directions of the Vandermonde system to select nodes from samples, including dependent distributions.
+
 ### D. M. Williams, C. V. Frontin, E. A. Miller, D. L. Darmofal: A family of symmetric, optimized quadrature rules for pentatopes. Comput. Math. Appl. 80 (2020) 1405–1420. <https://doi.org/10.1016/j.camwa.2020.07.004>
 
 Fully symmetric positive interior rules on the pentatope with 1, 5, 15, 35, 70 and 126 points (degrees 1, 2, 3, 5, 6, 8), family `williams_2020`, made by `code/import_williams_2020.py` from the orbit parameters of Section 4; its counts are in the column N_Lit of the domain pentatope.
@@ -817,12 +823,6 @@ The compressed rules require permutation-invariant integrands (Remark 3), so the
 A possible extension of the LegendrePhase reference scale to Jacobi-weighted coordinates on simplices; not implemented or tested. The paper's algorithms primarily address parameters $\alpha,\beta\in(-1/2,1/2)$, so their applicability to the simplex weights needs separate examination.
 
 Summary in our own words: the authors exploit a slowly varying phase associated with Jacobi's equation to accelerate polynomial evaluation, forward and inverse transforms, and Gaussian quadrature construction; numerical experiments assess the algorithms.
-
-### L. M. M. van den Bos, B. Sanderse, W. Bierbooms, G. van Bussel: [Generating nested quadrature rules with positive weights based on arbitrary sample sets](https://arxiv.org/abs/1809.09842). SIAM/ASA J. Uncertainty Quantification 8 (2020), 139–169. <https://doi.org/10.1137/18M1213373>.
-
-Candidate for positive interpolatory node selection and continuation; the sampling measure is application-specific, not a tabulated constant-density prism or pyramid rule.
-
-> Summary: positive nested formulas are obtained by using null-space directions of the Vandermonde system to select nodes from samples, including dependent distributions.
 
 ### P. Breiding, K. Rose, S. Timme: Certifying zeros of polynomial systems using interval arithmetic. arXiv:2011.05000 (2020). <https://arxiv.org/abs/2011.05000>
 

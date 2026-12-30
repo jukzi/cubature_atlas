@@ -236,6 +236,7 @@ for(const [dom,D] of Object.entries(DOM)){
 const assert=require('assert'),html=require('fs').readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const st={dom:'triangle',src:'lit',n:1},LANG='de',t=String,escA=String,fmt=String;
+const quality={geometry:2,weights:1};eval(read('function pairDegree(', 'function qualityForDomain('));
 const make=(id,role,order,tag,de)=>({id,role,tableOrder:order,tag,short:{de,en:id}});
 const po=make('po','po',10,'MPC','Metadaten PO'),pi=make('pi','pi',20,'MPC','Metadaten PI');
 const own=[make('sym','own',30,'MSYM','Symmetrisch'),make('sbp','own',40,'SBP','Randkollokiert'),
@@ -308,6 +309,7 @@ const assert=require('assert');
 const html=require('fs').readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const st={dom:'interval',src:'lob',n:768,hide:{}};
+const quality={geometry:2,weights:1};eval(read('function pairDegree(', 'function qualityForDomain('));
 const DOM={interval:{maxn:901,cols:[],lab:{en:'Interval'},low:[],abz:Array(901).fill(1)},
            triangle:{maxn:300}};
 const formulaDegrees=[17,21,51,101,201,203,251,383,501,751,767,769];
@@ -1075,6 +1077,7 @@ const fs = require('fs'), assert = require('assert');
 const html = fs.readFileSync('site_template/index.html','utf8');
 const section = (start,end) => html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
 const irc={}, DOM={interval:{dim:1,box:true}}, st={fn:'cos'}, EXMX=()=>200;
+const quality={geometry:2,weights:1};eval(section('function ruleCost(', 'function qualityForDomain('));
 const ruleFor=(dom,n,k)=>interpRule(k,n);
 eval(section('function symN(', 'var D1SRC').replace('/*__NEWTON_COTES__*/null',
     fs.readFileSync(0,'utf8')));
@@ -1167,6 +1170,7 @@ assert.strictEqual(exactValue('pyramid','runge').val,0.04516870174128487);
 assert.ok(!html.includes('function refIntegral(')&&!html.includes('function analytic('));
 assert.ok(!html.includes('refCache')&&!html.includes('window.__selftest='));
 const st={dom:'triangle',fn:'gosc',src:'found'}, normSrc=()=>st.src, EXMX=()=>1;
+const quality={geometry:2,weights:1};eval(read('function ruleCost(', 'function qualityForDomain('));
 const ruleFor=()=>({n:1,pts:[[0,0,1]]}), viewRuleAt=()=>ruleFor();
 eval(read('function evalRulePts(', '/* Estimate of the relative rounding'));
 eval(read('var exErrCache=', 'function fnButtons('));
@@ -1201,9 +1205,9 @@ for(const fn of [exErrors,exErrorsExact]){
             self.skipTest("node not installed")
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
-        helper = tpl[tpl.index("function efficiencyCounts("):tpl.index("function chartLabel(")]
+        helper = tpl[tpl.index("function ruleCost("):tpl.index("function qualityForDomain(")] + tpl[tpl.index("function efficiencyCounts("):tpl.index("function chartLabel(")]
         harness = """
-const st = {dom: 'square'};
+const st = {dom: 'square'},quality={geometry:2,weights:1};
 const MX = () => 6;
 const EFF_FAMILIES = {test: {rules: {square: [
   {deg: 2, n: 8}, {deg: 3, n: 9}, {deg: 5, n: 8}, {deg: 5, n: 10}
@@ -1213,9 +1217,44 @@ const result = efficiencyCounts('test');
 if (JSON.stringify(result) !== JSON.stringify([null, 8, null, null, 8, null])) {
   throw Error(JSON.stringify(result));
 }
+quality.geometry=3;
+const partial={deg:5,n:7,embedding:{points:4,shared:2,extra:2,evaluations:9}};
+const full={deg:5,n:10,embedding:{points:5,shared:5,extra:0,evaluations:10}};
+EFF_FAMILIES.test.rules.square=[partial,full,{deg:3,n:5,embedding:{points:2,shared:1,extra:1,evaluations:6}}];
+const pairs=efficiencyCounts('test');
+if(JSON.stringify(pairs)!==JSON.stringify([null,null,6,null,9,null]))throw Error(JSON.stringify(pairs));
+if(ruleCost(partial)!==9||ruleRank(partial,full)>=0||partial.n!==7)throw Error('wrong pair ranking');
 """
         proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_partial_embedding_selection_cost_keeps_high_nodes(self):
+        script = r"""
+const assert=require('assert'),html=require('fs').readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const quality={geometry:3,weights:1},fmt=String;
+eval(read('function pairDegree(', 'function qualityForDomain('));
+const p=(id,n,lower,shared)=>({id,deg:5,n,embedding:{degree:3,points:lower,shared,extra:lower-shared,evaluations:n+lower-shared},src:id});
+const partial=p('partial',7,4,2),full=p('full',10,5,5),tooExpensive=p('low-high-count',6,5,1),tied=p('tied',9,5,5);
+const list=[tooExpensive,full,tied,partial];
+const famOf=()=>({f:{rules:{square:list}}}),isF=()=>true;
+eval(read('function famRule(', '/* literature count of exactly degree'));
+eval(read('function selectLiterature(', 'function rebuildColumns('));
+assert.strictEqual(famRule('f:test','square',4),null);
+assert.strictEqual(famRule('f:test','square',5).id,'partial');
+assert.strictEqual(famRule('f:test','square',5).n,7);
+assert.strictEqual(exactBest(list,5).id,'partial');
+const selection=selectLiterature(5,[],list,{},[]);
+assert.strictEqual(selection.rule.id,'partial');
+assert.strictEqual(selection.n,9);
+assert.strictEqual(selection.rule.n,7);
+quality.geometry=1;
+assert.strictEqual(exactBest(list,5).id,'low-high-count');
+assert.strictEqual(famRule('f:test','square',5).n,6);
+assert.strictEqual(selectLiterature(5,[],list,{},[]).n,6);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     def test_figure_search_angle_scales(self):
         node = shutil.which("node")

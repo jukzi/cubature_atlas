@@ -1,0 +1,25 @@
+{
+  "id": "embedded",
+  "tag": "EMB",
+  "role": "own",
+  "tableOrder": 34,
+  "filter": {
+    "geometry": 1,
+    "embedded": true,
+    "weights": ["positive"]
+  },
+  "quality": "PI",
+  "name": {
+    "en": "Embedded cubature",
+    "de": "Eingebettete Kubatur"
+  },
+  "short": {
+    "en": "Embedded",
+    "de": "Eingebettet"
+  },
+  "description": {
+    "en": "Positive cubature pairs on the closed domain with degrees differing by two. The lower-degree rule uses strictly fewer nodes and shares at least one node with the larger rule and uses its own weights. It may have additional nodes outside that shared set; the union determines the required evaluations.",
+    "de": "Positive Kubaturpaare auf dem abgeschlossenen Gebiet mit einem Gradabstand von zwei. Die Regel niedrigeren Grades verwendet strikt weniger Knoten und teilt mindestens einen Knoten mit der größeren Regel und nutzt eigene Gewichte. Zusätzliche Knoten sind zulässig; die Vereinigung der Knoten bestimmt die Zahl der Funktionsauswertungen."
+  },
+  "references": []
+}

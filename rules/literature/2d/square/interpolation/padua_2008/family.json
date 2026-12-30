@@ -3,7 +3,7 @@
   "tag": "PAD08",
   "role": "literature",
   "filter": {
-    "geometry": 3,
+    "geometry": 4,
     "weights": []
   },
   "name": {

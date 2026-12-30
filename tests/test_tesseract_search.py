@@ -17,7 +17,7 @@ from fractions import Fraction
 class TesseractSearchTests(unittest.TestCase):
     def test_only_supported_families_register_4d(self):
         supported = (search.PI, *search.SYMMETRIC, *search.BOUNDARY,
-                     "equal_weights", "theoretical_weights")
+                     "equal_weights", "theoretical_weights", "embedded")
         for f,domains in search.DOMAINS.items():
             self.assertEqual('tesseract' in domains, f in supported)
             self.assertEqual('pentatope' in domains, f in supported)

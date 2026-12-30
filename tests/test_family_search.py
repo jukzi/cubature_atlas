@@ -329,8 +329,8 @@ class SearchTests(unittest.TestCase):
         from efficiency_reference import reference
         from math import ceil
         for family, geometry, weights in [
-            ("equal_weights",0,2), ("boundary_collocated",4,1),
-            ("boundary_collocated_recursive",4,1),
+            ("equal_weights",0,2), ("boundary_collocated",5,1),
+            ("boundary_collocated_recursive",5,1),
         ]:
             with self.subTest(family=family):
                 expected=ceil(reference("cube",21,geometry,weights)[0]-1e-10)

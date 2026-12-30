@@ -26,7 +26,7 @@ def rule_spec(rule):
         return rule["filter"]
     q = rule.get("q", "")
     return {
-        "geometry": (4 if rule.get("bc") else 2 if (rule.get("sym") or [""])[0] == "full" else 1)
+        "geometry": (5 if rule.get("bc") else 2 if (rule.get("sym") or [""])[0] == "full" else 1)
         if q.endswith("I") else 0,
         "weights": ["positive"] if q.startswith("P") else [],
     }
@@ -42,6 +42,8 @@ def family_spec(family, domain):
 
 
 def matches(spec, geometry=GEOMETRY, weights=WEIGHTS):
+    if geometry == 3:
+        return spec.get("geometry",0) >= 1 and bool(spec.get("embedded")) and (weights is None or weights in spec.get("embeddedWeights", []))
     return spec.get("geometry", 0) >= geometry and (weights is None or weights in spec.get("weights", []))
 
 
@@ -52,7 +54,7 @@ def family_matches(family, domain, rules, geometry=GEOMETRY, weights=WEIGHTS):
 
 
 def domain_limit(data, domain):
-    return min([4] + [(family.get("filter") or {}).get("geometryLimitByDomain", {}).get(domain, 4)
+    return min([5] + [(family.get("filter") or {}).get("geometryLimitByDomain", {}).get(domain, 5)
                       for family in data.get("families", [])])
 
 
@@ -61,7 +63,7 @@ def geometry_limits(data):
     for _, domains in GROUPS:
         for domain in domains:
             lim = domain_limit(data, domain)
-            if lim < 4:
+            if lim < 5:
                 limits[domain] = lim
     return limits
 
@@ -72,12 +74,14 @@ def family_source(family, domain, rules, geometry=GEOMETRY, weights=WEIGHTS):
         return "found"
     if role == "po":
         return "out"
+    if geometry == 3 and family.get("formula"):
+        return "f:" + family["id"]
     if family.get("formula"):
         return family["formula"]
     if role == "literature":
         # The browser only offers named literature-family selectors on
         # the interval, and only if every stored member satisfies the filter.
-        if set(family.get("rules", {})) <= {"interval"} and family_matches(family, domain, rules, geometry, weights):
+        if set(family.get("rules", {})) <= {"interval"} and (geometry == 3 or family_matches(family, domain, rules, geometry, weights)):
             return "f:" + family["id"]
         return "lit"
     return "f:" + family["id"]
@@ -130,7 +134,7 @@ def gauss_count(domain, degree):
 def formula_candidates(data, domain, n, geometry=GEOMETRY, weights=WEIGHTS):
     # Only stored interval formula families are represented on Home.
     # Multidimensional Gauss products are intentionally not candidates.
-    if domain != "interval":
+    if domain != "interval" or geometry == 3:
         return
     stored = data.get("stored", {})
     filters = dict(data.get("formulaFilters", {}))
@@ -165,10 +169,10 @@ def best_table(data, geometry=GEOMETRY, weights=WEIGHTS):
                 continue
             candidates = []
             for family in data.get("families", []):
-                if domain != "interval" and family.get("formula") == "gauss":
+                if (family.get("embeddedOnly") and geometry != 3) or (domain != "interval" and family.get("formula") == "gauss"):
                     continue
                 rules = family.get("rules", {}).get(domain, [])
-                if family.get("role") == "literature":
+                if geometry == 3 or family.get("role") == "literature":
                     selected = [r for r in rules if matches(rule_spec(r), geometry, weights)]
                 else:
                     selected = rules if family_matches(family, domain, rules, geometry, weights) else []
@@ -176,14 +180,16 @@ def best_table(data, geometry=GEOMETRY, weights=WEIGHTS):
                     continue
                 src = family_source(family, domain, rules, geometry, weights)
                 label = family_short_label(family, data.get("lang", "en"))
-                candidates.extend(dict(id=r["id"], n=r["n"], deg=r["deg"], src=src, label=label)
+                candidates.extend(dict(id=r["id"], n=r["n"], deg=r["deg"], src=src, label=label, lower=(r.get("embedding") or {}).get("points"),
+                                       evaluations=(r.get("embedding") or {}).get("evaluations",r["n"]),
+                                       shared=(r.get("embedding") or {}).get("shared"), extra=(r.get("embedding") or {}).get("extra",0))
                                   for r in selected if r.get("id") and r.get("n", 0) > 0)
 
             for n in range(1, MAX_DEGREE+1):
-                eligible = [r for r in candidates if r["deg"] >= n]
+                eligible = [r for r in candidates if (r["deg"] == n if geometry == 3 else r["deg"] >= n)]
                 eligible.extend(formula_candidates(data, domain, n, geometry, weights))
                 if eligible:
-                    best[domain, n] = min(eligible, key=_rank_rule)
+                    best[domain, n] = min(eligible, key=(lambda r: (r["evaluations"], r.get("lower") or r["n"], *_rank_rule(r)[1:])) if geometry == 3 else _rank_rule)
     return best
 
 
@@ -199,19 +205,19 @@ def home_matrix_payload(data, lang):
     home_rules = []
     home_matrix = {}
     families = data.get("families", [])
-    for g in range(5):
+    for g in range(6):
         for w_idx, w_name in enumerate(WEIGHT_NAMES):
             combo = {}
             for _, domains in GROUPS:
                 for domain in domains:
-                    if g > limits.get(domain, 4):
+                    if g > limits.get(domain, 5):
                         continue
                     candidates = []
                     for family in families:
-                        if domain != "interval" and family.get("formula") == "gauss":
+                        if (family.get("embeddedOnly") and g != 3) or (domain != "interval" and family.get("formula") == "gauss"):
                             continue
                         rules = family.get("rules", {}).get(domain, [])
-                        if family.get("role") == "literature":
+                        if g == 3 or family.get("role") == "literature":
                             selected = [r for r in rules if matches(rule_spec(r), g, w_name)]
                         else:
                             selected = rules if family_matches(family, domain, rules, g, w_name) else []
@@ -220,7 +226,9 @@ def home_matrix_payload(data, lang):
                         src = family_source(family, domain, rules, g, w_name)
                         label = family_short_label(family, lang)
                         candidates.extend(
-                            {"id": r["id"], "n": r["n"], "deg": r["deg"], "src": src, "label": label}
+                            {"id": r["id"], "n": r["n"], "deg": r["deg"], "src": src, "label": label, "lower": (r.get("embedding") or {}).get("points"),
+                             "evaluations":(r.get("embedding") or {}).get("evaluations",r["n"]),
+                             "shared":(r.get("embedding") or {}).get("shared"), "extra":(r.get("embedding") or {}).get("extra",0)}
                             for r in selected if r.get("id") and r.get("n", 0) > 0
                         )
                     if not candidates:
@@ -228,12 +236,14 @@ def home_matrix_payload(data, lang):
                     row = []
                     has_any = False
                     for n in range(1, MAX_DEGREE + 1):
-                        eligible = [r for r in candidates if r["deg"] >= n]
+                        eligible = [r for r in candidates if (r["deg"] == n if g == 3 else r["deg"] >= n)]
                         if not eligible:
                             row.append(-1)
                             continue
-                        best = min(eligible, key=_rank_rule)
+                        best = min(eligible, key=(lambda r: (r["evaluations"], r.get("lower") or r["n"], *_rank_rule(r)[1:])) if g == 3 else _rank_rule)
                         key = (best["n"], best["deg"], best["src"], best["id"], best["label"])
+                        if g == 3:
+                            key += (best["lower"],best["evaluations"],best["shared"] if best["shared"] is not None else best["lower"],best["extra"])
                         idx = rule_index.get(key)
                         if idx is None:
                             idx = len(home_rules)
@@ -254,12 +264,12 @@ def home_matrix_payload(data, lang):
 
 def domain_href(domain):
     return "./?" + urlencode(dict(tab="stats", dom=domain, geometry=str(GEOMETRY),
-                                  weights="1", qualityVersion="2"))
+                                  weights="1", qualityVersion="3"))
 
 
 def home_href(domain, rule):
     query = dict(tab="rule", dom=domain, n=str(rule["deg"]), src=rule["src"],
-                 geometry=str(GEOMETRY), weights="1", qualityVersion="2")
+                 geometry=str(GEOMETRY), weights="1", qualityVersion="3")
     if rule["id"]:
         query["rule"] = rule["id"]
     return "./?" + urlencode(query)

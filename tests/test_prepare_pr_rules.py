@@ -134,6 +134,7 @@ class PreparePrRulesTests(unittest.TestCase):
         self.assertFalse(ppr.should_minimize("po", "square", "NO"))
         self.assertFalse(ppr.should_minimize("own", "triangle", "PI", family="boundary_collocated"))
         self.assertFalse(ppr.should_minimize("own", "square", "PI", family="boundary_collocated"))
+        self.assertFalse(ppr.should_minimize("own", "square", "PI", family="embedded"))
         self.assertTrue(ppr.should_minimize("own", "square", "PI", family="minimal_fully_symmetric"))
 
     def test_minimize_timeout_keeps_original_rule(self):
@@ -378,6 +379,7 @@ class PreparePrRulesTests(unittest.TestCase):
                 self.assertEqual(after.pop("status"), "proven")
                 self.assertEqual(after.pop("symmetry"), "full")
                 self.assertEqual(after.pop("interpolation"), {"degree": 0, "condition": 1.0})
+                self.assertEqual(after.pop("embedding"), {"status": "not_applicable"})
                 self.assertEqual(before, after)
                 self.assertEqual(set(changed_list.read_text().splitlines()),
                                  {path.relative_to(repo).as_posix(), sidecar.relative_to(repo).as_posix()})

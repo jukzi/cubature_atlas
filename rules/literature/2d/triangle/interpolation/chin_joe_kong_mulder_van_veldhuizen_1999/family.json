@@ -4,7 +4,7 @@
   "role": "literature",
   "quality": "PI",
   "filter": {
-    "geometry": 3,
+    "geometry": 4,
     "weights": [
       "positive"
     ]

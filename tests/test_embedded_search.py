@@ -1,0 +1,120 @@
+"""Joint shared-node fitting and planner/dispatcher checks."""
+import argparse
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"tools"))
+sys.path.insert(0,str(ROOT/"code"))
+import embedded_search as emb
+import build_atlas as atlas
+import family_search
+import search_plan
+
+
+class EmbeddedSearchTests(unittest.TestCase):
+    def test_domain_charts(self):
+        rng = np.random.default_rng(42)
+        for domain in emb.DOMAINS:
+            with self.subTest(domain=domain):
+                p = rng.uniform(.05,.95,(6,emb.intrinsic_dimension(domain)))
+                x = emb.map_nodes(domain,p)
+                self.assertGreaterEqual(atlas.margin(domain,x),-atlas.INSIDE_TOL)
+                np.testing.assert_allclose(emb.map_nodes(domain,emb.chart(domain,x)),x,atol=2e-15,rtol=0)
+
+    def test_joint_jacobian(self):
+        rng = np.random.default_rng(5)
+        for domain in ("triangle","square","torus","sphere3","cone"):
+            with self.subTest(domain=domain):
+                system = emb.PairSystem(domain,3,5,3)
+                p = rng.uniform(.1,.9,(5,system.d))
+                z = system.pack(p,np.full(5,.2),np.full(3,1/3))
+                direction = rng.normal(size=len(z))
+                h = 1e-6
+                expected = (system.evaluate(z+h*direction)-system.evaluate(z-h*direction))/(2*h)
+                np.testing.assert_allclose(system.evaluate(z,True)@direction,expected,rtol=2e-7,atol=2e-7)
+
+    def test_joint_square_pair(self):
+        # Four Gauss product nodes integrate the square through degree 3; an
+        # opposite pair of them integrates degree 1 with its own weights.
+        a = 1/np.sqrt(3)
+        x = np.array([[-a,-a],[a,a],[a,-a],[-a,a]])
+        system = emb.PairSystem("square",3,4,2)
+        p = emb.chart("square",x)+np.random.default_rng(4).normal(0,.01,x.shape)
+        result = system.solve(p,np.full(4,.25),np.full(2,.5))
+        self.assertIsNotNone(result)
+        self.assertTrue(emb.valid_pair("square",3,*result))
+        r = emb.candidate_record("square",3,result,None,"python test",4)
+        self.assertEqual(r["embedding"]["degree"],1)
+        self.assertEqual(r["embedding"]["points"],2)
+        self.assertEqual([i for i,w in r["embedding"]["weights"]],[0,1])
+
+    def test_partial_pair_and_jacobian(self):
+        a = 1/np.sqrt(3)
+        b = .8
+        # First high node is also a lower node; the lower-only mirror is
+        # intentionally not a high node, and receives its own nonzero weight.
+        x = np.array([[a,a],[-a,-a],[a,-a],[-a,a],[-b,-b]])
+        system = emb.PairSystem("square",3,4,2,extra=1)
+        wl = np.array([b/(a+b),a/(a+b)])
+        p = emb.chart("square",x)
+        z = system.pack(p,np.full(4,.25),wl)
+        direction = np.random.default_rng(42).normal(size=len(z))
+        h = 1e-6
+        fd = (system.evaluate(z+h*direction)-system.evaluate(z-h*direction))/(2*h)
+        np.testing.assert_allclose(system.evaluate(z,True)@direction,fd,rtol=2e-7,atol=2e-7)
+        result = system.solve(p+np.random.default_rng(4).normal(0,.01,p.shape),np.full(4,.25),wl)
+        self.assertIsNotNone(result)
+        self.assertTrue(emb.valid_pair("square",3,*result))
+        self.assertEqual(emb.pair_cost(result),(5,2))
+        rule = emb.candidate_record("square",3,result,None,"python test",4)
+        self.assertEqual(rule["points"],4)
+        self.assertEqual(len(rule["nodes"]),4)
+        self.assertEqual(rule["embedding"]["points"],2)
+        self.assertEqual(len(rule["embedding"]["weights"]),1)
+        self.assertEqual(len(rule["embedding"]["extra_nodes"]),1)
+        from embedding import validate
+        self.assertEqual(validate(rule),[])
+        costs = [emb.pair_cost(p) for p in emb.elimination_starts(result)]
+        self.assertTrue(all(c<(5,2) for c in costs))
+        self.assertIn((4,2),costs)
+        with self.assertRaises(ValueError):
+            emb.PairSystem("square",3,4,4,extra=1)
+
+    def test_joint_triangle_known_pair(self):
+        # Degree-3 symmetric TRI rule with six nodes; the lower rule on
+        # three rotationally related nodes is a true positive degree-1 rule.
+        # Use a simple stable joint layout, not the incidental ordering of
+        # the stored high nodes, and check a perturbed start in the solver.
+        a = .1
+        b = .2
+        p1 = np.array([[a,b],[b,1-a-b],[1-a-b,a]])
+        p2 = np.array([[b,a],[a,1-a-b],[1-a-b,b]])
+        x = np.vstack([p1,p2])
+        sy = emb.PairSystem("triangle",3,6,3)
+        result = sy.solve(emb.chart("triangle",x),np.full(6,1/6),np.full(3,1/3))
+        self.assertIsNotNone(result)
+        self.assertTrue(emb.valid_pair("triangle",3,*result))
+
+    def test_dispatch_plan(self):
+        self.assertNotIn("interval",family_search.DOMAINS["embedded"])
+        self.assertTrue(search_plan.meaningful("embedded","triangle",4))
+        self.assertFalse(search_plan.meaningful("embedded","triangle",1))
+        folder = ROOT/"rules/atlas/asym/embedded"
+        args = argparse.Namespace(seed=4,tries=3,timeout=60,planned_estimate=5,
+                                  max_dense_elements=None,author="test",solver="auto",starter="auto")
+        with tempfile.TemporaryDirectory() as tmp:
+            job = family_search.Search(folder,"triangle",3,args,Path(tmp))
+            with patch.object(job,"run") as run:
+                job.solve()
+            self.assertEqual(run.call_args.args[0],"embedded_search.py")
+            self.assertIn("--estimate",run.call_args.args)
+
+
+if __name__=="__main__":
+    unittest.main()

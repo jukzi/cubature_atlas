@@ -244,7 +244,7 @@ def mathematical_reference(dom,q,geometry,weights):
     Both geometric and weight restrictions are effective user filter levels.
     """
     d=DIM[dom]
-    if geometry==4 and weights==3 and dom in ("interval","triangle","square","tetra","cube"):
+    if geometry==5 and weights==3 and dom in ("interval","triangle","square","tetra","cube"):
         # The prescribed density vanishes on these boundaries; positive boundary weights are impossible.
         return None,"incompatible"
     fixed=weights>=2
@@ -252,12 +252,22 @@ def mathematical_reference(dom,q,geometry,weights):
     val=(dimension(dom,q)-int(fixed))/(d+int(not fixed))
     kind="fixed" if fixed else "mclaren"
     # Interpolation does not require full symmetry or a prescribed degree p.
-    if geometry in (2,4):
+    if geometry in (2,5):
         sym=symmetry_estimate(dom,q,fixed,fixed and not equal)
         if sym is not None:
             val=sym
             kind=("worku" if dom in ("triangle","tetra") and not fixed else
                   "zaidi" if dom=="square" and not fixed else "orbit")
+    if geometry == 3:
+        if q < 3:
+            return None, "embedded"
+        # Unique locations, separate weights. T distinct evaluations, H <= T
+        # upper nodes, K <= H-1 lower nodes; use at most T-1 lower weights
+        # for the conservative counting estimate;
+        # this is a heuristic, not a proven lower bound.
+        moments = dimension(dom,q) + dimension(dom,q-2)
+        val = max(val, (moments - 2)/d if fixed else (moments + 1)/(d+2))
+        kind = "embedded"
     rank=dimension(dom,q//2)
     if rank>val:
         val,kind=rank,"rank"
@@ -267,7 +277,7 @@ def mathematical_reference(dom,q,geometry,weights):
         if raw>val:
             val=ceil(raw-1e-10)
             kind="bernstein"
-    if geometry==4:
+    if geometry==5:
         b,interior=boundary_minimum(dom,q)
         if b:
             # A boundary node loses at least one free position parameter.
@@ -289,9 +299,9 @@ def applicable_factor(dom, q, geometry, weights):
     """The most restrictive applicable factor, never a product of factors."""
     factors = empirical_factors()
     classes = []
-    if geometry == 3:
+    if geometry == 4:
         classes.append("interpolation")
-    elif geometry == 4:
+    elif geometry == 5:
         classes.append("boundary")
     if weights == 2 or (weights == 3 and dom in ("sphere","sphere3","ball","hyperball")):
         classes.append("equal")
@@ -345,7 +355,7 @@ def _build_tables(max_degrees):
             # First nine entries retain the original layout for old clients.
             # Interpolation has its own empirical reference in the last three.
             row=[]
-            for g in (0,2,4,3):
+            for g in (0,2,5,4,3):
                 for w in (1,2,3):
                     row.append(reference_details(dom,q,g,w))
             rows.append(row)

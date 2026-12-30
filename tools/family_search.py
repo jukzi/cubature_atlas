@@ -52,6 +52,7 @@ DOMAINS = {
     "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D + NEW_DOMAINS,
     **{f: () for f in DISABLED},
     "equal_weights": ALL + NEW_DOMAINS + FOUR_D,
+    "embedded": tuple(d for d in atlas.DOMAINS if d != "interval"),
     "interpolation": INTERPOLATORY_DOMAINS,
     "theoretical_weights": ALL + NEW_DOMAINS + FOUR_D,
     PI: ALL + FOUR_D + NEW_DOMAINS,
@@ -520,12 +521,15 @@ def estimate(family, dom, n, rows):
     if family == "interpolation":
         from add_interpolation import space_dimension
         return space_dimension(dom, n)
+    if family == "embedded":
+        from embedded_search import expected_counts
+        return expected_counts(dom,n)[0]
     nearby = _catalog_estimate(family, dom, n, rows)
     from efficiency_reference import DIM, reference, applicable_factor
     if dom not in DIM:
         return nearby
     if family in BOUNDARY:
-        geometry, weights = 4, 1
+        geometry, weights = 5, 1
     elif family == "equal_weights" or (family == "theoretical_weights" and
                                        dom in ("sphere","sphere3","torus")):
         geometry, weights = 0, 2
@@ -731,7 +735,18 @@ class Search:
         if not m or int(m[2]) != self.n or m[1] != atlas.SYM[self.dom]:
             return
         count = int(m[3])
-        if self.count is not None and count >= self.count:
+        lower_count = None
+        if self.family=="embedded":
+            try:
+                candidate = load_rule(path)
+                info = candidate["embedding"]
+                count += len(info.get("extra_nodes",[]))
+                lower_count = info["points"]
+            except (OSError,ValueError,KeyError,TypeError):
+                return
+            if self.count is not None and (count,lower_count) >= (self.count,getattr(self,"embedded_lower_count",float("inf"))):
+                return
+        elif self.count is not None and count >= self.count:
             return
         if self.quality != "PI" and count > self.upper:
             return
@@ -748,6 +763,8 @@ class Search:
             return
         self.best = path
         self.count = count
+        if lower_count is not None:
+            self.embedded_lower_count = lower_count
         print(f"Accepted {path.name}", flush=True)
 
     def fitted(self, x, w, method, reproduce=None):
@@ -829,7 +846,7 @@ class Search:
             if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "disk_lambert_search.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             if script in ("neg_weight_search.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "equal_lm_4d.py", "tw4d_lm.py",
-                          "cone_tw_gap.py", "ball_tw_continue.py") and result.stdout.strip():
+                          "cone_tw_gap.py", "ball_tw_continue.py", "embedded_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith((
@@ -876,7 +893,7 @@ class Search:
                             f"Search with {script}; complete orbit layouts and smaller point-count trials.")
         advanced = script in ("round_equal_search.py", "interpolatory_search.py", "collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
         advanced = advanced or script in ("new_domain_symmetric.py", "ball_sbp_collocated.py", "disk_boundary_collocated_search.py", "hyperball_sbp.py", "prism_sbp_warm.py")
-        advanced = advanced or script in ("equal_lm_4d.py", "tw4d_lm.py", "cone_tw_gap.py", "ball_tw_continue.py")
+        advanced = advanced or script in ("equal_lm_4d.py", "tw4d_lm.py", "cone_tw_gap.py", "ball_tw_continue.py", "embedded_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced or script == "pyramid_sbp.py":
                 r = load_rule(path)
@@ -2105,7 +2122,11 @@ class Search:
             return None
         if self.dominance_source is not None:
             print(f"A proven higher-degree sphere rule sets a point-saving cap of {self.dominance_cap} nodes.")
-        if self.family == "interpolation":
+        if self.family == "embedded":
+            self.run("embedded_search.py", "--domain", self.dom, "--degree", self.n,
+                     "--seed", self.args.seed, "--tries", self.args.tries,
+                     "--seconds", max(1,self.args.timeout-5), "--estimate", self.start)
+        elif self.family == "interpolation":
             self.run("interpolatory_search.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--tries", self.args.tries, "--seconds", max(1,self.args.timeout-5))
         elif self.dom in FOUR_D:
@@ -2292,6 +2313,7 @@ def main(folder, argv=None):
     # Give every selected domain/family a turn before revisiting another gap.
     series = [(domain, family) for family in folders
               if not (even and logical_family(family) in FIXED)
+              and not (logical_family(family)=="embedded" and options.degree is not None and options.degree<3)
               for domain in DOMAINS[logical_family(family)]
               if not options.domain or options.domain == domain]
     continuous = options.degree is None and options.max_degree is None and not options.dry_run
@@ -2308,7 +2330,7 @@ def main(folder, argv=None):
     failed = 0
     attempted = False
     try:
-        # For real Atlas checkouts the five requested families share the
+        # For real Atlas checkouts the six requested families share the
         # exact same ranked plan as plan.py. Explicit --degree still permits
         # intentional experiments, and other families keep their own sweep.
         from search_plan import FAMILIES, scheduled_jobs
@@ -2324,7 +2346,7 @@ def main(folder, argv=None):
                 jobs = chain(jobs, ((*key, None) for key in iter_jobs(
                     rest, maximum=options.max_degree)))
             elif rest:
-                # The requested five families dominate the global search;
+                # The requested six families dominate the global search;
                 # the other Atlas families still receive occasional turns.
                 def interleave(ranked, other):
                     for i, candidate in enumerate(ranked, 1):
