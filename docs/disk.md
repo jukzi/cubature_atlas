@@ -22,3 +22,5 @@ The square of a reproducing kernel polynomial has degree 50. Evaluating it in th
 
 - `code/fixed_weight_design_search.py` (damped Newton, hemisphere parametrisation, node removal) reaches far fewer nodes than the ring constructions, e.g. degree 51 equal weights 2576. TW (density sqrt(1−r²)) starts from nodes uniform on the hemisphere and reaches about n²/4 nodes, e.g. 678 at degree 51.
 - `code/disk_boundary_collocated_search.py`: D2 orbits plus boundary ring, odd degrees up to 31 found (degree 31: 218 nodes, about 600 s).
+
+- High q97/99/101 boundary-collocated D2 rules: exact dyadic expansion of existing orbits (`snap_disk_d2.py`) removes roundoff between reflected boundary nodes, max coordinate displacement1.21e-15, no float weight changes; stock family unchanged. Strict stored residuals2.5e-16/1.7e-16/1.8e-16 rather than >1e-11; all three strict PI local proofs pass within1.3e-13. No proof tolerance or boundary ring changed.
