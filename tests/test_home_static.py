@@ -124,6 +124,59 @@ assert.equal(mismatches.length,0);
         self.assertEqual(int.from_bytes(png[16:20], "big"), 1200)
         self.assertEqual(int.from_bytes(png[20:24], "big"), 630)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
+    def test_home_matrix_payload_matches_all_quality_filters(self):
+        home_data = static.home_matrix_payload(self.data, "en")
+        payload = {"template": self.template, "data": self.data, "home": home_data}
+        script = r"""
+const fs=require('fs'),assert=require('assert');
+const input=JSON.parse(fs.readFileSync(0,'utf8'));
+const html=input.template;
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+eval(read('var GROUPS=', 'var SERCOL='));
+const domains=GROUPS.flatMap(g=>g[1]);
+const FORMULA=['gauss','lob','cc','nc'], QUALITY_WEIGHTS=[null,'positive','equal','theoretical'];
+const symN=n=>n<2?2:n%2?n:n+1;
+eval(read('function formulaDeg(', 'function hasStored('));
+eval(read('function gaussCount4(', 'function gaussRule('));
+const CEIL=Math.ceil,DOM={};
+const block=read('var DOM={','/* One selection for the literature count');
+for (const d of domains) {
+ let start=block.indexOf(' '+d+':{'),p=block.indexOf('gauss:seq(',start),q=block.indexOf('}',p);
+ let fn=eval('('+block.slice(p+'gauss:seq('.length,q+1)+')');
+ DOM[d]={gauss:Array.from({length:20},(_,i)=>fn(i+1))};
+}
+for (let g=0; g<=4; g++) {
+  for (let w=0; w<=3; w++) {
+    const ATLAS=JSON.parse(JSON.stringify(input.data));
+    const FORMULA_FILTERS={...ATLAS.formulaFilters}, ALL_FAMILY_RULES=new Map(ATLAS.families.map(f=>[f,f.rules]));
+    let quality={geometry:g,weights:w}, ruleCatalog={}, META_ST='ready';
+    eval(read('function qualityGeometryLimit(', 'function readQuality('));
+    for (const f of ATLAS.families) {
+      if(f.formula)FORMULA_FILTERS[f.formula]=familyFilterSpec(f);
+      for(const d of Object.keys(ALL_FAMILY_RULES.get(f)))
+        for(const rule of filterFamilyRules(f,d,ALL_FAMILY_RULES.get(f)[d],quality))
+          (ruleCatalog[d] ||= []).push({rule,family:f});
+    }
+    const famHas=(k,dom)=>{let f=ATLAS.families.find(x=>'f:'+x.id===k);return f&&Object.keys(f.rules).every(x=>x==='interval')&&namedFamilyMatch(f,dom)};
+    const inRepo=(k,d,n)=>formulaFilterMatch(k,d)&&(ATLAS.stored[k]?.[k==='gauss'?'interval':d]||[]).includes(formulaDeg(k,n));
+    eval(read('var HOME_DEGREES=', 'function homeRuleHref('));
+    const fullResults={};
+    for(let n=1;n<=19;n++)for(const d of domains)fullResults[d+':'+n]=homeBestRule(d,n);
+    // Now simulate pre-hydration state using inline homeMatrix + homeRules.
+    ATLAS.families=[]; Object.assign(ATLAS, input.home); ruleCatalog={}; META_ST='loading';
+    for(let n=1;n<=19;n++)for(const d of domains){
+      const a=fullResults[d+':'+n], b=homeBestRule(d,n);
+      assert.equal(Boolean(a), Boolean(b), `${g},${w},${d},${n}`);
+      if(a)for(const k of ['n','deg','id','src'])assert.equal(a[k],b[k],`${g},${w},${d},${n}:${k}`);
+    }
+  }
+}
+"""
+        result = subprocess.run(["node", "-e", script], input=json.dumps(payload),
+                                text=True, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -58,6 +58,7 @@ class PagesTests(unittest.TestCase):
             "index.html": b"view", "de/index.html": b"de",
             "fonts/font.woff2": b"font", "rule-images/manifest.json": b"{}",
             "rule-images/rule.png": b"PNG", "data/pts-cube.json.gz": b"gzip",
+            "data/atlas-meta.json.gz": b"meta-gz",
             "social-preview.png": b"social",
             "data/pts-cube.json": b"old data", "data/pts-square.json": b"legacy",
             ".nojekyll": b"hidden", "downloads/atlas.zip": b"unselected",
@@ -76,7 +77,7 @@ class PagesTests(unittest.TestCase):
                 pass  # Some Windows accounts cannot create symlinks.
             name = p.preview_artifact_name(site)
             artifact = {"name": name, "id": 1}
-            expected = sum(map(len, list(files.values())[:7]))
+            expected = sum(map(len, list(files.values())[:8]))
             self.assertEqual(p.preview_size_hint(artifact), expected)
 
             buf = io.BytesIO()

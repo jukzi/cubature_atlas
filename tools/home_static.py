@@ -19,6 +19,7 @@ FORMULA = ("gauss", "lob", "cc", "nc")
 MAX_DEGREE = 19
 GEOMETRY = 2
 WEIGHTS = "positive"
+WEIGHT_NAMES = (None, "positive", "equal", "theoretical")
 
 
 def esc(value):
@@ -45,14 +46,14 @@ def family_spec(family, domain):
                 weights=spec.get("weightsByDomain", {}).get(domain, spec.get("weights", [])))
 
 
-def matches(spec):
-    return spec.get("geometry", 0) >= GEOMETRY and WEIGHTS in spec.get("weights", [])
+def matches(spec, geometry=GEOMETRY, weights=WEIGHTS):
+    return spec.get("geometry", 0) >= geometry and (weights is None or weights in spec.get("weights", []))
 
 
-def family_matches(family, domain, rules):
+def family_matches(family, domain, rules, geometry=GEOMETRY, weights=WEIGHTS):
     guarantee = family.get("role") == "literature" and family.get("filter") is None
-    return bool(rules) and (guarantee or matches(family_spec(family, domain))) and all(
-        matches(rule_spec(r)) for r in rules)
+    return bool(rules) and (guarantee or matches(family_spec(family, domain), geometry, weights)) and all(
+        matches(rule_spec(r), geometry, weights) for r in rules)
 
 
 def domain_limit(data, domain):
@@ -60,7 +61,17 @@ def domain_limit(data, domain):
                       for family in data.get("families", [])])
 
 
-def family_source(family, domain, rules):
+def geometry_limits(data):
+    limits = {}
+    for _, domains in GROUPS:
+        for domain in domains:
+            lim = domain_limit(data, domain)
+            if lim < 4:
+                limits[domain] = lim
+    return limits
+
+
+def family_source(family, domain, rules, geometry=GEOMETRY, weights=WEIGHTS):
     role = family.get("role")
     if role == "pi":
         return "found"
@@ -71,10 +82,16 @@ def family_source(family, domain, rules):
     if role == "literature":
         # The browser only offers named literature-family selectors on
         # the interval, and only if every stored member satisfies the filter.
-        if set(family.get("rules", {})) <= {"interval"} and family_matches(family, domain, rules):
+        if set(family.get("rules", {})) <= {"interval"} and family_matches(family, domain, rules, geometry, weights):
             return "f:" + family["id"]
         return "lit"
     return "f:" + family["id"]
+
+
+def family_short_label(family, lang):
+    short = family.get("short") or {}
+    name = family.get("name") or {}
+    return short.get(lang) or short.get("en") or name.get(lang) or name.get("en") or family.get("id", "")
 
 
 def formula_degree(kind, n):
@@ -115,7 +132,7 @@ def gauss_count(domain, degree):
     raise ValueError(domain)
 
 
-def formula_candidates(data, domain, n):
+def formula_candidates(data, domain, n, geometry=GEOMETRY, weights=WEIGHTS):
     stored = data.get("stored", {})
     filters = dict(data.get("formulaFilters", {}))
     for f in data.get("families", []):
@@ -127,7 +144,7 @@ def formula_candidates(data, domain, n):
             if domain != "interval" and spec.get("productGeometry"):
                 g = spec["productGeometry"]
                 spec = dict(spec, geometry=g.get(domain, g.get("default", 0)))
-            if not matches(spec):
+            if not matches(spec, geometry, weights):
                 continue
         deg = formula_degree(k, n)
         if deg not in stored.get(k, {}).get("interval" if k == "gauss" else domain, []):
@@ -140,36 +157,100 @@ def formula_candidates(data, domain, n):
         yield {"id": None, "deg": deg, "n": count, "src": k}
 
 
-def best_table(data):
+def _rank_rule(r):
+    # Prefer the nearest degree, then an exact stored ID on ties.
+    return (r["n"], r["deg"], r["id"] is None, r["id"] or "")
+
+
+def best_table(data, geometry=GEOMETRY, weights=WEIGHTS):
     """One pass over eligible rule metadata; then fill the nineteen rows."""
     best = {}
     for _, domains in GROUPS:
         for domain in domains:
-            if domain_limit(data, domain) < GEOMETRY:
+            if domain_limit(data, domain) < geometry:
                 continue
             candidates = []
             for family in data.get("families", []):
                 rules = family.get("rules", {}).get(domain, [])
                 if family.get("role") == "literature":
-                    selected = [r for r in rules if matches(rule_spec(r))]
+                    selected = [r for r in rules if matches(rule_spec(r), geometry, weights)]
                 else:
-                    selected = rules if family_matches(family, domain, rules) else []
+                    selected = rules if family_matches(family, domain, rules, geometry, weights) else []
                 if not selected:
                     continue
-                src = family_source(family, domain, rules)
+                src = family_source(family, domain, rules, geometry, weights)
                 candidates.extend(dict(id=r["id"], n=r["n"], deg=r["deg"], src=src)
                                   for r in selected if r.get("id") and r.get("n", 0) > 0)
 
-            def rank(r):
-                # Prefer the nearest degree, then an exact stored ID on ties.
-                return (r["n"], r["deg"], r["id"] is None, r["id"] or "")
-
             for n in range(1, MAX_DEGREE+1):
                 eligible = [r for r in candidates if r["deg"] >= n]
-                eligible.extend(formula_candidates(data, domain, n))
+                eligible.extend(formula_candidates(data, domain, n, geometry, weights))
                 if eligible:
-                    best[domain, n] = min(eligible, key=rank)
+                    best[domain, n] = min(eligible, key=_rank_rule)
     return best
+
+
+def home_matrix_payload(data, lang):
+    """Compact stored-rule lookup for the homepage matrix across all quality filters.
+
+    Formula candidates (Gauss, Lobatto, Clenshaw-Curtis, Newton-Cotes) remain
+    computed synchronously by the browser from the small `stored` and
+    `formulaFilters` maps, so only winning stored rules need to be indexed here.
+    """
+    limits = geometry_limits(data)
+    rule_index = {}
+    home_rules = []
+    home_matrix = {}
+    families = data.get("families", [])
+    for g in range(5):
+        for w_idx, w_name in enumerate(WEIGHT_NAMES):
+            combo = {}
+            for _, domains in GROUPS:
+                for domain in domains:
+                    if g > limits.get(domain, 4):
+                        continue
+                    candidates = []
+                    for family in families:
+                        rules = family.get("rules", {}).get(domain, [])
+                        if family.get("role") == "literature":
+                            selected = [r for r in rules if matches(rule_spec(r), g, w_name)]
+                        else:
+                            selected = rules if family_matches(family, domain, rules, g, w_name) else []
+                        if not selected:
+                            continue
+                        src = family_source(family, domain, rules, g, w_name)
+                        label = family_short_label(family, lang)
+                        candidates.extend(
+                            {"id": r["id"], "n": r["n"], "deg": r["deg"], "src": src, "label": label}
+                            for r in selected if r.get("id") and r.get("n", 0) > 0
+                        )
+                    if not candidates:
+                        continue
+                    row = []
+                    has_any = False
+                    for n in range(1, MAX_DEGREE + 1):
+                        eligible = [r for r in candidates if r["deg"] >= n]
+                        if not eligible:
+                            row.append(-1)
+                            continue
+                        best = min(eligible, key=_rank_rule)
+                        key = (best["n"], best["deg"], best["src"], best["id"], best["label"])
+                        idx = rule_index.get(key)
+                        if idx is None:
+                            idx = len(home_rules)
+                            rule_index[key] = idx
+                            home_rules.append(list(key))
+                        row.append(idx)
+                        has_any = True
+                    if has_any:
+                        combo[domain] = row
+            if combo:
+                home_matrix["%d,%d" % (g, w_idx)] = combo
+    return {
+        "geometryLimits": limits,
+        "homeRules": home_rules,
+        "homeMatrix": home_matrix,
+    }
 
 
 def domain_href(domain):
