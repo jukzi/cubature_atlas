@@ -83,6 +83,14 @@ class BoundaryCheckTest(unittest.TestCase):
         self.assertFalse(bc.is_boundary_collocated("prism", mid, np.ones(6), 3, "full"))
         self.assertFalse(bc.is_boundary_collocated("prism", mid[:4], np.ones(4), 1, "full"))
 
+    def test_ball_and_shell_boundary_spheres(self):
+        octahedron = np.vstack([np.eye(3), -np.eye(3)])
+        self.assertTrue(bc.is_boundary_collocated("ball", octahedron, np.ones(6), 3, "full"))
+        self.assertFalse(bc.is_boundary_collocated("ball", octahedron, np.ones(6), 4, "full"))
+        both = np.vstack([octahedron, 0.5 * octahedron])
+        self.assertTrue(bc.is_boundary_collocated("shell", both, np.ones(12), 3, "full"))
+        self.assertFalse(bc.is_boundary_collocated("shell", octahedron, np.ones(6), 3, "full"))   # inner sphere empty
+
 
 if __name__ == "__main__":
     unittest.main()

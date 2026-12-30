@@ -6,6 +6,8 @@ A rule is boundary collocated when
   3. on every facet (edge of a polygon, face of a polyhedron) the nodes that lie on that facet carry a quadrature rule
      with strictly positive weights that is exact for the polynomials of degree <= facet_degree(domain, n)
      (the weights are free: the boundary operator of a diagonal-E SBP scheme has its own weights).
+On the ball and the spherical shell the facets are the boundary spheres (radius 1, and 1/2 for the shell); each of them
+needs a positive rule on the sphere of degree n.
 Recursive: in addition every facet rule of dimension >= 2 is itself boundary collocated (its edges again carry positive
 rules of the required degree); the check uses the same facet tests one dimension lower.
 """
@@ -214,6 +216,28 @@ def _norms_and_rhs(kind, k, deg):
 
 
 GRID_TOL = 1e-12
+SPHERE_RADII = {"ball": (1.0,), "shell": (1.0, 0.5)}
+
+
+def _sphere_monomials(deg, P):
+    """x^a y^b z^c with c <= 1 and a + b + c <= deg: a basis of the polynomials of degree <= deg restricted to the sphere."""
+    powers = [P[:, j] ** np.arange(deg + 1)[:, None] for j in range(3)]
+    return np.array([powers[0][a] * powers[1][b] * powers[2][c]
+                     for c in range(min(deg, 1) + 1) for b in range(deg + 1 - c) for a in range(deg + 1 - c - b)])
+
+
+@lru_cache(maxsize=None)
+def _sphere_reference(deg):
+    """(T, rhs): T makes the monomials orthonormal on the unit sphere, rhs are the integrals of the orthonormal functions."""
+    z, wz = np.polynomial.legendre.leggauss(deg + 1)
+    phi = 2 * np.pi * np.arange(2 * deg + 2) / (2 * deg + 2)
+    s = np.sqrt(1 - z * z)
+    Q = np.stack([np.outer(s, np.cos(phi)), np.outer(s, np.sin(phi)), np.outer(z, np.ones(len(phi)))], -1).reshape(-1, 3)
+    W = np.outer(wz, np.full(len(phi), 2 * np.pi / len(phi))).ravel()
+    B = _sphere_monomials(deg, Q)
+    U, sv, _ = np.linalg.svd(B * np.sqrt(W), full_matrices=False)
+    T = (U / sv).T
+    return T, T @ (B @ W)
 
 
 def _grid_axes(P):
@@ -249,10 +273,18 @@ def has_positive_rule(P, kind, k, d, fast=True):
         axes = _grid_axes(P)
         if axes is not None and all(has_positive_rule(a[:, None], "box", 1, d, fast=False) for a in axes):
             return True
-    nrm, rhs = _norms_and_rhs(kind, k, d)
-    A = _basis(kind, k, d, P) / nrm[:, None]
+    if kind == "sphere":
+        T, rhs = _sphere_reference(d)
+        if len(P) < 2:
+            return False
+        A = T @ _sphere_monomials(d, P)
+        volume = 4 * np.pi
+    else:
+        nrm, rhs = _norms_and_rhs(kind, k, d)
+        A = _basis(kind, k, d, P) / nrm[:, None]
+        volume = rhs[0] / A[0, 0]                 # A[0] is the constant
     # weights >= eps (strictly positive): substitute w = eps + v with v >= 0
-    eps = 1e-13 * (rhs[0] / A[0, 0]) / len(P)     # A[0] is the constant: rhs[0] / A[0, 0] is the facet volume
+    eps = 1e-13 * volume / len(P)
     # For large facets, first try the unconstrained minimum-norm weights.
     # A strictly positive solution with the same residual bound is a witness.
     # Failure proves nothing, so keep the full nonnegative search as fallback.
@@ -271,6 +303,9 @@ def facets(dom, X):
     """Point sets on the facets: coordinates inside the facet, kind and dimension of the facet."""
     d = X.shape[1]
     out = []
+    if dom in SPHERE_RADII:
+        r = np.linalg.norm(X, axis=1)
+        return [X[np.abs(r - R) <= TOL] / R for R in SPHERE_RADII[dom]], "sphere", 2
     if dom in BOX:
         for i in range(d):
             for s in (-1.0, 1.0):
@@ -310,8 +345,8 @@ def edges_of_faces_have_rules(dom, X, d):
 
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
-    """None where the family does not exist (interval, pyramid, sphere, ball, disk)."""
-    if dom in ("interval", "pyramid", "sphere", "ball", "shell", "disk", "torus", "cylinder", "cone", "hyperball", "sphere3"):
+    """None where the family does not exist (interval, pyramid, sphere, disk and unsupported round domains)."""
+    if dom in ("interval", "pyramid", "sphere", "disk", "torus", "cylinder", "cone", "hyperball", "sphere3"):
         return None
     return bool(symmetry == "full" and W.min() > 0 and facets_have_rules(dom, X, facet_degree(dom, n)))
 
