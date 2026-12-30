@@ -3,7 +3,7 @@
   "tag": "TW",
   "role": "own",
   "tableOrder": 70,
-  "filter": {"geometry": 1, "weights": ["positive", "theoretical"], "geometryByDomain": {"interval": 2}, "weightsByDomain": {"sphere": ["positive", "equal", "theoretical"], "ball": ["positive", "equal", "theoretical"], "sphere3": ["positive", "equal", "theoretical"], "hyperball": ["positive", "equal", "theoretical"], "shell": ["positive", "equal", "theoretical"], "torus": ["positive", "equal", "theoretical"], "cylinder": ["positive", "equal", "theoretical"], "cone": ["positive", "equal", "theoretical"]}},
+  "filter": {"geometry": 1, "weights": ["positive", "theoretical"], "geometryByDomain": {"interval": 2}, "weightsByDomain": {"sphere": ["positive", "equal", "theoretical"], "sphere3": ["positive", "equal", "theoretical"], "torus": ["positive", "equal", "theoretical"]}},
   "quality": "PI",
   "name": {
     "en": "Theoretical-weight rules",
@@ -18,8 +18,8 @@
     "zh": "理论权重"
   },
   "description": {
-    "en": "Positive-interior rules whose weights are exactly the theoretical weights of their nodes, w_i = W rho(x_i) / sum_j rho(x_j) with W the volume, rho = prod sqrt(1 - x_k^2) on interval, square and cube (x = cos theta) and rho = sqrt(prod lambda_i) on triangle and tetrahedron (lambda_i = u_i^2, u on the unit sphere), rho = sqrt(1 - r^2) on the disk (hemisphere over the disk): the density of nodes spread evenly in angle coordinates. The weights are no unknowns, only the nodes are; the rules need more nodes than the free-weight rules of the atlas.",
-    "de": "Regeln mit positiven Gewichten und inneren Knoten, deren Gewichte genau die theoretischen Gewichte ihrer Knoten sind, w_i = W rho(x_i) / sum_j rho(x_j) mit dem Volumen W, rho = prod sqrt(1 - x_k^2) auf Intervall, Quadrat und Würfel (x = cos theta) und rho = sqrt(prod lambda_i) auf Dreieck und Tetraeder (lambda_i = u_i^2, u auf der Einheitskugel), rho = sqrt(1 - r^2) auf der Kreisscheibe (Halbkugel über der Scheibe): die Dichte gleichmäßig in Winkelkoordinaten verteilter Knoten. Die Gewichte sind keine Unbekannten, nur die Knoten; die Regeln brauchen mehr Knoten als die Regeln mit freien Gewichten im Atlas."
+    "en": "Positive-interior rules whose weights are exactly the theoretical weights of their nodes, w_i = W rho(x_i) / sum_j rho(x_j) with W the volume, rho = prod sqrt(1 - x_k^2) on interval, square and cube (x = cos theta) and rho = sqrt(prod lambda_i) on triangle and tetrahedron (lambda_i = u_i^2, u on the unit sphere), rho = sqrt(1 - r^2) on disk, ball and hyperball, sqrt((1-r)(r-1/2)) on the shell, sqrt((1-x^2-y^2)(1-z^2)) on the cylinder, sqrt((z^2-x^2-y^2)(1-z)) on the cone and constant on the closed surfaces: the density of nodes spread evenly in angle coordinates. The weights are no unknowns, only the nodes are; the rules need more nodes than the free-weight rules of the atlas.",
+    "de": "Regeln mit positiven Gewichten und inneren Knoten, deren Gewichte genau die theoretischen Gewichte ihrer Knoten sind, w_i = W rho(x_i) / sum_j rho(x_j) mit dem Volumen W, rho = prod sqrt(1 - x_k^2) auf Intervall, Quadrat und Würfel (x = cos theta) und rho = sqrt(prod lambda_i) auf Dreieck und Tetraeder (lambda_i = u_i^2, u auf der Einheitskugel), rho = sqrt(1 - r^2) auf Kreisscheibe, Kugel und 4D-Kugel, sqrt((1-r)(r-1/2)) auf der Kugelschale, sqrt((1-x^2-y^2)(1-z^2)) auf dem Zylinder, sqrt((z^2-x^2-y^2)(1-z)) auf dem Kegel und konstant auf den geschlossenen Flächen: die Dichte gleichmäßig in Winkelkoordinaten verteilter Knoten. Die Gewichte sind keine Unbekannten, nur die Knoten; die Regeln brauchen mehr Knoten als die Regeln mit freien Gewichten im Atlas."
   },
   "references": []
 }

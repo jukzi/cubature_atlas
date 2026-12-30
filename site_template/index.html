@@ -5772,9 +5772,9 @@ function baryOf(dom,p){if(dom==='pyramid'||dom==='prism' ||dom==='sphere'||dom==
    Normalising over the actual nodes, not with the continuous mean, removes the offset of the boundary
    (Gauss-Legendre: spacing pi/(N+1/2), not pi/N). null outside the domain. */
 function theoDensity(dom,p){
-  if(dom==='hyperball')return Math.hypot(...p.slice(0,4))<=1+1e-9?1:null;
+  if(dom==='hyperball'){var rh=Math.hypot(...p.slice(0,4));return rh<=1+1e-9?Math.sqrt(Math.max(0,1-rh*rh)):null;}
   if(dom==='sphere3')return Math.abs(Math.hypot(...p.slice(0,4))-1)<1e-9?1:null;
-  if(dom==='disk'){var rdn=Math.hypot(p[0],p[1]);return rdn<=1+1e-9?Math.sqrt(Math.max(0,1-rdn*rdn)):null;}if(dom==='prism'){var l0=1-p[0]-p[1],qz=1-p[2]*p[2];if(l0<0||p[0]<0||p[1]<0||qz<0)return null;return Math.sqrt(l0*p[0]*p[1]*qz);}if(dom==='ball')return Math.hypot(p[0],p[1],p[2])<=1+1e-9?1:null;if(dom==='shell'||dom==='torus'||dom==='cylinder'||dom==='cone')return inDomain(dom,p)?1:null;if(dom==='sphere')return Math.abs(Math.hypot(p[0],p[1],p[2])-1)<1e-9?1:null;if(dom==='pyramid'){var t=1-p[2],q1=t*t-p[0]*p[0],q2=t*t-p[1]*p[1];if(p[2]<0||q1<0||q2<0)return null;return Math.sqrt(p[2]*q1*q2);}var d=DOM[dom],f=1;
+  if(dom==='disk'){var rdn=Math.hypot(p[0],p[1]);return rdn<=1+1e-9?Math.sqrt(Math.max(0,1-rdn*rdn)):null;}if(dom==='prism'){var l0=1-p[0]-p[1],qz=1-p[2]*p[2];if(l0<0||p[0]<0||p[1]<0||qz<0)return null;return Math.sqrt(l0*p[0]*p[1]*qz);}if(dom==='ball'){var rb=Math.hypot(p[0],p[1],p[2]);return rb<=1+1e-9?Math.sqrt(Math.max(0,1-rb*rb)):null;}if(dom==='torus')return inDomain(dom,p)?1:null;if(dom==='shell'||dom==='cylinder'||dom==='cone'){if(!inDomain(dom,p))return null;var rr=Math.hypot(p[0],p[1]),rs=Math.hypot(rr,p[2]);return Math.sqrt(Math.max(0,dom==='shell'?(1-rs)*(rs-.5):dom==='cylinder'?(1-rr*rr)*(1-p[2]*p[2]):(p[2]*p[2]-rr*rr)*(1-p[2])));}if(dom==='sphere')return Math.abs(Math.hypot(p[0],p[1],p[2])-1)<1e-9?1:null;if(dom==='pyramid'){var t=1-p[2],q1=t*t-p[0]*p[0],q2=t*t-p[1]*p[1];if(p[2]<0||q1<0||q2<0)return null;return Math.sqrt(p[2]*q1*q2);}var d=DOM[dom],f=1;
   if(d.box){for(var a=0;a<d.dim;a++){var q=1-p[a]*p[a];if(q<0)return null;f*=Math.sqrt(q);}return f;}
   var lam=baryOf(dom,p);for(var i=0;i<lam.length;i++){if(lam[i]<0)return null;f*=lam[i];}return Math.sqrt(f);}
 function theoWeight(r,dom,p){var n=r.pts.length;if(!n)return undefined;
@@ -5785,7 +5785,9 @@ function theoWeight(r,dom,p){var n=r.pts.length;if(!n)return undefined;
 function theoFormula(dom){var d=DOM[dom],f;
   if(dom==='prism'){var fq=function(j){return '√(λ<sub>0'+j+'</sub>λ<sub>1'+j+'</sub>λ<sub>2'+j+'</sub>(1−z'+j+'<sup>2</sup>))';};return 'W·'+fq('')+'/Σ<sub>j</sub>'+fq('j');}
   if(dom==='disk')return 'W·√(1−r<sup>2</sup>)/Σ<sub>j</sub>√(1−r<sub>j</sub><sup>2</sup>)';
-  if(['sphere','ball','sphere3','hyperball','shell','torus','cylinder','cone'].includes(dom))return 'W/N';
+  if(['sphere','sphere3','torus'].includes(dom))return 'W/N';
+  var rf={ball:'√(1−r@<sup>2</sup>)',hyperball:'√(1−r@<sup>2</sup>)',shell:'√((1−r@)(r@−½))',cylinder:'√((1−x@<sup>2</sup>−y@<sup>2</sup>)(1−z@<sup>2</sup>))',cone:'√((z@<sup>2</sup>−x@<sup>2</sup>−y@<sup>2</sup>)(1−z@))'}[dom];
+  if(rf)return 'W·'+rf.replace(/@/g,'')+'/Σ<sub>j</sub>'+rf.replace(/@/g,'<sub>j</sub>');
   if(dom==='pyramid'){var fp=function(j){return '√(z'+j+'((1−z'+j+')<sup>2</sup>−x'+j+'<sup>2</sup>)((1−z'+j+')<sup>2</sup>−y'+j+'<sup>2</sup>))';};return 'W·'+fp('')+'/Σ<sub>j</sub>'+fp('<sub>j</sub>');}
   if(d.box)f=function(j){return ['x','y','z','w'].slice(0,d.dim).map(function(v){return '√(1−'+v+j+'<sup>2</sup>)';}).join('·');};
   else f=function(j){return '√('+[0,1,2,3,4].slice(0,d.dim+1).map(function(i){return 'λ<sub>'+i+j+'</sub>';}).join('')+')';};

@@ -106,7 +106,7 @@ def fit(sys, orbits, maxeval=500, deadline=math.inf):
 def main():
     a=argparse.ArgumentParser()
     a.add_argument('--degree',type=int,required=True)
-    a.add_argument('--family',choices=('equal_weights','theoretical_weights'),default='equal_weights')
+    a.add_argument('--family',choices=('equal_weights',),default='equal_weights')
     a.add_argument('--points',type=int,nargs='+',required=True)
     a.add_argument('--seed',type=int,default=42)
     a.add_argument('--out',type=Path,required=True)

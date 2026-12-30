@@ -114,7 +114,7 @@ def main():
             print('rejected',N,res,margin,flush=True)
             return False
         print('accepted',a.degree,N,'orth',norm,'mono',res,'margin',margin,flush=True)
-        for fam,tag in [('equal_weights','EQW'),('theoretical_weights','TW')]:
+        for fam,tag in [('equal_weights','EQW')]:
             rid=f'CA-Y3-{a.degree:02d}-{N}-PI-{tag}'
             r=dict(id=rid,family=fam,domain='cylinder',dimension=3,degree=a.degree,points=N,quality='PI',status='numerical',origin='found',author='ChatGPT (AI-assisted)',method=f'Equal-mass {a.symmetry} polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from {src["id"]}. '+src.get('method',''),reproduce=dict(script='code/cylinder_equal_continue.py',seed=old.get('seed') if old.get('seed') is not None else a.seed,command=(old['command']+' && ' if old.get('command') else '')+'python code/cylinder_equal_continue.py '+shlex.join(sys.argv[1:])),nodes=full.tolist(),weights=ww.tolist(),residual_reported=res)
             (out/(rid+'.json')).write_text(dumps_rule(r))

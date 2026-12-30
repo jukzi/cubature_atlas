@@ -36,8 +36,7 @@ CENTRAL = {"square", "disk", "sphere", "torus", "cube", "ball", "shell",
 # domains where the boundary traces are not centrally symmetric.
 CENTRAL_FACETS = CENTRAL - {"cylinder", "torus", "sphere", "sphere3"}
 CLOSED_SURFACES = {"sphere", "sphere3", "torus"}
-UNIFORM_WEIGHTS = {"sphere", "sphere3", "ball", "hyperball", "shell",
-                   "torus", "cylinder", "cone"}
+UNIFORM_WEIGHTS = CLOSED_SURFACES
 DOMAINS = tuple(atlas.DOMAINS)
 
 

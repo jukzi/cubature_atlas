@@ -1110,7 +1110,7 @@ class SearchTests(unittest.TestCase):
         self.assertLess(min(data["weights"]), 0)
 
     def test_fixed_equal_ball_dispatch(self):
-        for family in ("equal_weights", "theoretical_weights"):
+        for family in ("equal_weights",):
             folder = self.family(family)
             job = search.Search(folder, "ball", 15, SimpleNamespace(tries=4,seed=42,timeout=140,solver="auto"), self.root)
             with patch.object(job,"run") as run:

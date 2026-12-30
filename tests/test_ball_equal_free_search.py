@@ -12,7 +12,6 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"code"),str(ROOT/"tools")]
 import ball_equal_free_search as b
-from build_atlas import theoretical_weight_deviation
 from rule_io import write_rule
 import verify_rigorous as vr
 
@@ -37,12 +36,11 @@ class BallEqualFreeTests(unittest.TestCase):
             self.assertTrue(b._basis_fast.nopython_signatures)
             self.assertTrue(b._tables_fast.nopython_signatures)
 
-    def test_uniform_ball_theoretical_weights_and_count_budget(self):
+    def test_ball_equal_weights_and_count_budget(self):
         X=b.halton_points(20,42)
         w=b.fixed_weights(len(X))
         self.assertEqual(len(set(w)),1)
         self.assertAlmostEqual(w.sum(),b.VOLUME)
-        self.assertLess(theoretical_weight_deviation("ball",X,w),1e-14)
         self.assertEqual(b.count_ladder(338,4),[338,372,400,440])
 
     def test_matching_sidecar_required_for_equal_source(self):

@@ -193,7 +193,7 @@ def main(argv=None):
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument("--degree",type=int,required=True)
     a.add_argument("--points",type=int,nargs="+",required=True)
-    a.add_argument("--family",choices=("equal_weights","theoretical_weights"),default="equal_weights")
+    a.add_argument("--family",choices=("equal_weights",),default="equal_weights")
     a.add_argument("--seed",type=int,default=42)
     a.add_argument("--tries",type=int,default=4)
     a.add_argument("--seconds",type=float,default=180)

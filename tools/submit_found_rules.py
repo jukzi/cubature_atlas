@@ -311,7 +311,7 @@ class ProvenCatalog:
             same_family = f == family and q == quality and strict
             best_pi = family == "minimal_pointcount_for_degree_n_PI" and q == "PI" and strict
             best_sym = family == "minimal_fully_symmetric" and q == "PI" and strict
-            uniform = (family in ("theoretical_weights", "equal_weights") and d in ("sphere", "ball")
+            uniform = (family in ("theoretical_weights", "equal_weights") and d == "sphere"
                        and f in ("theoretical_weights", "equal_weights") and q == "PI" and strict)
             if not (same_family or best_pi or best_sym or signed_cap or uniform):
                 continue

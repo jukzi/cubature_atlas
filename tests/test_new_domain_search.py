@@ -46,8 +46,10 @@ class NewDomainSearchTests(unittest.TestCase):
                 X,W = result
                 self.assertEqual(atlas.quality(W.min(),atlas.margin(dom,X)),"PI")
                 self.assertLess(atlas.moment_residual(dom,n,X,W),atlas.RES_TOL)
-                if tag in ("EQW","TW"):
+                if tag == "EQW":
                     self.assertEqual(W.max(),W.min())
+                if tag == "TW":
+                    self.assertLess(atlas.theoretical_weight_deviation(dom,X,W),atlas.THEO_WEIGHT_TOL)
 
     def test_full_orbit_candidates(self):
         for dom,n,cap in (("cone",1,5),("cylinder",3,20),("hyperball",3,30),("sphere3",3,20)):
