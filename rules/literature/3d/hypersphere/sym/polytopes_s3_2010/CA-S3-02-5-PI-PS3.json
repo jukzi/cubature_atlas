@@ -49,5 +49,6 @@
    3.947841760435743
   ]
  ],
- "interpolation": {"degree": 1, "condition": 1.0000000000000002}
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status":"not_applicable"}
 }

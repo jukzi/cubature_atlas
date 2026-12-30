@@ -17,5 +17,6 @@
   [-1.0, 0.0, 0.0, 0.0, 9.869604401089358]
  ],
  "copied_from": "rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-01-2-PI-PS3.json",
- "interpolation": {"degree": 0, "condition": 1.0}
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status":"not_applicable"}
 }
