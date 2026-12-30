@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-09-220-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/cone/CA-K3-09-220-PI-INTP.json",
+ "domain": "cone",
+ "degree": 9,
+ "points": 220,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "edbfc4c011a59224",
+ "stored": {
+  "res_bound": 5.4561476583649566e-18,
+  "res_ok": true,
+  "margin_exact": 0.0003521552108691761,
+  "minw_exact": 7.532142371638225e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-fixed-node-arb",
+  "dist": 1.4380887816773827e-18,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 220,
+  "unknowns": 220,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 0.0,
+  "dw": 1.4380887816773827e-18
+ },
+ "seconds": 0.22,
+ "ok_stored": true,
+ "ok_exist": true
+}
