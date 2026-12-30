@@ -359,5 +359,6 @@
   [0.5948023033302294, 0.330529031579616, 0.0744110286479428, 0.00012773853648634243]
  ],
  "copied_from": "rules/literature/3d/tetra/sym/chuluunbaatar_2022/CA-T3-18-343-PI-CH.json",
- "interpolation": {"condition": 6.847655132431483, "degree": 9}
+ "interpolation": {"condition": 6.847655132431483, "degree": 9},
+ "embedding": {"status":"no_reduction","degree":16,"points":343}
 }

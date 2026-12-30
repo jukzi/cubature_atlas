@@ -8441,5 +8441,6 @@
  ],
  "residual_reported": 1.4722381300180665e-15,
  "copied_from": "rules/polyquad_wv/tetra/CA-T3-51-8424-PI-PQWV.json",
- "interpolation": {"condition": 1335260.9383285397, "degree": 34}
+ "interpolation": {"condition": 1335260.9383285397, "degree": 34},
+ "embedding": {"status":"unavailable","degree":49}
 }
