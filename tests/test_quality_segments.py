@@ -43,7 +43,7 @@ assert(formulaFilterMatch('gauss','interval'));
         p = families['patterson_1968']['filter']
         limits = families['boundary_collocated']['filter']['geometryLimitByDomain']
         self.assertEqual(p, {'geometry':2, 'weights':['positive']})
-        self.assertEqual(set(limits), {'disk','sphere','ball','sphere3','hyperball'})
+        self.assertEqual(set(limits), {'sphere','ball','sphere3','hyperball'})
         self.assertTrue(atlas.valid_family_filter(families['boundary_collocated']['filter']))
         self.assertFalse(atlas.valid_family_filter({'geometry':3,'weights':['positive'],'geometryLimitByDomain':{'unknown':2}}))
         script = r"""

@@ -740,7 +740,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
                         % (where, marg, INSIDE_TOL))
         if not require_proof:
             key = rule_symmetry_key(r)
-            if key != "full":
+            if not best_symmetric_rule(r):
                 errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
     if fam_id == "boundary_collocated_recursive":
         Xr, Wr = np.array(r["nodes"], dtype=float), np.array(r["weights"], dtype=float)

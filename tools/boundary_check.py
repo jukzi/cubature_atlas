@@ -1,13 +1,14 @@
 """Criteria of the families boundary_collocated and boundary_collocated_recursive, checked from the stored rule (NumPy with optional Numba).
 
 A rule is boundary collocated when
-  1. it has the full symmetry of its domain,
+  1. it has the full symmetry of its domain (disk: the dihedral group D2 or D4, D6, ...),
   2. all weights are positive and all nodes lie in the closed domain,
   3. on every facet (edge of a polygon, face of a polyhedron) the nodes that lie on that facet carry a quadrature rule
      with strictly positive weights that is exact for the polynomials of degree <= facet_degree(domain, n)
      (the weights are free: the boundary operator of a diagonal-E SBP scheme has its own weights).
 On the ball and the spherical shell the facets are the boundary spheres (radius 1, and 1/2 for the shell); each of them
 needs a positive rule on the sphere of degree n.
+On the disk the facet is the boundary circle; it needs a positive rule of degree n on the circle.
 Recursive: in addition every facet rule of dimension >= 2 is itself boundary collocated (its edges again carry positive
 rules of the required degree); the check uses the same facet tests one dimension lower.
 """
@@ -273,7 +274,13 @@ def has_positive_rule(P, kind, k, d, fast=True):
         axes = _grid_axes(P)
         if axes is not None and all(has_positive_rule(a[:, None], "box", 1, d, fast=False) for a in axes):
             return True
-    if kind == "sphere":
+    if kind == "circle":
+        angle = np.arange(1, d + 1)[:, None] * np.arctan2(P[:, 1], P[:, 0])
+        A = np.vstack([np.full((1, len(P)), 1 / np.sqrt(2)), np.cos(angle), np.sin(angle)]) / np.sqrt(np.pi)
+        rhs = np.zeros(2 * d + 1)
+        rhs[0] = np.sqrt(2 * np.pi)
+        volume = 2 * np.pi
+    elif kind == "sphere":
         T, rhs = _sphere_reference(d)
         if len(P) < 2:
             return False
@@ -303,6 +310,8 @@ def facets(dom, X):
     """Point sets on the facets: coordinates inside the facet, kind and dimension of the facet."""
     d = X.shape[1]
     out = []
+    if dom == "disk":
+        return [X[np.abs(np.linalg.norm(X, axis=1) - 1) <= TOL]], "circle", 1
     if dom in SPHERE_RADII:
         r = np.linalg.norm(X, axis=1)
         return [X[np.abs(r - R) <= TOL] / R for R in SPHERE_RADII[dom]], "sphere", 2
@@ -345,10 +354,14 @@ def edges_of_faces_have_rules(dom, X, d):
 
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
-    """None where the family does not exist (interval, pyramid, sphere, disk and unsupported round domains)."""
-    if dom in ("interval", "pyramid", "sphere", "disk", "torus", "cylinder", "cone", "hyperball", "sphere3"):
+    """None where the family does not exist (interval, pyramid, sphere and unsupported round domains)."""
+    if dom in ("interval", "pyramid", "sphere", "torus", "cylinder", "cone", "hyperball", "sphere3"):
         return None
-    return bool(symmetry == "full" and W.min() > 0 and facets_have_rules(dom, X, facet_degree(dom, n)))
+    symmetric = symmetry == "full"
+    if dom == "disk":
+        # the group of the disk is infinite: even dihedral groups count, as for the best symmetric rules
+        symmetric = symmetry[:1] == "d" and symmetry[1:].isdigit() and int(symmetry[1:]) % 2 == 0
+    return bool(symmetric and W.min() > 0 and facets_have_rules(dom, X, facet_degree(dom, n)))
 
 
 def is_recursive(dom, X, W, n, symmetry):

@@ -91,6 +91,12 @@ class BoundaryCheckTest(unittest.TestCase):
         self.assertTrue(bc.is_boundary_collocated("shell", both, np.ones(12), 3, "full"))
         self.assertFalse(bc.is_boundary_collocated("shell", octahedron, np.ones(6), 3, "full"))   # inner sphere empty
 
+    def test_disk_boundary_circle(self):
+        ring = np.array([(1, 0), (0, 1), (-1, 0), (0, -1), (0, 0)], float)
+        self.assertTrue(bc.is_boundary_collocated("disk", ring, np.ones(5), 3, "d4"))
+        self.assertFalse(bc.is_boundary_collocated("disk", ring, np.ones(5), 4, "d4"))   # four circle nodes: degree 3 only
+        self.assertFalse(bc.is_boundary_collocated("disk", ring, np.ones(5), 3, "c4"))
+
 
 if __name__ == "__main__":
     unittest.main()
