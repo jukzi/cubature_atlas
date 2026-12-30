@@ -2,6 +2,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import orbit_domain_proof as od  # noqa: E402
@@ -29,6 +30,10 @@ class OrbitDomainProof(unittest.TestCase):
     def test_broken_rule_is_rejected(self):
         for key in RULES:
             self.assertFalse(self.check(key, 1.001)[1]["proved"], key)
+
+    def test_precise_path_proves_without_the_float_attempt(self):
+        with patch.object(od, "krawczyk", return_value=None):
+            self.test_rules_are_proved()
 
 
 if __name__ == "__main__":

@@ -344,19 +344,84 @@ def krawczyk(evaluate, J0, T):
 
 
 def inclusion(evaluate, slots, eqs):
-    """Krawczyk test on a square choice of unknowns: (free columns, bounds, None) or (.., .., reason)."""
-    from flint import arb
+    """Krawczyk test on a square choice of unknowns: (free columns, bounds, None) or (.., .., reason).
+
+    The float attempt is enough for low degrees.  The monomial equations get badly conditioned for high degrees; then the
+    columns are chosen and the test is preconditioned in ball arithmetic with many digits."""
+    from flint import arb, ctx
     if not eqs:                                           # every equation holds by construction
         return [], np.zeros(0), None
     everything = list(range(len(slots)))
-    _, J = evaluate([arb(0)] * len(slots), everything, True)
-    J = np.array([[float(v.mid()) for v in row] for row in J])
+    _, Jarb = evaluate([arb(0)] * len(slots), everything, True)
+    J = np.array([[float(v.mid()) for v in row] for row in Jarb])
     free = select(J, len(eqs))
     T = preconditioner(J[:, free])
-    if T is None:
-        return free, None, "singular Jacobian"
-    bound = krawczyk(lambda d, j: evaluate(d, free, j), J[:, free], T)
+    bound = None if T is None else krawczyk(lambda d, j: evaluate(d, free, j), J[:, free], T)
+    if bound is not None:
+        return free, bound, None
+    old = ctx.prec
+    ctx.prec = max(old, 400)
+    try:
+        _, Jarb = evaluate([arb(0)] * len(slots), everything, True)
+        rows = orthonormal_rows(Jarb)
+        if rows is None:
+            return free, None, "singular Jacobian"
+        free = select(rows, len(eqs))
+        bound = precise_krawczyk(lambda d, j: evaluate(d, free, j), [[row[c].mid() for c in free] for row in Jarb])
+    finally:
+        ctx.prec = old
     return free, bound, None if bound is not None else "the Krawczyk test fails"
+
+
+def orthonormal_rows(J):
+    """Float copy of J after making its rows orthonormal (Gram-Schmidt on the midpoints), None if they are dependent."""
+    done = []
+    for row in J:
+        v = [x.mid() for x in row]
+        size = sum((x * x for x in v), v[0] * 0)
+        for q in done:
+            dot = sum((x * y for x, y in zip(v, q)), v[0] * 0).mid()
+            v = [(x - dot * y).mid() for x, y in zip(v, q)]
+        norm = sum((x * x for x in v), v[0] * 0)
+        if not float(norm.mid()) > 1e-60 * float(size.mid()):
+            return None
+        norm = norm.sqrt()
+        done.append([(x / norm).mid() for x in v])
+    return np.array([[float(x) for x in q] for q in done])
+
+
+def precise_krawczyk(evaluate, J0):
+    """Krawczyk inclusion for the square system f(x0 + d) = 0, preconditioned with an inverse in ball arithmetic.
+
+    The centre is first moved onto the solution with Newton steps in many digits, so the box can be tiny and the
+    over-estimation of the ball arithmetic stays far below the badly conditioned inverse."""
+    from flint import arb, arb_mat
+    size = len(J0)
+    try:
+        inverse = arb_mat(J0).inv()
+    except ZeroDivisionError:
+        return None
+    Y = arb_mat([[inverse[i, j].mid() for j in range(size)] for i in range(size)])
+    centre = [arb(0)] * size
+    for _ in range(8):
+        f, _ = evaluate(centre, False)
+        step = Y * arb_mat(size, 1, f)
+        centre = [(centre[i] - step[i, 0]).mid() for i in range(size)]
+        largest = max(abs(float(step[i, 0].mid())) for i in range(size))
+        if largest < 1e-40:
+            break
+    if not largest < 1e-25 or max(abs(float(c)) for c in centre) > 1e-5:
+        return None
+    f, _ = evaluate(centre, False)
+    step = Y * arb_mat(size, 1, f)
+    radius = arb(10) ** -30
+    box = [arb(0, radius)] * size
+    _, jac = evaluate([centre[i] + box[i] for i in range(size)], True)
+    identity = arb_mat(size, size, [1 if i == j else 0 for i in range(size) for j in range(size)])
+    K = -step + (identity - Y * arb_mat(jac)) * arb_mat(size, 1, box)
+    if not all(K[i, 0].abs_upper() < radius for i in range(size)):
+        return None
+    return np.array([float(centre[i].abs_upper() + radius) for i in range(size)]) * (1 + 1e-12)
 
 
 def select(J0, size_eq):
