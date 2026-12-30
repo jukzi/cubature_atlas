@@ -29,7 +29,7 @@ from rule_io import load_rule, write_rule
 from rule_paths import domain_rule_files
 from search_memory import workspace_budget_bytes
 
-DOMAINS = tuple(d for d in atlas.DOMAINS if d != "interval")
+DOMAINS = tuple(d for d in atlas.DOMAINS if d != "interval" and not d.endswith("_gauss"))   # the unbounded domains need no chart
 SURFACE = {"sphere", "sphere3", "torus"}
 BALL = {"disk", "ball", "hyperball", "shell"}
 BOX = {"square", "cube", "tesseract"}
