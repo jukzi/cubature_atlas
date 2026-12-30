@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-06-10-PO-RAS86",
+ "file": "rules/literature/2d/disk/asym/rasputin_1986/CA-B2-06-10-PO-RAS86.json",
+ "domain": "disk",
+ "degree": 6,
+ "points": 10,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "26a894a651d2ccc7",
+ "stored": {
+  "res_bound": 2.081154071356195e-14,
+  "res_ok": true,
+  "margin_exact": -0.182214801071656,
+  "minw_exact": 0.03032781530534063,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.456046148685666e-14,
+  "mode": "full",
+  "equations": 28,
+  "unknowns": 30,
+  "dist": 6.325620516035547e-13,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
