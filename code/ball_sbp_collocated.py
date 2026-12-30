@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.integrate import lebedev_rule
+from scipy.special import roots_jacobi
 
 PERMS = np.array(list(itertools.permutations(range(3))))
 SIGNS = np.array(list(itertools.product((1, -1), repeat=3)))
@@ -336,6 +337,128 @@ def eliminate(n, out, seconds, factor, seed, source):
     return len(best[2])
 
 
+def shell_start(sys_, n, bpts, bcount, inner=None):
+    """Gauss-Radau shells in t = r^2 (outer shell r = 1) times a Lebedev rule on every shell: exact with the boundary rule on
+    every shell, or a thinned start with the Lebedev degrees ``inner`` on the inner shells (from the centre outwards)."""
+    k = (n // 2 + 3) // 2
+    x = roots_jacobi(k - 1, 1.0, 0.5)[0]
+    t = np.r_[(x + 1) / 2, 1.0]
+    powers = np.array([t ** m for m in range(k)])
+    radial = np.linalg.solve(powers, [1.0 / (2 * m + 3) for m in range(k)])      # integrals of r^(2m) r^2 on [0, 1]
+    for d in range(3, 132, 2):
+        if d >= n:
+            try:
+                x3, w3 = lebedev_rule(d)
+            except (ValueError, NotImplementedError):
+                continue
+            if w3.min() > 0:
+                break
+    key = -np.sort(-np.abs(x3.T), axis=1)
+    _, first = np.unique(np.round(key, 10), axis=0, return_index=True)
+    surface = np.array([w3[first[i]] for i in range(len(first))]) * bcount
+    types, z = [], [radial[-1] * surface]
+    if inner and len(inner) != k - 1:
+        raise ValueError("degree %d needs %d inner Lebedev degrees" % (n, k - 1))
+    for shell, (radius, wr) in enumerate(zip(np.sqrt(t[:-1]), radial[:-1])):
+        pts, totals = bpts, surface
+        if inner:
+            y, v = lebedev_rule(inner[shell])
+            orbit = -np.sort(-np.abs(y.T), axis=1)
+            _, one, count = np.unique(np.round(orbit, 10), axis=0, return_index=True, return_counts=True)
+            pts = orbit[one] / np.linalg.norm(orbit[one], axis=1)[:, None]
+            totals = np.abs(v[one]) * count
+        for p, total in zip(pts, totals):
+            a = p
+            zero = a < 1e-9
+            same = np.abs(np.diff(a)) < 1e-9
+            if zero[1]:
+                kind, ang = "A1", []
+            elif zero[2] and same[0]:
+                kind, ang = "A2", []
+            elif same.all():
+                kind, ang = "A3", []
+            elif zero[2]:
+                kind, ang = "B", [np.arctan2(a[1], a[0])]
+            elif same[0]:
+                kind, ang = "C", [np.arctan2(a[2], np.sqrt(2) * a[0])]
+            elif same[1]:
+                kind, ang = "C", [np.arctan2(a[0], np.sqrt(2) * a[1])]
+            else:
+                kind, ang = "D", [np.arctan2(a[1], a[0]), np.arcsin(a[2])]
+            types.append(kind)
+            z.append(np.r_[wr * total, np.arcsin(radius), ang])
+    return types, np.concatenate(z)
+
+
+def merges(types, z, nb):
+    """Smaller structures that replace two nearby interior orbits of one type by their weighted mean."""
+    size = dict((t[0], t[1]) for t in TYPES)
+    sl = blocks(types, nb)
+    pos = [np.zeros(3) if kind == "O" else np.sin(z[s][1]) * direction(kind, z[s][2:])[0] for kind, s in zip(types, sl)]
+    out = []
+    for i, j in itertools.combinations(range(len(types)), 2):
+        if types[i] != types[j] or types[i] == "O":
+            continue
+        dist = np.linalg.norm(pos[i] - pos[j])
+        if dist > 0.35:
+            continue
+        a, b = z[sl[i]], z[sl[j]]
+        block = (a[0] * a + b[0] * b) / (a[0] + b[0])
+        block[0] = a[0] + b[0]
+        z1 = z.copy()
+        z1[sl[i]] = block
+        out.append((dist * min(a[0], b[0]) * size[types[i]], types[:j] + types[j + 1:], np.delete(z1, np.r_[sl[j]])))
+    out.sort(key=lambda m: m[0])
+    return [(m[1], m[2]) for m in out]
+
+
+def reduce_shells(n, out, seconds, seed, source, inner=None):
+    """Delete orbits of the shell product rule one at a time (or move them to a more symmetric position) and solve again."""
+    sys_ = System(n)
+    bpts, bcount = boundary_orbits(n)
+    bvals = sys_.values(bpts)[0]
+    nb = len(bpts)
+    start = time.time()
+    rng = np.random.default_rng(seed)
+    types, z = shell_start(sys_, n, bpts, bcount, inner)
+    z, err = solve(sys_, types, bvals, z, 600, 0.9)
+    X = usable(sys_, types, bpts, bcount, z) if err < 1e-12 else None
+    if X is None:
+        print("degree", n, "start does not solve the moments", err, flush=True)
+        return None
+    print("degree", n, "start nodes", len(X), flush=True)
+    failed = set()
+    size = dict((t[0], t[1]) for t in TYPES)
+    last = start
+    improved = True
+    while improved and time.time() - start < seconds:
+        improved = False
+        single, pairs = moves(types, z, nb), merges(types, z, nb)
+        candidates = [m for both in itertools.zip_longest(single, pairs) for m in both if m is not None]
+        for rest, z0 in candidates:
+            if time.time() - start > seconds:
+                break
+            # a failed structure (orbit counts and node number) is rarely solvable a little later: skip it once
+            mark = (tuple(sorted(rest)), round(float(z0[nb:].sum()), 3))
+            if mark in failed:
+                continue
+            z1, err = solve(sys_, rest, bvals, z0, 1500, 0.97)
+            X1 = usable(sys_, rest, bpts, bcount, z1) if err < 1e-12 else None
+            if X1 is None:
+                failed.add(mark)
+                continue
+            types, z, X = rest, z1, X1
+            improved = True
+            if time.time() - last > 20:
+                last = time.time()
+                print("degree", n, "nodes", len(X), "time %.0f" % (last - start), flush=True)
+                save(n, out, types, X, seed, source)
+            break
+    save(n, out, types, X, seed, source)
+    print("degree", n, "done nodes", len(X), "time %.0f" % (time.time() - start), flush=True)
+    return len(X)
+
+
 def moves(types, z, nb):
     """Smaller orbit structures next to a solution: one orbit deleted, or moved to a more symmetric position."""
     size = dict((t[0], t[1]) for t in TYPES)
@@ -390,11 +513,18 @@ def main():
     ap.add_argument("--tries", type=int, default=200)
     ap.add_argument("--slack", type=int, default=3)
     ap.add_argument("--eliminate", action="store_true", help="start with more orbits and delete them one at a time")
+    ap.add_argument("--shells", action="store_true", help="start from the shell product rule and delete orbits (high degrees)")
+    ap.add_argument("--inner", type=int, nargs="+", help="with --shells: Lebedev degrees of the inner shells (thinned start)")
     ap.add_argument("--factor", type=float, default=1.5, help="initial unknowns per equation for --eliminate")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     for n in a.degree:
-        if a.eliminate:
+        if a.shells:
+            command = "python code/ball_sbp_collocated.py --degree %d --shells --seed %d --out results" % (n, a.seed)
+            if a.inner:
+                command += " --inner " + " ".join(map(str, a.inner))
+            found = reduce_shells(n, a.out, a.seconds, a.seed, command, a.inner)
+        elif a.eliminate:
             command = "python code/ball_sbp_collocated.py --degree %d --eliminate --factor %g --seed %d --out results" % (n, a.factor, a.seed)
             found = eliminate(n, a.out, a.seconds, a.factor, a.seed, command)
         else:
