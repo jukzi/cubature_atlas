@@ -5,3 +5,5 @@
 - Degree 17 EQW: original meridional powers lost numerical rank; equivalent Chebyshev span retains 272 nonconstant independent equations, orthonormal through q31 (sampled Gram error below 4e-15). New q17/274, Fourier residual 8.484e-14 and stock 3.375e-15; repeated 268–272 fits failed (best 8.320e-5 at 272). At q51 the Fourier Gram error rises to 2.23e-5; further weighted orthogonalization needed, do not claim high-degree accuracy.
 
 - D2h warm product and plane demotion q17 360→232→208, q19 400→280→260; both below heuristic counts, stock residuals <2e-16. Further q17/204 and q19/256 fits failed .0014321/.00400049. Azimuth count must round up rather than down (`torus_d2h_warm.py`).
+
+- Embedded q4/6: H32 fully shared K12–17, three separate compact high/low warm starts each; all missed within65s (best whitened infinity norm0.002576 at K15). Next try symmetry-based layouts, not identical unrestricted starts.
