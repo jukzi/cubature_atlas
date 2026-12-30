@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-30-1928-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cube/CA-C3-30-1928-PI-TW.json",
+ "domain": "cube",
+ "degree": 30,
+ "points": 1928,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "9d582d6e0269377b",
+ "stored": {
+  "res_bound": 1.3896795743575296e-14,
+  "res_ok": true,
+  "margin_exact": 2.43371690004e-05,
+  "minw_exact": 4.937147896697733e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2346222116619729e-15,
+  "kratio": 0.6666668439772301,
+  "mode": "sym2",
+  "equations": 2856,
+  "unknowns": 3856,
+  "dist": 8.934090600045437e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 27.56,
+ "ok_stored": true,
+ "ok_exist": true
+}

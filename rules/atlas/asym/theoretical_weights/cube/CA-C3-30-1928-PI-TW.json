@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = 8 prod sin(theta_i) / sum_j prod sin(theta_j) (not unknowns), central symmetry, node angles solved with Levenberg-Marquardt in the even moments (code/theoretical_weights.py)",
  "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights.py"},
- "status": "unproven",
+ "status": "proven",
  "nodes": [
   [0.9993152042112533, 0.2142199065806476, 0.016722710970944646, 0.0005480431657358522],
   [0.9755855885365055, 0.4555125446901679, -0.4295127173980876, 0.002677596335743098],

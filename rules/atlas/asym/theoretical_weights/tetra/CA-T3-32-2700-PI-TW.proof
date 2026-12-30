@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-32-2700-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/tetra/CA-T3-32-2700-PI-TW.json",
+ "domain": "tetra",
+ "degree": 32,
+ "points": 2700,
+ "quality": "PI",
+ "status": "unproven",
+ "sha": "f4abf3032a7842d5",
+ "stored": {
+  "res_bound": 1.5633757887087102e-14,
+  "res_ok": true,
+  "margin_exact": 6.272483516e-06,
+  "minw_exact": 3.853284857955689e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.089880098808425e-13,
+  "kratio": 0.6667717465323036,
+  "mode": "full",
+  "equations": 6545,
+  "unknowns": 10800,
+  "dist": 9.075196406732991e-11,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 572.61,
+ "ok_stored": true,
+ "ok_exist": true
+}
