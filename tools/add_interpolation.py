@@ -337,7 +337,54 @@ def general_basis(domain, degree, x):
     return np.asfortranarray(linalg.solve_triangular(R.T,B.T,lower=True,check_finite=False).T)
 
 
+def torus_basis(n,p):
+    """Full restricted polynomial basis, using both meridional parity blocks.
+
+    On angular frequency m and meridional parity p, the torus identity
+    sin(v)^2 = -rho^2 + 4*rho - 3 gives the complete span
+    rho^m sin(v)^p times polynomials in rho of degree 2*((n-m-p)//2).
+    Use Chebyshev polynomials and weighted QR independently for each
+    block. FFT recovers the finite meridional Fourier expansion.
+    """
+    u,v=p.T
+    L=8*n+16
+    t=2*np.pi*np.arange(L)/L
+    rho=2+np.cos(t)
+    w=rho/(2*L)
+    cols=[]
+    rhs=[]
+    for m in range(n+1):
+        for parity in (0,1):
+            K=(n-m-parity)//2
+            if K<0:
+                continue
+            count=2*K+1
+            B=(rho/3)**m*np.sin(t)**parity
+            B=B[:,None]*np.polynomial.chebyshev.chebvander(np.cos(t),count-1)
+            Q,R=linalg.qr(B*np.sqrt(w[:,None]),mode='economic')
+            V=Q/np.sqrt(w[:,None])
+            F=np.fft.rfft(V,axis=0)[:n+1]/L
+            a=np.arange(n+1)
+            H=np.cos(v[:,None]*a)@np.vstack([F[0].real,2*F[1:].real])+np.sin(v[:,None]*a)@np.vstack([np.zeros(count),-2*F[1:].imag])
+            if m==0:
+                cols.append(H)
+                rhs.extend(V.T@w)
+            else:
+                cols.extend([H*np.sqrt(2)*np.cos(m*u[:,None]),H*np.sqrt(2)*np.sin(m*u[:,None])])
+                rhs.extend(np.zeros(2*count))
+    return np.hstack(cols).T,np.array(rhs)
+
+
 def evaluation_matrix(domain, degree, x, columns=None, swapped=False):
+    if domain == "torus":
+        if columns is not None:
+            raise ValueError("torus basis does not use symmetry blocks")
+        rho = np.hypot(x[:,0],x[:,1])
+        p = np.c_[np.arctan2(x[:,1],x[:,0]),np.arctan2(x[:,2],rho-2)]
+        values,_ = torus_basis(degree,p)
+        # torus_basis is orthonormal for probability measure, and the
+        # physical surface area of the ring torus R=2, r=1 is 8*pi^2.
+        return np.asfortranarray(values.T/(np.sqrt(8)*np.pi))
     if domain in GENERAL:
         if columns is not None:
             raise ValueError('general basis does not use symmetry blocks')
