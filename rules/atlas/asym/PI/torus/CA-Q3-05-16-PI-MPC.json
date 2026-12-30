@@ -9,7 +9,7 @@
  "origin": "found",
  "symmetry": "g2",
  "author": "OpenAI Dot (AI-assisted), commissioned and directed by Joerg Kubitz",
- "status": "proposed",
+ "status": "proven",
  "source": "Warm start: Noskov–Fedotova (2003), example 1, original https://www.mathnet.ru/eng/zvmmf960, 24 points. Atlas result, not a published author tuple.",
  "method": "Torus angular parameterization, exact normalized moment Gram whitening, successive warm point merges and positive-weight least squares with analytic Jacobian. Reduced 24 to 16 nodes; 15 attempted without success. Reconstructed exact central inversion pairs by sign copying and equal pair weights.",
  "reproduce": {
@@ -114,5 +114,6 @@
    -0.946731654139634,
    4.90884683388897
   ]
- ]
+ ],
+ "interpolation": {"degree": 2, "condition": 1.207297911789729}
 }
