@@ -23534,7 +23534,7 @@
    0.0020751006935361854
   ]
  ],
- "status": "numerical",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Checkerboard angle lattice start with full D4 symmetry (code/square_lattice_start.py --symmetry full).",
