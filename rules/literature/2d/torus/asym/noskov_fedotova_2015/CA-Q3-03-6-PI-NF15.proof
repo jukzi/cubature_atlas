@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-03-6-PI-NF15",
+ "file": "rules/literature/2d/torus/asym/noskov_fedotova_2015/CA-Q3-03-6-PI-NF15.json",
+ "domain": "torus",
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2394a97f3928cda1",
+ "stored": {
+  "res_bound": 6.934197377620572e-16,
+  "res_ok": true,
+  "margin_exact": -2.220446049250313e-16,
+  "minw_exact": 10.8958823927392,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-central-krawczyk",
+  "dist": 4.745651795909286e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 7,
+  "unknowns": 9,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.1513906300248668e-15,
+  "dw": 4.7456517911636335e-14
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}
