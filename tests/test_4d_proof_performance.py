@@ -56,6 +56,19 @@ class Verify4DPerformanceTests(unittest.TestCase):
         self.assertEqual(rows,V.central_integer_rows(Yq,b,orb,u,free,block_size=3,column_block=2))
         np.testing.assert_allclose(V.central_jf(b,orb),np.array(J,dtype=float),rtol=1e-14,atol=1e-14)
 
+    def test_ill_conditioned_exact_matrix_is_not_rejected_by_float_estimate(self):
+        matrix=[[F(1),F(1)],[F(1),F(1)+F(1,2**45)]]
+        a=np.array(matrix,dtype=float)
+        indices,_=V.approximate_inverse(a,2,2)
+        self.assertIsNone(indices)
+        indices,approx=V.approximate_inverse(a,2,2,allow_precise=True)
+        self.assertEqual(indices,[0,1])
+        self.assertIsNone(approx)
+        exact=V.precise_inverse(matrix,2)
+        self.assertLess(max(V._arb_residual_rows(exact,matrix,2)),F(1,4))
+        with self.assertRaises(ZeroDivisionError):
+            V.precise_inverse([[F(1),F(1)],[F(1),F(1)]],2)
+
     def test_arb_float_is_exact(self):
         import flint
         values=[0.1,-0.1,0.,float.fromhex("0x0.0000000000001p-1022"),float.fromhex("0x1.fffffffffffffp1023")]
