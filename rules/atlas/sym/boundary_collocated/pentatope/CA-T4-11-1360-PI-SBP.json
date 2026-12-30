@@ -1373,5 +1373,6 @@
  ],
  "method": "Drop lower trace constraints and refit the 1510-node recursive support to eliminate whole orbits. Mixed-integer orbit selection with independent positive trace weights.",
  "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py pentatope --degree 11 --recursive --sparse --out results && python code/collocated_4d.py pentatope --degree 11 --recursive-start --sparse --out results"},
- "interpolation": {"degree": 9, "condition": 86.96939293867163}
+ "interpolation": {"degree": 9, "condition": 86.96939293867163},
+ "embedding": {"status":"unavailable","degree":9}
 }

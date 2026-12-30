@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-11-26-NI-HP76",
+ "file": "rules/literature/2d/square/asym/haegemans_piessens_1976/CA-C2-11-26-NI-HP76.json",
+ "domain": "square",
+ "degree": 11,
+ "points": 26,
+ "quality": "NI",
+ "status": "proven",
+ "sha": "e26fecdaba8a6160",
+ "stored": {
+  "res_bound": 4.5006208105159316e-15,
+  "res_ok": true,
+  "margin_exact": 0.0295809811082599,
+  "minw_exact": -0.03128798866936558,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4612732437484862e-16,
+  "kratio": 0.6666666666674295,
+  "mode": "sym4",
+  "equations": 21,
+  "unknowns": 22,
+  "dist": 1.1690185949987894e-15,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
