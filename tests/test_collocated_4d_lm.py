@@ -15,7 +15,7 @@ class WarmStartTest(unittest.TestCase):
                 "--init", "lobatto", "--out", "unused", "--restart"]
         initial = [SimpleNamespace(size=16), SimpleNamespace(size=8)]
         reduced = initial[:1]
-        with patch.object(sys, "argv", args), patch.object(solver, "Problem"), \
+        with patch.object(sys, "argv", args), patch.object(solver, "Problem", **{"return_value.tol": 1e-10}), \
                 patch.object(solver, "load", return_value=(initial, [], 0.)), \
                 patch.object(solver, "reduce", return_value=(reduced, [])), \
                 patch.object(solver, "write", return_value="candidate") as write:
