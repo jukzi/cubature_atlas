@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-71-17751-PI-MSYM",
+ "file": "rules/atlas/sym/PI/cube/CA-C3-71-17751-PI-MSYM.json",
+ "domain": "cube",
+ "degree": 71,
+ "points": 17751,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "669f3de2e979243a",
+ "stored": {
+  "res_bound": 2.255256770551956e-13,
+  "res_ok": true,
+  "margin_exact": 5e-09,
+  "minw_exact": 1.2966980649983302e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.740660436171067e-16,
+  "kratio": 0.6666783774959126,
+  "mode": "sym48",
+  "equations": 1581,
+  "unknowns": 1742,
+  "dist": 7.161512198035889e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 51.07,
+ "ok_stored": true,
+ "ok_exist": true
+}
