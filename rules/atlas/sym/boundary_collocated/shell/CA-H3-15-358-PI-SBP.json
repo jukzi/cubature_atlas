@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "boundary_collocated",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Uniform shell warm orbit elimination from two independent positive 86-node spherical traces and a radial Lobatto product; constrained invariant moment fit.",
@@ -371,5 +371,6 @@
   [0.8732923528458825, -0.0, -0.35687490901184954, 0.01413942361573168],
   [0.8732923528458825, -0.0, 0.35687490901184954, 0.01413942361573168],
   [0.8732923528458825, 0.35687490901184954, -0.0, 0.01413942361573168]
- ]
+ ],
+ "interpolation": {"degree": 8, "condition": 45.222907654779895}
 }

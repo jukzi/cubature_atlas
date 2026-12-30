@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Release antipodal symmetry of higher-degree equal-weight rule; balanced single-node elimination, radial cosine parametrization, exact radial moment polish.",
  "reproduce": {"script": "code/shell_equal_polar.py", "seed": 192518, "command": "python code/shell_equal_polar.py --asymmetric --degree 14 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-15-386-PI-EQW.json --counts 360 --seconds 65 --seed 192514 --out results/start && python code/shell_equal_polar.py --asymmetric --degree 14 --from-rule results/start/CA-H3-14-360-PI-EQW.json --counts 359 358 357 356 355 354 353 352 351 350 349 --seconds 50 --seed 192518 --out results"},
@@ -362,5 +362,6 @@
   [0.17089271229568737, -0.39464766636296056, -0.34623178384601, 0.010501981172458716],
   [-0.519158156062211, 0.10182978628044295, 0.15169902451738235, 0.010501981172458716],
   [-0.3432186019382775, -0.6236379709257692, 0.08959942991016256, 0.010501981172458716]
- ]
+ ],
+ "interpolation": {"degree": 10, "condition": 93.87088986572557}
 }
