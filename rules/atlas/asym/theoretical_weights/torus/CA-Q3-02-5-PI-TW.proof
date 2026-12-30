@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-02-5-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/torus/CA-Q3-02-5-PI-TW.json",
+ "domain": "torus",
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4fae01f3181a8f25",
+ "stored": {
+  "res_bound": 8.581277099647447e-17,
+  "res_ok": true,
+  "margin_exact": -3.3306690738754696e-16,
+  "minw_exact": 15.791367041742973,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-krawczyk",
+  "dist": 7.45454245246219e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 10,
+  "unknowns": 15,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.5352757574851174e-15,
+  "dw": 7.454542445007645e-15
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}
