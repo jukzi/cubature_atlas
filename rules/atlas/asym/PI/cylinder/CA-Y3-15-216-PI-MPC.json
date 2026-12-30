@@ -6,6 +6,8 @@
  "degree": 15,
  "points": 216,
  "quality": "PI",
+ "status": "proven",
+ "symmetry": "g5",
  "origin": "found",
  "author": "Claude (AI-assisted)",
  "nodes": [
@@ -1311,5 +1313,6 @@
   "script": "code/rotsolve.py",
   "seed": null,
   "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 15 --out results"
- }
+ },
+ "interpolation": {"degree": 8, "condition": 11.169418652453011}
 }
