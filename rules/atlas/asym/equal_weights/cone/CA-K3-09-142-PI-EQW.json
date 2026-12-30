@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-0.2094644732941443, -0.4123403599708027, 0.7629357875822357, 0.00737463064222956],
   [-0.06809903820428266, -0.01431659782856143, 0.8763360347813646, 0.00737463064222956],
@@ -155,5 +155,6 @@
   [-0.25188787005197827, -0.239899809966133, 0.7334105844192278, 0.00737463064222956]
  ],
  "method": "Fixed equal weights, collapsed-coordinate orthogonal moment polishing. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
- "reproduce": {"script": "code/cone_equal_polish.py", "seed": 1730, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py cone 9 EQW 130 135 138 142 144 146 148 150 151 152 153 154 --out final-reduce --seed 3055 --tries 3 && python code/cone_equal_polish.py --from-rule final-reduce/equal_weights/cone/CA-K3-09-142-PI-EQW.json --seed 1730 --jitter 0 --out results"}
+ "reproduce": {"script": "code/cone_equal_polish.py", "seed": 1730, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py cone 9 EQW 130 135 138 142 144 146 148 150 151 152 153 154 --out final-reduce --seed 3055 --tries 3 && python code/cone_equal_polish.py --from-rule final-reduce/equal_weights/cone/CA-K3-09-142-PI-EQW.json --seed 1730 --jitter 0 --out results"},
+ "interpolation": {"degree": 7, "condition": 134.85281339184357}
 }
