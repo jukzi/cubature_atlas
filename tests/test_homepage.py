@@ -132,7 +132,8 @@ assert.ok(html.indexOf('id="home-filter-slot"')<html.indexOf('id="home-matrix"')
 assert.ok(html.includes("if(key==='home')$('#home-filter-slot').append(filterBar)"));
 assert.ok(html.includes("else $('#data-domains').after(filterBar)"));
 assert.ok(html.includes("#home-matrix td a{display:block;text-align:right;"));
-assert.ok(html.includes("table-layout:fixed;width:100%;min-width:72rem"));
+assert.ok(html.includes("#home-matrix{border-collapse:separate;border-spacing:0;table-layout:auto;width:100%;font-size:13px;white-space:nowrap}"));
+assert.ok(html.includes("#home-matrix .home-domain-name{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);text-decoration:none;white-space:nowrap;overflow-wrap:normal;line-height:1.2}"));
 assert.ok(html.includes("#home-matrix td a,#home-matrix td.home-missing{padding:5px 8px;font:500 13px/18px var(--f-mono)}"));
 assert.ok(html.includes('data-i="homeBestTitle"'));
 assert.ok(html.indexOf('id="tab-home"')<html.indexOf('id="tab-rule"'));
