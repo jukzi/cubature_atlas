@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Exact dyadic D2 orbit expansion to remove roundoff asymmetry. D2 orbits (444 generic, 12+12 on the axes, centre 1) inside an equally spaced boundary ring.",
  "reproduce": {"script": "code/snap_disk_d2.py", "seed": 0, "command": "python code/disk_boundary_collocated_search.py 101 --out DIR && python code/snap_disk_d2.py --from-rule /tmp/r2125-disk/in/CA-B2-101-1927-PI-SBP.json --out /tmp/r2125-disk/out"},
  "nodes": [
