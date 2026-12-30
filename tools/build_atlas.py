@@ -780,7 +780,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
                 requirement = ("axial D2 symmetry with the required horizontal reflection" if dom in AXIAL_DOMAINS else
                                "even dihedral symmetry D2 or stronger" if dom == "disk" else "full symmetry")
                 errs.append("%s: %s requires %s, computed %s" % (where, fam_id, requirement, key))
-        elif fam_id in ("boundary_collocated", "boundary_collocated_recursive") and key != "full":
+        elif fam_id in ("boundary_collocated", "boundary_collocated_recursive") and not best_symmetric_rule(r):
             errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
         if r.get("symmetry") != key:
             errs.append("%s: field symmetry is %s but the nodes and weights have the symmetry %s; run python tools/set_symmetry.py %s"
