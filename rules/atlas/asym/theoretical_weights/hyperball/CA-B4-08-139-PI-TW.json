@@ -7,7 +7,7 @@
  "points": 139,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "none",
  "method": "Uniform theoretical density on the hyperball. Same fit as CA-B4-08-139-PI-EQW. Node deletion and projected Newton refit. Node deletion and projected Newton refit. Whitened B4 moments with radial projection and equal weights.",
  "reproduce": {"script": "code/hyperball_equal_reduce.py", "seed": 91, "command": "python code/hyperball_equal_search.py 8 144 --seed 91 --trials 1 --out results && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-08-144-PI-EQW.json 2 19 52 --out results && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-08-141-PI-EQW.json 70 28 --out results"},
@@ -151,5 +151,6 @@
   [-0.5603249894661074, -0.3416130156318827, 0.5505189073286356, 0.36749254652030594, 0.035502174104637976],
   [-0.43102298422408053, -0.39489311023992113, 0.46301112991545146, -0.5567852512350742, 0.035502174104637976],
   [-0.3503888382120044, -0.5025274828979738, 0.08641990974077991, 0.24285842409604133, 0.035502174104637976]
- ]
+ ],
+ "interpolation": {"degree": 5, "condition": 30.932002910698376}
 }
