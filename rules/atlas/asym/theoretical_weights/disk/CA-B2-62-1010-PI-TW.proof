@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-62-1010-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/disk/CA-B2-62-1010-PI-TW.json",
+ "domain": "disk",
+ "degree": 62,
+ "points": 1010,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4b3fe4a542b1c341",
+ "stored": {
+  "res_bound": 2.621996636796556e-15,
+  "res_ok": true,
+  "margin_exact": 3.272981167312672e-06,
+  "minw_exact": 1.5862385725759264e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.7405982265751137e-15,
+  "mode": "full",
+  "equations": 2016,
+  "unknowns": 3030,
+  "dist": 3.18428255664138e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 48.74,
+ "ok_stored": true,
+ "ok_exist": true
+}

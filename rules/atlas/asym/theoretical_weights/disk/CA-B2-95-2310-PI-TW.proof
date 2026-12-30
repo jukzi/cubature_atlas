@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-95-2310-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/disk/CA-B2-95-2310-PI-TW.json",
+ "domain": "disk",
+ "degree": 95,
+ "points": 2310,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3323d5d5a77a7149",
+ "stored": {
+  "res_bound": 5.40781050298059e-15,
+  "res_ok": true,
+  "margin_exact": 4.5962853910674895e-05,
+  "minw_exact": 2.581860033056831e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5396665291608601e-15,
+  "mode": "c2",
+  "equations": 2304,
+  "unknowns": 3465,
+  "dist": 2.051121781569896e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 100.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
