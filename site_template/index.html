@@ -7021,10 +7021,9 @@ window.addEventListener('resize',function(){draw();drawEx();});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){updTheme();draw();drawEx();});
 new MutationObserver(function(){draw();drawEx();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 /* ---------- state in the URL ----------
-   Language, domain, rule source and degree are in the path (de/, ru/ or zh/ prefix, then for example tetra/npi/8/); the other settings
-   are in the query string. Both are written back while the user changes things and are read on load.
-   Pretty paths are handled by the legacy 404 router, which forwards to the language root with query parameters.
-   Language links navigate directly to an existing language root, passing all selected state as query parameters. */
+   The language is in the path (de/, ru/ or zh/ prefix); all application state is in the query string.
+   History and language links always target a generated language index, so reloading never needs the 404 router.
+   Legacy pretty paths still forward to the language root with query parameters. */
 var URLROOT=document.baseURI,URLBASE=LANG==='en'?URLROOT:new URL('../',URLROOT).href,URLL={};
 LANGS.forEach(function(l){URLL[l]=l==='en'?URLBASE:URLBASE+l+'/';});
 var URLTOG=['size','edge','sym','guides','dance','persp','pack','auto','equi'],URLDEF={dom:st.dom,n:st.n,mode:st.mode,fn:st.fn,lang:LANG,exauto:exV.auto,drill:DRILL.on,tog:{}};
@@ -7040,7 +7039,6 @@ function urlDefSrc(dom){
   if(sourceAvailable('gauss',dom))return 'gauss';
   return 'lit';
 }
-function srcCode(k){return k==='found'?'npi':(k==='out'?'npo':(isF(k)?k.slice(2):k));}
 function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){return;}
   var data=q.get('dataDom');if(data==='hypersphere')data='sphere3';if(data&&DOM[data])dataDomain=data;
   var dm=q.get('dom');if(dm==='hypersphere')dm='sphere3';if(dm&&DOM[dm])st.dom=dm;
@@ -7067,12 +7065,8 @@ function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){re
   comparisonPhase4=Number.isFinite(cmpAngle4)?Math.max(-180,Math.min(180,cmpAngle4))*Math.PI/180:0;
   var e=q.get('exauto');if(e==='0'||e==='1'){exV.auto=e==='1';$('#b-exauto').setAttribute('aria-pressed',exV.auto);}
   var dr=q.get('drill');if(dr==='0'||dr==='1'){DRILL.on=dr==='1';['#b-sub','#b-subE'].forEach(function(x){var b=$(x);if(b)b.setAttribute('aria-pressed',DRILL.on);});}}
-function urlState(lang,landing){var q=[],root=URLL[lang||LANG],path=root;
-  if(landing){
-    q.push('dom='+st.dom,'n='+st.n);
-    if(st.src!==urlDefSrc(st.dom)||st.preferredSrc)q.push('src='+encodeURIComponent(st.src));
-  }
-  else if(st.dom!==URLDEF.dom||st.src!==urlDefSrc(st.dom)||st.n!==URLDEF.n)path=root+st.dom+'/'+srcCode(st.src)+'/'+st.n+'/';
+function urlState(lang){var q=['dom='+st.dom,'n='+st.n],path=URLL[lang||LANG];
+  if(st.src!==urlDefSrc(st.dom)||st.preferredSrc)q.push('src='+encodeURIComponent(st.src));
   q.push('geometry='+quality.geometry,'weights='+quality.weights,'qualityVersion=2');
   if(workspace!=='rule')q.push('tab='+workspace);
   if(workspace==='comparison'){
@@ -7092,9 +7086,9 @@ function urlState(lang,landing){var q=[],root=URLL[lang||LANG],path=root;
   if(DRILL.on!==URLDEF.drill)q.push('drill='+(DRILL.on?1:0));
   return path+(q.length?'?'+q.join('&'):'');}
 // Use real anchors and native browser navigation (including modifier keys and new tabs).
-// The fixed document base survives history's pretty URLs, including on PR previews.
+// The generated document base also preserves the PR preview prefix.
 function updateLanguageLinks(hash){
-  Object.keys(URLL).forEach(function(l){$('#l-'+l).href=urlState(l,true)+(hash||'');});
+  Object.keys(URLL).forEach(function(l){$('#l-'+l).href=urlState(l)+(hash||'');});
 }
 var urlLast=null;
 function historySnapshot(){

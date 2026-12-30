@@ -188,8 +188,18 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
     }
     const original=load(from,fromRoot+q+'&tab=domains#dom-cube');
     assert.equal(original.workspace,'domains');
-    // History retains the legacy pretty URL, but the document base and language links do not change.
-    assert.ok(original.location.pathname.endsWith('/cube/selected/21/'));
+    // History must retain the real static page, not synthesize a missing pretty path.
+    assert.equal(original.location.pathname,new URL(fromRoot).pathname);
+    assert.ok(fs.existsSync(path.join(site,original.location.pathname.slice(prefix.length),'index.html')));
+    assert.equal(original.location.searchParams.get('dom'),'cube');
+    assert.equal(original.location.searchParams.get('n'),'21');
+    assert.equal(original.location.searchParams.get('src'),'f:selected');
+    assert.equal(original.location.hash,'#dom-cube');
+    assert.equal(deep.location.pathname,new URL(fromRoot).pathname);
+    const directReload=load(from,original.location.href);
+    assert.equal(directReload.st.rule,rule);
+    assert.equal(directReload.st.n,21);
+    assert.equal(directReload.workspace,'domains');
     for(const to of langs){
       const target=original.links[to], dest=new URL(target.href);
       assert.equal(dest.pathname,new URL(rootOf(base,to)).pathname);
@@ -314,6 +324,9 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
     const earlier=changing.history.last;
     changing.navigate(()=>{changing.st.n=24;changing.st.rule=null;});
     assert.equal(new URL(changing.links.en.href).searchParams.get('n'),'24');
+    assert.equal(changing.location.pathname,new URL(fromRoot).pathname);
+    assert.equal(changing.location.searchParams.get('n'),'24');
+    assert.equal(load(from,changing.location.href).st.n,24);
     changing.events.popstate({state:earlier});
     assert.equal(new URL(changing.links.en.href).searchParams.get('n'),'21');
     assert.equal(new URL(changing.links.en.href).searchParams.get('rule'),rule);
