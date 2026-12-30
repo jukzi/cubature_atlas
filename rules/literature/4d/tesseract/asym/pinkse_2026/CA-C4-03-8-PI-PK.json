@@ -70,5 +70,6 @@
   ]
  ],
  "symmetry": "g2",
- "interpolation": {"degree": 1, "condition": 1.1139933655121823}
+ "interpolation": {"degree": 1, "condition": 1.1139933655121823},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[0,7.999999999999994],[1,7.999999999999996]],"certificate":{"status":"proven","proved":true,"sha":"87d50badd015f7920223e01501661d603b576ad2a87f91e5da5059709c3b525b","stored_res_bound":6.250000000000001e-16,"mode":"joint-central-krawczyk","dist":1.1000000062744719e-14,"equations":12}}
 }

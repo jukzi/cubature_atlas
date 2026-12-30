@@ -527,5 +527,6 @@
   [0.863502982834506, -0.863502982834506, -0.376347295376928, -0.376347295376928, 0.02965162618123366]
  ],
  "copied_from": "rules/literature/4d/frontin_2021/tesseract/CA-C4-13-512-PI-FR.json",
- "interpolation": {"degree": 7, "condition": 9.89453957677516}
+ "interpolation": {"degree": 7, "condition": 9.89453957677516},
+ "embedding": {"status":"unavailable","degree":11}
 }

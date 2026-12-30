@@ -270,5 +270,6 @@
  ],
  "method": "Mixed-integer orbit selection with independent positive trace weights.",
  "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py tesseract --degree 4 --recursive --out results"},
- "interpolation": {"degree": 5, "condition": 76.43679269237019}
+ "interpolation": {"degree": 5, "condition": 76.43679269237019},
+ "embedding": {"status":"found","degree":2,"points":12,"quality":"PI","weights":[[1,1.7777777777777783],[2,1.7777777777777777],[3,1.7777777777777761],[4,1.7777777777777786],[5,1.7777777777777788],[6,1.7777777777777761],[7,2.666666666666666],[8,0.8888888888888891],[250,0.4444444444444444],[251,0.44444444444444403],[253,0.4444444444444445],[256,0.4444444444444444]],"certificate":{"status":"proven","proved":true,"sha":"d46a7e1b827fb9fc8db5d814e07c8c2ddbdd545c9bd6b3235036d5d9c2b37765","stored_res_bound":1.3937500000000002e-16,"mode":"joint-krawczyk","dist":3.3000579005570967e-09,"equations":85}}
 }

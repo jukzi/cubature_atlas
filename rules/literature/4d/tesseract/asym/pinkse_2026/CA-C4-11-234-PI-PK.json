@@ -1652,5 +1652,6 @@
   ]
  ],
  "symmetry": "g2",
- "interpolation": {"degree": 5, "condition": 5.469545538925975}
+ "interpolation": {"degree": 5, "condition": 5.469545538925975},
+ "embedding": {"status":"no_reduction","degree":9,"points":234}
 }
