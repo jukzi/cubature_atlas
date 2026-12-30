@@ -389,5 +389,6 @@
   [0.6083387442974122, 0.6479224515454272, 0.012416063672991142]
  ],
  "copied_from": "rules/boundary_collocated/square/CA-C2-39-373-PI-SBP.json",
- "interpolation": {"degree": 25, "condition": 1494.367676973402}
+ "interpolation": {"degree": 25, "condition": 1494.367676973402},
+ "embedding": {"status":"no_reduction","degree":37,"points":373}
 }

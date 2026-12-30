@@ -1311,5 +1311,6 @@
   [0.9984864602789286, -0.9898760286490919, 4.194954960810438e-05]
  ],
  "symmetry": "chiral",
- "interpolation": {"degree": 48, "condition": 58.57697743347295}
+ "interpolation": {"degree": 48, "condition": 58.57697743347295},
+ "embedding": {"status":"unavailable","degree":85}
 }

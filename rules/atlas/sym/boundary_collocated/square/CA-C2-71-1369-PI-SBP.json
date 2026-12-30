@@ -6864,5 +6864,6 @@
    2.2545067590112637e-06
   ]
  ],
- "interpolation": {"degree": 36, "condition": 30.25135401711235}
+ "interpolation": {"degree": 36, "condition": 30.25135401711235},
+ "embedding": {"status":"unavailable","degree":69}
 }

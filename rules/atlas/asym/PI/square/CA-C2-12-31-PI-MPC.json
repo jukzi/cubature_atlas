@@ -48,5 +48,6 @@
  ],
  "copied_from": "rules/taylor_2008/square/CA-C2-12-31-PI-TA.json",
  "reference": 17,
- "interpolation": {"degree": 6, "condition": 3.3160885931797868}
+ "interpolation": {"degree": 6, "condition": 3.3160885931797868},
+ "embedding": {"status":"no_reduction","degree":10,"points":31}
 }
