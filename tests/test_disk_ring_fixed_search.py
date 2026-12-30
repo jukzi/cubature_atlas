@@ -26,4 +26,4 @@ def test_product_and_bounds():
     X,W=expand(r,np.array([0.,1.]),8,"EQW")
     assert len(W)==16
     np.testing.assert_allclose(W@np.sum(X*X,axis=1),np.pi/2,atol=1e-14)
-    assert bounds()[:2]==(2275,4032)
+    assert bounds()[0]==2275

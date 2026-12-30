@@ -922,11 +922,10 @@ class Search:
         if self.external_sym_source is not None:
             eligible.append(self.external_sym_source)
         if d == "disk" and family == "theoretical_weights":
-            # Use polar orthogonal moments and prescribed radius weights.
-            # A ring layout can seed a refit, but is never published intact.
+            # Weights proportional to sqrt(1-r^2); nodes are lifted to a hemisphere.
             if size(d,n)**2 + size(d,n)*self.start <= dense_element_budget():
-                self.run("disk_theoretical_search.py", "--degree", n, "--target", self.start,
-                         "--tries", self.args.tries, "--seed", self.args.seed, "--seconds", seconds)
+                self.run("fixed_weight_design_search.py", "--domain", "disk", "--weights", "theoretical",
+                         "--budget", seconds, n)
             else:
                 print("Disk theoretical-weight system exceeds dense budget.", file=sys.stderr)
             return True

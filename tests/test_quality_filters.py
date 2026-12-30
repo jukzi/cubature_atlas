@@ -51,7 +51,7 @@ class QualityFilters(unittest.TestCase):
             cached = atlas.LazyRule(dict(saved, _path=str(p)))
             p.unlink()  # a warm filter must not need to reopen the rule data
             self.assertEqual(atlas.rule_filter_properties(cached),
-                             {"geometry": 2, "weights": ["positive", "equal"]})
+                             {"geometry": 2, "weights": ["positive", "equal", "theoretical"]})
             cached["_bc"] = True
             self.assertEqual(atlas.rule_filter_properties(cached)["geometry"], 4)
 

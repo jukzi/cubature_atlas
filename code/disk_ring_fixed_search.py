@@ -37,11 +37,12 @@ def values(r,angles,m,mode,degree):
             F=np.vstack((F,H*cs,H*sn))
             D=np.vstack((D,dH*cs,dH*sn))
             E=np.vstack((E,-H*sn,H*cs))
-    w=r/r.sum() if mode=="TW" else np.full(len(r),1/len(r))
+    z=np.sqrt(np.maximum(1-r*r,1e-30))
+    w=z/z.sum() if mode=="TW" else np.full(len(r),1/len(r))
     residual=F@w
     J=D*w
     if mode=="TW":
-        J+=(F-residual[:,None])/r.sum()
+        J-=(F-residual[:,None])*(r/z/z.sum())
     return residual,J,E*w
 
 
@@ -97,7 +98,7 @@ def fit(r,theta,m,mode,degree,deadline,maxiter=300):
 def expand(r,theta,m,mode):
     a=(theta[:,None]+2*np.pi*np.arange(m))/m
     X=np.stack((r[:,None]*np.cos(a),r[:,None]*np.sin(a)),axis=2).reshape(-1,2)
-    rho=np.linalg.norm(X,axis=1) if mode=="TW" else np.ones(len(X))
+    rho=np.sqrt(np.maximum(1-(X*X).sum(1),0)) if mode=="TW" else np.ones(len(X))
     W=np.pi*rho/rho.sum()
     return X,W
 
@@ -166,7 +167,7 @@ def main():
             a.error("warm disk rule does not have the requested ring order")
     elif src["domain"]=="interval":
         x=np.sort(np.asarray(src["nodes"])[:,0])
-        r=np.sqrt((1+x)/2) if p.mode=="EQW" else (1+x)/2
+        r=np.sqrt((1+x)/2) if p.mode=="EQW" else np.sqrt(1-((1-x)/2)**2)
         if p.repeat>1:
             r=np.sort(np.repeat(r,p.repeat))
             r=np.clip(r+rng.normal(0,.0001,len(r)),1e-6,1-1e-6)

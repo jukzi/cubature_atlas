@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-42-474-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/disk/CA-B2-42-474-PI-TW.json",
+ "domain": "disk",
+ "degree": 42,
+ "points": 474,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1548ea27c902a26b",
+ "stored": {
+  "res_bound": 1.120046568724287e-15,
+  "res_ok": true,
+  "margin_exact": 0.00022430718873289734,
+  "minw_exact": 0.00027391835911477194,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.95587772958919e-16,
+  "mode": "full",
+  "equations": 946,
+  "unknowns": 1422,
+  "dist": 6.506535524176016e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 13.22,
+ "ok_stored": true,
+ "ok_exist": true
+}

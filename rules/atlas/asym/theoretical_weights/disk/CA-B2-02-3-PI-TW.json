@@ -6,16 +6,16 @@
  "degree": 2,
  "points": 3,
  "quality": "PI",
- "symmetry": "d3",
+ "symmetry": "mirror",
  "origin": "found",
- "author": "OpenAI Codex (AI-assisted)",
+ "author": "Claude (Anthropic), AI-assisted",
  "status": "proven",
+ "method": "Weights proportional to sqrt(1-r^2): damped Newton steps on the Zernike moments with nodes lifted to a hemisphere (odd degrees as antipodal pairs), then node removal and refit.",
+ "reproduce": {"script": "code/fixed_weight_design_search.py", "seed": 0, "command": "python code/fixed_weight_design_search.py --domain disk --weights theoretical 2 --out results"},
  "nodes": [
-  [0.11985981947002859, -0.6968741806643522, 1.0471975511965976],
-  [0.5435808339617811, 0.4522387388862375, 1.0471975511965976],
-  [-0.6634406534318098, 0.24463544177811467, 1.0471975511965976]
+  [-0.021217920390329686, 0.6494404094971409, 1.1683594730931717],
+  [0.535922227330043, -0.36743762992800577, 1.1683594730931717],
+  [-0.7471478411127087, -0.4093569163926603, 0.8048737074034495]
  ],
- "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
- "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py disk 2 TW 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 --out /tmp/complete --tries 5"},
- "interpolation": {"degree": 1, "condition": 1.0000000000000002}
+ "interpolation": {"degree": 1, "condition": 1.204826113161471}
 }

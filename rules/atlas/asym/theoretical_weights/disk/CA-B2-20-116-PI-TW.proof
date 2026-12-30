@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-20-116-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/disk/CA-B2-20-116-PI-TW.json",
+ "domain": "disk",
+ "degree": 20,
+ "points": 116,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a7c43b5367283fd4",
+ "stored": {
+  "res_bound": 5.310650174098334e-16,
+  "res_ok": true,
+  "margin_exact": 7.763210561895217e-05,
+  "minw_exact": 0.0006554498375024369,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0570278805355544e-15,
+  "mode": "full",
+  "equations": 231,
+  "unknowns": 348,
+  "dist": 2.5821150204653723e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.27,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,19 @@
+{
+ "id": "CA-B2-01-1-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "Claude (Anthropic), AI-assisted",
+ "status": "proven",
+ "method": "Centre node with the whole area.",
+ "reproduce": {"script": "code/fixed_weight_design_search.py", "seed": 0, "command": "centre node"},
+ "nodes": [
+  [0.0, 0.0, 3.141592653589793]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0}
+}

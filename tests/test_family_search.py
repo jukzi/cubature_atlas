@@ -1120,7 +1120,7 @@ class SearchTests(unittest.TestCase):
 
     def test_theoretical_weight_specialist_dispatch(self):
         folder = self.family("theoretical_weights")
-        for domain, script in (("disk", "disk_theoretical_search.py"),
+        for domain, script in (("disk", "fixed_weight_design_search.py"),
                                ("prism", "facet_theoretical_search.py"),
                                ("pyramid", "facet_theoretical_search.py")):
             with self.subTest(domain=domain):

@@ -30,10 +30,11 @@ class BuildAtlasTests(unittest.TestCase):
             points = np.array([[1., 0., 0.], [0., -1., 0.]])
             self.assertEqual(deviation(domain, points, np.ones(2)), 0)
             self.assertGreater(deviation(domain, points, np.array([1., 2.])), 0)
-        points = np.array([[0.3, 0.4], [-1., 0.]])
-        self.assertEqual(deviation("disk", points, np.array([1., 2.])), 0)
-        self.assertGreater(deviation("disk", points, np.ones(2)), 0)
-        self.assertTrue(np.isinf(deviation("disk", np.zeros((1, 2)), np.ones(1))))
+        # disk: sqrt(1 - r^2); the former density r must be rejected
+        points = np.array([[0.6, 0.], [0., 0.8]])
+        self.assertLess(deviation("disk", points, np.array([4., 3.])), 1e-14)
+        self.assertGreater(deviation("disk", points, np.array([3., 4.])), 1e-2)
+        self.assertTrue(np.isinf(deviation("disk", np.array([[1., 0.]]), np.ones(1))))
 
     def test_max_degree_defaults_to_min_maxn(self):
         self.assertEqual(build_atlas.max_degree([]), build_atlas.MIN_MAXN)
