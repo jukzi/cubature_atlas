@@ -11,7 +11,7 @@
  "method": "Exact central-inversion symmetry cancels every odd total degree moment, extending the degree-12 invariant fit to degree 13. Adaptive orbit-mass continuation from CA-Y3-12-136-PI-MPC (symmetry central), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Central-inversion degree continuation with mass-preserving split pairs from CA-Y3-11-82-PI-MPC, full invariant Cartesian Zernike-Legendre moments and reflective polar trust region. Warm start from proven rule in PR #2946 at commit 34ed7ca36fe4180c1ba9af450af00f5ad438b786. Adaptive orbit-mass continuation from CA-Y3-11-88-PI-MPC (symmetry central), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Adaptive orbit-mass continuation from CA-Y3-11-90-PI-MPC (symmetry central), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_warm.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 11 --out results && git show 34ed7ca36fe4180c1ba9af450af00f5ad438b786:rules/atlas/asym/PI/cylinder/CA-Y3-11-90-PI-MPC.json > CA-Y3-11-90-PI-MPC.json && python code/round_volume_warm.py --source CA-Y3-11-90-PI-MPC.json --degree 11 --symmetry central --fade --margin 1e-7 --seconds 110 --tries 15 --iterations 180 --max-removals 6 --out cyl11-fade && python code/round_volume_warm.py --source cyl11-fade/CA-Y3-11-88-PI-MPC.json --degree 11 --symmetry central --fade --polar --margin 1e-7 --seconds 90 --tries 8 --iterations 180 --max-removals 3 --out cyl11-polar && python code/cylinder_degree_extend.py --source CA-Y3-11-82-PI-MPC.json --degree 12 --points 136 --seed 20261355 --seconds 150 --out ext12 && python code/round_volume_warm.py --source ext12/CA-Y3-12-136-PI-MPC.json --degree 12 --symmetry central --polar --fade --margin 1e-7 --seconds 130 --max-removals 8 --tries 8 --iterations 180 --out cyl12warm && python -c 'from pathlib import Path; import sys; sys.path.insert(0,'\"'\"'tools'\"'\"'); from rule_io import load_rule,dumps_rule; r=load_rule('\"'\"'cyl12warm/CA-Y3-12-128-PI-MPC.json'\"'\"'); r.update(id='\"'\"'CA-Y3-13-128-PI-MPC'\"'\"',degree=13); Path('\"'\"'CA-Y3-13-128-PI-MPC.json'\"'\"').write_text(dumps_rule(r))'"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 7.067899292141149e-17,
  "nodes": [
   [-0.8155997850019315, 0.5433711806300533, -0.5696405270730653, 0.023166974652613397],
@@ -142,5 +142,6 @@
   [0.19915924543254204, -0.06675791539957383, 0.6576989535863283, 0.06672309069233631],
   [-0.03397928058643385, -0.05756216324087387, -0.8658260497257612, 0.05378721417999332],
   [0.03397928058643385, 0.05756216324087387, 0.8658260497257612, 0.05378721417999332]
- ]
+ ],
+ "interpolation": {"degree": 6, "condition": 3.364847173271704}
 }
