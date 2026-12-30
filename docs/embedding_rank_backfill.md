@@ -1,8 +1,8 @@
 # Extended embedded-rule rank backfill
 
 `tools/embedding_known_rank.jsonl.gz` is a delta to the initial known-data
-snapshot: 1,071 exact matching rule records, with 1,033 numerical no-reduction
-observations and 38 smaller numerical companions, including 13 bound strict
+snapshot: 1,093 exact matching rule records, with 1,033 numerical no-reduction
+observations and 60 smaller numerical companions, including 14 bound strict
 certificates. The first retry measured 950 previously unavailable rules; 16
 retired paths were excluded. The subsequent bounded retry measured 146 rules
 (117 numerical no-reduction observations and 29 companions) and omitted
@@ -31,3 +31,5 @@ If main has changed since the observations were computed, the application tool
 skips the stale core/proof binding. Recompute that rule rather than overriding
 the mismatch. Additional rank retry reports can be packed separately with
 `tools/embedding_backfill.py pack` after verifying their source revision.
+
+A third bounded retry reduced 22 previously unavailable fixed-node supports using positive QR-tableau pivots. Exact tensor Legendre interval equations certify the degree-10 tesseract rule with 3136 upper and 495 degree-8 companion nodes (lower stored residual 1.126e-16). The other 21 remain numerical candidates; the unchanged strict joint proof still governs publication.

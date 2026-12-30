@@ -32,6 +32,21 @@ def product(n):
 
 
 class EmbeddedTests(unittest.TestCase):
+    def test_positive_tableau_reduces_tensor_product(self):
+        from embedding import _arrays, _matrix, _qr, _targets, _candidate, tableau_support
+        high = rule('square',5,product(3))
+        q,x,w = _arrays(high)
+        a = _matrix('square',3,x,2**20,None)
+        b = _targets(a,w/4)
+        r,piv,m = _qr(a)
+        ids = tableau_support(r,piv,w/4)
+        self.assertIsNotNone(ids)
+        self.assertLess(len(ids),len(w))
+        result = _candidate(q,a,b,x,ids,True)
+        self.assertIsNotNone(result)
+        self.assertEqual(validate(dict(high,embedding=result)),[])
+        self.assertIsNone(tableau_support(r,piv,-w))
+
     def test_simpson_midpoint_is_smallest(self):
         high=simpson()
         found=compute(high)
