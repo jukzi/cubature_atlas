@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Fixed equal weights, collapsed-coordinate orthogonal moment polishing. Mixed axial singleton and cyclic rotation invariant cone equal-weight Newton fit with positive physical margin, using stratified representative starts and orbit deletion. Equal-weight cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Equal-weight cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/cone_equal_polish.py", "seed": 202612301127, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py cone 9 EQW 130 135 138 142 144 146 148 150 151 152 153 154 --out final-reduce --seed 3055 --tries 3 && python code/cone_eqw_gap.py --degree 10 --counts 180 200 215 235 --seed 20261230 --seconds 145 --source final-reduce/CA-K3-09-142-PI-EQW.json --weighted-source rules/atlas/asym/PI/cone/CA-K3-10-74-PI-MPC.json --out results/cone-eqw10 && python code/cone_eqw_gap.py --degree 10 --counts 204 203 205 --seed 20261231 --seconds 65 --source results/cone-eqw10/CA-K3-10-204-PI-EQW.json --weighted-source rules/atlas/asym/PI/cone/CA-K3-10-74-PI-MPC.json --out results/cone-refine && python code/cone_equal_mixed.py --degree 11 --group 3 --axis 4 --counts 307 331 361 --source rules/atlas/asym/equal_weights/cone/CA-K3-10-204-PI-EQW.json --seed 202612301126 --seconds 65 --out /tmp/r2125-cone/q11mixed && python code/cone_equal_polish.py --from-rule /tmp/r2125-cone/q11mixed/CA-K3-11-325-PI-EQW.json --seed 202612301127 --jitter 0.004 --out results"},
@@ -339,5 +339,6 @@
   [-7.354380239764083e-05, 0.0010555618458269879, 0.3160231772996764, 0.0032221463113741465],
   [-0.0015145325010424348, 0.0011551409471756032, 0.3191277194751147, 0.0032221463113741465]
  ],
- "residual_reported": 1.0601848938211723e-15
+ "residual_reported": 1.0601848938211723e-15,
+ "interpolation": {"degree": 10, "condition": 2698.769510662082}
 }
