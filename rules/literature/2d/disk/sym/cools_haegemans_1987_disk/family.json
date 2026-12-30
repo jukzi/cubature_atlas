@@ -1,0 +1,21 @@
+{
+  "id": "cools_haegemans_1987_disk",
+  "tag": "CHD87",
+  "role": "literature",
+  "name": {
+    "en": "Cools–Haegemans JCAM 17 (literature)",
+    "de": "Cools–Haegemans JCAM 17 (Literatur)"
+  },
+  "short": {
+    "en": "Cools–Haegemans JCAM 17",
+    "de": "Cools–Haegemans JCAM 17"
+  },
+  "description": {
+    "en": "Rule for the disk from the literature, reproduced for comparison: R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k−3 for fully symmetric planar regions. J. Comput. Appl. Math. 17 (1987) 173–180, doi:10.1016/0377-0427(87)90045-8. Table 5: the 36-point rule of degree 13 for the disk with positive weights and all points inside; digits as printed (code/import_planar_degree11_literature.py), the build re-checks the moment equations. The tables 6 and 7 of the paper (whole plane, weights exp(−r²) and exp(−r)) are not atlas domains.",
+    "de": "Regel für die Kreisscheibe aus der Literatur, zum Vergleich übernommen: R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k−3 for fully symmetric planar regions. J. Comput. Appl. Math. 17 (1987) 173–180, doi:10.1016/0377-0427(87)90045-8. Tabelle 5: die 36-Punkte-Regel vom Grad 13 für die Kreisscheibe mit positiven Gewichten und allen Punkten innen; Stellen wie gedruckt (code/import_planar_degree11_literature.py), der Build rechnet die Momentengleichungen nach. Die Tabellen 6 und 7 der Arbeit (ganze Ebene, Gewichte exp(−r²) und exp(−r)) sind keine Atlas-Gebiete."
+  },
+  "references": [
+    82
+  ],
+  "author": "Cools, Haegemans"
+}
