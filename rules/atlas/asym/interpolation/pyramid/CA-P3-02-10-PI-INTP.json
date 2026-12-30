@@ -1,0 +1,29 @@
+{
+ "id": "CA-P3-02-10-PI-INTP",
+ "family": "interpolation",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 2,
+ "points": 10,
+ "quality": "PI",
+ "status": "proven",
+ "origin": "found",
+ "symmetry": "none",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive basic feasible polynomial moment representation on an interior mesh; exact square unisolvent Lagrange system with independently checked positive weights.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "reproduce": {"script": "code/interpolatory_search.py", "seed": 42, "command": "python code/interpolatory_search.py --domain pyramid --degree 2 --seed 42 --tries 8 --seconds 6.0 --out results"},
+ "interpolation": {"degree": 2, "condition": 3.183753503914284},
+ "nodes": [
+  [-0.7695947147965486, 0.5949877155415464, 0.07551018603004964, 0.13333231671222742],
+  [-0.09721575187012253, -0.03350682851573071, 0.7060192326115651, 0.1333330061613946],
+  [-0.6016430720556353, -0.5840834253718475, 0.09061299776601381, 0.13333325149680747],
+  [0.003986074423376056, 0.007538610219684022, 0.12257693914160515, 0.13333229742217462],
+  [-0.23980081901417843, -0.22693720374164023, 0.35195578667249183, 0.13333447501269577],
+  [0.3484941825573977, -0.0586372967024563, 0.3995044025680209, 0.13333383599953744],
+  [0.6999055516589785, -0.20801495508908055, 0.03571898396368796, 0.13333398626404033],
+  [0.5926301467441991, 0.5556224715289327, 0.15490495844698396, 0.13333338939456196],
+  [0.11603672478018434, -0.6926714257260833, 0.23033029918344758, 0.13333328275684417],
+  [-0.05280759737879778, 0.645708409865998, 0.3328644608824224, 0.13333349211304993]
+ ],
+ "residual_reported": 2.058379939471236e-16
+}
