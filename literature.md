@@ -752,6 +752,12 @@ Krawczyk's method for certifying solutions of square polynomial systems in Homot
 
 > We establish interval arithmetic as a practical tool for certification in numerical algebraic geometry. Our software HomotopyContinuation.jl now has a built-in function certify, which proves the correctness of an isolated nonsingular solution to a square system of polynomial equations. The implementation rests on Krawczyk's method. We demonstrate that it dramatically outperforms earlier approaches to certification. We see this contribution as powerful new tool in numerical algebraic geometry, that can make certification the default and not just an option.
 
+### G. Ismatullaev, S. Bakhromov, R. Mirzakabilov: Construction of cubature formulas with minimal number of nodes. AIP Conference Proceedings 2365 (2021), 020019. <https://doi.org/10.1063/5.0056961>
+
+The worked fourth- and fifth-degree constructions concern the positive quadrant with a Laguerre-type product weight; they do not supply constant-density bounded-domain cubature rules for the atlas.
+
+> Summary: the authors use orthogonal polynomials, reproducing kernels and free parameters to construct formulas attaining a node-count lower bound for weighted integration.
+
 ### J. Glaubitz: Construction and application of provable positive and exact cubature formulas. IMA J. Numer. Anal. 43 (2023) 1616–1652 (arXiv:2108.02848, 2021). <https://arxiv.org/abs/2108.02848>
 
 Least squares construction of cubature formulas that are provably positive and exact. Related to the positivity part of our interval proof, but it constructs rules rather than certifying given ones; not used.
