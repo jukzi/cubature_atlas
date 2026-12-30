@@ -24,8 +24,8 @@ const F=(id,role,geometry,weights,rules,formula)=>({id,role,filter:{geometry,wei
 const R=(id,deg,n,geometry,weights)=>({id,deg,n,filter:{geometry,weights}});
 const P=['positive'],E=['positive','equal'],T=['positive','theoretical'];
 const families=[
- F('sym','own',2,P,{triangle:[R('exact-five',5,9,2,P),R('more-exact',7,8,2,P)]}),
- F('free','own',1,P,{triangle:[R('smaller-but-free',5,7,1,P)]}),
+ F('sym','own',2,P,{triangle:[R('exact-five',5,9,2,P),R('more-exact',7,8,2,P),R('high-sym',37,70,2,P)],tetra:[R('high-tetra',45,100,2,P)]}),
+ F('free','own',1,P,{triangle:[R('smaller-but-free',5,7,1,P),R('high-free',52,110,1,P)]}),
  F('equal','own',1,E,{triangle:[R('equal',5,12,1,E)]}),
  F('mixed','literature',0,[],{triangle:[R('lit-sym',5,8,2,P),R('lit-out',5,5,0,[])]}),
  F('gauss_legendre','own',2,P,{interval:[R('GL3',3,2,2,P)]},'gauss'),
@@ -57,7 +57,9 @@ class Elt {
   setAttribute(k,v){this.attrs[k]=v;}
   getAttribute(k){return this.attrs[k];}
 }
-const table={tHead:new Elt('thead'),tBodies:[new Elt('tbody')],dataset:{}},$=q=>q==='#home-matrix'?table:null;
+const table={tHead:new Elt('thead'),tBodies:[new Elt('tbody')],dataset:{}},load=new Elt('button'),$=q=>q==='#home-matrix'?table:q==='#home-load-all'?load:null;
+let META_ST='ready',META_PROMISE=null,metaRequests=0;
+function ensureMeta(){if(!META_PROMISE){metaRequests++;META_ST='loading';META_PROMISE={};}}
 const document={createElement:tag=>new Elt(tag),createTextNode:v=>v},domIcon=d=>new Elt('svg');
 const t=k=>k,fmt=n=>String(n),familyShort=f=>f.id,srcLabel=k=>k,LANG='en',URLL={en:'https://example.test/atlas/'};
 let st={dom:'interval',n:1,src:'gauss'},workspace='home',navs=0,scrolls=[];
@@ -134,6 +136,40 @@ assert.ok(html.includes('data-i="homeBestTitle"'));
 assert.ok(html.indexOf('id="tab-home"')<html.indexOf('id="tab-rule"'));
 assert.ok(html.includes("key==='help'||key==='data'||key==='home'"));
 assert.ok(html.includes("['home','rule','stats','examples','data','comparison']"));
+// The initial Home state stays compact and does not request full metadata.
+quality={geometry:2,weights:1};rebuild();META_ST='idle';renderHome();
+assert.equal(table.tBodies[0].children.length,19);
+assert.equal(metaRequests,0);
+assert.equal(load.hidden,false);
+let earlyLink=table.tBodies[0].children[4].children[1+domains.indexOf('triangle')].children[0];
+earlyLink.onclick({button:0,preventDefault(){throw Error('direct link must work before metadata arrives')}});
+load.onclick();
+assert.equal(metaRequests,1);
+assert.equal(load.disabled,true);
+assert.equal(table.tBodies[0].children.length,19);
+// Failure leaves the button available for retry.
+META_ST='err';META_PROMISE=null;renderHome();assert.equal(load.disabled,false);assert.equal(load.hidden,false);
+load.onclick();assert.equal(metaRequests,2);
+META_ST='ready';META_PROMISE=null;renderHome();
+assert.equal(load.hidden,true);
+const displayedGrades=()=>table.tBodies[0].children.map(r=>Number(r.children[0].textContent));
+assert.ok(displayedGrades().includes(37));
+assert.ok(displayedGrades().includes(45));
+assert.ok(!displayedGrades().includes(38)); // no exact-degree source anywhere
+assert.ok(!displayedGrades().includes(52)); // filtered out
+assert.ok(table.tBodies[0].children.every(r=>r.children.slice(1).some(c=>c.children.length)));
+assert.ok(displayedGrades().every((n,i,arr)=>!i||n>arr[i-1]));
+for(const row of homeAllRows(domains.map(dom=>({dom})))) {
+ for(const d of domains)assert.deepEqual(row.choices[d],homeBestRule(d,row.degree));
+}
+quality={geometry:0,weights:0};rebuild();renderHome();
+assert.ok(displayedGrades().includes(52));
+quality={geometry:4,weights:1};rebuild();renderHome();
+assert.ok(!displayedGrades().includes(37));assert.ok(!displayedGrades().includes(45));
+assert.ok(table.tBodies[0].children.every(r=>r.children.slice(1).some(c=>c.children.length)));
+assert.ok(html.includes("if(key!=='home'&&typeof ensureMeta==='function')ensureMeta();"));
+assert.ok(!html.includes("urlWrite();\nif(typeof ensureMeta==='function')ensureMeta();"));
+
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
