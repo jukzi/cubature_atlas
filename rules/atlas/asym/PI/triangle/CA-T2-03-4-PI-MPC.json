@@ -20,5 +20,6 @@
  ],
  "copied_from": "rules/xiao_gimbutas_2010/triangle/CA-T2-03-4-PI-XG.json",
  "reference": 18,
- "interpolation": {"degree": 1, "condition": 1.3355254911376297}
+ "interpolation": {"degree": 1, "condition": 1.3355254911376297},
+ "embedding": {"status":"found","degree":1,"points":3,"quality":"PI","weights":[[0,0.17243135376794333],[2,0.1315585839092562],[3,0.19601006232280035]],"certificate":{"status":"proven","proved":true,"sha":"8e7eeeeccce8534bd76dfcf7ede3eaf232bc16f3d8cd783bb5444a6668037cec","stored_res_bound":2.4000000000000005e-16,"mode":"upper-box-lower-weights","dist":5.104503197236619e-14,"equations":3,"proof_sha":"2e53112565e591c50221726386e93ad69571da0a85f7e3712b40760329990440"}}
 }

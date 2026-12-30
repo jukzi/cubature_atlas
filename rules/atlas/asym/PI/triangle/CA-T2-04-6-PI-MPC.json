@@ -23,5 +23,6 @@
  ],
  "copied_from": "rules/polyquad_wv/triangle/CA-T2-04-6-PI-PQWV.json",
  "reference": 21,
- "interpolation": {"degree": 2, "condition": 1.425353636693265}
+ "interpolation": {"degree": 2, "condition": 1.425353636693265},
+ "embedding": {"status":"no_reduction","degree":2,"points":6}
 }

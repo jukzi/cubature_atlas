@@ -96,5 +96,6 @@
  ],
  "copied_from": "rules/witherden_vincent_2015/triangle/CA-T2-20-79-PI-WV.json",
  "reference": 21,
- "interpolation": {"degree": 10, "condition": 4.153886841111884}
+ "interpolation": {"degree": 10, "condition": 4.153886841111884},
+ "embedding": {"status":"no_reduction","degree":18,"points":79}
 }
