@@ -8,12 +8,12 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "method": "Checkerboard angle lattice start with full D4 symmetry (code/square_lattice_start.py --symmetry full). Exact copy of rules/minimal_pointcount_for_degree_n_PI/square/CA-C2-251-12996-PI-MPC.json; nodes and weights unchanged. Angle lattice start (folded even angle lattice, 57 angles per axis, no removal), full D4 symmetry, free orbit weights; Levenberg-Marquardt in dual form step J^T(JJ^T+lambda I)^-1 r over orbit angles and log weights (code/square_d4_freeweights.py)",
+ "method": "Checkerboard angle lattice start with full D4 symmetry (code/square_lattice_start.py --symmetry full).",
  "author": "Cubature Atlas numerical search",
  "reproduce": {
   "script": "code/square_lattice_start.py",
   "seed": null,
-  "command": "python code/square_lattice_start.py --degree 251 --rows 153 --lattice odd --symmetry full --out runs && python code/square_d4_freeweights.py --degree 251 --half 57 --out DIR"
+  "command": "python code/square_lattice_start.py --degree 251 --rows 153 --lattice odd --symmetry full --out runs"
  },
  "status": "numerical",
  "residual_reported": 2.9e-14,
