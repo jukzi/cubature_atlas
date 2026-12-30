@@ -43,6 +43,74 @@ def basis(n):
     return [(a, b, c) for a in range(n + 1) for b in range(n + 1 - a) for c in range(n + 1 - a - b)]
 
 
+def fixed_node_weights(dom, n, Xq, precision=128):
+    """Enclose the unique exact interpolatory weights of rational nodes.
+
+    All complete monomial moments are included. Arb's certified linear solve
+    establishes nonsingularity and encloses the solution of the exact matrix.
+    """
+    from flint import arb, arb_mat, fmpq, ctx
+    from add_interpolation import memory_budget
+    exps = basis(n)
+    M = len(exps)
+    if len(Xq) != M or len(set(map(tuple, Xq))) != M:
+        return None
+    budget = memory_budget()
+    required = 8 * M*M * (128 + 4*((precision+7)//8))
+    if budget is not None and required > budget:
+        return None
+
+    def ball(x):
+        q = Fraction(x)
+        return arb(fmpq(q.numerator, q.denominator))
+
+    with ctx.workprec(precision):
+        powers = [[[ball(x)**k for k in range(n+1)] for x in p] for p in Xq]
+        A = arb_mat([[v[0][a]*v[1][b]*v[2][c] for v in powers] for a,b,c in exps])
+        pi = arb.pi()
+        rhs = arb_mat([[ball(moment_over_pi(dom,*e))*pi] for e in exps])
+        try:
+            w = A.solve(rhs)
+        except (ValueError, ZeroDivisionError):
+            return None
+        if not all(w[i,0].is_finite() for i in range(M)):
+            return None
+        return [w[i,0] for i in range(M)]
+
+
+def prove_fixed_nodes(dom, n, Xq, Wq):
+    """Existence with exactly fixed nodes, when the rule is interpolatory."""
+    from flint import arb, fmpq, ctx
+    M = len(basis(n))
+    if len(Wq) != M or len(Xq) != M:
+        return dict(proved=False, mode="volume-fixed-node-arb", reason="not a square interpolation system")
+    for precision in (128, 256, 512):
+        weights = fixed_node_weights(dom, n, Xq, precision)
+        if weights is None:
+            continue
+        with ctx.workprec(precision):
+            differences = []
+            for w, v in zip(weights, Wq):
+                q = Fraction(v)
+                z = abs(w - arb(fmpq(q.numerator,q.denominator))).upper().fmpq()
+                differences.append(Fraction(int(z.p),int(z.q)))
+            dist = max(differences)
+            if dist > Fraction(1,10**12):
+                continue
+            pos = all(w > 0 for w in weights)
+            neg = any(w < 0 for w in weights)
+            if not pos and not neg:
+                continue
+            wp = "P" if pos else "N"
+            return dict(proved=True, mode="volume-fixed-node-arb",
+                        dist=float(np.nextafter(float(dist),INF)), pos=pos, neg=neg,
+                        inside=True, outside=False, equations=M, unknowns=M,
+                        weights_proved=wp, quality_proved=wp+"I", dx=0.0,
+                        dw=float(np.nextafter(float(dist),INF)))
+    return dict(proved=False, mode="volume-fixed-node-arb",
+                reason="no certified weight solution within 1e-12 of stored values")
+
+
 def prove(dom, n, Xq, Wq):
     from flint import arb, arb_mat, ctx
     from scipy.linalg import qr
@@ -661,18 +729,25 @@ def prove_axial(dom, n, Xq, Wq):
 
 
 def stored_residual(dom, n, X0, W0):
-    """Rigorous bound of max over all monomials of degree <= n of |sum w x^a - integral| / volume for the stored doubles."""
-    from flint import arb, ctx
+    """Rigorous bound of max over all monomials of degree <= n of |sum w x^a - integral| / volume for the exact stored values."""
+    from flint import arb, fmpq, ctx
     ctx.prec = 200
     N = len(W0)
-    xs = [[arb(float(c)) for c in p] for p in X0]
-    ws = [arb(float(w)) for w in W0]
+
+    def ball(x):
+        q = Fraction(x)
+        return arb(fmpq(q.numerator,q.denominator))
+
+    xs = [[ball(c) for c in p] for p in X0]
+    ws = [ball(w) for w in W0]
     pw = [[[arb(1)] for _ in range(3)] for _ in range(N)]
     for i in range(N):
         for k in range(3):
             for _ in range(n):
                 pw[i][k].append(pw[i][k][-1] * xs[i][k])
     pi = arb.pi()
+    v = moment_over_pi(dom,0,0,0)
+    vol = pi*v.numerator/v.denominator
     worst = 0.0
     for a, b, c in basis(n):
         tot = arb(0)
@@ -680,7 +755,7 @@ def stored_residual(dom, n, X0, W0):
             tot += ws[i] * pw[i][0][a] * pw[i][1][b] * pw[i][2][c]
         qv = moment_over_pi(dom, a, b, c)
         d = (tot - arb(qv.numerator) / qv.denominator * pi).abs_upper()
-        worst = max(worst, float(d) / VOLUME[dom])
+        worst = max(worst, float((d/vol).upper()))
     return float(np.nextafter(worst * (1 + 1e-9) + 1e-300, INF))
 
 
@@ -706,6 +781,8 @@ def check(dom, n, Xq, Wq):
     if len(basis(n)) > LARGE_SYSTEM:
         # the ball arithmetic of the full system would run for hours at this size; only the orbit system is practical
         provers = [(prove_axial, "volume-krawczyk-axial")]
+    if len(Wq) == len(basis(n)) and len(set(Wq)) > 1:
+        provers.insert(0,(prove_fixed_nodes,"volume-fixed-node-arb"))
     failed = None
     for function, mode in provers:
         try:
@@ -719,7 +796,7 @@ def check(dom, n, Xq, Wq):
         ex = failed
     if not ex.get("proved"):
         return dict(res_bound=INF, res_ok=False, **base), ex
-    res = stored_residual(dom, n, X, W)
+    res = stored_residual(dom, n, Xq, Wq)
     if marg < -INSIDE_TOL:
         ex["quality_proved"] = ex["weights_proved"] + "O"
     return dict(res_bound=res, res_ok=bool(res <= RES_TOL), **base), ex
