@@ -7,7 +7,7 @@
  "points": 256,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "none",
  "author": "OpenAI (AI-assisted)",
  "method": "Asymmetric single-node removal with affine positivity penalties and orthogonal moments. Asymmetric single-node removal with affine positivity penalties and orthogonal moments. Equal-weight C5 orbit fit, pull-inward, orthonormal basis with inward affine-coordinate penalties. Equal weights, orbits of the group c5 (invariant equations only); Levenberg-Marquardt on an orthonormal polynomial basis, multistart and removal of node orbits.",
@@ -1812,5 +1812,6 @@
    0.2015488047467866,
    0.00016276041666666666
   ]
- ]
+ ],
+ "interpolation": {"degree": 6, "condition": 1083.7916574160529}
 }
