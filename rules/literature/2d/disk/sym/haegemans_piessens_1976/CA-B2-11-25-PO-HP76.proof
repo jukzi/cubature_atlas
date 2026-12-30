@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-11-25-PO-HP76",
+ "file": "rules/literature/2d/disk/sym/haegemans_piessens_1976/CA-B2-11-25-PO-HP76.json",
+ "domain": "disk",
+ "degree": 11,
+ "points": 25,
+ "quality": "PO",
+ "status": "proven",
+ "sha": "9cde94d3419632e8",
+ "stored": {
+  "res_bound": 1.0210473278922033e-12,
+  "res_ok": true,
+  "margin_exact": -0.11559731743842927,
+  "minw_exact": 0.0040365221679988595,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.944573544944151e-16,
+  "mode": "d6",
+  "equations": 9,
+  "unknowns": 9,
+  "dist": 2.391441781485648e-15,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.06,
+ "ok_stored": true,
+ "ok_exist": true
+}
