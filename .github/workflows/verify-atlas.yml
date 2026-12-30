@@ -33,6 +33,8 @@ jobs:
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-3.12-numpy-scipy-numba
+          restore-keys: |
+            ${{ runner.os }}-pip-3.12-
       - run: python -m pip install numpy scipy numba
       # Check proposals before the pending-proof shortcut. A push may contain
       # multiple commits, so compare with the previous branch tip.

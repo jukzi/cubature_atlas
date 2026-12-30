@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-search.txt
       - name: Install search dependencies
         run: python -m pip install -r requirements-search.txt
       - name: Run paired node-elimination campaign
