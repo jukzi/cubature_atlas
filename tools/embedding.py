@@ -3,16 +3,22 @@
 The fixed-node scan seeks a *proper* subset of the existing nodes, with
 independently chosen weights. Validation also supports complete or partial
 embedding: one or more shared nodes and optional additional low-only nodes.
-All results here are numerical. In particular a rank test
+Except for the exact closed-grid Newton-Cotes construction, the search
+results here are numerical. In particular a rank test
 and two independent quadrature proofs do not prove the existence of an exact
 pair sharing the same perturbed coordinates. ``no_reduction`` merely means
 that this search found no admissible proper subset at the stored coordinates.
+Even full column rank cannot exclude a partially embedded pair with additional
+lower-only coordinates.
 """
 from __future__ import annotations
 
 import json
 import math
 import os
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
 
 # Also apply when imported directly by the command-line backfill, before
 # NumPy initializes BLAS. The build already establishes these settings.
@@ -24,7 +30,8 @@ import numpy as np
 from scipy import linalg, optimize, spatial
 
 from add_interpolation import (Unavailable, dimension_cap, evaluation_matrix,
-                               memory_budget, space_dimension)
+                               memory_budget, space_dimension, valid_metrics,
+                               preferred_reduction, character_groups, RADIAL)
 from rule_io import unpack_rule
 
 
@@ -96,9 +103,27 @@ def _field_span(raw, field):
     return start, end, insertion, empty
 
 
+def exact_json(value):
+    """JSON preserving Decimal values as number tokens, never strings.
+
+    This is needed for signed Newton-Cotes companions: ordinary binary64
+    serialization would destroy their high-order moment cancellations.
+    Other primitive values retain the usual compact JSON representation.
+    """
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            raise ValueError('nonfinite Decimal embedding value')
+        return str(value)
+    if isinstance(value, (tuple,list)):
+        return '[' + ','.join(exact_json(v) for v in value) + ']'
+    if isinstance(value,dict):
+        return '{' + ','.join(json.dumps(k,ensure_ascii=True)+':'+exact_json(v) for k,v in value.items()) + '}'
+    return json.dumps(value,allow_nan=False,separators=(',',':'))
+
+
 def _replace_field(raw, field, value):
     start, end, insertion, empty = _field_span(raw, field)
-    payload = json.dumps(value, allow_nan=False, separators=(',', ':'))
+    payload = exact_json(value)
     if start is not None:
         return raw[:start] + payload + raw[end:]
     newline = '\r\n' if '\r\n' in raw else '\n'
@@ -171,6 +196,22 @@ def validate(rule):
             return []
         if status != "found" or not 1 <= count < n:
             raise ValueError("embedding needs a nonempty lower rule with fewer nodes than the upper rule")
+        # Closed Newton-Cotes source coordinates and signed weights can
+        # contain hundreds of significant decimal digits. The build's
+        # ordinary float parser is insufficient; reload the exact input
+        # from its verified path rather than trusting rounded coefficients.
+        nc = (rule.get('family')=='newton_cotes' and rule.get('domain')=='interval'
+              and not info.get('extra_nodes'))
+        if nc and rule.get('_path'):
+            text = Path(rule['_path']).read_text(encoding='utf-8')
+            file_rule = unpack_rule(json.loads(text))
+            source_rule = rule if 'weights' in rule else unpack_rule(rule)
+            if (file_rule.get('id')!=source_rule.get('id') or file_rule.get('embedding')!=info
+                    or not np.array_equal(file_rule['nodes'],source_rule['nodes'])
+                    or not np.array_equal(file_rule['weights'],source_rule['weights'])):
+                raise ValueError('Newton-Cotes validation input disagrees with the stored file')
+            rule = unpack_rule(json.loads(text,parse_float=Decimal))
+            info = rule['embedding']
         # Only a claimed companion needs the full point data. The other
         # statuses are conservative and never enable an Embedded filter.
         rule, x, w = _arrays(rule)
@@ -190,7 +231,7 @@ def validate(rule):
             i, weight = row
             if type(i) is not int or not 0 <= i < n or (indices and i <= indices[-1]):
                 raise ValueError("embedding indices must be unique, sorted and in range")
-            if type(weight) not in (int, float) or not math.isfinite(weight) or weight == 0:
+            if type(weight) not in (int, float, Decimal) or not math.isfinite(weight) or weight == 0:
                 raise ValueError("embedding weights must be finite nonzero numbers")
             indices.append(i)
             weights.append(weight)
@@ -200,7 +241,7 @@ def validate(rule):
             dim = x.shape[1]
             for row in extra:
                 if (not isinstance(row, (tuple,list)) or len(row) != dim+1
-                        or any(type(v) not in (int,float) or not math.isfinite(v) for v in row)
+                        or any(type(v) not in (int,float,Decimal) or not math.isfinite(v) for v in row)
                         or row[-1] == 0):
                     raise ValueError("extra lower nodes must contain finite coordinates and a nonzero weight")
             arr = np.asarray(extra,dtype=float)
@@ -216,6 +257,16 @@ def validate(rule):
             raise ValueError("stored embedding quality must agree with the lower rule")
         if rule.get("family") == "embedded" and quality != "PI":
             raise ValueError("Atlas embedded PI family requires positive closed-domain lower weights")
+        if nc:
+            from newton_cotes_embedding import certify as certify_nc
+            def frac(v):
+                return Fraction(str(v)) if type(v) is float else Fraction(v)
+            # Independently check the exact canonical witness and stored
+            # decimal rounding bound, including the nonzero next moment.
+            certify_nc(upper_degree,[[frac(p[0])] for p in rule['nodes']],
+                       [frac(v) for v in rule['weights']],indices,[frac(v) for v in weights],
+                       rule['quality'],quality)
+            return []
         residual = atlas.moment_residual(rule["domain"], degree, lower_x, lower_w)
         if not math.isfinite(residual) or residual > atlas.RES_TOL:
             raise ValueError(f"embedded rule moment residual {residual:.3g} exceeds {atlas.RES_TOL:.0e}")
@@ -232,7 +283,7 @@ def validate(rule):
             orthogonal_error = float(legendre_error(lower_x[:, 0], lower_w, degree)) / atlas.VOL['interval']
             if not math.isfinite(orthogonal_error) or orthogonal_error > atlas.RES_TOL:
                 raise ValueError(f"embedded interval Legendre residual {orthogonal_error:.3g} exceeds {atlas.RES_TOL:.0e}")
-    except (ValueError, KeyError, TypeError, ArithmeticError, IndexError) as error:
+    except (ValueError, KeyError, TypeError, ArithmeticError, IndexError, OSError) as error:
         return [str(error)]
     return []
 
@@ -245,6 +296,94 @@ def _cardinal_bound(domain, degree, x):
     useful for interval formulas and multidimensional Gaussian grids.
     """
     return sum(len(np.unique(col)) - 1 for col in x.T) <= degree
+
+
+def _interpolation_full_rank(rule, degree, count):
+    """Reuse a numerically checked *square* interpolation matrix.
+
+    A condition number for a merely tall interpolation matrix says nothing
+    about independence of all the nodes. Stored metrics are numerical
+    evidence, not an interval certificate, and a borderline condition
+    number is deliberately left to a fresh rank calculation.
+    """
+    meta = rule.get("interpolation")
+    if not valid_metrics(meta):
+        return False
+    p = meta["degree"]
+    return (p <= degree and space_dimension(rule["domain"], p) == count
+            and meta["condition"] * count * np.finfo(float).eps < 0.1)
+
+
+def _reduced_full_rank(domain, degree, x, budget, max_work, reduction):
+    """Check all singular-value blocks of an exact reflection group.
+
+    Within each group character, orbit rows differ by known signs; the
+    weighted representative matrix has the same nonzero singular values.
+    Rank is the sum of character ranks, but thresholds use the maximum
+    singular value of the *whole* matrix. A rank-deficient or unresolved
+    block cannot establish absence of a proper fixed-node subset.
+    """
+    (reps, factors, axes), swapped = reduction
+    if not axes:
+        return False
+    groups = character_groups(domain, degree, axes)
+    nr, N, M = len(reps), len(x), space_dimension(domain, degree)
+    work = sum(nr*len(cols)*min(nr,len(cols)) for cols in groups)
+    if max_work is not None and work > max_work:
+        raise Unavailable("reflection blocks exceed requested work limit")
+    if sum(min(nr, len(cols)) for cols in groups) < N:
+        return False
+    values = []
+    for cols in groups:
+        nc = len(cols)
+        # Radial basis generates all solid harmonics, even if a selected
+        # character has few columns. Other bases keep only O(degree^2)
+        # recurrence tables per row. Account for the temporaries as well
+        # as LAPACK storage, and stream feature rows when the tall matrix
+        # fits only with a smaller column block.
+        dim = x.shape[1]
+        if domain in RADIAL:
+            intermediate = math.comb(degree+dim,dim)
+            if degree >= 2:
+                intermediate -= math.comb(degree+dim-2,dim)
+        else:
+            intermediate = (degree+1)**2 * dim
+        base = 8*nr*intermediate
+        need = base + 8*(7*nr*nc+3*min(nr,nc)**2)
+        if need <= budget:
+            a = evaluation_matrix(domain, degree, reps, cols, swapped)
+            a *= factors[:, None]
+            if not np.all(np.isfinite(a)):
+                raise Unavailable("nonfinite reflection block")
+            values.append(linalg.svdvals(a, overwrite_a=True, check_finite=False))
+            del a
+        else:
+            # Accumulate R from transposed basis blocks: the QR is applied
+            # to feature rows, not evaluation nodes. Every compression
+            # preserves the singular values without forming normal equations.
+            reserve = base + 8*8*nr*nr
+            chunk = min(nc, (budget-reserve)//(8*12*nr))
+            if chunk < 1:
+                raise Unavailable("reflection block exceeds available RAM")
+            if max_work is not None and (math.ceil(nc/chunk)*nr**3+work > max_work):
+                raise Unavailable("streamed reflection QR exceeds requested work limit")
+            r = np.empty((0,nr),order='F')
+            for i in range(0,nc,chunk):
+                a = evaluation_matrix(domain,degree,reps,cols[i:i+chunk],swapped)
+                a *= factors[:,None]
+                if not np.all(np.isfinite(a)):
+                    raise Unavailable("nonfinite reflection block")
+                a = np.asfortranarray(np.vstack((r,a.T)))
+                r, = linalg.qr(a,mode='r',overwrite_a=True,check_finite=False)
+                # The full mode-r return has some all-zero trailing rows.
+                r = np.asfortranarray(r[:nr])
+            values.append(linalg.svdvals(r,overwrite_a=True,check_finite=False))
+    s = np.concatenate(values)
+    if not len(s) or not np.isfinite(s).all() or s.max() <= 0:
+        raise Unavailable("invalid reflection singular values")
+    threshold = max(N,M)*np.finfo(float).eps*float(s.max())
+    return np.count_nonzero(s > threshold) == N
+
 
 
 def _matrix(domain, degree, x, budget, max_work):
@@ -363,7 +502,7 @@ def _weight_rank(meta):
     return meta['points'], math.fsum(w*w for _, w in meta['weights'])
 
 
-def compute(rule, budget=None, max_work=None, trials=4):
+def compute(rule, budget=None, max_work=None, trials=4, trusted_interpolation=False):
     """Search proper lower subsets for degree exactly two below `rule.degree`.
 
     `budget` defaults to half of currently available RAM. `max_work` is an
@@ -371,14 +510,28 @@ def compute(rule, budget=None, max_work=None, trials=4):
     objectives and bounded attempts at further deletion; the result is the
     best found, not a certified cardinality minimum. A positive high-degree
     rule is used as a known feasible point for reduced-space LP constraints.
+    Only the backfill of unchanged, proved source files may pass
+    `trusted_interpolation=True`, reusing the measured reconstruction rank.
     """
     rule, x, W = _arrays(rule)
     d, N, domain = rule['degree'] - 2, len(x), rule['domain']
     if d < 1:
         return {"status": "not_applicable"}
+    if domain=='interval' and rule.get('family')=='newton_cotes':
+        from newton_cotes_embedding import compute as nc_compute
+        try:
+            if not np.allclose(x[:,0],np.linspace(-1.,1.,N),rtol=0.,atol=1e-14):
+                raise ValueError('Newton-Cotes source is not on its canonical grid')
+            return nc_compute(rule['degree'],N,rule['quality'])
+        except (ValueError,ArithmeticError,MemoryError) as error:
+            return _meta(d,"unavailable",reason=str(error))
     unchanged = _meta(d, "no_reduction", points=N, reason="no proper subset with the requested lower degree found numerically")
     if N == 1 or _cardinal_bound(domain, d, x):
         return _meta(d, "no_reduction", points=N, reason="cardinal polynomials span all fixed-node evaluations")
+    if trusted_interpolation and _interpolation_full_rank(rule, d, N):
+        return _meta(d, "no_reduction", points=N,
+                     reason="stored square interpolation matrix of degree %d has numerical full column rank"
+                     % rule["interpolation"]["degree"])
     try:
         available = memory_budget()
         if budget is None:
@@ -392,6 +545,28 @@ def compute(rule, budget=None, max_work=None, trials=4):
         # allocating a tall high-degree Vandermonde for the majority of
         # compact rules. Do not infer independence from row rank alone.
         cap = min(d, dimension_cap(domain, N) + 1)
+        # Symmetry rank needs no full dense matrix: the exact reflection
+        # character decomposition already used in interpolation is usable
+        # for rank of the transpose as well. If it is deficient, keep the
+        # original general algorithm (which can search asymmetric subsets).
+        if N >= 256:
+            reduction = preferred_reduction(domain, x)
+            M = space_dimension(domain, cap)
+            dense_cost = N*M*min(N,M)
+            dense_mem = 8*(7*N*M+3*min(N,M)**2)
+            axes = reduction[0][2]
+            # For small dense problems, a two-character decomposition
+            # can cost more than LAPACK directly. Try it when resources
+            # demand it, when more symmetry is present, or at larger N.
+            if axes and (len(axes) >= 4 or N >= 1024 or dense_mem > budget
+                         or max_work is not None and dense_cost > max_work):
+                for p in dict.fromkeys((cap, min(d, cap+1), d)):
+                    try:
+                        if _reduced_full_rank(domain,p,x,budget,max_work,reduction):
+                            return _meta(d, "no_reduction", points=N,
+                                         reason="numerically full column rank at degree %d in exact reflection character blocks" % p)
+                    except Unavailable:
+                        break
         a = _matrix(domain, cap, x, budget, max_work)
         r, piv, rank = _qr(a)
         if rank == N:

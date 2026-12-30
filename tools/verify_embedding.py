@@ -252,6 +252,8 @@ def valid_certificate(rule, path=None):
                 or p.get('sha') != proof_input_sha(rule)
                 or not 0 <= Fraction(p['stored_res_bound']) <= RES_TOL or Fraction(p['dist']) < 0):
             return False
+        if p['mode'] == 'joint-newton-cotes-rational':
+            return rule.get('family')=='newton_cotes' and rule['domain']=='interval' and not e.get('extra_nodes') and not p.get('proof_sha')
         if p['mode'] == 'upper-box-lower-weights':
             proof = read_upper_proof(path) if path is not None else None
             return checked_upper(rule, proof) and p.get('proof_sha') == upper_proof_digest(proof)
@@ -848,6 +850,15 @@ def certify(rule_path, upper_proof=None, *, joint=None):
         _,rule = read_input(rule_path)
         result['sha'] = proof_input_sha(rule)
         dom,n,X,W,ix,w,q,qlow = validate_input(rule)
+        if rule.get('family')=='newton_cotes' and dom=='interval' and len(X)==len(W):
+            # The signed high-degree closed grid needs exact rational and
+            # decimal arithmetic, not a 128-bit generic interval fit. Both
+            # formulae have one common canonical grid witness; the lower
+            # finite-difference defect certifies the exact degree gap.
+            from newton_cotes_embedding import certify as certify_nc
+            p = certify_nc(n,X,W,ix,w,q,qlow)
+            result.update(p,status='proven',proved=True)
+            return result
         proof = read_upper_proof(rule_path,upper_proof)
         good_upper = checked_upper(rule,proof)
         if joint is None:
