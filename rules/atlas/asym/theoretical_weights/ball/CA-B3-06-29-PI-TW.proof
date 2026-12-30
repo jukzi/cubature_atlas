@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-06-29-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/ball/CA-B3-06-29-PI-TW.json",
+ "domain": "ball",
+ "degree": 6,
+ "points": 29,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2868c975222d63fe",
+ "stored": {
+  "res_bound": 3.068138914135002e-16,
+  "res_ok": true,
+  "margin_exact": 0.012213895128184271,
+  "minw_exact": 0.04804901096381709,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 1.449114120478989e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 29,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.87,
+ "ok_stored": true,
+ "ok_exist": true
+}
