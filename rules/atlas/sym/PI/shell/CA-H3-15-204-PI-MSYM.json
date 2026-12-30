@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "minimal_fully_symmetric",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Positive shell radial Gaussian product of the 86-node spherical rule followed by invariant moment orbit reduction. Relative-moment polish; Positive shell radial Gaussian product of the 86-node spherical rule followed by invariant moment orbit reduction.",
@@ -217,5 +217,6 @@
   [0.8832095937242193, -0.0, -0.35476029217617017, 0.016934917753408996],
   [0.8832095937242193, -0.0, 0.35476029217617017, 0.016934917753408996],
   [0.8832095937242193, 0.35476029217617017, -0.0, 0.016934917753408996]
- ]
+ ],
+ "interpolation": {"degree": 8, "condition": 21.47811655950836}
 }
