@@ -782,6 +782,12 @@ Symmetry-adapted moment theory, a candidate source for rigorous symmetry-depende
 
 > Derives symbolic and numerical methods for characterizing minimal cubature using moment theory and symmetry-adapted polynomial bases.
 
+### C. Heitzinger, G. Pammer, S. Rigger: [Cubature Formulas for Multisymmetric Functions and Applications to Stochastic Partial Differential Equations](https://doi.org/10.1137/17M1125418). SIAM/ASA J. Uncertainty Quantification 6 (2018), 213–242.
+
+The compressed rules require permutation-invariant integrands (Remark 3), so their node counts do not represent exactness for arbitrary polynomials. No general cubature formula imported.
+
+> Summary: constructs positive quadratures for functions invariant under permutations of variable blocks, using invariant polynomial bases and linear programming.
+
 ### J. Bremer, H. Yang: Fast algorithms for Jacobi expansions via nonoscillatory phase functions. IMA J. Numer. Anal. 40 (2020) 2019–2051 (arXiv:1803.03889, 2018). <https://doi.org/10.1093/imanum/drz016> (arXiv: <https://arxiv.org/abs/1803.03889>).
 
 A possible extension of the LegendrePhase reference scale to Jacobi-weighted coordinates on simplices; not implemented or tested. The paper's algorithms primarily address parameters $\alpha,\beta\in(-1/2,1/2)$, so their applicability to the simplex weights needs separate examination.

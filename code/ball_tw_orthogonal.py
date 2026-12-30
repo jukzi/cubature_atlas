@@ -46,6 +46,11 @@ def main():
     p.add_argument("--seconds", type=int, default=80)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--free-warm", action="store_true")
+    p.add_argument(
+        "--direct-resize",
+        action="store_true",
+        help="Resize free warm source to the requested point count before fitting",
+    )
     z = p.parse_args()
     rng = np.random.default_rng(z.seed)
     stop = time.monotonic() + z.seconds
@@ -76,6 +81,7 @@ def main():
         cmd = (
             f"python code/ball_tw_orthogonal.py --degree {z.degree} --start {z.start} --seed {z.seed} --seconds {z.seconds} --source {z.source} --out results"
             + (" --free-warm" if z.free_warm else "")
+            + (" --direct-resize" if z.direct_resize else "")
         )
         print(
             "SAVE",
@@ -107,7 +113,11 @@ def main():
                 + src["method"],
                 reproduce=dict(
                     script="code/ball_tw_orthogonal.py",
-                    seed=z.seed,
+                    seed=(
+                        src["reproduce"].get("seed")
+                        if src["reproduce"].get("seed") is not None
+                        else z.seed
+                    ),
                     command=src["reproduce"]["command"] + " && " + cmd,
                 ),
             ),
@@ -120,11 +130,16 @@ def main():
         N = (z.start // 2 if central else z.start) + i
         if time.monotonic() > stop:
             break
-        if z.free_warm and i == 0:
+        if z.free_warm and i == 0 and not z.direct_resize:
             xx = X
         else:
             xx = b.warm_resize(X, N, int(rng.integers(1 << 30)))
-        y, r = b.fit(sys, xx, min(stop, time.monotonic() + 12), iters=400)
+        y, r = b.fit(
+            sys,
+            xx,
+            min(stop, time.monotonic() + (30 if z.direct_resize else 12)),
+            iters=400,
+        )
         print("fit", N * (2 if central else 1), r, flush=True)
         if r < 1e-10 and save(y):
             best = y
