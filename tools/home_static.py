@@ -9,12 +9,7 @@ import html
 import re
 from urllib.parse import urlencode
 
-GROUPS = (
-    ("1D", ("interval",)),
-    ("2D", ("triangle", "square", "disk", "sphere", "torus")),
-    ("3D", ("tetra", "cube", "pyramid", "prism", "ball", "shell", "cylinder", "cone", "sphere3")),
-    ("4D", ("tesseract", "pentatope", "hyperball")),
-)
+from domain_order import GROUPS
 FORMULA = ("gauss", "lob", "cc", "nc")
 MAX_DEGREE = 19
 GEOMETRY = 2

@@ -1569,7 +1569,7 @@ function litOwnCount(dom,n){var c=DOM[dom].cols.filter(function(x){return x.k===
 function initRuleData(){
   PIRAW={};PORAW={};OUT={};OUTR={};OUTC={};FAMX=[];VIEWC={};
   var ORDER={pi:0,po:1,literature:2,own:3};
-  var KNOWN_DOMAINS=['interval','triangle','square','tetra','cube','pyramid','prism','sphere','ball','disk','shell','torus','cylinder','cone','tesseract','pentatope','sphere3','hyperball'];
+  var KNOWN_DOMAINS=['interval','triangle','square','disk','sphere','torus','tetra','cube','pyramid','prism','cone','cylinder','shell','ball','sphere3','tesseract','pentatope','hyperball'];
   /* rules of a domain this page does not know yet (data may reach main before the page support) are skipped, not fatal */
   ATLAS.families.forEach(function(f){if(f.rules)Object.keys(f.rules).forEach(function(d){if(KNOWN_DOMAINS.indexOf(d)<0)delete f.rules[d];});});
   KNOWN_DOMAINS.forEach(function(d){DATA[d]={};CERT[d]={};LIT[d]=[];});
@@ -1803,7 +1803,7 @@ rebuildColumns();
 function MX(dom){return DOM[dom||st.dom].maxn;}
 /* Figures B, D, E and F stop at degree 200 on the interval. */
 function EXMX(dom){dom=dom||st.dom;return dom==='interval'?Math.min(DOM[dom].maxn,200):DOM[dom].maxn;}
-var GROUPS=[['1D',['interval']],['2D',['triangle','square','disk','sphere','torus']],['3D',['tetra','cube','pyramid','prism','ball','shell','cylinder','cone','sphere3']],['4D',['tesseract','pentatope','hyperball']]];
+var GROUPS=[['1D',['interval']],['2D',['triangle','square','disk','sphere','torus']],['3D',['tetra','cube','pyramid','prism','cone','cylinder','shell','ball','sphere3']],['4D',['tesseract','pentatope','hyperball']]];
 var SERCOL={found:'--s-found',abz:'--s-abz',low:'--s-low',gauss:'--s-gauss',xg:'--s-xg',sym:'--s-sym',lit:'--s-sym',out:'--s-out',lob:'--s-abz',cc:'--s-xg',nc:'--s-low'};
 var SERSYM={found:'circle',abz:'tri',low:'tria',gauss:'cross',xg:'square',sym:'diamond',lit:'diamond',out:'hex',noise:'plus',lob:'tri',cc:'square',nc:'hex'};
 function symD(s,x,y,r){var q=r*1.25;

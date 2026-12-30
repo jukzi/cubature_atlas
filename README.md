@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24037245.svg)](https://doi.org/10.5281/zenodo.24037245)
 
-**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects compact quadrature and cubature rules across standard 1D to 4D domains — from the interval, triangle, square, disk, sphere and torus to the tetrahedron, cube, pyramid, prism, ball, spherical shell, cylinder, cone, hypersphere, tesseract, pentatope and hyperball — alongside published literature rules and computer-assisted proofs.
+**How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects compact quadrature and cubature rules across standard 1D to 4D domains — from the interval, triangle, square, disk, sphere and torus to the tetrahedron, cube, pyramid, prism, cone, cylinder, spherical shell, ball, hypersphere, tesseract, pentatope and hyperball — alongside published literature rules and computer-assisted proofs.
 
 **→ Start here: <https://jukzi.github.io/cubature_atlas/>** (illustrated introduction, filterable table of the best available rules across all domains, interactive viewer, charts and downloads)
 
