@@ -25,5 +25,6 @@
   [-0.22985042169049144, 0.39811260850906294, 0.5235987755982986],
   [-0.22985042169049175, -0.39811260850906277, 0.5235987755982988]
  ],
- "symmetry": "mirror"
+ "symmetry": "mirror",
+ "embedding": {"status":"found","degree":1,"points":3,"quality":"PI","weights":[[7,1.0471975511965974],[8,1.0471975511965974],[9,1.0471975511965983]],"certificate":{"status":"proven","proved":true,"sha":"681d37f4e4717b7b7827d1ca8b6f07e290afc956e0137b78d9fc911c25f236a3","stored_res_bound":9.584729541083705e-17,"mode":"upper-box-lower-weights","dist":5.10567351180032e-13,"equations":3,"proof_sha":"7785d7aee9dcbdb96ac80e60c875771303dcc5ee7319ad61539260e4c110f100"}}
 }

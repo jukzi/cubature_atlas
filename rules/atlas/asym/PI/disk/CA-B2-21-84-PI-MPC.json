@@ -99,5 +99,6 @@
   [0.8328785175503435, -0.5504512687230673, 0.004814502180169533]
  ],
  "source": "Warm start: N. Takaki, G. W. Forbes, J. P. Rolland: Schemes for cubature over the unit disk found via numerical optimization. J. Comput. Appl. Math. 407 (2022) 114076, doi:10.1016/j.cam.2021.114076 (CC BY 4.0), supplement mmc1.zip, file T21_6segment.txt; points and weights taken unchanged (15 digits as published) and replicated by the symmetry of the file as in the Matlab routine readCubatureScheme.m of the supplement. Retrieved 2026-12-27.",
- "interpolation": {"degree": 11, "condition": 24.12495978199696}
+ "interpolation": {"degree": 11, "condition": 24.12495978199696},
+ "embedding": {"status":"no_reduction","degree":19,"points":84}
 }

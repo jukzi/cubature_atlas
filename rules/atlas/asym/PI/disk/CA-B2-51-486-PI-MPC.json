@@ -502,5 +502,6 @@
  ],
  "_symkey": "d6",
  "_symorder": 12,
- "interpolation": {"degree": 28, "condition": 33.4729368570171}
+ "interpolation": {"degree": 28, "condition": 33.4729368570171},
+ "embedding": {"status":"unavailable","degree":49}
 }

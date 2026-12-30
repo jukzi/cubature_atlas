@@ -71,5 +71,6 @@
  ],
  "copied_from": "rules/takaki_2022/disk/CA-B2-17-55-PI-TFR.json",
  "reference": 45,
- "interpolation": {"degree": 8, "condition": 2.6294546938150156}
+ "interpolation": {"degree": 8, "condition": 2.6294546938150156},
+ "embedding": {"status":"no_reduction","degree":15,"points":55}
 }

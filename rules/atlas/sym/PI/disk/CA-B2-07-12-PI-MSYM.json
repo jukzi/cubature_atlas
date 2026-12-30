@@ -28,5 +28,6 @@
  ],
  "copied_from": "rules/stroud_lether_1971/disk/CA-B2-07-12-PI-SL.json",
  "reference": 42,
- "interpolation": {"degree": 3, "condition": 1.5288191456628037}
+ "interpolation": {"degree": 3, "condition": 1.5288191456628037},
+ "embedding": {"status":"no_reduction","degree":5,"points":12}
 }

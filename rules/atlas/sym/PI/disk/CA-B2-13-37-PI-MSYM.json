@@ -53,5 +53,6 @@
  ],
  "copied_from": "rules/rabinowitz_richter_1969/disk/CA-B2-13-37-PI-RR.json",
  "reference": 62,
- "interpolation": {"degree": 6, "condition": 2.207645020349468}
+ "interpolation": {"degree": 6, "condition": 2.207645020349468},
+ "embedding": {"status":"no_reduction","degree":11,"points":37}
 }

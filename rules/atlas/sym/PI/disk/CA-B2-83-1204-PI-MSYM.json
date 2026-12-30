@@ -1219,5 +1219,6 @@
   [-0.07709297449145487, 0.995457389328994, 0.00030787392227985905]
  ],
  "interpolation": {"degree": 47, "condition": 937.5666403164977},
- "copied_from": "rules/atlas/asym/PI/disk/CA-B2-83-1204-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/disk/CA-B2-83-1204-PI-MPC.json",
+ "embedding": {"status":"unavailable","degree":81}
 }
