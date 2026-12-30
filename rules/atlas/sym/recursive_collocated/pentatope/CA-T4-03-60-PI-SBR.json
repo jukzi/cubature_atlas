@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.0, 0.0, 0.0005287156425232053],
   [0.0, 0.0, 0.0, 1.0, 0.0005287156425232053],
@@ -72,5 +72,6 @@
   [0.25, 0.25, 0.25, 0.25, 0.004233836209108846]
  ],
  "method": "Select candidate orbits on the degree-5 simplex grid and impose degree-3 volume moments with all required trace moments. Mixed-integer orbit selection with independent positive trace weights.",
- "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c \"import sys; sys.path.insert(0,'code'); import collocated_4d as solver; original=solver.grid; solver.grid=lambda box,n,lobatto: original(box,5,lobatto); solver.main()\" pentatope --degree 3 --recursive --orbit-floor 0.0001 --seconds 1.5 --out results"}
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c \"import sys; sys.path.insert(0,'code'); import collocated_4d as solver; original=solver.grid; solver.grid=lambda box,n,lobatto: original(box,5,lobatto); solver.main()\" pentatope --degree 3 --recursive --orbit-floor 0.0001 --seconds 1.5 --out results"},
+ "interpolation": {"degree": 3, "condition": 9.344016766202442}
 }
