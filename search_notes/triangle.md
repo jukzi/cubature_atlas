@@ -128,3 +128,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - q42/319: near-coincident 3-orbits produced a near-singular fold; smallest residual norm 2.66e-7 while interior. Pseudo-arclength continuation held the other 168 invariant equations to ~1e-14 but did not remove the last residual. q10 PI23 and q11 PI26 lower-count fits did not converge to interior rules.
 
 - Same-degree q151 closest-angle C3 pair mergers (`triangle_warm_degree.py --merge-remove`): 4366→4363→4354→4336→4333 (norm 8.87e-14); aggressive 20-orbit batch to4303 stalled at norm 1.32e-3, and batch to4312 reached 1.10e-5 after 250 s, not exact. Prefer small batches and resume from each converged rule. q250/11599 is full D3 hexagonal-lattice chunked-LM, not a C3 ring result; a separate full-D3 warm route is needed.
+
+- q151 follow-up: two nearest-angle merges from 4333 gave 4327 (norm 8.14e-13, stock PI check passed); single further merge to4324 failed at norm 8.71e-4/100 s. Resuming the independent 4312 checkpoint in log-barycentric/log-weight coordinates improved norm 1.10e-5→1.02e-6/150 s, not exact. Keep the warm checkpoints rather than restart either layout.
