@@ -24,6 +24,7 @@ import json
 import math
 import multiprocessing
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -1525,9 +1526,44 @@ FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
 SITE_VERIFICATION = '<meta name="msvalidate.01" content="2EA467556359450A9027549C49FDC57F" />\n'
 
 
+def shared_page_assets(template):
+    """Externalize the invariant CSS and app script once across all languages.
+
+    Keep the small early theme script and per-page Atlas data inline. Stable
+    asset paths avoid 404s across deployments; content digests version the URLs.
+    The stylesheet lives beside the shared script, so font paths are relative
+    to the stylesheet, not to the language-specific HTML page.
+    """
+    styles = re.findall(r"<style>(.*?)</style>", template, re.S)
+    scripts = [m for m in re.finditer(r"<script>(.*?)</script>", template, re.S)
+               if "/*__ATLAS__*/null" in m[1]]
+    if not styles or len(scripts) != 1:
+        raise ValueError("expected shared styles and exactly one Atlas application script")
+    css = "\n".join(styles).replace("__FONT_DIR__", "../fonts/")
+    app = scripts[0][1].replace("var ATLAS=/*__ATLAS__*/null;",
+                                "var ATLAS=window.__atlasPageData;delete window.__atlasPageData;")
+    if "/*__ATLAS__*/null" in app:
+        raise ValueError("Atlas data placeholder was not removed")
+    assets = {}
+    urls = {}
+    for filename, body in (("atlas.css", css), ("atlas.js", app)):
+        raw = body.encode("utf8")
+        assets[filename] = raw
+        urls[filename] = "__ASSET_ROOT__assets/" + filename + "?v=" + hashlib.sha256(raw).hexdigest()[:32]
+    # Replace the main script first, while match offsets still refer to template.
+    m = scripts[0]
+    template = (template[:m.start()] +
+                '<script>window.__atlasPageData=/*__ATLAS__*/null;</script>\n'
+                '<script src="' + urls["atlas.js"] + '"></script>' + template[m.end():])
+    # Put all styles in the head in exactly their original cascade order.
+    style_link = '<link rel="stylesheet" href="' + urls["atlas.css"] + '">'
+    template = re.sub(r"<style>.*?</style>", lambda m: style_link, template, count=1, flags=re.S)
+    template = re.sub(r"<style>.*?</style>", "", template, flags=re.S)
+    return template, assets
+
+
 def page_html(template, data, lang, texts, home_source=None):
     t = texts[lang]
-    js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     head = FAVICON + SITE_VERIFICATION + ('<title>%s</title>\n<meta name="description" content="%s">\n'
             '<link rel="canonical" href="%s">\n'
             '%s<link rel="alternate" hreflang="x-default" href="%s">\n') % (
@@ -1549,8 +1585,19 @@ def page_html(template, data, lang, texts, home_source=None):
     head += '<meta name="twitter:card" content="summary_large_image">\n'
     from home_static import initial_html
     out = initial_html(template, home_source if home_source is not None else data, t).replace("<!--__HEAD__-->", head)
+    from static_explanations import insert, insert_domains
+    out, static_doc = insert(out, dict(home_source if home_source is not None else data,
+                                       preview=data.get("preview", False)), lang, t)
+    out, static_domains = insert_domains(out, t)
+    # Only the rendered document is transferred; preserve the data input for downloads.
+    page_data = {k: v for k, v in data.items() if not static_doc or k not in ("doc", "docStale")}
+    if static_domains and lang in page_data.get("i18n", {}):
+        page_data["i18n"] = dict(page_data["i18n"])
+        page_data["i18n"][lang] = {k: v for k, v in page_data["i18n"][lang].items() if not k.startswith("domInfo_")}
+    js = json.dumps(page_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     out = out.replace("/*__ATLAS__*/null", js)
     out = out.replace("__FONT_DIR__", "fonts/" if lang == "en" else "../fonts/")
+    out = out.replace("__ASSET_ROOT__", "" if lang == "en" else "../")
     # Real relative links work on the deployed site, in previews, and without JavaScript.
     for target in LANGS:
         href = (("" if lang == "en" else "../") + LANG_DIRS[target]) or "./"
@@ -1773,6 +1820,14 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
                 shutil.copytree(src, os.path.join(SITE, name))
             else:
                 shutil.copy(src, os.path.join(SITE, name))
+    # PR previews are assembled by the publisher on main; keep the inline
+    # fallback until all deployed publishers can retain the shared assets.
+    if not preview:
+        template, assets = shared_page_assets(template)
+        asset_dir = Path(SITE) / "assets"
+        asset_dir.mkdir(exist_ok=True)
+        for filename, raw in assets.items():
+            (asset_dir / filename).write_bytes(raw)
     maxn = MIN_MAXN
     precompute_derived(fams)
     print("Preparing point data...", flush=True)
@@ -1805,6 +1860,8 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
             )
             meta_url = write_meta_file(meta_digest, meta_packed)
         page_data = strip_meta_for_page(data, lang, meta_url, nc_url=nc_url, ideas_url=ideas_url) if meta_url else data
+        if preview:
+            page_data = dict(page_data, preview=True)
         target = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(target, exist_ok=True)
         with open(os.path.join(target, "index.html"), "w", encoding="utf8") as fh:

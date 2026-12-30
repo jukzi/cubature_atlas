@@ -74,7 +74,7 @@ def preview_member(filename, names):
     is_rule_image = len(p.parts) == 2 and p.parts[0] == "rule-images" and (p.name == "manifest.json" or p.suffix == ".png")
     return (filename in ("index.html", "de/index.html", "ru/index.html", "zh/index.html", "404.html",
                         "rules/index.html", "de/rules/index.html", "ru/rules/index.html", "zh/rules/index.html", "social-preview.png", ".nojekyll")
-            or is_data or is_rule_image or is_font)
+            or filename in ("assets/atlas.css", "assets/atlas.js") or is_data or is_rule_image or is_font)
 
 
 def preview_artifact_name(site):
