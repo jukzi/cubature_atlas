@@ -41,5 +41,6 @@
  ],
  "_symkey": "c2",
  "_symorder": 2,
- "symmetry": "c2"
+ "symmetry": "c2",
+ "interpolation": {"degree": 5, "condition": 1.9589166934512607}
 }
