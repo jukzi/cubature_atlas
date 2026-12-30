@@ -33,3 +33,27 @@ class Theoretical4DTests(unittest.TestCase):
         self.assertEqual(len(weights), 6)
         self.assertLess(moment_residual("pentatope", 2, smaller, weights), 1e-12)
         self.assertLess(theoretical_weight_deviation("pentatope", smaller, weights), 1e-13)
+
+    def test_tesseract_density_derivative(self):
+        from tesseract_density_fit import system
+
+        # Include mixed powers and verify the weight-normalization term.
+        theta = np.random.default_rng(431).uniform(.2, 2.9, (7, 4))
+        indices = np.array([[0, 0, 0, 1], [2, 0, 1, 0], [1, 1, 1, 1]])
+        direction = np.cos(theta)
+        _, jac = system(theta, indices, True)
+        delta = 1e-6 * direction
+        plus = system(theta + delta, indices, False)[0]
+        minus = system(theta - delta, indices, False)[0]
+        np.testing.assert_allclose(jac @ direction.ravel(), (plus - minus) / 2e-6, atol=1e-9)
+
+    def test_tesseract_pair_elimination(self):
+        from tesseract_density_fit import reduce_support
+
+        x, w = reduce_support(3, 12, 21)
+        self.assertLess(len(w), 12)
+        self.assertTrue(np.all(np.abs(x) < 1))
+        self.assertTrue(np.all(w > 0))
+        np.testing.assert_allclose(w.sum(), 1.)
+        self.assertLess(moment_residual("tesseract", 3, x, w * 16), 1e-12)
+        self.assertLess(theoretical_weight_deviation("tesseract", x, w), 1e-13)
