@@ -72,8 +72,12 @@ def balance(A, masses, sizes):
     return masses + step*(target-masses)
 
 
-def search(domain, n, recursive, lobatto=False, sparse=False):
+def search(domain, n, recursive, lobatto=False, sparse=False, *, orbit_floor=None, seconds=None):
     """Share binary orbit selectors across the volume and every required trace."""
+    minimum = (1e-6 if lobatto else 1e-4) if orbit_floor is None else orbit_floor
+    limit = (30 if n >= 7 else 8) if seconds is None else seconds
+    if not 0 < minimum <= 1 or not 0 < limit < math.inf:
+        raise ValueError("Expected an orbit floor in (0,1] and positive finite seconds")
     box = domain == "tesseract"
     orbits = list(grid(box, n, lobatto))
     sizes = [len(o) for o in orbits]
@@ -96,7 +100,6 @@ def search(domain, n, recursive, lobatto=False, sparse=False):
         link = coo_matrix((np.tile([1., -1.], len(indices)),
                            (np.repeat(mask, 2), np.column_stack((mask+start, indices)).ravel())),
                           shape=(len(indices), total))
-        minimum = 1e-6 if lobatto else 1e-4
         constraints.append(LinearConstraint(link, -1+minimum, 0))
         start = stop
     objective = np.r_[sizes, np.zeros(total-count)]
@@ -109,7 +112,7 @@ def search(domain, n, recursive, lobatto=False, sparse=False):
             return None
         upper[:count] = relaxed.x[:count] > 1e-10
     result = milp(objective, integrality=np.arange(total) < count, bounds=(0, upper),
-                  constraints=constraints, options={"time_limit": 30 if n >= 7 else 8})
+                  constraints=constraints, options={"time_limit": limit})
     if result.x is None:
         return None
     keep = result.x[:count] > 0.5
@@ -134,13 +137,16 @@ def main():
     parser.add_argument("--recursive", action="store_true")
     parser.add_argument("--lobatto", action="store_true", help="use the smallest Lobatto grid with the origin on boxes")
     parser.add_argument("--sparse", action="store_true", help="preselect orbits by linear programming")
+    parser.add_argument("--orbit-floor", type=float, help="minimum selected orbit mass during integer selection")
+    parser.add_argument("--seconds", type=float, help="time limit for the integer solve")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     domain = args.domain
     degree = args.degree
     if args.lobatto and domain != "tesseract":
         parser.error("--lobatto applies only to tesseracts")
-    result = search(domain, degree, args.recursive, args.lobatto, args.sparse)
+    result = search(domain, degree, args.recursive, args.lobatto, args.sparse,
+                    orbit_floor=args.orbit_floor, seconds=args.seconds)
     if result is None:
         print("No positive support found on this grid.")
         return
@@ -157,6 +163,10 @@ def main():
         command += " --lobatto"
     if args.sparse:
         command += " --sparse"
+    if args.orbit_floor is not None:
+        command += f" --orbit-floor {args.orbit_floor}"
+    if args.seconds is not None:
+        command += f" --seconds {args.seconds}"
     rule = dict(id=ident, domain=domain, family=family, degree=degree, dimension=4,
                 points=len(nodes), quality="PI", origin="found", symmetry="full",
                 status="proposed", nodes=nodes.tolist(), weights=weights.tolist(),
