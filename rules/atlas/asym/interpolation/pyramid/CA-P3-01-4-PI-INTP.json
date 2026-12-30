@@ -1,0 +1,22 @@
+{
+ "id": "CA-P3-01-4-PI-INTP",
+ "family": "interpolation",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 1,
+ "points": 4,
+ "quality": "PI",
+ "status": "proposed",
+ "origin": "found",
+ "symmetry": "none",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive basic feasible polynomial moment representation on an interior mesh; exact square unisolvent Lagrange system with independently checked positive weights.",
+ "reproduce": {"script": "code/interpolatory_search.py", "seed": 1517176061, "command": "python code/interpolatory_search.py --domain pyramid --degree 1 --seed 1517176061 --tries 4 --seconds 175.0 --out results"},
+ "interpolation": {"degree": 1, "condition": 1.9203176869130456},
+ "nodes": [
+  [0.6879468533271771, -0.09831889426518649, 0.15539383006126206, 0.45865372762196066],
+  [0.11762041594667152, 0.1348124143458329, 0.5883813164798517, 0.3991629676191389],
+  [-0.8179132619171352, 0.45588532830096706, 0.03898361612228096, 0.3069552199659312],
+  [-0.6609837469323403, -0.8818991849502865, 0.09038318054034677, 0.16856141812630243]
+ ]
+}
