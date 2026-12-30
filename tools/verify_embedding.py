@@ -257,6 +257,14 @@ def valid_certificate(rule, path=None):
         if p['mode'] == 'upper-box-lower-weights':
             proof = read_upper_proof(path) if path is not None else None
             return checked_upper(rule, proof) and p.get('proof_sha') == upper_proof_digest(proof)
+        if p['mode']=='joint-signed-permutation-krawczyk':
+            return rule['domain'] in {'square','cube','tesseract'} and not e.get('extra_nodes') and not p.get('proof_sha')
+        if p['mode']=='joint-published-rational-witness':
+            return (rule.get('family')=='grundmann_moller_1978' and rule['domain'] in SIMPLEX
+                    and not e.get('extra_nodes') and not p.get('proof_sha'))
+        if p['mode']=='joint-published-quadratic-witness':
+            return (rule.get('family')=='cools_haegemans_1988' and rule['domain']=='triangle'
+                    and not e.get('extra_nodes') and not p.get('proof_sha'))
         return p['mode'] in ('joint-rational-witness', 'joint-krawczyk', 'joint-central-krawczyk', 'joint-surface-krawczyk') and not p.get('proof_sha')
     except (ValueError, KeyError, TypeError, OSError, ZeroDivisionError, AttributeError):
         return False
@@ -893,6 +901,12 @@ def certify(rule_path, upper_proof=None, *, joint=None):
                 p = joint_surface(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:
                 p = joint_krawczyk(dom,n,X,W,ix,w,q,qlow)
+            if p is None:
+                from embedding_published_proof import published_witness
+                p = published_witness(rule.get('family'),dom,n,X,W,ix,w,q,qlow)
+            if p is None and joint:
+                from embedding_published_proof import joint_signed_permutation
+                p = joint_signed_permutation(dom,n,X,W,ix,w,q,qlow)
             if p is None:
                 raise ValueError('shared-node existence could not be certified by the available tests')
             result.update(p,status='proven',proved=True)
