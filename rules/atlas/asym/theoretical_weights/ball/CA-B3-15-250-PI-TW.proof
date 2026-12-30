@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-15-250-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/ball/CA-B3-15-250-PI-TW.json",
+ "domain": "ball",
+ "degree": 15,
+ "points": 250,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bd2891ef161ab568",
+ "stored": {
+  "res_bound": 1.594356270719547e-16,
+  "res_ok": true,
+  "margin_exact": 0.0021727128836322995,
+  "minw_exact": 0.0024511668579205404,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-central",
+  "dist": 3.2383301458821194e-14,
+  "r": 2.6985001279398073e-15,
+  "equations": 372,
+  "unknowns": 500,
+  "free": 128,
+  "orbits": 125,
+  "contraction": 2.219376286212471e-10,
+  "ratio": 0.5000000002015922,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.93,
+ "ok_stored": true,
+ "ok_exist": true
+}
