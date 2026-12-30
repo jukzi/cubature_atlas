@@ -6,7 +6,7 @@
  "dimension": 4,
  "points": 73,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "symmetry": "full",
  "nodes": [
@@ -85,5 +85,6 @@
   [0.3872983346207417, 0.3872983346207417, 0.3872983346207417, 0.3872983346207417, 0.14278941552501964]
  ],
  "method": "Analytic B4 axis and diagonal orbits with a positive S3 boundary trace; radial moments in the squared radius; degree seven uses two dual 24-cells on the sphere and an interior 24-cell.",
- "reproduce": {"script": "code/hyperball_sbp.py", "command": "python code/hyperball_sbp.py --degree 7 --out results"}
+ "reproduce": {"script": "code/hyperball_sbp.py", "command": "python code/hyperball_sbp.py --degree 7 --out results"},
+ "interpolation": {"degree": 3, "condition": 2.5768914342491422}
 }
