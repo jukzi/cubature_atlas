@@ -15,16 +15,16 @@ from rule_paths import family_directory
 class BestFamilyLabelsTests(unittest.TestCase):
     def test_best_family_names_preserve_roles_and_constraints(self):
         families = [
-            ("minimal_pointcount_for_degree_n_PI", "MPC", "pi", "PI", "Best PI", "Beste PI"),
-            ("minimal_pointcount_for_degree_n_PO", "MPC", "po", "PO", "Best PO", "Beste PO"),
-            ("minimal_fully_symmetric", "MSYM", "own", "PI", "Best symmetric", "Beste symmetrische Regeln"),
+            ("minimal_pointcount_for_degree_n_PI", "MPC", "pi", "PI", "Best PI", "Beste PI", "Лучшая PI", "最佳 PI"),
+            ("minimal_pointcount_for_degree_n_PO", "MPC", "po", "PO", "Best PO", "Beste PO", "Лучшая PO", "最佳 PO"),
+            ("minimal_fully_symmetric", "MSYM", "own", "PI", "Symmetric", "Symmetrisch", "Симметричные", "对称"),
         ]
-        for family, tag, role, quality, en, de in families:
+        for family, tag, role, quality, en, de, ru, zh in families:
             with self.subTest(family=family):
                 f = json.loads((family_directory(ROOT / "rules",family) / "family.json").read_text(encoding="utf8"))
                 self.assertEqual((f["id"], f["tag"], f["role"], f["quality"]),
                                  (family, tag, role, quality))
-                self.assertEqual(f["short"], {"en": en, "de": de})
+                self.assertEqual(f["short"], {"en": en, "de": de, "ru": ru, "zh": zh})
                 self.assertIn("literature", f["description"]["en"])
                 self.assertIn("original source", f["description"]["en"])
                 self.assertIn("Literatur", f["description"]["de"])
