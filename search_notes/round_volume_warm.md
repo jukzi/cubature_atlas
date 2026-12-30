@@ -9,3 +9,6 @@
 
 - q9/53 (proven pending #2946) →51 with central inversion only (norm 2.21e-15); q49 failed 12 fits, best .05564. Stock numerical and symmetric Krawczyk PI pass.
 - q8/45 C3 triangle-ring merge to42 has too few orbit unknowns (56 <57); C3 ring-to-axis demotion to43 failed best .3920; free merge to44 failed best .2406. Higher q9/51→q8/50 after releasing symmetry failed best .1042. Do not retry those unchanged layouts blindly.
+
+- Higher degrees: q11/90 (proved pending #2946)→88 using adaptive orbit-mass continuation, then 88→86→84→82 with physical-polar reflective trust regions; final norm 2.66e-15, 161 invariant equations / 164 unknowns, stock PI and interval checks pass. Ordinary q80 central deletion would have 160 unknowns; q81 center-demotion (20 tries) failed best norm .0102883. Direct q88 merges (24 trials) best .01436 and mapped orbit fade toward q86 (15 tries) stalled at stage norm 8.998e-5.
+- q10/75 same-degree C2 merges to73 (24 tries) best .1957; C2 mapped fading toward73/74 stalled at stage norm .00110/.00174, polar fading .000412/.000428; free mapped fading toward74 (12 trials) best .000809. Instead release symmetry from q11/82, solve degree10, and remove sequentially to73 (norm 1.95e-15, stock numerical and rigorous PI pass). q72 (16 tries) failed best .00191108. These are improvements over pending Atlas counts, not a minimality assertion.

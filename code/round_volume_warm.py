@@ -18,6 +18,7 @@ import numpy as np
 from scipy.linalg import cho_factor,cho_solve
 from scipy.special import eval_jacobi,expit
 from scipy.spatial import cKDTree
+from scipy.optimize import least_squares
 TOOLS=Path(__file__).resolve().parents[1]/"tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0,str(TOOLS))
@@ -27,7 +28,7 @@ from search_memory import workspace_budget_bytes
 def modes(degree,symmetry):
     out=[]
     for m in range(degree+1):
-        if symmetry=="c3" and m%3:
+        if symmetry in ("c2","c3") and m%int(symmetry[1]):
             continue
         for j in range((degree-m)//2+1):
             d=m+2*j
@@ -100,7 +101,7 @@ def pack(domain,X,W,sizes,symmetry,margin=0.):
     if symmetry=="central":
         mask[sizes==1,:3]=False
         p[sizes==1,:3]=0
-    elif symmetry=="c3":
+    elif symmetry in ("c2","c3"):
         mask[sizes==1,:2]=False
         p[sizes==1,:2]=0
     return p,mask
@@ -166,8 +167,85 @@ class System:
             xy*=z[:,None]
         return np.column_stack((xy,z)),W
 
-def fit(domain,degree,X,W,sizes,symmetry,deadline,max_iters,margin=0.):
+class PolarSystem:
+    """Physical radial/height bounds, avoiding saturation of maps at boundary."""
+    def __init__(self,degree,X,W,sizes,symmetry,margin):
+        self.mode=modes(degree,symmetry)
+        self.target=(self.mode==0).all(axis=1).astype(float)
+        radial=np.linalg.norm(X[:,:2],axis=1)
+        self.p=np.column_stack((radial,np.arctan2(X[:,1],X[:,0]),X[:,2],W))
+        self.mask=np.ones_like(self.p,dtype=bool)
+        if symmetry=="central":
+            self.p[sizes==1,:3]=0.
+            self.mask[sizes==1,:3]=False
+        elif symmetry in ("c2","c3"):
+            self.p[sizes==1,:2]=0.
+            self.mask[sizes==1,:2]=False
+        lo=np.tile([0.,-np.inf,-1+margin,1e-12],(len(W),1))
+        hi=np.tile([1-margin,np.inf,1-margin,1.],(len(W),1))
+        self.lo=lo[self.mask]
+        self.hi=hi[self.mask]
+        self.p[self.mask]=np.minimum(self.hi-1e-10,np.maximum(self.lo+1e-10,self.p[self.mask]))
+        E=len(self.mode)
+        U=self.mask.sum()
+        if 8*(12*E*U+4*E*E)>workspace_budget_bytes():
+            raise MemoryError("estimated dense workspace exceeds half of available RAM")
+    def evaluate(self,params,want_jac):
+        p=self.p.copy()
+        p[self.mask]=params
+        r,th,z,W=p.T
+        c,s=np.cos(th),np.sin(th)
+        xy=np.column_stack((r*c,r*s))
+        V,g=shape("cylinder",self.mode,xy,z,want_jac)
+        res=V@W-self.target
+        if not want_jac:
+            return res,None
+        J=np.empty((len(res),len(z),4))
+        J[:,:,0]=(g[:,:,0]*c+g[:,:,1]*s)*W
+        J[:,:,1]=(-g[:,:,0]*xy[:,1]+g[:,:,1]*xy[:,0])*W
+        J[:,:,2]=g[:,:,2]*W
+        J[:,:,3]=V
+        return res,J.reshape(len(res),-1)[:,self.mask.ravel()]
+    def expanded(self,params):
+        p=self.p.copy()
+        p[self.mask]=params
+        r,th,z,W=p.T
+        return np.column_stack((r*np.cos(th),r*np.sin(th),z)),W
+
+def fit_polar(degree,X,W,sizes,symmetry,deadline,max_iters,margin,extra):
+    S=PolarSystem(degree,X,W,sizes,symmetry,margin)
+    if extra is not None:
+        S.target-=extra
+    p=S.p[S.mask].copy()
+    class Budget(Exception):
+        pass
+    best=float("inf")
+    def fun(t):
+        nonlocal best
+        if time.monotonic()>deadline:
+            raise Budget()
+        residual=S.evaluate(t,False)[0]
+        best=min(best,float(np.linalg.norm(residual)))
+        return residual
+    try:
+        sol=least_squares(fun,p,jac=lambda t:S.evaluate(t,True)[1],bounds=(S.lo,S.hi),
+                          x_scale="jac",gtol=1e-14,ftol=1e-14,xtol=1e-14,max_nfev=max_iters)
+    except Budget:
+        return None,None,best,max_iters
+    norm=float(np.linalg.norm(sol.fun))
+    if norm<3e-13:
+        x,w=S.expanded(sol.x)
+        return x,w,norm,sol.nfev
+    return None,None,norm,sol.nfev
+
+def fit(domain,degree,X,W,sizes,symmetry,deadline,max_iters,margin=0.,extra=None,polar=False):
+    if polar:
+        if domain!="cylinder":
+            raise ValueError("polar fit currently supports cylinder only")
+        return fit_polar(degree,X,W,sizes,symmetry,deadline,max_iters,margin,extra)
     S=System(domain,degree,X,W,sizes,symmetry,margin)
+    if extra is not None:
+        S.target-=extra
     p=S.p[S.mask].copy()
     mu=1e-5
     best=float("inf")
@@ -206,13 +284,46 @@ def fit(domain,degree,X,W,sizes,symmetry,deadline,max_iters,margin=0.):
             break
     return None,None,best,it+1
 
+def fade_fit(domain,degree,X,W,sizes,symmetry,idx,deadline,max_iters,margin,polar=False):
+    """Continue the deleted orbit contribution from full mass down to zero."""
+    xy=X[idx:idx+1,:2].copy()
+    z=X[idx:idx+1,2]
+    if domain=="cone":
+        xy=np.divide(xy,z[:,None],out=np.zeros_like(xy),where=z[:,None]>0)
+    val,_=shape(domain,modes(degree,symmetry),xy,z,False)
+    extra=val[:,0]*W[idx]
+    Y=np.delete(X,idx,axis=0)
+    V=np.delete(W,idx)
+    K=np.delete(sizes,idx)
+    t=1.0
+    step=0.25
+    iters=0
+    residual=float("inf")
+    while time.monotonic()<deadline:
+        target=max(0.,t-step)
+        x,w,norm,it=fit(domain,degree,Y,V,K,symmetry,deadline,max_iters,margin,extra*target,polar)
+        iters+=it
+        residual=norm
+        if x is None:
+            step*=.5
+            if step<.0078125:
+                return None,None,residual,iters
+            continue
+        Y,V=x,w
+        t=target
+        if t==0.:
+            return Y,V,norm,iters
+        step=min(.3,step*1.6)
+    return None,None,residual,iters
+
 def transforms(symmetry):
     if symmetry=="central":
         return [np.eye(3),-np.eye(3)]
-    if symmetry=="c3":
+    if symmetry in ("c2","c3"):
         out=[]
-        for a in range(3):
-            t=2*np.pi*a/3
+        order=int(symmetry[1])
+        for a in range(order):
+            t=2*np.pi*a/order
             out.append(np.array([[np.cos(t),-np.sin(t),0],[np.sin(t),np.cos(t),0],[0,0,1.]]))
         return out
     return [np.eye(3)]
@@ -253,7 +364,7 @@ def expand(domain,X,W,sizes,symmetry):
         weights.extend([w*vol/k]*k)
     return np.array(nodes),np.array(weights)
 
-def ranked_merges(X,W,sizes,symmetry,axis_demotion=False):
+def ranked_merges(X,W,sizes,symmetry,axis_demotion=False,center_demotion=False):
     G=transforms(symmetry)
     out=[]
     for i in range(len(X)):
@@ -270,6 +381,10 @@ def ranked_merges(X,W,sizes,symmetry,axis_demotion=False):
         for i,k in enumerate(sizes):
             if k==3:
                 out.append((W[i]*np.dot(X[i,:2],X[i,:2]),i,-1,np.eye(3)))
+    if center_demotion and symmetry=="central" and not np.any(sizes==1):
+        for i,k in enumerate(sizes):
+            if k==2:
+                out.append((W[i]*np.dot(X[i],X[i]),i,-2,np.eye(3)))
     return sorted(out,key=lambda a:a[0])
 
 def merge(X,W,sizes,move):
@@ -277,7 +392,10 @@ def merge(X,W,sizes,move):
     A=X.copy()
     B=W.copy()
     if j<0:
-        A[i,:2]=0
+        if j==-2:
+            A[i,:]=0
+        else:
+            A[i,:2]=0
         K=sizes.copy()
         K[i]=1
         return A,B,K
@@ -301,20 +419,23 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--source",required=True)
     p.add_argument("--degree",type=int,required=True)
-    p.add_argument("--symmetry",choices=["none","central","c3"],default="none")
+    p.add_argument("--symmetry",choices=["none","central","c2","c3"],default="none")
     p.add_argument("--seconds",type=float,default=120)
     p.add_argument("--max-removals",type=int,default=8)
     p.add_argument("--tries",type=int,default=8)
     p.add_argument("--iterations",type=int,default=70)
     p.add_argument("--margin",type=float,default=0.,help="minimum geometric margin imposed by coordinate maps")
     p.add_argument("--axis-demotion",action="store_true",help="allow C3 ring replacement by its axial point")
+    p.add_argument("--center-demotion",action="store_true",help="replace a central pair with the center")
+    p.add_argument("--fade",action="store_true",help="adaptive continuation of a removed orbit instead of centroid merges")
+    p.add_argument("--polar",action="store_true",help="physical polar interior bounds for cylinder")
     p.add_argument("--out",required=True)
     a=p.parse_args()
     if not (a.seconds>0 and a.max_removals>0 and a.tries>0 and a.iterations>0 and 0<=a.margin<0.1):
         p.error("positive search budgets and a margin in [0, 0.1) are required")
     source=load_rule(a.source)
     dom=source["domain"]
-    if dom not in ("cylinder","cone") or a.degree>source["degree"] or a.symmetry=="central" and dom!="cylinder":
+    if dom not in ("cylinder","cone") or a.degree>source["degree"] or a.symmetry=="central" and dom!="cylinder" or a.polar and dom!="cylinder":
         p.error("invalid domain, degree or symmetry")
     X,W,sizes=compress(source,a.symmetry)
     deadline=time.monotonic()+a.seconds
@@ -328,19 +449,30 @@ def main():
             break
         accepted=False
         attempts=0
-        for rank,move in enumerate(ranked_merges(X,W,sizes,a.symmetry,a.axis_demotion)):
+        if a.fade:
+            # Try singleton axial orbits first; otherwise rank by total mass.
+            moves=sorted(range(len(W)),key=lambda i:(sizes[i]!=1,W[i]))
+        else:
+            moves=ranked_merges(X,W,sizes,a.symmetry,a.axis_demotion,a.center_demotion)
+        for rank,move in enumerate(moves):
             if attempts>=a.tries:
                 break
             if time.monotonic()>deadline:
                 break
-            Y,V,K=merge(X,W,sizes,move)
+            if a.fade:
+                K=np.delete(sizes,move)
+            else:
+                Y,V,K=merge(X,W,sizes,move)
             N=int(K.sum())
-            U=4*len(K)-int(np.sum(K==1))*(3 if a.symmetry=="central" else 2 if a.symmetry=="c3" else 0)
+            U=4*len(K)-int(np.sum(K==1))*(3 if a.symmetry=="central" else 2 if a.symmetry in ("c2","c3") else 0)
             if U<E:
                 continue
             attempts+=1
             st=time.monotonic()
-            x,w,norm,it=fit(dom,a.degree,Y,V,K,a.symmetry,deadline,a.iterations,a.margin)
+            if a.fade:
+                x,w,norm,it=fade_fit(dom,a.degree,X,W,sizes,a.symmetry,move,deadline,a.iterations,a.margin,a.polar)
+            else:
+                x,w,norm,it=fit(dom,a.degree,Y,V,K,a.symmetry,deadline,a.iterations,a.margin,polar=a.polar)
             print("attempt",N,"rank",rank,"norm",norm,"iterations",it,"seconds",time.monotonic()-st,flush=True)
             if x is None:
                 continue
@@ -353,7 +485,7 @@ def main():
             rid=f"CA-{'Y3' if dom=='cylinder' else 'K3'}-{a.degree:02d}-{N}-PI-MPC"
             previous=source.get("reproduce",{})
             record=dict(id=rid,family="minimal_pointcount_for_degree_n_PI",domain=dom,dimension=3,degree=a.degree,points=N,quality="PI",origin="found",
-                        method=f"Mass-weighted nearest-node/orbit centroid merges from {source['id']} (symmetry {a.symmetry}), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. "+source.get("method",""),
+                        method=f"{'Adaptive orbit-mass continuation' if a.fade else 'Mass-weighted nearest-node/orbit centroid merges'} from {source['id']} (symmetry {a.symmetry}), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. "+source.get("method",""),
                         author="ChatGPT (AI-assisted)",reproduce={"script":"code/round_volume_warm.py","seed":previous.get("seed"),"command":(previous["command"]+" && " if previous.get("command") else "")+command},
                         status="numerical",residual_reported=res,nodes=full.tolist(),weights=ww.tolist())
             (out/(rid+".json")).write_text(dumps_rule(record))
