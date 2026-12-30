@@ -1,0 +1,23 @@
+{
+ "id": "CA-B4-01-5-PI-INTP",
+ "family": "interpolation",
+ "domain": "hyperball",
+ "dimension": 4,
+ "degree": 1,
+ "points": 5,
+ "quality": "PI",
+ "status": "proposed",
+ "origin": "found",
+ "symmetry": "none",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive basic feasible polynomial moment representation on an interior mesh; exact square unisolvent Lagrange system with independently checked positive weights.",
+ "reproduce": {"script": "code/interpolatory_search.py", "seed": 1517176057, "command": "python code/interpolatory_search.py --domain hyperball --degree 1 --seed 1517176057 --tries 4 --seconds 175.0 --out results"},
+ "interpolation": {"degree": 1, "condition": 2.5771572969996397},
+ "nodes": [
+  [0.5602660314080589, 0.08639506524516002, -0.5048985691813386, -0.39113904075846545, 1.0904142685165492],
+  [-0.7155377939921901, -0.31490869370129426, -0.007180838938167282, -0.1956553955213956, 0.5422534127961891],
+  [-0.11641665765190432, -0.3064473697806775, 0.25706887213873886, 0.29933151150398, 2.1674230788267295],
+  [0.2176021631110234, -0.3102241458157937, 0.4360503789746174, -0.5182741001598152, 0.23581381472119373],
+  [-0.024372864083472653, 0.9054536575713672, -0.1174341417443143, 0.0067155181791067825, 0.8988976256840177]
+ ]
+}
