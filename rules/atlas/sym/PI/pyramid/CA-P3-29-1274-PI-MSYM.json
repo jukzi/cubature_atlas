@@ -1289,5 +1289,6 @@
   [0.5555980906567015, -0.6781439566637695, 0.05291483383228071, 0.001327418785842855]
  ],
  "residual_reported": 8.326672684688674e-16,
- "interpolation": {"condition": 1040.4648984306803, "degree": 17}
+ "interpolation": {"condition": 1040.4648984306803, "degree": 17},
+ "embedding": {"status":"unavailable","degree":27}
 }

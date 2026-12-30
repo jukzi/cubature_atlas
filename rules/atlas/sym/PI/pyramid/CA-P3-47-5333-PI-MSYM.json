@@ -5349,5 +5349,6 @@
  ],
  "residual_reported": 3.3306690738754696e-16,
  "copied_from": "rules/atlas/asym/PI/pyramid/CA-P3-47-5333-PI-MPC.json",
- "interpolation": {"condition": 2228.2291002167854, "degree": 29}
+ "interpolation": {"condition": 2228.2291002167854, "degree": 29},
+ "embedding": {"status":"unavailable","degree":45}
 }

@@ -59,5 +59,6 @@
   [0.8955824383448445, 0.630264292095116, 0.04425843838336214, 0.013264647958934813]
  ],
  "copied_from": "rules/diallo_worku_2026/pyramid/CA-P3-08-44-PI-DW.json",
- "interpolation": {"condition": 3.0130450921046044, "degree": 4}
+ "interpolation": {"condition": 3.0130450921046044, "degree": 4},
+ "embedding": {"status":"no_reduction","degree":6,"points":44}
 }

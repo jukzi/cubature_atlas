@@ -37,5 +37,6 @@
  ],
  "symmetry": "none",
  "copied_from": "rules/literature/3d/pyramid/asym/jaskowiec_sukumar_2021/CA-P3-06-22-PI-JN21.json",
- "interpolation": {"condition": 3.7466548739691627, "degree": 3}
+ "interpolation": {"condition": 3.7466548739691627, "degree": 3},
+ "embedding": {"status":"no_reduction","degree":4,"points":22}
 }

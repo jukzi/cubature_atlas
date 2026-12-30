@@ -43,5 +43,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Positive exterior orbit continuation from rules/minimal_pointcount_for_degree_n_PI/pyramid/CA-P3-07-30-PI-MPC.json; diagonal reflection x=y, deletion/demotion of orbit indices (6,), analytic orthogonal pyramid moment Jacobian with strictly positive weights.",
  "reproduce": {"script": "rules/minimal_pointcount_for_degree_n_PO/search.py", "seed": 42, "command": "python rules/minimal_pointcount_for_degree_n_PO/search.py --domain pyramid --degree 7 --seed 42 --tries 1 --timeout 50 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"condition": 2.281227518388705, "degree": 3}
+ "interpolation": {"condition": 2.281227518388705, "degree": 3},
+ "embedding": {"status":"no_reduction","degree":5,"points":29}
 }

@@ -12529,5 +12529,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Search with pyramid_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/minimal_fully_symmetric/search.py", "seed": 42, "command": "python rules/minimal_fully_symmetric/search.py --domain pyramid --degree 57 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 39, "condition": 3319813.812166115}
+ "interpolation": {"degree": 39, "condition": 3319813.812166115},
+ "embedding": {"status":"unavailable","degree":55}
 }
