@@ -47,5 +47,6 @@
  ],
  "_symkey": "g16",
  "_symorder": 16,
- "interpolation": {"degree": 3, "condition": 1.5068341676091195}
+ "interpolation": {"degree": 3, "condition": 1.5068341676091195},
+ "embedding": {"status":"no_reduction","degree":5,"points":30}
 }

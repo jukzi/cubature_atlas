@@ -2406,5 +2406,6 @@
   "seed": null,
   "command": "disk rule x Gauss-Jacobi heights, C2 orbit elimination"
  },
- "interpolation": {"degree": 11, "condition": 37.650817279244876}
+ "interpolation": {"degree": 11, "condition": 37.650817279244876},
+ "embedding": {"status":"no_reduction","degree":17,"points":398}
 }

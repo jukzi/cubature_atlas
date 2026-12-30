@@ -182,5 +182,6 @@
  ],
  "method": "Antipodal warm continuation and orbit deletion in normalized boundary-density moments; density sqrt((1-r^2)(1-z^2)).",
  "reproduce": {"script": "code/cylinder_tw_warm.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 13 --seed 1825 --source results/CA-Y3-11-108-PI-TW.json --start 196 --seconds 115 --out results"},
- "interpolation": {"degree": 7, "condition": 6.374931603117289}
+ "interpolation": {"degree": 7, "condition": 6.374931603117289},
+ "embedding": {"status":"no_reduction","degree":11,"points":168}
 }
