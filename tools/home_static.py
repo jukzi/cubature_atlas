@@ -254,7 +254,7 @@ def home_matrix_payload(data, lang):
 
 
 def domain_href(domain):
-    return "./?" + urlencode(dict(tab="rule", dom=domain, geometry=str(GEOMETRY),
+    return "./?" + urlencode(dict(tab="stats", dom=domain, geometry=str(GEOMETRY),
                                   weights="1", qualityVersion="2"))
 
 
@@ -279,7 +279,7 @@ def render_matrix(data, t):
             label = t.get("dom_"+domain, domain)
             names.append('<th scope="col" data-dom="%s"%s><a class="home-domain-name" href="%s" aria-label="%s">%s</a></th>' %
                          (domain, ' class="home-group-end"' if last else "", esc(domain_href(domain)),
-                          esc(label+" · "+t.get("domGoRule", "View rules")), esc(label)))
+                          esc(label+" · "+t.get("domGoStats", "Overview")), esc(label)))
             columns.append((domain, label, last))
     chunks = ["<thead>", *top, "</tr>", *names, "</tr></thead><tbody>"]
     for degree in range(1, MAX_DEGREE+1):

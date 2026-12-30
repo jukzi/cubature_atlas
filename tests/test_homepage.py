@@ -60,7 +60,8 @@ class Elt {
 const table={tHead:new Elt('thead'),tBodies:[new Elt('tbody')],dataset:{}},$=q=>q==='#home-matrix'?table:null;
 const document={createElement:tag=>new Elt(tag),createTextNode:v=>v},domIcon=d=>new Elt('svg');
 const t=k=>k,fmt=n=>String(n),familyShort=f=>f.id,srcLabel=k=>k,LANG='en',URLL={en:'https://example.test/atlas/'};
-let st={dom:'interval',n:1,src:'gauss'},workspace='home',navs=0;
+let st={dom:'interval',n:1,src:'gauss'},workspace='home',navs=0,scrolls=[];
+const window={scrollTo:opts=>scrolls.push(opts)};
 const navigate=fn=>{navs++;fn();},changeViewDomain=d=>{st.dom=d;st.rule=null;},
   selectViewSource=k=>{st.src=k;st.rule=null;},showWorkspace=k=>{workspace=k;};
 eval(read('var HOME_DEGREES=', 'function showWorkspace(key){'));
@@ -96,7 +97,8 @@ assert.equal(navs,1);
 let header=table.tHead.children[1].children[domains.indexOf('tetra')].children[0];
 assert.equal(header.tag,'a');
 let headerURL=new URL(header.href);
-assert.equal(headerURL.searchParams.get('tab'),'rule');
+assert.equal(headerURL.searchParams.get('tab'),'stats');
+assert.ok(header.attrs['aria-label'].includes('domGoStats'));
 assert.equal(headerURL.searchParams.get('dom'),'tetra');
 assert.equal(headerURL.searchParams.get('geometry'),'2');
 assert.equal(headerURL.searchParams.get('weights'),'1');
@@ -105,7 +107,8 @@ assert.equal(navs,1);
 workspace='home';prevented=false;
 header.onclick({button:0,preventDefault(){prevented=true;}});
 assert.equal(prevented,true);assert.equal(navs,2);
-assert.equal(workspace,'rule');assert.equal(st.dom,'tetra');
+assert.equal(workspace,'stats');assert.equal(st.dom,'tetra');
+assert.deepEqual(scrolls,[{top:0,left:0,behavior:'instant'}]);
 assert.ok(html.includes('--home-divider:color-mix(in srgb,var(--muted) 65%,var(--line))'));
 quality={geometry:0,weights:0};rebuild();renderHome();
 assert.equal(homeBestRule('triangle',5).id,'lit-out');
@@ -125,6 +128,8 @@ assert.ok(html.indexOf('id="home-filter-slot"')<html.indexOf('id="home-matrix"')
 assert.ok(html.includes("if(key==='home')$('#home-filter-slot').append(filterBar)"));
 assert.ok(html.includes("else $('#data-domains').after(filterBar)"));
 assert.ok(html.includes("#home-matrix td a{display:block;text-align:right;"));
+assert.ok(html.includes("table-layout:fixed;width:100%;min-width:72rem"));
+assert.ok(html.includes("#home-matrix td a,#home-matrix td.home-missing{padding:5px 8px;font:500 13px/18px var(--f-mono)}"));
 assert.ok(html.includes('data-i="homeBestTitle"'));
 assert.ok(html.indexOf('id="tab-home"')<html.indexOf('id="tab-rule"'));
 assert.ok(html.includes("key==='help'||key==='data'||key==='home'"));
