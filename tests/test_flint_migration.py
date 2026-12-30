@@ -59,6 +59,7 @@ class FlintMigrationTests(unittest.TestCase):
                         actual=arb(table[dom][k]["val"])
                         self.assertTrue(abs(actual-expected)<=abs(expected)*arb("1e-16")+arb("1e-19"),(dom,k))
             references.check_round_domains(table)
+            references.check_shell_cylinder(table)
             references.check_prism_pyramid(table)
 
 
