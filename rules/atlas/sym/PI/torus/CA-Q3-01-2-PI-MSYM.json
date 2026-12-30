@@ -17,5 +17,6 @@
   [-3.0, 3.6739403974420594e-16, 0.0, 39.478417604357425]
  ],
  "interpolation": {"degree": 0, "condition": 1.0},
- "copied_from": "rules/atlas/asym/PI/torus/CA-Q3-01-2-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/torus/CA-Q3-01-2-PI-MPC.json",
+ "embedding": {"status":"not_applicable"}
 }

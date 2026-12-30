@@ -61,5 +61,6 @@
  "_symorder": 1,
  "numerical_check": {"normalized_monomial_residual": 1.1518884962508511e-14},
  "symmetry": "none",
- "interpolation": {"degree": 4, "condition": 1.2428120595399592}
+ "interpolation": {"degree": 4, "condition": 1.2428120595399592},
+ "embedding": {"status":"no_reduction","degree":6,"points":44}
 }
