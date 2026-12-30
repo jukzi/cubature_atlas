@@ -486,9 +486,9 @@ pre.pts{white-space:pre}
   #comparison .cmp-side{display:contents}
   #comparison fieldset{grid-row:1;grid-column:span 2}
   #comparison .cmp-side+.cmp-side fieldset{border-left:1px solid var(--line)}
-  #comparison .cmp-plot{grid-row:2;grid-column:1;align-self:center}
+  #comparison .cmp-plot{grid-row:2;grid-column:1;align-self:start}
   #comparison .cmp-side+.cmp-side .cmp-plot{grid-column:4}
-  #comparison .cmp-overlay{grid-area:2/2/3/4;align-self:center;margin:0;padding:0}
+  #comparison .cmp-overlay{grid-area:2/2/3/4;align-self:start;margin:0;padding:0}
   #comparison .workspace-columns table{margin:16px auto 8px}
   #comparison .workspace-columns :is(td,th){padding-inline:6px;overflow-wrap:normal}
 }
@@ -540,7 +540,7 @@ pre.pts{white-space:pre}
 :root[data-theme="dark"] #comparison .cmp-results{--cmp-trophy-gold:#ffd166}
 #comparison .sub{text-align:center}
 .cmp-overlay{margin:16px 0 0;padding:0 12px;text-align:center;min-width:0}
-.cmp-overlay figcaption{font:500 12px var(--f-mono);color:var(--muted);margin-bottom:4px}
+.cmp-overlay figcaption{font:500 12px/1.35 var(--f-mono);color:var(--muted);min-height:calc(2.7 * 13px);display:grid;align-items:center;margin:8px 0 0}
 #comparison .figbox:not(.fs){width:min(100%,48vh);margin:auto}
 #comparison .figbox:not(.fs) canvas{width:100%}
 #comparison .figbox.fs canvas{width:100%;height:100%;aspect-ratio:auto}
@@ -809,16 +809,16 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 #home-filter-slot .quality-filters{margin-bottom:4px}
 .home-load-all{margin:10px 0 0}
 .home-matrix-wrap{overflow:auto;max-height:70vh;min-height:180px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
-#home-matrix{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:72rem;font-size:13px;white-space:nowrap}
+#home-matrix{border-collapse:separate;border-spacing:0;table-layout:auto;width:100%;font-size:13px;white-space:nowrap}
 #home-matrix thead{position:sticky;top:0;z-index:3;background:var(--surface)}
 #home-matrix th,#home-matrix td{padding:0;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
-#home-matrix thead th{padding:5px 4px;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;background:var(--surface)}
+#home-matrix thead th{padding:5px 6px;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;background:var(--surface)}
 #home-matrix .home-domain-group{background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--muted);text-align:center}
-#home-matrix .home-domain-name{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);text-decoration:none;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#home-matrix .home-domain-name{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);text-decoration:none;white-space:nowrap;overflow-wrap:normal;line-height:1.2}
 #home-matrix .home-domain-name:hover,#home-matrix .home-domain-name:focus-visible{color:var(--accent);text-decoration:underline}
 #home-matrix .home-domain-name .ticon{width:19px;height:19px}
 #home-matrix tbody th,#home-matrix thead th.home-degree{position:sticky;left:0;z-index:2;background:var(--surface);padding:5px 9px;text-align:right;font:600 13px/18px var(--f-mono)}
-#home-matrix thead th.home-degree{z-index:4;width:4.5rem;box-sizing:border-box;font:600 12px var(--f-body);white-space:normal;overflow-wrap:anywhere}
+#home-matrix thead th.home-degree{z-index:4;box-sizing:border-box;font:600 12px var(--f-body);white-space:nowrap;overflow-wrap:normal}
 #home-matrix td a,#home-matrix td.home-missing{padding:5px 8px;font:500 13px/18px var(--f-mono)}
 #home-matrix td a{display:block;text-align:right;color:var(--accent);text-decoration:none}
 #home-matrix td a:hover,#home-matrix td a:focus-visible{background:color-mix(in srgb,var(--accent) 16%,var(--surface));text-decoration:underline}

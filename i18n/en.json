@@ -334,7 +334,7 @@
   "certSumTpl": "{dom}: {ok} of {tot} rules pass the numerical check (h ≤ ½, floating point, not a proof); for {ins} of them the ball around the rule stays inside the domain with positive weights. The proof is the interval proof in the third column (quality, distance and mode under ⓘ); it also decides rules with nodes on the domain boundary.",
   "title": "Cubature Atlas",
   "titleHtml": "Cubature <em>Atlas</em>",
-  "pageTitle": "Cubature Atlas – smallest known quadrature and cubature rules with positive weights",
+  "pageTitle": "Cubature Atlas – verified quadrature and cubature rules for 1D–4D domains",
   "metaDesc": "Find verified polynomial-exact quadrature and cubature rules by degree for triangle, disk, sphere, tetrahedron, cube and other 1D–4D domains. Download points and weights.",
   "linkRepo": "GitHub repository",
   "linkData": "all data (JSON)",
