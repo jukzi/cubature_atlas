@@ -76,5 +76,6 @@
   [0.23555497323607755, 0.23555497323607755, 0.23555497323607755, 0.23555497323607755, 0.05182682038906879]
  ],
  "method": "Fit invariant moments on signed permutation shells of B4.",
- "reproduce": {"script": "code/hyperball_shells.py", "seed": 128, "command": "python code/hyperball_shells.py 7 1244 --out results"}
+ "reproduce": {"script": "code/hyperball_shells.py", "seed": 128, "command": "python code/hyperball_shells.py 7 1244 --out results"},
+ "interpolation": {"degree": 3, "condition": 1.8126055992632313}
 }

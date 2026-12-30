@@ -70,5 +70,6 @@
   [-0.6838101953855735, 0.4416049727930891, -0.017835935103836114, -0.4481982662657792, 0.08508279656111516]
  ],
  "method": "Uniform theoretical density on the hyperball. Same fitted nodes as CA-B4-06-58-PI-EQW in #2819. Whitened B4 moments with radial projection and equal weights.",
- "reproduce": {"script": "code/hyperball_equal_search.py", "command": "python code/hyperball_equal_search.py 6 58 --seed 128 --trials 2 --out results", "seed": 128}
+ "reproduce": {"script": "code/hyperball_equal_search.py", "command": "python code/hyperball_equal_search.py 6 58 --seed 128 --trials 2 --out results", "seed": 128},
+ "interpolation": {"degree": 3, "condition": 1.0000000000000013}
 }

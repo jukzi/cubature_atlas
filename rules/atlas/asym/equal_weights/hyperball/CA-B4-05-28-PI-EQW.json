@@ -40,5 +40,6 @@
   [-0.31447685055435215, -0.023562278764224853, -0.618083537133918, 0.5460053445231612, 0.17624293573373853]
  ],
  "method": "Whitened B4 moments with radial projection and equal weights.",
- "reproduce": {"script": "code/hyperball_equal_search.py", "command": "python code/hyperball_equal_search.py 5 28 --seed 615 --trials 3 --out results --paired", "seed": 615}
+ "reproduce": {"script": "code/hyperball_equal_search.py", "command": "python code/hyperball_equal_search.py 5 28 --seed 615 --trials 3 --out results --paired", "seed": 615},
+ "interpolation": {"degree": 2, "condition": 1.0000000000000007}
 }
