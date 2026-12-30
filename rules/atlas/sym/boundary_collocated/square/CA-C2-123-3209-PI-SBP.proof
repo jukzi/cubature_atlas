@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-123-3209-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/square/CA-C2-123-3209-PI-SBP.json",
+ "domain": "square",
+ "degree": 123,
+ "points": 3209,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c3a0e970f6446d32",
+ "stored": {
+  "res_bound": 1.1571432671607675e-13,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 5.526171675423408e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.7677113220350214e-16,
+  "kratio": 0.6667132046587729,
+  "mode": "sym8",
+  "equations": 992,
+  "unknowns": 1201,
+  "dist": 4.900386181644201e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 6.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
