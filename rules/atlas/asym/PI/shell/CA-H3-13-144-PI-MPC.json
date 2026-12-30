@@ -6,6 +6,8 @@
  "degree": 13,
  "points": 144,
  "quality": "PI",
+ "status": "proven",
+ "symmetry": "c2",
  "origin": "found",
  "author": "Claude (AI-assisted)",
  "method": "Lattice or radial-layer start, Levenberg-Marquardt on the invariant moment equations of a symmetry group of order 2, orbit removal (code/orbit_domain_lattice.py).",
@@ -159,5 +161,6 @@
   [-0.21225835588769265, -0.05298514037029674, -0.9226405335955039, 0.02075800283121666],
   [-0.027760433763520147, -0.409841884290043, -0.8806958847349479, 0.013985414895014947],
   [0.027760433763520147, 0.409841884290043, -0.8806958847349479, 0.013985414895014947]
- ]
+ ],
+ "interpolation": {"degree": 7, "condition": 28.30750725088076}
 }
