@@ -345,7 +345,7 @@
    0.002446705218086631
   ]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "High-precision moment Newton polishing, QR-selected coordinates. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
@@ -353,5 +353,6 @@
   "script": "rules/atlas/asym/NO/search.py",
   "seed": 1517176178,
   "command": "python rules/atlas/asym/NO/search.py --domain cone --degree 9 --seed 1517176178 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python tools/refine_axial.py rules/atlas/asym/NO/cone/CA-K3-09-56-NO-MPCNO.json --out rules/atlas/asym/NO/cone/CA-K3-09-56-NO-MPCNO.json"
- }
+ },
+ "interpolation": {"degree": 5, "condition": 45799.81135696657}
 }
