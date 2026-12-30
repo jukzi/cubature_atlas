@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "New shell density radial-angle continuation and moment Newton fits; New shell density radial-angle continuation and moment Newton fits; New shell density normalized over antipodal pairs; rotated warm degree continuation and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_density_extended.py", "seed": 182517, "command": "python code/shell_density_warm.py --degree 17 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-15-278-PI-TW.json --counts 400 --seconds 60 --seed 182517 --out results/start && python code/shell_density_warm.py --degree 17 --from-rule results/start/CA-H3-17-400-PI-TW.json --counts 398 396 394 392 390 388 386 384 382 380 378 376 374 372 370 368 366 364 362 360 358 --seconds 180 --seed 182517 --out results && python code/shell_density_extended.py --degree 19 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-17-358-PI-TW.json --counts 530 522 514 506 500 498 496 --seconds 95 --seed 202612302125  --out results && python code/shell_density_extended.py --degree 19 --from-rule results/CA-H3-19-496-PI-TW.json --counts 494 492 490 488 486 --seconds 43 --seed 202612302126  --out results"},
@@ -501,5 +501,6 @@
   [-0.6511006694099296, -0.09212074831745139, -0.1833414032916659, 0.010759724394575688],
   [-0.6001833028252928, -0.688529166519677, -0.3870909446142271, 0.0027978672732145928],
   [-0.6812603230665863, -0.21938780052168178, -0.38709237794953233, 0.010803981351911903]
- ]
+ ],
+ "interpolation": {"degree": 11, "condition": 12.735731502364937}
 }
