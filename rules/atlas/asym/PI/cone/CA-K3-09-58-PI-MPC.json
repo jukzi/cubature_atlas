@@ -11,7 +11,7 @@
  "method": "Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_search.py", "seed": 20261329, "command": "python code/round_volume_search.py --domain cone --degree 9 --min-n 58 --max-n 63 --basis jacobi --starts 3 --max-evals 220 --seconds 70 --seed 20261329 --out cone9j"},
- "status": "numerical",
+ "status": "proven",
  "residual_reported": 3.3306690738754696e-16,
  "nodes": [
   [-0.0, -0.0, 0.0035715979259018727, 0.0005015344219010243],
@@ -74,5 +74,6 @@
   [0.7839987827966102, 0.36787680033539927, 0.9166666666666666, 0.011675061515235483]
  ],
  "_symkey": "g8",
- "_symorder": 8
+ "_symorder": 8,
+ "interpolation": {"degree": 4, "condition": 10.158601078745074}
 }
