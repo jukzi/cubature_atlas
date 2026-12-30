@@ -93,9 +93,10 @@ class BallTests(unittest.TestCase):
         self.assertTrue(build_atlas.ID_RE.match("CA-B3-03-6-PI-LGJ"))
 
     def test_angle_coordinates_and_domain(self):
-        self.assertEqual(render_pr_rules.angle_point("ball", [0.0, 0.0, 1.0]), [0.0, 1.0, 1.0])
-        self.assertAlmostEqual(render_pr_rules.angle_point("ball", [0.0, 0.5, 0.0])[0], 0.5)
-        self.assertAlmostEqual(render_pr_rules.angle_point("ball", [0.0, 0.5, 0.0])[2], 0.0)
+        self.assertEqual(render_pr_rules.angle_point("ball", [0.0, 0.0, 1.0]), [0.0, 0.0, 1.0])
+        r = math.sin(math.pi / 4)
+        inner = render_pr_rules.angle_point("ball", [0.0, r, 0.0])
+        self.assertAlmostEqual(inner[1] ** 3, 0.5 - 1 / math.pi)
         self.assertTrue(render_pr_rules.in_domain("ball", [0.5, 0.5, 0.5]))
         self.assertFalse(render_pr_rules.in_domain("ball", [0.7, 0.7, 0.7]))
 

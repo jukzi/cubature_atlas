@@ -119,35 +119,94 @@ def a_simp(lam):
     return math.asin(math.sqrt(lam))
 
 
+# Angle views of the round domains; same maps as site_template/index.html.
+SHELL_I = 19.0 * math.pi / 32.0
+QSC_H = math.sqrt(math.pi / 6.0)
+QSC_C = ((-1, 0), (3, 0), (1, 0), (-3, 0), (-1, 2), (-1, -2))
+QSC_N = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+QSC_U = ((0, 1, 0), (0, -1, 0), (-1, 0, 0), (1, 0, 0), (0, 1, 0), (0, 1, 0))
+QSC_V = ((0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (-1, 0, 0), (1, 0, 0))
+
+
+def disk_lambert(x, y):
+    """Lambert equal-area projection of the hemisphere over the unit disk."""
+    r = math.hypot(x, y)
+    if r <= 1.0:
+        f = 1.0 / math.sqrt(1.0 + math.sqrt(max(0.0, (1.0 - r) * (1.0 + r))))
+    else:
+        f = math.sqrt(1.0 + math.sqrt((r - 1.0) * (r + 1.0))) / r
+    return [x * f, y * f]
+
+
+def ball_lambert_r3(r):
+    if r < 0.001:
+        z = r * r
+        return 2.0 / math.pi * r * z * (2.0 / 3.0 + z * (1.0 / 5.0 + z * 3.0 / 28.0))
+    if r <= 1.0:
+        return 2.0 / math.pi * (math.asin(r) - r * math.sqrt(max(0.0, (1.0 - r) * (1.0 + r))))
+    return 1.0 + 2.0 / math.pi * (r * math.sqrt((r - 1.0) * (r + 1.0)) + math.acosh(r))
+
+
+def shell_r3(r):
+    """Cube of the radius in the view of the shell: uniform for the density 1 / sqrt((1 - r) (r - 1/2))."""
+    if r > 1.0:
+        return 1.0 + math.sqrt(8.0 * (r - 1.0)) / SHELL_I
+    if r < 0.5:
+        return -math.sqrt(8.0 * (0.5 - r)) / (4.0 * SHELL_I)
+    t = math.acos(max(-1.0, min(1.0, 3.0 - 4.0 * r)))
+    return (19.0 * t / 32.0 - 3.0 * math.sin(t) / 8.0 + math.sin(2.0 * t) / 64.0) / SHELL_I
+
+
+def cone_height(z):
+    """Height coordinate of the cone view on [0, 1]: 1 - (1 + z / 2) sqrt(1 - z)."""
+    if z < 0.0:
+        return -cone_height(-z)
+    if z > 1.0:
+        return 1.0 + 1.5 * math.sqrt(z - 1.0)
+    return 1.0 - (1.0 + z / 2.0) * math.sqrt(1.0 - z)
+
+
+def sphere_qsc(p):
+    """Net of the quadrilateralized spherical cube (equal area)."""
+    r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
+    k = max(range(3), key=lambda i: (abs(float(p[i])), -i))
+    f = 2 * k + (1 if p[k] < 0 else 0)
+    cx, cy = QSC_C[f]
+    if not r > 0.0:
+        return [cx * QSC_H, cy * QSC_H]
+    n, u, v = (sum(float(a) * b for a, b in zip(p, axis)) / r for axis in (QSC_N[f], QSC_U[f], QSC_V[f]))
+    t = math.atan2(v, u)
+    sector = math.floor((t + math.pi / 4.0) / HPI)
+    theta = t - sector * HPI
+    mu = math.atan(12.0 / math.pi * (theta - math.asin(math.sin(theta) / math.sqrt(2.0))))
+    den = math.cos(mu) ** 2 * (1.0 - math.cos(math.atan(1.0 / math.cos(theta))))
+    rho = math.sqrt(max(0.0, (u * u + v * v) / (1.0 + n) / den))
+    a = mu + sector * HPI
+    return [QSC_H * (cx + r * rho * math.cos(a)), QSC_H * (cy + r * rho * math.sin(a))]
+
+
 def angle_point(domain, p):
     """Map a physical node p into angle coordinates (matches site_template/index.html trigPt)."""
     if domain == "disk":
-        # polar angle / pi and radius as 2 r - 1: the disk as the rectangle [-1, 1]^2
-        return [math.atan2(float(p[1]), float(p[0])) / math.pi, 2.0 * math.hypot(float(p[0]), float(p[1])) - 1.0]
-    if domain == "shell":
-        # longitude / pi, latitude / (pi / 2) and the radius mapped from [1/2, 1] to [-1, 1]
-        r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
-        return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.asin(max(-1.0, min(1.0, float(p[2]) / r))) / HPI, 4.0 * r - 3.0]
-    if domain == "cylinder":
-        # angle around the axis / pi, 2 radius - 1 and z: the cylinder as the cube [-1, 1]^3
-        return [math.atan2(float(p[1]), float(p[0])) / math.pi, 2.0 * math.hypot(float(p[0]), float(p[1])) - 1.0, float(p[2])]
-    if domain == "cone":
-        # angle around the axis / pi, 2 radius / z - 1 and 2 z - 1: the cone as the cube [-1, 1]^3
-        z = max(float(p[2]), 1e-14)
-        return [math.atan2(float(p[1]), float(p[0])) / math.pi, 2.0 * math.hypot(float(p[0]), float(p[1])) / z - 1.0, 2.0 * z - 1.0]
-    if domain == "torus":
-        # angle around the axis / pi and angle around the tube / pi: the torus as the square [-1, 1]^2
-        rho = math.hypot(float(p[0]), float(p[1]))
-        return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.atan2(float(p[2]), rho - TORUS_R) / math.pi]
-    if domain == "ball":
-        # longitude / pi, latitude / (pi / 2) and 2 radius - 1: the ball as the cube [-1, 1]^3
+        return disk_lambert(float(p[0]), float(p[1]))
+    if domain in ("ball", "shell"):
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
         if r < 1e-14:
-            return [0.0, 0.0, -1.0]
-        return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.asin(max(-1.0, min(1.0, float(p[2]) / r))) / HPI, 2.0 * r - 1.0]
+            return [0.0, 0.0, 0.0]
+        r3 = ball_lambert_r3(r) if domain == "ball" else shell_r3(r)
+        f = math.copysign(abs(r3) ** (1.0 / 3.0), r3) / r
+        return [float(v) * f for v in p[:3]]
+    if domain == "cylinder":
+        return disk_lambert(float(p[0]), float(p[1])) + [asin1(float(p[2]))]
+    if domain == "cone":
+        z = float(p[2])
+        h = z if abs(z) > 1e-12 else 1e-12
+        return disk_lambert(float(p[0]) / h, float(p[1]) / h) + [2.0 * cone_height(z) - 1.0]
+    if domain == "torus":
+        v = math.atan2(float(p[2]), math.hypot(float(p[0]), float(p[1])) - TORUS_R)
+        return [math.atan2(float(p[1]), float(p[0])) / math.pi, (v + math.sin(v) / 2.0) / math.pi]
     if domain == "sphere":
-        # longitude / pi and latitude / (pi / 2): the sphere as a rectangle [-1, 1]^2
-        return [math.atan2(float(p[1]), float(p[0])) / math.pi, math.asin(max(-1.0, min(1.0, float(p[2])))) / HPI]
+        return sphere_qsc(p)
     if domain == "prism":
         return angle_point("triangle", p[:2]) + [asin1(float(p[2]))]
     if domain == "pyramid":
@@ -197,26 +256,44 @@ def regular_det(domain):
 def trig_weight(domain, p, aw):
     """Cell-averaged Jacobian-scaled weight in angle coordinates (matches site_template/index.html)."""
     if domain == "disk":
-        # area element r dr dphi = r (1/2) (pi) du dv of the rectangle (u, v) = (phi / pi, 2 r - 1)
-        return aw / max(1e-6, math.hypot(float(p[0]), float(p[1])) * 0.5 * math.pi)
-    if domain in ("ball", "shell"):
-        # volume element r^2 cos(latitude) dr d lon d lat of the angle box
+        q = math.sqrt(abs(1.0 - float(p[0]) ** 2 - float(p[1]) ** 2))
+        if q < 1e-6:
+            lo = max(0.0, 1.0 - math.sqrt(aw / math.pi))
+            return aw / max(1e-6, math.sqrt((1.0 - lo) * (1.0 + lo)))
+        return aw / (2.0 * q)
+    if domain == "ball":
         r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
-        cphi = math.sqrt(max(1e-12, 1.0 - (float(p[2]) / max(r, 1e-14)) ** 2))
-        return aw / max(1e-6, r * r * cphi)
+        q = math.sqrt(abs((1.0 - r) * (1.0 + r)))
+        if q < 1e-6:
+            lo = max(0.0, 1.0 - max(1e-6, (3.0 * aw / (4.0 * math.pi)) ** (1.0 / 3.0)))
+            return aw * (1.0 - ball_lambert_r3(lo)) / (1.0 - lo ** 3)
+        return aw * 4.0 / (3.0 * math.pi * q)
+    if domain == "shell":
+        r = math.sqrt(sum(float(v) ** 2 for v in p[:3]))
+        q = math.sqrt(abs((1.0 - r) * (r - 0.5)))
+        if q < 1e-6:
+            e = max(1e-6, min(0.25, aw / (4.0 * math.pi * r * r)))
+            inner = r - e if r > 0.75 else r + e
+            return aw * abs(shell_r3(r) - shell_r3(inner)) / (3.0 * r * r * e)
+        return aw / (3.0 * SHELL_I * q)
     if domain == "cylinder":
-        return aw / max(1e-6, math.hypot(float(p[0]), float(p[1])) * 0.5 * math.pi)
+        z = float(p[2])
+        return trig_weight("disk", p[:2], aw) * 2.0 / (math.pi * math.sqrt(max(1.0 - z * z, 1e-4)))
     if domain == "cone":
-        rho = math.hypot(float(p[0]), float(p[1]))
-        return aw / max(1e-6, rho * float(p[2]) * 0.25 * math.pi)
+        e = max(1e-6, min(0.5, (3.0 * aw / (4.0 * math.pi)) ** (1.0 / 3.0)))
+        z = max(0.0, min(1.0, float(p[2])))
+        if 1e-6 < z < 1.0 - 1e-6:
+            dc = 3.0 * z / (2.0 * math.sqrt(1.0 - z))
+        else:
+            a, b = max(0.0, z - e), min(1.0, z + e)
+            dc = 2.0 * (cone_height(b) - cone_height(a)) / (b - a)
+            z = (a + b) / 2.0
+        h = max(z, 1e-6)
+        return trig_weight("disk", [float(p[0]) / h, float(p[1]) / h], aw / (h * h)) * dc
     if domain == "torus":
-        # area element (R + cos v) du dv of the square (u, v) / pi
-        rho = math.hypot(float(p[0]), float(p[1]))
-        return aw / max(1e-6, rho * math.pi * math.pi)
+        return aw / (2.0 * math.pi * math.pi)
     if domain == "sphere":
-        # area element cos(latitude) d lon d lat of the longitude / latitude rectangle
-        cphi = math.sqrt(max(1e-12, 1.0 - float(p[2]) ** 2))
-        return aw / cphi
+        return aw
     if domain == "prism":
         z = float(p[2])
         zj = HPI * math.sqrt(max(1e-12, 1.0 - z * z)) if abs(z) <= 1.0 else HPI
@@ -429,10 +506,18 @@ def draw_rule(ax, rule, theme):
         ax.set_xlim(float(np.min(all_xy[:, 0])) - pad, float(np.max(all_xy[:, 0])) + pad)
         ax.set_ylim(float(np.min(all_xy[:, 1])) - pad, float(np.max(all_xy[:, 1])) + pad)
     elif dom in ("square", "sphere", "disk", "torus"):
-        ax.add_patch(Rectangle((-1.0, -1.0), 2.0, 2.0, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
         q = transformed
         centroid = np.array([0.0, 0.0])
         verts = np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]], dtype=float)
+        if dom == "disk":
+            ax.add_patch(Circle((0.0, 0.0), 1.0, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
+        elif dom == "sphere":
+            for cx, cy in QSC_C:
+                ax.add_patch(Rectangle((QSC_H * (cx - 1), QSC_H * (cy - 1)), 2 * QSC_H, 2 * QSC_H, fill=False,
+                                       edgecolor=theme["dom"], linewidth=1.4, zorder=1))
+            verts = QSC_H * np.array([[-4.0, -3.0], [4.0, -3.0], [4.0, 3.0], [-4.0, 3.0]])
+        else:
+            ax.add_patch(Rectangle((-1.0, -1.0), 2.0, 2.0, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
         all_xy = np.vstack((verts, q)) if len(q) else verts
         span = max(float(np.ptp(all_xy[:, 0])), float(np.ptp(all_xy[:, 1])), 2.0)
         pad = 0.08 * span
@@ -457,6 +542,18 @@ def draw_rule(ax, rule, theme):
                 dtype=float,
             )
             edges = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+        elif dom in ("ball", "shell", "cylinder", "cone"):
+            # outline of the view: three great circles of the ball, or the two rims and four lines of the cylinder
+            angles = np.linspace(0.0, 2.0 * math.pi, 65)
+            c, sn, o = np.cos(angles), np.sin(angles), np.zeros(65)
+            if dom in ("ball", "shell"):
+                lines = [np.column_stack(t) for t in ((c, sn, o), (o, c, sn), (sn, o, c))]
+            else:
+                lines = [np.column_stack((c, sn, o + z)) for z in (-1.0, 1.0)]
+                lines += [np.array([[x, y, -1.0], [x, y, 1.0]]) for x, y in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+            verts = np.vstack(lines)
+            start = np.cumsum([0] + [len(line) for line in lines])
+            edges = [(i, i + 1) for a, b in zip(start[:-1], start[1:]) for i in range(a, b - 1)]
         else:
             verts = np.array([[x, y, z] for x in (-1.0, 1.0) for y in (-1.0, 1.0) for z in (-1.0, 1.0)], dtype=float)
             edges = [(i, j) for i in range(8) for j in range(i + 1, 8) if np.sum(np.abs(verts[i] - verts[j])) == 2.0]
