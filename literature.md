@@ -181,7 +181,7 @@ Summary in our own words, the publisher's abstract is not reproduced: for double
 
 ### A. Grundmann, H.-M. Möller: Invariant Integration Formulas for the n-Simplex by Combinatorial Methods. SIAM J. Numer. Anal. 15 (1978), 282–290. <https://doi.org/10.1137/0715019>
 
-Fully symmetric simplex rules with signed weights are included in the Grundmann–Möller family.
+Fully symmetric simplex rules with signed weights and successive embedded odd-degree companions are included in the Grundmann–Möller family.
 
 > No abstract available
 
@@ -196,6 +196,12 @@ Summary in our own words, the publisher's abstract is not reproduced: it recalls
 The 45-point rule of degree 9 for the unit ball (rule 1 for the weight 3/(4π)) is in the family `konyaev_1977`, made by `code/import_ball_konyaev.py` from its closed formulas; its weight of the 20 face-centre nodes follows from the sum of the weights.
 
 _No abstract available._
+
+### A. C. Genz, A. A. Malik: Remarks on algorithm 006: An adaptive algorithm for numerical integration over an N-dimensional rectangular region. J. Comput. Appl. Math. 6(4) (1980), 295–302. <https://doi.org/10.1016/0771-050X(80)90039-X>
+
+The family `genz_malik_1980` contains fully symmetric embedded degree-5/7 orthotope formulas with signed weights.
+
+> Summary: the paper describes an adaptive multidimensional integration algorithm and embedded formulas for estimating local integration error.
 
 ### A. Genz: Testing multidimensional integration routines. In: B. Ford, J. C. Rault, F. Thomasset (eds.), Tools, Methods, and Languages for Scientific and Engineering Computation. North-Holland (1984) 81–94. ISBN 0-444-87570-0. <https://people.math.sc.edu/Burkardt/f_src/testpack/testpack.html>
 
@@ -234,6 +240,24 @@ Summary in our own words: the paper constructs fully symmetric cubature rules of
 ### D. H. Ackley: A Connectionist Machine for Genetic Hillclimbing. Kluwer Academic Publishers (1987). <https://doi.org/10.1007/978-1-4613-1997-9>
 
 Original book reference for the Ackley benchmark function used in the documentation.
+
+### R. Cools, A. Haegemans: An embedded pair of cubature formulae of degree 5 and 7 for the triangle. BIT 28 (1988), 357–359. <https://doi.org/10.1007/BF01934099>
+
+The family `cools_haegemans_1988` contains the fully symmetric triangular pair with positive lower weights and signed upper weights.
+
+> Summary: a fully embedded extension of a degree-five triangular formula gives a degree-seven rule for estimating integration error efficiently.
+
+### J. Berntsen, T. O. Espelid: On the Construction of Higher Degree Three-Dimensional Embedded Integration Rules. SIAM J. Numer. Anal. 25 (1988), 222–234. <https://doi.org/10.1137/0725016>
+
+The family `berntsen_espelid_1988` contains embedded cube pairs of degrees 7/9 and 9/11.
+
+> Summary: the paper develops higher-degree embedded integration rules for three-dimensional regions.
+
+### R. Cools, A. Haegemans: On the construction of multi-dimensional embedded cubature formulae. Numer. Math. 55 (1989), 735–745. <https://doi.org/10.1007/BF01389339>
+
+The family `cools_haegemans_1989` contains fully symmetric positive embedded square pairs.
+
+> Summary: the authors study construction of multidimensional cubature formulas sharing nodes to estimate integration errors.
 
 ### M. Dubiner: Spectral methods on triangles and other domains. J. Sci. Comput. 6 (1991) 345–390. <https://doi.org/10.1007/BF01060030>
 
@@ -666,6 +690,12 @@ The paper reproduces Popov's exact formulas and proves the minimum positive node
 
 > Summary: the paper analyzes deformation families of minimal positive spherical formulas and gives an elementary lower-bound proof for degree six.
 
+### L. M. Faria, Z. Moitier: HAdaptiveIntegration.jl: Adaptive numerical integration over simplices and orthotopes. J. Open Source Software 11(126) (2026), 10833. <https://doi.org/10.21105/joss.10833>
+
+Published embedded cubature rules reproduced in the Cools–Haegemans, Berntsen–Espelid, Genz–Malik and Grundmann–Möller families.
+
+> Summary: a Julia package for adaptive integration on simplices and orthotopes supports reusable embedded cubature pairs.
+
 A. Sommariva: Cubature rules on the triangle (simplex). University of Padova, online sets with 26 cited sources; the page shows no date. <https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html> Online collection used for comparison.
 
 J. Burkardt: Quadrature rule collections (cube_arbq_rule, tetrahedron_jaskowiec_rule, triangle_wandzura_rule and more). Online collection. <https://people.math.sc.edu/Burkardt/f_src/cube_arbq_rule/cube_arbq_rule.html> Online collection used for comparison.
@@ -689,6 +719,18 @@ Corollary 9, parts 2 and 3, gives candidate orbit layouts for a 3D shell and 4D 
 ### Ph. Delsarte, J. M. Goethals, J. J. Seidel: Spherical codes and designs. Geometriae Dedicata 6 (1977), 363–388. <https://doi.org/10.1007/BF03187604>
 
 Fisher-type cardinality bounds for spherical designs, a candidate for the equal-weight lower-bound display.
+
+> No abstract available.
+
+### R. Cools, A. Haegemans: Optimal addition of knots to cubature formulae for planar regions. Numer. Math. 49 (1986), 269–274. <https://doi.org/10.1007/BF01389629>
+
+Embedded planar cubature construction; the disk formulas remain a potential literature addition.
+
+> Summary: the paper considers how to extend a planar cubature formula by adding as few knots as possible.
+
+### R. Cools, A. Haegemans: Construction of sequences of embedded cubature formulae for circular symmetric planar regions. In: Numerical Integration (1987), 165–172. <https://doi.org/10.1007/978-94-009-3889-2_16>
+
+Nested disk rules remain a potential literature addition.
 
 > No abstract available.
 

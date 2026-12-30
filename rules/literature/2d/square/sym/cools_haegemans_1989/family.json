@@ -1,0 +1,23 @@
+{
+  "id": "cools_haegemans_1989",
+  "tag": "CH89",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Cools–Haegemans (1989)",
+    "de": "Cools–Haegemans (1989)"
+  },
+  "short": {
+    "en": "Cools–Haegemans",
+    "de": "Cools–Haegemans"
+  },
+  "description": {
+    "en": "Fully symmetric embedded cubature pairs on the square, with positive weights and interior nodes in both formulas. The smaller rule reuses nodes for adaptive error estimation.",
+    "de": "Vollsymmetrische eingebettete Kubaturpaare auf dem Quadrat mit positiven Gewichten und inneren Knoten in beiden Regeln. Die kleinere Regel nutzt vorhandene Knoten zur adaptiven Fehlerschätzung."
+  },
+  "author": "R. Cools and A. Haegemans",
+  "references": [
+    172,
+    173
+  ]
+}

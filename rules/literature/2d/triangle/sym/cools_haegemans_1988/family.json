@@ -1,0 +1,22 @@
+{
+  "id": "cools_haegemans_1988",
+  "tag": "CH88",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Cools–Haegemans (1988)",
+    "de": "Cools–Haegemans (1988)"
+  },
+  "short": {
+    "en": "Cools–Haegemans",
+    "de": "Cools–Haegemans"
+  },
+  "description": {
+    "en": "Fully symmetric embedded pair of degrees 5 and 7 on the triangle, with interior nodes, a positive lower rule and signed upper weights. Shared nodes support error estimation without additional evaluations.",
+    "de": "Vollsymmetrisches eingebettetes Paar der Grade 5 und 7 auf dem Dreieck mit inneren Knoten, positiven Gewichten der niedrigeren und vorzeichenbehafteten Gewichten der höheren Regel. Gemeinsame Knoten erlauben die Fehlerschätzung ohne zusätzliche Funktionsauswertungen."
+  },
+  "author": "R. Cools and A. Haegemans",
+  "references": [
+    170
+  ]
+}
