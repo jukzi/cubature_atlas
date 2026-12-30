@@ -18,7 +18,41 @@ def load(path):
     return d, A[:, :-1], A[:, -1]
 
 
+def axial_product(dom):
+    """Product rules with nodes on every facet: a polar disk rule including the circle times a Lobatto (cylinder) or a
+    rule scaled towards the apex (cone). Exact to degree 3 (cylinder) and 2 (cone)."""
+    t, wt = np.array([1 / 3, 1.0]), np.array([0.75, 0.25])         # Radau rule in r^2
+    phi = 2 * np.pi * np.arange(8) / 8
+    disk = np.array([(np.sqrt(a) * np.cos(p), np.sqrt(a) * np.sin(p)) for a in t for p in phi])
+    wd = np.repeat(wt * np.pi / 8, 8)
+    if dom == "cylinder":                                            # three point Gauss-Lobatto in z
+        z, wz = [-1.0, 0.0, 1.0], [1 / 3, 4 / 3, 1 / 3]
+        X = np.array([(x, y, c) for x, y in disk for c in z])
+        return X, np.array([w * v for w in wd for v in wz])
+    z = np.array([(4 - np.sqrt(2)) / 7, (4 + np.sqrt(2)) / 7, 1.0])  # Radau rule with weight z^2 on [0, 1]
+    wz = np.linalg.solve(np.array([z ** i for i in range(3)]), [1 / 3, 1 / 4, 1 / 5])
+    X = np.array([(x * a, y * a, a) for x, y in disk for a in z])
+    return X, np.array([w * v for w in wd for v in wz])
+
+
 class BoundaryCheckTest(unittest.TestCase):
+    def test_cylinder_and_cone(self):
+        for dom, n in (("cylinder", 3), ("cone", 2)):
+            X, W = axial_product(dom)
+            self.assertTrue((W > 0).all(), dom)
+            self.assertTrue(bc.is_boundary_collocated(dom, X, W, n, "g8"), dom)
+            r = np.hypot(X[:, 0], X[:, 1])
+            end = np.abs(X[:, 2] - 1) <= bc.TOL
+            curved = np.abs(r - (1 if dom == "cylinder" else X[:, 2])) <= bc.TOL
+            # without an end disk or without the curved surface the criterion fails
+            for drop in (end, curved & ~end):
+                self.assertFalse(bc.facets_have_rules(dom, X[~drop], n), dom)
+            # moved interior nodes break the symmetry, the facets stay
+            Y = X.copy()
+            Y[~end & ~curved, 0] += 0.01
+            self.assertTrue(bc.facets_have_rules(dom, Y, n), dom)
+            self.assertFalse(bc.is_boundary_collocated(dom, Y, W, n, "g1"), dom)
+
     def test_family_rules_pass(self):
         for path, rec in (("boundary_collocated/square/CA-C2-11-48-PI-SBP.json", None),
                           ("boundary_collocated/triangle/CA-T2-16-75-PI-SBP.json", None),

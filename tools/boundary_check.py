@@ -9,6 +9,10 @@ A rule is boundary collocated when
 On the ball and the spherical shell the facets are the boundary spheres (radius 1, and 1/2 for the shell); each of them
 needs a positive rule on the sphere of degree n.
 On the disk the facet is the boundary circle; it needs a positive rule of degree n on the circle.
+On the cylinder the facets are the two end disks and the side surface, on the cone the base disk and the lateral surface
+(the apex belongs to it). Each needs a positive rule of degree n for the polynomials restricted to it. The full symmetry
+of these two is that of the family best symmetric (atlas_symmetry.axial_best_symmetric): D2 about the axis, on the
+cylinder also the mirror z -> -z.
 Recursive: in addition every facet rule of dimension >= 2 is itself boundary collocated (its edges again carry positive
 rules of the required degree); the check uses the same facet tests one dimension lower.
 """
@@ -241,6 +245,53 @@ def _sphere_reference(deg):
     return T, T @ (B @ W)
 
 
+def _surface_quadrature(kind, deg):
+    """Reference quadrature (points, weights) on a facet of the cylinder or cone, exact for products of two polynomials."""
+    phi = 2 * np.pi * np.arange(2 * deg + 2) / (2 * deg + 2)
+    wphi = np.full(len(phi), 2 * np.pi / len(phi))
+    t, wt = np.polynomial.legendre.leggauss(deg + 2)
+    if kind == "tube":                       # x^2 + y^2 = 1, |z| <= 1, coordinates (x, y, z)
+        rad, z, wr = np.ones_like(t), t, wt
+    else:
+        rad, wr = (t + 1) / 2, wt / 2 * (t + 1) / 2                    # r in [0, 1] with r dr
+        z = rad
+        if kind == "mantle":                 # x^2 + y^2 = z^2, area element sqrt(2) z dz dphi
+            wr = np.sqrt(2) * wr
+    Q = np.stack([np.outer(rad, np.cos(phi)), np.outer(rad, np.sin(phi)), np.outer(z, np.ones(len(phi)))], -1).reshape(-1, 3)
+    return (Q[:, :2] if kind == "disk" else Q), np.outer(wr, wphi).ravel()
+
+
+def _surface_basis(kind, deg, P):
+    """Orthogonal polynomials of degree <= deg restricted to the facet; the constant is first. With t = atan2(y, x):
+    disk:   r^m P_k^(0,m)(2 r^2 - 1) cos/sin(m t), m + 2 k <= deg;
+    tube:   P_j(z) cos/sin(m t), m + j <= deg (surface x^2 + y^2 = 1);
+    mantle: z^m P_j^(0,2m+1)(2 z - 1) cos/sin(m t), m + j <= deg (surface x^2 + y^2 = z^2, measure z dz dt)."""
+    r, t = np.hypot(P[:, 0], P[:, 1]), np.arctan2(P[:, 1], P[:, 0])
+    rows = []
+    for m in range(deg + 1):
+        angular = [np.cos(m * t)] + ([np.sin(m * t)] if m else [])
+        if kind == "disk":
+            radial = [r ** m * (-1) ** k * _jacobi(k, m, 1 - 2 * r * r) for k in range((deg - m) // 2 + 1)]
+        elif kind == "tube":
+            radial = [_legendre(j, P[:, 2]) for j in range(deg - m + 1)]
+        else:
+            z = P[:, 2]
+            radial = [z ** m * (-1) ** j * _jacobi(j, 2 * m + 1, 1 - 2 * z) for j in range(deg - m + 1)]
+        rows += [f * g for f in radial for g in angular]
+    return np.array(rows)
+
+
+@lru_cache(maxsize=None)
+def _surface_reference(kind, deg):
+    """(norms, rhs, area) of the kinds disk, tube and mantle: L2 norms of the basis and integrals of the normalised functions."""
+    Q, W = _surface_quadrature(kind, deg)
+    B = _surface_basis(kind, deg, Q)
+    norms = np.sqrt((B * B) @ W)
+    rhs = np.zeros(len(B))
+    rhs[0] = norms[0]                    # every other function is orthogonal to the constant
+    return norms, rhs, float(W.sum())
+
+
 def _grid_axes(P):
     """The sorted distinct coordinates (one array per axis) when the rows of P are exactly the full product grid X x Y,
     else None."""
@@ -286,6 +337,9 @@ def has_positive_rule(P, kind, k, d, fast=True):
             return False
         A = T @ _sphere_monomials(d, P)
         volume = 4 * np.pi
+    elif kind in ("disk", "tube", "mantle"):
+        norms, rhs, volume = _surface_reference(kind, d)
+        A = _surface_basis(kind, d, P) / norms[:, None]
     else:
         nrm, rhs = _norms_and_rhs(kind, k, d)
         A = _basis(kind, k, d, P) / nrm[:, None]
@@ -347,6 +401,18 @@ def pyramid_facets(X):
     return out
 
 
+def axial_facets(dom, X):
+    """The facets of the cylinder and the cone as (points, kind): end disks in (x, y), curved surface in (x, y, z)."""
+    r = np.hypot(X[:, 0], X[:, 1])
+    ends = (-1.0, 1.0) if dom == "cylinder" else (1.0,)
+    out = [(X[np.abs(X[:, 2] - s) <= TOL][:, :2], "disk") for s in ends]
+    if dom == "cylinder":
+        out.append((X[np.abs(r - 1) <= TOL], "tube"))
+    else:
+        out.append((X[np.abs(r - X[:, 2]) <= TOL], "mantle"))
+    return out
+
+
 def facets_have_rules(dom, X, d):
     """Every facet of the domain carries a positive rule of degree d on the nodes that lie on it."""
     if dom == "pyramid":
@@ -356,6 +422,8 @@ def facets_have_rules(dom, X, d):
         # triangles need the simplex degree 2 floor((d + 1) / 2), squares the volume degree d
         return all(has_positive_rule(P, kind, 2, facet_degree("triangle", d) if kind == "simplex" else d)
                    for P, kind in prism_facets(X))
+    if dom in ("cylinder", "cone"):
+        return all(has_positive_rule(P, kind, 2, d) for P, kind in axial_facets(dom, X))
     fs, kind, k = facets(dom, X)
     return all(has_positive_rule(P, kind, k, d) for P in fs)
 
@@ -369,12 +437,15 @@ def edges_of_faces_have_rules(dom, X, d):
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
     """None where the family does not exist (interval, sphere and unsupported round domains)."""
-    if dom in ("interval", "sphere", "torus", "cylinder", "cone", "hyperball", "sphere3"):
+    if dom in ("interval", "sphere", "torus", "hyperball", "sphere3"):
         return None
     symmetric = symmetry == "full"
     if dom == "disk":
         # the group of the disk is infinite: even dihedral groups count, as for the best symmetric rules
         symmetric = symmetry[:1] == "d" and symmetry[1:].isdigit() and int(symmetry[1:]) % 2 == 0
+    if dom in ("cylinder", "cone"):
+        import atlas_symmetry
+        symmetric = atlas_symmetry.axial_best_symmetric({"domain": dom, "nodes": X, "weights": W})
     return bool(symmetric and W.min() > 0 and facets_have_rules(dom, X, facet_degree(dom, n)))
 
 
