@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.49105470216885994, -0.2938987296161464, -0.3703087580732973, 0.08919243493716132],
   [0.28005853114135176, 0.5328503195591276, 0.04304469723795799, 0.09341072497955347],
@@ -165,5 +165,6 @@
   [-0.024726452948511363, -0.4086943432478109, -0.7710923717859147, 0.06801710465648059]
  ],
  "method": "Release antipodal symmetry and remove single points, maintaining normalized sqrt((1-r²)(1-z²)) weights.",
- "reproduce": {"script": "code/cylinder_tw_release.py", "seed": 1825, "command": "python code/cylinder_tw_release.py --degree 12 --seed 1825 --source results/CA-Y3-13-168-PI-TW.json --seconds 65 --out results"}
+ "reproduce": {"script": "code/cylinder_tw_release.py", "seed": 1825, "command": "python code/cylinder_tw_release.py --degree 12 --seed 1825 --source results/CA-Y3-13-168-PI-TW.json --seconds 65 --out results"},
+ "interpolation": {"degree": 7, "condition": 8.295057361366544}
 }
