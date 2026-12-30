@@ -430,7 +430,7 @@ class SearchTests(unittest.TestCase):
             visited.append(job.dom)
         with patch.object(search.Search, "solve", record):
             search.main(folder, ["--grad", "3"])
-        self.assertCountEqual(visited, search.ALL)
+        self.assertCountEqual(visited, search.DOMAINS["equal_weights"])
 
     def test_interval_search_is_disabled_for_every_family(self):
         for family, domains in search.DOMAINS.items():

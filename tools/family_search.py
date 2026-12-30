@@ -47,9 +47,9 @@ DOMAINS = {
     **{f: BASIC + FOUR_D for f in BOUNDARY},
     "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D,
     **{f: () for f in DISABLED},
-    "equal_weights": ALL,
+    "equal_weights": ALL + ("shell", "torus"),
     "interpolation": INTERPOLATORY_DOMAINS,
-    "theoretical_weights": ALL,
+    "theoretical_weights": ALL + ("shell", "torus"),
     PI: ALL + FOUR_D,
     PI[:-2]+"PO": BASIC + ("pyramid",),
     **{PI[:-2]+q: BASIC for q in ("NI", "NO")},
@@ -189,6 +189,8 @@ def size(dom, n):
     """Independent moments through n, using the sphere relation x²+y²+z²=1."""
     if dom == "sphere":
         return (n+1)**2
+    if dom == "torus":
+        return comb(n+3,3) - (comb(n-1,3) if n>=4 else 0)
     return comb(n+atlas.DIM[dom], atlas.DIM[dom])
 
 
@@ -815,7 +817,7 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
-        advanced = script in ("interpolatory_search.py", "collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
+        advanced = script in ("round_equal_search.py", "interpolatory_search.py", "collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -1252,6 +1254,33 @@ class Search:
                  "--from-rule", source.path, "--starter", "auto",
                  "--start-points", self.start, "--sphere-family", family_directory(RULES,"minimal_fully_symmetric"))
         return self.best is not None or self.external_sym_source is not None
+
+    def round_fixed_search(self):
+        """Shell and torus have constant density: reuse an exact proven sibling."""
+        from prepare_pr_rules import copy_rule_text, is_proven_and_ready
+
+        sibling = "theoretical_weights" if self.family == "equal_weights" else "equal_weights"
+        folder = family_directory(RULES, sibling) if self.folder.is_relative_to(RULES) else self.folder.parent / sibling
+        rows = [r for r in catalog(folder,self.dom) if r.degree == self.n and r.quality == "PI"]
+        for row in sorted(rows,key=lambda r:r.count):
+            source = load_rule(row.path)
+            if min(source["weights"]) != max(source["weights"]):
+                continue
+            if row.path.is_relative_to(RULES) and is_proven_and_ready(row.path):
+                rid = f"CA-{atlas.SYM[self.dom]}-{self.n:02d}-{row.count}-PI-{self.meta['tag']}"
+                candidate = self.tmp/(rid+".json")
+                source_path = "rules/" + row.path.relative_to(RULES).as_posix()
+                candidate.write_text(copy_rule_text(row.path.read_text(encoding="utf8"),source_path,rid,self.family),encoding="utf8")
+                self.consider(candidate)
+                if self.best:
+                    print(f"Using proven equal-density sibling {source['id']}; no repeated search.",flush=True)
+                    return
+            elif source.get("status") == "proposed":
+                print(f"Awaiting CI proof of equal-density sibling {source['id']}; not repeating its search.",flush=True)
+                return
+        self.run("round_equal_search.py", "--domain", self.dom, "--degree", self.n,
+                 "--family", self.family, "--seed", self.args.seed, "--tries", self.args.tries,
+                 "--seconds", max(1,self.args.timeout-5))
 
     def ball_fixed_search(self):
         """Use constant-density siblings and warm deletion before cold counts.
@@ -1908,6 +1937,8 @@ class Search:
                 print(self.skip_reason)
                 return None
             self.symmetric()
+        elif self.dom in ("shell", "torus") and self.family in ("equal_weights", "theoretical_weights"):
+            self.round_fixed_search()
         elif (self.dom == "ball" and self.family in ("equal_weights", "theoretical_weights")
               and getattr(self.args, "solver", "auto") != "legacy"):
             self.ball_fixed_search()
