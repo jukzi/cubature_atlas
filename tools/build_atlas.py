@@ -356,8 +356,35 @@ def embedding_summary(rule):
     return result
 
 
-def stored_formula_embedding(fams):
-    return {key: {str(r["degree"]): embedding_summary(r) for f in fams
+class _SiteRuleMetadata:
+    """One website-build snapshot, never part of the durable rule/proof cache.
+
+    Rules and family declarations are stable during site rendering. Keep the
+    compact summaries only; callers receive fresh containers for their payload.
+    """
+    def __init__(self):
+        self._summaries = {}
+        self._filters = {}
+
+    def embedding(self, rule):
+        key = id(rule)
+        if key not in self._summaries:
+            self._summaries[key] = embedding_summary(rule)
+        summary = self._summaries[key]
+        return dict(summary) if summary is not None else None
+
+    def filters(self, rule, family):
+        key = (id(rule), id(family))
+        if key not in self._filters:
+            summary = self.embedding(rule)
+            self._filters[key] = rule_filter_properties(
+                rule, family, _certified=bool(summary and summary["certified"]))
+        return {k: list(v) if isinstance(v, list) else v
+                for k, v in self._filters[key].items()}
+
+
+def stored_formula_embedding(fams, *, _metadata=None):
+    return {key: {str(r["degree"]): (_metadata.embedding(r) if _metadata else embedding_summary(r)) for f in fams
                   if f["id"] == family for r in f["rules"]
                   if r["domain"] == "interval" and isinstance(r.get("embedding"), dict)}
             for family, key in FORMULA_FAMILIES.items()}
@@ -1329,7 +1356,7 @@ def rule_filter_base(rule):
     return {"geometry": geometry, "weights": weights}
 
 
-def rule_filter_properties(rule, family=None):
+def rule_filter_properties(rule, family=None, *, _certified=None):
     """Use compact cache predicates and add the independently cached facet flag."""
     filter_key = "_filter_axial_v1" if rule["domain"] in AXIAL_DOMAINS else "_filter_base_v3"
     base = rule.get(filter_key)
@@ -1348,11 +1375,12 @@ def rule_filter_properties(rule, family=None):
     result = {"geometry": geometry, "weights": list(base["weights"])}
     info = rule.get("embedding")
     if geometry >= 1 and isinstance(info, dict) and info.get("status") == "found" and info.get("quality","").endswith("I"):
-        from verify_embedding import valid_certificate
-        path = rule.get("_path")
-        cert = info.get("certificate")
-        result["embedded"] = bool(isinstance(cert, dict) and cert.get("status") == "proven" and
-                                  valid_certificate(rule, path=path))
+        if _certified is None:
+            from verify_embedding import valid_certificate
+            cert = info.get("certificate")
+            _certified = bool(isinstance(cert, dict) and cert.get("status") == "proven" and
+                              valid_certificate(rule, path=rule.get("_path")))
+        result["embedded"] = _certified
         if result["embedded"]:
             ids, lower = zip(*info["weights"])
             x = np.asarray(rule["nodes"], dtype=float)[list(ids)]
@@ -1375,7 +1403,7 @@ def rule_filter_properties(rule, family=None):
     return result
 
 
-def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None, formula_interpolation=None, formula_embedding=None):
+def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None, formula_interpolation=None, formula_embedding=None, *, _metadata=None):
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
     maxn = max_degree(fams, lc)
@@ -1426,12 +1454,12 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
                 entry["bc"] = int(r["_bc"])
             if r["_rec"] is not None:
                 entry["rec"] = int(r["_rec"])
-            entry["filter"] = rule_filter_properties(r, f)
+            entry["filter"] = _metadata.filters(r, f) if _metadata else rule_filter_properties(r, f)
             if valid_interpolation(r.get("interpolation")):
                 entry["interpolation"] = r["interpolation"]
             if isinstance(r.get("embedding"), dict):
                 info = r["embedding"]
-                entry["embedding"] = embedding_summary(r)
+                entry["embedding"] = _metadata.embedding(r) if _metadata else embedding_summary(r)
 
             if include_pts:
                 if isinstance(r.get("embedding"), dict) and r["embedding"].get("status") == "found":
@@ -1468,7 +1496,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
         "stored": stored or {},
         "formulaInterpolation": formula_interpolation if formula_interpolation is not None else stored_formula_interpolation(fams),
         "formulaFilters": formula_filters if formula_filters is not None else formula_filter_properties(fams),
-        "formulaEmbedding": formula_embedding if formula_embedding is not None else stored_formula_embedding(fams),
+        "formulaEmbedding": formula_embedding if formula_embedding is not None else stored_formula_embedding(fams, _metadata=_metadata),
         "gl": stored_legendre(),
         "litcounts": lc,
         "links": links,
@@ -1687,7 +1715,7 @@ pre{background:#F5F3EE;border:1px solid #DDD8CE;border-radius:5px;padding:12px;o
 h1{font-family:Georgia,serif;font-weight:600;letter-spacing:-.01em}.ai{font:13.5px/1.55 system-ui,sans-serif;color:#5C5952;background:#F2EFE9;border:1px solid #DDD8CE;border-radius:5px;padding:10px 14px}"""
 
 
-def index_page(fams, lang, t):
+def index_page(fams, lang, t, *, _metadata=None):
     up = "../" if lang == "en" else "../../"
     parts = []
     for f in fams:
@@ -1701,7 +1729,7 @@ def index_page(fams, lang, t):
             label = "%s · %s %d · %d %s · %s" % (
                 t.get("dom_" + r["domain"], r["domain"]), t["rpDegree"],
                 r["degree"], r["points"], t["nodes"], weight)
-            info = embedding_summary(r)
+            info = _metadata.embedding(r) if _metadata else embedding_summary(r)
             if info and info["certified"]:
                 label += " · %s %d/%d (%d + %d %s)" % (t.get("qualityEmbedded", "Embedded"),
                     info["degree"], r["degree"], r["points"], info["extra"], t["nodes"])
@@ -1885,7 +1913,8 @@ def write_data_downloads(fams, light):
         fh.write(download_index("Cubature Atlas: data (JSON)", files))
 
 
-def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, formula_filters=None, formula_interpolation=None, formula_embedding=None):
+def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, formula_filters=None, formula_interpolation=None, formula_embedding=None, _metadata=None):
+    _metadata = _SiteRuleMetadata() if _metadata is None else _metadata
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -1933,7 +1962,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
     for lang in LANGS:
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
-        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation, formula_embedding=formula_embedding)
+        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation, formula_embedding=formula_embedding, _metadata=_metadata)
         maxn = data["maxn"]
         if meta_url is None and "families" in data and "efficiencyReferences" in data:
             meta_digest, meta_packed = meta_file_payload(
@@ -1964,7 +1993,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
         base = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(os.path.join(base, "rules"), exist_ok=True)
         with open(os.path.join(base, "rules", "index.html"), "w", encoding="utf8") as fh:
-            fh.write(index_page(fams, lang, t))
+            fh.write(index_page(fams, lang, t, _metadata=_metadata))
         urls.append(BASE_URL + LANG_DIRS[lang] + "rules/index.html")
     # The preview publisher only keeps the viewer, point chunks and rule index.
     if not preview:
@@ -2056,18 +2085,19 @@ def main():
         started = time.perf_counter()
         print("Building site...", flush=True)
         # the fixed formula rules are far too large for the page: it computes them and only needs to know which are stored
+        metadata = _SiteRuleMetadata()
         site_fams = [f for f in fams if f["role"] != "gauss"]
         for f in fams:
             if f["role"] == "gauss":
                 eligible = [r for r in f["rules"] if
-                            (embedding_summary(r) or {}).get("certified")]
+                            (metadata.embedding(r) or {}).get("certified")]
                 if eligible:
                     site_fams.append(dict(f, rules=eligible, embeddedOnly=True))
 
         n = build_site(site_fams, texts, docs, stale_doc, preview=args.preview,
                        stored=stored_formula_degrees(fams), formula_filters=formula_filter_properties(fams),
                        formula_interpolation=stored_formula_interpolation(fams),
-                       formula_embedding=stored_formula_embedding(fams))
+                       formula_embedding=stored_formula_embedding(fams, _metadata=metadata), _metadata=metadata)
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 

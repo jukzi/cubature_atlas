@@ -80,6 +80,70 @@ class QualityFilters(unittest.TestCase):
             path.write_text(json.dumps(raw))
             self.assertFalse(atlas.rule_filter_properties(unpack_rule(raw) | {"_path":str(path)}).get("embedded"))
 
+    def test_site_metadata_reuses_certificate_once_and_is_not_persistent(self):
+        from verify_embedding import certify, valid_certificate
+        from rule_io import unpack_rule
+        raw = {"id":"CA-C1-03-3-PI-test","domain":"interval","degree":3,"points":3,
+               "family":"test","quality":"PI","dimension":1,"symmetry":"full",
+               "nodes":[[-1,1/3],[0,4/3],[1,1/3]],
+               "embedding":{"degree":1,"points":1,"status":"found","quality":"PI","weights":[[1,2.0]]}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rule.json"
+            path.write_text(json.dumps(raw))
+            raw["embedding"]["certificate"] = certify(path, joint=True)
+            path.write_text(json.dumps(raw))
+            r = unpack_rule(raw) | {"_path": str(path), "_bc": True}
+            family = {"id":"newton_cotes","rules":[r]}
+            expected_summary = atlas.embedding_summary(r)
+            expected_filter = atlas.rule_filter_properties(r, family)
+            self.assertTrue(expected_summary["certified"])
+            self.assertTrue(expected_filter["embedded"])
+            with patch("verify_embedding.valid_certificate", wraps=valid_certificate) as verify:
+                metadata = atlas._SiteRuleMetadata()
+                for lang in atlas.LANGS:
+                    summary = metadata.embedding(r)
+                    properties = metadata.filters(r, family)
+                    self.assertEqual(summary, expected_summary)
+                    self.assertEqual(properties, expected_filter)
+                    self.assertEqual(atlas.stored_formula_embedding([family], _metadata=metadata)["nc"]["3"],
+                                     expected_summary)
+                    summary["certified"] = False
+                    properties["weights"].clear()
+                    properties["embeddedWeights"].clear()
+                verify.assert_called_once()
+                # New site invocation, and direct callers, recheck raw decimal
+                # binding rather than trusting the prior build's certificate.
+                raw["embedding"]["weights"][0][1] = 1.9
+                path.write_text(json.dumps(raw))
+                fresh = atlas._SiteRuleMetadata()
+                self.assertFalse(fresh.embedding(r)["certified"])
+                self.assertFalse(fresh.filters(r, family)["embedded"])
+                self.assertFalse(atlas.embedding_summary(r)["certified"])
+                self.assertFalse(atlas.rule_filter_properties(r, family)["embedded"])
+                self.assertEqual(verify.call_count, 4)
+
+            # Exercise the actual payload and directory renderers for every
+            # language, including the full-point payload's extra embedding
+            # fields (those must not leak into a later light payload).
+            raw["embedding"]["weights"][0][1] = 2.0
+            path.write_text(json.dumps(raw))
+            r.update(_q="PI", _rec=None)
+            family.update(role="literature", tag="test", name={"en":"Test"},
+                          short={"en":"Test"}, description={"en":"Test"})
+            texts = {lang: atlas.load_json(str(ROOT/"i18n"/(lang+".json")))
+                     for lang in atlas.LANGS}
+            metadata = atlas._SiteRuleMetadata()
+            with patch.object(atlas, "stored_legendre", return_value={}), \
+                    patch("efficiency_reference.build_tables", return_value={}):
+                for lang in atlas.LANGS:
+                    for include_pts in (True, False):
+                        args = ([family], texts, {}, {}, lang)
+                        expected = atlas.payload(*args, include_pts=include_pts)
+                        actual = atlas.payload(*args, include_pts=include_pts, _metadata=metadata)
+                        self.assertEqual(expected, actual)
+                    self.assertEqual(atlas.index_page([family], lang, texts[lang]),
+                                     atlas.index_page([family], lang, texts[lang], _metadata=metadata))
+
     def test_interpolation_is_declared_not_inferred_from_metrics(self):
         r=dict(domain="square", _q="PI", symmetry="none", nodes=[[0,0]], weights=[4],
                interpolation={"degree":0,"condition":1.0})
