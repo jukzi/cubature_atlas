@@ -67,7 +67,8 @@ def repo_path():
 def preview_member(filename, names):
     """The preview subset, shared by archive extraction and build-size hints."""
     p = PurePosixPath(filename)
-    is_data = (len(p.parts) == 2 and p.parts[0] == "data" and p.name.startswith("pts-") and
+    is_data = (len(p.parts) == 2 and p.parts[0] == "data" and
+               (p.name.startswith("pts-") or p.name == "atlas-meta.json.gz") and
                (p.name.endswith(".json.gz") or (p.suffix == ".json" and filename + ".gz" not in names)))
     is_font = len(p.parts) == 2 and p.parts[0] == "fonts" and p.suffix == ".woff2"
     is_rule_image = len(p.parts) == 2 and p.parts[0] == "rule-images" and (p.name == "manifest.json" or p.suffix == ".png")

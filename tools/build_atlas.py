@@ -1336,13 +1336,24 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
     pre = "" if lang == "en" else "../"
     links = {"repo": REPO_URL, "data": pre + "data/index.html",
              "zip": pre + "downloads/index.html"}
+    lang_texts = dict(texts.get("en") or {})
+    if lang in texts:
+        lang_texts.update(texts[lang])
+    i18n_out = {lang: lang_texts} if lang_texts else {}
+    if lang in docs:
+        doc_out = {lang: docs[lang]}
+    elif "en" in docs:
+        doc_out = {lang: docs["en"]}
+    else:
+        doc_out = {}
+    stale_out = {lang: stale_doc[lang]} if lang in stale_doc else {}
     res = {
         "lang": lang,
         "maxn": maxn,
         "efficiencyReferences": efficiency_references,
-        "i18n": texts,
-        "doc": docs,
-        "docStale": stale_doc,
+        "i18n": i18n_out,
+        "doc": doc_out,
+        "docStale": stale_out,
         "refs": refs,
         "stored": stored or {},
         "formulaInterpolation": formula_interpolation if formula_interpolation is not None else stored_formula_interpolation(fams),
@@ -1359,6 +1370,54 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
     return res
 
 
+def _sanitize_json(value):
+    """Replace non-finite floats (Inf, -Inf, NaN) with None for strict RFC 8259 JSON."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, list):
+        return [_sanitize_json(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _sanitize_json(item) for key, item in value.items()}
+    return value
+
+
+def meta_file_payload(families, efficiency_references):
+    """Build the shared versioned gzip bundle for ATLAS.families and ATLAS.efficiencyReferences."""
+    clean_families = _sanitize_json(families)
+    clean_refs = _sanitize_json(efficiency_references)
+    families_json = json.dumps(clean_families, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf8")
+    refs_json = json.dumps(clean_refs, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf8")
+    body = b'{"families":' + families_json + b',"efficiencyReferences":' + refs_json + b"}"
+    digest = hashlib.sha256(body).hexdigest()[:32]
+
+    def make():
+        envelope = ('{"version":"%s","families":' % digest).encode("utf8") + families_json + b',"efficiencyReferences":' + refs_json + b"}"
+        return gzip.compress(envelope, compresslevel=6, mtime=0)
+
+    return digest, cached_blob(input_key("meta", digest), make)
+
+
+def write_meta_file(digest, packed):
+    """Write site/data/atlas-meta.json.gz and return its versioned query URL relative to data/."""
+    data_dir = os.path.join(SITE, "data")
+    os.makedirs(data_dir, exist_ok=True)
+    with open(os.path.join(data_dir, "atlas-meta.json.gz"), "wb") as fh:
+        fh.write(packed)
+    return "atlas-meta.json.gz?v=" + digest
+
+
+def strip_meta_for_page(data, lang, meta_url):
+    """Return a lightweight per-page ATLAS payload backed by external atlas-meta.json.gz and inline homepage matrix."""
+    from home_static import home_matrix_payload
+    home_data = home_matrix_payload(data, lang)
+    stripped = dict(data)
+    stripped["families"] = []
+    stripped["efficiencyReferences"] = {}
+    stripped["metaUrl"] = meta_url
+    stripped.update(home_data)
+    return stripped
+
+
 # Subtle integral sign as an inline SVG favicon (no extra file needed).
 FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
            '%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E'
@@ -1372,7 +1431,7 @@ FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
 SITE_VERIFICATION = '<meta name="msvalidate.01" content="2EA467556359450A9027549C49FDC57F" />\n'
 
 
-def page_html(template, data, lang, texts):
+def page_html(template, data, lang, texts, home_source=None):
     t = texts[lang]
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     head = FAVICON + SITE_VERIFICATION + ('<title>%s</title>\n<meta name="description" content="%s">\n'
@@ -1380,6 +1439,9 @@ def page_html(template, data, lang, texts):
             '%s<link rel="alternate" hreflang="x-default" href="%s">\n') % (
         html.escape(t["pageTitle"]), html.escape(t["metaDesc"]), BASE_URL + LANG_DIRS[lang],
         "".join('<link rel="alternate" hreflang="%s" href="%s">\n' % (l, BASE_URL + LANG_DIRS[l]) for l in LANGS), BASE_URL)
+    if data.get("metaUrl") and data.get("links", {}).get("ptsBase"):
+        head += '<link rel="preload" as="fetch" crossorigin href="%s">\n' % html.escape(
+            data["links"]["ptsBase"] + data["metaUrl"], quote=True)
     social_image = BASE_URL + "social-preview.png"
     social = {
         "og:type": "website", "og:site_name": "Cubature Atlas",
@@ -1392,7 +1454,7 @@ def page_html(template, data, lang, texts):
                     for key, value in social.items())
     head += '<meta name="twitter:card" content="summary_large_image">\n'
     from home_static import initial_html
-    out = initial_html(template, data, t).replace("<!--__HEAD__-->", head)
+    out = initial_html(template, home_source if home_source is not None else data, t).replace("<!--__HEAD__-->", head)
     out = out.replace("/*__ATLAS__*/null", js)
     out = out.replace("__FONT_DIR__", "fonts/" if lang == "en" else "../fonts/")
     # Real relative links work on the deployed site, in previews, and without JavaScript.
@@ -1601,15 +1663,20 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
     pts_hashes = {k: v[0] for k, v in pts.items()}
     write_pts_files(pts)
     print("Prepared point data (%d files, %.1f MB) in %.2fs" % (len(pts), sum(len(v[1]) for v in pts.values()) / 1e6, time.perf_counter() - started), flush=True)
+    meta_url = None
     for lang in LANGS:
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
         data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation)
         maxn = data["maxn"]
+        if meta_url is None and "families" in data and "efficiencyReferences" in data:
+            meta_digest, meta_packed = meta_file_payload(data["families"], data["efficiencyReferences"])
+            meta_url = write_meta_file(meta_digest, meta_packed)
+        page_data = strip_meta_for_page(data, lang, meta_url) if meta_url else data
         target = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(target, exist_ok=True)
         with open(os.path.join(target, "index.html"), "w", encoding="utf8") as fh:
-            fh.write(page_html(template, data, lang, texts))
+            fh.write(page_html(template, page_data, lang, texts, home_source=data))
         print("Built %s page in %.2fs" % (lang, time.perf_counter() - started), flush=True)
         if lang == "en" and not preview:
             print("Building atlas data downloads...", flush=True)

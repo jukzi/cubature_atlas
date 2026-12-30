@@ -487,6 +487,69 @@ class BuildAtlasTests(unittest.TestCase):
                 else:
                     self.assertEqual(build_atlas.errors, [])
 
+    def test_single_language_and_external_meta_bundle(self):
+        import gzip
+        import json
+        from pathlib import Path
+        texts = {
+            "en": {"pageTitle": "EN Title", "metaDesc": "EN Desc", "onlyEn": "fallback"},
+            "de": {"pageTitle": "DE Titel", "metaDesc": "DE Desc"},
+            "ru": {"pageTitle": "RU", "metaDesc": "RU Desc"},
+            "zh": {"pageTitle": "ZH", "metaDesc": "ZH Desc"},
+        }
+        docs = {"en": "<p>EN doc</p>", "de": "<p>DE doc</p>", "ru": "<p>RU doc</p>", "zh": "<p>ZH doc</p>"}
+        stale = {"en": False, "de": True, "ru": False, "zh": False}
+        fams = [{
+            "id": "test_pi", "tag": "T", "role": "pi",
+            "name": {"en": "Test", "de": "Test"},
+            "short": {"en": "T", "de": "T"},
+            "rules": [{
+                "id": "CA-C2-01-1-PI-MPC", "family": "test_pi", "domain": "square",
+                "degree": 1, "points": 1, "_q": "PI",
+                "numerical_check": {"p": 3, "M": 3, "sigma": 1.0, "h": float("inf"), "rad": float("nan")},
+                "nodes": [[0.0, 0.0]], "weights": [4.0],
+            }],
+        }]
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["ATLAS_CACHE_DIR"] = tmp
+            try:
+                import efficiency_reference
+                fake_refs = {"square": [{"count": 1.0, "value": 1.0, "source": "estimate"}]}
+                with patch.object(efficiency_reference, "build_tables", return_value=fake_refs):
+                    data = build_atlas.payload(fams, texts, docs, stale, "de", include_pts=False)
+                self.assertEqual(set(data["i18n"]), {"de"})
+                self.assertEqual(data["i18n"]["de"]["pageTitle"], "DE Titel")
+                self.assertEqual(data["i18n"]["de"]["onlyEn"], "fallback")
+                self.assertEqual(data["doc"], {"de": "<p>DE doc</p>"})
+                self.assertEqual(data["docStale"], {"de": True})
+
+                digest, packed = build_atlas.meta_file_payload(data["families"], data["efficiencyReferences"])
+                self.assertEqual(len(digest), 32)
+                site = Path(tmp) / "site"
+                with patch.object(build_atlas, "SITE", site):
+                    meta_url = build_atlas.write_meta_file(digest, packed)
+                    self.assertEqual(meta_url, f"atlas-meta.json.gz?v={digest}")
+                    raw_meta = gzip.decompress((site / "data" / "atlas-meta.json.gz").read_bytes()).decode("utf8")
+                    def reject_constant(token):
+                        raise ValueError(f"Non-standard JSON token: {token}")
+                    unpacked = json.loads(raw_meta, parse_constant=reject_constant)
+                    self.assertEqual(unpacked["version"], digest)
+                    self.assertIsNone(unpacked["families"][0]["rules"]["square"][0]["cert"]["h"])
+                    self.assertIsNone(unpacked["families"][0]["rules"]["square"][0]["cert"]["rad"])
+                    self.assertEqual(unpacked["efficiencyReferences"], data["efficiencyReferences"])
+
+                stripped = build_atlas.strip_meta_for_page(data, "de", meta_url)
+                self.assertEqual(stripped["families"], [])
+                self.assertEqual(stripped["efficiencyReferences"], {})
+                self.assertEqual(stripped["metaUrl"], meta_url)
+                self.assertIn("homeRules", stripped)
+                self.assertIn("homeMatrix", stripped)
+                self.assertIn("0,0", stripped["homeMatrix"])
+                page = build_atlas.page_html("<!--__HEAD__-->/*__ATLAS__*/null", stripped, "de", texts, home_source=data)
+                self.assertIn(f'<link rel="preload" as="fetch" crossorigin href="../data/{meta_url}">', page)
+            finally:
+                del os.environ["ATLAS_CACHE_DIR"]
+
 
 if __name__ == "__main__":
     unittest.main()
