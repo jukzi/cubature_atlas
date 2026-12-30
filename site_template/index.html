@@ -4680,7 +4680,7 @@ function renderHome(){
       a.href=homeRuleHref(dom,r);a.textContent=fmt(r.n);
       a.dataset.domain=dom;a.dataset.degree=String(r.deg);if(r.id)a.dataset.rule=r.id;
       var name=r.family?familyShort(r.family):(r.label||srcLabel(r.src,dom));
-      a.setAttribute('aria-label',DOM[dom].lab[LANG]+' · '+fmt(r.n)+' '+t('nodes')+' · '+t('degree')+' '+fmt(r.deg)+' · '+name);
+      a.setAttribute('aria-label',DOM[dom].lab[LANG]+' · '+t('rpDegree')+' '+fmt(r.deg)+' · '+fmt(r.n)+' '+t('nodes')+' · '+name);
       a.title=a.getAttribute('aria-label');
       a.onclick=function(e){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!homeMetaReady())return;e.preventDefault();homeSelectRule(dom,r);};
       cell.append(a);
