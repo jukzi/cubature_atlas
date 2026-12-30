@@ -29,7 +29,7 @@
   "ruleCartesian": "Figure A1: Cartesian view",
   "eyebrow": "Numerical integration · Cubature rules",
   "aiNote": "AI-generated: this page was created by Claude (Anthropic).",
-  "lede": "Quadrature and cubature replace an integral by a weighted sum over a few nodes. The atlas collects the smallest known cubature rules with positive weights and nodes inside the domain on the interval, triangle, square, tetrahedron and cube, along with published rules and interval-arithmetic proofs up to the highest degree covered for each domain. Typical uses are the finite element method, multiple integrals and any computation where a function evaluation is expensive.",
+  "lede": "Quadrature and cubature replace an integral by a weighted sum over a few nodes. The atlas collects compact cubature rules across domains in 1D to 4D — from the interval, triangle, square, disk, sphere and torus to the tetrahedron, cube, pyramid, prism, ball, shell, cylinder, cone, hypersphere, tesseract, pentatope and hyperball — along with published rules and interval-arithmetic proofs up to the highest degree covered for each domain. Typical uses are the finite element method, multiple integrals and any computation where a function evaluation is expensive.",
   "ai": "AI-generated: this page, its code, the search and all computations were produced by an AI. Please verify the results yourself before relying on them.",
   "kw": [
     "Numerical integration",

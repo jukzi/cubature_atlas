@@ -1991,6 +1991,27 @@ if (triOrb.onMirror.filter(Boolean).length!==1) throw new Error("triangle degree
         proc = subprocess.run([node, "-e", harness, code, rule_path], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, f"symDomainEdges test failed:\n{proc.stderr}")
 
+    def test_ui_quick_win_regressions(self):
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            html = fh.read()
+        # 1. Data-tab domain bar keeps buildDomainBar labels instead of overwriting with dom_* keys.
+        data_tabs_block = html[html.index("var dataTabs=buildDomainBar("):html.index("function markExternalLink(")]
+        self.assertNotIn("name.dataset.i='dom_'", data_tabs_block)
+        # All four languages define dom_* keys for the 4D/3-sphere domains used by static pages.
+        for lang in ("en", "de", "ru", "zh"):
+            with open(os.path.join(ROOT, "i18n", f"{lang}.json"), encoding="utf8") as fh:
+                texts = json.load(fh)
+            for key in ("dom_tesseract", "dom_pentatope", "dom_sphere3", "dom_hyperball"):
+                self.assertTrue(texts.get(key), (lang, key))
+        # 2. #gebiete references a static heading present even before #tabbar is built.
+        self.assertIn('<section id="gebiete" role="tabpanel" aria-labelledby="domains-title"', html)
+        self.assertIn('<h2 id="domains-title" data-i="domainsH"></h2>', html)
+        # 3. Quality filter buttons avoid mid-word splits on narrow viewports.
+        self.assertNotIn(".quality-segments button{appearance:none;min-width:0;border:0;border-radius:5px;padding:5px 7px;background:transparent;color:var(--muted);font:500 12px/1.15 var(--f-body);text-align:center;cursor:pointer;overflow-wrap:anywhere;", html)
+        self.assertIn("@media(max-width:680px){", html)
+        # 4. Triangle octant view reserves bottom padding for edge ticks and caption.
+        self.assertIn("var padBot=O&&dim===2?", html)
+
 
 if __name__ == "__main__":
     unittest.main()

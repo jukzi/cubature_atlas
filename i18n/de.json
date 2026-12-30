@@ -30,7 +30,7 @@
     "ruleCartesian": "8bf325ad35cbca56",
     "eyebrow": "7fac979f89f2911c",
     "aiNote": "9afb98a3fb33b563",
-    "lede": "15d3d1365c8cc951",
+    "lede": "6db7922c998eb1c9",
     "ai": "add8220370a7183b",
     "kw": "eeb5953e13ab1c8e",
     "viewH": "4e3ba4c1a693e120",
@@ -890,7 +890,7 @@
   "ruleCartesian": "Abbildung A1: Kartesische Ansicht",
   "eyebrow": "Numerische Integration · Kubaturformeln",
   "aiNote": "KI-generiert: Diese Seite wurde von Claude (Anthropic) erstellt.",
-  "lede": "Quadratur und Kubatur ersetzen ein Integral durch eine gewichtete Summe über wenige Knoten. Der Atlas sammelt die kleinsten bekannten Kubaturformeln mit positiven Gewichten und Knoten im Gebiet auf Intervall, Dreieck, Quadrat, Tetraeder und Würfel, zusammen mit veröffentlichten Regeln und Beweisen in Intervallarithmetik bis zum jeweils höchsten abgedeckten Grad. Einsatzgebiete sind die Finite-Elemente-Methode, Mehrfachintegrale und jede Rechnung, in der eine Funktionsauswertung teuer ist.",
+  "lede": "Quadratur und Kubatur ersetzen ein Integral durch eine gewichtete Summe über wenige Knoten. Der Atlas sammelt kompakte Kubaturformeln für Gebiete in 1D bis 4D — von Intervall, Dreieck, Quadrat, Kreisscheibe, Sphäre und Torus über Tetraeder, Würfel, Pyramide, Prisma, Kugel, Kugelschale, Zylinder, Kegel und Hypersphäre bis zu Tesserakt, Pentatop und Hyperball — zusammen mit veröffentlichten Regeln und Beweisen in Intervallarithmetik bis zum jeweils höchsten abgedeckten Grad. Einsatzgebiete sind die Finite-Elemente-Methode, Mehrfachintegrale und jede Rechnung, in der eine Funktionsauswertung teuer ist.",
   "ai": "KI-generiert: Diese Seite, der Code, die Suche und alle Berechnungen stammen von einer KI. Ergebnisse bitte vor einer Verwendung selbst prüfen.",
   "kw": [
     "Numerische Integration",
@@ -1722,7 +1722,7 @@
   "trigTagCyl": "Lambert-Scheibe × Arkussinus-Höhe (Kegel: von (x,y)/z)",
   "workspaceHome": "Start",
   "homeTitle": "Integrale mit möglichst wenigen Punkten berechnen",
-  "homeIntro": "Der Cubature Atlas sammelt veröffentlichte Integrationsformeln und sucht nach besseren. Finde die besten bekannten Regeln für dein Gebiet, vergleiche sie und lade Punkte und Gewichte herunter. Gespeicherte Regeln sind durch computergestützte mathematische Beweise geprüft.",
+  "homeIntro": "Der Kubaturatlas sammelt veröffentlichte Integrationsformeln und sucht nach besseren. Finden Sie die besten bekannten Regeln für Ihr Gebiet, vergleichen Sie sie und laden Sie Punkte und Gewichte herunter. Gespeicherte Regeln sind durch computergestützte mathematische Beweise geprüft.",
   "homeIntegralTitle": "Ein Integral wird zur gewichteten Summe",
   "homeIntegralText": "Statt eine Funktion überall auszuwerten, berechnet man sie an geschickt gewählten Punkten und multipliziert mit den zugehörigen Gewichten. Der Grad sagt, welche Polynome exakt integriert werden.",
   "homeIntegralFigure": "Schematische Fläche unter einer Kurve und gewichtete Summe von Funktionswerten an ausgewählten Punkten.",
@@ -1732,7 +1732,7 @@
   "homeProductExample": "Produkt · 9",
   "homeCompactExample": "Kompakt · 7",
   "homeMatrixTitle": "Beste bekannte Regeln nach Gebiet und Grad",
-  "homeMatrixIntro": "Bei vorgegebenem Grad und gewählten Filtern bedeuten weniger Punkte weniger Funktionsauswertungen. Wir zeigen die kleinste bekannte nutzbare Regel, die mindestens diesen Grad erreicht, nicht unbedingt ein mathematisch bewiesenes Minimum. Wähle die Filter und klicke auf eine Zahl, um die Regel zu öffnen.",
+  "homeMatrixIntro": "Bei vorgegebenem Grad und gewählten Filtern bedeuten weniger Punkte weniger Funktionsauswertungen. Gezeigt wird die kleinste bekannte nutzbare Regel, die mindestens diesen Grad erreicht, nicht unbedingt ein mathematisch bewiesenes Minimum. Wählen Sie die Filter und klicken Sie auf eine Zahl, um die Regel zu öffnen.",
   "homeMatrixNote": "Eine Regel höheren Grades gilt auch für niedrigere Grade. Ein Strich bedeutet, dass keine darstellbare Regel den Filter erfüllt oder der Filter für das Gebiet nicht anwendbar ist. Literaturangaben ohne gespeicherte Punkte sind hier nicht enthalten.",
   "homeDomainsLink": "Gebiete entdecken →",
   "homeMissing": "Keine passende darstellbare Regel",
@@ -1744,5 +1744,5 @@
   "dom_tesseract": "Tesserakt",
   "dom_pentatope": "Pentatop",
   "dom_hyperball": "Hyperball",
-  "dom_sphere3": "Hypersphere"
+  "dom_sphere3": "Hypersphäre"
 }
