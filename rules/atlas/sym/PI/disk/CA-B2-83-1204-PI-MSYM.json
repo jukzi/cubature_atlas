@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Claude (AI-assisted), search by code/disk_lambert_search.py",
  "method": "Exact copy of rules/atlas/asym/PI/disk/CA-B2-83-1204-PI-MPC.json; nodes and weights unchanged. Lambert rings ring counts [4, 8, 14, 18, 22, 26, 30, 36, 40, 44, 48, 52, 58, 62, 66, 70, 74, 80, 84, 88, 92, 96, 102] offset 1; removed/demoted orbit 1215→1213; removed/demoted orbit 1213→1211; removed/demoted orbit 1211→1209; removed/demoted orbit 1209→1208; removed/demoted orbit 1208→1206; removed/demoted orbit 1206→1204; analytical Zernike Jacobian, bounded trust-region least squares and actual whole orbit removal/demotion trials.",
  "reproduce": {"script": "code/disk_lambert_search.py", "seed": 42, "command": "python code/disk_lambert_search.py --degree 83 --family minimal_pointcount_for_degree_n_PI --target 1215 --seed 42 --starter auto --tries 2 --seconds 550.0 --max-nfev 300 --out DIR --max-nodes 1270"},
