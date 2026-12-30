@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-10-110-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/shell/CA-H3-10-110-PI-TW.json",
+ "domain": "shell",
+ "degree": 10,
+ "points": 110,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "14c15c46852c3bf2",
+ "stored": {
+  "res_bound": 7.655906902478026e-16,
+  "res_ok": true,
+  "margin_exact": 0.0019105123423280856,
+  "minw_exact": 0.006070735076373479,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 2.1577635414541525e-11,
+  "equations": 161,
+  "unknowns": 161,
+  "group": 2,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.59,
+ "ok_stored": true,
+ "ok_exist": true
+}
