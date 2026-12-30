@@ -39,5 +39,7 @@
   [0.0, -0.4800638451911389, 0.34948224556185453],
   [0.0, 0.9704190188917401, 0.08089849564300661],
   [0.0, -0.9704190188917401, 0.08089849564300661]
- ]
+ ],
+ "embedding": {"degree":9,"status":"no_reduction","points":26,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 5, "condition": 2.6496464138122144}
 }
