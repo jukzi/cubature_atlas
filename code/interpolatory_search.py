@@ -60,10 +60,17 @@ def search(domain,degree,seed=42,tries=12,seconds=60):
     for j in range(tries):
         if time.monotonic()>=deadline:
             break
-        X = sample(domain,count,rng)
-        A = interp.evaluation_matrix(domain,degree,X).T
-        rhs = np.zeros(M)
-        rhs[0] = A[0,0]
+        if domain == "torus":
+            p = rng.uniform(0, 2*np.pi, (count, 2))
+            u, v = p.T
+            rho = 2+np.cos(v)
+            X = np.c_[rho*np.cos(u), rho*np.sin(u), np.sin(v)]
+            A, rhs = interp.torus_basis(degree, p)
+        else:
+            X = sample(domain,count,rng)
+            A = interp.evaluation_matrix(domain,degree,X).T
+            rhs = np.zeros(M)
+            rhs[0] = A[0,0]
         # Random objective yields different positive basic feasible systems.
         # The weights are normalized to unit total mass while solving.
         fit = linprog(rng.random(count),A_eq=A,b_eq=rhs,bounds=(0,None),method="highs",
@@ -106,6 +113,8 @@ def main():
         print("No positive unisolvent solution found.")
         return
     cond,X,W = result
+    if args.domain == "torus":
+        cond = interp.interpolation_metrics(args.domain, X, interp.memory_budget())["condition"]
     n = args.degree
     dom = args.domain
     rid = f"CA-{atlas.SYM[dom]}-{n:02d}-{len(W)}-PI-INTP"
