@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.0, 0.0, 3.304949294532658e-05],
   [0.0, 0.0, 0.0, 1.0, 3.304949294532658e-05],
@@ -88,5 +88,6 @@
   [0.2, 0.2, 0.2, 0.2, 0.006890133561140503]
  ],
  "method": "Mixed-integer orbit selection with independent positive trace weights.",
- "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py pentatope --degree 4 --recursive --orbit-floor 0.0005 --seconds 3.0 --out results"}
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py pentatope --degree 4 --recursive --orbit-floor 0.0005 --seconds 3.0 --out results"},
+ "interpolation": {"degree": 4, "condition": 19.535839731711874}
 }
