@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-16-480-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/pyramid/CA-P3-16-480-PI-SBP.json",
+ "domain": "pyramid",
+ "degree": 16,
+ "points": 480,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0d54bf9a4a11321f",
+ "stored": {
+  "res_bound": 9.078870900895446e-15,
+  "res_ok": true,
+  "margin_exact": -4e-17,
+  "minw_exact": 5.4330395995999786e-08,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.022299549527636e-30,
+  "kratio": 0.689730389579801,
+  "mode": "sym8+dw-centre",
+  "equations": 165,
+  "unknowns": 285,
+  "dist": 1.744202142441696e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.92,
+ "ok_stored": true,
+ "ok_exist": true
+}
