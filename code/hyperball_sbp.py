@@ -1,6 +1,6 @@
 """Small analytic boundary-collocated quadratures of the unit 4-ball."""
 import argparse
-from itertools import product
+from itertools import combinations, product
 from pathlib import Path
 import sys
 
@@ -31,14 +31,29 @@ def construct(degree):
     elif 4 <= degree <= 5:
         X = np.vstack([axes, corners, corners/np.sqrt(2)])
         W = np.r_[np.full(8, 1/48), np.full(16, 1/96), np.full(16, 1/24)]
+    elif 6 <= degree <= 7:
+        # The axes and corners form a 24-cell, while the two-coordinate
+        # edge directions form its dual. Their equal mixture is an S3
+        # 7-design. Use the first 24-cell alone at squared radius 3/5.
+        # All six masses below are rational and positive. In particular,
+        # the two boundary 24-cells have different *volume* masses;
+        # independent equal surface weights provide degree seven traces.
+        edges = np.array([s[0]*np.eye(4)[i] + s[1]*np.eye(4)[j]
+                          for i, j in combinations(range(4), 2)
+                          for s in product((-1, 1), repeat=2)])/np.sqrt(2)
+        X = np.vstack([axes, edges, corners, np.zeros((1, 4)),
+                       np.sqrt(3/5)*axes, np.sqrt(3/5)*corners])
+        W = np.r_[np.full(8, 1/480), np.full(24, 1/120),
+                  np.full(16, 1/480), 1/18, np.full(8, 25/864),
+                  np.full(16, 25/864)]
     else:
-        raise ValueError("supported degrees are 1 to 5")
+        raise ValueError("supported degrees are 1 to 7")
     return X, W*(np.pi**2/2)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--degree", type=int, choices=range(1, 6), required=True)
+    parser.add_argument("--degree", type=int, choices=range(1, 8), required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     X, W = construct(args.degree)
@@ -49,7 +64,7 @@ def main():
                 degree=args.degree, dimension=4, points=n, quality="PI",
                 status="proposed", origin="found", symmetry="full",
                 nodes=X.tolist(), weights=W.tolist(),
-                method="Analytic B4 axis and diagonal orbits with a positive S3 boundary trace; radial moments in the squared radius.",
+                method="Analytic B4 axis and diagonal orbits with a positive S3 boundary trace; radial moments in the squared radius; degree seven uses two dual 24-cells on the sphere and an interior 24-cell.",
                 reproduce=dict(script=script, command=f"python {script} --degree {args.degree} --out results"))
     args.out.mkdir(parents=True, exist_ok=True)
     write_rule(args.out / (key+".json"), rule)
