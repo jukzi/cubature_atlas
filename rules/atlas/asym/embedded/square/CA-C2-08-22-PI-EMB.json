@@ -7,7 +7,7 @@
  "points": 22,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Equal weights 4/N. Central symmetry; start: cell-centre lattice m x m, Levenberg-Marquardt on the even Legendre moments, then node pairs are removed while the system stays solvable",
@@ -36,5 +36,7 @@
   [-0.1278509942744832, -0.9495174412495507, 0.14071741577577881],
   [-0.5698029885490936, -0.6755221080719571, 0.3108418792242123]
  ],
- "embedding": {"degree": 6, "points": 11, "weights": [[0, 0.309258296298085], [1, 0.08177596331539447], [2, 0.4968814905024848], [3, 0.24603608026105947], [4, 0.16593721956678884], [5, 0.8036887632817951], [6, 0.5854463357413258], [7, 0.09799291482571236], [8, 0.3310767207419376], [9, 0.19728886839620924], [10, 0.6846173470692062]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 6, "points": 11, "weights": [[0, 0.309258296298085], [1, 0.08177596331539447], [2, 0.4968814905024848], [3, 0.24603608026105947], [4, 0.16593721956678884], [5, 0.8036887632817951], [6, 0.5854463357413258], [7, 0.09799291482571236], [8, 0.3310767207419376], [9, 0.19728886839620924], [10, 0.6846173470692062]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"19f4369380bd99cbbb67d0f93ec6837982cd35108fae1d8ec5042a4635c3f778","stored_res_bound":7.208668722408138e-14,"mode":"joint-krawczyk","dist":1.9745530471099173e-10,"equations":73}},
+ "interpolation": {"degree": 5, "condition": 7882795402620.946}
 }
