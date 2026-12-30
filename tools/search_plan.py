@@ -14,6 +14,7 @@ from math import ceil, comb
 from pathlib import Path
 import statistics
 import sys
+import time
 
 import build_atlas as atlas
 import efficiency_reference as eff
@@ -251,7 +252,8 @@ def forecast(family, dom, q, rows):
         if dom in eff.DIM:
             geometry = 4 if family == "boundary-collocated" else 0
             weights = 2 if family == "equal_weights" or dom in UNIFORM_WEIGHTS and family == "theoretical_weights" else 1
-            if family in ("boundary-collocated", "equal_weights", "theoretical_weights"):
+            if family in ("boundary-collocated", "equal_weights") or (
+                    family == "theoretical_weights" and dom in UNIFORM_WEIGHTS):
                 empirical = eff.applicable_factor(dom, q, geometry, weights)
                 if empirical is not None:
                     factor = empirical
@@ -365,8 +367,17 @@ def source_for(family, candidates, metadata, maximum):
     return None
 
 
+def solver_available(family, dom, q):
+    fid = FAMILIES[family]
+    return (dom in search.DOMAINS.get(fid, ()) and not (
+        family == "boundary-collocated" and (
+            (dom in search.FOUR_D and q > search.COLLOCATED_4D_MAX_DEGREE)
+            or (dom == "hyperball" and q > search.COLLOCATED_HYPERBALL_MAX_DEGREE))))
+
+
 def plan(root=ROOT, maximum=51, priority=20, families=tuple(FAMILIES),
-         domains=DOMAINS, improvements=False, copies=True, coverage_only=False, exact_family=False):
+         domains=DOMAINS, improvements=False, copies=True, coverage_only=False,
+         exact_family=False, selected=None):
     catalog, metadata = inventory(root)
     coverage = category_coverage(catalog, metadata, maximum)
     exact_sources = defaultdict(list)
@@ -380,6 +391,8 @@ def plan(root=ROOT, maximum=51, priority=20, families=tuple(FAMILIES),
     for family in families:
         fid = FAMILIES[family]
         for dom in domains:
+            if selected is not None and (family, dom) not in selected:
+                continue
             rows = catalog[fid, dom]
             pool = rows
             if dom in UNIFORM_WEIGHTS and family in ("equal_weights", "theoretical_weights"):
@@ -413,10 +426,7 @@ def plan(root=ROOT, maximum=51, priority=20, families=tuple(FAMILIES),
                 if src:
                     est, model = src.count, "verified same-degree source"
                     action = "copy/check"
-                elif dom not in search.DOMAINS.get(fid, ()) or (
-                        family == "boundary-collocated" and (
-                            (dom in search.FOUR_D and q > search.COLLOCATED_4D_MAX_DEGREE)
-                            or (dom == "hyperball" and q > getattr(search, "COLLOCATED_HYPERBALL_MAX_DEGREE", 0)))):
+                elif not solver_available(family, dom, q):
                     action = "needs solver"
                 else:
                     action = "search"
@@ -429,6 +439,50 @@ def plan(root=ROOT, maximum=51, priority=20, families=tuple(FAMILIES),
     # All low-degree jobs first, increasing expected cost within each phase.
     return sorted(jobs, key=lambda j: (j.phase, int(j.cover is not None) if j.phase == 1 else 0,
                                          j.estimate, j.degree, order[j.family], j.domain))
+
+
+def scheduled_jobs(series, root=ROOT, *, maximum=None, continuous=False, blocked=None):
+    """Use exactly the planning order for the selected Atlas families.
+
+    Refresh after a short batch, skip concurrently completed files, and give
+    every fresh target a turn before repeating failed fits. A continuous
+    search gradually extends the horizon rather than stopping at degree 51.
+    """
+    inverse = {fid: name for name, fid in FAMILIES.items()}
+    mapping = {(inverse[search.logical_family(folder)], dom): folder
+               for dom, folder in series if search.logical_family(folder) in inverse}
+    if not mapping:
+        return
+    blocked = blocked if blocked is not None else set()
+    horizon = maximum or 51
+    visits = defaultdict(int)
+    while True:
+        jobs = plan(root=root, maximum=horizon, selected=mapping,
+                    copies=False, exact_family=False)
+        candidates = []
+        for rank, job in enumerate(jobs):
+            folder = mapping[job.family, job.domain]
+            key = job.degree, job.domain, folder
+            if job.action.startswith("needs solver") or key in blocked:
+                continue
+            candidates.append((visits[key], rank, key, job.estimate))
+        candidates.sort()
+        fresh = [row for row in candidates if row[0] == 0]
+        if not continuous:
+            for _, _, key, estimate in fresh:
+                yield (*key, estimate)
+            return
+        if not fresh:
+            # Retry a bounded batch at the current frontier before expanding.
+            # No permanent artificial degree limit or endlessly repeated gap.
+            if not candidates:
+                time.sleep(1)
+            horizon += 2
+        for _, _, key, estimate in (fresh or candidates)[:16]:
+            if search.degree_present(key[2], key[1], key[0]):
+                continue
+            visits[key] += 1
+            yield (*key, estimate)
 
 
 def main(argv=None):
