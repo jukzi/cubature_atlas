@@ -599,6 +599,11 @@ def prove_axial(dom, n, Xq, Wq):
             for c in range(0, n - m - 2 * j + 1, 2 if zsym else 1):
                 for sine in ([False] if m == 0 or mirror else [False, True]):
                     eqs.append((m, j, c, sine))
+    # For equal weights, the constant moment is exactly volume: each of the
+    # N distinct orbit members has weight volume/N. Its Jacobian row is zero.
+    # Keep every nonconstant equation; the normalization is an algebraic identity.
+    if equal and len(eqs) > 1:
+        eqs.remove((0, 0, 0, False))
     E = len(eqs)
     pi = arb.pi()
     cols = [(oi, name) for oi, o in enumerate(orbits) for name in o["free"]]
