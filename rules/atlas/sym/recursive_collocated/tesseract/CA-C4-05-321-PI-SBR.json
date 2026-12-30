@@ -333,5 +333,6 @@
   [1.0, 1.0, 1.0, 1.0, 0.0001713565816293023]
  ],
  "method": "Mixed-integer orbit selection with independent positive trace weights.",
- "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py tesseract --degree 5 --recursive --out results"}
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py tesseract --degree 5 --recursive --out results"},
+ "interpolation": {"degree": 5, "condition": 88.12382472730383}
 }
