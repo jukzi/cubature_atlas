@@ -1,0 +1,30 @@
+{
+ "id": "CA-S2-04-10-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "copied_from": "rules/literature/2d/sphere/asym/tanaka_2023/CA-S2-04-10-PI-TAN23.json",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 4,
+ "points": 10,
+ "quality": "PI",
+ "status": "proposed",
+ "symmetry": "none",
+ "origin": "literature",
+ "author": "Tatsuhiro Tanaka",
+ "reference": 147,
+ "source": "T. Tanaka (2023), Efficient spherical quadrature rules with positive weights [Dataset], Zenodo DOI 10.5281/zenodo.10042399, CC BY 4.0. Reference to M. Gräf (2013) in dataset. Source file 004-00010.mat; published MD5 014a69f5b7d09cab6680587335391e33; SHA256 46db7dd8325dc482f3d08da63d3a6d62338f984d71697298467f2519c93dd3e1.",
+ "method": "Exact copy of rules/literature/2d/sphere/asym/tanaka_2023/CA-S2-04-10-PI-TAN23.json; nodes and weights unchanged. Convert the published polar theta and azimuthal phi directly to Cartesian coordinates, and multiply original weights (sum 1) by 4π for the unit sphere surface measure; no refitting, rotation or alteration.",
+ "nodes": [
+  [0.0, 0.0, 1.0, 1.259664201701182],
+  [0.904287048133782, 0.0, 0.42692497534987456, 1.214166157999818],
+  [0.45375605782094525, 0.8863650619724188, 0.09199139582278926, 1.2106261508857115],
+  [-0.4698066211057767, 0.7497734124269084, 0.4659630551694868, 1.103575909775238],
+  [-0.9294440628973475, -0.27256284279164855, 0.2486829923300075, 1.3830101435755375],
+  [0.033623579604547316, -0.9309545091426062, 0.3635837686168427, 1.3443846481071222],
+  [0.7295301419321122, -0.5580879679458405, -0.395377783956806, 1.1073910784047514],
+  [0.46849585290750917, 0.338180827497063, -0.8161772869431415, 1.2411966568238302],
+  [-0.5980746435278445, 0.5484466379616817, -0.5843911413407717, 1.3241127611553307],
+  [-0.35265282773911955, -0.5803787830129834, -0.7340275548751363, 1.3782429059306516]
+ ],
+ "interpolation": {"degree": 2, "condition": 1.1181036972298228}
+}
