@@ -82,6 +82,53 @@ class EmbeddedTests(unittest.TestCase):
         self.assertEqual(found['status'],'no_reduction')
         self.assertIn('full column rank',found['reason'])
 
+    def test_square_interpolation_rank_requires_exact_dimension(self):
+        from embedding import _interpolation_full_rank
+        hi = rule('square', 9, [[0,0,1.]]*6)
+        hi['interpolation'] = {'degree':2,'condition':2.}
+        self.assertTrue(_interpolation_full_rank(hi,7,6))
+        self.assertFalse(_interpolation_full_rank(hi,1,6))
+        self.assertFalse(_interpolation_full_rank(hi,7,7))
+        hi['interpolation']['condition'] = 1e15
+        self.assertFalse(_interpolation_full_rank(hi,7,6))
+        arbitrary=np.array([[.1,.05],[.3,.2],[.4,.7],[.6,.1],[.25,.4],[.8,-.25]])
+        hi=rule('square',5,np.c_[arbitrary,np.full(6,2/3)].tolist())
+        hi['interpolation']={'degree':2,'condition':20.}
+        # A proposed rule's copied/stale interpolation metadata must not
+        # stand in for a new rank calculation. Only proved stock opts in.
+        self.assertEqual(compute(hi,budget=1)['status'],'unavailable')
+        self.assertEqual(compute(hi,budget=1,trusted_interpolation=True)['status'],'no_reduction')
+
+    def test_reflection_block_rank_matches_dense_rank(self):
+        from embedding import _reduced_full_rank
+        from add_interpolation import preferred_reduction, evaluation_matrix
+        # A cross, including axis and center stabilizers, so block rows
+        # with vanishing characters cannot be counted as independent.
+        x = np.array([[0,0], [1,0], [-1,0], [0,1], [0,-1.]])
+        for domain in ('square','disk'):
+            r = preferred_reduction(domain,x)
+            for degree in (1,2,3,4):
+                rank = np.linalg.matrix_rank(evaluation_matrix(domain,degree,x))
+                self.assertEqual(rank == len(x),
+                    _reduced_full_rank(domain,degree,x,1<<28,None,r))
+        x = np.array([[.2,.3],[.3,.2],[.4,.1],[.1,.4],[.2,.2]])
+        r = preferred_reduction('triangle',x)
+        for degree in (1,2,3,4):
+            rank = np.linalg.matrix_rank(evaluation_matrix('triangle',degree,x))
+            self.assertEqual(rank == len(x),
+                _reduced_full_rank('triangle',degree,x,1<<28,None,r))
+
+    def test_streamed_reflection_qr(self):
+        from embedding import _reduced_full_rank
+        from add_interpolation import preferred_reduction
+        t=np.linspace(-1,1,11)
+        # Construct exact signed coordinates rather than tolerance symmetry.
+        t=np.r_[-np.arange(5,0,-1)/5,0.,np.arange(1,6)/5]
+        x=np.array(list(itertools.product(t,t)))
+        r=preferred_reduction('square',x)
+        self.assertEqual(len(r[0][2]),4)
+        self.assertTrue(_reduced_full_rank('square',20,x,380_000,None,r))
+
     def test_wrong_degree_duplicates_wrong_quality_and_weights(self):
         high=simpson()
         meta=dict(degree=1,points=1,status='found',weights=[[1,2.0]],quality='PI')
