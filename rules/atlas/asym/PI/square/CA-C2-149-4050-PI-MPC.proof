@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-149-4050-PI-MPC",
+ "file": "rules/atlas/asym/PI/square/CA-C2-149-4050-PI-MPC.json",
+ "domain": "square",
+ "degree": 149,
+ "points": 4050,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "70de8a66990deeb3",
+ "stored": {
+  "res_bound": 1.7406375624528134e-13,
+  "res_ok": true,
+  "margin_exact": 0.0001612857881332,
+  "minw_exact": 7.418292558624356e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.234221221257018e-16,
+  "kratio": 0.6676344993912642,
+  "mode": "sym2",
+  "equations": 5625,
+  "unknowns": 6075,
+  "dist": 9.747829854711368e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 85.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
