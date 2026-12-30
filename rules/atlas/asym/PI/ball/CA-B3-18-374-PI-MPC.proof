@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-18-374-PI-MPC",
+ "file": "rules/atlas/asym/PI/ball/CA-B3-18-374-PI-MPC.json",
+ "domain": "ball",
+ "degree": 18,
+ "points": 374,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f3e3988a3f4cb381",
+ "stored": {
+  "res_bound": 1.6200025958801584e-16,
+  "res_ok": true,
+  "margin_exact": 0.004487284304285133,
+  "minw_exact": 0.002566109244604233,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 1.4205597946532263e-14,
+  "r": 7.575627069775745e-14,
+  "equations": 53,
+  "unknowns": 53,
+  "free": 0,
+  "orbits": 20,
+  "contraction": 1.351564340339212e-10,
+  "ratio": 0.5000000001090479,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.56,
+ "ok_stored": true,
+ "ok_exist": true
+}

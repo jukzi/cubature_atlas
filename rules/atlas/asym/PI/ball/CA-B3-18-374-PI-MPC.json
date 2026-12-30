@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Warm rule rules/atlas/sym/PI/ball/CA-B3-19-415-PI-MSYM.json; removed/demoted orbit 415→414; removed/demoted orbit 414→406; removed/demoted orbit 406→394; removed/demoted orbit 394→382; removed/demoted orbit 382→376; removed/demoted orbit 376→374; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials. Warm rule C:\\projekte\\claude\\cubature_atlas\\rules\\minimal_fully_symmetric\\ball\\CA-B3-21-508-PI-MSYM.json; removed/demoted orbit 508→484; removed/demoted orbit 484→468; removed/demoted orbit 468→461; removed/demoted orbit 461→443; removed/demoted orbit 443→431; removed/demoted orbit 431→415; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials. Warm strictly positive orthogonal orbit continuation from the exact 692-point predecessor (content fingerprint 443676ed19336043), using direct nearest-class demotions and alternative whole-orbit deletion, optionally homotopy with the removed/demoted orbit contribution varied and the remaining system refit, analytic mapped-coordinate and log-mass Jacobian, and column-scaled damped minimum-norm Gauss–Newton. Every accepted move reduces actual point count and passes full independent numerical checks. Direct octahedral orbit fit from a positive degree-21 Lebedev × Gauss-Jacobi radial product (1020 points), shrunk to maximum radius 0.95 before fitting. Genuinely orthonormal Cartesian ball Gegenbauer polynomials averaged over coordinate permutations and projected to their numerically confirmed rank-67 invariant range; analytic radial-map Jacobian and strictly positive logarithmic orbit masses with column-scaled damped minimum-norm Gauss–Newton. Twelve actual accepted whole-orbit deletions and demotions reduced 1020 to 692 points; full independent numerical checks on the final rule. This is a new searched rule, not an unchanged literature rule.",
  "reproduce": {"script": "code/ball_harmonic_search.py", "seed": 42, "command": "python code/ball_harmonic_search.py --degree 18 --family minimal_pointcount_for_degree_n_PI --starter auto --seed 42 --tries 3 --seconds 480.0 --out DIR --sphere-family rules/atlas/sym/PI --from-rule rules/atlas/sym/PI/ball/CA-B3-19-415-PI-MSYM.json"},
@@ -387,5 +387,6 @@
   [0.6354506442142736, 0.3933638563942922, 0.6354506442142736, 0.004840111246688378],
   [0.6354506442142736, 0.6354506442142736, -0.3933638563942922, 0.004840111246688378],
   [0.6354506442142736, 0.6354506442142736, 0.3933638563942922, 0.004840111246688378]
- ]
+ ],
+ "interpolation": {"degree": 10, "condition": 5.4395107862310255}
 }
