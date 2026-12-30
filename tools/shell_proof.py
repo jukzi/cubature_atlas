@@ -135,6 +135,8 @@ def shell_product_proof(n, Xq, Wq):
     if m != radial_count(n) or N % m:
         return bad("not a spherical product rule: %d shells, %d nodes, degree %d" % (m, N, n))
     S = N // m
+    if np.any(np.bincount(shell, minlength=m) != S):
+        return bad("product shells have unequal direction counts")
     try:
         br = brackets(m, radii ** 2)
         enc = weights(br)
@@ -196,9 +198,158 @@ def shell_product_proof(n, Xq, Wq):
     return stored, exist
 
 
+
+def compact_orbits(Xq, Wq):
+    """Exact signed/permutation orbits with 1, 2 or 3 equal nonzero coordinates."""
+    from itertools import product, permutations
+    nodes = {tuple(p): w for p,w in zip(Xq,Wq)}
+    if len(nodes) != len(Wq):
+        return None
+    used, out = set(), []
+    for p,w in nodes.items():
+        if p in used:
+            continue
+        rep = tuple(sorted(abs(x) for x in p))
+        nonzero = [x for x in rep if x]
+        if not nonzero or not all(x == nonzero[0] for x in nonzero):
+            return None
+        image = {tuple(s*x for s,x in zip(sign,q)) for q in set(permutations(rep))
+                 for sign in product((-1,1),repeat=3)}
+        if used & image or any(nodes.get(q) != w for q in image):
+            return None
+        used.update(image)
+        # Exact support masks count each sign image with its multiplicity.
+        supports = [tuple(x != 0 for x in q) for q in image]
+        out.append((nonzero[0],w,len(nonzero),supports))
+    return out if len(used)==len(nodes) else None
+
+
+def compact_shell_proof(n,Xq,Wq):
+    """Krawczyk on invariant monomials with squared orbit coordinates and weights.
+
+    Each representative is on an axis, edge-diagonal or body-diagonal.
+    Its full orbit is verified exactly before the reduction, so odd or
+    permuted equations are automatic, and an exact solution of the reduced
+    polynomial system is itself fully symmetric. All interval operations use
+    the existing 160-bit outward-rounded fixed point arithmetic.
+    """
+    from ball_proof import FX, FX0, FX1, ONE, fx_float, PI_FR, moments
+    base = dict(margin_exact=min(1-math.sqrt(float(max(sum(x*x for x in p) for p in Xq))),
+                                math.sqrt(float(min(sum(x*x for x in p) for p in Xq)))-RF),
+                minw_exact=float(min(Wq)))
+    base["quality_exact"] = ("P" if min(Wq)>0 else "N")+("I" if base["margin_exact"]>=-INSIDE_TOL else "O")
+    mode = "shell-compact-oh"
+    def fail(reason,stored=None):
+        return (stored or dict(res_bound=INF,res_ok=False,**base),dict(proved=False,mode=mode,reason=reason))
+    orbits = compact_orbits(Xq,Wq)
+    if not orbits:
+        return fail("not an exact compact signed-permutation orbit partition")
+    # Keep one equation from each permutation of the even exponents.
+    equations = [(a,m*(1-R**(sum(a)+3))/(1-R**3))
+                 for a,m in moments(n) if a[0]>=a[1]>=a[2] and all(x%2==0 for x in a)]
+    K, J = len(equations), len(orbits)
+    M = 2*J
+    if M < K:
+        return fail("more independent equations than orbit parameters")
+    vol_scale = Fraction(4,3)*(1-R**3)
+    vol = FX(FX.frac(PI_FR[0]*vol_scale).lo,FX.frac(PI_FR[1]*vol_scale).hi)
+    inv_vol = FX(ONE*ONE//vol.hi,-((-ONE*ONE)//vol.lo))
+    t0 = [FX.frac(a*a) for a,w,k,support in orbits]
+    w0 = [FX.frac(w)*inv_vol for a,w,k,support in orbits]
+    # Number of nodes in the orbit that contribute to each even monomial.
+    coefficients = [[sum(all(not exp or mask[d] for d,exp in enumerate(a)) for mask in orbit[3])
+                     for orbit in orbits] for a,m in equations]
+    degrees = [sum(a)//2 for a,m in equations]
+    expect = [FX.frac(m) for a,m in equations]
+
+    def powers(t):
+        result=[FX1]
+        for _ in range(n//2):
+            result.append(result[-1]*t)
+        return result
+
+    def evaluate(ts,ws):
+        pv=[powers(t) for t in ts]
+        F=[]; D=[]
+        for i,k in enumerate(degrees):
+            current=-expect[i]
+            jt=[FX0]*J
+            jw=[FX0]*J
+            for j,c in enumerate(coefficients[i]):
+                if not c:
+                    continue
+                cf=FX(c*ONE,c*ONE)
+                jw[j]=cf*pv[j][k]
+                current=current+ws[j]*jw[j]
+                if k:
+                    jt[j]=cf*ws[j]*FX(k*ONE,k*ONE)*pv[j][k-1]
+            F.append(current)
+            D.append(jt+jw)
+        return F,D
+
+    F0,D0=evaluate(t0,w0)
+    res=max(v.mag() for v in F0)*(1+1e-12)+1e-30
+    stored=dict(res_bound=float(res),res_ok=bool(res<=RES_TOL),**base)
+    if not stored["res_ok"]:
+        return fail("stored normalized moments fail",stored)
+    Dm=np.array([[x.mid() for x in row] for row in D0])
+    try:
+        # The floating matrices are only a choice of affine plane and
+        # preconditioner; the inclusion test itself is exact interval math.
+        A=np.linalg.pinv(Dm)
+        C=np.linalg.inv(Dm@A)
+    except np.linalg.LinAlgError:
+        return fail("singular orbit Jacobian",stored)
+    Af=[[fx_float(x) for x in row] for row in A]
+    Cf=[[fx_float(x) for x in row] for row in C]
+
+    def dot(row,col):
+        value=FX0
+        for a,b in zip(row,col):
+            value=value+a*b
+        return value
+
+    CF=[dot(row,F0) for row in Cf]
+    rho=max(x.mag() for x in CF)*4+1e-30
+    for _ in range(20):
+        radius=FX.frac(Fraction(rho)).hi
+        box=[FX(-radius,radius)]*K
+        shift=[dot(row,box) for row in Af]
+        tb=[t+v for t,v in zip(t0,shift[:J])]
+        wb=[w+v for w,v in zip(w0,shift[J:])]
+        _,D=evaluate(tb,wb)
+        DA=[[dot(row,[Af[j][k] for j in range(M)]) for k in range(K)] for row in D]
+        ok=True
+        for i,row in enumerate(Cf):
+            enclosure=-CF[i]
+            for k in range(K):
+                enclosure=enclosure+((FX1 if i==k else FX0)-dot(row,[DA[j][k] for j in range(K)]))*box[k]
+            if not (-radius<enclosure.lo and enclosure.hi<radius):
+                ok=False
+                break
+        if ok:
+            # r^2 is k*t; require every exact point to be strictly in the shell.
+            inside=all(t.lo*k>ONE//4 and t.hi*k<ONE for t,(_,_,k,_) in zip(tb,orbits))
+            positive=all(w.lo>0 for w in wb)
+            if not inside or not positive:
+                return fail("certified box is not strictly positive/interior",stored)
+            # |sqrt(t+e)-sqrt(t)| <= |e|/sqrt(t); weights are normalized.
+            dx=max(shift[j].mag()/float(orbits[j][0]) for j in range(J))
+            dw=max((shift[J+j]*vol).mag() for j in range(J))
+            dist=float(np.nextafter(max(dx,dw)*(1+1e-9),INF))
+            return stored,dict(proved=True,mode=mode,dist=dist,pos=True,neg=False,inside=True,
+                               outside=False,orbits=J,equations=K,unknowns=M,
+                               weights_proved="P",quality_proved="PI")
+        rho*=4
+    return fail("Krawczyk test failed",stored)
+
+
 def check(n, Xq, Wq):
-    """Entry point of tools/verify_rigorous.py (only product rules are proved)."""
+    """Prove compact fully symmetric or spherical product shell rules."""
     import verify_rigorous
     import verify_sphere
     verify_sphere.bind(verify_rigorous)
+    compact_stored, compact_exist = compact_shell_proof(n,Xq,Wq)
+    if compact_stored.get("res_ok") and compact_exist.get("proved"):
+        return compact_stored, compact_exist
     return shell_product_proof(n, Xq, Wq)
