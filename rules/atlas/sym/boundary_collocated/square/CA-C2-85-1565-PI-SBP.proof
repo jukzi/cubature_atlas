@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-85-1565-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/square/CA-C2-85-1565-PI-SBP.json",
+ "domain": "square",
+ "degree": 85,
+ "points": 1565,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e44060a8c25aaeff",
+ "stored": {
+  "res_bound": 5.585255799695078e-14,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 1.3101397510819837e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.3338536390768785e-16,
+  "kratio": 0.6666764644726395,
+  "mode": "sym8",
+  "equations": 484,
+  "unknowns": 585,
+  "dist": 2.2244841838816033e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.76,
+ "ok_stored": true,
+ "ok_exist": true
+}
