@@ -933,6 +933,19 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(search.admissible_lower_bound("minimal_fully_symmetric","sphere",1,"PI")[0],6)
         self.assertEqual(search.admissible_lower_bound("foo","square",4,"PO")[0],6)
 
+    def test_positive_sphere_global_bounds(self):
+        for family in (search.PI, "equal_weights", "minimal_fully_symmetric"):
+            for degree, minimum in ((2, 4), (3, 6), (4, 10), (5, 12),
+                                    (6, 18), (7, 22), (8, 25), (9, 32),
+                                    (11, 44), (51, 750)):
+                with self.subTest(family=family, degree=degree):
+                    expected = max(6, minimum) if family == "minimal_fully_symmetric" else minimum
+                    self.assertEqual(search.admissible_lower_bound(family, "sphere", degree, "PI")[0], expected)
+        for quality in ("NI", "NO", "PO"):
+            # Signed/exterior rules have different hypotheses.
+            self.assertEqual(search.admissible_lower_bound(search.PI, "sphere", 6, quality)[0],
+                             16 + int(quality != "PO"))
+
     def test_impossible_caps_skip_without_solver_failure(self):
         opts = SimpleNamespace(tries=4, seed=42, timeout=30)
         for q in ("NO","PO"):

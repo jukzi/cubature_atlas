@@ -374,6 +374,29 @@ def admissible_lower_bound(family, dom, n, quality):
         # its polynomial relation prevents directly using the full-space
         # dimension in the preceding formula.
         strengthen(2*atlas.DIM[dom], "orthogonal linear/quadratic evaluation ranks")
+    if dom == "sphere" and quality == "PI":
+        # The S² bounds concern strictly positive weights at unit-sphere
+        # points; never transfer them to signed or off-sphere rules.
+        # Degree monotonicity permits the preceding odd degree when n is even.
+        if n >= 3:
+            m = (n-1)//2
+            fisher = (m+1)*(m+2)
+            strengthen(fisher, "positive spherical Fisher bound")
+        if n >= 4:
+            # At N=9, P2 evaluation is square and orthogonal, each weight
+            # 1/9. A distinct node has inner product (-1 +/- sqrt(6))/5
+            # with the other nodes (roots of K2). The linear moment would
+            # force 4+3/(2*sqrt(6)) such plus roots, not an integer.
+            strengthen(10, "no tight positive sphere degree-four formula")
+        if n >= 6:
+            # Gorbachev (2026), arXiv:2610.14287, Section 5.
+            strengthen(18, "positive sphere degree-six bound (Gorbachev)")
+        if n >= 7:
+            # Cheng--Yu (2026), arXiv:2609.40210, Theorem 1.1 and §6.1.
+            # Strict rational inequality is rounded by integer arithmetic.
+            strengthen(fisher+2, "positive sphere Fisher gap (Cheng--Yu)")
+            rational = (160*m*m+400*m+220)//147+1
+            strengthen(rational, "positive sphere rational cap bound (Cheng--Yu)")
     if n == 3 and dom == "tetra" and quality in ("PI","PO","NO"):
         # The tetrahedron's homogeneous barycentric cubic moment tensor
         # has an exact 5-term Hammer decomposition: barycentric columns
