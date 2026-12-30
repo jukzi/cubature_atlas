@@ -39,6 +39,13 @@ SAFE_IMAGE_NAME = re.compile(r"^[A-Za-z0-9._-]+\.png$")
 SAFE_RULE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
 SAFE_QUALITY = re.compile(r"^[A-Z0-9_-]{1,8}$")
 
+# Version 1 lower-bounds the byte count of the selected, uploaded files.
+# Bump the version if preview_member changes in a way that can remove files
+# formerly included in the size hint. Older/unknown formats can still be
+# extracted using the archive's authoritative size and path checks.
+PREVIEW_NAME = re.compile(r"site-preview-v([1-9][0-9]*)-minbytes-([0-9]{1,20})")
+
+
 
 class SiteSizeLimit(ValueError):
     pass
@@ -57,6 +64,55 @@ def repo_path():
     return "repos/" + os.environ["GITHUB_REPOSITORY"]
 
 
+def preview_member(filename, names):
+    """The preview subset, shared by archive extraction and build-size hints."""
+    p = PurePosixPath(filename)
+    is_data = (len(p.parts) == 2 and p.parts[0] == "data" and p.name.startswith("pts-") and
+               (p.name.endswith(".json.gz") or (p.suffix == ".json" and filename + ".gz" not in names)))
+    is_font = len(p.parts) == 2 and p.parts[0] == "fonts" and p.suffix == ".woff2"
+    is_rule_image = len(p.parts) == 2 and p.parts[0] == "rule-images" and (p.name == "manifest.json" or p.suffix == ".png")
+    return (filename in ("index.html", "de/index.html", "ru/index.html", "zh/index.html", "404.html",
+                        "rules/index.html", "de/rules/index.html", "ru/rules/index.html", "zh/rules/index.html", ".nojekyll")
+            or is_data or is_rule_image or is_font)
+
+
+def preview_artifact_name(site):
+    """Name a preview with a conservative lower bound on selected ZIP bytes.
+
+    The upload action excludes hidden files by default. Don't count them,
+    symlinks or directories; even if some are uploaded, undercounting is
+    safe. Ignore legacy JSON too: if a gzip companion is uploaded instead,
+    the raw JSON's size might not be a bound. No file contents are read.
+    The site must be complete (including the PR rule images) before naming.
+    """
+    total = 0
+    for path in site.rglob("*"):
+        rel = path.relative_to(site)
+        if any(part.startswith(".") for part in rel.parts):
+            continue
+        if not path.is_file() or path.is_symlink():
+            continue
+        if any(parent.is_symlink() for parent in path.parents
+               if parent != site and parent.is_relative_to(site)):
+            continue
+        filename = rel.as_posix()
+        if len(rel.parts) == 2 and rel.parts[0] == "data" and path.suffix == ".json":
+            continue
+        if preview_member(filename, ()):
+            total += path.stat().st_size
+    return "site-preview-v1-minbytes-%d" % total
+
+
+def preview_size_hint(artifact):
+    """Unknown/legacy names don't make any early size decision."""
+    match = PREVIEW_NAME.fullmatch(artifact.get("name", ""))
+    return int(match[2]) if match and match[1] == "1" else None
+
+
+def artifact_matches(actual, name):
+    return actual == name or (name == "site-preview" and actual.startswith("site-preview-v"))
+
+
 def _find_artifact_in_runs(runs, name):
     for run in runs:
         # The status filter of the API can miss finished runs, so the conclusion is checked here.
@@ -66,7 +122,7 @@ def _find_artifact_in_runs(runs, name):
             continue
         artifacts = api(repo_path() + "/actions/runs/" + str(run["id"]) + "/artifacts")["artifacts"]
         for artifact in artifacts:
-            if artifact["name"] == name and not artifact["expired"]:
+            if artifact_matches(artifact["name"], name) and not artifact["expired"]:
                 return artifact, run
     return None
 
@@ -113,12 +169,7 @@ def extract(artifact, dest, remaining, preview=False):
                         stat.S_ISLNK(mode) or p in seen):
                     raise ValueError("Unsafe artifact path: " + info.filename)
                 seen.add(p)
-                is_data = (len(p.parts) == 2 and p.parts[0] == "data" and p.name.startswith("pts-") and
-                           (p.name.endswith(".json.gz") or (p.suffix == ".json" and info.filename + ".gz" not in names)))
-                is_font = len(p.parts) == 2 and p.parts[0] == "fonts" and p.suffix == ".woff2"
-                is_rule_image = len(p.parts) == 2 and p.parts[0] == "rule-images" and (p.name == "manifest.json" or p.suffix == ".png")
-                if preview and not (info.filename in ("index.html", "de/index.html", "ru/index.html", "zh/index.html", "404.html",
-                        "rules/index.html", "de/rules/index.html", "ru/rules/index.html", "zh/rules/index.html", ".nojekyll") or is_data or is_rule_image or is_font):
+                if preview and not preview_member(info.filename, names):
                     continue
                 selected.append(info)
                 total += info.file_size
@@ -300,6 +351,11 @@ def assemble(dest, manifest):
         entry = {"number": n, "sha": head["sha"], "run": run["html_url"]}
         pr_dir = dest / "pr-preview" / ("pr-%d" % n)
         try:
+            hint = preview_size_hint(artifact)
+            if hint is not None and hint > remaining:
+                print("Artifact %s needs at least %d bytes; only %d remain, skipping download."
+                      % (artifact["id"], hint, remaining), flush=True)
+                raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
             remaining -= extract(artifact, pr_dir, remaining, preview=True)
         except SiteSizeLimit:
             print("::warning::PR %d preview omitted: insufficient Pages space" % n)

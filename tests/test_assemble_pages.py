@@ -53,6 +53,97 @@ class PagesTests(unittest.TestCase):
             self.assertFalse(result[0].get("omitted", False))
             self.assertTrue(result[1]["omitted"])
 
+    def test_preview_metadata_counts_only_conservative_selected_bytes(self):
+        files = {
+            "index.html": b"view", "de/index.html": b"de",
+            "fonts/font.woff2": b"font", "rule-images/manifest.json": b"{}",
+            "rule-images/rule.png": b"PNG", "data/pts-cube.json.gz": b"gzip",
+            "data/pts-cube.json": b"old data", "data/pts-square.json": b"legacy",
+            ".nojekyll": b"hidden", "downloads/atlas.zip": b"unselected",
+            "rule-images/script.js": b"unselected", "rules/unneeded.html": b"unselected",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp) / "site"
+            site.mkdir()
+            for filename, contents in files.items():
+                target = site / filename
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(contents)
+            try:
+                (site / "fonts" / "link.woff2").symlink_to(site / "downloads" / "atlas.zip")
+            except (OSError, NotImplementedError):
+                pass  # Some Windows accounts cannot create symlinks.
+            name = p.preview_artifact_name(site)
+            artifact = {"name": name, "id": 1}
+            expected = sum(map(len, list(files.values())[:6]))
+            self.assertEqual(p.preview_size_hint(artifact), expected)
+
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as archive:
+                for filename, contents in files.items():
+                    if not filename.startswith("."):
+                        archive.writestr(filename, contents)
+            def download(*_args, stdout, **_kwargs):
+                stdout.write(buf.getvalue())
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), \
+                    patch.object(p.subprocess, "run", side_effect=download):
+                exact = p.extract(artifact, Path(tmp) / "output", 10000, preview=True)
+            self.assertEqual(exact, expected + len(files["data/pts-square.json"]))
+
+    def test_preview_artifact_selection_is_compatible_with_legacy_and_bad_hints(self):
+        self.assertTrue(p.artifact_matches("site-preview", "site-preview"))
+        self.assertTrue(p.artifact_matches("site-preview-v1-minbytes-99", "site-preview"))
+        self.assertEqual(p.preview_size_hint({"name": "site-preview-v1-minbytes-99"}), 99)
+        for name in ("site-preview", "site-preview-v2-minbytes-99",
+                     "site-preview-v1-minbytes-bad", "site-preview-v1-minbytes--1",
+                     "site-preview-v1-minbytes-" + "9"*21):
+            self.assertTrue(p.artifact_matches(name, "site-preview"))
+            self.assertIsNone(p.preview_size_hint({"name": name}))
+        self.assertFalse(p.artifact_matches("site-main", "site-preview"))
+        self.assertFalse(p.artifact_matches("site-preview-example", "site-preview"))
+        self.assertFalse(p.artifact_matches("site-preview-v1-minbytes-99", "site-main"))
+
+    def test_oversized_hint_skips_download_but_later_smaller_preview_fits(self):
+        import json
+        def pr(n):
+            return {"number": n, "updated_at": str(n), "head": {
+                "sha": str(n), "ref": str(n), "repo": {"full_name": "owner/repo"}}}
+        names = {3: "site-preview-v1-minbytes-71", 2: "site-preview", 1: "site-preview-v1-minbytes-20"}
+        def artifact(branch, name, event, sha=None):
+            if name == "site-main" and event != "push":
+                return None
+            if name == "site-main":
+                return {"id": 0, "name": name}, {"created_at": "1", "html_url": "https://example.com/run"}
+            return {"id": int(branch), "name": names[int(branch)]}, {"html_url": "https://example.com/run"}
+        seen = []
+        def extract(artifact, _dest, remaining, preview=False):
+            seen.append((artifact["id"], remaining))
+            return {0: 30, 2: 50, 1: 20}[artifact["id"]]
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), \
+                patch.object(p, "LIMIT", 100), patch.object(p, "pages", return_value=[pr(1), pr(2), pr(3)]), \
+                patch.object(p, "artifact_for", side_effect=artifact), patch.object(p, "extract", side_effect=extract):
+            manifest = Path(tmp) / "manifest.json"
+            p.assemble(Path(tmp), manifest)
+            result = json.loads(manifest.read_text())
+        self.assertEqual(seen, [(0, 100), (2, 70), (1, 20)])
+        self.assertEqual([x.get("omitted", False) for x in result], [True, False, False])
+
+    def test_low_hint_does_not_override_real_archive_validation(self):
+        for name, remaining, error in (("index.html", 1, p.SiteSizeLimit),
+                                       ("../bad", 10, ValueError)):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w") as z:
+                    z.writestr(name, "long")
+                def download(*_args, stdout, **_kwargs):
+                    stdout.write(buf.getvalue())
+                artifact = {"id": 1, "name": "site-preview-v1-minbytes-0"}
+                dest = Path(tmp) / "preview"
+                with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p.subprocess, "run", side_effect=download):
+                    with self.assertRaises(error):
+                        p.extract(artifact, dest, remaining, preview=True)
+                self.assertFalse(dest.exists())
+
     def test_extract_keeps_rule_images_only(self):
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as z:

@@ -95,10 +95,16 @@ jobs:
         run: |
           pip install matplotlib
           python tools/render_pr_rules.py --base HEAD^1 --out site/rule-images
+      - name: Measure selected preview bytes
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
+        id: preview
+        run: |
+          name=$(python -c 'from pathlib import Path; from tools.assemble_pages import preview_artifact_name; print(preview_artifact_name(Path("site")))')
+          echo "artifact=$name" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v6
         if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
         with:
-          name: site-preview
+          name: ${{ steps.preview.outputs.artifact }}
           path: site
           retention-days: 90
       - uses: actions/upload-artifact@v6
