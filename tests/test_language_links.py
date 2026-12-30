@@ -237,8 +237,8 @@ for(const prefix of ['/cubature_atlas/','/cubature_atlas/pr-preview/pr-412/']){
       assert.equal(cube.children[4].children[0].textContent,texts.domGoRule);
       const tesseract=cards.find(x=>x.id==='dom-tesseract'),pentatope=cards.find(x=>x.id==='dom-pentatope');
       assert.ok(tesseract&&pentatope);
-      for(const [dom,name] of [['hyperball','Hyperball'],['sphere3','Hypersphere']]){
-        const card=cards.find(x=>x.id==='dom-'+dom);assert.ok(card);assert.equal(card.children[0].children[1],name);
+      for(const [dom,names] of [['hyperball',{en:'Hyperball',de:'Hyperball',ru:'Гипершар',zh:'超球体'}],['sphere3',{en:'Hypersphere',de:'Hypersphäre',ru:'Гиперсфера',zh:'超球面'}]]){
+        const card=cards.find(x=>x.id==='dom-'+dom);assert.ok(card);assert.equal(card.children[0].children[1],names[to]);
         assert.equal(card.children[3].innerHTML,texts['domInfo_'+dom]);
       }
       assert.equal(tesseract.children[3].innerHTML,texts.domInfo_tesseract);
