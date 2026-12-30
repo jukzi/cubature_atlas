@@ -35,6 +35,8 @@ BASIC = ("triangle", "square", "tetra", "cube")
 SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
 ALL = SOLIDS + ("disk",)
 FOUR_D = ("tesseract", "pentatope")
+NEW_DOMAINS = ("shell", "torus", "cylinder", "cone", "sphere3", "hyperball")
+NEW_VOLUMES = ("shell", "cylinder", "cone", "hyperball")
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
 INTERPOLATORY_DOMAINS = ("torus", "shell", "cylinder", "cone", "sphere3", "hyperball", "pyramid")
 COLLOCATED_4D_MAX_DEGREE = 11
@@ -45,15 +47,17 @@ FIXED = ()
 DISABLED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes", "polyquad_wv")
 DOMAINS = {
     **{f: BASIC + FOUR_D for f in BOUNDARY},
-    "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D,
+    "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D + NEW_DOMAINS,
     **{f: () for f in DISABLED},
-    "equal_weights": ALL + ("shell", "torus"),
+    "equal_weights": ALL + NEW_DOMAINS,
     "interpolation": INTERPOLATORY_DOMAINS,
-    "theoretical_weights": ALL + ("shell", "torus"),
-    PI: ALL + FOUR_D,
-    PI[:-2]+"PO": BASIC + ("pyramid",),
-    **{PI[:-2]+q: BASIC for q in ("NI", "NO")},
+    "theoretical_weights": ALL + NEW_DOMAINS,
+    PI: ALL + FOUR_D + NEW_DOMAINS,
+    PI[:-2]+"PO": BASIC + ("pyramid",) + NEW_VOLUMES,
+    PI[:-2]+"NI": BASIC + NEW_DOMAINS,
+    PI[:-2]+"NO": BASIC + NEW_VOLUMES,
 }
+DOMAINS[BOUNDARY[0]] += ("disk", "ball", "shell")
 
 
 @dataclass(frozen=True)
@@ -189,6 +193,8 @@ def size(dom, n):
     """Independent moments through n, using the sphere relation x²+y²+z²=1."""
     if dom == "sphere":
         return (n+1)**2
+    if dom == "sphere3":
+        return (n+1)*(n+2)*(2*n+3)//6
     if dom == "torus":
         return comb(n+3,3) - (comb(n-1,3) if n>=4 else 0)
     return comb(n+atlas.DIM[dom], atlas.DIM[dom])
@@ -351,7 +357,9 @@ def admissible_lower_bound(family, dom, n, quality):
             reasons.append(reason)
     if n >= 3 and dom == "pyramid" and quality.startswith("P"):
         strengthen(_pyramid_cubic_positive_lower(), "positive pyramid cubic commutator sign obstruction")
-    if n == 1 and quality == "PO":
+    if n == 1 and quality == "PI" and dom in ("shell", "torus", "sphere", "sphere3"):
+        strengthen(2, "centroid lies outside the domain")
+    if n == 1 and quality == "PO" and dom not in ("shell", "torus", "sphere", "sphere3"):
         # A single node exact for constants and linears is the centroid.
         strengthen(2, "one-node rule must be the interior centroid")
     if dom == "disk" and n >= 6 and quality == "PI":
@@ -471,7 +479,7 @@ def _catalog_estimate(family, dom, n, rows):
         near = sorted(rows, key=lambda r: (abs(r.degree-n)+(r.degree-n)%2, r.count))[:5]
         ratios = [r.count/size(dom, r.degree) for r in near]
         return max(lower, round(statistics.median(ratios)*size(dom, n)))
-    dof = atlas.DIM[dom] - int(dom == "sphere")
+    dof = atlas.DIM[dom] - int(dom in ("sphere","sphere3","torus"))
     if family not in ("equal_weights", "theoretical_weights"):
         dof += 1
     return max(lower, ceil(size(dom, n)/dof))
@@ -494,7 +502,7 @@ def estimate(family, dom, n, rows):
     if family in BOUNDARY:
         geometry, weights = 4, 1
     elif family == "equal_weights" or (family == "theoretical_weights" and
-                                       dom in ("sphere","sphere3","ball","hyperball")):
+                                       dom in ("sphere","sphere3","ball","hyperball", "shell","torus","cylinder","cone")):
         geometry, weights = 0, 2
     else:
         return nearby
@@ -817,7 +825,21 @@ class Search:
             for path in dest.glob("disk_*.json"):
                 disk = json.loads(path.read_text())
                 self.fitted(np.asarray(disk["nodes"]), np.asarray(disk["weights"]), "Dihedral disk orbit search.")
+        if script in ("orbit_domain_search.py", "orbit_domain_lattice.py"):
+            for path in sorted(dest.glob(f"{self.dom}-*-{self.n:02d}-*.json")):
+                data = json.loads(path.read_text())
+                rows = np.asarray(data["nodes"],dtype=float)
+                if data["degree"] != self.n or len(rows) != data["points"]:
+                    continue
+                cap = getattr(self,"round_orbit_cap",None)
+                if cap is not None and len(rows)>cap:
+                    continue
+                if atlas.quality(rows[:,-1].min(),atlas.margin(self.dom,rows[:,:-1])) != self.quality:
+                    continue
+                self.fitted(rows[:,:-1], rows[:,-1],
+                            f"Search with {script}; complete orbit layouts and smaller point-count trials.")
         advanced = script in ("round_equal_search.py", "interpolatory_search.py", "collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
+        advanced = advanced or script in ("new_domain_symmetric.py", "ball_sbp_collocated.py", "disk_boundary_collocated_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced:
                 r = load_rule(path)
@@ -1256,7 +1278,7 @@ class Search:
         return self.best is not None or self.external_sym_source is not None
 
     def round_fixed_search(self):
-        """Shell and torus have constant density: reuse an exact proven sibling."""
+        """The new round domains have constant density; reuse an exact proven sibling."""
         from prepare_pr_rules import copy_rule_text, is_proven_and_ready
 
         sibling = "theoretical_weights" if self.family == "equal_weights" else "equal_weights"
@@ -1278,9 +1300,92 @@ class Search:
             elif source.get("status") == "proposed":
                 print(f"Awaiting CI proof of equal-density sibling {source['id']}; not repeating its search.",flush=True)
                 return
-        self.run("round_equal_search.py", "--domain", self.dom, "--degree", self.n,
-                 "--family", self.family, "--seed", self.args.seed, "--tries", self.args.tries,
-                 "--seconds", max(1,self.args.timeout-5))
+        if self.dom in ("shell","torus"):
+            self.run("round_equal_search.py", "--domain", self.dom, "--degree", self.n,
+                     "--family", self.family, "--seed", self.args.seed, "--tries", self.args.tries,
+                     "--seconds", max(1,self.args.timeout-5))
+        else:
+            self.new_direct_search()
+
+    def new_round_orbits(self, seconds, *, symmetric=False, boundary=False):
+        """Dispatch the shell/torus orbit solver and validate its legacy output."""
+        cap = min(self.count-1 if self.count is not None else self.start+self.args.tries*2+8,
+                  self.symmetric_cap if self.symmetric_cap is not None else 10**12,
+                  self.boundary_cap if self.boundary_cap is not None else 10**12)
+        self.round_orbit_cap = cap
+        if cap < self.lower:
+            return
+        if self.n>=9 and not symmetric and not boundary:
+            self.run("orbit_domain_lattice.py", "--domain", self.dom, "--degrees", self.n,
+                     "--seconds", max(.1,seconds*.8))
+        else:
+            group = (48 if self.dom=="shell" else 8) if symmetric or boundary else 1
+            mode = ("--boundary",) if boundary else ()
+            self.run("orbit_domain_search.py", "--domain", self.dom, "--degrees", self.n,
+                     "--min-points", self.lower, "--max-points", cap, "--min-group", group,
+                     "--seconds", max(.1,seconds*.6), "--tries", max(4,self.args.tries*2),
+                     "--seed", self.args.seed, *mode)
+
+    def new_direct_search(self, *, end=None):
+        """Projected Newton warm and cold starts on the missing physical domains."""
+        import gap_search
+        deadline = end if end is not None else time.monotonic()+self.args.timeout
+        rng = np.random.default_rng(self.args.seed)
+        tag = self.meta["tag"] if self.family in ("equal_weights","theoretical_weights") else "MPC"
+        if self.n==1 and self.quality=="PI" and self.dom in ("shell","torus","sphere3"):
+            d = atlas.DIM[self.dom]
+            p = np.zeros(d)
+            p[0] = {"shell":.75,"torus":3.,"sphere3":1.}[self.dom]
+            self.fitted(np.array([p,-p]),np.full(2,atlas.VOL[self.dom]/2),
+                        "Exact equal-weight antipodal centroid pair.")
+            return
+        cap = min(self.upper, self.count-1 if self.count is not None else self.upper, self.symmetric_cap if self.symmetric_cap is not None else self.upper)
+        # New PI rules can be copied from proven matching source families first.
+        near = sorted(self.rows,key=lambda r:(abs(r.degree-self.n),r.count))
+        for count in count_order(min(self.start,cap),self.lower,cap,self.args.tries):
+            if time.monotonic()>=deadline:
+                break
+            if count>cap:
+                continue
+            if size(self.dom,self.n)**2 + size(self.dom,self.n)*count*(atlas.DIM[self.dom]+1)>dense_element_budget():
+                continue
+            central = self.dom in ("sphere3","torus","shell") and count%2==0 and self.quality.endswith("I")
+            # Off-surface projected solutions must respect the algebraic surface,
+            # and the available S3 proof supports antipodal or unisolvent systems.
+            starts = [resize(load_rule(r.path),count,rng) for r in near[:2]]
+            try:
+                result = gap_search.search(self.dom,self.n,tag,[count],self.args.seed+count,
+                                           self.args.tries+len(starts),None,central=central,starts=starts,
+                                           quality=self.quality,deadline=deadline)
+            except (ValueError,np.linalg.LinAlgError) as error:
+                print(f"{self.dom} degree {self.n}: projected fit unavailable: {error}",flush=True)
+                continue
+            if result is not None:
+                self.fitted(*result,"Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.")
+                if self.best:
+                    cap = min(cap,self.count-1)
+                    if cap < self.lower:
+                        break
+
+    def new_pi_search(self):
+        self.compatible_symmetric_incumbent(require_full=False)
+        if self.symmetric_cap is not None and self.symmetric_cap < self.lower:
+            return
+        end = time.monotonic()+self.args.timeout
+        if self.dom in ("shell","torus"):
+            self.new_round_orbits(self.args.timeout*.65)
+        # The axial continuation programs are particularly useful at high grades.
+        if self.dom in ("cylinder","cone") and self.n>=5:
+            rows = sorted((r for r in self.rows if r.degree<self.n and r.quality=="PI"),
+                          key=lambda r:(-r.degree,r.count))
+            if rows:
+                cap = min(self.start+self.args.tries,self.count-1 if self.count is not None else self.upper)
+                if cap>=max(self.lower,rows[0].count):
+                    self.run(f"{self.dom}_degree_extend.py","--source",rows[0].path,"--degree",self.n,
+                             "--points",cap,"--seed",self.args.seed,
+                             "--seconds",max(1,(end-time.monotonic())*.65))
+        if time.monotonic()<end:
+            self.new_direct_search(end=end)
 
     def ball_fixed_search(self):
         """Use constant-density siblings and warm deletion before cold counts.
@@ -1598,7 +1703,7 @@ class Search:
             source = load_rule(row.path)
             # Most rules in the best-PI series are not fully symmetric; avoid
             # expensive proof/symmetry checks on those known mismatches.
-            if require_full and self.dom != "disk" and source.get("symmetry") != "full":
+            if require_full and self.dom not in ("disk","torus","cylinder","cone") and source.get("symmetry") != "full":
                 continue
             if not is_proven_and_ready(row.path):
                 continue
@@ -1874,6 +1979,15 @@ class Search:
                      "--seed", self.args.seed, "--tries", self.args.tries, "--seconds", max(1,self.args.timeout-5))
         elif self.dom in FOUR_D:
             self.four_dimensional()
+        elif self.family == BOUNDARY[0] and self.dom in ("shell","ball","disk"):
+            self.boundary_cap = self.recursive_boundary_cap()
+            if self.dom=="shell":
+                self.new_round_orbits(self.args.timeout,boundary=True)
+            elif self.dom=="ball":
+                self.run("ball_sbp_collocated.py","--degree",self.n,"--seed",self.args.seed,
+                         "--tries",self.args.tries,"--seconds",max(1,self.args.timeout-5),"--eliminate")
+            else:
+                self.run("disk_boundary_collocated_search.py",self.n,"--budget",max(1,self.args.timeout-5))
         elif self.family in FIXED:
             self.formula()
         elif self.family in BOUNDARY:
@@ -1936,9 +2050,23 @@ class Search:
                                     f"nodes required ({self.lower_reason}); allowed maximum {self.symmetric_cap}.")
                 print(self.skip_reason)
                 return None
-            self.symmetric()
-        elif self.dom in ("shell", "torus") and self.family in ("equal_weights", "theoretical_weights"):
+            if self.dom in ("shell","torus"):
+                self.new_round_orbits(self.args.timeout,symmetric=True)
+            elif self.dom in NEW_DOMAINS:
+                cap = min(self.count-1 if self.count is not None else max(self.start*2,self.start+8),
+                          self.symmetric_cap if self.symmetric_cap is not None else 10**12)
+                if cap>=self.lower:
+                    self.run("new_domain_symmetric.py","--domain",self.dom,"--degree",self.n,"--seed",self.args.seed,
+                             "--tries",self.args.tries,"--seconds",max(1,self.args.timeout-5),"--max-points",cap)
+            else:
+                self.symmetric()
+        elif self.dom in NEW_DOMAINS and self.family in ("equal_weights", "theoretical_weights"):
             self.round_fixed_search()
+        elif self.dom in NEW_DOMAINS:
+            if self.family==PI:
+                self.new_pi_search()
+            else:
+                self.new_direct_search()
         elif (self.dom == "ball" and self.family in ("equal_weights", "theoretical_weights")
               and getattr(self.args, "solver", "auto") != "legacy"):
             self.ball_fixed_search()
@@ -1977,8 +2105,8 @@ def main(folder, argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
         epilog="Without --degree or --max-degree, revisit odd-degree gaps and probe higher degrees until interrupted.")
     family_id = None if folder is None else logical_family(folder)
-    parser.add_argument("--domain", "--gebiet", choices=tuple(dict.fromkeys(ALL + FOUR_D + INTERPOLATORY_DOMAINS)) if folder is None else DOMAINS[family_id],
-                        type=lambda s: "tetra" if s.lower()=="tetrahedron" else s.lower())
+    parser.add_argument("--domain", "--gebiet", choices=tuple(dict.fromkeys(ALL + FOUR_D + NEW_DOMAINS + INTERPOLATORY_DOMAINS)) if folder is None else DOMAINS[family_id],
+                        type=lambda s: {"tetrahedron":"tetra","hypersphere":"sphere3"}.get(s.lower(),s.lower()))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)
     group.add_argument("--max-degree", type=positive, help="inclusive upper limit for the odd-degree sweep")

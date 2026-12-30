@@ -16,6 +16,7 @@ import build_atlas as atlas
 from rule_io import write_rule
 
 families = dict(EQW="equal_weights", MPC="minimal_pointcount_for_degree_n_PI", TW="theoretical_weights")
+NEW_DOMAINS = ("shell", "torus", "cylinder", "cone", "sphere3", "hyperball")
 
 
 def _fill_moments(powers, exponents, weights, values, derivative):
@@ -126,9 +127,10 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
     rng = np.random.default_rng(seed)
     d = atlas.DIM[dom]
     vol = atlas.VOL[dom]
+    requested_tag = tag
     free = tag == "MPC"
-    sphere = dom == "sphere"
-    if tag == "TW" and dom in ("ball", "sphere"):
+    sphere = dom in ("sphere", "sphere3") and quality.endswith("I")
+    if tag == "TW" and dom in ("ball", "sphere", *NEW_DOMAINS):
         tag = "EQW"
     basis = None
     if free and quality in ("NI", "NO", "PO") and not central and dom in ("triangle", "square", "tetra", "cube"):
@@ -142,7 +144,10 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             keep = E.sum(1) % 2 == 0
             E, target = E[keep], target[keep]
         if sphere:
-            keep = E[:, 2] <= 1
+            keep = E[:, -1] <= 1
+            E, target = E[keep], target[keep]
+        if dom == "torus" and quality.endswith("I"):
+            keep = E[:, 2] < 4
             E, target = E[keep], target[keep]
         target = target / vol
         # Whiten the moment system using the Gram matrix of the monomials.
@@ -178,8 +183,26 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             X[:, 2] = X[:, 2].clip(floor, 0.9999999)
             h = 1-X[:, 2:]
             X[:, :2] = X[:, :2].clip(-h*(1-floor), h*(1-floor))
+        elif dom in ("cylinder", "cone"):
+            X[:, 2] = X[:, 2].clip(-.9999999 if dom=="cylinder" else 1e-7,.9999999)
+            cap = np.ones(len(X)) if dom=="cylinder" else X[:,2]
+            rho = np.linalg.norm(X[:,:2],axis=1)
+            X[:,:2] /= np.maximum(1,rho/(cap*(1-1e-7)))[:,None]
+        elif dom == "shell":
+            r = np.linalg.norm(X,axis=1)
+            X[r==0,0] = .75
+            r = np.linalg.norm(X,axis=1)
+            X *= (np.clip(r,.5000001,.9999999)/r)[:,None]
+        elif dom == "torus":
+            rho = np.linalg.norm(X[:,:2],axis=1)
+            u = np.arctan2(X[:,1],X[:,0])
+            v = np.arctan2(X[:,2],rho-2)
+            X[:] = np.c_[(2+np.cos(v))*np.cos(u),(2+np.cos(v))*np.sin(u),np.sin(v)]
         else:
             r = np.linalg.norm(X, axis=1, keepdims=True)
+            if sphere:
+                X[r[:,0]==0,0] = 1
+                r = np.linalg.norm(X, axis=1, keepdims=True)
             X /= r if sphere else np.maximum(1, r)
         if central:
             pairs = len(p)//2
@@ -235,6 +258,10 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             return residual, w
         if sphere:
             J[:, :, :d] -= (J[:, :, :d]*X).sum(2, keepdims=True)*X
+        elif dom == "torus" and quality.endswith("I"):
+            rho = np.linalg.norm(X[:,:2],axis=1)
+            normal = np.c_[X[:,:2]*(1-2/rho)[:,None],X[:,2]]
+            J[:, :, :d] -= (J[:, :, :d]*normal).sum(2,keepdims=True)*normal
         if free:
             J[:, :, d] = M/len(p)
             if negative_pin is not None:
@@ -320,6 +347,9 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
             if dom == "pyramid":
                 p[:, 2] = rng.beta(1, 3, N)
                 p[:, :2] *= 1-p[:, 2:3]
+            if dom in NEW_DOMAINS:
+                from interpolatory_search import sample
+                p[:,:d] = sample(dom,N,rng)
             if trial < len(starts):
                 nodes, mass = starts[trial]
                 p[:, :d] = nodes
@@ -345,6 +375,8 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
                         p[-1,:d] = outside
                 elif dom == "pyramid":
                     p[-1,0] = 1-p[-1,2]+0.1
+                elif dom in ("shell","hyperball","cylinder","cone"):
+                    p[-1,0] = 1.1
             if best is not None and trial == 0:
                 p = best[np.argsort(weights)[-N:]].copy()
             negative_pin = None
@@ -352,6 +384,8 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
                 index = int(np.argmin(p[:, d]))
                 if p[index, d] < 0:
                     negative_pin = index, p[index, d]
+            if central and N%2 and dom in ("sphere","sphere3","shell","torus"):
+                continue
             project(p)
             stop = deadline
             if quality in ("NI","NO","PO") and math.isfinite(deadline):
@@ -404,21 +438,21 @@ def search(dom, n, tag, counts, seed, tries, out, central=False, *, starts=(), q
     if out is None:
         return best[:, :d], weights
     N = len(best)
-    rid = f"CA-{atlas.SYM[dom]}-{n:02}-{N}-PI-{tag}"
-    rule = dict(id=rid, family=families[tag], domain=dom, dimension=d, degree=n,
+    rid = f"CA-{atlas.SYM[dom]}-{n:02}-{N}-PI-{requested_tag}"
+    rule = dict(id=rid, family=families[requested_tag], domain=dom, dimension=d, degree=n,
                 points=N, quality="PI", origin="found", author="OpenAI Codex (AI-assisted)",
                 status="proposed", nodes=best[:, :d].tolist(), weights=weights.tolist(),
                 method="Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
                 reproduce=dict(script="code/gap_search.py", seed=seed,
                                command="OPENBLAS_NUM_THREADS=1 python "+shlex.join(sys.argv)))
-    folder = out/families[tag]/dom
+    folder = out/families[requested_tag]/dom
     folder.mkdir(parents=True, exist_ok=True)
     write_rule(str(folder/(rid+".json")), rule)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("domain", choices=["cube", "tetra", "prism", "pyramid", "ball", "sphere", "disk"])
+    parser.add_argument("domain", choices=["cube", "tetra", "prism", "pyramid", "ball", "sphere", "disk", *NEW_DOMAINS])
     parser.add_argument("degree", type=int)
     parser.add_argument("tag", choices=families)
     parser.add_argument("counts", type=int, nargs="+")
@@ -431,11 +465,11 @@ if __name__ == "__main__":
         parser.error("degree, counts and tries must be positive")
     if args.counts not in (sorted(args.counts), sorted(args.counts, reverse=True)):
         parser.error("counts must be monotone")
-    if args.central and (args.domain not in ("ball", "disk", "sphere") or
-                         (args.domain == "sphere" and any(k % 2 for k in args.counts))):
+    if args.central and (args.domain not in ("ball", "disk", "sphere", "sphere3", "torus", "shell", "hyperball", "cylinder") or
+                         (args.domain in ("sphere","sphere3","torus","shell") and any(k % 2 for k in args.counts))):
         parser.error("central requires ball, disk or even counts on sphere")
-    if args.tag == "TW" and args.domain not in ("prism", "cube", "tetra", "disk"):
+    if args.tag == "TW" and args.domain not in ("prism", "cube", "tetra", "disk", *NEW_DOMAINS):
         parser.error("unsupported TW density")
-    if args.central and args.tag == "TW" and any(k % 2 for k in args.counts):
+    if args.central and args.tag == "TW" and args.domain == "disk" and any(k % 2 for k in args.counts):
         parser.error("The disk center has zero theoretical weight")
     search(args.domain, args.degree, args.tag, args.counts, args.seed, args.tries, args.out, args.central)
