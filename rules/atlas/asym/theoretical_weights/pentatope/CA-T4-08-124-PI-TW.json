@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Damped fit of normalized homogeneous barycentric moments with density weights and repeated low-weight node deletion.",
  "reproduce": {"script": "code/pentatope_density_fit.py", "command": "python code/pentatope_density_fit.py 8 148 628 --out results", "seed": 628},
  "nodes": [
@@ -136,5 +136,6 @@
   [0.3578166743123842, 0.17327862166136548, 0.3669889134198109, 0.04213098518568867, 0.0005934778021098469],
   [0.03159975898345942, 0.3530584916933665, 0.5514466192814804, 0.05458183523185931, 0.0001386346236021356],
   [0.07693559748822082, 0.0771068181719775, 0.34063065498507417, 0.4264891237153482, 0.0006461780114852892]
- ]
+ ],
+ "interpolation": {"degree": 4, "condition": 4.634019487660021}
 }
