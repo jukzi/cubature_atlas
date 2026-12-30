@@ -1,0 +1,118 @@
+{
+ "id": "CA-Q3-05-16-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "torus",
+ "dimension": 3,
+ "degree": 5,
+ "points": 16,
+ "quality": "PI",
+ "origin": "found",
+ "symmetry": "g2",
+ "author": "OpenAI Dot (AI-assisted), commissioned and directed by Joerg Kubitz",
+ "status": "proposed",
+ "source": "Warm start: Noskov–Fedotova (2003), example 1, original https://www.mathnet.ru/eng/zvmmf960, 24 points. Atlas result, not a published author tuple.",
+ "method": "Torus angular parameterization, exact normalized moment Gram whitening, successive warm point merges and positive-weight least squares with analytic Jacobian. Reduced 24 to 16 nodes; 15 attempted without success. Reconstructed exact central inversion pairs by sign copying and equal pair weights.",
+ "reproduce": {
+  "script": "code/torus_compact_reduce.py",
+  "seed": 42,
+  "command": "python code/torus_compact_reduce.py --degree 5 --from-rule rules/literature/2d/torus/asym/noskov_fedotova_2003/CA-Q3-05-24-PI-NF03.json --seed 42 --seconds 60 --out nodes.json"
+ },
+ "nodes": [
+  [
+   2.7896282243542596,
+   0.508713422514361,
+   0.5492880410880129,
+   5.3007496632296265
+  ],
+  [
+   -2.1231816564307797,
+   1.9426774284890969,
+   0.47897537590328537,
+   5.3286806784961325
+  ],
+  [
+   -2.7896282243542596,
+   -0.508713422514361,
+   -0.5492880410880129,
+   5.3007496632296265
+  ],
+  [
+   2.1231816564307797,
+   -1.9426774284890969,
+   -0.47897537590328537,
+   5.3286806784961325
+  ],
+  [
+   0.9109872896322047,
+   -0.5991583827490781,
+   0.41540118002617893,
+   4.919352161619265
+  ],
+  [
+   0.44379467268000683,
+   1.829763218606734,
+   0.9931099403327796,
+   5.993534839464731
+  ],
+  [
+   -1.2744995622298543,
+   -0.484546253338952,
+   0.7712772931760277,
+   3.8198840181616776
+  ],
+  [
+   1.2744995622298543,
+   0.484546253338952,
+   -0.7712772931760277,
+   3.8198840181616776
+  ],
+  [
+   -0.9109872896322047,
+   0.5991583827490781,
+   -0.41540118002617893,
+   4.919352161619265
+  ],
+  [
+   -0.44379467268000683,
+   -1.829763218606734,
+   -0.9931099403327796,
+   5.993534839464731
+  ],
+  [
+   1.1941861232180422,
+   -1.991409784470322,
+   0.946731654139634,
+   4.90884683388897
+  ],
+  [
+   -2.236011997790425,
+   -0.958106394521232,
+   0.9015687223079165,
+   4.190081418534549
+  ],
+  [
+   -0.8789718784538707,
+   -2.8600417571837635,
+   0.12575576325732055,
+   5.0172879909624815
+  ],
+  [
+   2.236011997790425,
+   0.958106394521232,
+   -0.9015687223079165,
+   4.190081418534549
+  ],
+  [
+   0.8789718784538707,
+   2.8600417571837635,
+   -0.12575576325732055,
+   5.0172879909624815
+  ],
+  [
+   -1.1941861232180422,
+   1.991409784470322,
+   -0.946731654139634,
+   4.90884683388897
+  ]
+ ]
+}
