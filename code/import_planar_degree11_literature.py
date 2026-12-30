@@ -3,11 +3,11 @@
 * haegemans_piessens_1976  A. Haegemans, R. Piessens: Construction of cubature formulas of degree eleven for symmetric planar
   regions, using orthogonal polynomials. Numer. Math. 25 (1976) 139-148, doi:10.1007/BF01462267.  Tables 1-4 (square 26 and 25
   points, disk 26 and 25 points), 20 digits.  Tables 5 and 6 (whole plane, weight exp(-r^2)) are not atlas domains.
-* piessens_haegemans_1975_jcam  R. Piessens, A. Haegemans: Cubature formulas of degree eleven for symmetric planar regions.
+* piessens_haegemans_jcam_1975  R. Piessens, A. Haegemans: Cubature formulas of degree eleven for symmetric planar regions.
   J. Comput. Appl. Math. 1(2) (1975) 79-83, doi:10.1016/0771-050X(75)90024-8.  Tables 1-3 (square 25 and 26 points, disk
   26 points).  The paper prints only 10 digits, which satisfy the moment equations to about 4e-10, so the nodes and weights are
   refined by a few Gauss-Newton steps on the orbit parameters (the shift is below 1e-9).  Tables 4 and 5 (whole plane) are not atlas domains.
-* cools_haegemans_1987_disk  R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k-3 for fully
+* cools_haegemans_disk_1987  R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k-3 for fully
   symmetric planar regions. J. Comput. Appl. Math. 17 (1987) 173-180, doi:10.1016/0377-0427(87)90045-8.  Table 5 (disk, degree 13,
   36 points, 20 digits).  Tables 6 and 7 (whole plane) are not atlas domains.
 
@@ -253,7 +253,7 @@ def main():
         orbs = refine(dom, rows, deg)
         assert np.abs(residual(dom, orbs, deg)).max() < 1e-14, t
         P, W = expand(orbs)
-        write_rule(root, "piessens_haegemans_1975_jcam", "PH75", "Piessens, Haegemans", S75 % t, M75, dom, deg,
+        write_rule(root, "piessens_haegemans_jcam_1975", "PH75", "Piessens, Haegemans", S75 % t, M75, dom, deg,
                    [(p[0], p[1], w) for p, w in zip(P, W)])
 
     S87 = ("R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k-3 for fully symmetric planar "
@@ -262,7 +262,7 @@ def main():
     for t, (dom, deg, rows) in CH87.items():
         assert np.abs(residual(dom, rows, deg)).max() < 1e-14, t
         P, W = expand(rows)
-        write_rule(root, "cools_haegemans_1987_disk", "CHD87", "Cools, Haegemans", S87 % t, M76, dom, deg,
+        write_rule(root, "cools_haegemans_disk_1987", "CHD87", "Cools, Haegemans", S87 % t, M76, dom, deg,
                    [(p[0], p[1], w) for p, w in zip(P, W)])
 
 

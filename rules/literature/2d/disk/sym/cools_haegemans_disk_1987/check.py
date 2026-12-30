@@ -1,4 +1,4 @@
-"""Check candidate or stored rules for piessens_haegemans_1975_jcam."""
+"""Check candidate or stored rules for cools_haegemans_disk_1987."""
 
 from pathlib import Path
 import sys
@@ -10,10 +10,10 @@ import family_checks as checks
 
 
 def check(rule):
-    """Check Piessens after the atlas moment, dimension and quality tests."""
+    """Check Cools after the atlas moment, dimension and quality tests."""
     # Verify the source declaration and the domains covered by this publication.
     checks.literature(rule)
-    checks.require(rule["domain"] in ('square', 'disk'), "domain outside this publication")
+    checks.require(rule["domain"] in ('disk',), "domain outside this publication")
 
 
 if __name__ == "__main__":

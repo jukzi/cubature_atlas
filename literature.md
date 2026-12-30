@@ -157,7 +157,7 @@ Summary in our own words: the paper constructs cubature rules of degree 9 with 1
 
 ### R. Piessens, A. Haegemans: Cubature formulas of degree eleven for symmetric planar regions. J. Comput. Appl. Math. 1(2) (1975) 79–83 <https://doi.org/10.1016/0771-050X(75)90024-8>
 
-Degree-11 rules for the square (25 and 26 points) and the disk (26 points), stored in the family `piessens_haegemans_1975_jcam`, made by `code/import_planar_degree11_literature.py`. The paper prints 10 digits only, so the rules were refined by Gauss–Newton steps. The whole-plane tables 4 and 5 are not atlas domains and are not imported.
+Degree-11 rules for the square (25 and 26 points) and the disk (26 points), stored in the family `piessens_haegemans_jcam_1975`, made by `code/import_planar_degree11_literature.py`. The paper prints 10 digits only, so the rules were refined by Gauss–Newton steps. The whole-plane tables 4 and 5 are not atlas domains and are not imported.
 
 Summary in our own words: the paper gives cubature rules of degree 11 with 25 and 26 points for the square and the disk, constructed with orthogonal polynomials, and for the whole plane with the weights exp(−r²) and exp(−r).
 
@@ -227,7 +227,7 @@ The family `wissmann_becker_1986` contains the partially symmetric square rules 
 
 ### R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k−3 for fully symmetric planar regions. J. Comput. Appl. Math. 17 (1987) 173–180 <https://doi.org/10.1016/0377-0427(87)90045-8>
 
-A 36-point rule of degree 13 for the disk (Table 5), stored in the family `cools_haegemans_1987_disk`, made by `code/import_planar_degree11_literature.py`. The whole-plane tables 6 and 7 are not atlas domains and are not imported.
+A 36-point rule of degree 13 for the disk (Table 5), stored in the family `cools_haegemans_disk_1987`, made by `code/import_planar_degree11_literature.py`. The whole-plane tables 6 and 7 are not atlas domains and are not imported.
 
 Summary in our own words: the paper constructs fully symmetric cubature rules of degree 4k−3 for fully symmetric planar regions and weight functions and lists a 36-point degree-13 rule for the disk and for the whole plane with the weights exp(−r²) and exp(−r).
 
