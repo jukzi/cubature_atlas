@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-13-160-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/torus/CA-Q3-13-160-PI-EQW.json",
+ "domain": "torus",
+ "degree": 13,
+ "points": 160,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fbe66d877799b607",
+ "stored": {
+  "res_bound": 3.742558891479768e-12,
+  "res_ok": true,
+  "margin_exact": -6.661338147750939e-16,
+  "minw_exact": 0.4934802200544679,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 1.1779140310385662e-07,
+  "equations": 156,
+  "unknowns": 156,
+  "group": 2,
+  "order_m": 1
+ },
+ "seconds": 4.25,
+ "ok_stored": true,
+ "ok_exist": true
+}
