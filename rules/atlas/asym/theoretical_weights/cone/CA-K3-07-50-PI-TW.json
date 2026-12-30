@@ -59,7 +59,7 @@
   [0.20838040859550333, -0.27064193068823394, 0.4048259773565076, 0.020943951023931952],
   [-0.7931066628553326, -0.3261701268774095, 0.9417993037450725, 0.020943951023931952]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/atlas/asym/equal_weights/cone/CA-K3-07-50-PI-EQW.json; nodes and weights unchanged. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
