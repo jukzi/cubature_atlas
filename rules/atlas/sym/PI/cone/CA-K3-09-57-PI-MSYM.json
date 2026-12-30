@@ -12,7 +12,7 @@
  "method": "Exact copy of rules/atlas/asym/PI/cone/CA-K3-09-57-PI-MPC.json; nodes and weights unchanged. Mass-weighted nearest-node/orbit centroid merges from CA-K3-09-58-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "author": "ChatGPT (AI-assisted)",
  "reproduce": {"script": "code/round_volume_warm.py", "seed": 20261329, "command": "python code/round_volume_search.py --domain cone --degree 9 --min-n 58 --max-n 63 --basis jacobi --starts 3 --max-evals 220 --seconds 70 --seed 20261329 --out cone9j && python code/round_volume_warm.py --source rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json --degree 9 --margin 1e-7 --seconds 90 --tries 12 --iterations 150 --max-removals 3 --out cone9"},
- "status": "proposed",
+ "status": "proven",
  "residual_reported": 5.194905979723745e-15,
  "nodes": [
   [3.1473598052456045e-16, -1.4095060022989566e-16, 0.0034974590258149097, 0.0005119317862849458],
