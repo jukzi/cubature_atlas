@@ -8,7 +8,7 @@
  "family": "minimal_pointcount_for_degree_n_PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "Full-symmetry orbit warm elevation/reduction from CA-C4-29-9553-PI-MSYM, optimized nodes and weights; invariant analytic Jacobian. Source method: Node elimination on fully symmetric orbits (orbit deletion and collapse) from a random linear-programming start, Levenberg-Marquardt with an orthonormal invariant basis built by Vandermonde-with-Arnoldi.",
  "reproduce": {"script": "code/four_d_warm_search.py", "seed": 501, "command": "python code/orbit_elim_4d.py --domain tesseract --degree 29 --seed 501 --seconds 440 --out results && python code/four_d_warm_search.py --domain tesseract --degree 29 --family minimal_pointcount_for_degree_n_PI --from-rule rules/atlas/sym/PI/tesseract/CA-C4-29-9553-PI-MSYM.json --max-nodes 9552 --seed 1673551309 --seconds 153.0 --tries 8 --out results"},
