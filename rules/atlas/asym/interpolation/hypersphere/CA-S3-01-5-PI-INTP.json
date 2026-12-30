@@ -1,0 +1,23 @@
+{
+ "id": "CA-S3-01-5-PI-INTP",
+ "family": "interpolation",
+ "domain": "sphere3",
+ "dimension": 4,
+ "degree": 1,
+ "points": 5,
+ "quality": "PI",
+ "status": "proposed",
+ "origin": "found",
+ "symmetry": "none",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive basic feasible polynomial moment representation on an interior mesh; exact square unisolvent Lagrange system with independently checked positive weights.",
+ "reproduce": {"script": "code/interpolatory_search.py", "seed": 1517176069, "command": "python code/interpolatory_search.py --domain sphere3 --degree 1 --seed 1517176069 --tries 4 --seconds 175.0 --out results"},
+ "interpolation": {"degree": 1, "condition": 2.161467062289505},
+ "nodes": [
+  [-0.5150671432313562, -0.5127417610495596, 0.02119534831799066, 0.6865511500601867, 4.924074958758686],
+  [-0.4441407215274169, 0.7481956744763129, 0.17495061153186442, -0.46079771668343517, 5.264391028735525],
+  [0.8729301148539254, 0.4343245367239289, 0.2213465225443128, -0.01899811406948165, 2.9512145149707965],
+  [0.5725689709820868, -0.7199557616965737, 0.24794167313760024, -0.30389702431933735, 3.9271751615909114],
+  [0.018551809119893653, 0.04924191169060801, -0.9925063144979513, 0.11028272844433562, 2.672353138122795]
+ ]
+}
