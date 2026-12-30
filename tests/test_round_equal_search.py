@@ -24,6 +24,22 @@ class RoundEqualTest(unittest.TestCase):
             diff = (solver.torus_eval(n,p+d,blocks)-solver.torus_eval(n,p-d,blocks))/(2*h)
             np.testing.assert_allclose(J[:,j],diff,atol=2e-8,rtol=2e-7)
 
+    def test_torus_polishing_checks_all_monomials(self):
+        # Four representatives of a degree-three antipodal rule; a
+        # deliberately perturbed angle spoils its exactness.
+        X=np.array([[-2.6260505483737324,-.9956388137167308,.58855343539484],
+                    [.5049872307023987,-1.3091575362681704,.8023728865590798],
+                    [1.3232989167281084,-2.666763279923993,-.2130719304111881],
+                    [1.4483529926091063,1.0877423898616925,.9820402013515699]])
+        p=np.c_[np.arctan2(X[:,1],X[:,0]),np.arctan2(X[:,2],np.hypot(X[:,0],X[:,1])-2)]
+        p[0,0]+=1e-5
+        raw,_=solver.coordinates("torus",p)
+        weights=np.full(8,atlas.VOL["torus"]/8)
+        self.assertGreater(atlas.moment_residual("torus",3,np.vstack([raw,-raw]),weights),1e-8)
+        polished=solver.polish_torus(3,p)
+        self.assertLess(atlas.moment_residual("torus",3,polished,weights),1e-12)
+        np.testing.assert_array_equal(polished[:4],-polished[4:])
+
     def test_first_degree_fixed_weights(self):
         for domain in ("shell","torus"):
             X,W = solver.search(domain,1,tries=1,seconds=1)

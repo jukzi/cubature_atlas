@@ -4,6 +4,7 @@ The Atlas angle density convention is constant on both domains, so the
 same exact equal-weight nodes also satisfy theoretical_weights.
 """
 import argparse
+import math
 from pathlib import Path
 import sys
 import time
@@ -114,8 +115,13 @@ def polish_torus(n,p):
     residual caused by sampled Fourier basis construction and float summation.
     """
     from torus_proof import moment_over_pi2
+    # The redundant full system is preferable whenever it fits in half
+    # available RAM; for very large degrees retain the reduced basis.
+    budget = interp.memory_budget()
+    need = math.comb(n+3,3)*len(p)*np.dtype(np.longdouble).itemsize*16
+    full = budget is None or need <= budget
     ex = np.array([a for a in interp.indices(n,3)
-                   if 0<sum(a) and sum(a)%2==0 and a[2]<4])
+                   if 0<sum(a) and sum(a)%2==0 and (full or a[2]<4)])
     scale = np.array([3,3,1],dtype=np.longdouble)
     refs = []
     for a,b,c in ex:
@@ -124,7 +130,7 @@ def polish_torus(n,p):
     ref = np.array(refs,dtype=np.longdouble)
     p = np.array(p,dtype=np.longdouble)
     best = None
-    for _ in range(12):
+    for _ in range(20):
         X,D = coordinates("torus",p)
         X /= scale
         D /= scale
@@ -147,7 +153,12 @@ def polish_torus(n,p):
                     g *= parts[j]
             G.append(g)
         J = np.einsum("emk,mpk->emp",np.stack(G,axis=-1),D).reshape(len(ex),-1)/len(p)
-        delta = np.linalg.lstsq(np.asarray(J,dtype=float),-np.asarray(err,dtype=float),rcond=1e-13)[0]
+        # Keep all normalized moments, not just a single quartic-reduced
+        # basis. The redundant rows improve conditioning of the polish.
+        Jf = np.asarray(J,dtype=float)
+        row = np.linalg.norm(Jf,axis=1)
+        row = np.maximum(row,1e-12)
+        delta = np.linalg.lstsq(Jf/row[:,None],-np.asarray(err,dtype=float)/row,rcond=1e-14)[0]
         if np.linalg.norm(delta)>1e-3:
             break
         p += delta.reshape(p.shape)

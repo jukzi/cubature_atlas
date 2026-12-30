@@ -656,6 +656,12 @@ Equal-weight multidimensional quadrature estimates, a candidate reference for fa
 
 > Studies the required number of equal-weight quadrature samples as the polynomial degree increases on various regions.
 
+### S. De, K. J. Bathe: [The method of finite spheres](https://doi.org/10.1007/s004660050481). Computational Mechanics 25 (2000), 329–345.
+
+Two-dimensional annular-sector product quadrature; no compact three-dimensional shell rules to import.
+
+> Describes a meshless discretization with local spherical integration regions, Gaussian product rules for sectors, and numerical examples.
+
 ### G. Petrova: Cubature formulae for spheres, simplices and balls. J. Comput. Appl. Math. 162 (2004), 483–496. <https://doi.org/10.1016/j.cam.2003.08.036>
 
 Uses integrals over concentric balls or spheres instead of point evaluations. Not a direct point-rule import.
@@ -703,6 +709,12 @@ Treats stagnation of Levenberg–Marquardt on ill-conditioned problems and propo
 Candidate method for cylinder interpolation; the article describes extracting approximate Fekete or Leja points by matrix pivoting, not a prescribed mathematical formula with fixed nodes.
 
 > Summary: the authors study polynomial interpolation, least-squares approximation and cubature on the product of a unit disk with an interval using discrete extremal point sets extracted from weakly admissible meshes.
+
+### M. D. Ramazanov: [Asymptotically optimal unsaturated lattice cubature formulae with bounded boundary layer](https://doi.org/10.1070/SM2013v204n07ABEH004328). Sbornik: Mathematics 204 (2013), 1003–1027.
+
+Lattice cubature for asymptotically small Sobolev-space error; not a fixed polynomial-exact rule. No atlas rule imported.
+
+> Develops asymptotically optimal lattice weights with a bounded boundary layer for smooth domains and discusses uniform convergence across Sobolev smoothness classes.
 
 ### B. Vioreanu, V. Rokhlin: Spectra of multiplication operators as a numerical tool. SIAM J. Sci. Comput. 36 (2014) A267–A288. <https://doi.org/10.1137/110860082>
 
