@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Equal-weight cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Equal-weight cone collapsed-coordinate orthonormal Zernike-Jacobi damped Newton fit with positive physical margin, using stratified/continued starts and node deletion. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/cone_eqw_gap.py", "seed": 3055, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py cone 9 EQW 130 135 138 142 144 146 148 150 151 152 153 154 --out final-reduce --seed 3055 --tries 3 && python code/cone_eqw_gap.py --degree 10 --counts 180 200 215 235 --seed 20261230 --seconds 145 --source final-reduce/CA-K3-09-142-PI-EQW.json --weighted-source rules/atlas/asym/PI/cone/CA-K3-10-74-PI-MPC.json --out results/cone-eqw10 && python code/cone_eqw_gap.py --degree 10 --counts 204 203 205 --seed 20261231 --seconds 65 --source results/cone-eqw10/CA-K3-10-204-PI-EQW.json --weighted-source rules/atlas/asym/PI/cone/CA-K3-10-74-PI-MPC.json --out results/cone-refine"},
@@ -218,5 +218,6 @@
   [-0.2540031436775209, -0.17632737699700604, 0.8300414496663642, 0.0051333213293950864],
   [-0.19910567705593377, -0.17415623728064836, 0.5966566369154975, 0.0051333213293950864]
  ],
- "residual_reported": 6.361109362927034e-16
+ "residual_reported": 6.361109362927034e-16,
+ "interpolation": {"degree": 8, "condition": 2636.9833128703517}
 }
