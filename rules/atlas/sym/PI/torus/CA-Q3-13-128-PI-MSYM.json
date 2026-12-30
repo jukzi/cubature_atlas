@@ -6,9 +6,10 @@
  "degree": 13,
  "points": 128,
  "quality": "PI",
+ "symmetry": "g8",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "numerical_check": {
   "moment_residual": 1.799825775391955e-16
  },
@@ -787,5 +788,6 @@
    -0.0,
    0.6079839745714753
   ]
- ]
+ ],
+ "interpolation": {"degree": 7, "condition": 14.390921947275983}
 }

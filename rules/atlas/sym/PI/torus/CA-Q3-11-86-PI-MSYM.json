@@ -6,9 +6,10 @@
  "degree": 11,
  "points": 86,
  "quality": "PI",
+ "symmetry": "g8",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "D2h Fourier moment fit using 7 generic, 7 plane, and 1 axial orbits, with random stratified initial angles.",
  "reproduce": {
   "script": "code/torus_d2h_gap.py",
@@ -536,5 +537,6 @@
  "author": "OpenAI Codex (AI-assisted)",
  "numerical_check": {
   "moment_residual": 4.7402818775755194e-17
- }
+ },
+ "interpolation": {"degree": 6, "condition": 1317229641256.1062}
 }
