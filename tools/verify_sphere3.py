@@ -237,6 +237,14 @@ def polygon_design(n, Xq, Wq):
 
 
 def prove_design(n, Xq, Wq):
+    # A signed-permutation algebraic formula can have a singular free-node
+    # Jacobian. Try its exact, fully matched configuration before numerical
+    # proofs; this never depends on which literature family supplies it.
+    if len(Xq) == len(Wq) == 384 and min(Wq) < 0:
+        from sphere3_stoyanova import prove_stoyanova
+        result = prove_stoyanova(n, Xq, Wq)
+        if result is not None:
+            return result
     # Non-template published configurations: exact products and group
     # invariant existence certificates. No dependence on source metadata.
     from sphere3_ring46 import prove_ring46
