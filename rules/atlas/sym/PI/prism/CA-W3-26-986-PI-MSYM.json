@@ -1001,5 +1001,6 @@
   [0.2980726936227342, 0.10547080901768814, -0.9829574690020669, 0.0005286251947796946]
  ],
  "copied_from": "rules/literature/3d/prism/sym/diallo_worku_2026/CA-W3-26-986-PI-DW.json",
- "interpolation": {"degree": 15, "condition": 72.62902145737921}
+ "interpolation": {"degree": 15, "condition": 72.62902145737921},
+ "embedding": {"status":"unavailable","degree":24}
 }

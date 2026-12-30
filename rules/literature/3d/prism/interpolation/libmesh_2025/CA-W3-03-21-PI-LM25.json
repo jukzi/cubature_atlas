@@ -41,5 +41,6 @@
   [0.5,0.5,0,0.08888888888888889],
   [0,0.5,0,0.08888888888888889],
   [0.3333333333333333,0.3333333333333333,0,0.3]
- ]
+ ],
+ "embedding": {"status":"found","degree":1,"points":1,"quality":"PI","weights":[[20,0.9999999999999998]],"certificate":{"status":"proven","proved":true,"sha":"fe0c39865b5d6de3d841d11bb518967356492485030c35a653e28dbf7af025b9","stored_res_bound":2.0000000000000002e-16,"mode":"joint-rational-witness","dist":2.0000000000000002e-16}}
 }

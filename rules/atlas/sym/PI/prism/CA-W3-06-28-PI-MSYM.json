@@ -43,5 +43,6 @@
  ],
  "symmetry": "full",
  "copied_from": "rules/literature/3d/jaskowiec_sukumar_2021/prism/CA-W3-06-28-PI-JS21.json",
- "interpolation": {"degree": 3, "condition": 2.339593041956002}
+ "interpolation": {"degree": 3, "condition": 2.339593041956002},
+ "embedding": {"status":"no_reduction","degree":4,"points":28}
 }

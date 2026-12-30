@@ -22,5 +22,6 @@
   [0.8443364439453875, 0.0778317780273062, 0.0, 0.09969967088388698]
  ],
  "symmetry": "full",
- "interpolation": {"degree": 1, "condition": 1.3203886053406606}
+ "interpolation": {"degree": 1, "condition": 1.3203886053406606},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[0,0.5000000000000001],[1,0.5000000000000001]]}
 }

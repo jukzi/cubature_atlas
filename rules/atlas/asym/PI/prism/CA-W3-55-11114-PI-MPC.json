@@ -11129,5 +11129,6 @@
   [0.512044024650852, 0.24397798767457402, 0.0, 0.0004467191994338672]
  ],
  "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pri/expanded_hp/(degree,nodes)=(27,1080).csv",
- "interpolation": {"degree": 37, "condition": 5974.935443128768}
+ "interpolation": {"degree": 37, "condition": 5974.935443128768},
+ "embedding": {"status":"unavailable","degree":53}
 }
