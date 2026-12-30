@@ -6,7 +6,7 @@
  "degree": 43,
  "points": 3798,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "origin": "found",
  "author": "Claude (AI-assisted)",
@@ -3812,5 +3812,6 @@
   [0.0, 0.0, 0.9935892668487958, 0.00038577339376098357],
   [0.0, 0.0, -0.9935892668487958, 0.00038577339376098357]
  ],
- "copied_from": "rules/atlas/asym/PI/shell/CA-H3-43-3798-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/shell/CA-H3-43-3798-PI-MPC.json",
+ "embedding": {"degree":41,"status":"unavailable","reason":"degree 27: requested work limit exceeded"}
 }
