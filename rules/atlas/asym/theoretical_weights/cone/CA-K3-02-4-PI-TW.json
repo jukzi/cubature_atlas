@@ -1,0 +1,21 @@
+{
+ "id": "CA-K3-02-4-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proposed",
+ "nodes": [
+  [0.03604845875093334, -0.7951047058768747, 0.9283968294718403, 0.17246474716244548],
+  [0.014887052620587676, 0.006221051346009305, 0.5459741373590614, 0.4958845542960509],
+  [-0.7361887464081157, 0.3103037884769565, 0.9227363548054276, 0.17306881979534847],
+  [0.5530774856433132, 0.3904117061913071, 0.9468653174929601, 0.20577942994275292]
+ ],
+ "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python /home/user/cubature_atlas/code/gap_search.py --out cone --tries 8 cone 2 TW 4"}
+}
