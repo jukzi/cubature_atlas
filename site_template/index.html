@@ -805,6 +805,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 .home-section-heading a{font-size:13px}
 .home-matrix-note{margin:0 0 10px;color:var(--muted);font-size:13px}
 #home-filter-slot .quality-filters{margin-bottom:6px;border-bottom:0}
+.home-load-all{margin:10px 0 0}
 .home-matrix-wrap{overflow:auto;max-height:70vh;min-height:180px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
 #home-matrix{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:72rem;font-size:13px;white-space:nowrap}
 #home-matrix thead{position:sticky;top:0;z-index:3;background:var(--surface)}
@@ -931,6 +932,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="home-matrix-wrap" tabindex="0" role="region" aria-labelledby="home-matrix-title">
     <table id="home-matrix" aria-describedby="home-matrix-note home-matrix-caption"><thead></thead><tbody></tbody></table>
   </div>
+  <button type="button" class="btn home-load-all" id="home-load-all" aria-controls="home-matrix" data-i="homeLoadAll" hidden></button>
   <p id="home-matrix-caption" class="home-endnote" data-i="homeMatrixNote"></p>
   <section class="quality-guide" id="quality-guide" aria-labelledby="quality-guide-title">
     <h2 id="quality-guide-title" data-i="qualityGuideTitle"></h2>
@@ -1582,7 +1584,7 @@ function initRuleData(){
     else if(!f.formula)FAMX.push({k:'f:'+f.id,f:f});});
 }
 initRuleData();
-var META_ST=(ATLAS.metaUrl&&!ATLAS.families.length)?'loading':'ready',META_STALE=false,META_PROMISE=null,PTS_CACHE={};
+var META_ST=(ATLAS.metaUrl&&!ATLAS.families.length)?'idle':'ready',META_STALE=false,META_PROMISE=null,PTS_CACHE={};
 function initPtsIndex(){
   var doms={};
   ATLAS.families.forEach(function(f){var R=ALL_FAMILY_RULES.get(f);Object.keys(R).forEach(function(d){doms[d]=1;
@@ -4524,7 +4526,7 @@ function renderDomains(force){var key=LANG;if(workspace!=='domains'&&!force){dom
 }
 /* Homepage: the smallest *viewable* rule fulfilling at least the requested degree.
    Count-only bibliography entries and estimates are not quadrature rules. */
-var HOME_DEGREES=19;
+var HOME_DEGREES=19,homeExpanded=false;
 function homeRuleSource(f,dom){
   if(f.role==='pi')return 'found';
   if(f.role==='po')return 'out';
@@ -4532,18 +4534,23 @@ function homeRuleSource(f,dom){
   if(f.role==='literature')return famHas('f:'+f.id,dom)?'f:'+f.id:'lit';
   return 'f:'+f.id;
 }
-function homeBestRule(dom,n){
+function homePreferred(c,best){
+  return !best||c.n<best.n||c.n===best.n&&(c.deg<best.deg||
+    c.deg===best.deg&&(c.id&&!best.id||c.id&&best.id&&c.id<best.id));
+}
+function homeBestRule(dom,n,storedBest){
   if(quality.geometry>qualityGeometryLimit(dom))return null;
   var best=null;
   function consider(c){
     if(c.deg<n||!Number.isFinite(c.n)||c.n<1)return;
-    if(!best||c.n<best.n||c.n===best.n&&(c.deg<best.deg||
-      c.deg===best.deg&&(c.id&&!best.id||c.id&&best.id&&c.id<best.id)))best=c;
+    if(homePreferred(c,best))best=c;
   }
   if(typeof META_ST!=='undefined'&&META_ST!=='ready'&&ATLAS.homeMatrix){
     var hrow=ATLAS.homeMatrix[quality.geometry+','+quality.weights]?.[dom];
     var hidx=hrow?hrow[n-1]:-1,hr=hidx>=0?ATLAS.homeRules[hidx]:null;
     if(hr)consider({n:hr[0],deg:hr[1],src:hr[2],id:hr[3],label:hr[4]});
+  }else if(storedBest!==undefined){
+    if(storedBest)consider(storedBest);
   }else{
     (ruleCatalog[dom]||[]).forEach(function(item){
       var r=item.rule;
@@ -4559,6 +4566,48 @@ function homeBestRule(dom,n){
     consider({n:N,deg:deg,src:k,id:null});
   });
   return best;
+}
+/* Only degree labels for which an exact-degree rule exists under the
+   current filters. Cells still show the minimum count through that degree.
+   Sweep stored metadata once per domain, not once per table cell. */
+function homeAllRows(domains){
+  var degreeSet=new Set(),byDomain={};
+  domains.forEach(function(column){
+    var dom=column.dom,stored=byDomain[dom]=[];
+    if(quality.geometry>qualityGeometryLimit(dom))return;
+    (ruleCatalog[dom]||[]).forEach(function(item){
+      var r=item.rule;
+      if(!r.id||!Number.isFinite(r.n)||r.n<1||!Number.isInteger(r.deg)||r.deg<1)return;
+      degreeSet.add(r.deg);
+      stored.push({id:r.id,n:r.n,deg:r.deg,src:homeRuleSource(item.family,dom),family:item.family});
+    });
+    stored.sort(function(a,b){return b.deg-a.deg;});
+    for(var n=1;n<=DOM[dom].gauss.length;n++){
+      if((dom==='interval'?FORMULA:['gauss']).some(function(k){
+        var deg=k==='gauss'&&dom==='disk'?n:formulaDeg(k,n);
+        return deg===n&&inRepo(k,dom,n);
+      }))degreeSet.add(n);
+    }
+  });
+  var rows=Array.from(degreeSet).sort(function(a,b){return b-a;}).map(function(n){return {degree:n,choices:{}};});
+  domains.forEach(function(column){
+    var dom=column.dom,stored=byDomain[dom],i=0,best=null;
+    rows.forEach(function(row){
+      while(i<stored.length&&stored[i].deg>=row.degree){
+        if(homePreferred(stored[i],best))best=stored[i];
+        i++;
+      }
+      row.choices[dom]=homeBestRule(dom,row.degree,best);
+    });
+  });
+  return rows.reverse();
+}
+function homeMetaReady(){return typeof META_ST==='undefined'||META_ST==='ready';}
+function homeLoadAll(){
+  homeExpanded=true;
+  if(typeof META_STALE!=='undefined'&&META_STALE){location.reload();return;}
+  if(!homeMetaReady()&&typeof ensureMeta==='function')ensureMeta();
+  renderHome();
 }
 function homeDomainHref(dom){
   var q=new URLSearchParams({tab:'stats',dom:dom,geometry:String(quality.geometry),
@@ -4586,7 +4635,16 @@ function homeSelectRule(dom,r){
   });
 }
 function renderHome(){
-  var table=$('#home-matrix'),key=LANG+'|'+quality.geometry+'|'+quality.weights;
+  var table=$('#home-matrix'),expanded=homeExpanded&&homeMetaReady(),
+      key=LANG+'|'+quality.geometry+'|'+quality.weights+'|'+expanded;
+  var load=$('#home-load-all');
+  if(load){
+    var loading=homeExpanded&&!homeMetaReady()&&typeof META_PROMISE!=='undefined'&&!!META_PROMISE;
+    load.hidden=expanded;load.disabled=loading;
+    load.textContent=t(loading?'homeLoadingAll':'homeLoadAll');
+    load.setAttribute('aria-expanded',String(expanded));
+    load.onclick=homeLoadAll;
+  }
   if(!table||table.dataset.rendered===key)return;
   table.tHead.replaceChildren();
   var top=table.tHead.insertRow(),names=table.tHead.insertRow(),body=table.tBodies[0];
@@ -4605,14 +4663,15 @@ function renderHome(){
       title.className='home-domain-name';title.href=homeDomainHref(dom);
       title.append(domIcon(dom),document.createTextNode((D.short||D.lab)[LANG]));
       title.setAttribute('aria-label',D.lab[LANG]+' · '+t('domGoStats'));
-      title.onclick=function(e){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();homeSelectDomain(dom);};
+      title.onclick=function(e){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!homeMetaReady())return;e.preventDefault();homeSelectDomain(dom);};
       th.append(title);names.append(th);domains.push({dom:dom,last:last});
     });
   });
-  for(var n=1;n<=HOME_DEGREES;n++){
-    var row=body.insertRow(),head=document.createElement('th');head.scope='row';head.textContent=fmt(n);row.append(head);
+  var rows=expanded?homeAllRows(domains):Array.from({length:HOME_DEGREES},function(_,i){return {degree:i+1};});
+  rows.forEach(function(entry){
+    var n=entry.degree,row=body.insertRow(),head=document.createElement('th');head.scope='row';head.textContent=fmt(n);row.append(head);
     domains.forEach(function(column){
-      var dom=column.dom,cell=row.insertCell(),r=homeBestRule(dom,n);
+      var dom=column.dom,cell=row.insertCell(),r=entry.choices?entry.choices[dom]:homeBestRule(dom,n);
       cell.classList.toggle('home-group-end',column.last);
       if(!r){cell.textContent='–';cell.classList.add('home-missing');cell.setAttribute('aria-label',t('homeMissing'));return;}
       var a=document.createElement('a');
@@ -4621,10 +4680,10 @@ function renderHome(){
       var name=r.family?familyShort(r.family):(r.label||srcLabel(r.src,dom));
       a.setAttribute('aria-label',DOM[dom].lab[LANG]+' · '+fmt(r.n)+' '+t('nodes')+' · '+t('degree')+' '+fmt(r.deg)+' · '+name);
       a.title=a.getAttribute('aria-label');
-      a.onclick=function(e){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();homeSelectRule(dom,r);};
+      a.onclick=function(e){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!homeMetaReady())return;e.preventDefault();homeSelectRule(dom,r);};
       cell.append(a);
     });
-  }
+  });
   table.dataset.rendered=key;
 }
 function initialWorkspace(q,hashPanel){
@@ -4640,6 +4699,9 @@ function showWorkspace(key){
   if(key!=='domains'&&!workspaceTabs.some(function(b){return b.dataset.workspaceTab===key;}))return;
   var previous=workspace;
   workspace=key;
+  // Home uses its compact inline matrix until the visitor expands it or
+  // opens another workspace. The points remain independently lazy-loaded.
+  if(key!=='home'&&typeof ensureMeta==='function')ensureMeta();
   var filterBar=$('#quality-filters');
   if(key==='home')$('#home-filter-slot').append(filterBar);
   else $('#data-domains').after(filterBar);
@@ -7425,7 +7487,7 @@ function historySnapshot(){
   return {atlas:true,lang:LANG,workspace:workspace,dataDomain:dataDomain,ruleState:st,comparisonPhase4:comparisonPhase4,quality:Object.assign({},quality),exauto:exV.auto,drill:DRILL.on};
 }
 function urlWrite(){
-  if(typeof META_ST!=='undefined'&&META_ST==='loading'&&!USER_INTERACTED)return;
+  if(typeof META_ST!=='undefined'&&(META_ST==='idle'||META_ST==='loading')&&!USER_INTERACTED&&workspace!=='home')return;
   var url=urlState()+location.hash;
   if(url===urlLast)return;
   history.replaceState(historySnapshot(),'',url);
@@ -7563,7 +7625,6 @@ var hashPanel=hashTarget&&hashTarget.closest('[data-workspace]');
 showWorkspace(initialWorkspace(new URLSearchParams(location.search),hashPanel));
 refresh();
 urlWrite();
-if(typeof ensureMeta==='function')ensureMeta();
 if(hashTarget)requestAnimationFrame(function(){hashTarget.scrollIntoView();});
 setInterval(urlWrite,300);
 requestAnimationFrame(loop);

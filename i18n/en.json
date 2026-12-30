@@ -875,6 +875,8 @@
   "homeMatrixNote": "A higher-degree rule can also cover a lower degree. A dash means no viewable rule meets the selected filter (or the filter is not applicable to that domain). Published counts without stored points are not included here.",
   "homeDomainsLink": "Explore the domains →",
   "homeMissing": "No matching viewable rule",
+  "homeLoadAll": "Load All",
+  "homeLoadingAll": "Loading rules…",
   "homeBestTitle": "What makes a rule best?",
   "homeNoScript": "This overview uses the default filters: symmetric rules with positive weights. Enable JavaScript for interactive views and filters, or browse the static rule index",
   "ogImageAlt": "Cubature Atlas: a seven-node, degree-five rule on a triangle, with circle sizes representing weights",
