@@ -7,7 +7,7 @@
  "points": 19,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Bounded least squares from a Halton start in the prism (attempt 0).",
@@ -33,5 +33,7 @@
   [0.44724226265021116, 0.0940846053718696, -0.16563478377536345, 0.12037818480947475],
   [0.6063945598068698, 0.37059185221249746, -0.29782649462418154, 0.051808529385466026]
  ],
- "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.1094075147747146], [1, 0.1334333324597248], [2, 0.2715786422001561], [3, 0.11395722547763347], [4, 0.09390692308818388], [5, 0.2777163619995872]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.1094075147747146], [1, 0.1334333324597248], [2, 0.2715786422001561], [3, 0.11395722547763347], [4, 0.09390692308818388], [5, 0.2777163619995872]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"bd2f27324482687f445c6212e4a5c33a56f38f3c2abf4b6f37c7a0e5d03de82c","stored_res_bound":2.2426925239326073e-14,"mode":"joint-krawczyk","dist":1.2393865095458244e-11,"equations":76}},
+ "interpolation": {"degree": 2, "condition": 2.1756134028743594}
 }
