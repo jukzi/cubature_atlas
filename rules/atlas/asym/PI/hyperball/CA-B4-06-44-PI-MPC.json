@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "family": "minimal_pointcount_for_degree_n_PI",
  "method": "Whitened 4-ball moments, analytic Jacobian and trust-region least squares. Align the leading right singular vector of reflection partner differences with the first axis and average reflected coordinates and weights.",
@@ -57,5 +57,7 @@
   [0.0, -0.8052886401863057, -0.42046692827431426, -0.4178729091655202, 0.03131264465201816],
   [0.6190133492149739, 0.08391594706948743, 0.34891615334235426, -0.5788135106394728, 0.09279216886970942],
   [-0.5781777780508413, -0.19187198853467416, -0.01224276355466644, 0.030224202647033366, 0.19858985319870204]
- ]
+ ],
+ "embedding": {"degree":4,"status":"no_reduction","points":44,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 2.3601266632669957}
 }
