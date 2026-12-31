@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "family": "boundary_collocated",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
  "method": "D2h interior orbit deletion with fixed positive facet supports and orthonormal cylinder moment refit. Product of the boundary collocated disk rule with Gauss-Lobatto (cylinder) or Gauss-Radau (cone, collapsed coordinates) nodes in z",
@@ -751,5 +751,7 @@
   [0.1736481776669302, 0.984807753012208, 0.16527895766638692, 0.002240601046051559]
  ],
  "_symkey": "g8",
- "_symorder": 8
+ "_symorder": 8,
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 15: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 123393.95556219386}
 }
