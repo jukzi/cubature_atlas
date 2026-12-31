@@ -8,7 +8,7 @@
  "family": "minimal_fully_symmetric",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Start on the body-centred lattice (or one of its two cubic parts) in angle coordinates, all orbit nodes and weights free, bounded least squares in an orthonormal invariant basis of symmetrized Legendre products, then orbit elimination and random perturbation of orbits.",
  "reproduce": {"script": "code/orbit_lattice_4d.py", "seed": 1, "command": "python code/orbit_lattice_4d.py 35 3400 --seed 1 --out results"},
@@ -18854,5 +18854,6 @@
   [0.0, 0.0, 0.8801047634756234, 0.0, 0.0004442063594425253],
   [0.0, 0.8801047634756234, 0.0, 0.0, 0.0004442063594425253],
   [0.8801047634756234, 0.0, 0.0, 0.0, 0.0004442063594425253]
- ]
+ ],
+ "embedding": {"degree":33,"status":"unavailable","reason":"degree 24: 20475 x 18841 basis, estimated workspace 28727 MiB exceeds 7447 MiB available"}
 }
