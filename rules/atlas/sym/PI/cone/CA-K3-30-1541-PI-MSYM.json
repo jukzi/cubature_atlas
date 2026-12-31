@@ -6,7 +6,7 @@
  "degree": 30,
  "points": 1541,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g8",
  "origin": "found",
  "author": "Claude (AI-assisted)",
@@ -1555,5 +1555,6 @@
   [-0.3261210852802895, -0.3261210852802894, 0.46120494869439477, 0.00011475728180363872],
   [0.3261210852802893, -0.3261210852802895, 0.46120494869439477, 0.00011475728180363872]
  ],
- "copied_from": "rules/atlas/asym/PI/cone/CA-K3-30-1541-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/cone/CA-K3-30-1541-PI-MPC.json",
+ "embedding": {"degree":28,"status":"unavailable","reason":"degree 20: requested work limit exceeded"}
 }
