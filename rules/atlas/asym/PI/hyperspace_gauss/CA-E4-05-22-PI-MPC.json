@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Normalized orthonormal Hermite products, analytic Jacobian, free coordinates and joint moment fit. Warm source: Original 32-digit numerical table; all coordinates and weights unchanged.",
  "reproduce": {"script": "code/gaussian_search.py", "seed": 95, "command": "python code/gaussian_search.py --domain hyperspace_gauss --degree 5 --target 22 --family minimal_pointcount_for_degree_n_PI --from-rule rules/literature/4d/hyperspace_gauss/asym/vanzandt_gaussian_2019/CA-E4-05-23-PI-VZG.json --tries 5 --seconds 35 --seed 95 --out results/e4q5"},
@@ -35,5 +35,7 @@
   [-0.11572201623685947, 0.16770168243309216, 1.2601529416763542, -0.522288929781596, 0.7671294561286132],
   [0.4098075327729984, -0.36221342720376887, 0.3991668259367638, 0.8001902681661961, 1.5339413712724579],
   [-0.8317218768994833, 0.29734305545782985, 1.9330136201285342, 1.6175650074127632, 0.05452847606349735]
- ]
+ ],
+ "embedding": {"degree":3,"status":"no_reduction","points":22,"reason":"numerically full column rank at degree 3"},
+ "interpolation": {"degree": 2, "condition": 5.767668765930412}
 }
