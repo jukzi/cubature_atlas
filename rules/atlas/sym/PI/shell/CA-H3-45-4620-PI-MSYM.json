@@ -4635,5 +4635,6 @@
   [-0.2549317604635632, -0.6837422753136538, -0.6837422753136538, 9.50326219256449e-05]
  ],
  "embedding": {"degree": 43, "status": "unavailable", "reason": "degree 29: requested work limit exceeded"},
- "copied_from": "rules/atlas/asym/PI/shell/CA-H3-45-4620-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/shell/CA-H3-45-4620-PI-MPC.json",
+ "interpolation": {"degree": 26, "condition": 73.86882905058663}
 }

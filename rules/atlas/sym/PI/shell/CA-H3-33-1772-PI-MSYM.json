@@ -1787,5 +1787,6 @@
   [0.0, -0.5702520390257761, -0.8207757334484127, 0.0003304653262801316]
  ],
  "copied_from": "rules/atlas/asym/PI/shell/CA-H3-33-1772-PI-MPC.json",
- "embedding": {"degree":31,"status":"unavailable","reason":"degree 21: requested work limit exceeded"}
+ "embedding": {"degree":31,"status":"unavailable","reason":"degree 21: requested work limit exceeded"},
+ "interpolation": {"degree": 18, "condition": 8.110968734647155}
 }
