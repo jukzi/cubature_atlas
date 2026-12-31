@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-19-476-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cube/CA-C3-19-476-PI-TW.json",
+ "domain": "cube",
+ "degree": 19,
+ "points": 476,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b07a972d64948632",
+ "stored": {
+  "res_bound": 8.743271436397258e-15,
+  "res_ok": true,
+  "margin_exact": 0.0010207261228091,
+  "minw_exact": 0.0005448160880461316,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.95436278141937e-16,
+  "kratio": 0.6666666701213873,
+  "mode": "sym2",
+  "equations": 715,
+  "unknowns": 952,
+  "dist": 2.3652863182995722e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.24,
+ "ok_stored": true,
+ "ok_exist": true
+}
