@@ -33,7 +33,7 @@ FAMILIES = {
     "theoretical_weights": "theoretical_weights",
 }
 CENTRAL = {"square", "disk", "sphere", "torus", "cube", "ball", "shell",
-           "cylinder", "sphere3", "tesseract", "hyperball"}
+           "cylinder", "sphere3", "tesseract", "hyperball", *search.GAUSSIAN_DOMAINS}
 # The boundary requirement can differ between even and odd degrees on
 # domains where the boundary traces are not centrally symmetric.
 CENTRAL_FACETS = CENTRAL - {"cylinder", "torus", "sphere", "sphere3"}
@@ -95,7 +95,9 @@ def inventory(root):
 
 def meaningful(family, dom, q):
     # The existing interval generators are deliberately not numerical jobs.
-    if dom == "interval":
+    if dom in ("interval", "line_gauss"):
+        return False
+    if dom in search.GAUSSIAN_DOMAINS and family in ("boundary-collocated", "theoretical_weights"):
         return False
     if family == "boundary-collocated" and dom in CLOSED_SURFACES:
         return False
@@ -117,6 +119,16 @@ def dim(dom, q):
 def symmetric_base(dom, q):
     if q < 1:
         return 1.
+    if dom in search.GAUSSIAN_DOMAINS:
+        d = atlas.DIM[dom]
+        if q == 1:
+            return 1.
+        if q <= 3:
+            return float(2*d)
+        # Unbounded signed-permutation formulas have cheap short orbits;
+        # use the parity moment count as a scale, not a feasibility bound.
+        even = sum(dim(dom, j)-dim(dom, j-1) for j in range(0, q+1, 2))
+        return max(float(2*d), 2*even/(d+1))
     model = "ball" if dom == "shell" else dom
     if model in eff.DIM:
         return max(1., eff.symmetry_estimate(model, q) or 1.)
@@ -622,7 +634,7 @@ def main(argv=None):
         writer.writerows(rows)
     else:
         print(f"{len(jobs)} open targets; {sum(j.phase == 1 for j in jobs)} through degree {args.priority_degree}.")
-        print("Interval numerical search excluded; no boundary jobs on closed surfaces.")
+        print("Interval and Gaussian line numerical search excluded; no boundary jobs on closed surfaces or Gaussian spaces.")
         print("Low-degree uncovered filter cells first; then savings or family gaps. Above the priority degree, increasing estimate.")
         print("cover = best known filter count; own_cover = higher degree in exact family.")
         print("Estimates guide starts only; 'needs solver' = not currently dispatched.")

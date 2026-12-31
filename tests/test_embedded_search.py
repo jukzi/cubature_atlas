@@ -39,6 +39,47 @@ class EmbeddedSearchTests(unittest.TestCase):
                 expected = (system.evaluate(z+h*direction)-system.evaluate(z-h*direction))/(2*h)
                 np.testing.assert_allclose(system.evaluate(z,True)@direction,expected,rtol=2e-7,atol=2e-7)
 
+    def test_gaussian_analytic_jacobian_and_unbounded_chart(self):
+        rng = np.random.default_rng(42)
+        self.assertNotIn("line_gauss",emb.DOMAINS)
+        for domain in sorted(emb.GAUSSIAN):
+            for extra in (0,1):
+                with self.subTest(domain=domain,extra=extra):
+                    system = emb.PairSystem(domain,4,8,4,extra=extra)
+                    x = rng.normal(0,1.3,(system.total,system.d))
+                    np.testing.assert_array_equal(emb.chart(domain,x),x)
+                    np.testing.assert_array_equal(emb.map_nodes(domain,x),x)
+                    lb,ub = system.constraints()
+                    self.assertTrue(np.all(np.isneginf(lb[:system.offset])))
+                    self.assertTrue(np.all(np.isposinf(ub[:system.offset])))
+                    self.assertTrue(np.all(lb[system.offset:]==0))
+                    z = system.pack(x,np.full(8,1/8),np.full(4,1/4))
+                    direction = rng.normal(size=len(z))
+                    eps = 1e-6
+                    expected = (system.evaluate(z+eps*direction)-system.evaluate(z-eps*direction))/(2*eps)
+                    np.testing.assert_allclose(system.evaluate(z,True)@direction,expected,rtol=2e-7,atol=2e-7)
+                    p,w = emb.resize(np.array([[-2.0]*system.d]),np.ones(1),2,rng,domain)
+                    self.assertTrue(np.all(p<-1))
+                    np.testing.assert_allclose(w.sum(),1)
+
+    def test_gaussian_axial_pairs(self):
+        # The 2d axial rule in R^d fits degree 3; opposite nodes with
+        # independent weights integrate degree 1. Warm perturb only.
+        from embedding import validate
+        rng = np.random.default_rng(7)
+        for domain in sorted(emb.GAUSSIAN):
+            with self.subTest(domain=domain):
+                d = emb.intrinsic_dimension(domain)
+                self.assertEqual(emb.expected_counts(domain,3),(2*d,2))
+                x = np.stack((np.eye(d),-np.eye(d)),axis=1).reshape(2*d,d)*np.sqrt(d/2)
+                system = emb.PairSystem(domain,3,2*d,2)
+                result = system.solve(x+rng.normal(0,.001,x.shape),
+                                      np.full(2*d,1/(2*d)),np.full(2,.5))
+                self.assertIsNotNone(result)
+                self.assertTrue(emb.valid_pair(domain,3,*result))
+                rule = emb.candidate_record(domain,3,result,None,"python test",7)
+                self.assertEqual(validate(rule),[])
+
     def test_joint_square_pair(self):
         # Four Gauss product nodes integrate the square through degree 3; an
         # opposite pair of them integrates degree 1 with its own weights.

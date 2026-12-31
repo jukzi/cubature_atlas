@@ -33,3 +33,35 @@ Do not confuse the domains with Gauss rules: Gauss–Hermite rules are only the 
   `code/import_gauss_hermite.py`. Zeros tabulated by Salzer, Zucker and Capuano (1952).
 - `vanzandt_gaussian_2019` (`VZG`, planes 2 to 4): rules of the problem E_n^{r²} of Van Zandt (ETNA 51, 2019), 32 digits,
   `code/import_vanzandt_gaussian.py quad.txt` (`quad.txt` is the ancillary file of arXiv:1712.07309).
+
+## Atlas search families
+
+- Interpolatory cubature is possible on Gaussian-weighted Euclidean spaces: the
+  complete polynomial space of degree n has dimension binomial(n+d,d).
+  Exactly that many distinct nodes with a full-rank Hermite evaluation matrix
+  are required; fewer cannot interpolate all polynomials. Positive weights
+  follow from a basic feasible moment representation on randomly rotated
+  Gauss–Hermite product supports and extra random points
+  (`code/gaussian_interpolation_search.py`). Rotation preserves the Gaussian
+  measure, so each product support provides a feasible exact moment
+  representation before the numerical LP and square weight solve.
+- Equal weights are meaningful and must still satisfy the Gaussian moments;
+  equal-weight quadrature can require many nodes because of Gaussian tails.
+  Theoretical rule weights, by contrast, are undefined on these domains:
+  the existing family prescribes a boundary-related geometric density, which
+  is not the Gaussian weight function of the integral. Theoretical weights
+  and boundary-collocated rules are not search targets for these domains.
+- No numerical search is necessary in one dimension; the Gauss–Hermite
+  reference family covers the optimal unconstrained quadrature.
+
+## Native positive, signed and symmetric solvers
+
+- `code/gaussian_search.py` optimizes unconstrained nodes in normalized Hermite products with an analytic Numba Jacobian and positive, signed or fixed masses. The fully symmetric alternative `code/gaussian_symmetric_search.py` expands signed-permutation orbits (D4 in 2D) and fits nonredundant moments with analytic derivatives. Workspace budgets use available RAM. Both accept literature warm starts and target node counts; the line and inapplicable families are excluded by the dispatcher.
+- Plane PI q8/16 and q10/23; next smaller attempts failed with normalized residuals .01198 and .0006686. Space PI q9/45–52 and hyperspace PI q7/51–54 numerical fits failed strict proof; do not repeat blindly (N44 .009688 and N50 .02437). Plane EQW q5/12 converged repeatedly to six nearly coalescent central nodes, withheld; N13 has separation .2169, N11 .04897 failed.
+- Symmetric starts use exact signed-permutation orbit types, not bounded charts. Plane q5/9 and q9/20, space q5/14 and q9/53, hyperspace q5/24. Space q7/27 and hyperspace q7/49 reproduce Stroud up to rotation; retain original literature attribution instead.
+
+## Joint embedded pairs
+
+- `code/embedded_search.py` supports the 2D–4D Gaussian domains directly in unconstrained Cartesian coordinates, with positive independent upper/lower weights and shared-node constraints. Its normalized Hermite Jacobian uses the exact derivative h'_k = sqrt(2k) h_(k−1); neither coordinates nor starts are clipped to a bounded chart. The line remains a classical one-dimensional integration problem rather than a numerical search target.
+- Degree 1/3 starts use the axial 2d-node rule (opposite pair for the lower formula). Other starts use existing literature or Atlas nodes, independently varied with an unchanged numerical and joint-certificate acceptance criterion.
+- Joint PI fits (lower/upper degree, K/H) plane 2/4 3/7, 3/5 4/9, 4/6 6/14, 5/7 7/17; space 2/4 4/12. All shared-node proofs passed. One fewer total evaluation respectively failed best normalized residual .08394, .0004946, .009570, .009793 and .0002480. Space q5 6/19 had a numerical fit but no shared-node proof; withheld. Hyperspace q4 H15 with K5–7 failed .08308; plane q8 H21 with K10–12 failed .009572.
