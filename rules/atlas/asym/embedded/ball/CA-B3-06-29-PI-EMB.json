@@ -7,7 +7,7 @@
  "points": 29,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Positive interior weighted Cartesian orthonormal moment fit with Numba analytic derivatives. Warm deletion from CA-B3-06-29-PI-MPC; merged closest neighbor by weight, ranked by weight-distance and weight; seed 20261236; 250 damped iterations per attempt. Source blob 3cc991b41cda68d9b86a95899fa09ffa8d434197. Successful deletion indices (zero-based current ordering, nearest neighbor receives removed mass and weighted-average coordinates): [27, 24, 5, 21, 13, 13]. Coordinate map p/sqrt(1+|p|^2), log weights; initial damping 1e-4; columns scaled by reciprocal max(column norm,0.005), damping scaled by mean normal-matrix diagonal; accepted step reduces squared residual with max mapped displacement 0.75 then damping/4, otherwise damping*5.",
@@ -44,5 +44,6 @@
   [-0.3416596571036471, -0.27070591582283754, -0.26886957296863845, 0.25455445980989994]
  ],
  "embedding": {"degree": 4, "points": 16, "weights": [[0, 0.1493280759961372], [1, 0.10919130413351125], [2, 0.2953198815170839], [3, 8.750021109518749e-05], [4, 0.39964209494371866], [5, 0.37052202026075776], [6, 0.3672382731360175], [7, 0.26780602499150813], [8, 0.1824509526275706], [9, 0.31586397482599177], [10, 0.26070837259548973], [11, 0.2358056252365769], [12, 0.1089082365801884], [13, 0.3983229927866327], [14, 0.005122145237691281], [15, 0.7224727297064203]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"10df34841fa1b3c8c413eb7d81f04ed2268ddcab57a1d9c45452719ebd9a7df1","stored_res_bound":8.561279010371717e-17,"mode":"joint-krawczyk","dist":4.299399151601265e-14,"equations":119}}
+ "certificate": {"status":"proven","proved":true,"sha":"10df34841fa1b3c8c413eb7d81f04ed2268ddcab57a1d9c45452719ebd9a7df1","stored_res_bound":8.561279010371717e-17,"mode":"joint-krawczyk","dist":4.299399151601265e-14,"equations":119}},
+ "interpolation": {"degree": 3, "condition": 2.056712124480713}
 }
