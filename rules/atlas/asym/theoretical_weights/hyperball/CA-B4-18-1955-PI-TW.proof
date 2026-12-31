@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-18-1955-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hyperball/CA-B4-18-1955-PI-TW.json",
+ "domain": "hyperball",
+ "degree": 18,
+ "points": 1955,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "74f7c2ac586a4634",
+ "stored": {
+  "res_bound": 8.552149489136969e-14,
+  "res_ok": true,
+  "margin_exact": 0.00943602795018276,
+  "minw_exact": 0.0008289273495912952,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 5.848433457183623e-09,
+  "pos": true,
+  "neg": false,
+  "equations": 7315,
+  "unknowns": 9775,
+  "orbits": 1955,
+  "dev": 1.1851404006705885e-09,
+  "box": 1.2580922859359844e-28,
+  "quality_proved": "PI"
+ },
+ "seconds": 2846.34,
+ "ok_stored": true,
+ "ok_exist": true
+}
