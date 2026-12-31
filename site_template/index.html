@@ -5542,7 +5542,14 @@ function setGS(r){var m=1;if(r&&r.pts&&isGaussDom(st.dom)){var dm=DOM[st.dom].di
    its distribution function per coordinate; the nodes then spread evenly over [-1,1]^d and w e^(r^2)/density is nearly constant (equal circles). */
 function semiCdf(s){s=Math.max(-1,Math.min(1,s));return (2/Math.PI)*(s*Math.sqrt(Math.max(0,1-s*s))+Math.asin(s));}
 function semiCdfInv(u){u=Math.max(-1,Math.min(1,u));var lo=-1,hi=1,m,k;for(k=0;k<60;k++){m=(lo+hi)/2;if(semiCdf(m)<u)lo=m;else hi=m;}return (lo+hi)/2;}
-function trigPt(dom,p){if(isGaussDom(dom))return p.map(function(v){return st.trig?semiCdf(v/GS):v/GS;});if(!trigOn(dom))return p;var d=DOM[dom].dim,q=p.slice(),k;
+/* Angle coordinates of the Gauss domains: the weight e^(-r^2) is the product of the weights e^(-x_i^2), so u_i = erf(x_i) (scaled
+   so that the frame +-GS becomes +-1) spreads the weight evenly over the cube: equal weights give equal node sizes. */
+function erfFn(x){var a=Math.abs(x),r;if(a<2.6){var t=a,sum=a,k;for(k=1;k<80;k++){t*=-a*a/k;var c=t/(2*k+1);sum+=c;if(Math.abs(c)<1e-17*Math.abs(sum))break;}r=2/Math.sqrt(Math.PI)*sum;}
+  else{var f=0,m;for(m=60;m>=1;m--)f=m/2/(a+f);r=1-Math.exp(-a*a)/Math.sqrt(Math.PI)/(a+f);}
+  return x<0?-r:r;}
+function gaussCdf(s){var g=typeof GS==='number'?GS:1;s=Math.max(-1,Math.min(1,s));return erfFn(s*g)/erfFn(g);}
+function gaussCdfInv(u){u=Math.max(-1,Math.min(1,u));var lo=-1,hi=1,m,k;for(k=0;k<60;k++){m=(lo+hi)/2;if(gaussCdf(m)<u)lo=m;else hi=m;}return (lo+hi)/2;}
+function trigPt(dom,p){if(isGaussDom(dom))return p.map(function(v){return st.trig?gaussCdf(v/GS):v/GS;});if(!trigOn(dom))return p;var d=DOM[dom].dim,q=p.slice(),k;
   if(dom==='shell')return shellMap(p);
   if(dom==='torus')return torusChart(p);
   if(dom==='cylinder'){var c2=diskLambert([p[0],p[1]]);return [c2[0],c2[1],asin1(p[2])];}
@@ -5558,7 +5565,7 @@ function trigPt(dom,p){if(isGaussDom(dom))return p.map(function(v){return st.tri
   for(k=0;k<=d;k++)tot+=a[k];
   if(!(Math.abs(tot)>1e-12))return q;
   for(k=0;k<d;k++)q[k]=a[k+1]/tot;return q;}
-function trigInv(dom,u){if(isGaussDom(dom))return u.map(function(v){return (st.trig?semiCdfInv(v):v)*GS;});if(!trigOn(dom))return u;var d=DOM[dom].dim,q=u.slice(),k;
+function trigInv(dom,u){if(isGaussDom(dom))return u.map(function(v){return (st.trig?gaussCdfInv(v):v)*GS;});if(!trigOn(dom))return u;var d=DOM[dom].dim,q=u.slice(),k;
   if(dom==='shell')return shellMapInv(u);
   if(dom==='torus')return torusChartInv(u);
   if(dom==='cylinder'){var c3=diskLambertInv([u[0],u[1]]);return [c3[0],c3[1],sin1(u[2])];}
@@ -6550,7 +6557,7 @@ function sphere3CubeNet(p){
 }
 function angleMap4(dom,p){
   var a=p.slice(0,4),r=Math.hypot(...a);
-  if(dom==='hyperspace_gauss')return a.map(v=>semiCdf(v/GS));
+  if(dom==='hyperspace_gauss')return a.map(v=>gaussCdf(v/GS));
   if(dom==='tesseract')return a.map(v=>Math.abs(v)>1?Math.sign(v)*(1+Math.sqrt(Math.abs(v)-1)):2*Math.asin(v)/Math.PI);
   if(dom==='pentatope')return simplex4Map(p,true);
   if(dom==='hyperball'){
