@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Full Legendre moment prescribed-weight warm deletion; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Weights w_i = 8 prod sin(theta_i) / sum_j prod sin(theta_j) (not unknowns), central symmetry, node angles solved with Levenberg-Marquardt in the even moments (code/theoretical_weights.py)",
  "reproduce": {"script": "code/box_full_density_warm.py", "seed": 1518, "command": "python code/theoretical_weights.py && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-20-720-PI-TW.json --degree 19 --target 480 --seconds 115 --seed 459 --out scratch && python code/box_density_warm.py --from-rule scratch/CA-C3-19-480-PI-TW.json --degree 19 --target 476 --seconds 48 --seed 460 --out scratch && python code/box_full_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-19-476-PI-TW.json --degree 18 --target 440 --seconds 65.0 --seed 1518 --out out/cube18"},
  "nodes": [
@@ -464,5 +464,7 @@
   [0.06997828167822522, 0.9959631736733388, 0.7644646092597172, 0.0036021320604318913],
   [-0.7768457584908129, 0.9927909277819135, 0.9049396299187011, 0.0020041632809611565]
  ],
- "author": "OpenAI Codex (AI-assisted)"
+ "author": "OpenAI Codex (AI-assisted)",
+ "embedding": {"degree":16,"status":"unavailable","reason":"degree 12: requested work limit exceeded"},
+ "interpolation": {"degree": 11, "condition": 17.664588221699308}
 }
