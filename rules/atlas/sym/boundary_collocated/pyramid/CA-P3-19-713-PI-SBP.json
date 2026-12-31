@@ -727,6 +727,6 @@
   [0.6979441628643129, 0.719418588576335, 0.280581411423665, 0.00012883344052714253],
   [-0.719418588576335, 0.6979441628643129, 0.280581411423665, 0.00012883344052714253]
  ],
- "embedding": {"degree":17,"status":"unavailable","reason":"degree 15: requested work limit exceeded"},
+ "embedding": {"degree":17,"status":"no_reduction","points":713,"reason":"numerically full column rank at degree 15 in exact reflection character blocks"},
  "interpolation": {"degree": 14, "condition": 6785.907343668169}
 }
