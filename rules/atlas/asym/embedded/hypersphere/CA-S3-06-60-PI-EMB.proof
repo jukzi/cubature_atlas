@@ -1,0 +1,30 @@
+{
+ "id": "CA-S3-06-60-PI-EMB",
+ "file": "rules/atlas/asym/embedded/hypersphere/CA-S3-06-60-PI-EMB.json",
+ "domain": "sphere3",
+ "degree": 6,
+ "points": 60,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fa6f865647fb512d",
+ "stored": {
+  "res_bound": 2.1654807014282525e-17,
+  "res_ok": true,
+  "margin_exact": -9.613473762977392e-17,
+  "minw_exact": 3.14964266351008e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "free-weighted-sphere3-krawczyk",
+  "dist": 4.171300747803294e-09,
+  "pos": true,
+  "neg": false,
+  "equations": 140,
+  "unknowns": 240,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.59,
+ "ok_stored": true,
+ "ok_exist": true
+}
