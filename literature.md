@@ -503,6 +503,12 @@ Theorem 3 supplies the minimal six-node degree-three rule for the atlas torus.
 
 > The authors characterize minimal cubature formulas of degree three for a torus, including both the degenerate and nondegenerate radii.
 
+### A. S. Popov: Cubature formulas on a sphere invariant under the dihedral group of rotations with inversion D4h. Siberian Electronic Mathematical Reports 12 (2015), 457–464. <https://doi.org/10.17377/semi.2015.12.039>
+
+The positive spherical degree-nine, eleven and thirteen formulas invariant under D4h are included in the Popov 2015 family.
+
+> Summary: Derives an invariant-moment formulation for economical dihedral sphere rules, with analytical parameters for low degrees and numerical parameters for higher degrees.
+
 ### S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. J. Comput. Appl. Math. 294 (2016) 39–48 (arXiv:1411.5631). <https://doi.org/10.1016/j.cam.2015.08.001>
 
 Fully symmetric PI triangle rules of degrees 21 to 24 and rotationally symmetric PI triangle rules of degrees 17 to 25 are stored in the family `papanicolopulos_2016`, made by `code/import_taylor_papanicolopulos.py`.
@@ -666,6 +672,12 @@ Cited by the symmetric polyhedral sphere literature family for the explicit low-
 The `polyquad` family uses the authors' Python implementation through `code/generate_polyquad.py`.
 
 > The method avoids subdividing polygons and polyhedra by selecting quadrature nodes on a surrounding Cartesian box. Analytic monomial integrals determine weights via moment matching; the expensive QR factorization is reusable across shapes at a given degree.
+
+### A. S. Popov: Cubature formulas on the sphere that are invariant under the cyclic rotation groups Ckh. Siberian Electronic Mathematical Reports 22(1) (2025), 395–403. <https://doi.org/10.33048/semi.2025.22.026>
+
+The two positive spherical cubature formulas invariant under cyclic rotations and horizontal reflection are included in the Popov 2025 family.
+
+> Summary: Develops a construction of economical sphere cubature with cyclic rotation symmetry and a horizontal mirror, and reports numerical formulas of orders 19 and 31.
 
 ### Z. A. Worku, J. E. Hicken, D. W. Zingg: Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra. J. Comput. Appl. Math. 472 (2026) 116782. <https://doi.org/10.1016/j.cam.2025.116782> (Preprint: <https://arxiv.org/abs/2409.02027>).
 
