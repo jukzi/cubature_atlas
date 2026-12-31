@@ -15,3 +15,5 @@
 
 - Embedded q5/3: direct shared layouts H24/K8 (upper source q5/21), then high-only deletion and nearest upper-neighbour mass transfer H24→23. Stock residual2.22e-16, interior margin.04367, min weight.5393, separation1.05758; strict joint-central proof distance3.24e-15, stored bound1.31e-16. K7/H24 failed best .171; H22/K8 failed best .08298 and H21/K8 antipodal high-only pair removal best .11818. `embedded_layout_search.py`, `embedded_4d_drop.py`.
 - Embedded q4/2: H18/K5→17/K5 but H16/K5 best .0190 failed. Instead prune existing H16/K15 PI metadata to K9 at fixed H16; stock residual3.36e-13, margin1.75e-6 and strict joint distance1.63e-10. Nine K8 trials failed, best .0008027. Use `embedded_lower_prune.py`.
+
+- Positive complete-polynomial interpolation q1–11: mixture of exact Gauss products, QR rank selection and positive simplex pivots followed by square Legendre moment solve. Counts 5,15,35,70,126,210,330,495,715,1001,1365 attain dim(P_q); smaller supports cannot be unisolvent. Two-grid mixture sufficient at q10–11, q11 condition11862.74, residual9.975e-16. `code/four_interpolation_eliminate.py`.

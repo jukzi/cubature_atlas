@@ -82,3 +82,5 @@ distinct nodes from 1892 in about 122 seconds. Strict verification passed.
 - Embedded q15/17 K64/H96 warm high support/cert pruning; H95 8.376e-11, K63 1.510e-5 rejected. Strict lower3.935e-17 distance4.332e-11, upper5.3e-15 dist2.1e-14. Margin4.3746e-5 sep3.2759e-4; stock passed.
 
 - Embedded q16/18: H109/K77 resized coarse PI starts stalled 1.277e-5; correct q24/109 upper, q20/77 lower starts with K72 stalled 4.884e-8 (40 s). Try continued pairs or K77 with correct high-degree source.
+
+- Embedded q16/18 q24/109 upper, q20/77 lower warm match, K77/H109→108, stock6.25e-16, joint6.30e-17 distance7.37e-10. H107/K77 best1.013e-6; H108/K76 best4.771e-7. Existing warm seed/prune scripts.

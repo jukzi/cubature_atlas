@@ -39,3 +39,5 @@
 
 - Embedded q4/6 K24/H55 after shared-node warm high fit and positive floor/radial wall refit (`embedded_four_refit_safe.py`, `embedded_four_refit_lowsafe.py`, seeds629/1249/1251), margin .000500145 minw1.798e-5 sep.37267, upper strict5.16e-15 dist3.5e-9, joint lower5.73e-15 dist1.75e-11. H54/K25 safely attempted .00525; H55/K25→K24. Existing q4 H18/K5 better than new H24, withheld.
 - EQW q12–13 cyclic density continuation failed: C12/f5 cold q13 588–516 best .298768, mapped cold624 .10958; TW→EQW homotopy q13/528 stalls alpha .9 at .002845, q13/564 .009712 at .425, q13/600 .039059 at .3, C11/f3 q12/528 .007639 at .3. Planner baseline454.75/517.5; change start structures rather than repeat.
+
+- Positive interpolation q4/70,q6/210,q8/495,q9/715,q10/1001,q11/1365,q12/1820 at exact rank floor. Two independently rotated Hopf-angle Gauss-Legendre and radial Gauss-Jacobi product pools, elimination by positive simplex pivots then square orthogonal moment solve. Stock residual <=1.44e-15, q12 condition4375.68. `code/round_interpolation_rank.py`.

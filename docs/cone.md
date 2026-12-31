@@ -40,3 +40,8 @@
 
 - D2 downward degree continuation: q8/46 (q9/57 warm, q45/44 fits failed), q10/84 (q11/101 seed, 95→84, 82 best .000887), q11/101 (q13/159 seed, 115→101, 99/97 attempts failed). Independent normalized monomial residuals ≤6.37e-16, separation ≥.0363, all PI and fully symmetric. Existing `cone_sym_continue.py`.
 - Lower-degree D2 continuation q4/12 (15→12, N10 best .08133; direct target9 failed .2672), q6/23 (N22 best .04577); q17 from q16/272 warm extension 320→318→316 via near-axis demotion with tighter wall bounds, N314 best .001935 and N312 timeout. Stock symmetry and PI pass; q17 margin .000196 and separation .00217 (up from 3.7e-6 at N318). `cone_sym_continue.py`.
+
+- Interpolatory q4,6,8,10,12,14–18,20: two staggered exact positive polar Gauss-Jacobi products (vertical weight z²), QR basis selection and positive simplex pivots then square orthogonal moment solve. N=dim(Pq), numerically exact; stock maximum residual <1e-15, all interior. `code/round_interpolation_eliminate.py`.
+- q19 with initial two polar products, seeds 42/43, exact moments but rank check returned degree18; withheld.
+- q19 recovered with phase-step2 (larger second exact polar product) and in-place BLAS rank-one pivot updates: N1540, full stock rank19, residual4.24e-16.
+- Embedded q5/7 H42/K18 direct q9/57 upper q5/15 lower warm fit best8.48e-4; no valid candidate.

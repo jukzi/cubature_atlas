@@ -37,3 +37,6 @@
 - q7/28 NO (#3142) had only 26 meaningful positive nodes and two numerically tiny negative weights −1.1214e-18 and −9.7082e-15, not a certified NO rule; closed as ineffective relative to proven q7/26 PO (smaller L2 norm).
 
 - D2h degree reduction from q15/214, sequential bounded orbit removal/demotion with a final bounded Newton correction: q11/95 (q93 best .0009616), q13/139 (q137 best .02829). Stock residuals7.07e-17 each, margins1.22e-5/8.14e-5, minsep .23764/.24575. `cylinder_sym_refine.py --degree`.
+
+- Interpolatory q4,6,8,10,12,14–20: two staggered exact positive polar Gauss-Legendre products (squared radius coordinate), QR basis selection and positive simplex pivots then square orthogonal moment solve. N=dim(Pq), stock residual ≤1.75e-15; margin ≥.0128. `code/round_interpolation_eliminate.py`.
+- Embedded q5/7 H40/K18 numerical residual5.70e-12 but no joint witness, H39 and K17 similarly failed certificate. High-precision Newton gave condition3.05e14 and no valid pair.
