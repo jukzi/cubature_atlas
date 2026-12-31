@@ -7,7 +7,7 @@
  "points": 57,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Antipodal pair elimination and analytical Zernike-moment refitting (C2 symmetry), from the canonical Atlas rule rules/atlas/sym/PI/disk/CA-B2-19-72-PI-MSYM.json, through 70 nodes to 68. Strictly positive weights and interior nodes maintained.",
@@ -72,5 +72,6 @@
   [0.1074322666916321, -0.884949446823269, 0.014178063311084631]
  ],
  "embedding": {"degree": 11, "points": 42, "weights": [[0, 0.13061499186946499], [1, 0.08007624557240675], [2, 0.12077063411603874], [3, 0.06576387962324196], [4, 0.10325019947703536], [5, 0.10429761596076093], [6, 0.08882097585420014], [7, 0.06478934201225624], [8, 0.09835215535548918], [9, 0.06661120832034972], [10, 0.05783660344813248], [11, 0.05662882995255029], [12, 0.07784530764824941], [13, 0.03245016493429408], [14, 0.09113937952057313], [15, 0.04704122823007916], [16, 0.03175673930808084], [17, 0.05230098749224487], [18, 0.05210801707967381], [19, 0.048712803101285534], [20, 0.07631319398265066], [21, 0.0984590368979598], [22, 0.07667191417721866], [23, 0.10015567520044451], [24, 0.1292314603199189], [25, 0.07645297998702608], [26, 0.07773908061364221], [27, 0.10029407335314192], [28, 0.09441697745535661], [29, 0.0945447111811959], [30, 0.07313010878049797], [31, 0.050181173263092176], [32, 0.0680778569934773], [33, 0.04049154185391281], [34, 0.106821271458335], [35, 0.10003823773418584], [36, 0.042808421138311695], [37, 0.03999404974547971], [38, 0.04506745293963925], [39, 0.051280847070641254], [40, 0.04909369490214365], [41, 0.07916158566511398]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"d6c4b9351ddd5ad2bb7f76b1cb23a6ebd32a4229f1f9ed777efb31e737d69f47","stored_res_bound":8.293161633129399e-17,"mode":"joint-krawczyk","dist":1.0386728810211651e-12,"equations":183}}
+ "certificate": {"status":"proven","proved":true,"sha":"d6c4b9351ddd5ad2bb7f76b1cb23a6ebd32a4229f1f9ed777efb31e737d69f47","stored_res_bound":8.293161633129399e-17,"mode":"joint-krawczyk","dist":1.0386728810211651e-12,"equations":183}},
+ "interpolation": {"degree": 8, "condition": 45.45953058783512}
 }
