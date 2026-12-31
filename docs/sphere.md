@@ -17,3 +17,4 @@
 
 - Warm-union deletion (`code/embedded_union_reduce.py`) q6/8 K18/H40 from union45 (joint surface proof); H39 failures ≥.01577. Antipodal q7 H24 and q9 H40–42 layouts failed (q9 best .01329); q9 initial nonsymmetric union H54/K22 residual 2.24e-9, no valid output. 
 - Sphere embedded q3/5 K6/H14 and q5/7 K14/H26 (H28→26), antipodal even harmonic fits seed202612310525 (`embedded_round_central.py`). Stock residual1.414e−15/1.272e−15, joint residual1.820e−15/1.624e−16, joint dist1.962e−14/9.319e−15. H13 best .1574, H12 .1893; H25 .07443, H24 .1279, K13/H26 .1172.
+- Hypersphere embedded q6/4 direct 48 high/15–16 shared low, best residual2.68e-5 at K16; no valid candidate.
