@@ -7,7 +7,7 @@
  "points": 58,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-07-46-PI-GR13.json; nodes and weights unchanged. Published SO(3) weighted quadrature. Convert each published rounded rotation matrix to its unit quaternion (SciPy Rotation.from_matrix), duplicate antipodes, multiply normalized rotation weights by π². No cubature fit, no weight renormalization; mathematical coordinate conversion only.",
@@ -73,5 +73,6 @@
   [0.10484021691569516, -0.9237517642642792, -0.36835573025289725, -0.0022941067011599324, 0.3204170999570652]
  ],
  "embedding": {"degree": 5, "points": 24, "weights": [[0, 0.9000746785649046], [1, 0.9000746785649046], [2, 0.9000746785649041], [3, 0.9000746785649041], [4, 0.8614329619489937], [5, 0.8614329619489937], [6, 0.359373870458928], [7, 0.359373870458928], [8, 0.8602991142646591], [9, 0.8602991142646591], [10, 0.8971415631981005], [11, 0.8971415631981005], [12, 0.622944653167683], [13, 0.622944653167683], [14, 0.8962493527088682], [15, 0.8962493527088682], [16, 0.9047937030328939], [17, 0.9047937030328939], [18, 0.8962493527088652], [19, 0.8962493527088652], [20, 0.8614329619489893], [21, 0.8614329619489893], [22, 0.9095375105215681], [23, 0.9095375105215681]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"62e7c8f03f5a3c3dbab78ed0c2a5491bb28cc8d5d170c1c62076053dbded85cb","stored_res_bound":6.7617584981634355e-16,"mode":"joint-surface-krawczyk","dist":2.503393432169688e-13,"equations":119,"antipodal":true}}
+ "certificate": {"status":"proven","proved":true,"sha":"62e7c8f03f5a3c3dbab78ed0c2a5491bb28cc8d5d170c1c62076053dbded85cb","stored_res_bound":6.7617584981634355e-16,"mode":"joint-surface-krawczyk","dist":2.503393432169688e-13,"equations":119,"antipodal":true}},
+ "interpolation": {"degree": 3, "condition": 1.3833725839228803}
 }

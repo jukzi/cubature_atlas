@@ -7,7 +7,7 @@
  "points": 24,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-05-22-PI-GR13.json; nodes and weights unchanged. Published SO(3) weighted quadrature. Convert each published rounded rotation matrix to its unit quaternion (SciPy Rotation.from_matrix), duplicate antipodes, multiply normalized rotation weights by π². No cubature fit, no weight renormalization; mathematical coordinate conversion only.",
@@ -39,5 +39,6 @@
   [-0.46199294353031317, 0.6273272156634867, 0.44283909337925326, 0.4437528839243022, 0.840737047448326]
  ],
  "embedding": {"degree": 3, "points": 8, "weights": [[0, 2.467401100272346], [1, 2.467401100272346], [2, 2.467401100272337], [3, 2.467401100272337], [4, 2.467401100272337], [5, 2.467401100272337], [6, 2.467401100272339], [7, 2.467401100272339]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"bcdd096d01a9dc1849cea3b084b7353082b87addbd83975b971b8e0844b836d1","stored_res_bound":6.036391990677964e-16,"mode":"joint-surface-krawczyk","dist":4.17906340626258e-14,"equations":45,"antipodal":true}}
+ "certificate": {"status":"proven","proved":true,"sha":"bcdd096d01a9dc1849cea3b084b7353082b87addbd83975b971b8e0844b836d1","stored_res_bound":6.036391990677964e-16,"mode":"joint-surface-krawczyk","dist":4.17906340626258e-14,"equations":45,"antipodal":true}},
+ "interpolation": {"degree": 2, "condition": 1.067102915702021}
 }
