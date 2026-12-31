@@ -7,7 +7,7 @@
  "points": 816,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive support reduction from rotated exact angular-radial Gauss-Jacobi product measures, using QR basis selection and successive simplex pivots followed by a square orthogonal polynomial solve.",
@@ -830,5 +830,6 @@
   [-0.674929315306154, -0.2774067472661883, 0.025256032059011366, 0.0065159133775967455],
   [-0.540526990642075, -0.3154504898344474, 0.7386851901954535, 0.006087605018871823],
   [0.12674814466653345, -0.7423817728622438, 0.2744661120961229, 0.009889325004695314]
- ]
+ ],
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 13: requested work limit exceeded"}
 }
