@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Full Legendre moment prescribed-weight warm deletion; Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
  "reproduce": {"script": "code/box_full_density_warm.py", "seed": null, "command": "python code/theoretical_weights.py --domain square --degrees 21 --out /tmp/w/gen/square && python code/box_full_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/square/CA-C2-21-128-PI-TW.json --degree 20 --target 114 --seconds 32.0 --seed 1420 --out scratch/square20"},
  "nodes": [
@@ -127,5 +127,7 @@
   [-0.984370413627223, 0.3792692392769845, 0.01312233130850051],
   [-0.9953079313239143, -0.5689208185173286, 0.0064079026835015245],
   [-0.9780780851003916, -0.9031467854777544, 0.007199525054045225]
- ]
+ ],
+ "embedding": {"degree":18,"status":"no_reduction","points":115,"reason":"numerically full column rank at degree 14"},
+ "interpolation": {"degree": 13, "condition": 17.7287611335932}
 }
