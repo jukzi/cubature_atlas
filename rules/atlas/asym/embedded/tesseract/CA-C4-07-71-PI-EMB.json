@@ -7,7 +7,7 @@
  "points": 71,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Warm two-rule union and high-only elimination; lower source CA-C4-05-21-PI-MPC. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/4d/shukla_2026/tesseract/CA-C4-07-52-PI-SH.json; nodes and weights unchanged. Published nodes and weights, weights multiplied by 16. Imported by code/import_shukla_2026.py.",
@@ -85,5 +85,7 @@
   [-0.019674052952248444, 0.1751550833754234, 0.9255174843337062, -0.5073031236842167, 0.35084938693234896],
   [-0.2515470686153848, 0.043328557864113604, 0.4293263024465417, 0.9398339336843913, 0.3415208119246488]
  ],
- "embedding": {"degree": 5, "points": 21, "weights": [[0, 2.666666666666667], [1, 0.75027174535952], [2, 0.7502717453595199], [3, 0.654773688467101], [4, 0.654773688467101], [5, 0.6429029660480837], [6, 0.6429029660480836], [7, 0.6653392368687366], [8, 0.6653392368687366], [9, 0.6176773434779107], [10, 0.6176773434779107], [11, 0.6285020192977754], [12, 0.6285020192977755], [13, 0.7865417157113176], [14, 0.7865417157113177], [15, 0.6543773813317599], [16, 0.6543773813317599], [17, 0.5931248565990422], [18, 0.5931248565990423], [19, 0.6731557135054203], [20, 0.6731557135054203]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 5, "points": 21, "weights": [[0, 2.666666666666667], [1, 0.75027174535952], [2, 0.7502717453595199], [3, 0.654773688467101], [4, 0.654773688467101], [5, 0.6429029660480837], [6, 0.6429029660480836], [7, 0.6653392368687366], [8, 0.6653392368687366], [9, 0.6176773434779107], [10, 0.6176773434779107], [11, 0.6285020192977754], [12, 0.6285020192977755], [13, 0.7865417157113176], [14, 0.7865417157113177], [15, 0.6543773813317599], [16, 0.6543773813317599], [17, 0.5931248565990422], [18, 0.5931248565990423], [19, 0.6731557135054203], [20, 0.6731557135054203]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"59e9f731f10bae9a0c83956281343e4122144d65fcd6926ef9962bfa60a30ce8","stored_res_bound":1.1875000000000003e-16,"mode":"joint-central-krawczyk","dist":2.1107990564602755e-15,"equations":176}},
+ "interpolation": {"degree": 3, "condition": 3.6410177730899314}
 }
