@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "minimal_fully_symmetric",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Warm orbit deletion from existing octahedral shell rule q21/502, followed by relative-moment polishing. Lattice or radial-layer start, Levenberg-Marquardt on the invariant moment equations of a symmetry group, orbit removal (code/orbit_domain_lattice.py).",
@@ -443,5 +443,7 @@
   [0.5243570659305261, -0.5243570659305261, 0.5243570659305261, 5.249851993024146e-05],
   [0.5243570659305261, 0.5243570659305261, -0.5243570659305261, 5.249851993024146e-05],
   [0.5243570659305261, 0.5243570659305261, 0.5243570659305261, 5.249851993024146e-05]
- ]
+ ],
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 12: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 6.437366972169856}
 }
