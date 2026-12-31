@@ -6,6 +6,8 @@
 
 **→ Start here: <https://jukzi.github.io/cubature_atlas/>** (illustrated introduction, filterable table of the best available rules across all domains, interactive viewer, charts and downloads)
 
+Browse the [quadrature and cubature bibliography](https://jukzi.github.io/cubature_literatur/) for publications and source links.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme_gallery_dark.png">
   <img src="assets/readme_gallery_light.png" alt="Four rules of the atlas: triangle degree 20 with 78 nodes, square degree 20 with 77 nodes, tetrahedron degree 12 with 116 nodes, cube degree 12 with 114 nodes. Marker area proportional to the weight.">

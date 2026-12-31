@@ -76,6 +76,9 @@ class HomeStaticTests(unittest.TestCase):
                 home = re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', page, re.S).group()
                 self.assertNotIn('hidden', home.split('>', 1)[0])
                 self.assertIn(self.texts[lang]["homeIntro"], home)
+                self.assertIn('<a href="https://jukzi.github.io/cubature_literatur/" data-i="homeBibliographyLink">'
+                              + static.esc(self.texts[lang]["homeBibliographyLink"]) + "</a>", home)
+                self.assertEqual(home.count('href="https://jukzi.github.io/cubature_literatur/"'), 1)
                 self.assertIn(self.texts[lang]["homeNoScript"], home)
                 self.assertIn(self.texts[lang]["qualityGuideTitle"], home)
                 self.assertIn(self.texts[lang]["qualitySymmetricDetail"], home)
