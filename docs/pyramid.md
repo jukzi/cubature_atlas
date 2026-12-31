@@ -53,3 +53,5 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 
 - Boundary collocation q12 506→260, q13 347→317 using fixed positive independent face/base traces and interior D4 elimination, stock3.33e-16/1.665e-16. Smaller q12 252/256/259 and q13 313/316 failed; q12/264 and q13/318 robust variants retained for proof repair. `pyramid_sbp_warm.py`.
 - Boundary collocation q14 507→358, q15 658→433, q16 731→480 using fixed positive independent face/base traces and interior D4 elimination (`code/pyramid_sbp_warm.py`, seeds 20253014–16). Base/each triangular trace counts 48/42, 48/55, 57/55. All stock residuals ≤1.665e-16, stock family check 3/3, CI proofs pending; failed further orbit deletion q14/355 (9.024e-4), q15/429 (1.611e-3), q16/476–479. No new code.
+
+- Embedded q4/6 K11/H28 fully shared PI after H29→28, stock35/44; K10 at H29 missed .0009112, H27 best .01293; q5/7 H39 K19/21 best .007588. Joint lower1.328e-14 dist2.149e-10; upper2.4e-14 dist2e-11; stock family PASS. Seed482.

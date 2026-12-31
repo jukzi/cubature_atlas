@@ -13,3 +13,5 @@
 - TW q15 (new density) q14/270 warm320/340 failed .00682/.00861, cold340→337; N336 six fails best6.72e-5. Stock residual2.12e-16, density deviation0, margin .001967, minsep .04924. EQW q11 pure C3 N306/330/360 stalled .0203–.02484; axial singletons + C3 rings 331→328→325, then free jitter to improve clustered minsep from1.4e-5 to .001907. N307 failed .00716, 322 clustered pairs rejected. Stock residual2.12e-16, margin .002233. `cone_equal_mixed.py`, `cone_equal_polish.py`.
 
 - Embedded PI pairs, degrees d−2/d: q3 H7/K1 (H6/L1 failed .203; H6/L2 numerical but not jointly proven), q4 H11/K6 (K5 best .00885; H10 .0755), q5 H19/K6 (H18 best .00548). Overlapping warm starts, joint Cartesian QR/Newton polish and lower-support pruning; all lower nodes shared, strict joint proofs. `embedded_axial_layouts.py`, `embedded_lower_prune.py`, `embedded_axial_polish.py`.
+
+- Embedded q4/6 H30→28 K16→15, joint lower2.453e-16 distance2.853e-12; H27 min .01084, K14 .002338. Existing axial and lower-prune scripts.

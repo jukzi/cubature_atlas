@@ -12,3 +12,5 @@
 - Gorbachev (2026), [arXiv:2610.14287](https://arxiv.org/abs/2610.14287), Section 5: exact rational Legendre-polynomial coefficients give N≥3520/207>17 for positive q6, so N6=18. Independent exact coefficient verification confirmed the argument. q4 min10: rank9 would force equal weights 1/9 and off-diagonal inner products (-1±sqrt(6))/5 from K2; a row's degree-one sum would then force the noninteger multiplicity 4+3/(2sqrt(6)), impossible. Both counts attained by Popov (1994) as reproduced in Gorbachev p. 2 (also by distinct, proved Tanaka data).
 
 - Joint fits (degree low/high, K/H) 2/4 7/10, 4/6 12/22 PI; both strict joint surface proofs. q4 H10 K4–6 failed (best .01464); q6 H21 K11–14 failed (best .03053), H22 K11 best 1.071e-11; no global minimality claim. Use `code/embedded_layout_search.py` with warm spherical angular charts.
+
+- Embedded q7/9 K22/H46 fully shared antipodal, lower bound K22 reached; joint lower5.26e-16 distance4.82e-14. H42/44 .00971/.002529, H45 .006415. q10 H62 min .02197, warm union H88 residual1.169e-11, no candidate.
