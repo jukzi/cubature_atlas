@@ -16,3 +16,5 @@
 
 - Embedded q4/2 H18/K5 full shared numeric residual9.91e-13, H17/K5 deletion best .02225; no smaller union than existing H16/K15, withheld.
 - Prune H16/K15 at fixed H16: K14 failed best 1.910e-8; no numerical improvement.
+
+- Positive complete-polynomial interpolation q2–11: mixed exactly integrating Duffy Gauss-Jacobi grids, cyclic barycentric permutations, QR rank selection and positive simplex pivots followed by square orthogonal moment solve. Counts 15,35,70,126,210,330,495,715,1001,1365 attain dim(P_q); smaller support cannot be unisolvent. Three grids through q9, two grids at q10–11 (three-grid q10 exceeded the short run budget). Stock numerical checks pass; q11 condition 184022, residual 5e-16. `code/four_interpolation_eliminate.py`.
