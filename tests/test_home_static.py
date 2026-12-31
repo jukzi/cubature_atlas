@@ -95,6 +95,22 @@ class HomeStaticTests(unittest.TestCase):
                 self.assertIn('name="twitter:card" content="summary_large_image"', page)
                 self.assertIn('msvalidate.01', page)
 
+    def test_static_menu_before_javascript(self):
+        for lang in atlas.LANGS:
+            with self.subTest(lang=lang):
+                page = atlas.page_html(self.template, self.data, lang, self.texts)
+                header = page.split('<header class="app-header">', 1)[1].split('</header>', 1)[0]
+                nav = re.search(r'<nav[^>]*id="workspaces"[^>]*>.*?</nav>', header, re.S).group()
+                self.assertIn('aria-label="'+self.texts[lang]["workspaceLabel"]+'"', nav)
+                keys = re.findall(r'<button[^>]*data-i="(workspace[^"]+)"[^>]*>(.*?)</button>', nav)
+                self.assertEqual(len(keys), 9)
+                self.assertEqual([label for key,label in keys], [static.esc(self.texts[lang][key]) for key,label in keys])
+                self.assertEqual(nav.count('aria-selected="true"'), 1)
+                self.assertRegex(nav, r'id="tab-home"[^>]*aria-selected="true" tabindex="0"')
+                self.assertRegex(nav, r'id="tab-rule"[^>]*aria-selected="false" tabindex="-1"')
+                self.assertRegex(header, r'id="tabbar"[^>]* hidden>')
+                self.assertRegex(header, r'id="quality-filters"[^>]* hidden>')
+
     def test_external_assets_preserve_cascade_and_script_for_all_languages(self):
         import hashlib
         import tempfile
