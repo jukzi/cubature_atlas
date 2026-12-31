@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.0, 0.0, 5.671552117868074e-07],
   [0.0, 0.0, 0.0, 1.0, 5.671552117868074e-07],
@@ -1353,5 +1353,7 @@
   [0.2, 0.2, 0.2, 0.2, 0.0008357405320358215]
  ],
  "method": "Mixed-integer orbit selection from pooled degree 10-11 pentatope grid orbits with independent positive trace weights.",
- "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c 'import sys; sys.path.insert(0,\"code\"); import collocated_4d as g; nodes=[row for p in [\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-10-856-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-10-906-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-11-1380-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-11-1405-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-11-1510-PI-SBR.json\"] for row in g.load_rule(g.Path(p))[\"nodes\"]]; search=g.search; g.search=lambda *a,**kw:search(*a[:5],nodes,**kw); g.main()' pentatope --degree 11 --recursive --orbit-floor 1e-05 --seconds 4.0 --out results"}
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c 'import sys; sys.path.insert(0,\"code\"); import collocated_4d as g; nodes=[row for p in [\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-10-856-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-10-906-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-11-1380-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-11-1405-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-11-1510-PI-SBR.json\"] for row in g.load_rule(g.Path(p))[\"nodes\"]]; search=g.search; g.search=lambda *a,**kw:search(*a[:5],nodes,**kw); g.main()' pentatope --degree 11 --recursive --orbit-floor 1e-05 --seconds 4.0 --out results"},
+ "embedding": {"degree":9,"status":"unavailable","reason":"degree 9: requested work limit exceeded"},
+ "interpolation": {"degree": 9, "condition": 100.87776956161724}
 }
