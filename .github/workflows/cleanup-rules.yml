@@ -62,7 +62,7 @@ jobs:
             echo "Nothing to remove."
             exit 0
           fi
-          branch="ai/cleanup-daily-$(date -u +%Y%m%d)"
+          branch="ai/cleanup-daily-$(date -u +%Y%m%d-%H%M%S)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
