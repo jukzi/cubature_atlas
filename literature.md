@@ -291,6 +291,12 @@ Equation (9) is evaluated algebraically for S² and S³ by `code/import_stoyanov
 
 > No abstract available
 
+### A. S. Popov: Cubature formulae for a sphere which are invariant with respect to the tetrahedral group. Zh. Vychisl. Mat. Mat. Fiz. 35(3) (1995), 459–466. <https://www.mathnet.ru/eng/zvmmf2437>
+
+The degree-12 and degree-15 rules are used in the family `popov_1995`. The paper also contains the earlier degree-8 and degree-11 formulas that occur in later collections.
+
+> Invariant positive quadrature formulas for tetrahedral rotations and inversion are constructed; the paper tabulates four formulas of degrees 8, 11, 12 and 15 with sixteen significant digits.
+
 ### R. Cools, K. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7(3) (2000) 477–485. <https://doi.org/10.1007/BF03012263>
 
 Disk rules of degree 17 (57 points), 19 (69 points) and 21 (88 points), stored in the family `cools_kim_2000`, made by `code/import_cools_kim_2000.py`.
@@ -362,6 +368,12 @@ Summary in our own words: octahedrally symmetric quadrature formulas on the unit
 The ten proper-octahedral rules parametrized in the article are the family `popov_2001`.
 
 > The article constructs positive cubature formulas of algebraic degrees 12, 13, 14, 16, 18, 20, 21, 22, 24 and 25 on the unit sphere, invariant under the proper octahedral rotation group.
+
+### A. S. Popov: The search for the sphere of the best cubature formulae invariant under octahedral group of rotations. Siberian Journal of Numerical Mathematics 5(4) (2002), 367–372. <https://www.mathnet.ru/eng/sjvm260>
+
+The two explicit octahedral rotation rules from the paper are used in the family `popov_2002`.
+
+> The work selects positive compact formulas invariant under specified symmetry using the leading error term; it develops octahedral formulae through order 35 and gives parameters for degrees 26 and 27.
 
 ### R. Cools: An encyclopaedia of cubature formulas. J. Complexity 19 (2003) 445–453. <https://doi.org/10.1016/S0885-064X(03)00011-6>
 
@@ -556,6 +568,12 @@ Summary in our own words, the publisher's abstract is not reproduced: the paper 
 Used in `site_template/index.html`: the LegendrePhase scale in Figure 1 uses the centered continuous phase of the Legendre functions of the first and second kinds, normalized by $N+1/2$. Consecutive Gauss–Legendre nodes are separated by exactly $\pi/(N+1/2)$ in this coordinate. The atlas evaluates the phase by recurrence and sign variations. On simplex edges the composition with the affine coordinate $x=2\lambda_i-1$, where $\lambda_i$ is the barycentric coordinate of the positive endpoint, is an illustrative reference scale, not a result about multidimensional cubature nodes. The phase is not used by the search solver.
 
 Summary in our own words: the authors represent a complex Legendre solution using an oscillatory factor and an integral of nonoscillatory functions, establish the existence of a smooth phase, and derive and numerically test asymptotic expansions for the Legendre functions and phase derivative.
+
+### A. S. Popov: The cubature formulas on a sphere invariant to the icosahedral group of rotations with inversion. Siberian Journal of Numerical Mathematics 20(4) (2017), 413–423. <https://doi.org/10.15372/SJNM20170405>
+
+The three explicitly parametrized rules from the paper are used in the family `popov_2017`.
+
+> The work applies an algorithm for cubatures invariant under icosahedral rotations and inversion through degree 79 and tabulates parameters for degrees 21, 25 and 29.
 
 ### R. S. Womersley: Efficient spherical designs with good geometric properties. In: Contemporary Computational Mathematics, Springer (2018) 1243–1285. <https://doi.org/10.1007/978-3-319-72456-0_57>
 
