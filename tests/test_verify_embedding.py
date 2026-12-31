@@ -127,6 +127,19 @@ class EmbeddedProofTest(unittest.TestCase):
                 self.assertTrue(p['antipodal'])
                 self.save_certificate(r,p)
 
+    def test_interpolatory_exact_mode_is_accepted(self):
+        # The mode is produced by exact_interpolatory (no upper proof file).
+        r = self.rule()
+        self.write(r)
+        p = dict(emb.certify(self.path))
+        self.assertTrue(p.get('proved'),p)
+        p['mode'] = 'interpolatory-exact'
+        self.save_certificate(r,p)
+        p['proof_sha'] = 'x'
+        r['embedding']['certificate'] = p
+        self.write(r)
+        self.assertFalse(emb.valid_certificate(unpack_rule(r),self.path))
+
     def test_invalid_cached_certificates_and_redundant_degree(self):
         r = self.rule()
         for certificate in (None,[],42,{'status':'proven','reason':[]},'fake'):
