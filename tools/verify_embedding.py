@@ -525,12 +525,12 @@ def joint_krawczyk(dom, n, X, W, ix, w, q, qlow):
                 ee = e.copy()
                 ee[j] -= 1
                 J[i,nodes*d+j] = wt*e[j]*np.prod(x**ee,axis=1)
-    target_values = [target(dom,e) for _,e in exps]
-
     def tabulate(u):
         return [powers(u[j*d:(j+1)*d],n) for j in range(P)]
 
     def residual(u):
+        # Targets are rebuilt at the working precision of the caller.
+        target_values = [target(dom,e) for _,e in exps]
         tab = tabulate(u)
         f = []
         for i,(side,e) in enumerate(exps):
@@ -574,7 +574,19 @@ def joint_krawczyk(dom, n, X, W, ix, w, q, qlow):
 
 
 def krawczyk_box(centre,J,residual,jacobian):
-    """Common interval operator; return the enclosure of one joint root."""
+    """Common interval operator; return the enclosure of one joint root.
+
+    The float64 approximate inverse is tried first. If it is too inaccurate
+    (monomial moment systems of high degree have condition numbers beyond
+    1e16), the centre is Newton-polished and inverted in high precision.
+    """
+    box = krawczyk_box_float(centre,J,residual,jacobian)
+    if box is None:
+        box = krawczyk_box_hp(centre,J,residual,jacobian)
+    return box
+
+
+def krawczyk_box_float(centre,J,residual,jacobian):
     m,unknowns = J.shape
     if unknowns<m or not workspace_ok(m,unknowns):
         return None
@@ -613,6 +625,64 @@ def krawczyk_box(centre,J,residual,jacobian):
                 break
         if inside:
             return box
+    return None
+
+
+def krawczyk_box_hp(centre,J,residual,jacobian,prec=640):
+    """Krawczyk test about a high-precision Newton-polished centre.
+
+    The stored 17-digit decimals only need to lie near an exact root: the
+    centre is refined (square subsystem chosen by a pivoted float QR) with
+    Arb at ``prec`` bits, the approximate inverse is computed in Arb as
+    well, and the interval operator then encloses one root of the complete
+    joint system near the stored nodes. A failure returns None.
+    """
+    m,unknowns = J.shape
+    if unknowns<m or not workspace_ok(m,unknowns,precision=prec):
+        return None
+    norms = np.linalg.norm(J,axis=0)
+    sc = np.exp2(np.round(np.log2(np.clip(1/np.maximum(norms,1e-300),2.**-20,2.**40))))
+    _, _, perm = qr(J*sc, mode='economic',pivoting=True,check_finite=False)
+    sel = list(map(int,perm[:m]))
+    with ctx.workprec(prec):
+        sb = [arb(float(sc[j])) for j in sel]
+        c = [ball(v) for v in centre]
+        done = False
+        for _ in range(40):
+            F = residual(c)
+            err = max(float(abs(F[i,0]).upper()) for i in range(m))
+            if err < 1e-150:
+                done = True
+                break
+            try:
+                z = jacobian(c,sel,sb).solve(-F)
+            except (ValueError,ZeroDivisionError):
+                return None
+            for i,j in enumerate(sel):
+                c[j] = (c[j]+z[i,0]*sb[i]).mid()
+        if not done:
+            return None
+        try:
+            C = jacobian(c,sel,sb).inv()
+        except (ValueError,ZeroDivisionError):
+            return None
+        step = C*residual(c)
+        delta = max(float(abs(step[i,0]).upper()) for i in range(m))
+        for rad in (max(1e3*delta,1e-100),1e-80,1e-60,1e-40):
+            r = arb(rad)
+            box = list(c)
+            z = arb(0,r)
+            for i,j in enumerate(sel):
+                box[j] = c[j]+z*sb[i]
+            B = C*jacobian(box,sel,sb)
+            inside = True
+            for i in range(m):
+                row = sum(abs((1 if i==j else 0)-B[i,j]).upper() for j in range(m))
+                if not (abs(step[i,0])+r*row < r):
+                    inside = False
+                    break
+            if inside:
+                return box
     return None
 
 
