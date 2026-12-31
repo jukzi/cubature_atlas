@@ -88,3 +88,5 @@ Sweep over `--extra-unk` 0, 4, 8, 12 and `--r0` 0.72, 0.76 with `--dr 0.86`, 1 t
 - Tetra embedded q5/7 K23/H40 (44→40), degree9/55 source, same seeds. H39 five fits best .007349; K22/H40 best .006092. Stock upper1.665e-16 lower1.192e-16 dist1.829e-13, ordinary rigorous <=5.8e-15 dist3.3e-14; margin1.041e-6 minw4.669e-5 sep.04402. `embedded_high_seed.py` and `embedded_cert_prune.py`.
 
 - Embedded q6/8 K35/H62→59, q7/9 K50/H86→83: higher-degree warm coordinates (q10/73 and q11/91), Hungarian support matching and joint-certified single-node deletion. Stock upper residual4.68e-14/4.16e-17, joint distances2.40e-10/9.36e-14. H58 best .007129, K34/H59 .0009074; H82 best2.315e-9, K49/H83 best6.158e-6. Initial H78/K45 q9 failed .00194.
+
+- EQW q4 N13 best .0578/N14 .00929, no valid lower-count fit.

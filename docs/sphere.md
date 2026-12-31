@@ -23,3 +23,5 @@
 - Embedded q8/10 H52/K35 high q13/64 low q9/32 warm start failed best .04159; try symmetry-matched layouts.
 
 - Embedded q9/11 H64/K36–40 antipodal warm fits failed best .02924, q11/13 H90/K50–56 best .01837. No numerical solution.
+
+- Embedded q9/11 H50/K38 S2 U86 via relative rotation and coalescing an antipode; stock upper/lower1.555e-15/1.272e-15, sep.13470, family passed, strict joint certificate unavailable; further single-node coalescence rank deficient. Withheld.

@@ -31,3 +31,5 @@
 - q16/732→585: nearest thinning and small stochastic symmetry release, final jitter minsep.002898 (previous 5.97e-5), raw2.54e-15, margin .02009. N584 near pair1.77e-5; N583/582 nearly collapsed, not submitted. q18 N860/840/820 failed .00252/.01546/.03276, N881/880/876 near collisions (<1e-5), N872 .00955; no acceptable rule.
 
 - Embedded degree 7/9 H58/K32/U89 near-coincidence and rank loss, withheld.
+
+- Embedded q7/9 H54/K32 angular best2.137e-10; Cartesian H56/K32 collapsed a lower-only node onto high-only. Coalescing exact cross duplicate yields H56/K32/S2/U86, upper/lower stock3.207e-15/1.484e-15 sep.07121, but joint row-rank relative9.62e-15 and no strict verdict within20s; withheld. Rotated asymmetric lower K30 best1.585e-11. Use orbit-pair sharing for antipodal starts; coalesce accidental cross coincidences before judging distinct support.

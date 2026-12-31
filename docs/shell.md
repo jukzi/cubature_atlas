@@ -50,3 +50,6 @@
 - Shell O_h q13/168 fills the cell previously covered by q15/204: q13 sphere/78 radial Gaussian product312→288→264→240→216→192→186→180→168 (`shell_sym_warm.py`, seed202612311626). Smaller deletions 144/156/162 and orbit demotions failed, best norm .004608 at152; stock res5.464e-15, minw.00763467, margin.000194697, sep.119306, numerical family PASS.
 
 - Shell symmetric q19: warm release of q21/502 plus orbit deletion 502→478→430, followed by relative-moment polishing (`shell_sym_warm.py --warm`, seed202612312126/27). Independent stock residual1.70e-15, minw1.30e-6, margin6.85e-6, sep.06896, family check PASS. Smaller382 and406 failed (best406 whitened1.35e-10, above solver threshold); product730→658 dominated. Strict CI pending.
+
+- Shell TW q18 warm unrestricted radial-angle single deletion 483→477→474 (seeds202612312118/2026123121182), N473 best .00472464 limited by deadline. Stock residual1.333e-15 density1.512e-16 margin.0031411 minw.0018128 sep.0820362; #3995.
+- Shell TW20: unrestricted warm N700 from q19/488 seed202612312120, extended fit reached whitened1.691e-10 / raw2.990e-12, sep.013746, not accepted; N698 cold best2.75075e-6. Harmonic cyclic C3/C5 solved q14–18 but q20 missed .917/1.114. Preserve intermediate iterate before future continuation.

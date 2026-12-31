@@ -11,3 +11,5 @@
 
 - Hypersphere equal (and therefore theoretical) weights at even degrees using unrestricted harmonic Newton on unit tangent spaces, balanced deletion: q8/114→97, lower96–93 best .000485; q12/308→275, lower274/273 failed .00013045/.00026925. Stock residuals <=1.44e-15 and separation >=.31278. `round_equal_free_warm.py`.
 - Hypersphere q16/624→599 same approach, residual1.41e-15, separation .23908; N598 best2.10e-5 and N597 .02152 failed. EQW and TW identical surface weights.
+
+- Existing #3590 q4/6 H46/K20, unchanged JSON: unrestricted sphere3 rigorous upper PASS (residual≤4.3e-17, witness distance9.4e-13), independent joint PASS (lower9.31e-17, distance2.30e-14,195 equations). Earlier failure was from the old antipodal-only route. CI retry on current main remains pending.
