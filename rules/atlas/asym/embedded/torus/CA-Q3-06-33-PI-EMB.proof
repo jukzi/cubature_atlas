@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-06-33-PI-EMB",
+ "file": "rules/atlas/asym/embedded/torus/CA-Q3-06-33-PI-EMB.json",
+ "domain": "torus",
+ "degree": 6,
+ "points": 33,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "efdd97010acd242a",
+ "stored": {
+  "res_bound": 2.6779815232883113e-17,
+  "res_ok": true,
+  "margin_exact": -3.3306690738754696e-16,
+  "minw_exact": 0.10938279538286838,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-krawczyk",
+  "dist": 3.811611459288196e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 74,
+  "unknowns": 99,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 3.811611455476584e-14,
+  "dw": 2.391923416312698e-15
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}
