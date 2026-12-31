@@ -7,7 +7,7 @@
  "points": 28,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
@@ -43,5 +43,6 @@
   [-0.18677840706768656, 0.9671061833170153, -0.8238010168982877, 0.08894660691798793]
  ],
  "embedding": {"degree": 4, "points": 14, "weights": [[0, 0.6094574632446058], [1, 0.356721846447498], [2, 1.0405124700941886], [3, 0.2754544198838068], [4, 0.2703084586375182], [5, 0.7996773736368782], [6, 0.23673200899392047], [7, 0.8767883849770178], [8, 0.13440706999653548], [9, 0.2507440890480367], [10, 0.2576083959077925], [11, 0.2585509731857326], [12, 0.34194807916257614], [13, 0.5742742739634793]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"d60d3c1740074e875e497d0f2793ca2fb483042c5a567e0d35669c2dbf2053cd","stored_res_bound":2.637598202004865e-16,"mode":"joint-krawczyk","dist":8.433031499029317e-14,"equations":119}}
+ "certificate": {"status":"proven","proved":true,"sha":"d60d3c1740074e875e497d0f2793ca2fb483042c5a567e0d35669c2dbf2053cd","stored_res_bound":2.637598202004865e-16,"mode":"joint-krawczyk","dist":8.433031499029317e-14,"equations":119}},
+ "interpolation": {"degree": 3, "condition": 2.742520563179964}
 }
