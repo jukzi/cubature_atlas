@@ -7,7 +7,7 @@
  "points": 26,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "nodes": [
@@ -39,5 +39,8 @@
   [-0.038323357167472594, 0.7988010035283375, 0.07877191796105902, 0.2856231512741286, 0.21067195154484275]
  ],
  "method": "Continue central source through density exponent from equal masses to normalized sqrt(1-r^2), then delete pairs with exact Gram-scaled analytic Jacobian and damped dual Newton. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
- "reproduce": {"script": "code/hyperball_tw_fast_continue.py", "seed": 462582637, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain hyperball --degree 5 --seed 462582637 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/hyperball_tw_fast_continue.py --degree 5 --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-05-28-PI-TW.json --seed 137 --seconds 30 --out results"}
+ "reproduce": {"script": "code/hyperball_tw_fast_continue.py", "seed": 462582637, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain hyperball --degree 5 --seed 462582637 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/hyperball_tw_fast_continue.py --degree 5 --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-05-28-PI-TW.json --seed 137 --seconds 30 --out results"},
+ "embedding": {"degree":3,"status":"found","points":22,"quality":"PI","weights":[[0,0.2285270628257807],[1,0.2722057873868739],[3,0.19705764196364647],[4,0.057421900448051726],[6,0.0850801660395252],[7,0.4456544894055446],[8,0.2852228515898208],[9,0.3566724036383045],[10,0.17240344817335346],[11,0.08059414488317648],[12,0.28656120391826123],[13,0.2285270628257807],[14,0.2722057873868739],[16,0.19705764196364653],[17,0.057421900448051635],[19,0.08508016603952527],[20,0.4456544894055446],[21,0.28522285158982064],[22,0.3566724036383045],[23,0.17240344817335332],[24,0.08059414488317654],[25,0.2865612039182612]],
+ "certificate": {"status":"proven","proved":true,"sha":"f26cbf64583c8142548a385673b47f537ac42d80bff5ece0f57530b9b7ccc9b4","stored_res_bound":2.854050047526695e-16,"mode":"joint-central-krawczyk","dist":6.728055227237018e-14,"equations":57}},
+ "interpolation": {"degree": 2, "condition": 1.8518380394649425}
 }
