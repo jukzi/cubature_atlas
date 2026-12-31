@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Release cyclic rotations, orthonormal Cartesian Gegenbauer moment refit and balanced nearest-node deletion; Release cyclic rotations, orthonormal Cartesian Gegenbauer moment refit and balanced nearest-node deletion; Release cyclic rotations, orthonormal Cartesian Gegenbauer moment refit and balanced nearest-node deletion; Warm cyclic invariant continuation from theoretical radial density to uniform masses and orbit deletion; Cyclic complex-plane rotation orbits with prescribed normalized sqrt(1-r^2) masses and analytic Jacobian of Gram-whitened invariant moments. Remove whole orbits.",
  "reproduce": {"script": "code/hyperball_equal_orthogonal.py", "seed": 20252028, "command": "python code/hyperball_cyclic_tw.py --degree 12 --group 11 --frequency 3 --orbits 46 --min-orbits 41 --seed 20252028 --seconds 65 --out results && python code/hyperball_cyclic_equal_continue.py --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-12-462-PI-TW.json --degree 12 --group 11 --frequency 3 --seed 944 --seconds 145 --add-orbits 16 --steps 10 --out results && python code/hyperball_equal_orthogonal.py --source results/CA-B4-12-605-PI-EQW.json --degree 12 --counts 604 603 602 601 600 599 598 597 --seed 944 --seconds 65 --out results && python code/hyperball_equal_orthogonal.py --source results/CA-B4-12-597-PI-EQW.json --degree 12 --counts 596 595 594 593 --seed 944 --seconds 38 --out results && python code/hyperball_equal_orthogonal.py --source results/CA-B4-12-593-PI-EQW.json --degree 12 --counts 592 591 --seed 944 --seconds 20 --out results"},
@@ -604,5 +604,7 @@
   [0.6264194696119135, -0.09281669033930899, 0.4047768831094033, 0.3364906720188372, 0.008349919121056986],
   [0.5743909093538098, 0.26089169618407226, -0.38896593844229305, 0.3520870901945212, 0.008349919121056986],
   [0.34623609233209895, 0.531283076149541, -0.2871438591556394, -0.43651355806408537, 0.008349919121056986]
- ]
+ ],
+ "embedding": {"degree":10,"status":"unavailable","reason":"degree 9: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 69.83396247094488}
 }
