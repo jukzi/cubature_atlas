@@ -7,7 +7,7 @@
  "points": 1352,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [0.0, 0.0, -0.7453493972030704, -0.25239515006033814, 0.005998846987963857],
@@ -1364,5 +1364,7 @@
   [0.2015097311773326, 0.2015097311773326, 0.6777859752464925, 0.6777859752464925, 0.0009922853726892112]
  ],
  "method": "Orbit-by-orbit reduction of a fully symmetric product rule: smallest-mass orbit removed, positive orbit masses and invariant moments refitted.",
- "reproduce": {"script": "code/hyperball_orbit_reduce.py", "command": "python code/hyperball_orbit_reduce.py CA-B4-15-2800-PI-SBP.json --degree 15 --boundary --out results", "seed": null}
+ "reproduce": {"script": "code/hyperball_orbit_reduce.py", "command": "python code/hyperball_orbit_reduce.py CA-B4-15-2800-PI-SBP.json --degree 15 --boundary --out results", "seed": null},
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 4.058045443561238}
 }
