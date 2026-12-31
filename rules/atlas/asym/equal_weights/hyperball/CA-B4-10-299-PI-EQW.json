@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Release cyclic rotations to antipodal pairs and remove pairs by minimum-norm Newton. Equal weights with cyclic complex-plane rotation orbits, invariant complex moments, projected minimum-norm Newton and stratified volume starts.",
  "reproduce": {"script": "code/round_equal_free_warm.py", "seed": 334, "command": "python code/hyperball_cyclic_equal.py --degree 11 --group 10 --frequency 3 --orbits 40 --min-orbits 30 --seed 412 --tries 2 --seconds 130 --out results && python code/hyperball_cyclic_pair_reduce.py --source results/CA-B4-11-310-PI-EQW.json --group 10 --minimum 294 --seed 334 --seconds 65 --out results && python code/round_equal_free_warm.py --source rules/atlas/asym/equal_weights/hyperball/CA-B4-11-300-PI-EQW.json --degree 10 --counts 299 296 292 288 282 276 270 260 --seed 42 --seconds 100 --out results"},
  "nodes": [
@@ -311,5 +311,7 @@
   [0.30143927123607855, -0.000376629319828133, 0.2758891733531275, 0.23550712478342115, 0.016504355185768156],
   [0.18552650022567346, -0.012360859063276159, -0.40225150225993644, 0.1408284262581448, 0.016504355185768156],
   [0.22630184147796364, 0.2053257802428577, 0.1498260013399972, -0.30875974604129874, 0.016504355185768156]
- ]
+ ],
+ "embedding": {"degree":8,"status":"unavailable","reason":"degree 7: requested work limit exceeded"},
+ "interpolation": {"degree": 6, "condition": 20.207994668360467}
 }
