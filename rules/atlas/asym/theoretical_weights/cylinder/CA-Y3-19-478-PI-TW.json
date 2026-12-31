@@ -9,7 +9,7 @@
  "symmetry": "g2",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.8661712316225277, 0.04157809997441144, -0.7498792457391046, 0.01250043017987567],
   [0.1408741610116548, 0.8939407744871959, 0.6118741339190892, 0.012768040331961097],
@@ -491,5 +491,7 @@
   [-0.6119110504332439, 0.7830689720306143, 0.5511675995656377, 0.003520646882864124]
  ],
  "method": "Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Antipodal warm continuation and orbit deletion in normalized boundary-density moments; density sqrt((1-r^2)(1-z^2)).",
- "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 15 --seed 1825 --source results/CA-Y3-13-168-PI-TW.json --start 290 --seconds 115 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-15-248-PI-TW.json --degree 17 --start 390 --seed 202612302125 --seconds 210 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-17-350-PI-TW.json --degree 19 --start 520 --seed 202612310225 --seconds 220 --out /tmp/rg0225/q19"}
+ "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 15 --seed 1825 --source results/CA-Y3-13-168-PI-TW.json --start 290 --seconds 115 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-15-248-PI-TW.json --degree 17 --start 390 --seed 202612302125 --seconds 210 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-17-350-PI-TW.json --degree 19 --start 520 --seed 202612310225 --seconds 220 --out /tmp/rg0225/q19"},
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 11, "condition": 18.974621297141127}
 }
