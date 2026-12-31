@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Fixed TW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 282 to 281. Warm D4 fixed-density fit with new separated generic orbits and deletion; Exact copy of rules/literature/3d/pyramid/sym/diallo_worku_2026/CA-P3-15-203-PI-DW.json; nodes and weights unchanged. Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.",
  "reproduce": {"script": "code/pyramid_fixed_orbit_refit.py", "seed": 462, "command": " && python code/pyramid_density_warm_start.py --from-rule rules/atlas/sym/PI/pyramid/CA-P3-15-203-PI-MSYM.json --degree 14 --target 260 --seconds 65.0 --seed 462 --out scratch && python code/pyramid_fixed_orbit_refit.py --from-rule scratch/CA-P3-14-282-PI-TW.json --degree 14 --mode TW --seconds 48 --tries 8 --out p14reduce --positive-gap --nearest-first --drop-batch 1"},
@@ -294,5 +294,7 @@
   [0.2878411060176165, 0.7975681967727002, 0.07871340501285133, 0.006785820552025912],
   [0.7975681967727002, -0.2878411060176165, 0.07871340501285133, 0.006785820552025912],
   [0.7975681967727002, 0.2878411060176165, 0.07871340501285133, 0.006785820552025912]
- ]
+ ],
+ "embedding": {"degree":12,"status":"no_reduction","points":281,"reason":"numerically full column rank at degree 11 in exact reflection character blocks"},
+ "interpolation": {"degree": 9, "condition": 60.151601220540435}
 }
