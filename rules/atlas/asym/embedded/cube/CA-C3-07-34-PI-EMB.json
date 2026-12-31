@@ -7,7 +7,7 @@
  "points": 34,
  "quality": "PI",
  "symmetry": "central",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Inversion-symmetric coupled orthogonal moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Inversion-symmetric coupled orthogonal moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Full-symmetry orbit removal from CA-C3-07-35-PI-SYM (35 -> 34 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Absteigende Frequenzsuche. Full symmetry, 5 angular rows per axis including cell centers, body-centered phase 0 closed under axis permutations, target degree 7. The descending frequency ladder with symmetry-averaged Chebyshev displacement fields. Reduced Levenberg-Marquardt optimizes the mode coefficients and square-root orbit weights, then all free coordinates and weights at full rank.",
@@ -48,5 +48,7 @@
   [-0.3622839441402866, 0.49160003863337415, -0.9979165107837158, 0.15498480202890644],
   [0.3622839441402866, -0.49160003863337415, 0.9979165107837158, 0.15498480202890644]
  ],
- "embedding": {"degree": 5, "points": 14, "weights": [[0, 0.272121315578645], [1, 0.272121315578645], [2, 0.28598600381838235], [3, 0.28598600381838235], [4, 1.2781640617309655], [5, 1.2781640617309655], [6, 0.6272948582866923], [7, 0.6272948582866923], [8, 0.6249152233929467], [9, 0.6249152233929467], [10, 0.2795712256306692], [11, 0.2795712256306692], [12, 0.6319473115616967], [13, 0.6319473115616967]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 5, "points": 14, "weights": [[0, 0.272121315578645], [1, 0.272121315578645], [2, 0.28598600381838235], [3, 0.28598600381838235], [4, 1.2781640617309655], [5, 1.2781640617309655], [6, 0.6272948582866923], [7, 0.6272948582866923], [8, 0.6249152233929467], [9, 0.6249152233929467], [10, 0.2795712256306692], [11, 0.2795712256306692], [12, 0.6319473115616967], [13, 0.6319473115616967]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"7a7b2b551e43642e3c6750b314d691775d569f173104bde18ca5592b9945e6fd","stored_res_bound":1.0521852722296153e-14,"mode":"joint-central-krawczyk","dist":2.7689798763890117e-12,"equations":72}},
+ "interpolation": {"degree": 3, "condition": 2.2182752589442476}
 }
