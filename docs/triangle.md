@@ -146,3 +146,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - TW q20/115 from q21/129 with batched collapsed-angle deletion (`facet_tw_batch_warm.py`, seed1420), 129→124→119→117→116→115 (old117), smaller114 failed best4.125e-5. Stock residual2.498e-16, density0, separation .024785 margin .000347126; CI proof pending.
 
 - Embedded higher warm starts q14 H68/K45 best2.902e-9, q15 H74/K48 1.615e-12 invalid, q16 H85/K54 .0002683; no certified pair. Try genuinely different starts rather than repeating.
+
+- Embedded q14/16 H99/K63 warm numeric1.568e-15 but no strict joint proof; withheld. Pending high-precision verifier #3674 has separate certified q16–18 data, avoid duplicates.
