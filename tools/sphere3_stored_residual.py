@@ -1,4 +1,4 @@
-"""Conservative binary64 enclosure of stored S³ monomial residuals.
+"""Conservative binary64 enclosure of stored S³ and B⁴ monomial residuals.
 
 The exact fractions are never replaced as rule data. When the conservative
 bound cannot prove the existing tolerance, callers use the original exact
@@ -41,7 +41,7 @@ def exact_antipodal_representatives(Xq,Wq):
     return reps,weights
 
 
-def stored_bound(n,Xq,Wq):
+def stored_bound(n,Xq,Wq,*,surface=True):
     """Return rigorous upper bound, or None when this path is inadmissible."""
     if not 0<=n<=128 or not 1<=len(Xq)<=1_000_000 or len(Xq)!=len(Wq):return None
     pair=exact_antipodal_representatives(Xq,Wq)
@@ -67,9 +67,11 @@ def stored_bound(n,Xq,Wq):
     @lru_cache(maxsize=None)
     def target(a):
         if any(v%2 for v in a):return F(0)
-        # Uniform on S³: product of odd double factorials divided by
-        # 4*6*...*(sum(a)+2), including empty products.
-        return F(math.prod(math.prod(range(1,v,2)) for v in a),math.prod(range(4,sum(a)+3,2)))
+        # Uniform S³ or B⁴: odd double factorials over the radial
+        # moment denominator 4*6*... or 6*8*..., respectively.
+        start = 4 if surface else 6
+        return F(math.prod(math.prod(range(1,v,2)) for v in a),
+                 math.prod(range(start,start+sum(a),2)))
 
     # Explicit balanced addition tree. Padded entries stay zero because
     # every in-place output prefix is no longer than N.

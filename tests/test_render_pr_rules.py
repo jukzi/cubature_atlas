@@ -81,6 +81,23 @@ class RenderPrRulesTests(unittest.TestCase):
             self.assertEqual(empty["total"], 0)
             self.assertFalse((out / "manifest.json").exists())
 
+    def test_gaussian_preview_all_dimensions(self):
+        import numpy as np
+        for dim, dom in enumerate(("line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"), 1):
+            nodes = np.array([[-2.0] * dim, [0.0] * dim, [2.0] * dim])
+            weights = np.array([0.05, 1.0, -0.05])
+            a = rpr.gaussian_angles(nodes)
+            self.assertTrue(np.allclose(a[0], -a[2]))
+            self.assertTrue(np.all(np.abs(a) < 1))
+            self.assertTrue(np.all(np.isfinite(rpr.marker_sizes(dom, nodes, weights))))
+            rule = {"id": "test-" + dom, "domain": dom, "degree": 3,
+                    "points": 3, "quality": "NI", "nodes": nodes, "weights": weights}
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                entry = rpr.render_rule(rule, out)
+                self.assertGreater((out / entry["light"]).stat().st_size, 1000)
+                self.assertGreater((out / entry["dark"]).stat().st_size, 1000)
+
     def test_minimum_marker_size_at_least_one_pixel(self):
         one_px_pt2 = (72.0 / rpr.DPI) ** 2
         nodes = [[0.0, 0.0], [0.5, 0.5], [-0.999999, 0.999999]]

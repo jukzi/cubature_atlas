@@ -117,7 +117,7 @@ Nested positive interior rules on the interval with 1, 3, 7, 15, 31, 63, 127, 25
 
 ### A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). <https://archive.org/details/approximatecalcu0000stro_b8j7/>
 
-Conical product rule used as the reference quadrature in `code/simplex_cubature.py`; its rules for the low degrees of the square and the cube are credited in the column N_Lit. Its formulas for the disk are in the family `stroud_lether_1971` (made by `code/import_disk_literature.py`). Selected hyperball formulas are included in the Stroud literature family.
+Conical product rule used as the reference quadrature in `code/simplex_cubature.py`; its rules for the low degrees of the square and the cube are credited in the column N_Lit. Its formulas for the disk are in the family `stroud_lether_1971` (made by `code/import_disk_literature.py`). Selected hyperball formulas are included in the Stroud literature family. The same family includes the compact positive Gaussian-weighted full-space formulas of degrees three, five and seven in dimensions three and four.
 
 _No abstract: it is a book, and the Internet Archive record has no description._
 
@@ -558,6 +558,12 @@ Non-symmetric tetrahedron rules, degrees 2 to 20. Its node counts are in the col
 The positive null-space elimination idea is used for fixed-node lower-degree companions in `tools/embedding.py`, with the exact reference moments of the Atlas domains rather than empirical sample moments.
 
 > Summary: positive nested formulas are obtained by using null-space directions of the Vandermonde system to select nodes from samples, including dependent distributions.
+
+### R. Orive, J. C. Santos-León, M. M. Spalević: Cubature formulae for the Gaussian weight. Some old and new rules. Electron. Trans. Numer. Anal. 53 (2020) 426–438. <https://doi.org/10.1553/etna_vol53s426>
+
+Equations (2.1) and (2.6) and Section 3 provide independent mathematical formulas and literature counts for the Gaussian-weighted full-space entries of the Stroud family.
+
+> Summary: reviews established Gaussian-weighted multidimensional cubature methods, develops new degree-five rules, and compares their numerical stability and efficiency.
 
 ### D. M. Williams, C. V. Frontin, E. A. Miller, D. L. Darmofal: A family of symmetric, optimized quadrature rules for pentatopes. Comput. Math. Appl. 80 (2020) 1405–1420. <https://doi.org/10.1016/j.camwa.2020.07.004>
 

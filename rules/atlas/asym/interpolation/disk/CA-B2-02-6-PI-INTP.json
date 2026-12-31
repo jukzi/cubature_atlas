@@ -1,0 +1,25 @@
+{
+ "id": "CA-B2-02-6-PI-INTP",
+ "family": "interpolation",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 2,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive support reduction from rotated exact angular-radial Gauss-Jacobi product measures, using QR basis selection and successive simplex pivots followed by a square orthogonal polynomial solve.",
+ "reproduce": {"script": "code/round_interpolation_rank.py", "seed": 42, "command": "python code/round_interpolation_rank.py --domain disk --degree 2 --seed 42 --tries 1 --products 3 --seconds 60 --out results"},
+ "interpolation": {"degree": 2, "condition": 3.3970265353797187},
+ "nodes": [
+  [0.3009701818512431, 0.8925890903753929, 0.5667724752623313],
+  [0.28116071176203555, -0.899025577379313, 0.06668612819926269],
+  [-0.853333411256244, 0.2459618340893462, 0.6181916313907485],
+  [-0.2660235695806269, -0.655157584423459, 0.23639764780017702],
+  [0.9419075717676336, -0.010414454740489576, 0.27965666525263877],
+  [0.10020397909370107, -0.32040728448811423, 1.373888105684635]
+ ],
+ "embedding": {"status":"not_applicable"}
+}

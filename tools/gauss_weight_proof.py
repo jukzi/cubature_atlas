@@ -55,7 +55,7 @@ def matrix(g, d):
     return m
 
 
-def rule_group(X, W, d):
+def _rule_group_scan(X, W, d):
     """All signed coordinate permutations that carry the weighted nodes onto themselves."""
     scale = max(1.0, float(np.abs(X).max()))
     group = []
@@ -71,6 +71,92 @@ def rule_group(X, W, d):
         if ok:
             group.append(g)
     return group
+
+
+def rule_group(X, W, d):
+    """All signed coordinate permutations that carry the weighted nodes onto themselves."""
+    # The linear scan is faster for tiny rules, or invalid/non-finite input.
+    if len(X) < 64 or not np.isfinite(X).all() or not np.isfinite(W).all():
+        return _rule_group_scan(X, W, d)
+    return _rule_group_indexed(X, W, d)
+
+
+def _rule_group_indexed(X, W, d):
+    """All signed coordinate permutations that carry the weighted nodes onto themselves."""
+    from scipy.spatial import cKDTree
+
+    scale = max(1.0, float(np.abs(X).max()))
+    limit = TOL * scale
+    # Search a slightly enlarged infinity-norm ball, then perform the exact
+    # original floating-point distance/weight tests. The extra radius only
+    # protects the candidate lookup from boundary rounding; it is not an
+    # acceptance tolerance. Retain numpy.argmin's first-index tie break.
+    radius = np.nextafter(limit + 8 * np.finfo(float).eps * scale, INF)
+    tree = cKDTree(X)
+    group = []
+    for g in signed_perms(d):
+        y = X @ matrix(g, d).T
+        candidates = tree.query_ball_point(y, radius, p=np.inf, eps=0, return_sorted=True)
+        sizes = np.fromiter((len(ids) for ids in candidates), dtype=np.intp, count=len(X))
+        if np.any(sizes == 0):
+            continue
+        if np.all(sizes == 1):
+            # The common separated-node case admits the same final comparisons
+            # in vector form, with no possible argmin ties.
+            js = np.fromiter((ids[0] for ids in candidates), dtype=np.intp, count=len(X))
+            dist = np.abs(X[js] - y).max(axis=1)
+            if np.all(dist <= limit) and np.all(np.abs(W[js] - W) <= TOL * np.maximum(1.0, np.abs(W))):
+                group.append(g)
+            continue
+        ok = True
+        for i, ids in enumerate(candidates):
+            if not ids:
+                ok = False
+                break
+            dist = np.abs(X[ids] - y[i]).max(axis=1)
+            k = int(np.argmin(dist))
+            j = ids[k]
+            if dist[k] > limit or abs(W[j] - W[i]) > TOL * max(1.0, abs(W[i])):
+                ok = False
+                break
+        if ok:
+            group.append(g)
+    return group
+
+
+def invariant_group(group, d):
+    """Check exact group closure by adjoining generators, not floating-point matches.
+
+    A numerical symmetry detector may return a set that is not closed. In that
+    case the average over the set need not be invariant, so orbit multiplicities
+    cannot be used to replace explicit image evaluations.
+    """
+    identity = (tuple(range(d)), (1,) * d)
+    members = set(group)
+    if len(members) != len(group) or identity not in members:
+        return False
+
+    def compose(a, b):
+        p, s = a
+        q, t = b
+        return tuple(q[i] for i in p), tuple(s[j] * t[i] for j, i in enumerate(p))
+
+    generated = {identity}
+    generators = []
+    for g in group:
+        if g in generated:
+            continue
+        generators.append(g)
+        todo = list(generated)
+        for h in todo:
+            for a in generators:
+                k = compose(a, h)
+                if k not in members:
+                    return False
+                if k not in generated:
+                    generated.add(k)
+                    todo.append(k)
+    return generated == members
 
 
 def equations(n, d, group):
@@ -160,7 +246,7 @@ def inclusion(evaluate, slots, eqs):
     return free, bound, None if bound is not None else "the Krawczyk test fails"
 
 
-def prove_group(n, d, X, W, group):
+def prove_group(n, d, X, W, group, *, representative=True):
     from flint import arb, ctx
     ctx.prec = max(ctx.prec, 200 + 10 * n)         # the weights of the high-degree rules are tiny: the system is badly conditioned
     orbs = orbits(X, W, group, d)
@@ -190,8 +276,21 @@ def prove_group(n, d, X, W, group):
         return target, root, arb.pi() ** (arb(-1) / 4)
 
     bases = [[[arb(float(b[a, i])) for i in range(b.shape[1])] for a in range(d)] for _, b, _, _, _ in orbs]
+    # For a closed signed-permutation group, the averaged monomials in eqs
+    # are invariant. The corresponding averaged Hermite products are likewise
+    # invariant because h_k(-x)=(-1)^k h_k(x). Thus P(gx)=P(x) as polynomial
+    # identities, also after differentiating w.r.t. representative coordinates.
+    # This holds throughout the interval box, not just at its centre.
+    # If numerical group detection gives a non-group, keep the old image sum.
+    collapse = representative and invariant_group(group, d)
     mats = []
+    multiplicities = []
     for o in orbs:
+        if collapse:
+            mats.append([[(a, 1) for a in range(d)]])
+            multiplicities.append(len(o[3]))
+            continue
+        multiplicities.append(1)
         rows = []
         for g in o[3]:
             rows.append([(int(np.flatnonzero(g[a])[0]), int(g[a][np.flatnonzero(g[a])[0]])) for a in range(d)])
@@ -235,6 +334,8 @@ def prove_group(n, d, X, W, group):
                                     for b in range(d):
                                         g *= pw[b][e[b] - (a == b)]
                                     grad[a] = grad[a] + g
+                    if collapse:
+                        val *= multiplicities[o]
                     f[q] += weight * val
                     if want_jac:
                         if (o, -1) in col:
@@ -244,6 +345,8 @@ def prove_group(n, d, X, W, group):
                                 dd = arb(0)
                                 for a, (j, s) in enumerate(perm):
                                     dd += grad[a] * bases[o][j][i] * s
+                                if collapse:
+                                    dd *= multiplicities[o]
                                 jac[q][col[(o, i)]] += weight * dd
         return f, jac
 

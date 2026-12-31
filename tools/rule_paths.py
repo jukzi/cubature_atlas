@@ -277,7 +277,7 @@ def rule_destination(rules, rule):
     return domain_directory(rules, family, dom)
 
 
-def family_directory(rules, family):
+def family_directory(rules, family, *, literature_leaves=None):
     rules = Path(rules)
     root = rules / family
     if family in ATLAS_FOLDERS:
@@ -288,8 +288,9 @@ def family_directory(rules, family):
             return canonical
         # Historical checkouts and isolated fixtures still use flat storage.
         return root
-    homes = [path for _, _, path in literature_folders(rules, family)
-             if (path / "family.json").is_file()]
+    if literature_leaves is None:
+        literature_leaves = [(dom, path) for _, dom, path in literature_folders(rules, family)]
+    homes = [path for _, path in literature_leaves if (path / "family.json").is_file()]
     if len(homes) > 1:
         raise ValueError(f"duplicate metadata directory for {family}")
     if homes:
@@ -376,10 +377,11 @@ def family_directories(rules):
     return sorted(dirs.items())
 
 
-def domain_directories(rules, family):
+def domain_directories(rules, family, *, literature_leaves=None):
     rules = Path(rules)
-    folder = family_directory(rules, family)
-    leaves = [(dom, path) for _, dom, path in literature_folders(rules, family)]
+    leaves = ([(dom, path) for _, dom, path in literature_folders(rules, family)]
+              if literature_leaves is None else literature_leaves)
+    folder = family_directory(rules, family, literature_leaves=leaves)
     dirs = {logical_domain(p.name): p for p in folder.iterdir() if p.is_dir() and p.name != "__pycache__" and p == domain_child(folder, logical_domain(p.name))} if folder.is_dir() else {}
     # A family may span multiple symmetry buckets in one domain. Each leaf
     # is scanned exactly once; a stale pre-migration directory cannot shadow it.
@@ -424,6 +426,9 @@ def domain_rule_files(rules, domain, pattern="CA-*.json"):
     # really are the selected layout.
     selected = []
     directories = {}
+    # Hold a snapshot only for this lookup: new rules on the next search
+    # iteration must remain visible, including newly created family leaves.
+    all_leaves = None
     for path in set(paths):
         try:
             family, actual_domain, _ = path_identity("rules/" + path.relative_to(rules).as_posix())
@@ -432,19 +437,30 @@ def domain_rule_files(rules, domain, pattern="CA-*.json"):
         if actual_domain != domain:
             continue
         if family not in directories:
-            directories[family] = {folder for dom, folder in domain_directories(rules, family) if dom == domain}
+            if all_leaves is None:
+                all_leaves = {}
+                for fid, dom, leaf in literature_folders(rules):
+                    all_leaves.setdefault(fid, []).append((dom, leaf))
+            directories[family] = {folder for dom, folder in domain_directories(
+                rules, family, literature_leaves=all_leaves.get(family, [])) if dom == domain}
         if path.parent in directories[family]:
             selected.append(path)
     return sorted(selected)
 
 
 def rule_files(rules, suffix=".json"):
+    # A bulk walk needs the literature layout only once, not once per
+    # family. Keep the snapshot local to this generator.
+    leaves = {}
+    for family, dom, path in literature_folders(rules):
+        leaves.setdefault(family, []).append((dom, path))
     for family, _ in family_directories(rules):
-        yield from family_rule_files(rules, family, suffix)
+        yield from family_rule_files(rules, family, suffix,
+                                     literature_leaves=leaves.get(family, []))
 
 
-def family_rule_files(rules, family, suffix=".json"):
-    for _, directory in domain_directories(rules, family):
+def family_rule_files(rules, family, suffix=".json", *, literature_leaves=None):
+    for _, directory in domain_directories(rules, family, literature_leaves=literature_leaves):
         yield from (p for p in sorted(directory.glob("*" + suffix)) if p.name != "family.json")
 
 

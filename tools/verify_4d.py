@@ -1658,9 +1658,9 @@ def radial_check(dom, n, Xq, Wq):
     lo, hi, V0, errV = radial_volume_scale(surface)
     Wnorm = [w/V0 for w in Wq]
     raw = None
-    if surface and n >= 12:
+    if n >= 12:
         from sphere3_stored_residual import stored_bound
-        raw = stored_bound(n, Xq, Wnorm)
+        raw = stored_bound(n, Xq, Wnorm, surface=surface)
         # A conservative success is rigorous. Any borderline or failing
         # estimate uses the original exact integer check and verdict.
         if raw is not None and (V0*raw+errV)/lo > Fraction(RES_TOL):
