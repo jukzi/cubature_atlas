@@ -7,7 +7,7 @@
  "points": 1820,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI (AI-assisted)",
  "method": "Positive support reduction from a mixture of exact compact PI rules CA-T4-18-1535-PI-MPC, including a Duffy Gauss-Jacobi product. QR basis selection and simplex pivots with independent square orthogonal moment solve. Exact copy of rules/atlas/sym/PI/pentatope/CA-T4-18-1535-PI-MSYM.json; nodes and weights unchanged. Node elimination on fully symmetric orbits (orbit deletion and collapse) from a random linear-programming start, Levenberg-Marquardt with an orthonormal invariant basis built by Vandermonde-with-Arnoldi.",
@@ -1834,5 +1834,6 @@
   [0.5591335393771635, 0.1825196601787695, 0.02962696646207466, 0.029558472159614452, 1.4411206692712077e-05],
   [0.5591335393771635, 0.1060522461390268, 0.2167504468159882, 0.08298968766457719, 2.493795851330933e-05],
   [0.0936374658548143, 0.21802924728399786, 0.3117092328310585, 0.1883120270150647, 0.000171398347064148]
- ]
+ ],
+ "embedding": {"degree":10,"status":"unavailable","reason":"degree 10: requested work limit exceeded"}
 }

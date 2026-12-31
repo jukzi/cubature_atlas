@@ -1,0 +1,30 @@
+{
+ "id": "CA-T4-13-2380-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/pentatope/CA-T4-13-2380-PI-INTP.json",
+ "domain": "pentatope",
+ "degree": 13,
+ "points": 2380,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4eb7e7d7a088bf93",
+ "stored": {
+  "res_bound": 6.2206976e-16,
+  "res_ok": true,
+  "margin_exact": 0.00015367377072926172,
+  "minw_exact": 3.701182043813763e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "arb-pentatope-interpolatory",
+  "dist": 2.9998947568415985e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 2380,
+  "unknowns": 2380,
+  "quality_proved": "PI"
+ },
+ "seconds": 182.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
