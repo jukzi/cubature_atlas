@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "minimal_fully_symmetric",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Positive shell radial Gaussian product of the 78-node spherical rule followed by invariant moment orbit reduction.",
@@ -181,5 +181,7 @@
   [0.77909440980821, -0.43521118157167643, 0.43521118157167643, 0.007634667326374283],
   [0.77909440980821, 0.43521118157167643, -0.43521118157167643, 0.007634667326374283],
   [0.77909440980821, 0.43521118157167643, 0.43521118157167643, 0.007634667326374283]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":168,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 7, "condition": 15.428267245627072}
 }
