@@ -127,5 +127,6 @@
   ]
  ],
  "interpolation": {"degree": 2, "condition": 5.1961524227066365},
- "embedding": {"degree":2,"status":"found","points":6,"quality":"PI","weights":[[0,8.224670334241132],[11,0.32898681336964525],[12,0.32898681336964525],[13,0.3289868133696453],[14,0.3289868133696453],[15,0.3289868133696454]]}
+ "embedding": {"degree":2,"status":"found","points":6,"quality":"PI","weights":[[0,8.224670334241132],[11,0.32898681336964525],[12,0.32898681336964525],[13,0.3289868133696453],[14,0.3289868133696453],[15,0.3289868133696454]],
+ "certificate": {"status":"proven","proved":true,"sha":"6f7bd190e1218f5414ba9729873ec6e5414ade2d4fd5f14de73b2c9a42f70a66","stored_res_bound":1.917446683019841e-17,"mode":"joint-gaussian-algebraic-witness","dist":2.038783448402752e-16,"equations":85}}
 }
