@@ -291,11 +291,13 @@
   [1.6691338004634484, 1.6691338004634484, -0.7720973060482813, 0.0016252620699786769],
   [1.6691338004634484, 1.6691338004634484, 0.7720973060482813, 0.0016252620699786769]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search (AI-assisted)",
  "method": "Equilibrated invariant Hermite SVD Newton polishing. Positive invariant Hermite LP support elimination and nonlinear orbit pruning. Original 80-digit published binary320 values; standard-normal coordinates divided by sqrt(2) and normalized weights multiplied by pi^(d/2), the exact change to Atlas measure exp(-r^2). No fitting or rounding to binary64.",
  "reproduce": {"script": "code/gaussian_symmetric_polish.py", "seed": [1610], "command": "python code/gaussian_symmetric_prune.py --source rules/literature/3d/space_gauss/sym/pinkse_2026/CA-E3-19-354-PI-PK.json --degree 17 --seconds 65 --seed 1610 --cap 290 --out results && python code/gaussian_symmetric_polish.py --source rules/atlas/sym/PI/space_gauss/CA-E3-17-282-PI-MSYM.json --out polished"},
  "_symkey": "full",
- "_symorder": 48
+ "_symorder": 48,
+ "embedding": {"degree":15,"status":"no_reduction","points":282,"reason":"numerically full column rank at degree 11 in exact reflection character blocks"},
+ "interpolation": {"degree": 9, "condition": 5765.699235380878}
 }
