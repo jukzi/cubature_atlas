@@ -83,3 +83,5 @@ Sweep over `--extra-unk` 0, 4, 8, 12 and `--r0` 0.72, 0.76 with `--dr 0.86`, 1 t
 - Compiled S4 degree lowering (demote-first): q22/579→q21/526 (seed421; incumbent504), q25/821→q24/775 (311;737), q27/1007→q26/923 (327;903), q29/1214→q28/1110 (329;1105). The last 23–24 moves each missed, best costs respectively 1.75e-6, 6.22e-6, 2.09e-6, 8.54e-8 (q28/1104). q26/903 whole-orbit recombination, seed326, 33 fits at 899/901, best cost1.33e-7; no improvement.
 
 - Embedded q4/6 K12/H29 fully shared PI, stock35/44; K11 best .04425, H28 best .003778. q5/7 H39 K18/20 best .02399. Joint lower7.804e-15 dist5.614e-12; upper2.4e-14 dist9.4e-12; stock family PASS. Seed482.
+
+- Embedded q2/4 K6/H11, q3/5 K6/H18 after reductions H21→20→19→18. q4 H10 failed .09823; q5 11 H17 deletions failed best .06520; q4 K5 deletion .0000003549. Both locally joint and upper strict proven.
