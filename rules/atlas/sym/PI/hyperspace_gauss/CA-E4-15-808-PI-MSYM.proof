@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-15-808-PI-MSYM",
+ "file": "rules/atlas/sym/PI/hyperspace_gauss/CA-E4-15-808-PI-MSYM.json",
+ "domain": "hyperspace_gauss",
+ "degree": 15,
+ "points": 808,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "214e765b9e902afe",
+ "stored": {
+  "res_bound": 2.8996294898448234e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 8.667428764312955e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.1969977640368244e-14,
+  "equations": 38,
+  "unknowns": 38,
+  "group": 384,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.41,
+ "ok_stored": true,
+ "ok_exist": true
+}
