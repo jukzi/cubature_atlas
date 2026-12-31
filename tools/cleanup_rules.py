@@ -67,9 +67,10 @@ def referenced_ids():
 def open_pr_paths():
     """Rule paths touched by open pull requests (needs the gh CLI and a token); None if unavailable."""
     try:
-        numbers = json.loads(subprocess.check_output(
-            ["gh", "api", "--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq", "[.[].number]"],
-            cwd=ROOT, text=True, stderr=subprocess.DEVNULL).replace("][", ","))
+        out = subprocess.check_output(
+            ["gh", "api", "--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq", ".[].number"],
+            cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
+        numbers = [int(n) for n in out.split()]
         paths = set()
         for number in numbers:
             out = subprocess.check_output(
