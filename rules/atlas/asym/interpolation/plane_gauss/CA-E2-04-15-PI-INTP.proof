@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-04-15-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/plane_gauss/CA-E2-04-15-PI-INTP.json",
+ "domain": "plane_gauss",
+ "degree": 4,
+ "points": 15,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b2fd206232df8cdf",
+ "stored": {
+  "res_bound": 1.852970401787602e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.005795165619312036,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 4.002780427414676e-16,
+  "equations": 15,
+  "unknowns": 15,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
