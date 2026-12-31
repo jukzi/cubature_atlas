@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-11-78-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/plane_gauss/CA-E2-11-78-PI-INTP.json",
+ "domain": "plane_gauss",
+ "degree": 11,
+ "points": 78,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "057f45c9ebd07d2a",
+ "stored": {
+  "res_bound": 9.680429602320118e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 2.1412564774659195e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.3051581305813287e-13,
+  "equations": 78,
+  "unknowns": 78,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.14,
+ "ok_stored": true,
+ "ok_exist": true
+}
