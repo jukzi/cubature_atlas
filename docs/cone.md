@@ -15,3 +15,5 @@
 - Embedded PI pairs, degrees d−2/d: q3 H7/K1 (H6/L1 failed .203; H6/L2 numerical but not jointly proven), q4 H11/K6 (K5 best .00885; H10 .0755), q5 H19/K6 (H18 best .00548). Overlapping warm starts, joint Cartesian QR/Newton polish and lower-support pruning; all lower nodes shared, strict joint proofs. `embedded_axial_layouts.py`, `embedded_lower_prune.py`, `embedded_axial_polish.py`.
 
 - Embedded q4/6 H30→28 K16→15, joint lower2.453e-16 distance2.853e-12; H27 min .01084, K14 .002338. Existing axial and lower-prune scripts.
+
+- Fixed independent positive facet supports, D2 interior orbit removal (`cone_boundary_reduce.py`, seed202612311225): q7 82→78 (N76 .1734, 74 .3047), q9 168→156 (N152 .00001887), q11 245→193 (N191 .00627), q13 384→334 (N330 .000945), q15 513→438 (N434 .00000000001437), q17 740→680 (smaller fits timed out; N684 before polish), q19 968→902 (N898/900 timeout). Constrained positive-mass polish at 1e-7 orbit mass prevents near-zero volume weights at q11 and q17; all independent facet and unchanged stock checks pass, proofs pending CI. q4/32, q5/40, q6/62, q8/130 attempts failed (best norms 1.09e-10, .07345, .16060, .001768).
