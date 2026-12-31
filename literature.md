@@ -459,6 +459,12 @@ Asymmetric rules on the triangle and square; its node counts (triangle degrees 1
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper presents five new cubature formulas for exact integration of polynomials: degrees 10, 11 and 12 on the triangle and degrees 10 and 12 on the square. The points were computed with a cardinal function algorithm that imposes no symmetry. The formulas have positive weights, no points outside the domain, and fewer points than previously known results.
 
+### A. S. Popov: The cubature formulas on a sphere that are invariant with respect to the icosahedral group of rotations. Sib. J. Num. Math. 11(4) (2008), 433–440. <https://doi.org/10.1134/S199542390804006X>
+
+The positive spherical cubature formulas are included in the Popov 2008 family.
+
+> Summary: Proposes an algorithm for cubature on the sphere using icosahedral rotations and presents numerical rule parameters through degree 25.
+
 ### L. Zhang, T. Cui, H. Liu: A set of symmetric quadrature rules on triangles and tetrahedra. J. Comput. Math. 27(1) (2009), 89–96. <https://doi.org/10.4208/jcm.v27.n1.p89>
 
 The symmetric positive-interior triangle and tetrahedron rules are included as a literature family. Identical weighted node sets already represented in other families are not duplicated.
@@ -696,6 +702,12 @@ Ranking of the nodes by the norm of the minimum-norm linearised correction, used
 Positive-weight rules on the unit sphere; the published dataset refers to the work of Gräf (2013). The atlas uses its tabulated polar and azimuthal angles and corresponding weights.
 
 > No abstract available (dataset description: the deposit provides positive spherical quadrature with tabulated angular points and weights for even algebraic degrees up to 100).
+
+### A. S. Popov: The search of the best cubature formulas on the sphere that are invariant under the icosahedral rotation group. Sib. J. Num. Math. 26(4) (2023), 415–430. <https://doi.org/10.15372/SJNM20230406>
+
+The positive spherical cubature formulas are included in the Popov 2023 family.
+
+> Summary: Presents a search for efficient sphere formulas invariant under icosahedral rotations, with numerical parameters through degree 30 and counts through degree 79.
 
 ### Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24. <https://doi.org/10.1007/s10915-024-02656-5> (Preprint: <https://arxiv.org/abs/2311.15576>).
 
