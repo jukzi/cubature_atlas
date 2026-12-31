@@ -85,3 +85,4 @@ Sweep over `--extra-unk` 0, 4, 8, 12 and `--r0` 0.72, 0.76 with `--dr 0.86`, 1 t
 - Embedded q4/6 K12/H29 fully shared PI, stock35/44; K11 best .04425, H28 best .003778. q5/7 H39 K18/20 best .02399. Joint lower7.804e-15 dist5.614e-12; upper2.4e-14 dist9.4e-12; stock family PASS. Seed482.
 
 - Embedded q2/4 K6/H11, q3/5 K6/H18 after reductions H21→20→19→18. q4 H10 failed .09823; q5 11 H17 deletions failed best .06520; q4 K5 deletion .0000003549. Both locally joint and upper strict proven.
+- Tetra embedded q5/7 K23/H40 (44→40), degree9/55 source, same seeds. H39 five fits best .007349; K22/H40 best .006092. Stock upper1.665e-16 lower1.192e-16 dist1.829e-13, ordinary rigorous <=5.8e-15 dist3.3e-14; margin1.041e-6 minw4.669e-5 sep.04402. `embedded_high_seed.py` and `embedded_cert_prune.py`.

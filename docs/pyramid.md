@@ -67,3 +67,5 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - Embedded q6/8: warm exact high43 + lower22 union, H65→64→63 with K22 fully shared; H62 failed .003821. Stock upper1.23e-14 margin5.71e-12 and strict joint lower3.32e-15 distance2.90e-11; backup H64 has margin1.18e-5. Seed725, `embedded_union_warm.py`.
 
 - TW q16/457 from q17/481 (seed1416, batch24 deletion and full orthogonal fit), N433 best2.169e-7; an initial 457 fit collapsed with sep2.932e-10 was rejected and distinct alternative accepted. Stock residual2.136e-15 density3.245e-16, sep5.754e-5 margin9.9997e-5. q18 from q19/756 target721 best5.958e-8, no accepted; pending CI proof only for q16.
+
+- Pyramid embedded q5/7 K21/H40 (44→40, K23→21), upper-degree9/53 source, same seeds. H39 K22 best .002850, K21 best .005539. K22/H40 had near-zero weight; reducing lower support gave robust K21. Stock upper2.429e-15 lower2.475e-15 joint dist2.735e-11, ordinary rigorous <=5.4e-15 dist6e-14; margin2.518e-6 minw.0013804 sep.10051. `embedded_high_seed.py` and `embedded_cert_prune.py`.
