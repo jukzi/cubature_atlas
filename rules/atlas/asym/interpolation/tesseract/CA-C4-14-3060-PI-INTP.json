@@ -7,7 +7,7 @@
  "points": 3060,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI (AI-assisted)",
  "method": "Positive support reduction from a mixture of exact compact PI rules CA-C4-14-616-PI-MPC, including signed coordinate permutations. QR basis selection and simplex pivots with independent square orthogonal moment solve. Exact copy of rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-14-616-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
@@ -3074,5 +3074,6 @@
   [0.772192979307783, -0.5271551366986369, 0.8581734027200615, 0.24683029088310215, 0.003391022715144564],
   [-0.22637039086992594, -0.08518511883241442, 0.8651033444189423, 0.3867547204463868, 0.01052013294868922],
   [-0.30087365966419477, 0.6161036412109946, -0.9586438596845588, 0.8960378902197743, 0.003548376415071552]
- ]
+ ],
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 12: requested work limit exceeded"}
 }

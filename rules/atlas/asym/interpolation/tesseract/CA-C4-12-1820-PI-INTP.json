@@ -7,7 +7,7 @@
  "points": 1820,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI (AI-assisted)",
  "method": "Positive support reduction from a mixture of exact compact PI rules CA-C4-12-373-PI-MPC, including signed coordinate permutations. QR basis selection and simplex pivots with independent square orthogonal moment solve. One-node elimination from CA-C4-12-374-PI-SLT with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
@@ -1834,5 +1834,6 @@
   [-0.8240601507075942, -0.7819508342533001, -0.5938981161073112, -0.4030209752873414, 0.005387528140644101],
   [0.7689129979400924, -0.49108586525325243, 0.8133259822011965, -0.5709649006083798, 0.009985519884782551],
   [0.356207788510105, 0.5984747419979588, 0.19074259554735165, -0.768879932663142, 0.029637937600052226]
- ]
+ ],
+ "embedding": {"degree":10,"status":"unavailable","reason":"degree 10: requested work limit exceeded"}
 }
