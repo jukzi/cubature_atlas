@@ -38,3 +38,5 @@
 - TW q15 from q16/323, warm 3-node deletion then singleton deletion (`facet_tw_warm_degree.py`, seed1315) 323→272 (old283). Remaining N271 best orthogonal residual3.865e-5; stock residual6.66e-16, density2.848e-16, min separation .04059. Interval proof pending.
 
 - Embedded q7/9 H63/K33/S4, union92 (191→92): analytic Cartesian basis and independent jitter with successive shared-node/weight reduction (`embedded_cartesian_analytic.py`, seed1315). U91 upper deletion missed1.14e-3, lower deletion4.19e-3; extra merge best1.39e-11 exceeded acceptance. Stock residual9.19e-14, joint lower3.04e-13 distance1.14e-9; upper CI pending.
+
+- Prism embedded q5/7 K22/H40, H44→40 and K23→22 via upper-degree9/56 warm coordinates retained, Hungarian lower assignment and positive NNLS masses (seed751), joint-certified high/low pruning (seed752). H39 K23 best .002592, K22 best .005027. Stock upper residual1.832e-14 lower2.407e-14 joint dist2.789e-11; upper rigorous <=2.3e-14 dist1.5e-13, margin.0001307 minw.0005089 sep.142. `embedded_high_seed.py` and `embedded_cert_prune.py`.
