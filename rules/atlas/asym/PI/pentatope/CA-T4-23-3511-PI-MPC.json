@@ -3526,5 +3526,6 @@
   [0.2, 0.2, 0.2, 0.2, 8.618701906119868e-05]
  ],
  "copied_from": "rules/atlas/sym/PI/pentatope/CA-T4-23-3511-PI-MSYM.json",
- "embedding": {"degree":21,"status":"unavailable","reason":"degree 15: requested work limit exceeded"}
+ "embedding": {"degree":21,"status":"unavailable","reason":"degree 15: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 25.100137069090813}
 }
