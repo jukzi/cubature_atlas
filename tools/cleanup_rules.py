@@ -6,11 +6,16 @@ Rules (AGENTS.md, decisions of the maintainer):
   - R has the same degree and fewer nodes, or the same nodes and a strictly smaller sum of squared weights, or
   - R has a higher degree and at most as many nodes (cross-degree).
 - Only the own directory counts: a PO rule is not removed because of a PI rule in another directory.
-- Literature rules and rules with source, license, reference or locked are never removed.
-- Never removed: copy sources (copied_from of another rule), rules named in tests, tools, code or workflows,
-  rules touched by an open pull request.
-- No degree cell may lose its last rule (family, domain, degree),.
+- Only rules below rules/literature are never removed; a rule below rules/atlas is removed even if it comes
+  from the literature, when a better rule lies in the same directory.
+- No degree cell may lose its last rule (family, domain, degree).
 - A rule that is the only one with embedding / interpolation in its domain and degree is kept.
+- Rules touched by an open pull request are kept for now.
+- Tests must not load atlas rules directly: they copy what they need to tests/fixtures (the cleanup does not
+  look at tests; a red test in the cleanup pull request shows that one still does).
+- When the source of a copy (copied_from) is removed, the copy loses its copied_from line and takes over
+  source, license and reference of the source, so the provenance stays. The proof stays valid, its hash
+  covers only domain, degree, quality, nodes and weights.
 
 Default is a dry run that prints a markdown table; --apply deletes the .json and .proof files.
 """
@@ -24,9 +29,7 @@ import sys
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ID_RE = re.compile(r"CA-[A-Za-z0-9]+-\d+-\d+-[A-Za-z0-9_-]+")
-PROTECT_FIELDS = ("source", "license", "reference", "locked")
-SCAN_DIRS = ("tests", "tools", "code", "code_gpu", ".github")
+PROVENANCE_FIELDS = ("source", "license", "reference")
 
 
 def load_rules():
@@ -41,7 +44,7 @@ def load_rules():
                 "family": data["family"], "domain": data["domain"], "degree": data["degree"],
                 "n": data["points"], "quality": data["quality"], "origin": data.get("origin"),
                 "w2": sum(w * w for w in weights), "copied_from": data.get("copied_from"),
-                "protected_field": any(k in data for k in PROTECT_FIELDS) or data.get("origin") == "literature",
+                "provenance": {k: data[k] for k in PROVENANCE_FIELDS if k in data},
                 "emb": (data.get("embedding") or {}).get("status") == "found",
                 "interp": bool(data.get("interpolation")),
             })
@@ -100,9 +103,6 @@ def superseder(x, kept, family_index):
 
 
 def plan(rules, open_paths):
-    refs = referenced_ids()
-    sources = {os.path.basename(r["copied_from"])[:-5] for r in rules if r["copied_from"]}
-    by_id = {r["id"]: r for r in rules}
     candidates = [r for r in rules if r["own"]]
     family_index = defaultdict(list)
     cell_count = defaultdict(int)
@@ -122,13 +122,7 @@ def plan(rules, open_paths):
         if sup is None:
             continue
         why = None
-        if x["protected_field"]:
-            why = "literature or foreign rule"
-        elif x["id"] in sources:
-            why = "source of a copy"
-        elif x["id"] in refs:
-            why = "named in tests, programs or workflows"
-        elif open_paths is not None and x["path"] in open_paths:
+        if open_paths is not None and x["path"] in open_paths:
             why = "touched by an open pull request"
         elif cell_count[(x["family"], x["domain"], x["degree"])] <= 1:
             why = "last rule of its degree cell"
@@ -146,6 +140,31 @@ def plan(rules, open_paths):
                 flag_count[(flag, x["domain"], x["degree"])] -= 1
         removed.append((x, sup[0], sup[1]))
     return removed, skipped
+
+
+def detach_copies(rules, removed):
+    """Remove copied_from from copies of removed rules and keep the provenance of the source in the copy."""
+    gone = {x["id"]: x for x, _, _ in removed}
+    changed = []
+    for r in rules:
+        if not r["own"] or not r["copied_from"] or r["id"] in gone:
+            continue
+        src = gone.get(os.path.basename(r["copied_from"])[:-5])
+        if src is None:
+            continue
+        path = os.path.join(ROOT, r["path"])
+        with open(path, encoding="utf8") as fh:
+            lines = fh.read().split("\n")
+        data = json.loads("\n".join(lines))
+        lines = [ln for ln in lines if not ln.startswith(' "copied_from"')]
+        extra = [' %s: %s,' % (json.dumps(k), json.dumps(v, ensure_ascii=False))
+                 for k, v in src["provenance"].items() if k not in data]
+        at = next(i for i, ln in enumerate(lines) if ln.startswith(' "method"'))
+        lines[at:at] = extra
+        with open(path, "w", encoding="utf8", newline="") as fh:
+            fh.write("\n".join(lines))
+        changed.append((r, src))
+    return changed
 
 
 def short(rule):
@@ -186,6 +205,8 @@ def main():
             for path in (x["path"], x["path"][:-5] + ".proof"):
                 if os.path.exists(os.path.join(ROOT, path)):
                     os.remove(os.path.join(ROOT, path))
+        for r, src in detach_copies(load_rules(), removed):
+            print("detached %s from %s" % (r["id"], src["id"]), file=sys.stderr)
     print("removed %d, kept despite supersession %d" % (len(removed), len(skipped)), file=sys.stderr)
 
 

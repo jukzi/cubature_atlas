@@ -578,7 +578,7 @@ assert.ok(area>3.1&&area<Math.PI);
 assert.ok(html.includes("else if(st.dom==='disk'){diskCircle().forEach"));
 assert.ok(html.includes("st={...saved,trig:true,edge:true,size:true"));
 // Quantitative regression on the actual atlas PI rule, not a synthetic grid.
-const rule=JSON.parse(fs.readFileSync('rules/atlas/asym/PI/disk/CA-B2-51-486-PI-MPC.json','utf8'));
+const rule=JSON.parse(fs.readFileSync('tests/fixtures/CA-B2-51-486-PI-MPC.json','utf8'));
 const rows=rule.nodes,cv=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)/m;};
 const oldPt=p=>[Math.atan2(p[1],p[0])/Math.PI,2*Math.hypot(p[0],p[1])-1];
 const oldWeight=p=>{const r=Math.hypot(p[0],p[1]),rw=Math.sqrt(p[2]/Math.PI),ra=Math.max(0,r-rw),rb=Math.min(1,r+rw);return p[2]/Math.max(1e-6,(ra+rb)/2*.5*Math.PI);};
