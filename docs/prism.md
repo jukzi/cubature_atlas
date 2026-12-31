@@ -53,3 +53,5 @@
 
 - EQW q4 cold N12 best .1183/N13 .00207; warm N14 best8.88e-7 but no gain versus stock14.
 - TW q11 from proven q12/152 via facet_tw_batch_warm seed20262232: 152→121, prior135; N120 missed7.36e-5, stock residual1.92e-15, density3.97e-16.
+
+- Theoretical weights warm degree/node reduction (`facet_tw_batch_warm.py`): q6 31→29, q7 44→40, q9 74→73, q10 96→95, seeds20262306/07/09/11. Residual ≤3.86e-15, density error ≤4.13e-16; next smaller N28/39/72/94 failed .000839/.000398/.000556/.0000646.

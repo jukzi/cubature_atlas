@@ -557,6 +557,12 @@ The positive spherical degree-nine, eleven and thirteen formulas invariant under
 
 > Summary: Derives an invariant-moment formulation for economical dihedral sphere rules, with analytical parameters for low degrees and numerical parameters for higher degrees.
 
+### T. Okuda: Relation between spherical designs through a Hopf map. arXiv:1506.08414 (2015). <https://arxiv.org/abs/1506.08414>
+
+The Hopf-fiber product construction is used for Atlas-derived S³ cubature, with regular polygon quadrature in each fiber.
+
+> Summary: the paper gives a construction of spherical 2t-designs on S³ from t-designs on S² and 2t-designs on S¹ by the Hopf map.
+
 ### S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. J. Comput. Appl. Math. 294 (2016) 39–48 (arXiv:1411.5631). <https://doi.org/10.1016/j.cam.2015.08.001>
 
 Fully symmetric PI triangle rules of degrees 21 to 24 and rotationally symmetric PI triangle rules of degrees 17 to 25 are stored in the family `papanicolopulos_2016`, made by `code/import_taylor_papanicolopulos.py`.
@@ -804,6 +810,12 @@ Minimal degree 2 rule with 4 nodes for the ratio 2, stored in the family `fedoto
 
 > A general algorithm for minimal degree 2 cubature formulas with 4 nodes for the torus surface by the reproducing kernel method, for ratios of the radii from 1 up to 8000.
 
+### A. Lindblad: Designs Related Through Projective and Hopf Maps. Discrete Comput. Geom. (2025). <https://doi.org/10.1007/s00454-025-00805-7>
+
+Theorem 1.1 motivates the weighted Hopf-fiber product implemented in `code/hopf_lift.py`.
+
+> Summary: projective and Hopf maps permit higher-dimensional designs to be assembled from designs on the base space and designs along individual fibers, with the construction extended to real, complex, quaternionic and octonionic settings.
+
 ### A. T. Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23. Preprint (2026). <https://www.preprints.org/manuscript/202612.0607>
 
 Reference for certified fully symmetric square cubature formulas. Theorems 6.6 and 7.1 distinguish a proven lower bound and a balanced feasible orbit-count estimate.
@@ -854,6 +866,19 @@ The tabulated octahedral rules were expanded without refitting. Six candidates a
 > Summary: the authors construct sphere quadratures of degrees 13–39 by transferring symmetric formulas for an inverse square-root barycentric weight on a triangle to the unit sphere.
 
 ## 3. Not used yet
+
+### L. Z. Xu (徐利治), Y. S. Zhou (周蕴时): High-dimensional numerical integration (高维数值积分). Science Press (1980; reprinted 2016, ISBN 9787030464064). <https://www.ecsponline.com/goods.php?id=209196>
+
+Chapter 12 §§2–3 treats derivative-free boundary cubature for circular rings, double spherical shells and elliptical cylinders.
+
+> Summary: a monograph on algebraic, number-theoretic and analytic techniques for high-dimensional integration, including dimension reduction and boundary-type quadratures.
+
+### M. Defranceschi, M. Sarrazin: Numerical integration over a spherical shell. Comput. Phys. Commun. 52(3) (1989), 409–414. <https://doi.org/10.1016/0010-4655(89)90115-X> (archived program: <https://doi.org/10.17632/nvgsb4dgg5.1>).
+
+Computes spherical-coordinate grid points and quadrature weights for integration over a shell.
+
+> Summary: numerical integration on a three-dimensional spherical-coordinate grid is implemented and illustrated in two numerical examples.
+
 
 ### I. M. Fedotova: КУБАТУРНЫЕ ФОРМУЛЫ ДЛЯ ПРИБЛИЖЕННОГО ИНТЕГРИРОВАНИЯ ПО ПОВЕРХНОСТИ ТОРА (Cubature formulas for approximate integration over the surface of a torus). Dissertation (2003). <https://fizmathim.com/kubaturnye-formuly-dlya-priblizhennogo-integrirovaniya-po-poverhnosti-tora>
 

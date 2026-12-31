@@ -23,3 +23,5 @@
 
 - Interpolation q12/13/14 CI failures: generic monomial Jacobian ill-conditioned (q12 5.9e13, q14 4.4e15); retain original nodes and use the square homogeneous-Jacobi system in weights only. Rigorous Arb enclosures, positivity and a strict weight-distance bound, followed by the unchanged exact stored residual check; fallback to the original proof path on failure. q12 complete proof passes (82.01s, stored residual 3.12e-16, distance 1.56e-16); q13/q14 not yet certified.
 - EQW q11 seed41 C5 N900 failed,975→940, seed9449 margin-constrained single deletions 940→935, residual1.67e-16 sep2.10e-4; N934 missed3.62e-6. Independent larger option than pending failed-proof #3802, not a proof replacement.
+
+- Embedded q7/9 Cartesian partial coalescence from exact PI9/146 and PI7/67: H150/K72 split starts best .002187, H146/K67 start .005157; first sharing failed.
