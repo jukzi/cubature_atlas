@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g4",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Warm cyclic invariant continuation from theoretical radial density to uniform masses, rotate-aware local pair spreading and orbit deletion; Cyclic complex-plane rotation orbits with prescribed normalized sqrt(1-r^2) masses and analytic Jacobian of Gram-whitened invariant moments. Remove whole orbits.",
  "reproduce": {"script": "code/hyperball_cyclic_equal_spread.py", "seed": 2026131517, "command": "python code/hyperball_cyclic_equal_spread.py --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-17-1440-PI-TW.json --degree 17 --group 20 --frequency 7 --seed 2026131517 --seconds 115 --add-orbits 50 --steps 10 --separation 0.012 --recover-collapsed --out results"},
  "nodes": [
@@ -2095,5 +2095,6 @@
  ],
  "_symkey": "g4",
  "_symorder": 4,
- "author": "Cubature Atlas numerical search"
+ "author": "Cubature Atlas numerical search",
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 13: requested work limit exceeded"}
 }
