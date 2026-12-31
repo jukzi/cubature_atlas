@@ -611,6 +611,64 @@ def _dyadic_scaled_floor(v, precision):
     return m<<e if e>=0 else m>>(-e)
 
 
+def _central_exact_integer_columns(basis, orbits, unknowns, free, precision):
+    """Floor J*2**precision exactly, by common denominators per orbit.
+
+    For a monomial of degree d, x=U/D makes its value prod(U**a)/D**d;
+    a coordinate derivative has degree d-1 and a factor a[j]*w.
+    This constructs B=floor(J*2**precision) without interval rounding,
+    so the componentwise remainder F=J*2**precision-B lies in [0,1).
+    """
+    import flint
+    Z = flint.fmpz
+    M = len(basis.exps)
+    n = basis.n
+    scale_num = Z(1 << max(precision, 0))
+    scale_den = Z(1 << max(-precision, 0))
+    exps = basis.exps
+    degrees = [sum(a) for a in exps]
+    cols = []
+    previous = None
+    for i in free:
+        kind, k, j = unknowns[i]
+        if k != previous:
+            orb, vals, w, g = orbits[k]
+            D = math.lcm(*(v.denominator for v in vals))
+            # The stored decimal and refined dyadic inputs are modest;
+            # keep the Arb enclosure fallback for exotic large rationals.
+            if max(D.bit_length(), w.denominator.bit_length()) > 512:
+                return None
+            x = [Z(v.numerator*(D//v.denominator)) for v in vals] if vals else [Z(0)]*4
+            powers = [[Z(1)] for _ in range(4)]
+            for c in range(4):
+                for _ in range(n):
+                    powers[c].append(powers[c][-1]*x[c])
+            den = [scale_den*Z(D)**d for d in range(n+1)]
+            pden = [v*w.denominator for v in den]
+            m = scale_num*len(orb.points)
+            wm = m*w.numerator
+            previous = k
+        p0,p1,p2,p3 = powers
+        if kind == "w":
+            col = [int(m*p0[a]*p1[b]*p2[c]*p3[d]//den[degree])
+                   for (a,b,c,d),degree in zip(exps,degrees)]
+        else:
+            col = []
+            for a,degree in zip(exps,degrees):
+                if a[j]:
+                    e0,e1,e2,e3 = a
+                    if j == 0: e0 -= 1
+                    elif j == 1: e1 -= 1
+                    elif j == 2: e2 -= 1
+                    else: e3 -= 1
+                    col.append(int(wm*a[j]*p0[e0]*p1[e1]*p2[e2]*p3[e3]//pden[degree-1]))
+                else:
+                    col.append(0)
+        cols.append(col)
+    entries = [v for row in zip(*cols) for v in row]
+    return flint.fmpz_mat(M,len(cols),entries), sum(map(abs,entries))
+
+
 def central_integer_rows(Yq,basis,orbits,unknowns,free,block_size=768,column_block=768,precision=96,left_precision=48,cache_entries=8_000_000):
     """Exact dyadic product: Y=(A+E)/Sy, J=(B+F)/Sj, |E|<1, |F|<=r.
     Integer part computed exactly; row error bound width*r*(sum|A_i|+M)+sum|B|.
@@ -642,11 +700,17 @@ def central_integer_rows(Yq,basis,orbits,unknowns,free,block_size=768,column_blo
     with flint.ctx.workprec(180):
         for col in range(0,M,column_block):
             end=min(M,col+column_block);width=end-col
-            J=central_arb_columns(basis,orbits,unknowns,free[col:end]);vals=[];r=1
-            for i in range(M):
-                for j in range(width):
-                    v=J[i,j];vals.append(_dyadic_scaled_floor(v.mid(),precision));r=max(r,_dyadic_scaled_floor(v.rad(),precision)+2)
-            bsum=sum(map(abs,vals));B=flint.fmpz_mat(M,width,vals);del J,vals
+            exact = _central_exact_integer_columns(basis,orbits,unknowns,free[col:end],precision)
+            r=1
+            if exact is not None:
+                B,bsum=exact
+                del exact
+            else:
+                J=central_arb_columns(basis,orbits,unknowns,free[col:end]);vals=[]
+                for i in range(M):
+                    for j in range(width):
+                        v=J[i,j];vals.append(_dyadic_scaled_floor(v.mid(),precision));r=max(r,_dyadic_scaled_floor(v.rad(),precision)+2)
+                bsum=sum(map(abs,vals));B=flint.fmpz_mat(M,width,vals);del J,vals
             for k,start in enumerate(range(0,M,block_size)):
                 A,asums=left[k] if left is not None else leftblock(start);P=A*B
                 for i,asum in enumerate(asums,start):
