@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Stable normalized spherical harmonic and radial orthogonal basis, warm shell fixed-density Newton search; New shell density radial-angle continuation and moment Newton fits; New shell density radial-angle continuation and moment Newton fits; New shell density normalized over antipodal pairs; rotated warm degree continuation and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_harmonic_tw.py", "seed": 182517, "command": "python code/shell_density_warm.py --degree 17 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-15-278-PI-TW.json --counts 400 --seconds 60 --seed 182517 --out results/start && python code/shell_density_warm.py --degree 17 --from-rule results/start/CA-H3-17-400-PI-TW.json --counts 398 396 394 392 390 388 386 384 382 380 378 376 374 372 370 368 366 364 362 360 358 --seconds 180 --seed 182517 --out results && python code/shell_density_extended.py --degree 19 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-17-358-PI-TW.json --counts 530 522 514 506 500 498 496 --seconds 95 --seed 202612302125  --out results && python code/shell_density_extended.py --degree 19 --from-rule results/CA-H3-19-496-PI-TW.json --counts 494 492 490 488 486 --seconds 43 --seed 202612302126  --out results && python code/shell_harmonic_tw.py --source rules/atlas/asym/theoretical_weights/shell/CA-H3-19-488-PI-TW.json --count 720 --degree 20 --seed 202612312225 --seconds 145 --out results"},
@@ -659,5 +659,7 @@
   [-0.6866291140801251, -0.09903639936406712, -0.24551218502587654, 0.008707180286666803],
   [-0.6166443779731644, -0.25480290348227297, -0.6804840298379233, 0.005089497059589204],
   [-0.6837321396092402, 0.39693584099354795, 0.21102076769752215, 0.008389521615971538]
- ]
+ ],
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 14: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 122.40000651298224}
 }

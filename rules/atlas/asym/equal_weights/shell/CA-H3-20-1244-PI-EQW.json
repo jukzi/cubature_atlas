@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Stable normalized spherical harmonic and radial orthogonal basis, warm shell fixed-density Newton search; Stable normalized spherical harmonic and radial orthogonal basis, warm shell fixed-density Newton search; Stable normalized spherical harmonic and radial orthogonal basis, warm shell fixed-density Newton search; Equal weights; rotated antipodal warm degree continuation, radial cosine parametrization and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_harmonic_tw.py", "seed": 11, "command": "python code/shell_equal_polar.py --degree 19 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-19-940-PI-EQW.json --counts 900 870 840 810 790 770 750 730 --seconds 3400  --seed 11 --out results && python code/shell_harmonic_tw.py --source rules/atlas/asym/equal_weights/shell/CA-H3-19-900-PI-EQW.json --count 1300 --degree 20 --seed 202612312227 --seconds 60 --equal --out results && python code/shell_harmonic_tw.py --source results/CA-H3-20-1292-PI-EQW.json --count 1292 --degree 20 --seed 202612312228 --seconds 60 --equal --batch 12 --out results && python code/shell_harmonic_tw.py --source results/CA-H3-20-1244-PI-EQW.json --degree 20 --count 1244 --seed 202612312229 --seconds 12 --batch 1 --out results --equal --spread-near 0.003"},
@@ -1257,5 +1257,7 @@
   [0.756390791457023, 0.09426263840957008, 0.3175919621210673, 0.002946295361083675],
   [0.35072557231952883, -0.6967782826712563, 0.2572433757367431, 0.002946295361083675],
   [-0.6488867274007641, 0.419381811771898, 0.5073569823076581, 0.002946295361083675]
- ]
+ ],
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 18: requested work limit exceeded"},
+ "interpolation": {"degree": 17, "condition": 38862.05139627214}
 }
