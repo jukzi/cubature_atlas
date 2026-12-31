@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-15-352-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/shell/CA-H3-15-352-PI-SBP.json",
+ "domain": "shell",
+ "degree": 15,
+ "points": 352,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d2b764bbaf6b639c",
+ "stored": {
+  "res_bound": 9.066473129795813e-14,
+  "res_ok": true,
+  "margin_exact": -5.551115123125783e-17,
+  "minw_exact": 4.5437471358312915e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 1.8418777458063875e-12,
+  "equations": 31,
+  "unknowns": 31,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.87,
+ "ok_stored": true,
+ "ok_exist": true
+}

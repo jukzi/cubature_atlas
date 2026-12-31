@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "boundary_collocated",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
  "method": "Full signed-permutation interior orbit elimination with fixed independent positive spherical trace supports. Uniform shell warm orbit elimination from two independent positive 86-node spherical traces and a radial Lobatto product; constrained invariant moment fit.",
@@ -367,5 +367,7 @@
   [0.8733346119121564, 0.3568611725948758, -0.0, 0.01415622982489649]
  ],
  "_symkey": "full",
- "_symorder": 48
+ "_symorder": 48,
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 45.363928731740366}
 }
