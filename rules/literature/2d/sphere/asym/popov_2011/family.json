@@ -1,0 +1,22 @@
+{
+  "id": "popov_2011",
+  "tag": "PT11",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Popov (2011), tetrahedral rotations T",
+    "de": "Popov (2011), Tetraeder-Drehungen T"
+  },
+  "short": {
+    "en": "Popov 2011",
+    "de": "Popov 2011"
+  },
+  "description": {
+    "en": "Positive sphere cubature invariant under tetrahedral rotations T.",
+    "de": "Positive Kugeloberflächenregeln mit Tetraeder-Drehungen T."
+  },
+  "references": [
+    192
+  ],
+  "author": "A. S. Popov"
+}
