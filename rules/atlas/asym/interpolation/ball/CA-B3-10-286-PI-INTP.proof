@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-10-286-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/ball/CA-B3-10-286-PI-INTP.json",
+ "domain": "ball",
+ "degree": 10,
+ "points": 286,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1032e95641b97d9f",
+ "stored": {
+  "res_bound": 2.645790771339843e-16,
+  "res_ok": true,
+  "margin_exact": 0.021771341853943027,
+  "minw_exact": 0.000735192902922492,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-free",
+  "dist": 4.0863434331620746e-13,
+  "r": 4.2565942027290486e-15,
+  "equations": 286,
+  "unknowns": 1144,
+  "free": 858,
+  "orbits": 286,
+  "contraction": 4.089863883309581e-10,
+  "ratio": 0.5000000002135199,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.41,
+ "ok_stored": true,
+ "ok_exist": true
+}

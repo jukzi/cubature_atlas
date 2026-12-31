@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-03-20-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/ball/CA-B3-03-20-PI-INTP.json",
+ "domain": "ball",
+ "degree": 3,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f30226a4330f02f8",
+ "stored": {
+  "res_bound": 2.290866360437956e-17,
+  "res_ok": true,
+  "margin_exact": 0.0508920876572414,
+  "minw_exact": 0.015864703842707956,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 5.485372144834845e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 20,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.07,
+ "ok_stored": true,
+ "ok_exist": true
+}
