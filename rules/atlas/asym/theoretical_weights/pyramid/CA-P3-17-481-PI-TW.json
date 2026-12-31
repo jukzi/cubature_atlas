@@ -490,9 +490,11 @@
   [-0.00615411766362518, 0.15884782544773338, 0.6912901865132198, 0.0024483909787374647],
   [-0.28995757762984253, -0.053721071772857995, 0.5528169054043764, 0.0040502256624659885]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Claude",
  "method": "Low-discrepancy inverse-density Duffy coordinates; orthonormal collapsed basis fixed theoretical weight fit and independent node deletion.",
- "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 42, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain pyramid --degree 17 --seed 42 --tries 4 --timeout 1500 --author Claude --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 42, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain pyramid --degree 17 --seed 42 --tries 4 --timeout 1500 --author Claude --solver auto --starter auto"},
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 698.4338669844483}
 }

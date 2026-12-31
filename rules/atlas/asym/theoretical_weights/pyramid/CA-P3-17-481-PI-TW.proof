@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-17-481-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pyramid/CA-P3-17-481-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 17,
+ "points": 481,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fedd07ebfd1af3f1",
+ "stored": {
+  "res_bound": 9.07544120528323e-15,
+  "res_ok": true,
+  "margin_exact": 9.999666671112184e-05,
+  "minw_exact": 4.932500104486748e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.0587292897221564e-13,
+  "kratio": 0.6666667806344125,
+  "mode": "full",
+  "equations": 1140,
+  "unknowns": 1924,
+  "dist": 6.590815349631608e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 23.24,
+ "ok_stored": true,
+ "ok_exist": true
+}
