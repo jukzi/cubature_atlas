@@ -2438,5 +2438,6 @@
   [0.041090143314228, 0.19498263749234945, 0.02563763899804335, 0.09982591107843346, 1.7182154946573153e-05],
   [0.4810692134138763, 0.12350023128026888, 0.002143693022899614, 0.3657075085096163, 5.3822024458228554e-06]
  ],
- "embedding": {"degree":17,"status":"unavailable","reason":"degree 14: requested work limit exceeded"}
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 14: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 439.66076383605514}
 }
