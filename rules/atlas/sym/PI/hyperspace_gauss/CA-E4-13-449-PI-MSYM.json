@@ -458,11 +458,13 @@
   [-4.976728611272583, 0.0, 0.0, 0.0, 1.0228204742933006e-07],
   [4.976728611272583, 0.0, 0.0, 0.0, 1.0228204742933006e-07]
  ],
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "origin": "found",
  "method": "Nearby signed-permutation stratum projection and positive invariant Hermite reoptimization. Positive invariant Hermite LP support elimination and nonlinear orbit pruning. Spherical product: fully symmetric unit-sphere rule CA-S3-17-1032-PI-MSYM.json of at least this degree times a generalized Gauss-Laguerre rule with 5 radii in t = r^2 (weight t^(d/2-1) e^(-t)); exact and positive, symmetry inherited (code/gauss_weight_product.py)",
  "reproduce": {"script": "code/gaussian_symmetric_demote.py", "seed": [12, 1311], "command": "python code/gauss_weight_product.py 4 17 out && python code/gaussian_symmetric_prune.py --source rules/atlas/sym/PI/hyperspace_gauss/CA-E4-17-5160-PI-MSYM.json --degree 13 --seconds 35 --seed 12 --cap 1000 --out exp/e4sym13 && python code/gaussian_symmetric_demote.py --source rules/atlas/sym/PI/hyperspace_gauss/CA-E4-13-520-PI-MSYM.json --seed 1311 --seconds 45.0 --out results/e4sym13demote"},
  "_symkey": "full",
- "_symorder": 384
+ "_symorder": 384,
+ "embedding": {"degree":11,"status":"no_reduction","points":449,"reason":"numerically full column rank at degree 9 in exact reflection character blocks"},
+ "interpolation": {"degree": 7, "condition": 15394.167897545743}
 }
