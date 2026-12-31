@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "nodes": [
   [-0.43967910380862973, -0.8583993026995913, 0.17196830221891357, 0.12845489553528266],
@@ -26,5 +26,8 @@
   [-0.9296630437165282, -0.2399882139237403, -0.022132103906994816, 0.178387466001653]
  ],
  "method": "Normalized sqrt(1-r^2) density via stable Cartesian orthogonal basis, mapped Gauss-Newton, warm deletion; starting from: Neighboring atlas starts and projected Newton fits with normalized weights. Refit after closest-pair merging and low-mass deletions.",
- "reproduce": {"script": "code/ball_tw_orthogonal.py", "seed": 462582623, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain ball --degree 5 --seed 462582623 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/ball_tw_orthogonal.py --degree 4 --start 12 --seed 920 --seconds 25 --source rules/atlas/asym/theoretical_weights/ball/CA-B3-05-16-PI-TW.json --out results --free-warm --direct-resize"}
+ "reproduce": {"script": "code/ball_tw_orthogonal.py", "seed": 462582623, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain ball --degree 5 --seed 462582623 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/ball_tw_orthogonal.py --degree 4 --start 12 --seed 920 --seconds 25 --source rules/atlas/asym/theoretical_weights/ball/CA-B3-05-16-PI-TW.json --out results --free-warm --direct-resize"},
+ "embedding": {"degree":2,"status":"found","points":10,"quality":"PI","weights":[[0,0.1576145033099499],[1,0.3130694422704626],[2,0.6897627056773896],[4,0.1997301905277719],[5,0.1422557100521098],[6,0.2654830033620102],[7,0.8576750307208526],[8,0.4905954972125197],[9,0.912076152009906],[11,0.16052796964341784]],
+ "certificate": {"status":"proven","proved":true,"sha":"ca6372b63dad346e5e515be808e2de43021d9b744f0da993d8323f0d29e69be0","stored_res_bound":2.016374219170149e-16,"mode":"upper-box-lower-weights","dist":7.939412476482031e-09,"equations":10,"proof_sha":"3aacee520d66ec197f8d1da9b5d5ab4a97ced4e5edda8475ed9c2ad8a82e45dc"}},
+ "interpolation": {"degree": 2, "condition": 1.8638185747831812}
 }
