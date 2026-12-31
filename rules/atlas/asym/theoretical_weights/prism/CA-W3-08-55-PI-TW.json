@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Warm lower-degree prescribed-weight continuation and node deletion with orthogonal collapsed basis; Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/facet_tw_warm_degree.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py prism 8 TW 53 56 59 62 65 --out results --tries 2 && python code/facet_tw_warm_degree.py --from-rule rules/atlas/asym/theoretical_weights/prism/CA-W3-08-56-PI-TW.json --degree 8 --target 54 --seconds 90.0 --seed 20262003 --out /tmp/regular-r20-prism"},
@@ -68,5 +68,7 @@
   [0.12284642196714737, 0.25139628321592167, -0.895108141290305, 0.01892875591233507],
   [0.08005095887056489, 0.694498153485872, -0.9057617782294318, 0.014489826264077995],
   [0.04573426558735119, 0.9031037357200007, 0.6820286946270322, 0.01026702523218771]
- ]
+ ],
+ "embedding": {"degree":6,"status":"no_reduction","points":55,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 4.28357895514079}
 }
