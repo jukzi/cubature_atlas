@@ -63,6 +63,22 @@ class SphereOrbitResidualTests(unittest.TestCase):
             self.assertEqual(result["quality_proved"], "PI")
             self.assertLess(result["dist"], 1e-12)
             np.testing.assert_array_less(np.abs(np.asarray(expected)-(debug["Flo"]+debug["Fhi"])/2),np.full(len(expected),2e-14))
+            # Independent per-orbit weight columns of the Jacobian:
+            # no differentiation or recurrence is needed for these columns.
+            # The different weights remain attached to their own points.
+            for j, rep in enumerate(debug["reps"]):
+                pts = np.asarray(rep["keys"])
+                pts /= np.linalg.norm(pts,axis=1)[:,None]
+                t = np.arccos(pts[:,2])
+                p = np.arctan2(pts[:,1],pts[:,0])
+                col = []
+                for m in range(degree+1):
+                    for l in range(m,degree+1):
+                        val = np.sum(sph_harm_y(l,m,t,p))
+                        col.append(val.real)
+                        if m:
+                            col.append(val.imag)
+                np.testing.assert_allclose(debug["Jm"][:,j],col,rtol=0,atol=2e-12)
 
 if __name__ == "__main__":
     unittest.main()
