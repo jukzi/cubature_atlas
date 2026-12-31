@@ -17,3 +17,5 @@
 - Embedded q4/2: H18/K5→17/K5 but H16/K5 best .0190 failed. Instead prune existing H16/K15 PI metadata to K9 at fixed H16; stock residual3.36e-13, margin1.75e-6 and strict joint distance1.63e-10. Nine K8 trials failed, best .0008027. Use `embedded_lower_prune.py`.
 
 - Positive complete-polynomial interpolation q1–11: mixture of exact Gauss products, QR rank selection and positive simplex pivots followed by square Legendre moment solve. Counts 5,15,35,70,126,210,330,495,715,1001,1365 attain dim(P_q); smaller supports cannot be unisolvent. Two-grid mixture sufficient at q10–11, q11 condition11862.74, residual9.975e-16. `code/four_interpolation_eliminate.py`.
+
+- Interpolation q15: eight signed coordinate permutations of compact PI q15/690 form exact 5520-node pool, reduced to dim(P_15)=3876 (rank floor). Stock residual2.22e-15, condition3.0966e4, minw5.9849e-6, margin9.9968e-7, separation.0366594. `four_interp_compact_mix.py` seed1603; #3973.

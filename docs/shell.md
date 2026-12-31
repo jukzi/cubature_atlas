@@ -46,3 +46,5 @@
 
 - Even EQW q8/66, q10/124, q12/214 (78→66,144→124,260→238→218→216→214) by asymmetric radial cosine release, stock residual ≤1.58e-15, minimum separations .1006/.00292/.00392; N65 norm.013365, N118 .04443 (123 timeout), N212 .001109 fail. `shell_equal_polar.py`, seeds2026123110/11.
 - Current-density TW even q4/14, q6/30, q8/58, q10/97, q14/229, q16/340 from next odd warm antipodal starts by unrestricted shell radial cosine moment refit. Smaller 13/28/56/96/228/330 fail norms .01937/.02825/.007226/.0005857/.0003231/.0003891; q18 N466/450 failed .0007299/.08902, no valid proposal. `shell_density_release.py`, seeds2026123110/11.
+
+- Shell O_h q13/168 fills the cell previously covered by q15/204: q13 sphere/78 radial Gaussian product312→288→264→240→216→192→186→180→168 (`shell_sym_warm.py`, seed202612311626). Smaller deletions 144/156/162 and orbit demotions failed, best norm .004608 at152; stock res5.464e-15, minw.00763467, margin.000194697, sep.119306, numerical family PASS.

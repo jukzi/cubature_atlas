@@ -29,3 +29,5 @@
 
 - Fixed mass even degree release with Cartesian orthogonal basis and balanced/nearest single-node deletion: q12/232→216, jitter improved separation .0002015→.0023454, lower 215–213 collapsed, 212/211 residual .00253/.00512. q14/396→355, sep.008753, 350 failed .0007176, 345 .002189. All stock residuals <=1.28e-15. `round_equal_free_warm.py`. New-density TW q20 direct resize from q19/478 to600–603 failed best.4558, no candidate.
 - q16/732→585: nearest thinning and small stochastic symmetry release, final jitter minsep.002898 (previous 5.97e-5), raw2.54e-15, margin .02009. N584 near pair1.77e-5; N583/582 nearly collapsed, not submitted. q18 N860/840/820 failed .00252/.01546/.03276, N881/880/876 near collisions (<1e-5), N872 .00955; no acceptable rule.
+
+- Embedded degree 7/9 H58/K32/U89 near-coincidence and rank loss, withheld.
