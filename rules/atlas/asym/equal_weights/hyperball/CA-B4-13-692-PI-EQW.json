@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Release cyclic rotations, orthonormal Cartesian Gegenbauer moment refit and balanced nearest-node deletion; Warm cyclic invariant continuation from theoretical radial density to uniform masses and orbit deletion; Cyclic complex-plane rotation orbits with prescribed normalized sqrt(1-r^2) masses and analytic Jacobian of Gram-whitened invariant moments. Remove whole orbits.",
  "reproduce": {"script": "code/hyperball_equal_orthogonal.py", "seed": 20252026, "command": "python code/hyperball_cyclic_tw.py --degree 13 --group 12 --frequency 5 --orbits 49 --min-orbits 44 --seed 20252026 --seconds 180 --out results && python code/hyperball_cyclic_equal_continue.py --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-13-528-PI-TW.json --degree 13 --group 12 --frequency 5 --seed 944 --seconds 135 --add-orbits 20 --steps 10 --out results && python code/hyperball_equal_orthogonal.py --source results/CA-B4-13-696-PI-EQW.json --degree 13 --counts 694 692 690 688 686 684 682 680 678 --seed 944 --seconds 115 --out results --central"},
@@ -705,5 +705,7 @@
   [-0.4236229535071891, 0.29078624863192026, 0.01565142656342013, 0.1272385273697534, 0.00713121705281023],
   [-0.518792899352369, 0.04031785422347499, -0.08157304712007352, -0.10375802374932813, 0.00713121705281023],
   [-0.4580725322245329, -0.21598980544610827, 0.10595002530591906, 0.05614965584169698, 0.00713121705281023]
- ]
+ ],
+ "embedding": {"degree":11,"status":"unavailable","reason":"degree 9: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 50.03363747725345}
 }
