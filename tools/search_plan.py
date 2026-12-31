@@ -24,6 +24,8 @@ from rule_io import unpack_rule, content_sha
 from rule_paths import INTRINSIC_DIMENSION, family_directories, domain_directories, literature_folders
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "code"))
+from gaussian_equal_rank_bound import certified_bound as gaussian_eqw_bound
 FAMILIES = {
     "symmetric": "minimal_fully_symmetric",
     "embedded": "embedded",
@@ -156,6 +158,10 @@ def fixed_base(dom, q, equal):
     if dom in CENTRAL:
         even = sum(dim(dom, j)-dim(dom, j-1) for j in range(0, q+1, 2))
         base = min(base, 2*(even-1)/d)
+    if equal and dom in search.GAUSSIAN_DOMAINS:
+        # Exact Gaussian tail bound through degree 20; higher degrees
+        # inherit at least this bound by monotonicity of degree.
+        base = max(base, gaussian_eqw_bound(d, min(q, 20)))
     if equal and dom == "cone":
         # z has normalized density 3*z**2 on the unit cone; the tiny
         # edge Gauss-Jacobi mass drives high-degree equal-weight counts.
@@ -301,6 +307,10 @@ def forecast(family, dom, q, rows):
                     factor = empirical
                     name = f"published atlas calibration x {factor:.2f}"
     n = max(lower_bound(family, dom, q), ceil(base*factor))
+    if family == "equal_weights" and dom in search.GAUSSIAN_DOMAINS:
+        bound = gaussian_eqw_bound(int(INTRINSIC_DIMENSION[dom][0]), min(q, 20))
+        n = max(n, bound)
+        name += f"; certified Gaussian minimum {bound}"
     # Preserve the nonconstant fixed-weight equation counting scale where
     # sparse observations would otherwise extrapolate an unrealistically
     # tiny count. This is just a start estimate, never a feasibility cut.

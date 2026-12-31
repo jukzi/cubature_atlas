@@ -829,11 +829,23 @@ The published intermediate tables give the fully embedded positive degree-5/7 an
 
 ## 2. Tried, not worthwhile
 
+### S. Heo, Y. Xu: Constructing cubature formulae for spheres and balls. J. Comput. Appl. Math. 112 (1999), 95–119. <https://doi.org/10.1016/S0377-0427(99)00216-2>
+
+The sphere-side formulas in Tables 1–2 were compared by degree and node count; no improvement was obtained. The Chebyshev-weighted disk is not the uniform disk.
+
+> Summary: the authors exploit the relation between Chebyshev-weighted integration over the unit disk and surface integration over S² to construct cubature formulas.
+
 ### S. Heo, Y. Xu: Invariant cubature formulae for spheres and balls by combinatorial methods. SIAM J. Numer. Anal. 38 (2000), 626–638. <https://pages.uoregon.edu/yuan/paper/HeoXu.pdf>
 
 The explicit degree-7 construction uses signed weights; the formula entails 32 nodes on S² and 96 on the four-dimensional ball. No import was made.
 
 > Summary: the authors generalize combinatorial simplex rules to weighted integrals and transfer these formulas to spheres and balls using coordinate symmetries.
+
+### Y. Xu: Constructing cubature formulae by the method of reproducing kernel. Numer. Math. 85 (2000), 155–173. <https://doi.org/10.1007/s002110050481>
+
+The printed uniform-ball degree-five example fails its mass equation; the degree-six triangle example passes the moment test but offers no gain. No import or refit.
+
+> Summary: the paper constructs cubature formulas by using reproducing kernels for polynomial spaces on balls and simplices.
 
 ### S. Heo, Y. Xu: Constructing fully symmetric cubature formulae for the sphere. Math. Comp. 70 (2001), 269–279. <https://doi.org/10.1090/S0025-5718-00-01198-4> (extended version: <https://pages.uoregon.edu/yuan/paper/LongVersion.pdf>).
 
@@ -843,8 +855,8 @@ The tabulated octahedral rules were expanded without refitting. Six candidates a
 
 ## 3. Not used yet
 
-### S. Heo, Y. Xu: Constructing cubature formulae for spheres and balls. J. Comput. Appl. Math. 112 (1999), 95–119. <https://doi.org/10.1016/S0377-0427(99)00216-2>
+### I. M. Fedotova: КУБАТУРНЫЕ ФОРМУЛЫ ДЛЯ ПРИБЛИЖЕННОГО ИНТЕГРИРОВАНИЯ ПО ПОВЕРХНОСТИ ТОРА (Cubature formulas for approximate integration over the surface of a torus). Dissertation (2003). <https://fizmathim.com/kubaturnye-formuly-dlya-priblizhennogo-integrirovaniya-po-poverhnosti-tora>
 
-The Chebyshev-weighted disk construction is a lead for sphere rules via the sphere/ball correspondence, not directly a rule for the uniform disk.
+Analytic invariant constructions for torus quadrature; potential source for future rule import.
 
-> Summary: the authors exploit the relation between Chebyshev-weighted integration over the unit disk and surface integration over S² to construct cubature formulas.
+> Summary: construction of cubature formulas for surface integrals on a torus using invariant polynomials.

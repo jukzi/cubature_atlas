@@ -22,3 +22,4 @@
 
 - Embedded q5/7: warm union of PI52+PI21, H73→72→71 K21 all shared, upper/lower residual ≤1.11e-16, margin7.28e-5,minw8.06e-6. H70 best .00272; central H69 minw2.92e-12 withheld. `embedded_union_warm.py` seed2102; #3993.
 - EQW q11 612→608 antipodal Legendre warm deletion, best3.15e-13 but near duplicate sep1.08e-6; N610 best1.79e-4, no submission (`box_equal_warm_degree.py` seed2101).
+- Embedded q6/8 H105/K47/S9/U143 seed2202, partial guarded PI8/100+PI6/43; joint proof passed locally, upper strict pending. U142 missed8.22e-5; H104 and K46 failed2.69e-4/8.38e-4.
