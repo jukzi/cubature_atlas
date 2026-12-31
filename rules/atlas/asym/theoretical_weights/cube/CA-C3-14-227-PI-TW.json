@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Unrestricted single-node deletion and prescribed theoretical-weight orthogonal refit 230 to 227. Unrestricted single-node deletion and prescribed theoretical-weight orthogonal refit 248 to 230. Unrestricted single-node deletion and prescribed theoretical-weight orthogonal refit 344 to 248. Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
  "reproduce": {"script": "code/cube_theoretical_release.py", "seed": 1014, "command": "python code/theoretical_weights.py --domain cube --degrees 15 --out /tmp/tw/out/cube/15 && python code/cube_theoretical_release.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-15-344-PI-TW.json --degree 14 --seconds 80 --seed 1014 --maxiter 150 --drops 24 12 6 3 2 1 --out scratch && python code/cube_theoretical_release.py --from-rule scratch/CA-C3-14-248-PI-TW.json --degree 14 --seconds 65 --seed 1015 --maxiter 100 --drops 6 3 2 1 --out scratch && python code/cube_theoretical_release.py --from-rule scratch/CA-C3-14-230-PI-TW.json --degree 14 --seconds 50 --seed 1016 --maxiter 100 --drops 3 2 1 --out scratch"},
@@ -240,5 +240,7 @@
   [-0.9873787172484781, 0.8000293602241024, -0.863912570455181, 0.005837815620102329],
   [-0.9920096887659187, -0.6878570656723403, -0.6419444937246908, 0.008565252985729858],
   [-0.9899930901935647, -0.35533155446905657, 0.7473594327148447, 0.01069111617493058]
- ]
+ ],
+ "embedding": {"degree":12,"status":"no_reduction","points":227,"reason":"numerically full column rank at degree 10"},
+ "interpolation": {"degree": 9, "condition": 110.57502896836974}
 }
