@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-13-56-PI-EMB",
+ "file": "rules/atlas/asym/embedded/triangle/CA-T2-13-56-PI-EMB.json",
+ "domain": "triangle",
+ "degree": 13,
+ "points": 56,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b5d6ded0d615ec35",
+ "stored": {
+  "res_bound": 4.822373901350207e-15,
+  "res_ok": true,
+  "margin_exact": 1.609335696391386e-05,
+  "minw_exact": 0.00018549289889991522,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.009463167627174e-16,
+  "kratio": 0.666666666678062,
+  "mode": "full",
+  "equations": 105,
+  "unknowns": 168,
+  "dist": 6.541304549891776e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.21,
+ "ok_stored": true,
+ "ok_exist": true
+}
