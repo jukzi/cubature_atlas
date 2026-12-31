@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-19-134-PI-P98",
+ "file": "rules/literature/2d/sphere/asym/popov_1998/CA-S2-19-134-PI-P98.json",
+ "domain": "sphere",
+ "degree": 19,
+ "points": 134,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "9cce0783269ae1a0",
+ "stored": {
+  "res_bound": 2.285507621596811e-16,
+  "res_ok": true,
+  "margin_exact": -2.2346624648169855e-16,
+  "minw_exact": 0.08584270767275375,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.263951841753304e-16,
+  "mode": "sym24",
+  "equations": 17,
+  "unknowns": 17,
+  "dist": 8.764557621510003e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.28,
+ "ok_stored": true,
+ "ok_exist": true
+}
