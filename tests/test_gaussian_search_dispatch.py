@@ -82,14 +82,17 @@ class GaussianDispatchTests(unittest.TestCase):
             def incumbent():
                 job.count = 15
                 job.symmetric_cap = 14
-            with patch.object(job, "compatible_symmetric_incumbent", side_effect=incumbent),                     patch.object(job, "run") as run, patch.object(search, "domain_rule_files", return_value=[]):
+            with patch.object(job, "compatible_symmetric_incumbent", side_effect=incumbent), \
+                    patch.object(job, "run") as run, \
+                    patch.object(search, "domain_rule_files", return_value=[]):
                 job.solve()
             call = run.call_args.args
             self.assertLessEqual(call[call.index("--target")+1], 14)
             job = search.Search(folder, "space_gauss", 3, opts, Path(tmp))
             def rank_incumbent():
                 job.count = 6
-            with patch.object(job, "compatible_symmetric_incumbent", side_effect=rank_incumbent),                     patch.object(job, "run") as run:
+            with patch.object(job, "compatible_symmetric_incumbent", side_effect=rank_incumbent), \
+                    patch.object(job, "run") as run:
                 job.solve()
             run.assert_not_called()
 
@@ -118,9 +121,24 @@ class GaussianDispatchTests(unittest.TestCase):
         for family, domain, degree in cases:
             with self.subTest(family=family, domain=domain), tempfile.TemporaryDirectory() as tmp:
                 folder = self.family(tmp, family)
-                # Exercise the native solver rather than a literature copy;
-                # the ordinary dispatcher still keeps any exact incumbent.
-                with patch.object(search.Search, "compatible_symmetric_incumbent"):
+                # Exercise native cold fits rather than a literature copy.
+                # The embedded solver also scans its own repository; isolate
+                # that stock so future newly-certified pairs cannot turn this
+                # regression into a legitimate no-improvement result.
+                solver_code = search.CODE
+                if family == "embedded":
+                    solver_code = Path(tmp) / "code"
+                    solver_code.mkdir()
+                    (Path(tmp) / "rules").mkdir()
+                    (solver_code / "embedded_search.py").write_text(
+                        "from pathlib import Path\nimport sys\n"
+                        f"sys.path.insert(0, {str(search.CODE)!r})\n"
+                        "import embedded_search as solver\n"
+                        f"solver.ROOT = Path({str(tmp)!r})\nsolver.main()\n",
+                        encoding="utf-8")
+                with patch.object(search.Search, "compatible_symmetric_incumbent"), \
+                        patch.object(search, "domain_rule_files", return_value=[]), \
+                        patch.object(search, "CODE", solver_code):
                     self.assertEqual(search.main(folder, ["--domain",domain,"--degree",str(degree),
                                                          "--tries","3","--seed","42","--timeout","25"]), 0)
                 row, = search.catalog(folder, domain)

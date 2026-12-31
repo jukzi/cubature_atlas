@@ -2150,6 +2150,10 @@ class Search:
             if self.symmetric_cap is not None:
                 target = min(target, self.symmetric_cap)
             if target < self.lower:
+                if self.count is None and self.symmetric_cap is not None:
+                    self.skip_reason = (f"No admissible count within the proven point-saving cap: "
+                                        f"at least {self.lower} required ({self.lower_reason}), maximum {self.symmetric_cap}.")
+                    print(self.skip_reason)
                 return
         else:
             script = "gaussian_search.py"
