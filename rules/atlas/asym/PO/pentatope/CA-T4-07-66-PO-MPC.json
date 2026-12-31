@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Remove node 2 from CA-T4-07-67-PI-MPC and refit free Cartesian moments. Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-T4-07-68-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. Exact copy of rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-07-68-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
  "author": "OpenAI Codex (AI-assisted)",
  "nodes": [
@@ -80,5 +80,7 @@
   [0.043433428272606274, 0.04781967888231452, 0.3219123523096555, 0.5277130447374079, 0.000601789809523945]
  ],
  "reproduce": {"script": "code/refit4d_free.py", "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/pentatope/CA-T4-07-68-PI-MPC.json && python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-07-68-PI-MPC.json 67 --group trivial --seed 1 --seconds 420.0 && python code/refit4d_free.py rules/atlas/asym/PI/pentatope/CA-T4-07-67-PI-MPC.json 2 --out results", "seed": 1},
- "source": "Start rule: A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg7_dim4.txt"
+ "source": "Start rule: A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg7_dim4.txt",
+ "embedding": {"degree":5,"status":"no_reduction","points":66,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 6.601800027134794}
 }
