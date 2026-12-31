@@ -140,3 +140,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - Embedded upper q9–12 compact high-degree warm starts yielded K/H18/28,23/35,24/42,27/49 via high-only deletions. Smaller H27/34/41/48 fits failed .00008827/.0001329/.0003696/.002097; all four local strict upper and joint pass.
 
 - Theoretical weights q18: release the q19/112 chiral start and delete nodes in collapsed angles, 112→109→106→103→100→97→95. Further 94 yielded best orthogonal residual 2.522e-4; stock monomial residual 6.106e-16, density deviation 0, separation .01835. `facet_tw_warm_degree.py`.
+
+- q19 fixed-density warm run from q20/117: 117→114→111→108→105, versus old112 (seed1319; `facet_tw_warm_degree.py`). N104 failed7.19e-5. Stock residual2.22e-16, exact density, minimum separation .02479. q17 from q18/95 only reached existing85, N84 best2.35e-4; do not resubmit.

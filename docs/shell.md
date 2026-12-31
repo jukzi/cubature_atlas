@@ -34,3 +34,5 @@
 - New-density TW q12: q13/170 released and reduced 156→155→154→153; smaller 152/151/150 failed whitened .000619/.002064/.003019. Stock residual1.21e-15, minsep .15116. `shell_density_release.py` seed202612311112.
 - New-density TW even q18: q19/488 released one node each, 487→486→485→484→483 with stock residual1.33e-15, minsep .08603. N482 failed whitened .0001006; direct larger jumps N470/468 failed .0000774/.0002415. Existing `shell_density_release.py` seeds202612311118/19.
 - Embedded q6/8: warm high43+lower23 union H66 missed1.789e-9 in 10s, seed726 (`embedded_union_warm.py`); longer fit/conditioning may help.
+
+- Embedded q7/9 H60/K34/S3, union91 (122→91): analytic Cartesian moment whitening and jittered exact-degree warm starts (`embedded_cartesian_analytic.py`, seed1314). U90 low deletion collapsed, upper deletion missed4.63e-7 and extra merge1.11e-6; q10/q8 trimmed starts were rank deficient or missed .177. Stock residual1.21e-15, joint lower1.45e-15 distance3.82e-11; upper CI pending.

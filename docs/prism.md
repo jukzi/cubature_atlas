@@ -34,3 +34,7 @@
 
 - Fixed-density lower-degree continuation `facet_tw_warm_degree.py`: q16 388 (degree-17 source)→323; stock residual1.72e-15, density1.68e-16, sep .04606; further 318/321 failed best2.09e-4/1.04e-4. q18 514 (degree-19 source)→459→451, stock residual1.17e-15, density2.28e-16, sep .03968; smaller449 failed7.20e-5. All stock family checks pass; CI rigorous proofs pending.
 - Embedded q6/8: initial warm high42+lower22 union H64 missed4.073e-10 in 10s; seed724, `embedded_union_warm.py`. A longer initial solve may succeed.
+
+- TW q15 from q16/323, warm 3-node deletion then singleton deletion (`facet_tw_warm_degree.py`, seed1315) 323→272 (old283). Remaining N271 best orthogonal residual3.865e-5; stock residual6.66e-16, density2.848e-16, min separation .04059. Interval proof pending.
+
+- Embedded q7/9 H63/K33/S4, union92 (191→92): analytic Cartesian basis and independent jitter with successive shared-node/weight reduction (`embedded_cartesian_analytic.py`, seed1315). U91 upper deletion missed1.14e-3, lower deletion4.19e-3; extra merge best1.39e-11 exceeded acceptance. Stock residual9.19e-14, joint lower3.04e-13 distance1.14e-9; upper CI pending.
