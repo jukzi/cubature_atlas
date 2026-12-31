@@ -7,7 +7,7 @@
  "points": 19,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Weights w_i = (4/3) rho_i / sum_j rho_j, rho = sqrt(z ((1-z)^2-x^2) ((1-z)^2-y^2)) = sqrt of the product of the five facet distances (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = (1-z) cos a, y = (1-z) cos b, z = (1 - cos c)/2; start: angle lattice with the nodes closest to the boundary removed",
@@ -33,5 +33,7 @@
   [-0.3670331706398783, 0.4519200066250273, 0.4404364893762202, 0.0734572152711094],
   [-0.6896222847262151, -0.19539042385557293, 0.27990735979080233, 0.06164319636656632]
  ],
- "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.2039159499514869], [1, 0.13257735692534164], [2, 0.3672659167360889], [3, 0.3672659167360886], [4, 0.10924138475329565], [5, 0.15306680823103186]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.2039159499514869], [1, 0.13257735692534164], [2, 0.3672659167360889], [3, 0.3672659167360886], [4, 0.10924138475329565], [5, 0.15306680823103186]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"4db355a9138f16f52f9d7a2321fd2b1604d12d494ca02a60051a68deff01bc26","stored_res_bound":2.460925586427611e-15,"mode":"joint-krawczyk","dist":1.0403404727315006e-11,"equations":76}},
+ "interpolation": {"degree": 2, "condition": 1.9555437750412907}
 }

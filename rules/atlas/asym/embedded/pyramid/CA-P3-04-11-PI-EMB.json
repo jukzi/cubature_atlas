@@ -7,7 +7,7 @@
  "points": 11,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Retained the symmetric node count of CA-P3-04-10-PI-SYM. C4v orbits ccad (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.",
@@ -25,5 +25,7 @@
   [-0.15676285621014815, -0.9171141598433812, 0.017020842424269933, 0.05614711434260622],
   [-0.009659831702609317, 0.015054451184893979, 0.18896607240717578, 0.29319176728471774]
  ],
- "embedding": {"degree": 2, "points": 4, "weights": [[0, 0.2593024577000097], [1, 0.25452540310179017], [2, 0.40673309886842773], [3, 0.4127723736631057]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 2, "points": 4, "weights": [[0, 0.2593024577000097], [1, 0.25452540310179017], [2, 0.40673309886842773], [3, 0.4127723736631057]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"7c90ded13ea1805f640505ec8b10fe5a9d35d664c546e8dcb07e43336b66216a","stored_res_bound":3.0278128185856005e-15,"mode":"joint-krawczyk","dist":9.708503871165045e-13,"equations":45}},
+ "interpolation": {"degree": 2, "condition": 2.1625990882247894}
 }
