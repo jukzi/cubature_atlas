@@ -7,7 +7,7 @@
  "points": 29,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Unrestricted rank-aware tangent-space descent of sum of squared weights using full orthonormal moment Jacobian and compiled Witherden–Vincent variable-projection LM correctors from CA-C3-06-22-PI-MPC (seed 20270606, iteration 10). Generic deterministic equilibrium-start solver (domain=cube, dim=3, symmetry=mirror) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage. Archived search result from cf23cb101b1706af604066212acdc65c879e5fdb at results/ladder-cube/cube-6/CA-C3-06-22-PI-MPC.json.",
@@ -43,5 +43,7 @@
   [0.6417694018249631, 0.34282363856218634, 0.8584961255492669, 0.3832922968092809],
   [-0.41634545313711846, 0.5958590222129541, -0.9999999953659973, 0.13494418602246902]
  ],
- "embedding": {"degree": 4, "points": 10, "weights": [[0, 0.45056582723582483], [1, 1.023065938887124], [2, 0.47661667025720034], [3, 0.2692951690308635], [4, 1.0137687924125798], [5, 0.7966260499378406], [6, 0.8780116472243928], [7, 0.6190539835967334], [8, 0.595382883058868], [9, 1.8776130383585872]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 4, "points": 10, "weights": [[0, 0.45056582723582483], [1, 1.023065938887124], [2, 0.47661667025720034], [3, 0.2692951690308635], [4, 1.0137687924125798], [5, 0.7966260499378406], [6, 0.8780116472243928], [7, 0.6190539835967334], [8, 0.595382883058868], [9, 1.8776130383585872]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"ee3404da38ebb10fcdabde82669c50c7880bbc75ab0bf8a0a37f3777b9cef688","stored_res_bound":9.36781531122318e-14,"mode":"joint-krawczyk","dist":3.660572452796052e-11,"equations":119}},
+ "interpolation": {"degree": 3, "condition": 2.9768498366741074}
 }
