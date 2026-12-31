@@ -34,10 +34,10 @@ DOMAIN_LABEL = {
     "pentatope": "Pentatope",
     "sphere3": "Hypersphere",
     "hyperball": "Hyperball",
-    "line_gauss": "Line R, weight e^(-r^2)",
-    "plane_gauss": "Plane R^2, weight e^(-r^2)",
-    "space_gauss": "Space R^3, weight e^(-r^2)",
-    "hyperspace_gauss": "Space R^4, weight e^(-r^2)",
+    "line_gauss": "Line, weight e^(-r^2)",
+    "plane_gauss": "Plane, weight e^(-r^2)",
+    "space_gauss": "Space, weight e^(-r^2)",
+    "hyperspace_gauss": "Hyperspace, weight e^(-r^2)",
 }
 SAFE_IMAGE_NAME = re.compile(r"^[A-Za-z0-9._-]+\.png$")
 SAFE_RULE_ID = re.compile(r"^[A-Za-z0-9._-]+$")

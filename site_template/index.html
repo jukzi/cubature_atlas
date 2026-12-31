@@ -1813,13 +1813,13 @@ var DOM={
  pentatope:{lab:{en:'Pentatope',de:'Pentatop',ru:'Пентатоп',zh:'四维单纯形'},range:'x,y,z,w ≥ 0; x+y+z+w ≤ 1',dim:4,grp:'4D',box:false,c:[.2,.2,.2,.2],s:1,verts:S4,edges:SE4,vol:1/24,abz:ABZ4,low:seq(evenLB(4)),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),4);}),cols:LCOLS('pentatope')},
  sphere3:{lab:{en:'Hypersphere',de:'Hypersphäre',ru:'Гиперсфера',zh:'超球面'},range:'x²+y²+z²+w² = 1',dim:4,grp:'3D',box:false,c:[0,0,0,0],s:1,verts:[[0,0,0,0]],edges:[],vol:2*Math.PI**2,abz:seq(function(n){return CEIL((binom(n+4,4)-binom(n+2,4))/4);}),low:seq(function(n){var k=Math.floor(n/2);return binom(k+4,4)-binom(k+2,4);}),gauss:seq(function(n){return gaussCount4('sphere3',CEIL((n+1)/2));}),cols:LCOLS('sphere3')},
  hyperball:{lab:{en:'Hyperball',de:'Hyperball',ru:'Гипершар',zh:'超球体'},range:'x²+y²+z²+w² ≤ 1',dim:4,grp:'4D',box:false,c:[0,0,0,0],s:1,verts:[[0,0,0,0]],edges:[],vol:Math.PI**2/2,abz:minSeq(ABZ4,seq(zSym(4))),low:seq(evenLB(4)),gauss:seq(function(n){return gaussCount4('hyperball',CEIL((n+1)/2));}),cols:LCOLS('hyperball')},
- line_gauss:{lab:{en:'Line ℝ, weight e^(−x²)',de:'Gerade ℝ, Gewicht e^(−x²)',ru:'Прямая ℝ, вес e^(−x²)',zh:'直线 ℝ，权 e^(−x²)'},short:{en:'Line ℝ',de:'Gerade ℝ',ru:'Прямая ℝ',zh:'直线 ℝ'},range:'x ∈ ℝ, weight e^(−x²)',dim:1,grp:'1D',box:false,c:[0],s:1,verts:[[-1],[1]],edges:[],vol:Math.PI**(1/2),
+ line_gauss:{lab:{en:'Line, weight e^(−x²)',de:'Gerade, Gewicht e^(−x²)',ru:'Прямая, вес e^(−x²)',zh:'直线，权 e^(−x²)'},short:{en:'Line',de:'Gerade',ru:'Прямая',zh:'直线'},range:'x ∈ ℝ, weight e^(−x²)',dim:1,grp:'1D',box:false,c:[0],s:1,verts:[[-1],[1]],edges:[],vol:Math.PI**(1/2),
    abz:seq(function(n){return CEIL(binom(n+1,1)/2);}),low:seq(evenLB(1)),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),1);}),cols:LCOLS('line_gauss')},
- plane_gauss:{lab:{en:'Plane ℝ², weight e^(−r²)',de:'Ebene ℝ², Gewicht e^(−r²)',ru:'Плоскость ℝ², вес e^(−r²)',zh:'平面 ℝ²，权 e^(−r²)'},short:{en:'Plane ℝ²',de:'Ebene ℝ²',ru:'Плоскость ℝ²',zh:'平面 ℝ²'},range:'(x,y) ∈ ℝ², weight e^(−r²)',dim:2,grp:'2D',box:false,c:[0,0],s:1,verts:[[-1,-1],[1,-1],[1,1],[-1,1]],edges:[[0,1],[1,2],[2,3],[3,0]],vol:Math.PI**(2/2),
+ plane_gauss:{lab:{en:'Plane, weight e^(−r²)',de:'Ebene, Gewicht e^(−r²)',ru:'Плоскость, вес e^(−r²)',zh:'平面 ℝ²，权 e^(−r²)'},short:{en:'Plane',de:'Ebene',ru:'Плоскость',zh:'平面'},range:'(x,y) ∈ ℝ², weight e^(−r²)',dim:2,grp:'2D',box:false,c:[0,0],s:1,verts:[[-1,-1],[1,-1],[1,1],[-1,1]],edges:[[0,1],[1,2],[2,3],[3,0]],vol:Math.PI**(2/2),
    abz:seq(function(n){return CEIL(binom(n+2,2)/3);}),low:seq(evenLB(2)),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),2);}),cols:LCOLS('plane_gauss')},
- space_gauss:{lab:{en:'Space ℝ³, weight e^(−r²)',de:'Raum ℝ³, Gewicht e^(−r²)',ru:'Пространство ℝ³, вес e^(−r²)',zh:'空间 ℝ³，权 e^(−r²)'},short:{en:'Space ℝ³',de:'Raum ℝ³',ru:'Пространство ℝ³',zh:'空间 ℝ³'},range:'(x,y,z) ∈ ℝ³, weight e^(−r²)',dim:3,grp:'3D',box:false,c:[0,0,0],s:1,verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],vol:Math.PI**(3/2),
+ space_gauss:{lab:{en:'Space, weight e^(−r²)',de:'Raum, Gewicht e^(−r²)',ru:'Пространство, вес e^(−r²)',zh:'空间 ℝ³，权 e^(−r²)'},short:{en:'Space',de:'Raum',ru:'Пространство',zh:'空间'},range:'(x,y,z) ∈ ℝ³, weight e^(−r²)',dim:3,grp:'3D',box:false,c:[0,0,0],s:1,verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],vol:Math.PI**(3/2),
    abz:seq(function(n){return CEIL(binom(n+3,3)/4);}),low:seq(evenLB(3)),gauss:seq(function(n){return Math.pow(CEIL((n+1)/2),3);}),cols:LCOLS('space_gauss')},
- hyperspace_gauss:{lab:{en:'Hyperspace ℝ⁴, weight e^(−r²)',de:'Hyperraum ℝ⁴, Gewicht e^(−r²)',ru:'Гиперпространство ℝ⁴, вес e^(−r²)',zh:'超空间 ℝ⁴，权 e^(−r²)'},short:{en:'Hyperspace ℝ⁴',de:'Hyperraum ℝ⁴',ru:'Гиперпространство ℝ⁴',zh:'超空间 ℝ⁴'},range:'(x,y,z,w) ∈ ℝ⁴, weight e^(−r²)',dim:4,grp:'4D',box:false,c:[0,0,0,0],s:1,verts:V4,edges:E4,vol:Math.PI**(4/2),
+ hyperspace_gauss:{lab:{en:'Hyperspace, weight e^(−r²)',de:'Hyperraum, Gewicht e^(−r²)',ru:'Гиперпространство, вес e^(−r²)',zh:'超空间 ℝ⁴，权 e^(−r²)'},short:{en:'Hyperspace',de:'Hyperraum',ru:'Гиперпространство',zh:'超空间'},range:'(x,y,z,w) ∈ ℝ⁴, weight e^(−r²)',dim:4,grp:'4D',box:false,c:[0,0,0,0],s:1,verts:V4,edges:E4,vol:Math.PI**(4/2),
    abz:seq(function(n){return CEIL(binom(n+4,4)/5);}),low:seq(evenLB(4)),gauss:seq(function(n){return gaussCount4('hyperspace_gauss',CEIL((n+1)/2));}),cols:LCOLS('hyperspace_gauss')}
 };
 /* One selection for the literature count, its symmetry and the displayed rule.
@@ -4498,6 +4498,7 @@ function roundDomainFigure(dom){
   }
   return svg;
 }
+var GAUSS_LEVELS=[.6,.35,.15,.05].map(function(w){return Math.sqrt(-Math.log(w));});
 function domFigure(dom){
   if(['shell','torus','sphere3','hyperball'].includes(dom))return roundDomainFigure(dom);
   var D=DOM[dom],d=D.dim,NS='http://www.w3.org/2000/svg',AX=['x','y','z','w'];
@@ -4508,13 +4509,16 @@ function domFigure(dom){
     fig.setAttribute('aria-label',D.lab[LANG]+' '+D.range+' – '+t('projection4'));
     function add(tag,attrs,label){var el=document.createElementNS(NS,tag);for(var k in attrs)el.setAttribute(k,attrs[k]);if(label)el.textContent=label;fig.appendChild(el);return el;}
     add('defs',{}).innerHTML='<marker id="dmar-'+dom+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>';
-    var R=[[.766,0,-.643],[-.271,.906,-.324],[.582,.423,.694]],cam=camera4(dom,false,.19,R,340,260,[],true);
-    cam.wire.forEach(function(path){add('path',{d:path.map((q,i)=>(i?'L':'M')+q.x+' '+q.y).join(''),fill:'none',stroke:'var(--ink)','stroke-width':1.4,opacity:.65});});
+    var R=[[.766,0,-.643],[-.271,.906,-.324],[.582,.423,.694]],cam=camera4(dom,false,/_gauss$/.test(dom)?.85:.19,R,340,260,[],true);
+    if(!/_gauss$/.test(dom))cam.wire.forEach(function(path){add('path',{d:path.map((q,i)=>(i?'L':'M')+q.x+' '+q.y).join(''),fill:'none',stroke:'var(--ink)','stroke-width':1.4,opacity:.65});});
     var origin=cam.project([0,0,0,0]);
+    if(/_gauss$/.test(dom)){var qx=cam.point([1,0,0,0]),ux=Math.hypot(qx.x-origin.x,qx.y-origin.y);
+      GAUSS_LEVELS.forEach(function(rho,k){add('circle',{cx:origin.x,cy:origin.y,r:ux*rho*.9,fill:'var(--w0)','fill-opacity':.1+.1*k,stroke:'var(--ink)','stroke-width':.8,opacity:.5});});}
     AX.forEach(function(label,i){var a=dom==='pentatope'?[.2,.2,.2,.2]:[0,0,0,0];a[i]+=dom==='pentatope'?.5:1;
       var q=cam.point(a);
       // The w arrow is a projected fourth coordinate: tilt the 4D frame slightly so it is visible.
-      add('line',{x1:origin.x,y1:origin.y,x2:q.x,y2:q.y,stroke:'var(--muted)','marker-end':'url(#dmar-'+dom+')','stroke-dasharray':'4 3'});
+      var q0=origin;if(/_gauss$/.test(dom)){var b=[0,0,0,0];b[i]=-1;q0=cam.point(b);}
+      add('line',{x1:q0.x,y1:q0.y,x2:q.x,y2:q.y,stroke:'var(--muted)','marker-end':'url(#dmar-'+dom+')','stroke-dasharray':/_gauss$/.test(dom)?'':'4 3'});
       add('text',{x:q.x+6,y:q.y-5,fill:'var(--muted)','font-size':12},label);
     });
     return fig;
@@ -4522,10 +4526,13 @@ function domFigure(dom){
   if(dom==='cylinder'||dom==='cone')return axialSolidDomainFigure(dom);
   // The axes belong to the mathematical coordinate system, not to the
   // first plotting vertex (a sample on the disk outline, or a prism corner).
-  var o=Array(d).fill(0),L=D.box?1.55:1.35,ends=[];
+  var o=Array(d).fill(0),L=D.box?1.55:/_gauss$/.test(dom)?1.9:1.35,ends=[];
   for(var i=0;i<d;i++){var e=o.slice();e[i]=dom==='pyramid'?1.5:(dom==='tetra'&&i===1?1.15:L);ends.push(e);}
   /* tetra: shorter y axis, so its arrow ends clear of the edge (0,0,1)-(1,0,0) */
-  var pts=D.verts.map(P).concat(ends.map(P));
+  var gz=/_gauss$/.test(dom); /* unbounded domain: coordinate axes only, no frame */
+  var pts=(gz?[]:D.verts.map(P)).concat(ends.map(P));
+  if(gz)ends.forEach(function(e){pts.push(P(e.map(function(c){return -c;})));});
+  if(gz&&d===1)pts.push([0,-1.05]);
   if(dom==='sphere'||dom==='ball'){[[-1,-1,-1],[1,1,1],[-1,1,-1],[1,-1,1],[1,1,-1],[-1,-1,1]].forEach(function(v){pts.push(P(v));});}
   var xs=pts.map(function(q){return q[0];}),ys=pts.map(function(q){return q[1];});
   var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
@@ -4538,7 +4545,16 @@ function domFigure(dom){
   function mk(tag,at,parent){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);(parent||svg).appendChild(e);return e;}
   mk('defs',{}).innerHTML='<marker id="dmar-'+dom+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>';
   /* filled shape (2D) or convex outline */
-  if(d===1){var a=T(D.verts[0]),b=T(D.verts[1]);mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--ink)','stroke-width':3,'stroke-linecap':'round'});}
+  if(gz){var Og=T(o);
+    if(d===1){var bell='M'+T([-1.9])[0]+' '+Og[1];for(var bi=-38;bi<=38;bi++){var bx=bi/20;bell+='L'+T([bx])[0]+' '+(Og[1]-sc*Math.exp(-bx*bx));}
+      bell+='L'+T([1.9])[0]+' '+Og[1]+'Z';mk('path',{d:bell,fill:'var(--soft)',stroke:'var(--ink)','stroke-width':1.8,'stroke-linejoin':'round'});}
+    else if(d===2)GAUSS_LEVELS.forEach(function(rho,k){mk('circle',{cx:Og[0],cy:Og[1],r:sc*rho,fill:'var(--w0)','fill-opacity':.1+.1*k,stroke:'var(--ink)','stroke-width':.9,opacity:.6});});
+    else{var gm11=1+.45*.45,gm12=-.45*.3,gm22=.3*.3+1,gl11=Math.sqrt(gm11),gl21=gm12/gl11,gl22=Math.sqrt(gm22-gl21*gl21);
+      GAUSS_LEVELS.forEach(function(rho,k){var od='';for(var oi=0;oi<=96;oi++){var oa=2*Math.PI*oi/96,ca=Math.cos(oa),sa=Math.sin(oa);od+=(oi?'L':'M')+(Og[0]+sc*rho*gl11*ca)+' '+(Og[1]+sc*rho*(gl21*ca+gl22*sa));}
+        mk('path',{d:od+'Z',fill:'var(--w0)','fill-opacity':.1+.1*k,stroke:'var(--ink)','stroke-width':.9,opacity:.6});});}
+  }
+  else if(d===1){var a=T(D.verts[0]),b=T(D.verts[1]);mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--ink)','stroke-width':3,'stroke-linecap':'round'});
+    [a,b].forEach(function(q){mk('line',{x1:q[0],y1:q[1]-9,x2:q[0],y2:q[1]+9,stroke:'var(--ink)','stroke-width':2.2,'stroke-linecap':'round'});});}
   else{
     if(dom==='sphere'||dom==='ball'){
       var Oc=T(o);
@@ -4564,7 +4580,8 @@ function domFigure(dom){
   /* axes */
   var O=T(o);
   ends.forEach(function(e,i){var q=T(e);
-    mk('line',{x1:O[0],y1:O[1],x2:q[0],y2:q[1],stroke:'var(--muted)','stroke-width':1.2,'marker-end':'url(#dmar-'+dom+')','stroke-dasharray':'4 3'});
+    var q0=gz?T(e.map(function(c){return -c;})):O;
+    mk('line',{x1:q0[0],y1:q0[1],x2:q[0],y2:q[1],stroke:'var(--muted)','stroke-width':1.2,'marker-end':'url(#dmar-'+dom+')','stroke-dasharray':gz?'':'4 3'});
     var dx=q[0]-O[0],dy=q[1]-O[1],n=Math.hypot(dx,dy)||1;
     var t=mk('text',{x:q[0]+dx/n*10,y:q[1]+dy/n*10+4,'text-anchor':'middle','font-size':14,'font-style':'italic',fill:'var(--muted)'});t.textContent=AX[i];});
   // DOM.verts describes drawing geometry, including sampled curves.

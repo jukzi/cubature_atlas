@@ -171,7 +171,7 @@ Summary in our own words: the paper constructs cubature rules of degree 9 with 1
 
 ### R. Piessens, A. Haegemans: Cubature formulas of degree eleven for symmetric planar regions. J. Comput. Appl. Math. 1(2) (1975) 79–83 <https://doi.org/10.1016/0771-050X(75)90024-8>
 
-Degree-11 rules for the square (25 and 26 points) and the disk (26 points), stored in the family `piessens_haegemans_jcam_1975`, made by `code/import_planar_degree11_literature.py`. The paper prints 10 digits only, so the rules were refined by Gauss–Newton steps. The whole-plane tables 4 and 5 are not atlas domains and are not imported.
+Degree-11 rules for the square (25 and 26 points) and the disk (26 points), stored in the family `piessens_haegemans_jcam_1975`, made by `code/import_planar_degree11_literature.py`. The paper prints 10 digits only, so the rules were refined by Gauss–Newton steps. Table 4 (whole plane, weight exp(−r²), 26 points) is stored in the domain `plane_gauss`, made by `code/import_gaussian_plane_literature.py` and refined to 40 digits; table 5 (weight exp(−r)) is not an atlas domain and is not imported.
 
 Summary in our own words: the paper gives cubature rules of degree 11 with 25 and 26 points for the square and the disk, constructed with orthogonal polynomials, and for the whole plane with the weights exp(−r²) and exp(−r).
 
@@ -183,7 +183,7 @@ Summary in our own words: the paper builds cubature rules of degree 2k, and for 
 
 ### A. Haegemans, R. Piessens: Construction of cubature formulas of degree eleven for symmetric planar regions, using orthogonal polynomials. Numer. Math. 25 (1976) 139–148 <https://doi.org/10.1007/BF01462267>
 
-Degree-11 rules with 25 and 26 points for the square (Tables 1 and 2) and the disk (Tables 3 and 4), stored in the family `haegemans_piessens_1976`, made by `code/import_planar_degree11_literature.py`. The whole-plane tables 5 and 6 are not atlas domains and are not imported.
+Degree-11 rules with 25 and 26 points for the square (Tables 1 and 2) and the disk (Tables 3 and 4), stored in the family `haegemans_piessens_1976`, made by `code/import_planar_degree11_literature.py`. Tables 5 and 6 (whole plane, weight exp(−r²), 26 and 25 points, 20 digits) are stored in the domain `plane_gauss`, made by `code/import_gaussian_plane_literature.py`.
 
 Summary in our own words: the paper constructs fully symmetric degree-11 cubature rules with 28 points for planar regions from common zeros of three orthogonal polynomials with two free moment parameters, and obtains 26- and 25-point rules by choosing the parameters so that one weight vanishes or by a further condition.
 
@@ -247,7 +247,7 @@ The family `wissmann_becker_1986` contains the partially symmetric square rules 
 
 ### R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k−3 for fully symmetric planar regions. J. Comput. Appl. Math. 17 (1987) 173–180 <https://doi.org/10.1016/0377-0427(87)90045-8>
 
-A 36-point rule of degree 13 for the disk (Table 5), stored in the family `cools_haegemans_disk_1987`, made by `code/import_planar_degree11_literature.py`. The whole-plane tables 6 and 7 are not atlas domains and are not imported.
+A 36-point rule of degree 13 for the disk (Table 5), stored in the family `cools_haegemans_disk_1987`, made by `code/import_planar_degree11_literature.py`. Table 6 (whole plane, weight exp(−r²), 36 points, degree 13, 20 digits) is stored in the domain `plane_gauss` (same script); table 7 (weight exp(−r)) is not an atlas domain and is not imported.
 
 Summary in our own words: the paper constructs fully symmetric cubature rules of degree 4k−3 for fully symmetric planar regions and weight functions and lists a 36-point degree-13 rule for the disk and for the whole plane with the weights exp(−r²) and exp(−r).
 
