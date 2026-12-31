@@ -7,7 +7,7 @@
  "points": 1771,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive support reduction from three exact Duffy Gauss-Jacobi product measures, using QR basis selection and successive simplex pivots followed by a square orthogonal polynomial solve.",
@@ -1785,5 +1785,6 @@
   [-0.49672371525440134, -0.4323679284900364, 0.03595336270017013, 0.0011959107627058443],
   [-0.20922378259321714, 0.09995951456834375, 0.7282464529530727, 0.0007455875195189946],
   [0.11691708268067443, 0.3167108513794142, 0.5662398391545683, 0.0008687255676402842]
- ]
+ ],
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 18: requested work limit exceeded"}
 }

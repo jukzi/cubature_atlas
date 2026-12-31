@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-20-1771-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/pyramid/CA-P3-20-1771-PI-INTP.json",
+ "domain": "pyramid",
+ "degree": 20,
+ "points": 1771,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5b78b214e28691c1",
+ "stored": {
+  "res_bound": 1.3669818492842721e-14,
+  "res_ok": true,
+  "margin_exact": 0.00090731754133484,
+  "minw_exact": 3.0490352038771546e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.463439298044935e-13,
+  "kratio": 0.6666680299325939,
+  "mode": "full",
+  "equations": 1771,
+  "unknowns": 7084,
+  "dist": 4.333290097295372e-10,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 29.9,
+ "ok_stored": true,
+ "ok_exist": true
+}
