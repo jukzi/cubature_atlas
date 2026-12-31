@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-06-28-PI-EMB",
+ "file": "rules/atlas/asym/embedded/cone/CA-K3-06-28-PI-EMB.json",
+ "domain": "cone",
+ "degree": 6,
+ "points": 28,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "378ce909c873b43d",
+ "stored": {
+  "res_bound": 2.4107601705626263e-16,
+  "res_ok": true,
+  "margin_exact": 1.9216258972942768e-07,
+  "minw_exact": 0.0017178757272442587,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 7.588513551904429e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 84,
+  "unknowns": 112,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 7.588513544315913e-15,
+  "dw": 1.295444832691866e-16
+ },
+ "seconds": 0.21,
+ "ok_stored": true,
+ "ok_exist": true
+}

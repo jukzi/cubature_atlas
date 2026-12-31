@@ -7,7 +7,7 @@
  "points": 28,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Warm start from proven rule in PR #2946 at commit 34ed7ca36fe4180c1ba9af450af00f5ad438b786. Mass-weighted nearest-node/orbit centroid merges from CA-K3-06-26-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Mass-weighted nearest-node/orbit centroid merges from CA-K3-06-28-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/1, deterministic start.",
@@ -43,5 +43,6 @@
   [-0.09748746875583526, 0.22123259153474215, 0.2818689280908619, 0.01772981927286119]
  ],
  "embedding": {"degree": 4, "points": 15, "weights": [[0, 0.1453595439415817], [1, 0.07129547447106724], [2, 0.011374928680575118], [3, 0.041870816778736636], [4, 0.031646266681510375], [5, 0.12137900417985385], [6, 0.052563632279455916], [7, 0.08028138908521883], [8, 0.05084142342254649], [9, 0.16675732988487516], [10, 0.05323455126561249], [11, 0.1158944943939245], [12, 0.04207740872661022], [13, 0.04017667238265748], [14, 0.022444615022371547]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"958f96e7e3b2377744c38ebe9b048dfdb0d5f6e3100ba456243148de555e3a28","stored_res_bound":2.4532975751973373e-16,"mode":"joint-krawczyk","dist":2.853116052063069e-12,"equations":119}}
+ "certificate": {"status":"proven","proved":true,"sha":"958f96e7e3b2377744c38ebe9b048dfdb0d5f6e3100ba456243148de555e3a28","stored_res_bound":2.4532975751973373e-16,"mode":"joint-krawczyk","dist":2.853116052063069e-12,"equations":119}},
+ "interpolation": {"degree": 3, "condition": 5.3810322102853565}
 }
