@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.9174215953738545, 0.21541612262474716, -0.8146564281017592, 0.005780513016384976],
   [0.20332419118970155, 0.9113684491582255, 0.7479443002065467, 0.007076699030922829],
@@ -620,5 +620,7 @@
   [-0.35723683757325625, 0.41068939630648765, 0.5223380371111537, 0.021311546304221524]
  ],
  "method": "Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Antipodal warm continuation and orbit deletion in normalized boundary-density moments; density sqrt((1-r^2)(1-z^2)).",
- "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 15 --seed 1825 --source results/CA-Y3-13-168-PI-TW.json --start 290 --seconds 115 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-15-248-PI-TW.json --degree 17 --start 390 --seed 202612302125 --seconds 210 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-17-350-PI-TW.json --degree 19 --start 520 --seed 202612310225 --seconds 220 --out /tmp/rg0225/q19 && python code/cylinder_tw_orthogonal.py --source source/CA-Y3-19-478-PI-TW.json --degree 20 --start 620 --free --seed 202612311121 --seconds 90 --out best"}
+ "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 1825, "command": "python code/cylinder_tw_warm.py --degree 15 --seed 1825 --source results/CA-Y3-13-168-PI-TW.json --start 290 --seconds 115 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-15-248-PI-TW.json --degree 17 --start 390 --seed 202612302125 --seconds 210 --out results && python code/cylinder_tw_orthogonal.py --source rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-17-350-PI-TW.json --degree 19 --start 520 --seed 202612310225 --seconds 220 --out /tmp/rg0225/q19 && python code/cylinder_tw_orthogonal.py --source source/CA-Y3-19-478-PI-TW.json --degree 20 --start 620 --free --seed 202612311121 --seconds 90 --out best"},
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 14: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 34.33306621430082}
 }
