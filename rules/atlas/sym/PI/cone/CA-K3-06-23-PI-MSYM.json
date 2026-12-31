@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "numerical",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "D2 degree continuation of CA-K3-07-32-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. Exact copy of rules/atlas/asym/PI/cone/CA-K3-07-32-PI-MPC.json; nodes and weights unchanged. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "reproduce": {"script": "code/cone_sym_continue.py", "seed": 20261327, "command": "python code/round_volume_search.py --domain cone --degree 7 --min-n 32 --max-n 32 --layout 4,4,3,0 --basis jacobi --starts 8 --max-evals 250 --seconds 40 --seed 20261327 --out cone7j && python code/cone_sym_continue.py --from-rule source/CA-K3-07-32-PI-MSYM.json --degree 6 --k 2 --target 23 --seconds 20 --out cone6"},
@@ -37,5 +37,7 @@
   [0.0, 0.0, 0.20629286854921086, 0.032864061952498115]
  ],
  "residual_reported": 1.0601848938211723e-16,
- "id": "CA-K3-06-23-PI-MSYM"
+ "id": "CA-K3-06-23-PI-MSYM",
+ "embedding": {"degree":4,"status":"no_reduction","points":23,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 2.5851788213349582}
 }

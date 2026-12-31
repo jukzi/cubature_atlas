@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "g4",
  "origin": "found",
- "status": "numerical",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "D2 degree continuation of CA-K3-17-318-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D2 degree continuation of CA-K3-16-272-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D2 degree continuation of CA-K3-15-222-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D2 degree continuation of CA-K3-14-195-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D2 degree continuation of CA-K3-13-161-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D2 degree continuation of CA-K3-13-178-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D4 degree continuation of CA-K3-12-157-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D4 reflection folding of CA-K3-14-185-PI-MPC followed by weighted orbit centroid merging and bounded orthonormal collapsed Jacobi refit. Gauss-Jacobi product start from disk rule CA-B2-15-44-PI-MPC, then orbit elimination (C4)",
  "reproduce": {"script": "code/cone_sym_continue.py", "seed": null, "command": "disk rule x Gauss-Jacobi heights, C4 orbit elimination && python code/cone_sym_fold.py --degree 12 --target 165 --seed 20261230 --seconds 60 --from-rule rules/atlas/asym/PI/cone/CA-K3-14-185-PI-MPC.json --out results/cone-sym12 && python code/cone_sym_continue.py --degree 13 --from-rule rules/atlas/sym/PI/cone/CA-K3-12-157-PI-MSYM.json --seed 2026123013 --seconds 115 --target 190 --out /tmp/round1625-cone/results && python code/cone_sym_continue.py --degree 13 --from-rule /tmp/round1625-cone/results/CA-K3-13-178-PI-MSYM.json --seed 2026123014 --seconds 115 --target 166 --k 2 --out /tmp/round1625-cone/d2 && python code/cone_sym_continue.py --degree 14 --from-rule /tmp/round1625-cone/d2/CA-K3-13-161-PI-MSYM.json --seed 2026123016 --seconds 80 --target 199 --k 2 --bound .0001 --out /tmp/round1625-cone/q14 && python code/cone_sym_continue.py --degree 15 --from-rule rules/atlas/sym/PI/cone/CA-K3-14-195-PI-MSYM.json --seed 2026123015 --seconds 115 --target 248 --k 2 --bound .0001 --out /tmp/r1725-cone/q15 && python code/cone_sym_continue.py --degree 16 --from-rule /tmp/r1725-cone/q15/CA-K3-15-222-PI-MSYM.json --seed 2026123016 --seconds 115 --target 290 --k 2 --bound .0001 --out /tmp/r1725-cone/q16 && python code/cone_sym_continue.py --from-rule source/CA-K3-16-272-PI-MSYM.json --degree 17 --k 2 --target 320 --seconds 85 --out cone17 && python code/cone_sym_continue.py --from-rule cone17/CA-K3-17-318-PI-MSYM.json --degree 17 --k 2 --target 316 --seconds 85 --bound .00005 --demote-first --out cone17b"},
@@ -330,5 +330,7 @@
   [0.0, -0.12506969106907315, 0.9113589863101559, 0.004807646646198664]
  ],
  "residual_reported": 6.361109362927034e-16,
- "id": "CA-K3-17-316-PI-MSYM"
+ "id": "CA-K3-17-316-PI-MSYM",
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 153.06279672083832}
 }
