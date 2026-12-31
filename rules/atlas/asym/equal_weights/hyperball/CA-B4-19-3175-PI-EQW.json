@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Cyclic orbit mass-vector homotopy from split theoretical-weight nodes with Cartesian minimum-norm refits and orbit removal; Cyclic complex-plane rotation orbits with prescribed normalized sqrt(1-r^2) masses and analytic Jacobian of Gram-whitened invariant moments. Remove whole orbits.",
  "reproduce": {"script": "code/hyperball_cyclic_equal_mass.py", "seed": 1901, "command": "python code/hyperball_cyclic_tw.py --degree 19 --group 25 --frequency 9 --orbits 110 --min-orbits 85 --seed 1901 --seconds 2400 --out results && python code/hyperball_cyclic_equal_mass.py --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-19-2275-PI-TW.json --degree 19 --group 25 --frequency 9 --seed 202612311629 --add-orbits 45 --seconds 115 --out results"},
  "nodes": [
@@ -3187,5 +3187,6 @@
   [-0.18940117550075544, -0.11028645768894836, 0.038562506051149685, -0.21229195501645445, 0.0015542684096203714],
   [-0.15602366256952435, -0.15392376278221429, 0.13899309621310943, 0.1650329065451693, 0.0015542684096203714],
   [-0.11284260910415796, -0.18788947176787305, -0.21575757392251588, 0.0019000875567639398, 0.0015542684096203714]
- ]
+ ],
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 15: requested work limit exceeded"}
 }
