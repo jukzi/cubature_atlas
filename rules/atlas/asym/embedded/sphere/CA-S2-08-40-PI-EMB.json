@@ -7,7 +7,7 @@
  "points": 40,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Warm low rule: CA-S2-06-18-PI-MPC. Positive warm union, merged shared coordinates, and sequential high-only elimination. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/2d/sphere/asym/tanaka_2023/CA-S2-08-28-PI-TAN23.json; nodes and weights unchanged. Convert the published polar theta and azimuthal phi directly to Cartesian coordinates, and multiply original weights (sum 1) by 4π for the unit sphere surface measure; no refitting, rotation or alteration.",
@@ -54,5 +54,7 @@
   [0.34829842683741874, 0.29020345013805426, -0.891330557868712, 0.4118509501961512],
   [-0.141644409966933, -0.10902544550489958, -0.9838954788785126, 0.3596505209902794]
  ],
- "embedding": {"degree": 6, "points": 18, "weights": [[0, 0.7571883231481157], [1, 0.6873017341448319], [2, 0.6871577779096852], [3, 0.6496539112123647], [4, 0.7544031841347237], [5, 0.6587285311920712], [6, 0.6614721660691403], [7, 0.7489716151064846], [8, 0.6919658977676012], [9, 0.750355161457065], [10, 0.6567135311710662], [11, 0.6895582903220242], [12, 0.686041422999654], [13, 0.7554357393300188], [14, 0.6446835333267725], [15, 0.6489950347425], [16, 0.7467784434758353], [17, 0.6909663168492165]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 6, "points": 18, "weights": [[0, 0.7571883231481157], [1, 0.6873017341448319], [2, 0.6871577779096852], [3, 0.6496539112123647], [4, 0.7544031841347237], [5, 0.6587285311920712], [6, 0.6614721660691403], [7, 0.7489716151064846], [8, 0.6919658977676012], [9, 0.750355161457065], [10, 0.6567135311710662], [11, 0.6895582903220242], [12, 0.686041422999654], [13, 0.7554357393300188], [14, 0.6446835333267725], [15, 0.6489950347425], [16, 0.7467784434758353], [17, 0.6909663168492165]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"84a6413ca90e1aa1bc13c7737b02d32df76373c17c281c7d5fdd9851f0a38bc5","stored_res_bound":4.602647897313173e-13,"mode":"joint-surface-krawczyk","dist":3.9198817360353187e-10,"equations":130,"antipodal":false}},
+ "interpolation": {"degree": 5, "condition": 7.255460729854137}
 }
