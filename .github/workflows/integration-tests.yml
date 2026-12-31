@@ -1,0 +1,61 @@
+name: Integration tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep the running test; GitHub replaces the single pending run with the
+# next push. Every completed run covers the full tested main snapshot.
+concurrency:
+  group: integration-tests-main
+  cancel-in-progress: false
+
+jobs:
+  integration-tests:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CUBATURE_NO_NUMBA: "0"
+      NUMBA_DISABLE_JIT: "0"
+      CUBATURE_TEST_REQUIRE_NUMBA: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Two commits expose the exact tested PR merge commit and its base.
+          fetch-depth: 2
+          sparse-checkout: .github/actions/cached-worktree
+      - uses: ./.github/actions/cached-worktree
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-3.12-search-matplotlib-${{ hashFiles('requirements-search.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-3.12-search-matplotlib-
+            ${{ runner.os }}-pip-3.12-search-
+            ${{ runner.os }}-pip-3.12-
+      - name: Install numerical dependencies
+        run: python -m pip install -r requirements-search.txt matplotlib
+      - name: Run all unit and integration tests with Numba enabled
+        run: python tools/unit_test_scope.py --suite all
+      - name: Check reference paths without Numba
+        env:
+          CUBATURE_NO_NUMBA: "1"
+          CUBATURE_TEST_REQUIRE_NUMBA: "0"
+        run: |
+          python -m unittest discover --start-directory tests --pattern 'test_*numba*.py' --verbose --durations 10
+          python -m unittest discover --start-directory tests --pattern 'test_neg_weight_search.py' --verbose --durations 10

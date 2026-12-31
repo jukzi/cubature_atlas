@@ -14,7 +14,7 @@ name: Auto-merge rule pull requests
 # Token: with the optional secret AUTO_SEARCH_TOKEN (fine-grained token with contents and pull-requests
 # write access) the merge is a normal push to main and starts the usual workflows. With the default
 # GITHUB_TOKEN a merge starts no push workflows (a GitHub rule), so this workflow then starts the build
-# and the check of main itself (workflow_dispatch), which also publishes the website.
+# and the checks of main itself (workflow_dispatch), which also publishes the website.
 
 on:
   workflow_run:
@@ -87,3 +87,4 @@ jobs:
           fi
           gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/atlas.yml/dispatches" -f ref=main
           gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/verify-atlas.yml/dispatches" -f ref=main
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/integration-tests.yml/dispatches" -f ref=main
