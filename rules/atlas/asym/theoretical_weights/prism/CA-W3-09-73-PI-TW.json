@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Warm lower-degree prescribed-weight continuation and node deletion with orthogonal collapsed basis; Warm lower-degree prescribed-weight continuation and node deletion with orthogonal collapsed basis; Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
  "reproduce": {"script": "code/facet_tw_batch_warm.py", "seed": 28, "command": "OPENBLAS_NUM_THREADS=1 python code/facet_weight_search.py prism 10 TW 98 102 106 110 114 --seed 28 --out /tmp/angle2 && python code/facet_tw_warm_degree.py --from-rule rules/atlas/asym/theoretical_weights/prism/CA-W3-10-110-PI-TW.json --degree 10 --target 94 --seconds 60.0 --seed 20262007 --out /tmp/regular-r20-prism10 && python code/facet_tw_batch_warm.py --from-rule rules/atlas/asym/theoretical_weights/prism/CA-W3-10-96-PI-TW.json --degree 9 --target 65 --seconds 65.0 --seed 20262309 --initial-stride 3 --out ../r23-regular/tw"},
@@ -86,5 +86,7 @@
   [0.006249288154590354, 0.501708807873542, -0.4876657062035713, 0.007536545587209389],
   [0.03256604781132084, 0.06223304155518261, -0.9232854236112351, 0.003615989047640863],
   [0.6314023691962832, 0.17793651949915235, 0.7984876333056516, 0.019365202694171465]
- ]
+ ],
+ "embedding": {"degree":7,"status":"no_reduction","points":73,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 4.550539018636923}
 }
