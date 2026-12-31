@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "full",
  "family": "boundary_collocated",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Claude (AI-assisted)",
  "method": "Uniform shell warm orbit elimination from two independent positive 110-node spherical traces and a radial Lobatto product; constrained invariant moment fit.",
@@ -483,5 +483,7 @@
   [0.800241150612213, -0.0, -0.5034792397909, 0.008884095204496798],
   [0.800241150612213, -0.0, 0.5034792397909, 0.008884095204496798],
   [0.800241150612213, 0.5034792397909, -0.0, 0.008884095204496798]
- ]
+ ],
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 4.93307179766426}
 }
