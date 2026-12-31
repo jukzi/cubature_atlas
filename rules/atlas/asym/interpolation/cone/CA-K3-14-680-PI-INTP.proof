@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-14-680-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/cone/CA-K3-14-680-PI-INTP.json",
+ "domain": "cone",
+ "degree": 14,
+ "points": 680,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7d24531681520b0b",
+ "stored": {
+  "res_bound": 1.8905889843419804e-16,
+  "res_ok": true,
+  "margin_exact": 0.0025265213328543035,
+  "minw_exact": 2.86054499652098e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-fixed-node-arb",
+  "dist": 1.5452403839518912e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 680,
+  "unknowns": 680,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 0.0,
+  "dw": 1.5452403839518912e-13
+ },
+ "seconds": 6.38,
+ "ok_stored": true,
+ "ok_exist": true
+}
