@@ -34,6 +34,22 @@ class GaussianSearchTests(unittest.TestCase):
             numeric = (sysm.evaluate(z + h*v) - sysm.evaluate(z - h*v))/(2*h)
             np.testing.assert_allclose(J@v, numeric, atol=1e-7, rtol=1e-7)
 
+    def test_tiny_kernel_matches_compiled(self):
+        rng = np.random.default_rng(42)
+        for d in (2, 3, 4):
+            for q in (1, 2):
+                for central, family in ((False, "minimal_pointcount_for_degree_n_PI"),
+                                        (True, "minimal_pointcount_for_degree_n_NI"),
+                                        (True, "equal_weights")):
+                    sysm = gs.System(d, q, 7, central, family)
+                    x, w = gs.start(sysm, rng)
+                    z = sysm.pack(x, w)
+                    for jac in (False, True):
+                        residual, matrix = gs.moments(x, w, sysm.e, q, sysm.free,
+                                                      sysm.fixed, jac)
+                        np.testing.assert_array_equal(sysm.evaluate(z, jac),
+                                                      matrix if jac else residual)
+
     def test_equal_antipodal_expansion(self):
         rng = np.random.default_rng(1)
         sysm = gs.System(4, 3, 8, True, "equal_weights")
