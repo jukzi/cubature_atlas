@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-08-16-PI-MPC",
+ "file": "rules/atlas/asym/PI/plane_gauss/CA-E2-08-16-PI-MPC.json",
+ "domain": "plane_gauss",
+ "degree": 8,
+ "points": 16,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9fd224144b88ab35",
+ "stored": {
+  "res_bound": 4.485548159181877e-15,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.0027245735272901426,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 7.156977059282005e-15,
+  "equations": 45,
+  "unknowns": 45,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
