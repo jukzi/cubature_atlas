@@ -306,6 +306,12 @@
     "u": "https://doi.org/10.1007/BF02711518"
   },
   {
+    "n": 180,
+    "y": "1996",
+    "t": "A. Genz, B. Keister: Fully symmetric interpolatory rules for multiple integrals over infinite regions with Gaussian weight. J. Comput. Appl. Math. 71 (1996) 299–309.",
+    "u": "https://doi.org/10.1016/0377-0427(95)00232-4"
+  },
+  {
     "n": 11,
     "y": "1997",
     "t": "R. Cools: Constructing cubature formulae: the science behind the art. Acta Numerica 6 (1997), 1–54.",
@@ -490,6 +496,12 @@
     "y": "2010",
     "t": "S. Mamone, G. Pileio, M. H. Levitt: Orientational Sampling Schemes Based on Four Dimensional Polytopes. Symmetry 2 (2010), 1423–1449.",
     "u": "https://doi.org/10.3390/sym2031423"
+  },
+  {
+    "n": 181,
+    "y": "2010",
+    "t": "J. Burkardt: Hermite Genz–Keister 16 quadrature, intermediate tables (2010).",
+    "u": "https://people.math.sc.edu/Burkardt/m_src/quadrule/hermite_gk16_set.m"
   },
   {
     "n": 19,
