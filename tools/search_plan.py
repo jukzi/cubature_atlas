@@ -21,7 +21,7 @@ import efficiency_reference as eff
 import family_search as search
 from add_interpolation import space_dimension
 from rule_io import unpack_rule, content_sha
-from rule_paths import INTRINSIC_DIMENSION, family_directories, domain_directories
+from rule_paths import INTRINSIC_DIMENSION, family_directories, domain_directories, literature_folders
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = {
@@ -76,12 +76,15 @@ def inventory(root):
     rules = root / "rules"
     result = defaultdict(list)
     metadata = {}
+    leaves = defaultdict(list)
+    for family, dom, leaf in literature_folders(rules):
+        leaves[family].append((dom, leaf))
     for family, folder in family_directories(rules):
         path = folder / "family.json"
         if not path.is_file():
             continue
         metadata[family] = json.loads(path.read_text(encoding="utf-8"))
-        for dom, leaf in domain_directories(rules, family):
+        for dom, leaf in domain_directories(rules, family, literature_leaves=leaves[family]):
             if dom not in DOMAINS:
                 continue
             for path in leaf.glob("CA-*.json"):
