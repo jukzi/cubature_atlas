@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Warm lower-degree prescribed-weight continuation and node deletion with orthogonal collapsed basis; Warm lower-degree prescribed-weight continuation and node deletion with orthogonal collapsed basis; Warm lower-degree prescribed-weight continuation and node deletion with orthogonal collapsed basis; Prescribed theoretical-weight D3h orthogonal Dubiner/Legendre refit from Diallo–Worku degree25/878. Actual full-orbit deletion 878→872→866→860→854→848→842→836→830→824→812→806→800→794→788. Further 782 trials failed; 788 attempt from 794 first failed then another succeeded. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
  "reproduce": {"script": "code/facet_tw_batch_warm.py", "seed": 42, "command": "python code/prism_fixed_orbit_refit.py --from-rule rules/diallo_worku_2026/prism/CA-W3-25-878-PI-DW.json --degree 21 --mode TW --seconds 260 --tries 8 --out DIR && python code/facet_tw_batch_warm.py --from-rule rules/atlas/asym/theoretical_weights/prism/CA-W3-21-788-PI-TW.json --degree 20 --target 650 --seconds 73.0 --seed 1620 --initial-stride 10 --out out/prism20 && python code/facet_tw_batch_warm.py --from-rule out/prism20/CA-W3-20-728-PI-TW.json --degree 20 --target 680 --seconds 40.0 --seed 1621 --initial-stride 10 --out out/prism20b && python code/facet_tw_batch_warm.py --from-rule out/prism20b/CA-W3-20-680-PI-TW.json --degree 20 --target 650 --seconds 19.0 --seed 1622 --initial-stride 10 --out out/prism20c"},
@@ -673,5 +673,7 @@
   [0.9235972811024363, 0.007052691874896433, 0.9854442354298789, 9.83958778343683e-05],
   [0.8648436319642109, 0.11895581771088187, -0.9838163944215197, 0.00019920643088853124],
   [0.9492210665996209, 0.037968810476699866, 0.9657943559648348, 0.00015173305686094565]
- ]
+ ],
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 14: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 28.631706554985023}
 }
