@@ -11,3 +11,5 @@
 - Embedded q4/6: split warm H53/K18 failed .03389; exact q6/43 and q4/16 warm union H59 missed8.169e-11 before initial fit deadline. q2/4 H17/K6 failed .01883; existing H16/K15 is preferable in union count.
 
 - EQW q4 22→21, asymmetric mass-ramp and positivity penalties (`pentatope_equal_release.py`, seed1407, 26 attempted removals), best max residual .0196455 and collapsed pairs/exterior nodes; no candidate. Do not retry the same unperturbed starts.
+
+- Interpolation q12/13: combine proven compact S5 q18/1535 with an exact 7^4 Duffy Gauss-Jacobi interior product, then positive QR-pivot support reduction to dim(P_n)=1820/2380. Independent stock residuals ≤8.33e-16, condition1.66e4/8.61e4 and minima of weights9.10e-8/3.70e-8. `four_interp_compact_mix.py`.
