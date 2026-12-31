@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-04-35-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/shell/CA-H3-04-35-PI-INTP.json",
+ "domain": "shell",
+ "degree": 4,
+ "points": 35,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "500b93f10fceea2f",
+ "stored": {
+  "res_bound": 6.640431966005122e-17,
+  "res_ok": true,
+  "margin_exact": 0.023455038515333926,
+  "minw_exact": 0.005295067537757303,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 9.3686111201988e-15,
+  "equations": 35,
+  "unknowns": 35,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.51,
+ "ok_stored": true,
+ "ok_exist": true
+}

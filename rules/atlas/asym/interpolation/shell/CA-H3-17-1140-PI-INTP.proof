@@ -6,18 +6,18 @@
  "points": 1140,
  "quality": "PI",
  "status": "proposed",
- "sha": "370e002bc41f1805",
+ "sha": "9ac1f282cc284cf1",
  "stored": {
-  "res_bound": 4.3848932235021935e-16,
+  "res_bound": 7.639974084612325e-16,
   "res_ok": true,
-  "margin_exact": 7.078023865525473e-05,
-  "minw_exact": 1.9560162236783003e-06,
+  "margin_exact": 0.0054428354634856735,
+  "minw_exact": 6.731253798816848e-06,
   "quality_exact": "PI"
  },
  "exist": {
   "proved": true,
   "mode": "shell-orbit-group",
-  "dist": 2.6258311107017564e-11,
+  "dist": 6.336034236462092e-14,
   "equations": 1140,
   "unknowns": 1140,
   "group": 1,
@@ -28,7 +28,7 @@
   "weights_proved": "P",
   "quality_proved": "PI"
  },
- "seconds": 44.08,
+ "seconds": 2846.64,
  "ok_stored": true,
  "ok_exist": true
 }
