@@ -5081,5 +5081,7 @@
    0.004079057186582959
   ]
  ],
- "status": "proposed"
+ "status": "proven",
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 16: requested work limit exceeded"},
+ "interpolation": {"degree": 14, "condition": 1103.8849695178012}
 }
