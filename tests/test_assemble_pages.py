@@ -54,17 +54,19 @@ class PagesTests(unittest.TestCase):
                 return None
             return {"id": 0 if name == "site-main" else int(branch)}, {"created_at": "1", "html_url": "https://example.com/run"}
         seen = []
-        def extract(artifact, dest, remaining, preview=False):
-            seen.append(artifact["id"])
-            if artifact["id"] == 1:
-                raise p.SiteSizeLimit()
-            return 10
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p, "pages", return_value=[pr(1), pr(2)]), patch.object(p, "artifact_for", side_effect=artifact), patch.object(p, "extract", side_effect=extract):
+        def download(*args, stdout, **kwargs):
+            n = int(args[0][-1].split("/")[-2])
+            seen.append(n)
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                z.writestr("index.html", "x" * (100 if n == 1 else 10))
+            stdout.write(buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p, "LIMIT", 100), patch.object(p, "pages", return_value=[pr(1), pr(2)]), patch.object(p, "artifact_for", side_effect=artifact), patch.object(p.subprocess, "run", side_effect=download):
             import json
             manifest = Path(tmp) / "manifest.json"
             p.assemble(Path(tmp), manifest)
             result = json.loads(manifest.read_text())
-            self.assertEqual(seen, [0, 2, 1, 1])  # last: images-only retry
+            self.assertEqual(seen, [0, 2, 1])  # legacy oversized zip is downloaded only once
             self.assertFalse(result[0].get("omitted", False))
             self.assertTrue(result[1]["omitted"])
 
@@ -141,21 +143,89 @@ class PagesTests(unittest.TestCase):
                 return {"id": 0, "name": name}, {"created_at": "1", "html_url": "https://example.com/run"}
             return {"id": int(branch), "name": names[int(branch)]}, {"html_url": "https://example.com/run"}
         seen = []
-        def extract(artifact, _dest, remaining, preview=False):
-            seen.append((artifact["id"], remaining, preview))
-            if preview == "images":
-                return 1
-            return {0: 30, 2: 50, 1: 20}[artifact["id"]]
+        def download(*args, stdout, **kwargs):
+            n = int(args[0][-1].split("/")[-2])
+            seen.append(n)
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                z.writestr("index.html", "x" * {0: 30, 2: 50, 3: 71, 1: 20}[n])
+                if n in (1, 3):
+                    z.writestr("rule-images/a.png", "x")
+            stdout.write(buf.getvalue())
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), \
                 patch.object(p, "LIMIT", 100), patch.object(p, "pages", return_value=[pr(1), pr(2), pr(3)]), \
-                patch.object(p, "artifact_for", side_effect=artifact), patch.object(p, "extract", side_effect=extract):
+                patch.object(p, "artifact_for", side_effect=artifact), patch.object(p.subprocess, "run", side_effect=download):
             manifest = Path(tmp) / "manifest.json"
             p.assemble(Path(tmp), manifest)
             result = json.loads(manifest.read_text())
         # Skipped sites still get their small rule images.
-        self.assertEqual(seen, [(0, 100, False), (3, 70, "images"), (2, 69, True), (1, 19, "images")])
+        self.assertEqual(seen, [0, 3, 2, 1])
         self.assertEqual([x.get("size_limited", False) for x in result], [True, False, True])
         self.assertFalse(any(x.get("omitted", False) for x in result))
+
+    def test_no_images_hint_only_for_absent_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "index.html").write_text("123456")
+            name = p.preview_artifact_name(site)
+            self.assertEqual(name, "site-preview-v2-minbytes-6-noimages")
+            self.assertEqual(p.preview_size_hint({"name": name}), 6)
+            self.assertTrue(p.artifact_matches(name, "site-preview"))
+            (site / "rule-images").mkdir()
+            self.assertEqual(p.preview_artifact_name(site), "site-preview-v1-minbytes-6")
+            (site / "rule-images" / "a.png").write_text("png")
+            self.assertEqual(p.preview_artifact_name(site), "site-preview-v1-minbytes-9")
+
+    def test_oversized_image_free_preview_never_downloaded(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(p.subprocess, "run") as download:
+            dest = Path(tmp) / "preview"
+            self.assertEqual(p.extract_preview(
+                {"name": "site-preview-v2-minbytes-100-noimages", "id": 1}, dest, 99), (0, True))
+            download.assert_not_called()
+            self.assertFalse(dest.exists())
+
+    def test_image_free_hint_still_validates_fitting_archive(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("index.html", "ok")
+            z.writestr("../bad.txt", "bad")
+        def download(*args, stdout, **kwargs):
+            stdout.write(buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p.subprocess, "run", side_effect=download) as mock:
+            dest = Path(tmp) / "preview"
+            with self.assertRaises(ValueError):
+                p.extract_preview({"name": "site-preview-v2-minbytes-0-noimages", "id": 1}, dest, 10)
+            self.assertEqual(mock.call_count, 1)
+            self.assertFalse(dest.exists())
+
+    def test_legacy_oversized_preview_reuses_zip_and_preserves_images(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("index.html", "x" * 100)
+            z.writestr("rule-images/a.png", "png")
+        def download(*args, stdout, **kwargs):
+            stdout.write(buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p.subprocess, "run", side_effect=download) as mock:
+            dest = Path(tmp) / "preview"
+            self.assertEqual(p.extract_preview({"name": "site-preview", "id": 1}, dest, 3), (3, True))
+            self.assertEqual(mock.call_count, 1)
+            self.assertEqual((dest / "rule-images/a.png").read_text(), "png")
+            self.assertFalse((dest / "index.html").exists())
+
+    def test_fallback_still_rejects_unsafe_unselected_path(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("index.html", "x" * 100)
+            z.writestr("rule-images/a.png", "png")
+            z.writestr("../bad.txt", "bad")
+        def download(*args, stdout, **kwargs):
+            stdout.write(buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p.subprocess, "run", side_effect=download) as mock:
+            dest = Path(tmp) / "preview"
+            with self.assertRaises(ValueError):
+                p.extract_preview({"name": "site-preview", "id": 1}, dest, 3)
+            self.assertEqual(mock.call_count, 1)
+            self.assertFalse(dest.exists())
 
     def test_low_hint_does_not_override_real_archive_validation(self):
         for name, remaining, error in (("index.html", 1, p.SiteSizeLimit),
