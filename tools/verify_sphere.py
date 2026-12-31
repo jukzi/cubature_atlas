@@ -293,21 +293,23 @@ class Harmonics:
             ex_re = [[0] * nrep for _ in range(L)]
             ex_im = [[0] * nrep for _ in range(L)]
             for (za, r2), ks in self.zkeys.items():
-                rep = int(self.rep[ks[0]])
-                pr = [0, 0, 0, 0]
+                # Equal absolute heights and squared radii can occur in
+                # distinct orbits with different weights (e.g. dual tetrahedra).
+                # Keep the shared recurrence, but accumulate per representative.
+                by_rep = {}
                 for k in ks:
+                    rep = int(self.rep[k])
+                    pr = by_rep.setdefault(rep, [0, 0, 0, 0])
                     a, b = self.wcur[(self.X[k], self.Y[k])]
-                    if self.Z[k] < 0:
-                        pr[2] += a
-                        pr[3] += b
-                    else:
-                        pr[0] += a
-                        pr[1] += b
+                    j = 2 if self.Z[k] < 0 else 0
+                    pr[j] += a
+                    pr[j+1] += b
                 Tz = self.Tcache[(za, r2)]
-                for i, t in enumerate(Tz):
-                    sg = -1 if i % 2 else 1
-                    ex_re[i][rep] += t * (pr[0] + sg * pr[2])
-                    ex_im[i][rep] += t * (pr[1] + sg * pr[3])
+                for rep, pr in by_rep.items():
+                    for i, t in enumerate(Tz):
+                        sg = -1 if i % 2 else 1
+                        ex_re[i][rep] += t * (pr[0] + sg * pr[2])
+                        ex_im[i][rep] += t * (pr[1] + sg * pr[3])
             self.exact[m] = (ex_re, ex_im)
         for i in range(L):
             if i % 2 == 1:
