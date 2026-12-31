@@ -497,6 +497,8 @@ pre.pts{white-space:pre}
 #comparison .cmp-side+.cmp-side{border-left:1px solid var(--line)}
 .cmp-caption{font-size:13px;font-weight:600;line-height:1.35;min-height:2.7em;display:grid;align-items:center;text-align:center;margin:8px 0 0}
 #comparison .cmp-plot{margin:0}
+.embedded-switch{margin:6px 0;align-items:center;justify-content:center;gap:4px}
+.rule-controls .embedded-switch{justify-content:flex-start}
 .cmp-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cmp-degree-row{display:grid;width:100%;grid-template-columns: 1fr min(320px,calc(100% - 252px)) 1fr;align-items:center}
 .cmp-degree-row>label{display:flex;align-items:center;gap:4px;white-space:nowrap;justify-self:start}
@@ -1261,6 +1263,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   <aside class="panel rule-controls">
     <div class="slider"><label for="deg" class="eyebrow" data-i="degree"></label><div class="degstep"><button type="button" class="btn" data-step="-3" aria-label="-3">−3</button><button type="button" class="btn" data-step="-2" aria-label="-2">−2</button><button type="button" class="btn" data-step="-1" aria-label="-1">−1</button><output id="degout" for="deg">9</output><button type="button" class="btn" data-step="1" aria-label="+1">+1</button><button type="button" class="btn" data-step="2" aria-label="+2">+2</button><button type="button" class="btn" data-step="3" aria-label="+3">+3</button></div>
         <input type="range" id="deg" min="1" max="30" value="9"></div>
+    <div id="embedded-rule-switch" class="btns embedded-switch" role="group" data-i-label="embeddedView" hidden></div>
     <div class="facts" id="rfacts"></div>
     <svg id="whist" class="whist" viewBox="0 0 300 90" role="img" data-i-label="weight"></svg>
     <svg id="dhist" class="whist" viewBox="0 0 300 90" role="img" data-i-label="edgeDist"></svg>
@@ -1316,6 +1319,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
       </fieldset>
       <figure class="cmp-plot">
         <figcaption class="cmp-caption" id="cmp-caption-1"></figcaption>
+        <div class="btns embedded-switch" role="group" data-i-label="embeddedView" hidden></div>
         <div class="cmp-missing" role="status" hidden></div>
         <div class="figbox"><canvas role="img" width="600" height="600"></canvas></div>
         <a></a>
@@ -1341,6 +1345,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
       </fieldset>
       <figure class="cmp-plot">
         <figcaption class="cmp-caption" id="cmp-caption-2"></figcaption>
+        <div class="btns embedded-switch" role="group" data-i-label="embeddedView" hidden></div>
         <div class="cmp-missing" role="status" hidden></div>
         <div class="figbox"><canvas role="img" width="600" height="600"></canvas></div>
         <a></a>
@@ -1357,6 +1362,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
       </div>
       </figure>
     <div class="cmp-results">
+      <p id="cmp-embedded-metrics-note" class="sub" data-i="embeddedViewMetrics" hidden></p>
       <table aria-labelledby="tab-comparison">
         <thead><tr><th></th><th scope="col" id="cmp-col-1">G1</th><th scope="col" id="cmp-col-2">G2</th><th scope="col" id="cmp-delta">Δ G2 − G1</th></tr></thead>
         <tbody></tbody>
@@ -1413,6 +1419,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
         <div class="figbox" id="fbC"><span class="figtag" data-i="exampleCartesian"></span><canvas id="ex" class="cv" width="640" height="640" data-i-label="exampleCartesian"></canvas></div>
         <div class="figbox" id="fbCAngle"><span class="figtag" data-i="exampleAngle"></span><canvas id="ex-angle" class="cv" width="640" height="640" data-i-label="exampleAngle"></canvas></div>
       </div>
+      <div id="embedded-example-switch" class="btns embedded-switch" role="group" data-i-label="embeddedView" hidden></div>
       <div class="btns" style="margin-top:8px"><button class="btn" id="b-exauto" aria-pressed="true" data-i="rotate"></button><label class="rotation4-control" id="rotation4-example" hidden><span data-i="rotate4"></span> <input id="angle4-example" type="range" min="-180" max="180" value="0" data-i-label="rotate4"></label></div><p class="sub" id="excap" style="margin:8px 0 0;font-size:13px"></p></div>
     </div>
     <div class="workspace-stack">
@@ -1629,7 +1636,7 @@ function initRuleData(){
     else if(!f.formula||quality.geometry===3)FAMX.push({k:'f:'+f.id,f:f});});
 }
 initRuleData();
-var META_ST=(ATLAS.metaUrl&&!ATLAS.families.length)?'idle':'ready',META_STALE=false,META_PROMISE=null,PTS_CACHE={};
+var META_ST=(ATLAS.metaUrl&&!ATLAS.families.length)?'idle':'ready',META_STALE=false,META_PROMISE=null,PTS_CACHE={},PTS_EMBED={};
 var NC_ST=ATLAS.ncUrl?'idle':'ready',NC_STALE=false,NC_PROMISE=null;
 var IDEAS_ST=ATLAS.ideasUrl?'idle':'ready',IDEAS_STALE=false,IDEAS_PROMISE=null;
 function initPtsIndex(){
@@ -1674,7 +1681,7 @@ function ensureChunk(key){
   PTS_CH[key]='loading';
   var url=new URL(PTS_HASH[key],PTS_BASE),version=url.searchParams.get('v'),stale=false;
   return fetchGzipJson(url,version,function(data){return data.points&&typeof data.points==='object'&&!Array.isArray(data.points);},function(){stale=true;})
-    .then(function(data){PTS_CH[key]='ready';hydratePts(dom,data.points);if(st.dom===dom){viewer();exChart();renderComparison();}})
+    .then(function(data){PTS_CH[key]='ready';if(typeof PTS_EMBED!=='undefined'&&data.embedded)Object.assign(PTS_EMBED,data.embedded);hydratePts(dom,data.points);if(st.dom===dom){viewer();exChart();renderComparison();}})
     .catch(function(){PTS_CH[key]='err';PTS_ST[dom]='err';if(stale)PTS_STALE[dom]=true;PTS_NEED={};
       if(st.dom===dom){viewer();exChart();renderComparison();}});}
 function ensureMeta(){
@@ -3856,7 +3863,7 @@ function comparisonCatalog(dom,ids){
   return list;
 }
 function compareViewedRule(){
-  var r=viewRule();
+  var r=upperViewRule();
   if(!r)return;
   var id=r.id;
   if(!id&&FORMULA.includes(st.src))id='formula-'+st.dom+'-'+st.src+'@'+formulaDeg(st.src,st.n);
@@ -3944,7 +3951,7 @@ function bindDegreeRange(input,n,snap,choose){
   state.choose=choose;
   syncDegreeRange(input,n);
 }
-var comparisonRules=[];
+var comparisonRules=[],comparisonDisplayRules=[];
 var comparisonSides=Array.from(document.querySelectorAll('#comparison .cmp-side'));
 function changeComparisonDegree(degree,index){
   var list=comparisonCatalog(st.dom,st.pair);
@@ -4021,6 +4028,9 @@ function renderComparisonControls(list,pair){
     var column=$('#cmp-col-'+(i+1));
     var caption=t('cmpCaption').replace('{id}',column.textContent).replace('{family}',pair[i].family.short[LANG]).replace('{degree}',typeof pairDegree==='function'?pairDegree(r.deg):fmt(r.deg));
     if(!r.missing){caption+=' – '+fmt(r.n)+' '+t(r.n===1?'cmpNode':'cmpNodes');if(r.embedding?.status==='found')caption+=' · '+t('embeddedEvaluations')+': '+fmt(r.embedding.evaluations??r.n+(r.embedding.extra??0));}
+    var low=!!st.compareLow?.[i]&&hasEmbeddedView(r);
+    renderEmbeddedSwitch(side.querySelector('.embedded-switch'),r,low,function(next){navigate(function(){st.compareLow=st.compareLow||[false,false];st.compareLow[i]=next;renderComparison();});});
+    if(low)caption+=' · '+t('embeddedViewLow')+' ('+fmt(r.embedding.points)+' '+t('nodes')+')';
     var captionBox=side.querySelector('.cmp-caption'),captionText=document.createElement('span');
     captionText.innerHTML=overlayMark(i);
     captionText.append(caption);
@@ -4212,7 +4222,7 @@ function renderComparison(){
   if(workspace!=='comparison')return;
   syncComparisonRotation4();
   var ids=st.pair||[],list=comparisonCatalog(st.dom,ids);
-  if(!list.length){comparisonRules=[];st.pair=[];$('#cmp-loading').hidden=false;$('#cmp-loading').textContent=t('srcNoneLbl').replace('{n}',st.n);comparisonSides.forEach(function(side){side.querySelector('.cmp-controls').hidden=true;});$('#comparison tbody').replaceChildren();comparisonSides.forEach(function(side){var cv=side.querySelector('canvas');cv.width=cv.width;});var oc=$('#cmp-overlay-canvas');oc.width=oc.width;return;}
+  if(!list.length){comparisonRules=[];comparisonDisplayRules=[];$('#cmp-embedded-metrics-note').hidden=true;st.pair=[];$('#cmp-loading').hidden=false;$('#cmp-loading').textContent=t('srcNoneLbl').replace('{n}',st.n);comparisonSides.forEach(function(side){side.querySelector('.cmp-controls').hidden=true;side.querySelector('.embedded-switch').hidden=true;});$('#comparison tbody').replaceChildren();comparisonSides.forEach(function(side){var cv=side.querySelector('canvas');cv.width=cv.width;});var oc=$('#cmp-overlay-canvas');oc.width=oc.width;return;}
   comparisonSides.forEach(function(side){side.querySelector('.cmp-controls').hidden=false;});
   $('#cmp-loading').textContent=t('loadingPts');
   var pair=comparisonPair(list,ids,st.dom==='interval'?5:11);
@@ -4220,8 +4230,10 @@ function renderComparison(){
   st.pair=pair.map(item=>item.rule.id);
   renderComparisonControls(list,pair);
   ensurePts(st.dom);comparisonRules.forEach(ensureRule);
+  comparisonDisplayRules=comparisonRules.map((r,i)=>embeddedViewRule(r,st.compareLow?.[i]));
+  $('#cmp-embedded-metrics-note').hidden=!comparisonDisplayRules.some(r=>r.embeddedLower);
   var tooLarge=comparisonRules.some(function(r){return r.tooLarge;});if(tooLarge)$('#cmp-loading').textContent=t('productTooLarge');
-  var ready=comparisonRules.every(function(r){return r.pts||r.missing;}),error=PTS_ST[st.dom]==='err';
+  var ready=comparisonDisplayRules.every(function(r){return r.pts||r.missing;}),error=PTS_ST[st.dom]==='err';
   $('#cmp-loading').hidden=ready||error;
   $('#cmp-retry').hidden=!error;
   var body=$('#comparison tbody');
@@ -4273,16 +4285,15 @@ function renderComparison(){
       comparisonMarkWinner(row,comparisonNumericWinner(a,b,direction));
   }
   numeric('rpDegree','degree','',false,1);
-  numeric('rpPoints','count','',false,quality.geometry===3?0:-1);
+  numeric('rpPoints','count','',false,-1);
   if(quality.geometry===3&&pair.some(item=>item.rule.embedding?.status==='found')){
-    numeric('embeddedLowDegree','embeddedDegree');
     var provedPair=pair.every(item=>item.rule.embedding?.certified);
+    numeric('embeddedLowDegree','embeddedDegree','',false,provedPair?1:0);
     numeric('embeddedShared','embeddedShared');
-    numeric('embeddedExtra','embeddedExtra');
-    numeric('embeddedEvaluations','embeddedEval','',false,provedPair&&quality.geometry===3?-1:0);
-    // Fewer lower-rule nodes are a secondary tie-break, not a rival win
-    // against a pair with fewer total function evaluations.
-    numeric('embeddedLowNodes','embeddedPoints','',false,provedPair&&quality.geometry===3&&values[0].embeddedEval===values[1].embeddedEval?-1:0);
+    numeric('embeddedExtra','embeddedExtra','',false,provedPair?-1:0);
+    numeric('embeddedEvaluations','embeddedEval','',false,provedPair?-1:0);
+    // Each row has its own winner; overall pair ranking is still by total cost.
+    numeric('embeddedLowNodes','embeddedPoints','',false,provedPair?-1:0);
     metric('embeddedValidation',r=>r.embedding?.status==='found'?embeddingStatusLabel(r.embedding):'—');
   }
   numeric('cmpInterpolationDegree','interpolationDegree','',false,1);
@@ -4310,7 +4321,7 @@ function renderComparison(){
   comparisonBins.clear();
   comparisonLink=null;
   comparisonHover=null;
-  var weights=pair.map(item=>item.rule.pts?.map(lastCol)||[]);
+  var weights=comparisonDisplayRules.map(r=>r.pts?.map(lastCol)||[]);
   var negative=weights.some(ws=>ws.some(w=>w<0));
   comparisonSides.forEach(function(side,i){
     side.querySelector('canvas')._comparisonHover=-1;
@@ -4325,7 +4336,7 @@ var comparisonLink=null,comparisonBins=new Set(),comparisonHover=null,comparison
 var comparisonPhase4=0;
 function drawComparison(){
   if(workspace!=='comparison'||!st.pair?.length)return;
-  var rules=comparisonRules;
+  var rules=comparisonDisplayRules;
   var bins=activeBins(comparisonBins,comparisonHover);
   // Fit both views to the same domain and exterior nodes.
   var bounds={pts:rules.flatMap(r=>exteriorNodes(st.dom,r))};
@@ -4940,7 +4951,50 @@ workspaceTabs.forEach(function(b){
 });
 bindTabKeys(workspaceTabs);
 bindTabKeys(dataTabs);
-function viewRule(){var stored=storedSelection(),r=stored?stored.rule:viewRuleAt(st.n);ensureRule(r);return r;}
+var lowerViewCache=new WeakMap();
+function hasEmbeddedView(r){return !!(quality.geometry===3&&r?.embedding?.certified&&r.embedding.status==='found');}
+function embeddedViewRule(r,lower){
+  if(!lower||!hasEmbeddedView(r))return r;
+  var e=r.embedding,info=e.weights?e:PTS_EMBED[r.id];
+  // Never reuse the upper weights, and never render the high nodes under a lower label.
+  var base={id:r.id+'-lower',url:r.url,deg:e.degree,rdeg:e.degree,n:e.points,q:e.quality,pts:null,embeddedLower:true};
+  if(!r.pts||!info||!Array.isArray(info.weights))return base;
+  var cached=lowerViewCache.get(r.pts);
+  if(cached&&cached.info===info&&cached.rule.id===base.id)return cached.rule;
+  var rows=[];
+  for(var pair of info.weights){
+    var p=r.pts[pair[0]];
+    if(!p||!Number.isFinite(pair[1]))return base;
+    rows.push(p.slice(0,-1).concat(pair[1]));
+  }
+  for(var extra of info.extra_nodes||[])rows.push(extra.slice());
+  if(rows.length!==e.points)return base;
+  base.pts=rows;
+  lowerViewCache.set(r.pts,{info:info,rule:base});
+  return base;
+}
+function embeddedViewLabel(r,lower){
+  return t(lower?'embeddedViewLow':'embeddedViewHigh')+' · '+t('rpDegree')+' '+fmt(lower?r.embedding.degree:(r.deg||r.rdeg))+' · '+fmt(lower?r.embedding.points:r.n)+' '+t('nodes');
+}
+function renderEmbeddedSwitch(box,r,lower,choose){
+  if(!box)return;
+  box.hidden=!hasEmbeddedView(r);
+  if(box.hidden)return;
+  var focused=box.contains(document.activeElement);
+  box.replaceChildren();
+  [false,true].forEach(function(low){
+    var b=document.createElement('button');b.type='button';b.className='btn';
+    b.setAttribute('aria-pressed',String(low===!!lower));b.textContent=embeddedViewLabel(r,low);
+    b.onclick=function(){if(low!==!!lower){choose(low);}};box.append(b);
+    if(focused&&low===!!lower)b.focus({preventScroll:true});
+  });
+}
+function upperViewRule(){var stored=storedSelection(),r=stored?stored.rule:viewRuleAt(st.n);ensureRule(r);return r;}
+function viewRule(){return embeddedViewRule(upperViewRule(),st.embeddedLow);}
+function renderViewerEmbeddedSwitches(r){
+  function choose(low){navigate(function(){st.embeddedLow=low;viewer();exChart();});}
+  ['#embedded-rule-switch','#embedded-example-switch'].forEach(function(id){renderEmbeddedSwitch($(id),r,st.embeddedLow,choose);});
+}
 /* The rule the viewer shows at degree n for the selected source and domain (null where none exists with exactly degree n). */
 function viewRuleAt(n){normSrc();
   if(isF(st.src))return exactView(st.src,st.dom,n);
@@ -5227,10 +5281,10 @@ function renderPtxt(){var r=viewRule(),d=DOM[st.dom];if(!r){$('#ptxt').textConte
   $('#ptxt').textContent=formatRule(r,d,expFmt);
   ptxtDirty=false;}
 $('#plist').addEventListener('toggle',function(){if(this.open&&ptxtDirty)renderPtxt();});
-function viewer(){degSteps();clearHover();clearHistSel();srcButtons();figTitles();var r=viewRule(),d=DOM[st.dom];if(typeof setGS==='function')setGS(r);if(r&&r.url&&r.id){var ra=document.createElement('a');ra.href=r.url;markExternalLink(ra);ra.textContent=t('ruleDetails');$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=pairDegree(st.n);syncDegreeRange($('#deg'),st.n);syncDegreeRange($('#deg2'),st.n);$('#deg2out').textContent=pairDegree(st.n);
+function viewer(){degSteps();clearHover();clearHistSel();srcButtons();figTitles();var upper=upperViewRule(),r=embeddedViewRule(upper,st.embeddedLow),d=DOM[st.dom];renderViewerEmbeddedSwitches(upper);if(typeof setGS==='function')setGS(r);if(upper&&upper.url&&upper.id){var ra=document.createElement('a');ra.href=upper.url;markExternalLink(ra);ra.textContent=t('ruleDetails');$('#srcinfo').appendChild(document.createTextNode(' '));$('#srcinfo').appendChild(ra);}$('#degout').textContent=pairDegree(st.n);syncDegreeRange($('#deg'),st.n);syncDegreeRange($('#deg2'),st.n);$('#deg2out').textContent=pairDegree(st.n);
   if(!r){$('#rfacts').innerHTML=rowFacts(null);$('#whist').innerHTML='';$('#dhist').innerHTML='';$('#ptxt').textContent='';ptxtDirty=false;if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;return;}
   $('#degout').textContent=pairDegree(st.n);syncDegreeRange($('#deg'),st.n);syncDegreeRange($('#deg2'),st.n);$('#deg2out').textContent=pairDegree(st.n);
-  $('#rfacts').innerHTML=rowFacts(r);
+  $('#rfacts').innerHTML=rowFacts(upper);
   if(!r.pts){$('#whist').innerHTML='';$('#dhist').innerHTML='';renderPtxt();if(visA)draw();else dirtyA=true;if(visC)drawEx();else dirtyC=true;return;}
   var ws=r.pts.map(lastCol),wmin=Math.min.apply(null,ws),wmax=Math.max.apply(null,ws);
   var c=CERT[st.dom]&&CERT[st.dom][st.n];
@@ -6998,8 +7052,11 @@ function normSrc(){
 function ruleFor(dom,n,src){var dm=DOM[dom].dim;if(isF(src))return famRule(src,dom,n);if(dm===1&&D1SRC.indexOf(src)>=0)return n>INTERP_MAXDEG||!inRepo(src,dom,n)?null:interpRule(src,n);if(src==='out')return OUT[dom]?poRule(dom,n):null;if(src==='lit')return litShown(dom,n);if(src==='gauss')return inRepo('gauss',dom,n)?gaussRule(dom,n):null;return DATA[dom][n];}
 function srcLabel(src,dom){if(isF(src))return famShort(src);return t(src==='out'?'srcOutB':src==='found'?'srcFound':(src==='lit'?'srcLitB':(src==='gauss'?(DOM[dom].dim===1?'srcGaussL':'srcGaussB'):(src==='lob'?'srcLobB':(src==='cc'?'srcCcB':'srcNcB')))));}
 function figTitles(){try{var d=DOM[st.dom];[['#fbA','ruleCartesian','xy'],['#fbAngle','ruleAngle','zw'],['#fbC','exampleCartesian','xy'],['#fbCAngle','exampleAngle','zw']].forEach(function(q){var e=document.querySelector(q[0]+' .figtag');if(e)e.textContent=d.dim===4?t(q[1]).replace(/([:：]).*$/,'$1 '+(q[2]==='xy'?t('projection4'):t('angleProjection4'))):t(q[1]);var cv=document.querySelector(q[0]+' canvas');if(cv)cv.setAttribute('aria-label',e.textContent);});var s=normSrc(),sl=srcLabel(s,st.dom),nm=t(fnLabelKey(st.fn,st.dom)),nn='n = '+pairDegree(st.n),set=function(k,x){var e=document.querySelector('[data-i='+k+']');if(e)e.textContent=t(k)+' '+x;};
-  set('figA','– '+sl+', '+d.lab[LANG]+', '+nn);if(quality.geometry===3){set('figB','– '+t('embeddedEvaluations')+' · '+d.lab[LANG]);set('figF','– '+t('embeddedEvaluations')+' · '+d.lab[LANG]);}else{set('figB','– '+d.lab[LANG]);set('figF','– '+d.lab[LANG]);}
-  set('figD',t('figFor')+' '+nm+' ('+sl+', '+d.lab[LANG]+')');set('figE',t('figFor')+' '+nm+' ('+d.lab[LANG]+')');}catch(_){}}
+  var vr=typeof upperViewRule==='function'&&quality.geometry===3?viewRule():null;
+  if(vr?.embeddedLower)nn='n = '+fmt(vr.deg)+' ('+t('embeddedViewLow')+')';
+  set('figA','– '+sl+', '+d.lab[LANG]+', '+nn);if(typeof quality!=='undefined'&&quality.geometry===3){set('figB','– '+t('embeddedEvaluations')+' · '+d.lab[LANG]);set('figF','– '+t('embeddedEvaluations')+' · '+d.lab[LANG]);}else{set('figB','– '+d.lab[LANG]);set('figF','– '+d.lab[LANG]);}
+  var highNote=typeof quality!=='undefined'&&quality.geometry===3?' · '+t('embeddedViewHigh'):'';
+  set('figD',t('figFor')+' '+nm+' ('+sl+', '+d.lab[LANG]+')'+highNote);set('figE',t('figFor')+' '+nm+' ('+d.lab[LANG]+')'+highNote);}catch(_){}}
 function evalRulePts(pts,dim,f){var s=0,N=pts.length,x=new Array(dim),i,a;for(i=0;i<N;i++){var p=pts[i];for(a=0;a<dim;a++)x[a]=p[a];s+=p[dim]*f(x);}return s;}
 function ruleValue(dom,n,k){var f=fdef(dom,k),r=ruleFor(dom,n,normSrc()),dim=DOM[dom].dim;if(!r||!r.pts)return NaN;return evalRulePts(r.pts,dim,f);}
 /* Estimate of the relative rounding error of a rule with N nodes: 2 sqrt(N) ulp(1), because the errors of the N
@@ -7141,7 +7198,7 @@ function drawEx(){
   if(!r||(!r.pts&&!r.tooLarge))r={pts:[],n:0,deg:0};
   var cells=dim===2&&r.n?cells2(r,d):dim===3&&r.n&&r.n<=600?cells3(r,dom):[];
   setTx($('#exformula'),exprText(dom,st.fn));
-  setTx($('#excap'),t(dim===4?'exampleProjection4':dim===1?'curve':dim===2?'capSurf':'capCloud'));
+  setTx($('#excap'),t(dim===4?'exampleProjection4':dim===1?'curve':dim===2?'capSurf':'capCloud')+(r.embeddedLower?' · '+t('embeddedViewLow')+' · '+t('rpDegree')+' '+fmt(r.deg):''));
   if(dim===4){drawProjection4(ex,ex.getContext('2d'),r,0,{hover:-1,rotation:exV.R});drawProjection4(exAngle,exAngle.getContext('2d'),r,2,{hover:-1,rotation:exV.R});return;}
   drawExampleCanvas(ex,r,cells);
   st.trig=true;
@@ -7430,11 +7487,11 @@ function exChart(keepN){if(workspace!=='examples')return;if(!keepN)exChartN();fi
   svg.onpointerleave=function(){hvD.style.display='none';if(tip)tip.style.display='none';};
   var crv=[];logs.forEach(function(l2,i){if(l2!=null)crv.push([X(i+1),Y(l2),l2]);});drillGeom(DRD,plot,crv,nzD,clD,st.dom+'|'+st.fn+'|'+st.src);
   var row=res.rows[st.n-1],exv=res.ex.val,stored=storedSelection();
-  if(stored){
-    var selected=stored.rule,value=selected.pts?evalRulePts(selected.pts,DOM[st.dom].dim,fdef(st.dom,st.fn)):NaN;
-    row={ok:isFinite(value),N:selected.n,q:value,err:Math.abs(value-exv)};
+  if(stored||quality.geometry===3&&st.embeddedLow){
+    var selected=viewRule(),value=selected?.pts?evalRulePts(selected.pts,DOM[st.dom].dim,fdef(st.dom,st.fn)):NaN;
+    row={ok:isFinite(value),N:selected?.n,q:value,err:Math.abs(value-exv)};
   }
-  $('#exread').innerHTML=[[sci2(exv),t('exact')+' ('+(res.ex.src==='A'?t('exactA'):t('exactR'))+')'],[row.ok?fmt(row.N):'–',t('nodes')],[row.ok?sci2(row.q):'–',t('Q')],[!row.ok?'–':(row.err===0?'0':sci(row.err)),t('absErr')],[row.ok&&Math.abs(exv)>0?sci(row.err/Math.abs(exv)):'–',t('relErr')]]
+  $('#exread').innerHTML=[[sci2(exv),t('exact')+' ('+(res.ex.src==='A'?t('exactA'):t('exactR'))+')'],[row.ok?fmt(row.N):'–',t(quality.geometry===3&&st.embeddedLow?'embeddedLowNodes':'nodes')],[row.ok?sci2(row.q):'–',t('Q')],[!row.ok?'–':(row.err===0?'0':sci(row.err)),t('absErr')],[row.ok&&Math.abs(exv)>0?sci(row.err/Math.abs(exv)):'–',t('relErr')]]
     .map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');}
 function sci2(x){return dec(x,12);}
 
@@ -7740,6 +7797,8 @@ function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){re
   st.preferredSrc=preferred&&(isF(preferred)?famOf(preferred):['gauss','found','lit','out'].concat(D1SRC).indexOf(preferred)>=0)?preferred:null;
   st.pair=q.getAll('compare').slice(0,2).map(function(k){return k.replace(/^fully_symmetric(?=@|$)/,'minimal_fully_symmetric');});
   st.sharedDegree=q.get('sharedDegree')!=='0';
+  st.embeddedLow=q.get('embeddedPart')==='low';
+  var cmpPart=q.get('compareParts')||'';st.compareLow=[cmpPart[0]==='l',cmpPart[1]==='l'];
   st.rule=q.get('rule');
   var selected=storedSelection();
   if(!selected)st.rule=null;
@@ -7761,7 +7820,9 @@ function urlState(lang){var q=['dom='+st.dom,'n='+st.n],path=URLL[lang||LANG];
   if(st.src!==urlDefSrc(st.dom)||st.preferredSrc)q.push('src='+encodeURIComponent(st.src));
   q.push('geometry='+quality.geometry,'weights='+quality.weights,'qualityVersion=3');
   if(workspace!=='rule')q.push('tab='+workspace);
+  if(quality.geometry===3&&st.embeddedLow)q.push('embeddedPart=low');
   if(workspace==='comparison'){
+    if(quality.geometry===3&&st.compareLow?.some(Boolean))q.push('compareParts='+st.compareLow.map(v=>v?'l':'h').join(''));
     st.pair.forEach(id=>q.push('compare='+encodeURIComponent(id)));
     if(!st.sharedDegree)q.push('sharedDegree=0');
   }
@@ -7844,7 +7905,7 @@ document.addEventListener('click',function(e){
 function rebuildQualityModel(){
   applyQualityData();initRuleData();rebuildColumns();rebuildRuleCatalog();
   initFamilySeries();initHeaderSymbols();
-  VIEWC={};PTS_NEED={};exErrCache={};exErrExactCache={};litCache={};tsCache={};COMP.val={};comparisonRules=[];
+  VIEWC={};PTS_NEED={};exErrCache={};exErrExactCache={};litCache={};tsCache={};COMP.val={};comparisonRules=[];comparisonDisplayRules=[];
   if(st.rule&&!storedSelection())st.rule=null;
   var preferred=st.preferredSrc||st.src;
   if(!st.preferredSrc)st.preferredSrc=preferred;

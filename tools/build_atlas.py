@@ -1237,12 +1237,24 @@ def pts_files(fams):
     out = {}
     for key in sorted(by_key):
         rules = sorted(by_key[key], key=lambda r: r["id"])
-        ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules],
+        # Keep the lower weights and lower-only points in the same lazy chunk.
+        # The upper proof hash intentionally ignores embedding metadata, so hash
+        # the actual companion data separately to invalidate this display cache.
+        embedded = {}
+        for r in rules:
+            info = r.get("embedding") or {}
+            if info.get("status") == "found" and (info.get("certificate") or {}).get("status") == "proven":
+                embedded[r["id"]] = {"weights": info["weights"], "extra_nodes": info.get("extra_nodes", [])}
+        lower_key = json.dumps(embedded, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules], lower_key,
                        version=point_format_version(LOW_DEG))
 
-        def make(rules=rules, version=ck):
+        def make(rules=rules, version=ck, embedded=embedded):
             points = {r["id"]: [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])] for r in rules}
-            raw = json.dumps({"version": version, "points": points}, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+            data = {"version": version, "points": points}
+            if embedded:
+                data["embedded"] = embedded
+            raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
             return gzip.compress(raw.encode("utf8"), compresslevel=6, mtime=0)
         out[key] = (ck, cached_blob(ck, make))
     return out
