@@ -81,3 +81,4 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - Embedded degree 7/9 H60/K32/S2/U90 (91→90), positive chart joint projected Newton, rank/separation guard (seed1611); numerical upper residual1.665e-16 and strict joint lower1.016e-15 distance9.315e-13, upper proof CI pending. U89/S3 also subsequently certified; U88 missed2.089e-4. #3969.
 
 - TW q18 from q19/756: N708 orthogonal4.847e-13 but near-coincident spacing7.77e-7 rejected; N732 best2.327e-10, no proposal.
+- BC q20 from q19/713 with retained triangular traces and replaced square base, 770–1027 nodes; best orthogonal residual .05227 at999. Independent compact lattice failed positive fit.

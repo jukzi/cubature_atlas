@@ -152,3 +152,4 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - Embedded q17/19 H98/K66 and H98/K70 warm source q25/117 and q23/100 respectively failed best .02169/.002108. q18/20 H108/K72 best .01849; try different paired layouts, not identical starts.
 
 - EQW q3 6→5 and TW q3 6→5 (seeds20262031/32); N4 best .20234/.03931. TW q6 16→15→14 from q7/18 (seed20262033), N13 best .001265 (seed20262035). Stock residuals≤6.94e-15, density deviation≤2.19e-16, sep≥.138; #3992. EQW q6 N18 .002211/N16 .0481 no gain.
+- Embedded q17/19 H76/K62 12 fits residual≤9.41e-14, but lower next-degree defect is below the exact-degree threshold; withheld. TW8/22 tie, N20/21 missed .00407/.00361.

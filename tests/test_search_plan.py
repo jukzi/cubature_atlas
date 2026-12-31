@@ -16,6 +16,13 @@ def record(family, domain, degree, count):
 
 
 class SearchPlanTests(unittest.TestCase):
+    def test_gaussian_equal_weight_tail_bound(self):
+        for dom, bound in (("plane_gauss", 4472), ("space_gauss", 9337),
+                           ("hyperspace_gauss", 17538)):
+            estimate, label = planner.forecast("equal_weights", dom, 13, [])
+            self.assertGreaterEqual(estimate, bound)
+            self.assertIn("certified Gaussian minimum", label)
+
     def test_exact_interpolatory_dimensions(self):
         for dom, q, count in (("triangle", 4, 15), ("tetra", 3, 20),
                               ("sphere", 5, 36), ("sphere3", 3, 30),

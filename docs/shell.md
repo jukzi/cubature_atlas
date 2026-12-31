@@ -53,3 +53,4 @@
 
 - Shell TW q18 warm unrestricted radial-angle single deletion 483→477→474 (seeds202612312118/2026123121182), N473 best .00472464 limited by deadline. Stock residual1.333e-15 density1.512e-16 margin.0031411 minw.0018128 sep.0820362; #3995.
 - Shell TW20: unrestricted warm N700 from q19/488 seed202612312120, extended fit reached whitened1.691e-10 / raw2.990e-12, sep.013746, not accepted; N698 cold best2.75075e-6. Harmonic cyclic C3/C5 solved q14–18 but q20 missed .917/1.114. Preserve intermediate iterate before future continuation.
+- `shell_harmonic_tw.py` uses normalized solid harmonics, radial QR and analytic Numba derivatives (directional check3.4e-10) to overcome q20 Gram stagnation: TW720→646 (N644 missed2.06e-4), EQW1300→1244 (N1242 missed9.31e-4); stock residual1.45e-15/4.60e-15. EQW angular spreading sep.00181. Embedded q10/12 H120/K78 best7.51e-6, no valid pair.

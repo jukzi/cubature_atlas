@@ -52,3 +52,4 @@
 - Fixed-density degree20 warm descent from q21/788 (`facet_tw_batch_warm.py`, seeds1620,1621,1622): 788→728→680→660. N650 failed orthogonal residual4.396e-5. Stock moment residual1.145e-15, density1.686e-16, margin .00013007, separation .033252. Further reduction may still be possible; CI proof pending (#3977).
 
 - EQW q4 cold N12 best .1183/N13 .00207; warm N14 best8.88e-7 but no gain versus stock14.
+- TW q11 from proven q12/152 via facet_tw_batch_warm seed20262232: 152→121, prior135; N120 missed7.36e-5, stock residual1.92e-15, density3.97e-16.
