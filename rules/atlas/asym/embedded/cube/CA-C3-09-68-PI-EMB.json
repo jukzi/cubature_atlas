@@ -7,7 +7,7 @@
  "points": 68,
  "quality": "PI",
  "symmetry": "central",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Inversion-symmetric coupled orthogonal moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: numerical search of this atlas (moment equations, least squares), checked numerically",
@@ -83,5 +83,6 @@
   [-0.8659945895607356, 0.461338563356309, -0.741461509914193, 0.1186692112355136]
  ],
  "embedding": {"degree": 7, "points": 34, "weights": [[0, 0.15571039278410503], [1, 0.15571039278410503], [2, 0.279183731204014], [3, 0.279183731204014], [4, 0.003868692567743342], [5, 0.003868692567743342], [6, 0.5796389118012569], [7, 0.5796389118012569], [8, 0.5070123223914272], [9, 0.5070123223914272], [10, 0.22957107164603235], [11, 0.22957107164603235], [12, 0.150980526954926], [13, 0.150980526954926], [14, 0.2756206832873573], [15, 0.2756206832873573], [16, 0.1954842317640383], [17, 0.1954842317640383], [18, 0.12027325899753301], [19, 0.12027325899753301], [20, 0.026022595767278965], [21, 0.026022595767278965], [22, 0.46404833129844236], [23, 0.46404833129844236], [24, 0.33072893154806826], [25, 0.33072893154806826], [26, 0.2662133544366973], [27, 0.2662133544366973], [28, 0.21461497680139457], [29, 0.21461497680139457], [30, 0.11571010137636639], [31, 0.11571010137636639], [32, 0.08531788537331869], [33, 0.08531788537331869]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"8b5508a40d0f4c7caeefec10c0c648778b77084e2cb18186ade2ea99da6294ac","stored_res_bound":4.814849056182138e-17,"mode":"joint-central-krawczyk","dist":3.9871492223869714e-14,"equations":145}}
+ "certificate": {"status":"proven","proved":true,"sha":"8b5508a40d0f4c7caeefec10c0c648778b77084e2cb18186ade2ea99da6294ac","stored_res_bound":4.814849056182138e-17,"mode":"joint-central-krawczyk","dist":3.9871492223869714e-14,"equations":145}},
+ "interpolation": {"degree": 4, "condition": 3.2306608463292816}
 }
