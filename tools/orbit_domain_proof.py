@@ -374,6 +374,51 @@ def inclusion(evaluate, slots, eqs):
 
 
 def orthonormal_rows(J):
+    """Use native Arb block projections for large square-system selection.
+
+    This is only a numerical column-selection heuristic. The independent
+    Krawczyk inclusion still evaluates all moments and the enclosed Jacobian.
+    Midpoints prevent interval widths accumulating in the heuristic, just as
+    in the original scalar Gram-Schmidt implementation.
+    """
+    if len(J) < 64:
+        return _orthonormal_rows_scalar(J)
+    rows = _orthonormal_rows_blocked(J)
+    if rows is not None and np.isfinite(rows).all():
+        defect = np.max(np.abs(rows @ rows.T - np.eye(len(rows))))
+        if defect < 1e-8:
+            return rows
+    return _orthonormal_rows_scalar(J)
+
+
+def _orthonormal_rows_blocked(J):
+    from flint import arb_mat
+    done = []
+    block_size = 24
+    for start in range(0, len(J), block_size):
+        rows = J[start:start+block_size]
+        panel = arb_mat([[x.mid() for x in row] for row in rows])
+        # Apply previous orthogonal panels using FLINT matrix multiplication.
+        for q, qt in done:
+            panel = (panel - (panel * qt) * q).mid()
+        local = []
+        for i, row in enumerate(panel.tolist()):
+            v = row
+            size = sum((x*x for x in rows[i]), v[0]*0).mid()
+            for q in local:
+                dot = sum((x*y for x,y in zip(v,q)), v[0]*0).mid()
+                v = [(x-dot*y).mid() for x,y in zip(v,q)]
+            norm = sum((x*x for x in v), v[0]*0)
+            if not float(norm.mid()) > 1e-60 * float(size.mid()):
+                return None
+            norm = norm.sqrt()
+            local.append([(x/norm).mid() for x in v])
+        q = arb_mat(local)
+        done.append((q, q.transpose()))
+    return np.array([[float(x) for x in row] for q, _ in done for row in q.tolist()])
+
+
+def _orthonormal_rows_scalar(J):
     """Float copy of J after making its rows orthonormal (Gram-Schmidt on the midpoints), None if they are dependent."""
     done = []
     for row in J:
