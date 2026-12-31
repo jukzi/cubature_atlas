@@ -144,3 +144,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - q19 fixed-density warm run from q20/117: 117→114→111→108→105, versus old112 (seed1319; `facet_tw_warm_degree.py`). N104 failed7.19e-5. Stock residual2.22e-16, exact density, minimum separation .02479. q17 from q18/95 only reached existing85, N84 best2.35e-4; do not resubmit.
 
 - TW q20/115 from q21/129 with batched collapsed-angle deletion (`facet_tw_batch_warm.py`, seed1420), 129→124→119→117→116→115 (old117), smaller114 failed best4.125e-5. Stock residual2.498e-16, density0, separation .024785 margin .000347126; CI proof pending.
+
+- Embedded higher warm starts q14 H68/K45 best2.902e-9, q15 H74/K48 1.615e-12 invalid, q16 H85/K54 .0002683; no certified pair. Try genuinely different starts rather than repeating.
