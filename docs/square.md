@@ -76,3 +76,5 @@ distinct nodes from 1892 in about 122 seconds. Strict verification passed.
 - Embedded q7/9,8/10,9/11,10/12 K/H=12/25,16/33,25/41,29/48. q9 merge tiny near-duplicate then exact central polish (`embedded_merge_light.py`); smaller H24/32/40/47 fits failed .01572/.01135/3.853e−5/3.384e−4, q10 K15 failed .01108. All local strict upper and joint pass.
 
 - TW q20/115 (old117) from q21/128 via unrestricted Legendre moment deletion (`box_full_density_warm.py`, seed1420), 128→123→118→116→115, counting estimate 115; N114 best1.667e-4. Stock residual3.712e-16 density1.226e-15, sep .074112, margin .0006928; CI proof pending.
+
+- Embedded q11/13 K28/H55 (60→55 by alternating high-only pruning and lower support reduction; H54/53 numerical strict-fail, H52 invalid, K24–27 strict-fail), q14/16 K53/H81 (83→81; H80 best1.790e-6, K51/H82 strict but more total evaluations). Both fully shared PI with joint lower residual≤1.745e-16, distance≤3.503e-11; q15 H72/K48 stalled9.17e-8.
