@@ -144,5 +144,6 @@
    0.667106543348273233279591876585
   ]
  ],
- "interpolation": {"degree": 5, "condition": 44.191229495716904}
+ "interpolation": {"degree": 5, "condition": 44.191229495716904},
+ "embedding": {"degree":9,"status":"no_reduction","points":26,"reason":"numerically full column rank at degree 9"}
 }
