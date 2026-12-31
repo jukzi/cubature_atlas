@@ -9,10 +9,11 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: verify-atlas-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -32,18 +33,30 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-search.txt
       - run: python -m pip install -r requirements-search.txt
-      # Check proposals before the pending-proof shortcut. A push may contain
-      # multiple commits, so compare with the previous branch tip.
+      # A coalesced main run must include all changes since the last
+      # successful main check, not just the final push's event.before.
+      # If the comparison cannot be established, verify every family.
       - name: Check family membership
         env:
-          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
           OPENBLAS_NUM_THREADS: "1"
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             python tools/check_families.py --base HEAD^1
-          elif [ "$GITHUB_EVENT_NAME" = push ] && [[ "$BEFORE" =~ [1-9a-f] ]]; then
-            git fetch --no-tags --depth=1 origin "$BEFORE"
-            python tools/check_families.py --base "$BEFORE"
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            base=$(gh api --method GET "repos/${GITHUB_REPOSITORY}/actions/workflows/verify-atlas.yml/runs" \
+              -f branch=main -f status=success -f per_page=30 \
+              --jq '.workflow_runs | map(select(.event == "push" or .event == "workflow_dispatch")) | .[0].head_sha // empty' || true)
+            if [[ "$base" =~ ^[0-9a-f]{40}$ ]] &&
+               git fetch --no-tags --depth=1 origin "$base" &&
+               git diff --quiet "$base" HEAD -- tools/ code/ requirements-search.txt reference_data/ \
+                 .github/workflows/verify-atlas.yml ':(glob)rules/**/family.json' ':(glob)rules/**/check.py'; then
+              echo "Checking all accumulated family rule changes since verified main $base"
+              python tools/check_families.py --base "$base"
+            else
+              echo "No compatible successful main baseline; checking every family"
+              python tools/check_families.py
+            fi
           else
             python tools/check_families.py
           fi

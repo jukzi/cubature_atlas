@@ -122,3 +122,35 @@ Install search dependencies with `python -m pip install -r requirements-search.t
 
 - **Translations:** English (`i18n/en.json`, `content/en/`) is the source of truth. Non-English files store source hashes (`_source` / header comment). After updating German texts, run `python tools/build_atlas.py --sync-hashes` (or `--sync-hashes ru` / `zh` for optional languages).
 - **Example reference integrals:** Precomputed in `site_template/index.html` (`REFERENCE_INTEGRALS`). Only regenerate if example functions or domains change: `python tools/precompute_reference_integrals.py --out reference-table.js --update-template site_template/index.html` (requires `mpmath` and extended-precision `longdouble`).
+
+## Unit and integration test scheduling
+
+The PR **Unit tests** workflow runs the fast unit suite on the reference Python paths.
+It keeps the existing conservative website/domain scoping; shared or unknown
+changes run all units. End-to-end CLI, real solver generation, published-rule
+proof and website/repository integration tests are listed by exact unittest ID
+in `tests/integration-tests.txt`. Add new integration tests to that list;
+unlisted tests are units. No test cases are deleted. The manifest is verified
+against discovery, and invalid or duplicate IDs fail rather than hide tests.
+
+The **Integration tests** workflow runs on every push to `main` (including
+merges) and manual dispatch on main. One sequential job runs the complete
+suite with Numba enabled and the existing Python-reference parity checks.
+A running job finishes; at most one pending run is retained and a newer main
+push replaces that pending run. The job tests its own exact main snapshot.
+Rules still undergo the independent PR numerical, family and rigorous proof
+checks before merge. This is a trade-off: integration regressions are detected
+on main instead of blocking every PR.
+
+Local commands:
+`python tools/unit_test_scope.py --suite unit`,
+`python tools/unit_test_scope.py --suite integration`, or
+`python tools/unit_test_scope.py --suite all` (default).
+
+Main builds and full rule verification use the same one-pending-run policy.
+PR updates still cancel superseded PR runs. The Pages publisher already uses
+this policy. The main family check compares the actual test snapshot with
+the last successful main verification, rather than the immediately preceding
+push, so skipped pending runs cannot hide family changes. When the prior
+revision is unavailable or relevant checker files changed, every family is
+checked. Independent full numerical/proof verification remains unchanged.

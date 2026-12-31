@@ -5,7 +5,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from unit_test_scope import web_test_files, proof_test_files, select_scope
+from unit_test_scope import (web_test_files, proof_test_files, select_scope,
+                             iter_cases, integration_ids, partition_cases)
 
 
 class ScopeTests(unittest.TestCase):
@@ -76,6 +77,38 @@ class ScopeTests(unittest.TestCase):
     def test_missing_diff_or_test_is_full(self):
         for paths in (None, [], ["tests/test_other.py"], ["site_template/index.html", "tests/test_deleted.py"]):
             self.assertIsNone(web_test_files(paths, self.root))
+
+
+class PartitionTests(unittest.TestCase):
+    def test_partition_covers_every_test_and_rejects_stale_ids(self):
+        class Fixture(unittest.TestCase):
+            def test_fast(self):
+                pass
+
+            def test_integration(self):
+                pass
+
+        a = Fixture("test_fast")
+        b = Fixture("test_integration")
+        cases = list(iter_cases(unittest.TestSuite([unittest.TestSuite([a]), b])))
+        fast, slow = partition_cases(cases, {b.id()})
+        self.assertEqual(fast, [a])
+        self.assertEqual(slow, [b])
+        self.assertEqual(len(fast) + len(slow), len(cases))
+        with self.assertRaisesRegex(ValueError, "unknown integration"):
+            partition_cases(cases, {"deleted.test"})
+        with self.assertRaisesRegex(ValueError, "duplicate discovered"):
+            partition_cases([a, a], set())
+
+    def test_manifest_duplicate_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            manifest = directory / "integration-tests.txt"
+            manifest.write_text("# comment\n\nmodule.Case.test_cli\n")
+            self.assertEqual(integration_ids(directory), {"module.Case.test_cli"})
+            manifest.write_text("module.Case.test_cli\nmodule.Case.test_cli\n")
+            with self.assertRaisesRegex(ValueError, "duplicate integration"):
+                integration_ids(directory)
 
 
 if __name__ == "__main__":
