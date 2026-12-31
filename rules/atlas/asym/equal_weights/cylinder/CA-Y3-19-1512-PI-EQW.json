@@ -7,7 +7,7 @@
  "points": 1512,
  "quality": "PI",
  "symmetry": "g3",
- "status": "numerical",
+ "status": "proven",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
  "method": "Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-18-1293-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-17-867-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-16-795-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-15-543-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-14-501-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-13-324-PI-EQW. Near-pair height jitter and refit. Rotated and height-reflected union, minimum-norm damped Newton and orbit deletion with radial spread, from proven q11/177 EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-13-327-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-11-177-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-10-159-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-09-93-PI-EQW. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/3, deterministic start.",
@@ -1526,5 +1526,6 @@
   [-0.2821009939002055, 0.0493758276294348, 0.7079462970761934, 0.004155545838081737],
   [0.09828977589013058, -0.26899454096513437, 0.7079462970761934, 0.004155545838081737]
  ],
- "residual_reported": 1.2722218725854067e-15
+ "residual_reported": 1.2722218725854067e-15,
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 17: requested work limit exceeded"}
 }

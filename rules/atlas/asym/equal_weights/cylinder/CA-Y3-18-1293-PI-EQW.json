@@ -7,7 +7,7 @@
  "points": 1293,
  "quality": "PI",
  "symmetry": "g3",
- "status": "numerical",
+ "status": "proven",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
  "method": "Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-17-867-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-16-795-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-15-543-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-14-501-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-13-324-PI-EQW. Near-pair height jitter and refit. Rotated and height-reflected union, minimum-norm damped Newton and orbit deletion with radial spread, from proven q11/177 EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-13-327-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-11-177-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-10-159-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-09-93-PI-EQW. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/3, deterministic start.",
@@ -1307,5 +1307,7 @@
   [-0.2793586890753841, -0.11331174027551148, -0.14041312205035236, 0.004859385388383284],
   [0.2378101901633093, -0.18527585136944533, -0.14041312205035236, 0.004859385388383284]
  ],
- "residual_reported": 2.1203697876423444e-16
+ "residual_reported": 2.1203697876423444e-16,
+ "embedding": {"degree":16,"status":"unavailable","reason":"degree 16: requested work limit exceeded"},
+ "interpolation": {"degree": 17, "condition": 1084626.6747365438}
 }
