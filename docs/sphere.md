@@ -21,3 +21,5 @@
 - Sphere q1/4 and hypersphere even q2–18 (14,55,140,285,506,819,1240,1785,2470 nodes) positive interpolation at exact restricted polynomial dimension. Rotated Gauss-Legendre/azimuthal and Hopf-angle product pools, positive support elimination. Stock residual <=1.80e-15, q18 S3 condition4208.16. `code/round_interpolation_rank.py`.
 
 - Embedded q8/10 H52/K35 high q13/64 low q9/32 warm start failed best .04159; try symmetry-matched layouts.
+
+- Embedded q9/11 H64/K36–40 antipodal warm fits failed best .02924, q11/13 H90/K50–56 best .01837. No numerical solution.

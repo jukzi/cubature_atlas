@@ -84,3 +84,5 @@ distinct nodes from 1892 in about 122 seconds. Strict verification passed.
 - Embedded q16/18: H109/K77 resized coarse PI starts stalled 1.277e-5; correct q24/109 upper, q20/77 lower starts with K72 stalled 4.884e-8 (40 s). Try continued pairs or K77 with correct high-degree source.
 
 - Embedded q16/18 q24/109 upper, q20/77 lower warm match, K77/H109→108, stock6.25e-16, joint6.30e-17 distance7.37e-10. H107/K77 best1.013e-6; H108/K76 best4.771e-7. Existing warm seed/prune scripts.
+
+- Embedded q17/19 K81/H118 from q25/113 upper, q21/81 lower: initial 9s fit1.323e-9, extended 35s per-fit deadline converged1.84e-14, stock5.62e-16 and strict joint lower1.204e-16 distance1.847e-10. H117/K81 best1.757e-6, K80/H118 best7.62e-6. `embedded_high_seed_long.py`.

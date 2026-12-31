@@ -41,3 +41,5 @@
 - EQW q12–13 cyclic density continuation failed: C12/f5 cold q13 588–516 best .298768, mapped cold624 .10958; TW→EQW homotopy q13/528 stalls alpha .9 at .002845, q13/564 .009712 at .425, q13/600 .039059 at .3, C11/f3 q12/528 .007639 at .3. Planner baseline454.75/517.5; change start structures rather than repeat.
 
 - Positive interpolation q4/70,q6/210,q8/495,q9/715,q10/1001,q11/1365,q12/1820 at exact rank floor. Two independently rotated Hopf-angle Gauss-Legendre and radial Gauss-Jacobi product pools, elimination by positive simplex pivots then square orthogonal moment solve. Stock residual <=1.44e-15, q12 condition4375.68. `code/round_interpolation_rank.py`.
+
+- Equal-weight q10 released from q11/300, 299 valid (residual1.44e-15, margin.0436 sep.1922), 296 best .004244. Orthogonal radial basis with projected minimum-norm Newton, `round_equal_free_warm.py`. q12 C21/f8 cyclic cold 546→462 30 attempts (85 invariant equations), best .15473 at N547, failed; no oversize candidate.

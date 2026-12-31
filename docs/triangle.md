@@ -148,3 +148,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - Embedded higher warm starts q14 H68/K45 best2.902e-9, q15 H74/K48 1.615e-12 invalid, q16 H85/K54 .0002683; no certified pair. Try genuinely different starts rather than repeating.
 
 - Embedded q14/16 H99/K63 warm numeric1.568e-15 but no strict joint proof; withheld. Pending high-precision verifier #3674 has separate certified q16–18 data, avoid duplicates.
+
+- Embedded q17/19 H98/K66 and H98/K70 warm source q25/117 and q23/100 respectively failed best .02169/.002108. q18/20 H108/K72 best .01849; try different paired layouts, not identical starts.

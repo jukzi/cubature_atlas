@@ -43,3 +43,6 @@
 
 - Interpolatory q4,6,8,10,12,16–19: two staggered exact positive radial/angular products, QR basis selection and positive simplex pivots followed by square orthogonal moment solve. N=dim(Pq), stock residual ≤2.06e-15, margin ≥.00461. q20 6204→1771 initial NumPy pivots timed out at 55 s. `code/round_interpolation_eliminate.py`.
 - q20/1771 then succeeded with in-place BLAS rank-one simplex pivot updates on the same pool, residual2.18e-15, margin .00395.
+
+- Even EQW q8/66, q10/124, q12/214 (78→66,144→124,260→238→218→216→214) by asymmetric radial cosine release, stock residual ≤1.58e-15, minimum separations .1006/.00292/.00392; N65 norm.013365, N118 .04443 (123 timeout), N212 .001109 fail. `shell_equal_polar.py`, seeds2026123110/11.
+- Current-density TW even q4/14, q6/30, q8/58, q10/97, q14/229, q16/340 from next odd warm antipodal starts by unrestricted shell radial cosine moment refit. Smaller 13/28/56/96/228/330 fail norms .01937/.02825/.007226/.0005857/.0003231/.0003891; q18 N466/450 failed .0007299/.08902, no valid proposal. `shell_density_release.py`, seeds2026123110/11.
