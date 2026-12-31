@@ -79,6 +79,7 @@ DIM = {
     "hyperspace_gauss": 4,
 }
 BOX = {"interval", "square", "cube", "tesseract"}
+GAUSS = {"line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"}
 TORUS_R = 2.0  # ring radius of the torus surface (tube radius 1), as in build_atlas.TORUS_R
 # Colors match tools/make_readme_figures.py for light and dark GitHub themes.
 THEMES = {
@@ -428,15 +429,74 @@ def project_3d(pts, center, yaw=0.58, pitch=0.34):
     return np.column_stack((x1, y1)), z2
 
 
+def gaussian_angles(nodes):
+    # Same adaptive extent and semicircle CDF as the Atlas angle view.
+    scale = 1.08 * max(1.0, float(np.max(np.abs(nodes))))
+    u = np.asarray(nodes, dtype=float) / scale
+    return (2.0 / math.pi) * (u * np.sqrt(np.maximum(0.0, 1.0 - u * u)) + np.arcsin(u))
+
+
+def gaussian_relative_weights(nodes, weights):
+    # Normalise in log space before exponentiation to avoid overflow.
+    nodes = np.asarray(nodes, dtype=float)
+    scale = 1.08 * max(1.0, float(np.max(np.abs(nodes))))
+    u = np.minimum(0.999, np.abs(nodes) / scale)
+    with np.errstate(divide="ignore"):
+        logs = np.log(np.abs(weights)) + np.sum(nodes * nodes, axis=1)
+        logs += 0.5 * np.sum(np.log1p(-u * u), axis=1)
+    finite = np.isfinite(logs)
+    scaled = np.zeros(len(weights), dtype=float)
+    if np.any(finite):
+        scaled[finite] = np.exp(logs[finite] - np.max(logs[finite]))
+    return scaled
+
+
+def draw_gaussian(ax, rule, theme):
+    dom = rule["domain"]
+    weights = np.asarray(rule["weights"], dtype=float)
+    nodes = np.asarray(rule["nodes"], dtype=float).reshape(len(weights), DIM[dom])
+    a = gaussian_angles(nodes)
+    sizes = marker_sizes(dom, nodes, weights)
+    colors = np.where(weights < 0, theme["neg"], theme["atlas"])
+    ax.set_facecolor(theme["bg"])
+    if DIM[dom] == 1:
+        q = np.column_stack((a[:, 0], np.zeros(len(weights))))
+        ax.plot([-1, 1], [0, 0], color=theme["dom"], linewidth=1.2)
+        ax.set_ylim(-0.2, 0.2)
+        ax.set_xlim(-1.08, 1.08)
+    elif DIM[dom] == 2:
+        q = a
+        ax.axhline(0, color=theme["dom"], linewidth=1.0)
+        ax.axvline(0, color=theme["dom"], linewidth=1.0)
+        ax.set_xlim(-1.08, 1.08)
+        ax.set_ylim(-1.08, 1.08)
+        ax.set_aspect("equal")
+    else:
+        q, depth = project_3d(a, np.zeros(3))
+        for axis in np.eye(3):
+            ends, _ = project_3d(np.array([-axis, axis]), np.zeros(3))
+            ax.plot(ends[:, 0], ends[:, 1], color=theme["dom"], linewidth=1.0)
+        order = np.argsort(depth)
+        q, sizes, colors = q[order], sizes[order], colors[order]
+        ax.set_xlim(-1.5, 1.5)
+        ax.set_ylim(-1.5, 1.5)
+        ax.set_aspect("equal")
+    ax.scatter(q[:, 0], q[:, 1], s=sizes, c=colors, alpha=0.88, linewidths=0.0, zorder=3)
+    ax.axis("off")
+
+
 def marker_sizes(domain, nodes, weights):
     """Compute scatter marker areas proportional to Jacobian-scaled weights, with >= 1 pixel minimum."""
     n = len(weights)
-    scaled = np.array([trig_weight(domain, p, abs(float(w))) for p, w in zip(nodes, weights)], dtype=float)
+    if domain in GAUSS:
+        scaled = gaussian_relative_weights(nodes, weights)
+    else:
+        scaled = np.array([trig_weight(domain, p, abs(float(w))) for p, w in zip(nodes, weights)], dtype=float)
     mean_w = float(np.mean(scaled)) if n > 0 else 1.0
     if not (mean_w > 0.0):
         mean_w = 1.0
     rel = scaled / mean_w
-    if domain == "interval":
+    if DIM[domain] == 1:
         base = max(18.0, min(180.0, 900.0 / max(n, 1) ** 0.75))
     elif DIM[domain] == 2 or domain in ("sphere", "torus"):
         base = max(6.0, min(220.0, 2200.0 / max(n, 1) ** 0.82))
@@ -450,6 +510,8 @@ def marker_sizes(domain, nodes, weights):
 def angles_4d(dom, nodes):
     """Angle coordinates of the 4D nodes: arcsin(x) / (pi / 2) on the tesseract, arcsin(sqrt(lambda)) / (pi / 2) with the four
     barycentric coordinates x_1 .. x_4 on the pentatope; four columns in [-1, 1] resp. [0, 1]."""
+    if dom == "hyperspace_gauss":
+        return gaussian_angles(nodes)
     if dom in ("hyperball", "sphere3"):
         return nodes
     if dom == "tesseract":
@@ -463,12 +525,19 @@ def draw_rule_4d(fig, rule, theme):
     weights = np.asarray(rule["weights"], dtype=float)
     a = angles_4d(dom, np.asarray(rule["nodes"], dtype=float).reshape(len(weights), 4))
     round4 = dom in ("sphere3", "hyperball")
-    lo = -1.0 if dom == "tesseract" or round4 else 0.0
-    sizes = 2.0 + 60.0 * np.abs(weights) / max(float(np.abs(weights).max()), 1e-300)
+    gaussian = dom == "hyperspace_gauss"
+    lo = -1.0 if dom == "tesseract" or round4 or gaussian else 0.0
+    if gaussian:
+        sizes = marker_sizes(dom, np.asarray(rule["nodes"], dtype=float).reshape(len(weights), 4), weights)
+    else:
+        sizes = 2.0 + 60.0 * np.abs(weights) / max(float(np.abs(weights).max()), 1e-300)
     for k, (i, j) in enumerate(((0, 1), (2, 3))):
         ax = fig.add_subplot(1, 2, k + 1)
         ax.set_facecolor(theme["bg"])
-        if round4:
+        if gaussian:
+            ax.axhline(0, color=theme["dom"], linewidth=1.0)
+            ax.axvline(0, color=theme["dom"], linewidth=1.0)
+        elif round4:
             ax.add_patch(Circle((0, 0), 1, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
         else:
             ax.add_patch(Rectangle((lo, lo), 1.0 - lo, 1.0 - lo, fill=False, edgecolor=theme["dom"], linewidth=1.4, zorder=1))
@@ -484,6 +553,8 @@ def draw_rule_4d(fig, rule, theme):
 def draw_rule(ax, rule, theme):
     """Draw a single cubature rule in angle coordinates on the regular domain."""
     dom = rule["domain"]
+    if dom in GAUSS:
+        return draw_gaussian(ax, rule, theme)
     weights = np.asarray(rule["weights"], dtype=float)
     nodes = np.asarray(rule["nodes"], dtype=float).reshape(len(weights), DIM[dom])
     transformed = np.array([regular_point(dom, angle_point(dom, p)) for p in nodes], dtype=float)
@@ -619,25 +690,6 @@ def draw_rule(ax, rule, theme):
     ax.axis("off")
 
 
-GAUSS_SURROGATE = {"line_gauss": "interval", "plane_gauss": "square", "space_gauss": "cube", "hyperspace_gauss": "tesseract"}
-
-
-def gauss_surrogate(rule):
-    """Preview copy of a whole-space rule e^(-r^2): nodes x -> semicircle law u = F(x / R), R = 1.08 max|x| (as the site's angle view),
-    then x' = sin(pi u / 2), so that the box domain's angle map arcsin(x') / (pi / 2) gives u again. Only used to draw the picture."""
-    dom = GAUSS_SURROGATE[rule["domain"]]
-    d = DIM[dom]
-    w = np.asarray(rule["weights"], dtype=float)
-    x = np.asarray(rule["nodes"], dtype=float).reshape(len(w), d)
-    big = max(float(np.max(np.abs(x))), 1.0) * 1.08
-    s = np.clip(x / big, -1.0, 1.0)
-    u = (2.0 / math.pi) * (s * np.sqrt(np.maximum(0.0, 1.0 - s * s)) + np.arcsin(s))
-    out = dict(rule)
-    out["domain"] = dom
-    out["nodes"] = np.sin(0.5 * math.pi * u).tolist()
-    return out
-
-
 def render_rule(rule, out_dir, rule_filename=None):
     """Render light and dark PNGs for one rule and return its manifest entry."""
     rule_id = str(rule["id"])
@@ -647,25 +699,20 @@ def render_rule(rule, out_dir, rule_filename=None):
     deg = int(rule["degree"])
     pts = int(rule["points"])
     qual = str(rule["quality"])
-    if dom in GAUSS_SURROGATE:
-        draw_source = gauss_surrogate(rule)
-        ddom = draw_source["domain"]
-    else:
-        draw_source, ddom = rule, dom
-    figsize = (5.4, 2.2) if ddom == "interval" else (4.6, 4.7)
+    figsize = (5.4, 2.2) if DIM[dom] == 1 else (4.6, 4.7)
 
     files = {}
     for theme_name, theme in THEMES.items():
-        if DIM[ddom] == 4:
+        if DIM[dom] == 4:
             fig = plt.figure(figsize=(6.4, 3.4), facecolor=theme["bg"])
-            draw_rule_4d(fig, draw_source, theme)
+            draw_rule_4d(fig, rule, theme)
         else:
             fig, ax = plt.subplots(figsize=figsize, facecolor=theme["bg"])
-            draw_rule(ax, draw_source, theme)
+            draw_rule(ax, rule, theme)
         fig.suptitle(display_name, color=theme["ink"], fontsize=11.0, fontweight="bold", y=0.965)
-        if ddom == "interval":
+        if DIM[dom] == 1:
             fig.subplots_adjust(left=0.04, right=0.96, top=0.78, bottom=0.08)
-        elif DIM[ddom] == 4:
+        elif DIM[dom] == 4:
             fig.subplots_adjust(left=0.03, right=0.97, top=0.86, bottom=0.03)
         else:
             fig.subplots_adjust(left=0.03, right=0.97, top=0.90, bottom=0.03)
