@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g5",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Levenberg-Marquardt on moments in an orthonormal basis, weights fixed to the theoretical weights, angle coordinates, random start, invariant under a group of order 5, then nodes deleted one orbit at a time (lightest first) and solved again.",
  "reproduce": {"script": "code/tw4d_drop.py", "seed": 0, "command": "python code/tw4d_drop.py pentatope:15:c5:200:0:1:3600:2500"},
  "nodes": [
@@ -982,5 +982,7 @@
   [0.3994765875145677, 0.0030624546023917546, 0.4066158567384441, 0.04391587138264959, 2.0605574792004632e-05],
   [0.01645854857675455, 0.4463631936019036, 0.18152244646295135, 0.027585489233801233, 3.995546326678782e-05],
   [0.5491337148842508, 0.10157551595724595, 0.26782996582862667, 0.05990205171780411, 5.051763826679942e-05]
- ]
+ ],
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 10: requested work limit exceeded"},
+ "interpolation": {"degree": 9, "condition": 12.338926273644137}
 }
