@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-18-650-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/torus/CA-Q3-18-650-PI-INTP.json",
+ "domain": "torus",
+ "degree": 18,
+ "points": 650,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f3387b22ed543cac",
+ "stored": {
+  "res_bound": 2.185537336127555e-16,
+  "res_ok": true,
+  "margin_exact": -6.661338147750939e-16,
+  "minw_exact": 1.5804231432149273e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 3.4695938233307454e-10,
+  "equations": 650,
+  "unknowns": 650,
+  "group": 1,
+  "order_m": 1
+ },
+ "seconds": 9.54,
+ "ok_stored": true,
+ "ok_exist": true
+}
