@@ -7,7 +7,7 @@
  "points": 57,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Warm two-rule union and high-only elimination; lower source CA-C4-04-16-PI-MPC. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Successive one-node eliminations (45 → 44 → 43) with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
@@ -72,5 +72,6 @@
   [0.8586024499850542, -0.17853779624009158, 0.9910262417905713, -0.1607256920093183, 0.19847715376103223]
  ],
  "embedding": {"degree": 4, "points": 16, "weights": [[0, 0.5497597320436777], [1, 0.4106594041881632], [2, 1.2142121967959898], [3, 0.8470127890926581], [4, 0.41132284223326454], [5, 0.7419625341097825], [6, 1.4236284764350888], [7, 2.8509814771367457], [8, 0.8351722344543256], [9, 0.9981938539050204], [10, 0.8467428828073541], [11, 0.6572407503296929], [12, 0.6683251311362189], [13, 1.1599598361039327], [14, 0.9837381312705282], [15, 1.4010877279575435]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"1815932cde5f43abcdbed43e09bb85a1dd83655f86e68459c430db58237920ff","stored_res_bound":2.3924453075150622e-15,"mode":"joint-krawczyk","dist":2.2911841288152453e-12,"equations":280}}
+ "certificate": {"status":"proven","proved":true,"sha":"1815932cde5f43abcdbed43e09bb85a1dd83655f86e68459c430db58237920ff","stored_res_bound":2.3924453075150622e-15,"mode":"joint-krawczyk","dist":2.2911841288152453e-12,"equations":280}},
+ "interpolation": {"degree": 3, "condition": 3.36128308407109}
 }
