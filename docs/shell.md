@@ -48,3 +48,5 @@
 - Current-density TW even q4/14, q6/30, q8/58, q10/97, q14/229, q16/340 from next odd warm antipodal starts by unrestricted shell radial cosine moment refit. Smaller 13/28/56/96/228/330 fail norms .01937/.02825/.007226/.0005857/.0003231/.0003891; q18 N466/450 failed .0007299/.08902, no valid proposal. `shell_density_release.py`, seeds2026123110/11.
 
 - Shell O_h q13/168 fills the cell previously covered by q15/204: q13 sphere/78 radial Gaussian product312→288→264→240→216→192→186→180→168 (`shell_sym_warm.py`, seed202612311626). Smaller deletions 144/156/162 and orbit demotions failed, best norm .004608 at152; stock res5.464e-15, minw.00763467, margin.000194697, sep.119306, numerical family PASS.
+
+- Shell symmetric q19: warm release of q21/502 plus orbit deletion 502→478→430, followed by relative-moment polishing (`shell_sym_warm.py --warm`, seed202612312126/27). Independent stock residual1.70e-15, minw1.30e-6, margin6.85e-6, sep.06896, family check PASS. Smaller382 and406 failed (best406 whitened1.35e-10, above solver threshold); product730→658 dominated. Strict CI pending.
