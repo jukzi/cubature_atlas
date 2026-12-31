@@ -8,7 +8,7 @@
  "family": "minimal_fully_symmetric",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Compact smooth orbit-mass fading from CA-W3-40-3745-PI-MSYM, reoptimizing all invariant coordinates with fixed fading mass. Compact orthogonal D3h degree continuation from CA-W3-41-3787-PI-MPC with angular farthest and orbit removal; bounded positive orbit refits. Compact smooth orbit-mass fading from CA-W3-41-3992-PI-MSYM, reoptimizing all invariant coordinates with fixed fading mass. Compact orthogonal D3h degree continuation from CA-W3-27-1080-PI-DW with angular farthest and orbit removal; bounded positive orbit refits. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
  "reproduce": {"script": "code/prism_compact_fade.py", "seed": 42, "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/sym/PI/prism/CA-W3-41-3992-PI-MSYM.json && python code/prism_compact_fade.py --from-rule rules/atlas/sym/PI/prism/CA-W3-41-3992-PI-MSYM.json --family minimal_pointcount_for_degree_n_PI --degree 41 --seconds 140.0 --tries 60 --out results && python code/prism_compact_extend.py --from-rule rules/atlas/asym/PI/prism/CA-W3-41-3787-PI-MPC.json --family minimal_fully_symmetric --degree 40 --target 3542 --max-target 3786 --seconds 153.0 --tries 4 --seed 1446915834 --out results && python code/prism_compact_fade.py --from-rule results/CA-W3-40-3745-PI-MSYM.json --family minimal_fully_symmetric --degree 40 --seconds 45.0 --tries 12 --out results"},
@@ -3693,5 +3693,6 @@
   [0.3333333333333333, 0.3333333333333333, -0.20065421690126176, 0.001346036795764948],
   [0.3333333333333333, 0.3333333333333333, 0.20065421690126176, 0.001346036795764948]
  ],
- "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pri/expanded_hp/(degree,nodes)=(27,1080).csv"
+ "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pri/expanded_hp/(degree,nodes)=(27,1080).csv",
+ "embedding": {"degree":38,"status":"unavailable","reason":"degree 27: requested work limit exceeded"}
 }
