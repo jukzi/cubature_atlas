@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Near-antipodal projection of CA-B3-17-738-PI-EQW, moment-balanced pair thinning [738, 736, 734, 732], Cartesian Gegenbauer/Jacobi orthogonal fixed-weight Gauss-Newton refit. Near-antipodal projection of CA-B3-17-746-PI-EQW, moment-balanced pair thinning [746, 744, 742, 740, 738], Cartesian Gegenbauer/Jacobi orthogonal fixed-weight Gauss-Newton refit. Near-antipodal projection of CA-B3-17-748-PI-EQW, moment-balanced pair thinning [748, 746], Cartesian Gegenbauer/Jacobi orthogonal fixed-weight Gauss-Newton refit. Near-antipodal projection of CA-B3-19-882-PI-EQW, moment-balanced pair thinning [882, 780, 778, 776, 774, 772, 770, 768, 766, 764, 762, 760, 758, 756, 754, 752, 750, 748], Cartesian Gegenbauer/Jacobi orthogonal fixed-weight Gauss-Newton refit. Antipodal Halton volume grid with nearest-node relaxation, degree continuation, exact equal-weight Cartesian Gegenbauer/Jacobi orthogonal fit and unrestricted fixed-weight polish.",
  "reproduce": {"script": "code/round_equal_free_warm.py", "seed": [201, 202, 203, 205], "command": "python code/ball_equal_warm_thin.py --from-rule rules/atlas/asym/equal_weights/ball/CA-B3-19-882-PI-EQW.json --degree 17 --points 780 --mode balanced --seed 201 --seconds 105 --max-removals 16 --step 2 --out results/ball-warm && python code/ball_equal_warm_thin.py --from-rule results/ball-warm/CA-B3-17-748-PI-EQW.json --degree 17 --points 746 --mode close --seed 202 --seconds 40 --max-removals 0 --step 2 --out results/ball-close && python code/ball_equal_warm_thin.py --from-rule results/ball-close/CA-B3-17-746-PI-EQW.json --degree 17 --points 744 --mode nearest --seed 203 --seconds 32 --max-removals 3 --step 2 --out results/ball-nearest && python code/ball_equal_warm_thin.py --from-rule results/ball-nearest/CA-B3-17-738-PI-EQW.json --degree 17 --points 736 --mode close --seed 205 --seconds 45 --max-removals 2 --step 2 --out results/ball-final && python code/round_equal_free_warm.py --source rules/atlas/asym/equal_weights/ball/CA-B3-17-732-PI-EQW.json --degree 16 --counts 710 690 670 650 630 610 590 570 --seed 42 --seconds 65 --mode nearest --jitter 0.001 --out results && python code/round_equal_free_warm.py --source results/CA-B3-16-590-PI-EQW.json --degree 16 --counts 590 589 588 585 --seed 518 --seconds 35 --mode nearest --jitter 0.004 --out results && python code/round_equal_free_warm.py --source results/CA-B3-16-585-PI-EQW.json --degree 16 --counts 585 584 583 582 --seed 519 --seconds 25 --mode nearest --jitter 0.002 --out results"},
  "nodes": [
@@ -597,5 +597,7 @@
   [0.3436556282681789, 0.3063096319695244, 0.7175383968864892, 0.007160325136386992],
   [0.1356447245401844, 0.0628031499431726, -0.3824433756668687, 0.007160325136386992],
   [-0.4758532393655208, -0.6621510979739363, 0.23241272457984757, 0.007160325136386992]
- ]
+ ],
+ "embedding": {"degree":14,"status":"unavailable","reason":"degree 14: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 3415.3230073330465}
 }

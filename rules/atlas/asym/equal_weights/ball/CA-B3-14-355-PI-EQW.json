@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Antipodal Halton volume grid with nearest-node relaxation, degree continuation, exact equal-weight Cartesian Gegenbauer/Jacobi orthogonal fit and unrestricted fixed-weight polish. Closest antipodal pair deletion 400→396.",
  "reproduce": {"script": "code/round_equal_free_warm.py", "seed": 42, "command": "python code/ball_equal_free_search.py --degree 15 --points 400 --family equal_weights --seed 42 --seconds 135.0 --max-removals 2 --out DIR && python code/round_equal_free_warm.py --source rules/atlas/asym/equal_weights/ball/CA-B3-15-396-PI-EQW.json --degree 14 --counts 395 394 392 388 384 380 370 --seed 42 --seconds 60 --out results && python code/round_equal_free_warm.py --source results/CA-B3-14-370-PI-EQW.json --degree 14 --counts 369 365 360 355 350 345 340 335 330 325 320 315 --seed 42 --seconds 70 --mode nearest --jitter 0.0 --out results"},
  "nodes": [
@@ -367,5 +367,7 @@
   [-0.706247968517184, -0.6154612252874055, -0.25765668878007775, 0.011799409027567298],
   [-0.017130527882115033, -0.29918810414514746, -0.7790104654790768, 0.011799409027567298],
   [0.054992713877597146, 0.8254052875005108, 0.10004869034658836, 0.011799409027567298]
- ]
+ ],
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 171.73912699145473}
 }
