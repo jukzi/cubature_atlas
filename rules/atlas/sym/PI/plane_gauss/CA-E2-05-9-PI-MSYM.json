@@ -1,0 +1,28 @@
+{
+ "id": "CA-E2-05-9-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "plane_gauss",
+ "degree": 5,
+ "dimension": 2,
+ "points": 9,
+ "quality": "PI",
+ "symmetry": "d4",
+ "nodes": [
+  [0.0, 0.0, 1.3302838814070546],
+  [0.0, -1.198960146083228, 0.38007639003636334],
+  [0.0, 1.198960146083228, 0.38007639003636334],
+  [-1.198960146083228, 0.0, 0.38007639003636334],
+  [1.198960146083228, 0.0, 0.38007639003636334],
+  [-1.2817343537560333, -1.2817343537560333, 0.07275080300932837],
+  [-1.2817343537560333, 1.2817343537560333, 0.07275080300932837],
+  [1.2817343537560333, -1.2817343537560333, 0.07275080300932837],
+  [1.2817343537560333, 1.2817343537560333, 0.07275080300932837]
+ ],
+ "status": "proposed",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian.",
+ "reproduce": {"script": "code/gaussian_symmetric_search.py", "seed": 42, "command": "python code/gaussian_symmetric_search.py --domain plane_gauss --degree 5 --target 9 --tries 3 --seed 42 --seconds 13.0 --family minimal_fully_symmetric --out results"},
+ "_symkey": "d4",
+ "_symorder": 8
+}
