@@ -1,0 +1,31 @@
+{
+ "id": "CA-T3-04-11-PI-EMB",
+ "family": "embedded",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 4,
+ "points": 11,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Weights w_i = (1/6) sqrt(l1 l2 l3 l4)_i / sum_j sqrt(l1 l2 l3 l4)_j (not unknowns), only the nodes solved with Levenberg-Marquardt in the sphere angles (lambda = u^2); start: barycentric lattice with the nodes closest to the boundary removed",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": 155, "command": "python code/theoretical_weights.py --domain tetra --degrees 4 --out /tmp/w/gen/tetra7 && python code/embedded_layout_search.py --domain tetra --degree 4 --high 11 --low 4 5 6 --seed 155 --seconds 20 --out results"},
+ "nodes": [
+  [0.08936763058095724, 0.09678578904716827, 0.7263576700045996, 0.010995050132350769],
+  [0.26697469131835044, 0.2732203456181181, 0.18991003384898644, 0.04632018492630072],
+  [0.3640010710754321, 0.00708833899463523, 0.44972048422824257, 0.014736064962784349],
+  [0.14438648968331175, 0.01999579571481593, 0.15554546382311912, 0.012707445457058661],
+  [0.024871275834462067, 0.6837142858148559, 0.14669799809966108, 0.013023086337215469],
+  [0.6815767407783015, 0.14148777162061207, 0.1516133984311807, 0.01311730942723498],
+  [0.1831485463227228, 0.38722471322778945, 0.42959165829125484, 0.01392852418896159],
+  [1.4993933511590215e-06, 0.18258271840982038, 0.4443471325594622, 0.01394282583302605],
+  [0.6098872877896587, 0.0700756460614087, 0.011614952112963652, 0.0096023805808271],
+  [0.31522081657706397, 0.614514456487073, 1.4515506046707851e-05, 0.008752912175511138],
+  [0.07213038392163164, 0.2973995754894491, 0.009438616669413775, 0.009540882645395796]
+ ],
+ "embedding": {"degree": 2, "points": 6, "weights": [[0, 0.023379575489474246], [1, 0.07527162149538028], [2, 0.0003267726536804468], [3, 0.02273584049825506], [4, 0.02216951818972701], [5, 0.02278333834014962]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"2b9e818ad7a46445133348d90c1e7d70b3066e9d5e721b75cab139cc63e91b0f","stored_res_bound":1.3199832280483607e-16,"mode":"joint-krawczyk","dist":4.3759749322637297e-14,"equations":45}},
+ "interpolation": {"degree": 2, "condition": 1.9285950745489173}
+}

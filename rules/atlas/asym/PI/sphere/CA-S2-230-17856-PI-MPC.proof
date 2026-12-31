@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-230-17856-PI-MPC",
+ "file": "rules/atlas/asym/PI/sphere/CA-S2-230-17856-PI-MPC.json",
+ "domain": "sphere",
+ "degree": 230,
+ "points": 17856,
+ "quality": "PI",
+ "status": null,
+ "sha": "476e376e5ae48328",
+ "stored": {
+  "res_bound": 1.452088462205446e-15,
+  "res_ok": true,
+  "margin_exact": -3.730750051114744e-16,
+  "minw_exact": 0.00028407045027875166,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.2504699648719895e-15,
+  "mode": "sym24",
+  "equations": 2224,
+  "unknowns": 2232,
+  "dist": 5.4777371827067e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2139.71,
+ "ok_stored": true,
+ "ok_exist": true
+}

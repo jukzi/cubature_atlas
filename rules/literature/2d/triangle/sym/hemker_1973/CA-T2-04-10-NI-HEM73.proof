@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-04-10-NI-HEM73",
+ "file": "rules/literature/2d/triangle/sym/hemker_1973/CA-T2-04-10-NI-HEM73.json",
+ "domain": "triangle",
+ "degree": 4,
+ "points": 10,
+ "quality": "NI",
+ "status": null,
+ "sha": "0f335d932a00f827",
+ "stored": {
+  "res_bound": 9.764550279456365e-15,
+  "res_ok": true,
+  "margin_exact": 0.08333333333333333,
+  "minw_exact": -0.35555555555555557,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.551115123125788e-17,
+  "kratio": 0.6666666666666677,
+  "mode": "sym6",
+  "equations": 8,
+  "unknowns": 11,
+  "dist": 2.77555922689743e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

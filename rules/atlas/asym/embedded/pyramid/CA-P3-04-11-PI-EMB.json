@@ -1,0 +1,31 @@
+{
+ "id": "CA-P3-04-11-PI-EMB",
+ "family": "embedded",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 4,
+ "points": 11,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Retained the symmetric node count of CA-P3-04-10-PI-SYM. C4v orbits ccad (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": 156, "command": "python code/pyramid_symmetric.py --out results && python code/pyramid_pi.py --symmetric results --out results && python code/embedded_layout_search.py --domain pyramid --degree 4 --high 11 --low 4 5 --seed 156 --seconds 12 --out results"},
+ "nodes": [
+  [0.6857208372585116, -0.3341966012082117, 0.035014692793464613, 0.1023625500679404],
+  [-0.32270295903287943, 0.6948727968390206, 0.028902096679737525, 0.0952159831580437],
+  [0.247377373151771, 0.25031578068525506, 0.4994157100942411, 0.15215481012328863],
+  [-0.47553948801673024, -0.46518736256835636, 0.27562096568780675, 0.16837037764607324],
+  [-0.08952050315371796, -0.0850179033266372, 0.7030994636701874, 0.10427143362627406],
+  [0.647382409444232, 0.6442551874609213, 0.12609552569982682, 0.11493002987339479],
+  [0.5635656305975746, -0.5859873676400242, 0.3134809593142425, 0.09852629674098225],
+  [-0.9268459713279767, -0.14597051866050642, 0.01047777413432521, 0.05305785114424825],
+  [-0.5974800386238754, 0.5852832373457717, 0.3048828960583424, 0.09510511932576399],
+  [-0.15676285621014815, -0.9171141598433812, 0.017020842424269933, 0.05614711434260622],
+  [-0.009659831702609317, 0.015054451184893979, 0.18896607240717578, 0.29319176728471774]
+ ],
+ "embedding": {"degree": 2, "points": 4, "weights": [[0, 0.2593024577000097], [1, 0.25452540310179017], [2, 0.40673309886842773], [3, 0.4127723736631057]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"7c90ded13ea1805f640505ec8b10fe5a9d35d664c546e8dcb07e43336b66216a","stored_res_bound":3.0278128185856005e-15,"mode":"joint-krawczyk","dist":9.708503871165045e-13,"equations":45}},
+ "interpolation": {"degree": 2, "condition": 2.1625990882247894}
+}

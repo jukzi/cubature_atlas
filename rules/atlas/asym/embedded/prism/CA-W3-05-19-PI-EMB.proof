@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-05-19-PI-EMB",
+ "file": "rules/atlas/asym/embedded/prism/CA-W3-05-19-PI-EMB.json",
+ "domain": "prism",
+ "degree": 5,
+ "points": 19,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "dddee99569142c8a",
+ "stored": {
+  "res_bound": 1.1214995017742381e-14,
+  "res_ok": true,
+  "margin_exact": 2.0468063147791562e-05,
+  "minw_exact": 0.016350113466097195,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4304212552678451e-16,
+  "kratio": 0.6666666667989013,
+  "mode": "full",
+  "equations": 56,
+  "unknowns": 76,
+  "dist": 5.286372525345648e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
