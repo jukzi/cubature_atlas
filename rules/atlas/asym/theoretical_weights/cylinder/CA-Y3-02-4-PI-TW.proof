@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-02-4-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-02-4-PI-TW.json",
+ "domain": "cylinder",
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f7602e08710f03fa",
+ "stored": {
+  "res_bound": 1.0773600560053266e-16,
+  "res_ok": true,
+  "margin_exact": 0.1864403262718255,
+  "minw_exact": 1.4856286812366972,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 6.489283237856928e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 10,
+  "unknowns": 16,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.8864846731272654e-16,
+  "dw": 6.489283231367643e-16
+ },
+ "seconds": 0.16,
+ "ok_stored": true,
+ "ok_exist": true
+}

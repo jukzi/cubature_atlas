@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.8033816732396647, 0.5302536806742819, 0.18412122273657935, 0.3457143322924648],
   [-0.0050773234226949866, 0.6334027819382857, 0.649043616414289, 0.7641992137638981],
@@ -25,5 +25,8 @@
   [-0.7787023701807019, 0.4677816103008345, 0.05922744464386612, 0.5418055078874641]
  ],
  "method": "Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
- "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python /home/user/cubature_atlas/code/gap_search.py --out cylinder --central --tries 8 cylinder 5 TW 16 && python code/cylinder_tw_orthogonal.py --source source/CA-Y3-05-16-PI-TW.json --degree 4 --start 16 --free --seed 2026123111 --seconds 25 --out best"}
+ "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python /home/user/cubature_atlas/code/gap_search.py --out cylinder --central --tries 8 cylinder 5 TW 16 && python code/cylinder_tw_orthogonal.py --source source/CA-Y3-05-16-PI-TW.json --degree 4 --start 16 --free --seed 2026123111 --seconds 25 --out best"},
+ "embedding": {"degree":2,"status":"found","points":10,"quality":"PI","weights":[[0,0.6331002281061324],[1,0.3397491259504352],[3,0.6159171598346923],[4,0.7727045761807898],[5,0.310870318397242],[7,0.44686813341263976],[8,0.85348301963151],[9,0.23194500754421682],[10,1.3292299469868571],[11,0.7493177911350702]],
+ "certificate": {"status":"proven","proved":true,"sha":"04c2150bffdd47e796ad8ffabd0428e0766353e551636b01f21b0b1632e1acbb","stored_res_bound":1.4275009297301363e-16,"mode":"upper-box-lower-weights","dist":8.098697740934052e-10,"equations":10,"proof_sha":"4fa8b5335244f285cef3b551f0cd2af5c43ba0d52e70c5f0c840f8f3a68564c3"}},
+ "interpolation": {"degree": 2, "condition": 2.216901234497735}
 }
