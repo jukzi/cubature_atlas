@@ -12473,9 +12473,10 @@
   [0.16097397715251516, 0.3247309284568655, 0.27850360916009276, 7.035861776129568e-05],
   [0.2357914852305265, 0.3247309284568655, 0.27850360916009276, 7.035861776129568e-05]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with minimal_sym_elim.py and smaller node or orbit trials.",
- "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 1446915965, "command": "python rules/atlas/sym/PI/search.py --domain tetra --degree 55 --seed 1446915965 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 1446915965, "command": "python rules/atlas/sym/PI/search.py --domain tetra --degree 55 --seed 1446915965 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "embedding": {"degree":53,"status":"unavailable","reason":"degree 41: 13244 x 12464 basis, estimated workspace 12372 MiB exceeds 7427 MiB available"}
 }
