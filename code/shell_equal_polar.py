@@ -203,7 +203,9 @@ def main(iteration_cap=220, script="code/shell_equal_polar.py"):
         if residual >= 3e-13 or sep <= 1e-5 or np.linalg.norm(F) > 1e-7:
             continue
         best = p.copy()
-        rid = f"CA-H3-{q}-{N}-PI-EQW"
+        rid = f"CA-H3-{q:02d}-{N}-PI-EQW"
+        source_reproduce = rule.get("reproduce") or {}
+        source_command = source_reproduce.get("command") or ""
         rec = dict(
             id=rid,
             domain="shell",
@@ -215,11 +217,11 @@ def main(iteration_cap=220, script="code/shell_equal_polar.py"):
             origin="found",
             status="proposed",
             author="OpenAI Codex (AI-assisted)",
-            method="Equal weights; rotated antipodal warm degree continuation, radial cosine parametrization and reduced moment Newton fits.",
+            method="Equal weights; radial cosine parametrization and reduced moment Newton fits. " + rule["method"],
             reproduce=dict(
                 script=script,
-                seed=args.seed,
-                command=f'python {script} --degree {q} --from-rule {args.from_rule} --counts {" ".join(map(str,args.counts))} --seconds {args.seconds} {"--asymmetric" if args.asymmetric else ""} --seed {args.seed} --out results',
+                seed=source_reproduce.get("seed") if source_reproduce.get("seed") is not None else args.seed,
+                command=(source_command + " && " if source_command else "") + f'python {script} --degree {q} --from-rule {args.from_rule} --counts {" ".join(map(str,args.counts))} --seconds {args.seconds} {"--asymmetric" if args.asymmetric else ""} --seed {args.seed} --out results',
             ),
             nodes=nodes.tolist(),
             weights=weights.tolist(),

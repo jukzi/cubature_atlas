@@ -42,3 +42,6 @@ The square of a reproducing kernel polynomial has degree 50. Evaluating it in th
 - Embedded q13/15 K55/H79, q14/16 K65/H88, q15/17 K68/H98 from 84/90/103 via joint warm refit and support pruning; stock upper residuals <=7.07e-16, joint strict distances <=1.12e-10. H78 best3.768e-9, H87 best1.607e-6 and K64 best1.263e-6, H97 3.04e-5. `embedded_high_seed.py`, `embedded_cert_prune.py`.
 
 - Positive unisolvent q1/3,q2/6,q17/171,q19/210,q20/231 from rotated Jacobi radial and uniform azimuthal products by support elimination; stock checks pass, residual <=8.49e-16, q17 condition679.92. All N=dim(P_q), smaller N cannot interpolate degree q. `code/round_interpolation_rank.py`.
+
+- Embedded q16/18 H112/K82 warm q25/114 upper q21/84 lower: short fit2.52e-11, extended 35s fit1.85e-13 but failed stock pair acceptance. H114/K86 best8.267e-12 also not admissible. q17/19 H118/K85 best1.309e-8; no candidate.
+- Fixed mass degree 16 from proven q17/128: unrestricted polar Zernike Newton and cyclic fresh starts failed; gradual single-mass fade .8→0, deleting then jittering near pairs, gives 127→126 (residual4.37e-15, margin .02807, sep .000534). q125 fade failed best5.68e-4; q18 from q19/172→170, smaller169–164 failed best6.78e-4. `disk_equal_fade.py`, `round_equal_free_warm.py`.

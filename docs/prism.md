@@ -44,3 +44,5 @@
 - Interpolatory q1–9 and q16–20: three exact positive Duffy product measures of orders m,m+1,m+2 (m=ceil((q+1)/2)), with cyclic barycentric permutations, supply a full-rank candidate pool. QR selection and positive simplex pivots reduce this to dim(P_q) independent nodes; a square Dubiner solve gives the weights. Counts 4,10,20,35,56,84,120,165,220 and 969,1140,1330,1540,1771, all numerically exact (stock residual <=1.69e-15), no further reduction possible in the interpolatory family. See `code/volume_interpolation_eliminate.py`.
 
 - Fixed-density lower-degree continuation q13/191 to q12/152, by inverse Duffy angle mapping and removal of low-weight/near-neighbour nodes in batches 5→2→1; q12/150 failed best1.301e-4, q12/151 best8.744e-6. Stock residual8.88e-16, density deviation1.61e-16, margin .00124528, separation.08235; heuristic 152. `code/facet_tw_warm_degree.py`.
+
+- Fixed-density lower-degree continuation q15/283→q14/227 (heuristic227), inverse Duffy angle mapping and node deletion batches 5→2→1; N223 best2.767e-4, N226 failed. Stock residual1.721e-15, density3.597e-16, margin9.187e-5, separation.06568. Existing `facet_tw_warm_degree.py`.

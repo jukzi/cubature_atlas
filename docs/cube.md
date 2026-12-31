@@ -101,3 +101,7 @@ A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trim
 - Cube embedded q6/8 K32/H56 (65→56), degree10/71 upper, degree8/42 lower, seed753 and prune752. H55 best .001217; smaller direct q9 source H59/K23 best .001622. Stock upper2.22e-16 lower1.28e-16 joint distance7.753e-14, ordinary rigorous <=5.6e-15 dist4.4e-14; margin9.42e-6 minw.001814 sep.1700. `embedded_high_seed.py` and `embedded_cert_prune.py`.
 
 - Embedded q7/9 K34/H68 using inversion-symmetric matching of q11/81 upper and q7/26 lower warm rules; stock5.55e-17, joint4.81e-17 distance3.99e-14. H66/K36 best3.16e-4, H64/K40 best1.91e-3; asymmetric H68/K35 best7.03e-4. `embedded_cube_central.py`.
+
+- Fixed-density unrestricted q12: release q13/217 into all Legendre parities, single-node warm deletion 217→197→177→157→152; stock residual3.123e-16, density deviation0, margin .0010417, separation .23212. Actual lower N151 best1.405e-4 and N150 best5.757e-4, neither exact. `code/cube_theoretical_release.py`.
+- q14 warm release of q15/344→320→296→272→248→242→236→230→227, stock residual6.939e-17, density2.398e-16, margin.00044477, separation.14535; N224 best6.56e-4, N226 failed. Same unrestricted solver, no artificial parameter-count cutoff.
+- Embedded q8/10 H91/K51 from q12/114 and q10/71 warm rules failed best .03183; no candidate.
