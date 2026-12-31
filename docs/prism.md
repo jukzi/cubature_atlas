@@ -25,3 +25,5 @@
 - Embedded q1/3: K2/H6 fully shared PI, joint distance4.328e-13; K1/H6 five attempts min .1825. q3/5 H18/K6–7 best .001959; no valid candidate. `code/embedded_layout_search.py`.
 
 - Embedded q4/6 K13/H28 fully shared PI, stock35/44, K12 missed .0008063; H27 best .00431. q5/7 H39 K19/21 best .002007. Joint lower3.12e-13 dist5.195e-10; upper2.4e-13 dist6.3e-13; stock family PASS. Seed482.
+
+- Prism BC q20 elevation from proven q19/844 replacing independent traces and adding interior product orbits: 1027→1021→1018→1012→1011. N1009 missed1.028e-6 and 1024 2.513e-8. Stock residual5.55e-16, minw8.403e-7 sep.01167. Existing `prism_sbp_degree_warm.py` and `prism_sbp_resume.py`. CI rigorous proof pending.

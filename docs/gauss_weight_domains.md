@@ -27,6 +27,11 @@ Do not confuse the domains with Gauss rules: Gauss–Hermite rules are only the 
 - Examples tab: five test functions with exact reference integrals (`tools/precompute_reference_integrals.py`,
   `gauss_weight_references`).
 
+## Positive interpolation support elimination
+
+- Rotated exact Gauss–Hermite product feasible supports, QR and positive simplex pivots (`gaussian_interpolation_eliminate.py`) succeed where large LP timed out. E2 q10–20 exact ranks66–231 (cond5.25e4..3.005e9, residual≤8.65e-14), E3 q10–18 ranks286–1330 (cond2.47e5..5.78e9, res≤7.64e-14), E4 q9–12 ranks715/1001/1365/1820 (cond3.36e5..2.47e7, res≤4.84e-15). All stock family checks pass; exact lower rank excludes fewer nodes. q19/20 E3 not attempted.
+- E4 B4 q11/200 by extending actual q9/152 orbit layout with three strata then reducing248→200, `gaussian_symmetric_extend.py`; strict residual≤2.2e-16, witness8.6e-12. N192/184/176 fail .0085218/.0111528/.0244347. Much smaller than pending spherical product576, not claimed global minimum.
+
 ## Literature families
 
 - `gauss_hermite_1952` (`GH`, `line_gauss`): Gauss–Hermite rules with 1 to 100 points (degree 2m−1), 60 digits,
