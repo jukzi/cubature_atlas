@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Balanced warm symmetry-release node deletion from CA-Q3-17-274-PI-EQW in stable Fourier orthogonal moments, damped minimum norm Newton; Antipodal equal-mass fit of whitened independent even polynomial moments; constrained shell or torus surface coordinates and smaller point-count trials.",
  "reproduce": {"script": "code/torus_equal_release.py", "seed": 2026123017, "command": "python code/round_equal_search.py --domain torus --degree 17 --family equal_weights --seed 2026123017 --tries 8 --seconds 120.0 --out results && python code/torus_equal_release.py --from-rule rules/atlas/asym/equal_weights/torus/CA-Q3-17-274-PI-EQW.json --degree 16 --counts 266 262 260 258 257 256 --seconds 40 --seed 2026123110 --deletion-jitter 0.03 --out results"},
@@ -271,5 +271,7 @@
   [-2.7494724794426215, -0.17974768201102434, -0.6553310955459767, 0.30603424499501886],
   [-1.3524143645972917, 0.2633840650112635, 0.7828764793733666, 0.30603424499501886],
   [-2.797311083602401, 0.9136866632215174, -0.33350265645080884, 0.30603424499501886]
- ]
+ ],
+ "embedding": {"degree":14,"status":"no_reduction","points":258,"reason":"numerically full column rank at degree 12"},
+ "interpolation": {"degree": 11, "condition": 19.884938416846175}
 }

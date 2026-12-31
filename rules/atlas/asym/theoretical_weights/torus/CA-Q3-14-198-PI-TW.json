@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Constant theoretical density on the closed torus gives exactly equal weights. Balanced warm symmetry-release node deletion from CA-Q3-15-212-PI-EQW in stable Fourier orthogonal moments, damped minimum norm Newton; Antipodal equal-mass fit of whitened independent even polynomial moments; constrained shell or torus surface coordinates and smaller point-count trials.",
  "reproduce": {"script": "code/torus_equal_release.py", "seed": 2026123015, "command": "python code/round_equal_search.py --domain torus --degree 15 --family equal_weights --seed 2026123015 --tries 8 --seconds 80.0 --out results && python code/torus_equal_release.py --from-rule rules/atlas/asym/equal_weights/torus/CA-Q3-15-212-PI-EQW.json --degree 14 --counts 204 200 198 197 196 --seconds 40 --seed 2026123110 --deletion-jitter 0.03 --out results && python -c \"import json,pathlib;p=pathlib.Path('results/CA-Q3-14-198-PI-EQW.json');r=json.loads(p.read_text());r['id']=r['id'].replace('-EQW','-TW');r['family']='theoretical_weights';p.with_name(r['id']+'.json').write_text(json.dumps(r))\""},
@@ -211,5 +211,7 @@
   [-2.083889596157837, 0.13001933678564725, -0.9961256162353102, 0.3987718949935094],
   [-1.3425611679223417, -0.5477392476156082, 0.8351621048987241, 0.3987718949935094],
   [-1.6894443888136303, 0.21155241055516547, 0.9547648646856554, 0.3987718949935094]
- ]
+ ],
+ "embedding": {"degree":12,"status":"no_reduction","points":198,"reason":"numerically full column rank at degree 10"},
+ "interpolation": {"degree": 9, "condition": 5.187473672415832}
 }
