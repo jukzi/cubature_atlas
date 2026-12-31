@@ -300,6 +300,12 @@
     "u": "https://doi.org/10.1515/rnam.1994.9.6.535"
   },
   {
+    "n": 195,
+    "y": "1995",
+    "t": "A. S. Popov: Cubature formulae for a sphere which are invariant with respect to the tetrahedral group. Zh. Vychisl. Mat. Mat. Fiz. 35(3) (1995), 459–466.",
+    "u": "https://www.mathnet.ru/eng/zvmmf2437"
+  },
+  {
     "n": 64,
     "y": "1996",
     "t": "R. H. Hardin, N. J. A. Sloane: McLaren’s improved snub cube and other new spherical designs in three dimensions. Discrete Comput. Geom. 15(4) (1996), 429–441.",
@@ -376,6 +382,12 @@
     "y": "2001",
     "t": "A. S. Popov: New cubature formulae invariant under the octahedral group of rotations for a sphere. Siberian Journal of Numerical Mathematics 4(3) (2001), 281–284.",
     "u": "https://www.mathnet.ru/eng/sjvm401"
+  },
+  {
+    "n": 193,
+    "y": "2002",
+    "t": "A. S. Popov: The search for the sphere of the best cubature formulae invariant under octahedral group of rotations. Siberian Journal of Numerical Mathematics 5(4) (2002), 367–372.",
+    "u": "https://www.mathnet.ru/eng/sjvm260"
   },
   {
     "n": 13,
@@ -646,6 +658,12 @@
     "y": "2017",
     "t": "Z. Gimbutas, Fully symmetric triangle interpolation/quadrature nodes (triaintq), regenerated after Vioreanu–Rokhlin, version 1.8 (2017).",
     "u": "https://github.com/zgimbutas/triasymq/blob/7cc61227a347dd334bf328c667b2dd1681f04386/tables/triaintq/data_post.m"
+  },
+  {
+    "n": 194,
+    "y": "2017",
+    "t": "A. S. Popov: The cubature formulas on a sphere invariant to the icosahedral group of rotations with inversion. Siberian Journal of Numerical Mathematics 20(4) (2017), 413–423.",
+    "u": "https://doi.org/10.15372/SJNM20170405"
   },
   {
     "n": 41,
