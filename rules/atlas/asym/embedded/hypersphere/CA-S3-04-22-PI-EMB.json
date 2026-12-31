@@ -7,7 +7,7 @@
  "points": 22,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint even moments in antipodal high orbits with independently weighted unrestricted low support. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction.",
@@ -37,5 +37,6 @@
   [-0.5665782779313968, 0.5323293995381262, 0.4052656370080191, 0.48101375117989664, 0.9252754126021274]
  ],
  "embedding": {"degree": 2, "points": 6, "weights": [[0, 3.7011016504085097], [1, 2.4674011002723395], [2, 2.4674011002723395], [3, 3.701101650408509], [4, 3.7011016504085097], [5, 3.7011016504085097]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"7ab6bf17e5e5af144bf3d3e8c2f205057ed2a139a131545390e62d5ebd3c1e17","stored_res_bound":1.9761610761382324e-16,"mode":"joint-surface-krawczyk","dist":7.050486922879234e-15,"equations":69,"antipodal":false}}
+ "certificate": {"status":"proven","proved":true,"sha":"7ab6bf17e5e5af144bf3d3e8c2f205057ed2a139a131545390e62d5ebd3c1e17","stored_res_bound":1.9761610761382324e-16,"mode":"joint-surface-krawczyk","dist":7.050486922879234e-15,"equations":69,"antipodal":false}},
+ "interpolation": {"degree": 2, "condition": 1.145643923738961}
 }
