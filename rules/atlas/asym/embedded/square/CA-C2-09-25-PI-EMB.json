@@ -7,7 +7,7 @@
  "points": 25,
  "quality": "PI",
  "symmetry": "central",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Merge light upper-only point into nearest neighbor; average central inversion pairs. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/diallo_worku_2026/square/CA-C2-09-20-PI-DW.json; nodes and weights unchanged. taken from the literature, moment equations re-checked by the build",
@@ -39,5 +39,7 @@
   [0.929836844392905, 0.2784097959767224, 0.10900900696996671],
   [0.4364088716619854, 0.7219986868489742, 0.21880428129608587]
  ],
- "embedding": {"degree": 7, "points": 12, "weights": [[0, 0.2288081758220323], [1, 0.23190400297462294], [2, 0.23190400297462294], [3, 0.2288081758220323], [4, 0.19378455736833478], [5, 0.18843977306058504], [6, 0.19378455736833478], [7, 0.18843977306058504], [8, 0.5761790303800188], [9, 0.5808844603944057], [10, 0.5808844603944057], [11, 0.5761790303800188]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 7, "points": 12, "weights": [[0, 0.2288081758220323], [1, 0.23190400297462294], [2, 0.23190400297462294], [3, 0.2288081758220323], [4, 0.19378455736833478], [5, 0.18843977306058504], [6, 0.19378455736833478], [7, 0.18843977306058504], [8, 0.5761790303800188], [9, 0.5808844603944057], [10, 0.5808844603944057], [11, 0.5761790303800188]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"6b5619b32d01a22db225a3d9de089e0211048d9f39e17a241ade715f937cb405","stored_res_bound":2.2000000000000002e-16,"mode":"joint-central-krawczyk","dist":2.7523290726478716e-15,"equations":41}},
+ "interpolation": {"degree": 4, "condition": 3.0179757363853112}
 }

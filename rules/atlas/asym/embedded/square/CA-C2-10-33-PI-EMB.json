@@ -7,7 +7,7 @@
  "points": 33,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
@@ -47,5 +47,7 @@
   [0.19985891159527847, -0.9297248409270679, 0.11530471732673478],
   [0.8230516076858361, 0.655243744076542, 0.0892169496307884]
  ],
- "embedding": {"degree": 8, "points": 16, "weights": [[0, 0.45914332714014167], [1, 0.07859111661121686], [2, 0.13010574893667876], [3, 0.13326267959242122], [4, 0.15160088939028718], [5, 0.36129447881731913], [6, 0.09030191359850334], [7, 0.19043337568102597], [8, 0.1819657437209587], [9, 0.2883788209566835], [10, 0.47089869738736406], [11, 0.2984219801487819], [12, 0.06640436886490678], [13, 0.4353371673662392], [14, 0.2015121035515412], [15, 0.4623475882359302]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 8, "points": 16, "weights": [[0, 0.45914332714014167], [1, 0.07859111661121686], [2, 0.13010574893667876], [3, 0.13326267959242122], [4, 0.15160088939028718], [5, 0.36129447881731913], [6, 0.09030191359850334], [7, 0.19043337568102597], [8, 0.1819657437209587], [9, 0.2883788209566835], [10, 0.47089869738736406], [11, 0.2984219801487819], [12, 0.06640436886490678], [13, 0.4353371673662392], [14, 0.2015121035515412], [15, 0.4623475882359302]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"8078337ebecac6955b10788d3947bbd7ba7145e1f1b95c472be1a865f8e32547","stored_res_bound":2.870110915397425e-14,"mode":"joint-krawczyk","dist":2.693264352857106e-10,"equations":111}},
+ "interpolation": {"degree": 6, "condition": 1465685180126.6702}
 }
