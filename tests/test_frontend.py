@@ -1020,7 +1020,7 @@ assert.deepStrictEqual(pair([],10), ['solo','solo']);
 const DOM={triangle:{dim:2}};
 const st={dom:'triangle',pair:['PI','sym']},ruleCatalog={triangle:rules};
 let viewer=rules[3].rule;
-function viewRule(){return viewer;}
+function upperViewRule(){return viewer;}
 compareViewedRule();
 assert.deepStrictEqual(pair(st.pair,11),['lit2','sym']);
 st.pair=['PI','sym'];
