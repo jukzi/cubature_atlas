@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-06-124-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/space_gauss/CA-E3-06-124-PI-EQW.json",
+ "domain": "space_gauss",
+ "degree": 6,
+ "points": 124,
+ "quality": "PI",
+ "status": null,
+ "sha": "9bbc75fa290485ce",
+ "stored": {
+  "res_bound": 6.020845792856636e-17,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.044905870942191194,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 5.197018432093942e-15,
+  "equations": 84,
+  "unknowns": 84,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.41,
+ "ok_stored": true,
+ "ok_exist": true
+}
