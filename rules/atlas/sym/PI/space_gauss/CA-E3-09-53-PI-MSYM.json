@@ -62,11 +62,13 @@
   [1.8838890905986627, -0.9751727510156042, 0.0, 0.02291493002811405],
   [1.8838890905986627, 0.9751727510156042, 0.0, 0.02291493002811405]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian.",
  "reproduce": {"script": "code/gaussian_symmetric_search.py", "seed": 42, "command": "python code/gaussian_symmetric_search.py --domain space_gauss --degree 9 --target 61 --tries 2 --seed 42 --seconds 22.0 --family minimal_fully_symmetric --out results"},
  "_symkey": "full",
- "_symorder": 48
+ "_symorder": 48,
+ "embedding": {"degree":7,"status":"no_reduction","points":53,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 4, "condition": 30.778023453834344}
 }

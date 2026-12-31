@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Normalized orthonormal Hermite products, analytic Jacobian, free coordinates and joint moment fit.",
  "reproduce": {"script": "code/gaussian_search.py", "seed": 97, "command": "python code/gaussian_search.py --domain space_gauss --degree 5 --target 24 --family equal_weights --tries 5 --seconds 30 --seed 97 --out results/e3eq5"},
@@ -37,5 +37,8 @@
   [-0.6366140232808218, 1.2029366422592975, 0.7900615225763491, 0.2320136665346545],
   [-0.1088897998381294, 1.0082466239602819, -1.1995202036262678, 0.2320136665346545],
   [-0.10554986161112555, -0.01955896197471912, 0.3543038355057173, 0.2320136665346545]
- ]
+ ],
+ "embedding": {"degree":3,"status":"found","points":14,"quality":"PI","weights":[[1,0.07816674940914721],[2,0.0673683997474134],[4,0.003167684768264722],[7,1.1569588039233827],[8,0.4962195522589656],[9,0.4796774483552683],[10,0.5026053599534114],[13,0.0781667494091474],[14,0.06736839974741334],[16,0.0031676847682646906],[19,1.1569588039233831],[20,0.4962195522589656],[21,0.4796774483552688],[22,0.5026053599534113]],
+ "certificate": {"status":"proven","proved":true,"sha":"f68e16e1cbd18a44a48323c0ea74c23dd7c609d1899687f0064eb48db27b0f13","stored_res_bound":9.9670456947821e-17,"mode":"joint-central-krawczyk","dist":7.244554799806792e-10,"equations":29}},
+ "interpolation": {"degree": 2, "condition": 1.0000000000003206}
 }

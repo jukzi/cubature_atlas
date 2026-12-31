@@ -100,11 +100,13 @@
   [2.1213203435596424, 0.7071067811865474, -0.7071067811865474, 0.00725042707920796],
   [2.1213203435596424, 0.7071067811865474, 0.7071067811865474, 0.00725042707920796]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian. Warm high rule: Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian.",
  "reproduce": {"script": "code/gaussian_symmetric_search.py", "seed": [42, 42], "command": "python code/gaussian_symmetric_search.py --domain space_gauss --degree 11 --target 100 --tries 2 --seed 42 --seconds 22.0 --family minimal_fully_symmetric --out results && python code/gaussian_symmetric_search.py --domain space_gauss --degree 11 --target 96 --tries 2 --seed 42 --seconds 22.0 --family minimal_fully_symmetric --from-rule results/CA-E3-11-97-PI-MSYM.json --out results"},
  "_symkey": "full",
- "_symorder": 48
+ "_symorder": 48,
+ "embedding": {"degree":9,"status":"no_reduction","points":91,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 5, "condition": 127.60901140983972}
 }
