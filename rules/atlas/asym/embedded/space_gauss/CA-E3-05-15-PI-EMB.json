@@ -7,7 +7,7 @@
  "points": 15,
  "quality": "PI",
  "symmetry": "central",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Antipodal paired central fit with axial lower initialization.",
@@ -29,5 +29,7 @@
   [1.840530935327345, -0.7081968357244084, 0.7816029157909956, 0.07733788884488481],
   [0.0, 0.0, 0.0, 1.2374062215181572]
  ],
- "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.928054666138618], [1, 0.928054666138618], [2, 0.928054666138618], [3, 0.928054666138618], [4, 0.928054666138618], [5, 0.928054666138618]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.928054666138618], [1, 0.928054666138618], [2, 0.928054666138618], [3, 0.928054666138618], [4, 0.928054666138618], [5, 0.928054666138618]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"bbe146677d424ee77cfe9d4518cdd667a38d7614975f700746a8b71dc366979f","stored_res_bound":4.3733508188459336e-16,"mode":"joint-central-krawczyk","dist":3.7953473676843273e-14,"equations":29}},
+ "interpolation": {"degree": 2, "condition": 3.1958430339598625}
 }
