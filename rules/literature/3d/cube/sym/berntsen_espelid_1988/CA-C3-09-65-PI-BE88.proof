@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-09-65-PI-BE88",
+ "file": "rules/literature/3d/cube/sym/berntsen_espelid_1988/CA-C3-09-65-PI-BE88.json",
+ "domain": "cube",
+ "degree": 9,
+ "points": 65,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "49d89bf88272c31b",
+ "stored": {
+  "res_bound": 5.726767923169657e-15,
+  "res_ok": true,
+  "margin_exact": 0.065,
+  "minw_exact": 0.029321903466527133,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3398917603945698e-16,
+  "kratio": 0.6666666666669151,
+  "mode": "sym48",
+  "equations": 11,
+  "unknowns": 14,
+  "dist": 6.747347210138508e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
