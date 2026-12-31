@@ -1491,5 +1491,7 @@
    0.056731400067479856
   ]
  ],
- "symmetry": "full"
+ "symmetry": "full",
+ "embedding": {"degree":23,"status":"unavailable","reason":"degree 23: requested work limit exceeded"},
+ "interpolation": {"degree": 14, "condition": 8.150480799864434}
 }
