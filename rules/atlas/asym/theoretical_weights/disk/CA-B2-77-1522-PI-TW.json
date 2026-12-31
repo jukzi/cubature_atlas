@@ -1535,5 +1535,6 @@
   [-0.03790481244749877, -0.9982690721802803, 0.00018358238778966237],
   [0.7147808395243507, 0.6989711338348709, 9.378365549495086e-05]
  ],
- "embedding": {"status":"unavailable","degree":75}
+ "embedding": {"status":"unavailable","degree":75},
+ "interpolation": {"degree": 53, "condition": 286.47293461922266}
 }
