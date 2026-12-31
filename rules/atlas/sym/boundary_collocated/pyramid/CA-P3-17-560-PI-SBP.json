@@ -6,7 +6,7 @@
  "degree": 17,
  "points": 560,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
@@ -573,5 +573,7 @@
   [0.0, 0.6666666666666667, 0.3333333333333333, 5.072695290153938e-05],
   [-0.6666666666666667, 0.0, 0.3333333333333333, 5.072695290153938e-05],
   [0.0, -0.6666666666666667, 0.3333333333333333, 5.072695290153938e-05]
- ]
+ ],
+ "embedding": {"degree":15,"status":"no_reduction","points":560,"reason":"numerically full column rank at degree 14 in exact reflection character blocks"},
+ "interpolation": {"degree": 12, "condition": 249.37040765777374}
 }
