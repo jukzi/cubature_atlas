@@ -20,6 +20,7 @@ class Basis:
         self.domain = domain
         self.degree = n
         self.mode = modes(n, 'none')
+        # Prism has the same dimension as an unrestricted solid moment space.
         self.rhs = np.zeros(len(self.mode))
         self.rhs[0] = 1.
 
@@ -28,13 +29,11 @@ class Basis:
             from cylinder_tw_orthogonal import eval_basis
             F, G = eval_basis(x, self.mode, self.degree)
         elif self.domain == 'cone':
-            from round_volume_warm import shape
-            z = x[:, 2]
-            uv = x[:, :2]/z[:, None]
-            F, G = shape('cone', self.mode, uv, z, jac)
-            if jac:
-                G[:, :, :2] /= z[None, :, None]
-                G[:, :, 2] -= np.sum(G[:, :, :2]*uv[None, :, :], axis=2)
+            from embedded_cone_basis import cone_basis
+            F, G = cone_basis(x, self.mode, self.degree)
+        elif self.domain == 'prism':
+            from embedded_prism_basis import prism_basis
+            F, G = prism_basis(x, self.degree)
         else:
             raise ValueError(self.domain)
         return (F, [G[:,:,i] for i in range(3)]) if jac else F
