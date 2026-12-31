@@ -91,6 +91,10 @@ def main():
     p.add_argument('--degree', type=int, required=True)
     p.add_argument('--seconds', type=int, default=80)
     p.add_argument('--seed', type=int, default=62513)
+    p.add_argument('--boundary-fractions', default='0.016,0.025,0.04,0.06,0.085',
+                   help='Comma-separated candidate fractions of total volume mass on the independent boundary trace')
+    p.add_argument('--fit-evaluations', type=int, default=180,
+                   help='Maximum LM iterations for each direct or new-trace fit')
     p.add_argument('--out', type=Path, required=True)
     a = p.parse_args()
     if a.direct:
@@ -107,7 +111,7 @@ def main():
                     continue
                 sub = cur[:j] + cur[j + 1:]
                 idx, v = h.pack(sub)
-                z, _ = f.solve(idx, v, 180)
+                z, _ = f.solve(idx, v, a.fit_evaluations)
                 err = np.max(abs(z.fun))
                 print(sum((TEMPLATES[i][0] for i in idx)), err, flush=True)
                 if err >= 1e-13:
@@ -116,7 +120,7 @@ def main():
                 X, W = h.expansion([TEMPLATES[i] for i in idx], z.x)
                 W *= np.pi ** 2 / 32
                 rid = f'CA-B4-{a.degree:02d}-{len(X)}-PI-SBP'
-                cmd = raw['reproduce']['command'] + ' && ' + f'python code/hyperball_bc_elevate.py --direct --source {a.source} --degree {a.degree} --seconds {a.seconds} --out results'
+                cmd = raw['reproduce']['command'] + ' && ' + f'python code/hyperball_bc_elevate.py --direct --source {a.source} --degree {a.degree} --seconds {a.seconds} --fit-evaluations {a.fit_evaluations} --out results'
                 r = dict(id=rid, domain='hyperball', family='boundary_collocated', dimension=4, degree=a.degree, points=len(X), quality='PI', origin='found', status='proposed', symmetry='full', author='Cubature Atlas numerical search', nodes=X.tolist(), weights=W.tolist(), method='Unranked interior B4 orbit deletion with fixed boundary coordinates and free volume masses; ' + raw['method'], reproduce=dict(script='code/hyperball_bc_elevate.py', seed=raw['reproduce']['seed'], command=cmd))
                 write_rule(a.out / (rid + '.json'), r)
                 break
@@ -132,11 +136,14 @@ def main():
             r = json.loads(path.read_text())
             r['author'] = 'Cubature Atlas numerical search'
             r['method'] = 'Fixed boundary coordinates with independent volume mass adjustment and B4 orbit reduction; ' + raw['method']
-            r['reproduce'] = {'script': 'code/hyperball_bc_elevate.py', 'seed': raw.get('reproduce', {}).get('seed', a.seed), 'command': raw.get('reproduce', {}).get('command', '') + ' && ' + f'python code/hyperball_bc_elevate.py --reduce --source {a.source} --degree {a.degree} --seconds {a.seconds} --out results'}
+            r['reproduce'] = {'script': 'code/hyperball_bc_elevate.py', 'seed': raw.get('reproduce', {}).get('seed', a.seed), 'command': raw.get('reproduce', {}).get('command', '') + ' && ' + f'python code/hyperball_bc_elevate.py --reduce --source {a.source} --degree {a.degree} --seconds {a.seconds} --fit-evaluations {a.fit_evaluations} --out results'}
             path.write_text(json.dumps(r, indent=1) + '\n')
         return
     if not a.trace:
         p.error('--trace required unless --reduce')
+    fractions = [float(v) for v in a.boundary_fractions.split(',')]
+    if not fractions or not all(0 < v < .5 for v in fractions):
+        p.error('--boundary-fractions requires fractions strictly between 0 and 0.5')
     rng = np.random.default_rng(a.seed)
     d = load_rule(a.source)
     t = load_rule(a.trace)
@@ -154,8 +161,8 @@ def main():
     for k in range(50):
         if time.monotonic() > stop:
             break
-        fraction = [0.016, 0.025, 0.04, 0.06, 0.085][k % 5]
-        extras = k // 5
+        fraction = fractions[k % len(fractions)]
+        extras = k // len(fractions)
         arr = [(i, [v[0] / ib * (1 - fraction) * 0.995, *v[1:]]) for i, v in inner] + [(i, [v[0] / tb * fraction, *v[1:]]) for i, v in tr]
         for j in range(extras):
             i, v = inner[int(rng.integers(len(inner)))]
@@ -165,7 +172,7 @@ def main():
         if not extras:
             arr = [(i, [v[0] / sum((x[1][0] for x in arr)), *v[1:]]) for i, v in arr]
         idx, v = h.pack(arr)
-        z, _ = f.solve(idx, v, 180)
+        z, _ = f.solve(idx, v, a.fit_evaluations)
         err = np.max(abs(z.fun))
         X, W = h.expansion([h.TEMPLATES[i] for i in idx], z.x)
         print(k, len(X), err, flush=True)
@@ -174,7 +181,7 @@ def main():
         best = len(X)
         W *= np.pi ** 2 / 32
         rid = f'CA-B4-{a.degree:02d}-{len(X)}-PI-SBP'
-        cmd = d.get('reproduce', {}).get('command', '') + ' && ' + f'python code/hyperball_bc_elevate.py --source {a.source} --trace {a.trace} --degree {a.degree} --seconds {a.seconds} --seed {a.seed} --out results'
+        cmd = d.get('reproduce', {}).get('command', '') + ' && ' + f'python code/hyperball_bc_elevate.py --source {a.source} --trace {a.trace} --degree {a.degree} --seconds {a.seconds} --seed {a.seed} --boundary-fractions {a.boundary_fractions} --fit-evaluations {a.fit_evaluations} --out results'
         write_rule(a.out / (rid + '.json'), dict(id=rid, domain='hyperball', family='boundary_collocated', dimension=4, degree=a.degree, points=len(X), quality='PI', origin='found', status='proposed', symmetry='full', author='Cubature Atlas numerical search', nodes=X.tolist(), weights=W.tolist(), method='Degree elevation via fixed new positive S3 trace and moving B4 interior orbits; ' + d['method'], reproduce=dict(script='code/hyperball_bc_elevate.py', seed=a.seed, command=cmd)))
         print('FOUND', rid, flush=True)
 if __name__ == '__main__':
