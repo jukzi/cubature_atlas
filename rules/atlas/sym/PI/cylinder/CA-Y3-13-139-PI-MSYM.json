@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "numerical",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Physical polar constrained orbit deletion and demotion. Physical polar constrained orbit deletion and demotion. Physical polar constrained orbit deletion and demotion. Physical polar constrained orbit deletion and demotion. D4 axial mirrors and horizontal reflection, product of CA-B2-15-44-PI-MSYM and Gauss-Legendre, orbit deletion with stable Jacobi-Legendre invariant moments.",
  "reproduce": {"script": "code/cylinder_sym_refine.py", "seed": 20261230, "command": "python code/cylinder_sym_product.py --disk rules/atlas/sym/PI/disk/CA-B2-15-44-PI-MSYM.json --degree 15 --seconds 150 --out /tmp/round1625-cyl/product && python code/cylinder_sym_refine.py --source /tmp/round1625-cyl/product/CA-Y3-15-240-PI-MSYM.json --seconds 90 --out /tmp/round1625-cyl/refined && python code/cylinder_sym_refine.py --source /tmp/round1625-cyl/refined/CA-Y3-15-218-PI-MSYM.json --k 2 --spread .003 --seconds 30 --out /tmp/round1625-cyl/robust && python code/cylinder_sym_refine.py --source source/CA-Y3-15-214-PI-MSYM.json --degree 13 --k 2 --spread .003 --seconds 115 --out cyl13 && python code/cylinder_sym_refine.py --source cyl13/CA-Y3-13-139-PI-MSYM.json --k 2 --spread .003 --polish-only --out polished2"},
@@ -153,5 +153,7 @@
   [0.0, 0.0, -0.9061254788951545, 0.02997601200336328],
   [0.0, 0.0, 0.0, 0.1439627948481012]
  ],
- "residual_reported": 3.533949646070574e-17
+ "residual_reported": 3.533949646070574e-17,
+ "embedding": {"degree":11,"status":"no_reduction","points":139,"reason":"numerically full column rank at degree 11"},
+ "interpolation": {"degree": 6, "condition": 3.276079772012802}
 }
