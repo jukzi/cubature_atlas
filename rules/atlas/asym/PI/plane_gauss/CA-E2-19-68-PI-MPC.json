@@ -6,6 +6,7 @@
  "degree": 19,
  "points": 68,
  "quality": "PI",
+ "status": "proven",
  "origin": "found",
  "method": "Start from the degree 17 rule (55 nodes) plus 14 added random nodes, Levenberg-Marquardt on all nodes and weights in the orthonormal Hermite basis with weights >= 0, then removal of a node with vanishing weight (code/gauss_weight_extend.py)",
  "author": "Claude (AI-assisted)",
@@ -80,5 +81,7 @@
   [-0.4238005542220287, -1.9926473009649024, 0.009585054085452288],
   [2.3360085404601976, -2.590966797746914, 5.981988142102706e-06]
  ],
- "symmetry": "c2"
+ "symmetry": "c2",
+ "embedding": {"degree":17,"status":"no_reduction","points":68,"reason":"numerically full column rank at degree 11"},
+ "interpolation": {"degree": 9, "condition": 803.2002510698028}
 }
