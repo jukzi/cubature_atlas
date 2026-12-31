@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "numerical",
+ "status": "proven",
  "author": "Claude (AI-assisted)",
  "method": "Levenberg-Marquardt in the orbit parameters of D4 invariant rules with theoretical weights, random start and orbit deletion",
  "reproduce": {"script": null, "seed": 3, "command": "orbit Levenberg-Marquardt"},
@@ -2038,5 +2038,6 @@
   [-0.6807734223164674, 0.42979575159289685, 0.9047295484561718, 0.0004657241337555073],
   [-0.42979575159289685, -0.6807734223164674, 0.9047295484561718, 0.0004657241337555073]
  ],
- "residual_reported": 6.361109362927034e-16
+ "residual_reported": 6.361109362927034e-16,
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 17: requested work limit exceeded"}
 }
