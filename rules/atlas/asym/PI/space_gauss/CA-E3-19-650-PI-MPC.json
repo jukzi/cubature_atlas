@@ -6,6 +6,7 @@
  "degree": 19,
  "points": 650,
  "quality": "PI",
+ "status": "proven",
  "origin": "found",
  "method": "Spherical product: unit-sphere rule CA-S2-19-130-PI-MPC.json of at least this degree times a generalized Gauss-Laguerre rule with 5 radii in t = r^2 (weight t^(d/2-1) e^(-t)); exact and positive (code/gauss_weight_product.py)",
  "author": "Claude (AI-assisted)",
@@ -662,5 +663,7 @@
   [-2.0823483449587696, 3.008316041117901, -0.26746648212023877, 1.8559629110225606e-06],
   [3.5489135118994417, -0.9267569505317046, 0.06334660019550091, 1.9454086870099593e-06]
  ],
- "symmetry": "central"
+ "symmetry": "central",
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 14: requested work limit exceeded"},
+ "interpolation": {"degree": 9, "condition": 110.70143886009166}
 }

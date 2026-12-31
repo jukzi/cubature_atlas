@@ -6,6 +6,7 @@
  "degree": 19,
  "points": 100,
  "quality": "PI",
+ "status": "proven",
  "origin": "found",
  "method": "Spherical product: unit-sphere rule polygon of at least this degree times a generalized Gauss-Laguerre rule with 5 radii in t = r^2 (weight t^(d/2-1) e^(-t)); exact and positive (code/gauss_weight_product.py)",
  "author": "Claude (AI-assisted)",
@@ -112,5 +113,7 @@
   [2.8763712493058144, -2.0898060389525854, 3.670946678087549e-06],
   [3.3813772009200687, -1.0986760529718245, 3.670946678087549e-06]
  ],
- "symmetry": "d20"
+ "symmetry": "d20",
+ "embedding": {"degree":17,"status":"no_reduction","points":100,"reason":"no proper subset with the requested lower degree found numerically"},
+ "interpolation": {"degree": 9, "condition": 149.4185316747456}
 }
