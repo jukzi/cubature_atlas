@@ -4679,5 +4679,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Search with pyramid_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 1446915843, "command": "python rules/atlas/sym/PI/search.py --domain pyramid --degree 44 --seed 1446915843 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "embedding": {"degree":42,"status":"unavailable","reason":"degree 29: requested work limit exceeded"}
+ "embedding": {"degree":42,"status":"unavailable","reason":"degree 29: requested work limit exceeded"},
+ "interpolation": {"degree": 27, "condition": 738.0593165411549}
 }
