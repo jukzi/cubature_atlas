@@ -17,7 +17,10 @@ def main():
     p.add_argument('--seed',type=int,default=172515)
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--polish',type=Path)
+    p.add_argument('--warm',type=Path,help='start from an existing shell rule covering the requested degree')
     a=p.parse_args()
+    if a.polish and a.warm:
+        p.error('--polish and --warm are mutually exclusive')
     E=np.array(exponents(a.degree)); d=E.sum(1)
     target=np.array([float(radial(int(sum(e)))*spherical_moment(e)) for e in E])
     gram=np.array([[np.mean([float(radial(int(sum(e+f)))*spherical_moment(e+f[ix])) for ix in PERMS]) for f in E] for e in E])
@@ -35,15 +38,18 @@ def main():
     t=np.sort(np.polynomial.polynomial.polyroots(np.r_[pol,1.]))
     w=np.linalg.solve(t[None,:]**np.arange(m)[:,None],mu[:m])
     state=[(typ(s),r,w0*mw,s) for r,mw in zip(t,w) for s,w0 in unique.values()]
-    if a.polish:
-        input_rule=load_rule(a.polish); groups={}
+    if a.polish or a.warm:
+        input_rule=load_rule(a.polish or a.warm); groups={}
+        if input_rule['domain'] != 'shell' or input_rule['degree'] < a.degree:
+            p.error('source must be a shell rule covering the requested degree')
         for node,weight in zip(input_rule['nodes'],input_rule['weights']):
             radius=float(np.sum(np.array(node)**2)); squared=np.sort(np.array(node)**2/radius)
             key=tuple(np.round(np.r_[radius,squared],12))
             if key not in groups:groups[key]=[typ(squared),radius,0.,squared]
             groups[key][2]+=weight/(7*np.pi/6)
         state=list(groups.values())
-        wh=np.diag(1/target);y=wh@target
+        if a.polish:
+            wh=np.diag(1/target);y=wh@target
     rng=np.random.default_rng(a.seed); start=time.monotonic()
     def fit(state,tries=3):
         ks=[r[0] for r in state]; K=len(ks)
@@ -118,6 +124,9 @@ def main():
         if sep<1e-4 or N>=bestN:return False
         rid=f'CA-H3-{a.degree:02}-{N}-PI-MSYM'
         data=dict(id=rid,domain='shell',dimension=3,degree=a.degree,points=N,quality='PI',family='minimal_fully_symmetric',status='proposed',origin='found',author='OpenAI Codex (AI-assisted)',method=f'Positive shell radial Gaussian product of the {trace["points"]}-node spherical rule followed by invariant moment orbit reduction.',reproduce=dict(script='code/shell_sym_warm.py',seed=a.seed,command=f'python code/shell_sym_warm.py --degree {a.degree} --seed {a.seed} --trace {a.trace} --seconds {a.seconds} --out results'),nodes=np.asarray(X).tolist(),weights=np.asarray(W).tolist())
+        if a.warm:
+            data['method']='Warm reduction of an existing octahedral shell rule. '+input_rule['method']
+            data['reproduce']['command']=input_rule['reproduce']['command']+' && '+data['reproduce']['command']+f' --warm {a.warm}'
         if a.polish:
             data['method']+=' Relative-moment polish; '+input_rule['method']
             data['reproduce']['command']=input_rule['reproduce']['command']+' && '+data['reproduce']['command']+f' --polish results/{input_rule["id"]}.json'
