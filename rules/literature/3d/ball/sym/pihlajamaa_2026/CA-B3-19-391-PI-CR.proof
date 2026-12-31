@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-19-391-PI-CR",
+ "file": "rules/literature/3d/ball/sym/pihlajamaa_2026/CA-B3-19-391-PI-CR.json",
+ "domain": "ball",
+ "degree": 19,
+ "points": 391,
+ "quality": "PI",
+ "status": null,
+ "sha": "f9512d88f4afda7b",
+ "stored": {
+  "res_bound": 2.0650927407447827e-16,
+  "res_ok": true,
+  "margin_exact": 0.0034355090501014818,
+  "minw_exact": 0.002498741740045053,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 2.163042427447143e-14,
+  "r": 1.1535534565534048e-13,
+  "equations": 53,
+  "unknowns": 53,
+  "free": 0,
+  "orbits": 20,
+  "contraction": 5.460446841715039e-10,
+  "ratio": 0.500000000087509,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.14,
+ "ok_stored": true,
+ "ok_exist": true
+}

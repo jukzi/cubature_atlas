@@ -803,7 +803,7 @@
   "qualityInner": "Inside",
   "qualitySymmetric": "Symmetric",
   "qualityBoundary": "Boundary-collocated",
-  "qualityNegative": "Any",
+  "qualityNegative": "All",
   "qualityPositive": "Positive",
   "qualityEqual": "Equal",
   "qualityTheoretical": "Theoretical",

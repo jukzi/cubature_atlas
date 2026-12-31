@@ -7,3 +7,5 @@
 - D2h warm product and plane demotion q17 360→232→208, q19 400→280→260; both below heuristic counts, stock residuals <2e-16. Further q17/204 and q19/256 fits failed .0014321/.00400049. Azimuth count must round up rather than down (`torus_d2h_warm.py`).
 
 - Embedded q4/6: H32 fully shared K12–17, three separate compact high/low warm starts each; all missed within65s (best whitened infinity norm0.002576 at K15). Next try symmetry-based layouts, not identical unrestricted starts.
+
+- Embedded q4/6: C3 azimuth orbit system with only frequencies divisible by 3 (seed20261231006) reduced 36→33 total nodes, then shared lower support 24→21. Rational stereographic torus-chart 220-bit QR Newton refinement; stock residuals <8.0e-17, rigorous upper2.7e-17, joint lower2.654e-17 and distance2.046e-13. H30/K24 failed .0881; H33/K18 failed .0521. `embedded_orbit_pairs.py`, `embedded_torus_polish.py`.

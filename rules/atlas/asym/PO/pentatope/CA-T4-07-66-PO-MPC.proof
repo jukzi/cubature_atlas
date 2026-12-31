@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-07-66-PO-MPC",
+ "file": "rules/atlas/asym/PO/pentatope/CA-T4-07-66-PO-MPC.json",
+ "domain": "pentatope",
+ "degree": 7,
+ "points": 66,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "e74ae66bb8144f5e",
+ "stored": {
+  "res_bound": 8.813628334987737e-18,
+  "res_ok": true,
+  "margin_exact": -0.14310510174241578,
+  "minw_exact": 9.598479621332523e-06,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 9.594041438618276e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 330,
+  "unknowns": 330,
+  "orbits": 66,
+  "dev": 9.594041438618276e-16,
+  "box": 1.7366261235149959e-34,
+  "quality_proved": "PO"
+ },
+ "seconds": 1.18,
+ "ok_stored": true,
+ "ok_exist": true
+}

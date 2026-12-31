@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-16-258-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/torus/CA-Q3-16-258-PI-TW.json",
+ "domain": "torus",
+ "degree": 16,
+ "points": 258,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "92c75eec3cd20b24",
+ "stored": {
+  "res_bound": 8.910292839780313e-17,
+  "res_ok": true,
+  "margin_exact": -4.440892098500626e-16,
+  "minw_exact": 0.30603424499501886,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 1.0710264338478642e-12,
+  "equations": 513,
+  "unknowns": 513,
+  "group": 1,
+  "order_m": 1
+ },
+ "seconds": 8.4,
+ "ok_stored": true,
+ "ok_exist": true
+}

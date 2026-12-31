@@ -306,6 +306,12 @@
     "u": "https://doi.org/10.1007/BF02711518"
   },
   {
+    "n": 180,
+    "y": "1996",
+    "t": "A. Genz, B. Keister: Fully symmetric interpolatory rules for multiple integrals over infinite regions with Gaussian weight. J. Comput. Appl. Math. 71 (1996) 299–309.",
+    "u": "https://doi.org/10.1016/0377-0427(95)00232-4"
+  },
+  {
     "n": 11,
     "y": "1997",
     "t": "R. Cools: Constructing cubature formulae: the science behind the art. Acta Numerica 6 (1997), 1–54.",
@@ -492,6 +498,12 @@
     "u": "https://doi.org/10.3390/sym2031423"
   },
   {
+    "n": 181,
+    "y": "2010",
+    "t": "J. Burkardt: Hermite Genz–Keister 16 quadrature, intermediate tables (2010).",
+    "u": "https://people.math.sc.edu/Burkardt/m_src/quadrule/hermite_gk16_set.m"
+  },
+  {
     "n": 19,
     "y": "2011",
     "t": "Z. Meng, Z. Luo: Constructing cubature formulae of degree 5 with few points. Journal of Computational and Applied Mathematics 237(1) (2013), 354–362 (arXiv:1111.5094, 2011).",
@@ -616,6 +628,12 @@
     "y": "2018",
     "t": "S. Geevers, W. A. Mulder, J. J. W. van der Vegt: New Higher-Order Mass-Lumped Tetrahedral Elements for Wave Propagation Modelling. SIAM Journal on Scientific Computing 40(5), A2830–A2857 (2018). Tables 1–3, 8–9.",
     "u": "https://doi.org/10.1137/18M1175549"
+  },
+  {
+    "n": 190,
+    "y": "2018",
+    "t": "A. S. Popov: Cubature formulas on a sphere invariant under the dihedral group of rotations with inversion D5d. Sib. Elektron. Mat. Izv. 15 (2018), 389–396. DOI: 10.17377/semi.2018.15.035.",
+    "u": "https://doi.org/10.17377/semi.2018.15.035"
   },
   {
     "n": 68,

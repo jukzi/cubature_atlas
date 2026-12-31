@@ -290,7 +290,7 @@ def valid_certificate(rule, path=None):
         if p['mode']=='joint-published-quadratic-witness':
             return (rule.get('family')=='cools_haegemans_1988' and rule['domain']=='triangle'
                     and not e.get('extra_nodes') and not p.get('proof_sha'))
-        return p['mode'] in ('joint-rational-witness', 'joint-krawczyk', 'joint-central-krawczyk', 'joint-surface-krawczyk') and not p.get('proof_sha')
+        return p['mode'] in ('joint-rational-witness', 'joint-krawczyk', 'joint-central-krawczyk', 'joint-surface-krawczyk', 'interpolatory-exact') and not p.get('proof_sha')
     except (ValueError, KeyError, TypeError, OSError, ZeroDivisionError, AttributeError):
         return False
 
@@ -487,6 +487,44 @@ def interval_weights(dom, n, X, ix, w, qlow, proof, upper_count=None):
     distance = max(upper_float(ball(radius)), max(upper_float(abs(a-ball(b))) for a,b in zip(ww,w)))
     return dict(mode='upper-box-lower-weights', dist=distance, equations=M,
                 proof_sha=upper_proof_digest(proof))
+
+
+def exact_interpolatory(dom, n, X, W, ix, w, q, qlow):
+    """Pair of two interpolatory rules on the exact stored nodes.
+
+    If the upper rule has exactly dim P_n nodes and the lower rule exactly
+    dim P_(n-2), each weight vector is the unique solution of a square linear
+    system at the stored decimal nodes, so no node can move: Arb encloses the
+    solution of both systems, and positive weights are checked on the
+    enclosures. Volume domains with the monomial moment basis only.
+    """
+    if dom in SURFACE or dom in BOX or dom in GAUSSIAN:
+        return None
+    N, k = len(W), len(ix)
+    exps_up = indices(dom, n, independent=True)
+    exps_lo = indices(dom, n-2, independent=True)
+    if N != len(exps_up) or k != len(exps_lo) or not workspace_ok(N, N, 256):
+        return None
+    with ctx.workprec(256):
+        sols = []
+        for nodes, exps, signs in ((list(range(N)), exps_up, q), (list(ix), exps_lo, qlow)):
+            tab = [powers([ball(v) for v in X[i]], n) for i in nodes]
+            A = arb_mat([[ev(tab[j], e) for j in range(len(nodes))] for e in exps])
+            rhs = arb_mat([[target(dom, e)] for e in exps])
+            try:
+                sol = A.solve(rhs)
+            except (ValueError, ZeroDivisionError):
+                return None
+            ww = [sol[i, 0] for i in range(len(nodes))]
+            if not all(v.is_finite() for v in ww) or not weight_signs(signs, ww):
+                return None
+            sols.append(ww)
+        xb = [[ball(v) for v in X[i]] for i in ix]
+        if not exact_lower_degree(dom, n-2, xb, sols[1], ball(RES_TOL)):
+            return None
+        stored = [ball(v) for v in W] + [ball(v) for v in w]
+        dist = max(upper_float(abs(a-b)) for a, b in zip(sols[0]+sols[1], stored))
+    return dict(mode='interpolatory-exact', dist=dist, equations=len(exps_up)+len(exps_lo))
 
 
 def joint_krawczyk(dom, n, X, W, ix, w, q, qlow):
@@ -1021,6 +1059,8 @@ def certify(rule_path, upper_proof=None, *, joint=None):
                 p = witness(rule.get('family'),dom,n,X,W,ix,w,q,qlow)
             if p is None and good_upper:
                 p = interval_weights(dom,n,X,ix,w,qlow,proof,upper_count=len(W))
+            if p is None:
+                p = exact_interpolatory(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:
                 p = joint_central(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:

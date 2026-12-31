@@ -72,3 +72,5 @@ distinct nodes from 1892 in about 122 seconds. Strict verification passed.
 - Embedded q12/14 K43/H65 fully shared (stock91/144), joint lower3.9544e-16 distance6.072e-11; H64 best3.219e-7,K42 1.157e-7. q13 H54/K33 .0001823; H58/K40 numerically2.652e-13 but invalid pair; q15 H67/K43 .001936.
 
 - Square q13/15 K50/H75 from degree21/81 and degree16/51 warm seed863, 81→75 with K51→50 by cert gate seed867; H76/K51 fail 1.226e−6, H74/K50 .00003647. Stock upper5.551e−17 margin.005279 minw1.909e−7 sep.002481, strict joint lower9.6e−17 dist3.905e−13. All 3 stock family checks and strict ordinary proofs passed upper residual≤5e−15 and witness distances≤4.3e−14. Existing pending #3678 code/embedded_high_seed.py and code/embedded_cert_prune.py; no new solver/check changes. Fully shared PI.
+
+- Embedded q7/9,8/10,9/11,10/12 K/H=12/25,16/33,25/41,29/48. q9 merge tiny near-duplicate then exact central polish (`embedded_merge_light.py`); smaller H24/32/40/47 fits failed .01572/.01135/3.853e−5/3.384e−4, q10 K15 failed .01108. All local strict upper and joint pass.
