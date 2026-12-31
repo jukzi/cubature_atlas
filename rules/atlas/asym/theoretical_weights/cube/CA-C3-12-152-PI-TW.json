@@ -11,7 +11,7 @@
  "status": "proposed",
  "author": "Cubature Atlas numerical search",
  "method": "Unrestricted single-node deletion and prescribed theoretical-weight orthogonal refit 217 to 152. Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
- "reproduce": {"script": "code/cube_theoretical_release.py", "seed": null, "command": "python code/theoretical_weights.py --domain cube --degrees 13 --out /tmp/w/gen/cube2 && python code/cube_theoretical_release.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-13-217-PI-TW.json --degree 12 --seconds 90 --seed 1012 --maxiter 150 --drops 20 10 5 2 1 --out scratch"},
+ "reproduce": {"script": "code/cube_theoretical_release.py", "seed": 1012, "command": "python code/theoretical_weights.py --domain cube --degrees 13 --out /tmp/w/gen/cube2 && python code/cube_theoretical_release.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-13-217-PI-TW.json --degree 12 --seconds 90 --seed 1012 --maxiter 150 --drops 20 10 5 2 1 --out scratch"},
  "nodes": [
   [0.941360606273894, 0.8373579220556236, 0.8534350433807281, 0.017387886574513668],
   [0.9638166977519779, 0.9327487999242952, -0.3337930309281026, 0.016386000602393112],
