@@ -9,7 +9,7 @@
  "symmetry": "none",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.6237027399733074, 0.6838168198921034, 0.9666778575309317, 0.03098027046152153],
   [0.5491115710432596, -0.1642335712158208, 0.3654070722178534, 0.24377909757405192],
@@ -68,5 +68,7 @@
   [-0.6413020316515461, 0.5752085202627439, 0.8094134374803277, 0.0953029505796099]
  ],
  "method": "Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
- "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python /home/user/cubature_atlas/code/gap_search.py --out cylinder --central --tries 8 cylinder 9 TW 64 && python code/cylinder_tw_orthogonal.py --source source/CA-Y3-09-64-PI-TW.json --degree 8 --start 64 --free --seed 2026123111 --seconds 25 --out best"}
+ "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python /home/user/cubature_atlas/code/gap_search.py --out cylinder --central --tries 8 cylinder 9 TW 64 && python code/cylinder_tw_orthogonal.py --source source/CA-Y3-09-64-PI-TW.json --degree 8 --start 64 --free --seed 2026123111 --seconds 25 --out best"},
+ "embedding": {"degree":6,"status":"no_reduction","points":55,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 3.7193153287740204}
 }
