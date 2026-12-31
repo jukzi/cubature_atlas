@@ -1,0 +1,11 @@
+{
+  "id": "popov_2018",
+  "tag": "PD18",
+  "role": "literature",
+  "quality": "PI",
+  "name": {"en": "Popov (2018), D5d symmetry", "de": "Popov (2018), D5d-Symmetrie"},
+  "short": {"en": "Popov 2018", "de": "Popov 2018"},
+  "description": {"en": "Positive sphere cubature invariant under dihedral rotations and inversion D5d.", "de": "Positive Kugeloberflächenregeln mit Dieder-Drehungen und Inversion D5d."},
+  "references": [190],
+  "author": "A. S. Popov"
+}

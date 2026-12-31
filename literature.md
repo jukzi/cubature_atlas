@@ -527,6 +527,12 @@ Source of the family `womersley_2018` (domain sphere, i.e. the surface S² of th
 
 Summary in our own words: spherical t-designs with about t²/2 points are computed by numerical optimization, in a general and an antipodally symmetric variant, and their geometric quality is discussed.
 
+### A. S. Popov: Cubature formulas on a sphere invariant under the dihedral group of rotations with inversion D5d. Sib. Elektron. Mat. Izv. 15 (2018), 389–396. <https://doi.org/10.17377/semi.2018.15.035>
+
+The exact degree-eleven formula in section 3 is expanded as the D5d literature family by `code/import_popov_2018.py`.
+
+> Summary: the study constructs positive sphere cubature with fivefold dihedral symmetry and inversion, reporting optimal-found formulas through degree 35 within that symmetry class.
+
 ### J. R. Van Zandt: Efficient Cubature Rules. ETNA 51 (2019), 219–239. <https://doi.org/10.1553/etna_vol51s219>
 
 The published rules for disk, ball and hyperball are collected in the Van Zandt literature family; its rules for the weight e^(−r²) on the plane, the space and the hyperspace form the family `vanzandt_gaussian_2019`.
