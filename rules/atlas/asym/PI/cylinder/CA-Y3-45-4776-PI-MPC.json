@@ -28674,5 +28674,6 @@
    1.9998197772858526e-05
   ]
  ],
- "embedding": {"status":"unavailable","degree":43}
+ "embedding": {"status":"unavailable","degree":43},
+ "interpolation": {"degree": 27, "condition": 332.32193655036684}
 }

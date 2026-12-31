@@ -16686,5 +16686,6 @@
    0.0002314745711102623
   ]
  ],
- "embedding": {"degree":34,"status":"unavailable","reason":"degree 24: requested work limit exceeded"}
+ "embedding": {"degree":34,"status":"unavailable","reason":"degree 24: requested work limit exceeded"},
+ "interpolation": {"degree": 22, "condition": 488.9670231161093}
 }

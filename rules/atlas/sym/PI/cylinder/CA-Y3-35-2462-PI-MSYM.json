@@ -2477,5 +2477,6 @@
   [0.4947947971238148, -0.857009727939182, -0.9999999999998997, 0.0001065387191248855]
  ],
  "embedding": {"status": "unavailable", "degree": 33},
- "copied_from": "rules/atlas/asym/PI/cylinder/CA-Y3-35-2462-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/cylinder/CA-Y3-35-2462-PI-MPC.json",
+ "interpolation": {"degree": 21, "condition": 329.8165947897434}
 }
