@@ -600,6 +600,12 @@
     "u": "https://doi.org/10.1016/j.cam.2016.03.013"
   },
   {
+    "n": 188,
+    "y": "2016",
+    "t": "A. S. Popov: Cubature formulas on a sphere invariant under the dihedral group D2h. Siberian Electronic Mathematical Reports 13 (2016), 252–259.",
+    "u": "https://doi.org/10.17377/semi.2016.13.018"
+  },
+  {
     "n": 132,
     "y": "2017",
     "t": "Z. Gimbutas, Fully symmetric triangle interpolation/quadrature nodes (triaintq), regenerated after Vioreanu–Rokhlin, version 1.8 (2017).",
@@ -630,6 +636,12 @@
     "u": "https://doi.org/10.1553/etna_vol51s219"
   },
   {
+    "n": 189,
+    "y": "2019",
+    "t": "A. S. Popov: Cubature formulas on a sphere that are invariant under the transformations of the dihedral group of rotations with inversion D3d. Siberian Electronic Mathematical Reports 16 (2019), 1196–1204.",
+    "u": "https://doi.org/10.33048/semi.2019.16.081"
+  },
+  {
     "n": 22,
     "y": "2020",
     "t": "J. Jaśkowiec, N. Sukumar: High-order cubature rules for tetrahedra. International Journal for Numerical Methods in Engineering 121(11) (2020), 2418–2436.",
@@ -646,6 +658,12 @@
     "y": "2020",
     "t": "Z. Gimbutas, Square interpolation and cubature tables (squareintq), original and extended author data, 2020.",
     "u": "https://github.com/zgimbutas/triasymq/commit/8e756e0d5e2a0edc0bf656cc5e7a7a10c290682c"
+  },
+  {
+    "n": 187,
+    "y": "2020",
+    "t": "A. S. Popov: Cubature formulas on the sphere that are invariant under the transformations of the dihedral group of rotations D4. Siberian Electronic Mathematical Reports 17 (2020), 964–970.",
+    "u": "https://doi.org/10.33048/semi.2020.17.071"
   },
   {
     "n": 23,
