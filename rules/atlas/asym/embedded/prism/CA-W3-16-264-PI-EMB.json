@@ -7,7 +7,7 @@
  "points": 264,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Claude (AI-assisted)",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/3d/prism/sym/diallo_worku_2026/CA-W3-16-264-PI-DW.json; nodes and weights unchanged. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
@@ -2708,6 +2708,8 @@
     -0.18385234550132934,
     0.002210103702468898
    ]
-  ]
- }
+  ],
+ "certificate": {"status":"proven","proved":true,"sha":"aa0f552ba0686cfe3d5c1e4b1fde3e22a1a5a86f572e968844dd60fe2c407f31","stored_res_bound":3.301128655741831e-15,"mode":"joint-krawczyk","dist":1.1713208342968644e-12,"equations":1649}
+ },
+ "interpolation": {"degree": 9, "condition": 30.79122219464582}
 }

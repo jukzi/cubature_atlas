@@ -7,7 +7,7 @@
  "points": 253,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Claude (AI-assisted)",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: D4 axis-weight continuation to zero, with null-space walks and analytic orthogonal moment refit from CA-P3-16-254-PI-DW. Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
@@ -2605,6 +2605,8 @@
     0.5563521542970797,
     0.0034391274021389057
    ]
-  ]
- }
+  ],
+ "certificate": {"status":"proven","proved":true,"sha":"a5e9c290fa7d6880f767fa5baf98b16c26e6a8ae552b234959424ce436d561a0","stored_res_bound":2.140704940848803e-16,"mode":"joint-krawczyk","dist":8.262409796214732e-13,"equations":1649}
+ },
+ "interpolation": {"degree": 9, "condition": 39.489274974970265}
 }
