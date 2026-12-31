@@ -68,13 +68,13 @@ def open_pr_paths():
     """Rule paths touched by open pull requests (needs the gh CLI and a token); None if unavailable."""
     try:
         out = subprocess.check_output(
-            ["gh", "api", "--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq", ".[].number"],
+            ["gh", "api", "--paginate", "repos/{owner}/{repo}/pulls?state=open", "--jq", ".[].number"],
             cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
         numbers = [int(n) for n in out.split()]
         paths = set()
         for number in numbers:
             out = subprocess.check_output(
-                ["gh", "api", "--paginate", "repos/{owner}/{repo}/pulls/%d/files?per_page=100" % number, "--jq", ".[].filename"],
+                ["gh", "api", "--paginate", "repos/{owner}/{repo}/pulls/%d/files" % number, "--jq", ".[].filename"],
                 cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
             paths.update(out.split())
         return paths

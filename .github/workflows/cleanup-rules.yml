@@ -52,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           # --paginate reads all pages; one line per open cleanup pull request
-          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[] | select(.head.ref | startswith("ai/cleanup-daily-")) | .number' | wc -l)
+          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open" --jq '.[] | select(.head.ref | startswith("ai/cleanup-daily-")) | .number' | wc -l)
           if [ "$open" != "0" ]; then
             echo "A cleanup pull request is still open; nothing to do."
             exit 0
