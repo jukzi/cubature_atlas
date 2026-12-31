@@ -6478,6 +6478,7 @@ function sphere3CubeNet(p){
 }
 function angleMap4(dom,p){
   var a=p.slice(0,4),r=Math.hypot(...a);
+  if(dom==='hyperspace_gauss')return a.map(v=>semiCdf(v/GS));
   if(dom==='tesseract')return a.map(v=>Math.abs(v)>1?Math.sign(v)*(1+Math.sqrt(Math.abs(v)-1)):2*Math.asin(v)/Math.PI);
   if(dom==='pentatope')return simplex4Map(p,true);
   if(dom==='hyperball'){
@@ -6541,7 +6542,7 @@ function camera4(dom,angle,phase,R,cw,ch,rows,domainOverview){
   var net=angle&&dom==='sphere3';
   function view(p){return viewCoordinates4(dom,p,angle,phase);}
   var wire=geometry4(dom,angle,domainOverview).map(path=>net?path:path.map(view));
-  var radius=dom==='tesseract'?2:net?Math.sqrt(18):dom==='pentatope'?1.1:1;
+  var radius=dom==='tesseract'||dom==='hyperspace_gauss'?2:net?Math.sqrt(18):dom==='pentatope'?1.1:1;
   for(var path of wire)for(var q of path)radius=Math.max(radius,Math.hypot(...q));
   for(var p of rows||[])radius=Math.max(radius,Math.hypot(...view(p)));
   var distance=2*radius,scale=Math.max(1,Math.min(cw-46,ch-62))/(2*radius*(net?1:2/Math.sqrt(3)));
