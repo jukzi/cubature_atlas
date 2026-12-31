@@ -7,7 +7,7 @@
  "points": 29,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Orbit search under a finite symmetry group of order 2 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py).",
@@ -44,5 +44,6 @@
   [-0.08820864035383981, 0.3697253107043454, 0.537276297638818, 0.17113642522680772]
  ],
  "embedding": {"degree": 4, "points": 16, "weights": [[0, 0.16439265505962913], [1, 0.34488465345823094], [2, 0.1936190027395724], [3, 0.14133672473282133], [4, 0.19525861441860512], [5, 0.18703365941682562], [6, 0.10184280284293064], [7, 0.10134954961999629], [8, 0.23521877185576254], [9, 0.21349257677857494], [10, 0.09834793371939086], [11, 0.09859043233264074], [12, 0.4044830416007347], [13, 0.45683356044682605], [14, 0.28064004849124224], [15, 0.44786740167430844]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"447361203edea8d6efc47a6f0afa8f3c42efa8e17cceafb88ec9e5ceeb798367","stored_res_bound":2.8624480200757793e-15,"mode":"joint-krawczyk","dist":3.0572539603548024e-12,"equations":119}}
+ "certificate": {"status":"proven","proved":true,"sha":"447361203edea8d6efc47a6f0afa8f3c42efa8e17cceafb88ec9e5ceeb798367","stored_res_bound":2.8624480200757793e-15,"mode":"joint-krawczyk","dist":3.0572539603548024e-12,"equations":119}},
+ "interpolation": {"degree": 3, "condition": 2.077348460395122}
 }
