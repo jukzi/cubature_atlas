@@ -1643,5 +1643,6 @@
   [-0.31165771298025785, -0.947086038373429, -1.0, 7.548628163912664e-05]
  ],
  "embedding": {"degree": 29, "status": "unavailable", "reason": "degree 20: requested work limit exceeded"},
- "copied_from": "rules/atlas/asym/PI/cylinder/CA-Y3-31-1628-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/cylinder/CA-Y3-31-1628-PI-MPC.json",
+ "interpolation": {"degree": 18, "condition": 145.6628976298962}
 }
