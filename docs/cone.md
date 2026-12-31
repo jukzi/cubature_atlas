@@ -24,3 +24,10 @@
 - q16 BC same method q17/740→644; smaller N640/642 timed out, N646 failed .002153 earlier during fitting. Raw2.12e-16, minw3.77e-6, minsep.01146; stock independent trace check PASS.
 - q18 BC q19/968→878, smaller N874/876 deadline (earlier N876 norm .00461). Stock independent positive facet checker PASS, raw1.06e-16, minw7.27e-7, minsep.00862; unchanged numerical tolerances.
 - Embedded q5/7: exact upper32 + lower15 union H47→46→45/K15 fully shared, H44 failed2.523e-5. Stock upper3.98e-16, strict joint lower7.68e-13 distance2.49e-12; seed727, `embedded_union_warm.py`.
+
+- Central-pair warm TW orbit deletion (`cone_tw_central_reduce.py`, seed202612311325) evaluates only even angular frequencies on one representative per pair. q17 614→520 (from q18/628; N484 best whitened .00420), q18 868→628 (N548 best .00879), q19 1044→824 (N714 best .00339). Stock residuals ≤4.25e-16; q17 sep .000241, q18 sep .0342, q19 sep .00653. All density checks pass; interval proof pending. Next decrease by a smaller batch around the retained layouts rather than restart randomly.
+- q20 central-pair TW degree lift by simultaneous deletion from q19/1044 stalled at N964, best whitened .0017404 (three layouts). Try degree continuation before deletion next.
+- q10 BC q11/193 warm fixed-facet refit reduced current267→189; smaller N185 failed whitened 1.47e-7 and N187 failed 8.12e-8. Raw3.18e-15, minw2.62e-9, sep .0332; stock independent positive-facet checker PASS; interval proof pending.
+- q13 EQW cyclic C3 actual q13/694 layout warm deletion (four axial singletons retained), N670 failed whitened .0013834; try smaller orbit batch before changing random start (`cone_eqw_cyclic_reduce.py`).
+
+- Embedded q6/8 H47/K26/S8, union65 (92→65): Cartesian monomial whitening with analytic derivatives and inward radial projection (`embedded_cartesian_analytic.py`, seed1316). U64 merge missed7.75e-3 and lower deletion5.36e-2. Stock residual5.65e-14, joint lower8.99e-15 distance1.90e-9; upper CI pending.
