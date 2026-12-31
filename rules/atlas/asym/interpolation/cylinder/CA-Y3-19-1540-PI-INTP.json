@@ -7,7 +7,7 @@
  "points": 1540,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive support reduction from two exact polar product measures with staggered angles, using QR basis selection and successive simplex pivots followed by a square orthogonal polynomial solve.",
@@ -1554,5 +1554,6 @@
   [-0.48038041690639144, 5.882963399374833e-17, 0.14887433898163116, 0.013256026108331443],
   [0.08561897713448288, -0.16258731086056155, -0.5190961292068119, 0.007463254477939914],
   [0.2823605245476866, -0.388635921042193, -0.4333953941292472, 0.014075237849152765]
- ]
+ ],
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 17: requested work limit exceeded"}
 }
