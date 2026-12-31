@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Equal weights; radial cosine parametrization and reduced moment Newton fits. Antipodal equal-mass fit of whitened independent even polynomial moments; constrained shell or torus surface coordinates and smaller point-count trials.",
  "reproduce": {"script": "code/shell_equal_polar.py", "seed": 20261230, "command": "python code/round_equal_search.py --domain shell --degree 9 --family equal_weights --seed 20261230 --tries 5 --seconds 100.0 --out results && python code/shell_equal_polar.py --degree 8 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-09-78-PI-EQW.json --counts 74 70 66 62 60 58 56 55 --seconds 65 --asymmetric --seed 2026123110 --out results"},
@@ -79,5 +79,7 @@
   [-0.8094405648546777, 0.4593699188110488, -0.21280937206816558, 0.055533203472546845],
   [0.16549596936365346, -0.5328026547070753, -0.4351079793138497, 0.055533203472546845],
   [0.4356832189798508, -0.08917006671185108, -0.5882134768716282, 0.055533203472546845]
- ]
+ ],
+ "embedding": {"degree":6,"status":"no_reduction","points":66,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 15.417549623087396}
 }
