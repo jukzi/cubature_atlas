@@ -7,7 +7,7 @@
  "points": 16,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-04-16-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
@@ -31,5 +31,6 @@
   [-0.9160663029298854, -0.12357291484949506, 0.638890155041065, 0.1518698817658395, 1.083305368284525]
  ],
  "embedding": {"degree": 2, "points": 9, "weights": [[0, 2.3617884907963362], [1, 2.2669489277983117], [2, 0.9327795144200244], [3, 2.6514186045001122], [4, 2.284018226784486], [5, 1.8642892351713425], [6, 1.220800453127895], [7, 1.4162950490630322], [8, 1.0016614983384609]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"4274a877fd0ba05130b95fe007148267963d21f9e18107f9ce2c18f31f2d797b","stored_res_bound":2.9508178813024106e-13,"mode":"joint-krawczyk","dist":1.6254533526452455e-10,"equations":85}}
+ "certificate": {"status":"proven","proved":true,"sha":"4274a877fd0ba05130b95fe007148267963d21f9e18107f9ce2c18f31f2d797b","stored_res_bound":2.9508178813024106e-13,"mode":"joint-krawczyk","dist":1.6254533526452455e-10,"equations":85}},
+ "interpolation": {"degree": 2, "condition": 2.7016878660198267}
 }

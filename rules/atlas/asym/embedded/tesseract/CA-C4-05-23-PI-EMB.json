@@ -7,7 +7,7 @@
  "points": 23,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Delete upper-only node and transfer mass to nearest upper-only neighbour before joint refit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/4d/pinkse_2026/tesseract/CA-C4-05-21-PI-PK.json; nodes and weights unchanged. Published binary64 values transformed from [0,1]^4 to [-1,1]^4; weights multiplied by 16, no refit.",
@@ -38,5 +38,6 @@
   [-0.9076252138367944, -0.43565513789063637, 0.8072299145751185, 0.26503147873008337, 0.5417031230769315]
  ],
  "embedding": {"degree": 3, "points": 8, "weights": [[0, 1.822842786263718], [1, 1.8228427862637173], [2, 2.0613759427710403], [3, 2.0613759427710403], [4, 2.0652098807887733], [5, 2.0652098807887733], [6, 2.0505713901764677], [7, 2.0505713901764677]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"cf336acf22d1aee7c0e5062046282aa2c4d4d1056036f2c83203b5bca676e606","stored_res_bound":1.3125000000000001e-16,"mode":"joint-central-krawczyk","dist":3.236216621833045e-15,"equations":57}}
+ "certificate": {"status":"proven","proved":true,"sha":"cf336acf22d1aee7c0e5062046282aa2c4d4d1056036f2c83203b5bca676e606","stored_res_bound":1.3125000000000001e-16,"mode":"joint-central-krawczyk","dist":3.236216621833045e-15,"equations":57}},
+ "interpolation": {"degree": 2, "condition": 1.9303411337657113}
 }
