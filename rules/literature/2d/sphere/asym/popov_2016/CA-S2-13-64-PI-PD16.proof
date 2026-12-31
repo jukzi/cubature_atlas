@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-13-64-PI-PD16",
+ "file": "rules/literature/2d/sphere/asym/popov_2016/CA-S2-13-64-PI-PD16.json",
+ "domain": "sphere",
+ "degree": 13,
+ "points": 64,
+ "quality": "PI",
+ "status": null,
+ "sha": "c89be54dcd2c84c7",
+ "stored": {
+  "res_bound": 3.00253617855788e-16,
+  "res_ok": true,
+  "margin_exact": -1.2433188780101433e-16,
+  "minw_exact": 0.16841793454966345,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0856587896822855e-15,
+  "mode": "sym8",
+  "equations": 28,
+  "unknowns": 28,
+  "dist": 3.8570237486306004e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.07,
+ "ok_stored": true,
+ "ok_exist": true
+}

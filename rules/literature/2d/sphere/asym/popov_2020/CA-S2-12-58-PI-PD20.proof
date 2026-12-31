@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-12-58-PI-PD20",
+ "file": "rules/literature/2d/sphere/asym/popov_2020/CA-S2-12-58-PI-PD20.json",
+ "domain": "sphere",
+ "degree": 12,
+ "points": 58,
+ "quality": "PI",
+ "status": null,
+ "sha": "0d95f52e5e442dce",
+ "stored": {
+  "res_bound": 2.911505597619937e-16,
+  "res_ok": true,
+  "margin_exact": -1.0927071650699355e-16,
+  "minw_exact": 0.1358007578959675,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0527438989206256e-15,
+  "mode": "sym8",
+  "equations": 22,
+  "unknowns": 22,
+  "dist": 1.745262988738269e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.1,
+ "ok_stored": true,
+ "ok_exist": true
+}
