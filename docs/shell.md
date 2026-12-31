@@ -30,3 +30,7 @@
 
 - Fixed spherical trace supports and full signed-permutation interior orbit refit using exact-moment whitened basis and analytic derivatives (`shell_boundary_reduce.py`, seed202612311225): q15 358→352 (N344 best .02783), q19 674→660 (N654 .005992). Stock residuals9.17e-14/9.69e-16, independent positive trace checks pass; q11/150, q13/282, q17/464 failed best .40002/.25817/.03891. Cast exponent tuples to Python integer before exact rational moments to avoid machine-integer overflow at high degrees.
 - Embedded q6/8 H45/K25/S6, 64 total evaluations (69→64): successive physical-node sharing and damped projected row-space Newton (`embedded_partial_merge.py`, seed1211); U63 best1.134e-3. Stock residual2.40e-15, min separation.2979; strict joint lower1.92e-15 and distance2.46e-12; upper proof CI pending.
+
+- New-density TW q12: q13/170 released and reduced 156→155→154→153; smaller 152/151/150 failed whitened .000619/.002064/.003019. Stock residual1.21e-15, minsep .15116. `shell_density_release.py` seed202612311112.
+- New-density TW even q18: q19/488 released one node each, 487→486→485→484→483 with stock residual1.33e-15, minsep .08603. N482 failed whitened .0001006; direct larger jumps N470/468 failed .0000774/.0002415. Existing `shell_density_release.py` seeds202612311118/19.
+- Embedded q6/8: warm high43+lower23 union H66 missed1.789e-9 in 10s, seed726 (`embedded_union_warm.py`); longer fit/conditioning may help.

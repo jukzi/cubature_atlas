@@ -17,3 +17,10 @@
 - Embedded q4/6 H30→28 K16→15, joint lower2.453e-16 distance2.853e-12; H27 min .01084, K14 .002338. Existing axial and lower-prune scripts.
 
 - Fixed independent positive facet supports, D2 interior orbit removal (`cone_boundary_reduce.py`, seed202612311225): q7 82→78 (N76 .1734, 74 .3047), q9 168→156 (N152 .00001887), q11 245→193 (N191 .00627), q13 384→334 (N330 .000945), q15 513→438 (N434 .00000000001437), q17 740→680 (smaller fits timed out; N684 before polish), q19 968→902 (N898/900 timeout). Constrained positive-mass polish at 1e-7 orbit mass prevents near-zero volume weights at q11 and q17; all independent facet and unchanged stock checks pass, proofs pending CI. q4/32, q5/40, q6/62, q8/130 attempts failed (best norms 1.09e-10, .07345, .16060, .001768).
+
+- Fixed-facet D2 boundary q12 from q13/384, interior-only deletion and orthonormal analytic fit; bounded least-squares 384→360, then projected damped Newton 360→318. N314/316 failed best .001528/.005818. Stock positive independent base/mantle traces, volume residual2.12e-16, minw4.24e-6, minsep .0223. New `cone_boundary_reduce.py` seeds202612311112/13.
+- New density TW mixed C5 rotations with five axial singleton nodes: q17/505,535 and q18/650,690 failed (best .002612/.028825); no candidate. Do not retry identical stratified orbit starts.
+- q14 BC same fixed-facet D2 method q15/513→421, explicit mass-floor 1e-7 polishing increases min weight from2.88e-11 to2.62e-8, raw1.06e-15, minsep.0157. N419/417 failed best .000882/.000147.
+- q16 BC same method q17/740→644; smaller N640/642 timed out, N646 failed .002153 earlier during fitting. Raw2.12e-16, minw3.77e-6, minsep.01146; stock independent trace check PASS.
+- q18 BC q19/968→878, smaller N874/876 deadline (earlier N876 norm .00461). Stock independent positive facet checker PASS, raw1.06e-16, minw7.27e-7, minsep.00862; unchanged numerical tolerances.
+- Embedded q5/7: exact upper32 + lower15 union H47→46→45/K15 fully shared, H44 failed2.523e-5. Stock upper3.98e-16, strict joint lower7.68e-13 distance2.49e-12; seed727, `embedded_union_warm.py`.

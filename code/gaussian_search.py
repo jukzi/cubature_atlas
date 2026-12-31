@@ -295,7 +295,8 @@ def main(argv=None):
         if rep.get("command"):
             command = rep["command"] + " && " + command
         if rep.get("seed") is not None:
-            seed = [*np.atleast_1d(rep["seed"]).tolist(), a.seed]
+            prior_seed = rep["seed"]
+            seed = [*prior_seed, a.seed] if isinstance(prior_seed, list) else [prior_seed, a.seed]
     a.out.mkdir(parents=True, exist_ok=True)
     rank_floor = math.comb(q // 2 + d, d) + int(quality == "NI")
     cap = a.max_target or a.target
