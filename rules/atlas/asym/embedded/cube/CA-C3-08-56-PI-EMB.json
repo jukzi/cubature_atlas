@@ -7,7 +7,7 @@
  "points": 56,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Unrestricted rank-aware tangent-space descent of sum of squared weights using full orthonormal moment Jacobian and compiled Witherden–Vincent variable-projection LM correctors from CA-C3-10-71-PI-MPC (seed 20271210, iteration 73). Generic deterministic equilibrium-start solver (domain=cube, dim=3, symmetry=demi) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage",
@@ -71,5 +71,6 @@
   [0.3369259046827555, -0.7462074582101633, 0.9526319126385183, 0.08366439815727852]
  ],
  "embedding": {"degree": 6, "points": 32, "weights": [[0, 0.4152083575017178], [1, 0.6196305279251363], [2, 0.514907654288475], [3, 0.6804105961089809], [4, 0.4598621874084268], [5, 0.3210689304974951], [6, 0.20780243028277742], [7, 0.33142296660260473], [8, 0.17682056002038135], [9, 0.12325093736481496], [10, 0.4398787682408516], [11, 0.275791140702256], [12, 0.06911220887924688], [13, 0.18423528078152054], [14, 0.4610333026375247], [15, 0.464818467124283], [16, 0.14451382389359213], [17, 0.07026217230142105], [18, 0.15333107140556212], [19, 0.14158457832971383], [20, 0.10842606264503582], [21, 0.20582969947173188], [22, 0.04976134475518049], [23, 0.2923151139919622], [24, 0.07491281617807204], [25, 0.05526278461098723], [26, 0.16575205733342113], [27, 0.33425349646355174], [28, 0.1688234893381689], [29, 0.19624242989718568], [30, 0.010184656985665726], [31, 0.08329008603225393]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"2b9b6782a92dbf39aae7b1d3a7e05ff67056294fbc7e90cea6f50ab64291bd93","stored_res_bound":1.2800000000000003e-16,"mode":"joint-krawczyk","dist":7.753488453897006e-14,"equations":249}}
+ "certificate": {"status":"proven","proved":true,"sha":"2b9b6782a92dbf39aae7b1d3a7e05ff67056294fbc7e90cea6f50ab64291bd93","stored_res_bound":1.2800000000000003e-16,"mode":"joint-krawczyk","dist":7.753488453897006e-14,"equations":249}},
+ "interpolation": {"degree": 4, "condition": 3.338298999665358}
 }
