@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "g4",
  "family": "boundary_collocated",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
  "method": "D2 interior orbit removal with fixed independent positive facet support and orthonormal cone refit. Product of the boundary collocated disk rule with Gauss-Lobatto (cylinder) or Gauss-Radau (cone, collapsed coordinates) nodes in z",
@@ -893,5 +893,7 @@
   [0.0, 1.0, 1.0, 3.8538625448291875e-05]
  ],
  "_symkey": "g4",
- "_symorder": 4
+ "_symorder": 4,
+ "embedding": {"degree":16,"status":"unavailable","reason":"degree 16: requested work limit exceeded"},
+ "interpolation": {"degree": 14, "condition": 103743020670.357}
 }
