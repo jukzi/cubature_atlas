@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-08-165-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/space_gauss/CA-E3-08-165-PI-INTP.json",
+ "domain": "space_gauss",
+ "degree": 8,
+ "points": 165,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "95482b5014be6b91",
+ "stored": {
+  "res_bound": 1.0195715886165577e-15,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 4.56208374031246e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.1022760588555706e-12,
+  "equations": 165,
+  "unknowns": 165,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.62,
+ "ok_stored": true,
+ "ok_exist": true
+}
