@@ -7,7 +7,7 @@
  "points": 24,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/4d/hyperball/asym/vanzandt_2019/CA-B4-05-23-PI-VZ.json; nodes and weights unchanged. Original 32-digit numerical table; all coordinates and weights unchanged. numerically refined by refir4_23_5g.mac, error=6.624337284222476E-170",
@@ -39,5 +39,6 @@
   [0.40986303948835595, -0.31118643282851566, -0.12060869497276842, 0.5271808300677335, 0.33104886402206707]
  ],
  "embedding": {"degree": 3, "points": 10, "weights": [[0, 0.39263123920611126], [1, 0.39263123920611126], [2, 0.39263123920610726], [3, 0.39263123920610726], [4, 0.40187495724340055], [5, 0.40187495724340055], [6, 0.39263123920612353], [7, 0.39263123920612353], [8, 0.887632425410597], [9, 0.887632425410597]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"ca1fd369a4a8a2a6916277c210203c9e7e7826a6d8daf6764f6ea3326e4f2ce9","stored_res_bound":6.202569505455238e-16,"mode":"joint-central-krawczyk","dist":2.012125186486144e-13,"equations":57}}
+ "certificate": {"status":"proven","proved":true,"sha":"ca1fd369a4a8a2a6916277c210203c9e7e7826a6d8daf6764f6ea3326e4f2ce9","stored_res_bound":6.202569505455238e-16,"mode":"joint-central-krawczyk","dist":2.012125186486144e-13,"equations":57}},
+ "interpolation": {"degree": 2, "condition": 1.8472461359187742}
 }
