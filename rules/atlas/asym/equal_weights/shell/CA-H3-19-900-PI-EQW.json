@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Claude (AI-assisted)",
  "method": "Equal weights; rotated antipodal warm degree continuation, radial cosine parametrization and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_equal_polar.py", "seed": 11, "command": "python code/shell_equal_polar.py --degree 19 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-19-940-PI-EQW.json --counts 900 870 840 810 790 770 750 730 --seconds 3400  --seed 11 --out results"},
@@ -913,5 +913,7 @@
   [0.01651960425759853, 0.27461552930388017, 0.944926386083812, 0.0040724349213201025],
   [-0.07012585899439472, 0.760648997963637, -0.49112728677448947, 0.0040724349213201025],
   [0.0014455813626821433, -0.01604194565445804, 0.6478609148484359, 0.0040724349213201025]
- ]
+ ],
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 16: requested work limit exceeded"},
+ "interpolation": {"degree": 15, "condition": 4212.427642750815}
 }
