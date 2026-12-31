@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "g4",
  "origin": "found",
- "status": "numerical",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "D2 degree continuation of CA-K3-13-159-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D2 degree continuation of CA-K3-13-161-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D2 degree continuation of CA-K3-13-161-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D2 degree continuation of CA-K3-13-178-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D4 degree continuation of CA-K3-12-157-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. D4 reflection folding of CA-K3-14-185-PI-MPC followed by weighted orbit centroid merging and bounded orthonormal collapsed Jacobi refit. Gauss-Jacobi product start from disk rule CA-B2-15-44-PI-MPC, then orbit elimination (C4)",
  "reproduce": {"script": "code/cone_sym_continue.py", "seed": null, "command": "disk rule x Gauss-Jacobi heights, C4 orbit elimination && python code/cone_sym_fold.py --degree 12 --target 165 --seed 20261230 --seconds 60 --from-rule rules/atlas/asym/PI/cone/CA-K3-14-185-PI-MPC.json --out results/cone-sym12 && python code/cone_sym_continue.py --degree 13 --from-rule rules/atlas/sym/PI/cone/CA-K3-12-157-PI-MSYM.json --seed 2026123013 --seconds 115 --target 190 --out /tmp/round1625-cone/results && python code/cone_sym_continue.py --degree 13 --from-rule /tmp/round1625-cone/results/CA-K3-13-178-PI-MSYM.json --seed 2026123014 --seconds 115 --target 166 --k 2 --out /tmp/round1625-cone/d2 && python code/cone_sym_continue.py --degree 13 --from-rule /tmp/round1625-cone/d2/CA-K3-13-161-PI-MSYM.json --seed 2026123015 --seconds 22 --target 161 --k 2 --bound .0004 --out /tmp/round1625-cone/inward && python code/cone_sym_continue.py --degree 13 --from-rule /tmp/round1625-cone/inward/CA-K3-13-161-PI-MSYM.json --seed 2026123017 --seconds 45 --target 159 --k 2 --bound .0004 --demote-first --out /tmp/round1625-cone/demote && python code/cone_sym_continue.py --from-rule source/CA-K3-13-159-PI-MSYM.json --degree 11 --k 2 --target 115 --seconds 120 --out cone11"},
@@ -115,5 +115,7 @@
   [0.0, 0.0, 0.2819971584002837, 0.010446833631569874]
  ],
  "residual_reported": 1.0601848938211723e-16,
- "id": "CA-K3-11-101-PI-MSYM"
+ "id": "CA-K3-11-101-PI-MSYM",
+ "embedding": {"degree":9,"status":"no_reduction","points":101,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 6, "condition": 69.06178729261828}
 }
