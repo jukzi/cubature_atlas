@@ -396,7 +396,9 @@ def workspace_ok(rows, cols, precision=128):
     # several dense matrices plus pivoting; never allocate more than half of
     # the currently free RAM. No artificial maximum number of equations.
     budget = memory_budget()
-    return budget is None or 8*rows*cols*(128+4*((precision+7)//8)) <= budget
+    # Measured: about ten dense Arb matrices of rows x cols entries, each
+    # entry a mantissa of precision/8 bytes plus ~48 bytes of header.
+    return budget is None or 10*rows*cols*((precision+7)//8+48) <= budget
 
 
 def interval_weights(dom, n, X, ix, w, qlow, proof, upper_count=None):
@@ -638,9 +640,7 @@ def krawczyk_box_hp(centre,J,residual,jacobian,prec=384):
     joint system near the stored nodes. A failure returns None.
     """
     m,unknowns = J.shape
-    budget = memory_budget()
-    # About six dense m x m Arb matrices (Jacobian, inverse, product, copies).
-    if unknowns<m or (budget is not None and 6*m*m*(prec//8+48) > budget):
+    if unknowns<m or not workspace_ok(m,m,precision=prec):
         return None
     norms = np.linalg.norm(J,axis=0)
     sc = np.exp2(np.round(np.log2(np.clip(1/np.maximum(norms,1e-300),2.**-20,2.**40))))
