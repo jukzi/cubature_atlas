@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Balanced warm equal-weight node reduction from CA-H3-19-900-PI-EQW. Equal weights; rotated antipodal warm degree continuation, radial cosine parametrization and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_equal_polar.py", "seed": 11, "command": "python code/shell_equal_polar.py --degree 19 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-19-940-PI-EQW.json --counts 900 870 840 810 790 770 750 730 --seconds 3400  --seed 11 --out results/source && python code/shell_equal_polar.py --degree 18 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-19-900-PI-EQW.json --counts 899 898 897 896 895 894 893 892 891 890 889 888 887 886 885 884 883 882 881 880 879 878 877 876 875 --seconds 100 --asymmetric --seed 612619 --out results"},
@@ -909,5 +909,7 @@
   [0.019200709632922537, 0.2732750817758728, 0.9452125492169327, 0.0040906154343617095],
   [-0.06979550693985107, 0.7594309960278917, -0.492879494837046, 0.0040906154343617095],
   [0.0037191776192678073, -0.03878101219543506, 0.650094880817898, 0.0040906154343617095]
- ]
+ ],
+ "embedding": {"degree":16,"status":"unavailable","reason":"degree 16: requested work limit exceeded"},
+ "interpolation": {"degree": 15, "condition": 2631.3835207806223}
 }
