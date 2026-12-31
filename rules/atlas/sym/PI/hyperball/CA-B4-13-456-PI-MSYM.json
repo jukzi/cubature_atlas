@@ -7,7 +7,7 @@
  "points": 456,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [0.0, 0.0, 0.0, -0.9093472611697464, 0.010346868090710016],
@@ -468,5 +468,7 @@
   [0.1984539304511826, 0.1984539304511826, 0.6438955779160606, 0.6438955779160606, 0.006691828018315584]
  ],
  "method": "Fit positive orbit masses and invariant moments of the unit 4-ball.",
- "reproduce": {"script": "code/hyperball_orbit_search.py", "command": "python code/hyperball_orbit_search.py 13 1,1,1,2,2,2,3,3,4,5,6,8,10 --seed 1731 --starts 5 --out results", "seed": 1731}
+ "reproduce": {"script": "code/hyperball_orbit_search.py", "command": "python code/hyperball_orbit_search.py 13 1,1,1,2,2,2,3,3,4,5,6,8,10 --seed 1731 --starts 5 --out results", "seed": 1731},
+ "embedding": {"degree":11,"status":"no_reduction","points":456,"reason":"numerically full column rank at degree 11 in exact reflection character blocks"},
+ "interpolation": {"degree": 7, "condition": 7.118646876767794}
 }
