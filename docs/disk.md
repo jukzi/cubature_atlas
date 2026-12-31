@@ -38,3 +38,5 @@ The square of a reproducing kernel polynomial has degree 50. Evaluating it in th
 - Disk q5/7 K8/H16 (H17→16 using high-only deletion), stock residual4.241e−16, joint residual1.008e−16 dist1.597e−15, minw3.001e−6 margin.02628 sep.26520. H15 .06972, K7/H16 .1089, K7/H17 numerical fit failed joint proof. Disk q13 H54 K28 best .0003422; no fit. All three fully shared PI and family checks pass.
 
 - Embedded q11/13 K42/H57 (68→57; H56 best9.617e-10), q12/14 K54/H67 (84→67; H66 1.075e-12 joint failure, K53 9.382e-8). Warm high support + cert pruning (`embedded_high_seed.py`, `embedded_cert_prune.py`). Both stock and ordinary strict ≤2.8e-15, joint lower≤2.42e-16 distance≤3.17e-9.
+
+- Embedded q13/15 K55/H79, q14/16 K65/H88, q15/17 K68/H98 from 84/90/103 via joint warm refit and support pruning; stock upper residuals <=7.07e-16, joint strict distances <=1.12e-10. H78 best3.768e-9, H87 best1.607e-6 and K64 best1.263e-6, H97 3.04e-5. `embedded_high_seed.py`, `embedded_cert_prune.py`.

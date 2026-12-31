@@ -80,3 +80,5 @@ distinct nodes from 1892 in about 122 seconds. Strict verification passed.
 - Embedded q11/13 K28/H55 (60→55 by alternating high-only pruning and lower support reduction; H54/53 numerical strict-fail, H52 invalid, K24–27 strict-fail), q14/16 K53/H81 (83→81; H80 best1.790e-6, K51/H82 strict but more total evaluations). Both fully shared PI with joint lower residual≤1.745e-16, distance≤3.503e-11; q15 H72/K48 stalled9.17e-8.
 
 - Embedded q15/17 K64/H96 warm high support/cert pruning; H95 8.376e-11, K63 1.510e-5 rejected. Strict lower3.935e-17 distance4.332e-11, upper5.3e-15 dist2.1e-14. Margin4.3746e-5 sep3.2759e-4; stock passed.
+
+- Embedded q16/18: H109/K77 resized coarse PI starts stalled 1.277e-5; correct q24/109 upper, q20/77 lower starts with K72 stalled 4.884e-8 (40 s). Try continued pairs or K77 with correct high-degree source.
