@@ -6,6 +6,7 @@
  "degree": 7,
  "points": 66,
  "quality": "PI",
+ "status": "proven",
  "origin": "found",
  "method": "Equal weights: start from the atlas equal-weight rule of the same degree on the disk/ball/hyperball, map radii to the e^(-r^2) distribution (incomplete gamma), Levenberg-Marquardt on the node coordinates only (code/gauss_weight_equal.py)",
  "author": "Claude (AI-assisted)",
@@ -78,5 +79,8 @@
   [1.3124984841333576, -1.3496566203113172, 0.04759988869075444],
   [0.20584984929588337, 1.1692513960328688, 0.04759988869075444]
  ],
- "symmetry": "none"
+ "symmetry": "none",
+ "embedding": {"degree":5,"status":"found","points":21,"quality":"PI","weights":[[23,0.15123211864268324],[26,0.04907610749433894],[27,0.04830381618976053],[28,0.04749548326526739],[30,0.043899439257039555],[31,0.04753263166479858],[32,0.04294802242784391],[34,0.34331025776099816],[35,0.3625328830473463],[40,0.261992530999951],[41,0.29174962864906023],[43,0.4348637428004775],[57,0.3371575022173759],[58,0.3448065544230306],[59,0.04928624091257301],[60,0.04829478499484163],[61,0.04884733407812164],[62,0.05518483146460628],[63,0.04240168687062713],[64,0.047261545580547716],[65,0.04341551084850429]],
+ "certificate": {"status":"proven","proved":true,"sha":"ac002f4056ce63a5b0f3a851db4263107c4b0eb930fcdfb217dabc5158a4ae03","stored_res_bound":1.381179840289654e-16,"mode":"upper-box-lower-weights","dist":8.900387726848208e-11,"equations":21,"proof_sha":"26382e40953eef357532efa1de337685cfe38eebe2c319c64c8c8e6a54629fb9"}},
+ "interpolation": {"degree": 10, "condition": 105194759431.98598}
 }
