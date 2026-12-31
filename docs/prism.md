@@ -38,3 +38,5 @@
 - TW q15 from q16/323, warm 3-node deletion then singleton deletion (`facet_tw_warm_degree.py`, seed1315) 323→272 (old283). Remaining N271 best orthogonal residual3.865e-5; stock residual6.66e-16, density2.848e-16, min separation .04059. Interval proof pending.
 
 - Embedded q7/9 H63/K33/S4, union92 (191→92): analytic Cartesian basis and independent jitter with successive shared-node/weight reduction (`embedded_cartesian_analytic.py`, seed1315). U91 upper deletion missed1.14e-3, lower deletion4.19e-3; extra merge best1.39e-11 exceeded acceptance. Stock residual9.19e-14, joint lower3.04e-13 distance1.14e-9; upper CI pending.
+
+- Interpolatory q1–9 and q16–20: three exact positive Duffy product measures of orders m,m+1,m+2 (m=ceil((q+1)/2)), with cyclic barycentric permutations, supply a full-rank candidate pool. QR selection and positive simplex pivots reduce this to dim(P_q) independent nodes; a square Dubiner solve gives the weights. Counts 4,10,20,35,56,84,120,165,220 and 969,1140,1330,1540,1771, all numerically exact (stock residual <=1.69e-15), no further reduction possible in the interpolatory family. See `code/volume_interpolation_eliminate.py`.

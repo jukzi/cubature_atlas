@@ -35,3 +35,5 @@
 - Embedded q7/9 H70/K38/S27 U81 (168→81), high q10/73 and low q8/45 warmed with normalized Zernike–Legendre analytic derivatives (`embedded_axial_orthogonal.py`, seed1417). U80 next merge missed .001457. H60/K32 Gram-whitened warm hits collapsed/rank deficient, H58/K32 hole-fill hits invalid/rank deficient, H70/K30 exact lower warm rank relative4e-17. Stock residual1.84e-15, joint lower2.49e-15 distance3.09e-12; upper proof pending CI.
 
 - q7/28 NO (#3142) had only 26 meaningful positive nodes and two numerically tiny negative weights −1.1214e-18 and −9.7082e-15, not a certified NO rule; closed as ineffective relative to proven q7/26 PO (smaller L2 norm).
+
+- D2h degree reduction from q15/214, sequential bounded orbit removal/demotion with a final bounded Newton correction: q11/95 (q93 best .0009616), q13/139 (q137 best .02829). Stock residuals7.07e-17 each, margins1.22e-5/8.14e-5, minsep .23764/.24575. `cylinder_sym_refine.py --degree`.

@@ -16,3 +16,4 @@
 - Embedded q7/9 K22/H46 fully shared antipodal, lower bound K22 reached; joint lower5.26e-16 distance4.82e-14. H42/44 .00971/.002529, H45 .006415. q10 H62 min .02197, warm union H88 residual1.169e-11, no candidate.
 
 - Warm-union deletion (`code/embedded_union_reduce.py`) q6/8 K18/H40 from union45 (joint surface proof); H39 failures ≥.01577. Antipodal q7 H24 and q9 H40–42 layouts failed (q9 best .01329); q9 initial nonsymmetric union H54/K22 residual 2.24e-9, no valid output. 
+- Hypersphere embedded q6/4 direct 48 high/15–16 shared low, best residual2.68e-5 at K16; no valid candidate.

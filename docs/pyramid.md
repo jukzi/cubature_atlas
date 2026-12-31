@@ -67,3 +67,5 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - Embedded q6/8: warm exact high43 + lower22 union, H65→64→63 with K22 fully shared; H62 failed .003821. Stock upper1.23e-14 margin5.71e-12 and strict joint lower3.32e-15 distance2.90e-11; backup H64 has margin1.18e-5. Seed725, `embedded_union_warm.py`.
 
 - TW q16/457 from q17/481 (seed1416, batch24 deletion and full orthogonal fit), N433 best2.169e-7; an initial 457 fit collapsed with sep2.932e-10 was rejected and distinct alternative accepted. Stock residual2.136e-15 density3.245e-16, sep5.754e-5 margin9.9997e-5. q18 from q19/756 target721 best5.958e-8, no accepted; pending CI proof only for q16.
+
+- Interpolatory q4,6,8,10 and q16–20: three exact positive Gauss-Jacobi collapsed products, m=ceil((q+1)/2), mixed orders m,m+1,m+2; QR selection and positive simplex pivots followed by a square orthogonal moment solve yield dim(P_q)=35,84,165,286 and 969,1140,1330,1540,1771 independent nodes, stock residual <=1.57e-15. Smaller supports cannot be unisolvent. See `code/volume_interpolation_eliminate.py`.

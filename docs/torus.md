@@ -9,3 +9,4 @@
 - Embedded q4/6: H32 fully shared K12–17, three separate compact high/low warm starts each; all missed within65s (best whitened infinity norm0.002576 at K15). Next try symmetry-based layouts, not identical unrestricted starts.
 
 - Embedded q4/6: C3 azimuth orbit system with only frequencies divisible by 3 (seed20261231006) reduced 36→33 total nodes, then shared lower support 24→21. Rational stereographic torus-chart 220-bit QR Newton refinement; stock residuals <8.0e-17, rigorous upper2.7e-17, joint lower2.654e-17 and distance2.046e-13. H30/K24 failed .0881; H33/K18 failed .0521. `embedded_orbit_pairs.py`, `embedded_torus_polish.py`.
+- Weighted unrestricted degree 20: release q21/296 PI into both meridian parities, fit log weights and angles by damped minimum-norm Newton in Fourier-orthogonal moments; 296→290→284→278→274→270→268, stock residual1.80e-16, separation.15485, minimum weight.0744. N267 stalled at Fourier norm.0011325. `code/torus_weighted_release.py`.
