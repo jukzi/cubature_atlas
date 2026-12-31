@@ -57,9 +57,9 @@ def main():
             if result is not None and N<=cap:
                 X,W=result
                 rid=f'CA-E{d}-{q:02d}-{N}-PI-MSYM'
-                old=src['reproduce']
+                old=src.get('reproduce', {'seed':None, 'command':'# warm source '+str(a.source)})
                 cmd=shlex.join(['python','code/gaussian_symmetric_prune.py','--source',str(a.source),'--degree',str(q),'--seconds',str(a.seconds),'--seed',str(a.seed),'--cap',str(a.cap),'--out',str(a.out)])
-                rec=dict(id=rid,family=FAMILY,domain=dom,dimension=d,degree=q,points=N,quality='PI',nodes=X.tolist(),weights=W.tolist(),status='proposed',origin='found',author='Cubature Atlas numerical search',method='Positive invariant Hermite LP support elimination and nonlinear orbit pruning. '+src['method'],reproduce=dict(script='code/gaussian_symmetric_prune.py',seed=replay_seeds(old['seed'],a.seed),command=old['command']+' && '+cmd))
+                rec=dict(id=rid,family=FAMILY,domain=dom,dimension=d,degree=q,points=N,quality='PI',nodes=X.tolist(),weights=W.tolist(),status='proposed',origin='found',author='Cubature Atlas numerical search',method='Positive invariant Hermite LP support elimination and nonlinear orbit pruning. '+src['method'],reproduce=dict(script='code/gaussian_symmetric_prune.py',seed=replay_seeds(old['seed'],a.seed),command=(old['command']+' && ' if src.get('reproduce') else '')+cmd))
                 if atlas_symmetry.best_symmetric_rule(rec):
                     write_rule(a.out/(rid+'.json'),rec)
                     cap=N-1
