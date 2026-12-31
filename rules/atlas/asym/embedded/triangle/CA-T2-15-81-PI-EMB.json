@@ -7,7 +7,7 @@
  "points": 81,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: numerical search of this atlas: Gauss shell pattern with 85 nodes (shells with 11, 9, 7, 4, 2, 1 points per edge, outside to inside, in relative notation 11 -2 -2 -3 -2 -1), no S3 stage (--skip-s3: the pattern is rotated as it is and the C3 solve starts with equal weights), rotation (outer shell slides by 1/8 spacing along its edge, the 2 innermost shells turn), then a C3 symmetric Levenberg-Marquardt search in float64 with the nodes kept inside the triangle by barycentric coordinates b = s^2 / sum s^2 (code/shell_c3_bary.py, no random numbers), weights w = c ln(1 + e^x) (softplus); all nodes lie inside the triangle",
@@ -96,5 +96,6 @@
   [0.013574922147669873, 0.9804266380681962, 0.00017087080516510686]
  ],
  "embedding": {"degree": 13, "points": 51, "weights": [[0, 0.0025008872987603206], [1, 0.0035744274259982816], [2, 0.0034834098232969903], [3, 0.005587482388801323], [4, 0.005585787819305849], [5, 0.005755750829540988], [6, 0.0047832876419024286], [7, 0.002762142045572309], [8, 0.007916824956167749], [9, 0.004028067720843064], [10, 0.00422498535241006], [11, 0.005130675868889459], [12, 0.0034449270601845682], [13, 0.0067116210494383806], [14, 0.0015755543230806927], [15, 0.005757362688728378], [16, 0.008236450700146189], [17, 0.011724035520567715], [18, 0.013784619270304596], [19, 0.009917984232265505], [20, 0.008772232030380944], [21, 0.007510525827666164], [22, 0.004637049089803416], [23, 0.01594009872572948], [24, 0.006863915772066767], [25, 0.01117998836809714], [26, 0.008663834294700872], [27, 0.003496082670690288], [28, 0.005986929342044238], [29, 0.016067246345282008], [30, 0.012174716233398657], [31, 0.015671653160914067], [32, 0.015142457132333342], [33, 0.014446013964707847], [34, 0.015348965311173189], [35, 0.013498385481052817], [36, 0.011568859580702247], [37, 0.008587242856233827], [38, 0.017026513030341275], [39, 0.01146767129112839], [40, 0.02132770026798364], [41, 0.011393489453660572], [42, 0.018432763099781133], [43, 0.004816813760707815], [44, 0.013801308681875502], [45, 0.013801468426283315], [46, 0.021713916920959815], [47, 0.011200909895414056], [48, 0.014968903380026766], [49, 0.0154311453165132], [50, 0.012574916272142387]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"be191d27946ce101217ff2d5a3612ba90f41cee89115fa5f5923c3419b7fbd17","stored_res_bound":4.5200000000000006e-17,"mode":"joint-krawczyk","dist":1.5246226327662895e-13,"equations":241}}
+ "certificate": {"status":"proven","proved":true,"sha":"be191d27946ce101217ff2d5a3612ba90f41cee89115fa5f5923c3419b7fbd17","stored_res_bound":4.5200000000000006e-17,"mode":"joint-krawczyk","dist":1.5246261352475264e-13,"equations":241}},
+ "interpolation": {"degree": 10, "condition": 64.65731797524202}
 }
