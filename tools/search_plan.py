@@ -221,7 +221,7 @@ def _own_pair_cost(path,mtime_ns,size):
 
 def row_cost(row):
     # Filenames always identify the high rule's count, not the pair's total.
-    if row.family=="embedded":
+    if getattr(row,"family",None)=="embedded":
         try:
             stat = row.path.stat()
             return _own_pair_cost(row.path,stat.st_mtime_ns,stat.st_size) or row.count
