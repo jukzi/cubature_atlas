@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-14-1080-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/hyperball/CA-B4-14-1080-PI-EQW.json",
+ "domain": "hyperball",
+ "degree": 14,
+ "points": 1080,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f70cf39df0258b8a",
+ "stored": {
+  "res_bound": 2.5747922312765198e-14,
+  "res_ok": true,
+  "margin_exact": 0.022598027430484936,
+  "minw_exact": 0.004569261296800629,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 1.6987716904035292e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 3060,
+  "unknowns": 5400,
+  "orbits": 1080,
+  "dev": 3.442431168195611e-11,
+  "box": 2.5387704344851092e-36,
+  "quality_proved": "PI"
+ },
+ "seconds": 237.77,
+ "ok_stored": true,
+ "ok_exist": true
+}
