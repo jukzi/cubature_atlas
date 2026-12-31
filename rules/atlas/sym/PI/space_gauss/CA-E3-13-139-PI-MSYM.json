@@ -148,11 +148,13 @@
   [1.9591683538045972, -1.1553901426865478, 0.0, 0.006345399623367943],
   [1.9591683538045972, 1.1553901426865478, 0.0, 0.006345399623367943]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Demoted near-zero coordinate of 48-node orbit into 24-node coordinate-plane orbit. Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian. Warm high rule: Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian.",
  "reproduce": {"script": "code/gaussian_symmetric_search.py", "seed": [33014, 33016], "command": "python code/gaussian_symmetric_search.py --domain space_gauss --degree 13 --target 165 --tries 4 --seed 33014 --seconds 35.0 --family minimal_fully_symmetric --out results && python code/gaussian_symmetric_search.py --domain space_gauss --degree 13 --target 164 --tries 3 --seed 33016 --seconds 25.0 --family minimal_fully_symmetric --from-rule results/CA-E3-13-165-PI-MSYM.json --out results && python -c \"import sys,numpy as np,time;sys.path.insert(0,'code');import gaussian_symmetric_search as g;from pathlib import Path;l,z,r=g.starts_from_rule(Path('results/CA-E3-13-163-PI-MSYM.json'),3);l[-1]=(1,1);z=np.delete(z,len(z)-4);u,n=g.fit(l,3,13,g.equations(3,13),z,time.monotonic()+8);X,W=g.valid('space_gauss',13,l,u);r.update(id='CA-E3-13-139-PI-MSYM',points=len(W),nodes=X.tolist(),weights=W.tolist(),status='proposed');g.write_rule(Path('results/CA-E3-13-139-PI-MSYM.json'),r)\""},
  "_symkey": "full",
- "_symorder": 48
+ "_symorder": 48,
+ "embedding": {"degree":11,"status":"no_reduction","points":139,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 6, "condition": 270.8337059314141}
 }
