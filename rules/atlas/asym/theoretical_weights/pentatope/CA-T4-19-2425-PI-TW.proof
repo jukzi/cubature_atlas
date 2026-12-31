@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-19-2425-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pentatope/CA-T4-19-2425-PI-TW.json",
+ "domain": "pentatope",
+ "degree": 19,
+ "points": 2425,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d6e59409edfa9cdd",
+ "stored": {
+  "res_bound": 2.468536e-17,
+  "res_ok": true,
+  "margin_exact": 3.2255714314892604e-05,
+  "minw_exact": 4.243637198187627e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.0995238303049773e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 1771,
+  "unknowns": 2425,
+  "orbits": 485,
+  "dev": 2.0995238303049773e-10,
+  "box": 2.5412737272865522e-33,
+  "quality_proved": "PI"
+ },
+ "seconds": 3146.75,
+ "ok_stored": true,
+ "ok_exist": true
+}
