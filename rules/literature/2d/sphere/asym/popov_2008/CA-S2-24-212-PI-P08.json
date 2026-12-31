@@ -6,6 +6,7 @@
  "degree": 24,
  "points": 212,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "t",
  "origin": "literature",
  "author": "A. S. Popov",
@@ -226,5 +227,7 @@
   [-0.10151020889552417, 0.9918730664150586, -0.07670396085193852, 0.06115895083868621],
   [0.10151020889552417, -0.9918730664150586, -0.07670396085193852, 0.06115895083868621],
   [0.10151020889552417, 0.9918730664150586, 0.07670396085193852, 0.06115895083868621]
- ]
+ ],
+ "embedding": {"degree":22,"status":"unavailable","reason":"degree 22: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 1.8863604255828572}
 }
