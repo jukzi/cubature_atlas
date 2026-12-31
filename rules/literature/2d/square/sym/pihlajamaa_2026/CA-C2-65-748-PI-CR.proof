@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-65-748-PI-CR",
+ "file": "rules/literature/2d/square/sym/pihlajamaa_2026/CA-C2-65-748-PI-CR.json",
+ "domain": "square",
+ "degree": 65,
+ "points": 748,
+ "quality": "PI",
+ "status": null,
+ "sha": "8efccc02f05947e0",
+ "stored": {
+  "res_bound": 4.0968764962587706e-14,
+  "res_ok": true,
+  "margin_exact": 0.000642461541505,
+  "minw_exact": 2.1790109938920187e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7551307070009246e-16,
+  "kratio": 0.6666667864733955,
+  "mode": "sym8",
+  "equations": 289,
+  "unknowns": 290,
+  "dist": 4.907809991883163e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.65,
+ "ok_stored": true,
+ "ok_exist": true
+}
