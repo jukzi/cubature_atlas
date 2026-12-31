@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Full Legendre moment prescribed-weight warm deletion; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Weights w_i = 8 prod sin(theta_i) / sum_j prod sin(theta_j) (not unknowns), central symmetry, node angles solved with Levenberg-Marquardt in the even moments (code/theoretical_weights.py)",
  "reproduce": {"script": "code/box_full_density_warm.py", "seed": 1508, "command": "python code/theoretical_weights.py && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-16-356-PI-TW.json --degree 15 --target 260 --seconds 115 --seed 456 --out scratch && python code/box_density_warm.py --from-rule scratch/CA-C3-15-260-PI-TW.json --degree 15 --target 240 --seconds 65 --seed 457 --out scratch && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-15-248-PI-TW.json --degree 13 --seconds 82 --target 160 --seed 1313 --out scratch/cube13 && python code/box_density_warm.py --from-rule scratch/cube13/CA-C3-13-168-PI-TW.json --degree 11 --seconds 65 --target 100 --seed 1311 --out scratch/cube11 && python code/box_density_warm.py --from-rule scratch/cube11/CA-C3-11-108-PI-TW.json --degree 9 --seconds 65 --target 60 --seed 1309 --out scratch/cube09 && python code/box_full_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-09-64-PI-TW.json --degree 8 --target 55 --seconds 70.0 --seed 1508 --out out/cube08"},
  "nodes": [
@@ -68,5 +68,7 @@
   [-0.30785766858199515, 0.6558700243856593, -0.14964579925800647, 0.3307139905460528],
   [-0.25812369857021955, 0.9179167342184186, 0.9931222287655888, 0.020901561155135733]
  ],
- "author": "OpenAI Codex (AI-assisted)"
+ "author": "OpenAI Codex (AI-assisted)",
+ "embedding": {"degree":6,"status":"no_reduction","points":55,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 3.3882705003544973}
 }
