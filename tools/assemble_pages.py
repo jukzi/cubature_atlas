@@ -1,5 +1,6 @@
 """Assemble Pages from build artifacts; never execute code from a PR artifact."""
 import argparse
+from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -48,6 +49,7 @@ SAFE_QUALITY = re.compile(r"^[A-Z0-9_-]{1,8}$")
 # formerly included in the size hint. Older/unknown formats can still be
 # extracted using the archive's authoritative size and path checks.
 PREVIEW_NAME = re.compile(r"site-preview-v([1-9][0-9]*)-minbytes-([0-9]{1,20})")
+NO_IMAGES_NAME = re.compile(r"site-preview-v2-minbytes-([0-9]{1,20})-noimages")
 
 
 
@@ -105,12 +107,22 @@ def preview_artifact_name(site):
             continue
         if preview_member(filename, ()):
             total += path.stat().st_size
+    # Absence of the whole rule-images directory is stronger than a zero
+    # lower bound: there is no fallback to preserve. Keep v1 for present or
+    # symlinked directories, even if they look empty.
+    images = site / "rule-images"
+    if not images.exists() and not images.is_symlink():
+        return "site-preview-v2-minbytes-%d-noimages" % total
     return "site-preview-v1-minbytes-%d" % total
 
 
 def preview_size_hint(artifact):
     """Unknown/legacy names don't make any early size decision."""
-    match = PREVIEW_NAME.fullmatch(artifact.get("name", ""))
+    name = artifact.get("name", "")
+    match = NO_IMAGES_NAME.fullmatch(name)
+    if match:
+        return int(match[1])
+    match = PREVIEW_NAME.fullmatch(name)
     return int(match[2]) if match and match[1] == "1" else None
 
 
@@ -152,8 +164,8 @@ def artifact_for(branch, name, event, sha=None):
     return None
 
 
-def extract(artifact, dest, remaining, preview=False):
-    """Reject paths, symlinks and oversized archives before writing any file."""
+@contextmanager
+def downloaded_artifact(artifact):
     started = time.monotonic()
     print("Downloading artifact", artifact["id"], flush=True)
     with tempfile.TemporaryFile() as archive:
@@ -162,36 +174,70 @@ def extract(artifact, dest, remaining, preview=False):
         print("Downloaded artifact %s: %d bytes (%.1f s); checking and extracting" % (artifact["id"], archive.tell(), time.monotonic() - started), flush=True)
         archive.seek(0)
         with zipfile.ZipFile(archive) as z:
-            seen = set()
-            total = 0
-            selected = []
-            names = set(z.namelist())
-            for info in z.infolist():
-                p = PurePosixPath(info.filename)
-                mode = info.external_attr >> 16
-                if (p.is_absolute() or ".." in p.parts or not p.parts or
-                        "\\" in info.filename or p.parts[0] == "pr-preview" or
-                        stat.S_ISLNK(mode) or p in seen):
-                    raise ValueError("Unsafe artifact path: " + info.filename)
-                seen.add(p)
-                if preview == "images":
-                    q = PurePosixPath(info.filename)
-                    if not (len(q.parts) == 2 and q.parts[0] == "rule-images" and (q.name == "manifest.json" or q.suffix == ".png")):
-                        continue
-                elif preview and not preview_member(info.filename, names):
-                    continue
-                selected.append(info)
-                total += info.file_size
-                if total > remaining:
-                    raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
-            dest.mkdir(parents=True, exist_ok=True)
-            z.extractall(dest, selected)
-            for info in selected:
-                if not info.is_dir():
-                    print("  Artifact %s file %s: %d bytes uncompressed, %d bytes in ZIP" %
-                          (artifact["id"], json.dumps(info.filename, ensure_ascii=True), info.file_size, info.compress_size), flush=True)
+            yield z, started
+
+
+def extract_zip(z, artifact, dest, remaining, preview, started):
+    """Reject paths, symlinks and oversized archives before writing any file."""
+    seen = set()
+    total = 0
+    selected = []
+    names = set(z.namelist())
+    for info in z.infolist():
+        p = PurePosixPath(info.filename)
+        mode = info.external_attr >> 16
+        if (p.is_absolute() or ".." in p.parts or not p.parts or
+                "\\" in info.filename or p.parts[0] == "pr-preview" or
+                stat.S_ISLNK(mode) or p in seen):
+            raise ValueError("Unsafe artifact path: " + info.filename)
+        seen.add(p)
+        if preview == "images":
+            q = PurePosixPath(info.filename)
+            if not (len(q.parts) == 2 and q.parts[0] == "rule-images" and (q.name == "manifest.json" or q.suffix == ".png")):
+                continue
+        elif preview and not preview_member(info.filename, names):
+            continue
+        selected.append(info)
+        total += info.file_size
+        if total > remaining:
+            raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
+    if selected:
+        dest.mkdir(parents=True, exist_ok=True)
+        z.extractall(dest, selected)
+        for info in selected:
+            if not info.is_dir():
+                print("  Artifact %s file %s: %d bytes uncompressed, %d bytes in ZIP" %
+                      (artifact["id"], json.dumps(info.filename, ensure_ascii=True), info.file_size, info.compress_size), flush=True)
     print("Extracted artifact %s: %d bytes (%.1f s total)" % (artifact["id"], total, time.monotonic() - started), flush=True)
     return total
+
+
+def extract(artifact, dest, remaining, preview=False):
+    with downloaded_artifact(artifact) as (z, started):
+        return extract_zip(z, artifact, dest, remaining, preview, started)
+
+
+def extract_preview(artifact, dest, remaining):
+    """Return (selected byte count, size limited), downloading at most once."""
+    hint = preview_size_hint(artifact)
+    too_big = hint is not None and hint > remaining
+    if too_big:
+        if NO_IMAGES_NAME.fullmatch(artifact.get("name", "")):
+            print("Artifact %s needs at least %d bytes; only %d remain, no rule images, skipping download."
+                  % (artifact["id"], hint, remaining), flush=True)
+            return 0, True
+        print("Artifact %s needs at least %d bytes; only %d remain, trying images only."
+              % (artifact["id"], hint, remaining), flush=True)
+    with downloaded_artifact(artifact) as (z, started):
+        if not too_big:
+            try:
+                return extract_zip(z, artifact, dest, remaining, True, started), False
+            except SiteSizeLimit:
+                pass
+        try:
+            return extract_zip(z, artifact, dest, remaining, "images", started), True
+        except SiteSizeLimit:
+            return 0, True
 
 
 def repair_preview_links(dest, sha):
@@ -359,23 +405,15 @@ def assemble(dest, manifest):
         n = pr["number"]
         entry = {"number": n, "sha": head["sha"], "run": run["html_url"]}
         pr_dir = dest / "pr-preview" / ("pr-%d" % n)
-        try:
-            hint = preview_size_hint(artifact)
-            if hint is not None and hint > remaining:
-                print("Artifact %s needs at least %d bytes; only %d remain, skipping download."
-                      % (artifact["id"], hint, remaining), flush=True)
-                raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
-            remaining -= extract(artifact, pr_dir, remaining, preview=True)
-        except SiteSizeLimit:
+        size, limited = extract_preview(artifact, pr_dir, remaining)
+        remaining -= size
+        if limited:
             print("::warning::PR %d preview omitted: insufficient Pages space" % n)
-            entry["omitted"] = True
-            # Rule images are small: keep them even when the site preview does not fit.
-            try:
-                remaining -= extract(artifact, pr_dir, remaining, preview="images")
+            if size:
                 entry["omitted"] = False
                 entry["size_limited"] = True
-            except SiteSizeLimit:
-                pass
+            else:
+                entry["omitted"] = True
         if not entry.get("omitted"):
             repair_preview_links(pr_dir, head["sha"])
             if not (pr_dir / "index.html").exists() and not entry.get("size_limited"):
