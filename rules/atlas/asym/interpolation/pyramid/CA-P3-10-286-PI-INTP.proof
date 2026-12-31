@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-10-286-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/pyramid/CA-P3-10-286-PI-INTP.json",
+ "domain": "pyramid",
+ "degree": 10,
+ "points": 286,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "716d9a0943e6443d",
+ "stored": {
+  "res_bound": 7.95244788777157e-15,
+  "res_ok": true,
+  "margin_exact": 0.00586578483382627,
+  "minw_exact": 6.47114115652971e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5557359443053805e-16,
+  "kratio": 0.6666681693677132,
+  "mode": "full",
+  "equations": 286,
+  "unknowns": 1144,
+  "dist": 1.0103294323858613e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.59,
+ "ok_stored": true,
+ "ok_exist": true
+}
