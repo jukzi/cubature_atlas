@@ -64,9 +64,12 @@
   [-0.6535859347679783, 0.19938052314945665, 0.057119866428905326],
   [-0.6902883757457406, -0.11283790427342426, 0.057119866428905326]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Equal-weight node deletion and Hermite moment refinement; Equal-weight variable-radius C4, C8 or C12 rings fitted to radial and angular moments.",
- "reproduce": {"script": "code/gaussian_equal_prune.py", "seed": [425, 425], "command": "python code/gaussian_equal_rings.py --degree 7 --seed 425 --seconds 60 --min-n 56 --max-n 64 --out results && python code/gaussian_equal_prune.py --source results/CA-E2-07-56-PI-EQW.json --seed 425 --seconds 25 --min-n 55 --out results"}
+ "reproduce": {"script": "code/gaussian_equal_prune.py", "seed": [425, 425], "command": "python code/gaussian_equal_rings.py --degree 7 --seed 425 --seconds 60 --min-n 56 --max-n 64 --out results && python code/gaussian_equal_prune.py --source results/CA-E2-07-56-PI-EQW.json --seed 425 --seconds 25 --min-n 55 --out results"},
+ "embedding": {"degree":5,"status":"found","points":21,"quality":"PI","weights":[[0,0.05702965611157253],[1,0.05648297864634189],[2,0.05813875031741097],[3,0.056867321803078213],[4,0.056730471243687616],[5,0.05632350917332946],[6,0.05869940852966807],[7,0.056098302624708864],[13,0.27604263156209186],[17,0.3041587793716996],[18,0.187595512748028],[20,0.09491904993380591],[26,0.13389555178666154],[28,0.1381527945796295],[29,0.29707867787047715],[31,0.10425273538453331],[36,0.3085625411856304],[45,0.34754658890373247],[49,0.17107612070364323],[51,0.014496936846631303],[52,0.3074443342634327]],
+ "certificate": {"status":"proven","proved":true,"sha":"150e1f6b73ec7e6e775ce8d4baeeb01d3630d684c8ec708eb1b9b85d1ba4c615","stored_res_bound":2.9389011696378073e-16,"mode":"upper-box-lower-weights","dist":5.297561584803651e-12,"equations":21,"proof_sha":"65f28c096a700fe03853720783126c429667b18ad586a4e1a1e710f7f5b77c72"}},
+ "interpolation": {"degree": 9, "condition": 302460189.14833754}
 }
