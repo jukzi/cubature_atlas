@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-06-29-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/prism/CA-W3-06-29-PI-TW.json",
+ "domain": "prism",
+ "degree": 6,
+ "points": 29,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "04a25d90f23937e7",
+ "stored": {
+  "res_bound": 6.28699218445601e-15,
+  "res_ok": true,
+  "margin_exact": 0.00645872975475245,
+  "minw_exact": 0.006911171584260912,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.2801027294199347e-16,
+  "kratio": 0.6666666740728531,
+  "mode": "full",
+  "equations": 84,
+  "unknowns": 116,
+  "dist": 1.095076319489731e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.07,
+ "ok_stored": true,
+ "ok_exist": true
+}
