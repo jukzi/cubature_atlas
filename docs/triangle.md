@@ -153,3 +153,7 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 
 - EQW q3 6→5 and TW q3 6→5 (seeds20262031/32); N4 best .20234/.03931. TW q6 16→15→14 from q7/18 (seed20262033), N13 best .001265 (seed20262035). Stock residuals≤6.94e-15, density deviation≤2.19e-16, sep≥.138; #3992. EQW q6 N18 .002211/N16 .0481 no gain.
 - Embedded q17/19 H76/K62 12 fits residual≤9.41e-14, but lower next-degree defect is below the exact-degree threshold; withheld. TW8/22 tie, N20/21 missed .00407/.00361.
+
+- Equal-weight warm degree reduction from q9/39 and q11/72 using `facet_tw_batch_warm.py`: q8 36→34 and q10 64→61 (seeds20262308/10), stock ≤1.67e-16; N33 and N60 failed best whitened .00112/.00131. At q12, near-coincident N102 candidates were withheld.
+
+- Embedded q17/19 next-degree defect: constrain normalized marginal Jacobi P18^(1,0) target while preserving original moments; H76/K62 target -1.1 failed .02086, H80/K65 target -.86 reached two numerical fits but near distinct-node collisions (.0006255/.0009783); not submitted (seeds2302/2305).
