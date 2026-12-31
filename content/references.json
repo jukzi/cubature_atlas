@@ -618,6 +618,12 @@
     "u": "https://doi.org/10.17377/mattrudy.2015.18.204"
   },
   {
+    "n": 186,
+    "y": "2015",
+    "t": "A. S. Popov: Cubature formulas on a sphere invariant under the dihedral group of rotations with inversion D4h. Siberian Electronic Mathematical Reports 12 (2015), 457–464.",
+    "u": "https://doi.org/10.17377/semi.2015.12.039"
+  },
+  {
     "n": 38,
     "y": "2016",
     "t": "S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. Journal of Computational and Applied Mathematics 294 (2016), 39–48 (arXiv:1411.5631).",
@@ -814,6 +820,12 @@
     "t": "I. M. Fedotova, M. I. Medvedeva, A. S. Katsunova: An algorithm for constructing minimal cubature formulas of degree 2 for integrals over the surface of a torus in R^3. Mat. Struct. Model. 2025, No. 3 (75), 80–89 (CC BY).",
     "u": "https://doi.org/10.24147/2222-8772.2025.3.80-89",
     "n": 155
+  },
+  {
+    "n": 185,
+    "y": "2025",
+    "t": "A. S. Popov: Cubature formulas on the sphere that are invariant under the cyclic rotation groups Ckh. Siberian Electronic Mathematical Reports 22(1) (2025), 395–403.",
+    "u": "https://doi.org/10.33048/semi.2025.22.026"
   },
   {
     "n": 30,

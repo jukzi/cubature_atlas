@@ -1,0 +1,11 @@
+{
+  "id": "popov_2025",
+  "tag": "PC25",
+  "role": "literature",
+  "quality": "PI",
+  "name": {"en": "Popov (2025), cyclic rotations", "de": "Popov (2025), zyklische Drehungen"},
+  "short": {"en": "Popov 2025", "de": "Popov 2025"},
+  "description": {"en": "Positive sphere cubature invariant under quarter-turn rotations and reflection in the equator.", "de": "Positive Kugeloberflächenregeln, invariant unter Vierteldrehungen und Spiegelung an der Äquatorebene."},
+  "references": [185],
+  "author": "A. S. Popov"
+}
