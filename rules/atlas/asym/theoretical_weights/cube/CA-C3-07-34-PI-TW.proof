@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-07-34-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cube/CA-C3-07-34-PI-TW.json",
+ "domain": "cube",
+ "degree": 7,
+ "points": 34,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "eaa6e5c2ccf02cef",
+ "stored": {
+  "res_bound": 5.36779239621809e-15,
+  "res_ok": true,
+  "margin_exact": 0.0049224603508942,
+  "minw_exact": 0.06190013771140688,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.613846391237973e-16,
+  "kratio": 0.6666666666675819,
+  "mode": "sym2",
+  "equations": 50,
+  "unknowns": 68,
+  "dist": 8.120721767224166e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

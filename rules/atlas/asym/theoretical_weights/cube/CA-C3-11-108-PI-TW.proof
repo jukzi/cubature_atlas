@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-11-108-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cube/CA-C3-11-108-PI-TW.json",
+ "domain": "cube",
+ "degree": 11,
+ "points": 108,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fcc8a06677eabfe4",
+ "stored": {
+  "res_bound": 6.383308112981011e-15,
+  "res_ok": true,
+  "margin_exact": 0.0028555612032515,
+  "minw_exact": 0.009252356993052695,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7054327951895075e-16,
+  "kratio": 0.6666666666881751,
+  "mode": "sym2",
+  "equations": 161,
+  "unknowns": 216,
+  "dist": 6.827287602513968e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.13,
+ "ok_stored": true,
+ "ok_exist": true
+}
