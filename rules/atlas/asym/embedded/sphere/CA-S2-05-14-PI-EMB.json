@@ -7,7 +7,7 @@
  "points": 14,
  "quality": "PI",
  "symmetry": "central",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
@@ -29,5 +29,6 @@
   [-0.9524173831007092, -0.1925666199736706, 0.23626092618017214, 0.9424777960769383]
  ],
  "embedding": {"degree": 3, "points": 6, "weights": [[0, 2.0943951023931993], [1, 2.0943951023931993], [2, 2.0943951023931926], [3, 2.0943951023931926], [4, 2.0943951023931953], [5, 2.0943951023931953]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"30d6b764b5aad4749a610a4298042c26cb3b2b2e7ff4aafc2504f4d73e1fc5a2","stored_res_bound":1.819657562413525e-15,"mode":"joint-surface-krawczyk","dist":1.9617982243272457e-14,"equations":21,"antipodal":true}}
+ "certificate": {"status":"proven","proved":true,"sha":"30d6b764b5aad4749a610a4298042c26cb3b2b2e7ff4aafc2504f4d73e1fc5a2","stored_res_bound":1.819657562413525e-15,"mode":"joint-surface-krawczyk","dist":1.9617982243272457e-14,"equations":21,"antipodal":true}},
+ "interpolation": {"degree": 2, "condition": 1.0606601717798227}
 }
