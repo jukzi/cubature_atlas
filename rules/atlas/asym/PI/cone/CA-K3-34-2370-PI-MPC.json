@@ -14237,5 +14237,6 @@
    0.011070125737996943,
    6.778216472789203e-07
   ]
- ]
+ ],
+ "embedding": {"degree":32,"status":"unavailable","reason":"degree 23: requested work limit exceeded"}
 }
