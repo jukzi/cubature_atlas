@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-07-27-PI-ST",
+ "file": "rules/literature/3d/space_gauss/sym/stroud_1971/CA-E3-07-27-PI-ST.json",
+ "domain": "space_gauss",
+ "degree": 7,
+ "points": 27,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "6ebde32b6308a053",
+ "stored": {
+  "res_bound": 6.409394930296123e-60,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.0028930077698086395,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.340941969926336e-15,
+  "equations": 7,
+  "unknowns": 7,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
