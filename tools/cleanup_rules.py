@@ -147,17 +147,22 @@ def plan(rules, open_paths):
     return removed, skipped
 
 
+def short(rule):
+    """Path of the rule file below rules/atlas."""
+    return rule["path"][len("rules/atlas/"):]
+
+
 def report(removed, skipped, open_paths):
     lines = ["Removes %d own rules that a rule of the same family makes unnecessary." % len(removed), ""]
     if open_paths is None:
         lines += ["Warning: open pull requests could not be read, rules touched by them were not excluded.", ""]
     lines += ["| removed | superseded by | reason |", "|---|---|---|"]
-    for x, r, reason in sorted(removed, key=lambda t: t[0]["id"]):
-        lines.append("| `%s` (%d nodes) | `%s` (%d nodes) | %s |" % (x["id"], x["n"], r["id"], r["n"], reason))
+    for x, r, reason in sorted(removed, key=lambda t: t[0]["path"]):
+        lines.append("| `%s` (%d nodes) | `%s` (%d nodes) | %s |" % (short(x), x["n"], short(r), r["n"], reason))
     if skipped:
         lines += ["", "Superseded but kept (%d):" % len(skipped), "", "| kept | superseded by | why kept |", "|---|---|---|"]
-        for x, r, why in sorted(skipped, key=lambda t: t[0]["id"]):
-            lines.append("| `%s` | `%s` | %s |" % (x["id"], r["id"], why))
+        for x, r, why in sorted(skipped, key=lambda t: t[0]["path"]):
+            lines.append("| `%s` | `%s` | %s |" % (short(x), short(r), why))
     return "\n".join(lines) + "\n"
 
 
