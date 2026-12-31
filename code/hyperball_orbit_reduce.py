@@ -14,6 +14,7 @@ import time
 
 import numpy as np
 from scipy.optimize import least_squares
+from scipy.special import gammaln
 
 from tesseract_search import templates, basis, expansion, orbit_moments_jac
 
@@ -60,8 +61,9 @@ def orbits_of(nodes, weights, tol=1e-9):
 
 
 class Fit:
-    def __init__(self, degree, protect=False):
+    def __init__(self, degree, protect=False, boundary=False):
         self.protect = protect
+        self.boundary = boundary
         self.powers = basis(degree)
         self.targets = np.array([float(radial_moment(tuple(map(int, a)), False)) for a in self.powers])
         self.scale = 1 / self.targets
@@ -78,6 +80,24 @@ class Fit:
                 multiplicity[i, offsets[i] + j] = labels.count(j)
 
         limit = np.full(len(cfg), .9999)
+        bidx = []
+        if self.boundary:
+            rad0 = multiplicity @ (v0 * v0)
+            bidx = [i for i in range(len(cfg)) if rad0[i] > 1 - 1e-8]
+            s3 = np.array([np.exp(sum(gammaln((a + 1) / 2) for a in e) - gammaln((sum(e) + 4) / 2)) / np.pi ** 2 for e in self.powers])
+
+        def boundary_rows(v):
+            """Radius 1 of the boundary orbits and S3 moments of the boundary shell (positive rule of degree n)."""
+            norm = np.zeros(len(bidx))
+            avg = np.zeros((len(self.powers), len(bidx)))
+            for c, i in enumerate(bidx):
+                o = offsets[i]
+                coords = np.r_[0.0, v[o + 1:offsets[i + 1]]][patterns[i, :sizes[i]]]
+                avg[:, c] = np.mean(np.prod(coords[:, None, :] ** self.powers[None], axis=2), axis=0)
+                norm[c] = v[o]
+            rows = (avg - s3[:, None]) @ norm / (norm.sum() * s3)
+            return rows
+
         if self.protect:
             rad = multiplicity @ (v0 * v0)
             frozen = np.zeros(len(v0), dtype=bool)
@@ -91,7 +111,25 @@ class Fit:
             outside = multiplicity @ (v * v) - limit
             penalty = 2 * multiplicity * v
             penalty[outside < 0] = 0
-            return np.r_[res, np.maximum(outside, 0)], np.vstack((jac, penalty))
+            if not bidx:
+                return np.r_[res, np.maximum(outside, 0)], np.vstack((jac, penalty))
+            for i in bidx:
+                outside[i] = multiplicity[i] @ (v * v) - 1
+                penalty[i] = 2 * multiplicity[i] * v
+            keep = np.zeros(len(cfg), dtype=bool)
+            keep[bidx] = True
+            out_rows = np.where(keep, outside, np.maximum(outside, 0))
+            pen = penalty.copy()
+            pen[(outside < 0) & ~keep] = 0
+            b0 = boundary_rows(v)
+            cols = np.concatenate([np.arange(offsets[i], offsets[i + 1]) for i in bidx])
+            jb = np.zeros((len(b0), len(v)))
+            for c in cols:
+                w = v.copy()
+                h = 1e-7 * max(abs(v[c]), 1e-3)
+                w[c] += h
+                jb[:, c] = (boundary_rows(w) - b0) / h
+            return np.r_[res, out_rows, b0], np.vstack((jac, pen, jb))
 
         # Levenberg-Marquardt with minimum-norm steps in relative coordinates; keeps v positive.
         v = np.clip(v0, 1e-9, None)
@@ -153,6 +191,7 @@ def main():
     parser.add_argument("--degree", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--protect", action="store_true", help="keep the orbits on the unit sphere fixed (boundary collocation)")
+    parser.add_argument("--boundary", action="store_true", help="boundary collocation with free boundary orbits (S3 moment rows)")
     parser.add_argument("--nfev", type=int, default=80)
     parser.add_argument("--seconds", type=float, default=3000)
     parser.add_argument("--tries", type=int, default=6, help="orbits tried per step")
@@ -163,7 +202,7 @@ def main():
     orbs = orbits_of(np.array(rule["nodes"]), np.array(rule["weights"]))
     total = sum(o[1][0] for o in orbs)
     orbs = [(o[0], [o[1][0] / total] + o[1][1:]) for o in orbs]
-    fitter = Fit(args.degree, args.protect)
+    fitter = Fit(args.degree, args.protect, args.boundary)
     idx, v = pack(orbs)
     deadline = time.time() + args.seconds
     args.out.mkdir(exist_ok=True, parents=True)
@@ -231,10 +270,10 @@ def main():
         print(len(x), len(idx), "accepted" if accepted else "stuck", flush=True)
         if accepted:
             w = w * (np.pi ** 2 / 32)
-            suffix = "SBP" if args.protect else "MSYM"
+            suffix = "SBP" if (args.protect or args.boundary) else "MSYM"
             key = f"CA-B4-{args.degree:02d}-{len(x)}-PI-{suffix}"
-            command = f"python code/hyperball_orbit_reduce.py {args.source.name} --degree {args.degree}{' --protect' if args.protect else ''} --out results"
-            r = dict(id=key, domain="hyperball", family="boundary_collocated" if args.protect else "minimal_fully_symmetric", dimension=4,
+            command = f"python code/hyperball_orbit_reduce.py {args.source.name} --degree {args.degree}{' --protect' if args.protect else ''}{' --boundary' if args.boundary else ''} --out results"
+            r = dict(id=key, domain="hyperball", family="boundary_collocated" if (args.protect or args.boundary) else "minimal_fully_symmetric", dimension=4,
                      degree=args.degree, points=len(x), quality="PI", origin="found", status="proposed",
                      symmetry="full", nodes=x.tolist(), weights=w.tolist(),
                      method="Orbit-by-orbit reduction of a fully symmetric product rule: smallest-mass orbit removed, positive orbit masses and invariant moments refitted.",
