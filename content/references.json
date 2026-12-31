@@ -330,6 +330,12 @@
     "u": "https://www.mathnet.ru/eng/zvmmf2016"
   },
   {
+    "n": 198,
+    "y": "1998",
+    "t": "A. S. Popov: Cubature formulas on a sphere that are invariant with respect to octahedron rotation groups. Zhurnal Vychislitel'noi Matematiki i Matematicheskoi Fiziki 38(1) (1998), 34–41.",
+    "u": "https://www.mathnet.ru/eng/zvmmf1959"
+  },
+  {
     "n": 12,
     "y": "1999",
     "t": "R. Cools: Monomial cubature rules since “Stroud”: a compilation – part 2. J. Comput. Appl. Math. 112 (1999) 21–27.",
@@ -364,6 +370,12 @@
     "t": "R. Cools, K. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7(3) (2000) 477–485. New disk rules of degree 17, 19 and 21 with 57, 69 and 88 points and a survey table of published disk rules.",
     "u": "https://doi.org/10.1007/BF03012263",
     "n": 47
+  },
+  {
+    "n": 196,
+    "y": "2001",
+    "t": "A. S. Popov: New cubature formulae invariant under the octahedral group of rotations for a sphere. Siberian Journal of Numerical Mathematics 4(3) (2001), 281–284.",
+    "u": "https://www.mathnet.ru/eng/sjvm401"
   },
   {
     "n": 13,
@@ -412,6 +424,12 @@
     "t": "I. Degani, J. Schiff, D. J. Tannor: Commuting extensions and cubature formulae. Numerische Mathematik 101 (2005), 479–500. The four rules for the weight exp(-r^2) are the tables of the web page I. Degani, J. Schiff: Cubature nodes for Gaussian weight on the plane.",
     "u": "https://u.math.biu.ac.il/~schiff/gc.html",
     "n": 176
+  },
+  {
+    "n": 197,
+    "y": "2005",
+    "t": "A. S. Popov: The search for the best cubature formulae invariant under the octahedral group of rotations with inversion for a sphere. Siberian Journal of Numerical Mathematics 8(2) (2005), 143–148.",
+    "u": "https://www.mathnet.ru/eng/sjvm216"
   },
   {
     "n": 16,

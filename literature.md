@@ -339,6 +339,12 @@ Five-term recurrence algorithm for the Jacobi–Kronrod matrix of a $(2m+1)$-poi
 
 > The Jacobi matrix of the (2n+1)-point Gauss-Kronrod quadrature rule for a given measure is calculated efficiently by a five-term recurrence relation. The algorithm uses only rational operations and is therefore also useful for obtaining the Jacobi-Kronrod matrix analytically. The nodes and weights can then be computed directly by standard software for Gaussian quadrature formulas.
 
+### A. S. Popov: Cubature formulas on a sphere that are invariant with respect to octahedron rotation groups. Zhurnal Vychislitel'noi Matematiki i Matematicheskoi Fiziki 38(1) (1998), 34–41. <https://www.mathnet.ru/eng/zvmmf1959>
+
+The six positive proper-octahedral formulas parametrized in section 3 and Tables 2–6 form the family `popov_1998`.
+
+> The article develops an algorithm for cubatures on the sphere using the octahedral rotation group without inversion and gives numerical parameters for six new formulas of degrees 11, 19, 23, 27, 31 and 35.
+
 ### R. Cools: Monomial cubature rules since “Stroud”: a compilation – part 2. J. Comput. Appl. Math. 112 (1999) 21–27. <https://doi.org/10.1016/S0377-0427(99)00229-0>
 
 Compilation of known rules; cited in the documentation.
@@ -350,6 +356,12 @@ Compilation of known rules; cited in the documentation.
 Source of the family `lebedev_laikov_1999` (domain sphere, i.e. the surface S² of the ball): the rules of orders 3 to 131 with positive weights are stored unchanged (`code/import_sphere_literature.py`) and credited in the column N_Lit.
 
 Summary in our own words: octahedrally symmetric quadrature formulas on the unit sphere with positive weights, tabulated up to algebraic order 131.
+
+### A. S. Popov: New cubature formulae invariant under the octahedral group of rotations for a sphere. Siberian Journal of Numerical Mathematics 4(3) (2001), 281–284. <https://www.mathnet.ru/eng/sjvm401>
+
+The ten proper-octahedral rules parametrized in the article are the family `popov_2001`.
+
+> The article constructs positive cubature formulas of algebraic degrees 12, 13, 14, 16, 18, 20, 21, 22, 24 and 25 on the unit sphere, invariant under the proper octahedral rotation group.
 
 ### R. Cools: An encyclopaedia of cubature formulas. J. Complexity 19 (2003) 445–453. <https://doi.org/10.1016/S0885-064X(03)00011-6>
 
@@ -380,6 +392,12 @@ The explicit degree-five and degree-seven formulas of Examples 1 and 2 are evalu
 Section 5 establishes the degree-five lower bound in four dimensions, used in the positive interior hyperball search; Table 1 credits the earlier Stroud formulae.
 
 > Relates attainment of the classical minimum for ball integration to the existence of tight spherical five-designs and increases the bound in dimensions where those designs do not exist.
+
+### A. S. Popov: The search for the best cubature formulae invariant under the octahedral group of rotations with inversion for a sphere. Siberian Journal of Numerical Mathematics 8(2) (2005), 143–148. <https://www.mathnet.ru/eng/sjvm216>
+
+The published formulas of degrees 25, 27, 31 and 33 form the family `popov_2005`. The paper also tabulates the degree-21, 170-node formula, identical to the one already represented in the Lebedev family.
+
+> This work describes a search for compact octahedral cubature formulas with inversion symmetry, using positive weights and the leading error term. It gives parameters for five new formulas and summarizes results through algebraic degree 53.
 
 ### A. Hinrichs, E. Novak: Cubature formulas for symmetric measures in higher dimensions with few points. arXiv:math/0509101 (2005). <https://arxiv.org/abs/math/0509101>
 
