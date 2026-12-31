@@ -968,14 +968,20 @@ def detect_paired_simplex_orbits(Xq, Wq):
     return None,None
 
 
-def singleton_orbits(dom,Xq,Wq,*,allow_simplex_boundary=False):
+def singleton_orbits(dom,Xq,Wq,*,allow_simplex_boundary=False,allow_exterior=False):
     if len(set(map(tuple,Xq)))!=len(Xq):return None
     if dom != "hyperball" and any(w<=0 for w in Wq):return None
     if dom=="pentatope":
         margin = min(min(min(p), 1 - sum(p)) for p in Xq)
-        if margin <= 0 and (not allow_simplex_boundary or margin < -INSIDE_TOL):
+        if margin < -INSIDE_TOL:
+            if not allow_exterior:
+                return None
+        elif margin <= 0 and not allow_simplex_boundary:
             return None
-    elif dom != "hyperball" and any(max(map(abs,p))>=1 for p in Xq):return None
+    elif dom != "hyperball":
+        extent = max(max(map(abs, p)) for p in Xq)
+        if extent >= 1 and not (allow_exterior and extent - 1 > INSIDE_TOL):
+            return None
     orb=Orbit(dom,None,None,4)
     orb.fixed_match=True
     orb.points.append(((Fraction(0),)*4,tuple(tuple(Fraction(i==j) for j in range(4)) for i in range(4))))
@@ -1105,7 +1111,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
             basis = CentralBasis(n)
             M = len(basis.exps)
     if orbits is None:
-        orbits=singleton_orbits(dom,Xq,Wq,allow_simplex_boundary=dom=="pentatope")
+        orbits=singleton_orbits(dom,Xq,Wq,allow_simplex_boundary=dom=="pentatope", allow_exterior=True)
         if orbits is not None:
             basis=GeneralBoxBasis(n) if dom in ("tesseract", "hyperball") else GeneralSimplexBasis(n)
             M=len(basis.exps)
@@ -1281,7 +1287,10 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
         # classify the stored point locations with the closed-domain tolerance;
         # the existence test still proves the equations and weight signs.
         boundary_simplex = isinstance(basis, GeneralSimplexBasis) and -INSIDE_TOL <= margin <= 0
-        if (not boundary_simplex and dist*(4 if dom=="pentatope" else 1)>=margin) or not pos:
+        # An exterior witness must stay outside under the full displacement.
+        # The dependent simplex coordinate can move by four times the radius.
+        separation = -margin - Fraction(INSIDE_TOL) if singleton and margin < -INSIDE_TOL else margin
+        if (not boundary_simplex and dist*(4 if dom=="pentatope" else 1)>=separation) or not pos:
             if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
                 return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True,cyclic=cyclic)
             return dict(proved=False,mode="singleton-krawczyk",reason="certified interior/positive margin not established")
