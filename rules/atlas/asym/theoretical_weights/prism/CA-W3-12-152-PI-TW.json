@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Warm lower-degree fixed-density continuation and node deletion with orthogonal collapsed basis; Low-discrepancy inverse-density Duffy coordinates; orthonormal collapsed basis fixed theoretical weight fit and independent node deletion.",
  "reproduce": {"script": "code/facet_tw_warm_degree.py", "seed": 42, "command": "python rules/theoretical_weights/search.py --domain prism --degree 13 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/facet_tw_warm_degree.py --from-rule rules/atlas/asym/theoretical_weights/prism/CA-W3-13-191-PI-TW.json --degree 12 --target 148 --seconds 80.0 --seed 9212 --out tw_scratch"},
@@ -165,5 +165,7 @@
   [0.14528865187994802, 0.5181852455516335, 0.8820913154724548, 0.008461341423906997],
   [0.15728036849826485, 0.49327922146025494, 0.20424491758086383, 0.018188445601692353],
   [0.46700074772407446, 0.19300936566539822, 0.45343264663874816, 0.017606722082531244]
- ]
+ ],
+ "embedding": {"degree":10,"status":"no_reduction","points":152,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 7, "condition": 8.795083401608535}
 }
