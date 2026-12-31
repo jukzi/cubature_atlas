@@ -6,6 +6,7 @@
  "degree": 11,
  "points": 25,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "d6",
  "origin": "literature",
  "author": "A. Haegemans, R. Piessens",
@@ -137,5 +138,7 @@
    0.0,
    0.97738438111682456308
   ]
- ]
+ ],
+ "embedding": {"degree":9,"status":"no_reduction","points":25,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 1115.412195050668}
 }

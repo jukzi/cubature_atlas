@@ -6,6 +6,7 @@
  "degree": 13,
  "points": 36,
  "quality": "PI",
+ "status": "proven",
  "symmetry": "d4",
  "origin": "literature",
  "author": "R. Cools, A. Haegemans",
@@ -192,5 +193,7 @@
    -2.3589322619806809678,
    0.0040553465034375560689
   ]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":36,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 6, "condition": 75.06943828402038}
 }
