@@ -4674,9 +4674,10 @@
   [-0.9701848267504434, -0.9938971209309339, 0.0006553799265927409, 2.0512769854979224e-06],
   [0.9938971209309339, -0.9701848267504434, 0.0006553799265927409, 2.0512769854979224e-06]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with pyramid_elim.py and smaller node or orbit trials.",
- "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 1446915843, "command": "python rules/atlas/sym/PI/search.py --domain pyramid --degree 44 --seed 1446915843 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 1446915843, "command": "python rules/atlas/sym/PI/search.py --domain pyramid --degree 44 --seed 1446915843 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "embedding": {"degree":42,"status":"unavailable","reason":"degree 29: requested work limit exceeded"}
 }
