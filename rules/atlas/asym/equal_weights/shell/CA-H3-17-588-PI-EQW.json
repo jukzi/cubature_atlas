@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Antipodal reuse of CA-H3-17-590-PI-EQW and balanced moment thinning 590 to 588. Equal weights; rotated antipodal warm degree continuation, radial cosine parametrization and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_equal_polar.py", "seed": 7, "command": "python code/shell_equal_polar.py --degree 17 --from-rule /tmp/o/eq17/d/CA-H3-17-600-PI-EQW.json --counts 590 580 570 560 --seconds 1600  --seed 7 --out results && python code/shell_equal_polar.py --degree 17 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-17-590-PI-EQW.json --counts 588 584 580 576 570 560 --seconds 115  --seed 512617 --out results"},
@@ -601,5 +601,7 @@
   [0.002125319742983778, -0.7633025623583756, 0.46007616816203895, 0.006233318757122605],
   [-0.016481064782258865, -0.5688889488830344, -0.1878451354166088, 0.006233318757122605],
   [0.0021030957417195553, 0.596282279404362, 0.46757893043798876, 0.006233318757122605]
- ]
+ ],
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 14: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 128.38355501601382}
 }
