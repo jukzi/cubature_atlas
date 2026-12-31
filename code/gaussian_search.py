@@ -5,6 +5,7 @@ For odd degrees try an antipodal orbit system as well as the unconstrained
 system. No boundary or coordinate penalties: all coordinates are free.
 """
 import argparse
+from functools import lru_cache
 import math
 from pathlib import Path
 import shlex
@@ -12,7 +13,6 @@ import sys
 import time
 
 import numpy as np
-from numba import njit
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 
@@ -44,7 +44,6 @@ def exponents(d, q, central=False, fixed=False):
                      and (not fixed or sum(e) != 0)], dtype=np.int64).reshape(-1, d)
 
 
-@njit(cache=True)
 def hermite(x, q):
     n, d = x.shape
     h = np.empty((n, d, q + 1))
@@ -59,8 +58,7 @@ def hermite(x, q):
     return h
 
 
-@njit(cache=True)
-def moments(x, w, exps, q, free_nodes, fixed, jac):
+def _moments(x, w, exps, q, free_nodes, fixed, jac):
     """Residual and analytic derivatives, with orbit masses as weight variables."""
     n, d = x.shape
     h = hermite(x, q)
@@ -96,6 +94,20 @@ def moments(x, w, exps, q, free_nodes, fixed, jac):
     return r, J
 
 
+@lru_cache(maxsize=1)
+def compiled_moments():
+    """Initialize Numba only when a sufficiently large moment fit needs it."""
+    from numba import njit
+    from numba.extending import register_jitable
+
+    register_jitable(hermite)
+    return njit(cache=True)(_moments)
+
+
+def moments(x, w, exps, q, free_nodes, fixed, jac):
+    return compiled_moments()(x, w, exps, q, free_nodes, fixed, jac)
+
+
 class Deadline(Exception):
     pass
 
@@ -121,6 +133,10 @@ class System:
         if budget is not None and 12 * 8 * self.cols * size > budget:
             raise MemoryError("dense Hermite Jacobian exceeds half available memory")
         self.e = exponents(d, q, central, self.fixed)
+        # For tiny degree-one/two systems the cost of loading or compiling
+        # Numba machine code exceeds the complete fit. Use the same kernel
+        # and arithmetic, uncompiled, only for this bounded workload.
+        self.kernel = _moments if q <= 2 and n <= 8 else compiled_moments()
 
     def pack(self, x, w):
         return np.r_[x[:self.free].ravel(), [] if self.fixed else w]
@@ -136,7 +152,7 @@ class System:
         if time.monotonic() > self.deadline:
             raise Deadline
         x, w = self.unpack(z)
-        r, J = moments(x, w, self.e, self.q, self.free, self.fixed, jac)
+        r, J = self.kernel(x, w, self.e, self.q, self.free, self.fixed, jac)
         return J if jac else r
 
     def expand(self, z):
