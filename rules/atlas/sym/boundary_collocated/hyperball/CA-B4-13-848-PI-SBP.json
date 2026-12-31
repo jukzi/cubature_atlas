@@ -7,7 +7,7 @@
  "points": 848,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "Cubature Atlas numerical search",
  "nodes": [
@@ -5953,5 +5953,7 @@
   "script": "code/hyperball_bc_elevate.py",
   "seed": 62513,
   "command": "python code/hyperball_orbit_search.py 13 1,1,1,2,2,2,3,3,4,5,6,8,10 --seed 1731 --starts 5 --out results && python code/hyperball_bc_elevate.py --source rules/atlas/sym/PI/hyperball/CA-B4-13-456-PI-MSYM.json --trace rules/atlas/sym/PI/hypersphere/CA-S3-13-432-PI-MSYM.json --degree 13 --seconds 65 --seed 62513 --out results && python code/hyperball_orbit_reduce.py results/CA-B4-13-888-PI-SBP.json --degree 13 --protect --seconds 60 --nfev 130 --tries 20 --merge 25 --fade 15 --out results && python code/hyperball_bc_elevate.py --reduce --source results/CA-B4-13-864-PI-SBP.json --degree 13 --seconds 50 --out results && python code/hyperball_bc_elevate.py --direct --source results/CA-B4-13-856-PI-SBP.json --degree 13 --seconds 30 --out results"
- }
+ },
+ "embedding": {"degree":11,"status":"unavailable","reason":"degree 10: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 13.327861833134351}
 }
