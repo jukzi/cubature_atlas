@@ -7,7 +7,7 @@
  "points": 29,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Weights w_i = (1/6) sqrt(l1 l2 l3 l4)_i / sum_j sqrt(l1 l2 l3 l4)_j (not unknowns), only the nodes solved with Levenberg-Marquardt in the sphere angles (lambda = u^2); start: barycentric lattice with the nodes closest to the boundary removed",
@@ -43,5 +43,7 @@
   [0.6653015024699366, 0.15990365098776943, 0.14534421516039392, 0.004601326090174029],
   [0.216213955889153, 0.06271877655662272, 0.0027472616575740416, 0.002787532889712291]
  ],
- "embedding": {"degree": 4, "points": 12, "weights": [[0, 0.0031515044007543354], [1, 0.011246024497186044], [2, 0.0218282795065113], [3, 0.0184955495684962], [4, 0.03748825884246773], [5, 0.0224728972385984], [6, 0.013004884803398838], [7, 0.005111944504584048], [8, 0.002132938256098311], [9, 0.01174664842241971], [10, 0.012097325806248883], [11, 0.007890410819904168]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 4, "points": 12, "weights": [[0, 0.0031515044007543354], [1, 0.011246024497186044], [2, 0.0218282795065113], [3, 0.0184955495684962], [4, 0.03748825884246773], [5, 0.0224728972385984], [6, 0.013004884803398838], [7, 0.005111944504584048], [8, 0.002132938256098311], [9, 0.01174664842241971], [10, 0.012097325806248883], [11, 0.007890410819904168]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"9bdd8177af289f72b06cb227fdd40a9c191796187e36bbe0b9eaffca3e3ef04d","stored_res_bound":7.804400000000002e-15,"mode":"joint-krawczyk","dist":5.6135771215899e-12,"equations":119}},
+ "interpolation": {"degree": 3, "condition": 3.5336578574850033}
 }
