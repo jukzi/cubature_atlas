@@ -7,7 +7,7 @@
  "points": 28,
  "quality": "PI",
  "symmetry": "cs",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/3d/pyramid/asym/jaskowiec_sukumar_2021/CA-P3-06-22-PI-JN21.json; nodes and weights unchanged. 128-digit author data rounded to binary64; original coordinates; normalized weights multiplied by 4/3 in rational arithmetic before binary64; no fitting or modifications",
@@ -42,5 +42,7 @@
   [-0.26665179085212687, -0.431643382667558, 0.1565005997712913, 0.11974799416181112],
   [-0.9438536916720497, 0.9438536916798033, 0.05167775381122353, 0.006230069880558979]
  ],
- "embedding": {"degree": 4, "points": 11, "weights": [[0, 0.021930861671398155], [1, 0.029929515524742257], [2, 0.058948311161979655], [3, 0.05894831116030037], [4, 0.134767590592507], [5, 0.13476759059191723], [6, 0.16259634773985962], [7, 0.27649405759372564], [8, 0.13200599091516368], [9, 0.13200599091553772], [10, 0.19093876546620192]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 4, "points": 11, "weights": [[0, 0.021930861671398155], [1, 0.029929515524742257], [2, 0.058948311161979655], [3, 0.05894831116030037], [4, 0.134767590592507], [5, 0.13476759059191723], [6, 0.16259634773985962], [7, 0.27649405759372564], [8, 0.13200599091516368], [9, 0.13200599091553772], [10, 0.19093876546620192]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"0f1974b545ced06d6d0ce3cceb0f9c75649082ea9f73438135e1a0938154de6d","stored_res_bound":1.3280454432573813e-14,"mode":"joint-krawczyk","dist":2.1494848132311286e-10,"equations":119}},
+ "interpolation": {"degree": 3, "condition": 4.262681068291394}
 }
