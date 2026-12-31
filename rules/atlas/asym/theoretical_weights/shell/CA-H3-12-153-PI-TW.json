@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "New shell density normalized over unrestricted warm nodes, radial cosine parametrization and reduced moment Newton fits. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/shell_density_release.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py shell 13 TW 140 142 144 146 148 150 152 154 156 158 160 162 164 166 168 170 172 174 176 178 180 182 184 186 188 190 192 194 196 198 200 202 204 206 208 210 212 214 216 218 220 222 224 226 228 230 232 234 236 238 240 242 244 246 248 250 252 254 256 258 260 262 264 266 268 270 272 274 276 278 280 282 284 286 288 --central --tries 8 --out /tmp/o/twr && python code/shell_density_release.py --degree 12 --from-rule source/CA-H3-13-170-PI-TW.json --counts 156 155 154 153 152 151 150 --seconds 70 --seed 202612311112 --out results"},
@@ -166,5 +166,7 @@
   [-0.5652056515638898, -0.4032673957439579, 0.6774580540266996, 0.017075153509869444],
   [-0.04249931332662944, -0.6695835926572058, 0.3732097700668586, 0.03589696995984615],
   [0.39365096846114594, 0.21290919276896278, 0.8832565731223584, 0.009993051043185425]
- ]
+ ],
+ "embedding": {"degree":10,"status":"no_reduction","points":153,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 7, "condition": 7.813528739616892}
 }

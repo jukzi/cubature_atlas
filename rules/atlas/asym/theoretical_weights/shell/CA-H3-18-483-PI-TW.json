@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "New shell density normalized over unrestricted warm nodes, radial cosine parametrization and reduced moment Newton fits. New shell density radial-angle continuation and moment Newton fits; New shell density radial-angle continuation and moment Newton fits; New shell density normalized over antipodal pairs; rotated warm degree continuation and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_density_release.py", "seed": 182517, "command": "python code/shell_density_warm.py --degree 17 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-15-278-PI-TW.json --counts 400 --seconds 60 --seed 182517 --out results/start && python code/shell_density_warm.py --degree 17 --from-rule results/start/CA-H3-17-400-PI-TW.json --counts 398 396 394 392 390 388 386 384 382 380 378 376 374 372 370 368 366 364 362 360 358 --seconds 180 --seed 182517 --out results && python code/shell_density_extended.py --degree 19 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-17-358-PI-TW.json --counts 530 522 514 506 500 498 496 --seconds 95 --seed 202612302125  --out results && python code/shell_density_extended.py --degree 19 --from-rule results/CA-H3-19-496-PI-TW.json --counts 494 492 490 488 486 --seconds 43 --seed 202612302126  --out results && python code/shell_density_release.py --degree 18 --from-rule source/CA-H3-19-488-PI-TW.json --counts 487 486 485 484 483 482 481 480 479 478 477 476 --seconds 120 --seed 202612311119 --out results"},
@@ -496,5 +496,7 @@
   [-0.713132503755416, -0.09756685699410686, -0.13197656665412327, 0.011224823601493513],
   [-0.5918296803275699, -0.6915529761212762, -0.40229187445358755, 0.0022035363937374726],
   [-0.7025496395322912, -0.21359934942755307, -0.379989827152963, 0.010710590621876497]
- ]
+ ],
+ "embedding": {"degree":16,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 104.09599499663227}
 }
