@@ -45360,5 +45360,6 @@
    2.5059383466897254e-09
   ]
  ],
- "embedding": {"status":"unavailable","degree":48}
+ "embedding": {"status":"unavailable","degree":48},
+ "interpolation": {"degree": 32, "condition": 235337.54608091683}
 }

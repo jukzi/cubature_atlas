@@ -1556,5 +1556,6 @@
   [0.3261210852802893, -0.3261210852802895, 0.46120494869439477, 0.00011475728180363872]
  ],
  "copied_from": "rules/atlas/asym/PI/cone/CA-K3-30-1541-PI-MPC.json",
- "embedding": {"degree":28,"status":"unavailable","reason":"degree 20: requested work limit exceeded"}
+ "embedding": {"degree":28,"status":"unavailable","reason":"degree 20: requested work limit exceeded"},
+ "interpolation": {"degree": 18, "condition": 490.633180435392}
 }
