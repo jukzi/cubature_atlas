@@ -210,6 +210,10 @@ for(const [dom,D] of Object.entries(DOM)){
     assert.strictEqual(nodes.filter(e=>e.tag==='circle').length,0,dom+' no point markers');
     continue;
   }
+  if(dom==='hyperspace_gauss'){ /* sections w = -1, 0, 1 with nested level discs of the weight */
+    assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),['w = −1','w = 0','w = 1','x','y']);
+    assert.ok(nodes.filter(e=>e.tag==='circle').length>=8);continue;
+  }
   assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),
        ['x','y','z','w'].slice(0,D.dim),dom+' axis labels only');
   const circles=nodes.filter(e=>e.tag==='circle');

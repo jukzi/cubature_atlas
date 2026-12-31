@@ -2507,7 +2507,22 @@ var grc={};
 /* Bound only browser point materialization, never the formula's count or degree. */
 var MAX_PRODUCT_4D_POINTS=65536;
 function gaussCount4(dom,m){var a=2*m,r=Math.ceil(m/2);return dom==='hyperball'?r*r*a*a:dom==='sphere3'?r*a*a:m**4;}
+function gaussHermite(n){ /* nodes and weights of the n-point Gauss-Hermite rule for the weight exp(-x^2) (weights add up to sqrt(pi)) */
+  var x=new Array(n),w=new Array(n),m=(n+1)>>1,z=0,z1,pp,p1,p2,p3,i,j,it;
+  for(i=0;i<m;i++){
+    if(i===0)z=Math.sqrt(2*n+1)-1.85575*Math.pow(2*n+1,-1/6);else if(i===1)z-=1.14*Math.pow(n,.426)/z;else if(i===2)z=1.86*z-.86*x[0];else if(i===3)z=1.91*z-.91*x[1];else z=2*z-x[i-2];
+    for(it=0;it<30;it++){p1=.7511255444649425;p2=0;for(j=0;j<n;j++){p3=p2;p2=p1;p1=z*Math.sqrt(2/(j+1))*p2-Math.sqrt(j/(j+1))*p3;}pp=Math.sqrt(2*n)*p2;z1=z;z=z1-p1/pp;if(Math.abs(z-z1)<1e-14)break;}
+    x[i]=z;x[n-1-i]=-z;w[i]=2/(pp*pp);w[n-1-i]=w[i];
+  }
+  return [x,w];
+}
 function gaussRule(dom,n){var m=Math.ceil((n+1)/2),key=dom+'|'+(dom==='disk'?n:m);if(grc[key])return grc[key];var d=DOM[dom].dim,P=[],i,j,k,u,wu;
+  if(/_gauss$/.test(dom)){ /* unbounded e^(-r^2): tensor product of the one-dimensional Gauss-Hermite rules, m^d nodes, degree 2m-1 */
+    if(d===4&&m**4>MAX_PRODUCT_4D_POINTS)return {n:m**4,pts:null,m:m,deg:2*m-1,tooLarge:true};
+    var H=gaussHermite(m),idx=new Array(d).fill(0),cnt=Math.pow(m,d),c,q,pt,wt;
+    for(c=0;c<cnt;c++){q=c;pt=[];wt=1;for(j=0;j<d;j++){var ii=q%m;q=(q-ii)/m;pt.push(H[0][ii]);wt*=H[1][ii];}pt.push(wt);P.push(pt);}
+    return grc[key]={n:P.length,pts:P,m:m,deg:2*m-1};
+  }
   if(d===4&&gaussCount4(dom,m)>MAX_PRODUCT_4D_POINTS)return {n:gaussCount4(dom,m),pts:null,m:m,deg:2*m-1,tooLarge:true};
   var needM=dom==='disk'?Math.ceil((n+2)/4):dom==='shell'?m+1:(dom==='hyperball'||dom==='sphere3')?Math.ceil(m/2):m;
   if(typeof GL!=='undefined'&&(!GL||!GL[needM]||(dom!=='disk'&&dom!=='hyperball'&&dom!=='sphere3'&&!GL[m]))){
@@ -4503,6 +4518,24 @@ function domFigure(dom){
   if(['shell','torus','sphere3','hyperball'].includes(dom))return roundDomainFigure(dom);
   var D=DOM[dom],d=D.dim,NS='http://www.w3.org/2000/svg',AX=['x','y','z','w'];
   function P(v){if(d===1)return [v[0],0];if(d===2)return [v[0],-v[1]];if(d===4)return [v[0]+.38*v[1]-.42*v[3],-(v[2]+.26*v[1]+.51*v[3])];return [v[0]+.45*v[1],-(v[2]+.3*v[1])];}
+  if(dom==='hyperspace_gauss'){ /* like the hyperball: sections w = const of R^4; the weight e^(-r^2) is shown by nested level discs of every section */
+    var gf=document.createElementNS(NS,'svg');
+    gf.setAttribute('viewBox','0 0 340 260');gf.setAttribute('class','dmfig');gf.setAttribute('role','img');
+    gf.setAttribute('aria-label',D.lab[LANG]+' '+D.range+' – '+t('projection4'));
+    function gadd(tag,attrs,label){var el=document.createElementNS(NS,tag);for(var k in attrs)el.setAttribute(k,attrs[k]);if(label)el.textContent=label;gf.appendChild(el);return el;}
+    var rmax=GAUSS_LEVELS[GAUSS_LEVELS.length-1]*1.08,gs=44;
+    [[-1,56],[0,170],[1,284]].forEach(function(sw){
+      var wv=sw[0],cx=sw[1],cy=118;
+      GAUSS_LEVELS.concat([rmax]).forEach(function(rho,k){var q=rho*rho-wv*wv;if(q<=0)return;
+        gadd('circle',{cx:cx,cy:cy,r:gs*Math.sqrt(q)/rmax*1.35,fill:'var(--w0)','fill-opacity':k===GAUSS_LEVELS.length?0:.1+.1*k,stroke:'var(--ink)','stroke-width':k===GAUSS_LEVELS.length?.6:.9,opacity:.6,'stroke-dasharray':k===GAUSS_LEVELS.length?'3 3':''});});
+      gadd('line',{x1:cx-gs*1.35,y1:cy,x2:cx+gs*1.35,y2:cy,stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'4 3'});
+      gadd('line',{x1:cx,y1:cy+gs*1.35,x2:cx,y2:cy-gs*1.35,stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'4 3'});
+      gadd('text',{x:cx,y:cy+gs*1.35+18,'text-anchor':'middle','font-size':12,fill:'var(--muted)'},'w = '+(wv<0?'−1':String(wv)));
+    });
+    gadd('text',{x:56+gs*1.35+4,y:118-4,'font-size':12,'font-style':'italic',fill:'var(--muted)'},'x');
+    gadd('text',{x:56+4,y:118-gs*1.35-2,'font-size':12,'font-style':'italic',fill:'var(--muted)'},'y');
+    return gf;
+  }
   if(d===4){
     var fig=document.createElementNS(NS,'svg');
     fig.setAttribute('viewBox','0 0 340 260');fig.setAttribute('class','dmfig');fig.setAttribute('role','img');
@@ -5323,7 +5356,7 @@ function knnGrid(P,dim,K){
    The cell-averaged Jacobian scales weights so circle/sphere/bar sizes match the transformed measure. */
 var HPI=Math.PI/2;
 /* The Gaussian-weight domains have no boundary to map: they are always drawn in Cartesian coordinates. */
-function trigOn(dom){return !!st.trig&&!isGaussDom(dom);}
+function trigOn(dom){return !!st.trig;}
 function isGaussDom(dom){return dom==='line_gauss'||dom==='plane_gauss'||dom==='space_gauss'||dom==='hyperspace_gauss';}
 /* Apply the box angle map in collapsed coordinates, then restore the pyramid. */
 function pyramidMap(p,map){
@@ -5435,7 +5468,11 @@ function viewFrame(dom){if(dom!=='cone'||!trigOn(dom))return DOM[dom];
 /* Gaussian-weight domains are unbounded: the figures show the nodes divided by GS, the largest node coordinate of the shown rule. */
 var GS=1;
 function setGS(r){var m=1;if(r&&r.pts&&isGaussDom(st.dom)){var dm=DOM[st.dom].dim;r.pts.forEach(function(q){for(var i=0;i<dm;i++)m=Math.max(m,Math.abs(q[i]));});}GS=m*1.08;if(isGaussDom(st.dom)){var D0=DOM[st.dom];if(!D0.verts0)D0.verts0=D0.verts;D0.verts=D0.verts0.map(function(v){return v.map(function(c){return c*GS;});});}}
-function trigPt(dom,p){if(isGaussDom(dom))return p.map(function(v){return v/GS;});if(!trigOn(dom))return p;var d=DOM[dom].dim,q=p.slice(),k;
+/* Unbounded e^(-r^2) domains: the node density of good rules follows the semicircle law (Freud/Wigner) on [-GS,GS], so the angle view uses
+   its distribution function per coordinate; the nodes then spread evenly over [-1,1]^d and w e^(r^2)/density is nearly constant (equal circles). */
+function semiCdf(s){s=Math.max(-1,Math.min(1,s));return (2/Math.PI)*(s*Math.sqrt(Math.max(0,1-s*s))+Math.asin(s));}
+function semiCdfInv(u){u=Math.max(-1,Math.min(1,u));var lo=-1,hi=1,m,k;for(k=0;k<60;k++){m=(lo+hi)/2;if(semiCdf(m)<u)lo=m;else hi=m;}return (lo+hi)/2;}
+function trigPt(dom,p){if(isGaussDom(dom))return p.map(function(v){return st.trig?semiCdf(v/GS):v/GS;});if(!trigOn(dom))return p;var d=DOM[dom].dim,q=p.slice(),k;
   if(dom==='shell')return shellMap(p);
   if(dom==='torus')return torusChart(p);
   if(dom==='cylinder'){var c2=diskLambert([p[0],p[1]]);return [c2[0],c2[1],asin1(p[2])];}
@@ -5451,7 +5488,7 @@ function trigPt(dom,p){if(isGaussDom(dom))return p.map(function(v){return v/GS;}
   for(k=0;k<=d;k++)tot+=a[k];
   if(!(Math.abs(tot)>1e-12))return q;
   for(k=0;k<d;k++)q[k]=a[k+1]/tot;return q;}
-function trigInv(dom,u){if(isGaussDom(dom))return u.map(function(v){return v*GS;});if(!trigOn(dom))return u;var d=DOM[dom].dim,q=u.slice(),k;
+function trigInv(dom,u){if(isGaussDom(dom))return u.map(function(v){return (st.trig?semiCdfInv(v):v)*GS;});if(!trigOn(dom))return u;var d=DOM[dom].dim,q=u.slice(),k;
   if(dom==='shell')return shellMapInv(u);
   if(dom==='torus')return torusChartInv(u);
   if(dom==='cylinder'){var c3=diskLambertInv([u[0],u[1]]);return [c3[0],c3[1],sin1(u[2])];}
@@ -5470,7 +5507,7 @@ function trigInv(dom,u){if(isGaussDom(dom))return u.map(function(v){return v*GS;
   for(var it=0;it<14;it++){var f=-1,df=0;for(k=0;k<=d;k++){var th=S*b[k],sn=Math.sin(th);f+=sn*sn;df+=b[k]*Math.sin(2*th);}
     if(Math.abs(df)<1e-15)break;var stp=f/df;S-=stp;if(S<=0)S=.5*hi;if(S>=hi)S=hi-1e-12;if(Math.abs(stp)<1e-14)break;}
   for(k=0;k<d;k++){var s2=Math.sin(S*b[k+1]);q[k]=s2*s2;}return q;}
-function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;if(dom==='shell')return shellWeight(p,aw);if(dom==='torus')return aw/(2*Math.PI*Math.PI);if(dom==='cylinder')return diskLambertWeight([p[0],p[1]],aw)*2/(Math.PI*Math.sqrt(Math.max(1-p[2]*p[2],1e-4)));if(dom==='cone')return coneWeight(p,aw);if(dom==='disk')return diskLambertWeight(p,aw);if(dom==='ball')return ballLambertWeight(p,aw);if(dom==='sphere')return aw;var d=DOM[dom].dim,r0=d===1?aw/2:(d===2?Math.sqrt(aw/Math.PI):Math.cbrt(3*aw/(4*Math.PI))),k;
+function trigWeight(dom,p,aw){if(isGaussDom(dom)&&st.trig&&aw>0){var rr=0,pr=1,kk;for(kk=0;kk<p.length;kk++){var sg=Math.min(.999,Math.abs(p[kk])/GS);rr+=p[kk]*p[kk];pr*=Math.sqrt(1-sg*sg);}return aw*Math.exp(rr)*pr;}if(!trigOn(dom)||!(aw>0))return aw;if(dom==='shell')return shellWeight(p,aw);if(dom==='torus')return aw/(2*Math.PI*Math.PI);if(dom==='cylinder')return diskLambertWeight([p[0],p[1]],aw)*2/(Math.PI*Math.sqrt(Math.max(1-p[2]*p[2],1e-4)));if(dom==='cone')return coneWeight(p,aw);if(dom==='disk')return diskLambertWeight(p,aw);if(dom==='ball')return ballLambertWeight(p,aw);if(dom==='sphere')return aw;var d=DOM[dom].dim,r0=d===1?aw/2:(d===2?Math.sqrt(aw/Math.PI):Math.cbrt(3*aw/(4*Math.PI))),k;
   if(dom==='prism'){var zj=Math.abs(p[2])<=1?HPI*Math.sqrt(Math.max(1e-12,1-p[2]*p[2])):HPI;return trigWeight('triangle',[p[0],p[1]],aw)/zj;}
   if(dom==='pyramid'){
     var h=1-p[2];
@@ -5495,7 +5532,7 @@ function trigWeight(dom,p,aw){if(!trigOn(dom)||!(aw>0))return aw;if(dom==='shell
     var dl=hi-lo,ci=dl>1e-15?Math.abs(aSimp(hi)-aSimp(lo))/dl:1;if(ci<1e-12)ci=1e-12;
     prod*=ci;sumac+=Math.abs(av[k])/ci;}
   return aw*prod*sumac/Math.pow(Math.abs(tot),d+1);}
-function drawTrigTag(c,dom,chh,oct,rule){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?(DOM[dom].dim===1?'octTag1':(DOM[dom].dim===3?'octTag3':'octTag')):(dom==='ball'?'trigTagBall':dom==='shell'?'trigTagShell':dom==='torus'?'trigTagTorus':dom==='cylinder'||dom==='cone'?'trigTagCyl':dom==='disk'?'trigTagDisk':dom==='sphere'?'trigTagSphere':DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);if(oct&&DOM[dom].dim<3&&(DOM[dom].dim===1?st.edge:st.guides)){var m=Math.ceil(((rule||viewRule()||{}).deg||st.n)/2+.5);c.fillStyle=cssv('--s-gauss');var tl=t(DOM[dom].dim===1?'octTicks1':'octTicks').replace('{m}',m).split('; ');for(var li=0;li<tl.length;li++)c.fillText(tl[li],10,chh-24-16*(tl.length-1-li));}c.restore();}
+function drawTrigTag(c,dom,chh,oct,rule){if(!oct&&!trigOn(dom))return;c.save();c.font='500 11px ui-monospace,Menlo,monospace';c.fillStyle=cssv('--muted');c.textBaseline='bottom';c.fillText(t(oct?(DOM[dom].dim===1?'octTag1':(DOM[dom].dim===3?'octTag3':'octTag')):(isGaussDom(dom)?'trigTagGauss':dom==='ball'?'trigTagBall':dom==='shell'?'trigTagShell':dom==='torus'?'trigTagTorus':dom==='cylinder'||dom==='cone'?'trigTagCyl':dom==='disk'?'trigTagDisk':dom==='sphere'?'trigTagSphere':DOM[dom].box?'trigTag'+DOM[dom].dim:'trigTagS')),10,chh-8);if(oct&&DOM[dom].dim<3&&(DOM[dom].dim===1?st.edge:st.guides)){var m=Math.ceil(((rule||viewRule()||{}).deg||st.n)/2+.5);c.fillStyle=cssv('--s-gauss');var tl=t(DOM[dom].dim===1?'octTicks1':'octTicks').replace('{m}',m).split('; ');for(var li=0;li<tl.length;li++)c.fillText(tl[li],10,chh-24-16*(tl.length-1-li));}c.restore();}
 /* Octant view of the triangle in Figure A (button "Octant", triangle only):
    barycentric lambda -> s = (sqrt lambda_0, sqrt lambda_1, sqrt lambda_2), a point of the octant of the unit sphere,
    shown flat by the equal-area Lambert azimuthal projection about c = (1, 1, 1)/sqrt 3 (edges become circular arcs).
@@ -6724,7 +6761,10 @@ function drawRuleCanvas(cv,ctx,comparison){var r=comparison?comparison.rule:view
   // Very large Newton–Cotes weights would make literal-size markers cover the whole plot.
   var oversizedWeights=r.kind==='nc'&&r.n>51;
   if(oversizedWeights)wavg=ws.reduce(function(sum,w){return sum+Math.abs(w);},0)/ws.length;
-  items.forEach(function(q){var hasNeg=wmin<0,tt=hasNeg?Math.max(q.w,0)/(wmax||1):(wmax>wmin?(q.w-wmin)/(wmax-wmin):.5),c=hasNeg&&q.w<0?lerpc(NEGL,NEGD,Math.min(1,q.w/wmin)):lerpc(w0,w1,tt),rad=(dim===1&&d1?.5:1)*base*(st.size?Math.pow(Math.abs(q.w/wavg),dim===3&&!QSC?1/3:.5):1)*q.k;
+  /* angle view of the e^(-r^2) domains: circle area ~ w e^(r^2) x node density, so equal-looking circles mean a well matched rule */
+  var gAng=isGaussDom(st.dom)&&st.trig&&dim>=1,gAvg=1;
+  if(gAng){gAvg=0;items.forEach(function(q){gAvg+=Math.abs(q.w)*trigWeight(st.dom,r.pts[q.i],1);});gAvg=gAvg/Math.max(1,items.length)||1;}
+  items.forEach(function(q){var hasNeg=wmin<0,tt=hasNeg?Math.max(q.w,0)/(wmax||1):(wmax>wmin?(q.w-wmin)/(wmax-wmin):.5),c=hasNeg&&q.w<0?lerpc(NEGL,NEGD,Math.min(1,q.w/wmin)):lerpc(w0,w1,tt),rad=(dim===1&&d1?.5:1)*base*(st.size?Math.pow(gAng?Math.abs(q.w)*trigWeight(st.dom,r.pts[q.i],1)/gAvg:Math.abs(q.w/wavg),dim===3&&!QSC?1/3:.5):1)*q.k;
     var trueSize=st.size&&!st.pack&&!oversizedWeights&&!isGaussDom(st.dom);
     if(trueSize){var aw=O?(dim===1?octWeight1(r.pts[q.i][0],Math.abs(q.w))*OCT1/1.1:(dim===3?tetWeight(r.pts[q.i],Math.abs(q.w)):octWeight(r.pts[q.i],Math.abs(q.w)))):(trigOn(st.dom)?trigWeight(st.dom,r.pts[q.i],Math.abs(q.w)):Math.abs(q.w))*shpDet(st.dom),R=dim===1?aw/2:(dim===2||st.dom==='sphere'?Math.sqrt(aw/Math.PI):Math.cbrt(3*aw/(4*Math.PI)));rad=Math.max(.8,R*(dim===1?1.1:d.s)*scale*q.k);}
     else{rad=Math.max(1.6,Math.min(rad,base*2.4));if(dim===1&&d1)rad=Math.min(rad,9);rad/=zz;}
@@ -7176,6 +7216,7 @@ ex.addEventListener('pointermove',function(e){if(!exDrag||exDrag.id!==e.pointerI
 $('#b-exauto').onclick=function(){exV.auto=!exV.auto;this.setAttribute('aria-pressed',exV.auto);};
 var gpCache={};function glm(m){return glNodes(m);}
 function gaussProduct(dom,m,f){var key=dom+'|'+st.fn+'|'+m;if(gpCache[key]!==undefined)return gpCache[key];var dim=DOM[dom].dim,s=0,i,j,k;
+  if(/_gauss$/.test(dom)){var rg=gaussRule(dom,2*m-1);return rg.pts?gpCache[key]=evalRulePts(rg.pts,dim,f):NaN;}
   if(dim===4){var r4=gaussRule(dom,2*m-1);return r4.pts?gpCache[key]=evalRulePts(r4.pts,dim,f):NaN;}
   if(!GL||!GL[m])return NaN;
   var g=glm(m),x=g.x,w=g.w;
@@ -7333,7 +7374,7 @@ function exChartN(){if(!visE){dirtyE=true;return;}dirtyE=false;var svg=$('#excha
   /* Legend: every drawn line on its own, composite variants right after their base rule, rounding bound last. */
   var cEnt=function(key,lab){cser.forEach(function(c){if(c.key===key&&c.pts.length)ents.push({key:key,color:SERCOL[key],w:1.8,dash:key==='found'?'':SERSTY[key][1],op:COP[c.k],label:t('compLbl').replace('{s}',lab).replace('{c}',c.c)});});};
   if(cm)cEnt(piK,srcLabel(piK,dom));
-  if(gp.length)ents.push({key:'gauss',color:'--s-gauss',w:2,dash:'10 3 2 3',label:t('legGauss')+(dom==='interval'?'':' (Duffy, '+({de:'Gauß–Legendre',ru:'Гаусс–Лежандр',zh:'高斯–勒让德'}[LANG]||'Gauss–Legendre')+')')});
+  if(gp.length)ents.push({key:'gauss',color:'--s-gauss',w:2,dash:'10 3 2 3',label:t('legGauss')+(dom==='interval'?'':/_gauss$/.test(dom)?' ('+({de:'Gauß–Hermite',ru:'Гаусс–Эрмит',zh:'高斯–埃尔米特'}[LANG]||'Gauss–Hermite')+')':' (Duffy, '+({de:'Gauß–Legendre',ru:'Гаусс–Лежандр',zh:'高斯–勒让德'}[LANG]||'Gauss–Legendre')+')')});
   if(cm&&gp.length)cEnt('gauss',t('legGauss'));
   if(lit.length)ents.push({key:'sym',color:'--s-sym',w:1.5,dash:'5 3',label:t('litLbl')});
   ents.push({key:'noise',color:'--s-abz',w:2,dash:'',nosym:true,label:t('noiseLbl')});
