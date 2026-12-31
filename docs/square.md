@@ -68,3 +68,5 @@ distinct nodes from 1892 in about 122 seconds. Strict verification passed.
 - q25/117: simultaneous center insertion, orbit demotion and stratum replacement reached invariant norm9.75e-6 but an outer orbit, not exact PI. Unrestricted q12/30 best residual ~1.8e-3; NO15/42 not found.
 
 - Embedded q4–8: K/H 3/7,4/9,7/13,8/16,11/22 fully shared PI and joint strict. Smaller H best residual .06017,.04775,.05454,.0594,.009382; K6/H13 .01894, K7/H16 .06105, K10/H22 .004396. `code/embedded_layout_search.py`.
+
+- Embedded q12/14 K43/H65 fully shared (stock91/144), joint lower3.9544e-16 distance6.072e-11; H64 best3.219e-7,K42 1.157e-7. q13 H54/K33 .0001823; H58/K40 numerically2.652e-13 but invalid pair; q15 H67/K43 .001936.

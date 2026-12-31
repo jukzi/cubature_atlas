@@ -23,3 +23,5 @@
 - Prism BC q17 product900→814 (100s) was dominated by degree elevation q16/603 replacing facet traces and adding farthest interior product orbits (`prism_sbp_degree_warm.py`, 60s): N657–681 failed (best .00137), N693 failed1.31e−11,705 exact; resume (`prism_sbp_resume.py`,32s) 705→690 (estimate725), attempt686 timed out. Stock residual3.331e−16,minw1.0204e−6,sep .016981, independent positive triangle traces90 each and square traces110 each. Both final rules stock family pass; no rigorous local proof.
 
 - Embedded q1/3: K2/H6 fully shared PI, joint distance4.328e-13; K1/H6 five attempts min .1825. q3/5 H18/K6–7 best .001959; no valid candidate. `code/embedded_layout_search.py`.
+
+- Embedded q4/6 K13/H28 fully shared PI, stock35/44, K12 missed .0008063; H27 best .00431. q5/7 H39 K19/21 best .002007. Joint lower3.12e-13 dist5.195e-10; upper2.4e-13 dist6.3e-13; stock family PASS. Seed482.
