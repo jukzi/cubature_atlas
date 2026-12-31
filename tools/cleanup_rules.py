@@ -5,11 +5,11 @@ Rules (AGENTS.md, decisions of the maintainer):
 - A rule X is superseded by a rule R of the same family and domain if
   - R has the same degree and fewer nodes, or the same nodes and a strictly smaller sum of squared weights, or
   - R has a higher degree and at most as many nodes (cross-degree).
-- A PO rule is also superseded by a PI rule of ANY family, same domain and degree, with at most as many nodes.
+- Only the own directory counts: a PO rule is not removed because of a PI rule in another directory.
 - Literature rules and rules with source, license, reference or locked are never removed.
 - Never removed: copy sources (copied_from of another rule), rules named in tests, tools, code or workflows,
   rules touched by an open pull request.
-- No degree cell may lose its last rule (family, domain, degree), except PO cells.
+- No degree cell may lose its last rule (family, domain, degree),.
 - A rule that is the only one with embedding / interpolation in its domain and degree is kept.
 
 Default is a dry run that prints a markdown table; --apply deletes the .json and .proof files.
@@ -81,7 +81,7 @@ def open_pr_paths():
         return None
 
 
-def superseder(x, kept, family_index, pi_index):
+def superseder(x, kept, family_index):
     """Best kept rule that makes x unnecessary, with the reason, or None."""
     best = None
     for r in family_index[(x["family"], x["domain"])]:
@@ -95,10 +95,6 @@ def superseder(x, kept, family_index, pi_index):
             reason = "higher degree, at most as many nodes"
         if ok and (best is None or (r["n"], -r["degree"]) < (best[0]["n"], -best[0]["degree"])):
             best = (r, reason)
-    if best is None and x["quality"] == "PO":
-        for r in pi_index[(x["domain"], x["degree"])]:
-            if r["id"] in kept and r["n"] <= x["n"]:
-                return r, "PI rule of the same degree with at most as many nodes"
     return best
 
 
@@ -108,15 +104,12 @@ def plan(rules, open_paths):
     by_id = {r["id"]: r for r in rules}
     candidates = [r for r in rules if r["own"]]
     family_index = defaultdict(list)
-    pi_index = defaultdict(list)
     cell_count = defaultdict(int)
     flag_count = defaultdict(int)
     for r in rules:
         if r["own"]:
             family_index[(r["family"], r["domain"])].append(r)
             cell_count[(r["family"], r["domain"], r["degree"])] += 1
-        if r["quality"] == "PI":
-            pi_index[(r["domain"], r["degree"])].append(r)
         for flag in ("emb", "interp"):
             if r[flag]:
                 flag_count[(flag, r["domain"], r["degree"])] += 1
@@ -124,7 +117,7 @@ def plan(rules, open_paths):
     removed, skipped = [], []
     # Process the clearly worst rules first (most nodes), so chains resolve to the best rule.
     for x in sorted(candidates, key=lambda r: (-r["n"], r["id"])):
-        sup = superseder(x, kept, family_index, pi_index)
+        sup = superseder(x, kept, family_index)
         if sup is None:
             continue
         why = None
@@ -136,7 +129,7 @@ def plan(rules, open_paths):
             why = "named in tests, programs or workflows"
         elif open_paths is not None and x["path"] in open_paths:
             why = "touched by an open pull request"
-        elif x["quality"] != "PO" and cell_count[(x["family"], x["domain"], x["degree"])] <= 1:
+        elif cell_count[(x["family"], x["domain"], x["degree"])] <= 1:
             why = "last rule of its degree cell"
         else:
             for flag, label in (("emb", "embedded"), ("interp", "interpolation")):
