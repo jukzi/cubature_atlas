@@ -90,3 +90,5 @@ A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trim
 - Embedded q3/5: K6/H15 fully shared PI, strict joint distance2.049e-15. H14 K6/K8 min .08414; H15 K5 min .2042. `code/embedded_layout_search.py` seed116.
 
 - Embedded q4/6 K10/H29 fully shared PI (K rank minimum) from H31→30→29 by high-only warm deletion, stock 35/44. H28 missed (see cube6-red.log), q6/8 H54 K28/31 best .01015. Joint lower residual9.368e-14, dist3.661e-11; upper1.2e-13, dist2e-9; stock family PASS. Seed482.
+
+- Embedded q5/7: analytic central Legendre Jacobian gave K16/H34, reduced to K14/H34; smaller H33/K16 .04749 and H32/K18 .01174 failed. Strict upper ≤1e−14, joint lower1.052e−14, distance2.769e−12. `embedded_cube_central.py`.
