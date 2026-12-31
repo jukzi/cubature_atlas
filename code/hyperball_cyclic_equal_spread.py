@@ -50,7 +50,7 @@ def search(args):
                 break
             r,J=fun(z,alpha,True)
             err=np.linalg.norm(r)
-            if err<2e-13:
+            if err<args.fit_tolerance:
                 break
             G=J@J.T
             s=np.diag(G).max()
@@ -131,7 +131,7 @@ def search(args):
         script="code/hyperball_cyclic_equal_spread.py"
         previous=src["reproduce"]
         srcpath=f"rules/atlas/asym/theoretical_weights/hyperball/{args.source.name}"
-        cmd=previous["command"]+" && "+f"python {script} --source {srcpath} --degree {q} --group {g} --frequency {f} --seed {args.seed} --seconds {args.seconds} --add-orbits {args.add_orbits} --steps {args.steps} --separation {args.separation} --out results" + (" --recover-collapsed" if args.recover_collapsed else "")
+        cmd=previous["command"]+" && "+f"python {script} --source {srcpath} --degree {q} --group {g} --frequency {f} --seed {args.seed} --seconds {args.seconds} --add-orbits {args.add_orbits} --steps {args.steps} --separation {args.separation} --fit-tolerance {args.fit_tolerance} --out results" + (" --recover-collapsed" if args.recover_collapsed else "")
         record=dict(id=rid,domain="hyperball",family="equal_weights",dimension=4,degree=q,points=N,quality="PI",origin="found",status="proposed",method="Warm cyclic invariant continuation from theoretical radial density to uniform masses, rotate-aware local pair spreading and orbit deletion; "+src["method"],reproduce=dict(script=script,seed=previous.get("seed",args.seed),command=cmd),nodes=pts.tolist(),weights=weights.tolist())
         write_rule(args.out/(rid+".json"),record)
         return True
@@ -197,9 +197,13 @@ if __name__=="__main__":
     p.add_argument("--source",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--separation",type=float,default=.02)
+    p.add_argument("--fit-tolerance",type=float,default=2e-13,
+                   help="Local iteration stop; downstream stock moment, separation and family acceptance remain unchanged.")
     p.add_argument("--recover-collapsed",action="store_true",help="Allow orbit deletion from a moment-exact, geometrically clustered start without writing it.")
     for k,v in [("degree",12),("group",11),("frequency",3),("seed",943),("seconds",120),("add-orbits",0),("steps",10)]:
         p.add_argument("--"+k,type=int,default=v)
     args=p.parse_args()
+    if not 0 < args.fit_tolerance <= 1e-10:
+        p.error("--fit-tolerance must be in (0, 1e-10]")
     args.out.mkdir(exist_ok=True,parents=True)
     search(args)
