@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Remove node 1 from CA-T4-08-103-PI-MPC and refit free Cartesian moments. Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-T4-08-104-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. One-node elimination from CA-T4-08-105-PI-FR with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
  "author": "OpenAI Codex (AI-assisted)",
  "nodes": [
@@ -116,5 +116,7 @@
   [0.23082509784336852, 0.22655946557725162, 0.025645611059496125, -0.028873150372581632, 7.443053019580222e-05]
  ],
  "reproduce": {"script": "code/refit4d_free.py", "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/pentatope/CA-T4-08-104-PI-MPC.json && python code/refit4d.py --source rules/literature/4d/pentatope/sym/frontin_2021/CA-T4-08-105-PI-FR.json --degree 8 --seed 412 --starts 1 --nfev 400 --seconds 115 --out results && python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-08-104-PI-MPC.json 103 --group trivial --seed 1 --seconds 420.0 && python code/refit4d_free.py rules/atlas/asym/PI/pentatope/CA-T4-08-103-PI-MPC.json 1 --out results", "seed": 1},
- "source": "Start rule: Frontin et al. (2021), arXiv:2012.08701, CA-T4-08-105-PI-FR; https://arxiv.org/abs/2012.08701. Newly refitted nodes, not original literature data."
+ "source": "Start rule: Frontin et al. (2021), arXiv:2012.08701, CA-T4-08-105-PI-FR; https://arxiv.org/abs/2012.08701. Newly refitted nodes, not original literature data.",
+ "embedding": {"degree":6,"status":"no_reduction","points":102,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 14.542407341118492}
 }

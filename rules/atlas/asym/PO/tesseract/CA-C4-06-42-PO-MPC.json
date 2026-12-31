@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Remove node 9 from CA-C4-06-43-PI-MPC and refit free Cartesian moments. Successive one-node eliminations (45 → 44 → 43) with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
  "author": "OpenAI Codex (AI-assisted)",
  "nodes": [
@@ -56,5 +56,7 @@
   [0.9531312991812886, 0.6478864751121148, 0.956061136700966, -0.5085333032886327, 0.1453217829269193]
  ],
  "reproduce": {"script": "code/refit4d_free.py", "command": "python code/refit4d.py --source rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-06-45-PI-SLT.json --degree 6 --seed 412 --starts 1 --nfev 400 --seconds 100 --out results && python code/refit4d.py --source results/CA-C4-06-44-PI-MPC.json --degree 6 --seed 412 --starts 10 --nfev 400 --seconds 115 --out results && python code/refit4d_free.py rules/atlas/asym/PI/tesseract/CA-C4-06-43-PI-MPC.json 9 --out results", "seed": 412},
- "source": "Numerically reduced warm start CA-C4-06-45-PI-SLT, A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/CUBE/C4/quad_cube_deg6_dim4.txt"
+ "source": "Numerically reduced warm start CA-C4-06-45-PI-SLT, A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/CUBE/C4/quad_cube_deg6_dim4.txt",
+ "embedding": {"degree":4,"status":"no_reduction","points":42,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 17.902677922855005}
 }

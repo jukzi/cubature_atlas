@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Remove node 13 from CA-C4-04-16-PI-MPC and refit free Cartesian moments. Exact copy of rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-04-16-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
  "author": "OpenAI Codex (AI-assisted)",
  "nodes": [
@@ -29,5 +29,7 @@
   [0.8230702179089276, 0.4361139757900023, -0.3643182014986354, -0.5919382686957002, 1.28807327220317]
  ],
  "reproduce": {"script": "code/refit4d_free.py", "command": "python code/refit4d_free.py rules/atlas/asym/PI/tesseract/CA-C4-04-16-PI-MPC.json 13 --out results", "seed": null},
- "source": "A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/CUBE/C4/quad_cube_deg4_dim4.txt"
+ "source": "A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/CUBE/C4/quad_cube_deg4_dim4.txt",
+ "embedding": {"degree":2,"status":"no_reduction","points":15,"reason":"numerically full column rank at degree 2"},
+ "interpolation": {"degree": 2, "condition": 3.6759803456032407}
 }
