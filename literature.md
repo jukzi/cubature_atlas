@@ -827,3 +827,24 @@ The published intermediate tables give the fully embedded positive degree-5/7 an
 
 > No abstract available.
 
+## 2. Tried, not worthwhile
+
+### S. Heo, Y. Xu: Invariant cubature formulae for spheres and balls by combinatorial methods. SIAM J. Numer. Anal. 38 (2000), 626–638. <https://pages.uoregon.edu/yuan/paper/HeoXu.pdf>
+
+The explicit degree-7 construction uses signed weights; the formula entails 32 nodes on S² and 96 on the four-dimensional ball. No import was made.
+
+> Summary: the authors generalize combinatorial simplex rules to weighted integrals and transfer these formulas to spheres and balls using coordinate symmetries.
+
+### S. Heo, Y. Xu: Constructing fully symmetric cubature formulae for the sphere. Math. Comp. 70 (2001), 269–279. <https://doi.org/10.1090/S0025-5718-00-01198-4> (extended version: <https://pages.uoregon.edu/yuan/paper/LongVersion.pdf>).
+
+The tabulated octahedral rules were expanded without refitting. Six candidates at degrees 17, 19, 21, 23 and 31 have rigorous nearby witnesses, but stored-number residual bounds of 2.28e-11 to 6.54e-11 exceed the required tolerance. No rule was imported.
+
+> Summary: the authors construct sphere quadratures of degrees 13–39 by transferring symmetric formulas for an inverse square-root barycentric weight on a triangle to the unit sphere.
+
+## 3. Not used yet
+
+### S. Heo, Y. Xu: Constructing cubature formulae for spheres and balls. J. Comput. Appl. Math. 112 (1999), 95–119. <https://doi.org/10.1016/S0377-0427(99)00216-2>
+
+The Chebyshev-weighted disk construction is a lead for sphere rules via the sphere/ball correspondence, not directly a rule for the uniform disk.
+
+> Summary: the authors exploit the relation between Chebyshev-weighted integration over the unit disk and surface integration over S² to construct cubature formulas.

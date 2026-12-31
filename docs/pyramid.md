@@ -79,3 +79,5 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - q14 TW lower-degree warm q15/323 only reduced to313 (well above heuristic227), q308 best4.118e-7; no compact rule submitted. Try a different start rather than repeat.
 
 - Embedded degree 7/9 H60/K32/S2/U90 (91→90), positive chart joint projected Newton, rank/separation guard (seed1611); numerical upper residual1.665e-16 and strict joint lower1.016e-15 distance9.315e-13, upper proof CI pending. U89/S3 also subsequently certified; U88 missed2.089e-4. #3969.
+
+- TW q18 from q19/756: N708 orthogonal4.847e-13 but near-coincident spacing7.77e-7 rejected; N732 best2.327e-10, no proposal.
