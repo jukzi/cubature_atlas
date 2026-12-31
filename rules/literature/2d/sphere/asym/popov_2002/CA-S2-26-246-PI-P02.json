@@ -1491,5 +1491,7 @@
    0.04897410112718701
   ]
  ],
- "symmetry": "o"
+ "symmetry": "o",
+ "embedding": {"degree":24,"status":"no_reduction","points":246,"reason":"numerically full column rank at degree 15"},
+ "interpolation": {"degree": 14, "condition": 2.643879928882684}
 }

@@ -2007,5 +2007,7 @@
    0.0322727232701987
   ]
  ],
- "symmetry": "th"
+ "symmetry": "th",
+ "embedding": {"degree":27,"status":"no_reduction","points":332,"reason":"numerically full column rank at degree 18 in exact reflection character blocks"},
+ "interpolation": {"degree": 16, "condition": 4.1776137747505855}
 }
