@@ -171531,7 +171531,7 @@
    0.0008077521151794061
   ]
  ],
- "status": "numerical",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Body-centred lattice in angle coordinates with full Oh symmetry, free orbit weights and angles, Levenberg-Marquardt (code/cube_oh_freeweights.py).",
@@ -171539,5 +171539,6 @@
   "script": "code/cube_oh_freeweights.py",
   "seed": null,
   "command": "python code/cube_oh_freeweights.py --degree 81 --lat bcc --m 55 --edge 0.5 --excess 1.2"
- }
+ },
+ "embedding": {"degree":79,"status":"unavailable","reason":"degree 54: 29260 x 28587 basis, estimated workspace 63376 MiB exceeds 7456 MiB available"}
 }
