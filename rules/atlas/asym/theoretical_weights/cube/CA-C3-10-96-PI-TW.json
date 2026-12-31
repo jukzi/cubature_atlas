@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Full Legendre moment prescribed-weight warm deletion; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Weights w_i = 8 prod sin(theta_i) / sum_j prod sin(theta_j) (not unknowns), central symmetry, node angles solved with Levenberg-Marquardt in the even moments (code/theoretical_weights.py)",
  "reproduce": {"script": "code/box_full_density_warm.py", "seed": 1610, "command": "python code/theoretical_weights.py && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-16-356-PI-TW.json --degree 15 --target 260 --seconds 115 --seed 456 --out scratch && python code/box_density_warm.py --from-rule scratch/CA-C3-15-260-PI-TW.json --degree 15 --target 240 --seconds 65 --seed 457 --out scratch && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-15-248-PI-TW.json --degree 13 --seconds 82 --target 160 --seed 1313 --out scratch/cube13 && python code/box_density_warm.py --from-rule scratch/cube13/CA-C3-13-168-PI-TW.json --degree 11 --seconds 65 --target 100 --seed 1311 --out scratch/cube11 && python code/box_full_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-11-108-PI-TW.json --degree 10 --target 85 --seconds 43.0 --seed 1610 --out out/cube10"},
  "nodes": [
@@ -109,5 +109,7 @@
   [-0.6002307659263534, 0.9952149172455433, -0.6279931360213684, 0.01692714385310505],
   [-0.1397019737917145, 0.9851304968925081, 0.9298710751220519, 0.017418950085683012]
  ],
- "author": "OpenAI Codex (AI-assisted)"
+ "author": "OpenAI Codex (AI-assisted)",
+ "embedding": {"degree":8,"status":"no_reduction","points":96,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 6, "condition": 20.165454967745497}
 }
