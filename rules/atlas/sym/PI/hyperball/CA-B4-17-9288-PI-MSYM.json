@@ -7,7 +7,7 @@
  "points": 9288,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [-0.08221504962671267, 0.0, 0.0, 0.0, 2.7624334524329386e-07],
@@ -9300,5 +9300,6 @@
   [0.5547312119368194, 0.5547312119368194, 0.5547312119368194, 0.22963199819710667, 0.0010035191113265615]
  ],
  "method": "Product of 9 Gauss-Jacobi radial shells (weight r^3) and the atlas rule CA-S3-17-1032-PI-MSYM.json; fill-in rule far above the expected node count.",
- "reproduce": {"script": "code/hyperball_product.py", "command": "python code/hyperball_product.py --degree 17 --shells 9 --out results", "seed": null}
+ "reproduce": {"script": "code/hyperball_product.py", "command": "python code/hyperball_product.py --degree 17 --shells 9 --out results", "seed": null},
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 15: requested work limit exceeded"}
 }
