@@ -7,7 +7,7 @@
  "points": 16,
  "quality": "PI",
  "symmetry": "c2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Symmetric orbit search on the unit disk (code/disk_search.py): group D_4, deterministic ring start, bounded Levenberg-Marquardt on the invariant Zernike equations",
@@ -31,5 +31,6 @@
   [0.04109862715831897, 0.8977814261344138, 0.18258247573164502]
  ],
  "embedding": {"degree": 5, "points": 8, "weights": [[0, 0.30649990545886646], [1, 0.3064999054588664], [2, 0.17842918564962745], [3, 0.17842918564962737], [4, 0.45750832564568583], [5, 0.4575083256456859], [6, 0.628358910040717], [7, 0.6283589100407169]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"03bcbd37e453091580f443ee80ead64f67725ff2155b2791f5f431ddd2a00dba","stored_res_bound":1.0073058934054601e-16,"mode":"joint-central-krawczyk","dist":1.5969764735884064e-15,"equations":25}}
+ "certificate": {"status":"proven","proved":true,"sha":"03bcbd37e453091580f443ee80ead64f67725ff2155b2791f5f431ddd2a00dba","stored_res_bound":1.0073058934054601e-16,"mode":"joint-central-krawczyk","dist":1.5969764735884064e-15,"equations":25}},
+ "interpolation": {"degree": 3, "condition": 2.505048463919594}
 }
