@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "nodes": [
   [-0.03693679306853085, 0.38197337126320424, 0.5249268994916384, 0.01143977401228281],
@@ -626,5 +626,7 @@
   [0.07266112946979646, 0.4603297638039574, -0.0694258783575993, 0.013281567348060144]
  ],
  "method": "Normalized sqrt(1-r^2) density via stable Cartesian orthogonal basis, mapped Gauss-Newton, warm deletion; starting from: Normalized sqrt(1-r^2) density via stable Cartesian orthogonal basis, mapped Gauss-Newton, warm deletion; starting from: Normalized sqrt(1-r²) theoretical weights; C3 rotations with antipodal pairs, volume-equal Lambert Halton start, cyclic invariant harmonic/Jacobi moments and degree continuation.",
- "reproduce": {"script": "code/ball_tw_orthogonal.py", "seed": 412, "command": "python code/ball_tw_cyclic.py --degree 20 --group 3 --orbits 117 --seed 412 --seconds 115 --out results && python code/ball_tw_orthogonal.py --degree 20 --start 642 --seed 20261388 --seconds 115 --source results/CA-B3-20-642-PI-TW.json --out results && python code/ball_tw_orthogonal.py --degree 20 --start 631 --seed 20261389 --seconds 65 --source results/CA-B3-20-632-PI-TW.json --out results --free-warm --direct-resize"}
+ "reproduce": {"script": "code/ball_tw_orthogonal.py", "seed": 412, "command": "python code/ball_tw_cyclic.py --degree 20 --group 3 --orbits 117 --seed 412 --seconds 115 --out results && python code/ball_tw_orthogonal.py --degree 20 --start 642 --seed 20261388 --seconds 115 --source results/CA-B3-20-642-PI-TW.json --out results && python code/ball_tw_orthogonal.py --degree 20 --start 631 --seed 20261389 --seconds 65 --source results/CA-B3-20-632-PI-TW.json --out results --free-warm --direct-resize"},
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 14: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 23.05200163310752}
 }
