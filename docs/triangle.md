@@ -132,3 +132,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - q151 follow-up: two nearest-angle merges from 4333 gave 4327 (norm 8.14e-13, stock PI check passed); single further merge to4324 failed at norm 8.71e-4/100 s. Resuming the independent 4312 checkpoint in log-barycentric/log-weight coordinates improved norm 1.10e-5→1.02e-6/150 s, not exact. Keep the warm checkpoints rather than restart either layout.
 
 - Embedded q4–8: K/H 3/7,6/9,6/14,9/18,11/23 fully shared PI with joint strict proofs. Smaller H best residual .1131,.05408,.05410,.0573,.009396; q7 K8/H18 .0350, q8 K10/H23 .04753. `code/embedded_layout_search.py`.
+
+- Embedded q11/13 K34/H56 fully shared (stock78/120), joint lower7.5e-17 distance4.379e-13; H55 .00107,K33 .0001431. q12/14 H66 K45 fits1.178e-14 but joint proof fails; H65 best8.226e-6. q15 H70/K43 .004802; do not repeat layouts.

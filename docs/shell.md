@@ -21,3 +21,5 @@
 - New-density Shell TW q19/488 from q17/358 rotated warm start and extended radial polar moment fits: N530→522→514→506→500→498→496→494→492→490→488. Standard 220-step first start N530 stalled 2.48e-6 and N518 6.88e-5; extended cold 530 reached whitened4.78e-11. Raw high-degree polish initially worsened residual to2.71e-11; SVD regularization and acceptance guard on normalized raw moments resolve this (stock family checker unchanged). N486 timed out at whitened1.40e-4; q18 covered by q19, independent free q18 reduction not attempted within budget. shell_density_extended.py, seeds202612302125/202612302126.
 
 - Embedded q2/4: 11 higher nodes, lower support 8→7→6→5 shared (stock 10), joint orthogonal warm starts then 220-bit Cartesian polish (seed20261231044); four lower nodes failed, best infinity norm0.007181. Upper strict residual2.0e-17, joint cert lower4.60e-17 and distance6.77e-16; numerical shell margin6.0e-12.
+
+- Embedded q3/5 K12/H16, q4/6 K16/H29, q5/7 K16/H34; joint lower≤4.157e-14, distance≤1.645e-11. q5 H15 .08954, K11 1.304e-9; q6 H27 .02057; q7 H32 .08594, H34/K14 .04508. Axial and central orbit starts.

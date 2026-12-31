@@ -1237,12 +1237,24 @@ def pts_files(fams):
     out = {}
     for key in sorted(by_key):
         rules = sorted(by_key[key], key=lambda r: r["id"])
-        ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules],
+        # Keep the lower weights and lower-only points in the same lazy chunk.
+        # The upper proof hash intentionally ignores embedding metadata, so hash
+        # the actual companion data separately to invalidate this display cache.
+        embedded = {}
+        for r in rules:
+            info = r.get("embedding") or {}
+            if info.get("status") == "found" and (info.get("certificate") or {}).get("status") == "proven":
+                embedded[r["id"]] = {"weights": info["weights"], "extra_nodes": info.get("extra_nodes", [])}
+        lower_key = json.dumps(embedded, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules], lower_key,
                        version=point_format_version(LOW_DEG))
 
-        def make(rules=rules, version=ck):
+        def make(rules=rules, version=ck, embedded=embedded):
             points = {r["id"]: [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])] for r in rules}
-            raw = json.dumps({"version": version, "points": points}, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+            data = {"version": version, "points": points}
+            if embedded:
+                data["embedded"] = embedded
+            raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
             return gzip.compress(raw.encode("utf8"), compresslevel=6, mtime=0)
         out[key] = (ck, cached_blob(ck, make))
     return out
@@ -1264,10 +1276,20 @@ def family_text(f, key, lang):
 
 def boundary_flags(dom, nodes, weights, degree, symmetry):
     """(bc, rec) criteria of boundary_collocated (and, in 3D, boundary_collocated_recursive), see tools/boundary_check.py."""
+    flags = boundary_check.flags_without_nodes(dom, symmetry)
+    if flags is not None:
+        return flags
     Xr, Wr = np.array(nodes, dtype=float), np.array(weights, dtype=float)
-    bc = boundary_check.is_boundary_collocated(dom, Xr, Wr, degree, symmetry)
-    rec = boundary_check.is_recursive(dom, Xr, Wr, degree, symmetry) if bc else (False if dom in ("cube", "tetra", "tesseract", "pentatope") else None)
-    return bc, rec
+    return boundary_check.boundary_flags(dom, Xr, Wr, degree, symmetry)
+
+
+def rule_boundary_flags(r):
+    """Check cheap domain/symmetry conditions before requesting lazy nodes."""
+    dom, symmetry = r["domain"], r.get("symmetry")
+    flags = boundary_check.flags_without_nodes(dom, symmetry)
+    if flags is not None:
+        return flags
+    return boundary_flags(dom, r["nodes"], r["weights"], r["degree"], symmetry)
 
 
 def _boundary_flags_job(args):
@@ -1289,16 +1311,23 @@ def precompute_derived(fams, jobs=None):
         cache = {}
     with open(os.path.join(ROOT, "tools", "boundary_check.py"), "rb") as fh:
         version = hashlib.sha256(fh.read()).hexdigest()[:8]
+    started = time.perf_counter()
     todo, used = [], set()
+    cheap = 0
     for f in fams:
         for r in f["rules"]:
             key = "%s:%s" % (r["_sha"], version)
+            if key in used:
+                continue
             used.add(key)
             if key in cache:
-                r["_bc"], r["_rec"] = cache[key]
-            elif key not in {k for k, _ in todo}:
+                continue
+            flags = boundary_check.flags_without_nodes(r["domain"], r.get("symmetry"))
+            if flags is not None:
+                cache[key] = list(flags)
+                cheap += 1
+            else:
                 todo.append((key, r))
-    started = time.perf_counter()
     if todo:
         jobs = jobs or min(len(todo), os.cpu_count() or 1)
         args = [(r["domain"], r["nodes"], r["weights"], r["degree"], r.get("symmetry")) for _, r in todo]
@@ -1310,11 +1339,12 @@ def precompute_derived(fams, jobs=None):
             results = [_boundary_flags_job(a) for a in args]
         for (key, _), res in zip(todo, results):
             cache[key] = list(res)
-        for f in fams:
-            for r in f["rules"]:
-                if "_bc" not in r:
-                    r["_bc"], r["_rec"] = cache["%s:%s" % (r["_sha"], version)]
-    print("Derived rule data: %d cached, %d computed in %.2fs" % (len(used) - len(todo), len(todo), time.perf_counter() - started), flush=True)
+    for f in fams:
+        for r in f["rules"]:
+            r["_bc"], r["_rec"] = cache["%s:%s" % (r["_sha"], version)]
+    computed = cheap + len(todo)
+    print("Derived rule data: %d cached, %d computed in %.2fs (%d without nodes)" %
+          (len(used) - computed, computed, time.perf_counter() - started, cheap), flush=True)
     cache = {k: v for k, v in cache.items() if k in used}
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf8") as fh:
@@ -1461,7 +1491,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
             if "reference" in r:
                 entry["reference"] = r["reference"]
             if "_bc" not in r:   # normally filled by precompute_derived (build_site)
-                r["_bc"], r["_rec"] = boundary_flags(r["domain"], r["nodes"], r["weights"], r["degree"], r.get("symmetry"))
+                r["_bc"], r["_rec"] = rule_boundary_flags(r)
             if r["_bc"] is not None:
                 entry["bc"] = int(r["_bc"])
             if r["_rec"] is not None:

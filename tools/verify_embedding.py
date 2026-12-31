@@ -31,8 +31,10 @@ DIM = {
     'torus': 3, 'tetra': 3, 'cube': 3, 'pyramid': 3, 'prism': 3,
     'cone': 3, 'cylinder': 3, 'shell': 3, 'ball': 3, 'hypersphere': 4,
     'sphere3': 4, 'pentatope': 4, 'tesseract': 4, 'hyperball': 4,
+    'line_gauss':1, 'plane_gauss':2, 'space_gauss':3, 'hyperspace_gauss':4,
 }
 BOX = {'interval', 'square', 'cube', 'tesseract'}
+GAUSSIAN = {'line_gauss', 'plane_gauss', 'space_gauss', 'hyperspace_gauss'}
 SIMPLEX = {'triangle', 'tetra', 'pentatope'}
 SURFACE = {'sphere', 'sphere3', 'hypersphere', 'torus'}
 RATIONAL = BOX | SIMPLEX | {'pyramid', 'prism'}
@@ -110,8 +112,23 @@ def ball(q):
 
 
 def target(dom, e):
+    if dom in GAUSSIAN:
+        if any(a%2 for a in e):
+            return arb(0)
+        return gaussian_abs(e)
     q, pi_power = moment(dom, e)
     return ball(q) * arb.pi()**pi_power
+
+
+def gaussian_abs(e):
+    # Exact absolute moments Gamma((a+1)/2); the coefficient is rational.
+    p = arb(1)
+    for a in e:
+        if a%2:
+            p *= math.factorial((a-1)//2)
+        else:
+            p *= ball(Fraction(dfact(a-1),2**(a//2)))*arb.pi().sqrt()
+    return p
 
 
 def upper_float(b):
@@ -156,6 +173,8 @@ def stored_residual(dom, n, X, W):
         err = abs(sum(v*ev(t, e) for t, v in zip(tab, wb))-target(dom, e)) / volume
         if dom == 'torus':
             err /= 3**(e[0]+e[1])
+        if dom in GAUSSIAN:
+            err /= gaussian_abs(e)
         if err.upper() > bound:
             bound = err.upper()
     return bound
@@ -170,6 +189,8 @@ def exact_lower_degree(dom, degree, X, W, threshold=0):
             r = (sum(v*ev(t,e) for v,t in zip(W,tabs))-target(dom,e))/volume
             if dom=='torus':
                 r /= 3**(e[0]+e[1])
+            if dom in GAUSSIAN:
+                r /= gaussian_abs(e)
             if r > threshold or r < -threshold:
                 return True
     return False
@@ -259,6 +280,10 @@ def valid_certificate(rule, path=None):
             return checked_upper(rule, proof) and p.get('proof_sha') == upper_proof_digest(proof)
         if p['mode']=='joint-signed-permutation-krawczyk':
             return rule['domain'] in {'square','cube','tesseract'} and not e.get('extra_nodes') and not p.get('proof_sha')
+        if p['mode']=='joint-gaussian-algebraic-witness':
+            return (rule.get('family')=='vanzandt_gaussian_2019' and rule['domain']=='hyperspace_gauss'
+                    and (int(rule['degree']),int(rule['points']),int(e['points'])) in ((4,16,6),(5,23,11))
+                    and not e.get('extra_nodes') and not p.get('proof_sha'))
         if p['mode']=='joint-published-rational-witness':
             return (rule.get('family')=='grundmann_moller_1978' and rule['domain'] in SIMPLEX
                     and not e.get('extra_nodes') and not p.get('proof_sha'))
@@ -591,7 +616,7 @@ def krawczyk_box(centre,J,residual,jacobian):
     return None
 
 
-CENTRAL = BOX | {'disk','ball','shell','hyperball','cylinder'}
+CENTRAL = BOX | GAUSSIAN | {'disk','ball','shell','hyperball','cylinder'}
 
 
 def central_orbits(X,W,ix,w):
@@ -917,6 +942,9 @@ def certify(rule_path, upper_proof=None, *, joint=None):
             # Rational witness first only when the exact reconstruction is
             # close, then the interval weight extension of a proven upper.
             p = rational_witness(dom,n,X,W,ix,w,q,qlow) if dom in RATIONAL else None
+            if p is None and dom in GAUSSIAN:
+                from embedding_gaussian_witness import witness
+                p = witness(rule.get('family'),dom,n,X,W,ix,w,q,qlow)
             if p is None and good_upper:
                 p = interval_weights(dom,n,X,ix,w,qlow,proof,upper_count=len(W))
             if p is None and joint:
