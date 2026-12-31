@@ -6,6 +6,7 @@
  "degree": 13,
  "points": 35,
  "quality": "PI",
+ "status": "proven",
  "origin": "found",
  "method": "Start from the atlas PI rule of the same degree on the disk, map the radii radially to the e^(-r^2) distribution (incomplete gamma function), then Levenberg-Marquardt on all nodes and weights in the orthonormal Hermite basis with weights >= 0, then removal of whole orbits while the system stays solvable (code/gauss_weight_from_ball.py)",
  "author": "Claude (AI-assisted)",
@@ -47,5 +48,7 @@
   [-1.8778498676180357, 2.0385356726891875, 0.0006636313332023314],
   [1.8778498676180344, -2.0385356726891843, 0.0006636313332023414]
  ],
- "symmetry": "c2"
+ "symmetry": "c2",
+ "embedding": {"degree":11,"status":"no_reduction","points":35,"reason":"numerically full column rank at degree 11"},
+ "interpolation": {"degree": 6, "condition": 72.96427337494275}
 }

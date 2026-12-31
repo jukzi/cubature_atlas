@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-10-73-PI-MPC",
+ "file": "rules/atlas/asym/PI/space_gauss/CA-E3-10-73-PI-MPC.json",
+ "domain": "space_gauss",
+ "degree": 10,
+ "points": 73,
+ "quality": "PI",
+ "status": null,
+ "sha": "b636c4cd48885ec7",
+ "stored": {
+  "res_bound": 2.1377492121564488e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 1.9960457356853573e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.1521171395769654e-14,
+  "equations": 286,
+  "unknowns": 286,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.76,
+ "ok_stored": true,
+ "ok_exist": true
+}
