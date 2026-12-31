@@ -5,10 +5,8 @@ name: Daily rule cleanup
 # nodes; PO rules also fall to a PI rule of any family). Literature rules, copy sources, rules named in
 # tests or programs, rules touched by open pull requests and the last rule of a degree cell are kept.
 #
-# Safety: the scheduled run only deletes and opens a pull request when the repository variable
-# CLEANUP_ENABLED is "true"; otherwise it only writes the report into the job summary (dry run). A manual
-# run deletes when the input "apply" is set. The pull request is never merged automatically (it adds no
-# new rule), a person reviews the table of removed rules.
+# The run deletes the rules and opens a pull request (never merged automatically; a person merges it
+# and checks the table of removed rules). A manual run can be switched to a dry run (input "apply" off).
 #
 # Token: with the optional secret AUTO_SEARCH_TOKEN the pull request also starts the normal checks;
 # with the default GITHUB_TOKEN it does not (a GitHub rule).
@@ -19,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: "Delete the rules and open a pull request (otherwise dry run)"
+        description: "Delete the rules and open a pull request (off: dry run, report only)"
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -36,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.AUTO_SEARCH_TOKEN || secrets.GITHUB_TOKEN }}
-      APPLY: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'schedule' && vars.CLEANUP_ENABLED == 'true') }}
+      APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
     steps:
       - uses: actions/checkout@v5
         with:
