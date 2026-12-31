@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Cyclic complex-plane rotation orbits with prescribed normalized sqrt(1-r^2) masses and analytic Jacobian of Gram-whitened invariant moments. Remove whole orbits.",
  "reproduce": {"script": "code/hyperball_cyclic_tw.py", "seed": 202612310414, "command": "python code/hyperball_cyclic_tw.py --degree 14 --group 15 --frequency 4 --orbits 60 --min-orbits 51 --seed 202612310414 --seconds 115 --out results"},
  "nodes": [
@@ -793,5 +793,7 @@
   [0.11259147805282758, -0.33120179517976894, 0.36107279780217566, 0.6888921928669038, 0.007929529386587931],
   [0.23756933969652513, -0.2567728157274033, -0.7228607540364127, 0.28708596095868455, 0.00792952938658793]
  ],
- "author": "ChatGPT (AI-assisted)"
+ "author": "ChatGPT (AI-assisted)",
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 10: requested work limit exceeded"},
+ "interpolation": {"degree": 9, "condition": 23.17072912345777}
 }
