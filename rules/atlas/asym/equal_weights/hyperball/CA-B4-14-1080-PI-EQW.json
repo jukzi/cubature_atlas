@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Warm cyclic invariant continuation from theoretical radial density to uniform masses, rotate-aware local pair spreading and orbit deletion; Cyclic complex-plane rotation orbits with prescribed normalized sqrt(1-r^2) masses and analytic Jacobian of Gram-whitened invariant moments. Remove whole orbits.",
  "reproduce": {"script": "code/hyperball_cyclic_equal_spread.py", "seed": 202612310414, "command": "python code/hyperball_cyclic_tw.py --degree 14 --group 15 --frequency 4 --orbits 60 --min-orbits 51 --seed 202612310414 --seconds 115 --out results && python code/hyperball_cyclic_equal_spread.py --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-14-780-PI-TW.json --degree 14 --group 15 --frequency 4 --seed 944 --seconds 115 --add-orbits 20 --steps 10 --separation 0.02 --out results --recover-collapsed"},
  "nodes": [
@@ -1092,5 +1092,7 @@
   [0.8687120812604459, 0.09470542919859369, 0.2510881889237193, 0.343167468924976, 0.004569261296800629],
   [0.7550878074814411, 0.4398547503897341, -0.3675334241568553, 0.2138419333828256, 0.004569261296800629],
   [0.510901992031517, 0.708949189283529, -0.17425278087048948, -0.3878726062823578, 0.004569261296800629]
- ]
+ ],
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 531.7155893430627}
 }
