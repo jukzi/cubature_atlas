@@ -291,6 +291,12 @@ Equation (9) is evaluated algebraically for S² and S³ by `code/import_stoyanov
 
 > No abstract available
 
+### R. Cools, A. Haegemans: [An imbedded family of cubature formulae for n-dimensional product regions](https://doi.org/10.1016/0377-0427(92)00007-V). J. Comput. Appl. Math. 51 (1994), 251–262.
+
+Theorem 4 and equation (9) provide the symmetric embedded rules in the family `cools_haegemans_1994`.
+
+> The authors generalize fully symmetric nested cubature formulas to product measures, including uniform hypercubes and Gaussian weights. Their recursive generators yield rules whose odd exactness degrees increase by two.
+
 ### A. S. Popov: Cubature formulae for a sphere which are invariant with respect to the tetrahedral group. Zh. Vychisl. Mat. Mat. Fiz. 35(3) (1995), 459–466. <https://www.mathnet.ru/eng/zvmmf2437>
 
 The degree-12 and degree-15 rules are used in the family `popov_1995`. The paper also contains the earlier degree-8 and degree-11 formulas that occur in later collections.

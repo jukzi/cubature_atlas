@@ -1,0 +1,21 @@
+{
+  "id": "cools_haegemans_1994",
+  "tag": "CH94",
+  "role": "literature",
+  "name": {
+    "en": "Cools–Haegemans 1994 (embedded)",
+    "de": "Cools–Haegemans 1994 (eingebettet)"
+  },
+  "short": {
+    "en": "Cools–Haegemans 1994",
+    "de": "Cools–Haegemans 1994"
+  },
+  "description": {
+    "en": "Fully symmetric embedded rules for product regions, with lower and higher degrees differing by two. Examples of the published parametric construction.",
+    "de": "Vollsymmetrische eingebettete Regeln für Produktgebiete, deren Genauigkeitsgrade sich um zwei unterscheiden. Beispiele der veröffentlichten parametrischen Konstruktion."
+  },
+  "references": [
+    182
+  ],
+  "author": "Ronald Cools and Ann Haegemans"
+}
