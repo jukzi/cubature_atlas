@@ -7,7 +7,7 @@
  "points": 1540,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive support reduction from randomly rotated exact Gauss–Hermite product measures using QR basis selection and successive simplex pivots followed by square Hermite solve.",
@@ -1554,5 +1554,6 @@
   [1.0387268659087705, -0.5582575096173553, -1.6992574341050868, 0.0016910822487565917],
   [1.7820724599236533, 1.139352411028761, -1.7700188974627704, 8.453993751016978e-05],
   [-0.15992069753074611, 1.1195462473653277, 0.17540303125075304, 0.0316278821528195]
- ]
+ ],
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 17: requested work limit exceeded"}
 }
