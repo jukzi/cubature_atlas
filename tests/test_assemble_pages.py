@@ -64,7 +64,7 @@ class PagesTests(unittest.TestCase):
             manifest = Path(tmp) / "manifest.json"
             p.assemble(Path(tmp), manifest)
             result = json.loads(manifest.read_text())
-            self.assertEqual(seen, [0, 2, 1])
+            self.assertEqual(seen, [0, 2, 1, 1])  # last: images-only retry
             self.assertFalse(result[0].get("omitted", False))
             self.assertTrue(result[1]["omitted"])
 
@@ -142,7 +142,9 @@ class PagesTests(unittest.TestCase):
             return {"id": int(branch), "name": names[int(branch)]}, {"html_url": "https://example.com/run"}
         seen = []
         def extract(artifact, _dest, remaining, preview=False):
-            seen.append((artifact["id"], remaining))
+            seen.append((artifact["id"], remaining, preview))
+            if preview == "images":
+                return 1
             return {0: 30, 2: 50, 1: 20}[artifact["id"]]
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), \
                 patch.object(p, "LIMIT", 100), patch.object(p, "pages", return_value=[pr(1), pr(2), pr(3)]), \
@@ -150,8 +152,10 @@ class PagesTests(unittest.TestCase):
             manifest = Path(tmp) / "manifest.json"
             p.assemble(Path(tmp), manifest)
             result = json.loads(manifest.read_text())
-        self.assertEqual(seen, [(0, 100), (2, 70), (1, 20)])
-        self.assertEqual([x.get("omitted", False) for x in result], [True, False, False])
+        # Skipped sites still get their small rule images.
+        self.assertEqual(seen, [(0, 100, False), (3, 70, "images"), (2, 69, True), (1, 19, "images")])
+        self.assertEqual([x.get("size_limited", False) for x in result], [True, False, True])
+        self.assertFalse(any(x.get("omitted", False) for x in result))
 
     def test_low_hint_does_not_override_real_archive_validation(self):
         for name, remaining, error in (("index.html", 1, p.SiteSizeLimit),
