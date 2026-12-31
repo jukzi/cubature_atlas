@@ -7,7 +7,7 @@
  "points": 125,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "nodes": [
@@ -138,5 +138,7 @@
   [-0.2728878870219151, -0.3612308633619721, 0.18945928725625916, 0.4792714679497258, 0.06534641072218647]
  ],
  "method": "Continue unrestricted source through density exponent from source masses to normalized sqrt(1-r^2), then delete individual nodes with exact Gram-scaled analytic Jacobian and damped dual Newton. Continue unrestricted source through density exponent from equal masses to normalized sqrt(1-r^2), then delete individual nodes with exact Gram-scaled analytic Jacobian. Node deletion and projected Newton refit. Node deletion and projected Newton refit. Whitened B4 moments with radial projection and equal weights.",
- "reproduce": {"script": "code/hyperball_tw_fast_continue.py", "seed": 91, "command": "python code/hyperball_equal_search.py 8 144 --seed 91 --trials 1 --out results && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-08-144-PI-EQW.json 2 19 52 --out results && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-08-141-PI-EQW.json 70 28 --out results && python code/hyperball_tw_continue.py --degree 8 --source rules/atlas/asym/equal_weights/hyperball/CA-B4-08-139-PI-EQW.json --seed 20261230 --seconds 65 --free --out results && python code/hyperball_tw_fast_continue.py --degree 8 --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-08-134-PI-TW.json --seed 734 --seconds 130 --free --out results"}
+ "reproduce": {"script": "code/hyperball_tw_fast_continue.py", "seed": 91, "command": "python code/hyperball_equal_search.py 8 144 --seed 91 --trials 1 --out results && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-08-144-PI-EQW.json 2 19 52 --out results && python code/hyperball_equal_reduce.py rules/atlas/asym/equal_weights/hyperball/CA-B4-08-141-PI-EQW.json 70 28 --out results && python code/hyperball_tw_continue.py --degree 8 --source rules/atlas/asym/equal_weights/hyperball/CA-B4-08-139-PI-EQW.json --seed 20261230 --seconds 65 --free --out results && python code/hyperball_tw_fast_continue.py --degree 8 --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-08-134-PI-TW.json --seed 734 --seconds 130 --free --out results"},
+ "embedding": {"degree":6,"status":"no_reduction","points":125,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 2.263818395567269}
 }
