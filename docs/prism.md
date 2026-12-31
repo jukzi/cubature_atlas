@@ -29,3 +29,5 @@
 - Prism BC q20 elevation from proven q19/844 replacing independent traces and adding interior product orbits: 1027→1021→1018→1012→1011. N1009 missed1.028e-6 and 1024 2.513e-8. Stock residual5.55e-16, minw8.403e-7 sep.01167. Existing `prism_sbp_degree_warm.py` and `prism_sbp_resume.py`. CI rigorous proof pending.
 
 - Embedded q2/4 K4/H11 (lower rank bound 4) and q3/5 K6/H19, seed155 layout search. Smaller q4 H10 failed .1081, q5 H18 failed .001959; lower K5 q5 failed .15. Both locally joint and upper strict proven.
+
+- Embedded q6/8 H45/K24/S7, 62 total evaluations (68→62): successive closest physical-node sharing and damped projected row-space Newton (`embedded_partial_merge.py`, seed1210). U61 best1.624e-3; stock residual4.53e-14, min separation.1562; strict joint lower3.7e-17 and distance5.50e-12; upper proof CI pending.

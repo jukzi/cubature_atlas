@@ -16,3 +16,5 @@
 - Embedded q2/4: 11 higher nodes and five shared lower nodes (stock 10), joint orthogonal warm starts and QR-selected 220-bit Cartesian polish; seed2026123104. Four lower nodes failed (best infinity norm0.001106). q3/5: 15 higher/6 axial lower, exact radial moment matching using axes at sqrt(3/5), cubical coordinates sqrt(3/11) and center; 14 higher with 6–10 lower failed (best 0.1349). Both local stock checks and joint rigorous existence pass; upper residuals <=1.1e-16, lower bounds <=1.9e-16.
 
 - Embedded q4/6 K16/H29 and q5/7 K16/H36, joint lower≤3.978e-15 distance≤2.220e-12. q6 H26/27 .02612/.02057; q7 H34 .01449 and H36/K14 .00547. Axial starts and central orbit joint fit.
+
+- TW q20: C3 rotations with antipodal pairs, volume-equal Lambert Halton start and stable harmonic/Jacobi degree continuation 702→642; pair release 642→632 (630 best norm 6.70e-5), then unrestricted `ball_tw_orthogonal.py` deletion 632→613 (612 failed acceptance, norm1.25e-11). Normalized sqrt(1-r²) density, raw moment1.06e-15, density2.33e-16, margin .00213 and minsep .05677. `ball_tw_cyclic.py`.

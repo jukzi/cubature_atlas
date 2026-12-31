@@ -92,3 +92,5 @@ A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trim
 - Embedded q4/6 K10/H29 fully shared PI (K rank minimum) from H31→30→29 by high-only warm deletion, stock 35/44. H28 missed (see cube6-red.log), q6/8 H54 K28/31 best .01015. Joint lower residual9.368e-14, dist3.661e-11; upper1.2e-13, dist2e-9; stock family PASS. Seed482.
 
 - Embedded q5/7: analytic central Legendre Jacobian gave K16/H34, reduced to K14/H34; smaller H33/K16 .04749 and H32/K18 .01174 failed. Strict upper ≤1e−14, joint lower1.052e−14, distance2.769e−12. `embedded_cube_central.py`.
+
+- Fixed-density antipodal warm reduction (`code/box_density_warm.py`): q16/356→q15/248 (old q15/344), q18/540→q17/350 (old381), q20/720→q19/476 (old566). Exactly 371, 524 and 714 independent nonconstant even-total-degree Legendre moments; all three node counts attain the corresponding coordinate counting estimates. Smaller N246/348/474 failed (best orthogonal max 3.758e-5/7.006e-6/2.584e-5). Stock moments ≤1.472e-15, density deviation ≤1.110e-15, min separation ≥.07223; no local proof claim.

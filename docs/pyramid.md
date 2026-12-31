@@ -57,3 +57,7 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - Embedded q4/6 K11/H28 fully shared PI after H29→28, stock35/44; K10 at H29 missed .0009112, H27 best .01293; q5/7 H39 K19/21 best .007588. Joint lower1.328e-14 dist2.149e-10; upper2.4e-14 dist2e-11; stock family PASS. Seed482.
 
 - Embedded q2/4 K4/H11 and q3/5 K6/H19, seed155 layout search. q4 H10/K4–5 failed .09463; q5 H18 numerical fit rank-deficient in joint proof, withheld. Both accepted pairs locally joint and upper strict proven.
+
+- Theoretical weights q16: degree descent from q17/481 using unconstrained collapsed angle deletion reached 472, not competitive with the estimate, so withheld. Complex-step Jacobian at degree 16 consumed most of the bounded time; need cheaper symmetry or analytical derivatives.
+- Theoretical weights q14: from q15/203 full-D4 positive rule, add separated generic orbits and fit fixed density using analytic orthogonal moments. q267 failed .001848, q283 converged then q282; stock1.665e-16, density2.046e-16, margin .000723, spacing .0002684. q281/278/274 failed best .001725/.0005099/.001762. `pyramid_density_warm_start.py`; exact q283 with spacing .01374 retained as fallback, not submitted. First exact lower rule than q15/323, still above empirical estimate.
+- Follow-up nearest-first positive-gap orbit reduction of q14/282 to281: minimum spacing improved .0002684→.002012, stock1.665e-16, density2.041e-16, margin .000595. q280/277/273 failed best .001144/.001964/.002640; final q281 candidate.
