@@ -130,6 +130,9 @@ class DuplicateTests(unittest.TestCase):
         source = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
         rule = json.loads(source.read_text())
         rule.update(id="CA-C1-01-2-PI-EQW", degree=1, nodes=[[0., 1.], [-0., 1.]])
+        # The modified degree and nodes invalidate the source rule's derived metadata.
+        rule.pop("embedding", None)
+        rule.pop("interpolation", None)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / (rule["id"] + ".json")
             path.write_text(json.dumps(rule))
