@@ -30,6 +30,21 @@ class PagesTests(unittest.TestCase):
                 self.assertEqual((dest / "index.html").read_text(), "123456")
                 self.assertFalse((dest / "downloads").exists())
 
+    def test_images_only_extraction_keeps_just_rule_images(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("index.html", "x" * 100)
+            z.writestr("rule-images/manifest.json", "{}")
+            z.writestr("rule-images/a.png", "png")
+        def download(*args, stdout, **kwargs):
+            stdout.write(buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "preview"
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p.subprocess, "run", side_effect=download):
+                self.assertEqual(p.extract({"id": 1}, dest, 10, preview="images"), 5)
+                self.assertFalse((dest / "index.html").exists())
+                self.assertTrue((dest / "rule-images" / "a.png").exists())
+
     def test_newest_preview_first_and_main_survives_overflow(self):
         def pr(n):
             return {"number": n, "updated_at": str(n), "head": {
