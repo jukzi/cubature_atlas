@@ -58,6 +58,35 @@ class Verify4DPerformanceTests(unittest.TestCase):
         self.assertIsNone(V._central_integer_residual(b,orb))
         self.assertEqual(V.residual_jacobian(b,orb,False),(reference,None))
 
+    def test_exact_jacobian_quantization_and_row_bounds(self):
+        import random
+        rng=random.Random(384)
+        X=[tuple(F(rng.randrange(-50,51),d) for d in (71,10**18,2**140,103))
+           for _ in range(5)]
+        X[0]=(F(0),F(1,2**300),F(-1,7),F(0))
+        W=[F(-3,7),F(1,10**18),F(1,2**200),F(8,3),F(17,11)]
+        for b,orb in [(V.GeneralBoxBasis(2),V.singleton_orbits("hyperball",X,W)),
+                      (V.CentralBasis(2),V.central_orbits(X+[tuple(-v for v in x) for x in X],W+W))]:
+            M=len(b.exps)
+            u=unknowns(orb)
+            free=rng.sample(range(len(u)),M)
+            _,J=V.residual_jacobian(b,orb,True)
+            Y=[[F(rng.randrange(-30,31)*2**(i%3*70),rng.randrange(1,17))
+                for j in range(M)] for i in range(M)]
+            oracle=[sum(abs(F(i==j)-sum(Y[i][k]*J[k][free[j]] for k in range(M)))
+                        for j in range(M)) for i in range(M)]
+            for precision in (-4,0,96,180):
+                scale=F(2)**precision
+                B,bsum=V._central_exact_integer_columns(b,orb,u,free,precision)
+                self.assertEqual([[int(B[i,j]) for j in range(M)] for i in range(M)],
+                                 [[(J[i][j]*scale).__floor__() for j in free] for i in range(M)])
+                self.assertEqual(bsum,sum(abs(int(B[i,j])) for i in range(M) for j in range(M)))
+                bound=V.central_integer_rows(Y,b,orb,u,free,block_size=3,column_block=4,precision=precision)
+                self.assertTrue(all(v>=t for v,t in zip(bound,oracle)))
+        orb=V.singleton_orbits("tesseract",[(F(1,2**520),F(0),F(0),F(1,3))],[F(16)])
+        b=V.GeneralBoxBasis(1)
+        self.assertIsNone(V._central_exact_integer_columns(b,orb,unknowns(orb),list(range(5)),96))
+
     def test_exact_streamed_singleton_float_bounds(self):
         X=[(F(1,3),F(1,5),F(1,7),F(1,11)),(F(-1,4),F(-1,5),F(1,8),F(-1,9))]
         W=[F(5),F(11)]
