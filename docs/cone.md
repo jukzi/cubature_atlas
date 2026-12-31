@@ -45,3 +45,5 @@
 - q19 with initial two polar products, seeds 42/43, exact moments but rank check returned degree18; withheld.
 - q19 recovered with phase-step2 (larger second exact polar product) and in-place BLAS rank-one pivot updates: N1540, full stock rank19, residual4.24e-16.
 - Embedded q5/7 H42/K18 direct q9/57 upper q5/15 lower warm fit best8.48e-4; no valid candidate.
+
+- Cone EQW q16/1954 (new coverage) continued proven q15/1354 using 200 additional C3 orbit representatives and extended compact Newton iterations (seed202612311427). Previous cap1500 missed1.168e-5; extended ~5350 iterations reached1.037e-13, stock moments1.06e-15, equal weight.00053592505, minsep6.37e-5, margin3e-6. N1924 deletion failed4.73e-4; N1951 nearest deletion reached1.393e-8 within45s, second deletion8.56e-6. Stock unchanged family check PASS; interval CI pending. `cone_eqw_cyclic_compact.py` configurable iteration/damping/deadline options now reproduce the successful extended fit; longer N1951 continuation remains promising.
