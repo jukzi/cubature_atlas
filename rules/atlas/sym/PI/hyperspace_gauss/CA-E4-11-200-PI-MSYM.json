@@ -209,11 +209,13 @@
   [1.356323446767546, -1.356323446767546, 0.0, 0.0, 0.048912503809085205],
   [1.356323446767546, 1.356323446767546, 0.0, 0.0, 0.048912503809085205]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Higher-degree B4 fit by adding randomized orbit strata to a lower-degree warm source. Fully signed-permutation symmetric orthonormal Hermite fit of a selected angularly diverse orbit layout, analytic Jacobian.",
  "reproduce": {"script": "code/gaussian_symmetric_extend.py", "seed": 4021, "command": "python code/gaussian_symmetric_layout_search.py --domain hyperspace_gauss --degree 9 --layout '1;1;4;2;3;3,1' --seed 4021 --tries 20 --seconds 20.0 --out results && python code/gaussian_symmetric_extend.py --domain hyperspace_gauss --degree 11 --from-rule rules/atlas/sym/PI/hyperspace_gauss/CA-E4-09-152-PI-MSYM.json --cap 300 --seed 202612310625 --seconds 60 --out results"},
  "_symkey": "full",
- "_symorder": 384
+ "_symorder": 384,
+ "embedding": {"degree":9,"status":"unavailable","reason":"degree 9: requested work limit exceeded"},
+ "interpolation": {"degree": 5, "condition": 419.5418853021328}
 }
