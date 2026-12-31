@@ -8,14 +8,11 @@ Rules (AGENTS.md, decisions of the maintainer):
 - Only the own directory counts: a PO rule is not removed because of a PI rule in another directory.
 - Only rules below rules/literature are never removed; a rule below rules/atlas is removed even if it comes
   from the literature, when a better rule lies in the same directory.
-- No degree cell may lose its last rule (family, domain, degree).
 - A rule that is the only one with embedding / interpolation in its domain and degree is kept.
 - Rules touched by an open pull request are kept for now.
-- Tests must not load atlas rules directly: they copy what they need to tests/fixtures (the cleanup does not
-  look at tests; a red test in the cleanup pull request shows that one still does).
-- When the source of a copy (copied_from) is removed, the copy loses its copied_from line and takes over
-  source, license and reference of the source, so the provenance stays. The proof stays valid, its hash
-  covers only domain, degree, quality, nodes and weights.
+- The job only deletes files. Copies keep their copied_from (the history shows how a rule came about), so the
+  checks accept a copied_from that names a rule which no longer exists. Tests must not load atlas rules
+  directly: they copy what they need to tests/fixtures.
 
 Default is a dry run that prints a markdown table; --apply deletes the .json and .proof files.
 """
@@ -29,8 +26,6 @@ import sys
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROVENANCE_FIELDS = ("source", "license", "reference")
-
 
 def load_rules():
     rules = []
@@ -44,12 +39,10 @@ def load_rules():
                 "family": data["family"], "domain": data["domain"], "degree": data["degree"],
                 "n": data["points"], "quality": data["quality"], "origin": data.get("origin"),
                 "w2": sum(w * w for w in weights), "copied_from": data.get("copied_from"),
-                "provenance": {k: data[k] for k in PROVENANCE_FIELDS if k in data},
                 "emb": (data.get("embedding") or {}).get("status") == "found",
                 "interp": bool(data.get("interpolation")),
             })
     return rules
-
 
 def referenced_ids():
     """Rule ids named in tests, programs, code and workflows."""
@@ -65,7 +58,6 @@ def referenced_ids():
                 except (UnicodeDecodeError, OSError):
                     pass
     return found
-
 
 def open_pr_paths():
     """Rule paths touched by open pull requests (needs the gh CLI and a token); None if unavailable."""
@@ -84,7 +76,6 @@ def open_pr_paths():
     except (subprocess.CalledProcessError, FileNotFoundError, ValueError):
         return None
 
-
 def superseder(x, kept, family_index):
     """Best kept rule that makes x unnecessary, with the reason, or None."""
     best = None
@@ -101,16 +92,13 @@ def superseder(x, kept, family_index):
             best = (r, reason)
     return best
 
-
 def plan(rules, open_paths):
     candidates = [r for r in rules if r["own"]]
     family_index = defaultdict(list)
-    cell_count = defaultdict(int)
     flag_count = defaultdict(int)
     for r in rules:
         if r["own"]:
             family_index[(r["family"], r["domain"])].append(r)
-            cell_count[(r["family"], r["domain"], r["degree"])] += 1
         for flag in ("emb", "interp"):
             if r[flag]:
                 flag_count[(flag, r["domain"], r["degree"])] += 1
@@ -124,8 +112,6 @@ def plan(rules, open_paths):
         why = None
         if open_paths is not None and x["path"] in open_paths:
             why = "touched by an open pull request"
-        elif cell_count[(x["family"], x["domain"], x["degree"])] <= 1:
-            why = "last rule of its degree cell"
         else:
             for flag, label in (("emb", "embedded"), ("interp", "interpolation")):
                 if x[flag] and flag_count[(flag, x["domain"], x["degree"])] <= 1:
@@ -134,43 +120,15 @@ def plan(rules, open_paths):
             skipped.append((x, sup[0], why))
             continue
         kept.discard(x["id"])
-        cell_count[(x["family"], x["domain"], x["degree"])] -= 1
         for flag in ("emb", "interp"):
             if x[flag]:
                 flag_count[(flag, x["domain"], x["degree"])] -= 1
         removed.append((x, sup[0], sup[1]))
     return removed, skipped
 
-
-def detach_copies(rules, removed):
-    """Remove copied_from from copies of removed rules and keep the provenance of the source in the copy."""
-    gone = {x["id"]: x for x, _, _ in removed}
-    changed = []
-    for r in rules:
-        if not r["own"] or not r["copied_from"] or r["id"] in gone:
-            continue
-        src = gone.get(os.path.basename(r["copied_from"])[:-5])
-        if src is None:
-            continue
-        path = os.path.join(ROOT, r["path"])
-        with open(path, encoding="utf8") as fh:
-            lines = fh.read().split("\n")
-        data = json.loads("\n".join(lines))
-        lines = [ln for ln in lines if not ln.startswith(' "copied_from"')]
-        extra = [' %s: %s,' % (json.dumps(k), json.dumps(v, ensure_ascii=False))
-                 for k, v in src["provenance"].items() if k not in data]
-        at = next(i for i, ln in enumerate(lines) if ln.startswith(' "method"'))
-        lines[at:at] = extra
-        with open(path, "w", encoding="utf8", newline="") as fh:
-            fh.write("\n".join(lines))
-        changed.append((r, src))
-    return changed
-
-
 def short(rule):
     """Path of the rule file below rules/atlas."""
     return rule["path"][len("rules/atlas/"):]
-
 
 def report(removed, skipped, open_paths):
     lines = ["Removes %d own rules that a rule of the same family makes unnecessary." % len(removed), ""]
@@ -184,7 +142,6 @@ def report(removed, skipped, open_paths):
         for x, r, why in sorted(skipped, key=lambda t: t[0]["path"]):
             lines.append("| `%s` | `%s` | %s |" % (short(x), short(r), why))
     return "\n".join(lines) + "\n"
-
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -205,10 +162,7 @@ def main():
             for path in (x["path"], x["path"][:-5] + ".proof"):
                 if os.path.exists(os.path.join(ROOT, path)):
                     os.remove(os.path.join(ROOT, path))
-        for r, src in detach_copies(load_rules(), removed):
-            print("detached %s from %s" % (r["id"], src["id"]), file=sys.stderr)
     print("removed %d, kept despite supersession %d" % (len(removed), len(skipped)), file=sys.stderr)
-
 
 if __name__ == "__main__":
     main()
