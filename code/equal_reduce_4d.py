@@ -27,6 +27,8 @@ class Fast:
             # The invariant basis is just a subset of the Legendre products.
             self.idx = np.flatnonzero(np.abs(full).max(axis=1) > 1e-10)
             self.m.exps = self.m.exps[self.idx]
+            # The fixed central node must use the same ordering as the reduced basis.
+            self.m.fixed_value = self.m.raw(self.m.fixed[None])[0][0]
             self.neq = len(self.idx)
         else:
             self.neq = full.shape[1]
