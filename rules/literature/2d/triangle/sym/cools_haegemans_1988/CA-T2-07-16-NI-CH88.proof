@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-07-16-NI-CH88",
+ "file": "rules/literature/2d/triangle/sym/cools_haegemans_1988/CA-T2-07-16-NI-CH88.json",
+ "domain": "triangle",
+ "degree": 7,
+ "points": 16,
+ "quality": "NI",
+ "status": "proven",
+ "sha": "0f85bc1f9b85f67d",
+ "stored": {
+  "res_bound": 1.9828935597955624e-14,
+  "res_ok": true,
+  "margin_exact": 0.014112961532509235,
+  "minw_exact": -0.33597808113050653,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.736653013849089e-17,
+  "kratio": 0.6666666666667556,
+  "mode": "sym6",
+  "equations": 13,
+  "unknowns": 15,
+  "dist": 1.8575547376179997e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
