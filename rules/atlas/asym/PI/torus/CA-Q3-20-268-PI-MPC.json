@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Weighted unrestricted Fourier moment warm deletion; Lattice or radial-layer start, Levenberg-Marquardt on the invariant moment equations of a symmetry group, orbit removal (code/orbit_domain_lattice.py).",
  "reproduce": {"script": "code/torus_weighted_release.py", "seed": 2026123108, "command": "python code/orbit_domain_lattice.py --domain torus --degrees 21 --out out && python code/torus_weighted_release.py --from-rule rules/atlas/asym/PI/torus/CA-Q3-21-296-PI-MPC.json --degree 20 --counts 290 284 278 274 270 268 267 --seed 2026123108 --seconds 220 --out results"},
@@ -281,5 +281,7 @@
   [-2.7802620168088716, 1.087527123287479, 0.17029499166458553, 0.34568679026891275],
   [2.8021979195123103, 1.0182869307116882, -0.1915659562026685, 0.34784755707712034],
   [-2.424414181206685, -1.7167707654361826, -0.24027593803293248, 0.31154765282150293]
- ]
+ ],
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 12: requested work limit exceeded"},
+ "interpolation": {"degree": 11, "condition": 6.454919495591879}
 }
