@@ -60,12 +60,13 @@ def orbits_of(nodes, weights, tol=1e-9):
 
 
 class Fit:
-    def __init__(self, degree):
+    def __init__(self, degree, protect=False):
+        self.protect = protect
         self.powers = basis(degree)
         self.targets = np.array([float(radial_moment(tuple(map(int, a)), False)) for a in self.powers])
         self.scale = 1 / self.targets
 
-    def solve(self, cfg_idx, v0, nfev=60, fixed=None):
+    def solve(self, cfg_idx, v0, nfev=60, fixed=None, frozen=None):
         cfg = [TEMPLATES[i] for i in cfg_idx]
         sizes = np.array([len(p) for _, _, _, p in cfg])
         patterns = np.zeros((len(cfg), max(sizes), 4), dtype=int)
@@ -76,9 +77,18 @@ class Fit:
             for j in range(1, k + 1):
                 multiplicity[i, offsets[i] + j] = labels.count(j)
 
+        limit = np.full(len(cfg), .9999)
+        if self.protect:
+            rad = multiplicity @ (v0 * v0)
+            frozen = np.zeros(len(v0), dtype=bool)
+            for i in range(len(cfg)):
+                if rad[i] > 1 - 1e-8:
+                    limit[i] = 1 + 1e-9
+                    frozen[offsets[i]:offsets[i + 1]] = True
+
         def evaluate(v):
             res, jac = orbit_moments_jac(self.powers, self.targets, self.scale, patterns, offsets, sizes, v)
-            outside = multiplicity @ (v * v) - .9999
+            outside = multiplicity @ (v * v) - limit
             penalty = 2 * multiplicity * v
             penalty[outside < 0] = 0
             return np.r_[res, np.maximum(outside, 0)], np.vstack((jac, penalty))
@@ -94,6 +104,8 @@ class Fit:
             if cost < 1e-14:
                 break
             jr = jac * v
+            if frozen is not None:
+                jr[:, frozen] = 0
             if fixed is not None:
                 jr[:, fixed[0]] = 0
             while True:
@@ -140,6 +152,7 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("--degree", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--protect", action="store_true", help="keep the orbits on the unit sphere fixed (boundary collocation)")
     parser.add_argument("--nfev", type=int, default=80)
     parser.add_argument("--seconds", type=float, default=3000)
     parser.add_argument("--tries", type=int, default=6, help="orbits tried per step")
@@ -150,14 +163,18 @@ def main():
     orbs = orbits_of(np.array(rule["nodes"]), np.array(rule["weights"]))
     total = sum(o[1][0] for o in orbs)
     orbs = [(o[0], [o[1][0] / total] + o[1][1:]) for o in orbs]
-    fitter = Fit(args.degree)
+    fitter = Fit(args.degree, args.protect)
     idx, v = pack(orbs)
     deadline = time.time() + args.seconds
     args.out.mkdir(exist_ok=True, parents=True)
     while time.time() < deadline:
         cur = split(idx, v)
         masses = np.array([o[1][0] for o in cur])
-        order = np.argsort(masses)[:args.tries]
+        if args.protect:
+            inner = [k for k, o in enumerate(cur) if (np.array(o[1][1:]) ** 2 * np.array([TEMPLATES[o[0]][2].count(j + 1) for j in range(len(o[1]) - 1)])).sum() < 1 - 1e-8]
+        else:
+            inner = list(range(len(cur)))
+        order = np.array([k for k in np.argsort(masses) if k in inner])[:args.tries]
         accepted = False
         for j in order:
             sub = cur[:j] + cur[j + 1:]
@@ -172,7 +189,7 @@ def main():
             pairs = []
             for a in range(len(cur)):
                 for b in range(a + 1, len(cur)):
-                    if cur[a][0] != cur[b][0]:
+                    if cur[a][0] != cur[b][0] or a not in inner or b not in inner:
                         continue
                     pa, pb = np.array(cur[a][1][1:]), np.array(cur[b][1][1:])
                     pairs.append((np.linalg.norm(pa - pb), a, b))
@@ -214,9 +231,10 @@ def main():
         print(len(x), len(idx), "accepted" if accepted else "stuck", flush=True)
         if accepted:
             w = w * (np.pi ** 2 / 32)
-            key = f"CA-B4-{args.degree:02d}-{len(x)}-PI-MSYM"
-            command = f"python code/hyperball_orbit_reduce.py {args.source.name} --degree {args.degree} --out results"
-            r = dict(id=key, domain="hyperball", family="minimal_fully_symmetric", dimension=4,
+            suffix = "SBP" if args.protect else "MSYM"
+            key = f"CA-B4-{args.degree:02d}-{len(x)}-PI-{suffix}"
+            command = f"python code/hyperball_orbit_reduce.py {args.source.name} --degree {args.degree}{' --protect' if args.protect else ''} --out results"
+            r = dict(id=key, domain="hyperball", family="boundary_collocated" if args.protect else "minimal_fully_symmetric", dimension=4,
                      degree=args.degree, points=len(x), quality="PI", origin="found", status="proposed",
                      symmetry="full", nodes=x.tolist(), weights=w.tolist(),
                      method="Orbit-by-orbit reduction of a fully symmetric product rule: smallest-mass orbit removed, positive orbit masses and invariant moments refitted.",
