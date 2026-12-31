@@ -13,7 +13,7 @@ def check(rule):
     """Check Haegemans after the atlas moment, dimension and quality tests."""
     # Verify the source declaration and the domains covered by this publication.
     checks.literature(rule)
-    checks.require(rule["domain"] in ('square', 'disk'), "domain outside this publication")
+    checks.require(rule["domain"] in ('square', 'disk', 'plane_gauss'), "domain outside this publication")
 
 
 if __name__ == "__main__":

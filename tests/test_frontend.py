@@ -213,7 +213,8 @@ for(const [dom,D] of Object.entries(DOM)){
   assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),
        ['x','y','z','w'].slice(0,D.dim),dom+' axis labels only');
   const circles=nodes.filter(e=>e.tag==='circle');
-  assert.strictEqual(circles.length,dom==='disk'?1:0,dom+' no point markers');
+  const gz=/_gauss$/.test(dom); /* unbounded domains: axes plus the weight function (bell curve / nested level sets), no frame */
+  assert.strictEqual(circles.length,dom==='disk'?1:(gz&&(D.dim===2||D.dim===4))?4:0,dom+' no point markers');
   if(dom==='disk'){
     const c=circles[0].attrs;
     assert.ok(c.r>50 && c.fill==='var(--soft)');
@@ -221,11 +222,11 @@ for(const [dom,D] of Object.entries(DOM)){
     assert.ok(arrows.every(e=>e.attrs.x1===c.cx&&e.attrs.y1===c.cy),'disk axes start at center');
   }
   const lines=nodes.filter(e=>e.tag==='line'&&!e.attrs['marker-end']);
-  assert.strictEqual(lines.length,D.dim===4?0:(dom==='interval'||dom==='line_gauss')?1:D.edges.length,dom+' geometric edges');
+  assert.strictEqual(lines.length,D.dim===4||gz?0:dom==='interval'?3:D.edges.length,dom+' geometric edges');
   assert.strictEqual(nodes.filter(e=>e.tag==='polygon').length,
-      ['triangle','square','plane_gauss'].includes(dom)?1:0);
+      ['triangle','square'].includes(dom)?1:0);
   assert.strictEqual(nodes.filter(e=>e.tag==='path').length,
-      D.dim===4?(D.edges.length||18):dom==='sphere'?3:dom==='ball'?5:0);  /* outline plus a solid and a dashed arc per great circle */
+      gz?(D.dim===1?1:D.dim===3?4:0):D.dim===4?(D.edges.length||18):dom==='sphere'?3:dom==='ball'?5:0);  /* outline plus a solid and a dashed arc per great circle */
 }
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
