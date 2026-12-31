@@ -77,3 +77,5 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - Even BC q4/52, q6/84 (89→84), q8/168 (196→168), compact lattice positive mass for volume and independent face traces then interior orbit removal. Stock residual ≤1.665e-16 and boundary family pass. Smaller q4/48 best.2179; q6/83 best.006871; q8/164 best.007593 and 160 best.1270. q10 lattice no feasible fit. Existing `pyramid_sbp.py` and `pyramid_sbp_warm.py`.
 - q10 BC warm downward q12/260 fixed traces, interior orbit removals to 220 (stock residual4.163e-17, minw5.389e-8, sep.02773); q219 best.003127, q216 best.03761, q212 best.1216. Existing `pyramid_sbp_warm.py`.
 - q14 TW lower-degree warm q15/323 only reduced to313 (well above heuristic227), q308 best4.118e-7; no compact rule submitted. Try a different start rather than repeat.
+
+- Embedded degree 7/9 H60/K32/S2/U90 (91→90), positive chart joint projected Newton, rank/separation guard (seed1611); numerical upper residual1.665e-16 and strict joint lower1.016e-15 distance9.315e-13, upper proof CI pending. U89/S3 also subsequently certified; U88 missed2.089e-4. #3969.

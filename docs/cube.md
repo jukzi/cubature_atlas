@@ -105,3 +105,5 @@ A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trim
 - Fixed-density unrestricted q12: release q13/217 into all Legendre parities, single-node warm deletion 217→197→177→157→152; stock residual3.123e-16, density deviation0, margin .0010417, separation .23212. Actual lower N151 best1.405e-4 and N150 best5.757e-4, neither exact. `code/cube_theoretical_release.py`.
 - q14 warm release of q15/344→320→296→272→248→242→236→230→227, stock residual6.939e-17, density2.398e-16, margin.00044477, separation.14535; N224 best6.56e-4, N226 failed. Same unrestricted solver, no artificial parameter-count cutoff.
 - Embedded q8/10 H91/K51 from q12/114 and q10/71 warm rules failed best .03183; no candidate.
+
+- Fixed-density unrestricted even-degree descent (`box_full_density_warm.py`): q4/14→12 from q5/16 (seed1604; N11 best6.59e-3); q10/98→96 from q11/108 (seed1610; N95 best1.83e-4, N94 2.80e-4). Stock moment residuals ≤2.22e-16, density deviations≤6.45e-16; minsep .817/.217. q6 from q7/34 N27 failed best .00131; q12 from q13/168 N151 .0001779 and N152 .00009128, q14 from q15/248 N226 4.4458e-5; no gains. CI proof pending (#3975).

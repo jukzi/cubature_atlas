@@ -46,3 +46,7 @@
 - Fixed-density lower-degree continuation q13/191 to q12/152, by inverse Duffy angle mapping and removal of low-weight/near-neighbour nodes in batches 5→2→1; q12/150 failed best1.301e-4, q12/151 best8.744e-6. Stock residual8.88e-16, density deviation1.61e-16, margin .00124528, separation.08235; heuristic 152. `code/facet_tw_warm_degree.py`.
 
 - Fixed-density lower-degree continuation q15/283→q14/227 (heuristic227), inverse Duffy angle mapping and node deletion batches 5→2→1; N223 best2.767e-4, N226 failed. Stock residual1.721e-15, density3.597e-16, margin9.187e-5, separation.06568. Existing `facet_tw_warm_degree.py`.
+
+- Embedded degree 9/11 H108/K65 U172 best1.377e-10 (seed1613), withheld.
+
+- Fixed-density degree20 warm descent from q21/788 (`facet_tw_batch_warm.py`, seeds1620,1621,1622): 788→728→680→660. N650 failed orthogonal residual4.396e-5. Stock moment residual1.145e-15, density1.686e-16, margin .00013007, separation .033252. Further reduction may still be possible; CI proof pending (#3977).
