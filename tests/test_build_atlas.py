@@ -431,6 +431,44 @@ class BuildAtlasTests(unittest.TestCase):
                 self.assertAlmostEqual(build_atlas.moment_residual(dom, n, X, W),
                                        direct / build_atlas.VOL[dom], places=12)
 
+    def test_high_degree_moment_products_preserve_numerical_check(self):
+        # Include signed weights, exterior points and values outside the unit
+        # interval for the scaled torus/Gaussian checks. The independent
+        # reference uses direct exponentiation for every monomial.
+        rng = np.random.default_rng(42)
+        for dom, n, extent in (("square", 51, 1.02), ("torus", 29, 2.8),
+                               ("plane_gauss", 25, 4.0), ("hyperball", 9, 1.02)):
+            d = build_atlas.DIM[dom]
+            X = rng.uniform(-extent, extent, (37, d))
+            if dom == "torus":
+                X[:, 2] /= extent
+            W = rng.uniform(-0.02, 0.04, len(X))
+            if dom.endswith("_gauss"):
+                W *= np.exp(-np.sum(X * X, axis=1))
+            exps, exact = build_atlas.monomials(dom, n)
+            direct = np.array([np.sum(W * np.prod(X ** e, axis=1))
+                               for e in exps])
+            if dom == "torus":
+                scale = 3.0 ** (exps[:, 0] + exps[:, 1])
+            elif dom.endswith("_gauss"):
+                import math
+                scale = np.exp([sum(math.lgamma((v + 1) / 2) for v in e)
+                                for e in exps])
+            else:
+                scale = np.ones(len(exps))
+            expected = np.max(np.abs(direct - exact) / scale) / build_atlas.VOL[dom]
+            got = build_atlas.moment_residual(dom, n, X, W)
+            np.testing.assert_allclose(got, expected, rtol=2e-14, atol=2e-15)
+            # Make the reference moments exactly match the direct evaluation,
+            # then perturb one high-degree moment above the existing cutoff.
+            # Both cases must still be correctly classified.
+            for error in (0.0, 4 * build_atlas.RES_TOL):
+                ref = direct.copy()
+                ref[-1] += error * build_atlas.VOL[dom] * scale[-1]
+                with patch.object(build_atlas, "monomials", return_value=(exps, ref)):
+                    residual = build_atlas.moment_residual(dom, n, X, W)
+                self.assertEqual(residual <= build_atlas.RES_TOL, error == 0.0, (dom, error, residual))
+
     def test_moment_residual_sees_an_error_in_every_monomial(self):
         import math
         import numpy as np
