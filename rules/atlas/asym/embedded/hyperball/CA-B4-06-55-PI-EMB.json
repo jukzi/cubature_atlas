@@ -7,7 +7,7 @@
  "points": 55,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Warm joint fit refitted with a positive weight floor and interior radial wall r <= 0.9995; smallest lower weight removed and joint moment equations refitted. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction.",
@@ -70,5 +70,6 @@
   [-0.08504392851092202, 0.08026114397992253, -0.8024983588499512, -0.21064778689573432, 0.13067607487349778]
  ],
  "embedding": {"degree": 4, "points": 24, "weights": [[0, 0.40025347260405064], [1, 0.2956521982859778], [2, 0.14594820214988846], [3, 0.20650321950511916], [4, 0.08512515932024915], [5, 0.4301238214712463], [6, 0.28701437063568197], [7, 0.15269002493743705], [8, 0.11585091823764652], [9, 0.16077838508247533], [10, 0.08352769311974322], [11, 0.2836031882820743], [12, 0.1698880631702402], [13, 0.23228599910398476], [14, 0.08476846463584808], [15, 0.2795894292854847], [16, 0.1124280557483825], [17, 0.2268854531087083], [18, 0.2362249582353618], [19, 0.1475847647019106], [20, 0.14069093829872495], [21, 0.08775860036485496], [22, 0.21057536748929948], [23, 0.35905145277029066]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"f91c8ddc8fcb86bc86d6de8909ec9c2ddf9c020beed68879637a4d3e057cc903","stored_res_bound":5.728120876439704e-15,"mode":"joint-krawczyk","dist":1.7532820139297415e-11,"equations":280}}
+ "certificate": {"status":"proven","proved":true,"sha":"f91c8ddc8fcb86bc86d6de8909ec9c2ddf9c020beed68879637a4d3e057cc903","stored_res_bound":5.728120876439704e-15,"mode":"joint-krawczyk","dist":1.7532820139297415e-11,"equations":280}},
+ "interpolation": {"degree": 3, "condition": 2.2087209122045146}
 }
