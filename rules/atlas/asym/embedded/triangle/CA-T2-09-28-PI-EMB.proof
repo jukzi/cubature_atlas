@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-09-28-PI-EMB",
+ "file": "rules/atlas/asym/embedded/triangle/CA-T2-09-28-PI-EMB.json",
+ "domain": "triangle",
+ "degree": 9,
+ "points": 28,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9b5e6bb4e2c86fee",
+ "stored": {
+  "res_bound": 4.375752354562928e-15,
+  "res_ok": true,
+  "margin_exact": 0.00742291404986994,
+  "minw_exact": 8.523190141396098e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.292473745444992e-16,
+  "kratio": 0.6666666666688583,
+  "mode": "full",
+  "equations": 55,
+  "unknowns": 84,
+  "dist": 3.586288822051226e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}
