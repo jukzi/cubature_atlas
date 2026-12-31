@@ -7572,5 +7572,6 @@
   [0.11520560282154173, -0.06651398580117017, 0.3103828815534503, 2.5059383466897254e-09]
  ],
  "embedding": {"status": "unavailable", "degree": 48},
- "copied_from": "rules/atlas/asym/PI/cone/CA-K3-50-7557-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/cone/CA-K3-50-7557-PI-MPC.json",
+ "interpolation": {"degree": 32, "condition": 235337.54608091683}
 }
