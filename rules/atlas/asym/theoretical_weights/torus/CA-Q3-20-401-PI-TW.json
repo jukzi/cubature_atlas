@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Equal weights satisfy constant torus theoretical density exactly. Balanced warm symmetry-release node deletion from CA-Q3-20-402-PI-EQW in stable Fourier orthogonal moments, damped minimum norm Newton; Balanced warm symmetry-release node deletion from CA-Q3-20-414-PI-EQW in stable Fourier orthogonal moments, damped minimum norm Newton; Balanced warm symmetry-release node deletion from CA-Q3-21-422-PI-EQW in stable Fourier orthogonal moments, damped minimum norm Newton; Antipodal equal-mass fit of whitened independent even polynomial moments; constrained shell or torus surface coordinates and smaller point-count trials.",
  "reproduce": {"script": "code/torus_equal_release.py", "seed": 1838353324, "command": "python code/round_equal_search.py --domain torus --degree 21 --family equal_weights --seed 1838353324 --tries 4 --seconds 175.0 --out results && python code/torus_equal_release.py --from-rule results/CA-Q3-21-422-PI-EQW.json --degree 20 --counts 421 420 419 418 416 414 --seconds 135 --seed 2026123107 --out results && python code/torus_equal_release.py --from-rule results/CA-Q3-20-414-PI-EQW.json --degree 20 --counts 412 410 408 406 404 402 401 400 --seconds 100 --seed 2026123108 --out results && python code/torus_equal_release.py --from-rule results/CA-Q3-20-402-PI-EQW.json --degree 20 --counts 401 401 401 401 --seconds 90 --seed 2026123109 --deletion-jitter 0.3 --out results"},
@@ -414,5 +414,7 @@
   [-1.3465346651702927, 0.10212020650394311, 0.7602774198060069, 0.19689983842572284],
   [-1.7677839207603923, 0.03799723565913427, -0.9727616152745605, 0.19689983842572284],
   [-2.2764456268786537, -0.22024846989569488, 0.9579079758491775, 0.19689983842572284]
- ]
+ ],
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 15: requested work limit exceeded"},
+ "interpolation": {"degree": 14, "condition": 57.67280315509012}
 }
