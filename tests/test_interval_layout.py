@@ -79,6 +79,21 @@ class IntervalLayout(unittest.TestCase):
             self.assertEqual(path_identity(p.relative_to(ROOT))[:2], (family, domain))
             self.assertTrue(proven, p)
 
+    def test_atlas_family_literature_resolution(self):
+        from rule_paths import ATLAS_FOLDERS, literature_folders
+
+        rules = ROOT / "rules"
+        all_leaves = list(literature_folders(rules))
+        for family in ATLAS_FOLDERS:
+            with self.subTest(family=family):
+                expected = [leaf for leaf in all_leaves if leaf[0] == family]
+                self.assertEqual(list(literature_folders(rules, family)), expected)
+                self.assertEqual(list(literature_folders(rules, family, "disk")), [])
+        for family in ("equal_weights", "theoretical_weights"):
+            leaves = list(literature_folders(rules, family, "interval"))
+            self.assertEqual(leaves, [(family, "interval", rules / "literature" /
+                                      "1d" / "interval" / "sym" / INTERVAL_FOLDERS[family])])
+
     def test_removed_even_degree_equal_weight_rules_have_proven_replacements(self):
         folder = domain_directory(ROOT / "rules", "equal_weights", "interval")
         candidates = [(path, json.loads(path.read_text())) for path in folder.glob("CA-*.json")]

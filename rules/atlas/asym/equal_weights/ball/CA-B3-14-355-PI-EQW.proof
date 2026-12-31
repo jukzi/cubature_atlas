@@ -1,0 +1,39 @@
+{
+ "id": "CA-B3-14-355-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/ball/CA-B3-14-355-PI-EQW.json",
+ "domain": "ball",
+ "degree": 14,
+ "points": 355,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "63637087237cb37a",
+ "stored": {
+  "res_bound": 8.783371514927993e-17,
+  "res_ok": true,
+  "margin_exact": 0.02480532574911487,
+  "minw_exact": 0.011799409027567298,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-equal",
+  "dist": 2.313097879056591e-13,
+  "r": 1.8161096973409952e-18,
+  "equations": 679,
+  "unknowns": 1065,
+  "free": 386,
+  "orbits": 355,
+  "contraction": 2.014067382479733e-09,
+  "ratio": 0.5000000013405272,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "equal_weights_proved": true
+ },
+ "seconds": 4.53,
+ "ok_stored": true,
+ "ok_exist": true
+}

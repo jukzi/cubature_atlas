@@ -1,0 +1,32 @@
+{
+ "id": "CA-Q3-04-12-PI-EMB",
+ "family": "embedded",
+ "domain": "torus",
+ "dimension": 3,
+ "degree": 4,
+ "points": 12,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Orbit search under a finite symmetry group of order 1 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py).",
+ "reproduce": {"script": "code/embedded_cert_prune.py", "seed": [1, 385], "command": "python code/orbit_domain_search.py --domain torus --degrees 4 --seed 1 --min-points 12 --out out && python code/embedded_cert_prune.py --source rules/atlas/asym/PI/torus/CA-Q3-04-12-PI-MPC.json --seconds 20 --seed 385 --out prune-torus-stock-4"},
+ "nodes": [
+  [1.6845602516296019, 0.5518811014879531, -0.9738149539727461, 8.923375272264012],
+  [-1.352700388639497, 2.3527756099841097, -0.7002292176967446, 6.766765083918711],
+  [-0.01336367799386019, 1.8520885392160418, 0.9890078157635942, 7.235704390790065],
+  [-2.1182920140031496, -1.1702700372280133, -0.9074960842044051, 6.453329120992867],
+  [-0.8207468555397471, 0.5713529974456854, 0.008345426482505865, 4.803786005278699],
+  [-2.731444416592956, 0.6649057891676086, 0.5847582317172247, 6.525817220056861],
+  [1.457478927629223, 2.6189835725651824, 0.07453131466767214, 5.627741490697221],
+  [1.1470305323518668, -2.610130300596385, -0.5250922962303851, 7.191840472576158],
+  [0.9906006346864428, -1.3366352540416582, 0.9417533782259566, 7.737623408441399],
+  [2.9190841757346546, -0.12732948369129551, 0.38752334307284136, 6.2911837156064445],
+  [-0.7331585040172157, -0.7869648950183252, -0.3813340955656726, 5.258165257899221],
+  [-1.4605744119303707, -2.355116615649064, 0.6365268178384997, 6.1415037701937205]
+ ],
+ "embedding": {"degree": 2, "points": 9, "weights": [[0, 8.98883884877308], [1, 2.521804878495637], [2, 0.5073704721026535], [3, 9.626678420138738], [4, 7.651851286242917], [5, 11.172461186231178], [6, 12.74067580055002], [7, 8.890102725848259], [8, 16.85705159033245]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"48a0798c3c578489a96fa775047a20a4e32c6c52cef0d52ae4fd96ef826d52c9","stored_res_bound":2.7376613847253165e-13,"mode":"joint-surface-krawczyk","dist":3.5561393135763457e-09,"equations":44,"antipodal":false}},
+ "interpolation": {"degree": 2, "condition": 1.3333540194156785}
+}

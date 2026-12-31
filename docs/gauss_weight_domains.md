@@ -27,9 +27,53 @@ Do not confuse the domains with Gauss rules: Gauss–Hermite rules are only the 
 - Examples tab: five test functions with exact reference integrals (`tools/precompute_reference_integrals.py`,
   `gauss_weight_references`).
 
+## Positive interpolation support elimination
+
+- Rotated exact Gauss–Hermite product feasible supports, QR and positive simplex pivots (`gaussian_interpolation_eliminate.py`) succeed where large LP timed out. E2 q10–20 exact ranks66–231 (cond5.25e4..3.005e9, residual≤8.65e-14), E3 q10–18 ranks286–1330 (cond2.47e5..5.78e9, res≤7.64e-14), E4 q9–12 ranks715/1001/1365/1820 (cond3.36e5..2.47e7, res≤4.84e-15). All stock family checks pass; exact lower rank excludes fewer nodes. q19/20 E3 not attempted.
+- E4 B4 q11/200 by extending actual q9/152 orbit layout with three strata then reducing248→200, `gaussian_symmetric_extend.py`; strict residual≤2.2e-16, witness8.6e-12. N192/184/176 fail .0085218/.0111528/.0244347. Much smaller than pending spherical product576, not claimed global minimum.
+
 ## Literature families
 
 - `gauss_hermite_1952` (`GH`, `line_gauss`): Gauss–Hermite rules with 1 to 100 points (degree 2m−1), 60 digits,
   `code/import_gauss_hermite.py`. Zeros tabulated by Salzer, Zucker and Capuano (1952).
 - `vanzandt_gaussian_2019` (`VZG`, planes 2 to 4): rules of the problem E_n^{r²} of Van Zandt (ETNA 51, 2019), 32 digits,
   `code/import_vanzandt_gaussian.py quad.txt` (`quad.txt` is the ancillary file of arXiv:1712.07309).
+
+## Atlas search families
+
+- Interpolatory cubature is possible on Gaussian-weighted Euclidean spaces: the
+  complete polynomial space of degree n has dimension binomial(n+d,d).
+  Exactly that many distinct nodes with a full-rank Hermite evaluation matrix
+  are required; fewer cannot interpolate all polynomials. Positive weights
+  follow from a basic feasible moment representation on randomly rotated
+  Gauss–Hermite product supports and extra random points
+  (`code/gaussian_interpolation_search.py`). Rotation preserves the Gaussian
+  measure, so each product support provides a feasible exact moment
+  representation before the numerical LP and square weight solve.
+- Equal weights are meaningful and must still satisfy the Gaussian moments;
+  equal-weight quadrature can require many nodes because of Gaussian tails.
+  Theoretical rule weights, by contrast, are undefined on these domains:
+  the existing family prescribes a boundary-related geometric density, which
+  is not the Gaussian weight function of the integral. Theoretical weights
+  and boundary-collocated rules are not search targets for these domains.
+- No numerical search is necessary in one dimension; the Gauss–Hermite
+  reference family covers the optimal unconstrained quadrature.
+
+## Native positive, signed and symmetric solvers
+
+- `code/gaussian_search.py` optimizes unconstrained nodes in normalized Hermite products with an analytic Numba Jacobian and positive, signed or fixed masses. The fully symmetric alternative `code/gaussian_symmetric_search.py` expands signed-permutation orbits (D4 in 2D) and fits nonredundant moments with analytic derivatives. Workspace budgets use available RAM. Both accept literature warm starts and target node counts; the line and inapplicable families are excluded by the dispatcher.
+- Plane PI q8/16 and q10/23; next smaller attempts failed with normalized residuals .01198 and .0006686. Space PI q9/45–52 and hyperspace PI q7/51–54 numerical fits failed strict proof; do not repeat blindly (N44 .009688 and N50 .02437). Plane EQW q5/12 converged repeatedly to six nearly coalescent central nodes, withheld; N13 has separation .2169, N11 .04897 failed.
+- Symmetric starts use exact signed-permutation orbit types, not bounded charts. Plane q5/9 and q9/20, space q5/14 and q9/53, hyperspace q5/24. Space q7/27 and hyperspace q7/49 reproduce Stroud up to rotation; retain original literature attribution instead.
+
+## Joint embedded pairs
+
+- `code/embedded_search.py` supports the 2D–4D Gaussian domains directly in unconstrained Cartesian coordinates, with positive independent upper/lower weights and shared-node constraints. Its normalized Hermite Jacobian uses the exact derivative h'_k = sqrt(2k) h_(k−1); neither coordinates nor starts are clipped to a bounded chart. The line remains a classical one-dimensional integration problem rather than a numerical search target.
+- Degree 1/3 starts use the axial 2d-node rule (opposite pair for the lower formula). Other starts use existing literature or Atlas nodes, independently varied with an unchanged numerical and joint-certificate acceptance criterion.
+- Joint PI fits (lower/upper degree, K/H) plane 2/4 3/7, 3/5 4/9, 4/6 6/14, 5/7 7/17; space 2/4 4/12. All shared-node proofs passed. One fewer total evaluation respectively failed best normalized residual .08394, .0004946, .009570, .009793 and .0002480. Space q5 6/19 had a numerical fit but no shared-node proof; withheld. Hyperspace q4 H15 with K5–7 failed .08308; plane q8 H21 with K10–12 failed .009572.
+
+- Equal-weight row-space damped Hermite Newton (`gaussian_equal_row_newton.py`) with close-pair spreading (`gaussian_equal_row_spread.py`) improves E3 q9 732→589, q10 2800→2710 and E4 q8 1350→908. Smaller E3 q9/588 and E4 q8/907 had collapsing nodes (separation 2.55e−5/7.92e−5); E3 q10/2705 stalled at 2.26e−5. All selected stock checks passed, interval proofs pending.
+- B4 positive invariant orbit LP from q17/5160, followed by nonlinear pruning (`gaussian_symmetric_prune.py`): q13/520 and q15/808, both exactly as many free orbit parameters as invariant equations (27/38). Further whole-orbit deletion would be underparameterized; q13 N504/496 best 1.06e−4/4.85e−4. Next try demotions or replacement strata, not repeated random extension.
+
+- E3 interpolation q19/1540 and q20/1771 exact full polynomial ranks via rotated Hermite support elimination, conditions 1.0352e10/1.3888e11, stock residuals 2.15e-13/1.02e-13. q19/20 alternate seeds produced higher condition up to 9.46e11.
+- Lower degree equal-weight warm deletion: E2 q8/203 from q9/225; q8/202 failed Hermite 7.64e-6. E3 q8/596 from q9/732 by ordinary warm fit to 619, random spreading, random deletion and minimum-norm Newton polish, final spreading. q8/595 repeated small residuals but collapsing nodes; not submitted. Nested source seed lists previously crashed gaussian_search.py in np.atleast_1d; preserve prior list and append seed directly.
+- E3 symmetric q15/185 via extension, withheld (Pinkse q15/184). Pinkse orbit replacements 167–183 yielded best 6.08e-4. E4 symmetric q13 N288–424 extension from q11/200 best 1.039e-3; no candidate. E2 q13 D4 warm from non-D4 q15 not supported, cold N32–33 residual >4e-3. E4 q8 embedded H128/132 K46/50 dual even warm from Pinkse q9/116 and Van Zandt q6/43 exceeded per-fit soft budget before converging; no valid pair.

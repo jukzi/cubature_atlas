@@ -300,10 +300,22 @@
     "u": "https://doi.org/10.1515/rnam.1994.9.6.535"
   },
   {
+    "n": 195,
+    "y": "1995",
+    "t": "A. S. Popov: Cubature formulae for a sphere which are invariant with respect to the tetrahedral group. Zh. Vychisl. Mat. Mat. Fiz. 35(3) (1995), 459–466.",
+    "u": "https://www.mathnet.ru/eng/zvmmf2437"
+  },
+  {
     "n": 64,
     "y": "1996",
     "t": "R. H. Hardin, N. J. A. Sloane: McLaren’s improved snub cube and other new spherical designs in three dimensions. Discrete Comput. Geom. 15(4) (1996), 429–441.",
     "u": "https://doi.org/10.1007/BF02711518"
+  },
+  {
+    "n": 180,
+    "y": "1996",
+    "t": "A. Genz, B. Keister: Fully symmetric interpolatory rules for multiple integrals over infinite regions with Gaussian weight. J. Comput. Appl. Math. 71 (1996) 299–309.",
+    "u": "https://doi.org/10.1016/0377-0427(95)00232-4"
   },
   {
     "n": 11,
@@ -322,6 +334,12 @@
     "y": "1997",
     "t": "S. B. Stoyanova: A cubature formula of the ninth degree of accuracy for a hypercube. Comput. Math. Math. Phys. 37(9) (1997), 1007–1011; original Zh. Vychisl. Mat. Mat. Fiz. 37(9), 1043–1047, equations (5)–(16), Tables 1–2.",
     "u": "https://www.mathnet.ru/eng/zvmmf2016"
+  },
+  {
+    "n": 198,
+    "y": "1998",
+    "t": "A. S. Popov: Cubature formulas on a sphere that are invariant with respect to octahedron rotation groups. Zhurnal Vychislitel'noi Matematiki i Matematicheskoi Fiziki 38(1) (1998), 34–41.",
+    "u": "https://www.mathnet.ru/eng/zvmmf1959"
   },
   {
     "n": 12,
@@ -358,6 +376,18 @@
     "t": "R. Cools, K. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7(3) (2000) 477–485. New disk rules of degree 17, 19 and 21 with 57, 69 and 88 points and a survey table of published disk rules.",
     "u": "https://doi.org/10.1007/BF03012263",
     "n": 47
+  },
+  {
+    "n": 196,
+    "y": "2001",
+    "t": "A. S. Popov: New cubature formulae invariant under the octahedral group of rotations for a sphere. Siberian Journal of Numerical Mathematics 4(3) (2001), 281–284.",
+    "u": "https://www.mathnet.ru/eng/sjvm401"
+  },
+  {
+    "n": 193,
+    "y": "2002",
+    "t": "A. S. Popov: The search for the sphere of the best cubature formulae invariant under octahedral group of rotations. Siberian Journal of Numerical Mathematics 5(4) (2002), 367–372.",
+    "u": "https://www.mathnet.ru/eng/sjvm260"
   },
   {
     "n": 13,
@@ -400,6 +430,18 @@
     "y": "2005",
     "t": "A. Hinrichs, E. Novak: Cubature formulas for symmetric measures in higher dimensions with few points. arXiv:math/0509101 (2005). Section 2 gives Möller's bound for centrally symmetric weights in explicit form.",
     "u": "https://arxiv.org/abs/math/0509101"
+  },
+  {
+    "y": "2005",
+    "t": "I. Degani, J. Schiff, D. J. Tannor: Commuting extensions and cubature formulae. Numerische Mathematik 101 (2005), 479–500. The four rules for the weight exp(-r^2) are the tables of the web page I. Degani, J. Schiff: Cubature nodes for Gaussian weight on the plane.",
+    "u": "https://u.math.biu.ac.il/~schiff/gc.html",
+    "n": 176
+  },
+  {
+    "n": 197,
+    "y": "2005",
+    "t": "A. S. Popov: The search for the best cubature formulae invariant under the octahedral group of rotations with inversion for a sphere. Siberian Journal of Numerical Mathematics 8(2) (2005), 143–148.",
+    "u": "https://www.mathnet.ru/eng/sjvm216"
   },
   {
     "n": 16,
@@ -486,10 +528,22 @@
     "u": "https://doi.org/10.3390/sym2031423"
   },
   {
+    "n": 181,
+    "y": "2010",
+    "t": "J. Burkardt: Hermite Genz–Keister 16 quadrature, intermediate tables (2010).",
+    "u": "https://people.math.sc.edu/Burkardt/m_src/quadrule/hermite_gk16_set.m"
+  },
+  {
     "n": 19,
     "y": "2011",
     "t": "Z. Meng, Z. Luo: Constructing cubature formulae of degree 5 with few points. Journal of Computational and Applied Mathematics 237(1) (2013), 354–362 (arXiv:1111.5094, 2011).",
     "u": "https://doi.org/10.1016/j.cam.2012.06.004"
+  },
+  {
+    "n": 192,
+    "y": "2011",
+    "t": "A. S. Popov: Search for the best cubature formulas for the sphere invariant under the tetrahedral rotation group. Cubature formulas, Monte Carlo methods and their applications, Krasnoyarsk (2011), 94–97.",
+    "u": "https://matem.anrb.ru/sites/default/files/publications/2011._kubaturnye_formuly_metody_monte-karlo_i_ih_prilozheniya._krasnoyarsk_0.pdf#page=96"
   },
   {
     "n": 20,
@@ -552,6 +606,12 @@
     "u": "https://doi.org/10.1016/j.cam.2014.01.007"
   },
   {
+    "n": 191,
+    "y": "2014",
+    "t": "A. S. Popov: Cubature formulas on a sphere invariant under the tetrahedral group with inversion. Siberian Electronic Mathematical Reports 11 (2014), 372–379.",
+    "u": "https://www.mathnet.ru/eng/semr495"
+  },
+  {
     "n": 21,
     "y": "2015",
     "t": "F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Computers & Mathematics with Applications 69(10) (2015), 1232–1241.",
@@ -570,6 +630,12 @@
     "u": "https://doi.org/10.17377/mattrudy.2015.18.204"
   },
   {
+    "n": 186,
+    "y": "2015",
+    "t": "A. S. Popov: Cubature formulas on a sphere invariant under the dihedral group of rotations with inversion D4h. Siberian Electronic Mathematical Reports 12 (2015), 457–464.",
+    "u": "https://doi.org/10.17377/semi.2015.12.039"
+  },
+  {
     "n": 38,
     "y": "2016",
     "t": "S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. Journal of Computational and Applied Mathematics 294 (2016), 39–48 (arXiv:1411.5631).",
@@ -582,10 +648,22 @@
     "u": "https://doi.org/10.1016/j.cam.2016.03.013"
   },
   {
+    "n": 188,
+    "y": "2016",
+    "t": "A. S. Popov: Cubature formulas on a sphere invariant under the dihedral group D2h. Siberian Electronic Mathematical Reports 13 (2016), 252–259.",
+    "u": "https://doi.org/10.17377/semi.2016.13.018"
+  },
+  {
     "n": 132,
     "y": "2017",
     "t": "Z. Gimbutas, Fully symmetric triangle interpolation/quadrature nodes (triaintq), regenerated after Vioreanu–Rokhlin, version 1.8 (2017).",
     "u": "https://github.com/zgimbutas/triasymq/blob/7cc61227a347dd334bf328c667b2dd1681f04386/tables/triaintq/data_post.m"
+  },
+  {
+    "n": 194,
+    "y": "2017",
+    "t": "A. S. Popov: The cubature formulas on a sphere invariant to the icosahedral group of rotations with inversion. Siberian Journal of Numerical Mathematics 20(4) (2017), 413–423.",
+    "u": "https://doi.org/10.15372/SJNM20170405"
   },
   {
     "n": 41,
@@ -600,10 +678,22 @@
     "u": "https://doi.org/10.1137/18M1175549"
   },
   {
+    "n": 190,
+    "y": "2018",
+    "t": "A. S. Popov: Cubature formulas on a sphere invariant under the dihedral group of rotations with inversion D5d. Sib. Elektron. Mat. Izv. 15 (2018), 389–396. DOI: 10.17377/semi.2018.15.035.",
+    "u": "https://doi.org/10.17377/semi.2018.15.035"
+  },
+  {
     "n": 68,
     "y": "2019",
     "t": "J. R. Van Zandt: Efficient Cubature Rules. Electronic Transactions on Numerical Analysis 51 (2019), 219–239.",
     "u": "https://doi.org/10.1553/etna_vol51s219"
+  },
+  {
+    "n": 189,
+    "y": "2019",
+    "t": "A. S. Popov: Cubature formulas on a sphere that are invariant under the transformations of the dihedral group of rotations with inversion D3d. Siberian Electronic Mathematical Reports 16 (2019), 1196–1204.",
+    "u": "https://doi.org/10.33048/semi.2019.16.081"
   },
   {
     "n": 22,
@@ -622,6 +712,12 @@
     "y": "2020",
     "t": "Z. Gimbutas, Square interpolation and cubature tables (squareintq), original and extended author data, 2020.",
     "u": "https://github.com/zgimbutas/triasymq/commit/8e756e0d5e2a0edc0bf656cc5e7a7a10c290682c"
+  },
+  {
+    "n": 187,
+    "y": "2020",
+    "t": "A. S. Popov: Cubature formulas on the sphere that are invariant under the transformations of the dihedral group of rotations D4. Siberian Electronic Mathematical Reports 17 (2020), 964–970.",
+    "u": "https://doi.org/10.33048/semi.2020.17.071"
   },
   {
     "n": 23,
@@ -744,6 +840,12 @@
     "n": 155
   },
   {
+    "n": 185,
+    "y": "2025",
+    "t": "A. S. Popov: Cubature formulas on the sphere that are invariant under the cyclic rotation groups Ckh. Siberian Electronic Mathematical Reports 22(1) (2025), 395–403.",
+    "u": "https://doi.org/10.33048/semi.2025.22.026"
+  },
+  {
     "n": 30,
     "y": "2026",
     "t": "M. Diallo, Z. A. Worku: High-order symmetric positive interior quadrature rules on two and three dimensional domains. arXiv:2601.14488 (2026).",
@@ -796,6 +898,12 @@
     "t": "L. M. Faria, Z. Moitier: HAdaptiveIntegration.jl: Adaptive numerical integration over simplices and orthotopes. Journal of Open Source Software 11(126) (2026), 10833. MIT-licensed source transcription and formula implementations.",
     "u": "https://doi.org/10.21105/joss.10833",
     "n": 173
+  },
+  {
+    "n": 177,
+    "y": "2026",
+    "t": "I. Pihlajamaa and contributors: CubatureRules.jl. Julia package, MIT licence, Copyright (c) 2026. Seed tables src/data/triangle_s3_seeds.toml, square_d4_seeds.toml, disk_d4_seeds.toml and ball_oh_seeds.toml.",
+    "u": "https://github.com/IlianPihlajamaa/CubatureRules.jl"
   },
   {
     "n": 32,

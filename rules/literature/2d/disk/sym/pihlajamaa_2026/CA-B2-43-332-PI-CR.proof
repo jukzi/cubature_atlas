@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-43-332-PI-CR",
+ "file": "rules/literature/2d/disk/sym/pihlajamaa_2026/CA-B2-43-332-PI-CR.json",
+ "domain": "disk",
+ "degree": 43,
+ "points": 332,
+ "quality": "PI",
+ "status": null,
+ "sha": "aca7642be0538f9c",
+ "stored": {
+  "res_bound": 2.3022661319270844e-15,
+  "res_ok": true,
+  "margin_exact": 0.002304165500698452,
+  "minw_exact": 0.001040461615624473,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.8191558283886027e-15,
+  "mode": "d4",
+  "equations": 132,
+  "unknowns": 132,
+  "dist": 4.096210722517269e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.74,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -11,7 +11,7 @@ import build_atlas as a
 from rule_io import load_rule, write_rule
 
 
-def main():
+def main(iteration_cap=220, script="code/shell_equal_polar.py"):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--degree", type=int, required=True)
     parser.add_argument("--asymmetric", action="store_true")
@@ -84,7 +84,7 @@ def main():
     def fit(p, stop):
         damp = 0.005
         low = math.inf
-        for it in range(220):
+        for it in range(iteration_cap):
             if time.monotonic() > stop:
                 break
             r, J = calc(p, True)
@@ -217,9 +217,9 @@ def main():
             author="OpenAI Codex (AI-assisted)",
             method="Equal weights; rotated antipodal warm degree continuation, radial cosine parametrization and reduced moment Newton fits.",
             reproduce=dict(
-                script="code/shell_equal_polar.py",
+                script=script,
                 seed=args.seed,
-                command=f'python code/shell_equal_polar.py --degree {q} --from-rule {args.from_rule} --counts {" ".join(map(str,args.counts))} --seconds {args.seconds} {"--asymmetric" if args.asymmetric else ""} --seed {args.seed} --out results',
+                command=f'python {script} --degree {q} --from-rule {args.from_rule} --counts {" ".join(map(str,args.counts))} --seconds {args.seconds} {"--asymmetric" if args.asymmetric else ""} --seed {args.seed} --out results',
             ),
             nodes=nodes.tolist(),
             weights=weights.tolist(),

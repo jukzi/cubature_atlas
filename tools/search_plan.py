@@ -21,7 +21,7 @@ import efficiency_reference as eff
 import family_search as search
 from add_interpolation import space_dimension
 from rule_io import unpack_rule, content_sha
-from rule_paths import INTRINSIC_DIMENSION, family_directories, domain_directories
+from rule_paths import INTRINSIC_DIMENSION, family_directories, domain_directories, literature_folders
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = {
@@ -33,7 +33,7 @@ FAMILIES = {
     "theoretical_weights": "theoretical_weights",
 }
 CENTRAL = {"square", "disk", "sphere", "torus", "cube", "ball", "shell",
-           "cylinder", "sphere3", "tesseract", "hyperball"}
+           "cylinder", "sphere3", "tesseract", "hyperball", *search.GAUSSIAN_DOMAINS}
 # The boundary requirement can differ between even and odd degrees on
 # domains where the boundary traces are not centrally symmetric.
 CENTRAL_FACETS = CENTRAL - {"cylinder", "torus", "sphere", "sphere3"}
@@ -76,12 +76,15 @@ def inventory(root):
     rules = root / "rules"
     result = defaultdict(list)
     metadata = {}
+    leaves = defaultdict(list)
+    for family, dom, leaf in literature_folders(rules):
+        leaves[family].append((dom, leaf))
     for family, folder in family_directories(rules):
         path = folder / "family.json"
         if not path.is_file():
             continue
         metadata[family] = json.loads(path.read_text(encoding="utf-8"))
-        for dom, leaf in domain_directories(rules, family):
+        for dom, leaf in domain_directories(rules, family, literature_leaves=leaves[family]):
             if dom not in DOMAINS:
                 continue
             for path in leaf.glob("CA-*.json"):
@@ -95,7 +98,9 @@ def inventory(root):
 
 def meaningful(family, dom, q):
     # The existing interval generators are deliberately not numerical jobs.
-    if dom == "interval":
+    if dom in ("interval", "line_gauss"):
+        return False
+    if dom in search.GAUSSIAN_DOMAINS and family in ("boundary-collocated", "theoretical_weights"):
         return False
     if family == "boundary-collocated" and dom in CLOSED_SURFACES:
         return False
@@ -117,6 +122,16 @@ def dim(dom, q):
 def symmetric_base(dom, q):
     if q < 1:
         return 1.
+    if dom in search.GAUSSIAN_DOMAINS:
+        d = atlas.DIM[dom]
+        if q == 1:
+            return 1.
+        if q <= 3:
+            return float(2*d)
+        # Unbounded signed-permutation formulas have cheap short orbits;
+        # use the parity moment count as a scale, not a feasibility bound.
+        even = sum(dim(dom, j)-dim(dom, j-1) for j in range(0, q+1, 2))
+        return max(float(2*d), 2*even/(d+1))
     model = "ball" if dom == "shell" else dom
     if model in eff.DIM:
         return max(1., eff.symmetry_estimate(model, q) or 1.)
@@ -221,7 +236,7 @@ def _own_pair_cost(path,mtime_ns,size):
 
 def row_cost(row):
     # Filenames always identify the high rule's count, not the pair's total.
-    if row.family=="embedded":
+    if getattr(row,"family",None)=="embedded":
         try:
             stat = row.path.stat()
             return _own_pair_cost(row.path,stat.st_mtime_ns,stat.st_size) or row.count
@@ -622,7 +637,7 @@ def main(argv=None):
         writer.writerows(rows)
     else:
         print(f"{len(jobs)} open targets; {sum(j.phase == 1 for j in jobs)} through degree {args.priority_degree}.")
-        print("Interval numerical search excluded; no boundary jobs on closed surfaces.")
+        print("Interval and Gaussian line numerical search excluded; no boundary jobs on closed surfaces or Gaussian spaces.")
         print("Low-degree uncovered filter cells first; then savings or family gaps. Above the priority degree, increasing estimate.")
         print("cover = best known filter count; own_cover = higher degree in exact family.")
         print("Estimates guide starts only; 'needs solver' = not currently dispatched.")

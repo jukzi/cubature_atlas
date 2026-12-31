@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-19-344-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/torus/CA-Q3-19-344-PI-TW.json",
+ "domain": "torus",
+ "degree": 19,
+ "points": 344,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "764698942d6bc2b5",
+ "stored": {
+  "res_bound": 9.597307313788153e-16,
+  "res_ok": true,
+  "margin_exact": -6.661338147750939e-16,
+  "minw_exact": 0.22952568374626414,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 1.448953478790757e-11,
+  "equations": 342,
+  "unknowns": 342,
+  "group": 2,
+  "order_m": 1
+ },
+ "seconds": 11.69,
+ "ok_stored": true,
+ "ok_exist": true
+}

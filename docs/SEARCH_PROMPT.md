@@ -25,7 +25,7 @@ Prioritize cells with the largest gap `N - Z`, cells where a PO rule beats the b
 3. Higher symmetry (`full`/chiral/mirror over asymmetric)
 4. Larger minimum weight and larger distance to the domain boundary
 
-Never weaken checks, push to `main`, modify `"locked": true` rules, or alter literature rules. Do not trigger `.github/workflows/auto_search.yml` or `auto_cannonball.yml` manually.
+Never weaken checks, push to `main`, modify `"locked": true` rules, or alter literature rules.
 
 ## Proven solver techniques (reuse, do not rediscover)
 

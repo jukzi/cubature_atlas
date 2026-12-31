@@ -1,0 +1,23 @@
+{
+ "id": "CA-W3-01-4-PI-INTP",
+ "family": "interpolation",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 1,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive support reduction from three exact Duffy Gauss-Jacobi product measures, using QR basis selection and successive simplex pivots followed by a square orthogonal polynomial solve.",
+ "reproduce": {"script": "code/volume_interpolation_eliminate.py", "seed": 42, "command": "python code/volume_interpolation_eliminate.py --domain prism --degree 1 --seed 42 --tries 2 --seconds 15 --out results"},
+ "interpolation": {"degree": 1, "condition": 1.3196540927094131},
+ "nodes": [
+  [0.6449489742783179, 0.07503111022260811, -0.5773502691896257, 0.25222203859507397],
+  [0.08150099669362898, 0.6416559896682472, -0.7745966692414834, 0.2451752523215005],
+  [0.15505102572168217, 0.1785587282636164, 0.5773502691896257, 0.2726639811247827],
+  [0.4714479019427411, 0.4714479019427411, 0.7745966692414834, 0.22993872795864287]
+ ],
+ "embedding": {"status":"not_applicable"}
+}

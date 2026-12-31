@@ -1,0 +1,22 @@
+{
+  "id": "popov_2005",
+  "tag": "P05",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Popov (2005), octahedral rotations and inversion O_h",
+    "de": "Popov (2005), Oktaeder-Drehungen und Punktspiegelung O_h"
+  },
+  "short": {
+    "en": "Popov 2005",
+    "de": "Popov 2005"
+  },
+  "description": {
+    "en": "Positive sphere cubature invariant under octahedral rotations and inversion O_h.",
+    "de": "Positive Kugeloberflächenregeln mit Oktaeder-Drehungen und Punktspiegelung O_h."
+  },
+  "references": [
+    197
+  ],
+  "author": "A. S. Popov"
+}

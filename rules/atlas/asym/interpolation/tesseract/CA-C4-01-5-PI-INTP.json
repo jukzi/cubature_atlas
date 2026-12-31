@@ -1,0 +1,24 @@
+{
+ "id": "CA-C4-01-5-PI-INTP",
+ "family": "interpolation",
+ "domain": "tesseract",
+ "dimension": 4,
+ "degree": 1,
+ "points": 5,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive support reduction from three exact Duffy Gauss-Jacobi product measures, using QR basis selection and successive simplex pivots followed by a square orthogonal polynomial solve.",
+ "reproduce": {"script": "code/four_interpolation_eliminate.py", "seed": 9201, "command": "python code/four_interpolation_eliminate.py --domain tesseract --degree 1 --seed 9201 --tries 2 --seconds 50 --out results"},
+ "interpolation": {"degree": 1, "condition": 2.83700480671353},
+ "nodes": [
+  [-0.8611363115940526, -0.7745966692414834, -0.7745966692414834, -0.7745966692414834, 2.38273367305154],
+  [-0.3399810435848563, -0.7745966692414834, 0.7745966692414834, 0.0, 5.031671589001805],
+  [0.5773502691896257, 0.5773502691896257, 0.5773502691896257, -0.5773502691896257, 3.3753479140387257],
+  [0.3399810435848563, 0.7745966692414834, -0.7745966692414834, 0.7745966692414834, 5.031671589001805],
+  [0.5773502691896257, -0.5773502691896257, -0.5773502691896257, -0.5773502691896257, 0.1785752349061242]
+ ],
+ "embedding": {"status":"not_applicable"}
+}

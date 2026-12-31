@@ -116,7 +116,7 @@ Install search dependencies with `python -m pip install -r requirements-search.t
 - **Priority plan:** `python rules/atlas/plan.py --max-degree 51 --coverage-only` lists unfilled filter cells; omit `--coverage-only` for additional useful exact-degree gaps. The default continuous search uses the same predicted-node ordering, prioritises degrees through 20, revisits failed starts after trying fresh targets, and extends the horizon. Unsupported solver targets remain visible in the plan but are not scheduled. Explicit `--degree` still requests a specific family/domain experiment.
 - **Long solves:** Set `CUBATURE_CHECKPOINT=<file.npz>` for `code/cubature_generic.py` to checkpoint and resume stages cleanly.
 - **Submitting while searches run:** Run `python tools/submit_found_rules.py --dry-run` (then without `--dry-run`) from a searching checkout. It snapshots newly found canonical rule JSONs without disturbing the working tree, groups them by domain (up to 10 rules per PR), skips rules already on `origin/main` or in open PRs, and tracks receipts under Git's common directory (`--remember-pr <N>` records manual PRs; `--include-modified` includes intentional replacements).
-- **Scheduled / manual search workflows:** `.github/workflows/auto_search.yml` (daily cube search) and `.github/workflows/auto_cannonball.yml` (manual tetrahedron search) open verified PRs automatically when `AUTO_SEARCH_TOKEN` is configured and Actions PR creation is enabled.
+- **Standalone search and benchmark scripts:** `tools/auto_search.py` (cube), `tools/auto_cannonball.py` (tetrahedron) and `code/benchmark_tri_lm.py` (triangle LM benchmark) can be run manually when needed.
 
 ## Translations and reference integrals
 

@@ -15671,5 +15671,6 @@
   [-0.4081279556152311, 0.0, 0.0, 0.0, 0.003952788352054901],
   [0.4081279556152311, 0.0, 0.0, 0.0, 0.003952788352054901]
  ],
- "embedding": {"degree":31,"status":"unavailable","reason":"degree 23: 17550 x 15657 basis, estimated workspace 20286 MiB exceeds 7450 MiB available"}
+ "embedding": {"degree":31,"status":"unavailable","reason":"degree 23: 17550 x 15657 basis, estimated workspace 20286 MiB exceeds 7450 MiB available"},
+ "interpolation": {"degree": 20, "condition": 81.62650639592984}
 }

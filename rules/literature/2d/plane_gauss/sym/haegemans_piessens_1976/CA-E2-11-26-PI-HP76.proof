@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-11-26-PI-HP76",
+ "file": "rules/literature/2d/plane_gauss/sym/haegemans_piessens_1976/CA-E2-11-26-PI-HP76.json",
+ "domain": "plane_gauss",
+ "degree": 11,
+ "points": 26,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "2f84d9b1258c52ab",
+ "stored": {
+  "res_bound": 5.537815925049903e-20,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.00100074840921882,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 3.381662653597757e-16,
+  "equations": 21,
+  "unknowns": 21,
+  "group": 4,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

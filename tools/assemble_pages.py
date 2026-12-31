@@ -174,7 +174,11 @@ def extract(artifact, dest, remaining, preview=False):
                         stat.S_ISLNK(mode) or p in seen):
                     raise ValueError("Unsafe artifact path: " + info.filename)
                 seen.add(p)
-                if preview and not preview_member(info.filename, names):
+                if preview == "images":
+                    q = PurePosixPath(info.filename)
+                    if not (len(q.parts) == 2 and q.parts[0] == "rule-images" and (q.name == "manifest.json" or q.suffix == ".png")):
+                        continue
+                elif preview and not preview_member(info.filename, names):
                     continue
                 selected.append(info)
                 total += info.file_size
@@ -365,8 +369,17 @@ def assemble(dest, manifest):
         except SiteSizeLimit:
             print("::warning::PR %d preview omitted: insufficient Pages space" % n)
             entry["omitted"] = True
+            # Rule images are small: keep them even when the site preview does not fit.
+            try:
+                remaining -= extract(artifact, pr_dir, remaining, preview="images")
+                entry["omitted"] = False
+                entry["size_limited"] = True
+            except SiteSizeLimit:
+                pass
         if not entry.get("omitted"):
             repair_preview_links(pr_dir, head["sha"])
+            if not (pr_dir / "index.html").exists() and not entry.get("size_limited"):
+                entry["images_only"] = True  # rule-only PR: no site preview
             rule_images = load_rule_images_manifest(pr_dir)
             if rule_images:
                 entry["rule_images"] = rule_images
@@ -399,7 +412,11 @@ def comment(manifest):
         if current["state"] != "open" or current["head"]["sha"] != p["sha"]:
             continue
         url = preview_url(root, n, p["sha"])
-        if p.get("omitted"):
+        if p.get("size_limited"):
+            body = MARKER + "\nLive preview unavailable: GitHub Pages size limit."
+        elif p.get("images_only"):
+            body = MARKER + "\nRule images"
+        elif p.get("omitted"):
             body = MARKER + "\nLive preview unavailable: GitHub Pages size limit."
         else:
             body = MARKER + "\n[Live preview](" + url + ")"

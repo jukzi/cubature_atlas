@@ -356,7 +356,45 @@ def symmetry_maps(r):
         return torus_maps(x, w, sc)
     z0 = sorted_rows(np.hstack([x, w[:, None] * sc]))
     h = []
-    for g in domain_maps(dom):
+    maps = domain_maps(dom)
+    if (dom in SIGNED and len(x) >= 64 and x.shape[1] == 4
+            and np.isfinite(x).all() and np.isfinite(w).all()):
+        # A map can only match if its first row in the same stable rounded
+        # lexicographic order matches the reference's first row. It is often
+        # enough to just look at the few nodes tied for the smallest first
+        # coordinate; this rejects asymmetric maps before their full sort.
+        rounded = np.round(x, 6) + 0.0
+        scaled = w * sc
+        weight_key = np.round(scaled, 6) + 0.0
+        matrices = np.asarray(maps)
+        perms = np.argmax(np.abs(matrices), axis=2)
+        signs = np.take_along_axis(matrices, perms[..., None], axis=2)[..., 0]
+        eligible = np.zeros(len(maps), dtype=bool)
+        # Batch maps with the same first coordinate and sign, so every map
+        # in a batch has exactly the same candidates for its first row.
+        for axis in range(x.shape[1]):
+            for sign in (1., -1.):
+                group = np.flatnonzero((perms[:, 0] == axis) & (signs[:, 0] == sign))
+                if not len(group):
+                    continue
+                primary = sign * rounded[:, axis]
+                candidates = np.flatnonzero(primary == primary.min())
+                # A very large tie is not cheap to inspect in batch. Leave
+                # those maps to the original full comparison.
+                if len(candidates) > 1024:
+                    eligible[group] = True
+                    continue
+                p, s = perms[group], signs[group]
+                if len(candidates) > 1:
+                    remaining = rounded[candidates[None, :, None], p[:, None, 1:]] * s[:, None, 1:]
+                    weights = np.broadcast_to(weight_key[candidates], remaining.shape[:2])
+                    first = candidates[np.lexsort((weights, *remaining.transpose(2, 0, 1)[::-1]), axis=1)[:, 0]]
+                else:
+                    first = np.full(len(group), candidates[0])
+                rows = np.column_stack((x[first[:, None], p] * s, scaled[first]))
+                eligible[group] = np.abs(rows - z0[0]).max(axis=1) < 1e-5
+        maps = [g for g, ok in zip(maps, eligible) if ok]
+    for g in maps:
         z = sorted_rows(np.hstack([map_nodes(dom, g, x), w[:, None] * sc]))
         if float(np.abs(z - z0).max()) < 1e-5:
             h.append(g)

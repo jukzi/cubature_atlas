@@ -23,3 +23,14 @@
 - Embedded q2/4: 11 higher nodes, lower support 8→7→6→5 shared (stock 10), joint orthogonal warm starts then 220-bit Cartesian polish (seed20261231044); four lower nodes failed, best infinity norm0.007181. Upper strict residual2.0e-17, joint cert lower4.60e-17 and distance6.77e-16; numerical shell margin6.0e-12.
 
 - Embedded q3/5 K12/H16, q4/6 K16/H29, q5/7 K16/H34; joint lower≤4.157e-14, distance≤1.645e-11. q5 H15 .08954, K11 1.304e-9; q6 H27 .02057; q7 H32 .08594, H34/K14 .04508. Axial and central orbit starts.
+
+- Shell EQW q16/545 (553→552→549→548→547→546→545), balanced polar single deletion seed612616, jitter automatically separates close nodes (previous .000292→.002851), raw3.21e−15 margin4.99983e−5. N551/550 failed2.50e−6/4.75e−5; N544 deadline .00294. q18/896 release q19/900 then 899→898→897→896, seed612619, raw8.48e−16 margin.013159 sep.001159; N895 deadline1.052e−5, N880 jump .000215. q17/586 588→586 using extended 900 iteration polar fit seed612617, original cap220 at1.247e−7 (raw1.919e−9); extended actual converged 3.976e−10 before exact polish, stock raw5.43e−14 sep.001408. N584 ordinary start failed (at iteration80 .0001682, interrupted) and earlier documented failures. Use `shell_equal_polar.py` for q16,q18, `shell_equal_extended.py` for q17. All stock numeric/family PASS, proofs pending CI.
+
+- Embedded q3/5: antipodal orbit warm/cold H14 K6 and K8 attempts (seed20261231055) failed; best norms .2072 and .1645. Do not retry identical orbit initialization.
+
+- Fixed spherical trace supports and full signed-permutation interior orbit refit using exact-moment whitened basis and analytic derivatives (`shell_boundary_reduce.py`, seed202612311225): q15 358→352 (N344 best .02783), q19 674→660 (N654 .005992). Stock residuals9.17e-14/9.69e-16, independent positive trace checks pass; q11/150, q13/282, q17/464 failed best .40002/.25817/.03891. Cast exponent tuples to Python integer before exact rational moments to avoid machine-integer overflow at high degrees.
+- Embedded q6/8 H45/K25/S6, 64 total evaluations (69→64): successive physical-node sharing and damped projected row-space Newton (`embedded_partial_merge.py`, seed1211); U63 best1.134e-3. Stock residual2.40e-15, min separation.2979; strict joint lower1.92e-15 and distance2.46e-12; upper proof CI pending.
+
+- New-density TW q12: q13/170 released and reduced 156→155→154→153; smaller 152/151/150 failed whitened .000619/.002064/.003019. Stock residual1.21e-15, minsep .15116. `shell_density_release.py` seed202612311112.
+- New-density TW even q18: q19/488 released one node each, 487→486→485→484→483 with stock residual1.33e-15, minsep .08603. N482 failed whitened .0001006; direct larger jumps N470/468 failed .0000774/.0002415. Existing `shell_density_release.py` seeds202612311118/19.
+- Embedded q6/8: warm high43+lower23 union H66 missed1.789e-9 in 10s, seed726 (`embedded_union_warm.py`); longer fit/conditioning may help.

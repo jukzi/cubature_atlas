@@ -275,6 +275,11 @@ def validate(rule):
         # conservative for very high-degree monomial bases: we never claim
         # a specific lower degree based on a smaller observed difference.
         next_residual = atlas.moment_residual(rule["domain"], degree + 1, lower_x, lower_w)
+        # Absolute monomial moments of high degree are far below the stock
+        # tolerance (triangle, degree >= 18), so also measure the next
+        # degree in the L2-orthonormal basis; this only ever makes a
+        # distinct companion easier to recognise, never weakens exactness.
+        next_residual = max(next_residual, _orthonormal_residual(rule["domain"], degree + 1, lower_x, lower_w))
         if not math.isfinite(next_residual) or next_residual <= atlas.RES_TOL:
             raise ValueError("embedded lower rule also integrates the next degree; expected precise gap two")
         if rule["domain"] == "interval":
@@ -286,6 +291,25 @@ def validate(rule):
     except (ValueError, KeyError, TypeError, ArithmeticError, IndexError, OSError) as error:
         return [str(error)]
     return []
+
+
+def _orthonormal_residual(domain, degree, x, w):
+    """Residual of all moments through `degree` in the orthonormal basis (0.0 if unavailable)."""
+    try:
+        if len(x) * space_dimension(domain, degree) > 3e7:
+            return 0.0
+        a = _matrix(domain, degree, x, None, None)
+        b = _targets_exact(a)
+        r = float(np.max(np.abs(a @ (np.asarray(w, dtype=float) / _atlas().VOL[domain]) - b)))
+        return r if math.isfinite(r) else 0.0
+    except (Unavailable, ValueError, ArithmeticError, MemoryError, IndexError, FloatingPointError):
+        return 0.0
+
+
+def _targets_exact(a):
+    b = np.zeros(a.shape[0])
+    b[0] = math.copysign(1.0, a[0, 0])
+    return b
 
 
 def _cardinal_bound(domain, degree, x):

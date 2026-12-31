@@ -326,9 +326,33 @@ def render_matrix(data, t):
 EMPTY_TRANSLATION = re.compile(r'(<(?P<tag>[a-zA-Z0-9:-]+)\b[^>]*\bdata-i="(?P<key>[^"]+)"[^>]*>)(</(?P=tag)>)')
 
 
+def initial_header(template, t):
+    """Render the localized workspace menu before the shared app script loads."""
+    def render_nav(match):
+        nav = EMPTY_TRANSLATION.sub(
+            lambda m: m[1]+esc(t.get(m["key"], ""))+m[4], match.group())
+        nav = nav.replace('data-i-label="workspaceLabel"',
+                          'data-i-label="workspaceLabel" aria-label="'+esc(t["workspaceLabel"])+'"', 1)
+        # The static homepage is the visible panel. showWorkspace restores the
+        # actual URL-selected tab and its keyboard state when JS initializes.
+        def select_tab(button):
+            selected = button["workspace"] == "home"
+            return button[0][:-1] + (' aria-selected="%s" tabindex="%s">' %
+                                     ("true" if selected else "false", "0" if selected else "-1"))
+        return re.sub(r'<button\b[^>]*data-workspace-tab="(?P<workspace>[^"]+)"[^>]*>', select_tab, nav)
+
+    template = re.sub(r'<nav\b[^>]*id="workspaces"[^>]*>.*?</nav>', render_nav, template, count=1, flags=re.S)
+    # These bars have no controls until the app initializes; don't flash the
+    # empty domain strip and filter punctuation above the static homepage.
+    for bar in ("tabbar", "quality-filters"):
+        template = re.sub(r'(<div\b[^>]*id="'+bar+r'"[^>]*)(>)', r'\1 hidden\2', template, count=1)
+    return template
+
+
 def initial_html(template, data, t):
     # Fill text directly at build time, before the script payload is inserted.
     # JS applyLang still replaces it when a view is initialized.
+    template = initial_header(template, t)
     match = re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', template, re.S)
     if not match:
         return template

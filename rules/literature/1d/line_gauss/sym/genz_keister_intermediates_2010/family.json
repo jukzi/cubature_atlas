@@ -1,0 +1,10 @@
+{
+  "id": "genz_keister_intermediates_2010",
+  "tag": "GK16",
+  "role": "literature",
+  "name": {"en": "Genz–Keister intermediate tables (2010)", "de": "Genz–Keister-Zwischenregeln (2010)"},
+  "short": {"en": "GK intermediates", "de": "GK-Zwischenregeln"},
+  "description": {"en": "Nested quadrature formulas for exp(−x²) on the real line, with symmetry about zero. The same quadrature nodes can be reused in an embedded lower-degree rule.", "de": "Geschachtelte Quadraturformeln für exp(−x²) auf der reellen Geraden mit Symmetrie um Null. Dieselben Quadraturknoten können in einer eingebetteten Regel niedrigeren Grades wiederverwendet werden."},
+  "references": [180, 181],
+  "author": "Genz, Keister; intermediate tables published by J. Burkardt"
+}

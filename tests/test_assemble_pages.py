@@ -30,6 +30,21 @@ class PagesTests(unittest.TestCase):
                 self.assertEqual((dest / "index.html").read_text(), "123456")
                 self.assertFalse((dest / "downloads").exists())
 
+    def test_images_only_extraction_keeps_just_rule_images(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("index.html", "x" * 100)
+            z.writestr("rule-images/manifest.json", "{}")
+            z.writestr("rule-images/a.png", "png")
+        def download(*args, stdout, **kwargs):
+            stdout.write(buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "preview"
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p.subprocess, "run", side_effect=download):
+                self.assertEqual(p.extract({"id": 1}, dest, 10, preview="images"), 5)
+                self.assertFalse((dest / "index.html").exists())
+                self.assertTrue((dest / "rule-images" / "a.png").exists())
+
     def test_newest_preview_first_and_main_survives_overflow(self):
         def pr(n):
             return {"number": n, "updated_at": str(n), "head": {
@@ -49,7 +64,7 @@ class PagesTests(unittest.TestCase):
             manifest = Path(tmp) / "manifest.json"
             p.assemble(Path(tmp), manifest)
             result = json.loads(manifest.read_text())
-            self.assertEqual(seen, [0, 2, 1])
+            self.assertEqual(seen, [0, 2, 1, 1])  # last: images-only retry
             self.assertFalse(result[0].get("omitted", False))
             self.assertTrue(result[1]["omitted"])
 
@@ -127,7 +142,9 @@ class PagesTests(unittest.TestCase):
             return {"id": int(branch), "name": names[int(branch)]}, {"html_url": "https://example.com/run"}
         seen = []
         def extract(artifact, _dest, remaining, preview=False):
-            seen.append((artifact["id"], remaining))
+            seen.append((artifact["id"], remaining, preview))
+            if preview == "images":
+                return 1
             return {0: 30, 2: 50, 1: 20}[artifact["id"]]
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), \
                 patch.object(p, "LIMIT", 100), patch.object(p, "pages", return_value=[pr(1), pr(2), pr(3)]), \
@@ -135,8 +152,10 @@ class PagesTests(unittest.TestCase):
             manifest = Path(tmp) / "manifest.json"
             p.assemble(Path(tmp), manifest)
             result = json.loads(manifest.read_text())
-        self.assertEqual(seen, [(0, 100), (2, 70), (1, 20)])
-        self.assertEqual([x.get("omitted", False) for x in result], [True, False, False])
+        # Skipped sites still get their small rule images.
+        self.assertEqual(seen, [(0, 100, False), (3, 70, "images"), (2, 69, True), (1, 19, "images")])
+        self.assertEqual([x.get("size_limited", False) for x in result], [True, False, True])
+        self.assertFalse(any(x.get("omitted", False) for x in result))
 
     def test_low_hint_does_not_override_real_archive_validation(self):
         for name, remaining, error in (("index.html", 1, p.SiteSizeLimit),
@@ -334,6 +353,27 @@ class PagesTests(unittest.TestCase):
             self.assertIn("PATCH", writes[0][1])
             self.assertIn("[Live preview]", writes[0][1][-1])
             self.assertNotIn("<picture>", writes[0][1][-1])
+
+    def test_images_only_comment_has_no_live_preview_link(self):
+        import json
+        rule = {"id": "CA-T2-03-4-PI-MPC", "domain": "triangle", "degree": 3, "points": 4, "quality": "PI",
+                "light": "a_light.png", "dark": "a_dark.png"}
+        sha = "c" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "previews.json"
+            manifest.write_text(json.dumps([{"number": 7, "sha": sha, "run": "https://example.com/r",
+                                             "images_only": True,
+                                             "rule_images": {"rules": [rule], "omitted": 0}}]), encoding="utf8")
+            calls = []
+            def fake_api(endpoint, *args):
+                calls.append((endpoint, args))
+                return {"state": "open", "head": {"sha": sha}} if endpoint.endswith("/pulls/7") else {}
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "PAGE_URL": "https://x.github.io/a/"}), \
+                    patch.object(p, "api", side_effect=fake_api), patch.object(p, "pages", return_value=[]):
+                p.comment(manifest)
+            body = [c for c in calls if "POST" in c[1]][0][1][-1]
+            self.assertNotIn("Live preview", body)
+            self.assertIn("a_light.png", body)
 
     def test_artifact_for_falls_back_to_success_filter_after_cancelled_burst(self):
         cancelled = [

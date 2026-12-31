@@ -25,3 +25,12 @@
 - Embedded q1/3: K2/H6 fully shared PI, joint distance4.328e-13; K1/H6 five attempts min .1825. q3/5 H18/K6–7 best .001959; no valid candidate. `code/embedded_layout_search.py`.
 
 - Embedded q4/6 K13/H28 fully shared PI, stock35/44, K12 missed .0008063; H27 best .00431. q5/7 H39 K19/21 best .002007. Joint lower3.12e-13 dist5.195e-10; upper2.4e-13 dist6.3e-13; stock family PASS. Seed482.
+
+- Prism BC q20 elevation from proven q19/844 replacing independent traces and adding interior product orbits: 1027→1021→1018→1012→1011. N1009 missed1.028e-6 and 1024 2.513e-8. Stock residual5.55e-16, minw8.403e-7 sep.01167. Existing `prism_sbp_degree_warm.py` and `prism_sbp_resume.py`. CI rigorous proof pending.
+
+- Embedded q2/4 K4/H11 (lower rank bound 4) and q3/5 K6/H19, seed155 layout search. Smaller q4 H10 failed .1081, q5 H18 failed .001959; lower K5 q5 failed .15. Both locally joint and upper strict proven.
+
+- Embedded q6/8 H45/K24/S7, 62 total evaluations (68→62): successive closest physical-node sharing and damped projected row-space Newton (`embedded_partial_merge.py`, seed1210). U61 best1.624e-3; stock residual4.53e-14, min separation.1562; strict joint lower3.7e-17 and distance5.50e-12; upper proof CI pending.
+
+- Fixed-density lower-degree continuation `facet_tw_warm_degree.py`: q16 388 (degree-17 source)→323; stock residual1.72e-15, density1.68e-16, sep .04606; further 318/321 failed best2.09e-4/1.04e-4. q18 514 (degree-19 source)→459→451, stock residual1.17e-15, density2.28e-16, sep .03968; smaller449 failed7.20e-5. All stock family checks pass; CI rigorous proofs pending.
+- Embedded q6/8: initial warm high42+lower22 union H64 missed4.073e-10 in 10s; seed724, `embedded_union_warm.py`. A longer initial solve may succeed.

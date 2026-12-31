@@ -290,7 +290,7 @@ def valid_certificate(rule, path=None):
         if p['mode']=='joint-published-quadratic-witness':
             return (rule.get('family')=='cools_haegemans_1988' and rule['domain']=='triangle'
                     and not e.get('extra_nodes') and not p.get('proof_sha'))
-        return p['mode'] in ('joint-rational-witness', 'joint-krawczyk', 'joint-central-krawczyk', 'joint-surface-krawczyk') and not p.get('proof_sha')
+        return p['mode'] in ('joint-rational-witness', 'joint-krawczyk', 'joint-central-krawczyk', 'joint-surface-krawczyk', 'interpolatory-exact') and not p.get('proof_sha')
     except (ValueError, KeyError, TypeError, OSError, ZeroDivisionError, AttributeError):
         return False
 
@@ -396,7 +396,9 @@ def workspace_ok(rows, cols, precision=128):
     # several dense matrices plus pivoting; never allocate more than half of
     # the currently free RAM. No artificial maximum number of equations.
     budget = memory_budget()
-    return budget is None or 8*rows*cols*(128+4*((precision+7)//8)) <= budget
+    # Measured: about ten dense Arb matrices of rows x cols entries, each
+    # entry a mantissa of precision/8 bytes plus ~48 bytes of header.
+    return budget is None or 10*rows*cols*((precision+7)//8+48) <= budget
 
 
 def interval_weights(dom, n, X, ix, w, qlow, proof, upper_count=None):
@@ -487,6 +489,44 @@ def interval_weights(dom, n, X, ix, w, qlow, proof, upper_count=None):
                 proof_sha=upper_proof_digest(proof))
 
 
+def exact_interpolatory(dom, n, X, W, ix, w, q, qlow):
+    """Pair of two interpolatory rules on the exact stored nodes.
+
+    If the upper rule has exactly dim P_n nodes and the lower rule exactly
+    dim P_(n-2), each weight vector is the unique solution of a square linear
+    system at the stored decimal nodes, so no node can move: Arb encloses the
+    solution of both systems, and positive weights are checked on the
+    enclosures. Volume domains with the monomial moment basis only.
+    """
+    if dom in SURFACE or dom in BOX or dom in GAUSSIAN:
+        return None
+    N, k = len(W), len(ix)
+    exps_up = indices(dom, n, independent=True)
+    exps_lo = indices(dom, n-2, independent=True)
+    if N != len(exps_up) or k != len(exps_lo) or not workspace_ok(N, N, 256):
+        return None
+    with ctx.workprec(256):
+        sols = []
+        for nodes, exps, signs in ((list(range(N)), exps_up, q), (list(ix), exps_lo, qlow)):
+            tab = [powers([ball(v) for v in X[i]], n) for i in nodes]
+            A = arb_mat([[ev(tab[j], e) for j in range(len(nodes))] for e in exps])
+            rhs = arb_mat([[target(dom, e)] for e in exps])
+            try:
+                sol = A.solve(rhs)
+            except (ValueError, ZeroDivisionError):
+                return None
+            ww = [sol[i, 0] for i in range(len(nodes))]
+            if not all(v.is_finite() for v in ww) or not weight_signs(signs, ww):
+                return None
+            sols.append(ww)
+        xb = [[ball(v) for v in X[i]] for i in ix]
+        if not exact_lower_degree(dom, n-2, xb, sols[1], ball(RES_TOL)):
+            return None
+        stored = [ball(v) for v in W] + [ball(v) for v in w]
+        dist = max(upper_float(abs(a-b)) for a, b in zip(sols[0]+sols[1], stored))
+    return dict(mode='interpolatory-exact', dist=dist, equations=len(exps_up)+len(exps_lo))
+
+
 def joint_krawczyk(dom, n, X, W, ix, w, q, qlow):
     """Unrestricted shared-coordinate joint Krawczyk test for volume domains.
 
@@ -504,7 +544,7 @@ def joint_krawczyk(dom, n, X, W, ix, w, q, qlow):
     k = len(ix)
     m = dimension(dom, n)+dimension(dom,n-2)
     unknowns = P*d+N+k
-    if unknowns < m or not workspace_ok(m,unknowns):
+    if unknowns < m or not workspace_ok(m,m):
         return None
     exps = [(0,e) for e in indices(dom,n)] + [(1,e) for e in indices(dom,n-2)]
     centre = [v for p in X for v in p]+W+w
@@ -525,12 +565,12 @@ def joint_krawczyk(dom, n, X, W, ix, w, q, qlow):
                 ee = e.copy()
                 ee[j] -= 1
                 J[i,nodes*d+j] = wt*e[j]*np.prod(x**ee,axis=1)
-    target_values = [target(dom,e) for _,e in exps]
-
     def tabulate(u):
         return [powers(u[j*d:(j+1)*d],n) for j in range(P)]
 
     def residual(u):
+        # Targets are rebuilt at the working precision of the caller.
+        target_values = [target(dom,e) for _,e in exps]
         tab = tabulate(u)
         f = []
         for i,(side,e) in enumerate(exps):
@@ -574,9 +614,21 @@ def joint_krawczyk(dom, n, X, W, ix, w, q, qlow):
 
 
 def krawczyk_box(centre,J,residual,jacobian):
-    """Common interval operator; return the enclosure of one joint root."""
+    """Common interval operator; return the enclosure of one joint root.
+
+    The float64 approximate inverse is tried first. If it is too inaccurate
+    (monomial moment systems of high degree have condition numbers beyond
+    1e16), the centre is Newton-polished and inverted in high precision.
+    """
+    box = krawczyk_box_float(centre,J,residual,jacobian)
+    if box is None:
+        box = krawczyk_box_hp(centre,J,residual,jacobian)
+    return box
+
+
+def krawczyk_box_float(centre,J,residual,jacobian):
     m,unknowns = J.shape
-    if unknowns<m or not workspace_ok(m,unknowns):
+    if unknowns<m or not workspace_ok(m,m):
         return None
     norms = np.linalg.norm(J,axis=0)
     sc = np.exp2(np.round(np.log2(np.clip(1/np.maximum(norms,1e-300),2.**-20,2.**40))))
@@ -613,6 +665,64 @@ def krawczyk_box(centre,J,residual,jacobian):
                 break
         if inside:
             return box
+    return None
+
+
+def krawczyk_box_hp(centre,J,residual,jacobian,prec=384):
+    """Krawczyk test about a high-precision Newton-polished centre.
+
+    The stored 17-digit decimals only need to lie near an exact root: the
+    centre is refined (square subsystem chosen by a pivoted float QR) with
+    Arb at ``prec`` bits, the approximate inverse is computed in Arb as
+    well, and the interval operator then encloses one root of the complete
+    joint system near the stored nodes. A failure returns None.
+    """
+    m,unknowns = J.shape
+    if unknowns<m or not workspace_ok(m,m,precision=prec):
+        return None
+    norms = np.linalg.norm(J,axis=0)
+    sc = np.exp2(np.round(np.log2(np.clip(1/np.maximum(norms,1e-300),2.**-20,2.**40))))
+    _, _, perm = qr(J*sc, mode='economic',pivoting=True,check_finite=False)
+    sel = list(map(int,perm[:m]))
+    with ctx.workprec(prec):
+        sb = [arb(float(sc[j])) for j in sel]
+        c = [ball(v) for v in centre]
+        done = False
+        for _ in range(40):
+            F = residual(c)
+            err = max(float(abs(F[i,0]).upper()) for i in range(m))
+            if err < 10.0**(-prec//4):
+                done = True
+                break
+            try:
+                z = jacobian(c,sel,sb).solve(-F)
+            except (ValueError,ZeroDivisionError):
+                return None
+            for i,j in enumerate(sel):
+                c[j] = (c[j]+z[i,0]*sb[i]).mid()
+        if not done:
+            return None
+        try:
+            C = jacobian(c,sel,sb).inv()
+        except (ValueError,ZeroDivisionError):
+            return None
+        step = C*residual(c)
+        delta = max(float(abs(step[i,0]).upper()) for i in range(m))
+        for rad in (max(1e3*delta,1e-100),1e-80,1e-60,1e-40):
+            r = arb(rad)
+            box = list(c)
+            z = arb(0,r)
+            for i,j in enumerate(sel):
+                box[j] = c[j]+z*sb[i]
+            B = C*jacobian(box,sel,sb)
+            inside = True
+            for i in range(m):
+                row = sum(abs((1 if i==j else 0)-B[i,j]).upper() for j in range(m))
+                if not (abs(step[i,0])+r*row < r):
+                    inside = False
+                    break
+            if inside:
+                return box
     return None
 
 
@@ -673,16 +783,17 @@ def joint_central(dom,n,X,W,ix,w,q,qlow):
     degree_rows = [(0,e) for e in indices(dom,n) if sum(e)%2==0]
     degree_rows += [(1,e) for e in indices(dom,n-2) if sum(e)%2==0]
     m,u = len(degree_rows),len(centre)
-    if u<m or not workspace_ok(m,u):
+    if u<m or not workspace_ok(m,m):
         return None
     coefficient = [1 if i==j else 2 for i,j in orbits]
     c_owner = [k for k,j in enumerate(cindex) if j is not None for _ in range(d)]
-    tgt = [target(dom,e) for _,e in degree_rows]
 
     def tabulate(u):
         return [powers([0]*d if j is None else u[j:j+d],n) for j in cindex]
 
     def residual(u):
+        # Targets are rebuilt at the working precision of the caller.
+        tgt = [target(dom,e) for _,e in degree_rows]
         tab = tabulate(u)
         out = []
         for a,(side,e) in enumerate(degree_rows):
@@ -793,7 +904,7 @@ def surface_eval(dom,chart,t):
             [rho*du[1][0],dv[0][0]*u[1]],[0,dv[1][0]]]
 
 
-def joint_surface(dom,n,X,W,ix,w,q,qlow):
+def joint_surface(dom,n,X,W,ix,w,q,qlow, *, polish=False, witness=False):
     """Joint proof on exact rational charts of spheres or the ring torus.
 
     Quotient monomials suffice because every chart point satisfies the
@@ -827,15 +938,16 @@ def joint_surface(dom,n,X,W,ix,w,q,qlow):
     degree_rows = [(side,e) for side,degree in ((0,n),(1,n-2))
                    for e in indices(dom,degree,independent=True) if not central or sum(e)%2==0]
     m,u = len(degree_rows),len(centre)
-    if u<m or not workspace_ok(m,u):
+    if u<m or not workspace_ok(m,m):
         return None
-    tgt = [target(dom,e) for _,e in degree_rows]
 
     def tabulate(u):
         maps = [surface_eval(dom,c,u[j*d:(j+1)*d]) for j,c in enumerate(charts)]
         return [powers(p,n) for p,_ in maps],[D for _,D in maps]
 
     def residual(u):
+        # Targets are rebuilt at the working precision of the caller.
+        tgt = [target(dom,e) for _,e in degree_rows]
         tab,_ = tabulate(u)
         out = []
         for a,(side,e) in enumerate(degree_rows):
@@ -872,7 +984,8 @@ def joint_surface(dom,n,X,W,ix,w,q,qlow):
         return arb_mat(jac_values(u,sel,sb))
 
     J = np.asarray(jac_values(list(map(float,centre)),range(u),[1]*u),dtype=float)
-    enclosure = krawczyk_box(centre,J,residual,jacobian)
+    operator = krawczyk_box_hp if polish else krawczyk_box
+    enclosure = operator(centre,J,residual,jacobian)
     if enclosure is None or not weight_signs(q,enclosure[wb:lowb]) or not weight_signs(qlow,enclosure[lowb:]):
         return None
     xp, wp, lp = [None]*len(X), [None]*len(X), {}
@@ -891,8 +1004,14 @@ def joint_surface(dom,n,X,W,ix,w,q,qlow):
     distance = max(distances)
     if not support_disjoint(X,Fraction(distance)):
         return None
-    return dict(mode='joint-surface-krawczyk', dist=distance,equations=m,
-                antipodal=central)
+    result = dict(mode='joint-surface-krawczyk', dist=distance,equations=m,
+                  antipodal=central)
+    if witness:
+        # Rounded midpoints are proposed numbers, not the exact interval proof.
+        result['witness_nodes'] = [[float(v.mid()) for v in p] for p in xp]
+        result['witness_weights'] = [float(v.mid()) for v in wp]
+        result['witness_lower_weights'] = [[i,float(lp[i].mid())] for i in ix]
+    return result
 
 
 def certify(rule_path, upper_proof=None, *, joint=None):
@@ -947,6 +1066,8 @@ def certify(rule_path, upper_proof=None, *, joint=None):
                 p = witness(rule.get('family'),dom,n,X,W,ix,w,q,qlow)
             if p is None and good_upper:
                 p = interval_weights(dom,n,X,ix,w,qlow,proof,upper_count=len(W))
+            if p is None:
+                p = exact_interpolatory(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:
                 p = joint_central(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:
