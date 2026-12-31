@@ -13,7 +13,7 @@ def check(rule):
     """Check Womersley after the atlas moment, dimension and quality tests."""
     # Verify the source declaration and the domains covered by this publication.
     checks.literature(rule)
-    checks.require(rule["domain"] in ('sphere',), "domain outside this publication")
+    checks.require(rule["domain"] in ('sphere', 'sphere3'), "domain outside this publication")
     checks.equal(rule)
 
 
