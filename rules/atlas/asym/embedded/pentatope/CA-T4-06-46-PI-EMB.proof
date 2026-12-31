@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-06-46-PI-EMB",
+ "file": "rules/atlas/asym/embedded/pentatope/CA-T4-06-46-PI-EMB.json",
+ "domain": "pentatope",
+ "degree": 6,
+ "points": 46,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9e79e7109d7a2999",
+ "stored": {
+  "res_bound": 3.553953096374996e-16,
+  "res_ok": true,
+  "margin_exact": 2.783169111475584e-09,
+  "minw_exact": 2.6138973571173393e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 7.841166737309655e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 210,
+  "unknowns": 230,
+  "orbits": 46,
+  "dev": 7.841166737309655e-14,
+  "box": 2.7684987398741666e-33,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.31,
+ "ok_stored": true,
+ "ok_exist": true
+}
