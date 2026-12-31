@@ -23543,5 +23543,6 @@
   "seed": null,
   "command": "python code/square_lattice_start.py --degree 163 --rows 97 --lattice even --symmetry full --out runs"
  },
- "embedding": {"status":"unavailable","degree":161}
+ "embedding": {"status":"unavailable","degree":161},
+ "interpolation": {"degree": 95, "condition": 53.25553186311053}
 }
