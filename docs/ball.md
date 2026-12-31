@@ -18,3 +18,7 @@
 - Embedded q4/6 K16/H29 and q5/7 K16/H36, joint lower≤3.978e-15 distance≤2.220e-12. q6 H26/27 .02612/.02057; q7 H34 .01449 and H36/K14 .00547. Axial starts and central orbit joint fit.
 
 - TW q20: C3 rotations with antipodal pairs, volume-equal Lambert Halton start and stable harmonic/Jacobi degree continuation 702→642; pair release 642→632 (630 best norm 6.70e-5), then unrestricted `ball_tw_orthogonal.py` deletion 632→613 (612 failed acceptance, norm1.25e-11). Normalized sqrt(1-r²) density, raw moment1.06e-15, density2.33e-16, margin .00213 and minsep .05677. `ball_tw_cyclic.py`.
+
+- TW q4 gap: degree5/16 with new normalized sqrt(1-r^2) density, free direct resize13, stock moment1.06e-15 density1.88e-16 separation .556; all 14 12-node deletions failed (best .000824). `ball_tw_orthogonal.py`.
+- Equal-weight q18: split q17/732 to850, fit q17 then q18, warm deletion/lift 850→840→830→820→810; nearest-pair separation polish raised min distance .000108→.00529 at810, stock moments1.06e-15, margin .01734; further direct800/790/780 failed (.006025/.01443/.03094). Single deletion and separation polish 809→803, raw3.98e-16 sep .004255 margin .01825; 802/801 failed .0002748/.0006711. `ball_equal_lift.py`.
+- TW q20: q19/478 direct resize560/561 best .675; lower-degree lift at570/560 fit q19 exactly but q20 missed (.704/.199), at550 failed q19 .217. No candidate.

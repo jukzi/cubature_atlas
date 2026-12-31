@@ -31,3 +31,6 @@
 - Embedded q2/4 K4/H11 (lower rank bound 4) and q3/5 K6/H19, seed155 layout search. Smaller q4 H10 failed .1081, q5 H18 failed .001959; lower K5 q5 failed .15. Both locally joint and upper strict proven.
 
 - Embedded q6/8 H45/K24/S7, 62 total evaluations (68→62): successive closest physical-node sharing and damped projected row-space Newton (`embedded_partial_merge.py`, seed1210). U61 best1.624e-3; stock residual4.53e-14, min separation.1562; strict joint lower3.7e-17 and distance5.50e-12; upper proof CI pending.
+
+- Fixed-density lower-degree continuation `facet_tw_warm_degree.py`: q16 388 (degree-17 source)→323; stock residual1.72e-15, density1.68e-16, sep .04606; further 318/321 failed best2.09e-4/1.04e-4. q18 514 (degree-19 source)→459→451, stock residual1.17e-15, density2.28e-16, sep .03968; smaller449 failed7.20e-5. All stock family checks pass; CI rigorous proofs pending.
+- Embedded q6/8: initial warm high42+lower22 union H64 missed4.073e-10 in 10s; seed724, `embedded_union_warm.py`. A longer initial solve may succeed.

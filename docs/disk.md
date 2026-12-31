@@ -32,3 +32,5 @@ The square of a reproducing kernel polynomial has degree 50. Evaluating it in th
 - Warm-union deletion (`code/embedded_union_reduce.py`): fully nested PI (lower/upper K/H) 6/8 11/23 (27→23), 7/9 12/26 (31→26), 8/10 16/37 (49→37); all joint proofs. q8 H22 failed ≥0.01065, q9 H25 best 5.21e-11, q10 H36 best .006128. q7 H16 from boundary stock H17 K9 with changed lower support failed (best 1.80e-8), central H14–15 also no valid pair; central-only q9 H23–24 failed. The union starts preserve exact lower nodes while upper-only points are removed.
 
 - EQW q20: direct warm nearest single deletion of q20/210 at 209–201 failed (best norm .000401 at209); alternate lower-count degree lifts not repeated. `round_equal_free_warm.py`.
+
+- EQW q20 warm q20/210 deletion N208–194 stalled (best orthogonal norm .001032 at 208, near-collision). Splitting q19/172, fitting q19, then lifting q20 at N202/198/194/190 also failed (best .009807 at198).
