@@ -7,7 +7,7 @@
  "points": 79,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Antipodal pair refit in complete even Zernike basis, reflection symmetry released, warm source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-21-85-PI-MPC.json. Source construction: Exact copy of rules/takaki_2022/disk/CA-B2-21-85-PI-TFR.json; nodes and weights unchanged. taken from the literature (polar coordinates and weights of the supplement, replicated by the stated symmetry), moment equations re-checked by the build",
@@ -94,5 +94,6 @@
   [0.279567689128094, 0.9269792196357586, 0.0019517894338312728]
  ],
  "embedding": {"degree": 13, "points": 55, "weights": [[0, 0.07181300766993355], [1, 0.08371459457668533], [2, 0.08496792631736326], [3, 0.07289371450897089], [4, 0.03779283096212562], [5, 0.053512907187616546], [6, 0.05610349432891978], [7, 0.03439299954529586], [8, 0.02550461562604755], [9, 0.028598880098443438], [10, 0.06931602993772835], [11, 0.06576660941797034], [12, 0.07853517243117211], [13, 0.06923843790821003], [14, 0.06303694518203866], [15, 0.039302860015979206], [16, 0.06255711629540252], [17, 0.039723933900190515], [18, 0.026537101304024507], [19, 0.014674742124856283], [20, 0.026007192405583527], [21, 0.11358164876531311], [22, 0.08383720061871927], [23, 0.08561973039170134], [24, 0.045724453641292725], [25, 0.057984266441048114], [26, 0.0595218068911852], [27, 0.022293370786073054], [28, 0.024863862805319947], [29, 0.021409706372924556], [30, 0.07240497339849059], [31, 0.07716485655361419], [32, 0.034013318132488334], [33, 0.06416435680938672], [34, 0.06607550185117046], [35, 0.03216078118235479], [36, 0.024218821575395337], [37, 0.12835694315634705], [38, 0.08474578164020481], [39, 0.10468408133013954], [40, 0.08102123726020713], [41, 0.057602604718416474], [42, 0.07153529921043746], [43, 0.06712941777252056], [44, 0.03541198126800754], [45, 0.022702627455493115], [46, 0.03246624218495542], [47, 0.10967732953576706], [48, 0.08502063787824628], [49, 0.06295958749494858], [50, 0.0549296997267256], [51, 0.06112153249389466], [52, 0.04161852309631111], [53, 0.024752530483720784], [54, 0.02682682892241357]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"60d0cfca276133d2ca06eadcb8ee4d695d89e24b09d111f9f782d98cd3ba1fd3","stored_res_bound":2.8216982312151396e-16,"mode":"joint-krawczyk","dist":1.895428920154624e-11,"equations":241}}
+ "certificate": {"status":"proven","proved":true,"sha":"60d0cfca276133d2ca06eadcb8ee4d695d89e24b09d111f9f782d98cd3ba1fd3","stored_res_bound":2.8216982312151396e-16,"mode":"joint-krawczyk","dist":1.895428920154624e-11,"equations":241}},
+ "interpolation": {"degree": 10, "condition": 656.1461981987442}
 }
