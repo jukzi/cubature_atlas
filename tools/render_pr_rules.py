@@ -619,6 +619,25 @@ def draw_rule(ax, rule, theme):
     ax.axis("off")
 
 
+GAUSS_SURROGATE = {"line_gauss": "interval", "plane_gauss": "square", "space_gauss": "cube", "hyperspace_gauss": "tesseract"}
+
+
+def gauss_surrogate(rule):
+    """Preview copy of a whole-space rule e^(-r^2): nodes x -> semicircle law u = F(x / R), R = 1.08 max|x| (as the site's angle view),
+    then x' = sin(pi u / 2), so that the box domain's angle map arcsin(x') / (pi / 2) gives u again. Only used to draw the picture."""
+    dom = GAUSS_SURROGATE[rule["domain"]]
+    d = DIM[dom]
+    w = np.asarray(rule["weights"], dtype=float)
+    x = np.asarray(rule["nodes"], dtype=float).reshape(len(w), d)
+    big = max(float(np.max(np.abs(x))), 1.0) * 1.08
+    s = np.clip(x / big, -1.0, 1.0)
+    u = (2.0 / math.pi) * (s * np.sqrt(np.maximum(0.0, 1.0 - s * s)) + np.arcsin(s))
+    out = dict(rule)
+    out["domain"] = dom
+    out["nodes"] = np.sin(0.5 * math.pi * u).tolist()
+    return out
+
+
 def render_rule(rule, out_dir, rule_filename=None):
     """Render light and dark PNGs for one rule and return its manifest entry."""
     rule_id = str(rule["id"])
@@ -628,20 +647,25 @@ def render_rule(rule, out_dir, rule_filename=None):
     deg = int(rule["degree"])
     pts = int(rule["points"])
     qual = str(rule["quality"])
-    figsize = (5.4, 2.2) if dom == "interval" else (4.6, 4.7)
+    if dom in GAUSS_SURROGATE:
+        draw_source = gauss_surrogate(rule)
+        ddom = draw_source["domain"]
+    else:
+        draw_source, ddom = rule, dom
+    figsize = (5.4, 2.2) if ddom == "interval" else (4.6, 4.7)
 
     files = {}
     for theme_name, theme in THEMES.items():
-        if DIM[dom] == 4:
+        if DIM[ddom] == 4:
             fig = plt.figure(figsize=(6.4, 3.4), facecolor=theme["bg"])
-            draw_rule_4d(fig, rule, theme)
+            draw_rule_4d(fig, draw_source, theme)
         else:
             fig, ax = plt.subplots(figsize=figsize, facecolor=theme["bg"])
-            draw_rule(ax, rule, theme)
+            draw_rule(ax, draw_source, theme)
         fig.suptitle(display_name, color=theme["ink"], fontsize=11.0, fontweight="bold", y=0.965)
-        if dom == "interval":
+        if ddom == "interval":
             fig.subplots_adjust(left=0.04, right=0.96, top=0.78, bottom=0.08)
-        elif DIM[dom] == 4:
+        elif DIM[ddom] == 4:
             fig.subplots_adjust(left=0.03, right=0.97, top=0.86, bottom=0.03)
         else:
             fig.subplots_adjust(left=0.03, right=0.97, top=0.90, bottom=0.03)
