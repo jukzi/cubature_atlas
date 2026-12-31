@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Weights w_i = 8 prod sin(theta_i) / sum_j prod sin(theta_j) (not unknowns), central symmetry, node angles solved with Levenberg-Marquardt in the even moments (code/theoretical_weights.py)",
  "reproduce": {"script": "code/box_density_warm.py", "seed": null, "command": "python code/theoretical_weights.py && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-16-356-PI-TW.json --degree 15 --target 260 --seconds 115 --seed 456 --out scratch && python code/box_density_warm.py --from-rule scratch/CA-C3-15-260-PI-TW.json --degree 15 --target 240 --seconds 65 --seed 457 --out scratch && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-15-248-PI-TW.json --degree 13 --seconds 82 --target 160 --seed 1313 --out scratch/cube13"},
  "nodes": [
@@ -180,5 +180,7 @@
   [-0.44625937416486205, 0.9916255019152543, -0.3232029018160225, 0.01751134095822229],
   [-0.9170999230642767, 0.9118061342136267, 0.660310415020031, 0.01968312888515711],
   [-0.26604195887139187, 0.9586596854786534, 0.7720066262308009, 0.027914975277570177]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":168,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 7, "condition": 15.25924892418237}
 }

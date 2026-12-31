@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Weights w_i = 8 prod sin(theta_i) / sum_j prod sin(theta_j) (not unknowns), central symmetry, node angles solved with Levenberg-Marquardt in the even moments (code/theoretical_weights.py)",
  "reproduce": {"script": "code/box_density_warm.py", "seed": null, "command": "python code/theoretical_weights.py && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-16-356-PI-TW.json --degree 15 --target 260 --seconds 115 --seed 456 --out scratch && python code/box_density_warm.py --from-rule scratch/CA-C3-15-260-PI-TW.json --degree 15 --target 240 --seconds 65 --seed 457 --out scratch && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-15-248-PI-TW.json --degree 13 --seconds 82 --target 160 --seed 1313 --out scratch/cube13 && python code/box_density_warm.py --from-rule scratch/cube13/CA-C3-13-168-PI-TW.json --degree 11 --seconds 65 --target 100 --seed 1311 --out scratch/cube11 && python code/box_density_warm.py --from-rule scratch/cube11/CA-C3-11-108-PI-TW.json --degree 9 --seconds 65 --target 60 --seed 1309 --out scratch/cube09 && python code/box_density_warm.py --from-rule scratch/cube09/CA-C3-09-64-PI-TW.json --degree 7 --seconds 40 --target 30 --seed 1307 --out scratch/cube07"},
  "nodes": [
@@ -46,5 +46,7 @@
   [-0.7584526331474566, 0.7790906466690474, 0.8230959366033784, 0.16446412136978],
   [-0.8473053365036755, 0.09916664347895522, -0.7221680905147276, 0.2591128938650201],
   [-0.14794662452064192, 0.6616179443196287, -0.6117007244882942, 0.41582817298649866]
- ]
+ ],
+ "embedding": {"degree":5,"status":"no_reduction","points":34,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 3, "condition": 2.317918906630718}
 }
