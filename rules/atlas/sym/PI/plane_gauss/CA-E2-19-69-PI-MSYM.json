@@ -78,11 +78,13 @@
   [-0.6870259178210274, 0.0, 0.29719239018636934],
   [0.6870259178210274, 0.0, 0.29719239018636934]
  ],
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search (AI-assisted)",
  "origin": "found",
  "method": "Nearby signed-permutation stratum projection and positive invariant Hermite reoptimization. Higher-degree B4 fit by adding randomized orbit strata to a lower-degree warm source. Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian.",
  "reproduce": {"script": "code/gaussian_symmetric_demote.py", "seed": [33021, 1607, 1609], "command": "python code/gaussian_symmetric_search.py --domain plane_gauss --degree 17 --target 85 --tries 8 --seed 33021 --seconds 12.0 --family minimal_fully_symmetric --out results && python code/gaussian_symmetric_extend.py --domain plane_gauss --degree 19 --from-rule rules/atlas/sym/PI/plane_gauss/CA-E2-17-64-PI-MSYM.json --cap 100 --seed 1607 --seconds 65 --out results && python code/gaussian_symmetric_demote.py --source results/CA-E2-19-76-PI-MSYM.json --seed 1609 --seconds 60.0 --out results"},
  "_symkey": "d4",
- "_symorder": 8
+ "_symorder": 8,
+ "embedding": {"degree":17,"status":"no_reduction","points":69,"reason":"numerically full column rank at degree 17"},
+ "interpolation": {"degree": 9, "condition": 1479.4871965880302}
 }

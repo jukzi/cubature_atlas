@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-19-69-PI-MSYM",
+ "file": "rules/atlas/sym/PI/plane_gauss/CA-E2-19-69-PI-MSYM.json",
+ "domain": "plane_gauss",
+ "degree": 19,
+ "points": 69,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "db3f252246f44e94",
+ "stored": {
+  "res_bound": 1.4446029948603713e-15,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 1.2851708257914988e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 3.748385967752231e-14,
+  "equations": 30,
+  "unknowns": 30,
+  "group": 8,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.3,
+ "ok_stored": true,
+ "ok_exist": true
+}
