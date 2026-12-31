@@ -904,7 +904,7 @@ def surface_eval(dom,chart,t):
             [rho*du[1][0],dv[0][0]*u[1]],[0,dv[1][0]]]
 
 
-def joint_surface(dom,n,X,W,ix,w,q,qlow):
+def joint_surface(dom,n,X,W,ix,w,q,qlow, *, polish=False, witness=False):
     """Joint proof on exact rational charts of spheres or the ring torus.
 
     Quotient monomials suffice because every chart point satisfies the
@@ -984,7 +984,8 @@ def joint_surface(dom,n,X,W,ix,w,q,qlow):
         return arb_mat(jac_values(u,sel,sb))
 
     J = np.asarray(jac_values(list(map(float,centre)),range(u),[1]*u),dtype=float)
-    enclosure = krawczyk_box(centre,J,residual,jacobian)
+    operator = krawczyk_box_hp if polish else krawczyk_box
+    enclosure = operator(centre,J,residual,jacobian)
     if enclosure is None or not weight_signs(q,enclosure[wb:lowb]) or not weight_signs(qlow,enclosure[lowb:]):
         return None
     xp, wp, lp = [None]*len(X), [None]*len(X), {}
@@ -1003,8 +1004,14 @@ def joint_surface(dom,n,X,W,ix,w,q,qlow):
     distance = max(distances)
     if not support_disjoint(X,Fraction(distance)):
         return None
-    return dict(mode='joint-surface-krawczyk', dist=distance,equations=m,
-                antipodal=central)
+    result = dict(mode='joint-surface-krawczyk', dist=distance,equations=m,
+                  antipodal=central)
+    if witness:
+        # Rounded midpoints are proposed numbers, not the exact interval proof.
+        result['witness_nodes'] = [[float(v.mid()) for v in p] for p in xp]
+        result['witness_weights'] = [float(v.mid()) for v in wp]
+        result['witness_lower_weights'] = [[i,float(lp[i].mid())] for i in ix]
+    return result
 
 
 def certify(rule_path, upper_proof=None, *, joint=None):
