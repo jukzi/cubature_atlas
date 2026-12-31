@@ -78,3 +78,5 @@ distinct nodes from 1892 in about 122 seconds. Strict verification passed.
 - TW q20/115 (old117) from q21/128 via unrestricted Legendre moment deletion (`box_full_density_warm.py`, seed1420), 128→123→118→116→115, counting estimate 115; N114 best1.667e-4. Stock residual3.712e-16 density1.226e-15, sep .074112, margin .0006928; CI proof pending.
 
 - Embedded q11/13 K28/H55 (60→55 by alternating high-only pruning and lower support reduction; H54/53 numerical strict-fail, H52 invalid, K24–27 strict-fail), q14/16 K53/H81 (83→81; H80 best1.790e-6, K51/H82 strict but more total evaluations). Both fully shared PI with joint lower residual≤1.745e-16, distance≤3.503e-11; q15 H72/K48 stalled9.17e-8.
+
+- Embedded q16/18 q24/109 upper, q20/77 lower warm match, K77/H109→108, stock6.25e-16, joint6.30e-17 distance7.37e-10. H107/K77 best1.013e-6; H108/K76 best4.771e-7. Existing warm seed/prune scripts.

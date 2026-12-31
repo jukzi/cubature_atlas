@@ -9,3 +9,6 @@
 - Embedded q4/6: H32 fully shared K12–17, three separate compact high/low warm starts each; all missed within65s (best whitened infinity norm0.002576 at K15). Next try symmetry-based layouts, not identical unrestricted starts.
 
 - Embedded q4/6: C3 azimuth orbit system with only frequencies divisible by 3 (seed20261231006) reduced 36→33 total nodes, then shared lower support 24→21. Rational stereographic torus-chart 220-bit QR Newton refinement; stock residuals <8.0e-17, rigorous upper2.7e-17, joint lower2.654e-17 and distance2.046e-13. H30/K24 failed .0881; H33/K18 failed .0521. `embedded_orbit_pairs.py`, `embedded_torus_polish.py`.
+- Interpolatory q4/34,q6/74,q8/130,q16/514,q20/802: two staggered azimuth/meridian product quadratures with 2+cos(v) Jacobian, QR basis selection and positive simplex pivots then square Fourier-orthogonal solve. N exactly the quotient-space dimension 2q²+2; stock residual ≤5.49e-16, surface deviation ≤6.67e-16. `code/round_interpolation_eliminate.py`.
+
+- Embedded q2/4 K10→9 at fixed H12 from existing PI metadata (H11 best .05164); q5/7 K18/H42 from H43, joint lower residual1.34e-16 distance1.53e-12, H41 failed joint proof and K17 at H42 stalled2.25e-8. q3/5 smaller K13 at H16 best3.54e-9, no certificate; q6/8 H55 K27 best .03607, q7/9 H70 K35 best .02321. Existing warm seed and certificate pruning scripts.

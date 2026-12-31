@@ -33,3 +33,5 @@
 
 - New-density Hyperball TW q14/780 (C15 frequencies1,4, 203 invariants; 900→780, eight deletion fits to765 failed best2.26e−4), q15/864 (C16 frequencies1,7, 211 invariants;1056→864, eight 848 deletions failed best1.35e−4). Stock numerical/family checks passed both residual ≤1.80e−15, density deviation ≤2.72e−16, margins .00673/.00708, separations .15060/.16634. `hyperball_cyclic_tw.py` seeds202612310414/15. CI rigorous proof pending.
 - TW q16/1254 (C19 frequencies1,7, 254 invariants;1387→1254; N1235 misses best1.818e−3 through seven attempts). Stock raw4.12e−15, density dev1.88e−16, margin .005407, separation .13944. Seed202612310416. Next promising q17 C20 f7 (268 invariant equations; target ~1370, start 75 orbits). No change to solver/checks.
+
+- Positive interpolation q4/70,q6/210,q8/495,q9/715,q10/1001,q11/1365,q12/1820 at exact rank floor. Two independently rotated Hopf-angle Gauss-Legendre and radial Gauss-Jacobi product pools, elimination by positive simplex pivots then square orthogonal moment solve. Stock residual <=1.44e-15, q12 condition4375.68. `code/round_interpolation_rank.py`.

@@ -34,3 +34,5 @@ The square of a reproducing kernel polynomial has degree 50. Evaluating it in th
 - EQW q20: direct warm nearest single deletion of q20/210 at 209–201 failed (best norm .000401 at209); alternate lower-count degree lifts not repeated. `round_equal_free_warm.py`.
 
 - EQW q20 warm q20/210 deletion N208–194 stalled (best orthogonal norm .001032 at 208, near-collision). Splitting q19/172, fitting q19, then lifting q20 at N202/198/194/190 also failed (best .009807 at198).
+
+- Positive unisolvent q1/3,q2/6,q17/171,q19/210,q20/231 from rotated Jacobi radial and uniform azimuthal products by support elimination; stock checks pass, residual <=8.49e-16, q17 condition679.92. All N=dim(P_q), smaller N cannot interpolate degree q. `code/round_interpolation_rank.py`.

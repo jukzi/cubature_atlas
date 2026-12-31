@@ -37,3 +37,8 @@
 - Embedded q7/9 H70/K32/S12 U90 (142→90), positive q10/74 and q7/32 warm starts with stable normalized Zernike–Jacobi derivatives and Cartesian projection (`embedded_axial_orthogonal.py`, seed1416). U89 merge/deletion missed .002529/.003967/.005026; Gram whitening H64/K35 stalled8.03e-11, exact H57/K32 stalled .004529. Stock residual7.59e-16, joint lower5.17e-17 distance8.37e-13; upper proof pending CI.
 
 - q9/56 NO (#3141) exact Cartesian high-precision Newton at QR-selected 220 of224 unknowns (`tools/refine_axial.py`), 4 steps restored strict unchanged proof (residual≤8.9e-18, distance1e-16). Original q5/14 PO (#3126) rank deficient; D3 four triplet rings plus two axial nodes, 16 invariant equations/16 unknowns (`code/cone_po_d3.py`, seed20261230) gives same count, positive weights, strict proof residual7.6e-17 distance1e-14. Original q7/31 PO/NO both now prove unchanged with existing axial proof path.
+
+- Interpolatory q4,6,8,10,12,14–18,20: two staggered exact positive polar Gauss-Jacobi products (vertical weight z²), QR basis selection and positive simplex pivots then square orthogonal moment solve. N=dim(Pq), numerically exact; stock maximum residual <1e-15, all interior. `code/round_interpolation_eliminate.py`.
+- q19 with initial two polar products, seeds 42/43, exact moments but rank check returned degree18; withheld.
+- q19 recovered with phase-step2 (larger second exact polar product) and in-place BLAS rank-one pivot updates: N1540, full stock rank19, residual4.24e-16.
+- Embedded q5/7 H42/K18 direct q9/57 upper q5/15 lower warm fit best8.48e-4; no valid candidate.

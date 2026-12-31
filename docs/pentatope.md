@@ -13,3 +13,5 @@
 - EQW q4 22→21, asymmetric mass-ramp and positivity penalties (`pentatope_equal_release.py`, seed1407, 26 attempted removals), best max residual .0196455 and collapsed pairs/exterior nodes; no candidate. Do not retry the same unperturbed starts.
 
 - Interpolation q12/13: combine proven compact S5 q18/1535 with an exact 7^4 Duffy Gauss-Jacobi interior product, then positive QR-pivot support reduction to dim(P_n)=1820/2380. Independent stock residuals ≤8.33e-16, condition1.66e4/8.61e4 and minima of weights9.10e-8/3.70e-8. `four_interp_compact_mix.py`.
+
+- Positive complete-polynomial interpolation q2–11: mixed exactly integrating Duffy Gauss-Jacobi grids, cyclic barycentric permutations, QR rank selection and positive simplex pivots followed by square orthogonal moment solve. Counts 15,35,70,126,210,330,495,715,1001,1365 attain dim(P_q); smaller support cannot be unisolvent. Three grids through q9, two grids at q10–11 (three-grid q10 exceeded the short run budget). Stock numerical checks pass; q11 condition 184022, residual 5e-16. `code/four_interpolation_eliminate.py`.

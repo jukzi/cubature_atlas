@@ -38,3 +38,6 @@
 - Embedded q7/9 H60/K34/S3, union91 (122→91): analytic Cartesian moment whitening and jittered exact-degree warm starts (`embedded_cartesian_analytic.py`, seed1314). U90 low deletion collapsed, upper deletion missed4.63e-7 and extra merge1.11e-6; q10/q8 trimmed starts were rank deficient or missed .177. Stock residual1.21e-15, joint lower1.45e-15 distance3.82e-11; upper CI pending.
 
 - Shell NO q7: #3164 N29 had a dummy negative weight (-2.94e-16), N31 (#3184) was nearly antipodal with rank-deficient free moment system. Constructed 14 (15 for N31) exact antipodal pairs with fixed centre weight -0.01 (centre outside shell), then whitened even-moment analytic-Jacobian refit; stock strict proof N29 res≤3.0e-16 dist≤7.2e-14 and N31 res≤2.1e-16 dist≤6.9e-14, both NO. N31 unnecessary once N29 is merged. shell_no_central_refit.py.
+
+- Interpolatory q4,6,8,10,12,16–19: two staggered exact positive radial/angular products, QR basis selection and positive simplex pivots followed by square orthogonal moment solve. N=dim(Pq), stock residual ≤2.06e-15, margin ≥.00461. q20 6204→1771 initial NumPy pivots timed out at 55 s. `code/round_interpolation_eliminate.py`.
+- q20/1771 then succeeded with in-place BLAS rank-one simplex pivot updates on the same pool, residual2.18e-15, margin .00395.
