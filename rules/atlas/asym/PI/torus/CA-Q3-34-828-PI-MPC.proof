@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-34-828-PI-MPC",
+ "file": "rules/atlas/asym/PI/torus/CA-Q3-34-828-PI-MPC.json",
+ "domain": "torus",
+ "degree": 34,
+ "points": 828,
+ "quality": "PI",
+ "status": null,
+ "sha": "2918dee37bc7a9e1",
+ "stored": {
+  "res_bound": 9.836621552236339e-17,
+  "res_ok": true,
+  "margin_exact": -6.661338147750939e-16,
+  "minw_exact": 0.03960692841705359,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 3.1903230622119517e-13,
+  "equations": 613,
+  "unknowns": 613,
+  "group": 4,
+  "order_m": 1
+ },
+ "seconds": 167.8,
+ "ok_stored": true,
+ "ok_exist": true
+}
