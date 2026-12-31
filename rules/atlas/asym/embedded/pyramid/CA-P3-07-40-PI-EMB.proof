@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-07-40-PI-EMB",
+ "file": "rules/atlas/asym/embedded/pyramid/CA-P3-07-40-PI-EMB.json",
+ "domain": "pyramid",
+ "degree": 7,
+ "points": 40,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "8f5bdd373c251c59",
+ "stored": {
+  "res_bound": 5.434843781091235e-15,
+  "res_ok": true,
+  "margin_exact": 2.5180089984e-06,
+  "minw_exact": 0.0013804115574184072,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6651461498902423e-16,
+  "kratio": 0.6666666708560508,
+  "mode": "full",
+  "equations": 120,
+  "unknowns": 160,
+  "dist": 6.017353994114894e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.11,
+ "ok_stored": true,
+ "ok_exist": true
+}
