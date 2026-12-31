@@ -294,5 +294,10 @@ def prove_design(n, Xq, Wq):
     if out.get("proved"):
         return out
     from sphere3_interpolatory_proof import prove_interpolatory
-    return prove_interpolatory(n, Xq, Wq) or out
+    result = prove_interpolatory(n, Xq, Wq)
+    if result is not None:
+        return result
+    from sphere3_antipodal_proof import prove_equal_free
+    result = prove_equal_free(n, Xq, Wq)
+    return result if result.get("proved") else out
 
