@@ -37,6 +37,27 @@ class Verify4DPerformanceTests(unittest.TestCase):
                 else:old[m]+=radius*N*g1[m]*dm+(abs(w)+radius)*N*h[m]*dm*kap*radius
         self.assertEqual(V.lipschitz_rows("hyperball",b,orb,u,free,radius,kap,g1,h),old)
 
+    def test_integer_residual_matches_rational_centre(self):
+        # Mixed decimal/rational and refined dyadic centres, signed weights,
+        # zero coordinates, and a singleton at the origin.
+        x=(F(1,3),F(-17,10**18),F(1,2**140),F(7,11))
+        X=[x,tuple(-v for v in x),(F(0),)*4]
+        W=[F(5,13),F(5,13),F(-1,17)]
+        for b,orb in [(V.CentralBasis(5),V.central_orbits(X,W)),
+                      (V.GeneralBoxBasis(5),V.singleton_orbits("hyperball",X,W))]:
+            b.integrals=[V.radial_moment(a,False) for a in b.exps]
+            reference,_=V._central_exact_fmpq(b,orb,True)
+            self.assertEqual(V._central_integer_residual(b,orb),reference)
+            self.assertEqual(V.residual_jacobian(b,orb,False),(reference,None))
+
+        # LCM safety guard changes only the evaluation path, not the result.
+        huge=[(F(1,2**520),F(1,3),F(0),F(0))]
+        b=V.GeneralBoxBasis(2)
+        orb=V.singleton_orbits("tesseract",huge,[F(16)])
+        reference,_=V._central_exact_fmpq(b,orb,True)
+        self.assertIsNone(V._central_integer_residual(b,orb))
+        self.assertEqual(V.residual_jacobian(b,orb,False),(reference,None))
+
     def test_exact_streamed_singleton_float_bounds(self):
         X=[(F(1,3),F(1,5),F(1,7),F(1,11)),(F(-1,4),F(-1,5),F(1,8),F(-1,9))]
         W=[F(5),F(11)]

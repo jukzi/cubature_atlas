@@ -384,12 +384,55 @@ NEWTON_STEPS = 3
 PRECISION = Fraction(1, 2 ** 140)
 
 
+def _central_integer_residual(basis, orbits):
+    """Exact monomial residual with common coordinate/weight denominators.
+
+    At fixed total degree d, every weighted monomial has denominator
+    Dw*Dx**d.  Accumulate integer numerators, then reduce just once per
+    equation instead of performing a rational gcd for every node/monomial.
+    Arbitrary non-decimal inputs with huge LCMs use the rational fallback.
+    """
+    import flint
+    Z = flint.fmpz
+    dx = dw = 1
+    for orb, vals, w, g in orbits:
+        dw = math.lcm(dw, w.denominator)
+        for v in vals:
+            dx = math.lcm(dx, v.denominator)
+        if max(dx.bit_length(), dw.bit_length()) > 512:
+            return None
+    n = basis.n
+    exps = basis.exps
+    # Pair products reuse the first two and last two powers.
+    pairs = [(a,b) for a in range(n+1) for b in range(n+1-a)]
+    index = {ab:i for i,ab in enumerate(pairs)}
+    terms = [(index[a,b],index[c,d]) for a,b,c,d in exps]
+    out = [Z(0) for _ in terms]
+    for orb, vals, w, g in orbits:
+        weight = Z(w.numerator*(dw//w.denominator)*len(orb.points))
+        x = [Z(v.numerator*(dx//v.denominator)) for v in vals] if vals else [Z(0)]*4
+        powers = [[Z(1)] for _ in range(4)]
+        for i in range(4):
+            for _ in range(n):
+                powers[i].append(powers[i][-1]*x[i])
+        left = [weight*powers[0][a]*powers[1][b] for a,b in pairs]
+        right = [powers[2][c]*powers[3][d] for c,d in pairs]
+        for m,(i,j) in enumerate(terms):
+            out[m] += left[i]*right[j]
+    den = [dw*dx**d for d in range(n+1)]
+    return [Fraction(int(v),den[sum(a)])-I for v,a,I in zip(out,exps,basis.integrals)]
+
+
 def _central_exact_fmpq(basis, orbits, want_jac):
     """Exact rational monomial moments for an inversion-invariant basis."""
     try:
         import flint
     except ImportError:
         return None
+    if not want_jac:
+        integer = _central_integer_residual(basis, orbits)
+        if integer is not None:
+            return integer, None
     Q=flint.fmpq
     def q(v):return Q(v.numerator,v.denominator)
     def f(v):return Fraction(int(v.numerator),int(v.denominator))
