@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-18-474-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/shell/CA-H3-18-474-PI-TW.json",
+ "domain": "shell",
+ "degree": 18,
+ "points": 474,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cda5340503536309",
+ "stored": {
+  "res_bound": 2.0878575271267095e-16,
+  "res_ok": true,
+  "margin_exact": 0.003141116429064006,
+  "minw_exact": 0.0018127943862824005,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 1.5522148899487158e-12,
+  "equations": 1330,
+  "unknowns": 1330,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1191.89,
+ "ok_stored": true,
+ "ok_exist": true
+}
