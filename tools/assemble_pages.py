@@ -367,6 +367,8 @@ def assemble(dest, manifest):
             entry["omitted"] = True
         if not entry.get("omitted"):
             repair_preview_links(pr_dir, head["sha"])
+            if not (pr_dir / "index.html").exists():
+                entry["images_only"] = True  # rule-only PR: no site preview
             rule_images = load_rule_images_manifest(pr_dir)
             if rule_images:
                 entry["rule_images"] = rule_images
@@ -399,7 +401,9 @@ def comment(manifest):
         if current["state"] != "open" or current["head"]["sha"] != p["sha"]:
             continue
         url = preview_url(root, n, p["sha"])
-        if p.get("omitted"):
+        if p.get("images_only"):
+            body = MARKER + "\nRule images"
+        elif p.get("omitted"):
             body = MARKER + "\nLive preview unavailable: GitHub Pages size limit."
         else:
             body = MARKER + "\n[Live preview](" + url + ")"

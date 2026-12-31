@@ -335,6 +335,27 @@ class PagesTests(unittest.TestCase):
             self.assertIn("[Live preview]", writes[0][1][-1])
             self.assertNotIn("<picture>", writes[0][1][-1])
 
+    def test_images_only_comment_has_no_live_preview_link(self):
+        import json
+        rule = {"id": "CA-T2-03-4-PI-MPC", "domain": "triangle", "degree": 3, "points": 4, "quality": "PI",
+                "light": "a_light.png", "dark": "a_dark.png"}
+        sha = "c" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "previews.json"
+            manifest.write_text(json.dumps([{"number": 7, "sha": sha, "run": "https://example.com/r",
+                                             "images_only": True,
+                                             "rule_images": {"rules": [rule], "omitted": 0}}]), encoding="utf8")
+            calls = []
+            def fake_api(endpoint, *args):
+                calls.append((endpoint, args))
+                return {"state": "open", "head": {"sha": sha}} if endpoint.endswith("/pulls/7") else {}
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "PAGE_URL": "https://x.github.io/a/"}), \
+                    patch.object(p, "api", side_effect=fake_api), patch.object(p, "pages", return_value=[]):
+                p.comment(manifest)
+            body = [c for c in calls if "POST" in c[1]][0][1][-1]
+            self.assertNotIn("Live preview", body)
+            self.assertIn("a_light.png", body)
+
     def test_artifact_for_falls_back_to_success_filter_after_cancelled_burst(self):
         cancelled = [
             {"id": i, "conclusion": "cancelled", "head_repository": {"full_name": "owner/repo"}}
