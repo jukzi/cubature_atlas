@@ -7,7 +7,7 @@
  "points": 40,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Orbit elimination with symmetry C4 from CA-P3-13-142-PI-DW (142 -> 53 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
@@ -55,5 +55,6 @@
   [-0.03856480651247274, -0.04133958653777766, 0.8512758560161678, 0.013256297288573755]
  ],
  "embedding": {"degree": 5, "points": 21, "weights": [[0, 0.11050317427819675], [1, 0.1785837371763198], [2, 0.09934766976537092], [3, 0.08299118087333437], [4, 0.04643257023996592], [5, 0.01897159321437371], [6, 0.025489312056811056], [7, 0.028720842976246892], [8, 0.06414976176326757], [9, 0.11280139316308875], [10, 0.05989415003727895], [11, 0.148612847635479], [12, 0.027950955206143352], [13, 0.03644640404173549], [14, 0.021857766628585344], [15, 0.012887386908422397], [16, 0.07737732744309406], [17, 0.05304951791435528], [18, 0.0356848686293399], [19, 0.03960366109958256], [20, 0.051977212282341125]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"c81b46eec86d6345cb72cb2673f71b0359d74e6fbbab07cabbdc9fbc41053e85","stored_res_bound":2.474907351874933e-15,"mode":"joint-krawczyk","dist":2.7349137331992432e-11,"equations":176}}
+ "certificate": {"status":"proven","proved":true,"sha":"c81b46eec86d6345cb72cb2673f71b0359d74e6fbbab07cabbdc9fbc41053e85","stored_res_bound":2.474907351874933e-15,"mode":"joint-krawczyk","dist":2.7349137331992432e-11,"equations":176}},
+ "interpolation": {"degree": 4, "condition": 60.33933996406812}
 }
