@@ -7,7 +7,7 @@
  "points": 16,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Successive nearest physical node coalescence with a positive search floor; lower source CA-T4-02-5-PI-MPC. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: One-node elimination from CA-T4-04-17-PI-SLT with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
@@ -31,5 +31,6 @@
   [0.09807177279764384, 0.07841039987098065, 0.5074471788162553, 0.27105617345990307, 0.002863474574283713]
  ],
  "embedding": {"degree": 2, "points": 6, "weights": [[0, 0.007673894708564086], [1, 0.003630771849223046], [2, 0.0037397129964399805], [3, 0.0037761755969627454]], "status": "found", "quality": "PI", "extra_nodes": [[0.3256558934300602, 0.2196726101976562, 0.22156611806381274, 0.22515891889156894, 0.013141282347129989], [0.00792301346862725, 0.2037056533398545, 0.20043534849188008, 0.20194540674283892, 0.009704829168346833]],
- "certificate": {"status":"proven","proved":true,"sha":"ca6a62d35efd23b6c70cf22bb24046522d840ed643ce6a7331346f25d7c52203","stored_res_bound":9.355726860676948e-15,"mode":"joint-krawczyk","dist":1.6283774805989084e-10,"equations":85}}
+ "certificate": {"status":"proven","proved":true,"sha":"ca6a62d35efd23b6c70cf22bb24046522d840ed643ce6a7331346f25d7c52203","stored_res_bound":9.355726860676948e-15,"mode":"joint-krawczyk","dist":1.6283774805989084e-10,"equations":85}},
+ "interpolation": {"degree": 2, "condition": 4.286070461918601}
 }
