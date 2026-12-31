@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Warm lower-degree prescribed-weight continuation and node deletion with orthogonal collapsed basis; C3 symmetric, weights w_i = (1/2) sqrt(l1 l2 l3)_i / sum_j sqrt(l1 l2 l3)_j (not unknowns), only the orbit angles solved with Levenberg-Marquardt in the sphere angles (lambda = u^2), analytic Jacobian on the orthonormal Dubiner moments; start: nested rings of code/triangle_ring_start.py scaled to N nodes",
  "reproduce": {"script": "code/facet_tw_batch_warm.py", "seed": 1521, "command": "python code/theoretical_weights_sym.py --domain triangle --degrees 22 --out /tmp/tw/fill && python code/facet_tw_batch_warm.py --from-rule rules/atlas/asym/theoretical_weights/triangle/CA-T2-22-138-PI-TW.json --degree 21 --target 125 --seconds 75.0 --seed 1521 --initial-stride 5 --out out/tri21"},
@@ -140,5 +140,7 @@
   [0.39345834016922027, 0.3115562920559739, 0.008869408812602446],
   [0.29309351149976115, 0.4126322126253366, 0.008799086989487847],
   [0.3050354230391313, 0.31102736266359765, 0.008901871821468644]
- ]
+ ],
+ "embedding": {"degree":19,"status":"no_reduction","points":127,"reason":"numerically full column rank at degree 15"},
+ "interpolation": {"degree": 14, "condition": 37.978441573548466}
 }
