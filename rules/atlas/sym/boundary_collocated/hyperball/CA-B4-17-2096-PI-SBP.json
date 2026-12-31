@@ -2109,5 +2109,6 @@
  ],
  "method": "Orbit-by-orbit reduction of a fully symmetric product rule: smallest-mass orbit removed, positive orbit masses and invariant moments refitted.",
  "reproduce": {"script": "code/hyperball_orbit_reduce.py", "command": "python code/hyperball_orbit_reduce.py CA-B4-17-5160-PI-SBP.json --degree 17 --boundary --out results", "seed": null},
- "embedding": {"degree":15,"status":"unavailable","reason":"degree 13: requested work limit exceeded"}
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 11, "condition": 40288.362403199826}
 }
