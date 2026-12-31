@@ -222,7 +222,16 @@ def moment_residual(dom, n, X, W):
     """
     exps, exact = monomials(dom, n)
     d = DIM[dom]
-    powers = [np.vstack([X[:, c] ** k for k in range(n + 1)]) for c in range(d)]
+    # Consecutive powers need one multiplication per node, not a separate
+    # general-purpose exponentiation for every degree. Store the rows
+    # directly in the contiguous arrays used by the BLAS contractions.
+    powers = []
+    for c in range(d):
+        p = np.empty((n + 1, len(X)), dtype=float)
+        p[0] = 1.0
+        for k in range(1, n + 1):
+            np.multiply(p[k - 1], X[:, c], out=p[k])
+        powers.append(p)
     if d == 1:
         got = powers[0] @ W
     elif d == 2:
