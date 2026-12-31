@@ -196,6 +196,14 @@ def literature_family(dom, symmetry, slug):
 
 def literature_folders(rules, family=None, domain=None):
     """Enumerate canonical new leaf directories, never their metadata files."""
+    # Atlas IDs cannot match the year-labelled literature slugs or their
+    # multidimensional aliases. Only the two shared interval families also
+    # have a literature leaf. Avoid walking unrelated directories each
+    # time a search asks for its own family catalogue.
+    if family in ATLAS_FOLDERS:
+        if family not in INTERVAL_FOLDERS or domain not in (None, "interval"):
+            return
+        domain = "interval"
     root = Path(rules) / "literature"
     for dim in DIMENSIONS:
         dimension = root / dim
