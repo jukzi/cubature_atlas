@@ -38,3 +38,7 @@
 - TW q15 from q16/323, warm 3-node deletion then singleton deletion (`facet_tw_warm_degree.py`, seed1315) 323→272 (old283). Remaining N271 best orthogonal residual3.865e-5; stock residual6.66e-16, density2.848e-16, min separation .04059. Interval proof pending.
 
 - Embedded q7/9 H63/K33/S4, union92 (191→92): analytic Cartesian basis and independent jitter with successive shared-node/weight reduction (`embedded_cartesian_analytic.py`, seed1315). U91 upper deletion missed1.14e-3, lower deletion4.19e-3; extra merge best1.39e-11 exceeded acceptance. Stock residual9.19e-14, joint lower3.04e-13 distance1.14e-9; upper CI pending.
+
+- Embedded degree 9/11 H108/K65 U172 best1.377e-10 (seed1613), withheld.
+
+- Fixed-density degree20 warm descent from q21/788 (`facet_tw_batch_warm.py`, seeds1620,1621,1622): 788→728→680→660. N650 failed orthogonal residual4.396e-5. Stock moment residual1.145e-15, density1.686e-16, margin .00013007, separation .033252. Further reduction may still be possible; CI proof pending (#3977).

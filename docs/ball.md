@@ -24,3 +24,5 @@
 - TW q20: q19/478 direct resize560/561 best .675; lower-degree lift at570/560 fit q19 exactly but q20 missed (.704/.199), at550 failed q19 .217. No candidate.
 
 - EQW q21 (also covers q20): release the proven full-symmetric 1416-node grid to antipodal pairs and greedily remove moment-balanced pairs, then mapped Cartesian Gegenbauer Newton and separation recovery. Initial N1380 exact but clustered at 1.48e-8; pair spreading restores .00458 separation. Two further pair removals 1380→1378→1376, stock family PASS, raw2.12e-16, margin .01320, minsep .00415. Direct q20/1200 failed .07316; q21/1360 from1380 .00441, 1374/1372/1370 from1376 .01908/.01905/.01966. `ball_equal_central_reduce.py` (CI proof pending).
+
+- Embedded degree 7/9 H58/K32/U89 near-coincidence and rank loss, withheld.
