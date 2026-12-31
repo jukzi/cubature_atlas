@@ -798,6 +798,12 @@
     "n": 173
   },
   {
+    "n": 177,
+    "y": "2026",
+    "t": "I. Pihlajamaa and contributors: CubatureRules.jl. Julia package, MIT licence, Copyright (c) 2026. Seed tables src/data/triangle_s3_seeds.toml, square_d4_seeds.toml, disk_d4_seeds.toml and ball_oh_seeds.toml.",
+    "u": "https://github.com/IlianPihlajamaa/CubatureRules.jl"
+  },
+  {
     "n": 32,
     "y": "",
     "t": "A. Sommariva: Cubature rules on the triangle (simplex). University of Padova, online sets with 26 cited sources; the page shows no date (retrieved 2026-11-06).",

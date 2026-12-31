@@ -714,6 +714,12 @@ A. Sommariva: Cubature rules on the triangle (simplex). University of Padova, on
 
 J. Burkardt: Quadrature rule collections (cube_arbq_rule, tetrahedron_jaskowiec_rule, triangle_wandzura_rule and more). Online collection. <https://people.math.sc.edu/Burkardt/f_src/cube_arbq_rule/cube_arbq_rule.html> Online collection used for comparison.
 
+### I. Pihlajamaa and contributors: CubatureRules.jl. Julia package, MIT licence (2026). <https://github.com/IlianPihlajamaa/CubatureRules.jl>
+
+Its seed tables of fully symmetric positive interior rules for the triangle, square, disk and ball are stored in the family `pihlajamaa_2026` (made by `code/import_cubaturerules_seeds.py`); only rules with fewer nodes than the fully symmetric atlas rules at the time of the import are used.
+
+> No abstract available
+
 ## 2. Tried, not worthwhile
 
 ### M. A. Taylor, B. A. Wingate, L. P. Bos: Several new quadrature formulas for polynomial integration in the triangle. arXiv:math/0501496 (2005). <https://arxiv.org/abs/math/0501496>
