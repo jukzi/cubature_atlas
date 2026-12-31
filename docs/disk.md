@@ -34,3 +34,5 @@ The square of a reproducing kernel polynomial has degree 50. Evaluating it in th
 - EQW q20: direct warm nearest single deletion of q20/210 at 209–201 failed (best norm .000401 at209); alternate lower-count degree lifts not repeated. `round_equal_free_warm.py`.
 
 - EQW q20 warm q20/210 deletion N208–194 stalled (best orthogonal norm .001032 at 208, near-collision). Splitting q19/172, fitting q19, then lifting q20 at N202/198/194/190 also failed (best .009807 at198).
+
+- Embedded q11/13 K42/H57 (68→57; H56 best9.617e-10), q12/14 K54/H67 (84→67; H66 1.075e-12 joint failure, K53 9.382e-8). Warm high support + cert pruning (`embedded_high_seed.py`, `embedded_cert_prune.py`). Both stock and ordinary strict ≤2.8e-15, joint lower≤2.42e-16 distance≤3.17e-9.
