@@ -1555,7 +1555,17 @@ def check(dom, n, Xq, Wq):
     quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
     base = dict(margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
     ex = None
-    if dom == "pentatope" and len(Wq) % 5 == 0 and n >= 12:
+    if dom == "pentatope" and n >= 12 and len(Wq) == math.comb(n+4, 4):
+        # A square unisolvent system can be certified with fixed nodes.
+        # Avoid ill-conditioned nonlinear monomial Newton systems.
+        from pentatope_interpolatory_proof import prove_interpolatory
+        try:
+            ex = prove_interpolatory(n, Xq, Wq)
+        except (ArithmeticError, ValueError, MemoryError):
+            # A failed enclosure or resource guard must not remove the
+            # existing nonlinear proof route.
+            ex = None
+    if ex is None and dom == "pentatope" and len(Wq) % 5 == 0 and n >= 12:
         # At degree 12 the full Cartesian system may already exceed the
         # condition threshold. Try the smaller system before that solve.
         try:
