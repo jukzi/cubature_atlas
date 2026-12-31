@@ -1,0 +1,21 @@
+{
+  "id": "degani_schiff_tannor_2005",
+  "tag": "DST",
+  "role": "literature",
+  "name": {
+    "en": "Degani–Schiff 2005 (weight e^(−r²), literature)",
+    "de": "Degani–Schiff 2005 (Gewicht e^(−r²), Literatur)"
+  },
+  "short": {
+    "en": "Degani–Schiff e^(−r²)",
+    "de": "Degani–Schiff e^(−r²)"
+  },
+  "description": {
+    "en": "Four rules of degree 11, 13, 15 and 17 (26, 35, 46 and 57 nodes) for the integral of f(x,y) e^(−x²−y²) over the plane, found by the method of commuting extensions (I. Degani, J. Schiff, D. J. Tannor: Commuting extensions and cubature formulae, Numer. Math. 101 (2005) 479–500, doi:10.1007/s00211-005-0628-z) and published as tables on the web page of J. Schiff (https://u.math.biu.ac.il/~schiff/gc.html). The page prints 14 digits; code/import_degani_gaussian_plane.py refines them by minimum-norm Newton steps (shift against the printed digits about 1e-14).",
+    "de": "Vier Regeln der Grade 11, 13, 15 und 17 (26, 35, 46 und 57 Knoten) für das Integral von f(x,y) e^(−x²−y²) über die Ebene, gefunden mit der Methode der kommutierenden Erweiterungen (I. Degani, J. Schiff, D. J. Tannor: Commuting extensions and cubature formulae, Numer. Math. 101 (2005) 479–500, doi:10.1007/s00211-005-0628-z) und als Tabellen auf der Webseite von J. Schiff veröffentlicht (https://u.math.biu.ac.il/~schiff/gc.html). Die Seite druckt 14 Stellen; code/import_degani_gaussian_plane.py verfeinert sie mit Minimum-Norm-Newton-Schritten (Abweichung von den gedruckten Stellen etwa 1e-14)."
+  },
+  "references": [
+    176
+  ],
+  "author": "Degani, Schiff"
+}

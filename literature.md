@@ -381,6 +381,12 @@ Section 2 gives Möller's lower bound for centrally symmetric weights in explici
 
 > We study cubature formulas for d-dimensional integrals with an arbitrary symmetric weight function of tensor product form. We present a construction that yields a high polynomial exactness: for fixed degree l=5 or l=7 and large dimension, the number of knots is only slightly larger than the lower bound of Möller and much smaller compared to the known constructions. We also show, for any odd degree l=2k+1, that the minimal number of points is almost independent of the weight function. This is also true for the integration over the (Euclidean) sphere.
 
+### I. Degani, J. Schiff, D. J. Tannor: Commuting extensions and cubature formulae. Numer. Math. 101 (2005) 479–500. <https://doi.org/10.1007/s00211-005-0628-z>
+
+The tables of nodes and weights for the plane with the weight e^(−r²) (degrees 11, 13, 15, 17; 26, 35, 46, 57 nodes) are the family `degani_schiff_tannor_2005` in the domain `plane_gauss` (made by `code/import_degani_gaussian_plane.py`; the digits printed on the web page of J. Schiff are refined by Newton steps).
+
+> No abstract available
+
 ### C. Easwaran, L. Fialkow, S. Petrović: Can a minimal degree 6 cubature rule for the disk have all points inside? J. Comput. Appl. Math. 185 (2006), 144–165. <https://doi.org/10.1016/j.cam.2005.02.001>
 
 Theorem 1.1 supplies the positive inside lower bound for degree six on the disk. The family `easwaran_fialkow_petrovic_2006` contains optimal-size exterior rules on the disk and triangle.
