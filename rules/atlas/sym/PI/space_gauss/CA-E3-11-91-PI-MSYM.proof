@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-11-91-PI-MSYM",
+ "file": "rules/atlas/sym/PI/space_gauss/CA-E3-11-91-PI-MSYM.json",
+ "domain": "space_gauss",
+ "degree": 11,
+ "points": 91,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b4852ef01ee260b9",
+ "stored": {
+  "res_bound": 2.5096148224015713e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 1.5858264741460596e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 1.91185867461096e-15,
+  "equations": 16,
+  "unknowns": 16,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.15,
+ "ok_stored": true,
+ "ok_exist": true
+}
