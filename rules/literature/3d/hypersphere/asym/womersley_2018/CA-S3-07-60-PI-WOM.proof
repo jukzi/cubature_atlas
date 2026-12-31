@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-07-60-PI-WOM",
+ "file": "rules/literature/3d/hypersphere/asym/womersley_2018/CA-S3-07-60-PI-WOM.json",
+ "domain": "sphere3",
+ "degree": 7,
+ "points": 60,
+ "quality": "PI",
+ "status": null,
+ "sha": "824a71f31f077a0c",
+ "stored": {
+  "res_bound": 1.1336163492797997e-16,
+  "res_ok": true,
+  "margin_exact": -1.7788844130601531e-16,
+  "minw_exact": 0.32898681336964525,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "antipodal-sphere3-krawczyk",
+  "dist": 1.2969458179515465e-13,
+  "pos": true,
+  "neg": false,
+  "equations": 114,
+  "unknowns": 150,
+  "box": 6.57040426974153e-15,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.1,
+ "ok_stored": true,
+ "ok_exist": true
+}
