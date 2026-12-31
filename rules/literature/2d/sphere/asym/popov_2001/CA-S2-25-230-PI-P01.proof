@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-25-230-PI-P01",
+ "file": "rules/literature/2d/sphere/asym/popov_2001/CA-S2-25-230-PI-P01.json",
+ "domain": "sphere",
+ "degree": 25,
+ "points": 230,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "93c1275aae83a7b2",
+ "stored": {
+  "res_bound": 2.4785068871890774e-16,
+  "res_ok": true,
+  "margin_exact": -2.384851342628645e-16,
+  "minw_exact": 0.04758504695188707,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.961799716456064e-16,
+  "mode": "sym24",
+  "equations": 29,
+  "unknowns": 29,
+  "dist": 4.977696032271526e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.61,
+ "ok_stored": true,
+ "ok_exist": true
+}

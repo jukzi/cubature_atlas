@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-12-62-PI-P01",
+ "file": "rules/literature/2d/sphere/asym/popov_2001/CA-S2-12-62-PI-P01.json",
+ "domain": "sphere",
+ "degree": 12,
+ "points": 62,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "e5327364e314d0de",
+ "stored": {
+  "res_bound": 2.1519857634061742e-16,
+  "res_ok": true,
+  "margin_exact": -2.2346624648169855e-16,
+  "minw_exact": 0.17835969131022877,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.781162725023975e-16,
+  "mode": "sym24",
+  "equations": 8,
+  "unknowns": 8,
+  "dist": 1.6282302576050252e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.35,
+ "ok_stored": true,
+ "ok_exist": true
+}

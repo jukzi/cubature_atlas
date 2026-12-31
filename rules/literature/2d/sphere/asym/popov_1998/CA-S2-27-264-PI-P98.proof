@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-27-264-PI-P98",
+ "file": "rules/literature/2d/sphere/asym/popov_1998/CA-S2-27-264-PI-P98.json",
+ "domain": "sphere",
+ "degree": 27,
+ "points": 264,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "b35420d4a622ae0b",
+ "stored": {
+  "res_bound": 3.596293019044112e-16,
+  "res_ok": true,
+  "margin_exact": -2.0740168509455486e-16,
+  "minw_exact": 0.04112118432462517,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3003497357602374e-15,
+  "mode": "sym24",
+  "equations": 33,
+  "unknowns": 33,
+  "dist": 6.435007449996113e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.96,
+ "ok_stored": true,
+ "ok_exist": true
+}
