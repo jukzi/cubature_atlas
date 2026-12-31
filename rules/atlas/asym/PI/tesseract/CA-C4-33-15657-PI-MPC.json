@@ -8,7 +8,7 @@
  "family": "minimal_pointcount_for_degree_n_PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "Full-symmetry orbit warm elevation/reduction from CA-C4-33-15688-PI-MSYM, optimized nodes and weights; invariant analytic Jacobian. Source method: Node elimination on fully symmetric orbits (orbit deletion and collapse) from a random linear-programming start, Levenberg-Marquardt with an orthonormal invariant basis built by Vandermonde-with-Arnoldi.",
  "reproduce": {"script": "code/four_d_warm_search.py", "seed": 900, "command": "python code/orbit_elim_4d.py --domain tesseract --degree 33 --seed 900 --seconds 240 --out results --lp-power 0.7 --basis legendre && python code/four_d_warm_search.py --domain tesseract --degree 33 --family minimal_pointcount_for_degree_n_PI --from-rule rules/atlas/sym/PI/tesseract/CA-C4-33-15688-PI-MSYM.json --max-nodes 15687 --seed 1673551506 --seconds 153.0 --tries 8 --out results"},
@@ -15670,5 +15670,6 @@
   [0.0, 0.4081279556152311, 0.0, 0.0, 0.003952788352054901],
   [-0.4081279556152311, 0.0, 0.0, 0.0, 0.003952788352054901],
   [0.4081279556152311, 0.0, 0.0, 0.0, 0.003952788352054901]
- ]
+ ],
+ "embedding": {"degree":31,"status":"unavailable","reason":"degree 23: 17550 x 15657 basis, estimated workspace 20286 MiB exceeds 7450 MiB available"}
 }
