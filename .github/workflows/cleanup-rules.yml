@@ -1,0 +1,78 @@
+name: Daily rule cleanup
+
+# Once a day (and by hand): tools/cleanup_rules.py finds own atlas rules that a better rule of the same
+# family and domain makes unnecessary (same degree with fewer nodes, or higher degree with at most as many
+# nodes; PO rules also fall to a PI rule of any family). Literature rules, copy sources, rules named in
+# tests or programs, rules touched by open pull requests and the last rule of a degree cell are kept.
+#
+# Safety: the scheduled run only deletes and opens a pull request when the repository variable
+# CLEANUP_ENABLED is "true"; otherwise it only writes the report into the job summary (dry run). A manual
+# run deletes when the input "apply" is set. The pull request is never merged automatically (it adds no
+# new rule), a person reviews the table of removed rules.
+#
+# Token: with the optional secret AUTO_SEARCH_TOKEN the pull request also starts the normal checks;
+# with the default GITHUB_TOKEN it does not (a GitHub rule).
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Delete the rules and open a pull request (otherwise dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: cleanup-rules
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.AUTO_SEARCH_TOKEN || secrets.GITHUB_TOKEN }}
+      APPLY: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'schedule' && vars.CLEANUP_ENABLED == 'true') }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Find superseded rules
+        run: |
+          python3 tools/cleanup_rules.py --report "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Delete them and open a pull request
+        if: env.APPLY == 'true'
+        run: |
+          set -euo pipefail
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '[.[] | select(.head.ref | startswith("ai/cleanup-daily-"))] | length')
+          if [ "$open" != "0" ]; then
+            echo "A cleanup pull request is still open; nothing to do."
+            exit 0
+          fi
+          python3 tools/cleanup_rules.py --apply --report "$RUNNER_TEMP/report.md"
+          if [ -z "$(git status --porcelain rules)" ]; then
+            echo "Nothing to remove."
+            exit 0
+          fi
+          branch="ai/cleanup-daily-$(date -u +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A rules
+          git commit -m "Remove rules that a better rule of the same family makes unnecessary"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          {
+            echo "Daily cleanup by \`tools/cleanup_rules.py\` (workflow Daily rule cleanup)."
+            echo
+            cat "$RUNNER_TEMP/report.md"
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base main --head "$branch" --title "Remove superseded rules ($(date -u +%Y-%m-%d))" --body-file "$RUNNER_TEMP/body.md"
