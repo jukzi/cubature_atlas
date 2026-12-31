@@ -4,8 +4,7 @@
 auto_search.py
 ==============
 
-One unattended search attempt for a better cube rule, used by the scheduled
-GitHub workflow `.github/workflows/auto_search.yml`.
+One unattended standalone search attempt for a better cube rule.
 
 What it does
 ------------
@@ -483,7 +482,7 @@ def main():
     body = "\n".join([
         "## What was computed",
         "",
-        "The scheduled automatic search (`.github/workflows/auto_search.yml`, `tools/auto_search.py`) found a smaller PI rule on the cube [-1,1]³:",
+        "The automatic search (`tools/auto_search.py`) found a smaller PI rule on the cube [-1,1]³:",
         "",
         "| | |",
         "|---|---|",
