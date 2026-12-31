@@ -7,7 +7,7 @@
  "points": 612,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g2",
  "method": "Equal weights, orbits of the group central (invariant equations only); Levenberg-Marquardt on an orthonormal polynomial basis from random starts, then node removal by continuation in the weight of the removed node.",
  "reproduce": {"script": "code/equal_reduce_4d.py", "seed": 2, "command": "python code/equal_reduce_4d.py tesseract 11 --group central --seed 2 --stop 612 --seconds 150 --candidates 100 --hop 30 --hopit 80 --out results --start 680"},
@@ -624,5 +624,7 @@
   [0.9623700611728808, 0.0500059930362478, 0.5690201471389092, -0.9391813161133923, 0.026143790849673203],
   [-0.3542241069815378, -0.8274840086692979, -0.6333502533279753, 0.5987170495034305, 0.026143790849673203],
   [0.5569346614318701, 0.6701964759833575, -0.6556123431997692, -0.6211984771897948, 0.026143790849673203]
- ]
+ ],
+ "embedding": {"degree":9,"status":"unavailable","reason":"degree 9: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 55067.66706532873}
 }
