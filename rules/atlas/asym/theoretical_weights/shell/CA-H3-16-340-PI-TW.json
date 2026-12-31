@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "New shell density normalized over unrestricted warm nodes, radial cosine parametrization and reduced moment Newton fits. New shell density normalized over antipodal pairs; rotated warm degree continuation and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_density_release.py", "seed": 182517, "command": "python code/shell_density_warm.py --degree 17 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-15-278-PI-TW.json --counts 400 --seconds 60 --seed 182517 --out results/start && python code/shell_density_warm.py --degree 17 --from-rule results/start/CA-H3-17-400-PI-TW.json --counts 398 396 394 392 390 388 386 384 382 380 378 376 374 372 370 368 366 364 362 360 358 --seconds 180 --seed 182517 --out results && python code/shell_density_release.py --degree 16 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-17-358-PI-TW.json --counts 340 330 320 312 --seconds 29 --seed 2026123110 --out results"},
@@ -353,5 +353,7 @@
   [-0.4673225282010952, 0.06517977782520566, -0.6179799594386419, 0.015915376181087404],
   [-0.1202625823833056, 0.8079595196555978, 0.07336585257472845, 0.015369399870397251],
   [0.07832370954849184, 0.6845981494018267, -0.7183232889161971, 0.0030615021169938085]
- ]
+ ],
+ "embedding": {"degree":14,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 19.096262897045165}
 }

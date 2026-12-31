@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Equal weights; radial cosine parametrization and reduced moment Newton fits. Equal-mass antipodal union of independently rotated lower-degree rules, balanced thinning and moment continuation.",
  "reproduce": {"script": "code/shell_equal_polar.py", "seed": 4211, "command": "OPENBLAS_NUM_THREADS=1 python code/shell_equal_warm.py --source rules/atlas/asym/equal_weights/shell/CA-H3-09-78-PI-EQW.json --points 156 150 144 138 132 128 124 120 --seconds 145 --out results && python code/shell_equal_polar.py --degree 10 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-11-144-PI-EQW.json --counts 132 124 118 112 108 104 100 --seconds 65 --asymmetric --seed 2026123110 --out results"},
@@ -137,5 +137,7 @@
   [0.2258041409568073, 0.009405604560270855, -0.7800753733206048, 0.02955799539667816],
   [0.4790592882724038, 0.8259253539869352, -0.034414133366821996, 0.02955799539667816],
   [0.18960224864707734, -0.5058449672021739, -0.5948487036643161, 0.02955799539667816]
- ]
+ ],
+ "embedding": {"degree":8,"status":"no_reduction","points":124,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 7, "condition": 544.1823180392237}
 }

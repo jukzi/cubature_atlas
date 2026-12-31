@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "New shell density normalized over unrestricted warm nodes, radial cosine parametrization and reduced moment Newton fits. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/shell_density_release.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py shell 5 TW 14 16 18 20 22 24 26 28 30 32 34 36 --central --tries 8 --out /tmp/o/twr && python code/shell_density_release.py --degree 4 --from-rule rules/atlas/asym/theoretical_weights/shell/CA-H3-05-16-PI-TW.json --counts 15 14 13 12 11 --seconds 30 --seed 2026123110 --out results"},
@@ -27,5 +27,8 @@
   [0.7465124089356292, -0.2779338789251209, 0.45742167904191505, 0.2846253380277692],
   [-0.2976235667817771, 0.705340932635604, -0.25896423606764424, 0.37483370641231867],
   [-0.6918203263460532, -0.33651881786077886, -0.2510140996976021, 0.37443758015002404]
- ]
+ ],
+ "embedding": {"degree":2,"status":"found","points":10,"quality":"PI","weights":[[0,0.4565005937379691],[2,0.10307591146877369],[4,0.20451848793943994],[5,0.2041612131282048],[7,0.7278197125427267],[9,0.6156614584521152],[10,0.45589080498693674],[11,0.30616680208940544],[12,0.2978379214383858],[13,0.2935585234041344]],
+ "certificate": {"status":"proven","proved":true,"sha":"e2ac0eec3bc4bed511d7a14d0c3ad30f1379e0a1375d8e50a74d6c3dd9bab5fb","stored_res_bound":8.676570753535015e-17,"mode":"upper-box-lower-weights","dist":6.60345158383516e-09,"equations":10,"proof_sha":"451d5b89aacc255eb3f8b2361809b9da8ceca80f89fceed8f0e6f3db9e99aa27"}},
+ "interpolation": {"degree": 2, "condition": 1.8515703875817622}
 }

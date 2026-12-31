@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Equal weights; radial cosine parametrization and reduced moment Newton fits. Equal weights; radial cosine parametrization and reduced moment Newton fits. Warm union of two rotated degree-11 designs, inward-margin damping, balanced pair elimination and final undamped minimum-norm correction; Equal-mass antipodal union of independently rotated lower-degree rules, balanced thinning and moment continuation.",
  "reproduce": {"script": "code/shell_equal_polar.py", "seed": [4211, 4213, 42131], "command": "OPENBLAS_NUM_THREADS=1 python code/shell_equal_warm.py --source rules/atlas/asym/equal_weights/shell/CA-H3-09-78-PI-EQW.json --points 156 150 144 138 132 128 124 120 --seconds 145 --out results && OPENBLAS_NUM_THREADS=1 python code/shell_equal_margin.py --source rules/atlas/asym/equal_weights/shell/CA-H3-11-144-PI-EQW.json --degree 13 --points 288 270 258 246 234 224 216 --seed 4213 --seconds 65 --out shell13_first && OPENBLAS_NUM_THREADS=1 python code/shell_equal_margin.py --source shell13_first/CA-H3-13-288-PI-EQW.json --degree 13 --points 286 284 282 280 278 276 274 272 270 268 266 264 262 260 258 --seed 42131 --seconds 65 --out shell13_reduced && python code/shell_equal_polar.py --degree 12 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-13-260-PI-EQW.json --counts 238 218 198 180 170 165 160 --seconds 65 --asymmetric --seed 2026123110 --out results && python code/shell_equal_polar.py --degree 12 --from-rule results/CA-H3-12-218-PI-EQW.json --counts 216 214 212 210 --seconds 29 --asymmetric --seed 2026123111 --out results"},
@@ -227,5 +227,7 @@
   [0.5722848108308322, -0.2687684846130556, 0.15849602643485433, 0.01712706275321538],
   [0.1330470035948558, 0.1273351389381855, 0.8242138827295392, 0.01712706275321538],
   [0.3905164275189607, -0.2636141891546016, -0.4769775163288058, 0.01712706275321538]
- ]
+ ],
+ "embedding": {"degree":10,"status":"no_reduction","points":214,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 8, "condition": 29.40588500300928}
 }
