@@ -34,3 +34,6 @@ The square of a reproducing kernel polynomial has degree 50. Evaluating it in th
 - EQW q20: direct warm nearest single deletion of q20/210 at 209–201 failed (best norm .000401 at209); alternate lower-count degree lifts not repeated. `round_equal_free_warm.py`.
 
 - EQW q20 warm q20/210 deletion N208–194 stalled (best orthogonal norm .001032 at 208, near-collision). Splitting q19/172, fitting q19, then lifting q20 at N202/198/194/190 also failed (best .009807 at198).
+
+- Embedded q16/18 H112/K82 warm q25/114 upper q21/84 lower: short fit2.52e-11, extended 35s fit1.85e-13 but failed stock pair acceptance. H114/K86 best8.267e-12 also not admissible. q17/19 H118/K85 best1.309e-8; no candidate.
+- Fixed mass degree 16 from proven q17/128: unrestricted polar Zernike Newton and cyclic fresh starts failed; gradual single-mass fade .8→0, deleting then jittering near pairs, gives 127→126 (residual4.37e-15, margin .02807, sep .000534). q125 fade failed best5.68e-4; q18 from q19/172→170, smaller169–164 failed best6.78e-4. `disk_equal_fade.py`, `round_equal_free_warm.py`.

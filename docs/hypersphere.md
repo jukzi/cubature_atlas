@@ -6,3 +6,6 @@
 - S3 even EQW from q11/120, q15/336, q19/720 via warm unrestricted balanced deletion: q10 N116–99 best orthogonal .04207; q14 N332–324 best .01144; q18 N716/712 best .007977; no candidate. Use antipodal or other structured starts for large S3 to suit certifiable proof dispatch.
 
 - Embedded q4/6: exact high42 and lower20 starting union after coordinate overlap H60/K20, all shared; H59 five high-only deletion fits failed min .002088. Stock upper1.75e-12 and strict joint lower1.145e-13 distance1.43e-10; seed723, `embedded_union_warm.py`.
+
+- Hypersphere equal (and therefore theoretical) weights at even degrees using unrestricted harmonic Newton on unit tangent spaces, balanced deletion: q8/114→97, lower96–93 best .000485; q12/308→275, lower274/273 failed .00013045/.00026925. Stock residuals <=1.44e-15 and separation >=.31278. `round_equal_free_warm.py`.
+- Hypersphere q16/624→599 same approach, residual1.41e-15, separation .23908; N598 best2.10e-5 and N597 .02152 failed. EQW and TW identical surface weights.

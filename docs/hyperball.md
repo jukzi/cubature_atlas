@@ -33,3 +33,5 @@
 
 - New-density Hyperball TW q14/780 (C15 frequencies1,4, 203 invariants; 900→780, eight deletion fits to765 failed best2.26e−4), q15/864 (C16 frequencies1,7, 211 invariants;1056→864, eight 848 deletions failed best1.35e−4). Stock numerical/family checks passed both residual ≤1.80e−15, density deviation ≤2.72e−16, margins .00673/.00708, separations .15060/.16634. `hyperball_cyclic_tw.py` seeds202612310414/15. CI rigorous proof pending.
 - TW q16/1254 (C19 frequencies1,7, 254 invariants;1387→1254; N1235 misses best1.818e−3 through seven attempts). Stock raw4.12e−15, density dev1.88e−16, margin .005407, separation .13944. Seed202612310416. Next promising q17 C20 f7 (268 invariant equations; target ~1370, start 75 orbits). No change to solver/checks.
+
+- Equal-weight q10 released from q11/300, 299 valid (residual1.44e-15, margin.0436 sep.1922), 296 best .004244. Orthogonal radial basis with projected minimum-norm Newton, `round_equal_free_warm.py`. q12 C21/f8 cyclic cold 546→462 30 attempts (85 invariant equations), best .15473 at N547, failed; no oversize candidate.

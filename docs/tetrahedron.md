@@ -85,3 +85,5 @@ Sweep over `--extra-unk` 0, 4, 8, 12 and `--r0` 0.72, 0.76 with `--dr 0.86`, 1 t
 - Embedded q4/6 K12/H29 fully shared PI, stock35/44; K11 best .04425, H28 best .003778. q5/7 H39 K18/20 best .02399. Joint lower7.804e-15 dist5.614e-12; upper2.4e-14 dist9.4e-12; stock family PASS. Seed482.
 
 - Embedded q2/4 K6/H11, q3/5 K6/H18 after reductions H21→20→19→18. q4 H10 failed .09823; q5 11 H17 deletions failed best .06520; q4 K5 deletion .0000003549. Both locally joint and upper strict proven.
+
+- Embedded q6/8 K35/H62→59, q7/9 K50/H86→83: higher-degree warm coordinates (q10/73 and q11/91), Hungarian support matching and joint-certified single-node deletion. Stock upper residual4.68e-14/4.16e-17, joint distances2.40e-10/9.36e-14. H58 best .007129, K34/H59 .0009074; H82 best2.315e-9, K49/H83 best6.158e-6. Initial H78/K45 q9 failed .00194.
