@@ -7,7 +7,7 @@
  "points": 5,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive basic feasible Hermite moment representation on randomly rotated Gauss–Hermite product supports and isotropic random points, followed by square Lagrange weight solve.",
@@ -19,5 +19,6 @@
   [-0.38363736329186127, -0.9380243760043906, 0.9716228660972012, -0.16994601962123682, 1.730170042476547],
   [0.6828540267897384, 0.23812516889438018, -1.7728518811614085, -0.8201908112460181, 2.2301317543070867],
   [0.26449812067260015, 0.02967361236502445, 0.8498400856438308, 0.7571944713264115, 3.8077090101605875]
- ]
+ ],
+ "embedding": {"status":"not_applicable"}
 }
