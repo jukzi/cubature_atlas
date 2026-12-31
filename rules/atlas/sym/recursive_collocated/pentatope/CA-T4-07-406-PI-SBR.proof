@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-07-406-PI-SBR",
+ "file": "rules/atlas/sym/recursive_collocated/pentatope/CA-T4-07-406-PI-SBR.json",
+ "domain": "pentatope",
+ "degree": 7,
+ "points": 406,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d6f01e2aa3b41c2c",
+ "stored": {
+  "res_bound": 1.0071279520000001e-16,
+  "res_ok": true,
+  "margin_exact": -6e-17,
+  "minw_exact": 1.3888888889342594e-10,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 7.958505723646086e-12,
+  "pos": true,
+  "neg": false,
+  "equations": 13,
+  "unknowns": 51,
+  "orbits": 19,
+  "dev": 7.958505723646086e-12,
+  "box": 9.43439630575187e-32,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.28,
+ "ok_stored": true,
+ "ok_exist": true
+}
