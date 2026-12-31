@@ -7,7 +7,7 @@
  "points": 17,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Original 32-digit numerical table; all coordinates and weights unchanged.",
@@ -31,5 +31,7 @@
   [-0.5727384635048094, -0.7801254046146758, 0.1308344249522887, 1.9707002552732344, 0.19487782404310433],
   [0.9492372270769389, 0.9832341227161744, -0.06449406741549274, -0.23973045209024985, 0.8364571382030228]
  ],
- "embedding": {"degree": 2, "points": 7, "weights": [[0, 2.325988569513217], [1, 0.566661798726602], [2, 0.5666617987266012], [3, 1.3868550861032813], [4, 0.8634557332815477], [5, 2.7731263286348273], [6, 1.386855086103281]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 2, "points": 7, "weights": [[0, 2.325988569513217], [1, 0.566661798726602], [2, 0.5666617987266012], [3, 1.3868550861032813], [4, 0.8634557332815477], [5, 2.7731263286348273], [6, 1.386855086103281]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"c60f32c03a095422be8f99f6edd65788d0a8bdf984df54d69a4aec4c60909181","stored_res_bound":5.308193720511701e-15,"mode":"joint-krawczyk","dist":1.5270611584592387e-12,"equations":85}},
+ "interpolation": {"degree": 2, "condition": 9.939739388133143}
 }
