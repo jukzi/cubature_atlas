@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Constant theoretical density on the unit hypersphere; exact equal-weight coordinates and weights. Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Exact copy of rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-13-308-PI-GR13.json; nodes and weights unchanged. Published SO(3) equal-weight quadrature. Convert each published rounded rotation matrix to its unit quaternion (SciPy Rotation.from_matrix), duplicate antipodes, multiply normalized rotation weights by π². No cubature fit, no weight renormalization; mathematical coordinate conversion only.",
  "reproduce": {"script": "code/round_equal_free_warm.py", "seed": 42, "command": " && python code/round_equal_free_warm.py --source rules/atlas/asym/equal_weights/hypersphere/CA-S3-13-308-PI-EQW.json --degree 12 --counts 307 306 304 302 300 296 290 280 --seed 42 --seconds 80 --out results && python code/round_equal_free_warm.py --source results/CA-S3-12-280-PI-EQW.json --degree 12 --counts 279 278 277 276 275 274 273 272 --seed 42 --seconds 65 --out results"},
  "nodes": [
@@ -287,5 +287,7 @@
   [0.051730690331878965, -0.054792885298197425, -0.08601626556177586, -0.9934399214131129, 0.07177894109883169],
   [0.18310188136778544, -0.6799646417425788, -0.7052482734411384, -0.08213805346949409, 0.07177894109883169],
   [0.46704722833151735, 0.3332995671638296, -0.6507677651062075, -0.49727215982289164, 0.07177894109883169]
- ]
+ ],
+ "embedding": {"degree":10,"status":"unavailable","reason":"degree 8: requested work limit exceeded"},
+ "interpolation": {"degree": 7, "condition": 2.779309894584722}
 }

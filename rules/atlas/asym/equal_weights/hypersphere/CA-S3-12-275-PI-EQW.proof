@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-12-275-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/hypersphere/CA-S3-12-275-PI-EQW.json",
+ "domain": "sphere3",
+ "degree": 12,
+ "points": 275,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0abe63027821d3d2",
+ "stored": {
+  "res_bound": 1.0516761073109475e-14,
+  "res_ok": true,
+  "margin_exact": -2.101612651519492e-16,
+  "minw_exact": 0.07177894109883169,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "equal-free-sphere3-krawczyk",
+  "dist": 1.34523397722804e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 1093,
+  "unknowns": 1100,
+  "box": 6.8150344841525225e-12,
+  "quality_proved": "PI"
+ },
+ "seconds": 12.29,
+ "ok_stored": true,
+ "ok_exist": true
+}

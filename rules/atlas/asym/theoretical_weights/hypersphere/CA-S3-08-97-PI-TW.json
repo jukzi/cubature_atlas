@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Constant theoretical density on the unit hypersphere; exact equal-weight coordinates and weights. Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Antipodal pairs fitted to homogeneous octics with uniform surface weights.",
  "reproduce": {"script": "code/round_equal_free_warm.py", "seed": 71, "command": "python code/sphere3_design9.py 57 71 --out results && python code/round_equal_free_warm.py --source rules/atlas/asym/equal_weights/hypersphere/CA-S3-09-114-PI-EQW.json --degree 8 --counts 113 112 110 108 106 104 102 100 98 --seed 42 --seconds 65 --out results && python code/round_equal_free_warm.py --source results/CA-S3-08-98-PI-EQW.json --degree 8 --counts 97 96 95 94 93 --seed 42 --seconds 65 --out results"},
  "nodes": [
@@ -109,5 +109,7 @@
   [0.21616625422794108, 0.31591653183134116, -0.5012483753521276, -0.7760276809853957, 0.20349699796060533],
   [-0.06902959834760619, -0.8683147997715296, -0.49113673171032657, -0.007002414911688748, 0.20349699796060533],
   [0.571228880071507, -0.3680804903518518, -0.3077888319639964, 0.6659432063718581, 0.20349699796060533]
- ]
+ ],
+ "embedding": {"degree":6,"status":"no_reduction","points":97,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 6.044895680441152}
 }

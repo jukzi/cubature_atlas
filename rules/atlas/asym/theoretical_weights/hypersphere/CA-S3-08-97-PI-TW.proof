@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-08-97-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hypersphere/CA-S3-08-97-PI-TW.json",
+ "domain": "sphere3",
+ "degree": 8,
+ "points": 97,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e31ba5146bbc3a81",
+ "stored": {
+  "res_bound": 1.8211340206185568e-16,
+  "res_ok": true,
+  "margin_exact": -2.1037056662776296e-16,
+  "minw_exact": 0.20349699796060533,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "equal-free-sphere3-krawczyk",
+  "dist": 2.9405905932584053e-12,
+  "pos": true,
+  "neg": false,
+  "equations": 381,
+  "unknowns": 388,
+  "box": 1.4897194085261058e-13,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.07,
+ "ok_stored": true,
+ "ok_exist": true
+}
