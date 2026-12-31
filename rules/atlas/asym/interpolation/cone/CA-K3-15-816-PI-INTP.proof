@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-15-816-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/cone/CA-K3-15-816-PI-INTP.json",
+ "domain": "cone",
+ "degree": 15,
+ "points": 816,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4b9f7a9519d307a2",
+ "stored": {
+  "res_bound": 4.3763109873176373e-16,
+  "res_ok": true,
+  "margin_exact": 0.0025265213328543035,
+  "minw_exact": 2.0256976974130357e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 1.0051921984688653e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 816,
+  "unknowns": 3264,
+  "rotation_order": 1,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 9.051921974636729e-14,
+  "dw": 3.7082260454369263e-16
+ },
+ "seconds": 154.98,
+ "ok_stored": true,
+ "ok_exist": true
+}
