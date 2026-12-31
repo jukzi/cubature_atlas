@@ -7,7 +7,7 @@
  "points": 23,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Warm low rule: CA-B2-06-11-PI-MPC. Positive warm union, merged shared coordinates, and sequential high-only elimination. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Symmetric orbit search on the unit disk (code/disk_search.py): group D_5, deterministic ring start, bounded Levenberg-Marquardt on the invariant Zernike equations",
@@ -37,5 +37,7 @@
   [-0.03225337733822511, -0.5168893498778174, 0.29260397918166736],
   [0.4690766568926645, -0.2484999899928779, 0.2744823637186001]
  ],
- "embedding": {"degree": 6, "points": 11, "weights": [[0, 0.07835701027740978], [1, 0.2170999596150684], [2, 0.4629381980832218], [3, 0.2768307250998761], [4, 0.13999269687709254], [5, 0.46565100444790974], [6, 0.30235755044926044], [7, 0.3100413889615778], [8, 0.20173021472449063], [9, 0.5126436452394588], [10, 0.17395025981442647]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 6, "points": 11, "weights": [[0, 0.07835701027740978], [1, 0.2170999596150684], [2, 0.4629381980832218], [3, 0.2768307250998761], [4, 0.13999269687709254], [5, 0.46565100444790974], [6, 0.30235755044926044], [7, 0.3100413889615778], [8, 0.20173021472449063], [9, 0.5126436452394588], [10, 0.17395025981442647]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"51e8432545c33493b84cef5ce9c37cf1ea1984928c43773e235a6966fd188ee7","stored_res_bound":1.599396606445353e-13,"mode":"joint-krawczyk","dist":3.5899642633618894e-10,"equations":73}},
+ "interpolation": {"degree": 5, "condition": 2961853251838.233}
 }

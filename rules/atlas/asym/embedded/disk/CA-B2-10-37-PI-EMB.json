@@ -7,7 +7,7 @@
  "points": 37,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive warm union, merged shared coordinates, and sequential high-only elimination. Warm low rule: CA-B2-08-16-PI-MPC. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Weights proportional to sqrt(1-r^2): damped Newton steps on the Zernike moments with nodes lifted to a hemisphere (odd degrees as antipodal pairs), then node removal and refit.",
@@ -51,5 +51,7 @@
   [0.3878881125066035, -0.9217038843579712, 0.03051438550794701],
   [0.8511077217747873, 0.3725877682569213, 0.09031985353518053]
  ],
- "embedding": {"degree": 8, "points": 16, "weights": [[0, 0.3494952253738168], [1, 0.1741815935809865], [2, 0.16948635475355808], [3, 0.16310186027913645], [4, 0.16309697251748517], [5, 0.16857787892802148], [6, 0.1052467507106131], [7, 0.08250699363318428], [8, 0.0533962999473624], [9, 0.07869914187314062], [10, 0.10427562559465473], [11, 0.3261757832163477], [12, 0.30076536205010246], [13, 0.2803456862011627], [14, 0.2973505189572995], [15, 0.3248906059729209]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 8, "points": 16, "weights": [[0, 0.3494952253738168], [1, 0.1741815935809865], [2, 0.16948635475355808], [3, 0.16310186027913645], [4, 0.16309697251748517], [5, 0.16857787892802148], [6, 0.1052467507106131], [7, 0.08250699363318428], [8, 0.0533962999473624], [9, 0.07869914187314062], [10, 0.10427562559465473], [11, 0.3261757832163477], [12, 0.30076536205010246], [13, 0.2803456862011627], [14, 0.2973505189572995], [15, 0.3248906059729209]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"ac397c233dc4aedd1e116d3ca08724ca9c8e3eb9a33a41d4cf469e028a067642","stored_res_bound":4.647943531436335e-16,"mode":"joint-krawczyk","dist":4.415257569617888e-13,"equations":111}},
+ "interpolation": {"degree": 6, "condition": 7.131839825308359}
 }
