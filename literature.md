@@ -533,6 +533,12 @@ Fully symmetric PI triangle rules of degrees 21 to 24 and rotationally symmetric
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper uses minimal symmetry-invariant orthonormal polynomial bases with nonlinear least-squares solving to construct new fully symmetric and rotationally symmetric cubature rules on the triangle.
 
+### A. S. Popov: Cubature formulas on a sphere invariant under the dihedral group D2h. Siberian Electronic Mathematical Reports 13 (2016), 252–259. <https://doi.org/10.17377/semi.2016.13.018>
+
+Positive sphere rules with symmetry under coordinate-plane reflections.
+
+> The work constructs sphere cubature invariant under the dihedral group with inversion, including explicit formulas at selected degrees.
+
 ### F. Piazzon, A. Sommariva, M. Vianello: Caratheodory-Tchakaloff least squares. 2017 International Conference on Sampling Theory and Applications (SampTA), IEEE (2017) 672–676. <https://doi.org/10.1109/SAMPTA.2017.8024337>
 
 Caratheodory–Tchakaloff subsampling, the idea behind the non-negative least squares start in `code/simplex_cubature.py`.
@@ -562,6 +568,12 @@ The exact degree-eleven formula in section 3 is expanded as the D5d literature f
 The published rules for disk, ball and hyperball are collected in the Van Zandt literature family; its rules for the weight e^(−r²) on the plane, the space and the hyperspace form the family `vanzandt_gaussian_2019`.
 
 > No abstract available
+
+### A. S. Popov: Cubature formulas on a sphere that are invariant under the transformations of the dihedral group of rotations with inversion D3d. Siberian Electronic Mathematical Reports 16 (2019), 1196–1204. <https://doi.org/10.33048/semi.2019.16.081>
+
+Positive sphere rules with dihedral symmetry and inversion.
+
+> The work describes a search for compact sphere cubature invariant under rotations and inversion, giving explicit formulas at selected degrees.
 
 ### J. Jaśkowiec, N. Sukumar: High-order cubature rules for tetrahedra. Int. J. Numer. Methods Eng. 121 (2020) 2418–2436. <https://doi.org/10.1002/nme.6313>
 
@@ -600,6 +612,12 @@ Equations (2.1) and (2.6) and Section 3 provide independent mathematical formula
 Fully symmetric positive interior rules on the pentatope with 1, 5, 15, 35, 70 and 126 points (degrees 1, 2, 3, 5, 6, 8), family `williams_2020`, made by `code/import_williams_2020.py` from the orbit parameters of Section 4; its counts are in the column N_Lit of the domain pentatope.
 
 Summary in our own words, the publisher's abstract is not reproduced: the rules are invariant under the symmetries of the pentatope, have positive weights and interior nodes, and a rule of a given degree has the "pentatopic" number of points for the smallest interpolation space it contains (1, 5, 15, 35, 70, 126), so it also serves for interpolation. The residual of the next higher moments was minimised under the exactness constraints.
+
+### A. S. Popov: Cubature formulas on the sphere that are invariant under the transformations of the dihedral group of rotations D4. Siberian Electronic Mathematical Reports 17 (2020), 964–970. <https://doi.org/10.33048/semi.2020.17.071>
+
+Degree-ten and degree-twelve positive sphere rules, expanded from the published rotation orbits.
+
+> The work describes a search for compact sphere cubature formulas invariant under proper dihedral rotations and tabulates new parameters at selected accuracy orders.
 
 ### P. D. Brubeck, Y. Nakatsukasa, L. N. Trefethen: Vandermonde with Arnoldi. SIAM Review 63 (2021) 405–415. <https://doi.org/10.1137/19M130100X>
 
