@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-19-138-PI-PT14",
+ "file": "rules/literature/2d/sphere/asym/popov_2014/CA-S2-19-138-PI-PT14.json",
+ "domain": "sphere",
+ "degree": 19,
+ "points": 138,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "e1d0012c7451aeaa",
+ "stored": {
+  "res_bound": 2.320286794072159e-16,
+  "res_ok": true,
+  "margin_exact": -9.247136610326028e-17,
+  "minw_exact": 0.08453713824725191,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.38970657725118e-16,
+  "mode": "sym24",
+  "equations": 19,
+  "unknowns": 19,
+  "dist": 2.691673622732784e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.29,
+ "ok_stored": true,
+ "ok_exist": true
+}
