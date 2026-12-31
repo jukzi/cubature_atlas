@@ -1385,11 +1385,12 @@
   [1.2751868670339719, 1.2751868670339719, 1.2751868670339719, -1.0424509684118182, 0.00016279038738580112],
   [1.2751868670339719, 1.2751868670339719, 1.2751868670339719, 1.0424509684118182, 0.00016279038738580112]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive invariant Hermite LP support elimination and nonlinear orbit pruning. Spherical product: fully symmetric unit-sphere rule CA-S3-19-1248-PI-MSYM.json of at least this degree times a generalized Gauss-Laguerre rule with 5 radii in t = r^2 (weight t^(d/2-1) e^(-t)); exact and positive, symmetry inherited (code/gauss_weight_product.py)",
  "reproduce": {"script": "code/gaussian_symmetric_prune.py", "seed": [1301], "command": "python code/gauss_weight_product.py 4 19 out && python code/gaussian_symmetric_prune.py --source rules/atlas/sym/PI/hyperspace_gauss/CA-E4-19-6240-PI-MSYM.json --degree 17 --seconds 110 --seed 1301 --cap 2000 --out results/e4q17"},
  "_symkey": "full",
- "_symorder": 384
+ "_symorder": 384,
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 12: requested work limit exceeded"}
 }
