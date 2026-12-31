@@ -7,7 +7,7 @@
  "points": 3876,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "OpenAI (AI-assisted)",
  "method": "Positive support reduction from a mixture of exact compact PI rules CA-C4-15-690-PI-MPC, including signed coordinate permutations. QR basis selection and simplex pivots with independent square orthogonal moment solve. Exact copy of rules/literature/4d/tesseract/asym/pinkse_2026/CA-C4-15-690-PI-PK.json; nodes and weights unchanged. Published binary64 values transformed from [0,1]^4 to [-1,1]^4; weights multiplied by 16, no refit.",
@@ -3890,5 +3890,6 @@
   [-0.684727573580677, 0.2630969797390321, -0.8547599142769118, -0.21871024079517198, 0.004485457053300054],
   [0.37981220813157335, 0.04779523277949882, 0.555783334711693, -0.8946457814023243, 0.012386505462892385],
   [-0.7382651119501902, 0.9996287709959362, 0.9252454744468122, 0.7853591409849503, 0.0007610450351926842]
- ]
+ ],
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 13: requested work limit exceeded"}
 }
