@@ -53,19 +53,24 @@ assert.equal(embeddedViewRule({...r,pts:null},true).pts,null);
 assert.equal(embeddedViewRule({...r,id:'missing'},true).pts,null);
 // Inline/full payload works without fetching a chunk.
 assert.deepStrictEqual(embeddedViewRule({...r,id:'full',embedding:{...r.embedding,...PTS_EMBED.R}},true).pts,low.pts);
-const t=k=>({embeddedViewHigh:'Higher rule',embeddedViewLow:'Lower rule',rpDegree:'Degree',nodes:'nodes'}[k]||k),fmt=String;
-const document={activeElement:null,createElement(){return {attrs:{},setAttribute(k,v){this.attrs[k]=v},focus(){document.activeElement=this}}}};
-const box={hidden:true,children:[],contains(e){return this.children.includes(e)},replaceChildren(){this.children=[]},append(b){this.children.push(b)}};
-let shown=r;
-function choose(low){shown=embeddedViewRule(r,low);renderEmbeddedSwitch(box,r,low,choose)}
-renderEmbeddedSwitch(box,r,false,choose);assert.equal(box.hidden,false);assert.equal(box.children.length,2);
-assert.equal(box.children[0].attrs['aria-pressed'],'true');assert.equal(box.children[1].textContent,'Lower rule · Degree 3 · 3 nodes');
-document.activeElement=box.children[1];box.children[1].onclick();assert.deepStrictEqual(shown.pts,low.pts);assert.equal(box.children[1].attrs['aria-pressed'],'true');
-assert.strictEqual(document.activeElement,box.children[1]);box.children[0].onclick();assert.strictEqual(shown,r);
-quality.geometry=2;renderEmbeddedSwitch(box,r,false,choose);assert(box.hidden);quality.geometry=3;
+const t=k=>({embeddedViewHigh:'Higher rule',embeddedViewLow:'Lower rule',rpDegree:'Degree',nodes:'nodes'}[k]||k),fmt=String,escA=String,pairDegree=n=>String(n);
+let focused=false,shown=r;
+const button={focus(){focused=true}};
+const box={querySelector(){return button}};
+const document={activeElement:button};
+const highHtml=embeddedNodeButton(r,false),lowHtml=embeddedNodeButton(r,true);
+assert(highHtml.includes('aria-pressed="false"'));assert(lowHtml.includes('aria-pressed="true"'));
+assert(highHtml.includes('inactive" data-number="3"'));assert(lowHtml.includes('inactive" data-number="4"'));
+assert(highHtml.includes('Lower rule · Degree 3 · 3 nodes'));assert(lowHtml.includes('Higher rule · Degree 5 · 4 nodes'));
+assert(embeddedDegreeHtml(r,5,false).includes('inactive" data-number="3"'));
+assert(embeddedDegreeHtml(r,5,true).includes('inactive" data-number="5"'));
+function choose(low){shown=embeddedViewRule(r,low)}
+assert(embeddedToggleFocused(box));bindEmbeddedToggle(box,false,choose,true);assert(focused);button.onclick();assert.deepStrictEqual(shown,low);
+bindEmbeddedToggle(box,true,choose,false);button.onclick();assert.strictEqual(shown,r);
+quality.geometry=2;assert.equal(embeddedNodeButton(r,true),'4');assert.equal(embeddedDegreeHtml(r,5,true),'5');quality.geometry=3;
 assert(html.includes('comparisonDisplayRules=comparisonRules.map((r,i)=>embeddedViewRule(r,st.compareLow?.[i]))'));
 assert(html.includes('var rules=comparisonDisplayRules;'));
 assert(html.includes('var weights=comparisonDisplayRules.map'));
-assert(html.includes('id="embedded-rule-switch"'));assert(html.includes('id="embedded-example-switch"'));
+assert(!html.includes('id="embedded-rule-switch"'));assert(!html.includes('id="embedded-example-switch"'));
 """
         subprocess.run(['node', '-e', script], cwd=ROOT, check=True)
