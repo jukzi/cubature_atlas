@@ -492,6 +492,12 @@
     "u": "https://doi.org/10.1016/j.cam.2012.06.004"
   },
   {
+    "n": 192,
+    "y": "2011",
+    "t": "A. S. Popov: Search for the best cubature formulas for the sphere invariant under the tetrahedral rotation group. Cubature formulas, Monte Carlo methods and their applications, Krasnoyarsk (2011), 94–97.",
+    "u": "https://matem.anrb.ru/sites/default/files/publications/2011._kubaturnye_formuly_metody_monte-karlo_i_ih_prilozheniya._krasnoyarsk_0.pdf#page=96"
+  },
+  {
     "n": 20,
     "y": "2012",
     "t": "M. Festa, A. Sommariva: Computing almost minimal formulas on the square. J. Comput. Appl. Math. 236 (2012) 4296–4302. Rules for the degrees 24 to 55 and new rules for the degrees 15, 17, 19, 23 (Tables 1 and 2).",
@@ -550,6 +556,12 @@
     "y": "2014",
     "t": "D.M. Williams, L. Shunn, A. Jameson, \"Symmetric quadrature rules for simplexes based on sphere close packed lattice arrangements\", Journal of Computational and Applied Mathematics, 266 (2014), pp.18-38,",
     "u": "https://doi.org/10.1016/j.cam.2014.01.007"
+  },
+  {
+    "n": 191,
+    "y": "2014",
+    "t": "A. S. Popov: Cubature formulas on a sphere invariant under the tetrahedral group with inversion. Siberian Electronic Mathematical Reports 11 (2014), 372–379.",
+    "u": "https://www.mathnet.ru/eng/semr495"
   },
   {
     "n": 21,

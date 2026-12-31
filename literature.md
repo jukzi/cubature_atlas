@@ -441,6 +441,12 @@ States that for even degrees no lower bound beyond dim P_k is known; cited in th
 
 > This paper will devote to construct a family of fifth degree cubature formulae for $n$-cube with symmetric measure and $n$-dimensional spherically symmetrical region. The formula for $n$-cube contains at most $n^2+5n+3$ points and for $n$-dimensional spherically symmetrical region contains only $n^2+3n+3$ points. Moreover, the numbers can be reduced to $n^2+3n+1$ and $n^2+n+1$ if $n=7$ respectively, the later of which is minimal.
 
+### A. S. Popov: Search for the best cubature formulas for the sphere invariant under the tetrahedral rotation group. Cubature formulas, Monte Carlo methods and their applications, Krasnoyarsk (2011), 94–97. <https://matem.anrb.ru/sites/default/files/publications/2011._kubaturnye_formuly_metody_monte-karlo_i_ih_prilozheniya._krasnoyarsk_0.pdf#page=96>
+
+The explicit degree-10 and degree-13 numerical orbit tables on p. 96 are expanded in the family `popov_2011`.
+
+> Summary: The paper describes a search for compact tetrahedral-rotation-invariant spherical cubature, reporting results through degree 29 and giving parameters of two formulas.
+
 ### M. Festa, A. Sommariva: Computing almost minimal formulas on the square. J. Comput. Appl. Math. 236 (2012) 4296–4302. <https://doi.org/10.1016/j.cam.2012.05.021>
 
 Node elimination on the square. Its node counts are in the column N_Lit of the square, together with the counts of earlier rules that it tabulates (Stroud 1971, Möller 1976, Cools–Haegemans 1988, Omelyan–Solovyan 2006); rules with negative weights or nodes outside are not counted. Its rules of the degrees 16, 20, 22, 27, 29 and 31 to 50 are stored in the family `festa_sommariva_2012` (the degrees 16 to 29 made by `code/import_burkardt_rules.py`).
@@ -464,6 +470,12 @@ Proposition 5 gives a 22-node degree-seven positive cubature formula derived fro
 The positive symmetric simplex rules are included in the Sawa–Xu family.
 
 > No abstract available
+
+### A. S. Popov: Cubature formulas on a sphere invariant under the tetrahedral group with inversion. Siberian Electronic Mathematical Reports 11 (2014), 372–379. <https://www.mathnet.ru/eng/semr495>
+
+The exact degree-11 formula and the degree-19 numerical orbit table in Section 3 are expanded in the family `popov_2014`.
+
+> Summary: The paper develops an invariant cubature algorithm using elementary symmetric polynomials and a signed invariant. It reports formulas through degree 41, with exact low-degree parameters and a numerical degree-19 table.
 
 ### S.-A. Papanicolopulos: Computation of moderate-degree fully-symmetric cubature rules on the triangle using symmetric polynomials and algebraic solving. Comput. Math. Appl. 69(7) (2015) 650–666. <https://doi.org/10.1016/j.camwa.2015.02.014>
 
