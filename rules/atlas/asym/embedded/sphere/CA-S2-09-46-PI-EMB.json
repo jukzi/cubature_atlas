@@ -7,7 +7,7 @@
  "points": 46,
  "quality": "PI",
  "symmetry": "central",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Node elimination on the sphere (surface of the ball) from a Womersley design: remove the node (pair) of smallest weight, re-solve the spherical harmonic moment equations by trust-region least squares, repeat while the weights stay positive.",
@@ -60,5 +60,7 @@
   [0.30134505898702735, 0.26255255222250906, 0.9166555038538478, 0.3351747196322726],
   [-0.30134505898702735, -0.26255255222250906, -0.9166555038538478, 0.3351747196322726]
  ],
- "embedding": {"degree": 7, "points": 22, "weights": [[0, 0.5767593860922908], [1, 0.5767593860922908], [2, 0.5590979953611785], [3, 0.5590979953611785], [4, 0.5826956994137559], [5, 0.5826956994137559], [6, 0.5386394335720207], [7, 0.5386394335720207], [8, 0.5592907162842269], [9, 0.5592907162842269], [10, 0.596317007191122], [11, 0.596317007191122], [12, 0.4878183807076758], [13, 0.4878183807076758], [14, 0.5368013978279701], [15, 0.5368013978279701], [16, 0.6243178301425297], [17, 0.6243178301425297], [18, 0.5974886864038921], [19, 0.5974886864038921], [20, 0.6239587741829237], [21, 0.6239587741829237]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 7, "points": 22, "weights": [[0, 0.5767593860922908], [1, 0.5767593860922908], [2, 0.5590979953611785], [3, 0.5590979953611785], [4, 0.5826956994137559], [5, 0.5826956994137559], [6, 0.5386394335720207], [7, 0.5386394335720207], [8, 0.5592907162842269], [9, 0.5592907162842269], [10, 0.596317007191122], [11, 0.596317007191122], [12, 0.4878183807076758], [13, 0.4878183807076758], [14, 0.5368013978279701], [15, 0.5368013978279701], [16, 0.6243178301425297], [17, 0.6243178301425297], [18, 0.5974886864038921], [19, 0.5974886864038921], [20, 0.6239587741829237], [21, 0.6239587741829237]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"133b3aa0e527957ca0e83aab6eb6e69bb81211f667a2664057ebe8741c1f7716","stored_res_bound":5.263326485645143e-16,"mode":"joint-surface-krawczyk","dist":4.8196825161281144e-14,"equations":73,"antipodal":true}},
+ "interpolation": {"degree": 4, "condition": 1.5067251665563857}
 }
