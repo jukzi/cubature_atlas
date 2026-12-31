@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Single-node balanced deletion from CA-H3-16-557-PI-EQW. Single-node balanced deletion from CA-H3-16-560-PI-EQW. Release antipodal symmetry of CA-H3-17-588-PI-EQW at degree16, balanced single-node deletions. Antipodal reuse of CA-H3-17-590-PI-EQW and balanced moment thinning 590 to 588. Equal weights; rotated antipodal warm degree continuation, radial cosine parametrization and reduced moment Newton fits.",
  "reproduce": {"script": "code/shell_equal_polar.py", "seed": 7, "command": "python code/shell_equal_polar.py --degree 17 --from-rule /tmp/o/eq17/d/CA-H3-17-600-PI-EQW.json --counts 590 580 570 560 --seconds 1600  --seed 7 --out results/q17 && python code/shell_equal_polar.py --degree 17 --from-rule rules/atlas/asym/equal_weights/shell/CA-H3-17-590-PI-EQW.json --counts 588 584 580 576 570 560 --seconds 115  --seed 512617 --out results/q17 && python code/shell_equal_polar.py --degree 16 --from-rule results/q17/CA-H3-17-588-PI-EQW.json --counts 570 560 550 540 530 --seconds 100 --asymmetric --seed 512616 --out results/q16 && python code/shell_equal_polar.py --degree 16 --from-rule results/q16/CA-H3-16-560-PI-EQW.json --counts 559 558 557 --seconds 65 --asymmetric --seed 512619 --out results/q16red && python code/shell_equal_polar.py --degree 16 --from-rule results/q16red/CA-H3-16-557-PI-EQW.json --counts 556 555 554 553 --seconds 45 --asymmetric --seed 512620 --out results"},
@@ -566,5 +566,7 @@
   [0.005991456810569539, -0.6499622829043175, 0.6100594691580534, 0.006627832602510111],
   [0.09237118456447808, -0.578369179744072, -0.12865585037380484, 0.006627832602510111],
   [0.03581245047164047, 0.6113384949879851, 0.4477755115327797, 0.006627832602510111]
- ]
+ ],
+ "embedding": {"degree":14,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 221.04139406362194}
 }
