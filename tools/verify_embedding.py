@@ -290,7 +290,7 @@ def valid_certificate(rule, path=None):
         if p['mode']=='joint-published-quadratic-witness':
             return (rule.get('family')=='cools_haegemans_1988' and rule['domain']=='triangle'
                     and not e.get('extra_nodes') and not p.get('proof_sha'))
-        return p['mode'] in ('joint-rational-witness', 'joint-krawczyk', 'joint-central-krawczyk', 'joint-surface-krawczyk') and not p.get('proof_sha')
+        return p['mode'] in ('joint-rational-witness', 'joint-krawczyk', 'joint-central-krawczyk', 'joint-surface-krawczyk', 'interpolatory-exact') and not p.get('proof_sha')
     except (ValueError, KeyError, TypeError, OSError, ZeroDivisionError, AttributeError):
         return False
 
