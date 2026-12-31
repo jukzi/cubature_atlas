@@ -12,7 +12,7 @@ import numpy as np
 from scipy.special import roots_legendre
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from embedding import compute, replace_embedding, replace_embedding_certificate, validate
+from embedding import _orthonormal_residual, compute, replace_embedding, replace_embedding_certificate, validate
 from add_embedding import main
 from rule_io import content_sha, unpack_rule
 
@@ -239,6 +239,22 @@ class EmbeddedTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertNotEqual(main(['--root',tmp,'--apply-report',str(report)]),0)
             self.assertNotIn('embedding',json.loads(path.read_text()))
+
+
+class OrthonormalNextDegreeTests(unittest.TestCase):
+    def test_gauss_product_triangle_residual_is_scaled(self):
+        # Collapsed 10x10 Gauss-Jacobi product: exact through degree 19, not 20.
+        # Absolute monomial moments of this size are below 1e-11, the
+        # orthonormal measure must still see the failure at degree 20.
+        from scipy.special import roots_jacobi
+        t,wt = roots_legendre(10); s,ws = roots_jacobi(10,1,0)
+        pts = []; w = []
+        for a,u in zip((t+1)/2,wt/2):
+            for b,v in zip((s+1)/2,ws/4):
+                pts.append([a*(1-b),b]); w.append(u*v)
+        x = np.array(pts); w = np.array(w)
+        self.assertLess(_orthonormal_residual('triangle',19,x,w),1e-12)
+        self.assertGreater(_orthonormal_residual('triangle',20,x,w),1e-6)
 
 
 if __name__ == '__main__':
