@@ -7,7 +7,7 @@
  "points": 55,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Generic deterministic equilibrium-start solver with point-count ladder (domain=cube, dim=2, symmetry=none) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py); weights L2-minimised with tools/minimize_l2.py",
@@ -69,5 +69,7 @@
   [-0.7968794392376611, -0.5662793280273655, 0.09714880381222628],
   [0.9660899081530487, 0.2229256412421754, 0.051786787072065764]
  ],
- "embedding": {"degree": 11, "points": 28, "weights": [[0, 0.06701823265177899], [1, 0.06561401883797317], [2, 0.06561401883797319], [3, 0.04761595539498781], [4, 0.018559532715747458], [5, 0.29312023898685335], [6, 0.018559532715747434], [7, 0.08589432019476242], [8, 0.21983290114753448], [9, 0.06701823265177899], [10, 0.1908052882994213], [11, 0.03481365444341016], [12, 0.08589432019476238], [13, 0.09982089122315847], [14, 0.03481365444341018], [15, 0.2122807358985443], [16, 0.28788580323099], [17, 0.14306241565351935], [18, 0.21983290114753448], [19, 0.21228073589854432], [20, 0.29312023898685335], [21, 0.2336760113213185], [22, 0.04761595539498781], [23, 0.0998208912231585], [24, 0.28788580323098995], [25, 0.2336760113213185], [26, 0.14306241565351926], [27, 0.1908052882994213]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 11, "points": 28, "weights": [[0, 0.06701823265177899], [1, 0.06561401883797317], [2, 0.06561401883797319], [3, 0.04761595539498781], [4, 0.018559532715747458], [5, 0.29312023898685335], [6, 0.018559532715747434], [7, 0.08589432019476242], [8, 0.21983290114753448], [9, 0.06701823265177899], [10, 0.1908052882994213], [11, 0.03481365444341016], [12, 0.08589432019476238], [13, 0.09982089122315847], [14, 0.03481365444341018], [15, 0.2122807358985443], [16, 0.28788580323099], [17, 0.14306241565351935], [18, 0.21983290114753448], [19, 0.21228073589854432], [20, 0.29312023898685335], [21, 0.2336760113213185], [22, 0.04761595539498781], [23, 0.0998208912231585], [24, 0.28788580323098995], [25, 0.2336760113213185], [26, 0.14306241565351926], [27, 0.1908052882994213]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"e3b416271be0f6c103900e63d3f4d03397b104c0eeacce5a8ffc2eff84f57566","stored_res_bound":1.4950000000000001e-16,"mode":"joint-krawczyk","dist":2.4872640280265663e-13,"equations":183}},
+ "interpolation": {"degree": 8, "condition": 86.31201292776032}
 }
