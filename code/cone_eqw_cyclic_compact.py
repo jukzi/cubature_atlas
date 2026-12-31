@@ -50,7 +50,7 @@ def evaluate_weighted(p,n,mode,want_jac,counts):
     return R,J
 
 
-def fit(p,degree,k,seconds,ax):
+def fit(p,degree,k,seconds,ax,maxit=1500,min_damping=1e-11):
     mode=modes(degree,'none')[1:]
     mode=mode[mode[:,0]%k==0]
     counts=np.r_[np.full(len(p)-ax,k),np.ones(ax,dtype=int)]
@@ -62,7 +62,7 @@ def fit(p,degree,k,seconds,ax):
     J=J[:,cols]
     err=np.linalg.norm(R)
     lam=.001
-    for it in range(1500):
+    for it in range(maxit):
         if time.monotonic()>=end or err<8e-14:break
         H=J@J.T
         diag=max(np.mean(np.diag(H)),1e-12)
@@ -79,7 +79,7 @@ def fit(p,degree,k,seconds,ax):
             et=np.linalg.norm(T)
             if et<err:
                 p,R,err=u,T,et
-                lam=max(lam*.3,1e-11)
+                lam=max(lam*.3,min_damping)
                 break
             lam*=4
         else:break
@@ -131,6 +131,11 @@ def main():
     parser.add_argument('--seed',type=int,required=True)
     parser.add_argument('--seconds',type=int,default=120)
     parser.add_argument('--batch',type=int,default=10)
+    parser.add_argument('--max-iterations',type=int,default=1500)
+    parser.add_argument('--lift-seconds',type=float,default=100)
+    parser.add_argument('--fit-seconds',type=float,default=20)
+    parser.add_argument('--min-damping',type=float,default=1e-11)
+    parser.add_argument('--checkpoint',type=Path)
     parser.add_argument('--add-orbits',type=int,default=0)
     parser.add_argument('--out',type=Path,required=True)
     a = parser.parse_args()
@@ -168,7 +173,9 @@ def main():
         return True
 
     if a.degree>src['degree'] or a.add_orbits:
-        q,err=fit(P,a.degree,k,min(stop-time.monotonic(),100),ax)
+        q,err=fit(P,a.degree,k,min(stop-time.monotonic(),a.lift_seconds),ax,a.max_iterations,a.min_damping)
+        if a.checkpoint:
+            np.savez(a.checkpoint,p=q,ax=ax,err=err)
         print('lift',len(expand(q,k,ax)),err,flush=True)
         if err>1e-11 or not save(q,err):
             return
@@ -182,7 +189,7 @@ def main():
         for order in (np.argsort(sep),rng.permutation(m),np.argsort(np.linalg.norm(P[:m,:2],axis=1))):
             if time.monotonic()>=stop:
                 break
-            q,err=fit(np.delete(P,order[:batch],axis=0),a.degree,k,min(stop-time.monotonic(),20),ax)
+            q,err=fit(np.delete(P,order[:batch],axis=0),a.degree,k,min(stop-time.monotonic(),a.fit_seconds),ax,a.max_iterations,a.min_damping)
             print('attempt',len(expand(q,k,ax)),'batch',batch,'norm',err,flush=True)
             if err<1e-11 and save(q,err):
                 P=q
