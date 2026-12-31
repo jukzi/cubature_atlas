@@ -7,7 +7,7 @@
  "points": 501,
  "quality": "PI",
  "symmetry": "g3",
- "status": "numerical",
+ "status": "proven",
  "origin": "found",
  "author": "ChatGPT (AI-assisted)",
  "method": "Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-13-324-PI-EQW. Near-pair height jitter and refit. Rotated and height-reflected union, minimum-norm damped Newton and orbit deletion with radial spread, from proven q11/177 EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-13-327-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-11-177-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-10-159-PI-EQW. Equal-mass c3 polar continuation of orthonormal cylinder moments with Halton hole filling and orbit deletion, from CA-Y3-09-93-PI-EQW. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/3, deterministic start.",
@@ -515,5 +515,7 @@
   [-0.3492821531107247, 0.06324825502776231, -0.20675049418292232, 0.012541288038282607],
   [0.11986648095628326, -0.33411134519629465, -0.20675049418292232, 0.012541288038282607]
  ],
- "residual_reported": 1.4135798584282297e-16
+ "residual_reported": 1.4135798584282297e-16,
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 12: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 21794.94977416654}
 }
