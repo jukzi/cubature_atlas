@@ -890,6 +890,7 @@
   "workspaceHome": "Home",
   "homeTitle": "Integrate with as few points as possible",
   "homeIntro": "Cubature Atlas collects published integration formulas and searches for better ones. Find the best known rules for your region, compare them, and download their points and weights. Stored rules are checked with computer-assisted mathematical proofs.",
+  "homeBibliographyLink": "Browse the quadrature and cubature bibliography →",
   "homeIntegralTitle": "An integral becomes a weighted sum",
   "homeIntegralText": "Instead of evaluating a function everywhere, sample it at carefully chosen points and multiply by the corresponding weights. The degree tells you which polynomials are integrated exactly.",
   "homeIntegralFigure": "Illustration of the area under a curve replaced by a weighted sum of sampled function values.",
