@@ -7,7 +7,7 @@
  "points": 70,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Whitened 4-ball moments, analytic Jacobian and trust-region least squares.",
@@ -85,5 +85,6 @@
   [0.2531887460257118, -0.28412805195982777, -0.09225776862934347, 0.060577563267767684, 0.13351093878140585]
  ],
  "embedding": {"degree": 5, "points": 26, "weights": [[0, 0.16390171962415442], [1, 0.16390171962415442], [2, 0.16390231866892757], [3, 0.16390231866892757], [4, 0.2144550501399364], [5, 0.2144550501399364], [6, 0.12954070707727164], [7, 0.12954070707727164], [8, 0.21445425024440884], [9, 0.21445425024440884], [10, 0.18681319592431145], [11, 0.18681319592431145], [12, 0.24164688479601723], [13, 0.24164688479601723], [14, 0.10419422093011947], [15, 0.10419422093011947], [16, 0.18681323910743952], [17, 0.18681323910743952], [18, 0.18150719544764213], [19, 0.18150719544764213], [20, 0.12178040802942433], [21, 0.12178040802942433], [22, 0.17183280656392821], [23, 0.17183280656392821], [24, 0.3865591037187583], [25, 0.3865591037187583]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"3a8da8a25906458b6fa8557a5c9c080b4c4636a5c95ed8ee236d6db5dbbdffb9","stored_res_bound":4.602893462256616e-16,"mode":"joint-central-krawczyk","dist":3.6730719699373245e-13,"equations":176}}
+ "certificate": {"status":"proven","proved":true,"sha":"3a8da8a25906458b6fa8557a5c9c080b4c4636a5c95ed8ee236d6db5dbbdffb9","stored_res_bound":4.602893462256616e-16,"mode":"joint-central-krawczyk","dist":3.6730719699373245e-13,"equations":176}},
+ "interpolation": {"degree": 3, "condition": 2.096000320832071}
 }

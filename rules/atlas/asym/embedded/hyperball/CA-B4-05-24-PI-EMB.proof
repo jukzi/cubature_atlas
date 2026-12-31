@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-05-24-PI-EMB",
+ "file": "rules/atlas/asym/embedded/hyperball/CA-B4-05-24-PI-EMB.json",
+ "domain": "hyperball",
+ "degree": 5,
+ "points": 24,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a418e9cb57dafdbd",
+ "stored": {
+  "res_bound": 7.40589857640667e-16,
+  "res_ok": true,
+  "margin_exact": 0.0010120407323898504,
+  "minw_exact": 0.11449298814293965,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 5.05718958808882e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 46,
+  "unknowns": 60,
+  "orbits": 12,
+  "dev": 1.0248008699377317e-14,
+  "box": 3.5474772825289435e-41,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}

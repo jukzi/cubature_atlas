@@ -7,7 +7,7 @@
  "points": 8,
  "quality": "PI",
  "symmetry": "g2",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/4d/hyperball/sym/stroud_1971/CA-B4-03-8-PI-ST.json; nodes and weights unchanged. Hammer–Stroud 11-n (S_n:3-1), axis rule; no numerical fitting. Exact analytical parameters evaluated then rounded once, or published decimal parameters preserved to their stated precision.",
@@ -23,5 +23,6 @@
   [0.0002609973153309923, -0.05407048056165218, 0.2840383473941842, -0.8057007327047712, 0.5612154662972263]
  ],
  "embedding": {"degree": 1, "points": 2, "weights": [[0, 2.4674011002723395], [1, 2.4674011002723395]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"0c21a79b233c7564bca42adf9a00806af4c7f444c9841a4e719a0d6d386942da","stored_res_bound":6.270104310681108e-17,"mode":"joint-central-krawczyk","dist":3.797705009777627e-14,"equations":12}}
+ "certificate": {"status":"proven","proved":true,"sha":"0c21a79b233c7564bca42adf9a00806af4c7f444c9841a4e719a0d6d386942da","stored_res_bound":6.270104310681108e-17,"mode":"joint-central-krawczyk","dist":3.797705009777627e-14,"equations":12}},
+ "interpolation": {"degree": 1, "condition": 1.1820682291076978}
 }
