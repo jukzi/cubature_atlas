@@ -142,3 +142,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - Theoretical weights q18: release the q19/112 chiral start and delete nodes in collapsed angles, 112→109→106→103→100→97→95. Further 94 yielded best orthogonal residual 2.522e-4; stock monomial residual 6.106e-16, density deviation 0, separation .01835. `facet_tw_warm_degree.py`.
 
 - q19 fixed-density warm run from q20/117: 117→114→111→108→105, versus old112 (seed1319; `facet_tw_warm_degree.py`). N104 failed7.19e-5. Stock residual2.22e-16, exact density, minimum separation .02479. q17 from q18/95 only reached existing85, N84 best2.35e-4; do not resubmit.
+
+- TW q20/115 from q21/129 with batched collapsed-angle deletion (`facet_tw_batch_warm.py`, seed1420), 129→124→119→117→116→115 (old117), smaller114 failed best4.125e-5. Stock residual2.498e-16, density0, separation .024785 margin .000347126; CI proof pending.

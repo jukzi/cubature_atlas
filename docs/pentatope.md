@@ -9,3 +9,5 @@
 - Embedded q1/3 H9/K2/S1 (10 total evaluations), q2/4 H16/K6/S4 (18), q4/6 H46/K18/S6 (58): successive physical-node sharing with positive chart/weight floor, q6 damped row-space Newton (`embedded_partial_merge.py`, seeds1212/1201/1209). Stock residuals4.16e-17/7.79e-15/3.55e-16; joint lower bounds1.6e-16/9.36e-15/5.48e-16 and distances3.41e-15/1.63e-10/1.27e-12. Upper proof CI pending. Smaller unions q3 U9 exact numeric but rank deficient/strict failure (H8/K2/S1); q4 U17 best.04207; q6 U57 best6.934e-4.
 
 - Embedded q4/6: split warm H53/K18 failed .03389; exact q6/43 and q4/16 warm union H59 missed8.169e-11 before initial fit deadline. q2/4 H17/K6 failed .01883; existing H16/K15 is preferable in union count.
+
+- EQW q4 22→21, asymmetric mass-ramp and positivity penalties (`pentatope_equal_release.py`, seed1407, 26 attempted removals), best max residual .0196455 and collapsed pairs/exterior nodes; no candidate. Do not retry the same unperturbed starts.
