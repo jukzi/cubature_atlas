@@ -36,9 +36,10 @@ SOLIDS = BASIC + ("pyramid", "prism", "sphere", "ball")
 ALL = SOLIDS + ("disk",)
 FOUR_D = ("tesseract", "pentatope")
 NEW_DOMAINS = ("shell", "torus", "cylinder", "cone", "sphere3", "hyperball")
+GAUSSIAN_DOMAINS = ("plane_gauss", "space_gauss", "hyperspace_gauss")
 NEW_VOLUMES = ("shell", "cylinder", "cone", "hyperball")
 BOUNDARY = ("boundary_collocated", "boundary_collocated_recursive")
-INTERPOLATORY_DOMAINS = ("torus", "shell", "cylinder", "cone", "sphere3", "hyperball", "pyramid", "prism")
+INTERPOLATORY_DOMAINS = ("torus", "shell", "cylinder", "cone", "sphere3", "hyperball", "pyramid", "prism") + GAUSSIAN_DOMAINS
 COLLOCATED_4D_MAX_DEGREE = 11
 COLLOCATED_HYPERBALL_MAX_DEGREE = 7
 SYMMETRIC = ("minimal_fully_symmetric",)
@@ -49,15 +50,15 @@ DISABLED = ("gauss_legendre", "gauss_lobatto", "clenshaw_curtis", "newton_cotes"
 DOMAINS = {
     **{f: BASIC + FOUR_D for f in BOUNDARY},
     BOUNDARY[0]: BASIC + FOUR_D + ("pyramid", "prism"),
-    "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D + NEW_DOMAINS,
+    "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D + NEW_DOMAINS + GAUSSIAN_DOMAINS,
     **{f: () for f in DISABLED},
-    "equal_weights": ALL + NEW_DOMAINS + FOUR_D,
-    "embedded": tuple(d for d in atlas.DOMAINS if d != "interval"),
+    "equal_weights": ALL + NEW_DOMAINS + FOUR_D + GAUSSIAN_DOMAINS,
+    "embedded": tuple(d for d in atlas.DOMAINS if d not in ("interval", "line_gauss")),
     "interpolation": INTERPOLATORY_DOMAINS,
     "theoretical_weights": ALL + NEW_DOMAINS + FOUR_D,
-    PI: ALL + FOUR_D + NEW_DOMAINS,
+    PI: ALL + FOUR_D + NEW_DOMAINS + GAUSSIAN_DOMAINS,
     PI[:-2]+"PO": BASIC + ("pyramid",) + NEW_VOLUMES,
-    PI[:-2]+"NI": BASIC + NEW_DOMAINS,
+    PI[:-2]+"NI": BASIC + NEW_DOMAINS + GAUSSIAN_DOMAINS,
     PI[:-2]+"NO": BASIC + NEW_VOLUMES,
 }
 DOMAINS[BOUNDARY[0]] += ("disk", "ball", "shell", "hyperball")
@@ -125,9 +126,20 @@ def iter_jobs(series, degree=None, maximum=None, *, continuous=False, blocked=No
     if not series:
         return
     snapshots = {(domain, folder): catalog(folder, domain) for domain, folder in series}
+    def step_for(domain, folder):
+        return 1 if domain in GAUSSIAN_DOMAINS and logical_family(folder) in (PI, PI[:-2]+"NI") else 2
+
+    def missing(domain, folder):
+        rows = snapshots[domain, folder]
+        if degree is not None or step_for(domain, folder) == 2:
+            return gaps(rows, degree, maximum)
+        have = {r.degree for r in rows}
+        end = maximum or max(11, max(have, default=0)+1)
+        return [n for n in range(1, end+1) if n not in have]
+
     if not continuous:
         yield from sorted((n, domain, folder) for domain, folder in series
-                          for n in gaps(snapshots[domain, folder], degree, maximum))
+                          for n in missing(domain, folder))
         return
 
     blocked = blocked if blocked is not None else set()
@@ -175,7 +187,7 @@ def iter_jobs(series, degree=None, maximum=None, *, continuous=False, blocked=No
                 probe_after[key] = sweep+probe_delay[key]
 
             top = frontier[key] if limit is None else min(frontier[key], limit)
-            choices = [n for n in range(1, top+1, 2)
+            choices = [n for n in range(1, top+1, step_for(domain, folder))
                        if n not in have and (n, domain, folder) not in blocked]
             if not choices:
                 continue
@@ -385,7 +397,7 @@ def admissible_lower_bound(family, dom, n, quality):
         # Moment rank excludes fewer than ten, and higher degrees inherit
         # this obstruction. Exterior and signed rules are not restricted.
         strengthen(11, "Easwaran–Fialkow–Petrovic disk degree-six bound")
-    if n >= 3 and dom in ("square", "cube", "disk", "ball", "shell", "hyperball", "tesseract"):
+    if n >= 3 and dom in ("square", "cube", "disk", "ball", "shell", "hyperball", "tesseract") + GAUSSIAN_DOMAINS:
         # Möller parity bound, valid also for signed/exterior rules:
         # for degree 2s+1 (the preceding odd degree if n is even), let
         # E evaluate all polynomials of degree <=s with parity s. Its
@@ -846,7 +858,8 @@ class Search:
             if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "disk_lambert_search.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             if script in ("neg_weight_search.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "equal_lm_4d.py", "tw4d_lm.py",
-                          "cone_tw_gap.py", "ball_tw_continue.py", "embedded_search.py") and result.stdout.strip():
+                          "cone_tw_gap.py", "ball_tw_continue.py", "embedded_search.py",
+                          "gaussian_search.py", "gaussian_symmetric_search.py", "gaussian_interpolation_search.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith((
@@ -893,7 +906,8 @@ class Search:
                             f"Search with {script}; complete orbit layouts and smaller point-count trials.")
         advanced = script in ("round_equal_search.py", "interpolatory_search.py", "collocated_4d.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "ball_harmonic_search.py", "ball_lambert_pair_search.py", "sphere_grid_search.py", "disk_lambert_search.py", "prism_compact_extend.py", "prism_compact_fade.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py")
         advanced = advanced or script in ("new_domain_symmetric.py", "ball_sbp_collocated.py", "disk_boundary_collocated_search.py", "hyperball_sbp.py", "prism_sbp_warm.py")
-        advanced = advanced or script in ("equal_lm_4d.py", "tw4d_lm.py", "cone_tw_gap.py", "ball_tw_continue.py", "embedded_search.py")
+        advanced = advanced or script in ("equal_lm_4d.py", "tw4d_lm.py", "cone_tw_gap.py", "ball_tw_continue.py", "embedded_search.py",
+                                "gaussian_search.py", "gaussian_symmetric_search.py", "gaussian_interpolation_search.py")
         for path in sorted(work.rglob("CA-*.json")):
             if advanced or script == "pyramid_sbp.py":
                 r = load_rule(path)
@@ -1804,7 +1818,7 @@ class Search:
             source = load_rule(row.path)
             # Most rules in the best-PI series are not fully symmetric; avoid
             # expensive proof/symmetry checks on those known mismatches.
-            if require_full and self.dom not in ("disk","torus","cylinder","cone") and source.get("symmetry") != "full":
+            if require_full and self.dom not in ("disk","torus","cylinder","cone","plane_gauss") and source.get("symmetry") != "full":
                 continue
             if not is_proven_and_ready(row.path):
                 continue
@@ -2116,6 +2130,61 @@ class Search:
                 if self.count == self.lower or self.timed_out:
                     break
 
+    def gaussian(self):
+        """Use native unbounded Hermite solvers, not bounded-domain charts."""
+        target = self.start
+        if self.family == "interpolation":
+            script = "gaussian_interpolation_search.py"
+            target = size(self.dom, self.n)
+        elif self.family in SYMMETRIC:
+            script = "gaussian_symmetric_search.py"
+            # This backend interprets its target as the maximum point count.
+            # Keep an exact compatible copy if available, then genuinely
+            # improve it; a higher-degree proven formula is only a cap.
+            self.compatible_symmetric_incumbent()
+            target = max(self.start + self.args.tries, ceil(1.25*self.start))
+            if self.n == 1:
+                target = 1
+            if self.count is not None:
+                target = min(target, self.count-1)
+            if self.symmetric_cap is not None:
+                target = min(target, self.symmetric_cap)
+            if target < self.lower:
+                return
+        else:
+            script = "gaussian_search.py"
+        args = ("--domain", self.dom, "--degree", self.n, "--target", target,
+                "--tries", self.args.tries, "--seconds", max(1, self.args.timeout-5),
+                "--seed", self.args.seed, "--family", self.family)
+        if script == "gaussian_search.py":
+            # A missed heuristic count is not an impossibility proof. Give
+            # the native solver room to grow, then thin its first exact fit.
+            cap = self.upper if self.quality == "NI" else max(self.upper, ceil(1.15*target))
+            args += ("--max-target", max(target, cap))
+        if self.family != "interpolation":
+            # A stock rule is only a warm start. Its records and degrees are
+            # never changed, and the solver must actually fit the target.
+            sources = []
+            for path in domain_rule_files(RULES, self.dom):
+                m = atlas.ID_RE.fullmatch(path.stem)
+                if m and m[4] in ("PI", self.quality):
+                    sources.append((abs(int(m[2])-self.n), abs(int(m[3])-self.start),
+                                    m[4] != self.quality, int(m[3]), str(path), path))
+            if self.family in SYMMETRIC and self.external_sym_source is not None:
+                args += ("--from-rule", self.external_sym_source.path.resolve())
+                self.run(script, *args)
+                return
+            for *_, path in sorted(sources):
+                if self.family in SYMMETRIC:
+                    try:
+                        if not atlas.best_symmetric_rule(load_rule(path)):
+                            continue
+                    except (OSError, ValueError, KeyError, TypeError):
+                        continue
+                args += ("--from-rule", path.resolve())
+                break
+        self.run(script, *args)
+
     def solve(self):
         if self.skip_reason is not None:
             print(self.skip_reason)
@@ -2126,6 +2195,8 @@ class Search:
             self.run("embedded_search.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--tries", self.args.tries,
                      "--seconds", max(1,self.args.timeout-5), "--estimate", self.start)
+        elif self.dom in GAUSSIAN_DOMAINS:
+            self.gaussian()
         elif self.family == "interpolation":
             self.run("interpolatory_search.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--tries", self.args.tries, "--seconds", max(1,self.args.timeout-5))
@@ -2273,7 +2344,7 @@ def main(folder, argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
         epilog="Without --degree or --max-degree, revisit prioritized degree gaps and probe higher degrees until interrupted.")
     family_id = None if folder is None else logical_family(folder)
-    parser.add_argument("--domain", "--gebiet", choices=tuple(dict.fromkeys(ALL + FOUR_D + NEW_DOMAINS + INTERPOLATORY_DOMAINS)) if folder is None else DOMAINS[family_id],
+    parser.add_argument("--domain", "--gebiet", choices=tuple(dict.fromkeys(ALL + FOUR_D + NEW_DOMAINS + GAUSSIAN_DOMAINS + INTERPOLATORY_DOMAINS)) if folder is None else DOMAINS[family_id],
                         type=lambda s: {"tetrahedron":"tetra","hypersphere":"sphere3"}.get(s.lower(),s.lower()))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)
@@ -2315,7 +2386,8 @@ def main(folder, argv=None):
               if not (even and logical_family(family) in FIXED)
               and not (logical_family(family)=="embedded" and options.degree is not None and options.degree<3)
               for domain in DOMAINS[logical_family(family)]
-              if not options.domain or options.domain == domain]
+              if (not options.domain or options.domain == domain)
+              and not (even and domain in GAUSSIAN_DOMAINS and logical_family(family) in SYMMETRIC)]
     continuous = options.degree is None and options.max_degree is None and not options.dry_run
     if continuous and series:
         print("Continuous prioritized search; press Ctrl+C to stop.", flush=True)

@@ -5,12 +5,14 @@ The first S high-rule nodes also carry low weights; E extra low-only nodes
 follow the high rule, for a total of H+E distinct function evaluations.
 Mapped physical coordinates enforce the domain and positive weight bounds
 apply to both formulas. Both orthogonal moment residuals are fitted at the
-same time; neither exactness condition is inferred from the other. The
+same time; neither exactness condition is inferred from the other. An analytic Hermite Jacobian on the unbounded Gaussian domains leaves all
+coordinates free. Elsewhere the
 finite-difference Jacobian perturbs whole node-coordinate columns at once
 (each basis evaluation is pointwise), rather than individual scalar unknowns.
 A numerical solution is a proposal, not an interval proof.
 """
 import argparse
+from functools import lru_cache
 import math
 from pathlib import Path
 import shlex
@@ -29,7 +31,8 @@ from rule_io import load_rule, write_rule
 from rule_paths import domain_rule_files
 from search_memory import workspace_budget_bytes
 
-DOMAINS = tuple(d for d in atlas.DOMAINS if d != "interval" and not d.endswith("_gauss"))   # the unbounded domains need no chart
+GAUSSIAN = {"plane_gauss", "space_gauss", "hyperspace_gauss"}
+DOMAINS = tuple(d for d in atlas.DOMAINS if d not in ("interval", "line_gauss"))
 SURFACE = {"sphere", "sphere3", "torus"}
 BALL = {"disk", "ball", "hyperball", "shell"}
 BOX = {"square", "cube", "tesseract"}
@@ -84,6 +87,8 @@ def simplex_inverse(x):
 
 
 def map_nodes(domain, p):
+    if domain in GAUSSIAN:
+        return p
     if domain in BOX:
         return 2*p-1
     if domain in SIMPLEX:
@@ -113,6 +118,8 @@ def map_nodes(domain, p):
 
 def chart(domain, x):
     """Inverse chart for a warm start, with tiny clipping at chart endpoints."""
+    if domain in GAUSSIAN:
+        return x.copy()
     if domain in BOX:
         p = (x+1)/2
     elif domain in SIMPLEX:
@@ -149,6 +156,36 @@ def moment_system(domain, degree, p):
     rhs = np.zeros(len(b))
     rhs[0] = b[0,0]
     return b, rhs
+
+
+@lru_cache(maxsize=64)
+def hermite_derivative_rows(degree, dimension):
+    """Row indices and factors from h_k' = sqrt(2 k) h_(k-1)."""
+    exponents = list(interp.indices(degree, dimension))
+    index = {e:i for i,e in enumerate(exponents)}
+    rows = []
+    factors = []
+    for axis in range(dimension):
+        rows.append(np.array([index[tuple(k-int(j==axis) for j,k in enumerate(e))]
+                              if e[axis] else 0 for e in exponents]))
+        factors.append(np.sqrt(2*np.array([e[axis] for e in exponents])))
+    return tuple(rows), tuple(factors)
+
+
+def hermite_derivatives(degree, basis, dimension):
+    rows, factors = hermite_derivative_rows(degree, dimension)
+    return [basis[row]*factor[:,None] for row,factor in zip(rows,factors)]
+
+
+def guard_chart(domain, p):
+    return p if domain in GAUSSIAN else np.clip(p, EPS, 1-EPS)
+
+
+def random_chart(domain, n, rng):
+    shape = n,intrinsic_dimension(domain)
+    if domain in GAUSSIAN:
+        return rng.normal(0, math.sqrt(.5), shape)
+    return rng.uniform(.05,.95,shape)
 
 
 def pair_parts(result):
@@ -212,6 +249,13 @@ class PairSystem:
         m = self.high_dim
         out[:m,self.offset:self.offset+self.n] = ah/self.n
         out[m:,-self.k:] = al/self.k
+        if self.domain in GAUSSIAN:
+            high_derivatives = hermite_derivatives(self.degree,ah,self.d)
+            low_derivatives = hermite_derivatives(self.degree-2,al,self.d)
+            for j,(bh,bl) in enumerate(zip(high_derivatives,low_derivatives)):
+                out[:m,j:self.n*self.d:self.d] = bh*wh
+                out[m:,self.low_nodes*self.d+j] = bl*wl
+            return out
         # Each basis column depends on only its corresponding node. One
         # batch perturbation per chart dimension yields the entire block.
         h = 2e-6
@@ -230,8 +274,9 @@ class PairSystem:
         return out
 
     def constraints(self):
-        return (np.r_[np.full(self.offset,EPS), np.zeros(self.n+self.k)],
-                np.r_[np.full(self.offset,1-EPS), np.full(self.n+self.k,np.inf)])
+        lower, upper = (-np.inf,np.inf) if self.domain in GAUSSIAN else (EPS,1-EPS)
+        return (np.r_[np.full(self.offset,lower), np.zeros(self.n+self.k)],
+                np.r_[np.full(self.offset,upper), np.full(self.n+self.k,np.inf)])
 
     def solve(self, p, wh, wl, max_evaluations=250):
         z = self.pack(p,wh,wl)
@@ -296,7 +341,7 @@ def candidate_sources(domain, degree, rules):
             continue
 
 
-def resize(x,w,n,rng):
+def resize(x,w,n,rng,domain=None):
     """Delete light nodes or split a warm point without moving its neighbours."""
     x,w = x.copy(), w.copy()
     while len(w)>n:
@@ -309,7 +354,7 @@ def resize(x,w,n,rng):
         w = np.delete(w,i)
     while len(w)<n:
         i = int(np.argmax(w))
-        x = np.vstack([x,np.clip(x[i]+rng.normal(0,.015,x.shape[1]),EPS,1-EPS)])
+        x = np.vstack([x,guard_chart(domain,x[i]+rng.normal(0,.015,x.shape[1]))])
         w[i] *= .5
         w = np.r_[w,w[i]]
     return x,w/w.sum()
@@ -318,6 +363,9 @@ def resize(x,w,n,rng):
 def expected_counts(domain, degree, low_count=None):
     """DOF heuristic, not a proof or feasibility cut."""
     d = intrinsic_dimension(domain)
+    if domain in GAUSSIAN and degree==3:
+        # The axial rule uses 2d points, with an opposite pair for degree 1.
+        return 2*d,2
     low = interp.space_dimension(domain,degree-2)
     high = interp.space_dimension(domain,degree)
     low_count = low_count or max(interp.space_dimension(domain,(degree-2)//2),math.ceil(low/(d+1)))
@@ -353,15 +401,15 @@ def warm_pair(domain,n,k,shared,rng,upper=None,lower=None):
     """Use distinct high/low warm rules, coalescing only designated shared nodes."""
     if upper:
         _,_,x,w = upper
-        ph,wh = resize(chart(domain,x),w,n,rng)
+        ph,wh = resize(chart(domain,x),w,n,rng,domain)
     else:
-        ph = rng.uniform(.05,.95,(n,intrinsic_dimension(domain)))
+        ph = random_chart(domain,n,rng)
         wh = np.full(n,1/n)
     if lower:
         _,_,x,w = lower
-        pl,wl = resize(chart(domain,x),w,k,rng)
+        pl,wl = resize(chart(domain,x),w,k,rng,domain)
     else:
-        pl = rng.uniform(.05,.95,(k,intrinsic_dimension(domain)))
+        pl = random_chart(domain,k,rng)
         wl = np.full(k,1/k)
     # Choose the closest distinct cross-rule pairs to share. Other lower
     # nodes remain independent physical points after the high array.
@@ -474,6 +522,15 @@ def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_
             on_result(best,best_source)
         return True
 
+    if domain in GAUSSIAN and degree==3 and best is None:
+        # A compact axial warm start gives degree three in every Gaussian
+        # dimension, instead of asking the random fitter to discover the
+        # tight antipodal pattern from scratch.
+        d = intrinsic_dimension(domain)
+        x = np.stack((np.eye(d),-np.eye(d)),axis=1).reshape(2*d,d)*math.sqrt(d/2)
+        remaining = (deadline-time.monotonic())/2
+        accept(try_fit(2*d,2,x,np.full(2*d,1/(2*d)),np.full(2,.5),2,remaining),None)
+
     # If the existing full pair cannot reduce, partial starts at one fewer
     # total evaluation can still win. Keep varying the count/layout, not
     # simply retrying the same full pair.
@@ -522,7 +579,7 @@ def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_
     if baseline is not None and best is not None and pair_cost(best)>=baseline:
         if not baseline_certified and time.monotonic()<deadline:
             x,wh,wl,s = pair_parts(best)
-            p = np.clip(chart(domain,x)+rng.normal(0,.002,(len(x),intrinsic_dimension(domain))),EPS,1-EPS)
+            p = guard_chart(domain,chart(domain,x)+rng.normal(0,.002,(len(x),intrinsic_dimension(domain))))
             result = try_fit(len(wh),len(wl),p,wh/v,wl/v,s,deadline-time.monotonic())
             if result is not None and not np.array_equal(result[0],x):
                 return result,best_source
