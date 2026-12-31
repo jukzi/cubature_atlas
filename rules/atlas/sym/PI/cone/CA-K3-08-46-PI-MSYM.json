@@ -7,7 +7,7 @@
  "quality": "PI",
  "symmetry": "g4",
  "origin": "found",
- "status": "numerical",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "D2 degree continuation of CA-K3-09-57-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. Exact copy of rules/atlas/asym/PI/cone/CA-K3-09-57-PI-MPC.json; nodes and weights unchanged. Mass-weighted nearest-node/orbit centroid merges from CA-K3-09-58-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "reproduce": {"script": "code/cone_sym_continue.py", "seed": 20261329, "command": "python code/round_volume_search.py --domain cone --degree 9 --min-n 58 --max-n 63 --basis jacobi --starts 3 --max-evals 220 --seconds 70 --seed 20261329 --out cone9j && python code/round_volume_warm.py --source rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json --degree 9 --margin 1e-7 --seconds 90 --tries 12 --iterations 150 --max-removals 3 --out cone9 && python code/cone_sym_continue.py --from-rule source/CA-K3-09-57-PI-MSYM.json --degree 8 --k 2 --target 49 --seconds 40 --out cone8"},
@@ -60,5 +60,7 @@
   [0.0, 0.0, 0.3365242674117557, 0.02984810056546794]
  ],
  "residual_reported": 6.361109362927034e-16,
- "id": "CA-K3-08-46-PI-MSYM"
+ "id": "CA-K3-08-46-PI-MSYM",
+ "embedding": {"degree":6,"status":"no_reduction","points":46,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 3.6592727199914843}
 }
