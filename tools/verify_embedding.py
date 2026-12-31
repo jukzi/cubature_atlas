@@ -745,16 +745,17 @@ def joint_central(dom,n,X,W,ix,w,q,qlow):
     degree_rows = [(0,e) for e in indices(dom,n) if sum(e)%2==0]
     degree_rows += [(1,e) for e in indices(dom,n-2) if sum(e)%2==0]
     m,u = len(degree_rows),len(centre)
-    if u<m or not workspace_ok(m,u):
+    if u<m or not workspace_ok(m,m):
         return None
     coefficient = [1 if i==j else 2 for i,j in orbits]
     c_owner = [k for k,j in enumerate(cindex) if j is not None for _ in range(d)]
-    tgt = [target(dom,e) for _,e in degree_rows]
 
     def tabulate(u):
         return [powers([0]*d if j is None else u[j:j+d],n) for j in cindex]
 
     def residual(u):
+        # Targets are rebuilt at the working precision of the caller.
+        tgt = [target(dom,e) for _,e in degree_rows]
         tab = tabulate(u)
         out = []
         for a,(side,e) in enumerate(degree_rows):
@@ -899,15 +900,16 @@ def joint_surface(dom,n,X,W,ix,w,q,qlow):
     degree_rows = [(side,e) for side,degree in ((0,n),(1,n-2))
                    for e in indices(dom,degree,independent=True) if not central or sum(e)%2==0]
     m,u = len(degree_rows),len(centre)
-    if u<m or not workspace_ok(m,u):
+    if u<m or not workspace_ok(m,m):
         return None
-    tgt = [target(dom,e) for _,e in degree_rows]
 
     def tabulate(u):
         maps = [surface_eval(dom,c,u[j*d:(j+1)*d]) for j,c in enumerate(charts)]
         return [powers(p,n) for p,_ in maps],[D for _,D in maps]
 
     def residual(u):
+        # Targets are rebuilt at the working precision of the caller.
+        tgt = [target(dom,e) for _,e in degree_rows]
         tab,_ = tabulate(u)
         out = []
         for a,(side,e) in enumerate(degree_rows):
