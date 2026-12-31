@@ -504,7 +504,7 @@ def joint_krawczyk(dom, n, X, W, ix, w, q, qlow):
     k = len(ix)
     m = dimension(dom, n)+dimension(dom,n-2)
     unknowns = P*d+N+k
-    if unknowns < m or not workspace_ok(m,unknowns):
+    if unknowns < m or not workspace_ok(m,m):
         return None
     exps = [(0,e) for e in indices(dom,n)] + [(1,e) for e in indices(dom,n-2)]
     centre = [v for p in X for v in p]+W+w
@@ -588,7 +588,7 @@ def krawczyk_box(centre,J,residual,jacobian):
 
 def krawczyk_box_float(centre,J,residual,jacobian):
     m,unknowns = J.shape
-    if unknowns<m or not workspace_ok(m,unknowns):
+    if unknowns<m or not workspace_ok(m,m):
         return None
     norms = np.linalg.norm(J,axis=0)
     sc = np.exp2(np.round(np.log2(np.clip(1/np.maximum(norms,1e-300),2.**-20,2.**40))))
@@ -628,7 +628,7 @@ def krawczyk_box_float(centre,J,residual,jacobian):
     return None
 
 
-def krawczyk_box_hp(centre,J,residual,jacobian,prec=640):
+def krawczyk_box_hp(centre,J,residual,jacobian,prec=384):
     """Krawczyk test about a high-precision Newton-polished centre.
 
     The stored 17-digit decimals only need to lie near an exact root: the
@@ -638,7 +638,9 @@ def krawczyk_box_hp(centre,J,residual,jacobian,prec=640):
     joint system near the stored nodes. A failure returns None.
     """
     m,unknowns = J.shape
-    if unknowns<m or not workspace_ok(m,unknowns,precision=prec):
+    budget = memory_budget()
+    # About six dense m x m Arb matrices (Jacobian, inverse, product, copies).
+    if unknowns<m or (budget is not None and 6*m*m*(prec//8+48) > budget):
         return None
     norms = np.linalg.norm(J,axis=0)
     sc = np.exp2(np.round(np.log2(np.clip(1/np.maximum(norms,1e-300),2.**-20,2.**40))))
@@ -651,7 +653,7 @@ def krawczyk_box_hp(centre,J,residual,jacobian,prec=640):
         for _ in range(40):
             F = residual(c)
             err = max(float(abs(F[i,0]).upper()) for i in range(m))
-            if err < 1e-150:
+            if err < 10.0**(-prec//4):
                 done = True
                 break
             try:
