@@ -8,6 +8,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import quality_reduction_search as reduction
+from submit_found_rules import ProvenCatalog
 
 
 class QualityReductionTests(unittest.TestCase):
@@ -41,6 +42,18 @@ class QualityReductionTests(unittest.TestCase):
             # larger rule only when the smaller starts lack full symmetry.
             with patch.object(reduction, "read_sources", return_value=sources), patch.object(reduction, "checked_source", side_effect=lambda path, *_: path != sources[2].path):
                 self.assertEqual(reduction.best_source("square", 7, "sym", folder), sources[3])
+
+    def test_symmetric_signed_survives_asymmetric_positive_dominator(self):
+        catalog = ProvenCatalog.__new__(ProvenCatalog)
+        positive = ("minimal_pointcount_for_degree_n_PI", "cube", 9, 48, "PI")
+        catalog.rows = [(positive, "known")]
+        target = "rules/atlas/sym/NO/cube/CA-C3-09-52-NO-SMPCNO.json"
+        asym = "rules/atlas/asym/NO/cube/CA-C3-09-52-NO-MPCNO.json"
+        with patch.object(catalog, "verified", return_value={"symmetry": "none"}):
+            self.assertIsNone(catalog.dominates(target))
+            self.assertEqual(catalog.dominates(asym), "known")
+        with patch.object(catalog, "verified", return_value={"symmetry": "full"}):
+            self.assertEqual(catalog.dominates(target), "known")
 
     def test_rejects_non_reduction_before_writing(self):
         source = reduction.Source(Path("source.json"), 4, 10, "PI")
