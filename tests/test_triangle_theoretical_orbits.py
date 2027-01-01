@@ -7,6 +7,7 @@ from scipy.optimize import least_squares
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"code"))
 from triangle_theoretical_orbits import nodes,system,expand
+from triangle_theoretical_polish import exact_mean,polish,parameters
 
 class TriangleTheoreticalOrbitsTests(unittest.TestCase):
     def test_invariant_residual_complex_step(self):
@@ -20,6 +21,20 @@ class TriangleTheoreticalOrbitsTests(unittest.TestCase):
         v=np.zeros(len(p))
         v[0]=1e-6
         np.testing.assert_allclose(derivative,(f(p+v,2,1,1)-f(p-v,2,1,1))/2e-6,rtol=2e-7,atol=2e-8)
+
+    def test_exact_target_polish(self):
+        self.assertEqual(str(exact_mean(1,0)), "3/4")
+        self.assertEqual(str(exact_mean(0,1)), "9/20")
+        # A known q4 full S3 solution, deliberately shifted in one coordinate.
+        f,_=system(4)
+        fit=least_squares(f,np.array([.16,.5,.9]),jac="cs",args=(3,0,0),bounds=(1e-5,1-1e-5))
+        u=fit.x+np.array([1e-7,0,0])
+        corrected=polish(4,u,3,0,0)
+        self.assertLess(float(np.max(abs(f(corrected,3,0,0)))),1e-12)
+        X,W=expand(corrected,3,0,0)
+        q,m,g,c=parameters(X)
+        self.assertEqual((m,g,c),(3,0,0))
+        self.assertLess(float(np.max(abs(f(q,m,g,c)))),1e-12)
 
     def test_full_orbit_exact_weight_fit(self):
         f,_=system(4)
