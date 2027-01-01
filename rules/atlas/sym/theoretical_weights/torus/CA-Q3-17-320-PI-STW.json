@@ -329,7 +329,7 @@
  "points": 320,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "symmetry": "g8",
  "method": "Exact copy of rules/atlas/sym/equal_weights/torus/CA-Q3-17-320-PI-SEQW.json; nodes and weights unchanged. Equal-mass meridian orbit fit with 38 generic, 4 plane, and 0 axial D2h orbits; area-stratified starts, fixed per-node weights, analytic Fourier moment Jacobian.",
