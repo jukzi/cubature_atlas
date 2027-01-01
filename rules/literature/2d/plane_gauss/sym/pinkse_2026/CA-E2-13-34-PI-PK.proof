@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-13-34-PI-PK",
+ "file": "../../workspace/scratch/7a84ef35531a/atlas-literature-review/import-r5-nd-files/rules/literature/2d/plane_gauss/asym/pinkse_2026/CA-E2-13-34-PI-PK.json",
+ "domain": "plane_gauss",
+ "degree": 13,
+ "points": 34,
+ "quality": "PI",
+ "status": null,
+ "sha": "9a7265e8f8bba955",
+ "stored": {
+  "res_bound": 2.0212756718315984e-59,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 1.212170040863698e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 3.5903654050189435e-16,
+  "equations": 28,
+  "unknowns": 28,
+  "group": 4,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
