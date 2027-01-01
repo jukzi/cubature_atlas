@@ -277,7 +277,7 @@
   [0.8877919488097588, 0.40462690390520933, -0.21932287674717196, 0.04759988869075444],
   [0.8877919488097588, 0.40462690390520933, 0.21932287674717196, 0.04759988869075444]
  ],
- "reproduce": {"script": "rules/atlas/sym/theoretical_weights/sphere/search.py", "seed": [36119, 38219], "command": "python code/sphere_equal_full_orbits.py --degree 19 --max-n 264 --seed 36119 --seconds 300 --out results && python rules/atlas/sym/equal_weights/sphere/search.py --degree 19 --max-points 350 --seconds 1740 --seed 36119 --tries 4 --out results && python rules/atlas/sym/theoretical_weights/sphere/search.py --degree 19 --max-points 264 --seconds 1020 --seed 38219 --tries 4 --out results"},
+ "reproduce": {"script": "rules/atlas/sym/equal_weights/sphere/search.py", "seed": 36119, "command": "python code/sphere_equal_full_orbits.py --degree 19 --max-n 264 --seed 36119 --seconds 300 --out results && python rules/atlas/sym/equal_weights/sphere/search.py --degree 19 --max-points 350 --seconds 1740 --seed 36119 --tries 4 --out results"},
  "embedding": {"degree": 17, "status": "unavailable", "reason": "degree 16: requested work limit exceeded"},
  "interpolation": {"degree": 11, "condition": 2.4661101669544037},
  "copied_from": "rules/atlas/sym/equal_weights/sphere/CA-S2-19-264-PI-SEQW.json"
