@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-09-50-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/sphere/CA-S2-09-50-PI-SEMB.json",
+ "domain": "sphere",
+ "degree": 9,
+ "points": 50,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "16ac35c1662a91bb",
+ "stored": {
+  "res_bound": 6.788391651991702e-16,
+  "res_ok": true,
+  "margin_exact": -1.2294391503207693e-16,
+  "minw_exact": 0.07236391978223018,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.454550628705623e-15,
+  "mode": "sym48",
+  "equations": 4,
+  "unknowns": 5,
+  "dist": 2.329671354853884e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.21,
+ "ok_stored": true,
+ "ok_exist": true
+}
