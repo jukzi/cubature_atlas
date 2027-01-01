@@ -13,6 +13,6 @@
 {"degree":29,"max_points":310,"seconds":540,"seed":37829,"status":"searched","result":["CA-C2-29-252-PI-STW.json"],"run_id":53134946146,"result_seconds":1}
 {"degree":31,"max_points":340,"seconds":300,"seed":40431,"status":"searched","result":["CA-C2-31-284-PI-STW.json"],"run_id":53140453772,"result_seconds":2}
 {"degree":33,"max_points":380,"seconds":300,"seed":40433,"status":"searched","result":["CA-C2-33-328-PI-STW.json"],"run_id":53140453772,"result_seconds":3}
-{"degree":35,"max_points":420,"seconds":300,"seed":41335,"status":"requested"}
-{"degree":37,"max_points":470,"seconds":300,"seed":41337,"status":"requested"}
-{"degree":39,"max_points":520,"seconds":300,"seed":41339,"status":"requested"}
+{"degree":35,"max_points":420,"seconds":300,"seed":41335,"status":"searched","result":["CA-C2-35-360-PI-STW.json"],"run_id":53146614722,"result_seconds":1}
+{"degree":37,"max_points":470,"seconds":300,"seed":41337,"status":"searched","result":["CA-C2-37-404-PI-STW.json"],"run_id":53146614722,"result_seconds":2}
+{"degree":39,"max_points":520,"seconds":300,"seed":41339,"status":"searched","result":["CA-C2-39-444-PI-STW.json"],"run_id":53146614722,"result_seconds":1}
