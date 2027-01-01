@@ -93,6 +93,58 @@ class EmbeddedProofTest(unittest.TestCase):
             altered[0][0] += Fraction(1,100000)
             self.assertIsNone(f4_sphere3_witness(dom,n,altered,W,ix,w,q,qlow))
 
+    def test_exact_surface_orbit_witnesses(self):
+        from itertools import permutations, product
+        from embedding_surface_witness import witness
+
+        def orbit(v):
+            return {tuple(s*x for s,x in zip(sign,p))
+                    for p in set(permutations(v))
+                    for sign in product((-1,1), repeat=len(v))}
+
+        # Independent Cartesian test inputs, rounded to decimal. The proof
+        # reconstructs all exact signed squares and both normalized moments.
+        a = orbit((1.,0.,0.,0.))
+        c = orbit((.5,)*4)
+        cases = [("sphere3",5,2*math.pi**2,
+                  {p:1/24 for p in a|c}, {p:1/8 for p in a})]
+        a = orbit((1.,0.,0.))
+        b = orbit((math.sqrt(1/3),)*3)
+        c = orbit((0.,math.sqrt(.5),math.sqrt(.5)))
+        d = orbit((math.sqrt(1/11),math.sqrt(1/11),math.sqrt(9/11)))
+        e = orbit((0.,math.sqrt(.5-math.sqrt(3)/6),math.sqrt(.5+math.sqrt(3)/6)))
+        high = {p:w for group,w in ((a,4/315),(b,27/1280),
+                                    (c,64/2835),(d,14641/725760)) for p in group}
+        low = {p:w for group,w in ((a,1/105),(b,9/280),(e,1/35)) for p in group}
+        cases.append(("sphere",11,4*math.pi,high,low))
+
+        for dom,n,area,H,L in cases:
+            nodes = sorted(H)
+            shared = [[i,area*L[p]] for i,p in enumerate(nodes) if p in L]
+            extras = [list(p)+[area*L[p]] for p in sorted(L.keys()-H.keys())]
+            r = {'id':'test','family':'symmetric_embedded','domain':dom,
+                 'degree':n,'points':len(H),'dimension':len(nodes[0]),'quality':'PI',
+                 'origin':'found','nodes':[list(p)+[area*H[p]] for p in nodes],
+                 'embedding':{'degree':n-2,'points':len(L),'status':'found',
+                              'quality':'PI','weights':shared}}
+            if extras:
+                r['embedding']['extra_nodes'] = extras
+            self.write(r)
+            proof = emb.certify(self.path)
+            self.assertEqual(proof.get('mode'), 'joint-surface-orbit-algebraic', proof)
+            self.assertLess(proof['dist'], 1e-12)
+            self.save_certificate(r,proof)
+            _,data = emb.read_input(self.path)
+            dom,n,X,W,ix,w,q,qlow = emb.validate_input(data)
+            wrong = list(w)
+            wrong[0] += Fraction(1,100000)
+            self.assertIsNone(witness(dom,n,X,W,ix,wrong,q,qlow))
+            altered = [list(row) for row in X]
+            altered[0][0] += Fraction(1,100000)
+            self.assertIsNone(witness(dom,n,altered,W,ix,w,q,qlow))
+            wrong_shared = sorted(set(ix[1:]) | {next(i for i in range(len(W)) if i not in ix)})
+            self.assertIsNone(witness(dom,n,X,W,wrong_shared,w,q,qlow))
+
     def test_interval_legendre_weight_extension(self):
         # The lower formula on four distinct rational nodes integrates
         # through degree three, but its fourth moment is different.
