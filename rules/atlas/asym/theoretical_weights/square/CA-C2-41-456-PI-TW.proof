@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-41-456-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/square/CA-C2-41-456-PI-TW.json",
+ "domain": "square",
+ "degree": 41,
+ "points": 456,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f6afaca1f5e31323",
+ "stored": {
+  "res_bound": 1.4018732338628188e-14,
+  "res_ok": true,
+  "margin_exact": 0.0001629112689926,
+  "minw_exact": 5.2017996303279555e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.351899981789814e-16,
+  "kratio": 0.6666666722839494,
+  "mode": "sym2",
+  "equations": 441,
+  "unknowns": 684,
+  "dist": 1.1391866946225144e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

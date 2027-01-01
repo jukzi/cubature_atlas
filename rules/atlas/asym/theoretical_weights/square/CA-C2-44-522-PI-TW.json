@@ -531,9 +531,11 @@
   [-0.99315489905053, -0.9339858685336097, 0.0007550441489845937],
   [-0.9947299170279281, -0.9958048896002896, 0.00016972597115434747]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta; start: angle lattice (i+1/2) pi/m with the corner nodes removed",
- "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 1699658572, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain square --degree 44 --seed 1699658572 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 1699658572, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain square --degree 44 --seed 1699658572 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "embedding": {"degree":42,"status":"unavailable","reason":"degree 31: requested work limit exceeded"},
+ "interpolation": {"degree": 30, "condition": 566.0434837233471}
 }
