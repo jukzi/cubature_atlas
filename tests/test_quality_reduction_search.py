@@ -1,0 +1,54 @@
+"""The reduction scheduler chooses by node count, not the requested quality."""
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import quality_reduction_search as reduction
+
+
+class QualityReductionTests(unittest.TestCase):
+    def test_quality_routing(self):
+        for quality, nodes, weights in (
+                ("PI", [[0., 0.], [.2, .2]], [1., 1.]),
+                ("PO", [[0., 0.], [1.2, .2]], [1., 1.]),
+                ("NI", [[0., 0.], [.2, .2]], [1., -.1]),
+                ("NO", [[0., 0.], [1.2, .2]], [1., -.1])):
+            record = dict(domain="square", nodes=nodes, weights=weights)
+            for mode in ("asym", "sym"):
+                with self.subTest(quality=quality, mode=mode):
+                    actual, family = reduction.classify_candidate(mode, record)
+                    self.assertEqual(actual, quality)
+                    self.assertEqual(family, reduction.family_for(mode, quality))
+                    if mode == "sym":
+                        self.assertTrue(family.startswith(("symmetric_", "minimal_fully_symmetric")))
+
+    def test_smallest_any_class_and_higher_degree_warm_start(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            data = [(7, 15, "PI"), (7, 14, "PO"), (8, 12, "NO"), (7, 13, "NI"), (6, 8, "PI")]
+            sources = []
+            for i, (degree, count, quality) in enumerate(data):
+                path = folder / str(i)
+                path.touch()
+                sources.append(reduction.Source(path, degree, count, quality))
+            with patch.object(reduction, "read_sources", return_value=sources), patch.object(reduction, "checked_source", return_value=True):
+                self.assertEqual(reduction.best_source("square", 7, "asym", folder), sources[2])
+            # The symmetric selector checks actual symmetry and may use a
+            # larger rule only when the smaller starts lack full symmetry.
+            with patch.object(reduction, "read_sources", return_value=sources), patch.object(reduction, "checked_source", side_effect=lambda path, *_: path != sources[2].path):
+                self.assertEqual(reduction.best_source("square", 7, "sym", folder), sources[3])
+
+    def test_rejects_non_reduction_before_writing(self):
+        source = reduction.Source(Path("source.json"), 4, 10, "PI")
+        record = dict(domain="square", degree=4, points=10, quality="NI")
+        with tempfile.TemporaryDirectory() as temp, patch.object(reduction, "load_rule", return_value=record):
+            self.assertIsNone(reduction.accept_candidate(Path(temp)/"candidate.json", source, 4, "square", "asym", Path(temp)))
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
