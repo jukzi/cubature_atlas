@@ -13,7 +13,7 @@
  "license": "Original publication terms; independent evaluation of the mathematical equations, not copied source code or tables.",
  "method": "Exact copy of rules/literature/2d/sphere/sym/stoyanova_1992/CA-S2-15-98-NI-ST92.json; nodes and weights unchanged. Exact rational elimination of the original equation (9), selecting the distinct roots indicated by the author's table; squared-coordinate roots evaluated from quadratic/cubic polynomials and expanded under signed permutations; weights scaled from surface mean to surface area. This is an evaluation of the published formula, not a transcription of its inaccurate decimal table or a numerical refit.",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-1, 0, 0, -0.2030928584138856],
   [0, -1, 0, -0.2030928584138856],

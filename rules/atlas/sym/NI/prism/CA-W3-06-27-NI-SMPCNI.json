@@ -11,7 +11,7 @@
  "reference": 120,
  "source": "E. J. Kubatko, B. A. Yeager, A. L. Maggi, New computationally efficient quadrature formulas for triangular prism elements, Computers & Fluids 73 (2013), 187–201, DOI:10.1016/j.compfluid.2013.01.002; published scheme 6b; factual numerical coefficients transcribed in legacy-quadpy https://github.com/zfergus/legacy-quadpy/blob/348870f085ae9bf806a909f4b5647dc1da264da8/src/quadpy/w3/_kubatko_yeager_maggi.py",
  "method": "Exact copy of rules/literature/3d/prism/sym/kubatko_yeager_maggi_2013/CA-W3-06-27-NI-KYM13.json; nodes and weights unchanged. Expand the published orbit parameters, converting coordinates (xi,eta) to ((xi+1)/2,(eta+1)/2) and dividing weights by 4, retaining the tabulated coefficients as exact decimals and evaluating symbolic radicals at 45 digits; no refitting.",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [0.33333333333333337, 0.33333333333333337, 0, -0.128996803990971250000000000000000000000000000],
