@@ -1202,7 +1202,25 @@ class Search:
         return False
 
     def facet_equal_search(self):
-        """Expand by 10% on failure, then halve the deletion stride down to one."""
+        """Warm-thin higher-degree prism supports; otherwise use the cold ladder."""
+        if self.dom == "prism" and self.n >= 14 and (CODE / "prism_equal_thin.py").is_file():
+            from prepare_pr_rules import is_proven_and_ready
+            sources = [r for r in catalog(self.folder, self.dom)
+                       if r.degree >= self.n and r.quality == "PI"
+                       and is_proven_and_ready(r.path)]
+            if sources:
+                source = min(sources, key=lambda r: (r.degree-self.n,r.count))
+                target = max(self.lower, min(self.start, self.upper, source.count-1))
+                if target < source.count:
+                    stride = max(1,min(100,(source.count-target)//4))
+                    self.run("prism_equal_thin.py", "--source", source.path.resolve(),
+                             "--degree", self.n, "--target", target, "--stride", stride,
+                             "--seconds", max(1,int(self.args.timeout-5)), "--seed", self.args.seed,
+                             "--nearest", "--separation", .0005,
+                             "--stage-seconds", 45 if self.n >= 18 else 30)
+                    if self.best is not None or self.timed_out:
+                        return
+
         def attempt(count, *extra):
             print(f"{self.dom} {self.n} EQW trying {count} nodes", flush=True)
             self.run("facet_weight_search.py", self.dom, self.n, "EQW", count,
