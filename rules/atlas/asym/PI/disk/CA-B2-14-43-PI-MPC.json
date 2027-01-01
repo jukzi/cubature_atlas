@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "mirror",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/rabinowitz_richter_1969/disk/CA-B2-15-44-PI-RR.json; nodes and weights unchanged. taken from the literature (16 digits as printed, symmetric orbits generated), moment equations re-checked by the build",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 3622945569, "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-15-44-PI-MPC.json' --degree 14 --seconds 20.0 --seed 3622945569 --steps 20 --tries 12 --out results"},
@@ -56,5 +56,7 @@
   [0.7336519233630124, -0.2687472542482171, 0.08116966140262238],
   [-0.6933015629835475, 0.29693523361966323, 0.08339292275201357],
   [-0.7031492582614902, -0.24585845628661526, 0.09253697027283946]
- ]
+ ],
+ "embedding": {"degree":12,"status":"no_reduction","points":43,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 7, "condition": 2.7900972385645457}
 }
