@@ -50,7 +50,7 @@ Filename = `<id>.json` with `<id>` matching:
 CA-<domain>-<degree (2+ digits)>-<points>-<quality>-<family tag>[-a]
 ```
 
-Canonical domain codes (`SYM`), dimensions, volumes, and boundary checks are defined in `tools/build_atlas.py`. Published IDs are never reused or renamed.
+Canonical domain codes (`SYM`), dimensions, volumes, and boundary checks are defined in `tools/build_atlas.py`. Published IDs are never reused. The only identity migration shortens the redundant NI/NO tags: MPCNI/MPCNO become MPC and SMPCNI/SMPCNO become SMPC; the quality segment still distinguishes each rule. Readers accept the historic IDs and path aliases, and the migration preserves every exact decimal and proof input. PI, PO and other family tags are unchanged.
 
 ```json
 {

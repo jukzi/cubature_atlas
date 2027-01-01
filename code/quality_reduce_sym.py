@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import atlas_symmetry as symmetry
 import build_atlas as atlas
 import cubature_generic as cg
+from rule_paths import resolve_negative_rule_path
 from rule_io import load_rule, write_rule
 from search_memory import dense_element_budget
 from atlas_kernels import legendre as legendre_tables
@@ -31,7 +32,7 @@ hermite = njit(cache=True)(_hermite)
 
 SUPPORTED_DOMAINS = frozenset(atlas.DIM) - {'interval', 'line_gauss'}
 FAMILIES = {'PI': ('minimal_fully_symmetric', 'MSYM'),
-            **{q: ('symmetric_pointcount_for_degree_n_' + q, 'SMPC' + q)
+            **{q: ('symmetric_pointcount_for_degree_n_' + q, 'SMPCPO' if q == 'PO' else 'SMPC')
                for q in ('PO', 'NI', 'NO')}}
 SIMPLEX = {'triangle', 'tetra', 'pentatope'}
 BOXS = {'square', 'cube', 'tesseract'}
@@ -389,6 +390,7 @@ def rebase(orbits,u):
 
 
 def search(source,p,out,seconds,seed,steps=25,max_points=None):
+    source=resolve_negative_rule_path(source)
     src=load_rule(source); domain=src['domain']
     src.pop('_symkey',None); src.pop('_symorder',None)
     if domain not in SUPPORTED_DOMAINS: raise ValueError('unsupported domain '+domain)

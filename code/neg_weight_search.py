@@ -72,8 +72,8 @@ DOMAIN_SPECS = {
 }
 
 FAMILY_BY_QUALITY = {
-    "NI": ("minimal_pointcount_for_degree_n_NI", "MPCNI"),
-    "NO": ("minimal_pointcount_for_degree_n_NO", "MPCNO"),
+    "NI": ("minimal_pointcount_for_degree_n_NI", "MPC"),
+    "NO": ("minimal_pointcount_for_degree_n_NO", "MPC"),
 }
 
 DEFAULT_SYMMETRIES = {

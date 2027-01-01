@@ -1,6 +1,6 @@
 {
   "id": "minimal_pointcount_for_degree_n_NO",
-  "tag": "MPCNO",
+  "tag": "MPC",
   "role": "own",
   "tableOrder": 90,
   "filter": {"geometry": 0, "weights": []},

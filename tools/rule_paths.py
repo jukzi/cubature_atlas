@@ -113,6 +113,58 @@ ATLAS_IDS = {folder: family for family, folder in ATLAS_FOLDERS.items()}
 ATLAS_IDS["atlas/boundary_collocated"] = "boundary_collocated"  # interim migration path
 
 
+# Only these four family tags had a redundant quality suffix. The quality
+# segment remains mandatory and disambiguates the shared MPC/SMPC tags.
+NEGATIVE_TAGS = {
+    f"{family}_pointcount_for_degree_n_{quality}": (quality, tag, tag + quality)
+    for family, tag in (("minimal", "MPC"), ("symmetric", "SMPC"))
+    for quality in ("NI", "NO")
+}
+_NEGATIVE_NAME = re.compile(r"^(CA-[A-Z0-9]+-\d+-\d+)-(NI|NO)-(S?MPC)(NI|NO)?(-[a-z])?(\.json|\.proof)?$")
+
+
+def negative_name_variants(name, family=None):
+    """Return canonical and historic spellings, only for matching NI/NO IDs."""
+    match = _NEGATIVE_NAME.fullmatch(name)
+    if not match:
+        return (name,)
+    prefix, quality, tag, old_quality, suffix, extension = match.groups()
+    if old_quality and old_quality != quality:
+        return (name,)
+    if family is not None and NEGATIVE_TAGS.get(family) != (quality, tag, tag + quality):
+        return (name,)
+    suffix = (suffix or "") + (extension or "")
+    canonical = f"{prefix}-{quality}-{tag}{suffix}"
+    historic = f"{prefix}-{quality}-{tag}{quality}{suffix}"
+    return (canonical, historic)
+
+
+def resolve_negative_rule_path(path):
+    """Use the exact historic/current tag counterpart for a missing replay input."""
+    path = Path(path)
+    if not path.is_file():
+        for name in negative_name_variants(path.name):
+            candidate = path.with_name(name)
+            if candidate.is_file():
+                return candidate
+    return path
+
+
+def compatible_family_tag(family, quality, tag, expected):
+    spec = NEGATIVE_TAGS.get(family)
+    return tag == expected or bool(spec and quality == spec[0] and tag in spec[1:] and expected in spec[1:])
+
+
+def share_family_tag(tag, first, second):
+    if tag == "MPC":
+        allowed = {f"minimal_pointcount_for_degree_n_{q}" for q in ("PI", "PO", "NI", "NO")}
+    elif tag == "SMPC":
+        allowed = {f"symmetric_pointcount_for_degree_n_{q}" for q in ("NI", "NO")}
+    else:
+        return False
+    return first in allowed and second in allowed and first != second
+
+
 INTRINSIC_DIMENSION = {
     "interval": "1d", "line_gauss": "1d", "plane_gauss": "2d", "space_gauss": "3d", "hyperspace_gauss": "4d", "triangle": "2d", "square": "2d", "disk": "2d", "sphere": "2d", "torus": "2d", "cylinder": "3d", "cone": "3d",
     "tetra": "3d", "cube": "3d", "pyramid": "3d", "prism": "3d", "ball": "3d", "shell": "3d",
@@ -505,7 +557,13 @@ def rule_file(rules, family, domain, name):
                if (path / name).is_file()]
     if len(choices) > 1:
         raise ValueError(f"duplicate rule {family}/{domain}/{name}")
-    return choices[0] if choices else domain_directory(rules, family, domain) / name
+    if choices:
+        return choices[0]
+    folder = domain_directory(rules, family, domain)
+    for alternate in negative_name_variants(name, family):
+        if (folder / alternate).is_file():
+            return folder / alternate
+    return folder / name
 
 
 def old_nested_rule_path(path):
@@ -569,6 +627,9 @@ def equivalent_rule_paths(path):
             for spelling in (domain, physical_domain(domain)):
                 parts[index] = spelling
                 candidates.append(str(PurePosixPath(*parts)))
+    for candidate in list(candidates):
+        p = PurePosixPath(candidate)
+        candidates.extend(str(p.with_name(n)) for n in negative_name_variants(p.name, family))
     return list(dict.fromkeys(candidates))
 
 

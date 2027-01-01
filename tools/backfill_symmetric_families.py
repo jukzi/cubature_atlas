@@ -22,8 +22,8 @@ FAMILIES = {
     "symmetric_embedded": ("SEMB", "PI"),
     "symmetric_interpolation": ("SINTP", "PI"),
     "symmetric_pointcount_for_degree_n_PO": ("SMPCPO", "PO"),
-    "symmetric_pointcount_for_degree_n_NI": ("SMPCNI", "NI"),
-    "symmetric_pointcount_for_degree_n_NO": ("SMPCNO", "NO"),
+    "symmetric_pointcount_for_degree_n_NI": ("SMPC", "NI"),
+    "symmetric_pointcount_for_degree_n_NO": ("SMPC", "NO"),
 }
 
 

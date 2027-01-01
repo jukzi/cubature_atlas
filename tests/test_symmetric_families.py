@@ -23,7 +23,7 @@ class SymmetricFamiliesTest(unittest.TestCase):
                     "symmetric_theoretical_weights": ("theoretical_weights", "STW"),
                     "symmetric_embedded": ("embedded", "SEMB"),
                     "symmetric_interpolation": ("interpolation", "SINTP"),
-                    **{f"symmetric_pointcount_for_degree_n_{q}": (q, "SMPC"+q) for q in ("NI", "NO", "PO")}}
+                    **{f"symmetric_pointcount_for_degree_n_{q}": (q, "SMPCPO" if q == "PO" else "SMPC") for q in ("NI", "NO", "PO")}}
         for fid, (name, tag) in expected.items():
             with self.subTest(fid=fid):
                 path = family_directory(ROOT / "rules", fid)

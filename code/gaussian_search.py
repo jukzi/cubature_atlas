@@ -25,7 +25,7 @@ from rule_io import load_rule, write_rule
 DOMAINS = {"plane_gauss": 2, "space_gauss": 3, "hyperspace_gauss": 4}
 FAMILIES = {
     "minimal_pointcount_for_degree_n_PI": ("PI", "MPC"),
-    "minimal_pointcount_for_degree_n_NI": ("NI", "MPCNI"),
+    "minimal_pointcount_for_degree_n_NI": ("NI", "MPC"),
     "equal_weights": ("PI", "EQW"),
 }
 
