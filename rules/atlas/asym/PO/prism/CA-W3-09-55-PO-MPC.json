@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Bounded least squares from a Halton start in the prism (attempt 1).",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 1187832468, "command": "python code/prism_search.py 9 56 --attempts 4 --out results && python code/quality_reduce_asym.py --from-rule rules/atlas/asym/PI/prism/CA-W3-09-56-PI-MPC.json --degree 9 --seconds 5.0 --seed 1187832468 --steps 20 --tries 12 --out results"},
@@ -68,5 +68,7 @@
   [0.07060403175472901, 0.5665790597032929, -0.8862148803035009, 0.016651776164019104],
   [0.9404535890072142, 0.05303523318010699, 0.5398376921797675, 0.005591957487712627],
   [0.01834629268532845, 0.5041734569661882, 0.45712969298187217, 0.016992874460304317]
- ]
+ ],
+ "embedding": {"degree":7,"status":"no_reduction","points":55,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 4.504272791151919}
 }
