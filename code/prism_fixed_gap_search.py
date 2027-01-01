@@ -116,7 +116,7 @@ def directions(rows):
 
 
 
-def fit(sys, rows, mode, deadline, maxeval=250):
+def fit(sys, rows, mode, deadline, maxeval=250, orbit_sep=0.):
     counts=np.array([len(expand(row[None,:])[1]) for row in rows])
     variables=[]
     transforms=[]
@@ -180,6 +180,37 @@ def fit(sys, rows, mode, deadline, maxeval=250):
                 if mode=='TW':
                     J[:,p]-=w[i]*(F[:,i]-r)*z[i]*dz/(1-z[i]*z[i])
                 p+=1
+        if orbit_sep>0 and len(B)>1:
+            # Keep distinct orbit representatives apart during the fit. This
+            # adds a zero-at-feasibility hinge, never relaxes the exact moment
+            # or expanded-node checks below. Sorted barycentric coordinates
+            # and |z| are canonical representatives of identical D3h orbits.
+            P=np.c_[B,z]
+            dist,idx=cKDTree(P).query(P,k=2)
+            nearest=np.where(idx[:,1]==np.arange(len(P)),idx[:,0],idx[:,1])
+            separation=dist[:,1]
+            gap=np.maximum(0.,orbit_sep-separation)
+            if not np.any(gap):
+                return np.r_[r[1:],gap],np.vstack((J[1:],np.zeros((len(B),len(v)))))
+            Dcoord=np.zeros((len(B),4,len(v)))
+            off=0
+            for i,(D,dz) in enumerate(ds):
+                k=D.shape[1]
+                Dcoord[i,:3,off:off+k]=D
+                off+=k
+                if dz is not None:
+                    Dcoord[i,3,off]=dz
+                    off+=1
+            Dj=np.zeros((len(B),len(v)))
+            for i in np.flatnonzero(gap):
+                j=nearest[i]
+                delta=P[i]-P[j]
+                if separation[i]>1e-15:
+                    delta/=separation[i]
+                else:
+                    delta=np.array([1.,0.,0.,0.])
+                Dj[i]=-delta@(Dcoord[i]-Dcoord[j])
+            return np.r_[r[1:],gap],np.vstack((J[1:],Dj))
         return r[1:],J[1:]
     cache=[None,None]
     def run(v):

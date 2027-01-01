@@ -105,8 +105,11 @@ def symmetric_fixed_solver_available(family, domain, degree):
                 or (domain == "sphere" and 5 <= degree <= 19 and (CODE / "sphere_equal_full_orbits.py").is_file())
                 or (domain == "disk" and (CODE / "disk_mixed_regular_rings.py").is_file())
                 or (domain == "cube" and 3 <= degree <= 13 and (CODE / "cube_equal_orbit_layout.py").is_file())
+                or (domain == "hyperball" and degree in (7, 9, 11, 13, 15, 17) and (CODE / "hyperball_shell_equal_continue.py").is_file())
                 or (domain == "cone" and degree in (5, 6, 7, 8, 9) and (CODE / "cone_equal_rings.py").is_file())
-                or (domain == "cylinder" and degree in (5, 7, 9, 11, 13) and (CODE / "cylinder_equal_rings.py").is_file()))
+                or (domain == "cone" and 10 <= degree <= 13 and (CODE / "cone_equal_rings_continue.py").is_file())
+                or (domain == "cylinder" and degree in (5, 7, 9, 11, 13) and (CODE / "cylinder_equal_rings.py").is_file())
+                or (domain == "cylinder" and degree in (15, 17, 19) and (CODE / "cylinder_equal_warm.py").is_file()))
     return (domain in ("square", "cube", "tetra", "prism", "pyramid", "cylinder")
             or (domain == "cone" and 2 <= degree <= 20 and (CODE / "cone_theoretical_orbits.py").is_file())
             or (domain == "disk" and 5 <= degree <= 15 and (CODE / "disk_theoretical_orbits.py").is_file())
@@ -2098,6 +2101,9 @@ class Search:
         elif equal and d == "cube" and symmetric_fixed_solver_available(self.family, d, q):
             self.run("cube_equal_orbit_layout.py", "--degree", q, "--max-points", cap,
                      "--seed", self.args.seed, "--seconds", seconds)
+        elif equal and d == "hyperball" and symmetric_fixed_solver_available(self.family, d, q):
+            self.run("hyperball_shell_equal_continue.py", "--degree", q, "--cap", cap,
+                     "--seed", self.args.seed, "--seconds", seconds)
         elif equal and d == "ball":
             self.run("ball_equal_orbit_search.py", "--degree", q, "--points", cap,
                      "--seed", self.args.seed, "--seconds", int(seconds))
@@ -2128,6 +2134,24 @@ class Search:
         elif equal and d == "disk" and (CODE / "disk_mixed_regular_rings.py").is_file():
             self.run("disk_mixed_regular_rings.py", "--degree", q, "--max-points", cap,
                      "--seed", self.args.seed, "--seconds", seconds)
+        elif equal and d == "cone" and 10 <= q <= 13 and (CODE / "cone_equal_rings_continue.py").is_file():
+            warm = []
+            sources = [r for r in catalog(self.folder, d) if r.degree <= q and r.quality == "PI"]
+            for source in sorted(sources, key=lambda r: (q-r.degree, r.count)):
+                rule = load_rule(source.path)
+                if "horizontal" in rule.get("method", "").lower() and "ring" in rule.get("method", "").lower():
+                    warm = ["--warm", source.path.resolve()]
+                    break
+            self.run("cone_equal_rings_continue.py", "--degrees", q, "--seconds", int(seconds),
+                     "--max-points", cap, "--seed", self.args.seed, *warm)
+        elif equal and d == "cylinder" and q in (15, 17, 19) and (CODE / "cylinder_equal_warm.py").is_file():
+            sources = [r for r in catalog(self.folder, d)
+                       if r.degree < q and r.count < cap and r.quality == "PI"]
+            if sources:
+                source = min(sources, key=lambda r: (q-r.degree, r.count))
+                self.run("cylinder_equal_warm.py", "--source", source.path.resolve(),
+                         "--degree", q, "--max-points", cap, "--seed", self.args.seed,
+                         "--seconds", int(seconds))
         elif equal and d in ("cone", "cylinder") and symmetric_fixed_solver_available(self.family, d, q):
             self.run(d+"_equal_rings.py", "--degrees", q, "--seconds", seconds, "--seed", self.args.seed)
         elif d == "prism" and 3 <= q <= 8 and (CODE / "prism_fixed_product_search.py").is_file():
@@ -2135,18 +2159,23 @@ class Search:
             self.run("prism_fixed_product_search.py", "--degree", q, "--max-points", cap,
                      "--mode", mode, "--seed", self.args.seed, "--seconds", seconds, *layout)
         elif d in ("prism", "pyramid"):
-            if not equal and d == "prism" and q >= 9 and (CODE / "prism_fixed_continue.py").is_file():
+            if d == "prism" and q >= 9 and (CODE / "prism_fixed_continue.py").is_file():
                 # A higher degree needs more independent orbit parameters; a
                 # fixed-orbit refit alone cannot create them. Warm from a
-                # smaller proved density rule, then add and thin full orbits.
+                # smaller proved fixed-weight rule, then add and thin full orbits.
                 sources = [r for r in catalog(self.folder, d)
                            if r.degree < q and r.count < cap and r.quality == "PI"
                            and r.path.with_suffix(".proof").is_file()]
                 if sources:
                     source = min(sources, key=lambda r: (q-r.degree, r.count))
+                    slack = 33 if equal and q >= 10 else 24 if q >= 16 else 16 if q >= 14 else 0
+                    # Larger systems need more than the equation-count minimum
+                    # and longer fits; discourage coalescing complete orbits.
+                    fit_seconds = min(45, 12 + 5 * max(0, q-12))
                     self.run("prism_fixed_continue.py", "--from-rule", source.path.resolve(),
-                             "--degree", q, "--max-points", cap, "--seconds", int(seconds),
-                             "--seed", self.args.seed)
+                             "--degree", q, "--mode", mode, "--max-points", cap, "--seconds", int(seconds),
+                             "--seed", self.args.seed, "--slack", slack, "--fit-seconds", fit_seconds,
+                             "--orbit-sep", 0.00008 if q >= 16 else 0.0005 if q >= 14 else 0.)
                     return
             if equal and d == "pyramid" and q <= 8:
                 # Independent layouts for low-degree gaps; retain the

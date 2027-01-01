@@ -4,6 +4,10 @@ The programs that produced the rules and checked them numerically, as published 
 
 | File | Purpose |
 |---|---|
+| `cone_equal_rings_continue.py` | Compact equal-mass reflected cone polygon continuation, with exact angular cancellation, harmonic sign balancing, projected Newton, and ring deletion/demotion. |
+| `hyperball_shell_equal_continue.py` | Full B4 equal-weight hyperspherical shells; mass homotopy, orbit deletions and cheaper shell replacements. Replay degrees 11 and 13. |
+| `cylinder_equal_warm.py` | Symmetric cylinder equal-weight warm ring lift, balanced phase replication and deletion. |
+| `embedded_hyperball_rank_reduce.py`, `embedded_hyperball_prune_low.py` | Joint rank release and support reduction for fully shared hyperball embedded pairs. |
 | `cylinder_equal_rings.py`, `cylinder_equal_rings_more.py`, `cylinder_ring_polish.py` | Equal-weight regular horizontal polygon rings with reflected height pairs on the cylinder, exact Fourier cancellation and orbit reduction. |
 | `cylinder_theoretical_warm.py` | Lift reflected polygon rings to the next degree with prescribed cylinder density, then remove rings. |
 | `prism_fixed_continue.py` | Full D3h theoretical-weight degree elevation, independent orbit addition, and whole-orbit deletion. |
