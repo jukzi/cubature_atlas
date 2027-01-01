@@ -84,9 +84,11 @@ def symmetric_fixed_solver_available(family, domain, degree):
                 or (domain == "cone" and degree in (5, 6, 7, 8, 9) and (CODE / "cone_equal_rings.py").is_file())
                 or (domain == "cylinder" and degree in (5, 7, 9, 11, 13) and (CODE / "cylinder_equal_rings.py").is_file()))
     return (domain in ("square", "cube", "tetra", "prism", "pyramid", "cylinder")
+            or (domain == "cone" and 2 <= degree <= 20 and (CODE / "cone_theoretical_orbits.py").is_file())
             or (domain == "disk" and 5 <= degree <= 15 and (CODE / "disk_theoretical_orbits.py").is_file())
             or (domain == "triangle" and 4 <= degree <= 20 and (CODE / "triangle_theoretical_orbits.py").is_file())
-            or (domain in ("shell", "ball") and 4 <= degree <= 17 and (CODE / "spherical_density_orbits.py").is_file()))
+            or (domain in ("shell", "ball") and 4 <= degree <= 17 and (CODE / "spherical_density_orbits.py").is_file())
+            or (domain == "hyperball" and 9 <= degree <= 15 and (CODE / "hyperball_shell_theoretical.py").is_file()))
 
 
 
@@ -2103,6 +2105,19 @@ class Search:
             self.run("prism_fixed_product_search.py", "--degree", q, "--max-points", cap,
                      "--mode", mode, "--seed", self.args.seed, "--seconds", seconds, *layout)
         elif d in ("prism", "pyramid"):
+            if not equal and d == "prism" and q >= 9 and (CODE / "prism_fixed_continue.py").is_file():
+                # A higher degree needs more independent orbit parameters; a
+                # fixed-orbit refit alone cannot create them. Warm from a
+                # smaller proved density rule, then add and thin full orbits.
+                sources = [r for r in catalog(self.folder, d)
+                           if r.degree < q and r.count < cap and r.quality == "PI"
+                           and r.path.with_suffix(".proof").is_file()]
+                if sources:
+                    source = min(sources, key=lambda r: (q-r.degree, r.count))
+                    self.run("prism_fixed_continue.py", "--from-rule", source.path.resolve(),
+                             "--degree", q, "--max-points", cap, "--seconds", int(seconds),
+                             "--seed", self.args.seed)
+                    return
             if equal and d == "pyramid" and q <= 8:
                 # Independent layouts for low-degree gaps; retain the
                 # existing warm refitter if time remains and no gain is found.
@@ -2138,11 +2153,32 @@ class Search:
             self.run("spherical_density_orbits.py", "--domain", d, "--degree", q,
                      "--min-points", self.lower, "--max-points", cap, "--seed", self.args.seed, "--seconds", seconds,
                      *(["--balanced"] if q>=11 else []), *warm)
+        elif not equal and d == "hyperball" and symmetric_fixed_solver_available(self.family, d, q):
+            warm = []
+            for family in ("minimal_fully_symmetric", "symmetric_equal_weights", self.family):
+                sources = [r for r in catalog(family_directory(RULES, family), d)
+                           if r.degree <= q and r.quality == "PI" and r.path.with_suffix(".proof").is_file()]
+                if sources:
+                    source = min(sources, key=lambda r: (q-r.degree, abs(r.count-cap)))
+                    warm.extend(("--source", source.path.resolve()))
+            self.run("hyperball_shell_theoretical.py", "--degree", q, "--cap", cap,
+                     "--seed", self.args.seed, "--seconds", seconds, *warm)
         elif not equal and d == "square":
             self.run("theoretical_weights_sym.py", "--domain", d, "--degrees", q)
-        elif not equal and d == "cylinder" and (CODE / "cylinder_theoretical_rings.py").is_file():
-            self.run("cylinder_theoretical_rings.py", "--degree", q, "--max-points", cap,
+        elif not equal and d == "cone" and (CODE / "cone_theoretical_orbits.py").is_file():
+            self.run("cone_theoretical_orbits.py", "--degrees", q, "--min-points", self.lower, "--max-points", cap,
                      "--seed", self.args.seed, "--seconds", int(seconds))
+        elif not equal and d == "cylinder" and (CODE / "cylinder_theoretical_rings.py").is_file():
+            sources = [r for r in catalog(self.folder, d)
+                       if r.degree < q and r.count < cap and r.quality == "PI"] if q >= 13 else []
+            if sources and (CODE / "cylinder_theoretical_warm.py").is_file():
+                source = min(sources, key=lambda r: (q-r.degree, r.count))
+                self.run("cylinder_theoretical_warm.py", "--source", source.path.resolve(),
+                         "--degree", q, "--max-points", cap, "--seed", self.args.seed,
+                         "--seconds", int(seconds))
+            else:
+                self.run("cylinder_theoretical_rings.py", "--degree", q, "--max-points", cap,
+                         "--seed", self.args.seed, "--seconds", int(seconds))
         elif not equal and d == "cube" and ((3 <= q <= 13 and cap <= 350) or (q == 15 and cap <= 450)) and (CODE / "cube_theoretical_orbit_layout.py").is_file():
             self.run("cube_theoretical_orbit_layout.py", "--degree", q, "--max-points", cap,
                      "--seed", self.args.seed, "--seconds", int(seconds))

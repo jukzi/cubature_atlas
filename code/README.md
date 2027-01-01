@@ -5,6 +5,11 @@ The programs that produced the rules and checked them numerically, as published 
 | File | Purpose |
 |---|---|
 | `cylinder_equal_rings.py`, `cylinder_equal_rings_more.py`, `cylinder_ring_polish.py` | Equal-weight regular horizontal polygon rings with reflected height pairs on the cylinder, exact Fourier cancellation and orbit reduction. |
+| `cylinder_theoretical_warm.py` | Lift reflected polygon rings to the next degree with prescribed cylinder density, then remove rings. |
+| `prism_fixed_continue.py` | Full D3h theoretical-weight degree elevation, independent orbit addition, and whole-orbit deletion. |
+| `cone_theoretical_orbits.py` | D2 reflected horizontal ring and axial-orbit fits with the physical cone density. |
+| `hyperball_shell_theoretical.py` | B4 prescribed-density shells, continuation, cheaper orbit substitutions, and compact replay layouts. |
+| `embedded_cone_rank_release.py` | Activate additional high nodes in deficient lower support and refit the common cone embedding. |
 | `ball_equal_shell_warm.py` | Thin whole concentric equal-weight signed-permutation shells on the ball and refit invariant harmonic moments. |
 | `hyperball_shell_equal.py` | Full B4 equal-weight radial shells on the hyperball, Beta(2,1) and invariant moment fits. Replay compact degrees 7, 9 and 15. |
 | `embedded_cube_oh_union.py` / `embedded_cube_central_release.py` | Joint octahedral embedded cube fits, inversion-symmetry release and pair elimination. |
