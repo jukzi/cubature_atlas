@@ -1,0 +1,30 @@
+{
+ "id": "CA-P3-03-13-PI-STW",
+ "domain": "pyramid",
+ "degree": 3,
+ "dimension": 3,
+ "points": 13,
+ "family": "symmetric_theoretical_weights",
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "status": "proposed",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fixed TW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 27 to 13. C4v edge-midpoint or compact face/lattice orbit construction and reduction, requiring positive volume weights and separate positive degree-exact rules on the square base and four triangular sides.",
+ "reproduce": {"script": "rules/atlas/sym/theoretical_weights/pyramid/search.py", "seed": [42, 44603], "command": "python code/pyramid_fixed_orbit_refit.py --from-rule /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/boundary_collocated/pyramid/CA-P3-03-27-PI-SBP.json --degree 3 --mode TW --seconds 355 --tries 4 --out /tmp/atlas-domain-search-xzlm10uv/1/out --drop-batch 1 && python rules/atlas/sym/theoretical_weights/pyramid/search.py --degree 3 --max-points 27 --seconds 360 --seed 44603 --tries 4 --out results"},
+ "nodes": [
+  [-0.883545839724189, -0.8183920406438253, 0.10400438299167729, 0.03943610576354778],
+  [-0.883545839724189, 0.8183920406438253, 0.10400438299167729, 0.03943610576354778],
+  [-0.8183920406438253, -0.883545839724189, 0.10400438299167729, 0.03943610576354778],
+  [-0.8183920406438253, 0.883545839724189, 0.10400438299167729, 0.03943610576354778],
+  [0.8183920406438253, -0.883545839724189, 0.10400438299167729, 0.03943610576354778],
+  [0.8183920406438253, 0.883545839724189, 0.10400438299167729, 0.03943610576354778],
+  [0.883545839724189, -0.8183920406438253, 0.10400438299167729, 0.03943610576354778],
+  [0.883545839724189, 0.8183920406438253, 0.10400438299167729, 0.03943610576354778],
+  [-0.4351137550071555, -0.0, 0.5452353343192066, 0.10001689321918977],
+  [-0.0, -0.4351137550071555, 0.5452353343192066, 0.10001689321918977],
+  [-0.0, 0.4351137550071555, 0.5452353343192066, 0.10001689321918977],
+  [0.4351137550071555, -0.0, 0.5452353343192066, 0.10001689321918977],
+  [-0.0, -0.0, 0.13336551073986078, 0.6177769143481919]
+ ]
+}
