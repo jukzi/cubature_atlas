@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +43,25 @@ class QualityReductionTests(unittest.TestCase):
             # larger rule only when the smaller starts lack full symmetry.
             with patch.object(reduction, "read_sources", return_value=sources), patch.object(reduction, "checked_source", side_effect=lambda path, *_: path != sources[2].path):
                 self.assertEqual(reduction.best_source("square", 7, "sym", folder), sources[3])
+
+    def test_dry_run_no_randomness_and_explicit_seed_replays(self):
+        opts = SimpleNamespace(degree=3, max_degree=None, seed=None, dry_run=True)
+        seed_values = []
+        def record(job, options, seeds):
+            seed_values.append(seeds.randrange(2**32))
+        with patch.object(reduction, "missing_quality_jobs", return_value=["job"]), \
+                patch.object(reduction, "run_missing_job", side_effect=record), \
+                patch.object(reduction.secrets, "randbits", side_effect=[1234, 5678]) as fresh:
+            self.assertEqual(reduction.run_missing_family(["tetra"], "asym", "NI", opts), 0)
+            fresh.assert_not_called()
+            opts.dry_run = False
+            self.assertEqual(reduction.run_missing_family(["tetra"], "asym", "NI", opts), 0)
+            self.assertEqual(reduction.run_missing_family(["tetra"], "asym", "NI", opts), 0)
+            opts.seed = 1234
+            self.assertEqual(reduction.run_missing_family(["tetra"], "asym", "NI", opts), 0)
+            self.assertNotEqual(seed_values[1], seed_values[2])
+            self.assertEqual(seed_values[1], seed_values[3])
+            self.assertEqual(fresh.call_count, 2)
 
     def test_only_missing_negative_classes_are_scheduled(self):
         with tempfile.TemporaryDirectory() as temp:

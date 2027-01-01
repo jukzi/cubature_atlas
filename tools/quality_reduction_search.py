@@ -299,7 +299,12 @@ def run_missing_job(job, options, seeds, output=RULES):
 def run_missing_family(domains, mode, quality, options):
     """Default local search for the specific NI/NO family, retaining all classes."""
     continuous = options.degree is None and options.max_degree is None and not options.dry_run
-    seeds = random.Random(options.seed if options.seed is not None else secrets.randbits(32))
+    # Dry-run must not consume system randomness; actual searches retain
+    # a fresh seed unless the caller supplied one for a replay.
+    seed = options.seed
+    if seed is None:
+        seed = 0 if options.dry_run else secrets.randbits(32)
+    seeds = random.Random(seed)
     try:
         while True:
             for job in missing_quality_jobs(domains, (mode,), degree=options.degree,

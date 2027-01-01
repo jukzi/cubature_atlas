@@ -752,6 +752,21 @@ class SearchTests(unittest.TestCase):
         result, = search.catalog(folder, "triangle")
         self.assertEqual(result.count, 1)
 
+    def test_negative_reduction_dispatch_only_in_canonical_catalog(self):
+        import quality_reduction_search as reduction
+        family = search.PI[:-2]+"NI"
+        official = search.family_directory(search.RULES, family)
+        isolated = self.family(family)
+        args = ["--domain", "tetra", "--degree", "3", "--dry-run"]
+        with patch.object(reduction, "run_missing_family", return_value=0) as run:
+            self.assertEqual(search.main(official, args), 0)
+            domains, mode, quality, options = run.call_args.args
+            self.assertEqual((domains, mode, quality), (["tetra"], "asym", "NI"))
+            self.assertTrue(options.dry_run)
+            run.reset_mock()
+            self.assertEqual(search.main(isolated, args), 0)
+            run.assert_not_called()
+
     def test_fresh_signed_default_seed_and_explicit_replay(self):
         folder = self.family(search.PI[:-2]+"NI")
         args = ["--domain", "tetra", "--degree", "3"]
