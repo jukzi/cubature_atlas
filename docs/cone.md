@@ -53,3 +53,5 @@
 
 - Cone EQW q17/2704 (new coverage) from q16/1954 adding250 C3 orbits, seed202612311627 (`cone_eqw_cyclic_compact.py`, lift220s, max10000 iterations, damping1e-14). Extended lift reaches norm1.284e-13 (previous2.58e-7), stock mono8.481e-16, margin3e-6, sep.002948; N2701 three deletions failed best8.281e-9, longer continuation promising.
 - D2 q20 new coverage from proved q19/458 (`cone_sym_continue.py`, seed202612312110), 552→548→546→544→542, q540 attempts hit time limit. Invariant8.231e-16, stock mono4.241e-16, margin.000169153, sep.00121654, minw2.14339e-5. Stock family both PASS, rigorous CI pending (#3996).
+
+- TW q20 lift from q19/1044 +40 hole-filled C2 pairs, residual homotopy, batch pairs delete1124→924 then 4-node steps→888 (seeds202701010026/30). Stock3.18e-16, density0, margin.001259, sep.01963; N884 best .000313 in big jump, final two-pair attempt .009027. No-addition lift N1044 failed t=.85 .0023594; `cone_tw_central_homotopy.py`.

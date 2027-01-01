@@ -25,3 +25,5 @@
 - Embedded q6/8 H105/K47/S9/U143 seed2202, partial guarded PI8/100+PI6/43; joint proof passed locally, upper strict pending. U142 missed8.22e-5; H104 and K46 failed2.69e-4/8.38e-4.
 
 - Embedded q7/9 centrally symmetric warm union (PI9/119 and PI7/52), high-only orbit removal 171→169→167→165, H163 residual1.82e-4. H165/K52 stock upper6.66e-16, lower1.11e-16, but joint orthogonal Jacobian rank deficient (min singular1.23e-16 vs next .00397); strict proof not established, withheld. `embedded_tesseract_central_union.py`, seed2304.
+
+- q7/9 H165/K52 rank release: add two lower antipodal orbits with opposite deficient left-singular projections and balanced starting weights, then refit to H165/K56 full shared, U165. Stock upper5.55e-17 lower2.78e-16, joint strict lower3.1253e-16 dist6.91264e-12/425eq; Jacobian min singular .00396 vs 2.18e-16. H163 deletion best .001147, K54 best2.2659e-6 failed; `embedded_tesseract_rank_release.py` replay verified.
