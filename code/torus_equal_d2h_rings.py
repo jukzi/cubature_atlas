@@ -64,6 +64,10 @@ def run(q,seed,seconds,counts,out):
                 if a<0 or a>4 or 8*g+4*p+2*a!=N or 2*g+p==0:
                     continue
                 layouts.append((g,p,a))
+        if q >= 17:
+            # Start high-degree fits with generic orbits before concentrating
+            # most of the nodes on symmetry planes.
+            layouts.sort(reverse=True)
         if not layouts:
             continue
         low=np.inf
@@ -88,7 +92,8 @@ def run(q,seed,seconds,counts,out):
             z0=np.r_[u0,v0]
             def calc(z,j=False):
                 return residual_jacobian(z,U,V,w,blocks,order,j)
-            sol=least_squares(calc,z0,jac=lambda z:calc(z,True),method='lm' if len(z0)<=M else 'trf',max_nfev=250,ftol=1e-12,gtol=1e-12,xtol=1e-12)
+            tol = 1e-14 if q >= 17 else 1e-12
+            sol=least_squares(calc,z0,jac=lambda z:calc(z,True),method='lm' if len(z0)<=M else 'trf',max_nfev=250,ftol=tol,gtol=tol,xtol=tol)
             e=np.linalg.norm(sol.fun)
             if e<low:
                 low=e

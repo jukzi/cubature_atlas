@@ -85,8 +85,8 @@ def symmetric_fixed_solver_available(family, domain, degree):
                 or (domain == "cylinder" and degree in (5, 7, 9, 11, 13) and (CODE / "cylinder_equal_rings.py").is_file()))
     return (domain in ("square", "cube", "tetra", "prism", "pyramid", "cylinder")
             or (domain == "disk" and 5 <= degree <= 15 and (CODE / "disk_theoretical_orbits.py").is_file())
-            or (domain == "triangle" and 4 <= degree <= 15 and (CODE / "triangle_theoretical_orbits.py").is_file())
-            or (domain in ("shell", "ball") and 4 <= degree <= 11 and (CODE / "spherical_density_orbits.py").is_file()))
+            or (domain == "triangle" and 4 <= degree <= 20 and (CODE / "triangle_theoretical_orbits.py").is_file())
+            or (domain in ("shell", "ball") and 4 <= degree <= 17 and (CODE / "spherical_density_orbits.py").is_file()))
 
 
 
@@ -2069,7 +2069,7 @@ class Search:
         elif equal and d == "ball":
             self.run("ball_equal_orbit_search.py", "--degree", q, "--points", cap,
                      "--seed", self.args.seed, "--seconds", int(seconds))
-        elif equal and d == "torus" and q <= 15:
+        elif equal and d == "torus" and q <= 19:
             # Try independent fixed-weight Fourier orbit layouts; spend the
             # bounded budget on counts near the estimate and the incumbent.
             counts = list(range(max(2, self.lower + self.lower % 2), cap + 1, 2))
@@ -2128,15 +2128,22 @@ class Search:
             self.run("triangle_theoretical_orbits.py", "--degree", q, "--max-n", cap,
                      "--min-n", self.lower, "--seed", self.args.seed, "--seconds", seconds, "--mixed-first")
         elif not equal and d in ("ball", "shell") and symmetric_fixed_solver_available(self.family, d, q):
+            warm = []
+            if q >= 13:
+                sources = [r for r in catalog(self.folder, d)
+                           if r.degree < q and r.count < cap and r.quality == "PI"]
+                if sources:
+                    source = min(sources, key=lambda r: (q-r.degree, r.count))
+                    warm = ["--warm", source.path.resolve()]
             self.run("spherical_density_orbits.py", "--domain", d, "--degree", q,
                      "--min-points", self.lower, "--max-points", cap, "--seed", self.args.seed, "--seconds", seconds,
-                     *(["--balanced"] if q>=11 else []))
+                     *(["--balanced"] if q>=11 else []), *warm)
         elif not equal and d == "square":
             self.run("theoretical_weights_sym.py", "--domain", d, "--degrees", q)
         elif not equal and d == "cylinder" and (CODE / "cylinder_theoretical_rings.py").is_file():
             self.run("cylinder_theoretical_rings.py", "--degree", q, "--max-points", cap,
                      "--seed", self.args.seed, "--seconds", int(seconds))
-        elif not equal and d == "cube" and 3 <= q <= 13 and cap <= 350 and (CODE / "cube_theoretical_orbit_layout.py").is_file():
+        elif not equal and d == "cube" and ((3 <= q <= 13 and cap <= 350) or (q == 15 and cap <= 450)) and (CODE / "cube_theoretical_orbit_layout.py").is_file():
             self.run("cube_theoretical_orbit_layout.py", "--degree", q, "--max-points", cap,
                      "--seed", self.args.seed, "--seconds", int(seconds))
         elif not equal and d in ("cube", "tetra"):

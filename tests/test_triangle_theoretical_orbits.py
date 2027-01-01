@@ -5,9 +5,11 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"tools"))
 sys.path.insert(0,str(ROOT/"code"))
 from triangle_theoretical_orbits import nodes,system,expand
 from triangle_theoretical_polish import exact_mean,polish,parameters
+from family_search import symmetric_fixed_solver_available
 
 class TriangleTheoreticalOrbitsTests(unittest.TestCase):
     def test_invariant_residual_complex_step(self):
@@ -21,6 +23,19 @@ class TriangleTheoreticalOrbitsTests(unittest.TestCase):
         v=np.zeros(len(p))
         v[0]=1e-6
         np.testing.assert_allclose(derivative,(f(p+v,2,1,1)-f(p-v,2,1,1))/2e-6,rtol=2e-7,atol=2e-8)
+
+    def test_projected_dubiner_high_degree(self):
+        for degree,k in ((16,29),(20,43)):
+            self.assertTrue(symmetric_fixed_solver_available(
+                "symmetric_theoretical_weights","triangle",degree))
+            residual,n=system(degree)
+            self.assertEqual(n,k)
+            p=np.array([.18,.85,.61,.41,.09,.75])
+            direction=np.arange(1,len(p)+1)/len(p)
+            analytic=residual.jac(p,2,2,1)@direction
+            numerical=(residual(p+1e-6*direction,2,2,1)
+                       -residual(p-1e-6*direction,2,2,1))/2e-6
+            np.testing.assert_allclose(analytic,numerical,rtol=1e-6,atol=2e-7)
 
     def test_exact_target_polish(self):
         self.assertEqual(str(exact_mean(1,0)), "3/4")
