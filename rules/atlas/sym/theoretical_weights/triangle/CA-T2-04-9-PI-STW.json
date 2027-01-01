@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Full S3 barycentric orbit configurations, prescribed theoretical weights sqrt(lambda1 lambda2 lambda3), whitened invariant moment fit; increasing node counts.",
  "reproduce": {"script": "code/triangle_theoretical_orbits.py", "seed": 34004, "command": "python code/triangle_theoretical_orbits.py --degree 4 --max-n 17 --seed 34004 --seconds 32 --out results"},
@@ -22,5 +22,8 @@
   [0.20204685128180289, 0.5959062974363942, 0.07998906096074587],
   [0.20204685128180289, 0.20204685128180289, 0.07998906096074587],
   [0.5959062974363942, 0.20204685128180289, 0.07998906096074587]
- ]
+ ],
+ "embedding": {"degree":2,"status":"found","points":6,"quality":"PI","weights":[[3,0.030438116094619758],[4,0.030438116094619747],[5,0.03043811609461977],[6,0.13622855057204689],[7,0.1362285505720469],[8,0.13622855057204683]],
+ "certificate": {"status":"proven","proved":true,"sha":"64971bfecc25fb38ae5d9e132505e3eb0af526be0bf79f52e1138ed59b42ac0d","stored_res_bound":2.1000000000000004e-16,"mode":"upper-box-lower-weights","dist":6.517121192918845e-12,"equations":6,"proof_sha":"82aaeee8b4fa003bd46c4d41d7d7b2171df14d86f298272e009e67e6411beb7e"}},
+ "interpolation": {"degree": 2, "condition": 1.5549129381192164}
 }
