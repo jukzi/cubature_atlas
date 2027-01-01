@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Warm start from proven rule in PR #2946 at commit 34ed7ca36fe4180c1ba9af450af00f5ad438b786. Mass-weighted nearest-node/orbit centroid merges from CA-Y3-11-82-PI-MPC (symmetry none), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Adaptive orbit-mass continuation from CA-Y3-11-88-PI-MPC (symmetry central), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Adaptive orbit-mass continuation from CA-Y3-11-90-PI-MPC (symmetry central), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 3977872387, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 11 --out results && git show 34ed7ca36fe4180c1ba9af450af00f5ad438b786:rules/atlas/asym/PI/cylinder/CA-Y3-11-90-PI-MPC.json > CA-Y3-11-90-PI-MPC.json && python code/round_volume_warm.py --source CA-Y3-11-90-PI-MPC.json --degree 11 --symmetry central --fade --margin 1e-7 --seconds 110 --tries 15 --iterations 180 --max-removals 6 --out cyl11-fade && python code/round_volume_warm.py --source cyl11-fade/CA-Y3-11-88-PI-MPC.json --degree 11 --symmetry central --fade --polar --margin 1e-7 --seconds 90 --tries 8 --iterations 180 --max-removals 3 --out cyl11-polar && python code/round_volume_warm.py --source cyl11-polar/CA-Y3-11-82-PI-MPC.json --degree 10 --symmetry none --polar --margin 1e-7 --seconds 110 --tries 16 --iterations 180 --max-removals 12 --out cyl10-from11 && python code/quality_reduce_asym.py --from-rule rules/atlas/asym/PI/cylinder/CA-Y3-10-73-PI-MPC.json --degree 10 --seconds 5.0 --seed 3977872387 --steps 20 --tries 12 --out results"},
@@ -85,5 +85,7 @@
   [0.8256064899096716, 0.3663007422949926, 0.10481123863922256, 0.09847698797547083],
   [-0.615662781021465, 0.7203584484784635, 0.03255756389401817, 0.06295196044947662],
   [0.3971555307942388, -0.9487679834274034, -0.10697909227164674, 0.024824361524750156]
- ]
+ ],
+ "embedding": {"degree":8,"status":"no_reduction","points":72,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 3.567762994026465}
 }

@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/3, deterministic start.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [519035600, 2989820068, 3774270288], "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 8 --out results && python code/quality_reduce_asym.py --from-rule rules/atlas/asym/PI/cylinder/CA-Y3-08-45-PI-MPC.json --degree 8 --seconds 5.0 --seed 519035600 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule results/CA-Y3-08-44-PO-MPC.json --degree 8 --seconds 4.0 --seed 2989820068 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule results/CA-Y3-08-43-PO-MPC.json --degree 8 --seconds 2.0 --seed 3774270288 --steps 20 --tries 12 --out results"},
@@ -55,5 +55,7 @@
   [1.0163681270182325, 0.13434128442330573, -0.34115573412949823, 0.05656414830622063],
   [0.7090020757868002, 0.5604832253593006, 0.9344568460433292, 0.05312137904012953],
   [-0.914473259392697, 0.5481690240080869, 0.9788739836537845, 0.01423445264582186]
- ]
+ ],
+ "embedding": {"degree":6,"status":"no_reduction","points":42,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 4.482546421661543}
 }
