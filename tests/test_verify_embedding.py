@@ -62,6 +62,37 @@ class EmbeddedProofTest(unittest.TestCase):
                     "triangle", 18, [[emb.ball(float(t)) for t in p] for p in points],
                     [emb.ball(float(t)) for t in weights], emb.ball(emb.RES_TOL)), distinct)
 
+    def test_f4_shared_exact_24_cell(self):
+        from verify_sphere3 import signed_patterns
+        from embedding_published_proof import f4_sphere3_witness
+        layers = {k:set(signed_patterns(tuple([Fraction(1,k)]*k+[Fraction(0)]*(4-k))))
+                  for k in (1,2,4)}
+        high = sorted(set.union(*layers.values()))
+        nodes = [[s*math.sqrt(sq) for s,sq in p] for p in high]
+        mass = 2*math.pi**2
+        for subset in (layers[1] | layers[4], layers[2]):
+            low = [i for i,p in enumerate(high) if p in subset]
+            r = {'id':'test','family':'embedded','domain':'sphere3','degree':7,
+                 'points':48,'dimension':4,'quality':'PI','origin':'found',
+                 'nodes':[p+[mass/48] for p in nodes],
+                 'embedding':{'degree':5,'points':24,'quality':'PI','status':'found',
+                              'weights':[[i,mass/24] for i in low]}}
+            self.write(r)
+            p = emb.certify(self.path)
+            self.assertEqual(p.get('mode'),'joint-f4-sphere3-exact',p)
+            self.assertLess(p['dist'],1e-12)
+            self.save_certificate(r,p)
+            _,data = emb.read_input(self.path)
+            dom,n,X,W,ix,w,q,qlow = emb.validate_input(data)
+            bad = sorted(set(ix[1:]) | {next(i for i in range(48) if i not in ix)})
+            self.assertIsNone(f4_sphere3_witness(dom,n,X,W,bad,w,q,qlow))
+            incorrect = list(w)
+            incorrect[0] += Fraction(1,100000)
+            self.assertIsNone(f4_sphere3_witness(dom,n,X,W,ix,incorrect,q,qlow))
+            altered = [list(p) for p in X]
+            altered[0][0] += Fraction(1,100000)
+            self.assertIsNone(f4_sphere3_witness(dom,n,altered,W,ix,w,q,qlow))
+
     def test_interval_legendre_weight_extension(self):
         # The lower formula on four distinct rational nodes integrates
         # through degree three, but its fourth moment is different.
