@@ -50,7 +50,8 @@ import argparse
 import json
 from pathlib import Path
 import sys
-import mpmath as mp
+from flint import arb
+from import_precision import precision, sqrt, decimal
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from rule_paths import new_literature_directory
 
@@ -59,12 +60,12 @@ SOURCE = "R. Cools and A. Haegemans (1994), An imbedded family of cubature formu
 # Only examples that pass both stock existence and joint shared-node proofs.
 EXAMPLES = [(True,2,m,F(7,10)) for m in (2,3,4)] + [(False,2,m,F(23,50)) for m in (2,3)] + [(False,3,2,F(117,250))]
 
+@precision(120)
 def write_examples(out):
- mp.mp.dps = 110
  def number(x):
   if x==0: return "0"
-  return mp.nstr(x,100)
- def frac(x):return mp.mpf(x.numerator)/x.denominator
+  return decimal(x,100)
+ def frac(x):return arb(x.numerator)/x.denominator
  for g,n,m,a in EXAMPLES:
   b=gens(a,m,g)
   low=solve(n,m-1,a,g,b[:-1])
@@ -73,7 +74,7 @@ def write_examples(out):
   domain=({2:"plane_gauss",3:"space_gauss",4:"hyperspace_gauss"} if g else {2:"square",3:"cube",4:"tesseract"})[n]
   qual=lambda r:"PI" if all(w>0 for _,w in r) else "NI"
   q=2*m+1
-  norm=mp.pi**(mp.mpf(n)/2) if g else mp.mpf(2)**n
+  norm=arb.pi()**(arb(n)/2) if g else arb(2)**n
   name=f"CA-{'E' if g else 'C'}{n}-{q:02d}-{len(high)}-{qual(high)}-CH94"
   meth=f"Exact mathematical evaluation of published parametric family at delta^2 = {a}: generators (9), unique weights (3), theorem 4, rescaled from probability normalization to domain measure; no numerical fitting."
   rule=dict(id=name,family=FAMILY,domain=domain,dimension=n,degree=q,points=len(high),quality=qual(high),symmetry="full",status="candidate",origin="literature",author="Ronald Cools and Ann Haegemans",source=SOURCE,method=meth)
@@ -82,7 +83,7 @@ def write_examples(out):
   # If a high-order coefficient vanishes, represent its lower-only point as extra.
   shared=[]
   extra=[]
-  def coords(t):return [number(mp.sign(frac(x))*mp.sqrt(abs(frac(x)))) for x in t]
+  def coords(t):return [number((-1 if x < 0 else 1)*sqrt(abs(frac(x)))) for x in t]
   def weight(w):return number(norm*frac(w))
   for t,w in low:
    if t in idx: shared.append([idx[t],weight(w)])

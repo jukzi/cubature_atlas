@@ -11,7 +11,7 @@
 
     python code/import_gaussian_plane_literature.py [--out rules]
 
-The digits are copied from the scan; the moment equations are checked in 40 digit arithmetic and the largest deviation is printed
+The digits are copied from the scan; the moment equations are checked in 80 digit arithmetic and the largest deviation is printed
 (it must stay below 1e-18: a misread digit shows up there).
 """
 import argparse
@@ -140,19 +140,23 @@ def residual(pts, degree):
     return worst
 
 
+from import_precision import precision
+
+
+@precision(80)
 def refine(rows, degree, steps=8):
-    """Minimum-norm Newton steps on the orbit parameters (x, y, w) in 40 digit arithmetic; returns refined rows and the shift."""
-    import mpmath as mp
-    mp.mp.dps = 40
+    """Minimum-norm Newton steps on the orbit parameters (x, y, w) in 80 digit arithmetic; returns refined rows and the shift."""
+    from flint import arb, arb_mat
+    from import_precision import decimal
     idx = []
     v = []
     for r, (kind, x, y, w) in enumerate(rows):
         for name, val in (("x", x), ("y", y), ("w", w)):
             if val is not None:
                 idx.append((r, name))
-                v.append(mp.mpf(val))
+                v.append(arb(val))
     v0 = list(v)
-    pi = mp.pi
+    pi = arb.pi()
 
     def rows_of(vec):
         out = [[kind, None, None, None] for kind, *_ in rows]
@@ -161,51 +165,52 @@ def refine(rows, degree, steps=8):
         return out
 
     def eqs(vec):
-        pts = expand_mp(rows_of(vec))
+        pts = expand_arb(rows_of(vec))
         res = []
         for a in range(0, degree + 1, 2):
             for b in range(0, degree + 1 - a, 2):
-                s = mp.fsum(w * x ** a * y ** b for x, y, w in pts) / pi
-                f = mp.mpf(1)
+                s = sum(w * x ** a * y ** b for x, y, w in pts) / pi
+                f = arb(1)
                 for k in range(1, a, 2):
                     f *= k
                 for k in range(1, b, 2):
                     f *= k
-                res.append(s - f / mp.mpf(2) ** ((a + b) // 2))
+                res.append(s - f / arb(2) ** ((a + b) // 2))
         return res
 
     for _ in range(steps):
-        r = mp.matrix(eqs(v))
-        J = mp.matrix(len(r), len(v))
+        r = arb_mat([[x.mid()] for x in eqs(v)])
+        J = arb_mat(r.nrows(), len(v))
         for j in range(len(v)):
-            h = mp.mpf(10) ** -20
+            h = arb(10) ** -20
             vp = list(v)
             vm = list(v)
             vp[j] += h
             vm[j] -= h
             fp, fm = eqs(vp), eqs(vm)
-            for i in range(len(r)):
-                J[i, j] = (fp[i] - fm[i]) / (2 * h)
+            for i in range(r.nrows()):
+                J[i, j] = ((fp[i] - fm[i]) / (2 * h)).mid()
         # minimum-norm solution of J d = -r:  d = -J^T (J J^T)^-1 r
-        d = -(J.T * mp.lu_solve(J * J.T, r))
-        v = [a + d[i] for i, a in enumerate(v)]
+        T = J.transpose()
+        d = -(T * (J * T).solve(r))
+        v = [(a + d[i, 0].mid()).mid() for i, a in enumerate(v)]
     shift = max(abs(a - b) for a, b in zip(v, v0))
     out = []
     for r, (kind, *_vals) in enumerate(rows):
         vals = [None, None, None]
         for (rr, name), val in zip(idx, v):
             if rr == r:
-                vals["xyw".index(name)] = mp.nstr(val, 30)
+                vals["xyw".index(name)] = decimal(val, 30)
         out.append((kind, *vals))
     return out, shift
 
 
-def expand_mp(rows):
-    import mpmath as mp
+def expand_arb(rows):
+    from flint import arb
     pts = []
     for kind, x, y, w in rows:
-        x = x if x is not None else mp.mpf(0)
-        y = y if y is not None else mp.mpf(0)
+        x = x if x is not None else arb(0)
+        y = y if y is not None else arb(0)
         for a in ((1, -1) if kind in ("q", "x0") else (1,)):
             for b in ((1, -1) if kind in ("q", "y0") else (1,)):
                 pts.append((a * x, b * y, w))
@@ -236,7 +241,7 @@ def main():
         Path(folder).mkdir(parents=True, exist_ok=True)
         rule = {"id": rid, "family": family, "domain": "plane_gauss", "dimension": 2, "degree": degree, "points": len(pts),
                 "quality": quality, "origin": "literature", "author": author, "source": src % table,
-                "method": ("Original 10-digit table refined by minimum-norm Newton steps on the orbit parameters (40 digits); the shift against the printed digits is below 1e-9." if refined else "Original 20-digit numerical table (all coordinates and weights as printed)."),
+                "method": ("Original 10-digit table refined by minimum-norm Newton steps on the orbit parameters (80 digits); the shift against the printed digits is below 1e-9." if refined else "Original 20-digit numerical table (all coordinates and weights as printed)."),
                 "nodes": [[str(p[0].normalize()) if p[0] else "0.0", str(p[1].normalize()) if p[1] else "0.0", str(p[2].normalize())]
                           for p in pts]}
         text = json.dumps(rule, indent=1)

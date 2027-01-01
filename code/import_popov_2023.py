@@ -4,11 +4,11 @@ from itertools import product
 from pathlib import Path
 import math
 import sys
-import mpmath as mp
+from flint import arb
+from import_precision import precision, sqrt, unique_points
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from rule_io import write_rule
 
-mp.mp.dps = 60
 DATA = {
 26: ('0.004063543170465065', '0','0', [
 ('0.003204875410998668','0.6531475329764979','0.5829361436113491','0.4833050306361844'),
@@ -31,29 +31,30 @@ def cyclic(p):
         yield p[i:]+p[:i]
 
 def vertices(p):
-    return sorted(set(tuple(x*s for x,s in zip(v,sign)) for v in cyclic(p)
-                      for sign in product((-1,1),repeat=3)))
+    return unique_points(tuple(x*s for x,s in zip(v,sign)) for v in cyclic(p)
+                         for sign in product((-1,1),repeat=3))
 
+@precision(70)
 def expand(degree):
-    a=mp.sqrt((5+mp.sqrt(5))/10)
-    b=mp.sqrt((5-mp.sqrt(5))/10)
-    c=mp.sqrt((3-mp.sqrt(5))/6)
-    d=mp.sqrt((3+mp.sqrt(5))/6)
-    e=1/mp.sqrt(3)
-    g=(mp.sqrt(5)+1)/4
-    h=(mp.sqrt(5)-1)/4
-    t=mp.mpf('0.5')
+    a=sqrt((5+sqrt(5))/10)
+    b=sqrt((5-sqrt(5))/10)
+    c=sqrt((3-sqrt(5))/6)
+    d=sqrt((3+sqrt(5))/6)
+    e=1/sqrt(3)
+    g=(sqrt(5)+1)/4
+    h=(sqrt(5)-1)/4
+    t=arb('0.5')
     A,B,C,extra=DATA[degree]
     rows = []
     def add(pts,w):
-        w=mp.mpf(w)
-        if w:
-            rows.extend([list(map(float,p))+[float(4*mp.pi*w)] for p in pts])
+        w=arb(w)
+        if not w.is_zero():
+            rows.extend([list(map(float,p))+[float(4*arb.pi()*w)] for p in pts])
     add(vertices((a,b,0)),A)
     add(vertices((c,d,0))+list(product((-e,e),repeat=3)),B)
     add(vertices((g,h,t))+vertices((1,0,0)),C)
     for w,x,y,z in extra:
-        p=tuple(map(mp.mpf,(x,y,z)))
+        p=tuple(map(arb,(x,y,z)))
         for k in range(5):
             add([tuple(v[i]*s[i] for i in range(3)) for v in cyclic(p)
                  for s in product((-1,1),repeat=3) if math.prod(s)==1],w)

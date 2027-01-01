@@ -4,7 +4,7 @@ The web page https://u.math.biu.ac.il/~schiff/gc.html lists four rules (26, 35, 
 extensions (I. Degani, J. Schiff, D. J. Tannor: Commuting extensions and cubature formulae, Numer. Math. 101 (2005) 479-500,
 doi:10.1007/s00211-005-0628-z).  The page prints 14 digits and states that the rules need "a bit of final polishing" (moment error up
 to 3e-12).  The nodes come in pairs +-(x, y) (plus the origin for degrees 13 and 17), so the printed digits are refined by
-minimum-norm Newton steps on the pair parameters (x, y, w) in 40 digit arithmetic; the shift against the printed digits is
+minimum-norm Newton steps on the pair parameters (x, y, w) in 80 digit arithmetic; the shift against the printed digits is
 printed (about 1e-12).
 
     python code/import_degani_gaussian_plane.py --table tabs.json [--out rules]
@@ -19,7 +19,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
-import mpmath as mp
+from flint import arb, arb_mat
+from import_precision import precision, decimal, double_factorial
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
@@ -68,30 +69,30 @@ def pairs(rows):
     return prs, centre
 
 
+@precision(80)
 def refine(prs, centre, degree, steps=6, central=True):
     """Newton on the pair parameters (central=True) or on all nodes (central=False, prs = the printed rows)."""
-    mp.mp.dps = 40
     mult = 2 if central else 1
     v = []
     for x, y, w in prs:
-        v += [mp.mpf(x), mp.mpf(y), mp.mpf(w)]
+        v += [arb(x), arb(y), arb(w)]
     if centre is not None:
-        v.append(mp.mpf(centre))
+        v.append(arb(centre))
     v0 = list(v)
     n = len(prs)
     ab = [(a, b) for a in range(degree + 1) for b in range(degree + 1 - a) if (not central or (a + b) % 2 == 0)]
     target = []
     for a, b in ab:
         if a % 2 or b % 2:
-            target.append(mp.mpf(0))
+            target.append(arb(0))
             continue
-        target.append(mp.fac2(a - 1) * mp.fac2(b - 1) / mp.mpf(2) ** ((a + b) // 2))
+        target.append(double_factorial(a - 1) * double_factorial(b - 1) / arb(2) ** ((a + b) // 2))
 
     def evaluate(vec):
-        res = mp.matrix(len(ab), 1)
-        jac = mp.matrix(len(ab), len(vec))
+        res = arb_mat(len(ab), 1)
+        jac = arb_mat(len(ab), len(vec))
         for r, (a, b) in enumerate(ab):
-            s = mp.mpf(0)
+            s = arb(0)
             for k in range(n):
                 x, y, w = vec[3 * k], vec[3 * k + 1], vec[3 * k + 2]
                 s += mult * w * x ** a * y ** b
@@ -102,20 +103,22 @@ def refine(prs, centre, degree, steps=6, central=True):
                 cw = vec[3 * n]
                 jac[r, 3 * n] = 1 if (a == 0 and b == 0) else 0
                 s += cw if (a == 0 and b == 0) else 0
-            res[r] = s / mp.pi - target[r]
+            res[r, 0] = s / arb.pi() - target[r]
             for c in range(len(vec)):
-                jac[r, c] /= mp.pi
+                jac[r, c] /= arb.pi()
         return res, jac
 
     for _ in range(steps):
         res, jac = evaluate(v)
-        d = -(jac.T * mp.lu_solve(jac * jac.T, res))
-        v = [a + d[i] for i, a in enumerate(v)]
+        T = jac.transpose()
+        d = -(T * (jac * T).solve(res))
+        v = [(a + d[i, 0].mid()).mid() for i, a in enumerate(v)]
     res, _ = evaluate(v)
     shift = max(abs(a - b) for a, b in zip(v, v0))
-    return v, shift, max(abs(x) for x in res)
+    return v, shift, max(abs(x) for x in res.entries())
 
 
+@precision(80)
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--table", help="json file degree -> printed rows")
@@ -131,15 +134,15 @@ def main():
         v, shift, res = refine(prs, centre, degree, central=central)
         n = len(prs)
         print("degree", degree, len(rows), "nodes, shift %.2e, residual %.2e" % (shift, res))
-        assert res < mp.mpf("1e-30") and shift < mp.mpf("1e-8")
+        assert res < arb("1e-30") and shift < arb("1e-8")
         nodes = []
         for k in range(n):
             x, y, w = v[3 * k], v[3 * k + 1], v[3 * k + 2]
-            nodes.append([mp.nstr(x, 30), mp.nstr(y, 30), mp.nstr(w, 30)])
+            nodes.append([decimal(x, 30), decimal(y, 30), decimal(w, 30)])
             if central:
-                nodes.append([mp.nstr(-x, 30), mp.nstr(-y, 30), mp.nstr(w, 30)])
+                nodes.append([decimal(-x, 30), decimal(-y, 30), decimal(w, 30)])
         if centre is not None:
-            nodes.append(["0.0", "0.0", mp.nstr(v[3 * n], 30)])
+            nodes.append(["0.0", "0.0", decimal(v[3 * n], 30)])
         assert len(nodes) == len(rows)
         quality = "PI" if min(float(r[2]) for r in nodes) > 0 else "NI"
         rid = "CA-E2-%02d-%d-%s-%s" % (degree, len(nodes), quality, TAG)
@@ -148,7 +151,7 @@ def main():
         Path(folder).mkdir(parents=True, exist_ok=True)
         rule = {"id": rid, "family": FAMILY, "domain": "plane_gauss", "dimension": 2, "degree": degree, "points": len(nodes),
                 "quality": quality, "origin": "literature", "author": "I. Degani, J. Schiff", "source": SOURCE % ("degree %d, N = %d" % (degree, len(nodes))),
-                "method": "Original 14-digit table refined by minimum-norm Newton steps on the node parameters (40 digits); the shift against the printed digits is %s." % mp.nstr(shift, 2),
+                "method": "Original 14-digit table refined by minimum-norm Newton steps on the node parameters (80 digits); the shift against the printed digits is %s." % decimal(shift, 2),
                 "nodes": nodes}
         text = json.dumps(rule, indent=1)
         text = re.sub(r'"(-?\d+\.\d+(?:[eE][+-]?\d+)?)"', r"\1", text)
