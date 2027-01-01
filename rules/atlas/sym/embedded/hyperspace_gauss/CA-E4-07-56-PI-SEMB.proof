@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-07-56-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/hyperspace_gauss/CA-E4-07-56-PI-SEMB.json",
+ "domain": "hyperspace_gauss",
+ "degree": 7,
+ "points": 56,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0dcb010a79efb9af",
+ "stored": {
+  "res_bound": 9.103424627758726e-17,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.003672509822278962,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 7.906873691171312e-16,
+  "equations": 7,
+  "unknowns": 7,
+  "group": 384,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
