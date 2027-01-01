@@ -39,6 +39,29 @@ class EmbeddedProofTest(unittest.TestCase):
         self.write(rule)
         self.assertTrue(emb.valid_certificate(unpack_rule(rule),self.path),p)
 
+    def test_high_degree_triangle_normalized_defect(self):
+        # A tensor Radau-Duffy formula of degree 18 has a raw degree-19
+        # monomial defect below 1e-11 yet a rigorous normalized Jacobi defect.
+        import numpy as np
+        from scipy.special import roots_jacobi, eval_jacobi
+
+        def radau(n, alpha):
+            x = np.r_[0., (roots_jacobi(n-1, alpha, 1)[0]+1)/2]
+            basis = np.array([eval_jacobi(j, alpha, 0, 2*x-1) for j in range(n)])
+            w = np.linalg.solve(basis, np.r_[1/(alpha+1), np.zeros(n-1)])
+            return x, w
+
+        for n, distinct in ((10, True), (11, False)):
+            x, w = radau(n, 1)
+            y, v = radau(n, 0)
+            X, Y = np.meshgrid(x, y, indexing="ij")
+            points = np.column_stack((X.ravel(), ((1-X)*Y).ravel()))
+            weights = np.outer(w,v).ravel()
+            with emb.ctx.workprec(128):
+                self.assertEqual(emb.exact_lower_degree(
+                    "triangle", 18, [[emb.ball(float(t)) for t in p] for p in points],
+                    [emb.ball(float(t)) for t in weights], emb.ball(emb.RES_TOL)), distinct)
+
     def test_interval_legendre_weight_extension(self):
         # The lower formula on four distinct rational nodes integrates
         # through degree three, but its fourth moment is different.
