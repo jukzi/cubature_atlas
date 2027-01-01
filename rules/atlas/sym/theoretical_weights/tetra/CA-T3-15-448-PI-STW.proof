@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-15-448-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-15-448-PI-STW.json",
+ "domain": "tetra",
+ "degree": 15,
+ "points": 448,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f210bdf15cb8dada",
+ "stored": {
+  "res_bound": 8.960514373455885e-15,
+  "res_ok": true,
+  "margin_exact": 0.001681687317342,
+  "minw_exact": 1.7345578080999777e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.557015078313659e-17,
+  "kratio": 0.6666666666738518,
+  "mode": "sym24",
+  "equations": 84,
+  "unknowns": 126,
+  "dist": 4.63748910366068e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.94,
+ "ok_stored": true,
+ "ok_exist": true
+}

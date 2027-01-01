@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = (1/6) sqrt(l1 l2 l3 l4)_i / sum_j sqrt(...)_j (not unknowns), full S4 symmetry, orbit parameters solved with Levenberg-Marquardt in the invariant moments (code/theoretical_weights_s4.py)",
  "reproduce": {"script": "rules/atlas/sym/theoretical_weights/tetra/search.py", "seed": 36814, "command": "python code/theoretical_weights_s4.py 14 2.2941176470588234 0.02 /tmp/atlas-domain-search-d59z14hf/1/out && python rules/atlas/sym/theoretical_weights/tetra/search.py --degree 14 --max-points 390 --seconds 900 --seed 36814 --tries 4 --out results"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.377125593117952, 0.146891988072306, 0.237991209404871, 0.0012397002433135304],
   [0.377125593117952, 0.237991209404871, 0.237991209404871, 0.0012397002433135304],
@@ -402,5 +402,7 @@
   [0.204794033575404, 0.006482816040702, 0.006482816040702, 5.7425682273274776e-05],
   [0.006482816040702, 0.204794033575404, 0.782240334343193, 5.742568227327479e-05],
   [0.006482816040702, 0.006482816040702, 0.204794033575404, 5.7425682273274776e-05]
- ]
+ ],
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 12: requested work limit exceeded"},
+ "interpolation": {"degree": 11, "condition": 74771.91797640105}
 }
