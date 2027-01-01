@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-05-40-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/pentatope/CA-T4-05-40-PI-SEQW.json",
+ "domain": "pentatope",
+ "degree": 5,
+ "points": 40,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "49b3465aa965a14f",
+ "stored": {
+  "res_bound": 3.2e-17,
+  "res_ok": true,
+  "margin_exact": 0.004392963688227237,
+  "minw_exact": 0.0010416666666666667,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 3.807317776002525e-15,
+  "pos": true,
+  "neg": false,
+  "equations": 7,
+  "unknowns": 12,
+  "orbits": 6,
+  "dev": 3.807317776002525e-15,
+  "box": 1.0116335839490818e-41,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

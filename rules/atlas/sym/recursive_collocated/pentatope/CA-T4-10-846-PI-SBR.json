@@ -8,7 +8,7 @@
  "quality": "PI",
  "origin": "found",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.0, 0.0, 0.0, 0.0, 1.4921207718574926e-07],
   [0.0, 0.0, 0.0, 1.0, 1.4921207718574926e-07],
@@ -858,5 +858,7 @@
   [0.2, 0.2, 0.2, 0.2, 0.0008013878533105205]
  ],
  "method": "Mixed-integer orbit selection from the pooled grid orbits of two pentatope rules with independent positive trace weights.",
- "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c 'import sys; sys.path.insert(0,\"code\"); import collocated_4d as g; nodes=[row for p in [\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-10-856-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-08-445-PI-SBR.json\"] for row in g.load_rule(g.Path(p))[\"nodes\"]]; search=g.search; g.search=lambda *a,**kw:search(*a[:5],nodes,**kw); g.main()' pentatope --degree 10 --recursive --orbit-floor 2.5e-05 --seconds 1.7 --out results"}
+ "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c 'import sys; sys.path.insert(0,\"code\"); import collocated_4d as g; nodes=[row for p in [\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-10-856-PI-SBR.json\",\"rules/atlas/sym/recursive_collocated/pentatope/CA-T4-08-445-PI-SBR.json\"] for row in g.load_rule(g.Path(p))[\"nodes\"]]; search=g.search; g.search=lambda *a,**kw:search(*a[:5],nodes,**kw); g.main()' pentatope --degree 10 --recursive --orbit-floor 2.5e-05 --seconds 1.7 --out results"},
+ "embedding": {"degree":8,"status":"unavailable","reason":"degree 8: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 86.54903829511066}
 }
