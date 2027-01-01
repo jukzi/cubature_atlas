@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-26-1500-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-26-1500-PI-STW.json",
+ "domain": "tetra",
+ "degree": 26,
+ "points": 1500,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "24ddd88392bd3b6d",
+ "stored": {
+  "res_bound": 1.271769124919711e-14,
+  "res_ok": true,
+  "margin_exact": 0.000216953644067,
+  "minw_exact": 2.6761488283678895e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.1778103400344954e-16,
+  "kratio": 0.6666666686529091,
+  "mode": "sym24",
+  "equations": 296,
+  "unknowns": 391,
+  "dist": 3.649934863373961e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.99,
+ "ok_stored": true,
+ "ok_exist": true
+}

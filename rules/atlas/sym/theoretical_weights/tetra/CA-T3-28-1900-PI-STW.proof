@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-28-1900-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-28-1900-PI-STW.json",
+ "domain": "tetra",
+ "degree": 28,
+ "points": 1900,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b28743d14862d15a",
+ "stored": {
+  "res_bound": 1.4170326128427747e-14,
+  "res_ok": true,
+  "margin_exact": 0.000347930025611,
+  "minw_exact": 1.5993592268213606e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2358473999678545e-16,
+  "kratio": 0.6666666682502644,
+  "mode": "sym24",
+  "equations": 361,
+  "unknowns": 489,
+  "dist": 2.013242596077738e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.9,
+ "ok_stored": true,
+ "ok_exist": true
+}
