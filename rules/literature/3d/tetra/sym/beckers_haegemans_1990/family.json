@@ -1,0 +1,23 @@
+{
+  "id": "beckers_haegemans_1990",
+  "tag": "BH90",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Beckers–Haegemans (1990)",
+    "de": "Beckers–Haegemans (1990)"
+  },
+  "short": {
+    "en": "Beckers–Haegemans",
+    "de": "Beckers–Haegemans"
+  },
+  "description": {
+    "en": "Fully symmetric degree-eight tetrahedron cubature with 43 interior nodes and signed weights.",
+    "de": "Vollsymmetrische Kubatur vom Grad acht auf dem Tetraeder mit 43 inneren Knoten und vorzeichenbehafteten Gewichten."
+  },
+  "references": [
+    213,
+    214
+  ],
+  "author": "M. Beckers and A. Haegemans"
+}
