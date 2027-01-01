@@ -20,10 +20,11 @@ class ShellHarmonicTests(unittest.TestCase):
                          for k in range((q-l)//2+1) for m in range(l+1)
                          for s in range(1+(m>0)) if l or k])
         A = shell.radial(q)
+        reference = getattr(shell.moment, "py_func", shell.moment)
         for tw in (False, True):
-            value, jac = shell.moment.py_func(p, rows, A, q, True, tw)
-            plus, _ = shell.moment.py_func(p + 1e-6*direction, rows, A, q, False, tw)
-            minus, _ = shell.moment.py_func(p - 1e-6*direction, rows, A, q, False, tw)
+            value, jac = reference(p, rows, A, q, True, tw)
+            plus, _ = reference(p + 1e-6*direction, rows, A, q, False, tw)
+            minus, _ = reference(p - 1e-6*direction, rows, A, q, False, tw)
             np.testing.assert_allclose(jac@direction.ravel(), (plus-minus)/2e-6,
                                        rtol=2e-6, atol=1e-8)
             self.assertTrue(np.isfinite(value).all())

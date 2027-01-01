@@ -46,6 +46,17 @@ class FamilyTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 check_families.verify([Path(tmp) / "square" / "missing.json"])
 
+    def test_run_reuses_locations_only_within_the_run(self):
+        folder = checks.RULES / "atlas/asym/equal_weights"
+        path = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
+        check = runpy.run_path(str(folder / "check.py"))["check"]
+        with patch.object(checks, "domain_directories", wraps=checks.domain_directories) as dirs:
+            self.assertEqual(checks.run(folder, [path, path], check), 0)
+            self.assertEqual(dirs.call_count, 1)
+            # A later invocation must discover the layout anew.
+            self.assertEqual(checks.run(folder, [path], check), 0)
+            self.assertEqual(dirs.call_count, 2)
+
     def test_degree_and_count_are_not_minimality_proofs(self):
         folder = checks.RULES / "atlas/asym/PO"
         program = runpy.run_path(str(folder / "check.py"))
