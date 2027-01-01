@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Equal weights on concentric full B4 shell orbits; source mass homotopy and complete orbit reduction. Exact Beta(2,1) radial moments.",
  "reproduce": {"script": "code/hyperball_shell_equal_continue.py", "seed": 50, "command": "python code/hyperball_shell_equal_continue.py --degree 11 --cap 1500 --seed 50 --seconds 25 --out replay --replay"},
@@ -431,5 +431,7 @@
   [0.175390088201807, 0.175390088201807, 0.175390088201807, 0.175390088201807, 0.011862505289770862]
  ],
  "_symkey": "full",
- "_symorder": 384
+ "_symorder": 384,
+ "embedding": {"degree":9,"status":"unavailable","reason":"degree 8: requested work limit exceeded"},
+ "interpolation": {"degree": 5, "condition": 1.000000000000821}
 }
