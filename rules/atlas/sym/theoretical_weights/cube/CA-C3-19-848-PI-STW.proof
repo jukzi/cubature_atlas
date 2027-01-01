@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-19-848-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cube/CA-C3-19-848-PI-STW.json",
+ "domain": "cube",
+ "degree": 19,
+ "points": 848,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4380137888b2fd6d",
+ "stored": {
+  "res_bound": 1.0419511106342637e-14,
+  "res_ok": true,
+  "margin_exact": 0.00686811668533,
+  "minw_exact": 0.0009730344614035804,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.4278539540724746e-16,
+  "kratio": 0.6666666667192406,
+  "mode": "sym48",
+  "equations": 53,
+  "unknowns": 92,
+  "dist": 9.550178864663088e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.64,
+ "ok_stored": true,
+ "ok_exist": true
+}

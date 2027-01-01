@@ -60,7 +60,7 @@ Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md); solver lessons, the comparison 
 
 ### From other rules
 
-- C3 elimination from a higher degree (`code/triangle_orbit_elim.py <rule> --degree n --seconds 1200`): 82/1240, 83/1243, 88/1366, 90/1426, 92/1489. It stalls 30 to 80 nodes above Z, so the structured starts are better.
+- C3 elimination from a higher degree (`code/triangle_orbit_elim.py <rule> --degree p --seconds 1200`): 82/1240, 83/1243, 88/1366, 90/1426, 92/1489. It stalls 30 to 80 nodes above Z, so the structured starts are better.
 - PO to PI by moving the outer orbits into the largest gap worked once: 89/1368.
 - C3 orbit swapped for the centre (`code/triangle_orbit_swap.py`): only PO 70/853.
 - C3 versions of unsymmetric PO rules (`c3_from_rule.py`, removed, in git at a4dac57): PO 14/40, 18/64, 19/70 closer to the triangle; never fewer nodes.

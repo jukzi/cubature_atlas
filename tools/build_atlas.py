@@ -143,15 +143,15 @@ def axial_moment(dom, t):
     return disk / (a + b + c + 3)       # z^(a+b+c+2) dz over [0, 1]
 
 
-def monomials(dom, n):
-    """Exponent tuples of total degree <= n and their exact integrals over the reference domain."""
-    key = (dom, n)
+def monomials(dom, p):
+    """Exponent tuples of total degree <= p and their exact integrals over the reference domain."""
+    key = (dom, p)
     if key in _mono_cache:
         return _mono_cache[key]
     d = DIM[dom]
     exps = [()]
-    for _ in range(d):         # lexicographic order, without visiting the exponents above degree n
-        exps = [t + (k,) for t in exps for k in range(n - sum(t) + 1)]
+    for _ in range(d):         # lexicographic order, without visiting the exponents above degree p
+        exps = [t + (k,) for t in exps for k in range(p - sum(t) + 1)]
     vals = []
     for t in exps:
         if dom == "pyramid":
@@ -214,42 +214,42 @@ def monomials(dom, n):
     return out
 
 
-def moment_residual(dom, n, X, W):
-    """Largest absolute moment error over all monomials up to degree n, divided by the volume.
+def moment_residual(dom, p, X, W):
+    """Largest absolute moment error over all monomials up to degree p, divided by the volume.
 
     The moments of the last two coordinates come from one matrix product per power of the first one,
     so the cost is dominated by BLAS instead of one array product per monomial.
     """
-    exps, exact = monomials(dom, n)
+    exps, exact = monomials(dom, p)
     d = DIM[dom]
     # Consecutive powers need one multiplication per node, not a separate
     # general-purpose exponentiation for every degree. Store the rows
     # directly in the contiguous arrays used by the BLAS contractions.
     powers = []
     for c in range(d):
-        p = np.empty((n + 1, len(X)), dtype=float)
-        p[0] = 1.0
-        for k in range(1, n + 1):
-            np.multiply(p[k - 1], X[:, c], out=p[k])
-        powers.append(p)
+        power = np.empty((p + 1, len(X)), dtype=float)
+        power[0] = 1.0
+        for k in range(1, p + 1):
+            np.multiply(power[k - 1], X[:, c], out=power[k])
+        powers.append(power)
     if d == 1:
         got = powers[0] @ W
     elif d == 2:
         got = (powers[0] * W) @ powers[1].T
     elif d == 3:
-        got = np.zeros((n + 1,) * 3)
-        for i in range(n + 1):
-            m = n - i + 1      # the other two exponents add up to at most n - i
+        got = np.zeros((p + 1,) * 3)
+        for i in range(p + 1):
+            m = p - i + 1      # the other two exponents add up to at most p - i
             got[i, :m, :m] = (powers[1][:m] * (powers[0][i] * W)) @ powers[2][:m].T
     else:
-        got = np.zeros((n + 1,) * 4)
-        for i in range(n + 1):
-            for j in range(n - i + 1):
-                m = n - i - j + 1      # the last two exponents add up to at most n - i - j
+        got = np.zeros((p + 1,) * 4)
+        for i in range(p + 1):
+            for j in range(p - i + 1):
+                m = p - i - j + 1      # the last two exponents add up to at most p - i - j
                 got[i, j, :m, :m] = (powers[2][:m] * (powers[0][i] * powers[1][j] * W)) @ powers[3][:m].T
     err = np.abs(got[tuple(exps.T)] - exact)
     if dom in GAUSSIAN:
-        # the nodes reach about sqrt(2 n), so compare each monomial relative to the integral of |x|^a (the Gaussian moment)
+        # the nodes reach about sqrt(2 p), so compare each monomial relative to the integral of |x|^a (the Gaussian moment)
         scale = np.exp(sum(np.vectorize(math.lgamma)((exps[:, c] + 1) / 2) for c in range(d)))
         return float(np.max(err / scale)) / VOL[dom]
     if dom == "torus":

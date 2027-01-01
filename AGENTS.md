@@ -15,10 +15,15 @@ Use the canonical family/domain paths from `tools/rule_paths.py`. Atlas own fami
 - Include an AI co-author trailer in AI-assisted commits as described in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Merge strategy: rebase. Pull requests are merged by rebase (no merge commits). If `main` moved on and your branch conflicts, rebase the branch onto the latest `origin/main` and resolve the conflicts there; never merge `main` into the branch.
 
+## Mathematical notation
+
+- Use **p** for the polynomial exactness degree, **N** for the node count and **d** for the intrinsic dimension of the integration domain (ambient dimension may differ). Use **k** for the interpolation degree if both degrees occur. Apply this consistently in website text, table headers, formulas, figure labels, documentation and program sources; use descriptive names such as `degree` and `points` where clearer.
+- Do not change existing serialized field names, rule IDs, family IDs, proof hashes, CLI options or the URL query parameter `n` just to rename notation. Preserve original notation in verbatim literature quotations.
+
 ## Rule submissions
 
 - Preserve existing rules unless the user explicitly authorizes a replacement or deletion. Never modify locked rules or rules taken from the literature. Take literature rules over one to one: never change nodes or weights, not even to move nodes inwards.
-- Estimate the expected node count first (about the number of moment equations divided by the unknowns per node; for the square about n^2/6), then search and submit. Do not submit rules with far too many nodes; remove such rules of your own that are already in the atlas and look for better ones.
+- Estimate the expected node count first (about the number of moment equations divided by the unknowns per node; for the square about p^2/6), then search and submit. Do not submit rules with far too many nodes; remove such rules of your own that are already in the atlas and look for better ones.
 - Before you submit a rule of your own, try to reduce its nodes. Two nodes lying almost on top of each other or a weight close to zero strongly suggest that a node can be removed. Skip this only if a cold-start solution is explicitly requested.
 - A PO rule is kept only if it has fewer nodes than the best PI rule of the same degree and domain. Any PI rule of any family with at most as many nodes makes a PO rule redundant (except for the Polyquad families, which are compared only within their family).
 - Cleanups compare only within one family, including the own fully symmetric and minimally symmetric rules. Every PR that removes rules names, for each removed rule, the rule that makes it unnecessary.

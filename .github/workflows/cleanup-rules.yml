@@ -2,11 +2,11 @@ name: Daily rule cleanup
 
 # Once a day (and by hand): tools/cleanup_rules.py finds own atlas rules that a better rule of the same
 # family and domain makes unnecessary (same degree with fewer nodes, or higher degree with at most as many
-# nodes; PO rules also fall to a PI rule of any family). Literature rules, copy sources, rules named in
-# tests or programs, rules touched by open pull requests and the last rule of a degree cell are kept.
+# nodes). Literature rules, rules touched by open pull requests, and symmetric candidates without
+# an equally good retained symmetric counterpart are kept.
 #
-# The run deletes the rules and opens a pull request (never merged automatically; a person merges it
-# and checks the table of removed rules). A manual run can be switched to a dry run (input "apply" off).
+# Relocations get an independent rule PR and normal proof checks. Redundant deletions get their own
+# cleanup PR. A manual run can be switched to a dry run (input "apply" off).
 #
 # Token: with the optional secret AUTO_SEARCH_TOKEN the pull request also starts the normal checks;
 # with the default GITHUB_TOKEN it does not (a GitHub rule).
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: "Delete the rules and open a pull request (off: dry run, report only)"
+        description: "Move and delete superseded rules in separate PRs (off: dry run)"
         type: boolean
         default: true
 
@@ -43,10 +43,36 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Install rule and certificate checker dependencies
+        run: python3 -m pip install numpy scipy python-flint
       - name: Find superseded rules
         run: |
-          python3 tools/cleanup_rules.py --report "$RUNNER_TEMP/report.md"
-          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/cleanup_rules.py --report "$RUNNER_TEMP/report.md" --move-report "$RUNNER_TEMP/moves.md"
+          cat "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/moves.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Move improvements in a separate PR
+        if: env.APPLY == 'true'
+        run: |
+          set -euo pipefail
+          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open" --jq '.[] | select(.head.ref | startswith("ai/cleanup-move-")) | .number' | wc -l)
+          if [ "$open" != "0" ]; then
+            echo "A relocation pull request is still open."
+            exit 0
+          fi
+          base=$(git rev-parse HEAD)
+          python3 tools/cleanup_rules.py --apply-moves --report "$RUNNER_TEMP/report.md" --move-report "$RUNNER_TEMP/moves.md"
+          if [ -z "$(git status --porcelain rules)" ]; then
+            echo "Nothing to move."
+            exit 0
+          fi
+          branch="ai/cleanup-move-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A rules
+          git commit -m "Move superseded rules into improving families"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          gh pr create --base main --head "$branch" --title "Move superseded rules ($(date -u +%Y-%m-%d))" --body-file "$RUNNER_TEMP/moves.md"
+          git checkout --detach "$base"
       - name: Delete them and open a pull request
         if: env.APPLY == 'true'
         run: |

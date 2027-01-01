@@ -43,7 +43,7 @@ def changed_rule_files(base):
     """Sorted absolute paths of rule JSON files added or modified against base (including untracked files)."""
     paths = set()
     out = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=AM", base, "--", "rules"],
+        ["git", "diff", "--name-only", "--no-renames", "--diff-filter=AM", base, "--", "rules"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     for line in out.splitlines():
@@ -513,7 +513,7 @@ def working_tree_rule_updates(new_literature=()):
     allowed = {os.path.relpath(f, ROOT).replace(os.sep, "/") for f in new_literature}
     allowed |= {f[:-5] + ".proof" for f in allowed if f.endswith(".json")}
     mod = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=AM", "--", "rules"],
+        ["git", "diff", "--name-only", "--no-renames", "--diff-filter=AM", "--", "rules"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     new = subprocess.run(
