@@ -1,0 +1,36 @@
+{
+ "id": "CA-Y3-17-1040-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/cylinder/CA-Y3-17-1040-PI-SEQW.json",
+ "domain": "cylinder",
+ "degree": 17,
+ "points": 1040,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "898e7a20a4a99c85",
+ "stored": {
+  "res_bound": 7.590501695032259e-17,
+  "res_ok": true,
+  "margin_exact": 0.00892069135560436,
+  "minw_exact": 0.006041524333826525,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 1.2313461644896262e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 164,
+  "unknowns": 422,
+  "rotation_order": 2,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.313461632582798e-15,
+  "dw": 0.0
+ },
+ "seconds": 1.66,
+ "ok_stored": true,
+ "ok_exist": true
+}

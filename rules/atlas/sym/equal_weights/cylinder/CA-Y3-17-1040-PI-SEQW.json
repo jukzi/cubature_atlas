@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Warm stratified replication and degree lift of mirrored equal-weight polygon rings from CA-Y3-15-642-PI-SEQW.json; orbit deletion, exact angular cancellation, orders [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 18, 10, 10, 10, 10, 1, 10, 10, 18, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 18, 10, 10, 10, 10, 10], midplane [True, False, True, False, False, False, False, False, True, False, False, False, False, False, False, True, True, False, False, True, False, False, False, False, False, False, False, False, False, False, False, False, False, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]; Warm stratified replication and degree lift of mirrored equal-weight polygon rings from CA-Y3-13-347-PI-SEQW.json; orbit deletion, exact angular cancellation, orders [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 8, 8, 8, 8, 1, 8, 8, 16, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], midplane [True, False, True, False, False, False, False, False, True, False, False, False, False, False, False, True, True, False, False, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]; Exact copy of rules/atlas/asym/equal_weights/cylinder/CA-Y3-13-347-PI-EQW.json; nodes and weights unchanged. Regular ring spacing and orbit-removal refit, orders [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 14, 8, 8, 8, 8, 1, 1, 1, 1], midplane [True, False, False, False, False, False, False, False, True, False, False, False, False, False, False, True, True, False, False, True, False, False, False, True, False, False, False]; Equal-mass D2h regular horizontal polygon rings, orders [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 14, 8, 8, 8, 8, 1, 1, 1, 1, 1], midplane [True, False, False, False, False, False, False, False, True, False, False, False, False, False, False, True, True, True, False, False, True, False, False, False, False, False, False, False, False], exact harmonic cancellation in orthonormal Zernike-Legendre moments, mirrored heights and orbit elimination.",
  "reproduce": {"script":"code/cylinder_equal_warm.py","seed":50013,"command":"python code/cylinder_equal_warm.py --source rules/atlas/sym/equal_weights/cylinder/CA-Y3-13-347-PI-SEQW.json --degree 15 --max-points 700 --seconds 115 --out out15 && python code/cylinder_equal_warm.py --source out15/CA-Y3-15-642-PI-SEQW.json --degree 17 --max-points 1100 --seconds 105 --out out17"},
@@ -1053,5 +1053,7 @@
   [-0.2918277892743865, -0.8981535827400279, -0.5691481451089041, 0.006041524333826525],
   [0.2918277892743862, -0.898153582740028, -0.5691481451089041, 0.006041524333826525],
   [0.7640150711820854, -0.5550894412508284, -0.5691481451089041, 0.006041524333826525]
- ]
+ ],
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 15: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 3935538.0495489053}
 }
