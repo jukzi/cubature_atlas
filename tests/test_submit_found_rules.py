@@ -380,6 +380,189 @@ class SubmitTests(unittest.TestCase):
         self.assertEqual(self.prs[-1]["files"], [other])
         self.assertTrue((self.root / candidate).exists())
 
+    def found_rule(self, domain, code, degree, count, quality="PI", mode="asym", *, suffix="", locked=False):
+        family = ("minimal_fully_symmetric" if mode == "sym" and quality == "PI" else
+                  ("symmetric_pointcount_for_degree_n_" if mode == "sym" else "minimal_pointcount_for_degree_n_")+quality)
+        tag = ("MSYM" if mode == "sym" and quality == "PI" else
+               ("SMPC" if mode == "sym" else "MPC") + (quality if quality in ("NI", "NO") else ""))
+        identifier = f"CA-{code}-{degree:02d}-{count}-{quality}-{tag}{suffix}"
+        path = f"rules/atlas/{mode}/{quality}/{domain}/{identifier}.json"
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        dimension = 4 if domain == "hyperball" else 3 if domain in ("ball", "torus") else 2
+        record = dict(id=identifier, family=family, domain=domain, dimension=dimension,
+                      degree=degree, points=count, quality=quality, origin="found",
+                      status="proposed", symmetry="full" if mode=="sym" else "none",
+                      nodes=[[i/count]+[0.]*(dimension-1)+[1/count] for i in range(count)])
+        if locked:
+            record["locked"] = True
+        target.write_text(json.dumps(record), encoding="utf8")
+        return path
+
+    @staticmethod
+    def checked_fixture(item, root=None):
+        # Policy regression for the user's reported counts. Actual numerical
+        # acceptance is tested separately with an exact square rule below.
+        return json.loads(item.content)
+
+    def test_batch_pr4295_ball_and_pr4298_hyperball_cleanup(self):
+        ball = self.found_rule("ball", "B3", 7, 28)
+        obsolete = [self.found_rule("ball", "B3", 7, 29, q) for q in ("NI", "NO", "PI")]
+        # A smaller asymmetric PI is not a symmetric NI/NO substitute.
+        sym = [self.found_rule("ball", "B3", 7, 29, q, "sym") for q in ("NI", "NO")]
+        hyperball = self.found_rule("hyperball", "B4", 10, 214, "PO")
+        obsolete += [self.found_rule("hyperball", "B4", 10, n, "PO") for n in range(215,224)]
+        equal_count = self.found_rule("hyperball", "B4", 10, 214, "PO", suffix="-a")
+        before = self.index_bytes()
+        with patch.object(submit, "checked_local", side_effect=self.checked_fixture):
+            preview, _ = self.run_script("--dry-run")
+            self.assertIn("Would remove stale", preview)
+            self.assertTrue(all((self.root/p).exists() for p in obsolete))
+            self.assertEqual(self.prs, [])
+            out, _ = self.run_script()
+        self.assertIn(f"removed {len(obsolete)} stale local rules", out)
+        self.assertTrue(all(not (self.root/p).exists() for p in obsolete))
+        self.assertCountEqual([p for pr in self.prs for p in pr["files"]], [ball, *sym, hyperball, equal_count])
+        self.assertEqual(self.index_bytes(), before)
+        recovered = list((self.root/".git/atlas-rule-submissions/stale-rules").glob("*/path.txt"))
+        self.assertCountEqual([p.read_text().strip() for p in recovered], obsolete)
+
+    def test_torus_pr4307_uses_smaller_po_instead_of_no(self):
+        keep=[self.found_rule("torus","Q3",6,22,"PO"),
+              self.found_rule("torus","Q3",7,28,"PO")]
+        outdated=[self.found_rule("torus","Q3",6,n,"PO") for n in (23,24)]
+        outdated += [self.found_rule("torus","Q3",7,29,q) for q in ("PO","NO")]
+        # NO from the independent symmetric family is not replaced by a
+        # smaller asymmetric PO rule.
+        sym=self.found_rule("torus","Q3",7,29,"NO","sym")
+        with patch.object(submit,"checked_local",side_effect=self.checked_fixture):
+            self.run_script()
+        self.assertTrue(all(not (self.root/p).exists() for p in outdated))
+        self.assertCountEqual([p for pr in self.prs for p in pr["files"]], [*keep,sym])
+
+    def test_proven_main_exact_degree_dominance_and_protected_paths(self):
+        winner = self.found_rule("ball", "B3", 7, 28)
+        record = json.loads((self.root/winner).read_text())
+        record["status"] = "proven"
+        (self.root/winner).write_text(json.dumps(record))
+        proof = (self.root/winner).with_suffix(".proof")
+        proof.write_text(json.dumps(dict(id=record["id"], quality="PI",
+            sha=submit.rule_checksum((self.root/winner).read_bytes()), ok_stored=True,
+            ok_exist=True, exist={"quality_proved":"PI"})))
+        git(self.root,"add",winner,proof.relative_to(self.root).as_posix())
+        git(self.root,"commit","-m","proven point-saving baseline")
+        git(self.root,"push","origin","main")
+        stale = self.found_rule("ball","B3",7,29,"NI")
+        staged = self.found_rule("ball","B3",7,30,"NI")
+        git(self.root,"add",staged)
+        already_open = self.found_rule("ball","B3",7,31,"NO")
+        self.prs.append(dict(branch="manual",number=1,url="https://github.com/test/atlas/pull/1",files=[already_open],open=True))
+        locked = self.found_rule("ball","B3",7,32,"PI",locked=True)
+        original = self.index_bytes()
+        self.run_script()
+        self.assertFalse((self.root/stale).exists())
+        for path in (winner,staged,already_open,locked):
+            self.assertTrue((self.root/path).exists(), path)
+        self.assertEqual(self.index_bytes(), original)
+        self.assertEqual(len(self.prs), 1)
+
+    def test_exact_local_winner_uses_stock_numerical_check(self):
+        # Two exact linear square rules, with the smaller true centroid
+        # support. This tests the real user entry point without mocking
+        # local validation (GitHub creation itself is simulated as usual).
+        a = self.found_rule("square","C2",1,1)
+        b = self.found_rule("square","C2",1,2)
+        for path, nodes in ((a,[[0.,0.,4.]]),(b,[[-.5,0.,2.],[.5,0.,2.]])):
+            record=json.loads((self.root/path).read_text())
+            record["nodes"]=nodes
+            (self.root/path).write_text(json.dumps(record))
+        self.assertIsNotNone(submit.checked_local(submit.snapshot(self.root,a)))
+        self.run_script()
+        self.assertEqual(self.prs[0]["files"],[a])
+        self.assertFalse((self.root/b).exists())
+        self.assertTrue((self.root/a).exists())
+
+    def test_invalid_or_mismatched_local_count_does_not_remove_other_rule(self):
+        a = self.found_rule("square","C2",1,1)
+        b = self.found_rule("square","C2",1,2)
+        record=json.loads((self.root/a).read_text())
+        record["nodes"]=[[0.,0.,.01]]  # wrong zeroth moment
+        (self.root/a).write_text(json.dumps(record))
+        self.assertIsNone(submit.checked_local(submit.snapshot(self.root,a)))
+        self.run_script()
+        self.assertTrue((self.root/b).exists())
+        bad = self.found_rule("square","C2",2,3)
+        record=json.loads((self.root/bad).read_text())
+        record["points"]=1
+        record["nodes"]=record["nodes"][:1]
+        (self.root/bad).write_text(json.dumps(record))
+        self.assertIsNone(submit.snapshot(self.root,bad))
+
+    def test_concurrent_replacement_is_restored_not_deleted(self):
+        winner=self.found_rule("ball","B3",7,28)
+        stale=self.found_rule("ball","B3",7,29)
+        replacement=json.loads((self.root/stale).read_text())
+        replacement["revision"]="concurrent writer"
+        raw=json.dumps(replacement).encode()
+        rename=os.replace
+        def racing_replace(src,dst):
+            if Path(src)==self.root/stale and "stale-rules" in str(dst):
+                (self.root/stale).write_bytes(raw)
+            return rename(src,dst)
+        with patch.object(submit,"checked_local",side_effect=self.checked_fixture),                 patch.object(submit.os,"replace",side_effect=racing_replace):
+            self.run_script()
+        self.assertEqual((self.root/stale).read_bytes(),raw)
+        self.assertTrue((self.root/winner).exists())
+        self.assertEqual(self.prs[0]["files"],[winner])
+
+    def test_tracked_edit_is_retained_and_unsubmitted(self):
+        old = self.found_rule("ball","B3",7,29)
+        git(self.root,"add",old)
+        git(self.root,"commit","-m","tracked rule")
+        git(self.root,"push","origin","main")
+        record=json.loads((self.root/old).read_text())
+        record["revision"]="intentional edit"
+        (self.root/old).write_text(json.dumps(record))
+        winner=self.found_rule("ball","B3",7,28)
+        raw=(self.root/old).read_bytes()
+        index=self.index_bytes()
+        with patch.object(submit,"checked_local",side_effect=self.checked_fixture):
+            self.run_script("--include-modified")
+        self.assertEqual((self.root/old).read_bytes(),raw)
+        self.assertEqual(self.index_bytes(),index)
+        self.assertEqual(self.prs[0]["files"],[winner])
+
+    def test_captured_local_winner_change_prevents_cleanup(self):
+        winner=self.found_rule("ball","B3",7,28)
+        stale=self.found_rule("ball","B3",7,29)
+        before=(self.root/stale).read_bytes()
+        rename=os.replace
+        def racing_replace(src,dst):
+            if Path(src)==self.root/stale and "stale-rules" in str(dst):
+                replacement=json.loads((self.root/winner).read_text())
+                replacement["revision"]="changed winner"
+                (self.root/winner).write_text(json.dumps(replacement))
+            return rename(src,dst)
+        with patch.object(submit,"checked_local",side_effect=self.checked_fixture),                 patch.object(submit.os,"replace",side_effect=racing_replace):
+            self.run_script()
+        self.assertEqual((self.root/stale).read_bytes(),before)
+        self.assertEqual(self.prs[0]["files"],[winner])
+
+    def test_embedded_local_dominance_uses_union_count(self):
+        # Upper node count alone is not the cost of a partially embedded pair.
+        def pair(n, extra):
+            path=f"rules/atlas/asym/embedded/disk/CA-B2-07-{n}-PI-EMB.json"
+            rule={"embedding":{"status":"found","extra_nodes":[[0.,0.,0.]]*extra},"points":n}
+            return submit.Snapshot(path,json.dumps(rule).encode(),1),rule
+        a,ar=pair(30,8)
+        b,br=pair(32,2)
+        c,cr=pair(31,5)
+        catalog=submit.LocalCatalog([a,b,c])
+        with patch.object(submit,"checked_local",side_effect=lambda i, root=None: json.loads(i.content)):
+            self.assertEqual(catalog.winner(a,ar),b)
+            self.assertEqual(catalog.winner(c,cr),b)
+            self.assertIsNone(catalog.winner(b,br))
+
     def test_origin_parsing(self):
         for url in ("https://github.com/test/atlas.git", "git@github.com:test/atlas.git",
                     "ssh://git@github.com/test/atlas.git", "https://github.com/test/atlas"):
