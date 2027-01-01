@@ -3,3 +3,6 @@
 {"degree":9,"max_points":100,"seconds":540,"seed":30309,"status":"searched","result":[],"run_id":53093234690}
 {"degree":11,"max_points":160,"seconds":720,"seed":30311,"status":"searched","result":[],"run_id":53093234690}
 {"degree":13,"max_points":250,"seconds":1080,"seed":30313,"status":"searched","result":[],"run_id":53093234690}
+{"degree":15,"max_points":430,"seconds":840,"seed":37715,"status":"requested"}
+{"degree":17,"max_points":610,"seconds":1200,"seed":37717,"status":"requested"}
+{"degree":19,"max_points":850,"seconds":1500,"seed":37719,"status":"requested"}
