@@ -22,6 +22,54 @@ class DomainSearchTests(unittest.TestCase):
             self.assertEqual(domain, "triangle")
             self.assertEqual(canonical, folder.parent)
 
+    def test_new_bounded_symmetric_ni_domain_routes_to_free_solver(self):
+        import quality_reduction_search as reduction
+        folder = ds.RULES / "atlas/sym/NI/cylinder"
+        family = "symmetric_pointcount_for_degree_n_NI"
+        self.assertNotIn("cylinder", fs.DOMAINS[family])  # legacy only
+        self.assertTrue(fs.domain_supported(family, "cylinder"))
+        self.assertFalse(fs.domain_supported(family, "cylinder", "legacy"))
+        self.assertEqual(ds.identify(folder), (family, "cylinder", folder.parent))
+        self.assertFalse(fs.domain_supported("symmetric_pointcount_for_degree_n_NO", "space_gauss"))
+        self.assertFalse(fs.domain_supported(fs.PI[:-2]+"NO", "space_gauss"))
+        with tempfile.TemporaryDirectory() as directory:
+            scratch = Path(directory)
+            options = argparse.Namespace(folder=folder, degree=3, max_points=12, seconds=20,
+                                         seed=42, tries=1, out=scratch)
+            source = reduction.Source(scratch/"start.json", 3, 8, "PI")
+            with patch.object(reduction, "best_source", return_value=source) as best, \
+                    patch.object(reduction, "run_cell", return_value=[]) as run, \
+                    patch.object(fs.Search, "symmetric_signed_search") as legacy:
+                self.assertEqual(ds.worker(options, scratch), 0)
+            best.assert_called_once_with("cylinder", 3, "sym", fs.RULES)
+            self.assertEqual(run.call_args.args[:4], ("cylinder", 3, "sym", source))
+            self.assertTrue(run.call_args.kwargs["strict_runtime"])
+            legacy.assert_not_called()
+
+    def test_all_supported_free_quality_families_have_bounded_wrappers(self):
+        for family in fs.REDUCTION_FAMILIES:
+            for domain in ds.atlas.DOMAINS:
+                if not fs.domain_supported(family, domain):
+                    continue
+                folder = ds.domain_directory(ds.RULES, family, domain)
+                with self.subTest(family=family, domain=domain):
+                    self.assertTrue((folder / "search.py").is_file())
+                    self.assertTrue((folder / "search.jsonl").is_file())
+                    self.assertEqual(ds.identify(folder)[:2], (family, domain))
+
+    def test_free_only_domain_missing_source_never_uses_legacy_solver(self):
+        import quality_reduction_search as reduction
+        folder = ds.RULES / "atlas/asym/NI/prism"
+        self.assertNotIn("prism", fs.DOMAINS[fs.PI[:-2]+"NI"])
+        with tempfile.TemporaryDirectory() as directory:
+            scratch = Path(directory)
+            options = argparse.Namespace(folder=folder, degree=3, max_points=12, seconds=20,
+                                         seed=42, tries=1, out=scratch)
+            with patch.object(reduction, "best_source", return_value=None), \
+                    patch.object(fs.Search, "run") as legacy:
+                self.assertEqual(ds.worker(options, scratch), 0)
+            legacy.assert_not_called()
+
     def test_inclusive_cap_and_strict_improvement(self):
         with patch.object(fs, "catalog", return_value=[]):
             self.assertEqual(ds.improvement_cap(Path("."), "triangle", fs.PI, 5, 12), 12)

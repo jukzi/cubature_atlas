@@ -54,7 +54,9 @@ class GaussianDispatchTests(unittest.TestCase):
         self.assertEqual(planner.forecast("symmetric", "space_gauss", 3, [])[0], 6)
 
     def test_mocked_family_routing_and_even_free_gaps(self):
-        opts = SimpleNamespace(tries=2, seed=17, timeout=25, solver="auto")
+        # These assertions describe the native legacy dispatch. NI now uses
+        # free-quality reduction by default, verified separately below.
+        opts = SimpleNamespace(tries=2, seed=17, timeout=25, solver="legacy")
         for domain in search.GAUSSIAN_DOMAINS:
             for family, script in NATIVE.items():
                 with self.subTest(domain=domain, family=family), tempfile.TemporaryDirectory() as tmp:
@@ -85,6 +87,26 @@ class GaussianDispatchTests(unittest.TestCase):
                         self.assertEqual(call[call.index("--target")+1], search.size(domain, q))
                     if family in (search.PI, search.PI[:-2]+"NI"):
                         self.assertEqual([n for n,_,_ in search.iter_jobs([(domain, folder)], maximum=4)], [1,2,3,4])
+
+    def test_automatic_gaussian_ni_uses_free_quality_reduction(self):
+        import quality_reduction_search as reduction
+        opts = SimpleNamespace(tries=2, seed=17, timeout=25, solver="auto")
+        family = search.PI[:-2]+"NI"
+        for domain in search.GAUSSIAN_DOMAINS:
+            with self.subTest(domain=domain), tempfile.TemporaryDirectory() as tmp:
+                folder = self.family(tmp, family)
+                job = search.Search(folder, domain, 3, opts, Path(tmp))
+                source = reduction.Source(Path(tmp)/"start.json", 3, 8, "PI")
+                result = SimpleNamespace(path=Path(tmp)/"result.json", quality="NI")
+                with patch.object(reduction, "best_source", return_value=source) as best, \
+                        patch.object(reduction, "run_cell", return_value=[result]) as run, \
+                        patch.object(search, "load_rule", return_value={"family":family}), \
+                        patch.object(job, "consider") as consider, patch.object(job, "gaussian") as legacy:
+                    job.solve()
+                best.assert_called_once_with(domain, 3, "asym", search.RULES)
+                self.assertEqual(run.call_args.args[:4], (domain, 3, "asym", source))
+                consider.assert_called_once_with(result.path)
+                legacy.assert_not_called()
 
     def test_symmetric_point_cap_respects_proven_incumbent(self):
         opts = SimpleNamespace(tries=2, seed=17, timeout=25, solver="auto")
@@ -152,7 +174,7 @@ class GaussianDispatchTests(unittest.TestCase):
                         patch.object(search, "domain_rule_files", return_value=[]), \
                         patch.object(search, "CODE", solver_code):
                     self.assertEqual(search.main(folder, ["--domain",domain,"--degree",str(degree),
-                                                         "--tries","3","--seed","42","--timeout","25"]), 0)
+                                                         "--tries","3","--seed","42","--timeout","25","--solver","legacy"]), 0)
                 row, = search.catalog(folder, domain)
                 rule = load_rule(row.path)
                 self.assertEqual(rule["degree"], degree)
