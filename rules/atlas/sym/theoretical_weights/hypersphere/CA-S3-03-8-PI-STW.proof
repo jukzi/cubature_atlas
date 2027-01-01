@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-03-8-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/hypersphere/CA-S3-03-8-PI-STW.json",
+ "domain": "sphere3",
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cb87ca54849e65bd",
+ "stored": {
+  "res_bound": 6.270104310681108e-17,
+  "res_ok": true,
+  "margin_exact": -1e-40,
+  "minw_exact": 2.4674011002723395,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-spherical-design",
+  "dist": 1.5470862274996905e-16,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

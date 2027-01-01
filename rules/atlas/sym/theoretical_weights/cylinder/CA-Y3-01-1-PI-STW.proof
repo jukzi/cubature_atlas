@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-01-1-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cylinder/CA-Y3-01-1-PI-STW.json",
+ "domain": "cylinder",
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "525637570fc99f87",
+ "stored": {
+  "res_bound": 7.590501695032259e-17,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 6.283185307179586,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 2.4492936007440007e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 4,
+  "unknowns": 4,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.1198542781177187e-30,
+  "dw": 2.4492935982947064e-16
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}
