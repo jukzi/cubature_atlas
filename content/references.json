@@ -74,7 +74,7 @@
   {
     "n": 2,
     "y": "1971",
-    "t": "A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). Positive interior rules for the square with 4, 7 and 12 points for the degrees 3, 5 and 7, as listed in Table 1 of [16]; for the cube 6 and 13 points for the degrees 3 and 5, as listed in Table 2 of [31].",
+    "t": "A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). Positive interior rules for the square with 4, 7 and 12 points for the degrees 3, 5 and 7, as listed in Table 1 of [16]; for the cube 6 and 13 points for the degrees 3 and 5, as listed in Table 2 of [31]. On the solid unit ball, the 13-node degree-five formula S3:5-1 is credited to Stroud by Noskov–Schmid (2004), Theorems 2–3 and Table 1, doi:10.1016/j.cam.2003.12.024.",
     "u": "https://archive.org/details/approximatecalcu0000stro_b8j7/"
   },
   {
@@ -242,7 +242,7 @@
   {
     "n": 8,
     "y": "1988",
-    "t": "R. Cools, A. Haegemans: Another step forward in searching for cubature formulae with a minimal number of knots for the square. Computing 40 (1988) 139–146. Positive interior rules with 24 and 33 points for the degrees 11 and 13, as listed in Table 1 of [16].",
+    "t": "R. Cools, A. Haegemans: Another step forward in searching for cubature formulae with a minimal number of knots for the square. Computing 40 (1988) 139–146. Positive interior rules with 24 and 33 points for the degrees 11 and 13, as listed in Table 1 of [16]. Tables 3 and 4 coincide up to square symmetries with the 24- and 33-node formulas also tabulated by Xiao–Gimbutas (2010).",
     "u": "https://doi.org/10.1007/bf02247942"
   },
   {
@@ -274,6 +274,12 @@
     "y": "1991",
     "t": "M. Dubiner: Spectral methods on triangles and other domains. Journal of Scientific Computing 6(4) (1991), 345–390.",
     "u": "https://doi.org/10.1007/BF01060030"
+  },
+  {
+    "y": "1991",
+    "t": "P. Verlinden, R. Cools: A cubature formula of degree 19 with 68 nodes for integration over the square. TW Report 149, Department of Computer Science, K.U. Leuven (April 1991), p. 4.",
+    "u": "https://lirias.kuleuven.be/1945685",
+    "n": 202
   },
   {
     "n": 67,
@@ -552,6 +558,12 @@
     "u": "https://people.math.sc.edu/Burkardt/m_src/quadrule/hermite_gk16_set.m"
   },
   {
+    "y": "2010",
+    "t": "E. Bannai, E. Bannai, M. Hirao, M. Sawa: Cubature formulas in numerical analysis and Euclidean tight designs. European Journal of Combinatorics 31 (2010), 423–441, §3.2; also M. Hirao, doctoral thesis, Nagoya University (2010), Appendix A.1 and Figure A.4.",
+    "u": "https://doi.org/10.1016/j.ejc.2009.03.035",
+    "n": 204
+  },
+  {
     "n": 19,
     "y": "2011",
     "t": "Z. Meng, Z. Luo: Constructing cubature formulae of degree 5 with few points. Journal of Computational and Applied Mathematics 237(1) (2013), 354–362 (arXiv:1111.5094, 2011).",
@@ -702,6 +714,12 @@
     "u": "https://doi.org/10.17377/semi.2018.15.035"
   },
   {
+    "y": "2018",
+    "t": "Y. Xu: Optimal Points for Cubature Rules and Polynomial Interpolation on a Square. In Contemporary Computational Mathematics, Springer (2018), 1287–1305, §5.1.",
+    "u": "https://doi.org/10.1007/978-3-319-72456-0_58",
+    "n": 201
+  },
+  {
     "n": 68,
     "y": "2019",
     "t": "J. R. Van Zandt: Efficient Cubature Rules. Electronic Transactions on Numerical Analysis 51 (2019), 219–239.",
@@ -796,6 +814,12 @@
     "y": "2023",
     "t": "A. S. Popov: The search of the best cubature formulas on the sphere that are invariant under the icosahedral rotation group. Sib. J. Num. Math. 26(4) (2023), 415–430.",
     "u": "https://doi.org/10.15372/SJNM20230406"
+  },
+  {
+    "y": "2023",
+    "t": "W. Wang, S.-A. Papanicolopulos: Explicit consistency conditions for fully symmetric cubature on the tetrahedron. Engineering with Computers 39 (2023), 4013–4024, Table 6, CC BY 4.0.",
+    "u": "https://doi.org/10.1007/s00366-023-01845-4",
+    "n": 200
   },
   {
     "n": 27,
@@ -928,6 +952,12 @@
     "y": "2026",
     "t": "I. Pihlajamaa and contributors: CubatureRules.jl. Julia package, MIT licence, Copyright (c) 2026. Seed tables src/data/triangle_s3_seeds.toml, square_d4_seeds.toml, disk_d4_seeds.toml and ball_oh_seeds.toml.",
     "u": "https://github.com/IlianPihlajamaa/CubatureRules.jl"
+  },
+  {
+    "y": "2026",
+    "t": "M. Cannon: Minimal fully symmetric degree-five cubature on the square pyramid. Version 1.0.0 (28 November 2026), Section 4, CC BY 4.0.",
+    "u": "https://doi.org/10.5281/zenodo.24633293",
+    "n": 203
   },
   {
     "n": 32,

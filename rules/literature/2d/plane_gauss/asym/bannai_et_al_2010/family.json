@@ -1,0 +1,22 @@
+{
+  "id": "bannai_et_al_2010",
+  "tag": "BBHS",
+  "role": "literature",
+  "name": {
+    "en": "Bannai et al. 2010 (Gaussian weight, literature)",
+    "de": "Bannai et al. 2010 (Gauß-Gewicht, Literatur)"
+  },
+  "short": {
+    "en": "Bannai et al. 2010",
+    "de": "Bannai et al. 2010"
+  },
+  "description": {
+    "en": "Closed-form almost tight Gaussian designs for integrating the weight e^(−r²) on the plane.",
+    "de": "Geschlossene Formeln für nahezu straffe Gauß-Designs für das Integral mit dem Gewicht e^(−r²) in der Ebene."
+  },
+  "author": "Eiichi Bannai, Etsuko Bannai, Masatake Hirao, Masanori Sawa",
+  "references": [
+    204
+  ],
+  "quality": "PI"
+}
