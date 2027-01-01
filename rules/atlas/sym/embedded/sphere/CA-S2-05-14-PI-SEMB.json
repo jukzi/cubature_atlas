@@ -6,7 +6,7 @@
  "degree": 5,
  "points": 14,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "origin": "found",
  "author": "OpenAI Codex (AI-assisted)",
@@ -29,6 +29,7 @@
   [-0.5773502691896258, -0.5773502691896258, -0.5773502691896258, 0.9424777960769379]
  ],
  "interpolation": {"degree": 2, "condition": 1.060660171779821},
- "embedding": {"status": "found", "degree": 3, "points": 6, "quality": "PI", "weights": [[0, 2.094395102393196], [1, 2.094395102393196], [2, 2.094395102393196], [3, 2.094395102393196], [4, 2.0943951023931966], [5, 2.0943951023931957]]},
+ "embedding": {"status": "found", "degree": 3, "points": 6, "quality": "PI", "weights": [[0, 2.094395102393196], [1, 2.094395102393196], [2, 2.094395102393196], [3, 2.094395102393196], [4, 2.0943951023931966], [5, 2.0943951023931957]],
+ "certificate": {"status":"proven","proved":true,"sha":"e2d0a18e73a4d20c0b54651cbe72b14d5254003ac8033271ade2596701ebd22f","stored_res_bound":2.6627811077315745e-16,"mode":"joint-surface-krawczyk","dist":2.9717085293841203e-15,"equations":21,"antipodal":true}},
  "copied_from": "rules/atlas/sym/PI/sphere/CA-S2-05-14-PI-MSYM.json"
 }

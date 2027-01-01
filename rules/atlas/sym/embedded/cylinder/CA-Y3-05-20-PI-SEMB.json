@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g16",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Exact copy of rules/atlas/asym/equal_weights/cylinder/CA-Y3-05-20-PI-EQW.json; nodes and weights unchanged. Equal-mass D2h regular horizontal polygon rings, orders [4, 4, 4, 1, 1], midplane [True, True, False, False, False], exact harmonic cancellation in orthonormal Zernike-Legendre moments, mirrored heights and orbit elimination.",
  "reproduce": {"script": "code/cylinder_equal_rings.py", "seed": 2801, "command": "python code/cylinder_equal_rings.py --degrees 5 7 9 11 13 15 17 --seconds 170 --seed 2801 --out results"},
@@ -34,7 +34,8 @@
   [0.0, 0.0, 0.4646171042528176, 0.3141592653589793],
   [0.0, 0.0, -0.4646171042528176, 0.3141592653589793]
  ],
- "embedding": {"degree": 3, "status": "found", "points": 14, "quality": "PI", "weights": [[4, 0.43990120803141197], [5, 0.43990120803141175], [6, 0.43990120803141197], [7, 0.439901208031412], [8, 0.3252504556528578], [9, 0.32525045565285815], [10, 0.32525045565285804], [11, 0.32525045565285826], [12, 0.325250455652858], [13, 0.32525045565285815], [14, 0.3252504556528579], [15, 0.32525045565285815], [18, 0.9607884149155369], [19, 0.9607884149155366]]},
+ "embedding": {"degree": 3, "status": "found", "points": 14, "quality": "PI", "weights": [[4, 0.43990120803141197], [5, 0.43990120803141175], [6, 0.43990120803141197], [7, 0.439901208031412], [8, 0.3252504556528578], [9, 0.32525045565285815], [10, 0.32525045565285804], [11, 0.32525045565285826], [12, 0.325250455652858], [13, 0.32525045565285815], [14, 0.3252504556528579], [15, 0.32525045565285815], [18, 0.9607884149155369], [19, 0.9607884149155366]],
+ "certificate": {"status":"proven","proved":true,"sha":"ed9d123babb08d00c2040a41500b8265cf6ee8e0b4483488b316dd137a6d815a","stored_res_bound":1.3320079638749991e-16,"mode":"joint-central-krawczyk","dist":5.27936179885647e-15,"equations":29}},
  "interpolation": {"degree": 2, "condition": 1.0000000000000004},
  "copied_from": "rules/atlas/asym/equal_weights/cylinder/CA-Y3-05-20-PI-EQW.json"
 }

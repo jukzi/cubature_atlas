@@ -6,7 +6,7 @@
  "degree": 3,
  "points": 4,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "d4",
  "origin": "literature",
  "author": "J. R. Van Zandt",
@@ -19,6 +19,7 @@
   [0.0000000000000000000000000000000, -1.0000000000000000000000000000000, 0.78539816339744830961566084581983]
  ],
  "interpolation": {"degree": 1, "condition": 1.0},
- "embedding": {"degree": 1, "status": "found", "points": 2, "quality": "PI", "weights": [[0, 1.570796326794897], [1, 1.5707963267948963]]},
+ "embedding": {"degree": 1, "status": "found", "points": 2, "quality": "PI", "weights": [[0, 1.570796326794897], [1, 1.5707963267948963]],
+ "certificate": {"status":"proven","proved":true,"sha":"3a81e792c0e52e38d78492f00821c901ee0984588528e5b56e688c566e511def","stored_res_bound":1.2571098548761661e-16,"mode":"joint-central-krawczyk","dist":4.1153735720833126e-16,"equations":5}},
  "copied_from": "rules/atlas/asym/equal_weights/plane_gauss/CA-E2-03-4-PI-EQW.json"
 }
