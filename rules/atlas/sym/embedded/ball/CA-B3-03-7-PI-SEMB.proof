@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-03-7-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/ball/CA-B3-03-7-PI-SEMB.json",
+ "domain": "ball",
+ "degree": 3,
+ "points": 7,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d59cb45df2ef8717",
+ "stored": {
+  "res_bound": 2.662781107734247e-16,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.4188790204786393,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 1.1858283944249724e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 4,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.12,
+ "ok_stored": true,
+ "ok_exist": true
+}
