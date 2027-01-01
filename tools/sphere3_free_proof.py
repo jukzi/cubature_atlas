@@ -10,7 +10,10 @@ from fractions import Fraction as F
 
 import numpy as np
 from verify_4d import radial_moment, up
-from sphere3_antipodal_proof import MAX_DENSE_ENTRIES
+
+# Algorithm crossover only, not a proof-size limit. The streamed harmonic
+# backend uses its own available-memory estimate.
+HARMONIC_CROSSOVER_ENTRIES = 2_000_000
 
 
 def prove_free(n, Xq, Wq):
@@ -26,13 +29,15 @@ def prove_free(n, Xq, Wq):
     nmom = math.comb(n+4,4)-math.comb(n+2,4)
     if N == nmom:
         return fail("square interpolation system has its own rational witness")
-    if nmom > 4*N or nmom*max(nmom,4*N) > MAX_DENSE_ENTRIES:
-        return fail("unrestricted weighted dense proof system exceeds workspace budget")
+    if nmom > 4*N:
+        return fail("too few free variables for the complete weighted system")
     from verify_embedding import (arb_mat, ball, stereographic_chart, stereo_eval,
                                   powers, ev, derivative, krawczyk_box, upper_float,
                                   support_disjoint, workspace_ok)
-    if not workspace_ok(nmom,4*N,precision=160):
-        return fail("unrestricted weighted proof exceeds available memory")
+    if (nmom*max(nmom,4*N) > HARMONIC_CROSSOVER_ENTRIES
+            or not workspace_ok(nmom,4*N,precision=160)):
+        from sphere3_harmonic_proof import prove as prove_harmonic
+        return prove_harmonic(n, Xq, Wq)
     import flint
     exps = [(i,j,k,l) for l in range(2) for i in range(n-l+1)
             for j in range(n-l-i+1) for k in range(n-l-i-j+1)]
