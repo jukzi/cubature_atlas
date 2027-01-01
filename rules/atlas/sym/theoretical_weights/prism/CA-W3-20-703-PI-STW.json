@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "source": "",
  "method": "D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight independent orbit layout, orthogonal Dubiner/Legendre refit. Independent full-symmetry orbit-count layout (0, 2, 4, 4, 1, 3)",
@@ -717,5 +717,7 @@
   [0.6860881161287112, 0.1189191067511105, 0.28015030211831043, 0.003179770467898587],
   [0.6860881161287112, 0.19499277712017826, -0.28015030211831043, 0.003179770467898587],
   [0.6860881161287112, 0.19499277712017826, 0.28015030211831043, 0.003179770467898587]
- ]
+ ],
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 15: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 50.743280506771384}
 }
