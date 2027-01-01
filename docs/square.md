@@ -88,3 +88,5 @@ distinct nodes from 1892 in about 122 seconds. Strict verification passed.
 - Embedded q17/19 K81/H118 from q25/113 upper, q21/81 lower: initial 9s fit1.323e-9, extended 35s per-fit deadline converged1.84e-14, stock5.62e-16 and strict joint lower1.204e-16 distance1.847e-10. H117/K81 best1.757e-6, K80/H118 best7.62e-6. `embedded_high_seed_long.py`.
 
 - TW q9 warm from q10/33, 33→28→26 (old29), `box_full_density_warm.py` seed20262040; N25 failed4.471e-5 seed20262041. Stock residual1.249e-16 density5.285e-16 margin.01829 minw.04944 sep.26766; #3994.
+
+- EQW9 removal36→30 best .0688285; EQW11 56→54 best .00546243 (seeds2509/2511). No valid fit.

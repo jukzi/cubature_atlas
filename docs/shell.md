@@ -56,3 +56,5 @@
 - `shell_harmonic_tw.py` uses normalized solid harmonics, radial QR and analytic Numba derivatives (directional check3.4e-10) to overcome q20 Gram stagnation: TW720→646 (N644 missed2.06e-4), EQW1300→1244 (N1242 missed9.31e-4); stock residual1.45e-15/4.60e-15. EQW angular spreading sep.00181. Embedded q10/12 H120/K78 best7.51e-6, no valid pair.
 
 - q10/12 embedded: align nearly equal-radius positive q12/117 and q10/74 by rigid rotation, then analytic solid-harmonic/radial QR refit (seed2302, `embedded_shell_harmonic.py`). H117/K74/S1 U190, stock9.69e-16, joint lower3.32e-16 dist7.03e-14/741 eq; U189 ordinary merge best1.65e-5, axis-rotation merge1.75e-4; K73/H116 failed.
+
+- Embedded q9/11 nominal H94/K50/U143 moment residual1e-15 but structurally rank-deficient; H96/K58/U153 cross-collision2.64e-5, rank4.23e-14; asymmetric warm H99/K59 best2.121e-10. Withheld.

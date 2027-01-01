@@ -84,3 +84,5 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - BC q20 from q19/713 with retained triangular traces and replaced square base, 770–1027 nodes; best orthogonal residual .05227 at999. Independent compact lattice failed positive fit.
 
 - TW warm degree/node reduction q7 41→40, q8 64→58, q9 80→75, q10 121→101, q11 151→128, q13 202→199 (`facet_tw_batch_warm.py`, seeds20262407–11/14). Stock≤3.03e-15, density≤4.86e-16, sep≥4.46e-5; next smaller N39/57/74/100/127 failed .005398/.002364/.000959/.0001877/.0001477, N198 near-collisions rejected.
+
+- TW18 from q21/802 seed2502 N772 four moment fits≤9.2e-15 but spacing3.84e-8–9.71e-6; N787 similarly rejected. Try spreading instead of unmodified warm starts.

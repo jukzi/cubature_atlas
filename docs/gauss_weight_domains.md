@@ -119,3 +119,5 @@ The supplied script uses a floating-point generalized eigensolve only to suggest
 - E4 interpolation q14/3060 and q15/3876 reach exact dimension using compact rotated exact support pools and in-place BLAS rank-one simplex pivots (`gaussian_interpolation_warm.py`, seeds2302/2303), stock residual≤3.47e-14, conditions5.32e8/4.26e8. Broader q15/721 source at q14 produced condition7.36e11 and tiny weights; withheld.
 
 - E3 equal weights q13 (covers q12), antipodal Hermite continuation from q11/3111 and pair spreading (`gaussian_equal_central_lift.py`, seeds2403/2405): 18000→15500→14000→13998→13996→13990→13970, stock1.23e-15, sep.00011784, exact floor9337. N13950/13930/13910/13908 failed5.39e-7/1.33e-6/3.11e-6/2.23e-6 with collapsed points withheld; larger target jumps also failed.
+
+- E2 embedded q10/12 H50/K38, all shared, warm q13/54 seed2501; stock upper6.469e-13 lower5.385e-13, defect.00254715; strict joint157eq distance2.737e-9. H49/48/47 K38 rejected; q14 H68→60 K48/44 best1.27e-5.

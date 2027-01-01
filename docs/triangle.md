@@ -157,3 +157,6 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - Equal-weight warm degree reduction from q9/39 and q11/72 using `facet_tw_batch_warm.py`: q8 36→34 and q10 64→61 (seeds20262308/10), stock ≤1.67e-16; N33 and N60 failed best whitened .00112/.00131. At q12, near-coincident N102 candidates were withheld.
 
 - Embedded q17/19 next-degree defect: constrain normalized marginal Jacobi P18^(1,0) target while preserving original moments; H76/K62 target -1.1 failed .02086, H80/K65 target -.86 reached two numerical fits but near distinct-node collisions (.0006255/.0009783); not submitted (seeds2302/2305).
+
+- Embedded q17/19 defect-constrained warm solve (seed2527, H73/K65) merged U137→125 (13 shared); stock upper2.22e-16, lower2.176e-14, next-degree defect1.1164e-11, separation.002033, strict joint 381eq distance1.09315e-14. U124 failed3.207e-4; q18/20 fails exact lower-degree defect. `embedded_triangle_defect.py`.
+- EQW12 reduced to existing102, N101 .000288693; EQW14 N160 had near-collisions, mass fade toward159 stalled3.91455e-5. EQW6 N18 .002211.
