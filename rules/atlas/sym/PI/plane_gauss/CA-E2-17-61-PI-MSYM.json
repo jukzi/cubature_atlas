@@ -70,11 +70,13 @@
   [1.7216322289912802, -0.7473286313410519, 0.015392906113659186],
   [1.7216322289912802, 0.7473286313410519, 0.015392906113659186]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian. Warm high rule: Nearby signed-permutation stratum projection and positive invariant Hermite reoptimization. Higher-degree B4 fit by adding randomized orbit strata to a lower-degree warm source. Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian.",
  "reproduce": {"script": "rules/atlas/sym/PI/plane_gauss/search.py", "seed": [33021, 1607, 1609, 44217], "command": "python code/gaussian_symmetric_search.py --domain plane_gauss --degree 17 --target 85 --tries 8 --seed 33021 --seconds 12.0 --family minimal_fully_symmetric --out results && python code/gaussian_symmetric_extend.py --domain plane_gauss --degree 19 --from-rule rules/atlas/sym/PI/plane_gauss/CA-E2-17-64-PI-MSYM.json --cap 100 --seed 1607 --seconds 65 --out results && python code/gaussian_symmetric_demote.py --source results/CA-E2-19-76-PI-MSYM.json --seed 1609 --seconds 60.0 --out results && python code/gaussian_symmetric_search.py --domain plane_gauss --degree 17 --target 63 --tries 4 --seed 44217 --seconds 595.0 --family minimal_fully_symmetric --from-rule /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/PI/plane_gauss/CA-E2-19-69-PI-MSYM.json --out results && python rules/atlas/sym/PI/plane_gauss/search.py --degree 17 --max-points 63 --seconds 600 --seed 44217 --tries 4 --out results"},
  "_symkey": "d4",
- "_symorder": 8
+ "_symorder": 8,
+ "embedding": {"degree":15,"status":"no_reduction","points":61,"reason":"numerically full column rank at degree 10"},
+ "interpolation": {"degree": 9, "condition": 449.66066864428495}
 }
