@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "source": "",
  "method": "Fixed TW weights (not variables), complete D3h orthogonal Dubiner/Legendre moments; genuine refit and orbit deletion 8 to 8. D3h orbit deletion from CA-T2-05-7-PI-MSYM times Gauss-Legendre, refitting invariant moments. F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015).",
@@ -22,5 +22,7 @@
   [0.0259482452115843, 0.0259482452115843, 0.0, 0.06154096797075852],
   [0.0259482452115843, 0.9481035095768314, 0.0, 0.061540967970758434],
   [0.9481035095768314, 0.0259482452115843, 0.0, 0.061540967970758434]
- ]
+ ],
+ "embedding": {"degree":1,"status":"found","points":2,"quality":"PI","weights":[[0,0.49999999999999994],[1,0.49999999999999994]]},
+ "interpolation": {"degree": 1, "condition": 1.6398592349859462}
 }
