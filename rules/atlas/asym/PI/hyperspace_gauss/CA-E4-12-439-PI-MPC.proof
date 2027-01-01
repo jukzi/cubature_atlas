@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-12-439-PI-MPC",
+ "file": "rules/atlas/asym/PI/hyperspace_gauss/CA-E4-12-439-PI-MPC.json",
+ "domain": "hyperspace_gauss",
+ "degree": 12,
+ "points": 439,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cd783185d2864ada",
+ "stored": {
+  "res_bound": 7.331065540599546e-14,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 6.252309024443809e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 7.162279123681961e-11,
+  "equations": 1820,
+  "unknowns": 1820,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 52.37,
+ "ok_stored": true,
+ "ok_exist": true
+}
