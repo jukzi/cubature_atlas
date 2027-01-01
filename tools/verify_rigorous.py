@@ -4118,7 +4118,7 @@ def check_rule(path, proof_cache=None):
 
 
 def changed_files(base):
-    out = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AM", base, "--", "rules"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(["git", "diff", "--name-only", "--no-renames", "--diff-filter=AM", base, "--", "rules"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     return [os.path.join(ROOT, f) for f in out.split() if f.endswith(".json") and not f.endswith("family.json")]
 
 
