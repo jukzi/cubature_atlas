@@ -97,8 +97,8 @@ def main():
     p.add_argument("--seed",type=int,default=42)
     p.add_argument("--out",type=Path,required=True)
     a=p.parse_args()
-    if not 3 <= a.degree <= 13 or a.max_points < 1 or a.seconds <= 0:
-        p.error("degree must be 3–13, with positive count and budget")
+    if not 3 <= a.degree <= 15 or a.max_points < 1 or a.seconds <= 0:
+        p.error("degree must be 3–15, with positive count and budget")
     rng=np.random.default_rng(a.seed)
     end=time.monotonic()+a.seconds
     m=sum(1 for i in itertools.combinations_with_replacement(range(a.degree//2+1),3) if 0<sum(i)<=a.degree//2)

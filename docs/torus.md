@@ -23,3 +23,5 @@
 - Fully D2h embedded q1/3 K2/H8/U8: two equatorial axis pairs (rho=3 and1, masses11/36 and19/112) and y/z-plane orbit rho51/23,z=+-sqrt(504)/23,mass529/1008. Exact second moments, lower outer-equator pair; H10 alternative eliminated, H6 4+2 layout inconsistent (x-axis outer equator mass11/36 forces remaining rho²=99/25, incompatible with required z² moment). Stock upper1.80e-16, lower0, next-degree defect.6944; proof pending.
 
 - D2h fixed-weight mixed generic/plane/axis orbits, area-stratified meridian CDF and analytic orthogonal Fourier Jacobian found EQW q3/12, q5/32, q7/60; q3/10, q5/30, q7/58 missed (best norms .03327/.000983/.001104). Seeds31003/31005/31007; numerical residuals <=2.21e-16; no nonexistence claim.
+
+- High-degree D2h equal-weight fits: prioritize generic orbits and tighter optimizer termination for p>=17; p17/320 (38 generic, 4 plane) and p19/398 (45 generic,9 plane,1 axis), stock residual <=1.08e-15, minsep >=.198. p19/396 missed .002463. No minimality claim.
