@@ -465,6 +465,12 @@ Proposition 1.1 and formula (1) specify fundamental systems on latitude circles,
 
 > Summary: proves the maximum exactness of positive interpolatory formulas in the alternating latitude construction.
 
+### P. de la Harpe, C. Pache, B. Venkov: Construction of spherical cubature formulas using lattices. Algebra i Analiz 18(1) (2006), 162–186; English translation St. Petersburg Math. J. 18(1) (2007), 119–139. <https://doi.org/10.1090/S1061-0022-07-00946-6>
+
+Table 6, Lemma 9 and §6.4 specify positive weighted lattice-shell formulas on the hypersphere; the family `de_la_harpe_pache_venkov_2006` represents the degree-15 rule.
+
+> Summary: combines normalized lattice shells with weights chosen from harmonic moment identities, using modular forms to derive exact spherical formulas.
+
 ### M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. <https://doi.org/10.1016/j.cam.2007.04.050>
 
 Asymmetric rules on the triangle and square; its node counts (triangle degrees 10 to 12, square degrees 10 and 12) are in the column N_Lit, and the five rules printed in Appendix A are stored in the family `taylor_2008` (made by `code/import_taylor_papanicolopulos.py`).

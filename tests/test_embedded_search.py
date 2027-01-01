@@ -142,6 +142,34 @@ class EmbeddedSearchTests(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertTrue(emb.valid_pair("triangle",3,*result))
 
+    def test_high_degree_triangle_defect_in_orthonormal_basis(self):
+        # Left Radau products on the Duffy chart: positive exact degree 18
+        # and 20, with a shared origin. The next raw monomial moment is too
+        # small for the absolute tolerance, although the Jacobi defect is clear.
+        from scipy.special import roots_jacobi, eval_jacobi
+        from embedding import validate
+
+        def radau(n, alpha):
+            x = np.r_[0., (roots_jacobi(n-1, alpha, 1)[0]+1)/2]
+            basis = np.array([eval_jacobi(j, alpha, 0, 2*x-1) for j in range(n)])
+            w = np.linalg.solve(basis, np.r_[1/(alpha+1), np.zeros(n-1)])
+            return x, w
+
+        def triangle(n):
+            x, w = radau(n, 1)
+            y, v = radau(n, 0)
+            X, Y = np.meshgrid(x, y, indexing="ij")
+            return np.column_stack((X.ravel(), ((1-X)*Y).ravel())), np.outer(w,v).ravel()
+
+        high, wh = triangle(11)
+        low, wl = triangle(10)
+        x = np.vstack((high, low[1:]))
+        self.assertLess(atlas.moment_residual("triangle", 19, low, wl), atlas.RES_TOL)
+        self.assertTrue(emb.valid_pair("triangle", 20, x, wh, wl, 1))
+        rule = emb.candidate_record("triangle", 20, emb.pair_result(x, wh, wl, 1), None, "test", 0)
+        self.assertEqual(validate(rule), [])
+        self.assertFalse(emb.distinct_lower_degree("triangle", 19, high, wh))
+
     def test_dispatch_plan(self):
         self.assertNotIn("interval",family_search.DOMAINS["embedded"])
         self.assertTrue(search_plan.meaningful("embedded","triangle",4))

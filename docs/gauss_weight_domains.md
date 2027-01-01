@@ -121,3 +121,5 @@ The supplied script uses a floating-point generalized eigensolve only to suggest
 - E3 equal weights q13 (covers q12), antipodal Hermite continuation from q11/3111 and pair spreading (`gaussian_equal_central_lift.py`, seeds2403/2405): 18000→15500→14000→13998→13996→13990→13970, stock1.23e-15, sep.00011784, exact floor9337. N13950/13930/13910/13908 failed5.39e-7/1.33e-6/3.11e-6/2.23e-6 with collapsed points withheld; larger target jumps also failed.
 
 - E2 embedded q10/12 H50/K38, all shared, warm q13/54 seed2501; stock upper6.469e-13 lower5.385e-13, defect.00254715; strict joint157eq distance2.737e-9. H49/48/47 K38 rejected; q14 H68→60 K48/44 best1.27e-5.
+
+- E4 embedded q11/13 H449/K417/S321/U545, fixed high orbit coordinates plus lower-only orbit deletion and refitting, seed2603. U625→545, U529/537 residual≥.001; stock upper6.112e-14 lower1.154e-12 and next defect.02619. `embedded_gauss_orbit_reduce.py`.

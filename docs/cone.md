@@ -57,3 +57,5 @@
 - TW q20 lift from q19/1044 +40 hole-filled C2 pairs, residual homotopy, batch pairs delete1124→924 then 4-node steps→888 (seeds202701010026/30). Stock3.18e-16, density0, margin.001259, sep.01963; N884 best .000313 in big jump, final two-pair attempt .009027. No-addition lift N1044 failed t=.85 .0023594; `cone_tw_central_homotopy.py`.
 
 - EQW18/3604 C3 q17 lift seed2501 at2.358e-9, release projected search floor3e-6→1e-6 then1.64e-15; stock1.484e-15 margin2.99976e-6, sep.009279. N3592 best3.643e-7, 3598 9.07e-6, 3601 .00084584. `cone_eqw_checkpoint_release.py`.
+
+- EQW q19 C3 lift and successive orbit reduction 5554→5314, stock4.24e-15, margin3e-6, sep.01316. N5290 failed1.636e-5; q20 N5980 checkpoint reached9.46e-11 after release, not valid.

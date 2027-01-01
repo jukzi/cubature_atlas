@@ -86,3 +86,5 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - TW warm degree/node reduction q7 41→40, q8 64→58, q9 80→75, q10 121→101, q11 151→128, q13 202→199 (`facet_tw_batch_warm.py`, seeds20262407–11/14). Stock≤3.03e-15, density≤4.86e-16, sep≥4.46e-5; next smaller N39/57/74/100/127 failed .005398/.002364/.000959/.0001877/.0001477, N198 near-collisions rejected.
 
 - TW18 from q21/802 seed2502 N772 four moment fits≤9.2e-15 but spacing3.84e-8–9.71e-6; N787 similarly rejected. Try spreading instead of unmodified warm starts.
+
+- Embedded q12/14 H172/K118/S6/U284 (U289→284), seed20262614; lower/upper stock4.16e-17, defect3.92e-6, sep.0152. U283 failed8.651e-6. q13/15 H203/K142 rank deficient. TW q18 spread/delete 756→720, next708 residual6.22e-9; candidate withheld because independent q19/625 #4030 is pending.

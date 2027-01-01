@@ -322,7 +322,24 @@ def valid_pair(domain, degree, x, wh, wl, shared=None):
             and cKDTree(x).query(x,k=2)[0][:,1].min()>1e-10
             and atlas.moment_residual(domain,degree,x[:n],wh)<=atlas.RES_TOL
             and atlas.moment_residual(domain,degree-2,x[low],wl)<=atlas.RES_TOL
-            and atlas.moment_residual(domain,degree-1,x[low],wl)>atlas.RES_TOL)
+            and distinct_lower_degree(domain, degree-1, x[low], wl))
+
+
+
+def distinct_lower_degree(domain, next_degree, x, w):
+    """Match the stock embedding validator's next-degree test.
+
+    Absolute monomials can have tiny moments on high-degree simplices;
+    retain the exact same numerical tolerance in the orthonormal basis.
+    Both original exactness checks and all subsequent proofs are unchanged.
+    """
+    raw = atlas.moment_residual(domain, next_degree, x, w)
+    if not math.isfinite(raw):
+        return False
+    if raw > atlas.RES_TOL:
+        return True
+    from embedding import _orthonormal_residual
+    return _orthonormal_residual(domain, next_degree, x, w) > atlas.RES_TOL
 
 
 def candidate_sources(domain, degree, rules):
