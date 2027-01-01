@@ -1,0 +1,26 @@
+{
+ "id": "CA-S2-02-6-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 2,
+ "points": 6,
+ "quality": "PI",
+ "status": "proposed",
+ "origin": "literature",
+ "symmetry": "full",
+ "author": "Womersley",
+ "source": "R. S. Womersley, Efficient spherical designs with good geometric properties, in: Contemporary Computational Mathematics, Springer (2018) 1243-1285; point file https://web.maths.unsw.edu.au/~rsw/Sphere/EffSphDes/sf002.00006",
+ "method": "Exact copy of rules/literature/2d/sphere/sym/womersley_2018/CA-S2-02-6-PI-WOM.json; nodes and weights unchanged. Published spherical t-design with 6 points, equal weights 4 pi / N, coordinates as in the point file; imported by code/import_sphere_literature.py.",
+ "nodes": [
+  [0.0, 0.0, 1.0, 2.0943951023931953],
+  [1.0, 0.0, 0.0, 2.0943951023931953],
+  [0.0, -1.0, 0.0, 2.0943951023931953],
+  [0.0, 1.0, 0.0, 2.0943951023931953],
+  [0.0, 0.0, -1.0, 2.0943951023931953],
+  [-1.0, 0.0, 0.0, 2.0943951023931953]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/literature/2d/sphere/sym/womersley_2018/CA-S2-02-6-PI-WOM.json"
+}
