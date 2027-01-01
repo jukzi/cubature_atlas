@@ -8,3 +8,6 @@
 {"degree":11,"max_points":240,"seconds":900,"seed":36711,"status":"searched","result":["CA-T3-11-238-PI-STW.json"],"run_id":53130251630,"result_seconds":5}
 {"degree":12,"max_points":290,"seconds":1200,"seed":36712,"status":"searched","result":["CA-T3-12-288-PI-STW.json"],"run_id":53130251630,"result_seconds":2}
 {"degree":13,"max_points":330,"seconds":1440,"seed":36713,"status":"searched","result":["CA-T3-13-330-PI-STW.json"],"run_id":53130251630,"result_seconds":3}
+{"degree":14,"max_points":390,"seconds":900,"seed":36814,"status":"requested"}
+{"degree":15,"max_points":450,"seconds":1200,"seed":36815,"status":"requested"}
+{"degree":16,"max_points":500,"seconds":1440,"seed":36816,"status":"requested"}
