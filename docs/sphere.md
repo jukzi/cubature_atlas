@@ -25,3 +25,5 @@
 - Embedded q9/11 H64/K36–40 antipodal warm fits failed best .02924, q11/13 H90/K50–56 best .01837. No numerical solution.
 
 - Embedded q9/11 H50/K38 S2 U86 via relative rotation and coalescing an antipode; stock upper/lower1.555e-15/1.272e-15, sep.13470, family passed, strict joint certificate unavailable; further single-node coalescence rank deficient. Withheld.
+
+- Embedded q8/10 H48/K28/S10/U66: rigid rotation, jitter and actual shared-node coalescence U75→66 (seed25010), U65 best .0004276; stock upper/lower1.272e-15, defect.00134452, strict joint 202eq distance2.23453e-14. `embedded_sphere_rankwarm.py`.
