@@ -71,6 +71,30 @@ class DomainSearchTests(unittest.TestCase):
             self.assertEqual(out["status"], "proposed")
             self.assertEqual(out["nodes"], rule["nodes"])
 
+    def test_checkpoint_exact_copy_retains_source_reproduction(self):
+        folder = ds.RULES / "atlas/sym/theoretical_weights/triangle"
+        replay = dict(script="code/source.py", seed=5, command="python code/source.py")
+        rule = dict(
+            id="CA-T2-01-1-PI-STW", family="symmetric_theoretical_weights",
+            domain="triangle", degree=1, points=1, quality="PI",
+            nodes=[[1/3, 1/3]], weights=[.5], reproduce=replay,
+            copied_from="rules/atlas/sym/equal_weights/triangle/CA-T2-01-1-PI-SEQW.json",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory)
+            options = argparse.Namespace(folder=folder, degree=1, max_points=1, seed=7,
+                                         seconds=3, tries=1, out=p)
+            candidate = p / "candidate.json"
+            target = p / "checkpoint"
+            write_rule(candidate, rule)
+            ds.checkpoint_rule(candidate, target, folder.parent, "triangle",
+                               rule["family"], 1, 1, options)
+            out = load_rule(target)
+            self.assertEqual(out["reproduce"], replay)
+            self.assertEqual(out["copied_from"], rule["copied_from"])
+            self.assertEqual(out["nodes"], rule["nodes"])
+            self.assertEqual(out["status"], "proposed")
+
     def test_unsupported_symmetric_interpolation_grade(self):
         with self.assertRaisesRegex(ValueError, "not a meaningful"):
             ds.ensure_supported("symmetric_interpolation", "ball", 3)

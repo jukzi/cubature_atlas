@@ -114,21 +114,25 @@ def checkpoint_rule(path, target, folder, domain, family, cap, degree, options):
         raise ValueError("worker emitted a different domain, family or degree")
     if cost(rule, family) > cap:
         return
-    script, command = wrapper_command(options.folder, options)
-    previous = rule.get("reproduce") or {}
-    prefix = previous.get("command")
-    if prefix:
-        command = prefix if command in prefix else prefix + " && " + command
-    old_seed = previous.get("seed")
-    if old_seed is None:
-        seed = options.seed
-    elif isinstance(old_seed, list):
-        seed = old_seed if options.seed in old_seed else [*old_seed, options.seed]
-    elif old_seed == options.seed:
-        seed = old_seed
-    else:
-        seed = [old_seed, options.seed]
-    rule["reproduce"] = dict(script=script, seed=seed, command=command)
+    # Exact copies must retain source provenance (including replay script
+    # and seed). The request ledger already records this search's seed and
+    # budget; rewriting the source replay metadata invalidates the copy.
+    if not rule.get("copied_from"):
+        script, command = wrapper_command(options.folder, options)
+        previous = rule.get("reproduce") or {}
+        prefix = previous.get("command")
+        if prefix:
+            command = prefix if command in prefix else prefix + " && " + command
+        old_seed = previous.get("seed")
+        if old_seed is None:
+            seed = options.seed
+        elif isinstance(old_seed, list):
+            seed = old_seed if options.seed in old_seed else [*old_seed, options.seed]
+        elif old_seed == options.seed:
+            seed = old_seed
+        else:
+            seed = [old_seed, options.seed]
+        rule["reproduce"] = dict(script=script, seed=seed, command=command)
     # A worker is only allowed to emit proposed rules; CI certifies them.
     rule["status"] = "proposed"
     # Write atomically so terminating the worker leaves its last good file.
