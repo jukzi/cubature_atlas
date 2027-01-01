@@ -193,6 +193,25 @@ def exact_lower_degree(dom, degree, X, W, threshold=0):
                 r /= gaussian_abs(e)
             if r > threshold or r < -threshold:
                 return True
+    if dom == 'triangle' and degree >= 18:
+        # Absolute monomial moments at high degree can be tiny even for a
+        # distinctly inexact next degree. As in the stock numerical
+        # validator, use a normalized orthogonal polynomial as an additional
+        # witness, but enclose it with Arb (not a floating-point basis).
+        # The x/y marginal of uniform triangle probability is 2(1-t)dt.
+        # P_m^(1,0)(2t-1) has mean zero and squared norm 1/(m+1).
+        m = degree + 1
+        coefficients = [math.comb(m+1, k)*math.comb(m, m-k) for k in range(m+1)]
+        scale = arb(m+1).sqrt()/volume
+        for axis in range(2):
+            r = arb(0)
+            for p, w in zip(X, W):
+                t = p[axis]
+                v = sum(c*(t-1)**(m-k)*t**k for k, c in enumerate(coefficients))
+                r += w*v
+            r *= scale
+            if r > threshold or r < -threshold:
+                return True
     return False
 
 
