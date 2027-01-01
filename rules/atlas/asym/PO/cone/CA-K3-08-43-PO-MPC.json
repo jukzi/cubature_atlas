@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Mass-weighted nearest-node/orbit centroid merges from CA-K3-09-58-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [20261329, 1543766700], "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json && python code/round_volume_search.py --domain cone --degree 9 --min-n 58 --max-n 63 --basis jacobi --starts 3 --max-evals 220 --seconds 70 --seed 20261329 --out cone9j && python code/round_volume_warm.py --source rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json --degree 8 --margin 1e-7 --seconds 110 --tries 8 --iterations 100 --max-removals 20 --out cone8 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cone\\CA-K3-08-44-PI-MPC.json' --degree 8 --seconds 20.0 --seed 1543766700 --steps 20 --tries 12 --out results"},
@@ -56,5 +56,7 @@
   [-0.061409762277426456, -0.8040530993484437, 0.8499435540498199, 0.014904776054556824],
   [-0.4431931441551935, 0.8948796920481924, 0.9259410383373102, 0.0035538010145331096],
   [0.6089843058800776, 0.6023772124635045, 0.9301783563022749, 0.018673941305283912]
- ]
+ ],
+ "embedding": {"degree":6,"status":"no_reduction","points":43,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 3.720567814875808}
 }
