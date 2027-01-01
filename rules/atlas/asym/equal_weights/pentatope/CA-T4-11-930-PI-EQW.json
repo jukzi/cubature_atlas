@@ -7,7 +7,7 @@
  "points": 930,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g5",
  "method": "Equal weights, orbits of the group c5 (invariant equations only); Levenberg-Marquardt on an orthonormal polynomial basis, multistart and removal of node orbits.",
  "reproduce": {"script": "code/equal_lm_4d.py", "seed": 1536440195, "command": "python code/equal_lm_4d.py pentatope 11 --group c5 --start 830 --seed 1536440195 --stop 930 --tries 4 --step 1 --maxit 300 --patience 40 --out results"},
@@ -942,5 +942,7 @@
   [0.007001095333585283, 0.12741871808836594, 0.29223568185761567, 0.4426210699803871, 4.4802867383512545e-05],
   [0.11826083749132876, 0.020876591252895926, 0.46385200426792284, 0.11403048613309338, 4.4802867383512545e-05],
   [0.23066689801253626, 0.2309865842579823, 0.22043882914331056, 0.23255716819811037, 4.4802867383512545e-05]
- ]
+ ],
+ "embedding": {"degree":9,"status":"unavailable","reason":"degree 9: requested work limit exceeded"},
+ "interpolation": {"degree": 9, "condition": 4568.263366291284}
 }
