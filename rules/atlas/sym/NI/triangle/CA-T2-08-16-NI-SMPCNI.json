@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/literature/2d/triangle/sym/lyness_jespersen_1975/CA-T2-08-16-NI-LJ75.json; nodes and weights unchanged. Published rule, standard coordinates as tabulated in Sommariva public university archive; no numerical fitting.",
  "author": "J. N. Lyness, D. Jespersen",
  "source": "J.N. Lyness, D. Jespersen, \"Moderate Degree Symmetric Quadrature Rules for the Triangle\" J. Inst. Maths Applies, 15 (1975), pp.19-32. Numerical transcription: https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html , archive member SETS_CUBATURE_TRIANGLE/lyness_jespersen/III/set_lyness_jespersen_III_standard.m",
- "status": "proposed",
+ "status": "proven",
  "_symkey": "full",
  "_symorder": 6,
  "symmetry": "full",

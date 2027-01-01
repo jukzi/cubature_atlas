@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/literature/3d/tetra/sym/keast_1986/CA-T3-07-31-NI-KE.json; nodes and weights unchanged. Published barycentric generators expanded by vertex permutations; no numerical fitting. Weights expressed for the reference simplex.",
  "author": "Patrick Keast",
  "source": "Patrick Keast: Moderate degree tetrahedral quadrature formulas. Computer Methods in Applied Mechanics and Engineering 55 (1986), 339–348. https://doi.org/10.1016/0045-7825(86)90059-9 Numerical transcription: John Burkardt, tetrahedron_keast_rule, rule 9; GNU LGPL data, https://people.math.sc.edu/Burkardt/cpp_src/tetrahedron_keast_rule/tetrahedron_keast_rule.html",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [0.25, 0.25, 0.25, 0.018264223466108793],

@@ -20,7 +20,7 @@
   [0.0, 0.0, 0.8774851773445587, 0.730569364469051],
   [0.0, 0.0, 0.8333333333333334, -0.9047786842338604]
  ],
- "status": "proposed",
+ "status": "proven",
  "interpolation": {"degree": 1, "condition": 1.51899359081557},
  "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[4, 0.31662818672754706], [5, 0.7305693644690505]]},
  "copied_from": "rules/literature/3d/cone/sym/stroud_1961/CA-K3-03-7-NI-ST61.json"
