@@ -3,7 +3,7 @@
 A rule of degree n is exact if sum_i w_i Y(x_i) = integral of Y over the sphere for the (n+1)^2 spherical harmonics Y_lm
 (l <= n).  The proof shows that an exact rule with nodes on the sphere exists within a certified distance of the stored
 numbers and certifies the sign of its weights; it is an existence proof like the one of tools/verify_rigorous.py for the other
-domains.
+domains. The ambient degree-one singleton has an independent exterior centroid proof instead.
 
 Method (Krawczyk test on a square subsystem):
   * Unknowns: the weight w_r and up to two chart parameters t_r of every orbit representative.  The node of the chart is
@@ -917,6 +917,11 @@ def check(n, Xq, Wq):
     if vr is None:
         import verify_rigorous
         bind(verify_rigorous)
+    if n == 1 and len(Xq) == len(Wq) == 1:
+        from sphere_singleton_proof import check as check_singleton
+        margin = -abs(sum(v*v for v in Xq[0]) - 1)
+        lo, hi = (4*p for p in PI_FR)
+        return check_singleton(Xq, Wq, lo, hi, margin, RES_TOL, INSIDE_TOL)
     X = np.array([[float(v) for v in p] for p in Xq])
     W = np.array([float(v) for v in Wq])
     dev = max(abs(sum(v * v for v in p) - 1) for p in Xq)       # | |x|^2 - 1 | exactly
