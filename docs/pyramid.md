@@ -88,3 +88,5 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - TW18 from q21/802 seed2502 N772 four moment fits≤9.2e-15 but spacing3.84e-8–9.71e-6; N787 similarly rejected. Try spreading instead of unmodified warm starts.
 
 - Embedded q12/14 H172/K118/S6/U284 (U289→284), seed20262614; lower/upper stock4.16e-17, defect3.92e-6, sep.0152. U283 failed8.651e-6. q13/15 H203/K142 rank deficient. TW q18 spread/delete 756→720, next708 residual6.22e-9; candidate withheld because independent q19/625 #4030 is pending.
+
+- Symmetric EQW q3/7,4/16,5/23,6/46 via independent D4 orbit layouts, fixed masses and orthogonal refit; q5 axial spread increased min spacing 2.54e-5 to .01654. Smaller q4 14–15, q5 20–22, q6 40–45 sampled misses (best residual .114,.01539,.01508). Seed31031, spread54321; stock numerical checks <=7.50e-16.

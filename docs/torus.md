@@ -19,3 +19,5 @@
 - Even q10/102, q12/146, q14/198, q16/258 and q18/326 EQW (and constant-density TW) from proven next odd 112/160/212/274/344 by Fourier parity release and balanced thinning, seed2026123110. Further point-count q10/101 norm7.845e-5, q12/145 3.887e-5, q14/197 9.980e-5, q16/257 7.937e-5, q18/325 3.032e-5 failed. Stock residual ≤1.36e-14, minsep≥.26667. Existing `torus_equal_release.py`.
 
 - Kuijlaars (1995), Theorem 8, proves Θ(n²) order of the minimum equal-weight node count on the Euclidean torus surface for fixed radius ratio; general lower bound n²/8 (weaker than half-degree quotient rank) and constructive upper order. DOI 10.1090/S0025-5718-1995-1250771-6. No explicit finite node tuple.
+
+- D2h fixed-weight mixed generic/plane/axis orbits, area-stratified meridian CDF and analytic orthogonal Fourier Jacobian found EQW q3/12, q5/32, q7/60; q3/10, q5/30, q7/58 missed (best norms .03327/.000983/.001104). Seeds31003/31005/31007; numerical residuals <=2.21e-16; no nonexistence claim.

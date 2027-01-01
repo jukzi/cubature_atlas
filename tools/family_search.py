@@ -926,7 +926,8 @@ class Search:
                 print(result.stdout.strip(), flush=True)
             if script in ("neg_weight_search.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "equal_lm_4d.py", "tw4d_lm.py",
                           "cone_tw_gap.py", "ball_tw_continue.py", "embedded_search.py",
-                          "gaussian_search.py", "gaussian_symmetric_search.py", "gaussian_interpolation_search.py") and result.stdout.strip():
+                          "gaussian_search.py", "gaussian_symmetric_search.py", "gaussian_interpolation_search.py",
+                          "torus_equal_d2h_rings.py", "pyramid_eqw_orbit_layout_r31.py") and result.stdout.strip():
                 print(result.stdout.strip(), flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith((
@@ -2009,6 +2010,22 @@ class Search:
         elif equal and d == "ball":
             self.run("ball_equal_orbit_search.py", "--degree", q, "--points", cap,
                      "--seed", self.args.seed, "--seconds", int(seconds))
+        elif equal and d == "torus" and q <= 15:
+            # Try independent fixed-weight Fourier orbit layouts; spend the
+            # bounded budget on counts near the estimate and the incumbent.
+            counts = list(range(max(2, self.lower + self.lower % 2), cap + 1, 2))
+            if len(counts) > 12:
+                near = sorted(counts, key=lambda n: abs(n - self.start))[:6]
+                counts = sorted(set(near + counts[-6:]))
+            old_count = self.count
+            if counts:
+                self.run("torus_equal_d2h_rings.py", "--degree", q, "--seed",
+                         self.args.seed, "--seconds", int(seconds), "--counts", *counts)
+            if self.count == old_count and not self.timed_out:
+                self.round_orbit_cap = cap
+                self.run("orbit_domain_search.py", "--domain", d, "--degrees", q,
+                         "--equal", "--min-group", 8, "--min-points", self.lower,
+                         "--max-points", cap, "--seconds", seconds, "--seed", self.args.seed)
         elif equal and d in ("shell", "torus"):
             self.round_orbit_cap = cap
             self.run("orbit_domain_search.py", "--domain", d, "--degrees", q, "--equal",
@@ -2020,6 +2037,15 @@ class Search:
         elif equal and d in ("cone", "cylinder") and symmetric_fixed_solver_available(self.family, d, q):
             self.run(d+"_equal_rings.py", "--degrees", q, "--seconds", seconds, "--seed", self.args.seed)
         elif d in ("prism", "pyramid"):
+            if equal and d == "pyramid" and q <= 8:
+                # Independent layouts for low-degree gaps; retain the
+                # existing warm refitter if time remains and no gain is found.
+                old_count = self.count
+                self.run("pyramid_eqw_orbit_layout_r31.py", "--degree", q,
+                         "--min", self.lower, "--max", cap, "--seed", self.args.seed,
+                         "--seconds", int(seconds), "--spread")
+                if self.count != old_count or self.timed_out:
+                    return
             # Both refitters hold the full orbit structure, with fixed node weights.
             sources = [p for p in domain_rule_files(RULES, d) if p.with_suffix(".proof").is_file()]
             for path in sorted(sources, key=lambda p: (abs(int(atlas.ID_RE.fullmatch(p.stem)[2])-q), abs(int(atlas.ID_RE.fullmatch(p.stem)[3])-cap))):
