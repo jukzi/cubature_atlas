@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Warm lower-degree prescribed-weight continuation and node deletion with orthogonal collapsed basis; Weights w_i = (4/3) rho_i / sum_j rho_j, rho = sqrt(z ((1-z)^2-x^2) ((1-z)^2-y^2)) = sqrt of the product of the five facet distances (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = (1-z) cos a, y = (1-z) cos b, z = (1 - cos c)/2; start: angle lattice with the nodes closest to the boundary removed",
  "reproduce": {"script": "code/facet_tw_batch_warm.py", "seed": null, "command": "python code/theoretical_weights.py --domain pyramid --degrees 10 --out /tmp/w/gen/pyrh/10 && python code/facet_tw_batch_warm.py --from-rule rules/atlas/asym/theoretical_weights/pyramid/CA-P3-10-121-PI-TW.json --degree 9 --target 65 --seconds 60.0 --seed 20262409 --initial-stride 8 --out ../r24-regular/pyr"},
@@ -88,5 +88,7 @@
   [-0.42675877850456384, -0.6102949388585127, 0.38475950123943864, 0.004386117959299779],
   [-0.5992915819375756, -0.7586319039400543, 0.19796716990393193, 0.0126499243819454],
   [0.7048615153790706, 0.09232632037841897, 0.0865964229411818, 0.03183838028452791]
- ]
+ ],
+ "embedding": {"degree":7,"status":"no_reduction","points":75,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 8.044050882280464}
 }
