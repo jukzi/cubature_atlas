@@ -298,13 +298,16 @@ def valid_certificate(rule, path=None):
             proof = read_upper_proof(path) if path is not None else None
             return checked_upper(rule, proof) and p.get('proof_sha') == upper_proof_digest(proof)
         if p['mode']=='joint-signed-permutation-krawczyk':
-            return rule['domain'] in {'square','cube','tesseract'} and not e.get('extra_nodes') and not p.get('proof_sha')
+            return rule['domain'] in {'square','cube','tesseract','shell','hyperball','plane_gauss','space_gauss','hyperspace_gauss'} and not e.get('extra_nodes') and not p.get('proof_sha')
         if p['mode']=='joint-partial-signed-permutation-krawczyk':
-            return rule['domain']=='ball' and bool(e.get('extra_nodes')) and not p.get('proof_sha')
+            return rule['domain'] in {'ball','shell'} and bool(e.get('extra_nodes')) and not p.get('proof_sha')
         if p['mode']=='joint-gaussian-algebraic-witness':
             return (rule.get('family')=='vanzandt_gaussian_2019' and rule['domain']=='hyperspace_gauss'
                     and (int(rule['degree']),int(rule['points']),int(e['points'])) in ((4,16,6),(5,23,11))
                     and not e.get('extra_nodes') and not p.get('proof_sha'))
+        if p['mode']=='joint-surface-orbit-algebraic':
+            layout = (rule['domain'], int(rule['degree']), int(rule['points']), int(e['points']), len(e.get('extra_nodes',[])))
+            return layout in (('sphere3',5,24,8,0),('sphere',11,50,38,24)) and not p.get('proof_sha')
         if p['mode']=='joint-f4-sphere3-exact':
             return rule['domain']=='sphere3' and (int(rule['degree']),int(rule['points']),int(e['points']))==(7,48,24) and not e.get('extra_nodes') and not p.get('proof_sha')
         if p['mode']=='joint-published-rational-witness':
@@ -1087,14 +1090,22 @@ def certify(rule_path, upper_proof=None, *, joint=None):
             if p is None and dom in GAUSSIAN:
                 from embedding_gaussian_witness import witness
                 p = witness(rule.get('family'),dom,n,X,W,ix,w,q,qlow)
+            if p is None and (dom,n) in (('sphere3',5),('sphere',11)):
+                from embedding_surface_witness import witness
+                p = witness(dom,n,X,W,ix,w,q,qlow)
             if p is None and dom == 'sphere3':
                 from embedding_published_proof import f4_sphere3_witness
                 p = f4_sphere3_witness(dom,n,X,W,ix,w,q,qlow)
+            if p is None and joint and dom in {'hyperball','plane_gauss','space_gauss','hyperspace_gauss'} and len(X)==len(W):
+                # Full signed-permutation orbits need only the invariant moments.
+                # Try this small system before the potentially dense extension.
+                from embedding_published_proof import joint_signed_permutation
+                p = joint_signed_permutation(dom,n,X,W,ix,w,q,qlow)
             if p is None and good_upper:
                 p = interval_weights(dom,n,X,ix,w,qlow,proof,upper_count=len(W))
             if p is None:
                 p = exact_interpolatory(dom,n,X,W,ix,w,q,qlow)
-            if p is None and joint and dom=='ball' and len(X)>len(W):
+            if p is None and joint and (dom=='shell' or (dom=='ball' and len(X)>len(W))):
                 from embedding_published_proof import joint_signed_permutation
                 p = joint_signed_permutation(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:

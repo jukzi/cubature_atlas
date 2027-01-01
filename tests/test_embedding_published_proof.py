@@ -138,5 +138,145 @@ class PublishedEmbeddingTest(unittest.TestCase):
         self.assertFalse(emb.certify(self.path,joint=True)['proved'])
 
 
+    def test_joint_signed_permutation_gaussian(self):
+        # Independently weighted nested, fully symmetric Gaussian orbit
+        # layouts. The exact equations are Gaussian moments, not box moments.
+        layouts = [
+            (3, 'space_gauss', 7, 32, 20, [
+                (1, 2.471667606986005, .013304489622346123, .023498550710503437),
+                (1, .9246409333973, .7148561950467913, .704662133958634),
+                (3, 1.0379548493020425, .0695783397422268, .14992048610211056),
+                (2, 1.3660254037844386, .053561430906589186, None)]),
+            (4, 'hyperspace_gauss', 7, 56, 32, [
+                (1, 1.053593039029386, .8528873319344147, .8079996156350026),
+                (1, 3.1758611636555307, .003672509822278962, .014467417789110948),
+                (4, .9306048591020996, .11871289078675124, .2056167583560284),
+                (2, 1.5381890013208515, .04657164226865812, None)]),
+        ]
+        for d, domain, n, high, low, orbits in layouts:
+            with self.subTest(domain=domain, degree=n):
+                H, L = {}, {}
+                for k, radius, upper, lower in orbits:
+                    for axes in combinations(range(d), k):
+                        for signs in product((-1,1), repeat=k):
+                            p = [0.] * d
+                            for axis, sign in zip(axes, signs):
+                                p[axis] = sign * radius
+                            H[tuple(p)] = upper
+                            if lower is not None:
+                                L[tuple(p)] = lower
+                self.assertEqual((len(H), len(L)), (high, low))
+                rule = self.source_rule(H,L,'symmetric_embedded',domain,n,'PI','PI')
+                self.write(rule)
+                p = emb.certify(self.path,joint=True)
+                self.assertEqual(p.get('mode'),'joint-signed-permutation-krawczyk',p)
+                self.assertLess(p['dist'],1e-12)
+                self.assertEqual((p['equations'],p['unknowns']), (11,11))
+                rule['embedding']['certificate'] = p
+                self.write(rule)
+                self.assertTrue(emb.valid_certificate(rule,self.path))
+                _,raw = emb.read_input(self.path)
+                dom,n,X,W,ix,w,q,qlow = emb.validate_input(raw)
+                # Reassign exactly one shared lower node, breaking its orbit.
+                ix[0] = next(i for i in range(len(H)) if i not in ix)
+                with ctx.workprec(128):
+                    self.assertIsNone(pub.joint_signed_permutation(dom,n,X,W,ix,w,q,qlow))
+                rule['embedding']['weights'][0][1] += .001
+                self.write(rule)
+                self.assertFalse(emb.valid_certificate(rule,self.path))
+                self.assertFalse(emb.certify(self.path,joint=True)['proved'])
+
+
+    def test_joint_signed_permutation_hyperball(self):
+        # Degree-five equal-weight rule: two axial shells and one cube shell.
+        # E[x²]=1/6, E[x⁴]=1/16 and E[x²y²]=1/48 for the unit 4-ball.
+        d = 4
+        volume = math.pi**2/2
+        corner2 = 1/math.sqrt(24)
+        radial_sum = 8/3 - 8*corner2
+        radial_diff = math.sqrt(4/3 - radial_sum**2)
+        t1 = (radial_sum + radial_diff)/2
+        t2 = (radial_sum - radial_diff)/2
+        mass1 = (2/3 - t2)/(t1-t2)
+        H = {}
+        L = {}
+        for t, mass in ((t1, mass1), (t2, 1-mass1)):
+            for axis, sign in product(range(d), (-1, 1)):
+                point = [0.]*d
+                point[axis] = sign*math.sqrt(t)
+                H[tuple(point)] = volume/32
+                L[tuple(point)] = volume*mass/8
+        for signs in product((-1, 1), repeat=d):
+            H[tuple(sign*math.sqrt(corner2) for sign in signs)] = volume/32
+        self.assertEqual((len(H), len(L)), (32, 16))
+        rule = self.source_rule(H, L, 'symmetric_embedded', 'hyperball', 5, 'PI', 'PI')
+        self.write(rule)
+        proof = emb.certify(self.path, joint=True)
+        self.assertEqual(proof.get('mode'), 'joint-signed-permutation-krawczyk', proof)
+        self.assertLess(proof['dist'], 1e-12)
+        self.assertEqual((proof['high_orbits'], proof['low_orbits']), (3, 2))
+        rule['embedding']['certificate'] = proof
+        self.write(rule)
+        self.assertTrue(emb.valid_certificate(rule, self.path))
+        _, raw = emb.read_input(self.path)
+        dom,n,X,W,ix,w,q,qlow = emb.validate_input(raw)
+        # Incomplete orbit membership must never be treated as B4 symmetry.
+        ix[0] = next(i for i in range(len(H)) if i not in ix)
+        with ctx.workprec(128):
+            self.assertIsNone(pub.joint_signed_permutation(dom,n,X,W,ix,w,q,qlow))
+        rule['embedding']['weights'][0][1] += .001
+        self.write(rule)
+        self.assertFalse(emb.valid_certificate(rule, self.path))
+        self.assertFalse(emb.certify(self.path, joint=True)['proved'])
+
+
+    def test_shell_signed_permutation_nested_and_partial(self):
+        # Three axial orbits integrate degree three: match unit mass and
+        # exact E[r**2]. A distinct radius in the lower rule is permitted
+        # only if its complete orbit is included.
+        volume=7*math.pi/6
+        radii=[F(3,5),F(4,5),F(9,10)]
+        m0=F(1,5)
+        radial2=F(3,5)*(1-F(1,2)**5)/(1-F(1,2)**3)
+        m1=(radial2-m0*radii[0]**2-(1-m0)*radii[2]**2)/(radii[1]**2-radii[2]**2)
+        masses=[m0,m1,1-m0-m1]
+        self.assertTrue(all(v>0 for v in masses))
+        def axis(r):
+            return [tuple(float(s*r) if i==j else 0. for i in range(3))
+                    for j,s in product(range(3),(-1,1))]
+        H={x:volume*float(m)/6 for r,m in zip(radii,masses) for x in axis(r)}
+        for partial in (False,True):
+            L={x:volume/(12 if partial else 6) for x in axis(radii[0])}
+            if partial:
+                L.update({x:volume/12 for x in axis(F(7,10))})
+            rule=self.source_rule(H,L,'symmetric_embedded','shell',3,'PI','PI')
+            if partial:
+                rule['embedding']['extra_nodes']=[[*x,L[x]] for x in L if x not in H]
+            self.write(rule)
+            p=emb.certify(self.path,joint=True)
+            expected='joint-partial-signed-permutation-krawczyk' if partial else 'joint-signed-permutation-krawczyk'
+            self.assertEqual(p.get('mode'),expected,p)
+            self.assertLess(p['dist'],1e-12)
+            rule['embedding']['certificate']=p
+            self.write(rule)
+            self.assertTrue(emb.valid_certificate(rule,self.path))
+            _,raw=emb.read_input(self.path)
+            dom,n,X,W,ix,w,q,qlow=emb.validate_input(raw)
+            # Breaking one node's orbit, or moving an entire low-only orbit
+            # into the cavity, must not take the symmetric proof route.
+            with ctx.workprec(128):
+                bad=list(X)
+                bad[-1]=tuple(v+F(1,1000) if v else v for v in bad[-1])
+                self.assertIsNone(pub.joint_signed_permutation(dom,n,bad,W,ix,w,q,qlow))
+                if partial:
+                    bad=list(X)
+                    bad[-6:]=[tuple(v/2 for v in x) for x in bad[-6:]]
+                    self.assertIsNone(pub.joint_signed_permutation(dom,n,bad,W,ix,w,q,qlow))
+            rule['embedding']['weights'][0][1]+=.001
+            self.write(rule)
+            self.assertFalse(emb.valid_certificate(rule,self.path))
+            self.assertFalse(emb.certify(self.path,joint=True)['proved'])
+
+
 if __name__=='__main__':
     unittest.main()
