@@ -594,6 +594,7 @@ a.cite{text-decoration:none;font:500 12px var(--f-mono);white-space:nowrap}
 .refs li:target{background:var(--soft);border-radius:4px}
 .stat-ok{color:var(--good);font-weight:600} .stat-edge{color:var(--muted)}
 footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer a{color:inherit;text-decoration:underline}
 /* Workspace navigation and rule browser */
 #doku .kw{margin:10px 0 20px}
 .app-header{padding:0;gap:0}
@@ -892,7 +893,6 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="home-intro">
     <h2 data-i="homeTitle"></h2>
     <p data-i="homeIntro"></p>
-    <p><a href="https://jukzi.github.io/cubature_literatur/" data-i="homeBibliographyLink"></a></p>
   </div>
   <div class="home-cards">
     <article class="home-card">
@@ -1488,7 +1488,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:v
 </div>
 </section>
 </main>
-<footer data-i="foot"></footer>
+<footer><span data-i="foot"></span> · <a href="https://jukzi.github.io/cubature_literatur/" data-i="footerBibliographyLink"></a></footer>
 </div>
 <script>
 (function(){

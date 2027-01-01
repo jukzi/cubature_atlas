@@ -353,6 +353,12 @@ def initial_html(template, data, t):
     # Fill text directly at build time, before the script payload is inserted.
     # JS applyLang still replaces it when a view is initialized.
     template = initial_header(template, t)
+    # Keep the global footer's bibliography link visible to crawlers and
+    # readers before JavaScript, in every generated language.
+    template = re.sub(r"<footer>.*?</footer>",
+                      lambda footer: EMPTY_TRANSLATION.sub(
+                          lambda m: m[1]+esc(t.get(m["key"], ""))+m[4], footer.group()),
+                      template, count=1, flags=re.S)
     match = re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', template, re.S)
     if not match:
         return template
