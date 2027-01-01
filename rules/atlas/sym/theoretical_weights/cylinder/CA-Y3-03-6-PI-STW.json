@@ -1,0 +1,23 @@
+{
+ "id": "CA-Y3-03-6-PI-STW",
+ "domain": "cylinder",
+ "family": "symmetric_theoretical_weights",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "g16",
+ "origin": "found",
+ "status": "proposed",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "Theoretical boundary density on D2h horizontal polygon rings; orders [4, 1], midplane [True, False], exact harmonic cancellation, analytic normalized-density Jacobian and orbit elimination.",
+ "reproduce": {"script": "code/cylinder_theoretical_rings.py", "seed": 323, "command": "python code/cylinder_theoretical_rings.py --degree 3 --max-points 16 --seconds 15 --seed 323 --out results"},
+ "nodes": [
+  [0.9500315389882675, 0.0, 0.0, 0.8701894927746018],
+  [5.817265416555078e-17, 0.9500315389882675, 0.0, 0.8701894927746018],
+  [-0.9500315389882675, 1.1634530833110156e-16, 0.0, 0.8701894927746018],
+  [-1.7451796249665234e-16, -0.9500315389882675, 0.0, 0.8701894927746018],
+  [0.0, 0.0, 0.8644942848440322, 1.4012136680405896],
+  [0.0, 0.0, -0.8644942848440322, 1.4012136680405896]
+ ]
+}
