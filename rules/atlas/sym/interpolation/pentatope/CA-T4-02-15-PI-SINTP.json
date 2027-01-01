@@ -5,7 +5,7 @@
  "points": 15,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fully symmetric inward perturbation of a barycentric interpolation lattice with positive independently fitted orbit masses and complete polynomial rank measurement.",
@@ -29,5 +29,6 @@
   [0.36286065220835273, 0.09142623186109819, 0.09142623186109819, 0.09142623186109819, 0.002880728525685715]
  ],
  "family": "symmetric_interpolation",
- "id": "CA-T4-02-15-PI-SINTP"
+ "id": "CA-T4-02-15-PI-SINTP",
+ "embedding": {"status":"not_applicable"}
 }
