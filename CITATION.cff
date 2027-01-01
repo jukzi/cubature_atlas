@@ -3,6 +3,8 @@ message: "If you use rules from the Cubature Atlas, please cite the atlas and th
 title: "Cubature Atlas: verified quadrature and cubature rules for 1D–4D domains"
 abstract: "Compact quadrature and cubature rules for 22 integration domains, including standard 1D to 4D bounded regions and Gaussian-weighted Euclidean spaces R¹–R⁴. One file per rule with matching rigorous interval-arithmetic proof, including symmetric, embedded, interpolatory, boundary-collocated, equal-weight and prescribed theoretical-weight rules alongside published literature. The search, computations, code and texts were developed using AI assistants (Anthropic Claude and OpenAI), commissioned and directed by the author."
 type: dataset
+version: "2.0.0"
+date-released: "2027-01-01"
 license: CC-BY-4.0
 doi: "10.5281/zenodo.24037245"
 identifiers:
@@ -15,6 +17,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24039414"
     description: "Version v1.1.0"
+  - type: doi
+    value: "10.5281/zenodo.25865396"
+    description: "Version v2.0.0"
 authors:
   - family-names: Kubitz
     given-names: Jörg

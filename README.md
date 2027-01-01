@@ -1,6 +1,6 @@
 # Cubature Atlas
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24037245.svg)](https://doi.org/10.5281/zenodo.24037245)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25865396.svg)](https://doi.org/10.5281/zenodo.25865396)
 
 **How few points do you need to integrate a polynomial exactly?** The Cubature Atlas collects compact, rigorously verified quadrature and cubature rules for bounded domains and Gaussian-weighted Euclidean spaces in 1D–4D.
 
