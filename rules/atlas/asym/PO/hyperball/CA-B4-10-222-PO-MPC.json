@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Successive nearest physical node coalescence with a positive search floor; lower source CA-B4-08-102-PI-MPC. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/atlas/sym/PI/hyperball/CA-B4-11-224-PI-MSYM.json; nodes and weights unchanged. Fit positive orbit masses and invariant moments of the unit 4-ball.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [128, 2610, 2940978871, 1703268598], "command": "python code/hyperball_orbit_search.py 11 1,1,2,2,3,3,4,4,6 --seed 128 --starts 1 --out results && python code/embedded_partial_merge.py --upper rules/atlas/asym/PI/hyperball/CA-B4-11-224-PI-MPC.json --lower rules/atlas/asym/PI/hyperball/CA-B4-08-102-PI-MPC.json --degree 10 --high 224 --low 104 --seed 2610 --seconds 115 --trial-seconds 28 --fast --out ../r26-4d/ball && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\embedded\\hyperball\\CA-B4-10-224-PI-EMB.json' --degree 10 --seconds 20.0 --seed 2940978871 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\hyperball\\CA-B4-10-223-PO-MPC.json' --degree 10 --seconds 20.0 --seed 1703268598 --steps 20 --tries 12 --out results"},
@@ -235,5 +235,7 @@
   [0.7493320817135688, 0.41548975817377265, -0.31856750884112967, 0.2933129646473055, 0.01449317304786283],
   [0.7194509157868997, 0.2372801507887667, 0.344101061655818, -0.3318066188107188, 0.02461758053713657],
   [0.7959852063690128, 0.22237075830907002, 0.11172483113370493, 0.34185683768532693, 0.017130021652264772]
- ]
+ ],
+ "embedding": {"degree":8,"status":"no_reduction","points":222,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 6, "condition": 31.854612124559527}
 }

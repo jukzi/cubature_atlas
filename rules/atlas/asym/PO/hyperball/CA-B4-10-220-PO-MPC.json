@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Successive nearest physical node coalescence with a positive search floor; lower source CA-B4-08-102-PI-MPC. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/atlas/sym/PI/hyperball/CA-B4-11-224-PI-MSYM.json; nodes and weights unchanged. Fit positive orbit masses and invariant moments of the unit 4-ball.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [128, 2610, 2940978871, 1703268598, 3224947732, 3514197084], "command": "python code/hyperball_orbit_search.py 11 1,1,2,2,3,3,4,4,6 --seed 128 --starts 1 --out results && python code/embedded_partial_merge.py --upper rules/atlas/asym/PI/hyperball/CA-B4-11-224-PI-MPC.json --lower rules/atlas/asym/PI/hyperball/CA-B4-08-102-PI-MPC.json --degree 10 --high 224 --low 104 --seed 2610 --seconds 115 --trial-seconds 28 --fast --out ../r26-4d/ball && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\embedded\\hyperball\\CA-B4-10-224-PI-EMB.json' --degree 10 --seconds 20.0 --seed 2940978871 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\hyperball\\CA-B4-10-223-PO-MPC.json' --degree 10 --seconds 20.0 --seed 1703268598 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\hyperball\\CA-B4-10-222-PO-MPC.json' --degree 10 --seconds 20.0 --seed 3224947732 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\hyperball\\CA-B4-10-221-PO-MPC.json' --degree 10 --seconds 20.0 --seed 3514197084 --steps 20 --tries 12 --out results"},
@@ -233,5 +233,7 @@
   [0.7546784584406843, 0.4081852430249933, -0.3216507339345913, 0.31355411510917147, 0.012902903364671153],
   [0.6944593967791161, 0.2772286647422053, 0.3452657712498357, -0.3381678662728036, 0.02330381144930011],
   [0.7376933621274309, 0.175751039705549, 0.06058792141902345, 0.4413520969814824, 0.018786177764119706]
- ]
+ ],
+ "embedding": {"degree":8,"status":"no_reduction","points":220,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 6, "condition": 38.13567697774717}
 }
