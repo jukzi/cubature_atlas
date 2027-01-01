@@ -328,9 +328,11 @@
   [0.46774900417648346, 0.17741699860783886, 0.17741699860783886, 0.002866789176811741],
   [0.17741699860783886, 0.17741699860783886, 0.17741699860783886, 0.002866789176811741]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-at-least-14 SBP-LGL face nodes and 15 interior orbits solved by Levenberg-Marquardt; fixed face nodes from rules/atlas/sym/recursive_collocated/triangle/CA-T2-14-60-PI-SBR.json; compact warm start: stored interior from rules/atlas/sym/recursive_collocated/tetra/CA-T3-13-323-PI-SBR.json",
- "reproduce": {"script": "rules/atlas/sym/boundary_collocated/tetra/search.py", "seed": 40113, "command": "python rules/atlas/sym/boundary_collocated/tetra/search.py --degree 13 --max-points 322 --seconds 840 --seed 40113 --tries 4 --out results"}
+ "reproduce": {"script": "rules/atlas/sym/boundary_collocated/tetra/search.py", "seed": 40113, "command": "python rules/atlas/sym/boundary_collocated/tetra/search.py --degree 13 --max-points 322 --seconds 840 --seed 40113 --tries 4 --out results"},
+ "embedding": {"degree":11,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 107.49467447238399}
 }
