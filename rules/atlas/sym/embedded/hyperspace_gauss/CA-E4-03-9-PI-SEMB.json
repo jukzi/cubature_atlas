@@ -1,0 +1,27 @@
+{
+ "id": "CA-E4-03-9-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "hyperspace_gauss",
+ "dimension": 4,
+ "degree": 3,
+ "points": 9,
+ "quality": "PI",
+ "symmetry": "full",
+ "nodes": [
+  [0.0, 0.0, 0.0, 0.0, 4.934802200544679],
+  [0.0, 0.0, 0.0, -2.0, 0.6168502750680849],
+  [0.0, 0.0, 0.0, 2.0, 0.6168502750680849],
+  [0.0, 0.0, -2.0, 0.0, 0.6168502750680849],
+  [0.0, 0.0, 2.0, 0.0, 0.6168502750680849],
+  [0.0, -2.0, 0.0, 0.0, 0.6168502750680849],
+  [0.0, 2.0, 0.0, 0.0, 0.6168502750680849],
+  [-2.0, 0.0, 0.0, 0.0, 0.6168502750680849],
+  [2.0, 0.0, 0.0, 0.0, 0.6168502750680849]
+ ],
+ "status": "proposed",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive B_d signed-permutation orbit Hermite fit with independently weighted lower support on complete shared orbits.",
+ "reproduce": {"script": "code/gaussian_symmetric_embedded_joint.py", "seed": 3301, "command": "python code/gaussian_symmetric_embedded_joint.py --dim 4 --degree 3 --cap 80 --seconds 90 --seed 3301 --out results"},
+ "embedding": {"degree": 1, "points": 1, "status": "found", "quality": "PI", "weights": [[0, 9.869604401089358]]}
+}
