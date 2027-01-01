@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-27-205-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/square/CA-C2-27-205-PI-TW.json",
+ "domain": "square",
+ "degree": 27,
+ "points": 205,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "61c2d4442a75a75f",
+ "stored": {
+  "res_bound": 7.157401889207465e-15,
+  "res_ok": true,
+  "margin_exact": 0.0018606631251387,
+  "minw_exact": 0.0009964815585345023,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.2264729100357846e-16,
+  "kratio": 0.666666667308623,
+  "mode": "sym2",
+  "equations": 196,
+  "unknowns": 307,
+  "dist": 1.0017945306300743e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.41,
+ "ok_stored": true,
+ "ok_exist": true
+}
