@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 45
     env:
       CUBATURE_NO_NUMBA: "1"
-      NUMBA_DISABLE_JIT: "0"
+      NUMBA_DISABLE_JIT: "1"
       CUBATURE_TEST_REQUIRE_NUMBA: "0"
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
