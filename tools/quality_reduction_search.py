@@ -85,8 +85,8 @@ def checked_source(path, modified, size, mode):
         return False
 
 
-def best_source(domain, degree, mode, output):
-    for source in sorted((s for s in read_sources(domain, output) if s.degree >= degree),
+def best_checked_source(rows, degree, mode):
+    for source in sorted((s for s in rows if s.degree >= degree),
                          key=lambda s: source_order(s, degree)):
         try:
             stat = source.path.stat()
@@ -95,6 +95,10 @@ def best_source(domain, degree, mode, output):
         if checked_source(source.path, stat.st_mtime_ns, stat.st_size, mode):
             return source
     return None
+
+
+def best_source(domain, degree, mode, output):
+    return best_checked_source(read_sources(domain, output), degree, mode)
 
 
 def classify_candidate(mode, rule):
@@ -157,7 +161,7 @@ def accept_candidate(path, source, degree, domain, mode, output):
     return Source(dest, degree, rule["points"], quality)
 
 
-def run_cell(domain, degree, mode, source, output, seconds, step_seconds, seeds, steps=20):
+def run_cell(domain, degree, mode, source, output, seconds, step_seconds, seeds, steps=20, strict_runtime=False):
     deadline = time.monotonic() + seconds
     found = []
     misses = 0
@@ -174,9 +178,14 @@ def run_cell(domain, degree, mode, source, output, seconds, step_seconds, seeds,
                        "--degree", str(degree), "--seconds", str(budget), "--seed", str(seeds.randrange(2**32)), "--steps", str(steps), "--out", str(temp)]
             print(f"{mode}/{domain} p={degree}: {source.path.name}, remove {'one orbit' if mode == 'sym' else 'one node'}, {budget}s", flush=True)
             try:
-                result = subprocess.run(command, cwd=ROOT, timeout=budget + 3, check=False)
+                env = dict(os.environ)
+                for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
+                    env.setdefault(name, "1")
+                result = subprocess.run(command, cwd=ROOT, timeout=budget + 3, check=False, env=env)
                 if result.returncode:
                     print(f"Solver exited with {result.returncode}", flush=True)
+                    if strict_runtime:
+                        raise RuntimeError(f"quality reduction solver exited {result.returncode}")
             except subprocess.TimeoutExpired:
                 print("Reduction step timed out; retaining any completed candidates.", flush=True)
             successful = []
@@ -196,6 +205,112 @@ def run_cell(domain, degree, mode, source, output, seconds, step_seconds, seeds,
             source = min(successful, key=lambda s: source_order(s, degree))
     return found
 
+
+
+@dataclass(frozen=True)
+class ReductionJob:
+    domain: str
+    degree: int
+    mode: str
+    source: Source
+    missing: tuple
+
+
+def missing_classes(known, domain, degree, mode, qualities):
+    missing = []
+    for quality in qualities:
+        if quality == "NO" and domain in atlas.GAUSSIAN:
+            continue
+        wanted = family_for(mode, quality)
+        present = False
+        for row in known:
+            if row.degree != degree or row.quality != quality:
+                continue
+            try:
+                if load_rule(row.path).get("family") != wanted:
+                    continue
+                st = row.path.stat()
+                if checked_source(row.path, st.st_mtime_ns, st.st_size, mode):
+                    present = True
+                    break
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+        if not present:
+            missing.append(quality)
+    return tuple(missing)
+
+
+def missing_quality_jobs(domains, modes, *, degree=None, maximum=None, qualities=("NI", "NO"), output=RULES):
+    """One ascending pass over missing negative-weight exact-degree cells."""
+    supported = {mode: importlib.import_module(SOLVERS[mode]).SUPPORTED_DOMAINS for mode in modes}
+    inventory = {domain: list(read_sources(domain, output)) for domain in domains}
+    horizon = degree or maximum or max((r.degree for rows in inventory.values() for r in rows), default=1)
+    for p in range(degree or 1, horizon + 1):
+        for domain in domains:
+            for mode in modes:
+                if domain not in supported[mode]:
+                    continue
+                known = inventory[domain]
+                missing = missing_classes(known, domain, p, mode, qualities)
+                if not missing:
+                    continue
+                source = best_checked_source(known, p, mode)
+                if source is not None and source.count > space_dimension(domain, p//2):
+                    yield ReductionJob(domain, p, mode, source, missing)
+                    inventory[domain] = list(read_sources(domain, output))
+
+
+def interleave_missing_quality_jobs(regular, factory, continuous):
+    """Run a reduction first and interleave every normal job with a reduction.
+
+    An exhausted finite pass is never restarted by a finite invocation. In
+    continuous mode a fresh ascending pass can revisit misses after other
+    families have had their turns, with fresh seeds and current rule files.
+    """
+    pending = iter(factory())
+    for index, normal in enumerate(regular):
+        job = next(pending, None)
+        if job is None and continuous and index % 16 == 0:
+            pending = iter(factory())
+            job = next(pending, None)
+        if job is not None:
+            yield job
+        yield normal
+    if not continuous:
+        yield from pending
+
+
+def run_missing_job(job, options, seeds, output=RULES):
+    print(f"free-quality/{job.mode}/{job.domain} degree={job.degree} "
+          f"missing={','.join(job.missing)} start={job.source.count} ({job.source.quality})", flush=True)
+    if options.dry_run:
+        return []
+    # Another worker may have found a smaller start while this job waited.
+    known = list(read_sources(job.domain, output))
+    if not missing_classes(known, job.domain, job.degree, job.mode, job.missing):
+        return []
+    source = best_checked_source(known, job.degree, job.mode)
+    if source is None or source.count <= space_dimension(job.domain, job.degree//2):
+        return []
+    return run_cell(job.domain, job.degree, job.mode, source, output,
+                    options.timeout, min(20, options.timeout), seeds)
+
+
+def run_missing_family(domains, mode, quality, options):
+    """Default local search for the specific NI/NO family, retaining all classes."""
+    continuous = options.degree is None and options.max_degree is None and not options.dry_run
+    seeds = random.Random(options.seed if options.seed is not None else secrets.randbits(32))
+    try:
+        while True:
+            for job in missing_quality_jobs(domains, (mode,), degree=options.degree,
+                                            maximum=options.max_degree, qualities=(quality,)):
+                run_missing_job(job, options, seeds)
+            if not continuous:
+                return 0
+            time.sleep(2)
+    except KeyboardInterrupt:
+        print("Search interrupted; published rules retained.", flush=True)
+        return 130
 
 def positive(value):
     n = int(value)

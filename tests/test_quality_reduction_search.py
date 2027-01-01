@@ -43,6 +43,22 @@ class QualityReductionTests(unittest.TestCase):
             with patch.object(reduction, "read_sources", return_value=sources), patch.object(reduction, "checked_source", side_effect=lambda path, *_: path != sources[2].path):
                 self.assertEqual(reduction.best_source("square", 7, "sym", folder), sources[3])
 
+    def test_only_missing_negative_classes_are_scheduled(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/"existing.json"
+            path.touch()
+            row = reduction.Source(path, 5, 12, "NI")
+            with patch.object(reduction, "load_rule", return_value={"family": reduction.family_for("sym", "NI")}), patch.object(reduction, "checked_source", return_value=True):
+                self.assertEqual(reduction.missing_classes([row], "cube", 5, "sym", ("NI", "NO")), ("NO",))
+                self.assertEqual(reduction.missing_classes([row], "cube", 5, "asym", ("NI", "NO")), ("NI", "NO"))
+                self.assertEqual(reduction.missing_classes([], "space_gauss", 5, "asym", ("NI", "NO")), ("NI",))
+
+    def test_normal_scheduler_interleaves_ascending_reduction_jobs(self):
+        regular = ["regular1", "regular2"]
+        reductions = ["reduce1", "reduce2", "reduce3"]
+        result = list(reduction.interleave_missing_quality_jobs(regular, lambda: iter(reductions), False))
+        self.assertEqual(result, ["reduce1", "regular1", "reduce2", "regular2", "reduce3"])
+
     def test_symmetric_signed_survives_asymmetric_positive_dominator(self):
         catalog = ProvenCatalog.__new__(ProvenCatalog)
         positive = ("minimal_pointcount_for_degree_n_PI", "cube", 9, 48, "PI")
