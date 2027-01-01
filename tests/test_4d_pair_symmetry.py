@@ -23,6 +23,18 @@ W = [Fraction(r[-1]) for r in ROWS]
 
 
 class PairSwapSimplexTests(unittest.TestCase):
+    def test_single_swap_exterior_orbit(self):
+        # A negative barycentric coordinate is compatible with PO symmetry.
+        x = tuple(Fraction(k, 10) for k in (-1, 2, 3, 5))
+        y = (x[1], x[0], *x[2:])
+        w = Fraction(1, 48)
+        orbits, pairs = v.detect_paired_simplex_orbits([x, y], [w, w])
+        self.assertEqual(pairs, ((0, 1),))
+        self.assertEqual(len(orbits), 1)
+        self.assertEqual(len(v.PairSimplexBasis(5, pairs).exps), 80)
+        self.assertIsNone(v.paired_simplex_orbits([x], [w], pairs))
+        self.assertIsNone(v.paired_simplex_orbits([x, y], [w, 2*w], pairs))
+
     def test_exact_paired_invariants(self):
         basis = v.PairSimplexBasis(3, ((1,4),(2,3)))
         self.assertEqual(len(basis.exps), 16)
