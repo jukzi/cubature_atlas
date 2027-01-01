@@ -1878,5 +1878,6 @@
  "_symkey": "none",
  "_symorder": 1,
  "author": "Cubature Atlas numerical search",
- "embedding": {"degree":14,"status":"unavailable","reason":"degree 13: requested work limit exceeded"}
+ "embedding": {"degree":14,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 4933.451414320506}
 }

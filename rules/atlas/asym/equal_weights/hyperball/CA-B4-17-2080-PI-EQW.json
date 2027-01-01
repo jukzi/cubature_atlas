@@ -2096,5 +2096,6 @@
  "_symkey": "g4",
  "_symorder": 4,
  "author": "Cubature Atlas numerical search",
- "embedding": {"degree":15,"status":"unavailable","reason":"degree 13: requested work limit exceeded"}
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 11, "condition": 56.504104960543934}
 }
