@@ -1,0 +1,5 @@
+{"degree":5,"max_points":32,"seconds":240,"seed":30305,"status":"requested"}
+{"degree":7,"max_points":64,"seconds":360,"seed":30307,"status":"requested"}
+{"degree":9,"max_points":100,"seconds":540,"seed":30309,"status":"requested"}
+{"degree":11,"max_points":160,"seconds":720,"seed":30311,"status":"requested"}
+{"degree":13,"max_points":250,"seconds":1080,"seed":30313,"status":"requested"}
