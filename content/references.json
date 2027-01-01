@@ -230,8 +230,8 @@
   {
     "n": 101,
     "y": "1987",
-    "t": "R. Cools, A. Haegemans, Construction of minimal cubature formulae for the square and the triangle using invariant theory, Department of Computer Science, K.U.Leuven, TW Reports vol.TW96, Sept. 1987.",
-    "u": "https://www.cs.kuleuven.be/publicaties/lirias/TEST2/numapub.php?year=1987"
+    "t": "R. Cools, A. Haegemans: Construction of minimal cubature formulae for the square and the triangle using invariant theory. TW Report 96, KU Leuven, September 1987. Tables 5–8: square degree 11 (24 nodes) and degree 13 (33 nodes), triangle degree 8 (15 nodes) and degree 10 (22 nodes). The square rules precede their 1988 paper [8].",
+    "u": "https://lirias.kuleuven.be/retrieve/ef9d0c68-055f-4d2c-a5c7-1243672051e2"
   },
   {
     "y": "1987",
@@ -242,7 +242,7 @@
   {
     "n": 8,
     "y": "1988",
-    "t": "R. Cools, A. Haegemans: Another step forward in searching for cubature formulae with a minimal number of knots for the square. Computing 40 (1988) 139–146. Positive interior rules with 24 and 33 points for the degrees 11 and 13, as listed in Table 1 of [16]. Tables 3 and 4 coincide up to square symmetries with the 24- and 33-node formulas also tabulated by Xiao–Gimbutas (2010).",
+    "t": "R. Cools, A. Haegemans: Another step forward in searching for cubature formulae with a minimal number of knots for the square. Computing 40 (1988) 139–146. Positive interior rules with 24 and 33 points for the degrees 11 and 13, as listed in Table 1 of [16]. Tables 3 and 4 coincide up to square symmetries with the 24- and 33-node formulas also tabulated by Xiao–Gimbutas (2010). These same decimal tables appeared in TW96 (September 1987) [101].",
     "u": "https://doi.org/10.1007/bf02247942"
   },
   {
@@ -256,6 +256,12 @@
     "t": "J. Berntsen, T. O. Espelid: On the Construction of Higher Degree Three-Dimensional Embedded Integration Rules. SIAM J. Numer. Anal. 25 (1988), 222–234.",
     "u": "https://doi.org/10.1137/0725016",
     "n": 171
+  },
+  {
+    "n": 206,
+    "y": "1988",
+    "t": "K. Gatermann: The construction of symmetric cubature formulas for the square and the triangle. Computing 40 (1988), 229–240. Degree 7, 12-node rotationally symmetric triangle rule, also tabulated in the University of Padova collection [32].",
+    "u": "https://doi.org/10.1007/BF02251251"
   },
   {
     "y": "1989",
@@ -280,6 +286,12 @@
     "t": "P. Verlinden, R. Cools: A cubature formula of degree 19 with 68 nodes for integration over the square. TW Report 149, Department of Computer Science, K.U. Leuven (April 1991), p. 4.",
     "u": "https://lirias.kuleuven.be/1945685",
     "n": 202
+  },
+  {
+    "n": 207,
+    "y": "1991",
+    "t": "M. Beckers, A. Haegemans: The construction of three-dimensional invariant cubature formulae. Journal of Computational and Applied Mathematics 35 (1991), 109–118. Section 7 reports tetrahedron degree 9, 64 nodes (NI); ball degree 11, 82 nodes (exterior, weight signs not specified), 83 nodes (NI), 84 nodes (PI), and degree 13, 145 nodes (NI); Gaussian three-space degree 13, 127 nodes (NI). Reported counts only.",
+    "u": "https://doi.org/10.1016/0377-0427(91)90200-4"
   },
   {
     "n": 67,
@@ -454,6 +466,12 @@
     "y": "2005",
     "t": "A. S. Popov: The search for the best cubature formulae invariant under the octahedral group of rotations with inversion for a sphere. Siberian Journal of Numerical Mathematics 8(2) (2005), 143–148.",
     "u": "https://www.mathnet.ru/eng/sjvm216"
+  },
+  {
+    "n": 205,
+    "y": "2005",
+    "t": "E. Bannai, E. Bannai: Tight Gaussian 4-Designs. Journal of Algebraic Combinatorics 22 (2005), 39–63. Theorem 1.4; see also E. Bannai, E. Bannai, M. Hirao, M. Sawa (2012), pp. 110–111, doi:10.1007/s10801-011-0295-3.",
+    "u": "https://doi.org/10.1007/s10801-005-2505-3"
   },
   {
     "n": 16,
@@ -920,7 +938,7 @@
   {
     "n": 117,
     "y": "2026",
-    "t": "A. T. Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23. Preprint (2026). Author data v1.2.0 at Zenodo, doi:10.5281/zenodo.24595689 (CC BY 4.0).",
+    "t": "A. T. Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23. Preprint (2026). Author data v1.2.0 at Zenodo, doi:10.5281/zenodo.25524547 (CC BY 4.0).",
     "u": "https://www.preprints.org/manuscript/202612.0607"
   },
   {
