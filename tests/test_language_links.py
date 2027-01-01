@@ -163,6 +163,8 @@ function load(lang,uri){
   eval(read('function renderDomains(', 'function showWorkspace('));
   eval(read('var ID_SECTIONS=', "window.addEventListener('resize',function(){if(workspace==='ideas'"));
   const rebuildQualityModel=()=>{},renderQualityControls=()=>{};
+  const ALL_FAMILY_RULES=new Map(ATLAS.families.map(f=>[f,f.rules]));
+  eval(read('function compatibleRuleId(', 'function readQuality('));
   eval(read('var URLROOT=', 'function rebuildQualityModel('));
   eval(read('urlRead();\napplyLang();', '})();\n\n</script>'));
   return {st,links:Object.fromEntries(langs.map(l=>[l,$('#l-'+l)])),get workspace(){return workspace},

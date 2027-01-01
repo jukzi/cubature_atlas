@@ -1862,6 +1862,8 @@ const storedSelection=()=>st.rule&&selectedRule?.rule.id===st.rule?selectedRule:
 eval(read('function homeRuleSource(', 'function homeBestRule('));
 eval(read('function buildTabs(', 'function flag('));
 eval(read('function viewRuleAt(', '/* trophy:'));
+const ATLAS={families:FAMX.map(x=>x.f)},ALL_FAMILY_RULES=new Map(ATLAS.families.map(f=>[f,f.rules]));
+eval(read('function compatibleRuleId(', 'function readQuality('));
 eval(read('function urlDefSrc(', "window.addEventListener('popstate'"));
 function clickSource(label){
   srcButtons();
