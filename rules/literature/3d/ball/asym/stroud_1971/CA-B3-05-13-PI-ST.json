@@ -31,5 +31,7 @@
  "_symkey": "th",
  "_symorder": 24,
  "symmetry": "th",
- "numerical_check": {"monomial_max_normalized": 1.2722218725854069e-15}
+ "numerical_check": {"monomial_max_normalized": 1.2722218725854069e-15},
+ "embedding": {"degree":3,"status":"no_reduction","points":13,"reason":"numerically full column rank at degree 3"},
+ "interpolation": {"degree": 2, "condition": 1.5118578920369092}
 }
