@@ -219,9 +219,11 @@
   [0.169474401597063, 0.31644173258475206, 0.7471067767283741, 0.01994662002279234],
   [-0.3439106154173986, 0.2552787156698166, -0.653193733214346, 0.01994662002279234]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Neighboring atlas starts and projected Newton fits with normalized weights. Refit after closest-pair merging and low-mass deletions.",
- "reproduce": {"script": "rules/atlas/asym/equal_weights/search.py", "seed": 1699658336, "command": "python rules/atlas/asym/equal_weights/search.py --domain ball --degree 12 --seed 1699658336 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/asym/equal_weights/search.py", "seed": 1699658336, "command": "python rules/atlas/asym/equal_weights/search.py --domain ball --degree 12 --seed 1699658336 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "embedding": {"degree":10,"status":"no_reduction","points":210,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 8, "condition": 103.74221637776985}
 }
