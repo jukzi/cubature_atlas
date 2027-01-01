@@ -75,7 +75,7 @@ The [atlas tables](https://jukzi.github.io/cubature_atlas/) highlight selected o
 
 ## How it was made
 
-> **AI-generated.** The search, the computations, the proofs, the code and the texts were produced by an AI (Claude, Anthropic), commissioned and directed by Dr. rer. nat. Jörg Kubitz (Dipl.-Math.).
+> **AI-generated.** The search, the computations, the proofs, the code and the texts were developed using AI assistants (Anthropic Claude and OpenAI), commissioned and directed by Dr. rer. nat. Jörg Kubitz (Dipl.-Math.).
 
 The rules come from numerical searches (symmetric orbit searches, node elimination from larger rules, cannonball-packing starts and combinations of these; see [code/README.md](code/README.md)) or from eligible literature rules with the original source retained. Every stored rule is accepted only after the interval proof. The website and the per-rule pages are generated from the rule files on every change.
 
@@ -89,7 +89,7 @@ Please cite the atlas with its DOI and the rule by its id, e.g.
 
 > Jörg Kubitz: *Cubature Atlas: verified quadrature and cubature rules for 1D–4D domains*. Zenodo. https://doi.org/10.5281/zenodo.24037245, rule CA-T2-13-35-PI-MPC.
 
-The DOI 10.5281/zenodo.24037245 always resolves to the latest version. To cite one exact version, use its version DOI from Zenodo (v1.0.0: [10.5281/zenodo.24037246](https://doi.org/10.5281/zenodo.24037246)). See `CITATION.cff`. Rules taken from the literature must be cited with their original publication (given in the rule file and in `family.json`).
+The DOI 10.5281/zenodo.24037245 always resolves to the latest version. To cite one exact version, use its version DOI from Zenodo (v1.0.0: [10.5281/zenodo.24037246](https://doi.org/10.5281/zenodo.24037246); v1.1.0: [10.5281/zenodo.24039414](https://doi.org/10.5281/zenodo.24039414)). See `CITATION.cff`. Rules taken from the literature must be cited with their original publication (given in the rule file and in `family.json`).
 
 ## License
 
