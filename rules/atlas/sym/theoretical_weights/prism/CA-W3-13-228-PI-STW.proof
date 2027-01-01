@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-13-228-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/prism/CA-W3-13-228-PI-STW.json",
+ "domain": "prism",
+ "degree": 13,
+ "points": 228,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "938ddfc54d600dd2",
+ "stored": {
+  "res_bound": 7.513623311429285e-15,
+  "res_ok": true,
+  "margin_exact": 0.0012473586262510318,
+  "minw_exact": 0.0002529301404446295,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 7.977431155853689e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 0.2,
+  "equations": 66,
+  "unknowns": 95,
+  "orbits": 30,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}
