@@ -1676,7 +1676,9 @@ def radial_volume_scale(surface):
     return lo, hi, V0, max(abs(lo-V0), abs(hi-V0))
 
 
-def radial_check(dom, n, Xq, Wq):
+_NO_PROJECTIVE_WITNESS = object()
+
+def radial_check(dom, n, Xq, Wq, *, projective_witness=_NO_PROJECTIVE_WITNESS):
     surface = dom == "sphere3"
     lo, hi, V0, errV = radial_volume_scale(surface)
     Wnorm = [w/V0 for w in Wq]
@@ -1701,8 +1703,12 @@ def radial_check(dom, n, Xq, Wq):
     if len(set(map(tuple,Xq))) != len(Xq):
         return stored, dict(proved=False, mode="radial", reason="duplicate nodes")
     if surface:
-        from verify_sphere3 import prove_design
-        ex = prove_design(n, Xq, Wnorm)
+        if projective_witness is not _NO_PROJECTIVE_WITNESS:
+            from projective_sphere_proof import prove as prove_projective
+            ex = prove_projective(n, Xq, Wnorm, projective_witness)
+        else:
+            from verify_sphere3 import prove_design
+            ex = prove_design(n, Xq, Wnorm)
     else:
         X = np.array(Xq, dtype=float)
         W = np.array(Wnorm, dtype=float)
