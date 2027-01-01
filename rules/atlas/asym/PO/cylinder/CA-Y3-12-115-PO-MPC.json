@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Gauss-Jacobi product start from disk rule CA-B2-13-35-PI-MPC, then orbit elimination (C2)",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [1348287389, 1926138005, 3938247360], "command": "disk rule x Gauss-Jacobi heights, C2 orbit elimination && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-12-118-PI-MPC.json' --degree 12 --seconds 20.0 --seed 1348287389 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cylinder\\CA-Y3-12-117-PO-MPC.json' --degree 12 --seconds 20.0 --seed 1926138005 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cylinder\\CA-Y3-12-116-PO-MPC.json' --degree 12 --seconds 20.0 --seed 3938247360 --steps 20 --tries 12 --out results"},
@@ -128,5 +128,7 @@
   [0.4681448414307883, -0.8519561470309757, 0.7979268536062581, 0.02225072163702255],
   [-0.06825103745136608, 0.01056906755616383, -0.972396603075029, 0.035361267301737644],
   [0.050812391698584695, 0.018373733684664762, 0.09532464797538998, 0.17948860871331124]
- ]
+ ],
+ "embedding": {"degree":10,"status":"no_reduction","points":115,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 6, "condition": 3.9664609368398698}
 }
