@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-09-86-PI-GR13.json; nodes and weights unchanged. Published SO(3) weighted quadrature. Convert each published rounded rotation matrix to its unit quaternion (SciPy Rotation.from_matrix), duplicate antipodes, multiply normalized rotation weights by π². No cubature fit, no weight renormalization; mathematical coordinate conversion only.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [4237541401, 3955103050, 790038525, 2754365611], "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-09-86-PI-MPC.json' --degree 8 --seconds 20.0 --seed 4237541401 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-08-85-PI-MPC.json' --degree 8 --seconds 20.0 --seed 3955103050 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-08-84-PI-MPC.json' --degree 8 --seconds 20.0 --seed 790038525 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-08-83-PI-MPC.json' --degree 8 --seconds 20.0 --seed 2754365611 --steps 20 --tries 12 --out results"},
@@ -95,5 +95,7 @@
   [-0.21366548515800324, 0.29353965612853006, -0.7086896338277707, 0.6049301890608534, 0.24650700336443335],
   [-0.6785772278172713, -0.7256706936755891, 0.09843003780873828, -0.05697822290302411, 0.21761128290515772],
   [0.0288272634815625, 0.5350265690503803, 0.47233756153821327, -0.6998662638322255, 0.21146952714871656]
- ]
+ ],
+ "embedding": {"degree":6,"status":"no_reduction","points":82,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 1.1303675670019835}
 }

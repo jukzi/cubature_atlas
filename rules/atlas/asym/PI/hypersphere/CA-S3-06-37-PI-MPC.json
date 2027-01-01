@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/3d/hypersphere/asym/sloane_hardin_cara_2003/CA-S3-06-42-PI-SHC.json; nodes and weights unchanged. Exact published regular-polygon construction, the specified orthonormal plane bases, 7-gon per plane; coordinates evaluated at 80 decimal digits and rounded once; weights 2π²/N.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [903917869, 1326351550, 3253953011, 595655362, 764997333], "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-42-PI-MPC.json' --degree 6 --seconds 20.0 --seed 903917869 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-41-PI-MPC.json' --degree 6 --seconds 20.0 --seed 1326351550 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-40-PI-MPC.json' --degree 6 --seconds 20.0 --seed 3253953011 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-39-PI-MPC.json' --degree 6 --seconds 20.0 --seed 595655362 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-38-PI-MPC.json' --degree 6 --seconds 20.0 --seed 764997333 --steps 20 --tries 12 --out results"},
@@ -50,5 +50,7 @@
   [0.5734619050754042, 0.00023931693350957836, 0.8177735224588273, -0.04886565378643146, 0.5330791590933514],
   [-0.04218933291981805, 0.4180196432170771, 0.8418811088987973, 0.33869726386816296, 0.5169145467896737],
   [-0.7198690690168482, -0.06230186891801749, -0.4208741083985241, 0.5484268278283675, 0.5475634894197213]
- ]
+ ],
+ "embedding": {"degree":4,"status":"no_reduction","points":37,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 1.0585291150230332}
 }

@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/3d/hypersphere/asym/sloane_hardin_cara_2003/CA-S3-06-42-PI-SHC.json; nodes and weights unchanged. Exact published regular-polygon construction, the specified orthonormal plane bases, 7-gon per plane; coordinates evaluated at 80 decimal digits and rounded once; weights 2π²/N.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [903917869, 1326351550, 3253953011], "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-42-PI-MPC.json' --degree 6 --seconds 20.0 --seed 903917869 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-41-PI-MPC.json' --degree 6 --seconds 20.0 --seed 1326351550 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-40-PI-MPC.json' --degree 6 --seconds 20.0 --seed 3253953011 --steps 20 --tries 12 --out results"},
@@ -52,5 +52,7 @@
   [0.679005898077513, 0.12409268285361363, 0.6757700787238903, -0.2586248192646159, 0.5430436360677989],
   [0.00994055733893417, 0.6711019220750984, 0.7078917833649965, 0.22002867665656423, 0.42393575880260403],
   [-0.7629886585061041, 0.14857226243768157, -0.32738266853113596, 0.5372105529218778, 0.49819551887023644]
- ]
+ ],
+ "embedding": {"degree":4,"status":"no_reduction","points":39,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 1.1542019091873053}
 }

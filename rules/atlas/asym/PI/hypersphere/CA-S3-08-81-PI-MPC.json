@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-09-86-PI-GR13.json; nodes and weights unchanged. Published SO(3) weighted quadrature. Convert each published rounded rotation matrix to its unit quaternion (SciPy Rotation.from_matrix), duplicate antipodes, multiply normalized rotation weights by π². No cubature fit, no weight renormalization; mathematical coordinate conversion only.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [4237541401, 3955103050, 790038525, 2754365611, 2675843822], "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-09-86-PI-MPC.json' --degree 8 --seconds 20.0 --seed 4237541401 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-08-85-PI-MPC.json' --degree 8 --seconds 20.0 --seed 3955103050 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-08-84-PI-MPC.json' --degree 8 --seconds 20.0 --seed 790038525 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-08-83-PI-MPC.json' --degree 8 --seconds 20.0 --seed 2754365611 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-08-82-PI-MPC.json' --degree 8 --seconds 20.0 --seed 2675843822 --steps 20 --tries 12 --out results"},
@@ -94,5 +94,7 @@
   [-0.1572608843464902, 0.26890200425565575, -0.683215342454434, 0.6604373718958207, 0.2692955527081339],
   [-0.6665585551000085, -0.7408955726271125, 0.058389139477282324, -0.05800130580963022, 0.24870840370303288],
   [0.0534917049099382, 0.5381006875415092, 0.45192805369952616, -0.7094697469606477, 0.2062513718162339]
- ]
+ ],
+ "embedding": {"degree":6,"status":"no_reduction","points":81,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 1.1585382808258833}
 }
