@@ -1,0 +1,25 @@
+{
+ "id": "CA-P3-02-8-PI-SEQW",
+ "domain": "pyramid",
+ "degree": 2,
+ "dimension": 3,
+ "points": 8,
+ "family": "symmetric_equal_weights",
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "status": "proposed",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fixed EQW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 10 to 8. C4v edge-midpoint or compact face/lattice orbit construction and reduction, requiring positive volume weights and separate positive degree-exact rules on the square base and four triangular sides.",
+ "reproduce": {"script": "rules/atlas/sym/equal_weights/pyramid/search.py", "seed": [42, 30002], "command": "python code/pyramid_fixed_orbit_refit.py --from-rule /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/boundary_collocated/pyramid/CA-P3-02-10-PI-SBP.json --degree 2 --mode EQW --seconds 175 --tries 4 --out /tmp/atlas-domain-search-t8yzqv1s/1/out --drop-batch 1 && python rules/atlas/sym/equal_weights/pyramid/search.py --degree 2 --max-points 8 --seconds 180 --seed 30002 --tries 4 --out results"},
+ "nodes": [
+  [-0.6506501433555185, -0.0, 0.056350832689630155, 0.16666666666666666],
+  [-0.0, -0.6506501433555185, 0.056350832689630155, 0.16666666666666666],
+  [-0.0, 0.6506501433555185, 0.056350832689630155, 0.16666666666666666],
+  [0.6506501433555185, -0.0, 0.056350832689630155, 0.16666666666666666],
+  [-0.43396681379538765, -0.43396681379538765, 0.44364916731037196, 0.16666666666666666],
+  [-0.43396681379538765, 0.43396681379538765, 0.44364916731037196, 0.16666666666666666],
+  [0.43396681379538765, -0.43396681379538765, 0.44364916731037196, 0.16666666666666666],
+  [0.43396681379538765, 0.43396681379538765, 0.44364916731037196, 0.16666666666666666]
+ ]
+}
