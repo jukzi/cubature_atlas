@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-05-13-PI-ST",
+ "file": "rules/literature/3d/ball/asym/stroud_1971/CA-B3-05-13-PI-ST.json",
+ "domain": "ball",
+ "degree": 5,
+ "points": 13,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "40f73532c7ed41f7",
+ "stored": {
+  "res_bound": 9.916542052676748e-17,
+  "res_ok": true,
+  "margin_exact": 0.15484574527148343,
+  "minw_exact": 0.2932153143350474,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 4.492784070047938e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 4,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.36,
+ "ok_stored": true,
+ "ok_exist": true
+}
