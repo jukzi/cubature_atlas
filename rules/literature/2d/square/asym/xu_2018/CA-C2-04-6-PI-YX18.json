@@ -20,5 +20,7 @@
   [0.9971504969676556, 8.737367971603198e-31, 0.39416911969463464],
   [0.37796447300922714, 0.7237468644557454, 0.8909090909090891]
  ],
- "symmetry": "axis_mirror"
+ "symmetry": "axis_mirror",
+ "embedding": {"degree":2,"status":"no_reduction","points":6,"reason":"numerically full column rank at degree 2"},
+ "interpolation": {"degree": 2, "condition": 2.2568523913493}
 }
