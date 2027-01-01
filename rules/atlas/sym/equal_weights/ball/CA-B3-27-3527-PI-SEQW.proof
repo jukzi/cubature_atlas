@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-27-3527-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/ball/CA-B3-27-3527-PI-SEQW.json",
+ "domain": "ball",
+ "degree": 27,
+ "points": 3527,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ea388e78ae564ba6",
+ "stored": {
+  "res_bound": 1.162571093223083e-16,
+  "res_ok": true,
+  "margin_exact": 0.008909088539068577,
+  "minw_exact": 0.0011876354422416758,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 5.5001446765075415e-14,
+  "r": 3.6666765377665295e-14,
+  "equations": 123,
+  "unknowns": 389,
+  "free": 266,
+  "orbits": 125,
+  "contraction": 1.212323844779683e-09,
+  "ratio": 0.5000000005125143,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.64,
+ "ok_stored": true,
+ "ok_exist": true
+}
