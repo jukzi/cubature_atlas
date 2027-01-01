@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-03-7-NI-SMPC",
+ "file": "rules/atlas/sym/NI/cylinder/CA-Y3-03-7-NI-SMPC.json",
+ "domain": "cylinder",
+ "degree": 3,
+ "points": 7,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "b6de82b12986b32c",
+ "stored": {
+  "res_bound": 9.979042121849579e-17,
+  "res_ok": true,
+  "margin_exact": 0.2928932188134524,
+  "minw_exact": -6.283185307179586,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-symmetric",
+  "dist": 1.1224646810372005e-15,
+  "pos": false,
+  "neg": true,
+  "inside": true,
+  "outside": false,
+  "equations": 3,
+  "unknowns": 5,
+  "weights_proved": "N",
+  "quality_proved": "NI",
+  "dx": 3.455434788224179e-17,
+  "dw": 1.2246467991473532e-16
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
