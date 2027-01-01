@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Exact copy of rules/atlas/sym/equal_weights/sphere/CA-S2-17-216-PI-SEQW.json; nodes and weights unchanged. Equal point masses on mixed O_h orbit strata, normalized invariant e2/e3 moment fit. Orbit counts (0, 0, 0, 0, 1, 4).",
  "nodes": [
