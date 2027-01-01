@@ -11,3 +11,4 @@
 {"degree":12,"max_points":310,"seconds":1200,"seed":39712,"status":"searched","result":[],"run_id":53138267067,"result_seconds":2}
 {"degree":18,"max_points":700,"seconds":1140,"seed":43718,"status":"searched","result":["CA-W3-18-543-PI-STW.json"],"run_id":53162145814,"result_seconds":1027}
 {"degree":19,"max_points":820,"seconds":1800,"seed":43919,"status":"searched","result":["CA-W3-19-600-PI-STW.json"],"run_id":53192958410,"result_seconds":1621}
+{"degree":20,"max_points":930,"seconds":3540,"seed":44020,"status":"requested"}
