@@ -2,7 +2,8 @@
 import argparse, csv, hashlib, json, struct, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import mpmath as mp
+from flint import arb
+from import_precision import precision, sqrt, decimal
 import numpy as np
 from rule_io import _Number, write_rule
 from atlas_symmetry import rule_symmetry_key
@@ -35,17 +36,18 @@ TARGETS = set(PUBLISHED_SOURCES)
 def decode(chunk):
     b=int.from_bytes(chunk, 'little')
     if not b & ((1 << 319)-1):
-        return mp.mpf(0)
+        return arb(0)
     ex=(b >> 304)&0x7fff
     if not 0<ex<0x7fff:
         raise ValueError("unexpected binary320 number")
     m=(b&((1<<304)-1)) | (1<<304)
-    x=mp.ldexp(mp.mpf(m),ex-16383-304)
+    x=arb(m) * arb(2)**(ex-16383-304)
     return -x if b>>319 else x
 
 def token(x):
-    return _Number(mp.nstr(x, 88, strip_zeros=False))
+    return _Number(decimal(x, 88))
 
+@precision(120)
 def main():
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument('--file',required=True,type=Path)
@@ -61,18 +63,17 @@ def main():
     header,_,payload=raw.partition(b'\n')
     assert header.startswith(b'QUADRICEPS1 fmt=1 endian=little') and b'float=binary320' in header
     meta=dict(t.split(b'=',1) for t in header.split()[1:])
-    mp.mp.dps=110
     for i in range(int(meta[b'cells'])):
         fam,d,p,q,n,off,nb,sid=struct.unpack_from('<8q',payload,i*64)
         if fam!=0 or sid!=0 or (d,p) not in chosen:
             continue
         assert nb==n*(d+1)*40
         A=[[decode(raw[off+(j*(d+1)+k)*40:off+(j*(d+1)+k+1)*40]) for k in range(d+1)] for j in range(n)]
-        assert abs(sum(row[-1] for row in A)-1)<mp.mpf('1e-68')
+        assert abs(sum(row[-1] for row in A)-1)<arb('1e-68')
         moments=max(abs(sum(row[-1]*row[k]**2 for row in A)-1) for k in range(d))
-        assert moments<mp.mpf('1e-68')
-        X=[[token(v/mp.sqrt(2)) for v in row[:-1]] for row in A]
-        W=[token(row[-1]*mp.pi**(mp.mpf(d)/2)) for row in A]
+        assert moments<arb('1e-68')
+        X=[[token(v/sqrt(2)) for v in row[:-1]] for row in A]
+        W=[token(row[-1]*arb.pi()**(arb(d)/2)) for row in A]
         K=rule_symmetry_key(dict(domain=D[d],nodes=X,weights=W))
         rid=f'CA-E{d}-{p:02}-{n}-PI-PK'
         info=dict(id=rid,family='pinkse_2026',domain=D[d],dimension=d,degree=p,points=n,quality='PI',symmetry=K,origin='literature',author='J. Pinkse (published dataset)',reference=31,source=PUBLISHED_SOURCES[d,p],method='Original 80-digit published binary320 values; standard-normal coordinates divided by sqrt(2) and normalized weights multiplied by pi^(d/2), the exact change to Atlas measure exp(-r^2). No fitting or rounding to binary64.',nodes=X,weights=W)
@@ -80,6 +81,6 @@ def main():
         folder.mkdir(parents=True,exist_ok=True)
         path=folder/(rid+'.json')
         write_rule(path,info)
-        print(path, 'source second moment max',mp.nstr(moments,5),'sym',K,flush=True)
+        print(path, 'source second moment max',decimal(moments,5),'sym',K,flush=True)
 if __name__=='__main__':
     main()

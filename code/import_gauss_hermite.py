@@ -1,7 +1,7 @@
 """Gauss-Hermite rules for the domain line_gauss (the real line with the weight exp(-x^2) in the integral).
 
 The m-point Gauss-Hermite rule has the exact degree 2m - 1, positive weights and weights that add up to sqrt(pi).
-Nodes and weights are computed with 60 digits (Newton iteration on the orthonormal Hermite polynomials, starting from the
+Nodes and weights are computed with 80 digits (Newton iteration on the orthonormal Hermite polynomials, starting from the
 eigenvalues of the Jacobi matrix) and rounded to double precision.  Products for the planes and spaces are not stored.
 Usage: python code/import_gauss_hermite.py --max-m 100
 """
@@ -9,14 +9,14 @@ import argparse
 import os
 import sys
 
-import mpmath as mp
+from flint import arb
+from import_precision import precision, sqrt
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 from rule_io import dumps_rule
 
-mp.mp.dps = 60
 FAMILY = "gauss_hermite_1952"
 TAG = "GH"
 SOURCE = ("Gauss-Hermite quadrature (weight exp(-x^2) on the real line); the nodes are the zeros of the Hermite polynomial "
@@ -25,27 +25,28 @@ SOURCE = ("Gauss-Hermite quadrature (weight exp(-x^2) on the real line); the nod
 
 def orthonormal(m, x):
     """p_0 ... p_m at x, orthonormal for the weight exp(-x^2)."""
-    p = [mp.pi ** mp.mpf(-0.25)]
-    p.append(x * mp.sqrt(2) * p[0])
+    p = [arb.pi() ** arb(-0.25)]
+    p.append(x * sqrt(2) * p[0])
     for k in range(1, m):
-        p.append(x * mp.sqrt(mp.mpf(2) / (k + 1)) * p[k] - mp.sqrt(mp.mpf(k) / (k + 1)) * p[k - 1])
+        p.append(x * sqrt(arb(2) / (k + 1)) * p[k] - sqrt(arb(k) / (k + 1)) * p[k - 1])
     return p
 
 
+@precision(80)
 def rule(m):
     off = np.sqrt(np.arange(1, m) / 2.0)
     guess = np.linalg.eigvalsh(np.diag(off, 1) + np.diag(off, -1)) if m > 1 else np.array([0.0])
     nodes, weights = [], []
     for g in guess:
-        x = mp.mpf(float(g))
+        x = arb(float(g))
         for _ in range(30):
             p = orthonormal(m, x)
-            dx = p[m] / (mp.sqrt(2 * m) * p[m - 1])
-            x -= dx
-            if abs(dx) < mp.mpf(10) ** -55:
+            dx = p[m] / (sqrt(2 * m) * p[m - 1])
+            x = (x - dx).mid()
+            if abs(dx) < arb(10) ** -55:
                 break
         p = orthonormal(m, x)
-        nodes.append(0.0 if abs(x) < mp.mpf(10) ** -40 else float(x))
+        nodes.append(0.0 if abs(x) < arb(10) ** -40 else float(x))
         weights.append(float(1 / sum(v * v for v in p[:m])))
     return nodes, weights
 
@@ -62,7 +63,7 @@ def main():
         rid = "CA-E1-%02d-%d-PI-%s" % (n, m, TAG)
         r = {"id": rid, "family": FAMILY, "domain": "line_gauss", "dimension": 1, "degree": n, "points": m, "quality": "PI",
              "origin": "literature", "author": "Gauss, Hermite", "source": SOURCE,
-             "method": "m-point Gauss-Hermite rule, nodes from Newton's method on the orthonormal Hermite polynomials in 60 digits, rounded to double precision",
+             "method": "m-point Gauss-Hermite rule, nodes from Newton's method on the orthonormal Hermite polynomials in 80 digits, rounded to double precision",
              "reproduce": {"script": "code/import_gauss_hermite.py", "seed": None, "command": "python code/import_gauss_hermite.py --max-m %d" % a.max_m},
              "nodes": [[x] for x in nodes], "weights": weights}
         with open(os.path.join(a.out, rid + ".json"), "w", encoding="utf8") as fh:

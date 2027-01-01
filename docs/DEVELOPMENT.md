@@ -121,7 +121,7 @@ Install search dependencies with `python -m pip install -r requirements-search.t
 ## Translations and reference integrals
 
 - **Translations:** English (`i18n/en.json`, `content/en/`) is the source of truth. Non-English files store source hashes (`_source` / header comment). After updating German texts, run `python tools/build_atlas.py --sync-hashes` (or `--sync-hashes ru` / `zh` for optional languages).
-- **Example reference integrals:** Precomputed in `site_template/index.html` (`REFERENCE_INTEGRALS`). Only regenerate if example functions or domains change: `python tools/precompute_reference_integrals.py --out reference-table.js --update-template site_template/index.html` (requires `mpmath` and extended-precision `longdouble`).
+- **Example reference integrals:** Precomputed in `site_template/index.html` (`REFERENCE_INTEGRALS`). Only regenerate if example functions or domains change: `python tools/precompute_reference_integrals.py --out reference-table.js --update-template site_template/index.html` (requires `python-flint` and extended-precision `longdouble`).
 
 ## Unit and integration test scheduling
 
