@@ -1,0 +1,30 @@
+{
+ "id": "CA-S3-18-2470-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/hypersphere/CA-S3-18-2470-PI-INTP.json",
+ "domain": "sphere3",
+ "degree": 18,
+ "points": 2470,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e0e864721d7a38a3",
+ "stored": {
+  "res_bound": 1.3220110769984904e-14,
+  "res_ok": true,
+  "margin_exact": -4.0800214378186104e-16,
+  "minw_exact": 0.00015849284675638177,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "arb-sphere3-interpolatory",
+  "dist": 6.839322951275615e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 2470,
+  "unknowns": 2470,
+  "quality_proved": "PI"
+ },
+ "seconds": 129.96,
+ "ok_stored": true,
+ "ok_exist": true
+}
