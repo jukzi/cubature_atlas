@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-06-80-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pentatope/CA-T4-06-80-PI-STW.json",
+ "domain": "pentatope",
+ "degree": 6,
+ "points": 80,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "97cc9836a98621a4",
+ "stored": {
+  "res_bound": 6.052000000000001e-17,
+  "res_ok": true,
+  "margin_exact": 0.003414757163773053,
+  "minw_exact": 2.2599915595407215e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 6.799126220837006e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 10,
+  "unknowns": 15,
+  "orbits": 6,
+  "dev": 6.799126220837006e-14,
+  "box": 1.894568033660014e-36,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.24,
+ "ok_stored": true,
+ "ok_exist": true
+}
