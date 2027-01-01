@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/atlas/asym/equal_weights/ball/CA-B3-20-1368-PI-EQW.json; nodes and weights unchanged. Fixed equal weights, analytic complete invariant orthogonal moments, interior orbit parameters with positive coordinate-gap bounds. Whole-orbit deletion 1416 to 1368; Inverse volume-equal Lambert FCC lattice (start N=1601, midpoint between physical uniform and Lambert density, seed42); analytic harmonic/Jacobi invariant fit with exactly equal weights and whole-orbit deletion 1601→1600→1594→1588→1582→1576→1568→1560→1548→1536→1524→1512→1464→1416. Further eight 1368-node and eight 1392/1404-node trials rejected for near coincidence or nonconvergence. All weights fixed at volume/N and all points strictly interior.",
  "reproduce": {"script": "code/ball_equal_gap_search.py", "seed": [42, 1699658397], "command": "python code/ball_equal_orbit_search.py --degree 21 --points 1450 1550 1650 --seed 42 --seconds 240 --max-removals 1 --out polished && python code/ball_equal_orbit_search.py --degree 21 --points 1600 --from-rule polished/CA-B3-21-1600-PI-EQW.json --seconds 230 --out reduced && python code/ball_equal_orbit_search.py --degree 21 --points 1512 --from-rule reduced/CA-B3-21-1512-PI-EQW.json --largest-first --seconds 230 --out reduced-large && python code/ball_equal_gap_search.py --degree 20 --family equal_weights --points 1416 --seed 1699658397 --seconds 143 --skip-fits 0 --max-removals 12 --out DIR --largest-first --from-rule 'rules\\atlas\\asym\\equal_weights\\ball\\CA-B3-21-1416-PI-EQW.json'"},

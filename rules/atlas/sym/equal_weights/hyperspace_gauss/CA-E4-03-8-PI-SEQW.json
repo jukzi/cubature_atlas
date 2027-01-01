@@ -7,7 +7,7 @@
  "points": 8,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "literature",
  "author": "A. H. Stroud",
  "reference": 2,
@@ -23,7 +23,8 @@
   [0, 1.414213562373095048801688724209698078569671875376948073176679738, 0, 0, 1.233700550136169827354311374984518891914212425905098828301668672],
   [1.414213562373095048801688724209698078569671875376948073176679738, 0, 0, 0, 1.233700550136169827354311374984518891914212425905098828301668672]
  ],
- "embedding": {"degree": 1, "status": "found", "points": 2, "quality": "PI", "weights": [[0, 4.934802200544681], [7, 4.93480220054468]]},
+ "embedding": {"degree": 1, "status": "found", "points": 2, "quality": "PI", "weights": [[0, 4.934802200544681], [7, 4.93480220054468]],
+ "certificate": {"status":"proven","proved":true,"sha":"0743342f51ac2ab5b298fb58b51596e2d6c10324a8425356489d82b6072172fe","stored_res_bound":2.5733001386451865e-17,"mode":"joint-central-krawczyk","dist":2.8811655283511374e-15,"equations":12}},
  "interpolation": {"degree": 1, "condition": 1.0000000000000004},
  "copied_from": "rules/literature/4d/hyperspace_gauss/sym/stroud_1971/CA-E4-03-8-PI-ST.json"
 }

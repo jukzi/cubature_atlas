@@ -7,7 +7,7 @@
  "quality": "PI",
  "family": "symmetric_equal_weights",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/atlas/asym/equal_weights/disk/CA-B2-05-12-PI-EQW.json; nodes and weights unchanged. Mixed regular concentric polygons (6, 6) with half-step phase flags (0, 1); center 0. Fixed equal node weights and orthogonal Zernike equations.",
  "reproduce": {"script": "code/disk_mixed_regular_rings.py", "seed": 2026285, "command": "python code/disk_mixed_regular_rings.py --degree 5 --max-points 12 --seed 2026285 --seconds 65.0 --layout 6 6 --out results"},
@@ -28,7 +28,8 @@
  "_symkey": "d6",
  "_symorder": 12,
  "symmetry": "d6",
- "embedding": {"degree": 3, "status": "found", "points": 8, "quality": "PI", "weights": [[1, 0.7853981633974481], [4, 0.7853981633974483], [6, 0.1916504532594049], [7, 0.19165045325940508], [8, 0.4020972568786382], [9, 0.1916504532594047], [10, 0.19165045325940508], [11, 0.40209725687863834]]},
+ "embedding": {"degree": 3, "status": "found", "points": 8, "quality": "PI", "weights": [[1, 0.7853981633974481], [4, 0.7853981633974483], [6, 0.1916504532594049], [7, 0.19165045325940508], [8, 0.4020972568786382], [9, 0.1916504532594047], [10, 0.19165045325940508], [11, 0.40209725687863834]],
+ "certificate": {"status":"proven","proved":true,"sha":"ba605bad7d382399d7f367e06afc61c346d838944dcd5ac0e4a89fc8d12a884e","stored_res_bound":1.7139798272955478e-16,"mode":"joint-central-krawczyk","dist":4.344588556511638e-15,"equations":13}},
  "interpolation": {"degree": 3, "condition": 7.209768520107506},
  "copied_from": "rules/atlas/asym/equal_weights/disk/CA-B2-05-12-PI-EQW.json"
 }

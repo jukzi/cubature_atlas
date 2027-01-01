@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-15-96-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/disk/CA-B2-15-96-PI-SEQW.json",
+ "domain": "disk",
+ "degree": 15,
+ "points": 96,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a92cffef448afb38",
+ "stored": {
+  "res_bound": 1.1438649747067564e-13,
+  "res_ok": true,
+  "margin_exact": 0.03401686916700741,
+  "minw_exact": 0.032724923474893676,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.16773339824269e-16,
+  "mode": "d16",
+  "equations": 8,
+  "unknowns": 12,
+  "dist": 1.941835178177903e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.37,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Exact copy of rules/atlas/asym/equal_weights/hyperspace_gauss/CA-E4-05-40-PI-EQW.json; nodes and weights unchanged. Exact three-shell B4 layout: one 8-axis and two 16-vertex cube-direction shells. Squared radii solve normalized Gamma(2) first and second moments and fourth-order anisotropy exactly.",
  "reproduce": {"script": "code/hyperspace_shell_equal.py", "seed": 0, "command": "python code/hyperspace_shell_equal.py --degree 5 --seed 0 --out results"},
