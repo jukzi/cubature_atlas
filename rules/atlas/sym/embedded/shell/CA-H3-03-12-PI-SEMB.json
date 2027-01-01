@@ -1,0 +1,30 @@
+{
+ "id": "CA-H3-03-12-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "shell",
+ "dimension": 3,
+ "degree": 3,
+ "points": 12,
+ "quality": "PI",
+ "symmetry": "full",
+ "status": "proposed",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Analytic positive symmetric shared-orbit degree 1/3 pair using exact second moments.",
+ "reproduce": {"script": "code/embedded_shell_torus_low.py", "seed": 0, "command": "python code/embedded_shell_torus_low.py --domain shell --out results"},
+ "nodes": [
+  [0.7, 0.0, 0.0, 0.27816184953659634],
+  [0.0, 0.7, 0.0, 0.27816184953659634],
+  [0.0, 0.0, 0.7, 0.27816184953659634],
+  [-0.7, -0.0, -0.0, 0.27816184953659634],
+  [-0.0, -0.7, -0.0, 0.27816184953659634],
+  [-0.0, -0.0, -0.7, 0.27816184953659634],
+  [0.9, 0.0, 0.0, 0.3327033886614189],
+  [0.0, 0.9, 0.0, 0.3327033886614189],
+  [0.0, 0.0, 0.9, 0.3327033886614189],
+  [-0.9, -0.0, -0.0, 0.3327033886614189],
+  [-0.0, -0.9, -0.0, 0.3327033886614189],
+  [-0.0, -0.0, -0.9, 0.3327033886614189]
+ ],
+ "embedding": {"degree": 1, "points": 6, "weights": [[0, 0.6108652381980153], [1, 0.6108652381980153], [2, 0.6108652381980153], [3, 0.6108652381980153], [4, 0.6108652381980153], [5, 0.6108652381980153]], "status": "found", "quality": "PI"}
+}
