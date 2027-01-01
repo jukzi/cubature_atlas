@@ -2622,7 +2622,7 @@ class Search:
             return None
         if self.dominance_source is not None:
             print(f"A proven higher-degree sphere rule sets a point-saving cap of {self.dominance_cap} nodes.")
-        if (self.family in REDUCTION_FAMILIES and RULES == ROOT / "rules"
+        if (self.family in REDUCTION_FAMILIES and canonical_reduction_folder(self.folder)
                 and getattr(self.args, "solver", "auto") != "legacy"
                 and quality_reduction_supported(self.family, self.dom)):
             if not self.quality_reduction_request():
@@ -2785,6 +2785,17 @@ def positive(value):
     return count
 
 
+def canonical_reduction_folder(folder):
+    """The cross-family reducer operates only on the canonical Atlas tree.
+
+    Standalone family folders must not read or publish cross-family results
+    in the live catalogue. The bounded CI domain request uses the canonical
+    family folder and keeps its output in a temporary request directory.
+    """
+    return (RULES == ROOT / "rules"
+            and (folder is None or folder.resolve().is_relative_to(RULES)))
+
+
 def main(folder, argv=None):
     """Visit selected domain/family gaps; retry continuously by default."""
     parser = argparse.ArgumentParser(description=__doc__,
@@ -2835,7 +2846,7 @@ def main(folder, argv=None):
     # share the same degree reduction and the resulting class can change.
     # The per-domain CI request path still returns only the requested family.
     reduction_families = REDUCTION_FAMILIES
-    use_reduction = RULES == ROOT / "rules" and options.solver != "legacy"
+    use_reduction = canonical_reduction_folder(folder) and options.solver != "legacy"
     if use_reduction and family_id in reduction_families:
         from quality_reduction_search import run_missing_family
         mode, quality = reduction_families[family_id]
