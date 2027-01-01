@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-11-146-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/shell/CA-H3-11-146-PI-STW.json",
+ "domain": "shell",
+ "degree": 11,
+ "points": 146,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4b07075d823bef31",
+ "stored": {
+  "res_bound": 6.70156313619615e-15,
+  "res_ok": true,
+  "margin_exact": 0.001629269806957101,
+  "minw_exact": 0.004761253528859694,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 1.075074983315587e-12,
+  "equations": 16,
+  "unknowns": 16,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}
