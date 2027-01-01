@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Projected S3 starts, scaled Legendre fit and antipodal pair deletion.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [42, 847337717, 3359625227], "command": "python rules/minimal_pointcount_for_degree_n_PI/search.py --domain ball --degree 13 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\ball\\CA-B3-13-130-PI-MPC.json' --degree 13 --seconds 20.0 --seed 847337717 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\ball\\CA-B3-13-129-PO-MPC.json' --degree 13 --seconds 20.0 --seed 3359625227 --steps 20 --tries 12 --out results"},
@@ -141,5 +141,7 @@
   [-0.46384125490207445, -0.8024857958716565, -0.2725526480214182, 0.018002877972858447],
   [0.47473423290656946, -0.8155970236419793, -0.3191446510761587, 0.007500773647704756],
   [0.3094815833111739, 0.4800986704310521, -0.7574587005178256, 0.02004649194760312]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":128,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 6, "condition": 3.2065611902737774}
 }
