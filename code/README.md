@@ -4,6 +4,11 @@ The programs that produced the rules and checked them numerically, as published 
 
 | File | Purpose |
 |---|---|
+| `gaussian_equal_polyhedral_shells.py` / `gaussian_equal_polyhedral_reduce.py` | E3 Gaussian equal-weight fits on concentric regular icosahedral or dodecahedral shells, with radial moment fitting and complete-shell elimination. |
+| `gaussian_equal_icosahedral_q5.py` | Analytic E3 degree-five equal-weight rule on two regular icosahedra. |
+| `cone_equal_rings.py`, `cone_equal_rings_mixed.py`, `cone_equal_ring_compact.py`, `cone_equal_ring_high.py`, `cone_equal_ring_polish.py` | Fit and reduce equal-weight regular horizontal polygon rings on the cone, retaining mirror symmetry. |
+| `hyperspace_shell_equal.py` | Full B4 equal-weight cubature for the Gaussian measure on R^4: degree 5 from three analytic Gamma(2) shell radii and degree 7 from a seven-orbit concentric-shell layout with normalized invariant Hermite Newton fitting and minimum coordinate-gap constraints. Both outputs use the fixed common weight pi^2/N. |
+| `disk_mixed_regular_rings.py` | Fixed equal weights on concentric regular polygons, shared reflection axes, exact Fourier averaging and Zernike moment fits on the disk. |
 | `gaussian_equal_regular_rings.py` | Explicit positive equal-weight D6/D8 Gaussian plane cubatures on concentric regular polygons, degrees 5–7; solve radial moments algebraically. |
 | `hyperball_sbp.py` | `python code/hyperball_sbp.py --degree 5 --out results` constructs compact B4-symmetric positive boundary-collocated hyperball rules of degrees 1–5 using axis and diagonal orbits; the S3 trace has its own positive quadrature. |
 | `hyperball_product.py` | `python code/hyperball_product.py --degree 15 --out results` builds a fully B4-symmetric fill-in rule of the 4-ball: radial Gauss-Jacobi shells (weight r^3) times the atlas S3 rule of the same degree; far above the expected node count, start for `hyperball_orbit_reduce.py`. |
