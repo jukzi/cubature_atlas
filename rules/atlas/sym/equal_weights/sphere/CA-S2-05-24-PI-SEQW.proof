@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-05-24-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/sphere/CA-S2-05-24-PI-SEQW.json",
+ "domain": "sphere",
+ "degree": 5,
+ "points": 24,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "da2bbac8bb6f72a3",
+ "stored": {
+  "res_bound": 4.547708109204443e-16,
+  "res_ok": true,
+  "margin_exact": -1.117987791896649e-16,
+  "minw_exact": 0.5235987755982988,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6443629611945466e-15,
+  "mode": "sym48",
+  "equations": 2,
+  "unknowns": 2,
+  "dist": 8.857595771426122e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.21,
+ "ok_stored": true,
+ "ok_exist": true
+}

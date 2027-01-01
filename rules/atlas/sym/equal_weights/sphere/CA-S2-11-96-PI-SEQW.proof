@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-11-96-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/sphere/CA-S2-11-96-PI-SEQW.json",
+ "domain": "sphere",
+ "degree": 11,
+ "points": 96,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "688f9aaba95128ca",
+ "stored": {
+  "res_bound": 4.355366335752606e-16,
+  "res_ok": true,
+  "margin_exact": -9.81050246979996e-17,
+  "minw_exact": 0.1308996938995747,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5748159101174272e-15,
+  "mode": "sym48",
+  "equations": 5,
+  "unknowns": 7,
+  "dist": 1.1817254988465777e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
