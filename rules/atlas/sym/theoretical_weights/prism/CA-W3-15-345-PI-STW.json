@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "source": "",
  "method": "D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight independent orbit layout, orthogonal Dubiner/Legendre refit. Independent full-symmetry orbit-count layout (0, 2, 4, 4, 1, 3)",
@@ -359,5 +359,7 @@
   [0.10441366744181754, 0.10441366744181754, 0.0, 0.004797587800109833],
   [0.10441366744181754, 0.7911726651163649, 0.0, 0.004797587800109835],
   [0.7911726651163649, 0.10441366744181754, 0.0, 0.004797587800109835]
- ]
+ ],
+ "embedding": {"degree":13,"status":"no_reduction","points":345,"reason":"numerically full column rank at degree 12 in exact reflection character blocks"},
+ "interpolation": {"degree": 10, "condition": 46.8678068689613}
 }

@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "source": "",
  "method": "D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight independent orbit layout, orthogonal Dubiner/Legendre refit. Independent full-symmetry orbit-count layout (0, 2, 4, 4, 1, 3)",
@@ -242,5 +242,7 @@
   [0.6793011646646114, 0.07430110709959864, 0.26247787140639395, 0.007945612483505877],
   [0.6793011646646114, 0.24639772823578984, -0.26247787140639395, 0.00794561248350588],
   [0.6793011646646114, 0.24639772823578984, 0.26247787140639395, 0.00794561248350588]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":228,"reason":"numerically full column rank at degree 10"},
+ "interpolation": {"degree": 8, "condition": 15.726861882763526}
 }
