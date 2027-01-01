@@ -7,7 +7,7 @@
  "points": 33,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "D2 horizontal reflected polygon orbits [2, 2, 2, 1, 2, 2, -4, -4, -4, -4, 2, 2, 2]; analytic collapsed Zernike-Jacobi moments and normalized theoretical-density derivative, orbit deletion and demotion.",
  "reproduce": {"script": "code/cone_theoretical_orbits.py", "seed": 40444, "command": "python code/cone_theoretical_orbits.py --degrees 3 4 5 6 7 8 9 --seconds 280 --seed 40444 --out results"},
@@ -46,5 +46,7 @@
   [0.1531457578217522, 0.0, 0.15700703732825322, 0.007024790449797613],
   [-0.1531457578217522, 1.8754946211940456e-17, 0.15700703732825322, 0.007024790449797613]
  ],
- "symmetry": "g4"
+ "symmetry": "g4",
+ "embedding": {"degree":4,"status":"no_reduction","points":33,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 2.9399232453331856}
 }
