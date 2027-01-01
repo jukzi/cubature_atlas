@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Full O_h zero-coordinate and repeated-coordinate orbit layout (1, 1, 0, 4, 2, 3, 0); prescribed density weights, invariant even Legendre moment fit.",
  "reproduce": {"script": "code/cube_theoretical_orbit_layout.py", "seed": 32121, "command": "python code/cube_theoretical_orbit_layout.py --degree 11 --max-points 160 --seconds 50 --seed 32121 --out results"},
  "nodes": [
@@ -171,5 +171,7 @@
   [0.9639536467522791, 0.4175564527309965, 0.9639536467522791, 0.010602094837332874],
   [0.9639536467522791, 0.9639536467522791, -0.4175564527309965, 0.010602094837332874],
   [0.9639536467522791, 0.9639536467522791, 0.4175564527309965, 0.010602094837332874]
- ]
+ ],
+ "embedding": {"degree":9,"status":"no_reduction","points":159,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 7, "condition": 8.850382610295012}
 }

@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-09-90-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cube/CA-C3-09-90-PI-STW.json",
+ "domain": "cube",
+ "degree": 9,
+ "points": 90,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a8c9201d998a9296",
+ "stored": {
+  "res_bound": 5.931135983125835e-15,
+  "res_ok": true,
+  "margin_exact": 8.48663729421e-05,
+  "minw_exact": 0.003762944123155939,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.102842222264339e-17,
+  "kratio": 0.6666666666674895,
+  "mode": "sym48",
+  "equations": 11,
+  "unknowns": 18,
+  "dist": 3.0933099952935176e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}
