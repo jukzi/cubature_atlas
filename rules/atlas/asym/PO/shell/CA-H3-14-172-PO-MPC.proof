@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-14-172-PO-MPC",
+ "file": "rules/atlas/asym/PO/shell/CA-H3-14-172-PO-MPC.json",
+ "domain": "shell",
+ "degree": 14,
+ "points": 172,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "bcc4b7b1dbd82c0a",
+ "stored": {
+  "res_bound": 1.6201232653872821e-16,
+  "res_ok": true,
+  "margin_exact": -0.061488219155699575,
+  "minw_exact": 0.0010723116465122828,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 2.0218908796892745e-13,
+  "equations": 680,
+  "unknowns": 680,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 8.51,
+ "ok_stored": true,
+ "ok_exist": true
+}
