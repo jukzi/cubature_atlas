@@ -335,8 +335,19 @@ class ProvenCatalog:
             if not (same_family or best_pi or best_sym or signed_cap or uniform):
                 continue
             rule = self.verified(other, key)
-            if rule is not None and (same_family or best_pi or signed_cap or uniform
-                                     or (best_sym and full_symmetry(d, rule.get("symmetry")))):
+            if rule is None:
+                continue
+            # A symmetric signed rule competes with symmetric supports. An
+            # asymmetric PI can be smaller and still not supply this family.
+            # Keep the separately documented global PO saving policy intact.
+            full = full_symmetry(d, rule.get("symmetry")) or f in (
+                "minimal_fully_symmetric", "symmetric_equal_weights",
+                "symmetric_theoretical_weights", "symmetric_embedded",
+                "symmetric_interpolation", "symmetric_pointcount_for_degree_n_PO",
+                "symmetric_pointcount_for_degree_n_NI", "symmetric_pointcount_for_degree_n_NO")
+            if quality in ("NI", "NO") and family.startswith("symmetric_pointcount_for_degree_n_"):
+                signed_cap = signed_cap and full
+            if same_family or best_pi or signed_cap or uniform or (best_sym and full_symmetry(d, rule.get("symmetry"))):
                 return other
         return None
 
