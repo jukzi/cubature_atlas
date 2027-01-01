@@ -8,4 +8,4 @@
 {"degree":9,"max_points":300,"seconds":1560,"seed":40809,"status":"searched","result":[],"run_id":53146220552,"result_seconds":2}
 {"degree":10,"max_points":420,"seconds":1980,"seed":40810,"status":"searched","result":[],"run_id":53146220552,"result_seconds":2}
 {"degree":11,"max_points":420,"seconds":1200,"seed":43711,"status":"searched","result":["CA-W3-11-283-PI-SEQW.json"],"run_id":53162145814,"result_seconds":1081}
-{"degree":12,"max_points":520,"seconds":1740,"seed":43912,"status":"requested"}
+{"degree":12,"max_points":520,"seconds":1740,"seed":43912,"status":"searched","result":[],"run_id":53192958410,"result_seconds":1567}
