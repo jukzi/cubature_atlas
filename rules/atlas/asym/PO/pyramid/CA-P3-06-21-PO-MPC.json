@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/3d/pyramid/asym/jaskowiec_sukumar_2021/CA-P3-06-22-PI-JN21.json; nodes and weights unchanged. 128-digit author data rounded to binary64; original coordinates; normalized weights multiplied by 4/3 in rational arithmetic before binary64; no fitting or modifications",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 1492219644, "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\pyramid\\CA-P3-06-22-PI-MPC.json' --degree 6 --seconds 20.0 --seed 1492219644 --steps 20 --tries 12 --out results"},
@@ -34,5 +34,7 @@
   [-0.2846647775230066, 0.2688481312011765, 0.5101145843347646, 0.09563229813054115],
   [-0.7052242031124115, -0.26399731262653686, 0.020927177972533694, 0.04734703310309849],
   [0.8157740879872002, 0.21380973018220142, 0.054599373410921796, 0.04891066136286179]
- ]
+ ],
+ "embedding": {"degree":4,"status":"no_reduction","points":21,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 13.319318549841562}
 }
