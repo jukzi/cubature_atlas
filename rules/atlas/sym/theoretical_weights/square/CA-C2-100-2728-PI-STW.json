@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Exact copy of rules/atlas/asym/theoretical_weights/square/CA-C2-100-2728-PI-TW.json; nodes and weights unchanged. Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta with full D4 symmetry (orbit angles are the unknowns); start: even angle lattice (i+1/2) pi/m folded to the fundamental domain with the lowest-rho orbits removed",
  "reproduce": {"script": "code/theoretical_weights.py", "seed": null, "command": "python code/theoretical_weights_sym.py --domain square --degrees 100 --out rules/theoretical_weights/square"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [-0.999872900929087, 0.46202838192062373, 5.0476386280872526e-05],
   [0.46202838192062373, 0.999872900929087, 5.0476386280872546e-05],
