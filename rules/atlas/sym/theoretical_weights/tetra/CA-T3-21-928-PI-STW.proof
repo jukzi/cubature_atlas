@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-21-928-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-21-928-PI-STW.json",
+ "domain": "tetra",
+ "degree": 21,
+ "points": 928,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5bdc03adfded1dc2",
+ "stored": {
+  "res_bound": 1.097585050450833e-14,
+  "res_ok": true,
+  "margin_exact": 0.001026817936405,
+  "minw_exact": 7.6704188335207e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3304533178169231e-16,
+  "kratio": 0.6666666669226035,
+  "mode": "sym24",
+  "equations": 177,
+  "unknowns": 247,
+  "dist": 2.1704800917491753e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.94,
+ "ok_stored": true,
+ "ok_exist": true
+}

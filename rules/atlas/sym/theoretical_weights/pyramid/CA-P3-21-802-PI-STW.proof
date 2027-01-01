@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-21-802-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pyramid/CA-P3-21-802-PI-STW.json",
+ "domain": "pyramid",
+ "degree": 21,
+ "points": 802,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ae7bda5c6beca5ff",
+ "stored": {
+  "res_bound": 1.086323326955813e-14,
+  "res_ok": true,
+  "margin_exact": 0.0006388007764025516,
+  "minw_exact": 1.4031869001677737e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.8436694730168116e-14,
+  "kratio": 0.6666666904990485,
+  "mode": "sym8",
+  "equations": 322,
+  "unknowns": 491,
+  "dist": 1.5506412332088944e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 5.73,
+ "ok_stored": true,
+ "ok_exist": true
+}
