@@ -28,12 +28,18 @@ jobs:
             /.github/actions/cached-worktree/
             /tools/pr_stage.py
             /tools/search_request_schema.py
+      # Keep the existing, always-present check suitable as a required
+      # status check on main. The separate search signal must stay successful
+      # to start the trusted workflow_run; never use its success to permit merge.
+      - name: Block merging outstanding search requests
+        if: github.event_name == 'pull_request'
+        run: python3 tools/pr_stage.py --base HEAD^1 --require-search-complete
       - name: Classify intermediate data-only PR
         id: stage
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: python3 tools/pr_stage.py --base HEAD^1 >> "$GITHUB_OUTPUT"
       - name: Defer checks to the generated search/proof commit
-        if: steps.stage.outputs.stage == 'search_pending' || steps.stage.outputs.stage == 'rule_pending' || steps.stage.outputs.stage == 'ledger_only'
+        if: steps.stage.outputs.stage == 'rule_pending' || steps.stage.outputs.stage == 'ledger_only'
         run: echo "No independent final check yet; interval preparation checks initial rules, and the final commit is checked normally." >> "$GITHUB_STEP_SUMMARY"
       - uses: ./.github/actions/cached-worktree
         if: steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == ''
