@@ -7,7 +7,7 @@
  "points": 16,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fixed upper nodes; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Independent full-D4 equal-weight orbit layout search, fixed mass per node. Centre/axis/diagonal/generic layout (4, 2, 1, 0). Orthogonal collapsed moment fit, positive gap.",
@@ -30,5 +30,7 @@
   [-0.0, 0.7111244594756254, 0.2528101867549168, 0.08333333333333333],
   [0.7111244594756254, -0.0, 0.2528101867549168, 0.08333333333333333]
  ],
- "embedding": {"degree": 2, "points": 10, "weights": [[0, 0.016173053199547344], [1, 0.22445422982031998], [2, 0.1613571397142972], [3, 0.1613571397142972], [4, 0.1613571397142972], [5, 0.1613571397142972], [6, 0.11181937286406937], [7, 0.11181937286406937], [8, 0.11181937286406937], [9, 0.11181937286406937]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 2, "points": 10, "weights": [[0, 0.016173053199547344], [1, 0.22445422982031998], [2, 0.1613571397142972], [3, 0.1613571397142972], [4, 0.1613571397142972], [5, 0.1613571397142972], [6, 0.11181937286406937], [7, 0.11181937286406937], [8, 0.11181937286406937], [9, 0.11181937286406937]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"e9cb3796cee8c722e9f3b0a5ec534511b1b32839b5cdec66c2f1414cc9813c59","stored_res_bound":2.0300000000000002e-16,"mode":"joint-d4-pyramid-krawczyk","equations":14,"unknowns":21,"dist":9.41782821681264e-15}},
+ "interpolation": {"degree": 2, "condition": 1.0000000000000004}
 }
