@@ -7,7 +7,7 @@
  "points": 2281,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "g5",
  "method": "Warm inward centroid contraction and fixed-equal C5 re-fit; Equal weights, orbits of the group c5 (invariant equations only); Levenberg-Marquardt on an orthonormal polynomial basis, multistart and removal of node orbits.",
  "reproduce": {"script": "code/pentatope_equal_inward.py", "seed": 43313, "command": "python code/equal_lm_4d.py pentatope 13 --group c5 --start 2255 --seed 43313 --stop 2281 --tries 4 --step 1 --maxit 300 --patience 40 --out results && python rules/atlas/asym/equal_weights/pentatope/search.py --degree 13 --max-points 2600 --seconds 2340 --seed 43313 --tries 4 --out results && python code/pentatope_equal_inward.py --source results/CA-T4-13-2281-PI-EQW.json --contraction 2e-05 --maxit 40 --patience 12 --out results/inward"},
@@ -2293,5 +2293,6 @@
   [0.09768751705932877, 0.021422801592161346, 0.09959403409227464, 0.700419475076343, 1.826684202835014e-05],
   [0.3346003994445321, 0.17120176013369498, 0.17422543310511626, 0.05035266444073064, 1.826684202835014e-05],
   [0.2, 0.2, 0.2, 0.2, 1.826684202835014e-05]
- ]
+ ],
+ "embedding": {"degree":11,"status":"unavailable","reason":"degree 11: requested work limit exceeded"}
 }
