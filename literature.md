@@ -251,6 +251,12 @@ A 36-point rule of degree 13 for the disk (Table 5), stored in the family `cools
 
 Summary in our own words: the paper constructs fully symmetric cubature rules of degree 4k−3 for fully symmetric planar regions and weight functions and lists a 36-point degree-13 rule for the disk and for the whole plane with the weights exp(−r²) and exp(−r).
 
+### R. Cools, A. Haegemans: [Construction of minimal cubature formulae for the square and the triangle using invariant theory](https://lirias.kuleuven.be/retrieve/ef9d0c68-055f-4d2c-a5c7-1243672051e2). TW Report 96, KU Leuven (September 1987).
+
+Tables 5–6 give the degree-eleven and degree-thirteen square rules credited in N_Lit; these are the same rules as the authors' subsequent 1988 paper. Tables 7–8 give the degree-eight and degree-ten rotationally symmetric triangle rules in `cools_haegemans_1987`.
+
+> Summary: the study uses invariant polynomials of rotation groups to reduce moment equations and gives compact cubature formulas for the square and triangle.
+
 ### D. H. Ackley: A Connectionist Machine for Genetic Hillclimbing. Kluwer Academic Publishers (1987). <https://doi.org/10.1007/978-1-4613-1997-9>
 
 Original book reference for the Ackley benchmark function used in the documentation.
@@ -263,9 +269,15 @@ The family `cools_haegemans_1988` contains the fully symmetric triangular pair w
 
 ### R. Cools, A. Haegemans: [Another step forward in searching for cubature formulae with a minimal number of knots for the square](https://doi.org/10.1007/BF02247942). Computing 40 (1988), 139–146.
 
-Tables 3 and 4 give the positive 24-node degree-eleven and 33-node degree-thirteen formulas. Their nodes and weights agree with the corresponding Xiao–Gimbutas tabulations up to square symmetries; the earlier publication is credited in N_Lit without duplicating rule files.
+Tables 3 and 4 give the positive 24-node degree-eleven and 33-node degree-thirteen formulas. Their nodes and weights agree with the corresponding Xiao–Gimbutas tabulations up to square symmetries; TW96 (September 1987) is credited in N_Lit without duplicating rule files.
 
 > Summary: invariant theory reduces the nonlinear cubature moment equations to an algebraically independent system, yielding compact square formulas.
+
+### K. Gatermann: [The construction of symmetric cubature formulas for the square and the triangle](https://doi.org/10.1007/BF02251251). Computing 40 (1988), 229–240.
+
+The 12-node degree-seven triangle rule is credited in N_Lit; the rotational orbit coordinates agree with the corresponding Xiao–Gimbutas rule up to triangle symmetries and published decimal precision. The rule is not duplicated.
+
+> Summary: investigates the nonlinear equations governing invariant rules on the square and triangle and develops a rotationally symmetric degree-seven triangle cubature.
 
 ### J. Berntsen, T. O. Espelid: On the Construction of Higher Degree Three-Dimensional Embedded Integration Rules. SIAM J. Numer. Anal. 25 (1988), 222–234. <https://doi.org/10.1137/0725016>
 
@@ -284,6 +296,12 @@ The family `cools_haegemans_1989` contains fully symmetric positive embedded squ
 The fully symmetric rule with signed weights and exterior nodes, from the orbit table on page 4, belongs to `verlinden_cools_1991`.
 
 > No abstract available.
+
+### M. Beckers, A. Haegemans: [The construction of three-dimensional invariant cubature formulae](https://doi.org/10.1016/0377-0427(91)90200-4). J. Comput. Appl. Math. 35 (1991), 109–118.
+
+Section 7 supplies reported node counts for the tetrahedron (degree 9), ball (degrees 11 and 13), and Gaussian three-space (degree 13) in N_Lit. The positive degree-eleven ball formula has 84 nodes. These are counts, not stored or verified rules.
+
+> Summary: constructs invariant cubature formulas for three-dimensional regions by exploiting symmetry groups and invariant polynomials, including radial weights and icosahedral orbits.
 
 ### M. Dubiner: Spectral methods on triangles and other domains. J. Sci. Comput. 6 (1991) 345–390. <https://doi.org/10.1007/BF01060030>
 
@@ -446,6 +464,12 @@ Section 2 gives Möller's lower bound for centrally symmetric weights in explici
 The tables of nodes and weights for the plane with the weight e^(−r²) (degrees 11, 13, 15, 17; 26, 35, 46, 57 nodes) are the family `degani_schiff_tannor_2005` in the domain `plane_gauss` (made by `code/import_degani_gaussian_plane.py`; the digits printed on the web page of J. Schiff are refined by Newton steps).
 
 > No abstract available
+
+### E. Bannai, E. Bannai: [Tight Gaussian 4-Designs](https://doi.org/10.1007/s10801-005-2505-3). Journal of Algebraic Combinatorics 22 (2005), 39–63.
+
+Theorem 1.4 gives the degree-four Gaussian cubature with six nodes on two concentric regular triangles in `bannai_bannai_2005`. The case is also stated in Bannai et al. (2012), pp. 110–111, [DOI](https://doi.org/10.1007/s10801-011-0295-3).
+
+> Summary: characterizes minimum-size Gaussian designs of degree four under weight and concentric-sphere conditions.
 
 ### C. Easwaran, L. Fialkow, S. Petrović: Can a minimal degree 6 cubature rule for the disk have all points inside? J. Comput. Appl. Math. 185 (2006), 144–165. <https://doi.org/10.1016/j.cam.2005.02.001>
 
@@ -866,7 +890,7 @@ The two exact 15-node positive interior examples of Section 4 form `cannon_2026`
 
 ### A. T. Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23. Preprint (2026). <https://www.preprints.org/manuscript/202612.0607>
 
-Reference for certified fully symmetric square cubature formulas. Theorems 6.6 and 7.1 distinguish a proven lower bound and a balanced feasible orbit-count estimate.
+Reference for certified fully symmetric square cubature formulas ([data v1.2.0](https://doi.org/10.5281/zenodo.25524547)). Theorems 6.6 and 7.1 distinguish a proven lower bound and a balanced feasible orbit-count estimate.
 
 > Revisits symmetric square cubature, derives orbit restrictions and counts, and certifies positive closed-domain rules through degree 23.
 
