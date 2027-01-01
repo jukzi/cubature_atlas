@@ -7,7 +7,7 @@
  "points": 880,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Equal-weight D2 horizontal reflected polygon rings, orders [10, 1, 14, 1, 10, 10, 14, 1, 1, 14, 12, 12, 14, 1, 14, 12, 1, 1, 10, 1, 10, 14, 10, 1, 14, 10, 1, 14, 10, 10, 14, 1, 14, 1, 12, 12, 12, 12, 10, 14, 12, 1, 12, 10, 10, 10, 10, 10, 12, 10, 1, 10, 1, 10, 1, 10, 14, 10, 12, 1, 14, 12, 14, 12, 10, 1, 1, 12, 1, 12, 12, 14, 14, 1, 14, 14, 14, 12, 10, 14, 12, 14, 12, 1, 1, 14, 14, 10, 10, 14, 14, 14, 10, 1, 14]; exact angular cancellation, projected damped Newton in collapsed coordinates, compact ring deletion and demotion.",
  "reproduce": {"script": "rules/atlas/sym/equal_weights/cone/search.py", "seed": 43813, "command": "python code/cone_equal_rings_continue.py --degrees 13 --seconds 1235 --max-points 1200 --seed 43813 --warm /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/equal_weights/cone/CA-K3-11-496-PI-SEQW.json --out /tmp/atlas-domain-search-zgvqip8b/1/out && python rules/atlas/sym/equal_weights/cone/search.py --degree 13 --max-points 1200 --seconds 1240 --seed 43813 --tries 4 --out results"},
@@ -893,5 +893,7 @@
   [0.5261979386767355, -0.4196288533794718, 0.999989973439725, 0.001189997217268861],
   [0.6561580970480638, -0.14976380381947882, 0.999989973439725, 0.001189997217268861]
  ],
- "symmetry": "g4"
+ "symmetry": "g4",
+ "embedding": {"degree":11,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 15, "condition": 3049559204.0895486}
 }
