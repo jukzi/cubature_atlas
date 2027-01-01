@@ -4,3 +4,5 @@
 {"degree":14,"max_points":330,"seconds":1100,"seed":43414,"status":"searched","result":[],"run_id":53156862736,"result_seconds":991}
 {"degree":15,"max_points":400,"seconds":1180,"seed":43415,"status":"searched","result":["CA-K3-15-378-PI-STW.json"],"run_id":53156862736,"result_seconds":1063}
 {"degree":16,"max_points":480,"seconds":1260,"seed":43416,"status":"searched","result":[],"run_id":53156862736,"result_seconds":1135}
+{"degree":17,"max_points":700,"seconds":1740,"seed":44017,"status":"requested"}
+{"degree":20,"max_points":1180,"seconds":1800,"seed":44021,"status":"requested"}
