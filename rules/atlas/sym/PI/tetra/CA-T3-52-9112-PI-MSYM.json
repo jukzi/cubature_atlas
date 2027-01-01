@@ -9126,5 +9126,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Search with minimal_sym_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 1446916063, "command": "python rules/atlas/sym/PI/search.py --domain tetra --degree 52 --seed 1446916063 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "embedding": {"degree":50,"status":"unavailable","reason":"degree 36: requested work limit exceeded"}
+ "embedding": {"degree":50,"status":"unavailable","reason":"degree 36: requested work limit exceeded"},
+ "interpolation": {"degree": 35, "condition": 96188.988867524}
 }
