@@ -10,7 +10,7 @@ that its weights have the stored signs; where the nodes lie is checked numerical
 
 The tesseract also admits exact four-point orbits under simultaneous quarter turns in both planes and central inversion pairs (plus the origin).
 For hyperball rules an exact coordinate-plane reflection can also reduce the independent monomial system.
-For small-degree pentatope rules the verifier also checks exact orbits under two independent barycentric coordinate swaps; one representative
+For small-degree pentatope rules the verifier also checks exact orbits under one or two independent barycentric coordinate swaps; one representative
 of each homogeneous barycentric monomial orbit suffices because the rule and exact measure share this symmetry.
 Otherwise the stored rule must be invariant under the full group of the domain (hyperoctahedral group of order 384 on the tesseract, S5 of
 order 120 on the pentatope, acting on the barycentric coordinates lambda = (x_1, .., x_4, 1 - sum x)); the proof is a Krawczyk test
@@ -951,7 +951,7 @@ class PairSimplexBasis:
 
     The degree-n homogeneous monomials on sum(lambda)=1 span all polynomials
     of degree at most n, by insertion of powers of sum(lambda). Since the
-    integral and the candidate rule are invariant under the two coordinate
+    integral and the candidate rule are invariant under the selected coordinate
     swaps, verifying just one representative of each orbit is sufficient.
     """
     dim = 4
@@ -993,7 +993,7 @@ class CyclicSimplexBasis(PairSimplexBasis):
 
 
 def paired_simplex_orbits(Xq, Wq, pairs, *, cyclic=False):
-    """Reconstruct barycentric orbits for two swaps or a five-cycle.
+    """Reconstruct barycentric orbits for one or two swaps or a five-cycle.
 
     Each candidate must match every point and weight bijectively; accidental
     missing permutations are rejected. Only the equalities required by the
@@ -1003,7 +1003,7 @@ def paired_simplex_orbits(Xq, Wq, pairs, *, cyclic=False):
     if any(w <= 0 for w in Wq):
         return None
     lambdas = [tuple(x)+(1-sum(x),) for x in Xq]
-    if any(min(lam) <= 0 for lam in lambdas):
+    if (cyclic or len(pairs) != 1) and any(min(lam) <= 0 for lam in lambdas):
         return None
     unused = set(range(len(Wq)))
     out = []
@@ -1072,6 +1072,13 @@ def detect_paired_simplex_orbits(Xq, Wq):
             orbits = paired_simplex_orbits(Xq,Wq,pairs)
             if orbits is not None:
                 return orbits,pairs
+    # A single reflection also partitions the complete homogeneous basis.
+    # The proof checks exterior separation after bounding the displacement.
+    for i, j in itertools.combinations(range(5), 2):
+        pairs = ((i, j),)
+        orbits = paired_simplex_orbits(Xq, Wq, pairs)
+        if orbits is not None:
+            return orbits, pairs
     return None,None
 
 
@@ -1396,7 +1403,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
         boundary_simplex = isinstance(basis, GeneralSimplexBasis) and -INSIDE_TOL <= margin <= 0
         # An exterior witness must stay outside under the full displacement.
         # The dependent simplex coordinate can move by four times the radius.
-        separation = -margin - Fraction(INSIDE_TOL) if singleton and margin < -INSIDE_TOL else margin
+        separation = -margin - Fraction(INSIDE_TOL) if margin < -INSIDE_TOL else margin
         if (not boundary_simplex and dist*(4 if dom=="pentatope" else 1)>=separation) or not pos:
             if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
                 return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True,cyclic=cyclic)
