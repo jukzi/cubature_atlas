@@ -6,7 +6,7 @@
  "degree": 2,
  "points": 10,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "origin": "found",
  "author": "Cubature Atlas numerical search",

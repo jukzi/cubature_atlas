@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-15-136-PI-SINTP",
+ "file": "rules/atlas/sym/interpolation/triangle/CA-T2-15-136-PI-SINTP.json",
+ "domain": "triangle",
+ "degree": 15,
+ "points": 136,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0c09dd48bae81569",
+ "stored": {
+  "res_bound": 5.730812342307585e-15,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 3.2079061932078724e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.32667268468881e-17,
+  "kratio": 0.6666666666666831,
+  "mode": "sym2",
+  "equations": 144,
+  "unknowns": 256,
+  "dist": 1.0157092233527245e-10,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.42,
+ "ok_stored": true,
+ "ok_exist": true
+}
