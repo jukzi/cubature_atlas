@@ -44,3 +44,4 @@
 - EQW q20 C3 1770: mapped/projected central continuation reached t=.125, next stages stalled .058168/.011743, no valid candidate.
 
 - EQW regular horizontal polygon rings mirrored in z and with common reflection axes (`cylinder_equal_rings.py`, `cylinder_equal_rings_more.py`, `cylinder_ring_polish.py`): q5/20, q7/44 D4h; q9/106, q11/202 D6h; q13/347 D2h. Stock residual ≤7.35e-15, min separation ≥.03709, minimum margin .01244. The smaller unrestricted EQW rules lack full D2h, retain them; q13 polished 358→347, q15/17 bounded fits no robust candidate.
+- Symmetric TW normalized boundary density on D2h regular horizontal polygon rings (cylinder_theoretical_rings.py): q3/6, q5/20 (30→20), q7/44 (72→44), q9/90 (141→90), q11/151 (232→151), stock residual ≤1.68e-16 and family checks pass, min separation ≥.001599, minimum interior margin .0001166. Smaller layout reductions attempted; exact interval proofs remain CI's responsibility.
