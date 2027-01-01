@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-03-6-NI-SMPC",
+ "file": "rules/atlas/sym/NI/prism/CA-W3-03-6-NI-SMPC.json",
+ "domain": "prism",
+ "degree": 3,
+ "points": 6,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "d1b27055b9fe9359",
+ "stored": {
+  "res_bound": 1.2281980987793905e-14,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": -0.8958333333333334,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 2.0000000310216517e-40,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "seconds": 0.05,
+  "equations": 4,
+  "unknowns": 5,
+  "orbits": 3,
+  "quality_proved": "NI"
+ },
+ "seconds": 0.12,
+ "ok_stored": true,
+ "ok_exist": true
+}
