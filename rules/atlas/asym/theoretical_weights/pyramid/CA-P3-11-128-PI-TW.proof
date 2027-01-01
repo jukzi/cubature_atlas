@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-11-128-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pyramid/CA-P3-11-128-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 11,
+ "points": 128,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a0d2f4d9ed91d098",
+ "stored": {
+  "res_bound": 6.550158671747481e-15,
+  "res_ok": true,
+  "margin_exact": 0.000873239103544754,
+  "minw_exact": 0.000671216086570212,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.5289095963015033e-16,
+  "kratio": 0.6666868462571606,
+  "mode": "full",
+  "equations": 364,
+  "unknowns": 512,
+  "dist": 5.1564794889305884e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.35,
+ "ok_stored": true,
+ "ok_exist": true
+}

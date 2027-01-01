@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-07-40-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pyramid/CA-P3-07-40-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 7,
+ "points": 40,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c0b8db686d74fa49",
+ "stored": {
+  "res_bound": 5.603133028139581e-15,
+  "res_ok": true,
+  "margin_exact": 0.0008611230431569417,
+  "minw_exact": 0.005003202841310844,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.073010436518625e-16,
+  "kratio": 0.666666670900881,
+  "mode": "full",
+  "equations": 120,
+  "unknowns": 160,
+  "dist": 2.213520416638991e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.07,
+ "ok_stored": true,
+ "ok_exist": true
+}

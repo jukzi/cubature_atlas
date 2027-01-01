@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-08-58-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pyramid/CA-P3-08-58-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 8,
+ "points": 58,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c3b886eebc3cafa9",
+ "stored": {
+  "res_bound": 6.095138545408195e-15,
+  "res_ok": true,
+  "margin_exact": 0.003284524724208371,
+  "minw_exact": 0.002685652363803497,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3410299748241787e-16,
+  "kratio": 0.6666667026736977,
+  "mode": "full",
+  "equations": 165,
+  "unknowns": 232,
+  "dist": 1.627936047283434e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.11,
+ "ok_stored": true,
+ "ok_exist": true
+}

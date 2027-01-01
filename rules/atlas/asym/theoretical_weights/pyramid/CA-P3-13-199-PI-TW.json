@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Warm lower-degree prescribed-weight continuation and node deletion with orthogonal collapsed basis; Fixed TW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 282 to 281. Warm D4 fixed-density fit with new separated generic orbits and deletion; Exact copy of rules/literature/3d/pyramid/sym/diallo_worku_2026/CA-P3-15-203-PI-DW.json; nodes and weights unchanged. Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.",
  "reproduce": {"script": "code/facet_tw_batch_warm.py", "seed": 462, "command": " && python code/pyramid_density_warm_start.py --from-rule rules/atlas/sym/PI/pyramid/CA-P3-15-203-PI-MSYM.json --degree 14 --target 260 --seconds 65.0 --seed 462 --out scratch && python code/pyramid_fixed_orbit_refit.py --from-rule scratch/CA-P3-14-282-PI-TW.json --degree 14 --mode TW --seconds 48 --tries 8 --out p14reduce --positive-gap --nearest-first --drop-batch 1 && python code/facet_tw_batch_warm.py --from-rule rules/atlas/asym/theoretical_weights/pyramid/CA-P3-14-281-PI-TW.json --degree 13 --target 175 --seconds 55.0 --seed 20262414 --initial-stride 10 --out ../r24-regular/pyr"},
@@ -212,5 +212,7 @@
   [0.41148641010769155, 0.7771670984752942, 0.09883015494837938, 0.009480015808982337],
   [0.8288035407427087, -0.3369166879106541, 0.10275025144733507, 0.007554037092692622],
   [0.7715105029812164, 0.21781890116259509, 0.11265176323651593, 0.010434542051799185]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":199,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 8, "condition": 79.86024705820331}
 }
