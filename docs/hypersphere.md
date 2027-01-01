@@ -22,3 +22,7 @@
 - Seven regular Hopf-product rules from #4010 now strictly proved in actual CI (job164348517226 each .2–.5s, stored≤1.3e-14), after merged radial proof route. Embedded q8/10 H144/K108/S69/U183, aligned Hopf product release U216→183 seed26012; U182 failed6.712e-5, stock upper/lower1.44e-15, lower defect7.978e-4, sep.05996; q9/11 H168/K120/U264 rank deficient1.68e-14. See `embedded_s3_hopf.py`.
 
 - Embedded q5/7: exact published F4 upper 48-node configuration, lower uniform 24-cell (axes + hypercube vertices, or the two-coordinate orbit). Replacing a numerically rotated nearly-antipodal F4 warm fit by the original exact source coordinates gives a common exact algebraic witness, separately verifies all even moments and lower degree-six defect, and bounds the joint distance below 8e-17. `embedded_f4_exact_copy.py`; no source data adjusted. In #4033 the q4/18 and q8/98 original pairs also pass the joint numerical-input interval checks locally.
+
+- Full-symmetry embedded upper degree 3 is impossible with exact lower degree 1: a normalized signed-permutation invariant rule on the unit sphere has zero odd and mixed second moments; all diagonal second moments agree and sum to 1, so it integrates every polynomial through degree 3. The lower degree-1 defect required by the embedded validator cannot occur.
+
+- B4 embedded q3/5 K8/H24/U24 uses the axes and hypercube vertices with independent lower weights on the axes. q5/7 K24/H48/U48 is an exact copy of the proved F4 pair. Stock numerical and both symmetry checks pass; new destination proofs pending.

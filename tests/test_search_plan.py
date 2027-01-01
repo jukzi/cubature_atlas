@@ -42,6 +42,13 @@ class SearchPlanTests(unittest.TestCase):
             self.assertFalse(planner.meaningful("boundary-collocated", dom, 3))
         self.assertTrue(planner.meaningful("boundary-collocated", "ball", 3))
 
+    def test_surface_symmetric_embedding_requires_exact_lower_degree(self):
+        for dom in ("sphere", "sphere3"):
+            self.assertFalse(planner.meaningful("symmetric_embedded", dom, 3))
+            self.assertTrue(planner.meaningful("embedded", dom, 3))
+            self.assertTrue(planner.meaningful("symmetric_embedded", dom, 5))
+        self.assertTrue(planner.meaningful("symmetric_embedded", "ball", 3))
+
     def test_calibration_and_structural_minimum(self):
         self.assertGreaterEqual(planner.forecast("symmetric", "shell", 1, [])[0], 6)
         self.assertGreaterEqual(planner.forecast("symmetric", "sphere3", 1, [])[0], 8)

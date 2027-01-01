@@ -58,3 +58,5 @@
 - q10/12 embedded: align nearly equal-radius positive q12/117 and q10/74 by rigid rotation, then analytic solid-harmonic/radial QR refit (seed2302, `embedded_shell_harmonic.py`). H117/K74/S1 U190, stock9.69e-16, joint lower3.32e-16 dist7.03e-14/741 eq; U189 ordinary merge best1.65e-5, axis-rotation merge1.75e-4; K73/H116 failed.
 
 - Embedded q9/11 nominal H94/K50/U143 moment residual1e-15 but structurally rank-deficient; H96/K58/U153 cross-collision2.64e-5, rank4.23e-14; asymmetric warm H99/K59 best2.121e-10. Withheld.
+
+- Fully octahedral embedded q1/3 K6/H12/U12: two axial shells r=.7,.9, exact second radial moment with positive shell masses; one shared axial shell provides degree1 subset. Shell q7/9 K38/H64/S20/U82: joint matching complete octahedral strata from the proven q9/58 and q7/32, splitting an axial orbit on both sides (seed3309, embedded_shell_joint_orbits.py); U90 H58/K38/S6 inferior. Stock high7.62e-14 low1.46e-13, next-degree defect.00132, min separation.2134; strict proof pending. q11/13 H160/K88 joint matching tried without convergence.
