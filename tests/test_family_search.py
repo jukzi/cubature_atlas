@@ -675,7 +675,18 @@ class SearchTests(unittest.TestCase):
                 try:
                     os.chdir(script.parent)
                     output = io.StringIO()
-                    with (patch.object(sys, "argv", [str(script), "--max-degree", "1", "--dry-run"]),
+                    if (script.parent / "search.jsonl").is_file():
+                        # Domain wrappers have an explicit bounded single-request interface,
+                        # unlike the family/global scheduler. The real bounded search is
+                        # exercised by test_domain_search and the search-request tests.
+                        from rule_paths import path_identity, domain_directory
+                        family, domain, name = path_identity(script.relative_to(search.ROOT).as_posix())
+                        self.assertEqual(name, "search.py")
+                        self.assertEqual(domain_directory(search.RULES, family, domain), script.parent)
+                        argv = [str(script), "--help"]
+                    else:
+                        argv = [str(script), "--max-degree", "1", "--dry-run"]
+                    with (patch.object(sys, "argv", argv),
                           patch.object(sys, "path", list(sys.path)),
                           contextlib.redirect_stdout(output),
                           self.assertRaises(SystemExit) as result):
