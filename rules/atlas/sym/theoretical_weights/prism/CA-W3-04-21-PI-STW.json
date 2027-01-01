@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "source": "",
  "method": "D3h fixed-weight independent orbit layout, orthogonal Dubiner/Legendre refit. Independent full-symmetry orbit-count layout (0, 3, 1, 1, 1, 0)",
@@ -35,5 +35,8 @@
   [0.2980771671777541, 0.6891212616053275, 0.0, 0.04316537569982324],
   [0.6891212616053275, 0.01280157121691822, 0.0, 0.04316537569982298],
   [0.6891212616053275, 0.2980771671777541, 0.0, 0.04316537569982324]
- ]
+ ],
+ "embedding": {"degree":2,"status":"found","points":8,"quality":"PI","weights":[[3,0.04172908051079482],[4,0.127533068654255],[5,0.10503312738325295],[7,0.19209198124306387],[11,0.08462050120983049],[12,0.08462050120983046],[15,0.18218586989448596],[20,0.18218586989448618]],
+ "certificate": {"status":"proven","proved":true,"sha":"604696cf4acddac3b4ba22faf418fa1749571369b580bf70f2985e0c8b4de791","stored_res_bound":2.7000000000000005e-16,"mode":"joint-krawczyk","dist":4.150649457449374e-13,"equations":45}},
+ "interpolation": {"degree": 2, "condition": 1.6781911326919745}
 }
