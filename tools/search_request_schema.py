@@ -1,6 +1,5 @@
 """Standard-library validation for persistent Atlas search request ledgers."""
 import json
-import math
 import re
 
 REQUEST_FIELDS = {"degree", "max_points", "seconds", "seed", "status"}
@@ -42,8 +41,7 @@ def validate_ledger(rows):
                 raise ValueError("invalid CI run_id")
             if "result_seconds" in row:
                 elapsed = row["result_seconds"]
-                if (type(elapsed) not in (int, float) or elapsed < 0 or
-                        (type(elapsed) is float and not math.isfinite(elapsed))):
+                if type(elapsed) is not int or elapsed < 0:
                     raise ValueError("invalid result_seconds")
             results = row["result"]
             if not isinstance(results, list):

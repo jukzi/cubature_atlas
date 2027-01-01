@@ -138,7 +138,7 @@ def run_requests(root, base, output, runner=search, run_id=None):
                     directory = Path(temp)
                     started = monotonic()
                     runner(folder, row, directory)
-                    elapsed = round(monotonic() - started, 3)
+                    elapsed = round(monotonic() - started)
                     candidates = list(new_rules(directory, folder, family, domain, row))
                     # No more than one candidate per request from the current
                     # wrapper; list format also allows future multi-rule fits.
@@ -164,7 +164,7 @@ def run_requests(root, base, output, runner=search, run_id=None):
                 paths.update(relative for relative, _ in written)
                 paths.add(name)
                 manifest()
-                print(f"Completed in {elapsed:.3f} s: {result}", flush=True)
+                print(f"Completed in {elapsed} s: {result}", flush=True)
             except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
                 row.clear()
                 row.update(original)
