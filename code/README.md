@@ -4,6 +4,7 @@ The programs that produced the rules and checked them numerically, as published 
 
 | File | Purpose |
 |---|---|
+| `gaussian_equal_regular_rings.py` | Explicit positive equal-weight D6/D8 Gaussian plane cubatures on concentric regular polygons, degrees 5–7; solve radial moments algebraically. |
 | `hyperball_sbp.py` | `python code/hyperball_sbp.py --degree 5 --out results` constructs compact B4-symmetric positive boundary-collocated hyperball rules of degrees 1–5 using axis and diagonal orbits; the S3 trace has its own positive quadrature. |
 | `hyperball_product.py` | `python code/hyperball_product.py --degree 15 --out results` builds a fully B4-symmetric fill-in rule of the 4-ball: radial Gauss-Jacobi shells (weight r^3) times the atlas S3 rule of the same degree; far above the expected node count, start for `hyperball_orbit_reduce.py`. |
 | `hyperball_orbit_reduce.py` | `python code/hyperball_orbit_reduce.py SOURCE.json --degree 15 --out results` reduces a fully B4-symmetric 4-ball rule orbit by orbit: smallest-mass orbit removed, else the closest same-type orbits merged, else the mass faded to zero; every step refits the invariant moments (minimum-norm Levenberg-Marquardt in relative coordinates). Set `OMP_NUM_THREADS=1` when running several in parallel. Degree 15: 4480 → 840 nodes, degree 17: 9288 → 1552. |
