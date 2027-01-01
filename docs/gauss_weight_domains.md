@@ -42,7 +42,7 @@ Do not confuse the domains with Gauss rules: Gauss–Hermite rules are only the 
 ## Atlas search families
 
 - Interpolatory cubature is possible on Gaussian-weighted Euclidean spaces: the
-  complete polynomial space of degree n has dimension binomial(n+d,d).
+  complete polynomial space of degree p has dimension binomial(p+d,d).
   Exactly that many distinct nodes with a full-rank Hermite evaluation matrix
   are required; fewer cannot interpolate all polynomials. Positive weights
   follow from a basic feasible moment representation on randomly rotated

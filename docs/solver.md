@@ -18,7 +18,7 @@ CI search diagnostics: the family driver runs specialist subprocesses unbuffered
 
 ### Favorable (degree, group) pairs (`code/favorable_pairs.py`)
 
-Pairs whose default start reaches N_G without filling or trimming converge more often (62 of 73 against 110 of 227 up to degree 60), but N_G is usually above Z and the atlas. On the square the rotated angle lattice only has the sizes 2k(k+1) and 2k(k+1) + 1; C4 is favorable at 1, 2, 3, 6, 7, 10, 11, 24, 25, 62, 63. A D4 rule of even degree n is exact to n + 1. Cube: no PI rule below the atlas. Tetrahedron up to degree 40: only 2 favorable pairs.
+Pairs whose default start reaches N_G without filling or trimming converge more often (62 of 73 against 110 of 227 up to degree 60), but N_G is usually above Z and the atlas. On the square the rotated angle lattice only has the sizes 2k(k+1) and 2k(k+1) + 1; C4 is favorable at 1, 2, 3, 6, 7, 10, 11, 24, 25, 62, 63. A D4 rule of even degree p is exact to p + 1. Cube: no PI rule below the atlas. Tetrahedron up to degree 40: only 2 favorable pairs.
 
 ### Tried without gain in the solver
 
@@ -81,7 +81,7 @@ Fixed orbit structure, coordinates and square-root weights carried through risin
 - Triangle, 708 nodes: degree 34 is reached with and without continuation, so the gain cannot be attributed to continuation; the damped solver matters. Continuation gave the larger margin (5.55e-4 against 1.44e-7).
 - Use the weight barrier first; `--weight-teleport fallback` retries only after all solvers miss the target. Keep the angular barrier in both passes. Randomise only the fixed centre weight: randomising every relocated weight lost five hits and added one.
 - `--both` compares both frequency orders. `--trio` runs unrotated grids with angular projection (1/16 spacing, barrier below 1/8 spacing): try every target from d − 2 to d + 1 around the inverse atlas Z count d, even after a miss.
-- Odd cube n: count cell centres as rows and run both nonempty phases with full axis permutations. The cube sweep n = 2 to 50 gave nothing below the fully symmetric family; change the orbit selection before repeating it.
+- Odd cube p: count cell centres as rows and run both nonempty phases with full axis permutations. The cube sweep p = 2 to 50 gave nothing below the fully symmetric family; change the orbit selection before repeating it.
 - Large tetrahedra: measure the basis construction separately from the solve.
 
 ## L2 minimisation and proofs

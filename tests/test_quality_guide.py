@@ -42,7 +42,7 @@ class QualityGuide(unittest.TestCase):
         high=nodes(figures[3])[:5]
         low=nodes(figures[3])[5:]
         self.assertEqual({n.get('cx') for n in low},{n.get('cx') for n in high[::2]})
-        self.assertIn('n = 3/5 · N = 3/5',guide)
+        self.assertIn('p = 3/5 · N = 3/5',guide)
         # The cubic is evaluated at the real four-point Gauss-Legendre nodes.
         interp=figures[4]
         samples=elements(interp,'qg-sample')
@@ -54,9 +54,26 @@ class QualityGuide(unittest.TestCase):
             x=(float(sample.get('cx'))-120)/96
             self.assertAlmostEqual(float(sample.get('cy')),140-90*(x**3-.65*x+.75),places=2)
         self.assertEqual(elements(interp,'qg-interpolant')[0].get('d'),'M24 104 C88 -37 152 182 216 41')
-        self.assertIn('n = 7 · N = 4 · p = 3',guide)
+        self.assertIn('p = 7 · N = 4 · k = 3',guide)
         for id in ids:
             self.assertRegex(guide,rf'href="https://github\.com/jukzi/cubature_atlas/blob/[0-9a-f]{{40}}/rules/[^\"]+/{id}\.json"')
+
+    def test_degree_and_node_notation(self):
+        page=(ROOT/'site_template'/'index.html').read_text(encoding='utf8')
+        self.assertIn("HSYM={n:'p'",page)
+        self.assertIn("N_G = Z = L = ⌈(p+1)/2⌉",page)
+        self.assertIn("π/(p+2)",page)
+        self.assertIn("nn='p = '",page)
+        # Old URL and payload fields are deliberately unchanged.
+        self.assertIn("q.get('n')",page)
+        self.assertIn("'n='+st.n",page)
+        for lang in ('en','de','ru','zh'):
+            tr=json.loads((ROOT/'i18n'/f'{lang}.json').read_text(encoding='utf8'))
+            self.assertTrue(tr['degree'].endswith(' p'))
+            self.assertIn('p=5',tr['embeddedHigherFigure'])
+            self.assertIn('p=3',tr['embeddedLowerFigure'])
+            self.assertIn('p = {n}',tr['edgeDistTip'])
+            self.assertIn('12 n<sub>side</sub>',tr['idea_sphere3'])
 
     def test_short_labels_and_translated_hover_guide(self):
         en=json.loads((ROOT/'i18n'/'en.json').read_text(encoding='utf8'))

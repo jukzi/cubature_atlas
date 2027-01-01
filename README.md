@@ -17,7 +17,7 @@ A cubature rule approximates an integral by a weighted sum:
 
 ∫ f(x) dx ≈ w₁ f(x₁) + w₂ f(x₂) + … + w_N f(x_N)
 
-A rule of **degree n** integrates every polynomial up to degree n exactly. Fewer nodes mean less work, particularly in finite-element methods and numerical simulations.
+A rule of **degree p** integrates every polynomial up to degree p exactly. Fewer nodes mean less work, particularly in finite-element methods and numerical simulations.
 
 <p align="center">
   <img src="assets/figure_a_interval_gauss_n2.gif" width="560" alt="The 2-point Gauss–Legendre rule integrates every cubic exactly.">
