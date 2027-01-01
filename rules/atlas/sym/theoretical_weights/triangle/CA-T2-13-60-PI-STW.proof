@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-13-60-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/triangle/CA-T2-13-60-PI-STW.json",
+ "domain": "triangle",
+ "degree": 13,
+ "points": 60,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9e44ffc8aa8f6e24",
+ "stored": {
+  "res_bound": 1.9235562904120173e-12,
+  "res_ok": true,
+  "margin_exact": 0.0008766999166205814,
+  "minw_exact": 0.0006779660495387302,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.3735599404131625e-17,
+  "kratio": 0.666666666667295,
+  "mode": "sym6",
+  "equations": 34,
+  "unknowns": 46,
+  "dist": 1.6125502079537454e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}
