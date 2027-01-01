@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "source": "",
  "method": "D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-density orbit continuation with independent added strata and whole-orbit deletion; positive barycentric gaps, orthonormal Dubiner/Legendre system. D3h fixed-weight independent orbit layout, orthogonal Dubiner/Legendre refit. Independent full-symmetry orbit-count layout (0, 2, 4, 4, 1, 3)",
@@ -614,5 +614,7 @@
   [0.39186301364219217, 0.5395395508780458, 0.0, 0.003601990347969283],
   [0.5395395508780458, 0.06859743547976199, 0.0, 0.0036019903479692812],
   [0.5395395508780458, 0.39186301364219217, 0.0, 0.003601990347969283]
- ]
+ ],
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 14: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 24.75262643627977}
 }
