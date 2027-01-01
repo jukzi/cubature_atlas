@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Full octahedral orbit fit with the normalized physical theoretical density; concentric radial shells with independently varied orbit radii and shapes.",
  "reproduce": {"script": "code/spherical_density_orbits.py", "seed": 34051, "command": "python code/spherical_density_orbits.py --domain ball --degree 13 --max-points 250 --seconds 60 --seed 34051 --starts 2 --min-points 165 --balanced --out results && python code/spherical_density_orbits.py --domain ball --degree 15 --max-points 360 --seconds 65 --seed 34051 --starts 2 --min-points 260 --warm results/CA-B3-13-233-PI-STW.json --balanced --out results && python code/spherical_density_orbits.py --domain ball --degree 17 --max-points 510 --seconds 65 --seed 34051 --starts 2 --min-points 400 --warm results/CA-B3-15-329-PI-STW.json --balanced --out results"},
  "nodes": [
@@ -477,5 +477,7 @@
   [0.7840044779503386, 0.17206504621114116, 0.565450394604668, 0.0040720480278206295],
   [0.7840044779503386, 0.565450394604668, -0.17206504621114116, 0.004072048027820642],
   [0.7840044779503386, 0.565450394604668, 0.17206504621114116, 0.004072048027820642]
- ]
+ ],
+ "embedding": {"degree":15,"status":"no_reduction","points":465,"reason":"numerically full column rank at degree 14 in exact reflection character blocks"},
+ "interpolation": {"degree": 10, "condition": 5.42429165950332}
 }
