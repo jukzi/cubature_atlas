@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Fit positive orbit masses and invariant moments of the unit 4-ball.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [1731, 1517097430, 4152711176, 2891709388, 989711604], "command": "python code/hyperball_orbit_search.py 13 1,1,1,2,2,2,3,3,4,5,6,8,10 --seed 1731 --starts 5 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\sym\\PI\\hyperball\\CA-B4-13-456-PI-MSYM.json' --degree 12 --seconds 20.0 --seed 1517097430 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-12-455-PI-MPC.json' --degree 12 --seconds 20.0 --seed 4152711176 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-12-454-PI-MPC.json' --degree 12 --seconds 20.0 --seed 2891709388 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-12-453-PI-MPC.json' --degree 12 --seconds 20.0 --seed 989711604 --steps 20 --tries 12 --out results"},
@@ -465,5 +465,7 @@
   [0.15283753952337983, 0.15766608973486917, -0.6439349538144081, 0.654367250633756, 0.008027696519341772],
   [0.18439573434860018, 0.17627630367724426, 0.6433506469598674, -0.6492347581737595, 0.007065880619254805],
   [0.20080427485919616, 0.18964889699517137, 0.6307421708311087, 0.6598156689406471, 0.007133973552242614]
- ]
+ ],
+ "embedding": {"degree":10,"status":"unavailable","reason":"degree 8: requested work limit exceeded"},
+ "interpolation": {"degree": 7, "condition": 7.89347995243321}
 }
