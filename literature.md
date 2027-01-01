@@ -315,6 +315,12 @@ The family `cools_haegemans_1989` contains fully symmetric positive embedded squ
 
 > Summary: the authors study construction of multidimensional cubature formulas sharing nodes to estimate integration errors.
 
+### M. Beckers, A. Haegemans: [The construction of cubature formulae for the tetrahedron](https://lirias.kuleuven.be/1946039). TW128, KU Leuven (January 1990).
+
+The fully symmetric degree-eight formula with 43 interior nodes and signed weights belongs to `beckers_haegemans_1990`. The same formula is reproduced in Algorithm 720.
+
+> No abstract available.
+
 ### P. Verlinden, R. Cools: [A cubature formula of degree 19 with 68 nodes for integration over the square](https://lirias.kuleuven.be/1945685). TW Report 149, KU Leuven (April 1991).
 
 The fully symmetric rule with signed weights and exterior nodes, from the orbit table on page 4, belongs to `verlinden_cools_1991`.
@@ -350,6 +356,12 @@ Cited by the non-symmetric polyhedral sphere literature family for the published
 Equation (9) is evaluated algebraically for S² and S³ by `code/import_stoyanova_1992.py`, yielding signed 15th-degree formulas with exact normalized moment identities. The decimal tables are not transcribed.
 
 > No abstract available
+
+### J. Berntsen, R. Cools, T. O. Espelid: [Algorithm 720: An algorithm for adaptive cubature over a collection of 3-dimensional simplices](https://doi.org/10.1145/155743.155785). ACM Trans. Math. Softw. 19(3) (1993), 320–332.
+
+The published DRLTET numerical generators and weights determine the degree-eight `beckers_haegemans_1990` tetrahedron rule.
+
+> Summary: the adaptive algorithm estimates vector-valued integrals over tetrahedral meshes using a degree-eight cubature rule and null rules on the same evaluation points, with repeated simplex subdivision.
 
 ### R. Cools, A. Haegemans: [An imbedded family of cubature formulae for n-dimensional product regions](https://doi.org/10.1016/0377-0427(92)00007-V). J. Comput. Appl. Math. 51 (1994), 251–262.
 
