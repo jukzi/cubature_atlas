@@ -6,7 +6,7 @@
  "degree": 23,
  "points": 510,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "symmetry": "g2",
@@ -523,5 +523,7 @@
   [1.0585346251702525, 1.6632033880711723, 0.9995932775819204, 0.1548173239386566],
   [1.3510160190558882, -0.9879963564974081, 0.9452775443852882, 0.1548173239386566],
   [-1.263969312556242, 2.720528738346421, -0.019191082245528398, 0.1548173239386566]
- ]
+ ],
+ "embedding": {"degree":21,"status":"unavailable","reason":"degree 16: requested work limit exceeded"},
+ "interpolation": {"degree": 15, "condition": 18.891515296448297}
 }

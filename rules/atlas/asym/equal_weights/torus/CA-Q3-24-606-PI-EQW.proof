@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-24-606-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/torus/CA-Q3-24-606-PI-EQW.json",
+ "domain": "torus",
+ "degree": 24,
+ "points": 606,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a398ada17b26be19",
+ "stored": {
+  "res_bound": 1.908161904935794e-16,
+  "res_ok": true,
+  "margin_exact": -6.661338147750939e-16,
+  "minw_exact": 0.13029180727510703,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 6.41272841542245e-11,
+  "equations": 600,
+  "unknowns": 600,
+  "group": 2,
+  "order_m": 1
+ },
+ "seconds": 40.39,
+ "ok_stored": true,
+ "ok_exist": true
+}
