@@ -1572,7 +1572,7 @@ def check(dom, n, Xq, Wq):
             # A failed enclosure or resource guard must not remove the
             # existing nonlinear proof route.
             ex = None
-    if ex is None and dom == "pentatope" and len(Wq) % 5 == 0 and minw > 0 and marg > 0:
+    if ex is None and dom == "pentatope" and len(Wq) % 5 in (0,1) and minw > 0 and marg > 0:
         from pentatope_equal_cyclic_proof import prove_equal_cyclic
         try:
             ex = prove_equal_cyclic(n, Xq, Wq)
