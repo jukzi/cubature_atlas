@@ -11,7 +11,7 @@
  "author": "M. Taylor, B. Wingate, R. Vincent",
  "source": "M. Taylor, B. Wingate, R. Vincent, An Algorithm for Computing Fekete Points in the Triangle, SIAM J. Numer. Anal. 38(5) (2000), 1707–1720, doi:10.1137/S0036142998337247. Nodes: https://people.sc.fsu.edu/~jburkardt/c_src/triangle_fekete_rule/triangle_fekete_rule.c (MIT), fekete_subrule_2; exact rational cardinal weights derived in Atlas for the published decimal nodes.",
  "reference": 135,
- "status": "proposed",
+ "status": "proven",
  "interpolation": {"degree": 6, "condition": 9.798999993343152},
  "_symkey": "full",
  "_symorder": 6,
@@ -46,6 +46,7 @@
   [0.9151145777, 0.0000000000, 0.0048242365042496288935891735776086269888980145239183110278591008679],
   [0.9151145777, 0.0848854223, 0.0048242365040601915727747228463727587167827915381111723650778907082]
  ],
- "embedding": {"status": "found", "degree": 4, "points": 15, "quality": "PI", "weights": [[1, 0.03158006973674318], [2, 0.0315800697367433], [3, 0.0315800697367432], [4, 0.009660733776894019], [5, 0.009660733776894035], [6, 0.00966073377689401], [7, 0.006520104299573863], [8, 0.006520104299573863], [9, 0.006520104299573849], [10, 0.05945287942672785], [11, 0.05945287942672769], [12, 0.0594528794267277], [13, 0.059452879426727695], [14, 0.05945287942672774], [15, 0.05945287942672781]]},
+ "embedding": {"status": "found", "degree": 4, "points": 15, "quality": "PI", "weights": [[1, 0.03158006973674318], [2, 0.0315800697367433], [3, 0.0315800697367432], [4, 0.009660733776894019], [5, 0.009660733776894035], [6, 0.00966073377689401], [7, 0.006520104299573863], [8, 0.006520104299573863], [9, 0.006520104299573849], [10, 0.05945287942672785], [11, 0.05945287942672769], [12, 0.0594528794267277], [13, 0.059452879426727695], [14, 0.05945287942672774], [15, 0.05945287942672781]],
+ "certificate": {"status":"proven","proved":true,"sha":"3742808079ed680218e0a895a96a88fc157bc21fb8e55bf5c787f173a0e6a8ff","stored_res_bound":3.9200000000000006e-16,"mode":"upper-box-lower-weights","dist":4.7565164838606096e-08,"equations":15,"proof_sha":"9c6e2a21d32ef2bdd390d676fb7d4b4d112b19468132687b647ca57d8ceb8333"}},
  "copied_from": "rules/literature/2d/triangle/interpolation/taylor_wingate_vincent_2000/CA-T2-06-28-PI-TWV00.json"
 }
