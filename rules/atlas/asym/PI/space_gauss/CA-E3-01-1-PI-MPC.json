@@ -8,11 +8,13 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Positive basic feasible Hermite moment representation on randomly rotated Gauss–Hermite product supports and isotropic random points, followed by square Lagrange weight solve.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [202612310401, 1385742176, 4161174608, 1555882268], "command": "python code/gaussian_interpolation_search.py --domain space_gauss --degree 1 --target 4 --family interpolation --seed 202612310401 --tries 5 --seconds 12.0 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\interpolation\\space_gauss\\CA-E3-01-4-PI-INTP.json' --degree 1 --seconds 20.0 --seed 1385742176 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\space_gauss\\CA-E3-01-3-PI-MPC.json' --degree 1 --seconds 20.0 --seed 4161174608 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\space_gauss\\CA-E3-01-2-PI-MPC.json' --degree 1 --seconds 20.0 --seed 1555882268 --steps 20 --tries 12 --out results"},
  "nodes": [
   [-4.258788317278609e-17, -3.9648885072280137e-16, -2.3567154080937194e-16, 5.568327996831701]
- ]
+ ],
+ "embedding": {"status":"not_applicable"},
+ "interpolation": {"degree": 0, "condition": 1.0}
 }
