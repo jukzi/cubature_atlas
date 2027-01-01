@@ -1,7 +1,11 @@
 {"degree":4,"max_points":20,"seconds":180,"seed":31504,"status":"searched","result":[],"run_id":53099664353}
-{"degree":5,"max_points":30,"seconds":240,"seed":31505,"status":"searched","result":[],"run_id":53099664353}
+{"degree":5,"max_points":66,"seconds":360,"seed":44705,"status":"requested"}
 {"degree":6,"max_points":44,"seconds":300,"seed":31506,"status":"searched","result":[],"run_id":53099664353}
-{"degree":7,"max_points":55,"seconds":360,"seed":31507,"status":"searched","result":[],"run_id":53099664353}
+{"degree":7,"max_points":69,"seconds":480,"seed":44707,"status":"requested"}
 {"degree":8,"max_points":72,"seconds":480,"seed":31508,"status":"searched","result":[],"run_id":53099664353}
 {"degree":9,"max_points":90,"seconds":600,"seed":31509,"status":"searched","result":[],"run_id":53099664353}
 {"degree":10,"max_points":120,"seconds":720,"seed":31510,"status":"searched","result":[],"run_id":53099664353}
+{"degree":12,"max_points":328,"seconds":600,"seed":44712,"status":"requested"}
+{"degree":14,"max_points":433,"seconds":660,"seed":44714,"status":"requested"}
+{"degree":16,"max_points":603,"seconds":720,"seed":44716,"status":"requested"}
+{"degree":17,"max_points":690,"seconds":780,"seed":44717,"status":"requested"}
