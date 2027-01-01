@@ -542,7 +542,7 @@
   [0.8944271909999159, 0.0, 0.4472135954999579, 0.0, 0.0318726373939776],
   [0.8944271909999159, 0.4472135954999579, 0.0, 0.0, 0.0318726373939776]
  ],
- "status": "proposed",
+ "status": "proven",
  "embedding": {"degree": 13, "status": "unavailable", "reason": "degree 11: requested work limit exceeded"},
  "interpolation": {"degree": 8, "condition": 3.207134902949101},
  "copied_from": "rules/literature/3d/hypersphere/sym/de_la_harpe_pache_venkov_2006/CA-S3-15-528-PI-HPV.json"
