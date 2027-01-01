@@ -78,6 +78,34 @@ Canonical domain codes (`SYM`), dimensions, volumes, and boundary checks are def
 - **`embedding`:** Optional metadata for a degree (d) rule, referencing an exact degree (d-2) companion by sorted, zero-based indices of the upper nodes and separate lower weights. Partially embedded pairs may also include packed lower-only nodes in `extra_nodes`; at least one point must be shared, and the lower rule must contain fewer nodes than the upper rule. Pair cost is the number of unique evaluations, upper points plus lower-only points. `status: "found"` requires a smaller lower rule and genuine overlap, its numerical quality, and stock moment checks; `no_reduction` records the unchanged count and is not an optimality claim, `unavailable` records an unmeasured result, `not_applicable` covers (d<3). Only a separate, input-bound shared-node certificate (`tools/verify_embedding.py`) makes a pair eligible for the Embedded filter. The original upper proof is preserved; two separate proofs are insufficient. `python tools/add_embedding.py --report embedding.jsonl` measures missing stock metadata; retry resource-limited measurements via `--retry-unavailable`. Rules with proposed companions are not moved during CI minimisation.
 - **"Best known" is never stored:** The build and website compute the smallest rule per domain, degree, and filter.
 
+### Projective identities on the 3-sphere
+
+The optional `projective_sphere_witness` is an exact-data proof input for
+centrally symmetric positive S³ cubatures, including singular solutions for
+which a free-node Jacobian cannot be inverted. It has type
+`projective-sqrt-tower-v1`, a list of `radicands`, and a list of `forms`.
+For a tower of `k` radicals, represent a real algebraic value by a vector of
+length `2**k` in the basis of radical products (bit i indicates the ith radical).
+The ith radicand uses only the preceding i radicals and has length `2**i`.
+Rational coefficients **must** be strings tagged with `q:`, such as `"q:0"`
+or `"q:-3/4"`. Each radical is its strictly positive square root. A form
+has four such vectors in `coordinates` and one in `coefficient`.
+
+The verifier proves the homogeneous polynomial identity
+`sum c_i (v_i · x)^q = ||x||^q`, where q is the largest even integer ≤ p,
+by exact rational coefficient arithmetic modulo the square-root relations.
+It derives two antipodal unit nodes from each nonzero form v_i and normalized
+weights `E[x_1^q] c_i ||v_i||^q / 2` at each. Homogenization on the unit
+sphere proves the lower even moments; antipodal cancellation proves all odd
+moments. It verifies normalization exactly, checks positive coefficients and
+real radicals with Arb, and checks a bijective and provably distinct support
+against the stored decimal coordinates and weights with Arb enclosures.
+Physical weights are still checked by the existing area normalization. No
+Krawczyk check is bypassed unless the independent identity proof succeeds.
+Malformed witnesses fail closed; the proof hash includes the witness.
+The certificate language supports up to six radicals, 512 antipodal pairs
+and degree 25; rules without such a witness use the existing verifier unchanged.
+
 ## Verification, interval proofs, and site build
 
 ```bash

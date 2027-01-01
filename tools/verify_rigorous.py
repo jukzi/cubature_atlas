@@ -3934,6 +3934,14 @@ def check_rule(path, proof_cache=None):
     Wq = [Fraction(v) for v in r["weights"]]
     t0 = time.time()
     out = dict(id=r["id"], file=os.path.relpath(path, ROOT).replace(os.sep, "/"), domain=dom, degree=n, points=len(Wq), quality=r.get("quality"), status=r.get("status"), sha=content_sha(raw.decode("utf8")))
+    if "projective_sphere_witness" in r:
+        if dom != "sphere3":
+            raise ValueError("projective_sphere_witness is only valid on sphere3")
+        import verify_4d
+        out["stored"], out["exist"] = verify_4d.radial_check(
+            dom, n, Xq, Wq, projective_witness=r["projective_sphere_witness"])
+        out["seconds"] = round(time.time() - t0, 2)
+        return out
     if dom == "sphere":
         # the unit sphere has its own proof (tools/verify_sphere.py): exact integer evaluation of the spherical harmonics
         import verify_sphere

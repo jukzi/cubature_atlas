@@ -108,6 +108,11 @@ def content_sha(text):
 def exact_content_sha(data):
     """Hash unpacked rule data parsed with exact decimal tokens (strings)."""
     core = {key: data.get(key) for key in ('domain', 'degree', 'quality', 'nodes', 'weights')}
+    # A projective proof is bound to the exact witness as well as the decimals.
+    # Its coefficients are tagged strings ('q:...'), so numeric-token parsing
+    # cannot confuse a malformed numeric coefficient with a valid one.
+    if 'projective_sphere_witness' in data:
+        core['projective_sphere_witness'] = data['projective_sphere_witness']
     blob = json.dumps(core, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(blob.encode('utf8')).hexdigest()[:16]
 
