@@ -1550,6 +1550,10 @@ def stored_residual(dom, n, Xq, Wq, *, normalized=False):
 
 def check(dom, n, Xq, Wq):
     """(stored, exist) of a 4D rule from exact decimals Xq (nodes, 4 coordinates) and Wq (weights)."""
+    if dom == "sphere3" and n == 1 and len(Xq) == len(Wq) == 1:
+        from sphere_singleton_proof import check as check_singleton
+        lo, hi = radial_volume_bounds(True)
+        return check_singleton(Xq, Wq, lo, hi, radial_margin(Xq, True), RES_TOL, INSIDE_TOL)
     if dom in ("hyperball", "sphere3"):
         return radial_check(dom, n, Xq, Wq)
     X = np.array([[float(v) for v in p] for p in Xq])
