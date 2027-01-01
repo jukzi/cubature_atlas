@@ -59,3 +59,5 @@
 - EQW18/3604 C3 q17 lift seed2501 at2.358e-9, release projected search floor3e-6→1e-6 then1.64e-15; stock1.484e-15 margin2.99976e-6, sep.009279. N3592 best3.643e-7, 3598 9.07e-6, 3601 .00084584. `cone_eqw_checkpoint_release.py`.
 
 - EQW q19 C3 lift and successive orbit reduction 5554→5314, stock4.24e-15, margin3e-6, sep.01316. N5290 failed1.636e-5; q20 N5980 checkpoint reached9.46e-11 after release, not valid.
+
+- Regular horizontal EQW rings with even polygon order m and phase 0 or π/m (`cone_equal_rings.py` and compaction/polish helpers): exact Fourier averaging and invariant Zernike–Jacobi moment fits. q5/23, q6/44, q7/53 (D4), q8/108 (D6), q9/143 (D2) fill symmetric+EQW coverage, stock residual ≤3.85e-14 and minsep ≥.000778. Square-ring phases cannot cancel cos(8θ); hexagonal/decagonal mixtures resolve q8–9. Bounded smaller layouts failed; not a minimality proof.
