@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Warm central-pair deletion in collapsed orthonormal cone theoretical-density moments; Warm central-pair deletion in collapsed orthonormal cone theoretical-density moments; Levenberg-Marquardt in the orbit parameters of D2 invariant rules with theoretical weights, random start and orbit deletion",
  "reproduce": {"script": "code/cone_tw_central_homotopy.py", "seed": 4, "command": "orbit Levenberg-Marquardt && python code/cone_tw_central_homotopy.py --degree 20 --source rules/atlas/asym/theoretical_weights/cone/CA-K3-19-1044-PI-TW.json --add-pairs 40 --seed 202701010026 --seconds 160 --batch 20 --out ../r24-axial/cone20b && python code/cone_tw_central_homotopy.py --degree 20 --source ../r24-axial/cone20b/CA-K3-20-924-PI-TW.json --seed 202701010030 --seconds 50 --batch 2 --out ../r24-axial/cone20f"},
@@ -901,5 +901,7 @@
   [-0.1625608111780672, -0.3760599218710185, 0.4291122849050277, 0.0008054601919748067],
   [0.21839412705939257, -0.5381923804338976, 0.7837217606135182, 0.002043859843896425],
   [0.062164210731152615, 0.45528588386061297, 0.6091335801465612, 0.002088021519234923]
- ]
+ ],
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 16: requested work limit exceeded"},
+ "interpolation": {"degree": 15, "condition": 27025.500040273735}
 }
