@@ -5,3 +5,5 @@
 {"degree":6,"max_points":64,"seconds":480,"seed":30006,"status":"searched","result":[],"run_id":53092842463}
 {"degree":7,"max_points":112,"seconds":780,"seed":37307,"status":"searched","result":["CA-P3-07-52-PI-SEQW.json"],"run_id":53133137161,"result_seconds":143}
 {"degree":8,"max_points":160,"seconds":900,"seed":37308,"status":"searched","result":["CA-P3-08-114-PI-SEQW.json"],"run_id":53133137161,"result_seconds":529}
+{"degree":9,"max_points":250,"seconds":1560,"seed":40709,"status":"requested"}
+{"degree":10,"max_points":340,"seconds":1980,"seed":40710,"status":"requested"}
