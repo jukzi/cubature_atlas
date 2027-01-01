@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-04-35-PI-SINTP",
+ "file": "rules/atlas/sym/interpolation/cone/CA-K3-04-35-PI-SINTP.json",
+ "domain": "cone",
+ "degree": 4,
+ "points": 35,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7fcedc5e0375fdc6",
+ "stored": {
+  "res_bound": 9.206994557268977e-16,
+  "res_ok": true,
+  "margin_exact": 0.03869271970056365,
+  "minw_exact": 0.006322807058156533,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-fixed-node-arb",
+  "dist": 3.918380316891695e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 35,
+  "unknowns": 35,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 0.0,
+  "dw": 3.918380316891695e-16
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}
