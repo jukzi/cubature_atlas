@@ -281,6 +281,44 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         self.assertIn("moment_ladder.py", run.call_args.args[0][1])
 
+    def test_solver_output_is_bounded_and_preserves_start_and_tail(self):
+        message = "\n".join(f"fit {i} residual {1/(i+1):.3g}" for i in range(1000))
+        result = search.solver_diagnostic(message.encode())
+        self.assertIn("fit 0 residual", result)
+        self.assertIn("fit 999 residual", result)
+        self.assertIn("lines omitted", result)
+        self.assertLessEqual(len(result), 8000)
+        self.assertLessEqual(len(search.solver_diagnostic("x"*50000)), 8000)
+        self.assertEqual(search.solver_diagnostic(None), "")
+
+    def test_solver_timeout_reports_progress_for_unlisted_specialist(self):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        folder = self.family("minimal_fully_symmetric")
+        job = search.Search(folder, "disk", 15, SimpleNamespace(tries=1, timeout=1), self.root)
+        expired = search.subprocess.TimeoutExpired("disk_theoretical_orbits.py", 1,
+            output=b"N=80 best residual 2.8e-5\n", stderr=b"warning\n")
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(search.subprocess, "run", side_effect=expired) as run, redirect_stdout(out), redirect_stderr(err):
+            job.run("disk_theoretical_orbits.py")
+        self.assertTrue(job.timed_out)
+        self.assertIn("N=80 best residual 2.8e-5", out.getvalue())
+        self.assertIn("timed out", err.getvalue())
+        self.assertIn("warning", err.getvalue())
+        self.assertEqual(run.call_args.kwargs["env"]["PYTHONUNBUFFERED"], "1")
+
+    def test_solver_nonfit_reports_progress_for_unlisted_specialist(self):
+        import io
+        from contextlib import redirect_stdout
+        folder = self.family("minimal_fully_symmetric")
+        job = search.Search(folder, "disk", 15, SimpleNamespace(tries=1, timeout=1), self.root)
+        result = subprocess.CompletedProcess([], 0, stdout="N=80 best residual 2.8e-5", stderr="")
+        out = io.StringIO()
+        with patch.object(search.subprocess, "run", return_value=result), redirect_stdout(out):
+            job.run("disk_theoretical_orbits.py")
+        self.assertFalse(job.timed_out)
+        self.assertIn("N=80 best residual 2.8e-5", out.getvalue())
+
     def test_elimination_can_save_before_hard_timeout(self):
         folder = self.family("minimal_fully_symmetric")
         options = SimpleNamespace(tries=1, timeout=180)

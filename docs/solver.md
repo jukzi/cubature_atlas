@@ -2,6 +2,8 @@
 
 Lessons on the numerical methods that hold for more than one domain. Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md). "Sum" is the sum of N − atlas over the PI cells of a test range; smaller is better. deg/N means degree/nodes.
 
+CI search diagnostics: the family driver runs specialist subprocesses unbuffered and prints a bounded initial/final log on completion or timeout, including partial stdout/stderr. A completed numerical miss is not an impossibility proof; use actual attempted counts and residuals with `result_seconds` to choose a changed strategy.
+
 ## `code/cubature_generic.py`
 - **4D pentatope**: degree 3, 8 nodes, symmetry none, seed 41, variable projection reached PI (normalized monomial residual 4.2e-17). All eight one-node deletions followed by 100 LM steps on relative monomial errors stalled above 4.7e-3.
 

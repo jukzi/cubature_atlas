@@ -89,6 +89,27 @@ def symmetric_fixed_solver_available(family, domain, degree):
             or (domain in ("shell", "ball") and 4 <= degree <= 11 and (CODE / "spherical_density_orbits.py").is_file()))
 
 
+
+def solver_diagnostic(output, *, max_lines=36, max_chars=8000):
+    """Bound each subprocess log, preserving the initial count and final fit."""
+    if isinstance(output, bytes):
+        output = output.decode("utf8", errors="replace")
+    if not isinstance(output, str):
+        return ""
+    lines = output.strip().splitlines()
+    if len(lines) > max_lines:
+        first = 4
+        last = max_lines - first
+        lines = lines[:first] + [f"[... {len(lines)-max_lines} lines omitted ...]"] + lines[-last:]
+    result = "\n".join(lines)
+    if len(result) > max_chars:
+        marker = "\n[... solver output truncated ...]\n"
+        first = min(1000, max_chars//4)
+        result = result[:first] + marker + result[-(max_chars-first-len(marker)):]
+    return result
+
+
+
 @dataclass(frozen=True)
 class Entry:
     path: Path
@@ -920,6 +941,7 @@ class Search:
             env = dict(os.environ)
             for variable in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
                 env.setdefault(variable, "1")
+            env["PYTHONUNBUFFERED"] = "1"
             result = subprocess.run(cmd, cwd=work, timeout=timeout, env=env,
                                     capture_output=True, text=True)
             success = result.returncode == 0 or (
@@ -927,13 +949,9 @@ class Search:
                 and "No orbit removal reduced" in result.stdout
             ) or (script in ("pyramid_po_search.py", "neg_weight_search.py")
                   and result.returncode == 1 and not result.stderr.strip())
-            if script in ("prism_full_reduce.py", "prism_pi_warm.py", "prism_compact_extend.py", "prism_compact_fade.py", "pyramid_po_search.py", "ball_harmonic_search.py", "disk_lambert_search.py", "tesseract_search.py", "pentatope_orbit_search.py", "four_d_warm_search.py") and result.stdout.strip():
-                print(result.stdout.strip(), flush=True)
-            if script in ("neg_weight_search.py", "ball_equal_free_search.py", "ball_equal_warm_thin.py", "ball_equal_gap_search.py", "equal_lm_4d.py", "tw4d_lm.py",
-                          "cone_tw_gap.py", "ball_tw_continue.py", "embedded_search.py",
-                          "gaussian_search.py", "gaussian_symmetric_search.py", "gaussian_interpolation_search.py",
-                          "torus_equal_d2h_rings.py", "pyramid_eqw_orbit_layout_r31.py") and result.stdout.strip():
-                print(result.stdout.strip(), flush=True)
+            diagnostic = solver_diagnostic(result.stdout)
+            if diagnostic:
+                print(f"{script} output (exit {result.returncode}):\n{diagnostic}", flush=True)
             last_error = result.stderr.rstrip().splitlines()[-1] if result.stderr.strip() else ""
             if script == "sbp_collocated.py" and last_error.startswith((
                     "RuntimeError: failed to construct degree-", "RuntimeError: --lattice-start needs a proven")):
@@ -958,9 +976,15 @@ class Search:
                     if result.returncode != 1 or result.stderr.strip():
                         raise RuntimeError(f"{script} failed (exit {result.returncode}): "
                                            + (result.stderr or result.stdout)[-400:])
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
             self.timed_out = True
-            print(f"{script} timed out after {timeout:g}s", file=sys.stderr)
+            print(f"{script} timed out after {timeout:g}s", file=sys.stderr, flush=True)
+            diagnostic = solver_diagnostic(exc.stdout)
+            if diagnostic:
+                print(f"{script} partial output before timeout:\n{diagnostic}", flush=True)
+            diagnostic = solver_diagnostic(exc.stderr)
+            if diagnostic:
+                print(f"{script} partial stderr before timeout:\n{diagnostic}", file=sys.stderr, flush=True)
         if script == "ball_central_search.py":
             # The standalone solver saves compact [x,y,z,weight] rows.
             for path in sorted(dest.glob(f"ball_{self.n}_*.json")):
