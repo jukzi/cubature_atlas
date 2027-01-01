@@ -261,6 +261,12 @@ The family `cools_haegemans_1988` contains the fully symmetric triangular pair w
 
 > Summary: a fully embedded extension of a degree-five triangular formula gives a degree-seven rule for estimating integration error efficiently.
 
+### R. Cools, A. Haegemans: [Another step forward in searching for cubature formulae with a minimal number of knots for the square](https://doi.org/10.1007/BF02247942). Computing 40 (1988), 139–146.
+
+Tables 3 and 4 give the positive 24-node degree-eleven and 33-node degree-thirteen formulas. Their nodes and weights agree with the corresponding Xiao–Gimbutas tabulations up to square symmetries; the earlier publication is credited in N_Lit without duplicating rule files.
+
+> Summary: invariant theory reduces the nonlinear cubature moment equations to an algebraically independent system, yielding compact square formulas.
+
 ### J. Berntsen, T. O. Espelid: On the Construction of Higher Degree Three-Dimensional Embedded Integration Rules. SIAM J. Numer. Anal. 25 (1988), 222–234. <https://doi.org/10.1137/0725016>
 
 The family `berntsen_espelid_1988` contains embedded cube pairs of degrees 7/9 and 9/11.
@@ -272,6 +278,12 @@ The family `berntsen_espelid_1988` contains embedded cube pairs of degrees 7/9 a
 The family `cools_haegemans_1989` contains fully symmetric positive embedded square pairs.
 
 > Summary: the authors study construction of multidimensional cubature formulas sharing nodes to estimate integration errors.
+
+### P. Verlinden, R. Cools: [A cubature formula of degree 19 with 68 nodes for integration over the square](https://lirias.kuleuven.be/1945685). TW Report 149, KU Leuven (April 1991).
+
+The fully symmetric rule with signed weights and exterior nodes, from the orbit table on page 4, belongs to `verlinden_cools_1991`.
+
+> No abstract available.
 
 ### M. Dubiner: Spectral methods on triangles and other domains. J. Sci. Comput. 6 (1991) 345–390. <https://doi.org/10.1007/BF01060030>
 
@@ -413,7 +425,7 @@ The explicit degree-five and degree-seven formulas of Examples 1 and 2 are evalu
 
 ### M. V. Noskov, H. J. Schmid: [On the number of nodes in n-dimensional cubature formulae of degree 5 for integrals over the ball](https://doi.org/10.1016/j.cam.2003.12.024). J. Comput. Appl. Math. 169 (2004), 247–254.
 
-Section 5 establishes the degree-five lower bound in four dimensions, used in the positive interior hyperball search; Table 1 credits the earlier Stroud formulae.
+Section 5 establishes the degree-five lower bound in four dimensions, used in the positive interior hyperball search. Theorems 2–3 and Table 1 give the spherical-design construction and credit the 13-node solid-ball formula S3:5-1 to Stroud (1971), stored in `stroud_1971`. Its angular nodes follow McLaren’s icosahedral design.
 
 > Relates attainment of the classical minimum for ball integration to the existence of tight spherical five-designs and increases the bound in dimensions where those designs do not exist.
 
@@ -506,6 +518,12 @@ The published four-dimensional spherical designs are included in the literature 
 States that for even degrees no lower bound beyond dim P_k is known; cited in the documentation.
 
 > This paper will devote to construct a family of fifth degree cubature formulae for $n$-cube with symmetric measure and $n$-dimensional spherically symmetrical region. The formula for $n$-cube contains at most $n^2+5n+3$ points and for $n$-dimensional spherically symmetrical region contains only $n^2+3n+3$ points. Moreover, the numbers can be reduced to $n^2+3n+1$ and $n^2+n+1$ if $n=7$ respectively, the later of which is minimal.
+
+### E. Bannai, E. Bannai, M. Hirao, M. Sawa: [Cubature formulas in numerical analysis and Euclidean tight designs](https://doi.org/10.1016/j.ejc.2009.03.035). European Journal of Combinatorics 31 (2010), 423–441.
+
+The degree-eight 16-node Gaussian-weighted planar design from §3.2 is included in `bannai_et_al_2010`; see also M. Hirao’s [doctoral thesis](https://hdl.handle.net/2237/13434) (2010), Appendix A.1 and Figure A.4.
+
+> Summary: connects minimal cubature and tight Euclidean designs, reviews planar examples, and analyses their relationship to Gaussian designs.
 
 ### A. S. Popov: Search for the best cubature formulas for the sphere invariant under the tetrahedral rotation group. Cubature formulas, Monte Carlo methods and their applications, Krasnoyarsk (2011), 94–97. <https://matem.anrb.ru/sites/default/files/publications/2011._kubaturnye_formuly_metody_monte-karlo_i_ih_prilozheniya._krasnoyarsk_0.pdf#page=96>
 
@@ -604,6 +622,12 @@ Summary in our own words: the authors represent a complex Legendre solution usin
 The three explicitly parametrized rules from the paper are used in the family `popov_2017`.
 
 > The work applies an algorithm for cubatures invariant under icosahedral rotations and inversion through degree 79 and tabulates parameters for degrees 21, 25 and 29.
+
+### Y. Xu: [Optimal Points for Cubature Rules and Polynomial Interpolation on a Square](https://doi.org/10.1007/978-3-319-72456-0_58). In Contemporary Computational Mathematics, Springer (2018), 1287–1305. [Preprint](https://arxiv.org/abs/1709.00651).
+
+The explicit six-node degree-four constant-weight formula in §5.1 is included in `xu_2018`.
+
+> Summary: characterizes compact cubature via zeros of orthogonal and quasi-orthogonal polynomials and discusses their use in interpolation on the square; explicit constructions include constant-weight rules at small degrees.
 
 ### R. S. Womersley: Efficient spherical designs with good geometric properties. In: Contemporary Computational Mathematics, Springer (2018) 1243–1285. <https://doi.org/10.1007/978-3-319-72456-0_57>
 
@@ -714,6 +738,12 @@ Rules for the unit disk with uniform weight, degrees 17 to 77 (odd), stored in t
 Cited by the symmetric polyhedral sphere literature family for quadrature on projected cube grids. A grid alone is not taken as an exact rule.
 
 > Summary in our own words: The article develops integration formulas based on interpolation in a spherical harmonic subspace associated with cubed-sphere nodes and investigates their behavior using the symmetry of the grid.
+
+### W. Wang, S.-A. Papanicolopulos: [Explicit consistency conditions for fully symmetric cubature on the tetrahedron](https://doi.org/10.1007/s00366-023-01845-4). Engineering with Computers 39 (2023), 4013–4024.
+
+The degree-nine 55-node interior signed-weight formula from Table 6 is included in `wang_papanicolopulos_2023`; its generators are expanded according to Table 1. The source is CC BY 4.0.
+
+> Summary: an invariant-polynomial basis for tetrahedral symmetry yields explicit constraints on admissible orbit counts. Integer programming provides candidate structures and algebraic systems can be decomposed into smaller subsystems for solving.
 
 ### A. Slobodkins, J. Tausch: A node elimination algorithm for cubature of high-dimensional polytopes. Comput. Math. Appl. 144 (2023) 229–236 (arXiv:2207.10737, 2022). <https://doi.org/10.1016/j.camwa.2023.06.001>
 
@@ -827,6 +857,12 @@ Minimal degree 2 rule with 4 nodes for the ratio 2, stored in the family `fedoto
 Theorem 1.1 motivates the weighted Hopf-fiber product implemented in `code/hopf_lift.py`.
 
 > Summary: projective and Hopf maps permit higher-dimensional designs to be assembled from designs on the base space and designs along individual fibers, with the construction extended to real, complex, quaternionic and octonionic settings.
+
+### M. Cannon: [Minimal fully symmetric degree-five cubature on the square pyramid](https://doi.org/10.5281/zenodo.24633293). Version 1.0.0 (28 November 2026). [Author repository](https://github.com/Mike-Cannon/square-pyramid-cubature).
+
+The two exact 15-node positive interior examples of Section 4 form `cannon_2026`.
+
+> Summary: full square symmetry implies at least 15 support points for degree-five pyramid cubature. Two one-parameter families of positive interior minimizers are characterized, with an explicit algebraic example in each.
 
 ### A. T. Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23. Preprint (2026). <https://www.preprints.org/manuscript/202612.0607>
 

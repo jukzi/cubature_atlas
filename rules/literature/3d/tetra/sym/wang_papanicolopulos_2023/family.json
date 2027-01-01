@@ -1,0 +1,22 @@
+{
+  "id": "wang_papanicolopulos_2023",
+  "tag": "WP",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Wang–Papanicolopulos (2023)",
+    "de": "Wang–Papanicolopulos (2023)"
+  },
+  "short": {
+    "en": "Wang–Papanicolopulos",
+    "de": "Wang–Papanicolopulos"
+  },
+  "description": {
+    "en": "Fully symmetric degree-nine cubature on the tetrahedron with 55 interior nodes and signed weights; Table 6, DOI 10.1007/s00366-023-01845-4, CC BY 4.0.",
+    "de": "Vollsymmetrische Kubatur vom Grad neun auf dem Tetraeder mit 55 inneren Knoten und vorzeichenbehafteten Gewichten; Tabelle 6, DOI 10.1007/s00366-023-01845-4, CC BY 4.0."
+  },
+  "references": [
+    200
+  ],
+  "author": "Weizhu Wang and Stefanos-Aldo Papanicolopulos"
+}

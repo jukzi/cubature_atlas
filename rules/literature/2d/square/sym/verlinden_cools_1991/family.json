@@ -1,0 +1,22 @@
+{
+  "id": "verlinden_cools_1991",
+  "tag": "VC91",
+  "role": "literature",
+  "name": {
+    "en": "Verlinden and Cools (1991)",
+    "de": "Verlinden und Cools (1991)"
+  },
+  "short": {
+    "en": "Verlinden–Cools 1991",
+    "de": "Verlinden–Cools 1991"
+  },
+  "description": {
+    "en": "Fully symmetric cubature for the square with signed weights and exterior nodes.",
+    "de": "Vollsymmetrische Kubatur für das Quadrat mit vorzeichenbehafteten Gewichten und äußeren Knoten."
+  },
+  "author": "Pierre Verlinden, Ronald Cools",
+  "quality": "NO",
+  "references": [
+    202
+  ]
+}
