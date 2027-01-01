@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g32",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Warm reflected polygon rings lifted from CA-Y3-13-256-PI-STW.json, normalized theoretical density and analytic invariant Jacobian, ring removal; orders [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 1, 1, 1, 8, 8, 8, 8, 1, 8, 8, 8, 8, 16, 8, 8, 8], midplane [False, False, False, False, False, True, False, True, False, False, False, False, False, False, False, False, False, False, False, False, False, True, False, False, False, False, False, True].",
  "reproduce": {"script": "code/cylinder_theoretical_warm.py", "seed": 40313, "command": "python code/cylinder_theoretical_warm.py --source rules/atlas/sym/theoretical_weights/cylinder/CA-Y3-11-151-PI-STW.json --degree 13 --max-points 400 --seconds 115 --out out13 && python code/cylinder_theoretical_warm.py --source out13/CA-Y3-13-256-PI-STW.json --degree 15 --max-points 510 --seconds 115 --out out15"},
@@ -389,5 +389,7 @@
   [-0.5909850111800738, -0.5909850111800736, 0.0, 0.02664909775322856],
   [-1.5353011487273566e-16, -0.8357790179700755, 0.0, 0.02664909775322856],
   [0.5909850111800736, -0.5909850111800738, 0.0, 0.02664909775322856]
- ]
+ ],
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 12: requested work limit exceeded"},
+ "interpolation": {"degree": 7, "condition": 4.1185871506994545}
 }
