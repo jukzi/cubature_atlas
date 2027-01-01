@@ -1,6 +1,6 @@
-{"degree":5,"max_points":16,"seconds":180,"seed":1029005,"status":"requested"}
-{"degree":7,"max_points":25,"seconds":240,"seed":1029007,"status":"requested"}
-{"degree":9,"max_points":36,"seconds":360,"seed":1029009,"status":"requested"}
-{"degree":11,"max_points":64,"seconds":480,"seed":1029011,"status":"requested"}
-{"degree":13,"max_points":100,"seconds":720,"seed":1029013,"status":"requested"}
-{"degree":15,"max_points":144,"seconds":900,"seed":1029015,"status":"requested"}
+{"degree":5,"max_points":16,"seconds":180,"seed":1029005,"status":"searched","result":["CA-C2-05-12-PI-SEQW.json"],"run_id":53087641607}
+{"degree":7,"max_points":25,"seconds":240,"seed":1029007,"status":"searched","result":[],"run_id":53087641607}
+{"degree":9,"max_points":36,"seconds":360,"seed":1029009,"status":"searched","result":[],"run_id":53087641607}
+{"degree":11,"max_points":64,"seconds":480,"seed":1029011,"status":"searched","result":["CA-C2-11-60-PI-SEQW.json"],"run_id":53087641607}
+{"degree":13,"max_points":100,"seconds":720,"seed":1029013,"status":"searched","result":["CA-C2-13-100-PI-SEQW.json"],"run_id":53087641607}
+{"degree":15,"max_points":144,"seconds":900,"seed":1029015,"status":"searched","result":[],"run_id":53087641607}
