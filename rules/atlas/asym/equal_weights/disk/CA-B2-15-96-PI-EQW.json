@@ -7,7 +7,7 @@
  "quality": "PI",
  "family": "equal_weights",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Mixed regular concentric polygons (16, 16, 16, 16, 16, 16) with half-step phase flags (0, 1, 0, 1, 0, 1); center 0. Fixed equal node weights and orthogonal Zernike equations.",
  "reproduce": {"script": "code/disk_mixed_regular_rings.py", "seed": 2026281596, "command": "python code/disk_mixed_regular_rings.py --degree 15 --max-points 96 --seed 2026281596 --seconds 10.0 --layout 16 16 16 16 16 16 --phases 0 1 0 1 0 1 --start-t 0.08333333333333333 0.25 0.4166666666666667 0.5833333333333334 0.75 0.9166666666666666 --out results"},
@@ -111,5 +111,7 @@
  ],
  "_symkey": "d16",
  "_symorder": 32,
- "symmetry": "d16"
+ "symmetry": "d16",
+ "embedding": {"degree":13,"status":"no_reduction","points":96,"reason":"numerically full column rank at degree 13"},
+ "interpolation": {"degree": 11, "condition": 95.04507159153046}
 }
