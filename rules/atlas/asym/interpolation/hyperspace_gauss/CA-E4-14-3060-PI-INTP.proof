@@ -1,0 +1,35 @@
+{
+ "id": "CA-E4-14-3060-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/hyperspace_gauss/CA-E4-14-3060-PI-INTP.json",
+ "domain": "hyperspace_gauss",
+ "degree": 14,
+ "points": 3060,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "69ff4d570a8f0609",
+ "stored": {
+  "res_bound": 2.1407522210768398e-14,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 3.936101614098627e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "arb-gaussian-interpolatory",
+  "inside": true,
+  "outside": false,
+  "dist": 3.3547332870604284e-10,
+  "equations": 3060,
+  "unknowns": 3060,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "contraction_bound": 0.00010869839227010324,
+  "relative_weight_bound": 3.1285327617962285e-09
+ },
+ "seconds": 24.88,
+ "ok_stored": true,
+ "ok_exist": true
+}
