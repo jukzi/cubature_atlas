@@ -1,0 +1,31 @@
+{
+ "id": "CA-B2-03-10-PI-INTP",
+ "family": "interpolation",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 3,
+ "points": 10,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proposed",
+ "author": "Yuan Xu",
+ "reference": 146,
+ "source": "Yuan Xu, On Polynomial Interpolation on the Unit Ball, in D. K. Dimitrov, G. Nikolov and R. Uluchev (eds.), Approximation Theory: A Volume Dedicated to Borislav Bojanov, Marin Drinov Academic Publishing House, Sofia, 2004, pp. 325–337. Section 4, https://pages.uoregon.edu/yuan/paper/ball-inter.pdf. Concrete rule derived from the published construction, not a tabulated numerical rule.",
+ "method": "Exact copy of rules/literature/2d/disk/interpolation/xu_2004/CA-B2-03-10-PI-XU04.json; nodes and weights unchanged. The nested circles are sampled at equally spaced angles 2πj/(2(q−2k)+1) beginning at zero; descending shifted Gauss-Legendre squared radii. Weights integrate cardinal polynomials on the disk, obtained from the square total-degree q orthonormal polynomial matrix. κ₂ is the unweighted L²(disk area)-orthonormal polynomial evaluation matrix singular-value ratio.",
+ "interpolation": {"degree": 3, "condition": 1.575844779724927},
+ "nodes": [
+  [0.8880738339771153, 0, 0.16215074296200493],
+  [0.5537049787823175, 0.694324082159395, 0.28048364512006785],
+  [-0.19761501895875253, 0.8658079688226165, 0.1855880254922155],
+  [-0.8001268768121224, 0.3853207956984564, 0.2382511213041622],
+  [-0.8001268768121225, -0.3853207956984562, 0.23825112130416207],
+  [-0.19761501895875275, -0.8658079688226165, 0.18558802549221545],
+  [0.5537049787823173, -0.6943240821593951, 0.280483645120068],
+  [0.4597008433809831, 0, 0.5235987755982988],
+  [-0.22985042169049144, 0.39811260850906294, 0.5235987755982986],
+  [-0.22985042169049175, -0.39811260850906277, 0.5235987755982988]
+ ],
+ "symmetry": "mirror",
+ "embedding": {"status": "found", "degree": 1, "points": 3, "quality": "PI", "weights": [[7, 1.0471975511965974], [8, 1.0471975511965974], [9, 1.0471975511965983]]},
+ "copied_from": "rules/literature/2d/disk/interpolation/xu_2004/CA-B2-03-10-PI-XU04.json"
+}

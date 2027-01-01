@@ -1,0 +1,28 @@
+{
+ "id": "CA-T4-03-8-PI-EMB",
+ "family": "embedded",
+ "domain": "pentatope",
+ "dimension": 4,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "none",
+ "status": "proposed",
+ "author": "Slobodkins–Tausch",
+ "source": "A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg3_dim4.txt",
+ "method": "Exact copy of rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-03-8-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
+ "nodes": [
+  [0.18479755218336036, 0.1853314312733061, 0.06091658689576574, 0.06151962221001754, 0.00516059514190643],
+  [0.04812780178186466, 0.04635266385960895, 0.22098764271625593, 0.22063141684456822, 0.004498000381957911],
+  [0.37207047477986943, 0.38400680413668953, 0.09658422129748373, 0.09672339548390999, 0.0046959389301167425],
+  [0.530630441984404, 0.04324548014866731, 0.14219710981096906, 0.14219876517528401, 0.005870795759092562],
+  [0.14306831444133594, 0.1430700838837643, 0.5348348498472335, 0.03566071406959167, 0.005564855189432314],
+  [0.03862368916777048, 0.5302520875875342, 0.1435445116315313, 0.14354277931058118, 0.005720017732432255],
+  [0.10625681324363379, 0.10590236086365623, 0.3810545290698547, 0.3766486083844538, 0.0045379433066459795],
+  [0.14264893090043707, 0.1426471887836951, 0.03738381208416374, 0.5349636740966482, 0.005618520225082474]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.1013760175582976},
+ "embedding": {"status": "found", "degree": 1, "points": 5, "quality": "PI", "weights": [[0, 0.006529717088726375], [3, 0.0074051917221832995], [4, 0.010186424712618866], [5, 0.007334183260768741], [7, 0.010211149882369385]]},
+ "copied_from": "rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-03-8-PI-SLT.json"
+}

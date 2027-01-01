@@ -6,75 +6,23 @@
  "degree": 3,
  "points": 8,
  "quality": "PI",
- "symmetry": "g4",
- "origin": "found",
- "method": "Generic deterministic equilibrium-start solver (domain=simplex, dim=4, symmetry=none) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; stage V first: variable projection (weights by linear least squares, LM on the nodes only); postprocessed the two commuting barycentric pair swaps by averaging coordinates by class and weights by orbit (zero-based barycentric swaps (1,4) and (2,3))",
- "author": "OpenAI Codex (AI-assisted)",
- "reproduce": {
-  "script": "code/cubature_generic.py",
-  "seed": 41,
-  "command": "python code/cubature_generic.py --dim 4 --degree 3 --domain simplex --symmetry none --points 8 --weights varpro --seed 41"
- },
- "status": "proven",
- "residual_reported": 3.2e-17,
+ "origin": "literature",
+ "symmetry": "none",
+ "status": "proposed",
+ "author": "Slobodkins–Tausch",
+ "source": "A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg3_dim4.txt",
+ "method": "Exact copy of rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-03-8-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
  "nodes": [
-  [
-   0.14285714285714288,
-   0.14285714285714288,
-   0.002000001038662945,
-   0.5694285703899085,
-   0.004313652012593385
-  ],
-  [
-   0.14285714285714288,
-   0.14285714285714288,
-   0.5694285703899085,
-   0.002000001038662945,
-   0.004313652012593385
-  ],
-  [
-   0.05600896216096197,
-   0.12379050609926705,
-   0.34820501282025196,
-   0.34820501282025196,
-   0.007172308983750056
-  ],
-  [
-   0.07834283342504728,
-   0.36044463237047386,
-   0.1003839509170025,
-   0.1003839509170025,
-   0.006934089339730221
-  ],
-  [
-   0.14285714285714285,
-   0.5694285714616505,
-   0.14285714285714285,
-   0.14285714285714285,
-   0.004313651980003405
-  ],
-  [
-   0.14285714285714285,
-   0.0019999999669209623,
-   0.14285714285714285,
-   0.14285714285714285,
-   0.004313651980003405
-  ],
-  [
-   0.4307346421442148,
-   0.0177655492072665,
-   0.2668671297206261,
-   0.2668671297206261,
-   0.002790216161379445
-  ],
-  [
-   0.4951931901476069,
-   0.15955524988216752,
-   0.09284815504402905,
-   0.09284815504402905,
-   0.007515444196613366
-  ]
+  [0.18479755218336036, 0.1853314312733061, 0.06091658689576574, 0.06151962221001754, 0.00516059514190643],
+  [0.04812780178186466, 0.04635266385960895, 0.22098764271625593, 0.22063141684456822, 0.004498000381957911],
+  [0.37207047477986943, 0.38400680413668953, 0.09658422129748373, 0.09672339548390999, 0.0046959389301167425],
+  [0.530630441984404, 0.04324548014866731, 0.14219710981096906, 0.14219876517528401, 0.005870795759092562],
+  [0.14306831444133594, 0.1430700838837643, 0.5348348498472335, 0.03566071406959167, 0.005564855189432314],
+  [0.03862368916777048, 0.5302520875875342, 0.1435445116315313, 0.14354277931058118, 0.005720017732432255],
+  [0.10625681324363379, 0.10590236086365623, 0.3810545290698547, 0.3766486083844538, 0.0045379433066459795],
+  [0.14264893090043707, 0.1426471887836951, 0.03738381208416374, 0.5349636740966482, 0.005618520225082474]
  ],
- "interpolation": {"degree": 1, "condition": 1.2526778434115144},
- "embedding": {"status":"found","degree":1,"points":3,"quality":"PI","weights":[[2,0.017146361522163117],[3,0.011441287338116491],[7,0.01307901780638706]]}
+ "interpolation": {"degree": 1, "condition": 1.1013760175582976},
+ "embedding": {"status": "found", "degree": 1, "points": 5, "quality": "PI", "weights": [[0, 0.006529717088726375], [3, 0.0074051917221832995], [4, 0.010186424712618866], [5, 0.007334183260768741], [7, 0.010211149882369385]]},
+ "copied_from": "rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-03-8-PI-SLT.json"
 }

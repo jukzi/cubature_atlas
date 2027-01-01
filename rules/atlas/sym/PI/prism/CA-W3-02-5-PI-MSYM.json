@@ -1,24 +1,25 @@
 {
+ "status": "proposed",
  "id": "CA-W3-02-5-PI-MSYM",
+ "family": "minimal_fully_symmetric",
  "domain": "prism",
  "dimension": 3,
  "degree": 2,
  "points": 5,
  "quality": "PI",
+ "origin": "literature",
  "symmetry": "full",
- "family": "minimal_fully_symmetric",
- "status": "proven",
- "origin": "found",
- "author": "OpenAI Codex (AI-assisted)",
- "method": "D3h orbit deletion from CA-T2-05-7-PI-MSYM times Gauss-Legendre, refitting invariant moments. F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015).",
- "reproduce": {"seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/prism_full_reduce.py rules/minimal_fully_symmetric/triangle/CA-T2-05-7-PI-MSYM.json --degree 2 --out /tmp/altpr3", "script": "code/prism_full_reduce.py"},
+ "author": "Diallo–Worku",
+ "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pri/expanded_hp/(degree,nodes)=(2,5).csv",
+ "method": "Exact copy of rules/literature/3d/prism/sym/diallo_worku_2026/CA-W3-02-5-PI-DW.json; nodes and weights unchanged. Published expanded nodes mapped to the atlas prism (x,y -> (x+1)/2, weights / 4) before rounding to binary64. Imported by code/import_prism_dw.py.",
  "nodes": [
-  [0.3333333333333333, 0.3333333333333333, -0.7745966692414834, 0.2777777777777778],
-  [0.3333333333333333, 0.3333333333333333, 0.7745966692414834, 0.2777777777777778],
-  [0.08333333333333333, 0.08333333333333333, 0.0, 0.14814814814814814],
-  [0.08333333333333333, 0.8333333333333334, 0.0, 0.14814814814814814],
-  [0.8333333333333334, 0.08333333333333333, 0.0, 0.14814814814814814]
+  [0.3333333333333333, 0.3333333333333333, 0.9893873689143848, 0.17026133189084547],
+  [0.3333333333333333, 0.3333333333333333, -0.9893873689143848, 0.17026133189084547],
+  [0.1280995684428305, 0.743800863114339, 0.0, 0.21982577873943634],
+  [0.743800863114339, 0.1280995684428305, 0.0, 0.21982577873943634],
+  [0.1280995684428305, 0.1280995684428305, 0.0, 0.21982577873943634]
  ],
- "interpolation": {"degree": 1, "condition": 1.3693063937629157},
- "embedding": {"status":"not_applicable"}
+ "interpolation": {"degree": 1, "condition": 1.1362693628132337},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/literature/3d/prism/sym/diallo_worku_2026/CA-W3-02-5-PI-DW.json"
 }

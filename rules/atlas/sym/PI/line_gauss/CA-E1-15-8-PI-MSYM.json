@@ -1,0 +1,29 @@
+{
+ "id": "CA-E1-15-8-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "domain": "line_gauss",
+ "dimension": 1,
+ "degree": 15,
+ "points": 8,
+ "quality": "PI",
+ "status": "proposed",
+ "symmetry": "full",
+ "origin": "literature",
+ "author": "Gauss, Hermite",
+ "source": "Gauss-Hermite quadrature (weight exp(-x^2) on the real line); the nodes are the zeros of the Hermite polynomial H_m, see H. E. Salzer, R. Zucker, R. Capuano, J. Res. Natl. Bur. Stand. 48 (1952) 111-116",
+ "method": "Exact copy of rules/literature/1d/line_gauss/sym/gauss_hermite_1952/CA-E1-15-8-PI-GH.json; nodes and weights unchanged. m-point Gauss-Hermite rule, nodes from Newton's method on the orthonormal Hermite polynomials in 60 digits, rounded to double precision",
+ "reproduce": {"script": "code/import_gauss_hermite.py", "seed": null, "command": "python code/import_gauss_hermite.py --max-m 100"},
+ "nodes": [
+  [-2.930637420257244, 0.00019960407221136762],
+  [-1.981656756695843, 0.017077983007413474],
+  [-1.1571937124467802, 0.2078023258148919],
+  [-0.3811869902073221, 0.6611470125582413],
+  [0.3811869902073221, 0.6611470125582413],
+  [1.1571937124467802, 0.2078023258148919],
+  [1.981656756695843, 0.017077983007413474],
+  [2.930637420257244, 0.00019960407221136762]
+ ],
+ "interpolation": {"degree": 7, "condition": 57.552516933946634},
+ "embedding": {"degree": 13, "status": "no_reduction", "points": 8, "reason": "cardinal polynomials span all fixed-node evaluations"},
+ "copied_from": "rules/literature/1d/line_gauss/sym/gauss_hermite_1952/CA-E1-15-8-PI-GH.json"
+}

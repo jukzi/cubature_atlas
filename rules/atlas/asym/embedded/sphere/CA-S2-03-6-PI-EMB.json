@@ -1,0 +1,28 @@
+{
+ "id": "CA-S2-03-6-PI-EMB",
+ "family": "embedded",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proposed",
+ "symmetry": "full",
+ "author": "McLaren",
+ "reference": 63,
+ "source": "A. D. McLaren, Optimal numerical integration on a sphere, Math. Comp. 17 (1963), 361–383, Table 2; https://doi.org/10.1090/S0025-5718-1963-0159418-2",
+ "method": "Exact copy of rules/literature/2d/sphere/sym/mclaren_1963/CA-S2-03-6-PI-PHS.json; nodes and weights unchanged. octahedron; McLaren Table 2. Normalized polyhedral vertices and aligned dual face/edge centres or stated signed-permutation orbit, per-node relative weights [1] scaled by 4 pi over their multiplicity-weighted sum. Exact formulas evaluated in binary64, no fit; source terms apply.",
+ "numerical_check": {"monomial_max_normalized": 1.4135798584282298e-15, "harmonic_max_normalized": 4.1052125314311553e-17, "next_degree_harmonic_max_normalized": 0.49366588560428676},
+ "nodes": [
+  [-1.0, 0.0, 0.0, 2.0943951023931953],
+  [0.0, -1.0, 0.0, 2.0943951023931953],
+  [0.0, 0.0, -1.0, 2.0943951023931953],
+  [0.0, 0.0, 1.0, 2.0943951023931953],
+  [0.0, 1.0, 0.0, 2.0943951023931953],
+  [1.0, 0.0, 0.0, 2.0943951023931953]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 6.2831853071795845], [5, 6.2831853071795845]]},
+ "copied_from": "rules/literature/2d/sphere/sym/mclaren_1963/CA-S2-03-6-PI-PHS.json"
+}
