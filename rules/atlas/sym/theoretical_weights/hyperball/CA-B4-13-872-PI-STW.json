@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Full B4 shell orbit radial density continuation and whole-orbit deletion, exact uniform volume moments; density sqrt(1-r^2).",
  "reproduce": {"script": "code/hyperball_shell_theoretical.py", "seed": 44, "command": "python code/hyperball_shell_theoretical.py --degree 13 --cap 872 --seed 44 --seconds 30 --out replay --replay"},
@@ -887,5 +887,7 @@
   [0.39791686873295984, 0.39791686873295984, -0.0, -0.0, 0.011336304493135108]
  ],
  "_symkey": "full",
- "_symorder": 384
+ "_symorder": 384,
+ "embedding": {"degree":11,"status":"unavailable","reason":"degree 10: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 7.278146294654816}
 }
