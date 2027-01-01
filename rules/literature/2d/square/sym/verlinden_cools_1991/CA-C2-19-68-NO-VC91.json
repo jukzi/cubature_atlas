@@ -82,5 +82,7 @@
   [0.9556711294618994, -0.9556711294618994, 0.012971351449476986],
   [0.9556711294618994, 0.9556711294618994, 0.012971351449476986]
  ],
- "symmetry": "full"
+ "symmetry": "full",
+ "embedding": {"degree":17,"status":"no_reduction","points":68,"reason":"numerically full column rank at degree 17"},
+ "interpolation": {"degree": 9, "condition": 1072.3399050340809}
 }
