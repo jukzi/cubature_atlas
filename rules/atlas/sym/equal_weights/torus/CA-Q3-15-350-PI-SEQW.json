@@ -359,9 +359,11 @@
  "points": 350,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "symmetry": "g8",
  "method": "Equal-mass meridian orbit fit with 36 generic, 15 plane, and 1 axial D2h orbits; area-stratified starts, fixed per-node weights, analytic Fourier moment Jacobian.",
- "reproduce": {"script": "rules/atlas/sym/equal_weights/torus/search.py", "seed": 37515, "command": "python code/torus_equal_d2h_rings.py --degree 15 --seed 37515 --seconds 1075 --counts 350 352 354 356 358 360 --out results && python rules/atlas/sym/equal_weights/torus/search.py --degree 15 --max-points 360 --seconds 1080 --seed 37515 --tries 4 --out results"}
+ "reproduce": {"script": "rules/atlas/sym/equal_weights/torus/search.py", "seed": 37515, "command": "python code/torus_equal_d2h_rings.py --degree 15 --seed 37515 --seconds 1075 --counts 350 352 354 356 358 360 --out results && python rules/atlas/sym/equal_weights/torus/search.py --degree 15 --max-points 360 --seconds 1080 --seed 37515 --tries 4 --out results"},
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 25.694750937160308}
 }
