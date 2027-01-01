@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [1699658391, 2102141643, 3868056093, 3327473110, 606749586, 735398059, 3816884698], "command": "python rules/atlas/asym/theoretical_weights/search.py --domain hyperball --degree 14 --seed 1699658391 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\theoretical_weights\\hyperball\\CA-B4-14-777-PI-TW.json' --degree 14 --seconds 20.0 --seed 2102141643 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-14-776-PI-MPC.json' --degree 14 --seconds 20.0 --seed 3868056093 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-14-775-PI-MPC.json' --degree 14 --seconds 20.0 --seed 3327473110 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-14-774-PI-MPC.json' --degree 14 --seconds 20.0 --seed 606749586 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-14-773-PI-MPC.json' --degree 14 --seconds 20.0 --seed 735398059 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-14-772-PI-MPC.json' --degree 14 --seconds 20.0 --seed 3816884698 --steps 20 --tries 12 --out results"},
@@ -784,5 +784,7 @@
   [-0.021760216315559213, -0.12638598856139788, 0.6500275400974274, 0.5790643214902272, 0.007280787532756436],
   [0.11943632842361601, -0.1322403083370252, 0.13317022448449525, 0.9608452660528877, 0.0025955113419884376],
   [0.13774268185320618, -0.012307689045185574, -0.06861433230422687, -0.8481934247286889, 0.007888311423865806]
- ]
+ ],
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 10: requested work limit exceeded"},
+ "interpolation": {"degree": 9, "condition": 26.556438475295657}
 }
