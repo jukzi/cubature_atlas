@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g48",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Nearby signed-permutation stratum projection and positive invariant Hermite reoptimization. Positive invariant Hermite LP support elimination and nonlinear orbit pruning. Spherical product: fully symmetric unit-sphere rule CA-S3-17-1032-PI-MSYM.json of at least this degree times a generalized Gauss-Laguerre rule with 5 radii in t = r^2 (weight t^(d/2-1) e^(-t)); exact and positive, symmetry inherited (code/gauss_weight_product.py)",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [12, 1311, 2223845394], "command": "python code/gauss_weight_product.py 4 17 out && python code/gaussian_symmetric_prune.py --source rules/atlas/sym/PI/hyperspace_gauss/CA-E4-17-5160-PI-MSYM.json --degree 13 --seconds 35 --seed 12 --cap 1000 --out exp/e4sym13 && python code/gaussian_symmetric_demote.py --source rules/atlas/sym/PI/hyperspace_gauss/CA-E4-13-520-PI-MSYM.json --seed 1311 --seconds 45.0 --out results/e4sym13demote && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\sym\\PI\\hyperspace_gauss\\CA-E4-13-449-PI-MSYM.json' --degree 12 --seconds 20.0 --seed 2223845394 --steps 20 --tries 12 --out results"},
@@ -461,5 +461,7 @@
   [1.4249823870212559e-09, 4.759228577690121, -0.325658922776209, 4.744088583725007e-10, 1.9264533869310308e-07],
   [-4.759228577449974, 2.977160960721735e-11, -0.3256589200655993, -1.098607000586017e-09, 1.9264533871556454e-07],
   [4.7592285795392, -2.235380029734372e-11, -0.32565892027401633, -1.1426460230608644e-09, 1.9264533750271648e-07]
- ]
+ ],
+ "embedding": {"degree":10,"status":"unavailable","reason":"degree 8: requested work limit exceeded"},
+ "interpolation": {"degree": 7, "condition": 18804.59377745404}
 }
